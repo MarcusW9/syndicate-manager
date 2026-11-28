@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup: a fight as a continuous simulation (2026-11-28)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;
+  --accent:#ff3d5f;--accent-2:#3de8d8;--warn:#f2d541;--danger:#ff4a4a;--ok:#5fe0a5;--them:#b48cff;
+  --disp:'Rajdhani',system-ui,sans-serif;--body:system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 var(--body)}
+body{background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(61,232,216,.025) 1px,transparent 1px);background-size:32px 32px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1180px;margin:0 auto;padding:14px}
+h1{font:700 20px var(--disp);letter-spacing:.08em;text-transform:uppercase;margin:4px 0 2px}
+.intro{color:var(--muted);max-width:760px;margin:0 0 12px}
+.intro b{color:var(--text)}
+.disp{font-family:var(--disp);text-transform:uppercase;letter-spacing:.1em}
+button{font:600 13px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--text);background:var(--panel-2);border:1px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+button.on{border-color:var(--accent-2);color:var(--accent-2);background:rgba(61,232,216,.08)}
+button.go{border-color:var(--accent);color:#fff;background:var(--accent)}
+.looks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.looks button{flex:1 1 140px}
+.looknote{color:var(--muted);font-size:13px;margin:-4px 0 12px;min-height:2.6em}
+.panel{position:relative;background:linear-gradient(var(--panel-2),var(--panel));border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.panel::before{content:"";position:absolute;left:12px;top:0;width:36px;height:2px;background:var(--accent-2)}
+/* header */
+.fighthead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 12px 8px}
+.fighthead .t{font:700 16px var(--disp);letter-spacing:.12em;text-transform:uppercase}
+.fighthead .s{color:var(--muted);font-size:12.5px}
+.goal{display:flex;align-items:center;gap:8px;font:600 12px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.goal .g{width:96px;height:6px;background:#0d1016;border:1px solid var(--line);position:relative}
+.goal .g i{position:absolute;inset:0 auto 0 0;background:var(--accent-2);transition:width .25s linear}
+/* map */
+.map{position:relative;margin:0 10px;border:1px solid var(--line);background:#0c0f14;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.caption{margin:0 10px;border:1px solid var(--line);border-top:0;background:#0d1016;padding:8px 10px;min-height:40px;font-size:13.5px;color:var(--text);border-left:3px solid var(--accent-2)}
+.caption.them{border-left-color:var(--them)}
+.caption.bad{border-left-color:var(--danger)}
+/* controls */
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px}
+.ctrl .sp{display:flex;gap:4px}
+.ctrl .sp button{min-width:48px;padding:0 6px}
+.ctrl .clock{margin-left:auto;font:600 13px var(--disp);letter-spacing:.1em;color:var(--muted)}
+/* cards */
+.side{padding:0 10px 10px}
+.side h3{margin:10px 0 6px;font:700 12px var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--accent-2);display:flex;justify-content:space-between}
+.side.them h3{color:var(--them)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{background:#0f1218;border:1px solid var(--line);padding:7px 8px 8px;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%);transition:opacity .4s}
+.card.down{opacity:.45}
+.card .top{display:flex;align-items:center;gap:6px}
+.badge{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--disp);letter-spacing:.04em;border:2px solid var(--accent-2);color:var(--accent-2);background:#0b0e13}
+.them .badge{border-color:var(--them);color:var(--them)}
+.card .nm{font:700 13px var(--disp);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .rl{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap}
+.bar{position:relative;height:9px;background:#1a1f28;margin-top:6px;overflow:hidden}
+.bar .lag{position:absolute;inset:0 auto 0 0;background:#ff9a5a;transition:width .9s ease .25s}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--ok);transition:width .18s linear}
+.bar .fill.mid{background:var(--warn)}.bar .fill.low{background:var(--danger)}
+.hpn{font:600 11.5px var(--disp);letter-spacing:.04em;color:var(--muted);display:flex;justify-content:space-between;margin-top:2px}
+.hpn b{color:var(--text);font-weight:600}
+.ready{height:3px;background:#1a1f28;margin-top:4px}
+.ready i{display:block;height:100%;background:var(--accent-2);opacity:.7}
+.them .ready i{background:var(--them)}
+.doing{font-size:11.5px;color:var(--muted);margin-top:4px;min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doing.fresh{color:var(--text)}
+.chip{display:inline-block;font:600 10px var(--disp);letter-spacing:.1em;text-transform:uppercase;padding:0 4px;border:1px solid currentColor;margin-right:4px}
+.chip.cov{color:var(--accent-2)}.chip.exp{color:#ff9a5a}.chip.dn{color:var(--danger)}
+/* log */
+.log{margin:0 10px 10px;border:1px solid var(--line);background:#0d1016;max-height:210px;overflow:auto;font-size:12.5px}
+.log .rh{position:sticky;top:0;background:#12161d;display:flex;justify-content:space-between;padding:4px 8px;font:700 11.5px var(--disp);letter-spacing:.12em;color:var(--muted);border-bottom:1px solid var(--line)}
+.log .rh span b{color:var(--text)}
+.log p{margin:0;padding:3px 8px 3px 18px;position:relative;color:#c9ced8}
+.log p::before{content:"▸";position:absolute;left:7px;color:var(--accent-2)}
+.log p.them::before{content:"◂";color:var(--them)}
+.log p.big{color:var(--text)}
+.logtoggle{margin:0 10px 10px}
+/* call card */
+.call{position:absolute;inset:0;background:rgba(6,8,10,.82);display:none;align-items:flex-start;justify-content:center;padding:150px 14px 14px;z-index:5}
+.call.show{display:flex}
+.call .box{max-width:420px;width:100%;background:#12151b;border:1px solid var(--line);border-left:3px solid var(--accent);padding:14px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.call .k{font:700 11px var(--disp);letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.call h4{margin:4px 0 6px;font:700 17px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.call p{margin:0 0 10px;color:#c9ced8;font-size:13.5px}
+.call .opts{display:grid;gap:6px}
+.call .opts button{text-align:left;text-transform:none;letter-spacing:.02em;font:600 14px var(--disp);padding:8px 10px;height:auto}
+.call .opts small{display:block;font:400 12px var(--body);color:var(--muted);letter-spacing:0}
+/* result */
+.result{display:none;padding:10px}
+.result.show{display:block}
+.result h4{margin:0 0 4px;font:700 18px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--ok)}
+.result h4.lost{color:var(--danger)}
+.result table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.result th{font:600 11px var(--disp);letter-spacing:.1em;color:var(--muted);text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
+.result th:first-child,.result td:first-child{text-align:left}
+.result td{text-align:right;padding:4px;border-bottom:1px solid #1c212a}
+.carried{color:var(--warn);font:600 13px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+/* LOOK A: phone, map then both sides as card grids */
+.lookA .grid{display:block}
+/* LOOK B: versus columns */
+.lookB .grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(330px,1.6fr) minmax(220px,1fr);gap:0;align-items:start}
+.lookB .cards{grid-template-columns:1fr}
+.lookB .side.ours{order:0}.lookB .mid{order:1}.lookB .side.them{order:2}
+@media (max-width:820px){.lookB .grid{grid-template-columns:1fr 1fr}.lookB .mid{grid-column:1 / -1;order:-1}.lookB .side.ours{order:0}.lookB .side.them{order:1}}
+/* LOOK C: map first, slim versus strip */
+.lookC .cards{grid-template-columns:1fr}
+.lookC .card{padding:4px 6px;display:grid;grid-template-columns:24px 1fr;column-gap:6px;align-items:center}
+.lookC .card .top{display:contents}
+.lookC .card .badge{grid-row:span 2;width:22px;height:22px;font-size:10px}
+.lookC .card .rl,.lookC .card .ready,.lookC .card .hpn{display:none}
+.lookC .card .bar{margin-top:3px;height:7px}
+.lookC .card .doing{grid-column:2;margin-top:1px;font-size:11px}
+.lookC .versus{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lookC .side h3{margin-top:6px}
+.lookC .log{display:none}.lookC .log.open{display:block}
+.lookA .logtoggle,.lookB .logtoggle{display:none}
+.notes{margin-top:16px;color:var(--muted);font-size:13px;max-width:820px}
+.notes h2{font:700 14px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);margin:14px 0 4px}
+.notes li{margin:3px 0}
+.float{font:700 13px var(--disp);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.bar .lag,.bar .fill,.goal .g i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>A fight as a continuous simulation</h1>
+  <p class="intro">Mockup for the owner, 2026-11-28, after Dungeons &amp; Dynasties (<code>docs/research/guild-manager-rivals.md</code> 1.10). <b>The engine runs on its own</b> and you watch your crew against theirs, bars draining hit by hit. It <b>stops only for a call</b> (a dilemma, someone at death's door), as our rules need. Speed 0.5× to 4×, Pause any time. Same fight in three looks; the fight is a stand-in written for this page (seeded, so Replay plays it the same), not Engine 2's rules.</p>
+  <div class="looks" role="group" aria-label="Look">
+    <button data-look="A" class="on">A · Phone: map, then both sides</button>
+    <button data-look="B">B · Versus columns</button>
+    <button data-look="C">C · Map first, slim strip</button>
+  </div>
+  <p class="looknote" id="looknote"></p>
+
+  <div id="stage" class="lookA">
+    <div class="panel" style="position:relative">
+      <div class="fighthead">
+        <div><div class="t">The Lock-up · Docks</div><div class="s">Grey Hour Society got here first. Crack the cage before they drive you off.</div></div>
+        <div class="goal">Cage <span class="g"><i id="goal" style="width:0%"></i></span><span id="goalpct">0%</span></div>
+      </div>
+      <div class="grid">
+        <section class="side ours"><h3><span>Ours · Lantern crew</span><span id="oursUp">4 up</span></h3><div class="cards" id="oursCards"></div></section>
+        <div class="mid">
+          <div class="map"><svg id="map" viewBox="0 0 360 230" aria-label="The fight map"></svg></div>
+          <div class="caption" id="caption">They're in position. The engine plays from here; tap Pause to change orders.</div>
+          <div class="ctrl">
+            <button id="play" class="go">Pause</button>
+            <div class="sp" role="group" aria-label="Speed">
+              <button data-sp="0.5">0.5×</button><button data-sp="1" class="on">1×</button><button data-sp="2">2×</button><button data-sp="4">4×</button>
+            </div>
+            <button id="hurt">Most hurt first</button>
+            <button id="replay">Replay</button><button id="rough">Rough night</button>
+            <span class="clock" id="clock">ROUND 1</span>
+          </div>
+          <button class="logtoggle" id="logtoggle">The account ▾</button>
+          <div class="log" id="log"></div>
+          <div class="result" id="result"></div>
+        </div>
+        <section class="side them"><h3><span>Theirs · Grey Hour Society</span><span id="themUp">4 up</span></h3><div class="cards" id="themCards"></div></section>
+      </div>
+      <div class="call" id="call"><div class="box" id="callbox"></div></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h2>What this shows</h2>
+    <ul>
+      <li><b>Continuous by default.</b> No "Next round" tap. A round is about 3 seconds at 1× and is only a heading in the account (what we dealt, took, who fell).</li>
+      <li><b>Hit by hit.</b> Each unit acts when its ready bar fills, so bars drop a little at a time; the orange under the green is the damage just taken, catching up.</li>
+      <li><b>Both sides as cards,</b> each with what they just did. Theirs in the quiet tongs' violet.</li>
+      <li><b>It stops for a call.</b> At 9 seconds the lookout runs (a dilemma); when one of ours goes down, death's door asks (<b>Rough night</b> replays a fight where that happens: let the lookout go). Nothing is decided for you, and the safe answer is always there.</li>
+      <li><b>Pause is where you change orders</b> (not drawn here: the orders panel we have today would open).</li>
+      <li><b>After the fight:</b> who carried it and the plain counts, as D&amp;D's report does.</li>
+    </ul>
+    <h2>In the real game</h2>
+    <ul>
+      <li>Engine 2 stays as it is: rounds, orders, telegraphs, dilemmas, risk levels. The UI spreads each round's actions over its 3 seconds in the order units act, so the rules and odds are unchanged.</li>
+      <li>"Watch" (wait each round) stays as a choice; this would be the new default pace.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// A stand-in simulation for the mockup only (not Engine 2's rules). Seeded so Replay plays the same fight.
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NOTES = {
+  A:'A · Phone first (360–430px): the map, a caption of the moment, the controls, then our four and their four as 2×2 card grids, the account below.',
+  B:'B · Versus columns (wide screens and a phone on its side): ours down the left, theirs down the right, the map and account between. Closest to D&D\'s guild fight.',
+  C:'C · Map first: the map stays big, both sides become one slim strip of bars under it (name, bar, what they just did), the account behind a tap. Most room for the picture on a phone.'
+};
+const OURS = [
+  {id:'jax',name:'Jax',ini:'JX',role:'Muscle',hp:150,cd:2.4,kind:'gun',dmg:[13,21],acc:.72,x:70,y:150,cover:'half'},
+  {id:'stitch',name:'Stitch',ini:'ST',role:'Medic',hp:100,cd:2.8,kind:'heal',dmg:[8,12],acc:.6,heal:[18,26],x:42,y:190,cover:'full'},
+  {id:'static',name:'Static',ini:'SC',role:'Tech',hp:90,cd:2.0,kind:'hack',dmg:[6,10],acc:.55,x:112,y:196,cover:'full'},
+  {id:'velvet',name:'Velvet',ini:'VL',role:'Face',hp:110,cd:2.2,kind:'gun',dmg:[10,16],acc:.68,x:96,y:96,cover:'half'},
+];
+const THEM = [
+  {id:'hon',name:'Hon "Kettle"',ini:'HK',role:'Enforcer',hp:140,cd:2.5,kind:'gun',dmg:[14,22],acc:.66,x:272,y:70,cover:'half'},
+  {id:'mei',name:'Mei Ling',ini:'ML',role:'Shooter',hp:100,cd:2.1,kind:'gun',dmg:[11,17],acc:.7,x:300,y:132,cover:'full'},
+  {id:'dao',name:'Dao',ini:'DO',role:'Lookout',hp:80,cd:2.6,kind:'gun',dmg:[8,13],acc:.6,x:250,y:184,cover:'open'},
+  {id:'auntie',name:'Auntie Wu',ini:'AW',role:'Fixer',hp:95,cd:3.0,kind:'heal',dmg:[7,11],acc:.55,heal:[15,22],x:322,y:196,cover:'full'},
+];
+let seedNow=7, S, raf, last, speed=1, paused=false, look='A', hurtFirst=false;
+const $=(id)=>document.getElementById(id);
+
+function reset(seed=7){
+  const r=mulberry(seed);
+  const mk=(u,side)=>({...u,side,max:u.hp,hp:u.hp,next:0.4+r()*u.cd,down:false,doing:'Ready.',fresh:0,dealt:0,took:0,healed:0,targeted:0,kills:0,lag:u.hp});
+  S={r,t:0,round:1,roundT:0,tally:{dealt:0,took:0,fell:0},units:[...OURS.map(u=>mk(u,'ours')),...THEM.map(u=>mk(u,'them'))],goal:0,log:[],called:{},over:false,floats:[],shots:[]};
+  $('log').innerHTML='';$('result').className='result';$('result').innerHTML='';
+  $('call').className='call';paused=false;$('play').textContent='Pause';$('play').className='go';
+  caption("They're in position. The engine plays from here; tap Pause to change orders.");
+  roundHead(1);drawAll();
+}
+const alive=(side)=>S.units.filter(u=>u.side===side&&!u.down);
+const foe=(u)=>u.side==='ours'?'them':'ours';
+function caption(text,cls=''){const c=$('caption');c.textContent=text;c.className='caption '+cls}
+function roundHead(n){const d=document.createElement('div');d.className='rh';d.id='rh'+n;d.innerHTML=`<span>ROUND ${n}</span><span>dealt <b>0</b> · took <b>0</b></span>`;$('log').prepend(d)}
+function closeRound(){const h=$('rh'+S.round);if(h)h.lastChild.innerHTML=`dealt <b>${S.tally.dealt}</b> · took <b>${S.tally.took}</b>${S.tally.fell?` · <b>${S.tally.fell}</b> down`:''}`;S.round++;S.tally={dealt:0,took:0,fell:0};roundHead(S.round)}
+function line(text,side,big){const hh=$('rh'+S.round);if(hh)hh.lastChild.innerHTML=`dealt <b>${S.tally.dealt}</b> · took <b>${S.tally.took}</b>${S.tally.fell?` · <b>${S.tally.fell}</b> down`:''}`;const p=document.createElement('p');p.textContent=text;p.className=(side==='them'?'them ':'')+(big?'big':'');const h=$('rh'+S.round);h.after(p)}
+function rint(a,b){return a+Math.floor(S.r()*(b-a+1))}
+
+function act(u){
+  const r=S.r;u.fresh=1.2;
+  if(u.kind==='heal'){
+    const mates=alive(u.side).filter(m=>m.hp<m.max*.6).sort((a,b)=>a.hp/a.max-b.hp/b.max);
+    if(mates.length){const m=mates[0];const h=Math.min(m.max-m.hp,rint(...u.heal));m.hp+=h;m.lag=Math.max(m.lag,m.hp);u.healed+=h;u.doing=`Patched ${m.name}, +${h}.`;float(m,'+'+h,'var(--ok)');line(`${u.name} patched ${m.name} up, +${h}.`,u.side);caption(`${u.name} gets to ${m.name}. +${h}.`,u.side==='them'?'them':'');return}
+  }
+  if(u.kind==='hack'&&S.goal<100&&r()<.7){const g=rint(9,15);S.goal=Math.min(100,S.goal+g);u.doing=`Working the cage lock, ${S.goal}%.`;line(`${u.name} works the cage's lock: ${S.goal}%.`,u.side);caption(`${u.name} on the lock. ${S.goal}%.`);return}
+  const targets=alive(foe(u));if(!targets.length)return;
+  // shooters lean on whoever is most exposed, with some spread
+  targets.sort((a,b)=>(a.cover==='open'?-1:0)-(b.cover==='open'?-1:0)||a.hp-b.hp);
+  const t=targets[r()<.6?0:Math.floor(r()*targets.length)];t.targeted++;
+  const hitc=u.acc-(t.cover==='full'?.22:t.cover==='half'?.1:0);
+  shot(u,t);
+  if(r()>hitc){u.doing=`Shot at ${t.name}, missed.`;line(`${u.name} fires at ${t.name}; it goes into the crates.`,u.side);caption(`${u.name} at ${t.name}: miss.`,u.side==='them'?'them':'');return}
+  let d=rint(...u.dmg);const crit=r()<.1;if(crit)d=Math.round(d*1.6);
+  t.hp=Math.max(0,t.hp-d);u.dealt+=d;t.took+=d;
+  if(u.side==='ours')S.tally.dealt+=d;else S.tally.took+=d;
+  float(t,'−'+d,crit?'var(--warn)':'#fff');
+  u.doing=`${crit?'Clean hit':'Hit'} on ${t.name}, ${d}.`;
+  line(`${u.name} ${crit?'catches '+t.name+' clean':'hits '+t.name}, ${d}.`,u.side,crit);
+  caption(`${u.name} ${crit?'catches '+t.name+' clean':'hits '+t.name}. −${d}.`,u.side==='them'?'them':'');
+  if(t.hp<=0){
+    if(t.side==='ours'&&!S.called['door_'+t.id]){t.hp=1;S.called['door_'+t.id]=1;deathsDoor(t);return}
+    t.down=true;u.kills++;S.tally.fell++;t.doing='Down.';line(`${t.name} goes down.`,u.side,true);caption(`${t.name} is down.`,t.side==='ours'?'bad':'');
+  }
+  // cover breaks under fire
+  if(t.cover==='half'&&r()<.12){t.cover='open';t.doing='Pushed out of cover.';}
+}
+function float(u,text,col){S.floats.push({x:u.x,y:u.y-24,text,col,t:0})}
+function shot(a,b){S.shots.push({x1:a.x,y1:a.y,x2:b.x+(S.r()-.5)*10,y2:b.y+(S.r()-.5)*10,side:a.side,t:0})}
+
+function pause(on){paused=on;$('play').textContent=on?'Play':'Pause';$('play').className=on?'':'go'}
+function ask(kicker,title,text,opts){
+  pause(true);
+  $('callbox').innerHTML=`<div class="k">${kicker}</div><h4>${title}</h4><p>${text}</p><div class="opts">${opts.map((o,i)=>`<button data-opt="${i}">${o.label}<small>${o.note}</small></button>`).join('')}</div>`;
+  $('call').className='call show';
+  $('callbox').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('call').className='call';opts[+b.dataset.opt].go();pause(false);last=performance.now();loop()});
+}
+function deathsDoor(t){
+  caption(`${t.name} is down and bleeding. The fight waits for you.`,'bad');
+  ask("Death's door",`${t.name} is down`,`${t.name} took one too many. Stitch can drag them behind the van, or they fight on where they lie.`,[
+    {label:`Drag ${t.name} clear`,note:'Safe. They are out of this fight and live.',go:()=>{t.down=true;t.doing='Dragged clear. Out, alive.';S.tally.fell++;line(`Stitch drags ${t.name} behind the van. Out of it, alive.`,'ours',true)}},
+    {label:'Fight on',note:'Committed: if they are hit again, they may not get up. Shown, so it is your call.',go:()=>{t.hp=20;t.lag=20;t.doing='Fighting on, on the ground.';line(`${t.name} stays in it, on one knee.`,'ours',true)}},
+  ]);
+}
+function lookout(){
+  const d=S.units.find(u=>u.id==='dao');if(!d||d.down)return;
+  caption('Dao breaks for the stairs. If he gets out, more of Grey Hour come.','them');
+  ask('A call','The lookout runs',"Dao is making for the stairs to bring the rest of Grey Hour. You can send Velvet after him or let him go.",[
+    {label:'Velvet goes after him',note:'She leaves cover for a few seconds. Exposed.',go:()=>{const v=S.units.find(u=>u.id==='velvet');v.cover='open';d.down=true;S.tally.fell++;d.doing='Caught on the stairs.';v.doing='Ran Dao down on the stairs.';line('Velvet runs Dao down on the stairs.','ours',true)}},
+    {label:'Let him go',note:'Safe now; they get help in ten seconds.',go:()=>{d.down=true;d.doing='Gone for help.';line('Dao gets away up the stairs.','them',true);S.called.help=S.t+10}},
+  ]);
+}
+function reinforce(){
+  const n={id:'tam',name:'Tam',ini:'TM',role:'Muscle',hp:120,max:120,cd:2.4,kind:'gun',dmg:[12,19],acc:.64,x:256,y:26,cover:'open',side:'them',next:S.t+1,down:false,doing:'Came up the stairs.',fresh:1.2,dealt:0,took:0,healed:0,targeted:0,kills:0,lag:120};
+  S.units.push(n);line('Tam comes up the stairs for Grey Hour.','them',true);caption('Grey Hour sent help: Tam.','them');
+}
+function finish(won,why){
+  S.over=true;pause(true);$('play').textContent='Done';
+  const ours=S.units.filter(u=>u.side==='ours');
+  const top=[...ours].sort((a,b)=>(b.dealt+b.healed*1.2+(b.id==='static'?S.goal:0))-(a.dealt+a.healed*1.2+(a.id==='static'?S.goal:0)))[0];
+  const tg=ours.reduce((s,u)=>s+u.targeted,0)||1;
+  $('result').innerHTML=`<h4 class="${won?'':'lost'}">${won?'Cage open':'Driven off'}</h4><div>${why}</div><div class="carried">Carried the fight: ${top.name}</div>
+   <table><tr><th>Who</th><th>Dealt</th><th>Drew fire</th><th>Took</th><th>Healing</th><th>Down</th></tr>
+   ${ours.map(u=>`<tr><td>${u.name}</td><td>${u.dealt}</td><td>${Math.round(u.targeted/tg*100)}%</td><td>${u.took}</td><td>${u.healed||'·'}</td><td>${u.kills||'·'}</td></tr>`).join('')}</table>
+   <p class="s" style="color:var(--muted);font-size:12px;margin:6px 0 0">Plain counts, no grades. The full report would lead with a person (drafts/PROPOSAL-report-people.md).</p>`;
+  $('result').className='result show';
+  caption(won?'The cage is open. They pull back to the van.':'Too many down. They pull out.',won?'':'bad');
+}
+
+function step(dt){
+  S.t+=dt;S.roundT+=dt;
+  if(S.roundT>=3){S.roundT-=3;closeRound()}
+  if(S.t>=9&&!S.called.lookout){S.called.lookout=1;lookout();return}
+  if(S.called.help&&S.t>=S.called.help){S.called.help=0;reinforce()}
+  const ready=S.units.filter(u=>!u.down&&u.next<=S.t).sort((a,b)=>a.next-b.next);
+  for(const u of ready){if(S.over||paused)break;act(u);u.next=S.t+u.cd*(0.85+S.r()*.3)}
+  for(const u of S.units){u.fresh=Math.max(0,u.fresh-dt);if(u.lag>u.hp)u.lag=Math.max(u.hp,u.lag-dt*30)}
+  if(!S.over){
+    if(S.goal>=100&&!paused)finish(true,'Static had the lock open; Grey Hour gave up the room.');
+    else if(!alive('them').length)finish(true,'Grey Hour are down or gone. The room is ours.');
+    else if(alive('ours').length<=1)finish(false,'Two down, one standing: the crew pulls out to the van. Everyone comes home.');
+  }
+}
+function loop(now=performance.now()){
+  cancelAnimationFrame(raf);
+  const dt=Math.min(.1,(now-last)/1000)*speed;last=now;
+  if(!paused&&!S.over)step(dt);
+  S.floats.forEach(f=>f.t+=dt/speed);S.floats=S.floats.filter(f=>f.t<1.1);
+  S.shots.forEach(s=>s.t+=dt/speed);S.shots=S.shots.filter(s=>s.t<.25);
+  drawAll();
+  if(!S.over||S.floats.length)raf=requestAnimationFrame(loop);
+}
+
+// --- drawing ---
+function card(u){
+  const pct=u.hp/u.max*100,lag=u.lag/u.max*100,cls=pct<30?'low':pct<60?'mid':'';
+  const ready=u.down?0:Math.max(0,Math.min(100,100-(u.next-S.t)/u.cd*100));
+  const chip=u.down?'<span class="chip dn">down</span>':u.cover==='full'?'<span class="chip cov">full cover</span>':u.cover==='half'?'<span class="chip cov">half cover</span>':'<span class="chip exp">exposed</span>';
+  return `<div class="card ${u.down?'down':''}"><div class="top"><span class="badge">${u.ini}</span><span class="nm">${u.name}</span><span class="rl">${u.role}</span></div>
+  <div class="bar"><span class="lag" style="width:${lag}%"></span><span class="fill ${cls}" style="width:${pct}%"></span></div>
+  <div class="hpn"><span><b>${Math.ceil(u.hp)}</b>/${u.max}</span><span>${chip}</span></div>
+  <div class="ready"><i style="width:${ready}%"></i></div>
+  <div class="doing ${u.fresh>0?'fresh':''}">${u.doing}</div></div>`;
+}
+function drawCards(){
+  for(const side of ['ours','them']){
+    let us=S.units.filter(u=>u.side===side);
+    if(hurtFirst)us=[...us].sort((a,b)=>(a.down-b.down)||(a.hp/a.max-b.hp/b.max));
+    $(side+'Cards').innerHTML=us.map(card).join('');
+    $(side+'Up').textContent=`${alive(side).length} up`;
+  }
+}
+function drawMap(){
+  const crates=[[60,40,40,26],[150,30,34,60],[130,150,46,28],[200,100,30,50],[230,40,26,22],[286,96,30,22],[180,196,40,22],[20,120,26,40],[300,170,40,20]];
+  let s=`<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(61,232,216,.05)"/></pattern></defs>
+  <rect width="360" height="230" fill="#0c0f14"/><rect width="360" height="230" fill="url(#grid)"/>
+  <polygon points="250,0 360,0 360,230 300,230" fill="rgba(180,140,255,.04)"/>
+  <text x="10" y="16" fill="#3a4250" font-family="Rajdhani" font-weight="700" font-size="11" letter-spacing="2">THE LOCK-UP</text>
+  <text x="230" y="14" fill="#3a4250" font-family="Rajdhani" font-weight="700" font-size="10" letter-spacing="2">STAIRS ▲</text>
+  <rect x="150" y="104" width="40" height="34" fill="none" stroke="#f2d541" stroke-dasharray="3 3" opacity=".6"/><text x="153" y="100" fill="#f2d541" opacity=".7" font-family="Rajdhani" font-weight="700" font-size="9" letter-spacing="1.5">THE CAGE</text>`;
+  for(const [x,y,w,h] of crates)s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1b2130" stroke="#2a303b"/><rect x="${x}" y="${y}" width="${w}" height="3" fill="#252c3a"/>`;
+  for(const sh of S.shots)s+=`<line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="${sh.side==='ours'?'#3de8d8':'#b48cff'}" stroke-width="1.6" opacity="${1-sh.t*4}"/>`;
+  for(const u of S.units){
+    const col=u.side==='ours'?'#3de8d8':'#b48cff',pct=u.hp/u.max;
+    const op=u.down?.35:1,ring=u.fresh>0&&!u.down?`<circle cx="${u.x}" cy="${u.y}" r="17" fill="none" stroke="${col}" opacity="${u.fresh/1.2*.6}"/>`:'';
+    s+=`<g opacity="${op}">${ring}<circle cx="${u.x}" cy="${u.y}" r="13" fill="#0b0e13" stroke="${col}" stroke-width="2.2"/>
+    <text x="${u.x}" y="${u.y+4}" text-anchor="middle" fill="${col}" font-family="Rajdhani" font-weight="700" font-size="11">${u.ini}</text>
+    <rect x="${u.x-14}" y="${u.y+16}" width="28" height="4" fill="#1a1f28"/><rect x="${u.x-14}" y="${u.y+16}" width="${28*u.lag/u.max}" height="4" fill="#ff9a5a"/><rect x="${u.x-14}" y="${u.y+16}" width="${28*pct}" height="4" fill="${pct<.3?'#ff4a4a':pct<.6?'#f2d541':'#5fe0a5'}"/>
+    ${u.down?`<path d="M${u.x-8} ${u.y-8}L${u.x+8} ${u.y+8}M${u.x+8} ${u.y-8}L${u.x-8} ${u.y+8}" stroke="#ff4a4a" stroke-width="2.4"/>`:''}</g>`;
+  }
+  for(const f of S.floats)s+=`<text class="float" x="${f.x}" y="${f.y-f.t*16}" text-anchor="middle" fill="${f.col}" opacity="${1-f.t}">${f.text}</text>`;
+  $('map').innerHTML=s;
+}
+function drawAll(){drawMap();drawCards();$('goal').style.width=S.goal+'%';$('goalpct').textContent=S.goal+'%';$('clock').textContent=`ROUND ${S.round} · ${S.t.toFixed(1)}s`}
+
+// --- controls ---
+$('play').onclick=()=>{if(S.over)return;pause(!paused);last=performance.now();loop()};
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b))});
+$('hurt').onclick=()=>{hurtFirst=!hurtFirst;$('hurt').classList.toggle('on',hurtFirst);drawCards()};
+$('replay').onclick=()=>{reset(seedNow);last=performance.now();loop()};
+$('rough').onclick=()=>{seedNow=3;reset(3);last=performance.now();loop()};
+$('logtoggle').onclick=()=>{$('log').classList.toggle('open')};
+function setLook(l){look=l;$('stage').className='look'+l;document.querySelectorAll('[data-look]').forEach(b=>b.classList.toggle('on',b.dataset.look===l));$('looknote').textContent=NOTES[l];
+  // look C puts both sides side by side under the map
+  const grid=document.querySelector('.grid'),ours=document.querySelector('.side.ours'),them=document.querySelector('.side.them'),mid=document.querySelector('.mid');
+  let vs=document.querySelector('.versus');
+  if(l==='C'){if(!vs){vs=document.createElement('div');vs.className='versus'}vs.append(ours,them);mid.after(vs);grid.prepend(mid)}
+  else{if(vs)vs.remove();if(l==='A')grid.append(mid,ours,them);else grid.append(ours,mid,them)}
+}
+document.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>setLook(b.dataset.look));
+const q=new URLSearchParams(location.search);
+seedNow=+(q.get('seed')||7);setLook(q.get('look')||'A');reset(seedNow);
+if(q.get('t')){ // for screenshots: run the sim forward to a moment without animation
+  const target=+q.get('t');paused=false;let answered=false;
+  while(S.t<target&&!S.over){step(.05);S.floats.forEach(f=>f.t+=.05);S.floats=S.floats.filter(f=>f.t<1.1);S.shots.forEach(x=>x.t+=.05);S.shots=S.shots.filter(x=>x.t<.25);if(paused&&q.get('answer')&&!answered){answered=true;const b=$('callbox').querySelector(`[data-opt="${q.get('answer')}"]`);if(b){$('call').className='call';b.click();cancelAnimationFrame(raf)}}if(paused)break}
+  if(!paused)pause(!!q.get('hold'));drawAll();
+}
+last=performance.now();if(!q.get('hold'))loop();
+</script>
+</body>
+</html>
