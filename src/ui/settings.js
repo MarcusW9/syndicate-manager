@@ -172,10 +172,11 @@ export function renderSettings() {
         </div>
       </div>
       <div class="riskcard">
-        <p>Today: <strong>${getPref('today-classic') ? 'classic inbox' : 'the desk'}</strong></p>
-        <p class="muted small">The desk shows what needs you as cards with their answer on them, and the rest as a log of the day's news. The classic inbox lists every message as mail. Only changes how Today looks, and is kept on this device, not in the save.</p>
+        <p>Today: <strong>${getPref('today-classic') ? 'classic inbox' : getPref('today-desk') ? 'the desk' : 'the dispatcher'}</strong></p>
+        <p class="muted small">The dispatcher frames what needs an answer, keeps reports to read apart, shows the week as a row and the crews on the map, and names its main button for what it does. The desk shows the same as cards with a news log. The classic inbox lists every message as mail. Only changes how Today looks, and is kept on this device, not in the save.</p>
         <div class="segmented segmented--grid">
-          <button class="seg ${getPref('today-classic') ? '' : 'is-on'}" data-action="today-layout" data-id="desk" aria-pressed="${!getPref('today-classic')}"><strong>The desk</strong><span>New</span></button>
+          <button class="seg ${!getPref('today-classic') && !getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="dispatch" aria-pressed="${!getPref('today-classic') && !getPref('today-desk')}"><strong>The dispatcher</strong><span>New</span></button>
+          <button class="seg ${!getPref('today-classic') && getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="desk" aria-pressed="${!getPref('today-classic') && getPref('today-desk')}"><strong>The desk</strong><span>Cards and a log</span></button>
           <button class="seg ${getPref('today-classic') ? 'is-on' : ''}" data-action="today-layout" data-id="classic" aria-pressed="${getPref('today-classic')}"><strong>Classic inbox</strong><span>Every message</span></button>
         </div>
       </div>

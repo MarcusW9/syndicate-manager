@@ -43,7 +43,14 @@ Navigation state (`screen`, `cityTab`, the open page ids) is module state in `ui
 
 Section names are the headings in the code. "(x)" marks something that shows only sometimes.
 
-**Today as the desk** (`renderDesk`, 2026-11-24, the default; the classic inbox below is behind Save › Look › Today)
+**Today as the dispatcher** (`ui/dispatch.js renderDispatch`, 2026-11-28, the default; the desk and the classic inbox below are behind Save › Look › Today)
+- Header: the day ("Sunday · Day 14"), the status line (cash · Bills Sun ¥… (covered or short) · Crew n of m free), and on the right the line that says what the main button will do. The main button is Continue's place (top bar, or the dock on a phone): "Review decisions (n)" opens the urgent one first; with nothing to answer, "Advance to Thu".
+- The week as a plain row of seven days: today a teal bar and "Today", a deadline in amber with ◆ (bills, a last day), a raid in red, then "Next: …".
+- Left: **Needs you** in the red frame: Joss's line, Joss's alerts that are not messages, New in the stash, paid-out line, the **urgent card** ("Urgent · Call-in · <job>" with Take the call and Read it; or a blocking choice, a raid warning, or a lead's last day), **Decisions** (rows, each opens its message), **Reports** (the crew's faces, how it went).
+- Right: the crews-out line ("1 crew out · 1 call waiting", to City › Map), **the feed** (The Word with its district's picture; Crews out now on City's map with a list; Where they went today; dots hold a slide, ❚❚ pauses, "Open the map ›" to City › Map), **On the board** (rows, Plan it on tap; "All jobs ›"), **Updates** (was Intercepts; every message that isn't a decision or a report to read, last three days, Older news). An open message takes the right column.
+- No street ticker while the dispatcher is on. The tab icons are square-cut, the selected one red.
+
+**Today as the desk** (`renderDesk`, 2026-11-24; the default until 2026-11-28, now in Save › Look › Today)
 - Left: Joss's bubble (the day's opener and "N things want you"; a tap folds it for the day), the raid lines, **Needs you** (Joss's alerts that are not messages: short of the bills, broke, a lead's last day; New in the stash; a card per decision (`ui/nav.js isDecision`) with its answer as a button that opens it), **On the board** (jobs new today or ending by tomorrow, Plan it; a pile to Jobs for the rest).
 - Drawn as the calm HUD (2026-11-24): an urgent decision is a signal card (a call-in shows "Day N of M" and Take the call on the card); the rest are plain rows. A still ticker of The Word across the top of every tab on tablets and computers.
 - Right: **The week** (a seven-day track; tap a day for its list; the next thing in full under it), **Roster** (the Out lines, then a face and status light for each runner who isn't free, one tile for the free), **Intercepts** (news by day, three days, Older news; The Word here on phones). An open message takes the right column (phones: replaces the list, as before). No Week card. Badge and the Continue hint count decisions.

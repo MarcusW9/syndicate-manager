@@ -58,9 +58,13 @@ function crewsOnMap(key) {
   return [...away, ...live, ...side].filter((c) => c.ops.length).slice(0, 3);
 }
 
-function cityMap() {
+/**
+ * The map's districts as the drawing wants them (ui/citymap.js cityMapSvg): who lives where, crews out as face tokens,
+ * heat, raids, jobs. `picked` is the district to light (City's pick); Today's feed asks with none (2026-11-28).
+ */
+export function mapDistricts(picked = V.cityDistrict) {
   const talk = activeRumour(state)?.district;
-  const districts = MAP_DISTRICTS.map((key) => {
+  return MAP_DISTRICTS.map((key) => {
     const card = DISTRICT_CARDS[key];
     const jobs = card.locked ? 0 : jobsIn(key).length;
     const out = crewOutIn(key);
@@ -68,7 +72,7 @@ function cityMap() {
     const home = key === SAFEHOUSE_DISTRICT;
     const hall = !home && !!hallIn(state, key); // another of the tong's halls (core/halls.js)
     return {
-      key, locked: card.locked, selected: V.cityDistrict === key, jobs, out, home, hall, talk: talk === key, heat: card.locked ? 0 : heatIn(state, key),
+      key, locked: card.locked, selected: picked === key, jobs, out, home, hall, talk: talk === key, heat: card.locked ? 0 : heatIn(state, key),
       raid: raidOn(state, key) && raidOn(state, key).answer !== 'paid' ? (raidOn(state, key).called ? 'NOW' : calendar(raidOn(state, key)?.day).weekday.slice(0, 3).toUpperCase()) : null, // a raid ring (core/raids.js)
       name: cityName(key).replace(/^The /, ''),
       crews: card.locked ? [] : crewsOnMap(key), // face tokens on the map
@@ -78,6 +82,10 @@ function cityMap() {
         home && 'the home hall is here', hall && 'a hall of ours is here', raidOn(state, key) && 'a raid is coming', heatIn(state, key) > 0 && `heat ${heatIn(state, key)} of 10`, out && `${out} of yours out here`, talk === key && 'street talk about it'].filter(Boolean).join(', '),
     };
   });
+}
+
+function cityMap() {
+  const districts = mapDistricts();
   // Drawn where it was last looking, then eased to the picked district or the whole city after render().
   V.mapTo = cityMapView(V.cityDistrict);
   const mapPx = root.querySelector('.citymap__view')?.clientWidth || Math.min(window.innerWidth - 40, 720);

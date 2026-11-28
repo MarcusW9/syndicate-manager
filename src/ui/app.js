@@ -19,7 +19,7 @@ import { fitGearArt } from './board.js';
 import { isWatching, syncWatch, justFinished, stopWatch, mountWatch } from './watch.js';
 import { saveGame, unreadableSave, backupDue, saveTrouble, getPref } from '../save/save.js';
 import { renderLeadName, wordLines } from './tongs.js';
-import { tabBadges, tabOf, decisionCount } from './nav.js';
+import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore } from './city.js';
 import { renderRecruit, renderOperative, renderCrew } from './crew.js';
@@ -32,6 +32,7 @@ import { renderFounding, renderSettings } from './settings.js';
 import { esc, districtName, hallLabel, fillLine, pickLine, face, rootBack, cityName } from './shared.js';
 import { NAMES } from '../config/names.js';
 import { renderInbox, renderDesk, workWaiting } from './today.js';
+import { renderDispatch, mountFeed } from './dispatch.js';
 import { root, setRoot, state, setGame, backLabel, V } from './view.js';
 
 export function mountApp(el, initialState) {
@@ -100,12 +101,19 @@ function heatStat() {
 export const deskOn = () => !getPref('today-classic');
 
 /**
+ * The dispatcher (2026-11-28): the desk's rules drawn as a dispatcher's screen (a framed Needs you, a plain week row,
+ * a feed of The Word and the crews on the map, the main button named for what it does). On by default inside the desk;
+ * Save › Look › Today picks the plain desk again (device pref "today-desk"), and flipping this line reverts it everywhere.
+ */
+export const dispatchOn = () => deskOn() && !getPref('today-desk');
+
+/**
  * The street ticker (the desk's calm HUD, 2026-11-24): The Word as one line across the top of every tab, on tablets and
  * computers only (styles.css hides it on phones, where The Word sits in Today's Intercepts). Street news only: never what a
  * card on Today already says. Still, never scrolling.
  */
 function renderTicker() {
-  if (!deskOn() || state.activeMission || state.founding) return '';
+  if (!deskOn() || dispatchOn() || state.activeMission || state.founding) return ''; // the dispatcher has The Word in its feed
   const lines = wordLines(state);
   if (!lines.length) return '';
   return `<p class="ticker" aria-label="Street talk"><span class="ticker__k">${esc(NAMES.city)} // street</span>${lines.map((l) => `<span class="ticker__l">${esc(l)}</span>`).join('<span class="ticker__dot" aria-hidden="true">·</span>')}</p>`;
@@ -117,6 +125,7 @@ export function render() {
   document.documentElement?.classList.toggle('theme-red', getPref('theme-red'));
   // Today's layout (2026-11-24): the desk unless the classic inbox is picked in Save › Look. The desk also slims the rail on tablets.
   document.documentElement?.classList.toggle('desk', deskOn());
+  document.documentElement?.classList.toggle('dispatch', dispatchOn());
   // A running job's watch screen updates in place, so its animations and timer carry on (ui/watch.js).
   const am = state.activeMission;
   // ...unless saving has just started or stopped failing: then the whole page is drawn, so the banner shows or goes.
@@ -176,6 +185,7 @@ export function render() {
     ${cashSheet()}
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
+  mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
   fitGearArt(root); // the squad board's gear drawings fill their cells
   root.querySelector('.buzz__pick, .buzz [data-action="buzz-in"]')?.focus({ preventScroll: true }); // the call has the floor
@@ -276,6 +286,18 @@ function raidUnplanned() {
   return r ? `Raid hits ${calendar(r.day).weekday.slice(0, 3)}. No plan: whoever's home will hold.` : '';
 }
 function renderContinue(blocked, resting, unread, where) {
+  // The dispatcher names the button for what it does (2026-11-28): review what's waiting, or advance the day.
+  if (dispatchOn() && !state.activeMission && !state.founding) {
+    const { answers, first } = dispatchPrimary(state);
+    const tomorrow = calendar(state.day + 1).weekday;
+    const label = answers ? `Review decisions (${answers})` : `Advance to ${tomorrow}`;
+    const hint = answers ? '' : raidUnplanned();
+    const quiet = !answers && !resting && workWaiting();
+    const act = answers ? `data-action="open-message" data-id="${esc(first.id)}"` : `data-action="continue" ${blocked || resting ? 'disabled' : ''}`;
+    return `<button class="btn ${quiet ? 'continue--quiet' : 'btn--primary'} continue continue--dispatch ${where} ${resting && !answers ? 'is-resting' : ''}" ${act} aria-describedby="dispatch-caption">
+      <span class="continue__label">${esc(label)}</span>${hint ? `<span class="continue__hint is-warn">${esc(hint)}</span>` : ''}
+    </button>`;
+  }
   const label = state.activeMission ? 'On a job' : state.founding ? 'Pick your crew' : blocked ? 'Decision needed'
     : `Continue → ${calendar(state.day + 1).weekday}`;
   const decisions = deskOn() ? decisionCount(state) : 0;
@@ -352,7 +374,7 @@ function navButton(id, label, badge = null) {
 
 function renderScreen() {
   if (state.founding && V.screen !== 'settings') return renderFounding(); // nothing else until the founders are picked
-  if (V.screen === 'inbox') return rootBack() + (deskOn() ? renderDesk() : renderInbox());
+  if (V.screen === 'inbox') return rootBack() + (dispatchOn() ? renderDispatch() : deskOn() ? renderDesk() : renderInbox());
   // A hall's page and its build screen are on their home tab (ui/nav.js HOMES): Tong › Halls.
   if (V.screen === 'tong') {
     if (V.buildView?.screen && hallIn(state, V.buildView.district) && !wideHall()) return renderHallBuild({ esc, money, cityName, backLabel: backLabel(), art: hallArtOn() }, state, V.buildView);
