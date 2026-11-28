@@ -465,7 +465,7 @@ export function onClick(e) {
     }
     case 'step': return setState(autoStep(state)); // the next thing the crew does on its own (core/autorun.js)
     case 'watch-pause': return togglePause(state);
-    case 'watch-speed': return toggleSpeed(state);
+    case 'watch-speed': return toggleSpeed(state, id);
     case 'watch-latest': return showLatest();
     case 'pending': return setState(resolvePending(state, id));
     // Command fights (ui/fightorders.js): pick, target and order are the player's draft; the rest play the round.

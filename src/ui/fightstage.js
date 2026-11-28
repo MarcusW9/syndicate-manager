@@ -525,6 +525,7 @@ export function createStage(svg, deps) {
     else { ghost.style.transform = `scaleX(${was})`; clearTimeout(bar._t); bar._t = setTimeout(() => { ghost.style.transform = `scaleX(${f})`; }, 450); }
     bar.classList.toggle('is-low', f <= 0.5 && f > 0.25);
     bar.classList.toggle('is-crit', f <= 0.25);
+    deps.onHp?.(id, f); // the two sides' cards (ui/fightsides.js) drain with the map's bar
   }
   /** The HP a tick took: the bar drains as any loss does, and its lost chunk shows in the status's colour. */
   function tickLoss(id, left, max, burn = false) {
@@ -872,6 +873,7 @@ export function createStage(svg, deps) {
           if (s.fell) setTimeout(() => pips(s.to, 0, null), late); else if (s.hit && s.left != null) setTimeout(() => pips(s.to, s.left, null), late);
           // The damage as a number (2026-11-18), on the killing hit too (2026-11-19), bigger and amber with a "!" on a critical hit.
           if ((s.hit || s.fell) && s.amount) setTimeout(() => damageNumber(b, s.amount, s.strong), late);
+          deps.onAct?.(s.from, { to: s.to, hit: !!s.hit, fell: !!s.fell, amount: s.amount, crit: !!s.strong, absorbed: !!s.absorbed, shield: !!s.shield });
           if (s.fell) { const foe = s.to.startsWith('e:'); setTimeout(() => { if (foe) knockout(b); setStance(s.to, s.dead ? 'dead' : 'down'); }, late); drawn[s.to] = { ...drawn[s.to], stance: s.dead ? 'dead' : 'down' }; body(b, s.to); setTimeout(() => float(b, word(foe ? 'stage.out' : 'stage.down'), foe ? 'is-down is-ko' : 'is-down'), late + 220); }
           else if (s.hit && !s.amount) setTimeout(() => float(b, word('stage.hit'), 'is-hit'), late);
         }, s.hitAt ?? s.dur);
@@ -883,7 +885,7 @@ export function createStage(svg, deps) {
         // The medic's aura (2026-11-17): a green glow grows round the medic and flashes, an orb crosses to the patient, and where it lands the ring bursts, the HP healed floats (+10) and the segment fills.
         const m = pos(s.id); const t = pos(s.to);
         if (!t) break;
-        const land = () => { flash(t, 'sp-flash--heal'); float(t, s.amount ? `+${s.amount}` : '+', s.amount ? 'is-heal is-num' : 'is-heal'); if (s.left != null) { pips(s.to, s.left, s.leftExact ? null : s.max); const bar = host(s.to)?.querySelector(':scope > .fs-hpbar'); if (bar) { bar.classList.add('is-gain'); setTimeout(() => bar.classList.remove('is-gain'), 800); } } };
+        const land = () => { deps.onAct?.(s.id, { to: s.to, heal: s.amount ?? 0 }); flash(t, 'sp-flash--heal'); float(t, s.amount ? `+${s.amount}` : '+', s.amount ? 'is-heal is-num' : 'is-heal'); if (s.left != null) { pips(s.to, s.left, s.leftExact ? null : s.max); const bar = host(s.to)?.querySelector(':scope > .fs-hpbar'); if (bar) { bar.classList.add('is-gain'); setTimeout(() => bar.classList.remove('is-gain'), 800); } } };
         if (!m || deps.reduced() || s.dur <= 0) { land(); break; }
         const dur = Math.max(700, s.dur);
         const glow = gone(node('circle', { class: 'fs-aura', cx: m[0], cy: m[1], r: 9 }), dur * 0.62);
@@ -1065,18 +1067,20 @@ export function createStage(svg, deps) {
       if ((cue.phase === 'end' || cue.phase === 'retreat') && vanFx) vanEnd();
       if (cue.phase === 'start') { clock = 0; deps.say?.(null); }
       const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, clock });
+      deps.onUnits?.(cue);
+      const k = Math.max(0.2, deps.speed?.() ?? 1); // the watch's speed (watch.js): 2 is half as fast, 0.25 four times as fast
       spent = script.spent;
       clock = script.clock;
       deps.frame([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]);
       marks(stage);
       const t0 = performance.now();
       for (const s of script.steps) {
-        const wait = s.t - (performance.now() - t0);
+        const wait = s.t * k - (performance.now() - t0);
         if (wait > 4) await sleep(wait);
         if (me !== playing) return;
         run(s, cue, stage);
       }
-      const rest = script.end - (performance.now() - t0);
+      const rest = script.end * k - (performance.now() - t0);
       if (rest > 4) await sleep(rest);
       if (me !== playing) return;
       health(cue);
@@ -1092,6 +1096,7 @@ export function createStage(svg, deps) {
       svg.classList.add('is-fight', 'is-staged');
       const script = stageScript({}, { ...cue, phase: 'start' }, { pace: 'resolve' });
       for (const s of script.steps) run(s, cue, cue.stage);
+      deps.onUnits?.(cue);
       marks(cue.stage);
       health(cue);
       deps.frame(Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at));
