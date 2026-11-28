@@ -1,6 +1,6 @@
 # Management-game comparators: what players asked for, and where they bounced
 
-Started 2026-11-26. Sources: an r/rpg_gamers thread asking for RPGs where you build up and run a guild or company, and Steam reviews of King of Dragon Pass (KoDP), Majesty Gold HD and Fallout Shelter, and the Steam update notes of Guild Management Simulator (0.7.4 to 0.8.5), all shared by the owner.
+Started 2026-11-26. Sources: an r/rpg_gamers thread asking for RPGs where you build up and run a guild or company, and Steam reviews of King of Dragon Pass (KoDP), Majesty Gold HD and Fallout Shelter, and the Steam update notes of Guild Management Simulator (0.7.4 to 0.8.5), all shared by the owner. The 2026-11-28 rivals (Dungeons & Dynasties and two Fantasy Guild Managers) have their own file, `guild-manager-rivals.md`.
 
 ## 1. The Reddit thread: games named as comparators
 
@@ -128,3 +128,7 @@ Our nearest competitor: a solo-developer guild manager in Early Access since 202
 - When cash goes below zero, does the screen show a way out? (The sims already measure how often it happens.)
 - In a playtest: does the player feel their signings, buyouts and poaching changed a rival tong's fortunes?
 - Returning after a long break: does the first screen tell the player enough to pick the run back up?
+
+## 8. The guild-manager rivals (2026-11-28)
+
+Dungeons & Dynasties (played), the two games called Fantasy Guild Manager (Arcdrake, played; Auroso, from its store page) and how they line up against ours, with what to take: `guild-manager-rivals.md`.

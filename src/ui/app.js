@@ -32,7 +32,7 @@ import { renderFounding, renderSettings } from './settings.js';
 import { esc, districtName, hallLabel, fillLine, pickLine, face, rootBack, cityName } from './shared.js';
 import { NAMES } from '../config/names.js';
 import { renderInbox, renderDesk, workWaiting } from './today.js';
-import { renderDispatch, mountFeed } from './dispatch.js';
+import { renderDispatch, mountFeed, topbarWeek } from './dispatch.js';
 import { root, setRoot, state, setGame, backLabel, V } from './view.js';
 
 export function mountApp(el, initialState) {
@@ -159,6 +159,7 @@ export function render() {
   root.innerHTML = `
     <header class="topbar ${cue ? 'is-new-day' : ''}">
       ${renderWhen()}
+      ${V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding ? topbarWeek() : ''}
       <div class="topbar__stats">
         <span class="stat stat--cash"><span class="stat__label">Cash</span> ${money(state.cash)}${cashDelta()}</span>
         ${heatStat()}

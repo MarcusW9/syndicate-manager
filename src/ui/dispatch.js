@@ -47,8 +47,8 @@ function statusLine() {
   const short = bill && state.cash < bill.total;
   return `<p class="dsp-status" aria-label="Status">
       <strong class="dsp-status__cash">${money(state.cash)}</strong>
-      ${bill ? `<span class="dsp-status__sep" aria-hidden="true">·</span><span>Bills ${esc(calendar(bill.day).weekday)} ${money(bill.total)} <span class="${short ? 'is-short' : 'muted'}">(${short ? `${money(bill.total - state.cash)} short` : 'covered'})</span></span>` : ''}
-      <span class="dsp-status__sep" aria-hidden="true">·</span><span>Crew ${free} of ${crew.length} free</span>
+      ${bill ? `<span class="dsp-status__sep" aria-hidden="true">·</span><span class="dsp-status__bills ${short ? 'is-shortline' : ''}">Bills ${esc(calendar(bill.day).weekday)} ${money(bill.total)} <span class="${short ? 'is-short' : 'muted'}">(${short ? `${money(bill.total - state.cash)} short` : 'covered'})</span></span>` : ''}
+      <span class="dsp-status__sep dsp-status__sep--crew" aria-hidden="true">·</span><span class="dsp-status__crew">Crew ${free} of ${crew.length} free</span>
     </p>`;
 }
 
@@ -74,7 +74,8 @@ export function dispatchCaption() {
 }
 
 /** The week as a plain row: today marked with a bar and the word, a deadline in amber with a mark, the rest quiet. */
-function weekRow() {
+/** The week's seven days, and the next thing that matters (the top bar shows the days on wide screens, 2026-11-28). */
+function weekParts() {
   const items = upcoming(state).map((i) => (i.kind === 'job-last' && !i.names ? { ...i, names: [i.name] } : i));
   const top = (d) => items.filter((i) => i.day === d).sort((a, b) => TRACK_RANK.indexOf(a.kind) - TRACK_RANK.indexOf(b.kind));
   const KEY = ['raid', 'bills', 'job-last', 'lead-last', 'season', 'back', 'report'];
@@ -94,10 +95,19 @@ function weekRow() {
   }).join('');
   const nextText = next ? `Next: ${upcomingWhen(next.day)}, ${upcomingText(next)}` : '';
   const nextTone = next && (next.kind === 'raid' ? 'danger' : DEADLINE.has(next.kind) ? 'warn' : '');
-  return `<div class="dsp-week">
-      <ol class="dsp-days" aria-label="The week">${cells}</ol>
-      ${nextText ? `<p class="dsp-next ${nextTone ? `is-${nextTone}` : ''}">${esc(nextText)}</p>` : ''}
-    </div>`;
+  const nextHtml = nextText ? `<p class="dsp-next ${nextTone ? `is-${nextTone}` : ''}">${esc(nextText)}</p>` : '';
+  return { days: `<ol class="dsp-days" aria-label="The week">${cells}</ol>`, next: nextHtml };
+}
+
+function weekRow() {
+  const { days, next } = weekParts();
+  return `<div class="dsp-week">${days}${next}</div>`;
+}
+
+/** The week in the top bar on Today, wide screens only (owner, 2026-11-28: "that top bar with the days might be able to fit into
+ *  the header"); CSS shows it from 1100px and hides the page's own week row there. */
+export function topbarWeek() {
+  return `<div class="topbar__dspweek">${weekParts().days}</div>`;
 }
 
 /** The one that can't wait, as a card that says so: a call-in (Take the call on the card), a blocking choice, a raid warning;
@@ -201,6 +211,8 @@ function feedSlides() {
   if (word.length) {
     slides.push({ title: `The Word · ${cityName(key)}`, html: `<div class="dfeed__art">${districtArt(key) ?? ''}</div><p class="dfeed__word">${esc(word[0])}</p>` });
   }
+  const board = boardSlide();
+  if (board) slides.push(board);
   const out = crewsOut(state);
   const side = sideTasksOut(state);
   if (out.length || side.length) {
@@ -238,8 +250,7 @@ function feed() {
       <button class="dfeed__pause" data-action="feed-pause" aria-label="${V.feedPaused ? 'Play the feed' : 'Pause the feed'}">${V.feedPaused ? '▶' : '❚❚'}</button>` : '';
   return `<section class="dfeed" aria-label="The feed" data-slides="${slides.length}">
       <div class="dfeed__head">${slides.map((s, i) => `<p class="dfeed__title ${i === on ? 'is-on' : ''}">${esc(s.title)}</p>`).join('')}<span class="dfeed__ctl">${dots}</span></div>
-      ${slides.map((s, i) => `<div class="dfeed__slide ${i === on ? 'is-on' : ''}" ${i === on ? '' : 'hidden'}>${s.html}</div>`).join('')}
-      <button class="dfeed__open linkbtn" data-action="goto" data-id="city:map">Open the map ›</button>
+      <div class="dfeed__slides">${slides.map((s, i) => `<div class="dfeed__slide ${i === on ? 'is-on' : ''}" ${i === on ? '' : 'hidden'}>${s.html}${s.open ?? MAP_LINK}</div>`).join('')}</div>
     </section>`;
 }
 
@@ -264,25 +275,35 @@ export function mountFeed(rootEl) {
   feedTimer?.unref?.(); // never keeps a test run alive
 }
 
-/** On the board, as a list: the jobs new today or ending soon, each a tap to plan; the rest are on Jobs. */
-function boardList() {
-  const { shown, rest } = deskJobs();
-  const jobs = shown.length ? shown : state.jobs.slice(0, 3);
+const MAP_LINK = '<button class="dfeed__open linkbtn" data-action="goto" data-id="city:map">Open the map ›</button>';
+
+/**
+ * On the board, as a slide in the feed (owner, 2026-11-28: "make the on the board part of that rotation ... it can even look like a
+ * digital cyberpunk board"): a departure board of the jobs new today or ending soon, each a tap to plan. The pay in amber digits, a
+ * status tag in words (new, last day, ends tomorrow, wants N), scanlines over it; All jobs is the slide's link.
+ */
+function boardSlide() {
+  if (!state.jobs.length) return null;
+  const { shown } = deskJobs();
+  const jobs = [...shown, ...state.jobs.filter((j) => !shown.includes(j)).sort((a, b) => a.expiresDay - b.expiresDay)].slice(0, 4); // new or ending first, then the rest
   const more = state.jobs.length - jobs.length;
-  if (!state.jobs.length) return '';
   const free = freeToday().length;
-  return `<section class="dsp-list" aria-label="On the board">
-      <h2 class="dsp-h">On the board <button class="linkbtn dsp-h__go" data-action="goto" data-id="jobs:board">All jobs ›</button></h2>
-      <ul class="dsp-rows">${jobs.slice(0, 4).map((j) => {
-        const tpl = templateById(j.templateId);
-        const short = shortFor(j, free);
-        return `<li><button class="dsp-row dsp-row--job ${short ? 'is-short' : ''}" data-action="open-job" data-id="${esc(j.id)}">
-          <span class="dsp-row__text"><span class="dsp-row__title">${esc(tpl?.name ?? 'Job')}</span><span class="dsp-row__sub">${esc(tpl?.district ? cityName(tpl.district) : '')}${j.expiresDay <= state.day ? ' · last day' : j.expiresDay === state.day + 1 ? ' · ends tomorrow' : ''}${short ? ` · wants ${tpl?.crewSize}` : ''}</span></span>
-          <span class="dsp-row__pay">${money(jobView(state, j).pay)}</span></button></li>`;
-      }).join('')}</ul>
-      ${shortHandedLine(jobs)}
-      ${more > 0 && rest ? `<button class="deskpile" data-action="goto" data-id="jobs:board">${more} more on the board · Jobs ›</button>` : ''}
-    </section>`;
+  const rows = jobs.map((j) => {
+    const tpl = templateById(j.templateId);
+    const short = shortFor(j, free);
+    const tag = j.expiresDay <= state.day ? ['Last day', 'warn'] : j.expiresDay === state.day + 1 ? ['Ends tmrw', 'warn'] : short ? [`Wants ${tpl?.crewSize}`, 'dim'] : j.offeredDay === state.day ? ['New', 'new'] : ['Open', 'dim'];
+    return `<li><button class="dboard__row ${short ? 'is-short' : ''}" data-action="open-job" data-id="${esc(j.id)}">
+        <span class="dboard__name">${esc(tpl?.name ?? 'Job')}</span>
+        <span class="dboard__where">${esc(tpl?.district ? cityName(tpl.district) : '')}</span>
+        <span class="dboard__tag dboard__tag--${tag[1]}">${esc(tag[0])}</span>
+        <span class="dboard__pay">${money(jobView(state, j).pay)}</span>
+      </button></li>`;
+  }).join('');
+  return {
+    title: 'On the board',
+    html: `<div class="dboard"><div class="dboard__head"><span>Job</span><span>Where</span><span>Status</span><span>Pay</span></div><ul class="dboard__rows">${rows}</ul>${shortHandedLine(jobs)}</div>`,
+    open: `<button class="dfeed__open linkbtn" data-action="goto" data-id="jobs:board">${more > 0 ? `${more} more on the board · ` : ''}All jobs ›</button>`,
+  };
 }
 
 /** Updates: every message that isn't a decision or a report to read, newest first, as a plain list (no answer needed). */
@@ -322,12 +343,13 @@ export function renderDispatch() {
       <header class="dsp-head">
         <p class="dsp-head__day"><strong>${esc(longDay(state.day))}</strong> <span class="muted">· Day ${state.day}</span></p>
         ${statusLine()}
+        <div class="dsp-head__next">${weekParts().next}</div>
         <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
       </header>
       ${weekRow()}
       <div class="dispatch__grid">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
-        <div class="dispatch__side">${open ? reader : `${renderOutLine()}${feed()}${boardList()}${updatesList()}`}</div>
+        <div class="dispatch__side">${open ? reader : `${renderOutLine()}${feed()}${updatesList()}`}</div>
       </div>
     </div>`;
 }

@@ -25,6 +25,7 @@ import { commandView } from './fightorders.js';
 import { duelFor, playDuel, DUEL_MS } from './duel.js';
 import { fightView, enemiesLeft, stageOf } from '../core/runfight.js';
 import { editingOrders, fightPace } from './fightscreen.js';
+import { createSides } from './fightsides.js';
 
 /** Is a fight waiting for the player's orders (command fights: the panel and the map's overlay)? */
 const fightWaiting = (state) => { const am = state.activeMission; return !!am?.battle && !am.done && !am.pending && !am.critical && currentStep(am)?.type === 'battle' && needsPlayer(state); };
@@ -34,6 +35,7 @@ const fightWaiting = (state) => { const am = state.activeMission; return !!am?.b
 const FAST_HOLD = 900; // ms after a round's picture before Fast plays the next one
 
 const FAST = 0.35;
+const SPEEDS = [['0.5×', 2], ['1×', 1], ['2×', 0.5], ['4×', 0.25]]; // label, the multiplier on every wait
 // How long each kind of moment stays before the next step (ms at normal speed): routine moments
 // pass quickly, failures and saves linger, call-ins wait for you.
 const PACE = { phase: 1000, beat: 2000, note: 1300, card: 1300, result: 1000, bad: 700 };
@@ -57,6 +59,7 @@ export function renderWatch(ui, state, end = '') {
           <span class="watch__alert" role="img"></span>
         </div>
         <p class="watch__strip" aria-live="polite" hidden></p>
+        <div class="watch__sides fsd" hidden></div>
         <details class="watch__log" hidden><summary>Commentary</summary><ol></ol></details>
         <div class="watch__tally"></div>
       </div>
@@ -69,7 +72,7 @@ export function renderWatch(ui, state, end = '') {
       ${done ? '' : `
       <div class="watch__bar">
         <button class="btn btn--ghost watch__btn" data-action="watch-pause" aria-pressed="${paused}">${paused ? 'Resume' : 'Pause'}</button>
-        <button class="btn btn--ghost watch__btn" data-action="watch-speed" aria-pressed="${speed !== 1}">${speed === 1 ? 'Faster' : 'Normal speed'}</button>
+        <span class="watch__speeds" role="group" aria-label="Speed">${SPEEDS.map(([label, k]) => `<button class="btn btn--ghost watch__btn watch__speed" data-action="watch-speed" data-id="${k}" aria-pressed="${speed === k}">${label}</button>`).join('')}</span>
         <button class="btn btn--ghost watch__btn" data-action="step" ${paused ? '' : 'hidden'}>Next</button>
       </div>`}
     </div>`;
@@ -118,6 +121,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     pace: () => fightPace(live?.state?.activeMission ?? state.activeMission),
     caption: (text, tier) => showCaption(el, text, tier),
     say: (entry) => commentary(el, entry),
+    sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
   });
   live?.unlisten?.();
   live = { key: watchKey(am), el, plan, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null };
@@ -207,10 +211,11 @@ export function togglePause(state) {
   if (live) schedule(state, PACE.result);
 }
 
-export function toggleSpeed(state) {
-  speed = speed === 1 ? FAST : 1;
-  const b = live?.el.querySelector('[data-action="watch-speed"]');
-  if (b) { b.textContent = speed === 1 ? 'Faster' : 'Normal speed'; b.setAttribute('aria-pressed', String(speed !== 1)); }
+/** The speed chips (2026-11-28, the two sides): 0.5x to 4x. `speed` multiplies every wait, so 4x is 0.25. */
+export function toggleSpeed(state, id) {
+  const k = Number(id);
+  speed = SPEEDS.some(([, v]) => v === k) ? k : speed === 1 ? FAST : 1;
+  for (const b of live?.el.querySelectorAll('[data-action="watch-speed"]') ?? []) b.setAttribute('aria-pressed', String(Number(b.dataset.id) === speed));
   live?.el.style.setProperty('--speed', speed);
   if (live) schedule(state, PACE.result);
 }

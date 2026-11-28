@@ -102,3 +102,22 @@ test('Save › Look › Today switches between the dispatcher, the desk and the 
   app.click('nav', 'inbox');
   assert.match(app.html(), /class="dispatch[ "]/, 'the dispatcher again');
 });
+
+// Owner, 2026-11-28: Today on a desktop should fit one screen. The week's days are drawn in the top bar too (CSS shows them there
+// from 1100px), and On the board is a slide in the feed, a departure board of up to four jobs, each a tap to plan, not its own list.
+test('the board is a slide in the feed with up to four jobs, and the top bar carries the week on Today', async () => {
+  const s = quiet();
+  s.jobs = [];
+  for (const t of ['clinic', 'warehouse', 'quiet_hours', 'protection', 'data_pull']) addOffer(s, t);
+  const app = await boot({ state: s });
+  app.click('nav', 'inbox');
+  const html = app.html();
+  assert.match(html, /class="topbar__dspweek"[\s\S]*?class="dsp-days"/, 'the week in the top bar');
+  assert.match(html, /class="dfeed__title[^"]*">On the board</, 'On the board is a feed slide');
+  const rows = html.match(/class="dboard__row[^"]*" data-action="open-job"/g) ?? [];
+  assert.equal(rows.length, 4, 'four jobs on the board slide');
+  assert.match(html, /1 more on the board · All jobs ›/, 'the rest behind All jobs');
+  assert.doesNotMatch(html, /class="dsp-list" aria-label="On the board"/, 'no separate On the board list');
+  app.click('nav', 'crew');
+  assert.doesNotMatch(app.html(), /topbar__dspweek/, 'the week stays off the top bar elsewhere');
+});

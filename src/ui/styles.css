@@ -1199,6 +1199,45 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
 .watch__btn { min-height: var(--tap); padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); }
 .watch__btn[aria-pressed="true"] { border-color: var(--warn); color: var(--warn); }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .watch__bar { bottom: 0; } }
+/* The two sides (2026-11-28, ui/fightsides.js; mockup docs/mockups/2026-11-28-sim-fight.html): one strip under the fight map,
+   our faces on the left, theirs on the right, each with a thin health bar (the map's bar, bigger). A face pulses when its unit
+   acts, flashes red when struck and green when healed, and greys with a red cross when down. Faces only: the owner preferred a
+   bigger map to cards with names (2026-11-28). */
+.fsd { display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
+.fsd[hidden] { display: none; }
+.fsd__side { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fsd__side--them { margin-left: auto; flex-direction: row-reverse; }
+.fsd__cards { display: flex; flex-wrap: wrap; gap: 5px; }
+.fsd__side--them .fsd__cards { justify-content: flex-end; }
+.fsd__vs { font: 700 11px var(--display), sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.fsd__up { font: 600 10px var(--display), sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.fsd__card { position: relative; display: grid; justify-items: center; gap: 3px; width: 34px; transition: opacity 0.4s; }
+.fsd__face { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 2px solid var(--accent-2); background: #0b0e13; }
+.fsd__card--them .fsd__face { border-color: var(--accent); }
+.fsd__face svg { width: 100%; height: 100%; display: block; }
+.fsd__bar { position: relative; width: 30px; height: 4px; background: #1a1f28; overflow: hidden; }
+.fsd__bar i { position: absolute; inset: 0; transform-origin: left; }
+.fsd__ghost { background: #ff9a5a; transition: transform 0.5s ease-out; }
+.fsd__fill { background: #5fe0a5; transition: transform 0.18s linear; }
+.fsd__card.is-low .fsd__fill { background: var(--warn); }
+.fsd__card.is-crit .fsd__fill { background: var(--danger); }
+.fsd__card.is-acting .fsd__face { animation: fsd-act 0.6s ease-out; }
+@keyframes fsd-act { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-2) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+.fsd__card--them.is-acting .fsd__face { animation-name: fsd-act-them; }
+@keyframes fsd-act-them { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+.fsd__card.is-struck .fsd__face::after, .fsd__card.is-healed .fsd__face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: fsd-flash 0.45s ease-out forwards; }
+.fsd__card.is-struck .fsd__face::after { background: rgba(255, 74, 74, 0.55); }
+.fsd__card.is-healed .fsd__face::after { background: rgba(95, 224, 165, 0.5); }
+@keyframes fsd-flash { to { opacity: 0; } }
+.fsd__card.is-down { opacity: 0.45; }
+.fsd__card.is-down .fsd__face { filter: grayscale(1); }
+.fsd__card.is-down .fsd__face::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(45deg, transparent 46%, var(--danger) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--danger) 46% 54%, transparent 54%); }
+.watch__speeds { display: inline-flex; gap: 4px; margin-right: auto; }
+.watch__speed { min-width: 44px; padding-inline: 6px; }
+.watch__speed[aria-pressed="true"] { border-color: var(--accent-2); color: var(--accent-2); }
+/* A bigger map while fighting (owner, 2026-11-28): on wide screens the map column takes more of the width (the phone height is set with .watch.is-fighting above). */
+@media (min-width: 1100px) { #app.is-onjob .watch.is-fighting { grid-template-columns: minmax(0, 2.1fr) minmax(320px, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .fsd__card.is-acting .fsd__face, .fsd__card .fsd__face::after { animation: none; } .fsd__ghost, .fsd__fill { transition: none; } }
 .wf-brief { margin: 0; color: var(--muted); line-height: 1.55; }
 .wf-phase { margin: 6px 0 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); display: flex; gap: 8px; align-items: center; }
 .wf-phase::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -1480,7 +1519,7 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
 /* Command fights (2026-10-30, ui/fightorders.js and siteplan.js command): the fight on the map,
    bigger while it's on and kept in view with the orders under it; faces on the tokens; cover
    shields, the guards' aim, the orders given and the free spots drawn on top. */
-.watch.is-fighting .siteplan { height: min(42svh, 400px); }
+.watch.is-fighting .siteplan { height: min(54svh, 500px); } /* bigger while fighting (owner, 2026-11-28: the map over cards); was min(42svh, 400px) */
 /* Tokens grow in a fight so faces read and taps land (the map is zoomed out to show everyone). */
 .siteplan.is-fight .sp-token > *, .siteplan.is-fight .sp-enemy > * { transform: scale(1.2); }
 .watch.is-fighting.is-calling .watch__live { position: sticky; }
@@ -3552,6 +3591,41 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
   .dispatch__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
   .dispatch.has-open .dispatch__side { position: sticky; top: 84px; }
 }
+/* Today on a desktop fits one screen (owner, 2026-11-28: "ideally everything fits without the need to scroll ... that top bar
+   with the days might be able to fit into the header ... removing the redundant info"). From 1100px: the week's days sit in the
+   top bar (in place of its week pips), the page drops the day, cash and bills the top bar already shows (bills stay if short) and
+   keeps one line (what's next, who's free, what Review opens); The Word's picture is shorter; On the board is a slide in the feed. */
+.topbar__dspweek { display: none; }
+/* Every width (owner, 2026-11-28, on a phone-width capture: "a lot is already in the header"): the page's header drops the day, the
+   cash and the bills (the top bar shows them; the bills stay when short) and the caption (the main button's own words say it); what
+   is left is one line, Next and who's free, under the week row (in the top bar from 1100px, so there it is the page's first line). */
+.dispatch .dsp-head__day, .dispatch .dsp-status__cash, .dispatch .dsp-status__bills:not(.is-shortline), .dispatch .dsp-status__sep { display: none; }
+.dispatch .dsp-status__bills.is-shortline + .dsp-status__sep--crew { display: inline; }
+.dispatch .dsp-head { order: 1; align-items: baseline; flex-wrap: nowrap; gap: 6px 14px; }
+.dispatch .dsp-head__next { order: -1; min-width: 0; flex: 0 1 auto; }
+.dispatch .dsp-head__next .dsp-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dispatch .dsp-status { flex: none; }
+.dispatch .dsp-week .dsp-next, .dispatch .dsp-head__caption { display: none; }
+.dispatch .dsp-week { order: 0; }
+.dispatch .dispatch__grid { order: 2; }
+@media (max-width: 639px) { .dispatch .dsp-head { flex-wrap: wrap; } .dispatch .dsp-head__next .dsp-next { white-space: normal; } }
+@media (min-width: 1100px) {
+  html.dispatch .topbar__dspweek { display: block; flex: 1 1 560px; max-width: 760px; min-width: 0; }
+  html.dispatch .topbar__dspweek .dsp-days { border: 0; }
+  html.dispatch .topbar__dspweek .dsp-day { padding: 2px 0; }
+  html.dispatch .topbar__when:has(+ .topbar__dspweek) .week { display: none; }
+  .dispatch .dsp-week { display: none; }
+  .dispatch .dsp-head { gap: 18px; }
+  .dispatch .dsp-head__caption { display: block; max-width: 360px; margin-left: auto; } /* wide: room to say what Review opens */
+  .dispatch .dfeed__art { height: 190px; overflow: hidden; display: flex; align-items: flex-end; } /* the street level, where our runner stands */
+  .dispatch .dsp-list--grow .dsp-rows > li:nth-child(n+5) { display: none; } /* Updates: four rows; the rest are behind Older news */
+}
+@media (min-width: 1100px) and (max-height: 860px) {
+  .dispatch .dfeed__art { height: 140px; }
+  .dispatch { gap: 8px; }
+  .dispatch__grid, .dispatch__side { gap: 12px; }
+  .dispatch .dsp-list--grow .dsp-rows > li:nth-child(n+4) { display: none; }
+}
 
 /* The red frame round Needs you: a red line, a faint inner line, one cut corner, two tabs on the top edge, one on the right, hazard stripes outside. */
 .dsp-needs { position: relative; margin: -5px -6px 0 -12px; padding: 5px 6px 0 12px; }
@@ -3642,6 +3716,35 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dfeed__list .dsp-row__title { font-size: 0.9rem; }
 .dfeed__when { flex: none; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 .dfeed__open { display: flex; align-items: center; min-height: var(--tap); padding: 0 14px; border-top: 1px solid var(--dsp-hair); }
+/* The slides share one cell (owner, 2026-11-28: the board "shouldn't be shrinking and stuff as it switches"): the feed keeps the
+   height of its tallest slide, hidden slides only go invisible, and each slide's link sits at the bottom so the links line up. */
+.dfeed__slides { display: grid; }
+.dfeed__slide { position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; }
+.dfeed__slide[hidden] { display: flex; visibility: hidden; }
+.dfeed__slide > .dfeed__open { margin-top: auto; }
+.dfeed__slide > .dboard { flex: 1; }
+/* On the board as the feed's departure board (owner, 2026-11-28: "a digital cyberpunk board"): rows on near-black, names in
+   display caps, the pay in amber tabular digits, a status tag in words. Kept quiet (owner, same day: glow can be "quite overbearing
+   in a game you're staring at for a long time"): barely-there scanlines, a dim top line, no text glow. */
+.dboard { position: relative; padding: 8px 12px 10px; background: #07090c; overflow: hidden; }
+.dboard::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(61, 232, 216, 0.018) 0 1px, transparent 1px 4px); }
+.dboard::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-2), transparent); opacity: 0.25; }
+.dboard__head, .dboard__row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto 76px; align-items: center; gap: 10px; }
+.dboard__head { padding: 2px 6px 6px; font: 600 0.66rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: #4f7a76; border-bottom: 1px solid #16323a; }
+.dboard__head span:last-child { text-align: right; }
+.dboard__rows { list-style: none; margin: 0; padding: 0; }
+.dboard__row { width: 100%; min-height: var(--tap); padding: 4px 6px; border: 0; border-bottom: 1px dashed #15262c; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.dboard__row:hover, .dboard__row:focus-visible { background: rgba(61, 232, 216, 0.07); }
+.dboard__name { font: 700 0.95rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d9e6e4; }
+.dboard__where { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dboard__tag { font: 600 0.66rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap; }
+.dboard__tag--new { color: var(--accent-2); }
+.dboard__tag--warn { color: var(--warn); }
+.dboard__tag--dim { color: #6d7787; }
+.dboard__pay { font: 700 1rem var(--display); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; text-align: right; color: #e2b257; }
+.dboard__row.is-short { opacity: 0.6; }
+.dboard .short-line, .dboard p { position: relative; margin: 6px 6px 0; font-size: 0.78rem; color: var(--muted); }
+@media (max-width: 479px) { .dboard__head, .dboard__row { grid-template-columns: minmax(0, 1fr) auto 70px; } .dboard__where { display: none; } .dboard__head span:nth-child(2) { display: none; } }
 @media (max-width: 639px) {
   .dfeed__mapwrap { grid-template-columns: 1fr; }
   .dfeed__map { width: min(100%, 300px); margin: 0 auto; }

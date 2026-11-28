@@ -125,7 +125,7 @@ const later = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
  * out: people already back at the van hurt. speed: a function giving the current pace (1 normal, lower faster).
  * site: the district's site plan (data/sites.js).
  */
-export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null }) {
+export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null, sides = null }) {
   const site = gridSite(given); // walk the line as drawn
   const team = [...inside];
   const P = site.points;
@@ -379,6 +379,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
     frame: (list, { tight = false } = {}) => { const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5; const box = frameFight(list, ar, H); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
     pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
+    speed, onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });
   async function stagedFight(c) {
     const st = staged();
@@ -386,6 +387,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     if (c.phase === 'end' || c.phase === 'retreat') {
       await wait(300);
       st.reset();
+      sides?.hide();
       clearFight();
     }
   }
