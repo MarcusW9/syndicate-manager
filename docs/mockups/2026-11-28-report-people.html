@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A report that leads with people: three looks</title>
+<!-- Mockup, 2026-11-28, for drafts/PROPOSAL-report-people.md. Pictures only; nothing in src/.
+     Same job on every card: the Warehouse Lift, day 212. Inside: Signal (tech), Cha Siu (muscle), Skyline (face).
+     Overwatch: Drizzle. Wheels: Ticket. Standby: Plug (not called). One fight, won; Cha Siu took a light injury.
+     All runner lines are Claude's placeholders for the owner to rewrite. -->
+<style>
+  :root { --bg:#0a0c0f; --panel:#12151b; --panel-2:#161a21; --line:#2a303b; --text:#e9ecf1; --muted:#8a93a6; --accent:#ff3d5f; --accent-2:#3de8d8; --warn:#f2d541; --danger:#ff4a4a; --ok:#5ee08a; --display:'Rajdhani', 'Arial Narrow', sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, sans-serif; padding:16px; }
+  h1 { font:700 1.3rem var(--display); letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px; }
+  .lead { color:var(--muted); margin:0 0 16px; max-width:80ch; }
+  .grid { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+  .col { width:380px; max-width:100%; }
+  .tag { display:inline-block; font:700 .7rem var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); border:1px solid var(--accent-2); padding:1px 6px; }
+  .col h2 { font:700 1.05rem var(--display); letter-spacing:.06em; text-transform:uppercase; margin:6px 0; }
+  .note { color:var(--muted); font-size:.85rem; margin:8px 0 0; }
+  .phone { position:relative; background:linear-gradient(var(--panel-2), var(--panel)); border:1px solid var(--line); clip-path:polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); padding:14px; }
+  .kick { font:700 .7rem var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0; }
+  .jobname { font:700 1.25rem var(--display); letter-spacing:.06em; text-transform:uppercase; margin:2px 0 10px; }
+  .face { flex:none; width:44px; height:44px; border-radius:50%; background:#2b3340; border:2px solid var(--line); display:grid; place-items:center; font:700 1rem var(--display); }
+  .joss { border-left:3px solid var(--accent-2); padding:6px 10px; background:rgba(61,232,216,.05); margin:0 0 10px; font-size:.9rem; }
+  .joss b { display:block; font:700 .72rem var(--display); letter-spacing:.14em; color:var(--accent-2); text-transform:uppercase; }
+  .sec { font:700 .72rem var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); margin:14px 0 6px; }
+  .muted { color:var(--muted); }
+  .rows p { margin:2px 0; font-size:.9rem; }
+  .small { font-size:.8rem; }
+
+  /* Now: the crew strip as it is */
+  .strip { display:flex; gap:8px; margin:0 0 10px; flex-wrap:wrap; }
+  .chip { border:1px solid var(--line); padding:6px 10px; text-align:center; font:700 .85rem var(--display); letter-spacing:.04em; min-width:72px; }
+  .chip small { display:block; color:var(--muted); font:500 .72rem system-ui; }
+
+  /* The words */
+  .word { flex:none; font:700 .68rem var(--display); letter-spacing:.14em; text-transform:uppercase; padding:3px 7px; border:1px solid var(--line); color:var(--muted); align-self:flex-start; }
+  .word.sharp { color:var(--accent-2); border-color:var(--accent-2); }
+  .word.rough { color:var(--danger); border-color:rgba(255,74,74,.6); }
+  .word.standout { color:#0a0c0f; background:var(--warn); border-color:var(--warn); }
+  .place { font:600 .66rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .grew { margin:4px 0 0; font-size:.8rem; color:var(--accent-2); }
+  .grew::before { content:'▲ '; font-size:.65rem; }
+
+  /* Counts behind a tap */
+  details { margin:12px 0 0; border-top:1px solid var(--line); }
+  summary { list-style:none; min-height:44px; display:flex; align-items:center; gap:8px; cursor:pointer; font:700 .75rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:'▸'; color:var(--accent-2); }
+  details[open] summary::before { content:'▾'; }
+  table { width:100%; border-collapse:collapse; font-size:.8rem; }
+  th { font:700 .62rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); text-align:right; padding:4px 2px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:5px 2px; text-align:right; border-bottom:1px solid rgba(42,48,59,.5); font-variant-numeric:tabular-nums; }
+  .countnote { font-size:.78rem; color:var(--muted); margin:6px 0 0; }
+
+  /* A: roll call */
+  .headline { font:700 1.15rem/1.2 var(--display); letter-spacing:.03em; margin:0 0 10px; }
+  .headline .q { color:var(--accent-2); }
+  .roll { margin:0; padding:0; list-style:none; }
+  .roll li { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid rgba(42,48,59,.7); }
+  .roll li .body { flex:1; min-width:0; }
+  .roll .name { font:700 .95rem var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .roll .line { margin:1px 0 0; font-size:.86rem; }
+  .roll li.star { background:linear-gradient(90deg, rgba(242,213,65,.10), transparent 70%); border-left:3px solid var(--warn); padding-left:8px; margin-left:-11px; }
+  .roll li.star .face { border-color:var(--warn); }
+  .roll li.hurt .face { border-color:var(--danger); }
+  .roll li.idle { opacity:.6; }
+
+  /* B: hero, then cards */
+  .hero { position:relative; border:1px solid rgba(242,213,65,.5); background:linear-gradient(rgba(242,213,65,.09), rgba(242,213,65,.02)); padding:12px; margin:0 0 12px; clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+  .hero::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--warn); }
+  .hero .top { display:flex; gap:12px; align-items:center; }
+  .hero .face { width:68px; height:68px; font-size:1.5rem; border-color:var(--warn); }
+  .hero .who { font:700 1.35rem/1.05 var(--display); letter-spacing:.06em; text-transform:uppercase; }
+  .hero .said { margin:10px 0 0; font-size:1rem; }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .card { border:1px solid var(--line); background:var(--panel-2); padding:8px; clip-path:polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); min-height:44px; }
+  .card .top { display:flex; gap:8px; align-items:center; margin:0 0 6px; }
+  .card .face { width:34px; height:34px; font-size:.85rem; }
+  .card .name { font:700 .9rem/1 var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .card .line { font-size:.8rem; margin:4px 0 0; }
+  .card.hurt { border-color:rgba(255,74,74,.45); }
+  .card.idle { opacity:.6; }
+
+  /* C: compact list, growth its own block */
+  .plain { font-size:1rem; margin:0 0 10px; }
+  .tight { margin:0; padding:0; list-style:none; }
+  .tight li { display:grid; grid-template-columns:80px 1fr; gap:8px; padding:6px 0; border-bottom:1px solid rgba(42,48,59,.7); font-size:.86rem; align-items:baseline; }
+  .tight li b { font:700 .9rem var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .tight .w { font:700 .66rem var(--display); letter-spacing:.14em; text-transform:uppercase; margin-left:6px; }
+  .w.sharp { color:var(--accent-2); } .w.rough { color:var(--danger); } .w.standout { color:var(--warn); } .w.steady { color:var(--muted); }
+  .growth { border:1px solid rgba(61,232,216,.35); background:rgba(61,232,216,.04); padding:10px; }
+  .gr { display:flex; gap:10px; align-items:center; padding:5px 0; }
+  .gr .face { width:34px; height:34px; font-size:.85rem; border-color:var(--accent-2); }
+  .gr .t { font-size:.85rem; flex:1; }
+  .gr .t b { font:700 .9rem var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .gauge { display:flex; gap:1px; margin:3px 0 0; }
+  .gauge i { width:10px; height:4px; background:#2a303b; }
+  .gauge i.on { background:var(--accent-2); }
+  .gauge i.new { background:var(--warn); }
+  .badge { font:700 .62rem var(--display); letter-spacing:.12em; text-transform:uppercase; border:1px solid var(--warn); color:var(--warn); padding:1px 5px; margin-left:4px; }
+
+  .words { margin:20px 0 0; max-width:80ch; color:var(--muted); font-size:.88rem; }
+  .words b { color:var(--text); }
+</style>
+</head>
+<body>
+<h1>A report that leads with people</h1>
+<p class="lead">For <code>drafts/PROPOSAL-report-people.md</code>. Today a report opens with a strip of faces and roll ticks, Joss, then the turning point and the standout as rolls ("Signal: tech, 4 clean rolls"). Three looks below, same job: the Warehouse Lift, day 212, one fight won, Cha Siu lightly hurt, Plug on standby and never called. Every runner line is Claude's placeholder for the owner to rewrite. Tap "The counts" to open them.</p>
+
+<div class="grid">
+
+  <!-- NOW -->
+  <div class="col">
+    <span class="tag">Now</span><h2>Faces and ticks</h2>
+    <div class="phone">
+      <p class="kick">Report · Day 212</p>
+      <p class="jobname">Warehouse Lift completed</p>
+      <div class="strip">
+        <div class="chip">Signal<small>4 ✓</small></div>
+        <div class="chip">Cha Siu<small>1 ✓ · 1 ✗</small></div>
+        <div class="chip">Skyline<small>2 ✓</small></div>
+        <div class="chip">Drizzle<small>—</small></div>
+        <div class="chip">Ticket<small>1 ✓</small></div>
+      </div>
+      <div class="joss"><b>Joss</b>Paid, and everyone walked out. Cha Siu's limping, but that's a week, not a funeral.</div>
+      <p class="sec">Turning point</p><p class="rows">Cha Siu's muscle let them down at the loading door.</p>
+      <p class="sec">Standout</p><p class="rows">Signal: tech, 4 clean rolls.</p>
+      <p class="sec">What hurt us</p><p class="rows">Injured: Cha Siu (light, 3d).</p>
+      <p class="sec">…</p>
+    </div>
+    <p class="note">The people are there as tick counts. Drizzle on overwatch and Plug on standby get nothing; what anyone grew is in separate notices later.</p>
+  </div>
+
+  <!-- A -->
+  <div class="col">
+    <span class="tag">Look A</span><h2>The roll call</h2>
+    <div class="phone">
+      <p class="kick">Report · Day 212</p>
+      <p class="jobname">Warehouse Lift completed</p>
+      <p class="headline"><span class="q">Joss:</span> "Drizzle kept the yard quiet from the crane. Nobody inside even knew how close it got."</p>
+      <ul class="roll">
+        <li class="star"><div class="face">D</div><div class="body">
+          <span class="name">Drizzle</span> <span class="place">Overwatch</span>
+          <p class="line">Dropped two guards before they reached the door, and called the back stairs.</p>
+          <p class="grew">Aim, a step closer · partners with Signal</p>
+        </div><span class="word standout">★ Standout</span></li>
+        <li><div class="face">S</div><div class="body">
+          <span class="name">Signal</span> <span class="place">Inside · Tech</span>
+          <p class="line">Had the lift moving before the shift bell; four doors, no alarms.</p>
+          <p class="grew">Ready to learn something new (pick on their page)</p>
+        </div><span class="word sharp">Sharp</span></li>
+        <li><div class="face">S</div><div class="body">
+          <span class="name">Skyline</span> <span class="place">Inside · Face</span>
+          <p class="line">Talked the night foreman into a smoke break. Did the part, no more.</p>
+        </div><span class="word">Steady</span></li>
+        <li class="hurt"><div class="face">C</div><div class="body">
+          <span class="name">Cha Siu</span> <span class="place">Inside · Muscle</span>
+          <p class="line">Couldn't hold the loading door; took a pipe to the knee getting it shut. Out three days.</p>
+        </div><span class="word rough">Rough</span></li>
+        <li><div class="face">T</div><div class="body">
+          <span class="name">Ticket</span> <span class="place">Wheels</span>
+          <p class="line">Engine running at the gate on time; a clean drive home.</p>
+        </div><span class="word">Steady</span></li>
+        <li class="idle"><div class="face">P</div><div class="body">
+          <span class="name">Plug</span> <span class="place">Standby</span>
+          <p class="line">Waited by the phone. Not needed.</p>
+        </div></li>
+      </ul>
+      <details><summary>The counts</summary>
+        <table><tr><th>Who</th><th>Rolls</th><th>Dealt</th><th>Took</th><th>Downs</th></tr>
+        <tr><td>Drizzle</td><td>·</td><td>64</td><td>0</td><td>2</td></tr>
+        <tr><td>Signal</td><td>4 ✓</td><td>·</td><td>·</td><td>·</td></tr>
+        <tr><td>Skyline</td><td>2 ✓</td><td>·</td><td>·</td><td>·</td></tr>
+        <tr><td>Cha Siu</td><td>1 ✓ 1 ✗</td><td>38</td><td>27</td><td>1</td></tr>
+        <tr><td>Ticket</td><td>1 ✓</td><td>·</td><td>·</td><td>·</td></tr></table>
+        <p class="countnote">Plain counts from the run, no grade attached. The full log is below, as today.</p>
+      </details>
+      <p class="sec">…</p>
+      <p class="rows muted small">Then the fight's cause line, money, heat and the days out, as today.</p>
+    </div>
+    <p class="note">Closest to D&amp;D. Joss's line becomes the headline and names one person. A row per runner, every place included (overwatch, wheels, standby): face, place, a line, a word on the right. The standout row glows yellow. Growth sits under the line in cyan, so one place answers "who grew". The tick strip goes; the counts fold behind a tap.</p>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <span class="tag">Look B</span><h2>One person first</h2>
+    <div class="phone">
+      <p class="kick">Report · Day 212</p>
+      <p class="jobname">Warehouse Lift completed</p>
+      <div class="hero">
+        <div class="top"><div class="face">D</div><div><span class="word standout">★ Standout</span><div class="who">Drizzle</div><div class="place">Overwatch · from the crane</div></div></div>
+        <p class="said">Kept the yard quiet. Two guards down before they reached the door; nobody inside knew how close it got.</p>
+        <p class="grew">Aim, a step closer · partners with Signal</p>
+      </div>
+      <div class="joss"><b>Joss</b>Paid, and everyone walked out. Cha Siu's limping, but that's a week, not a funeral.</div>
+      <div class="cards">
+        <div class="card"><div class="top"><div class="face">S</div><div><div class="name">Signal</div><span class="place">Tech</span></div></div><span class="word sharp">Sharp</span><p class="line">Four doors, no alarms.</p><p class="grew">Ready to learn</p></div>
+        <div class="card"><div class="top"><div class="face">S</div><div><div class="name">Skyline</div><span class="place">Face</span></div></div><span class="word">Steady</span><p class="line">Got the foreman outside.</p></div>
+        <div class="card hurt"><div class="top"><div class="face">C</div><div><div class="name">Cha Siu</div><span class="place">Muscle</span></div></div><span class="word rough">Rough</span><p class="line">Lost the loading door. Knee, 3 days.</p></div>
+        <div class="card"><div class="top"><div class="face">T</div><div><div class="name">Ticket</div><span class="place">Wheels</span></div></div><span class="word">Steady</span><p class="line">On time at the gate.</p></div>
+      </div>
+      <p class="rows muted small" style="margin-top:8px">Plug waited on standby; not needed.</p>
+      <details><summary>The counts</summary>
+        <table><tr><th>Who</th><th>Rolls</th><th>Dealt</th><th>Took</th><th>Downs</th></tr>
+        <tr><td>Drizzle</td><td>·</td><td>64</td><td>0</td><td>2</td></tr>
+        <tr><td>Signal</td><td>4 ✓</td><td>·</td><td>·</td><td>·</td></tr>
+        <tr><td>Skyline</td><td>2 ✓</td><td>·</td><td>·</td><td>·</td></tr>
+        <tr><td>Cha Siu</td><td>1 ✓ 1 ✗</td><td>38</td><td>27</td><td>1</td></tr>
+        <tr><td>Ticket</td><td>1 ✓</td><td>·</td><td>·</td><td>·</td></tr></table>
+      </details>
+    </div>
+    <p class="note">The standout gets the panel the dead get in the wall panel (same shape, yellow instead of red), so a good job has a face too. Joss stays as he is, under it. Everyone else is a small card in a 2×2 grid with a short line, so the screen stays short on a phone. Standby is one line. Growth only shows where there is some.</p>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <span class="tag">Look C</span><h2>Who did what, then who grew</h2>
+    <div class="phone">
+      <p class="kick">Report · Day 212</p>
+      <p class="jobname">Warehouse Lift completed</p>
+      <p class="plain">Drizzle held the yard from the crane, and the job never went loud.</p>
+      <div class="joss"><b>Joss</b>Paid, and everyone walked out. Cha Siu's limping, but that's a week, not a funeral.</div>
+      <p class="sec">The crew</p>
+      <ul class="tight">
+        <li><b>Drizzle</b><span>Two guards down before the door.<span class="w standout">★ Standout</span></span></li>
+        <li><b>Signal</b><span>Four doors, no alarms.<span class="w sharp">Sharp</span></span></li>
+        <li><b>Skyline</b><span>Got the foreman outside.<span class="w steady">Steady</span></span></li>
+        <li><b>Cha Siu</b><span>Lost the loading door; knee, 3 days.<span class="w rough">Rough</span></span></li>
+        <li><b>Ticket</b><span>On time at the gate.<span class="w steady">Steady</span></span></li>
+        <li><b class="muted">Plug</b><span class="muted">Standby; not needed.</span></li>
+      </ul>
+      <p class="sec">Who grew</p>
+      <div class="growth">
+        <div class="gr"><div class="face">S</div><div class="t"><b>Signal</b> <span class="badge">Level up</span><br>Ready to learn something new: pick it on their page.</div></div>
+        <div class="gr"><div class="face">D</div><div class="t"><b>Drizzle</b> · Aim<div class="gauge"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="new"></i><i class="new"></i><i></i><i></i><i></i></div></div></div>
+        <div class="gr"><div class="face">S</div><div class="t"><b>Drizzle &amp; Signal</b> are partners now: +1 cool when they work together.</div></div>
+      </div>
+      <details><summary>The counts</summary>
+        <table><tr><th>Who</th><th>Rolls</th><th>Dealt</th><th>Took</th><th>Downs</th></tr>
+        <tr><td>Drizzle</td><td>·</td><td>64</td><td>0</td><td>2</td></tr>
+        <tr><td>Signal</td><td>4 ✓</td><td>·</td><td>·</td><td>·</td></tr>
+        <tr><td>Skyline</td><td>2 ✓</td><td>·</td><td>·</td><td>·</td></tr>
+        <tr><td>Cha Siu</td><td>1 ✓ 1 ✗</td><td>38</td><td>27</td><td>1</td></tr>
+        <tr><td>Ticket</td><td>1 ✓</td><td>·</td><td>·</td><td>·</td></tr></table>
+      </details>
+    </div>
+    <p class="note">The quietest. A plain narrator headline over Joss's line. The crew as a tight two-column list with the word in colour at the end. Growth gets its own block, with the gauge showing this job's step in yellow, a level badge and the partnership. That's the "who grew" from HANDOFF 2g as a block that also works on trip reports.</p>
+  </div>
+
+</div>
+
+<div class="words">
+  <p class="sec">The words (proposal question 1)</p>
+  <p><b>Standout</b> one per job, from the run's events (most of the job turned on them). <b>Sharp</b> did more than their part. <b>Steady</b> did their part. <b>Rough</b> a failed roll that cost something, or an injury, said plainly. No word for standby that wasn't called. The words come only from what happened in the events; nothing hidden is graded, and nothing here feeds back into play.</p>
+</div>
+</body>
+</html>
