@@ -1,0 +1,83 @@
+// The people-first report (owner's pick B, 2026-11-28; drafts/PROPOSAL-report-people.md): a line and a word for
+// everyone who came home, judged only by the run's events. Run with: npm test
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { peopleOf, tallyFor } from '../src/core/report.js';
+import { PEOPLE_WORDS } from '../src/data/reportPeople.js';
+import { playWeeks } from './play.js';
+
+const roll = (id, success, extra = {}) => ({ kind: 'roll', actor: { id, handle: id }, stat: 'tech', die: 12, value: 10, need: 20, success, report: `${id} ${success ? 'did it' : 'fumbled it'}.`, ...extra });
+const crew = (...ids) => ids.map((id) => ({ id, handle: id, role: 'tech', place: 'inside' }));
+
+test('the words are the owner\'s set: Standout, Sharp, Steady, Bad night', () => {
+  assert.deepEqual(Object.values(PEOPLE_WORDS), ['Standout', 'Sharp', 'Steady', 'Bad night']);
+});
+
+test('the one who carried the job stands out; one standout at most', () => {
+  const events = [roll('a', true), roll('a', true), roll('a', true), roll('b', true), roll('b', true)];
+  const p = peopleOf(events, { id: 'r1', crew: crew('a', 'b', 'c') });
+  assert.equal(p.standout, 'a');
+  assert.equal(p.people.filter((x) => x.word === 'standout').length, 1);
+  assert.equal(p.people.find((x) => x.id === 'b').word, 'sharp');
+  assert.equal(p.people.find((x) => x.id === 'c').word, 'steady');
+  assert.match(p.joss, /\ba\b/, 'Joss names the standout');
+});
+
+test('nobody stands out on a job that never turned on anyone', () => {
+  const p = peopleOf([roll('a', true)], { id: 'r2', crew: crew('a', 'b') });
+  assert.equal(p.standout, null);
+  assert.equal(p.joss, null);
+  assert.ok(p.people.every((x) => x.word === 'steady'));
+});
+
+test('someone hurt on the job has a bad night, said plainly with what it cost', () => {
+  const events = [roll('a', true), roll('a', true), roll('a', true), roll('b', false, { injury: { id: 'b', severity: 'light' } })];
+  const p = peopleOf(events, { id: 'r3', crew: crew('a', 'b'), hurt: { b: { severity: 'light', days: 3 } } });
+  const b = p.people.find((x) => x.id === 'b');
+  assert.equal(b.word, 'badnight');
+  assert.match(b.line, /b fumbled it\./);
+  assert.match(b.short, /Hurt: light, 3 days\./);
+});
+
+test('a bad night never stands out, however much else they did', () => {
+  const events = [roll('a', true), roll('a', true), roll('a', true), roll('a', true)];
+  const p = peopleOf(events, { id: 'r4', crew: crew('a'), hurt: { a: { severity: 'serious', days: 6 } } });
+  assert.equal(p.standout, null);
+  assert.equal(p.people[0].word, 'badnight');
+});
+
+test('a fight counts who dealt, took and put enemies down (both engines\' actor shapes)', () => {
+  const events = [{ kind: 'battle', phase: 'round', lines: [
+    { kind: 'attack', actor: 'a', damage: 12, dropped: true },
+    { kind: 'shoot', actor: { id: 'a', handle: 'a' }, damage: 2, dropped: true },
+    { kind: 'shot', actor: null, targetId: 'a', damage: 7 },
+  ] }];
+  const t = tallyFor(events, 'a');
+  assert.deepEqual([t.dealt, t.took, t.downs], [14, 7, 2]);
+  const p = peopleOf(events, { id: 'r5', crew: crew('a') });
+  assert.match(p.people[0].line, /Put 2 down in the fight\./);
+});
+
+test('standby who was never called gets one line, not a card', () => {
+  const p = peopleOf([], { id: 'r6', crew: crew('a'), standby: { id: 's', handle: 's' } });
+  assert.equal(p.people.length, 1);
+  assert.equal(p.standby.id, 's');
+});
+
+test('played jobs: every report from finish() has a card for everyone who came home, each with a word and a line', () => {
+  const { state } = playWeeks(6, 7);
+  const reports = state.inbox.filter((m) => m.type === 'report' && m.timeline?.events && m.back);
+  assert.ok(reports.length > 0);
+  for (const r of reports) {
+    const p = r.timeline.people;
+    assert.ok(p, `${r.subject} has a people block`);
+    const fallen = new Set((r.timeline.fallen ?? []).map((f) => f.id));
+    const ids = new Set([...p.people.map((x) => x.id), p.standby?.id].filter(Boolean));
+    for (const id of r.back.crewIds.filter((x) => !fallen.has(x))) assert.ok(ids.has(id), `${r.subject}: ${id} is on the report`);
+    for (const x of p.people) {
+      assert.ok(PEOPLE_WORDS[x.word], `${x.handle} has a word`);
+      assert.ok(x.line && x.short, `${x.handle} has a line`);
+    }
+  }
+});

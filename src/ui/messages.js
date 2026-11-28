@@ -113,9 +113,9 @@ function renderReportTimeline(m) {
   return `
     <div class="report ${play ? 'report--play' : ''}" ${play ? `data-action="skip-report" style="--step:${STEP}s; --end:${(steps.length + 1) * STEP + 0.6}s"` : ''}>
       ${reportWall(m)}
-      ${reportCrew(m)}
+      ${m.timeline?.people ? peopleStar(m.timeline.people) : reportCrew(m)}
       ${reportSpoils(m)}
-      ${renderReportSummary(m.timeline)}
+      ${renderReportSummary(m.timeline, m.timeline?.people ? peopleCards(m.timeline.people) : '')}
       ${renderDaysOut(m.timeline?.days, steps)}
       <ol class="timeline">
         ${steps.map((text, i) => `<li class="timeline__item" style="--i:${i}"><span class="timeline__node" aria-hidden="true">${i + 1}</span><p class="timeline__text">${crewLinks(text)}</p></li>`).join('')}
@@ -187,6 +187,44 @@ function reportCrew(m) {
   return `<div class="rcrew" aria-label="Who went">${cards}</div>`;
 }
 
+/**
+ * The people-first report (owner's pick B, 2026-11-28; docs/mockups/2026-11-28-report-people.html; core/report.js peopleOf).
+ * The standout first, in a panel shaped like the wall panel but yellow, with Joss's line about them; then, under Joss's
+ * opener, a card per runner (face, place, word, a short line said plainly, what grew), standby in one line, the counts on tap.
+ */
+const PLACE = { inside: '', overwatch: 'Overwatch', wheels: 'Wheels', standby: 'From standby' };
+const placeText = (p) => [PLACE[p.place], p.place === 'inside' && p.role ? p.role[0].toUpperCase() + p.role.slice(1) : ''].filter(Boolean).join(' · ');
+const opFor = (id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id) ?? { id };
+const grewList = (grew = []) => (grew.length ? `<ul class="rpeople__grew">${grew.map((g) => `<li class="${g.bad ? 'is-bad' : ''}">${esc(g.text)}</li>`).join('')}</ul>` : '');
+const wordTag = (p) => `<span class="rword rword--${esc(p.word)}">${p.word === 'standout' ? '★ ' : ''}${esc(p.wordText)}</span>`;
+
+function peopleStar(people) {
+  const p = people.people?.find((x) => x.id === people.standout);
+  if (!p) return '';
+  return `<section class="rstar" aria-label="Standout: ${esc(p.handle)}">
+      <button class="rstar__who" data-action="op-link" data-id="${esc(p.id)}">${face(opFor(p.id), 'md')}<span>${wordTag(p)}<span class="rstar__handle">${esc(p.handle)}</span><span class="rstar__place">${esc(placeText(p))}</span></span></button>
+      ${people.joss ? `<p class="rstar__joss"><span class="reportjoss__name">${esc(NAMES.partner)}</span> ${esc(people.joss)}</p>` : ''}
+      <p class="rstar__line">${crewLinks(p.line)}</p>
+      ${grewList(p.grew)}
+    </section>`;
+}
+
+function peopleCards(people) {
+  const rest = (people.people ?? []).filter((p) => p.id !== people.standout);
+  const cards = rest.map((p) => `<button class="rcard rcard--${esc(p.word)}" data-action="op-link" data-id="${esc(p.id)}">
+      <span class="rcard__who">${face(opFor(p.id), 'sm')}<span><strong>${esc(p.handle)}</strong><small>${esc(placeText(p))}</small></span></span>
+      ${wordTag(p)}<span class="rcard__line">${esc(p.short)}</span>${grewList(p.grew)}</button>`).join('');
+  const counts = people.counts ?? [];
+  const fought = counts.some((c) => c.dealt || c.took || c.downs);
+  const table = counts.length ? `<details class="rcounts"><summary>The counts</summary>
+      <table><thead><tr><th>Who</th><th>Rolls</th>${fought ? '<th>Dealt</th><th>Took</th><th>Downs</th>' : ''}</tr></thead><tbody>
+      ${counts.map((c) => `<tr><td>${esc(c.handle)}</td><td>${c.ok || c.miss ? `${c.ok} ✓${c.miss ? ` ${c.miss} ✗` : ''}` : '·'}</td>${fought ? `<td>${c.dealt || '·'}</td><td>${c.took || '·'}</td><td>${c.downs || '·'}</td>` : ''}</tr>`).join('')}
+      </tbody></table><p class="muted small">Plain counts from the run, no grade attached.</p></details>` : '';
+  return `${cards ? `<div class="rpeople">${cards}</div>` : ''}
+    ${people.standby ? `<p class="muted small rpeople__standby">${esc(people.standby.handle)}: ${esc(people.standby.line)}</p>` : ''}
+    ${table}`;
+}
+
 /** Joss's opener and what the run came down to (core/report.js). Headings with nothing behind them are left out. */
 /** The spoils card at the top of a job's report (2026-11-24): its loot line's item when it is Verified or better. */
 const SPOILS_FROM = (TIERS.verified?.step ?? 1);
@@ -201,7 +239,7 @@ function alertLine(n) {
   return `${n} of ${ALERT_MAX}: each slip that got noticed made the rest of the rolls harder${n >= ALERT_MAX ? '; at the top the crew had to choose: go loud or pull out' : ''}.`;
 }
 
-function renderReportSummary(t) {
+function renderReportSummary(t, cards = '') {
   const sum = t?.summary;
   if (!sum) return '';
   const orders = t.orders && ORDERS[t.orders] ? `<p class="muted small">Hands-off · ${esc(ORDERS[t.orders].name)} orders</p>`
@@ -209,7 +247,7 @@ function renderReportSummary(t) {
   const rows = [
     sum.cause && ['How the fight ended', sum.cause],
     sum.turning && ['Turning point', sum.turning.text],
-    sum.standout && ['Standout', sum.standout.text],
+    sum.standout && !t.people && ['Standout', sum.standout.text],
     sum.hurt?.length && ['What hurt us', sum.hurt.join(' ')],
     sum.saves?.length && ['Saves', sum.saves.map((v) => `${v.by} got ${v.who} out of trouble${v.via === 'overwatch' ? ` (${v.kit ?? 'overwatch'})` : ''}.`).join(' ')],
     sum.alert != null && ['Alert', alertLine(sum.alert)],
@@ -218,6 +256,7 @@ function renderReportSummary(t) {
       <div class="reporthead">
       ${orders}
       ${sum.intro ? `<p class="reportjoss"><span class="reportjoss__name">${esc(NAMES.partner)}</span> ${esc(sum.intro)}</p>` : ''}
+      ${cards}
       ${rows.length ? `<dl class="reportsum">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       </div>`;
 }

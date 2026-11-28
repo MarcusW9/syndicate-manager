@@ -2096,6 +2096,44 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .rcrew__op.is-lost { opacity: 0.55; cursor: default; }
 .rcrew__op.is-lost > span { color: var(--danger); }
 
+/* The people-first report (owner's pick B, 2026-11-28): the standout in a yellow panel shaped like the wall panel, then a card each. */
+.rstar { position: relative; margin: 4px 0 12px; padding: 12px 12px 12px 16px; border: 1px solid rgba(242, 213, 65, 0.5); background: linear-gradient(rgba(242, 213, 65, 0.09), rgba(242, 213, 65, 0.02)); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.rstar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--warn); }
+.rstar__who { display: flex; gap: 12px; align-items: center; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; min-height: var(--tap); }
+.rstar__who > span { display: grid; gap: 2px; justify-items: start; }
+.rstar__handle { font: 700 1.4rem/1.05 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.rstar__place { font: 600 0.7rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.rstar__joss { margin: 10px 0 0; font-size: 1rem; line-height: 1.45; }
+.rstar__line { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+.rword { display: inline-block; justify-self: start; padding: 2px 7px; border: 1px solid var(--line); color: var(--muted); font: 700 0.66rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
+.rword--sharp { color: var(--accent-2); border-color: var(--accent-2); }
+.rword--badnight { color: var(--danger); border-color: rgba(255, 74, 74, 0.6); }
+.rword--standout { color: #0a0c0f; background: var(--warn); border-color: var(--warn); }
+.rpeople { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0 0 8px; }
+.rcard { display: grid; align-content: start; gap: 6px; padding: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; min-height: var(--tap); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.rcard--badnight { border-color: rgba(255, 74, 74, 0.45); }
+.rcard__who { display: flex; gap: 8px; align-items: center; }
+.rcard__who > span { display: grid; min-width: 0; }
+.rcard__who strong { font: 700 0.9rem/1.1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcard__who small { font: 600 0.64rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.rcard__line { font-size: 0.82rem; line-height: 1.4; }
+.rpeople__grew { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.rpeople__grew li { color: var(--accent-2); font-size: 0.8rem; }
+.rpeople__grew li::before { content: "▲ "; font-size: 0.65rem; }
+.rpeople__grew li.is-bad { color: var(--danger); }
+.rpeople__grew li.is-bad::before { content: "▼ "; }
+.rcard .rpeople__grew { margin: 0; }
+.rpeople__standby { margin: 0 0 6px; }
+.rcounts { margin: 0 0 10px; border-top: 1px solid var(--line); }
+.rcounts summary { min-height: var(--tap); display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font: 700 0.75rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.rcounts summary::-webkit-details-marker { display: none; }
+.rcounts summary::before { content: "▸"; color: var(--accent-2); }
+.rcounts[open] summary::before { content: "▾"; }
+.rcounts table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.rcounts th { font: 700 0.62rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 4px 2px; border-bottom: 1px solid var(--line); }
+.rcounts td { padding: 5px 2px; text-align: right; border-bottom: 1px solid rgba(42, 48, 59, 0.5); }
+.rcounts th:first-child, .rcounts td:first-child { text-align: left; }
+
 /* The face-off over the map (ui/duel.js, playtest 2026-11-07): your runner against who or what they
    face, the stat and the d20, then a hit for a win or a jolt for a loss. Durations follow --speed. */
 .duel { position: absolute; left: 50%; top: 50%; z-index: 4; width: min(460px, calc(100% - 16px)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;

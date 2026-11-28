@@ -5,6 +5,7 @@
 // A heading with nothing behind it is left out (drafts/mission-log-prototype.md).
 
 import { PARTNER } from '../data/partner.js';
+import { PEOPLE_WORDS as W, JOSS_STANDOUT, QUIET_LINES, PEOPLE_LINES as L } from '../data/reportPeople.js';
 
 export const REPORT_LOGS_KEPT = 20; // reports that keep their full log; older ones keep the summary
 
@@ -109,4 +110,89 @@ export function summariseRun(events, { id = '', outcome, deaths = 0 }) {
   const cause = events.filter((e) => e.kind === 'battle' && e.cause).at(-1)?.cause ?? null;
 
   return { intro, introKind: kind, turning, standout, hurt, saves, alert, cause };
+}
+
+// --- the people-first report (owner's pick B, 2026-11-28; drafts/PROPOSAL-report-people.md) ---------------------------
+// A line and a word for every runner on the job, judged only by what the run's events say they did: no hidden grade,
+// and nothing here is read back into play. Worked out once in mission.js finish() from the run's own events (a fight's
+// lines still carry who did what there) and stored on the report's timeline as `people`.
+
+const actorOf = (x) => (typeof x?.actor === 'string' ? x.actor : x?.actor?.id ?? null);
+const firstSentence = (s) => (s ?? '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? s ?? '';
+const costly = (e) => Boolean(e.injury) || Object.values(e.outcomeCost ?? {}).some((v) => v);
+const margin = (e) => (e.die ?? 0) + (e.value ?? 0) - (e.need ?? 0);
+
+/** What one runner did on the job, from the events: their rolls, saves, the getaway, and their part in any fight. */
+export function tallyFor(events, id) {
+  const t = { ok: [], miss: [], saves: [], downs: 0, dealt: 0, took: 0, helps: [], hurt: false };
+  for (const e of events) {
+    if (e.injury?.id === id) t.hurt = true;
+    if (e.kind === 'battle') {
+      if ((e.hurt ?? []).some((h) => h.id === id)) t.hurt = true;
+      for (const l of e.lines ?? []) {
+        const by = actorOf(l);
+        if (by === id) {
+          t.dealt += l.damage ?? 0;
+          if (l.dropped) t.downs += 1;
+          if (['stabilise', 'patch', 'carry'].includes(l.kind) && l.success !== false) t.helps.push(l);
+        } else if (!by && l.targetId === id && l.damage > 0) t.took += l.damage;
+      }
+      continue;
+    }
+    if (actorOf(e) !== id || typeof e.success !== 'boolean') continue;
+    if (e.kind === 'save' && e.success) t.saves.push(e);
+    else if (e.success) t.ok.push(e);
+    else t.miss.push(e);
+  }
+  return t;
+}
+
+const scoreOf = (t) => t.ok.length + t.ok.filter((e) => e.kind === 'getaway' && e.shed).length + t.saves.length * 2 + t.downs + t.helps.length;
+
+/**
+ * The people block of a report. crew: [{ id, handle, role, place: 'inside' | 'overwatch' | 'wheels' | 'standby' }] for
+ * everyone who went and came back (the dead have the wall panel); standby: { id, handle } when someone waited and was
+ * never called; hurt: { [id]: { severity, days, missing } } for those hurt on this job; grew: { [id]: [{ text, bad? }] }.
+ * Returns { standout, joss, people[], standby, counts[] }: words from data/reportPeople.js, lines from the events.
+ */
+export function peopleOf(events, { id = '', crew = [], standby = null, hurt = {}, grew = {} }) {
+  const rows = crew.map((c) => {
+    const t = tallyFor(events, c.id);
+    const h = hurt[c.id] ?? null;
+    const score = scoreOf(t);
+    const bad = t.miss.filter(costly);
+    const badnight = Boolean(h) || bad.length > score;
+    const word = badnight ? 'badnight' : score >= 2 && t.miss.length <= Math.floor(score / 3) ? 'sharp' : 'steady';
+    // The line: what went wrong and what it cost, said plainly (owner, 2026-11-28); else their best moments.
+    const hurtText = h ? (h.missing ? L.missing : L.hurt(h.severity, h.days)) : null;
+    let pieces;
+    if (badnight) {
+      const worst = [...(bad.length ? bad : t.miss)].sort((a, b) => damage(b) - damage(a))[0];
+      pieces = [worst?.report ?? worst?.text, hurtText].filter(Boolean);
+    } else {
+      const best = [...t.ok].filter((e) => e.report ?? e.text).sort((a, b) => margin(b) - margin(a))[0];
+      pieces = [
+        t.saves[0]?.report ?? (t.saves.length ? L.saved(t.saves[0].patient) : null),
+        best?.report ?? best?.text,
+        t.downs ? L.downs(t.downs) : null,
+        !t.saves.length && !best && t.helps[0]?.text,
+      ].filter(Boolean);
+      if (!pieces.length) pieces = [c.place === 'standby' ? L.calledIn : QUIET_LINES[c.place] ?? QUIET_LINES.inside];
+    }
+    const short = badnight ? [firstSentence(pieces[0]), hurtText && pieces[0] !== hurtText ? hurtText : null].filter(Boolean).join(' ') : firstSentence(pieces[0]);
+    return { id: c.id, handle: c.handle, role: c.role ?? null, place: c.place, word, wordText: W[word], line: pieces.join(' '), short, grew: grew[c.id] ?? [],
+      score, margin: t.ok.reduce((n, e) => n + margin(e), 0),
+      count: { id: c.id, handle: c.handle, ok: t.ok.length + t.saves.length, miss: t.miss.length, dealt: t.dealt, took: t.took, downs: t.downs } };
+  });
+  // One standout at most: the most the job turned on, never someone who had a bad night, and only if it was more than their part.
+  const star = rows.filter((r) => r.word !== 'badnight' && r.score >= 2).sort((a, b) => b.score - a.score || b.margin - a.margin)[0] ?? null;
+  if (star) { star.word = 'standout'; star.wordText = W.standout; }
+  const joss = star && JOSS_STANDOUT.length ? JOSS_STANDOUT[hash(`${id}:people`) % JOSS_STANDOUT.length].replaceAll('{op}', star.handle) : null;
+  const order = { standout: 0, sharp: 1, steady: 2, badnight: 3 };
+  const people = [...rows].sort((a, b) => order[a.word] - order[b.word]).map(({ score, margin: _m, count, ...r }) => r);
+  return {
+    standout: star?.id ?? null, joss, people,
+    standby: standby ? { id: standby.id, handle: standby.handle, line: QUIET_LINES.standby } : null,
+    counts: rows.map((r) => r.count),
+  };
 }
