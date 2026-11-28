@@ -14,6 +14,11 @@ Nothing here is decided. The proposals in section 6 each need the owner's call a
 | **Guild Management Simulator** | solo | Steam Early Access (app 5009000) | Patch notes 0.7.4 to 0.8.5 (`management-games-comparators.md` section 5) | Medium |
 | Gargadusa's Tower, Guildmaster Simulator | | Steam | Named by reviewers and a Reddit thread; not looked at | Low |
 
+**Not seen yet** (would need another session to check):
+- **Dungeons & Dynasties:** a league Trial (the race against a rival guild and the guild-vs-guild fight); the Roster, Training, Staff, Finances, Delver Market, Tavern, Quest Board, Hometown, Realm, Leagues, Rival Guilds and Legacy screens (seen only as names in the rail); the Fog option; what happens over the days the party is away; a death. What section 1.7 says of these comes from the itch page, reviews and a video summary.
+- **Fantasy Guild Manager (Arcdrake):** everything past the first contract (Atlas, City and Chronicle were locked); the systems listed are from its code, not seen working.
+- **Fantasy Guild Manager (Auroso):** not out until 2027-03-05; only its store page and one clip.
+
 Screenshots of what we played: `img/2026-11-28-guild-managers/` (D&D: dashboard, delve and party, a fight, between rooms, a trap roll, the boss, the delve report; Arcdrake's party screen; Auroso's contract).
 
 ## 1. Dungeons & Dynasties, played
@@ -78,13 +83,43 @@ Screenshot `dd-07`. "Dungeon Cleared · 5/5 rooms · 262g · Delve Rating 77 (Co
 - **Growth** (video summary): training benches (two, more with upgrades) raise current ability; honing for delvers at their ceiling; veterancy unlocks traits ("giant killer", "surefooted"); mentoring.
 - **Reviews (ten, nine positive, 4 to 67 hours):** "scratches my spreadsheet management itch", "early Championship Manager", "you can still win without knowing D&D"; one reviewer "has zero interest in doing the actual battles", another wants "more in-depth scouting à la FM"; the one negative (the most voted helpful) calls the interface unintuitive and cluttered, "like every other vibe-coded slop". Solo developer, says they use AI help; "every visual drawn in code".
 
-## 2. The other three, briefly
+## 2. The other three
 
-**Fantasy Guild Manager (Arcdrake), played.** Real time, close to an idle game: a realm day is 10 real minutes, a contract 20 to 35 seconds, everything on parallel timers. Four stats (Might, Guile, Arcana, Resolve), Spirit out of 100, a class and a trait or two. The heart is the party screen (screenshot `arcdrake-01`): pick 2-4, then **one negotiated clause** with the patron (Hazard Bond: −6% success, +25% gold, +4% injury; Mercy Writ; Rushed Seal...) that moves the patron's **Leverage and Strain**, **a field posture** (Shieldwall +8% odds, −15% gold...), one kit, and a final estimate with **"Explain this estimate"**. Our 74% party failed; the chronicle then said "Greenroad deteriorates, regional peril 1/5" and **"A Nemesis emerges: Sir Caldris the Last Banner"**, a named foe born from the failure. Later (from its code): fellowship bonds and oaths, mentors, scars unless treated, a Hall of Names, rival guilds in a league, eight patron sagas, regions with outposts, three-day seasons with modifiers. No death found. Every choice is a percentage chip; even the home screen is crowded.
+### 2.1 Fantasy Guild Manager, Arcdrake Studios (browser game, played 2026-11-28)
 
-**Fantasy Guild Manager (Auroso), from its store page and clip.** You **set a job's grade and fee and post it; adventurers choose what to sign** ("too cheap and the guild pays for it, too dear and nobody signs"). The contract page reads the job as a range ("Your people judge it B−, anywhere from C+ to B. A scout would narrow it"), says **who wants it done and who will remember who came**, and a **dispatch feed** shows the world acting ("Hessa Varrow's guild took contract 3552 while yours sat on the board"). The valley map changes: a road lost, a hamlet burnt, a flag moved, lords at war. A page per lord and per rival guild. Applicants lie about their rank; staff run the desk by standing orders.
+A free browser game at fantasy-guild-manager.thehalofreak06.chatgpt.site, moving to fantasy-guild-manager.com; city of Emberwatch. Played through the first contract; the later systems are read from its game code, not played.
 
-**Guild Management Simulator** (patch notes, `management-games-comparators.md` section 5): timed expeditions, MMO roles, careers and a Hall of Records, early payroll protection, auto-repeat that stops and says why, one forecast shared by the card and the party screen, a lot of "explain this number" text, save bugs on crews out.
+**How it plays**
+- **Real time, close to an idle game.** One realm day is 10 real minutes (1×, 2×, 4×); a contract takes 20 to 35 seconds; contracts, training duties and expeditions run on parallel timers.
+- **Start:** a "Cellar Company" with three adventurers, 180 gold, 5 beds. Renown 70 opens the City Charter and Tier II work. Long goal: the Hall of Legends (18 contracts, Legendary rank, a monument).
+- **Adventurers:** four stats (Might, Guile, Arcana, Resolve), Spirit out of 100, a class and one or two traits. Recruits from a tavern open call with a team-fit read and a signing fee. Guild duties (drills, rooftop shadowing, petitions, foraging) give +1 to a stat, XP or faction favour on a timer.
+- **The contract card:** tags, patron and faction, a quote, the focus stat, duration, reward, a "starting estimate" (79%), and a sealed dossier you can pay to investigate (a permanent edge whenever that contract comes back).
+- **The party screen is the core:** pick 2-4 (or "Muster recommended"), then **one negotiated clause** (Open Handshake; Hazard Bond: −6% success, +25% gold, +4% injury; Patron Provisions; Rushed Seal; Public Ballad; Mercy Writ), each moving the patron's **Leverage** and **Strain** (out of 5); **a field posture** (Shieldwall +8% odds −15% gold; Fortune Favors −10% odds +35% gold +10% injury; and others); **one kit**; then a final estimate (74%) with "Explain this estimate" and "Explain cost & reward".
+- **Return:** one panel with gold, renown and patron change and recovery orders. Our 74% party failed; the chronicle then said "Greenroad deteriorates, regional peril 1/5" and **"A Nemesis emerges: Sir Caldris the Last Banner"**, a persistent named foe born from the failure, with its own tactic and trophy when beaten.
+- **Further in (from the code):** fellowship bonds up to Trusted Comrades and fellowship oaths; mentorship; class specialisations; injuries that become lasting scars unless treated in the infirmary; retirement into a Hall of Names; rival guilds with a league score, challenges and concessions; eight patron sagas of four chapters; regions with outposts and peril; Grand Expeditions; three-day seasons with modifiers ("Lanternwake: Escort, Road and City work +6%; undead stir"). Nothing found that lets an adventurer die.
+
+**Lesson:** strong small ideas (terms the patron remembers, a nemesis from failure, peril that rises when you fail, an "explain this estimate" button) inside a screen that is all percentage chips. Even the home screen stacks an advisor, an almanac, a desk and a standing panel: the "more menus and numbers" trap (decision log, 2026-11-26). Party screen: `img/2026-11-28-guild-managers/arcdrake-01-party.jpg`.
+
+### 2.2 Fantasy Guild Manager, Auroso Games (Steam store page and a 7-second clip, 2026-11-28)
+
+Steam app 5335950, PC, out 2027-03-05; no reviews yet. Read from its store page and a short clip of the contract screen, both shared by the owner, not from play. Clip frame: `img/2026-11-28-guild-managers/auroso-01-contract.jpg`. Not the same game as 2.1, which has the same name.
+
+**What it is.** A guild in a valley with two lords, an abbey, a merchant house, the Greenwood men (bandits) and rival guilds. Clients bring contracts; **you set the grade and the fee and post the job; adventurers choose which jobs to sign**. "Too cheap and the guild pays for it. Too dear and nobody signs." The report tells you how well you judged.
+
+**What it shows**
+- **A book layout.** The left page is an inbox with counted tabs (Waiting on you 38, At the door 12, Board 7); the right page is the valley map with the open contract's road in red and "24 of yours out, at 4 places". Pause and 1× speed on the top bar.
+- **A contract page:** client name and portrait, a quote, the fee, "1 day to answer", "2 days away", and before you accept, who wants it done and **who will remember who came**.
+- **A read with a range that a scout narrows.** "The client calls it C work... Your people judge it B−, anywhere from C+ to B. A scout would narrow it" (scout 90). Raising the grade from C to B− raised the fee from 1,512 to 2,340. Post, or Turn away.
+- **Dispatches:** a feed of the world acting ("Hessa Varrow's guild took contract 3552 while yours sat on the board"; "the abbey raised its toll at the mill; Lord Aske is not pleased").
+- **The world answers on the map:** a road is lost, a hamlet burns, a flag moves; two lords go to war and you can pick a side.
+- **A page for each lord and rival guild.** For a lord: what he holds and wants, standing orders for his work, the jobs done for and against him. For a rival: its climb year by year beside yours, where the two guilds have met, what it is after.
+- **Applicants lie or oversell their rank; your staff judge them.** People come home tired, hurt or not at all, fall out, retire. Rival guilds poach the people you underpay. Six charters from an unlicensed outfit to the Crown's warrant. Standing orders let the staff run the desk and the door.
+
+**Lesson:** the same pitch as ours ("people, not stat sheets", a world that answers), but control is indirect, Majesty-style. Pricing the job is the main decision there; we have nothing like it.
+
+### 2.3 Guild Management Simulator
+
+(patch notes, `management-games-comparators.md` section 5): timed expeditions, MMO roles, careers and a Hall of Records, early payroll protection, auto-repeat that stops and says why, one forecast shared by the card and the party screen, a lot of "explain this number" text, save bugs on crews out.
 
 ## 3. Line-up
 
