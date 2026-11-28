@@ -147,7 +147,7 @@ function renderWeekBrief() {
  * Today's line about the crews out; they're followed on City (2026-11-05; its own tab 2026-11-06). Runners on a
  * security post get a line of their own, to Jobs › Side where posts are kept (2026-11-22).
  */
-function renderOutLine() {
+export function renderOutLine() {
   const jobs = crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length;
   const posts = postsOut(state);
   const onPosts = new Set(posts.flatMap((p) => p.crewIds)).size;
@@ -187,7 +187,7 @@ export const whereButton = (d) => `<button class="linkbtn crewsout__where ${V.ci
  * where it's dealt with. Lines change day to day but stay put across re-renders.
  */
 /** Joss's read of the day: the alerts (core/upcoming.js) in Joss's words, the mood, the opener and the face. Shared by the inbox and the desk. */
-function jossDay() {
+export function jossDay() {
   // Several jobs ending today read as one line, not a stack of them.
   const raw = alerts(state);
   const lastJobs = raw.filter((a) => a.kind === 'job-last');
@@ -237,14 +237,14 @@ function renderBriefing() {
 }
 
 /** A day ahead as Coming up says it: "Tomorrow", "Wed", "Next Mon". */
-function upcomingWhen(day) {
+export function upcomingWhen(day) {
   const n = day - state.day;
   const wd = calendar(day).weekday;
   return n === 1 ? 'Tomorrow' : n === 7 ? `Next ${wd}` : wd;
 }
 
 /** One thing coming up (core/upcoming.js), in words. */
-function upcomingText(i) {
+export function upcomingText(i) {
   switch (i.kind) {
     case 'season': return `Season ${i.season} begins: everyone a year older`;
     case 'board': return 'New freelancers and street talk';
@@ -332,10 +332,10 @@ function renderUpcoming(where, open = null) {
 // their answer on them; news is a log by day that never counts as unread. Joss opens the day in a bubble.
 
 const NUMBER_WORDS = ['Nothing', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things', 'Six things', 'Seven things', 'Eight things', 'Nine things'];
-const wantYou = (n) => (n ? `${NUMBER_WORDS[n] ?? `${n} things`} ${n === 1 ? 'wants' : 'want'} you.` : 'Nothing needs you.');
+export const wantYou = (n) => (n ? `${NUMBER_WORDS[n] ?? `${n} things`} ${n === 1 ? 'wants' : 'want'} you.` : 'Nothing needs you.');
 
 /** The answer a decision card offers: what tapping it does, in words. Every one opens the message, which holds the full choice. */
-function answerLabel(m) {
+export function answerLabel(m) {
   if (m.type === 'report') return 'Read the report';
   switch (m.kind) {
     case 'callin': return 'Take the call';
@@ -359,7 +359,7 @@ function waveBars(seed, n = 56) {
 const gauge = (n, on, tone = '') => `<span class="gauge ${tone ? `gauge--${tone}` : ''}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'is-on' : ''}"></i>`).join('')}</span>`;
 
 /** A call-in's progress from the crew out (core/away.js crewsOut): "Day 2 of 4", a segment a day. */
-function callProgress(m) {
+export function callProgress(m) {
   const out = crewsOut(state).find((c) => c.jobId === m.payload?.jobId);
   if (!out) return '';
   const day = Math.max(1, Math.min(out.days, out.day + 1));
@@ -408,18 +408,18 @@ function deskCard(m) {
 }
 
 /** Jobs worth a card today: new on the board today, or ending today or tomorrow. The rest wait on the Board. */
-function deskJobs() {
+export function deskJobs() {
   const shown = state.jobs.filter((j) => j.offeredDay === state.day || j.expiresDay <= state.day + 1)
     .sort((a, b) => a.expiresDay - b.expiresDay);
   return { shown, rest: state.jobs.length - shown.length };
 }
 
 /** Who could go out today (free and fit to work). */
-const freeToday = () => state.crew.filter((op) => availability(state, op).ok);
+export const freeToday = () => state.crew.filter((op) => availability(state, op).ok);
 
 /** A job the free crew can't staff at the size it asks for (2026-11-26): Today still lists it, but quietly, and
  *  says why, so the obvious tap never sends one rookie alone into two-person work. Planning it by hand still works. */
-const shortFor = (j, free = freeToday().length) => free < (jobView(state, j).tpl.crewSize ?? 1);
+export const shortFor = (j, free = freeToday().length) => free < (jobView(state, j).tpl.crewSize ?? 1);
 
 function deskJobCard(j, lead = false) {
   const v = jobView(state, j);
@@ -445,7 +445,7 @@ export function workWaiting() {
 }
 
 /** Joss, when someone is free but no job on the board wants that few: rest them, or side work (2026-11-26). */
-function shortHandedLine(jobs) {
+export function shortHandedLine(jobs) {
   const free = freeToday();
   if (!free.length || !state.jobs.length || state.jobs.some((j) => !shortFor(j, free.length))) return '';
   const who = free.length === 1 ? `Only ${free[0].handle} is free` : `Only ${free.length} of us are free`;
@@ -485,8 +485,8 @@ function deskCrew() {
 
 /** The week as a track (calm HUD): today and the six days after, a diamond on a day with something on it (red a raid, yellow money or a
  *  last day), a word under it; tap a day for its list. Under the track, the next thing that matters in full (the bills with their split). */
-const TRACK_WORD = { raid: 'raid', bills: 'bills', 'job-last': 'last day', 'lead-last': 'lead ends', board: 'freelancers', scout: 'scout', back: 'back', report: 'report', healed: 'healed', rested: 'rested', season: 'new season', reask: 'raise' };
-const TRACK_RANK = ['raid', 'bills', 'job-last', 'lead-last', 'season', 'back', 'report', 'healed', 'rested', 'reask', 'board', 'scout'];
+export const TRACK_WORD = { raid: 'raid', bills: 'bills', 'job-last': 'last day', 'lead-last': 'lead ends', board: 'freelancers', scout: 'scout', back: 'back', report: 'report', healed: 'healed', rested: 'rested', season: 'new season', reask: 'raise' };
+export const TRACK_RANK = ['raid', 'bills', 'job-last', 'lead-last', 'season', 'back', 'report', 'healed', 'rested', 'reask', 'board', 'scout'];
 function deskWeek() {
   // Coming up's words (upcomingText) read a job's last day as a group of names; here each day keeps its own items.
   const items = upcoming(state).map((i) => (i.kind === 'job-last' && !i.names ? { ...i, names: [i.name] } : i));
@@ -541,7 +541,7 @@ function deskNews() {
 /** Today as the desk: Joss's line, what needs you (each with its answer), then the crew, Coming up and the news. */
 /** What crews still out paid from our cash today (a crisis choice: a toll, a bribe), the day it happens; the report
  *  that explains it lands when they're back (first-run walkthrough, 2026-11-26). A tap opens the day's cash. */
-function paidOutLine() {
+export function paidOutLine() {
   const out = (state.cashToday ?? []).filter((l) => l.onJob);
   if (!out.length) return '';
   const total = out.reduce((n, l) => n + l.amount, 0);

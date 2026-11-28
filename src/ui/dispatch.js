@@ -1,0 +1,333 @@
+// Today as the dispatcher (2026-11-28; DESIGN.md decision log, the owner's pick of the mockups on the design canvas, copies in
+// docs/mockups/2026-11-28-dispatcher/). The desk's rules (ui/nav.js isDecision) drawn as the screen a crew dispatcher would use
+// every day: one framed panel for what needs an answer (the urgent one first, as a card that says so in words and an icon, not
+// colour alone), reports to read kept apart, the week as a plain row with today marked and amber only for real deadlines, and a
+// feed that turns between The Word and the crews on the City map. The main button (ui/app.js renderContinue) is named for what it
+// does: "Review decisions (n)" or "Advance to Thu"; the line under the day here says what that will do.
+// Behind a device preference: Save › Look › Today picks the plain desk again (ui/app.js dispatchOn).
+
+import { NAMES } from '../config/names.js';
+import { jossIcon, portrait } from './art.js';
+import { calendar } from '../core/time.js';
+import { templateById, jobView } from '../core/jobs.js';
+import { upcoming } from '../core/upcoming.js';
+import { money } from '../core/money.js';
+import { crewsOut } from '../core/away.js';
+import { sideTasksOut } from '../core/sidetasks.js';
+import { SAFEHOUSE_DISTRICT } from '../data/districts.js';
+import { activeRumour } from '../core/rumours.js';
+import { wordLines } from './tongs.js';
+import { backupBanner } from './app.js';
+import { renderMessage } from './messages.js';
+import { renderThreatLines } from './raidcards.js';
+import { districtArt } from './districtArt.js';
+import { cityMapSvg, FULL_VIEW } from './citymap.js';
+import { mapDistricts } from './city.js';
+import { newGearLine } from './gear.js';
+import { esc, face, cityName, gearUi, andList } from './shared.js';
+import { needsAnswer, freshReport, isUrgent, isDecision } from './nav.js';
+import { inboxView, renderOutLine, jossDay, upcomingText, upcomingWhen, answerLabel, callProgress, deskJobs, freeToday, shortFor, shortHandedLine, paidOutLine, TRACK_WORD, TRACK_RANK, wantYou } from './today.js';
+import { state, V } from './view.js';
+
+const LONG_DAY = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+const longDay = (d) => LONG_DAY[calendar(d).weekday] ?? calendar(d).weekday;
+/** Days whose first thing is a real deadline (amber), or a raid (red); everything else on the row is plain. */
+const DEADLINE = new Set(['bills', 'job-last', 'lead-last']);
+const WARN_ICON = '<svg class="dsp-urgent__icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M12 3l10 18H2zM12 10v5M12 18v.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** The runners a report or a crew out is about: the crew first, the fallen from the memorial. */
+const opsOf = (ids = []) => ids.map((id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id)).filter(Boolean);
+const faces = (ops, size = 'sm') => (ops.length ? `<span class="dsp-faces">${ops.slice(0, 3).map((op) => face(op, size)).join('')}</span>` : '');
+
+/** The status line: cash, the next bill and whether it's covered, and who is free. */
+function statusLine() {
+  const bill = upcoming(state).find((i) => i.kind === 'bills');
+  const crew = state.crew.filter((op) => !op.freelance);
+  const free = freeToday().filter((op) => !op.freelance).length;
+  const short = bill && state.cash < bill.total;
+  return `<p class="dsp-status" aria-label="Status">
+      <strong class="dsp-status__cash">${money(state.cash)}</strong>
+      ${bill ? `<span class="dsp-status__sep" aria-hidden="true">·</span><span>Bills ${esc(calendar(bill.day).weekday)} ${money(bill.total)} <span class="${short ? 'is-short' : 'muted'}">(${short ? `${money(bill.total - state.cash)} short` : 'covered'})</span></span>` : ''}
+      <span class="dsp-status__sep" aria-hidden="true">·</span><span>Crew ${free} of ${crew.length} free</span>
+    </p>`;
+}
+
+/** A message named for the caption: "the call from Submerged Cable", "the raid warning", or its subject in quotes. */
+function whatItIs(m) {
+  if (m.kind === 'callin') { const out = crewsOut(state).find((c) => c.jobId === m.payload?.jobId); return out ? `the call from ${out.name}` : 'the call'; }
+  if (m.kind === 'raid-warning') return 'the raid warning';
+  if (m.kind === 'hall-offer') return 'the hall offer';
+  if (m.kind === 'renewal') return 'the contract talk';
+  return `“${m.subject}”`;
+}
+
+/** What the main button will do, in a line (the button itself is Continue in the top bar, or the dock on a phone). */
+export function dispatchCaption() {
+  const answers = state.inbox.filter((m) => needsAnswer(state, m));
+  if (answers.length) {
+    const first = answers.find(isUrgent) ?? answers[0];
+    return `Opens ${whatItIs(first)} first${answers.length > 1 ? ', then the next' : ''}.`;
+  }
+  const tomorrow = upcoming(state).filter((i) => i.day === state.day + 1).sort((a, b) => TRACK_RANK.indexOf(a.kind) - TRACK_RANK.indexOf(b.kind))[0];
+  const unread = state.inbox.filter((m) => freshReport(state, m)).length;
+  return `Ends ${longDay(state.day)}.${tomorrow ? ` Tomorrow: ${upcomingText(tomorrow)}.` : ''}${unread ? ` ${unread} ${unread === 1 ? 'report stays' : 'reports stay'} unread.` : ''}`;
+}
+
+/** The week as a plain row: today marked with a bar and the word, a deadline in amber with a mark, the rest quiet. */
+function weekRow() {
+  const items = upcoming(state).map((i) => (i.kind === 'job-last' && !i.names ? { ...i, names: [i.name] } : i));
+  const top = (d) => items.filter((i) => i.day === d).sort((a, b) => TRACK_RANK.indexOf(a.kind) - TRACK_RANK.indexOf(b.kind));
+  const KEY = ['raid', 'bills', 'job-last', 'lead-last', 'season', 'back', 'report'];
+  const key = items.filter((i) => KEY.includes(i.kind));
+  const nd = key.length ? Math.min(...key.map((i) => i.day)) : null;
+  const next = nd ? key.filter((i) => i.day === nd).sort((a, b) => KEY.indexOf(a.kind) - KEY.indexOf(b.kind))[0] : null;
+  const cells = Array.from({ length: 7 }, (_, k) => state.day + k).map((d) => {
+    const today = d === state.day;
+    const first = today ? null : top(d)[0];
+    const tone = first ? (first.kind === 'raid' ? 'danger' : DEADLINE.has(first.kind) ? 'warn' : '') : '';
+    const w = today ? 'Today' : first ? TRACK_WORD[first.kind] ?? '' : '';
+    const word = w.charAt(0).toUpperCase() + w.slice(1);
+    return `<li class="dsp-day ${today ? 'is-today' : ''} ${tone ? `is-${tone}` : ''}" ${today ? 'aria-current="date"' : ''}>
+        <span class="dsp-day__d">${esc(calendar(d).weekday)} <span class="dsp-day__n">${d}</span></span>
+        <span class="dsp-day__w">${tone ? '<span aria-hidden="true">◆ </span>' : ''}${esc(word)}</span>
+      </li>`;
+  }).join('');
+  const nextText = next ? `Next: ${upcomingWhen(next.day)}, ${upcomingText(next)}` : '';
+  const nextTone = next && (next.kind === 'raid' ? 'danger' : DEADLINE.has(next.kind) ? 'warn' : '');
+  return `<div class="dsp-week">
+      <ol class="dsp-days" aria-label="The week">${cells}</ol>
+      ${nextText ? `<p class="dsp-next ${nextTone ? `is-${nextTone}` : ''}">${esc(nextText)}</p>` : ''}
+    </div>`;
+}
+
+/** The one that can't wait, as a card that says so: a call-in (Take the call on the card), a blocking choice, a raid warning;
+ *  with none of those, a lead's last day from Joss's alerts. */
+function urgentCard(msg, alertList) {
+  if (msg) {
+    const call = msg.kind === 'callin' && msg.resolved === false && msg.payload?.jobId;
+    const out = call ? crewsOut(state).find((c) => c.jobId === msg.payload.jobId) : null;
+    const kick = call ? `Call-in${out ? ` · ${out.name}` : ''}` : msg.kind === 'raid-warning' ? 'Raid warning' : 'Decision';
+    return `<div class="dsp-urgent">
+        ${out ? `<span class="dsp-urgent__face">${faces(opsOf(out.crewIds), 'sm')}</span>` : ''}
+        <div class="dsp-urgent__text">
+          <p class="dsp-urgent__kick">${WARN_ICON}Urgent · ${esc(kick)}</p>
+          <p class="dsp-urgent__title">${esc(msg.subject)}</p>
+          ${call ? callProgress(msg) : msg.body ? `<p class="dsp-urgent__line">${esc(msg.body)}</p>` : ''}
+        </div>
+        <div class="dsp-urgent__go">
+          ${call ? `<button class="btn btn--primary" data-action="take-call" data-id="${esc(msg.payload.jobId)}">Take the call</button>
+          <button class="btn btn--ghost" data-action="open-message" data-id="${esc(msg.id)}">Read it</button>`
+    : `<button class="btn" data-action="open-message" data-id="${esc(msg.id)}">${esc(answerLabel(msg))} ›</button>`}
+        </div>
+      </div>`;
+  }
+  const lead = alertList.find((a) => a.kind === 'lead-last');
+  if (!lead) return '';
+  const r = (state.recruits ?? []).find((x) => x.name === lead.name || x.handle === lead.name);
+  return `<button class="dsp-urgent dsp-urgent--btn" data-action="nav" data-id="crew">
+      ${r ? `<span class="dsp-urgent__face dsp-urgent__face--frame">${face(r)}</span>` : ''}
+      <span class="dsp-urgent__text">
+        <span class="dsp-urgent__kick">${WARN_ICON}Urgent · Last day to sign</span>
+        <span class="dsp-urgent__title">Sign ${esc(lead.name)}, ${esc(lead.role)}?</span>
+        <span class="dsp-urgent__line">They walk tomorrow. Their page is on Crew › Leads.</span>
+      </span>
+      <span class="dsp-urgent__more" aria-hidden="true">Answer ›</span>
+    </button>`;
+}
+
+/** A decision as a row: what it is, what answering it means, the tap opens it. */
+const decisionRow = (m) => `<li><button class="dsp-row ${m.id === V.openMessageId ? 'is-open' : ''}" data-action="open-message" data-id="${esc(m.id)}">
+    <span class="dsp-row__text"><span class="dsp-row__title">${esc(m.subject)}</span><span class="dsp-row__sub">${esc(answerLabel(m))}</span></span>
+    <span class="dsp-row__go" aria-hidden="true">›</span></button></li>`;
+
+/** A report to read: the crew's faces, the job, how it went. */
+function reportRow(m) {
+  const back = m.back?.away ? m.back : null;
+  const result = m.timeline?.result ?? 'completed';
+  const STAMP = { completed: (p) => [`+ ${money(p)}`, 'good'], aborted: () => ['Walked away', ''], setback: (p) => [`✗ ${money(p)}`, 'bad'], loss: () => ['✕ Someone lost', 'bad'] };
+  const [stamp, tone] = back ? (STAMP[result] ?? STAMP.completed)(back.pay) : ['', ''];
+  const ops = back ? opsOf(back.crewIds) : [];
+  const tpl = back ? templateById(back.templateId) : null;
+  const title = tpl ? `${tpl.name} is back` : m.subject;
+  const sub = ops.length ? `${andList(ops.map((o) => o.handle))}${tpl?.district ? ` · ${cityName(tpl.district)}` : ''}` : (tpl?.district ? cityName(tpl.district) : 'Report');
+  return `<li><button class="dsp-row dsp-row--report ${m.id === V.openMessageId ? 'is-open' : ''}" data-action="open-message" data-id="${esc(m.id)}">
+      ${faces(ops)}
+      <span class="dsp-row__text"><span class="dsp-row__title">${esc(title)}</span><span class="dsp-row__sub">${esc(sub)}</span></span>
+      ${stamp ? `<span class="dsp-row__stamp ${tone ? `is-${tone}` : ''}">${esc(stamp)}</span>` : ''}
+      <span class="dsp-row__go" aria-hidden="true">›</span></button></li>`;
+}
+
+/** Needs you, in the red frame: Joss's line, the alerts that aren't messages, the urgent card, decisions, then reports. */
+function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
+  const urgent = answers.find(isUrgent) ?? null;
+  const rest = answers.filter((m) => m !== urgent);
+  const leadUrgent = !urgent && alertList.some((a) => a.kind === 'lead-last');
+  const count = answers.length + (leadUrgent ? 1 : 0);
+  const gear = newGearLine(gearUi, state);
+  const paidOut = paidOutLine();
+  const noteRows = notes.filter((a) => !(leadUrgent && a.kind === 'lead-last')).map((a) => {
+    const [text, action, id] = line(a) ?? [];
+    return text ? `<li><button class="alert alert--${a.tone}" data-action="${action}" data-id="${esc(id)}">${esc(text)} <span aria-hidden="true">›</span></button></li>` : '';
+  }).join('');
+  return `<section class="dsp-needs" aria-label="Needs you">
+      <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>
+      <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
+      <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
+        <div class="dsp-needs__head">
+          <h1 class="dsp-needs__h">Needs you</h1>
+          <p class="dsp-needs__joss"><span class="dsp-needs__face">${jossIcon({ mood, size: 26 })}</span><span><span class="muted">${esc(NAMES.partner)}:</span> ${esc(opener)} ${esc(wantYou(count))}</span></p>
+        </div>
+        ${renderThreatLines()}
+        ${noteRows ? `<ul class="alerts">${noteRows}</ul>` : ''}
+        ${gear}${paidOut}
+        ${urgentCard(urgent, alertList)}
+        ${rest.length ? `<h2 class="dsp-h">Decisions <span class="dsp-h__n">${rest.length} to answer</span></h2><ul class="dsp-rows">${rest.map(decisionRow).join('')}</ul>` : ''}
+        ${reports.length ? `<h2 class="dsp-h">Reports <span class="dsp-h__n">${reports.length} unread</span></h2><ul class="dsp-rows">${reports.map(reportRow).join('')}</ul>` : ''}
+        ${!count && !reports.length && !noteRows && !gear && !paidOut ? '<p class="muted dsp-clear">All answered. Nothing is waiting on you today.</p>' : ''}
+      </div></div></div></div>
+    </section>`;
+}
+
+// --- The feed: The Word, the crews out on the map, where today's crews went ------------------------------------------------
+
+/** The map drawing for the feed, without City's taps (the feed is a glance; "Open the map" goes to City). */
+const feedMap = (districts) => cityMapSvg(districts, esc, { portrait, view: FULL_VIEW, pxPerUnit: 1.6 })
+  .replace(/ (data-action|data-id|tabindex|role|aria-pressed)="[^"]*"/g, '').replace('class="citymap ', 'class="citymap citymap--feed ');
+
+function feedSlides() {
+  const slides = [];
+  const word = wordLines(state);
+  const key = activeRumour(state)?.district ?? SAFEHOUSE_DISTRICT;
+  if (word.length) {
+    slides.push({ title: `The Word · ${cityName(key)}`, html: `<div class="dfeed__art">${districtArt(key) ?? ''}</div><p class="dfeed__word">${esc(word[0])}</p>` });
+  }
+  const out = crewsOut(state);
+  const side = sideTasksOut(state);
+  if (out.length || side.length) {
+    const rows = [
+      ...out.map((c) => `<li>${faces(opsOf(c.crewIds))}<span class="dsp-row__text"><span class="dsp-row__title">${esc(c.name)}</span><span class="dsp-row__sub">${esc(cityName(c.district))}${c.waiting ? ' · calling' : ''}</span></span><span class="dfeed__when">Back ${esc(calendar(c.returnDay).weekday)}</span></li>`),
+      ...side.map((t) => `<li>${faces(opsOf(t.crewIds))}<span class="dsp-row__text"><span class="dsp-row__title">Side work</span><span class="dsp-row__sub">${esc(cityName(t.district))}</span></span></li>`),
+    ].slice(0, 4).join('');
+    slides.push({ title: 'Crews out now', html: `<div class="dfeed__mapwrap"><div class="dfeed__map">${feedMap(mapDistricts(null))}</div><ul class="dfeed__list">${rows}</ul></div>` });
+  }
+  const back = state.inbox.filter((m) => m.type === 'report' && m.back?.away && m.day === state.day);
+  if (back.length) {
+    const districts = mapDistricts(null).map((x) => ({ ...x, crews: [] }));
+    for (const m of back) {
+      const tpl = templateById(m.back.templateId);
+      const d = districts.find((x) => x.key === tpl?.district);
+      const ops = opsOf(m.back.crewIds);
+      if (d && ops.length) d.crews.push({ ops, call: false, side: false, from: ops[0].hall ?? SAFEHOUSE_DISTRICT });
+    }
+    const rows = back.map((m) => {
+      const tpl = templateById(m.back.templateId);
+      const r = m.timeline?.result ?? 'completed';
+      return `<li>${faces(opsOf(m.back.crewIds))}<span class="dsp-row__text"><span class="dsp-row__title">${esc(tpl?.name ?? 'Job')}</span><span class="dsp-row__sub">${esc(tpl?.district ? cityName(tpl.district) : '')}</span></span><span class="dfeed__when ${r === 'loss' || r === 'setback' ? 'is-bad' : r === 'completed' ? 'is-good' : ''}">${esc(r === 'loss' ? '✕ Lost' : r === 'aborted' ? 'Walked away' : r === 'setback' ? 'Setback' : `+ ${money(m.back.pay)}`)}</span></li>`;
+    }).slice(0, 4).join('');
+    slides.push({ title: 'Where they went today', html: `<div class="dfeed__mapwrap"><div class="dfeed__map">${feedMap(districts)}</div><ul class="dfeed__list">${rows}</ul></div>` });
+  }
+  return slides;
+}
+
+/** The feed: one slide at a time; it turns every 8 seconds (mountFeed), a dot picks one and holds it, ❚❚ pauses. */
+function feed() {
+  const slides = feedSlides();
+  if (!slides.length) return '';
+  const on = (V.feedSlide ?? 0) % slides.length;
+  const dots = slides.length > 1 ? `${slides.map((s, i) => `<button class="dfeed__dot ${i === on ? 'is-on' : ''}" data-action="feed-go" data-id="${i}" aria-label="Show ${esc(s.title)}" aria-current="${i === on}"><span></span></button>`).join('')}
+      <button class="dfeed__pause" data-action="feed-pause" aria-label="${V.feedPaused ? 'Play the feed' : 'Pause the feed'}">${V.feedPaused ? '▶' : '❚❚'}</button>` : '';
+  return `<section class="dfeed" aria-label="The feed" data-slides="${slides.length}">
+      <div class="dfeed__head">${slides.map((s, i) => `<p class="dfeed__title ${i === on ? 'is-on' : ''}">${esc(s.title)}</p>`).join('')}<span class="dfeed__ctl">${dots}</span></div>
+      ${slides.map((s, i) => `<div class="dfeed__slide ${i === on ? 'is-on' : ''}" ${i === on ? '' : 'hidden'}>${s.html}</div>`).join('')}
+      <button class="dfeed__open linkbtn" data-action="goto" data-id="city:map">Open the map ›</button>
+    </section>`;
+}
+
+let feedTimer = null;
+/** Turn the feed's slides every 8 seconds without redrawing the page (classes only). Stops while paused, while a message is
+ *  open (there is no feed then), and for anyone who asks the device for less motion. Called after every render (ui/app.js). */
+export function mountFeed(rootEl) {
+  if (feedTimer) clearInterval(feedTimer);
+  feedTimer = null;
+  const el = rootEl?.querySelector?.('.dfeed');
+  const n = Number(el?.dataset.slides ?? 0);
+  if (!el || n < 2 || V.feedPaused) return;
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  feedTimer = setInterval(() => {
+    if (!el.isConnected) { clearInterval(feedTimer); feedTimer = null; return; }
+    if (globalThis.document?.hidden) return;
+    V.feedSlide = ((V.feedSlide ?? 0) + 1) % n;
+    el.querySelectorAll('.dfeed__slide').forEach((s, i) => { s.classList.toggle('is-on', i === V.feedSlide); s.hidden = i !== V.feedSlide; });
+    el.querySelectorAll('.dfeed__title').forEach((s, i) => s.classList.toggle('is-on', i === V.feedSlide));
+    el.querySelectorAll('.dfeed__dot').forEach((s, i) => { s.classList.toggle('is-on', i === V.feedSlide); s.setAttribute('aria-current', String(i === V.feedSlide)); });
+  }, 8000);
+  feedTimer?.unref?.(); // never keeps a test run alive
+}
+
+/** On the board, as a list: the jobs new today or ending soon, each a tap to plan; the rest are on Jobs. */
+function boardList() {
+  const { shown, rest } = deskJobs();
+  const jobs = shown.length ? shown : state.jobs.slice(0, 3);
+  const more = state.jobs.length - jobs.length;
+  if (!state.jobs.length) return '';
+  const free = freeToday().length;
+  return `<section class="dsp-list" aria-label="On the board">
+      <h2 class="dsp-h">On the board <button class="linkbtn dsp-h__go" data-action="goto" data-id="jobs:board">All jobs ›</button></h2>
+      <ul class="dsp-rows">${jobs.slice(0, 4).map((j) => {
+        const tpl = templateById(j.templateId);
+        const short = shortFor(j, free);
+        return `<li><button class="dsp-row dsp-row--job ${short ? 'is-short' : ''}" data-action="open-job" data-id="${esc(j.id)}">
+          <span class="dsp-row__text"><span class="dsp-row__title">${esc(tpl?.name ?? 'Job')}</span><span class="dsp-row__sub">${esc(tpl?.district ? cityName(tpl.district) : '')}${j.expiresDay <= state.day ? ' · last day' : j.expiresDay === state.day + 1 ? ' · ends tomorrow' : ''}${short ? ` · wants ${tpl?.crewSize}` : ''}</span></span>
+          <span class="dsp-row__pay">${money(jobView(state, j).pay)}</span></button></li>`;
+      }).join('')}</ul>
+      ${shortHandedLine(jobs)}
+      ${more > 0 && rest ? `<button class="deskpile" data-action="goto" data-id="jobs:board">${more} more on the board · Jobs ›</button>` : ''}
+    </section>`;
+}
+
+/** Updates: every message that isn't a decision or a report to read, newest first, as a plain list (no answer needed). */
+function updatesList() {
+  const news = state.inbox.filter((m) => !isDecision(state, m));
+  const keep = V.deskAllNews ? news : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
+  const older = news.length - keep.length;
+  return `<section class="dsp-list dsp-list--grow" aria-label="Updates">
+      <h2 class="dsp-h">Updates <span class="dsp-h__n">Crew, street and board news</span></h2>
+      ${keep.length ? `<ul class="dsp-rows">${keep.map((m) => `<li><button class="dsp-row dsp-row--news ${m.read ? '' : 'is-new'}" data-action="open-message" data-id="${esc(m.id)}">
+        <span class="dsp-row__tag">${esc(m.type ?? '')}</span><span class="dsp-row__title">${esc(m.subject)}</span></button></li>`).join('')}</ul>` : '<p class="muted small">Nothing yet.</p>'}
+      ${older > 0 || V.deskAllNews ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all">${V.deskAllNews ? 'Only the last three days' : `Older news (${older})`}</button>` : ''}
+    </section>`;
+}
+
+/** Today as the dispatcher. */
+export function renderDispatch() {
+  const { open, shown } = inboxView();
+  const { list, line, opener, face: mood } = jossDay();
+  const answers = state.inbox.filter((m) => needsAnswer(state, m));
+  const reports = state.inbox.filter((m) => freshReport(state, m));
+  const notes = list.filter((a) => !['decision', 'crew-out', 'job-last', 'jobs-last'].includes(a.kind));
+  const at = open ? shown.indexOf(open) : -1;
+  const reader = open ? `
+      <section class="panel inbox__detail dsp-reader">
+        <div class="reader__head">
+          <span class="reader__where">${esc(open.type ?? 'Message')}</span>
+          <button class="reader__btn" data-action="msg-step" data-id="-1" aria-label="Newer message" ${at <= 0 ? 'disabled' : ''}>‹</button>
+          <button class="reader__btn" data-action="msg-step" data-id="1" aria-label="Older message" ${at < 0 || at >= shown.length - 1 ? 'disabled' : ''}>›</button>
+          <button class="reader__btn" data-action="msg-close" aria-label="Close message">✕</button>
+        </div>
+        <div class="reader__body">${renderMessage(open)}</div>
+      </section>` : '';
+  return `
+    ${backupBanner()}
+    <div class="dispatch ${open ? 'has-open' : ''}">
+      <header class="dsp-head">
+        <p class="dsp-head__day"><strong>${esc(longDay(state.day))}</strong> <span class="muted">· Day ${state.day}</span></p>
+        ${statusLine()}
+        <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
+      </header>
+      ${weekRow()}
+      <div class="dispatch__grid">
+        <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
+        <div class="dispatch__side">${open ? reader : `${renderOutLine()}${feed()}${boardList()}${updatesList()}`}</div>
+      </div>
+    </div>`;
+}

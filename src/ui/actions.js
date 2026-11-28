@@ -59,7 +59,9 @@ export function onClick(e) {
     case 'hall-compound': V.hallInside = null; V.buildView = null; break;
     case 'build-done': V.buildView = null; break;
     case 'toggle-hallart': setPref('hallart', !getPref('hallart')); break;
-    case 'today-layout': setPref('today-classic', id === 'classic'); V.openMessageId = null; break; // Save › Look (2026-11-24)
+    case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
+    case 'feed-go': V.feedSlide = Number(id); V.feedPaused = true; break; // the dispatcher's feed: a dot picks a slide and holds it
+    case 'feed-pause': V.feedPaused = !V.feedPaused; break;
     case 'desk-news-all': V.deskAllNews = !V.deskAllNews; break;
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;

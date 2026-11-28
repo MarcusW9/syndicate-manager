@@ -1,0 +1,104 @@
+// Today as the dispatcher (2026-11-28; DESIGN.md decision log): the default Today, behind a device preference. What needs an
+// answer is framed and the urgent one says so in words; reports to read never hold the day up; the main button is named for
+// what it does; the week is a row with today marked; the feed turns between The Word and the crews on the map.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { boot } from './nav-harness.js';
+import { createNewGame } from '../src/core/state.js';
+import { addOffer, templateById } from '../src/core/jobs.js';
+import { sendOff } from '../src/core/autorun.js';
+import { advanceDay, calendar } from '../src/core/time.js';
+import { needsAnswer, freshReport, isDecision, dispatchPrimary, decisionCount } from '../src/ui/nav.js';
+
+/** A crew out with a call waiting (an urgent answer), and the day's other messages as news. */
+function callWaiting() {
+  let s = createNewGame({ seed: 1, startCrew: 'fresh' });
+  s.jobs = [];
+  addOffer(s, 'clinic');
+  s = sendOff(s, s.jobs[0].id, s.crew.slice(0, templateById('clinic').crewSize).map((o) => o.id), 'stealth', 'steady', { callIn: 'every' });
+  return advanceDay(s);
+}
+
+/** A quiet day: nothing to answer. */
+function quiet() {
+  const s = createNewGame({ seed: 2, startCrew: 'fresh' });
+  s.inbox = s.inbox.filter((m) => !needsAnswer(s, m));
+  return s;
+}
+
+test('a decision is what needs an answer, a fresh report is something to read; together they are the desk\'s decisions', () => {
+  const s = callWaiting();
+  const call = s.inbox.find((m) => m.kind === 'callin' && !m.resolved);
+  assert.ok(needsAnswer(s, call) && !freshReport(s, call));
+  const report = { id: 'r1', type: 'report', day: s.day, subject: 'Report', read: false };
+  assert.ok(freshReport(s, report) && !needsAnswer(s, report), 'a report is read, not answered');
+  for (const m of s.inbox) assert.equal(isDecision(s, m), needsAnswer(s, m) || freshReport(s, m));
+  s.inbox.push(report);
+  const p = dispatchPrimary(s);
+  assert.equal(p.answers, s.inbox.filter((m) => needsAnswer(s, m)).length, 'reports never count toward the main button');
+  assert.equal(p.first.id, call.id, 'the urgent one (the call) comes first');
+});
+
+test('the dispatcher is the default Today: framed Needs you, the urgent card says so, a week row, and the button reviews decisions', async () => {
+  const s = callWaiting();
+  const app = await boot({ state: s });
+  app.click('nav', 'inbox');
+  const html = app.html();
+  assert.match(html, /class="dispatch[ "]/, 'the dispatcher is drawn');
+  assert.match(html, /aria-label="Needs you"/);
+  assert.match(html, /Urgent · Call-in/, 'the urgent one is named in words, not only coloured');
+  const call = s.inbox.find((m) => m.kind === 'callin' && !m.resolved);
+  assert.match(html, new RegExp(`data-action="take-call" data-id="${call.payload.jobId}"`), 'the call can be taken from the card');
+  assert.match(html, /<ol class="dsp-days" aria-label="The week">/, 'the week as a row');
+  assert.match(html, /class="dsp-day is-today[^"]*" aria-current="date"/, 'today is marked');
+  const { answers } = dispatchPrimary(s);
+  assert.match(html, new RegExp(`data-action="open-message" data-id="${call.id}" aria-describedby="dispatch-caption">\\s*<span class="continue__label">Review decisions \\(${answers}\\)`), 'the main button reviews decisions, the urgent one first');
+  assert.match(html, /id="dispatch-caption">Opens /, 'and the line under the day says what it will do');
+  assert.equal(Number(html.match(/aria-label="(\d+) waiting on you"/)[1]), decisionCount(s), "Today's badge counts as the desk does");
+  assert.doesNotMatch(html, /class="ticker"/, 'The Word is in the feed, not a ticker');
+  app.click('open-message', call.id);
+  assert.match(app.html(), /class="dispatch has-open"/, 'the message opens beside Needs you');
+});
+
+test('with nothing to answer the main button advances the day, and says so', async () => {
+  const s = quiet();
+  const app = await boot({ state: s });
+  app.click('nav', 'inbox');
+  const html = app.html();
+  const tomorrow = calendar(s.day + 1).weekday;
+  assert.match(html, new RegExp(`data-action="continue"[^>]*>\\s*<span class="continue__label">Advance to ${tomorrow}`));
+  assert.match(html, /id="dispatch-caption">Ends \w+day\./);
+});
+
+test('the feed shows the crews out on the map; a dot holds a slide; the map is a glance, not City\'s taps', async () => {
+  const s = callWaiting();
+  const app = await boot({ state: s });
+  app.click('nav', 'inbox');
+  let html = app.html();
+  assert.match(html, /aria-label="The feed"/);
+  assert.match(html, /Crews out now/, 'the crews-out slide');
+  assert.match(html, /class="citymap citymap--feed/, "City's own map drawing");
+  assert.doesNotMatch(html.slice(html.indexOf('class="citymap citymap--feed'), html.indexOf('</svg>', html.indexOf('class="citymap citymap--feed'))), /data-action=/, 'no taps inside the feed map');
+  const slides = Number(html.match(/data-slides="(\d+)"/)[1]);
+  if (slides > 1) {
+    app.click('feed-go', String(slides - 1));
+    html = app.html();
+    assert.match(html, /aria-label="Play the feed"/, 'picking a slide holds it');
+    app.click('feed-pause');
+    assert.match(app.html(), /aria-label="Pause the feed"/);
+  }
+});
+
+test('Save › Look › Today switches between the dispatcher, the desk and the classic inbox', async () => {
+  const app = await boot({ state: callWaiting() });
+  app.click('today-layout', 'desk');
+  app.click('nav', 'inbox');
+  assert.match(app.html(), /inbox--desk/, 'the desk');
+  assert.equal(localStorage.getItem('syndicate-pref-today-desk'), '1', 'kept on the device');
+  app.click('today-layout', 'classic');
+  app.click('nav', 'inbox');
+  assert.match(app.html(), /class="inboxfilter"/, 'the classic inbox');
+  app.click('today-layout', 'dispatch');
+  app.click('nav', 'inbox');
+  assert.match(app.html(), /class="dispatch[ "]/, 'the dispatcher again');
+});

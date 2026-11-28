@@ -71,8 +71,27 @@ export const levelUpsWaiting = (state) => (state.crew ?? []).filter(levelUpOpen)
  * is news: shown in the day's log, never counted. The desk's badge counts decisions only.
  */
 export function isDecision(state, m) {
-  const waiting = m.resolved === false || (m.blocking && !m.resolved) || (NEEDS_THE_PLAYER.has(m.kind) && isActionable(state, m));
-  return waiting || (m.type === 'report' && !m.read && m.day >= state.day - 1); // an older unread report is news by now
+  return needsAnswer(state, m) || freshReport(state, m);
+}
+
+/** A message that still has to be answered: a choice, a call-in, a raid warning, a hall offer (not a report to read). */
+export function needsAnswer(state, m) {
+  return m.resolved === false || (m.blocking && !m.resolved) || (NEEDS_THE_PLAYER.has(m.kind) && isActionable(state, m));
+}
+
+/** A job's report from today or yesterday not yet read; an older unread report is news by now. */
+export const freshReport = (state, m) => m.type === 'report' && !m.read && m.day >= state.day - 1;
+
+/** The one that can't wait: a blocking choice, a call-in waiting, or a raid warning (the desk's signal cards). */
+export const isUrgent = (m) => !!(m.blocking && !m.resolved) || m.kind === 'raid-warning' || (m.kind === 'callin' && m.resolved === false);
+
+/**
+ * The dispatcher's main button (2026-11-28): with answers waiting it opens the first (the urgent one first) and says
+ * "Review decisions (n)"; with none it advances the day. Reports never hold the day up. Returns { answers, first }.
+ */
+export function dispatchPrimary(state) {
+  const answers = state.inbox.filter((m) => needsAnswer(state, m));
+  return { answers: answers.length, first: answers.find(isUrgent) ?? answers[0] ?? null };
 }
 export const decisionCount = (state) => state.inbox.filter((m) => isDecision(state, m)).length;
 

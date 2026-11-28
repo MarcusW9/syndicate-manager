@@ -33,9 +33,11 @@ test('a message is a decision when it waits on an answer, or is a report from to
   assert.ok(decisionCount(s) <= attentionCount(s), 'the desk never counts more than the classic badge');
 });
 
-test('the desk is the default Today; its badge and Continue count what is waiting; the call has its answer on a card', async () => {
+// The dispatcher is the default Today since 2026-11-28 (tests/dispatch.test.js); the desk is one tap away in Save › Look.
+test('the desk (Save › Look): its badge and Continue count what is waiting; the call has its answer on a card', async () => {
   const s = callWaiting();
   const app = await boot({ state: s });
+  app.click('today-layout', 'desk');
   app.click('nav', 'inbox');
   const html = app.html();
   assert.match(html, /class="inbox inbox--desk/, 'the desk is drawn');
