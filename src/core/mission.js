@@ -76,7 +76,7 @@ const rollDifficulty = (am, choice) => choice.difficulty + (am.threatDelta ?? 0)
 /** Call-in rules (who decides at a crisis): the player every time, only when it's risky, or never (hands-off). */
 export const CALL_IN = {
   every: { name: 'Every crisis', desc: 'You make every call.' },
-  risky: { name: 'When it\'s risky', desc: 'They call you when their best option is less than even odds, and at every twist. Otherwise their orders decide.' },
+  risky: { name: 'When it\'s risky', desc: 'They call you when their best option is less than even odds, at every twist, and before they pull out. Otherwise their orders decide.' },
   never: { name: 'Never', desc: 'Their orders decide everything. A critical wound: they pull out.' },
 };
 export const RISKY_BELOW = 0.5;
@@ -997,6 +997,52 @@ export function resolveCritical(prev, option) {
 
 // --- outcome --------------------------------------------------------------------
 
+/**
+ * Someone pushed on for (am.untreated: a critical left untreated, or kept fighting with them down) is dying: the
+ * chance they pull through if the job is finished. Aborting later still gets them out in time: an exit always saves lives.
+ */
+export function survivalChance(state) {
+  const am = state.activeMission;
+  if (state.difficulty === 'story' || am.aborted) return 1;
+  const medic = findRole(crewOf(state, am).filter((o) => !(am.untreated ?? []).includes(o.id)), 'medic');
+  return 0.35 + (medic ? 0.3 : 0);
+}
+
+/** Who is dying on this run: pushed on for, not yet steadied, and not already dead in a fight (core/runfight.js am.fightDead). */
+export const dyingIds = (am) => (am?.untreated ?? []).filter((id) => !(am.fightDead ?? []).includes(id) && !am.battle?.runners?.find((r) => r.id === id)?.dead);
+
+/** The people dying on this run, as operatives. */
+export const dyingOps = (state) => dyingIds(state.activeMission).map((id) => opById(state, id)).filter(Boolean);
+
+/** One line for a call-in while someone is dying: pulling out saves them; finishing is a chance. */
+export function dyingLine(state) {
+  const ops = dyingOps(state);
+  if (!ops.length) return '';
+  const who = ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle} are` : `${ops[0].handle} is`;
+  return `${who} still bleeding out. Pull out now and they live; finish the job and they have a ${Math.round(survivalChance(state) * 100)}% chance.`;
+}
+
+/**
+ * The report's wall panel for each runner who died on the run (owner's pick A, 2026-11-28): who, how, a life in numbers,
+ * and the call that led to it, said plainly (the death rule: the player sees which risk they took). how: id -> 'fight' | 'wayBack'.
+ */
+export function fallenOf(am, deaths, how) {
+  return deaths.map((op) => {
+    const r = recordSummary(op);
+    // The push that led here: keeping a fight going with them down (core/runfight.js), or pushing on with them untreated.
+    const push = [...(am.events ?? [])].reverse().find((e) => (e.push || e.action === 'push') && [e.choice, e.report, e.patient].some((t) => String(t ?? '').includes(op.handle)));
+    const way = how.get(op.id) ?? 'fight';
+    return {
+      id: op.id, handle: op.handle, name: op.name, role: op.role,
+      how: way === 'wayBack' ? `Died on the way back from the ${templateById(am.templateId)?.name ?? 'job'}.` : `Died in the fight on the ${templateById(am.templateId)?.name ?? 'job'}.`,
+      call: push ? { label: push.choice ?? push.report ?? null, crew: !!push.why } : null,
+      // Pulling out later always brings the untreated home (finish: am.aborted), so a death on the way back could have been saved.
+      saveable: way === 'wayBack',
+      jobs: r.jobs, wins: r.wins, fightsWon: r.fightsWon ?? 0,
+    };
+  });
+}
+
 function finish(state) {
   const am = state.activeMission;
   if (am.done) return;
@@ -1005,13 +1051,14 @@ function finish(state) {
   if (am.expedition) { finishExpeditionFight(state); return; } // an expedition's fight too (core/expeditions.js)
   const tpl = templateById(am.templateId);
   const crew = crewOf(state, am);
-  const medic = findRole(crew.filter((o) => !am.untreated.includes(o.id)), 'medic');
   const deaths = [];
+  const how = new Map(); // id -> 'fight' | 'wayBack', for the report's wall panel (fallenOf)
   // Engine 2 fights kill in the moment (bleeding out on committed, left behind down, a hand-ordered withdrawal): core/runfight.js.
   for (const id of am.fightDead ?? []) {
     const op = opById(state, id);
     if (!op || deaths.includes(op)) continue;
     deaths.push(op);
+    how.set(op.id, 'fight');
     am.log.push({ kind: 'death', text: `${op.name} "${op.handle}" died in the fight.` });
     record(am, { kind: 'aftermath', death: true, text: `${op.name} "${op.handle}" died in the fight.` });
   }
@@ -1019,15 +1066,14 @@ function finish(state) {
   for (const id of am.untreated) {
     const op = opById(state, id);
     if (deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
-    // Aborting later still gets them out in time: an exit always saves lives.
-    const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
-    if (nextRng(state)() < chance) {
+    if (nextRng(state)() < survivalChance(state)) {
       setInjury(op, 'serious');
       op.condition.injuryDays = 21;
       am.log.push({ kind: 'good', text: `${op.handle} pulls through. Barely.` });
       record(am, { kind: 'aftermath', text: `${op.handle} pulled through. Barely.` });
     } else {
       deaths.push(op);
+      how.set(op.id, 'wayBack');
       am.log.push({ kind: 'death', text: `${op.name} "${op.handle}" dies on the way back.` });
       record(am, { kind: 'aftermath', death: true, text: `${op.name} "${op.handle}" died on the way back.` });
     }
@@ -1087,6 +1133,7 @@ function finish(state) {
   // Everyone's record of the job, the dead included (they go to the memorial with a summary).
   const facts = recordJob(state, am, { threat, outcome: deaths.length ? 'loss' : am.aborted ? 'aborted' : 'completed', heatGain, deaths });
 
+  const fallen = fallenOf(am, deaths, how); // before they leave the crew: their record has this job in it now
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
     state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died of wounds after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op) });
@@ -1233,6 +1280,8 @@ function finish(state) {
       // A fight's staging (the map, the director's beats, both sides' pips) is for the live view only: the report keeps
       // lean lines (core/report.js reportEvent), so a fight job's report weighs about what any other job's does.
       events: events.map(reportEvent), summary: summariseRun(events, { id, outcome, deaths: deaths.length }),
+      // The dead, for the wall panel that opens the report (owner's pick A, 2026-11-28, docs/mockups/2026-11-28-death-report.html).
+      ...(fallen.length ? { fallen } : {}),
       // Hands-off runs name their orders (the report plays out on first open); a live run says how it was called.
       orders: am.callIn === 'never' || !am.callIn ? am.orders ?? null : null, callIn: am.callIn ?? null, liveOrders: am.callIn && am.callIn !== 'never' ? am.orders ?? null : null,
     },
