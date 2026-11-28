@@ -128,6 +128,38 @@ What each game does, beside what we have built (as of save v92). "—" means not
 | Platform | Phone first, web; iOS later | Desktop (Steam, itch HTML5) | Browser | PC |
 | Setting | Lantern Bay, 2057, crime | Fantasy | Fantasy, cosy | Fantasy, grim-ish |
 
+### 3.4 Screens: more tabs, not many more features (owner's question, 2026-11-28)
+
+D&D's rail has 18 screens plus How to Play and a Compendium; we have five tabs with 14 sub-tabs, plus pages inside them (a runner, a client, the squad board). Most of theirs map onto ours:
+
+| D&D | Ours |
+| --- | --- |
+| Dashboard | Today |
+| Roster | Crew › Roster |
+| Delves, Quest Board | Jobs › Board, Side, Trips, Heists |
+| Armoury | Tong › Armoury |
+| Guild, Guild Hall, Hometown | Tong › Halls |
+| Training | The training focus on a runner's page |
+| Tavern, Delver Market (recruiting) | Crew › Leads |
+| Realm | City › Map, Districts |
+| Rival Guilds, Leagues | City › Tongs, the Anchor's Book |
+| Calendar | The week, on Today |
+| Legacy | Crew › Wall, a runner's Career tab |
+| Finances | Cash today (a tap on the cash figure) |
+
+**Real gaps** (features they have and we don't):
+1. **Staff.** A council of hired staff who read your people (the Fog: better readers, closer ranges) and run parts of the guild. We have Joss and a scout's read from the crew. The biggest gap, and the engine of their read-through-people idea.
+2. **A two-sided market.** Selling people, loans, a transfer window, contracts that end and are renegotiated. We have signing, buyouts and rival offers, not the selling side.
+3. **A chronicle of the whole syndicate.** A season-by-season history of the guild. Ours is per runner (Career) and the Wall.
+4. **A finances page.** A ledger over weeks. We show one day's money.
+5. **A rules reference** (Compendium, How to Play) in the game.
+
+(A league table is the sixth; not taken, section 6.)
+
+**Where we have more:** calls inside the job, heists, security posts, expeditions, heat and raids, hall compounds, the adventure log.
+
+**The note for us:** count the gaps, not the tabs. A rail of 20 is part of why D&D is called cluttered, and a phone can't hold one; the five-tab grouping was chosen on purpose (`docs/SCREENS.md`). New features go inside an existing tab, as Trips and Clients went under Jobs. Of the five gaps, staff and the syndicate's chronicle fit the "people" feeling best.
+
 ## 4. What this confirms about our direction
 
 1. **The shape works and sells.** D&D is the same loop as ours (pick people, send them through a run of encounters and fights, read who did what, watch them grow, lose some) and reviewers put 17 to 67 hours into an Early Access build. "Football Manager with people who can die" is a real audience, and they are patient with text.
@@ -183,6 +215,9 @@ Each item: the idea, where it comes from, how it fits our rules, and a rough siz
 5. **Our space is clear, but not empty for long.** Four games of this shape in three months, most by solo developers. A playtest and a public build sooner matter more than one more system.
 
 ## 8. Questions for the owner
+
+**Answered 2026-11-28:** proposals written for items 1-5 of section 6 and for staff (with old runners moving into it) and the chronicle: `drafts/PROPOSAL-report-people.md`, `-continue-until.md`, `-stop-pause.md`, `-rivals-meet-you.md`, `-saved-crews.md`, `-staff.md`, `-chronicle.md` (decision log 2026-11-28). The setting is distinction enough (owner). The questions below stay open inside those proposals.
+
 
 - Which of section 6's items should become proposals? (Our suggestion: 1, 2 and 3 first; 4 when E4 comes back.)
 - Should rival tongs meet the player directly (a crew on the same job, or a race to the same target), unparking E4?
