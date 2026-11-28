@@ -134,6 +134,38 @@ Visited on day 3 of a new guild, so lists are short; what each screen holds and 
 - **The chronicle** sits beside Honours and the Hall of Legends under Legacy, as we propose under Crew › Wall (`drafts/PROPOSAL-chronicle.md`). The **Stonehouse** (a stone for each death that makes later reads better) is a strong idea for our Wall.
 - **The death rule** is closer to ours than we first wrote (section 5.1, corrected).
 
+### 1.10 Their battles beside ours (owner's question, 2026-11-28)
+
+The owner: "based on the battles in Dungeons & Dynasties we are not far off, but their simulation battles might be something we can learn from." Read from our two played fights (`dd-03`, `dd-20`), the owner's capture of a Steam-build fight (`dd-22`; a frost tomb, "The Rimeclad Tomb · Room 1 of 4"), and our `core/fight.js` header and `docs/BATTLES.md`.
+
+**How theirs works.** Automatic and continuous: each unit has a cooldown in seconds ("4s", "⚡" when ready), counted in rounds for the log. Each delver follows a list of **conditional orders** (a condition and an action: "Strike into the gap an ally opens", "Use their signature on healers and summoners first"), checked top to bottom; the guide warns "an order with no condition fires every time it is reached, so nothing below it is ever read". Roles carry mechanics: the tank's threat and taunts, "Guard open, 2s", "Covering Nibs", cleave ("blow carries through another (1 between them)"), crits, misses ("turned the strike aside"). The place's conditions are rules (flooded ground slows melee, darkness hurts archers, frost on the map). You don't act during a fight; you change orders between rooms.
+
+**How ours works.** Engine 2 (`core/fight.js`): rounds, not seconds; each runner has an order (duty, target, priority, a fallback, orders by stage); **enemies telegraph what they will do this round** (`threats`), and a round can be previewed without dice; cover and stances on the job's own map; statuses (burning, marked, exposed, shaken); a fight can stop for a **dilemma**, and a watched crew is **asked at death's door**; risk levels (cautious, steady, committed) and pull-out thresholds; planning odds replay the real fight (`fightOdds`, `squad.js`).
+
+| | Dungeons & Dynasties | Ours |
+| --- | --- | --- |
+| Time | Seconds with cooldowns, shown as rounds | Rounds |
+| Player during the fight | Watch only; orders changed between rooms | Orders each round when watched; dilemmas; death's-door asks; pull out |
+| Orders | A list of conditional rules per delver | One order with a fallback and per-stage orders |
+| What the enemy will do | Read from the log after | Telegraphed before the round |
+| The place | Conditions as rules (flood, dark, frost) | Cover and stances on the job's map; map variety visual only so far |
+| Before the fight | **Simulate** and **Simulate to the boss**: watch a trial run with this party | Odds from replays, as a number |
+| During, on screen | Per-delver cards: HP, resource, cooldown, **the order that fired this round**, states ("Guard open", "Covering Nibs", "Taunted by Hoskuld"); speed 0.5× to 4×; **step a round back or forward**; **"Most hurt first"** card order; a caption of the moment on the map | The live battle view on the job's map, HP bars, floating damage, knockouts |
+| The log | **The Account**: by round, each round headed with damage dealt, taken and who fell; Read it all, Copy, Save | The feed and the report's full log |
+| After | **Review the fight**; "How their orders played out"; counts per delver (dealt and share, **targeted %**, took, healing, **healing wasted**, crits, abilities used, kills) | The report's cause line, turning point, standout, saves |
+
+**What we could learn** (ideas for a proposal; nothing decided):
+1. **Show which order fired, on each runner's card, every round** ("Held cover: took the shot meant for Mei"), with their state in words (covering, exposed, reloading). This is the cheapest way to teach how orders work, and our orders already know when their fallback or stage order took over.
+2. **A round tally in the log:** each round headed with what we dealt, what we took and who went down. The numbers are already in the round's events.
+3. **Replay controls:** step a round back and forward, and "Review the fight" from the report. Our fights are seeded and the stage is already "the same on every replay" (`ui/fightstage.js`), so a replay can be built from the stored fight.
+4. **"How their orders played out" after the fight:** per runner, how often each order or fallback fired, and orders that never fired. It tells the player what to change, and it fits the person-first report (`drafts/PROPOSAL-report-people.md`).
+5. **Counts that show a role was played:** "targeted 86%" proves the tank held the attention; "healing wasted" shows an over-healer. For us: shots drawn while in cover, hacks finished, people dragged out.
+6. **A rehearsal before sending:** D&D's Simulate plays the fight with your party and shows it. Ours already replays the fight for the odds (`fightOdds`); letting the player watch one of those replays (as Joss walking them through it) would show *why* the odds are what they are. It must use the planning copies, never the run's dice.
+7. **The place as a rule you can see:** rain, a blackout, a crowd or smoke changing what works (a sniper in rain, stealth in a crowd), shown on the plan. It builds on the map-variety plan (`drafts/PLAN-map-variety.md`, visual only so far). Any such rule must appear in the risk read.
+8. **Sort the cards by "most hurt first"** on a phone, where only part of the crew fits.
+
+**Where ours is ahead and should stay so:** the player acts inside the fight (orders each round, dilemmas, death's-door asks, pulling out); enemies telegraph before they act, so a choice is informed; risk levels make death a choice. D&D's fights are watched; ours are played. The lessons above are about **showing** a fight better, not about taking control away.
+
 ## 2. The other three
 
 ### 2.1 Fantasy Guild Manager, Arcdrake Studios (browser game, played 2026-11-28)
