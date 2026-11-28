@@ -3591,6 +3591,30 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
   .dispatch__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
   .dispatch.has-open .dispatch__side { position: sticky; top: 84px; }
 }
+/* Today on a desktop fits one screen (owner, 2026-11-28: "ideally everything fits without the need to scroll ... that top bar
+   with the days might be able to fit into the header ... removing the redundant info"). From 1100px: the week's days sit in the
+   top bar (in place of its week pips), the page drops the day, cash and bills the top bar already shows (bills stay if short) and
+   keeps one line (what's next, who's free, what Review opens); The Word's picture is shorter; On the board is a slide in the feed. */
+.topbar__dspweek, .dsp-head__next { display: none; }
+@media (min-width: 1100px) {
+  html.dispatch .topbar__dspweek { display: block; flex: 1 1 560px; max-width: 760px; min-width: 0; }
+  html.dispatch .topbar__dspweek .dsp-days { border: 0; }
+  html.dispatch .topbar__dspweek .dsp-day { padding: 2px 0; }
+  html.dispatch .topbar__when:has(+ .topbar__dspweek) .week { display: none; }
+  .dispatch .dsp-week, .dispatch .dsp-head__day, .dispatch .dsp-status__cash, .dispatch .dsp-status__bills:not(.is-shortline),
+  .dispatch .dsp-status__sep { display: none; }
+  .dispatch .dsp-status__bills.is-shortline + .dsp-status__sep--crew { display: inline; }
+  .dispatch .dsp-head { align-items: baseline; flex-wrap: nowrap; gap: 18px; }
+  .dispatch .dsp-head__next { display: block; order: -1; min-width: 0; }
+  .dispatch .dsp-head__next .dsp-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dispatch .dsp-head__caption { max-width: 360px; }
+  .dispatch .dfeed__art { height: 190px; overflow: hidden; display: flex; align-items: flex-end; } /* the street level, where our runner stands */
+}
+@media (min-width: 1100px) and (max-height: 860px) {
+  .dispatch .dfeed__art { height: 140px; }
+  .dispatch { gap: 8px; }
+  .dispatch__grid, .dispatch__side { gap: 12px; }
+}
 
 /* The red frame round Needs you: a red line, a faint inner line, one cut corner, two tabs on the top edge, one on the right, hazard stripes outside. */
 .dsp-needs { position: relative; margin: -5px -6px 0 -12px; padding: 5px 6px 0 12px; }
@@ -3681,6 +3705,28 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dfeed__list .dsp-row__title { font-size: 0.9rem; }
 .dfeed__when { flex: none; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 .dfeed__open { display: flex; align-items: center; min-height: var(--tap); padding: 0 14px; border-top: 1px solid var(--dsp-hair); }
+.dfeed__slide { position: relative; }
+/* On the board as the feed's departure board (owner, 2026-11-28: "a digital cyberpunk board"): rows on near-black with faint
+   scanlines and a cyan glow line, names in display caps, the pay in amber tabular digits, a status tag in words. */
+.dboard { position: relative; padding: 8px 12px 10px; background: #07090c; overflow: hidden; }
+.dboard::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(61, 232, 216, 0.035) 0 1px, transparent 1px 3px); }
+.dboard::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-2), transparent); opacity: 0.6; }
+.dboard__head, .dboard__row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto 76px; align-items: center; gap: 10px; }
+.dboard__head { padding: 2px 6px 6px; font: 600 0.66rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: #4f7a76; border-bottom: 1px solid #16323a; }
+.dboard__head span:last-child { text-align: right; }
+.dboard__rows { list-style: none; margin: 0; padding: 0; }
+.dboard__row { width: 100%; min-height: var(--tap); padding: 4px 6px; border: 0; border-bottom: 1px dashed #15262c; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.dboard__row:hover, .dboard__row:focus-visible { background: rgba(61, 232, 216, 0.07); }
+.dboard__name { font: 700 0.95rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #dff7f4; text-shadow: 0 0 6px rgba(61, 232, 216, 0.25); }
+.dboard__where { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dboard__tag { font: 600 0.66rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap; }
+.dboard__tag--new { color: var(--accent-2); }
+.dboard__tag--warn { color: var(--warn); }
+.dboard__tag--dim { color: #6d7787; }
+.dboard__pay { font: 700 1rem var(--display); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; text-align: right; color: #f5b94a; text-shadow: 0 0 8px rgba(245, 185, 74, 0.35); }
+.dboard__row.is-short { opacity: 0.6; }
+.dboard .short-line, .dboard p { position: relative; margin: 6px 6px 0; font-size: 0.78rem; color: var(--muted); }
+@media (max-width: 479px) { .dboard__head, .dboard__row { grid-template-columns: minmax(0, 1fr) auto 70px; } .dboard__where { display: none; } .dboard__head span:nth-child(2) { display: none; } }
 @media (max-width: 639px) {
   .dfeed__mapwrap { grid-template-columns: 1fr; }
   .dfeed__map { width: min(100%, 300px); margin: 0 auto; }

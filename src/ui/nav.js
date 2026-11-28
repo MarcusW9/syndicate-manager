@@ -78,7 +78,8 @@ export function isDecision(state, m) {
 
 /** A message that still has to be answered: a choice, a call-in, a raid warning, a hall offer (not a report to read). */
 export function needsAnswer(state, m) {
-  return m.resolved === false || (m.blocking && !m.resolved) || (NEEDS_THE_PLAYER.has(m.kind) && isActionable(state, m));
+  return m.resolved === false || (m.blocking && !m.resolved) || (NEEDS_THE_PLAYER.has(m.kind) && isActionable(state, m))
+    || (m.kind === 'hall-offer' && !m.read && isActionable(state, m)); // a hall offer until read (2026-11-28)
 }
 
 /** A job's report from today or yesterday not yet read; an older unread report is news by now. */

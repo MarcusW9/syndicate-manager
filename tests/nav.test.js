@@ -483,6 +483,7 @@ test('a hall offer needs you until read, then is no longer a decision but stays 
   const state = createNewGame({ seed: 3, startCrew: 'fresh' });
   const offer = { id: 'hall-offer-docks', type: 'crew', kind: 'hall-offer', day: 1, read: false, subject: 'A place', body: '…', payload: { district: 'docks' }, blocking: false };
   assert.equal(needsYou(state, offer), true, 'unread: counted');
+  assert.equal(needsAnswer(state, offer), true, 'unread: in Needs you');
   const read = { ...offer, read: true };
   assert.equal(needsAnswer(state, read), false, 'read: not a decision');
   assert.equal(needsYou(state, read), false, 'read: not counted');
