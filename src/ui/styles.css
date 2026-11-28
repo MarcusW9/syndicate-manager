@@ -1198,40 +1198,45 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
 .watch__btn { min-height: var(--tap); padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); }
 .watch__btn[aria-pressed="true"] { border-color: var(--warn); color: var(--warn); }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .watch__bar { bottom: 0; } }
-/* The two sides (2026-11-28, ui/fightsides.js; mockup docs/mockups/2026-11-28-sim-fight.html): under the map while an engine-2 fight
-   plays, ours on the left and theirs on the right, one slim card each (face, name, a draining bar, what they just did). Compact so the
-   sticky live box stays short on a phone. Theirs carry the foe red; a card lights when its unit acts. */
-.fsd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+/* The two sides (2026-11-28, ui/fightsides.js; mockup docs/mockups/2026-11-28-sim-fight.html): one strip under the fight map,
+   our faces on the left, theirs on the right, each with a thin health bar (the map's bar, bigger). A face pulses when its unit
+   acts, flashes red when struck and green when healed, and greys with a red cross when down. Faces only: the owner preferred a
+   bigger map to cards with names (2026-11-28). */
+.fsd { display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
 .fsd[hidden] { display: none; }
-.fsd__head { margin: 0 0 4px; font: 700 11px var(--display, 'Rajdhani'), sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); }
-.fsd__side--them .fsd__head { color: var(--accent); }
-.fsd__up { color: var(--muted); letter-spacing: 0.08em; }
-.fsd__cards { display: grid; gap: 4px; }
-.fsd__card { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: 'face name num' 'face bar bar' 'face doing doing'; column-gap: 6px; align-items: center;
-  padding: 4px 6px; background: var(--panel); border: 1px solid var(--line); border-left: 2px solid var(--accent-2); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); transition: opacity 0.4s; }
-.fsd__card--them { border-left-color: var(--accent); }
-.fsd__card.is-acting { animation: fsd-act 0.6s ease-out; }
-@keyframes fsd-act { from { background: color-mix(in srgb, var(--accent-2) 16%, var(--panel)); } to { background: var(--panel); } }
-.fsd__card--them.is-acting { animation-name: fsd-act-them; }
-@keyframes fsd-act-them { from { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); } to { background: var(--panel); } }
-.fsd__card.is-down { opacity: 0.42; }
-.fsd__face { grid-area: face; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 1.5px solid var(--accent-2); background: #0b0e13; }
+.fsd__side { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fsd__side--them { margin-left: auto; flex-direction: row-reverse; }
+.fsd__cards { display: flex; flex-wrap: wrap; gap: 5px; }
+.fsd__side--them .fsd__cards { justify-content: flex-end; }
+.fsd__vs { font: 700 11px var(--display), sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.fsd__up { font: 600 10px var(--display), sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.fsd__card { position: relative; display: grid; justify-items: center; gap: 3px; width: 34px; transition: opacity 0.4s; }
+.fsd__face { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 2px solid var(--accent-2); background: #0b0e13; }
 .fsd__card--them .fsd__face { border-color: var(--accent); }
 .fsd__face svg { width: 100%; height: 100%; display: block; }
-.fsd__name { grid-area: name; font: 700 12px var(--display, 'Rajdhani'), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fsd__num { grid-area: num; font: 600 11px var(--display, 'Rajdhani'), sans-serif; font-variant-numeric: tabular-nums; color: var(--muted); }
-.fsd__bar { grid-area: bar; position: relative; height: 5px; background: #1a1f28; overflow: hidden; margin: 2px 0 1px; }
+.fsd__bar { position: relative; width: 30px; height: 4px; background: #1a1f28; overflow: hidden; }
 .fsd__bar i { position: absolute; inset: 0; transform-origin: left; }
 .fsd__ghost { background: #ff9a5a; transition: transform 0.5s ease-out; }
 .fsd__fill { background: #5fe0a5; transition: transform 0.18s linear; }
 .fsd__card.is-low .fsd__fill { background: var(--warn); }
 .fsd__card.is-crit .fsd__fill { background: var(--danger); }
-.fsd__doing { grid-area: doing; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
-.fsd__card.is-acting .fsd__doing { color: var(--text); }
+.fsd__card.is-acting .fsd__face { animation: fsd-act 0.6s ease-out; }
+@keyframes fsd-act { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-2) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+.fsd__card--them.is-acting .fsd__face { animation-name: fsd-act-them; }
+@keyframes fsd-act-them { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+.fsd__card.is-struck .fsd__face::after, .fsd__card.is-healed .fsd__face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: fsd-flash 0.45s ease-out forwards; }
+.fsd__card.is-struck .fsd__face::after { background: rgba(255, 74, 74, 0.55); }
+.fsd__card.is-healed .fsd__face::after { background: rgba(95, 224, 165, 0.5); }
+@keyframes fsd-flash { to { opacity: 0; } }
+.fsd__card.is-down { opacity: 0.45; }
+.fsd__card.is-down .fsd__face { filter: grayscale(1); }
+.fsd__card.is-down .fsd__face::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(45deg, transparent 46%, var(--danger) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--danger) 46% 54%, transparent 54%); }
 .watch__speeds { display: inline-flex; gap: 4px; margin-right: auto; }
 .watch__speed { min-width: 44px; padding-inline: 6px; }
 .watch__speed[aria-pressed="true"] { border-color: var(--accent-2); color: var(--accent-2); }
-@media (prefers-reduced-motion: reduce) { .fsd__card.is-acting { animation: none; } .fsd__ghost, .fsd__fill { transition: none; } }
+/* A bigger map while fighting (owner, 2026-11-28): on wide screens the map column takes more of the width (the phone height is set with .watch.is-fighting above). */
+@media (min-width: 1100px) { #app.is-onjob .watch.is-fighting { grid-template-columns: minmax(0, 2.1fr) minmax(320px, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .fsd__card.is-acting .fsd__face, .fsd__card .fsd__face::after { animation: none; } .fsd__ghost, .fsd__fill { transition: none; } }
 .wf-brief { margin: 0; color: var(--muted); line-height: 1.55; }
 .wf-phase { margin: 6px 0 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); display: flex; gap: 8px; align-items: center; }
 .wf-phase::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -1513,7 +1518,7 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
 /* Command fights (2026-10-30, ui/fightorders.js and siteplan.js command): the fight on the map,
    bigger while it's on and kept in view with the orders under it; faces on the tokens; cover
    shields, the guards' aim, the orders given and the free spots drawn on top. */
-.watch.is-fighting .siteplan { height: min(42svh, 400px); }
+.watch.is-fighting .siteplan { height: min(54svh, 500px); } /* bigger while fighting (owner, 2026-11-28: the map over cards); was min(42svh, 400px) */
 /* Tokens grow in a fight so faces read and taps land (the map is zoomed out to show everyone). */
 .siteplan.is-fight .sp-token > *, .siteplan.is-fight .sp-enemy > * { transform: scale(1.2); }
 .watch.is-fighting.is-calling .watch__live { position: sticky; }
