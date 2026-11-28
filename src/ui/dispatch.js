@@ -250,7 +250,7 @@ function feed() {
       <button class="dfeed__pause" data-action="feed-pause" aria-label="${V.feedPaused ? 'Play the feed' : 'Pause the feed'}">${V.feedPaused ? '▶' : '❚❚'}</button>` : '';
   return `<section class="dfeed" aria-label="The feed" data-slides="${slides.length}">
       <div class="dfeed__head">${slides.map((s, i) => `<p class="dfeed__title ${i === on ? 'is-on' : ''}">${esc(s.title)}</p>`).join('')}<span class="dfeed__ctl">${dots}</span></div>
-      ${slides.map((s, i) => `<div class="dfeed__slide ${i === on ? 'is-on' : ''}" ${i === on ? '' : 'hidden'}>${s.html}${s.open ?? MAP_LINK}</div>`).join('')}
+      <div class="dfeed__slides">${slides.map((s, i) => `<div class="dfeed__slide ${i === on ? 'is-on' : ''}" ${i === on ? '' : 'hidden'}>${s.html}${s.open ?? MAP_LINK}</div>`).join('')}</div>
     </section>`;
 }
 
