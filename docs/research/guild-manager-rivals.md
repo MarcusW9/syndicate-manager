@@ -8,18 +8,18 @@ Nothing here is decided. The proposals in section 6 each need the owner's call a
 
 | Game | Maker | Where | How we know it | Confidence |
 | --- | --- | --- | --- | --- |
-| **Dungeons & Dynasties** (D&D below) | Bretticus82, solo | Steam Early Access (app 5101960); itch.io (HTML5, Windows, Linux; v3.07 beta; rated 4.7) | **Played** 2026-11-28 in the itch.io browser build: founded a guild, read every main screen, ran one delve from party to report. Plus the itch description, ten Steam reviews and an AI-written summary of a YouTube playthrough (both shared by the owner) | High for what we played; the summary's claims are marked as such |
+| **Dungeons & Dynasties** (D&D below) | Bretticus82, solo | Steam Early Access (app 5101960); itch.io (HTML5, Windows, Linux; v3.07 beta; rated 4.7) | **Played** 2026-11-28 in the itch.io browser build: founded a guild, read every main screen, ran one delve from party to report. Plus the itch description, ten Steam reviews and an AI-written summary of a YouTube playthrough (both shared by the owner); the developer's devlog and forum titles (third pass, section 1.11) | High for what we played; medium for the devlog (the developer's own account); the summary's claims are marked as such |
 | **Fantasy Guild Manager (Arcdrake)** | Arcdrake Studios | Free browser game (fantasy-guild-manager.com) | **Played** the first contract; the later systems read from its game code | High for the opening; medium for the rest |
 | **Fantasy Guild Manager (Auroso)** | Auroso Games | Steam, out 2027-03-05 (app 5335950) | Store page text and a 7-second clip of the contract screen | Medium: what the developer says it does |
 | **Guild Management Simulator** | solo | Steam Early Access (app 5009000) | Patch notes 0.7.4 to 0.8.5 (`management-games-comparators.md` section 5) | Medium |
 | Gargadusa's Tower, Guildmaster Simulator | | Steam | Named by reviewers and a Reddit thread; not looked at | Low |
 
 **Not seen yet** (would need another session to check):
-- **Dungeons & Dynasties:** a death; the Fog (a founding term, not in Settings; we founded on the usual terms); a war, a cup match and the Crucible; a whole season. **Played in a second pass (2026-11-28):** every screen in the rail (section 1.8) and a league Trial against a rival guild (section 1.9).
+- **Dungeons & Dynasties:** a death; the Fog (a founding term, not in Settings; we founded on the usual terms); a war, a cup match and the Crucible; a whole season. **Played in a second pass (2026-11-28):** every screen in the rail (section 1.8) and a league Trial against a rival guild (section 1.9). **Read from the developer's notes (third pass, 2026-11-28):** the Fog, deaths and the lost, stress, bonds, grudges, vows, retirement, the market and oaths, debt, the Chronicle (section 1.11); still unseen in play, and the full list of what is left, in section 9.
 - **Fantasy Guild Manager (Arcdrake):** everything past the first contract (Atlas, City and Chronicle were locked); the systems listed are from its code, not seen working.
 - **Fantasy Guild Manager (Auroso):** not out until 2027-03-05; only its store page and one clip.
 
-Screenshots of what we played: `img/2026-11-28-guild-managers/` (D&D `dd-01` to `dd-07`: dashboard, delve and party, a fight, between rooms, a trap roll, the boss, the delve report; `dd-08` to `dd-17`: Staff, a roster card, Training, the Market, the Guild Hall, the Calendar, the league table, a rival guild, the Hometown, the Tavern; `dd-18` to `dd-21`: the Trial's last chance, the rival in the last room, the guild fight, the result; Arcdrake's party screen; Auroso's contract).
+Screenshots of what we played: `img/2026-11-28-guild-managers/` (D&D `dd-01` to `dd-07`: dashboard, delve and party, a fight, between rooms, a trap roll, the boss, the delve report; `dd-08` to `dd-17`: Staff, a roster card, Training, the Market, the Guild Hall, the Calendar, the league table, a rival guild, the Hometown, the Tavern; `dd-18` to `dd-21`: the Trial's last chance, the rival in the last room, the guild fight, the result; `dd-22`: the owner's capture of a fight in the Steam build (section 1.10); Arcdrake's party screen; Auroso's contract).
 
 ## 1. Dungeons & Dynasties, played
 
@@ -93,7 +93,7 @@ Visited on day 3 of a new guild, so lists are short; what each screen holds and 
   - Quartermaster: "−10.8% upkeep · −12.9% hiring fees"; Armoury, Stillroom, Counting House; Commission.
   - Loremaster: "+34 scrying"; the Stonehouse; at 50, Read the Rival.
   - Envoy: "+7% on what a listed delver fetches"; the Beacon; Open the Books. "The clerk does not haggle over price. An Envoy of your own would."
-  - "The Day Book tells you when someone better turns up." No sign here of old delvers becoming staff; the closest is mentoring (Training) and "Speak to them about the road ahead" for Seasoned, Veteran or Twilight delvers (Roster).
+  - "The Day Book tells you when someone better turns up." No sign here (on day 3) of old delvers becoming staff; **corrected in section 1.11: since Patch 3.03 a retiree can take a Council seat.** The closest is mentoring (Training) and "Speak to them about the road ahead" for Seasoned, Veteran or Twilight delvers (Roster).
 - **Roster** (`dd-09`): grouped by squad (Vanguard, Second Watch) with the formation's shape; a table (name, role, form, rating, ability stars). A delver's card: role, life stage (**Prime**, "Still climbing"), race, class, birthplace, ability and potential stars, age, **delving years** ("30 to 80": an elf's working life), veterancy (Roadwise 7), **oath** ("3 more years"), wage. Tabs Fight · Story · Numbers:
   - *Fight:* assigned job and post, "at a glance" ratings, combat figures (health, damage a second, accuracy, evasion), crit/block/reduction "now, attribute limit, kit ceiling", kit, **Right now: morale, condition, stress, fatigue**, loadout, "How they play" (Cool-Headed, Hardy).
   - *Story:* **What the Guild Knows**, hidden attributes in words: Loyalty 8 ("a flight risk, easy to poach"), Consistency 16, Mettle 6 ("fades when it matters most"), Adaptability 13; **Who they are**: Conviction ("Earn the Bread"), Vow ("A Reckoning: a private score to settle with the guild that wronged them"), Flaw ("Never Asks: would rather bleed in silence"); **your own notes**.
@@ -130,7 +130,7 @@ Visited on day 3 of a new guild, so lists are short; what each screen holds and 
 **What the second pass changes in our reading:**
 - The **between-stops pause** and the **"until something happens" skip** both exist in D&D almost exactly as proposed (`drafts/PROPOSAL-stop-pause.md`, `-continue-until.md`): evidence they work, and a model for the wording ("stops for anything that needs you").
 - **Rivals who meet you** is D&D's centre: the rival is named before, met in the last room, and named again in the report and the result (`drafts/PROPOSAL-rivals-meet-you.md` step 3). The "turn back for the draw" before the meeting is the exit our rules require.
-- **Staff** in D&D are hires with numbers; our proposal's twist (old runners taking the seats, knowing our people) is not in D&D, so it is ours (`drafts/PROPOSAL-staff.md`).
+- **Staff** in D&D are hires with numbers; our proposal's twist (old runners taking the seats, knowing our people) is not in D&D, so it is ours (`drafts/PROPOSAL-staff.md`). **Corrected (section 1.11):** retirees can take Council seats in D&D since Patch 3.03; only the "knowing our people" part may be ours.
 - **The chronicle** sits beside Honours and the Hall of Legends under Legacy, as we propose under Crew › Wall (`drafts/PROPOSAL-chronicle.md`). The **Stonehouse** (a stone for each death that makes later reads better) is a strong idea for our Wall.
 - **The death rule** is closer to ours than we first wrote (section 5.1, corrected).
 
@@ -165,6 +165,54 @@ The owner: "based on the battles in Dungeons & Dynasties we are not far off, but
 8. **Sort the cards by "most hurt first"** on a phone, where only part of the crew fits.
 
 **Where ours is ahead and should stay so:** the player acts inside the fight (orders each round, dilemmas, death's-door asks, pulling out); enemies telegraph before they act, so a choice is informed; risk levels make death a choice. D&D's fights are watched; ours are played. The lessons above are about **showing** a fight better, not about taking control away.
+
+### 1.11 From the developer's notes (third pass, 2026-11-28; read, not played)
+
+Read from the game's itch.io devlog (63 posts, 1.0 on 2026-06-13 to Patch 3.07 on 2026-11-27): the posts on the Fog (2.09, 2.10), people (1.9.5, 1.9.8, 2.15, 2.17, 2.19, 3.03, 3.06), the market and money (2.05, 2.14, 2.24, 2.26, 3.02), the Chronicle (1.7, 3.02, 3.07), and wars and the Long Year (2.20, 3.05). Plus the itch page, the titles and first lines of 80 of the 90 forum threads, and a web search for the Steam figures. **These are the developer's own words about what the game does, not what we saw**; the game patches every two or three days, so some will have moved. The Steam store, Steam reviews, the fan wiki and the forum threads themselves could not be opened from this session (blocked by its network).
+
+**The market around it.** Steam Early Access since 2026-11-03 (published by Surefire.Games), about a year planned, price to rise at 1.0; around $8.99. Steam: **Very Positive, 86% of 476 reviews** (a search result, not read on Steam; about 390 a few weeks earlier). itch: name your own price, 4.7 from 217 ratings, "about a half-hour" average session. **Patches every two to three days**, each a long themed post. The developer discloses AI help with code and text; four forum threads question it.
+
+**The Fog** (2.09, 2.10). A founding term beside Ironman. Hidden: every attribute, rating, star and training figure, shown as a range; the star-player badge and labels like "Prodigy" go ("what you get instead is somebody's opinion"). **Still exact:** wounds, fatigue, stress, morale, gold, wages, oaths and ages; the simulation is unchanged, only the reading. **Odds before a delve come as words, never percentages**, and a further founding choice silences the Scrying Pool altogether. The Master-at-Arms reads what a delver *is*, the Loremaster what they *could become*; nobody in post means "reading by eye, and nearly blind". The founding draft is fogged too. Better readers and longer service read closer, but "nobody is ever certain". **"Every reading says who gave it"** ("Your own eye" with no one in post). There is **no notice when a reading was wrong**: you find out from what happens. The Fog can be lifted in Settings but never put back (so a recruit can't be read exactly and the lens lowered again). Oath haggling reads Loyalty: each point above 10 is +2% to take the lower purse.
+
+**Death, and the lost** (2.17, 2.19, 3.06, 3.07).
+- **Lost is not dead.** A delver lost on a quest or leave is missing, kit and ties kept; each season they may walk home, send word, turn up among the Wanderers or be found. "A death you watched in a delve or a war is still a death."
+- **The body:** about one fallen delver in seven can't be carried home; a loyal or dutiful delver, kin or a close friend always carries them. Left behind means no burial and no cairn, and a later delve into that kind of place may find them. Lost kit is listed with its region; a short delve there brings it back.
+- **Undying** (a founding term): a blow that would kill one of yours "leaves a grave wound instead, with a long mending ahead". Rivals still lose people. So D&D offers our promise as an opt-in mode; ours is the rule.
+- **Remembered:** the Hall of the Fallen (a Legacy tab), a memorial that says what they did last, the Chronicle naming what took them (the war, the Hunt, the road), mugs for the fallen in the Common Room, a Roll of the Realm's Fallen for other guilds' dead, and a count of the buried on the title screen. **A delve that costs two or more lives gives the survivors a shared mark.**
+- **The Physician's Triage Call:** twice a realm year you may tell them to let someone go; the third time they do it unasked.
+- **What warns before a death:** the notes add nothing to the guide's line (section 1.8). An event card shows each named delver's rating, morale, stress and closest tie before you answer. The forum's loudest complaint about deaths: "every damn trial is a death sentence for my people"; another asks for "more info before important decisions".
+
+**Stress, wear and wounds** (1.9.8, 2.15, 3.03, 3.06). Unfit to field above 72; at 92 a delver is **"Past Bearing"**, where "one of its three paths can genuinely cost you the person" (the three paths aren't described). Each veterancy past the first eases the strain a fight puts on them. Every wound names its cause (the room, the war, the brawl); a serious one can leave an **Old Wound**: a little less defence, steadier nerves. A wounded delver who trains makes half the progress. A camp shows how much stress each lost and what eased it.
+
+**Bonds and grudges** (1.9.8, 2.15). **Bonds decide who steps in front of whom**, more likely the closer the bond, never for a feud; a stand is reported at the end, and a delver who stepped in and didn't come back is how most deaths read. **Grudges:** when kin, a partner or a close friend falls in a Trial against a guild, or a friend is sold to one, a delver may hold it against that guild: it cools bonds, slows teaching, weighs on them before that fixture, and can make them **refuse an order to withdraw**. Delving together and "Have a Word" soften it; the Unforgiving never let go. A delver you put on the Market after they asked to leave carries a grudge against you. The Grudge Ledger remembers halls you keep losing to ("We can't go through this again" on the Trial card). A founding term, Long Memories, triples grudges and makes rival guilds hold them too.
+
+**Vows, convictions and flaws** (1.9.5, 1.9.8, 2.17, 2.20). 54 convictions, 54 flaws, 10 kinds of vow. Vows are kept by deeds: 25 delves, felling a named beast, drawing blows, giving healing, reaching retirement, even dying on the road or "with a blade in hand". **A kept vow pays morale, loyalty, an honour and forges a virtue trait**; a quarry vow drops gear from the beast. A vow ledger shows what the hall has sworn and what would answer it. An idle delver whose vow, flaw or conviction "has somewhere to go" asks for six days' leave and "comes home most often lighter for it, and sometimes not". A broken vow: nothing found. An oath's asks (a purse, a short term, a long one) come from their flaw, vow, conviction and traits.
+
+**Age and retirement** (3.03, 3.06). **Laying Down the Blade:** once a season, free, you can ask a Seasoned, Veteran or Twilight delver about retiring: yes, "not yet: one last great delve", or no (a no costs morale). **The road ahead: a seat on the Council, the Academy (to teach), their own guild, a shop (1,000 to 2,500g), or home.** A farewell card: the weapon racked, hung or handed on; a word to the guild (the one they name may carry on a trait); a quiet send-off or a toast. Every retiree settles in your town. Retirements wait for the Crucible if you are in it.
+
+**The market and oaths** (2.05, 2.14, 2.24, 2.26, 3.02). Three boards: Selling, Buying ("a willing seller's price rather than a poaching one") and Wanderers (free to sign). **A transfer window** for the first eight days of each 30-day season; the Tavern stays open between. Hold a name back: "no fire sale on a bad payday". A collapsing rival opens a fire-sale window; serial poachers pay a "vulture tax". **Loans of people:** borrow a rival's spare delver; they go home stronger and their guild is weaker meanwhile. **Oaths of two, three or four years**, chosen at signing, each with its own wage; an aspirant can't be sold in their oath year; Finances shows how many renew at the next turn of the year and what the sworn will ask after a promotion. A delver who has earned it may swear for good and become **Oathbound** (no rival purse turns them). How renewal is argued: not found.
+
+**Money and debt** (2.26, 3.02, 3.05). A guild in debt is never refused work ("you work to get paid"). A **strongbox** banks what is above one payday's costs and covers wages, severance and upkeep when the treasury can't. **In Debt to the Iron Bank** (a founding term): borrow at the start, repay by payday, or the bank sells your most valuable delver.
+
+**The Chronicle** (1.7, 3.02, 3.07). Each season written as prose "with its result, its casualties, and the drama", the fallen with epitaphs, signed off by the archivist; **"Every sentence comes from events that genuinely happened in your save."** Copy, download as Markdown, or share as a card. A Realm history tab (each hall's titles and records) and a Career panel per delver, a line per year.
+
+**Wars, Gatherings and the year** (2.20, 3.05, 3.07). Wars: the Vanguard is paid a quarter more, the Reserve a quarter less; a lost war costs the patron's faith and makes that region's work riskier for a season; one named hero per war. **Gatherings,** one per calling a year: the Stone Carry for tanks, the Race for damage, Last Lantern (a card game) for healers; a rival who knocks you out earns your hall's heat. The Crucible is the top prize; the Opens now play round by round through the year. **The Long Year** (a founding term): 240 days, a Trial every 16. **Crowned** (a founding term): divisions leave the realm until one guild is left; fail to climb in time and the run ends. **Cozy Mode** drops the table, Trials and Crucible for commissions.
+
+**Newest: the Common Room** (3.07). A tavern tab where delvers spend evenings with retirees, townsfolk and visitors (a bard, a card player, a rival recruiter, a cartographer) who remember how they were treated; rumours reach it a day or two before the Herald; rival guilds make offers for your delvers at the bar; delvers may court townspeople. "A guild that never opens the Common Room loses nothing."
+
+**The first day** (2.19). A guided first day: set a shared duty, pick the pair, read what came of it, then who can go, the days ahead, the coffers and how to move time on; no Skip until the last card on a first game.
+
+**What players say on the forum** (titles and first lines of 80 threads; bodies not read): bugs and stuck states (about 18); requests (about 12, including a compendium and a Spanish translation); confusion and hard-to-read writing (about 8: "reading and re-reading in order to comprehend the game", "descriptions need rework"); **too easy** (about 6: "promoted every [year]", "too easy, some mechanics too opaque"); late game (about 5: one first run "completed after 7 in-game years", one player past season 12 on the hardest setting; no thread about repetition); deaths (3); the look (4, "the weird shadow blob things on the UI"); one Linux performance thread.
+
+**Phones and tablets.** The itch page lists the mouse as the only input. One thread asks for tap-to-show tooltips on touch ("touch on element with tooltip will show tooltip"); an iPad player found "all screens seem to work, but dungeon is not" (a hidden pop-up they couldn't tap), unanswered. **D&D is a desktop game with hover tooltips; phone play is a real gap, and ours is designed for it.**
+
+**What this changes in our reading:**
+- **Correction: old delvers do become staff in D&D.** Since Patch 3.03 (2026-11-14) a retiree can take a Council seat or teach at the Academy (section 1.8 was written from a day-3 guild, before any retired). `drafts/PROPOSAL-staff.md` called that part "our own". What may still be ours is that an old runner **reads the people they served with better**; the notes don't say a D&D retiree does.
+- **D&D sells our death rule as a mode.** Undying is an opt-in founding term there; ours is the rule. That supports saying it on our first screen (section 8, last question).
+- **The Fog confirms our hidden ceiling and adds three things worth having:** a reading names who gave it; odds in words, not numbers; and no notice when a reading was wrong.
+- **Bonds that act inside the fight** (who steps in front of whom) and **grudges that can make someone refuse to pull out** are the deepest people mechanics found in any rival. The second would break our death rule if copied straight: a refusal to withdraw must never cost a life the player didn't accept.
+- **Too easy, not too hard,** is the common forum complaint, beside "opaque". Depth and many founding terms haven't bought a challenge.
+- **Our pace of change is not the comparison.** A patch every two to three days with whole systems in each; matching features is not a race we should run (section 7, point 5).
 
 ## 2. The other three
 
@@ -228,11 +276,11 @@ What each game does, beside what we have built (as of save v92). "—" means not
 | Hidden ability | Hidden ceiling read by a scout, off by up to two | The Fog (optional): ranges read by staff, better with service | — | Applicants lie about their rank |
 | Identity | Bio temperaments and habits; earned traits that remember their job; skills; levels (planned) | Belief, flaw, vow; 50 traits; class and race | One or two traits | "People, not stat sheets" |
 | Wear | Injuries; days held | Condition, stress, fatigue, with unfit lines shown | Spirit; injuries that scar unless treated | Tired, hurt |
-| Bonds | Partners after 12 jobs together (+1 cool) | Friendships, grudges; shared duties | Fellowship bonds and oaths | They fall out |
+| Bonds | Partners after 12 jobs together (+1 cool) | Friendships decide who steps in front of whom; grudges against guilds; shared duties | Fellowship bonds and oaths | They fall out |
 | Growth | Growth from work, training focus, mentoring, levels planned | Training benches, honing, veterancy, mentors | Duties give +1 stat | — |
 | Contracts | Wages; rival offers; loyalty; the oath | Oaths for years, renewals at market value, loans, fire sales, transfer window | Signing fee | Rivals poach the underpaid |
-| Death | Only after a risk the player accepted and was shown | Permanent, in every mode; memorial | — | "Or not at all" |
-| After | Retirement, the Wall, Hall of Legends | Retirement to the hometown, memorial, the Chronicle | Hall of Names | Retire |
+| Death | Only after a risk the player accepted and was shown | Permanent, unless the Undying founding term; memorial; lost is not dead | — | "Or not at all" |
+| After | Retirement, the Wall, Hall of Legends | Retirement to a Council seat, the Academy, a shop, their own guild or home; memorial, the Chronicle | Hall of Names | Retire |
 
 ### 3.3 The world
 
@@ -243,7 +291,7 @@ What each game does, beside what we have built (as of save v92). "—" means not
 | Factions | Clients with trust; districts with heat; police and gang raids | Patrons, wars, the Herald | Patrons with leverage and strain; sagas | Lords, abbey, merchants, bandits; who remembers |
 | The map | City map with crews out; districts | Realm map, seven lands | Regions with peril | The valley changes on the map |
 | Time | Day tick; Continue one day | Day tick; Continue, Skip to Trial, Simulate Year | Real-time timers | Pause and speed |
-| Platform | Phone first, web; iOS later | Desktop (Steam, itch HTML5) | Browser | PC |
+| Platform | Phone first, web; iOS later | Desktop (Steam, itch HTML5); mouse only, hover tooltips | Browser | PC |
 | Setting | Lantern Bay, 2057, crime | Fantasy | Fantasy, cosy | Fantasy, grim-ish |
 
 ### 3.4 Screens: more tabs, not many more features (owner's question, 2026-11-28)
@@ -337,7 +385,29 @@ Each item: the idea, where it comes from, how it fits our rules, and a rough siz
 **Answered 2026-11-28:** proposals written for items 1-5 of section 6 and for staff (with old runners moving into it) and the chronicle: `drafts/PROPOSAL-report-people.md`, `-continue-until.md`, `-stop-pause.md`, `-rivals-meet-you.md`, `-saved-crews.md`, `-staff.md`, `-chronicle.md` (decision log 2026-11-28). The setting is distinction enough (owner). The questions below stay open inside those proposals.
 
 
-- Which of section 6's items should become proposals? (Our suggestion: 1, 2 and 3 first; 4 when E4 comes back.)
+- ~~Which of section 6's items should become proposals?~~ Answered 2026-11-28 (above): items 1-5, plus staff and the chronicle.
 - Should rival tongs meet the player directly (a crew on the same job, or a race to the same target), unparking E4?
 - Do you want a visible ladder (named tiers you climb) beyond rank in words?
 - Is our "death only by consent" rule something to say on the store page and the first screen, as the difference from D&D?
+
+## 9. Still to check
+
+What we still don't know after three passes (two played, one read from the developer's notes, section 1.11). Ranked by how much it bears on our choices. "Play" means a session in the itch browser build; "read" needs the session's network to allow the host named.
+
+**Needs play (the notes describe it; we haven't seen it):**
+1. **A death on screen.** What the player is shown before the risk, the moment itself, the memorial and the Hall of the Fallen, and how the report and the Chronicle tell it. Push a weak delver on purpose. This is where our main difference lives.
+2. **Past Bearing** (stress at 92): its three paths, and how the game warns that one can cost the person.
+3. **The people over two or three years:** a vow kept, a bond that makes someone step in front of another, a grudge forming, an Old Wound, a retirement through Laying Down the Blade, and whether a retiree on the Council reads people better (bears on `drafts/PROPOSAL-staff.md`).
+4. **The Fog in play:** found a guild with it; how wide the ranges are, how a wrong reading shows up, how odds read in words.
+5. **The market working:** a sale, a rival's approach, a transfer window, an oath running out and its renewal (bears on our open question on renegotiating wages).
+6. **A season's end:** promotion or relegation, the Chronicle's season prose, the year turning (staff and oaths renewing).
+7. **Repetition after 20 hours:** how many dungeons, room types and events there are, and whether they repeat. The forum has no complaint about it; check whether that holds.
+8. **Hands-off paths:** Simulate Season (Simulate Year wasn't found in the notes), Watch mode, Resolve the rest, and how Quest Board work reports back.
+9. **D&D at phone width:** the itch build at 390px and at 844×390, to confirm the touch gap the forum describes.
+10. **The first day as a teacher:** the guided first day and How to Play, judged as onboarding rather than mined for quotes.
+
+**Needs reading (blocked from this session):**
+11. **Steam reviews in bulk** (store.steampowered.com): 476 reviews, with hours played; we have read ten. Look for late-game, deaths and clarity themes.
+12. **The forum threads' text and the developer's replies** (itch.io thread pages): especially "Qol for tablet/phone", "My first run completed (after 7 in game years)", "Feedback after playing through season 12", "Game too easy", "More info before important decisions".
+13. **The fan wiki** (dungeons-dynasties.wiki): rules and numbers (stress paths, vow list, oath renewal, season end).
+14. **The devlog posts not yet read:** 1.9.7.6 Read the Room, 2.04 Planning and Lines of Battle, 2.08 Rivals Who Live by Your Rules, 2.12 battle plans, 2.16 Formations, 2.23 the Mentor, 3.04 conditions that bite.
