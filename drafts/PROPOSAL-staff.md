@@ -49,6 +49,8 @@ Our reads already hide the truth (`rollScoutError`). With a Scout seat, the read
 
 Save change: `state.backroom = { scout: opId|hireId|null, trainer, medic, fixer }`, staff hires as people with a `staff: true` flag (so the face and history code works), a migration with empty seats. Core: `development.js` (scout error from the seat; trainer rate), `injuries` (medic), `jobs.js`/`rivals.js` (fixer), `retirement.js` (the third answer). Writing: the seat names and lines go through `add-lore` if they become canon. Large; build in slices: (1) the room and the Scout, with retirement's third answer; (2) Trainer and Medic; (3) Fixer and hiring from the street.
 
+**Seen since (2026-11-28, research 1.8):** D&D's council: four seats in any mix of Physician (+15% recovery, −9% death risk), Master-at-Arms (+41% Train and Hone), Quartermaster (upkeep and hiring), Loremaster (+34 scrying), plus an Envoy's chair (sales); skill 30-69, rarity, wage, a skill-50 ability, one-year terms; better staff need a bigger hall. Old delvers do not become staff there: that part of this proposal is our own.
+
 ## Questions for the owner
 
 1. The four seats: right ones? (Others from your 2026-11-09 list: hall hands, leader, haggler.)

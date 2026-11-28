@@ -31,6 +31,8 @@ Harder jobs now take 2 to 6 days (decision log 2026-11-24), expeditions and post
 
 UI only: `ui/actions.js` (a loop with the rest between days so the player sees time pass), a `stopReason(prev, next)` helper that reads the messages added that day (could live in `core/time.js` as a pure function: it reads state only). Small.
 
+**Seen since (2026-11-28, research 1.8):** D&D's Skip to Trial asks first and says "The skip stops for anything that needs you on the way"; it stopped for a cup draw and ran on. Its Watch mode "always stops for a choice". A working model for this proposal.
+
 ## Questions for the owner
 
 1. Long-press on Continue, or a separate ⏩ button beside it?

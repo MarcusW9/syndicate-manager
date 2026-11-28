@@ -30,6 +30,8 @@ Ours rise, strain and fold in the background (`docs/RIVAL-TONGS.md`). The compar
 
 Step 1: E4's first half as written (medium). Step 2: small once step 1 exists. Step 3: medium to large (the meeting beat, the named crew from rival runners into Engine 2, writing). Each step is a PR with its own log row, tests and screenshots.
 
+**Seen since (2026-11-28, research 1.9):** a D&D league Trial played: the rival is named on the card (how they fight, what they know), met in the last room ("reached it too, and they are standing in it. Whoever is left takes the room... Few die here, but a delver who goes down can still be lost"), with a turn-back-for-a-draw exit just before, then named again in the report and the result ("Carried the fixture: Norg"). Step 3 here is the same shape.
+
 ## Questions for the owner
 
 1. Unpause E4's contested offers (step 1) now, or only once step 3 is ready so the first thing a player sees is a meeting?

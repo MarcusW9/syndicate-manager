@@ -31,6 +31,8 @@ The design promise in `DESIGN.md` is the same: "the story comes from the people 
 
 Save change: `state.chronicle = [{ day, kind, text, refs }]`, appended in core where the events happen (`finish()`, `retirement.js`, `rivals.js`, `time.js settleWeek`), capped by keeping every entry but summarising old chapters if size grows (a year of play is about 254 KB today, mostly the inbox; an entry is about 100 bytes, maybe 150 a year). A migration starts it with one line: "The tong's book begins". Old saves can be seeded from what exists (the Hall, the fallen, runners' history lines with dates). Writing: entry templates and season names; Claude drafts, the owner rewrites. Medium.
 
+**Seen since (2026-11-28, research 1.8):** D&D's Legacy holds Honours, the Hall of Legends, the Chronicle and Past events together. Its Stonehouse leaves a Witness Stone for each delver who dies, and the stones improve later recruits and reads: an idea for our Wall.
+
 ## Questions for the owner
 
 1. Name and place: "The Book of the tong" under Crew › Wall, or its own place under Tong?

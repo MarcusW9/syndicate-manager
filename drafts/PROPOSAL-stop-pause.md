@@ -31,6 +31,8 @@ Our longer jobs (decision log 2026-11-24) play prep stops one a day and the job 
 
 Mostly UI over existing route data: `ui/outrows.js`, `ui/watch.js`. Core: a `roadRead(am, state)` that returns the three parts (pure). Pulling out between stops may need a small `away.js` helper if `pullOut` doesn't already cover a job between stops. Medium. A mockup first.
 
+**Seen since (2026-11-28, research 1.9):** before the boss, D&D's retreat becomes "Turn back for the draw... your last chance to turn back. Once you go in, there is no turning back." A model for saying when the last exit is.
+
 ## Questions for the owner
 
 1. Is pulling out between stops worth adding where it isn't offered today, and what does it pay (nothing, or a share for days spent)?
