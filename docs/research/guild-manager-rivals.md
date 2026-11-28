@@ -1,0 +1,190 @@
+# Guild-manager rivals: how they line up against Syndicate Manager
+
+Started 2026-11-28. A deep look at the games closest to ours, put side by side with what we have built, to see what to take, what they confirm, and how they change our thinking. The owner found all of these in one week; the wider survey (KoDP, Majesty, Fallout Shelter, Battle Brothers and others) is in `management-games-comparators.md`, and Guild Management Simulator's patch notes are its section 5.
+
+Nothing here is decided. The proposals in section 6 each need the owner's call and a design-log row before any build.
+
+## 0. Sources and how sure we are
+
+| Game | Maker | Where | How we know it | Confidence |
+| --- | --- | --- | --- | --- |
+| **Dungeons & Dynasties** (D&D below) | Bretticus82, solo | Steam Early Access (app 5101960); itch.io (HTML5, Windows, Linux; v3.07 beta; rated 4.7) | **Played** 2026-11-28 in the itch.io browser build: founded a guild, read every main screen, ran one delve from party to report. Plus the itch description, ten Steam reviews and an AI-written summary of a YouTube playthrough (both shared by the owner) | High for what we played; the summary's claims are marked as such |
+| **Fantasy Guild Manager (Arcdrake)** | Arcdrake Studios | Free browser game (fantasy-guild-manager.com) | **Played** the first contract; the later systems read from its game code | High for the opening; medium for the rest |
+| **Fantasy Guild Manager (Auroso)** | Auroso Games | Steam, out 2027-03-05 (app 5335950) | Store page text and a 7-second clip of the contract screen | Medium: what the developer says it does |
+| **Guild Management Simulator** | solo | Steam Early Access (app 5009000) | Patch notes 0.7.4 to 0.8.5 (`management-games-comparators.md` section 5) | Medium |
+| Gargadusa's Tower, Guildmaster Simulator | | Steam | Named by reviewers and a Reddit thread; not looked at | Low |
+
+Screenshots of what we played: `img/2026-11-28-guild-managers/` (D&D: dashboard, delve and party, a fight, between rooms, a trap roll, the boss, the delve report; Arcdrake's party screen; Auroso's contract).
+
+## 1. Dungeons & Dynasties, played
+
+"Football Manager, but every match is a dungeon and your players can die in it." It is the closest game to ours: the same loop of choosing people, sending them into a run of rooms, watching fights play out and reading a report, and the same promise that the story comes from the people.
+
+### 1.1 Founding
+
+- **A nine-page charter:** name and a heraldic crest built from parts (shape, field, metal, pattern, charge; titles won in any save unlock more charges), starting division, treasury (a Lean treasury is marked HARD), patron or none, the guildmaster's background (Veteran Delver), the hometown, house rules. "First time? Found with the usual terms" skips to the signing. You press a wax seal to sign.
+- **A draft of founders:** nine delvers offered as Tank, DPS and Healer, each with a rating (37 to 65) and stars (★★ to ★★★, half stars shown as ✬). "Each carries a Vow, a Conviction and a Flaw, which won't always agree." The wage bill is shown against the treasury as you pick (157g every 6 days against 300g).
+- **A narrated intro** of the realm ("Once, there was a king...") over a map of seven lands.
+
+### 1.2 The hub
+
+- **The top bar:** gold, a second currency, counts (delvers, beds, staff), the day ("Day 1 · Greentide · Year 1") and **Continue**. Continue moves one day; on a Trial day it takes you to the dungeon. Beside it: **Skip to Trial** (jump to the next league match) and **Simulate Year**.
+- **The Dashboard:** renown and its word (Unknown), the hall (Backwater Shack, 9/9 beds), Stature, the patron's mood, a first goal ("reach 30 renown"), advisor notes that link to the screen that fixes them ("Treasury running low. At -144g every 6 days you will soon be in debt, and then rivals bid for your delvers and the unhappiest may ask to be put on the Market... Delves ▸"), the next Trial with its opponent, the next Open and the Wars ("Up to 4 can march"), the division table (1/12, "top 3 go up · bottom 3 fold"), **the Day Book** (a feed filtered by Runs, Training, Money, Bonds, Hall, Patron: "Erevan Stillwater loses six days' wages at dice, and laughs it off."), Roster Watch, empty council seats and training benches.
+- **Twenty screens in a left rail:** Dashboard, Roster, Training, Armoury, Delves, Guild, Guild Hall, Staff, Finances, Calendar, Tavern, Quest Board, Delver Market, Hometown, Realm, Leagues, Rival Guilds, Legacy, plus How to Play and a Compendium. A 15-step tour on the first day.
+
+### 1.3 Choosing work
+
+- **The Trial card** (league match): the dungeon, the opponent, days until it, rooms, and a scouting read of the rival: **"How they fight: They pace themselves. Their delvers burn slower, so they are still fresh in the last room when everyone else is spent. Beat them early or not at all."** Their side (Tank ×1 · DPS ×1 · Healer ×2) and named delvers. **"What they know: They have scried Norg the Stonefisted, your strongest. If you field Norg, they know their guard and will be ready for it."** "Scry them before you pick your side."
+- **Delves between Trials** for coin, grouped by danger (Routine, Modest, Taxing): rooms, reward, days away, the wages paid while they are out, days until it closes. A delve below your standing pays 12% less coin; "experience and loot are never cut".
+- **The Scrying Pool** for the chosen delve: the party's HP and DPS ("kit counted"), the scried path as room types (Fight, Loot, Fight, ?, ?), the foes scried, and the read: **"Favourable 82–98% to clear · A death is unlikely · Scrying clarity: fair"**. The range narrows with better scrying.
+
+### 1.4 Forming the party
+
+- **Saved squads:** "Vanguard 4/4", "Second Watch 5/5", each delver tagged with their squad; **Stand-ins: on** (fills a gap from the bench), **Save this party**, **Auto-pick by Strongest**, Clear.
+- **Five tabs:** Select, Formation, Gear, Orders, Leader.
+  - **A delver card:** role, position (Frontline, Burst, Sustain), rating, squad, class and trait (Guardian · Roadwise), HP, DPS, Ready, and three meters with plain thresholds: **Condition** (wounds and hard delves lower it; unfit below 50), **Stress** (rises each room; at 100 they break; unfit above 72), **Fatigue** (slowest to recover; above 45 they hit and heal less; unfit past 78).
+  - **Formation:** fifteen named shapes as front-middle-back counts (Balanced 1-2-1, Shield Wall 2-1-1, Spearhead 1-3-0, Sanctuary 0-0-4, The Wall 4-0-0...), saveable.
+  - **Orders:** one per delver, a condition and an action ("Strike into the gap an ally opens", "Use their signature on healers and summoners first, when it is ready"), or "their own orders".
+  - **Leader**, and gear.
+- **Simulate** and **Simulate to the boss** let you test the party before sending it.
+- **A speech before they set out:** "The right speech lifts their damage or their morale; the wrong one costs you." You can skip it ("No speech given").
+
+### 1.5 The delve, room by room
+
+- **Five rooms** (five to eight on others), each with a name and type. The run plays in one sitting when you start it; the delvers are then away for the listed days.
+- **Fight rooms:** a parchment map with round tokens (initials), HP bars, a caption for the moment ("Gnoll Witherling fell."), floating move names. Controls: pause, step a round back or forward, speed 0.5× to 4×, "Most hurt first". Under the map, a card per delver: HP, resource, cooldown, **which order fired this round** ("No order fired: their default", "Strike: the moment an ally breaks its guard"), and what they are doing ("Covering Erevan", "Guard open, 2s"). Beside it, **The Account**: a log by round with damage dealt and taken and who fell. "Review the fight" after.
+- **Between rooms** (screenshot `dd-04`): **Party Condition** (HP bar, stress, FRESH or WORN per delver), **The Way Ahead** (the next room and its type, "Plunder for the taking", and rooms beyond as "Unknown ground: your scrying network can't see this far"), then **Retreat (bank rewards)**, **Resolve the rest**, **Resolve to the boss**, **Press on**, and **Adjust strategy** ("Change their orders to answer what The Way Ahead shows. Changes apply from the next room.").
+- **Forks decided by the crew:** "A fork in the dark. The way splits. The scried path runs on ahead. Off to one side, the glint of coin, and something guarding it. Wynaeth scouts both ways, then takes the coin." The player does not choose; the scout's temperament does.
+- **Loot rooms:** a line of story and the gold ("Miners hid their pay here and never came back for it. +47g recovered").
+- **Trap rooms** (screenshot `dd-05`): one delver "takes point" on a named stat (Evasion, read as "Shaky"), two others "lend a hand" (+2), "They have seen a room like this before" (+2), **"Reach DC 16: their Evasion (+13) plus a d20 roll of fate."** You click **the bone die** to roll. We rolled a natural 1: "Critical Fumble! It springs at the worst moment, and the party is badly mauled."
+- **The boss** (screenshot `dd-06`): a versus card, the boss's type (Brute) and a telegraph in words ("It rears back before it strikes, and the blow lands on everyone in reach."), then **Begin the fight**.
+
+### 1.6 The report
+
+Screenshot `dd-07`. "Dungeon Cleared · 5/5 rooms · 262g · Delve Rating 77 (Commanding)".
+- **A headline about a person:** "Wynaeth held the party together down there."
+- **A line per delver, judged by their role,** with a grade (STEADY, HEROIC) and one **★ STANDOUT**: "Kept the enemy's attention, soaking 157 damage for the party." "Mended wounds as fast as they opened, 409 health healed." "Judged by each delver's role, and what they are there to do." Then "How their orders played out".
+- **The Account:** a table of plain counts "with no grade attached": dealt (and share), targeted, took, healing, wasted, crits, abilities used, kills.
+- **Experience and growth:** veterancy +1 each, a line each ("Old hat, this place.", "Veterancy 6, sharper than they set out."), a tag earned (BLOODED).
+- **The run log:** each room and fork, CLEARED or FAILED, with the trap's natural 1 written in.
+
+### 1.7 From the itch page, reviews and the video summary (not played)
+
+- **The Fog:** an option where "you never see your delvers' true numbers. Every attribute, rating and star is a range, read for you by your staff. A good Master-at-Arms and Loremaster read closer, and the longer someone serves, the better you know them... a poor reader can be flat wrong."
+- **A market:** buying and selling boards, a transfer window, wanderers who weigh rival offers, poaching, protecting your own, loans, a fire sale. **Oaths** for a set number of years; when they run out, people ask for what they are worth now.
+- **The league:** 72 guilds in six tiers (Backwater to Mythic Circle), promotion, relegation ("bottom 3 fold"), cups and festivals. **A Trial is a race:** both guilds delve the same dungeon; "if you both reach the last room, you fight there. A win is 3 points. If it looks too hard, you can leave at the boss room and keep a point."
+- **People:** a belief, a flaw and a vow each; "the game won't tell you how to help them get there"; 50 traits; scars, virtues, friendships, grudges from what happens; age, retirement, **death in every mode**, a memorial; Ironman; **Cozy Mode** drops the league for commissions.
+- **The Chronicle** writes each season; "if it says someone fell in Year 4, they did".
+- **Growth** (video summary): training benches (two, more with upgrades) raise current ability; honing for delvers at their ceiling; veterancy unlocks traits ("giant killer", "surefooted"); mentoring.
+- **Reviews (ten, nine positive, 4 to 67 hours):** "scratches my spreadsheet management itch", "early Championship Manager", "you can still win without knowing D&D"; one reviewer "has zero interest in doing the actual battles", another wants "more in-depth scouting à la FM"; the one negative (the most voted helpful) calls the interface unintuitive and cluttered, "like every other vibe-coded slop". Solo developer, says they use AI help; "every visual drawn in code".
+
+## 2. The other three, briefly
+
+**Fantasy Guild Manager (Arcdrake), played.** Real time, close to an idle game: a realm day is 10 real minutes, a contract 20 to 35 seconds, everything on parallel timers. Four stats (Might, Guile, Arcana, Resolve), Spirit out of 100, a class and a trait or two. The heart is the party screen (screenshot `arcdrake-01`): pick 2-4, then **one negotiated clause** with the patron (Hazard Bond: −6% success, +25% gold, +4% injury; Mercy Writ; Rushed Seal...) that moves the patron's **Leverage and Strain**, **a field posture** (Shieldwall +8% odds, −15% gold...), one kit, and a final estimate with **"Explain this estimate"**. Our 74% party failed; the chronicle then said "Greenroad deteriorates, regional peril 1/5" and **"A Nemesis emerges: Sir Caldris the Last Banner"**, a named foe born from the failure. Later (from its code): fellowship bonds and oaths, mentors, scars unless treated, a Hall of Names, rival guilds in a league, eight patron sagas, regions with outposts, three-day seasons with modifiers. No death found. Every choice is a percentage chip; even the home screen is crowded.
+
+**Fantasy Guild Manager (Auroso), from its store page and clip.** You **set a job's grade and fee and post it; adventurers choose what to sign** ("too cheap and the guild pays for it, too dear and nobody signs"). The contract page reads the job as a range ("Your people judge it B−, anywhere from C+ to B. A scout would narrow it"), says **who wants it done and who will remember who came**, and a **dispatch feed** shows the world acting ("Hessa Varrow's guild took contract 3552 while yours sat on the board"). The valley map changes: a road lost, a hamlet burnt, a flag moved, lords at war. A page per lord and per rival guild. Applicants lie about their rank; staff run the desk by standing orders.
+
+**Guild Management Simulator** (patch notes, `management-games-comparators.md` section 5): timed expeditions, MMO roles, careers and a Hall of Records, early payroll protection, auto-repeat that stops and says why, one forecast shared by the card and the party screen, a lot of "explain this number" text, save bugs on crews out.
+
+## 3. Line-up
+
+What each game does, beside what we have built (as of save v92). "—" means not found.
+
+### 3.1 The run
+
+| | Syndicate Manager | Dungeons & Dynasties | FGM Arcdrake | FGM Auroso | GMS |
+| --- | --- | --- | --- | --- | --- |
+| Who picks the party | You, on the squad board (inside team, Overwatch, Wheels, Standby; Joss's picks) | You; saved squads, stand-ins, auto-pick | You, or "muster recommended" | The adventurers sign up | You |
+| Pre-run read | Risk read from the run's own rules; the coverage read; fight odds replay the real fight | Scrying: a % range, "a death is unlikely", clarity; the path's room types | One % estimate, explained on tap | The job's grade as a range a scout narrows | One forecast |
+| Shaping the run | Approach, orders chips, risk level (cautious, steady, committed), pull-out thresholds | Formation, per-delver orders, gear, leader, a speech | One clause, one posture, one kit | Grade and fee | Gear |
+| The run itself | Crisis beats with choices, fights on the job's map (Engine 2), prep stops one a day, multi-map jobs | Rooms: auto fights, d20 traps you roll, loot, forks the crew decides, a boss | A 30-second timer | Off screen | A timer |
+| Player choices during | Every crisis; abort or extract always offered; "Take the call" on crews out | Between rooms only: press on, retreat and bank, resolve the rest, adjust orders | None | None | None |
+| Watching | Watch live or send; fights playable step by step | Watch at 0.5× to 4×, step rounds back, "Simulate to the boss" | — | — | — |
+| Report | Pay line, growth, rewards you can see, the days out log | Headline, role-judged line per person, standout, counts table, growth, run log | One panel | "How well you judged" | A report |
+| Hands-off | Hands-off runs with standing orders; side work, posts, expeditions | Resolve the rest; Simulate Year | Everything | Everything | Auto-repeat |
+
+### 3.2 People
+
+| | Syndicate Manager | Dungeons & Dynasties | FGM Arcdrake | FGM Auroso |
+| --- | --- | --- | --- | --- |
+| Hidden ability | Hidden ceiling read by a scout, off by up to two | The Fog (optional): ranges read by staff, better with service | — | Applicants lie about their rank |
+| Identity | Bio temperaments and habits; earned traits that remember their job; skills; levels (planned) | Belief, flaw, vow; 50 traits; class and race | One or two traits | "People, not stat sheets" |
+| Wear | Injuries; days held | Condition, stress, fatigue, with unfit lines shown | Spirit; injuries that scar unless treated | Tired, hurt |
+| Bonds | Partners after 12 jobs together (+1 cool) | Friendships, grudges; shared duties | Fellowship bonds and oaths | They fall out |
+| Growth | Growth from work, training focus, mentoring, levels planned | Training benches, honing, veterancy, mentors | Duties give +1 stat | — |
+| Contracts | Wages; rival offers; loyalty; the oath | Oaths for years, renewals at market value, loans, fire sales, transfer window | Signing fee | Rivals poach the underpaid |
+| Death | Only after a risk the player accepted and was shown | Permanent, in every mode; memorial | — | "Or not at all" |
+| After | Retirement, the Wall, Hall of Legends | Retirement to the hometown, memorial, the Chronicle | Hall of Names | Retire |
+
+### 3.3 The world
+
+| | Syndicate Manager | Dungeons & Dynasties | FGM Arcdrake | FGM Auroso |
+| --- | --- | --- | --- | --- |
+| Rivals | Rival tongs that rise and fold, the Anchor's Book, slate days, poaching and buyouts; contested offers parked (E4) | 72 guilds in a league; Trials are races in the same dungeon; rivals scout you | Rival guilds, league score, challenges | Rival guilds take your contracts; a page each |
+| Ladder | Rank in words; the ladder of seals | Six divisions, promotion and relegation | Charters, Tier I to Legendary | Six charters to the Crown's warrant |
+| Factions | Clients with trust; districts with heat; police and gang raids | Patrons, wars, the Herald | Patrons with leverage and strain; sagas | Lords, abbey, merchants, bandits; who remembers |
+| The map | City map with crews out; districts | Realm map, seven lands | Regions with peril | The valley changes on the map |
+| Time | Day tick; Continue one day | Day tick; Continue, Skip to Trial, Simulate Year | Real-time timers | Pause and speed |
+| Platform | Phone first, web; iOS later | Desktop (Steam, itch HTML5) | Browser | PC |
+| Setting | Lantern Bay, 2057, crime | Fantasy | Fantasy, cosy | Fantasy, grim-ish |
+
+## 4. What this confirms about our direction
+
+1. **The shape works and sells.** D&D is the same loop as ours (pick people, send them through a run of encounters and fights, read who did what, watch them grow, lose some) and reviewers put 17 to 67 hours into an Early Access build. "Football Manager with people who can die" is a real audience, and they are patient with text.
+2. **Read through people, not numbers.** D&D's best idea, the Fog, is our default (`core/development.js` `potentialRead`, `rollScoutError`; `football-manager-and-battle-brothers.md`). A reviewer asks for more of it. We should keep it on and make it better, not turn it off.
+3. **Rooms, traps and fights in one run.** Our prep stops, multi-map jobs and crisis beats ("encounters and then some battle scenes", in the owner's words) are the same structure as a delve. That D&D landed on it independently is a good sign for the 2026-11-24 longer-jobs decision.
+4. **A report about people.** D&D's report leads with a person ("Wynaeth held the party together") and gives each one a line in their role. That is exactly the "sent off meaningfully, came back changed" feeling the owner named on 2026-11-26.
+5. **Death that is remembered.** Memorials and a Chronicle in D&D; a Hall of Names in Arcdrake. We have the Wall and the Hall of Legends.
+6. **Clutter is the common failure.** The one negative D&D review and our look at Arcdrake say the same: too many screens, too many chips. D&D has twenty screens in its rail; we have five tabs with sub-tabs. Our phone-first rule is a strength here, not a limit.
+7. **None of them is not fantasy.** Five games and all are guilds of adventurers. A crime syndicate in a near-future Hong Kong-inspired city is a clear space of its own.
+
+## 5. Where it challenges us
+
+1. **D&D is already where we are going, and further on in places.** It has a working league, a transfer market with contracts and loans, formations and orders, staff who read, and a finished report. Our differences have to be sharp, or we read as "D&D in a different coat":
+   - **Decisions inside the run.** D&D's only calls between rooms are press on, retreat or adjust orders; forks are decided by the crew; fights are watched. Ours stops for real choices in every crisis, with an exit always offered. This is our clearest edge; it should never become a percentage screen.
+   - **Death by consent.** D&D: "sooner or later you'll lose people". Ours: only after a risk you accepted and were shown. A real difference in feel; keep saying it.
+   - **The setting and the phone.**
+2. **Our rivals are weather; theirs are opponents.** D&D's Trial puts a rival's party in the same dungeon, scouts you ("they have scried your strongest"), and settles it in the last room. Auroso's rival takes the contract you sat on. Ours rise and fold in the background (`docs/RIVAL-TONGS.md`), and contested offers (E4) are parked. Section 6 of the comparators already asked whether players feel they change a rival's fortunes; these games say: make the rival meet you.
+3. **A ladder you can see.** D&D's six divisions with promotion and relegation, Arcdrake's charters, Auroso's six charters: each gives an endless game a clear next rung. Ours is rank in words and the ladder of seals. Worth checking in the playtest whether "where am I, what's next" is clear.
+4. **The days away.** D&D plays a delve at once and then the delvers are away. Ours plays one stop a day. Neither has a "continue until something happens"; D&D has Skip to Trial and Simulate Year. With longer jobs, five taps of Continue with nothing in them is our likely complaint.
+5. **Contracts with an end.** D&D's oaths run out and people ask for their worth. Our open question "wage renegotiation for graduated rookies" (`DESIGN.md` open questions) is the same thing, unbuilt.
+
+## 6. What we might take, ranked
+
+Each item: the idea, where it comes from, how it fits our rules, and a rough size. Ranked by value for the owner's core feeling (people sent off meaningfully, growing) over cost.
+
+1. **A report that leads with people** (D&D 1.6). A headline about one runner, a line each judged by their role ("held the door", "carried Mei out"), one standout, then the plain counts on tap. Fits the 2026-11-26 direction directly; mostly UI over data the run already records. *Small to medium.*
+2. **Continue until something happens** (D&D's Skip to Trial; the days-away gap). Hold or long-press Continue to run days until a crew is back, a call comes, a decision waits or the week settles. UI only; core already ticks a day at a time. Needs a stop list that is never surprising. *Small.*
+3. **A between-stops read on long jobs** (D&D 1.5, screenshot `dd-04`). After each prep stop: the crew's condition, what the next stop is (as far as our leads can see), and the calls we already allow (pull out, let them run, take command). Our multi-map jobs and prep stops have the steps; this gives them a pause that reads like D&D's. Exits stay as they are. *Medium.*
+4. **Rivals who meet you** (D&D Trials, Auroso's dispatches). A rival tong's crew on the same job (contested offers, E4) or after the same target; "they know about Mei" when a rival has scouted you; a news line when a rival takes work you passed on. Fits `docs/RIVAL-TONGS.md` and was already planned; these games say it is the part that makes rivals felt. *Medium to large; needs the owner to unpark E4.*
+5. **Saved crews** (D&D's Vanguard and Second Watch, stand-ins). Name a crew; it fills the squad board, and the board still shows the read and lets you change anyone. Speeds up a growing roster; a stand-in rule fills a gap from the bench. *Small to medium; one save field.*
+6. **An honest range on the risk read** (D&D's "82-98% to clear · a death is unlikely · clarity: fair"; Auroso's grade range). Only where the range is the real uncertainty (what our leads have not seen), never a separate estimate; "shown risk equals used risk" holds. The death line in words already matches our rule. *Medium; needs care in `core/risk.js`.*
+7. **Explain the read on tap** (Arcdrake's "Explain this estimate"; GMS). Our crisis rolls already carry their notes (`crewRoll`); one tap from the plan bar to "what moved this" fits the iOS rule. *Small.*
+8. **A failure that makes story** (Arcdrake's nemesis). A botched job can leave a named enemy (the guard who saw a face, the rival runner who got away) who comes back. Fits our tongs and the adventure log. *Medium; needs writing.*
+9. **Contracts that end** (D&D's oaths). A runner's terms run out and they ask for what they are worth now; ties into loyalty and rival offers. Answers our own open question. *Medium; a save change.*
+10. **Setting the terms of a job** (Arcdrake's clauses, Auroso's grade and fee). One term per job (ask more and take more heat; take less and gain trust) through clients' trust. Two of four rivals are built on it. *Medium; must stay inside the risk read.*
+11. **Wear you can read** (D&D's condition, stress, fatigue with "unfit" lines). We have injuries and days held; a single plain "fit / worn / unfit to go" per runner with its reason might do the same with less. *Check first whether it is missing in play.*
+12. **The roll you can see** (D&D's bone die: who takes point, who lends a hand, "seen a room like this before", the DC and the d20). Our crisis breakdown has the same parts; showing a die and the margin could make crises more tactile. Pure presentation; keep the roll in core (`core/rng.js`). *Small; a mockup first.*
+
+**Not taking, and why:**
+- **Adventurers choosing their own work** (Auroso). Our squad board is the game; this gives it away.
+- **Real-time timers** (Arcdrake, GMS). Already rejected (decision log 2026-11-21).
+- **A full league table of 72** (D&D). Our tongs are a city's houses, not a sports table; promotion and relegation would make the street a fixture list. A visible ladder (section 5, point 3) is the part worth having.
+- **A pre-mission speech** (D&D). A right-or-wrong guess before every job; Joss's voice already carries this. Revisit only as a rare moment (a big job, a funeral).
+- **Formations and per-runner orders as menus** (D&D). Our approach, orders chips and the Engine 2 pull-out thresholds cover it with fewer screens.
+- **Percentage chips on every choice** (Arcdrake). The clutter critics name.
+
+## 7. How this changes our thinking
+
+1. **Our edge is the call, not the read.** Every rival makes the pre-run read the decision and then watches. Ours is the only one where the player decides inside the job. Protect that above any idea in section 6; where an idea adds a screen before the job, check it doesn't take a call out of it.
+2. **The people are the product; the report is where they are seen.** D&D's report shows how much a person-first report does with data the run already has. Item 1 in section 6 is cheap and goes straight at the owner's core feeling.
+3. **Rivals need to be met, not read about.** This is the strongest outside signal so far for unparking contested offers (E4), in some form.
+4. **Pace between runs needs a fast path.** With harder jobs now several days long, a "continue until something happens" is close to necessary.
+5. **Our space is clear, but not empty for long.** Four games of this shape in three months, most by solo developers. A playtest and a public build sooner matter more than one more system.
+
+## 8. Questions for the owner
+
+- Which of section 6's items should become proposals? (Our suggestion: 1, 2 and 3 first; 4 when E4 comes back.)
+- Should rival tongs meet the player directly (a crew on the same job, or a race to the same target), unparking E4?
+- Do you want a visible ladder (named tiers you climb) beyond rank in words?
+- Is our "death only by consent" rule something to say on the store page and the first screen, as the difference from D&D?
