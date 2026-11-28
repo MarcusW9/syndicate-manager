@@ -45,11 +45,13 @@ export const TAB_NAMES = Object.freeze({ inbox: 'Today', city: 'City', tong: 'To
 /** Which tab is lit for a screen: the Book is City's page, and Save is the ☰ in the top bar. */
 export const tabOf = (screen) => (screen === 'lore' ? 'city' : screen);
 
-const NEEDS_THE_PLAYER = new Set(['hall-offer', 'raid-warning']);
+// A hall offer counts only until read (owner, 2026-11-28: three offers sat in Needs you for months); after that it lives on
+// Tong › Halls (Open a hall) and its message stays in the inbox until the hall is opened (core/inbox.js isActionable).
+const NEEDS_THE_PLAYER = new Set(['raid-warning']);
 /**
  * Today's badge (layout rule 8): what is waiting on the player, each event once. A message counts if it is
- * unread, or if something still has to be answered (a decision, a call-in, a raid at the door, a hall offer,
- * a raid warning). Calls and raids are inbox messages, so an unread call is one count, not two.
+ * unread, or if something still has to be answered (a decision, a call-in, a raid at the door, a raid
+ * warning). A hall offer counts while unread. Calls and raids are inbox messages, so an unread call is one count, not two.
  * Jobs show their own number; City and Tong show none.
  */
 export function attentionCount(state) {

@@ -115,7 +115,9 @@ export function onClick(e) {
       // Wide screens show the list beside the message, so reading the next one must not jump to the top
       // (playtest, 2026-11-09). Narrow ones swap the list for the message, which does start at the top.
       const sideBySide = V.screen === homeOf('message') && !!window.matchMedia?.(WIDE_QUERY).matches;
-      remember(action, id);
+      // Another message while one is already open beside the list replaces it: Back and ✕ go to where you were before the
+      // first, not through every message read (owner, 2026-11-28: "after clicking on many of them in a row it doesn't close").
+      if (!(V.screen === homeOf('message') && V.openMessageId)) remember(action, id);
       if (sideBySide) V.scrollDue = null;
       V.screen = homeOf('message');
       V.openMessageId = id;
@@ -138,7 +140,13 @@ export function onClick(e) {
     }
     // Back puts the view you came from back (ui/nav.js): its tab, page, filters, plan and scroll. With nothing to
     // go back to (a direct link, a fresh load) it opens the root of the page's home tab. The game is never rewound.
-    case 'msg-close':
+    // ✕ on an open message closes it (2026-11-28): back past any view that was itself a message on this screen.
+    case 'msg-close': {
+      let view = nav.pop();
+      while (view && view.openMessageId && view.screen === V.screen) view = nav.pop();
+      if (view) { restoreView(view); V.focusNext = view.via; V.scrollDue = view.scrollY; } else { toRoot(); V.openMessageId = null; }
+      break;
+    }
     case 'back': {
       const view = nav.pop();
       if (view) { restoreView(view); V.focusNext = view.via; V.scrollDue = view.scrollY; } else toRoot();

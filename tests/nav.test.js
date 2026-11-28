@@ -457,3 +457,34 @@ test('take the call works from the call-in message on Today and from the card on
   const pills = [...app.html().matchAll(/<span class="pill[^"]*" aria-label="(\d+) ([^"]+)">/g)].map((m) => m[2]);
   assert.ok(!pills.includes('calling'), 'no separate calls badge');
 });
+
+// Owner, 2026-11-28: "when you click x after clicking on many of them in a row it doesn't close, rather it takes you back".
+// Opening another message while one is open replaces it in Back's history, and ✕ closes the reader whatever was read before.
+test('✕ closes the message after several were opened in a row, and Back goes to where you were before the first', async () => {
+  const state = createNewGame({ seed: 3, startCrew: 'fresh' });
+  for (const n of [1, 2, 3, 4]) state.inbox.unshift({ id: `note-${n}`, type: 'note', kind: 'note', day: 1, read: false, subject: `Note ${n}`, body: `Body ${n}.` });
+  const app = await boot({ state });
+  app.click('nav', 'inbox');
+  for (const n of [1, 2, 3, 4]) app.click('open-message', `note-${n}`);
+  assert.match(app.html(), /Body 4\./, 'the last one is open');
+  app.click('msg-close');
+  for (const n of [1, 2, 3, 4]) assert.doesNotMatch(app.html(), new RegExp(`Body ${n}\\.`), `no message is open after ✕ (note ${n})`);
+  assert.equal(app.tab(), 'inbox', 'still on Today');
+  for (const n of [1, 2, 3]) app.click('open-message', `note-${n}`);
+  app.click('back');
+  assert.doesNotMatch(app.html(), /Body [123]\./, 'Back from the third goes to Today, not to the second');
+});
+
+// Owner, 2026-11-28: three hall offers sat in Needs you from day 207 to day 322. An offer counts until read; then it lives on
+// Tong › Halls, and the message stays in the inbox until the hall is opened.
+test('a hall offer needs you until read, then is no longer a decision but stays in the inbox', async () => {
+  const { needsAnswer, needsYou } = await import('../src/ui/nav.js');
+  const { isActionable } = await import('../src/core/inbox.js');
+  const state = createNewGame({ seed: 3, startCrew: 'fresh' });
+  const offer = { id: 'hall-offer-docks', type: 'crew', kind: 'hall-offer', day: 1, read: false, subject: 'A place', body: '…', payload: { district: 'docks' }, blocking: false };
+  assert.equal(needsYou(state, offer), true, 'unread: counted');
+  const read = { ...offer, read: true };
+  assert.equal(needsAnswer(state, read), false, 'read: not a decision');
+  assert.equal(needsYou(state, read), false, 'read: not counted');
+  assert.equal(isActionable(state, read), true, 'kept in the inbox while the hall is not open');
+});
