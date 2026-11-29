@@ -59,6 +59,9 @@
   .award .w { font:700 .9rem var(--display); letter-spacing:.05em; text-transform:uppercase; }
   .award .n { font:700 1.1rem/1 var(--display); }
   .award .y { font-size:.72rem; color:var(--muted); }
+  .starset { display:grid; justify-items:center; gap:8px; width:250px; }
+  .starset .sizes { display:flex; align-items:flex-end; gap:14px; }
+  .starset .en { font:700 .64rem/1.2 var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); text-align:center; }
   table.k { border-collapse:collapse; font-size:.86rem; width:100%; max-width:960px; }
   table.k td, table.k th { text-align:left; padding:7px 12px 7px 0; border-bottom:1px solid rgba(42,48,59,.6); vertical-align:top; }
   table.k th { font:700 .64rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
@@ -69,6 +72,9 @@
 <h1>Badges as neon characters</h1>
 <p class="lead">Owner, 2026-11-29: "is there a neon version of a Chinese character we might try." Each badge as one traditional character, lit like the signs over the market (Cantonese is the city's base layer). Three ways to light them, then the characters on a report card and an award tile. The English name stays beside the character wherever there's room, so nobody has to read Chinese to play. <b>The characters and readings are suggestions to check with a Cantonese speaker</b> before anything ships, as WORLD.md asks of all Chinese text.</p>
 
+<span class="tag">New</span><h2>The Standout star with 勁 inside</h2>
+<p class="note">Owner: "can I see the ging character small inside the star." The neon star (no lines under it) with 勁 lit in its middle, three ways: <b>1</b> the classic star with a small character, <b>2</b> a fuller star so the character can be bigger, <b>3</b> the fuller star with the character large enough to break its inner edge, cut out of the tube with a dark halo. Each at the crest size, the award-tile size and the size on a card.</p>
+<div class="panel"><div class="row" id="stars"></div></div>
 <div id="styles"></div>
 
 <span class="tag">In place</span><h2>On a card and an award tile (style A)</h2>
@@ -108,6 +114,25 @@
     ${award('hitter', 'Jax', 51, "Did 51 of the crew's 87 damage.")}
     ${award('shield', 'Jax', 41, 'Took 41 meant for Stitch.')}
     <div class="award tube" style="--c:${by.standout.c};width:140px">${ch(by.standout)}<span class="t">Standout</span><span class="w">Jax</span><span class="y">The job turned on Jax most.</span></div>`;
+
+  // The star with 勁: a neon tube star (no lines), the character lit inside it.
+  const starPath = (ratio) => Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 21 * ratio : 21; const a = -Math.PI / 2 + (i * Math.PI) / 5; return `${(24 + r * Math.cos(a)).toFixed(2)},${(26 + r * Math.sin(a)).toFixed(2)}`; }).join(' ');
+  let sid = 0;
+  const starGing = (ratio, fs, halo, size) => {
+    const k = `st${sid++}`, c = '#f2d541', pts = starPath(ratio), blur = size >= 80 ? 2.6 : size >= 40 ? 2 : 1.4;
+    return `<svg width="${size}" height="${size}" viewBox="-6 -4 60 60" style="overflow:visible" aria-label="Standout"><defs>
+      <filter id="${k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${blur}" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="${k}p"><stop offset="0" stop-color="${c}" stop-opacity=".24"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="24" cy="26" r="30" fill="url(#${k}p)"/>
+      <g filter="url(#${k})"><polygon points="${pts}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/></g>
+      <polygon points="${pts}" fill="none" stroke="#fff" stroke-width=".9" stroke-linejoin="round" opacity=".9"/>
+      ${halo ? `<text x="24" y="${26 + fs * 0.36}" text-anchor="middle" font-family="Noto Sans HK, WenQuanYi Zen Hei, sans-serif" font-weight="900" font-size="${fs}" fill="none" stroke="#0a0c0f" stroke-width="2.2" stroke-linejoin="round">勁</text>` : ''}
+      <g filter="url(#${k})"><text x="24" y="${26 + fs * 0.36}" text-anchor="middle" font-family="Noto Sans HK, WenQuanYi Zen Hei, sans-serif" font-weight="900" font-size="${fs}" fill="${c}">勁</text></g>
+      <text x="24" y="${26 + fs * 0.36}" text-anchor="middle" font-family="Noto Sans HK, WenQuanYi Zen Hei, sans-serif" font-weight="900" font-size="${fs}" fill="#fff" opacity=".85">勁</text>
+    </svg>`;
+  };
+  const SETS = [[0.42, 10, false, '1 · Classic star, small 勁'], [0.56, 14, false, '2 · Fuller star, bigger 勁'], [0.56, 19, true, '3 · 勁 breaks the inner edge']];
+  document.getElementById('stars').innerHTML = SETS.map(([r, fs, halo, label]) => `<div class="starset"><div class="sizes">${[108, 52, 28].map((z) => starGing(r, fs, halo, z)).join('')}</div><span class="en">${label}</span></div>`).join('');
   document.getElementById('list').insertAdjacentHTML('beforeend', B.map((b) => `<tr><td>${b.en}</td><td><span class="zh" style="--c:${b.c}">${b.zh}</span></td><td>${b.yale}</td><td>${b.why}</td></tr>`).join(''));
 }
 </script>
