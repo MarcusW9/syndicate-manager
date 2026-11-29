@@ -14,6 +14,7 @@ import { ALERT_MAX } from '../core/incidents.js';
 import { SPECIALISATIONS } from '../core/specialisations.js';
 import { pieceById } from '../core/builds.js';
 import { tierTag, perkList, apexHistory, spoilsCard } from './gear.js';
+import { badgeGlyph, badgeName, badgeColour } from './badges.js';
 import { TIERS } from '../data/gear.js';
 import { raidWhere } from './raidcards.js';
 import { esc, face, districtName, riskBadge } from './shared.js';
@@ -113,9 +114,9 @@ function renderReportTimeline(m) {
   return `
     <div class="report ${play ? 'report--play' : ''}" ${play ? `data-action="skip-report" style="--step:${STEP}s; --end:${(steps.length + 1) * STEP + 0.6}s"` : ''}>
       ${reportWall(m)}
-      ${m.timeline?.people ? peopleStar(m.timeline.people) : reportCrew(m)}
+      ${m.timeline?.people ? reportPages(m.timeline.people) : reportCrew(m)}
       ${reportSpoils(m)}
-      ${renderReportSummary(m.timeline, m.timeline?.people ? peopleCards(m.timeline.people) : '')}
+      ${renderReportSummary(m.timeline)}
       ${renderDaysOut(m.timeline?.days, steps)}
       <ol class="timeline">
         ${steps.map((text, i) => `<li class="timeline__item" style="--i:${i}"><span class="timeline__node" aria-hidden="true">${i + 1}</span><p class="timeline__text">${crewLinks(text)}</p></li>`).join('')}
@@ -189,7 +190,7 @@ function reportCrew(m) {
 
 /**
  * The people-first report (owner's pick B, 2026-11-28; docs/mockups/2026-11-28-report-people.html; core/report.js peopleOf).
- * The standout first, in a panel shaped like the wall panel but yellow, with what they did; then a card per runner (face, place, word, a short line said plainly, what grew), standby in one line, the counts on tap.
+ * The standout first, in a panel shaped like the wall panel but yellow, with what they did; then a card per runner (face, place, word, a short line said plainly, what grew, badges), standby in one line. Drawn as two pages (reportPages).
  */
 const PLACE = { inside: '', overwatch: 'Overwatch', wheels: 'Wheels', standby: 'From standby' };
 const placeText = (p) => [PLACE[p.place], p.place === 'inside' && p.role ? p.role[0].toUpperCase() + p.role.slice(1) : ''].filter(Boolean).join(' · ');
@@ -197,30 +198,61 @@ const opFor = (id) => state.crew.find((o) => o.id === id) ?? state.memorial?.fin
 const grewList = (grew = []) => (grew.length ? `<ul class="rpeople__grew">${grew.map((g) => `<li class="${g.bad ? 'is-bad' : ''}">${esc(g.text)}</li>`).join('')}</ul>` : '');
 const wordTag = (p) => `<span class="rword rword--${esc(p.word)}">${p.word === 'standout' ? '★ ' : ''}${esc(p.wordText)}</span>`;
 
-function peopleStar(people) {
-  const p = people.people?.find((x) => x.id === people.standout);
-  if (!p) return '';
-  return `<section class="rstar" aria-label="Standout: ${esc(p.handle)}">
-      <button class="rstar__who" data-action="op-link" data-id="${esc(p.id)}">${face(opFor(p.id), 'md')}<span>${wordTag(p)}<span class="rstar__handle">${esc(p.handle)}</span><span class="rstar__place">${esc(placeText(p))}</span></span></button>
-      <p class="rstar__line">${crewLinks(p.line)}</p>
-      ${grewList(p.grew)}
-    </section>`;
+/** A card's badges: up to two as neon glyphs with their names, the rest as +n (all of them are on The numbers). */
+function badgeRow(ids = [], max = 2) {
+  if (!ids.length) return '';
+  const shown = ids.slice(0, max);
+  return `<span class="rbadges">${shown.map((id) => `<span class="rbadge" style="--bc:${badgeColour(id)}">${badgeGlyph(id, 20)}${esc(badgeName(id))}</span>`).join('')}${ids.length > max ? `<span class="rbadges__more">+${ids.length - max}</span>` : ''}</span>`;
 }
 
-function peopleCards(people) {
-  const rest = (people.people ?? []).filter((p) => p.id !== people.standout);
-  const cards = rest.map((p) => `<button class="rcard rcard--${esc(p.word)}" data-action="op-link" data-id="${esc(p.id)}">
-      <span class="rcard__who">${face(opFor(p.id), 'sm')}<span><strong>${esc(p.handle)}</strong><small>${esc(placeText(p))}</small></span></span>
-      ${wordTag(p)}<span class="rcard__line">${esc(p.short)}</span>${grewList(p.grew)}</button>`).join('');
+function crewPage(people) {
+  const p = people.people?.find((x) => x.id === people.standout);
+  const star = p ? `<section class="rstar" aria-label="Standout: ${esc(p.handle)}">
+      <button class="rstar__who" data-action="op-link" data-id="${esc(p.id)}">${face(opFor(p.id), 'md')}<span>${wordTag(p)}<span class="rstar__handle">${esc(p.handle)}</span><span class="rstar__place">${esc(placeText(p))}</span></span></button>
+      <p class="rstar__line">${crewLinks(p.line)}</p>
+      ${badgeRow(p.badges, 9)}
+      ${grewList(p.grew)}
+    </section>` : '';
+  const rest = (people.people ?? []).filter((x) => x.id !== people.standout);
+  const cards = rest.map((x) => `<button class="rcard rcard--${esc(x.word)}" data-action="op-link" data-id="${esc(x.id)}">
+      <span class="rcard__who">${face(opFor(x.id), 'sm')}<span><strong>${esc(x.handle)}</strong><small>${esc(placeText(x))}</small></span></span>
+      ${wordTag(x)}<span class="rcard__line">${esc(x.short)}</span>${grewList(x.grew)}${badgeRow(x.badges)}</button>`).join('');
+  return `${star}${cards ? `<div class="rpeople">${cards}</div>` : ''}
+    ${people.standby ? `<p class="muted small rpeople__standby">${esc(people.standby.handle)}: ${esc(people.standby.line)}</p>` : ''}`;
+}
+
+/** The numbers: an award tile per badge (who, the number, what for), then the counts with the leader in each column lit. */
+function numbersPage(people) {
+  const handle = (id) => people.people?.find((x) => x.id === id)?.handle ?? opFor(id).handle ?? id;
+  const awards = (people.badges ?? []).map((b) => `<div class="raward" style="--bc:${badgeColour(b.id)}">
+      ${badgeGlyph(b.id, 40)}<span class="raward__name">${esc(badgeName(b.id))}</span>
+      <span class="raward__who">${b.holders.map((id) => esc(handle(id))).join(' · ')}</span>
+      ${b.id === 'lost' ? '' : `<span class="raward__num">${b.value}</span>`}<span class="raward__why">${esc(b.text)}</span></div>`).join('');
   const counts = people.counts ?? [];
   const fought = counts.some((c) => c.dealt || c.took || c.downs);
-  const table = counts.length ? `<details class="rcounts"><summary>The counts</summary>
-      <table><thead><tr><th>Who</th><th>Rolls</th>${fought ? '<th>Dealt</th><th>Took</th><th>Downs</th>' : ''}</tr></thead><tbody>
-      ${counts.map((c) => `<tr><td>${esc(c.handle)}</td><td>${c.ok || c.miss ? `${c.ok} ✓${c.miss ? ` ${c.miss} ✗` : ''}` : '·'}</td>${fought ? `<td>${c.dealt || '·'}</td><td>${c.took || '·'}</td><td>${c.downs || '·'}</td>` : ''}</tr>`).join('')}
-      </tbody></table><p class="muted small">Plain counts from the run, no grade attached.</p></details>` : '';
-  return `${cards ? `<div class="rpeople">${cards}</div>` : ''}
-    ${people.standby ? `<p class="muted small rpeople__standby">${esc(people.standby.handle)}: ${esc(people.standby.line)}</p>` : ''}
-    ${table}`;
+  const top = (k) => Math.max(0, ...counts.map((c) => c[k] ?? 0));
+  const cell = (c, k) => `<td class="${c[k] && c[k] === top(k) ? 'is-lead' : ''}">${c[k] || '·'}</td>`;
+  const total = counts.reduce((n, c) => n + (c.dealt ?? 0), 0);
+  const shares = total ? counts.filter((c) => c.dealt).sort((a, b) => b.dealt - a.dealt).map((c) => `${esc(c.handle)} ${Math.round((c.dealt / total) * 100)}%`).join(', ') : '';
+  const table = counts.length ? `<table class="rcounts__table"><thead><tr><th>Who</th><th>Rolls</th>${fought ? '<th>Dealt</th><th>Took</th><th>Downs</th>' : ''}</tr></thead><tbody>
+      ${counts.map((c) => `<tr><td>${esc(c.handle)}</td><td class="${c.ok && c.ok === top('ok') ? 'is-lead' : ''}">${c.ok || c.miss ? `${c.ok} ✓${c.miss ? ` ${c.miss} ✗` : ''}` : '·'}</td>${fought ? cell(c, 'dealt') + cell(c, 'took') + cell(c, 'downs') : ''}</tr>`).join('')}
+      </tbody></table>
+      <p class="muted small">Plain counts from the run, no grade attached.${shares ? ` The crew's ${total} damage: ${shares}.` : ''}</p>` : '';
+  return `${awards ? `<h3 class="rpages__head">On the night</h3><div class="rawards">${awards}</div>` : '<p class="muted small">No badges on this job.</p>'}
+    ${table ? `<h3 class="rpages__head">The counts</h3>${table}` : ''}`;
+}
+
+/**
+ * The people block as two pages (owner, 2026-11-29: docs/mockups/2026-11-29-report-pages.html): The crew (the standout and a card
+ * each, badges on them) and The numbers (the awards and the counts). Tabs pick one; a swipe on the page does too (ui/app.js).
+ */
+function reportPages(people) {
+  const page = V.reportPage === 1 ? 1 : 0;
+  const tab = (i, label) => `<button class="rpages__tab" role="tab" aria-selected="${page === i}" data-action="report-page" data-id="${i}">${label}</button>`;
+  return `<div class="rpages">
+      <div class="rpages__tabs" role="tablist" aria-label="Report pages">${tab(0, 'The crew')}${tab(1, 'The numbers')}</div>
+      <div class="rpages__view" role="tabpanel" data-swipe="report-page">${page === 0 ? crewPage(people) : numbersPage(people)}</div>
+    </div>`;
 }
 
 /** Joss's opener and what the run came down to (core/report.js). Headings with nothing behind them are left out. */
@@ -237,7 +269,7 @@ function alertLine(n) {
   return `${n} of ${ALERT_MAX}: each slip that got noticed made the rest of the rolls harder${n >= ALERT_MAX ? '; at the top the crew had to choose: go loud or pull out' : ''}.`;
 }
 
-function renderReportSummary(t, cards = '') {
+function renderReportSummary(t) {
   const sum = t?.summary;
   if (!sum) return '';
   const orders = t.orders && ORDERS[t.orders] ? `<p class="muted small">Hands-off · ${esc(ORDERS[t.orders].name)} orders</p>`
@@ -254,7 +286,6 @@ function renderReportSummary(t, cards = '') {
       <div class="reporthead">
       ${orders}
       ${sum.intro && !t.people ? `<p class="reportjoss"><span class="reportjoss__name">${esc(NAMES.partner)}</span> ${esc(sum.intro)}</p>` : ''}
-      ${cards}
       ${rows.length ? `<dl class="reportsum">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       </div>`;
 }

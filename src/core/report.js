@@ -5,7 +5,7 @@
 // A heading with nothing behind it is left out (drafts/mission-log-prototype.md).
 
 import { PARTNER } from '../data/partner.js';
-import { PEOPLE_WORDS as W, QUIET_LINES, PEOPLE_LINES as L } from '../data/reportPeople.js';
+import { PEOPLE_WORDS as W, QUIET_LINES, PEOPLE_LINES as L, BADGE_ORDER, BADGE_LINES } from '../data/reportPeople.js';
 
 export const REPORT_LOGS_KEPT = 20; // reports that keep their full log; older ones keep the summary
 
@@ -153,6 +153,34 @@ export function tallyFor(events, id) {
 
 // Points towards a word: each thing done once, a save twice, each hit taken for a crewmate once (owner, 2026-11-29), and the
 // crew's damage as a share (+1 for the most, +1 more for half or more), since enemies grow with threat and a fixed number wouldn't.
+/**
+ * The badges (owner, 2026-11-29; words and colours in data/reportPeople.js BADGES): each to whoever leads its number, shared on a
+ * tie, and only when someone did it. Lifeline, Clean hands and Lost them go to everyone who earned them. A record, never read back.
+ */
+function badgesOf(rows, total) {
+  const lead = (id, val, text) => {
+    const top = Math.max(0, ...rows.map((r) => val(r.t)));
+    if (top <= 0) return null;
+    const holders = rows.filter((r) => val(r.t) === top);
+    return { id, holders: holders.map((r) => r.id), value: top, text: text(top, holders[0].t) };
+  };
+  const all = (id, val, test, text) => {
+    const holders = rows.filter((r) => test(r.t));
+    return holders.length ? { id, holders: holders.map((r) => r.id), value: Math.max(...holders.map((r) => val(r.t))), text: text(Math.max(...holders.map((r) => val(r.t)))) } : null;
+  };
+  const okRolls = (t) => t.ok.filter((e) => e.kind !== 'getaway').length + t.saves.length;
+  const found = {
+    hitter: lead('hitter', (t) => t.dealt, (v) => BADGE_LINES.hitter(v, total)),
+    shield: lead('shield', (t) => t.cover, (v, t) => BADGE_LINES.shield(v, andList([...t.covered]) || 'the crew')),
+    most: lead('most', (t) => t.took, (v) => BADGE_LINES.most(v)),
+    finisher: lead('finisher', (t) => t.downs, (v) => BADGE_LINES.finisher(v)),
+    lifeline: all('lifeline', (t) => t.saves.length + t.helps.length, (t) => t.saves.length + t.helps.length > 0, (v) => BADGE_LINES.lifeline(v)),
+    clean: all('clean', okRolls, (t) => okRolls(t) >= 3 && !t.miss.length, (v) => BADGE_LINES.clean(v)),
+    lost: all('lost', (t) => t.ok.filter((e) => e.kind === 'getaway' && e.shed).length, (t) => t.ok.some((e) => e.kind === 'getaway' && e.shed), () => BADGE_LINES.lost()),
+  };
+  return BADGE_ORDER.map((id) => found[id]).filter(Boolean);
+}
+
 const scoreOf = (t) => t.ok.length + t.ok.filter((e) => e.kind === 'getaway' && e.shed).length + t.saves.length * 2 + t.downs + t.helps.length + t.coverHits;
 const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
@@ -160,7 +188,7 @@ const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join('
  * The people block of a report. crew: [{ id, handle, role, place: 'inside' | 'overwatch' | 'wheels' | 'standby' }] for
  * everyone who went and came back (the dead have the wall panel); standby: { id, handle } when someone waited and was
  * never called; hurt: { [id]: { severity, days, missing } } for those hurt on this job; grew: { [id]: [{ text, bad? }] }.
- * Returns { standout, people[], standby, counts[] }: words from data/reportPeople.js, lines from the events.
+ * Returns { standout, people[] (each with badges: ids), badges[] ({ id, holders, value, text }), standby, counts[] }: words from data/reportPeople.js, lines from the events.
  */
 export function peopleOf(events, { crew = [], standby = null, hurt = {}, grew = {} }) {
   const tallies = new Map(crew.map((c) => [c.id, tallyFor(events, c.id)]));
@@ -197,16 +225,18 @@ export function peopleOf(events, { crew = [], standby = null, hurt = {}, grew = 
     if (!badnight && hurtText) pieces.push(hurtText); // a hurt protector: the injury, said plainly
     const short = !badnight && hurtText ? `${firstSentence(pieces[0])} ${hurtText}` : badnight ? [firstSentence(pieces[0]), hurtText && pieces[0] !== hurtText ? hurtText : null].filter(Boolean).join(' ') : firstSentence(pieces[0]);
     return { id: c.id, handle: c.handle, role: c.role ?? null, place: c.place, word, wordText: W[word], line: pieces.join(' '), short, grew: grew[c.id] ?? [],
-      score, margin: t.ok.reduce((n, e) => n + margin(e), 0),
+      score, margin: t.ok.reduce((n, e) => n + margin(e), 0), t,
       count: { id: c.id, handle: c.handle, ok: t.ok.length + t.saves.length, miss: t.miss.length, dealt: t.dealt, took: t.took, downs: t.downs } };
   });
   // One standout at most: the most the job turned on, never someone who had a bad night, and only if it was more than their part.
   const star = rows.filter((r) => r.word !== 'badnight' && r.score >= 2).sort((a, b) => b.score - a.score || b.margin - a.margin)[0] ?? null;
   if (star) { star.word = 'standout'; star.wordText = W.standout; }
   const order = { standout: 0, sharp: 1, steady: 2, badnight: 3 };
-  const people = [...rows].sort((a, b) => order[a.word] - order[b.word]).map(({ score, margin: _m, count, ...r }) => r);
+  const badges = badgesOf(rows, total);
+  for (const r of rows) r.badges = badges.filter((b) => b.holders.includes(r.id)).map((b) => b.id);
+  const people = [...rows].sort((a, b) => order[a.word] - order[b.word]).map(({ score, margin: _m, count, t: _t, ...r }) => r);
   return {
-    standout: star?.id ?? null, people,
+    standout: star?.id ?? null, people, badges,
     standby: standby ? { id: standby.id, handle: standby.handle, line: QUIET_LINES.standby } : null,
     counts: rows.map((r) => r.count),
   };

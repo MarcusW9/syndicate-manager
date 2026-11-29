@@ -28,6 +28,7 @@ export const V = {
   cityMapDue: false, // scroll the map into view after drawing (a crew's district picked in the list)
   openMessageId: null,
   sidePlan: null, // { taskId, crew: [] } while planning a side task (Jobs tab)
+  reportPage: 0, // the report's people block: 0 The crew, 1 The numbers (2026-11-29)
   playReportId: null, // a hands-off report playing out on its first open (renderReportTimeline)
   openOperativeId: null,
   openRecruitId: null,

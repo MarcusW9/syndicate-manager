@@ -2123,15 +2123,32 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .rpeople__grew li.is-bad::before { content: "▼ "; }
 .rcard .rpeople__grew { margin: 0; }
 .rpeople__standby { margin: 0 0 6px; }
-.rcounts { margin: 0 0 10px; border-top: 1px solid var(--line); }
-.rcounts summary { min-height: var(--tap); display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font: 700 0.75rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.rcounts summary::-webkit-details-marker { display: none; }
-.rcounts summary::before { content: "▸"; color: var(--accent-2); }
-.rcounts[open] summary::before { content: "▾"; }
-.rcounts table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-.rcounts th { font: 700 0.62rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 4px 2px; border-bottom: 1px solid var(--line); }
-.rcounts td { padding: 5px 2px; text-align: right; border-bottom: 1px solid rgba(42, 48, 59, 0.5); }
-.rcounts th:first-child, .rcounts td:first-child { text-align: left; }
+.rpages { margin: 4px 0 12px; }
+.rpages__tabs { display: flex; border-bottom: 1px solid var(--line); margin: 0 0 12px; }
+.rpages__tab { flex: 1; min-height: var(--tap); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: 700 0.78rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+.rpages__tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent-2); }
+.rpages__view { touch-action: pan-y; }
+.rpages__head { margin: 4px 0 8px; font: 700 0.72rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); }
+/* Badges: neon glyphs (ui/badges.js), at the bottom of a card so a row's badges sit level (owner, 2026-11-29). */
+.rcard { display: flex; flex-direction: column; }
+.rcard > .rword { align-self: flex-start; }
+.rcard > .rbadges { margin-top: auto; padding-top: 2px; }
+.rbadges { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.rstar .rbadges { margin-top: 8px; }
+.rbadge { display: inline-flex; align-items: center; gap: 3px; color: var(--bc); font: 700 0.64rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.rbadges__more { font: 700 0.64rem var(--display); color: var(--muted); letter-spacing: 0.1em; }
+.bglyph { flex: none; overflow: visible; }
+.rawards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin: 0 0 12px; }
+.raward { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 6px 8px; text-align: center; border: 1px solid var(--line); background: var(--panel-2); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.raward__name { font: 700 0.62rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--bc); }
+.raward__who { font: 700 0.9rem/1.1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; }
+.raward__num { font: 700 1.15rem/1 var(--display); }
+.raward__why { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+.rcounts__table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; margin: 0 0 4px; }
+.rcounts__table th { font: 700 0.62rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 4px 2px; border-bottom: 1px solid var(--line); }
+.rcounts__table td { padding: 6px 2px; text-align: right; border-bottom: 1px solid rgba(42, 48, 59, 0.5); }
+.rcounts__table th:first-child, .rcounts__table td:first-child { text-align: left; }
+.rcounts__table td.is-lead { color: var(--accent-2); font-weight: 700; box-shadow: inset 0 -2px 0 var(--accent-2); }
 
 /* The face-off over the map (ui/duel.js, playtest 2026-11-07): your runner against who or what they
    face, the stat and the d20, then a hit for a win or a jolt for a loss. Durations follow --speed. */

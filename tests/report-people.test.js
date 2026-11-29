@@ -133,3 +133,23 @@ test('hurt without covering anyone is still a bad night', () => {
   const p = peopleOf([fight(shotAt('a', 20))], { crew: crew('a'), hurt: { a: { severity: 'light', days: 2 } } });
   assert.equal(p.people[0].word, 'badnight');
 });
+
+// Badges (owner, 2026-11-29): each to whoever leads its number, shared on a tie, only when someone did it.
+test('badges go to the leaders, are shared on a tie, and are left out when nobody did the thing', () => {
+  const events = [fight(hit('a', 30), hit('b', 30), shotAt('a', 12, 'b'), { kind: 'attack', rule: 'attack', actor: { id: 'b', handle: 'b' }, damage: 0, dropped: true }),
+    roll('c', true), roll('c', true), roll('c', true)];
+  const p = peopleOf(events, { crew: crew('a', 'b', 'c') });
+  const by = Object.fromEntries(p.badges.map((x) => [x.id, x]));
+  assert.deepEqual(by.hitter.holders, ['a', 'b'], 'a tie shares Heavy hitter');
+  assert.deepEqual(by.shield.holders, ['a']);
+  assert.match(by.shield.text, /Took 12 meant for b\./);
+  assert.deepEqual(by.finisher.holders, ['b']);
+  assert.deepEqual(by.clean.holders, ['c']);
+  assert.equal(by.lost, undefined, 'no getaway, no Lost them');
+  assert.deepEqual(p.people.find((x) => x.id === 'a').badges, ['hitter', 'shield', 'most']);
+});
+
+test('a job with no fight and no clean streak has no badges', () => {
+  const p = peopleOf([roll('a', true), roll('a', false)], { crew: crew('a') });
+  assert.deepEqual(p.badges, []);
+});
