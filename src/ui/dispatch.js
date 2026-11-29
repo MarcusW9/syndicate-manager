@@ -321,13 +321,14 @@ function boardSlide() {
 /** Updates: every message that isn't a decision or a report to read, newest first, as a plain list (no answer needed). */
 function updatesList() {
   const news = state.inbox.filter((m) => !isDecision(state, m));
-  const keep = V.deskAllNews ? news : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
-  const older = news.length - keep.length;
-  return `<section class="dsp-list dsp-list--grow" aria-label="Updates">
+  const all = V.deskAllNews;
+  const keep = all ? news : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
+  const more = news.length > keep.length || news.length > 3; // wide screens show only three or four rows, so the button stays while any are tucked away
+  return `<section class="dsp-list dsp-list--grow ${all ? 'is-all' : ''}" aria-label="Updates">
       <h2 class="dsp-h">Updates <span class="dsp-h__n">Crew, street and board news</span></h2>
       ${keep.length ? `<ul class="dsp-rows">${keep.map((m) => `<li><button class="dsp-row dsp-row--news ${m.read ? '' : 'is-new'}" data-action="open-message" data-id="${esc(m.id)}">
-        <span class="dsp-row__tag">${esc(m.type ?? '')}</span><span class="dsp-row__title">${esc(m.subject)}</span></button></li>`).join('')}</ul>` : '<p class="muted small">Nothing yet.</p>'}
-      ${older > 0 || V.deskAllNews ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all">${V.deskAllNews ? 'Only the last three days' : `Older news (${older})`}</button>` : ''}
+        <span class="dsp-row__tag">${esc(all ? `Day ${m.day}` : m.type ?? '')}</span><span class="dsp-row__title">${esc(m.subject)}</span></button></li>`).join('')}</ul>` : '<p class="muted small">Nothing yet.</p>'}
+      ${more || all ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all" aria-expanded="${all}">${all ? 'Only the latest' : `All news (${news.length})`}</button>` : ''}
     </section>`;
 }
 

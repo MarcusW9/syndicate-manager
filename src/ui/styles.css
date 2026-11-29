@@ -3698,13 +3698,13 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
   .dispatch .dsp-head { gap: 18px; }
   .dispatch .dsp-head__caption { display: block; max-width: 360px; margin-left: auto; } /* wide: room to say what Review opens */
   .dispatch .dfeed__art { height: 190px; overflow: hidden; display: flex; align-items: flex-end; } /* the street level, where our runner stands */
-  .dispatch .dsp-list--grow .dsp-rows > li:nth-child(n+5) { display: none; } /* Updates: four rows; the rest are behind Older news */
+  .dispatch .dsp-list--grow:not(.is-all) .dsp-rows > li:nth-child(n+5) { display: none; } /* Updates: four rows; the rest are behind All news */
 }
 @media (min-width: 1100px) and (max-height: 860px) {
   .dispatch .dfeed__art { height: 140px; }
   .dispatch { gap: 8px; }
   .dispatch__grid, .dispatch__side { gap: 12px; }
-  .dispatch .dsp-list--grow .dsp-rows > li:nth-child(n+4) { display: none; }
+  .dispatch .dsp-list--grow:not(.is-all) .dsp-rows > li:nth-child(n+4) { display: none; }
 }
 
 /* The red frame round Needs you: a red line, a faint inner line, one cut corner, two tabs on the top edge, one on the right, hazard stripes outside. */
@@ -3831,6 +3831,9 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
   .dfeed__list { border-left: 0; border-top: 1px solid var(--dsp-hair); }
 }
 .dsp-list { min-width: 0; }
+/* All news (owner, 2026-11-29: Older news did nothing on wide screens): every update in a box of its own that scrolls, so the old ones
+   are reachable without the page growing by a hundred rows. */
+.dsp-list.is-all .dsp-rows { max-height: min(60vh, 520px); overflow-y: auto; overscroll-behavior: contain; border-bottom: 1px solid var(--dsp-hair); }
 .dsp-list .deskpile, .dsp-list .desk__short { margin-top: 8px; }
 
 /* The main button, named for what it does: one muted red block, cut at the bottom right. Primary answers inside the dispatcher share
