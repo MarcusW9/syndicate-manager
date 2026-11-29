@@ -166,6 +166,10 @@ tong honest. Lantern Bay's fame is local: recognised at a food stall, claimed by
 TONGS: runners swear in at the founding room above the noodle shop, regardless of their hall, by drinking tea poured by the fixer, writing their own name in the tong's ledger before the crew and altar, and leaving an offering; the ceremony has no recitation, blood, numbers or ranks, sworn names remain after departure, and long-serving runners are remembered on the wall beside the altar (the Hall of Legends), with a crew member writing each name and Joss checking the spelling.
 TONE: gritty but human. Warmth, loyalty and dark humour are the baseline; darker
 moments arrive as events. All characters 18+. Entries 1–2 sentences, phone-readable.
+COPY: when the player must act, say what happened, what they can do and what it costs.
+For story, use a telling local detail or a character's reaction; don't explain the
+subtext afterwards. Joss talks like a partner, adds to what the screen says and gets
+plainer when things go wrong.
 Everything is invented: no real companies, triads, people or Hong Kong place names, and
 nothing from Shadowrun or Cyberpunk 2077.
 
@@ -217,7 +221,10 @@ d20 + the operative's stat must reach 10 + difficulty. Stats run about 4-14.
   fight, threat, injury, police, law, weather, neural.
 - Voice: short, concrete sentences; phone-readable; specific details over adjectives
   (a smell, a sign, a sound); dry humour; nobody is a cartoon villain. Choice labels are
-  actions in under ten words. success/failure lines are one sentence each.
+  actions in under ten words. A crisis may open with atmosphere, but make the immediate
+  problem clear before the choices. Give each choice its own plain verb. State known
+  costs next to the choice in the cost fields; don't make players infer them from the
+  scene or repeat them in the label. success/failure lines are one sentence each.
 - Quality (lessons from the first batches of jobs; follow these as well):
   - Brief: under 320 characters.
   - Pronouns: Joss is they. Doc Siu, Auntie Fung, Madam Rao, Ruth Okonkwo and Mrs. Ip are

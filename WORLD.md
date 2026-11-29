@@ -1268,6 +1268,10 @@ tong honest. Lantern Bay's fame is local: recognised at a food stall, claimed by
 TONGS: runners swear in at the founding room above the noodle shop, regardless of their hall, by drinking tea poured by the fixer, writing their own name in the tong's ledger before the crew and altar, and leaving an offering; the ceremony has no recitation, blood, numbers or ranks, sworn names remain after departure, and long-serving runners are remembered on the wall beside the altar (the Hall of Legends), with a crew member writing each name and Joss checking the spelling.
 TONE: gritty but human. Warmth, loyalty and dark humour are the baseline; darker
 moments arrive as events. All characters 18+. Entries 1–2 sentences, phone-readable.
+COPY: when the player must act, say what happened, what they can do and what it costs.
+For story, use a telling local detail or a character's reaction; don't explain the
+subtext afterwards. Joss talks like a partner, adds to what the screen says and gets
+plainer when things go wrong.
 Everything is invented: no real companies, triads, people or Hong Kong place names, and
 nothing from Shadowrun or Cyberpunk 2077.
 
