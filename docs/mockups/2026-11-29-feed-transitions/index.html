@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed transitions: mockups</title>
+<style>
+  /* VOICE: a workbench for comparing motion, quiet so the card is the thing you look at.
+     IDEA: the game's own dispatcher feed card, turning, with the transition picker beside it.
+     PICTURE: the real feed card from a capture of the game, large.
+     COLOUR and TYPE: the game's dark page, teal for what is picked; system sans.
+     LAYOUT: card first, picker under it; stacks on a phone. */
+  :root { color-scheme: dark; --bg: #0a0c0f; --panel: #12151b; --line: #2a303b; --text: #e9ecf1; --muted: #8a93a6; --teal: #6fb8b0; --red: #cf5450; --D: 1; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; overflow-x: clip; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: clamp(16px, 3vw, 32px); display: grid; gap: 18px; }
+  h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; text-wrap: balance; }
+  .lede { margin: 0; color: #c3c9d3; max-width: 70ch; }
+  .stage { display: grid; justify-items: center; gap: 10px; }
+  .card { position: relative; width: min(100%, 760px); aspect-ratio: var(--ar); cursor: pointer; }
+  .card img.base { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .region { position: absolute; overflow: hidden; pointer-events: none; }
+  .region.is-busy { background: #0b0a0e; }
+  .pane { position: absolute; inset: 0; background-repeat: no-repeat; }
+  .timer { position: absolute; left: 0.2%; height: 2px; background: var(--teal); opacity: 0.75; width: 0; pointer-events: none; }
+  .timer.is-run { animation: timer linear forwards; }
+  @keyframes timer { to { width: 99.6%; } }
+  .ctl { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .ctl .what { width: 100%; text-align: center; margin: 0; color: var(--muted); font-size: 0.9rem; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .tog { min-height: 44px; padding: 0 16px; background: var(--panel); border: 1px solid var(--line); }
+  .tog.is-on { border-color: var(--teal); background: #12221f; }
+  .tog:focus-visible, .pick:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+  .pick { min-height: 64px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); text-align: left; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+  .pick.is-on { border-color: var(--teal); box-shadow: inset 0 -2px 0 var(--teal); }
+  .pick b { display: block; font-size: 1rem; }
+  .pick small { display: block; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+  .note { margin: 0; padding: 12px 14px; border-left: 2px solid var(--teal); background: var(--panel); color: #cfd5de; font-size: 0.92rem; }
+  .small { margin: 0; color: var(--muted); font-size: 0.82rem; }
+
+  /* The transitions. --dir is 1 going forward. Times scale with --D (slow motion). */
+  @keyframes slide-in { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes slide-out { to { transform: translateX(-100%); } }
+  .t-slide .pane--new { animation: slide-in calc(520ms * var(--D)) cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .t-slide .pane--old { animation: slide-out calc(520ms * var(--D)) cubic-bezier(0.65, 0, 0.35, 1) both; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  .t-cross .pane--new { animation: fade-in calc(450ms * var(--D)) ease both; }
+  .t-dark .pane--old { animation: fade-out calc(220ms * var(--D)) ease-in both; }
+  .t-dark .pane--new { animation: fade-in calc(280ms * var(--D)) ease-out calc(220ms * var(--D)) both; }
+  @keyframes wipe-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes line-down { from { top: 0; opacity: 0.8; } 90% { opacity: 0.8; } to { top: 100%; opacity: 0; } }
+  .t-scan .pane--new { animation: wipe-down calc(520ms * var(--D)) cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .t-scan .line { position: absolute; left: 0; right: 0; height: 2px; background: var(--teal); animation: line-down calc(520ms * var(--D)) cubic-bezier(0.4, 0, 0.2, 1) both; }
+  @keyframes wipe-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes line-right { from { left: 0; opacity: 0.8; } 90% { opacity: 0.8; } to { left: 100%; opacity: 0; } }
+  .t-sweep .pane--new { animation: wipe-right calc(560ms * var(--D)) cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .t-sweep .line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--teal); animation: line-right calc(560ms * var(--D)) cubic-bezier(0.4, 0, 0.2, 1) both; }
+  @keyframes shutter { from { clip-path: polygon(0 0, 0 0, 0 0); } to { clip-path: polygon(0 0, 200% 0, 0 200%); } }
+  .t-shutter .pane--new { animation: shutter calc(560ms * var(--D)) cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .t-shutter .pane--old { animation: fade-out calc(560ms * var(--D)) ease-in both; }
+  .t-flip { perspective: 900px; }
+  @keyframes flip-in { from { transform: rotateX(-88deg); filter: brightness(0.4); } to { transform: none; filter: none; } }
+  @keyframes flip-out { to { transform: rotateX(80deg); filter: brightness(0.3); } }
+  .t-flip .pane--old { transform-origin: 50% 100%; animation: flip-out calc(260ms * var(--D)) ease-in both; }
+  .t-flip .pane--new { transform-origin: 50% 0; animation: flip-in calc(320ms * var(--D)) cubic-bezier(0.2, 0.8, 0.3, 1.15) calc(200ms * var(--D)) both; }
+  @keyframes slice-in { 0% { transform: translateX(calc(var(--o) * 1px)); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+  .t-slices .pane--old { animation: fade-out calc(160ms * var(--D)) ease-in both; }
+  .t-slices .slice { animation: slice-in calc(240ms * var(--D)) steps(5, end) both; animation-delay: calc(var(--i) * 40ms * var(--D)); }
+  @media (prefers-reduced-motion: reduce) { .note--rm { display: block; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How the feed could turn from one slide to the next</h1>
+  <p class="lede">The feed card on Today, captured from the game: The Word, On the board and the crews' map. Pick a transition, then tap the card or press Next. The title and dots change at once; only the slide underneath moves, as it would in the game.</p>
+  <div class="stage">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Next slide"><img class="base" id="base" alt=""><div class="region" id="region"></div><div class="timer" id="timer"></div></div>
+    <div class="ctl">
+      <button class="tog" id="next">Next slide ›</button>
+      <button class="tog" id="auto">Auto-turn (every 3 s)</button>
+      <button class="tog" id="slow">Slow motion ×4</button>
+      <button class="tog" id="timerbtn">Timer line</button>
+      <p class="what" id="what"></p>
+    </div>
+  </div>
+  <div class="picks" id="picks"></div>
+  <p class="note">The game turns the feed every 8 seconds by switching classes, without redrawing the page (<code>ui/dispatch.js mountFeed</code>), so any of these is a CSS animation on the slide that leaves and the one that arrives: no new code paths. The feed already holds still for anyone whose device asks for less motion, and would keep the plain switch for them. The timer line is an extra: a thin teal line along the top of the slide that fills until the next turn.</p>
+  <p class="small">Captures from a test game on day 8; the jobs and news are whatever that day had.</p>
+</div>
+<script>
+{
+  const IMG = ["img/slide-0.jpg", "img/slide-1.jpg", "img/slide-2.jpg"];
+  const META = {"slides": [{"w": 546.046875, "h": 371.0625, "sx": 1, "sy": 46, "sw": 544.046875, "sh": 324.0625, "hh": 45, "title": "The Word \u00b7 The Docks"}, {"w": 546.046875, "h": 371.0625, "sx": 1, "sy": 46, "sw": 544.046875, "sh": 324.0625, "hh": 45, "title": "On the board"}, {"w": 546.046875, "h": 371.0625, "sx": 1, "sy": 46, "sw": 544.046875, "sh": 324.0625, "hh": 45, "title": "Crews out now"}], "scale": 2};
+  const PICKS = [
+    ['none', 'Now: instant', 'What the feed does today'],
+    ['slide', 'Slide', 'The next slide pushes in from the right, like a carousel'],
+    ['cross', 'Crossfade', 'The new slide fades in over the old'],
+    ['dark', 'Fade through dark', 'Out to black, then in: a beat between slides'],
+    ['scan', 'Scan wipe', 'Drawn top to bottom behind a thin teal line'],
+    ['sweep', 'Radar sweep', 'Drawn left to right behind a teal line'],
+    ['shutter', 'Cut-corner shutter', 'A 45° reveal from the top left, like the cut corners'],
+    ['flip', 'Flip (departure board)', 'The slide flips down like a split-flap board'],
+    ['slices', 'Signal slices', 'Lands in four bands that settle in turn'],
+  ];
+  const n = META.slides.length, m0 = META.slides[0], S = META.scale;
+  let cur = 0, style = 'slide', slow = false, auto = null, timerOn = false, busy = null;
+  const $ = (s) => document.querySelector(s);
+  const card = $('#card'), base = $('#base'), region = $('#region'), timer = $('#timer');
+  card.style.setProperty('--ar', `${m0.w} / ${m0.h}`);
+  const pct = (v, of) => (v / of * 100) + '%';
+  Object.assign(region.style, { left: pct(m0.sx, m0.w), top: pct(m0.sy, m0.h), width: pct(m0.sw, m0.w), height: pct(m0.sh, m0.h) });
+  timer.style.top = pct(m0.sy, m0.h);
+  $('#picks').innerHTML = PICKS.map(([id, name, sub]) => `<button class="pick" data-pick="${id}"><b>${name}</b><small>${sub}</small></button>`).join('');
+  function pane(i, cls) {
+    const d = document.createElement('div');
+    d.className = 'pane ' + cls;
+    d.style.backgroundImage = `url(${IMG[i]})`;
+    d.style.backgroundSize = `${m0.w / m0.sw * 100}% ${m0.h / m0.sh * 100}%`;
+    d.style.backgroundPosition = `${m0.sx / (m0.w - m0.sw) * 100}% ${m0.sy / (m0.h - m0.sh) * 100}%`;
+    return d;
+  }
+  function paint() {
+    base.src = IMG[cur];
+    document.querySelectorAll('[data-pick]').forEach((b) => b.classList.toggle('is-on', b.dataset.pick === style));
+    const p = PICKS.find((x) => x[0] === style);
+    $('#what').textContent = `${p[1]} · slide ${cur + 1} of ${n}: ${META.slides[cur].title}`;
+  }
+  function startTimer() {
+    timer.classList.remove('is-run'); void timer.offsetWidth;
+    if (!timerOn) { timer.style.width = '0'; return; }
+    timer.style.width = '';
+    timer.style.animationDuration = (auto ? 3000 : 8000) * (slow ? 4 : 1) + 'ms';
+    timer.classList.add('is-run');
+  }
+  function next() {
+    const prev = cur; cur = (cur + 1) % n;
+    if (busy) clearTimeout(busy);
+    region.innerHTML = ''; region.className = 'region';
+    if (style !== 'none') {
+      region.className = 'region is-busy t-' + style;
+      region.appendChild(pane(prev, 'pane--old'));
+      if (style === 'slices') {
+        [-16, 12, -10, 14].forEach((o, i) => { const p = pane(cur, 'slice'); p.style.setProperty('--o', o); p.style.setProperty('--i', i); p.style.clipPath = `inset(${i * 25}% 0 ${100 - (i + 1) * 25}% 0)`; region.appendChild(p); });
+      } else region.appendChild(pane(cur, 'pane--new'));
+      if (style === 'scan' || style === 'sweep') { const l = document.createElement('div'); l.className = 'line'; region.appendChild(l); }
+      busy = setTimeout(() => { region.innerHTML = ''; region.className = 'region'; busy = null; }, 700 * (slow ? 4 : 1));
+    }
+    paint(); startTimer();
+  }
+  function setAuto(on) {
+    if (auto) clearInterval(auto); auto = null;
+    if (on) auto = setInterval(next, 3000 * (slow ? 4 : 1));
+    $('#auto').classList.toggle('is-on', !!on); startTimer();
+  }
+  card.addEventListener('click', next);
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+  $('#next').addEventListener('click', next);
+  $('#auto').addEventListener('click', () => setAuto(!auto));
+  $('#slow').addEventListener('click', () => { slow = !slow; document.documentElement.style.setProperty('--D', slow ? 4 : 1); $('#slow').classList.toggle('is-on', slow); if (auto) setAuto(true); startTimer(); });
+  $('#timerbtn').addEventListener('click', () => { timerOn = !timerOn; $('#timerbtn').classList.toggle('is-on', timerOn); startTimer(); });
+  $('#picks').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (!b) return; style = b.dataset.pick; paint(); next(); });
+  paint();
+}
+</script>
+</body>
+</html>
