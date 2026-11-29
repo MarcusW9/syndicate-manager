@@ -94,7 +94,9 @@
   .pager .arrow:disabled { opacity:.25; cursor:default; }
   .viewport { overflow:hidden; touch-action:pan-y; }
   .track { display:flex; align-items:flex-start; transition:transform .28s ease; }
-  .card > .word { justify-self:start; }
+  .card { display:flex; flex-direction:column; }
+  .card > .word { align-self:flex-start; }
+  .card > .badges { margin-top:auto; padding-top:2px; } /* owner, 2026-11-29: badges sit on the card's bottom edge, level across a row */
   .page { flex:0 0 100%; min-width:0; }
   .dots { display:flex; justify-content:center; gap:6px; margin:12px 0 0; }
   .dots i { width:18px; height:3px; background:var(--line); } .dots i.on { background:var(--accent-2); }
