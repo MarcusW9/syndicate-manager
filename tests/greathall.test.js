@@ -44,7 +44,7 @@ test('a house\'s hall is the same every time, lit in its own colour with its own
   const a = { id: 'tong-a', letters: 'BH', light: '#ff3d5f' };
   const one = greatHallScene(a);
   assert.equal(greatHallScene({ ...a }), one, 'same house, same picture');
-  assert.match(one, /^<svg viewBox="0 0 720 300"/);
+  assert.match(one, /^<svg viewBox="0 0 720 360"/); // taller since the street and skyline (2026-11-29)
   assert.ok(one.includes('#ff3d5f') && one.includes('>BH</text>'), 'its light and its letters');
   assert.notEqual(greatHallScene({ ...a, id: 'tong-b' }), one, 'another house, another hall');
   const both = greatHallScene({ id: 'tong-c', letters: 'KW', light: '#3de8d8' });
