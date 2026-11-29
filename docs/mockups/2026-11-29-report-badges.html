@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-job badges: three looks</title>
+<!-- Mockup, 2026-11-29 (owner: "badges for most damage taken, given, MVP etc, like a post match"). Pictures only; nothing in src/.
+     Same job on every card: the Night Market Squeeze, day 214, one fight won. Every number is one the report already counts
+     (core/report.js tallyFor). Badge names and icons are Claude's drafts. Shapes: cut-corner tiles, not octagons (octagons are traits). -->
+<style>
+  :root { --bg:#0a0c0f; --panel:#12151b; --panel-2:#161a21; --line:#2a303b; --text:#e9ecf1; --muted:#8a93a6; --accent:#ff3d5f; --accent-2:#3de8d8; --warn:#f2d541; --danger:#ff4a4a; --display:'Rajdhani', 'Arial Narrow', sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, sans-serif; padding:16px; }
+  h1 { font:700 1.3rem var(--display); letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px; }
+  .lead { color:var(--muted); margin:0 0 16px; max-width:84ch; }
+  .grid { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+  .col { width:380px; max-width:100%; }
+  .tag { display:inline-block; font:700 .7rem var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); border:1px solid var(--accent-2); padding:1px 6px; }
+  .col h2 { font:700 1.05rem var(--display); letter-spacing:.06em; text-transform:uppercase; margin:6px 0; }
+  .note { color:var(--muted); font-size:.85rem; margin:8px 0 0; }
+  .phone { background:linear-gradient(var(--panel-2), var(--panel)); border:1px solid var(--line); clip-path:polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); padding:14px; }
+  .kick { font:700 .7rem var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0; }
+  .jobname { font:700 1.25rem var(--display); letter-spacing:.06em; text-transform:uppercase; margin:2px 0 10px; }
+  .sec { font:700 .72rem var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); margin:14px 0 8px; }
+  .face { flex:none; width:44px; height:44px; background:#2b3340; border:2px solid var(--line); display:grid; place-items:center; font:700 1rem var(--display); }
+  .muted { color:var(--muted); } .small { font-size:.8rem; }
+
+  /* the report as built */
+  .rstar { position:relative; border:1px solid rgba(242,213,65,.5); background:linear-gradient(rgba(242,213,65,.09), rgba(242,213,65,.02)); padding:12px 12px 12px 16px; margin:0 0 12px; clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+  .rstar::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--warn); }
+  .rstar .top { display:flex; gap:12px; align-items:center; }
+  .rstar .face { width:64px; height:64px; font-size:1.4rem; border-color:var(--warn); }
+  .rstar .who { font:700 1.35rem/1.05 var(--display); letter-spacing:.06em; text-transform:uppercase; }
+  .rstar .line { margin:10px 0 0; }
+  .word { display:inline-block; font:700 .64rem var(--display); letter-spacing:.14em; text-transform:uppercase; padding:2px 6px; border:1px solid var(--line); color:var(--muted); }
+  .word.standout { color:#0a0c0f; background:var(--warn); border-color:var(--warn); }
+  .word.sharp { color:var(--accent-2); border-color:var(--accent-2); }
+  .word.bad { color:var(--danger); border-color:rgba(255,74,74,.6); }
+  .place { font:600 .64rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .card { border:1px solid var(--line); background:var(--panel-2); padding:8px; clip-path:polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); display:grid; gap:6px; align-content:start; }
+  .card.bad { border-color:rgba(255,74,74,.45); }
+  .card .top { display:flex; gap:8px; align-items:center; }
+  .card .face { width:32px; height:32px; font-size:.8rem; }
+  .card .name { font:700 .9rem/1 var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .card .line { font-size:.8rem; }
+
+  /* the badge itself: a tile with two corners cut, an icon, a title */
+  .badge { display:inline-flex; align-items:center; gap:5px; padding:3px 8px 3px 5px; border:1px solid currentColor; color:var(--accent-2); background:rgba(61,232,216,.06); font:700 .62rem var(--display); letter-spacing:.12em; text-transform:uppercase; clip-path:polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); white-space:nowrap; }
+  .badge svg { width:14px; height:14px; flex:none; }
+  .badge.gold { color:var(--warn); background:rgba(242,213,65,.08); }
+  .badge.red { color:#ff8a5c; background:rgba(255,138,92,.07); }
+  .badges { display:flex; flex-wrap:wrap; gap:4px; }
+  .more { font:700 .62rem var(--display); color:var(--muted); align-self:center; letter-spacing:.1em; }
+
+  /* B: the awards row */
+  .awards { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .award { position:relative; border:1px solid var(--line); background:var(--panel-2); padding:10px 6px 8px; text-align:center; clip-path:polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); display:grid; justify-items:center; gap:3px; }
+  .award .ic { width:30px; height:30px; color:var(--accent-2); }
+  .award.gold { border-color:rgba(242,213,65,.6); background:linear-gradient(rgba(242,213,65,.12), rgba(242,213,65,.02)); }
+  .award.gold .ic { color:var(--warn); }
+  .award.red .ic { color:#ff8a5c; }
+  .award .t { font:700 .62rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .award .who { font:700 .92rem/1 var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .award .num { font:700 1.1rem/1 var(--display); }
+  .award.gold .num { color:var(--warn); }
+  .award .face { width:26px; height:26px; font-size:.7rem; }
+
+  /* C: the scoreboard */
+  table { width:100%; border-collapse:collapse; font-size:.82rem; font-variant-numeric:tabular-nums; }
+  th { font:700 .6rem var(--display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); text-align:right; padding:4px 3px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:7px 3px; text-align:right; border-bottom:1px solid rgba(42,48,59,.6); }
+  td.lead { color:var(--accent-2); font-weight:700; position:relative; }
+  td.lead::after { content:''; position:absolute; left:3px; right:3px; bottom:2px; height:2px; background:var(--accent-2); }
+  tr.star td:first-child { box-shadow:inset 3px 0 0 var(--warn); padding-left:8px; }
+  .nm { display:flex; gap:6px; align-items:center; font:700 .85rem var(--display); letter-spacing:.04em; text-transform:uppercase; }
+  .nm .face { width:24px; height:24px; font-size:.65rem; }
+  .ico { display:inline-flex; gap:2px; vertical-align:middle; }
+  .ico span { width:18px; height:18px; display:grid; place-items:center; color:var(--accent-2); border:1px solid currentColor; clip-path:polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px); }
+  .ico span.gold { color:var(--warn); } .ico span.red { color:#ff8a5c; }
+  .ico svg { width:12px; height:12px; }
+  .tap { margin:8px 0 0; padding:8px; border:1px dashed var(--line); font-size:.8rem; }
+  .tap b { font-family:var(--display); letter-spacing:.06em; text-transform:uppercase; }
+
+  .list { margin:24px 0 0; max-width:900px; }
+  .list table { font-size:.85rem; }
+  .list td, .list th { text-align:left; vertical-align:top; padding:6px 8px 6px 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z" fill="currentColor"/></symbol>
+    <symbol id="i-hit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5L19 19M19 5l-3.5 3.5M8.5 15.5L5 19"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/><path d="M12 7v10" /></symbol>
+    <symbol id="i-plate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12l-4 4H4z"/><path d="M9 4l2 5-3 3 3 4"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></symbol>
+    <symbol id="i-life" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h5l2-5 4 10 2-5h7"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" opacity=".5"/><path d="M8 12l3 3 5-6"/></symbol>
+    <symbol id="i-road" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h12l6-6-6-6H3"/><path d="M7 12h8"/></symbol>
+  </defs>
+</svg>
+
+<h1>Post-job badges</h1>
+<p class="lead">Owner, 2026-11-29: "badges for most damage taken, given, MVP etc, like a post match." One fight job, three looks. Each badge comes from a number the report already counts, goes to whoever leads it (shared on a tie) and only appears when someone actually did it. The <b>Standout</b> stays as the MVP. Badges are cut-corner tiles, not octagons, so they don't read as traits. Names and icons are drafts.</p>
+
+<div class="grid">
+
+  <!-- A -->
+  <div class="col">
+    <span class="tag">Look A</span><h2>Badges on the cards</h2>
+    <div class="phone">
+      <p class="kick">Report · Day 214</p>
+      <p class="jobname">Night Market Squeeze completed</p>
+      <div class="rstar">
+        <div class="top"><div class="face">J</div><div><span class="word standout">★ Standout</span><div class="who">Jax</div><div class="place">Muscle</div></div></div>
+        <p class="line">Took 41 meant for Stitch. Did 51 of the crew's 87 damage.</p>
+        <div class="badges" style="margin-top:8px">
+          <span class="badge"><svg><use href="#i-hit"/></svg>Heavy hitter</span>
+          <span class="badge"><svg><use href="#i-shield"/></svg>Shield</span>
+          <span class="badge red"><svg><use href="#i-plate"/></svg>Took the most</span>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="top"><div class="face">D</div><div><div class="name">Drizzle</div><span class="place">Overwatch</span></div></div><span class="word sharp">Sharp</span><span class="line">Put 3 down from the roof.</span><div class="badges"><span class="badge"><svg><use href="#i-cross"/></svg>Finisher</span></div></div>
+        <div class="card"><div class="top"><div class="face">S</div><div><div class="name">Stitch</div><span class="place">Medic</span></div></div><span class="word sharp">Sharp</span><span class="line">Got Static back on their feet.</span><div class="badges"><span class="badge"><svg><use href="#i-life"/></svg>Lifeline</span><span class="more">+1</span></div></div>
+        <div class="card"><div class="top"><div class="face">W</div><div><div class="name">Wheels</div><span class="place">Wheels</span></div></div><span class="word">Steady</span><span class="line">Shook the tail at the flyover.</span><div class="badges"><span class="badge"><svg><use href="#i-road"/></svg>Lost them</span></div></div>
+        <div class="card bad"><div class="top"><div class="face">S</div><div><div class="name">Static</div><span class="place">Tech</span></div></div><span class="word bad">Bad night</span><span class="line">Caught in the open. Hurt: serious, 6 days.</span></div>
+      </div>
+    </div>
+    <p class="note">The smallest change. Each card carries up to two badges under its line (the rest behind +1, tap for all); the standout's sit in its panel. The word stays the verdict, the badges say why. Cheapest to build: the numbers are already on the report.</p>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <span class="tag">Look B</span><h2>The awards row</h2>
+    <div class="phone">
+      <p class="kick">Report · Day 214</p>
+      <p class="jobname">Night Market Squeeze completed</p>
+      <div class="rstar">
+        <div class="top"><div class="face">J</div><div><span class="word standout">★ Standout</span><div class="who">Jax</div><div class="place">Muscle</div></div></div>
+        <p class="line">Took 41 meant for Stitch. Did 51 of the crew's 87 damage.</p>
+      </div>
+      <p class="sec">On the night</p>
+      <div class="awards">
+        <div class="award"><svg class="ic"><use href="#i-hit"/></svg><span class="t">Heavy hitter</span><div class="face">J</div><span class="who">Jax</span><span class="num">51</span><span class="muted small">damage</span></div>
+        <div class="award"><svg class="ic"><use href="#i-shield"/></svg><span class="t">Shield</span><div class="face">J</div><span class="who">Jax</span><span class="num">41</span><span class="muted small">taken for Stitch</span></div>
+        <div class="award red"><svg class="ic"><use href="#i-plate"/></svg><span class="t">Took the most</span><div class="face">J</div><span class="who">Jax</span><span class="num">63</span><span class="muted small">taken</span></div>
+        <div class="award"><svg class="ic"><use href="#i-cross"/></svg><span class="t">Finisher</span><div class="face">D</div><span class="who">Drizzle</span><span class="num">3</span><span class="muted small">down</span></div>
+        <div class="award"><svg class="ic"><use href="#i-life"/></svg><span class="t">Lifeline</span><div class="face">S</div><span class="who">Stitch</span><span class="num">1</span><span class="muted small">pulled out</span></div>
+        <div class="award"><svg class="ic"><use href="#i-road"/></svg><span class="t">Lost them</span><div class="face">W</div><span class="who">Wheels</span><span class="num">✓</span><span class="muted small">tail shaken</span></div>
+      </div>
+      <p class="sec">The crew</p>
+      <p class="muted small">…the cards, as now.</p>
+    </div>
+    <p class="note">Closest to a post-match screen: a row of awards, each a tile with its icon, who won it and the number. Reads at a glance and makes one runner sweeping three awards feel big. On a quiet job (no fight) only one or two tiles show, so the row shrinks; with none, it's left out.</p>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <span class="tag">Look C</span><h2>The scoreboard</h2>
+    <div class="phone">
+      <p class="kick">Report · Day 214</p>
+      <p class="jobname">Night Market Squeeze completed</p>
+      <div class="rstar">
+        <div class="top"><div class="face">J</div><div><span class="word standout">★ Standout</span><div class="who">Jax</div><div class="place">Muscle</div></div></div>
+        <p class="line">Took 41 meant for Stitch. Did 51 of the crew's 87 damage.</p>
+      </div>
+      <table>
+        <thead><tr><th>Crew</th><th>Dealt</th><th>Took</th><th>Down</th><th>Rolls</th><th></th></tr></thead>
+        <tbody>
+          <tr class="star"><td><span class="nm"><span class="face">J</span>Jax</span></td><td class="lead">51</td><td class="lead">63</td><td>2</td><td>2 ✓</td><td><span class="ico"><span><svg><use href="#i-hit"/></svg></span><span><svg><use href="#i-shield"/></svg></span><span class="red"><svg><use href="#i-plate"/></svg></span></span></td></tr>
+          <tr><td><span class="nm"><span class="face">D</span>Drizzle</span></td><td>24</td><td>·</td><td class="lead">3</td><td>·</td><td><span class="ico"><span><svg><use href="#i-cross"/></svg></span></span></td></tr>
+          <tr><td><span class="nm"><span class="face">S</span>Stitch</span></td><td>6</td><td>4</td><td>·</td><td>3 ✓</td><td><span class="ico"><span><svg><use href="#i-life"/></svg></span><span><svg><use href="#i-hand"/></svg></span></span></td></tr>
+          <tr><td><span class="nm"><span class="face">S</span>Static</span></td><td>6</td><td>20</td><td>·</td><td>1 ✓ 2 ✗</td><td></td></tr>
+          <tr><td><span class="nm"><span class="face">W</span>Wheels</span></td><td>·</td><td>·</td><td>·</td><td>1 ✓</td><td><span class="ico"><span><svg><use href="#i-road"/></svg></span></span></td></tr>
+        </tbody>
+      </table>
+      <p class="tap"><b>Tap an icon:</b> Shield · Jax took 41 meant for Stitch.</p>
+      <p class="sec">The crew</p>
+      <p class="muted small">…the cards, as now.</p>
+    </div>
+    <p class="note">The counts table comes out from behind its tap and becomes the scoreboard: the leading number in each column lit and underlined, a runner's badges as small icons at the end of the row, a tap on an icon to say what it was for (no hover, iOS rule). The most information, the least glance-able on a phone.</p>
+  </div>
+
+</div>
+
+<div class="list">
+  <p class="sec">The badges (drafts): each from a number the report already counts</p>
+  <table>
+    <tr><th>Badge</th><th>Goes to</th><th>Colour</th></tr>
+    <tr><td><span class="badge gold"><svg><use href="#i-star"/></svg>Standout</span></td><td>The MVP, as now (the most points; never a bad night). Stays the word, not a separate badge.</td><td>Yellow</td></tr>
+    <tr><td><span class="badge"><svg><use href="#i-hit"/></svg>Heavy hitter</span></td><td>Most damage dealt in the fights</td><td>Cyan</td></tr>
+    <tr><td><span class="badge red"><svg><use href="#i-plate"/></svg>Took the most</span></td><td>Most damage taken, all of it (orange: it hurt, but it counts)</td><td>Orange</td></tr>
+    <tr><td><span class="badge"><svg><use href="#i-shield"/></svg>Shield</span></td><td>Most damage taken for a crewmate</td><td>Cyan</td></tr>
+    <tr><td><span class="badge"><svg><use href="#i-cross"/></svg>Finisher</span></td><td>Most enemies put down</td><td>Cyan</td></tr>
+    <tr><td><span class="badge"><svg><use href="#i-life"/></svg>Lifeline</span></td><td>Pulled a crewmate out of trouble, or patched, stabilised or carried someone in a fight</td><td>Cyan</td></tr>
+    <tr><td><span class="badge"><svg><use href="#i-hand"/></svg>Clean hands</span></td><td>Three or more rolls, none missed</td><td>Cyan</td></tr>
+    <tr><td><span class="badge"><svg><use href="#i-road"/></svg>Lost them</span></td><td>The driver who shook a tail on the way home</td><td>Cyan</td></tr>
+  </table>
+  <p class="note">Rules for all three looks: a badge needs the thing done at least once (no "Heavy hitter" on a job with no fight); a tie shares it; nothing here feeds back into play. Later, a runner's page could count their badges over a career ("Shield ×14").</p>
+</div>
+</body>
+</html>
