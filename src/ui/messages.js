@@ -189,8 +189,7 @@ function reportCrew(m) {
 
 /**
  * The people-first report (owner's pick B, 2026-11-28; docs/mockups/2026-11-28-report-people.html; core/report.js peopleOf).
- * The standout first, in a panel shaped like the wall panel but yellow, with Joss's line about them; then, under Joss's
- * opener, a card per runner (face, place, word, a short line said plainly, what grew), standby in one line, the counts on tap.
+ * The standout first, in a panel shaped like the wall panel but yellow, with what they did; then a card per runner (face, place, word, a short line said plainly, what grew), standby in one line, the counts on tap.
  */
 const PLACE = { inside: '', overwatch: 'Overwatch', wheels: 'Wheels', standby: 'From standby' };
 const placeText = (p) => [PLACE[p.place], p.place === 'inside' && p.role ? p.role[0].toUpperCase() + p.role.slice(1) : ''].filter(Boolean).join(' · ');
@@ -203,7 +202,6 @@ function peopleStar(people) {
   if (!p) return '';
   return `<section class="rstar" aria-label="Standout: ${esc(p.handle)}">
       <button class="rstar__who" data-action="op-link" data-id="${esc(p.id)}">${face(opFor(p.id), 'md')}<span>${wordTag(p)}<span class="rstar__handle">${esc(p.handle)}</span><span class="rstar__place">${esc(placeText(p))}</span></span></button>
-      ${people.joss ? `<p class="rstar__joss"><span class="reportjoss__name">${esc(NAMES.partner)}</span> ${esc(people.joss)}</p>` : ''}
       <p class="rstar__line">${crewLinks(p.line)}</p>
       ${grewList(p.grew)}
     </section>`;
@@ -255,7 +253,7 @@ function renderReportSummary(t, cards = '') {
   return `
       <div class="reporthead">
       ${orders}
-      ${sum.intro ? `<p class="reportjoss"><span class="reportjoss__name">${esc(NAMES.partner)}</span> ${esc(sum.intro)}</p>` : ''}
+      ${sum.intro && !t.people ? `<p class="reportjoss"><span class="reportjoss__name">${esc(NAMES.partner)}</span> ${esc(sum.intro)}</p>` : ''}
       ${cards}
       ${rows.length ? `<dl class="reportsum">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       </div>`;

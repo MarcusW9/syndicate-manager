@@ -2103,8 +2103,7 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .rstar__who > span { display: grid; gap: 2px; justify-items: start; }
 .rstar__handle { font: 700 1.4rem/1.05 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
 .rstar__place { font: 600 0.7rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.rstar__joss { margin: 10px 0 0; font-size: 1rem; line-height: 1.45; }
-.rstar__line { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+.rstar__line { margin: 10px 0 0; font-size: 1rem; line-height: 1.45; }
 .rword { display: inline-block; justify-self: start; padding: 2px 7px; border: 1px solid var(--line); color: var(--muted); font: 700 0.66rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
 .rword--sharp { color: var(--accent-2); border-color: var(--accent-2); }
 .rword--badnight { color: var(--danger); border-color: rgba(255, 74, 74, 0.6); }

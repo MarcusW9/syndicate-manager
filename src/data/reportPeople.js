@@ -10,16 +10,6 @@ export const PEOPLE_WORDS = {
   badnight: 'Bad night',
 };
 
-/** Joss on the standout, at the top of the report. One is picked by the report's id. */
-export const JOSS_STANDOUT = [
-  'That one was {op}\'s.',
-  '{op} carried it. Tell them I said so.',
-  'Buy {op} a drink tonight. They earned it.',
-  'Whatever we pay {op}, today it was cheap.',
-  'Watch {op} next time. That\'s how it\'s done.',
-  'Ask {op} how it went. Then ask them how they did it.',
-];
-
 /** A runner's line when nothing on the job turned on them, by their place. */
 export const QUIET_LINES = {
   inside: 'Did their part; nothing went wrong on their side.',

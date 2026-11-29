@@ -1285,7 +1285,7 @@ function finish(state) {
   for (const op of promotedOps) (grew[op.id] ??= []).push({ text: 'A veteran now' });
   for (const op of levelled) if (survivors.some((o) => o.id === op.id)) (grew[op.id] ??= []).push({ text: 'Ready to learn something new' });
   const earnedBefore = new Map(survivors.map((op) => [op.id, new Set(op.earned ?? [])]));
-  const people = survivors.length ? peopleOf(events, { id, hurt: hurtHere, grew, standby: waited ? { id: waited.id, handle: waited.handle } : null,
+  const people = survivors.length ? peopleOf(events, { hurt: hurtHere, grew, standby: waited ? { id: waited.id, handle: waited.handle } : null,
     crew: survivors.filter((op) => op !== waited).map((op) => ({ id: op.id, handle: op.handle, role: op.role, place: placeOf(op) })) }) : null;
   state.inbox.unshift({
     id, type: 'report', day: state.day, subject,

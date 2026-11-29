@@ -5,7 +5,7 @@
 // A heading with nothing behind it is left out (drafts/mission-log-prototype.md).
 
 import { PARTNER } from '../data/partner.js';
-import { PEOPLE_WORDS as W, JOSS_STANDOUT, QUIET_LINES, PEOPLE_LINES as L } from '../data/reportPeople.js';
+import { PEOPLE_WORDS as W, QUIET_LINES, PEOPLE_LINES as L } from '../data/reportPeople.js';
 
 export const REPORT_LOGS_KEPT = 20; // reports that keep their full log; older ones keep the summary
 
@@ -153,9 +153,9 @@ const scoreOf = (t) => t.ok.length + t.ok.filter((e) => e.kind === 'getaway' && 
  * The people block of a report. crew: [{ id, handle, role, place: 'inside' | 'overwatch' | 'wheels' | 'standby' }] for
  * everyone who went and came back (the dead have the wall panel); standby: { id, handle } when someone waited and was
  * never called; hurt: { [id]: { severity, days, missing } } for those hurt on this job; grew: { [id]: [{ text, bad? }] }.
- * Returns { standout, joss, people[], standby, counts[] }: words from data/reportPeople.js, lines from the events.
+ * Returns { standout, people[], standby, counts[] }: words from data/reportPeople.js, lines from the events.
  */
-export function peopleOf(events, { id = '', crew = [], standby = null, hurt = {}, grew = {} }) {
+export function peopleOf(events, { crew = [], standby = null, hurt = {}, grew = {} }) {
   const rows = crew.map((c) => {
     const t = tallyFor(events, c.id);
     const h = hurt[c.id] ?? null;
@@ -187,11 +187,10 @@ export function peopleOf(events, { id = '', crew = [], standby = null, hurt = {}
   // One standout at most: the most the job turned on, never someone who had a bad night, and only if it was more than their part.
   const star = rows.filter((r) => r.word !== 'badnight' && r.score >= 2).sort((a, b) => b.score - a.score || b.margin - a.margin)[0] ?? null;
   if (star) { star.word = 'standout'; star.wordText = W.standout; }
-  const joss = star && JOSS_STANDOUT.length ? JOSS_STANDOUT[hash(`${id}:people`) % JOSS_STANDOUT.length].replaceAll('{op}', star.handle) : null;
   const order = { standout: 0, sharp: 1, steady: 2, badnight: 3 };
   const people = [...rows].sort((a, b) => order[a.word] - order[b.word]).map(({ score, margin: _m, count, ...r }) => r);
   return {
-    standout: star?.id ?? null, joss, people,
+    standout: star?.id ?? null, people,
     standby: standby ? { id: standby.id, handle: standby.handle, line: QUIET_LINES.standby } : null,
     counts: rows.map((r) => r.count),
   };

@@ -14,20 +14,19 @@ test('the words are the owner\'s set: Standout, Sharp, Steady, Bad night', () =>
   assert.deepEqual(Object.values(PEOPLE_WORDS), ['Standout', 'Sharp', 'Steady', 'Bad night']);
 });
 
-test('the one who carried the job stands out; one standout at most', () => {
+test('the one who carried the job stands out; one standout at most; Joss says nothing in it (owner, 2026-11-29)', () => {
   const events = [roll('a', true), roll('a', true), roll('a', true), roll('b', true), roll('b', true)];
   const p = peopleOf(events, { id: 'r1', crew: crew('a', 'b', 'c') });
   assert.equal(p.standout, 'a');
   assert.equal(p.people.filter((x) => x.word === 'standout').length, 1);
   assert.equal(p.people.find((x) => x.id === 'b').word, 'sharp');
   assert.equal(p.people.find((x) => x.id === 'c').word, 'steady');
-  assert.match(p.joss, /\ba\b/, 'Joss names the standout');
+  assert.equal('joss' in p, false);
 });
 
 test('nobody stands out on a job that never turned on anyone', () => {
   const p = peopleOf([roll('a', true)], { id: 'r2', crew: crew('a', 'b') });
   assert.equal(p.standout, null);
-  assert.equal(p.joss, null);
   assert.ok(p.people.every((x) => x.word === 'steady'));
 });
 

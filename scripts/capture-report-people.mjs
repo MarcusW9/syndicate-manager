@@ -9,7 +9,7 @@ import { playWeeks } from '../tests/play.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const repo = new URL('..', import.meta.url).pathname;
-const out = join(repo, 'docs/screenshots', process.argv[2] ?? '2026-11-28-report-people');
+const out = join(repo, 'docs/screenshots', process.argv[2] ?? '2026-11-29-report-no-joss');
 mkdirSync(out, { recursive: true });
 const { state: s } = playWeeks(10, Number(process.argv[3] ?? 3));
 const pick = (m) => m.type === 'report' && m.timeline?.people?.standout;
