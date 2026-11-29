@@ -96,3 +96,40 @@ test('an engine-2 fight line counts its HP, and a patch counts as help', () => {
   const t = tallyFor(events, 'a');
   assert.deepEqual([t.dealt, t.took, t.helps.length], [18, 9, 1]);
 });
+
+// Damage and cover (owner, 2026-11-29): the crew's damage counts as a share, hits taken for a crewmate count one each,
+// and a protector hurt doing it can still stand out.
+const fight = (...lines) => ({ kind: 'battle', phase: 'round', lines });
+const hit = (id, hp, extra = {}) => ({ kind: 'hit', rule: 'attack', actor: { id, handle: id }, damage: 1, hpDamage: hp, ...extra });
+const shotAt = (id, hp, covering = null) => ({ kind: 'hit', rule: 'shot', actor: null, targetId: id, damage: 1, hpDamage: hp, ...(covering ? { shieldedBy: id, covering: { id: covering, handle: covering } } : {}) });
+
+test('the crew\'s top damage dealer scores, more for half or more of it, and the card says the share', () => {
+  const events = [fight(hit('a', 40), hit('b', 20)), roll('a', true)];
+  const p = peopleOf(events, { crew: crew('a', 'b') });
+  const a = p.people.find((x) => x.id === 'a');
+  assert.equal(a.word, 'standout'); // 1 roll + top dealer + half or more = 3
+  assert.match(a.line, /Did 40 of the crew's 60 damage\./);
+  assert.doesNotMatch(p.people.find((x) => x.id === 'b').line, /damage/);
+});
+
+test('hits taken for a crewmate count, and say whose shots they were', () => {
+  const events = [fight(shotAt('a', 12, 'b'), shotAt('a', 9, 'b'), shotAt('a', 5))];
+  const t = tallyFor(events, 'a');
+  assert.deepEqual([t.took, t.cover, t.coverHits], [26, 21, 2]);
+  const p = peopleOf(events, { crew: crew('a', 'b') });
+  assert.match(p.people.find((x) => x.id === 'a').line, /Took 21 meant for b\./);
+});
+
+test('a protector hurt taking hits for a crewmate is not a bad night, says the injury, and can stand out', () => {
+  const events = [fight(shotAt('a', 12, 'b'), shotAt('a', 9, 'b'))];
+  const p = peopleOf(events, { crew: crew('a', 'b'), hurt: { a: { severity: 'light', days: 2 } } });
+  const a = p.people.find((x) => x.id === 'a');
+  assert.equal(a.word, 'standout');
+  assert.match(a.line, /Took 21 meant for b\. Hurt: light, 2 days\./);
+  assert.match(a.short, /Hurt: light, 2 days\./);
+});
+
+test('hurt without covering anyone is still a bad night', () => {
+  const p = peopleOf([fight(shotAt('a', 20))], { crew: crew('a'), hurt: { a: { severity: 'light', days: 2 } } });
+  assert.equal(p.people[0].word, 'badnight');
+});

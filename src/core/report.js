@@ -124,7 +124,7 @@ const margin = (e) => (e.die ?? 0) + (e.value ?? 0) - (e.need ?? 0);
 
 /** What one runner did on the job, from the events: their rolls, saves, the getaway, and their part in any fight. */
 export function tallyFor(events, id) {
-  const t = { ok: [], miss: [], saves: [], downs: 0, dealt: 0, took: 0, helps: [], hurt: false };
+  const t = { ok: [], miss: [], saves: [], downs: 0, dealt: 0, took: 0, helps: [], hurt: false, cover: 0, coverHits: 0, covered: new Set() };
   for (const e of events) {
     if (e.injury?.id === id) t.hurt = true;
     if (e.kind === 'battle') {
@@ -136,7 +136,10 @@ export function tallyFor(events, id) {
           t.dealt += hp;
           if (l.dropped) t.downs += 1;
           if (['stabilise', 'patch', 'carry'].includes(l.rule ?? l.kind) && l.success !== false) t.helps.push(l);
-        } else if (!by && l.targetId === id && hp > 0) t.took += hp;
+        } else if (!by && l.targetId === id && hp > 0) {
+          t.took += hp;
+          if (l.shieldedBy === id) { t.cover += hp; t.coverHits += 1; if (l.covering?.handle) t.covered.add(l.covering.handle); } // a hit taken for a crewmate
+        }
       }
       continue;
     }
@@ -148,7 +151,10 @@ export function tallyFor(events, id) {
   return t;
 }
 
-const scoreOf = (t) => t.ok.length + t.ok.filter((e) => e.kind === 'getaway' && e.shed).length + t.saves.length * 2 + t.downs + t.helps.length;
+// Points towards a word: each thing done once, a save twice, each hit taken for a crewmate once (owner, 2026-11-29), and the
+// crew's damage as a share (+1 for the most, +1 more for half or more), since enemies grow with threat and a fixed number wouldn't.
+const scoreOf = (t) => t.ok.length + t.ok.filter((e) => e.kind === 'getaway' && e.shed).length + t.saves.length * 2 + t.downs + t.helps.length + t.coverHits;
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
 /**
  * The people block of a report. crew: [{ id, handle, role, place: 'inside' | 'overwatch' | 'wheels' | 'standby' }] for
@@ -157,12 +163,17 @@ const scoreOf = (t) => t.ok.length + t.ok.filter((e) => e.kind === 'getaway' && 
  * Returns { standout, people[], standby, counts[] }: words from data/reportPeople.js, lines from the events.
  */
 export function peopleOf(events, { crew = [], standby = null, hurt = {}, grew = {} }) {
+  const tallies = new Map(crew.map((c) => [c.id, tallyFor(events, c.id)]));
+  const total = [...tallies.values()].reduce((n, t) => n + t.dealt, 0);
+  const most = Math.max(0, ...[...tallies.values()].map((t) => t.dealt));
   const rows = crew.map((c) => {
-    const t = tallyFor(events, c.id);
+    const t = tallies.get(c.id);
     const h = hurt[c.id] ?? null;
-    const score = scoreOf(t);
+    const topDealer = total > 0 && t.dealt === most;
+    const score = scoreOf(t) + (topDealer ? 1 : 0) + (topDealer && t.dealt * 2 >= total ? 1 : 0);
     const bad = t.miss.filter(costly);
-    const badnight = Boolean(h) || bad.length > score;
+    // Hurt is a bad night, unless they were hurt taking hits for a crewmate: then it is said, but not held against them (owner, 2026-11-29).
+    const badnight = (Boolean(h) && !t.coverHits) || bad.length > score;
     const word = badnight ? 'badnight' : score >= 2 && t.miss.length <= Math.floor(score / 3) ? 'sharp' : 'steady';
     // The line: what went wrong and what it cost, said plainly (owner, 2026-11-28); else their best moments.
     const hurtText = h ? (h.missing ? L.missing : L.hurt(h.severity, h.days)) : null;
@@ -173,15 +184,18 @@ export function peopleOf(events, { crew = [], standby = null, hurt = {}, grew = 
     } else {
       const best = [...t.ok].filter((e) => e.report ?? e.text).sort((a, b) => margin(b) - margin(a))[0];
       pieces = [
+        t.cover ? L.covered(t.cover, andList([...t.covered]) || 'the crew') : null,
         t.saves[0]?.report ?? (t.saves.length ? L.saved(t.saves[0].patient) : null),
         best?.report ?? best?.text,
         t.downs ? L.downs(t.downs) : null,
+        topDealer ? L.dealt(t.dealt, total) : null,
         !t.saves.length && !best && t.helps[0]?.text,
       ].filter(Boolean);
       if (!pieces.length && t.miss.length) pieces = [t.miss[0].report ?? t.miss[0].text].filter(Boolean);
       if (!pieces.length) pieces = [c.place === 'standby' ? L.calledIn : QUIET_LINES[c.place] ?? QUIET_LINES.inside];
     }
-    const short = badnight ? [firstSentence(pieces[0]), hurtText && pieces[0] !== hurtText ? hurtText : null].filter(Boolean).join(' ') : firstSentence(pieces[0]);
+    if (!badnight && hurtText) pieces.push(hurtText); // a hurt protector: the injury, said plainly
+    const short = !badnight && hurtText ? `${firstSentence(pieces[0])} ${hurtText}` : badnight ? [firstSentence(pieces[0]), hurtText && pieces[0] !== hurtText ? hurtText : null].filter(Boolean).join(' ') : firstSentence(pieces[0]);
     return { id: c.id, handle: c.handle, role: c.role ?? null, place: c.place, word, wordText: W[word], line: pieces.join(' '), short, grew: grew[c.id] ?? [],
       score, margin: t.ok.reduce((n, e) => n + margin(e), 0),
       count: { id: c.id, handle: c.handle, ok: t.ok.length + t.saves.length, miss: t.miss.length, dealt: t.dealt, took: t.took, downs: t.downs } };

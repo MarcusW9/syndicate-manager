@@ -21,6 +21,8 @@ export const QUIET_LINES = {
 /** Pieces of a line, filled from the run's events. */
 export const PEOPLE_LINES = {
   downs: (n) => `Put ${n === 1 ? 'one' : n} down in the fight.`,
+  dealt: (hp, total) => `Did ${hp} of the crew's ${total} damage.`,
+  covered: (hp, names) => `Took ${hp} meant for ${names}.`,
   saved: (who) => `Got ${who} out of trouble.`,
   hurt: (severity, days) => `Hurt: ${severity}, ${days} ${days === 1 ? 'day' : 'days'}.`,
   missing: 'Left behind; back in a week, badly hurt.',
