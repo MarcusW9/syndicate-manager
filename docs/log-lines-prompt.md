@@ -194,6 +194,10 @@ tong honest. Lantern Bay's fame is local: recognised at a food stall, claimed by
 TONGS: runners swear in at the founding room above the noodle shop, regardless of their hall, by drinking tea poured by the fixer, writing their own name in the tong's ledger before the crew and altar, and leaving an offering; the ceremony has no recitation, blood, numbers or ranks, sworn names remain after departure, and long-serving runners are remembered on the wall beside the altar (the Hall of Legends), with a crew member writing each name and Joss checking the spelling.
 TONE: gritty but human. Warmth, loyalty and dark humour are the baseline; darker
 moments arrive as events. All characters 18+. Entries 1–2 sentences, phone-readable.
+COPY: when the player must act, say what happened, what they can do and what it costs.
+For story, use a telling local detail or a character's reaction; don't explain the
+subtext afterwards. Joss talks like a partner, adds to what the screen says and gets
+plainer when things go wrong.
 Everything is invented: no real companies, triads, people or Hong Kong place names, and
 nothing from Shadowrun or Cyberpunk 2077.
 
@@ -233,13 +237,15 @@ RULES
    trouble arriving as events, not as the mood. Concrete things (a noodle stall, a wet
    stairwell, a broken lift) beat mood words. Dry is one flavour, not the only one: let
    the crew be funny, petty, kind, scared, smug. No exclamation marks. British spelling.
+   Don't follow a reaction or a quote with a sentence spelling out its meaning.
 3. Past tense, as a report of the day ("{who} found...", "Nobody showed."). The crew may
    speak: a short quote from {who} is welcome, about one line in four
    ("{who} says the dumplings alone were worth the trip.").
 4. Never name a crew member; use {who} and {other}. Never give anyone a gender through a slot
    (no he/she for {who}, {other} or {contact}: write around it, or use "they" sparingly).
 5. Nobody dies in a line. The worst a snag does is a scrape or a bruise. Fights only start in
-   a CALL line, which sets the scene and stops ("...and they're calling it in.").
+   a CALL line. Set the scene in plain language and make it clear that the crew is waiting
+   for the player's decision. Leave the options and their costs to the call-in screen.
 6. No magic. Superstition is fine (a shrine, an unlucky number), never confirmed.
 7. Everyone is an adult. No real brands, real people or real places outside the CONTEXT.
 8. Each line must work on any day it could land on, so don't say "finally" or "first" except

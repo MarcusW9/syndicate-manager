@@ -1,6 +1,23 @@
-# Writing new jobs and crises
+# Writing for Lantern Bay
 
-You don't need to write code. Write ideas in plain English using the templates below, paste them into a chat, and they'll be converted into game data, checked by the tests, and shipped. Rough notes are fine; anything you leave out gets filled in sensibly and flagged.
+## The agreed writing style
+
+**If the player has to act, make the choice clear. If they're reading for the story, give them something worth noticing.** Both should sound natural when read aloud.
+
+| Where the text appears | How to write it |
+| --- | --- |
+| Buttons, alerts, tutorials, planning and call-ins | Lead with what happened or what the player can do. Put the deadline, cost, risk or reason a choice is blocked beside that choice. Name the person affected when known. A short label is fine; a cryptic label with no explanation is not. |
+| Reports and stats | Say what happened, who it affected and what it cost, if known. Distinguish a choice the player paid for from something that went wrong. Keep useful game terms and numbers, but lead with what they mean in play; leave dice and breakdowns in the details. |
+| Joss | A warm, practical partner who says “we”, with the odd dry aside when there's room for it. They get plainer when things go wrong. Let Joss add something the screen doesn't already say. Don't follow a fact with a sentence that just explains it back to the player. Don't let them guess about facts they don't have. |
+| Job pitches, scenes, crew logs and street talk | Use a telling detail, a reaction or distinct dialogue instead of explaining the mood or telling the player what everyone knows. Keep the action and stakes clear even if motives stay uncertain. Let characters sound different from one another. |
+
+Use *Cyberpunk 2077* and *Shadowrun: Hong Kong* as references for human stories about work, loyalty and power, not as sources of names, lore, dialogue or slang. Use Lantern Bay's own places, people and habits. A damp room above a noodle shop can do more than a paragraph of backstory. Keep British spelling and write in short, phone-readable lines; not every line needs a joke or a flourish.
+
+**Before shipping copy:** Read the final screen, not just each string on its own. Check for repeated information, vague buttons, missing consequences and text that gets awkward with one or several people, long names, or an unknown value. Check that the copy describes the actual rule, including exceptions. See the [November 2026 copy audit](docs/audits/2026-11-29-player-copy.md) for examples.
+
+## Writing new jobs and crises
+
+You don't need to write code. Write ideas in plain English using the templates below, paste them into a chat, and they'll be converted into game data and checked by the tests. Rough notes are fine; anything you leave out gets filled in sensibly and flagged.
 
 To skip the conversion entirely, use `docs/new-job-prompt.md` in any chat: it writes a whole job in the game's own format, ready to add in a session with `/add-job` (Sonnet is enough). For the lines a crew sends home while away (expeditions, hands-off jobs), use `docs/log-lines-prompt.md`.
 
