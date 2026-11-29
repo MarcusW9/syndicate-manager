@@ -40,7 +40,8 @@ import { CAST } from '../data/cast.js';
 import { DISTRICTS } from '../data/districts.js';
 import { NAMES } from '../config/names.js';
 import { moveCash, money } from './money.js';
-import { summariseRun, reportEvent, REPORT_LOGS_KEPT } from './report.js';
+import { summariseRun, reportEvent, peopleOf, REPORT_LOGS_KEPT } from './report.js';
+import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { intelFor } from './sidetasks.js';
 import { afterJob, noteInjury, spendSecondWind, earnedOf } from './earned.js';
 import { overwatchKit, seriousGuard, patchBonus } from './gear.js';
@@ -1180,7 +1181,7 @@ function finish(state) {
   // a skill ready (core/levelup.js; replaced Joss's offers, 2026-11-20).
   const sniper = am.overwatch && survivors.find((o) => o.id === am.overwatch.id);
   if (sniper) noteOverwatchJob(sniper, am.overwatch.kit);
-  checkLevelUps(state);
+  const levelled = checkLevelUps(state) ?? [];
 
   // Clinic Hands (earned): once a job, gets a lightly hurt crewmate back a day sooner.
   const patched = [];
@@ -1267,6 +1268,25 @@ function finish(state) {
   ];
   const id = `report-${state.day}-${state.rngCounter}`;
   const events = am.events ?? [];
+  // The people block (owner's pick B, 2026-11-28; core/report.js peopleOf): a line and a word for everyone who came home.
+  const placeOf = (op) => (op.id === am.overwatch?.id ? 'overwatch' : op.id === am.wheels ? 'wheels' : op.id === am.standby?.id ? 'standby' : 'inside');
+  const acted = (op) => events.some((e) => e.actor?.id === op.id || e.actor === op.id || (e.lines ?? []).some((l) => l.actor === op.id || l.actor?.id === op.id));
+  const waited = survivors.find((op) => placeOf(op) === 'standby' && !am.standby?.joined && !acted(op)) ?? null;
+  const hurtHere = {};
+  for (const op of survivors) {
+    const missing = (am.missing ?? []).some((m) => m.id === op.id);
+    const hit = missing || events.some((e) => e.injury?.id === op.id || (e.hurt ?? []).some((h) => h.id === op.id));
+    if (hit && (missing || op.condition.injury !== 'healthy')) hurtHere[op.id] = { severity: op.condition.injury, days: op.condition.injuryDays, missing };
+  }
+  const grew = {};
+  const statWord = (st) => st[0].toUpperCase() + st.slice(1);
+  for (const g of growthEvents) (grew[g.opId] ??= []).push({ text: `${statWord(g.stat)} ${g.from}→${g.to}` });
+  for (const op of graduatedOps) (grew[op.id] ??= []).push({ text: 'Not a rookie any more' });
+  for (const op of promotedOps) (grew[op.id] ??= []).push({ text: 'A veteran now' });
+  for (const op of levelled) if (survivors.some((o) => o.id === op.id)) (grew[op.id] ??= []).push({ text: 'Ready to learn something new' });
+  const earnedBefore = new Map(survivors.map((op) => [op.id, new Set(op.earned ?? [])]));
+  const people = survivors.length ? peopleOf(events, { hurt: hurtHere, grew, standby: waited ? { id: waited.id, handle: waited.handle } : null,
+    crew: survivors.filter((op) => op !== waited).map((op) => ({ id: op.id, handle: op.handle, role: op.role, place: placeOf(op) })) }) : null;
   state.inbox.unshift({
     id, type: 'report', day: state.day, subject,
     body: [...steps, ...results.map((o) => o.text)].join(' '),
@@ -1282,6 +1302,7 @@ function finish(state) {
       events: events.map(reportEvent), summary: summariseRun(events, { id, outcome, deaths: deaths.length }),
       // The dead, for the wall panel that opens the report (owner's pick A, 2026-11-28, docs/mockups/2026-11-28-death-report.html).
       ...(fallen.length ? { fallen } : {}),
+      ...(people ? { people } : {}),
       // Hands-off runs name their orders (the report plays out on first open); a live run says how it was called.
       orders: am.callIn === 'never' || !am.callIn ? am.orders ?? null : null, callIn: am.callIn ?? null, liveOrders: am.callIn && am.callIn !== 'never' ? am.orders ?? null : null,
     },
@@ -1293,6 +1314,17 @@ function finish(state) {
   // Everyone on the job counts towards traits, outside too; incidents and saves count for less
   // than a crisis roll (core/earned.js weightOf, retuned 2026-10-27).
   afterJob(state, { events, district: tpl.district, clientId: am.clientId, outcome, crewIds: onJob(state, am).map((o) => o.id), jobId: tpl.id });
+  // Traits and partners come out of afterJob: they go on the people block's cards too.
+  for (const row of people?.people ?? []) {
+    const op = state.crew.find((o) => o.id === row.id);
+    const before = earnedBefore.get(row.id) ?? new Set();
+    for (const e of (op?.earned ?? []).filter((x) => !before.has(x))) {
+      const def = EARNED_TRAITS[e.id];
+      if (!def) continue;
+      const partner = e.partner ? state.crew.find((o) => o.id === e.partner)?.handle : null;
+      row.grew.push(e.id === 'crew_anchor' && partner ? { text: `Partners with ${partner}` } : { text: def.name, ...(def.setback ? { bad: true } : {}) });
+    }
+  }
 }
 
 export function closeMission(prev) {

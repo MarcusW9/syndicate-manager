@@ -62,6 +62,7 @@ export function onClick(e) {
     case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
     case 'feed-go': V.feedSlide = Number(id); V.feedPaused = true; break; // the dispatcher's feed: a dot picks a slide and holds it
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
+    case 'report-page': V.reportPage = Number(id) === 1 ? 1 : 0; break; // a report's two pages, The crew and The numbers (2026-11-29)
     case 'desk-news-all': V.deskAllNews = !V.deskAllNews; break;
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
@@ -121,6 +122,7 @@ export function onClick(e) {
       if (sideBySide) V.scrollDue = null;
       V.screen = homeOf('message');
       V.openMessageId = id;
+      V.reportPage = 0;
       const msg = state.inbox.find((m) => m.id === id);
       // A hands-off report you haven't read plays out once: you didn't watch that job.
       if (msg?.type === 'report' && !msg.read && msg.timeline?.orders) V.playReportId = id;
@@ -133,6 +135,7 @@ export function onClick(e) {
       const m = shown[shown.findIndex((x) => x.id === V.openMessageId) + Number(id)];
       if (!m) return;
       V.openMessageId = m.id;
+      V.reportPage = 0;
       V.scrollDue = null;
       if (m.type === 'report' && !m.read && m.timeline?.orders) V.playReportId = m.id;
       if (!m.read) return setState(markRead(state, m.id));

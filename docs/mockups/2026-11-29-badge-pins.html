@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badge pins: three styles</title>
+<!-- Mockup, 2026-11-29 (owner: "designs for the badges / pins ... high fidelity", with a post-match scoreboard as inspiration for the
+     finish only). Three pin styles drawn from Lantern Bay itself: neon enamel (the street signs), mahjong tiles (the parlours),
+     chop seals (the tong's book). Every pin is generated SVG from the same eight icons. Pictures only; nothing in src/. -->
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0a0c0f; --panel:#12151b; --panel-2:#161a21; --line:#2a303b; --text:#e9ecf1; --muted:#8a93a6; --accent-2:#3de8d8; --warn:#f2d541; --danger:#ff4a4a; --display:'Rajdhani','Arial Narrow',sans-serif; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; background:var(--bg) linear-gradient(rgba(61,232,216,.025) 1px, transparent 1px) 0 0/32px 32px; color:var(--text); font:15px/1.45 system-ui, sans-serif; padding:20px max(4vw,14px) 40px; }
+  h1 { font:700 1.5rem var(--display); letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px; }
+  h2 { font:700 1.1rem var(--display); letter-spacing:.06em; text-transform:uppercase; margin:0 0 2px; }
+  .lead { color:var(--muted); margin:0 0 18px; max-width:84ch; }
+  .note { color:var(--muted); font-size:.86rem; margin:6px 0 14px; max-width:84ch; }
+  .tag { display:inline-block; font:700 .7rem var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); border:1px solid var(--accent-2); padding:1px 6px; margin-bottom:4px; }
+  .panel { background:linear-gradient(var(--panel-2), var(--panel)); border:1px solid var(--line); clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); padding:16px; margin:0 0 22px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px 10px; align-items:flex-end; }
+  .pin { display:grid; justify-items:center; gap:4px; width:92px; text-align:center; }
+  .pin span { font:700 .64rem/1.15 var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .pin.crest { width:132px; } .pin.crest span { color:var(--warn); }
+  .pin svg { display:block; overflow:visible; }
+
+  /* the switcher for the scoreboard demo */
+  .seg { display:flex; gap:0; border:1px solid var(--line); width:max-content; max-width:100%; margin:0 0 12px; }
+  .seg button { min-height:44px; padding:0 14px; background:none; border:0; color:var(--muted); font:700 .76rem var(--display); letter-spacing:.12em; text-transform:uppercase; cursor:pointer; }
+  .seg button[aria-pressed="true"] { color:#0a0c0f; background:var(--accent-2); }
+
+  /* scoreboard */
+  .board { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr); gap:14px; align-items:start; }
+  @media (max-width:820px) { .board { grid-template-columns:minmax(0,1fr); } }
+  .sb { border:1px solid var(--line); background:#0f1217; }
+  .sbh, .sbr { display:grid; grid-template-columns:minmax(0,1fr) 44px 44px 40px 78px; align-items:center; gap:4px; padding:0 10px; }
+  .sbh { min-height:34px; font:700 .62rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line); }
+  .sbh span, .sbr .n { text-align:right; }
+  .sbr { min-height:64px; border-bottom:1px solid rgba(42,48,59,.6); cursor:pointer; }
+  .sbr:last-child { border-bottom:0; }
+  .sbr.on { background:linear-gradient(90deg, rgba(242,213,65,.13), transparent 75%); box-shadow:inset 3px 0 0 var(--warn); }
+  .sbr.sel { outline:1px solid var(--accent-2); outline-offset:-1px; }
+  .who { display:flex; gap:9px; align-items:center; }
+  .face { flex:none; width:40px; height:40px; display:grid; place-items:center; font:700 1rem var(--display); background:#2b3340; border:2px solid var(--line); }
+  .sbr.on .face { border-color:var(--warn); }
+  .nm { font:700 .95rem/1.1 var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .mini { display:flex; gap:3px; margin-top:4px; }
+  .n { font:700 1rem var(--display); font-variant-numeric:tabular-nums; }
+  .n.lead { color:var(--accent-2); }
+  .end { display:flex; justify-content:flex-end; }
+
+  /* the explain panel (a tap opens it; no hover) */
+  .explain { border:1px solid rgba(61,232,216,.45); background:linear-gradient(#141a21, #0f1318); clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+  .exh { display:flex; gap:10px; align-items:center; padding:12px; border-bottom:1px solid var(--line); }
+  .exh .nm { font-size:1.15rem; }
+  .exh small { display:block; color:var(--muted); font:600 .66rem var(--display); letter-spacing:.12em; text-transform:uppercase; }
+  .exr { display:grid; grid-template-columns:64px minmax(0,1fr); gap:12px; align-items:center; padding:10px 12px; border-bottom:1px solid rgba(42,48,59,.6); }
+  .exr:last-child { border-bottom:0; }
+  .exr > svg { justify-self:center; } /* glyphs of different sizes share one centre line */
+  .exr.best { background:linear-gradient(90deg, rgba(61,232,216,.10), transparent); }
+  .exr b { font:700 .82rem var(--display); letter-spacing:.1em; text-transform:uppercase; display:block; }
+  .exr p { margin:2px 0 0; font-size:.88rem; }
+  .exr .hl { color:var(--warn); font-weight:600; }
+  .exr .tick { font:700 .62rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--accent-2); margin-top:3px; display:block; }
+  .hint { font:600 .64rem var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 0; }
+  table.k { border-collapse:collapse; font-size:.86rem; width:100%; max-width:900px; }
+  table.k td, table.k th { text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid rgba(42,48,59,.6); vertical-align:top; }
+  table.k th { font:700 .64rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  @media (prefers-reduced-motion: no-preference) { .glow { animation:breathe 3.2s ease-in-out infinite; } @keyframes breathe { 50% { opacity:.55; } } }
+</style>
+</head>
+<body>
+<h1>Badge pins</h1>
+<p class="lead">Owner, 2026-11-29: high-fidelity badges and pins, with a post-match scoreboard for the level of finish. Three styles, each from Lantern Bay rather than from any other game: <b>neon enamel</b> (the district's signs), <b>mahjong tiles</b> (the parlours), <b>chop seals</b> (the tong's book). All eight badges plus the Standout as a larger crest. Lower down, the pins on a crew scoreboard with the panel a tap opens. Names and icons are drafts.</p>
+
+<div id="styles"></div>
+
+<p class="tag">In place</p>
+<h2>The scoreboard, and what a tap explains</h2>
+<p class="note">Tap a runner's row (or one of their pins): the panel lists each pin they won and why, in the run's own numbers. Where a pin is also their career best, it says so; that is our answer to "better than 91% of players": we compare a runner with themselves and the crew, never with other players.</p>
+<div class="seg" role="group" aria-label="Pin style">
+  <button data-style="neon" aria-pressed="true">Neon enamel</button><button data-style="tile" aria-pressed="false">Mahjong tile</button><button data-style="seal" aria-pressed="false">Chop seal</button>
+</div>
+<div class="board">
+  <div class="sb" id="sb"></div>
+  <div class="explain" id="ex"></div>
+</div>
+<p class="hint">Tap a row to see that runner's pins</p>
+
+<p class="tag" style="margin-top:26px">The badges</p>
+<table class="k">
+  <tr><th>Pin</th><th>Goes to</th><th>Colour</th></tr>
+  <tr><td>Standout (crest)</td><td>The job's MVP: the most points, never a bad night</td><td>Gold</td></tr>
+  <tr><td>Heavy hitter</td><td>Most damage dealt</td><td>Signal red</td></tr>
+  <tr><td>Took the most</td><td>Most damage taken</td><td>Orange</td></tr>
+  <tr><td>Shield</td><td>Most damage taken for a crewmate</td><td>Cyan</td></tr>
+  <tr><td>Finisher</td><td>Most enemies put down</td><td>Violet</td></tr>
+  <tr><td>Lifeline</td><td>Pulled someone out, patched, stabilised or carried them</td><td>Green</td></tr>
+  <tr><td>Clean hands</td><td>Three or more rolls, none missed</td><td>Silver</td></tr>
+  <tr><td>Lost them</td><td>The driver who shook a tail</td><td>Sodium yellow</td></tr>
+</table>
+
+<script>
+{
+  const ICON = {
+    star: '<path d="M12 2.5l2.8 6.2 6.7.6-5.1 4.5 1.5 6.6L12 17l-5.9 3.4 1.5-6.6-5.1-4.5 6.7-.6z" fill="currentColor"/>',
+    hit: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5M5.3 5.3l3.2 3.2M15.5 15.5l3.2 3.2M18.7 5.3l-3.2 3.2M8.5 15.5l-3.2 3.2"/></g><circle cx="12" cy="12" r="2.6" fill="currentColor"/>',
+    plate: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12l-4 4H4z"/><path d="M10 4l2 5-3 3 3 4"/></g>',
+    shield: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l8 3v5.8c0 5-3.4 8.8-8 10.7-4.6-1.9-8-5.7-8-10.7V5.5z"/><path d="M12 7v10"/></g>',
+    cross: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/></g>',
+    life: '<path d="M2 12.5h5l2.2-5.5 4.2 10.5 2.2-5h6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    hand: '<path d="M6.5 12.5l3.7 3.7 7.3-8.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+    road: '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h11l6.5-6L14 6H3"/><path d="M7 12h8"/></g>',
+  };
+  const BADGES = [
+    { id: 'standout', name: 'Standout', icon: 'star', c: '#f2d541', crest: true },
+    { id: 'hitter', name: 'Heavy hitter', icon: 'hit', c: '#ff3d5f' },
+    { id: 'most', name: 'Took the most', icon: 'plate', c: '#ff8a4c' },
+    { id: 'shield', name: 'Shield', icon: 'shield', c: '#3de8d8' },
+    { id: 'finisher', name: 'Finisher', icon: 'cross', c: '#b48cff' },
+    { id: 'lifeline', name: 'Lifeline', icon: 'life', c: '#5ee08a' },
+    { id: 'clean', name: 'Clean hands', icon: 'hand', c: '#cfd6e4' },
+    { id: 'lost', name: 'Lost them', icon: 'road', c: '#f2a13d' },
+  ];
+  const byId = Object.fromEntries(BADGES.map((b) => [b.id, b]));
+  let uid = 0;
+
+  // Neon enamel: a cut-corner plate with a brushed-steel rim, dark enamel, the sign's glow behind a lit line icon.
+  function neon(b, s = 64) {
+    const k = `n${uid++}`, crest = b.crest;
+    const shape = crest ? 'M50 3 L88 18 L97 50 L88 82 L50 97 L12 82 L3 50 L12 18 Z' : 'M18 4 H82 L96 18 V70 L50 96 L4 70 V18 Z';
+    const inner = crest ? 'M50 12 L81 24 L88 50 L81 76 L50 88 L19 76 L12 50 L19 24 Z' : 'M21 12 H79 L88 21 V66 L50 87 L12 66 V21 Z';
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-label="${b.name}">
+      <defs>
+        <linearGradient id="${k}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".35" stop-color="#8c96a8"/><stop offset=".55" stop-color="#4a5262"/><stop offset="1" stop-color="#c8cfdb"/></linearGradient>
+        <radialGradient id="${k}e" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="${b.c}" stop-opacity=".42"/><stop offset=".55" stop-color="#121822"/><stop offset="1" stop-color="#090c11"/></radialGradient>
+        <linearGradient id="${k}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <filter id="${k}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${crest ? 3.2 : 2.4}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="${shape}" fill="#05070a" transform="translate(0 3)" opacity=".7"/>
+      <path d="${shape}" fill="url(#${k}r)"/>
+      <path d="${inner}" fill="url(#${k}e)" stroke="${b.c}" stroke-opacity=".55" stroke-width="1.2"/>
+      ${crest ? `<path d="M50 18 L76 28 L82 50 L76 72 L50 82 L24 72 L18 50 L24 28 Z" fill="none" stroke="${b.c}" stroke-opacity=".35" stroke-dasharray="2 3"/>` : ''}
+      <g filter="url(#${k}g)" color="${b.c}" transform="translate(${crest ? 26 : 29} ${crest ? 26 : 25}) scale(${crest ? 2 : 1.75})">${ICON[b.icon]}</g>
+      <path d="${inner}" fill="url(#${k}s)"/>
+      ${crest ? `<path d="M30 92 L50 99 L70 92" fill="none" stroke="${b.c}" stroke-width="2" class="glow"/>` : ''}
+    </svg>`;
+  }
+
+  // Mahjong tile: an ivory tile on a coloured back (the tile's depth), the icon carved and inked, a pip of colour at the top.
+  function tile(b, s = 64) {
+    const k = `t${uid++}`, crest = b.crest;
+    const w = crest ? 66 : 58, h = crest ? 86 : 78, x = (100 - w) / 2, y = (100 - h) / 2 - 3;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-label="${b.name}">
+      <defs>
+        <linearGradient id="${k}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8ef"/><stop offset=".6" stop-color="#e9e2cf"/><stop offset="1" stop-color="#cfc6ae"/></linearGradient>
+        <linearGradient id="${k}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.c}"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient>
+        <filter id="${k}c"><feOffset dy="1" in="SourceAlpha" result="o"/><feGaussianBlur in="o" stdDeviation=".6" result="bl"/><feComposite in="SourceGraphic" in2="bl" operator="over"/></filter>
+      </defs>
+      <rect x="${x + 2}" y="${y + 9}" width="${w}" height="${h}" rx="7" fill="#000" opacity=".55"/>
+      <rect x="${x}" y="${y + 6}" width="${w}" height="${h}" rx="7" fill="url(#${k}b)"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="url(#${k}f)"/>
+      <rect x="${x + 3.5}" y="${y + 3.5}" width="${w - 7}" height="${h - 7}" rx="4.5" fill="none" stroke="#b9ae91" stroke-width="1"/>
+      ${crest ? `<rect x="${x + 7}" y="${y + 7}" width="${w - 14}" height="${h - 14}" rx="3" fill="none" stroke="${b.c}" stroke-width="1.6"/>` : ''}
+      <circle cx="50" cy="${y + 11}" r="3" fill="${b.c}" stroke="#7a6f55" stroke-width=".6"/>
+      <g color="#1a1d22" filter="url(#${k}c)" transform="translate(${50 - 12 * (crest ? 1.7 : 1.45)} ${y + h / 2 - 12 * (crest ? 1.7 : 1.45) + 4}) scale(${crest ? 1.7 : 1.45})"><g color="${b.id === 'clean' ? '#3b4250' : b.id === 'standout' ? '#b8860b' : b.c}" style="filter:brightness(.78) saturate(1.3)">${ICON[b.icon]}</g></g>
+      <rect x="${x}" y="${y}" width="${w}" height="${h * .45}" rx="7" fill="#fff" opacity=".18"/>
+    </svg>`;
+  }
+
+  // Chop seal: a square of ink stamped on paper, the icon left in paper colour, the edge broken like a real stamp.
+  function seal(b, s = 64) {
+    const k = `s${uid++}`, crest = b.crest;
+    const r = crest ? 0 : (b.id.length % 3) - 1.2; // each seal sits a little crooked, as stamped
+    const ink = b.id === 'clean' ? '#5b6577' : b.id === 'standout' ? '#d9262f' : b.c;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-label="${b.name}">
+      <defs>
+        <filter id="${k}d" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="${uid}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+      </defs>
+      <g transform="rotate(${r} 50 50)" filter="url(#${k}d)">
+        ${crest
+          ? `<circle cx="50" cy="50" r="44" fill="${ink}"/><circle cx="50" cy="50" r="37" fill="none" stroke="#f1e8d6" stroke-width="2.2"/>`
+          : `<rect x="12" y="12" width="76" height="76" fill="${ink}"/><rect x="18.5" y="18.5" width="63" height="63" fill="none" stroke="#f1e8d6" stroke-width="2"/>`}
+        <g color="#f1e8d6" transform="translate(${50 - 12 * (crest ? 2 : 1.7)} ${50 - 12 * (crest ? 2 : 1.7)}) scale(${crest ? 2 : 1.7})">${ICON[b.icon]}</g>
+      </g>
+    </svg>`;
+  }
+  const DRAW = { neon, tile, seal };
+  const STYLE_INFO = {
+    neon: ['Neon enamel', 'A metal pin with dark enamel and a lit line icon, like the signs over the market. The Standout is a larger crest with a breathing glow. Reads best on our dark panels and keeps the street-terminal look; the most "game" of the three.'],
+    tile: ['Mahjong tile', 'Ivory tiles on a coloured back, the icon carved and inked, a pip of the badge colour at the top. Light objects on a dark screen: they pop hardest and are the most Lantern Bay. Rounded corners, but as objects, not UI panels.'],
+    seal: ['Chop seal', 'A red-ink seal for the Standout, a square chop in each badge colour for the rest, the edge broken like a real stamp and each set a little crooked. Feels like the tong stamping its book: quiet, unusual, and the best fit for a career tally later.'],
+  };
+
+  document.getElementById('styles').innerHTML = Object.entries(DRAW).map(([id, f], i) => `
+    <span class="tag">Style ${i + 1}</span><h2>${STYLE_INFO[id][0]}</h2><p class="note">${STYLE_INFO[id][1]}</p>
+    <div class="panel"><div class="row">${BADGES.map((b) => `<div class="pin ${b.crest ? 'crest' : ''}">${f(b, b.crest ? 112 : 72)}<span>${b.name}</span></div>`).join('')}</div></div>`).join('');
+
+  const CREW = [
+    { id: 'jax', h: 'Jax', role: 'Muscle', dealt: 51, took: 63, down: 2, pins: ['hitter', 'shield', 'most'], star: true },
+    { id: 'drizzle', h: 'Drizzle', role: 'Overwatch', dealt: 24, took: 0, down: 3, pins: ['finisher'] },
+    { id: 'stitch', h: 'Stitch', role: 'Medic', dealt: 6, took: 4, down: 0, pins: ['lifeline', 'clean'] },
+    { id: 'wheels', h: 'Wheels', role: 'Wheels', dealt: 0, took: 0, down: 0, pins: ['lost'] },
+    { id: 'static', h: 'Static', role: 'Tech', dealt: 6, took: 20, down: 0, pins: [] },
+  ];
+  const WHY = {
+    standout: ['The job turned on Jax most: 7 points, more than anyone.', 'Third Standout this season'],
+    hitter: ['Did <span class="hl">51</span> of the crew\'s 87 damage (<span class="hl">59%</span>).', 'Most Jax has done in one job'],
+    shield: ['Took <span class="hl">41</span> meant for Stitch.', null],
+    most: ['Took <span class="hl">63</span> in all: the most on the crew.', null],
+    finisher: ['Put <span class="hl">3</span> down from the roof.', 'Most on the crew this month'],
+    lifeline: ['Got Static back on their feet when they went down.', null],
+    clean: ['<span class="hl">3</span> rolls, none missed.', null],
+    lost: ['Shook the tail at the flyover.', null],
+  };
+  let style = 'neon', sel = 'jax';
+  const lead = (k) => Math.max(...CREW.map((c) => c[k]));
+  function render() {
+    const f = DRAW[style];
+    document.getElementById('sb').innerHTML = `<div class="sbh"><span style="text-align:left">Crew</span><span>Dealt</span><span>Took</span><span>Down</span><span></span></div>` +
+      CREW.map((c) => `<div class="sbr ${c.star ? 'on' : ''} ${c.id === sel ? 'sel' : ''}" data-id="${c.id}" role="button" tabindex="0" aria-label="${c.h}'s pins">
+        <div class="who"><div class="face">${c.h[0]}</div><div><div class="nm">${c.h}</div><div class="mini">${c.pins.map((p) => f(byId[p], 24)).join('')}</div></div></div>
+        ${['dealt', 'took', 'down'].map((k) => `<span class="n ${c[k] && c[k] === lead(k) ? 'lead' : ''}">${c[k] || '·'}</span>`).join('')}
+        <div class="end">${c.star ? f(byId.standout, 56) : ''}</div></div>`).join('');
+    const c = CREW.find((x) => x.id === sel);
+    const list = [...(c.star ? ['standout'] : []), ...c.pins];
+    document.getElementById('ex').innerHTML = `<div class="exh"><div class="face">${c.h[0]}</div><div><div class="nm">${c.h}</div><small>${c.role} · ${list.length ? `${list.length} pin${list.length > 1 ? 's' : ''} this job` : 'no pins this job'}</small></div></div>` +
+      (list.length ? list.map((p) => `<div class="exr ${WHY[p][1] ? 'best' : ''}">${f(byId[p], p === 'standout' ? 60 : 52)}<div><b style="color:${byId[p].c}">${byId[p].name}</b><p>${WHY[p][0]}</p>${WHY[p][1] ? `<span class="tick">✓ ${WHY[p][1]}</span>` : ''}</div></div>`).join('')
+        : `<div class="exr"><div></div><div><p class="muted">A bad night: caught in the open, hurt for 6 days. No pins; the report's card says what happened.</p></div></div>`);
+  }
+  document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; style = b.dataset.style; document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(); });
+  const pick = (e) => { const r = e.target.closest('.sbr'); if (r) { sel = r.dataset.id; render(); } };
+  document.getElementById('sb').addEventListener('click', pick);
+  document.getElementById('sb').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  render();
+}
+</script>
+</body>
+</html>
