@@ -131,11 +131,12 @@ export function tallyFor(events, id) {
       if ((e.hurt ?? []).some((h) => h.id === id)) t.hurt = true;
       for (const l of e.lines ?? []) {
         const by = actorOf(l);
+        const hp = l.hpDamage ?? l.damage ?? 0; // engine 2 keeps HP beside its old units (core/runfight.js feedLine)
         if (by === id) {
-          t.dealt += l.damage ?? 0;
+          t.dealt += hp;
           if (l.dropped) t.downs += 1;
-          if (['stabilise', 'patch', 'carry'].includes(l.kind) && l.success !== false) t.helps.push(l);
-        } else if (!by && l.targetId === id && l.damage > 0) t.took += l.damage;
+          if (['stabilise', 'patch', 'carry'].includes(l.rule ?? l.kind) && l.success !== false) t.helps.push(l);
+        } else if (!by && l.targetId === id && hp > 0) t.took += hp;
       }
       continue;
     }
@@ -177,6 +178,7 @@ export function peopleOf(events, { crew = [], standby = null, hurt = {}, grew = 
         t.downs ? L.downs(t.downs) : null,
         !t.saves.length && !best && t.helps[0]?.text,
       ].filter(Boolean);
+      if (!pieces.length && t.miss.length) pieces = [t.miss[0].report ?? t.miss[0].text].filter(Boolean);
       if (!pieces.length) pieces = [c.place === 'standby' ? L.calledIn : QUIET_LINES[c.place] ?? QUIET_LINES.inside];
     }
     const short = badnight ? [firstSentence(pieces[0]), hurtText && pieces[0] !== hurtText ? hurtText : null].filter(Boolean).join(' ') : firstSentence(pieces[0]);

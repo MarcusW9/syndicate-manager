@@ -80,3 +80,19 @@ test('played jobs: every report from finish() has a card for everyone who came h
     }
   }
 });
+
+test('a miss that cost nothing is said, never "nothing went wrong" (2026-11-29)', () => {
+  const p = peopleOf([roll('a', false)], { crew: crew('a') });
+  assert.equal(p.people[0].word, 'steady');
+  assert.match(p.people[0].line, /a fumbled it\./);
+});
+
+test('an engine-2 fight line counts its HP, and a patch counts as help', () => {
+  const events = [{ kind: 'battle', phase: 'round', lines: [
+    { kind: 'hit', rule: 'attack', actor: { id: 'a', handle: 'a' }, damage: 2, hpDamage: 18, dropped: false },
+    { kind: 'medic', rule: 'patch', actor: { id: 'a', handle: 'a' }, success: true, text: 'a patches b up.' },
+    { kind: 'hit', rule: 'shot', actor: null, targetId: 'a', damage: 1, hpDamage: 9 },
+  ] }];
+  const t = tallyFor(events, 'a');
+  assert.deepEqual([t.dealt, t.took, t.helps.length], [18, 9, 1]);
+});
