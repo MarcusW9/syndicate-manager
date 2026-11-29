@@ -23,6 +23,21 @@ A street terminal in a wet neon city, after Cyberpunk 2077's interface and Citiz
 
 ---
 
+## Scenes: atmosphere over flat planes (since 2026-11-29)
+
+Scene pictures (Glass Heights on its district page and in Today's feed, the great halls on City › Tongs; the other districts next) keep flat planes and hard light underneath and add atmosphere on top. Code: `ui/heightsArt.js`, `ui/greatHallArt.js`. Both are 720 × 360.
+
+- **Warm against cold.** The low sky glows with the city's own warm haze; the glass and neon stay in the scene's cold light. Clouds with lit undersides, a few light pillars rising only from real crowns, faint searchlights, traffic with tail-light streaks in the distance.
+- **Depth in rows.** Four rows of distant city as dark silhouettes with glowing haze between them (domes, arches, shards and spires among the flat roofs), then a middle row, then the front row. Each row further back is paler and closer to the haze.
+- **Windows on a grid.** One window size and one grid per building; lights sit on the grid, mostly singles with the odd short run along a floor. Never random splatter, never long dotted lines.
+- **Buildings, not drawings.** No outlines. A shadow that fades across the face, a rim of light that falls off on the lit side, a soft glow along the roofline, faint floor slabs and mullions, a mechanical floor every few storeys, sky reflection at the top fading to a dark base, one diagonal sheen. Shapes vary: shard, curve, cylinder, taper, cantilever, twin shafts, setbacks.
+- **Scale.** People are tiny next to the towers; street-level buildings (lobbies, Venn House) are small. Logos sit on towers in the back rows, not in the viewer's face.
+- **Wet ground.** The city is mirrored in the street or plaza (a mirrored copy, blurred, faded), with streaks under lamps and ripples.
+- **Finish.** Bloom on neon, light spill from signs, a soft-light grade, faint grain, a vignette.
+- **Cost.** Glass Heights takes about 1.2 s to draw on a phone at a sixth of desktop speed (the great hall about 0.2 s); both are cached strings. Baking the district pictures to images at build time is the planned fix (design log, 2026-11-29).
+
+---
+
 ## UI skin ("street terminal")
 
 Moved to [`docs/UI-SKIN.md`](docs/UI-SKIN.md) (2026-11-13): tokens, type, panels, and the look of each screen and drawn element. Read that file before any UI work or mock-up; add new UI skin notes there.
