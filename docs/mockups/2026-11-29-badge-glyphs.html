@@ -55,6 +55,7 @@
   .exh small { display:block; color:var(--muted); font:600 .66rem var(--display); letter-spacing:.12em; text-transform:uppercase; }
   .exr { display:grid; grid-template-columns:64px minmax(0,1fr); gap:12px; align-items:center; padding:10px 12px; border-bottom:1px solid rgba(42,48,59,.6); }
   .exr:last-child { border-bottom:0; }
+  .exr > svg { justify-self:center; } /* glyphs of different sizes share one centre line */
   .exr.best { background:linear-gradient(90deg, rgba(61,232,216,.10), transparent); }
   .exr b { font:700 .82rem var(--display); letter-spacing:.1em; text-transform:uppercase; display:block; }
   .exr p { margin:2px 0 0; font-size:.88rem; }
@@ -102,7 +103,7 @@
 {
   // Richer glyphs (48 grid): with no plate behind them, the drawing itself carries the shape.
   const ICON = {
-    star: '<path d="M24 3l5 11.5 12.5 1.2-9.5 8.3 2.9 12.3L24 30l-10.9 6.3L16 24 6.5 15.7 19 14.5z" class="f"/><path d="M24 39v6M10 41l3-4M38 41l-3-4" class="s"/><path d="M24 10.5l2.4 5.5 6 .6-4.6 4 1.4 5.9L24 23.4l-5.2 3.1 1.4-5.9-4.6-4 6-.6z" class="cut"/>',
+    star: '<path d="M24 3l5 11.5 12.5 1.2-9.5 8.3 2.9 12.3L24 30l-10.9 6.3L16 24 6.5 15.7 19 14.5z" class="f"/><path d="M24 39v6M7.6 43.4l2.8-3.6M40.4 43.4l-2.8-3.6" class="s"/><path d="M24 10.5l2.4 5.5 6 .6-4.6 4 1.4 5.9L24 23.4l-5.2 3.1 1.4-5.9-4.6-4 6-.6z" class="cut"/>',
     hit: '<path d="M24 4l3.2 12.6L38 9l-6 11.6 12.6 3.4L32 28.2 38.5 40 27 33.6 24 45l-3-11.4L9.5 40 16 28.2 3.4 24 16 20.6 10 9l10.8 7.6z" class="f"/><circle cx="24" cy="24" r="5" class="cut"/>',
     plate: '<path d="M8 6h32v24l-8 12H8z" class="f"/><path d="M22 6l3 9-5 5 6 7-3 6 2 9" class="cutl"/><path d="M12 12h6M12 18h4" class="cutl"/>',
     shield: '<path d="M24 3l18 6.5v12C42 33 34.5 41.5 24 45 13.5 41.5 6 33 6 21.5v-12z" class="f"/><path d="M24 10l11 4v7.5c0 7.3-4.6 12.8-11 15.2" class="cutl"/><path d="M24 10v26.7" class="cutl"/><path d="M13 16l5-2M13 22h5" class="cutl"/>',
