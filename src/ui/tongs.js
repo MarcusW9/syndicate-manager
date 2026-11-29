@@ -14,8 +14,9 @@ import { money } from '../core/money.js';
 import { TONG_RANKS } from '../data/tong.js';
 import { NAMES } from '../config/names.js';
 import { tongNameOf } from '../core/tongname.js';
-import { seal, assignSeals, SEAL_COLOUR } from './seal.js';
-import { BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, SLATE_MARK, SLATE_TAG, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
+import { seal, assignSeals, sealLetters, SEAL_COLOUR } from './seal.js';
+import { greatHallScene } from './greatHallArt.js';
+import { BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SLATE_TAG, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tierName = (id) => TONG_RANKS.find((r) => r.id === id)?.name ?? id;
@@ -191,6 +192,13 @@ function watchBlock(state, t) {
     : `<p class="small muted">${esc(WATCH_TEXT.none)}</p>`;
 }
 
+/** A City or Harbour tong's hall, drawn in its seal colour with its seal over the street; nothing for smaller houses. */
+export function greatHallBlock(t, tier) {
+  if (!GREAT_HALL.tiers.includes(tier)) return '';
+  const art = greatHallScene({ id: t.id, letters: sealLetters(t.name), light: SEAL_COLOUR[t.style] ?? '#8a93a6' });
+  return `<div class="greathall" aria-hidden="true">${art}</div><p class="small muted greathall__line">${esc(GREAT_HALL.line)}</p>`;
+}
+
 function tongPage(state, view, id, back) {
   for (const { tier, tongs } of view.tiers) {
     const t = tongs.find((x) => x.id === id);
@@ -199,6 +207,7 @@ function tongPage(state, view, id, back) {
       <button class="linkbtn" data-action="back">‹ ${esc(back)}</button>
       <div class="filehead">${seal(t, 60)}<div><h1 class="cityhead filename">${esc(t.name)}</h1>
         <p class="small muted">${esc(tierName(tier))} tong · ${esc(STYLE_TEXT[t.style].label)} · ${esc(place(t.home))}</p></div></div>
+      ${greatHallBlock(t, tier)}
       <p class="small">${esc(STYLE_TEXT[t.style].line)}${HABITS[t.habit] ? ` ${esc(HABITS[t.habit].line)}` : ''}</p>
       ${houseReadBlock(state, t)}
       <h2>Their story</h2>

@@ -164,6 +164,12 @@ export const SLATE_MARK = {
   sells_short: 'From what we have seen, the slate rates them too low.',
 };
 export const CHANGED_LINE = 'Things have changed since our last look.';
+// A great hall (owner, 2026-11-29): City and Harbour tongs show their hall at the top of their page (ui/greatHallArt.js).
+// The line says in words what the picture shows; the picture itself is decorative.
+export const GREAT_HALL = {
+  tiers: ['city', 'harbour'],
+  line: 'A great hall: tiered roofs lit at the eaves, red lanterns at every corner, and the house seal turning over the street.',
+};
 export const WATCH_TEXT = {
   button: 'Watch this tong (three days)',
   busy: 'We already have someone watching them.',
