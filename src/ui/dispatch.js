@@ -184,6 +184,7 @@ function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
       <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
       <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
         <div class="dsp-needs__head">
+          <p class="dsp-needs__ch" aria-hidden="true">CH.01 // Dispatch // ${esc(NAMES.partner)} on the line</p>
           <h1 class="dsp-needs__h">Needs you</h1>
           <p class="dsp-needs__joss"><span class="dsp-needs__face">${jossIcon({ mood, size: 26 })}</span><span><span class="muted">${esc(NAMES.partner)}:</span> ${esc(opener)} ${esc(wantYou(count))}</span></p>
         </div>
@@ -250,12 +251,12 @@ function feed() {
       <button class="dfeed__pause" data-action="feed-pause" aria-label="${V.feedPaused ? 'Play the feed' : 'Pause the feed'}">${V.feedPaused ? '▶' : '❚❚'}</button>` : '';
   return `<section class="dfeed" aria-label="The feed" data-slides="${slides.length}">
       <div class="dfeed__head">${slides.map((s, i) => `<p class="dfeed__title ${i === on ? 'is-on' : ''}">${esc(s.title)}</p>`).join('')}<span class="dfeed__ctl">${dots}</span></div>
-      <div class="dfeed__slides">${slides.map((s, i) => `<div class="dfeed__slide ${i === on ? 'is-on' : ''}" ${i === on ? '' : 'hidden'}>${s.html}${s.open ?? MAP_LINK}</div>`).join('')}</div>
+      <div class="dfeed__slides">${slides.length > 1 ? '<span class="dfeed__timer" aria-hidden="true"></span>' : ''}${slides.map((s, i) => `<div class="dfeed__slide ${i === on ? 'is-on' : ''}" ${i === on ? '' : 'hidden'}>${s.html}${s.open ?? MAP_LINK}</div>`).join('')}</div>
     </section>`;
 }
 
 let feedTimer = null;
-/** Turn the feed's slides every 8 seconds without redrawing the page (classes only). Stops while paused, while a message is
+/** Turn the feed's slides every 8 seconds without redrawing the page (classes only), with the radar sweep and the timer line. Stops while paused, while a message is
  *  open (there is no feed then), and for anyone who asks the device for less motion. Called after every render (ui/app.js). */
 export function mountFeed(rootEl) {
   if (feedTimer) clearInterval(feedTimer);
@@ -264,11 +265,22 @@ export function mountFeed(rootEl) {
   const n = Number(el?.dataset.slides ?? 0);
   if (!el || n < 2 || V.feedPaused) return;
   if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const timer = el.querySelector('.dfeed__timer');
+  const runTimer = () => { if (!timer) return; timer.classList.remove('is-run'); void timer.offsetWidth; timer.classList.add('is-run'); }; // restart the fill
+  runTimer();
   feedTimer = setInterval(() => {
     if (!el.isConnected) { clearInterval(feedTimer); feedTimer = null; return; }
     if (globalThis.document?.hidden) return;
-    V.feedSlide = ((V.feedSlide ?? 0) + 1) % n;
-    el.querySelectorAll('.dfeed__slide').forEach((s, i) => { s.classList.toggle('is-on', i === V.feedSlide); s.hidden = i !== V.feedSlide; });
+    const from = V.feedSlide ?? 0;
+    V.feedSlide = (from + 1) % n;
+    // The radar sweep (2026-11-29): the slide leaving stays in view under the one arriving, which is drawn left to right
+    // behind a teal line; both lose their marks when the sweep ends.
+    el.querySelectorAll('.dfeed__slide').forEach((s, i) => {
+      s.classList.toggle('is-on', i === V.feedSlide); s.hidden = i !== V.feedSlide;
+      s.classList.toggle('is-arriving', i === V.feedSlide); s.classList.toggle('is-leaving', i === from);
+    });
+    setTimeout(() => el.querySelectorAll('.is-arriving, .is-leaving').forEach((s) => s.classList.remove('is-arriving', 'is-leaving')), 700);
+    runTimer();
     el.querySelectorAll('.dfeed__title').forEach((s, i) => s.classList.toggle('is-on', i === V.feedSlide));
     el.querySelectorAll('.dfeed__dot').forEach((s, i) => { s.classList.toggle('is-on', i === V.feedSlide); s.setAttribute('aria-current', String(i === V.feedSlide)); });
   }, 8000);
