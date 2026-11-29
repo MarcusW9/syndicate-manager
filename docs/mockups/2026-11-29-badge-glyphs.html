@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badge glyphs: cyberpunk</title>
+<!-- Mockup, 2026-11-29, follows 2026-11-29-badge-pins.html (owner: "more cyberpunk style, as standalone badges, without the clear shape outlines").
+     The glyph is the badge: no plate, tile or seal behind it. New, richer icons; three ways to light them. Pictures only; nothing in src/. -->
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0a0c0f; --panel:#12151b; --panel-2:#161a21; --line:#2a303b; --text:#e9ecf1; --muted:#8a93a6; --accent-2:#3de8d8; --warn:#f2d541; --danger:#ff4a4a; --display:'Rajdhani','Arial Narrow',sans-serif; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; background:var(--bg) linear-gradient(rgba(61,232,216,.025) 1px, transparent 1px) 0 0/32px 32px; color:var(--text); font:15px/1.45 system-ui, sans-serif; padding:20px max(4vw,14px) 40px; }
+  h1 { font:700 1.5rem var(--display); letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px; }
+  h2 { font:700 1.1rem var(--display); letter-spacing:.06em; text-transform:uppercase; margin:0 0 2px; }
+  .lead { color:var(--muted); margin:0 0 18px; max-width:84ch; }
+  .note { color:var(--muted); font-size:.86rem; margin:6px 0 14px; max-width:84ch; }
+  .tag { display:inline-block; font:700 .7rem var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); border:1px solid var(--accent-2); padding:1px 6px; margin-bottom:4px; }
+  .panel { background:linear-gradient(var(--panel-2), var(--panel)); border:1px solid var(--line); clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); padding:16px; margin:0 0 22px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px 10px; align-items:flex-end; }
+  .pin { display:grid; justify-items:center; gap:4px; width:92px; text-align:center; }
+  .pin span { font:700 .64rem/1.15 var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .pin.crest { width:132px; } .pin.crest span { color:var(--warn); }
+  .pin svg { display:block; overflow:visible; }
+
+  /* the switcher for the scoreboard demo */
+  .seg { display:flex; gap:0; border:1px solid var(--line); width:max-content; max-width:100%; margin:0 0 12px; }
+  .seg button { min-height:44px; padding:0 14px; background:none; border:0; color:var(--muted); font:700 .76rem var(--display); letter-spacing:.12em; text-transform:uppercase; cursor:pointer; }
+  .seg button[aria-pressed="true"] { color:#0a0c0f; background:var(--accent-2); }
+
+  /* scoreboard */
+  .board { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr); gap:14px; align-items:start; }
+  @media (max-width:820px) { .board { grid-template-columns:minmax(0,1fr); } }
+  .sb { border:1px solid var(--line); background:#0f1217; }
+  .sbh, .sbr { display:grid; grid-template-columns:minmax(0,1fr) 44px 44px 40px 78px; align-items:center; gap:4px; padding:0 10px; }
+  .sbh { min-height:34px; font:700 .62rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line); }
+  .sbh span, .sbr .n { text-align:right; }
+  .sbr { min-height:64px; border-bottom:1px solid rgba(42,48,59,.6); cursor:pointer; }
+  .sbr:last-child { border-bottom:0; }
+  .sbr.on { background:linear-gradient(90deg, rgba(242,213,65,.13), transparent 75%); box-shadow:inset 3px 0 0 var(--warn); }
+  .sbr.sel { outline:1px solid var(--accent-2); outline-offset:-1px; }
+  .who { display:flex; gap:9px; align-items:center; }
+  .face { flex:none; width:40px; height:40px; display:grid; place-items:center; font:700 1rem var(--display); background:#2b3340; border:2px solid var(--line); }
+  .sbr.on .face { border-color:var(--warn); }
+  .nm { font:700 .95rem/1.1 var(--display); letter-spacing:.05em; text-transform:uppercase; }
+  .mini { display:flex; gap:3px; margin-top:4px; }
+  .n { font:700 1rem var(--display); font-variant-numeric:tabular-nums; }
+  .n.lead { color:var(--accent-2); }
+  .end { display:flex; justify-content:flex-end; }
+
+  /* the explain panel (a tap opens it; no hover) */
+  .explain { border:1px solid rgba(61,232,216,.45); background:linear-gradient(#141a21, #0f1318); clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+  .exh { display:flex; gap:10px; align-items:center; padding:12px; border-bottom:1px solid var(--line); }
+  .exh .nm { font-size:1.15rem; }
+  .exh small { display:block; color:var(--muted); font:600 .66rem var(--display); letter-spacing:.12em; text-transform:uppercase; }
+  .exr { display:grid; grid-template-columns:64px minmax(0,1fr); gap:12px; align-items:center; padding:10px 12px; border-bottom:1px solid rgba(42,48,59,.6); }
+  .exr:last-child { border-bottom:0; }
+  .exr > svg { justify-self:center; } /* glyphs of different sizes share one centre line */
+  .exr.best { background:linear-gradient(90deg, rgba(61,232,216,.10), transparent); }
+  .exr b { font:700 .82rem var(--display); letter-spacing:.1em; text-transform:uppercase; display:block; }
+  .exr p { margin:2px 0 0; font-size:.88rem; }
+  .exr .hl { color:var(--warn); font-weight:600; }
+  .exr .tick { font:700 .62rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--accent-2); margin-top:3px; display:block; }
+  .hint { font:600 .64rem var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 0; }
+  table.k { border-collapse:collapse; font-size:.86rem; width:100%; max-width:900px; }
+  table.k td, table.k th { text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid rgba(42,48,59,.6); vertical-align:top; }
+  table.k th { font:700 .64rem var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  @media (prefers-reduced-motion: no-preference) { .glow { animation:breathe 3.2s ease-in-out infinite; } @keyframes breathe { 50% { opacity:.55; } } }
+</style>
+</head>
+<body>
+<h1>Badge glyphs</h1>
+<p class="lead">Owner, 2026-11-29: "more cyberpunk style, as standalone badges, without the clear shape outlines." The glyph is the badge: no plate, tile or seal behind it, so the drawings are richer (a segmented shield, a cracked plate, a reticle, a med-cross with a pulse through it). Three ways to light them; the scoreboard below switches between them. Names, icons and colours are drafts.</p>
+
+<div id="styles"></div>
+
+<p class="tag">In place</p>
+<h2>The scoreboard, and what a tap explains</h2>
+<p class="note">Tap a runner's row (or one of their pins): the panel lists each pin they won and why, in the run's own numbers. Where a pin is also their career best, it says so; that is our answer to "better than 91% of players": we compare a runner with themselves and the crew, never with other players.</p>
+<div class="seg" role="group" aria-label="Pin style">
+  <button data-style="neon" aria-pressed="true">Neon tube</button><button data-style="glitch" aria-pressed="false">Glitch</button><button data-style="chrome" aria-pressed="false">Chrome</button>
+</div>
+<div class="board">
+  <div class="sb" id="sb"></div>
+  <div class="explain" id="ex"></div>
+</div>
+<p class="hint">Tap a row to see that runner's pins</p>
+
+<p class="tag" style="margin-top:26px">The badges</p>
+<table class="k">
+  <tr><th>Pin</th><th>Goes to</th><th>Colour</th></tr>
+  <tr><td>Standout (crest)</td><td>The job's MVP: the most points, never a bad night</td><td>Gold</td></tr>
+  <tr><td>Heavy hitter</td><td>Most damage dealt</td><td>Signal red</td></tr>
+  <tr><td>Took the most</td><td>Most damage taken</td><td>Orange</td></tr>
+  <tr><td>Shield</td><td>Most damage taken for a crewmate</td><td>Cyan</td></tr>
+  <tr><td>Finisher</td><td>Most enemies put down</td><td>Violet</td></tr>
+  <tr><td>Lifeline</td><td>Pulled someone out, patched, stabilised or carried them</td><td>Green</td></tr>
+  <tr><td>Clean hands</td><td>Three or more rolls, none missed</td><td>Silver</td></tr>
+  <tr><td>Lost them</td><td>The driver who shook a tail</td><td>Sodium yellow</td></tr>
+</table>
+
+<script>
+{
+  // Richer glyphs (48 grid): with no plate behind them, the drawing itself carries the shape.
+  const ICON = {
+    star: '<g transform="translate(0 4)"><path d="M24 3l5 11.5 12.5 1.2-9.5 8.3 2.9 12.3L24 30l-10.9 6.3L16 24 6.5 15.7 19 14.5z" class="f"/><path d="M24 10.5l2.4 5.5 6 .6-4.6 4 1.4 5.9L24 23.4l-5.2 3.1 1.4-5.9-4.6-4 6-.6z" class="cut"/></g>',
+    hit: '<path d="M24 4l3.2 12.6L38 9l-6 11.6 12.6 3.4L32 28.2 38.5 40 27 33.6 24 45l-3-11.4L9.5 40 16 28.2 3.4 24 16 20.6 10 9l10.8 7.6z" class="f"/><circle cx="24" cy="24" r="5" class="cut"/>',
+    plate: '<path d="M8 6h32v24l-8 12H8z" class="f"/><path d="M22 6l3 9-5 5 6 7-3 6 2 9" class="cutl"/><path d="M12 12h6M12 18h4" class="cutl"/>',
+    shield: '<path d="M24 3l18 6.5v12C42 33 34.5 41.5 24 45 13.5 41.5 6 33 6 21.5v-12z" class="f"/><path d="M24 10l11 4v7.5c0 7.3-4.6 12.8-11 15.2" class="cutl"/><path d="M24 10v26.7" class="cutl"/><path d="M13 16l5-2M13 22h5" class="cutl"/>',
+    cross: '<circle cx="24" cy="24" r="13" class="s"/><path d="M24 2v12M24 34v12M2 24h12M34 24h12" class="s"/><path d="M18 18l12 12M30 18L18 30" class="s2"/><circle cx="24" cy="24" r="2.6" class="f"/>',
+    life: '<path d="M18 4h12v14h14v12H30v14H18V30H4V18h14z" class="f"/><path d="M6 25h9l3-7 5 13 3-6h16" class="cutl"/>',
+    hand: '<path d="M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z" class="s"/><path d="M14 24.5l7 7 13.5-15" class="s2"/><path d="M24 3v6M42.2 13.5l-5 3M5.8 13.5l5 3" class="s"/>',
+    road: '<path d="M4 34h22l16-10-16-10H4" class="f"/><path d="M4 21h14M4 27h10" class="cutl"/><path d="M30 40h12M34 8h10" class="s"/>',
+  };
+  const BADGES = [
+    { id: 'standout', name: 'Standout', icon: 'star', c: '#f2d541', crest: true },
+    { id: 'hitter', name: 'Heavy hitter', icon: 'hit', c: '#ff3d5f' },
+    { id: 'most', name: 'Took the most', icon: 'plate', c: '#ff8a4c' },
+    { id: 'shield', name: 'Shield', icon: 'shield', c: '#3de8d8' },
+    { id: 'finisher', name: 'Finisher', icon: 'cross', c: '#b48cff' },
+    { id: 'lifeline', name: 'Lifeline', icon: 'life', c: '#5ee08a' },
+    { id: 'clean', name: 'Clean hands', icon: 'hand', c: '#cfd6e4' },
+    { id: 'lost', name: 'Lost them', icon: 'road', c: '#f2a13d' },
+  ];
+  const byId = Object.fromEntries(BADGES.map((b) => [b.id, b]));
+  let uid = 0;
+
+  // The glyph's parts: .f filled shapes, .s and .s2 strokes, .cut and .cutl knocked out of the fill. Each style paints them its own way.
+  const paint = (body, fill, stroke, cut) => body
+    .replaceAll('class="f"', `fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"`)
+    .replaceAll('class="s"', `fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`)
+    .replaceAll('class="s2"', `fill="none" stroke="${stroke}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"`)
+    .replaceAll('class="cut"', `fill="${cut}"`)
+    .replaceAll('class="cutl"', `fill="none" stroke="${cut}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`);
+
+  // 1 Neon tube: the glyph drawn as lit tubing, a white-hot core inside a coloured glow, the light spilling on the panel behind.
+  function neon(b, s = 64) {
+    const k = `n${uid++}`;
+    return `<svg width="${s}" height="${s}" viewBox="-6 -6 60 60" aria-label="${b.name}">
+      <defs><filter id="${k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${b.crest ? 3.4 : 2.6}" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="${k}p"><stop offset="0" stop-color="${b.c}" stop-opacity=".28"/><stop offset="1" stop-color="${b.c}" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="24" cy="24" r="30" fill="url(#${k}p)" ${b.crest ? 'class="glow"' : ''}/>
+      <g filter="url(#${k})">${paint(ICON[b.icon], 'none', b.c, b.c)}</g>
+      <g opacity=".9">${paint(ICON[b.icon], 'none', '#fff', 'none').replaceAll('stroke-width="3"', 'stroke-width="1"').replaceAll('stroke-width="4.2"', 'stroke-width="1.4"').replaceAll('stroke-width="1.4" stroke-linejoin', 'stroke-width=".7" stroke-linejoin')}</g>
+    </svg>`;
+  }
+
+  // 2 Glitch: a solid glyph split into its red and cyan ghosts, cut by scanlines, one slice shoved sideways.
+  function glitch(b, s = 64) {
+    const k = `g${uid++}`;
+    const body = paint(ICON[b.icon], b.c, b.c, '#0a0c0f');
+    const ghost = (c) => paint(ICON[b.icon], c, c, 'none');
+    return `<svg width="${s}" height="${s}" viewBox="-6 -6 60 60" aria-label="${b.name}">
+      <defs>
+        <pattern id="${k}l" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1.9" fill="#fff"/></pattern>
+        <mask id="${k}m"><rect x="-6" y="-6" width="60" height="60" fill="url(#${k}l)"/></mask>
+        <clipPath id="${k}a"><rect x="-6" y="-6" width="60" height="${18 + (uid % 5) * 3}"/><rect x="-6" y="${24 + (uid % 5) * 3}" width="60" height="40"/></clipPath>
+        <clipPath id="${k}b"><rect x="-6" y="${12 + (uid % 5) * 3}" width="60" height="${12}"/></clipPath>
+      </defs>
+      <g opacity=".75" transform="translate(-1.8 0)" style="mix-blend-mode:screen">${ghost('#ff2a6d')}</g>
+      <g opacity=".75" transform="translate(1.8 0)" style="mix-blend-mode:screen">${ghost('#05d9e8')}</g>
+      <g mask="url(#${k}m)"><g clip-path="url(#${k}a)">${body}</g><g clip-path="url(#${k}b)" transform="translate(${b.crest ? 4 : 3} 0)">${body}</g></g>
+      <rect x="${b.crest ? 30 : 32}" y="${10 + (uid % 4) * 6}" width="${b.crest ? 14 : 10}" height="1.6" fill="${b.c}" opacity=".9"/>
+      <rect x="-4" y="${30 + (uid % 3) * 4}" width="7" height="1.2" fill="#fff" opacity=".6"/>
+    </svg>`;
+  }
+
+  // 3 Chrome: the glyph as polished metal, a hard horizon reflection across it, the badge colour as a rim light from below.
+  function chrome(b, s = 64) {
+    const k = `c${uid++}`;
+    return `<svg width="${s}" height="${s}" viewBox="-6 -6 60 60" aria-label="${b.name}">
+      <defs>
+        <linearGradient id="${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#9aa6bb"/><stop offset=".5" stop-color="#2a3140"/><stop offset=".56" stop-color="#5d6880"/><stop offset=".8" stop-color="#d7deea"/><stop offset="1" stop-color="${b.c}"/></linearGradient>
+        <filter id="${k}r" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2.2" stdDeviation="${b.crest ? 2.4 : 1.6}" flood-color="${b.c}" flood-opacity=".95"/><feDropShadow dx="0" dy="-.6" stdDeviation=".2" flood-color="#fff" flood-opacity=".7"/></filter>
+      </defs>
+      <ellipse cx="24" cy="49" rx="${b.crest ? 18 : 14}" ry="2.4" fill="${b.c}" opacity=".35"/>
+      <g filter="url(#${k}r)">${paint(ICON[b.icon], `url(#${k})`, `url(#${k})`, '#0a0c0f')}</g>
+    </svg>`;
+  }
+  const DRAW = { neon, glitch, chrome };
+  const STYLE_INFO = {
+    neon: ['Neon tube', 'The glyph is the sign: coloured tubing with a white-hot core, the light pooling on the panel behind it. No plate, no rim. The Standout breathes. Closest to the street at night.'],
+    glitch: ['Chromatic glitch', 'A solid glyph split into red and cyan ghosts, cut by scanlines, one slice shoved sideways and a stray data tick beside it, like a feed that just caught the moment. Loudest of the three; the cuts differ per pin so a row never looks stamped out.'],
+    chrome: ['Chrome', 'Polished metal glyphs with a hard horizon reflection, lit from below in the badge colour, a pool of that light under each. Reads as an object you earned; the quietest on a busy scoreboard.'],
+  };
+
+
+  document.getElementById('styles').innerHTML = Object.entries(DRAW).map(([id, f], i) => `
+    <span class="tag">Style ${i + 1}</span><h2>${STYLE_INFO[id][0]}</h2><p class="note">${STYLE_INFO[id][1]}</p>
+    <div class="panel"><div class="row">${BADGES.map((b) => `<div class="pin ${b.crest ? 'crest' : ''}">${f(b, b.crest ? 112 : 72)}<span>${b.name}</span></div>`).join('')}</div></div>`).join('');
+
+  const CREW = [
+    { id: 'jax', h: 'Jax', role: 'Muscle', dealt: 51, took: 63, down: 2, pins: ['hitter', 'shield', 'most'], star: true },
+    { id: 'drizzle', h: 'Drizzle', role: 'Overwatch', dealt: 24, took: 0, down: 3, pins: ['finisher'] },
+    { id: 'stitch', h: 'Stitch', role: 'Medic', dealt: 6, took: 4, down: 0, pins: ['lifeline', 'clean'] },
+    { id: 'wheels', h: 'Wheels', role: 'Wheels', dealt: 0, took: 0, down: 0, pins: ['lost'] },
+    { id: 'static', h: 'Static', role: 'Tech', dealt: 6, took: 20, down: 0, pins: [] },
+  ];
+  const WHY = {
+    standout: ['The job turned on Jax most: 7 points, more than anyone.', 'Third Standout this season'],
+    hitter: ['Did <span class="hl">51</span> of the crew\'s 87 damage (<span class="hl">59%</span>).', 'Most Jax has done in one job'],
+    shield: ['Took <span class="hl">41</span> meant for Stitch.', null],
+    most: ['Took <span class="hl">63</span> in all: the most on the crew.', null],
+    finisher: ['Put <span class="hl">3</span> down from the roof.', 'Most on the crew this month'],
+    lifeline: ['Got Static back on their feet when they went down.', null],
+    clean: ['<span class="hl">3</span> rolls, none missed.', null],
+    lost: ['Shook the tail at the flyover.', null],
+  };
+  let style = 'neon', sel = 'jax';
+  const lead = (k) => Math.max(...CREW.map((c) => c[k]));
+  function render() {
+    const f = DRAW[style];
+    document.getElementById('sb').innerHTML = `<div class="sbh"><span style="text-align:left">Crew</span><span>Dealt</span><span>Took</span><span>Down</span><span></span></div>` +
+      CREW.map((c) => `<div class="sbr ${c.star ? 'on' : ''} ${c.id === sel ? 'sel' : ''}" data-id="${c.id}" role="button" tabindex="0" aria-label="${c.h}'s pins">
+        <div class="who"><div class="face">${c.h[0]}</div><div><div class="nm">${c.h}</div><div class="mini">${c.pins.map((p) => f(byId[p], 24)).join('')}</div></div></div>
+        ${['dealt', 'took', 'down'].map((k) => `<span class="n ${c[k] && c[k] === lead(k) ? 'lead' : ''}">${c[k] || '·'}</span>`).join('')}
+        <div class="end">${c.star ? f(byId.standout, 56) : ''}</div></div>`).join('');
+    const c = CREW.find((x) => x.id === sel);
+    const list = [...(c.star ? ['standout'] : []), ...c.pins];
+    document.getElementById('ex').innerHTML = `<div class="exh"><div class="face">${c.h[0]}</div><div><div class="nm">${c.h}</div><small>${c.role} · ${list.length ? `${list.length} pin${list.length > 1 ? 's' : ''} this job` : 'no pins this job'}</small></div></div>` +
+      (list.length ? list.map((p) => `<div class="exr ${WHY[p][1] ? 'best' : ''}">${f(byId[p], p === 'standout' ? 60 : 52)}<div><b style="color:${byId[p].c}">${byId[p].name}</b><p>${WHY[p][0]}</p>${WHY[p][1] ? `<span class="tick">✓ ${WHY[p][1]}</span>` : ''}</div></div>`).join('')
+        : `<div class="exr"><div></div><div><p class="muted">A bad night: caught in the open, hurt for 6 days. No pins; the report's card says what happened.</p></div></div>`);
+  }
+  document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; style = b.dataset.style; document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(); });
+  const pick = (e) => { const r = e.target.closest('.sbr'); if (r) { sel = r.dataset.id; render(); } };
+  document.getElementById('sb').addEventListener('click', pick);
+  document.getElementById('sb').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  render();
+}
+</script>
+</body>
+</html>

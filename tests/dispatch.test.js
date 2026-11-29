@@ -80,6 +80,8 @@ test('the feed shows the crews out on the map; a dot holds a slide; the map is a
   assert.match(html, /class="citymap citymap--feed/, "City's own map drawing");
   assert.doesNotMatch(html.slice(html.indexOf('class="citymap citymap--feed'), html.indexOf('</svg>', html.indexOf('class="citymap citymap--feed'))), /data-action=/, 'no taps inside the feed map');
   const slides = Number(html.match(/data-slides="(\d+)"/)[1]);
+  // The timer line (2026-11-29): one per feed that turns, none for a feed of one slide.
+  assert.equal((html.match(/class="dfeed__timer"/g) ?? []).length, slides > 1 ? 1 : 0, 'a timer line only where the feed turns');
   if (slides > 1) {
     app.click('feed-go', String(slides - 1));
     html = app.html();

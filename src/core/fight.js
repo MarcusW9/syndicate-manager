@@ -1057,7 +1057,7 @@ export function playRound(b, rng) {
         break;
       }
       case 'work': workBy = r; break;
-      case 'shield': { const t = b.threats.find((y) => y.id === a.threat); t.target = r.id; t.shieldedBy = r.id; break; }
+      case 'shield': { const t = b.threats.find((y) => y.id === a.threat); t.covering = t.target; t.target = r.id; t.shieldedBy = r.id; break; } // covering: whose shot it was (the report's people block, 2026-11-29)
       default: break; // hunker, move and withdraw were set above
     }
   }
@@ -1077,7 +1077,7 @@ export function playRound(b, rng) {
       const c = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding }) - (wk?.aim ?? 0));
       const hit = rng() < c;
       const slots = { enemy: E(e.n), who: v.handle };
-      const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy };
+      const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy, ...(t.covering ? { covering: { id: t.covering, handle: runner(b, t.covering)?.handle ?? '' } } : {}) };
       if (!hit) { say('shot', 'shotMiss', slots, { ...named, targetId: v.id, success: false, damage: 0 }); continue; }
       if (v.absorb > 0) { v.absorb -= 1; say('shot', 'shotAbsorbed', slots, { ...named, targetId: v.id, success: false, damage: 0 }); continue; } // plates: fights saved before v80 only
       const tHit = wk?.hitShare != null ? Math.round(t.hit * wk.hitShare) : t.hit;

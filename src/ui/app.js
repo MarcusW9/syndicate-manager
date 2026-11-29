@@ -39,6 +39,17 @@ export function mountApp(el, initialState) {
   setRoot(el);
   setGame(initialState);
   root.addEventListener('click', onClick);
+  // A sideways swipe on a report's pages turns to the other one (2026-11-29; the tabs do the same). Vertical scrolling is left alone.
+  let swipe = null;
+  root.addEventListener('pointerdown', (e) => { swipe = e.target.closest?.('[data-swipe="report-page"]') ? { x: e.clientX, y: e.clientY } : null; });
+  root.addEventListener('pointerup', (e) => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const next = dx < 0 ? 1 : 0;
+    if (next !== V.reportPage) { V.reportPage = next; render(); }
+  });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
   root.addEventListener('input', (e) => {
