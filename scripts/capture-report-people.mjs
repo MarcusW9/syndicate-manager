@@ -10,11 +10,11 @@ import { playWeeks } from '../tests/play.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const repo = new URL('..', import.meta.url).pathname;
-const out = join(repo, 'docs/screenshots', process.argv[2] ?? '2026-11-29-report-badges');
+const out = join(repo, 'docs/screenshots', process.argv[2] ?? '2026-11-29-report-polished');
 mkdirSync(out, { recursive: true });
-const { state: s } = playWeeks(26, Number(process.argv[3] ?? 3));
+const { state: s } = playWeeks(40, Number(process.argv[3] ?? 3));
 const pick = (m) => m.type === 'report' && m.timeline?.people?.standout;
-const report = s.inbox.filter(pick).sort((a, b) => (b.timeline.people.badges?.length ?? 0) - (a.timeline.people.badges?.length ?? 0))[0];
+const report = s.inbox.filter(pick).sort((a, b) => (Math.min(4, b.timeline.people.people.length) - Math.min(4, a.timeline.people.people.length)) || ((b.timeline.people.badges?.length ?? 0) - (a.timeline.people.badges?.length ?? 0)))[0];
 if (!report) throw new Error('no report with a standout in these weeks: try another seed');
 for (const m of s.inbox) m.read = true; report.read = false;
 s.inbox = [report, ...s.inbox.filter((m) => m !== report)]; report.day = s.day; // newest, so Today shows it
@@ -31,10 +31,10 @@ try {
     await page.reload();
     await page.waitForSelector('#app *');
     await page.locator(`[data-action="open-message"][data-id="${report.id}"]`).filter({ visible: true }).first().click();
-    await page.waitForSelector('.rstar', { timeout: 10000 });
+    await page.waitForSelector('.rpages', { timeout: 10000 });
     await page.locator('.report').click({ position: { x: 4, y: 4 } }).catch(() => {}); // skip the report's play-in (a corner: the cards are buttons)
     await page.waitForTimeout(800);
-    const top = () => page.evaluate(() => { document.querySelector('.rpages')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); });
+    const top = () => page.evaluate(() => { document.querySelector('.rhead')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); });
     await top(); await page.waitForTimeout(300);
     await page.screenshot({ path: join(out, `${name}-crew.png`), fullPage: false });
     await page.locator('.rpages__tab[data-id="1"]').filter({ visible: true }).first().click();

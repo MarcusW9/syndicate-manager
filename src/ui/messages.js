@@ -50,8 +50,8 @@ export function renderMessage(m) {
     : m.type === 'scout' && (state.recruits ?? []).length ? `<button class="btn" data-action="leads-open">See the leads</button>` : '';
   return `
       <button class="btn btn--ghost inbox__back" data-action="back">← ${esc(backLabel())}</button>
-      <h1>${crewLinks(m.subject)}</h1>
-      <p class="muted">${esc(m.type.charAt(0).toUpperCase() + m.type.slice(1))} · Day ${m.day}</p>
+      ${m.type === 'report' && m.timeline?.people ? reportHead(m) : `<h1>${crewLinks(m.subject)}</h1>
+      <p class="muted">${esc(m.type.charAt(0).toUpperCase() + m.type.slice(1))} · Day ${m.day}</p>`}
       ${m.type === 'report' ? renderReportTimeline(m) : m.kind === 'crewnotes' && m.payload?.lines?.length ? renderCrewNotes(m) : m.kind === 'week' && m.payload?.lines ? renderWeekSummary(m) : `<p class="body">${crewLinks(m.body)}</p>`}
       ${m.kind === 'renewal' ? renderRenewal(m) : ''}
       ${m.kind === 'heat' ? renderHeatNotice(m) : ''}
@@ -67,6 +67,14 @@ export function renderMessage(m) {
       ${m.kind === 'raid' ? renderRaidCall(m) : ''}
       ${m.kind === 'raid-warning' ? renderRaidWarning(m) : ''}
       ${jobLink}`;
+}
+
+/** A people-first report's head (2026-11-29 design pass): the kicker, the title, and an outcome stamp with the pay. */
+const STAMP = { completed: ['good', '✓ Done'], aborted: ['plain', '↩ Aborted'], loss: ['bad', '✕ Someone lost'], setback: ['bad', '✗ Went badly'] };
+function reportHead(m) {
+  const [tone, label] = STAMP[m.timeline?.result] ?? ['plain', 'Back'];
+  const pay = m.back?.pay > 0 ? ` · ${money(m.back.pay)}` : '';
+  return `<div class="rhead"><div><p class="rhead__kick">Report · Day ${m.day}</p><h1>${crewLinks(m.subject)}</h1></div><span class="rstamp rstamp--${tone}">${esc(label)}${pay}</span></div>`;
 }
 
 /**
@@ -195,60 +203,71 @@ function reportCrew(m) {
 const PLACE = { inside: '', overwatch: 'Overwatch', wheels: 'Wheels', standby: 'From standby' };
 const placeText = (p) => [PLACE[p.place], p.place === 'inside' && p.role ? p.role[0].toUpperCase() + p.role.slice(1) : ''].filter(Boolean).join(' · ');
 const opFor = (id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id) ?? { id };
-const grewList = (grew = []) => (grew.length ? `<ul class="rpeople__grew">${grew.map((g) => `<li class="${g.bad ? 'is-bad' : ''}">${esc(g.text)}</li>`).join('')}</ul>` : '');
-const wordTag = (p) => `<span class="rword rword--${esc(p.word)}">${p.word === 'standout' ? '★ ' : ''}${esc(p.wordText)}</span>`;
+const grewList = (grew = []) => (grew.length ? `<ul class="rgrew">${grew.map((g) => `<li class="${g.bad ? 'is-bad' : ''}">${esc(g.text)}</li>`).join('')}</ul>` : '');
+const wordTag = (p) => `<span class="rword rword--${esc(p.word)}">${esc(p.wordText)}</span>`;
 
-/** A card's badges: up to two as neon glyphs with their names, the rest as +n (all of them are on The numbers). */
-function badgeRow(ids = [], max = 2) {
+/** Badges on a footer strip: up to max as neon glyphs with their names, the rest as +n (all are on The numbers). */
+function badgeFoot(ids = [], max = 2) {
   if (!ids.length) return '';
-  const shown = ids.slice(0, max);
-  return `<span class="rbadges">${shown.map((id) => `<span class="rbadge" style="--bc:${badgeColour(id)}">${badgeGlyph(id, 20)}${esc(badgeName(id))}</span>`).join('')}${ids.length > max ? `<span class="rbadges__more">+${ids.length - max}</span>` : ''}</span>`;
+  return `<span class="rfoot"><span class="rbadges">${ids.slice(0, max).map((id) => `<span class="rbadge" style="--bc:${badgeColour(id)}">${badgeGlyph(id, 18)}${esc(badgeName(id))}</span>`).join('')}${ids.length > max ? `<span class="rbadges__more">+${ids.length - max}</span>` : ''}</span></span>`;
 }
 
+/**
+ * The crew (owner's design pass, 2026-11-29: docs/mockups/2026-11-29-report-polished.html): the standout's panel (a small label,
+ * the name, the place, the 勁 star in the cut corner, their line, what grew, their badges on a footer strip), then a card each in
+ * one fixed layout (face and name, the word, a plain line, growth as tags, badges on the footer), standby in one line.
+ */
 function crewPage(people) {
   const p = people.people?.find((x) => x.id === people.standout);
   const star = p ? `<section class="rstar" aria-label="Standout: ${esc(p.handle)}">
-      <button class="rstar__who" data-action="op-link" data-id="${esc(p.id)}">${face(opFor(p.id), 'md')}<span>${wordTag(p)}<span class="rstar__handle">${esc(p.handle)}</span><span class="rstar__place">${esc(placeText(p))}</span></span></button>
+      <span class="rstar__crest">${badgeGlyph('standout', 56)}</span>
+      <button class="rstar__who" data-action="op-link" data-id="${esc(p.id)}">${face(opFor(p.id), 'md')}<span><span class="rstar__label">★ Standout</span><span class="rstar__handle">${esc(p.handle)}</span><span class="rstar__place">${esc(placeText(p))}</span></span></button>
       <p class="rstar__line">${crewLinks(p.line)}</p>
-      ${badgeRow(p.badges, 9)}
       ${grewList(p.grew)}
+      ${badgeFoot(p.badges, 9)}
     </section>` : '';
   const rest = (people.people ?? []).filter((x) => x.id !== people.standout);
   const cards = rest.map((x) => `<button class="rcard rcard--${esc(x.word)}" data-action="op-link" data-id="${esc(x.id)}">
       <span class="rcard__who">${face(opFor(x.id), 'sm')}<span><strong>${esc(x.handle)}</strong><small>${esc(placeText(x))}</small></span></span>
-      ${wordTag(x)}<span class="rcard__line">${esc(x.short)}</span>${grewList(x.grew)}${badgeRow(x.badges)}</button>`).join('');
+      ${wordTag(x)}<span class="rcard__line">${esc(x.short)}</span>${grewList(x.grew)}${badgeFoot(x.badges)}</button>`).join('');
   return `${star}${cards ? `<div class="rpeople">${cards}</div>` : ''}
-    ${people.standby ? `<p class="muted small rpeople__standby">${esc(people.standby.handle)}: ${esc(people.standby.line)}</p>` : ''}`;
+    ${people.standby ? `<p class="rpeople__standby">${esc(people.standby.handle)} · ${esc(people.standby.line)}</p>` : ''}`;
 }
 
-/** The numbers: an award tile per badge (who, the number, what for), then the counts with the leader in each column lit. */
+/** The numbers: the standout as a wide tile, a ruled row per badge (glyph, who and why, the number), then the counts. */
 function numbersPage(people) {
   const handle = (id) => people.people?.find((x) => x.id === id)?.handle ?? opFor(id).handle ?? id;
-  const awards = (people.badges ?? []).map((b) => `<div class="raward" style="--bc:${badgeColour(b.id)}">
-      ${badgeGlyph(b.id, 40)}<span class="raward__name">${esc(badgeName(b.id))}</span>
-      <span class="raward__who">${b.holders.map((id) => esc(handle(id))).join(' · ')}</span>
-      ${b.id === 'lost' ? '' : `<span class="raward__num">${b.value}</span>`}<span class="raward__why">${esc(b.text)}</span></div>`).join('');
+  const sp = people.people?.find((x) => x.id === people.standout);
+  const star = sp ? `<section class="rtile"><span>${badgeGlyph('standout', 52)}</span><div><span class="rstar__label">Standout</span><span class="rstar__handle">${esc(sp.handle)}</span><p class="rtile__why">The job turned on ${esc(sp.handle)} most.</p></div></section>` : '';
+  const badges = people.badges ?? [];
+  const awards = badges.map((b) => `<div class="raward" style="--bc:${badgeColour(b.id)}">
+      ${badgeGlyph(b.id, 34)}<span class="raward__txt"><span class="raward__name">${esc(badgeName(b.id))}</span><span class="raward__who">${b.holders.map((id) => esc(handle(id))).join(' · ')}</span><span class="raward__why">${esc(b.text)}</span></span>
+      ${b.id === 'lost' ? '' : `<span class="raward__num">${b.value}</span>`}</div>`).join('');
   const counts = people.counts ?? [];
   const fought = counts.some((c) => c.dealt || c.took || c.downs);
   const top = (k) => Math.max(0, ...counts.map((c) => c[k] ?? 0));
-  const cell = (c, k) => `<td class="${c[k] && c[k] === top(k) ? 'is-lead' : ''}">${c[k] || '·'}</td>`;
+  const lead = (c, k) => (c[k] && c[k] === top(k) ? ' is-lead' : '');
   const total = counts.reduce((n, c) => n + (c.dealt ?? 0), 0);
-  const shares = total ? counts.filter((c) => c.dealt).sort((a, b) => b.dealt - a.dealt).map((c) => `${esc(c.handle)} ${Math.round((c.dealt / total) * 100)}%`).join(', ') : '';
-  const table = counts.length ? `<table class="rcounts__table"><thead><tr><th>Who</th><th>Rolls</th>${fought ? '<th>Dealt</th><th>Took</th><th>Downs</th>' : ''}</tr></thead><tbody>
-      ${counts.map((c) => `<tr><td>${esc(c.handle)}</td><td class="${c.ok && c.ok === top('ok') ? 'is-lead' : ''}">${c.ok || c.miss ? `${c.ok} ✓${c.miss ? ` ${c.miss} ✗` : ''}` : '·'}</td>${fought ? cell(c, 'dealt') + cell(c, 'took') + cell(c, 'downs') : ''}</tr>`).join('')}
-      </tbody></table>
-      <p class="muted small">Plain counts from the run, no grade attached.${shares ? ` The crew's ${total} damage: ${shares}.` : ''}</p>` : '';
-  return `${awards ? `<h3 class="rpages__head">On the night</h3><div class="rawards">${awards}</div>` : '<p class="muted small">No badges on this job.</p>'}
-    ${table ? `<h3 class="rpages__head">The counts</h3>${table}` : ''}`;
+  const row = (c) => `<div class="rtbl__tr">
+      <span class="rtbl__who">${esc(c.handle)}${total ? `<i class="rtbl__bar" style="--p:${Math.round(((c.dealt ?? 0) / total) * 100)}%"></i>` : ''}</span>
+      <span class="${lead(c, 'ok')}">${c.ok || c.miss ? `${c.ok}✓${c.miss ? ` <em>${c.miss}✗</em>` : ''}` : '·'}</span>
+      ${fought ? ['dealt', 'took', 'downs'].map((k) => `<span class="${lead(c, k)}">${c[k] || '·'}</span>`).join('') : ''}</div>`;
+  const table = counts.length ? `<h3 class="rpages__head">The counts <span>no grade attached</span></h3>
+      <div class="rtbl ${fought ? '' : 'rtbl--rolls'}"><div class="rtbl__tr rtbl__th"><span>Who</span><span>Rolls</span>${fought ? '<span>Dealt</span><span>Took</span><span>Down</span>' : ''}</div>${counts.map(row).join('')}</div>
+      ${total ? `<p class="rpages__note">The bar under each name is their share of the crew's ${total} damage.</p>` : ''}` : '';
+  return `${star}
+    ${awards ? `<h3 class="rpages__head">On the night <span>${badges.length} ${badges.length === 1 ? 'badge' : 'badges'}</span></h3><div class="rawards">${awards}</div>` : '<p class="rpages__note">No badges on this job.</p>'}
+    ${table}`;
 }
 
 /**
- * The people block as two pages (owner, 2026-11-29: docs/mockups/2026-11-29-report-pages.html): The crew (the standout and a card
- * each, badges on them) and The numbers (the awards and the counts). Tabs pick one; a swipe on the page does too (ui/app.js).
+ * The people block as two pages (owner, 2026-11-29: docs/mockups/2026-11-29-report-pages.html, polished in -report-polished): The
+ * crew and The numbers, each tab with its count. Tabs pick one; a sideways swipe on the page does too (ui/app.js).
  */
 function reportPages(people) {
   const page = V.reportPage === 1 ? 1 : 0;
-  const tab = (i, label) => `<button class="rpages__tab" role="tab" aria-selected="${page === i}" data-action="report-page" data-id="${i}">${label}</button>`;
+  const counts = [people.people?.length ?? 0, (people.badges?.length ?? 0) + (people.standout ? 1 : 0)];
+  const tab = (i, label) => `<button class="rpages__tab" role="tab" aria-selected="${page === i}" data-action="report-page" data-id="${i}">${label}<span>${counts[i]}</span></button>`;
   return `<div class="rpages">
       <div class="rpages__tabs" role="tablist" aria-label="Report pages">${tab(0, 'The crew')}${tab(1, 'The numbers')}</div>
       <div class="rpages__view" role="tabpanel" data-swipe="report-page">${page === 0 ? crewPage(people) : numbersPage(people)}</div>
