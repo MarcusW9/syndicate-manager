@@ -3783,8 +3783,8 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 
 /* The feed and the crews-out line: two opposite corners cut, each cut drawn back in with a hairline (::after) so the edge stays whole. */
 .dispatch .dfeed, .dispatch .outnow { position: relative; background: linear-gradient(180deg, #1c1b20, #141317); border: 1px solid var(--dsp-panel); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
-.dispatch .outnow { border-left: 2px solid var(--light); }
-.dispatch .dfeed::after, .dispatch .outnow::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background:
+.dispatch .outnow { border-left: 1px solid var(--light); box-shadow: inset 1px 0 0 var(--light); } /* 2px of light that stops at the cut hairline */
+.dispatch .dfeed::after, .dispatch .outnow::after { content: ''; position: absolute; inset: -1px; z-index: 3; pointer-events: none; background:
   linear-gradient(225deg, transparent 7.9px, var(--dsp-panel) 7.9px 9.3px, transparent 9.3px) top right / 14px 14px no-repeat,
   linear-gradient(45deg, transparent 7.9px, var(--dsp-panel) 7.9px 9.3px, transparent 9.3px) bottom left / 14px 14px no-repeat; }
 .dispatch .outnow__go { font-family: var(--display, inherit); letter-spacing: 0.14em; }
@@ -3797,3 +3797,18 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .dfeed__word { font-family: var(--display, inherit); font-size: 1.3rem; padding: 14px 16px; }
 .dfeed__word::before { content: '▌' / ''; color: var(--dsp-teal); margin-right: 6px; }
 .dfeed__open { font: 600 0.75rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; border-top: 1px dashed var(--dsp-hair); }
+
+/* The feed turns with a radar sweep and shows a timer line (2026-11-29, owner's pick of docs/mockups/2026-11-29-feed-transitions/).
+   On the 8-second turn (ui/dispatch.js mountFeed) the slide leaving stays in view (.is-leaving) under the one arriving (.is-arriving),
+   which is drawn left to right in 0.56s behind a 2px teal line. The timer is a 2px teal line along the top of the slide that fills
+   over the 8 seconds and starts again at each turn; it only runs while the feed turns (not when held by a tap, nor for reduced motion). */
+.dfeed__slides { position: relative; }
+.dfeed__slide.is-leaving { visibility: visible; z-index: 1; }
+.dfeed__slide.is-arriving { z-index: 2; background: linear-gradient(180deg, #1a191e, #141317); animation: dfeed-sweep 560ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+.dfeed__slide.is-arriving::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; z-index: 5; background: var(--dsp-teal); pointer-events: none; animation: dfeed-sweep-line 560ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes dfeed-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes dfeed-sweep-line { from { left: 0; opacity: 0.85; } 90% { opacity: 0.85; } to { left: calc(100% - 2px); opacity: 0; } }
+.dfeed__timer { position: absolute; left: 0; top: 0; z-index: 4; width: 0; height: 2px; background: var(--dsp-teal); opacity: 0.75; pointer-events: none; }
+.dfeed__timer.is-run { animation: dfeed-timer 8s linear forwards; }
+@keyframes dfeed-timer { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .dfeed__timer { display: none; } .dfeed__slide.is-arriving, .dfeed__slide.is-arriving::after { animation: none; } }
