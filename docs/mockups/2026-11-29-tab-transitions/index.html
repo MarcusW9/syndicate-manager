@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab transitions: mockups (2026-11-29)</title>
+<style>
+  :root { --bg: #0a0c0f; --panel: #12151b; --line: #2a303b; --text: #e9ecf1; --muted: #8a93a6; --teal: #6fb8b0; --red: #cf5450; --cyan: #3de8d8; --D: 1; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .lede { margin: 0; color: var(--muted); max-width: 80ch; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lbl { font: 600 0.7rem ui-monospace, Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .chip { min-height: 44px; padding: 6px 14px; background: var(--panel); border: 1px solid var(--line); text-align: left; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+  .chip.is-on { border-color: var(--teal); box-shadow: inset 0 -2px 0 var(--teal); }
+  .chip b { display: block; font-size: 0.92rem; letter-spacing: 0.04em; }
+  .chip small { display: block; color: var(--muted); font-size: 0.74rem; }
+  .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .toggle { min-height: 44px; padding: 0 14px; background: var(--panel); border: 1px solid var(--line); }
+  .toggle.is-on { border-color: var(--red); color: #fff; background: #2a1517; }
+  .note { margin: 0; padding: 10px 12px; border-left: 2px solid var(--teal); background: var(--panel); color: #cfd5de; font-size: 0.88rem; }
+  .stagebox { display: flex; justify-content: center; }
+  .device { position: relative; overflow: hidden; transform-origin: top left; outline: 1px solid var(--line); background: var(--bg); }
+  .device .base { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hit { position: absolute; background: transparent; border: 0; padding: 0; }
+  .hit:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+  .region { position: absolute; overflow: hidden; pointer-events: none; }
+  .region.is-busy { background: rgb(10, 12, 15); }
+  .pane { position: absolute; inset: 0; background-repeat: no-repeat; }
+  .scan { position: absolute; left: 0; right: 0; height: 2px; background: var(--teal); opacity: 0.7; }
+  .cutline { position: absolute; left: 0; top: 0; width: 300%; height: 1px; background: var(--red); transform-origin: 0 0; }
+
+  /* 1 Slide (push, like iOS) */
+  @keyframes push-in { from { transform: translateX(calc(var(--dir) * 100%)); } to { transform: none; } }
+  @keyframes push-out { from { transform: none; filter: brightness(1); } to { transform: translateX(calc(var(--dir) * -30%)); filter: brightness(0.45); } }
+  .t-push .pane--new { animation: push-in calc(340ms * var(--D)) cubic-bezier(0.2, 0.8, 0.2, 1) both; box-shadow: calc(var(--dir) * -12px) 0 24px rgba(0, 0, 0, 0.5); }
+  .t-push .pane--old { animation: push-out calc(340ms * var(--D)) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  /* 2 Short slide: a nudge from the side and a fade */
+  @keyframes nudge-in { from { transform: translateX(calc(var(--dir) * 36px)); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes nudge-out { to { transform: translateX(calc(var(--dir) * -18px)); opacity: 0; } }
+  .t-nudge .pane--new { animation: nudge-in calc(230ms * var(--D)) cubic-bezier(0.2, 0.8, 0.2, 1) calc(40ms * var(--D)) both; }
+  .t-nudge .pane--old { animation: nudge-out calc(120ms * var(--D)) ease-in both; }
+  /* 3 Fade and rise */
+  @keyframes rise-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  .t-rise .pane--new { animation: rise-in calc(220ms * var(--D)) cubic-bezier(0.2, 0.8, 0.2, 1) calc(70ms * var(--D)) both; }
+  .t-rise .pane--old { animation: fade-out calc(100ms * var(--D)) ease-in both; }
+  /* 4 Scan wipe: the new screen drawn top to bottom behind a thin teal line */
+  @keyframes wipe-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes scan-move { from { top: 0; opacity: 0.8; } 90% { opacity: 0.8; } to { top: 100%; opacity: 0; } }
+  .t-scan .pane--new { animation: wipe-in calc(300ms * var(--D)) cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .t-scan .scan { animation: scan-move calc(300ms * var(--D)) cubic-bezier(0.4, 0, 0.2, 1) both; }
+  /* 5 Cut-corner shutter: a diagonal reveal from the top left, the game's 45-degree cut, a red hairline on the edge */
+  @keyframes shutter-in { from { clip-path: polygon(0 0, 0 0, 0 0); } to { clip-path: polygon(0 0, 200% 0, 0 200%); } }
+  @keyframes cut-move { from { transform: translate(-50%, 0) rotate(-45deg); opacity: 0.9; } 85% { opacity: 0.9; } to { transform: translate(100%, 100%) rotate(-45deg); opacity: 0; } }
+  .t-shutter .pane--new { animation: shutter-in calc(340ms * var(--D)) cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .t-shutter .pane--old { animation: fade-out calc(340ms * var(--D)) ease-in both; filter: brightness(0.7); }
+  /* 6 Slices: the new screen lands in four bands that settle in turn (the most "cyberpunk", the busiest) */
+  @keyframes slice-in { 0% { transform: translateX(calc(var(--o) * 1px)); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+  .t-slices .pane--old { animation: fade-out calc(140ms * var(--D)) ease-in both; }
+  .t-slices .slice { animation: slice-in calc(200ms * var(--D)) steps(5, end) both; animation-delay: calc(var(--i) * 30ms * var(--D)); }
+  /* 7 Flicker on: like a monitor waking, a quick blink then steady */
+  @keyframes flick { 0% { opacity: 0; } 20% { opacity: 0.85; } 32% { opacity: 0.2; } 50% { opacity: 1; } 62% { opacity: 0.6; } 100% { opacity: 1; } }
+  .t-flicker .pane--new { animation: flick calc(260ms * var(--D)) linear both; }
+  .t-flicker .pane--old { animation: fade-out calc(60ms * var(--D)) linear both; }
+  @media (prefers-reduced-motion: reduce) { .note--rm { border-left-color: var(--red); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tab transitions: mockups</h1>
+  <p class="lede">Real captures of the game's five tabs on the same day. Click a tab in the sidebar (or the tab bar on the phone) to switch screens. Pick a transition below and try it. Only the page itself moves: the top bar and the tabs stay put, as they would in the game. Moving right along the tabs goes one way, moving left the other.</p>
+  <div class="bar"><span class="lbl">Transition</span></div>
+  <div class="styles" id="styles"></div>
+  <div class="bar">
+    <span class="lbl">View</span>
+    <button class="toggle" data-lay="desktop">Desktop 1440×900</button>
+    <button class="toggle" data-lay="phone">Phone 390×844</button>
+    <span class="lbl" style="margin-left:12px">Speed</span>
+    <button class="toggle" id="slow">Slow motion ×4</button>
+    <button class="toggle" id="demo">Play through the tabs</button>
+  </div>
+  <div class="stagebox" id="stagebox"><div class="device" id="device"><img class="base" id="base" alt=""><div class="region" id="region"></div></div></div>
+  <p class="note">How it would be built: the game redraws the whole page on every change, so the browser's view transitions (<code>document.startViewTransition</code>, in Safari 18 and Chrome) can animate between the old and new page with CSS like the above, about 30 lines in <code>ui/app.js</code> and <code>styles.css</code>. Only switching tabs would animate, not every tap. People who ask their device for less motion get the plain switch.</p>
+</div>
+<script>
+const IMG = {"desktop-inbox": "img/desktop-inbox.jpg", "desktop-city": "img/desktop-city.jpg", "desktop-tong": "img/desktop-tong.jpg", "desktop-crew": "img/desktop-crew.jpg", "desktop-jobs": "img/desktop-jobs.jpg", "phone-inbox": "img/phone-inbox.jpg", "phone-city": "img/phone-city.jpg", "phone-tong": "img/phone-tong.jpg", "phone-crew": "img/phone-crew.jpg", "phone-jobs": "img/phone-jobs.jpg"};
+const META = {"desktop": {"w": 1440, "h": 900, "dpr": 1, "tabs": {"inbox": {"x": 200, "y": 69, "w": 1240, "h": 831, "navBtns": [{"id": "inbox", "x": 0, "y": 80, "w": 199, "h": 56}, {"id": "city", "x": 0, "y": 136, "w": 199, "h": 56}, {"id": "tong", "x": 0, "y": 192, "w": 199, "h": 56}, {"id": "crew", "x": 0, "y": 248, "w": 199, "h": 56}, {"id": "jobs", "x": 0, "y": 304, "w": 199, "h": 56}, {"id": "settings", "x": 0, "y": 844, "w": 199, "h": 56}]}, "city": {"x": 220, "y": 69, "w": 1220, "h": 831, "navBtns": [{"id": "inbox", "x": 0, "y": 80, "w": 199, "h": 56}, {"id": "city", "x": 0, "y": 136, "w": 199, "h": 56}, {"id": "tong", "x": 0, "y": 192, "w": 199, "h": 56}, {"id": "crew", "x": 0, "y": 248, "w": 199, "h": 56}, {"id": "jobs", "x": 0, "y": 304, "w": 199, "h": 56}, {"id": "settings", "x": 0, "y": 844, "w": 199, "h": 56}]}, "tong": {"x": 220, "y": 69, "w": 1220, "h": 831, "navBtns": [{"id": "inbox", "x": 0, "y": 80, "w": 199, "h": 56}, {"id": "city", "x": 0, "y": 136, "w": 199, "h": 56}, {"id": "tong", "x": 0, "y": 192, "w": 199, "h": 56}, {"id": "crew", "x": 0, "y": 248, "w": 199, "h": 56}, {"id": "jobs", "x": 0, "y": 304, "w": 199, "h": 56}, {"id": "settings", "x": 0, "y": 844, "w": 199, "h": 56}]}, "crew": {"x": 220, "y": 69, "w": 1220, "h": 831, "navBtns": [{"id": "inbox", "x": 0, "y": 80, "w": 199, "h": 56}, {"id": "city", "x": 0, "y": 136, "w": 199, "h": 56}, {"id": "tong", "x": 0, "y": 192, "w": 199, "h": 56}, {"id": "crew", "x": 0, "y": 248, "w": 199, "h": 56}, {"id": "jobs", "x": 0, "y": 304, "w": 199, "h": 56}, {"id": "settings", "x": 0, "y": 844, "w": 199, "h": 56}]}, "jobs": {"x": 220, "y": 69, "w": 1220, "h": 831, "navBtns": [{"id": "inbox", "x": 0, "y": 80, "w": 199, "h": 56}, {"id": "city", "x": 0, "y": 136, "w": 199, "h": 56}, {"id": "tong", "x": 0, "y": 192, "w": 199, "h": 56}, {"id": "crew", "x": 0, "y": 248, "w": 199, "h": 56}, {"id": "jobs", "x": 0, "y": 304, "w": 199, "h": 56}, {"id": "settings", "x": 0, "y": 844, "w": 199, "h": 56}]}}}, "phone": {"w": 390, "h": 844, "dpr": 2, "tabs": {"inbox": {"x": 0, "y": 78, "w": 390, "h": 649, "navBtns": [{"id": "inbox", "x": 0, "y": 788, "w": 78, "h": 56}, {"id": "city", "x": 78, "y": 788, "w": 78, "h": 56}, {"id": "tong", "x": 156, "y": 788, "w": 78, "h": 56}, {"id": "crew", "x": 234, "y": 788, "w": 78, "h": 56}, {"id": "jobs", "x": 312, "y": 788, "w": 78, "h": 56}, {"id": "settings", "x": 0, "y": 0, "w": 0, "h": 0}]}, "city": {"x": 0, "y": 78, "w": 390, "h": 649, "navBtns": [{"id": "inbox", "x": 0, "y": 788, "w": 78, "h": 56}, {"id": "city", "x": 78, "y": 788, "w": 78, "h": 56}, {"id": "tong", "x": 156, "y": 788, "w": 78, "h": 56}, {"id": "crew", "x": 234, "y": 788, "w": 78, "h": 56}, {"id": "jobs", "x": 312, "y": 788, "w": 78, "h": 56}, {"id": "settings", "x": 0, "y": 0, "w": 0, "h": 0}]}, "tong": {"x": 0, "y": 78, "w": 390, "h": 649, "navBtns": [{"id": "inbox", "x": 0, "y": 788, "w": 78, "h": 56}, {"id": "city", "x": 78, "y": 788, "w": 78, "h": 56}, {"id": "tong", "x": 156, "y": 788, "w": 78, "h": 56}, {"id": "crew", "x": 234, "y": 788, "w": 78, "h": 56}, {"id": "jobs", "x": 312, "y": 788, "w": 78, "h": 56}, {"id": "settings", "x": 0, "y": 0, "w": 0, "h": 0}]}, "crew": {"x": 0, "y": 78, "w": 390, "h": 649, "navBtns": [{"id": "inbox", "x": 0, "y": 788, "w": 78, "h": 56}, {"id": "city", "x": 78, "y": 788, "w": 78, "h": 56}, {"id": "tong", "x": 156, "y": 788, "w": 78, "h": 56}, {"id": "crew", "x": 234, "y": 788, "w": 78, "h": 56}, {"id": "jobs", "x": 312, "y": 788, "w": 78, "h": 56}, {"id": "settings", "x": 0, "y": 0, "w": 0, "h": 0}]}, "jobs": {"x": 0, "y": 78, "w": 390, "h": 648, "navBtns": [{"id": "inbox", "x": 0, "y": 788, "w": 78, "h": 56}, {"id": "city", "x": 78, "y": 788, "w": 78, "h": 56}, {"id": "tong", "x": 156, "y": 788, "w": 78, "h": 56}, {"id": "crew", "x": 234, "y": 788, "w": 78, "h": 56}, {"id": "jobs", "x": 312, "y": 788, "w": 78, "h": 56}, {"id": "settings", "x": 0, "y": 0, "w": 0, "h": 0}]}}}};
+const ORDER = ['inbox', 'city', 'tong', 'crew', 'jobs'];
+const STYLES = [
+  ['none', 'Now: instant', 'What the game does today'],
+  ['push', 'Slide (push)', 'The new screen slides over the old, like an iPhone app'],
+  ['nudge', 'Short slide', 'A 36px nudge from the side and a quick fade'],
+  ['rise', 'Fade and rise', 'Old fades, new rises 12px into place'],
+  ['scan', 'Scan wipe', 'Drawn top to bottom behind a thin teal line'],
+  ['shutter', 'Cut-corner shutter', 'A 45° reveal from the top left, like the cut corners'],
+  ['slices', 'Slices', 'Lands in four bands that settle in turn'],
+  ['flicker', 'Flicker on', 'A quick blink, like a monitor waking'],
+];
+const REGION = { desktop: { x: 201, y: 69, w: 1239, h: 831 }, phone: { x: 0, y: 78, w: 390, h: 649 } };
+let lay = 'desktop', tab = 'inbox', style = 'push', slow = false, busy = null, demo = null;
+const $ = (s) => document.querySelector(s);
+const dev = $('#device'), base = $('#base'), region = $('#region');
+$('#styles').innerHTML = STYLES.map(([id, name, sub]) => `<button class="chip" data-style="${id}"><b>${name}</b><small>${sub}</small></button>`).join('');
+function paneFor(t, cls) {
+  const r = REGION[lay], m = META[lay];
+  const d = document.createElement('div');
+  d.className = 'pane ' + cls;
+  d.style.backgroundImage = `url(${IMG[lay + '-' + t]})`;
+  d.style.backgroundSize = `${m.w}px ${m.h}px`;
+  d.style.backgroundPosition = `${-r.x}px ${-r.y}px`;
+  return d;
+}
+function layout() {
+  const m = META[lay], r = REGION[lay];
+  dev.style.width = m.w + 'px'; dev.style.height = m.h + 'px';
+  Object.assign(region.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  const avail = $('#stagebox').clientWidth;
+  const s = Math.min(1, avail / m.w, Math.max(0.3, (innerHeight - 40) / m.h));
+  dev.style.transform = `scale(${s})`;
+  $('#stagebox').style.height = m.h * s + 'px';
+  $('#stagebox').style.justifyContent = s < 1 ? 'flex-start' : 'center';
+  dev.querySelectorAll('.hit').forEach((h) => h.remove());
+  for (const n of m.tabs[tab].navBtns) {
+    const b = document.createElement('button');
+    b.className = 'hit'; b.dataset.tab = n.id; b.setAttribute('aria-label', n.id === 'inbox' ? 'Today' : n.id);
+    Object.assign(b.style, { left: n.x + 'px', top: n.y + 'px', width: n.w + 'px', height: n.h + 'px' });
+    dev.appendChild(b);
+  }
+  base.src = IMG[lay + '-' + tab];
+  document.querySelectorAll('[data-lay]').forEach((b) => b.classList.toggle('is-on', b.dataset.lay === lay));
+  document.querySelectorAll('[data-style]').forEach((b) => b.classList.toggle('is-on', b.dataset.style === style));
+}
+function go(next) {
+  if (next === tab) return;
+  const prev = tab; tab = next;
+  if (busy) { clearTimeout(busy); }
+  region.innerHTML = ''; region.className = 'region';
+  base.src = IMG[lay + '-' + tab];
+  if (style !== 'none') {
+    region.className = 'region is-busy t-' + style;
+    region.style.setProperty('--dir', ORDER.indexOf(next) > ORDER.indexOf(prev) ? 1 : -1);
+    region.appendChild(paneFor(prev, 'pane--old'));
+    if (style === 'slices') {
+      const r = REGION[lay];
+      [-14, 10, -8, 12].forEach((o, i) => {
+        const p = paneFor(tab, 'slice');
+        p.style.setProperty('--o', o); p.style.setProperty('--i', i);
+        p.style.clipPath = `inset(${i * 25}% 0 ${100 - (i + 1) * 25}% 0)`;
+        region.appendChild(p);
+      });
+    } else region.appendChild(paneFor(tab, 'pane--new'));
+    if (style === 'scan') { const l = document.createElement('div'); l.className = 'scan'; region.appendChild(l); }
+    busy = setTimeout(() => { region.innerHTML = ''; region.className = 'region'; busy = null; }, 500 * (slow ? 4 : 1));
+  }
+  layout();
+}
+document.addEventListener('click', (e) => {
+  const h = e.target.closest('.hit'); if (h) return go(h.dataset.tab);
+  const s = e.target.closest('[data-style]'); if (s) { style = s.dataset.style; layout(); return; }
+  const l = e.target.closest('[data-lay]'); if (l) { lay = l.dataset.lay; region.innerHTML = ''; region.className = 'region'; layout(); return; }
+});
+$('#slow').onclick = () => { slow = !slow; document.documentElement.style.setProperty('--D', slow ? 4 : 1); $('#slow').classList.toggle('is-on', slow); };
+$('#demo').onclick = () => {
+  if (demo) { clearInterval(demo); demo = null; $('#demo').classList.remove('is-on'); return; }
+  $('#demo').classList.add('is-on');
+  const seq = ['city', 'tong', 'crew', 'jobs', 'crew', 'tong', 'city', 'inbox'];
+  let i = 0; go(seq[i++]);
+  demo = setInterval(() => { go(seq[i++ % seq.length]); }, slow ? 2600 : 1200);
+};
+addEventListener('resize', layout);
+layout();
+</script>
+</body>
+</html>
