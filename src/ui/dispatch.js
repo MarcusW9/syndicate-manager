@@ -184,6 +184,7 @@ function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
       <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
       <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
         <div class="dsp-needs__head">
+          <p class="dsp-needs__ch" aria-hidden="true">CH.01 // Dispatch // ${esc(NAMES.partner)} on the line</p>
           <h1 class="dsp-needs__h">Needs you</h1>
           <p class="dsp-needs__joss"><span class="dsp-needs__face">${jossIcon({ mood, size: 26 })}</span><span><span class="muted">${esc(NAMES.partner)}:</span> ${esc(opener)} ${esc(wantYou(count))}</span></p>
         </div>
