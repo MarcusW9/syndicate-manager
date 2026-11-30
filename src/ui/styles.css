@@ -3873,6 +3873,16 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
    are reachable without the page growing by a hundred rows. */
 .dsp-list.is-all .dsp-rows { max-height: min(65vh, 620px); overflow-y: auto; overscroll-behavior: contain; border-bottom: 1px solid var(--dsp-hair); }
 @media (min-width: 1100px) { .dsp-list.is-all .dsp-rows { max-height: calc(100vh - 330px); min-height: 280px; } }
+/* A scroll box's rail (owner, 2026-11-30: the browser's own bar only showed once you scrolled, and looked out of place): a thin rail
+   in the skin that is there from the start, so a box that scrolls says so. A dim track the full height, a square cyan thumb; no
+   rounded ends. Webkit/Blink take the ::-webkit-scrollbar rules (styling them keeps macOS from hiding the bar); Firefox takes the
+   standard pair, set only where the webkit ones are unknown, since Chrome ignores them once scrollbar-color is set. */
+.scrollbox { padding-right: 6px; }
+.scrollbox::-webkit-scrollbar { width: 4px; }
+.scrollbox::-webkit-scrollbar-track { background: var(--dsp-hair, var(--line)); }
+.scrollbox::-webkit-scrollbar-thumb { background: var(--dsp-teal, var(--accent-2)); border-radius: 0; min-height: 36px; }
+.scrollbox::-webkit-scrollbar-thumb:hover, .scrollbox::-webkit-scrollbar-thumb:active { background: var(--accent-2); }
+@supports not selector(::-webkit-scrollbar) { .scrollbox { scrollbar-width: thin; scrollbar-color: var(--dsp-teal, var(--accent-2)) var(--dsp-hair, var(--line)); } }
 /* Update rows (2026-11-30, mockup C in docs/mockups/2026-11-30-today-updates/): a coloured tag, the title, the first line under it. */
 .dsp-row--news { flex-wrap: wrap; align-items: baseline; row-gap: 2px; padding: 8px; }
 .dsp-row--news .dsp-row__tag { flex: 0 0 70px; font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; }

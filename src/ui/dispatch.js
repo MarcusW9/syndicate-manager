@@ -372,7 +372,7 @@ function updatesList() {
   return `<section class="dsp-list dsp-list--grow ${all ? 'is-all' : ''}" aria-label="Updates">
       <h2 class="dsp-h">${all ? '<button class="dsp-back linkbtn" data-action="desk-news-all">‹ Back</button>' : ''}Updates <span class="dsp-h__n">${all ? `${keep.length} of ${news.length}` : 'Crew, street and board news'}</span></h2>
       ${chips}
-      ${keep.length ? `<ul class="dsp-rows">${keep.map(row).join('')}</ul>` : `<p class="muted small">${all ? 'Nothing of this kind.' : 'Nothing yet.'}</p>`}
+      ${keep.length ? `<ul class="dsp-rows ${all ? 'scrollbox' : ''}">${keep.map(row).join('')}</ul>` : `<p class="muted small">${all ? 'Nothing of this kind.' : 'Nothing yet.'}</p>`}
       ${more || all ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all" aria-expanded="${all}">${all ? 'Only the latest' : `All news (${news.length})`}</button>` : ''}
     </section>`;
 }
