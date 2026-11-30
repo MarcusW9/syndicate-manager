@@ -318,16 +318,29 @@ function boardSlide() {
   };
 }
 
-/** Updates: every message that isn't a decision or a report to read, newest first, as a plain list (no answer needed). */
+/** The Updates filters (2026-11-30): each chip and the message types it holds; a type not listed shows under All only. */
+const NEWS_FILTERS = [['all', 'All', null], ['crew', 'Crew', ['crew', 'scout']], ['street', 'Street', ['rumour', 'warning']], ['money', 'Money', ['finance']], ['jobs', 'Jobs', ['job', 'report']]];
+/** A message's first sentence, for the line under its title. */
+const firstLine = (m) => String(m.body ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0];
+
+/**
+ * Updates: every message that isn't a decision or a report to read, newest first, as a plain list (no answer needed). Each row a
+ * coloured tag, the title and its first line (owner, 2026-11-30: "is the information getting across"). All news turns the side
+ * column into the whole list (Back, filter chips, the day on each row, a box that scrolls on its own) in place of the feed.
+ */
 function updatesList() {
   const news = state.inbox.filter((m) => !isDecision(state, m));
   const all = V.deskAllNews;
-  const keep = all ? news : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
+  const types = all ? NEWS_FILTERS.find(([id]) => id === V.newsFilter)?.[2] : null;
+  const keep = all ? news.filter((m) => !types || types.includes(m.type)) : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
   const more = news.length > keep.length || news.length > 3; // wide screens show only three or four rows, so the button stays while any are tucked away
+  const row = (m) => `<li><button class="dsp-row dsp-row--news ${m.read ? '' : 'is-new'}" data-action="open-message" data-id="${esc(m.id)}">
+        <span class="dsp-row__tag dsp-tag--${esc(m.type ?? '')}">${esc(m.type ?? '')}</span><span class="dsp-row__title">${esc(m.subject)}</span>${all ? `<span class="dsp-row__day">Day ${m.day}</span>` : ''}${firstLine(m) ? `<span class="dsp-row__prev">${esc(firstLine(m))}</span>` : ''}</button></li>`;
+  const chips = all ? `<div class="dsp-chips" role="group" aria-label="Show">${NEWS_FILTERS.map(([id, label]) => `<button class="dsp-chip ${(V.newsFilter ?? 'all') === id ? 'is-on' : ''}" data-action="news-filter" data-id="${id}" aria-pressed="${(V.newsFilter ?? 'all') === id}">${label}</button>`).join('')}</div>` : '';
   return `<section class="dsp-list dsp-list--grow ${all ? 'is-all' : ''}" aria-label="Updates">
-      <h2 class="dsp-h">Updates <span class="dsp-h__n">Crew, street and board news</span></h2>
-      ${keep.length ? `<ul class="dsp-rows">${keep.map((m) => `<li><button class="dsp-row dsp-row--news ${m.read ? '' : 'is-new'}" data-action="open-message" data-id="${esc(m.id)}">
-        <span class="dsp-row__tag">${esc(all ? `Day ${m.day}` : m.type ?? '')}</span><span class="dsp-row__title">${esc(m.subject)}</span></button></li>`).join('')}</ul>` : '<p class="muted small">Nothing yet.</p>'}
+      <h2 class="dsp-h">${all ? '<button class="dsp-back linkbtn" data-action="desk-news-all">‹ Back</button>' : ''}Updates <span class="dsp-h__n">${all ? `${keep.length} of ${news.length}` : 'Crew, street and board news'}</span></h2>
+      ${chips}
+      ${keep.length ? `<ul class="dsp-rows">${keep.map(row).join('')}</ul>` : `<p class="muted small">${all ? 'Nothing of this kind.' : 'Nothing yet.'}</p>`}
       ${more || all ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all" aria-expanded="${all}">${all ? 'Only the latest' : `All news (${news.length})`}</button>` : ''}
     </section>`;
 }
@@ -362,7 +375,7 @@ export function renderDispatch() {
       ${weekRow()}
       <div class="dispatch__grid">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
-        <div class="dispatch__side">${open ? reader : `${renderOutLine()}${feed()}${updatesList()}`}</div>
+        <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${renderOutLine()}${feed()}${updatesList()}`}</div>
       </div>
     </div>`;
 }

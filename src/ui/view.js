@@ -87,6 +87,7 @@ export const V = {
   deskWeekDay: null, // the desk's week track: the day tapped open (2026-11-24)
   feedSlide: 0, feedPaused: false, // the dispatcher's feed: the slide showing, and whether a tap has held it (2026-11-28)
   deskAllNews: false, // the desk's news log shows every day, not the last three (2026-11-24)
+  newsFilter: 'all', // the dispatcher's All news: the filter chip on (all, crew, street, money, jobs; 2026-11-30)
   jossFoldedDay: null, // Joss's line folded to one line for this day; a new day opens it again (owner, 2026-11-11)
   upcomingDue: false, // scroll to Coming up after the next render (Today's "next up" line on a phone)
   planBarHtml: '', // the plan bar as renderPlan last drew it; the jobs screen places it (under the list on wide screens)
