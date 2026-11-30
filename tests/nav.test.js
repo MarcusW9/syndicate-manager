@@ -462,7 +462,8 @@ test('take the call works from the call-in message on Today and from the card on
 // Opening another message while one is open replaces it in Back's history, and ✕ closes the reader whatever was read before.
 test('✕ closes the message after several were opened in a row, and Back goes to where you were before the first', async () => {
   const state = createNewGame({ seed: 3, startCrew: 'fresh' });
-  for (const n of [1, 2, 3, 4]) state.inbox.unshift({ id: `note-${n}`, type: 'note', kind: 'note', day: 1, read: false, subject: `Note ${n}`, body: `Body ${n}.` });
+  // Two sentences: Today's update rows show a message's first line (2026-11-30), so the second is only in an open message.
+  for (const n of [1, 2, 3, 4]) state.inbox.unshift({ id: `note-${n}`, type: 'note', kind: 'note', day: 1, read: false, subject: `Note ${n}`, body: `Lead ${n}. Body ${n}.` });
   const app = await boot({ state });
   app.click('nav', 'inbox');
   for (const n of [1, 2, 3, 4]) app.click('open-message', `note-${n}`);

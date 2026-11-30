@@ -123,3 +123,40 @@ test('the board is a slide in the feed with up to four jobs, and the top bar car
   app.click('nav', 'crew');
   assert.doesNotMatch(app.html(), /topbar__dspweek/, 'the week stays off the top bar elsewhere');
 });
+
+// Owner, 2026-11-29/30: Older news did nothing on wide screens, and the rows said too little. Each update row carries its first
+// line; All news takes the side column (no feed), every update with its day, filter chips by kind, Back returns.
+test('Updates: rows carry a first line; All news is a filterable view in place of the feed', async () => {
+  const s = quiet();
+  s.inbox.unshift({ id: 'n-old', type: 'rumour', day: s.day - 9, subject: 'An old rumour', body: 'Word on the street. More after.', read: true },
+    { id: 'n-cash', type: 'finance', day: s.day, subject: 'Week settled', body: 'Money in. Bills paid.', read: false });
+  const app = await boot({ state: s });
+  const { V } = await import('../src/ui/view.js');
+  V.openMessageId = null; app.click('nav', 'inbox'); // the tests share one page: close what an earlier test opened
+  let html = app.html();
+  assert.match(html, /Week settled<\/span><span class="dsp-row__prev">Money in\.<\/span>/, 'a row shows its first sentence');
+  assert.doesNotMatch(html, /An old rumour/, 'old news waits behind All news');
+  app.click('desk-news-all');
+  html = app.html();
+  assert.match(html, /An old rumour/, 'All news shows everything');
+  assert.match(html, /class="dsp-row__day">Day \d+/, 'with the day on each row');
+  assert.doesNotMatch(html, /class="dfeed/, 'and takes the feed\'s place');
+  app.click('news-filter', 'money');
+  html = app.html();
+  assert.match(html, /Week settled/);
+  assert.doesNotMatch(html, /An old rumour/, 'a chip shows one kind');
+  app.click('desk-news-all');
+  assert.match(app.html(), /class="dfeed/, 'Back brings the feed back');
+});
+
+// Owner, 2026-11-30: "a toggle to expand the icons on the left for desktop size". The rail's fold is a device preference, drawn
+// as html.nav-slim (CSS narrows the rail to icons from 1200px); the button says which way it goes.
+test('the rail folds to icons and back, kept on the device', async () => {
+  const app = await boot({ state: quiet() });
+  assert.match(app.html(), /data-action="nav-fold" aria-pressed="false" aria-label="Narrow the sidebar to icons"/);
+  app.click('nav-fold');
+  assert.equal(localStorage.getItem('syndicate-pref-nav-slim'), '1', 'kept on the device');
+  assert.match(app.html(), /aria-label="Widen the sidebar"/);
+  app.click('nav-fold');
+  assert.match(app.html(), /aria-label="Narrow the sidebar to icons"/, 'and back');
+});
