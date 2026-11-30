@@ -8,7 +8,8 @@ import { TRAITS } from '../data/traits.js';
 import { NAMES } from '../config/names.js';
 import { ELITE_RECRUIT_WEIGHTS } from '../data/fame.js';
 import { nextRng } from './random.js';
-import { pick, d20 } from './rng.js';
+import { pick, d20, hashRng } from './rng.js';
+import { fillStatLine } from './statline.js';
 import { bestFor } from './crew.js';
 import { marketWage, round50 } from './pricing.js';
 import { ECONOMY } from '../data/economy.js';
@@ -143,7 +144,8 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
   const wage = round50(marketWage({ role, stats }) * (founder ? ECONOMY.streetWage : quality.id === 'rookie' ? ECONOMY.rookieLeadWage : 1));
 
   state.recruitSeq = (state.recruitSeq ?? 0) + 1;
-  return {
+  // The ten stats added in save v94 come from their own hash, so no roll above moved (core/statline.js).
+  return fillStatLine({
     id: `r${state.recruitSeq}`,
     name,
     handle,
@@ -163,7 +165,7 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
     expiresDay: state.day + LEAD_DAYS,
     haggled: false,
     brings,
-  };
+  }, hashRng(state.seed, 'statline', `r${state.recruitSeq}`));
 }
 
 // The generated starting crew: five raw rookies, one of each core role, on street

@@ -2774,6 +2774,30 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .stats .stat--good dd, .stats .stat--great dd, .stats .stat--elite dd { color: inherit; }
 .stats .stat--elite dd { text-shadow: 0 0 10px rgba(255, 200, 70, 0.55); }
 
+/* The stat line at a glance (layout B, 2026-11-30, owner): all 18 stats in two columns of one-line strips, short name,
+   a 20-step bar and the number in its band colour. "Detail" swaps in the grouped tiles above. Fits 360px wide. */
+.statshead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.statshead__btn { min-height: 44px; padding: 0 14px; font: 700 0.75rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); background: transparent; border: 1px solid var(--line); cursor: pointer; }
+.statshead__btn[aria-pressed="true"] { border-color: var(--accent-2); }
+.glance { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.glance__h { margin: 8px 0 2px; padding-bottom: 2px; font: 700 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.glance__col > .glance__h:first-child { margin-top: 0; }
+.glance__st { display: grid; grid-template-columns: 30px 1fr 22px; gap: 6px; align-items: center; min-height: 22px; }
+.glance__st i { font: normal 600 0.72rem var(--display, inherit); letter-spacing: 0.06em; color: var(--muted); }
+.glance__st b { font: 700 1rem var(--display, inherit); text-align: right; color: var(--text, inherit); }
+.glance__seg { display: grid; grid-template-columns: repeat(20, 1fr); gap: 1px; height: 6px; }
+.glance__seg s { background: rgba(255, 255, 255, 0.07); }
+.glance__seg s.on { background: #b8c0cf; }
+.glance__st.stat--good b { color: #5fe0a5; }
+.glance__st.stat--good s.on { background: #5fe0a5; }
+.glance__st.stat--great b { color: #f5c542; }
+.glance__st.stat--great s.on { background: #f5c542; }
+.glance__st.stat--elite b { color: #ffd45e; text-shadow: 0 0 10px rgba(255, 200, 70, 0.55); }
+.glance__st.stat--elite s.on { background: #ffd45e; }
+.glance__st--word span { grid-column: span 2; font: 600 0.8rem var(--display, inherit); color: var(--accent-2); }
+.stat__word { font-size: 0.85em; color: var(--accent-2); }
+.statgroup > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 700 0.75rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
 /* The tong's name (2026-11-13): the field on the founder pick, and the name with its pencil on the Tong screen. */
 .tongname { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .tongname__label { font: 700 0.75rem var(--display, inherit); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); }

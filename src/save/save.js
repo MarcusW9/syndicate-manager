@@ -38,6 +38,7 @@ import { CELLS, TIERS } from '../data/gear.js';
 import { trimInbox } from '../core/inbox.js';
 import { seedRivals, offerGapFor } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
+import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
 import { hitOf } from '../core/fight.js';
 import { weaponOf } from '../core/battle.js';
@@ -1175,6 +1176,22 @@ function migrate(state) {
     // 2026-11-28). The fallen before then fought uncounted: 0. A report's `timeline.fallen` is new and optional (old reports have none).
     for (const m of state.memorial ?? []) if (m.record) m.record.fightsWon ??= 0;
     state.version = 93;
+  }
+  if (state.version === 93) {
+    // v94: the stat line (drafts/PROPOSAL-stats.md; DESIGN.md 2026-11-30). Ten stats join the eight: Close combat,
+    // Marksmanship, Demolitions, Strength, Agility, Speed, Awareness, Judgement, Teamwork, Leadership. Each comes from
+    // the runner's old stats within a point (core/statline.js), from a hash of the save's seed and their id, so no saved
+    // roll moves and no old stat changes. combat, tech and cool keep their keys and now read Shooting, Hacking and Nerve.
+    // Rival names need nothing: their runner is built on demand (core/dossier.js).
+    const lists = [state.crew, state.memorial, state.hall, state.freelancers, state.recruits, state.founding?.candidates];
+    for (const list of lists) {
+      if (!Array.isArray(list)) continue;
+      for (let i = 0; i < list.length; i++) {
+        const op = list[i];
+        if (op?.stats) list[i] = fillStatLine(op, hashRng(state.seed, 'statline-v94', op.runnerId ?? op.id));
+      }
+    }
+    state.version = 94;
   }
   repairCrewsOut(state);
   return state;

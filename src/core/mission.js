@@ -61,6 +61,7 @@ import { planIncidents, weaveIncidents, incidentById, incidentIn, incidentDiffic
 import { openingResult } from './halls.js';
 import { heistResult, heistFor } from './heists.js';
 import { lootFor } from './loot.js';
+import { statLabel } from '../data/stats.js';
 
 const EXIT_KINDS = new Set(['abort', 'extract']);
 const STABILISE_DIFFICULTY = 9;
@@ -450,7 +451,7 @@ export function runIncident(prev) {
     stat: h.stat, actor: { id: op.id, handle: op.handle }, value: h.roll.value, notes, die, need, success,
     choiceCost: {}, outcomeCost: success ? {} : { heat: inc.fail.heat ?? 0, payCut: inc.fail.payCut ?? 0 }, injury: null,
     report: fill(success ? inc.ok : inc.bad, state, voice),
-    why: `Best placed: ${op.handle} (${h.stat} ${h.roll.value}).`,
+    why: `Best placed: ${op.handle} (${statLabel(h.stat).toLowerCase()} ${h.roll.value}).`,
   };
   am.log.push({ kind: 'incident', text: event.text });
   am.log.push({ kind: success ? 'good' : 'bad', text: event.report });
@@ -1157,7 +1158,7 @@ function finish(state) {
   }
   const growthEvents = (am.growth ?? []).filter((e) => survivors.some((o) => o.id === e.opId));
   const graduatedOps = survivors.filter((o) => (am.graduated ?? []).includes(o.id));
-  const growthLines = growthEvents.map((e) => `${e.handle} ${e.stat} ${e.from}→${e.to}`);
+  const growthLines = growthEvents.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`);
   for (const op of graduatedOps) {
     op.history.push(`Day ${state.day}: graduated from rookie`);
     state.inbox.unshift({ id: `graduate-${op.id}-${state.day}`, type: 'crew', day: state.day,
@@ -1279,7 +1280,7 @@ function finish(state) {
     if (hit && (missing || op.condition.injury !== 'healthy')) hurtHere[op.id] = { severity: op.condition.injury, days: op.condition.injuryDays, missing };
   }
   const grew = {};
-  const statWord = (st) => st[0].toUpperCase() + st.slice(1);
+  const statWord = (st) => statLabel(st);
   for (const g of growthEvents) (grew[g.opId] ??= []).push({ text: `${statWord(g.stat)} ${g.from}→${g.to}` });
   for (const op of graduatedOps) (grew[op.id] ??= []).push({ text: 'Not a rookie any more' });
   for (const op of promotedOps) (grew[op.id] ??= []).push({ text: 'A veteran now' });

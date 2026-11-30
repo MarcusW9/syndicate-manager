@@ -1,19 +1,30 @@
 // Small line icons for stats and crew counts (owner's feedback, 2026-10-27), drawn like Joss's face
 // (ART.md): thin strokes with round caps, in the text's own colour. Decorative only: every icon
 // sits next to its word, or comes with the same words for screen readers (ART.md rule 1).
+import { statLabel } from '../data/stats.js';
 
 const stroke = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
 
 // 24x24 paths, one idea each.
 const PATHS = {
-  combat: '<path d="M5 19l9-9M14 5l5 5M12 7l5 5M5 15l4 4M3 21l3-3"/>', // a blade
+  combat: '<circle cx="12" cy="12" r="7"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>', // a crosshair: Shooting (save v94)
+  closeCombat: '<path d="M5 19l9-9M14 5l5 5M12 7l5 5M5 15l4 4M3 21l3-3"/>', // a blade
+  marksmanship: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', // a scope
+  demolitions: '<circle cx="11" cy="14" r="6"/><path d="M15 9l3-3M18 3v2M21 6h-2M20 4l-1 1"/>', // a bomb, lit
+  strength: '<path d="M7 9v6M17 9v6M4 11v2M20 11v2M7 12h10"/>', // a dumbbell
+  agility: '<path d="M4 18c4 0 5-12 9-12s3 6 7 6"/><path d="M17 9l3 3-3 3"/>', // a swerve
+  speed: '<path d="M3 8h9M5 12h11M3 16h9M15 6l6 6-6 6"/>', // speed lines
+  awareness: '<path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6z"/><circle cx="12" cy="12" r="2.5"/>', // an open eye
+  judgement: '<path d="M12 4v16M6 20h12M5 8h14M5 8l-2 6h4zM19 8l-2 6h4z"/>', // scales
+  teamwork: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.6-3.4 3-5 6-5s5.4 1.6 6 5M12 15.5c1-.4 2.4-.5 4-.5 3 0 5.4 1.6 6 5"/>', // two people
+  leadership: '<path d="M5 21V4M5 4h12l-3 4 3 4H5"/>', // a flag
   stealth: '<path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6z"/><path d="M4 4l16 16"/>', // an eye, struck through
   tech: '<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3"/>', // a chip
   social: '<path d="M4 5h16v10H10l-4 4v-4H4z"/>', // a speech bubble
   piloting: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M4.5 10.5l5.6 1M19.5 10.5l-5.6 1M12 14v6"/>', // a steering wheel
   medical: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>', // a cross
   cool: '<path d="M3 12h4l2-4 3 8 2-4h7"/>', // a steady pulse
-  endurance: '<path d="M7 9v6M17 9v6M4 11v2M20 11v2M7 12h10"/>', // a dumbbell: the body (save v61)
+  endurance: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', // a heart: staying power (save v61; the dumbbell is Strength's since v94)
   person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
   // Gear (slice 5): one per item type in data/gear.js.
   rifle: '<path d="M2 12h15l2-1.5h3M5 12l-1.5 5h3L8 12M11 12v2.5M9 9h5"/>', // a long gun with a scope
@@ -64,10 +75,10 @@ export const navGlyph = (id) => svg(NAV[id] ?? 'star').replace('width="16" heigh
 export const statGlyph = (stat) => svg(stat);
 
 /** A stat's icon followed by its name: "[wheel] Piloting". */
-export const statIcon = (stat) => `<span class="iconword">${svg(stat)}${stat[0].toUpperCase()}${stat.slice(1)}</span>`;
+export const statIcon = (stat) => `<span class="iconword">${svg(stat)}${statLabel(stat)}</span>`;
 
 /** A stat's icon, name and value: "[chip] Tech 11". */
-export const statValue = (stat, value) => `<span class="iconword">${svg(stat)}${stat[0].toUpperCase()}${stat.slice(1)} ${value}</span>`;
+export const statValue = (stat, value) => `<span class="iconword">${svg(stat)}${statLabel(stat)} ${value}</span>`;
 
 /**
  * How many people: one figure and the number ("[figure] 4"), the same width whatever the

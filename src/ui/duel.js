@@ -9,6 +9,7 @@
 
 import { portrait } from './art.js';
 import { INCIDENTS } from '../data/incidents.js';
+import { statLabel } from '../data/stats.js';
 
 // Who or what each incident puts in front of the crew. People get a face of their own (seeded by the
 // job, so the same guard looks the same if you watch again); things get a mark.
@@ -59,7 +60,7 @@ export function duelFor(item, ops, seed = '') {
 /** The face-off's markup (its parts animate by class; .is-win / .is-lose land the result). */
 export function duelHtml(d, esc) {
   const foeArt = d.foe.op ? portrait(d.foe.op, { size: 64 }) : `<svg class="duel__glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">${GLYPH[d.foe.glyph] ?? GLYPH.crisis}</svg>`;
-  const statName = d.stat ? d.stat[0].toUpperCase() + d.stat.slice(1) : 'Roll';
+  const statName = d.stat ? statLabel(d.stat) : 'Roll';
   return `
     <div class="duel ${d.danger ? 'duel--danger' : ''}" role="status" aria-label="${esc(`${d.me.handle} against ${d.foe.name}: ${statName} roll, ${d.total} against ${d.need}, ${d.success ? 'made it' : 'missed'}`)}">
       <div class="duel__side duel__side--me"><span class="duel__face">${portrait(d.me, { size: 64 })}</span><b>${esc(d.me.handle)}</b></div>

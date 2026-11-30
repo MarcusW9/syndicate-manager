@@ -14,12 +14,12 @@ export const APPROACHES = {
     favours: ['entry', 'street-tech', 'corp-tech'], avoids: ['fight', 'crowd'],
   },
   tech: {
-    name: 'Tech', desc: 'Machines do the work. +1 tech. Every tech roll costs the hacker neural load.',
+    name: 'Tech', desc: 'Machines do the work. +1 hacking. Every hacking roll costs the hacker neural load.',
     mods: { tech: 1 }, heat: 0, neural: 5,
     favours: ['street-tech', 'corp-tech', 'neural'], avoids: ['fight'],
   },
   loud: {
-    name: 'Loud', desc: 'Through the guards. +1 combat. Quicker, but heat +1.',
+    name: 'Loud', desc: 'Through the guards. +1 shooting. Quicker, but heat +1.',
     mods: { combat: 1 }, heat: 1, days: -1,
     favours: ['fight', 'escape'], avoids: ['entry', 'crowd'],
   },

@@ -49,7 +49,9 @@ setState(next){ setGame(next); saveGame(state); render(); }
 
 ```js
 { id, name, handle, age, origin, role /*medic|muscle|tech|driver|face|infiltrator*/,
-  stats: {combat, stealth, tech, social, piloting, medical, cool, endurance},   // 1–20; endurance since v61 (never rolled yet)
+  stats: {combat, stealth, tech, social, piloting, medical, cool, endurance,   // 1–20; endurance since v61 (never rolled yet)
+         closeCombat, marksmanship, demolitions, strength, agility, speed,    // since v94 (core/statline.js): seeded from the old eight,
+         awareness, judgement, teamwork, leadership},                        // nothing rolls, grows or prices them yet; combat/tech/cool read Shooting/Hacking/Nerve (data/stats.js)
   traits, wage, color, bio, potential, scoutError, scoutReport, tier /*rookie|pro|veteran*/,
   condition: {fatigue, morale, neuralLoad, burnout, injury /*healthy|light|…*/, injuryDays, awayUntil},
   trust: {},            // op→op; nothing reads it
@@ -172,8 +174,9 @@ Seeded and saved. `makeRng(seed)` is mulberry32 (`core/rng.js`). `nextRng(state)
 
 Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syndicate-slot-N`, `…-backup` (weekly), `…-unreadable`, `syndicate-ironman-progress`, legacy `syndicate-save-v1`. `storageGet/Set/Remove` are the only storage calls (swap for iOS). `saveGame` writes slot + weekly backup (not in Ironman). `loadGame` migrates; on failure `keepUnreadable` and returns null. `exportSave` downloads JSON; `importSave(file)` migrates then `checkIronman`; `loadBackup`. After the version blocks, every load runs `repairCrewsOut` (2026-11-26): fills missing crews-out fields, drops entries that can't play on (their named crew come home), closes calls from crews no longer out; a well-formed save is unchanged (`tests/save-crewsout.test.js`).
 
-**Versioning:** `SAVE_VERSION` 92 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
+**Versioning:** `SAVE_VERSION` 94 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v94: the stat line grows to 18 (`drafts/PROPOSAL-stats.md`): every stored runner (crew, memorial, hall, freelancers, leads, founder candidates) gets `closeCombat, marksmanship, demolitions, strength, agility, speed, awareness, judgement, teamwork, leadership` in `stats`, `potential` and `startStats`, from `core/statline.js fillStatLine` with `hashRng(seed, 'statline-v94', runnerId ?? id)`. The old eight and every roll are untouched; the wage still sums the old eight only.
 - v92: an earned trait remembers the job it came from: `op.earned[].job`, a template id, set by `core/earned.js afterJob` (from `mission.js finish`, `jobId: tpl.id`). No migration work: older traits keep no job, and the runner's page says "since day N" for them (`ui/crew.js earnedWhere`).
 - v89: "trail" renamed (`core/multimap.js`): a run's `trail` is `maps: { at, path, wrongUsed, then }`, the last map is `finale` (was `held`) in it, in its queue and in its stop events (`finale: true`, was `held: true`). A job's template key is `maps`, its stop crises `stop: true`.
 - v88: a job can follow a trail (`core/trail.js`): a run may carry `trail: { at, path, wrongUsed, then }` and `finale` (the night's queue, spliced in when the trail reaches `held`), and its queue holds `{ type: 'stop' }` and `{ type: 'clue' }` steps. A run saved before has neither and plays on as built.

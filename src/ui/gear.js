@@ -13,6 +13,7 @@ import { FIGHT } from '../data/fights.js';
 import { HAS_LOOKS, lookText } from '../core/looks.js';
 import { gearGlyph } from './icons.js';
 import { gearArt } from './art.js';
+import { statLabel } from '../data/stats.js';
 
 /** What an item does, in a few words: "Combat +1", "Overwatch: combat · 2 shots". */
 export function itemEffect(item) {
@@ -22,7 +23,7 @@ export function itemEffect(item) {
   // A sidearm: its own strengths (frame and quirk): "Aim +2 · damage 2 · deals 10 HP (20 on a critical hit) · light and accurate · true sights".
   const s = sidearmStats(item);
   if (s) return [`Aim ${s.aim >= 0 ? '+' : '−'}${Math.abs(s.aim)}`, `damage ${s.damage}`, lineText('view.hit', { hit: hitOf(s.damage), strong: hitOf(s.damage) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), s.pierce ? `pierces ${s.pierce}` : null, s.trait, s.quirk].filter(Boolean).join(' · ');
-  const bonus = Object.entries(g.bonus ?? {}).map(([s, v]) => `${s} +${v + step}`);
+  const bonus = Object.entries(g.bonus ?? {}).map(([s, v]) => `${statLabel(s).toLowerCase()} +${v + step}`);
   if (g.serious) bonus.push('fewer serious wounds');
   if (g.armour) bonus.push(lineText('view.soak', { soak: soakOf(g.armour + step) }).replace(/^./, (c) => c.toLowerCase())); // armour as a flat soak (2026-11-19): the fight's own number
   return bonus.join(' · ').replace(/^./, (c) => c.toUpperCase());

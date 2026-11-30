@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | Eighteen stats; the runner page's glance | (this change) | Not the usual set: `npm run screenshots` couldn't run (no Playwright in that session). The runner page rendered through `tests/nav-harness.js` (seed 3, fresh crew, Sampan): the glance at 360px (`01`), the Stats panel at 844x390 (`02`), Detail at 360px (`03`). System font stands in for Rajdhani. | [2026-11-30-stat-line](2026-11-30-stat-line/) |
 | 2026-11-30 | The Updates box's own scroll rail (design-session capture) | (this change) | Today › Updates › All news, the box only, on an iPad (`01`) and a phone (`02`): a thin cyan rail on a dim track down the right edge, shown before you scroll. | [2026-11-30-design-session-updates-scrollbar](2026-11-30-design-session-updates-scrollbar/) |
 | 2026-11-30 | Updates scroll rail | (this change) | The usual set (`01`-`48`); the rail itself is only in All news, see the design-session set above. | [2026-11-30-updates-scrollbar](2026-11-30-updates-scrollbar/) |
 | 2026-11-30 | No second week on Today | (this change) | The usual set (`01`-`48`): on Today with no message open the top bar has no week blocks (`45`); with a message open (`03`) and on other tabs (`07`) they stay. | [2026-11-30-today-no-pips](2026-11-30-today-no-pips/) |

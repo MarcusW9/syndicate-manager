@@ -37,6 +37,7 @@ export const V = {
   foundingTongName: '', // what's typed in the founder pick's name field
   tongTab: 'halls', // Tong's sub-tab: 'halls' | 'armoury' (ui/gear.js draws the Armoury)
   crewFilter: 'all', // the roster's filter: 'all' | 'ready' | 'out'
+  statDetail: false, // the runner page's Stats panel: false = the glance (layout B), true = every stat with its notes (2026-11-30)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)
   crewFilterOpen: false, // its drop menu is open
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)

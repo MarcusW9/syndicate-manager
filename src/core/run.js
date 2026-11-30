@@ -4,6 +4,7 @@
 
 import { gainXp } from './development.js';
 import { isFreelancer } from './freelance.js';
+import { statLabel } from '../data/stats.js';
 
 export const crewOf = (state, am) => am.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
 // Who can still act: the inside crew minus anyone an incident has put out of the job.
@@ -20,7 +21,7 @@ export const driver = (state, am) => { const op = wheelsOp(state, am); return op
 export const onJob = (state, am) => [...new Set([...crewOf(state, am), overwatchOp(state, am), wheelsOp(state, am), standbyOp(state, am)].filter(Boolean))];
 export const opById = (state, id) => state.crew.find((o) => o.id === id);
 
-const STAT_NAME = (s) => s[0].toUpperCase() + s.slice(1);
+const STAT_NAME = (s) => statLabel(s);
 
 /**
  * Growth happens the moment it's earned (see development.js). Rises are
@@ -32,7 +33,7 @@ export function grow(state, am, op, stat, points) {
   for (const e of events) {
     am.growth = [...(am.growth ?? []), e];
     am.log.push({ kind: 'growth', text: `▲ ${e.handle}: ${STAT_NAME(e.stat)} ${e.from} → ${e.to}` });
-    if (e.wall) am.log.push({ kind: 'growth', text: `${e.handle} has hit a wall in ${e.stat}. It'll come slower from here.` });
+    if (e.wall) am.log.push({ kind: 'growth', text: `${e.handle} has hit a wall in ${statLabel(e.stat).toLowerCase()}. It'll come slower from here.` });
   }
   if (graduated) {
     am.graduated = [...(am.graduated ?? []), op.id];

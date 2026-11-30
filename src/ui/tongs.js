@@ -17,6 +17,7 @@ import { tongNameOf } from '../core/tongname.js';
 import { seal, assignSeals, sealLetters, SEAL_COLOUR } from './seal.js';
 import { greatHallScene } from './greatHallArt.js';
 import { BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SLATE_TAG, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
+import { statLabel } from '../data/stats.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tierName = (id) => TONG_RANKS.find((r) => r.id === id)?.name ?? id;
@@ -246,7 +247,7 @@ function nameHead(state, card, r) {
 }
 
 /** A stat tile like our own crew's page (`.stats`); an unknown one is a dashed `?` until a scouting trip shows it. */
-const statTile = (k, v) => `<div${v == null ? ' class="stat--unknown"' : ''}><dt class="iconword">${statGlyph(k)}${esc(k)}</dt><dd>${v == null ? '?' : v}</dd></div>`;
+const statTile = (k, v) => `<div${v == null ? ' class="stat--unknown"' : ''}><dt class="iconword">${statGlyph(k)}${esc(statLabel(k))}</dt><dd>${v == null ? '?' : v}</dd></div>`;
 /** A little bar for a scouting trip under way: "Day 1 of 2", filled as the days pass. */
 function scoutBar(state, ref) {
   const p = scoutProgress(state, ref);

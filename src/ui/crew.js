@@ -26,6 +26,7 @@ import { leadNames, renderGoneElsewhere } from './tongs.js';
 import { renderSkills } from './skills.js';
 import { esc, statName, face, statusChip, daysLeft, subTabs, infoButton, infoText, cityName, gearUi } from './shared.js';
 import { state, backLabel, V } from './view.js';
+import { STAT_INFO, STAT_GROUPS, STAT_LINE, statShort, judgementWord } from '../data/stats.js';
 
 /** Fatigue and morale as two small labelled bars for crew rows. */
 const conditionBars = (op) => [['Fatigue', op.condition.fatigue, 'fatigue'], ['Morale', op.condition.morale, 'morale']]
@@ -35,8 +36,6 @@ const signed = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 /** This season's net change per stat (rises and age decline), from the growth log. */
 const seasonChanges = (op) => changesSince(op, seasonStartDay(state.day));
 
-/** Short labels for the crew list's stat strip (2026-11-23): the full names are on the runner's page. */
-const STAT_SHORT = { combat: 'CMB', stealth: 'STL', tech: 'TEC', social: 'SOC', piloting: 'PIL', medical: 'MED', cool: 'COOL', endurance: 'END' };
 
 /**
  * What the stat strip counts (2026-11-24, owner): this season's changes; but in a season's first week,
@@ -85,7 +84,7 @@ function statStrip(op) {
     const n = net[k] ?? 0;
     const on = k === open;
     const change = n ? `<span class="statstrip__chg ${n < 0 ? 'is-down' : ''} ${last ? 'is-last' : ''}">${signed(n)}</span>` : '';
-    return `<button class="statstrip__cell ${on ? 'is-on' : ''}" data-action="stat-tip" data-id="${esc(`${op.id}|${k}`)}" aria-expanded="${on}" aria-controls="statexplain-${esc(op.id)}" aria-label="${esc(statName(k))} ${ratedStat(op, k)}${n ? `, ${signed(n)} ${last ? 'last' : 'this'} season` : ''}"><span class="statstrip__k">${STAT_SHORT[k]}</span><span class="statstrip__v">${ratedStat(op, k)}${change}</span></button>`;
+    return `<button class="statstrip__cell ${on ? 'is-on' : ''}" data-action="stat-tip" data-id="${esc(`${op.id}|${k}`)}" aria-expanded="${on}" aria-controls="statexplain-${esc(op.id)}" aria-label="${esc(statName(k))} ${ratedStat(op, k)}${n ? `, ${signed(n)} ${last ? 'last' : 'this'} season` : ''}"><span class="statstrip__k">${statShort(k)}</span><span class="statstrip__v">${ratedStat(op, k)}${change}</span></button>`;
   }).join('')}</span>${last && Object.keys(net).length ? '<span class="statstrip__note">Last season</span>' : ''}${open ? stripExplain(op, open, main) : ''}`;
 }
 
@@ -104,7 +103,7 @@ function leadStrip(r) {
   const [line, tone] = !best ? [`No ${r.role} on the crew yet`, 'is-new']
     : d === 0 ? [`${statName(main)} level with ${best.handle}${who}`, '']
       : [`${statName(main)} ${signed(d)} vs ${best.handle}${who}`, d > 0 ? 'is-up' : 'is-down'];
-  return `<span class="statstrip">${[main, ...rest].map((k) => `<span class="statstrip__cell" role="img" aria-label="${esc(statName(k))} ${ratedStat(r, k)}"><span class="statstrip__k">${STAT_SHORT[k]}</span><span class="statstrip__v">${ratedStat(r, k)}</span></span>`).join('')}</span><span class="statstrip__vs ${tone}">${esc(line)}</span>`;
+  return `<span class="statstrip">${[main, ...rest].map((k) => `<span class="statstrip__cell" role="img" aria-label="${esc(statName(k))} ${ratedStat(r, k)}"><span class="statstrip__k">${statShort(k)}</span><span class="statstrip__v">${ratedStat(r, k)}</span></span>`).join('')}</span><span class="statstrip__vs ${tone}">${esc(line)}</span>`;
 }
 
 /** The level-up tab on a crew-list portrait (2026-11-23, owner; replaced the "Level up" pill). The Crew tab's badge counts them in words. */
@@ -122,17 +121,52 @@ export const statBand = (v) => (v >= 18 ? 'elite' : v >= 16 ? 'great' : v >= 10 
 
 function statCell(op, k, { growth = false } = {}) {
   const mod = traitMods(op)[k] ?? 0;
-  const season = growth ? seasonChanges(op)[k] ?? 0 : 0;
-  const career = growth ? op.stats[k] - (op.startStats?.[k] ?? op.stats[k]) : 0;
+  const grows = growth && STATS.includes(k); // the ten stats added in save v94 don't grow yet
+  const season = grows ? seasonChanges(op)[k] ?? 0 : 0;
+  const career = grows ? op.stats[k] - (op.startStats?.[k] ?? op.stats[k]) : 0;
   const traitNames = op.traits.filter((t) => typeof TRAITS[t]?.effects?.[k] === 'number').map((t) => TRAITS[t].name).join(', ');
-  const band = statBand(ratedStat(op, k));
+  const words = STAT_INFO[k]?.inWords;
+  const band = words ? '' : statBand(ratedStat(op, k));
   return `<div${band ? ` class="stat--${band}"` : ''}>
-    <dt class="iconword">${statGlyph(k)}${esc(k)}</dt>
-    <dd>${ratedStat(op, k)}${season ? ` <span class="growth ${season < 0 ? 'is-down' : ''}">${signed(season)}</span>` : ''}</dd>
-    ${mod ? `<span class="statnote ${mod < 0 ? 'is-down' : ''}">${op.stats[k]} ${mod > 0 ? '+' : '−'}${Math.abs(mod)} ${esc(traitNames)}</span>` : ''}
+    <dt class="iconword">${statGlyph(k)}${esc(statName(k))}</dt>
+    <dd>${words ? `<span class="stat__word">${judgementWord(ratedStat(op, k))}</span>` : ratedStat(op, k)}${season ? ` <span class="growth ${season < 0 ? 'is-down' : ''}">${signed(season)}</span>` : ''}</dd>
+    ${mod && !words ? `<span class="statnote ${mod < 0 ? 'is-down' : ''}">${op.stats[k]} ${mod > 0 ? '+' : '−'}${Math.abs(mod)} ${esc(traitNames)}</span>` : ''}
     ${career ? `<span class="statnote">career ${signed(career)}</span>` : ''}
-    ${growth ? `<span class="nextbar" role="progressbar" aria-label="${esc(k)}: towards the next point" aria-valuenow="${Math.round(progressShare(op, k) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(progressShare(op, k) * 100)}%"></span></span>` : ''}
+    ${grows ? `<span class="nextbar" role="progressbar" aria-label="${esc(statName(k))}: towards the next point" aria-valuenow="${Math.round(progressShare(op, k) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(progressShare(op, k) * 100)}%"></span></span>` : ''}
   </div>`;
+}
+
+const statsIn = (op, group) => STAT_LINE.filter((k) => STAT_INFO[k].group === group && op.stats[k] !== undefined);
+
+/**
+ * Every stat at a glance (layout B, owner's pick 2026-11-30; docs/mockups/2026-11-30-stat-glance/): two columns
+ * of one-line strips, short name, a 20-step bar and the number in its band colour. Weapons, Tech and Support on
+ * the left, Physical and Mental on the right. Judgement is a word, never a number.
+ */
+function statGlance(op) {
+  const strip = (k) => {
+    const v = ratedStat(op, k);
+    if (STAT_INFO[k].inWords) return `<div class="glance__st glance__st--word" role="img" aria-label="${esc(statName(k))}: ${judgementWord(v)}"><i>${statShort(k)}</i><span>${judgementWord(v)}</span></div>`;
+    const band = statBand(v);
+    return `<div class="glance__st${band ? ` stat--${band}` : ''}" role="img" aria-label="${esc(statName(k))} ${v}"><i>${statShort(k)}</i><span class="glance__seg">${Array.from({ length: 20 }, (_, i) => `<s${i < v ? ' class="on"' : ''}></s>`).join('')}</span><b>${v}</b></div>`;
+  };
+  const col = (groups) => `<div class="glance__col">${groups.map((g) => {
+    const keys = statsIn(op, g);
+    return keys.length ? `<p class="glance__h">${esc(STAT_GROUPS.find((x) => x.id === g).label)}</p>${keys.map(strip).join('')}` : '';
+  }).join('')}</div>`;
+  return `<div class="glance">${col(['weapons', 'tech', 'support'])}${col(['physical', 'mental'])}</div>`;
+}
+
+/** The Stats panel: the glance, or (tap "Detail") every stat in its group with trait notes, changes and the next-point bar. */
+function statsPanel(op, opts = {}) {
+  const detail = V.statDetail;
+  const body = detail
+    ? STAT_GROUPS.map((g) => {
+      const keys = statsIn(op, g.id);
+      return keys.length ? `<details class="statgroup" open><summary>${esc(g.label)}</summary><dl class="stats">${keys.map((k) => statCell(op, k, opts)).join('')}</dl></details>` : '';
+    }).join('')
+    : statGlance(op);
+  return `<div class="statshead"><h2>Stats</h2><button class="statshead__btn" data-action="stat-detail" aria-pressed="${detail}">${detail ? 'Glance' : 'Detail'}</button></div>${body}`;
 }
 
 /** Crew: who we have and who we could get. Sub-tabs Roster · Leads · Wall (Halls and the Armoury moved to Tong in step 2). */
@@ -245,10 +279,7 @@ export function renderRecruit() {
       </div>
 
       <div class="opgrid__stats">
-      <h2>Stats</h2>
-      <dl class="stats">
-        ${Object.keys(r.stats).map((k) => statCell(r, k)).join('')}
-      </dl>
+      ${statsPanel(r)}
       </div>
 
       <div class="opgrid__dev">
@@ -408,10 +439,7 @@ function renderOpTab(op, nameOf) {
       </div>
 
       <div class="opgrid__stats">
-      <h2>Stats</h2>
-      <dl class="stats">
-        ${Object.keys(op.stats).map((k) => statCell(op, k, { growth: true })).join('')}
-      </dl>
+      ${statsPanel(op, { growth: true })}
       </div>
 
       <div class="opgrid__dev">

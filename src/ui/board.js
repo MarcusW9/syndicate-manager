@@ -17,6 +17,7 @@ import { effectiveStat, maxCrew } from '../core/crew.js';
 import { riskLabel } from '../core/risk.js';
 import { getawayRead } from '../core/piloting.js';
 import { statValue, statGlyph, gearGlyph, traitGlyph } from './icons.js';
+import { statLabel } from '../data/stats.js';
 
 /** Slots on the board: the inside team (recommended, plus one spare card until the most), then overwatch. */
 export function insideSlots(plan, tpl) {
@@ -366,7 +367,7 @@ function coverWhy(ui, r) {
       const fight = r.fight ? 'If nobody saves it, it turns into a fight. ' : '';
       lines.push(`<p>${save}${fight}<strong>All told: ${esc(riskWord(r.effective))}.</strong></p>`);
     }
-    if (r.better && r.effective !== 'low') lines.push(`<p class="cover__hint">${esc(h.stat[0].toUpperCase() + h.stat.slice(1))} ${r.better.value} would make the roll ${esc(riskWord(r.better.level))}.</p>`);
+    if (r.better && r.effective !== 'low') lines.push(`<p class="cover__hint">${esc(statLabel(h.stat))} ${r.better.value} would make the roll ${esc(riskWord(r.better.level))}.</p>`);
   }
   return `<div class="cover__why">${lines.join('')}</div>`;
 }

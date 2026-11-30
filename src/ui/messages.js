@@ -20,6 +20,7 @@ import { raidWhere } from './raidcards.js';
 import { esc, face, districtName, riskBadge } from './shared.js';
 import { cardNames } from '../core/rivals.js';
 import { state, backLabel, V } from './view.js';
+import { statLabel } from '../data/stats.js';
 
 /**
  * Text with names turned into links, escaped: the crew (full names first, then handles) to their page,
@@ -309,7 +310,7 @@ function renderReportSummary(t) {
       </div>`;
 }
 
-const STAT_LABEL = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
+const STAT_LABEL = (s) => (s ? statLabel(s) : '');
 
 /** The roll behind a line, shown on tap: die + stat = total, what it needed, and where the bonuses came from. */
 function rollDetail(e) {

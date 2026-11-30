@@ -6,6 +6,7 @@
 
 import { PARTNER } from '../data/partner.js';
 import { PEOPLE_WORDS as W, QUIET_LINES, PEOPLE_LINES as L, BADGE_ORDER, BADGE_LINES } from '../data/reportPeople.js';
+import { statLabel } from '../data/stats.js';
 
 export const REPORT_LOGS_KEPT = 20; // reports that keep their full log; older ones keep the summary
 
@@ -27,7 +28,7 @@ export function reportEvent(e) {
 
 const hash = (str) => { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const INJURY_WEIGHT = { light: 2, serious: 4, critical: 6 };
-const statName = (s) => s[0].toUpperCase() + s.slice(1);
+const statName = (s) => statLabel(s);
 const pct = (n) => `${Math.round(n * 100)}%`;
 
 /** How much a failed roll cost: injuries first, then heat, pay and cash. */
