@@ -32,6 +32,9 @@ export function assignSeals(names) {
   }
 }
 
+/** The two letters a house's seal shows on this screen (after `assignSeals`), for pictures that draw the seal themselves. */
+export const sealLetters = (name) => taken.get(name) ?? letters(name);
+
 /**
  * @param {{name?: string, style?: string, ours?: boolean}|'free'|null} t  a tong; `ours: true` for our own (name = our tong's); 'free' or null for between tongs
  * @param {number} size one of SEAL_SIZES

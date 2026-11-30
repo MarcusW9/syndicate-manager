@@ -101,7 +101,7 @@ test('every open district has a picture, the same every time; locked ones have n
   assert.match(docksScene(), /AHX 409/);
   for (const k of ['docks', 'oldTown', 'nightMarket', 'heights', 'basin']) {
     const a = districtArt(k);
-    assert.match(a, /^<svg viewBox="0 0 720 300"/, k);
+    assert.match(a, k === 'heights' ? /^<svg viewBox="0 0 720 360"/ : /^<svg viewBox="0 0 720 300"/, k); // Glass Heights is taller since its atmosphere pass (DESIGN.md 2026-11-29)
     assert.match(a, /aria-label="[^"]+"/, `${k}: described for screen readers`);
     assert.equal(districtArt(k), a, `${k}: drawn the same each time`);
   }

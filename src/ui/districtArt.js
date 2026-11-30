@@ -10,6 +10,7 @@
 // The signs' Chinese uses the system's CJK font, as the city's name does elsewhere.
 
 import { mix } from './art.js';
+import { heightsScene } from './heightsArt.js';
 
 const W = 720;
 const H = 300;
@@ -577,57 +578,8 @@ export function nightMarketScene() {
   return nightMarketCache;
 }
 
-// --- Glass Heights · Veridian-Apex cyan --------------------------------------------------------
-// Cold and clean: glass towers in blue light, Veridian-Apex Central Tower's crown, the Glass-
-// Bridge Promenade strung between two towers, air-filter vents humming, security drones scanning
-// the plaza, traffic lanes of flying cars, and one of yours, very much not on the list.
-let heightsCache = null;
-export function heightsScene() {
-  if (heightsCache) return heightsCache;
-  const LIGHT = '#3de8d8';
-  const { r, lt, dk, hsign, person, sky, windows } = kit(LIGHT, 11);
-  const PLAZA = 242;
-  let s = sky('gh', 0.3);
-  // Traffic lanes in the sky: long light trails, and a couple of cars on them.
-  for (const [y0, y1, col, o] of [[40, 64, '#f7efc8', 0.22], [56, 50, '#ff3d5f', 0.18], [84, 96, '#3de8d8', 0.16]]) s += `<path d="M0 ${y0} Q360 ${(y0 + y1) / 2 - 18} 720 ${y1}" stroke="${col}" stroke-width="1" fill="none" opacity="${o}" />`;
-  // Distant towers.
-  for (let x = -10; x < W; x += 30 + r() * 20) { const w = 18 + r() * 14; const h = 90 + r() * 80; const c = dk('#1c2430', 0.4); s += rect(x, PLAZA - h - 30, w, h + 30, c) + rect(x + w - 1.2, PLAZA - h - 30, 1.2, h + 30, lt(c, 0.35)) + windows(x, PLAZA - h - 30, w, h, [LIGHT], 0.12, 4, 5, 2, 1.2); }
-  // The near towers: glass curtain walls in a fine cyan grid, a cold lit edge on the right.
-  const tower = (x, w, top, c = '#18222c') => {
-    let o = rect(x, top, w, PLAZA - top, c);
-    let grid = '';
-    for (let gy = top + 6; gy < PLAZA; gy += 6) grid += `M${x} ${gy}h${w}`;
-    for (let gx = x + 6; gx < x + w; gx += 8) grid += `M${gx} ${top}V${PLAZA}`;
-    o += `<path d="${grid}" stroke="${LIGHT}" stroke-width="0.4" opacity="0.18" />` + windows(x, top, w, PLAZA - top, [LIGHT, '#e9f9ff'], 0.1, 8, 6, 6, 1.2);
-    o += rect(x + w - 3, top, 3, PLAZA - top, lt(c, 0.55)) + rect(x, top, w, 1.5, lt(c, 0.7));
-    return o;
-  };
-  s += tower(40, 96, 70) + tower(176, 70, 104, '#1a2028');
-  // Veridian-Apex Central Tower: the tallest, a stepped crown, the logo glowing.
-  s += tower(300, 130, 26, '#16212b');
-  s += poly([[300, 26], [330, 6], [400, 6], [430, 26]], '#16212b') + poly([[400, 6], [430, 26], [424, 26], [396, 8]], lt('#16212b', 0.6));
-  s += `<path d="M365 0 V6" stroke="${LIGHT}" stroke-width="1" /><circle cx="365" cy="1" r="1.5" fill="#ff3d5f" />`;
-  s += `<circle cx="365" cy="52" r="18" fill="${LIGHT}" opacity="0.12" /><path d="M352 44 L365 64 L378 44 M358 44 L365 56 L372 44" stroke="${LIGHT}" stroke-width="2" fill="none" />`;
-  s += `<text x="365" y="80" class="da-stencil" fill="${LIGHT}" text-anchor="middle" font-size="7" style="fill:${LIGHT}">VERIDIAN-APEX</text>`;
-  s += tower(480, 110, 56) + tower(616, 104, 88, '#1a2028');
-  // The Glass-Bridge Promenade: a lit glass tube between two towers, tiny people walking it.
-  s += `<path d="M430 120 Q455 128 480 120" stroke="${LIGHT}" stroke-width="10" fill="none" opacity="0.12" />` + rect(430, 114, 50, 10, '#1d2a34') + rect(430, 114, 50, 10, LIGHT, 'opacity="0.18"') + rect(430, 123, 50, 1.2, LIGHT, 'opacity="0.8"');
-  for (const px of [440, 452, 468]) s += rect(px, 116, 2, 6, '#0b1016');
-  s += rect(136, 160, 40, 8, '#1d2a34') + rect(136, 160, 40, 8, LIGHT, 'opacity="0.15"') + rect(136, 167, 40, 1, LIGHT, 'opacity="0.7"');
-  // The plaza: clean stone, planters, the clinic's sign, vents breathing filtered air.
-  s += rect(0, PLAZA, W, H - PLAZA, '#141a20') + rect(0, PLAZA, W, 1.5, lt('#141a20', 0.5));
-  for (let gx = 0; gx < W; gx += 40) s += `<path d="M${gx} ${PLAZA}L${gx - 60} ${H}" stroke="${LIGHT}" stroke-width="0.4" opacity="0.08" />`;
-  for (const px of [60, 250, 560]) s += rect(px, PLAZA - 14, 60, 16, '#1d2a34') + rect(px + 56, PLAZA - 14, 4, 16, lt('#1d2a34', 0.4)) + `<path d="M${px + 2} ${PLAZA - 14} Q${px + 14} ${PLAZA - 34} ${px + 28} ${PLAZA - 16} Q${px + 40} ${PLAZA - 36} ${px + 58} ${PLAZA - 14} Z" fill="#1f4a3a" /><path d="M${px + 40} ${PLAZA - 30} Q${px + 50} ${PLAZA - 26} ${px + 58} ${PLAZA - 14} L${px + 52} ${PLAZA - 14} Q${px + 48} ${PLAZA - 24} ${px + 40} ${PLAZA - 30} Z" fill="${lt('#1f4a3a', 0.45)}" />`;
-  s += hsign(484, 196, 'NEURAL CLINIC 1', LIGHT, 6);
-  for (const vx of [150, 440, 660]) { s += rect(vx, PLAZA - 22, 26, 22, '#1a2129') + rect(vx + 22, PLAZA - 22, 4, 22, lt('#1a2129', 0.4)); for (let k = 0; k < 4; k++) s += rect(vx + 3, PLAZA - 19 + k * 5, 18, 2, '#0b1016'); s += `<path d="M${vx + 13} ${PLAZA - 22} Q${vx + 6} ${PLAZA - 40} ${vx + 16} ${PLAZA - 56}" stroke="#c9d3e0" stroke-width="6" fill="none" opacity="0.05" />`; }
-  // Security drones over the plaza, one scanning a cone of light down onto the stone.
-  const drone = (dx, dy, scan) => `${scan ? `<path d="M${dx} ${dy + 4} L${dx - 34} ${PLAZA + 30} L${dx + 34} ${PLAZA + 30} Z" fill="${LIGHT}" opacity="0.07" />` : ''}<ellipse cx="${dx}" cy="${dy}" rx="9" ry="3" fill="#1d2a34" /><rect x="${dx - 14}" y="${dy - 2}" width="28" height="1.4" fill="#2b3640" /><circle cx="${dx - 14}" cy="${dy - 1.3}" r="2.6" fill="${LIGHT}" opacity="0.3" /><circle cx="${dx + 14}" cy="${dy - 1.3}" r="2.6" fill="${LIGHT}" opacity="0.3" /><circle cx="${dx}" cy="${dy + 2}" r="1.3" fill="#ff3d5f" />`;
-  s += drone(250, 150, true) + drone(590, 132, false) + drone(110, 120, false);
-  s += person(268, PLAZA + 48, '#2a2622');
-  s += `<rect x="0" y="${PLAZA - 40}" width="${W}" height="70" fill="url(#gh-mist)" />`;
-  heightsCache = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="Glass Heights: glass towers in cold blue light, Veridian-Apex Central Tower, the Glass-Bridge Promenade, security drones over a clean plaza, one of your crew where they shouldn't be">${s}</svg>`;
-  return heightsCache;
-}
+// --- Glass Heights · Veridian-Apex cyan: its own module since the atmosphere pass (2026-11-29) ------------------
+export { heightsScene } from './heightsArt.js';
 
 // --- The Basin · Racing Association floodlight orange -------------------------------------------
 // Race night at Lantern Course: towers packed round the bowl, floodlight towers burning amber,
