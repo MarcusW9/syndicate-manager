@@ -32,7 +32,7 @@ import { renderFounding, renderSettings } from './settings.js';
 import { esc, districtName, hallLabel, fillLine, pickLine, face, rootBack, cityName } from './shared.js';
 import { NAMES } from '../config/names.js';
 import { renderInbox, renderDesk, workWaiting } from './today.js';
-import { renderDispatch, mountFeed, topbarWeek } from './dispatch.js';
+import { renderDispatch, mountFeed, fitReader, topbarWeek } from './dispatch.js';
 import { root, setRoot, state, setGame, backLabel, V } from './view.js';
 
 export function mountApp(el, initialState) {
@@ -169,6 +169,10 @@ export function render() {
   // During a job the tabs can't take you anywhere, so they step aside and the job gets the room
   // (owner, 2026-11-03). They come back with "Back to the safehouse".
   root.classList.toggle('is-onjob', !!state.activeMission);
+  // The dispatcher's open message scrolls inside its own box on wide screens (owner, 2026-11-30): keep its place across renders
+  // (a report's tabs, Give to) while the same message stays open; another message starts at the top.
+  const readerBox = root.querySelector('.dsp-reader .reader__body');
+  const readerKept = readerBox ? { id: readerBox.dataset.msg, top: readerBox.scrollTop } : null;
   root.innerHTML = `
     <header class="topbar ${cue ? 'is-new-day' : ''}">
       ${renderWhen()}
@@ -200,6 +204,8 @@ export function render() {
     ${cashSheet()}
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
+  if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
+  fitReader(root); // the open message fits the window from where it starts
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
   fitGearArt(root); // the squad board's gear drawings fill their cells

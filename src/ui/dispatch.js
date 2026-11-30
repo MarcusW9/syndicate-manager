@@ -258,6 +258,19 @@ function feed() {
 let feedTimer = null;
 /** Turn the feed's slides every 8 seconds without redrawing the page (classes only), with the radar sweep and the timer line. Stops while paused, while a message is
  *  open (there is no feed then), and for anyone who asks the device for less motion. Called after every render (ui/app.js). */
+/** The open message's box fits the window from where it starts (owner, 2026-11-30: a report scrolls inside its card, not the
+ *  page). CSS caps it at the window under the sticky top; this lowers the cap by whatever sits above it (a banner, the header
+ *  line), measured at the top of the page, so on a short Today the page itself never scrolls. A no-op elsewhere. */
+export function fitReader(rootEl) {
+  const box = rootEl?.querySelector?.('.dispatch .dsp-reader');
+  if (!box || typeof window === 'undefined') return;
+  const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
+  // Only when that still leaves most of the window: on a short screen (a phone on its side) the page scrolls first and the box
+  // sticks under the top bar, at the full height left there.
+  const fits = window.innerHeight - top >= window.innerHeight * 0.6;
+  box.style.setProperty('--reader-top', `${fits ? Math.max(84, Math.round(top)) : 84}px`);
+}
+
 export function mountFeed(rootEl) {
   if (feedTimer) clearInterval(feedTimer);
   feedTimer = null;
@@ -361,7 +374,7 @@ export function renderDispatch() {
           <button class="reader__btn" data-action="msg-step" data-id="1" aria-label="Older message" ${at < 0 || at >= shown.length - 1 ? 'disabled' : ''}>›</button>
           <button class="reader__btn" data-action="msg-close" aria-label="Close message">✕</button>
         </div>
-        <div class="reader__body">${renderMessage(open)}</div>
+        <div class="reader__body" data-msg="${esc(open.id)}">${renderMessage(open)}</div>
       </section>` : '';
   return `
     ${backupBanner()}
