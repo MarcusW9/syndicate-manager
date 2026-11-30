@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Mockup (2026-11-30): all 18 proposed stats (drafts/PROPOSAL-stats.md) on one phone screen, at a glance. Follows
+     docs/mockups/2026-11-30-stat-line/ (the full grouped bars) and 2026-11-26-runner-page-compact (8 stats as tiles).
+     Pictures only; nothing in src/. ?v=A tiles by group, ?v=B two-column strips, ?v=C one bar chart. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup: stats at a glance</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c0f; --panel: #12151b; --panel-2: #161a21; --line: #2a303b; --text: #e9ecf1; --muted: #8a93a6;
+  --accent: #ff3d5f; --accent-2: #3de8d8; --danger: #ff4a4a; --cut: 10px;
+  --good: #5fe0a5; --great: #f5c542; --elite: #ffd45e; --off: #1f242d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.35 system-ui, sans-serif; }
+body { padding: 10px max(10px, env(safe-area-inset-right)) 14px max(10px, env(safe-area-inset-left)); }
+.r { font-family: Rajdhani, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.mk { color: var(--accent-2); font-size: 0.7rem; margin-bottom: 8px; }
+.head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.face { width: 44px; height: 44px; background: var(--panel-2); border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.name { font-size: 1.3rem; line-height: 1; letter-spacing: 0.04em; }
+.sub { color: var(--muted); font-size: 0.8rem; }
+.tabs { display: flex; gap: 2px; margin-bottom: 8px; }
+.tabs span { flex: 1; min-height: 44px; display: grid; place-items: center; background: var(--panel); color: var(--muted); font-size: 0.8rem; border-bottom: 2px solid transparent; }
+.tabs .on { color: var(--text); border-bottom-color: var(--accent-2); }
+.panel { position: relative; background: var(--panel); border: 1px solid var(--line); padding: 10px; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.panel::before { content: ""; position: absolute; top: 0; left: 14px; width: 36px; height: 2px; background: var(--accent-2); }
+.ph { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; letter-spacing: 0.1em; }
+.ph a { color: var(--accent-2); text-decoration: none; min-height: 44px; display: flex; align-items: center; margin: -14px 0; font-size: 0.8rem; }
+.legend { color: var(--muted); font-size: 0.7rem; margin-top: 8px; }
+.good { --c: var(--good); } .great { --c: var(--great); } .elite { --c: var(--elite); }
+.dia::after { color: var(--c); font-size: 0.5rem; margin-left: 1px; vertical-align: top; }
+.good.dia::after { content: "◆"; } .great.dia::after { content: "◆◆"; } .elite.dia::after { content: "◆◆◆"; }
+.chg { font-size: 0.7rem; color: var(--good); } .chg.dn { color: var(--danger); }
+.below { color: var(--muted); font-size: 0.8rem; margin-top: 10px; }
+.below b { color: var(--text); }
+
+/* A: one row per group, a tile per stat */
+.ga { display: grid; grid-template-columns: 18px repeat(5, 1fr); gap: 4px; }
+.ga__g { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.12em; border-left: 2px solid var(--line); }
+.tile { background: var(--panel-2); border: 1px solid var(--line); padding: 5px 5px 4px; min-height: 52px; display: flex; flex-direction: column; justify-content: space-between; }
+.tile.good, .tile.great, .tile.elite { border-color: var(--c); }
+.tile b { font-family: Rajdhani, sans-serif; font-size: 1.25rem; line-height: 1; color: var(--c, var(--text)); }
+.tile i { font-style: normal; font-size: 0.62rem; color: var(--muted); }
+.tile u { text-decoration: none; display: block; height: 2px; background: var(--off); } .tile u s { display: block; height: 100%; background: var(--accent-2); }
+.tile--word b { font-size: 0.85rem; color: var(--accent-2); }
+.ga__empty { visibility: hidden; }
+
+/* B: two columns of one-line strips, grouped */
+.gb { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.gb__h { font-size: 0.66rem; color: var(--muted); letter-spacing: 0.14em; margin: 6px 0 2px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.gb__col > .gb__h:first-child { margin-top: 0; }
+.st { display: grid; grid-template-columns: 30px 1fr 26px; gap: 6px; align-items: center; min-height: 22px; }
+.st i { font-style: normal; font-size: 0.72rem; color: var(--muted); }
+.st b { font-family: Rajdhani, sans-serif; font-size: 1rem; text-align: right; color: var(--c, var(--text)); }
+.seg { display: grid; grid-template-columns: repeat(20, 1fr); gap: 1px; height: 6px; }
+.seg s { background: var(--off); } .seg s.on { background: var(--c, #b8c0cf); }
+.st--word span { font-size: 0.74rem; color: var(--accent-2); grid-column: span 2; }
+
+/* C: one bar chart, groups as bands of colour down the left */
+.gc { display: grid; gap: 2px; }
+.bc { display: grid; grid-template-columns: 4px 34px 1fr 26px 20px; gap: 6px; align-items: center; min-height: 16px; }
+.bc::before { content: ""; align-self: stretch; background: var(--grp); }
+.bc i { font-style: normal; font-size: 0.7rem; color: var(--muted); }
+.bc .bar { height: 9px; background: var(--off); position: relative; }
+.bc .bar span { position: absolute; inset: 0 auto 0 0; background: var(--c, #b8c0cf); }
+.bc .bar::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: 50%; width: 1px; background: #3a4150; }
+.bc b { font-family: Rajdhani, sans-serif; text-align: right; color: var(--c, var(--text)); }
+.bc--gap { margin-top: 5px; }
+.bc--word .w { grid-column: span 3; font-size: 0.74rem; color: var(--accent-2); }
+.gkey { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.64rem; color: var(--muted); margin-top: 8px; letter-spacing: 0.1em; }
+.gkey span::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--grp); margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="mk r">Mockup · 18 stats at a glance · not in the game</div>
+<div class="head"><div class="face"></div><div><div class="name r">Cathode</div><div class="sub">Tech · in the chair · 37 · Pro</div></div></div>
+<div class="tabs r"><span class="on">Overview</span><span>Skills</span><span>Gear</span><span>Career</span></div>
+<div id="out"></div>
+<script>
+// [short, long, value, change, next-point share]; null value = shown in words
+const G = [
+  ['Weapons', '#ff6b81', [['SHO','Shooting',6,0,.4],['CQC','Close combat',3,0,.1],['MRK','Marksmanship',8,0,.6]]],
+  ['Tech', '#3de8d8', [['HAK','Hacking',16,1,.35],['DEM','Demolitions',5,0,.2],['PIL','Piloting',11,1,.7]]],
+  ['Physical', '#f29b4a', [['END','Endurance',7,0,.3],['STR','Strength',5,0,0],['AGI','Agility',9,0,.8],['SPD','Speed',8,-1,.1],['STL','Stealth',10,0,.5]]],
+  ['Mental', '#b79be0', [['NRV','Nerve',11,0,.45],['AWR','Awareness',17,1,.2],['JDG','Judgement',null,'Sharp'],['SOC','Social',7,0,.55]]],
+  ['Support', '#7fc47a', [['MED','Medical',4,0,.15],['TMW','Teamwork',13,0,.9],['LDR','Leadership',18,0,.25]]],
+];
+const band = (v) => (v >= 18 ? 'elite' : v >= 16 ? 'great' : v >= 10 ? 'good' : '');
+const chg = (c) => (c > 0 ? `<span class="chg">+${c}</span>` : c < 0 ? `<span class="chg dn">−${-c}</span>` : '');
+const v = new URLSearchParams(location.search).get('v') ?? 'A';
+const TITLE = { A: 'A · Tiles by group', B: 'B · Two-column strips', C: 'C · One bar chart' };
+const below = `<div class="below">Best at <b>Leadership 18</b>, <b>Awareness 17</b>, <b>Hacking 16</b>. Weakest: Close combat 3. Tap a stat for what it does.</div>`;
+
+const A = () => `<div class="ga">${G.map(([g, , rows]) => `<div class="ga__g r">${g}</div>` +
+  rows.map(([s, , val, c, nx]) => val == null
+    ? `<div class="tile tile--word"><b class="r">${c}</b><i class="r">${s}</i><u></u></div>`
+    : `<div class="tile ${band(val)}"><b class="${band(val)} dia">${val}${chg(c)}</b><i class="r">${s}</i><u><s style="width:${nx * 100}%"></s></u></div>`).join('') +
+  '<div class="tile ga__empty"></div>'.repeat(5 - rows.length)).join('')}</div>`;
+
+const B = () => {
+  const col = (gs) => `<div class="gb__col">${gs.map(([g, , rows]) => `<div class="gb__h r">${g}</div>` + rows.map(([s, , val, c]) => val == null
+    ? `<div class="st st--word"><i class="r">${s}</i><span>${c}</span></div>`
+    : `<div class="st ${band(val)}"><i class="r">${s}</i><div class="seg">${Array.from({ length: 20 }, (_, i) => `<s class="${i < val ? 'on' : ''}"></s>`).join('')}</div><b class="${band(val)} dia">${val}</b></div>`).join('')).join('')}</div>`;
+  return `<div class="gb">${col([G[0], G[1], G[4]])}${col([G[2], G[3]])}</div>`;
+};
+
+const C = () => `<div class="gc">${G.map(([, colr, rows], gi) => rows.map(([s, , val, c], ri) => val == null
+  ? `<div class="bc bc--word ${ri === 0 && gi ? 'bc--gap' : ''}" style="--grp:${colr}"><i class="r">${s}</i><span class="w">${c}: picks the right moment</span></div>`
+  : `<div class="bc ${band(val)} ${ri === 0 && gi ? 'bc--gap' : ''}" style="--grp:${colr}"><i class="r">${s}</i><div class="bar"><span style="width:${val * 5}%"></span></div><b class="${band(val)} dia">${val}</b>${chg(c) || '<span></span>'}</div>`).join('')).join('')}</div>
+  <div class="gkey r">${G.map(([g, colr]) => `<span style="--grp:${colr}">${g}</span>`).join('')}</div>`;
+
+document.getElementById('out').innerHTML = `<section class="panel"><div class="ph r"><span>Stats · ${TITLE[v]}</span><a href="#">Detail ›</a></div>
+  ${{ A, B, C }[v]()}
+  <div class="legend">Colour and ◆: good 10+, great 16+, elite 18+. Detail opens the full grouped bars.</div></section>${below}`;
+</script>
+</body>
+</html>

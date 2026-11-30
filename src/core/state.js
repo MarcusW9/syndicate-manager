@@ -8,6 +8,8 @@ import { NAMES } from '../config/names.js';
 import { addOffer } from './jobs.js';
 import { STARTING_ROSTER_CAP, generateStartingCrew, generateFounderCandidates, recruitToOperative, FOUNDERS_TO_PICK } from './recruits.js';
 import { prepareOperative } from './development.js';
+import { fillStatLine } from './statline.js';
+import { hashRng } from './rng.js';
 import { refreshFreelancers } from './freelance.js';
 import { ECONOMY } from '../data/economy.js';
 import { refreshSideBoard } from './sidetasks.js';
@@ -17,7 +19,7 @@ import { seedRivals } from './rivals.js';
 import { cleanTongName, tongNameProblem } from './tongname.js';
 import { startCashDay } from './money.js';
 
-export const SAVE_VERSION = 93;
+export const SAVE_VERSION = 94;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -44,7 +46,7 @@ const freshCondition = () => ({
  */
 export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = 'classic' } = {}) {
   const crew = startCrew === 'fresh' || startCrew === 'pick' ? [] : STARTING_CREW.map((op) => prepareOperative({
-    ...structuredClone(op),
+    ...fillStatLine(structuredClone(op), hashRng(seed, 'statline', op.id)),
     condition: freshCondition(),
     trust: { ...(STARTING_TRUST[op.id] ?? {}) },
     history: [],

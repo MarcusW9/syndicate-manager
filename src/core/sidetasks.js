@@ -24,6 +24,7 @@ import { pick, makeRng } from './rng.js';
 import { noteInjury, earn } from './earned.js';
 import { resolveScout, resolveWatch, findCard } from './dossier.js';
 import { sideDayLine, startFacts, capLog } from './advlog.js';
+import { statLabel } from '../data/stats.js';
 
 export const SIDE_BOARD_SIZE = 5;
 export const SIDE_DIFFICULTY = 6; // rookie-job level: a 9 in the stat needs a 7 on the die
@@ -177,7 +178,7 @@ function resolve(state, { taskId, crewIds, log = [] }) {
   const rises = [];
   for (const op of crew) {
     const { events, graduated } = gainXp(op, crew, task.stat, points, state.day);
-    rises.push(...events.map((e) => `${e.handle} ${e.stat} ${e.from}→${e.to}`));
+    rises.push(...events.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`));
     if (graduated) {
       op.history.push(`Day ${state.day}: graduated from rookie`);
       state.inbox.unshift({ id: `graduate-${op.id}-${state.day}`, type: 'crew', day: state.day,

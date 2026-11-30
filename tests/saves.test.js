@@ -264,3 +264,28 @@ test('a v60 save gives every stored runner a seeded endurance and changes no oth
   assert.equal(loaded.activeMission.battle.engine, 1, 'a fight in progress finishes on the old code');
   assert.equal(loaded.rngCounter, s.rngCounter, 'no roll moved');
 });
+
+// 2026-11-30: the stat line grows to 18 (v94; drafts/PROPOSAL-stats.md). Ten new keys, seeded from the old eight.
+test('a v93 save gives every stored runner the ten new stats and changes none of the old eight', async () => {
+  const s = createNewGame({ seed: 94, startCrew: 'fresh' });
+  const NEW = ['closeCombat', 'marksmanship', 'demolitions', 'strength', 'agility', 'speed', 'awareness', 'judgement', 'teamwork', 'leadership'];
+  const strip = (op) => { for (const f of ['stats', 'potential', 'startStats']) for (const k of NEW) delete op[f]?.[k]; };
+  for (const op of [...s.crew, ...(s.freelancers ?? []), ...(s.recruits ?? [])]) strip(op);
+  s.version = 93;
+  const text = JSON.stringify(s);
+  const loaded = await S.importSave({ text: async () => text });
+  const again = await S.importSave({ text: async () => text });
+  assert.equal(loaded.version, SAVE_VERSION);
+  for (const [i, op] of loaded.crew.entries()) {
+    const was = s.crew[i];
+    for (const k of Object.keys(was.stats)) assert.equal(op.stats[k], was.stats[k], `${op.handle} ${k} unchanged`);
+    for (const k of NEW) {
+      assert.ok(op.stats[k] >= 1 && op.stats[k] <= 20, `${op.handle} ${k} ${op.stats[k]}`);
+      assert.ok(op.potential[k] >= op.stats[k], `${op.handle} ${k}: a ceiling at or above it`);
+      assert.equal(op.startStats[k], op.stats[k], 'no growth is invented');
+      assert.equal(op.stats[k], again.crew[i].stats[k], 'the same save gives the same stats');
+    }
+  }
+  for (const op of [...loaded.freelancers, ...loaded.recruits]) for (const k of NEW) assert.ok(op.stats[k] >= 1, `${op.handle} ${k}`);
+  assert.equal(loaded.rngCounter, s.rngCounter, 'no roll moved');
+});

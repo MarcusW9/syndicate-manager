@@ -25,6 +25,7 @@ import { GEAR } from '../data/gear.js';
 import { weaponOf, armourOf } from './battle.js';
 import { hitOf, soakOf } from './fight.js';
 import { moveCash, money } from './money.js';
+import { statLabel } from '../data/stats.js';
 
 const LADDER = Object.keys(TIERS); // lowest to highest
 
@@ -171,7 +172,7 @@ export function bestTaker(state, item) {
     } else if (def.bonus && !carried(op).some((i) => i.type === item.type)) {
       const [stat] = Object.entries(def.bonus).sort((a, b) => (op.stats?.[b[0]] ?? 0) - (op.stats?.[a[0]] ?? 0))[0] ?? [];
       gain = stat ? 0.5 + (op.stats?.[stat] ?? 0) / 100 : 0; // the runner who uses that stat most
-      text = Object.entries(def.bonus).map(([k, v]) => `+${v} ${k}`).join(', ');
+      text = Object.entries(def.bonus).map(([k, v]) => `+${v} ${statLabel(k).toLowerCase()}`).join(', ');
     }
     if (gain > 0 && (!best || gain > best.gain)) best = { op, gain, text };
   }

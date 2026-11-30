@@ -10,6 +10,7 @@ import { esc, statName } from './shared.js';
 import { polaroid } from './board.js';
 import { TONG_NAME_MAX } from '../core/tongname.js';
 import { state, V } from './view.js';
+import { STATS } from '../core/development.js';
 
 // --- founders ------------------------------------------------------------
 const FOUNDER_TILTS = ['-1.2deg', '0.8deg', '-0.6deg', '1deg', '-0.9deg', '0.5deg'];
@@ -25,7 +26,7 @@ export function renderFounding() {
   const wages = cands.filter((c) => picked.includes(c.id)).reduce((sum, c) => sum + c.wage, 0);
   const names = picked.map((id) => cands.find((c) => c.id === id).handle);
   // The rated numbers, traits counted (core/crew.js ratedStat, the same the Crew tab shows), so a pick reads the same after it is made (2026-11-26).
-  const best = (r) => Object.keys(r.stats).map((k) => [k, ratedStat(r, k)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const best = (r) => STATS.filter((k) => r.stats[k] !== undefined).map((k) => [k, ratedStat(r, k)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return `
     <section class="panel founding">
       <h1>Who's in?</h1>

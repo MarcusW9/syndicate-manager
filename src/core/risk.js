@@ -2,6 +2,7 @@
 // Roll rule: success if d20 + stat >= 10 + difficulty.
 
 import { crewRoll } from './crew.js';
+import { statLabel } from '../data/stats.js';
 
 export function successChance(stat, difficulty) {
   const need = 10 + difficulty - stat; // minimum d20 roll
@@ -46,7 +47,7 @@ export function assessJob(template, crew, approach, { watched = 0, intel = null,
     if (chance < worst) weakest = { stat, op: best.op, value: best.value, chance };
     worst = Math.min(worst, chance);
     if (chance < 0.5) {
-      reasons.push(`Weak on ${stat}: best is ${best.op.handle} (${best.value}${best.notes.length ? ', ' + best.notes.join(', ') : ''})`);
+      reasons.push(`Weak on ${statLabel(stat).toLowerCase()}: best is ${best.op.handle} (${best.value}${best.notes.length ? ', ' + best.notes.join(', ') : ''})`);
     }
   }
   for (const op of crew) {

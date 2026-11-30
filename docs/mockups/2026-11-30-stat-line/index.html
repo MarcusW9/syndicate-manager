@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- Mockup (2026-11-30): the runner page's stats with the proposed 18-stat line (drafts/PROPOSAL-stats.md), five groups
+     that fold, Judgement in words. Pictures only; nothing in src/. Sample runner hand-made (a pro tech in the chair).
+     ?open=all|some  ?theme=red  — see README.md for the shots. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup: stat line (18 stats)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c0f; --panel: #12151b; --panel-2: #161a21; --line: #2a303b; --text: #e9ecf1; --muted: #8a93a6;
+  --accent: #ff3d5f; --accent-2: #3de8d8; --warn: #f2d541; --danger: #ff4a4a; --radius: 2px; --cut: 10px;
+  --good: #5fe0a5; --great: #f5c542; --elite: #ffd45e; --seg-off: #1f242d;
+}
+.theme-red { --accent: #ff2b2b; --accent-2: #ff7a5c; --line: #3a2528; --panel: #160f11; --panel-2: #1b1214; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; }
+body { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.cap { font-family: Rajdhani, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.head__face { width: 44px; height: 44px; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.head__name { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: 0.04em; line-height: 1; }
+.head__sub { color: var(--muted); font-size: 0.82rem; }
+.tabs { display: flex; gap: 2px; margin-bottom: 10px; }
+.tabs span { flex: 1; text-align: center; min-height: 44px; display: grid; place-items: center; background: var(--panel); border-bottom: 2px solid transparent; color: var(--muted); font-family: Rajdhani, sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85rem; }
+.tabs span.on { color: var(--text); border-bottom-color: var(--accent-2); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 0.75rem; margin: 0 2px 8px; }
+.legend b { font-family: Rajdhani, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.groups { display: grid; gap: 8px; }
+.grp { position: relative; background: var(--panel); border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.grp::before { content: ""; position: absolute; top: -1px; left: 14px; width: 36px; height: 2px; background: var(--accent-2); }
+.grp::after { content: ""; position: absolute; top: 0; right: 0; width: calc(var(--cut) * 1.414); height: 1px; background: var(--line); transform-origin: right top; transform: rotate(-45deg) translate(0, 0); right: -1px; top: calc(var(--cut) - 1px); }
+.grp__h { all: unset; box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; }
+.grp__h:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.grp__name { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.grp__n { color: var(--muted); font-size: 0.75rem; font-family: Rajdhani, sans-serif; font-weight: 600; letter-spacing: 0.08em; }
+.grp__sum { margin-left: auto; color: var(--muted); font-size: 0.78rem; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grp__sum b { color: var(--text); font-family: Rajdhani, sans-serif; font-weight: 700; letter-spacing: 0.04em; }
+.grp[aria-expanded="true"] .grp__sum { display: none; }
+.grp__chev { width: 16px; height: 16px; color: var(--muted); transition: transform 0.15s; margin-left: 4px; }
+.grp[aria-expanded="true"] .grp__chev { transform: rotate(180deg); margin-left: auto; }
+.grp__body { padding: 0 12px 8px; display: grid; gap: 2px; }
+.grp[aria-expanded="false"] .grp__body { display: none; }
+
+.row { display: grid; grid-template-columns: 138px 1fr 28px 26px; align-items: center; column-gap: 8px; min-height: 36px; padding: 3px 0; border-top: 1px solid #1c2129; }
+.row:first-child { border-top: 0; }
+.row__name { display: flex; align-items: center; gap: 6px; min-width: 0; font-family: Rajdhani, sans-serif; font-weight: 600; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.row__name svg { color: var(--muted); width: 16px; height: 16px; }
+.row__name i { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+.bar { display: grid; grid-template-columns: repeat(20, 1fr); gap: 1px; height: 8px; }
+.bar s { background: var(--seg-off); text-decoration: none; }
+.bar s.on { background: #b8c0cf; }
+.row--good .bar s.on { background: var(--good); }
+.row--great .bar s.on { background: var(--great); }
+.row--elite .bar s.on { background: var(--elite); box-shadow: 0 0 4px rgba(255, 212, 94, 0.45); }
+.next { grid-column: 2; height: 2px; background: var(--seg-off); margin-top: 3px; }
+.next span { display: block; height: 100%; background: var(--accent-2); opacity: 0.8; }
+.val { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 1.15rem; text-align: right; line-height: 1; position: relative; }
+.row--good .val { color: var(--good); } .row--great .val { color: var(--great); } .row--elite .val { color: var(--elite); }
+.val::after { position: absolute; right: -2px; top: -7px; font-size: 0.55rem; letter-spacing: -1px; }
+.row--good .val::after { content: "◆"; } .row--great .val::after { content: "◆◆"; } .row--elite .val::after { content: "◆◆◆"; }
+.chg { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 0.85rem; text-align: left; }
+.chg--up { color: var(--good); } .chg--down { color: var(--danger); } .chg--none { color: #4a5262; }
+.barwrap { display: flex; flex-direction: column; }
+
+.row--words { grid-template-columns: 138px 1fr; }
+.row__name { font-size: 0.9rem !important; }
+.words { font-size: 0.86rem; line-height: 1.25; }
+.words small { display: block; color: var(--muted); font-size: 0.72rem; }
+
+.note { color: var(--muted); font-size: 0.75rem; margin: 10px 2px 0; }
+.mk { color: var(--accent-2); font-size: 0.72rem; margin: 0 2px 8px; font-family: Rajdhani, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Landscape phone and wider: groups in two columns, so most of the line is on one screen. */
+@media (min-width: 700px) {
+  .groups { grid-template-columns: 1fr 1fr; align-items: start; }
+  .col { display: grid; gap: 8px; }
+  .row { grid-template-columns: 118px 1fr 28px 28px; min-height: 30px; }
+  .row--words { grid-template-columns: 118px 1fr; }
+  .head { margin-bottom: 6px; } .tabs { margin-bottom: 6px; }
+}
+@media (max-width: 699px) { .col { display: contents; } }
+</style>
+</head>
+<body>
+<div class="mk">Mockup · proposed 18-stat line · not in the game</div>
+<div class="head">
+  <div class="head__face"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg></div>
+  <div><div class="head__name">CATHODE</div><div class="head__sub">Tech · in the chair · 37 · Pro</div></div>
+</div>
+<div class="tabs"><span class="on">Overview</span><span>Skills</span><span>Gear</span><span>Career</span></div>
+<div class="legend"><span><b style="color:var(--good)">◆ Good</b> 10+</span><span><b style="color:var(--great)">◆◆ Great</b> 16+</span><span><b style="color:var(--elite)">◆◆◆ Elite</b> 18+</span><span>+n this season · thin line: next point</span></div>
+<div class="groups" id="groups"></div>
+<p class="note">Tap a group to fold it. Folded groups show their best stat. Judgement has no number: it's how the scouts read them, and gets sharper the longer they're watched.</p>
+
+<script>
+const I = {
+  shooting: '<circle cx="12" cy="12" r="7"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>',
+  closecombat: '<path d="M5 19l9-9M14 5l5 5M12 7l5 5M5 15l4 4M3 21l3-3"/>',
+  marksmanship: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  hacking: '<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3"/>',
+  demolitions: '<circle cx="11" cy="14" r="6"/><path d="M15 9l3-3M18 3v2M21 6h-2M20 4l-1 1"/>',
+  piloting: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M4.5 10.5l5.6 1M19.5 10.5l-5.6 1M12 14v6"/>',
+  endurance: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  strength: '<path d="M7 9v6M17 9v6M4 11v2M20 11v2M7 12h10"/>',
+  agility: '<path d="M4 18c4 0 5-12 9-12s3 6 7 6"/><path d="M17 9l3 3-3 3"/>',
+  speed: '<path d="M3 8h9M5 12h11M3 16h9M15 6l6 6-6 6"/>',
+  stealth: '<path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6z"/><path d="M4 4l16 16"/>',
+  nerve: '<path d="M3 12h4l2-4 3 8 2-4h7"/>',
+  awareness: '<path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  judgement: '<path d="M12 4v16M6 20h12M5 8h14M5 8l-2 6h4zM19 8l-2 6h4z"/>',
+  social: '<path d="M4 5h16v10H10l-4 4v-4H4z"/>',
+  medical: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>',
+  teamwork: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.6-3.4 3-5 6-5s5.4 1.6 6 5M12 15.5c1-.4 2.4-.5 4-.5 3 0 5.4 1.6 6 5"/>',
+  leadership: '<path d="M5 21V4M5 4h12l-3 4 3 4H5"/>',
+};
+// [key, label, value, change this season, share of the way to the next point]
+const G = [
+  ['Weapons', [['shooting','Shooting',6,0,.4],['closecombat','Close combat',3,0,.1],['marksmanship','Marksmanship',8,0,.6]]],
+  ['Tech', [['hacking','Hacking',16,1,.35],['demolitions','Demolitions',5,0,.2],['piloting','Piloting',11,1,.7]]],
+  ['Physical', [['endurance','Endurance',7,0,.3],['strength','Strength',5,0,0],['agility','Agility',9,0,.8],['speed','Speed',8,-1,.1],['stealth','Stealth',10,0,.5]]],
+  ['Mental', [['nerve','Nerve',11,0,.45],['awareness','Awareness',17,1,.2],['judgement','Judgement',null,'Picks the right moment; rarely the wrong one','Read by Tallow, 3 weeks watching'],['social','Social',7,0,.55]]],
+  ['Support', [['medical','Medical',4,0,.15],['teamwork','Teamwork',13,0,.9],['leadership','Leadership',18,0,.25]]],
+];
+const band = (v) => (v >= 18 ? 'elite' : v >= 16 ? 'great' : v >= 10 ? 'good' : '');
+const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const row = ([k, label, v, chg, nx]) => v == null
+  ? `<div class="row row--words"><div class="row__name">${svg(k)}<i>${label}</i></div><div class="words">${chg}<small>${nx}</small></div></div>`
+  : `<div class="row ${band(v) ? 'row--' + band(v) : ''}"><div class="row__name">${svg(k)}<i>${label}</i></div>
+     <div class="barwrap"><div class="bar" role="img" aria-label="${label} ${v} of 20">${Array.from({ length: 20 }, (_, i) => `<s class="${i < v ? 'on' : ''}"></s>`).join('')}</div>
+     <div class="next" aria-label="${Math.round(nx * 100)}% to next point"><span style="width:${nx * 100}%"></span></div></div>
+     <div class="val">${v}</div><div class="chg chg--${chg > 0 ? 'up' : chg < 0 ? 'down' : 'none'}">${chg > 0 ? '+' + chg : chg < 0 ? '−' + -chg : '·'}</div></div>`;
+const q = new URLSearchParams(location.search);
+if (q.get('theme') === 'red') document.body.classList.add('theme-red');
+const open = q.get('open') ?? 'all';
+const isOpen = (name) => open === 'all' || (open === 'some' && (name === 'Tech' || name === 'Mental'));
+const grp = ([name, rows]) => {
+  const best = rows.filter((r) => r[2] != null).sort((a, b) => b[2] - a[2])[0];
+  return `<section class="grp" aria-expanded="${isOpen(name)}"><button class="grp__h" aria-expanded="${isOpen(name)}">
+    <span class="grp__name">${name}</span><span class="grp__n">${rows.length}</span>
+    <span class="grp__sum">best <b>${best[1]} ${best[2]}</b></span>
+    <svg class="grp__chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="grp__body">${rows.map(row).join('')}</div></section>`;
+};
+// Two columns when wide: Weapons, Tech, Support | Physical, Mental (roughly even heights).
+const byName = Object.fromEntries(G.map((g) => [g[0], g]));
+document.getElementById('groups').innerHTML =
+  `<div class="col">${['Weapons', 'Tech', 'Support'].map((n) => grp(byName[n])).join('')}</div>` +
+  `<div class="col">${['Physical', 'Mental'].map((n) => grp(byName[n])).join('')}</div>`;
+document.querySelectorAll('.grp__h').forEach((b) => b.addEventListener('click', () => {
+  const s = b.parentElement, o = s.getAttribute('aria-expanded') !== 'true';
+  s.setAttribute('aria-expanded', o); b.setAttribute('aria-expanded', o);
+}));
+</script>
+</body>
+</html>

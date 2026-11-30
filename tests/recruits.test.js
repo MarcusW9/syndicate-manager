@@ -126,3 +126,14 @@ test('rookies (18-24) only get backstories written for someone young; no real or
   }
   for (const o of Object.values(ORIGINS).flat()) assert.doesNotMatch(o.text, /triad|Star Ferry|Kowloon/i, o.text);
 });
+
+// 2026-11-30 (save v94): every new runner carries all 18 stats; only the old eight set the wage for now.
+test('a new recruit has all 18 stats, and the ten new ones leave the wage alone', async () => {
+  const { STAT_LINE } = await import('../src/data/stats.js');
+  const { marketWage } = await import('../src/core/pricing.js');
+  const s = createNewGame({ seed: 18 });
+  const r = generateRecruit(s, { role: 'muscle' });
+  for (const k of STAT_LINE) assert.ok(r.stats[k] >= 1 && r.stats[k] <= 20 && r.potential[k] >= r.stats[k], `${k} ${r.stats[k]}`);
+  const maxed = { ...r, stats: { ...r.stats, closeCombat: 20, strength: 20, leadership: 20, judgement: 20 } };
+  assert.equal(marketWage(maxed), marketWage(r));
+});

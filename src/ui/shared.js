@@ -5,6 +5,7 @@ import { portrait } from './art.js';
 import { money } from '../core/money.js';
 import { pageKind } from './nav.js';
 import { viewNow, nav, backLabel, state, openInfo } from './view.js';
+import { statLabel } from '../data/stats.js';
 
 /** A root view you got to by a link (the Armoury from the plan, Leads from a message) says where Back goes; one you chose has none. */
 export const rootBack = () => (!pageKind(viewNow()) && nav.depth > 0 ? `<div class="backbar"><button class="linkbtn" data-action="back">‹ ${esc(backLabel())}</button></div>` : '');
@@ -31,7 +32,7 @@ export const districtName = (key) => NAMES.districts[key] ?? key;
 
 /** Portrait in a cut-corner frame (crew list, profiles, the wall). Fallen faces are greyed. */
 export const face = (op, size = '') => `<span class="face ${size ? `face--${size}` : ''} ${op.cause ? 'is-fallen' : ''}">${portrait(op, { size: { sm: 32, md: 72, lg: 104 }[size] ?? 48 })}</span>`;
-export const statName = (k) => k[0].toUpperCase() + k.slice(1);
+export const statName = (k) => statLabel(k); // combat reads Shooting, tech Hacking, cool Nerve (data/stats.js)
 
 /** "the Docks hall". */
 export const hallLabel = (d) => `the ${cityName(d).replace(/^The /, '')} hall`;

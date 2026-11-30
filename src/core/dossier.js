@@ -5,6 +5,7 @@
 // shown and the price is paid. Nothing here moves state.rngCounter (hashRng only).
 
 import { hashRng, pick } from './rng.js';
+import { fillStatLine } from './statline.js';
 import { ROLE_PROFILES, HANDLES, BADGE_COLORS } from '../data/recruitPools.js';
 import { RIVALS, HABIT, REACH, WATCH, SCOUT_TEXT, WATCH_TEXT, fill } from '../data/rivals.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
@@ -101,14 +102,14 @@ export function dossierOf(state, card) {
   const district = NAMES.districtsInText?.[card.home] ?? NAMES.districtsInText?.oldTown;
   const tong = tongOf(state.rivals, card.tongId);
   const potential = rollPotential(hashRng(state.seed, 'dossier-pot', card.id), stats, tier, card.role);
-  return {
+  return fillStatLine({
     id: `x${card.id}`, name: card.name, handle, age: card.age, role: card.role, stats, quality: tier, potential,
     traits: pickTraits(hashRng(state.seed, 'dossier-traits', card.id)),
     color: pick(rng, BADGE_COLORS), culture: 'rival',
     origin: `Came up round ${district}${tong ? `, last with ${tong.name}` : ', between tongs'}.`, bio: '',
     wage: marketWage({ role: card.role, stats }), haggled: true, brings: [],
     scoutError: 0, career,
-  };
+  }, hashRng(state.seed, 'dossier-statline', card.id));
 }
 
 // --- Scouting ---

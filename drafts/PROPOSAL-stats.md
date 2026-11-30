@@ -1,0 +1,194 @@
+# Proposal: a fuller stat line (18 stats in five groups)
+
+Status: proposal, nothing built, **not confirmed until the plan is finalised** (owner, 2026-11-30; first feedback in section 9). Worked out with the owner in one session after comparing Dungeons & Dynasties' runner page (about 30 attributes in Combat, Mental, Physical and Role groups; `docs/research/guild-manager-rivals.md`). The owner's feedback goes in section 9; when the list is agreed, add a row to the decision log and supersede the calls in section 7.
+
+## 1. Why
+
+- Our line is light: eight stats (combat, stealth, tech, social, piloting, medical, cool, endurance), and the new fight engine reads only four of them (combat, cool, medical, tech; `FIGHT_STATS` in `core/fight.js`) plus endurance for HP.
+- A fuller line lets runners play differently (a brawler is not a shooter; a chair runner is not a medic) and gives the back room something to read when a runner stops going out (section 6).
+- The guard rail stays: **every stat must decide something.** The stat-usage rule (`drafts/PLAN-stat-usage.md` section 3) cuts or merges a stat rolled on fewer than 20% of jobs, under 5% of decisive rolls, with +3 changing week-52 cash by under 2%. Each stat below names what it drives so it can pass.
+
+## 2. The list
+
+| Group | Stat | Shown |
+| --- | --- | --- |
+| **Weapons** | Shooting, Close Combat, Marksmanship | yes |
+| **Tech** | Hacking, Demolitions, Piloting | yes |
+| **Physical** | Endurance, Strength, Agility, Speed, Stealth | yes |
+| **Mental** | Nerve, Awareness, Judgement, Social | Judgement hidden (words, sharpened by scouting) |
+| **Support** | Medical, Teamwork, Leadership | yes |
+
+All on the 1-20 scale with a hidden ceiling, as today.
+
+## 3. What each stat does
+
+### Weapons
+- **Shooting:** the attack roll with pistols, rifles carried inside, shotguns (today's combat roll, `core/fight.js`). Firefight beats.
+- **Close Combat:** the attack roll with blades and fists. Its own way to play, not a weaker shooter (section 4).
+- **Marksmanship:** the rifle's overwatch shots (today the rifle kit rolls combat, `data/gear.js`), long and called shots in beats.
+
+The **weapon decides the stat**: a runner's kit picks whether they roll Shooting or Close Combat.
+
+### Tech
+- **Hacking:** what the lore calls working "on the wire" (`WORLD.md`): jamming (today's tech roll), looping cameras, holding doors, killing the lights, **taking over turrets**, a stun through an implant; the chair runner's work (section 5). Tech beats.
+- **Demolitions:** breaching a door to open a route, charges, traps; breach beats, safes.
+- **Piloting:** flying drones (today's drone overwatch roll), the van holding and the getaway, boats (`drafts/PROPOSAL-piloting.md`).
+
+### Physical
+- **Endurance:** HP. Today 10 HP per two points of endurance, at least 30 (`FIGHT.hpUnit`, `endurancePerPip`, `minHp` in `data/fights.js`): endurance 14 is 70 HP. Off the job: fatigue, healing speed, multi-day away work, decline with age (spec 10a).
+- **Strength:** close-combat damage (section 4); a shield absorbing more (today the *Strong* trait's proposal); carrying the wounded; heavy weapons and kit. Off the job: hauling, labour side work.
+- **Agility:** the chance to dodge a hit (today cool lowers the chance of being hit). Climbing, entry routes, tight spaces.
+- **Speed:** who acts first in a round (a fast runner can stop a planned enemy move before it lands); boarding the van and getting out (today sorted by cool); moving and acting in the same round (today the *Quick* trait). Escapes on foot, chases.
+- **Stealth:** approaches that stay quiet, striking first from an ambush, letting close fighters start close.
+
+### Mental
+- **Nerve:** how well a runner fights when hurt: no penalty at low HP, shaken later, holding at death's door. **Nerve does not add HP**: the old engine gave cool extra HP and counted it twice (spec 10a). Endurance is how much HP; Nerve is what they do with it. Crisis rolls under pressure.
+- **Awareness:** seeing more of the enemy's planned moves and seeing them earlier; spotting ambushes; spotting a job's twist before it hits. Raises any overwatch's calls (rifle, drone or deck).
+- **Judgement** (hidden): judgement calls in crises; a failed roll costs one step less; answering a call-in nobody picked up; following the fallback order well (`drafts/PROPOSAL-leadership.md`).
+- **Social:** talking someone round or leaning on them, pay asks, clients, signing recruits, rival contacts. Barely read in fights; it must earn its place in jobs.
+
+### Support
+- **Medical:** patching, stabilising, the medic's aura; injuries heal faster at home (`drafts/PROPOSAL-medical.md`).
+- **Teamwork:** shielding or covering one teammate, lending a hand (+ to their roll), carrying the wounded; crew bonds. Teamwork is for the **one person beside you**.
+- **Leadership:** for the **whole crew**: steadier in fights, and **morale** (`condition.morale` already exists; it drops 15 when the crew loses someone) falls less and recovers faster. The Leader slot (section 5).
+
+## 4. Close Combat as an archetype
+
+Samurai, boxers, blade fighters play differently from shooters:
+- **They must close in:** a round getting in, exposed while they do. Stealth or an ambush lets them start close.
+- **Once in, they hit harder and ignore cover** (cover is what protects enemies from shooters).
+- **They tie an enemy up:** that enemy's telegraphed move doesn't happen.
+
+**The body behind the blow (owner, 2026-11-30):** close combat should lean on the physical side, not only the skill. Proposed split: **Close Combat** decides whether the blow lands; **Strength** adds to its damage; **Agility** helps a close fighter get in and parry; **Speed** shortens the round spent closing. A shooter's damage comes from the gun; a close fighter's from the body, so the two archetypes grow different stats.
+
+**Blades come later** (owner): close-combat weapons (blades, knuckles, batons) as a gear family of their own, after the stats.
+
+A shotgun stays a Shooting weapon, best up close. Fights have no distance today, so this needs a "close" state per runner and enemy in `core/fight.js`.
+
+## 5. Overwatch and the command chair
+
+**Each overwatch kit rolls its own stat:** rifle: Marksmanship; drone: Piloting; **cyberdeck (new): Hacking.** Marksmanship does not count for a drone pilot. Awareness improves the calls from any of the three.
+
+**The chair runner** (the owner's lore: someone in a command chair watching cameras and drones, calling what's coming like a rally co-driver, hacking and taking people down) fills the Overwatch slot with a deck.
+
+**Leading from the chair.** The leadership draft gives a leader inside the full bonus and one in the van half. Proposed instead: two kinds of leader, neither weaker.
+
+| | Leading from inside | Leading from the chair |
+| --- | --- | --- |
+| Strength | **Steadying:** crew Nerve and morale hold, fewer shaken | **Directing:** sees more of the enemy's plans; can re-order a runner mid-fight once or twice |
+| Reads | Leadership + Nerve | Leadership + Awareness + Judgement |
+| Risk | Can be shot like anyone inside | Safe, but jammed comms or a hit van cut the directing |
+| Also | Fights | Hacks (cameras, doors, turrets) |
+
+A brawler-captain keeps a nervous crew steady face to face; a chair runner makes a skilled crew sharper.
+
+**Two leaders (owner, 2026-11-30: "we might even just have two leaders").** A squad may field both: one leading inside, one in the chair. Their effects are different (steadying and directing), so they add up without doubling one number. Open: whether two leaders need a working bond (Teamwork, or having led together before) or risk crossed orders.
+
+## 6. Back office: where the stats go after the jobs
+
+Runners move into back-room seats by promotion, retirement, or **an injury that ends their time on jobs** (new; `drafts/PROPOSAL-staff.md` only has retirement). The seats from that draft, with the stats they read:
+
+| Seat | Reads |
+| --- | --- |
+| Scout | Judgement + Awareness (the staff draft has social + cool) |
+| Medic | Medical |
+| Fixer | Social |
+| Trainer | Their best stat + Leadership |
+| **Council / Leader** (new) | Leadership + Judgement |
+
+This gives Judgement, Awareness and Leadership weight off the job too, which helps them pass the stat-usage rule.
+
+## 7. Earlier calls this reopens
+
+- **Endurance as the one physical attribute; strength and speed as traits** (spec 10a, 2026-11-11). Owner, 2026-11-30: no longer holds; Strength, Agility and Speed join. *Quick* becomes a high-Speed perk rather than the only way to be fast.
+- **"Eight or nine attributes"** (`drafts/PROPOSAL-leadership.md` call 10).
+- **The leader in the van gets half** (`drafts/PROPOSAL-leadership.md` call 4): replaced by section 5.
+- **Suppression stays removed** (spec, 2026-11-10): no Suppression stat.
+- **Leadership and judgement as stats, low at the start, grown from the record, little decline with age** (2026-11-11): kept.
+
+## 8. Moving saves over
+
+Each runner's old stats become the new ones, seeded from the save's seed and the runner's id (like `rollEndurance`), each within a point or two of its source, ceilings the same way. `SAVE_VERSION` bump and a block in `migrate` (`src/save/save.js`).
+
+| Old | New |
+| --- | --- |
+| combat | Shooting, Close Combat, Marksmanship |
+| tech | Hacking, Demolitions |
+| cool | Nerve, Agility, Speed, Awareness |
+| endurance and combat | Strength (from both, leaning on endurance; muscle recruits high) |
+| piloting, stealth, social, medical, endurance | the same stat |
+| (none) | Teamwork (rolled mid-low), Leadership and Judgement (low, per the 2026-11-11 call) |
+
+Wages and the hidden rating rescale (they sum stats today). Jobs' `keyStats` and crisis rolls name old stats: map each old name to its main new stat first (combat → Shooting, tech → Hacking, cool → Nerve), then give beats their own stats job by job.
+
+**Slice 1, as built (2026-11-30, save v94; rechecked mapping).** The keys `combat`, `tech` and `cool` stay and read Shooting, Hacking and Nerve, so no roll, trait or wage moves. The ten new keys come from `core/statline.js` (s = the old stats, m = 1 for muscle), each plus a seeded −1/0/+1, clamped 1–20; ceilings the same way from the old ceilings:
+
+| New | From |
+| --- | --- |
+| Close combat | combat − 1 + m |
+| Marksmanship | combat − 2 |
+| Demolitions | avg(tech, combat) − 1 |
+| Strength | (2 × endurance + combat) / 3 + m |
+| Agility | avg(stealth, combat) |
+| Speed | avg(stealth, endurance) |
+| Awareness | avg(cool, stealth) |
+| Judgement | cool / 2 + 2 |
+| Teamwork | avg(cool, social) − 2 |
+| Leadership | 2 + social / 4 |
+
+Change from the table above: Agility and Speed come from the physical side, not from cool (a calm hacker shouldn't start nimble). Wages and the rating still sum the old eight; rescaling waits until the new stats do something. The runner page uses layout B from `docs/mockups/2026-11-30-stat-glance/` (owner's pick).
+
+Possible slices: (1) the stats, the migration and the runner page in five groups, old rolls mapped; (2) fights: Close Combat, Agility, Speed, Nerve, the deck overwatch; (3) the Leader slot and the chair; (4) jobs' beats; (5) the back room. `scripts/sim-stats.mjs` after each.
+
+## 9. Owner's feedback and open questions
+
+First pass (2026-11-30), not confirmed until the plan is finalised:
+1. **The list and groups:** "makes sense". Strength added for close combat (section 4), making 18.
+2. **Spelling:** **Judgement**.
+3. **Close Combat:** the shape is fine; it should also draw on Strength and the physical side for damage; blades come later.
+4. **Leaders:** a good leader works either way; possibly **two leaders** (section 5).
+5. **Back office:** looks good so far.
+
+Still open:
+6. Two leaders: free to combine, or do they need a bond?
+7. Strength's numbers: how much damage per point, and whether it also feeds HP (it should not double endurance's job).
+8. Order of slices (section 8), and is the runner page with 18 bars at phone width the first thing to mock up?
+
+## 10. Calls from the 2026-11-30 brief, and traits a new stat would duplicate
+
+Owner's calls (recorded here; the brief named `PROPOSAL-stat-line.md`, which isn't in this checkout, so they land in this file):
+- **Demolitions** is an explosive-weapon family: grenades, launchers, charges. Hits a group; loud.
+- **Agility** is dodging, its own incident scenarios, and damage scaling on some showcase moves. Its dodge share stays small,
+  since dodge is rolled against every enemy shot.
+- **Close Combat** uses Strength for damage; blades later. A leader can work from inside, from the chair, or both.
+
+Still open:
+- Agility's dodge share.
+- The Strength damage formula: proposed `max(0, floor((Str-10)/4)) x 3` HP, close combat only.
+- Which showcases scale from Agility.
+- What explosives cost: alert, heat, friendly fire.
+
+Earned traits (`src/data/earnedTraits.js`) that a new stat would duplicate. Each needs a call: keep it as flavour, repoint it, or
+cut it.
+
+| Trait | What it does now | Duplicates |
+| --- | --- | --- |
+| `steady_under_fire` | +1 cool when someone's hurt | Nerve |
+| `scarred` | +1 cool | Nerve |
+| `shaky` | −1 cool | Nerve |
+| `rattled_by_sirens` | −1 cool | Nerve |
+| `crew_anchor` | +1 cool with a partner | Teamwork |
+| `corner_fighter` | +1 combat once someone's hurt | Shooting or Close Combat |
+| `short_fuse` | +1 combat, −1 social | Close Combat; Social |
+| `ghost_driver` | +1 piloting in escapes | Piloting (or Speed) |
+| `wirewise` | +1 tech on street hardware | Hacking |
+| `light_fingered` | +1 stealth in secured places | Stealth (or Agility) |
+| `crowd_reader` | +1 social with a crowd | Social or Awareness |
+| `clinic_hands` | medical bonus | Medical |
+| `burned_out` | −1 tech and cool | Hacking; Nerve |
+| `known_face` | −1 stealth, +1 social | Stealth; Social |
+| `second_wind` | shrugs off a hurt | Nerve and Endurance |
+
+The born traits proposed in spec 10a, *Quick* and *Strong*, now duplicate Speed and Strength outright: drop them.
+
+Step 0 mockup: `docs/mockups/2026-11-30-stat-line/`.
