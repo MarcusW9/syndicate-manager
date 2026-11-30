@@ -61,6 +61,7 @@ export function onClick(e) {
     case 'toggle-hallart': setPref('hallart', !getPref('hallart')); break;
     case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
     case 'feed-go': V.feedSlide = Number(id); V.feedPaused = true; break; // the dispatcher's feed: a dot picks a slide and holds it
+    case 'week-bills': V.billsOpen = !V.billsOpen; break; // Today's week: tap the bills for wages and rent (2026-11-30)
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
     case 'report-page': V.reportPage = Number(id) === 1 ? 1 : 0; break; // a report's two pages, The crew and The numbers (2026-11-29)
     case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; break;
@@ -68,7 +69,7 @@ export function onClick(e) {
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
-    case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.pickSlot = null; break;
+    case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.pickSlot = null; break;
     case 'continue': {
       if (isBlocked(state) || Date.now() < V.continueRestUntil) return;
       const next = advanceDay(state);

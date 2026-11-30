@@ -264,12 +264,15 @@ function renderWhen() {
   const toBills = 6 - today;
   const due = money(billDue(state).total); // always in view: what Sunday will cost (core/week.js)
   const bills = toBills === 0 ? 'bills paid today' : `${due} due Sun`;
+  // On Today the dispatcher's week says the bills, with the amount, on Sunday (owner, 2026-11-30), red when short, and the line
+  // under the top bar says by how much; so the note goes there.
+  const onWeek = V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding && toBills > 0;
   const cells = Array.from({ length: 7 }, (_, i) =>
     `<span class="week__day ${i < today ? 'is-done' : i === today ? 'is-today' : ''} ${i === 6 ? 'is-bills' : ''}"></span>`).join('');
   return `<div class="topbar__when">
       <div class="topbar__date">${esc(topbarDate(state.day))}</div>
       <div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>
-      <div class="week__note">${bills}</div>
+      ${onWeek ? '' : `<div class="week__note">${bills}</div>`}
     </div>`;
 }
 

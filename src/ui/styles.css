@@ -3674,6 +3674,19 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-day.is-today .dsp-day__w { color: var(--dsp-teal); }
 .dsp-day.is-warn .dsp-day__w { color: var(--dsp-amber); }
 .dsp-day.is-danger .dsp-day__w { color: var(--danger); }
+/* The week marks only what costs you if ignored (2026-11-30): crews home are quiet; the bills cell is a button that opens wages and
+   rent (tap, never hover); "Ends …" with nothing to answer is gone, so an empty caption takes no room. */
+.dsp-day.is-home .dsp-day__w { color: var(--muted); }
+.dsp-day__bills { display: block; width: 100%; min-height: 44px; margin: -10px 0 -12px; padding: 10px 2px 12px; background: none; border: 0; font: inherit; font-size: 0.74rem; cursor: pointer; }
+.dsp-day__bills { text-decoration: underline dotted; text-underline-offset: 3px; }
+.topbar__dspweek .dsp-day__bills { margin: -8px 0; padding: 8px 2px; }
+.dsp-billpop { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; min-width: 200px; padding: 10px 12px; text-align: left; background: #14171c; border: 1px solid var(--dsp-amber); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 0.86rem; color: var(--text); }
+.dsp-billpop p { margin: 0; display: flex; justify-content: space-between; gap: 16px; }
+.dsp-billpop__h { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dsp-amber); margin-bottom: 4px !important; }
+.dsp-billpop__sum { border-top: 1px solid var(--dsp-hair); margin-top: 4px !important; padding-top: 4px; font-weight: 700; }
+.dsp-billpop__note { color: var(--muted); font-size: 0.8rem; }
+.dsp-billpop__note.is-short { color: var(--danger); }
+.dsp-head__caption:empty { display: none !important; }
 .dsp-next { margin: 0; font-size: 0.88rem; color: var(--muted); }
 .dsp-next.is-warn { color: var(--dsp-amber); }
 .dsp-next.is-danger { color: var(--danger); }

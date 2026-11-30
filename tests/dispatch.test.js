@@ -1,6 +1,8 @@
 // Today as the dispatcher (2026-11-28; DESIGN.md decision log): the default Today, behind a device preference. What needs an
 // answer is framed and the urgent one says so in words; reports to read never hold the day up; the main button is named for
 // what it does; the week is a row with today marked; the feed turns between The Word and the crews on the map.
+import { billDue } from '../src/core/week.js';
+import { money } from '../src/core/money.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from './nav-harness.js';
@@ -67,7 +69,28 @@ test('with nothing to answer the main button advances the day, and says so', asy
   const html = app.html();
   const tomorrow = calendar(s.day + 1).weekday;
   assert.match(html, new RegExp(`data-action="continue"[^>]*>\\s*<span class="continue__label">Advance to ${tomorrow}`));
-  assert.match(html, /id="dispatch-caption">Ends \w+day\./);
+  // 2026-11-30 (owner): "Ends Friday." said nothing the date doesn't; with nothing to answer the caption only names reports left unread.
+  assert.doesNotMatch(html, /id="dispatch-caption">Ends /);
+});
+
+test('the week marks only what costs you if ignored: the bills with their amount (a tap shows wages and rent), no job endings', async () => {
+  const s = quiet();
+  const app = await boot({ state: s });
+  app.click('nav', 'inbox');
+  let html = app.html();
+  const week = html.slice(html.indexOf('<ol class="dsp-days"'), html.indexOf('</ol>', html.indexOf('<ol class="dsp-days"')));
+  assert.doesNotMatch(week, /Last day/i, 'a job ending is on the board, not the week');
+  const toSun = 7 - ((s.day - 1) % 7) - 1;
+  if (toSun > 0) {
+    const { total, wages, rent } = billDue(s);
+    assert.match(week, new RegExp(`data-action="week-bills"[^>]*>[^<]*<span aria-hidden="true">◆ </span>Bills ${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the bills cell carries the amount');
+    assert.doesNotMatch(html, /class="week__note/, 'the top bar does not repeat the bills while they are covered');
+    app.click('week-bills');
+    html = app.html();
+    assert.match(html, /class="dsp-billpop"/);
+    assert.ok(html.includes(money(wages)) && html.includes(money(rent)), 'wages and rent');
+  }
+  assert.doesNotMatch(html, /class="dsp-next/, 'no Next line repeating the week');
 });
 
 test('the feed shows the crews out on the map; a dot holds a slide; the map is a glance, not City\'s taps', async () => {
