@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | The Crew tab is called Roster | (this change) | The usual set (`01`-`48`): the tab bar and the sidebar read Roster; the page is headed Roster with Crew · Leads · Wall (`18`, `32`, `33`, `47`). | [2026-11-30-roster-tab](2026-11-30-roster-tab/) |
 | 2026-11-30 | The desktop sidebar folds | (this change) | The usual set (`01`-`48`); then the busy day-14 save at 1440x900 (1x): the rail with its « fold (`49`), folded to icons on Today (`50`) and on Crew (`51`). | [2026-11-30-sidebar-fold](2026-11-30-sidebar-fold/) |
 | 2026-11-30 | Today's updates say more; All news as an inbox | (this change) | The usual set (`01`-`48`); then the busy day-14 save (seed 11, pairs sent out hands-off, 1x): Updates under the shorter feed with coloured tags and first lines on a desktop (`49`), All news filtered to Crew with Back and the chips (`50`), All news on an iPad on its side (`51`), the rows on a phone with the tag over the title (`52`), All news on a phone on its side (`53`). | [2026-11-30-today-updates](2026-11-30-today-updates/) |
 | 2026-11-29 | All news on Today | (this change) | The usual set (`01`-`48`); then `49`, Today's Updates at 1440x900 on a day-15 save (seed 11, pairs sent out hands-off) after pressing All news: every update with its day, in a box that scrolls, and Only the latest below. | [2026-11-29-all-news](2026-11-29-all-news/) |

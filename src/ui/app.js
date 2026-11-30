@@ -186,7 +186,7 @@ export function render() {
       ${navButton('inbox', 'Today', badges.inbox)}
       ${navButton('city', 'City')}
       ${navButton('tong', 'Tong')}
-      ${navButton('crew', 'Crew', badges.crew)}
+      ${navButton('crew', 'Roster', badges.crew)}
       ${navButton('jobs', 'Jobs', badges.jobs)}
       <button class="nav__btn nav__btn--save ${V.screen === 'settings' ? 'is-active' : ''}" data-action="nav" data-id="settings" aria-pressed="${V.screen === 'settings'}"><span class="nav__ico">${navGlyph('settings')}</span><span class="nav__lbl">Save</span></button>
     </nav>

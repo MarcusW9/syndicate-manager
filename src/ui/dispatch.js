@@ -139,7 +139,7 @@ function urgentCard(msg, alertList) {
       <span class="dsp-urgent__text">
         <span class="dsp-urgent__kick">${WARN_ICON}Urgent · Last day to sign</span>
         <span class="dsp-urgent__title">Sign ${esc(lead.name)}, ${esc(lead.role)}?</span>
-        <span class="dsp-urgent__line">They walk tomorrow. Their page is on Crew › Leads.</span>
+        <span class="dsp-urgent__line">They walk tomorrow. Their page is on Roster › Leads.</span>
       </span>
       <span class="dsp-urgent__more" aria-hidden="true">Answer ›</span>
     </button>`;

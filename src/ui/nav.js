@@ -40,7 +40,7 @@ export const homeSub = (kind) => HOMES[kind]?.[1] ?? null;
 /** The UI field that holds a tab's sub-tab. */
 export const SUB_KEY = Object.freeze({ city: 'cityTab', tong: 'tongTab', crew: 'crewTab', jobs: 'jobsTab' });
 
-export const TAB_NAMES = Object.freeze({ inbox: 'Today', city: 'City', tong: 'Tong', crew: 'Crew', jobs: 'Jobs', lore: 'Book', settings: 'Save' });
+export const TAB_NAMES = Object.freeze({ inbox: 'Today', city: 'City', tong: 'Tong', crew: 'Roster', jobs: 'Jobs', lore: 'Book', settings: 'Save' });
 
 /** Which tab is lit for a screen: the Book is City's page, and Save is the ☰ in the top bar. */
 export const tabOf = (screen) => (screen === 'lore' ? 'city' : screen);
@@ -147,7 +147,7 @@ export function placeLabel(ui) {
   const kind = pageKind(ui);
   if (!kind) {
     const sub = ui[SUB_KEY[ui.screen]];
-    return { city: { map: 'City', districts: 'Districts', tongs: 'Tongs' }, tong: { halls: 'Halls', armoury: 'the Armoury' }, crew: { roster: 'Crew', leads: 'Leads', wall: 'the Wall' }, jobs: { board: 'Jobs', heists: 'Heists', side: 'Side work', clients: 'Clients' } }[ui.screen]?.[sub] ?? TAB_NAMES[ui.screen] ?? 'back';
+    return { city: { map: 'City', districts: 'Districts', tongs: 'Tongs' }, tong: { halls: 'Halls', armoury: 'the Armoury' }, crew: { roster: 'Roster', leads: 'Leads', wall: 'the Wall' }, jobs: { board: 'Jobs', heists: 'Heists', side: 'Side work', clients: 'Clients' } }[ui.screen]?.[sub] ?? TAB_NAMES[ui.screen] ?? 'back';
   }
   if (kind === 'tong' || kind === 'name') return 'the tongs';
   return { message: 'the message', plan: 'the job', sidePlan: 'the side job', client: 'the client', runner: 'the runner', recruit: 'the lead', leadName: 'the lead', book: 'the Book', hall: 'the hall', hallBuild: 'the build', district: 'the district' }[kind];

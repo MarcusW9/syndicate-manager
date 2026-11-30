@@ -533,7 +533,7 @@ function renderRaidWarning(m) {
         ${canBuyOff(state, raid) && !raid.answer && !raid.called ? `<button class="btn btn--primary" data-action="raid-pay" data-id="${esc(raid.id)}" ${state.cash < price ? 'disabled' : ''}>${isGangRaid(raid) ? 'Settle' : 'Pay them off'} · ${money(price)}</button>` : ''}
         ${raid.answer === 'paid' ? `<p class="small"><strong>${isGangRaid(raid) ? 'Settled' : 'Paid off'} (${money(raid.paid)}).</strong> Nobody will come.</p>` : ''}
         <button class="btn" data-action="goto" data-id="city:map">See it on the City map</button>
-        <p class="muted small">Until then: move people into or out of the hall on Crew › Halls (moving takes the day), and keep crews home or send them out. On the day, whoever is home can hold it.</p>
+        <p class="muted small">Until then: move people into or out of the hall on Tong › Halls (moving takes the day), and keep crews home or send them out. On the day, whoever is home can hold it.</p>
       </div>`;
 }
 
