@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | No second week on Today | (this change) | The usual set (`01`-`48`): on Today with no message open the top bar has no week blocks (`45`); with a message open (`03`) and on other tabs (`07`) they stay. | [2026-11-30-today-no-pips](2026-11-30-today-no-pips/) |
 | 2026-11-30 | Today's header says each thing once | (this change) | The usual set (`01`-`48`): on Today the week marks only the bills with the amount, crews home and the like (no job endings), no "due Sun" in the top bar, no Next line, no "Ends …" (`03`, `25`). | [2026-11-30-today-header](2026-11-30-today-header/) |
 | 2026-11-30 | A long report scrolls inside its panel | (this change) | The usual set (`01`-`48`); then a report from 40 played weeks (seed 3) on The crew and The numbers at 390x844, 844x390 and 1440x900 (`49`-`51`): on the two wide sizes the reader fits the window and its body scrolls. | [2026-11-30-reader-scroll](2026-11-30-reader-scroll/) |
 | 2026-11-30 | The Crew tab is called Roster | (this change) | The usual set (`01`-`48`): the tab bar and the sidebar read Roster; the page is headed Roster with Crew · Leads · Wall (`18`, `32`, `33`, `47`). | [2026-11-30-roster-tab](2026-11-30-roster-tab/) |

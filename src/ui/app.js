@@ -266,12 +266,14 @@ function renderWhen() {
   const bills = toBills === 0 ? 'bills paid today' : `${due} due Sun`;
   // On Today the dispatcher's week says the bills, with the amount, on Sunday (owner, 2026-11-30), red when short, and the line
   // under the top bar says by how much; so the note goes there.
-  const onWeek = V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding && toBills > 0;
+  // The seven blocks go there too (owner, 2026-11-30): Today's own week row (or the top bar's, from 1100px) already shows the week.
+  const todayWeek = V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding && !V.openMessageId; // an open message hides the page's week on a phone
+  const onWeek = todayWeek && toBills > 0;
   const cells = Array.from({ length: 7 }, (_, i) =>
     `<span class="week__day ${i < today ? 'is-done' : i === today ? 'is-today' : ''} ${i === 6 ? 'is-bills' : ''}"></span>`).join('');
   return `<div class="topbar__when">
       <div class="topbar__date">${esc(topbarDate(state.day))}</div>
-      <div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>
+      ${todayWeek ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>`}
       ${onWeek ? '' : `<div class="week__note">${bills}</div>`}
     </div>`;
 }
