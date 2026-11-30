@@ -32,7 +32,7 @@ import { renderFounding, renderSettings } from './settings.js';
 import { esc, districtName, hallLabel, fillLine, pickLine, face, rootBack, cityName } from './shared.js';
 import { NAMES } from '../config/names.js';
 import { renderInbox, renderDesk, workWaiting } from './today.js';
-import { renderDispatch, mountFeed, topbarWeek } from './dispatch.js';
+import { renderDispatch, mountFeed, fitReader, topbarWeek } from './dispatch.js';
 import { root, setRoot, state, setGame, backLabel, V } from './view.js';
 
 export function mountApp(el, initialState) {
@@ -169,6 +169,10 @@ export function render() {
   // During a job the tabs can't take you anywhere, so they step aside and the job gets the room
   // (owner, 2026-11-03). They come back with "Back to the safehouse".
   root.classList.toggle('is-onjob', !!state.activeMission);
+  // The dispatcher's open message scrolls inside its own box on wide screens (owner, 2026-11-30): keep its place across renders
+  // (a report's tabs, Give to) while the same message stays open; another message starts at the top.
+  const readerBox = root.querySelector('.dsp-reader .reader__body');
+  const readerKept = readerBox ? { id: readerBox.dataset.msg, top: readerBox.scrollTop } : null;
   root.innerHTML = `
     <header class="topbar ${cue ? 'is-new-day' : ''}">
       ${renderWhen()}
@@ -186,7 +190,7 @@ export function render() {
       ${navButton('inbox', 'Today', badges.inbox)}
       ${navButton('city', 'City')}
       ${navButton('tong', 'Tong')}
-      ${navButton('crew', 'Crew', badges.crew)}
+      ${navButton('crew', 'Roster', badges.crew)}
       ${navButton('jobs', 'Jobs', badges.jobs)}
       <button class="nav__btn nav__btn--save ${V.screen === 'settings' ? 'is-active' : ''}" data-action="nav" data-id="settings" aria-pressed="${V.screen === 'settings'}"><span class="nav__ico">${navGlyph('settings')}</span><span class="nav__lbl">Save</span></button>
     </nav>
@@ -200,6 +204,8 @@ export function render() {
     ${cashSheet()}
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
+  if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
+  fitReader(root); // the open message fits the window from where it starts
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
   fitGearArt(root); // the squad board's gear drawings fill their cells
@@ -258,12 +264,17 @@ function renderWhen() {
   const toBills = 6 - today;
   const due = money(billDue(state).total); // always in view: what Sunday will cost (core/week.js)
   const bills = toBills === 0 ? 'bills paid today' : `${due} due Sun`;
+  // On Today the dispatcher's week says the bills, with the amount, on Sunday (owner, 2026-11-30), red when short, and the line
+  // under the top bar says by how much; so the note goes there.
+  // The seven blocks go there too (owner, 2026-11-30): Today's own week row (or the top bar's, from 1100px) already shows the week.
+  const todayWeek = V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding && !V.openMessageId; // an open message hides the page's week on a phone
+  const onWeek = todayWeek && toBills > 0;
   const cells = Array.from({ length: 7 }, (_, i) =>
     `<span class="week__day ${i < today ? 'is-done' : i === today ? 'is-today' : ''} ${i === 6 ? 'is-bills' : ''}"></span>`).join('');
   return `<div class="topbar__when">
       <div class="topbar__date">${esc(topbarDate(state.day))}</div>
-      <div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>
-      <div class="week__note">${bills}</div>
+      ${todayWeek ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>`}
+      ${onWeek ? '' : `<div class="week__note">${bills}</div>`}
     </div>`;
 }
 

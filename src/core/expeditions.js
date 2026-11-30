@@ -396,7 +396,7 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false 
     if (e.goal === 'recruit') {
       const r = outcome === 'met' ? e.prize.recruit : generateRecruit(state, { role: e.prize.recruit.role, quality: 'rookie' });
       (state.recruits ??= []).push({ ...r, expiresDay: state.day + LEAD_DAYS });
-      results.push({ tone: 'good', text: `${r.name} "${r.handle}", ${r.role}, ${outcome === 'met' ? 'will meet you' : 'is a name to follow up'}: in Crew › Leads for ${LEAD_DAYS} days.` });
+      results.push({ tone: 'good', text: `${r.name} "${r.handle}", ${r.role}, ${outcome === 'met' ? 'will meet you' : 'is a name to follow up'}: in Roster › Leads for ${LEAD_DAYS} days.` });
     }
   }
   if (e.finds.length) results.push({ tone: 'plain', text: `Found on the way: ${e.finds.join('; ')}.` });

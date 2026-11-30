@@ -19,7 +19,7 @@ export const GOALS = {
   recruit: {
     name: 'A recruit', days: 5, need: 2, stats: ['social', 'cool', 'medical'],
     pitch: 'Someone good is said to be looking for a crew. Find them and get a conversation.',
-    met: 'a seasoned runner willing to meet you (in Crew › Leads)', partial: 'a rookie\'s name instead', failed: 'only what turns up on the way',
+    met: 'a seasoned runner willing to meet you (in Roster › Leads)', partial: 'a rookie\'s name instead', failed: 'only what turns up on the way',
   },
 };
 export const GOAL_ORDER = ['weapon', 'cash', 'recruit'];

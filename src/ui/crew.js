@@ -212,10 +212,10 @@ export function renderCrew() {
   return `
     <section class="panel panel--crew">
       <div class="crewhead">
-        <h1>Crew</h1>
+        <h1>Roster</h1>
         <span class="muted">${state.crew.length}/${cap} beds</span>
       </div>
-      ${subTabs('Crew sections', 'crew-tab', [['roster', 'Roster'], ['leads', 'Leads', recruits.length], ['wall', 'Wall']], tab)}
+      ${subTabs('Roster sections', 'crew-tab', [['roster', 'Crew'], ['leads', 'Leads', recruits.length], ['wall', 'Wall']], tab)}
       ${body}
     </section>${menu}`;
 }

@@ -247,7 +247,7 @@ export function openingResult(state, jobId, outcome) {
   if (outcome === 'completed') {
     state.openings[district] = { status: 'done', jobId };
     offerHall(state, district);
-    return { tone: 'good', text: `${who} has a place for us now: ${site.place}. It's on Crew › Halls.` };
+    return { tone: 'good', text: `${who} has a place for us now: ${site.place}. It's on Tong › Halls.` };
   }
   state.openings[district] = { status: 'failed', jobId, retryDay: state.day + OPENING.retryDays };
   return { tone: 'warn', text: `${who} will ask again in two weeks.` };

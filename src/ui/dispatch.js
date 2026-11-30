@@ -12,6 +12,7 @@ import { calendar } from '../core/time.js';
 import { templateById, jobView } from '../core/jobs.js';
 import { upcoming } from '../core/upcoming.js';
 import { money } from '../core/money.js';
+import { billDue } from '../core/week.js';
 import { crewsOut } from '../core/away.js';
 import { sideTasksOut } from '../core/sidetasks.js';
 import { SAFEHOUSE_DISTRICT } from '../data/districts.js';
@@ -26,13 +27,12 @@ import { mapDistricts } from './city.js';
 import { newGearLine } from './gear.js';
 import { esc, face, cityName, gearUi, andList } from './shared.js';
 import { needsAnswer, freshReport, isUrgent, isDecision } from './nav.js';
-import { inboxView, renderOutLine, jossDay, upcomingText, upcomingWhen, answerLabel, callProgress, deskJobs, freeToday, shortFor, shortHandedLine, paidOutLine, TRACK_WORD, TRACK_RANK, wantYou } from './today.js';
+import { inboxView, renderOutLine, jossDay, answerLabel, callProgress, deskJobs, freeToday, shortFor, shortHandedLine, paidOutLine, wantYou } from './today.js';
 import { state, V } from './view.js';
 
 const LONG_DAY = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 const longDay = (d) => LONG_DAY[calendar(d).weekday] ?? calendar(d).weekday;
 /** Days whose first thing is a real deadline (amber), or a raid (red); everything else on the row is plain. */
-const DEADLINE = new Set(['bills', 'job-last', 'lead-last']);
 const WARN_ICON = '<svg class="dsp-urgent__icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M12 3l10 18H2zM12 10v5M12 18v.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /** The runners a report or a crew out is about: the crew first, the fallen from the memorial. */
@@ -68,35 +68,54 @@ export function dispatchCaption() {
     const first = answers.find(isUrgent) ?? answers[0];
     return `Opens ${whatItIs(first)} first${answers.length > 1 ? ', then the next' : ''}.`;
   }
-  const tomorrow = upcoming(state).filter((i) => i.day === state.day + 1).sort((a, b) => TRACK_RANK.indexOf(a.kind) - TRACK_RANK.indexOf(b.kind))[0];
+  // Nothing to answer: the button says "Advance to Sat" itself; only reports left unread are worth a line (owner, 2026-11-30:
+  // "Ends Friday." said nothing the date doesn't).
   const unread = state.inbox.filter((m) => freshReport(state, m)).length;
-  return `Ends ${longDay(state.day)}.${tomorrow ? ` Tomorrow: ${upcomingText(tomorrow)}.` : ''}${unread ? ` ${unread} ${unread === 1 ? 'report stays' : 'reports stay'} unread.` : ''}`;
+  return unread ? `${unread} ${unread === 1 ? 'report stays' : 'reports stay'} unread.` : '';
 }
 
-/** The week as a plain row: today marked with a bar and the word, a deadline in amber with a mark, the rest quiet. */
-/** The week's seven days, and the next thing that matters (the top bar shows the days on wide screens, 2026-11-28). */
+/** The week as a plain row (owner, 2026-11-30, mockup B in docs/mockups/2026-11-30-today-header/): today marked, then only what
+ *  costs you if ignored: a raid (red), the bills with their amount (amber; red when short; a tap shows wages and rent), a lead's
+ *  last day by name, a new season, crews coming home (quiet). Jobs ending are left to the board and the feed, which tag them. */
+const WEEK_KINDS = ['raid', 'bills', 'lead-last', 'season', 'back'];
 function weekParts() {
-  const items = upcoming(state).map((i) => (i.kind === 'job-last' && !i.names ? { ...i, names: [i.name] } : i));
-  const top = (d) => items.filter((i) => i.day === d).sort((a, b) => TRACK_RANK.indexOf(a.kind) - TRACK_RANK.indexOf(b.kind));
-  const KEY = ['raid', 'bills', 'job-last', 'lead-last', 'season', 'back', 'report'];
-  const key = items.filter((i) => KEY.includes(i.kind));
-  const nd = key.length ? Math.min(...key.map((i) => i.day)) : null;
-  const next = nd ? key.filter((i) => i.day === nd).sort((a, b) => KEY.indexOf(a.kind) - KEY.indexOf(b.kind))[0] : null;
+  const items = upcoming(state).filter((i) => WEEK_KINDS.includes(i.kind));
+  const bill = billDue(state);
+  const short = state.cash < bill.total;
   const cells = Array.from({ length: 7 }, (_, k) => state.day + k).map((d) => {
     const today = d === state.day;
-    const first = today ? null : top(d)[0];
-    const tone = first ? (first.kind === 'raid' ? 'danger' : DEADLINE.has(first.kind) ? 'warn' : '') : '';
-    const w = today ? 'Today' : first ? TRACK_WORD[first.kind] ?? '' : '';
-    const word = w.charAt(0).toUpperCase() + w.slice(1);
+    const on = today ? [] : items.filter((i) => i.day === d).sort((a, b) => WEEK_KINDS.indexOf(a.kind) - WEEK_KINDS.indexOf(b.kind));
+    const first = on[0];
+    const back = on.filter((i) => i.kind === 'back');
+    let tone = '';
+    let word = today ? 'Today' : '';
+    if (first?.kind === 'raid') { tone = 'danger'; word = 'Raid'; }
+    else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `Bills ${money(bill.total)}`; }
+    else if (first?.kind === 'lead-last') { tone = 'warn'; word = `${first.name ?? 'A lead'} walks`; }
+    else if (first?.kind === 'season') { word = 'New season'; }
+    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${back[0].name} back` : `${back.length} back`; }
+    const mark = tone === 'warn' || tone === 'danger' ? '<span aria-hidden="true">◆ </span>' : '';
+    const isBills = first?.kind === 'bills';
+    const w = isBills
+      ? `<button class="dsp-day__w dsp-day__bills" data-action="week-bills" aria-expanded="${V.billsOpen}" aria-label="Bills ${esc(calendar(d).weekday)}: ${esc(money(bill.total))}${short ? ', short' : ''}. Show wages and rent">${mark}${esc(word)}</button>${V.billsOpen ? billsPop(bill, short) : ''}`
+      : `<span class="dsp-day__w">${mark}${esc(word)}</span>`;
     return `<li class="dsp-day ${today ? 'is-today' : ''} ${tone ? `is-${tone}` : ''}" ${today ? 'aria-current="date"' : ''}>
         <span class="dsp-day__d">${esc(calendar(d).weekday)} <span class="dsp-day__n">${d}</span></span>
-        <span class="dsp-day__w">${tone ? '<span aria-hidden="true">◆ </span>' : ''}${esc(word)}</span>
+        ${w}
       </li>`;
   }).join('');
-  const nextText = next ? `Next: ${upcomingWhen(next.day)}, ${upcomingText(next)}` : '';
-  const nextTone = next && (next.kind === 'raid' ? 'danger' : DEADLINE.has(next.kind) ? 'warn' : '');
-  const nextHtml = nextText ? `<p class="dsp-next ${nextTone ? `is-${nextTone}` : ''}">${esc(nextText)}</p>` : '';
-  return { days: `<ol class="dsp-days" aria-label="The week">${cells}</ol>`, next: nextHtml };
+  return { days: `<ol class="dsp-days" aria-label="The week">${cells}</ol>`, next: '' };
+}
+
+/** The bills cell opened: wages, rent, the total, and whether the cash covers it. */
+function billsPop(bill, short) {
+  return `<div class="dsp-billpop" role="note">
+      <p class="dsp-billpop__h">Sunday's bills</p>
+      <p><span>Wages</span><span>${esc(money(bill.wages))}</span></p>
+      <p><span>Rent</span><span>${esc(money(bill.rent))}</span></p>
+      <p class="dsp-billpop__sum"><span>Total</span><span>${esc(money(bill.total))}</span></p>
+      <p class="dsp-billpop__note ${short ? 'is-short' : ''}">${short ? `${esc(money(bill.total - state.cash))} short.` : 'Covered by the cash on hand.'}</p>
+    </div>`;
 }
 
 function weekRow() {
@@ -139,7 +158,7 @@ function urgentCard(msg, alertList) {
       <span class="dsp-urgent__text">
         <span class="dsp-urgent__kick">${WARN_ICON}Urgent · Last day to sign</span>
         <span class="dsp-urgent__title">Sign ${esc(lead.name)}, ${esc(lead.role)}?</span>
-        <span class="dsp-urgent__line">They walk tomorrow. Their page is on Crew › Leads.</span>
+        <span class="dsp-urgent__line">They walk tomorrow. Their page is on Roster › Leads.</span>
       </span>
       <span class="dsp-urgent__more" aria-hidden="true">Answer ›</span>
     </button>`;
@@ -258,6 +277,19 @@ function feed() {
 let feedTimer = null;
 /** Turn the feed's slides every 8 seconds without redrawing the page (classes only), with the radar sweep and the timer line. Stops while paused, while a message is
  *  open (there is no feed then), and for anyone who asks the device for less motion. Called after every render (ui/app.js). */
+/** The open message's box fits the window from where it starts (owner, 2026-11-30: a report scrolls inside its card, not the
+ *  page). CSS caps it at the window under the sticky top; this lowers the cap by whatever sits above it (a banner, the header
+ *  line), measured at the top of the page, so on a short Today the page itself never scrolls. A no-op elsewhere. */
+export function fitReader(rootEl) {
+  const box = rootEl?.querySelector?.('.dispatch .dsp-reader');
+  if (!box || typeof window === 'undefined') return;
+  const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
+  // Only when that still leaves most of the window: on a short screen (a phone on its side) the page scrolls first and the box
+  // sticks under the top bar, at the full height left there.
+  const fits = window.innerHeight - top >= window.innerHeight * 0.6;
+  box.style.setProperty('--reader-top', `${fits ? Math.max(84, Math.round(top)) : 84}px`);
+}
+
 export function mountFeed(rootEl) {
   if (feedTimer) clearInterval(feedTimer);
   feedTimer = null;
@@ -361,7 +393,7 @@ export function renderDispatch() {
           <button class="reader__btn" data-action="msg-step" data-id="1" aria-label="Older message" ${at < 0 || at >= shown.length - 1 ? 'disabled' : ''}>›</button>
           <button class="reader__btn" data-action="msg-close" aria-label="Close message">✕</button>
         </div>
-        <div class="reader__body">${renderMessage(open)}</div>
+        <div class="reader__body" data-msg="${esc(open.id)}">${renderMessage(open)}</div>
       </section>` : '';
   return `
     ${backupBanner()}
@@ -369,7 +401,6 @@ export function renderDispatch() {
       <header class="dsp-head">
         <p class="dsp-head__day"><strong>${esc(longDay(state.day))}</strong> <span class="muted">· Day ${state.day}</span></p>
         ${statusLine()}
-        <div class="dsp-head__next">${weekParts().next}</div>
         <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
       </header>
       ${weekRow()}
