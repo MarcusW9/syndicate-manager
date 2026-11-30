@@ -16,6 +16,7 @@ Generated text waiting to go into `src/data/`. Not imported by the game. Delete 
 - `PROPOSAL-runner-shaping.md`: one menu for shaping a runner (all abilities in one place, stat gates, growth from the work with steering on top); step 1, `core/abilities.js`, built (2026-11-18). Owner's calls open.
 - `RECONCILE-medical-piloting-leadership.md`: how medical, piloting and leadership map onto the build axes and roles, and the six questions for the owner (2026-11-18). A docs pass.
 - `PROPOSAL-medical.md`: medical as the support stat: named wounds, field dressing, triage and neural comedown after jobs, the combat medic, later hall doctors and chrome surgeons (2026-11-07). Owner's calls first. Not built.
+- `PROPOSAL-stat-line.md`: a fuller stat line, 18 stats in five groups, its fights, leaders, back office, save move and build order (2026-11-30). Owner's calls open. Not built.
 - `PROPOSAL-leadership.md`: leadership (visible) and judgment (hidden), the Leader slot on the squad board, and later the executive roles (2026-11-07). Owner's calls first. Not built.
 - `HANDOFF-builds-3iia.md`: the brief for builds slice 3-ii-a (2026-11-16): Ricochet and the Cytotoxic Vector given in data, the synthetic tag, the sims with a built team. Owner's calls first. Not built.
 - `PROPOSAL-combat-builds.md`: the owner's ideation for runner builds: archetypes, build and world axes, an effect library, reactions across the crew, combo fantasies with counters, guardrails (2026-11-16). Feeds `PROPOSAL-swarm-and-special-moves.md` 2.6. Not built.
