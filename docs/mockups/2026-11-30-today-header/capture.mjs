@@ -75,5 +75,20 @@ try {
     await p.close();
     p = await page(vp); await propose(p, true); await p.screenshot({ path: `${out}B-tap-bills${tag}.png`, clip: { x: 0, y: 0, width: vp.width, height: tag ? 520 : 300 } }); await p.close();
   }
+  // C (phone only): no week row on the page; one line says what is coming that costs you, then who's free.
+  {
+    const p = await page({ width: 390, height: 844 }); await propose(p, false);
+    const line = Object.entries(cell).filter(([, c]) => c && c[1] !== 'home').map(([d, c]) => [Number(d), c]);
+    await p.evaluate(([line, day]) => {
+      const wk = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const today = document.querySelector('.dsp-day.is-today .dsp-day__d')?.textContent.trim().split(' ')[0];
+      const at = wk.indexOf(today);
+      const bits = line.map(([d, c]) => `<span style="color:var(--dsp-amber)">◆ ${c[0]} <span style="color:var(--muted)">${wk[(at + d - day) % 7]}</span></span>`).join(' <span class="muted">·</span> ');
+      document.querySelectorAll('.dsp-week').forEach((w) => { w.style.display = 'none'; });
+      const crew = document.querySelector('.dsp-status__crew');
+      crew?.closest('.dsp-status')?.insertAdjacentHTML('beforebegin', `<p class="mk-cline" style="margin:0 0 2px;font-size:0.95rem">${bits}</p>`);
+    }, [line, state.day]);
+    await p.screenshot({ path: `${out}C-line-phone.png`, clip: { x: 0, y: 0, width: 390, height: 420 } }); await p.close();
+  }
   console.log('day', state.day, 'cells', JSON.stringify(cell), 'bill', JSON.stringify(parts));
 } finally { await b.close(); process.kill(-srv.pid); }
