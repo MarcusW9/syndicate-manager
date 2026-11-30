@@ -3556,6 +3556,22 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
   html.desk .nav__btn--save { font-size: 0.62rem; }
   html.desk .main { padding: 16px; }
 }
+/* The rail's fold on a desktop (owner, 2026-11-30, FM's » rail): from 1200px a button at the top of the rail narrows it to the
+   64px icon rail tablets have, and widens it again; kept per device (pref nav-slim). Below 1200px the rail is already set by size. */
+.nav__fold { display: none; }
+@media (min-width: 1200px) and (min-height: 520.1px) {
+  .nav__fold { display: flex; align-items: center; justify-content: flex-end; flex: 0 0 auto; min-height: var(--tap); padding: 0 20px; margin-bottom: 4px; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--muted); font: 600 1.2rem system-ui, sans-serif; cursor: pointer; }
+  .nav__fold:hover, .nav__fold:focus-visible { color: var(--text); }
+  html.nav-slim .nav__fold { justify-content: center; padding: 0; }
+  html.nav-slim #app { grid-template-columns: 64px 1fr; }
+  html.nav-slim .nav__btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; min-height: 56px; text-align: center; letter-spacing: 0.04em; font-size: 0.62rem; }
+  html.nav-slim .nav__ico { display: block; line-height: 0; }
+  html.nav-slim .nav__ico .icon { width: 24px; height: 24px; }
+  html.nav-slim .nav__btn.is-active::before { content: none; }
+  html.nav-slim .nav__btn.is-active { box-shadow: inset 3px 0 0 var(--accent); }
+  html.nav-slim .nav__btn .pill { position: absolute; top: 4px; right: 6px; padding: 0 4px; min-width: 16px; font-size: 0.6rem; line-height: 1.5; }
+  html.nav-slim .nav__btn--save { font-size: 0.62rem; }
+}
 .deskcrew h2, .desknews h2 { margin-top: 0; }
 /* On the desk Joss's alerts read as sentences, not the shouted capitals of the classic inbox (the owner's screenshot, 2026-11-24). */
 .desk .alert { text-transform: none; letter-spacing: 0; font-size: 0.95rem; }

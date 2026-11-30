@@ -148,3 +148,15 @@ test('Updates: rows carry a first line; All news is a filterable view in place o
   app.click('desk-news-all');
   assert.match(app.html(), /class="dfeed/, 'Back brings the feed back');
 });
+
+// Owner, 2026-11-30: "a toggle to expand the icons on the left for desktop size". The rail's fold is a device preference, drawn
+// as html.nav-slim (CSS narrows the rail to icons from 1200px); the button says which way it goes.
+test('the rail folds to icons and back, kept on the device', async () => {
+  const app = await boot({ state: quiet() });
+  assert.match(app.html(), /data-action="nav-fold" aria-pressed="false" aria-label="Narrow the sidebar to icons"/);
+  app.click('nav-fold');
+  assert.equal(localStorage.getItem('syndicate-pref-nav-slim'), '1', 'kept on the device');
+  assert.match(app.html(), /aria-label="Widen the sidebar"/);
+  app.click('nav-fold');
+  assert.match(app.html(), /aria-label="Narrow the sidebar to icons"/, 'and back');
+});

@@ -137,6 +137,8 @@ export function render() {
   // Today's layout (2026-11-24): the desk unless the classic inbox is picked in Save › Look. The desk also slims the rail on tablets.
   document.documentElement?.classList.toggle('desk', deskOn());
   document.documentElement?.classList.toggle('dispatch', dispatchOn());
+  // The rail's width on a desktop (owner, 2026-11-30: "a toggle to expand the icons on the left"): a device preference; CSS only acts on it from 1200px.
+  document.documentElement?.classList.toggle('nav-slim', getPref('nav-slim'));
   // A running job's watch screen updates in place, so its animations and timer carry on (ui/watch.js).
   const am = state.activeMission;
   // ...unless saving has just started or stopped failing: then the whole page is drawn, so the banner shows or goes.
@@ -180,6 +182,7 @@ export function render() {
     </header>
 
     <nav class="nav" aria-label="Main">
+      <button class="nav__fold" data-action="nav-fold" aria-pressed="${!!getPref('nav-slim')}" aria-label="${getPref('nav-slim') ? 'Widen the sidebar' : 'Narrow the sidebar to icons'}"><span aria-hidden="true">${getPref('nav-slim') ? '»' : '«'}</span></button>
       ${navButton('inbox', 'Today', badges.inbox)}
       ${navButton('city', 'City')}
       ${navButton('tong', 'Tong')}
