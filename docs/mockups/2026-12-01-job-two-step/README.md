@@ -46,6 +46,11 @@ Send them / Watch live, Call me in, On their own, the chance of losing someone);
 full size again; what they'll meet on the right. Fits 1440x760 and 1440x900; at 1280x720 the left column scrolls inside itself for
 its last line (the chance of losing someone).
 
+**Round 4 (owner: "close is there any wiggle room to compact this side to fit it in").** The same `5-setup-roomy-*` shots: "1 to try"
+moves beside the risk (right of MID RISK) instead of under its note, everywhere; under 1400px wide the CH.02 label goes (the red frame
+says it), the approach rows are 34px with slightly smaller chips so Loud's three stay on one line, and the gaps are tighter. The left
+column now fits whole at 1280x720, the chance of losing someone included. Send them / Watch live keep their 44px.
+
 Open questions: whether Joss's plan should also show "1 to try" (the planner's one-change suggestions) or leave those to the
 setup; whether the briefing should open on the setup for a job you have already changed by hand.
 Regenerate: `node docs/mockups/2026-12-01-job-two-step/capture.mjs`

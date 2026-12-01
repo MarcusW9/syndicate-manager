@@ -272,6 +272,22 @@ const CSS4 = `
 .mk-r3 .mk-scol--ap .qorders__chips { gap: 0; border: 1px solid #2c2a30; border-right: 0; }
 .mk-r3 .mk-scol--ap .qchip.is-on { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.06); }
 .mk-r3 .mk-scol--ap .qchip.is-on::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--dsp-teal); }
+/* Round 4: the left column compacted (owner: "close is there any wiggle room to compact this side to fit it in") */
+.mk-r3 .mk-scol--ap .planbar__read { position: relative; }
+.mk-r3 .mk-scol--ap .planbar__why--more b { position: absolute; top: 2px; right: 0; font-size: 0.85rem; } /* 1 to try beside the risk, not under it */
+.mk-r3 .mk-scol--ap .planbar__why--more { display: block; padding: 0; }
+@media (max-width: 1399px) {
+  .mk-r3 .mk-scol--ap .mk-callframe .mk-bar-h { display: none !important; } /* the red frame already says it */
+  .mk-r3 .mk-ap--row { min-height: 34px; padding: 3px 8px; gap: 8px; } .mk-r3 .mk-apgrid--rows { gap: 4px; }
+  .mk-r3 .mk-ap--row strong { font-size: 0.85rem; letter-spacing: 0.08em; }
+  .mk-r3 .mk-ap--row .mk-ap__fx { flex-wrap: nowrap; gap: 3px; }
+  .mk-r3 .mk-ap--row .mk-fx { font-size: 0.58rem; letter-spacing: 0.05em; padding: 1px 4px; gap: 3px; } .mk-r3 .mk-ap--row .mk-fx svg { width: 10px; height: 10px; }
+  .mk-r3 .plangrid__approach { padding-bottom: 10px; }
+  .mk-r3 .mk-scol--ap { gap: 10px; }
+  .mk-r3 .mk-scol--ap .planbar { gap: 5px; }
+  .mk-r3 .mk-scol--ap .qorders { gap: 3px; } .mk-r3 .mk-scol--ap .qorders__row { gap: 2px; }
+  .mk-r3 .mk-scol--ap .mk-loss { margin-top: 0; font-size: 0.72rem; }
+}
 @media (max-width: 1399px) { .mk-r3 .mk-scol--ap .plangrid__approach h2 { min-height: 34px; margin-bottom: 6px; } .mk-r3 .mk-scol--ap .mk-callframe .dsp-frame__card { padding: 8px 12px 10px; } .mk-r3 .mk-scol--ap .planbar { gap: 6px; } .mk-r3 .mk-scol--ap .planbar__go .btn { font-size: 0.85rem; letter-spacing: 0.1em; white-space: nowrap; padding: 0 10px; } .mk-r3 .mk-scol--ap .qchip { font-size: 0.72rem; } .mk-r3 .mk-ap--row { padding: 4px 8px; } }
 .mk-r3 .mk-scol--ap .planbar__why, .mk-r3 .mk-scol--ap .planbar__line { display: block; overflow: visible; -webkit-line-clamp: unset; }
 .mk-apgrid--rows { grid-template-columns: minmax(0, 1fr); gap: 6px; }
