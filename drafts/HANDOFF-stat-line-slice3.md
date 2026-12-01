@@ -5,8 +5,8 @@ Written 2026-12-01, after slice 2 shipped (#277, save v95) and the hack-death tu
 `drafts/PROPOSAL-stats.md` section 5 (Overwatch and the command chair). Older leadership thinking: `drafts/PROPOSAL-leadership.md`
 (written before the stat line: its save numbers and "van gets half" are out of date) and `drafts/RECONCILE-medical-piloting-leadership.md`.
 
-**Do first, as slice 2 did:** get the owner's calls for the open questions below, record them as a "Slice 3 calls" block in
-`drafts/PROPOSAL-stats.md` and a row at the top of the newest `docs/design/` file, and take the sims on `main` before building.
+**The owner's calls are in** (2026-12-01): `drafts/PROPOSAL-stats.md` section 12 and the design-log row of that date, summarised below.
+**Do first:** take the sims on `main` before building, and mock up the board's Leader slot and any new fight look before writing them.
 
 ## What slice 3 is
 
@@ -46,21 +46,26 @@ Written 2026-12-01, after slice 2 shipped (#277, save v95) and the hack-death tu
 - **The telegraph already shows every enemy threat each round** (`fight.js telegraph`), so "sees more of the enemy's plans" has to mean
   something new: next round's draw, earlier, or the arrivals and waves still to come (`b.recipe`, the pressure clock).
 
-## Owner's calls needed before building
+## The owner's calls (2026-12-01; the full wording is in `PROPOSAL-stats.md` section 12)
 
-1. **What a leader does, by kind, with numbers.** Inside: how much steadying, and on what (a Nerve bonus to the crew in fights? the
-   steady hand on crisis rolls? morale loss halved?). Chair: what "directing" is in a hands-off fight and in a watched one (the player
-   already gives orders each round), and what "sees more" shows.
-2. **Calls taken before calling you** (`PROPOSAL-leadership.md`: 1 at leadership 10, 2 at 14, 3 at 18) replacing the fame rule, or keep
-   fame as a gate too (call 5 there: only Respected or better takes risky calls)?
-3. **Two leaders:** allowed together? A bond needed, or crossed orders otherwise?
-4. **The chair's risk:** what cuts the directing (a jam card? the van hit?). Engine 2 has no attack on the van today.
-5. **The deck as an overwatch kit:** what its overwatch does (jam, a stun, take a turret, cameras: `PROPOSAL-stats.md` Hacking), uses, neural
-   load per action (the drone's is +10).
-6. **Growth:** leadership and judgement grow from the record (jobs led, crewmates brought home, hard calls that held; owner 2026-11-11),
-   barely decline with age. Which counters, and how fast (`PROPOSAL-leadership.md`: about +1 a season for someone who leads every week)?
-7. **Wages:** still the old eight (`core/pricing.js marketWage`); role-weighted wages are a separate step. Does leadership count now?
-8. **Does Teamwork land here** (shielding one teammate better, lending a hand) or wait for the job beats (slice 4)?
+1. **Inside leader:** the steady hand; +1 crew Nerve in fights while they stand (+2 at Leadership 16+); morale loss halved and faster
+   recovery for crew who worked under them; settles call-ins.
+2. **Chair leader:** sees arrivals and waves before they come (and, with high Awareness, next round's first enemy move a round early);
+   re-orders one runner to cover an unanswered shot once a fight (twice at 16+), a free extra order change in a watched fight; hacks with the
+   deck. Not the chair answering fight call-ins.
+3. **Calls taken by Leadership:** 1 at 10, 2 at 14, 3 at 18; the fame rule (`core/lead.js LEAD_FAME`) retires.
+4. **Two leaders allowed, no bond.**
+5. **The chair's risk:** an enemy radio call that gets through unjammed cuts its link for that round.
+6. **The deck kit:** jam and blind (cancel a radio call, or loop cameras so one enemy's shot is at a penalty), and **autonomous enemies
+   (turrets, robots, drones) can be disabled or taken over.** Only drones exist as enemies today (`data/fights.js ENEMIES`; the hall's
+   turret is ours), so taking over starts with drones.
+7. **Growth from the record** (jobs led, crewmates brought home, clean jobs led; hard calls that held), about +1 a season leading weekly,
+   a quarter of the usual decline with age.
+8. **Wages unchanged; Teamwork waits** for slice 4.
+
+**To confirm while building** (Claude's reading): calls are taken by the inside leader only, so a chair-only crew takes none; how long a
+taken-over drone fights for the crew; the deck's uses and neural load (mockup and sim); the numbers behind "half the morale loss" and
+"recover faster".
 
 ## Where it lives (suggested)
 

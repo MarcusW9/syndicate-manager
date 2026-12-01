@@ -239,3 +239,32 @@ Asked during the build (owner, 2026-12-01):
 
 How it was built is in `docs/BATTLES.md` ("Close combat and the physical stats") and the before/after numbers in
 `docs/sims/stat-line-slice2-2026-12-01.md`.
+
+## 12. Slice 3 calls (owner, 2026-12-01): the Leader slot and the chair
+
+Asked in the session that wrote `drafts/HANDOFF-stat-line-slice3.md` (the handoff has where each lives in the code):
+
+1. **Leading from inside** (the leader goes in and can be shot) has all four effects, small and tuned by sim:
+   - **the steady hand** (the 2026-11-07 call): once a job (twice at Leadership 16+), a crewmate's job roll that misses by 1-2 holds;
+   - **crew Nerve in fights:** while the leader stands, the rest of the crew get +1 Nerve (+2 at Leadership 16+), shown in the plan's odds;
+   - **morale holds:** crew who worked under them lose half as much morale when a job goes badly and recover faster (the first thing to read morale);
+   - **settles call-ins** (call 3).
+2. **Leading from the chair** (safe in the van or a stairwell with a deck):
+   - **sees what's coming:** arrivals and waves shown before they come (which round, how many), and with high Awareness next round's first enemy move a round early;
+   - **re-orders a runner:** once a fight (twice at Leadership 16+), when an unwatched crew's orders leave a shot unanswered, the chair switches one runner to cover it; in a watched fight, a free extra order change;
+   - **hacks from the chair:** the chair carries the cyberdeck as an overwatch kit rolling Hacking (call 6).
+   - Not taken: the chair answering fight call-ins by Judgement.
+3. **Calls taken by Leadership:** the leader takes hard calls before calling you in, 1 at Leadership 10, 2 at 14, 3 at 18. Fame no longer
+   matters (it retires `core/lead.js`'s Respected-or-better rule); no leader in the slot, no calls taken.
+4. **Two leaders allowed, no bond:** one inside and one in the chair; their effects are different kinds and simply add.
+5. **The chair's risk:** any round an enemy radio call (backup or alarm) gets through unjammed, the chair loses its link: no directing that
+   round. A runner who jams protects the chair too.
+6. **The cyberdeck kit:** jam and blind (cancel an enemy radio call, or loop the cameras so one enemy's shot is at a penalty), and **autonomous
+   enemies (turrets, robots, drones) can be disabled or taken over** (owner's own answer). Uses and neural load to set by mockup and sim.
+7. **Growth from the record:** Leadership from jobs led, crewmates brought home and clean jobs led; Judgement from hard calls that held. About
+   +1 a season for someone who leads every week; decline with age a quarter of the other stats'.
+8. **Wages unchanged** (role-weighted wages are their own step); **Teamwork waits** for slice 4 (job beats).
+
+Still to settle while building (Claude's reading, to confirm): calls are taken by the inside leader (the chair's effects don't include
+call-ins), so a chair-only crew takes none; the game has drones as enemies but no enemy turrets or robots yet, so "taken over" starts with
+drones (and any turret or robot kind added later); how long a taken-over drone fights for the crew.
