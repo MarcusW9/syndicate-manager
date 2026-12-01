@@ -17,6 +17,7 @@ import { templateById, jobView } from '../../src/core/jobs.js';
 import { availability, effectiveStat } from '../../src/core/crew.js';
 import { jossPicks } from '../../src/core/squad.js';
 import { sendOff } from '../../src/core/autorun.js';
+import { pickLeaders } from '../../src/core/lead.js';
 import { makeRng, hash } from '../../src/core/rng.js';
 import { sideTaskById } from '../../src/core/sidetasks.js';
 import { autoFounders, playMission, carefulPolicy } from '../../tests/play.js';
@@ -171,7 +172,9 @@ function picks(s, job, approach, { alwaysWheels = false } = {}) {
     wheels = driver?.id ?? null;
   }
   const standby = p.standby && p.standby !== wheels ? p.standby : null;
-  return { crew: p.crew, opts: { overwatch: p.overwatch ? { id: p.overwatch, kit: p.kit } : null, wheels, standby } };
+  // The leaders (slice 3): Joss names the best inside, and the chair if overwatch carries a cyberdeck (core/lead.js pickLeaders).
+  const led = pickLeaders(free, p.crew, p.overwatch ? { id: p.overwatch, kit: p.kit } : null);
+  return { crew: p.crew, opts: { overwatch: p.overwatch ? { id: p.overwatch, kit: p.kit } : null, wheels, standby, leader: led.inside, chair: led.chair } };
 }
 
 /**

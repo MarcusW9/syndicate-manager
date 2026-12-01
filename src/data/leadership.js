@@ -8,8 +8,9 @@
 export const LEAD = {
   // Inside: hard calls taken before calling you in (core/autorun.js leadTakes), by Leadership. Replaces the fame rule (core/lead.js crewLead).
   calls: [[18, 3], [14, 2], [10, 1], [0, 0]],
-  // Inside: the steady hand. A crewmate's job roll that misses by at most steadyBy holds; this many times a job.
-  steady: [[16, 2], [0, 1]],
+  // Inside: the steady hand. A crewmate's job roll that misses by at most steadyBy holds; this many times a job. From Leadership 10, the
+  // first call's bar (owner, 2026-12-01: at any Leadership it lifted week-52 cash 14% with Joss's leader on every job; from 10, -4%).
+  steady: [[16, 2], [10, 1], [0, 0]],
   steadyBy: 2,
   // Inside: Nerve for the rest of the crew in an engine-2 fight while the leader stands (core/fight.js dodgeOf).
   nerve: [[16, 2], [0, 1]],

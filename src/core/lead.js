@@ -78,10 +78,11 @@ export function leaderRead(ops, { inside = null, chair = null } = {}) {
   if (i) {
     const calls = callsFor(i); const st = steadiesFor(i); const nv = nerveFor(i);
     out.push({ at: 'inside', id: i.id, handle: i.handle, leadership: lv(i), lines: [
-      `steadies ${st === 1 ? 'one near-miss' : `${st} near-misses`} on the job`,
       `the crew +${nv} Nerve in fights while ${i.handle} stands`,
       'morale holds',
-      calls ? `takes ${calls} hard ${calls === 1 ? 'call' : 'calls'} before calling you` : 'takes no hard calls yet (Leadership 10)',
+      // The steady hand and the calls both start at Leadership 10 (owner, 2026-12-01).
+      ...(st ? [`steadies ${st === 1 ? 'one near-miss' : `${st} near-misses`} on the job`] : []),
+      calls ? `takes ${calls} hard ${calls === 1 ? 'call' : 'calls'} before calling you` : 'from Leadership 10: steadies a near-miss and takes a hard call',
     ] });
   }
   const c = byId(chair);

@@ -40,7 +40,7 @@ function draw(b, threats) {
 test('the tables: calls 1 at 10, 2 at 14, 3 at 18; steady hand, Nerve and re-orders 2 from 16; the chair peeks from Awareness 14', () => {
   const at = (v, a = 0) => ({ stats: { leadership: v, awareness: a } });
   assert.deepEqual([6, 10, 13, 14, 17, 18].map((v) => callsFor(at(v))), [0, 1, 1, 2, 2, 3]);
-  assert.deepEqual([10, 15, 16].map((v) => steadiesFor(at(v))), [1, 1, 2]);
+  assert.deepEqual([9, 10, 15, 16].map((v) => steadiesFor(at(v))), [0, 1, 1, 2], 'the steady hand from Leadership 10 (owner, 2026-12-01)');
   assert.deepEqual([10, 15, 16].map((v) => nerveFor(at(v))), [1, 1, 2]);
   assert.deepEqual([10, 15, 16].map((v) => reordersFor(at(v))), [1, 1, 2]);
   assert.equal(chairPeeks(at(10, 13)), false);
