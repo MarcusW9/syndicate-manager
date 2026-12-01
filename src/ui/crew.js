@@ -63,6 +63,7 @@ function stripExplain(op, k, main) {
   const bonus = traitMods(op)[k] ?? 0;
   const what = k === main ? `Their main stat, as ${asRole(op.role)}: it decides most of what they do on a job.` : `One of their two best after ${statName(main)}.`;
   return `<div class="statexplain" id="statexplain-${esc(op.id)}" role="status">
+    <button class="statexplain__x" data-action="stat-tip" data-id="${esc(`${op.id}|${k}`)}" aria-label="Close ${esc(statName(k))}">✕</button>
     <p><strong>${esc(statName(k).toUpperCase())} ${v}</strong> · ${change}</p>
     <p class="muted small">${what}${bonus ? ` Includes ${signed(bonus)} from traits.` : ''}${n < 0 ? ' Age takes a little each season past 40.' : ''} ${last ? ' A new season has just begun: until they change this season, the strip shows last season\'s, in grey.' : ''} Their page has every stat.</p>
   </div>`;
@@ -73,7 +74,7 @@ function stripExplain(op, k, main) {
  * two highest others, each with this season's net change. Replaced the one-liner and the "▲ every
  * gain" marker, which wrapped as runners grew. The full picture is on the runner's page.
  * Each box is a button (2026-11-24, owner): a tap opens a line under the strip saying what it shows
- * (`stripExplain`, `V.statTip`); tap it again to close.
+ * (`stripExplain`, `V.statTip`); tap it again, or the line's ✕ (2026-12-01, owner), to close.
  */
 function statStrip(op) {
   const main = primaryStat(op);
