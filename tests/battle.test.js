@@ -65,7 +65,9 @@ test('every danger incident names its guards; only danger incidents start fights
 test('gear in a fight: weapons do damage, armour soaks it flat, a hit that lands always does at least 1', () => {
   const s = createNewGame({ seed: 3, startCrew: 'fresh' });
   const op = s.crew[0];
-  assert.deepEqual(weaponOf(op), { ...BATTLE.unarmed, pierce: 0 }, 'guns are standard: a street piece (it pierces nothing)');
+  // Owner, 2026-12-01 (the stat line's slice 2): nothing in the weapon slot is bare hands, a close weapon as hard as the street piece was.
+  assert.deepEqual(weaponOf(op), { ...BATTLE.bareHands, pierce: 0, bareHands: true }, 'no gun: bare hands (it pierces nothing); engine 2 fights with them only when Close combat beats Shooting');
+  assert.equal(BATTLE.bareHands.damage, BATTLE.unarmed.damage);
   assert.equal(armourOf(op).value, 0);
   arm(s, op.id, 'pistol', 'vest');
   assert.equal(weaponOf(op).damage, 3);

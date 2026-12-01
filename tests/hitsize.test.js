@@ -59,7 +59,7 @@ test('the planning read counts a big hit as more than one: a damage-6 runner alo
   const acts = (hit) => {
     const c = structuredClone(b);
     c.enemies = c.enemies.slice(0, 1).map((e) => ({ ...e, hp: 10, max: 10, absorb: 1, out: false, fled: false }));
-    for (const r of c.runners) r.hit = hit;
+    for (const r of c.runners) { r.hit = hit; r.melee = false; } // shooters: this is about planned shots (no gun has meant bare hands since 2026-12-01)
     for (const r of c.runners) c.orders[r.id] = { ...(c.orders[r.id] ?? {}), duty: 'attack', target: null, stance: 'normal' };
     return F.resolveOrders(c).actions.filter((a) => a.kind === 'attack').length;
   };

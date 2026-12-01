@@ -1193,6 +1193,20 @@ function migrate(state) {
     }
     state.version = 94;
   }
+  if (state.version === 94) {
+    // v95: fights read the new stats (drafts/PROPOSAL-stats.md section 11; DESIGN.md 2026-12-01). An engine-2 fight in progress was
+    // built without them and plays on as it began: its runners shoot (no close weapon, nobody close), no trait adds to an attack, and
+    // a shot reads Nerve alone (their stats carry no Agility: core/fight.js dodgeOf). The Counter is a new move nobody holds yet; a
+    // runner's `background` (a Cloud Stair monk) is new and optional, and nobody already in a save has one.
+    const b = state.activeMission?.battle;
+    if (b?.engine === 2) {
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h.runner)]) {
+        if (!r) continue;
+        r.melee ??= false; r.close ??= null; r.closeRoll ??= 0; r.closeHit ??= r.hit ?? FIGHT.hit; r.fuse ??= 0; r.corner ??= 0;
+      }
+    }
+    state.version = 95;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -19,6 +19,7 @@ function fight(payload, foes = [foe(1), foe(2), foe(3)], { mate = null } = {}) {
   const crew = createNewGame({ seed: 1 }).crew.filter((o) => o.id === 'jax' || (mate && o.id === 'wing'));
   for (const o of crew) { o.stats.combat = 30; o.build = o.id === 'jax' ? { move: null, payload } : mate ? { move: null, payload: mate } : null; }
   const b = F.buildFight({ type: 'holdYard', diff: 10, threat: 3, site: 'docks', crew, approach: 'loud', risk: 'steady' }, makeRng(3));
+  for (const r of b.runners) Object.assign(r, { melee: false, hit: F.hitOf(2) }); // a shooter: no gun has meant bare hands since 2026-12-01, and these are about hits
   b.enemies = foes;
   b.hiredTotal = {};
   F.setOrder(b, 'jax', { duty: 'attack', target: 1, fallback: null });

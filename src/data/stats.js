@@ -7,7 +7,7 @@
 export const STAT_INFO = {
   combat: { label: 'Shooting', short: 'SHO', group: 'weapons' },
   closeCombat: { label: 'Close combat', short: 'CQC', group: 'weapons' },
-  marksmanship: { label: 'Marksmanship', short: 'MRK', group: 'weapons' },
+  marksmanship: { label: 'Marksmanship', short: 'MRK', group: 'weapons', soft: 'Marks\u00admanship' }, // soft: where a narrow tile may break the word (2026-12-01)
   tech: { label: 'Hacking', short: 'HAK', group: 'tech' },
   demolitions: { label: 'Demolitions', short: 'DEM', group: 'tech' },
   piloting: { label: 'Piloting', short: 'PIL', group: 'tech' },
@@ -47,5 +47,7 @@ export const JUDGEMENT_WORDS = [
 
 /** "Shooting" for `combat`; any key without an entry reads as itself, capitalised. */
 export const statLabel = (k) => STAT_INFO[k]?.label ?? (k ? k[0].toUpperCase() + k.slice(1) : '');
+/** The label with its soft hyphen, for a tile narrow enough to wrap it (the Detail view at phone width). */
+export const statSoftLabel = (k) => STAT_INFO[k]?.soft ?? statLabel(k);
 export const statShort = (k) => STAT_INFO[k]?.short ?? String(k).slice(0, 3).toUpperCase();
 export const judgementWord = (v) => JUDGEMENT_WORDS.find(([min]) => (v ?? 0) >= min)[1];

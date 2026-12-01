@@ -12,11 +12,13 @@
 // `pieces`, each { when, if?, who, what }, using only the words below, and never names another piece. core/fight.js runs every piece
 // listening for a trigger when it fires (`piecesOn`), in a fixed order (the move's, then the payload's). Words so far:
 //   when  'onAttack' (the runner's attack is chosen: a move's chance to fire), 'onHit' (a runner's attack lands past the plate and
-//         leaves the target up), 'onKill' (an enemy goes down: to the runner's attack or bounce, or, for a status already on it, to anything)
+//         leaves the target up), 'onKill' (an enemy goes down: to the runner's attack or bounce, or, for a status already on it, to anything),
+//         'onMissed' (an enemy shot at the runner misses; 2026-12-01, the Counter)
 //   if    { enemiesUp: n } (at least n enemies up)
 //   who   'target' (the enemy the trigger was about), 'nextInGroup' (the first other enemy of its group that is up, without the status
-//         and not immune to it), 'nearest' (up to the move's `reach` enemies, in the rules' order)
-//   what  'burst' (one attack on each of the who), { apply: status } (put a status on), { spread: status } (copy it to the who)
+//         and not immune to it), 'nearest' (up to the move's `reach` enemies, in the rules' order), 'shooter' (the enemy whose shot missed)
+//   what  'burst' (one attack on each of the who), { apply: status } (put a status on), { spread: status } (copy it to the who),
+//         'strike' (one close attack on the who, Agility added to its hit: the Counter)
 // Statuses: 'infected' (its numbers are the payload's `dot`; it ticks at the round's end, core/fight.js ticksDue); from part B (2026-11-19)
 // 'burning', 'marked', 'exposed' and 'shaken' (core/fight.js VOCAB says what each does), with 'onCrack' and the `if` word 'targetHas'. A status a body
 // carries brings its payload's onKill pieces with it, so it can jump whoever drops its host. The engine's guardrails: a status never
@@ -30,13 +32,26 @@
 //   look: how the stage draws it (data/fightLooks.js SPECIAL_MOVES).
 //   Earning (slice 3-ii-b): slot 'move'; needs: base stats (before gear and traits) a runner needs before Joss can offer it; desc and offer
 //   are draft wording, the owner's to write (drafts/writing-tasks.md).
+//   gun: the move fires only for a runner carrying a gun (a sidearm or a rifle); a bare-handed runner keeps it for when they pick one
+//   up (owner, 2026-12-01: "Ricochet needs a gun").
 export const MOVES = {
   ricochet: {
-    id: 'ricochet', name: 'Ricochet', reach: 3, uses: 1, look: 'ricochet',
+    id: 'ricochet', name: 'Ricochet', reach: 3, uses: 1, look: 'ricochet', gun: true,
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'nearest', what: 'burst' }],
     slot: 'move', needs: { combat: 10 },
-    desc: 'Once per fight, automatically fires when at least two enemies are standing: one round ricochets through up to three targets.',
+    desc: 'Once per fight, with a gun, automatically fires when at least two enemies are standing: one round ricochets through up to three targets.',
     offer: '{op} has the eye for Ricochet: one round through several targets. We could make something of that.',
+  },
+  // Counter (2026-12-01, the stat line's slice 2; owner's call 4): Agility's move. When an enemy shot at its carrier misses (the trigger
+  // `onMissed`), they close on the shooter and strike (`strike`): a close attack, rolled on Close combat, ignoring cover, with Strength
+  // and, for this strike, Agility behind it (FIGHT.close's units: core/fight.js bodyHp). It leaves them close to the shooter's group.
+  // Any weapon: a runner with a gun strikes with the butt of it. Name and wording are drafts (drafts/writing-tasks.md).
+  counter: {
+    id: 'counter', name: 'Counter', uses: 1, look: 'slash',
+    pieces: [{ when: 'onMissed', who: 'shooter', what: 'strike' }],
+    slot: 'move', needs: { agility: 10 },
+    desc: 'Once per fight, when an enemy shot misses them, they close on the shooter and strike back with close combat. Agility adds to the blow, like Strength.',
+    offer: '{op} is never where the shot lands. With Counter, they would be on the shooter before the next one.',
   },
 };
 

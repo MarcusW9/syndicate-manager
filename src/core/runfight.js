@@ -66,13 +66,25 @@ export const fightView = (b) => (b?.engine === 2 ? fightSnapshot(b) : b);
 export const enemiesLeft = (b) => (b.engine === 2 ? Fight.enemiesUp(b).length : b.guards.filter((g) => !g.out).length);
 
 // Which stat a line grows, as a runner's incident does (core/runbattle.js).
-const GROWS = { attack: 'combat', jam: 'tech', stabilise: 'medical', patch: 'medical', board: 'cool', carry: 'cool' };
+// Since 2026-12-01 (the stat line's slice 2) a line can name its own stat (`stat`: an attack's Shooting or Close combat); a close blow that lands
+// grows Strength too, a shot that misses a runner grows their Agility, and closing in or making for the van grows Speed (`GROWS_NO_ROLL`: no roll).
+const GROWS = { attack: 'combat', jam: 'tech', stabilise: 'medical', patch: 'medical' };
+const GROWS_NO_ROLL = { close: 'speed', board: 'speed', carry: 'speed' };
+/** [[opId, stat]] a round's line teaches, at XP.incident each. */
+export function growsOf(l) {
+  if (l.actor && GROWS_NO_ROLL[l.kind]) return [[l.actor, GROWS_NO_ROLL[l.kind]]];
+  if (l.kind === 'shot' && l.key === 'shotMiss' && l.targetId) return [[l.targetId, 'agility']];
+  if (!l.actor || !GROWS[l.kind] || !l.roll) return [];
+  const out = [[l.actor, l.stat ?? GROWS[l.kind]]];
+  if (l.close && l.success) out.push([l.actor, 'strength']);
+  return out;
+}
 // A line's kind as the plan's animation knows it; everything else is a note it ignores.
 const CUE = { attack: 'shoot', shot: 'guard', overwatch: 'overwatch', stabilise: 'stabilise', patch: 'patch', turret: 'turret' };
 // Only what the feed, the plan and the report read, so a year of saved reports stays small.
 export const feedLine = (l) => ({
   kind: CUE[l.kind] ?? 'note', rule: l.kind, key: l.key ?? null, slots: l.slots ?? {}, text: l.text, actor: l.actor ? { id: l.actor, handle: l.actor } : null, guard: l.enemy ?? null, targetId: l.targetId ?? (typeof l.target === 'string' ? l.target : null),
-  ...(l.burst ? { burst: true } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.at ? { at: l.at } : {}),
+  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.at ? { at: l.at } : {}),
   success: l.success ?? null, damage: Fight.hpUnits(l.damage ?? 0), heal: Fight.hpUnits(l.heal ?? 0), ...(l.damage > 0 ? { hpDamage: l.damage } : {}), ...(l.heal > 0 ? { hpHeal: l.heal } : {}), ...(l.left != null ? { hpLeft: Math.max(0, l.left) } : {}), ...(l.strong ? { strong: true } : {}), kit: l.kit ?? null, dropped: !!l.dropped, ...(l.left != null && l.max ? { left: Fight.hpUnits(l.left), max: Fight.hpUnits(l.max) } : {}), ...(l.roll ? { die: l.roll.die, need: l.roll.need, value: l.roll.value } : {}),
   ...(l.order ? { order: l.order, from: l.from } : {}),
 });
@@ -109,7 +121,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
   }, rng);
   // A passed roll on a loud run's first guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.
-  if (ambush) { b.ambush = true; if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
+  if (ambush) { b.ambush = true; Fight.startClose(b); if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
   b.auto = false;
   b.startLines = [];
   b.spots = fightStage(tpl.district, am, zone, able.length);
@@ -184,7 +196,7 @@ function playOn(state, am, rng) {
     am.untreated = am.untreated.filter((id) => id !== x.id);
     setInjury(opById(state, x.id), 'serious');
   }
-  for (const l of lines) if (l.actor && GROWS[l.kind] && l.roll) grow(state, am, opById(state, l.actor), GROWS[l.kind], XP.incident);
+  for (const l of lines) for (const [id, stat] of growsOf(l)) { const op = opById(state, id); if (op) grow(state, am, op, stat, XP.incident); }
   const up = enemiesLeft(b);
   const text = `Round ${b.round}: ${up ? `${up} still up` : 'nobody left shooting'}.`;
   // The director tells the round (core/director.js): it reads the round and changes no rule. Its beats point at the event's lines by index.

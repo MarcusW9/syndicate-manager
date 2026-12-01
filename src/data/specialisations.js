@@ -11,7 +11,8 @@
 
 export const SPECIALISATIONS = {
   marksman: {
-    name: 'Marksman', kit: 'rifle', needs: { combat: 10, cool: 8 }, jobs: 3,
+    // Marksmanship 10 since 2026-12-01 (owner; was combat, Shooting, 10): rifle overwatch rolls Marksmanship now. A Marksman already learned stays.
+    name: 'Marksman', kit: 'rifle', needs: { marksmanship: 10, cool: 8 }, jobs: 3,
     effect: { uses: 1, bonus: 1, heatOnHit: true },
     desc: 'On overwatch with a rifle: one more shot, +1 to hit, and a miss costs no heat.',
     offer: '{op} has the eye for it now. Three jobs behind a scope and they don\'t rush the shot. I can get them proper time on a range: they\'d come back a Marksman.',

@@ -63,8 +63,9 @@ export function guardPosts(am) {
 export const maxHp = (op) => BATTLE.hp + Math.floor((op.stats.cool ?? 0) / BATTLE.hpPerCool);
 
 /**
- * What they shoot with: { name, damage, pierce }. Their best sidearm by its own strengths (a bag can
- * hold two; save v45), else any carried weapon with damage; nothing means a street piece.
+ * What they fight with: { name, damage, pierce, close? }. Their best sidearm by its own strengths (a bag can
+ * hold two; save v45), else any carried weapon with damage; a weapon slot with nothing that hits (a rifle) means a
+ * street piece, and nothing at all means bare hands (close: true; engine 2 rolls Close combat for it, 2026-12-01).
  */
 export function weaponOf(op) {
   const guns = carried(op).filter((i) => GEAR[i.type]?.slot === 'weapon');
@@ -73,7 +74,11 @@ export function weaponOf(op) {
   const perk = { damage: perkSum(counted(op), 'damage'), pierce: perkSum(counted(op), 'pierce') }; // gear perks (data/gearPerks.js)
   if (s) return { name: itemTitle(item), damage: s.damage + perk.damage, pierce: s.pierce + perk.pierce };
   const dmg = item && GEAR[item.type]?.damage;
-  return dmg ? { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: perk.pierce } : { ...BATTLE.unarmed, damage: BATTLE.unarmed.damage + perk.damage, pierce: perk.pierce };
+  // A weapon item marked `close` (data/gear.js: fist weapons, when they come) is a close weapon like bare hands; none exists yet.
+  if (dmg) return { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: perk.pierce, ...(GEAR[item.type].close ? { close: true } : {}) };
+  // Nothing in the weapon slot: bare hands (data/battle.js bareHands, 2026-12-01). A weapon slot with no fight damage (a rifle): the street piece.
+  if (guns.length) return { ...BATTLE.unarmed, damage: BATTLE.unarmed.damage + perk.damage, pierce: perk.pierce };
+  return { ...BATTLE.bareHands, damage: BATTLE.bareHands.damage + perk.damage, pierce: perk.pierce, bareHands: true }; // engine 2 picks fists or the street piece (fight.js runnerOf)
 }
 
 /** Their armour in a fight: { name, value } (flat soak per hit), value 0 if none. */

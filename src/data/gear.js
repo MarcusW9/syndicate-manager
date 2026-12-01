@@ -10,6 +10,9 @@
 // neuralFloor: implants keep the wearer's neural load from resting below this.
 // damage: what a hit does in a fight (slice 6; weapons, and the rifle and drone from overwatch).
 // armour: flat soak in a fight, taken off every hit (a hit that lands always does at least 1).
+// close (room for later, 2026-12-01; no item has them yet): on a weapon, `close: true` makes it a close weapon (fists, knuckles),
+//   rolled on Close combat like bare hands (core/battle.js weaponOf); on any item (cyberware), `close: { roll, hp }` adds to every
+//   close attack's roll and hit (core/fight.js closeBonus, the one place they are gathered).
 // Tiers add their step to the item's bonus (or its overwatch roll), its damage and its armour,
 // and multiply the price.
 
@@ -85,8 +88,8 @@ export const LOOT = {
 export const GEAR = {
   rifle: {
     name: 'Rifle', slot: 'weapon', price: 2500,
-    desc: 'Lets them take overwatch with the combat stat. Sees the open ground, not inside. Every shot is heat +1.',
-    overwatch: { stat: 'combat', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5 },
+    desc: 'Lets them take overwatch with Marksmanship. Sees the open ground, not inside. Every shot is heat +1.',
+    overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5 }, // Marksmanship since 2026-12-01 (was combat, Shooting)
   },
   pistol: {
     name: 'Sidearm', slot: 'weapon', price: 600, bonus: { combat: 1 }, damage: 3,

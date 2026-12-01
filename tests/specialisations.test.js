@@ -16,10 +16,10 @@ import { playMission, carefulPolicy, arm } from './play.js';
 /** The specialisations ready for them (the skills list's Ready rows): stats and jobs on overwatch both. */
 const eligible = (op) => skillMenu(op).items.filter((i) => i.slot === 'spec' && i.state === 'ready').map((i) => i.id);
 
-/** A fresh crew; crew[2] can shoot and stay calm, crew[3] flies drones. */
+/** A fresh crew; crew[2] is a marksman who stays calm (the gate is Marksmanship since 2026-12-01), crew[3] flies drones. */
 function crew(seed = 5) {
   const s = createNewGame({ seed, startCrew: 'fresh' });
-  Object.assign(s.crew[2].stats, { combat: 11, cool: 9 });
+  Object.assign(s.crew[2].stats, { combat: 11, marksmanship: 11, cool: 9 });
   Object.assign(s.crew[3].stats, { piloting: 12 });
   return s;
 }
@@ -34,7 +34,7 @@ test('not ready without both the stats and the jobs', () => {
   assert.deepEqual(eligible(shooter), ['marksman']);
   noteOverwatchJob(shooter, 'drone'); noteOverwatchJob(shooter, 'drone'); noteOverwatchJob(shooter, 'drone');
   assert.deepEqual(eligible(shooter), ['marksman'], 'drone jobs without the piloting: no Drone Jockey');
-  weak.stats.combat = 6; weak.stats.cool = 4;
+  weak.stats.combat = 6; weak.stats.marksmanship = 6; weak.stats.cool = 4;
   for (let i = 0; i < 5; i++) noteOverwatchJob(weak, 'rifle');
   assert.deepEqual(eligible(weak), [], 'jobs without the stats: no Marksman');
 });
@@ -95,7 +95,7 @@ test('three jobs on overwatch with a rifle, with the stats, and Marksman is read
     for (let d = 0; d < 10; d++) s = advanceDay(s);
     const me = s.crew.find((o) => o.id === ow.id);
     if (!me) return; // the careful player can still lose someone on a bad night; nothing to check
-    me.stats.combat = Math.max(me.stats.combat, 11); me.stats.cool = Math.max(me.stats.cool, 9);
+    me.stats.marksmanship = Math.max(me.stats.marksmanship ?? 0, 11); me.stats.cool = Math.max(me.stats.cool, 9);
     me.condition.injury = 'healthy'; me.condition.injuryDays = 0; me.condition.fatigue = 0;
     assert.equal(me.track.overwatch.rifle, job);
     assert.deepEqual(eligible(me), job < 3 ? [] : ['marksman'], `after job ${job}`);

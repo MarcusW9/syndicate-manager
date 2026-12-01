@@ -289,3 +289,21 @@ test('a v93 save gives every stored runner the ten new stats and changes none of
   for (const op of [...loaded.freelancers, ...loaded.recruits]) for (const k of NEW) assert.ok(op.stats[k] >= 1, `${op.handle} ${k}`);
   assert.equal(loaded.rngCounter, s.rngCounter, 'no roll moved');
 });
+
+// 2026-12-01: fights read the new stats (v95; drafts/PROPOSAL-stats.md section 11). A fight saved mid-way plays on as it began.
+test('a v94 save with a fight in progress: its runners shoot as before, nobody is close, and a shot reads Nerve alone', async () => {
+  const F = await import('../src/core/fight.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const s = createNewGame({ seed: 2 });
+  const b = F.buildFight({ type: 'holdYard', diff: 12, threat: 3, site: 'docks', crew: s.crew.slice(0, 2), approach: 'loud', risk: 'steady' }, makeRng(1));
+  for (const r of b.runners) { for (const k of ['melee', 'close', 'closeRoll', 'closeHit', 'fuse', 'corner']) delete r[k]; for (const k of ['closeCombat', 'strength', 'agility', 'speed']) delete r.stats[k]; }
+  s.activeMission = { battle: b, queue: [], log: [] };
+  s.version = 94;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  for (const r of loaded.activeMission.battle.runners) {
+    assert.deepEqual([r.melee, r.close, r.closeRoll, r.fuse, r.corner], [false, null, 0, 0, 0]);
+    assert.equal(r.closeHit, r.hit);
+    assert.equal(F.dodgeOf(r), r.stats.cool.value, 'no Agility on a saved fight: the shot reads Nerve, as it did');
+  }
+});

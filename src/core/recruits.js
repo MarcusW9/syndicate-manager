@@ -3,7 +3,7 @@
 
 import { hallWithRoom, nextHallExpansion, expandHall } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
-import { CULTURES, HANDLES, ROLE_PROFILES, ORIGINS, TEMPERAMENTS, HABITS, BADGE_COLORS } from '../data/recruitPools.js';
+import { CULTURES, HANDLES, ROLE_PROFILES, ORIGINS, TEMPERAMENTS, HABITS, BADGE_COLORS, BACKGROUNDS } from '../data/recruitPools.js';
 import { TRAITS } from '../data/traits.js';
 import { NAMES } from '../config/names.js';
 import { ELITE_RECRUIT_WEIGHTS } from '../data/fame.js';
@@ -86,6 +86,21 @@ export function recruitQualities(state) {
   return elite ? QUALITY.map((q) => ({ ...q, weight: ELITE_RECRUIT_WEIGHTS[q.id] ?? q.weight })) : QUALITY;
 }
 
+/**
+ * A new recruit's background (2026-12-01; data/recruitPools.js BACKGROUNDS), rolled from its own rng (a hash of the save's seed and the
+ * recruit's id) so no other roll moves. A monk gets the lift on their stats and ceilings, a Cloud Stair backstory and `background: 'monk'`.
+ * Returns a new object; anyone else comes back as they were.
+ */
+export function withBackground(op, rng, { district = '', young = false } = {}) {
+  const def = BACKGROUNDS.monk;
+  const roll = rng(); const line = rng(); // both drawn every time, so the pick never moves the roll
+  if (roll >= (def.chance[op.role] ?? 0)) return op;
+  const up = (src) => (src ? Object.fromEntries(Object.entries(src).map(([k, v]) => [k, def.lift[k] ? Math.min(20, v + def.lift[k]) : v])) : src);
+  const lines = def.origins.filter((o) => !young || o.young);
+  const origin = lines[Math.floor(line * lines.length)].text.replace('{district}', district);
+  return { ...op, background: 'monk', origin, stats: up(op.stats), potential: up(op.potential), ...(op.startStats ? { startStats: up(op.startStats) } : {}) };
+}
+
 export function generateRecruit(state, { role: forcedRole, quality: forcedQuality, founder = false } = {}) {
   const rng = nextRng(state);
   const culture = weighted(rng, CULTURES);
@@ -144,8 +159,8 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
   const wage = round50(marketWage({ role, stats }) * (founder ? ECONOMY.streetWage : quality.id === 'rookie' ? ECONOMY.rookieLeadWage : 1));
 
   state.recruitSeq = (state.recruitSeq ?? 0) + 1;
-  // The ten stats added in save v94 come from their own hash, so no roll above moved (core/statline.js).
-  return fillStatLine({
+  // The ten stats added in save v94 come from their own hash, so no roll above moved (core/statline.js); a background (2026-12-01) from another.
+  return withBackground(fillStatLine({
     id: `r${state.recruitSeq}`,
     name,
     handle,
@@ -165,7 +180,7 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
     expiresDay: state.day + LEAD_DAYS,
     haggled: false,
     brings,
-  }, hashRng(state.seed, 'statline', `r${state.recruitSeq}`));
+  }, hashRng(state.seed, 'statline', `r${state.recruitSeq}`)), hashRng(state.seed, 'background', `r${state.recruitSeq}`), { district, young: quality.id === 'rookie' });
 }
 
 // The generated starting crew: five raw rookies, one of each core role, on street

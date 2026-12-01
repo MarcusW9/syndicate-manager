@@ -192,3 +192,50 @@ cut it.
 The born traits proposed in spec 10a, *Quick* and *Strong*, now duplicate Speed and Strength outright: drop them.
 
 Step 0 mockup: `docs/mockups/2026-11-30-stat-line/`.
+
+## 11. Slice 2 calls (owner, 2026-12-01)
+
+Fights read the new stats. The owner's calls for this slice, then the answers to four questions asked while building it:
+
+1. **Agility dodge, one third.** The incoming-shot formula (`core/fight.js aimChance`, which read cool at 5% a point) reads
+   **(2 × Nerve + Agility) / 3** in place of cool. A runner whose Agility equals their Nerve is unchanged. Previews use the same function.
+2. **Strength damage:** `max(0, floor((Str − 10) / 4)) × 3` HP, **close attacks only**, added to the base hit like weapon damage (so a
+   strong hit doubles it). Strength never adds HP.
+3. **Close combat lands.** A "close" state per runner and enemy; close attacks roll Close combat, ignore cover, and take a round to
+   close in (a stealth approach or an ambush starts close).
+   - **Bare hands are a real close weapon**, not a stopgap: a brawler fights with fists and never needs blades. Not made weaker than a
+     gun by design; Close combat and Strength carry them.
+   - **Room for later, not built:** fist weapons (knuckles and the like) as their own gear, and cyberware that improves close combat.
+     One place gathers a close attack's roll bonus and damage bonus, so gear and cyberware can add to it.
+   - **Monks:** a new kind of recruit who starts with better Close combat (and some Agility and Nerve), like muscle recruits today.
+     New lore, through the add-lore skill. Existing saves are untouched.
+   - If the early-game sim moves too much with bare hands as close attacks, report the numbers and ask before changing anything.
+4. **Agility's special move:** no existing move scales from Agility (Ricochet stays on Shooting). One new move in `data/builds.js
+   MOVES`: a **counter** (when a shot misses this runner, they close on the shooter and strike; Agility adds damage in Strength's
+   units). Name and wording are drafts (`drafts/writing-tasks.md`).
+5. **Speed** decides who acts first in a round (the van boarding, ordered by cool before, goes to Speed). **Rifle overwatch rolls
+   Marksmanship.**
+6. **Growth and ageing:** Close combat, Strength, Agility and Speed grow and age like the old stats (no group order yet). **Wages
+   unchanged:** `marketWage` keeps summing the old eight until role-weighted wages are built.
+7. **Traits:** Corner Fighter and Short Fuse become "+1 to the attack roll" (either weapon). Nothing else moves this slice.
+8. **Explosives** (Demolitions) wait for their own slice. Planned costs when they come: +1 on the alarm clock per throw, +1 heat for a
+   job that used them, no friendly fire at first.
+
+Asked during the build (owner, 2026-12-01):
+- **A monk is a background, not a role:** any role can be Cloud Stair-trained, most often muscle and infiltrators, about one lead in
+  twelve. The point is the drawings: the game already draws some runners as monks (`ui/art.js`), and those pictures should be the
+  ones with the close-combat bonus, more often than not. So every new monk is drawn in monk looks, and a runner drawn as a monk
+  without the background (the old random look) has no bonus. Existing runners keep their faces and stats.
+- **The monk lore as drafted:** the Cloud Stair, a small monastery on Old Town's top terrace that keeps stair boxing as a discipline
+  (`WORLD.md`).
+- **Ricochet needs a gun:** it fires only for a runner carrying a sidearm or a rifle. A bare-handed runner keeps the move for when
+  they pick up a gun.
+- **Closing in costs the round only:** the runner keeps their cover while they close (the "exposed while they do" of section 4 is
+  not built).
+- **Fists when better** (after the early-game sim, as call 3 asked): bare hands for every runner without a gun cost the early game
+  too much (five founders' week-26 median cash 28,510 → 17,460; year-one cash in the fame sim −19%). So a runner with no gun fights
+  bare-handed only when their Close combat beats their Shooting (muscle and monks, mostly); anyone else shoots with the street piece as
+  before. Week-26 cash 30,250 with it.
+
+How it was built is in `docs/BATTLES.md` ("Close combat and the physical stats") and the before/after numbers in
+`docs/sims/stat-line-slice2-2026-12-01.md`.

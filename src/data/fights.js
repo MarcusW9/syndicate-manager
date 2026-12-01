@@ -73,6 +73,15 @@ export const FIGHT = {
   beatMs: { routine: 600, notable: 1200, spotlight: 2200, showcase: 3000 },
   spotlightBudget: { watch: 4, fast: 3, resolve: 0 },
   maxExtraEnemies: 2, oddsRuns: 120,
+  // The physical stats in a fight (2026-12-01, the stat line's slice 2; drafts/PROPOSAL-stats.md section 11, the owner's calls).
+  // Dodge: an enemy shot reads (dodge.nerve x Nerve + Agility) / (dodge.nerve + 1) where it read cool (core/fight.js dodgeOf), so
+  // Agility is a third of it and a runner whose Agility equals their Nerve is unchanged.
+  dodge: { nerve: 2 },
+  // Close combat: a close weapon (bare hands; fist weapons later) rolls Close combat, ignores the target's cover, and takes a round
+  // to close in on an enemy's group (core/fight.js closeIn); a stealth approach or an ambush starts the crew close to the first group.
+  // Strength adds max(0, floor((Str - strFrom) / strStep)) x strHp HP to a close hit's base (a strong hit doubles it too), close only;
+  // the counter move adds the same from Agility (core/fight.js bodyHp). Never HP.
+  close: { strFrom: 10, strStep: 4, strHp: 3 },
 };
 
 // Enemies at their default toughness: HP, where they stand, and the deck their threats are drawn

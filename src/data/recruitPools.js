@@ -48,6 +48,27 @@ export const ROLE_PROFILES = {
   infiltrator: { primary: 'stealth', secondary: ['tech', 'combat'] },
 };
 
+// Backgrounds (2026-12-01, the stat line's slice 2; owner: a background any role can have, not a role). A new recruit is one now and then,
+// by role (`chance`), on a roll of its own (core/recruits.js withBackground), so no other roll moves; existing runners have none.
+//   monk: trained at the Cloud Stair (WORLD.md): `lift` is added to their stats and ceilings (to 20 at most), their backstory is one of
+//         `origins` ({district} filled; rookies draw the `young` ones), and they are always drawn in monk looks (ui/art.js). Lines are
+//         Claude's drafts (drafts/writing-tasks.md). About one lead in twelve over the six roles.
+export const BACKGROUNDS = {
+  monk: {
+    chance: { muscle: 0.15, infiltrator: 0.15, medic: 0.08, tech: 0.04, driver: 0.04, face: 0.04 },
+    lift: { closeCombat: 2, agility: 1, cool: 1 },
+    origins: [
+      { text: 'Two seasons as a lay student at the Cloud Stair, then back down the steps when the money ran out at home.', young: true },
+      { text: 'Swept the Cloud Stair\u2019s courtyard for a year to work off a debt nobody else would take.', young: true },
+      { text: 'Learned stair boxing at the Cloud Stair and kept practising it on {district} stairwells.', young: true },
+      { text: 'Spent six years as a lay student at the Cloud Stair and left the week before their vows.' },
+      { text: 'Came down from the Cloud Stair after a decade with a robe, a bad knee and very good hands.' },
+      { text: 'Taught stair boxing to the Cloud Stair\u2019s lay students until the monks said they taught it too hard.' },
+      { text: 'Kept the Cloud Stair\u2019s herb garden and its bandage drawer, and learned the boxing in between.' },
+    ],
+  },
+};
+
 // Where they come from: { text, tags, tier, young? }, picked with pickTiered. Rookies (18-24)
 // only draw lines marked young: true; pros and veterans draw any. {district} is filled with a district name.
 // The backstory's tags become the recruit's leanings (see data/tags.js).

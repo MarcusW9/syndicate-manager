@@ -83,6 +83,9 @@ with a deck, at a neural-load cost; each district offers different things to rid
 WEAPONS: guns and tech are standard kit for mercs and crews (cyberpunk setting); using
 one is what gets noticed, so gunfire brings police and heat. Drones are everywhere
 (corporate, police, patched street drones flown off an implant at a neural-load cost).
+MONKS: the Cloud Stair, a small monastery on Old Town's top terrace, keeps stair boxing
+(open-hand, close) as a discipline; former lay students who join a tong fight with their
+hands. Training, never powers.
 
 DISTRICTS (always use these English names):
 - Open at the start: Old Town (damp tenements, tea shops; Brass Anchor Society) · the

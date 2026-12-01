@@ -13,12 +13,18 @@
 import { ROLE_PROFILES } from '../data/recruitPools.js';
 import { NAMES } from '../config/names.js';
 import { emptyLoadout } from './gear.js';
+import { statLabel } from '../data/stats.js';
 
 // Endurance (save v61; battle rework spec section 10a) is the eighth stat: generated, grown and aged
 // like the others, but nothing rolls it yet. It sets a runner's pips in the new fights (core/fight.js).
 export const STATS = ['combat', 'stealth', 'tech', 'social', 'piloting', 'medical', 'cool', 'endurance'];
 /** The stats a crisis, side task or job can roll or key on (every stat but endurance, for now). */
 export const ROLL_STATS = STATS.filter((s) => s !== 'endurance');
+/**
+ * The four stats the fights read since the stat line's slice 2 (2026-12-01): they grow from the fights (core/runfight.js growsOf) and
+ * age like the eight above, in no group order yet. Kept apart from STATS so recruit rolls, focus and wages (which read STATS) don't move.
+ */
+export const FIGHT_GROWN = ['closeCombat', 'strength', 'agility', 'speed'];
 
 // Growth points. Tuned with simulations (tests/development.test.js and
 // PLAN-PROGRESSION.md step 0): a founding rookie goes ~9 -> 15 over season one.
@@ -353,15 +359,15 @@ export function ageCrew(crew, rng, day = 0) {
     op.age += 1;
     const chance = declineChance(op.age);
     const lost = [];
-    for (const s of STATS) {
+    for (const s of [...STATS, ...FIGHT_GROWN.filter((k) => op.stats[k] != null)]) { // the fight stats after the old eight, so their draws come last
       if (chance && op.stats[s] > 1 && rng() < chance) {
         op.stats[s] -= 1;
-        op.potential[s] = Math.min(op.potential[s], op.stats[s]);
+        op.potential[s] = Math.min(op.potential[s] ?? op.stats[s], op.stats[s]);
         logChange(op, s, op.stats[s] + 1, op.stats[s], day);
         lost.push(s);
       }
     }
-    if (lost.length) lines.push(`${op.handle} (${op.age}) has lost a step: ${lost.join(', ')} -1.`);
+    if (lost.length) lines.push(`${op.handle} (${op.age}) has lost a step: ${lost.map((k) => statLabel(k).toLowerCase()).join(', ')} -1.`);
   }
   return lines;
 }
