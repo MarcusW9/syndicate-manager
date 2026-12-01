@@ -77,8 +77,8 @@ export function weaponOf(op) {
   // A weapon item marked `close` (data/gear.js: fist weapons, when they come) is a close weapon like bare hands; none exists yet.
   if (dmg) return { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: perk.pierce, ...(GEAR[item.type].close ? { close: true } : {}) };
   // Nothing in the weapon slot: bare hands (data/battle.js bareHands, 2026-12-01). A weapon slot with no fight damage (a rifle): the street piece.
-  const base = guns.length ? BATTLE.unarmed : BATTLE.bareHands;
-  return { ...base, damage: base.damage + perk.damage, pierce: perk.pierce };
+  if (guns.length) return { ...BATTLE.unarmed, damage: BATTLE.unarmed.damage + perk.damage, pierce: perk.pierce };
+  return { ...BATTLE.bareHands, damage: BATTLE.bareHands.damage + perk.damage, pierce: perk.pierce, bareHands: true }; // engine 2 picks fists or the street piece (fight.js runnerOf)
 }
 
 /** Their armour in a fight: { name, value } (flat soak per hit), value 0 if none. */

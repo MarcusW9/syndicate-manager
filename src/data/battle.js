@@ -15,8 +15,9 @@ export const BATTLE = {
   hp: 10, hpPerCool: 4, lightWound: 3,
   // Guns are standard kit (WORLD.md): engine 1 gave someone with nothing in the weapon slot a street piece. Engine 2 (core/fight.js,
   // since 2026-12-01, the stat line's slice 2) gives them bare hands instead: a close weapon (`close`), as hard a hit as the street
-  // piece's, rolled on Close combat with Strength behind it (owner: "bare hands are a real close weapon, not a stopgap"). A runner
-  // who carries a weapon with no fight damage of its own (a rifle, inside) still shoots with the street piece's numbers.
+  // piece's, rolled on Close combat with Strength behind it (owner: "bare hands are a real close weapon, not a stopgap"), for a runner
+  // whose Close combat beats their Shooting; anyone else still draws the street piece (owner, 2026-12-01, "fists when better":
+  // core/fight.js runnerOf). A runner who carries a weapon with no fight damage of its own (a rifle, inside) shoots with the street piece.
   unarmed: { name: 'Street piece', damage: 2 },
   bareHands: { name: 'Bare hands', damage: 2, close: true },
 

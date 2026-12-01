@@ -18,10 +18,10 @@ const crewOf = () => createNewGame({ seed: 1 }).crew;
 const foe = (n, kind = 'corp', o = {}) => ({ n, kind, hp: ENEMIES[kind].hp, max: ENEMIES[kind].hp, absorb: ENEMIES[kind].absorb ?? 0, cover: ENEMIES[kind].cover, out: false, fled: false, deck: ['aim'], di: 0, approaching: false, group: 0, infected: null, ...o });
 const always = (v) => () => v;
 const R = (b, id) => b.runners.find((r) => r.id === id);
-/** A yard fight with the named runners as they are (no gear: bare hands), `set` stats on top. */
+/** A yard fight with the named runners, no gear and Close combat above Shooting (so they brawl), `set` stats on top. */
 function fixture(who, { set = {}, approach = 'loud', build = null, type = 'holdYard' } = {}) {
   const crew = crewOf().filter((o) => who.includes(o.id)).sort((a, b) => who.indexOf(a.id) - who.indexOf(b.id));
-  for (const o of crew) Object.assign(o.stats, { endurance: 20, ...(set[o.id] ?? {}) });
+  for (const o of crew) Object.assign(o.stats, { endurance: 20, closeCombat: 12, combat: 4, ...(set[o.id] ?? {}) });
   if (build) crew[0].build = build;
   const b = F.buildFight({ type, diff: 14, threat: 3, site: 'docks', crew, approach, risk: 'steady' }, makeRng(3));
   b.enemies = []; b.hiredTotal = {};
@@ -52,6 +52,19 @@ test('no gun is bare hands, a close weapon as hard as the street piece; a sidear
   const rifle = weaponOf({ ...op, gear: { ...op.gear, weapon: { uid: 'g2', type: 'rifle', tier: 'standard' } } });
   assert.ok(!rifle.close);
   assert.equal(rifle.name, 'Street piece');
+});
+
+test('no gun: fists only when Close combat beats Shooting, else the street piece as before (owner, 2026-12-01)', () => {
+  const at = (cqc, sho) => { const op = crewOf().find((o) => o.id === 'jax'); Object.assign(op.stats, { closeCombat: cqc, combat: sho }); return F.runnerOf(op, 'stealth'); };
+  const brawler = at(12, 8);
+  assert.equal(brawler.melee, true);
+  assert.equal(brawler.weapon, 'Bare hands');
+  for (const [cqc, sho] of [[8, 8], [7, 12]]) {
+    const r = at(cqc, sho);
+    assert.equal(r.melee, false, `${cqc} against ${sho}: shoots`);
+    assert.equal(r.weapon, 'Street piece');
+    assert.equal(r.hit, F.hitOf(2), 'the street piece hits as it always did, no Strength');
+  }
 });
 
 test('Strength adds max(0, floor((Str - 10) / 4)) x 3 HP to a close hit, never to a gun\'s, and never HP', () => {
@@ -197,13 +210,15 @@ test('Short Fuse and Corner Fighter are +1 to the attack roll with either weapon
   const roll = (earned, hurt, close) => {
     const crew = crewOf().filter((o) => o.id === 'jax');
     crew[0].earned = earned.map((id) => ({ id, day: 0 }));
-    Object.assign(crew[0].stats, { combat: 5, closeCombat: 5, endurance: 20 });
+    Object.assign(crew[0].stats, { combat: 5, closeCombat: close ? 10 : 5, endurance: 20 }); // close: Close combat well above Shooting (after traits), so they brawl
     const b = F.buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew, approach: close ? 'stealth' : 'loud', risk: 'steady' }, makeRng(3));
     if (!close) Object.assign(b.runners[0], { melee: false });
     if (hurt) b.runners[0].hp -= 10;
     b.enemies = [foe(1, 'corp')]; b.hiredTotal = {};
     draw(b, []);
-    return F.playRound(b, always(0.5)).lines.find((l) => l.kind === 'attack').roll.value;
+    const line = F.playRound(b, always(0.5)).lines.find((l) => l.kind === 'attack');
+    assert.equal(line.stat, close ? 'closeCombat' : 'combat');
+    return line.roll.value;
   };
   for (const close of [false, true]) {
     assert.equal(roll(['short_fuse'], false, close), roll([], false, close) + 1, `Short Fuse, ${close ? 'close' : 'gun'}`);

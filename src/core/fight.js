@@ -125,11 +125,15 @@ export function closeBonus(op, stats) {
 export function runnerOf(op, approach, seat = 0) {
   const max = maxHp(op);
   const hurt = op.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0;
-  const w = weaponOf(op);
   const a = armourOf(op);
   const build = buildOf(op);
   const stats = Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach })]));
-  // The weapon decides the stat (2026-12-01): a close weapon (bare hands) rolls Close combat and adds the close extras to its hit.
+  // The weapon decides the stat (2026-12-01): a close weapon rolls Close combat and adds the close extras to its hit. With no gun, a
+  // runner fights bare-handed only when their Close combat beats their Shooting; otherwise they shoot with a street piece, as every
+  // runner did before (owner, 2026-12-01, "fists when better", after bare hands for all cost the early game: docs/sims).
+  const carried = weaponOf(op);
+  const brawls = !carried.bareHands || stats.closeCombat.value > stats.combat.value;
+  const w = brawls ? carried : { ...BATTLE.unarmed, damage: carried.damage, pierce: carried.pierce };
   const melee = !!w.close;
   const cb = closeBonus(op, stats);
   const closeHit = (melee ? hitOf(w.damage) : hitOf(BATTLE.bareHands.damage)) + cb.hp; // a counter from a gun carrier: the butt of it

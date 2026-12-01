@@ -232,6 +232,10 @@ Asked during the build (owner, 2026-12-01):
   they pick up a gun.
 - **Closing in costs the round only:** the runner keeps their cover while they close (the "exposed while they do" of section 4 is
   not built).
+- **Fists when better** (after the early-game sim, as call 3 asked): bare hands for every runner without a gun cost the early game
+  too much (five founders' week-26 median cash 28,510 → 17,460; year-one cash in the fame sim −19%). So a runner with no gun fights
+  bare-handed only when their Close combat beats their Shooting (muscle and monks, mostly); anyone else shoots with the street piece as
+  before. Week-26 cash 30,250 with it.
 
 How it was built is in `docs/BATTLES.md` ("Close combat and the physical stats") and the before/after numbers in
 `docs/sims/stat-line-slice2-2026-12-01.md`.
