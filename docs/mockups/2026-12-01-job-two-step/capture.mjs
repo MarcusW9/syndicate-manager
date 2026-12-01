@@ -308,6 +308,51 @@ const CSS4 = `
 .mk-r3 .mk-callframe .planbar { gap: 8px; } .mk-r3 .mk-callframe .mk-loss { margin-top: 2px; font-size: 0.76rem; }
 `;
 
+const CSS5 = `
+/* Round 5: the setup's section heads as the panel's head bar (flush with the top, like What they'll likely meet) */
+.mk-r3 .mk-sgrid .plangrid__approach h2, .mk-r3 .mk-sgrid .plangrid__crew h2 { display: flex; align-items: center; gap: 8px; margin: 0 -14px 10px; padding: 0 14px; min-height: 40px;
+  background: #0f0e12; border-bottom: 1px solid #2c2a30; font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+.mk-r3 .mk-sgrid h2::after { display: none; }
+.mk-r3 .mk-sgrid h2 i { font-style: normal; color: #6a6470; }
+.mk-r3 .mk-sgrid .plangrid__crew h2 .mk-sz { margin-left: auto; font-size: 0.62rem; letter-spacing: 0.1em; }
+@media (max-width: 1399px) { .mk-r3 .mk-sgrid .plangrid__approach h2, .mk-r3 .mk-sgrid .plangrid__crew h2 { min-height: 34px; margin-bottom: 8px; } }
+
+/* The heading bar: four looks */
+.mk-strip.mk-hb { padding: 0; gap: 0; min-height: 60px; align-items: stretch; }
+.mk-hb h1 { margin: 0; font: 700 1.35rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #e6eeec; white-space: nowrap; }
+.mk-hb .mk-ph__t { flex: none; font-size: 0.6rem; }
+.mk-hb .mk-pay { align-self: center; margin-right: 14px; }
+.mk-hb-back { flex: none; width: 52px; display: grid; place-items: center; background: #0f0e12; border: 0; border-right: 1px solid #2c2a30; color: var(--dsp-teal); font: 600 1.4rem var(--display); cursor: pointer; }
+.mk-hb-id { display: grid; align-content: center; gap: 2px; padding: 0 18px; min-width: 0; }
+.mk-hb-cells { display: flex; margin-left: auto; align-self: stretch; }
+.mk-hb-cell { display: grid; align-content: center; gap: 2px; padding: 0 16px; border-left: 1px solid #2c2a30; }
+.mk-hb-cell small { font: 600 0.56rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6a6470; }
+.mk-hb-cell b { font: 600 0.92rem var(--display); letter-spacing: 0.06em; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.mk-hb-cell .mk-gauge i { width: 5px; height: 11px; } .mk-hb-cell .mk-gauge i.on { background: #d9b84a; }
+.mk-hb-cell:last-child { border-right: 1px solid #2c2a30; margin-right: 14px; }
+.mk-hb .mk-risk { font-size: 0.85rem; } .mk-hb .mk-risk .mk-gauge i { width: 5px; height: 11px; }
+/* b: the district's street as a band behind the bar */
+.mk-hb--b { position: relative; min-height: 74px; overflow: hidden; }
+.mk-hb--b .mk-hb-art { position: absolute; inset: 0; display: flex; align-items: center; line-height: 0; opacity: 0.95; }
+.mk-hb--b .mk-hb-art .scene { width: 100%; height: auto; }
+.mk-hb--b::before { content: ''; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px), linear-gradient(90deg, rgba(20, 19, 23, 0.92) 8%, rgba(20, 19, 23, 0.35) 40%, rgba(20, 19, 23, 0.2) 55%, rgba(20, 19, 23, 0.9) 78%); }
+.mk-hb--b h1 { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7); }
+.mk-hb--b > *:not(.mk-hb-art) { position: relative; z-index: 2; }
+.mk-hb--b .mk-hb-back { background: rgba(15, 14, 18, 0.8); }
+.mk-hb--b h1 { font-size: 1.6rem; } .mk-hb--b h1::before { content: '▌'; color: var(--dsp-teal); margin-right: 8px; }
+/* c: the two steps as tabs */
+.mk-hb-steps { display: flex; align-self: stretch; border-right: 1px solid #2c2a30; }
+.mk-hb-step { position: relative; display: grid; align-content: center; gap: 1px; padding: 0 16px; background: none; border: 0; border-right: 1px solid #2c2a30; color: var(--muted); text-align: left; cursor: pointer; font: inherit; }
+.mk-hb-step:last-child { border-right: 0; }
+.mk-hb-step small { font: 600 0.56rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: #6a6470; }
+.mk-hb-step span { font: 600 0.82rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
+.mk-hb-step.is-done span::before { content: '✓ '; color: var(--dsp-teal); }
+.mk-hb-step.is-on { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.06); }
+.mk-hb-step.is-on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--dsp-teal); }
+/* d: one line, the readouts between hairlines */
+.mk-hb--d h1 { padding: 0 18px; align-self: center; }
+`;
+
 async function build(variant) {
   const [VW, CJ, SH, MO, DA] = await Promise.all(['/src/ui/view.js', '/src/core/jobs.js', '/src/ui/shared.js', '/src/core/money.js', '/src/ui/districtArt.js'].map((u) => import(u)));
   const st = VW.state; const V = VW.V; const { esc, cityName } = SH;
@@ -524,12 +569,37 @@ async function fit2(arg) {
   if (innerWidth >= 900 && innerHeight >= 600) { g.classList.add('is-fit'); g.style.height = `${innerHeight - g.getBoundingClientRect().top - 16}px`; }
 }
 
+// Round 5: four heading bars for the setup
+async function headerBar(hv) {
+  const [VW, SH, CJ, DA] = await Promise.all(['/src/ui/view.js', '/src/ui/shared.js', '/src/core/jobs.js', '/src/ui/districtArt.js'].map((u) => import(u)));
+  const st = VW.state; const V = VW.V; const { esc, cityName } = SH;
+  const job = st.jobs.find((j) => j.id === V.plan.jobId); const v = CJ.jobView(st, job); const t = v.tpl;
+  const strip = document.querySelector('.mk-strip'); if (!strip) return;
+  const label = strip.querySelector('.mk-ph__t').outerHTML; const pay = strip.querySelector('.mk-pay').outerHTML;
+  const risk = document.querySelector('.planbar .mk-risk')?.outerHTML ?? '';
+  const left = job.expiresDay - st.day;
+  const thr = `<span class="mk-gauge">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= v.threat ? 'on' : ''}"></i>`).join('')}</span>${v.threat}/5`;
+  const cell = (k, val) => `<span class="mk-hb-cell"><small>${k}</small><b>${val}</b></span>`;
+  const cells = `<div class="mk-hb-cells">${cell('Threat', thr)}${cell('Crew away', `${v.days} ${v.days === 1 ? 'day' : 'days'}`)}${cell('On the board', left <= 0 ? 'Last day' : `${left} days left`)}${hv === 'd' ? cell('Risk now', risk) : ''}</div>`;
+  const back = '<button class="mk-hb-back" aria-label="Back to the briefing">‹</button>';
+  const id = `<div class="mk-hb-id">${label}<h1>${esc(t.name)}</h1></div>`;
+  strip.className = `mk-panel mk-strip mk-hb mk-hb--${hv}`;
+  strip.innerHTML = {
+    a: `${back}${id}${cells}${pay}`,
+    b: `<div class="mk-hb-art" aria-hidden="true">${DA.districtArt(t.district) ?? ''}</div>${back}${id}${cells}${pay}`,
+    c: `<div class="mk-hb-steps"><button class="mk-hb-step is-done"><small>01</small><span>Briefing</span></button><button class="mk-hb-step is-on" aria-current="step"><small>02</small><span>Setup</span></button></div>${id}${cells}${pay}`,
+    d: `${back}<h1>${esc(t.name)}</h1>${cells}${pay}`,
+  }[hv];
+  const g = document.querySelector('.mk-sgrid');
+  if (g?.classList.contains('is-fit')) g.style.height = `${innerHeight - g.getBoundingClientRect().top - 16}px`;
+}
+
 const root = new URL('../../../', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5196', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
 await new Promise((r) => setTimeout(r, 4000));
 const b = await chromium.launch();
 try {
-  const shot = async (vp, name, variant, full = false, scroll = 0) => {
+  const shot = async (vp, name, variant, full = false, scroll = 0, top = 0) => {
     const p = await b.newPage({ viewport: vp, deviceScaleFactor: 2 });
     await p.goto('http://localhost:5196/');
     await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -538,13 +608,15 @@ try {
     await p.click('[data-action="nav"][data-id="jobs"]');
     await p.waitForFunction(() => !document.querySelector('.jobcard.is-reading'), null, { timeout: 20000 }).catch(() => {});
     await p.click('.jx-card >> nth=1'); await p.waitForTimeout(1800);
-    if (variant) { const w = variant.replace(/[23]$/, ''); const r2 = /[23]$/.test(variant); const r3 = variant.endsWith('3'); await p.addStyleTag({ content: CSS + CSS2 + (r2 ? CSS3 : '') + (r3 ? CSS4 : '') }); await p.evaluate(build, 'D'); await p.evaluate(step, w); if (r2) await p.evaluate(fit2, [w, r3]); await p.waitForTimeout(300); }
+    if (variant) { const [variant0, hv] = variant.split(':'); variant = variant0; const w = variant.replace(/[23]$/, ''); const r2 = /[23]$/.test(variant); const r3 = variant.endsWith('3'); await p.addStyleTag({ content: CSS + CSS2 + (r2 ? CSS3 : '') + (r3 ? CSS4 : '') }); await p.evaluate(build, 'D'); await p.evaluate(step, w); if (r2) await p.evaluate(fit2, [w, r3]); if (r3) await p.addStyleTag({ content: CSS5 }); if (hv) await p.evaluate(headerBar, hv); await p.waitForTimeout(300); }
     if (scroll) { await p.evaluate((y) => window.scrollTo(0, y), scroll); await p.waitForTimeout(200); }
-    await p.screenshot({ path: `${out}${name}.png`, fullPage: full }); await p.close();
+    if (top) { const bx = await p.locator('.mk-strip').boundingBox(); await p.screenshot({ path: `${out}${name}.png`, clip: { x: bx.x - 8, y: bx.y - 8, width: bx.width + 16, height: top } }); }
+    else await p.screenshot({ path: `${out}${name}.png`, fullPage: full });
+    await p.close();
   };
   const wide = { width: 1440, height: 900 }; const tab = { width: 1180, height: 820 }; const phone = { width: 390, height: 844 };
   const laptop = { width: 1440, height: 760 }; const small = { width: 1280, height: 720 };
-  if (!['r2', 'r3'].includes(process.argv[2])) for (const which of ['brief', 'setup']) {
+  if (!['r2', 'r3', 'r5'].includes(process.argv[2])) for (const which of ['brief', 'setup']) {
     const tag = which === 'brief' ? '1-briefing' : '2-setup';
     await shot(wide, tag, which);
     await shot(tab, `${tag}-tablet`, which);
@@ -553,8 +625,16 @@ try {
   }
   // Round 3 (owner: "Approach is taking up way too much space ... just be the approach and a structure of what the impact is, then
   // beneath it maybe have the send them block like before and then give breathing room back to the squad planner")
-  for (const [vp, n] of [[laptop, '1440x760'], [small, '1280x720'], [wide, '1440x900']]) await shot(vp, `5-setup-roomy-${n}`, 'setup3');
+  if (process.argv[2] !== 'r5') for (const [vp, n] of [[laptop, '1440x760'], [small, '1280x720'], [wide, '1440x900']]) await shot(vp, `5-setup-roomy-${n}`, 'setup3');
   if (process.argv[2] === 'r3') process.exit(0);
+  // Round 5 (owner: "Padding is quite high here the title could be closer to the top. Can we see a few different polished designs for the heading bar")
+  for (const hv of ['a', 'b', 'c', 'd']) {
+    const name = { a: 'H1-id-and-readouts', b: 'H2-street-band', c: 'H3-two-steps', d: 'H4-one-line' }[hv];
+    await shot(laptop, `${name}`, `setup3:${hv}`);
+    await shot(laptop, `${name}-closeup`, `setup3:${hv}`, false, 0, 230);
+    await shot(small, `${name}-1280x720`, `setup3:${hv}`);
+  }
+  if (process.argv[2] === 'r5') process.exit(0);
   for (const which of ['brief2', 'setup2']) {
     const tag = which === 'brief2' ? '3-briefing-fit' : '4-setup-fit';
     await shot(laptop, `${tag}-1440x760`, which);

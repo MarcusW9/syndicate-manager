@@ -51,6 +51,18 @@ moves beside the risk (right of MID RISK) instead of under its note, everywhere;
 says it), the approach rows are 34px with slightly smaller chips so Loud's three stay on one line, and the gaps are tighter. The left
 column now fits whole at 1280x720, the chance of losing someone included. Send them / Watch live keep their 44px.
 
+**Round 5 (owner: "Padding is quite high here the title could be closer to the top. Can we see a few different polished designs
+the for the heading bar").** The setup's Approach and Squad heads are now the panel's head bar, flush with its top (as What they'll
+likely meet already was); the `5-setup-roomy-*` shots are retaken with it. Four heading bars (`capture.mjs r5`; close-ups on one
+sheet, `H-sheet.png`, from `hsheet.mjs`; each also full screen at 1440x760 and 1280x720):
+
+| Shot | What |
+| --- | --- |
+| `H1-id-and-readouts*` | A square ‹ back cell, the label line over the name, the readouts between hairlines (threat, crew away, days left), the pay readout |
+| `H2-street-band*` | H1 over the district's street (scanlines, darkened at both ends), the name behind a teal ▌ |
+| `H3-two-steps*` | The two steps as tabs in place of Back: `01 ✓ Briefing` (a tap goes back) and `02 Setup` (teal bar), then H1's name, readouts and pay |
+| `H4-one-line*` | One line: back, the name alone, the readouts with **Risk now** (the plan's risk, live as you change it), the pay |
+
 Open questions: whether Joss's plan should also show "1 to try" (the planner's one-change suggestions) or leave those to the
 setup; whether the briefing should open on the setup for a job you have already changed by hand.
 Regenerate: `node docs/mockups/2026-12-01-job-two-step/capture.mjs`
