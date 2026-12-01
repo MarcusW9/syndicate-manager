@@ -22,6 +22,24 @@ Both new looks share:
 | `B-departure-board.png`, `-busy`, `-phone` | **B, the departure board:** a row per job: name in display caps, client · district · standard, then skills and flags; Joss's crew faces; risk; status; pay. The open row gets Today's teal tint and edge. On a phone the row folds to name and pay, then the skills, then crew, risk and status |
 | `C-instrument-cards.png`, `-busy`, `-phone` | **C, instrument cards:** two across, each a Needs-you-style card (dot grid, ticks on the top edge, one cut corner) with a channel label "JOB.02 // OLD TOWN // WALK-IN", name and pay, crew and skills, then risk, flags and status along the foot |
 
+**Round 2 (owner picked C: "C looks good, can you make the scroll inside the card not to the bottom of the screen. Can you show me how
+you might add small details to make it look chinese or cyberpunk").** All on C, busy board, with the board fitted to the window on
+wide screens: the panel's height is the window less its top (as Today's open message), the cards scroll inside it with Today's
+`.scrollbox` rail, the head and Side work stay put (Joss's line drops out there). Phones keep the page scroll.
+
+| Shot | What |
+| --- | --- |
+| `C2-scroll.png`, `C2-scroll-bottom.png` | C fitted to the window, at the top and scrolled to the last card |
+| `D-chinese.png`, `-closeup`, `-phone` | **Chinese details:** a brass key-fret band (回 pattern) along each card's top edge and the panel's foot in place of the ruler ticks; a cinnabar seal at each card's foot carved with its numeral (一 to 七); a lattice corner bottom-left; brass for the open card's edge and the district names; a cinnabar notch on the open sub-tab's bar |
+| `E-cyberpunk.png`, `-closeup`, `-phone` | **Cyberpunk details:** a barcode on the channel line; a monospace readout at each card's foot from real numbers (a serial from the job's id, days left `T-1D`, threat `THR 1`, crew wanted of free `2/4`); a teal targeting reticle round the open card; amber hazard stripes down a card that ends today or tomorrow; a 1px red/teal split on the open card's name (no blur, no glow); a block cursor after "7 OPEN" |
+| `F-mix.png`, `-closeup`, `-phone` | **The mix:** the fret band and the seal from D, the barcode, reticle and hazard stripes from E |
+
+Notes for building any of these: every detail is decoration (`aria-hidden`) and says nothing the card doesn't already say in words.
+The seal's numerals are the only Chinese, and like the badge characters (design log 2026-11-29) they get checked with a Cantonese
+speaker before shipping; the bundled `Seal` font may not hold them (the captures fell back to a system CJK font), so shipping them
+means adding the seven numerals to its subset. The seal's cinnabar is a second red beside the button's; it is darker and on
+decoration only. The captures run Chromium with scrollbars shown, so the page's own scrollbar appears at the right edge.
+
 Seen in the captures: B reads seven jobs in one screen and compares pay and risk down a column; C is nearer to the old cards and
 roomier, but seven jobs run off the screen. Open questions for the owner: the top bar still shows the week pips off Today (Today
 puts the days there); Joss's line under the board is a placeholder.
