@@ -653,6 +653,26 @@ test('bleeding starts the second round after going down, and only on committed (
   }
 });
 
+test('a hack\'s way out bleeds slower: its own grace and chance (FIGHT.wayOutBleed, 2026-12-01); the hack itself and other fights as before', () => {
+  const W = FIGHT.wayOutBleed;
+  assert.ok(W.grace >= FIGHT.bleedGrace && W.chance <= FIGHT.bleedChance, 'never harsher than the plain bleed');
+  const at = (type, stage, after, die) => {
+    const b = fixture(type, [ids.static, ids.jax], { risk: 'committed' });
+    b.stage = stage; b.wayOut = type === 'holdHack' ? ['corp'] : undefined;
+    R(b, 'jax').down = true; R(b, 'jax').hp = 0; R(b, 'jax').downRound = 4;
+    b.round = 4 + after - 1; draw(b, []); b.round = 4 + after;
+    F.playRound(b, always(die));
+    return R(b, 'jax').dead;
+  };
+  // On the way out: no bleed before its grace, then only a roll under its chance.
+  assert.equal(at('holdHack', 1, W.grace - 1, 0), false, 'still in the way out\'s grace');
+  assert.equal(at('holdHack', 1, W.grace, 0), true);
+  assert.equal(at('holdHack', 1, W.grace, (W.chance + FIGHT.bleedChance) / 2), false, 'a roll the plain bleed would kill on');
+  // The hack's own stage and a yard bleed as before.
+  assert.equal(at('holdHack', 0, FIGHT.bleedGrace, (W.chance + FIGHT.bleedChance) / 2), true);
+  assert.equal(at('holdYard', 0, FIGHT.bleedGrace, (W.chance + FIGHT.bleedChance) / 2), true);
+});
+
 test('a hand-ordered withdrawal can cost a life; a risk-driven one goes to death\'s door', () => {
   for (const [byHand, dead] of [[true, true], [false, false]]) {
     const b = fixture('holdHack', [ids.static, ids.jax, ids.stitch]);
