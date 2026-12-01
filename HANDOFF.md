@@ -12,6 +12,8 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 ## Next
 
+**The stat line (owner, 2026-11-30 on):** slices 1-2 are **built** (#274, #277: 18 stats, save v94; fights read Close combat, Strength, Agility, Speed and Marksmanship, monks, save v95; the hack way-out bleed, #278). **Next: slice 3, the Leader slot and the chair**, handoff in `drafts/HANDOFF-stat-line-slice3.md` (owner's calls needed first).
+
 The agreed order (owner, 2026-11-16): **the save fix (done, #185), then builds, then the playtest.** Everything else is parked until then.
 
 **Traits (owner, 2026-11-27; decision log, `drafts/PROPOSAL-traits.md`):** step 1, a trait remembers its job, is **built** (save v92); step 2, up to six octagon trait badges on the Overview with a rank gauge, the rest behind All, is **built** (O1 of `docs/mockups/2026-11-27-trait-octagons.html`); step 3, partners, is **built** (12 jobs to bond, one +1 cool however many are along, no cap on partners: the owner wants more than two). **Levels (owner, 2026-11-27; decision log; `drafts/PLAN-levels.md`; mockup `docs/mockups/2026-11-27-levels.html`):** agreed, not built. Starts with trips growing people (the plan's step 1). Traits: step 4, ranks, is **dropped** (decision log 2026-11-27: they'd fill themselves; the rank gauge is off the badges). Open: Clean Professional is earned by every runner within a year (bar of 10 clean jobs), worth a look; a time-left read for the "lately" gauge. The game-design review behind this is `drafts/REVIEW-research-2026-11-26.md`.
