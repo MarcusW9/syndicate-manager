@@ -92,7 +92,7 @@ test('freelancers never level up', () => {
 test('a specialisation is learned the same way, once its jobs on overwatch are done; the days check too', () => {
   let s = fresh(); const op = jax(s);
   op.build = { move: 'ricochet', payload: 'cytotoxic' }; op.pickAt = 0; op.jobsWithCrew = 8;
-  Object.assign(op.stats, { combat: 12, cool: 9 });
+  Object.assign(op.stats, { combat: 12, marksmanship: 12, cool: 9 });
   assert.equal(levelUpDue(op), false, 'no rifle jobs yet');
   for (let i = 0; i < 3; i++) noteOverwatchJob(op, 'rifle');
   assert.deepEqual(readySkills(op).map((i) => i.id), ['marksman']);
