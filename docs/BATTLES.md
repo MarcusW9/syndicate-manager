@@ -3,6 +3,10 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Bleeding out, and a hack's way out (2026-12-01)
+
+A downed runner who is not stabilised, carried or out of the fight bleeds only on committed (or when pushed on by hand), and never while a medic stands in the fight (the aura). From `FIGHT.bleedGrace` (2) rounds after going down they die with `FIGHT.bleedChance` (10%) each round (`playRound`). On a hack's way out (`holdHack`, stage 1), which has no deadline, the numbers are `FIGHT.wayOutBleed` instead: from the third round, at 5% (owner, "tune the committed death rates on the hack jobs"; `docs/sims/hack-deaths-2026-12-01.md`). Nearly every committed hack death came there before.
+
 ## Close combat and the physical stats (2026-12-01, save v95)
 
 The stat line's slice 2 (owner's calls: `drafts/PROPOSAL-stats.md` section 11). Engine 2 reads four of the new stats (`FIGHT_STATS` in `core/fight.js`: Close combat, Strength, Agility, Speed, beside Shooting, Nerve, Medical and Hacking); the numbers are `FIGHT.dodge` and `FIGHT.close` in `data/fights.js`.

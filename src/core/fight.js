@@ -1216,9 +1216,11 @@ export function playRound(b, rng) {
   // Bleeding out: only on committed (or a runner pushed on by hand); from the second round after going down.
   if (!aura) {
     for (const r of b.runners) {
-      if (!r.down || r.stable || r.aboard || r.dead || r.withdrawn || b.round - r.downRound < FIGHT.bleedGrace) continue;
+      // A hack's way out bleeds at its own rate (FIGHT.wayOutBleed, 2026-12-01).
+      const bleed = b.type === 'holdHack' && b.stage === 1 && FIGHT.wayOutBleed ? FIGHT.wayOutBleed : { grace: FIGHT.bleedGrace, chance: FIGHT.bleedChance };
+      if (!r.down || r.stable || r.aboard || r.dead || r.withdrawn || b.round - r.downRound < bleed.grace) continue;
       if (!(committed(b) || r.fightOn)) continue;
-      if (rng() < FIGHT.bleedChance) { r.dead = true; say('death', 'bleedOut', { who: r.handle }, { target: r.id, dead: true }); }
+      if (rng() < bleed.chance) { r.dead = true; say('death', 'bleedOut', { who: r.handle }, { target: r.id, dead: true }); }
     }
   }
 

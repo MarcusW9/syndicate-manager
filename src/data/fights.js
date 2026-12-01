@@ -55,6 +55,11 @@ export const FIGHT = {
   // Bleeding (spec 10b; committed only): a downed runner not stabilised, carried or out of the fight
   // starts bleeding from the second round after going down; each round after, they die with bleedChance.
   bleedGrace: 2, bleedChance: 0.1, leftDownDeath: 0.1,
+  // A hack's way out bleeds slower (2026-12-01, owner: "tune the committed death rates on the hack jobs"; docs/sims/hack-deaths-2026-12-01.md).
+  // The way out has no deadline, so on committed a downed runner rolled bleedChance every round until the rout: nearly every committed death on
+  // a hack came there (still_connected 16.9%, one_more_song 12.5%). In a hack's stage 1 the downed bleed from wayOutBleed.grace rounds after
+  // going down, at wayOutBleed.chance a round; everywhere else as above.
+  wayOutBleed: { grace: 3, chance: 0.05 },
   // The van (spec 8).
   vanRound: 3, vanEarlyHeat: 1, doorSlots: 3, vanWait: 4, holdRounds: 2, holdHeat: 1, overwatchUsesAtVan: 1,
   // Left behind (spec 8; the owner's numbers). Slice 4 builds the rescue, the ransom and the waiting.
