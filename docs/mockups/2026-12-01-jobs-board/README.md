@@ -62,7 +62,10 @@ CSS (`ui/dispatch.js`, `.dsp-frame*`), with `--dsp-red` swapped on the wrapper s
 | `I2-board-frame-steel.png`, `-closeup` | The same frame in steel grey with the tabs in teal: quieter, so Needs you's red frame stays the loudest thing in the game |
 | `I3-card-frames.png`, `-closeup`, `-phone` | Each card in a small copy of the frame: grey, and on the open card teal with the hazard stripes (selection drawn as Needs you is drawn) |
 
+**Round 5 (owner: "Can I see a mockup G1 G2 G6").** `J-g1-g2-g6.png` (`-closeup`, `-phone`): C2 with the recessed pay readout,
+the status light before each label and the block cursor after the open card's name.
+
 Seen in the captures: B reads seven jobs in one screen and compares pay and risk down a column; C is nearer to the old cards and
 roomier, but seven jobs run off the screen. Open questions for the owner: the top bar still shows the week pips off Today (Today
 puts the days there); Joss's line under the board is a placeholder.
-Regenerate: `node docs/mockups/2026-12-01-jobs-board/capture.mjs` (everything; `r3` or `r4` for one round), then `node docs/mockups/2026-12-01-jobs-board/sheet.mjs`
+Regenerate: `node docs/mockups/2026-12-01-jobs-board/capture.mjs` (everything; `r3`, `r4` or `r5` for one round), then `node docs/mockups/2026-12-01-jobs-board/sheet.mjs`

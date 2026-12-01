@@ -344,6 +344,9 @@ try {
   const wide = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 };
   await shot(state, wide, 'A-now', null);
   await shot(busy, wide, 'A-now-busy', null);
+  // Round 5 (owner: "Can I see a mockup G1 G2 G6"): the recessed pay, the status light and the cursor together.
+  for (const [vp, n] of [[wide, ''], [wide, '-closeup'], [phone, '-phone']]) await shot(busy, vp, `J-g1-g2-g6${n}`, 'C scroll led dotf cur2', false, n === '-closeup');
+  if (process.argv[2] === 'r5') process.exit(0);
   if (process.argv[2] !== 'r4') {
   const r3 = [['led', 'G1-led-pay'], ['dotf', 'G2-status-light'], ['sig', 'G3-signal-risk'], ['spinef', 'G4-days-spine'], ['reg', 'G5-corner-marks'], ['cur2', 'G6-cursor']];
   for (const [f, name] of r3) await shot(busy, wide, `${name}-closeup`, `C scroll ${f}`, false, true);
