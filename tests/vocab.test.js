@@ -50,6 +50,7 @@ function fight(build, kinds = ['hired', 'hired', 'hired']) {
   const crew = createNewGame({ seed: 1 }).crew.filter((o) => o.id === 'jax');
   crew[0].build = build; crew[0].stats.combat = 30;
   const b = F.buildFight({ type: 'holdYard', diff: 10, threat: 3, site: 'docks', crew, approach: 'loud', risk: 'steady' }, makeRng(3));
+  for (const r of b.runners) Object.assign(r, { melee: false, hit: F.hitOf(2) }); // a shooter: no gun has meant bare hands since 2026-12-01, and these are about hits
   b.enemies = kinds.map((kind, i) => ({ n: i + 1, kind, hp: 30, max: 30, absorb: 0, cover: 'open', out: false, fled: false, deck: ['aim'], di: 0, approaching: false, group: 0, infected: null }));
   b.hiredTotal = {};
   return b;

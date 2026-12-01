@@ -124,6 +124,7 @@ test('acceptance: a holdHack wave is engaged in its approach round by an attacke
   withRecipe({ waves: [{ round: 2, kind: 'hired', count: 3 }] }, () => {
     const b = F.buildFight({ type: 'holdHack', diff: 12, threat: 2, site: 'heights', job: '__test', crew: crewOf().slice(0, 4), approach: 'loud' }, makeRng(6));
     const gun = b.runners.find((r) => r.id !== b.goal.protect);
+    Object.assign(gun, { melee: false, hit: F.hitOf(2) }); // a shooter: bare hands would spend the round closing in on the wave (2026-12-01)
     F.startRound(b, makeRng(1)); F.playRound(b, makeRng(2));
     F.setOrder(b, gun.id, { duty: 'attack', target: null, fallback: null, priority: ['approaching'] });
     F.startRound(b, makeRng(3));

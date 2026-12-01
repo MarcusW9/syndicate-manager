@@ -118,6 +118,17 @@ export const FIGHT_TEXT = {
   'attackOut': '{who} puts {enemy} out of the fight.',
   'attackMiss': '{who} fires, but {enemy} stays clear.',
   'attackGone': '{who} finds the target already down.',
+  // Close combat (2026-12-01, the stat line's slice 2): Claude's drafts, the owner's to rewrite (drafts/writing-tasks.md).
+  'closeIn': '{who} closes in on {enemy}.',
+  'closeHit': '{who} lands a blow on {enemy}.',
+  'closeCrack': "{who} hammers {enemy}'s armour.",
+  'closeOut': '{who} puts {enemy} out of the fight up close.',
+  'closeMiss': '{who} swings, but {enemy} slips it.',
+  // The Counter move (Agility's; drafts): the enemy's shot missed, and the runner is already on them.
+  'counterHit': '{who} slips the shot and hits {enemy} back.',
+  'counterCrack': "{who} slips the shot and hammers {enemy}'s armour.",
+  'counterOut': '{who} slips the shot and drops {enemy}.',
+  'counterMiss': '{who} slips the shot, but {enemy} sees the counter coming.',
   'jamOk': '{who} blocks the signal.',
   'jamFail': '{who} cannot block the signal.',
   'stabilise': '{who} steadies {target}, who is holding on.',
@@ -153,6 +164,9 @@ export const FIGHT_TEXT = {
   'threat.alarm': '{enemy} moves to raise the alarm.',
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
   'intent.attack': '{who} attacks {enemy} ({why}).',
+  'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
+  'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
+  'view.bareHands': 'bare hands', // ... and before (draft)
   'intent.shield': '{who} shields {target} ({why}).',
   'intent.patch': '{who} patches up {target} ({why}).',
   'intent.stabilise': '{who} stabilises {target} ({why}).',

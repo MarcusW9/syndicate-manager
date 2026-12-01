@@ -101,7 +101,7 @@ const SHAOLIN_ODDS = { hk: 0.04, southeast_asian: 0.03 };
 function withGear(f, op) {
   const r = picker(hash(`${op.id}|${op.name}|gear`));
   // Order of picks is fixed: new looks go at the end, so these never shift either.
-  const monk = r.chance(cultureOf(op.name) === 'hk' ? 0.06 : 0.015) ? r.pick(MONK_ROBES) : null;
+  let monk = r.chance(cultureOf(op.name) === 'hk' ? 0.06 : 0.015) ? r.pick(MONK_ROBES) : null;
   const halfFace = r.chance(0.03);
   const mask = r.chance(0.07) ? r.pick(MASKS) : null;
   const headwear = r.chance(0.07) ? r.pick(HEADWEAR) : null;
@@ -110,7 +110,13 @@ function withGear(f, op) {
   // Full-cover masks hide the eyes too. That's allowed: every condition is also written as text.
   const fullMask = r.chance(0.03) ? r.pick(FULL_MASKS) : null;
   // Shaolin warrior monks (added 2026-10-28): leaning East and Southeast Asian, anyone can be one.
-  const shaolin = !monk && r.chance(SHAOLIN_ODDS[cultureOf(op.name)] ?? 0.004);
+  let shaolin = !monk && r.chance(SHAOLIN_ODDS[cultureOf(op.name)] ?? 0.004);
+  // A Cloud Stair monk (op.background, 2026-12-01; owner: the monk pictures should be the ones with the close-combat bonus) is always drawn
+  // as one: robes, or a third of the time the Shaolin look, from a seed of its own so nothing above moves. Others keep the random look.
+  if (op.background === 'monk' && !monk && !shaolin) {
+    const m = picker(hash(`${op.id}|${op.name}|monk`));
+    if (m.chance(1 / 3)) shaolin = true; else monk = m.pick(MONK_ROBES);
+  }
   const g = { ...f, monk, halfFace, mask, headwear, facialHair };
   if (monk) Object.assign(g, { hair: 'bald', splitDye: null, earring: false, facialHair: null, headwear: monkHat ? 'douli' : null });
   // A Shaolin monk shows the whole face: shaved crown with its ordination dots, no mask, hat or glasses.

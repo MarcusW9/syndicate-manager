@@ -16,7 +16,9 @@
 //     hiredTotal: { [group]: n } (bodies that can break, per group), nextGroup,
 //     enemies: [{ n, kind, hp, max, absorb, cover, out, fled, deck, di, approaching, group, infected: { tick, left|null, by, round, payload }|null }],
 //     runners: [{ id, handle, role, seat, hp, max, absorb (plates: fights saved before v80 only), soak (HP off every enemy shot), ap, strong, jammer, healer, medic, cover,
-//                 down, withdrawn, dead, aboard, stable, fightOn, downRound, left, stats, build: { move, payload }|null, moved }],
+//                 down, withdrawn, dead, aboard, stable, fightOn, downRound, left, stats, build: { move, payload }|null, moved,
+//                 melee (a close weapon: bare hands; save v95), close (the enemy group they are in among, or null), closeRoll, closeHit
+//                 (a close attack's roll bonus and base hit: closeBonus), fuse, corner (Short Fuse, Corner Fighter: +1 to the attack roll) }],
 //     threats: [{ id, kind, enemy, target, shown, hit, shieldedBy, cancelled }]  (this round's draw),
 //     orders: { [opId]: ORDER }, risk: { level }, vanHold: bool|null,
 //     overwatch, wheels, standby, standbyOut, heat, dilemmasFired }
@@ -31,7 +33,9 @@ import { buildOf, immuneTo } from './builds.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { lineText, kindWord as kindWordOf, enemyName, nameList } from './fighttext.js';
 import { effectiveStat } from './crew.js';
+import { earnedOf } from './earned.js';
 import { weaponOf, armourOf } from './battle.js';
+import { BATTLE } from '../data/battle.js';
 import { patchBonus, counted } from './gear.js';
 import { specialLook, layoutFight, enemyUnit } from './fightmap.js';
 import { d20, makeRng, hash } from './rng.js';
@@ -39,7 +43,8 @@ import { copier } from './copy.js';
 
 export { FIGHT };
 
-const FIGHT_STATS = ['combat', 'cool', 'medical', 'tech'];
+// The stats a fight reads (the four physical and weapon stats since 2026-12-01, the stat line's slice 2): `combat` is Shooting, `cool` Nerve.
+const FIGHT_STATS = ['combat', 'cool', 'medical', 'tech', 'closeCombat', 'strength', 'agility', 'speed'];
 const COVERS = ['open', 'half', 'full'];
 const better = (c) => COVERS[Math.min(2, COVERS.indexOf(c) + 1)];
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -94,6 +99,28 @@ export const landsOn = (v, hit) => ((v?.soak ?? 0) > 0 ? Math.max(FIGHT.soakMin,
  */
 export const canJam = (op) => op.role === 'tech' || counted(op).some((i) => i.type === 'deck');
 
+/** HP a physical stat adds to a close hit (2026-12-01): max(0, floor((v - strFrom) / strStep)) x strHp. Strength's on every close attack; Agility's on a counter. */
+export const bodyHp = (v) => Math.max(0, Math.floor(((v ?? 0) - FIGHT.close.strFrom) / FIGHT.close.strStep)) * FIGHT.close.strHp;
+
+/**
+ * The one place a close attack's extras are gathered (2026-12-01; owner: room for fist weapons and close-combat cyberware, not built
+ * yet): { roll, hp, notes }. roll is added to the Close combat roll, hp to the close hit's base (a strong hit doubles it, as weapon
+ * damage). Today: Strength's HP (bodyHp). A carried item with `close: { roll, hp }` in data/gear.js adds its own (no item has one yet).
+ */
+export function closeBonus(op, stats) {
+  const notes = [];
+  let roll = 0;
+  let hp = bodyHp(stats.strength?.value);
+  if (hp) notes.push(`Strength +${hp} HP`);
+  for (const i of counted(op)) {
+    const c = GEAR[i.type]?.close;
+    if (!c) continue;
+    roll += c.roll ?? 0; hp += c.hp ?? 0;
+    notes.push(`${GEAR[i.type].name}${c.roll ? ` +${c.roll} to the roll` : ''}${c.hp ? ` +${c.hp} HP` : ''}`);
+  }
+  return { roll, hp, notes };
+}
+
 /** A runner as they enter a fight: their numbers, read once (gear, traits and the approach included). */
 export function runnerOf(op, approach, seat = 0) {
   const max = maxHp(op);
@@ -101,19 +128,34 @@ export function runnerOf(op, approach, seat = 0) {
   const w = weaponOf(op);
   const a = armourOf(op);
   const build = buildOf(op);
+  const stats = Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach })]));
+  // The weapon decides the stat (2026-12-01): a close weapon (bare hands) rolls Close combat and adds the close extras to its hit.
+  const melee = !!w.close;
+  const cb = closeBonus(op, stats);
+  const closeHit = (melee ? hitOf(w.damage) : hitOf(BATTLE.bareHands.damage)) + cb.hp; // a counter from a gun carrier: the butt of it
   return {
     id: op.id, handle: op.handle, role: op.role, seat, hp: Math.max(FIGHT.hpUnit, max - hurt), max,
-    absorb: 0, soak: soakOf(a.value), armourName: a.name, weapon: w.name, ap: (w.pierce ?? 0) > 0, strong: strongMargin(), hit: hitOf(w.damage),
+    absorb: 0, soak: soakOf(a.value), armourName: a.name, weapon: w.name, ap: (w.pierce ?? 0) > 0, strong: strongMargin(), hit: melee ? closeHit : hitOf(w.damage),
+    melee, close: null, closeRoll: cb.roll, closeHit,
+    fuse: earnedOf(op, 'short_fuse') ? 1 : 0, corner: earnedOf(op, 'corner_fighter') ? 1 : 0, // +1 to the attack roll, either weapon (owner, 2026-12-01)
     look: MOVES[build?.move]?.look ?? specialLook(op), // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
     build, moved: false, misses: 0, // slice 3-ii-a: { move, payload } from data/builds.js or null (op.build); `moved`: the move's use this fight is spent
     jammer: canJam(op), healer: op.role === 'medic' || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk only helps one
     cover: FIGHT.startCover, down: false, withdrawn: false, dead: false, aboard: false, stable: false, fightOn: false, downRound: null, left: false,
-    stats: Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach })])),
+    stats,
   };
 }
 
 const sv = (r, s) => r.stats[s]?.value ?? 0;
 const bySeat = (a, b) => a.seat - b.seat;
+/** The stat a runner attacks with: Close combat for a close weapon, Shooting (`combat`) for a gun. */
+export const attackStat = (r) => (r.melee ? 'closeCombat' : 'combat');
+/** Speed first, then the lowest seat (2026-12-01): who acts first in a round, and who reaches a downed teammate or the van door. */
+const fastFirst = (a, b) => sv(b, 'speed') - sv(a, 'speed') || bySeat(a, b);
+/** Is this runner in close with this enemy (in among its group)? A fight saved before v95 has nobody close. */
+export const inReach = (r, e) => r.close != null && (e.group ?? 0) === r.close;
+/** The crew starts close to the first group (a stealth approach, or the jump on them: an ambush). */
+export function startClose(b) { for (const r of b.runners) r.close = 0; }
 /**
  * The first of `list` by `cmp`: what `[...list].sort(cmp)[0]` gives (the sort is stable: of equal ones, the earliest), without
  * sorting (2026-11-18, the speed pass). For the consistent comparators used here (numbers, no NaN). undefined for an empty list.
@@ -180,6 +222,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition 
   const recipe = FIGHT_RECIPES[job] ?? null;
   b.maxExtra = recipe?.maxExtraEnemies ?? def.maxExtraEnemies ?? FIGHT.maxExtraEnemies;
   b.recipe = recipe?.waves?.length ? { waves: recipe.waves.map((w) => ({ ...w })) } : null;
+  if (approach === 'stealth') startClose(b); // a quiet way in lets the close fighters start in among them (2026-12-01)
   if (standbyOp) b.standby = runnerOf(standbyOp, approach, b.runners.length);
   // Help sent to a hit post (core/contracts.js, 2026-11-21): each joins at the start of their round.
   if (reinforce?.length) b.reinforce = reinforce.map(({ op, round }, i) => ({ runner: runnerOf(op, approach, b.runners.length + i), round }));
@@ -215,10 +258,11 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition 
 const PRIORITY = ['protected', 'radio', 'low'];
 const order = (duty, target = null, fallback = null, priority = PRIORITY) => ({ duty, target, fallback, priority, byStage: null });
 const fb = (duty, target = null) => ({ duty, target });
-const capableSupport = (r) => r.medic || (r.jammer && sv(r, 'tech') >= sv(r, 'combat'));
+const capableSupport = (r) => r.medic || (r.jammer && sv(r, 'tech') >= sv(r, attackStat(r)));
 // Someone with a move still to use is left to attack when the crew's defaults pick protectors (2026-11-17): a protector shields instead of
 // attacking, so a Ricochet carrier on a protect order would never fire. They protect only when nobody else can.
-const hasMove = (r) => !!MOVES[r.build?.move] && !r.moved;
+// Only a move that fires on an attack (Ricochet): a Counter fires when they are shot at, so its carrier may protect.
+const hasMove = (r) => !!MOVES[r.build?.move]?.pieces?.some((p) => p.when === 'onAttack') && !r.moved;
 // Armour counts as HP: a plate (fights saved before v80) as plateHp, a soak as what it takes off FIGHT.soakShots shots.
 const guard = (r) => r.max + r.absorb * FIGHT.plateHp + (r.soak ?? 0) * FIGHT.soakShots;
 const toughest = (b, list) => [...list].sort((x, y) => hasMove(x) - hasMove(y) || guard(y) - guard(x) || bySeat(x, y));
@@ -292,14 +336,24 @@ export function keepIn(b, ids) { for (const r of b.runners) if (ids.includes(r.i
 // --- the incoming-shot formula ---------------------------------------------------------------------
 
 /**
- * The chance a shot hits a runner: clamp((11 + aimStep - (cool - base) - cover - hunkerStep) / 20). The
+ * How hard a runner is to hit (2026-12-01, owner): (2 x Nerve + Agility) / 3 (FIGHT.dodge), where the shot read cool before. Agility
+ * equal to Nerve changes nothing; a fight saved before v95 has no Agility on its runners and reads Nerve alone, as it did.
+ */
+export const dodgeOf = (r) => {
+  const nerve = sv(r, 'cool');
+  const agi = r.stats.agility?.value;
+  return agi == null ? nerve : (FIGHT.dodge.nerve * nerve + agi) / (FIGHT.dodge.nerve + 1);
+};
+
+/**
+ * The chance a shot hits a runner: clamp((11 + aimStep - (dodge - base) - cover - hunkerStep) / 20), dodge from dodgeOf. The
  * one function previews and the round both use (shown = used). open: they are making for the van, in the
  * open this round; hunker also raises cover a step.
  */
 export function aimChance(b, r, { hunker = false, open = false } = {}) {
   let cover = open ? 'open' : r.cover;
   if (hunker) cover = better(cover);
-  const cool = sv(r, 'cool') - b.diff;
+  const cool = dodgeOf(r) - b.diff;
   return clamp((11 + FIGHT.aimStep - cool - FIGHT.cover[cover] - (hunker ? FIGHT.hunkerStep : 0)) / 20, FIGHT.aimFloor, FIGHT.aimCeil);
 }
 
@@ -396,10 +450,10 @@ function enemyOrder(b, list, priority) {
 // A piece (data/builds.js `pieces`) is { when, if?, who, what } in the words below and never names another piece; when a trigger fires,
 // every piece listening for it runs, in a fixed order (the move's, then the payload's). Adding a piece made of these words is data only.
 export const VOCAB = {
-  when: ['onAttack', 'onHit', 'onCrack', 'onKill'],
+  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
   if: ['enemiesUp', 'targetHas'],
-  who: ['target', 'nextInGroup', 'nearest'],
-  what: ['burst', 'apply', 'spread'],
+  who: ['target', 'nextInGroup', 'nearest', 'shooter'], // shooter: the enemy whose shot missed
+  what: ['burst', 'apply', 'spread', 'strike'], // strike: one close attack on the who, Agility added to its hit (the Counter)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -451,7 +505,7 @@ export const moveNeedsUp = (mv) => (mv?.pieces ?? []).find((p) => p.when === 'on
 /** The runner's move if it is ready to fire by itself now: they have one, a use left, and its onAttack piece's `if` holds. Else null. */
 export function moveReady(b, r) {
   const mv = MOVES[r.build?.move];
-  if (!mv || (r.moved ? 1 : 0) >= mv.uses) return null;
+  if (!mv || (r.moved ? 1 : 0) >= mv.uses || (mv.gun && r.melee)) return null; // Ricochet needs a gun (owner, 2026-12-01)
   const on = piecesOn(r, 'onAttack').find((x) => x.from === mv && x.piece.what === 'burst');
   return on && pieceHolds(b, on.piece.if) ? mv : null;
 }
@@ -471,8 +525,11 @@ function tryDuty(b, r, duty, target, priority, res) {
     }
     case 'attack': {
       const list = enemyOrder(b, enemiesUp(b).filter((e) => !covered(e, res)), priority);
-      const e = (typeof target === 'number' && list.find((x) => x.n === target)) || list[0];
+      // A close fighter takes who is within reach first, unless told who to go for (2026-12-01).
+      const e = (typeof target === 'number' && list.find((x) => x.n === target)) || (r.melee && list.find((x) => inReach(r, x))) || list[0];
       if (!e) return null;
+      // Out of reach: the round goes on closing in on that enemy's group (no roll, no damage planned).
+      if (r.melee && !inReach(r, e)) return { kind: 'closeIn', enemy: e.n };
       // Slice 3-ii-a: a move that is ready fires by itself (2.2): one attack on each of the first `reach` enemies up, in the rules' order, the
       // chosen one first. Ricochet is agnostic (owner, 2026-11-17): it knows nothing of what a teammate has planned, so a bounce may land
       // on an enemy another runner is already shooting. Its own bounces are planned damage, so the attackers after it still skip what it covers.
@@ -536,15 +593,15 @@ export function resolveOrders(b) {
   const res = { damage: {}, shields: new Set(), patches: new Set(), jam: false, doors: 0, carried: new Set(), carriers: new Map() };
   const orders = new Map(standing(b).map((r) => [r.id, orderOf(b, r)]));
   const boarding = boardingStage(b);
-  // Who goes back for each downed runner at the van: the boarder with the best cool (ties: lowest seat).
+  // Who goes back for each downed runner at the van: the fastest boarder (ties: lowest seat; best cool before 2026-12-01).
   if (boarding) {
-    const boarders = standing(b).filter((r) => orders.get(r.id).duty === 'push').sort((x, y) => sv(y, 'cool') - sv(x, 'cool') || bySeat(x, y));
+    const boarders = standing(b).filter((r) => orders.get(r.id).duty === 'push').sort(fastFirst);
     for (const d of outsideDown(b)) { const by = boarders.shift(); if (by) res.carriers.set(d.id, by.id); }
   }
-  // Protect duties first; while boarding, then boarders (the most hurt get the door slots), then the rest by seat.
+  // Protect duties first; while boarding, then boarders (the most hurt get the door slots), then the rest; within each, the fastest first (2026-12-01: Speed decides who acts first).
   const safety = (r) => atPullOut(b, r);
   const group = (r) => (boarding && safety(r) ? -1 : orders.get(r.id).duty === 'protect' ? 0 : boarding && orders.get(r.id).duty === 'push' ? 1 : 2);
-  const queue = [...standing(b)].sort((x, y) => group(x) - group(y) || (group(x) === 1 ? x.hp - y.hp : 0) || bySeat(x, y));
+  const queue = [...standing(b)].sort((x, y) => group(x) - group(y) || (group(x) === 1 ? x.hp - y.hp : 0) || fastFirst(x, y));
   const actions = [];
   for (const r of queue) {
     const ord = orders.get(r.id);
@@ -705,7 +762,7 @@ export function applyPatch(b, patch) {
     all: () => notProt,
     protected: () => (prot && present(prot) ? [prot] : []),
     exposed: () => { const v = exp[0] && runner(b, exp[0].target); return v ? [v] : []; },
-    bestAttacker: () => [[...notProt].sort((x, y) => sv(y, 'combat') - sv(x, 'combat') || bySeat(x, y))[0]].filter(Boolean),
+    bestAttacker: () => [[...notProt].sort((x, y) => sv(y, attackStat(y)) - sv(x, attackStat(x)) || bySeat(x, y))[0]].filter(Boolean),
     bestProtector: () => [toughest(b, notProt)[0]].filter(Boolean),
   };
   const chosen = new Set();
@@ -799,10 +856,10 @@ export function startRound(b, rng) {
     b.standbyOut = true; b.runners.push(b.standby);
     say('standby', 'standbyOut', { who: b.standby.handle });
   }
-  // Nobody is left outside to carry a downed runner: the best-cool runner in the van climbs back out
+  // Nobody is left outside to carry a downed runner: the fastest runner in the van climbs back out (best cool before 2026-12-01)
   // (spec 8: someone goes back for them). Only while the van is still there.
   if (boardingStage(b) && !standing(b).length && b.round <= b.goal.vanLeaves) {
-    const inVan = b.runners.filter((r) => r.aboard && !r.down && !r.dead).sort((x, y) => sv(y, 'cool') - sv(x, 'cool') || bySeat(x, y));
+    const inVan = b.runners.filter((r) => r.aboard && !r.down && !r.dead).sort(fastFirst);
     for (const d of outsideDown(b)) { const back = inVan.shift(); if (back) { back.aboard = false; say('climb', 'climbBack', { who: back.handle, target: d.handle }); } }
   }
   for (const r of b.runners) { r.hunker = false; r.boarding = false; }
@@ -967,23 +1024,39 @@ export function playRound(b, rng) {
     }
   };
 
-  // A runner's attack on an enemy: the roll, the damage, and the triggers it fires (onKill, onHit). `burst`: one bounce of a move (its own lines, flagged
-  // so the stage draws the run of them as the move's look). A bounce on someone already gone is skipped (the overwatch may have got there).
-  const strike = (r, n, named, burst) => {
+  // A someone-on-the-crew-is-hurt check for Corner Fighter (+1 once anyone is hurt, as its job roll; owner, 2026-12-01: either weapon).
+  const crewHurt = () => b.runners.some((x) => x.hp < x.max || x.down || x.dead);
+  // A runner's attack on an enemy: the roll, the damage, and the triggers it fires (onKill, onHit). `mode`: 'bounce', one bounce of a move (its own lines,
+  // flagged so the stage draws the run of them as the move's look; a bounce on someone already gone is skipped: the overwatch may have got there), or
+  // 'counter' (the Counter move: a close strike on the shooter). A close attack (a close weapon, or a counter) rolls Close combat with the close
+  // extras (closeBonus), ignores the target's cover, and hits with its close hit (2026-12-01).
+  const strike = (r, n, named, mode = null) => {
     const e = b.enemies.find((x) => x.n === n);
-    const k = (key) => (burst ? key.replace('attack', 'bounce') : key);
-    const flag = burst ? { burst: true } : {};
-    if (e.out || e.fled) { if (!burst) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
-    const x = roll(sv(r, 'combat') + Math.min(FIGHT.missBonusCap, (r.misses ?? 0) * FIGHT.missBonus), attackDiff(b.diff) + FIGHT.attackStep + FIGHT.cover[e.cover], r.strong);
+    const close = mode === 'counter' || (!!r.melee && mode !== 'bounce');
+    const k = (key) => (mode ? key.replace('attack', mode) : close ? key.replace('attack', 'close') : key);
+    const flag = { ...(mode ? { burst: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : 'combat' };
+    if (e.out || e.fled) { if (!mode) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
+    const value = sv(r, close ? 'closeCombat' : 'combat') + (close ? r.closeRoll ?? 0 : 0) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0);
+    const x = roll(value + Math.min(FIGHT.missBonusCap, (r.misses ?? 0) * FIGHT.missBonus), attackDiff(b.diff) + FIGHT.attackStep + (close ? 0 : FIGHT.cover[e.cover]), r.strong);
     r.misses = x.ok ? 0 : (r.misses ?? 0) + 1;
     if (!x.ok) { say('attack', k('attackMiss'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, enemy: e.n, success: false, damage: 0, roll: rollOf(x) }); return; }
     const pz = pierce(e, r.ap);
-    const landedHit = landHit(e, r.hit ?? FIGHT.hit, x.strong, r.ap || pz.used, rng); // a plate takes plateHp off the hit: a base plain hit only cracks it
+    const base = mode === 'counter' ? (r.closeHit ?? FIGHT.hit) + bodyHp(sv(r, 'agility')) : r.hit ?? FIGHT.hit;
+    const landedHit = landHit(e, base, x.strong, r.ap || pz.used, rng); // a plate takes plateHp off the hit: a base plain hit only cracks it
     const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-    if (e.hp <= 0) { e.out = true; defeated.push({ by: r.id, enemy: e.n, how: burst ? 'burst' : 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked }); fall(e, r); return; }
+    if (e.hp <= 0) { e.out = true; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked }); fall(e, r); return; }
     say('attack', dmg === 0 ? k('attackCrack') : k('attackHit'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked, strong: x.strong }); // strong: the stage shows a critical hit's number bigger (2026-11-19)
     landed(r, e, dmg, named, flag);
     if (cracked && dmg === 0) landed(r, e, dmg, named, flag, 'onCrack');
+  };
+  // onMissed (the Counter, 2026-12-01): an enemy shot at `v` missed. A runner with the move unspent, standing their ground (not making for
+  // the van or pulling out), closes on the shooter and strikes. Spent for the fight; they are close to the shooter's group after it.
+  const counter = (v, e) => {
+    if (!present(v) || v.boarding || v.leaving || v.moved || e.out || e.fled) return;
+    const mv = MOVES[v.build?.move];
+    if (!mv || !piecesOn(v, 'onMissed').some((x) => x.from === mv && x.piece.what === 'strike')) return;
+    v.moved = true; v.close = e.group ?? 0;
+    strike(v, e.n, { actor: v.id, order: 'counter', from: 'move' }, 'counter');
   };
 
   // A hall's own turret (a raid): fires on its own at the nearest raider, until it is dry.
@@ -1009,7 +1082,14 @@ export function playRound(b, rng) {
   for (const a of actions) {
     const r = a.r; const named = { actor: r.id, order: a.order.duty, from: a.from };
     switch (a.kind) {
-      case 'attack': strike(r, a.enemy, named, false); break;
+      case 'attack': strike(r, a.enemy, named); break;
+      case 'closeIn': {
+        // Closing in (2026-12-01): the round is spent getting in among the enemy's group; from next round they can strike it.
+        const e = b.enemies.find((x) => x.n === a.enemy);
+        r.close = e.group ?? 0;
+        say('close', 'closeIn', { who: r.handle, enemy: E(e.n) }, { ...named, enemy: e.n, stat: 'speed' });
+        break;
+      }
       case 'burst': {
         // The runner's move (Ricochet): one attack on each target in the rules' order, each from where the last landed. Spent for the fight.
         // Sequential retargeting: a planned target that has fallen since the plan (a teammate shot first) hands its bounce to the next enemy up.
@@ -1019,7 +1099,7 @@ export function playRound(b, rng) {
           const gone = (x) => x.out || x.fled;
           const next = gone(b.enemies.find((x) => x.n === n)) ? enemiesUp(b).find((x) => !struck.has(x.n) && !a.enemies.includes(x.n))?.n : n;
           if (next == null) continue;
-          struck.add(next); strike(r, next, named, true);
+          struck.add(next); strike(r, next, named, 'bounce');
         }
         break;
       }
@@ -1078,7 +1158,7 @@ export function playRound(b, rng) {
       const hit = rng() < c;
       const slots = { enemy: E(e.n), who: v.handle };
       const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy, ...(t.covering ? { covering: { id: t.covering, handle: runner(b, t.covering)?.handle ?? '' } } : {}) };
-      if (!hit) { say('shot', 'shotMiss', slots, { ...named, targetId: v.id, success: false, damage: 0 }); continue; }
+      if (!hit) { say('shot', 'shotMiss', slots, { ...named, targetId: v.id, success: false, damage: 0 }); counter(v, e); continue; }
       if (v.absorb > 0) { v.absorb -= 1; say('shot', 'shotAbsorbed', slots, { ...named, targetId: v.id, success: false, damage: 0 }); continue; } // plates: fights saved before v80 only
       const tHit = wk?.hitShare != null ? Math.round(t.hit * wk.hitShare) : t.hit;
       const lands = landsOn(v, tHit); const soaked = tHit - lands; if (soaked > 0) named.soaked = soaked;
@@ -1367,7 +1447,8 @@ export function vanOdds(b0, runs = FIGHT.oddsRuns) {
 export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null)]),
-    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0]),
+    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0]),
     b0.orders, b0.overwatch && [b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, runs]);
 }

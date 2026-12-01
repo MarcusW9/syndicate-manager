@@ -51,7 +51,7 @@ function during(u, before, van) {
  * already played this fight, for the director's budget). Returns { steps, end, final, spent }: steps in time order,
  * each { t, dur, do, ... }; final, everyone's place and stance when the round is over (the same at every pace).
  */
-export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, clock = 0 } = {}) {
+export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0 } = {}) {
   const stage = cue.stage;
   const units = stage.units;
   const K = PACE_K[pace] ?? 1;
@@ -106,12 +106,18 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   // whole fight: `spent` carries it from round to round; spotlights past it play as notable.
   let budget = spent;
   const cap = FIGHT.spotlightBudget[pace] ?? 0;
+  // The clock counts Watch time, so it follows Watch's budget too (`spentWatch`; 2026-12-01: a spotlight a faster pace plays as notable
+  // still holds the clock for as long as Watch would hold it, so the commentary's times read the same at every pace).
+  let wBudget = spentWatch;
+  const wCap = FIGHT.spotlightBudget.watch ?? 0;
   const beatAfter = new Map();
   for (const b of cue.beats ?? []) {
     if (!b.lines?.length) continue;
-    let tier = b.tier;
+    let tier = b.tier; let wTier = b.tier;
     if (tier === 'spotlight' && !isClutch(b.key)) { if (budget >= cap) tier = 'notable'; else budget += 1; }
-    beatAfter.set(Math.max(...b.lines), { ...b, tier, holdMs: tier === 'notable' && b.tier === 'spotlight' ? FIGHT.beatMs.notable : b.holdMs });
+    if (wTier === 'spotlight' && !isClutch(b.key)) { if (wBudget >= wCap) wTier = 'notable'; else wBudget += 1; }
+    const hold = (t) => (t === 'notable' && b.tier === 'spotlight' ? FIGHT.beatMs.notable : b.holdMs);
+    beatAfter.set(Math.max(...b.lines), { ...b, tier, holdMs: hold(tier), watchMs: hold(wTier) });
   }
   const beatAt = new Map();
   for (const b of beatAfter.values()) beatAt.set(Math.min(...b.lines), b);
@@ -237,7 +243,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     const beat = beatAfter.get(i);
     if (beat) {
       if (beat.tier === 'spotlight' && beat.key) push({ do: 'caption', key: beat.key, slots: beat.slots ?? {}, tier: beat.tier, focus: beat.focus ?? [], dur: ms(beat.holdMs ?? 0) });
-      if (beat.tier !== 'routine') adv(beat.holdMs ?? 0);
+      if (beat.tier !== 'routine') { t += ms(beat.holdMs ?? 0); tw += beat.watchMs ?? beat.holdMs ?? 0; } // played at this pace's hold, clocked at Watch's
       if (beat.tier === 'spotlight' && (beat.focus ?? []).some((f) => units[unitOf(f)])) push({ do: 'camera', focus: null });
     }
   });
@@ -253,7 +259,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   if (settled) adv(MS.settle);
   // Whatever the lines left out, as the rules have it (a fall nobody saw, a stance).
   for (const [id, u] of Object.entries(units)) push({ do: 'final', id, at: final[id].at, stance: u.stance, hidden: final[id].hidden });
-  return { steps, end: t, final, spent: budget, clock: tw };
+  return { steps, end: t, final, spent: budget, spentWatch: wBudget, clock: tw };
 }
 
 // --- ambient life -------------------------------------------------------------------------------------
@@ -386,6 +392,7 @@ export function createStage(svg, deps) {
   let drawn = {}; // { [unitId]: { at, stance } }
   let points = null;
   let spent = 0;
+  let spentWatch = 0;
   let clock = 0;
   let playing = 0;
   let ambient = null;
@@ -1113,10 +1120,11 @@ export function createStage(svg, deps) {
       if (cue.phase === 'round' && vanFx) vanTick(cue.round ?? stage.round);
       if ((cue.phase === 'end' || cue.phase === 'retreat') && vanFx) vanEnd();
       if (cue.phase === 'start') { clock = 0; deps.say?.(null); }
-      const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, clock });
+      const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, spentWatch, clock });
       deps.onUnits?.(cue);
       const k = Math.max(0.2, deps.speed?.() ?? 1); // the watch's speed (watch.js): 2 is half as fast, 0.25 four times as fast
       spent = script.spent;
+      spentWatch = script.spentWatch;
       clock = script.clock;
       deps.frame([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]);
       marks(stage);
@@ -1160,7 +1168,7 @@ export function createStage(svg, deps) {
       cinema(false);
       for (const id of Object.keys(drawn)) if (!id.startsWith('e:')) { deps.pin(id, null); setStance(id, null); deps.tok(id)?.querySelector(':scope > .fs-hpbar')?.remove(); }
       drawn = {};
-      if (full) { spent = 0; svg.classList.remove('is-staged'); }
+      if (full) { spent = 0; spentWatch = 0; svg.classList.remove('is-staged'); }
     },
     /** What is drawn now (tests and the camera). */
     get drawn() { return drawn; },

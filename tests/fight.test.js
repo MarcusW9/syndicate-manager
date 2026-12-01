@@ -33,6 +33,9 @@ function fixture(type, who, { set = {}, risk = 'steady', threat = 3, site = type
   for (const o of crew) Object.assign(o.stats, set[o.id] ?? {});
   const b = F.buildFight({ type, diff: 14, threat, site, crew, approach: 'loud', risk, ...opts }, makeRng(3));
   b.enemies = []; b.hiredTotal = {};
+  // These tests are about shots: a runner with no gun has fought bare-handed (close combat) since 2026-12-01, so each gets a street
+  // piece's numbers unless the test asks for bare hands (close: true). The close-combat tests are at the end of this file.
+  if (!opts.close) for (const r of b.runners) Object.assign(r, { melee: false, hit: F.hitOf(2) });
   return b;
 }
 const R = (b, id) => b.runners.find((r) => r.id === id);
@@ -231,7 +234,8 @@ test('a useless duty falls back, then hunkers; never an impossible action', () =
 });
 
 test('reservations: a second protector does not repeat the shield; a second attacker skips an enemy already covered', () => {
-  const b = fixture('holdHack', [ids.static, ids.jax, ids.velvet], { set: { jax: { endurance: 20 }, cherry: { endurance: 20 } } });
+  // Jax is the faster of the two, so Jax acts first (Speed decides who acts first in a round, 2026-12-01; seat order before).
+  const b = fixture('holdHack', [ids.static, ids.jax, ids.velvet], { set: { jax: { endurance: 20, speed: 15 }, cherry: { endurance: 20, speed: 5 } } });
   b.enemies = [foe(1, 'hired'), foe(2, 'hired'), foe(3, 'hired')];
   draw(b, [{ enemy: 1, kind: 'aim', target: 'wing' }]);
   F.setOrder(b, 'jax', { duty: 'protect', target: 'protected', fallback: { duty: 'attack', target: null } });

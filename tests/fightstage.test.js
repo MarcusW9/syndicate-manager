@@ -62,11 +62,13 @@ const fights = (() => {
 function play(cues, pace, opts = {}) {
   let drawn = {};
   let spent = 0;
+  let spentWatch = 0;
   let clock = 0;
   const all = [];
   for (const cue of cues) {
-    const sc = stageScript(drawn, cue, { pace, spent, clock, ...opts });
+    const sc = stageScript(drawn, cue, { pace, spent, spentWatch, clock, ...opts });
     spent = sc.spent;
+    spentWatch = sc.spentWatch;
     clock = sc.clock;
     drawn = Object.fromEntries(Object.entries(sc.final).map(([k, v]) => [k, { at: v.at, stance: v.stance }]));
     all.push(sc);
@@ -250,7 +252,13 @@ test('the commentary says each of the director\'s beats once, in order, with the
     const beats = f.cues.reduce((a, c) => a + (c.beats ?? []).filter((b) => b.lines?.length).length, 0);
     assert.equal(watch.length, beats, `${f.id} ${f.seed}: one line per beat`);
     for (let i = 1; i < watch.length; i++) assert.ok(watch[i][1] >= watch[i - 1][1], 'the clock never runs back');
-    for (const pace of ['fast', 'resolve']) assert.deepEqual(said(pace).map((x) => x.slice(0, 2).concat(x.slice(3))), watch.map((x) => x.slice(0, 2).concat(x.slice(3))), `${pace}: the same commentary`);
+    for (const pace of ['fast', 'resolve']) {
+      const other = said(pace);
+      assert.deepEqual(other.map((x) => [x[0], x[1], x[3]]), watch.map((x) => [x[0], x[1], x[3]]), `${pace}: the same commentary`);
+      // A spotlight's headline (its key) comes with its tier, and a pace's budget plays spotlights past it as notable (core/director.js playable;
+      // Resolve plays none): so a headline may be missing at a faster pace, and only there (2026-12-01, when the fixture fights first held one).
+      other.forEach((x, i) => assert.ok(x[4] === watch[i][4] || (x[4] === null && x[2] !== 'spotlight' && watch[i][2] === 'spotlight'), `${pace}: a headline differs only where a spotlight was played as notable`));
+    }
     assert.ok(watch.every((x) => x[3].length > 0), 'every line says something');
   }
   assert.equal(clockText(2, 4200), 'R2 0:04');

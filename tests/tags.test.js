@@ -107,7 +107,7 @@ test('every role has backstories, each with 1-2 tags, no clashing pair, and a co
 });
 
 test('recruit backstories are finished text from the role\'s list, with rarer tiers showing up (2,000 recruits)', async () => {
-  const { ORIGINS } = await import('../src/data/recruitPools.js');
+  const { ORIGINS, BACKGROUNDS } = await import('../src/data/recruitPools.js');
   const { createNewGame } = await import('../src/core/state.js');
   const { generateRecruit } = await import('../src/core/recruits.js');
   const s = createNewGame({ seed: 5 });
@@ -116,8 +116,9 @@ test('recruit backstories are finished text from the role\'s list, with rarer ti
     const r = generateRecruit(s);
     assert.equal(typeof r.origin, 'string');
     assert.ok(!r.origin.includes('{district}'), r.origin);
-    const line = ORIGINS[r.role].find((o) => new RegExp('^' + o.text.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{district}', '.+') + '$').test(r.origin));
-    assert.ok(line, `origin not from ${r.role} list: ${r.origin}`);
+    const from = r.background ? BACKGROUNDS[r.background].origins.map((o) => ({ tier: `background:${r.background}`, ...o })) : ORIGINS[r.role]; // a monk's line is the Cloud Stair's (2026-12-01)
+    const line = from.find((o) => new RegExp('^' + o.text.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{district}', '.+') + '$').test(r.origin));
+    assert.ok(line, `origin not from ${r.background ?? r.role} list: ${r.origin}`);
     tiers[line.tier] = (tiers[line.tier] ?? 0) + 1;
   }
   assert.ok(tiers.common > tiers.uncommon && tiers.uncommon > tiers.rare && tiers.rare > 0, JSON.stringify(tiers));
@@ -145,6 +146,7 @@ test('personality: no clashes with the backstory over 5,000 recruits, and matchi
   const all = [];
   for (let i = 0; i < 5000; i++) {
     const r = generateRecruit(s);
+    if (r.background) continue; // a monk's Cloud Stair line (2026-12-01) replaces the role's after the personality was steered by it, and has no tags of its own
     const temperament = TEMPERAMENTS.find((t) => r.bio.startsWith(t.text + ' '));
     const habit = temperament && HABITS.find((h) => r.bio === `${temperament.text} ${h.text}`);
     assert.ok(habit, `bio is not temperament + habit: ${r.bio}`);

@@ -2796,6 +2796,11 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .glance__st.stat--elite s.on { background: #ffd45e; }
 .glance__st--word span { grid-column: span 2; font: 600 0.8rem var(--display, inherit); color: var(--accent-2); }
 .stat__word { font-size: 0.85em; color: var(--accent-2); }
+/* The Detail view's tiles at phone width (2026-12-01; shot 50 of 2026-12-01-stat-line-full cut "Close combat" and "Marksmanship"):
+   a long label wraps under its icon's line instead of running out of the tile; Marksmanship breaks at its soft hyphen. */
+.statgroup .stats dt.iconword { white-space: normal; align-items: flex-start; line-height: 1.2; }
+.statgroup .stats dt.iconword > svg { flex: 0 0 auto; }
+.statgroup .stats dt.iconword > span { min-width: 0; hyphens: manual; }
 .statgroup > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 700 0.75rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
 /* The tong's name (2026-11-13): the field on the founder pick, and the name with its pencil on the Tong screen. */

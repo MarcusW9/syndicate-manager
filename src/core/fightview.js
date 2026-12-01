@@ -53,7 +53,7 @@ function whyOf(b, a, o) {
 /** The intent line for one previewed action: the key and its slots filled, in the owner's wording. */
 function intentOf(b, r, a, o) {
   const slots = { who: r.handle, why: whyOf(b, a, o) };
-  if (a.kind === 'attack') slots.enemy = nameOfEnemy(b, a.target);
+  if (a.kind === 'attack' || a.kind === 'closeIn') slots.enemy = nameOfEnemy(b, a.target);
   if (a.kind === 'burst') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
   const key = `intent.${a.kind}`;
@@ -129,6 +129,8 @@ export function roundView(b) {
     const shots = exp.filter((x) => x.target === r.id);
     return {
       id: r.id, handle: r.handle, pips: F.hpUnits(r.hp), max: F.hpUnits(r.max), hp: Math.max(0, r.hp), maxHp: r.max, state: stateOf(r), cover: r.cover, protect: r.id === b.goal.protect, medic: !!r.medic, jammer: !!r.jammer,
+      // Close combat (2026-12-01): a bare-handed runner's tag, "in close" once they are in among an enemy group, else "bare hands".
+      reach: r.melee ? lineText(r.close != null ? 'view.inClose' : 'view.bareHands', {}) : null,
       hit: r.hit ?? FIGHT.hit, strongHit: (r.hit ?? FIGHT.hit) * FIGHT.strongMult, hitLine: lineText('view.hit', { hit: r.hit ?? FIGHT.hit, strong: (r.hit ?? FIGHT.hit) * FIGHT.strongMult }),
       order: o.duty, orderTarget: o.target, orderLabel: orderLabel(b, o),
       intent: a && F.standing(b).some((x) => x.id === r.id) ? intentOf(b, r, a, o) : null,

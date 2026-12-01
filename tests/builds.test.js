@@ -20,8 +20,10 @@ function fixture(who, kinds, { build = GIVEN_BUILD, star = who[0], risk = 'stead
   const withB = crew.map((o) => (o.id === star && build ? { ...o, build } : o));
   const b = F.buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew: withB, approach: 'loud', risk }, makeRng(3));
   b.enemies = kinds.map((k, i) => foe(i + 1, k)); b.hiredTotal = { 0: kinds.filter((k) => ENEMIES[k].fleeBelow != null).length };
-  return b;
+  return streetPieces(b);
 }
+/** These tests are about shots: a runner with no gun has fought bare-handed (close combat) since 2026-12-01, so each gets a street piece's numbers. */
+function streetPieces(b) { for (const r of b.runners) Object.assign(r, { melee: false, hit: F.hitOf(2) }); return b; }
 const mid = () => 0.5; // d20 = 11; aim rolls (< chance) never land against cool 40
 const keys = (r) => r.lines.map((l) => l.key);
 /** Nobody on the crew can hit any more, so what happens next is the vector's alone. */

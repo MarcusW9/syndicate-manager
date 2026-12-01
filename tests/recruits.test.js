@@ -114,8 +114,9 @@ test('a v2 save upgrades to v3 with recruiting fields', async () => {
 });
 
 test('rookies (18-24) only get backstories written for someone young; no real or retired names', async () => {
-  const { ORIGINS } = await import('../src/data/recruitPools.js');
-  const young = new Set(Object.values(ORIGINS).flat().filter((o) => o.young).map((o) => o.text));
+  const { ORIGINS, BACKGROUNDS } = await import('../src/data/recruitPools.js');
+  const backgrounds = Object.values(BACKGROUNDS).flatMap((b) => b.origins); // a monk's Cloud Stair lines replace the role's (2026-12-01)
+  const young = new Set([...Object.values(ORIGINS).flat(), ...backgrounds].filter((o) => o.young).map((o) => o.text));
   for (const role of Object.keys(ORIGINS)) assert.ok(ORIGINS[role].filter((o) => o.young && o.tier === 'common').length >= 4, `${role}: enough young lines`);
   for (let seed = 1; seed <= 100; seed++) {
     const s = createNewGame({ seed, startCrew: 'fresh' });
@@ -124,7 +125,7 @@ test('rookies (18-24) only get backstories written for someone young; no real or
       assert.ok(matches, `seed ${seed}: ${op.handle} (${op.age}) got "${op.origin}"`);
     }
   }
-  for (const o of Object.values(ORIGINS).flat()) assert.doesNotMatch(o.text, /triad|Star Ferry|Kowloon/i, o.text);
+  for (const o of [...Object.values(ORIGINS).flat(), ...backgrounds]) assert.doesNotMatch(o.text, /triad|Star Ferry|Kowloon/i, o.text);
 });
 
 // 2026-11-30 (save v94): every new runner carries all 18 stats; only the old eight set the wage for now.

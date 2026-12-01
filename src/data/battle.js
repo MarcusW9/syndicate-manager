@@ -13,8 +13,12 @@ export const BATTLE = {
   // Runners' health: base + cool / perCool (rounded down). Someone already lightly hurt starts
   // `lightWound` down.
   hp: 10, hpPerCool: 4, lightWound: 3,
-  // Guns are standard kit (WORLD.md): someone with nothing in the weapon slot has a street piece.
+  // Guns are standard kit (WORLD.md): engine 1 gave someone with nothing in the weapon slot a street piece. Engine 2 (core/fight.js,
+  // since 2026-12-01, the stat line's slice 2) gives them bare hands instead: a close weapon (`close`), as hard a hit as the street
+  // piece's, rolled on Close combat with Strength behind it (owner: "bare hands are a real close weapon, not a stopgap"). A runner
+  // who carries a weapon with no fight damage of its own (a rifle, inside) still shoots with the street piece's numbers.
   unarmed: { name: 'Street piece', damage: 2 },
+  bareHands: { name: 'Bare hands', damage: 2, close: true },
 
   // What a runner does with their turn. They shoot unless another stat beats their combat by
   // `lean` (a medic patches, a face talks, a tech kills the lights), or a teammate needs saving.
