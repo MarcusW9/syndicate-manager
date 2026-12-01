@@ -2745,6 +2745,12 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .fs-sparkle { stroke: #fff3b0; stroke-width: 1; stroke-linecap: round; animation: fs-ghost 0.38s ease-out forwards; }
 .fs-impact { fill: none; stroke: #ffd860; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; animation: fs-impact 0.5s ease-out forwards; }
 @keyframes fs-impact { from { transform: scale(0.5); opacity: 1; } to { transform: scale(5); opacity: 0; } }
+/* Close combat's knuckle burst (2026-12-01, the Ability Lab's "Step in and swing"): four short square strokes where a blow lands, white; amber and
+   bigger for the Counter, with its ring and the COUNTER word. */
+.fs-knuckle { stroke: #fff; stroke-width: 2.4; stroke-linecap: square; animation: fs-ghost 0.32s ease-out forwards; }
+.fs-knuckle.is-counter { stroke: var(--warn); stroke-width: 3.2; }
+.fs-impact.is-counter { stroke: var(--warn); stroke-width: 2.4; }
+.fs-float.is-counter { fill: var(--warn); }
 .fs-badge { transition: opacity 0.5s; } .fs-badge circle { fill: var(--warn); } .fs-badge text { fill: #0b0d11; font: 700 6.5px Rajdhani, sans-serif; text-anchor: middle; dominant-baseline: central; } .fs-badge.is-gone { opacity: 0; }
 .fs-ghost { fill: rgba(61, 232, 216, 0.18); stroke: var(--accent-2); stroke-width: 1.4; opacity: 0.75; animation: fs-ghost 0.36s ease-out forwards; }
 @keyframes fs-ghost { to { opacity: 0; } }

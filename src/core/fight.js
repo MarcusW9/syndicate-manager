@@ -1031,14 +1031,14 @@ export function playRound(b, rng) {
   // A someone-on-the-crew-is-hurt check for Corner Fighter (+1 once anyone is hurt, as its job roll; owner, 2026-12-01: either weapon).
   const crewHurt = () => b.runners.some((x) => x.hp < x.max || x.down || x.dead);
   // A runner's attack on an enemy: the roll, the damage, and the triggers it fires (onKill, onHit). `mode`: 'bounce', one bounce of a move (its own lines,
-  // flagged so the stage draws the run of them as the move's look; a bounce on someone already gone is skipped: the overwatch may have got there), or
-  // 'counter' (the Counter move: a close strike on the shooter). A close attack (a close weapon, or a counter) rolls Close combat with the close
+  // flagged `burst` so the stage draws the run of them as the move's look; a bounce on someone already gone is skipped: the overwatch may have got there), or
+  // 'counter' (the Counter move: a close strike on the shooter, flagged `counter`; the stage's own look, 2026-12-01, the Ability Lab's "Step in and swing"). A close attack (a close weapon, or a counter) rolls Close combat with the close
   // extras (closeBonus), ignores the target's cover, and hits with its close hit (2026-12-01).
   const strike = (r, n, named, mode = null) => {
     const e = b.enemies.find((x) => x.n === n);
     const close = mode === 'counter' || (!!r.melee && mode !== 'bounce');
     const k = (key) => (mode ? key.replace('attack', mode) : close ? key.replace('attack', 'close') : key);
-    const flag = { ...(mode ? { burst: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : 'combat' };
+    const flag = { ...(mode === 'bounce' ? { burst: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : 'combat' };
     if (e.out || e.fled) { if (!mode) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
     const value = sv(r, close ? 'closeCombat' : 'combat') + (close ? r.closeRoll ?? 0 : 0) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0);
     const x = roll(value + Math.min(FIGHT.missBonusCap, (r.misses ?? 0) * FIGHT.missBonus), attackDiff(b.diff) + FIGHT.attackStep + (close ? 0 : FIGHT.cover[e.cover]), r.strong);

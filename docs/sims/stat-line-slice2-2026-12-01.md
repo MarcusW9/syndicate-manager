@@ -59,6 +59,25 @@ every old stat healthy but Medical (rarely rolled, as before). **This counter ca
 engine-1 fight lines (`scripts/lib/stat-usage.mjs`), and engine-2 lines carry no die, so Close combat, Strength, Agility and Speed in
 fights go uncounted. Teaching it engine 2 belongs with the plan's step-4 verdicts (`drafts/PROPOSAL-stat-line.md` section 10).
 
+## Gate teams (`node scripts/sim-gate-teams.mjs 12 60`, best team of the roster at each job's gate)
+
+Full tables: `docs/sims/gate-teams-2026-12-01-before.md`, `-after.md` (174 rows each). Steady: no death in any job, before or after;
+someone left behind as before or less (low_water 8% → 3%, kidnap 5% → 4%). The hack jobs get done a little more often (data_scrub
+59% → 66%, quiet_hours 27% → 33%, wrong_horse 27% → 35%, data_pull 6% → 9% on steady); the yard and the extractions are within a
+point or two. Committed (deaths follow a risk the player accepted and was shown):
+
+| Job, committed | Death before | Death after |
+| --- | --- | --- |
+| still_connected | 12.2% | 16.9% |
+| one_more_song | 9.6% | 12.5% |
+| data_pull | 9.9% | 11.7% |
+| still_clocked_in | 8.5% | 9.6% |
+| quiet_hours | 9.6% | 9.0% |
+| low_water | 2.6% | 0.7% |
+
+These hacks were already past the declared committed bar (8%) on main; three move further past it. Worth a look with the next tuning
+pass (the owner's aim is about 1 in 25).
+
 ## The design rules
 
 No death on cautious or steady without a call-in: deaths 0 in every sim above; `tests/rules.test.js`, `tests/statuses.test.js` (the

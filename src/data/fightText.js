@@ -64,6 +64,7 @@ export const FIGHT_TEXT = {
   // A special move's title over the map (data/fightLooks.js SPECIAL_MOVES; draft text, the owner's to write).
   'stage.special.ricochet': '{who} lines up a ricochet.',
   'stage.special.slash': '{who} commits to the strike.',
+  'stage.counter': 'COUNTER', // the word over the Counter's blow on the map (draft, 2026-12-01)
   'stage.special.ping': '{who} sends out a ping.',
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',

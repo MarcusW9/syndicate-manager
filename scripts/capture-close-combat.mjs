@@ -1,5 +1,6 @@
-// Close combat on screen (2026-12-01, the stat line's slice 2): a fight's round screen with a brawler tagged "in close" (a muscle whose
-// Close combat beats their Shooting, on a stealth run, so the crew starts close), and a Cloud Stair monk among the leads, at phone width.
+// Close combat on screen (2026-12-01, the stat line's slice 2), at phone width: a fight's round screen with the brawlers tagged "in close" (a muscle
+// whose Close combat beats their Shooting, on a stealth run, so the crew starts close); the map with them standing beside the guards and a close
+// blow landing with its knuckle burst (the Ability Lab's "Step in and swing"); and a Cloud Stair monk among the leads.
 // Staging only: the brawler's two stats are set before the job starts; everything after is the game's own play.
 //   node scripts/capture-close-combat.mjs <out dir>
 import { mkdirSync } from 'node:fs';
@@ -67,6 +68,23 @@ try {
     await page.screenshot({ path: `${out}/02-fight-runner-cards.png` });
     await page.setViewportSize({ width: 390, height: 844 });
   } else console.error('no close-combat tag on the round screen');
+  // The round played on the map: the brawlers already stand beside the guards (they came in quietly); Next round, then frames as they lunge.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/05-map-in-close.png` });
+  const next = vis('[data-action="fs-next"]');
+  if (await next.count()) {
+    await next.click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    // A blow lasts about a quarter second: watch for its knuckle burst and take the frame it shows in (two at most).
+    let shot = 0;
+    for (let k = 0; k < 300 && shot < 2; k++) {
+      await page.waitForTimeout(30);
+      if (await page.locator('.fs-knuckle').count()) { shot += 1; await page.screenshot({ path: `${out}/0${5 + shot}-close-blow.png` }); await page.waitForTimeout(400); }
+    }
+    if (!shot) console.error('no close blow drawn this round');
+  }
   await load(leads);
   await vis('[data-action="nav"][data-id="crew"]').click();
   await vis('[data-action="crew-tab"][data-id="leads"]').click();

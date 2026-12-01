@@ -463,3 +463,46 @@ test('a runner falling is a big moment: a death pushes in, slows the shot and ho
   cue.lines = [{ kind: 'attack', rule: 'attack', key: 'attackOut', actor: crew[0], guard: ens[0], targetId: ens[0], damage: 9, dropped: true }];
   assert.equal(stepsOf(cue, prev).filter((s) => s.do === 'fallIn').length, 0, 'an enemy going down stays quick');
 });
+
+// --- close combat (2026-12-01, the Ability Lab's "Step in and swing") -------------------------------------------------------
+
+test('a runner in close stands beside their group, and a blow is a lunge; the Counter has its own longer step with the blow at counterHit', async () => {
+  const F = await import('../src/core/fight.js');
+  const { layoutFight, stageSpots, CLOSE_STAND } = await import('../src/core/fightmap.js');
+  const { pickSite } = await import('../src/data/sites.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const s = createNewGame({ seed: 1, startCrew: 'fresh' });
+  const crew = s.crew.slice(0, 3);
+  for (const o of crew) Object.assign(o.stats, { closeCombat: 4, combat: 9 });
+  Object.assign(crew[1].stats, { closeCombat: 14, combat: 6 });
+  const b = F.buildFight({ type: 'holdYard', diff: 10, threat: 3, site: 'docks', crew, approach: 'stealth' }, makeRng(2));
+  b.spots = stageSpots(pickSite('docks', 'x', 'protection', null), 'target', 3);
+  const L = layoutFight(b);
+  const brawler = L.units[crew[1].id];
+  assert.equal(brawler.close, true);
+  const foes = b.enemies.map((e) => L.units[`e:${e.n}`].at);
+  const mid = [foes.reduce((n, p) => n + p[0], 0) / foes.length, foes.reduce((n, p) => n + p[1], 0) / foes.length];
+  assert.ok(Math.abs(Math.hypot(brawler.at[0] - mid[0], brawler.at[1] - mid[1]) - CLOSE_STAND) <= 1, 'beside the group');
+  assert.equal(brawler.cover, 'half', 'the rules keep their cover; only the picture moves');
+  assert.ok(!L.units[crew[0].id].close, 'a shooter keeps their spot');
+  for (const e of b.enemies) e.out = true;
+  assert.ok(!layoutFight(b).units[crew[1].id].close, 'with the group gone, back on their spot');
+  // The stage: a close line fires as a lunge (MS.fire), a counter line as the Counter (longer, with hitAt).
+  for (const e of b.enemies) e.out = false;
+  const stage = { ...layoutFight(b), round: 2, van: b.spots.van, seed: 1 };
+  const drawn = Object.fromEntries(Object.entries(stage.units).map(([k, v]) => [k, { at: v.at, stance: v.stance }]));
+  const line = (o) => ({ kind: 'attack', rule: 'attack', actor: crew[1].id, guard: 1, success: true, damage: 10, hpDamage: 13, text: 'x', ...o });
+  const cue = (lines) => ({ phase: 'round', round: 2, stage, lines, beats: [] });
+  const blow = stageScript(drawn, cue([line({ close: true })]), { pace: 'watch' }).steps.find((x) => x.do === 'fire');
+  assert.equal(blow.close, true);
+  assert.ok(!blow.counter);
+  const one = stageScript(drawn, cue([line({ close: true, counter: true })]), { pace: 'watch' });
+  const c = one.steps.find((x) => x.do === 'fire');
+  assert.equal(c.counter, true);
+  assert.ok(c.hitAt > 0 && c.hitAt < c.dur, 'the blow lands inside the Counter, before it goes home');
+  assert.ok(!one.steps.some((x) => x.do === 'special'), 'no letterbox bars: the Counter is not drawn as a special move');
+  // The feed hands the stage its lines: the close and counter flags must come through (core/feed.js keeps a list of fields).
+  const ev = { kind: 'battle', phase: 'round', round: 2, text: 'x', stage, beats: [], lines: [{ kind: 'shoot', rule: 'attack', key: 'closeHit', text: 'x', actor: { id: crew[1].id }, guard: 1, close: true }, { kind: 'shoot', rule: 'attack', key: 'counterHit', text: 'x', actor: { id: crew[1].id }, guard: 1, close: true, counter: true }] };
+  const fed = feedItems([ev]).map((x) => x.cue?.battle).find(Boolean).lines;
+  assert.deepEqual(fed.map((l) => [!!l.close, !!l.counter]), [[true, false], [true, true]]);
+});

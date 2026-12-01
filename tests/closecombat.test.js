@@ -175,7 +175,8 @@ test('Counter: a shot that misses its carrier brings a close strike on the shoot
   const c = res.lines.find((l) => /^counter/.test(l.key));
   assert.ok(c, 'the counter strikes');
   assert.equal(c.stat, 'closeCombat');
-  assert.equal(c.burst, true, 'the stage draws it as the move');
+  assert.equal(c.counter, true, 'the stage draws it as the Counter (its own look, not a burst)');
+  assert.ok(!c.burst);
   assert.equal(R(b, 'jax').close, 0, 'and leaves them close to the shooter');
   assert.equal(R(b, 'jax').moved, true);
   const taken = 200 - b.enemies[0].hp;

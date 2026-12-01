@@ -24,7 +24,8 @@ export const PACE_K = { watch: 1, fast: 0.6, resolve: 0 };
 export const PACES = ['fast', 'watch', 'resolve'];
 // Step lengths at Watch, in ms.
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
-const MS = { enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, ping: 450, flank: 450, settle: 600 };
+// counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
+const MS = { counter: 1000, counterHit: 330, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, ping: 450, flank: 450, settle: 600 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -161,8 +162,10 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const from = sp ? (sp.look === 'ping' ? sp.star : sp.from) : l.actor;
       const to = enemyId(l.guard);
       if (sp && sp.look !== 'ping' && units[from] && units[to]) push({ do: 'camera', focus: [from, to] });
-      const fly = sp ? MS.fire * sp.mv.slow : MS.fire;
-      push({ do: 'fire', from, to, hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
+      // A close blow (2026-12-01): a lunge, as quick as a shot. The Counter: its own picture, longer, the blow landing at counterHit.
+      const counter = !sp && !!l.counter;
+      const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : MS.fire;
+      push({ do: 'fire', from, to, ...(l.close ? { close: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
       adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1);
       if (sp) sp.from = to;
     } else if (rule === 'overwatch' && l.guard != null) {
@@ -719,6 +722,37 @@ export function createStage(svg, deps) {
     }
     setTimeout(() => gone(node('path', { class: 'fs-slash', d: 'M-8 -4 Q0 5 8 -4', transform: `translate(${end[0]} ${end[1]}) rotate(${ang + 90})` }), 420), s.dur * 0.75);
   }
+  // Close combat (2026-12-01, the owner's pick in the Ability Lab: "Step in and swing", docs/mockups/ability-lab/abilities/closeblow.js). The runner
+  // stands beside the group they are in close with (core/fightmap.js layoutFight), so a blow is their own token lunging in and back with a knuckle
+  // burst where it lands: no tracer, no muzzle flash. The burst is four short square strokes and a hard ring.
+  function knuckles(at, counter = false) {
+    if (!at) return;
+    const big = counter ? 13 : 9;
+    for (let k = 0; k < 4; k++) {
+      const a = -Math.PI / 4 + (Math.PI / 2) * k + 0.2;
+      gone(node('line', { class: `fs-knuckle${counter ? ' is-counter' : ''}`, x1: at[0] + Math.cos(a) * 6, y1: at[1] + Math.sin(a) * 6, x2: at[0] + Math.cos(a) * (6 + big), y2: at[1] + Math.sin(a) * (6 + big) }), 320);
+    }
+    gone(node('circle', { class: `fs-impact${counter ? ' is-counter' : ''}`, cx: at[0], cy: at[1], r: counter ? 6 : 4 }), 520);
+  }
+  function lunge(a, b, s) {
+    const end = landing(b, s); const g = host(s.from);
+    const land = () => { if (s.hit || s.cracked || s.absorbed || s.fell) knuckles(end); };
+    if (!g || s.dur <= 0 || deps.reduced()) { setTimeout(land, Math.max(0, s.dur)); return; }
+    put(g, toward(end, a, 9), s.dur);
+    setTimeout(() => { land(); put(g, drawn[s.from]?.at ?? a, MS.gap); }, s.dur);
+  }
+  // The Counter: the shot that missed them has just gone by; they sidestep, dash to the shooter, the world holds a beat on the blow (the two of
+  // them lit, the rest dimmed), COUNTER over it, then they go back to where they stood. All of it inside the step's `dur`; the blow lands at `hitAt`.
+  function counterBlow(a, b, s) {
+    const end = landing(b, s); const g = host(s.from); const hitAt = s.hitAt ?? s.dur;
+    const land = () => { knuckles(end, true); float([end[0], end[1] - 8], word('stage.counter'), 'is-counter'); };
+    if (!g || s.dur <= 0 || deps.reduced()) { setTimeout(land, Math.max(0, hitAt)); return; }
+    const d = Math.hypot(end[0] - a[0], end[1] - a[1]) || 1; const side = [a[0] - ((end[1] - a[1]) / d) * 7, a[1] + ((end[0] - a[0]) / d) * 7];
+    put(g, side, hitAt * 0.3);
+    setTimeout(() => put(g, toward(end, side, 9), hitAt * 0.7), hitAt * 0.3);
+    setTimeout(() => { spot([s.from, s.to]); land(); }, hitAt);
+    setTimeout(() => { unspot(); put(g, drawn[s.from]?.at ?? a, Math.max(0, s.dur - hitAt) * 0.45); }, hitAt + (s.dur - hitAt) * 0.55);
+  }
   // Ping: a quick thin bolt from the star.
   function bolt(a, b, s) {
     const end = landing(b, s);
@@ -896,6 +930,8 @@ export function createStage(svg, deps) {
         else if (s.look === 'slash') slash(a, b, s);
         else if (s.look === 'ping') bolt(a, b, s);
         else if (s.slowmo && s.dur > 0 && !deps.reduced()) slowShot(a, b, s);
+        else if (s.counter) counterBlow(a, b, s);
+        else if (s.close) lunge(a, b, s);
         else tracer(a, b, s);
         setTimeout(() => {
           const g = host(s.to);

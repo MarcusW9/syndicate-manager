@@ -170,5 +170,25 @@ export function layoutFight(b, spots = b?.spots) {
     const p = place('guards', e.cover, e.n - 1);
     units[id] = { ...p, stance: e.out ? 'down' : e.approaching ? 'approaching' : 'up', entrance };
   }
+  // In close (2026-12-01, the owner's pick in the Ability Lab, "Step in and swing", docs/mockups/ability-lab/abilities/closeblow.js): a bare-handed
+  // runner in among an enemy group (core/fight.js r.close) stands beside it, CLOSE_STAND short of the group's middle on the side they came from,
+  // the next one CLOSE_FAN to either side. The rules still give them their cover: this is the picture only (`close: true`, `from`: their spot).
+  // With nobody of the group left up they are drawn back on their spot.
+  const fan = {};
+  for (const r of runners) {
+    const u = units[r.id];
+    if (!r.melee || r.close == null || !u || !['up', 'hunker'].includes(u.stance)) continue;
+    const foes = b.enemies.filter((e) => (e.group ?? 0) === r.close && !e.out && !e.fled).map((e) => units[enemyUnit(e.n)]?.at).filter(Boolean);
+    if (!foes.length) continue;
+    const c = [foes.reduce((n, q) => n + q[0], 0) / foes.length, foes.reduce((n, q) => n + q[1], 0) / foes.length];
+    const d = Math.hypot(u.at[0] - c[0], u.at[1] - c[1]) || 1;
+    const dir = [(u.at[0] - c[0]) / d, (u.at[1] - c[1]) / d];
+    const k = (fan[r.close] = (fan[r.close] ?? -1) + 1);
+    const side = k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * CLOSE_FAN;
+    const at = round([c[0] + dir[0] * CLOSE_STAND - dir[1] * side, c[1] + dir[1] * CLOSE_STAND + dir[0] * side]);
+    units[r.id] = { ...u, at, mark: null, close: true, from: u.at };
+  }
   return { units, points };
 }
+export const CLOSE_STAND = 26; // how far short of its group's middle a runner in close stands (map units)
+export const CLOSE_FAN = 30; // how far apart two runners in close with one group stand (wider than two tokens, 2026-12-01)
