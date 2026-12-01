@@ -16,7 +16,7 @@ for (const seed of workerData.seeds) {
     if (s.day === 52 * 7 + 1) at52 = { cash: s.cash, wages: s.crew.reduce((n, o) => n + o.wage, 0) };
     for (const m of s.inbox) if (!sent.has(m.id)) sent.set(m.id, m);
   };
-  const { state, deaths } = playWeeks(workerData.weeks, seed, carefulPolicy, { startCrew: 'fresh', hireAbove: 10000, onDay });
+  const { state, deaths } = playWeeks(workerData.weeks, seed, carefulPolicy, { startCrew: 'fresh', hireAbove: 10000, onDay, lead: !!workerData.lead });
   for (const m of state.inbox) if (!sent.has(m.id)) sent.set(m.id, m);
   const all = [...sent.values()];
   const firsts = (what) => state.crew.flatMap((op) => op.history.map((h) => dayIn(h, what)).filter((d) => d != null));

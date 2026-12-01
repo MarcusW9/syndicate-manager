@@ -47,7 +47,7 @@ function playAll() {
   const n = Math.max(1, Math.min(4, cpus().length));
   const parts = Array.from({ length: n }, (_, k) => SEEDS.filter((s) => s % n === k));
   return Promise.all(parts.map((seeds) => new Promise((ok, fail) => {
-    const w = new Worker(new URL('./fame-sim-worker.js', import.meta.url), { workerData: { seeds, weeks: WEEKS } });
+    const w = new Worker(new URL('./fame-sim-worker.js', import.meta.url), { workerData: { seeds, weeks: WEEKS, lead: process.env.SIM_LEAD === '1' } });
     w.once('message', ok); w.once('error', fail);
   }))).then((r) => r.flat());
 }
