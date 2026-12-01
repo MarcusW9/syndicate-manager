@@ -24,32 +24,46 @@ import { renderExpeditions, renderExpeditionPlan } from './expeditions.js';
 import { clientRivalLine } from '../data/rivals.js';
 import { esc, infoButton, infoHtml, cityName, face, statName, riskWord, subTabs, infoText, districtName, statusChip, riskBadge, daysLeft } from './shared.js';
 import { state, backLabel, V } from './view.js';
+import { districtArt } from './districtArt.js';
 
 // --- jobs and planning -----------------------------------------------------
+// The board in Today's dispatcher look (owner's pick C, 2026-12-01; docs/mockups/2026-12-01-jobs-board/): the sub-tabs drawn
+// like Today's week row, the board an instrument panel of cards that scrolls inside itself on a wide screen, and a side column
+// (street talk as a feed panel, the runners as Today's rows, the climb). Each card has three small pieces of hardware from the
+// owner's picks G1, G2 and G6: the pay in a recessed readout, a status light before its label, a block cursor on the open one.
+
+/** Street talk as a feed panel: the district's picture, the rumour's headline, its line, and a way to the district. */
 function streetTalk() {
   const r = activeRumour(state);
-  return r ? `<div class="talk"><strong>Street talk · ${esc(NAMES.districts[r.district] ?? r.district)}</strong><br>${esc(r.text)}</div>` : '';
+  if (!r) return '';
+  const where = NAMES.districts[r.district] ?? r.district;
+  return `<section class="jx-panel jx-talk" aria-label="Street talk">
+      <div class="jx-ph"><p class="jx-ph__t"><span aria-hidden="true" class="jx-ph__pre">Street // </span><span class="sr-only">Street talk, </span>${esc(where)}</p></div>
+      <div class="jx-talk__art" aria-hidden="true">${districtArt(r.district) ?? ''}</div>
+      ${r.tag ? `<p class="jx-talk__h">${esc(r.tag)}</p>` : ''}
+      <p class="jx-talk__text">${esc(r.text)}</p>
+      <button class="jx-link" data-action="district-open" data-id="${esc(r.district)}">Open ${esc(where.replace(/^The /, ''))} ›</button>
+    </section>`;
 }
 
 // The climb: how far the crew's name has to travel before bigger work is offered.
 function climbLine() {
   const next = nextUnlock(state);
   if (!next) return '';
-  // One compact line in the Heat meter's style (option B of five, owner's pick 2026-10-28; the
-  // others are in drafts/prototypes/reputation-gauge-options.html): a label, a small segmented
-  // track to the next unlock, the number, and the rest behind an (i). The (i) also holds the key
-  // to the stat icons on job cards, which show there without words (2026-10-28).
+  // A label, a segmented gauge to the next unlock (ten steps, whatever the gap), the number, and the rest behind an (i).
+  // The (i) also holds the key to the stat icons on job cards (2026-10-28).
   const rep = state.reputation ?? 0;
-  const pct = Math.round(Math.min(1, rep / next.rep) * 100);
+  const lit = Math.round(Math.min(1, rep / next.rep) * 10);
   const ladder = Object.entries(JOB_GATES).map(([threat, need]) => `${need} (threat ${threat})`).join(', ');
   return `<div class="climb infoline">
     <span class="climb__label">Rep</span>
-    <span class="heat__track climb__track" role="progressbar" aria-label="Reputation towards the next unlock" aria-valuenow="${Math.floor(rep)}" aria-valuemin="0" aria-valuemax="${next.rep}"><span style="width:${pct}%"></span></span>
+    <span class="jx-gauge climb__gauge" role="progressbar" aria-label="Reputation towards the next unlock" aria-valuenow="${Math.floor(rep)}" aria-valuemin="0" aria-valuemax="${next.rep}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}</span>
     <strong class="climb__value">${Math.floor(rep)}/${next.rep}</strong>
     ${infoButton('reputation', 'About reputation and job cards')}
+    <span class="climb__next">Bigger work at ${next.rep}</span>
   </div>
   ${infoHtml('reputation', `<p class="infotext small">${esc(`Bigger work opens up once people know your name. Finished jobs build it; aborts cost it. Rookie jobs are open from the start; the rest open at ${ladder}.`)}</p>
-  <p class="infotext small">On job cards, the corner is Joss's read of the risk (bigger and redder is riskier), then how many runners Joss would send and the job's key stats: ${ROLL_STATS.map(statIcon).join(' ')}</p>`)}`;
+  <p class="infotext small">On job cards, the bars are Joss's read of the risk (more and redder is riskier), then the runners Joss would send and the job's key stats: ${ROLL_STATS.map(statIcon).join(' ')}</p>`)}`;
 }
 
 /** Joss's read of one job for the board (core/squad.js jobRead), worked out once per state. */
@@ -187,28 +201,41 @@ function runnerWord(a) {
   return a.reason[0].toUpperCase() + a.reason.slice(1);
 }
 
-/** Who can run a job today, open by default; faces first, free people first. */
-function renderRunners() {
-  const people = state.crew.filter((o) => !o.freelance).map((op) => ({ op, a: availability(state, op) }))
-    .sort((x, y) => Number(y.a.ok) - Number(x.a.ok));
+/** Who is on the roster (not freelancers), free people first, with each one's availability. */
+const rosterNow = () => state.crew.filter((o) => !o.freelance).map((op) => ({ op, a: availability(state, op) }))
+  .sort((x, y) => Number(y.a.ok) - Number(x.a.ok));
+
+/** The runners as Today's rows: face, name, role, and free (teal) or when they're back. Each opens the runner's page. */
+function renderRunners(people) {
   const free = people.filter((x) => x.a.ok).length;
-  const out = people.length - free;
-  return `
-      <div class="runners">
-        <button class="runners__head" data-action="toggle-runners" aria-expanded="${!V.runnersHidden}">
-          <span><strong class="runners__free">${free} ${free === 1 ? 'runner' : 'runners'} free today</strong>${out ? ` · ${out} out` : ''}</span>
-          <span class="runners__toggle">${V.runnersHidden ? 'Show' : 'Hide'}</span>
-        </button>
-        ${V.runnersHidden ? '' : `<ul class="runners__list">
-          ${people.map(({ op, a }) => `<li><button class="runner ${a.ok ? (a.reason === 'ready' ? 'is-free' : 'is-worn') : 'is-out'}" data-action="op-link" data-id="${esc(op.id)}" aria-label="${esc(op.handle)}, ${esc(runnerWord(a))}: open their page">${face(op)}<strong>${esc(op.handle)}</strong><span>${esc(runnerWord(a))}</span></button></li>`).join('')}
-        </ul>`}
-      </div>`;
+  return `<section class="jx-runners" aria-label="Runners">
+      <h2 class="dsp-h">Runners <span class="dsp-h__n">${free} of ${people.length} free</span></h2>
+      <ul class="dsp-rows">${people.map(({ op, a }) => `<li><button class="dsp-row" data-action="op-link" data-id="${esc(op.id)}" aria-label="${esc(op.handle)}, ${esc(runnerWord(a))}: open their page">${face(op, 'sm')}<span class="dsp-row__text"><span class="dsp-row__title">${esc(op.handle)}</span><span class="dsp-row__sub">${esc(op.role ?? '')}</span></span><span class="dsp-row__stamp ${a.ok ? (a.reason === 'ready' ? 'is-free' : 'is-worn') : ''}">${esc(runnerWord(a))}</span></button></li>`).join('')}</ul>
+    </section>`;
+}
+
+const RISK_STEPS = { low: 1, moderate: 2, high: 3, extreme: 4 };
+/** Joss's read of the risk as a four-step gauge with its word; dim while the read is on its way. */
+function riskGauge(level) {
+  const n = level ? RISK_STEPS[level] ?? 0 : 0;
+  const word = level ? riskWord(level) : null;
+  return `<span class="jx-risk ${level ? `jx-risk--${esc(level)}` : 'is-reading'}" role="img" aria-label="${level ? `${esc(word)} risk` : 'Joss is still reading the risk'}"><span class="jx-gauge" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span><span aria-hidden="true">${level ? esc(word) : '…'}</span></span>`;
+}
+
+/** A job's status in words (new, last day, ends tomorrow, wants N, days left) and its light's tone. */
+function jobStatus(j, size, short) {
+  const left = j.expiresDay - state.day;
+  if (left <= 0) return ['Last day', 'warn'];
+  if (left === 1) return ['Ends tmrw', 'warn'];
+  if (short) return [`Wants ${size}`, 'dim'];
+  if (j.offeredDay === state.day) return ['New', 'new'];
+  return [`${left} days`, 'dim'];
 }
 
 function jobCard(j) {
   const v = jobView(state, j);
   const t = v.tpl;
-  // With a worker the read may not be in yet: the card draws at once with a quiet corner and fills in when it lands (warmBoard).
+  // With a worker the read may not be in yet: the card draws at once, quiet, and fills in when it lands (warmBoard).
   const r = knownRead(j) ?? (canWork() ? (readOffThread(j), null) : boardRead(j));
   const flags = jobFlags(v);
   // A note only when Joss's squad has a catch: someone missing, or someone tired or hurt.
@@ -216,41 +243,72 @@ function jobCard(j) {
   const note = !r ? '' : r.short ? `short ${r.short}` : worn ? `${worn.op.handle} is ${worn.a.reason === 'fatigued' ? 'tired' : 'hurt'}` : '';
   // The job's key skills, each an icon with its name (2026-11-05: the icons alone didn't say what they were).
   const stats = t.keyStats.map((k) => `<span class="keyglyph">${statGlyph(k)}<span>${esc(statName(k).toLowerCase())}</span></span>`).join('');
-  const risk = r ? riskWord(r.level) : null;
   const size = r ? r.size || t.crewSize : null;
+  const [status, tone] = jobStatus(j, size ?? t.crewSize, Boolean(r?.short));
+  const n = boardOrder().findIndex((x) => x.id === j.id) + 1;
+  const pay = money(v.pay);
   return `
       <li>
-        <button class="row jobcard ${V.plan?.jobId === j.id ? 'is-selected' : ''} ${r ? '' : 'is-reading'}" data-action="open-job" data-id="${esc(j.id)}">
-          <strong class="jobcard__name">${esc(t.name)}</strong><strong class="jobcard__pay">${money(v.pay)}</strong>
-          <span class="jobcard__client">${esc(v.client?.name ?? 'Walk-in job')}</span>${j.expiresDay === state.day ? '<span class="jobcard__left">ends today</span>' : ''}
-          ${flags.length ? `<span class="jobcard__flags">${flags.map(([tone, text]) => `<span class="flag flag--${tone}">${esc(text)}</span>`).join('')}</span>` : ''}
-          <span class="jobcard__facts"><span>${r ? `<span class="jobcard__n">${size}</span> ${size === 1 ? 'runner' : 'runners'}` : '<span class="jobcard__n jobcard__wait" aria-label="Joss is still counting">–</span> runners'} · ${esc(crewStandard(v.threat).label)} · </span><span class="keyglyphs">${stats}</span>${note ? ` · <span class="jobcard__note">${esc(note)}</span>` : ''}</span>
-          ${r ? `<span class="riskcorner riskcorner--${esc(r.level)}" role="img" aria-label="${esc(risk)} risk" title="${esc(risk[0].toUpperCase() + risk.slice(1))} risk"></span>`
-    : '<span class="riskcorner riskcorner--reading" role="img" aria-label="Joss is still reading the risk"></span>'}
+        <button class="jobcard jx-card ${V.plan?.jobId === j.id ? 'is-selected' : ''} ${r ? '' : 'is-reading'} ${r?.short ? 'is-short' : ''}" data-action="open-job" data-id="${esc(j.id)}">
+          <span class="jx-card__ch"><i class="jx-light jx-light--${tone}" aria-hidden="true"></i><span aria-hidden="true">Job.${String(n).padStart(2, '0')} // </span><b>${esc(cityName(t.district))}</b> <span aria-hidden="true">//</span><span class="sr-only">,</span> <span class="jobcard__client">${esc(v.client?.name ?? 'Walk-in')}</span></span>
+          <span class="jx-card__top"><strong class="jobcard__name">${esc(t.name)}</strong><span class="jx-pay"><span class="jx-pay__ghost" aria-hidden="true">${esc(pay.replace(/\d/g, '8'))}</span><strong class="jobcard__pay">${esc(pay)}</strong></span></span>
+          <span class="jx-card__mid">
+            <span class="jx-crew">${r?.crew.length ? `<span class="dsp-faces" aria-hidden="true">${r.crew.slice(0, 4).map((op) => face(op, 'sm')).join('')}</span>` : ''}<span>${r ? `<span class="jobcard__n">${size}</span> ${size === 1 ? 'runner' : 'runners'}` : '<span class="jobcard__n jobcard__wait" aria-label="Joss is still counting">–</span> runners'} · ${esc(crewStandard(v.threat).label)}${note ? ` · <span class="jobcard__note">${esc(note)}</span>` : ''}</span></span>
+            <span class="keyglyphs">${stats}</span>
+          </span>
+          <span class="jx-card__bot">${riskGauge(r?.level)}${flags.map(([ftone, text]) => `<span class="flag flag--${ftone}">${esc(text)}</span>`).join('')}<span class="jx-tag jx-tag--${tone}">${esc(status)}</span></span>
         </button>
       </li>`;
 }
 
-/** Jobs: what work there is. Sub-tabs Board · Heists · Side · Clients. `tab` overrides the sub-tab (the list beside a plan). */
+/** The board's panel: its head (how many open, who is free), the cards, and Side work at its foot. */
+function renderBoard(jobs, people) {
+  const freeOps = people.filter((x) => x.a.ok).map((x) => x.op);
+  return `<section class="jx-panel jx-board" aria-label="The job board">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Board // </span>${jobs.length} open</h2>
+        <span class="jx-ph__r">${freeOps.length ? `<span class="dsp-faces" aria-hidden="true">${freeOps.slice(0, 5).map((op) => face(op, 'sm')).join('')}</span>` : ''}<span>${freeOps.length} free today</span></span></div>
+      ${jobs.length ? `<ul class="jx-cards scrollbox">${jobs.map(jobCard).join('')}</ul>` : '<p class="jx-empty muted">No work on the board. New work comes in through the week.</p>'}
+      <button class="jx-foot" data-action="jobs-tab" data-id="side">Side work ›<span>Quick jobs for whoever is free</span></button>
+    </section>`;
+}
+
+/** Jobs: what work there is. Sub-tabs Board · Heists · Side · Trips · Clients. `tab` overrides the sub-tab (the list beside a plan). */
 export function renderJobs(tab = V.jobsTab) {
   const which = ['board', 'heists', 'side', 'expeditions', 'clients'].includes(tab) ? tab : 'board';
-  const jobs = boardOrder();
+  const people = rosterNow();
+  const free = people.filter((x) => x.a.ok).length;
+  const head = `<div class="jx-head">
+      <h1 class="sr-only">Jobs</h1>
+      ${subTabs('Jobs sections', 'jobs-tab', [['board', 'Board'], ['heists', 'Heists'], ['side', 'Side'], ['expeditions', 'Trips'], ['clients', 'Clients']], which)}
+      <p class="jx-status">Crew <b>${free} of ${people.length}</b> free</p>
+    </div>`;
+  if (which === 'board') {
+    return `<div class="jx">${head}
+      <div class="jx-cols">
+        ${renderBoard(boardOrder(), people)}
+        <aside class="jx-side">${streetTalk()}${renderRunners(people)}${climbLine()}</aside>
+      </div></div>`;
+  }
   const body = {
-    board: () => `${streetTalk()}
-      ${climbLine()}
-      ${renderRunners()}
-      ${jobs.length ? `<ul class="list list--cols jobslist">${jobs.map(jobCard).join('')}</ul>` : '<p class="muted">No work on the board. New work comes in through the week.</p>'}`,
     heists: () => renderHeist() || '<p class="muted">No heist on right now.</p>',
     side: () => renderPosts() + renderSideBoard(),
     expeditions: () => renderExpeditions(),
     clients: () => renderClientList(),
   }[which]();
-  return `
-    <section class="panel jobsboard">
-      <h1>Jobs</h1>
-      ${subTabs('Jobs sections', 'jobs-tab', [['board', 'Board'], ['heists', 'Heists'], ['side', 'Side'], ['expeditions', 'Trips'], ['clients', 'Clients']], which)}
-      ${body}
-    </section>`;
+  return `<div class="jx">${head}<section class="panel jobsboard">${body}</section></div>`;
+}
+
+/**
+ * The board fits the window from where it starts on a wide screen (as Today's open message, ui/dispatch.js fitReader): CSS caps
+ * it at the window under the sticky top bar and this lowers the cap by whatever sits above it, so the cards scroll inside the
+ * panel and the page doesn't. Only when that leaves most of the window; on a short screen the page scrolls. A no-op elsewhere.
+ */
+export function fitBoard(rootEl) {
+  const box = rootEl?.querySelector?.('.jx-cols > .jx-board');
+  if (!box || box.closest('.jobsplit') || typeof window === 'undefined') return; // beside a plan the whole list scrolls instead
+  const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
+  const fits = window.innerHeight - top >= window.innerHeight * 0.6;
+  box.style.setProperty('--board-top', `${fits ? Math.max(84, Math.round(top)) : 84}px`);
 }
 
 const PURPOSE = { money: 'Money', training: 'Training', trust: 'Client trust', info: 'Intel' };

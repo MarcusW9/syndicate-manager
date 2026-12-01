@@ -24,7 +24,7 @@ import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore } from './city.js';
 import { renderRecruit, renderOperative, renderCrew } from './crew.js';
 import { wideHall, hallArtOn, renderHallPage, renderTong } from './hallscreens.js';
-import { renderJobs, renderSidePlan, renderClientPage, warmBoard } from './jobs.js';
+import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
 import { renderPlan } from './plan.js';
 import { renderRaidCallSheet } from './raidcards.js';
@@ -206,6 +206,7 @@ export function render() {
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
   fitReader(root); // the open message fits the window from where it starts
+  fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
   fitGearArt(root); // the squad board's gear drawings fill their cells

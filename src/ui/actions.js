@@ -350,7 +350,6 @@ export function onClick(e) {
         overwatch: r?.picks.overwatch ?? null, kit: r?.picks.kit ?? null, wheels: r?.picks.wheels ?? null, standby: r?.picks.standby ?? null };
       break;
     }
-    case 'toggle-runners': V.runnersHidden = !V.runnersHidden; break;
     case 'toggle-meet': V.meetHidden = !V.meetHidden; break;
     case 'client-info': V.clientOpen = !V.clientOpen; break;
     case 'plan-why': V.whyOpen = !V.whyOpen; break;

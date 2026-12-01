@@ -212,15 +212,7 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 .upcoming__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.85rem; line-height: 1.35; }
 .upcoming__items .is-short { color: #ff8a8a; }
 
-/* Job cards (2026-10-28): name and pay, client and "ends today", flags only when there's news,
-   runners and key-stat icons; the risk is the top-right corner, sized and coloured by level. */
-.row.jobcard { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 12px; padding-right: 28px; }
-.row.jobcard.is-selected { background: rgba(61, 232, 216, 0.07); box-shadow: inset 0 0 0 1px var(--accent-2); }
-.jobcard__pay, .jobcard__left { text-align: right; }
-.jobcard__left { font-size: 0.8rem; color: var(--text); font-weight: 600; white-space: nowrap; }
-.jobcard__client { grid-column: 1; font-size: 0.9rem; color: var(--muted); }
-.jobcard__flags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
-.jobcard__facts { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; font-size: 0.85rem; color: var(--muted); }
+/* Job cards: the card itself is drawn in "Jobs as an instrument" (2026-12-01, the end of this file); these pieces are shared. */
 .jobcard__note { color: #ff9a5a; }
 .keyglyphs { display: inline-flex; gap: 6px; color: var(--text); }
 .keyglyph { display: inline-flex; align-items: center; gap: 3px; } .keyglyph > span { font-size: 0.74rem; color: var(--muted); }
@@ -230,34 +222,8 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 .flag--bad { color: var(--danger); }
 .flag--good { color: #5fe0a5; }
 .flag--info { color: var(--muted); }
-/* Risk corner: grows with the level, so it reads without the colour (ART.md rule 1). */
-.riskcorner { position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-top: 1.5px solid; border-right: 1.5px solid; opacity: 0.7; pointer-events: none; }
-.riskcorner--low { border-color: #5fe0a5; }
-.riskcorner--moderate { border-color: var(--warn); }
-.riskcorner--high { border-color: #ff9a5a; }
-.riskcorner--extreme { border-color: var(--danger); }
-/* Joss's read still on its way (ui/boardwork.js): the same bracket in the muted line colour, breathing; the card keeps its shape. */
-.riskcorner--reading { border-color: var(--muted); opacity: 0.35; animation: riskcorner-wait 1.1s ease-in-out infinite alternate; }
-@keyframes riskcorner-wait { to { opacity: 0.12; } }
-@media (prefers-reduced-motion: reduce) { .riskcorner--reading { animation: none; } }
 .jobcard__n { display: inline-block; min-width: 1ch; text-align: center; } /* the count's place is kept while the read is on its way */
 .jobcard__wait { opacity: 0.6; }
-/* Who can run a job today: open by default, folds to one line. */
-.runners { border: 1px solid var(--line); background: #141820; margin: 4px 0 12px; }
-.runners__head { width: 100%; min-height: var(--tap); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer; }
-.runners__free { color: #5fe0a5; }
-.runners__toggle { font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.75rem; color: var(--accent-2); }
-.runners__list { list-style: none; margin: 0; padding: 0 12px 12px; display: flex; gap: 8px; overflow-x: auto; }
-.runner { flex: 0 0 76px; display: grid; justify-items: center; gap: 2px; text-align: center; padding: 6px 2px; border: 1px solid var(--line); }
-/* A runner on the job board opens their page (gear, record), and Back returns to the job (2026-11-06). */
-.runners__list > li { display: contents; }
-button.runner { background: none; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
-button.runner:hover, button.runner:focus-visible { border-color: var(--accent-2); }
-.runner strong { font-size: 0.8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.runner span { font-size: 0.7rem; color: var(--muted); line-height: 1.2; }
-.runner.is-free span { color: #5fe0a5; font-weight: 700; }
-.runner.is-worn span { color: #ff9a5a; font-weight: 700; }
-.runner.is-out { opacity: 0.5; }
 /* Side work: the reward first. */
 .row.siderow { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; width: 100%; text-align: left; }
 .siderow__reward { font-size: 1rem; }
@@ -287,8 +253,11 @@ button.runner:hover, button.runner:focus-visible { border-color: var(--accent-2)
   .jobsplit__side .planbar__why, .jobsplit__side .planbar__line { display: block; overflow: visible; -webkit-line-clamp: unset; } /* room for the whole reason */
   .jobsplit__side .planbar__why--more { display: grid; }
   .jobsplit__side .planbar__tries { flex: none; }
-  .jobsplit__list .jobslist { grid-template-columns: 1fr; }
-  .jobsplit__list .sidelist, .jobsplit__list h2, .jobsplit__list .infoline:not(.climb), .jobsplit__list .talk { display: none; }
+  .jobsplit__list .jx-cards { grid-template-columns: minmax(0, 1fr); }
+  .jobsplit__list .jx-side, .jobsplit__list .jx-head, .jobsplit__list .jx-foot { display: none; } /* beside a plan: the board alone */
+  .jobsplit__list .jx-cols { grid-template-columns: minmax(0, 1fr); }
+  .jobsplit__list .jx-cols > .jx-board { display: block; max-height: none; } /* the list beside the plan scrolls as a whole */
+  .jobsplit__list .jx-cols > .jx-board .jx-cards { overflow: visible; margin-right: 0; }
   .jobsplit__plan [data-action="back"] { display: none; }
 }
 .clients { margin-top: 16px; }
@@ -3996,3 +3965,123 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .dfeed__timer.is-run { animation: dfeed-timer 8s linear forwards; }
 @keyframes dfeed-timer { from { width: 0; } to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .dfeed__timer { display: none; } .dfeed__slide.is-arriving, .dfeed__slide.is-arriving::after { animation: none; } }
+
+
+/* ---------------------------------------------------------------------------------------------------------
+   Jobs as an instrument (2026-12-01; ui/jobs.js renderJobs; the owner's pick C of docs/mockups/2026-12-01-jobs-board/ with
+   G1, G2 and G6: "The today screen has what I consider now the optimal UI ... bring them in line"). Today's dispatcher look on
+   Jobs: the sub-tabs drawn like Today's week row; the board as the feed's instrument panel (near-black, two cut corners with
+   their hairlines, a monospace head, teal ticks at the foot) holding cards like Needs you's card (dot grid, ruler ticks, one
+   cut corner); the side column as Today's right column (street talk as a feed panel, runners as rows, the climb). On a wide,
+   tall screen the board fits the window and its cards scroll inside it (ui/jobs.js fitBoard). Each card: a status light before
+   its label (G2), the pay in a recessed readout with its unlit segments ghosted behind (G1), a block cursor after the open
+   card's name (G6). No glow. The dispatcher's tokens are set here too, so Jobs looks the same whichever Today is picked.
+   --------------------------------------------------------------------------------------------------------- */
+.jx { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-line: #403b41; --dsp-panel: #34313a; --dsp-teal: #6fb8b0; --dsp-amber: #e2a23f; --dsp-faint: #8a828b;
+  display: grid; gap: 14px; }
+.jx > *, .jx-cols > * { min-width: 0; }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.jx) { max-width: 1440px; } }
+.jx-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; }
+.jx-head .subtabs { display: flex; margin: 0; border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
+.jx-head .subtab { position: relative; flex: 1 0 auto; min-width: 104px; min-height: 48px; padding: 0 16px; border-right: 1px solid var(--dsp-hair);
+  font-weight: 600; font-size: 0.9rem; letter-spacing: 0.14em; color: var(--muted); box-shadow: none; }
+.jx-head .subtab:first-child { border-left: 1px solid var(--dsp-hair); }
+.jx-head .subtab.is-on { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.06); box-shadow: none; }
+.jx-head .subtab.is-on::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--dsp-teal); }
+.jx-status { margin: 0 0 0 auto; padding-bottom: 12px; color: var(--muted); font-size: 0.95rem; }
+.jx-status b { color: var(--text); font-weight: 600; }
+.jx-cols { display: grid; gap: 20px; align-items: start; }
+.jx-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .jx-cols { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
+@media (max-width: 699px) {
+  .jx-head { gap: 8px; } .jx-status { order: -1; margin: 0; padding: 0; font-size: 0.9rem; }
+  .jx-head .subtabs { width: 100%; } .jx-head .subtab { min-width: 0; padding: 0 6px; font-size: 0.8rem; letter-spacing: 0.08em; }
+}
+
+/* The instrument panel (the board, street talk): two opposite corners cut, each cut drawn back as a hairline. */
+.jx-panel { position: relative; background: linear-gradient(180deg, #1c1b20, #141317); border: 1px solid var(--dsp-panel);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.jx-panel::after { content: ''; position: absolute; inset: -1px; z-index: 3; pointer-events: none; background:
+  linear-gradient(225deg, transparent 7.9px, var(--dsp-panel) 7.9px 9.3px, transparent 9.3px) top right / 14px 14px no-repeat,
+  linear-gradient(45deg, transparent 7.9px, var(--dsp-panel) 7.9px 9.3px, transparent 9.3px) bottom left / 14px 14px no-repeat; }
+.jx-panel::before { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 4px; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.4) 0 1px, transparent 1px 8px); }
+.jx-ph { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; background: #0f0e12; border-bottom: 1px solid var(--dsp-hair); }
+.jx-ph__t { margin: 0; font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+.jx-ph__pre { color: #6a6470; }
+.jx-ph__r { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--muted); }
+.jx-ph .dsp-faces .face { box-shadow: 0 0 0 1px #0f0e12; }
+.jx-foot, .jx-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tap); padding: 0 16px 4px; background: none; border: 0;
+  border-top: 1px dashed var(--dsp-hair); color: var(--dsp-teal); font: 600 0.75rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.12em; text-transform: uppercase; text-align: left; cursor: pointer; }
+.jx-foot span { margin-left: auto; color: var(--dsp-faint); letter-spacing: 0.04em; text-transform: none; }
+.jx-foot:hover, .jx-link:hover, .jx-foot:focus-visible, .jx-link:focus-visible { background: rgba(111, 184, 176, 0.06); }
+.jx-empty { margin: 0; padding: 18px 16px; }
+@media (max-width: 479px) { .jx-foot span, .jx-ph__r .dsp-faces { display: none; } }
+.jx-ph__t, .jx-ph__r { white-space: nowrap; }
+
+/* The cards */
+.jx-cards { list-style: none; margin: 0; padding: 14px 14px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; align-content: start; }
+.jx-cards > li { display: flex; min-width: 0; }
+.jx-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; width: 100%; padding: 12px 14px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
+  background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
+  border: 1px solid #2c2a30; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.jx-card > * { min-width: 0; }
+.jx-card::before { content: ''; position: absolute; left: 12px; right: 26px; top: 0; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.35) 0 1px, transparent 1px 8px); }
+.jx-card::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: linear-gradient(225deg, transparent 6.4px, #2c2a30 6.4px 7.8px, transparent 7.8px) top right / 12px 12px no-repeat; }
+.jx-card:hover, .jx-card:focus-visible { border-color: color-mix(in srgb, var(--dsp-teal) 40%, #2c2a30); }
+.jx-card.is-selected { border-color: color-mix(in srgb, var(--dsp-teal) 60%, #2c2a30); box-shadow: inset 3px 0 0 var(--dsp-teal); }
+.jx-card.is-short { opacity: 0.62; }
+.jx-card__ch { display: block; margin: 0; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6a6470;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jx-card__ch b { color: color-mix(in srgb, var(--dsp-teal) 80%, #fff); font-weight: 600; }
+.jx-card__ch .jobcard__client { font-size: inherit; color: inherit; }
+/* G2: the status light (teal new, amber ending today or tomorrow, grey otherwise); the status is also on the card in words */
+.jx-light { display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: 1px; background: #4a4650; }
+.jx-light--new { background: var(--dsp-teal); } .jx-light--warn { background: var(--dsp-amber); }
+.jx-card__top { display: flex; align-items: center; gap: 10px; }
+.jx-card .jobcard__name { flex: 1; min-width: 0; font: 700 1.15rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; color: #d9e6e4;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* G6: a block cursor after the open card's name */
+.jx-card.is-selected .jobcard__name::after { content: ''; display: inline-block; width: 0.5em; height: 0.85em; margin-left: 6px; vertical-align: -0.05em; background: var(--dsp-teal); opacity: 0.85; }
+/* G1: the pay in a recessed readout, its unlit segments ghosted behind the digits */
+.jx-pay { position: relative; flex: none; padding: 3px 8px 2px; border: 1px solid #2a282e; box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.6);
+  background: repeating-linear-gradient(0deg, rgba(226, 178, 87, 0.035) 0 1px, transparent 1px 3px), #0b0a0d; }
+.jx-pay__ghost, .jx-card .jobcard__pay { font: 700 1.05rem var(--display, inherit); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: #e2b257; white-space: nowrap; }
+.jx-pay__ghost { position: absolute; right: 8px; top: 3px; opacity: 0.08; }
+.jx-card .jobcard__pay { position: relative; display: block; }
+.jx-card__mid { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.jx-crew { display: inline-flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--muted); }
+.jx-crew .dsp-faces .face { box-shadow: 0 0 0 1px #17161a; }
+.jx-card .keyglyphs { flex-wrap: wrap; gap: 2px 10px; }
+.jx-card__bot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 9px; border-top: 1px solid #2a282e; }
+.jx-card .flag, .jx-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap;
+  font: 600 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
+.jx-tag--new { color: var(--dsp-teal); } .jx-tag--warn { color: var(--dsp-amber); } .jx-tag--dim { color: #6d7787; }
+/* Joss's read of the risk: four steps and the word, so it reads without the colour (ART.md rule 1) */
+.jx-risk { --rc: #6d7787; display: inline-flex; align-items: center; gap: 8px; font: 600 0.74rem var(--display, inherit); letter-spacing: 0.12em; text-transform: uppercase; color: var(--rc); white-space: nowrap; }
+.jx-risk--low { --rc: #86c9a2; } .jx-risk--moderate { --rc: #d9b84a; } .jx-risk--high { --rc: #e08a4f; } .jx-risk--extreme { --rc: #e8766b; }
+.jx-risk.is-reading { opacity: 0.5; }
+.jx-gauge { display: inline-flex; gap: 1px; } .jx-gauge i { width: 5px; height: 12px; background: #2c2a30; } .jx-risk .jx-gauge i.on { background: var(--rc); }
+
+/* The board fits the window on a wide, tall screen: the head and Side work stay put, the cards scroll inside (Today's .scrollbox rail). */
+@media (min-width: 900px) and (min-height: 600px) {
+  .jx-cols > .jx-board { display: flex; flex-direction: column; max-height: calc(100dvh - var(--board-top, 84px) - 26px - env(safe-area-inset-bottom)); }
+  .jx-cols > .jx-board .jx-cards { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: 4px; }
+}
+
+/* The side column */
+.jx-talk__art { position: relative; height: 150px; overflow: hidden; display: flex; align-items: flex-end; line-height: 0; }
+.jx-talk__art .scene { display: block; width: 100%; height: auto; }
+.jx-talk__art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px), linear-gradient(180deg, transparent 60%, #141317); }
+.jx-talk__h { margin: 0; padding: 12px 16px 4px; font-family: var(--display, inherit); font-weight: 700; font-size: 1.15rem; }
+.jx-talk__h::before { content: '▌' / ''; color: var(--dsp-teal); margin-right: 6px; }
+.jx-talk__text { margin: 0; padding: 4px 16px 12px; font-size: 0.86rem; color: var(--muted); }
+.jx-runners .dsp-h { margin-top: 4px; }
+.jx-runners .dsp-row { min-height: 50px; }
+.jx-runners .dsp-row__stamp.is-free { color: var(--dsp-teal); }
+.jx-runners .dsp-row__stamp.is-worn { color: #e0a05a; }
+.jx .climb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 12px 2px 4px; border-top: 1px solid var(--dsp-hair); }
+.climb__gauge i { width: 7px; height: 12px; background: #2c2a30; } .climb__gauge i.on { background: var(--dsp-teal); }
+.climb__next { margin-left: auto; font-size: 0.8rem; color: var(--dsp-faint); }
+@media (max-width: 899px) { .jx-talk__art { height: 110px; } }
