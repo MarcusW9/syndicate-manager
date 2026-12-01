@@ -121,6 +121,17 @@ export const FIGHT_TEXT = {
   'attackGone': '{who} finds the target already down.',
   // Close combat (2026-12-01, the stat line's slice 2): Claude's drafts, the owner's to rewrite (drafts/writing-tasks.md).
   'closeIn': '{who} closes in on {enemy}.',
+  // The chair (slice 3, 2026-12-01; Claude's draft): the chair leader moves a runner to cover a shot nobody answered.
+  // The cyberdeck on overwatch (slice 3; Claude's drafts).
+  'deckFail': '{who} is on the wire, but {enemy} stays out of reach.',
+  'deckDisable': '{who} kills {enemy} from the wire.',
+  'deckTakeOver': '{who} takes over {enemy}: it turns on its own side.',
+  'deckJam': '{who} drowns out {enemy}\'s call.',
+  'deckBlind': '{who} blinds the cameras {enemy} is shooting by.',
+  'deckDroneHit': 'The taken drone, {enemy}, fires on {target}.',
+  'deckDroneOut': 'The taken drone, {enemy}, puts {target} down.',
+  'deckDroneDone': '{enemy} burns out and drops.',
+  'chairDirects': '{who}, on the wire: "{mover}, cover {target}."',
   'closeHit': '{who} lands a blow on {enemy}.',
   'closeCrack': "{who} hammers {enemy}'s armour.",
   'closeOut': '{who} puts {enemy} out of the fight up close.',
@@ -168,6 +179,27 @@ export const FIGHT_TEXT = {
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
   'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
   'view.bareHands': 'bare hands', // ... and before (draft)
+  // The leaders on the round screen (slice 3, draft, 2026-12-01; core/fightview.js leadView).
+  'view.lead.inside': '{who} leads inside: the crew holds steadier (+{nerve} Nerve) while they stand.',
+  'view.lead.insideDown': '{who} is down: nobody is steadying the crew.',
+  'view.lead.cut': "{who}'s link is cut this round: a radio call got through.",
+  'view.lead.directed': '{who} moved {mover} to cover {target}.',
+  'view.lead.left': '{who} in the chair can re-order {n} more this fight.',
+  'view.lead.spent': '{who} in the chair has used their re-orders.',
+  'view.lead.coming': 'Coming: {what}.',
+  'view.lead.nothing': 'Nothing more is coming that the chair can see.',
+  'view.lead.arriving': '{n} called in, here round {round}',
+  'view.lead.pressure': 'more pressure from round {round}',
+  'view.lead.wave': '{n} {kind} round {round}',
+  'view.lead.whoever': 'of whoever they send',
+  'view.lead.peek': 'On the cameras: {enemy} will {move} next round.',
+  'view.lead.card.aim': 'take a shot',
+  'view.lead.card.flank': 'try to flank',
+  'view.lead.card.backup': 'call for backup',
+  'view.lead.card.alarm': 'go for the alarm',
+  'view.deck.drone': '{who} on the deck goes for {enemy}: disable it, or take it over on a strong roll.',
+  'view.deck.jam': "{who} on the deck will jam {enemy}'s call.",
+  'view.deck.blind': '{who} on the deck will loop the cameras on {enemy}: their shot is harder.',
   'intent.shield': '{who} shields {target} ({why}).',
   'intent.patch': '{who} patches up {target} ({why}).',
   'intent.stabilise': '{who} stabilises {target} ({why}).',

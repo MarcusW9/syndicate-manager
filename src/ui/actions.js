@@ -21,7 +21,7 @@ import { fightTap, takeOrders } from './fightorders.js';
 import { fightScreenTap, takeFightChange } from './fightscreen.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
 import { takeCall, letThemRun, takeCommand } from '../core/away.js';
-import { assignSlot, planKit } from './board.js';
+import { assignSlot, planKit, planLeaders } from './board.js';
 import { leanPicks } from './plan.js';
 import { gearPlace } from './gear.js';
 import { buyGear, buyOffer, itemName, sellPrice, sellGear, sellMany, equip, unequip, markSeen } from '../core/gear.js';
@@ -347,7 +347,8 @@ export function onClick(e) {
       V.whyOpen = false; // the bar starts with one line on every job
       V.jossSig = r ? JSON.stringify([r.picks.crew, r.approach, r.picks.overwatch ?? null, r.picks.kit ?? null, r.picks.wheels ?? null]) : null;
       V.plan = { jobId: id, crew: r ? r.picks.crew : [], approach: r ? r.approach : 'stealth', orders: 'steady', callIn: 'risky', mode: 'away',
-        overwatch: r?.picks.overwatch ?? null, kit: r?.picks.kit ?? null, wheels: r?.picks.wheels ?? null, standby: r?.picks.standby ?? null };
+        overwatch: r?.picks.overwatch ?? null, kit: r?.picks.kit ?? null, wheels: r?.picks.wheels ?? null, standby: r?.picks.standby ?? null,
+        leader: r?.picks.leader ?? null, chairLeads: !!r?.picks.chair }; // Joss names the leaders too (slice 3)
       break;
     }
     case 'toggle-runners': V.runnersHidden = !V.runnersHidden; break;
@@ -372,6 +373,10 @@ export function onClick(e) {
     // The squad board (ui/board.js): tap a card, pick who goes there; anyone already placed swaps.
     case 'info': if (openInfo.has(id)) openInfo.delete(id); else openInfo.add(id); break;
     case 'pick-slot': V.pickSlot = id; break;
+    // The Command strip (slice 3): who leads inside (a row of the inside crew opens under the seat), and whether the chair leads.
+    case 'lead-open': V.plan.leadOpen = !V.plan.leadOpen; break;
+    case 'lead-pick': V.plan.leader = id || null; V.plan.leadOpen = false; break;
+    case 'chair-toggle': V.plan.chairLeads = !V.plan.chairLeads; break;
     case 'pick-sort': V.pickSort = id; break;
     case 'close-picker': V.focusNext = { action: 'pick-slot', id: V.pickSlot }; V.pickSlot = null; break;
     case 'assign': Object.assign(V.plan, assignSlot(V.plan, V.pickSlot, id || null)); V.focusNext = { action: 'pick-slot', id: V.pickSlot }; V.pickSlot = null; break;
@@ -380,7 +385,7 @@ export function onClick(e) {
     case 'joss': {
       // The smallest squad that gets the best risk for this approach (core/squad.js leanPicks); standby is the player's call.
       const p = leanPicks(state, state.jobs.find((j) => j.id === V.plan.jobId), V.plan.approach);
-      Object.assign(V.plan, { crew: p.crew, overwatch: p.overwatch, wheels: p.wheels, standby: p.standby }); if (p.kit) V.plan.kit = p.kit;
+      Object.assign(V.plan, { crew: p.crew, overwatch: p.overwatch, wheels: p.wheels, standby: p.standby, leader: p.leader ?? null, chairLeads: !!p.chair }); if (p.kit) V.plan.kit = p.kit;
       V.jossSig = JSON.stringify([V.plan.crew, V.plan.approach, V.plan.overwatch, V.plan.kit, V.plan.wheels]);
       break;
     }
@@ -589,7 +594,8 @@ export function onClick(e) {
 }
 
 /** The planning screen's squad options for startMission / sendOff. */
-const planOpts = () => ({ overwatch: V.plan.overwatch ? { id: V.plan.overwatch, kit: planKit(V.plan, state.crew.find((o) => o.id === V.plan.overwatch)) } : null, wheels: V.plan.wheels ?? null, standby: V.plan.standby ?? null, callIn: V.plan.callIn ?? 'risky', orders: V.plan.orders ?? 'steady' });
+const planOpts = () => ({ overwatch: V.plan.overwatch ? { id: V.plan.overwatch, kit: planKit(V.plan, state.crew.find((o) => o.id === V.plan.overwatch)) } : null, wheels: V.plan.wheels ?? null, standby: V.plan.standby ?? null, callIn: V.plan.callIn ?? 'risky', orders: V.plan.orders ?? 'steady',
+  ...(() => { const l = planLeaders(V.plan, state.crew); return { leader: l.inside, chair: l.chair }; })() }); // the Command strip (slice 3)
 
 export function onImportFile() {
   if (!V.importInput.files[0]) return;

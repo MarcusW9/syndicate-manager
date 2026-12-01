@@ -1,5 +1,6 @@
 // Shared helpers for tests: an automated "player" that plays missions and weeks.
 
+import { pickLeaders } from '../src/core/lead.js';
 import { createNewGame, chooseFounders } from '../src/core/state.js';
 import { hire, canHire } from '../src/core/recruits.js';
 import { primaryStat } from '../src/core/development.js';
@@ -130,9 +131,10 @@ export function autoFounders(state) {
 /**
  * Play whole weeks: each Monday take the best-paying job the available crew can staff.
  * hireAbove: if set, hire the best lead (up to five on the crew) when cash after the fee would
- * still cover this plus four weeks of their wage. onDay(state), if given, sees the state after each day.
+ * still cover this plus four weeks of their wage. onDay(state), if given, sees the state after each day. lead: name an inside leader
+ * on every job, as Joss's picks do (off by default, so the older measurements stay comparable).
  */
-export function playWeeks(weeks, seed, policy = carefulPolicy, { startCrew = 'classic', hireAbove = null, onDay = null } = {}) {
+export function playWeeks(weeks, seed, policy = carefulPolicy, { startCrew = 'classic', hireAbove = null, onDay = null, lead = false } = {}) {
   let s = createNewGame({ seed, startCrew });
   if (s.founding) s = autoFounders(s);
   let deaths = 0;
@@ -143,7 +145,8 @@ export function playWeeks(weeks, seed, policy = carefulPolicy, { startCrew = 'cl
     if (job && calendar(s.day).weekday !== 'Sun') {
       const tpl = templateById(job.templateId);
       const crew = [...free].sort((a, b) => (a.role === 'medic' ? -1 : 0) - (b.role === 'medic' ? -1 : 0)).slice(0, tpl.crewSize);
-      s = M.startMission(s, job.id, crew.map((o) => o.id), 'stealth');
+      // lead (the stat line's slice 3): name Joss's inside leader, the highest Leadership on the crew (core/lead.js pickLeaders), as the board does.
+      s = M.startMission(s, job.id, crew.map((o) => o.id), 'stealth', lead ? { leader: pickLeaders(crew, crew.map((o) => o.id), null).inside } : {});
       const r = playMission(s, policy);
       deaths += r.state.activeMission.result.deaths.length;
       s = M.closeMission(r.state);

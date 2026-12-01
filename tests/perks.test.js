@@ -56,7 +56,7 @@ test('every item type can roll at least three perks, and none of them adds to th
         assert.ok(!(stat in (GEAR[type].bonus ?? {})), `${p.id} gives ${type} a second ${stat}`);
         assert.notEqual(GEAR[type].overwatch?.stat, stat, `${p.id} adds to ${type}'s overwatch stat`);
       }
-      if (type === 'pistol' || GEAR[type].overwatch) assert.equal(p.effect.damage, undefined, `${p.id} adds damage to a weapon`);
+      if (type === 'pistol' || GEAR[type].overwatch?.damage) assert.equal(p.effect.damage, undefined, `${p.id} adds damage to a weapon`); // the cyberdeck's overwatch never shoots (slice 3)
       if (type === 'vest') assert.ok(!p.effect.armour && !p.effect.serious, `${p.id} adds to the vest`);
       if (type === 'medkit') assert.ok(!p.effect.patch, `${p.id} adds to the trauma kit`);
     }

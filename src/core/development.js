@@ -14,6 +14,7 @@ import { ROLE_PROFILES } from '../data/recruitPools.js';
 import { NAMES } from '../config/names.js';
 import { emptyLoadout } from './gear.js';
 import { statLabel } from '../data/stats.js';
+import { LEAD } from '../data/leadership.js';
 
 // Endurance (save v61; battle rework spec section 10a) is the eighth stat: generated, grown and aged
 // like the others, but nothing rolls it yet. It sets a runner's pips in the new fights (core/fight.js).
@@ -25,6 +26,9 @@ export const ROLL_STATS = STATS.filter((s) => s !== 'endurance');
  * age like the eight above, in no group order yet. Kept apart from STATS so recruit rolls, focus and wages (which read STATS) don't move.
  */
 export const FIGHT_GROWN = ['closeCombat', 'strength', 'agility', 'speed'];
+/** Leadership and Judgement (slice 3, 2026-12-01): grown from the record (core/mission.js finish, data/leadership.js LEAD.growth), and they age at
+ * LEAD.ageShare of the usual chance (owner, 2026-11-11: little decline with age). */
+export const LEADER_GROWN = ['leadership', 'judgement'];
 
 // Growth points. Tuned with simulations (tests/development.test.js and
 // PLAN-PROGRESSION.md step 0): a founding rookie goes ~9 -> 15 over season one.
@@ -361,6 +365,14 @@ export function ageCrew(crew, rng, day = 0) {
     const lost = [];
     for (const s of [...STATS, ...FIGHT_GROWN.filter((k) => op.stats[k] != null)]) { // the fight stats after the old eight, so their draws come last
       if (chance && op.stats[s] > 1 && rng() < chance) {
+        op.stats[s] -= 1;
+        op.potential[s] = Math.min(op.potential[s] ?? op.stats[s], op.stats[s]);
+        logChange(op, s, op.stats[s] + 1, op.stats[s], day);
+        lost.push(s);
+      }
+    }
+    for (const s of LEADER_GROWN.filter((k) => op.stats[k] != null)) { // after the others, so their draws come last
+      if (chance && op.stats[s] > 1 && rng() < chance * LEAD.ageShare) {
         op.stats[s] -= 1;
         op.potential[s] = Math.min(op.potential[s] ?? op.stats[s], op.stats[s]);
         logChange(op, s, op.stats[s] + 1, op.stats[s], day);

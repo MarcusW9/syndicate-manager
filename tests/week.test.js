@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay, weeklyBill } from '../src/core/time.js';
 import { billDue, mondayBrief, weekSummary, crewStandard, crewAgainstStandard } from '../src/core/week.js';
-import { crewLead } from '../src/core/lead.js';
+import { callsFor } from '../src/core/lead.js';
 import { needsPlayer, leadTakes, autoStep, decide } from '../src/core/autorun.js';
 import * as M from '../src/core/mission.js';
 import { addOffer, postJobs, templateById, NEW_PER_WEEK } from '../src/core/jobs.js';
@@ -59,18 +59,22 @@ test('the crew standard: rookie work, pros, then veteran-led; guidance, never a 
   assert.ok(crewAgainstStandard([op('veteran'), op('pro')], 4).met);
 });
 
-test('a Respected-or-above runner leads, and takes exactly one risky call before you are called', () => {
-  assert.equal(crewLead([{ id: 'a', handle: 'A', fame: 'known' }]), null);
-  const lead = crewLead([{ id: 'a', handle: 'A', fame: 'respected', standing: 30 }, { id: 'b', handle: 'B', fame: 'elite', standing: 10 }]);
-  assert.equal(lead.id, 'b', 'the best-rated leads');
+// Slice 3 of the stat line (owner, 2026-12-01; drafts/PROPOSAL-stats.md section 12): the leader is named on the Command strip, and takes
+// hard calls by Leadership (1 at 10, 2 at 14, 3 at 18). The fame rule (a Respected-or-better runner led by itself, one call) is retired.
+test('the inside leader takes calls by Leadership before you are called (1 at 10, 2 at 14, 3 at 18); fame no longer leads', () => {
+  for (const [v, n] of [[9, 0], [10, 1], [14, 2], [18, 3]]) assert.equal(callsFor({ stats: { leadership: v } }), n);
+  const fame = createNewGame({ seed: 2, startCrew: 'fresh' });
+  fame.crew[0].fame = 'elite'; fame.jobs = []; addOffer(fame, 'warehouse');
+  assert.equal(M.startMission(fame, fame.jobs[0].id, fame.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'risky' }).activeMission.lead, null, 'an Elite nobody named does not lead');
   let taken = 0;
   for (let seed = 1; seed <= 60 && taken < 3; seed++) {
     let s = createNewGame({ seed, startCrew: 'fresh' });
-    s.crew[0].fame = 'respected';
+    s.crew[0].stats.leadership = 14;
     s.jobs = [];
     addOffer(s, 'warehouse');
-    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'risky', orders: 'steady' });
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'risky', orders: 'steady', leader: s.crew[0].id });
     assert.equal(s.activeMission.lead.id, s.crew[0].id);
+    assert.equal(s.activeMission.lead.calls, 2);
     let used = 0;
     for (let g = 0; g < 300 && !s.activeMission.done; g++) {
       if (leadTakes(s)) {
@@ -83,25 +87,25 @@ test('a Respected-or-above runner leads, and takes exactly one risky call before
       if (needsPlayer(s)) break; // the next risky call comes to you
       s = autoStep(s);
     }
-    assert.ok(used <= 1, 'one call, no more');
+    assert.ok(used <= 2, 'two calls at Leadership 14, no more');
     if (used) taken++;
   }
   assert.ok(taken >= 1, 'a lead took a call');
   let s = createNewGame({ seed: 5, startCrew: 'fresh' });
-  s.crew[0].fame = 'elite';
+  s.crew[0].stats.leadership = 14;
   s.jobs = []; addOffer(s, 'warehouse');
-  s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'every' });
+  s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'every', leader: s.crew[0].id });
   for (let g = 0; g < 100 && !s.activeMission.done && !needsPlayer(s); g++) s = autoStep(s);
   assert.ok(!leadTakes(s), "'every crisis' means every crisis: the lead stands aside");
 });
 
 test('a twist always calls you under "when it\'s risky": the lead and the odds never take it', () => {
   let s = createNewGame({ seed: 1, startCrew: 'fresh' });
-  s.crew[0].fame = 'elite';
+  s.crew[0].stats.leadership = 14;
   s.jobs = [];
   addOffer(s, 'warehouse');
   s.jobs[0].twist = 'twist_rival_crew';
-  s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'risky', orders: 'cautious' });
+  s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'risky', orders: 'cautious', leader: s.crew[0].id });
   const am = s.activeMission;
   assert.ok(am.lead?.calls > 0, 'the crew has a lead with a call in hand');
   const ordinary = am.queue.findIndex((q) => q.type === 'crisis' && !q.twist);
@@ -119,10 +123,10 @@ test('pulling out always calls you under "when it\'s risky": the lead and the or
   let found = 0;
   for (let seed = 1; seed <= 80 && found < 3; seed++) {
     let s = createNewGame({ seed, startCrew: 'fresh' });
-    s.crew[0].fame = 'elite';
+    s.crew[0].stats.leadership = 14;
     s.jobs = [];
     addOffer(s, 'warehouse');
-    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'risky', orders: 'cautious' });
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { callIn: 'risky', orders: 'cautious', leader: s.crew[0].id });
     for (let g = 0; g < 300 && !s.activeMission.done; g++) {
       const am = s.activeMission;
       if (M.currentStep(am)?.type === 'crisis' && !am.critical && !am.pending) {

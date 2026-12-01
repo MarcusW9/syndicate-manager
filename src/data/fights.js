@@ -87,6 +87,11 @@ export const FIGHT = {
   // Strength adds max(0, floor((Str - strFrom) / strStep)) x strHp HP to a close hit's base (a strong hit doubles it too), close only;
   // the counter move adds the same from Agility (core/fight.js bodyHp). Never HP.
   close: { strFrom: 10, strStep: 4, strHp: 3 },
+  // The cyberdeck on overwatch (the chair's kit; slice 3, 2026-12-01, owner: "jam and blind, and autonomous enemies like turrets, robots or
+  // drones can be disabled or taken over"). Each use, in order: a drone (any kind that `jamTakesOut`) up: disabled on a hit, taken over on a strong
+  // one (it fights for the crew for `takeOver` rounds, then drops); else an enemy radio call nobody is jamming: cancelled; else the worst shot at
+  // the crew: blinded (`blind` off its chance). Rolled on Hacking against the overwatch's need, no cover. No heat; the kit's neural load.
+  deck: { blind: 0.25, takeOver: 2 },
 };
 
 // Enemies at their default toughness: HP, where they stand, and the deck their threats are drawn

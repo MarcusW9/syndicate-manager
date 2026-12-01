@@ -19,6 +19,7 @@ export const levelOf = (op) => TIER_LEVEL[op.tier] ?? 1;
 export const freshRecord = () => ({
   jobs: 0, atLevel: 0, wins: 0, clean: 0, flawless: 0,
   fights: 0, fightsWon: 0,
+  led: 0, ledHome: 0, ledClean: 0, // jobs led, inside or from the chair (slice 3 of the stat line): all of them, everyone home, and clean
   carries: 0, carriesByStat: {},
   broughtHome: 0, criticalsSurvived: 0, unscathed: 0, bigScores: 0, seriousInjuries: 0,
   cleanStreak: 0, bestCleanStreak: 0,
@@ -93,7 +94,10 @@ export function recordJob(state, am, { threat, outcome, heatGain, deaths }) {
       }
     }
     for (const other of crew) if (other.id !== op.id) r.with[other.id] = (r.with[other.id] ?? 0) + 1;
-    facts[op.id] = { atLevel, carries };
+    // Leading (slice 3): a job they led, inside or from the chair (am.leaders, core/lead.js); everyone came home; and it went clean.
+    const ledIt = [am.leaders?.inside, am.leaders?.chair].includes(op.id);
+    if (ledIt) { r.led = (r.led ?? 0) + 1; if (!dead.size) r.ledHome = (r.ledHome ?? 0) + 1; if (clean && !dead.size) r.ledClean = (r.ledClean ?? 0) + 1; }
+    facts[op.id] = { atLevel, carries, ...(ledIt ? { led: true, home: !dead.size, clean: clean && !dead.size } : {}) };
   }
   return facts;
 }
