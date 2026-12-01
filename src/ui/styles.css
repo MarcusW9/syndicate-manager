@@ -1721,7 +1721,9 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
   #app.is-onjob .watch.is-fighting .siteplan { height: min(48svh, 440px); }
 }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
-  #app.is-onjob { grid-template-columns: 1fr; }
+  /* :root so it outranks the slim icon rails further down (html.nav-slim #app, html.desk #app): with the rail folded, a job
+     sat in the 64px rail column (owner's screenshot, 2026-12-01: Take the call left a sliver on a black screen). */
+  :root #app.is-onjob { grid-template-columns: 1fr; }
   #app.is-onjob .main { grid-column: 1; }
   #app.is-onjob .main--wide { max-width: 1440px; }
   #app.is-onjob .siteplan { height: min(52svh, 480px); }
