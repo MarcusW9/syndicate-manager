@@ -189,6 +189,75 @@ const CSS2 = `
 @media (max-width: 899px) { .mk-strip h1 { font-size: 1rem; } .mk-strip .mk-ph__t { display: none; } }
 `;
 
+
+const CSS3 = `
+/* Round 2: the approach as structured cards, and both steps fitted to a laptop's first screen (about 1440x760) */
+.mk-ap { --rc: #6d7787; position: relative; display: grid; gap: 7px; align-content: start; width: 100%; padding: 9px 11px 10px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
+  border: 1px solid #2c2a30; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418); }
+.mk-ap.is-on { border-color: color-mix(in srgb, var(--dsp-teal) 60%, #2c2a30); box-shadow: inset 3px 0 0 var(--dsp-teal); background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1f2426, #151719); }
+.mk-ap__top { display: flex; align-items: center; gap: 8px; }
+.mk-ap__top strong { flex: 1; font: 700 0.95rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: #d9e6e4; }
+.mk-ap.is-on .mk-ap__top strong::after { content: ''; display: inline-block; width: 0.5em; height: 0.85em; margin-left: 6px; vertical-align: -0.05em; background: var(--dsp-teal); opacity: 0.85; }
+.mk-ap__risk { display: inline-flex; align-items: center; gap: 6px; font: 600 0.62rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rc); white-space: nowrap; }
+.mk-ap__risk .mk-gauge i { width: 4px; height: 10px; } .mk-ap__risk .mk-gauge i.on { background: var(--rc); }
+.mk-ap--low { --rc: #86c9a2; } .mk-ap--moderate { --rc: #d9b84a; } .mk-ap--high { --rc: #e08a4f; } .mk-ap--extreme { --rc: #e8766b; }
+.mk-ap__fx { display: flex; flex-wrap: wrap; gap: 4px; }
+.mk-fx { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid currentColor; font: 600 0.64rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.mk-fx svg { width: 12px; height: 12px; } .mk-fx--good { color: var(--dsp-teal); } .mk-fx--cost { color: var(--dsp-amber); }
+.mk-ap__fit { font-size: 0.74rem; color: var(--dsp-faint); line-height: 1.3; } .mk-ap__fit b { color: var(--muted); font-weight: 500; }
+.mk-apgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mk-apalt { margin: 6px 0 0; font-size: 0.78rem; color: var(--dsp-faint); } .mk-apalt b { font-weight: 600; }
+.mk-apalt .mk-r-low { color: #86c9a2; } .mk-apalt .mk-r-moderate { color: #d9b84a; } .mk-apalt .mk-r-high { color: #e08a4f; } .mk-apalt .mk-r-extreme { color: #e8766b; }
+
+/* The briefing, fitted: a shorter picture, the plan in three columns, smaller faces with their stat beside them */
+.mk-f2.mk-briefmode .mk-hero { height: 92px; } .mk-f2 .mk-hero .mk-top h1 { font-size: 1.6rem; } .mk-f2 .mk-hero .mk-top { padding-bottom: 8px; }
+.mk-f2 .mk-read { padding: 5px 14px 5px 10px; } .mk-f2 .mk-reads { margin-top: 6px; }
+.mk-f2 .mk-brief { padding-top: 8px; } .mk-f2 .mk-brief .body { margin: 0; font-size: 0.92rem; }
+.mk-f2 .mk-brief [data-action="brief-more"] { min-height: 0; padding: 2px 0 6px; font-size: 0.85rem; }
+.mk-f2 .mk-jplan { margin-top: 12px; padding-bottom: 12px; } .mk-f2 .mk-jplan > .mk-h { margin-bottom: 10px; }
+.mk-f2 .mk-jp { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.9fr); gap: 12px 24px; }
+.mk-f2 .mk-jp__col > .mk-lbl ~ .mk-lbl { margin-top: 12px; }
+.mk-f2 .mk-team { gap: 18px; flex-wrap: nowrap; } .mk-f2 .mk-team li { flex: none; grid-template-columns: 48px auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.mk-f2 .mk-team li .face { grid-row: 1 / 3; } .mk-f2 .mk-team b { align-self: end; } .mk-f2 .mk-team span { align-self: start; }
+.mk-f2 .mk-meetsum { grid-template-columns: 1fr; } .mk-f2 .mk-meetsum li { padding: 4px 0; }
+.mk-f2 .mk-jp__go { margin-top: 12px; padding-top: 12px; }
+@media (max-width: 1099px) { .mk-f2 .mk-jp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mk-f2 .mk-jp__col--meet { grid-column: 1 / -1; } .mk-f2 .mk-jp__col--meet .mk-meetsum { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 699px) { .mk-f2 .mk-jp { grid-template-columns: minmax(0, 1fr); } .mk-f2 .mk-jp__col--meet .mk-meetsum { grid-template-columns: 1fr 1fr; } }
+
+/* The setup, fitted: approach, squad, meet across the top; the call as one wide bar in Needs you's frame along the foot */
+.mk-f2 .mk-strip { padding-top: 4px; padding-bottom: 4px; }
+.mk-f2 .mk-sgrid { margin-top: 10px; gap: 14px; }
+@media (min-width: 1100px) {
+  .mk-f2 .mk-sgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.95fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'ap sq meet' 'call call call'; }
+}
+.mk-scol--call { grid-area: call; }
+.mk-f2 .plangrid__approach, .mk-f2 .plangrid__crew, .mk-f2 .mk-meet { height: 100%; }
+.mk-f2 .plangrid__crew .sizebadge, .mk-f2 .plangrid__crew > p.muted.small { display: none; }
+.mk-f2 .plangrid__crew h2 .mk-sz { margin-left: auto; color: #86c9a2; font-size: 0.66rem; }
+.mk-f2 .board__mat { --cell: 38px; padding-top: 8px; gap: 6px; }
+.mk-f2 .plangrid__crew h2 { margin-bottom: 8px; }
+.mk-f2 .jossline { margin: 8px 0 0; font-size: 0.85rem; }
+.mk-f2 .cover__row { padding-top: 6px !important; padding-bottom: 6px !important; }
+.mk-callbar { margin: 0 -6px 0 -12px; padding: 5px 6px 0 12px; }
+.mk-callbar .dsp-frame__card { padding: 10px 14px 12px; }
+.mk-callbar .planbar { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) auto; align-items: end; gap: 0 22px; margin: 0; padding: 0 !important; background: none !important; border: 0 !important; clip-path: none !important; position: static !important; box-shadow: none; }
+.mk-callbar .mk-bar-h { grid-column: 1 / -1; margin: 0 0 6px; padding: 0; min-height: 0; background: none; border: 0; font-size: 0.62rem; letter-spacing: 0.14em; color: color-mix(in srgb, var(--dsp-red) 80%, #fff); opacity: 0.85; }
+.mk-callbar .mk-bar-h i { color: inherit; }
+.mk-callbar .planbar__read { grid-column: 1; grid-row: 2; align-self: center; }
+.mk-callbar .qorders { grid-column: 2; grid-row: 2; display: grid !important; grid-template-columns: 1fr 1fr; gap: 0 16px; padding: 0; border: 0; }
+.mk-callbar .planbar__go { grid-column: 3; grid-row: 2; display: grid; gap: 6px; align-self: center; }
+.mk-callbar .planbar__go .btn { min-width: 210px; }
+.mk-callbar .planbar__go .btn--primary { background: var(--dsp-red); border-color: var(--dsp-red); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.mk-callbar .planbar__tries { grid-column: 1 / -1; }
+.mk-callbar .qchip { min-height: 38px; position: relative; border: 0; border-right: 1px solid #2c2a30; background: none; border-radius: 0; color: var(--muted); }
+.mk-callbar .qorders__chips { gap: 0; border: 1px solid #2c2a30; border-right: 0; }
+.mk-callbar .qchip.is-on { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.06); }
+.mk-callbar .qchip.is-on::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--dsp-teal); }
+.mk-callbar .mk-loss { grid-column: 2; grid-row: 3; margin: 2px 0 0; font-size: 0.76rem; }
+.mk-callbar .planbar__level .mk-risk { font-size: 0.95rem; }
+`;
+
 async function build(variant) {
   const [VW, CJ, SH, MO, DA] = await Promise.all(['/src/ui/view.js', '/src/core/jobs.js', '/src/ui/shared.js', '/src/core/money.js', '/src/ui/districtArt.js'].map((u) => import(u)));
   const st = VW.state; const V = VW.V; const { esc, cityName } = SH;
@@ -328,6 +397,70 @@ async function step(which) {
   }
 }
 
+
+// Round 2: structured approach cards, and the fitted layouts
+async function fit2(which) {
+  const [VW, SH, IC, MO, SQ, APm] = await Promise.all(['/src/ui/view.js', '/src/ui/shared.js', '/src/ui/icons.js', '/src/core/money.js', '/src/core/squad.js', '/src/data/approaches.js'].map((u) => import(u)));
+  const st = VW.state; const V = VW.V; const { esc } = SH; const AP = APm.APPROACHES;
+  const CJ = await import('/src/core/jobs.js');
+  const job = st.jobs.find((j) => j.id === V.plan.jobId); const v = CJ.jobView(st, job);
+  const crew = V.plan.crew.map((id) => st.crew.find((o) => o.id === id)).filter(Boolean);
+  const ow = st.crew.find((o) => o.id === V.plan.overwatch) ?? null; const wh = st.crew.find((o) => o.id === V.plan.wheels) ?? null;
+  const levelFor = (k) => SQ.planRead(st, job, { crew, approach: k, overwatch: ow, kit: V.plan.kit, wheels: wh }).level;
+  const SUIT = { entry: 'doors', 'street-tech': 'street tech', 'corp-tech': 'corp tech', neural: 'neural', fight: 'fights', crowd: 'crowds', escape: 'getaways', threat: 'threats', law: 'police' };
+  const uniq = (a) => [...new Set(a)];
+  const word = (l) => (l === 'moderate' ? 'mid' : l);
+  const gauge = (l) => { const n = { low: 1, moderate: 2, high: 3, extreme: 4 }[l] ?? 0; return `<span class="mk-gauge">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
+  const fx = (k) => {
+    const a = AP[k]; const out = [];
+    for (const [stat, n] of Object.entries(a.mods ?? {})) out.push(['good', `${IC.statGlyph(stat)}+${n} ${esc(SH.statName(stat).toLowerCase())}`]);
+    if (a.days < 0) out.push(['good', `${a.days} day`]);
+    if (a.days > 0) out.push(['cost', `+${a.days} day`]);
+    if (a.heat) out.push(['cost', `heat +${a.heat}`]);
+    if (a.neural) out.push(['cost', `neural ${a.neural} a hack`]);
+    if (a.bribePerThreat) out.push(['cost', `bribes ${esc(MO.money(a.bribePerThreat * v.threat))}`]);
+    return out.map(([c, t]) => `<span class="mk-fx mk-fx--${c}">${t}</span>`).join('');
+  };
+  const levels = Object.fromEntries(Object.keys(AP).map((k) => [k, levelFor(k)]));
+  const card = (k) => `<button class="mk-ap mk-ap--${levels[k]} ${V.plan.approach === k ? 'is-on' : ''}" data-action="approach" data-id="${k}" aria-pressed="${V.plan.approach === k}">
+      <span class="mk-ap__top"><strong>${esc(AP[k].name)}</strong><span class="mk-ap__risk" title="Risk with this crew">${gauge(levels[k])}${word(levels[k])}</span></span>
+      <span class="mk-ap__fx">${fx(k)}</span>
+      <span class="mk-ap__fit"><b>Good on</b> ${esc(uniq(AP[k].favours.map((f) => SUIT[f] ?? f)).join(', '))} · <b>weak in</b> ${esc(uniq(AP[k].avoids.map((f) => SUIT[f] ?? f)).join(', '))}</span>
+    </button>`;
+  const split = document.querySelector('.jobsplit'); split.classList.add('mk-f2');
+  if (which === 'brief') {
+    const box = document.querySelector('.mk-apcard');
+    const others = Object.keys(AP).filter((k) => k !== V.plan.approach).map((k) => `${esc(AP[k].name)} <b class="mk-r-${levels[k]}">${word(levels[k])}</b>`).join(' · ');
+    box.outerHTML = `${card(V.plan.approach)}<p class="mk-apalt">With this crew: ${others}</p>`;
+    const cols = document.querySelectorAll('.mk-jp__col');
+    // three columns: approach and who goes | the read and the orders | what they'll meet
+    const c3 = document.createElement('div'); c3.className = 'mk-jp__col mk-jp__col--meet';
+    const lbl = [...cols[1].querySelectorAll('.mk-lbl')].find((e) => /meet/i.test(e.textContent)); const list = cols[1].querySelector('.mk-meetsum');
+    c3.append(lbl, list); cols[1].parentNode.appendChild(c3);
+    document.querySelectorAll('.mk-team .face').forEach((f) => { f.className = 'face'; f.querySelector('svg')?.setAttribute('width', '48'); f.querySelector('svg')?.setAttribute('height', '48'); });
+    return;
+  }
+  const seg = document.querySelector('.plangrid__approach .segmented');
+  if (seg) seg.outerHTML = `<div class="mk-apgrid">${Object.keys(AP).map(card).join('')}</div>`;
+  const sq = document.querySelector('.plangrid__crew h2'); const sz = document.querySelector('.plangrid__crew .sizebadge');
+  if (sq && sz) sq.insertAdjacentHTML('beforeend', `<span class="mk-sz">${esc(sz.textContent.trim())}</span>`);
+  // the call: one wide bar along the foot, in Needs you's frame
+  const g = document.querySelector('.mk-sgrid');
+  const bar = document.querySelector('.planbar');
+  if (innerWidth >= 1100 && bar) {
+    const oldFrame = document.querySelector('.mk-callframe');
+    const call = document.createElement('div'); call.className = 'mk-scol mk-scol--call';
+    call.innerHTML = '<section class="dsp-needs mk-callbar"><span class="dsp-frame__tab dsp-frame__tab--a"></span><span class="dsp-frame__tab dsp-frame__tab--b"></span><span class="dsp-frame__side"></span><span class="dsp-frame__hazard"></span><div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card"></div></div></div></div></section>';
+    call.querySelector('.dsp-frame__card').appendChild(bar);
+    g.appendChild(call); oldFrame?.remove();
+    const h = bar.querySelector('.mk-bar-h'); if (h) h.innerHTML = `CH.02 <i>//</i> The call <i>//</i> ${esc(job ? CJ.jobView(st, job).tpl.name : '')}`;
+    // the chance of losing someone under On their own
+    const loss = bar.querySelector('.mk-loss'); if (loss) bar.appendChild(loss);
+    document.querySelector('.mk-scol--ap').classList.remove('jobsplit__side');
+  }
+  if (innerWidth >= 900 && innerHeight >= 600) { g.classList.add('is-fit'); g.style.height = `${innerHeight - g.getBoundingClientRect().top - 16}px`; }
+}
+
 const root = new URL('../../../', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5196', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
 await new Promise((r) => setTimeout(r, 4000));
@@ -342,16 +475,24 @@ try {
     await p.click('[data-action="nav"][data-id="jobs"]');
     await p.waitForFunction(() => !document.querySelector('.jobcard.is-reading'), null, { timeout: 20000 }).catch(() => {});
     await p.click('.jx-card >> nth=1'); await p.waitForTimeout(1800);
-    if (variant) { await p.addStyleTag({ content: CSS + CSS2 }); await p.evaluate(build, 'D'); await p.evaluate(step, variant); await p.waitForTimeout(300); }
+    if (variant) { const [w, r2] = [variant.replace('2', ''), variant.endsWith('2')]; await p.addStyleTag({ content: CSS + CSS2 + (r2 ? CSS3 : '') }); await p.evaluate(build, 'D'); await p.evaluate(step, w); if (r2) await p.evaluate(fit2, w); await p.waitForTimeout(300); }
     if (scroll) { await p.evaluate((y) => window.scrollTo(0, y), scroll); await p.waitForTimeout(200); }
     await p.screenshot({ path: `${out}${name}.png`, fullPage: full }); await p.close();
   };
   const wide = { width: 1440, height: 900 }; const tab = { width: 1180, height: 820 }; const phone = { width: 390, height: 844 };
-  for (const which of ['brief', 'setup']) {
+  const laptop = { width: 1440, height: 760 }; const small = { width: 1280, height: 720 };
+  if (process.argv[2] !== 'r2') for (const which of ['brief', 'setup']) {
     const tag = which === 'brief' ? '1-briefing' : '2-setup';
     await shot(wide, tag, which);
     await shot(tab, `${tag}-tablet`, which);
     await shot(phone, `${tag}-phone`, which);
     await shot(phone, `${tag}-phone-2`, which, false, which === 'brief' ? 700 : 900);
+  }
+  for (const which of ['brief2', 'setup2']) {
+    const tag = which === 'brief2' ? '3-briefing-fit' : '4-setup-fit';
+    await shot(laptop, `${tag}-1440x760`, which);
+    await shot(small, `${tag}-1280x720`, which);
+    await shot(wide, `${tag}-1440x900`, which);
+    await shot(phone, `${tag}-phone`, which);
   }
 } finally { await b.close(); process.kill(-srv.pid); }

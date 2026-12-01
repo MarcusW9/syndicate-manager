@@ -18,6 +18,26 @@ Seen in the captures: at 1440x900 both steps fit with no page scroll; at 1180x82
 (the meet list). The briefing has no fight panel (the owner's call on the job-plan mockup) and no client panel (the client is on
 the label line; their page could be a link there).
 
+**Round 2 (owner: "Can the informations in the buttons be presented better an more structured? Can the information on those
+mockups fit in the first viewport?").** `capture.mjs r2` takes these only. Sized for a laptop's browser (1440x760, a 1440x900 screen
+less the browser's bars), and checked at 1280x720, 1440x900 and on a phone.
+
+- **The approach as structured cards** (`data/approaches.js`, no new rules): the name, then **the risk with this crew** under that
+  approach (Joss's read, `core/squad.js planRead`, four steps and the word), then its effects as chips, teal for what helps
+  (+1 stealth with its icon, −1 day) and amber for what it costs (+1 day, heat +1, neural 5 a hack, bribes ¥100 at this threat),
+  then **Good on … · weak in …** from its favours and avoids (doors, street tech, corp tech, neural, fights, crowds, getaways,
+  threats, police). On the briefing the picked approach's card, with the others' risk under it ("With this crew: Tech mid · Loud mid · Con mid").
+- **The briefing fitted** (`3-briefing-fit-*`): a shorter picture, the readouts tighter, the brief two lines; Joss's plan in three
+  columns (approach and who goes, faces with their stat beside them | the read and the orders | what they'll meet as a list);
+  Send / Watch / Set it up yourself on the first screen at 1440x760 and 1280x720.
+- **The setup fitted** (`4-setup-fit-*`): approach (the four cards, two by two), the squad (the size note in its head, the mat a
+  little smaller) and what they'll meet across the top, each column scrolling inside itself if it must; **the call** as one wide bar
+  along the foot in Needs you's red frame: the read and 1 to try, Call me in and On their own side by side with the chance of
+  losing someone under them, Send them and Watch live. Fits 1440x760; at 1280x720 the squad's Outside row and the meet list scroll
+  inside their columns.
+- On a phone neither step fits one screen (nor could it); the briefing's Send is in its panel, the setup stacks with the plan bar
+  pinned to the foot.
+
 Open questions: whether Joss's plan should also show "1 to try" (the planner's one-change suggestions) or leave those to the
 setup; whether the briefing should open on the setup for a job you have already changed by hand.
 Regenerate: `node docs/mockups/2026-12-01-job-two-step/capture.mjs`
