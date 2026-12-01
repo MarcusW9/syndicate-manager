@@ -122,8 +122,8 @@ const CSS = `
 
 /* The board fitted to the window (wide screens): head and foot fixed, the cards scroll inside. */
 .mk-panel.mk-fit { display: flex; flex-direction: column; }
-.mk-panel.mk-fit .mk-cards { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; margin-right: 4px; }
-.mk-panel.mk-fit .mk-joss { display: none; }
+.mk-fit .mk-cards { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; margin-right: 4px; }
+.mk-fit .mk-joss { display: none; }
 .mk-cards > li { min-width: 0; }
 .mk-card__ch { display: flex; gap: 10px; align-items: center; }
 .mk-card__chl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -171,6 +171,51 @@ const CSS = `
 /* F: the mix. The fret band and the seal from D; the serial, the reticle and the hazard stripes from E. */
 .mk-mix .mk-chop { margin-left: auto; }
 .mk-mix .mk-card__ch b { color: #c9a56a; }
+
+/* Round 3: cyberpunk flair on the plain C, each a real number drawn as hardware. Off unless its flag is on. */
+/* led: the pay in a recessed readout, its unlit segments ghosted behind the digits */
+.mk-led .mk-card__top .mk-pay { position: relative; padding: 3px 8px 2px; background: #0b0a0d; border: 1px solid #2a282e; box-shadow: inset 0 1px 0 rgba(0,0,0,0.6);
+  background-image: repeating-linear-gradient(0deg, rgba(226, 178, 87, 0.035) 0 1px, transparent 1px 3px); }
+.mk-led .mk-ghost { display: block; position: absolute; right: 8px; top: 3px; color: #e2b257; opacity: 0.08; }
+.mk-led .mk-payv { position: relative; }
+/* dot: a status light before the channel label (teal new, amber ending, grey open; the word is still on the card) */
+.mk-dot { width: 6px; height: 6px; margin: 0 8px 1px 0; vertical-align: middle; }
+.mk-dotf .mk-dot { display: inline-block; } .mk-dot--new { background: var(--dsp-teal); } .mk-dot--warn { background: var(--dsp-amber); } .mk-dot--dim { background: #4a4650; } .mk-dot--bad { background: #e8766b; }
+/* sig: risk as signal bars, rising */
+.mk-sig .mk-gauge { align-items: flex-end; gap: 2px; } .mk-sig .mk-gauge i { width: 4px; }
+.mk-sig .mk-gauge i:nth-child(1) { height: 5px; } .mk-sig .mk-gauge i:nth-child(2) { height: 8px; } .mk-sig .mk-gauge i:nth-child(3) { height: 11px; } .mk-sig .mk-gauge i:nth-child(4) { height: 14px; }
+/* spine: the offer's days down the card's left edge, lit for the days left (amber when it ends today or tomorrow) */
+.mk-spinef .mk-spine { display: flex; flex-direction: column-reverse; gap: 2px; position: absolute; left: 4px; top: 12px; bottom: 12px; width: 3px; }
+.mk-spine i { flex: 1; background: #2c2a30; } .mk-spine i.on { background: color-mix(in srgb, var(--dsp-teal) 70%, transparent); } .mk-spine--warn i.on { background: var(--dsp-amber); }
+.mk-spinef .mk-card { padding-left: 18px; } .mk-spinef .mk-card.is-open { box-shadow: none; border-color: color-mix(in srgb, var(--dsp-teal) 75%, #2c2a30); }
+/* reg: registration marks in every card's corners, dim; teal on the open card */
+.mk-reg .mk-rtc { display: block; position: absolute; inset: 4px; pointer-events: none; --c: #3a3740; background:
+  linear-gradient(var(--c), var(--c)) bottom left / 6px 1px no-repeat, linear-gradient(var(--c), var(--c)) bottom left / 1px 6px no-repeat,
+  linear-gradient(var(--c), var(--c)) bottom right / 6px 1px no-repeat, linear-gradient(var(--c), var(--c)) bottom right / 1px 6px no-repeat; }
+.mk-reg .is-open .mk-rtc { --c: var(--dsp-teal); }
+/* cur: a block cursor after the open card's name, the board's "selected" */
+.mk-cur2 .is-open .mk-name::after { content: ''; display: inline-block; width: 0.5em; height: 0.85em; margin-left: 6px; vertical-align: -0.05em; background: var(--dsp-teal); opacity: 0.85; }
+
+/* Round 4: Needs you's outline shape (owner: "perhaps the outline shape"). The game's own frame markup and CSS, with --dsp-red swapped
+   on the wrapper so red stays on Needs you and the main button. */
+.mk-bframe { --dsp-red: var(--dsp-teal); margin: -5px -6px 0 -12px; padding: 5px 6px 0 12px; }
+.mk-steel .mk-bframe, .mk-steel .mk-cardf { --dsp-red: #5d5866; }
+.mk-steel .dsp-frame__tab, .mk-steel .dsp-frame__side { background: var(--dsp-teal); }
+.mk-bframe .dsp-frame__card::after, .mk-cardf .dsp-frame__card::after { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--dsp-red) 45%, transparent) 0 1px, transparent 1px 8px); }
+.mk-bframe .dsp-frame__card { padding: 0; }
+.mk-bframe .mk-ph { background: transparent; padding-top: 4px; }
+.mk-fit.mk-bframe, .mk-fit.mk-bframe .dsp-frame, .mk-fit.mk-bframe .dsp-frame__in, .mk-fit.mk-bframe .dsp-frame__line, .mk-fit.mk-bframe .dsp-frame__card { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+/* I3: each card in the frame, small; grey, and teal with the stripes on the open card */
+.mk-cardf { --dsp-red: #3a3740; position: relative; display: block; width: 100%; margin: 0; padding: 5px 6px 0 10px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.mk-cardf span.dsp-frame, .mk-cardf span.dsp-frame__in, .mk-cardf span.dsp-frame__line, .mk-cardf span.dsp-frame__card { display: block; }
+.mk-cardf.is-open { --dsp-red: var(--dsp-teal); }
+.mk-cardf .dsp-frame__tab--a { left: 26px; width: 30px; height: 4px; } .mk-cardf .dsp-frame__tab--b { left: 62px; width: 12px; height: 4px; }
+.mk-cardf .dsp-frame__side { top: 44px; height: 18px; width: 4px; }
+.mk-cardf .dsp-frame__hazard { display: none; top: 36px; height: 40px; width: 6px; } .mk-cardf.is-open .dsp-frame__hazard { display: block; }
+.mk-cardf .dsp-frame__card { padding: 0; }
+.mk-cardf .mk-card-in { display: grid; background: none; border: 0; clip-path: none; padding: 12px 14px; }
+.mk-cardf .mk-card-in::before, .mk-cardf .mk-card-in::after { display: none; }
+.mk-cardf.is-short { opacity: 0.62; }
 /* Phone */
 @media (max-width: 699px) {
   .mk-head { gap: 6px; } .mk-status { margin: 0; padding: 0; order: -1; font-size: 0.88rem; }
@@ -199,6 +244,10 @@ async function build(variant) {
   const freeOps = people.filter((x) => x.a.ok).map((x) => x.op);
   const faces = (ops) => (ops.length ? `<span class="dsp-faces">${ops.slice(0, 4).map((op) => face(op, 'sm')).join('')}</span>` : '');
   const hex = (id) => [...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16).toUpperCase().slice(-4).padStart(4, '0');
+  const cf = variant.includes('cf'); const bf = variant.includes('bframe');
+  // Needs you's frame (ui/dispatch.js): tabs on the top edge, a tab on the right edge, hazard stripes, then four nested clipped layers.
+  const FR_A = '<span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span><span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span><span class="dsp-frame"><span class="dsp-frame__in"><span class="dsp-frame__line"><span class="dsp-frame__card">';
+  const FR_Z = '</span></span></span></span>';
   const LV = { low: 1, moderate: 2, high: 3, extreme: 4 };
   const risk = (lvl) => `<span class="mk-risk mk-r-${lvl}"><span class="mk-gauge">${[1, 2, 3, 4].map((i) => `<i class="${i <= LV[lvl] ? 'on' : ''}"></i>`).join('')}</span>${esc(SH.riskWord(lvl))}</span>`;
   const jobs = [...st.jobs].sort((a, b) => a.expiresDay - b.expiresDay);
@@ -225,13 +274,14 @@ async function build(variant) {
           <span class="mk-meta"><span class="mk-crew">${faces(x.r.crew)}<span>${x.size}</span></span>${risk(x.r.level)}<span class="mk-tag mk-tag--${x.st8[1]}">${esc(x.st8[0])}</span></span>
         </button></li>`).join('')}</ul>
       </div>` : `
-      <ul class="mk-cards">${rows.map((x, i) => `<li><button class="mk-card ${x.short ? 'is-short' : ''} ${x.open ? 'is-open' : ''} ${x.st8[1] === 'warn' ? 'is-ending' : ''}">
+      <ul class="mk-cards">${rows.map((x, i) => `<li>${cf ? `<button class="mk-cardf ${x.short ? 'is-short' : ''} ${x.open ? 'is-open' : ''}">${FR_A}<span class="mk-card mk-card-in">` : `<button class="mk-card ${x.short ? 'is-short' : ''} ${x.open ? 'is-open' : ''} ${x.st8[1] === 'warn' ? 'is-ending' : ''}">`}
         <span class="mk-x mk-orn" aria-hidden="true"></span><span class="mk-x mk-rtc" aria-hidden="true"></span>
-        <p class="mk-card__ch"><span class="mk-card__chl">JOB.${String(i + 1).padStart(2, '0')} // <b>${esc(x.where)}</b> // ${esc(x.client)}</span><span class="mk-x mk-code" aria-hidden="true"><i class="mk-bars"></i></span></p>
-        <span class="mk-card__top"><span class="mk-name">${esc(x.t.name)}</span><span class="mk-pay">${MO.money(x.v.pay)}</span></span>
+        <span class="mk-x mk-spine mk-spine--${x.st8[1]}" aria-hidden="true">${Array.from({ length: Math.max(1, x.j.expiresDay - x.j.offeredDay + 1) }, (_, k) => `<i class="${k <= x.j.expiresDay - st.day ? 'on' : ''}"></i>`).join('')}</span>
+        <p class="mk-card__ch"><span class="mk-card__chl"><i class="mk-x mk-dot mk-dot--${x.st8[1]}" aria-hidden="true"></i>JOB.${String(i + 1).padStart(2, '0')} // <b>${esc(x.where)}</b> // ${esc(x.client)}</span><span class="mk-x mk-code" aria-hidden="true"><i class="mk-bars"></i></span></p>
+        <span class="mk-card__top"><span class="mk-name">${esc(x.t.name)}</span><span class="mk-pay"><span class="mk-x mk-ghost" aria-hidden="true">${MO.money(x.v.pay).replace(/\d/g, '8')}</span><span class="mk-payv">${MO.money(x.v.pay)}</span></span></span>
         <span class="mk-card__mid"><span class="mk-crew">${faces(x.r.crew)}<span>${x.size} runners · ${esc(x.standard)}</span></span>${x.skills}</span>
         <span class="mk-card__bot">${risk(x.r.level)}${x.flags.map(([c, w]) => `<span class="mk-tag mk-tag--${c}">${esc(w)}</span>`).join('')}<span class="mk-tag mk-tag--${x.st8[1]}" ${x.flags.length ? 'style="margin-left:0"' : ''}>${esc(x.st8[0])}</span><span class="mk-x mk-read" aria-hidden="true">0x${hex(x.j.id).toLowerCase()} · T-${Math.max(0, x.j.expiresDay - st.day)}D · THR ${x.v.threat} · ${x.size}/${freeOps.length}</span><span class="mk-x mk-chop" aria-hidden="true">${'一二三四五六七八九十'[i] ?? ''}</span></span>
-      </button></li>`).join('')}</ul>`;
+      ${cf ? `</span>${FR_Z}` : ''}</button></li>`).join('')}</ul>`;
   const rum = RU.activeRumour(st);
 
   const next = CJ.nextUnlock(st); const rep = Math.floor(st.reputation ?? 0);
@@ -255,19 +305,19 @@ async function build(variant) {
         <p class="mk-status">Crew <b>${freeOps.length} of ${people.length}</b> free</p>
       </div>
       <div class="mk-cols">
-        <section class="mk-panel">
+        <section class="${bf ? 'dsp-needs mk-bframe' : 'mk-panel'}">${bf ? FR_A : ''}
           <div class="mk-ph"><p class="mk-ph__t"><i>Board // </i>${st.jobs.length} open<span class="mk-x mk-cur" aria-hidden="true"></span></p><span class="mk-ph__r">${faces(freeOps)}<span>${freeOps.length} free today</span></span></div>
           ${body}
           <p class="mk-joss"><b>Joss:</b> The read is mine: who I'd send, and how it looks with them. Grey rows want more hands than are free.</p>
           <div class="mk-foot">Side work ›<span>Quick jobs for whoever is free</span></div>
-        </section>
+        ${bf ? FR_Z : ''}</section>
         ${side}
       </div>
     </div>`;
   document.querySelector('.panel.jobsboard').outerHTML = html;
   // The board fitted to the window on wide screens: the cards scroll inside the panel (Today's .scrollbox rail), the foot stays put.
   if (variant.includes('scroll') && innerWidth >= 900) {
-    const panel = document.querySelector('.mk-cols > .mk-panel');
+    const panel = document.querySelector('.mk-cols > section');
     panel.classList.add('mk-fit'); panel.querySelector('.mk-cards').classList.add('scrollbox');
     panel.style.height = `${innerHeight - panel.getBoundingClientRect().top - 16}px`;
     if (variant.includes('down')) panel.querySelector('.mk-cards').scrollTop = 9999;
@@ -294,6 +344,20 @@ try {
   const wide = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 };
   await shot(state, wide, 'A-now', null);
   await shot(busy, wide, 'A-now-busy', null);
+  if (process.argv[2] !== 'r4') {
+  const r3 = [['led', 'G1-led-pay'], ['dotf', 'G2-status-light'], ['sig', 'G3-signal-risk'], ['spinef', 'G4-days-spine'], ['reg', 'G5-corner-marks'], ['cur2', 'G6-cursor']];
+  for (const [f, name] of r3) await shot(busy, wide, `${name}-closeup`, `C scroll ${f}`, false, true);
+  await shot(busy, wide, 'H-flair', 'C scroll led dotf sig spinef');
+  await shot(busy, wide, 'H-flair-closeup', 'C scroll led dotf sig spinef', false, true);
+  await shot(busy, phone, 'H-flair-phone', 'C scroll led dotf sig spinef');
+  }
+  if (process.argv[2] === 'r3') process.exit(0);
+  for (const [f, name] of [['bframe', 'I1-board-frame-teal'], ['bframe steel', 'I2-board-frame-steel'], ['cf', 'I3-card-frames']]) {
+    await shot(busy, wide, name, `C scroll ${f}`);
+    await shot(busy, wide, `${name}-closeup`, `C scroll ${f}`, false, true);
+  }
+  await shot(busy, phone, 'I3-card-frames-phone', 'C scroll cf');
+  if (process.argv[2] === 'r4') process.exit(0);
   for (const [v, name, phoneToo] of [['C scroll', 'C2-scroll', false], ['C scroll down', 'C2-scroll-bottom', false], ['C scroll cn', 'D-chinese', true], ['C scroll cy', 'E-cyberpunk', true], ['C scroll mix', 'F-mix', true]]) {
     await shot(busy, wide, name, v);
     if (phoneToo) await shot(busy, phone, `${name}-phone`, v);

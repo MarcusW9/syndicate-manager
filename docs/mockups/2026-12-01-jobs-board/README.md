@@ -40,7 +40,29 @@ speaker before shipping; the bundled `Seal` font may not hold them (the captures
 means adding the seven numerals to its subset. The seal's cinnabar is a second red beside the button's; it is darker and on
 decoration only. The captures run Chromium with scrollbars shown, so the page's own scrollbar appears at the right edge.
 
+**Round 3 (owner: "the original looks better, are there any other cyberpunk flair that can be added").** Back on the plain C2, each
+detail on its own and drawn from real numbers, never ornament: close-ups `G1`-`G6`, all on one sheet in `G-sheet.png` (`sheet.mjs`),
+and four together in `H-flair.png` (`-closeup`, `-phone`).
+
+| Shot | What |
+| --- | --- |
+| `G1-led-pay-closeup.png` | The pay in a recessed readout: a near-black box with faint amber scanlines, the unlit segments (`¥8,888`) ghosted behind the digits |
+| `G2-status-light-closeup.png` | A 6px status light before the channel label: teal new, amber ending, grey open (the word stays on the card) |
+| `G3-signal-risk-closeup.png` | The risk gauge as rising signal bars |
+| `G4-days-spine-closeup.png` | The offer's days down the card's left edge, one segment a day, lit for the days left, amber when it ends today or tomorrow |
+| `G5-corner-marks-closeup.png` | Registration marks in each card's bottom corners, dim; teal on the open card |
+| `G6-cursor-closeup.png` | A block cursor after the open card's name |
+
+**Round 4 (owner: "perhaps the outline shape", with Today's Needs you).** Needs you's frame on Jobs, from the game's own markup and
+CSS (`ui/dispatch.js`, `.dsp-frame*`), with `--dsp-red` swapped on the wrapper so red stays on Needs you and the main button.
+
+| Shot | What |
+| --- | --- |
+| `I1-board-frame-teal.png`, `-closeup` | The whole board in the frame, drawn in teal: the double line, the cut corner, the two tabs on the top edge, the tab on the right edge, hazard stripes on the left, the ticks along the top |
+| `I2-board-frame-steel.png`, `-closeup` | The same frame in steel grey with the tabs in teal: quieter, so Needs you's red frame stays the loudest thing in the game |
+| `I3-card-frames.png`, `-closeup`, `-phone` | Each card in a small copy of the frame: grey, and on the open card teal with the hazard stripes (selection drawn as Needs you is drawn) |
+
 Seen in the captures: B reads seven jobs in one screen and compares pay and risk down a column; C is nearer to the old cards and
 roomier, but seven jobs run off the screen. Open questions for the owner: the top bar still shows the week pips off Today (Today
 puts the days there); Joss's line under the board is a placeholder.
-Regenerate: `node docs/mockups/2026-12-01-jobs-board/capture.mjs`
+Regenerate: `node docs/mockups/2026-12-01-jobs-board/capture.mjs` (everything; `r3` or `r4` for one round), then `node docs/mockups/2026-12-01-jobs-board/sheet.mjs`
