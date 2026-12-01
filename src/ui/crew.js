@@ -20,7 +20,7 @@ import { templateById } from '../core/jobs.js';
 import { skillMenu } from '../core/abilities.js';
 import { skillIcon } from './skillicons.js';
 import { STARTING_ROSTER_CAP, canHire, signingFee } from '../core/recruits.js';
-import { changesSince, primaryStat, progressShare, declineChance, ageRate, potentialRead, scoutFor, focusOf, FOCUS, STATS, ROLL_STATS, FIGHT_GROWN } from '../core/development.js';
+import { changesSince, primaryStat, progressShare, declineChance, ageRate, potentialRead, scoutFor, focusOf, FOCUS, STATS, ROLL_STATS, FIGHT_GROWN, LEADER_GROWN } from '../core/development.js';
 import { levelUpOpen } from '../core/levelup.js';
 import { leadNames, renderGoneElsewhere } from './tongs.js';
 import { renderSkills } from './skills.js';
@@ -121,7 +121,7 @@ export const statBand = (v) => (v >= 18 ? 'elite' : v >= 16 ? 'great' : v >= 10 
 
 function statCell(op, k, { growth = false } = {}) {
   const mod = traitMods(op)[k] ?? 0;
-  const grows = growth && (STATS.includes(k) || FIGHT_GROWN.includes(k)); // of the ten stats added in save v94, the four fights read grow (2026-12-01)
+  const grows = growth && (STATS.includes(k) || FIGHT_GROWN.includes(k) || LEADER_GROWN.includes(k)); // of the ten stats added in v94: the four fights read, and Leadership and Judgement (slice 3)
   const season = grows ? seasonChanges(op)[k] ?? 0 : 0;
   const career = grows ? op.stats[k] - (op.startStats?.[k] ?? op.stats[k]) : 0;
   const traitNames = op.traits.filter((t) => typeof TRAITS[t]?.effects?.[k] === 'number').map((t) => TRAITS[t].name).join(', ');
@@ -129,10 +129,10 @@ function statCell(op, k, { growth = false } = {}) {
   const band = words ? '' : statBand(ratedStat(op, k));
   return `<div${band ? ` class="stat--${band}"` : ''}>
     <dt class="iconword">${statGlyph(k)}<span>${esc(statSoftLabel(k))}</span></dt>
-    <dd>${words ? `<span class="stat__word">${judgementWord(ratedStat(op, k))}</span>` : ratedStat(op, k)}${season ? ` <span class="growth ${season < 0 ? 'is-down' : ''}">${signed(season)}</span>` : ''}</dd>
+    <dd>${words ? `<span class="stat__word">${judgementWord(ratedStat(op, k))}</span>` : ratedStat(op, k)}${season && !words ? ` <span class="growth ${season < 0 ? 'is-down' : ''}">${signed(season)}</span>` : ''}</dd>
     ${mod && !words ? `<span class="statnote ${mod < 0 ? 'is-down' : ''}">${op.stats[k]} ${mod > 0 ? '+' : '−'}${Math.abs(mod)} ${esc(traitNames)}</span>` : ''}
-    ${career ? `<span class="statnote">career ${signed(career)}</span>` : ''}
-    ${grows ? `<span class="nextbar" role="progressbar" aria-label="${esc(statName(k))}: towards the next point" aria-valuenow="${Math.round(progressShare(op, k) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(progressShare(op, k) * 100)}%"></span></span>` : ''}
+    ${career && !words ? `<span class="statnote">career ${signed(career)}</span>` : ''}
+    ${grows && !words ? `<span class="nextbar" role="progressbar" aria-label="${esc(statName(k))}: towards the next point" aria-valuenow="${Math.round(progressShare(op, k) * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(progressShare(op, k) * 100)}%"></span></span>` : ''}
   </div>`;
 }
 

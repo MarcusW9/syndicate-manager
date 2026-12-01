@@ -18,6 +18,7 @@ import { riskLabel } from '../core/risk.js';
 import { getawayRead } from '../core/piloting.js';
 import { statValue, statGlyph, gearGlyph, traitGlyph } from './icons.js';
 import { statLabel } from '../data/stats.js';
+import { leaderRead } from '../core/lead.js';
 
 /** Slots on the board: the inside team (recommended, plus one spare card until the most), then overwatch. */
 export function insideSlots(plan, tpl) {
@@ -45,6 +46,34 @@ export function assignSlot(plan, slot, opId) {
   set(slot, opId);
   if (from) set(from, here);
   return { crew: crew.filter(Boolean), ...out };
+}
+
+/**
+ * The plan's leaders (slice 3 of the stat line, the Command strip; owner's pick C of docs/mockups/2026-12-01-leader-slot/): the inside leader
+ * if they are still inside, and the chair if overwatch is on a cyberdeck and the plan has it lead. Returns { inside: id|null, chair: id|null }.
+ */
+export function planLeaders(plan, people) {
+  const ow = plan.overwatch ? people.find((o) => o.id === plan.overwatch) : null;
+  const kit = ow ? planKit(plan, ow) : null;
+  return { inside: plan.leader && plan.crew.includes(plan.leader) ? plan.leader : null, chair: plan.chairLeads && ow && kit === 'deck' ? ow.id : null };
+}
+
+/** The Command strip: two seats, leading inside and the chair, each with what they will do (core/lead.js leaderRead). */
+function commandStrip(ui, plan, people) {
+  const { esc, face } = ui;
+  const led = planLeaders(plan, people);
+  const read = leaderRead(people, led);
+  const of = (at) => read.find((x) => x.at === at);
+  const ow = plan.overwatch ? people.find((o) => o.id === plan.overwatch) : null;
+  const onDeck = ow && planKit(plan, ow) === 'deck';
+  const inside = plan.crew.map((id) => people.find((o) => o.id === id)).filter(Boolean);
+  const seat = (at, x, emptyName, emptyHint, action, btn) => (x
+    ? `<div class="cmdseat${at === 'chair' ? ' is-chair' : ''}">${face(people.find((o) => o.id === x.id), 'sm')}<span class="cmdseat__txt"><b>${at === 'chair' ? 'The chair' : 'Leads inside'} · ${esc(x.handle)}</b><small>Leadership ${x.leadership} · ${esc(x.lines.join(' · '))}</small></span><button class="cmdseat__btn" data-action="${action}" aria-expanded="${!!plan.leadOpen && at === 'inside'}">${btn}</button></div>`
+    : `<button class="cmdseat is-empty${at === 'chair' ? ' is-chair' : ''}" data-action="${action}"${at === 'chair' && !onDeck ? ' disabled' : ''}><span class="cmdseat__ic" aria-hidden="true">${at === 'chair' ? '⌁' : '★'}</span><span class="cmdseat__txt"><b>+ ${emptyName}</b><small>${emptyHint}</small></span></button>`);
+  const pick = plan.leadOpen && inside.length ? `<div class="cmdpick" role="group" aria-label="Who leads inside">${inside.map((op) => `<button class="cmdpick__btn${led.inside === op.id ? ' is-on' : ''}" data-action="lead-pick" data-id="${op.id}" aria-pressed="${led.inside === op.id}">${face(op, 'sm')}<span>${esc(op.handle)}<small>Leadership ${op.stats?.leadership ?? 0}</small></span></button>`).join('')}${led.inside ? '<button class="cmdpick__btn" data-action="lead-pick" data-id="">Nobody</button>' : ''}</div>` : '';
+  return `<div class="cmdstrip"><p class="board__label">Command <span>optional · up to two</span></p>
+    ${seat('inside', of('inside'), 'Lead inside', inside.length ? 'someone inside steadies the crew' : 'put someone inside first', 'lead-open', 'Change')}${pick}
+    ${seat('chair', of('chair'), 'The chair', onDeck ? `${esc(ow.handle)} leads from the wire` : 'needs a cyberdeck on overwatch', 'chair-toggle', 'Stand down')}</div>`;
 }
 
 /** The kit overwatch takes: the one picked, if they carry it, or the first they do (null: none). */
@@ -195,6 +224,7 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
           <p>${count ? `${count} inside · ${crewSize} recommended` : `${crewSize} recommended inside`}</p>
           <button class="btn btn--ghost board__joss" data-action="joss">Joss's picks</button>
         </div>
+        ${commandStrip(ui, plan, people)}
         <div class="board__group">
           <p class="board__label">Inside team <span>moves as one group</span></p>
           <div class="pcols">${inside}</div>

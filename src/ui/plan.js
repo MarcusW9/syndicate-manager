@@ -24,7 +24,7 @@ import { prepPlan } from '../core/prep.js';
 import { spoilsFor } from '../core/loot.js';
 import { TIERS } from '../data/gear.js';
 import { planRead, planTries, leanPicks as leanPicksRaw } from '../core/squad.js';
-import { renderBoard, renderPicker, renderCoverage } from './board.js';
+import { renderBoard, renderPicker, renderCoverage, planLeaders } from './board.js';
 import { kitsFor } from '../core/gear.js';
 import { renderGearSheet } from './gear.js';
 import { intelFor } from '../core/sidetasks.js';
@@ -126,7 +126,8 @@ export function renderPlan() {
   const owOp = state.crew.find((o) => o.id === V.plan.overwatch) ?? null;
   // The bar shows the worse of the two reads: the crises (risk read) and the incidents (coverage).
   // core/squad.js planRead is shared with the job board, so the card and this screen agree.
-  const { level: toughest, read, cov } = planRead(state, job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp });
+  const led = planLeaders(V.plan, state.crew); // the Command strip's leaders (slice 3): their effects are in the read
+  const { level: toughest, read, cov } = planRead(state, job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp, leader: picked.find((o) => o.id === led.inside) ?? null, chair: led.chair ? owOp : null });
   // What moved since the last change to the plan (2026-11-05): each encounter's risk and the bar's.
   // The read before the change is kept until the plan changes again, so a fold or a tap elsewhere
   // doesn't lose it; the flash only plays on the first draw after a change.

@@ -33,7 +33,7 @@ export function mainKeys(type) {
   const g = GEAR[type] ?? {};
   const out = new Set(Object.keys(g.bonus ?? {}).map((s) => `bonus:${s}`));
   if (g.overwatch) out.add(`bonus:${g.overwatch.stat}`);
-  if (g.damage || g.overwatch) out.add('damage');
+  if (g.damage || g.overwatch?.damage) out.add('damage'); // an overwatch kit that shoots (the cyberdeck's overwatch never does, slice 3)
   for (const k of ['armour', 'serious', 'patch']) if (g[k]) out.add(k);
   return out;
 }
