@@ -73,7 +73,7 @@ const CSS = `
 /* The plan bar keeps its own placement (pinned to the foot under 1400px, in the side column above) */
 .jobsplit__side .planbar { position: sticky; }
 @media (min-width: 1400px) { .jobsplit__side .planbar { position: static; } }
-@media (max-width: 1399px) { .mk-bar-h { display: none !important; } .jobsplit__side .planbar { padding: 10px 12px !important; } }
+@media (max-width: 1399px) { .mk-bar-h { display: none !important; } .jobsplit__side .planbar { padding: 10px 12px !important; } .mk-r3 .mk-callframe .mk-bar-h { display: flex !important; } }
 /* The plan bar */
 .jobsplit__side .planbar { padding: 0 16px 16px !important; }
 .mk-bar-h { margin: 0 -16px 12px; }
@@ -258,6 +258,40 @@ const CSS3 = `
 .mk-callbar .planbar__level .mk-risk { font-size: 0.95rem; }
 `;
 
+const CSS4 = `
+/* Round 3: the approach as a compact list (name and its impact), the call back under it, the squad board given room */
+@media (min-width: 1100px) { .mk-r3 .mk-sgrid { grid-template-columns: 300px minmax(0, 1fr) 290px; grid-template-rows: minmax(0, 1fr); grid-template-areas: 'ap sq meet'; } }
+@media (min-width: 1400px) { .mk-r3 .mk-sgrid { grid-template-columns: 340px minmax(0, 1fr) 360px; } }
+/* the call in the left column at any width from 1100px (the game's side-column rules start at 1400px) */
+.mk-r3 .mk-scol--ap .planbar { position: static !important; display: flex; flex-direction: column; align-items: stretch; margin: 0; box-shadow: none; }
+.mk-r3 .mk-scol--ap .planbar .btn { width: 100%; }
+.mk-r3 .mk-scol--ap .planbar__go { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.mk-r3 .mk-scol--ap .planbar__go .planbar__alt { width: auto; padding: 0 14px; }
+.mk-r3 .mk-scol--ap .qorders { display: grid; gap: 6px; }
+.mk-r3 .mk-scol--ap .qchip { position: relative; min-height: 36px; border: 0; border-right: 1px solid #2c2a30; background: none; border-radius: 0; color: var(--muted); }
+.mk-r3 .mk-scol--ap .qorders__chips { gap: 0; border: 1px solid #2c2a30; border-right: 0; }
+.mk-r3 .mk-scol--ap .qchip.is-on { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.06); }
+.mk-r3 .mk-scol--ap .qchip.is-on::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--dsp-teal); }
+@media (max-width: 1399px) { .mk-r3 .mk-scol--ap .plangrid__approach h2 { min-height: 34px; margin-bottom: 6px; } .mk-r3 .mk-scol--ap .mk-callframe .dsp-frame__card { padding: 8px 12px 10px; } .mk-r3 .mk-scol--ap .planbar { gap: 6px; } .mk-r3 .mk-scol--ap .planbar__go .btn { font-size: 0.85rem; letter-spacing: 0.1em; white-space: nowrap; padding: 0 10px; } .mk-r3 .mk-scol--ap .qchip { font-size: 0.72rem; } .mk-r3 .mk-ap--row { padding: 4px 8px; } }
+.mk-r3 .mk-scol--ap .planbar__why, .mk-r3 .mk-scol--ap .planbar__line { display: block; overflow: visible; -webkit-line-clamp: unset; }
+.mk-apgrid--rows { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.mk-ap--row { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 10px; min-height: 44px; }
+.mk-ap--row .mk-ap__fx { justify-content: flex-end; }
+.mk-ap--row strong { font: 700 0.92rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: #d9e6e4; white-space: nowrap; }
+.mk-ap--row.is-on strong::after { content: ''; display: inline-block; width: 0.5em; height: 0.85em; margin-left: 6px; vertical-align: -0.05em; background: var(--dsp-teal); opacity: 0.85; }
+.mk-r3 .plangrid__approach { height: auto; padding-bottom: 12px; }
+.mk-r3 .mk-scol--ap { gap: 14px; }
+.mk-r3 .board__mat { --cell: 49px; padding: 14px 12px 12px; gap: 12px; }
+.mk-r3 .plangrid__crew > p.muted.small { display: block; }
+.mk-r3 .mk-callframe .dsp-frame__card { padding: 10px 14px 12px; }
+.mk-r3 .mk-callframe .planbar__go .btn { min-height: 44px; }
+.mk-r3 .mk-ap--row { min-height: 38px; padding: 5px 10px; } .mk-r3 .mk-apgrid--rows { gap: 5px; }
+.mk-r3 .plangrid__approach h2 { margin-bottom: 8px; }
+.mk-r3 .mk-callframe .qchip { min-height: 36px; } .mk-r3 .mk-callframe .qorders { gap: 6px; padding-top: 2px; }
+.mk-r3 .mk-callframe .planbar__read { margin-bottom: 2px; } .mk-r3 .mk-callframe .planbar .mk-risk { font-size: 0.92rem; }
+.mk-r3 .mk-callframe .planbar { gap: 8px; } .mk-r3 .mk-callframe .mk-loss { margin-top: 2px; font-size: 0.76rem; }
+`;
+
 async function build(variant) {
   const [VW, CJ, SH, MO, DA] = await Promise.all(['/src/ui/view.js', '/src/core/jobs.js', '/src/ui/shared.js', '/src/core/money.js', '/src/ui/districtArt.js'].map((u) => import(u)));
   const st = VW.state; const V = VW.V; const { esc, cityName } = SH;
@@ -399,7 +433,8 @@ async function step(which) {
 
 
 // Round 2: structured approach cards, and the fitted layouts
-async function fit2(which) {
+async function fit2(arg) {
+  const [which, r3] = Array.isArray(arg) ? arg : [arg, false];
   const [VW, SH, IC, MO, SQ, APm] = await Promise.all(['/src/ui/view.js', '/src/ui/shared.js', '/src/ui/icons.js', '/src/core/money.js', '/src/core/squad.js', '/src/data/approaches.js'].map((u) => import(u)));
   const st = VW.state; const V = VW.V; const { esc } = SH; const AP = APm.APPROACHES;
   const CJ = await import('/src/core/jobs.js');
@@ -422,6 +457,7 @@ async function fit2(which) {
     return out.map(([c, t]) => `<span class="mk-fx mk-fx--${c}">${t}</span>`).join('');
   };
   const levels = Object.fromEntries(Object.keys(AP).map((k) => [k, levelFor(k)]));
+  const row = (k) => `<button class="mk-ap mk-ap--row ${V.plan.approach === k ? 'is-on' : ''}" data-action="approach" data-id="${k}" aria-pressed="${V.plan.approach === k}"><strong>${esc(AP[k].name)}</strong><span class="mk-ap__fx">${fx(k)}</span></button>`;
   const card = (k) => `<button class="mk-ap mk-ap--${levels[k]} ${V.plan.approach === k ? 'is-on' : ''}" data-action="approach" data-id="${k}" aria-pressed="${V.plan.approach === k}">
       <span class="mk-ap__top"><strong>${esc(AP[k].name)}</strong><span class="mk-ap__risk" title="Risk with this crew">${gauge(levels[k])}${word(levels[k])}</span></span>
       <span class="mk-ap__fx">${fx(k)}</span>
@@ -441,13 +477,24 @@ async function fit2(which) {
     return;
   }
   const seg = document.querySelector('.plangrid__approach .segmented');
-  if (seg) seg.outerHTML = `<div class="mk-apgrid">${Object.keys(AP).map(card).join('')}</div>`;
+  if (seg) seg.outerHTML = r3 ? `<div class="mk-apgrid mk-apgrid--rows">${Object.keys(AP).map(row).join('')}</div>` : `<div class="mk-apgrid">${Object.keys(AP).map(card).join('')}</div>`;
+  if (r3) {
+    split.classList.add('mk-r3');
+    const bar0 = document.querySelector('.planbar'); const cAp = document.querySelector('.mk-scol--ap');
+    if (innerWidth >= 1100 && bar0 && cAp && !document.querySelector('.mk-callframe')) { // below 1400 the build left the bar pinned at the foot: frame it into the column too
+      const wrap = document.createElement('section'); wrap.className = 'dsp-needs mk-callframe';
+      wrap.innerHTML = '<span class="dsp-frame__tab dsp-frame__tab--a"></span><span class="dsp-frame__tab dsp-frame__tab--b"></span><span class="dsp-frame__side"></span><span class="dsp-frame__hazard"></span><div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card"></div></div></div></div>';
+      wrap.querySelector('.dsp-frame__card').appendChild(bar0); cAp.appendChild(wrap);
+      const h = bar0.querySelector('.mk-bar-h'); if (h) { h.style.display = 'flex'; h.innerHTML = `CH.02 <i>//</i> The call`; }
+      wrap.querySelector('.dsp-frame__card').style.setProperty('--x', '1');
+    }
+  }
   const sq = document.querySelector('.plangrid__crew h2'); const sz = document.querySelector('.plangrid__crew .sizebadge');
   if (sq && sz) sq.insertAdjacentHTML('beforeend', `<span class="mk-sz">${esc(sz.textContent.trim())}</span>`);
   // the call: one wide bar along the foot, in Needs you's frame
   const g = document.querySelector('.mk-sgrid');
   const bar = document.querySelector('.planbar');
-  if (innerWidth >= 1100 && bar) {
+  if (!r3 && innerWidth >= 1100 && bar) {
     const oldFrame = document.querySelector('.mk-callframe');
     const call = document.createElement('div'); call.className = 'mk-scol mk-scol--call';
     call.innerHTML = '<section class="dsp-needs mk-callbar"><span class="dsp-frame__tab dsp-frame__tab--a"></span><span class="dsp-frame__tab dsp-frame__tab--b"></span><span class="dsp-frame__side"></span><span class="dsp-frame__hazard"></span><div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card"></div></div></div></div></section>';
@@ -475,19 +522,23 @@ try {
     await p.click('[data-action="nav"][data-id="jobs"]');
     await p.waitForFunction(() => !document.querySelector('.jobcard.is-reading'), null, { timeout: 20000 }).catch(() => {});
     await p.click('.jx-card >> nth=1'); await p.waitForTimeout(1800);
-    if (variant) { const [w, r2] = [variant.replace('2', ''), variant.endsWith('2')]; await p.addStyleTag({ content: CSS + CSS2 + (r2 ? CSS3 : '') }); await p.evaluate(build, 'D'); await p.evaluate(step, w); if (r2) await p.evaluate(fit2, w); await p.waitForTimeout(300); }
+    if (variant) { const w = variant.replace(/[23]$/, ''); const r2 = /[23]$/.test(variant); const r3 = variant.endsWith('3'); await p.addStyleTag({ content: CSS + CSS2 + (r2 ? CSS3 : '') + (r3 ? CSS4 : '') }); await p.evaluate(build, 'D'); await p.evaluate(step, w); if (r2) await p.evaluate(fit2, [w, r3]); await p.waitForTimeout(300); }
     if (scroll) { await p.evaluate((y) => window.scrollTo(0, y), scroll); await p.waitForTimeout(200); }
     await p.screenshot({ path: `${out}${name}.png`, fullPage: full }); await p.close();
   };
   const wide = { width: 1440, height: 900 }; const tab = { width: 1180, height: 820 }; const phone = { width: 390, height: 844 };
   const laptop = { width: 1440, height: 760 }; const small = { width: 1280, height: 720 };
-  if (process.argv[2] !== 'r2') for (const which of ['brief', 'setup']) {
+  if (!['r2', 'r3'].includes(process.argv[2])) for (const which of ['brief', 'setup']) {
     const tag = which === 'brief' ? '1-briefing' : '2-setup';
     await shot(wide, tag, which);
     await shot(tab, `${tag}-tablet`, which);
     await shot(phone, `${tag}-phone`, which);
     await shot(phone, `${tag}-phone-2`, which, false, which === 'brief' ? 700 : 900);
   }
+  // Round 3 (owner: "Approach is taking up way too much space ... just be the approach and a structure of what the impact is, then
+  // beneath it maybe have the send them block like before and then give breathing room back to the squad planner")
+  for (const [vp, n] of [[laptop, '1440x760'], [small, '1280x720'], [wide, '1440x900']]) await shot(vp, `5-setup-roomy-${n}`, 'setup3');
+  if (process.argv[2] === 'r3') process.exit(0);
   for (const which of ['brief2', 'setup2']) {
     const tag = which === 'brief2' ? '3-briefing-fit' : '4-setup-fit';
     await shot(laptop, `${tag}-1440x760`, which);

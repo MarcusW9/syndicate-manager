@@ -38,6 +38,14 @@ less the browser's bars), and checked at 1280x720, 1440x900 and on a phone.
 - On a phone neither step fits one screen (nor could it); the briefing's Send is in its panel, the setup stacks with the plan bar
   pinned to the foot.
 
+**Round 3 (owner: "Approach is taking up way too much space and uneccesary info it really need to just be the approach and a
+structure of what the impact is, then beneath it maybe have the send them block like before and then give breathing room back to the
+squad planner").** `5-setup-roomy-*` (`capture.mjs r3`): the approach as four compact rows, each the name and its impact chips (teal
+what helps, amber what it costs) and nothing else; the call back under it in the left column, in Needs you's red frame (risk, 1 to try,
+Send them / Watch live, Call me in, On their own, the chance of losing someone); the squad board in the wide middle column at its
+full size again; what they'll meet on the right. Fits 1440x760 and 1440x900; at 1280x720 the left column scrolls inside itself for
+its last line (the chance of losing someone).
+
 Open questions: whether Joss's plan should also show "1 to try" (the planner's one-change suggestions) or leave those to the
 setup; whether the briefing should open on the setup for a job you have already changed by hand.
 Regenerate: `node docs/mockups/2026-12-01-job-two-step/capture.mjs`
