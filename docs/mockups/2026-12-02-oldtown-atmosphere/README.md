@@ -9,6 +9,15 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 7 (owner, same day): zoomed out
+
+- "Maybe again zoom a bit out so we don't need to see the people as closely". The scene keeps its coordinates and is
+  framed on a wider 900 x 450 window (still 2:1, from -90, -70), so everything is a fifth smaller. What the wider view
+  shows is drawn: a tenement each side, the sky and the hill out to the new edges, more lane in front; the three tall
+  blocks were raised so they still run out of the top.
+- Cost: the two extra blocks took it to 1.6x Glass Heights, so the windows are now batched (one path per kind of thing
+  per block: frames, lit windows in three tones, cages, air-con boxes, laundry). **Old Town 212 ms, Glass Heights 198 ms.**
+
 ## Round 6 (owner, same day): shopkeepers to the shops' scale
 
 - "Shopkeepers a lot better but quite big in the shop; scale them relative to the shop and people around them". A shop's
