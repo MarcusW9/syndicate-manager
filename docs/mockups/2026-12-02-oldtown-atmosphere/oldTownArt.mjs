@@ -111,7 +111,8 @@ export function oldTownScene() {
     }
     // the shopfront level: a dark band, a shutter or a lit window
     s += rect(x, STREET - 40, w, 3, mix(c, '#08080a', 0.3)) + rect(x, STREET - 37, w, 37, mix(c, '#08080a', 0.6));
-    if (i === 0 || i === 4) { s += rect(x + 8, STREET - 30, w - 16, 30, '#1c1e22'); let sh = ''; for (let y = STREET - 29; y < STREET; y += 2) sh += `M${x + 8} ${y}h${w - 16}`; s += `<path d="${sh}" stroke="#2a2d33" stroke-width="0.7" />` + rect(x + 8, STREET - 30, w - 16, 1, lt('#2a2d33', 0.4)); }
+    if (i === 0 || i === 4 || i === 2) { const sx0 = i === 2 ? x + 54 : x + 8; const sw = i === 2 ? 28 : w - 16; s += rect(sx0, STREET - 30, sw, 30, '#1c1e22'); let sh = ''; for (let y = STREET - 29; y < STREET; y += 2) sh += `M${sx0} ${y}h${sw}`; s += `<path d="${sh}" stroke="#2a2d33" stroke-width="0.7" />` + rect(sx0, STREET - 30, sw, 1, lt('#2a2d33', 0.4)); }
+    if (false) { s += rect(x + 8, STREET - 30, w - 16, 30, '#1c1e22'); let sh = ''; for (let y = STREET - 29; y < STREET; y += 2) sh += `M${x + 8} ${y}h${w - 16}`; s += `<path d="${sh}" stroke="#2a2d33" stroke-width="0.7" />` + rect(x + 8, STREET - 30, w - 16, 1, lt('#2a2d33', 0.4)); }
   }
   // cables strung across the alley between the blocks, sagging, a bare bulb on one
   { let cab = ''; for (const [a, b, y, sag] of [[0, 230, 150, 14], [96, 336, 176, 10], [230, 478, 140, 16], [336, 586, 168, 12], [478, 720, 150, 14], [0, 720, 120, 22]]) cab += `M${a} ${y}Q${(a + b) / 2} ${y + sag * 2} ${b} ${y - 4}`;
@@ -164,7 +165,7 @@ export function oldTownScene() {
     s += rect(x0 + 6, top + 22.4, 84, 1.2, '#3a2410') + rect(x0 + 6, top + 36.4, 84, 1.2, '#3a2410');
     s += rect(x0 + 60, top + 38, 16, 8, '#5a3a1a') + `<path d="M${x0 + 62} ${top + 38}Q${x0 + 68} ${top + 30} ${x0 + 64} ${top + 24}Q${x0 + 60} ${top + 18} ${x0 + 66} ${top + 12}" stroke="#fff4dc" stroke-width="2.4" fill="none" opacity="0.22" ${soft} />`; // the urn and its steam
     // her shape at the counter
-    s += `<circle cx="${x0 + 30}" cy="${top + 30}" r="3" fill="#2a1a10" />` + `<path d="M${x0 + 24} ${STREET - 4}Q${x0 + 24} ${top + 34} ${x0 + 30} ${top + 34}Q${x0 + 36} ${top + 34} ${x0 + 36} ${STREET - 4}Z" fill="#2a1a10" />` + rect(x0 + 6, STREET - 8, 84, 8, '#3a2410') + rect(x0 + 6, STREET - 8, 84, 1, lt('#3a2410', 0.5));
+    s += `<path d="M${x0 + 23} ${STREET - 4}Q${x0 + 22} ${top + 21} ${x0 + 30} ${top + 20}Q${x0 + 38} ${top + 21} ${x0 + 37} ${STREET - 4}Z" fill="#2a1a10" /><circle cx="${x0 + 30}" cy="${top + 15.5}" r="3.4" fill="#2a1a10" /><path d="M${x0 + 27} ${top + 13}Q${x0 + 30} ${top + 10} ${x0 + 33.4} ${top + 13.4}" stroke="#5a5450" stroke-width="1.4" fill="none" />` + rect(x0 + 6, STREET - 8, 84, 8, '#3a2410') + rect(x0 + 6, STREET - 8, 84, 1, lt('#3a2410', 0.5));
     s += poly([[x0 - 8, top - 2], [x0 + 104, top - 2], [x0 + 98, top + 6], [x0 - 2, top + 6]], '#7a1f22') + poly([[x0 + 80, top - 2], [x0 + 104, top - 2], [x0 + 98, top + 6], [x0 + 76, top + 6]], lt('#7a1f22', 0.4));
     let fringe = ''; for (let fx = x0 - 2; fx < x0 + 98; fx += 4) fringe += `M${fx} ${top + 6}v2`; s += `<path d="${fringe}" stroke="#c9a46a" stroke-width="0.8" />`;
     s += hsign(x0 + 12, top - 18, '芬記涼茶', LIGHT, 8);
@@ -180,16 +181,41 @@ export function oldTownScene() {
     s += `<path d="M${x + 12} ${y - 8}Q${x + 6} ${y - 26} ${x + 16} ${y - 40}Q${x + 24} ${y - 54} ${x + 14} ${y - 68}Q${x + 6} ${y - 80} ${x + 16} ${y - 96}" stroke="#d8d0c0" stroke-width="3" fill="none" opacity="0.14" ${soft} />`;
     street.push([x + 12, RED, 20, 0.5]); }
 
+
+  // the ice café on the ground floor of the mahjong block, open all night: a lit window, two at a table
+  { const x = 398; const y = STREET - 32; const w = 64; const h = 26;
+    s += `<ellipse cx="${x + w / 2}" cy="${y + h}" rx="50" ry="16" fill="${spill(CYAN)}" />` + rect(x - 2, y - 2, w + 4, h + 4, '#101214') + rect(x, y, w, h, '#e9e2c0', 'opacity="0.75"') + rect(x, y, w, h, `url(#${p}-door)`);
+    s += rect(x + 2, y + h - 9, w - 4, 2, '#5a3a2a') + `<circle cx="${x + 16}" cy="${y + 9}" r="2.6" fill="#2a2420" /><path d="M${x + 11} ${y + h - 7}Q${x + 11} ${y + 12} ${x + 16} ${y + 12}Q${x + 21} ${y + 12} ${x + 21} ${y + h - 7}Z" fill="#2a2420" /><circle cx="${x + 40}" cy="${y + 10}" r="2.6" fill="#2a2420" /><path d="M${x + 35} ${y + h - 7}Q${x + 35} ${y + 13} ${x + 40} ${y + 13}Q${x + 45} ${y + 13} ${x + 45} ${y + h - 7}Z" fill="#2a2420" />`;
+    s += rect(x + 26, y + h - 11, 3, 2, '#fff4dc') + `<path d="M${x + 27.5} ${y + h - 12}q-1 -3 0 -6" stroke="#fff" stroke-width="0.5" fill="none" opacity="0.4" />` + `<path d="M${x + w / 2} ${y}V${y + h}" stroke="#101214" stroke-width="1.4" />` + rect(x, y + 1, w, 0.8, CYAN, `opacity="0.7" ${glow}`);
+    street.push([x + w / 2, WARM, w * 0.7, 0.3]); }
+  // a corner store under Block 9: shelves, a fridge's cold light, its sign
+  { const x = 600; const y = STREET - 32; const w = 52; const h = 32;
+    s += `<ellipse cx="${x + w / 2}" cy="${y + h}" rx="40" ry="14" fill="${spill(WARM)}" />` + rect(x, y, w, h, '#2a2418') + rect(x + 2, y + 2, w - 4, h - 2, '#d8c890', 'opacity="0.55"');
+    for (let k = 0; k < 3; k++) { s += rect(x + 4, y + 6 + k * 8, 30, 1, '#4a3a22'); for (let j = 0; j < 7; j++) s += rect(x + 5 + j * 4, y + 2 + k * 8, 3, 4, pick(['#c94a3a', '#3a7ac9', '#e9c04a', '#4ac97a', '#e9e2cf'])); }
+    s += rect(x + 38, y + 4, 10, h - 4, '#bfe8f0', `opacity="0.7" ${glow}`) + rect(x + 43, y + 4, 0.6, h - 4, '#5a7a80');
+    s += hsign(x + 6, y - 12, '士多', RED, 6);
+    street.push([x + w / 2, WARM, w * 0.6, 0.3]); }
+  // a neighbour walking home under an umbrella, the same scale as Auntie Fung
+  { const x = 520; const y = STREET + 6;
+    s += `<ellipse cx="${x}" cy="${y + 0.6}" rx="6" ry="1.2" fill="#000" opacity="0.5" />` + poly([[x - 3, y], [x - 2.4, y - 12], [x - 0.4, y - 12], [x, y]], '#16171b') + poly([[x + 0.4, y], [x + 0.8, y - 12], [x + 2.8, y - 12], [x + 3, y]], '#16171b');
+    s += poly([[x - 4.6, y - 11], [x - 5, y - 24], [x - 2, y - 27], [x + 2, y - 27], [x + 5, y - 24], [x + 4.6, y - 11]], '#3a2a30') + poly([[x + 2, y - 27], [x + 5, y - 24], [x + 4.6, y - 11], [x + 3, y - 11]], lt('#3a2a30', 0.4)) + `<circle cx="${x}" cy="${y - 29.4}" r="2.6" fill="#1a1416" />`;
+    s += `<path d="M${x + 1} ${y - 26}L${x + 2} ${y - 38}" stroke="#2a2a2e" stroke-width="0.6" /><path d="M${x - 11} ${y - 36}Q${x + 2} ${y - 48} ${x + 15} ${y - 36}Z" fill="#8a2a3a" /><path d="M${x + 6} ${y - 43}Q${x + 12} ${y - 41} ${x + 15} ${y - 36}H${x + 9}Z" fill="${lt('#8a2a3a', 0.4)}" />`;
+    s += `<path d="M${x - 11} ${y - 36}Q${x + 2} ${y - 48} ${x + 15} ${y - 36}" stroke="${PINK}" stroke-width="0.5" fill="none" opacity="0.7" ${glow} />`; }
+
   // --- the street: wet concrete mirroring every light, the alley's steps climbing off to the right ----------------
   s += rect(0, STREET, W, H - STREET, `url(#${p}-street)`) + rect(0, STREET, W, 2, lt('#17171a', 0.3)) + rect(0, STREET + 2, W, 1, '#060607');
   for (let i = 0; i < 6; i++) s += rect(600 + i * 20, STREET + 40 - i * 8, 140, 8, i % 2 ? '#1a1b1f' : '#151619') + rect(600 + i * 20, STREET + 40 - i * 8, 140, 1, lt('#1a1b1f', 0.35));
+  { let j = ''; for (let k = 0, y = STREET + 6; y < H; k++, y += 5 + k * 2.2) j += `M0 ${f(y)}H${W}`;
+    for (let vx = -400; vx < 1120; vx += 40) { const t = (H - STREET) / (H - (STREET - 70)); j += `M${f(360 + (vx - 360) * (6 / 76))} ${STREET + 6}L${f(360 + (vx - 360) * t)} ${H}`; }
+    s += `<path d="${j}" stroke="#050506" stroke-width="0.7" opacity="0.55" />`;
+    s += rect(0, STREET + 3, W, 3, '#0c0c0e') + rect(0, STREET + 5.4, W, 0.6, lt('#17171a', 0.25)); } // the gutter along the shopfronts
   s += rect(40, STREET + 30, 26, 3, '#0a0a0c') + `<path d="M42 ${STREET + 31.5}h22" stroke="#2a2b30" stroke-width="0.5" stroke-dasharray="1 1" />`; // a drain grate
   street.push([372, FIRE, 30, 0.7]);
   { let o = ''; for (const [x, c, w, str] of street) o += rect(x - w / 2, STREET + 3, w, H - STREET - 3, c, `opacity="${(str * 0.3).toFixed(2)}"`) + rect(x - w * 0.12, STREET + 3, w * 0.24 + 0.6, H - STREET - 3, c, `opacity="${(str * 0.6).toFixed(2)}"`);
     s += `<g mask="url(#${p}-ms)">${o}</g>`; }
   for (let k = 0; k < 14; k++) s += rect(r() * W, STREET + 6 + r() * 70, 20 + r() * 70, 0.6, '#26272c', `opacity="${(0.3 + r() * 0.4).toFixed(2)}"`);
   // a parked scooter outside the pawnshop
-  { const x = 300; const y = STREET + 30;
+  { const x = 300; const y = STREET + 16;
     s += `<ellipse cx="${x + 12}" cy="${y + 1}" rx="16" ry="2" fill="#000" opacity="0.5" /><circle cx="${x}" cy="${y - 4}" r="4" fill="#0c0c0f" /><circle cx="${x + 24}" cy="${y - 4}" r="4" fill="#0c0c0f" /><circle cx="${x}" cy="${y - 4}" r="1.4" fill="#3a3a40" /><circle cx="${x + 24}" cy="${y - 4}" r="1.4" fill="#3a3a40" />`;
     s += `<path d="M${x - 2} ${y - 8}Q${x + 4} ${y - 14} ${x + 12} ${y - 12}L${x + 20} ${y - 12}L${x + 24} ${y - 20}L${x + 26} ${y - 20}L${x + 26} ${y - 6}L${x + 2} ${y - 6}Z" fill="#7a2a2a" /><path d="M${x + 20} ${y - 12}L${x + 24} ${y - 20}L${x + 26} ${y - 20}L${x + 26} ${y - 6}L${x + 22} ${y - 6}Z" fill="${lt('#7a2a2a', 0.4)}" />`;
     s += rect(x + 2, y - 15, 10, 3, '#1a1a1e') + `<path d="M${x + 25} ${y - 20}L${x + 22} ${y - 26}h-4" stroke="#2a2a2e" stroke-width="1" fill="none" /><circle cx="${x + 26.4}" cy="${y - 17}" r="0.8" fill="#fff4dc" opacity="0.6" />`; }
@@ -204,7 +230,7 @@ export function oldTownScene() {
     for (let i = 0; i < 5; i++) { const px = x + r() * 30 - 4; const py = y - 30 - r() * 50; s += `<rect x="${f(px)}" y="${f(py)}" width="3" height="2" fill="#c9a46a" opacity="0.55" transform="rotate(${Math.round(r() * 80 - 40)} ${f(px)} ${f(py)})" />`; } }
 
   // --- one of yours: back to us, hood up, the rifle across the back; sodium rim on the right, the fire on the left ---
-  { const x = 420; const y = STREET + 40; const coat = '#232733'; const skin = '#8a5a3c'; const manAt = s.length;
+  { const x = 420; const y = STREET + 30; const coat = '#232733'; const skin = '#8a5a3c'; const manAt = s.length;
     s += `<ellipse cx="${x + 2}" cy="${y + 1}" rx="16" ry="2.6" fill="#05070a" opacity="0.7" />` + rect(x - 9, y + 2, 20, 20, coat, `opacity="0.18" ${soft}`);
     s += poly([[x - 8, y], [x - 6, y - 26], [x - 1, y - 26], [x, y]], mix(dk(coat, 0.5), FIRE, 0.1)) + poly([[x + 1, y], [x + 2, y - 26], [x + 7, y - 26], [x + 9, y]], dk(coat, 0.35)) + poly([[x + 6, y], [x + 7, y - 26], [x + 7.6, y - 26], [x + 9, y]], lt(coat, 0.4));
     s += rect(x - 9, y - 2, 8, 2.4, '#101217') + rect(x + 1, y - 2, 9, 2.4, '#101217');
@@ -215,7 +241,7 @@ export function oldTownScene() {
     s += poly([[x + 12, y - 44], [x + 15, y - 30], [x + 13, y - 29], [x + 10, y - 42]], lt(skin, 0.4));
     s += `<path d="M${x - 12} ${y - 48}Q${x} ${y - 52} ${x + 12} ${y - 48}" stroke="#181a20" stroke-width="1.4" fill="none" />`;
     s += `<path d="M${x - 14} ${y - 34}L${x + 16} ${y - 66}" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /><path d="M${x - 13} ${y - 35}L${x + 17} ${y - 67}" stroke="${lt('#2b3038', 0.5)}" stroke-width="0.8" />`;
-    s = s.slice(0, manAt) + `<g transform="translate(${x} ${y}) scale(0.8) translate(${-x} ${-y})">` + s.slice(manAt) + '</g>'; }
+    s = s.slice(0, manAt) + `<g transform="translate(${x} ${y}) scale(0.52) translate(${-x} ${-y})">` + s.slice(manAt) + '</g>'; }
 
   // --- mist, rain (bright near the fire and the shop), the grade, grain and a vignette ----------------------------
   s += fogBand(150, 90, 0.1);

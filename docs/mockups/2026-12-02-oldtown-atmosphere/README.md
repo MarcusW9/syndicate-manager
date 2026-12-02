@@ -9,6 +9,17 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 3 (owner, same day): one scale, a lane not a road
+
+- "Look how small the guy in the shop is compared to the character ... also is this a road? Does it make sense for a
+  busy street of cars shops at the bottom etc". One scale: a person is about 36 px against the tea shop's 46 px door.
+  One of yours is scaled to that (0.52 of the old figure), Auntie Fung now stands at her counter at the same size, and
+  a neighbour under an umbrella walks by at it.
+- It is Alley 4 (canon: Old Town's alleys), a lane on foot, not a road: no cars. The ground is now paving (slabs in
+  perspective, a gutter along the shopfronts, wet), and the ground floors are shops as on any Old Town lane. At 3am
+  most are shuttered (three now); the ice café under the mahjong parlour is open (two at a table, a cup steaming) and
+  so is a corner store (士多) under Block 9, its shelves and a fridge's cold light. The scooter is parked by the wall.
+
 ## Round 2 (owner, same day): a smaller man, taller blocks
 
 - "I think the man should be a little smaller in scale right and can the buildings be taller so some are cropped out
