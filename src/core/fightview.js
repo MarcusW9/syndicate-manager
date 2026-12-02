@@ -130,7 +130,8 @@ export function roundView(b) {
     return {
       id: r.id, handle: r.handle, pips: F.hpUnits(r.hp), max: F.hpUnits(r.max), hp: Math.max(0, r.hp), maxHp: r.max, state: stateOf(r), cover: r.cover, protect: r.id === b.goal.protect, medic: !!r.medic, jammer: !!r.jammer,
       // Close combat (2026-12-01): a bare-handed runner's tag, "in close" once they are in among an enemy group, else "bare hands".
-      reach: r.melee ? lineText(r.close != null ? 'view.inClose' : 'view.bareHands', {}) : null,
+      // A rifle inside (2026-12-02): its tag says when it is at close range (a closed zone, or in among a group) and what that costs the roll.
+      reach: r.melee ? lineText(r.close != null ? 'view.inClose' : 'view.bareHands', {}) : r.closeRange ? lineText(b.closed || r.close != null ? 'view.rifleClose' : 'view.rifle', { n: r.closeRange }) : null,
       hit: r.hit ?? FIGHT.hit, strongHit: (r.hit ?? FIGHT.hit) * FIGHT.strongMult, hitLine: lineText('view.hit', { hit: r.hit ?? FIGHT.hit, strong: (r.hit ?? FIGHT.hit) * FIGHT.strongMult }),
       order: o.duty, orderTarget: o.target, orderLabel: orderLabel(b, o),
       intent: a && F.standing(b).some((x) => x.id === r.id) ? intentOf(b, r, a, o) : null,

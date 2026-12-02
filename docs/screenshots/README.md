@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-02 | Nunchaku flurry, rifles inside | (this change) | A stealth fight (`scripts/capture-nunchaku-rifle.mjs`): a rifle carrier tagged "rifle −2 close" on the round screen (`02`), a brawler's Verified nunchaku whirling green (`06`) and its cracks landing (`07`), the map in close (`05`). Only these screens changed. | `2026-12-02-nunchaku-rifle/` |
 | 2026-12-02 | Born leaders | (this change) | The usual set (`01`-`51`). A born leader's scout read ends "People listen when they talk." on a recruit's page when the seed deals one; stepping up shows in a job's log. | `2026-12-02-born-leaders/` |
 | 2026-12-02 | Cheaper seats, a stronger Medic | (this change) | The usual set (`01`-`51`), and `70`-`72` restaged (`scripts/capture-back-office.mjs`): the Elders' Table's intro now says a quarter of the wage, the Broker's wage line is a quarter. | `2026-12-02-seats-charges/` |
 | 2026-12-02 | The nunchaku | (this change) | The usual set (`01`-`51`). Staged by `scripts/capture-nunchaku.mjs`: `73-nunchaku-stash` (a Verified and a Standard pair under Close weapons in the stash), `74-nunchaku-shop` (the shop, the nunchaku under Weapon at the foot). | `2026-12-02-nunchaku/` |

@@ -87,8 +87,11 @@ export const LOOT = {
 
 export const GEAR = {
   rifle: {
-    name: 'Rifle', slot: 'weapon', price: 2500,
-    desc: 'Lets them take overwatch with Marksmanship. Sees the open ground, not inside. Every shot is heat +1.',
+    // Inside too (owner, 2026-12-02): a rifle carried by a runner in the fight is a heavy gun, `damage` 5 as its overwatch shot, rolled on
+    // `aim` (Marksmanship), `closeRange` off the roll at close range (a closed zone, data/incidents.js ZONES `open: false`, or an enemy whose group
+    // the shooter is in among). A sidearm in the bag still comes first (core/battle.js weaponOf). docs/BATTLES.md "Rifles inside".
+    name: 'Rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 2,
+    desc: 'Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. Carried inside, a heavy gun on Marksmanship, −2 to hit at close range.',
     overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5 }, // Marksmanship since 2026-12-01 (was combat, Shooting)
   },
   pistol: {

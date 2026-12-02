@@ -181,6 +181,8 @@ export const FIGHT_TEXT = {
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
   'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
   'view.bareHands': 'bare hands', // ... and before (draft)
+  'view.rifle': 'rifle', // a runner fighting inside with a rifle (Marksmanship), at full odds here (draft, 2026-12-02)
+  'view.rifleClose': 'rifle −{n} close', // ... at close range: a closed zone, or in among a group; {n} the penalty (draft, 2026-12-02)
   // The leaders on the round screen (slice 3, draft, 2026-12-01; core/fightview.js leadView).
   'view.lead.inside': '{who} leads inside: the crew holds steadier (+{nerve} Nerve) while they stand.',
   'view.lead.insideDown': '{who} is down: nobody is steadying the crew.',
