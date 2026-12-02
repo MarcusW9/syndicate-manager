@@ -1,0 +1,32 @@
+# Old Town, atmosphere pass (mockup, 2026-12-02)
+
+The owner, after the Docks: "now do old town the same way". So, as with the Docks' round 2 (`../2026-12-02-docks-atmosphere/`):
+the game's Old Town picture (the 2026-10-29 `oldTownScene` in `src/ui/districtArt.js`), the same layout, redrawn by the
+Glass Heights recipe (ART.md "Scenes") on 720 x 360, the old 720 x 300 picture moved down 40 for more sky, and darker,
+as the owner asked of the Docks. Not in the game yet. `node docs/mockups/2026-12-02-oldtown-atmosphere/capture.mjs docs/mockups/2026-12-02-oldtown-atmosphere`
+redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
+
+- `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
+- `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
+
+## Round 1
+
+- **Sky:** low cloud lit warm from below, Brass Anchor sodium from the right.
+- **The hill behind:** three rows of tenements climbing it in haze, one window grid per block (warm homes, the blue of a
+  television), water tanks and aerials with red lights, the odd small sign; villa lights on the hill.
+- **The street row** (the same six blocks): shaded faces with a sodium rim on the right, floor slabs, a drainpipe,
+  water tanks and aerials on the roofs; window bays on one grid with caged balconies, curtains, televisions, pot plants,
+  air-con boxes dripping, laundry; the street level darker, with rolled shutters. Cables strung across the alley with
+  bare bulbs.
+- **Block 9's stairwell:** treads, railings, a bulb on every other landing.
+- **The neon** (涼茶, 跌打, 押, 冰室, 麻雀, 九座, 麻雀館, 芬記涼茶): backed, blooming, spilling light, on brackets.
+- **The mahjong parlour:** green table light spilling out, the lamp's cone, the players' shadows.
+- **Auntie Fung's tea shop:** the lit doorway throwing light onto the street, jars on two shelves, the urn steaming, her
+  shape at the counter, the awning's fringe, the cup of bitter tea steaming on the step.
+- **The shrine:** red glow, oranges, incense burning, a thread of smoke.
+- **The joss fire:** bloom, sparks and burning paper rising, smoke, its light on the street and the walls.
+- **The street:** wet, every sign, the shop and the fire mirrored as streaks; a drain grate; a scooter outside the
+  pawnshop; the alley's steps on the right.
+- **One of yours:** the Docks' figure, sodium rim on the right, the fire's orange on the left.
+- **Finish:** far and near rain, bright near the fire and the shop; mist; a dark wash, grain, a vignette.
+- Cost (`bench.mjs`): **Old Town mockup 162 ms, Glass Heights 181 ms.**
