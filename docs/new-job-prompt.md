@@ -69,8 +69,9 @@ DISTRICTS (always use these English names):
   who keep it running commute up and stay late; the Lower Arcade is public, every door
   past it needs a permission) · the Basin (a bowl below Glass Heights round
   Lantern Course, a floodlit 1891 racecourse that still races REAL horses, wrapped in
-  2057 telemetry, live odds and illegal betting; Racing Association officially, Silver
-  Fan in the Undercroft; jobs from Fung, Okonkwo and the Ferryman).
+  2057 telemetry, live odds and illegal betting; hired viewing pods hover over the course
+  on race nights; Racing Association officially, Silver Fan in the Undercroft; jobs from
+  Fung, Okonkwo and the Ferryman).
 - Unlocked later, by reputation: the Silt (sinking shanty shelf on the 1994 wreckage,
   floods twice a day and runs on the tide; no police and no boss: unwritten rules, the
   pump people, the boat elders and Uncle Po's batteries; too poor for a big tong, not

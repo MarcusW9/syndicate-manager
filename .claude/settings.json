@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api repos/MarcusW9/syndicate-manager/pulls*)",
+      "Bash(gh api -X PUT repos/MarcusW9/syndicate-manager/pulls*)",
+      "Bash(gh api \"repos/MarcusW9/syndicate-manager/pulls*)"
+    ]
+  }
+}
