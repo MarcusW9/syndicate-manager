@@ -320,12 +320,16 @@ export function oldTownScene() {
       o += `<path d="M${tx + 2} ${top + 22}Q${tx + 40} ${top + 4} ${tx + 80} ${top + 18}" stroke="#f2d541" stroke-width="3" fill="none" opacity="0.8" /><path d="M${tx + 2} ${top + 25}Q${tx + 40} ${top + 7} ${tx + 80} ${top + 21}" stroke="#3de8d8" stroke-width="2.4" fill="none" opacity="0.7" /><path d="M${tx + 2} ${top + 28}Q${tx + 40} ${top + 10} ${tx + 80} ${top + 24}" stroke="#b48cff" stroke-width="2.4" fill="none" opacity="0.7" />`; // a rainbow over the ad
       let up = ''; for (let k = 0; k < 8; k++) up += `M${tx + 6 + k * 17.4} ${top + 5}h14v11h-14Z`;
       o += rect(tx + 4, top + 3.6, tw - 8, 13.8, '#2a1a18') + `<path d="${up}" fill="#ffe8b0" opacity="0.82" ${glow} />`;
-      { let pax = ''; for (let k = 0; k < 8; k++) for (const dx of (r() < 0.4 ? [7 + r() * 2] : [4.5 + r() * 1.5, 10.5 + r() * 1.5])) { const hx = tx + dx + 2 + k * 17.4; pax += `M${f(hx - 1.8)} ${top + 10}a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM${f(hx - 3)} ${top + 16}Q${f(hx)} ${top + 11.6} ${f(hx + 3)} ${top + 16}Z`; } o += `<path d="${pax}" fill="#2a2420" />`; }
+      // passengers as one silhouette each (head, neck and shoulders in one shape), inside the window, clipped to the glass
+      const bust = (hx, yb, k = 1) => `M${f(hx - 3.2 * k)} ${f(yb)}C${f(hx - 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx - 2 * k)} ${f(yb - 3.4 * k)} ${f(hx - 1 * k)} ${f(yb - 3.6 * k)}L${f(hx - 0.8 * k)} ${f(yb - 4.4 * k)}C${f(hx - 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx - 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx)} ${f(yb - 8.7 * k)}C${f(hx + 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx + 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx + 0.8 * k)} ${f(yb - 4.4 * k)}L${f(hx + 1 * k)} ${f(yb - 3.6 * k)}C${f(hx + 2 * k)} ${f(yb - 3.4 * k)} ${f(hx + 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx + 3.2 * k)} ${f(yb)}Z`;
+      { let pax = ''; for (let k = 0; k < 8; k++) { const wx = tx + 6 + k * 17.4; for (const hx of (r() < 0.4 ? [wx + 7 + (r() - 0.5) * 2] : [wx + 4.2, wx + 10])) pax += bust(hx, top + 16.4); }
+        o += `<clipPath id="${p}-tup"><path d="${up}" /></clipPath><path d="${pax}" fill="#2a2420" clip-path="url(#${p}-tup)" />`; }
       // the ad's band across the middle: its words, in this city's own business
       o += rect(tx + 4, top + 20, tw - 8, 12, '#f2e2b8') + `<text x="${tx + tw / 2}" y="${top + 29.4}" class="da-neon" fill="#c0201a" font-size="9" text-anchor="middle">請食雲吞麵 · 24H</text>`;
       let low = ''; for (let k = 0; k < 4; k++) low += `M${tx + 34 + k * 22} ${top + 36}h18v12h-18Z`;
       o += `<path d="${low}" fill="#ffe8b0" opacity="0.78" ${glow} />`;
-      { let pax = ''; for (let k = 0; k < 4; k++) for (const dx of (r() < 0.35 ? [8 + r() * 3] : [4.5 + r() * 2, 12.5 + r() * 2])) { const hx = tx + 34 + dx + k * 22; pax += `M${f(hx - 1.8)} ${top + 41}a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM${f(hx - 3)} ${top + 48}Q${f(hx)} ${top + 42.6} ${f(hx + 3)} ${top + 48}Z`; } o += `<path d="${pax}" fill="#2a2420" />`; }
+      { let pax = ''; for (let k = 0; k < 4; k++) { const wx = tx + 34 + k * 22; for (const hx of (r() < 0.35 ? [wx + 9 + (r() - 0.5) * 3] : [wx + 5, wx + 13])) pax += bust(hx, top + 48.4, 1.1); }
+        o += `<clipPath id="${p}-tlow"><path d="${low}" /></clipPath><path d="${pax}" fill="#2a2420" clip-path="url(#${p}-tlow)" />`; }
       for (const dx of [tx + 8, tx + tw - 24]) o += rect(dx, top + 34, 14, 22, '#3a2a28') + rect(dx + 1, top + 35, 5.6, 20, '#ffe8b0', 'opacity="0.55"') + rect(dx + 7.4, top + 35, 5.6, 20, '#ffe8b0', 'opacity="0.55"');
             o += rect(tx, bot - 4, tw, 4, '#1a1416') + rect(tx + 20, bot - 2, 30, 3, '#0e0c0e') + rect(tx + tw - 50, bot - 2, 30, 3, '#0e0c0e');
       // the tram's neon: a cyan tube round its body, a pink line under each deck, a circuit pattern in violet across the

@@ -9,6 +9,12 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 15 (owner, same day): the tram's passengers as silhouettes
+
+- "The head and the body should be blended to be less cartoonish; a lot of the people overlap with the left window
+  edge". Each passenger is now one silhouette (head, neck and shoulders in a single curved shape), placed inside its
+  window (one in the middle, or two side by side) and clipped to the glass, so nobody crosses a window's edge.
+
 ## Round 14 (owner, same day): the tram's lines, its passengers, drones in the sky
 
 - "Polish these lines and make the human shadows continuous here; good job overall; add a few drones in the dark
