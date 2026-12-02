@@ -137,6 +137,8 @@ try {
     await top(); await shot('job-board');
     if (await click('[data-action="open-job"]')) {
       await top(); await shot('planning');
+      // A job opens on its briefing (2026-12-01); the squad board is on the setup, a tap away.
+      await click('[data-action="plan-step"][data-id="setup"]');
       // The squad board (2026-10-27, slice 2): Joss fills it; a look at the picker sheet.
       if (await click('[data-action="joss"]')) {
         await click('[data-action="toggle-orders"][aria-expanded="false"]'); // The plan's orders fold to one line (2026-11-05): open them first.

@@ -79,7 +79,7 @@ export function keepRead(key, read) {
 }
 let warmTimer = null;
 /** The board's order: ending soonest first, then the better pay. */
-const boardOrder = () => [...state.jobs].sort((a, b) => a.expiresDay - b.expiresDay || jobView(state, b).pay - jobView(state, a).pay);
+export const boardOrder = () => [...state.jobs].sort((a, b) => a.expiresDay - b.expiresDay || jobView(state, b).pay - jobView(state, a).pay);
 /**
  * Get the board's reads ready before they are needed. Reading the board plays practice fights (core/fight.js), slow the
  * first time after a change. With a worker (ui/boardwork.js, 2026-11-14) every job not yet known is read off the main
@@ -223,7 +223,7 @@ function riskGauge(level) {
 }
 
 /** A job's status in words (new, last day, ends tomorrow, wants N, days left) and its light's tone. */
-function jobStatus(j, size, short) {
+export function jobStatus(j, size, short) {
   const left = j.expiresDay - state.day;
   if (left <= 0) return ['Last day', 'warn'];
   if (left === 1) return ['Ends tmrw', 'warn'];

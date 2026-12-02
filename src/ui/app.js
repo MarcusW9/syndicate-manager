@@ -26,7 +26,7 @@ import { renderRecruit, renderOperative, renderCrew } from './crew.js';
 import { wideHall, hallArtOn, renderHallPage, renderTong } from './hallscreens.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
-import { renderPlan } from './plan.js';
+import { renderPlan, fitPlan } from './plan.js';
 import { renderRaidCallSheet } from './raidcards.js';
 import { renderFounding, renderSettings } from './settings.js';
 import { esc, districtName, hallLabel, fillLine, pickLine, face, rootBack, cityName } from './shared.js';
@@ -206,6 +206,7 @@ export function render() {
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
   fitReader(root); // the open message fits the window from where it starts
+  fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
@@ -416,6 +417,8 @@ function renderScreen() {
     // bottom of the plan (2026-11-05). The plan comes first, so on a phone nothing moves.
     const body = renderPlan();
     if (!V.plan) return body; // the job has gone: renderPlan showed the board
+    // The setup takes the whole width (2026-12-01): approach, squad and what they'll meet side by side, the call in the left column.
+    if (V.plan.step === 'setup') return `<div class="jobsplit jobsplit--setup"><div class="jobsplit__plan">${body}</div></div>`;
     return `<div class="jobsplit"><div class="jobsplit__plan">${body}</div><div class="jobsplit__side"><div class="jobsplit__list">${renderJobs('board')}</div>${V.planBarHtml}</div></div>`;
   }
   if (V.screen === 'jobs') return V.sidePlan ? renderSidePlan() : V.clientPage ? renderClientPage() : rootBack() + renderJobs();
