@@ -4052,14 +4052,15 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-cards > li { display: flex; min-width: 0; }
 .jx-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; width: 100%; padding: 12px 14px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
   background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
-  border: 1px solid #2c2a30; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+  border: 1px solid #3a373f; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
 .jx-card > * { min-width: 0; }
 .jx-card::before { content: ''; position: absolute; left: 12px; right: 26px; top: 0; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.35) 0 1px, transparent 1px 8px); }
 .jx-card::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: linear-gradient(225deg, transparent 6.4px, #2c2a30 6.4px 7.8px, transparent 7.8px) top right / 12px 12px no-repeat; }
 .jx-card:hover, .jx-card:focus-visible { border-color: color-mix(in srgb, var(--dsp-teal) 40%, #2c2a30); }
 .jx-card.is-selected { border-color: color-mix(in srgb, var(--dsp-teal) 60%, #2c2a30); box-shadow: inset 3px 0 0 var(--dsp-teal); }
-.jx-card.is-short { opacity: 0.62; }
-.jx-card__ch { display: block; margin: 0; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6a6470;
+/* Short-handed no longer fades the whole card (owner, 2026-12-02: it read as inactive); the card stays bright, only its crew line is quiet, and the "short n" word says it. */
+.jx-card.is-short .jx-crew { opacity: 0.85; }
+.jx-card__ch { display: block; margin: 0; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8d8794;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jx-card__ch b { color: color-mix(in srgb, var(--dsp-teal) 80%, #fff); font-weight: 600; }
 .jx-card__ch .jobcard__client { font-size: inherit; color: inherit; }
@@ -4067,14 +4068,14 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-light { display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: 1px; background: #4a4650; }
 .jx-light--new { background: var(--dsp-teal); } .jx-light--warn { background: var(--dsp-amber); }
 .jx-card__top { display: flex; align-items: center; gap: 10px; }
-.jx-card .jobcard__name { flex: 1; min-width: 0; font: 700 1.15rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; color: #d9e6e4;
+.jx-card .jobcard__name { flex: 1; min-width: 0; font: 700 1.3rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; text-shadow: 0 0 14px rgba(111, 184, 176, 0.28);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* G6: a block cursor after the open card's name */
 .jx-card.is-selected .jobcard__name::after { content: ''; display: inline-block; width: 0.5em; height: 0.85em; margin-left: 6px; vertical-align: -0.05em; background: var(--dsp-teal); opacity: 0.85; }
 /* G1: the pay in a recessed readout, its unlit segments ghosted behind the digits */
 .jx-pay { position: relative; flex: none; padding: 3px 8px 2px; border: 1px solid #2a282e; box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.6);
   background: repeating-linear-gradient(0deg, rgba(226, 178, 87, 0.035) 0 1px, transparent 1px 3px), #0b0a0d; }
-.jx-pay__ghost, .jx-card .jobcard__pay { font: 700 1.05rem var(--display, inherit); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: #e2b257; white-space: nowrap; }
+.jx-pay__ghost, .jx-card .jobcard__pay { font: 700 1.25rem var(--display, inherit); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: #ffc85c; text-shadow: 0 0 12px rgba(255, 200, 92, 0.35); white-space: nowrap; }
 .jx-pay__ghost { position: absolute; right: 8px; top: 3px; opacity: 0.08; }
 .jx-card .jobcard__pay { position: relative; display: block; }
 .jx-card__mid { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
