@@ -37,6 +37,9 @@ import { refreshArmoury } from './looks.js';
 import { homeOf, hasRoom } from './halls.js';
 import { ROOM_EFFECT } from '../data/hallBuild.js';
 import { brokerWeek } from './broker.js';
+import { medicEvery, seatedOps } from './seats.js';
+import { isAway } from './crew.js';
+import { returnLastJobs, backroomWages } from './backroom.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAYS_PER_SEASON = 364; // 52 weeks
@@ -78,6 +81,7 @@ export function advanceDay(prev) {
   state.day += 1;
   startCashDay(state); // the top bar shows today's change against this, and what made it up (cashToday)
 
+  const every = medicEvery(state);
   for (const op of state.crew) {
     expireStatuses(op, state.day);
     const c = op.condition;
@@ -85,12 +89,15 @@ export function advanceDay(prev) {
     c.fatigue = Math.max(0, c.fatigue - (hasRoom(home, 'canteen') ? ROOM_EFFECT.canteenRest : 8)); // resting recovers
     c.neuralLoad = Math.max(neuralFloor(op), c.neuralLoad - 3); // implants keep a floor (core/gear.js)
     if (c.injuryDays > 0) {
-      c.injuryDays = Math.max(0, c.injuryDays - (hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1));
+      // The back room's Medic (core/seats.js): an extra day off every few days for anyone at home.
+      const medic = every && !isAway(state, op) && state.day % every === 0 ? 1 : 0;
+      c.injuryDays = Math.max(0, c.injuryDays - (hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1) - medic);
       if (c.injuryDays === 0 && c.injury !== 'dead') c.injury = 'healthy';
     }
   }
 
   dailyTraits(state); // scars set once a critical wound heals; idle spells end temporary traits
+  returnLastJobs(state); // the back room: anyone home from their one last job takes their seat again
   checkLevelUps(state); // side tasks grow stats too, so a skill can come ready between jobs
 
   // Someone who was refused a raise asks again once they've cooled off.
@@ -127,7 +134,7 @@ export function advanceDay(prev) {
 /** Season turn: everyone a year older; past 40, stats start to slip. */
 function newSeason(state) {
   const { season } = calendar(state.day);
-  const lines = ageCrew(state.crew, nextRng(state), state.day);
+  const lines = ageCrew([...state.crew, ...seatedOps(state)], nextRng(state), state.day); // the back room ages too (its head keeps growing)
   state.inbox.unshift({
     id: `season-${season}`, type: 'crew', day: state.day,
     subject: `Season ${season} begins`,
@@ -140,7 +147,7 @@ function newSeason(state) {
 export function weeklyBill(state) {
   const wages = state.crew
     .filter((op) => op.condition.injury !== 'dead')
-    .reduce((sum, op) => sum + op.wage, 0);
+    .reduce((sum, op) => sum + op.wage, 0) + backroomWages(state); // the back room draws a share of its wages
   return { wages, rent: state.rent, total: wages + state.rent };
 }
 

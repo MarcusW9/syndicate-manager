@@ -92,3 +92,15 @@ moved a roll. The job-stats report's 60-season 143,830 and 127,960 came from the
 3. **Loud +25-34%,** mostly Awareness: keep, or trim?
 4. **The rule:** judge +3 by its mean, or pay for ~500-season runs on the stats in doubt?
 5. Next measures: a sim player who buys charges (Demolitions), a player who plays the Agility jobs, and one on `risky` call-in.
+
+## The owner's answers (2026-12-02) and what was built
+
+1. **Teamwork** works as a pair: the roller's Teamwork plus the best beside them, +1 from 16, +2 from 24 (+1 from 12 lent on nearly every roll,
+   careful week-52 median +27%; from 14 about 3 hands a week; from 16 under 1 a week, growing through the season).
+2. **Judgement** stays and gains two uses: in a fight a plain attack that would miss may be read and turned on another enemy at that one's full
+   odds; in scouting a sharp scout's read errs less (and later the back office's Scout reads with it).
+3. **Loud's rise is kept** ("I didn't even know stealth was so much more profitable": heat and injuries are what cost Loud).
+4. **The +3 rule** is judged loosely for now: a stat that looks pointless gets value added, step by step.
+
+Measured, careful policy, 40 seasons, paired seed by seed against `main` (aa8177b): Judgement's re-aim alone +3.4% ±10.6 (24 of 40 seeds up);
+the re-aim and Teamwork from 16 together +4.2% ±11.2 (23 of 40). The 30-season medians looked larger (+15%) and were noise.

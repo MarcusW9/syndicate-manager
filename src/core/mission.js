@@ -11,6 +11,7 @@
 // can put someone at death's door, never dead: only "keep fighting" (the push on of a fight)
 // leaves them dying, and any exit after that still brings them home.
 
+import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
 import { prepRoute } from './prep.js';
 import { prepCrisisById } from '../data/prepStops.js';
@@ -249,7 +250,7 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
   if (watched) state.heatWatched = false;
   // The approach's costs: time away, and props and bribes paid up front (data/approaches.js).
   const days = Math.max(1, (job.days ?? baseDays(tpl)) + (ap.days ?? 0)); // the offer's days (core/jobs.js daysRange)
-  const bribe = (ap.bribePerThreat ?? 0) * view.threat;
+  const bribe = fixerPrice(state, (ap.bribePerThreat ?? 0) * view.threat); // the back room's Fixer (core/seats.js)
   moveCash(state, -bribe, `${tpl.name}: props and bribes`);
   // A multi-map job (core/multimap.js) plays its stops first; the finale's queue waits until the route gets there.
   // A long job with no route of its own plays its prep stops (core/prep.js) the same way, from the offer's picks.

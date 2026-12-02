@@ -2,6 +2,7 @@
 // the run's record, growth as it's earned. Pure; these take the state (or the run, `am`) and
 // mutate only the cloned state a caller passes in.
 
+import { trainerRate } from './seats.js';
 import { gainXp } from './development.js';
 import { isFreelancer } from './freelance.js';
 import { statLabel } from '../data/stats.js';
@@ -29,7 +30,7 @@ const STAT_NAME = (s) => statLabel(s);
  */
 export function grow(state, am, op, stat, points) {
   if (isFreelancer(op)) return; // they learn on someone else's payroll
-  const { events, graduated } = gainXp(op, crewOf(state, am), stat, points, state.day);
+  const { events, graduated } = gainXp(op, crewOf(state, am), stat, points, state.day, trainerRate(state));
   for (const e of events) {
     am.growth = [...(am.growth ?? []), e];
     am.log.push({ kind: 'growth', text: `▲ ${e.handle}: ${STAT_NAME(e.stat)} ${e.from} → ${e.to}` });

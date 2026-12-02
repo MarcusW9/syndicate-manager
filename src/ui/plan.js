@@ -37,6 +37,7 @@ import { canWork, ask } from './boardwork.js';
 import { renderCallIns } from './jobscreen.js';
 import { gearUi, esc, statName, riskBadge, riskWord, districtName, daysLeft, hallLabel, face, statusChip } from './shared.js';
 import { state, backLabel, V, WIDE_QUERY } from './view.js';
+import { fixerPrice } from '../core/seats.js';
 
 const threatDots = (n) => '●'.repeat(n) + '○'.repeat(5 - n);
 /** Threat with a marker when this offer is above or below the job's usual level. */
@@ -416,7 +417,7 @@ function approachFx(k, threat) {
   if (a.days > 0) out.push(['cost', `+${a.days} day`]);
   if (a.heat) out.push(['cost', `heat +${a.heat}`]);
   if (a.neural) out.push(['cost', `neural ${a.neural} a hack`]);
-  if (a.bribePerThreat) out.push(['cost', `bribes ${esc(money(a.bribePerThreat * threat))}`]);
+  if (a.bribePerThreat) out.push(['cost', `bribes ${esc(money(fixerPrice(state, a.bribePerThreat * threat)))}`]); // as paid (the back room's Fixer)
   return out.map(([tone, text]) => `<span class="pfx__c pfx__c--${tone}">${text}</span>`).join('');
 }
 

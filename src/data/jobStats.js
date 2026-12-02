@@ -10,8 +10,10 @@
 // incident read shares the rule through core/incidents.js handlerFor).
 // History: the first rule had the crewmate alone lend +1 at their Teamwork 10, +2 at 15 (practice 0.5): over 60 seasons small crews never
 // reached 10 (they start at 6-8 and gained about a point a year) and lent no hand at all; +3 Teamwork for everyone was +12% at week 52
-// (docs/sims/stat-line-verdicts-2026-12-02.md).
-export const TEAMWORK = { lend: [[20, 2], [12, 1], [0, 0]], grows: 2, practice: 0.5, incidents: true };
+// (docs/sims/stat-line-verdicts-2026-12-02.md). The pair at +1 from 12 lent on nearly every roll (7 hands a week; careful week-52 median
+// +27%); from 14 about 3 a week; from 16 (shipped) under 1 a week, growing through the season, and with Judgement's re-aim +4.2% ±11 seed for
+// seed over 40 careful seasons (the re-aim alone +3.4% ±11).
+export const TEAMWORK = { lend: [[24, 2], [16, 1], [0, 0]], grows: 2, practice: 0.5, incidents: true };
 
 // Demolitions: a crisis choice that rolls Demolitions needs breaching charges (data/gear.js GEAR.charges) on someone inside, who throws
 // them. Each throw puts the alarm up by `alert` (it can tip the job into the alert call-in), and a job that used charges draws `heat` more

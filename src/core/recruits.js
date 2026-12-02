@@ -1,6 +1,7 @@
 // Recruiting: generated operatives, weekly scout leads, hiring, safehouse
 // expansion. Pure logic. All randomness is seeded through nextRng(state).
 
+import { seated, scoutCut, shrinkError } from './seats.js';
 import { hallWithRoom, nextHallExpansion, expandHall } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { CULTURES, HANDLES, ROLE_PROFILES, ORIGINS, TEMPERAMENTS, HABITS, BADGE_COLORS, BACKGROUNDS } from '../data/recruitPools.js';
@@ -138,8 +139,8 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
 
   // Hidden ceiling, plus the crew's (sometimes wrong) read of it.
   const potential = rollPotential(rng, stats, quality.id, role);
-  const scoutError = rollScoutError(rng);
-  const scout = scoutFor(state.crew, role);
+  const scoutError = shrinkError(rollScoutError(rng), scoutCut(state)); // the back room's Scout reads closer (core/seats.js)
+  const scout = seated(state, 'scout') ?? scoutFor(state.crew, role);
   const scoutReport = potentialRead({ role, stats, potential, scoutError }, scout?.handle, name.split(' ')[0]);
 
   // Some leads bring their own kit (data/gear.js RECRUIT_GEAR): a muscle with a rifle can take

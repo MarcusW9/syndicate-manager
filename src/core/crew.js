@@ -164,7 +164,7 @@ function findBackup(able, top, stat, ctx) {
 export const CREW_RULES = [
   { id: 'backup', applies: (op, { backup }) => !!backup, value: () => BACKUP_BONUS, note: (op, { backup }) => `${backup.op.handle} backs up +${BACKUP_BONUS}` },
   // Teamwork (slice 4, reworked 2026-12-02): the roller and the best Teamwork beside them work as a pair; their Teamwork together gives the
-  // roller +1 (12) or +2 (20) on a job roll; never on side work.
+  // roller +1 (16) or +2 (24) on a job roll; never on side work.
   { id: 'teamwork', applies: (op, { helper }) => (helper?.lend ?? 0) > 0, value: (op, { helper }) => helper.lend, note: (op, { helper }) => `teamwork with ${helper.op.handle} +${helper.lend}` },
   // Stealth and con runs (data/approaches.js): every body past the job's recommended size is one more to spot.
   // Not once they've been spotted for good (max alert): there's nothing left to hide (slice 3).

@@ -6,6 +6,7 @@
 // Per district since 2026-11-05 (the tong's Phase 2, save v39): state.heatBy holds each
 // district's heat; state.heat stays as the hottest, for the top bar and anything that reads one.
 
+import { fixerPrice } from './seats.js';
 import { ECONOMY } from '../data/economy.js';
 import { NAMES } from '../config/names.js';
 import { moveCash } from './money.js';
@@ -65,7 +66,8 @@ export function heatNoticeDue(state) {
 /** Post the fixer notice if one is due. Mutates state. Returns true if one fired. */
 export function checkHeatNotice(state) {
   if (!heatNoticeDue(state)) return false;
-  const { fixerCost, fixerCools } = ECONOMY.heat;
+  const { fixerCools } = ECONOMY.heat;
+  const fixerCost = fixerPrice(state, ECONOMY.heat.fixerCost); // the back room's Fixer knows the fixer
   const hot = hottest(state);
   state.heatNoticeDay = state.day;
   state.inbox.unshift({

@@ -462,7 +462,9 @@ test('a call-in answer lasts one round in a real run: the crew\'s orders come ba
 });
 
 test('a player\'s orders given at the boundary after a call-in stand', () => {
-  const s = findCall('data_pull', 'dilemma', { orders: 'steady', to: 400, filter: (x) => x.activeMission.pending.id === 'techUnderFire' });
+  // A fight with a crewmate beside the protected tech (since 2026-12-02 the first such call can fall in a fight of one).
+  const s = findCall('data_pull', 'dilemma', { orders: 'steady', to: 400, filter: (x) => x.activeMission.pending.id === 'techUnderFire' && x.activeMission.battle.runners.some((r) => r.id !== x.activeMission.battle.goal.protect) });
+  assert.ok(s, 'such a call comes up');
   const answered = M.resolvePending(s, 'cover');
   const b0 = answered.activeMission.battle;
   const mate = b0.runners.find((r) => r.id !== b0.goal.protect);
