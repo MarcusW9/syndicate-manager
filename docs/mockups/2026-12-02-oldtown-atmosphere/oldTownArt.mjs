@@ -236,7 +236,7 @@ export function oldTownScene() {
     s += rect(x0 + 6, top + 22.4, 84, 1.2, '#3a2410') + rect(x0 + 6, top + 36.4, 84, 1.2, '#3a2410');
     s += rect(x0 + 60, top + 38, 16, 8, '#5a3a1a') + `<path d="M${x0 + 62} ${top + 38}Q${x0 + 68} ${top + 30} ${x0 + 64} ${top + 24}Q${x0 + 60} ${top + 18} ${x0 + 66} ${top + 12}" stroke="#fff4dc" stroke-width="2.4" fill="none" opacity="0.22" ${soft} />`; // the urn and its steam
     // her shape at the counter
-    s += human({ x: x0 + 30, y: STREET - 4, k: 0.72, coat: '#3a2a3a', skin: '#c08a68', hair: '#9a948e', bun: true, apron: '#6a4a3a', arms: 'folded', legs: false }) + rect(x0 + 6, STREET - 8, 84, 8, '#3a2410') + rect(x0 + 6, STREET - 8, 84, 1, lt('#3a2410', 0.5));
+    s += human({ x: x0 + 30, y: STREET - 4, k: 0.72, coat: '#3a2a3a', skin: '#c08a68', hair: '#9a948e', bun: true, apron: '#6a4a3a', arms: 'folded', legs: false }) + rect(x0 + 6, STREET - 17, 84, 17, '#3a2410') + rect(x0 + 6, STREET - 17, 84, 1.4, lt('#3a2410', 0.5)) + `<path d="M${x0 + 6} ${STREET - 11}h84M${x0 + 34} ${STREET - 17}v17M${x0 + 62} ${STREET - 17}v17" stroke="#24160a" stroke-width="0.8" />` + rect(x0 + 44, STREET - 20, 8, 3, '#c9a46a') + rect(x0 + 56, STREET - 19, 5, 2, '#e9e2cf');
     s += poly([[x0 - 8, top - 2], [x0 + 104, top - 2], [x0 + 98, top + 6], [x0 - 2, top + 6]], '#7a1f22') + poly([[x0 + 80, top - 2], [x0 + 104, top - 2], [x0 + 98, top + 6], [x0 + 76, top + 6]], lt('#7a1f22', 0.4));
     let fringe = ''; for (let fx = x0 - 2; fx < x0 + 98; fx += 4) fringe += `M${fx} ${top + 6}v2`; s += `<path d="${fringe}" stroke="#c9a46a" stroke-width="0.8" />`;
     s += `<path d="M${x0 - 2} ${top + 8.6}H${x0 + 98}" stroke="${PINK}" stroke-width="3" opacity="0.2" /><path d="M${x0 - 2} ${top + 8.6}H${x0 + 98}" stroke="${mix(PINK, '#fff', 0.4)}" stroke-width="0.6" />`;
@@ -266,7 +266,7 @@ export function oldTownScene() {
   // the ice café on the ground floor of the mahjong block, open all night: a lit window, two at a table
   { const x = 398; const y = STREET - 32; const w = 64; const h = 26;
     s += `<ellipse cx="${x + w / 2}" cy="${y + h}" rx="50" ry="16" fill="${spill(CYAN)}" />` + rect(x - 2, y - 2, w + 4, h + 4, '#101214') + rect(x, y, w, h, '#e9e2c0', 'opacity="0.75"') + rect(x, y, w, h, `url(#${p}-door)`);
-    s += human({ x: x + 16, y: y + h + 2, k: 0.66, coat: '#2a3a4a', skin: '#b07a58', arms: 'folded', legs: false, light: CYAN }) + human({ x: x + 42, y: y + h + 2, k: 0.66, coat: '#4a2a2a', skin: '#8a5a3c', hair: '#2a1a14', arms: 'folded', legs: false }) + rect(x + 2, y + h - 9, w - 4, 2, '#5a3a2a');
+    s += human({ x: x + 16, y: y + h + 2, k: 0.66, coat: '#2a3a4a', skin: '#b07a58', arms: 'folded', legs: false, light: CYAN }) + human({ x: x + 42, y: y + h + 2, k: 0.66, coat: '#4a2a2a', skin: '#8a5a3c', hair: '#2a1a14', arms: 'folded', legs: false }) + rect(x + 2, y + h - 9, w - 4, 9, '#3a2a20') + rect(x + 2, y + h - 9, w - 4, 1.4, '#7a5a3a') + `<path d="M${x + 8} ${y + h - 7.6}V${y + h}M${x + w - 8} ${y + h - 7.6}V${y + h}" stroke="#24180f" stroke-width="1.2" />`;
     s += rect(x + 26, y + h - 11, 3, 2, '#fff4dc') + `<path d="M${x + 27.5} ${y + h - 12}q-1 -3 0 -6" stroke="#fff" stroke-width="0.5" fill="none" opacity="0.4" />` + `<path d="M${x + w / 2} ${y}V${y + h}" stroke="#101214" stroke-width="1.4" />` + rect(x, y + 1, w, 0.8, CYAN, `opacity="0.7" ${glow}`);
     street.push([x + w / 2, WARM, w * 0.7, 0.3]); }
   // a corner store under Block 9: shelves, a fridge's cold light, its sign

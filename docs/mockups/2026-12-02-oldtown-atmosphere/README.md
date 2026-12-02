@@ -9,6 +9,12 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 13 (owner, same day): nobody hovering
+
+- "She's hovering a bit and no solid stuff under here so looks like feet missing" (Auntie Fung and the two in the ice
+  café). Auntie Fung now stands behind a solid wooden counter up to her waist (panels, a tray and a cup on it); the café's
+  two sit behind a solid table (a lit top edge, its front and legs) rather than a thin line. `counters-closeup.png`.
+
 ## Round 12 (owner, same day): the tram and its rail in neon
 
 - "Can you make it a bit cyberpunky? like the rail and maybe some neon pattern on it". The rail: a cyan strip along the
