@@ -13,6 +13,8 @@ import { round50 } from './pricing.js';
 import { carried } from './gear.js';
 import { pathOf } from './fame.js';
 import { money } from './money.js';
+import { openSeats, seatIn } from './backroom.js';
+import { SEATS, BACKROOM_TEXT } from '../data/backroom.js';
 
 const clamp01 = (n, hi) => Math.max(0, Math.min(hi, n));
 
@@ -27,7 +29,8 @@ export function retireChance(op) {
   return clamp01(p, star && age < 40 ? RETIREMENT.eliteCap : RETIREMENT.cap);
 }
 
-const busyIds = (state) => new Set([
+/** Everyone out on a job, away on a hands-off job, or on side work today. */
+export const busyIds = (state) => new Set([
   ...(state.awayJobs ?? []).flatMap(({ mission: am }) => [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id]),
   ...(state.activeMission ? [...state.activeMission.crewIds, state.activeMission.overwatch?.id, state.activeMission.wheels, state.activeMission.standby?.id] : []),
   ...(state.sideOut ?? []).flatMap((s) => s.crewIds ?? []),
@@ -63,6 +66,8 @@ export function checkRetirement(state) {
     options: [
       { id: 'stay', label: `Stay one more season (${money(stayWage(op))} a week)` },
       { id: 'go', label: 'Let them go' },
+      // The back room (the stat line's slice 5, owner 2026-12-02): keep them on in an open seat instead.
+      ...openSeats(state).map((k) => ({ id: `seat:${k}`, label: fill(BACKROOM_TEXT.retireSeat, { seat: SEATS[k].name }) })),
     ],
     payload: { opId: op.id, expiresDay: state.day + RETIREMENT.expiryDays, wage: stayWage(op) },
     blocking: false, resolved: false, read: false,
@@ -95,6 +100,13 @@ export function RETIREMENT_RESOLVER(state, msg, optionId) {
     op.retireSnoozeUntil = state.day + RETIREMENT.snoozeStay;
     op.history.push(`Day ${state.day}: stayed one more season at ${op.wage} a week`);
     return done(fill(RETIRE_REPLY.stay, { op: op.handle, wage: money(op.wage) }));
+  }
+  if (optionId?.startsWith('seat:')) {
+    const seat = optionId.slice(5);
+    if (!openSeats(state).includes(seat)) return done(`${op.handle} stayed on; that seat had been filled.`);
+    seatIn(state, op, seat);
+    state.crew = state.crew.filter((o) => o.id !== op.id);
+    return done(fill(BACKROOM_TEXT.seated, { op: op.handle, seat: SEATS[seat].name }));
   }
   if (optionId !== 'go') return;
   const worthy = hallWorthy(op);

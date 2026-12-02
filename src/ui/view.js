@@ -35,7 +35,7 @@ export const V = {
   openRecruitId: null,
   tongNaming: null, // the draft while the Tong screen's name is being edited (null when it isn't)
   foundingTongName: '', // what's typed in the founder pick's name field
-  tongTab: 'halls', // Tong's sub-tab: 'halls' | 'armoury' (ui/gear.js draws the Armoury)
+  tongTab: 'halls', // Tong's sub-tab: 'halls' | 'armoury' (ui/gear.js draws the Armoury) | 'office' (the Elders' Table, ui/backoffice.js)
   crewFilter: 'all', // the roster's filter: 'all' | 'ready' | 'out'
   statDetail: false, // the runner page's Stats panel: false = the glance (layout B), true = every stat with its notes (2026-11-30)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)

@@ -39,3 +39,9 @@ The counter can now see Teamwork and Judgement, which act on other rolls and lef
    weapon exists) and **Marksmanship** (Joss's picks seldom put a rifle on overwatch).
 4. Loud's +22% in the job-stats report is 20 seasons only; the 60-season run above re-measures it.
 5. Then slice 5 (the back room, ageing by group; `drafts/PROPOSAL-stat-line.md` section 11).
+
+## Done (2026-12-02, branch `claude/gifted-thompson-d6kgjv`)
+
+Steps 1, 2 and 4 ran: `docs/sims/stat-line-verdicts-2026-12-02.md` (with the CSVs `stat-usage-2026-12-02-verdicts.csv` and
+`-verdicts-before.csv`), the five questions for the owner at its end. Step 3 is still open, and the leader's calls joined it: no sim player
+takes call-ins (`leadTakes` needs `callIn: 'risky'`), so they read 0 by construction.

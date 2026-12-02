@@ -1231,6 +1231,17 @@ function migrate(state) {
     }
     state.version = 97;
   }
+  if (state.version === 97) {
+    // v98: a read of a name remembers the scout's Judgement (2026-12-02; core/reads.js raisedRead, core/dossier.js scoutErrorAt: a sharp
+    // scout's read errs less). A read made before it was made by nobody in particular: Judgement 0, the error as it was.
+    for (const read of Object.values(state.rivals?.scouted ?? {})) if (read && typeof read === 'object') read.judgement ??= 0;
+    state.version = 98;
+  }
+  if (state.version === 98) {
+    // v99: the back room (the stat line's slice 5; core/backroom.js, core/seats.js): four empty seats, nobody out for a last job.
+    state.backroom ??= { seats: { scout: null, trainer: null, medic: null, fixer: null }, reserved: {} };
+    state.version = 99;
+  }
   repairCrewsOut(state);
   return state;
 }

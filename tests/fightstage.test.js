@@ -110,7 +110,7 @@ test('every shot the rules rolled is drawn once, in the order the rules resolved
       const cue = f.cues[i];
       const ids = new Set([...Object.keys(cue.stage.units), 'perch']);
       for (const s of sc.steps) for (const k of ['id', 'from', 'to', 'toward', 'by']) if (s[k] != null) assert.ok(ids.has(s[k]), `${s.do} names ${s[k]}, not a unit of the fight`);
-      const want = (cue.lines ?? []).filter((l) => (l.rule === 'attack' && l.key !== 'attackGone') || l.rule === 'overwatch' || (l.rule === 'shot' && l.key !== 'flanked' && l.targetId))
+      const want = (cue.lines ?? []).filter((l) => (l.rule === 'attack' && l.key !== 'attackGone' && l.key !== 'attackReaim') || l.rule === 'overwatch' || (l.rule === 'shot' && l.key !== 'flanked' && l.targetId))
         .map((l) => (l.rule === 'shot' ? `e:${l.guard}>${l.targetId}` : `>e:${l.guard}`));
       const got = sc.steps.filter((s) => s.do === 'fire').map((s) => (s.foe ? `${s.from}>${s.to}` : `>${s.to}`));
       assert.deepEqual(got, want, `${f.id} ${f.seed} round ${cue.round}`);

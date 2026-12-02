@@ -3,6 +3,7 @@
 // An offer is a mission template plus variations: a client, pay +/-25%,
 // threat +/-1, and sometimes a hidden twist (usually hinted on the board).
 
+import { fixerJobs } from './seats.js';
 import { raidTemplate } from '../data/raids.js';
 import { postTemplate } from '../data/contracts.js';
 import { expeditionTemplate } from '../data/expeditions.js';
@@ -40,7 +41,7 @@ export const ARRIVALS = { over: 4, per: 2, room: 2, routine: 0.75 }; // 2026-11-
 const rosterSize = (state) => state.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead').length;
 
 /** How many new offers come in a week: three, plus one for every two runners past four. */
-export const arrivalsPerWeek = (state) => NEW_PER_WEEK + Math.floor(Math.max(0, rosterSize(state) - ARRIVALS.over) / ARRIVALS.per);
+export const arrivalsPerWeek = (state) => NEW_PER_WEEK + Math.floor(Math.max(0, rosterSize(state) - ARRIVALS.over) / ARRIVALS.per) + fixerJobs(state); // the back room's Fixer hears of one more
 
 /** How many offers the board holds. */
 export const maxOffers = (state) => Math.max(MAX_OFFERS, arrivalsPerWeek(state) + ARRIVALS.room);

@@ -41,7 +41,7 @@ Related and built: B, the Legend defining job (rivals' fame words feed off the s
 
 **Free name:** every 3 to 6 weeks (random, a hash) one free card is put forward, a folded tong's best first. Left alone 3 weeks, it goes to a rival.
 
-**Scouting:** a two-day side task using the scout's social stat. Level 1 shows full stats and the potential read (with the usual error), level 2 halves the error and makes the wage exact, level 3 is exact. A failed trip tells you nothing.
+**Scouting:** a two-day side task using the scout's social stat. Level 1 shows full stats and the potential read (with the usual error), level 2 halves the error and makes the wage exact, level 3 is exact. A failed trip tells you nothing. **The scout's Judgement** (2026-12-02, save v98): a good trip's read stores the scout's Judgement (`reads.js raisedRead`), and `dossier.js scoutErrorAt` takes `JUDGE.scout` steps off the error's size (one from Judgement 12, two from 16; `data/jobStats.js`), so a sharp scout's first read can be right. The trip still rolls Social; watching a tong is unchanged.
 
 **Signing:** never a roll. `persuasion` is a pure score from the player's tier, Legends/Elites and a leader on the crew, a free bed, and cash. It sets a premium over market wage (up to +35%) shown in ¥. A runner in a tong also costs a **buyout**: 6 weeks of market wage, +10% per ¥10,000 of the tong's wealth (cap +50%), +25% if their regard is cold, -10% if warm. Heads of tongs can't be approached. Signing a tong's runner costs 2 regard; splitting a job with them gives +1 (at most monthly); regard eases toward 0 every other Sunday.
 

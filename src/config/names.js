@@ -25,5 +25,6 @@ export const NAMES = {
   },
   currency: '¥', // display symbol only
   defaultTong: 'The Back Room', // our tong's name until the player picks one (core/tongname.js)
+  backOffice: "Elders' Table", // the tong's seats for old runners: Scout, Trainer, Medic, Broker (core/backroom.js; owner's name, 2026-12-02; WORLD.md, Tongs)
   partner: 'Joss', // the crew's bootleg AI (WORLD.md); they/them
 };

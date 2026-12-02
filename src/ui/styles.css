@@ -4324,3 +4324,9 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
   .psec__h { min-height: 34px; margin-bottom: 8px; }
   .pcall .planbar__go .btn { font-size: 0.85rem; letter-spacing: 0.1em; padding: 0 10px; } .pcall .qchip { font-size: 0.72rem; min-height: 36px; }
 }
+
+/* The Elders' Table (Tong's third sub-tab, 2026-12-02; ui/backoffice.js): a seat's sitter or candidates as gear rows with a face. */
+.seatrow { grid-template-columns: 32px 1fr auto; }
+.seatrow__face { display: grid; place-items: center; }
+.seatrow__btns { display: grid; gap: 4px; }
+.seat__does { margin: 0 0 6px; }

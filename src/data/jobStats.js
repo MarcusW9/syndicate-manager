@@ -2,14 +2,18 @@
 // Numbers only: the rules live in core/crew.js (Teamwork), core/mission.js (Demolitions, Awareness, Judgement) and core/autorun.js (the
 // leader's calls). Every number is a first value, to be tuned by sim (docs/sims/job-stats-2026-12-01.md).
 
-// Teamwork: the best-Teamwork crewmate beside the roller lends a hand on a job roll (core/crew.js CREW_RULES 'teamwork'), not on side work.
-// A table [[min, n], ...]: the first row whose min their Teamwork reaches gives n (highest first). The crewmate with the best Teamwork beside
-// the roller learns Teamwork on every crisis roll: `grows` when they lent a hand, `practice` when they are not good enough to yet (never on
-// an incident: nobody learns by watching one, owner 2026-10-27), so a crew grows into it. `incidents`: whether the hand is lent on incident rolls too (the planner's incident read shares
-// the rule through core/incidents.js handlerFor). First values +1 at 8 and +2 at 14 lifted Joss's careful strategy 12% at week 52: starting
-// crews often have an 8 (Teamwork starts at Nerve and Social's average less 2). At 10 with no practice nobody ever reached it; practice at 2
-// a roll reached it fast (+21%); at 0.5 the whole slice is +5% over 60 seasons (docs/sims/job-stats-2026-12-01.md).
-export const TEAMWORK = { lend: [[15, 2], [10, 1], [0, 0]], grows: 2, practice: 0.5, incidents: true };
+// Teamwork (reworked 2026-12-02, owner: "make it on the actual guy who is doing the thing, depending on their teamwork and those around
+// them"): the roller works as a pair with the best-Teamwork crewmate beside them (core/crew.js CREW_RULES 'teamwork'), and the pair's Teamwork
+// added together gives the roller the boost: a table [[min, n], ...] on that sum, the first row it reaches giving n (highest first). Not on
+// side work. Both of the pair learn Teamwork on every crisis roll: `grows` when the pair lent a hand, `practice` when it did not yet (never on
+// an incident: nobody learns by watching one, owner 2026-10-27). `incidents`: whether the boost counts on incident rolls too (the planner's
+// incident read shares the rule through core/incidents.js handlerFor).
+// History: the first rule had the crewmate alone lend +1 at their Teamwork 10, +2 at 15 (practice 0.5): over 60 seasons small crews never
+// reached 10 (they start at 6-8 and gained about a point a year) and lent no hand at all; +3 Teamwork for everyone was +12% at week 52
+// (docs/sims/stat-line-verdicts-2026-12-02.md). The pair at +1 from 12 lent on nearly every roll (7 hands a week; careful week-52 median
+// +27%); from 14 about 3 a week; from 16 (shipped) under 1 a week, growing through the season, and with Judgement's re-aim +4.2% ±11 seed for
+// seed over 40 careful seasons (the re-aim alone +3.4% ±11).
+export const TEAMWORK = { lend: [[24, 2], [16, 1], [0, 0]], grows: 2, practice: 0.5, incidents: true };
 
 // Demolitions: a crisis choice that rolls Demolitions needs breaching charges (data/gear.js GEAR.charges) on someone inside, who throws
 // them. Each throw puts the alarm up by `alert` (it can tip the job into the alert call-in), and a job that used charges draws `heat` more
@@ -28,7 +32,14 @@ export const AWARE = { ease: 1, bar: 0 };
 // rose 20-30% (docs/sims/job-stats-2026-12-01.md); a fixed bar makes it Judgement's (about 1 in 5 at a starting 7, 1 in 2 at 14).
 // A leader's hard calls (core/autorun.js leadTakes) follow their Judgement, not the run's orders: they weigh each option by the Steady
 // orders' prices, but read its odds off by up to `blur` (either way) at Judgement 1, and exactly from `clear`.
-export const JUDGE = { soften: true, bar: 14, perJob: 1, blur: 0.3, clear: 16 };
+// In a fight (2026-12-02, owner: "judgement should lead them to preroll a hit, and if it misses they would choose another one ...
+// occasionally"; "the whole point of judgement is they're making a better judgement call", so the new shot is at its own full odds): a
+// runner's plain attack that would miss may be read in time, and they turn to another enemy and roll at that one instead. `reaim`: the chance,
+// a table [[min Judgement, chance]] (core/fight.js strike).
+// Scouting a name (2026-12-02, owner: "judgement will be used for scouting other tongs, improving the accuracy"): the read remembers the
+// scout's Judgement, and `scout` [[min Judgement, steps]] takes that many steps off the size of the read's error on the potential
+// (core/dossier.js scoutErrorAt). The trip itself still rolls Social.
+export const JUDGE = { soften: true, bar: 14, perJob: 1, blur: 0.3, clear: 16, reaim: [[16, 0.25], [13, 0.15], [10, 0.1], [6, 0.05], [0, 0]], scout: [[16, 2], [12, 1], [0, 0]] };
 
 /** The first row of a [[min, n]] table the value reaches. */
 export const byTable = (table, v) => (table.find(([min]) => (v ?? 0) >= min) ?? table.at(-1))[1];

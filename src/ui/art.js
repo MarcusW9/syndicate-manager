@@ -1940,7 +1940,32 @@ const TOOL_SHAPES = {
   deck: { slab: deckSlab, case: deckCase, brick: deckBrick },
 };
 
-const GEAR_SHAPES = { rifle: rifleShapes, drone: droneQuad, deck: deckSlab };
+// The nunchaku (2026-12-02, the first close weapon; owner: "cyberpunk nunchuk"): two hex-section rods joined by a short chain, the left one
+// lying level, the right swung up a little. Street: gunmetal rods with tape grips and steel caps. Verified and up: black rods with a light
+// channel down each in the carrier's chrome colour, lit end caps and a faint glow (our own drawing, not any game's).
+function nunchakuShapes({ tier, light, neon }) {
+  const pro = upTier(tier);
+  const rod = pro ? '#14171c' : '#4a515c';
+  const cap = pro ? '#2a2f37' : '#9aa1ab';
+  const lit = (c, t = 0.45) => mix(c, light, t);
+  const shade = (c) => mix(c, SHADOW, 0.45);
+  const one = (x, y, len, rot) => [
+    `<g transform="rotate(${rot} ${x} ${y})">`,
+    `<path d="M${x} ${y - 2.6} L${x + len} ${y - 2.6} L${x + len + 1.4} ${y} L${x + len} ${y + 2.6} L${x} ${y + 2.6} L${x - 1.4} ${y} Z" fill="${rod}"/>`,
+    `<path d="M${x} ${y - 2.6} L${x + len} ${y - 2.6} L${x + len} ${y - 1.4} L${x} ${y - 1.4} Z" fill="${lit(rod, 0.4)}"/>`,
+    `<path d="M${x} ${y + 1.6} L${x + len} ${y + 1.6} L${x + len} ${y + 2.6} L${x} ${y + 2.6} Z" fill="${shade(rod)}"/>`,
+    pro ? sqGlow(`M${x + 2} ${y} H${x + len - 2}`, neon, 0.8)
+      : [0, 1, 2].map((i) => `<rect x="${x + 4 + i * 3.4}" y="${y - 2.8}" width="2.2" height="5.6" fill="${TAPE}" opacity="0.85"/>`).join(''),
+    `<rect x="${x - 2.4}" y="${y - 3}" width="2.6" height="6" rx="0.6" fill="${cap}"/><rect x="${x + len - 0.2}" y="${y - 3}" width="2.6" height="6" rx="0.6" fill="${cap}"/>`,
+    pro ? `<rect x="${x - 2.4}" y="${y - 0.7}" width="1" height="1.4" fill="${neon}"/>` : '',
+    '</g>',
+  ].join('');
+  // The chain: four links from the left rod's end to the right rod's.
+  const links = [[45.2, 17.4], [48.2, 16.4], [51.2, 15.3]].map(([cx, cy], i) => `<ellipse cx="${cx}" cy="${cy}" rx="1.9" ry="${i % 2 ? 0.9 : 1.3}" fill="none" stroke="${lit('#8e959f', 0.3)}" stroke-width="0.8"/>`).join('');
+  return [one(8, 18, 34, 0), links, one(55, 14.6, 32, -8)].join('');
+}
+
+const GEAR_SHAPES = { rifle: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes };
 
 /** True when this item type has a drawing (otherwise the UI shows its line icon). */
 export const hasGearArt = (type) => !!(GEAR_SHAPES[type] || SQUARE_SHAPES[type]);
