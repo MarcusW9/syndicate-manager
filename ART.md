@@ -25,7 +25,7 @@ A street terminal in a wet neon city, after Cyberpunk 2077's interface and Citiz
 
 ## Scenes: atmosphere over flat planes (since 2026-11-29)
 
-Scene pictures (Glass Heights on its district page and in Today's feed, the great halls on City › Tongs; the other districts next) keep flat planes and hard light underneath and add atmosphere on top. Code: `ui/heightsArt.js`, `ui/greatHallArt.js`. Both are 720 × 360.
+Scene pictures (Glass Heights and the Basin on their district pages and in Today's feed, the great halls on City › Tongs; the other districts next) keep flat planes and hard light underneath and add atmosphere on top. Code: `ui/heightsArt.js`, `ui/basinArt.js`, `ui/greatHallArt.js`. All are 2:1: 720 × 360, the Basin drawn on 720 × 360 and framed on a 600 × 300 view.
 
 - **Warm against cold.** The low sky glows with the city's own warm haze; the glass and neon stay in the scene's cold light. Clouds with lit undersides, a few light pillars rising only from real crowns, faint searchlights, traffic with tail-light streaks in the distance.
 - **Depth in rows.** Four rows of distant city as dark silhouettes with glowing haze between them (domes, arches, shards and spires among the flat roofs), then a middle row, then the front row. Each row further back is paler and closer to the haze.
@@ -34,7 +34,11 @@ Scene pictures (Glass Heights on its district page and in Today's feed, the grea
 - **Scale.** People are tiny next to the towers; street-level buildings (lobbies, Venn House) are small. Logos sit on towers in the back rows, not in the viewer's face.
 - **Wet ground.** The city is mirrored in the street or plaza (a mirrored copy, blurred, faded), with streaks under lamps and ripples.
 - **Finish.** Bloom on neon, light spill from signs, a soft-light grade, faint grain, a vignette.
-- **Cost.** Glass Heights takes about 1.2 s to draw on a phone at a sixth of desktop speed (the great hall about 0.2 s); both are cached strings. Baking the district pictures to images at build time is the planned fix (design log, 2026-11-29).
+- **One scale.** Decide how tall a person is at each depth and keep to it: in the Basin a punter across the course is about 9 px, a horse on the near straight about 17 px to the withers. Vary people by build and pose, not height. Animals are hard: keep them small and in silhouette, lit by a rim (a light copy under the dark shape, nudged down-left), never outlined.
+- **Mirror the lights, not the city.** Wet ground reflects the bright things (lamps, signs, panels) as strips fading down under one mask. A blurred, flipped copy of the whole scene costs as much again as the scene.
+- **Crowds as tiles.** A stand full of heads is a repeating pattern, not a shape per head.
+- **No filter on a straight line.** A glow on a perfectly vertical or horizontal line has no area to draw in and erases the line; draw the glow as a wide faint stroke under a thin bright one.
+- **Cost.** Glass Heights takes about 1.2 s to draw on a phone at a sixth of desktop speed (the great hall about 0.2 s; the Basin about as long as Glass Heights, after its cost pass); all are cached strings. Baking the district pictures to images at build time is the planned fix (design log, 2026-11-29).
 
 ---
 
