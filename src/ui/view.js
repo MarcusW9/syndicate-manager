@@ -72,7 +72,6 @@ export const V = {
   raidCardDue: null, // scroll to this district's raid card after the next render (heat chip, Today, the map)
   scrollDue: null, // scroll to this after the next render (Back restores where you were)
   founderPick: [], // candidate ids picked so far on a new game's first screen (renderFounding)
-  runnersHidden: false, // the job board's runners panel, folded away for this session
   clientOpen: false, // the plan's client background, shown on tap (owner, 2026-11-04: the same on every job they offer)
   planTryList: [], // the plan bar's "Try" changes as last drawn (core/squad.js planTries), applied by index
   ordersOpen: false, // the plan's How / Call me in / When they decide, folded to one line until tapped (2026-11-05)

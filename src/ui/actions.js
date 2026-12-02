@@ -341,8 +341,8 @@ export function onClick(e) {
       goHome('plan');
       const job = state.jobs.find((j) => j.id === id);
       const r = job ? boardRead(job) : null;
-      // The brief in full the first time this session, then two lines (2026-11-05).
-      V.briefOpen = !briefSeen.has(id); briefSeen.add(id);
+      // The brief folds to two lines so the briefing fits the first screen (2026-12-01; was in full the first time this session, 2026-11-05).
+      V.briefOpen = false; briefSeen.add(id);
       V.readMemo = null; V.readBefore = null; // a fresh plan: nothing to compare with yet
       V.whyOpen = false; // the bar starts with one line on every job
       V.jossSig = r ? JSON.stringify([r.picks.crew, r.approach, r.picks.overwatch ?? null, r.picks.kit ?? null, r.picks.wheels ?? null]) : null;
@@ -351,7 +351,9 @@ export function onClick(e) {
         leader: r?.picks.leader ?? null, chairLeads: !!r?.picks.chair }; // Joss names the leaders too (slice 3)
       break;
     }
-    case 'toggle-runners': V.runnersHidden = !V.runnersHidden; break;
+    // A job's two steps (2026-12-01): the briefing (Joss's plan, send at once) and the setup. The step is kept with the plan, so a
+    // shortcut and Back (Plan › Armoury › Back) return to the step you were on.
+    case 'plan-step': if (V.plan) V.plan.step = id === 'setup' ? 'setup' : 'brief'; break;
     case 'toggle-meet': V.meetHidden = !V.meetHidden; break;
     case 'client-info': V.clientOpen = !V.clientOpen; break;
     case 'plan-why': V.whyOpen = !V.whyOpen; break;
