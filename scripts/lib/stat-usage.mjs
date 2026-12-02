@@ -36,7 +36,7 @@ export const DECISIVE = [0.15, 0.85];
 /** The chance the runner had, from the event's own numbers (no caps: a natural 1 or 20 isn't special). */
 export const chanceOf = (value, need) => Math.min(1, Math.max(0, (21 - (need - value)) / 20));
 
-const blankStat = () => ({ rolls: 0, jobs: 0, decisive: 0, costly: 0, fails: 0 });
+const blankStat = () => ({ rolls: 0, jobs: 0, decisive: 0, costly: 0, fails: 0, swung: 0 });
 export const blankTally = () => Object.fromEntries(STATS.map((s) => [s, blankStat()]));
 
 const FIGHT_RULE_STAT = { jam: 'tech', stabilise: 'medical', patch: 'medical' };
@@ -88,6 +88,17 @@ export function rollsOf(events) {
       else costly = hurt || fightNext(i);
     }
     out.push({ stat: e.stat, op: e.actor?.id, p, success: e.success, costly, where });
+    // Teamwork (slice 4): a hand lent rides on this roll. Its p is the roll's chance without the hand; it swung the roll when the roll passed
+    // only because of it (not a near-miss the steady hand held).
+    if (e.hand) {
+      const bare = e.value - e.hand.lend;
+      out.push({ stat: 'teamwork', op: e.hand.id, p: chanceOf(bare, e.need), success: e.success, swung: e.success && !e.steadied && e.die + bare < e.need, costly: false, where });
+    }
+    // Judgement (slice 4): the roll to soften a failed roll's injury (core/mission.js chooseOption), every attempt; it swung when it held.
+    if (e.judgement) {
+      const j = e.judgement;
+      out.push({ stat: 'judgement', op: e.actor?.id, p: chanceOf(j.value, j.need), success: j.success, swung: j.success, costly: false, where: 'judgement' });
+    }
   });
   return out;
 }
@@ -108,6 +119,7 @@ function addRolls(t, rolls) {
     seen.add(r.stat);
     if (r.p >= DECISIVE[0] && r.p <= DECISIVE[1]) s.decisive++;
     if (!r.success) s.fails++;
+    if (r.swung) s.swung++;
     if (r.costly) s.costly++;
   }
   for (const k of seen) t[k].jobs++;
@@ -123,6 +135,8 @@ function blankRun() {
     // Specialists: runners whose main stat is S, the jobs they went on and those where they rolled S.
     spec: Object.fromEntries(STATS.map((s) => [s, { jobs: 0, rolled: 0 }])),
     heat: 0, hotJobs: 0, injuries: 0, pay: 0, // hotJobs: jobs that left any heat
+    // A leader's hard calls (slice 4, core/autorun.js leadDecide): how many, and how many their Judgement changed from what the true odds pick.
+    lead: { calls: 0, misread: 0 },
     // The getaway (core/piloting.js): rolls by result and by pilot skill (14+ shakes a plain miss), and the raids it brought.
     getaway: { rolls: 0, result: { clean: 0, good: 0, fail: 0, bad: 0 }, followed: { fail: 0, bad: 0 }, skilled: { rolls: 0, followed: 0 }, other: { rolls: 0, followed: 0 } },
   };
@@ -148,6 +162,7 @@ export function makeCounter() {
       const events = m.timeline.events;
       if (!events || !m.back) continue;
       const rolls = rollsOf(events);
+      for (const e of events) if (e.lead) { run.lead.calls++; if (e.lead.misread) run.lead.misread++; }
       for (const e of events.filter((x) => x.kind === 'getaway')) {
         const g = run.getaway, skilled = e.value >= FOLLOW.skilled, f = e.follow ? 1 : 0; // the getaway led them home (a raid is warned unless one is already open: the sim never answers raids)
         g.rolls++; g.result[e.result]++;
