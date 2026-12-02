@@ -9,6 +9,16 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 14 (owner, same day): the tram's lines, its passengers, drones in the sky
+
+- "Polish these lines and make the human shadows continuous here; good job overall; add a few drones in the dark
+  skyline". The tram's circuit is one clean trace along the lower panel under the windows (right-angled steps, a node at
+  each turn); the sun and balloons that poked into the windows are gone. Every window on both decks has a passenger or
+  two now, a continuous row. Seven drones cross the dark sky over the blocks, each with its light trail.
+- Cost: the drones and passengers took it to 1.66x Glass Heights; the sky drones draw their lights as gradients (no
+  filter), the passengers are one path per deck, and the lanterns lose a glow filter each (their spill already glows).
+  **Old Town 239 ms, Glass Heights 200 ms** (1.2x).
+
 ## Round 13 (owner, same day): nobody hovering
 
 - "She's hovering a bit and no solid stuff under here so looks like feet missing" (Auntie Fung and the two in the ice
