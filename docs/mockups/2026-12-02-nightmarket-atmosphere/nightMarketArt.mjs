@@ -199,7 +199,37 @@ export function nightMarketScene() {
       if (vert) [...t].forEach((k, i) => { g += word(x + w / 2, y + 4 + size * (i + 0.9), k); });
       else g += word(x + w / 2, y + h / 2 + size * 0.36, t);
       g += rect(x + w / 2 - 0.6, y - 10, 1.2, 10, '#2a2a2e'); street.push([x + w / 2, c, w * 0.6, 0.5]); return g; };
-    o += big(-140, 20, 34, 128, '夜光街', RED, 26, true) + big(150, 100, 104, 36, '海鮮酒家', '#f2d541', 20) + big(760, 30, 82, 54, '找換', '#4a7aff', 30) + big(250, 170, 34, 82, '電子城', PINK, 20, true) + big(700, 150, 90, 30, '茶餐廳', ORANGE, 18);
+    o += big(-140, 20, 34, 128, '夜光街', RED, 26, true) + big(150, 100, 104, 36, '海鮮酒家', '#f2d541', 20) + big(760, 30, 82, 54, '找換', '#4a7aff', 30) + big(256, 70, 34, 82, '電子城', PINK, 20, true) + big(700, 112, 90, 30, '茶餐廳', ORANGE, 18);
+    s += o; }
+
+  // --- round 4 (owner: "more neon on the buildings and a two tier level with some Chinese style roofing"): neon outlines
+  // on every block (a tube up each lit edge, one along every roof line), and an upper shopping tier along the whole lane:
+  // a gallery deck on brackets, shops lit behind glass, people strolling, a glass rail, under eaved Chinese tiled roofs --
+  { const tubes = { [CYAN]: '', [PINK]: '', ['#ff8a2a']: '', [VIOLET]: '' }; const tc = Object.keys(tubes);
+    for (let i = 0; i < blocks.length; i++) { const [bx, bw] = blocks[i]; const t = Math.max(tops[i], Y0 - 4); const c = tc[i % 4];
+      tubes[c] += `M${bx + bw - 0.6} ${STREET - 60}V${t + 1}H${bx + 0.6}`; if (i % 3 === 0) tubes[tc[(i + 1) % 4]] += `M${bx + 0.6} ${t + 1}V${STREET - 60}`; }
+    for (const [c, d] of Object.entries(tubes)) s += `<path d="${d}" stroke="${c}" stroke-width="3.2" fill="none" opacity="0.22" /><path d="${d}" stroke="${mix(c, '#fff', 0.45)}" stroke-width="0.7" fill="none" />`; }
+  { const deck = 214; const shopTop = 182; let o = '';
+    // the shops behind glass on the upper tier, each lit its own colour, its sign band and goods
+    const SH = [['#ffb04a', '金飾'], ['#ff5fae', '時裝'], ['#3de8d8', '手機'], ['#b48cff', '遊戲'], ['#ffd27a', '餅家'], ['#5dff9b', '藥材'], ['#ff8a2a', '玩具'], ['#4a7aff', '鐘錶']];
+    let k = 0; for (let x = X0; x < X1; ) { const w = 44 + r() * 26; const [c, t] = SH[k++ % SH.length];
+      o += rect(x, shopTop, w, deck - shopTop, '#120c14') + rect(x + 2, shopTop + 8, w - 4, deck - shopTop - 8, c, 'opacity="0.45"') + rect(x + 2, shopTop + 8, w - 4, deck - shopTop - 8, `url(#${p}-door)`);
+      for (let gx = x + 6; gx < x + w - 6; gx += 6) o += rect(gx, deck - 12 - r() * 8, 3.6, 4 + r() * 6, pick(['#e9e2cf', '#2a2a34', mix(c, '#fff', 0.4)]), 'opacity="0.8"');
+      o += rect(x, shopTop, w, 8, '#0c0a10') + `<text x="${f(x + w / 2)}" y="${shopTop + 6.6}" class="da-neon" fill="${mix(c, '#fff', 0.5)}" font-size="6" text-anchor="middle">${t}</text>` + `<path d="M${f(x)} ${shopTop + 8}h${f(w)}" stroke="${c}" stroke-width="2" opacity="0.5" />` + rect(x + w - 1, shopTop, 1.4, deck - shopTop, '#0c0a10');
+      street.push([x + w / 2, c, w * 0.4, 0.25]); x += w; }
+    // people strolling on the gallery
+    for (let i = 0; i < 12; i++) { const px = X0 + 20 + r() * (VW - 40); o += human({ x: px, y: deck, k: 0.78, coat: pick(['#2a2a34', '#4a2a3a', '#2a3a3a', '#3a3030', '#2a2a44']), skin: pick(['#b07a58', '#8a5a3c', '#c08a68']), hair: pick(['#141214', '#2a1a14']) }); }
+    // the deck, its orange underside light, brackets, and a glass rail with a cyan top line
+    o += rect(X0, deck, VW, 5, '#1e1a20') + rect(X0, deck, VW, 0.8, lt('#1e1a20', 0.5)) + `<path d="M${X0} ${deck + 5.4}H${X1}" stroke="#ff8a2a" stroke-width="3" opacity="0.3" /><path d="M${X0} ${deck + 5.4}H${X1}" stroke="#ffd0a0" stroke-width="0.6" />`;
+    let br = ''; for (let x = X0 + 20; x < X1; x += 60) br += `M${x} ${deck + 5}l-8 10M${x} ${deck + 5}l8 10`; o += `<path d="${br}" stroke="#2a2428" stroke-width="1.4" />`;
+    o += rect(X0, deck - 9, VW, 9, '#bfe8f0', 'opacity="0.08"') + `<path d="M${X0} ${deck - 9}H${X1}" stroke="${CYAN}" stroke-width="2.4" opacity="0.25" /><path d="M${X0} ${deck - 9}H${X1}" stroke="${mix(CYAN, '#fff', 0.45)}" stroke-width="0.5" />`;
+    let posts = ''; for (let x = X0 + 6; x < X1; x += 18) posts += `M${x} ${deck - 9}V${deck}`; o += `<path d="${posts}" stroke="#3a3a44" stroke-width="0.6" />`;
+    // the eaved Chinese roofs over the tier: tiled, the eaves sweeping up at each end, a ridge with its ornaments, gold neon along the eave
+    const roof = (a, b, y, tile) => { const d = `M${a - 10} ${y - 5}Q${a - 2} ${y + 5} ${a + 14} ${y + 5}H${b - 14}Q${b + 2} ${y + 5} ${b + 10} ${y - 5}L${b - 6} ${y - 15}H${a + 6}Z`;
+      let tl = ''; for (let x = a + 6; x < b - 4; x += 3.2) tl += `M${x} ${y - 14}L${x - 1} ${y + 4}`;
+      return `<path d="${d}" fill="${tile}" /><path d="${tl}" stroke="#000" stroke-width="0.5" opacity="0.35" />` + rect(a + 4, y - 17, b - a - 8, 3, mix(tile, '#000', 0.3)) + `<path d="M${a + 4} ${y - 17}q-3 -3 -1 -6M${b - 4} ${y - 17}q3 -3 1 -6" stroke="${mix(tile, '#000', 0.3)}" stroke-width="1.6" fill="none" />`
+        + `<path d="M${a - 10} ${y - 5}Q${a - 2} ${y + 5} ${a + 14} ${y + 5}H${b - 14}Q${b + 2} ${y + 5} ${b + 10} ${y - 5}" stroke="#f2c040" stroke-width="3" fill="none" opacity="0.3" /><path d="M${a - 10} ${y - 5}Q${a - 2} ${y + 5} ${a + 14} ${y + 5}H${b - 14}Q${b + 2} ${y + 5} ${b + 10} ${y - 5}" stroke="#ffe8a0" stroke-width="0.7" fill="none" />`; };
+    for (let x = X0 - 6, i = 0; x < X1; i++) { const w = 120 + r() * 60; o += roof(x + 6, x + w - 6, shopTop - 4, i % 2 ? '#7a1f22' : '#1f4a3a'); x += w; }
     s += o; }
 
   // --- the reference's crowding (owner's picture, 2026-12-02; the feeling, not the angle): signs sticking out from the
@@ -225,7 +255,7 @@ export function nightMarketScene() {
   // --- the mahjong parlour upstairs: green table light, a hanging lamp, the players' shadows behind the glass ------
   // (owner, 2026-12-02: the players were giants against the windows) three window bays at the block's own size, lit
   // green from the table, the players small at it, a shade over the table, cage bars like every other window
-  { const x = 374; const y = 176; const w = 54; const h = 15;
+  { const x = 374; const y = 132; const w = 54; const h = 15;
     s += `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="40" ry="18" fill="${spill(GREEN)}" />` + rect(x - 1.5, y - 1.5, w + 3, h + 3, '#14171d');
     for (let i = 0; i < 3; i++) { const px = x + i * 18.5;
       s += rect(px, y, 17, h, '#0f2a1c') + rect(px, y + h * 0.5, 17, h * 0.5, GREEN, 'opacity="0.35"');

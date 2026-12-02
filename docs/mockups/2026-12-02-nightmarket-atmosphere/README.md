@@ -9,6 +9,17 @@ redraws the pictures.
 
 - `compare.png`: Glass Heights now, the Night Market now, the mockup. `nightmarket-night.png` at 1440 wide, `-390` at phone width.
 
+## Round 4 (owner, same day): neon on the buildings, a second tier, Chinese roofs
+
+- "Can we get more neon on the buildings and a two tier level with some Chinese style roofing" (with the mall picture).
+  Every block now has neon tubes up its lit edge and along its roof line (cyan, pink, orange, violet; some up both edges).
+  An upper shopping tier runs the length of the lane above the ground-floor shops: a gallery deck on brackets with an
+  orange light under it, a glass rail with a cyan top line, shops lit behind glass in their own colours with sign bands
+  (金飾, 時裝, 手機, 遊戲, 餅家, 藥材, 玩具, 鐘錶) and their goods, people strolling along it; over it, eaved Chinese tiled
+  roofs in red and green, the eaves sweeping up at each end, a ridge with its curled ornaments, gold neon along each eave.
+  The mahjong parlour moved up a floor, and two of the big signs moved above the roofline.
+- Cost: **Night Market 299 ms, Glass Heights 181 ms** (1.65x). The look first; the cost pass comes before it ships.
+
 ## Round 3 (owner, same day): the feeling of three pictures
 
 - The owner shared three pictures (a corner block wrapped in lit panels and signs, a market seen from above with its stall
