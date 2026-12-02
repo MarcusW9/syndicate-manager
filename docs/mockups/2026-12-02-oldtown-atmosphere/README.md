@@ -9,6 +9,19 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 8 (owner's reference picture, same day): the feeling of a crowded neon street
+
+- The owner shared a reference picture (an isometric neon street in the rain, from another game). Taken as a feeling,
+  not an angle and nothing copied: our side-on lane, made as crowded as that street.
+- **Signs at every height:** eleven more box signs on brackets sticking out of the blocks (當舖, 花店, 理髮, 金舖, 藥房, 酒吧,
+  電器, 涼粉, 針灸, 按摩, 夜宵), each glowing in its colour.
+- **Outline neon shaped like what is sold:** a lotus over the shrine, a fish over the fishball stall, a cup over the ice café.
+- **Red lanterns strung across the lane** on three sagging lines.
+- **Awnings along the ground floor:** corrugated tarps on brackets, a light strip under each, bulbs hanging.
+- **A crowd under umbrellas:** nine more people on the lane at one scale, some with umbrellas, some walking away.
+- **A magenta wash from the right**, as in the reference's far side.
+- Cost: **Old Town 228 ms, Glass Heights 208 ms.**
+
 ## Round 7 (owner, same day): zoomed out
 
 - "Maybe again zoom a bit out so we don't need to see the people as closely". The scene keeps its coordinates and is
