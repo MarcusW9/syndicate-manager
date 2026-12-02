@@ -9,6 +9,12 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 4 (owner, same day): Auntie Fung drawn like the neighbour
+
+- "This guy looks the best out of those NPCs. The shop keeper looks awful and lanky": Auntie Fung is now drawn the way the
+  neighbour under the umbrella is (a blocky coat with a lit edge, a round head, the same size), behind her counter with
+  an apron, her hair in a bun, her arms resting on the counter.
+
 ## Round 3 (owner, same day): one scale, a lane not a road
 
 - "Look how small the guy in the shop is compared to the character ... also is this a road? Does it make sense for a
