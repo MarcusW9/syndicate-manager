@@ -180,6 +180,28 @@ export function nightMarketScene() {
   s += sign(30, 96, '當', RED, 10) + sign(54, 84, '夜光街', LIGHT) + sign(226, 92, '找換', '#f2d541') + sign(330, 110, '按金', PINK) + sign(470, 98, '醫館', CYAN) + sign(690, 100, '大牌檔', GREEN);
 
 
+  // --- round 3, the owner's three pictures (a corner block wrapped in lit panels and signs, a market seen from above with
+  // its stall roofs glowing, a mall's floor-edge lines): the light comes from the market itself --------------------------
+  { const ORANGE = '#ff8a2a'; let o = '';
+    // the tall block over the dragon wrapped in lit panels, a lantern-lit facade, red bands of sign down its edges
+    { const [bx, bw] = blocks[4]; let pan = ''; let dim = ''; for (let y = 0; y < 200; y += 9) for (let x = bx + 4; x < bx + bw - 6; x += 8) (r() < 0.93 ? (pan += `M${x} ${y}h6.4v7h-6.4Z`) : (dim += `M${x} ${y}h6.4v7h-6.4Z`));
+      o += `<ellipse cx="${bx + bw / 2}" cy="100" rx="${bw}" ry="130" fill="${ORANGE}" opacity="0.18" ${haze} />` + rect(bx, -4, bw, 208, '#2a1408') + `<path d="${pan}" fill="#ffb04a" opacity="0.9" /><path d="${dim}" fill="#5a2a10" />`;
+      let mull = ''; for (let x = bx + 3.2; x < bx + bw - 4; x += 8) mull += `M${x} -4v208`; o += `<path d="${mull}" stroke="#2a1408" stroke-width="1.2" />`;
+      for (const [sx, t, c] of [[bx - 2, '大排檔通宵', RED], [bx + bw - 12, '夜光街美食', CYAN]]) { const ch = [...t]; o += rect(sx, 8, 14, ch.length * 15 + 6, '#1a0a0a') + `<rect x="${sx + 0.8}" y="8.8" width="12.4" height="${ch.length * 15 + 4.4}" fill="${c}" opacity="0.25" stroke="${c}" stroke-width="1.6" ${glow} />`; ch.forEach((k, i) => { o += `<text x="${sx + 7}" y="${22 + i * 15}" class="da-neon" fill="${mix(c, '#fff', 0.5)}" font-size="12" text-anchor="middle">${k}</text>`; }); }
+      o += rect(bx + 20, 96, bw - 40, 26, '#1a0a0a') + `<rect x="${bx + 21}" y="97" width="${bw - 42}" height="24" fill="${CYAN}" opacity="0.2" stroke="${CYAN}" stroke-width="1.4" ${glow} /><text x="${bx + bw / 2}" y="115" class="da-neon" fill="#e9ffff" font-size="15" text-anchor="middle">串燒</text>`;
+      street.push([bx + bw / 2, ORANGE, bw * 0.8, 0.45]); }
+    // floor-edge lines in orange along two blocks, like a mall's floors seen at night
+    { let d = ''; for (const i of [1, 6]) { const [bx, bw] = blocks[i]; for (let y = Math.max(tops[i], Y0) + 20; y < STREET - 50; y += 20) d += `M${bx} ${y + 12.6}h${bw}`; }
+      o += `<path d="${d}" stroke="${ORANGE}" stroke-width="3" opacity="0.28" /><path d="${d}" stroke="#ffd0a0" stroke-width="0.6" />`; }
+    // big bold signs over the lane, as in the market picture: filled with their colour, thick glowing tubes, big words
+    const big = (x, y, w, h, t, c, size, vert = false) => { let g = `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w}" ry="${h}" fill="${spill(c)}" />` + rect(x, y, w, h, '#120808') + `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="${c}" opacity="0.32" />` + `<rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" fill="none" stroke="${c}" stroke-width="5" opacity="0.35" /><rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" fill="none" stroke="${mix(c, '#fff', 0.6)}" stroke-width="1.2" />`;
+      const word = (tx, ty, k) => `<text x="${tx}" y="${ty}" class="da-neon" fill="none" stroke="${c}" stroke-width="3" opacity="0.55" font-size="${size}" text-anchor="middle">${k}</text><text x="${tx}" y="${ty}" class="da-neon" fill="${mix(c, '#fff', 0.75)}" font-size="${size}" text-anchor="middle">${k}</text>`;
+      if (vert) [...t].forEach((k, i) => { g += word(x + w / 2, y + 4 + size * (i + 0.9), k); });
+      else g += word(x + w / 2, y + h / 2 + size * 0.36, t);
+      g += rect(x + w / 2 - 0.6, y - 10, 1.2, 10, '#2a2a2e'); street.push([x + w / 2, c, w * 0.6, 0.5]); return g; };
+    o += big(-140, 20, 34, 128, '夜光街', RED, 26, true) + big(150, 100, 104, 36, '海鮮酒家', '#f2d541', 20) + big(760, 30, 82, 54, '找換', '#4a7aff', 30) + big(250, 170, 34, 82, '電子城', PINK, 20, true) + big(700, 150, 90, 30, '茶餐廳', ORANGE, 18);
+    s += o; }
+
   // --- the reference's crowding (owner's picture, 2026-12-02; the feeling, not the angle): signs sticking out from the
   // walls at every height, outline neon shaped like the thing sold, red lanterns strung across the lane ----------------
   { const box = (x, y, text, c, size = 6) => { const w = [...text].length * size + 6; street.push([x + w / 2, c, w * 0.5, 0.25]);
@@ -296,6 +318,15 @@ export function nightMarketScene() {
   s += bridge(420, 850, 96, CYAN, [[460, '#3a3a2a', null], [500, '#2a2a34', '#1a1a20'], [612, '#4a3a30', null], [640, '#2a3a2a', null], [730, '#3a2a3a', '#2a4a6a'], [800, '#2a2a30', null]]);
   s += bridge(150, 470, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
 
+
+  // stall roofs packed along the lane, seen from above (round 3: the market picture): tin roofs in colours, their goods
+  // glowing yellow under them, strings of bulbs
+  { let roof = ['', '', '', '', '']; let edge = ''; let goods = ''; const cols = ['#a02a3a', '#2a7a7a', '#6a3a8a', '#c06a2a', '#3a5aa0'];
+    for (const [a, b] of [[-150, 110], [222, 322], [486, 590], [658, 850]]) for (let x = a; x < b - 16; ) { const w = 22 + r() * 22; const y = STREET - 10 + r() * 3; const k = Math.floor(r() * 5);
+      roof[k] += `M${f(x)} ${f(y)}L${f(x + w)} ${f(y - 4)}L${f(x + w + 2)} ${f(y + 3)}L${f(x + 2)} ${f(y + 7)}Z`; edge += `M${f(x + 2)} ${f(y + 7.4)}L${f(x + w + 2)} ${f(y + 3.4)}`; goods += `M${f(x + 4)} ${f(y + 8)}h${f(w - 6)}v6h${f(-(w - 6))}Z`; x += w + 1; }
+    roof.forEach((d, k) => { s += `<path d="${d}" fill="${cols[k]}" />`; });
+    s += `<path d="${goods}" fill="#ffd27a" opacity="0.75" ${glow} /><path d="${edge}" stroke="#ffe8b0" stroke-width="0.6" opacity="0.8" />`; }
+
   // --- stalls on the lane: fishballs on the left, roast meat on the right; tarp roofs with neon edges, bulbs, steam ---
   const stall = (x, base, w, name, c, vendor) => {
     let o = `<ellipse cx="${x + w / 2}" cy="${base - 20}" rx="${w * 0.9}" ry="30" fill="${spill(WARM)}" /><ellipse cx="${x + w / 2}" cy="${base + 1}" rx="${w * 0.6}" ry="3" fill="#000" opacity="0.5" />`;
@@ -345,7 +376,7 @@ export function nightMarketScene() {
     street.push([x, VIOLET, 8, 0.3]); }
 
   street.push([372, FIRE, 30, 0.7]);
-  { let o = ''; for (const [x, c, w, str] of street) o += rect(x - w / 2, STREET + 3, w, Y1 - STREET - 3, c, `opacity="${(str * 0.3).toFixed(2)}"`) + rect(x - w * 0.12, STREET + 3, w * 0.24 + 0.6, Y1 - STREET - 3, c, `opacity="${(str * 0.6).toFixed(2)}"`);
+  { let o = ''; for (const [x, c, w, str] of street) o += rect(x - w / 2, STREET + 3, w, Y1 - STREET - 3, c, `opacity="${(str * 0.42).toFixed(2)}"`) + rect(x - w * 0.12, STREET + 3, w * 0.24 + 0.6, Y1 - STREET - 3, c, `opacity="${(str * 0.85).toFixed(2)}"`);
     s += `<g mask="url(#${p}-ms)">${o}</g>`; }
   s += traffic;
   for (let k = 0; k < 14; k++) s += rect(X0 + r() * VW, STREET + 6 + r() * 90, 20 + r() * 70, 0.6, '#26272c', `opacity="${(0.3 + r() * 0.4).toFixed(2)}"`);
@@ -415,7 +446,7 @@ export function nightMarketScene() {
   for (const [cx0, sp] of [[376, 60], [168, 70]]) for (let i = 0; i < 40; i++) { const x = cx0 + (r() - 0.5) * sp * 2; const y = STREET - 90 + r() * 110; lit += `M${f(x)} ${f(y)}l-1.6 7`; }
   s += `<path d="${far}" stroke="#c9d3e0" stroke-width="0.4" opacity="0.1" /><path d="${near}" stroke="#d9e0ea" stroke-width="0.6" opacity="0.16" /><path d="${lit}" stroke="#ffd9a0" stroke-width="0.6" opacity="0.4" />`;
   s += `<ellipse cx="760" cy="200" rx="260" ry="220" fill="#d02a9a" opacity="0.12" ${haze} />`;
-  s += rect(X0, Y0, VW, VH, '#05060a', 'opacity="0.16"') + rect(X0, Y0, VW, VH, LIGHT, 'opacity="0.05" style="mix-blend-mode:soft-light"');
+  s += `<ellipse cx="350" cy="250" rx="560" ry="90" fill="#ff8a2a" opacity="0.14" ${haze} />` + rect(X0, Y0, VW, VH, '#05060a', 'opacity="0.03"') + rect(X0, Y0, VW, VH, LIGHT, 'opacity="0.05" style="mix-blend-mode:soft-light"');
   s += rect(X0, Y0, VW, VH, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(X0, Y0, VW, VH, `url(#${p}-vig)`);
   cache.svg = `<svg viewBox="${X0} ${Y0} ${VW} ${VH}" class="scene" role="img" aria-label="The Night Market: the Hei Lok airship moored above a crowded neon lane, holo-ads, the Neon Dragon dai pai dong, saris in Madam Rao's shopfront, one of your crew on a rooftop above" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache.svg;

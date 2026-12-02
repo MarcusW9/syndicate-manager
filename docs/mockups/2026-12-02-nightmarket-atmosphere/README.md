@@ -9,6 +9,21 @@ redraws the pictures.
 
 - `compare.png`: Glass Heights now, the Night Market now, the mockup. `nightmarket-night.png` at 1440 wide, `-390` at phone width.
 
+## Round 3 (owner, same day): the feeling of three pictures
+
+- The owner shared three pictures (a corner block wrapped in lit panels and signs, a market seen from above with its stall
+  roofs glowing under big neon signs, a mall's floors outlined in orange) and asked for that feeling. Taken as a feeling,
+  nothing copied:
+  - the light comes from the market: the dark wash is nearly gone, a warm orange glow lies over the lane, and the wet
+    ground mirrors the lights harder;
+  - the tall block over the dai pai dong is wrapped in lit orange panels, red and cyan bands of sign down its edges
+    (大排檔通宵, 夜光街美食) and a cyan 串燒 sign across it;
+  - big bold signs hang over the lane, filled with their colour, thick bright tubes, the words glowing (夜光街, 海鮮酒家,
+    電子城, 茶餐廳, 找換);
+  - orange floor-edge lines along two blocks;
+  - stall roofs packed along the lane in red, teal, purple, orange and blue tin, goods glowing yellow under them.
+- Cost: **Night Market 271 ms, Glass Heights 181 ms** (1.5x). Over the aim; to trim once the look is settled.
+
 ## Round 2 (owner, same day): the cook on the ground
 
 - "Why is this guy so high, is he standing on a pedestal": the cook was a torso floating over the burner. He now
