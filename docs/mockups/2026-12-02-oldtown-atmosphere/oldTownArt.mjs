@@ -47,6 +47,7 @@ export function oldTownScene() {
     <linearGradient id="${p}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LIGHT}" stop-opacity="0.06" /><stop offset="0.5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity="0.4" /></linearGradient>
     <linearGradient id="${p}-door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${WARM}" stop-opacity="0.3" /><stop offset="1" stop-color="${WARM}" stop-opacity="0" /></linearGradient>
     ${[['y', LIGHT], ['r', RED], ['c', CYAN], ['p', PINK], ['g', GREEN], ['f', FIRE], ['w', WARM], ['v', VIOLET]].map(([k, c]) => `<radialGradient id="${p}-sp${k}"><stop offset="0" stop-color="${c}" stop-opacity="0.32" /><stop offset="0.45" stop-color="${c}" stop-opacity="0.09" /><stop offset="1" stop-color="${c}" stop-opacity="0" /></radialGradient>`).join('')}
+    <linearGradient id="${p}-railglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${PINK}" stop-opacity="0.16" /><stop offset="1" stop-color="${PINK}" stop-opacity="0" /></linearGradient>
     <pattern id="${p}-scan" width="4" height="2" patternUnits="userSpaceOnUse"><rect width="4" height="0.7" fill="#bff" opacity="0.18" /></pattern>
     <filter id="${p}-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
     <filter id="${p}-bloom" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="a" /><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="a" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
@@ -300,6 +301,13 @@ export function oldTownScene() {
     for (const cx of [-120, 110, 320, 560, 790]) o += rect(cx, my + 8, 6, 60, '#1e1a1c') + rect(cx + 4.6, my + 8, 1.4, 60, lt('#1e1a1c', 0.4)) + poly([[cx - 10, my + 8], [cx + 16, my + 8], [cx + 6, my + 20], [cx, my + 20]], '#1e1a1c');
     o += rect(X0, my, VW, 8, '#2a2224') + rect(X0, my, VW, 1, lt('#2a2224', 0.5)) + rect(X0, my + 8, VW, 2, '#14100f');
     let rivets = ''; for (let x = X0; x < X1; x += 12) rivets += `M${x} ${my + 2}v5`; o += `<path d="${rivets}" stroke="#14100f" stroke-width="0.6" />`;
+    // (owner: "a bit cyberpunky, the rail and some neon pattern on it") the rail lit: a cyan strip along the girder's top,
+    // a pink one under it, violet LED markers in a run, rings of light round each column, a glow falling on the facades
+    o += `<rect x="${X0}" y="${my + 10}" width="${VW}" height="30" fill="url(#${p}-railglow)" />`;
+    o += `<path d="M${X0} ${my + 0.6}H${X1}" stroke="${CYAN}" stroke-width="3.4" opacity="0.2" /><path d="M${X0} ${my + 0.6}H${X1}" stroke="${mix(CYAN, '#fff', 0.45)}" stroke-width="0.8" />`;
+    o += `<path d="M${X0} ${my + 9.6}H${X1}" stroke="${PINK}" stroke-width="3" opacity="0.22" /><path d="M${X0} ${my + 9.6}H${X1}" stroke="${mix(PINK, '#fff', 0.4)}" stroke-width="0.6" />`;
+    let led = ''; for (let x = X0 + 4; x < X1; x += 12) led += `M${x} ${my + 3.4}h4v1.4h-4Z`; o += `<path d="${led}" fill="${VIOLET}" opacity="0.8" ${glow} />`;
+    for (const cx of [-120, 110, 320, 560, 790]) o += `<path d="M${cx - 1} ${my + 30}h8M${cx - 1} ${my + 50}h8" stroke="${CYAN}" stroke-width="3" opacity="0.25" /><path d="M${cx - 1} ${my + 30}h8M${cx - 1} ${my + 50}h8" stroke="${mix(CYAN, '#fff', 0.4)}" stroke-width="0.7" />`;
     // (owner, 2026-12-02: "a Hong Kong tram on top instead of the train"; canon: the city's electric trams) a double-decker
     // tram on the viaduct: boxy, two decks of windows with passengers, a full advertising wrap, folding doors at the ends,
     // its route box on the roof, the trolley pole up to the overhead wire, running left with its headlight on
@@ -321,6 +329,15 @@ export function oldTownScene() {
       for (const dx of [tx + 8, tx + tw - 24]) o += rect(dx, top + 34, 14, 22, '#3a2a28') + rect(dx + 1, top + 35, 5.6, 20, '#ffe8b0', 'opacity="0.55"') + rect(dx + 7.4, top + 35, 5.6, 20, '#ffe8b0', 'opacity="0.55"');
       o += `<path d="M${tx + 26} ${top + 52}Q${tx + 40} ${top + 46} ${tx + 52} ${top + 52}" fill="#f2d541" opacity="0.8" /><circle cx="${tx + 118}" cy="${top + 46}" r="3.6" fill="#3de8d8" opacity="0.8" /><circle cx="${tx + 128}" cy="${top + 50}" r="3" fill="#ff5fae" opacity="0.8" />`; // balloons and a sun on the wrap
       o += rect(tx, bot - 4, tw, 4, '#1a1416') + rect(tx + 20, bot - 2, 30, 3, '#0e0c0e') + rect(tx + tw - 50, bot - 2, 30, 3, '#0e0c0e');
+      // the tram's neon: a cyan tube round its body, a pink line under each deck, a circuit pattern in violet across the
+      // lower panels, a light bar on the roof, and a cyan underglow on the rail
+      const body = `M${tx} ${bot - 1}V${top + 6}Q${tx} ${top} ${tx + 6} ${top}H${tx + tw - 6}Q${tx + tw} ${top} ${tx + tw} ${top + 6}V${bot - 1}`;
+      o += `<path d="${body}" fill="none" stroke="${CYAN}" stroke-width="3" opacity="0.25" /><path d="${body}" fill="none" stroke="${mix(CYAN, '#fff', 0.45)}" stroke-width="0.7" />`;
+      const decks = `M${tx + 2} ${top + 18.6}H${tx + tw - 2}M${tx + 2} ${top + 33.4}H${tx + tw - 2}`;
+      o += `<path d="${decks}" stroke="${PINK}" stroke-width="2.4" opacity="0.3" /><path d="${decks}" stroke="${mix(PINK, '#fff', 0.45)}" stroke-width="0.5" />`;
+      let circ = ''; for (const [cx0, cy0] of [[tx + 24, top + 50], [tx + 62, top + 52], [tx + 104, top + 51]]) circ += `M${cx0} ${cy0}h8v-3h6M${cx0 + 8} ${cy0}v3h10M${cx0 - 4} ${cy0 + 2}h4`;
+      o += `<path d="${circ}" stroke="${VIOLET}" stroke-width="0.7" fill="none" ${glow} />`;
+      o += rect(tx + 10, top - 2.6, 50, 1.6, PINK, glow) + `<ellipse cx="${tx + tw / 2}" cy="${bot + 1}" rx="${tw * 0.55}" ry="3" fill="${CYAN}" opacity="0.45" ${soft} />`;
       // the front: the destination box, the headlight, its beam down the line
       o += rect(tx - 2, top + 4, 4, 10, '#1a1416') + `<text x="${tx + 22}" y="${top - 2}" fill="#ffe8b0" font-size="5" text-anchor="middle" class="da-neon" ${glow}>舊城</text>`;
       o += `<circle cx="${tx + 1}" cy="${bot - 9}" r="1.6" fill="#fff8e6" ${bloom} /><path d="M${tx} ${bot - 9}L${tx - 90} ${bot - 22}L${tx - 90} ${bot + 2}Z" fill="#fff8e6" opacity="0.07" /><circle cx="${tx + tw - 1}" cy="${bot - 9}" r="1.2" fill="${RED}" ${bloom} />`;

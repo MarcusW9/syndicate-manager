@@ -9,6 +9,13 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 12 (owner, same day): the tram and its rail in neon
+
+- "Can you make it a bit cyberpunky? like the rail and maybe some neon pattern on it". The rail: a cyan strip along the
+  girder's top, a pink one under it, a run of violet LED markers, rings of cyan light round each column, a pink glow
+  falling on the facades below. The tram: a cyan tube round its body, pink lines under each deck, a violet circuit
+  pattern across the lower panels, a pink light bar on the roof, a cyan underglow on the rail.
+
 ## Round 11 (owner, same day): a Hong Kong tram on the viaduct
 
 - "A lot better. Can we also have a Hong Kong tram on top instead of the train" (with a photo of a double-decker tram
