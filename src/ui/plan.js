@@ -18,19 +18,21 @@ import { ratedStat, traitMods, availability, APPROACHES, maxCrew, crewSizeRead }
 import { rollTarget, riskLabel, successChance } from '../core/risk.js';
 import { money } from '../core/money.js';
 import { fillBrief, CALL_IN } from '../core/mission.js';
-import { renderFightPlan } from './fightscreen.js';
+import { planView } from '../core/fightview.js';
+import { crewLead } from '../core/lead.js';
+import { districtArt } from './districtArt.js';
 import { handsOffAllowed, ORDERS, watchByDay } from '../core/autorun.js';
 import { prepPlan } from '../core/prep.js';
 import { spoilsFor } from '../core/loot.js';
 import { TIERS } from '../data/gear.js';
-import { planRead, planTries, leanPicks as leanPicksRaw } from '../core/squad.js';
+import { planRead, planTries, leanPicks as leanPicksRaw, bestLine } from '../core/squad.js';
 import { renderBoard, renderPicker, renderCoverage, planLeaders } from './board.js';
 import { kitsFor } from '../core/gear.js';
 import { renderGearSheet } from './gear.js';
 import { intelFor } from '../core/sidetasks.js';
 import { mentoring } from '../core/development.js';
 import { freelancerAsCrew, MAX_FREELANCERS_PER_JOB, shareOf } from '../core/freelance.js';
-import { renderJobs, rivalRemark, definingHandle, namedHandle, fillNamed, knownPicks } from './jobs.js';
+import { renderJobs, rivalRemark, definingHandle, namedHandle, fillNamed, knownPicks, boardOrder, jobStatus } from './jobs.js';
 import { canWork, ask } from './boardwork.js';
 import { renderCallIns } from './jobscreen.js';
 import { gearUi, esc, statName, riskBadge, riskWord, districtName, daysLeft, hallLabel, face, statusChip } from './shared.js';
@@ -195,112 +197,229 @@ export function renderPlan() {
     overwatch: () => `${tr.op.handle} on overwatch`, wheels: () => `${tr.op.handle} at the wheel`, joss: () => "Joss's picks" }[tr.kind]());
   const most = maxCrew(t.crewSize);
 
-  V.planBarHtml = `
-    <div class="planbar">
-      <div class="planbar__read">
-        ${picked.length ? `<span class="planbar__level ${was && was.level !== toughest && was.fresh ? 'is-flash' : ''}">${riskBadge(toughest)}${was && was.level !== toughest ? `<span class="was was--${RANK.indexOf(toughest) < RANK.indexOf(was.level) ? 'better' : 'worse'}">was ${esc(riskWord(was.level))}</span>` : ''}</span>` : '<span class="risk risk--none">no crew yet</span>'}
-        ${!picked.length ? `<span class="planbar__why">${esc(`Pick up to ${most}; ${t.crewSize} recommended`)}</span>`
-          : notes.length === 1 && !V.planTryList.length ? `<span class="planbar__why">${esc(notes[0])}</span>`
-          : (() => {
-            // One line until asked (2026-11-05): the reason, then a tap for the rest and what to try.
-            const more = [notes.length > 1 ? `+${notes.length - 1} more` : '', V.planTryList.length ? `${V.planTryList.length} to try` : ''].filter(Boolean).join(' · ');
-            return `<button class="planbar__why planbar__why--more" data-action="plan-why" aria-expanded="${V.whyOpen}">${V.whyOpen ? `${notes.map((n) => `<span>${esc(n)}</span>`).join('')}<b>Hide ▴</b>` : `<span class="planbar__line">${esc(notes[0])}</span><b>${esc(more)} ▾</b>`}</button>`;
-          })()}
-
-      </div>
-      ${(() => {
-        // Send them, with Watch live beside it (playtest, 2026-11-07): the other way to run it is one
-        // tap away instead of inside the Orders fold. Picking one also sets plan.mode, so the fold agrees.
-        const canSend = handsOffAllowed(t);
-        const away = V.plan.mode !== 'live' && canSend;
-        // A long job with stops is watched day by day (2026-11-24): you're called to each stop on its day.
-        const watchWord = watchByDay(state, state.jobs.find((j) => j.id === V.plan.jobId)) ? 'Watch each stop' : 'Watch live';
-        const n = V.plan.crew.length + [V.plan.overwatch, V.plan.wheels, V.plan.standby].filter(Boolean).length;
-        const main = `<button class="btn btn--primary" data-action="${away ? 'send-job' : 'start-job'}" ${V.plan.crew.length ? '' : 'disabled'}>
+  // --- the pieces both steps share -------------------------------------------------------------------------------------------------
+  // (owner, 2026-12-01, docs/mockups/2026-12-01-job-two-step/: "Should this be a two screen thing": a briefing with Joss's plan
+  // to send at once, and a setup with the approach, the squad and what they'll meet on one screen. The fight panel is gone (owner:
+  // "isnt something we should neccesarily know about up front and also doesnt change the choice"); its chance of losing someone
+  // sits under On their own, where the risk is picked, and its gaps (no medic ...) join the warnings.)
+  const canSend = handsOffAllowed(t);
+  const watchWord = watchByDay(state, job) ? 'Watch each stop' : 'Watch live';
+  const sendGo = (() => {
+    // Send them, with Watch live beside it (playtest, 2026-11-07): the other way to run it is one tap away instead of inside the
+    // Orders fold. Picking one also sets plan.mode, so the fold agrees.
+    const away = V.plan.mode !== 'live' && canSend;
+    const n = V.plan.crew.length + [V.plan.overwatch, V.plan.wheels, V.plan.standby].filter(Boolean).length;
+    const main = `<button class="btn btn--primary" data-action="${away ? 'send-job' : 'start-job'}" ${V.plan.crew.length ? '' : 'disabled'}>
         ${V.plan.crew.length ? `${away ? 'Send them' : watchWord === 'Watch live' ? 'Go live' : watchWord} (${n})` : 'Pick a crew'}
       </button>`;
-        const other = !canSend ? '' : `<button class="btn btn--ghost planbar__alt" data-action="${away ? 'start-job' : 'send-job'}" ${V.plan.crew.length ? '' : 'disabled'}>${away ? watchWord : 'Send them'}</button>`;
-        return `<div class="planbar__go">${main}${other}</div>${planOrdersQuick(t)}`;
-      })()}
-      ${V.planTryList.length && V.whyOpen ? `<div class="planbar__tries"><span>Try</span>${V.planTryList.map((tr, i) => `<button class="trychip" data-action="plan-try" data-id="${i}">${esc(tryWord(tr))} <b>→ ${esc(riskWord(tr.level))}</b></button>`).join('')}</div>` : ''}
-    </div>`;
+    const other = !canSend ? '' : `<button class="btn btn--ghost planbar__alt" data-action="${away ? 'start-job' : 'send-job'}" ${V.plan.crew.length ? '' : 'disabled'}>${away ? watchWord : 'Send them'}</button>`;
+    return `<div class="planbar__go">${main}${other}</div>`;
+  })();
+  const riskNow = picked.length ? riskRead(toughest) : '<span class="risk risk--none">no crew yet</span>';
+  const why = !picked.length ? `<span class="planbar__why">${esc(`Pick up to ${most}; ${t.crewSize} recommended`)}</span>`
+    : notes.length === 1 && !V.planTryList.length ? `<span class="planbar__why">${esc(notes[0])}</span>`
+    : (() => {
+      // One line until asked (2026-11-05): the reason, then a tap for the rest and what to try.
+      const more = [notes.length > 1 ? `+${notes.length - 1} more` : '', V.planTryList.length ? `${V.planTryList.length} to try` : ''].filter(Boolean).join(' · ');
+      return `<button class="planbar__why planbar__why--more" data-action="plan-why" aria-expanded="${V.whyOpen}">${V.whyOpen ? `${notes.map((x) => `<span>${esc(x)}</span>`).join('')}<b>Hide ▴</b>` : `<span class="planbar__line">${esc(notes[0])}</span><b>${esc(more)} ▾</b>`}</button>`;
+    })();
+  const readHtml = `<div class="planbar__read">
+        ${picked.length ? `<span class="planbar__level ${was && was.level !== toughest && was.fresh ? 'is-flash' : ''}">${riskNow}${was && was.level !== toughest ? `<span class="was was--${RANK.indexOf(toughest) < RANK.indexOf(was.level) ? 'better' : 'worse'}">was ${esc(riskWord(was.level))}</span>` : ''}</span>` : riskNow}
+        ${why}
+      </div>`;
+  const triesHtml = V.planTryList.length && V.whyOpen ? `<div class="planbar__tries"><span>Try</span>${V.planTryList.map((tr, i) => `<button class="trychip" data-action="plan-try" data-id="${i}">${esc(tryWord(tr))} <b>→ ${esc(riskWord(tr.level))}</b></button>`).join('')}</div>` : '';
+  // The fight's chance of losing someone at the risk picked (design rule: death only follows a risk shown where it is picked).
+  const ordersNow = ['cautious', 'steady', 'committed'].includes(V.plan.orders) ? V.plan.orders : 'steady';
+  const callNow = CALL_IN[V.plan.callIn] ? V.plan.callIn : 'risky';
+  const fp = cov.fight2 ? planView(cov.fight2, ordersNow) : null;
+  const lossHtml = fp ? (() => {
+    const text = fp.loss[ordersNow]; const at = text.indexOf(':');
+    return `<p class="ploss">${at > 0 ? `${esc(text.slice(0, at))}: <b>${esc(text.slice(at + 1).trim())}</b> on ${esc(ORDERS[ordersNow].name)}` : esc(text)}</p>`;
+  })() : '';
+  const fightWarnings = fp ? [...fp.gaps, fp.jam].filter(Boolean) : [];
+  const warnHtml = fightWarnings.length ? `<ul class="pwarn">${fightWarnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
+  const lead = crewLead(picked);
+  const leadHtml = lead && callNow === 'risky' ? `<p class="lead small"><strong>${esc(lead.handle)} leads</strong> (${esc(lead.fame)}): they take one risky call themselves before calling you (never a twist or a pull-out: those are yours).</p>` : '';
+  V.planBarHtml = ''; // both steps place their own (ui/app.js)
 
-  return `
-    <section class="panel">
-      <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
-      <h1>${esc(t.name)}</h1>
-      <p class="muted">${esc(districtName(t.district))}${districtTurf(t.district)} · threat ${threatHtml(v)} · pays ${money(v.pay)} · crew away ${v.days}d · ${daysLeft(job.expiresDay)}</p>
-      ${DISTRICTS[t.district] && V.briefOpen ? `<p class="muted small">${esc(DISTRICTS[t.district].pitch)}</p>` : ''}
-      <p class="body ${V.briefOpen ? '' : 'brief--short'}">${esc(fillBrief(t))}</p>
-      <button class="linkbtn" data-action="brief-more" aria-expanded="${V.briefOpen}">${V.briefOpen ? 'Show less' : 'Read more'}</button>
-      ${(() => { const c = crewAgainstStandard(picked, v.threat); return `<p class="standard ${picked.length ? (c.met ? 'is-met' : 'is-short') : ''} small"><strong>Crew standard: ${esc(c.std.label)}</strong>${picked.length ? ` · ${esc(c.note)}` : ''}</p>`; })()}
-      ${(() => { // a job against a gang says what it costs before you take it (shown risk equals used risk)
-        const g = jobGrudge(t, v.threat);
-        if (!g) return '';
-        const now = grudgeOf(state, g.gang);
-        return `<p class="grudgeline small"><strong>Against ${esc(GANGS[g.gang].name)}:</strong> finishing it adds grudge +${g.n} (now ${now}/10, then ${Math.min(GRUDGE.max, now + g.n)}). From ${GRUDGE.raidAt} they may raid a hall of ours on their turf.</p>`;
-      })()}
-      ${(() => { // a contact's opening favour says what it opens (core/halls.js)
-        const d = openingFor(state, job.id);
-        if (!d) return '';
-        return `<p class="openingline small"><strong>A favour for ${esc(v.client?.name ?? 'a contact')}:</strong> finish it and ${esc(hallLabel(d))} is ours to take (${esc(HALL_SITES[d].place)}). Walk away, and they ask again in two weeks.</p>`;
-      })()}
-      ${heistPlanLine(job)}
-      ${routePlan(job, v)}
-      ${spoilsPlan(v)}
-      <div class="plangrid">
-      <div class="riskcard plangrid__client">
-        <p><strong>Client:</strong> ${clientLine(v)}${v.client ? ` <button class="infobtn" data-action="client-info" aria-expanded="${V.clientOpen}" aria-label="About ${esc(v.client.name)}">${V.clientOpen ? '×' : 'i'}</button>` : ''}</p>
-        ${v.client && V.clientOpen ? `<p class="muted small">${esc(v.client.desc)}</p>` : ''}
-        ${v.client ? `<button class="linkbtn" data-action="client-open" data-id="${esc(v.client.id)}">${esc(v.client.name)}'s page ›</button>` : ''}
-        ${v.threatDelta ? (() => { // two numbers (2026-11-19): what they meet moves with the threat (core/incidents.js), the job's own calls by the delta (core/mission.js rollDifficulty)
-          const met = Math.abs(Math.round(rollTarget({ ...t, threat: v.threat })) - Math.round(rollTarget(t)));
-          const calls = Math.abs(v.threatDelta);
-          const pts = (n) => (n === 1 ? 'one point' : `${n} points`);
-          return `<p class="muted small">${v.threatDelta > 0 ? 'Hotter' : 'Quieter'} than usual: what they'll meet is ${pts(met)} ${v.threatDelta > 0 ? 'harder' : 'easier'}, the job's own calls ${pts(calls)}.</p>`;
-        })() : ''}
-        ${v.hinted ? '<p class="intel">Intel unreliable: something about this job may not be what you were told.</p>' : ''}
-        ${rivalRemark(v)}
-        ${definingHandle(v) ? `<p class="named">${esc(LEGEND_TEXT.plan.replace('{op}', definingHandle(v)))}</p>` : ''}
-        ${namedHandle(v) ? `<p class="named">${esc(fillNamed(NAMED_TEXT.chip, v))} by name: ${esc(fillNamed(NAMED_TEXT.bonus, v))} (inside, outside or on standby). Without them it pays as usual.</p>` : ''}
-        ${v.rumour ? `<p class="talk-tag">Street talk: ${esc(v.rumour.text)}</p>` : ''}
-        ${intel ? `<p class="talk-tag">Intel from ${esc(intel.source)}: +${intel.bonus} on every roll ${state.intel?.[t.district]?.until >= state.day ? `here until day ${state.intel[t.district].until}` : 'on this job'}.</p>` : ''}
-      </div>
-
-      <div class="plangrid__approach">
-      <h2>Approach</h2>
-      <div class="segmented segmented--grid">
-        ${Object.entries(APPROACHES).map(([k, a]) => `
-          <button class="seg ${V.plan.approach === k ? 'is-on' : ''}" data-action="approach" data-id="${k}" aria-pressed="${V.plan.approach === k}">
-            <strong>${esc(a.name)}</strong><span>${esc(a.desc)}</span>
-          </button>`).join('')}
-      </div>
-      </div>
-
-      <div class="plangrid__crew">
-      <h2>Squad</h2>
-      ${(() => { const r = crewSizeRead(V.plan.crew.length, t.crewSize); return `<p class="sizebadge sizebadge--${r.level} ${r.penalty >= 2 ? 'is-severe' : ''}">${esc(r.text)}</p>`; })()}
-      ${renderBoard(boardUi, { plan: V.plan, tpl: t, people, crewSize: t.crewSize, approachName: APPROACHES[V.plan.approach].name, flash: riskMoved })}
-      ${jossLine ? `<p class="jossline"><b>${esc(NAMES.partner)}:</b> ${esc(jossLine)}</p>` : ''}
-      <p class="muted small">Tap a card to pick who goes. <button class="infobtn" data-action="board-rules" aria-expanded="${V.boardRulesOpen}" aria-label="How the squad works">${V.boardRulesOpen ? '×' : 'i'}</button></p>
-      ${V.boardRulesOpen ? `<p class="muted small">Each person short of ${t.crewSize}: −1 on every roll. A second person within 3 of whoever rolls backs them up: +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
-      ${renderMentoring(picked)}
-      </div>
-
-      <div class="plangrid__risk">
-      ${cov.fight2 ? renderFightPlan(esc, cov.fight2, ['cautious', 'steady', 'committed'].includes(V.plan.orders) ? V.plan.orders : 'steady', { adviceOpen: V.fightAdviceOpen }) : ''}
-      ${renderMeet(cov, owOp, was)}
-      </div>
-
-      <div class="plangrid__orders">
-      ${renderCallIns(t, v.days)}
-      </div>
-      </div>
-    </section>
-
-    ${V.gearFor && V.gearSlot ? renderGearSheet(gearUi, state, people.find((o) => o.id === V.gearFor), V.gearSlot) : ''}
+  // The job's label line, as on its board card: status light, number, district, client (a link to their page) and trust.
+  const [, tone] = jobStatus(job, t.crewSize, false);
+  const no = boardOrder().findIndex((j) => j.id === job.id) + 1;
+  const clientBit = v.client ? `<button class="linkbtn pclient" data-action="client-open" data-id="${esc(v.client.id)}">${esc(v.client.name)}</button> <span class="pclient__trust">${esc(trustLabel(v.trust))}</span>` : 'Walk-in';
+  const label = `<p class="jx-ph__t plabel"><i class="jx-light jx-light--${tone}" aria-hidden="true"></i><span aria-hidden="true">Job.${String(no).padStart(2, '0')} // </span><b>${esc(districtName(t.district))}</b> <span aria-hidden="true">//</span> ${clientBit}</p>`;
+  const payBox = (() => { const p = money(v.pay); return `<span class="jx-pay ppay"><span class="jx-pay__ghost" aria-hidden="true">${esc(p.replace(/\d/g, '8'))}</span><strong class="jobcard__pay">${esc(p)}</strong></span>`; })();
+  const awayDays = Math.max(1, v.days + (APPROACHES[V.plan.approach]?.days ?? 0));
+  const readout = (k, val, cls = '') => `<span class="pread ${cls}"><small>${esc(k)}</small><b>${val}</b></span>`;
+  const threatRead = readout('Threat', `${gauge(v.threat, 5)}${v.threat} of 5`, 'pread--threat');
+  const awayRead = readout('Crew away', `${awayDays} ${awayDays === 1 ? 'day' : 'days'}`);
+  const leftRead = readout('On the board', esc(daysLeft(job.expiresDay).replace(/^last day$/, 'Last day')));
+  // Back to the board, as a cell at the left of each heading bar (narrower than 1400px; wider, the board is beside the briefing).
+  const back = `<button class="pback" data-action="back" aria-label="${esc(backLabel())}">‹</button>`;
+  const overlays = `${V.gearFor && V.gearSlot ? renderGearSheet(gearUi, state, people.find((o) => o.id === V.gearFor), V.gearSlot) : ''}
     ${V.pickSlot ? renderPicker(boardUi, { plan: V.plan, tpl: t, threat: v.threat, slot: V.pickSlot, people: pickerPeople(), freelancersFull: freelancersFull(), fit: pickerFit(t, v.threat), sortBy: V.pickSort, jossId: jossFor(V.pickSlot), overRead: V.pickSlot === 'over' ? overReadFor() : null }) : ''}`;
+
+  if (V.plan.step === 'setup') {
+    // --- step 2, the setup: approach and the call | the squad board | what they'll meet, on one screen ---------------------------
+    const sz = crewSizeRead(V.plan.crew.length, t.crewSize);
+    return `
+    <div class="pjob pjob--setup">
+      <header class="jx-panel pbar">
+        ${back}
+        <nav class="pbar__steps" aria-label="Planning steps">
+          <button class="pbar__step is-done" data-action="plan-step" data-id="brief"><small>01</small><span>Briefing</span></button>
+          <span class="pbar__step is-on" aria-current="step"><small>02</small><span>Setup</span></span>
+        </nav>
+        <div class="pbar__id">${label}<h1>${esc(t.name)}</h1></div>
+        <div class="pbar__cells">${threatRead}${awayRead}${leftRead}${readout('Risk now', riskNow, 'pread--risk')}</div>
+        ${payBox}
+      </header>
+      <div class="psetup">
+        <section class="jx-panel psec psec--ap" aria-label="Approach">
+          <h2 class="psec__h">Approach <i>//</i> ${esc(APPROACHES[V.plan.approach].name)}</h2>
+          <div class="pap">${Object.entries(APPROACHES).map(([k, a]) => `<button class="pap__row ${V.plan.approach === k ? 'is-on' : ''}" data-action="approach" data-id="${k}" aria-pressed="${V.plan.approach === k}"><strong>${esc(a.name)}</strong><span class="pfx">${approachFx(k, v.threat)}</span></button>`).join('')}</div>
+        </section>
+        <section class="jx-panel psec psec--sq" aria-label="Squad">
+          <h2 class="psec__h">Squad <i>//</i> ${V.plan.crew.length} of ${t.crewSize}<span class="psec__note psec__note--${sz.level}">${esc(sz.text)}</span></h2>
+          ${renderBoard(boardUi, { plan: V.plan, tpl: t, people, crewSize: t.crewSize, approachName: APPROACHES[V.plan.approach].name, flash: riskMoved })}
+          ${jossLine ? `<p class="jossline"><b>${esc(NAMES.partner)}:</b> ${esc(jossLine)}</p>` : ''}
+          ${warnHtml}
+          <p class="muted small">Tap a card to pick who goes. <button class="infobtn" data-action="board-rules" aria-expanded="${V.boardRulesOpen}" aria-label="How the squad works">${V.boardRulesOpen ? '×' : 'i'}</button></p>
+          ${V.boardRulesOpen ? `<p class="muted small">Each person short of ${t.crewSize}: −1 on every roll. A second person within 3 of whoever rolls backs them up: +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
+          ${renderMentoring(picked)}
+        </section>
+        <section class="jx-panel psec psec--meet scrollbox" aria-label="What they'll likely meet">${renderMeet(cov, owOp, was)}</section>
+        <section class="jx-panel psec psec--orders" aria-label="Orders">${renderCallIns(t, v.days)}${lossHtml}</section>
+        <section class="pcall" aria-label="The call">
+          <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>
+          <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
+          <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
+            <div class="planbar">
+              <p class="pcall__ch" aria-hidden="true">CH.02 // The call</p>
+              ${readHtml}
+              ${sendGo}
+              ${planOrdersQuick(t)}
+              ${lossHtml}
+              ${leadHtml}
+              ${triesHtml}
+            </div>
+          </div></div></div></div>
+        </section>
+      </div>
+    </div>
+    ${overlays}`;
+  }
+
+  // --- step 1, the briefing: the job, then Joss's plan to send at once ---------------------------------------------------------------
+  const std = crewAgainstStandard(picked, v.threat);
+  const sp = spoilsFor(state, v.threat, { heist: !!v.heist });
+  const notesHtml = [
+    v.threatDelta ? (() => { // two numbers (2026-11-19): what they meet moves with the threat (core/incidents.js), the job's own calls by the delta
+      const met = Math.abs(Math.round(rollTarget({ ...t, threat: v.threat })) - Math.round(rollTarget(t)));
+      const calls = Math.abs(v.threatDelta);
+      const pts = (n) => (n === 1 ? 'one point' : `${n} points`);
+      return `<p class="muted small">${v.threatDelta > 0 ? 'Hotter' : 'Quieter'} than usual: what they'll meet is ${pts(met)} ${v.threatDelta > 0 ? 'harder' : 'easier'}, the job's own calls ${pts(calls)}.</p>`;
+    })() : '',
+    v.hinted ? '<p class="intel">Intel unreliable: something about this job may not be what you were told.</p>' : '',
+    rivalRemark(v),
+    definingHandle(v) ? `<p class="named">${esc(LEGEND_TEXT.plan.replace('{op}', definingHandle(v)))}</p>` : '',
+    namedHandle(v) ? `<p class="named">${esc(fillNamed(NAMED_TEXT.chip, v))} by name: ${esc(fillNamed(NAMED_TEXT.bonus, v))} (inside, outside or on standby). Without them it pays as usual.</p>` : '',
+    v.rumour ? `<p class="talk-tag">Street talk: ${esc(v.rumour.text)}</p>` : '',
+    intel ? `<p class="talk-tag">Intel from ${esc(intel.source)}: +${intel.bonus} on every roll ${state.intel?.[t.district]?.until >= state.day ? `here until day ${state.intel[t.district].until}` : 'on this job'}.</p>` : '',
+    (() => { // a job against a gang says what it costs before you take it (shown risk equals used risk)
+      const g = jobGrudge(t, v.threat);
+      if (!g) return '';
+      const now = grudgeOf(state, g.gang);
+      return `<p class="grudgeline small"><strong>Against ${esc(GANGS[g.gang].name)}:</strong> finishing it adds grudge +${g.n} (now ${now}/10, then ${Math.min(GRUDGE.max, now + g.n)}). From ${GRUDGE.raidAt} they may raid a hall of ours on their turf.</p>`;
+    })(),
+    (() => { // a contact's opening favour says what it opens (core/halls.js)
+      const d = openingFor(state, job.id);
+      if (!d) return '';
+      return `<p class="openingline small"><strong>A favour for ${esc(v.client?.name ?? 'a contact')}:</strong> finish it and ${esc(hallLabel(d))} is ours to take (${esc(HALL_SITES[d].place)}). Walk away, and they ask again in two weeks.</p>`;
+    })(),
+    picked.length && !std.met ? `<p class="standard is-short small"><strong>Crew standard: ${esc(std.std.label)}</strong> · ${esc(std.note)}</p>` : '',
+    heistPlanLine(job),
+    routePlan(job, v),
+  ].filter(Boolean).join('');
+  const levels = picked.length ? approachLevels(job, picked, owOp, wheelsOp, toughest, { leader: picked.find((o) => o.id === led.inside) ?? null, chair: led.chair ? owOp : null }) : null;
+  // Each runner's line as the squad board shows it (core/squad.js bestLine: their best stat on this approach), so the two steps agree.
+  const statOf = (op) => { const l = bestLine(op, V.plan.approach); return `${statName(l.stat)} ${l.value}`; };
+  const standbyOp = state.crew.find((o) => o.id === V.plan.standby) ?? null;
+  const goes = [...picked.map((op) => [op, statOf(op)]), owOp ? [owOp, 'Overwatch'] : null, wheelsOp ? [wheelsOp, 'Wheels'] : null, standbyOp ? [standbyOp, 'Standby'] : null].filter(Boolean);
+  const ap = APPROACHES[V.plan.approach];
+  const isJoss = sig === V.jossSig;
+  const meetAllLow = cov.rows.every((r) => r.effective === 'low' || r.effective === 'safe');
+  return `
+    <div class="pjob pjob--brief">
+      <section class="jx-panel psheet" aria-label="The job">
+        <div class="jx-ph">${back}${label}${DISTRICTS[t.district]?.turf ? `<span class="jx-ph__r">${esc(DISTRICTS[t.district].turf)}</span>` : ''}</div>
+        <div class="psheet__hero"><div class="psheet__art" aria-hidden="true">${districtArt(t.district) ?? ''}</div><div class="psheet__top"><h1>${esc(t.name)}</h1>${payBox}</div></div>
+        <div class="psheet__reads">${threatRead}${awayRead}${leftRead}${readout('Standard', `${esc(std.std.label)}${picked.length && std.met ? ' ✓' : ''}`, picked.length ? (std.met ? 'is-met' : 'is-short') : '')}${readout('Spoils', `up to ${esc(TIERS[sp.best].name)}`)}</div>
+        <div class="psheet__brief">
+          ${DISTRICTS[t.district] && V.briefOpen ? `<p class="muted small">${esc(DISTRICTS[t.district].pitch)}</p>` : ''}
+          <p class="body ${V.briefOpen ? '' : 'brief--short'}">${esc(fillBrief(t))}</p>
+          <button class="linkbtn" data-action="brief-more" aria-expanded="${V.briefOpen}">${V.briefOpen ? 'Show less' : 'Read more'}</button>
+        </div>
+        ${notesHtml ? `<div class="psheet__notes">${notesHtml}</div>` : ''}
+      </section>
+      <section class="jx-panel pplan" aria-label="${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'}">
+        <h2 class="psec__h">${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'} <i>//</i> ${esc(ap.name)} <i>//</i> ${goes.length ? `${goes.length} ${goes.length === 1 ? 'runner' : 'runners'}` : 'nobody yet'}</h2>
+        <div class="pplan__cols">
+          <div class="pplan__col">
+            <small class="plbl">Approach</small>
+            <div class="papcard"><span class="papcard__top"><strong>${esc(ap.name)}</strong>${picked.length ? riskRead(toughest, false) : ''}</span><span class="pfx">${approachFx(V.plan.approach, v.threat)}</span></div>
+            ${levels ? `<p class="papalt">With this crew: ${Object.keys(APPROACHES).filter((k) => k !== V.plan.approach).map((k) => `${esc(APPROACHES[k].name)} <b class="jx-risk--${levels[k]}">${esc(riskWord(levels[k]))}</b>`).join(' · ')}</p>` : ''}
+            <small class="plbl">Who goes</small>
+            ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span></span></li>`).join('')}</ul>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
+            ${renderMentoring(picked)}
+          </div>
+          <div class="pplan__col">
+            <small class="plbl">The read</small>
+            <div class="pplan__read">${riskNow}<p>${esc(picked.length ? notes[0] : `Pick up to ${most}; ${t.crewSize} recommended`)}</p></div>
+            ${warnHtml}
+            <small class="plbl">Orders</small>
+            <p class="pplan__orders">${esc(canSend ? (V.plan.mode !== 'live' ? 'Send them' : watchWord) : 'Watch live')} · ${esc(`call me in: ${CALL_IN[callNow].name.toLowerCase()}`)}${callNow === 'every' ? '' : ` · ${esc(ORDERS[ordersNow].name.toLowerCase())} on their own`}</p>
+            ${lossHtml}
+          </div>
+          <div class="pplan__col pplan__col--meet">
+            <small class="plbl">What they'll meet <i>${cov.rows.length}${cov.rows.length && meetAllLow ? ' · all low' : ''}</i></small>
+            <ul class="pmeet">${cov.rows.map((r) => `<li><span>${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</span><em class="jx-risk--${esc(r.effective)}">${esc(r.effective === 'safe' ? 'safe' : riskWord(r.effective))}</em></li>`).join('')}</ul>
+          </div>
+        </div>
+        <div class="pplan__go">${sendGo}<button class="pplan__setup" data-action="plan-step" data-id="setup">Set it up yourself ›</button></div>
+      </section>
+    </div>
+    ${overlays}`;
 }
+
+/** Joss's read of this crew under each approach, for the briefing's "With this crew" line; one planRead each, kept per state and plan. */
+const levelMemo = new WeakMap();
+function approachLevels(job, picked, owOp, wheelsOp, current, { leader = null, chair = null } = {}) {
+  let memo = levelMemo.get(state);
+  if (!memo) levelMemo.set(state, (memo = new Map()));
+  const key = JSON.stringify([job.id, picked.map((o) => o.id), owOp?.id ?? null, wheelsOp?.id ?? null, V.plan.kit ?? null, leader?.id ?? null, chair?.id ?? null]);
+  if (!memo.has(key)) memo.set(key, Object.fromEntries(Object.keys(APPROACHES).map((k) => [k, planRead(state, job, { crew: picked, approach: k, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp, leader, chair }).level])));
+  return { ...memo.get(key), [V.plan.approach]: current };
+}
+
+/** A four-step risk gauge with its word ("mid risk"), so it reads without the colour (ART.md rule 1). */
+const RISK_STEPS = { low: 1, moderate: 2, high: 3, extreme: 4 };
+const gauge = (n, of = 4) => `<span class="jx-gauge" aria-hidden="true">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+function riskRead(level, risk = true) {
+  return `<span class="jx-risk jx-risk--${esc(level)} prisk" role="img" aria-label="${esc(riskWord(level))} risk">${gauge(RISK_STEPS[level] ?? 0)}<span aria-hidden="true">${esc(riskWord(level))}${risk ? ' risk' : ''}</span></span>`;
+}
+
+/** What an approach changes, as chips (data/approaches.js): teal for what helps, amber for what it costs. */
+function approachFx(k, threat) {
+  const a = APPROACHES[k];
+  const out = Object.entries(a.mods ?? {}).map(([stat, n]) => ['good', `${statGlyph(stat)}+${n} ${esc(statName(stat).toLowerCase())}`]);
+  if (a.days < 0) out.push(['good', `${a.days} day`]);
+  if (a.days > 0) out.push(['cost', `+${a.days} day`]);
+  if (a.heat) out.push(['cost', `heat +${a.heat}`]);
+  if (a.neural) out.push(['cost', `neural ${a.neural} a hack`]);
+  if (a.bribePerThreat) out.push(['cost', `bribes ${esc(money(a.bribePerThreat * threat))}`]);
+  return out.map(([tone, text]) => `<span class="pfx__c pfx__c--${tone}">${text}</span>`).join('');
+}
+
 /**
  * A long job's route on its page (owner, 2026-11-24, Q4: named before anyone is sent): a prep stop a day, then the job
  * on its last day. The days are the offer's plus the approach's (core/mission.js startMission).
@@ -424,4 +543,17 @@ function renderMeet(cov, owOp, was = null) {
   return `<h2 id="risk-read" class="foldh2"><button class="foldh2__btn" data-action="toggle-meet" aria-expanded="${!V.meetHidden}" aria-controls="meet-read">
         <span>What they'll likely meet</span>${peek}<span class="foldh2__line" aria-hidden="true"></span><span class="foldh2__arrow" aria-hidden="true">▾</span></button></h2>
       <div id="meet-read" ${V.meetHidden ? 'hidden' : ''}>${V.meetHidden ? '' : renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: state.crew.find((o) => o.id === V.plan.standby) ?? null, was })}</div>`;
+}
+
+/**
+ * A job's setup fits the window from where it starts on a wide, tall screen (as Today's open message and the job board): CSS caps
+ * the grid at the window under the sticky top bar, this lowers the cap by whatever sits above it, and each column scrolls inside
+ * itself. Only when that leaves most of the window; on a short screen the page scrolls. A no-op elsewhere.
+ */
+export function fitPlan(rootEl) {
+  const box = rootEl?.querySelector?.('.pjob--setup .psetup');
+  if (!box || typeof window === 'undefined') return;
+  const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
+  const fits = window.innerHeight - top >= window.innerHeight * 0.6;
+  box.style.setProperty('--setup-top', `${fits ? Math.max(84, Math.round(top)) : 84}px`);
 }
