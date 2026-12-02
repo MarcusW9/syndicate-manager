@@ -295,17 +295,40 @@ export function oldTownScene() {
 
   // --- the layers above the lane (round 10): the monorail on its girder, footbridges between the blocks with people on
   // them, lit strips under each deck (canon: rusted overhead monorails, footbridges that never quite reach the top) -----
-  { // the monorail: a rusted girder on columns, a train of three lit cars running left
+  { // the viaduct: a rusted girder on columns carrying the tram line
     const my = -24; let o = '';
     for (const cx of [-120, 110, 320, 560, 790]) o += rect(cx, my + 8, 6, 60, '#1e1a1c') + rect(cx + 4.6, my + 8, 1.4, 60, lt('#1e1a1c', 0.4)) + poly([[cx - 10, my + 8], [cx + 16, my + 8], [cx + 6, my + 20], [cx, my + 20]], '#1e1a1c');
     o += rect(X0, my, VW, 8, '#2a2224') + rect(X0, my, VW, 1, lt('#2a2224', 0.5)) + rect(X0, my + 8, VW, 2, '#14100f');
     let rivets = ''; for (let x = X0; x < X1; x += 12) rivets += `M${x} ${my + 2}v5`; o += `<path d="${rivets}" stroke="#14100f" stroke-width="0.6" />`;
-    const tx = 380; for (let k = 0; k < 3; k++) { const cx = tx + k * 64;
-      o += `<path d="M${cx} ${my}V${my - 22}Q${cx} ${my - 26} ${cx + 4} ${my - 26}H${cx + 58}Q${cx + 62} ${my - 26} ${cx + 62} ${my - 22}V${my}Z" fill="#3a3e48" />` + rect(cx, my - 26, 62, 1.2, lt('#3a3e48', 0.5)) + rect(cx, my - 6, 62, 3, CYAN, 'opacity="0.5"');
-      let win = ''; for (let wx = cx + 5; wx < cx + 56; wx += 9) win += `M${wx} ${my - 20}h6v8h-6Z`; o += `<path d="${win}" fill="#ffe8b0" opacity="0.85" ${glow} />`;
-      for (let wx = cx + 7; wx < cx + 56; wx += 18) if (r() < 0.7) o += `<circle cx="${wx}" cy="${my - 15}" r="1.3" fill="#2a2420" /><path d="M${wx - 2} ${my - 12}Q${wx} ${my - 14} ${wx + 2} ${my - 12}" fill="#2a2420" />`; }
-    o += `<path d="M${tx} ${my - 14}Q${tx - 10} ${my - 26} ${tx - 2} ${my - 26}" fill="#3a3e48" /><circle cx="${tx - 1}" cy="${my - 12}" r="1.4" fill="#fff8e6" ${bloom} /><path d="M${tx - 2} ${my - 12}L${tx - 80} ${my - 22}L${tx - 80} ${my - 2}Z" fill="#fff8e6" opacity="0.07" />`;
-    o += `<path d="M${tx + 192} ${my - 10}H${tx + 300}" stroke="${RED}" stroke-width="1.4" opacity="0.3" />` + `<ellipse cx="${tx + 96}" cy="${my - 14}" rx="120" ry="24" fill="${spill(WARM)}" />`;
+    // (owner, 2026-12-02: "a Hong Kong tram on top instead of the train"; canon: the city's electric trams) a double-decker
+    // tram on the viaduct: boxy, two decks of windows with passengers, a full advertising wrap, folding doors at the ends,
+    // its route box on the roof, the trolley pole up to the overhead wire, running left with its headlight on
+    { const tx = 400; const tw = 150; const th = 60; const bot = my; const top = bot - th; const ad = '#d8342a';
+      // the overhead wire on its poles
+      o += `<path d="M${X0} ${top - 26}H${X1}" stroke="#2a2a30" stroke-width="0.7" />`; for (const cx of [-120, 110, 320, 560, 790]) o += rect(cx + 2, top - 30, 1.6, my - top + 30, '#1e1a1c') + rect(cx - 6, top - 28, 16, 1.2, '#1e1a1c');
+      o += `<ellipse cx="${tx + tw / 2}" cy="${bot - th / 2}" rx="${tw * 0.9}" ry="${th}" fill="${spill(WARM)}" />`;
+      // the body: the advertising wrap, red, the top deck's window band, the bottom deck's windows and doors
+      o += `<path d="M${tx} ${bot}V${top + 6}Q${tx} ${top} ${tx + 6} ${top}H${tx + tw - 6}Q${tx + tw} ${top} ${tx + tw} ${top + 6}V${bot}Z" fill="${ad}" />` + rect(tx + tw - 8, top + 2, 8, th - 2, lt(ad, 0.3)) + rect(tx, top, tw, 1.4, mix(ad, '#fff', 0.35));
+      o += `<path d="M${tx + 2} ${top + 22}Q${tx + 40} ${top + 4} ${tx + 80} ${top + 18}" stroke="#f2d541" stroke-width="3" fill="none" opacity="0.8" /><path d="M${tx + 2} ${top + 25}Q${tx + 40} ${top + 7} ${tx + 80} ${top + 21}" stroke="#3de8d8" stroke-width="2.4" fill="none" opacity="0.7" /><path d="M${tx + 2} ${top + 28}Q${tx + 40} ${top + 10} ${tx + 80} ${top + 24}" stroke="#b48cff" stroke-width="2.4" fill="none" opacity="0.7" />`; // a rainbow over the ad
+      let up = ''; for (let k = 0; k < 8; k++) up += `M${tx + 6 + k * 17.4} ${top + 5}h14v11h-14Z`;
+      o += rect(tx + 4, top + 3.6, tw - 8, 13.8, '#2a1a18') + `<path d="${up}" fill="#ffe8b0" opacity="0.82" ${glow} />`;
+      for (let k = 0; k < 8; k++) if (r() < 0.75) { const hx = tx + 11 + k * 17.4 + r() * 4; o += `<circle cx="${f(hx)}" cy="${top + 10}" r="1.8" fill="#2a2420" /><path d="M${f(hx - 3)} ${top + 16}Q${f(hx)} ${top + 11.6} ${f(hx + 3)} ${top + 16}Z" fill="#2a2420" />`; }
+      // the ad's band across the middle: its words, in this city's own business
+      o += rect(tx + 4, top + 20, tw - 8, 12, '#f2e2b8') + `<text x="${tx + tw / 2}" y="${top + 29.4}" class="da-neon" fill="#c0201a" font-size="9" text-anchor="middle">請食雲吞麵 · 24H</text>`;
+      let low = ''; for (let k = 0; k < 4; k++) low += `M${tx + 34 + k * 22} ${top + 36}h18v12h-18Z`;
+      o += `<path d="${low}" fill="#ffe8b0" opacity="0.78" ${glow} />`;
+      for (let k = 0; k < 4; k++) if (r() < 0.7) { const hx = tx + 40 + k * 22 + r() * 6; o += `<circle cx="${f(hx)}" cy="${top + 41}" r="1.8" fill="#2a2420" /><path d="M${f(hx - 3)} ${top + 48}Q${f(hx)} ${top + 42.6} ${f(hx + 3)} ${top + 48}Z" fill="#2a2420" />`; }
+      for (const dx of [tx + 8, tx + tw - 24]) o += rect(dx, top + 34, 14, 22, '#3a2a28') + rect(dx + 1, top + 35, 5.6, 20, '#ffe8b0', 'opacity="0.55"') + rect(dx + 7.4, top + 35, 5.6, 20, '#ffe8b0', 'opacity="0.55"');
+      o += `<path d="M${tx + 26} ${top + 52}Q${tx + 40} ${top + 46} ${tx + 52} ${top + 52}" fill="#f2d541" opacity="0.8" /><circle cx="${tx + 118}" cy="${top + 46}" r="3.6" fill="#3de8d8" opacity="0.8" /><circle cx="${tx + 128}" cy="${top + 50}" r="3" fill="#ff5fae" opacity="0.8" />`; // balloons and a sun on the wrap
+      o += rect(tx, bot - 4, tw, 4, '#1a1416') + rect(tx + 20, bot - 2, 30, 3, '#0e0c0e') + rect(tx + tw - 50, bot - 2, 30, 3, '#0e0c0e');
+      // the front: the destination box, the headlight, its beam down the line
+      o += rect(tx - 2, top + 4, 4, 10, '#1a1416') + `<text x="${tx + 22}" y="${top - 2}" fill="#ffe8b0" font-size="5" text-anchor="middle" class="da-neon" ${glow}>舊城</text>`;
+      o += `<circle cx="${tx + 1}" cy="${bot - 9}" r="1.6" fill="#fff8e6" ${bloom} /><path d="M${tx} ${bot - 9}L${tx - 90} ${bot - 22}L${tx - 90} ${bot + 2}Z" fill="#fff8e6" opacity="0.07" /><circle cx="${tx + tw - 1}" cy="${bot - 9}" r="1.2" fill="${RED}" ${bloom} />`;
+      // the roof: the route box, lit, and the trolley pole up to the wire with a spark where it runs
+      o += rect(tx + tw - 40, top - 8, 26, 8, '#d8d4cc') + rect(tx + tw - 40, top - 8, 26, 1, '#fff') + `<text x="${tx + tw - 27}" y="${top - 1.8}" fill="#1a1a1e" font-size="6.4" text-anchor="middle" style="font-family: Rajdhani, sans-serif; font-weight: 700">9</text>`;
+      o += `<path d="M${tx + 70} ${top}L${tx + 110} ${top - 26}" stroke="#2a2a30" stroke-width="1.2" /><circle cx="${tx + 110}" cy="${top - 26}" r="1.4" fill="#cfe8ff" ${bloom} />`;
+    }
+    /* the tram's tail light is on its rear */;
     s += o; }
   const bridge = (a, b, y, c, walkers) => { let o = `<ellipse cx="${(a + b) / 2}" cy="${y + 6}" rx="${(b - a) * 0.6}" ry="14" fill="${spill(c)}" />`;
     o += rect(a, y, b - a, 4, '#262426') + rect(a, y, b - a, 0.8, lt('#262426', 0.5)) + `<path d="M${a} ${y + 4.6}H${b}" stroke="${c}" stroke-width="2.6" opacity="0.2" /><path d="M${a} ${y + 4.6}H${b}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.5" />`;

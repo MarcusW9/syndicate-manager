@@ -9,6 +9,15 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 11 (owner, same day): a Hong Kong tram on the viaduct
+
+- "A lot better. Can we also have a Hong Kong tram on top instead of the train" (with a photo of a double-decker tram
+  in an advertising wrap). The monorail's train is gone; the viaduct now carries a tram line (canon: the city's electric
+  trams): a boxy double-decker in a red advertising wrap (a rainbow, balloons, the band 請食雲吞麵 · 24H, our city's own
+  ad, nothing from the photo), two decks of lit windows with passengers, folding doors at both ends, the route box (9)
+  on the roof, 舊城 on its destination, the trolley pole up to an overhead wire with a spark, its headlight down the line.
+  `tram-closeup.png` shows it.
+
 ## Round 10 (owner, same day): a higher, layered view
 
 - "Can I see more multilayered view and less street level since I think the people on the ground are too sparse but we
