@@ -9,6 +9,14 @@ redraws the pictures.
 
 - `compare.png`: Glass Heights now, the Night Market now, the mockup. `nightmarket-night.png` at 1440 wide, `-390` at phone width.
 
+## Round 6 (owner, same day): the mahjong parlour, a whole building
+
+- "The parlour could be bigger and maybe we only see the bottom half of it since it's meant to be a whole building
+  essentially". The block it was in is now the parlour: every floor a hall behind two big windows, green-lit tables,
+  four players round each, a green shade and its cone of light over every table, green neon along each floor; it runs up
+  out of the top of the frame, so we see its lower half. 麻雀館 in big green neon down its right edge. The small
+  three-window parlour is gone. `parlour-closeup.png`.
+
 ## Round 5 (owner, same day): the gold block alone, fewer signs, no balconies
 
 - "Get rid of the background building here, just have the gold one behind, maybe reduce some of the signage behind and
