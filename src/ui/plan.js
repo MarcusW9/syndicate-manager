@@ -269,7 +269,7 @@ export function renderPlan() {
           <button class="pbar__step is-done" data-action="plan-step" data-id="brief"><small>01</small><span>Briefing</span></button>
           <span class="pbar__step is-on" aria-current="step"><small>02</small><span>Setup</span></span>
         </nav>
-        <div class="pbar__id">${label}<h1>${esc(t.name)}</h1></div>
+        <div class="pbar__id">${label}<h1>${esc(v.title)}</h1>${v.titled ? `<span class="jx-kind">${esc(v.kind)}</span>` : ''}</div>
         <div class="pbar__cells">${threatRead}${awayRead}${leftRead}${readout('Risk now', riskNow, 'pread--risk')}</div>
         ${payBox}
       </header>
@@ -352,7 +352,7 @@ export function renderPlan() {
     <div class="pjob pjob--brief">
       <section class="jx-panel psheet" aria-label="The job">
         <div class="jx-ph">${back}${label}${DISTRICTS[t.district]?.turf ? `<span class="jx-ph__r">${esc(DISTRICTS[t.district].turf)}</span>` : ''}</div>
-        <div class="psheet__hero"><div class="psheet__art" aria-hidden="true">${districtArt(t.district) ?? ''}</div><div class="psheet__top"><h1>${esc(t.name)}</h1>${payBox}</div></div>
+        <div class="psheet__hero"><div class="psheet__art" aria-hidden="true">${districtArt(t.district) ?? ''}</div><div class="psheet__top"><div class="psheet__name"><h1>${esc(v.title)}</h1>${v.titled ? `<span class="jx-kind">${esc(v.kind)}</span>` : ''}</div>${payBox}</div></div>
         <div class="psheet__reads">${threatRead}${awayRead}${leftRead}${readout('Standard', `${esc(std.std.label)}${picked.length && std.met ? ' ✓' : ''}`, picked.length ? (std.met ? 'is-met' : 'is-short') : '')}${readout('Spoils', `up to ${esc(TIERS[sp.best].name)}`)}</div>
         <div class="psheet__brief">
           ${DISTRICTS[t.district] && V.briefOpen ? `<p class="muted small">${esc(DISTRICTS[t.district].pitch)}</p>` : ''}

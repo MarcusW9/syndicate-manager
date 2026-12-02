@@ -105,7 +105,8 @@
  * @property {number} crewSize
  * @property {string[]} keyStats       Stats that matter most (for the risk read)
  * @property {string} brief            Client's pitch
- * @property {string[]} beats          Narrated beats, in order
+ * @property {(string|string[])[]} beats Narrated beats, in order; a beat may be a list of versions (core/variants.js)
+ * @property {{ text: string, beat?: number, version?: number }[]} [titles] An offer's titles; a tied one needs that beat version (from 1)
  * @property {Crisis[]} crises         Pool; 2-3 drawn per run
  * @property {number} heat             Heat gained on completion (0 on every job: heat comes from Loud and crisis costs)
  * @property {boolean} [breakIn]       Working against the owner of the place (a theft, a raid): only these can turn up the 'Unexpected score' twist

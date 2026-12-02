@@ -251,7 +251,8 @@ function jobCard(j) {
       <li>
         <button class="jobcard jx-card ${V.plan?.jobId === j.id ? 'is-selected' : ''} ${r ? '' : 'is-reading'} ${r?.short ? 'is-short' : ''}" data-action="open-job" data-id="${esc(j.id)}">
           <span class="jx-card__ch"><i class="jx-light jx-light--${tone}" aria-hidden="true"></i><span aria-hidden="true">Job.${String(n).padStart(2, '0')} // </span><b>${esc(cityName(t.district))}</b> <span aria-hidden="true">//</span><span class="sr-only">,</span> <span class="jobcard__client">${esc(v.client?.name ?? 'Walk-in')}</span></span>
-          <span class="jx-card__top"><strong class="jobcard__name">${esc(t.name)}</strong><span class="jx-pay"><span class="jx-pay__ghost" aria-hidden="true">${esc(pay.replace(/\d/g, '8'))}</span><strong class="jobcard__pay">${esc(pay)}</strong></span></span>
+          <span class="jx-card__top"><strong class="jobcard__name">${esc(v.title)}</strong><span class="jx-pay"><span class="jx-pay__ghost" aria-hidden="true">${esc(pay.replace(/\d/g, '8'))}</span><strong class="jobcard__pay">${esc(pay)}</strong></span></span>
+          ${v.titled ? `<span class="jx-kind">${esc(v.kind)}</span>` : ''}
           <span class="jx-card__mid">
             <span class="jx-crew">${r?.crew.length ? `<span class="dsp-faces" aria-hidden="true">${r.crew.slice(0, 4).map((op) => face(op, 'sm')).join('')}</span>` : ''}<span>${r ? `<span class="jobcard__n">${size}</span> ${size === 1 ? 'runner' : 'runners'}` : '<span class="jobcard__n jobcard__wait" aria-label="Joss is still counting">–</span> runners'} · ${esc(crewStandard(v.threat).label)}${note ? ` · <span class="jobcard__note">${esc(note)}</span>` : ''}</span></span>
             <span class="keyglyphs">${stats}</span>
@@ -506,7 +507,7 @@ export function renderClientPage() {
       <div class="clientpage__trust"><span class="trust trust--${trustTone(t)}">${esc(trustLabel(t))}<br><span class="small">${t}/100</span></span>
         <p class="muted small">${esc(TRUST_NOTE)}</p></div>
       <h2>On the board now</h2>
-      ${theirs.length ? `<div class="stack">${theirs.map(({ j, v }) => `<button class="btn" data-action="open-job" data-id="${esc(j.id)}">${esc(v.tpl.name)} · ${money(v.pay)} · ${daysLeft(j.expiresDay)}</button>`).join('')}</div>`
+      ${theirs.length ? `<div class="stack">${theirs.map(({ j, v }) => `<button class="btn" data-action="open-job" data-id="${esc(j.id)}">${esc(v.title)} · ${money(v.pay)} · ${daysLeft(j.expiresDay)}</button>`).join('')}</div>`
         : '<p class="muted small">Nothing from them on the board right now.</p>'}
       <h2>About them</h2>
       <p class="body">${esc(c.desc)}</p>

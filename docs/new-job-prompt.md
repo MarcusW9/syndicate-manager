@@ -338,6 +338,31 @@ they must survive repeating.
 - The same kind of work in several districts is one file per district (a Docks courier
   run and a Night Market courier run).
 
+VERSIONS AND TITLES (optional; do it for threat 4-5, and for any job that will come up often).
+A job a crew plays many times should not read the same every time. Each offer picks one
+version of each beat and one title, so a repeat run tells a different story under a
+different name, with the job's `name` shown under the title as a tag.
+- A beat can be a list of 2-3 versions instead of one line. Every version is the same
+  story step with the same facts, told with a different detail.
+- Every version must fit EVERY crisis of the job, since any of them can come up next to
+  it. Don't fix anything a crisis depends on (if a crisis has a facial scanner in the
+  service lift, every version goes up the service lift; if a crisis can send the crew out
+  over the roof, no getaway beat says they left by the loading dock).
+- `titles`: 8-10, two to five words, specific to this job, at most 28 characters, no
+  slots. A title may be tied to one beat version ({ beat, version }, both counted from 1)
+  and is then only used when that version is told; at least one title must be untied.
+  Shape, after `brief`:
+  beats: [
+    ['Beat 1, version 1.', 'Beat 1, version 2.', 'Beat 1, version 3.'],
+    'A beat with one version stays a plain line.',
+    ...
+  ],
+  titles: [
+    { text: 'The 71st Floor' },
+    { text: 'Cranes in the Study', beat: 3, version: 2 },
+  ],
+The real example is src/data/missions/penthouse.js.
+
 MULTI-MAP JOBS (optional; only if the PITCH says "maps: yes"). The crew goes to 2 or 3
 places, each on its own map with one crisis there, before the job's own beats and crises
 play at the last place (the FINALE). Use it when the story moves: a robbery in three
@@ -418,5 +443,6 @@ Maps: [no / yes: the places the crew goes before the finale, and whether the rou
 - Runs the tests: `core/validate.js` checks every crisis has an exit and every choice has its lines.
 - Routine work (`routine: true`): the checker warns if it's past threat 2, a crew of 2 or 2 days. Until the board treats routine work specially, it is offered like any other job of its tier.
 - A fight job (the `/* FIGHT */` block): adds the job to `FIGHT_JOBS`, its `opposition` to the job, and its waves to `FIGHT_RECIPES` in `src/data/fights.js` (the format: `docs/fight-recipe-template.md`), then runs the fight sims before and after. That is a balance change, so it takes a stronger model than Sonnet and gets a DESIGN.md row.
+- A job with versions and titles (beats as lists, a `titles` list): the checker checks every version like a beat, and each title (length, no slots, a tie that names both `beat` and `version` and points at a version that exists, at least one untied). The engine is `core/variants.js`; read each version beside the job's crises for anything it contradicts.
 - A multi-map job (a `maps` block): the checker runs `validateMaps` on it (every stop's crisis exists and is marked `stop: true`, every route reaches the finale within 4 stops, every stop has a district, time and arrival line). The engine is `core/multimap.js`; the real example is `src/data/missions/kidnap.js`.
 - Adds a changelog entry (newest file in `docs/changelog/`). New canon in the job (a person, a place) also gets a line in `WORLD.md` and a DESIGN.md row.

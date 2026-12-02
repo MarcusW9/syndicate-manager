@@ -13,7 +13,7 @@ import { playMission, carefulPolicy } from './play.js';
 const ROLES = ['driver', 'tech', 'face', 'muscle', 'medic', 'infiltrator', 'op'];
 
 function texts(m) {
-  const out = [m.brief, ...m.beats];
+  const out = [m.brief, ...m.beats.flat()]; // a beat may be a list of versions (core/variants.js)
   for (const c of m.crises) {
     out.push(c.text);
     for (const ch of c.choices) out.push(ch.label, ch.success, ch.failure ?? '', ch.report?.success ?? '', ch.report?.failure ?? '');

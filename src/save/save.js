@@ -1231,6 +1231,12 @@ function migrate(state) {
     }
     state.version = 97;
   }
+  if (state.version === 97) {
+    // v98: job variants (core/variants.js, owner 2026-12-02). An offer and a run can carry `variant` ({ beats, title }: a
+    // version per beat and the offer's title). Optional: an offer or run without one tells each beat's first version under
+    // the job's own name, which is what it was posted as, so nothing already on the board or out changes.
+    state.version = 98;
+  }
   repairCrewsOut(state);
   return state;
 }

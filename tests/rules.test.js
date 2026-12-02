@@ -73,7 +73,7 @@ test('no crisis text is left with an unfilled {placeholder}', () => {
         assert.doesNotMatch(view, /\{\w+\}/, `${tpl.id}/${crisis.id}`);
       }
     }
-    for (const beat of tpl.beats) assert.doesNotMatch(M.fill(beat, { crew: [] }, { crewIds: [] }), /\{\w+\}/);
+    for (const beat of tpl.beats.flat()) assert.doesNotMatch(M.fill(beat, { crew: [] }, { crewIds: [] }), /\{\w+\}/);
   }
 });
 

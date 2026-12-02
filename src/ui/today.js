@@ -429,8 +429,8 @@ function deskJobCard(j, lead = false) {
   return `
     <li class="dcard dcard--job ${j.expiresDay === state.day ? 'is-last' : ''} ${short ? 'is-short' : ''}">
       <div class="dcard__text">
-        <p class="dcard__title"><strong>${esc(v.tpl.name)}</strong> <span class="dcard__pay">${money(v.pay)}</span></p>
-        <p class="dcard__line">${esc(ends)} · ${esc(v.client?.name ?? 'Walk-in job')}${v.days > 1 ? ` · ${v.days} days` : ''}</p>
+        <p class="dcard__title"><strong>${esc(v.title)}</strong> <span class="dcard__pay">${money(v.pay)}</span></p>
+        <p class="dcard__line">${v.titled ? `${esc(v.kind)} · ` : ''}${esc(ends)} · ${esc(v.client?.name ?? 'Walk-in job')}${v.days > 1 ? ` · ${v.days} days` : ''}</p>
         ${short ? `<p class="dcard__line dcard__short">Wants ${v.tpl.crewSize}; ${free ? `only ${free} free` : 'nobody free'} today.</p>` : ''}
       </div>
       <button class="btn ${short ? 'btn--ghost' : lead ? 'btn--primary' : ''} dcard__go" data-action="open-job" data-id="${esc(j.id)}">Plan it</button>

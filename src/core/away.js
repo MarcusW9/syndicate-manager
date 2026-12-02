@@ -67,14 +67,14 @@ function callMessage(s, am) {
     const place = step.id === 'finale' ? null : mapsOf(tpl, am)?.stops?.[step.id]?.place;
     return {
       id: `callin-${am.jobId}-${s.day}-${am.step}`, type: 'job', kind: 'callin', day: s.day,
-      subject: `${tpl.name}: day ${am.away?.day ?? 1}`,
+      subject: `${am.variant?.title ?? tpl.name}: day ${am.away?.day ?? 1}`,
       body: place ? `${names(crewOf(s, am))} ${am.crewIds.length > 1 ? 'are' : 'is'} at ${place}. You asked to watch this one.` : `${names(crewOf(s, am))} ${am.crewIds.length > 1 ? 'are' : 'is'} ready to do the job. You asked to watch this one.`,
       blocking: true, resolved: false, read: false, payload: { jobId: am.jobId },
     };
   }
   return {
     id: `callin-${am.jobId}-${s.day}-${am.step}`, type: 'job', kind: 'callin', day: s.day,
-    subject: `We need a call: ${tpl.name}`,
+    subject: `We need a call: ${am.variant?.title ?? tpl.name}`,
     body: `${names(crewOf(s, am))} ${am.crewIds.length > 1 ? 'are' : 'is'} on the line. Something's come up that's beyond their orders, and they'd like your call. They'll hold until we answer.`,
     blocking: true, resolved: false, read: false, payload: { jobId: am.jobId },
   };
@@ -201,7 +201,7 @@ export function crewsOut(s) {
     const today = j.today?.day === s.day ? j.today : null;
     const hurt = (am.events ?? []).some((e) => e.injury);
     return {
-      jobId: am.jobId, name: tpl.name, district: tpl.district, crew: names(crewOf(s, am)), crewIds: crewOf(s, am).map((o) => o.id), returnDay: j.returnDay,
+      jobId: am.jobId, name: am.variant?.title ?? tpl.name, district: tpl.district, crew: names(crewOf(s, am)), crewIds: crewOf(s, am).map((o) => o.id), returnDay: j.returnDay,
       day: Math.min(days, Math.max(0, s.day - (am.startedDay ?? s.day))), days,
       beats: tpl.beats.length, beatsDone: (am.events ?? []).filter((e) => e.kind === 'beat').length,
       phase: phaseOf(am),

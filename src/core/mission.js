@@ -13,6 +13,7 @@
 
 import { stopOf, nextStop, mapsOf } from './multimap.js';
 import { prepRoute } from './prep.js';
+import { beatText } from './variants.js';
 import { prepCrisisById } from '../data/prepStops.js';
 import { finishPost } from './contracts.js';
 import { finishExpeditionFight } from './expeditions.js';
@@ -254,6 +255,7 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
     ...(maps ? { maps, finale } : {}),
     ...(route ? { route } : {}),
     jobId, templateId: tpl.id, crewIds, approach, days, bribe,
+    ...(job.variant ? { variant: job.variant } : {}), // the offer's beat versions and title (core/variants.js, save v98)
     overwatch: ow ? { id: ow.id, kit: ow.kit, left: overwatchKit(owOp, ow.kit).uses } : null,
     wheels: wheels ?? null, standby: standby ? { id: standby, used: false } : null,
     callIn: CALL_IN[opts.callIn] ? opts.callIn : 'every', orders: opts.orders ?? null,
@@ -333,7 +335,7 @@ export function revealBeat(prev) {
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'beat') return prev;
   const tpl = templateById(am.templateId);
-  const text = fill(tpl.beats[step.index], state, am);
+  const text = fill(beatText(tpl, step.index, am.variant), state, am);
   am.log.push({ kind: 'beat', text });
   record(am, { kind: 'beat', text, first: step.index === 0, last: step.index === tpl.beats.length - 1 });
   advance(state);
@@ -1335,7 +1337,7 @@ function finish(state) {
   am.done = true;
 
   const subject = deaths.length ? `${deaths.map((d) => d.handle).join(', ')} died on the ${tpl.name}`
-    : am.aborted ? `${tpl.name} aborted` : `${tpl.name} completed`;
+    : am.aborted ? `${am.variant?.title ?? tpl.name} aborted` : `${am.variant?.title ?? tpl.name} completed`;
   // The report reads as a timeline: what happened, in order, then what it came to.
   // Each outcome line has a tone so the screen can colour it (good, bad, warn, plain).
   const steps = [...(am.report ?? [])];
