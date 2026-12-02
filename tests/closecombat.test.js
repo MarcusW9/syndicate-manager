@@ -261,3 +261,22 @@ test('monks: a background, not a role; about one lead in twelve; the lift on sta
   for (let i = 0; i < 300; i++) if (generateRecruit(s).background === 'monk') monks += 1;
   assert.ok(monks > 10 && monks < 45, `${monks} of 300`);
 });
+
+// 2026-12-02 (owner): the nunchaku, the first close weapon: shop only, a close weapon in a fight, Close combat +1.
+test('the nunchaku is a close weapon: it fights up close with Close combat, adds 1 to it, and is sold, never dropped', async () => {
+  const { GEAR, LOOT } = await import('../src/data/gear.js');
+  const { weaponOf } = await import('../src/core/battle.js');
+  const { runnerOf } = await import('../src/core/fight.js');
+  const { effectiveStat } = await import('../src/core/crew.js');
+  const { createNewGame } = await import('../src/core/state.js');
+  const op = createNewGame({ seed: 1 }).crew[0];
+  const plain = effectiveStat(op, 'closeCombat', {}).value;
+  op.gear = { armour: null, implants: [], bag: [{ item: { uid: 'n1', type: 'nunchaku', tier: 'standard' }, at: [0, 0] }] };
+  assert.equal(weaponOf(op).close, true);
+  assert.equal(runnerOf(op, 'loud').melee, true, 'it fights in close, whatever their Shooting');
+  assert.equal(effectiveStat(op, 'closeCombat', {}).value, plain + 1);
+  assert.equal(GEAR.nunchaku.slot, 'weapon');
+  for (const pool of Object.values(LOOT.pool)) assert.ok(!('nunchaku' in pool), 'not in the loot pools');
+  op.gear.bag.push({ item: { uid: 'p1', type: 'pistol', tier: 'standard' }, at: [2, 0] });
+  assert.ok(!weaponOf(op).close, 'a gun in the bag still comes first');
+});

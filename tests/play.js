@@ -1,6 +1,7 @@
 // Shared helpers for tests: an automated "player" that plays missions and weeks.
 
 import { pickLeaders } from '../src/core/lead.js';
+import { leadTakes, autoStep } from '../src/core/autorun.js';
 import { createNewGame, chooseFounders } from '../src/core/state.js';
 import { hire, canHire } from '../src/core/recruits.js';
 import { primaryStat } from '../src/core/development.js';
@@ -81,6 +82,10 @@ export function playMission(state, policy) {
       s = M.runBattle(s);
     } else if (type === 'stop' || type === 'clue') {
       s = M.followStops(s); // a multi-map job's stops (core/multimap.js)
+    } else if (policy.leads && leadTakes(s)) {
+      // A job on "call me when it looks risky" whose inside leader takes the call (core/autorun.js leadTakes): the game's own step, so
+      // the leader decides by their Judgement as in play (scripts/lib/stat-usage.mjs's 'leads' policy, 2026-12-02).
+      s = autoStep(s, { force: true });
     } else {
       const choices = M.describeCrisis(s).choices.filter((c) => c.available);
       s = M.chooseOption(s, policy.crisis(choices, guard).id);
