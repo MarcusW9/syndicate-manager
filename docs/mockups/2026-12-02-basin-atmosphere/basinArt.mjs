@@ -20,9 +20,10 @@ const f = (n) => n.toFixed(1);
 const rect = (x, y, w, h, fill, extra = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}" ${extra}/>`;
 const poly = (pts, fill, extra = '') => `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${fill}" ${extra}/>`;
 
-let cache = null;
-export function basinScene() {
-  if (cache) return cache;
+const cache = {};
+/** The Basin on race night; variant picks the Old Stand's shape (A, B or C) while the mockup compares them. */
+export function basinScene(variant = 'A') {
+  if (cache[variant]) return cache[variant];
   const r = seeded(1891);
   const pick = (a) => a[Math.floor(r() * a.length)];
   const lt = (c, t = 0.4, l = LIGHT) => mix(c, l, t);
@@ -143,51 +144,94 @@ export function basinScene() {
 
   // --- the far side: the Old Stand (left, the biggest thing on the course) and the odds board (right) ----------
   // Scale: a punter over there is about 9 px tall (a head about 1.1 px across); a horse on the near straight about 17 px
-  // to the withers; a punter on our terrace about 22 px.
-  { const x0 = 6; const x1 = 392; const roof = 136; const deck = 184;
-    s += rect(x0, roof, x1 - x0, FAR - roof, '#1a1412');
-    // the upper deck: the old family boxes, partitioned, each with its lamp; some dark, some full
-    // Heads as repeating tiles (one pattern for the cheap rows, two for the boxes), not a shape per head: the stand
-    // held over a thousand circles before (owner, 2026-12-02: the cost pass).
-    const tile = (id, w, h, rows, across, dy, cols, bodies) => { let t = ''; for (let row = 0; row < rows; row++) for (let k = 0; k < across; k++) { if (r() < 0.12) continue; const cx = (k + 0.5) * (w / across) + (row % 2) * (w / across / 2) + (r() - 0.5) * 0.6; const cy = 1.4 + row * dy; t += `<circle cx="${f(cx % w)}" cy="${f(cy)}" r="1.15" fill="${pick(cols)}" />`; if (bodies) t += rect((cx % w) - 0.8, cy + 1, 1.6, 3.2, pick(bodies)); } return `<pattern id="${p}-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${t}</pattern>`; };
-    extraDefs += (tile('terr', 34, 14.4, 4, 10, 3.6, ['#3a2a24', '#2a2026', '#463026', '#1f1a1c', '#33261f']) + tile('boxa', 12.8, 21, 3, 4, 7, ['#4a3226', '#3a2a24', '#5a3c2a'], ['#2a1d1a', '#33241e', '#1f1a1c']) + tile('boxb', 12.8, 21, 3, 4, 7, ['#4a3226', '#3a2a24', '#5a3c2a'], ['#2a1d1a', '#33241e', '#1f1a1c']));
-    let boxes = '';
-    for (let bx = x0 + 4; bx < x1 - 16; bx += 15) {
-      const on = r() < 0.75;
-      boxes += rect(bx, 146, 14, deck - 148, on ? '#2a1d16' : '#140f0d') + rect(bx + 14, 146, 1, deck - 148, '#0e0a09');
-      if (on) { boxes += `<ellipse cx="${bx + 7}" cy="152" rx="9" ry="7" fill="${spill(SODIUM)}" /><circle cx="${bx + 7}" cy="149" r="0.7" fill="#ffe2b8" ${bloom} />`;
-        boxes += rect(bx + 0.4, 157.4, 13.4, 21, `url(#${p}-box${r() < 0.5 ? 'a' : 'b'})`, `opacity="${r() < 0.3 ? 0.55 : 1}"`);
-        if (r() < 0.3) boxes += `<circle cx="${f(bx + 4 + r() * 6)}" cy="${f(162 + r() * 10)}" r="0.55" fill="${pick([CYAN, '#ffd9a0'])}" opacity="0.9" />`; }
+  // to the withers. The stand comes in three shapes to compare (owner, 2026-12-02: "not as flat and boxy"):
+  // A Victorian bays (gables, iron fretwork, a clock tower with a cupola), B Sweep (one curved iron canopy, the front
+  // bowed to the course, raked end walls), C Stepped (three tiers stepping back under barrel vaults, domed end towers).
+  const x0 = 6; const x1 = 392; const mx = 200; const SPAN = x1 - x0; const sinx = (x) => Math.sin(Math.PI * Math.min(1, Math.max(0, (x - x0) / SPAN)));
+  const STAND = {
+    A: { top: (x) => (x < 46 || x > 352 ? 160 : 146), deck: () => 188 },
+    B: { top: (x) => 152 - 24 * sinx(x), deck: (x) => 186 + 7 * sinx(x) },
+    C: { top: (x) => (x > 104 && x < 296 ? 130 : x > 30 && x < 370 ? 162 : 192), deck: () => 196 },
+  }[variant];
+  const curve = (fn, a = x0, b = x1, dy = 0) => { let d = ''; for (let x = a; x <= b + 0.01; x += 2) d += `${d ? 'L' : 'M'}${f(x)} ${f(fn(x) + dy)}`; return d; };
+  const body = `${curve(STAND.top)}L${x1} ${FAR}L${x0} ${FAR}Z`; const lower = `${curve(STAND.deck, x0, x1, 2)}L${x1} ${FAR}L${x0} ${FAR}Z`;
+  extraDefs += `<clipPath id="${p}-sb"><path d="${body}" /></clipPath><clipPath id="${p}-sl"><path d="${lower}" /></clipPath>`;
+  { const tile = (id, w, h, rows, across, dy, cols, bodies) => { let t = ''; for (let row = 0; row < rows; row++) for (let k = 0; k < across; k++) { if (r() < 0.12) continue; const cx = (k + 0.5) * (w / across) + (row % 2) * (w / across / 2) + (r() - 0.5) * 0.6; const cy = 1.4 + row * dy; t += `<circle cx="${f(cx % w)}" cy="${f(cy)}" r="1.15" fill="${pick(cols)}" />`; if (bodies) t += rect((cx % w) - 0.8, cy + 1, 1.6, 3.2, pick(bodies)); } return `<pattern id="${p}-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${t}</pattern>`; };
+    // Heads as repeating tiles (the cheap rows, two kinds of box), not a shape per head (the cost pass).
+    extraDefs += tile('terr', 34, 14.4, 4, 10, 3.6, ['#3a2a24', '#2a2026', '#463026', '#1f1a1c', '#33261f']) + tile('boxa', 12.8, 21, 3, 4, 7, ['#4a3226', '#3a2a24', '#5a3c2a'], ['#2a1d1a', '#33241e', '#1f1a1c']) + tile('boxb', 12.8, 21, 3, 4, 7, ['#4a3226', '#3a2a24', '#5a3c2a'], ['#2a1d1a', '#33241e', '#1f1a1c']); }
+  { let o = `<path d="${body}" fill="#1a1412" />`;
+    // the boxes: one column every 15 px from under the roof down to the deck, each with its lamp; some dark, some full
+    for (let bx = x0 + 3; bx < x1 - 14; bx += 15) {
+      const t = STAND.top(bx + 7) + (variant === 'A' ? 10 : 8); const b = STAND.deck(bx + 7) - 2; if (b - t < 10) continue; const on = r() < 0.75;
+      o += rect(bx, t, 14, b - t, on ? '#2a1d16' : '#140f0d') + rect(bx + 14, t, 1, b - t, '#0e0a09');
+      if (variant === 'A') o += `<path d="M${bx} ${t + 6}Q${bx + 7} ${t - 3} ${bx + 14} ${t + 6}V${t}H${bx}Z" fill="#1a1412" />`; // arched box fronts
+      if (variant === 'C' && t < 150) o += rect(bx, 160, 14, 2.4, '#2e2420'); // the gallery floor across the tall boxes
+      if (on) { o += `<ellipse cx="${bx + 7}" cy="${f(t + 6)}" rx="9" ry="7" fill="${spill(SODIUM)}" /><circle cx="${bx + 7}" cy="${f(t + 3)}" r="0.7" fill="#ffe2b8" ${bloom} />`;
+        o += rect(bx + 0.4, b - 21.6, 13.4, 21, `url(#${p}-box${r() < 0.5 ? 'a' : 'b'})`, `opacity="${r() < 0.3 ? 0.55 : 1}"`);
+        if (t < 150 && variant === 'C') o += rect(bx + 0.4, 140, 13.4, 19, `url(#${p}-boxa)`, 'opacity="0.8"');
+        if (r() < 0.3) o += `<circle cx="${f(bx + 4 + r() * 6)}" cy="${f(b - 14 + r() * 10)}" r="0.55" fill="${pick([CYAN, '#ffd9a0'])}" opacity="0.9" />`; }
+      o += rect(bx + 6, b - 3, 3, 2, '#c9a24a', 'opacity="0.55"'); // brass box numbers
     }
-    s += boxes + rect(x0, deck - 2, x1 - x0, 3, '#2e2420') + rect(x0, deck - 2, x1 - x0, 0.7, lt('#2e2420', 0.55)) + rect(x0, deck + 1, x1 - x0, 0.6, SODIUM, `opacity="0.55" ${bloom}`);
-    for (let bx = x0 + 4; bx < x1 - 16; bx += 15) s += rect(bx + 6, deck - 5, 3, 2, '#c9a24a', 'opacity="0.55"'); // brass box numbers
-    // the lower terrace: the cheap rows packed under the deck, in its shadow, a few lamps
-    const heads = rect(x0, deck + 5.4, x1 - x0, 40, `url(#${p}-terr)`);
-    s += rect(x0, deck + 2, x1 - x0, FAR - deck - 2, '#120d0c') + heads;
-    for (let i = 0; i < 22; i++) s += `<circle cx="${f(x0 + 4 + r() * (x1 - x0 - 8))}" cy="${f(deck + 7 + Math.floor(r() * 9) * 3.6)}" r="0.55" fill="${pick([LIGHT, '#ffd9a0', CYAN])}" opacity="0.85" />`;
-    for (let x = x0 + 26; x < x1; x += 52) s += `<ellipse cx="${x}" cy="${deck + 12}" rx="22" ry="9" fill="${spill(SODIUM)}" /><circle cx="${x}" cy="${deck + 5}" r="0.9" fill="#ffe2b8" ${bloom} />`;
-    // cast-iron columns up through both tiers to the roof
-    for (let cx0 = x0 + 34; cx0 < x1; cx0 += 60) s += rect(cx0, roof + 4, 1.8, FAR - roof - 4, '#2e2420') + rect(cx0 + 1.2, roof + 4, 0.6, FAR - roof - 4, lt('#2e2420', 0.5));
-    // the roof: a deep iron fascia catching the masts' light, a pediment in the middle with the clock and 1891
-    s += rect(x0 - 4, roof - 6, x1 - x0 + 8, 12, '#2a221e') + rect(x0 - 4, roof - 6, x1 - x0 + 8, 1.4, lt('#2a221e', 0.6)) + rect(x0 - 4, roof + 5, x1 - x0 + 8, 1, '#0e0a09');
-    { let dent = ''; for (let x = x0; x < x1; x += 4) dent += `M${x} ${roof + 1}h2`; s += `<path d="${dent}" stroke="${lt('#2a221e', 0.3)}" stroke-width="2.4" opacity="0.6" />`; }
-    const mx = 200; s += poly([[mx - 40, roof - 6], [mx, roof - 26], [mx + 40, roof - 6]], '#2a221e') + `<path d="M${mx - 40} ${roof - 6}L${mx} ${roof - 26}L${mx + 40} ${roof - 6}" stroke="${lt('#2a221e', 0.6)}" stroke-width="0.9" fill="none" />`;
-    s += `<circle cx="${mx}" cy="${roof - 13}" r="5" fill="#e9dfc6" /><circle cx="${mx}" cy="${roof - 13}" r="7" fill="${spill(SODIUM)}" /><path d="M${mx} ${roof - 13}V${roof - 16.5}M${mx} ${roof - 13}L${mx + 2.4} ${roof - 12}" stroke="#14100e" stroke-width="0.6" />`;
-    s += stencil(mx, roof + 3.2, 'THE OLD STAND · 1891', '#e9e2cf', 5, 'middle', 'opacity="0.7"');
-    for (const [i, px] of [40, 100, 300, 360].entries()) s += `<path d="M${px} ${roof - 6}V${roof - 18}" stroke="#4a4038" stroke-width="0.7" />` + poly([[px, roof - 18], [px + 9, roof - 15.6], [px, roof - 13.2]], ['#d42a48', '#f2d541', CYAN, VIOLET][i]);
-    // a stair tower at the open end
+    // the deck rail and the cheap rows below it, following the deck's line
+    o += `<path d="${curve(STAND.deck)}" stroke="#2e2420" stroke-width="3" fill="none" /><path d="${curve(STAND.deck, x0, x1, -1.2)}" stroke="${lt('#2e2420', 0.55)}" stroke-width="0.7" fill="none" />`;
+    o += `<g clip-path="url(#${p}-sl)">${rect(x0, 180, SPAN, FAR - 180, '#120d0c')}${rect(x0, 180, SPAN, FAR - 180, `url(#${p}-terr)`)}`;
+    for (let i = 0; i < 22; i++) o += `<circle cx="${f(x0 + 4 + r() * (SPAN - 8))}" cy="${f(198 + Math.floor(r() * 9) * 3.6)}" r="0.55" fill="${pick([LIGHT, '#ffd9a0', CYAN])}" opacity="0.85" />`;
+    for (let x = x0 + 26; x < x1; x += 52) o += `<ellipse cx="${x}" cy="${f(STAND.deck(x) + 12)}" rx="22" ry="9" fill="${spill(SODIUM)}" /><circle cx="${x}" cy="${f(STAND.deck(x) + 5)}" r="0.9" fill="#ffe2b8" ${bloom} />`;
+    o += '</g>';
+    // cast-iron columns from the roof to the ground
+    for (let cx0 = x0 + 34; cx0 < x1; cx0 += 60) { const t = STAND.top(cx0); o += rect(cx0, t + 4, 1.8, FAR - t - 4, '#2e2420') + rect(cx0 + 1.2, t + 4, 0.6, FAR - t - 4, lt('#2e2420', 0.5)); }
+    s += `<g clip-path="url(#${p}-sb)">${o}</g>`; }
+  // --- the roof, by shape ---
+  const IRON = '#2a221e'; const EDGE = lt(IRON, 0.6); const flag = (px, py, i) => `<path d="M${f(px)} ${f(py)}V${f(py - 12)}" stroke="#4a4038" stroke-width="0.7" />` + poly([[px, py - 12], [px + 9, py - 9.6], [px, py - 7.2]], ['#d42a48', '#f2d541', CYAN, VIOLET][i % 4]);
+  const clock = (cx, cy, rr = 5) => `<circle cx="${cx}" cy="${cy}" r="${rr + 2}" fill="${spill(SODIUM)}" /><circle cx="${cx}" cy="${cy}" r="${rr}" fill="#e9dfc6" /><path d="M${cx} ${cy}V${cy - rr * 0.7}M${cx} ${cy}L${cx + rr * 0.5} ${cy + rr * 0.2}" stroke="#14100e" stroke-width="0.6" /><circle cx="${cx}" cy="${cy}" r="${rr + 0.6}" fill="none" stroke="${LIGHT}" stroke-width="0.6" ${glow} />`;
+  let neonRoof = '';
+  if (variant === 'A') {
+    // a gable over every bay, iron fretwork scalloped under the eaves, round vents lit, a clock tower with a cupola
+    const bays = [[x0 - 4, 50, 160], [46, 51, 146], [97, 51, 146], [148, 34, 146], [252, 50, 146], [302, 50, 146], [352, 44, 160]];
+    for (const [bx, bw, by] of bays) {
+      const peak = by - bw * 0.36;
+      s += poly([[bx, by + 4], [bx, by], [bx + bw / 2, peak], [bx + bw, by], [bx + bw, by + 4]], IRON) + `<path d="M${bx} ${by}L${f(bx + bw / 2)} ${f(peak)}L${bx + bw} ${by}" stroke="${EDGE}" stroke-width="0.9" fill="none" />`;
+      s += `<circle cx="${f(bx + bw / 2)}" cy="${f(by - bw * 0.14)}" r="2.2" fill="#ffd9a0" opacity="0.7" /><circle cx="${f(bx + bw / 2)}" cy="${f(by - bw * 0.14)}" r="2.2" fill="none" stroke="#14100e" stroke-width="0.5" />`;
+      let sc = ''; for (let x = bx; x < bx + bw - 1; x += 4) sc += `M${x} ${by + 4}a2 2 0 0 0 4 0`; s += `<path d="${sc}" stroke="${IRON}" stroke-width="1.2" fill="none" />`;
+      neonRoof += `M${bx} ${by}L${f(bx + bw / 2)} ${f(peak)}L${bx + bw} ${by}`;
+      s += flag(bx + bw / 2, peak, bx | 0);
+    }
+    // the clock tower: a shaft, the clock, an open lantern, a cupola and a finial
+    s += rect(mx - 15, 108, 30, 40, IRON) + rect(mx + 11, 108, 4, 40, lt(IRON, 0.35)) + rect(mx - 17, 106, 34, 3, EDGE) + clock(mx, 124, 6);
+    s += rect(mx - 10, 92, 20, 14, '#1a1412') + rect(mx - 10, 92, 3, 14, IRON) + rect(mx - 1.5, 92, 3, 14, IRON) + rect(mx + 7, 92, 3, 14, IRON) + rect(mx - 6.5, 94, 4.4, 10, '#ffd9a0', 'opacity="0.55"') + rect(mx + 2.1, 94, 4.4, 10, '#ffd9a0', 'opacity="0.55"');
+    s += `<path d="M${mx - 12} 92Q${mx - 12} 76 ${mx} 72Q${mx + 12} 76 ${mx + 12} 92Z" fill="${IRON}" /><path d="M${mx + 2} 73Q${mx + 12} 76 ${mx + 12} 92H${mx + 8}Q${mx + 8} 78 ${mx + 2} 73Z" fill="${EDGE}" opacity="0.6" />` + rect(mx - 0.4, 62, 0.8, 10, '#4a4038') + flag(mx, 62, 0);
+    neonRoof += `M${mx - 12} 92Q${mx - 12} 76 ${mx} 72Q${mx + 12} 76 ${mx + 12} 92`;
+    s += stencil(mx, 150.4, 'THE OLD STAND · 1891', '#e9e2cf', 4.4, 'middle', 'opacity="0.75"');
+  } else if (variant === 'B') {
+    // one great canopy: its leading edge sweeping up in the middle, the roof's top surface seen running back, raking ties
+    const T = STAND.top;
+    s += `<path d="${curve((x) => T(x) - 16 - 6 * sinx(x))}L${x1 + 4} ${f(T(x1))}${curve(T, x0, x1).replace('M', 'L').split('L').reverse().filter(Boolean).map((q) => 'L' + q).join('')}Z" fill="#221b18" />`;
+    s += `<path d="${curve(T, x0, x1, -4)}" stroke="${IRON}" stroke-width="8" fill="none" /><path d="${curve(T, x0, x1, -8)}" stroke="${EDGE}" stroke-width="1" fill="none" />`;
+    let ties = ''; for (let x = x0 + 34; x < x1; x += 60) ties += `M${x + 1} ${f(T(x) - 4)}L${x + 14} ${f(T(x) - 18 - 6 * sinx(x))}`; s += `<path d="${ties}" stroke="${IRON}" stroke-width="1.4" />`;
+    for (const [i, px] of [60, 130, 270, 340].entries()) s += flag(px, T(px) - 18 - 6 * sinx(px), i);
+    // the raked end walls: the stand's section, stepping down towards the course
+    for (const [ex, dir] of [[x0, 1], [x1, -1]]) { const t = T(ex); s += poly([[ex, t - 8], [ex + dir * 14, t + 8], [ex + dir * 14, FAR], [ex, FAR]], '#2a201b') + `<path d="M${ex} ${f(t - 8)}L${ex + dir * 14} ${f(t + 8)}" stroke="${EDGE}" stroke-width="0.8" />`; let st = ''; for (let y = t + 12; y < FAR - 4; y += 5) st += `M${ex} ${f(y)}h${dir * 14}`; s += `<path d="${st}" stroke="#14100e" stroke-width="0.6" opacity="0.7" />`; }
+    s += clock(mx, T(mx) + 7, 5) + rect(mx - 0.4, T(mx) - 2, 0.8, 4, IRON);
+    s += stencil(mx, T(mx) - 2.2, 'THE OLD STAND · 1891', '#e9e2cf', 4.4, 'middle', 'opacity="0.8"');
+    neonRoof += curve(T, x0, x1, -8);
+  } else {
+    // three tiers, each roofed with a ribbed barrel vault; domed towers where the middle tier ends; the clock up top
+    const vault = (a, b, y, h) => { let o = `<path d="M${a} ${y}Q${(a + b) / 2} ${y - h * 2} ${b} ${y}Z" fill="${IRON}" /><path d="M${a} ${y}Q${(a + b) / 2} ${y - h * 2} ${b} ${y}" stroke="${EDGE}" stroke-width="0.9" fill="none" />`; let rib = ''; for (let x = a + 10; x < b; x += 10) { const t = (x - a) / (b - a); const yy = y - h * 4 * t * (1 - t); rib += `M${x} ${f(y)}V${f(yy + 0.6)}`; } return o + `<path d="${rib}" stroke="#14100e" stroke-width="0.6" opacity="0.6" />` + rect(a - 2, y - 1, b - a + 4, 3, EDGE, 'opacity="0.5"'); };
+    s += vault(x0 - 4, 32, 192, 6) + vault(368, x1 + 2, 192, 6) + vault(30, 106, 162, 10) + vault(294, 370, 162, 10) + vault(104, 296, 130, 14);
+    neonRoof += `M30 162Q68 142 106 162M294 162Q332 142 370 162M104 130Q200 102 296 130`;
+    for (const tx of [30, 370]) s += rect(tx - 8, 140, 16, 52, '#2a201b') + rect(tx + 5, 140, 3, 52, lt('#2a201b', 0.35)) + `<path d="M${tx - 9} 140Q${tx - 9} 126 ${tx} 123Q${tx + 9} 126 ${tx + 9} 140Z" fill="${IRON}" /><path d="M${tx + 2} 123.6Q${tx + 9} 126 ${tx + 9} 140H${tx + 6}Q${tx + 6} 128 ${tx + 2} 123.6Z" fill="${EDGE}" opacity="0.6" />` + rect(tx - 3, 150, 6, 9, '#ffd9a0', 'opacity="0.45"') + flag(tx, 123, tx);
+    s += clock(mx, 112, 6) + flag(150, 120, 1) + flag(250, 120, 3);
+    s += stencil(mx, 135.4, 'THE OLD STAND · 1891', '#e9e2cf', 4.4, 'middle', 'opacity="0.75"');
+  }
+  // the stand's neon, added in the 2040s and never taken down: amber along the roof's line, pink under the eaves, cyan on the boxes' rail
+  s += `<path d="${neonRoof}" stroke="${LIGHT}" stroke-width="0.8" fill="none" ${bloom} />`;
+  s += `<path d="${curve(STAND.top, x0, x1, variant === 'A' ? 5.4 : 1.4)}" stroke="${PINK}" stroke-width="0.9" fill="none" opacity="0.85" ${bloom} />`;
+  s += `<path d="${curve(STAND.deck, x0, x1, -0.6)}" stroke="${CYAN}" stroke-width="0.7" fill="none" opacity="0.8" ${bloom} />`;
+  { const roof = 136; // the stair tower at the open end, its sign, and one of yours on the landing
     s += rect(x1, roof - 2, 16, FAR - roof + 2, '#221a16') + rect(x1 + 14.6, roof - 2, 1.4, FAR - roof + 2, lt('#221a16', 0.5)); for (let y = roof + 8; y < FAR - 6; y += 12) s += rect(x1 + 5, y, 6, 5, '#ffd9a0', 'opacity="0.35"');
-    // one of yours on the stair landing, hood up, rifle across the back, the only one looking this way
+    s += `<ellipse cx="${x1 + 8}" cy="${roof + 30}" rx="14" ry="26" fill="${spill(CYAN)}" />` + rect(x1 + 3, roof + 10, 10, 38, '#0c0a0c') + `<rect x="${x1 + 3.5}" y="${roof + 10.5}" width="9" height="37" fill="none" stroke="${CYAN}" stroke-width="0.7" ${bloom} />` + neon(x1 + 8, roof + 23, '馬', CYAN, 8.5) + neon(x1 + 8, roof + 35, '場', CYAN, 8.5);
     s += rect(x1 + 1, FAR - 15, 15, 1.2, '#3a2e28') + `<ellipse cx="${x1 + 8}" cy="${FAR - 23}" rx="7" ry="5" fill="${spill(CYAN)}" />`;
-    s += `<g transform="translate(${x1 + 8} ${FAR - 15}) scale(0.15)">${poly([[-12, 0], [-13, -50], [-8, -60], [8, -60], [13, -50], [12, 0]], '#2a2622')}${poly([[6, -60], [13, -50], [12, 0], [8, 0], [9, -50]], lt('#2a2622', 0.5))}<path d="M-7 -60Q-9 -74 0 -75Q9 -74 8 -60Z" fill="${dk('#2a2622', 0.15)}" /><path d="M3 -74Q9 -72 8 -60L5 -60Q7 -70 3 -74Z" fill="${lt('#2a2622', 0.6)}" /><path d="M-5 -66Q0 -63 5 -66" stroke="${CYAN}" stroke-width="3" ${glow} /><path d="M-14 -34L16 -66" stroke="#2b3038" stroke-width="4" stroke-linecap="round" /></g>`;
-  }
-  { // the Old Stand's neon, added in the 2040s and never taken down
-    const x0 = 6; const x1 = 392; const roof = 136; const deck = 184; const mx = 200;
-    s += rect(x0, roof + 6.4, x1 - x0, 0.9, PINK, `opacity="0.85" ${bloom}`) + rect(x0, roof + 7, x1 - x0, 8, PINK, `opacity="0.07" ${haze}`);
-    s += rect(x0, deck - 2.6, x1 - x0, 0.7, CYAN, `opacity="0.8" ${bloom}`);
-    s += `<path d="M${mx - 40} ${roof - 6}L${mx} ${roof - 26}L${mx + 40} ${roof - 6}" stroke="${LIGHT}" stroke-width="0.8" fill="none" ${bloom} /><circle cx="${mx}" cy="${roof - 13}" r="5.6" fill="none" stroke="${LIGHT}" stroke-width="0.6" ${glow} />`;
-    s += `<ellipse cx="${x1 + 8}" cy="${roof + 30}" rx="14" ry="26" fill="${spill(CYAN)}" />` + rect(x1 + 3, roof + 10, 10, 38, '#0c0a0c') + `<rect x="${x1 + 3.5}" y="${roof + 10.5}" width="9" height="37" fill="none" stroke="${CYAN}" stroke-width="0.7" ${bloom} />` + neon(x1 + 8, roof + 23, '馬', CYAN, 8.5) + neon(x1 + 8, roof + 35, '場', CYAN, 8.5) + neon(x1 + 8, roof + 46, '·', CYAN, 6);
-  }
+    s += `<g transform="translate(${x1 + 8} ${FAR - 15}) scale(0.15)">${poly([[-12, 0], [-13, -50], [-8, -60], [8, -60], [13, -50], [12, 0]], '#2a2622')}${poly([[6, -60], [13, -50], [12, 0], [8, 0], [9, -50]], lt('#2a2622', 0.5))}<path d="M-7 -60Q-9 -74 0 -75Q9 -74 8 -60Z" fill="${dk('#2a2622', 0.15)}" /><path d="M3 -74Q9 -72 8 -60L5 -60Q7 -70 3 -74Z" fill="${lt('#2a2622', 0.6)}" /><path d="M-5 -66Q0 -63 5 -66" stroke="${CYAN}" stroke-width="3" ${glow} /><path d="M-14 -34L16 -66" stroke="#2b3038" stroke-width="4" stroke-linecap="round" /></g>`; }
   { // the odds board on its own lattice frame, back across the course
     const bx = 530; const by = 150; const bw = 104; const bh = 44;
     s += `<ellipse cx="${bx + bw / 2}" cy="${by + bh / 2}" rx="80" ry="40" fill="${spill(PINK)}" />`;
@@ -200,6 +244,26 @@ export function basinScene() {
     s += neon(bx + bw / 2, by - 5, '燈籠馬場', PINK, 11);
   }
   // the hoarding and the far rail
+  // --- viewing pods: hired glass cabins hovering over the course on two ring rotors, light beams down -----------
+  // (owner's reference, 2026-12-02.) Each holds a few people at the glass; the rings glow, a strip under the cabin.
+  const pod = (x, y, k, ring, beamTo) => {
+    let o = '';
+    // beams straight down from the cabin's underside, faint, fading
+    // (no filter: a filter on a perfectly vertical line has no area to draw in, so the glow is a wide faint stroke)
+    for (const bx of [-9, -3, 3, 9]) { const c = bx % 2 ? VIOLET : CYAN; o += `<path d="M${f(x + bx * k)} ${f(y + 8 * k)}V${beamTo}" stroke="${c}" stroke-width="${f(2.4 * k)}" opacity="0.12" /><path d="M${f(x + bx * k)} ${f(y + 8 * k)}V${beamTo}" stroke="${mix(c, '#ffffff', 0.3)}" stroke-width="${f(0.5 * k)}" opacity="0.6" />`; }
+    o += `<ellipse cx="${f(x)}" cy="${f(y + 2 * k)}" rx="${f(46 * k)}" ry="${f(16 * k)}" fill="${spill(ring)}" />`;
+    o += `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">`;
+    // arms out to the rotors, the two rings seen a little from below
+    o += `<path d="M-12 -2L-26 -6M12 -2L26 -6" stroke="#14121a" stroke-width="2.4" />`;
+    for (const rx of [-30, 30]) o += `<ellipse cx="${rx}" cy="-6" rx="14" ry="3.4" fill="${ring}" opacity="0.12" /><ellipse cx="${rx}" cy="-6" rx="14" ry="3.4" fill="none" stroke="${mix(ring, '#ffffff', 0.3)}" stroke-width="1.1" ${bloom} /><circle cx="${rx}" cy="-6" r="1.6" fill="#ffffff" opacity="0.9" ${glow} />`;
+    // the cabin: a dark rounded shell, the glass front lit cold from inside, people at the window, a strip underneath
+    o += `<path d="M-14 6Q-16 -8 -6 -10H8Q16 -10 15 4Q14 8 8 8H-8Q-14 8 -14 6Z" fill="#141219" />`;
+    o += `<path d="M-11 4Q-12 -6 -4 -7H6Q11 -7 11 2Q11 5 7 5H-7Q-11 5 -11 4Z" fill="#3a8a9a" opacity="0.55" /><path d="M-11 4Q-12 -6 -4 -7H6Q11 -7 11 2" fill="none" stroke="${CYAN}" stroke-width="0.4" opacity="0.8" />`;
+    for (const hx of [-6, -1.5, 4]) o += `<circle cx="${hx}" cy="-1.6" r="1.4" fill="#0b1418" />` + rect(hx - 1.3, -0.4, 2.6, 5, '#0b1418');
+    o += `<path d="M-6 -9H8" stroke="#ffffff" stroke-width="0.4" opacity="0.4" />` + rect(-10, 7, 20, 0.8, ring, `${bloom}`) + `<circle cx="13" cy="-4" r="0.6" fill="${RED}" ${glow} />`;
+    return o + '</g>';
+  };
+  s += pod(492, 118, 1, PINK, FAR - 10) + pod(140, 78, 0.55, VIOLET, 140) + pod(630, 64, 0.42, PINK, 150);
   // the hoarding: a run of lit LED panels, each its own colour, bright text, a hot line along the top
   s += rect(0, FAR - 10, W, 10, '#0c0a0b'); let words = '';
   for (const [hx, hw, txt, c] of [[0, 180, 'LANTERN BAY RACING ASSOCIATION', LIGHT], [182, 120, '燈籠馬場 · 1891', PINK], [304, 150, 'TOTE · WIN · PLACE · QUINELLA', CYAN], [456, 130, '金龍酒家 · 夜宵', RED], [588, 132, 'HANG YUEN SYSTEMS', VIOLET]]) {
@@ -282,6 +346,6 @@ export function basinScene() {
   s += rect(VX, VY, VW, VH, LIGHT, 'opacity="0.08" style="mix-blend-mode:soft-light"');
   s += rect(VX, VY, VW, VH, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(VX, VY, VW, VH, `url(#${p}-vig)`);
   s = s.replace('</defs>', `${extraDefs}</defs>`);
-  cache = `<svg viewBox="${VX} ${VY} ${VW} ${VH}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, one of yours on the Old Stand's stair landing" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
-  return cache;
+  cache[variant] = `<svg viewBox="${VX} ${VY} ${VW} ${VH}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, one of yours on the Old Stand's stair landing" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  return cache[variant];
 }

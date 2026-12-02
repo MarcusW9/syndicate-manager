@@ -7,6 +7,22 @@ The owner asked to bring the Basin's picture in line with Glass Heights after it
 - `compare.png`: Glass Heights now, the Basin now, the Basin mockup.
 - `basin-race-night.png`: the mockup at 1440 wide. `basin-race-night-390.png`: at phone width (3x).
 
+## Round 7 (owner, same day): viewing pods, the Old Stand's shape
+
+- Viewing pods (owner's reference picture): glass cabins with a few people at the window, two glowing ring rotors,
+  a light strip underneath and beams straight down, three of them at different distances over the course. The beams
+  draw their glow as a wide faint stroke: an SVG filter on a perfectly vertical line has no area and erases it.
+- The Old Stand in three shapes to choose from, `basinScene('A' | 'B' | 'C')`; `stands-compare.png` shows the stand
+  alone, `stand-A.png`, `stand-B.png`, `stand-C.png` the whole picture with each:
+  - **A, Victorian bays**: a gable over every bay with a lit round vent, iron fretwork scalloped under the eaves,
+    arched box fronts, the end bays stepping down, a clock tower with an open lantern, a cupola and a flag.
+  - **B, Sweep**: one great iron canopy rising in the middle, its top running back, raking ties to the columns; the
+    boxes' front bowed towards the course; raked end walls showing the stand's section; the clock hung under it.
+  - **C, Stepped and vaulted**: three tiers stepping back, each under a ribbed barrel vault, domed towers where the
+    middle tier ends, the clock on top.
+  The stand is now built from its roofline and its deck line, so a shape is two small functions plus its roof.
+- Cost: unchanged (the pods are cheap; the measured times wobble).
+
 ## Round 6 (owner, same day): closer, no front crowd
 
 - The scene is still drawn on 720 x 360 but framed on a 600 x 300 window (the same 2:1 shape) that ends just under
