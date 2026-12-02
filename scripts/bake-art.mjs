@@ -1,0 +1,61 @@
+// Bakes the district pictures to images (DESIGN.md, 2026-12-02: "set it up"; planned since 2026-11-29). Each picture is
+// drawn once here, in Chromium with the game's fonts, and saved as WebP at two widths, so the game shows a small image
+// instead of painting thousands of SVG shapes every time a screen opens (Night Market: about 300 ms to paint on a slow
+// phone, about 45 ms to show baked).
+//
+//   node scripts/bake-art.mjs            writes src/ui/art/baked/<key>-860.webp, <key>-1600.webp and <key>.json (the alt text)
+//
+// The output is not committed (.gitignore): CI and the deploy run this before `vite build`, so the images always match
+// the code. Without it (a plain `npm run build`, `npm run dev`, the tests) the game draws the SVG as before
+// (ui/districtArt.js picks whichever it has). Needs Playwright's Chromium and a CJK font (the workflows install both).
+
+import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { districtArt } from '../src/ui/districtArt.js';
+import { MAP_DISTRICTS } from '../src/ui/citymap.js';
+
+const repo = resolve(new URL('..', import.meta.url).pathname);
+const out = join(repo, 'src', 'ui', 'art', 'baked');
+const WIDTHS = [860, 1600];
+const QUALITY = 0.86;
+
+mkdirSync(out, { recursive: true });
+const font = (w) => join(repo, 'node_modules', '@fontsource', 'rajdhani', 'files', `rajdhani-latin-${w}-normal.woff2`);
+const faces = [500, 600, 700].filter((w) => existsSync(font(w))).map((w) => `@font-face{font-family:Rajdhani;font-weight:${w};src:url(file://${font(w)}) format('woff2')}`).join('');
+const css = `${faces}body{margin:0;background:#0d1016}svg{display:block;width:100%;height:auto}.da-stencil{font:700 6.5px Rajdhani,sans-serif;letter-spacing:.12em;fill:#e9e2cf;opacity:.85}.da-neon{font-family:'Noto Sans CJK TC','Noto Sans TC','WenQuanYi Zen Hei',sans-serif;font-weight:700}`;
+
+const browser = await chromium.launch();
+let baked = 0;
+try {
+  for (const key of MAP_DISTRICTS) {
+    const svg = districtArt(key);
+    if (!svg) continue;
+    const alt = (svg.match(/aria-label="([^"]*)"/) || [])[1] || '';
+    for (const w of WIDTHS) {
+      const page = await browser.newPage({ viewport: { width: w, height: 100 } });
+      const html = join(tmpdir(), `bake-${key}-${w}.html`);
+      writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><div id="art">${svg}</div></body></html>`);
+      await page.goto(`file://${html}`);
+      await page.evaluate(() => document.fonts.ready);
+      const png = await (await page.$('#art')).screenshot({ type: 'png' });
+      // PNG to WebP in the page (Chromium encodes WebP from a canvas), so the build needs no image library
+      const webp = await page.evaluate(async ({ b64, q }) => {
+        const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        return c.toDataURL('image/webp', q).split(',')[1];
+      }, { b64: png.toString('base64'), q: QUALITY });
+      writeFileSync(join(out, `${key}-${w}.webp`), Buffer.from(webp, 'base64'));
+      await page.close();
+    }
+    writeFileSync(join(out, `${key}.json`), JSON.stringify({ alt }));
+    baked++;
+    const kb = WIDTHS.map((w) => `${Math.round(readFileSync(join(out, `${key}-${w}.webp`)).length / 1024)} KB`).join(', ');
+    console.log(`${key}: ${kb}`);
+  }
+} finally {
+  await browser.close();
+}
+console.log(`${baked} pictures baked to ${out}`);

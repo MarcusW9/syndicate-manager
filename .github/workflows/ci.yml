@@ -44,9 +44,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - name: Install Chromium for Playwright
+      - name: Install Chromium for Playwright (the bake and the smoke test; --with-deps brings a CJK font)
         run: npx playwright install --with-deps chromium
+      - name: Bake the district pictures to images (scripts/bake-art.mjs)
+        run: npm run bake
+      - run: npm run build
       - name: The built game loads with no errors
         run: npm run smoke
       - uses: actions/upload-artifact@v7
