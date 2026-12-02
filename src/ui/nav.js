@@ -49,6 +49,17 @@ export const tabOf = (screen) => (screen === 'lore' ? 'city' : screen);
 // Tong › Halls (Open a hall) and its message stays in the inbox until the hall is opened (core/inbox.js isActionable).
 const NEEDS_THE_PLAYER = new Set(['raid-warning']);
 /**
+ * A raid warning waits on the player until it is read or a plan is set (owner, 2026-12-02: "stuck reviewing decisions I
+ * can move on"; it held the main button until the raid was over, plan set or not). The plan is optional: with none,
+ * whoever is home holds, and Advance warns about it (app.js raidUnplanned).
+ */
+function raidWarningWaiting(state, m) {
+  if (!isActionable(state, m)) return false;
+  const raid = (state.raids ?? []).find((r) => r.id === m.payload?.raidId);
+  return !m.read && !raid?.plan && !raid?.answer;
+}
+const waitsOnPlayer = (state, m) => NEEDS_THE_PLAYER.has(m.kind) && raidWarningWaiting(state, m);
+/**
  * Today's badge (layout rule 8): what is waiting on the player, each event once. A message counts if it is
  * unread, or if something still has to be answered (a decision, a call-in, a raid at the door, a raid
  * warning). A hall offer counts while unread. Calls and raids are inbox messages, so an unread call is one count, not two.
@@ -60,7 +71,7 @@ export function attentionCount(state) {
 
 /** One message that counts toward Today's badge: unread, or read but still waiting on an answer. Today's filter uses the same test. */
 export function needsYou(state, m) {
-  const waiting = m.resolved === false || (m.blocking && !m.resolved) || (NEEDS_THE_PLAYER.has(m.kind) && isActionable(state, m));
+  const waiting = m.resolved === false || (m.blocking && !m.resolved) || waitsOnPlayer(state, m);
   return !m.read || waiting;
 }
 
@@ -78,7 +89,7 @@ export function isDecision(state, m) {
 
 /** A message that still has to be answered: a choice, a call-in, a raid warning, a hall offer (not a report to read). */
 export function needsAnswer(state, m) {
-  return m.resolved === false || (m.blocking && !m.resolved) || (NEEDS_THE_PLAYER.has(m.kind) && isActionable(state, m))
+  return m.resolved === false || (m.blocking && !m.resolved) || waitsOnPlayer(state, m)
     || (m.kind === 'hall-offer' && !m.read && isActionable(state, m)); // a hall offer until read (2026-11-28)
 }
 
