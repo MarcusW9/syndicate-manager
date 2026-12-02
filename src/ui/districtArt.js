@@ -7,6 +7,7 @@ import { mix } from './art.js';
 import { heightsScene } from './heightsArt.js';
 import { basinScene } from './basinArt.js';
 import { docksScene } from './docksArt.js';
+import { oldTownScene } from './oldTownArt.js';
 
 const W = 720;
 const H = 300;
@@ -106,88 +107,6 @@ function kit(light, seed) {
   return { r, lt, dk, sign, hsign, person, figure, rain, sky, windows, mahjong };
 }
 
-// --- Old Town · Brass Anchor sodium ----------------------------------------------------------
-// Alley 4 at 3am: tenements stacked up the hillside, laundry and air-con boxes, the caged
-// balconies; Auntie Fung's herbal tea shop with its warm doorway and a cup of bitter tea on the
-// step for the blackout's ghosts; the Red Incense Shrine of To Dei Gung; the mahjong parlour
-// upstairs; the rusted iron stairwell of Tenement Block 9; joss paper burning in a bin.
-let oldTownCache = null;
-export function oldTownScene() {
-  if (oldTownCache) return oldTownCache;
-  const LIGHT = '#f2d541';
-  const { r, lt, dk, sign, hsign, person, rain, sky, windows, mahjong } = kit(LIGHT, 4);
-  const STREET = 232;
-  let s = sky('ot', 0.32);
-  // The hill behind, with the tenements climbing it in rows, each further row darker.
-  s += poly([[0, 70], [120, 52], [260, 64], [420, 40], [560, 58], [720, 46], [720, 200], [0, 200]], mix(BG, SHADOW, 0.4));
-  for (const [base, t, hmin] of [[118, 0.55, 30], [150, 0.45, 34], [182, 0.32, 40]]) {
-    let x = -8;
-    while (x < W) {
-      const w = 22 + r() * 22; const h = hmin + r() * 30; const c = dk('#2a2e38', t);
-      s += rect(x, base - h, w, h + 40, c) + rect(x + w - 1.6, base - h, 1.6, h + 40, lt(c, 0.25)) + windows(x, base - h, w, h + 30, [LIGHT, '#f7efc8'], 0.22);
-      x += w + 1;
-    }
-  }
-  // The street row: five tenements, with Block 9 and its iron stairwell on the right.
-  const blocks = [[0, 96], [118, 120], [230, 88], [336, 132], [478, 104], [586, 136]];
-  for (let i = 0; i < blocks.length; i++) {
-    const [x, w] = blocks[i];
-    const top = 28 + r() * 40;
-    const c = ['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c'][i];
-    s += rect(x, top, w, STREET - top, c) + rect(x + w - 3, top, 3, STREET - top, lt(c, 0.45)) + rect(x, top, w, 2, lt(c, 0.3));
-    // Window bays with caged balconies, air-con boxes and the odd drying pole.
-    for (let wy = top + 10; wy < STREET - 44; wy += 20) {
-      for (let wx = x + 6; wx < x + w - 18; wx += 20) {
-        const on = r() < 0.45;
-        s += rect(wx, wy, 13, 11, on ? mix(LIGHT, '#c9772f', r() * 0.6) : '#14171d', on ? 'opacity="0.85"' : '');
-        if (r() < 0.5) s += `<rect x="${wx - 1}" y="${wy - 1}" width="15" height="13" fill="none" stroke="${dk('#5a606c', 0.2)}" stroke-width="0.7" /><path d="M${wx + 2} ${wy - 1}v13M${wx + 6} ${wy - 1}v13M${wx + 10} ${wy - 1}v13" stroke="${dk('#5a606c', 0.3)}" stroke-width="0.5" />`;
-        if (r() < 0.35) s += rect(wx + 14, wy + 6, 6, 5, '#4a4f5a') + rect(wx + 19, wy + 6, 1, 5, lt('#4a4f5a', 0.5));
-        if (r() < 0.25) {
-          s += `<path d="M${wx + 13} ${wy + 2}h16" stroke="#5a606c" stroke-width="0.6" />`;
-          for (let k = 0; k < 3; k++) s += rect(wx + 15 + k * 4.5, wy + 2.5, 3.5, 5 + r() * 3, ['#8a3a3a', '#3a5a7a', '#c9c2b0', '#5a7a4a'][Math.floor(r() * 4)], 'opacity="0.9"');
-        }
-      }
-    }
-  }
-  // Block 9's rusted iron stairwell zigzagging up its right-hand side.
-  const sx = 700; const rust = '#6b3a24';
-  for (let y = 60, k = 0; y < STREET - 10; y += 22, k++) {
-    const a = k % 2 ? sx - 26 : sx; const b = k % 2 ? sx : sx - 26;
-    s += `<path d="M${a} ${y} L${b} ${y + 22}" stroke="${rust}" stroke-width="2.4" /><path d="M${a + 1} ${y} L${b + 1} ${y + 22}" stroke="${lt(rust, 0.5)}" stroke-width="0.7" />`;
-    s += rect(Math.min(a, b) - 3, y + 21, 32, 2, rust) + rect(Math.min(a, b) - 3, y + 21, 32, 0.7, lt(rust, 0.5));
-  }
-  s += `<path d="M676 56V${STREET}M704 56V${STREET}" stroke="${dk(rust, 0.2)}" stroke-width="1.2" />`;
-  s += hsign(612, 44, '九座', LIGHT, 7);
-  // Neon down the facades: herbal tea, bone-setter, pawnshop, the mahjong parlour.
-  s += sign(110, 64, '涼茶', LIGHT) + sign(226, 52, '跌打', '#ff5fae') + sign(330, 70, '押', '#ff3d5f', 11) + sign(470, 58, '冰室', '#3de8d8') + sign(580, 76, '麻雀', '#5dff9b');
-  // The mahjong parlour upstairs: green table light and players' shadows behind the glass.
-  s += mahjong(372, 132);
-  s += hsign(372, 116, '麻雀館', '#5dff9b', 6.5);
-  // Auntie Fung's tea shop on the street: a lit doorway, jars on the shelves, her sign.
-  s += rect(120, 186, 96, STREET - 186, '#1b120a') + rect(126, 192, 84, STREET - 192, mix('#f2b544', '#7a4a1a', 0.4), 'opacity="0.9"');
-  for (let i = 0; i < 6; i++) s += rect(132 + i * 13, 198, 8, 10, ['#8a5a2a', '#5a3a1a', '#a06a2a'][i % 3]) + rect(132 + i * 13, 212, 8, 10, ['#5a3a1a', '#a06a2a', '#8a5a2a'][i % 3]);
-  s += poly([[112, 184], [224, 184], [218, 192], [118, 192]], '#7a1f22') + poly([[200, 184], [224, 184], [218, 192], [196, 192]], lt('#7a1f22', 0.4));
-  s += hsign(132, 168, '芬記涼茶', LIGHT, 8);
-  s += rect(150, STREET - 3, 6, 3, '#e9e2cf') + rect(151, STREET - 5, 4, 2, '#7a4a1a'); // the cup of bitter tea on the step, for the ghosts
-  // The Red Incense Shrine of To Dei Gung: a red altar box on the pavement, incense smoke.
-  s += `<circle cx="278" cy="${STREET - 14}" r="22" fill="#ff3d5f" opacity="0.12" />` + rect(266, STREET - 24, 24, 24, '#7a1f22') + rect(285, STREET - 24, 5, 24, lt('#7a1f22', 0.4)) + rect(270, STREET - 20, 14, 11, '#ff3d5f', 'opacity="0.7"');
-  s += `<text x="277" y="${STREET - 11.5}" class="da-neon" fill="#ffe2a8" font-size="6" text-anchor="middle">土地</text>`;
-  for (const x of [272, 278, 284]) s += rect(x, STREET - 31, 0.7, 7, '#c9a46a') + `<circle cx="${x + 0.35}" cy="${STREET - 31}" r="0.8" fill="#ff9a3d" />`;
-  s += `<path d="M278 ${STREET - 32} Q272 ${STREET - 50} 282 ${STREET - 64} Q290 ${STREET - 78} 280 ${STREET - 92}" stroke="#c9d3e0" stroke-width="3" fill="none" opacity="0.08" />`;
-  // The street: wet concrete, the steps of the alley climbing off to the right.
-  s += rect(0, STREET, W, H - STREET, '#121418') + rect(0, STREET, W, 2, lt('#121418', 0.3));
-  for (let i = 0; i < 6; i++) s += rect(600 - i * 0 + i * 20, STREET + 40 - i * 8, 140, 8, i % 2 ? '#1a1d23' : '#16191e') + rect(600 + i * 20, STREET + 40 - i * 8, 140, 1, lt('#1a1d23', 0.3));
-  for (const [x, w, col] of [[110, 40, LIGHT], [226, 20, '#ff5fae'], [330, 26, '#ff3d5f'], [470, 22, '#3de8d8'], [170, 60, '#f2b544']]) for (let k = 0; k < 4; k++) s += rect(x - w / 2 + (r() - 0.5) * 6, STREET + 12 + k * 9, w * (1 - k * 0.2), 1, col, `opacity="${(0.32 - k * 0.07).toFixed(2)}"`);
-  // Joss paper burning in a metal bin: the fire, sparks, a figure feeding it.
-  s += `<circle cx="372" cy="${STREET + 2}" r="30" fill="url(#ot-fire)" />` + rect(360, STREET - 14, 24, 18, '#2b2f36') + rect(380, STREET - 14, 4, 18, lt('#2b2f36', 0.4));
-  s += `<path d="M362 ${STREET - 14} Q366 ${STREET - 30} 371 ${STREET - 20} Q374 ${STREET - 36} 378 ${STREET - 22} Q382 ${STREET - 28} 382 ${STREET - 14} Z" fill="#ff9a3d" /><path d="M366 ${STREET - 14} Q370 ${STREET - 24} 373 ${STREET - 17} Q376 ${STREET - 26} 379 ${STREET - 14} Z" fill="#ffe2a8" />`;
-  for (let i = 0; i < 10; i++) s += rect(360 + r() * 28, STREET - 40 - r() * 40, 1.2, 1.2, '#ff9a3d', `opacity="${(0.4 + r() * 0.5).toFixed(2)}"`);
-  s += person(420, STREET + 46);
-  s += `<rect x="0" y="120" width="${W}" height="90" fill="url(#ot-mist)" />` + rain(110, 0.12);
-  oldTownCache = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="Old Town at night: tenements up the hill, Auntie Fung's tea shop, the shrine, joss paper burning, one of your crew in the street">${s}</svg>`;
-  return oldTownCache;
-}
-
 // --- The Night Market · Silver Fan violet ------------------------------------------------------
 // Glow street: signs crowding over the lane, holo-ads flickering, the Neon Dragon dai pai dong's
 // wok fire and steam, Madam Rao's Silk & Credit Emporium with saris hung in the light, the
@@ -261,6 +180,9 @@ export function nightMarketScene() {
 
 // --- Glass Heights · Veridian-Apex cyan: its own module since the atmosphere pass (2026-11-29) ------------------
 export { heightsScene } from './heightsArt.js';
+
+// --- Old Town · Brass Anchor sodium: its own module since the atmosphere pass (2026-12-02) -----------------------
+export { oldTownScene } from './oldTownArt.js';
 
 // --- The Docks · Red Lantern red: its own module since the atmosphere pass (2026-12-02) ---------------------------
 export { docksScene } from './docksArt.js';

@@ -18,7 +18,10 @@ const FIRE = '#ff9a3d'; const WARM = '#ffd9a0'; const HAZE = '#5a4630';
 const STREET = 272;
 // The view (owner, 2026-12-02: "zoom a bit out so we don't need to see the people as closely"): the scene is drawn in
 // the old 720 x 360 coordinates and framed on a wider 900 x 450 window (still 2:1), so everything is a fifth smaller.
-const X0 = -90; const Y0 = -70; const VW = 900; const VH = 450; const X1 = X0 + VW; const Y1 = Y0 + VH;
+// Round 10 ("a more multilayered view and less street level"): a higher view from a rooftop across the lane, framed on
+// 1000 x 500 from (-150, -170): the blocks rise out of the top, a monorail and footbridges cross in layers, and our
+// own roof's parapet runs along the bottom, so the lane is a strip far below.
+const X0 = -150; const Y0 = -170; const VW = 1000; const VH = 500; const X1 = X0 + VW; const Y1 = Y0 + VH;
 
 function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const f = (n) => n.toFixed(1);
@@ -44,6 +47,7 @@ export function oldTownScene() {
     <linearGradient id="${p}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LIGHT}" stop-opacity="0.06" /><stop offset="0.5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity="0.4" /></linearGradient>
     <linearGradient id="${p}-door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${WARM}" stop-opacity="0.3" /><stop offset="1" stop-color="${WARM}" stop-opacity="0" /></linearGradient>
     ${[['y', LIGHT], ['r', RED], ['c', CYAN], ['p', PINK], ['g', GREEN], ['f', FIRE], ['w', WARM], ['v', VIOLET]].map(([k, c]) => `<radialGradient id="${p}-sp${k}"><stop offset="0" stop-color="${c}" stop-opacity="0.32" /><stop offset="0.45" stop-color="${c}" stop-opacity="0.09" /><stop offset="1" stop-color="${c}" stop-opacity="0" /></radialGradient>`).join('')}
+    <linearGradient id="${p}-railglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${PINK}" stop-opacity="0.16" /><stop offset="1" stop-color="${PINK}" stop-opacity="0" /></linearGradient>
     <pattern id="${p}-scan" width="4" height="2" patternUnits="userSpaceOnUse"><rect width="4" height="0.7" fill="#bff" opacity="0.18" /></pattern>
     <filter id="${p}-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
     <filter id="${p}-bloom" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="a" /><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="a" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
@@ -100,11 +104,11 @@ export function oldTownScene() {
   s += hillRow(112, 0, 34) + fogBand(84, 50, 0.2) + hillRow(138, 1, 40) + fogBand(112, 50, 0.16) + hillRow(166, 2, 48) + fogBand(150, 50, 0.14);
 
   // --- the street row: six tenements, Block 9 and its iron stairwell on the right ---------------------------------
-  const blocks = [[0, 96], [118, 120], [230, 88], [336, 132], [478, 104], [586, 136], [-98, 96], [724, 92]];
+  const blocks = [[0, 96], [118, 120], [230, 88], [336, 132], [478, 104], [586, 136], [-98, 96], [724, 92], [-196, 96], [818, 96]];
   const tops = [];
   for (let i = 0; i < blocks.length; i++) {
-    const [x, w] = blocks[i]; const top = [-96, 18, -84, 40, -100, 6, -20, -60][i] + r() * 10; tops.push(top);
-    const c = dk(['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c', '#33302e', '#30343a'][i], 0.35);
+    const [x, w] = blocks[i]; const top = [-260, -60, -230, -30, -250, -80, -140, -190, -110, -220][i] + r() * 10; tops.push(top);
+    const c = dk(['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c', '#33302e', '#30343a', '#38322e', '#2e3238'][i], 0.35);
     s += rect(x, top, w, STREET - top, c) + rect(x, top, w, STREET - top, `url(#${p}-shade)`) + rect(x, top, w * 0.3, STREET - top, `url(#${p}-side)`);
     s += rect(x + w - 3, top, 3, STREET - top, lt(c, 0.45)) + rect(x, top, w, 2, lt(c, 0.3)) + rect(x - 1, top - 2, w + 2, 2, dk(c, 0.3));
     // the roof: water tanks, an aerial, a rooftop shed
@@ -159,14 +163,14 @@ export function oldTownScene() {
 
   // --- Block 9's rusted iron stairwell zigzagging up its right-hand side, a bulb on every other landing -----------
   { const sx = 700; const rust = '#6b3a24'; let o = '';
-    for (let y = 12, k = 0; y < STREET - 10; y += 22, k++) {
+    for (let y = Math.max(tops[5] + 12, Y0 - 10), k = 0; y < STREET - 10; y += 22, k++) {
       const a = k % 2 ? sx - 26 : sx; const b = k % 2 ? sx : sx - 26;
       o += `<path d="M${a} ${y}L${b} ${y + 22}" stroke="${rust}" stroke-width="2.4" /><path d="M${a + 1} ${y}L${b + 1} ${y + 22}" stroke="${lt(rust, 0.5)}" stroke-width="0.7" />`;
       let tr = ''; for (let t = 0.15; t < 1; t += 0.17) tr += `M${f(a + (b - a) * t - 2)} ${f(y + 22 * t)}h4`; o += `<path d="${tr}" stroke="${rust}" stroke-width="0.8" />`;
       o += rect(Math.min(a, b) - 3, y + 21, 32, 2, rust) + rect(Math.min(a, b) - 3, y + 21, 32, 0.7, lt(rust, 0.5)) + `<path d="M${Math.min(a, b) - 3} ${y + 21}V${y + 13}H${Math.min(a, b) + 29}V${y + 21}" stroke="${dk(rust, 0.2)}" stroke-width="0.6" fill="none" />`;
       if (k % 2 === 0) o += `<ellipse cx="${Math.min(a, b) + 13}" cy="${y + 18}" rx="14" ry="9" fill="${spill(WARM)}" /><circle cx="${Math.min(a, b) + 13}" cy="${y + 15}" r="1" fill="#fff0c8" ${bloom} />`;
     }
-    o += `<path d="M676 8V${STREET}M704 8V${STREET}" stroke="${dk(rust, 0.2)}" stroke-width="1.2" />`;
+    o += `<path d="M676 ${f(Math.max(tops[5], Y0 - 10))}V${STREET}M704 ${f(Math.max(tops[5], Y0 - 10))}V${STREET}" stroke="${dk(rust, 0.2)}" stroke-width="1.2" />`;
     s += o; }
 
   // --- the neon down the facades: herbal tea, bone-setter, pawnshop, ice café, mahjong; Block 9's number --------
@@ -206,7 +210,7 @@ export function oldTownScene() {
     for (const [a, b, y, sag, n] of [[-90, 330, 176, 18, 11], [330, 810, 190, 16, 12], [-20, 640, 232, 10, 15]]) {
       lines += `M${a} ${y}Q${(a + b) / 2} ${y + sag * 2} ${b} ${y}`;
       for (let i = 1; i < n; i++) { const t = i / n; const x = a + (b - a) * t; const ly = y + sag * 4 * t * (1 - t);
-        lan += `<ellipse cx="${f(x)}" cy="${f(ly + 6)}" rx="9" ry="8" fill="${spill(RED)}" />` + `<rect x="${f(x - 3)}" y="${f(ly + 2)}" width="6" height="7.4" rx="2.6" fill="#e02a4c" ${glow} /><rect x="${f(x - 1.6)}" y="${f(ly + 2.6)}" width="3.2" height="6.2" rx="1.4" fill="#ff8a9a" opacity="0.75" />` + rect(x - 1.6, ly + 1.4, 3.2, 0.9, '#1a1416') + rect(x - 1.6, ly + 9.2, 3.2, 0.9, '#1a1416'); }
+        lan += `<ellipse cx="${f(x)}" cy="${f(ly + 6)}" rx="9" ry="8" fill="${spill(RED)}" />` + `<rect x="${f(x - 3)}" y="${f(ly + 2)}" width="6" height="7.4" rx="2.6" fill="#e02a4c" /><rect x="${f(x - 1.6)}" y="${f(ly + 2.6)}" width="3.2" height="6.2" rx="1.4" fill="#ff8a9a" opacity="0.75" />` + rect(x - 1.6, ly + 1.4, 3.2, 0.9, '#1a1416') + rect(x - 1.6, ly + 9.2, 3.2, 0.9, '#1a1416'); }
     }
     s += `<path d="${lines}" stroke="#1a1a1e" stroke-width="0.6" fill="none" />` + lan;
   }
@@ -232,7 +236,7 @@ export function oldTownScene() {
     s += rect(x0 + 6, top + 22.4, 84, 1.2, '#3a2410') + rect(x0 + 6, top + 36.4, 84, 1.2, '#3a2410');
     s += rect(x0 + 60, top + 38, 16, 8, '#5a3a1a') + `<path d="M${x0 + 62} ${top + 38}Q${x0 + 68} ${top + 30} ${x0 + 64} ${top + 24}Q${x0 + 60} ${top + 18} ${x0 + 66} ${top + 12}" stroke="#fff4dc" stroke-width="2.4" fill="none" opacity="0.22" ${soft} />`; // the urn and its steam
     // her shape at the counter
-    s += human({ x: x0 + 30, y: STREET - 4, k: 0.72, coat: '#3a2a3a', skin: '#c08a68', hair: '#9a948e', bun: true, apron: '#6a4a3a', arms: 'folded', legs: false }) + rect(x0 + 6, STREET - 8, 84, 8, '#3a2410') + rect(x0 + 6, STREET - 8, 84, 1, lt('#3a2410', 0.5));
+    s += human({ x: x0 + 30, y: STREET - 4, k: 0.72, coat: '#3a2a3a', skin: '#c08a68', hair: '#9a948e', bun: true, apron: '#6a4a3a', arms: 'folded', legs: false }) + rect(x0 + 6, STREET - 17, 84, 17, '#3a2410') + rect(x0 + 6, STREET - 17, 84, 1.4, lt('#3a2410', 0.5)) + `<path d="M${x0 + 6} ${STREET - 11}h84M${x0 + 34} ${STREET - 17}v17M${x0 + 62} ${STREET - 17}v17" stroke="#24160a" stroke-width="0.8" />` + rect(x0 + 44, STREET - 20, 8, 3, '#c9a46a') + rect(x0 + 56, STREET - 19, 5, 2, '#e9e2cf');
     s += poly([[x0 - 8, top - 2], [x0 + 104, top - 2], [x0 + 98, top + 6], [x0 - 2, top + 6]], '#7a1f22') + poly([[x0 + 80, top - 2], [x0 + 104, top - 2], [x0 + 98, top + 6], [x0 + 76, top + 6]], lt('#7a1f22', 0.4));
     let fringe = ''; for (let fx = x0 - 2; fx < x0 + 98; fx += 4) fringe += `M${fx} ${top + 6}v2`; s += `<path d="${fringe}" stroke="#c9a46a" stroke-width="0.8" />`;
     s += `<path d="M${x0 - 2} ${top + 8.6}H${x0 + 98}" stroke="${PINK}" stroke-width="3" opacity="0.2" /><path d="M${x0 - 2} ${top + 8.6}H${x0 + 98}" stroke="${mix(PINK, '#fff', 0.4)}" stroke-width="0.6" />`;
@@ -262,7 +266,7 @@ export function oldTownScene() {
   // the ice café on the ground floor of the mahjong block, open all night: a lit window, two at a table
   { const x = 398; const y = STREET - 32; const w = 64; const h = 26;
     s += `<ellipse cx="${x + w / 2}" cy="${y + h}" rx="50" ry="16" fill="${spill(CYAN)}" />` + rect(x - 2, y - 2, w + 4, h + 4, '#101214') + rect(x, y, w, h, '#e9e2c0', 'opacity="0.75"') + rect(x, y, w, h, `url(#${p}-door)`);
-    s += human({ x: x + 16, y: y + h + 2, k: 0.66, coat: '#2a3a4a', skin: '#b07a58', arms: 'folded', legs: false, light: CYAN }) + human({ x: x + 42, y: y + h + 2, k: 0.66, coat: '#4a2a2a', skin: '#8a5a3c', hair: '#2a1a14', arms: 'folded', legs: false }) + rect(x + 2, y + h - 9, w - 4, 2, '#5a3a2a');
+    s += human({ x: x + 16, y: y + h + 2, k: 0.66, coat: '#2a3a4a', skin: '#b07a58', arms: 'folded', legs: false, light: CYAN }) + human({ x: x + 42, y: y + h + 2, k: 0.66, coat: '#4a2a2a', skin: '#8a5a3c', hair: '#2a1a14', arms: 'folded', legs: false }) + rect(x + 2, y + h - 9, w - 4, 9, '#3a2a20') + rect(x + 2, y + h - 9, w - 4, 1.4, '#7a5a3a') + `<path d="M${x + 8} ${y + h - 7.6}V${y + h}M${x + w - 8} ${y + h - 7.6}V${y + h}" stroke="#24180f" stroke-width="1.2" />`;
     s += rect(x + 26, y + h - 11, 3, 2, '#fff4dc') + `<path d="M${x + 27.5} ${y + h - 12}q-1 -3 0 -6" stroke="#fff" stroke-width="0.5" fill="none" opacity="0.4" />` + `<path d="M${x + w / 2} ${y}V${y + h}" stroke="#101214" stroke-width="1.4" />` + rect(x, y + 1, w, 0.8, CYAN, `opacity="0.7" ${glow}`);
     street.push([x + w / 2, WARM, w * 0.7, 0.3]); }
   // a corner store under Block 9: shelves, a fridge's cold light, its sign
@@ -289,6 +293,73 @@ export function oldTownScene() {
     s += `<path d="${j}" stroke="#050506" stroke-width="0.7" opacity="0.55" />`;
     s += rect(X0, STREET + 3, VW, 3, '#0c0c0e') + rect(X0, STREET + 5.4, VW, 0.6, lt('#17171a', 0.25)); } // the gutter along the shopfronts
   s += rect(40, STREET + 30, 26, 3, '#0a0a0c') + `<path d="M42 ${STREET + 31.5}h22" stroke="#2a2b30" stroke-width="0.5" stroke-dasharray="1 1" />`; // a drain grate
+
+  // --- the layers above the lane (round 10): the monorail on its girder, footbridges between the blocks with people on
+  // them, lit strips under each deck (canon: rusted overhead monorails, footbridges that never quite reach the top) -----
+  { // the viaduct: a rusted girder on columns carrying the tram line
+    const my = -24; let o = '';
+    for (const cx of [-120, 110, 320, 560, 790]) o += rect(cx, my + 8, 6, 60, '#1e1a1c') + rect(cx + 4.6, my + 8, 1.4, 60, lt('#1e1a1c', 0.4)) + poly([[cx - 10, my + 8], [cx + 16, my + 8], [cx + 6, my + 20], [cx, my + 20]], '#1e1a1c');
+    o += rect(X0, my, VW, 8, '#2a2224') + rect(X0, my, VW, 1, lt('#2a2224', 0.5)) + rect(X0, my + 8, VW, 2, '#14100f');
+    let rivets = ''; for (let x = X0; x < X1; x += 12) rivets += `M${x} ${my + 2}v5`; o += `<path d="${rivets}" stroke="#14100f" stroke-width="0.6" />`;
+    // (owner: "a bit cyberpunky, the rail and some neon pattern on it") the rail lit: a cyan strip along the girder's top,
+    // a pink one under it, violet LED markers in a run, rings of light round each column, a glow falling on the facades
+    o += `<rect x="${X0}" y="${my + 10}" width="${VW}" height="30" fill="url(#${p}-railglow)" />`;
+    o += `<path d="M${X0} ${my + 0.6}H${X1}" stroke="${CYAN}" stroke-width="3.4" opacity="0.2" /><path d="M${X0} ${my + 0.6}H${X1}" stroke="${mix(CYAN, '#fff', 0.45)}" stroke-width="0.8" />`;
+    o += `<path d="M${X0} ${my + 9.6}H${X1}" stroke="${PINK}" stroke-width="3" opacity="0.22" /><path d="M${X0} ${my + 9.6}H${X1}" stroke="${mix(PINK, '#fff', 0.4)}" stroke-width="0.6" />`;
+    let led = ''; for (let x = X0 + 4; x < X1; x += 12) led += `M${x} ${my + 3.4}h4v1.4h-4Z`; o += `<path d="${led}" fill="${VIOLET}" opacity="0.8" ${glow} />`;
+    for (const cx of [-120, 110, 320, 560, 790]) o += `<path d="M${cx - 1} ${my + 30}h8M${cx - 1} ${my + 50}h8" stroke="${CYAN}" stroke-width="3" opacity="0.25" /><path d="M${cx - 1} ${my + 30}h8M${cx - 1} ${my + 50}h8" stroke="${mix(CYAN, '#fff', 0.4)}" stroke-width="0.7" />`;
+    // (owner, 2026-12-02: "a Hong Kong tram on top instead of the train"; canon: the city's electric trams) a double-decker
+    // tram on the viaduct: boxy, two decks of windows with passengers, a full advertising wrap, folding doors at the ends,
+    // its route box on the roof, the trolley pole up to the overhead wire, running left with its headlight on
+    { const tx = 400; const tw = 150; const th = 60; const bot = my; const top = bot - th; const ad = '#d8342a';
+      // the overhead wire on its poles
+      o += `<path d="M${X0} ${top - 26}H${X1}" stroke="#2a2a30" stroke-width="0.7" />`; for (const cx of [-120, 110, 320, 560, 790]) o += rect(cx + 2, top - 30, 1.6, my - top + 30, '#1e1a1c') + rect(cx - 6, top - 28, 16, 1.2, '#1e1a1c');
+      o += `<ellipse cx="${tx + tw / 2}" cy="${bot - th / 2}" rx="${tw * 0.9}" ry="${th}" fill="${spill(WARM)}" />`;
+      // the body: the advertising wrap, red, the top deck's window band, the bottom deck's windows and doors
+      o += `<path d="M${tx} ${bot}V${top + 6}Q${tx} ${top} ${tx + 6} ${top}H${tx + tw - 6}Q${tx + tw} ${top} ${tx + tw} ${top + 6}V${bot}Z" fill="${ad}" />` + rect(tx + tw - 8, top + 2, 8, th - 2, lt(ad, 0.3)) + rect(tx, top, tw, 1.4, mix(ad, '#fff', 0.35));
+      o += `<path d="M${tx + 2} ${top + 22}Q${tx + 40} ${top + 4} ${tx + 80} ${top + 18}" stroke="#f2d541" stroke-width="3" fill="none" opacity="0.8" /><path d="M${tx + 2} ${top + 25}Q${tx + 40} ${top + 7} ${tx + 80} ${top + 21}" stroke="#3de8d8" stroke-width="2.4" fill="none" opacity="0.7" /><path d="M${tx + 2} ${top + 28}Q${tx + 40} ${top + 10} ${tx + 80} ${top + 24}" stroke="#b48cff" stroke-width="2.4" fill="none" opacity="0.7" />`; // a rainbow over the ad
+      let up = ''; for (let k = 0; k < 8; k++) up += `M${tx + 6 + k * 17.4} ${top + 5}h14v11h-14Z`;
+      o += rect(tx + 4, top + 3.6, tw - 8, 13.8, '#2a1a18') + `<path d="${up}" fill="#ffe8b0" opacity="0.82" ${glow} />`;
+      // passengers as one silhouette each (head, neck and shoulders in one shape), inside the window, clipped to the glass
+      const bust = (hx, yb, k = 1) => `M${f(hx - 3.2 * k)} ${f(yb)}C${f(hx - 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx - 2 * k)} ${f(yb - 3.4 * k)} ${f(hx - 1 * k)} ${f(yb - 3.6 * k)}L${f(hx - 0.8 * k)} ${f(yb - 4.4 * k)}C${f(hx - 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx - 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx)} ${f(yb - 8.7 * k)}C${f(hx + 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx + 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx + 0.8 * k)} ${f(yb - 4.4 * k)}L${f(hx + 1 * k)} ${f(yb - 3.6 * k)}C${f(hx + 2 * k)} ${f(yb - 3.4 * k)} ${f(hx + 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx + 3.2 * k)} ${f(yb)}Z`;
+      { let pax = ''; for (let k = 0; k < 8; k++) { const wx = tx + 6 + k * 17.4; for (const hx of (r() < 0.4 ? [wx + 7 + (r() - 0.5) * 2] : [wx + 4.2, wx + 10])) pax += bust(hx, top + 16.4); }
+        o += `<clipPath id="${p}-tup"><path d="${up}" /></clipPath><path d="${pax}" fill="#2a2420" clip-path="url(#${p}-tup)" />`; }
+      // the ad's band across the middle: its words, in this city's own business
+      o += rect(tx + 4, top + 20, tw - 8, 12, '#f2e2b8') + `<text x="${tx + tw / 2}" y="${top + 29.4}" class="da-neon" fill="#c0201a" font-size="9" text-anchor="middle">請食雲吞麵 · 24H</text>`;
+      let low = ''; for (let k = 0; k < 4; k++) low += `M${tx + 34 + k * 22} ${top + 36}h18v12h-18Z`;
+      o += `<path d="${low}" fill="#ffe8b0" opacity="0.78" ${glow} />`;
+      { let pax = ''; for (let k = 0; k < 4; k++) { const wx = tx + 34 + k * 22; for (const hx of (r() < 0.35 ? [wx + 9 + (r() - 0.5) * 3] : [wx + 5, wx + 13])) pax += bust(hx, top + 48.4, 1.1); }
+        o += `<clipPath id="${p}-tlow"><path d="${low}" /></clipPath><path d="${pax}" fill="#2a2420" clip-path="url(#${p}-tlow)" />`; }
+      for (const dx of [tx + 8, tx + tw - 24]) o += rect(dx, top + 34, 14, 22, '#3a2a28') + rect(dx + 1, top + 35, 5.6, 20, '#ffe8b0', 'opacity="0.55"') + rect(dx + 7.4, top + 35, 5.6, 20, '#ffe8b0', 'opacity="0.55"');
+            o += rect(tx, bot - 4, tw, 4, '#1a1416') + rect(tx + 20, bot - 2, 30, 3, '#0e0c0e') + rect(tx + tw - 50, bot - 2, 30, 3, '#0e0c0e');
+      // the tram's neon: a cyan tube round its body, a pink line under each deck, a circuit pattern in violet across the
+      // lower panels, a light bar on the roof, and a cyan underglow on the rail
+      const body = `M${tx} ${bot - 1}V${top + 6}Q${tx} ${top} ${tx + 6} ${top}H${tx + tw - 6}Q${tx + tw} ${top} ${tx + tw} ${top + 6}V${bot - 1}`;
+      o += `<path d="${body}" fill="none" stroke="${CYAN}" stroke-width="3" opacity="0.25" /><path d="${body}" fill="none" stroke="${mix(CYAN, '#fff', 0.45)}" stroke-width="0.7" />`;
+      const decks = `M${tx + 2} ${top + 18.6}H${tx + tw - 2}M${tx + 2} ${top + 33.4}H${tx + tw - 2}`;
+      o += `<path d="${decks}" stroke="${PINK}" stroke-width="2.4" opacity="0.3" /><path d="${decks}" stroke="${mix(PINK, '#fff', 0.45)}" stroke-width="0.5" />`;
+      { const y0 = top + 51.6; const y1 = top + 54; const pts = [[tx + 24, y0], [tx + 40, y0], [tx + 44, y1], [tx + 66, y1], [tx + 70, y0], [tx + 88, y0], [tx + 92, y1], [tx + 112, y1], [tx + 116, y0], [tx + 124, y0]];
+        const d = `M${pts.map(([px, py]) => `${f(px)} ${f(py)}`).join('L')}`; let nodes = ''; for (const [px, py] of [pts[0], pts[3], pts[5], pts[7], pts[9]]) nodes += `M${f(px - 1)} ${f(py)}a1 1 0 1 0 2 0a1 1 0 1 0 -2 0`;
+        o += `<path d="${d}" stroke="${VIOLET}" stroke-width="2.2" opacity="0.25" fill="none" /><path d="${d}" stroke="${mix(VIOLET, '#fff', 0.45)}" stroke-width="0.55" fill="none" stroke-linejoin="round" /><path d="${nodes}" fill="${mix(VIOLET, '#fff', 0.6)}" ${glow} />`; }
+      o += rect(tx + 10, top - 2.6, 50, 1.6, PINK, glow) + `<ellipse cx="${tx + tw / 2}" cy="${bot + 1}" rx="${tw * 0.55}" ry="3" fill="${CYAN}" opacity="0.45" ${soft} />`;
+      // the front: the destination box, the headlight, its beam down the line
+      o += rect(tx - 2, top + 4, 4, 10, '#1a1416') + `<text x="${tx + 22}" y="${top - 2}" fill="#ffe8b0" font-size="5" text-anchor="middle" class="da-neon" ${glow}>舊城</text>`;
+      o += `<circle cx="${tx + 1}" cy="${bot - 9}" r="1.6" fill="#fff8e6" ${bloom} /><path d="M${tx} ${bot - 9}L${tx - 90} ${bot - 22}L${tx - 90} ${bot + 2}Z" fill="#fff8e6" opacity="0.07" /><circle cx="${tx + tw - 1}" cy="${bot - 9}" r="1.2" fill="${RED}" ${bloom} />`;
+      // the roof: the route box, lit, and the trolley pole up to the wire with a spark where it runs
+      o += rect(tx + tw - 40, top - 8, 26, 8, '#d8d4cc') + rect(tx + tw - 40, top - 8, 26, 1, '#fff') + `<text x="${tx + tw - 27}" y="${top - 1.8}" fill="#1a1a1e" font-size="6.4" text-anchor="middle" style="font-family: Rajdhani, sans-serif; font-weight: 700">9</text>`;
+      o += `<path d="M${tx + 70} ${top}L${tx + 110} ${top - 26}" stroke="#2a2a30" stroke-width="1.2" /><circle cx="${tx + 110}" cy="${top - 26}" r="1.4" fill="#cfe8ff" ${bloom} />`;
+    }
+    /* the tram's tail light is on its rear */;
+    s += o; }
+  const bridge = (a, b, y, c, walkers) => { let o = `<ellipse cx="${(a + b) / 2}" cy="${y + 6}" rx="${(b - a) * 0.6}" ry="14" fill="${spill(c)}" />`;
+    o += rect(a, y, b - a, 4, '#262426') + rect(a, y, b - a, 0.8, lt('#262426', 0.5)) + `<path d="M${a} ${y + 4.6}H${b}" stroke="${c}" stroke-width="2.6" opacity="0.2" /><path d="M${a} ${y + 4.6}H${b}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.5" />`;
+    for (const [wx, coat, umb] of walkers) { o += human({ x: wx, y, k: 0.62, coat, skin: pick(['#b07a58', '#8a5a3c', '#c08a68']), hair: '#141214' }); if (umb) o += `<g transform="translate(${wx} ${y}) scale(0.62)"><path d="M1 -24L2 -40" stroke="#2a2a2e" stroke-width="0.6" /><path d="M-12 -38Q1 -50 14 -38Z" fill="${umb}" /></g>`; }
+    let rail = ''; for (let x = a + 3; x < b; x += 6) rail += `M${x} ${y}v-7`; o += `<path d="${rail}M${a} ${y - 7}H${b}" stroke="#3a3a40" stroke-width="0.6" />`;
+    return o; };
+  s += bridge(-150, 140, 130, PINK, [[-110, '#2a2a34', '#1a1a20'], [-70, '#4a2a2a', null], [10, '#2a3a3a', null], [60, '#3a2a3a', '#8a2a3a'], [100, '#2a2a30', null]]);
+  s += bridge(420, 850, 96, CYAN, [[460, '#3a3a2a', null], [500, '#2a2a34', '#1a1a20'], [612, '#4a3a30', null], [640, '#2a3a2a', null], [730, '#3a2a3a', '#2a4a6a'], [800, '#2a2a30', null]]);
+  s += bridge(150, 470, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
+
   // --- stalls on the lane: fishballs on the left, roast meat on the right; tarp roofs with neon edges, bulbs, steam ---
   const stall = (x, base, w, name, c, vendor) => {
     let o = `<ellipse cx="${x + w / 2}" cy="${base - 20}" rx="${w * 0.9}" ry="30" fill="${spill(WARM)}" /><ellipse cx="${x + w / 2}" cy="${base + 1}" rx="${w * 0.6}" ry="3" fill="#000" opacity="0.5" />`;
@@ -310,6 +381,7 @@ export function oldTownScene() {
   const drone = (x, y, k, light, extra = '') => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 -1L9 -1" stroke="#2a2c34" stroke-width="1.4" /><ellipse cx="-9" cy="-2" rx="5" ry="0.9" fill="#d8dce6" opacity="0.22" /><ellipse cx="9" cy="-2" rx="5" ry="0.9" fill="#d8dce6" opacity="0.22" /><path d="M-4 -2H4L5 1.6H-5Z" fill="#1a1c22" />${rect(-4, -2, 8, 0.6, lt('#2a2c34', 0.4))}<circle cx="-3" cy="0" r="0.7" fill="${RED}" ${bloom} /><circle cx="3" cy="0" r="0.7" fill="${light}" ${bloom} />${extra}</g>`;
   s += drone(92, 178, 1.2, GREEN, `<path d="M-2 1.6V5M2 1.6V5" stroke="#8a8f9c" stroke-width="0.4" />${rect(-3.4, 5, 6.8, 5, '#8a6a3a')}${rect(-3.4, 7, 6.8, 0.8, '#5a4426')}`);
   s += `<path d="M560 118L520 ${STREET + 30}L600 ${STREET + 30}Z" fill="${CYAN}" opacity="0.06" /><path d="M560 118L540 ${STREET + 28}M560 118L582 ${STREET + 28}" stroke="${CYAN}" stroke-width="0.4" opacity="0.3" />` + drone(560, 114, 1.4, CYAN, `<text x="0" y="-4" fill="${mix(CYAN, '#fff', 0.4)}" font-size="2.6" text-anchor="middle" style="font-family: Rajdhani, sans-serif; font-weight: 700">POLICE</text>`);
+  for (const [dx, dy, dk2, dc] of [[170, -128, 0.7, CYAN], [404, -146, 0.9, PINK], [446, -96, 0.55, VIOLET], [650, -138, 0.75, CYAN], [-70, -158, 0.6, PINK], [262, -156, 0.5, GREEN], [560, -112, 0.5, WARM]]) s += `<path d="M${dx + 8 * dk2} ${dy}h${f(30 * dk2)}" stroke="${dc}" stroke-width="${f(1.4 * dk2)}" opacity="0.25" />` + `<g transform="translate(${dx} ${dy}) scale(${dk2})"><path d="M-9 -1H9" stroke="#2a2c34" stroke-width="1.4" /><ellipse cx="-9" cy="-2" rx="5" ry="0.9" fill="#d8dce6" opacity="0.2" /><ellipse cx="9" cy="-2" rx="5" ry="0.9" fill="#d8dce6" opacity="0.2" /><path d="M-4 -2H4L5 1.6H-5Z" fill="#1a1c22" /><circle cx="-3" cy="0" r="5" fill="${spill(RED)}" /><circle cx="3" cy="0" r="6" fill="${spill(dc)}" /><circle cx="-3" cy="0" r="0.8" fill="#ff9aa8" /><circle cx="3" cy="0" r="0.9" fill="${mix(dc, '#fff', 0.5)}" /></g>`;
   s += drone(236, 142, 0.7, PINK) + drone(648, 212, 0.8, CYAN) + drone(470, 26, 0.6, VIOLET) + drone(160, 70, 0.5, PINK);
 
   // --- traffic in the lane: hover bikes with light trails, a delivery pod gliding by ---------------------------------
@@ -319,7 +391,7 @@ export function oldTownScene() {
     o += `<path d="M-6 -7Q-6 -17 -1 -19L3 -18Q2 -12 2 -8Z" fill="#2a2a34" /><circle cx="0" cy="-21" r="2.8" fill="#14141a" /><path d="M0.6 -22.6h2.4" stroke="${c}" stroke-width="0.9" ${glow} /><path d="M2 -16L9 -9" stroke="#2a2a34" stroke-width="1.8" stroke-linecap="round" />`;
     street.push([x, c, 10, 0.3]);
     return o + '</g>'; };
-  let traffic = bike(176, 330, 1, CYAN) + bike(616, 340, -1, PINK);
+  let traffic = bike(176, STREET + 20, 1, CYAN) + bike(616, STREET + 22, -1, PINK);
   // a crowd on the lane under umbrellas (the reference's busy street at our angle): one scale, nearer a little bigger
   { const walker = (x, y, k, coat, umb, back = false) => { let o = human({ x, y, k, coat, skin: pick(['#b07a58', '#8a5a3c', '#c08a68', '#a06a48']), hair: pick(['#141214', '#2a1a14', '#3a3030']), arms: 'down' });
       if (back) o += `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><ellipse cx="0" cy="-31.6" rx="2.8" ry="3.2" fill="${pick(['#141214', '#2a1a14'])}" /></g>`;
@@ -329,7 +401,7 @@ export function oldTownScene() {
     traffic += walker(470, STREET + 9, 1.02, '#3a2a3a', '#1a1a20', true) + walker(660, STREET + 12, 1.04, '#2a2a30', '#2a4a6a') + walker(686, STREET + 10, 1.02, '#4a2a2a', null);
     traffic += walker(-40, STREET + 14, 1.04, '#2a3a2a', '#1a1a20') + walker(-62, STREET + 10, 1.0, '#3a3030', null, true) + walker(780, STREET + 16, 1.06, '#2a2a34', '#6a2a5a'); }
 
-  { const x = 262; const y = 314; // a delivery pod, a rounded box gliding on its glow, a face on its screen
+  { const x = 262; const y = STREET + 18; // a delivery pod, a rounded box gliding on its glow, a face on its screen
     traffic += `<path d="M${x - 14} ${y - 6}H${x - 60}" stroke="${VIOLET}" stroke-width="2" opacity="0.16" /><ellipse cx="${x}" cy="${y + 2}" rx="12" ry="2" fill="${VIOLET}" opacity="0.35" ${soft} />`;
     traffic += `<rect x="${x - 11}" y="${y - 16}" width="22" height="15" rx="3" fill="#2a2c36" /><rect x="${x + 5}" y="${y - 16}" width="6" height="15" rx="2" fill="${lt('#2a2c36', 0.35)}" />` + rect(x - 8, y - 13, 11, 6, '#0c1018') + `<path d="M${x - 6} ${y - 11}h1.4M${x - 2} ${y - 11}h1.4M${x - 6} ${y - 8.6}q2.2 1.4 4.4 0" stroke="${CYAN}" stroke-width="0.6" fill="none" ${glow} />` + rect(x - 11, y - 3, 22, 1, VIOLET, glow);
     street.push([x, VIOLET, 8, 0.3]); }
@@ -354,8 +426,26 @@ export function oldTownScene() {
     let sp = ''; for (let i = 0; i < 16; i++) sp += `M${f(x + 4 + r() * 20 + (r() - 0.5) * 20)} ${f(y - 16 - r() * 70)}h1.2v1.2h-1.2Z`; s += `<path d="${sp}" fill="${FIRE}" opacity="0.8" ${glow} />`;
     for (let i = 0; i < 5; i++) { const px = x + r() * 30 - 4; const py = y - 30 - r() * 50; s += `<rect x="${f(px)}" y="${f(py)}" width="3" height="2" fill="#c9a46a" opacity="0.55" transform="rotate(${Math.round(r() * 80 - 40)} ${f(px)} ${f(py)})" />`; } }
 
+
+  // --- our own roof, in front (round 10): the parapet along the bottom, the lane far below beyond it; a water tank, air-con
+  // units, the back of a rooftop sign with its glow spilling over, a dish, laundry on a line --------------------------
+  { const py = 298; let o = '';
+    o += `<ellipse cx="350" cy="${py}" rx="520" ry="16" fill="${FIRE}" opacity="0.1" ${haze} />` + rect(X0, py, VW, Y1 - py, '#141316') + rect(X0, py, VW, 1.4, lt('#2a2628', 0.5)) + rect(X0, py + 1.4, VW, 3, '#1e1c1f');
+    let stain = ''; for (let x = X0; x < X1; x += 14 + r() * 20) stain += `M${f(x)} ${py + 5}v${f(4 + r() * 12)}`; o += `<path d="${stain}" stroke="#0a0a0c" stroke-width="2" opacity="0.4" />`;
+    // the water tank on legs, left
+    o += rect(-130, py - 30, 3, 34, '#1c1a1d') + rect(-84, py - 30, 3, 34, '#1c1a1d') + rect(-134, py - 64, 56, 36, '#2a282c') + rect(-90, py - 64, 12, 36, lt('#2a282c', 0.3)) + `<ellipse cx="-106" cy="${py - 64}" rx="28" ry="4" fill="#323035" />` + `<path d="M-134 ${py - 52}h56M-134 ${py - 40}h56" stroke="#1a181c" stroke-width="1" />`;
+    // air-con units, right, a fan in each
+    for (const [ax, ay] of [[640, py - 18], [680, py - 18], [660, py - 36], [720, py - 18]]) o += rect(ax, ay, 36, 20, '#2c2c32') + rect(ax + 32, ay, 4, 20, lt('#2c2c32', 0.4)) + `<circle cx="${ax + 13}" cy="${ay + 10}" r="7" fill="#18181c" /><path d="M${ax + 7} ${ay + 10}h12M${ax + 13} ${ay + 4}v12" stroke="#2c2c32" stroke-width="1" />` + rect(ax + 22, ay + 4, 8, 1, '#3a3a40') + rect(ax + 22, ay + 8, 8, 1, '#3a3a40');
+    // the back of a rooftop sign at the right edge: its scaffold, the pink light spilling round its edges
+    o += `<ellipse cx="820" cy="${py - 40}" rx="60" ry="40" fill="${spill(PINK)}" />` + rect(790, py - 70, 70, 46, '#0e0d10') + `<path d="M790 ${py - 70}h70v46h-70Z" fill="none" stroke="${PINK}" stroke-width="1.2" opacity="0.7" ${glow} />`;
+    let sc = ''; for (const x of [796, 826]) sc += `M${x} ${py - 24}V${py + 4}`; sc += `M796 ${py - 8}L826 ${py - 24}`; o += `<path d="${sc}" stroke="#2a262a" stroke-width="2" />`;
+    // a satellite dish and laundry on a line
+    o += `<path d="M150 ${py}V${py - 18}" stroke="#2a282c" stroke-width="1.6" /><ellipse cx="146" cy="${py - 24}" rx="10" ry="12" fill="#3a383e" transform="rotate(-25 146 ${py - 24})" /><path d="M146 ${py - 24}l10 -4" stroke="#2a282c" stroke-width="0.8" />`;
+    o += `<path d="M-40 ${py - 34}Q40 ${py - 26} 110 ${py - 36}" stroke="#3a3a40" stroke-width="0.6" fill="none" />`; for (const [lx, c] of [[-20, '#8a3a3a'], [0, '#c9c2b0'], [24, '#3a5a7a'], [50, '#5a7a4a'], [78, '#c9c2b0']]) o += rect(lx, py - 31 + Math.abs(lx - 35) * 0.04, 12, 16 + r() * 6, c, 'opacity="0.8"');
+    s += o; }
+
   // --- one of yours: back to us, hood up, the rifle across the back; sodium rim on the right, the fire on the left ---
-  { const x = 420; const y = STREET + 30; const coat = '#232733'; const skin = '#8a5a3c'; const manAt = s.length;
+  { const x = 330; const y = 346; const coat = '#232733'; const skin = '#8a5a3c'; const manAt = s.length;
     s += `<ellipse cx="${x + 2}" cy="${y + 1}" rx="16" ry="2.6" fill="#05070a" opacity="0.7" />` + rect(x - 9, y + 2, 20, 20, coat, `opacity="0.18" ${soft}`);
     s += poly([[x - 8, y], [x - 6, y - 26], [x - 1, y - 26], [x, y]], mix(dk(coat, 0.5), FIRE, 0.1)) + poly([[x + 1, y], [x + 2, y - 26], [x + 7, y - 26], [x + 9, y]], dk(coat, 0.35)) + poly([[x + 6, y], [x + 7, y - 26], [x + 7.6, y - 26], [x + 9, y]], lt(coat, 0.4));
     s += rect(x - 9, y - 2, 8, 2.4, '#101217') + rect(x + 1, y - 2, 9, 2.4, '#101217');
@@ -366,7 +456,7 @@ export function oldTownScene() {
     s += poly([[x + 12, y - 44], [x + 15, y - 30], [x + 13, y - 29], [x + 10, y - 42]], lt(skin, 0.4));
     s += `<path d="M${x - 12} ${y - 48}Q${x} ${y - 52} ${x + 12} ${y - 48}" stroke="#181a20" stroke-width="1.4" fill="none" />`;
     s += `<path d="M${x - 14} ${y - 34}L${x + 16} ${y - 66}" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /><path d="M${x - 13} ${y - 35}L${x + 17} ${y - 67}" stroke="${lt('#2b3038', 0.5)}" stroke-width="0.8" />`;
-    s = s.slice(0, manAt) + `<g transform="translate(${x} ${y}) scale(0.52) translate(${-x} ${-y})">` + s.slice(manAt) + '</g>'; }
+    s = s.slice(0, manAt) + `<g transform="translate(${x} ${y}) scale(0.82) translate(${-x} ${-y})">` + s.slice(manAt) + '</g>'; }
 
   // --- mist, rain (bright near the fire and the shop), the grade, grain and a vignette ----------------------------
   s += fogBand(150, 90, 0.1);

@@ -9,6 +9,57 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 15 (owner, same day): the tram's passengers as silhouettes
+
+- "The head and the body should be blended to be less cartoonish; a lot of the people overlap with the left window
+  edge". Each passenger is now one silhouette (head, neck and shoulders in a single curved shape), placed inside its
+  window (one in the middle, or two side by side) and clipped to the glass, so nobody crosses a window's edge.
+
+## Round 14 (owner, same day): the tram's lines, its passengers, drones in the sky
+
+- "Polish these lines and make the human shadows continuous here; good job overall; add a few drones in the dark
+  skyline". The tram's circuit is one clean trace along the lower panel under the windows (right-angled steps, a node at
+  each turn); the sun and balloons that poked into the windows are gone. Every window on both decks has a passenger or
+  two now, a continuous row. Seven drones cross the dark sky over the blocks, each with its light trail.
+- Cost: the drones and passengers took it to 1.66x Glass Heights; the sky drones draw their lights as gradients (no
+  filter), the passengers are one path per deck, and the lanterns lose a glow filter each (their spill already glows).
+  **Old Town 239 ms, Glass Heights 200 ms** (1.2x).
+
+## Round 13 (owner, same day): nobody hovering
+
+- "She's hovering a bit and no solid stuff under here so looks like feet missing" (Auntie Fung and the two in the ice
+  café). Auntie Fung now stands behind a solid wooden counter up to her waist (panels, a tray and a cup on it); the café's
+  two sit behind a solid table (a lit top edge, its front and legs) rather than a thin line. `counters-closeup.png`.
+
+## Round 12 (owner, same day): the tram and its rail in neon
+
+- "Can you make it a bit cyberpunky? like the rail and maybe some neon pattern on it". The rail: a cyan strip along the
+  girder's top, a pink one under it, a run of violet LED markers, rings of cyan light round each column, a pink glow
+  falling on the facades below. The tram: a cyan tube round its body, pink lines under each deck, a violet circuit
+  pattern across the lower panels, a pink light bar on the roof, a cyan underglow on the rail.
+
+## Round 11 (owner, same day): a Hong Kong tram on the viaduct
+
+- "A lot better. Can we also have a Hong Kong tram on top instead of the train" (with a photo of a double-decker tram
+  in an advertising wrap). The monorail's train is gone; the viaduct now carries a tram line (canon: the city's electric
+  trams): a boxy double-decker in a red advertising wrap (a rainbow, balloons, the band 請食雲吞麵 · 24H, our city's own
+  ad, nothing from the photo), two decks of lit windows with passengers, folding doors at both ends, the route box (9)
+  on the roof, 舊城 on its destination, the trolley pole up to an overhead wire with a spark, its headlight down the line.
+  `tram-closeup.png` shows it.
+
+## Round 10 (owner, same day): a higher, layered view
+
+- "Can I see more multilayered view and less street level since I think the people on the ground are too sparse but we
+  can solve it with a higher view". The view is now from a rooftop across the lane, framed on 1000 x 500 from (-150, -170):
+  - the tenements rise out of the top (two more at the edges), Block 9's stairwell climbing all the way;
+  - a monorail on a rusted girder crosses high up, a train of three lit cars with passengers running left (canon: the
+    city's rusted overhead monorails);
+  - three footbridges at different heights between the blocks (pink, cyan, violet light strips under the decks), people
+    crossing them, some under umbrellas;
+  - our own roof along the bottom: the parapet, a water tank on legs, air-con units, a dish, laundry on a line, the back
+    of a rooftop sign glowing pink at the right edge; one of yours at the parapet looking down;
+  - the lane is now a strip far below, its stalls, shops and crowd small.
+
 ## Round 9 (owner, same day): the mahjong players
 
 - "This group of people look out of place": the players were drawn as big blobs, giants against the block's windows.
