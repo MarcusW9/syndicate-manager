@@ -108,7 +108,7 @@ export function nightMarketScene() {
   const blocks = [[0, 96], [118, 120], [230, 88], [336, 132], [478, 104], [586, 136], [-98, 96], [724, 92], [-196, 96], [818, 96]];
   const tops = [];
   for (let i = 0; i < blocks.length; i++) {
-    const [x, w] = blocks[i]; const top = [-260, -60, -230, -30, -250, -80, -140, -190, -110, -220][i] + r() * 10; tops.push(top);
+    const [x, w] = blocks[i]; const top = [-260, -60, -230, -30, -6, -80, -140, -190, -110, -220][i] + r() * 10; tops.push(top);
     const c = dk(['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c', '#33302e', '#30343a', '#38322e', '#2e3238'][i], 0.35);
     s += rect(x, top, w, STREET - top, c) + rect(x, top, w, STREET - top, `url(#${p}-shade)`) + rect(x, top, w * 0.3, STREET - top, `url(#${p}-side)`);
     s += rect(x + w - 3, top, 3, STREET - top, lt(c, 0.45)) + rect(x, top, w, 2, lt(c, 0.3)) + rect(x - 1, top - 2, w + 2, 2, dk(c, 0.3));
@@ -129,10 +129,7 @@ export function nightMarketScene() {
         const q = r(); const on = q < 0.42; const tv = !on && q < 0.5;
         B.frame += sq(wx - 1, wy - 1, 15, 13);
         if (on) { B.lit[Math.floor(r() * 3)] += sq(wx, wy, 13, 11); B.door += sq(wx, wy, 13, 11); B.curtain += sq(wx, wy, r() < 0.5 ? 4 : 13, 11); if (r() < 0.3) B.bulb += `M${f(wx + 6.2)} ${f(wy + 2)}h1.6v1.6h-1.6Z`; } else if (tv) B.tv += sq(wx, wy, 13, 11); else B.dark += sq(wx, wy, 13, 11);
-        if (r() < 0.55) { B.cage += sq(wx - 1.5, wy - 1.5, 16, 14); B.bars += `M${wx + 2} ${wy - 1}v13M${wx + 5} ${wy - 1}v13M${wx + 8} ${wy - 1}v13M${wx + 11} ${wy - 1}v13M${wx - 1} ${wy + 6}h15`; }
-        if (r() < 0.3) { B.pot += sq(wx, wy + 9, 4, 2); B.leaf += sq(wx + 0.4, wy + 6.8, 3.2, 2.4); }
         if (r() < 0.35) { B.ac += sq(wx + 14, wy + 6, 6, 5); B.acRim += sq(wx + 19, wy + 6, 1, 5); B.fan += sq(wx + 15.6, wy + 7.2, 2.8, 2.6); if (r() < 0.5) B.drip += sq(wx + 16.6, wy + 11, 0.5, 4 + r() * 6); }
-        if (r() < 0.22) { B.line += `M${wx + 13} ${wy + 2}h16`; for (let k = 0; k < 3; k++) B.wash[Math.floor(r() * 5)] += sq(wx + 15 + k * 4.5, wy + 2.5, 3.5, 5 + r() * 3); }
       }
     }
     s += `<path d="${B.frame}" fill="${dk(c, 0.5)}" /><path d="${B.dark}" fill="#0d0f13" /><path d="${B.tv}" fill="#5a9ac8" opacity="0.55" />`;
@@ -177,7 +174,7 @@ export function nightMarketScene() {
       + `<text x="${f(x + w / 2)}" y="${f(y + size + 0.6)}" class="da-neon" fill="${mix(c, '#ffffff', 0.35)}" font-size="${size}" text-anchor="middle" ${glow}>${text}</text>`;
   };
   s += hsign(560, 84, '銀扇', LIGHT, 7);
-  s += sign(30, 96, '當', RED, 10) + sign(54, 84, '夜光街', LIGHT) + sign(226, 92, '找換', '#f2d541') + sign(330, 110, '按金', PINK) + sign(470, 98, '醫館', CYAN) + sign(690, 100, '大牌檔', GREEN);
+  s += sign(226, 92, '找換', '#f2d541') + sign(470, 98, '醫館', CYAN) + sign(690, 100, '大牌檔', GREEN);
 
 
   // --- round 3, the owner's three pictures (a corner block wrapped in lit panels and signs, a market seen from above with
@@ -185,7 +182,7 @@ export function nightMarketScene() {
   { const ORANGE = '#ff8a2a'; let o = '';
     // the tall block over the dragon wrapped in lit panels, a lantern-lit facade, red bands of sign down its edges
     { const [bx, bw] = blocks[4]; let pan = ''; let dim = ''; for (let y = 0; y < 200; y += 9) for (let x = bx + 4; x < bx + bw - 6; x += 8) (r() < 0.93 ? (pan += `M${x} ${y}h6.4v7h-6.4Z`) : (dim += `M${x} ${y}h6.4v7h-6.4Z`));
-      o += `<ellipse cx="${bx + bw / 2}" cy="100" rx="${bw}" ry="130" fill="${ORANGE}" opacity="0.18" ${haze} />` + rect(bx, -4, bw, 208, '#2a1408') + `<path d="${pan}" fill="#ffb04a" opacity="0.9" /><path d="${dim}" fill="#5a2a10" />`;
+      o += `<ellipse cx="${bx + bw / 2}" cy="100" rx="${bw}" ry="130" fill="${ORANGE}" opacity="0.18" ${haze} />` + rect(bx, -4, bw, 208, '#2a1408') + `<path d="M${bx - 14} 0Q${bx - 4} -2 ${bx + 6} -14H${bx + bw - 6}Q${bx + bw + 4} -2 ${bx + bw + 14} 0Q${bx + bw / 2} -6 ${bx - 14} 0Z" fill="#5a1a14" /><path d="M${bx - 14} 0Q${bx + bw / 2} -6 ${bx + bw + 14} 0" stroke="#ffd27a" stroke-width="3" opacity="0.35" fill="none" /><path d="M${bx - 14} 0Q${bx + bw / 2} -6 ${bx + bw + 14} 0" stroke="#fff0c0" stroke-width="0.8" fill="none" />` + rect(bx + 10, -20, bw - 20, 6, '#3a1410') + `<path d="M${bx + 10} -20q-4 -4 -2 -8M${bx + bw - 10} -20q4 -4 2 -8" stroke="#3a1410" stroke-width="2" fill="none" />` + `<path d="${pan}" fill="#ffb04a" opacity="0.9" /><path d="${dim}" fill="#5a2a10" />`;
       let mull = ''; for (let x = bx + 3.2; x < bx + bw - 4; x += 8) mull += `M${x} -4v208`; o += `<path d="${mull}" stroke="#2a1408" stroke-width="1.2" />`;
       for (const [sx, t, c] of [[bx - 2, '大排檔通宵', RED], [bx + bw - 12, '夜光街美食', CYAN]]) { const ch = [...t]; o += rect(sx, 8, 14, ch.length * 15 + 6, '#1a0a0a') + `<rect x="${sx + 0.8}" y="8.8" width="12.4" height="${ch.length * 15 + 4.4}" fill="${c}" opacity="0.25" stroke="${c}" stroke-width="1.6" ${glow} />`; ch.forEach((k, i) => { o += `<text x="${sx + 7}" y="${22 + i * 15}" class="da-neon" fill="${mix(c, '#fff', 0.5)}" font-size="12" text-anchor="middle">${k}</text>`; }); }
       o += rect(bx + 20, 96, bw - 40, 26, '#1a0a0a') + `<rect x="${bx + 21}" y="97" width="${bw - 42}" height="24" fill="${CYAN}" opacity="0.2" stroke="${CYAN}" stroke-width="1.4" ${glow} /><text x="${bx + bw / 2}" y="115" class="da-neon" fill="#e9ffff" font-size="15" text-anchor="middle">串燒</text>`;
@@ -237,7 +234,7 @@ export function nightMarketScene() {
   { const box = (x, y, text, c, size = 6) => { const w = [...text].length * size + 6; street.push([x + w / 2, c, w * 0.5, 0.25]);
       return `<ellipse cx="${f(x + w / 2)}" cy="${f(y + size / 2 + 1)}" rx="${f(w * 0.8)}" ry="${f(size + 5)}" fill="${spill(c)}" />` + rect(x - 6, y + size / 2, 6, 0.8, '#2b2f36') + rect(x, y, w, size + 3, '#0c0b10') + rect(x, y, w, size + 3, c, 'opacity="0.18"') + `<rect x="${f(x + 0.5)}" y="${f(y + 0.5)}" width="${f(w - 1)}" height="${f(size + 2)}" fill="none" stroke="${c}" stroke-width="0.5" ${glow} />` + `<text x="${f(x + w / 2)}" y="${f(y + size + 0.6)}" class="da-neon" fill="${mix(c, '#fff', 0.4)}" font-size="${size}" text-anchor="middle">${text}</text>`; };
     let o = '';
-    for (const [x, y, t, c] of [[-60, 150, '義肢', CYAN], [30, 196, '鐘錶', '#f2d541'], [60, 120, '電玩', PINK], [200, 150, '金舖', '#f2d541'], [250, 206, '芯片', CYAN], [300, 132, '酒吧', VIOLET], [476, 180, '電器', CYAN], [520, 226, '糖水', PINK], [640, 116, '算命', GREEN], [740, 170, '按摩', PINK], [760, 210, '夜宵', '#f2d541']]) o += box(x, y, t, c, 9);
+    for (const [x, y, t, c] of [[-60, 150, '義肢', CYAN], [300, 132, '酒吧', VIOLET], [640, 116, '算命', GREEN], [760, 200, '夜宵', '#f2d541']]) o += box(x, y, t, c, 9);
     s += `<g>${o}</g>`;
     // outline neon: a lotus over the shrine, a fish over the fishball stall, a cup over the ice café
     const tube = (d, c, tx, ty, k = 1) => `<g transform="translate(${tx} ${ty}) scale(${k})"><path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" opacity="0.25" /><path d="${d}" fill="none" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.8" stroke-linejoin="round" ${glow} /></g>`;

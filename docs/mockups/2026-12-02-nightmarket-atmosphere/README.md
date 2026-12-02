@@ -9,6 +9,15 @@ redraws the pictures.
 
 - `compare.png`: Glass Heights now, the Night Market now, the mockup. `nightmarket-night.png` at 1440 wide, `-390` at phone width.
 
+## Round 5 (owner, same day): the gold block alone, fewer signs, no balconies
+
+- "Get rid of the background building here, just have the gold one behind, maybe reduce some of the signage behind and
+  you don't need those balconies on the buildings". The gold block is now a building of its own, its lit panels from top
+  to the tier, crowned by a red eaved roof with gold neon along it and curled ridge ends; no tenement rises behind it, the
+  sky (and 夢) shows above. The small signs on the far blocks are cut from eleven boxes and six verticals to four and
+  two. The windows have no cages, bars, pot plants or laundry any more, just lit windows on the grid and the odd air-con box.
+- Cost: **Night Market 298 ms, Glass Heights 179 ms** (1.66x). Still to trim.
+
 ## Round 4 (owner, same day): neon on the buildings, a second tier, Chinese roofs
 
 - "Can we get more neon on the buildings and a two tier level with some Chinese style roofing" (with the mall picture).
