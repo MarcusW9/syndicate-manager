@@ -268,3 +268,27 @@ Asked in the session that wrote `drafts/HANDOFF-stat-line-slice3.md` (the handof
 Still to settle while building (Claude's reading, to confirm): calls are taken by the inside leader (the chair's effects don't include
 call-ins), so a chair-only crew takes none; the game has drones as enemies but no enemy turrets or robots yet, so "taken over" starts with
 drones (and any turret or robot kind added later); how long a taken-over drone fights for the crew.
+
+## 13. Slice 4 calls (owner, 2026-12-01): job beats and Teamwork
+
+Asked in the session that wrote `drafts/HANDOFF-stat-line-slice4.md`; built the same day (save v97; numbers in `src/data/jobStats.js`):
+
+1. **Content: a mix.** A few existing choices swap to Agility (climbs, entry routes, tight spaces) and Awareness (spotting), and new
+   Demolitions choices join a few crises and two twists.
+2. **Demolitions: job beats only.** Breaching charges are a gear kit (a tool, in the shop); whoever carries them can take a Demolitions choice.
+   Each throw puts the alarm up a step, and a job that used them draws one more heat, once. No friendly fire. Not a fight action.
+3. **Awareness: a good roll makes a twist one step cheaper.** As a twist lands, the crew's best Awareness rolls; spotted, every roll on the
+   twist is a point easier (+1; +2 lifted year-one cash 12-16%). Built as easier rolls, not smaller costs: twists' reports quote their own costs ("Pay -20%"), so changing the
+   numbers would make the report wrong.
+4. **Judgement:** a failed roll lands one grade softer (once a job, the roller's Judgement against a fixed bar, d20 + Judgement ≥ 24: a
+   critical wound becomes serious, a serious one light, a light one nothing), and **a leader's hard calls follow their Judgement instead of the run's orders** (they weigh the
+   options by the Steady orders' prices but read the odds through their Judgement: off by up to 0.3 at Judgement 1, exact from 16; never a way
+   out, which stays the player's).
+5. **Teamwork: a second runner helps on a job roll, +1 to +2.** The best Teamwork beside the roller lends +1 at 10 and +2 at 15 on every job
+   roll (crises, incidents, the stabilise roll), and the planning reads, which share the rule; not on side work. They grow Teamwork from
+   working beside the roller (practice, more once they lend), so few start with the hand and a crew grows into it.
+6. **Growth:** Demolitions, Awareness and Teamwork grow from rolls (the roller, the spotter, the helper) and age like the others; Agility,
+   Demolitions, Awareness and Teamwork can be picked as a training focus.
+
+Not taken this slice: the leader settling engine-2 fight call-ins by Judgement (`drafts/SPEC-battle-orders.md` section 16), a Demolitions
+fight action, Teamwork in fights (beside shield and protect).

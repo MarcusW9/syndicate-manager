@@ -115,6 +115,13 @@ export const GEAR = {
     name: 'Trauma kit', slot: 'tool', price: 800, bonus: { medical: 1 }, patch: 2,
     desc: 'Clotting foam, staples, a stim. They can patch a serious wound with less training.',
   },
+  charges: {
+    // Breaching charges (the stat line's slice 4, 2026-12-01, owner: a gear kit, job beats only). Whoever carries them can take a crisis
+    // choice that rolls Demolitions (core/mission.js canTake); each throw puts the alarm up a step and the job draws one more heat
+    // (data/jobStats.js CHARGES). Not in the loot pools (so no drop roll moves): bought in the shop.
+    name: 'Breaching charges', slot: 'tool', price: 900, bonus: { demolitions: 1 },
+    desc: 'Shaped charges and det cord. Opens a wall, a door or a safe the loud way: every charge puts the alarm up, and a job that uses them draws more heat.',
+  },
   picks: {
     // The ghost kit (was "Lockpicks and shims", renamed 2026-11-06): the id stays 'picks' so saves keep it.
     name: 'Ghost kit', slot: 'tool', price: 700, bonus: { stealth: 1 },

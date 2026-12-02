@@ -29,6 +29,18 @@ export const FIGHT_GROWN = ['closeCombat', 'strength', 'agility', 'speed'];
 /** Leadership and Judgement (slice 3, 2026-12-01): grown from the record (core/mission.js finish, data/leadership.js LEAD.growth), and they age at
  * LEAD.ageShare of the usual chance (owner, 2026-11-11: little decline with age). */
 export const LEADER_GROWN = ['leadership', 'judgement'];
+/**
+ * The job's stats (the stat line's slice 4, 2026-12-01): Demolitions, Awareness and Teamwork grow from the job's rolls (a breach, a twist
+ * spotted, a hand lent; core/mission.js) and age after LEADER_GROWN at the usual chance. Agility is already FIGHT_GROWN.
+ */
+export const JOB_GROWN = ['demolitions', 'awareness', 'teamwork'];
+/** What a crisis choice may roll since slice 4 (core/jobcheck.js, core/validate.js): the seven, and Agility, Demolitions and Awareness. */
+export const JOB_STATS = [...ROLL_STATS, 'agility', 'demolitions', 'awareness'];
+/**
+ * What a runner can train (the focus picker, owner 2026-12-01): the eight, and the job's new stats (Agility, Demolitions, Awareness,
+ * Teamwork). Only stats the runner has (a save before v94 may lack the new ones).
+ */
+export const FOCUS_STATS = [...STATS, 'agility', 'demolitions', 'awareness', 'teamwork'];
 
 // Growth points. Tuned with simulations (tests/development.test.js and
 // PLAN-PROGRESSION.md step 0): a founding rookie goes ~9 -> 15 over season one.
@@ -247,10 +259,10 @@ export function progressShare(op, stat) {
   return Math.max(0, Math.min(1, (op.progress?.[stat] ?? 0) / cost));
 }
 
-/** A runner's training focus: up to FOCUS.max known stats, in STATS order. */
+/** A runner's training focus: up to FOCUS.max known stats, in FOCUS_STATS order. */
 export function focusOf(op) {
   const picked = Array.isArray(op?.focus) ? op.focus : [];
-  return STATS.filter((s) => picked.includes(s)).slice(0, FOCUS.max);
+  return FOCUS_STATS.filter((s) => picked.includes(s)).slice(0, FOCUS.max);
 }
 
 /**
@@ -266,15 +278,15 @@ export function focusSplit(op, stat, points) {
 
 /** Set a runner's training focus (the player's pick on their page). Returns new state; unknown stats are dropped. */
 export function setFocus(state, opId, stats) {
-  const focus = STATS.filter((s) => (stats ?? []).includes(s)).slice(0, FOCUS.max);
+  const focus = FOCUS_STATS.filter((s) => (stats ?? []).includes(s)).slice(0, FOCUS.max);
   return { ...state, crew: state.crew.map((op) => (op.id === opId ? { ...op, focus } : op)) };
 }
 
 /** Add or remove one stat from a runner's focus; adding past the cap drops the oldest pick. Returns new state. */
 export function toggleFocus(state, opId, stat) {
   const op = state.crew.find((o) => o.id === opId);
-  if (!op || !STATS.includes(stat)) return state;
-  const now = Array.isArray(op.focus) ? op.focus.filter((s) => STATS.includes(s)) : [];
+  if (!op || !FOCUS_STATS.includes(stat) || op.stats?.[stat] == null) return state; // not a stat they have
+  const now = Array.isArray(op.focus) ? op.focus.filter((s) => FOCUS_STATS.includes(s)) : [];
   const next = now.includes(stat) ? now.filter((s) => s !== stat) : [...now, stat].slice(-FOCUS.max);
   return { ...state, crew: state.crew.map((o) => (o.id === opId ? { ...o, focus: next } : o)) };
 }
@@ -373,6 +385,14 @@ export function ageCrew(crew, rng, day = 0) {
     }
     for (const s of LEADER_GROWN.filter((k) => op.stats[k] != null)) { // after the others, so their draws come last
       if (chance && op.stats[s] > 1 && rng() < chance * LEAD.ageShare) {
+        op.stats[s] -= 1;
+        op.potential[s] = Math.min(op.potential[s] ?? op.stats[s], op.stats[s]);
+        logChange(op, s, op.stats[s] + 1, op.stats[s], day);
+        lost.push(s);
+      }
+    }
+    for (const s of JOB_GROWN.filter((k) => op.stats[k] != null)) { // slice 4's job stats, after the leaders', at the usual chance
+      if (chance && op.stats[s] > 1 && rng() < chance) {
         op.stats[s] -= 1;
         op.potential[s] = Math.min(op.potential[s] ?? op.stats[s], op.stats[s]);
         logChange(op, s, op.stats[s] + 1, op.stats[s], day);

@@ -112,7 +112,7 @@ export const CONTAINER = {
       situations: [],
       text: 'On the boat, the Ferryman lights a clove cigarette and turns it to face backwards. Everyone on the waterfront knows what that means.',
       choices: [
-        { id: 'watch', label: 'Don\'t ask. Keep watching.', kind: 'push', stat: 'cool', difficulty: 6,
+        { id: 'watch', label: 'Don\'t ask. Keep watching.', kind: 'push', stat: 'awareness', difficulty: 6,
           success: 'Nothing comes. Maybe the cigarette is why.', failure: 'Something comes: a Red Lantern scooter, headlights off, rolling down the pier.', failureInjury: 'light',
           report: { success: 'The Ferryman was nervous; the crew kept watch and nothing came.', failure: 'A Red Lantern scooter came down the pier; {op} took a knock.' } },
         { id: 'ask', label: '{op} asks him what\'s wrong', kind: 'adapt', stat: 'social', difficulty: 7,

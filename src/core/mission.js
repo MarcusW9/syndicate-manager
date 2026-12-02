@@ -28,8 +28,8 @@ import { adjustTrust, clientById, completionTrust, ABORT_TRUST } from './clients
 import { nextRng } from './random.js';
 import { d20, hashRng } from './rng.js';
 import { checkRenewal } from './renewals.js';
-import { APPROACHES, crewRoll, effectiveStat, findRole, worsenInjury, setInjury, maxCrew, INJURY_DAYS } from './crew.js';
-import { successChance, riskLabel } from './risk.js';
+import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS } from './crew.js';
+import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
 import { XP, applyGrowth, primaryStat, promoteVeteran } from './development.js';
 import { recordJob, recordSummary } from './record.js';
@@ -45,7 +45,9 @@ import { summariseRun, reportEvent, peopleOf, REPORT_LOGS_KEPT } from './report.
 import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { intelFor } from './sidetasks.js';
 import { afterJob, noteInjury, spendSecondWind, earnedOf } from './earned.js';
-import { overwatchKit, seriousGuard, patchBonus } from './gear.js';
+import { overwatchKit, seriousGuard, patchBonus, carried } from './gear.js';
+import { TEAMWORK, CHARGES, AWARE, JUDGE } from '../data/jobStats.js';
+import { softerInjury, judgementHolds } from './judgement.js';
 import { loudFightDue } from './battle.js';
 import { playGetaway, getawayPilot, homeHallOf, FOLLOW } from './piloting.js';
 import { lineText } from './fighttext.js';
@@ -74,7 +76,11 @@ const crisisById = (tpl, id) => tpl.crises.find((c) => c.id === id) ?? prepCrisi
 export const REP_PER_THREAT = 0.75;
 export const ABORT_REP = 3;
 
-const rollDifficulty = (am, choice) => choice.difficulty + (am.threatDelta ?? 0) + (am.alert ?? 0);
+const rollDifficulty = (am, choice) => choice.difficulty + (am.threatDelta ?? 0) + (am.alert ?? 0) - (forewarned(am) ? AWARE.ease : 0);
+/** A twist the crew saw coming (Awareness, the stat line's slice 4; set in advance): every roll on it is AWARE.ease easier. */
+const forewarned = (am) => { const step = currentStep(am); return !!(step?.twist && am.spotted?.id === step.id && am.spotted.at === am.step); };
+/** Who can throw breaching charges (data/gear.js charges; slice 4): anyone inside carrying them, not critical. */
+const chargeCarriers = (crew) => crew.filter((o) => o.condition.injury !== 'critical' && carried(o).some((i) => i.type === 'charges'));
 
 /** Call-in rules (who decides at a crisis): the player every time, only when it's risky, or never (hands-off). */
 export const CALL_IN = {
@@ -257,6 +263,7 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
     inside: view.inside, // a heist finale's intel from its prep (core/heists.js), on every roll
     // The leaders (save v96; core/lead.js leadersFor): who leads inside and from the chair, the inside leader's calls and steadies left.
     ...(() => { const l = leadersFor(state.crew, { inside: opts.leader ?? null, chair: opts.chair ?? null, crewIds, overwatch: ow }); return { leaders: l.leaders, lead: l.lead, steady: l.steady }; })(),
+    blasted: false, spotted: null, // breaching charges thrown, a twist seen coming (save v97; the stat line's slice 4)
     queue, step: 0, log: [],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched,
     critical: null, stabiliseFailed: false, untreated: [],
@@ -339,7 +346,7 @@ export function advance(state) {
     const crisis = crisisById(templateById(am.templateId), step.id);
     if (step.twist) {
       am.log.push({ kind: 'twist', text: `Twist: ${crisis.name}` });
-      record(am, { kind: 'twist', text: crisis.name });
+      record(am, { kind: 'twist', text: crisis.name, ...spotTwist(state, am, step) });
     }
     const crew = actors(state, am).filter((o) => o.condition.injury !== 'critical');
     // Nobody left on their feet to face it (a crew of one pushed on, or a fight left nobody):
@@ -353,6 +360,29 @@ export function advance(state) {
     am.focusOp = (focus ?? crew[Math.floor(rng() * crew.length)])?.id ?? null;
   }
   if (am.step >= am.queue.length && !am.critical && !am.pending) finish(state);
+}
+
+/**
+ * Awareness (the stat line's slice 4, data/jobStats.js AWARE): as a twist lands, the inside crew's best Awareness rolls against the job's
+ * usual difficulty. A good roll spots it coming (am.spotted: every roll on the twist is AWARE.ease easier). A hash, so no other roll moves;
+ * the roller learns Awareness. Returns the roll's facts for the twist's event (the report and the stat count read them), or {}.
+ */
+function spotTwist(state, am, step) {
+  const tpl = templateById(am.templateId);
+  const crew = actors(state, am).filter((o) => o.condition.injury !== 'critical');
+  const r = crew.length ? crewRoll(crew, 'awareness', { approach: am.approach, recommended: tpl.crewSize, alert: am.alert ?? 0 }) : null;
+  if (!r) return {};
+  const need = 10 + Math.round(rollTarget({ threat: am.threat ?? tpl.threat, rookie: tpl.rookie })) + AWARE.bar + (am.alert ?? 0);
+  const die = d20(hashRng(state.seed, 'aware', am.jobId, am.step));
+  const success = die + r.value >= need;
+  grow(state, am, r.op, 'awareness', XP.roll);
+  if (r.mate) grow(state, am, r.mate, 'teamwork', r.helper ? TEAMWORK.grows : TEAMWORK.practice); // the crewmate beside them: a hand lent, or practice
+  const spotted = success ? `${r.op.handle} saw it coming: every roll on it is ${AWARE.ease} easier.` : null;
+  if (success) {
+    am.spotted = { id: step.id, at: am.step, by: r.op.id };
+    am.log.push({ kind: 'note', text: spotted });
+  }
+  return { stat: 'awareness', actor: { id: r.op.id, handle: r.op.handle }, value: r.value, notes: r.notes, die, need, success, spotted };
 }
 
 // --- zones and incidents -------------------------------------------------------
@@ -459,6 +489,7 @@ export function runIncident(prev) {
   am.log.push({ kind: 'incident', text: event.text });
   am.log.push({ kind: success ? 'good' : 'bad', text: event.report });
   grow(state, am, op, h.stat, XP.incident);
+  if (h.roll.mate) grow(state, am, h.roll.mate, 'teamwork', (h.roll.helper ? TEAMWORK.grows : TEAMWORK.practice) / 2); // the crewmate beside them (slice 4): half a crisis's
   am.report = [...(am.report ?? []), event.report];
   // The tech approach's cost: every tech roll loads the hacker's implants.
   const load = APPROACHES[am.approach]?.neural ?? 0;
@@ -642,6 +673,12 @@ export function resolvePending(prev, optionId) {
 /** Who counts for a choice's requirement: the inside crew, and Wheels for a piloting one. */
 const reqCrew = (state, am, crew, req) => (req?.kind === 'stat' && req.value === 'piloting' && driver(state, am) ? [...crew, driver(state, am)] : crew);
 
+/** Can the crew take this choice? Its own requirement, and (slice 4) charges on someone inside for a Demolitions roll. */
+function canTake(state, am, crew, choice) {
+  if (choice.stat === 'demolitions' && !EXIT_KINDS.has(choice.kind) && !choice.sure && !chargeCarriers(crew).length) return { ok: false, reason: 'Needs breaching charges on the crew' };
+  return meetsRequirement(reqCrew(state, am, crew, choice.requires), choice.requires);
+}
+
 function meetsRequirement(crew, req) {
   if (!req) return { ok: true };
   if (req.kind === 'role') return findRole(crew, req.value) ? { ok: true } : { ok: false, reason: `Needs a ${req.value} on the job` };
@@ -668,7 +705,9 @@ function rollerFor(state, am, choice, crew) {
     const own = effectiveStat(wheels, 'piloting', { approach: am.approach, crew: [wheels] });
     return crewRoll([wheels], 'piloting', { approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
   }
-  return crewRoll(crew, stat, { approach: am.approach, recommended, lead: medic ? medicLead(medic, am, crew) : namedLead(state, am, crew, stat), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
+  // Breaching charges (slice 4): the best Demolitions among those carrying them throws (anyone else still backs up and lends a hand).
+  const thrower = stat === 'demolitions' ? bestFor(chargeCarriers(crew), 'demolitions', { approach: am.approach }) : null;
+  return crewRoll(crew, stat, { approach: am.approach, recommended, lead: medic ? medicLead(medic, am, crew) : thrower ?? namedLead(state, am, crew, stat), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
 }
 
 /** What earned traits need to know about the job so far, and this choice (core/earned.js). */
@@ -677,7 +716,7 @@ function jobContext(am, choice, crew = []) {
   const step = currentStep(am);
   const crisis = step?.type === 'crisis' ? crisisById(templateById(am.templateId), step.id) : null;
   // The safest option: the lowest difficulty among the rolls this crew can take (by the book, not by who's rolling).
-  const rolls = (crisis?.choices ?? []).filter((c) => !EXIT_KINDS.has(c.kind) && !c.sure && meetsRequirement(crew, c.requires).ok);
+  const rolls = (crisis?.choices ?? []).filter((c) => !EXIT_KINDS.has(c.kind) && !c.sure && meetsRequirement(crew, c.requires).ok && (c.stat !== 'demolitions' || chargeCarriers(crew).length));
   const easiest = Math.min(...rolls.map((c) => c.difficulty));
   return {
     situations: crisis?.situations ?? [],
@@ -759,8 +798,10 @@ function costText(cost = {}) {
 }
 
 /** Cost line for the choice button: what you pay anyway, plus any bonus if it works. */
-function choiceCostText(choice) {
-  const always = costText(choice.cost);
+function choiceCostText(choice, am = null) {
+  const blast = choice.stat === 'demolitions' && !EXIT_KINDS.has(choice.kind) && !choice.sure
+    ? [`alert +${CHARGES.alert}`, ...(am?.blasted ? [] : [`+${CHARGES.heat} heat for the job`])].join(', ') : '';
+  const always = [costText(choice.cost), blast].filter(Boolean).join(', ');
   const bonus = choice.successCost ? `if it works: ${costText(choice.successCost)}` : '';
   return [always, bonus].filter(Boolean).join('; ');
 }
@@ -774,19 +815,19 @@ export function describeCrisis(state) {
   const crisis = crisisById(tpl, step.id);
   const crew = actors(state, am);
   const choices = crisis.choices.map((choice) => {
-    const req = meetsRequirement(reqCrew(state, am, crew, choice.requires), choice.requires);
+    const req = canTake(state, am, crew, choice);
     const rolls = req.ok && !EXIT_KINDS.has(choice.kind) && !choice.sure;
     const voice = choiceVoice(am, crisis, rolls ? rollerFor(state, am, choice, crew) : null);
-    const view = { id: choice.id, label: fill(choice.label, state, voice), kind: choice.kind, available: req.ok, reason: req.reason ?? '', cost: choiceCostText(choice) };
+    const view = { id: choice.id, label: fill(choice.label, state, voice), kind: choice.kind, available: req.ok, reason: req.reason ?? '', cost: choiceCostText(choice, am) };
     if (EXIT_KINDS.has(choice.kind)) return { ...view, risk: 'safe', riskReason: 'Everyone gets out alive' };
     if (!req.ok) return view;
     if (choice.sure) return { ...view, risk: 'certain', riskReason: 'No roll needed' };
     const roller = rollerFor(state, am, choice, crew);
     const chance = successChance(roller.value, rollDifficulty(am, choice));
     const target = failureTarget(state, am, roller.op, choice);
-    const bits = [`${roller.op.handle} on ${choice.stat} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}`];
+    const bits = [`${roller.op.handle} on ${choice.stat} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}${forewarned(am) ? `, seen coming −${AWARE.ease} difficulty` : ''}`];
     const fails = [];
-    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${choice.failureInjury} injury to ${target.handle}`);
+    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${choice.failureInjury} injury to ${target.handle}${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? ` (${roller.op.handle}'s judgement may soften it)` : ''}`);
     if (choice.failureCost) fails.push(costText(choice.failureCost));
     if (fails.length) bits.push(`If it fails: ${fails.join(', ')}`);
     return { ...view, risk: riskLabel(chance), riskReason: bits.join('. ') + '.' };
@@ -804,7 +845,7 @@ export function crisisOdds(state) {
   if (!am || am.critical || step?.type !== 'crisis') return null;
   const crisis = crisisById(templateById(am.templateId), step.id);
   const crew = actors(state, am);
-  return crisis.choices.filter((c) => meetsRequirement(reqCrew(state, am, crew, c.requires), c.requires).ok).map((choice) => {
+  return crisis.choices.filter((c) => canTake(state, am, crew, c).ok).map((choice) => {
     if (EXIT_KINDS.has(choice.kind) || choice.sure) return { choice, exit: EXIT_KINDS.has(choice.kind), chance: 1, roller: null };
     const roller = rollerFor(state, am, choice, crew);
     return { choice, exit: false, chance: successChance(roller.value, rollDifficulty(am, choice)), roller, named: namesOp(crisis) };
@@ -820,7 +861,7 @@ export function chooseOption(prev, choiceId) {
   const crisis = crisisById(tpl, step.id);
   const choice = crisis.choices.find((c) => c.id === choiceId);
   const crew = actors(state, am);
-  if (!choice || !meetsRequirement(reqCrew(state, am, crew, choice.requires), choice.requires).ok) return prev;
+  if (!choice || !canTake(state, am, crew, choice).ok) return prev;
 
   const rolls = !EXIT_KINDS.has(choice.kind) && !choice.sure;
   const roller = rolls || choice.sure ? rollerFor(state, am, choice, crew) : null;
@@ -874,10 +915,19 @@ export function chooseOption(prev, choiceId) {
   });
   if (!choice.sure) am.watched = 0; // the watched penalty covers the first roll only
 
-  // Everyone learns from a roll: the roller most (even on a failure), the rest by watching.
+  // Everyone learns from a roll: the roller most (even on a failure), the rest by watching; whoever lent a hand, Teamwork (slice 4).
   if (!choice.sure) {
     grow(state, am, roller.op, choice.stat, XP.roll);
     for (const o of crew) if (o.id !== roller.op.id && o.condition.injury !== 'critical') grow(state, am, o, choice.stat, XP.watch);
+    if (roller.mate) grow(state, am, roller.mate, 'teamwork', roller.helper ? TEAMWORK.grows : TEAMWORK.practice); // a hand lent, or practice
+  }
+
+  // Breaching charges (slice 4, data/jobStats.js CHARGES): every throw puts the alarm up, and a job that used them draws more heat, once.
+  if (choice.stat === 'demolitions' && !choice.sure) {
+    am.alert = Math.min(ALERT_MAX, (am.alert ?? 0) + CHARGES.alert);
+    if (!am.blasted) { am.blasted = true; am.extraHeat += CHARGES.heat; }
+    am.log.push({ kind: 'bad', text: `The charge goes off: alert ${am.alert} of ${ALERT_MAX}.` });
+    Object.assign(event, { blast: { alert: am.alert } });
   }
 
   if (choice.neural) addNeural(roller.op, choice.neural);
@@ -912,9 +962,20 @@ export function chooseOption(prev, choiceId) {
     }
     if (fc.cash) moveCash(state, fc.cash, `${tpl.name}: "${fill(choice.label, state, voice)}" went wrong`, { onJob: true });
     prepEffect(am, fc);
-    if (choice.failureInjury && choice.failureInjury !== 'none') {
+    // Judgement (slice 4): the roller's Judgement against a fixed bar (JUDGE.bar), once a job; if it holds, the injury lands a grade softer. A hash: no roll moves.
+    let hurts = choice.failureInjury ?? 'none';
+    if (JUDGE.soften && softerInjury(hurts) && (am.judged ?? 0) < JUDGE.perJob) {
+      const j = judgementHolds(state.seed, am.jobId, am.step, roller.op, 10 + JUDGE.bar);
+      if (j.success) {
+        am.judged = (am.judged ?? 0) + 1;
+        hurts = softerInjury(hurts);
+        event.judged = { from: choice.failureInjury, to: hurts, die: j.die, value: j.value, need: j.need };
+        am.log.push({ kind: 'note', text: `${roller.op.handle} keeps their head: it lands softer (judgement).` });
+      }
+    }
+    if (hurts !== 'none') {
       const target = failureTarget(state, am, roller.op, choice);
-      const injury = worsenInjury(target.condition.injury, choice.failureInjury);
+      const injury = worsenInjury(target.condition.injury, hurts);
       setInjury(target, injury);
       noteInjury(state, target, injury);
       am.log.push({ kind: 'injury', text: `${target.handle}: ${injury} injury.` });
@@ -926,6 +987,11 @@ export function chooseOption(prev, choiceId) {
     }
   }
   record(am, event);
+  // A charge that sets the alarm off for good (slice 4): the alert call-in, as after an incident (after any bleeding out is dealt with).
+  if (event.blast && am.alert >= ALERT_MAX && !am.wentLoud) {
+    if (am.critical || am.pending) am.alertDue = true;
+    else am.pending = { kind: 'alert' };
+  }
   advance(state);
   return state;
 }
@@ -1004,6 +1070,7 @@ export function resolveCritical(prev, option) {
   } else {
     return prev;
   }
+  if (am.alertDue && !am.wentLoud) { delete am.alertDue; am.pending = { kind: 'alert' }; return state; } // a charge set the alarm off on the same roll (slice 4)
 
   if (am.step >= am.queue.length) finish(state);
   return state;

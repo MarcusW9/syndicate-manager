@@ -17,7 +17,8 @@ import { templateById } from './jobs.js';
 import { fightAnswer } from './runfight.js';
 import { crisisOdds, chooseOption, revealBeat, resolveCritical, currentStep, startMission, enterZone, runIncident, runBattle, followStops, resolvePending, describePending, RISKY_BELOW, dyingIds } from './mission.js';
 import { ordersDecision } from './incidents.js';
-import { statLabel } from '../data/stats.js';
+import { statLabel, judgementWord } from '../data/stats.js';
+import { judgementOf, misread } from './judgement.js';
 
 const pct = (n) => `${Math.round(n * 100)}%`;
 
@@ -78,6 +79,27 @@ export function decide(state, ordersId) {
       : 'Less to lose if it went wrong.';
   const paid = (c.cost?.payCut ?? 0) > 0 ? ` It cost ${pct(c.cost.payCut)} of the pay either way.` : '';
   return { id: c.id, why: `${who} ${reason}${paid}` };
+}
+
+/**
+ * A hard call the inside leader takes (leadTakes) follows their Judgement, not the run's orders (the stat line's slice 4, owner 2026-12-01):
+ * they weigh the options that go on (never a way out: pulling out is always yours) by the Steady orders' prices, with each option's odds as
+ * their Judgement reads them (core/judgement.js misread: off by up to JUDGE.blur at Judgement 1, exact from JUDGE.clear). { id, why }.
+ */
+export function leadDecide(state) {
+  const am = state.activeMission;
+  const lead = state.crew.find((o) => o.id === am.lead?.id);
+  const j = judgementOf(lead);
+  const basePay = am.pay ?? templateById(am.templateId).pay;
+  const tries = crisisOdds(state).filter((o) => !o.exit)
+    .map((o) => ({ ...o, read: o.roller ? misread(o.chance, j, state.seed, am.jobId, am.step, o.choice.id) : o.chance }));
+  const loss = (o) => expectedLoss({ choice: o.choice, chance: o.read }, ORDERS.steady, basePay);
+  const pick = [...tries].sort((a, b) => loss(a) - loss(b))[0];
+  const c = pick.choice;
+  const how = `On ${judgementWord(j).toLowerCase()} judgement`;
+  if (!pick.roller) return { id: c.id, why: `${how}: no roll needed.` };
+  const sure = Math.abs(pick.read - pick.chance) < 0.1 ? 'and read the odds right' : pick.read > pick.chance ? 'and liked the odds more than they were' : 'and liked the odds less than they were';
+  return { id: c.id, why: `${how}, ${sure}: ${pick.roller.op.handle} on ${statLabel(c.stat).toLowerCase()} (${pick.roller.value}).` };
 }
 
 /**
@@ -189,7 +211,7 @@ export function autoStep(prev, { force = false } = {}) {
   if (type === 'stop' || type === 'clue') return followStops(s); // a multi-map job's stops (core/multimap.js)
   if (type === 'crisis') {
     const led = leadTakes(s);
-    const { id, why } = decide(s, orders);
+    const { id, why } = led ? leadDecide(s) : decide(s, orders);
     am.nextWhy = led ? `${am.lead.handle} made the call as lead. ${why}` : why;
     if (led) am.lead.calls -= 1;
     const next = chooseOption(s, id);

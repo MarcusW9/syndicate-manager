@@ -11,6 +11,7 @@ const PATHS = {
   closeCombat: '<path d="M5 19l9-9M14 5l5 5M12 7l5 5M5 15l4 4M3 21l3-3"/>', // a blade
   marksmanship: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', // a scope
   demolitions: '<circle cx="11" cy="14" r="6"/><path d="M15 9l3-3M18 3v2M21 6h-2M20 4l-1 1"/>', // a bomb, lit
+  charges: '<circle cx="11" cy="14" r="6"/><path d="M15 9l3-3M18 3v2M21 6h-2M20 4l-1 1"/>', // breaching charges: the Demolitions bomb
   strength: '<path d="M7 9v6M17 9v6M4 11v2M20 11v2M7 12h10"/>', // a dumbbell
   agility: '<path d="M4 18c4 0 5-12 9-12s3 6 7 6"/><path d="M17 9l3 3-3 3"/>', // a swerve
   speed: '<path d="M3 8h9M5 12h11M3 16h9M15 6l6 6-6 6"/>', // speed lines

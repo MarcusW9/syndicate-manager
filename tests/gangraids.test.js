@@ -64,7 +64,7 @@ test('jobs that hurt a gang say so; every tag names a gang; the Brass Anchor is 
 test('finishing a job against a gang adds to its grudge; aborting it, or other work, does not', () => {
   let s = finishJob(createNewGame({ seed: 2, startCrew: 'fresh' }), 'chrome', finishAll);
   if (!s.activeMission.aborted) assert.equal(grudgeOf(s, 'silverFan'), jobGrudge(templateById('chrome'), s.activeMission.threat).n);
-  assert.ok(s.inbox[0].timeline.outcome.some((o) => /won't forget this/.test(o.text)) || s.activeMission.aborted);
+  assert.ok(s.inbox.find((m) => m.type === 'report').timeline.outcome.some((o) => /won't forget this/.test(o.text)) || s.activeMission.aborted); // the report, under any rumour a clean job started
   let t = finishJob(createNewGame({ seed: 3, startCrew: 'fresh' }), 'chrome', abortAll);
   assert.equal(t.activeMission.aborted, true);
   assert.equal(grudgeOf(t, 'silverFan'), 0, 'an aborted job is not remembered');

@@ -201,7 +201,7 @@ export const KIDNAP = {
         { id: 'promise', label: '{face} promises her she was never here', kind: 'adapt', stat: 'social', difficulty: 10, requires: { kind: 'role', value: 'face' },
           success: 'She draws the building on the back of an order slip: the back stairs, the second floor, where the guard sits.', failure: 'She shuts the door and calls someone.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{face} got the courier to draw the building on an order slip.', failure: 'The courier shut the door on {face} and called someone. Heat +1.' } },
-        { id: 'slips', label: '{op} reads the order slips on her door', kind: 'push', stat: 'stealth', difficulty: 10,
+        { id: 'slips', label: '{op} reads the order slips on her door', kind: 'push', stat: 'awareness', difficulty: 10,
           success: 'The same address three days running, and a note: second floor, knock twice.', failure: 'She opens the door halfway through the reading.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} read the address off the courier\'s order slips.', failure: 'The courier caught {op} reading her door. Heat +1.' } },
         { id: 'abort', label: 'Abort: leave her out of it', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -15 },

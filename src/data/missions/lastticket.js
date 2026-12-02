@@ -50,7 +50,7 @@ export const LAST_TICKET = {
         { id: 'override', label: '{tech} halts the drones from the service panel', kind: 'adapt', stat: 'tech', difficulty: 11, requires: { kind: 'role', value: 'tech' },
           success: 'They stop mid-sweep and blink. Nobody else notices.', failure: 'The drones stop, and so does every turnstile in the stand. The Association notices.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{tech} stopped the cleaning drones.', failure: 'Stopping the drones froze the stand\'s turnstiles. Heat +1.' } },
-        { id: 'dig', label: '{op} climbs into the drone bay and digs', kind: 'push', stat: 'stealth', difficulty: 11,
+        { id: 'dig', label: '{op} climbs into the drone bay and digs', kind: 'push', stat: 'agility', difficulty: 11,
           success: 'Ten thousand losing slips later: nothing. At least you know it isn\'t there.', failure: 'The compactor cycles while {op}\'s arm is still in the hopper.', failureInjury: 'light',
           report: { success: '{op} searched the drone bay and ruled it out.', failure: 'The drone compactor caught {op}\'s arm.' } },
         { id: 'abort', label: 'Abort: let the drones have it', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },

@@ -119,6 +119,7 @@ export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { st
 // Only the frame varies (no name, finish or charm); weight is how often it turns up. Drawn in
 // ui/art.js (TOOL_SHAPES), from the options in drafts/prototypes/drone-deck-options.html.
 export const TOOL_FRAMES = {
+  charges: { satchel: { name: 'charge satchel', weight: 1 } }, // breaching charges (slice 4 of the stat line): one frame for now
   drone: {
     quad: { name: 'quadcopter', weight: 8 },
     kite: { name: 'flying-wing kite', weight: 1 },

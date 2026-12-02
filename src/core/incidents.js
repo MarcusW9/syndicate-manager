@@ -86,7 +86,7 @@ export function difficultyParts(tpl, am, inc, baseThreat = tpl.threat) {
 export function handlerFor(able, inc, diff, rollCtx) {
   let best = null;
   for (const stat of inc.stats) {
-    const roll = crewRoll(able, stat, rollCtx);
+    const roll = crewRoll(able, stat, { ...rollCtx, incident: true }); // incident: Teamwork may sit it out (data/jobStats.js TEAMWORK.incidents)
     if (!roll) continue;
     const chance = successChance(roll.value, diff);
     if (!best || chance > best.chance) best = { roll, stat, chance };
