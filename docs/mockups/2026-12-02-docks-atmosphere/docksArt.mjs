@@ -35,7 +35,7 @@ export function docksScene() {
   const p = 'dka';
   let s = `<defs>
     <linearGradient id="${p}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060a" /><stop offset="0.6" stop-color="#110d16" /><stop offset="1" stop-color="#1a1220" /></linearGradient>
-    <radialGradient id="${p}-red" cx="1.05" cy="0.55" r="0.8"><stop offset="0" stop-color="${RED}" stop-opacity="0.4" /><stop offset="0.55" stop-color="${RED}" stop-opacity="0.08" /><stop offset="1" stop-color="${RED}" stop-opacity="0" /></radialGradient>
+    <radialGradient id="${p}-red" cx="1.05" cy="0.55" r="0.8"><stop offset="0" stop-color="${RED}" stop-opacity="0.3" /><stop offset="0.55" stop-color="${RED}" stop-opacity="0.06" /><stop offset="1" stop-color="${RED}" stop-opacity="0" /></radialGradient>
     <linearGradient id="${p}-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140e16" /><stop offset="0.4" stop-color="#080a10" /><stop offset="1" stop-color="#05070b" /></linearGradient>
     <linearGradient id="${p}-quay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#191a22" /><stop offset="1" stop-color="#0b0c11" /></linearGradient>
     <linearGradient id="${p}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.9" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
@@ -67,7 +67,7 @@ export function docksScene() {
   // --- the sky: low cloud lit from below by the city, red from the right -----------------------------------
   s += rect(0, 0, W, H, `url(#${p}-sky)`);
   for (const [cx0, cy0, rx, ry, c] of [[110, 22, 230, 24, WARM], [410, 10, 260, 22, WARM], [640, 34, 210, 26, RED], [290, 54, 180, 14, WARM], [560, 84, 160, 12, RED]]) s += `<ellipse cx="${cx0}" cy="${cy0}" rx="${rx}" ry="${ry}" fill="#15101a" opacity="0.9" ${haze} /><ellipse cx="${cx0 + 10}" cy="${cy0 + ry * 0.75}" rx="${rx * 0.8}" ry="${ry * 0.35}" fill="${c}" opacity="0.15" ${haze} />`;
-  s += `<ellipse cx="380" cy="230" rx="420" ry="90" fill="${WARM}" opacity="0.22" ${haze} /><ellipse cx="520" cy="170" rx="160" ry="70" fill="${CYAN}" opacity="0.07" ${haze} />`;
+  s += `<ellipse cx="380" cy="230" rx="420" ry="90" fill="${WARM}" opacity="0.14" ${haze} /><ellipse cx="520" cy="170" rx="160" ry="70" fill="${CYAN}" opacity="0.07" ${haze} />`;
   s += rect(0, 0, W, H, `url(#${p}-red)`);
   // a searchlight from Glass Heights sweeping the cloud
   s += `<path d="M470 200L404 0L436 0Z" fill="${WHITE}" opacity="0.06" ${haze} />`;
@@ -251,12 +251,12 @@ export function docksScene() {
     s += poly([[x - 4, 144], [x + 12, 144], [x + 56, QUAY + 44], [x - 48, QUAY + 44]], `url(#${p}-cone)`);
     s += rect(x, 144, 3, QUAY + 30 - 144, '#262a33') + rect(x + 2, 144, 1, QUAY + 30 - 144, lt('#262a33', 0.5)) + rect(x - 1, QUAY + 26, 5, 4, '#1c1f27');
     s += rect(x - 6, 140, 16, 4, '#363b48') + rect(x - 6, 140, 16, 0.8, lt('#363b48', 0.4)) + rect(x - 4, 144, 12, 2, '#ffe2a0', bloom) + `<ellipse cx="${x + 2}" cy="146" rx="26" ry="18" fill="${spill(SODIUM)}" />`;
-    quayLights.push([x + 2, SODIUM, 14, 0.5]);
+    quayLights.push([x + 2, SODIUM, 8, 0.35]);
   }
   // the stacks: a hazy back row, then two rows on the quay; AHX 409 at the foot of the front row
   const COLS = ['#7a3b2a', '#2f5d5a', '#4a4f5a', '#8a5a2a', '#2a4a6a', '#6a2a33'];
   const row = (base, w, h, from, to, hz, front) => { let o = ''; let x = from;
-    while (x < to) { const n = 1 + Math.floor(r() * 3);
+    while (x < to) { if (front && x + 62 > 584 && x < 664) { x = 668; continue; } const n = 1 + Math.floor(r() * 3);
       for (let k = 0; k < n; k++) { const is409 = front && k === 0 && x > 400 && x < 470; o += box(x, base - (k + 1) * h, w, h, is409 ? '#8a5a2a' : pick(COLS), is409 ? 'AHX 409' : '', hz); }
       o += rect(x - 1, base, w + 2, 2.4, '#000', 'opacity="0.5"');
       if (front) quayLights.push([x + w - 2.5, RED, 4, 0.22]);
@@ -282,12 +282,41 @@ export function docksScene() {
       quayLights.push([x, RED, 6, 0.5]);
     } }
 
+
+  // --- the yard's robots moving the boxes: Hang Yuen's fleet (WORLD.md: automated cranes, gantries, trucks) ----------
+  // Straddle carriers walk over the stacks lifting a box between their legs; driverless carriers run boxes along the
+  // quay, low and flat, sensor strips lit, an amber beacon turning. Scale: a box in the front row is 21 px tall.
+  const beacon = (x, y) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="10" ry="7" fill="${spill(SODIUM)}" /><circle cx="${f(x)}" cy="${f(y)}" r="1.1" fill="#ffd27a" ${bloom} />`;
+  const straddle = (x, base, w, h, lift, liftCol) => {
+    const frame = '#3a3f4c'; let o = rect(x - 2, base - 1, w + 4, 2.4, '#000', 'opacity="0.5"');
+    for (const lx of [x, x + w - 4]) o += rect(lx, base - h, 4, h - 4, frame) + rect(lx + 3, base - h, 1, h - 4, lt(frame, 0.5)) + rect(lx - 2, base - 5, 8, 5, '#1a1c22') + `<circle cx="${lx + 2}" cy="${base - 2}" r="1.8" fill="#0c0d12" />`;
+    o += rect(x - 2, base - h - 6, w + 4, 7, '#2a2e38') + rect(x - 2, base - h - 6, w + 4, 1.2, lt('#2a2e38', 0.6)) + `<path d="M${x + 4} ${base - h + 1}L${x + 14} ${base - h - 6}M${x + w - 4} ${base - h + 1}L${x + w - 14} ${base - h - 6}" stroke="${frame}" stroke-width="1.6" />` + rect(x + w - 14, base - h - 12, 12, 7, '#1e2129') + rect(x + w - 12, base - h - 10, 7, 3, CYAN, `opacity="0.55" ${glow}`);
+    o += stencil(x + w / 2 - 6, base - h - 1.2, 'HANG YUEN', mix(VIOLET, '#fff', 0.4), 3.4, 'middle', 'opacity="0.75"');
+    o += `<path d="M${x + 4} ${base - h + 1}H${x + w - 4}" stroke="${CYAN}" stroke-width="2.4" opacity="0.15" /><path d="M${x + 4} ${base - h + 1}H${x + w - 4}" stroke="${mix(CYAN, '#fff', 0.4)}" stroke-width="0.5" />`;
+    o += `<path d="M${x + 10} ${base - h}V${base - h + lift}M${x + w - 10} ${base - h}V${base - h + lift}" stroke="#8a8f9c" stroke-width="0.5" />` + box(x + 5, base - h + lift, w - 10, 18, liftCol);
+    o += beacon(x + 4, base - h - 8) + `<circle cx="${x + w - 2}" cy="${base - 8}" r="0.8" fill="${RED}" ${glow} /><circle cx="${x + 2}" cy="${base - 8}" r="0.8" fill="#fff4dc" ${glow} />`;
+    quayLights.push([x + 4, SODIUM, 4, 0.35]);
+    return o;
+  };
+  const carrier = (x, base, len, boxCol, label = '') => {
+    let o = rect(x - 2, base - 0.6, len + 4, 2.4, '#000', 'opacity="0.55"') + rect(x, base - 7, len, 6, '#1e2129') + rect(x, base - 7, len, 0.8, lt('#1e2129', 0.5));
+    for (let wx = x + 5; wx < x + len - 2; wx += (len - 10) / 3) o += `<circle cx="${f(wx)}" cy="${base - 1}" r="2" fill="#0c0d12" />`;
+    o += `<path d="M${x + 2} ${base - 4}H${x + len - 2}" stroke="${CYAN}" stroke-width="2" opacity="0.18" /><path d="M${x + 2} ${base - 4}H${x + len - 2}" stroke="${mix(CYAN, '#fff', 0.4)}" stroke-width="0.5" />`;
+    o += rect(x + len - 1, base - 6, 1.4, 2, '#fff4dc', glow) + rect(x - 0.4, base - 6, 1.4, 2, RED, glow) + beacon(x + len - 6, base - 8.4);
+    if (boxCol) o += box(x + 1, base - 7 - 19, len - 2, 19, boxCol, label);
+    quayLights.push([x + len - 1, '#fff4dc', 3, 0.4], [x + 2, CYAN, len * 0.6, 0.12]);
+    return o;
+  };
+  s += straddle(590, QUAY + 28, 70, 74, 36, '#2a4a6a');
+  s += carrier(30, QUAY + 40, 60, '#7a3b2a') + carrier(124, QUAY + 52, 40, '#4a4f5a') + carrier(520, QUAY + 46, 60, '#3a5a3a');
+  // a small cargo drone carrying a 20-footer between the stacks, rotors in the rain
+  { const dx = 0; const dy = 0; s += `<g transform="translate(292 118) scale(1.3)">` + box(dx - 13, dy + 9, 26, 11, '#6a2a33') + `<path d="M${dx - 9} ${dy + 3}V${dy + 9}M${dx + 9} ${dy + 3}V${dy + 9}" stroke="#8a8f9c" stroke-width="0.5" />` + rect(dx - 10, dy, 20, 4, '#1e2129') + `<path d="M${dx - 10} ${dy + 1}L${dx - 18} ${dy - 2}M${dx + 10} ${dy + 1}L${dx + 18} ${dy - 2}" stroke="#1e2129" stroke-width="1.2" />` + `<ellipse cx="${dx - 18}" cy="${dy - 2.6}" rx="7" ry="1.2" fill="#d8dce6" opacity="0.2" /><ellipse cx="${dx + 18}" cy="${dy - 2.6}" rx="7" ry="1.2" fill="#d8dce6" opacity="0.2" />` + `<circle cx="${dx + 7}" cy="${dy + 2}" r="0.7" fill="${RED}" ${bloom} /><circle cx="${dx - 7}" cy="${dy + 2}" r="0.7" fill="${GREEN}" ${bloom} /></g>`; }
+
   // --- the wet quay mirrors the lights: lamps, lanterns, the crane legs' neon, the boxes' lit ends -------------
   { let o = ''; for (const [x, c, w, str] of quayLights) o += rect(x - w / 2, QUAY + 30, w, H - QUAY - 30, c, `opacity="${(str * 0.35).toFixed(2)}"`) + rect(x - w * 0.12, QUAY + 30, w * 0.24 + 0.6, H - QUAY - 30, c, `opacity="${(str * 0.75).toFixed(2)}"`);
     s += `<g mask="url(#${p}-mq)">${o}</g>`; }
   for (let k = 0; k < 14; k++) s += rect(r() * W, QUAY + 34 + r() * 50, 30 + r() * 90, 0.6, '#2a2c38', `opacity="${(0.3 + r() * 0.4).toFixed(2)}"`);
   { let lanes = ''; for (let x = 6; x < W; x += 70) lanes += `M${x} 326H${x + 34}L${x + 30} 330H${x - 4}Z`; s += `<path d="${lanes}" fill="${SODIUM}" opacity="0.22" />`; }
-  for (const x of LAMPS) s += rect(x - 14, QUAY + 44, 34, 1.2, SODIUM, 'opacity="0.35"') + rect(x - 6, QUAY + 50, 18, 1, SODIUM, 'opacity="0.25"') + `<ellipse cx="${x + 2}" cy="${QUAY + 46}" rx="40" ry="6" fill="${SODIUM}" opacity="0.12" ${soft} />`;
 
   // --- one of yours: back to us, hood up, the rifle across the back, looking at 409; red rim on the right ------
   { const x = 392; const y = QUAY + 50; const coat = '#232733'; const skin = '#8a5a3c';
@@ -310,7 +339,7 @@ export function docksScene() {
   for (let i = 0; i < 110; i++) { const x = r() * (W + 40); const y = r() * H; const l = 9 + r() * 8; near += `M${f(x)} ${f(y)}l${f(-l * 0.25)} ${f(l)}`; }
   for (const x of LAMPS) for (let i = 0; i < 45; i++) { const d = r(); const y = 150 + d * 160; const xx = x + 2 + (r() - 0.5) * (14 + d * 96); lit += `M${f(xx)} ${f(y)}l-1.6 7`; }
   s += `<path d="${far}" stroke="#c9d3e0" stroke-width="0.4" opacity="0.12" /><path d="${near}" stroke="#d9e0ea" stroke-width="0.6" opacity="0.18" /><path d="${lit}" stroke="#ffe2a0" stroke-width="0.6" opacity="0.45" />`;
-  s += rect(0, 0, W, H, `url(#${p}-red)`, 'opacity="0.35"') + rect(0, 0, W, H, RED, 'opacity="0.06" style="mix-blend-mode:soft-light"');
+  s += rect(0, 0, W, H, `url(#${p}-red)`, 'opacity="0.2"') + rect(0, 0, W, H, '#05060a', 'opacity="0.16"') + rect(0, 0, W, H, RED, 'opacity="0.06" style="mix-blend-mode:soft-light"');
   s += rect(0, 0, W, H, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(0, 0, W, H, `url(#${p}-vig)`);
   cache.svg = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="The Docks at night: cranes over the harbour, container stacks, red lanterns, one of your crew looking at container 409" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache.svg;

@@ -8,6 +8,20 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it t
 - `docks-night.png`: the mockup at 1440 wide. `docks-night-390.png`: at phone width (3x).
 - `round1-*.png`: round 1's new layout, kept as the record (its code is in git at the round 1 commit).
 
+## Round 3 (owner, same day): no marks under the lamps, more robots, darker
+
+- The owner, with a crop of the quay under the lamps: "Remove these shadows, add some more robots to help moving the
+  things around and make it slightly darker in vibe".
+- The crossed marks under the two lamps (a horizontal pool and bars crossing the vertical reflection) are gone; the lamps
+  keep a narrow, faint reflection straight down.
+- Robots, Hang Yuen's fleet (WORLD.md: the Docks' cranes, gantries and trucks run on Hang Yuen's fleet software): a
+  straddle carrier standing in a gap in the front row with a box lifted between its legs (beacon, cab, HANG YUEN on its
+  beam, a cyan strip); three driverless carriers on the quay, low and flat with a cyan sensor strip, headlight, tail
+  light and amber beacon, two with a 40-footer and one with a 20-footer; a cargo drone carrying a 20-footer between
+  the cranes.
+- Darker: the red glow from the right and the warm haze over the city turned down, and a faint dark wash over the whole.
+- Cost (`bench.mjs`): **Docks mockup 213 ms, Glass Heights 184 ms** (1.16x, inside the 1.3x aim).
+
 ## Round 2 (owner, same day): the game's picture, polished
 
 - The owner: "I prefer the now version can you actually just look to polish that one and bring it up to the quality of
