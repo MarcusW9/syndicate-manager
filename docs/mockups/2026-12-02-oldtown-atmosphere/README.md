@@ -9,6 +9,19 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 10 (owner, same day): a higher, layered view
+
+- "Can I see more multilayered view and less street level since I think the people on the ground are too sparse but we
+  can solve it with a higher view". The view is now from a rooftop across the lane, framed on 1000 x 500 from (-150, -170):
+  - the tenements rise out of the top (two more at the edges), Block 9's stairwell climbing all the way;
+  - a monorail on a rusted girder crosses high up, a train of three lit cars with passengers running left (canon: the
+    city's rusted overhead monorails);
+  - three footbridges at different heights between the blocks (pink, cyan, violet light strips under the decks), people
+    crossing them, some under umbrellas;
+  - our own roof along the bottom: the parapet, a water tank on legs, air-con units, a dish, laundry on a line, the back
+    of a rooftop sign glowing pink at the right edge; one of yours at the parapet looking down;
+  - the lane is now a strip far below, its stalls, shops and crowd small.
+
 ## Round 9 (owner, same day): the mahjong players
 
 - "This group of people look out of place": the players were drawn as big blobs, giants against the block's windows.

@@ -18,7 +18,10 @@ const FIRE = '#ff9a3d'; const WARM = '#ffd9a0'; const HAZE = '#5a4630';
 const STREET = 272;
 // The view (owner, 2026-12-02: "zoom a bit out so we don't need to see the people as closely"): the scene is drawn in
 // the old 720 x 360 coordinates and framed on a wider 900 x 450 window (still 2:1), so everything is a fifth smaller.
-const X0 = -90; const Y0 = -70; const VW = 900; const VH = 450; const X1 = X0 + VW; const Y1 = Y0 + VH;
+// Round 10 ("a more multilayered view and less street level"): a higher view from a rooftop across the lane, framed on
+// 1000 x 500 from (-150, -170): the blocks rise out of the top, a monorail and footbridges cross in layers, and our
+// own roof's parapet runs along the bottom, so the lane is a strip far below.
+const X0 = -150; const Y0 = -170; const VW = 1000; const VH = 500; const X1 = X0 + VW; const Y1 = Y0 + VH;
 
 function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const f = (n) => n.toFixed(1);
@@ -100,11 +103,11 @@ export function oldTownScene() {
   s += hillRow(112, 0, 34) + fogBand(84, 50, 0.2) + hillRow(138, 1, 40) + fogBand(112, 50, 0.16) + hillRow(166, 2, 48) + fogBand(150, 50, 0.14);
 
   // --- the street row: six tenements, Block 9 and its iron stairwell on the right ---------------------------------
-  const blocks = [[0, 96], [118, 120], [230, 88], [336, 132], [478, 104], [586, 136], [-98, 96], [724, 92]];
+  const blocks = [[0, 96], [118, 120], [230, 88], [336, 132], [478, 104], [586, 136], [-98, 96], [724, 92], [-196, 96], [818, 96]];
   const tops = [];
   for (let i = 0; i < blocks.length; i++) {
-    const [x, w] = blocks[i]; const top = [-96, 18, -84, 40, -100, 6, -20, -60][i] + r() * 10; tops.push(top);
-    const c = dk(['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c', '#33302e', '#30343a'][i], 0.35);
+    const [x, w] = blocks[i]; const top = [-260, -60, -230, -30, -250, -80, -140, -190, -110, -220][i] + r() * 10; tops.push(top);
+    const c = dk(['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c', '#33302e', '#30343a', '#38322e', '#2e3238'][i], 0.35);
     s += rect(x, top, w, STREET - top, c) + rect(x, top, w, STREET - top, `url(#${p}-shade)`) + rect(x, top, w * 0.3, STREET - top, `url(#${p}-side)`);
     s += rect(x + w - 3, top, 3, STREET - top, lt(c, 0.45)) + rect(x, top, w, 2, lt(c, 0.3)) + rect(x - 1, top - 2, w + 2, 2, dk(c, 0.3));
     // the roof: water tanks, an aerial, a rooftop shed
@@ -159,14 +162,14 @@ export function oldTownScene() {
 
   // --- Block 9's rusted iron stairwell zigzagging up its right-hand side, a bulb on every other landing -----------
   { const sx = 700; const rust = '#6b3a24'; let o = '';
-    for (let y = 12, k = 0; y < STREET - 10; y += 22, k++) {
+    for (let y = Math.max(tops[5] + 12, Y0 - 10), k = 0; y < STREET - 10; y += 22, k++) {
       const a = k % 2 ? sx - 26 : sx; const b = k % 2 ? sx : sx - 26;
       o += `<path d="M${a} ${y}L${b} ${y + 22}" stroke="${rust}" stroke-width="2.4" /><path d="M${a + 1} ${y}L${b + 1} ${y + 22}" stroke="${lt(rust, 0.5)}" stroke-width="0.7" />`;
       let tr = ''; for (let t = 0.15; t < 1; t += 0.17) tr += `M${f(a + (b - a) * t - 2)} ${f(y + 22 * t)}h4`; o += `<path d="${tr}" stroke="${rust}" stroke-width="0.8" />`;
       o += rect(Math.min(a, b) - 3, y + 21, 32, 2, rust) + rect(Math.min(a, b) - 3, y + 21, 32, 0.7, lt(rust, 0.5)) + `<path d="M${Math.min(a, b) - 3} ${y + 21}V${y + 13}H${Math.min(a, b) + 29}V${y + 21}" stroke="${dk(rust, 0.2)}" stroke-width="0.6" fill="none" />`;
       if (k % 2 === 0) o += `<ellipse cx="${Math.min(a, b) + 13}" cy="${y + 18}" rx="14" ry="9" fill="${spill(WARM)}" /><circle cx="${Math.min(a, b) + 13}" cy="${y + 15}" r="1" fill="#fff0c8" ${bloom} />`;
     }
-    o += `<path d="M676 8V${STREET}M704 8V${STREET}" stroke="${dk(rust, 0.2)}" stroke-width="1.2" />`;
+    o += `<path d="M676 ${f(Math.max(tops[5], Y0 - 10))}V${STREET}M704 ${f(Math.max(tops[5], Y0 - 10))}V${STREET}" stroke="${dk(rust, 0.2)}" stroke-width="1.2" />`;
     s += o; }
 
   // --- the neon down the facades: herbal tea, bone-setter, pawnshop, ice café, mahjong; Block 9's number --------
@@ -289,6 +292,30 @@ export function oldTownScene() {
     s += `<path d="${j}" stroke="#050506" stroke-width="0.7" opacity="0.55" />`;
     s += rect(X0, STREET + 3, VW, 3, '#0c0c0e') + rect(X0, STREET + 5.4, VW, 0.6, lt('#17171a', 0.25)); } // the gutter along the shopfronts
   s += rect(40, STREET + 30, 26, 3, '#0a0a0c') + `<path d="M42 ${STREET + 31.5}h22" stroke="#2a2b30" stroke-width="0.5" stroke-dasharray="1 1" />`; // a drain grate
+
+  // --- the layers above the lane (round 10): the monorail on its girder, footbridges between the blocks with people on
+  // them, lit strips under each deck (canon: rusted overhead monorails, footbridges that never quite reach the top) -----
+  { // the monorail: a rusted girder on columns, a train of three lit cars running left
+    const my = -24; let o = '';
+    for (const cx of [-120, 110, 320, 560, 790]) o += rect(cx, my + 8, 6, 60, '#1e1a1c') + rect(cx + 4.6, my + 8, 1.4, 60, lt('#1e1a1c', 0.4)) + poly([[cx - 10, my + 8], [cx + 16, my + 8], [cx + 6, my + 20], [cx, my + 20]], '#1e1a1c');
+    o += rect(X0, my, VW, 8, '#2a2224') + rect(X0, my, VW, 1, lt('#2a2224', 0.5)) + rect(X0, my + 8, VW, 2, '#14100f');
+    let rivets = ''; for (let x = X0; x < X1; x += 12) rivets += `M${x} ${my + 2}v5`; o += `<path d="${rivets}" stroke="#14100f" stroke-width="0.6" />`;
+    const tx = 380; for (let k = 0; k < 3; k++) { const cx = tx + k * 64;
+      o += `<path d="M${cx} ${my}V${my - 22}Q${cx} ${my - 26} ${cx + 4} ${my - 26}H${cx + 58}Q${cx + 62} ${my - 26} ${cx + 62} ${my - 22}V${my}Z" fill="#3a3e48" />` + rect(cx, my - 26, 62, 1.2, lt('#3a3e48', 0.5)) + rect(cx, my - 6, 62, 3, CYAN, 'opacity="0.5"');
+      let win = ''; for (let wx = cx + 5; wx < cx + 56; wx += 9) win += `M${wx} ${my - 20}h6v8h-6Z`; o += `<path d="${win}" fill="#ffe8b0" opacity="0.85" ${glow} />`;
+      for (let wx = cx + 7; wx < cx + 56; wx += 18) if (r() < 0.7) o += `<circle cx="${wx}" cy="${my - 15}" r="1.3" fill="#2a2420" /><path d="M${wx - 2} ${my - 12}Q${wx} ${my - 14} ${wx + 2} ${my - 12}" fill="#2a2420" />`; }
+    o += `<path d="M${tx} ${my - 14}Q${tx - 10} ${my - 26} ${tx - 2} ${my - 26}" fill="#3a3e48" /><circle cx="${tx - 1}" cy="${my - 12}" r="1.4" fill="#fff8e6" ${bloom} /><path d="M${tx - 2} ${my - 12}L${tx - 80} ${my - 22}L${tx - 80} ${my - 2}Z" fill="#fff8e6" opacity="0.07" />`;
+    o += `<path d="M${tx + 192} ${my - 10}H${tx + 300}" stroke="${RED}" stroke-width="1.4" opacity="0.3" />` + `<ellipse cx="${tx + 96}" cy="${my - 14}" rx="120" ry="24" fill="${spill(WARM)}" />`;
+    s += o; }
+  const bridge = (a, b, y, c, walkers) => { let o = `<ellipse cx="${(a + b) / 2}" cy="${y + 6}" rx="${(b - a) * 0.6}" ry="14" fill="${spill(c)}" />`;
+    o += rect(a, y, b - a, 4, '#262426') + rect(a, y, b - a, 0.8, lt('#262426', 0.5)) + `<path d="M${a} ${y + 4.6}H${b}" stroke="${c}" stroke-width="2.6" opacity="0.2" /><path d="M${a} ${y + 4.6}H${b}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.5" />`;
+    for (const [wx, coat, umb] of walkers) { o += human({ x: wx, y, k: 0.62, coat, skin: pick(['#b07a58', '#8a5a3c', '#c08a68']), hair: '#141214' }); if (umb) o += `<g transform="translate(${wx} ${y}) scale(0.62)"><path d="M1 -24L2 -40" stroke="#2a2a2e" stroke-width="0.6" /><path d="M-12 -38Q1 -50 14 -38Z" fill="${umb}" /></g>`; }
+    let rail = ''; for (let x = a + 3; x < b; x += 6) rail += `M${x} ${y}v-7`; o += `<path d="${rail}M${a} ${y - 7}H${b}" stroke="#3a3a40" stroke-width="0.6" />`;
+    return o; };
+  s += bridge(-150, 140, 130, PINK, [[-110, '#2a2a34', '#1a1a20'], [-70, '#4a2a2a', null], [10, '#2a3a3a', null], [60, '#3a2a3a', '#8a2a3a'], [100, '#2a2a30', null]]);
+  s += bridge(420, 850, 96, CYAN, [[460, '#3a3a2a', null], [500, '#2a2a34', '#1a1a20'], [612, '#4a3a30', null], [640, '#2a3a2a', null], [730, '#3a2a3a', '#2a4a6a'], [800, '#2a2a30', null]]);
+  s += bridge(150, 470, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
+
   // --- stalls on the lane: fishballs on the left, roast meat on the right; tarp roofs with neon edges, bulbs, steam ---
   const stall = (x, base, w, name, c, vendor) => {
     let o = `<ellipse cx="${x + w / 2}" cy="${base - 20}" rx="${w * 0.9}" ry="30" fill="${spill(WARM)}" /><ellipse cx="${x + w / 2}" cy="${base + 1}" rx="${w * 0.6}" ry="3" fill="#000" opacity="0.5" />`;
@@ -319,7 +346,7 @@ export function oldTownScene() {
     o += `<path d="M-6 -7Q-6 -17 -1 -19L3 -18Q2 -12 2 -8Z" fill="#2a2a34" /><circle cx="0" cy="-21" r="2.8" fill="#14141a" /><path d="M0.6 -22.6h2.4" stroke="${c}" stroke-width="0.9" ${glow} /><path d="M2 -16L9 -9" stroke="#2a2a34" stroke-width="1.8" stroke-linecap="round" />`;
     street.push([x, c, 10, 0.3]);
     return o + '</g>'; };
-  let traffic = bike(176, 330, 1, CYAN) + bike(616, 340, -1, PINK);
+  let traffic = bike(176, STREET + 20, 1, CYAN) + bike(616, STREET + 22, -1, PINK);
   // a crowd on the lane under umbrellas (the reference's busy street at our angle): one scale, nearer a little bigger
   { const walker = (x, y, k, coat, umb, back = false) => { let o = human({ x, y, k, coat, skin: pick(['#b07a58', '#8a5a3c', '#c08a68', '#a06a48']), hair: pick(['#141214', '#2a1a14', '#3a3030']), arms: 'down' });
       if (back) o += `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><ellipse cx="0" cy="-31.6" rx="2.8" ry="3.2" fill="${pick(['#141214', '#2a1a14'])}" /></g>`;
@@ -329,7 +356,7 @@ export function oldTownScene() {
     traffic += walker(470, STREET + 9, 1.02, '#3a2a3a', '#1a1a20', true) + walker(660, STREET + 12, 1.04, '#2a2a30', '#2a4a6a') + walker(686, STREET + 10, 1.02, '#4a2a2a', null);
     traffic += walker(-40, STREET + 14, 1.04, '#2a3a2a', '#1a1a20') + walker(-62, STREET + 10, 1.0, '#3a3030', null, true) + walker(780, STREET + 16, 1.06, '#2a2a34', '#6a2a5a'); }
 
-  { const x = 262; const y = 314; // a delivery pod, a rounded box gliding on its glow, a face on its screen
+  { const x = 262; const y = STREET + 18; // a delivery pod, a rounded box gliding on its glow, a face on its screen
     traffic += `<path d="M${x - 14} ${y - 6}H${x - 60}" stroke="${VIOLET}" stroke-width="2" opacity="0.16" /><ellipse cx="${x}" cy="${y + 2}" rx="12" ry="2" fill="${VIOLET}" opacity="0.35" ${soft} />`;
     traffic += `<rect x="${x - 11}" y="${y - 16}" width="22" height="15" rx="3" fill="#2a2c36" /><rect x="${x + 5}" y="${y - 16}" width="6" height="15" rx="2" fill="${lt('#2a2c36', 0.35)}" />` + rect(x - 8, y - 13, 11, 6, '#0c1018') + `<path d="M${x - 6} ${y - 11}h1.4M${x - 2} ${y - 11}h1.4M${x - 6} ${y - 8.6}q2.2 1.4 4.4 0" stroke="${CYAN}" stroke-width="0.6" fill="none" ${glow} />` + rect(x - 11, y - 3, 22, 1, VIOLET, glow);
     street.push([x, VIOLET, 8, 0.3]); }
@@ -354,8 +381,26 @@ export function oldTownScene() {
     let sp = ''; for (let i = 0; i < 16; i++) sp += `M${f(x + 4 + r() * 20 + (r() - 0.5) * 20)} ${f(y - 16 - r() * 70)}h1.2v1.2h-1.2Z`; s += `<path d="${sp}" fill="${FIRE}" opacity="0.8" ${glow} />`;
     for (let i = 0; i < 5; i++) { const px = x + r() * 30 - 4; const py = y - 30 - r() * 50; s += `<rect x="${f(px)}" y="${f(py)}" width="3" height="2" fill="#c9a46a" opacity="0.55" transform="rotate(${Math.round(r() * 80 - 40)} ${f(px)} ${f(py)})" />`; } }
 
+
+  // --- our own roof, in front (round 10): the parapet along the bottom, the lane far below beyond it; a water tank, air-con
+  // units, the back of a rooftop sign with its glow spilling over, a dish, laundry on a line --------------------------
+  { const py = 298; let o = '';
+    o += `<ellipse cx="350" cy="${py}" rx="520" ry="16" fill="${FIRE}" opacity="0.1" ${haze} />` + rect(X0, py, VW, Y1 - py, '#141316') + rect(X0, py, VW, 1.4, lt('#2a2628', 0.5)) + rect(X0, py + 1.4, VW, 3, '#1e1c1f');
+    let stain = ''; for (let x = X0; x < X1; x += 14 + r() * 20) stain += `M${f(x)} ${py + 5}v${f(4 + r() * 12)}`; o += `<path d="${stain}" stroke="#0a0a0c" stroke-width="2" opacity="0.4" />`;
+    // the water tank on legs, left
+    o += rect(-130, py - 30, 3, 34, '#1c1a1d') + rect(-84, py - 30, 3, 34, '#1c1a1d') + rect(-134, py - 64, 56, 36, '#2a282c') + rect(-90, py - 64, 12, 36, lt('#2a282c', 0.3)) + `<ellipse cx="-106" cy="${py - 64}" rx="28" ry="4" fill="#323035" />` + `<path d="M-134 ${py - 52}h56M-134 ${py - 40}h56" stroke="#1a181c" stroke-width="1" />`;
+    // air-con units, right, a fan in each
+    for (const [ax, ay] of [[640, py - 18], [680, py - 18], [660, py - 36], [720, py - 18]]) o += rect(ax, ay, 36, 20, '#2c2c32') + rect(ax + 32, ay, 4, 20, lt('#2c2c32', 0.4)) + `<circle cx="${ax + 13}" cy="${ay + 10}" r="7" fill="#18181c" /><path d="M${ax + 7} ${ay + 10}h12M${ax + 13} ${ay + 4}v12" stroke="#2c2c32" stroke-width="1" />` + rect(ax + 22, ay + 4, 8, 1, '#3a3a40') + rect(ax + 22, ay + 8, 8, 1, '#3a3a40');
+    // the back of a rooftop sign at the right edge: its scaffold, the pink light spilling round its edges
+    o += `<ellipse cx="820" cy="${py - 40}" rx="60" ry="40" fill="${spill(PINK)}" />` + rect(790, py - 70, 70, 46, '#0e0d10') + `<path d="M790 ${py - 70}h70v46h-70Z" fill="none" stroke="${PINK}" stroke-width="1.2" opacity="0.7" ${glow} />`;
+    let sc = ''; for (const x of [796, 826]) sc += `M${x} ${py - 24}V${py + 4}`; sc += `M796 ${py - 8}L826 ${py - 24}`; o += `<path d="${sc}" stroke="#2a262a" stroke-width="2" />`;
+    // a satellite dish and laundry on a line
+    o += `<path d="M150 ${py}V${py - 18}" stroke="#2a282c" stroke-width="1.6" /><ellipse cx="146" cy="${py - 24}" rx="10" ry="12" fill="#3a383e" transform="rotate(-25 146 ${py - 24})" /><path d="M146 ${py - 24}l10 -4" stroke="#2a282c" stroke-width="0.8" />`;
+    o += `<path d="M-40 ${py - 34}Q40 ${py - 26} 110 ${py - 36}" stroke="#3a3a40" stroke-width="0.6" fill="none" />`; for (const [lx, c] of [[-20, '#8a3a3a'], [0, '#c9c2b0'], [24, '#3a5a7a'], [50, '#5a7a4a'], [78, '#c9c2b0']]) o += rect(lx, py - 31 + Math.abs(lx - 35) * 0.04, 12, 16 + r() * 6, c, 'opacity="0.8"');
+    s += o; }
+
   // --- one of yours: back to us, hood up, the rifle across the back; sodium rim on the right, the fire on the left ---
-  { const x = 420; const y = STREET + 30; const coat = '#232733'; const skin = '#8a5a3c'; const manAt = s.length;
+  { const x = 330; const y = 346; const coat = '#232733'; const skin = '#8a5a3c'; const manAt = s.length;
     s += `<ellipse cx="${x + 2}" cy="${y + 1}" rx="16" ry="2.6" fill="#05070a" opacity="0.7" />` + rect(x - 9, y + 2, 20, 20, coat, `opacity="0.18" ${soft}`);
     s += poly([[x - 8, y], [x - 6, y - 26], [x - 1, y - 26], [x, y]], mix(dk(coat, 0.5), FIRE, 0.1)) + poly([[x + 1, y], [x + 2, y - 26], [x + 7, y - 26], [x + 9, y]], dk(coat, 0.35)) + poly([[x + 6, y], [x + 7, y - 26], [x + 7.6, y - 26], [x + 9, y]], lt(coat, 0.4));
     s += rect(x - 9, y - 2, 8, 2.4, '#101217') + rect(x + 1, y - 2, 9, 2.4, '#101217');
@@ -366,7 +411,7 @@ export function oldTownScene() {
     s += poly([[x + 12, y - 44], [x + 15, y - 30], [x + 13, y - 29], [x + 10, y - 42]], lt(skin, 0.4));
     s += `<path d="M${x - 12} ${y - 48}Q${x} ${y - 52} ${x + 12} ${y - 48}" stroke="#181a20" stroke-width="1.4" fill="none" />`;
     s += `<path d="M${x - 14} ${y - 34}L${x + 16} ${y - 66}" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /><path d="M${x - 13} ${y - 35}L${x + 17} ${y - 67}" stroke="${lt('#2b3038', 0.5)}" stroke-width="0.8" />`;
-    s = s.slice(0, manAt) + `<g transform="translate(${x} ${y}) scale(0.52) translate(${-x} ${-y})">` + s.slice(manAt) + '</g>'; }
+    s = s.slice(0, manAt) + `<g transform="translate(${x} ${y}) scale(0.82) translate(${-x} ${-y})">` + s.slice(manAt) + '</g>'; }
 
   // --- mist, rain (bright near the fire and the shop), the grade, grain and a vignette ----------------------------
   s += fogBand(150, 90, 0.1);
