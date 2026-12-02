@@ -7,7 +7,20 @@ The owner asked to bring the Basin's picture in line with Glass Heights after it
 - `compare.png`: Glass Heights now, the Basin now, the Basin mockup.
 - `basin-race-night.png`: the mockup at 1440 wide. `basin-race-night-390.png`: at phone width (3x).
 
-## What it does, by the Heights recipe
+## Round 2 (owner's notes, same day)
+
+- The stands were blocking the course: the Old Stand now sits side-on behind the far straight, and the Glass
+  Galleries are out for now.
+- The horses ran behind the odds board: the board now stands on the betting hall's roof, behind the course, and the
+  field runs on the near straight in front of everything.
+- From the owner's reference picture (a neon race in the rain, not our angle): bigger horses with spray off a wet,
+  shining track that mirrors them; lit strips along both rails (cyan telemetry inside, amber on our side); the
+  winning post with a photo-finish line just ahead of the leader; the crowd low through the middle and packed up
+  both flanks; vertical neon on the nearest blocks (pawnshop, racing form, cha chaan teng, mahjong, massage, betting).
+- The jockeys rebuilt: crouched, white breeches, a boot, arms to the reins, a numbered saddle cloth (the leader is
+  1, Pepper, as on the board).
+
+## What round 1 did, by the Heights recipe
 
 - **Warm against cold.** Floodlight amber everywhere, with Glass Heights' cyan on the ridge above (Veridian-Apex's
   mark) and in the Glass Galleries' glass on the right, the corporate boxes, with the private bridge climbing out
