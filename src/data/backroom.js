@@ -13,7 +13,7 @@ export const SEATS = {
 export const SEAT_IDS = Object.keys(SEATS);
 
 export const BACKROOM = {
-  wageShare: 0.5, // a seated runner draws this share of their wage
+  wageShare: 0.25, // a seated runner draws this share of their wage (owner, 2026-12-02: a quarter; at half no seat but the Broker paid for itself, docs/sims/blind-stats-2026-12-02.md)
   // When a seat can be offered by hand (any one): this age, this many active weeks, or worn down by injury (this many serious injuries on
   // record, or Scarred: survived a critical). There is no career-ending injury in the game; "too hurt for jobs" is read from the record.
   offer: { age: 38, weeks: 52, serious: 3 },
@@ -22,7 +22,7 @@ export const BACKROOM = {
   steps: [[16, 3], [12, 2], [0, 1]],
   scoutSteps: [0, 1, 2, 2], // steps off a read's error (a read is at most 2 off) by the Scout's steps
   trainerPerStep: 0.15, // focus growth x (1 + this per step)
-  medicEvery: [0, 4, 3, 2], // by the Medic's steps: one extra day off an injury every this many days at home
+  medicRate: [0, 0.5, 1, 1.5], // by the Medic's steps: extra days off an injury per day at home (owner, 2026-12-02: stronger; was one day every 4/3/2)
   fixerPerStep: 0.08, // bribes, the fixer's fee and buyouts cost this much less per step
   fixerJobs: 1, // more job offers a week while the seat is filled
 };

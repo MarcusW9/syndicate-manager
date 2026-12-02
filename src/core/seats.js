@@ -40,8 +40,10 @@ export const scoutCut = (state) => BACKROOM.scoutSteps[seatSteps(state, 'scout')
 export const shrinkError = (err, steps) => Math.sign(err) * Math.max(0, Math.abs(err) - steps) || 0;
 /** The Trainer: the multiplier on training-focus growth. */
 export const trainerRate = (state) => 1 + BACKROOM.trainerPerStep * seatSteps(state, 'trainer');
-/** The Medic: an extra day off an injury every this many days at home (0: none). */
-export const medicEvery = (state) => BACKROOM.medicEvery[seatSteps(state, 'medic')] ?? 0;
+/** The Medic: extra days off an injury per day at home (0: none; 0.5 is one every other day). */
+export const medicRate = (state) => BACKROOM.medicRate[seatSteps(state, 'medic')] ?? 0;
+/** The Medic's extra days off on this day: the whole days the rate has added up to by today, less those by yesterday. */
+export const medicExtra = (state, day = state.day) => Math.floor(medicRate(state) * day) - Math.floor(medicRate(state) * (day - 1));
 /** The Fixer: a bribe, the fixer's fee or a buyout, as paid with the seat (rounded to ¥50, never more than asked). */
 export function fixerPrice(state, amount) {
   const steps = seatSteps(state, 'fixer');

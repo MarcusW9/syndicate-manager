@@ -125,8 +125,9 @@ export const GEAR = {
   charges: {
     // Breaching charges (the stat line's slice 4, 2026-12-01, owner: a gear kit, job beats only). Whoever carries them can take a crisis
     // choice that rolls Demolitions (core/mission.js canTake); each throw puts the alarm up a step and the job draws one more heat
-    // (data/jobStats.js CHARGES). Not in the loot pools (so no drop roll moves): bought in the shop.
-    name: 'Breaching charges', slot: 'tool', price: 900, bonus: { demolitions: 1 },
+    // (data/jobStats.js CHARGES). Not in the loot pools (so no drop roll moves): bought in the shop. Demolitions +3 since 2026-12-02 (was +1;
+    // owner: "make charges tempting early"; the four charge choices 2 easier too).
+    name: 'Breaching charges', slot: 'tool', price: 900, bonus: { demolitions: 3 },
     desc: 'Shaped charges and det cord. Opens a wall, a door or a safe the loud way: every charge puts the alarm up, and a job that uses them draws more heat.',
   },
   picks: {

@@ -47,3 +47,21 @@ Expected stat by age for a runner at 12 in every stat (a ceiling of 16), from ag
 | 50 | 4.0 | 6.0 | 8.0 | 10.0 | 15.2 |
 
 The sim crews start in their twenties, so three seasons do not reach the fade; the arc is read from the table, not from play.
+
+## After the owner's answers (same day): a quarter wage, a stronger Medic, tempting charges
+
+Seats at a quarter of the wage (¥250 a week for this elder) and the Medic at 0.5/1/1.5 extra days off a day, the same 30 seeds:
+
+| Seat | Good (12) | Exceptional (16) |
+| --- | --- | --- |
+| Scout | −8.6% ±0.0 | −8.6% ±0.0 |
+| Trainer | −8.6% ±0.0 | −8.6% ±0.0 |
+| Medic | −4.6% ±11.7 (11/30 up) | −4.2% ±11.4 (11/30) |
+| Broker | **+10.8%** ±11.8 (18/30) | +10.8% ±11.8 |
+
+The Medic now earns back about half its wage in cash (and a crew that heals fast is a safer one); the Broker pays well; Scout and Trainer
+still show only their wage, as the sim player never uses them.
+
+**Charges:** Demolitions +3 (was +1) and the four charge choices 2 easier. With a starting crew carrying them, blowing it rates **low** risk on
+the extra-guards and tip-off surprises, level with the best other way (it rated worse than the quiet way before). The careful sim player, which
+takes the first of two equal options, throws 0-3 a season (seeds 1-4); a player now sees it offered as a low-risk way through.

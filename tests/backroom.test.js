@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { freshRecord } from '../src/core/record.js';
 import { canOfferSeat, takeSeat, oneLastJob, returnLastJobs, letSeatGo, openSeats, backroomWages } from '../src/core/backroom.js';
-import { seatSteps, seatPower, fixerPrice, fixerJobs, trainerRate, medicEvery, scoutCut, seated } from '../src/core/seats.js';
+import { seatSteps, seatPower, fixerPrice, fixerJobs, trainerRate, medicRate, medicExtra, scoutCut, seated } from '../src/core/seats.js';
 import { arrivalsPerWeek } from '../src/core/jobs.js';
 import { weeklyBill } from '../src/core/time.js';
 import { checkRetirement } from '../src/core/retirement.js';
@@ -59,12 +59,13 @@ test('taking a seat: off the crew, gear to the stash, half the wage on the bill;
 
 test('each seat does its one thing, and an empty seat does nothing', () => {
   let s = game();
-  assert.equal(trainerRate(s), 1); assert.equal(medicEvery(s), 0); assert.equal(scoutCut(s), 0); assert.equal(fixerPrice(s, 1000), 1000);
+  assert.equal(trainerRate(s), 1); assert.equal(medicRate(s), 0); assert.equal(scoutCut(s), 0); assert.equal(fixerPrice(s, 1000), 1000);
   const [a, b, c] = s.crew;
   for (const o of [a, b, c]) old(o);
   a.stats.medical = 12; b.stats.judgement = 10; b.stats.awareness = 10; c.stats.leadership = 8;
   s = takeSeat(s, a.id, 'medic'); s = takeSeat(s, b.id, 'scout'); s = takeSeat(s, c.id, 'trainer');
-  assert.equal(medicEvery(s), BACKROOM.medicEvery[2]);
+  assert.equal(medicRate(s), BACKROOM.medicRate[2]);
+  assert.equal([1, 2, 3, 4].reduce((n, d) => n + medicExtra(s, d), 0), 4 * BACKROOM.medicRate[2], 'a Good medic: a day off a day');
   assert.equal(scoutCut(s), BACKROOM.scoutSteps[1]);
   assert.ok(trainerRate(s) > 1);
   // The Trainer: focus growth is faster, the rest is not.
@@ -86,7 +87,7 @@ test('one last job: the sitter rejoins the crew, the seat waits idle, and they g
   assert.equal(seated(s, 'medic'), null);
   assert.equal(s.backroom.reserved.medic, op.id);
   assert.ok(!openSeats(s).includes('medic'), 'the seat is held');
-  assert.equal(medicEvery(s), 0, 'and does nothing meanwhile');
+  assert.equal(medicRate(s), 0, 'and does nothing meanwhile');
   assert.equal(canOfferSeat(s, back).ok, false);
   returnLastJobs(s);
   assert.ok(s.crew.some((o) => o.id === op.id), 'no job yet: still out');

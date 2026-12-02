@@ -3,7 +3,7 @@
 // One last job, Let them go), or who could take it. The name on screen is NAMES.backOffice (src/config/names.js).
 
 import { SEATS, SEAT_IDS, BACKROOM } from '../data/backroom.js';
-import { seated, seatPower, seatWord, seatSteps, scoutCut, trainerRate, medicEvery } from '../core/seats.js';
+import { seated, seatPower, seatWord, seatSteps, scoutCut, trainerRate, medicRate } from '../core/seats.js';
 import { canOfferSeat, openSeats } from '../core/backroom.js';
 import { statLabel } from '../data/stats.js';
 import { NAMES } from '../config/names.js';
@@ -18,7 +18,7 @@ function givesText(state, seat) {
   if (!steps) return '';
   if (seat === 'scout') return scoutCut(state) >= 2 ? 'Reads a ceiling right.' : 'Reads a ceiling a step closer.';
   if (seat === 'trainer') return `Training focus grows ${Math.round((trainerRate(state) - 1) * 100)}% faster.`;
-  if (seat === 'medic') return `An extra day off an injury every ${medicEvery(state)} days at home.`;
+  if (seat === 'medic') return `Injuries heal ${1 + medicRate(state)}× as fast at home.`;
   return `Bribes, the fixer and buyouts ${Math.round(BACKROOM.fixerPerStep * steps * 100)}% cheaper; one more job a week.`;
 }
 
@@ -51,7 +51,7 @@ export function renderBackOffice(state) {
   const ready = state.crew.filter((op) => canOfferSeat(state, op).ok);
   const open = openSeats(state);
   return `
-    <p class="muted small">Old hands keep working here: no jobs, half their wage, and each seat helps the whole crew. A seat opens to a runner at ${BACKROOM.offer.age}, after a year with us, or once injuries have worn them down; one who asks to retire can take one too.</p>
+    <p class="muted small">Old hands keep working here: no jobs, a quarter of their wage, and each seat helps the whole crew. A seat opens to a runner at ${BACKROOM.offer.age}, after a year with us, or once injuries have worn them down; one who asks to retire can take one too.</p>
     ${SEAT_IDS.map((seat) => {
       const op = seated(state, seat);
       const away = state.backroom?.reserved?.[seat] ? state.crew.find((o) => o.id === state.backroom.reserved[seat]) : null;

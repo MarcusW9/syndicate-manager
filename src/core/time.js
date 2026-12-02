@@ -37,7 +37,7 @@ import { refreshArmoury } from './looks.js';
 import { homeOf, hasRoom } from './halls.js';
 import { ROOM_EFFECT } from '../data/hallBuild.js';
 import { brokerWeek } from './broker.js';
-import { medicEvery, seatedOps } from './seats.js';
+import { medicExtra, seatedOps } from './seats.js';
 import { isAway } from './crew.js';
 import { returnLastJobs, backroomWages } from './backroom.js';
 
@@ -81,7 +81,7 @@ export function advanceDay(prev) {
   state.day += 1;
   startCashDay(state); // the top bar shows today's change against this, and what made it up (cashToday)
 
-  const every = medicEvery(state);
+  const medicDays = medicExtra(state);
   for (const op of state.crew) {
     expireStatuses(op, state.day);
     const c = op.condition;
@@ -89,8 +89,8 @@ export function advanceDay(prev) {
     c.fatigue = Math.max(0, c.fatigue - (hasRoom(home, 'canteen') ? ROOM_EFFECT.canteenRest : 8)); // resting recovers
     c.neuralLoad = Math.max(neuralFloor(op), c.neuralLoad - 3); // implants keep a floor (core/gear.js)
     if (c.injuryDays > 0) {
-      // The back room's Medic (core/seats.js): an extra day off every few days for anyone at home.
-      const medic = every && !isAway(state, op) && state.day % every === 0 ? 1 : 0;
+      // The Elders' Table's Medic (core/seats.js): extra days off for anyone at home.
+      const medic = isAway(state, op) ? 0 : medicDays;
       c.injuryDays = Math.max(0, c.injuryDays - (hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1) - medic);
       if (c.injuryDays === 0 && c.injury !== 'dead') c.injury = 'healthy';
     }
