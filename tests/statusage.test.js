@@ -3,7 +3,7 @@
 // the guards' attacks is the runner's side of the roll.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playSeason, rollsOf, chanceOf } from '../scripts/lib/stat-usage.mjs';
+import { playSeason, rollsOf, chanceOf, fightStatOf } from '../scripts/lib/stat-usage.mjs';
 
 test('counting rolls never changes a run: same seed, same cash, with and without the counter', { timeout: 120000 }, () => {
   for (const policy of ['careful', 'mixed', 'tong']) {
@@ -37,4 +37,24 @@ test('the counter reads a roll as d20 + value >= need, and turns the guards\' at
   assert.equal(r[2].p, 1 - chanceOf(6, 18));
   assert.equal(r[2].costly, true);
   assert.equal(r[3].costly, false, 'a missed shot is not a cost on its own');
+});
+
+test('engine-2 fight lines (feedLine: `rule`, no `stat`) read back as the stat they rolled', () => {
+  const roll = { die: 10, need: 16, value: 8 };
+  const lines = [
+    { kind: 'shoot', rule: 'attack', actor: { id: 'a' }, success: true, ...roll },
+    { kind: 'shoot', rule: 'attack', close: true, actor: { id: 'a' }, success: false, ...roll },
+    { kind: 'overwatch', rule: 'overwatch', kit: 'rifle', actor: { id: 'o' }, success: true, ...roll },
+    { kind: 'overwatch', rule: 'overwatch', kit: 'deck', actor: { id: 'o' }, success: false, ...roll },
+    { kind: 'note', rule: 'jam', actor: { id: 'b' }, success: true, ...roll },
+    { kind: 'stabilise', rule: 'stabilise', actor: { id: 'm' }, success: false, ...roll },
+    { kind: 'guard', rule: 'shot', targetId: 'a', success: true, damage: 2 }, // an enemy shot: no roll
+    { kind: 'overwatch', rule: 'overwatch', actor: { id: 'o' }, success: true, damage: 2 }, // a taken-over drone's shot: no roll
+  ];
+  assert.equal(fightStatOf(lines[1]), 'closeCombat');
+  const r = rollsOf([{ kind: 'battle', phase: 'round', lines }]);
+  assert.deepEqual(r.map((x) => x.stat), ['combat', 'closeCombat', 'marksmanship', 'tech', 'tech', 'medical']);
+  assert.equal(r[5].costly, true, 'a failed stabilise is costly');
+  assert.ok(r.slice(0, 5).every((x) => !x.costly), 'a missed attack or overwatch is not a cost on its own');
+  assert.equal(r[0].op, 'a');
 });

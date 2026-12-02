@@ -6,7 +6,10 @@
 // A roll in an event is { stat, value, die, need, success }: success when die + value >= need. The
 // guards' attacks (core/battle.js guardAttack) are written from the guard's side (value = their
 // skill, need = 10 + the runner's cool and cover), so they're turned round here: the runner holds
-// when the guard misses.
+// when the guard misses (engine 1 only). Engine-2 lines (core/fight.js, written by core/runfight.js feedLine) drop `stat` but keep
+// `rule` (the line's own kind), so fightStatOf reads the stat back from the rule: an attack is Close combat if `close`, else
+// Shooting; overwatch reads its kit's stat; a jam is Hacking; stabilise and patch are Medical. The turret has no runner, and the
+// enemies' shots carry no roll.
 import { FOLLOW } from '../../src/core/piloting.js';
 import { createNewGame } from '../../src/core/state.js';
 import { hire, canHire, nextExpansion, expandSafehouse, STARTING_ROSTER_CAP } from '../../src/core/recruits.js';
@@ -19,10 +22,14 @@ import { jossPicks } from '../../src/core/squad.js';
 import { sendOff } from '../../src/core/autorun.js';
 import { pickLeaders } from '../../src/core/lead.js';
 import { makeRng, hash } from '../../src/core/rng.js';
+import { GEAR } from '../../src/data/gear.js';
 import { sideTaskById } from '../../src/core/sidetasks.js';
 import { autoFounders, playMission, carefulPolicy } from '../../tests/play.js';
 
-export const STATS = ['combat', 'stealth', 'tech', 'social', 'medical', 'piloting', 'cool'];
+/** The seven stats every job rolled before the stat line (and the default boosts in sim-stats). */
+export const OLD_STATS = ['combat', 'stealth', 'tech', 'social', 'medical', 'piloting', 'cool'];
+/** Every stat a roll can read now (the stat line's slices 2-4). */
+export const STATS = [...OLD_STATS, 'closeCombat', 'marksmanship', 'agility', 'demolitions', 'awareness', 'judgement', 'teamwork'];
 export const APPROACH_IDS = ['stealth', 'tech', 'loud', 'con'];
 export const DECISIVE = [0.15, 0.85];
 
@@ -31,6 +38,18 @@ export const chanceOf = (value, need) => Math.min(1, Math.max(0, (21 - (need - v
 
 const blankStat = () => ({ rolls: 0, jobs: 0, decisive: 0, costly: 0, fails: 0 });
 export const blankTally = () => Object.fromEntries(STATS.map((s) => [s, blankStat()]));
+
+const FIGHT_RULE_STAT = { jam: 'tech', stabilise: 'medical', patch: 'medical' };
+/**
+ * The stat a fight line rolled, or null. Engine 1's lines carry `stat`; engine 2's (feedLine) carry `rule` instead.
+ * Exported for the test.
+ */
+export function fightStatOf(l) {
+  if (l.stat) return l.stat;
+  if (l.rule === 'attack') return l.close ? 'closeCombat' : 'combat';
+  if (l.rule === 'overwatch') return GEAR[l.kit]?.overwatch?.stat ?? null;
+  return FIGHT_RULE_STAT[l.rule] ?? null;
+}
 
 /**
  * One job's rolls, flattened: [{ stat, op, p, success, costly, where }], the runner's side of each.
@@ -44,13 +63,14 @@ export function rollsOf(events) {
   events.forEach((e, i) => {
     if (e.kind === 'battle') {
       for (const l of e.lines ?? []) {
-        if (!l.stat || l.die == null || !STATS.includes(l.stat)) continue; // the hall's turret has no runner behind it
-        if (l.kind === 'guard') {
+        const stat = fightStatOf(l);
+        if (!stat || l.die == null || !STATS.includes(stat)) continue; // the hall's turret has no runner behind it; enemy shots no roll
+        if (l.kind === 'guard' && l.stat) { // engine 1: the guard's roll, turned round
           const p = 1 - chanceOf(l.value, l.need); // the guard's chance, turned round
           out.push({ stat: 'cool', op: l.targetId, p, success: !l.success, costly: l.success && l.damage > 0, where: 'fight' });
         } else {
           const p = chanceOf(l.value, l.need);
-          out.push({ stat: l.stat, op: l.actor?.id, p, success: l.success, costly: !l.success && l.kind === 'stabilise', where: 'fight' });
+          out.push({ stat, op: l.actor?.id, p, success: l.success, costly: !l.success && (l.rule ?? l.kind) === 'stabilise', where: 'fight' });
         }
       }
       return;
@@ -141,7 +161,7 @@ export function makeCounter() {
       for (const r of rolls) { const w = (run.byWhere[r.where] ??= {}); w[r.stat] = (w[r.stat] ?? 0) + 1; }
       for (const id of m.back.crewIds) {
         const main = mainOf.get(id);
-        if (!main) continue; // a freelancer, gone home
+        if (!main || !run.spec[main]) continue; // a freelancer, gone home
         run.spec[main].jobs++;
         if (rolls.some((r) => r.op === id && r.stat === main)) run.spec[main].rolled++;
       }
