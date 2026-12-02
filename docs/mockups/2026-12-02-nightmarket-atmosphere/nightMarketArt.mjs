@@ -108,7 +108,7 @@ export function nightMarketScene() {
   const blocks = [[0, 96], [118, 120], [230, 88], [336, 132], [478, 104], [586, 136], [-98, 96], [724, 92], [-196, 96], [818, 96]];
   const tops = [];
   for (let i = 0; i < blocks.length; i++) {
-    const [x, w] = blocks[i]; const top = [-260, -60, -230, -300, -6, -80, -140, -190, -110, -220][i] + r() * 10; tops.push(top);
+    const [x, w] = blocks[i]; const top = [-260, -60, -230, -30, -6, -80, -140, -190, -110, -220][i] + r() * 10; tops.push(top);
     const c = dk(['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c', '#33302e', '#30343a', '#38322e', '#2e3238'][i], 0.35);
     s += rect(x, top, w, STREET - top, c) + rect(x, top, w, STREET - top, `url(#${p}-shade)`) + rect(x, top, w * 0.3, STREET - top, `url(#${p}-side)`);
     s += rect(x + w - 3, top, 3, STREET - top, lt(c, 0.45)) + rect(x, top, w, 2, lt(c, 0.3)) + rect(x - 1, top - 2, w + 2, 2, dk(c, 0.3));
@@ -252,22 +252,15 @@ export function nightMarketScene() {
   // --- the mahjong parlour upstairs: green table light, a hanging lamp, the players' shadows behind the glass ------
   // (owner, 2026-12-02: the players were giants against the windows) three window bays at the block's own size, lit
   // green from the table, the players small at it, a shade over the table, cage bars like every other window
-  // (owner, round 6: "the parlour could be bigger ... since it's meant to be a whole building") the mahjong parlour is
-  // the whole block: every floor a hall of green-lit tables behind big windows, players round each, a shade over every
-  // table, running up out of the frame, so we see its lower half; 麻雀館 in big green neon down its edge
-  { const [bx, bw] = blocks[3]; const top = Y0 - 10; const bot = 168; let win = ''; let felt = ''; let cone = ''; let pax = ''; let lamp = ''; let fl = '';
-    const bust = (hx, yb, k = 1) => `M${f(hx - 3.2 * k)} ${f(yb)}C${f(hx - 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx - 2 * k)} ${f(yb - 3.4 * k)} ${f(hx - 1 * k)} ${f(yb - 3.6 * k)}L${f(hx - 0.8 * k)} ${f(yb - 4.4 * k)}C${f(hx - 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx - 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx)} ${f(yb - 8.7 * k)}C${f(hx + 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx + 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx + 0.8 * k)} ${f(yb - 4.4 * k)}L${f(hx + 1 * k)} ${f(yb - 3.6 * k)}C${f(hx + 2 * k)} ${f(yb - 3.4 * k)} ${f(hx + 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx + 3.2 * k)} ${f(yb)}Z`;
-    s += `<ellipse cx="${bx + bw / 2}" cy="40" rx="${bw}" ry="160" fill="${GREEN}" opacity="0.1" ${haze} />` + rect(bx, top, bw, bot - top, '#0c1610');
-    for (let y = top + 4; y < bot - 26; y += 30) { fl += `M${bx} ${y + 26}h${bw}`;
-      for (const wx of [bx + 8, bx + bw / 2 + 4]) { const ww = bw / 2 - 12; win += `M${wx} ${y}h${ww}v22h${-ww}Z`; felt += `M${wx} ${y + 15}h${ww}v7h${-ww}Z`;
-        const cx = wx + ww / 2; lamp += `M${cx - 4} ${y + 4}h8l-2 -2h-4Z`; cone += `M${cx - 4} ${y + 4}L${cx - 12} ${y + 15}H${cx + 12}L${cx + 4} ${y + 4}Z`;
-        for (const dx of [-16, -7, 7, 16]) if (Math.abs(dx) < ww / 2 - 2) pax += bust(cx + dx, y + 16, 0.95); } }
-    s += `<path d="${win}" fill="#1f5a3a" /><path d="${cone}" fill="${GREEN}" opacity="0.18" /><path d="${pax}" fill="#08140c" /><path d="${felt}" fill="#2a9a5a" opacity="0.85" /><path d="${lamp}" fill="#c8ffd8" ${glow} />`;
-    s += `<path d="${win}" fill="none" stroke="#08100a" stroke-width="1.4" /><path d="${fl}" stroke="${GREEN}" stroke-width="2.4" opacity="0.25" /><path d="${fl}" stroke="${mix(GREEN, '#fff', 0.4)}" stroke-width="0.5" />`;
-    // the big vertical sign down the parlour's right edge
-    const vx = bx + bw - 2; const t = [...'麻雀館']; s += `<ellipse cx="${vx + 9}" cy="40" rx="30" ry="70" fill="${spill(GREEN)}" />` + rect(vx, -10, 18, t.length * 22 + 8, '#08120c') + `<rect x="${vx + 1}" y="-9" width="16" height="${t.length * 22 + 6}" fill="${GREEN}" opacity="0.25" /><rect x="${vx + 1.5}" y="-8.5" width="15" height="${t.length * 22 + 5}" fill="none" stroke="${GREEN}" stroke-width="4" opacity="0.35" /><rect x="${vx + 1.5}" y="-8.5" width="15" height="${t.length * 22 + 5}" fill="none" stroke="${mix(GREEN, '#fff', 0.6)}" stroke-width="1" />`;
-    t.forEach((k, i) => { s += `<text x="${vx + 9}" y="${8 + i * 22}" class="da-neon" fill="none" stroke="${GREEN}" stroke-width="3" opacity="0.55" font-size="16" text-anchor="middle">${k}</text><text x="${vx + 9}" y="${8 + i * 22}" class="da-neon" fill="#e9ffef" font-size="16" text-anchor="middle">${k}</text>`; });
-    street.push([bx + bw / 2, GREEN, bw * 0.7, 0.4]); }
+  { const x = 374; const y = 132; const w = 54; const h = 15;
+    s += `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="40" ry="18" fill="${spill(GREEN)}" />` + rect(x - 1.5, y - 1.5, w + 3, h + 3, '#14171d');
+    for (let i = 0; i < 3; i++) { const px = x + i * 18.5;
+      s += rect(px, y, 17, h, '#0f2a1c') + rect(px, y + h * 0.5, 17, h * 0.5, GREEN, 'opacity="0.35"');
+      for (const [hx, k] of [[px + 5, 0.32], [px + 12, 0.3]]) if (i !== 1 || hx > px + 8) s += human({ x: hx, y: y + h + 1, k, coat: '#0a140e', skin: '#1a2a1e', hair: '#0a140e', arms: 'folded', legs: false, light: GREEN });
+      s += rect(px, y + h - 3, 17, 3, '#1f6a40') + `<path d="M${px + 3} ${y}v${h}M${px + 7} ${y}v${h}M${px + 11} ${y}v${h}M${px + 15} ${y}v${h}" stroke="#2a3a30" stroke-width="0.4" />`; }
+    const lx = x + 18.5 + 5; s += `<path d="M${lx} ${y}V${y + 3}" stroke="#2b2f36" stroke-width="0.5" />` + poly([[lx - 2.6, y + 4.6], [lx + 2.6, y + 4.6], [lx + 1.6, y + 3], [lx - 1.6, y + 3]], '#2a8a50') + poly([[lx - 2.6, y + 4.6], [lx - 6, y + h - 3], [lx + 6, y + h - 3], [lx + 2.6, y + 4.6]], GREEN, 'opacity="0.18"') + `<circle cx="${lx}" cy="${y + 4.6}" r="0.6" fill="#e9ffe0" ${glow} />`;
+    s += rect(x - 1.5, y + h + 1.5, w + 3, 1.4, '#2a2d33');
+    s += hsign(x - 2, y - 15, '三樓雀館', GREEN, 6.5); }
 
   // --- Madam Rao's Silk & Credit Emporium: a warm shopfront, saris hung from a rail in folds, gold borders, her counter --
   { const x0 = 120; const top = 222;
@@ -320,12 +313,15 @@ export function nightMarketScene() {
   // the market; guests ride a cage lift up the mast): the hull with its patches, the gondola's gold-lit baccarat floor,
   // 喜樂 in neon, the mast with the cage lift climbing it, tethers, searchlights sweeping, warning lights -----------------
   { const cx = 250; const cy = -104; const rx = 170; const ry = 34; let o = '';
-    o += `<path d="M${cx - 150} ${cy + 30}L${cx - 230} ${STREET - 40}M${cx + 120} ${cy + 30}L${cx + 260} 40" stroke="#3a3a44" stroke-width="0.6" opacity="0.7" />`; // tethers
+    // (owner, round 6: "the floating thing should be bigger and therefore only see the bottom half of it") the hull is
+    // drawn at its old size and scaled up K times about its centre, the centre set at the top of the frame (CY)
+    const K = 1.9; const CY = -168; const nose = cx - rx * K;
+    o += `<path d="M${nose + 40} ${CY + 40}L${nose - 60} ${STREET - 40}M${cx + 220} ${CY + 50}L${cx + 340} 40" stroke="#3a3a44" stroke-width="0.6" opacity="0.7" />`; // tethers
     // the mast: a lattice tower from the lane to the nose, the cage lift partway up
-    const mx = -60; let lat = `M${mx} ${cy}V${STREET - 50}M${mx + 10} ${cy}V${STREET - 50}`; for (let y = cy; y < STREET - 50; y += 10) lat += `M${mx} ${y}L${mx + 10} ${y + 10}M${mx + 10} ${y}L${mx} ${y + 10}`;
-    o += `<path d="${lat}" stroke="#2c2a32" stroke-width="1" />` + rect(mx - 2, cy - 4, 14, 6, '#2c2a32') + `<circle cx="${mx + 5}" cy="${cy - 6}" r="1.4" fill="${RED}" ${bloom} />`;
+    const mx = nose - 24; let lat = `M${mx} ${CY}V${STREET - 50}M${mx + 10} ${CY}V${STREET - 50}`; for (let y = CY; y < STREET - 50; y += 10) lat += `M${mx} ${y}L${mx + 10} ${y + 10}M${mx + 10} ${y}L${mx} ${y + 10}`;
+    o += `<path d="${lat}" stroke="#2c2a32" stroke-width="1" />` + rect(mx - 2, CY - 4, 14, 6, '#2c2a32') + `<circle cx="${mx + 5}" cy="${CY - 6}" r="1.4" fill="${RED}" ${bloom} />`;
     o += rect(mx + 1, 60, 8, 12, '#3a3428') + rect(mx + 2, 61, 6, 9, '#ffd9a0', `opacity="0.85" ${glow}`) + `<circle cx="${mx + 5}" cy="65" r="1.2" fill="#2a2420" />`;
-    o += `<path d="M${mx + 10} ${cy + 2}L${cx - rx + 10} ${cy}" stroke="#2c2a32" stroke-width="2.4" />`;
+    o += `<path d="M${mx + 10} ${CY + 2}L${nose + 10} ${CY}" stroke="#2c2a32" stroke-width="2.4" />`; const hullAt = o.length;
     // searchlights from the gondola, sweeping down
     o += `<path d="M${cx - 40} ${cy + 46}L${cx - 140} ${STREET}L${cx - 90} ${STREET}Z" fill="${WARM}" opacity="0.05" /><path d="M${cx + 60} ${cy + 46}L${cx + 130} ${STREET}L${cx + 180} ${STREET}Z" fill="${PINK}" opacity="0.05" />`;
     // the hull: patched silver, lit from below by the market, a dark top, the patches
@@ -335,13 +331,14 @@ export function nightMarketScene() {
     o += `<path d="M${cx + rx - 10} ${cy}L${cx + rx + 26} ${cy - 22}L${cx + rx + 26} ${cy + 22}Z" fill="#4a4a56" /><path d="M${cx + rx + 6} ${cy - 4}h20" stroke="#2a2a34" stroke-width="1" />`; // the tail fins
     // a ring of neon round the hull's waist, 喜樂 on its side
     o += `<path d="M${cx - rx + 8} ${cy + 6}Q${cx} ${cy + 24} ${cx + rx - 8} ${cy + 6}" stroke="${PINK}" stroke-width="3" fill="none" opacity="0.25" /><path d="M${cx - rx + 8} ${cy + 6}Q${cx} ${cy + 24} ${cx + rx - 8} ${cy + 6}" stroke="${mix(PINK, '#fff', 0.45)}" stroke-width="0.7" fill="none" />`;
-    o += `<text x="${cx - 70}" y="${cy + 4}" class="da-neon" fill="${mix(LIGHT, '#fff', 0.35)}" font-size="20" text-anchor="middle" ${glow}>喜樂</text>`;
+    o += `<text x="${cx - 80}" y="${cy + 22}" class="da-neon" fill="none" stroke="${PINK}" stroke-width="2" opacity="0.5" font-size="15" text-anchor="middle">喜樂</text><text x="${cx - 80}" y="${cy + 22}" class="da-neon" fill="#fff0fa" font-size="15" text-anchor="middle">喜樂</text>`;
     // the gondola: the baccarat floor lit gold, players at the windows, a strip of lights under it
     const gx = cx - 40; const gy = cy + ry - 4; o += `<path d="M${gx} ${gy}H${gx + 110}L${gx + 100} ${gy + 20}H${gx + 10}Z" fill="#2a2630" />`;
     let gw = ''; for (let k = 0; k < 8; k++) gw += `M${gx + 14 + k * 11} ${gy + 4}h8v9h-8Z`; o += `<path d="${gw}" fill="#ffd27a" opacity="0.85" ${glow} />`;
-    let gp = ''; for (let k = 0; k < 8; k++) if (r() < 0.7) { const hx = gx + 18 + k * 11; gp += `M${hx - 1.4} ${gy + 9}a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM${hx - 2.6} ${gy + 13}Q${hx} ${gy + 9.6} ${hx + 2.6} ${gy + 13}Z`; } o += `<path d="${gp}" fill="#3a2a20" />`;
+    let gp = ''; for (let k = 0; k < 8; k++) if (r() < 0.7) { const hx = gx + 18 + k * 11; { const k = 0.62; const yb = gy + 13; gp += `M${f(hx - 3.2 * k)} ${f(yb)}C${f(hx - 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx - 2 * k)} ${f(yb - 3.4 * k)} ${f(hx - k)} ${f(yb - 3.6 * k)}L${f(hx - 0.8 * k)} ${f(yb - 4.4 * k)}C${f(hx - 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx - 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx)} ${f(yb - 8.7 * k)}C${f(hx + 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx + 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx + 0.8 * k)} ${f(yb - 4.4 * k)}L${f(hx + k)} ${f(yb - 3.6 * k)}C${f(hx + 2 * k)} ${f(yb - 3.4 * k)} ${f(hx + 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx + 3.2 * k)} ${f(yb)}Z`; } } o += `<path d="${gp}" fill="#3a2a20" />`;
     o += `<path d="M${gx + 12} ${gy + 20.6}H${gx + 98}" stroke="${LIGHT}" stroke-width="2.4" opacity="0.25" /><path d="M${gx + 12} ${gy + 20.6}H${gx + 98}" stroke="${mix(LIGHT, '#fff', 0.4)}" stroke-width="0.5" />`;
     o += `<circle cx="${cx - rx + 6}" cy="${cy}" r="1.4" fill="${RED}" ${bloom} /><circle cx="${cx + rx + 24}" cy="${cy - 20}" r="1.2" fill="${GREEN}" ${bloom} /><circle cx="${cx}" cy="${cy - ry}" r="1.2" fill="#fff" ${bloom} />`;
+    o = o.slice(0, hullAt) + `<g transform="translate(${cx} ${CY}) scale(${K}) translate(${-cx} ${-cy})">` + o.slice(hullAt) + '</g>';
     s += o; }
   const bridge = (a, b, y, c, walkers) => { let o = `<ellipse cx="${(a + b) / 2}" cy="${y + 6}" rx="${(b - a) * 0.6}" ry="14" fill="${spill(c)}" />`;
     o += rect(a, y, b - a, 4, '#262426') + rect(a, y, b - a, 0.8, lt('#262426', 0.5)) + `<path d="M${a} ${y + 4.6}H${b}" stroke="${c}" stroke-width="2.6" opacity="0.2" /><path d="M${a} ${y + 4.6}H${b}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.5" />`;

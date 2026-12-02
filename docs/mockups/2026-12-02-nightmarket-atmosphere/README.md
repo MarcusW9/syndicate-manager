@@ -9,7 +9,15 @@ redraws the pictures.
 
 - `compare.png`: Glass Heights now, the Night Market now, the mockup. `nightmarket-night.png` at 1440 wide, `-390` at phone width.
 
-## Round 6 (owner, same day): the mahjong parlour, a whole building
+## Round 7 (owner, same day): the Hei Lok, bigger, its lower half
+
+- "No, I mean the [gambling parlour] is floating, right? So the floating thing should be bigger and therefore only see
+  the bottom half of it". Round 6's green parlour tower is undone (the code is back to round 5's). The *Hei Lok* is now
+  drawn nearly twice the size with its centre at the top of the frame, so we see the underside of the hull and the
+  gambling deck slung below it, big and gold-lit, its players as silhouettes at the windows; 喜樂 sits lower on the hull
+  where it shows; the mast moved out to the new nose.
+
+## Round 6, set aside (the owner meant the airship)
 
 - "The parlour could be bigger and maybe we only see the bottom half of it since it's meant to be a whole building
   essentially". The block it was in is now the parlour: every floor a hall behind two big windows, green-lit tables,
