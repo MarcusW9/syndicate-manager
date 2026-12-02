@@ -7,6 +7,13 @@ The owner asked to bring the Basin's picture in line with Glass Heights after it
 - `compare.png`: Glass Heights now, the Basin now, the Basin mockup.
 - `basin-race-night.png`: the mockup at 1440 wide. `basin-race-night-390.png`: at phone width (3x).
 
+## Round 6 (owner, same day): closer, no front crowd
+
+- The scene is still drawn on 720 x 360 but framed on a 600 x 300 window (the same 2:1 shape) that ends just under
+  the near rail: everything is a fifth bigger and the terrace crowd is out of shot, so it is no longer drawn.
+- The crowd is now the Old Stand's. One of yours watches from the stand's stair landing across the course, hood up,
+  the cyan visor the only thing looking this way.
+
 ## Round 5 (owner, same day): the cost pass
 
 Measured at 6x CPU throttle, the middle of nine runs each, alternating: **Basin before 559 ms, after 266 ms;

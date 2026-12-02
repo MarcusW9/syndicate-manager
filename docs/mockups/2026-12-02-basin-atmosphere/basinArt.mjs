@@ -2,12 +2,15 @@
 // Race night at Lantern Course, 720 x 360, floodlight amber against the cold glass of the Heights on the ridge above.
 // Depth in rows: the ridge and its towers, then the bowl's cramped blocks in hazy rows rising to both edges (every
 // balcony watching), neon on the nearest blocks, the Old Stand and the odds board across the course, the wet infield, then the field on the near straight
-// heading for the winning post (rim-lit silhouettes, spray off the going, mirrored in the wet), and the crowd low through the
-// middle and packed up both flanks, one of yours among them. Seeded, pure strings, no DOM.
+// heading for the winning post (rim-lit silhouettes, spray off the going, mirrored in the wet). The
+// crowd is the stand's; one of yours watches from its stair landing. Seeded, pure strings, no DOM.
 import { mix } from '../../../src/ui/art.js';
 import { HORSE, TAIL, JOCKEY } from './horse.mjs';
 
 const W = 720; const H = 360;
+// The view (owner, 2026-12-02: "closer, so we don't need to see the front crowd"): drawn on 720 x 360, framed on a
+// 600 x 300 window that ends just under the near rail, so everything is a fifth bigger and the terrace is out of shot.
+const VX = 60; const VY = 22; const VW = 600; const VH = 300;
 const SHADOW = '#1b2340';
 const RED = '#ff3d5f'; const SODIUM = '#f2b544'; const CYAN = '#3de8d8'; const VIOLET = '#b48cff'; const WHITE = '#e9f9ff';
 const PINK = '#ff5fae'; const LIGHT = '#ff9a3d'; const FLOOD = '#ffe6b8'; const HAZE = '#8a4a2a';
@@ -46,7 +49,7 @@ export function basinScene() {
     <filter id="${p}-bloom" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="a" /><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="a" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
     <filter id="${p}-haze"><feGaussianBlur stdDeviation="8" /></filter>
     <filter id="${p}-soft"><feGaussianBlur stdDeviation="1.2" /></filter>
-    <filter id="${p}-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="18" /><feColorMatrix type="saturate" values="0" /></filter>
+    <filter id="${p}-grain" filterUnits="userSpaceOnUse" x="${VX}" y="${VY}" width="${VW}" height="${VH}"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="18" /><feColorMatrix type="saturate" values="0" /></filter>
     <radialGradient id="${p}-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity="0.7" /></radialGradient>
   </defs>`;
   let extraDefs = ''; // defs made while drawing, put in at the end so the slices below keep their places
@@ -174,6 +177,9 @@ export function basinScene() {
     for (const [i, px] of [40, 100, 300, 360].entries()) s += `<path d="M${px} ${roof - 6}V${roof - 18}" stroke="#4a4038" stroke-width="0.7" />` + poly([[px, roof - 18], [px + 9, roof - 15.6], [px, roof - 13.2]], ['#d42a48', '#f2d541', CYAN, VIOLET][i]);
     // a stair tower at the open end
     s += rect(x1, roof - 2, 16, FAR - roof + 2, '#221a16') + rect(x1 + 14.6, roof - 2, 1.4, FAR - roof + 2, lt('#221a16', 0.5)); for (let y = roof + 8; y < FAR - 6; y += 12) s += rect(x1 + 5, y, 6, 5, '#ffd9a0', 'opacity="0.35"');
+    // one of yours on the stair landing, hood up, rifle across the back, the only one looking this way
+    s += rect(x1 + 1, FAR - 15, 15, 1.2, '#3a2e28') + `<ellipse cx="${x1 + 8}" cy="${FAR - 23}" rx="7" ry="5" fill="${spill(CYAN)}" />`;
+    s += `<g transform="translate(${x1 + 8} ${FAR - 15}) scale(0.15)">${poly([[-12, 0], [-13, -50], [-8, -60], [8, -60], [13, -50], [12, 0]], '#2a2622')}${poly([[6, -60], [13, -50], [12, 0], [8, 0], [9, -50]], lt('#2a2622', 0.5))}<path d="M-7 -60Q-9 -74 0 -75Q9 -74 8 -60Z" fill="${dk('#2a2622', 0.15)}" /><path d="M3 -74Q9 -72 8 -60L5 -60Q7 -70 3 -74Z" fill="${lt('#2a2622', 0.6)}" /><path d="M-5 -66Q0 -63 5 -66" stroke="${CYAN}" stroke-width="3" ${glow} /><path d="M-14 -34L16 -66" stroke="#2b3038" stroke-width="4" stroke-linecap="round" /></g>`;
   }
   { // the Old Stand's neon, added in the 2040s and never taken down
     const x0 = 6; const x1 = 392; const roof = 136; const deck = 184; const mx = 200;
@@ -264,50 +270,6 @@ export function basinScene() {
   s += rect(0, NEAR - 2, W, 2.2, '#f2e8d2') + rect(0, NEAR - 2, W, 0.6, '#ffffff', 'opacity="0.6"') + rect(0, NEAR + 0.4, W, 0.8, LIGHT, `opacity="0.8" ${bloom}`);
   { let posts = ''; for (let px = 6; px < W; px += 20) posts += rect(px, NEAR - 2, 1.4, 10, '#d8ceb6'); s += posts; }
 
-  // --- the crowd: low in the middle so the race shows, packed up both flanks, tickets in the air ----------
-  // A person seen from behind, backlit by the masts: a lit copy, then the dark body nudged down-left, so the light
-  // stays on the crown and the right shoulder. One size per terrace row; builds and poses vary, heights barely.
-  const POSES = {
-    plain: '',
-    ticket: '<path d="M7 -39L15 -66Q17 -70 20 -67L13 -37Z" />', // an arm up, a slip in the hand
-    cheer: '<path d="M7 -39L15 -66Q17 -70 20 -67L13 -37Z" /><path d="M-7 -39L-15 -66Q-17 -70 -20 -67L-13 -37Z" />', // both arms up
-    head: '<path d="M-10 -38L-15 -50L-9 -58L-6 -55L-10 -50L-6 -40Z" /><path d="M10 -38L15 -50L9 -58L6 -55L10 -50L6 -40Z" />', // hands on the head: the wrong horse
-    phone: '<path d="M8 -39L11 -60L15 -60L13 -37Z" />', // filming
-    cap: '<path d="M-7 -52Q-7 -57 0 -57Q7 -57 7 -52H11L10 -50H-7Z" />',
-    hair: '<path d="M-7 -50Q-10 -38 -6 -33H4Q7 -40 6.5 -48Z" />', // long hair down the back
-    hood: '<path d="M-8.5 -44Q-10 -58 0 -58.5Q10 -58 8.5 -44Z" />',
-    turn: '<path d="M6 -51.5L10 -48.5L6 -46.5Z" />', // turned to say something to a neighbour
-    umbrella: '<path d="M2 -42V-64" stroke="#070607" stroke-width="2" />',
-    stick: '<path d="M7 -39L15 -66Q17 -70 20 -67L13 -37Z" />',
-    kid: '<circle cx="0" cy="-76" r="4.6" /><path d="M-6 -71H6L7 -56H-7Z" /><path d="M5 -70L11 -86L14 -84L8 -68Z" /><path d="M-5 -70L-11 -86L-14 -84L-8 -68Z" />', // a child on the shoulders
-  };
-  const fig = (x, y, k, pose = 'plain', wide = 1, body = '#070607', rim = LIGHT, ro = 0.55) => {
-    const top = '<circle cx="0" cy="-49" r="6.6" /><path d="M-11 -36Q-11 -41 -5 -41H5Q11 -41 11 -36L11.4 -28H-11.4Z" />' + (['cap', 'hair', 'hood', 'turn', 'kid'].includes(pose) ? POSES[pose] : '');
-    const sh = '<circle cx="0" cy="-49" r="6.6" /><path d="M-11 -36Q-11 -41 -5 -41H5Q11 -41 11 -36L14 40H-14Z" />' + POSES[pose];
-    // the light only on the crown and the right shoulder; arms stay dark against the course
-    let o = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k * wide)} ${f(k)})"><g fill="${rim}" opacity="${ro}">${top}</g><g fill="${body}" transform="translate(-1.6 1.4)">${sh}</g>`;
-    if (pose === 'ticket') o += '<rect x="14" y="-76" width="9" height="6" fill="#f2e8d2" transform="rotate(-18 18 -73)" />';
-    if (pose === 'umbrella') { const u = pick([CYAN, PINK, VIOLET, LIGHT]); o += `<path d="M-26 -62Q2 -90 30 -62Z" fill="#0d0b0d" /><path d="M-26 -62Q2 -90 30 -62" fill="none" stroke="${u}" stroke-width="2.2" ${bloom} />`; }
-    if (pose === 'stick') { const u = pick([CYAN, PINK, '#5dff9b', VIOLET]); o += `<path d="M17 -68L22 -84" stroke="${u}" stroke-width="3" stroke-linecap="round" ${bloom} />`; }
-    if (pose === 'phone') o += `<rect x="8.5" y="-72" width="8" height="12" rx="1" fill="#cfe8ff" opacity="0.85" ${glow} /><path d="M10 -63L12 -66L14 -64L15.5 -66" stroke="#2a3a44" stroke-width="0.8" fill="none" />`;
-    return o + '</g>';
-  };
-  const posePick = (cheery) => { const q = r(); if (q < 0.1 * cheery) return 'cheer'; if (q < 0.22 * cheery) return 'ticket'; return pick(['umbrella', 'stick', 'plain', 'plain', 'cap', 'hair', 'hair', 'hood', 'turn', 'turn', 'phone', 'head', 'kid']); };
-  { // rows of the terrace from the back down to us; each row one size. The middle stays low so the race shows.
-    const rows = [
-      { y: H - 34, k: 0.33, from: [[-8, 56], [668, W + 8]] },
-      { y: H - 20, k: 0.36, from: [[-8, 112], [614, W + 8]] },
-      { y: H - 6, k: 0.39, from: [[-8, 170], [556, W + 8]] },
-      { y: H + 10, k: 0.42, from: [[-8, W + 8]] },
-    ];
-    for (const row of rows) {
-      const people = [];
-      for (const [a, b] of row.from) for (let x = a; x < b; x += 26 * row.k * (0.85 + r() * 0.4)) people.push(x + r() * 2);
-      for (const x of people) { const edge = x < 200 || x > 540; s += fig(x, row.y + r() * 1.2, row.k * (0.97 + r() * 0.06), posePick(edge ? 1.2 : 0.9), 0.86 + r() * 0.3, pick(['#0a0809', '#0c0a0a', '#08080b'])); }
-    }
-  }
-  // one of yours on the right-hand terrace, hood up, the same size as everyone round them, facing us: not watching the race
-  s += `<g transform="translate(642 ${H - 20}) scale(0.27)">${poly([[-12, 0], [-13, -50], [-8, -60], [8, -60], [13, -50], [12, 0]], '#2a2622')}${poly([[6, -60], [13, -50], [12, 0], [8, 0], [9, -50]], lt('#2a2622', 0.5))}<path d="M-7 -60Q-9 -74 0 -75Q9 -74 8 -60Z" fill="${dk('#2a2622', 0.15)}" /><path d="M3 -74Q9 -72 8 -60L5 -60Q7 -70 3 -74Z" fill="${lt('#2a2622', 0.6)}" /><path d="M-4 -66Q0 -64 4 -66" stroke="${CYAN}" stroke-width="1.6" opacity="0.9" ${glow} /><path d="M-14 -34L16 -66" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /></g>`;
   // paper slips drifting through the light
   for (let i = 0; i < 40; i++) { const tx = r() * W; const ty = 140 + r() * 220; const k = ty > NEAR ? 1.2 : 0.6; s += `<rect x="${f(tx)}" y="${f(ty)}" width="${f(3 * k)}" height="${f(2 * k)}" fill="#f2e8d2" opacity="${(0.3 + r() * 0.45).toFixed(2)}" transform="rotate(${Math.round(r() * 90 - 45)} ${f(tx)} ${f(ty)})" />`; }
 
@@ -317,10 +279,9 @@ export function basinScene() {
   for (let i = 0; i < 110; i++) { const x = r() * (W + 30) - 20; const y = r() * H; const l = 9 + r() * 8; near += `M${f(x)} ${f(y)}l${f(l * 0.2)} ${f(l)}`; }
   for (const [fx, ft] of MASTS) for (let i = 0; i < 40; i++) { const d = r(); const y = ft + 16 + d * 150; const x = fx + (r() - 0.5) * (30 + d * 200) + (fx < 360 ? 1 : -1) * d * 50; lit += `M${f(x)} ${f(y)}l1.4 7`; } // the rain shows where the light is
   s += `<path d="${far}" stroke="#e8d0b0" stroke-width="0.4" opacity="0.1" /><path d="${near}" stroke="#f0dcc0" stroke-width="0.6" opacity="0.2" /><path d="${lit}" stroke="${FLOOD}" stroke-width="0.6" opacity="0.4" />`;
-  s += poly([[0, 0], [12, 0], [16, H], [0, H]], '#040304') + poly([[W, 0], [W - 10, 0], [W - 14, H], [W, H]], '#040304');
-  s += rect(0, 0, W, H, LIGHT, 'opacity="0.08" style="mix-blend-mode:soft-light"');
-  s += rect(0, 0, W, H, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(0, 0, W, H, `url(#${p}-vig)`);
+  s += rect(VX, VY, VW, VH, LIGHT, 'opacity="0.08" style="mix-blend-mode:soft-light"');
+  s += rect(VX, VY, VW, VH, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(VX, VY, VW, VH, `url(#${p}-vig)`);
   s = s.replace('</defs>', `${extraDefs}</defs>`);
-  cache = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, the crowd at the rail, one of them yours" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  cache = `<svg viewBox="${VX} ${VY} ${VW} ${VH}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, one of yours on the Old Stand's stair landing" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache;
 }
