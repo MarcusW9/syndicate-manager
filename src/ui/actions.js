@@ -326,8 +326,8 @@ export function onClick(e) {
       V.buildView = { ...V.buildView, picked: null };
       return setState(removePiece(state, V.buildView.district, id));
     }
-    // The back office (core/backroom.js; Tong › Back office).
-    case 'seat-take': { const [opId, seat] = id.split('|'); const op = state.crew.find((o) => o.id === opId); if (op && confirm(`Move ${op.handle} into the ${NAMES.backOffice.toLowerCase()} as ${SEATS[seat].name}? They stop taking jobs, hand their gear to the stash and draw half their wage. They can come out for one last job.`)) return setState(takeSeat(state, opId, seat)); break; }
+    // The Elders' Table (core/backroom.js; Tong's third sub-tab).
+    case 'seat-take': { const [opId, seat] = id.split('|'); const op = state.crew.find((o) => o.id === opId); if (op && confirm(`Give ${op.handle} a seat at the ${NAMES.backOffice} as ${SEATS[seat].name}? They stop taking jobs, hand their gear to the stash and draw half their wage. They can come out for one last job.`)) return setState(takeSeat(state, opId, seat)); break; }
     case 'seat-last-job': { const op = state.backroom?.seats?.[id]; if (op && confirm(`Bring ${op.handle} back for one last job? The ${SEATS[id].name}'s seat waits for them, and does nothing until they are back.`)) return setState(oneLastJob(state, id)); break; }
     case 'seat-let-go': { const op = state.backroom?.seats?.[id]; if (op && confirm(`Let ${op.handle} go? They leave the tong for good.`)) return setState(letSeatGo(state, id)); break; }
     case 'buy-hall': { // buying a hall outright (core/halls.js)

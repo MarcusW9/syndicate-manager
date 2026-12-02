@@ -1,5 +1,5 @@
 // The back room (the stat line's slice 5, 2026-12-02; drafts/PROPOSAL-staff.md, drafts/PROPOSAL-stat-line.md section 6). Numbers and
-// words only; the rules are core/backroom.js. Owner's calls (2026-12-02): four seats (Scout, Trainer, Medic, Fixer); our own runners only,
+// words only; the rules are core/backroom.js. Owner's calls (2026-12-02): four seats (Scout, Trainer, Medic, Broker: id `fixer`); our own runners only,
 // no hires off the street; a seated runner can come out for one last job, then goes back to their seat; a seat is offered when they ask to
 // retire, when injury has worn them down, or by hand once they are old or have served a long time.
 
@@ -8,7 +8,7 @@ export const SEATS = {
   scout: { name: 'Scout', reads: ['judgement', 'awareness'], does: 'Reads recruits and other tongs\' names closer: their ceiling is read with less error.' },
   trainer: { name: 'Trainer', reads: ['best', 'leadership'], does: 'Training focus grows faster for everyone on the crew.' },
   medic: { name: 'Medic', reads: ['medical'], does: 'Injuries heal faster at home.' },
-  fixer: { name: 'Fixer', reads: ['social'], does: 'Bribes, the fixer\'s fee and buyouts cost less, and one more job comes in each week.' },
+  fixer: { name: 'Broker', reads: ['social'], does: 'Bribes, the fixer\'s fee and buyouts cost less, and one more job comes in each week.' }, // id 'fixer' (save v99); named Broker on screen (owner, 2026-12-02: the player is the fixer)
 };
 export const SEAT_IDS = Object.keys(SEATS);
 

@@ -8,7 +8,7 @@ import { PARTNER } from '../data/partner.js';
 import { PEOPLE_WORDS as W, QUIET_LINES, PEOPLE_LINES as L, BADGE_ORDER, BADGE_LINES } from '../data/reportPeople.js';
 import { statLabel } from '../data/stats.js';
 
-export const REPORT_LOGS_KEPT = 20; // reports that keep their full log; older ones keep the summary
+export const REPORT_LOGS_KEPT = 15; // reports that keep their full log; older ones keep the summary (20 until 2026-12-02: owner, to keep saves under tests/inbox.test.js's budget)
 
 // What a stored fight line keeps: what the report's log draws (ui/messages.js renderFullLog: the sentence, its tone from
 // kind, success and damage, and rollDetail's dice). The rest (the text's key and slots, who and whom, heal, kit) is for

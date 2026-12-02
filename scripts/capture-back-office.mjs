@@ -1,4 +1,4 @@
-// Capture (2026-12-02, the stat line's slice 5): Tong › Back office with a Fixer seated, a Medic out for one last job, and runners who could
+// Capture (2026-12-02, the stat line's slice 5): Tong › Elders' Table with a Fixer seated, a Medic out for one last job, and runners who could
 // take the other seats; at phone width, landscape on a phone and a wide screen. Checks the text for unfilled slots and the buttons' height.
 // Run: node scripts/capture-back-office.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';

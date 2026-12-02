@@ -1,4 +1,4 @@
-// Tong › Back office (the stat line's slice 5, 2026-12-02): the four seats where our own old runners keep working off the jobs
+// Tong › Elders' Table (the stat line's slice 5, 2026-12-02): the four seats where our own old runners keep working off the jobs
 // (core/backroom.js, core/seats.js, data/backroom.js). Each seat: what it does, who sits there (their strength in words, what that gives,
 // One last job, Let them go), or who could take it. The name on screen is NAMES.backOffice (src/config/names.js).
 
@@ -46,7 +46,7 @@ function candidateRow(state, seat, op) {
     </li>`;
 }
 
-/** The Back office sub-tab. */
+/** The Elders' Table sub-tab. */
 export function renderBackOffice(state) {
   const ready = state.crew.filter((op) => canOfferSeat(state, op).ok);
   const open = openSeats(state);
@@ -64,5 +64,5 @@ export function renderBackOffice(state) {
       <p class="small seat__does">${esc(SEATS[seat].does)}</p>
       ${body}`;
     }).join('')}
-    ${open.length ? '' : `<p class="muted small">Every seat in the ${esc(NAMES.backOffice.toLowerCase())} is taken.</p>`}`;
+    ${open.length ? '' : `<p class="muted small">Every seat at the ${esc(NAMES.backOffice)} is taken.</p>`}`;
 }
