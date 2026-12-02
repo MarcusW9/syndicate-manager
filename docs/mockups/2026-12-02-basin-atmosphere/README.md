@@ -7,6 +7,19 @@ The owner asked to bring the Basin's picture in line with Glass Heights after it
 - `compare.png`: Glass Heights now, the Basin now, the Basin mockup.
 - `basin-race-night.png`: the mockup at 1440 wide. `basin-race-night-390.png`: at phone width (3x).
 
+## Round 5 (owner, same day): the cost pass
+
+Measured at 6x CPU throttle, the middle of nine runs each, alternating: **Basin before 559 ms, after 266 ms;
+Glass Heights 206 ms.**
+
+- Why it was slow: the wet infield and the wet track each mirrored the whole scene above them (sky, bowl, masts,
+  the Old Stand), blurred, so everything was painted three times and two large areas blurred; and the stand drew
+  over a thousand heads as separate circles (4,500 shapes in all against Glass Heights' 1,500).
+- The wet ground now mirrors only the lights, as plain strips fading down under one mask, no blur: the hoarding's
+  panels, the stand's lamps and pink tube, the board, the signs, the masts. The horses' reflection stays, unblurred.
+- The stand's heads are three repeating tiles (the cheap rows, two kinds of box), not a shape per head.
+- The board's and the hoarding's words share one glow each, not one per line.
+
 ## Round 4 (owner, same day): more neon
 
 Amber stays the main light; pink, cyan and violet come in as accents, as in the owner's reference.
@@ -63,4 +76,3 @@ Amber stays the main light; pink, cyan and violet come in as accents, as in the 
   hood up, the only one facing away from the race.
 - **Finish.** Bloom, a soft-light grade, grain, vignette.
 
-Cost (round 2): about 415 ms to paint at 6x CPU throttle against about 195 ms for Glass Heights (same machine). Most of it is the city mirrored twice (infield and track), each blurred; drop one or bake the pictures before it ships.

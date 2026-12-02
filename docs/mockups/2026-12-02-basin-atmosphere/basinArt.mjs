@@ -49,6 +49,7 @@ export function basinScene() {
     <filter id="${p}-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="18" /><feColorMatrix type="saturate" values="0" /></filter>
     <radialGradient id="${p}-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity="0.7" /></radialGradient>
   </defs>`;
+  let extraDefs = ''; // defs made while drawing, put in at the end so the slices below keep their places
   const glow = `filter="url(#${p}-glow)"`; const bloom = `filter="url(#${p}-bloom)"`; const haze = `filter="url(#${p}-haze)"`; const soft = `filter="url(#${p}-soft)"`;
   const spill = (c) => `url(#${p}-sp${{ [CYAN]: 'c', [RED]: 'r', [SODIUM]: 's', [VIOLET]: 'v', [LIGHT]: 'a', [FLOOD]: 'f', [PINK]: 'p' }[c] ?? 'w'})`;
   const neon = (x, y, text, c, size, extra = '') => `<text x="${f(x)}" y="${f(y)}" class="da-neon" fill="${mix(c, '#ffffff', 0.3)}" font-size="${size}" text-anchor="middle" ${glow} ${extra}>${text}</text>`;
@@ -143,19 +144,22 @@ export function basinScene() {
   { const x0 = 6; const x1 = 392; const roof = 136; const deck = 184;
     s += rect(x0, roof, x1 - x0, FAR - roof, '#1a1412');
     // the upper deck: the old family boxes, partitioned, each with its lamp; some dark, some full
+    // Heads as repeating tiles (one pattern for the cheap rows, two for the boxes), not a shape per head: the stand
+    // held over a thousand circles before (owner, 2026-12-02: the cost pass).
+    const tile = (id, w, h, rows, across, dy, cols, bodies) => { let t = ''; for (let row = 0; row < rows; row++) for (let k = 0; k < across; k++) { if (r() < 0.12) continue; const cx = (k + 0.5) * (w / across) + (row % 2) * (w / across / 2) + (r() - 0.5) * 0.6; const cy = 1.4 + row * dy; t += `<circle cx="${f(cx % w)}" cy="${f(cy)}" r="1.15" fill="${pick(cols)}" />`; if (bodies) t += rect((cx % w) - 0.8, cy + 1, 1.6, 3.2, pick(bodies)); } return `<pattern id="${p}-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${t}</pattern>`; };
+    extraDefs += (tile('terr', 34, 14.4, 4, 10, 3.6, ['#3a2a24', '#2a2026', '#463026', '#1f1a1c', '#33261f']) + tile('boxa', 12.8, 21, 3, 4, 7, ['#4a3226', '#3a2a24', '#5a3c2a'], ['#2a1d1a', '#33241e', '#1f1a1c']) + tile('boxb', 12.8, 21, 3, 4, 7, ['#4a3226', '#3a2a24', '#5a3c2a'], ['#2a1d1a', '#33241e', '#1f1a1c']));
     let boxes = '';
     for (let bx = x0 + 4; bx < x1 - 16; bx += 15) {
       const on = r() < 0.75;
       boxes += rect(bx, 146, 14, deck - 148, on ? '#2a1d16' : '#140f0d') + rect(bx + 14, 146, 1, deck - 148, '#0e0a09');
       if (on) { boxes += `<ellipse cx="${bx + 7}" cy="152" rx="9" ry="7" fill="${spill(SODIUM)}" /><circle cx="${bx + 7}" cy="149" r="0.7" fill="#ffe2b8" ${bloom} />`;
-        for (let row = 0; row < 3; row++) for (let k = 0; k < 4; k++) if (r() < 0.6) boxes += `<circle cx="${f(bx + 2.4 + k * 3.2 + (row % 2) * 0.8)}" cy="${f(160 + row * 7)}" r="1.15" fill="${pick(['#4a3226', '#3a2a24', '#5a3c2a'])}" />` + rect(bx + 1.6 + k * 3.2 + (row % 2) * 0.8, 161 + row * 7, 1.6, 3.2, pick(['#2a1d1a', '#33241e', '#1f1a1c']));
+        boxes += rect(bx + 0.4, 157.4, 13.4, 21, `url(#${p}-box${r() < 0.5 ? 'a' : 'b'})`, `opacity="${r() < 0.3 ? 0.55 : 1}"`);
         if (r() < 0.3) boxes += `<circle cx="${f(bx + 4 + r() * 6)}" cy="${f(162 + r() * 10)}" r="0.55" fill="${pick([CYAN, '#ffd9a0'])}" opacity="0.9" />`; }
     }
     s += boxes + rect(x0, deck - 2, x1 - x0, 3, '#2e2420') + rect(x0, deck - 2, x1 - x0, 0.7, lt('#2e2420', 0.55)) + rect(x0, deck + 1, x1 - x0, 0.6, SODIUM, `opacity="0.55" ${bloom}`);
     for (let bx = x0 + 4; bx < x1 - 16; bx += 15) s += rect(bx + 6, deck - 5, 3, 2, '#c9a24a', 'opacity="0.55"'); // brass box numbers
     // the lower terrace: the cheap rows packed under the deck, in its shadow, a few lamps
-    let heads = '';
-    for (let row = 0; row < 11; row++) for (let x = x0 + 2 + (row % 2) * 1.7; x < x1 - 2; x += 3.4) if (r() < 0.86) heads += `<circle cx="${f(x + r() * 0.6)}" cy="${f(deck + 7 + row * 3.6)}" r="1.15" fill="${pick(['#3a2a24', '#2a2026', '#463026', '#1f1a1c', '#33261f'])}" />`;
+    const heads = rect(x0, deck + 5.4, x1 - x0, 40, `url(#${p}-terr)`);
     s += rect(x0, deck + 2, x1 - x0, FAR - deck - 2, '#120d0c') + heads;
     for (let i = 0; i < 22; i++) s += `<circle cx="${f(x0 + 4 + r() * (x1 - x0 - 8))}" cy="${f(deck + 7 + Math.floor(r() * 9) * 3.6)}" r="0.55" fill="${pick([LIGHT, '#ffd9a0', CYAN])}" opacity="0.85" />`;
     for (let x = x0 + 26; x < x1; x += 52) s += `<ellipse cx="${x}" cy="${deck + 12}" rx="22" ry="9" fill="${spill(SODIUM)}" /><circle cx="${x}" cy="${deck + 5}" r="0.9" fill="#ffe2b8" ${bloom} />`;
@@ -184,29 +188,39 @@ export function basinScene() {
     let lat = ''; for (const lx of [bx + 14, bx + bw - 18]) { lat += `M${lx} ${by + bh}V${FAR - 9}M${lx + 4} ${by + bh}V${FAR - 9}`; for (let y = by + bh; y < FAR - 12; y += 6) lat += `M${lx} ${y}L${lx + 4} ${y + 6}`; }
     s += `<path d="${lat}" stroke="#1d1714" stroke-width="0.8" />`;
     s += rect(bx, by, bw, bh, '#0b0809') + `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="none" stroke="${PINK}" stroke-width="0.9" ${bloom} />` + `<rect x="${bx + 3}" y="${by + 3}" width="${bw - 6}" height="${bh - 6}" fill="none" stroke="${LIGHT}" stroke-width="0.5" opacity="0.8" ${glow} />`;
-    s += stencil(bx + bw / 2, by + 10, 'RACE 7 · WIN', mix(PINK, '#ffffff', 0.35), 4.6, 'middle', glow);
-    [['1', 'PEPPER', '5/2'], ['4', 'GOLD JUNK', '7/1'], ['7', 'LUCKY TAM', '9/1'], ['9', 'NIGHT FERRY', '14/1']].forEach(([n, name, odds], i) => { s += stencil(bx + 8, by + 18 + i * 6.4, `${n}  ${name}`, mix(LIGHT, '#ffffff', 0.3), 4.5, 'start', glow) + stencil(bx + bw - 8, by + 18 + i * 6.4, odds, mix(LIGHT, '#ffffff', 0.3), 4.5, 'end', glow); });
+    let lines = stencil(bx + bw / 2, by + 10, 'RACE 7 · WIN', mix(PINK, '#ffffff', 0.35), 4.6, 'middle'); // one glow for the whole board
+    [['1', 'PEPPER', '5/2'], ['4', 'GOLD JUNK', '7/1'], ['7', 'LUCKY TAM', '9/1'], ['9', 'NIGHT FERRY', '14/1']].forEach(([n, name, odds], i) => { lines += stencil(bx + 8, by + 18 + i * 6.4, `${n}  ${name}`, mix(LIGHT, '#ffffff', 0.3), 4.5, 'start') + stencil(bx + bw - 8, by + 18 + i * 6.4, odds, mix(LIGHT, '#ffffff', 0.3), 4.5, 'end'); });
+    s += `<g ${glow}>${lines}</g>`;
     s += neon(bx + bw / 2, by - 5, '燈籠馬場', PINK, 11);
   }
   // the hoarding and the far rail
   // the hoarding: a run of lit LED panels, each its own colour, bright text, a hot line along the top
-  s += rect(0, FAR - 10, W, 10, '#0c0a0b');
+  s += rect(0, FAR - 10, W, 10, '#0c0a0b'); let words = '';
   for (const [hx, hw, txt, c] of [[0, 180, 'LANTERN BAY RACING ASSOCIATION', LIGHT], [182, 120, '燈籠馬場 · 1891', PINK], [304, 150, 'TOTE · WIN · PLACE · QUINELLA', CYAN], [456, 130, '金龍酒家 · 夜宵', RED], [588, 132, 'HANG YUEN SYSTEMS', VIOLET]]) {
-    s += rect(hx, FAR - 9.4, hw, 8.8, c, 'opacity="0.2"') + rect(hx, FAR - 9.6, hw, 0.6, c, `opacity="0.85" ${bloom}`) + stencil(hx + hw / 2, FAR - 3.2, txt, mix(c, '#ffffff', 0.45), 4.4, 'middle', glow);
+    s += rect(hx, FAR - 9.4, hw, 8.8, c, 'opacity="0.2"') + rect(hx, FAR - 9.6, hw, 0.6, c, 'opacity="0.9"'); words += stencil(hx + hw / 2, FAR - 3.2, txt, mix(c, '#ffffff', 0.45), 4.4, 'middle');
   }
+  s += `<g ${glow}>${words}</g>` + rect(0, FAR - 9.6, W, 0.6, '#ffffff', `opacity="0.25" ${bloom}`);
   s += rect(0, FAR, W, 1.2, '#f2e8d2', 'opacity="0.7"');
   const upEnd = s.length;
 
   // --- the infield: wet turf mirroring everything behind it ---------------------------------------------
   s += rect(0, FAR + 1, W, INNER - FAR - 1, `url(#${p}-turf)`);
   s = s.slice(0, skyStart) + `<g id="${p}-up">` + s.slice(skyStart, upEnd) + '</g>' + s.slice(upEnd);
-  s += `<g mask="url(#${p}-mi)"><use href="#${p}-up" transform="translate(0 ${2 * FAR + 2}) scale(1 -1)" ${soft} opacity="0.55" /></g>`;
+  // The wet infield mirrors the lights only: the hoarding's panels, the stand's lamps and its pink tube, the board,
+  // the masts, as strips fading down (one mask, no blur). Mirroring the whole scene doubled the picture's cost.
+  { let o = '';
+    for (const [hx, hw, c] of [[0, 180, LIGHT], [182, 120, PINK], [304, 150, CYAN], [456, 130, RED], [588, 132, VIOLET]]) o += rect(hx, FAR + 1, hw, 14, c, 'opacity="0.16"') + rect(hx, FAR + 1, hw, 1.2, c, 'opacity="0.4"');
+    o += rect(6, FAR + 8, 386, 18, SODIUM, 'opacity="0.07"') + rect(6, FAR + 22, 386, 0.8, PINK, 'opacity="0.35"');
+    for (let x = 32; x < 392; x += 52) o += rect(x - 3, FAR + 3, 6, 22, SODIUM, 'opacity="0.14"') + rect(x - 0.6, FAR + 3, 1.2, 22, '#ffe2b8', 'opacity="0.3"');
+    o += rect(530, FAR + 4, 104, 20, PINK, 'opacity="0.1"') + rect(534, FAR + 6, 1, 18, PINK, 'opacity="0.45"') + rect(629, FAR + 6, 1, 18, PINK, 'opacity="0.45"');
+    for (const [sx, c] of [[400, CYAN], [583, PINK], [104, RED]]) o += rect(sx - 2.5, FAR + 3, 5, 24, c, 'opacity="0.2"');
+    s += `<g mask="url(#${p}-mi)">${o}</g>`; }
   for (const [fx] of MASTS) s += rect(fx - 2, FAR + 3, 4, 26, FLOOD, `opacity="0.3" mask="url(#${p}-mi)" ${soft}`);
   for (let k = 0; k < 7; k++) s += rect(0, FAR + 3 + k * 4 + r() * 2, W, 0.5 + r() * 0.6, '#0a140e', `opacity="${(0.35 + r() * 0.3).toFixed(2)}"`);
 
   // --- the near straight: wet and shining, lit lines along both rails, the winning post coming up ----------
   s += rect(0, INNER, W, NEAR - INNER, '#1d1814') + rect(0, INNER, W, NEAR - INNER, `url(#${p}-shade)`);
-  s += `<g mask="url(#${p}-mt)"><use href="#${p}-up" transform="translate(0 ${2 * INNER + 6}) scale(1 -1)" ${soft} opacity="0.4" /><use href="#${p}-field" transform="translate(0 ${2 * LANE[1] + 2}) scale(1 -1)" ${soft} opacity="0.4" /></g>`;
+  s += `<g mask="url(#${p}-mt)"><use href="#${p}-field" transform="translate(0 ${2 * LANE[1] + 2}) scale(1 -1)" opacity="0.28" /></g>`;
   for (const [fx] of MASTS) s += rect(fx + (fx < 360 ? 40 : -60), INNER + 4, 22, NEAR - INNER - 6, FLOOD, `opacity="0.08" ${haze}`); // the masts' light pooled on the wet going
   for (let k = 0; k < 18; k++) s += rect(0, INNER + 3 + k * 4 + r() * 2, W, 0.4 + r() * 0.6, '#16120f', `opacity="${(0.3 + r() * 0.35).toFixed(2)}"`);
   // the inside rail: white, a telemetry strip under it in cyan; the outside rail on our side the same in amber
@@ -306,6 +320,7 @@ export function basinScene() {
   s += poly([[0, 0], [12, 0], [16, H], [0, H]], '#040304') + poly([[W, 0], [W - 10, 0], [W - 14, H], [W, H]], '#040304');
   s += rect(0, 0, W, H, LIGHT, 'opacity="0.08" style="mix-blend-mode:soft-light"');
   s += rect(0, 0, W, H, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(0, 0, W, H, `url(#${p}-vig)`);
+  s = s.replace('</defs>', `${extraDefs}</defs>`);
   cache = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, the crowd at the rail, one of them yours" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache;
 }
