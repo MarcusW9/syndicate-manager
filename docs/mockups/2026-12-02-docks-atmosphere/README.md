@@ -5,7 +5,34 @@ Next after the Basin (`../2026-12-02-basin-atmosphere/`), from `drafts/HANDOFF-d
 redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it too.
 
 - `compare.png`: Glass Heights now, the Docks now, the Docks mockup.
-- `docks-3am.png`: the mockup at 1440 wide. `docks-3am-390.png`: at phone width (3x).
+- `docks-night.png`: the mockup at 1440 wide. `docks-night-390.png`: at phone width (3x).
+- `round1-*.png`: round 1's new layout, kept as the record (its code is in git at the round 1 commit).
+
+## Round 2 (owner, same day): the game's picture, polished
+
+- The owner: "I prefer the now version can you actually just look to polish that one and bring it up to the quality of
+  glass heights in details and graphics". So round 1's new layout is set aside, and `docksArt.mjs` is now the game's
+  Docks picture (the 2026-10-29 `docksScene`), the same layout redrawn by the Glass Heights recipe on 720 x 360 (the
+  old 720 x 300 picture moved down 40 for more sky).
+- What changed, piece by piece:
+  - **Sky:** low cloud with lit undersides (warm over the city, red on the right), a searchlight, the Veridian-Apex light pillar.
+  - **Across the harbour:** Iron Peak with its summit tower and villa lights; two rows of the island's city in haze,
+    one window grid per block, crowns and aerials; Glass Heights as glass towers (shaded side, cyan rim, curtain-wall
+    grid, mechanical floors, windows in runs) with Veridian-Apex's V on the tallest; the old blocks behind each neon sign;
+    the signs with a backing, a blooming tube, light spill and brackets; the Red Lanterns' big sign glowing.
+  - **Water:** every light mirrored as long broken streaks (signs, the red sign, the cranes' work lights and neon legs),
+    ripples; the ferry with lit windows, a mast light, its wake and its light in the water.
+  - **Cranes:** rivet bands and lit edges on the legs, bracing, bogies on the quay, a truss boom with a lit top edge,
+    the machinery house, stays, red warning lights that bloom, work lights in cones, the cab lit with its driver, the
+    spreader with its lamp, the neon drawn as a wide faint glow under a thin bright tube.
+  - **Stacks:** three rows (the back one in the fog), each box with ribs, corner castings, a lit top rail, the door end
+    catching the red, a shade down the face, a shadow under it, the odd box number; AHX 409 at the foot of the front row.
+  - **Lamps, lanterns, quay:** sodium cones with the rain lit inside them, lanterns with a lit core and tassels, the wet
+    quay mirroring the lamps, the lanterns, the cyan leg and the boxes' lit ends.
+  - **One of yours:** the same figure, now with legs and boots, a belt, a seam, the rifle's sling, a red rim down the
+    right side and a sodium touch on the left, a reflection in the wet.
+  - **Finish:** far and near rain, a soft-light grade, grain, a vignette.
+- Cost (`bench.mjs`): **Docks mockup 184 ms, Glass Heights 186 ms**, the Docks in the game now 122 ms.
 
 ## Round 1 (owner's answers and notes, same day)
 

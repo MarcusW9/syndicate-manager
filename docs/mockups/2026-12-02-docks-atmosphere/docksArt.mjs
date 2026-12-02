@@ -1,53 +1,54 @@
-// The Docks, atmosphere pass (mockup, 2026-12-02; the owner: 3am in harbour fog, Pier 12 Gantry Gate, 2:1 like the
-// others). Built by the Basin's recipe (src/ui/basinArt.js): flat planes under a warm haze, warm against cold, depth in
-// rows, one scale, the wet ground mirroring the lights only. Drawn on 720 x 360. Seeded, a pure string, no DOM.
+// The Docks, atmosphere pass, round 2 (mockup, 2026-12-02). The owner: "I prefer the now version, polish that one and
+// bring it up to the quality of Glass Heights in details and graphics". So this is the game's Docks picture (the flat
+// 2026-10-29 docksScene in src/ui/districtArt.js), the same layout, redrawn by the Glass Heights and Basin recipe
+// (ART.md "Scenes") on 720 x 360: the old 720 x 300 picture moved down 40 to give it more sky.
 //
-// Left: the harbour, with the island across it in haze (Iron Peak on top, Glass Heights' cyan on the ridge, the Basin's
-// floodlit glow in its bowl, Old Town and the Night Market's neon down at the water). Middle: the ship-to-shore cranes
-// on the pier, booms out over the water, a box mid-lift over an unmarked lighter. Right: the container stacks (AHX 409
-// in the front row) and Pier 12 Gantry Gate, AHL's sign on the beam and Red Lantern lanterns under it, a truck at the
-// barrier. In front: the wet apron. One of yours by the stacks.
+// Red Lantern red from the right. Across the harbour: Iron Peak, rows of the island's city in warm haze, Glass Heights'
+// cyan towers with Veridian-Apex's mark, the old blocks' neon, the big Red Lantern sign. Two flying cars. The water
+// mirrors the lights as broken streaks; a ferry crosses. Two ship-to-shore cranes with neon strips (violet and cyan),
+// lit cabs, work lights, a box on each hook. The container stacks in rows, AHX 409 in front; two sodium lamps with the
+// rain showing in their cones; red lanterns on a line; one of yours, back to us, looking at the box. Rain and fog.
+// Seeded, a pure string, no DOM.
 import { mix } from '../../../src/ui/art.js';
 
 const W = 720; const H = 360;
 const SHADOW = '#1b2340';
 const RED = '#ff3d5f'; const SODIUM = '#f2b544'; const CYAN = '#3de8d8'; const VIOLET = '#b48cff'; const WHITE = '#e9f9ff';
-const PINK = '#ff5fae'; const LIGHT = '#ff9a3d'; const FLOOD = '#ffd9a0'; const HAZE = '#6a3a2a'; const GREEN = '#5dff9b';
-const FOG = '#b0704a';
+const PINK = '#ff5fae'; const GREEN = '#5dff9b'; const WARM = '#ff8a3d'; const FLOOD = '#ffd9a0';
+const HAZE = '#6a3446'; // the city's glow in the wet air, pulled towards the red
+const FAR_BASE = 228; // where the island meets the water
+const QUAY = 276; // the quay's edge
 
 function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const f = (n) => n.toFixed(1);
 const rect = (x, y, w, h, fill, extra = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}" ${extra}/>`;
 const poly = (pts, fill, extra = '') => `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${fill}" ${extra}/>`;
 
-// The geometry. The far shore meets the water at SHORE. We stand on the apron, whose edge is APRON; the pier runs back
-// from the apron's corner (PX0, APRON) to the haze (PX1, PY1), the cranes along its edge, the water to its left.
-const SHORE = 204; const APRON = 300; const PX0 = 332; const PX1 = 296; const PY1 = 214;
-const pierX = (y) => PX0 + (PX1 - PX0) * (APRON - y) / (APRON - PY1); // the pier's edge at height y
-
 const cache = {};
-/** The Docks at 3am (720 x 360), the same every time. */
+/** The Docks at night (720 x 360), the same every time. */
 export function docksScene() {
   if (cache.svg) return cache.svg;
   const r = seeded(409);
   const pick = (a) => a[Math.floor(r() * a.length)];
-  const lt = (c, t = 0.4, l = RED) => mix(c, l, t);
-  const dk = (c, t = 0.42) => mix(c, SHADOW, t);
+  const lt = (c, t = 0.45) => mix(c, RED, t); // lit by the red from the right
+  const dk = (c, t = 0.45) => mix(c, SHADOW, t);
   const p = 'dka';
   let s = `<defs>
-    <linearGradient id="${p}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06070a" /><stop offset="0.55" stop-color="#160f10" /><stop offset="1" stop-color="#0a0809" /></linearGradient>
-    <radialGradient id="${p}-red" cx="1.02" cy="0.6" r="0.8"><stop offset="0" stop-color="${RED}" stop-opacity="0.3" /><stop offset="0.5" stop-color="${RED}" stop-opacity="0.07" /><stop offset="1" stop-color="${RED}" stop-opacity="0" /></radialGradient>
-    <linearGradient id="${p}-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1210" /><stop offset="0.3" stop-color="#0c0a0b" /><stop offset="1" stop-color="#060708" /></linearGradient>
-    <linearGradient id="${p}-deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1514" /><stop offset="1" stop-color="#121011" /></linearGradient>
-    <linearGradient id="${p}-apron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1817" /><stop offset="1" stop-color="#0d0c0d" /></linearGradient>
-    <linearGradient id="${p}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.85" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
-    <mask id="${p}-mw" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="0" y="${SHORE}" width="${W}" height="${APRON - SHORE}" fill="url(#${p}-fade)" /></mask>
-    <mask id="${p}-ma" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="0" y="${APRON}" width="${W}" height="${H - APRON}" fill="url(#${p}-fade)" /></mask>
-    <linearGradient id="${p}-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${FLOOD}" stop-opacity="0.3" /><stop offset="0.7" stop-color="${FLOOD}" stop-opacity="0.08" /><stop offset="1" stop-color="${FLOOD}" stop-opacity="0" /></linearGradient>
-    <linearGradient id="${p}-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${FLOOD}" stop-opacity="0.22" /><stop offset="1" stop-color="${FLOOD}" stop-opacity="0" /></linearGradient>
-    <linearGradient id="${p}-head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dc" stop-opacity="0.32" /><stop offset="1" stop-color="#fff4dc" stop-opacity="0" /></linearGradient>
-    <linearGradient id="${p}-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.5" /><stop offset="0.5" stop-color="#000" stop-opacity="0.1" /><stop offset="1" stop-color="#000" stop-opacity="0" /></linearGradient>
-    ${[['c', CYAN], ['r', RED], ['s', SODIUM], ['v', VIOLET], ['w', WHITE], ['a', LIGHT], ['f', FLOOD], ['p', PINK], ['g', GREEN]].map(([k, c]) => `<radialGradient id="${p}-sp${k}"><stop offset="0" stop-color="${c}" stop-opacity="0.32" /><stop offset="0.45" stop-color="${c}" stop-opacity="0.09" /><stop offset="1" stop-color="${c}" stop-opacity="0" /></radialGradient>`).join('')}
+    <linearGradient id="${p}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060a" /><stop offset="0.6" stop-color="#110d16" /><stop offset="1" stop-color="#1a1220" /></linearGradient>
+    <radialGradient id="${p}-red" cx="1.05" cy="0.55" r="0.8"><stop offset="0" stop-color="${RED}" stop-opacity="0.4" /><stop offset="0.55" stop-color="${RED}" stop-opacity="0.08" /><stop offset="1" stop-color="${RED}" stop-opacity="0" /></radialGradient>
+    <linearGradient id="${p}-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140e16" /><stop offset="0.4" stop-color="#080a10" /><stop offset="1" stop-color="#05070b" /></linearGradient>
+    <linearGradient id="${p}-quay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#191a22" /><stop offset="1" stop-color="#0b0c11" /></linearGradient>
+    <linearGradient id="${p}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.9" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+    <mask id="${p}-mw" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="0" y="${FAR_BASE}" width="${W}" height="${QUAY - FAR_BASE}" fill="url(#${p}-fade)" /></mask>
+    <mask id="${p}-mq" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="0" y="${QUAY + 30}" width="${W}" height="${H - QUAY - 30}" fill="url(#${p}-fade)" /></mask>
+    <linearGradient id="${p}-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SODIUM}" stop-opacity="0.34" /><stop offset="0.75" stop-color="${SODIUM}" stop-opacity="0.07" /><stop offset="1" stop-color="${SODIUM}" stop-opacity="0" /></linearGradient>
+    <linearGradient id="${p}-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${FLOOD}" stop-opacity="0.2" /><stop offset="1" stop-color="${FLOOD}" stop-opacity="0" /></linearGradient>
+    <linearGradient id="${p}-trail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${RED}" stop-opacity="0.5" /><stop offset="1" stop-color="${RED}" stop-opacity="0" /></linearGradient>
+    <linearGradient id="${p}-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.45" /><stop offset="0.5" stop-color="#000" stop-opacity="0.08" /><stop offset="1" stop-color="#000" stop-opacity="0" /></linearGradient>
+    <linearGradient id="${p}-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${CYAN}" stop-opacity="0" /><stop offset="1" stop-color="${CYAN}" stop-opacity="0.35" /></linearGradient>
+    <linearGradient id="${p}-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CYAN}" stop-opacity="0.12" /><stop offset="0.5" stop-color="${CYAN}" stop-opacity="0" /><stop offset="0.8" stop-color="${CYAN}" stop-opacity="0.07" /></linearGradient>
+    <linearGradient id="${p}-boxshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0.1" /><stop offset="0.4" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity="0.35" /></linearGradient>
+    ${[['c', CYAN], ['r', RED], ['s', SODIUM], ['v', VIOLET], ['w', WHITE], ['p', PINK], ['g', GREEN], ['f', FLOOD]].map(([k, c]) => `<radialGradient id="${p}-sp${k}"><stop offset="0" stop-color="${c}" stop-opacity="0.32" /><stop offset="0.45" stop-color="${c}" stop-opacity="0.09" /><stop offset="1" stop-color="${c}" stop-opacity="0" /></radialGradient>`).join('')}
     <filter id="${p}-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
     <filter id="${p}-bloom" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="a" /><feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="a" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
     <filter id="${p}-haze"><feGaussianBlur stdDeviation="8" /></filter>
@@ -55,282 +56,262 @@ export function docksScene() {
     <filter id="${p}-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="409" /><feColorMatrix type="saturate" values="0" /></filter>
     <radialGradient id="${p}-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity="0.7" /></radialGradient>
   </defs>`;
-  let extraDefs = '';
   const glow = `filter="url(#${p}-glow)"`; const bloom = `filter="url(#${p}-bloom)"`; const haze = `filter="url(#${p}-haze)"`; const soft = `filter="url(#${p}-soft)"`;
-  const spill = (c) => `url(#${p}-sp${{ [CYAN]: 'c', [RED]: 'r', [SODIUM]: 's', [VIOLET]: 'v', [LIGHT]: 'a', [FLOOD]: 'f', [PINK]: 'p', [GREEN]: 'g' }[c] ?? 'w'})`;
-  const neon = (x, y, text, c, size, extra = '') => `<text x="${f(x)}" y="${f(y)}" class="da-neon" fill="${mix(c, '#ffffff', 0.3)}" font-size="${size}" text-anchor="middle" ${glow} ${extra}>${text}</text>`;
+  const spill = (c) => `url(#${p}-sp${{ [CYAN]: 'c', [RED]: 'r', [SODIUM]: 's', [VIOLET]: 'v', [PINK]: 'p', [GREEN]: 'g', [FLOOD]: 'f' }[c] ?? 'w'})`;
   const stencil = (x, y, text, c, size, anchor = 'middle', extra = '') => `<text x="${f(x)}" y="${f(y)}" fill="${c}" text-anchor="${anchor}" font-size="${size}" letter-spacing="0.6" style="font-family: Rajdhani, 'Arial Narrow', sans-serif; font-weight: 700" ${extra}>${text}</text>`;
-  const fogBand = (y, h, op, x0 = 0, w = W) => `<rect x="${x0}" y="${y}" width="${w}" height="${h}" fill="${FOG}" opacity="${op}" ${haze} />`;
-  const mirror = []; // lights for the water and the apron to mirror: [x, y, colour, width, strength]
+  const fogBand = (y, h, op, x0 = 0, w = W) => `<rect x="${x0}" y="${y}" width="${w}" height="${h}" fill="#a0505a" opacity="${op}" ${haze} /><rect x="${x0 + w * 0.2}" y="${y + h * 0.25}" width="${w * 0.6}" height="${h * 0.5}" fill="#ff8a6a" opacity="${op * 0.5}" ${haze} />`;
+  const flare = (x, y, c, k = 1) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(9 * k)}" fill="${spill(c)}" /><circle cx="${f(x)}" cy="${f(y)}" r="${f(1.2 * k)}" fill="#fff" /><circle cx="${f(x)}" cy="${f(y)}" r="${f(1.7 * k)}" fill="${c}" opacity="0.85" ${bloom} />`;
+  const farLights = []; // [x, colour, width, strength] for the water to mirror
+  const quayLights = []; // [x, colour, width, strength] for the wet quay to mirror
 
-  // --- the sky: low cloud lit from below, amber over the yard, red from the right ---------------------
+  // --- the sky: low cloud lit from below by the city, red from the right -----------------------------------
   s += rect(0, 0, W, H, `url(#${p}-sky)`);
-  for (const [cx0, cy0, rx, ry] of [[120, 20, 230, 24], [420, 10, 260, 22], [650, 30, 200, 24], [300, 46, 170, 12]]) s += `<ellipse cx="${cx0}" cy="${cy0}" rx="${rx}" ry="${ry}" fill="#1a1112" opacity="0.9" ${haze} /><ellipse cx="${cx0 + 10}" cy="${cy0 + ry * 0.75}" rx="${rx * 0.8}" ry="${ry * 0.35}" fill="${LIGHT}" opacity="0.16" ${haze} />`;
-  s += `<ellipse cx="470" cy="210" rx="380" ry="120" fill="${LIGHT}" opacity="0.26" ${haze} /><ellipse cx="660" cy="190" rx="200" ry="110" fill="${RED}" opacity="0.16" ${haze} />`;
+  for (const [cx0, cy0, rx, ry, c] of [[110, 22, 230, 24, WARM], [410, 10, 260, 22, WARM], [640, 34, 210, 26, RED], [290, 54, 180, 14, WARM], [560, 84, 160, 12, RED]]) s += `<ellipse cx="${cx0}" cy="${cy0}" rx="${rx}" ry="${ry}" fill="#15101a" opacity="0.9" ${haze} /><ellipse cx="${cx0 + 10}" cy="${cy0 + ry * 0.75}" rx="${rx * 0.8}" ry="${ry * 0.35}" fill="${c}" opacity="0.15" ${haze} />`;
+  s += `<ellipse cx="380" cy="230" rx="420" ry="90" fill="${WARM}" opacity="0.22" ${haze} /><ellipse cx="520" cy="170" rx="160" ry="70" fill="${CYAN}" opacity="0.07" ${haze} />`;
   s += rect(0, 0, W, H, `url(#${p}-red)`);
+  // a searchlight from Glass Heights sweeping the cloud
+  s += `<path d="M470 200L404 0L436 0Z" fill="${WHITE}" opacity="0.06" ${haze} />`;
 
-  // --- the island across the harbour: Iron Peak, Glass Heights on the ridge, the Basin's glow, Old Town -------
-  { const hill = mix('#0b0a0d', HAZE, 0.34);
-    s += `<path d="M-10 ${SHORE}L-10 150C30 140 60 118 110 100C150 86 180 60 214 52C236 48 250 50 268 60C300 78 330 100 372 118C410 134 450 150 500 166L540 ${SHORE}Z" fill="${hill}" />`;
-    s += `<path d="M214 52C236 48 250 50 268 60C300 78 330 100 372 118C410 134 450 150 500 166L540 ${SHORE}L470 ${SHORE}C430 160 380 130 330 104C300 86 270 66 244 56Z" fill="${mix(hill, LIGHT, 0.08)}" />`;
-    // Iron Peak's summit: the boards' villas and a lit tower, a few warm lights down the flank
-    s += rect(224, 36, 6, 18, hill) + rect(229, 36, 1, 18, mix(hill, CYAN, 0.4)) + `<circle cx="227" cy="35" r="0.9" fill="${RED}" ${bloom} />`;
-    for (let i = 0; i < 14; i++) { const x = 170 + r() * 150; const y = 62 + Math.abs(x - 230) * 0.5 + r() * 16; s += rect(x, y, 1.2, 1, '#ffd9a0', `opacity="${(0.3 + r() * 0.4).toFixed(2)}"`); }
-    s += fogBand(70, 40, 0.18, 0, 560);
-    // Glass Heights on the ridge: cold cyan towers, Veridian-Apex's mark on the tallest
-    { let o = ''; let x = 156; const col = mix('#0b1518', HAZE, 0.3);
-      while (x < 336) { const w = 6 + r() * 11; const h = 26 + r() * 34 * (1 - Math.abs(x - 236) / 160); const y = 140 - h;
-        o += rect(x, y, w, 150 - y, col) + rect(x + w - 0.8, y, 0.8, 150 - y, mix(col, CYAN, 0.4));
-        if (r() < 0.3) o += poly([[x, y], [x + w, y], [x + w, y - w * 0.6]], col);
-        let win = ''; for (let wy = y + 3; wy < 146; wy += 3) for (let wx = x + 1.4; wx < x + w - 1.4; wx += 2.4) if (r() < 0.12) win += `M${f(wx)} ${f(wy)}h1v1h-1Z`;
-        o += `<path d="${win}" fill="${CYAN}" opacity="0.45" />`;
-        x += w + r() * 2.5; }
-      const vx = 228; o += rect(vx, 86, 16, 64, mix('#0a1317', HAZE, 0.22)) + poly([[vx, 86], [vx + 4, 81], [vx + 12, 81], [vx + 16, 86]], mix('#0a1317', HAZE, 0.22)) + `<path d="M${vx + 4} 92L${vx + 8} 97L${vx + 12} 92" stroke="${CYAN}" stroke-width="0.9" fill="none" ${glow} />`;
-      s += o + `<ellipse cx="236" cy="110" rx="130" ry="40" fill="${CYAN}" opacity="0.07" ${haze} />`;
-      mirror.push([236, SHORE, CYAN, 90, 0.08]); }
-    s += fogBand(128, 36, 0.22, 0, 600);
-    // the Basin's bowl below the ridge, its floodlights glowing up into the haze
-    s += `<ellipse cx="112" cy="160" rx="58" ry="26" fill="${LIGHT}" opacity="0.3" ${haze} /><ellipse cx="112" cy="164" rx="30" ry="10" fill="${FLOOD}" opacity="0.3" ${haze} />`;
-    for (const mx of [84, 104, 122, 140]) s += rect(mx - 0.3, 144, 0.6, 22, mix(hill, LIGHT, 0.3)) + rect(mx - 2.4, 143, 4.8, 1.4, FLOOD, `opacity="0.9" ${glow}`);
-    mirror.push([112, SHORE, LIGHT, 50, 0.16]);
-    // Old Town and the Night Market down to the water: low cramped blocks, warm windows, neon at the waterline
-    let o = ''; let x = -6; const col = mix('#0b0a0c', HAZE, 0.3);
-    while (x < 520) { const w = 8 + r() * 14; const h = 10 + r() * 22 + (x < 120 ? 8 : 0); const y = SHORE - h;
-      o += rect(x, y, w, h, col) + rect(x + w - 0.8, y, 0.8, h, mix(col, LIGHT, 0.3));
-      if (r() < 0.25) o += rect(x + w * 0.3, y - 3, 3, 3, col);
-      let warm = ''; for (let wy = y + 2.5; wy < SHORE - 2; wy += 2.8) for (let wx = x + 1.2; wx < x + w - 1.2; wx += 2.2) if (r() < 0.14) warm += `M${f(wx)} ${f(wy)}h0.9v0.9h-0.9Z`;
-      o += `<path d="${warm}" fill="#ffd9a0" opacity="0.5" />`;
-      x += w + 0.3 + r() * 1.5; }
-    s += o;
-    // the neon: vertical signs and a horizontal one at the waterline, small with distance
-    for (const [nx, ny, txt, c] of [[22, 168, '酒家', PINK], [70, 174, '押', RED], [104, 166, '夜市', CYAN], [150, 176, '麻雀', VIOLET], [262, 172, '藥房', GREEN], [318, 178, '金行', SODIUM], [446, 176, '茶', PINK]]) {
-      const n = [...txt].length; const sh = n * 6 + 3;
-      o = `<ellipse cx="${nx + 3}" cy="${f(ny + sh / 2)}" rx="9" ry="${f(sh * 0.8)}" fill="${spill(c)}" />` + rect(nx, ny, 6, sh, '#0c0a0c') + `<rect x="${nx + 0.4}" y="${ny + 0.4}" width="5.2" height="${sh - 0.8}" fill="none" stroke="${c}" stroke-width="0.5" ${glow} />`;
-      [...txt].forEach((ch, i) => { o += `<text x="${nx + 3}" y="${f(ny + 6.4 + i * 6)}" class="da-neon" fill="${mix(c, '#ffffff', 0.3)}" font-size="5" text-anchor="middle">${ch}</text>`; });
-      s += o; mirror.push([nx + 3, SHORE, c, 4, 0.5]);
-    }
-    s += `<ellipse cx="210" cy="194" rx="34" ry="8" fill="${spill(PINK)}" />` + rect(188, 186, 44, 9, '#0c0a0c') + `<rect x="188.4" y="186.4" width="43.2" height="8.2" fill="none" stroke="${PINK}" stroke-width="0.5" ${glow} />` + `<text x="210" y="193.4" class="da-neon" fill="${mix(PINK, '#fff', 0.3)}" font-size="6" text-anchor="middle">夜市 · 渡輪</text>`;
-    mirror.push([210, SHORE, PINK, 30, 0.35]);
-    // the ferry pier lights along the island's waterline
-    let pl = ''; for (let lx = 4; lx < 540; lx += 9 + r() * 8) { pl += `M${f(lx)} ${SHORE - 1.4}h1.2v1h-1.2Z`; if (r() < 0.35) mirror.push([lx, SHORE, SODIUM, 2, 0.3]); }
-    s += `<path d="${pl}" fill="#ffd9a0" opacity="0.8" ${glow} />`;
-  }
-  // the mainland behind the yard, right: old gantry cranes in a line into the fog, their red lights, a dark warehouse roof
-  { let o = ''; for (const [gx, gh, k] of [[520, 74, 0.5], [578, 66, 0.44], [630, 58, 0.38], [672, 52, 0.34], [706, 48, 0.3]]) {
-      const col = mix('#120d0e', HAZE, 0.4); const base = SHORE + 4; const top = base - gh;
-      o += rect(gx, top, 2 * k + 1, gh, col) + rect(gx + 26 * k, top, 2 * k + 1, gh, col) + rect(gx - 70 * k, top - 4, 120 * k, 3 * k + 1, col) + `<path d="M${gx + 1} ${top - 4}L${f(gx + 12 * k)} ${f(top - 22 * k)}L${f(gx + 26 * k)} ${top - 4}" stroke="${col}" stroke-width="1" fill="none" />`;
-      o += `<circle cx="${f(gx + 12 * k)}" cy="${f(top - 22 * k)}" r="0.9" fill="${RED}" ${bloom} /><circle cx="${f(gx - 70 * k)}" cy="${top - 3}" r="0.7" fill="${RED}" ${glow} />`; }
-    s += o + rect(470, SHORE - 14, 260, 18, mix('#100c0d', HAZE, 0.3)) + rect(470, SHORE - 14, 260, 1, mix('#100c0d', RED, 0.3)); }
-  s += fogBand(SHORE - 18, 30, 0.32) + `<rect x="0" y="${SHORE - 8}" width="${W}" height="14" fill="${LIGHT}" opacity="0.12" ${haze} />`;
-
-  // --- the harbour: dark water, the far lights mirrored as long broken streaks ------------------------
-  s += rect(0, SHORE, W, APRON - SHORE, `url(#${p}-water)`);
-  const waterStart = s.length;
-
-  // --- the cranes on the pier: legs, the boom out over the water, the apex, the cab, work lights, neon ------
-  // Scale: a docker on the pier by the near crane is about 11 px; the near crane's legs stand about 190 px.
-  const crane = ({ xs, xl, base, top, boom, tip, back, apex, k, neon: nc, haze: hz, cabAt, lift }) => {
-    const steel = mix('#2a2426', FOG, hz); const sh = dk(steel, 0.3); const rim = lt(steel, 0.45);
-    let o = '';
-    // the far legs (the crane's other side), darker and nudged right
-    for (const lx of [xs, xl]) o += rect(lx + 7 * k, top, 5 * k, base - top, dk(steel, 0.55));
-    // the front legs, the portal beam, a mid girder, X bracing in the upper bay
-    for (const lx of [xs, xl]) o += rect(lx, top, 7 * k, base - top, sh) + rect(lx + 5.4 * k, top, 1.6 * k, base - top, rim);
-    for (const lx of [xs, xl]) o += rect(lx - 3 * k, base - 4 * k, 13 * k, 4 * k, dk(steel, 0.5)) + rect(lx - 3 * k, base - 4 * k, 13 * k, 0.8 * k, rim) + `<circle cx="${f(lx + 3.5 * k)}" cy="${f(base - 5 * k)}" r="${f(0.8 * k)}" fill="${SODIUM}" ${glow} />`;
-    o += rect(xs - 2 * k, top - 2 * k, xl - xs + 9 * k, 8 * k, sh) + rect(xs - 2 * k, top - 2 * k, xl - xs + 9 * k, 1.2 * k, rim);
-    const mid = top + (base - top) * 0.52;
-    o += rect(xs, mid, xl - xs + 5 * k, 4 * k, sh) + rect(xs, mid, xl - xs + 5 * k, 0.9 * k, rim);
-    o += `<path d="M${f(xs + 4 * k)} ${f(top + 6 * k)}L${f(xl)} ${f(mid)}M${f(xl)} ${f(top + 6 * k)}L${f(xs + 4 * k)} ${f(mid)}" stroke="${sh}" stroke-width="${f(1.8 * k)}" />`;
-    // the boom: a truss girder from the tip over the water to the back reach, its top edge catching the light
-    const bh = 8 * k;
-    o += rect(tip, boom, back - tip, bh, sh) + rect(tip, boom, back - tip, 1.2 * k, rim);
-    let truss = ''; for (let tx = tip; tx < back - 8 * k; tx += 8 * k) truss += `M${f(tx)} ${f(boom + bh)}L${f(tx + 4 * k)} ${f(boom + 1.4 * k)}L${f(tx + 8 * k)} ${f(boom + bh)}`;
-    o += `<path d="${truss}" stroke="${dk(steel, 0.65)}" stroke-width="${f(0.9 * k)}" fill="none" />`;
-    // the machinery house on the back reach, AHL's name on it
-    o += rect(back - 46 * k, boom - 14 * k, 40 * k, 14 * k, sh) + rect(back - 46 * k, boom - 14 * k, 40 * k, 1 * k, rim) + rect(back - 9 * k, boom - 14 * k, 3 * k, 14 * k, rim);
-    o += stencil(back - 26 * k, boom - 4.4 * k, 'AHL', mix(SODIUM, '#ffffff', 0.2), 7 * k, 'middle', `opacity="0.85" ${glow}`);
-    // the A-frame apex and its stays: forestays to the tip and the middle of the boom, a backstay to the back
-    o += `<path d="M${f(xs + 2 * k)} ${f(boom)}L${f(apex[0])} ${f(apex[1])}L${f(xl + 3 * k)} ${f(boom)}" stroke="${sh}" stroke-width="${f(3.4 * k)}" fill="none" stroke-linejoin="round" />`;
-    o += `<path d="M${f(apex[0] + 1)} ${f(apex[1] + 1)}L${f(xl + 4 * k)} ${f(boom)}" stroke="${rim}" stroke-width="${f(0.9 * k)}" />`;
-    o += `<path d="M${f(apex[0])} ${f(apex[1])}L${f(tip + 4)} ${f(boom)}M${f(apex[0])} ${f(apex[1])}L${f((tip + xs) / 2)} ${f(boom)}M${f(apex[0])} ${f(apex[1])}L${f(back - 4)} ${f(boom)}" stroke="${mix(steel, '#8a7a70', 0.3)}" stroke-width="${f(0.6 * k)}" />`;
-    // warning lights: the apex and the tip
-    o += `<circle cx="${f(apex[0])}" cy="${f(apex[1] - 2 * k)}" r="${f(1.6 * k)}" fill="${RED}" ${bloom} /><circle cx="${f(tip + 2)}" cy="${f(boom + 1)}" r="${f(1.3 * k)}" fill="${RED}" ${bloom} />`;
-    // the neon strip under the boom and up the seaside leg (glow as a wide faint stroke: no filter on a straight line)
-    o += `<path d="M${f(tip + 3)} ${f(boom + bh + 0.6)}H${f(back - 6)}M${f(xs + 0.6 * k)} ${f(boom + bh)}V${f(base - 4)}" stroke="${nc}" stroke-width="${f(3.4 * k)}" opacity="0.16" fill="none" /><path d="M${f(tip + 3)} ${f(boom + bh + 0.6)}H${f(back - 6)}M${f(xs + 0.6 * k)} ${f(boom + bh)}V${f(base - 4)}" stroke="${mix(nc, '#ffffff', 0.35)}" stroke-width="${f(0.8 * k)}" fill="none" />`;
-    // work lights under the boom: cones down through the fog
-    for (const wx of [tip + (xs - tip) * 0.2, tip + (xs - tip) * 0.55, xs + 10 * k]) {
-      o += `<path d="M${f(wx - 2 * k)} ${f(boom + bh)}L${f(wx - 26 * k)} ${f(base + 10)}L${f(wx + 26 * k)} ${f(base + 10)}L${f(wx + 2 * k)} ${f(boom + bh)}Z" fill="url(#${p}-beam)" opacity="${f(0.9 - hz)}" />`;
-      o += rect(wx - 2.4 * k, boom + bh, 4.8 * k, 1.6 * k, FLOOD, `${bloom}`);
-      mirror.push([wx, 0, FLOOD, 6 * k, 0.25]);
-    }
-    // the trolley, the cab with its warm window, cables to the spreader and the box
-    const cx = cabAt;
-    o += rect(cx - 9 * k, boom + bh, 18 * k, 4 * k, sh) + rect(cx - 7 * k, boom + bh + 4 * k, 12 * k, 9 * k, steel) + rect(cx + 3 * k, boom + bh + 4 * k, 2 * k, 9 * k, rim);
-    o += rect(cx - 6 * k, boom + bh + 9 * k, 9 * k, 3.6 * k, '#ffd9a0', `opacity="0.85" ${glow}`) + `<ellipse cx="${f(cx)}" cy="${f(boom + bh + 10 * k)}" rx="${f(16 * k)}" ry="${f(10 * k)}" fill="${spill(SODIUM)}" />`;
-    if (lift) { const [ly, lw, lh, lc] = lift;
-      o += `<path d="M${f(cx - 5 * k)} ${f(boom + bh + 13 * k)}L${f(cx - lw / 2 + 4)} ${f(ly - 3)}M${f(cx + 5 * k)} ${f(boom + bh + 13 * k)}L${f(cx + lw / 2 - 4)} ${f(ly - 3)}" stroke="#b8a08a" stroke-width="${f(0.7 * k)}" opacity="0.75" />`;
-      o += rect(cx - lw / 2 - 1, ly - 3, lw + 2, 3, '#2a2426') + rect(cx - lw / 2 - 1, ly - 3, lw + 2, 0.7, rim) + `<circle cx="${f(cx + lw / 2)}" cy="${f(ly - 1.5)}" r="0.8" fill="${SODIUM}" ${glow} />`;
-      o += box(cx - lw / 2, ly, lw, lh, lc); }
-    return o;
+  // --- the flying cars: one crossing high behind the cranes, one far off over the island -------------------
+  const flyer = (x, y, k) => {
+    const hull = '#232733'; let o = `<path d="M${f(x + 38 * k)} ${f(y + 5 * k)}h${f(110 * k)}" stroke="url(#${p}-trail)" stroke-width="${f(1.2 * k)}" opacity="0.5" />`;
+    o += `<g transform="translate(${x} ${y}) scale(${k})">`;
+    o += poly([[0, 6], [7, 2], [16, 0.5], [28, 0.5], [35, 3], [38, 6], [35, 9], [4, 9.5]], hull) + poly([[28, 0.5], [35, 3], [38, 6], [35, 9], [33, 9], [35, 6], [32, 3], [26, 1.4]], lt(hull, 0.5));
+    o += poly([[8, 2.4], [15, 1.2], [24, 1.2], [24, 4], [7, 4]], mix(hull, CYAN, 0.4)) + rect(9, 2.4, 6, 0.6, '#ffffff', 'opacity="0.6"') + rect(4, 6.4, 30, 0.7, CYAN, `opacity="0.9" ${glow}`);
+    for (const tx of [6, 26]) o += rect(tx, 9.4, 7, 2.2, '#14171d') + `<ellipse cx="${tx + 3.5}" cy="13" rx="6" ry="3" fill="${CYAN}" opacity="0.25" ${soft} /><ellipse cx="${tx + 3.5}" cy="12" rx="2.4" ry="1.1" fill="${CYAN}" opacity="0.9" ${glow} />`;
+    o += `<circle cx="37.4" cy="5.8" r="1.1" fill="${RED}" ${bloom} />` + `<path d="M0 6L-40 1L-40 12Z" fill="#f7efc8" opacity="0.07" /><circle cx="0.6" cy="6" r="0.9" fill="#fff8e6" ${bloom} />`;
+    return o + '</g>';
   };
 
-  // A container side-on: corrugated face (one path), the door end on the right catching the red, the top rail.
+  // --- across the harbour: Iron Peak, rows of the island's city in haze, Glass Heights, the old blocks' neon --------
+  { const hill = mix('#0b0a10', HAZE, 0.3);
+    s += poly([[150, FAR_BASE], [250, 170], [300, 144], [330, 136], [362, 144], [420, 172], [480, 200], [540, FAR_BASE]], hill);
+    s += poly([[330, 136], [362, 144], [420, 172], [480, 200], [540, FAR_BASE], [480, FAR_BASE], [400, 176], [346, 146]], mix(hill, RED, 0.12));
+    s += `<path d="M330 136L362 144L420 172L480 200" stroke="${mix(hill, RED, 0.4)}" stroke-width="0.8" fill="none" opacity="0.6" />`;
+    s += rect(326, 120, 5, 17, hill) + rect(330, 120, 1, 17, mix(hill, RED, 0.4)) + flare(328.5, 119, RED, 0.4);
+    let vil = ''; for (let i = 0; i < 16; i++) { const x = 250 + r() * 200; const y = 148 + (Math.abs(x - 330) / 160) * 54 + r() * 16; vil += `M${f(x)} ${f(y)}h1.4v1h-1.4Z`; }
+    s += `<path d="${vil}" fill="#ffd9a0" opacity="0.6" />`;
+    s += fogBand(150, 60, 0.22);
+  }
+  // A row of the island's city: blocks with one window grid each, crowns, a lit edge from the right.
+  const cityRow = (base, depth, hmin, hmax, wmin, wmax, from = -8, to = W + 8, skip = null) => {
+    const col = mix('#0a0a10', HAZE, 0.38 - depth * 0.12); let o = ''; let x = from;
+    while (x < to) {
+      const w = wmin + r() * (wmax - wmin); const h = hmin + r() * (hmax - hmin); const y = base - h;
+      if (skip && x + w / 2 > skip[0] && x + w / 2 < skip[1]) { x += w; continue; }
+      o += rect(x, y, w, base - y + 2, col) + rect(x, y, w * 0.33, base - y + 2, mix(col, '#05060a', 0.25)) + rect(x + w - 1, y, 1, base - y + 2, lt(col, 0.3));
+      const crown = r();
+      if (crown < 0.2) o += rect(x + w * 0.2, y - 4, 5, 4, col);
+      else if (crown < 0.32) o += rect(x + w * 0.6, y - 12, 0.7, 12, col) + (r() < 0.6 ? `<circle cx="${f(x + w * 0.6 + 0.35)}" cy="${f(y - 12.3)}" r="0.6" fill="${RED}" opacity="0.8" />` : '');
+      else if (crown < 0.4) o += rect(x + w * 0.1, y - 5, w * 0.8, 5, col);
+      const px = depth < 1 ? 2.4 : 3; const py = px * 1.3; const z = px * 0.45; const cols = Math.floor((w - 2) / px); const x0 = x + (w - cols * px) / 2 + (px - z) / 2;
+      let warm = ''; let blue = '';
+      for (let wy = y + 3; wy < base - 2; wy += py) {
+        const run = r() < 0.08 ? [Math.floor(r() * cols), 2 + Math.floor(r() * 3)] : null;
+        for (let c = 0; c < cols; c++) { const on = run ? c >= run[0] && c < run[0] + run[1] : r() < 0.1; if (on) { const q = `M${f(x0 + c * px)} ${f(wy)}h${f(z)}v${f(z)}h-${f(z)}Z`; if (r() < 0.82) warm += q; else blue += q; } }
+      }
+      o += `<path d="${warm}" fill="#ffd9a0" opacity="${(0.35 + depth * 0.15).toFixed(2)}" /><path d="${blue}" fill="#8fd4ff" opacity="${(0.3 + depth * 0.15).toFixed(2)}" />`;
+      if (depth >= 1 && r() < 0.1) o += rect(x + 1, y + 6 + r() * h * 0.4, w - 2, 0.7, pick([PINK, CYAN, VIOLET]), `opacity="0.55" ${glow}`);
+      x += w + 0.4 + r() * 2.5;
+    }
+    return o;
+  };
+  s += cityRow(FAR_BASE - 6, 0, 22, 50, 10, 20, -8, W + 8, [420, 600]);
+  s += fogBand(180, 40, 0.24);
+  // Glass Heights on the ridge: tall glass towers in cold cyan, Veridian-Apex's tower with its mark
+  { const base = FAR_BASE; let x = 418;
+    const tower = (x, w, top, kind) => {
+      const col = mix('#0a1418', HAZE, 0.14); let o = '';
+      const shape = kind === 'slant' ? poly([[x, base], [x, top + 10], [x + w, top], [x + w, base]], col) : kind === 'taper' ? poly([[x, base], [x + w * 0.14, top], [x + w * 0.86, top], [x + w, base]], col) : rect(x, top, w, base - top, col);
+      o += shape + rect(x, top + 10, w * 0.35, base - top - 10, `url(#${p}-side)`) + rect(x + w * 0.6, top + 10, w * 0.4, base - top - 10, `url(#${p}-rim)`) + rect(x + w - 1, top + 10, 1, base - top - 10, mix(col, CYAN, 0.6));
+      o += rect(x + 1, top + 10, w - 2, base - top - 10, `url(#${p}-glass)`);
+      let g = ''; for (let gy = top + 12; gy < base; gy += 4) g += `M${f(x + 1)} ${f(gy)}h${f(w - 2)}`; o += `<path d="${g}" stroke="${CYAN}" stroke-width="0.25" opacity="0.14" />`;
+      let win = ''; for (let wy = top + 12; wy < base - 2; wy += 4) { const run = r() < 0.12; for (let wx = x + 2; wx < x + w - 2.4; wx += 3.2) if (run ? r() < 0.8 : r() < 0.14) win += `M${f(wx)} ${f(wy)}h1.4v1.4h-1.4Z`; }
+      o += `<path d="${win}" fill="${pick([CYAN, WHITE, CYAN])}" opacity="0.55" />`;
+      for (let k = 1; k < 4; k++) o += rect(x, top + (base - top) * k / 4, w, 1, '#05090c', 'opacity="0.5"'); // mechanical floors
+      return o;
+    };
+    while (x < 606) { const w = 12 + r() * 12; const h = 44 + r() * 50; const kind = pick(['block', 'block', 'slant', 'taper']); const tt = base - h; s += tower(x, w, tt, kind); if (kind === 'block' && r() < 0.5) s += rect(x + w / 2 - 0.4, tt - 8, 0.8, 8, '#0a1418') + flare(x + w / 2, tt - 8.5, RED, 0.35); x += w + 1 + r() * 4; }
+    // Veridian-Apex Central, the tallest, its V lit on the crown and a light pillar into the cloud
+    const vx = 462; const vt = 112; s += tower(vx, 24, vt, 'block') + poly([[vx, vt], [vx + 6, vt - 8], [vx + 18, vt - 8], [vx + 24, vt]], mix('#0a1418', HAZE, 0.14));
+    s += `<ellipse cx="${vx + 12}" cy="${vt + 10}" rx="20" ry="10" fill="${spill(CYAN)}" /><path d="M${vx + 6} ${vt + 3}L${vx + 12} ${vt + 11}L${vx + 18} ${vt + 3}" stroke="${mix(CYAN, '#fff', 0.3)}" stroke-width="1.2" fill="none" stroke-linejoin="round" ${bloom} />`;
+    s += `<rect x="${vx + 6}" y="0" width="12" height="${vt - 8}" fill="${WHITE}" opacity="0.18" ${haze} /><rect x="${vx + 11.5}" y="0" width="1" height="${vt - 8}" fill="${WHITE}" opacity="0.5" />`;
+    s += `<ellipse cx="500" cy="190" rx="110" ry="50" fill="${CYAN}" opacity="0.08" ${haze} />`;
+    farLights.push([500, CYAN, 70, 0.14], [474, CYAN, 4, 0.5]);
+  }
+  s += fogBand(200, 34, 0.2);
+  s += flyer(598, 148, 0.42);
+  // the old blocks along the island's waterfront, each with a neon sign jutting off its corner
+  s += cityRow(FAR_BASE, 1, 12, 36, 10, 24);
+  const SIGNS = [[34, 168, '押', RED, 10, 12], [58, 160, '麻雀', GREEN, 9, 22], [86, 172, '酒家', PINK, 9, 22], [116, 166, '藥房', CYAN, 9, 22], [214, 174, '金行', SODIUM, 9, 22], [262, 182, '茶餐廳', VIOLET, 9, 30], [352, 186, '押', RED, 9, 11], [666, 160, '夜總會', PINK, 9, 30], [706, 176, '麻雀', CYAN, 9, 22]];
+  { let blocks = ''; let signs = '';
+    for (const [x, y, , , w] of SIGNS) { const bx = x - w / 2 - 22; const top = y - 10; const c = mix('#0a0a10', HAZE, 0.3);
+      blocks += rect(bx, top, 24, FAR_BASE - top, c) + rect(bx, top, 8, FAR_BASE - top, mix(c, '#05060a', 0.3)) + rect(bx + 23, top, 1, FAR_BASE - top, lt(c, 0.35)) + rect(bx + 2, top - 3, 6, 3, c);
+      let win = ''; for (let wy = top + 4; wy < FAR_BASE - 3; wy += 3.6) for (let wx = bx + 2.4; wx < bx + 21; wx += 3) if (r() < 0.16) win += `M${f(wx)} ${f(wy)}h1.3v1.3h-1.3Z`;
+      blocks += `<path d="${win}" fill="#ffd9a0" opacity="0.55" />`; }
+    for (const [x, y, text, c, w, h] of SIGNS) {
+      const chars = [...text]; const step = (h - 2) / chars.length;
+      signs += `<ellipse cx="${x}" cy="${f(y + h / 2)}" rx="${f(w + 8)}" ry="${f(h * 0.9)}" fill="${spill(c)}" />` + rect(x - w / 2, y, w, h, '#0c0b10') + `<rect x="${f(x - w / 2 + 0.6)}" y="${f(y + 0.6)}" width="${f(w - 1.2)}" height="${f(h - 1.2)}" fill="none" stroke="${c}" stroke-width="0.6" ${bloom} />`;
+      chars.forEach((ch, i) => { signs += `<text x="${f(x)}" y="${f(y + 1 + step * (i + 0.78))}" class="da-neon" fill="${mix(c, '#ffffff', 0.35)}" font-size="${f(Math.min(step * 0.86, w * 0.86))}" text-anchor="middle" ${glow}>${ch}</text>`; });
+      signs += rect(x - 0.4, y + h, 0.8, 4, '#2b3038') + rect(x + w / 2, y + 2, 4, 0.8, '#2b3038') + rect(x + w / 2, y + h - 3, 4, 0.8, '#2b3038');
+      farLights.push([x, c, w * 0.9, 0.6]);
+    }
+    s += blocks + signs; }
+  // the Red Lanterns' big sign on the waterfront, the strongest light over the water
+  s += `<ellipse cx="615" cy="190" rx="50" ry="40" fill="${spill(RED)}" /><ellipse cx="615" cy="190" rx="22" ry="22" fill="${RED}" opacity="0.18" ${haze} />` + rect(612, 190, 7, 30, '#120e14') + rect(605, 170, 20, 38, '#140c10') + `<rect x="607" y="172" width="16" height="34" fill="${RED}" opacity="0.85" ${bloom} />` + rect(609, 174, 12, 30, mix(RED, '#ffd0d8', 0.2));
+  s += `<path d="M611 179h8M615 177v8M612 189h6l-1 4h-4zM611 198h8M613 195v8M617 195v8" stroke="#5a0c1c" stroke-width="1.3" fill="none" />`;
+  farLights.push([615, RED, 14, 0.9]);
+  // the island's waterline: pier lights and a warm seam of haze
+  { let pl = ''; for (let lx = 4; lx < W; lx += 7 + r() * 9) { pl += `M${f(lx)} ${FAR_BASE - 1.4}h1.2v1h-1.2Z`; if (r() < 0.3) farLights.push([lx, SODIUM, 2, 0.35]); } s += `<path d="${pl}" fill="#ffd9a0" opacity="0.8" ${glow} />`; }
+  s += `<rect x="0" y="${FAR_BASE - 10}" width="${W}" height="14" fill="${WARM}" opacity="0.1" ${haze} />`;
+  s += flyer(250, 70, 1);
+
+  // --- the water: dark, the far lights mirrored as long broken streaks, ripples -----------------------------
+  // A container side-on: corrugated face, the top rail catching the light, the door end on the right lit red, a fade
+  // down the face. hz pulls it into the fog.
   function box(x, y, w, h, colour, label = '', hz = 0) {
-    const c = mix(colour, '#2a1e1e', hz); const face = dk(c, 0.18);
+    const c = mix(colour, '#2a2030', hz); const face = dk(c, 0.2);
     let o = rect(x, y, w, h, face);
-    let ribs = ''; const step = Math.max(1.6, h * 0.14); for (let rx = x + step; rx < x + w - h * 0.25; rx += step) ribs += `M${f(rx)} ${f(y + h * 0.08)}V${f(y + h * 0.92)}`;
-    o += `<path d="${ribs}" stroke="${dk(c, 0.42)}" stroke-width="${f(Math.max(0.4, h * 0.035))}" />`;
-    o += rect(x, y, w, h * 0.06, mix(face, '#ffd9a0', 0.15)) + rect(x + w - h * 0.24, y, h * 0.24, h, lt(c, 0.45)) + rect(x, y + h - h * 0.06, w, h * 0.06, dk(c, 0.6));
-    if (label) o += stencil(x + h * 0.3, y + h * 0.62, label, '#e9e2cf', h * 0.32, 'start', 'opacity="0.85"');
+    let ribs = ''; for (let rx = x + 3; rx < x + w - 6; rx += 3) ribs += `M${f(rx)} ${f(y + 1.5)}V${f(y + h - 1.5)}`;
+    o += `<path d="${ribs}" stroke="${dk(c, 0.5)}" stroke-width="0.8" /><path d="${ribs}" stroke="${mix(c, '#ffd9a0', 0.15)}" stroke-width="0.3" opacity="0.5" transform="translate(0.8 0)" />`;
+    o += rect(x, y, w, h, `url(#${p}-boxshade)`) + rect(x, y, w, 1.2, mix(face, '#ffd9a0', 0.18)) + rect(x + w - 5, y, 5, h, lt(c, 0.5));
+    o += `<path d="M${f(x + w - 3.4)} ${f(y + 2)}V${f(y + h - 2)}M${f(x + w - 1.6)} ${f(y + 2)}V${f(y + h - 2)}" stroke="${lt(c, 0.25)}" stroke-width="0.5" />` + rect(x + w - 4, y + h * 0.45, 3, 0.8, '#0c0d12');
+    o += rect(x, y + h - 1.2, w, 1.2, dk(c, 0.65)) + rect(x + 1, y + 1.4, 2, 1.6, dk(c, 0.6)) + rect(x + 1, y + h - 3, 2, 1.6, dk(c, 0.6));
+    if (label) o += stencil(x + 6, y + h - 5, label, '#e9e2cf', h * 0.32, 'start', 'opacity="0.9"');
+    else if (!hz && w > 30 && r() < 0.35) o += stencil(x + 5, y + h * 0.4, `${pick(['AHLU', 'HYSU', 'MOKU', 'LBCU', 'AHXU'])} ${100 + Math.floor(r() * 900)}`, mix(c, '#ffffff', 0.35), h * 0.22, 'start', 'opacity="0.5"');
     return o;
   }
+  s += rect(0, FAR_BASE, W, QUAY - FAR_BASE, `url(#${p}-water)`) + rect(0, FAR_BASE, W, 1.4, lt('#140e16', 0.25));
+  const waterAt = s.length; // the far lights' streaks go in here once the cranes have added theirs
+  // the ferry crossing: a low hull, a lit cabin, its wake and its lights in the water
+  { const fx = 90; const fy = 252;
+    s += `<path d="M${fx} ${fy + 7}Q${fx - 30} ${fy + 10} ${fx - 80} ${fy + 9}" stroke="#d8c8c0" stroke-width="0.8" fill="none" opacity="0.2" /><path d="M${fx + 4} ${fy + 8}Q${fx - 20} ${fy + 13} ${fx - 60} ${fy + 14}" stroke="#d8c8c0" stroke-width="0.5" fill="none" opacity="0.12" />`;
+    s += poly([[fx, fy], [fx + 56, fy], [fx + 50, fy + 7], [fx + 6, fy + 7]], '#15161c') + rect(fx, fy, 56, 0.8, lt('#2b3038', 0.4));
+    s += rect(fx + 12, fy - 8, 30, 8, '#262a33') + rect(fx + 38, fy - 8, 4, 8, lt('#262a33', 0.45)) + rect(fx + 10, fy - 9, 34, 1.4, '#30343e');
+    let win = ''; for (let i = 0; i < 6; i++) win += `M${fx + 14 + i * 4.4} ${fy - 6}h2.6v2.6h-2.6Z`; s += `<path d="${win}" fill="#ffd9a0" opacity="0.9" ${glow} />`;
+    s += rect(fx + 26, fy - 14, 0.8, 6, '#30343e') + `<circle cx="${fx + 26.4}" cy="${fy - 14.4}" r="0.8" fill="${GREEN}" ${glow} /><circle cx="${fx + 52}" cy="${fy - 1}" r="0.9" fill="${RED}" ${glow} />`;
+    s += `<ellipse cx="${fx + 28}" cy="${fy - 4}" rx="30" ry="10" fill="${spill(SODIUM)}" />`;
+    for (let i = 0; i < 6; i++) s += rect(fx + 10 + r() * 30, fy + 9 + i * 2.2, 8 + r() * 10, 0.7, SODIUM, `opacity="${(0.4 - i * 0.05).toFixed(2)}"`); }
+  s += fogBand(236, 30, 0.14);
 
-  s += fogBand(196, 30, 0.22, 0, 520);
-  // the far crane
-  s += fogBand(216, 36, 0.2, 0, 560);
-
-  // --- the water's surface: the far lights as long broken streaks, ripples, a launch's wake ---------------
+  // --- the cranes: ship-to-shore, A-frame legs on the quay, the boom out over the water, dressed in neon -----------
+  // (owner, 2026-10-29: neon strips along the boom and up the front leg, a sign on the machinery house)
+  const crane = (x, top, reach, nc, signAt, liftAt, liftCol) => {
+    const steel = '#363b48'; const sh = dk(steel, 0.35); const li = lt(steel, 0.55); let o = '';
+    const base = QUAY + 18; const legH = base - top;
+    // back legs (further away, darker), then front legs, each with a lit edge and rivet bands
+    for (const [lx, c] of [[x + 6, dk(steel, 0.6)], [x + 44, sh]]) { o += rect(lx, top, 5, legH, c) + rect(lx + 3.6, top, 1.4, legH, lt(c, 0.45)); let bands = ''; for (let y = top + 12; y < base; y += 16) bands += `M${lx} ${y}h5`; o += `<path d="${bands}" stroke="#0c0d12" stroke-width="0.6" opacity="0.6" />`; }
+    let brace = ''; for (let y = top + 18; y < QUAY; y += 34) brace += `M${x + 9} ${y}L${x + 46} ${y + 30}M${x + 46} ${y}L${x + 9} ${y + 30}`;
+    o += `<path d="${brace}" stroke="${sh}" stroke-width="1.6" /><path d="${brace}" stroke="${li}" stroke-width="0.4" opacity="0.4" transform="translate(0.6 -0.4)" />`;
+    o += rect(x + 2, top + 64, 52, 4, sh) + rect(x + 2, top + 64, 52, 1.2, li);
+    // the boom: a truss girder out over the water, a short back reach, its top edge lit
+    const by = top - 6; const tip = x - reach; const back = x + 80;
+    o += rect(tip, by, back - tip, 7, sh) + rect(tip, by, back - tip, 1.2, li) + rect(back - 2, by, 2, 7, li);
+    let truss = ''; for (let tx = tip; tx < back - 8; tx += 8) truss += `M${tx} ${by + 7}L${tx + 4} ${by + 1.2}L${tx + 8} ${by + 7}`;
+    o += `<path d="${truss}" stroke="${dk(steel, 0.7)}" stroke-width="0.8" fill="none" /><path d="M${tip} ${by + 6.4}H${back}" stroke="#0c0d12" stroke-width="0.8" />`;
+    // the machinery house on the back reach
+    o += rect(x + 46, by - 12, 30, 12, sh) + rect(x + 46, by - 12, 30, 1, li) + rect(x + 73, by - 12, 3, 12, li) + rect(x + 50, by - 9, 8, 3, SODIUM, `opacity="0.7" ${glow}`);
+    // the A-frame apex and its stays
+    o += `<path d="M${x + 8} ${top}L${x + 30} ${top - 44}L${x + 50} ${top}" stroke="${sh}" stroke-width="3" fill="none" stroke-linejoin="round" /><path d="M${x + 31} ${top - 43}L${x + 49} ${top}" stroke="${li}" stroke-width="1" />`;
+    o += `<path d="M${x + 30} ${top - 44}L${tip + 6} ${by + 1}M${x + 30} ${top - 44}L${(tip + x) / 2} ${by + 1}M${x + 30} ${top - 44}L${back - 2} ${by + 1}" stroke="#5a606c" stroke-width="0.6" opacity="0.8" />`;
+    o += flare(x + 30, top - 46, RED, 0.8) + flare(tip + 2, by + 3, RED, 0.5);
+    // work lights under the boom, cones down through the rain onto the water
+    for (const wx of [tip + reach * 0.25, tip + reach * 0.7]) { o += `<path d="M${f(wx - 2)} ${by + 7}L${f(wx - 22)} ${QUAY}L${f(wx + 22)} ${QUAY}L${f(wx + 2)} ${by + 7}Z" fill="url(#${p}-beam)" />` + rect(wx - 2.4, by + 7, 4.8, 1.4, FLOOD, bloom); farLights.push([wx, FLOOD, 8, 0.3]); }
+    // the trolley and its cab, lit, a driver's shape in the window; cables to the spreader and a box on the hook
+    const tx = liftAt;
+    o += rect(tx, by + 7, 18, 9, steel) + rect(tx + 14, by + 7, 4, 9, li) + rect(tx + 2, by + 9, 10, 4.4, '#ffd9a0', `opacity="0.85" ${glow}`) + `<circle cx="${tx + 6}" cy="${by + 10.6}" r="1.1" fill="#2a2024" />` + `<ellipse cx="${tx + 8}" cy="${by + 12}" rx="16" ry="9" fill="${spill(SODIUM)}" />`;
+    o += `<path d="M${tx + 4} ${by + 16}V${by + 67}M${tx + 14} ${by + 16}V${by + 67}" stroke="#8a8f9c" stroke-width="0.6" opacity="0.8" />` + rect(tx - 14, by + 67, 46, 3, '#22252e') + rect(tx - 14, by + 67, 46, 0.6, li) + `<circle cx="${tx + 30}" cy="${by + 68.5}" r="0.7" fill="${SODIUM}" ${glow} />`;
+    o += box(tx - 12, by + 70, 42, 16, liftCol);
+    // the neon: under the boom, up the front leg, along the portal; glow as a wide faint stroke under a thin bright one
+    const tube = `M${tip + 4} ${by + 7.8}H${back - 6}M${x + 48.4} ${top + 2}V${QUAY - 2}M${x + 6} ${top - 2.2}H${x + 50}`;
+    o += `<path d="${tube}" stroke="${nc}" stroke-width="4" opacity="0.14" fill="none" /><path d="${tube}" stroke="${nc}" stroke-width="1.8" opacity="0.3" fill="none" /><path d="${tube}" stroke="${mix(nc, '#ffffff', 0.45)}" stroke-width="0.7" fill="none" />`;
+    const sx = x + signAt;
+    o += `<ellipse cx="${sx + 11}" cy="${by + 14}" rx="22" ry="12" fill="${spill(nc)}" />` + rect(sx, by + 8, 22, 12, '#12141b') + `<rect x="${sx + 1}" y="${by + 9}" width="20" height="10" fill="none" stroke="${nc}" stroke-width="0.7" ${bloom} />`;
+    o += `<text x="${sx + 11}" y="${by + 16.6}" class="da-neon" fill="${mix(nc, '#ffffff', 0.35)}" font-size="6.5" text-anchor="middle" ${glow}>${nc === CYAN ? '安達' : '海港'}</text>`;
+    quayLights.push([x + 48.8, nc, 3, 0.6]); farLights.push([x + 48.8, nc, 3, 0.5]);
+    return o;
+  };
+  s += crane(520, 110, 230, CYAN, 54, 520 - 230 * 0.55, '#2f5d5a');
+  s += crane(140, 132, 120, VIOLET, -30, 140 - 120 * 0.55, '#7a3b2a');
   { let o = '';
-    for (const [mx, , c, mw, str] of mirror.filter((m) => m[1] === SHORE)) {
-      const len = 30 + mw * 0.8 + r() * 30;
-      for (let dy = 2; dy < len && SHORE + dy < APRON - 4; dy += 2 + r() * 3) { const w = mw * (0.5 + r() * 0.9) * (1 + dy / 80); o += rect(mx - w / 2 + (r() - 0.5) * 3, SHORE + dy, w, 0.7 + r() * 0.5, c, `opacity="${(str * 1.6 * (1 - dy / len)).toFixed(2)}"`); }
+    for (const [x, c, w, str] of farLights) {
+      const len = 20 + w * 1.2 + r() * 20;
+      for (let dy = 2; dy < len && FAR_BASE + dy < QUAY - 2; dy += 1.8 + r() * 2.6) { const ww = w * (0.5 + r() * 0.9) * (1 + dy / 50); o += rect(x - ww / 2 + (r() - 0.5) * 3, FAR_BASE + dy, ww, 0.6 + r() * 0.6, c, `opacity="${Math.min(0.9, str * 1.4 * (1 - dy / len)).toFixed(2)}"`); }
     }
-    s += `<g mask="url(#${p}-mw)">${o}</g>`;
-    let rip = ''; for (let i = 0; i < 70; i++) { const y = SHORE + 6 + r() * (APRON - SHORE - 8); const x = r() * W; rip += `M${f(x)} ${f(y)}h${f(6 + r() * 30 * (y - SHORE) / 60)}`; }
-    s += `<path d="${rip}" stroke="#d8a070" stroke-width="0.5" opacity="0.12" />`;
+    let rip = ''; for (let i = 0; i < 80; i++) { const y = FAR_BASE + 3 + r() * (QUAY - FAR_BASE - 5); rip += `M${f(r() * W)} ${f(y)}h${f(4 + r() * 24 * (y - FAR_BASE) / 48)}`; }
+    s = s.slice(0, waterAt) + `<g mask="url(#${p}-mw)">${o}</g><path d="${rip}" stroke="#c8a0b0" stroke-width="0.45" opacity="0.13" />` + s.slice(waterAt); }
+
+  // --- the quay: wet concrete, its lip catching the red, the stacks, the lamps ------------------------------
+  s += rect(0, QUAY, W, H - QUAY, `url(#${p}-quay)`) + rect(0, QUAY, W, 3, lt('#191a22', 0.35)) + rect(0, QUAY + 3, W, 3, '#08090d');
+  // crane bogies on the quay under each leg
+  for (const lx of [146, 184, 526, 564]) s += rect(lx - 2, QUAY + 13, 13, 5, '#1c1f27') + rect(lx - 2, QUAY + 13, 13, 0.8, lt('#363b48', 0.5)) + `<circle cx="${lx + 1}" cy="${QUAY + 16}" r="1.3" fill="#0c0d12" /><circle cx="${lx + 8}" cy="${QUAY + 16}" r="1.3" fill="#0c0d12" />`;
+  // the sodium lamps on the quay: a cone down through the rain, the head blooming
+  const LAMPS = [196, 372];
+  for (const x of LAMPS) {
+    s += poly([[x - 4, 144], [x + 12, 144], [x + 56, QUAY + 44], [x - 48, QUAY + 44]], `url(#${p}-cone)`);
+    s += rect(x, 144, 3, QUAY + 30 - 144, '#262a33') + rect(x + 2, 144, 1, QUAY + 30 - 144, lt('#262a33', 0.5)) + rect(x - 1, QUAY + 26, 5, 4, '#1c1f27');
+    s += rect(x - 6, 140, 16, 4, '#363b48') + rect(x - 6, 140, 16, 0.8, lt('#363b48', 0.4)) + rect(x - 4, 144, 12, 2, '#ffe2a0', bloom) + `<ellipse cx="${x + 2}" cy="146" rx="26" ry="18" fill="${spill(SODIUM)}" />`;
+    quayLights.push([x + 2, SODIUM, 14, 0.5]);
   }
-  // the Wet Sleeve's launch idling off the pier, its blue light turning, a wake behind it
-  { const lx = 96; const ly = 256;
-    s += `<path d="M${lx + 30} ${ly + 2}Q${lx + 70} ${ly + 5} ${lx + 120} ${ly + 3}" stroke="#d8c0a0" stroke-width="0.8" fill="none" opacity="0.18" />`;
-    s += poly([[lx - 2, ly - 3], [lx + 30, ly - 3], [lx + 27, ly + 2], [lx + 3, ly + 2]], '#141214') + rect(lx + 10, ly - 9, 13, 6, '#1c1a1e') + rect(lx + 21, ly - 9, 2, 6, lt('#1c1a1e', 0.4)) + rect(lx + 12, ly - 8, 7, 2, '#8fd4ff', 'opacity="0.6"');
-    s += stencil(lx + 6, ly + 0.6, 'POLICE 4', '#e9f2ff', 2.6, 'start', 'opacity="0.7"');
-    s += `<ellipse cx="${lx + 16}" cy="${ly - 10}" rx="24" ry="12" fill="url(#${p}-spw)" /><circle cx="${lx + 16}" cy="${ly - 10.5}" r="1.3" fill="#5aa0ff" ${bloom} /><circle cx="${lx + 16}" cy="${ly - 10.5}" r="9" fill="#5aa0ff" opacity="0.12" />`;
-    s += rect(lx + 13, ly + 3, 6, 18, '#5aa0ff', `opacity="0.16" ${soft}`) + rect(lx, ly + 3, 30, 1, '#ffd9a0', 'opacity="0.15"'); }
-
-  // --- the pier: its deck running back into the fog, the edge lit, the near crane on it ------------------
-  s += `<path d="M${PX0} ${APRON}L${pierX(PY1)} ${PY1}L${W} ${PY1}L${W} ${APRON}Z" fill="url(#${p}-deck)" />` + `<path d="M${PX0} ${APRON}L${pierX(PY1)} ${PY1}L${pierX(PY1) - 1} ${PY1 + 2}L${PX0 - 4} ${APRON + 6}Z" fill="#0e0b0c" />`;
-  { let fen = ''; for (let t = 0.04; t < 0.95; t += 0.09) { const y = APRON - t * (APRON - PY1); const x = pierX(y); const k = 1 - t * 0.75; fen += rect(x - 3 * k, y + 0.5, 2 * k, 4 * k, '#060506'); } s += fen; }
-  s += `<path d="M${PX0} ${APRON}L${pierX(PY1)} ${PY1}" stroke="${mix('#3a2a24', LIGHT, 0.55)}" stroke-width="1.2" />`;
-  { let bol = ''; for (let t = 0.1; t < 1; t += 0.14) { const y = APRON - t * (APRON - PY1); const x = pierX(y); const k = 1 - t * 0.7; bol += rect(x + 2 * k, y - 4 * k, 3 * k, 4 * k, '#2a2224'); } s += bol; }
-  s += fogBand(204, 40, 0.14, 300, 420);
-  s += crane({ xs: 312, xl: 350, base: 240, top: 156, boom: 150, tip: 110, back: 396, apex: [330, 122], k: 0.6, neon: PINK, haze: 0.3, cabAt: 160 });
-
-  // the lighter under the near crane, moored along the pier so we see it from astern: a low black hull sitting in the
-  // water, boxes end-on on its deck (doors to us), one lamp on the stern rail, no name
-  { const cx = 230; const wl = 286; // its middle, its waterline
-    s += `<ellipse cx="${cx}" cy="${wl + 1}" rx="52" ry="3" fill="#000" opacity="0.6" />`;
-    s += poly([[cx - 46, wl - 14], [cx + 46, wl - 14], [cx + 40, wl], [cx - 40, wl]], '#141113') + poly([[cx + 34, wl - 14], [cx + 46, wl - 14], [cx + 40, wl], [cx + 30, wl]], lt('#141113', 0.3));
-    s += rect(cx - 46, wl - 15, 92, 1.4, lt('#2a2426', 0.5)) + rect(cx - 40, wl - 6, 80, 1, '#2a2426');
-    const end = (x, y, c) => { const e = mix(c, '#2a1e1e', 0.1); return rect(x, y, 24, 18, dk(e, 0.15)) + `<path d="M${x + 6} ${y + 2}V${y + 16}M${x + 10} ${y + 2}V${y + 16}M${x + 14} ${y + 2}V${y + 16}M${x + 18} ${y + 2}V${y + 16}" stroke="${dk(e, 0.5)}" stroke-width="0.6" />` + rect(x + 21, y, 3, 18, lt(e, 0.4)) + rect(x, y, 24, 1, mix(e, '#ffd9a0', 0.15)); };
-    s += end(cx - 38, wl - 33, '#2f5d5a') + end(cx - 12, wl - 33, '#6a2a33') + end(cx + 14, wl - 33, '#4a4f5a') + end(cx - 25, wl - 51, '#3a5a3a');
-    s += rect(cx + 40, wl - 22, 1, 8, '#2a2426') + `<circle cx="${cx + 40.5}" cy="${wl - 23}" r="1" fill="#ffd9a0" ${bloom} />`;
-    s += rect(cx + 38, wl + 2, 5, 14, '#ffd9a0', `opacity="0.2" ${soft}`) + rect(cx - 40, wl + 1, 80, 0.8, '#d8a070', 'opacity="0.18"'); }
-
-  // the near crane: the biggest thing in the picture, its box mid-lift over the lighter
-  s += crane({ xs: 340, xl: 428, base: 294, top: 80, boom: 68, tip: 26, back: 548, apex: [388, 16], k: 1, neon: CYAN, haze: 0, cabAt: 218, lift: [211, 24, 18, '#7a3b2a'] });
-  const upEnd = s.length;
-
-  // --- the stacks: three rows in depth, the far ones hazy; AHX 409 at the bottom of the front row ----------
-  const COLS = ['#7a3b2a', '#2f5d5a', '#4a4f5a', '#8a5a2a', '#2a4a6a', '#6a2a33', '#3a5a3a'];
-  const row = (base, h, len, x0, x1, hz, maxN, label409 = -1) => { let o = ''; let x = x0; let i = 0;
-    while (x < x1) { const n = 1 + Math.floor(r() * maxN); let w = r() < 0.3 ? len / 2 : len; if (x + w > x1 + 2) { if (x + len / 2 > x1 + 2) break; w = len / 2; }
-      for (let k2 = 0; k2 < n; k2++) o += box(x, base - (k2 + 1) * h, w, h, pick(COLS), i === label409 && k2 === 0 ? 'AHX 409' : '', hz);
-      x += w + (r() < 0.25 ? len * 0.4 : 1); i++; }
+  // the stacks: a hazy back row, then two rows on the quay; AHX 409 at the foot of the front row
+  const COLS = ['#7a3b2a', '#2f5d5a', '#4a4f5a', '#8a5a2a', '#2a4a6a', '#6a2a33'];
+  const row = (base, w, h, from, to, hz, front) => { let o = ''; let x = from;
+    while (x < to) { const n = 1 + Math.floor(r() * 3);
+      for (let k = 0; k < n; k++) { const is409 = front && k === 0 && x > 400 && x < 470; o += box(x, base - (k + 1) * h, w, h, is409 ? '#8a5a2a' : pick(COLS), is409 ? 'AHX 409' : '', hz); }
+      o += rect(x - 1, base, w + 2, 2.4, '#000', 'opacity="0.5"');
+      if (front) quayLights.push([x + w - 2.5, RED, 4, 0.22]);
+      x += w + (r() < 0.35 ? 18 : 3); }
     return o; };
-  s += row(232, 8, 34, 362, 720, 0.5, 4);
-  s += fogBand(206, 28, 0.2, 300, 420);
-  s += row(254, 11, 48, 452, 720, 0.3, 4);
-  // a floodlight mast over the yard: a ring of lamps, a wide cone down through the fog, the rain showing in it
-  const MASTS = [[600, 40]];
-  let cones = ''; let masts = '';
-  for (const [mx, mt] of MASTS) { const k = mx > 500 ? 1 : 0.6;
-    cones += `<path d="M${mx - 10 * k} ${mt + 4}L${mx - 120 * k} ${APRON + 10}L${mx + 120 * k} ${APRON + 10}L${mx + 10 * k} ${mt + 4}Z" fill="url(#${p}-cone)" />`;
-    masts += rect(mx - 1.2 * k, mt, 2.4 * k, 270 - mt, '#221b1c') + rect(mx + 0.6 * k, mt, 0.6 * k, 270 - mt, lt('#221b1c', 0.5));
-    masts += rect(mx - 14 * k, mt - 2, 28 * k, 5 * k, '#14100f'); for (let q = 0; q < 5; q++) masts += rect(mx - 12.6 * k + q * 5.2 * k, mt - 0.8 * k, 4.2 * k, 2.6 * k, FLOOD);
-    masts += `<ellipse cx="${mx}" cy="${mt}" rx="${40 * k}" ry="${22 * k}" fill="${spill(FLOOD)}" /><ellipse cx="${mx}" cy="${mt + 1}" rx="${18 * k}" ry="${7 * k}" fill="${FLOOD}" opacity="0.35" ${haze} />` + rect(mx - 26 * k, mt + 0.4, 52 * k, 0.7, FLOOD, `opacity="0.6" ${bloom}`);
-    mirror.push([mx, 0, FLOOD, 10 * k, 0.3]); }
-  s += cones + masts;
+  s += row(QUAY - 4, 30, 10, 250, 700, 0.55, false);
+  s += row(QUAY + 8, 44, 15, 230, 700, 0.3, false);
+  s += fogBand(QUAY - 20, 30, 0.12, 220, 500);
+  s += row(QUAY + 28, 62, 21, 230, 720, 0, true);
+  for (const x of LAMPS) s += `<ellipse cx="${x + 4}" cy="${QUAY - 6}" rx="40" ry="16" fill="${SODIUM}" opacity="0.1" ${haze} />`;
+  // bollards on the quay's edge, a line out to the water
+  for (const x of [30, 170, 330]) s += rect(x, QUAY - 7, 8, 9, '#262a33') + rect(x + 6, QUAY - 7, 2, 9, lt('#262a33', 0.5)) + rect(x - 1, QUAY - 9, 10, 2.5, '#363b48') + rect(x - 1, QUAY - 9, 10, 0.6, lt('#363b48', 0.4));
+  s += `<path d="M38 ${QUAY - 4}Q60 ${QUAY + 6} 92 ${QUAY + 3}" stroke="#4a4038" stroke-width="0.9" fill="none" />`;
 
-  // the front row of stacks on the apron's edge, AHX 409 at the bottom of the first stack
-  s += box(440, APRON - 18, 78, 18, '#8a5a2a', 'AHX 409') + box(440, APRON - 36, 78, 18, '#2a4a6a') + box(452, APRON - 54, 78, 18, '#4a4f5a') + box(520, APRON - 18, 14, 18, '#6a2a33');
+  // --- red lanterns on a wire from the crane's leg to a post: Red Lantern turf, plainly ---------------------
+  { const x0 = 470; const y0 = 190; const x1 = 712; const y1 = 176; const sag = 26;
+    s += `<path d="M${x0} ${y0}Q${(x0 + x1) / 2} ${y0 + sag} ${x1} ${y1}" stroke="#262a33" stroke-width="0.8" fill="none" />` + rect(x1, y1, 2.4, QUAY + 30 - y1, '#262a33') + rect(x1 + 1.6, y1, 0.8, QUAY + 30 - y1, lt('#262a33', 0.5));
+    for (let i = 1; i < 9; i++) {
+      const t = i / 9; const x = x0 + (x1 - x0) * t; const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag) + t * t * y1;
+      s += `<ellipse cx="${f(x)}" cy="${f(y + 8)}" rx="13" ry="12" fill="${spill(RED)}" />` + rect(x - 0.4, y, 0.8, 3, '#262a33');
+      s += `<rect x="${f(x - 4)}" y="${f(y + 3)}" width="8" height="10" rx="3.5" fill="#e02a4c" ${glow} /><rect x="${f(x - 2.4)}" y="${f(y + 4)}" width="4" height="8" rx="2" fill="#ff7088" opacity="0.8" /><rect x="${f(x + 1)}" y="${f(y + 4)}" width="2" height="8" rx="1" fill="#ffd0d8" opacity="0.7" />`;
+      s += rect(x - 2.2, y + 2.4, 4.4, 1.2, '#1a1e26') + rect(x - 2.2, y + 12.6, 4.4, 1.2, '#1a1e26') + `<path d="M${f(x - 0.5)} ${f(y + 13.8)}v3.4M${f(x + 0.5)} ${f(y + 13.8)}v3" stroke="${SODIUM}" stroke-width="0.4" />`;
+      quayLights.push([x, RED, 6, 0.5]);
+    } }
 
-  // --- Pier 12 Gantry Gate: the portal over the road out of the yard ---------------------------------
-  // AHL's sign on the beam (AHL on paper), the Red Lanterns' lanterns strung under it and their man in the toll booth
-  // (the Red Lanterns on the tarmac). Two lanes, lane signals, an OCR scanner arch, a truck at the barrier.
-  const GB = 304; // the gate's road level, before the gate is scaled into place
-  const GK = 1.36; const GTX = 536 - 588 * GK; const GTY = 310 - GB * GK; // drawn at 1, placed at GK: its left foot at (536, 310)
-  const gateStart = s.length; const gateMirror = mirror.length;
-  { const gx0 = 588; const gx1 = 712; const gt = 228; const beam = 14;
-    // the portal: two lattice columns and the deep beam with the sign
-    for (const cx0 of [gx0, gx1 - 6]) { s += rect(cx0, gt, 6, GB - gt, '#221b1c') + rect(cx0 + 4.6, gt, 1.4, GB - gt, lt('#221b1c', 0.5)); let lat = ''; for (let y = gt + beam; y < GB - 6; y += 6) lat += `M${cx0 + 0.5} ${y}L${cx0 + 5.5} ${y + 6}`; s += `<path d="${lat}" stroke="#110d0e" stroke-width="0.6" />`; }
-    s += `<ellipse cx="${(gx0 + gx1) / 2}" cy="${gt + 6}" rx="80" ry="22" fill="${spill(SODIUM)}" />`;
-    s += rect(gx0 - 4, gt, gx1 - gx0 + 8, beam, '#0d0a0b') + rect(gx0 - 4, gt, gx1 - gx0 + 8, 0.8, lt('#0d0a0b', 0.5));
-    s += `<rect x="${gx0 - 3.4}" y="${gt + 0.6}" width="${gx1 - gx0 + 6.8}" height="${beam - 1.2}" fill="none" stroke="${SODIUM}" stroke-width="0.6" opacity="0.9" ${glow} />`;
-    s += `<g ${glow}>${stencil(gx0 + 4, gt + 9.6, 'PIER 12', mix(SODIUM, '#ffffff', 0.35), 7, 'start')}${stencil(gx0 + 42, gt + 6.4, 'GANTRY GATE', mix(SODIUM, '#ffffff', 0.25), 3.4, 'start')}${stencil(gx0 + 42, gt + 10.6, 'AETHER-HARBOUR LOGISTICS', mix(SODIUM, '#ffffff', 0.15), 2.6, 'start')}</g>` + neon(gx1 - 16, gt + 10.2, '十二號', RED, 7);
-    mirror.push([(gx0 + gx1) / 2, GB, SODIUM, 90, 0.18]);
-    // lane signals over each lane: a green arrow and a red cross
-    for (const [lx, c, t] of [[gx0 + 30, GREEN, '↓'], [gx0 + 82, RED, '×']]) s += rect(lx - 4, gt + beam, 8, 7, '#0a0809') + `<text x="${lx}" y="${gt + beam + 6}" fill="${mix(c, '#fff', 0.3)}" font-size="7" text-anchor="middle" font-weight="700" ${glow}>${t}</text>` + `<ellipse cx="${lx}" cy="${gt + beam + 4}" rx="10" ry="8" fill="${spill(c)}" />`;
-    // the OCR scanner arch over the lanes: a cyan scan line sweeping down
-    s += rect(gx0 + 8, gt + 26, 1.5, GB - gt - 26, '#2a2224') + rect(gx0 + 102, gt + 26, 1.5, GB - gt - 26, '#2a2224') + rect(gx0 + 8, gt + 26, 95.5, 2, '#2a2224');
-    s += `<path d="M${gx0 + 10} ${GB - 22}H${gx0 + 101}" stroke="${CYAN}" stroke-width="3" opacity="0.15" /><path d="M${gx0 + 10} ${GB - 22}H${gx0 + 101}" stroke="${mix(CYAN, '#fff', 0.4)}" stroke-width="0.5" />` + rect(gx0 + 10, gt + 28, 91, GB - 22 - gt - 28, CYAN, 'opacity="0.05"');
-    // red lanterns on a line under the beam: the Red Lanterns' toll
-    const ly0 = gt + beam + 10; let lan = `<path d="M${gx0 - 4} ${ly0}Q${(gx0 + gx1) / 2} ${ly0 + 8} ${gx1 + 4} ${ly0}" stroke="#2a2224" stroke-width="0.6" fill="none" />`;
-    for (let i = 1; i < 8; i++) { const t = i / 8; const x = gx0 - 4 + (gx1 - gx0 + 8) * t; const y = ly0 + 16 * t * (1 - t) * 1; lan += `<circle cx="${f(x)}" cy="${f(y + 5)}" r="7" fill="${spill(RED)}" />` + `<rect x="${f(x - 2.6)}" y="${f(y + 1.6)}" width="5.2" height="6.6" rx="2.3" fill="#d42a48" ${glow} /><rect x="${f(x + 0.4)}" y="${f(y + 1.6)}" width="2" height="6.6" rx="1" fill="${mix(RED, '#ffd0d8', 0.4)}" />` + rect(x - 1.4, y + 1, 2.8, 0.8, '#1a1416') + rect(x - 0.2, y + 8.2, 0.4, 2, SODIUM); mirror.push([x, GB, RED, 4, 0.4]); }
-    s += lan;
-    // the toll booth on the island between the lanes, lit red inside, a Red Lantern man at the window
-    const bx = gx0 + 50; s += rect(bx, GB - 22, 14, 22, '#1e1819') + rect(bx + 12, GB - 22, 2, 22, lt('#1e1819', 0.5)) + rect(bx - 1, GB - 24, 16, 2.4, '#2a2224') + rect(bx + 2, GB - 18, 10, 7, RED, 'opacity="0.55"') + `<ellipse cx="${bx + 7}" cy="${GB - 14}" rx="14" ry="10" fill="${spill(RED)}" />`;
-    s += `<circle cx="${bx + 6}" cy="${GB - 15.4}" r="1.3" fill="#140d0e" />` + rect(bx + 4.6, GB - 14.2, 2.8, 3.2, '#140d0e');
-    // the barrier arms, striped, the left one down in front of the truck
-    s += `<path d="M${bx - 1} ${GB - 8}H${gx0 + 12}" stroke="#e9e2cf" stroke-width="1.4" stroke-dasharray="3 3" /><path d="M${bx - 1} ${GB - 8}H${gx0 + 12}" stroke="${RED}" stroke-width="1.4" stroke-dasharray="3 3" stroke-dashoffset="3" />` + `<circle cx="${gx0 + 13}" cy="${GB - 8}" r="0.7" fill="${RED}" ${bloom} />`;
-    s += `<path d="M${bx + 15} ${GB - 8}L${bx + 24} ${GB - 34}" stroke="#e9e2cf" stroke-width="1.2" stroke-dasharray="3 3" /><path d="M${bx + 15} ${GB - 8}L${bx + 24} ${GB - 34}" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 3" stroke-dashoffset="3" />`;
-    // a truck waiting at the barrier, nose to us: Hang Yuen's driverless tractor, a box behind, its headlights in the rain
-    const tx = gx0 + 16; const tw = 26;
-    s += rect(tx - 4, GB - 42, tw + 8, 22, mix('#2f5d5a', FOG, 0.2)) + rect(tx - 4, GB - 42, tw + 8, 1, lt('#2f5d5a', 0.3));
-    s += rect(tx, GB - 32, tw, 30, '#1c1a1d') + rect(tx + tw - 2, GB - 32, 2, 30, lt('#1c1a1d', 0.5)) + rect(tx + 2, GB - 30, tw - 4, 8, '#0c0b0d') + rect(tx + 3, GB - 29, tw - 6, 1, VIOLET, `opacity="0.8" ${glow}`);
-    s += rect(tx + 4, GB - 16, tw - 8, 6, '#141214') + rect(tx + 2, GB - 3, 5, 3, '#0a090a') + rect(tx + tw - 7, GB - 3, 5, 3, '#0a090a');
-    for (const hx of [tx + 3.6, tx + tw - 3.6]) s += `<circle cx="${hx}" cy="${GB - 7}" r="1.6" fill="#fff8e6" ${bloom} />`;
-    s += `<path d="M${tx - 2} ${GB - 6}L${tx - 26} ${H}L${tx + tw + 26} ${H}L${tx + tw + 2} ${GB - 6}Z" fill="url(#${p}-head)" />`;
-    mirror.push([tx + 3.6, GB, '#fff4dc', 4, 0.5], [tx + tw - 3.6, GB, '#fff4dc', 4, 0.5]);
+  // --- the wet quay mirrors the lights: lamps, lanterns, the crane legs' neon, the boxes' lit ends -------------
+  { let o = ''; for (const [x, c, w, str] of quayLights) o += rect(x - w / 2, QUAY + 30, w, H - QUAY - 30, c, `opacity="${(str * 0.35).toFixed(2)}"`) + rect(x - w * 0.12, QUAY + 30, w * 0.24 + 0.6, H - QUAY - 30, c, `opacity="${(str * 0.75).toFixed(2)}"`);
+    s += `<g mask="url(#${p}-mq)">${o}</g>`; }
+  for (let k = 0; k < 14; k++) s += rect(r() * W, QUAY + 34 + r() * 50, 30 + r() * 90, 0.6, '#2a2c38', `opacity="${(0.3 + r() * 0.4).toFixed(2)}"`);
+  { let lanes = ''; for (let x = 6; x < W; x += 70) lanes += `M${x} 326H${x + 34}L${x + 30} 330H${x - 4}Z`; s += `<path d="${lanes}" fill="${SODIUM}" opacity="0.22" />`; }
+  for (const x of LAMPS) s += rect(x - 14, QUAY + 44, 34, 1.2, SODIUM, 'opacity="0.35"') + rect(x - 6, QUAY + 50, 18, 1, SODIUM, 'opacity="0.25"') + `<ellipse cx="${x + 2}" cy="${QUAY + 46}" rx="40" ry="6" fill="${SODIUM}" opacity="0.12" ${soft} />`;
+
+  // --- one of yours: back to us, hood up, the rifle across the back, looking at 409; red rim on the right ------
+  { const x = 392; const y = QUAY + 50; const coat = '#232733'; const skin = '#8a5a3c';
+    s += `<ellipse cx="${x + 2}" cy="${y + 1}" rx="16" ry="2.6" fill="#05070a" opacity="0.7" />`;
+    s += rect(x - 9, y + 2, 20, 20, coat, `opacity="0.18" ${soft}`); // its reflection in the wet
+    s += poly([[x - 8, y], [x - 6, y - 26], [x - 1, y - 26], [x, y]], dk(coat, 0.5)) + poly([[x + 1, y], [x + 2, y - 26], [x + 7, y - 26], [x + 9, y]], dk(coat, 0.35)) + poly([[x + 6, y], [x + 7, y - 26], [x + 7.6, y - 26], [x + 9, y]], lt(coat, 0.4));
+    s += rect(x - 9, y - 2, 8, 2.4, '#101217') + rect(x + 1, y - 2, 9, 2.4, '#101217');
+    s += poly([[x - 12, y - 24], [x - 13, y - 50], [x - 8, y - 60], [x + 8, y - 60], [x + 13, y - 50], [x + 12, y - 24]], coat);
+    s += poly([[x + 6, y - 60], [x + 13, y - 50], [x + 12, y - 24], [x + 8, y - 24], [x + 9, y - 50]], lt(coat, 0.5)) + `<path d="M${x + 11.4} ${y - 50}L${x + 11.2} ${y - 25}" stroke="${mix(RED, '#ffd0d8', 0.3)}" stroke-width="0.6" opacity="0.8" />`;
+    s += poly([[x - 12, y - 24], [x - 13, y - 50], [x - 9, y - 56], [x - 7, y - 24]], mix(coat, SODIUM, 0.12)) + rect(x - 12, y - 30, 24, 1.4, '#181a20') + `<path d="M${x - 2} ${y - 58}V${y - 26}" stroke="#181a20" stroke-width="0.6" />`;
+    s += `<path d="M${x - 7} ${y - 60}Q${x - 9} ${y - 74} ${x} ${y - 75}Q${x + 9} ${y - 74} ${x + 8} ${y - 60}Z" fill="${dk(coat, 0.15)}" /><path d="M${x + 3} ${y - 74}Q${x + 9} ${y - 72} ${x + 8} ${y - 60}L${x + 5} ${y - 60}Q${x + 7} ${y - 70} ${x + 3} ${y - 74}Z" fill="${lt(coat, 0.6)}" />`;
+    s += poly([[x + 12, y - 44], [x + 15, y - 30], [x + 13, y - 29], [x + 10, y - 42]], lt(skin, 0.4));
+    s += `<path d="M${x - 12} ${y - 48}Q${x} ${y - 52} ${x + 12} ${y - 48}" stroke="#181a20" stroke-width="1.4" fill="none" />`; // the sling
+    s += `<path d="M${x - 14} ${y - 34}L${x + 16} ${y - 66}" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /><path d="M${x - 13} ${y - 35}L${x + 17} ${y - 67}" stroke="${lt('#2b3038', 0.5)}" stroke-width="0.8" />` + `<circle cx="${x + 15}" cy="${y - 64}" r="0.6" fill="${RED}" ${glow} />`;
   }
 
-  s = s.slice(0, gateStart) + `<g transform="translate(${f(GTX)} ${f(GTY)}) scale(${GK})">` + s.slice(gateStart) + '</g>';
-  for (let i = gateMirror; i < mirror.length; i++) { const m = mirror[i]; mirror[i] = [m[0] * GK + GTX, m[1] * GK + GTY, m[2], m[3] * GK, m[4]]; }
-
-  // --- the apron: wet concrete mirroring the lights, the painted lines, the bollards, the edge ------------
-  s += rect(0, APRON, W, H - APRON, `url(#${p}-apron)`);
-  s += rect(0, APRON, PX0 + 4, 2.4, mix('#3a2a24', LIGHT, 0.4)) + rect(0, APRON + 2.4, PX0, 2, '#08080a');
-  { let o = '';
-    for (const [mx, my, c, mw, str] of mirror) {
-      if (my === SHORE) continue;
-      const from = APRON + 3; o += rect(mx - mw / 2, from, mw, H - from, c, `opacity="${(str * 0.55).toFixed(2)}"`) + rect(mx - mw * 0.12, from, mw * 0.24 + 0.6, H - from, c, `opacity="${(str * 0.9).toFixed(2)}"`);
-    }
-    o += rect(344, APRON + 3, 2, 50, CYAN, 'opacity="0.35"') + rect(340, APRON + 3, 10, 50, CYAN, 'opacity="0.08"');
-    s += `<g mask="url(#${p}-ma)">${o}</g>`; }
-  for (let k = 0; k < 16; k++) s += rect(r() * W * 0.8, APRON + 6 + k * 3.4 + r() * 2, 60 + r() * 200, 0.5 + r() * 0.5, '#0a090a', `opacity="${(0.3 + r() * 0.3).toFixed(2)}"`);
-  // painted lane lines, old and yellow, converging on the gate
-  s += `<path d="M620 ${GB}L560 ${H}M670 ${GB}L700 ${H}M640 ${GB + 8}L630 ${GB + 18}M636 ${GB + 26}L626 ${GB + 40}M630 ${GB + 48}L620 ${H}" stroke="${SODIUM}" stroke-width="1.2" opacity="0.3" fill="none" />`;
-  s += `<path d="M0 334H300M0 352H260" stroke="${SODIUM}" stroke-width="1.4" opacity="0.18" stroke-dasharray="26 14" />`;
-  for (const x of [40, 150, 262]) s += rect(x, APRON - 6, 9, 8, '#2a2224') + rect(x + 7, APRON - 6, 2, 8, lt('#2a2224', 0.5)) + rect(x - 1, APRON - 8, 11, 2.4, '#3a3032');
-  s += `<path d="M154 ${APRON - 4}Q170 ${APRON + 6} 200 ${APRON - 10}" stroke="#4a3a32" stroke-width="1" fill="none" />`; // a mooring line out to the lighter
-
-  // one of yours on the apron under the near crane, back to us, hood up, looking at the box (a box is about one and a
-  // half people tall at the stacks; nearer, a person is about 18 px)
-  { const x = 384; const y = 334;
-    s += `<ellipse cx="${x}" cy="${y}" rx="9" ry="1.6" fill="#000" opacity="0.55" /><ellipse cx="${x + 2}" cy="${y - 12}" rx="10" ry="14" fill="${spill(CYAN)}" />`;
-    s += `<g transform="translate(${x} ${y}) scale(0.26)">${poly([[-12, 0], [-13, -50], [-8, -60], [8, -60], [13, -50], [12, 0]], '#2a2426')}${poly([[6, -60], [13, -50], [12, 0], [8, 0], [9, -50]], lt('#2a2426', 0.7))}${poly([[-12, 0], [-13, -50], [-9, -56], [-7, 0]], mix('#221e20', CYAN, 0.25))}<path d="M-7 -60Q-9 -74 0 -75Q9 -74 8 -60Z" fill="${dk('#221e20', 0.15)}" /><path d="M3 -74Q9 -72 8 -60L5 -60Q7 -70 3 -74Z" fill="${lt('#221e20', 0.8)}" /><path d="M-14 -34L16 -66" stroke="#3a3f48" stroke-width="4" stroke-linecap="round" /></g>`;
-    s += rect(x - 1.6, y + 1, 3.2, 14, '#221e20', 'opacity="0.25"'); }
-
-  // --- rain through the floodlights and the work lights, the grade, grain and a vignette ------------------
+  // --- rain: far and near, and bright where the lamps catch it; the grade, grain and a vignette ----------------
   let far = ''; let near = ''; let lit = '';
-  for (let i = 0; i < 160; i++) { const x = r() * (W + 30) - 20; const y = r() * H; const l = 4 + r() * 5; far += `M${f(x)} ${f(y)}l${f(-l * 0.2)} ${f(l)}`; }
-  for (let i = 0; i < 100; i++) { const x = r() * (W + 30) - 20; const y = r() * H; const l = 9 + r() * 8; near += `M${f(x)} ${f(y)}l${f(-l * 0.2)} ${f(l)}`; }
-  for (const [mx, mt] of MASTS) for (let i = 0; i < 40; i++) { const d = r(); const y = mt + 8 + d * 200; const x = mx + (r() - 0.5) * (20 + d * 200); lit += `M${f(x)} ${f(y)}l-1.4 7`; }
-  for (let i = 0; i < 60; i++) { const x = 40 + r() * 330; const y = 100 + r() * 190; lit += `M${f(x)} ${f(y)}l-1.2 6`; }
-  s += `<path d="${far}" stroke="#e8d0b0" stroke-width="0.4" opacity="0.1" /><path d="${near}" stroke="#f0dcc0" stroke-width="0.6" opacity="0.18" /><path d="${lit}" stroke="${FLOOD}" stroke-width="0.6" opacity="0.38" />`;
-  s += rect(0, 0, W, H, `url(#${p}-red)`, 'opacity="0.5"') + rect(0, 0, W, H, LIGHT, 'opacity="0.07" style="mix-blend-mode:soft-light"');
+  for (let i = 0; i < 170; i++) { const x = r() * (W + 40); const y = r() * H; const l = 4 + r() * 5; far += `M${f(x)} ${f(y)}l${f(-l * 0.25)} ${f(l)}`; }
+  for (let i = 0; i < 110; i++) { const x = r() * (W + 40); const y = r() * H; const l = 9 + r() * 8; near += `M${f(x)} ${f(y)}l${f(-l * 0.25)} ${f(l)}`; }
+  for (const x of LAMPS) for (let i = 0; i < 45; i++) { const d = r(); const y = 150 + d * 160; const xx = x + 2 + (r() - 0.5) * (14 + d * 96); lit += `M${f(xx)} ${f(y)}l-1.6 7`; }
+  s += `<path d="${far}" stroke="#c9d3e0" stroke-width="0.4" opacity="0.12" /><path d="${near}" stroke="#d9e0ea" stroke-width="0.6" opacity="0.18" /><path d="${lit}" stroke="#ffe2a0" stroke-width="0.6" opacity="0.45" />`;
+  s += rect(0, 0, W, H, `url(#${p}-red)`, 'opacity="0.35"') + rect(0, 0, W, H, RED, 'opacity="0.06" style="mix-blend-mode:soft-light"');
   s += rect(0, 0, W, H, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(0, 0, W, H, `url(#${p}-vig)`);
-  s = s.replace('</defs>', `${extraDefs}</defs>`);
-  void waterStart; void upEnd;
-  cache.svg = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="The Docks at 3am: ship-to-shore cranes over the harbour in amber fog, a box mid-lift over an unmarked lighter, the container stacks with AHX 409 in the front row, Pier 12 Gantry Gate under red lanterns with a truck at the barrier, the island across the water with Glass Heights on its ridge, one of yours by the stacks" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  cache.svg = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="The Docks at night: cranes over the harbour, container stacks, red lanterns, one of your crew looking at container 409" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache.svg;
 }

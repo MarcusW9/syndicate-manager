@@ -8,8 +8,8 @@ const heights = (await import(path.resolve('src/ui/heightsArt.js'))).heightsScen
 const old = (await import(path.resolve('src/ui/districtArt.js'))).docksScene();
 const b = await chromium.launch();
 const shot = async (html, w, out, dpr = 2) => { const p = await b.newPage({ viewport: { width: w, height: 100 }, deviceScaleFactor: dpr }); await p.setContent(`<html><head><style>${css}</style></head><body><div id=w>${html}</div></body></html>`); await p.waitForTimeout(300); await (await p.$('#w')).screenshot({ path: out }); await p.close(); };
-await shot(docks, 1440, `${D}/docks-3am.png`, 1);
-await shot(docks, 390, `${D}/docks-3am-390.png`, 3);
+await shot(docks, 1440, `${D}/docks-night.png`, 1);
+await shot(docks, 390, `${D}/docks-night-390.png`, 3);
 const lab = (t) => `<div style="font:600 14px Rajdhani,sans-serif;color:#9aa6b2;letter-spacing:.1em;padding:10px 12px 6px">${t}</div>`;
 await shot(lab('GLASS HEIGHTS · NOW') + heights + lab('THE DOCKS · NOW') + old + lab('THE DOCKS · MOCKUP') + docks, 900, `${D}/compare.png`, 1);
 await b.close();
