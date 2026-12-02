@@ -21,9 +21,9 @@ const rect = (x, y, w, h, fill, extra = '') => `<rect x="${f(x)}" y="${f(y)}" wi
 const poly = (pts, fill, extra = '') => `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z" fill="${fill}" ${extra}/>`;
 
 const cache = {};
-/** The Basin on race night; variant picks the Old Stand's shape (A, B or C) while the mockup compares them. */
-export function basinScene(variant = 'A') {
-  if (cache[variant]) return cache[variant];
+/** The Basin on race night (720 x 360 drawn, a 600 x 300 view), the same every time. */
+export function basinScene() {
+  if (cache.svg) return cache.svg;
   const r = seeded(1891);
   const pick = (a) => a[Math.floor(r() * a.length)];
   const lt = (c, t = 0.4, l = LIGHT) => mix(c, l, t);
@@ -144,17 +144,14 @@ export function basinScene(variant = 'A') {
 
   // --- the far side: the Old Stand (left, the biggest thing on the course) and the odds board (right) ----------
   // Scale: a punter over there is about 9 px tall (a head about 1.1 px across); a horse on the near straight about 17 px
-  // to the withers. The stand comes in three shapes to compare (owner, 2026-12-02: "not as flat and boxy"):
-  // A Victorian bays (gables, iron fretwork, a clock tower with a cupola), B Sweep (one curved iron canopy, the front
-  // bowed to the course, raked end walls), C Stepped (three tiers stepping back under barrel vaults, domed end towers).
-  const x0 = 6; const x1 = 392; const mx = 200; const SPAN = x1 - x0; const sinx = (x) => Math.sin(Math.PI * Math.min(1, Math.max(0, (x - x0) / SPAN)));
-  const STAND = {
-    A: { top: (x) => (x < 46 || x > 352 ? 160 : 146), deck: () => 188 },
-    B: { top: (x) => 152 - 24 * sinx(x), deck: (x) => 186 + 7 * sinx(x) },
-    C: { top: (x) => (x > 104 && x < 296 ? 130 : x > 30 && x < 370 ? 162 : 192), deck: () => 196 },
-  }[variant];
+  // to the withers. The stand's shape (owner, 2026-12-02, "not as flat and boxy", picked from three): three tiers
+  // stepping back, each under a ribbed barrel vault, domed towers where the middle tier ends, the clock on top.
+  const x0 = 6; const x1 = 392; const mx = 200; const SPAN = x1 - x0;
+  // the tiers' edges: the low ends stop at the towers' faces (22, 378), the middle tier runs 38-104 and 296-362, the top 104-296
+  const STAND = { top: (x) => (x > 104 && x < 296 ? 130 : x > 30 && x < 370 ? 162 : 192), deck: () => 196 };
   const curve = (fn, a = x0, b = x1, dy = 0) => { let d = ''; for (let x = a; x <= b + 0.01; x += 2) d += `${d ? 'L' : 'M'}${f(x)} ${f(fn(x) + dy)}`; return d; };
-  const body = `${curve(STAND.top)}L${x1} ${FAR}L${x0} ${FAR}Z`; const lower = `${curve(STAND.deck, x0, x1, 2)}L${x1} ${FAR}L${x0} ${FAR}Z`;
+  // the tiers' outline with square corners (sampling the roofline every 2 px slanted them and left gaps in the neon)
+  const body = `M${x0} 192H30V162H104V130H296V162H370V192H${x1}V${FAR}H${x0}Z`; const lower = `${curve(STAND.deck, x0, x1, 2)}L${x1} ${FAR}L${x0} ${FAR}Z`;
   extraDefs += `<clipPath id="${p}-sb"><path d="${body}" /></clipPath><clipPath id="${p}-sl"><path d="${lower}" /></clipPath>`;
   { const tile = (id, w, h, rows, across, dy, cols, bodies) => { let t = ''; for (let row = 0; row < rows; row++) for (let k = 0; k < across; k++) { if (r() < 0.12) continue; const cx = (k + 0.5) * (w / across) + (row % 2) * (w / across / 2) + (r() - 0.5) * 0.6; const cy = 1.4 + row * dy; t += `<circle cx="${f(cx % w)}" cy="${f(cy)}" r="1.15" fill="${pick(cols)}" />`; if (bodies) t += rect((cx % w) - 0.8, cy + 1, 1.6, 3.2, pick(bodies)); } return `<pattern id="${p}-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${t}</pattern>`; };
     // Heads as repeating tiles (the cheap rows, two kinds of box), not a shape per head (the cost pass).
@@ -162,13 +159,12 @@ export function basinScene(variant = 'A') {
   { let o = `<path d="${body}" fill="#1a1412" />`;
     // the boxes: one column every 15 px from under the roof down to the deck, each with its lamp; some dark, some full
     for (let bx = x0 + 3; bx < x1 - 14; bx += 15) {
-      const t = STAND.top(bx + 7) + (variant === 'A' ? 10 : 8); const b = STAND.deck(bx + 7) - 2; if (b - t < 10) continue; const on = r() < 0.75;
+      const t = STAND.top(bx + 7) + 8; const b = STAND.deck(bx + 7) - 2; if (b - t < 10) continue; const on = r() < 0.75;
       o += rect(bx, t, 14, b - t, on ? '#2a1d16' : '#140f0d') + rect(bx + 14, t, 1, b - t, '#0e0a09');
-      if (variant === 'A') o += `<path d="M${bx} ${t + 6}Q${bx + 7} ${t - 3} ${bx + 14} ${t + 6}V${t}H${bx}Z" fill="#1a1412" />`; // arched box fronts
-      if (variant === 'C' && t < 150) o += rect(bx, 160, 14, 2.4, '#2e2420'); // the gallery floor across the tall boxes
+      if (t < 150) o += rect(bx, 160, 14, 2.4, '#2e2420'); // the gallery floor across the tall boxes
       if (on) { o += `<ellipse cx="${bx + 7}" cy="${f(t + 6)}" rx="9" ry="7" fill="${spill(SODIUM)}" /><circle cx="${bx + 7}" cy="${f(t + 3)}" r="0.7" fill="#ffe2b8" ${bloom} />`;
         o += rect(bx + 0.4, b - 21.6, 13.4, 21, `url(#${p}-box${r() < 0.5 ? 'a' : 'b'})`, `opacity="${r() < 0.3 ? 0.55 : 1}"`);
-        if (t < 150 && variant === 'C') o += rect(bx + 0.4, 140, 13.4, 19, `url(#${p}-boxa)`, 'opacity="0.8"');
+        if (t < 150) o += rect(bx + 0.4, 140, 13.4, 19, `url(#${p}-boxa)`, 'opacity="0.8"');
         if (r() < 0.3) o += `<circle cx="${f(bx + 4 + r() * 6)}" cy="${f(b - 14 + r() * 10)}" r="0.55" fill="${pick([CYAN, '#ffd9a0'])}" opacity="0.9" />`; }
       o += rect(bx + 6, b - 3, 3, 2, '#c9a24a', 'opacity="0.55"'); // brass box numbers
     }
@@ -185,47 +181,21 @@ export function basinScene(variant = 'A') {
   const IRON = '#2a221e'; const EDGE = lt(IRON, 0.6); const flag = (px, py, i) => `<path d="M${f(px)} ${f(py)}V${f(py - 12)}" stroke="#4a4038" stroke-width="0.7" />` + poly([[px, py - 12], [px + 9, py - 9.6], [px, py - 7.2]], ['#d42a48', '#f2d541', CYAN, VIOLET][i % 4]);
   const clock = (cx, cy, rr = 5) => `<circle cx="${cx}" cy="${cy}" r="${rr + 2}" fill="${spill(SODIUM)}" /><circle cx="${cx}" cy="${cy}" r="${rr}" fill="#e9dfc6" /><path d="M${cx} ${cy}V${cy - rr * 0.7}M${cx} ${cy}L${cx + rr * 0.5} ${cy + rr * 0.2}" stroke="#14100e" stroke-width="0.6" /><circle cx="${cx}" cy="${cy}" r="${rr + 0.6}" fill="none" stroke="${LIGHT}" stroke-width="0.6" ${glow} />`;
   let neonRoof = '';
-  if (variant === 'A') {
-    // a gable over every bay, iron fretwork scalloped under the eaves, round vents lit, a clock tower with a cupola
-    const bays = [[x0 - 4, 50, 160], [46, 51, 146], [97, 51, 146], [148, 34, 146], [252, 50, 146], [302, 50, 146], [352, 44, 160]];
-    for (const [bx, bw, by] of bays) {
-      const peak = by - bw * 0.36;
-      s += poly([[bx, by + 4], [bx, by], [bx + bw / 2, peak], [bx + bw, by], [bx + bw, by + 4]], IRON) + `<path d="M${bx} ${by}L${f(bx + bw / 2)} ${f(peak)}L${bx + bw} ${by}" stroke="${EDGE}" stroke-width="0.9" fill="none" />`;
-      s += `<circle cx="${f(bx + bw / 2)}" cy="${f(by - bw * 0.14)}" r="2.2" fill="#ffd9a0" opacity="0.7" /><circle cx="${f(bx + bw / 2)}" cy="${f(by - bw * 0.14)}" r="2.2" fill="none" stroke="#14100e" stroke-width="0.5" />`;
-      let sc = ''; for (let x = bx; x < bx + bw - 1; x += 4) sc += `M${x} ${by + 4}a2 2 0 0 0 4 0`; s += `<path d="${sc}" stroke="${IRON}" stroke-width="1.2" fill="none" />`;
-      neonRoof += `M${bx} ${by}L${f(bx + bw / 2)} ${f(peak)}L${bx + bw} ${by}`;
-      s += flag(bx + bw / 2, peak, bx | 0);
-    }
-    // the clock tower: a shaft, the clock, an open lantern, a cupola and a finial
-    s += rect(mx - 15, 108, 30, 40, IRON) + rect(mx + 11, 108, 4, 40, lt(IRON, 0.35)) + rect(mx - 17, 106, 34, 3, EDGE) + clock(mx, 124, 6);
-    s += rect(mx - 10, 92, 20, 14, '#1a1412') + rect(mx - 10, 92, 3, 14, IRON) + rect(mx - 1.5, 92, 3, 14, IRON) + rect(mx + 7, 92, 3, 14, IRON) + rect(mx - 6.5, 94, 4.4, 10, '#ffd9a0', 'opacity="0.55"') + rect(mx + 2.1, 94, 4.4, 10, '#ffd9a0', 'opacity="0.55"');
-    s += `<path d="M${mx - 12} 92Q${mx - 12} 76 ${mx} 72Q${mx + 12} 76 ${mx + 12} 92Z" fill="${IRON}" /><path d="M${mx + 2} 73Q${mx + 12} 76 ${mx + 12} 92H${mx + 8}Q${mx + 8} 78 ${mx + 2} 73Z" fill="${EDGE}" opacity="0.6" />` + rect(mx - 0.4, 62, 0.8, 10, '#4a4038') + flag(mx, 62, 0);
-    neonRoof += `M${mx - 12} 92Q${mx - 12} 76 ${mx} 72Q${mx + 12} 76 ${mx + 12} 92`;
-    s += stencil(mx, 150.4, 'THE OLD STAND · 1891', '#e9e2cf', 4.4, 'middle', 'opacity="0.75"');
-  } else if (variant === 'B') {
-    // one great canopy: its leading edge sweeping up in the middle, the roof's top surface seen running back, raking ties
-    const T = STAND.top;
-    s += `<path d="${curve((x) => T(x) - 16 - 6 * sinx(x))}L${x1 + 4} ${f(T(x1))}${curve(T, x0, x1).replace('M', 'L').split('L').reverse().filter(Boolean).map((q) => 'L' + q).join('')}Z" fill="#221b18" />`;
-    s += `<path d="${curve(T, x0, x1, -4)}" stroke="${IRON}" stroke-width="8" fill="none" /><path d="${curve(T, x0, x1, -8)}" stroke="${EDGE}" stroke-width="1" fill="none" />`;
-    let ties = ''; for (let x = x0 + 34; x < x1; x += 60) ties += `M${x + 1} ${f(T(x) - 4)}L${x + 14} ${f(T(x) - 18 - 6 * sinx(x))}`; s += `<path d="${ties}" stroke="${IRON}" stroke-width="1.4" />`;
-    for (const [i, px] of [60, 130, 270, 340].entries()) s += flag(px, T(px) - 18 - 6 * sinx(px), i);
-    // the raked end walls: the stand's section, stepping down towards the course
-    for (const [ex, dir] of [[x0, 1], [x1, -1]]) { const t = T(ex); s += poly([[ex, t - 8], [ex + dir * 14, t + 8], [ex + dir * 14, FAR], [ex, FAR]], '#2a201b') + `<path d="M${ex} ${f(t - 8)}L${ex + dir * 14} ${f(t + 8)}" stroke="${EDGE}" stroke-width="0.8" />`; let st = ''; for (let y = t + 12; y < FAR - 4; y += 5) st += `M${ex} ${f(y)}h${dir * 14}`; s += `<path d="${st}" stroke="#14100e" stroke-width="0.6" opacity="0.7" />`; }
-    s += clock(mx, T(mx) + 7, 5) + rect(mx - 0.4, T(mx) - 2, 0.8, 4, IRON);
-    s += stencil(mx, T(mx) - 2.2, 'THE OLD STAND · 1891', '#e9e2cf', 4.4, 'middle', 'opacity="0.8"');
-    neonRoof += curve(T, x0, x1, -8);
-  } else {
+  {
     // three tiers, each roofed with a ribbed barrel vault; domed towers where the middle tier ends; the clock up top
     const vault = (a, b, y, h) => { let o = `<path d="M${a} ${y}Q${(a + b) / 2} ${y - h * 2} ${b} ${y}Z" fill="${IRON}" /><path d="M${a} ${y}Q${(a + b) / 2} ${y - h * 2} ${b} ${y}" stroke="${EDGE}" stroke-width="0.9" fill="none" />`; let rib = ''; for (let x = a + 10; x < b; x += 10) { const t = (x - a) / (b - a); const yy = y - h * 4 * t * (1 - t); rib += `M${x} ${f(y)}V${f(yy + 0.6)}`; } return o + `<path d="${rib}" stroke="#14100e" stroke-width="0.6" opacity="0.6" />` + rect(a - 2, y - 1, b - a + 4, 3, EDGE, 'opacity="0.5"'); };
-    s += vault(x0 - 4, 32, 192, 6) + vault(368, x1 + 2, 192, 6) + vault(30, 106, 162, 10) + vault(294, 370, 162, 10) + vault(104, 296, 130, 14);
-    neonRoof += `M30 162Q68 142 106 162M294 162Q332 142 370 162M104 130Q200 102 296 130`;
+    const VAULTS = [[x0 - 4, 22, 192, 6], [378, x1 + 2, 192, 6], [38, 104, 162, 10], [296, 362, 162, 10], [104, 296, 130, 14]];
+    s += VAULTS.map(([a, b, y, h]) => vault(a, b, y, h)).join('');
+    // the amber tube traces each vault and starts and ends exactly on the pink tube's corners, so the two meet without a gap
+    neonRoof += VAULTS.map(([a, b, y, h]) => `M${a} ${y}Q${(a + b) / 2} ${y - h * 2} ${b} ${y}`).join('');
     for (const tx of [30, 370]) s += rect(tx - 8, 140, 16, 52, '#2a201b') + rect(tx + 5, 140, 3, 52, lt('#2a201b', 0.35)) + `<path d="M${tx - 9} 140Q${tx - 9} 126 ${tx} 123Q${tx + 9} 126 ${tx + 9} 140Z" fill="${IRON}" /><path d="M${tx + 2} 123.6Q${tx + 9} 126 ${tx + 9} 140H${tx + 6}Q${tx + 6} 128 ${tx + 2} 123.6Z" fill="${EDGE}" opacity="0.6" />` + rect(tx - 3, 150, 6, 9, '#ffd9a0', 'opacity="0.45"') + flag(tx, 123, tx);
     s += clock(mx, 112, 6) + flag(150, 120, 1) + flag(250, 120, 3);
     s += stencil(mx, 135.4, 'THE OLD STAND · 1891', '#e9e2cf', 4.4, 'middle', 'opacity="0.75"');
   }
   // the stand's neon, added in the 2040s and never taken down: amber along the roof's line, pink under the eaves, cyan on the boxes' rail
-  s += `<path d="${neonRoof}" stroke="${LIGHT}" stroke-width="0.8" fill="none" ${bloom} />`;
-  s += `<path d="${curve(STAND.top, x0, x1, variant === 'A' ? 5.4 : 1.4)}" stroke="${PINK}" stroke-width="0.9" fill="none" opacity="0.85" ${bloom} />`;
+  const join = 'stroke-linejoin="round" stroke-linecap="round"';
+  s += `<path d="M${x0 - 4} 192H22M38 162H104V130H296V162H362M378 192H${x1}" stroke="${PINK}" stroke-width="0.9" fill="none" opacity="0.85" ${join} ${bloom} />`;
+  s += `<path d="${neonRoof}" stroke="${LIGHT}" stroke-width="0.8" fill="none" ${join} ${bloom} />`;
   s += `<path d="${curve(STAND.deck, x0, x1, -0.6)}" stroke="${CYAN}" stroke-width="0.7" fill="none" opacity="0.8" ${bloom} />`;
   { const roof = 136; // the stair tower at the open end, its sign, and one of yours on the landing
     s += rect(x1, roof - 2, 16, FAR - roof + 2, '#221a16') + rect(x1 + 14.6, roof - 2, 1.4, FAR - roof + 2, lt('#221a16', 0.5)); for (let y = roof + 8; y < FAR - 6; y += 12) s += rect(x1 + 5, y, 6, 5, '#ffd9a0', 'opacity="0.35"');
@@ -346,6 +316,6 @@ export function basinScene(variant = 'A') {
   s += rect(VX, VY, VW, VH, LIGHT, 'opacity="0.08" style="mix-blend-mode:soft-light"');
   s += rect(VX, VY, VW, VH, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(VX, VY, VW, VH, `url(#${p}-vig)`);
   s = s.replace('</defs>', `${extraDefs}</defs>`);
-  cache[variant] = `<svg viewBox="${VX} ${VY} ${VW} ${VH}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, one of yours on the Old Stand's stair landing" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
-  return cache[variant];
+  cache.svg = `<svg viewBox="${VX} ${VY} ${VW} ${VH}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, one of yours on the Old Stand's stair landing" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  return cache.svg;
 }

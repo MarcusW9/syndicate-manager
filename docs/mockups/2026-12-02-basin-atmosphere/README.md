@@ -7,12 +7,20 @@ The owner asked to bring the Basin's picture in line with Glass Heights after it
 - `compare.png`: Glass Heights now, the Basin now, the Basin mockup.
 - `basin-race-night.png`: the mockup at 1440 wide. `basin-race-night-390.png`: at phone width (3x).
 
+## Round 8 (owner, same day): C it is, and the neon closed up
+
+- The owner picked **C, stepped and vaulted**; A and B are gone from the code (`stand-A.png`, `stand-B.png` stay as the
+  record of what was compared).
+- The gaps in the neon: the stand's outline and the pink tube were sampled from the roofline every 2 px, so their
+  corners slanted and missed the amber arcs. Both now have exact square corners, and each amber arc starts and ends
+  on the pink tube's corners (round joins and caps). The tiers meet the domed towers at their faces.
+
 ## Round 7 (owner, same day): viewing pods, the Old Stand's shape
 
 - Viewing pods (owner's reference picture): glass cabins with a few people at the window, two glowing ring rotors,
   a light strip underneath and beams straight down, three of them at different distances over the course. The beams
   draw their glow as a wide faint stroke: an SVG filter on a perfectly vertical line has no area and erases it.
-- The Old Stand in three shapes to choose from, `basinScene('A' | 'B' | 'C')`; `stands-compare.png` shows the stand
+- The Old Stand in three shapes to choose from (as of this round); `stands-compare.png` shows the stand
   alone, `stand-A.png`, `stand-B.png`, `stand-C.png` the whole picture with each:
   - **A, Victorian bays**: a gable over every bay with a lit round vent, iron fretwork scalloped under the eaves,
     arched box fronts, the end bays stepping down, a clock tower with an open lantern, a cupola and a flag.

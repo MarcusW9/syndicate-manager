@@ -20,11 +20,3 @@ for (const [name, svg] of [['heights', heights], ['basin mockup', basin]]) {
   console.log(name, Math.round(ms), 'ms at 6x throttle'); await p.close();
 }
 await b.close();
-// The Old Stand in three shapes (round 7): each whole, and a sheet of the stand alone.
-{ const mod = await import(path.resolve(D, 'basinArt.mjs')); const b2 = await chromium.launch();
-  for (const v of ['A', 'B', 'C']) { const p = await b2.newPage({ viewport: { width: 1440, height: 100 } }); await p.setContent(`<html><head><style>${css}</style></head><body><div id=w>${mod.basinScene(v)}</div></body></html>`); await p.waitForTimeout(300); await (await p.$('#w')).screenshot({ path: `${D}/stand-${v}.png` }); await p.close(); }
-  const crop = (v) => mod.basinScene(v).replace(/viewBox="[^"]+"/, 'viewBox="60 56 380 190"');
-  const names = { A: 'A · VICTORIAN BAYS', B: 'B · SWEEP', C: 'C · STEPPED AND VAULTED' };
-  const p = await b2.newPage({ viewport: { width: 1140, height: 100 } });
-  await p.setContent(`<html><head><style>${css} .row{display:flex;gap:6px}.row>div{flex:1}</style></head><body><div id=w class=row>${['A', 'B', 'C'].map((v) => `<div><div style="font:600 13px Rajdhani,sans-serif;color:#9aa6b2;letter-spacing:.1em;padding:8px 6px">${names[v]}</div>${crop(v)}</div>`).join('')}</div></body></html>`);
-  await p.waitForTimeout(300); await (await p.$('#w')).screenshot({ path: `${D}/stands-compare.png` }); await b2.close(); }
