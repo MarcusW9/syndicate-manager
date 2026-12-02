@@ -9,6 +9,16 @@ redraws the pictures.
 
 - `compare.png`: Glass Heights now, the Night Market now, the mockup. `nightmarket-night.png` at 1440 wide, `-390` at phone width.
 
+## Round 8 (owner, same day): the Hei Lok in neon
+
+- "Make it more neon (the airship)". The hull's ribs traced in alternating violet and cyan tubes, a hot pink line along
+  its keel, a run of lights round the hull, a lit screen on its flank (百家樂 · BACCARAT · 24H), the gambling deck outlined
+  in gold, a pink glow under it. Tubes are drawn as a wide faint stroke under a thin bright one, no filters.
+  `airship-closeup.png`.
+- Cost, measured together: **Glass Heights 183 ms, Old Town 255 ms, Night Market 294 ms** (6x throttle). Strings: 217 KB,
+  490 KB, 467 KB; shapes 1,442, 2,655, 3,328; filtered shapes 123, 179, 148. The same Night Market baked to a JPEG
+  (860 x 430, quality 82) is 83 KB and shows in 45 ms.
+
 ## Round 7 (owner, same day): the Hei Lok, bigger, its lower half
 
 - "No, I mean the [gambling parlour] is floating, right? So the floating thing should be bigger and therefore only see

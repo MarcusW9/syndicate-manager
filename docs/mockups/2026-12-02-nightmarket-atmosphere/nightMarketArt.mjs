@@ -337,6 +337,19 @@ export function nightMarketScene() {
     let gw = ''; for (let k = 0; k < 8; k++) gw += `M${gx + 14 + k * 11} ${gy + 4}h8v9h-8Z`; o += `<path d="${gw}" fill="#ffd27a" opacity="0.85" ${glow} />`;
     let gp = ''; for (let k = 0; k < 8; k++) if (r() < 0.7) { const hx = gx + 18 + k * 11; { const k = 0.62; const yb = gy + 13; gp += `M${f(hx - 3.2 * k)} ${f(yb)}C${f(hx - 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx - 2 * k)} ${f(yb - 3.4 * k)} ${f(hx - k)} ${f(yb - 3.6 * k)}L${f(hx - 0.8 * k)} ${f(yb - 4.4 * k)}C${f(hx - 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx - 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx)} ${f(yb - 8.7 * k)}C${f(hx + 2.1 * k)} ${f(yb - 8.5 * k)} ${f(hx + 2.1 * k)} ${f(yb - 4.9 * k)} ${f(hx + 0.8 * k)} ${f(yb - 4.4 * k)}L${f(hx + k)} ${f(yb - 3.6 * k)}C${f(hx + 2 * k)} ${f(yb - 3.4 * k)} ${f(hx + 3.2 * k)} ${f(yb - 2.6 * k)} ${f(hx + 3.2 * k)} ${f(yb)}Z`; } } o += `<path d="${gp}" fill="#3a2a20" />`;
     o += `<path d="M${gx + 12} ${gy + 20.6}H${gx + 98}" stroke="${LIGHT}" stroke-width="2.4" opacity="0.25" /><path d="M${gx + 12} ${gy + 20.6}H${gx + 98}" stroke="${mix(LIGHT, '#fff', 0.4)}" stroke-width="0.5" />`;
+    // (owner, round 8: "make it more neon") the hull's ribs traced in violet and cyan, a hot pink line along its keel,
+    // a run of lights round the hull, a lit screen on its flank (百家樂 · BACCARAT), the deck outlined in gold. Each tube
+    // is a wide faint stroke under a thin bright one: no filters (the cost)
+    { const tube = (d, c, w = 2.6) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" opacity="0.3" /><path d="${d}" stroke="${mix(c, '#fff', 0.5)}" stroke-width="${w * 0.25}" fill="none" />`;
+      let ribs = ['', '']; for (let k = -4; k <= 4; k++) { const sx = cx + k * 34; const hh = ry * Math.sqrt(Math.max(0, 1 - (k * 34 / rx) ** 2)); ribs[(k + 4) % 2] += `M${sx} ${f(cy - hh * 0.2)}Q${sx + 6} ${f(cy + hh * 0.5)} ${sx} ${f(cy + hh)}`; }
+      o += tube(ribs[0], VIOLET, 2.2) + tube(ribs[1], CYAN, 2.2);
+      o += tube(`M${cx - rx + 4} ${cy + 4}Q${cx} ${cy + ry + 6} ${cx + rx - 4} ${cy + 4}`, PINK, 3.2);
+      let dots = ''; for (let k = 0; k <= 28; k++) { const t = k / 28; const a = Math.PI * (0.06 + 0.88 * t); dots += `M${f(cx - Math.cos(a) * (rx - 6) - 0.9)} ${f(cy + Math.sin(a) * (ry - 4))}h1.8v1.8h-1.8Z`; }
+      o += `<path d="${dots}" fill="#ffe8a0" />`;
+      const scx = cx + 30; const scy = cy + 6; o += rect(scx, scy, 70, 16, '#0a0812') + rect(scx, scy, 70, 16, PINK, 'opacity="0.22"') + `<rect x="${scx}" y="${scy}" width="70" height="16" fill="none" stroke="${PINK}" stroke-width="0.8" />`;
+      o += `<text x="${scx + 35}" y="${scy + 8}" class="da-neon" fill="#fff0fa" font-size="6.4" text-anchor="middle">百家樂</text><text x="${scx + 35}" y="${scy + 14}" fill="${mix(CYAN, '#fff', 0.5)}" font-size="4.2" letter-spacing="1" text-anchor="middle" style="font-family: Rajdhani, sans-serif; font-weight: 700">BACCARAT · 24H</text>`;
+      const gx = cx - 40; const gy = cy + ry - 4; o += tube(`M${gx} ${gy}H${gx + 110}L${gx + 100} ${gy + 20}H${gx + 10}Z`, '#ffc040', 2.4);
+      o += `<ellipse cx="${cx}" cy="${cy + ry + 26}" rx="${rx * 0.6}" ry="14" fill="${spill(PINK)}" />`; }
     o += `<circle cx="${cx - rx + 6}" cy="${cy}" r="1.4" fill="${RED}" ${bloom} /><circle cx="${cx + rx + 24}" cy="${cy - 20}" r="1.2" fill="${GREEN}" ${bloom} /><circle cx="${cx}" cy="${cy - ry}" r="1.2" fill="#fff" ${bloom} />`;
     o = o.slice(0, hullAt) + `<g transform="translate(${cx} ${CY}) scale(${K}) translate(${-cx} ${-cy})">` + o.slice(hullAt) + '</g>';
     s += o; }
