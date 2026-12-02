@@ -212,12 +212,17 @@ export function oldTownScene() {
   }
 
   // --- the mahjong parlour upstairs: green table light, a hanging lamp, the players' shadows behind the glass ------
-  { const x = 372; const y = 172; const w = 56; const h = 22;
-    s += `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="50" ry="26" fill="${spill(GREEN)}" />` + rect(x - 2, y - 2, w + 4, h + 4, '#14171d') + rect(x, y, w, h, '#0f2a1c') + rect(x, y + h * 0.55, w, h * 0.45, GREEN, `opacity="0.4" ${glow}`);
-    s += `<path d="M${x + w / 2} ${y}V${y + 5}" stroke="#2b2f36" stroke-width="0.6" />` + poly([[x + w / 2 - 5, y + 8], [x + w / 2 + 5, y + 8], [x + w / 2 + 3, y + 5], [x + w / 2 - 3, y + 5]], '#1f6a40') + poly([[x + w / 2 - 5, y + 8], [x + w / 2 - 12, y + h], [x + w / 2 + 12, y + h], [x + w / 2 + 5, y + 8]], GREEN, 'opacity="0.14"');
-    for (const k of [0.18, 0.4, 0.62, 0.84]) s += `<circle cx="${f(x + w * k)}" cy="${f(y + h * 0.6)}" r="2.4" fill="#0a140e" /><path d="M${f(x + w * k - 4)} ${y + h}Q${f(x + w * k)} ${f(y + h * 0.62)} ${f(x + w * k + 4)} ${y + h}Z" fill="#0a140e" />`;
-    s += rect(x + w * 0.3, y + h - 3, w * 0.4, 3, '#1f6a40') + `<path d="M${x + w / 3} ${y}V${y + h}M${x + w * 2 / 3} ${y}V${y + h}" stroke="#14171d" stroke-width="1" />`;
-    s += hsign(x, y - 16, '麻雀館', GREEN, 6.5); }
+  // (owner, 2026-12-02: the players were giants against the windows) three window bays at the block's own size, lit
+  // green from the table, the players small at it, a shade over the table, cage bars like every other window
+  { const x = 374; const y = 176; const w = 54; const h = 15;
+    s += `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="40" ry="18" fill="${spill(GREEN)}" />` + rect(x - 1.5, y - 1.5, w + 3, h + 3, '#14171d');
+    for (let i = 0; i < 3; i++) { const px = x + i * 18.5;
+      s += rect(px, y, 17, h, '#0f2a1c') + rect(px, y + h * 0.5, 17, h * 0.5, GREEN, 'opacity="0.35"');
+      for (const [hx, k] of [[px + 5, 0.32], [px + 12, 0.3]]) if (i !== 1 || hx > px + 8) s += human({ x: hx, y: y + h + 1, k, coat: '#0a140e', skin: '#1a2a1e', hair: '#0a140e', arms: 'folded', legs: false, light: GREEN });
+      s += rect(px, y + h - 3, 17, 3, '#1f6a40') + `<path d="M${px + 3} ${y}v${h}M${px + 7} ${y}v${h}M${px + 11} ${y}v${h}M${px + 15} ${y}v${h}" stroke="#2a3a30" stroke-width="0.4" />`; }
+    const lx = x + 18.5 + 5; s += `<path d="M${lx} ${y}V${y + 3}" stroke="#2b2f36" stroke-width="0.5" />` + poly([[lx - 2.6, y + 4.6], [lx + 2.6, y + 4.6], [lx + 1.6, y + 3], [lx - 1.6, y + 3]], '#2a8a50') + poly([[lx - 2.6, y + 4.6], [lx - 6, y + h - 3], [lx + 6, y + h - 3], [lx + 2.6, y + 4.6]], GREEN, 'opacity="0.18"') + `<circle cx="${lx}" cy="${y + 4.6}" r="0.6" fill="#e9ffe0" ${glow} />`;
+    s += rect(x - 1.5, y + h + 1.5, w + 3, 1.4, '#2a2d33');
+    s += hsign(x + 4, y - 15, '麻雀館', GREEN, 6.5); }
 
   // --- Auntie Fung's tea shop: the lit doorway, jars on the shelves, the urn steaming, her sign, the cup on the step --
   { const x0 = 120; const top = 226;

@@ -9,6 +9,13 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 9 (owner, same day): the mahjong players
+
+- "This group of people look out of place": the players were drawn as big blobs, giants against the block's windows.
+  The parlour is now three window bays at the block's own size, lit green from the table, with cage bars like every
+  other window; the players are small figures (the same `human()`, a third of the lane's scale) seated at the table
+  under a green shade. `mahjong-closeup.png` shows it.
+
 ## Round 8 (owner's reference picture, same day): the feeling of a crowded neon street
 
 - The owner shared a reference picture (an isometric neon street in the rain, from another game). Taken as a feeling,
