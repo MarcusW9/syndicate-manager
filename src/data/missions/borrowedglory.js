@@ -33,7 +33,7 @@ export const BORROWED_GLORY = {
           id: 'service_walkway',
           label: 'Cross the service walkway above the wash bays',
           kind: 'push',
-          stat: 'stealth',
+          stat: 'agility',
           difficulty: 14,
           success: '{op} crosses behind the extraction fans and reaches the stable corridor unseen.',
           failure: 'A loose grating tips beneath {op}; the crew reaches the corridor, but the landing hurts.',

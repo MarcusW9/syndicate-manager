@@ -20,7 +20,7 @@ import { templateById } from '../core/jobs.js';
 import { skillMenu } from '../core/abilities.js';
 import { skillIcon } from './skillicons.js';
 import { STARTING_ROSTER_CAP, canHire, signingFee } from '../core/recruits.js';
-import { changesSince, primaryStat, progressShare, declineChance, ageRate, potentialRead, scoutFor, focusOf, FOCUS, STATS, ROLL_STATS, FIGHT_GROWN, LEADER_GROWN } from '../core/development.js';
+import { changesSince, primaryStat, progressShare, declineChance, ageRate, potentialRead, scoutFor, focusOf, FOCUS, FOCUS_STATS, STATS, ROLL_STATS, FIGHT_GROWN, LEADER_GROWN, JOB_GROWN } from '../core/development.js';
 import { levelUpOpen } from '../core/levelup.js';
 import { leadNames, renderGoneElsewhere } from './tongs.js';
 import { renderSkills } from './skills.js';
@@ -122,7 +122,7 @@ export const statBand = (v) => (v >= 18 ? 'elite' : v >= 16 ? 'great' : v >= 10 
 
 function statCell(op, k, { growth = false } = {}) {
   const mod = traitMods(op)[k] ?? 0;
-  const grows = growth && (STATS.includes(k) || FIGHT_GROWN.includes(k) || LEADER_GROWN.includes(k)); // of the ten stats added in v94: the four fights read, and Leadership and Judgement (slice 3)
+  const grows = growth && (STATS.includes(k) || FIGHT_GROWN.includes(k) || LEADER_GROWN.includes(k) || JOB_GROWN.includes(k)); // of the ten stats added in v94: the four fights read, Leadership and Judgement (slice 3), and the job's three (slice 4)
   const season = grows ? seasonChanges(op)[k] ?? 0 : 0;
   const career = grows ? op.stats[k] - (op.startStats?.[k] ?? op.stats[k]) : 0;
   const traitNames = op.traits.filter((t) => typeof TRAITS[t]?.effects?.[k] === 'number').map((t) => TRAITS[t].name).join(', ');
@@ -317,7 +317,7 @@ function renderFocus(op) {
   const share = Math.round(FOCUS.divert * 100);
   return `<p class="focuspick__head">Training focus</p>
       <div class="focuspick" role="group" aria-label="Training focus, up to ${FOCUS.max} stats">
-        ${STATS.filter((k) => op.stats[k] !== undefined).map((k) => `<button class="seg ${on.includes(k) ? 'is-on' : ''}" data-action="focus" data-id="${esc(k)}" aria-pressed="${on.includes(k)}">${statGlyph(k)}<span>${esc(statName(k))}</span></button>`).join('')}
+        ${FOCUS_STATS.filter((k) => op.stats[k] !== undefined).map((k) => `<button class="seg ${on.includes(k) ? 'is-on' : ''}" data-action="focus" data-id="${esc(k)}" aria-pressed="${on.includes(k)}">${statGlyph(k)}<span>${esc(statName(k))}</span></button>`).join('')}
       </div>
       <p class="muted small">${on.length
         ? `${esc(on.map(statName).join(' and '))}: ${share}% of what ${esc(op.handle)} learns in other stats goes here. They still learn from the work, and nobody grows past what they have in them.`

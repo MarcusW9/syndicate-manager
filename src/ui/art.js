@@ -1907,10 +1907,29 @@ function cortexBud({ tier, light, neon }) {
   ].join('');
 }
 
+// Breaching charges (the stat line's slice 4, 2026-12-01): a canvas satchel, two taped putty bricks behind the flap, a coil of det cord and the
+// detonator. A Verified one is black canvas with a lit detonator.
+function chargeSatchel({ tier, light, neon }) {
+  const pro = upTier(tier);
+  const canvas = pro ? '#1d2229' : '#5f6347';
+  const putty = pro ? '#d9dde3' : '#cfc6a8';
+  return [
+    `<path d="M12 26 Q32 6 52 26" stroke="${sqShade(canvas, 0.3)}" stroke-width="2.6" fill="none"/>${sqRim('M34 10 Q46 14 52 26', light, 0.8)}`,
+    sqBox(14, 14, 16, 14, putty, light, { r: 0.8 }), sqBox(32, 12, 17, 16, putty, light, { r: 0.8 }),
+    `<path d="M14 20.4 H30 M32 19.4 H49" stroke="${pro ? neon : TAPE}" stroke-width="2.2"/>`,
+    sqBox(8, 26, 48, 28, canvas, light, { r: 2, top: 1.4 }),
+    `<path d="M8 33 H56" stroke="${sqShade(canvas, 0.5)}" stroke-width="0.8"/>`,
+    `<circle cx="21" cy="43.5" r="6.6" fill="none" stroke="#d9772b" stroke-width="1.6"/><circle cx="21" cy="43.5" r="3.4" fill="none" stroke="#d9772b" stroke-width="1.4"/><path d="M27.4 42 Q32 40 36 41" stroke="#d9772b" stroke-width="1.2" fill="none"/>`,
+    sqBox(36, 37, 14, 11, '#2b2f36', light, { r: 1 }), `<circle cx="43" cy="42.5" r="2" fill="${pro ? neon : MED_RED}"/>`,
+    pro ? sqGlow('M10 51.6 H54', neon, 0.5) : `<rect x="44" y="49" width="9" height="3.6" fill="${TAPE}" opacity="0.8" transform="rotate(6 48 51)"/>`,
+  ].join('');
+}
+
 /** The square drawings, by item type and frame. */
 const SQUARE_SHAPES = {
   vest: { carrier: vestCarrier, jacket: vestJacket, weave: vestWeave },
   medkit: { bag: kitBag, box: kitBox, roll: kitRoll, gun: kitGun },
+  charges: { satchel: chargeSatchel },
   picks: { roll: ghostRoll, decoder: ghostDecoder, veil: ghostVeil, blinder: ghostBlinder },
   reflex: { harness: reflexHarness, sleeve: reflexSleeve },
   cortex: { chip: cortexChip, bud: cortexBud },

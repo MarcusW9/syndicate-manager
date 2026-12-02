@@ -324,3 +324,17 @@ test('a v95 save with a run out and a fight in progress: no leaders, no steady h
   assert.equal(loaded.activeMission.battle.lead, null);
   assert.equal(F.leaderNerve(loaded.activeMission.battle, loaded.activeMission.battle.runners[1]), 0);
 });
+
+// 2026-12-01: the job's new stats (v97; drafts/PROPOSAL-stats.md section 13). A run out when the save was made has thrown no charges and spotted nothing.
+test('a v96 save with runs out: no charges thrown, no twist spotted', async () => {
+  const s = createNewGame({ seed: 3 });
+  s.activeMission = { queue: [], log: [], leaders: { inside: null, chair: null }, steady: 0 };
+  s.awayJobs = [{ id: 'j1', mission: { crewIds: [], queue: [], log: [], away: { beats: 0 } } }];
+  s.version = 96;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission.blasted, false);
+  assert.equal(loaded.activeMission.spotted, null);
+  assert.equal(loaded.awayJobs[0].mission.blasted, false);
+  assert.equal(loaded.awayJobs[0].mission.spotted, null);
+});

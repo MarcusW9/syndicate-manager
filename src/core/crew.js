@@ -7,6 +7,7 @@ import { ownMods, jobMods } from './earned.js';
 import { APPROACHES } from '../data/approaches.js';
 import { ALERT_MAX } from '../data/incidents.js';
 import { gearMods } from './gear.js';
+import { TEAMWORK, byTable } from '../data/jobStats.js';
 
 export { APPROACHES };
 
@@ -119,14 +120,29 @@ export function crewSizeRead(picked, recommended) {
  * Real rolls and the risk read both use this.
  * Returns { op, value, notes, backup, missing } or null if nobody can roll.
  */
-export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0 } = {}) {
+export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false } = {}) {
   const able = crew.filter((o) => o.condition.injury !== 'critical');
   const top = lead ?? bestFor(able, stat, { approach });
   if (!top) return null;
-  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, backup: findBackup(able, top, stat, { approach, crew }), missing: Math.max(0, recommended - able.length) };
+  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, backup: findBackup(able, top, stat, { approach, crew }), helper: job?.side || (incident && !TEAMWORK.incidents) ? null : findHelper(able, top, { approach, crew }), missing: Math.max(0, recommended - able.length) };
   const notes = [...top.notes];
   const value = applyRules(CREW_RULES, top.op, ctx, top.value, notes);
-  return { op: top.op, value, notes, backup: ctx.backup?.op ?? null, missing: ctx.missing };
+  return { op: top.op, value, notes, backup: ctx.backup?.op ?? null, helper: ctx.helper?.lend ? ctx.helper.op : null, mate: ctx.helper?.op ?? null, missing: ctx.missing };
+}
+
+/**
+ * Teamwork (the stat line's slice 4, data/jobStats.js TEAMWORK): the crewmate with the best Teamwork, other than the roller, and what
+ * they lend ({ op, value, lend }), or null. Not on side work (the caller passes no helper there). crewRoll returns them as `mate` even when they
+ * lend nothing yet (they practise: core/mission.js grows their Teamwork), and as `helper` when they lend.
+ */
+function findHelper(able, top, ctx) {
+  let best = null;
+  for (const o of able) {
+    if (o.id === top.op.id) continue;
+    const v = effectiveStat(o, 'teamwork', ctx).value;
+    if (!best || v > best.value) best = { op: o, value: v };
+  }
+  return best && { ...best, lend: byTable(TEAMWORK.lend, best.value) };
 }
 
 /** Highest-rated other crew member within BACKUP_RANGE of the roller, or null. */
@@ -143,6 +159,8 @@ function findBackup(able, top, stat, ctx) {
 // Crew-level rules, applied to the roller after their own stat. ctx adds { able, top, backup, missing, recommended }.
 export const CREW_RULES = [
   { id: 'backup', applies: (op, { backup }) => !!backup, value: () => BACKUP_BONUS, note: (op, { backup }) => `${backup.op.handle} backs up +${BACKUP_BONUS}` },
+  // Teamwork (slice 4): the crewmate with the best Teamwork lends a hand on a job roll (+1 at 10, +2 at 15); never on side work.
+  { id: 'teamwork', applies: (op, { helper }) => (helper?.lend ?? 0) > 0, value: (op, { helper }) => helper.lend, note: (op, { helper }) => `${helper.op.handle} lends a hand +${helper.lend}` },
   // Stealth and con runs (data/approaches.js): every body past the job's recommended size is one more to spot.
   // Not once they've been spotted for good (max alert): there's nothing left to hide (slice 3).
   { id: 'spotted', applies: (op, { stat, approach, able, recommended, alert }) => !!APPROACHES[approach]?.detect && ['stealth', 'social'].includes(stat) && recommended > 0 && able.length > recommended && (alert ?? 0) < ALERT_MAX,

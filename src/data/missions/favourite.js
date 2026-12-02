@@ -100,7 +100,7 @@ export const FAVOURITE = {
         { id: 'stall', label: '{face} asks to see his Association papers, slowly', kind: 'adapt', stat: 'social', difficulty: 12, requires: { kind: 'role', value: 'face' },
           success: 'His papers are a day out of date. He leaves with his case still shut.', failure: 'His papers are perfect, and now he wants your names.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{face} sent a Veridian-Apex vet away from Pepper.', failure: 'A Veridian-Apex vet took the crew\'s names. Heat +1.' } },
-        { id: 'watch', label: 'Let him scan, and watch his hands', kind: 'push', stat: 'cool', difficulty: 12,
+        { id: 'watch', label: 'Let him scan, and watch his hands', kind: 'push', stat: 'awareness', difficulty: 12,
           success: '{op} catches the second needle before it goes in. He leaves fast.', failure: 'He\'s quicker than {op}. Something goes in under her mane.', failureInjury: 'none', failureCost: { payCut: 0.3 },
           report: { success: '{op} caught a vet trying to inject Pepper.', failure: 'A vet got a needle into Pepper while {op} watched.' } },
         { id: 'abort', label: 'Abort: leave him to it and go', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -10 },

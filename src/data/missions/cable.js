@@ -32,7 +32,7 @@ export const CABLE = {
         { id: 'clamp', label: '{op} fixes a magnetic safety clamp to the pylon', kind: 'push', stat: 'tech', difficulty: 6,
           success: 'The clamp locks on with a heavy thud, and the catwalk stops trying to throw you off.', failure: 'The clamp won\'t hold on the rust, and {op} slides a metre towards the water.', failureInjury: 'light',
           report: { success: '{op} clamped a safety line to the pylon.', failure: '{op} slipped on the catwalk when a clamp failed.' } },
-        { id: 'crawl', label: 'Get down and crawl along the grating', kind: 'adapt', stat: 'cool', difficulty: 4, cost: { payCut: 0.05 },
+        { id: 'crawl', label: 'Get down and crawl along the grating', kind: 'adapt', stat: 'agility', difficulty: 4, cost: { payCut: 0.05 },
           success: 'Slow and soaking, but you reach the junction box.', failure: 'A wave comes over the grating and floods the tool bag. One cutter is ruined.', failureInjury: 'none', failureCost: { payCut: 0.2 },
           report: { success: 'The crew crawled the catwalk to the cable.', failure: 'A wave soaked the crew\'s tools on the catwalk.' } },
         { id: 'abort', label: 'Abort: back up the ladder and wait for another night', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },

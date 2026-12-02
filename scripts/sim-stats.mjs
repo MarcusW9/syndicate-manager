@@ -12,7 +12,7 @@
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { cpus } from 'node:os';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { STATS, APPROACH_IDS, POLICIES, playSeason } from './lib/stat-usage.mjs';
+import { STATS, OLD_STATS, APPROACH_IDS, POLICIES, playSeason } from './lib/stat-usage.mjs';
 
 // The plan's thresholds (drafts/PLAN-stat-usage.md, agreed before running).
 export const RULES = {
@@ -35,7 +35,7 @@ if (!isMainThread) {
   const WEEKS = Number(args[1] ?? 52);
   const policies = (args[2] ?? Object.keys(POLICIES).join(',')).split(',');
   const flag = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
-  const boosts = process.argv.includes('--no-boost') ? [] : flag('boost') ? flag('boost').split(',') : STATS;
+  const boosts = process.argv.includes('--no-boost') ? [] : flag('boost') ? flag('boost').split(',') : OLD_STATS;
   const tag = flag('tag');
   const tasks = [];
   for (const policy of policies) for (let i = 1; i <= SEEDS; i++) tasks.push({ policy, seed: i, weeks: WEEKS, boost: null });
@@ -123,13 +123,13 @@ if (!isMainThread) {
   }
 
   const csv = [['policy', 'slice', 'stat', 'jobs', 'rolls_per_week', 'jobs_pct', 'decisive_share', 'decisive_rate', 'costly_per_week', 'spec_util', 'spec_jobs', 'plus3_cash_pct', 'plus3_cash_noise_pct', 'plus3_injuries', 'plus3_heat', 'plus3_deaths'].join(',')];
-  const head = `${'stat'.padEnd(8)} ${'rolls/wk'.padStart(8)} ${'jobs%'.padStart(7)} ${'dec-share'.padStart(9)} ${'dec-rate'.padStart(8)} ${'costly/wk'.padStart(9)} ${'spec-util'.padStart(9)}`;
+  const head = `${'stat'.padEnd(12)} ${'rolls/wk'.padStart(8)} ${'jobs%'.padStart(7)} ${'dec-share'.padStart(9)} ${'dec-rate'.padStart(8)} ${'costly/wk'.padStart(9)} ${'spec-util'.padStart(9)}`;
   function table(title, p, policy, slice = 'all', withBoost = false) {
     console.log(`\n${title} (${p.jobs} jobs over ${p.weeks / WEEKS} seasons)`);
     console.log(head + (withBoost ? `  ${'+3 cash@52'.padStart(14)} ${'+3 inj'.padStart(7)} ${'+3 heat'.padStart(8)}` : ''));
     for (const r of rowsOf(p)) {
       const b = withBoost ? boost[r.stat] : null;
-      console.log(`${r.stat.padEnd(8)} ${num(r.rollsWk).padStart(8)} ${pct(r.jobsPct).padStart(7)} ${pct(r.decShare).padStart(9)} ${pct(r.decRate).padStart(8)} ${num(r.costlyWk).padStart(9)} ${(r.specUtil == null ? '-' : pct(r.specUtil)).padStart(9)}`
+      console.log(`${r.stat.padEnd(12)} ${num(r.rollsWk).padStart(8)} ${pct(r.jobsPct).padStart(7)} ${pct(r.decShare).padStart(9)} ${pct(r.decRate).padStart(8)} ${num(r.costlyWk).padStart(9)} ${(r.specUtil == null ? '-' : pct(r.specUtil)).padStart(9)}`
         + (b ? `  ${`${b.cash >= 0 ? '+' : ''}${pct(b.cash)}±${(b.cashNoise * 100).toFixed(1)}`.padStart(14)} ${num(b.injuries, 1).padStart(7)} ${num(b.heat, 1).padStart(8)}` : ''));
       csv.push([policy, slice, r.stat, p.jobs, num(r.rollsWk, 3), num(r.jobsPct, 4), num(r.decShare, 4), num(r.decRate, 4), num(r.costlyWk, 3), r.specUtil == null ? '' : num(r.specUtil, 4), r.specJobs,
         b ? num(b.cash * 100, 2) : '', b ? num(b.cashNoise * 100, 2) : '', b ? num(b.injuries, 2) : '', b ? num(b.heat, 2) : '', b ? num(b.deaths, 2) : ''].join(','));
@@ -173,7 +173,7 @@ if (!isMainThread) {
     else if (lowUse && flat === false) call = 'rework: rarely rolled, but +3 matters when it is';
     else if (lowUse) call = 'rarely rolled (no +3 run to decide)';
     if (idle) call += `; specialists idle (they roll it on ${pct(r.specUtil)} of their jobs)`;
-    console.log(`${r.stat.padEnd(8)} jobs ${pct(r.jobsPct).padStart(6)}, decisive ${pct(r.decShare).padStart(6)}, spec-util ${(r.specUtil == null ? '-' : pct(r.specUtil)).padStart(6)}, +3 cash ${b ? pct(b.cash) : '-'}: ${call}`);
+    console.log(`${r.stat.padEnd(12)} jobs ${pct(r.jobsPct).padStart(6)}, decisive ${pct(r.decShare).padStart(6)}, spec-util ${(r.specUtil == null ? '-' : pct(r.specUtil)).padStart(6)}, +3 cash ${b ? pct(b.cash) : '-'}: ${call}`);
   }
 
   const date = new Date().toISOString().slice(0, 10);

@@ -1220,6 +1220,17 @@ function migrate(state) {
     }
     state.version = 96;
   }
+  if (state.version === 96) {
+    // v97: the job's new stats (the stat line's slice 4; drafts/PROPOSAL-stats.md section 13; data/jobStats.js). A run carries `blasted`
+    // (breaching charges were used: the job's one extra heat is paid) and `spotted` ({ id, at, by }: a twist Awareness saw coming, or null).
+    // A run already out has thrown no charges and spotted nothing. Breaching charges are a new gear type nobody carries yet.
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)]) {
+      if (!am) continue;
+      am.blasted ??= false;
+      am.spotted ??= null;
+    }
+    state.version = 97;
+  }
   repairCrewsOut(state);
   return state;
 }

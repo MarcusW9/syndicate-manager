@@ -4,7 +4,7 @@
 // job or the canon; warnings are taste, for a person to look at. Run it on a pasted file with
 // `node scripts/check-job.mjs <file>`; the tests run it on every job in the game.
 
-import { ROLL_STATS as STATS } from './development.js'; // endurance isn't rolled or keyed on yet (spec section 10a)
+import { JOB_STATS as STATS } from './development.js'; // the seven, and Agility, Demolitions and Awareness (the stat line's slice 4); endurance isn't rolled yet
 import { ROLE_PROFILES } from '../data/recruitPools.js';
 import { CAST } from '../data/cast.js';
 import { SITUATIONS } from '../data/situations.js';
@@ -115,6 +115,9 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
     if (!exits.length) errors.push(`${c.id}: no abort or extract choice`);
     else if (!EXITS.has(choices.at(-1).kind)) errors.push(`${c.id}: the way out must be the last choice`);
     if (real.length < 2 || real.length > 3) errors.push(`${c.id}: ${real.length} choices before the way out (2-3)`);
+    // Breaching charges (slice 4): a Demolitions roll needs charges on the crew, so it is never the only way through.
+    if (real.length && real.every((ch) => ch.stat === 'demolitions')) errors.push(`${c.id}: every roll is Demolitions (a crew without charges needs another way through)`);
+    for (const ch of real) if (ch.stat === 'demolitions' && ch.requires) errors.push(`${c.id}/${ch.id}: a Demolitions roll already needs charges; no other requirement`);
     const choiceIds = new Set();
     for (const ch of choices) {
       const at = `${c.id}/${ch.id}`;
