@@ -26,10 +26,10 @@ export function basinScene() {
   const dk = (c, t = 0.42) => mix(c, SHADOW, t);
   const p = 'gba';
   const MASTS = [[80, 46], [272, 30], [462, 36], [682, 50]]; // floodlight masts: x, top of the lamp bank
-  const FAR = 232; // the far rail, in front of the Old Stand and the betting hall
-  const INNER = 262; // the inside rail of the near straight
-  const NEAR = 334; // the near rail, on our side
-  const LANE = [298, 314]; // the field's two lanes on the near straight (hooves)
+  const FAR = 236; // the far rail, in front of the Old Stand
+  const INNER = 268; // the inside rail of the near straight
+  const NEAR = 318; // the near rail, on our side
+  const LANE = [294, 305]; // the field's two lanes on the near straight (hooves)
   let s = `<defs>
     <linearGradient id="${p}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07060a" /><stop offset="0.6" stop-color="#1a0f0c" /><stop offset="1" stop-color="#0a0706" /></linearGradient>
     <radialGradient id="${p}-light" cx="0.95" cy="0.15" r="0.9"><stop offset="0" stop-color="${LIGHT}" stop-opacity="0.2" /><stop offset="0.6" stop-color="${LIGHT}" stop-opacity="0.04" /><stop offset="1" stop-color="${LIGHT}" stop-opacity="0" /></radialGradient>
@@ -129,30 +129,49 @@ export function basinScene() {
   }
   s += cones + masts;
 
-  // --- the far side: the Old Stand side-on (left), the betting hall and the odds board (right) ----------
-  { // the Old Stand: an iron roof on slim columns, tiers of heads under warm lamps, pennants; its front rows behind the hoarding
-    const x0 = 22; const x1 = 300; const roofY = (x) => 176 + (x - x0) * 0.02;
-    s += rect(x0, 180, x1 - x0, FAR - 180, '#1a1412');
+  // --- the far side: the Old Stand (left, the biggest thing on the course) and the odds board (right) ----------
+  // Scale: a punter over there is about 9 px tall (a head about 1.1 px across); a horse on the near straight about 17 px
+  // to the withers; a punter on our terrace about 22 px.
+  { const x0 = 6; const x1 = 392; const roof = 136; const deck = 184;
+    s += rect(x0, roof, x1 - x0, FAR - roof, '#1a1412');
+    // the upper deck: the old family boxes, partitioned, each with its lamp; some dark, some full
+    let boxes = '';
+    for (let bx = x0 + 4; bx < x1 - 16; bx += 15) {
+      const on = r() < 0.75;
+      boxes += rect(bx, 146, 14, deck - 148, on ? '#2a1d16' : '#140f0d') + rect(bx + 14, 146, 1, deck - 148, '#0e0a09');
+      if (on) { boxes += `<ellipse cx="${bx + 7}" cy="152" rx="9" ry="7" fill="${spill(SODIUM)}" /><circle cx="${bx + 7}" cy="149" r="0.7" fill="#ffe2b8" ${bloom} />`;
+        for (let row = 0; row < 3; row++) for (let k = 0; k < 4; k++) if (r() < 0.6) boxes += `<circle cx="${f(bx + 2.4 + k * 3.2 + (row % 2) * 0.8)}" cy="${f(160 + row * 7)}" r="1.15" fill="${pick(['#4a3226', '#3a2a24', '#5a3c2a'])}" />` + rect(bx + 1.6 + k * 3.2 + (row % 2) * 0.8, 161 + row * 7, 1.6, 3.2, pick(['#2a1d1a', '#33241e', '#1f1a1c']));
+        if (r() < 0.3) boxes += `<circle cx="${f(bx + 4 + r() * 6)}" cy="${f(162 + r() * 10)}" r="0.55" fill="${pick([CYAN, '#ffd9a0'])}" opacity="0.9" />`; }
+    }
+    s += boxes + rect(x0, deck - 2, x1 - x0, 3, '#2e2420') + rect(x0, deck - 2, x1 - x0, 0.7, lt('#2e2420', 0.55)) + rect(x0, deck + 1, x1 - x0, 0.6, SODIUM, `opacity="0.55" ${bloom}`);
+    for (let bx = x0 + 4; bx < x1 - 16; bx += 15) s += rect(bx + 6, deck - 5, 3, 2, '#c9a24a', 'opacity="0.55"'); // brass box numbers
+    // the lower terrace: the cheap rows packed under the deck, in its shadow, a few lamps
     let heads = '';
-    for (let row = 0; row < 11; row++) for (let x = x0 + 2 + (row % 2) * 1.6; x < x1 - 2; x += 3.3) if (r() < 0.84) heads += `<circle cx="${f(x + r() * 0.6)}" cy="${f(186 + row * 3.6)}" r="1.25" fill="${pick(['#3a2a24', '#2a2026', '#463026', '#1f1a1c', '#33261f'])}" />`;
-    s += heads + `<path d="${Array.from({ length: 11 }, (_, row) => `M${x0} ${f(187.6 + row * 3.6)}H${x1}`).join('')}" stroke="#120e0c" stroke-width="0.6" opacity="0.7" />`;
-    for (let i = 0; i < 18; i++) s += `<circle cx="${f(x0 + 4 + r() * (x1 - x0 - 8))}" cy="${f(186 + Math.floor(r() * 9) * 3.6)}" r="0.6" fill="${pick([LIGHT, '#ffd9a0', CYAN])}" opacity="0.85" />`; // a phone, a programme under a lamp
-    for (let x = x0 + 20; x < x1; x += 40) s += `<ellipse cx="${x}" cy="190" rx="20" ry="10" fill="${spill(SODIUM)}" /><circle cx="${x}" cy="182" r="1" fill="#ffe2b8" ${bloom} />`;
-    s += poly([[x0 - 8, roofY(x0) - 6], [x1 + 8, roofY(x1) - 6], [x1 + 4, roofY(x1) + 1], [x0 - 4, roofY(x0) + 1]], '#2a221e') + poly([[x0 - 8, roofY(x0) - 6], [x1 + 8, roofY(x1) - 6], [x1 + 8, roofY(x1) - 4.6], [x0 - 8, roofY(x0) - 4.6]], lt('#2a221e', 0.55));
-    for (let cx0 = x0 + 6; cx0 < x1; cx0 += 54) s += rect(cx0, roofY(cx0), 1.8, FAR - roofY(cx0), '#2a221e') + rect(cx0 + 1.2, roofY(cx0), 0.6, FAR - roofY(cx0), lt('#2a221e', 0.5));
-    for (const [i, px] of [50, 120, 190, 260].entries()) { const y = roofY(px) - 6; s += `<path d="M${px} ${f(y)}V${f(y - 12)}" stroke="#4a4038" stroke-width="0.7" />` + poly([[px, y - 12], [px + 10, y - 9.5], [px, y - 7]], ['#d42a48', '#f2d541', CYAN, VIOLET][i]); }
-    s += stencil((x0 + x1) / 2, roofY(160) + 1, 'THE OLD STAND · 1891', '#e9e2cf', 4.4, 'middle', 'opacity="0.6"');
+    for (let row = 0; row < 11; row++) for (let x = x0 + 2 + (row % 2) * 1.7; x < x1 - 2; x += 3.4) if (r() < 0.86) heads += `<circle cx="${f(x + r() * 0.6)}" cy="${f(deck + 7 + row * 3.6)}" r="1.15" fill="${pick(['#3a2a24', '#2a2026', '#463026', '#1f1a1c', '#33261f'])}" />`;
+    s += rect(x0, deck + 2, x1 - x0, FAR - deck - 2, '#120d0c') + heads;
+    for (let i = 0; i < 22; i++) s += `<circle cx="${f(x0 + 4 + r() * (x1 - x0 - 8))}" cy="${f(deck + 7 + Math.floor(r() * 9) * 3.6)}" r="0.55" fill="${pick([LIGHT, '#ffd9a0', CYAN])}" opacity="0.85" />`;
+    for (let x = x0 + 26; x < x1; x += 52) s += `<ellipse cx="${x}" cy="${deck + 12}" rx="22" ry="9" fill="${spill(SODIUM)}" /><circle cx="${x}" cy="${deck + 5}" r="0.9" fill="#ffe2b8" ${bloom} />`;
+    // cast-iron columns up through both tiers to the roof
+    for (let cx0 = x0 + 34; cx0 < x1; cx0 += 60) s += rect(cx0, roof + 4, 1.8, FAR - roof - 4, '#2e2420') + rect(cx0 + 1.2, roof + 4, 0.6, FAR - roof - 4, lt('#2e2420', 0.5));
+    // the roof: a deep iron fascia catching the masts' light, a pediment in the middle with the clock and 1891
+    s += rect(x0 - 4, roof - 6, x1 - x0 + 8, 12, '#2a221e') + rect(x0 - 4, roof - 6, x1 - x0 + 8, 1.4, lt('#2a221e', 0.6)) + rect(x0 - 4, roof + 5, x1 - x0 + 8, 1, '#0e0a09');
+    { let dent = ''; for (let x = x0; x < x1; x += 4) dent += `M${x} ${roof + 1}h2`; s += `<path d="${dent}" stroke="${lt('#2a221e', 0.3)}" stroke-width="2.4" opacity="0.6" />`; }
+    const mx = 200; s += poly([[mx - 40, roof - 6], [mx, roof - 26], [mx + 40, roof - 6]], '#2a221e') + `<path d="M${mx - 40} ${roof - 6}L${mx} ${roof - 26}L${mx + 40} ${roof - 6}" stroke="${lt('#2a221e', 0.6)}" stroke-width="0.9" fill="none" />`;
+    s += `<circle cx="${mx}" cy="${roof - 13}" r="5" fill="#e9dfc6" /><circle cx="${mx}" cy="${roof - 13}" r="7" fill="${spill(SODIUM)}" /><path d="M${mx} ${roof - 13}V${roof - 16.5}M${mx} ${roof - 13}L${mx + 2.4} ${roof - 12}" stroke="#14100e" stroke-width="0.6" />`;
+    s += stencil(mx, roof + 3.2, 'THE OLD STAND · 1891', '#e9e2cf', 5, 'middle', 'opacity="0.7"');
+    for (const [i, px] of [40, 100, 300, 360].entries()) s += `<path d="M${px} ${roof - 6}V${roof - 18}" stroke="#4a4038" stroke-width="0.7" />` + poly([[px, roof - 18], [px + 9, roof - 15.6], [px, roof - 13.2]], ['#d42a48', '#f2d541', CYAN, VIOLET][i]);
+    // a stair tower at the open end
+    s += rect(x1, roof - 2, 16, FAR - roof + 2, '#221a16') + rect(x1 + 14.6, roof - 2, 1.4, FAR - roof + 2, lt('#221a16', 0.5)); for (let y = roof + 8; y < FAR - 6; y += 12) s += rect(x1 + 5, y, 6, 5, '#ffd9a0', 'opacity="0.35"');
   }
-  { // the betting hall, low and warm, and the odds board up on its roof, well back from the course
-    const hx = 330; s += rect(hx, 196, W - hx, FAR - 196, '#17110f') + rect(hx, 196, W - hx, 1, lt('#17110f', 0.5));
-    for (let x = hx + 6; x < W - 6; x += 11) s += rect(x, 204, 6, 8, '#ffd9a0', `opacity="${(0.25 + r() * 0.35).toFixed(2)}"`) + rect(x, 204, 6, 1.2, '#000', 'opacity="0.4"');
-    s += neon(hx + 30, 222, '投注站', LIGHT, 8) + `<ellipse cx="${hx + 30}" cy="219" rx="26" ry="8" fill="${spill(LIGHT)}" />`;
-    const bx = 500; const by = 122; const bw = 140; const bh = 56;
-    s += `<ellipse cx="${bx + bw / 2}" cy="${by + bh / 2}" rx="110" ry="54" fill="${spill(PINK)}" />` + rect(bx + 16, by + bh, 2.4, 196 - by - bh, '#14100e') + rect(bx + bw - 18, by + bh, 2.4, 196 - by - bh, '#14100e');
-    s += rect(bx, by, bw, bh, '#0b0809') + `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="none" stroke="${PINK}" stroke-width="1.1" ${bloom} />` + `<rect x="${bx + 4}" y="${by + 4}" width="${bw - 8}" height="${bh - 8}" fill="none" stroke="${LIGHT}" stroke-width="0.7" opacity="0.8" ${glow} />`;
-    s += stencil(bx + bw / 2, by + 13, 'RACE 7 · WIN', mix(PINK, '#ffffff', 0.35), 6, 'middle', glow);
-    [['1', 'PEPPER', '5/2'], ['4', 'GOLD JUNK', '7/1'], ['7', 'LUCKY TAM', '9/1'], ['9', 'NIGHT FERRY', '14/1']].forEach(([n, name, odds], i) => { s += stencil(bx + 11, by + 23 + i * 8, `${n}  ${name}`, mix(LIGHT, '#ffffff', 0.3), 6, 'start', glow) + stencil(bx + bw - 11, by + 23 + i * 8, odds, mix(LIGHT, '#ffffff', 0.3), 6, 'end', glow); });
-    s += neon(bx + bw / 2, by - 7, '燈籠馬場', PINK, 15);
+  { // the odds board on its own lattice frame, back across the course
+    const bx = 530; const by = 150; const bw = 104; const bh = 44;
+    s += `<ellipse cx="${bx + bw / 2}" cy="${by + bh / 2}" rx="80" ry="40" fill="${spill(PINK)}" />`;
+    let lat = ''; for (const lx of [bx + 14, bx + bw - 18]) { lat += `M${lx} ${by + bh}V${FAR - 9}M${lx + 4} ${by + bh}V${FAR - 9}`; for (let y = by + bh; y < FAR - 12; y += 6) lat += `M${lx} ${y}L${lx + 4} ${y + 6}`; }
+    s += `<path d="${lat}" stroke="#1d1714" stroke-width="0.8" />`;
+    s += rect(bx, by, bw, bh, '#0b0809') + `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="none" stroke="${PINK}" stroke-width="0.9" ${bloom} />` + `<rect x="${bx + 3}" y="${by + 3}" width="${bw - 6}" height="${bh - 6}" fill="none" stroke="${LIGHT}" stroke-width="0.5" opacity="0.8" ${glow} />`;
+    s += stencil(bx + bw / 2, by + 10, 'RACE 7 · WIN', mix(PINK, '#ffffff', 0.35), 4.6, 'middle', glow);
+    [['1', 'PEPPER', '5/2'], ['4', 'GOLD JUNK', '7/1'], ['7', 'LUCKY TAM', '9/1'], ['9', 'NIGHT FERRY', '14/1']].forEach(([n, name, odds], i) => { s += stencil(bx + 8, by + 18 + i * 6.4, `${n}  ${name}`, mix(LIGHT, '#ffffff', 0.3), 4.5, 'start', glow) + stencil(bx + bw - 8, by + 18 + i * 6.4, odds, mix(LIGHT, '#ffffff', 0.3), 4.5, 'end', glow); });
+    s += neon(bx + bw / 2, by - 5, '燈籠馬場', PINK, 11);
   }
   // the hoarding and the far rail
   s += rect(0, FAR - 10, W, 10, '#120e0c') + rect(0, FAR - 10, W, 0.6, lt('#120e0c', 0.5));
@@ -177,8 +196,8 @@ export function basinScene() {
   { let posts = ''; for (let px = 4; px < W; px += 16) posts += rect(px, INNER - 6, 1.2, 7, '#d8ceb6'); s += posts; }
   s += rect(0, INNER + 0.4, W, 0.8, CYAN, `opacity="0.75" ${bloom}`) + rect(0, INNER + 2, W, 3, CYAN, `opacity="0.12" ${soft}`);
   // the winning post and its photo-finish line across the going
-  { const wx = 612; s += poly([[wx, INNER - 4], [wx + 3, INNER - 4], [wx - 9, NEAR], [wx - 12, NEAR]], WHITE, `opacity="0.2" ${soft}`) + `<path d="M${wx + 1.5} ${INNER - 4}L${wx - 10.5} ${NEAR}" stroke="${PINK}" stroke-width="0.8" opacity="0.8" ${bloom} />`;
-    s += rect(wx, INNER - 40, 3, 36, '#e9e2cf') + rect(wx + 2, INNER - 40, 1, 36, lt('#e9e2cf', 0.5)) + `<circle cx="${wx + 1.5}" cy="${INNER - 42}" r="6" fill="#d42a48" /><circle cx="${wx + 1.5}" cy="${INNER - 42}" r="6" fill="none" stroke="#e9e2cf" stroke-width="1" />` + rect(wx - 5, INNER - 30, 4, 4, '#14100e') + `<circle cx="${wx - 3}" cy="${INNER - 28}" r="0.8" fill="${RED}" ${bloom} />`; }
+  { const wx = 586; s += poly([[wx, INNER - 4], [wx + 3, INNER - 4], [wx - 9, NEAR], [wx - 12, NEAR]], WHITE, `opacity="0.2" ${soft}`) + `<path d="M${wx + 1.5} ${INNER - 4}L${wx - 10.5} ${NEAR}" stroke="${PINK}" stroke-width="0.8" opacity="0.8" ${bloom} />`;
+    s += rect(wx, INNER - 26, 2, 22, '#e9e2cf') + rect(wx + 1.4, INNER - 26, 0.6, 22, lt('#e9e2cf', 0.5)) + `<circle cx="${wx + 1}" cy="${INNER - 28}" r="3.8" fill="#d42a48" /><circle cx="${wx + 1}" cy="${INNER - 28}" r="3.8" fill="none" stroke="#e9e2cf" stroke-width="0.7" />` + rect(wx - 3.4, INNER - 20, 2.8, 2.8, '#14100e') + `<circle cx="${wx - 2}" cy="${INNER - 18.6}" r="0.6" fill="${RED}" ${bloom} />`; }
 
   // --- the field: eight runners on the near straight, strung out, the leader near the post ---------------
   const horse = (hx, hy, k, silk, cap, pose, coat, num) => {
@@ -197,41 +216,60 @@ export function basinScene() {
     return o;
   };
   const fieldStart = s.length;
-  const field = [[540, 0, '#d42a48', '#f2e8d2', 1], [492, 1, '#f2d541', '#1a1a1a', 4], [438, 0, CYAN, '#f2e8d2', 7], [392, 1, VIOLET, VIOLET, 9], [330, 0, '#ffffff', RED, 2], [288, 1, '#3b7a46', '#f2d541', 5], [220, 0, '#ff8a3d', '#1a1a1a', 3], [170, 1, '#2a5fd4', '#f2e8d2', 8]];
+  const field = [[520, 0, '#d42a48', '#f2e8d2', 1], [494, 1, '#f2d541', '#1a1a1a', 4], [452, 0, CYAN, '#f2e8d2', 7], [420, 1, VIOLET, VIOLET, 9], [384, 0, '#ffffff', RED, 2], [356, 1, '#3b7a46', '#f2d541', 5], [306, 0, '#ff8a3d', '#1a1a1a', 3], [270, 1, '#2a5fd4', '#f2e8d2', 8]];
   field.sort((a, b) => a[1] - b[1]);
-  field.forEach(([hx, lane, silk, cap, num], i) => { s += horse(hx, LANE[lane], 1.08 + lane * 0.16, silk, cap, i % 2 ? 'a' : 'b', pick(['#3a2418', '#22160f', '#4f3320', '#1a1210', '#5a3a24']), num); });
+  field.forEach(([hx, lane, silk, cap, num], i) => { s += horse(hx, LANE[lane], 0.62 + lane * 0.06, silk, cap, i % 2 ? 'a' : 'b', pick(['#3a2418', '#22160f', '#4f3320', '#1a1210', '#5a3a24']), num); });
   const fieldEnd = s.length;
   s = s.slice(0, fieldStart) + `<g id="${p}-field">` + s.slice(fieldStart, fieldEnd) + '</g>' + s.slice(fieldEnd);
   // camera drones pacing the leaders, each lens on the field in a faint cone, a red recording light
   const camDrone = (dx, dy, ax, sc = 1) => `<path d="M${f(dx)} ${f(dy + 2)}L${f(ax - 16)} ${LANE[1]}L${f(ax + 16)} ${LANE[1]}Z" fill="${FLOOD}" opacity="0.05" /><g transform="translate(${f(dx)} ${f(dy)}) scale(${sc})"><ellipse cx="-7" cy="-2" rx="5" ry="1" fill="#e8d8c0" opacity="0.2" /><ellipse cx="7" cy="-2" rx="5" ry="1" fill="#e8d8c0" opacity="0.2" />${rect(-7, -1, 14, 1.2, '#1d1714')}<path d="M-3.5 -1.5H3.5L4.4 1.8H-4.4Z" fill="#14100e" /><circle cx="-2.4" cy="0" r="0.7" fill="${RED}" ${bloom} /><circle cx="0" cy="2.6" r="1" fill="#0a0809" /><circle cx="0.3" cy="2.6" r="0.4" fill="${CYAN}" /></g>`;
-  s += camDrone(580, 240, 560, 1.5) + camDrone(470, 230, 470, 1.3) + camDrone(350, 244, 340, 1.2);
+  s += camDrone(556, 252, 540, 0.9) + camDrone(470, 246, 470, 0.85) + camDrone(380, 256, 376, 0.8);
   // the near rail, on our side: white, an amber strip glowing on the wet
   s += rect(0, NEAR - 2, W, 2.2, '#f2e8d2') + rect(0, NEAR - 2, W, 0.6, '#ffffff', 'opacity="0.6"') + rect(0, NEAR + 0.4, W, 0.8, LIGHT, `opacity="0.8" ${bloom}`);
   { let posts = ''; for (let px = 6; px < W; px += 20) posts += rect(px, NEAR - 2, 1.4, 10, '#d8ceb6'); s += posts; }
 
   // --- the crowd: low in the middle so the race shows, packed up both flanks, tickets in the air ----------
   // A person seen from behind, backlit by the masts: a lit copy, then the dark body nudged down-left, so the light
-  // stays on the crown and the right shoulder. pose: 0 standing, 1 an arm up with a ticket, 2 under an umbrella.
-  const fig = (x, y, k, pose = 0, body = '#070607', rim = LIGHT, ro = 0.75) => {
-    let sh = '<circle cx="0" cy="-49" r="6.6" /><path d="M-11 -36Q-11 -41 -5 -41H5Q11 -41 11 -36L13 0H-13Z" />';
-    if (pose === 1) sh += '<path d="M7 -39L15 -66Q17 -70 20 -67L13 -37Z" />';
-    let o = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)})"><g fill="${rim}" opacity="${ro}">${sh}</g><g fill="${body}" transform="translate(-1.8 1.6)">${sh}</g>`;
-    if (pose === 1) o += '<rect x="14" y="-76" width="9" height="6" fill="#f2e8d2" transform="rotate(-18 18 -73)" />';
-    if (pose === 2) { const u = pick([CYAN, PINK, '#f2e8d2', VIOLET]); o += `<path d="M2 -42V-66" stroke="${body}" stroke-width="2" /><path d="M-26 -64Q2 -92 30 -64Z" fill="#0d0b0d" /><path d="M-26 -64Q2 -92 30 -64" fill="none" stroke="${u}" stroke-width="2" opacity="0.85" ${glow} />`; }
+  // stays on the crown and the right shoulder. One size per terrace row; builds and poses vary, heights barely.
+  const POSES = {
+    plain: '',
+    ticket: '<path d="M7 -39L15 -66Q17 -70 20 -67L13 -37Z" />', // an arm up, a slip in the hand
+    cheer: '<path d="M7 -39L15 -66Q17 -70 20 -67L13 -37Z" /><path d="M-7 -39L-15 -66Q-17 -70 -20 -67L-13 -37Z" />', // both arms up
+    head: '<path d="M-10 -38L-15 -50L-9 -58L-6 -55L-10 -50L-6 -40Z" /><path d="M10 -38L15 -50L9 -58L6 -55L10 -50L6 -40Z" />', // hands on the head: the wrong horse
+    phone: '<path d="M8 -39L11 -60L15 -60L13 -37Z" />', // filming
+    cap: '<path d="M-7 -52Q-7 -57 0 -57Q7 -57 7 -52H11L10 -50H-7Z" />',
+    hair: '<path d="M-7 -50Q-10 -38 -6 -33H4Q7 -40 6.5 -48Z" />', // long hair down the back
+    hood: '<path d="M-8.5 -44Q-10 -58 0 -58.5Q10 -58 8.5 -44Z" />',
+    turn: '<path d="M6 -51.5L10 -48.5L6 -46.5Z" />', // turned to say something to a neighbour
+    kid: '<circle cx="0" cy="-76" r="4.6" /><path d="M-6 -71H6L7 -56H-7Z" /><path d="M5 -70L11 -86L14 -84L8 -68Z" /><path d="M-5 -70L-11 -86L-14 -84L-8 -68Z" />', // a child on the shoulders
+  };
+  const fig = (x, y, k, pose = 'plain', wide = 1, body = '#070607', rim = LIGHT, ro = 0.55) => {
+    const top = '<circle cx="0" cy="-49" r="6.6" /><path d="M-11 -36Q-11 -41 -5 -41H5Q11 -41 11 -36L11.4 -28H-11.4Z" />' + (['cap', 'hair', 'hood', 'turn', 'kid'].includes(pose) ? POSES[pose] : '');
+    const sh = '<circle cx="0" cy="-49" r="6.6" /><path d="M-11 -36Q-11 -41 -5 -41H5Q11 -41 11 -36L14 40H-14Z" />' + POSES[pose];
+    // the light only on the crown and the right shoulder; arms stay dark against the course
+    let o = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k * wide)} ${f(k)})"><g fill="${rim}" opacity="${ro}">${top}</g><g fill="${body}" transform="translate(-1.6 1.4)">${sh}</g>`;
+    if (pose === 'ticket') o += '<rect x="14" y="-76" width="9" height="6" fill="#f2e8d2" transform="rotate(-18 18 -73)" />';
+    if (pose === 'phone') o += `<rect x="8.5" y="-72" width="8" height="12" rx="1" fill="#cfe8ff" opacity="0.85" ${glow} /><path d="M10 -63L12 -66L14 -64L15.5 -66" stroke="#2a3a44" stroke-width="0.8" fill="none" />`;
     return o + '</g>';
   };
-  { const crowd = [];
-    // height of the crowd along the frame: low through the middle, rising up both edges like the inspiration's flanks
-    const big = (x) => { const e = x < 150 ? (150 - x) / 150 : x > 610 ? (x - 610) / 110 : 0; return e; };
-    for (let x = -8; x < W + 8; x += 5.5 + r() * 4) { const e = big(x); crowd.push([x + r() * 2, H + 2 + r() * 3 - e * 4, 0.27 + e * 0.5 + r() * 0.04]); }
-    for (let x = -8; x < 150; x += 12 + r() * 6) { const e = big(x); crowd.push([x, H - 10 - e * 26, 0.3 + e * 0.28]); } // the terrace steps rising behind, left
-    for (let x = 618; x < W + 8; x += 12 + r() * 6) { const e = big(x); crowd.push([x, H - 10 - e * 26, 0.3 + e * 0.28]); } // and right
-    crowd.sort((m, n) => m[1] - n[1]);
-    for (const [x, y, k] of crowd) { const q = r(); s += fig(x, y, k, q < 0.2 ? 1 : q < 0.28 ? 2 : 0, pick(['#0a0809', '#0c0a0a', '#08080b']), LIGHT, 0.7); } }
-  // one of yours on the right-hand terrace, hood up, facing us: the only one not watching the race
-  s += `<g transform="translate(646 ${H - 2}) scale(0.62)">${poly([[-12, 0], [-13, -50], [-8, -60], [8, -60], [13, -50], [12, 0]], '#2a2622')}${poly([[6, -60], [13, -50], [12, 0], [8, 0], [9, -50]], lt('#2a2622', 0.5))}<path d="M-7 -60Q-9 -74 0 -75Q9 -74 8 -60Z" fill="${dk('#2a2622', 0.15)}" /><path d="M3 -74Q9 -72 8 -60L5 -60Q7 -70 3 -74Z" fill="${lt('#2a2622', 0.6)}" /><path d="M-4 -66Q0 -64 4 -66" stroke="${CYAN}" stroke-width="0.9" opacity="0.85" ${glow} /><path d="M-14 -34L16 -66" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /></g>`;
+  const posePick = (cheery) => { const q = r(); if (q < 0.1 * cheery) return 'cheer'; if (q < 0.22 * cheery) return 'ticket'; return pick(['plain', 'plain', 'plain', 'cap', 'hair', 'hair', 'hood', 'turn', 'turn', 'phone', 'head', 'kid']); };
+  { // rows of the terrace from the back down to us; each row one size. The middle stays low so the race shows.
+    const rows = [
+      { y: H - 34, k: 0.33, from: [[-8, 56], [668, W + 8]] },
+      { y: H - 20, k: 0.36, from: [[-8, 112], [614, W + 8]] },
+      { y: H - 6, k: 0.39, from: [[-8, 170], [556, W + 8]] },
+      { y: H + 10, k: 0.42, from: [[-8, W + 8]] },
+    ];
+    for (const row of rows) {
+      const people = [];
+      for (const [a, b] of row.from) for (let x = a; x < b; x += 26 * row.k * (0.85 + r() * 0.4)) people.push(x + r() * 2);
+      for (const x of people) { const edge = x < 200 || x > 540; s += fig(x, row.y + r() * 1.2, row.k * (0.97 + r() * 0.06), posePick(edge ? 1.2 : 0.9), 0.86 + r() * 0.3, pick(['#0a0809', '#0c0a0a', '#08080b'])); }
+    }
+  }
+  // one of yours on the right-hand terrace, hood up, the same size as everyone round them, facing us: not watching the race
+  s += `<g transform="translate(642 ${H - 20}) scale(0.27)">${poly([[-12, 0], [-13, -50], [-8, -60], [8, -60], [13, -50], [12, 0]], '#2a2622')}${poly([[6, -60], [13, -50], [12, 0], [8, 0], [9, -50]], lt('#2a2622', 0.5))}<path d="M-7 -60Q-9 -74 0 -75Q9 -74 8 -60Z" fill="${dk('#2a2622', 0.15)}" /><path d="M3 -74Q9 -72 8 -60L5 -60Q7 -70 3 -74Z" fill="${lt('#2a2622', 0.6)}" /><path d="M-4 -66Q0 -64 4 -66" stroke="${CYAN}" stroke-width="1.6" opacity="0.9" ${glow} /><path d="M-14 -34L16 -66" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /></g>`;
   // paper slips drifting through the light
-  for (let i = 0; i < 40; i++) { const tx = r() * W; const ty = 140 + r() * 220; const k = ty > NEAR ? 1.5 : 0.8; s += `<rect x="${f(tx)}" y="${f(ty)}" width="${f(3 * k)}" height="${f(2 * k)}" fill="#f2e8d2" opacity="${(0.3 + r() * 0.45).toFixed(2)}" transform="rotate(${Math.round(r() * 90 - 45)} ${f(tx)} ${f(ty)})" />`; }
+  for (let i = 0; i < 40; i++) { const tx = r() * W; const ty = 140 + r() * 220; const k = ty > NEAR ? 1.2 : 0.6; s += `<rect x="${f(tx)}" y="${f(ty)}" width="${f(3 * k)}" height="${f(2 * k)}" fill="#f2e8d2" opacity="${(0.3 + r() * 0.45).toFixed(2)}" transform="rotate(${Math.round(r() * 90 - 45)} ${f(tx)} ${f(ty)})" />`; }
 
   // --- rain through the floodlights, the grade, grain and a vignette ------------------------------------
   let far = ''; let near = ''; let lit = '';

@@ -7,6 +7,19 @@ The owner asked to bring the Basin's picture in line with Glass Heights after it
 - `compare.png`: Glass Heights now, the Basin now, the Basin mockup.
 - `basin-race-night.png`: the mockup at 1440 wide. `basin-race-night-390.png`: at phone width (3x).
 
+## Round 3 (owner's notes, same day): scale
+
+- The betting hall read as a train next to the stand: gone.
+- One scale for everything. A punter across the course is about 9 px tall (head about 1 px), a horse on the near
+  straight about 17 px to the withers (horses about half their round-2 size), a punter on our terrace 19 to 23 px.
+- The crowd stands in terrace rows, one size per row (0.33, 0.36, 0.39, 0.42 of the figure), stepping up the flanks;
+  builds and poses vary, heights barely: arms up with a slip, both arms up, hands on the head, filming on a phone,
+  a cap, long hair, a hood, a head turned to a neighbour, a child on the shoulders. The light catches crowns and
+  shoulders only, so raised arms stay dark against the course. One of yours is the same size as everyone round them.
+- The Old Stand is the biggest thing on the course: two tiers across half the frame, the old family boxes upstairs
+  each with its lamp and brass number, the cheap rows packed below, cast-iron columns, a pediment with the clock.
+- The odds board is smaller, on its own lattice frame; the winning post is in scale with the field.
+
 ## Round 2 (owner's notes, same day)
 
 - The stands were blocking the course: the Old Stand now sits side-on behind the far straight, and the Glass
