@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-02 | Born leaders | (this change) | The usual set (`01`-`51`). A born leader's scout read ends "People listen when they talk." on a recruit's page when the seed deals one; stepping up shows in a job's log. | `2026-12-02-born-leaders/` |
 | 2026-12-02 | Cheaper seats, a stronger Medic | (this change) | The usual set (`01`-`51`), and `70`-`72` restaged (`scripts/capture-back-office.mjs`): the Elders' Table's intro now says a quarter of the wage, the Broker's wage line is a quarter. | `2026-12-02-seats-charges/` |
 | 2026-12-02 | The nunchaku | (this change) | The usual set (`01`-`51`). Staged by `scripts/capture-nunchaku.mjs`: `73-nunchaku-stash` (a Verified and a Standard pair under Close weapons in the stash), `74-nunchaku-shop` (the shop, the nunchaku under Weapon at the foot). | `2026-12-02-nunchaku/` |
 | 2026-12-02 | The Elders' Table | (this change) | The usual set (`01`-`51`), with Tong's third sub-tab, **Elders' Table**, in the tab row. Staged by `scripts/capture-back-office.mjs`: `70-back-office-390` (a Fixer seated, a Medic out for one last job, runners who could take the Scout and Trainer seats), `71-back-office-landscape` (844x390), `72-back-office-desktop`. | `2026-12-02-back-office/` |

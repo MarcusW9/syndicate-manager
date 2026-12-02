@@ -65,3 +65,9 @@ still show only their wage, as the sim player never uses them.
 **Charges:** Demolitions +3 (was +1) and the four charge choices 2 easier. With a starting crew carrying them, blowing it rates **low** risk on
 the extra-guards and tip-off surprises, level with the best other way (it rated worse than the quiet way before). The careful sim player, which
 takes the first of two equal options, throws 0-3 a season (seeds 1-4); a player now sees it offered as a low-risk way through.
+
+## Leadership: born leaders and stepping up (same day)
+
+The `leads` sim player (careful, every job on "call me when it looks risky"), the crew's best Leadership at week 52 over seeds 1-8, after the
+change: **16, 13, 10, 13, 11, 10, 9, 13** (before: at most 8 after two seasons). After two seasons the main leader is at 11-18; the leader's
+calls are still 0-4 in two seasons, as a careful crew seldom meets a crisis risky enough to call anyone.

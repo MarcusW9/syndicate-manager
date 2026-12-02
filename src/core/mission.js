@@ -32,7 +32,7 @@ import { checkRenewal } from './renewals.js';
 import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS } from './crew.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
-import { XP, applyGrowth, primaryStat, promoteVeteran } from './development.js';
+import { XP, applyGrowth, primaryStat, promoteVeteran, MAX_STAT } from './development.js';
 import { recordJob, recordSummary } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { afterJobFame } from './fame.js';
@@ -1254,6 +1254,19 @@ function finish(state) {
     if (!f?.led) continue;
     grow(state, am, op, 'leadership', LEAD.growth.led + (f.home ? LEAD.growth.home : 0) + (f.clean ? LEAD.growth.clean : 0));
     if (op.id === am.leaders?.inside && am.leadHeld) grow(state, am, op, 'judgement', LEAD.growth.call * am.leadHeld);
+    // Stepping up (2026-12-02, data/leadership.js LEAD.stepUp): after a job they led with everyone home, a chance of a whole point at once.
+    if (op.id === am.leaders?.inside && f.home && !isFreelancer(op)) {
+      const hard = (am.threat ?? tpl.threat ?? 0) >= LEAD.stepUp.hardThreat || (am.leadHeld ?? 0) > 0;
+      const lv = op.stats.leadership ?? 0;
+      const odds = (hard ? LEAD.stepUp.hard : LEAD.stepUp.chance) * Math.min(1.5, (MAX_STAT - lv) / 10); // easier low, rare near the top
+      if (lv < MAX_STAT && hashRng(state.seed, 'step-up', am.jobId, op.id)() < odds) {
+        op.stats.leadership = lv + 1;
+        op.potential = { ...op.potential, leadership: Math.max(op.potential?.leadership ?? 0, lv + 1) };
+        am.growth = [...(am.growth ?? []), { opId: op.id, handle: op.handle, stat: 'leadership', from: lv, to: lv + 1, steppedUp: true }];
+        am.log.push({ kind: 'growth', text: `${op.handle} stepped up tonight. Leadership ${lv} → ${lv + 1}.` });
+        op.history = [...(op.history ?? []), `Day ${state.day}: stepped up as leader on the ${tpl.name}`];
+      }
+    }
   }
   const growthEvents = (am.growth ?? []).filter((e) => survivors.some((o) => o.id === e.opId));
   const graduatedOps = survivors.filter((o) => (am.graduated ?? []).includes(o.id));

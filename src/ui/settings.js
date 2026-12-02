@@ -1,4 +1,5 @@
 // The Save screen (slots, difficulty, look), and a new game's first screen (picking founders).
+import { BORN_LEADER_LINE } from '../core/recruits.js';
 import { NAMES } from '../config/names.js';
 import { TRAITS } from '../data/traits.js';
 import { jossIcon } from './art.js';
@@ -54,6 +55,7 @@ export function renderFounding() {
               <span class="founder__role">${esc(r.role)} · ${r.age}</span>
               <span class="founder__stats">${best(r).map(([k, v]) => `<span><b>${v}</b> ${esc(statName(k))}</span>`).join('')}</span>
               <span class="founder__line">${esc(r.origin)}</span>
+              ${(r.scoutReport ?? '').includes(BORN_LEADER_LINE) ? `<span class="founder__line small">${esc(BORN_LEADER_LINE)}</span>` : ''}
               <span class="founder__traits muted small">${esc(r.traits.map((t) => TRAITS[t]?.name ?? t).join(' · '))}</span>
               <span class="founder__wage muted small">${money(r.wage)}/wk</span>
             </span>

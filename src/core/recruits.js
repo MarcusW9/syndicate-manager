@@ -1,6 +1,7 @@
 // Recruiting: generated operatives, weekly scout leads, hiring, safehouse
 // expansion. Pure logic. All randomness is seeded through nextRng(state).
 
+import { LEAD } from '../data/leadership.js';
 import { seated, scoutCut, shrinkError } from './seats.js';
 import { hallWithRoom, nextHallExpansion, expandHall } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
@@ -16,7 +17,7 @@ import { marketWage, round50 } from './pricing.js';
 import { ECONOMY } from '../data/economy.js';
 import { pickTiered } from './tiered.js';
 import { CLASHES, TRAIT_TAGS } from '../data/tags.js';
-import { rollPotential, rollCeiling, rollScoutError, scoutFor, potentialRead, prepareOperative, ROLL_STATS } from './development.js';
+import { rollPotential, rollCeiling, rollScoutError, scoutFor, potentialRead, prepareOperative, ROLL_STATS, MAX_STAT } from './development.js';
 import { moveCash, money } from './money.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
@@ -161,7 +162,7 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
 
   state.recruitSeq = (state.recruitSeq ?? 0) + 1;
   // The ten stats added in save v94 come from their own hash, so no roll above moved (core/statline.js); a background (2026-12-01) from another.
-  return withBackground(fillStatLine({
+  return bornLeader(withBackground(fillStatLine({
     id: `r${state.recruitSeq}`,
     name,
     handle,
@@ -181,7 +182,25 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
     expiresDay: state.day + LEAD_DAYS,
     haggled: false,
     brings,
-  }, hashRng(state.seed, 'statline', `r${state.recruitSeq}`)), hashRng(state.seed, 'background', `r${state.recruitSeq}`), { district, young: quality.id === 'rookie' });
+  }, hashRng(state.seed, 'statline', `r${state.recruitSeq}`)), hashRng(state.seed, 'background', `r${state.recruitSeq}`), { district, young: quality.id === 'rookie' }),
+  hashRng(state.seed, 'born-leader', `r${state.recruitSeq}`));
+}
+
+/** A line added to the scout's read of a born leader (owner's to rewrite: drafts/writing-tasks.md B11). */
+export const BORN_LEADER_LINE = 'People listen when they talk.';
+/**
+ * Born leaders (2026-12-02; data/leadership.js LEAD.born): at LEAD.born.chance (or always, `force`), Leadership LEAD.born.min to min + spread - 1,
+ * the ceiling at least LEAD.born.room above it, and a line in the scout's read (`scoutReport`; the bio stays temperament + habit). Its own hash, so
+ * no other roll moves. Returns the recruit.
+ */
+export function bornLeader(r, rng, force = false) {
+  const B = LEAD.born;
+  if (!force && rng() >= B.chance) return r;
+  const v = B.min + Math.floor(rng() * B.spread);
+  if ((r.stats.leadership ?? 0) >= v) return r;
+  const pot = Math.min(MAX_STAT, Math.max(r.potential?.leadership ?? 0, v + B.room));
+  return { ...r, stats: { ...r.stats, leadership: v }, potential: { ...r.potential, leadership: pot }, ...(r.startStats ? { startStats: { ...r.startStats, leadership: v } } : {}),
+    scoutReport: [r.scoutReport, BORN_LEADER_LINE].filter(Boolean).join(' ') };
 }
 
 // The generated starting crew: five raw rookies, one of each core role, on street
@@ -218,6 +237,11 @@ export function generateFounderCandidates(state) {
   const work = { ...state, crew: [] };
   for (const role of FRESH_CREW_ROLES) work.crew.push(generateRecruit(work, { role, founder: true }));
   while (work.crew.length < FOUNDER_CANDIDATES) work.crew.push(generateRecruit(work, { founder: true }));
+  // One of the six is always a born leader (2026-12-02): the best face among them, when chance made none.
+  if (!work.crew.some((r) => (r.scoutReport ?? '').includes(BORN_LEADER_LINE))) {
+    const i = work.crew.reduce((b, r, k) => ((r.stats.social ?? 0) > (work.crew[b].stats.social ?? 0) ? k : b), 0);
+    work.crew[i] = bornLeader(work.crew[i], hashRng(state.seed, 'born-leader', 'founders'), true);
+  }
   state.rngCounter = work.rngCounter;
   state.recruitSeq = work.recruitSeq;
   return work.crew.map(({ expiresDay, ...r }) => r);
