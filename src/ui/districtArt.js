@@ -11,6 +11,7 @@
 
 import { mix } from './art.js';
 import { heightsScene } from './heightsArt.js';
+import { basinScene } from './basinArt.js';
 
 const W = 720;
 const H = 300;
@@ -581,90 +582,8 @@ export function nightMarketScene() {
 // --- Glass Heights · Veridian-Apex cyan: its own module since the atmosphere pass (2026-11-29) ------------------
 export { heightsScene } from './heightsArt.js';
 
-// --- The Basin · Racing Association floodlight orange -------------------------------------------
-// Race night at Lantern Course: towers packed round the bowl, floodlight towers burning amber,
-// the Old Stand with its pennants and its crowd, the odds board, horses coming round the turn
-// under the lights, paper slips in the air, and one of yours at the rail.
-let basinCache = null;
-export function basinScene() {
-  if (basinCache) return basinCache;
-  const LIGHT = '#ff9a3d';
-  const { r, lt, dk, sign, person, figure, sky, windows } = kit(LIGHT, 18);
-  const RAIL = 218;
-  let s = sky('ba', 0.36);
-  // The bowl: towers rising on both sides, every balcony with a view of the course.
-  for (let x = -6; x < W; x += 20 + r() * 14) {
-    const edge = Math.abs(x - 360) / 360; const h = 60 + edge * 120 + r() * 30; const w = 18 + r() * 14; const c = dk('#262a35', 0.4);
-    s += rect(x, 150 - h, w, h + 20, c) + rect(x + w - 1.4, 150 - h, 1.4, h + 20, lt(c, 0.3)) + windows(x, 150 - h, w, h, [LIGHT, '#f7efc8', '#3de8d8'], 0.25, 4, 5, 2, 1.3);
-  }
-  // Floodlight towers: lattice masts, banks of lamps, wide cones of light over the track.
-  for (const fx of [80, 300, 520, 690]) {
-    s += `<path d="M${fx - 40} 44 L${fx - 140} ${RAIL + 20} L${fx + 140} ${RAIL + 20} L${fx + 40} 44 Z" fill="#f7efc8" opacity="0.05" />`;
-    s += `<path d="M${fx - 3} 40 V${RAIL} M${fx + 3} 40 V${RAIL}" stroke="#3a3f4a" stroke-width="1.4" />`;
-    for (let y = 50; y < RAIL; y += 14) s += `<path d="M${fx - 3} ${y} L${fx + 3} ${y + 14} M${fx + 3} ${y} L${fx - 3} ${y + 14}" stroke="#3a3f4a" stroke-width="0.6" />`;
-    s += rect(fx - 16, 30, 32, 12, '#2b2f36');
-    for (let k = 0; k < 4; k++) s += rect(fx - 14 + k * 7.5, 32, 6, 8, '#f7efc8') ;
-    s += `<circle cx="${fx}" cy="36" r="30" fill="url(#ba-glow)" />`;
-  }
-  // The odds board, in neon (owner, 2026-10-29): a double tube frame in pink and orange with a
-  // wide glow, the race in pink, the prices in bright orange, the course's name over it in neon.
-  const PINK2 = '#ff5fae';
-  const glowText = (x, y, t, col, size, anchor = 'start') => `<text x="${x}" y="${y}" class="da-stencil" style="fill:${col};stroke:${col};stroke-width:2.4;opacity:0.25" font-size="${size}" text-anchor="${anchor}">${t}</text><text x="${x}" y="${y}" class="da-stencil" style="fill:${mix(col, '#ffffff', 0.35)};opacity:1" font-size="${size}" text-anchor="${anchor}">${t}</text>`;
-  s += rect(358, 76, 158, 76, LIGHT, 'opacity="0.07"') + rect(364, 82, 146, 64, PINK2, 'opacity="0.08"');
-  s += rect(370, 88, 134, 54, '#0b0a0f');
-  s += `<rect x="370" y="88" width="134" height="54" fill="none" stroke="${PINK2}" stroke-width="3.5" opacity="0.25" /><rect x="370" y="88" width="134" height="54" fill="none" stroke="${mix(PINK2, '#ffffff', 0.3)}" stroke-width="1.1" />`;
-  s += `<rect x="374" y="92" width="126" height="46" fill="none" stroke="${LIGHT}" stroke-width="3" opacity="0.22" /><rect x="374" y="92" width="126" height="46" fill="none" stroke="${mix(LIGHT, '#ffffff', 0.3)}" stroke-width="0.9" />`;
-  s += glowText(437, 102, 'RACE 7 · WIN', PINK2, 6.5, 'middle');
-  [['1', 'PEPPER', '5/2'], ['4', 'GOLD JUNK', '7/1'], ['7', 'LUCKY TAM', '9/1']].forEach(([n, name, odds], i) => { s += glowText(380, 113 + i * 9.5, `${n}  ${name}`, LIGHT, 7.5) + glowText(494, 113 + i * 9.5, odds, LIGHT, 7.5, 'end'); });
-  s += `<text x="437" y="72" class="da-neon" fill="${PINK2}" font-size="15" text-anchor="middle" style="stroke:${PINK2};stroke-width:4;opacity:0.22">燈籠馬場</text><text x="437" y="72" class="da-neon" fill="${mix(PINK2, '#ffffff', 0.35)}" font-size="15" text-anchor="middle">燈籠馬場</text>`;
-  s += sign(352, 92, '馬場', LIGHT, 12) + `<circle cx="352" cy="104" r="20" fill="${LIGHT}" opacity="0.1" />`;
-  // The course: the turf under the lights, the white rail, the far rail, the inner field.
-  s += poly([[0, 158], [720, 152], [720, RAIL], [0, RAIL]], '#1f4a2a') + poly([[0, 158], [720, 152], [720, 160], [0, 166]], lt('#1f4a2a', 0.3));
-  s += rect(0, 162, W, 1.2, '#e9e2cf', 'opacity="0.7"') + rect(0, RAIL - 3, W, 2, '#f7efc8');
-  for (let px = 6; px < W; px += 22) s += rect(px, RAIL - 3, 1.4, 12, '#e9e2cf');
-  // Horses coming round under the lights, jockeys in silks.
-  const horse = (hx, hy, silk, sc = 1) => {
-    const coat = ['#5a3a24', '#2a1d16', '#7a5236'][Math.floor(r() * 3)];
-    let o = `<g transform="translate(${hx} ${hy}) scale(${sc})">`;
-    o += `<path d="M6 10 L-6 22 M10 10 L2 22 M28 10 L34 22 M32 10 L44 18" stroke="${dk(coat, 0.2)}" stroke-width="2.6" stroke-linecap="round" />`; // legs at full stretch
-    o += `<path d="M0 6 Q2 0 14 0 L30 0 Q38 0 40 6 Q38 12 30 12 L10 12 Q2 12 0 6 Z" fill="${coat}" />`; // body
-    o += `<path d="M2 4 L-8 -6 L-14 -4 L-12 0 L-6 0 L0 8 Z" fill="${coat}" />`; // neck and head, stretched out
-    o += `<path d="M14 0 L30 0 Q38 0 40 6 L36 6 Q34 2 28 2 L14 2 Z" fill="${lt(coat, 0.5)}" />`;
-    o += `<path d="M40 4 Q48 2 52 8" stroke="${dk(coat, 0.3)}" stroke-width="2" fill="none" />`; // tail
-    o += `<path d="M14 -2 L22 -12 L28 -12 L26 -2 Z" fill="${silk}" /><circle cx="20" cy="-15" r="3" fill="${silk}" /><path d="M24 -12 L28 -12 L26 -2 L24 -2 Z" fill="${lt(silk, 0.4)}" />`;
-    return o + '</g>';
-  };
-  s += horse(150, 176, '#d42a48', 0.9) + horse(200, 182, '#f2d541') + horse(236, 172, '#3de8d8', 0.85) + horse(282, 186, '#b48cff', 1.05);
-  s += `<path d="M310 196 Q360 192 420 198" stroke="#c9b48a" stroke-width="6" fill="none" opacity="0.08" />`; // kicked-up dust
-  // Camera drones filming the race (owner, 2026-10-29): little quadcopters pacing the horses, each
-  // with its lens on them in a faint cone, rotors blurred, a red recording light.
-  const camDrone = (dx, dy, ax, ay, sc = 1) => {
-    let o = `<path d="M${dx} ${dy + 2 * sc} L${ax - 14} ${ay} L${ax + 14} ${ay} Z" fill="#f7efc8" opacity="0.05" />`;
-    o += `<g transform="translate(${dx} ${dy}) scale(${sc})">`;
-    for (const rx of [-8, 8]) o += `<ellipse cx="${rx}" cy="-3" rx="5.5" ry="1.2" fill="#c9d3e0" opacity="0.18" /><rect x="${rx - 0.5}" y="-3" width="1" height="2.4" fill="#3a3f4a" />`;
-    o += `<rect x="-8" y="-1" width="16" height="1.4" fill="#3a3f4a" /><path d="M-4 -1.6 L4 -1.6 L5 2 L-5 2 Z" fill="#23262e" /><path d="M2 -1.6 L4 -1.6 L5 2 L3 2 Z" fill="${lt('#23262e', 0.5)}" />`;
-    o += `<circle cx="0" cy="3.4" r="1.6" fill="#14171d" /><circle cx="0.4" cy="3.4" r="0.6" fill="#3de8d8" />`;
-    o += `<circle cx="-3" cy="-0.2" r="2.6" fill="#ff3d5f" opacity="0.3" /><circle cx="-3" cy="-0.2" r="0.8" fill="#ff3d5f" />`; // recording
-    o += `<circle cx="-8" cy="-3" r="1.6" fill="#3de8d8" opacity="0.35" /><circle cx="8" cy="-3" r="1.6" fill="#3de8d8" opacity="0.35" />`; // rotor tips
-    return o + '</g>';
-  };
-  s += camDrone(186, 146, 176, 186, 1.8) + camDrone(266, 134, 252, 180, 1.6) + camDrone(340, 152, 304, 196, 2) + camDrone(600, 120, 560, 206, 1.2) + camDrone(118, 92, 100, 140, 1.1);
-  // The Old Stand on the left: an iron roof on slim columns, pennants, rows of people under it.
-  s += rect(0, 118, 236, 42, '#1d1a1a');
-  for (let row = 0; row < 4; row++) for (let hx = 6 + (row % 2) * 4; hx < 226; hx += 8) s += `<circle cx="${hx}" cy="${128 + row * 8}" r="2.6" fill="${dk(['#3a2e2a', '#2a2f38', '#3a3240'][(hx + row) % 3], 0.2)}" /><path d="M${hx + 1} ${125.5 + row * 8} A2.6 2.6 0 0 1 ${hx + 1} ${130.5 + row * 8} Z" fill="${lt('#3a2e2a', 0.5)}" />`;
-  s += rect(0, 156, 236, 4, '#2b2622') + rect(0, 156, 236, 1, lt('#2b2622', 0.5));
-  s += poly([[-4, 106], [240, 114], [240, 120], [-4, 114]], '#3a3330') + poly([[-4, 106], [240, 114], [240, 116], [-4, 108]], lt('#3a3330', 0.5));
-  for (const cx2 of [20, 80, 140, 200]) s += rect(cx2, 118, 2.4, 42, '#3a3330') + rect(cx2 + 1.6, 118, 0.8, 42, lt('#3a3330', 0.5));
-  for (const px of [30, 90, 150, 210]) s += `<path d="M${px} ${108 + px * 0.033} V${94 + px * 0.033}" stroke="#5a606c" stroke-width="0.8" /><path d="M${px} ${94 + px * 0.033} L${px + 10} ${98 + px * 0.033} L${px} ${102 + px * 0.033} Z" fill="${['#d42a48', '#f2d541', '#3de8d8', '#b48cff'][(px / 60) | 0]}" />`;
-  s += `<text x="118" y="152" class="da-stencil" style="fill:#e9e2cf" font-size="6" text-anchor="middle" opacity="0.6">THE OLD STAND · 1891</text>`;
-  // The rail crowd: punters at the rail, tickets in hand, paper slips in the air.
-  s += rect(0, RAIL + 8, W, H - RAIL - 8, '#141418');
-  for (let i = 0; i < 30; i++) { const fx = r() * W; s += figure(fx, RAIL + 34 + r() * 10, dk(['#3a2e2a', '#2a2f38', '#3a3240'][i % 3], 0.25), 26 + r() * 8); }
-  for (let i = 0; i < 26; i++) { const tx = r() * W; const ty = 100 + r() * 180; s += `<rect x="${f(tx)}" y="${f(ty)}" width="3.4" height="2.2" fill="#e9e2cf" opacity="${(0.4 + r() * 0.4).toFixed(2)}" transform="rotate(${Math.round(r() * 80 - 40)} ${f(tx)} ${f(ty)})" />`; }
-  s += person(520, RAIL + 70, '#232733');
-  basinCache = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights, horses on the turn, the Old Stand and the odds board, towers all round the bowl, one of your crew at the rail">${s}</svg>`;
-  return basinCache;
-}
+// --- The Basin · Racing Association floodlight orange: its own module since the atmosphere pass (2026-12-02) -------
+export { basinScene } from './basinArt.js';
 
 /** The picture for a district, or null if it hasn't been drawn yet. */
 const SCENES = { docks: docksScene, oldTown: oldTownScene, nightMarket: nightMarketScene, heights: heightsScene, basin: basinScene };
