@@ -7,6 +7,18 @@ The owner asked to bring the Basin's picture in line with Glass Heights after it
 - `compare.png`: Glass Heights now, the Basin now, the Basin mockup.
 - `basin-race-night.png`: the mockup at 1440 wide. `basin-race-night-390.png`: at phone width (3x).
 
+## Round 4 (owner, same day): more neon
+
+Amber stays the main light; pink, cyan and violet come in as accents, as in the owner's reference.
+- Above the course: a rooftop billboard with a horse drawn in one pink tube ("RACE NIGHT 好運"), and 金龍酒家
+  (a restaurant) in a horizontal sign over the stand's roof.
+- The Old Stand: a pink tube under the roof's fascia, a cyan line on the boxes' rail, the pediment and clock traced in
+  amber, 馬場 down the stair tower.
+- The hoarding is a run of lit LED panels, each its own colour, mirrored in the wet infield.
+- The track: neon lane lines on the going, distance markers on the inside rail (400, 300, 200), FINISH 終點 painted
+  at the post, and the signs' colours streaking down the wet.
+- The crowd: neon-rimmed umbrellas and glow sticks among the tickets and phones.
+
 ## Round 3 (owner's notes, same day): scale
 
 - The betting hall read as a train next to the stand: gone.

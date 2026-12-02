@@ -114,6 +114,14 @@ export function basinScene() {
     [...txt].forEach((ch, i) => { s += neon(x + 5, y + 11 + i * 10, ch, c, 8.5); });
     s += rect(x + 10, y + 3, 4, 0.8, '#1a1416') + rect(x + 10, y + sh - 4, 4, 0.8, '#1a1416');
   }
+  { // a restaurant's horizontal sign over the stand's roof, and a rooftop billboard: a horse drawn in one pink tube
+    s += `<ellipse cx="104" cy="100" rx="44" ry="14" fill="${spill(RED)}" />` + rect(72, 92, 64, 15, '#0c0a0c') + `<rect x="72.5" y="92.5" width="63" height="14" fill="none" stroke="${SODIUM}" stroke-width="0.7" ${bloom} />` + neon(104, 103.5, '金龍酒家', RED, 10);
+    const bx = 548; const by = 84;
+    s += `<path d="M${bx + 10} ${by + 40}V${by + 52}M${bx + 60} ${by + 40}V${by + 52}M${bx + 10} ${by + 46}L${bx + 60} ${by + 52}" stroke="#1d1714" stroke-width="1" />`;
+    s += `<ellipse cx="${bx + 35}" cy="${by + 20}" rx="60" ry="30" fill="${spill(PINK)}" />` + rect(bx, by, 70, 40, '#0b080c') + `<rect x="${bx + 0.5}" y="${by + 0.5}" width="69" height="39" fill="none" stroke="${CYAN}" stroke-width="0.6" opacity="0.8" ${glow} />`;
+    s += `<g transform="translate(${bx + 8} ${by + 32}) scale(0.74)"><path d="${HORSE.a}" fill="none" stroke="${PINK}" stroke-width="2.4" opacity="0.35" /><path d="${HORSE.a}" fill="none" stroke="${mix(PINK, '#ffffff', 0.4)}" stroke-width="0.9" ${glow} /></g>`;
+    s += stencil(bx + 56, by + 15, 'RACE', CYAN, 6.4, 'middle', glow) + stencil(bx + 56, by + 23, 'NIGHT', CYAN, 6.4, 'middle', glow) + neon(bx + 56, by + 34, '好運', LIGHT, 7);
+  }
 
   // --- the floodlight masts: lattice, a bank of lamps, a wide cone down through the rain -----------
   let cones = ''; let masts = '';
@@ -163,6 +171,13 @@ export function basinScene() {
     // a stair tower at the open end
     s += rect(x1, roof - 2, 16, FAR - roof + 2, '#221a16') + rect(x1 + 14.6, roof - 2, 1.4, FAR - roof + 2, lt('#221a16', 0.5)); for (let y = roof + 8; y < FAR - 6; y += 12) s += rect(x1 + 5, y, 6, 5, '#ffd9a0', 'opacity="0.35"');
   }
+  { // the Old Stand's neon, added in the 2040s and never taken down
+    const x0 = 6; const x1 = 392; const roof = 136; const deck = 184; const mx = 200;
+    s += rect(x0, roof + 6.4, x1 - x0, 0.9, PINK, `opacity="0.85" ${bloom}`) + rect(x0, roof + 7, x1 - x0, 8, PINK, `opacity="0.07" ${haze}`);
+    s += rect(x0, deck - 2.6, x1 - x0, 0.7, CYAN, `opacity="0.8" ${bloom}`);
+    s += `<path d="M${mx - 40} ${roof - 6}L${mx} ${roof - 26}L${mx + 40} ${roof - 6}" stroke="${LIGHT}" stroke-width="0.8" fill="none" ${bloom} /><circle cx="${mx}" cy="${roof - 13}" r="5.6" fill="none" stroke="${LIGHT}" stroke-width="0.6" ${glow} />`;
+    s += `<ellipse cx="${x1 + 8}" cy="${roof + 30}" rx="14" ry="26" fill="${spill(CYAN)}" />` + rect(x1 + 3, roof + 10, 10, 38, '#0c0a0c') + `<rect x="${x1 + 3.5}" y="${roof + 10.5}" width="9" height="37" fill="none" stroke="${CYAN}" stroke-width="0.7" ${bloom} />` + neon(x1 + 8, roof + 23, '馬', CYAN, 8.5) + neon(x1 + 8, roof + 35, '場', CYAN, 8.5) + neon(x1 + 8, roof + 46, '·', CYAN, 6);
+  }
   { // the odds board on its own lattice frame, back across the course
     const bx = 530; const by = 150; const bw = 104; const bh = 44;
     s += `<ellipse cx="${bx + bw / 2}" cy="${by + bh / 2}" rx="80" ry="40" fill="${spill(PINK)}" />`;
@@ -174,8 +189,11 @@ export function basinScene() {
     s += neon(bx + bw / 2, by - 5, '燈籠馬場', PINK, 11);
   }
   // the hoarding and the far rail
-  s += rect(0, FAR - 10, W, 10, '#120e0c') + rect(0, FAR - 10, W, 0.6, lt('#120e0c', 0.5));
-  for (const [hx, txt, c] of [[90, 'LANTERN BAY RACING ASSOCIATION', '#f2e8d2'], [290, '燈籠馬場 · 1891', LIGHT], [470, 'TOTE · WIN · PLACE · QUINELLA', '#f2e8d2'], [640, 'HANG YUEN SYSTEMS', WHITE]]) s += stencil(hx, FAR - 3.4, txt, c, 4, 'middle', 'opacity="0.6"');
+  // the hoarding: a run of lit LED panels, each its own colour, bright text, a hot line along the top
+  s += rect(0, FAR - 10, W, 10, '#0c0a0b');
+  for (const [hx, hw, txt, c] of [[0, 180, 'LANTERN BAY RACING ASSOCIATION', LIGHT], [182, 120, '燈籠馬場 · 1891', PINK], [304, 150, 'TOTE · WIN · PLACE · QUINELLA', CYAN], [456, 130, '金龍酒家 · 夜宵', RED], [588, 132, 'HANG YUEN SYSTEMS', VIOLET]]) {
+    s += rect(hx, FAR - 9.4, hw, 8.8, c, 'opacity="0.2"') + rect(hx, FAR - 9.6, hw, 0.6, c, `opacity="0.85" ${bloom}`) + stencil(hx + hw / 2, FAR - 3.2, txt, mix(c, '#ffffff', 0.45), 4.4, 'middle', glow);
+  }
   s += rect(0, FAR, W, 1.2, '#f2e8d2', 'opacity="0.7"');
   const upEnd = s.length;
 
@@ -195,6 +213,10 @@ export function basinScene() {
   s += rect(0, INNER - 6, W, 2, '#f2e8d2') + rect(0, INNER - 6, W, 0.6, '#ffffff', 'opacity="0.6"');
   { let posts = ''; for (let px = 4; px < W; px += 16) posts += rect(px, INNER - 6, 1.2, 7, '#d8ceb6'); s += posts; }
   s += rect(0, INNER + 0.4, W, 0.8, CYAN, `opacity="0.75" ${bloom}`) + rect(0, INNER + 2, W, 3, CYAN, `opacity="0.12" ${soft}`);
+  for (const [y, c, o] of [[281, CYAN, 0.5], [299.5, VIOLET, 0.3], [313, PINK, 0.55]]) s += rect(0, y, W, 0.6, c, `opacity="${o}" ${bloom}`);
+  for (const [sx, c] of [[96, LIGHT], [200, PINK], [404, CYAN], [582, PINK], [660, VIOLET], [300, SODIUM]]) s += rect(sx - 5, INNER + 3, 10, NEAR - INNER - 6, c, `opacity="0.2" ${haze}`) + rect(sx - 0.8, INNER + 4, 1.6, NEAR - INNER - 10, c, `opacity="0.32" ${soft}`);
+  for (const [dx, d] of [[124, '400'], [306, '300'], [470, '200']]) s += rect(dx - 6, INNER - 15, 12, 6, '#0b0a0c') + `<rect x="${dx - 6}" y="${INNER - 15}" width="12" height="6" fill="none" stroke="${CYAN}" stroke-width="0.5" ${glow} />` + stencil(dx, INNER - 10.6, d, mix(CYAN, '#ffffff', 0.4), 4, 'middle', glow) + rect(dx - 0.4, INNER - 9, 0.8, 4, '#d8ceb6');
+  s += `<text x="566" y="316" fill="${mix(PINK, '#ffffff', 0.3)}" font-size="9" text-anchor="middle" letter-spacing="1" style="font-family: Rajdhani, 'Arial Narrow', sans-serif; font-weight: 700" transform="skewX(-28) translate(160 0)" opacity="0.75" ${glow}>FINISH 終點</text>`;
   // the winning post and its photo-finish line across the going
   { const wx = 586; s += poly([[wx, INNER - 4], [wx + 3, INNER - 4], [wx - 9, NEAR], [wx - 12, NEAR]], WHITE, `opacity="0.2" ${soft}`) + `<path d="M${wx + 1.5} ${INNER - 4}L${wx - 10.5} ${NEAR}" stroke="${PINK}" stroke-width="0.8" opacity="0.8" ${bloom} />`;
     s += rect(wx, INNER - 26, 2, 22, '#e9e2cf') + rect(wx + 1.4, INNER - 26, 0.6, 22, lt('#e9e2cf', 0.5)) + `<circle cx="${wx + 1}" cy="${INNER - 28}" r="3.8" fill="#d42a48" /><circle cx="${wx + 1}" cy="${INNER - 28}" r="3.8" fill="none" stroke="#e9e2cf" stroke-width="0.7" />` + rect(wx - 3.4, INNER - 20, 2.8, 2.8, '#14100e') + `<circle cx="${wx - 2}" cy="${INNER - 18.6}" r="0.6" fill="${RED}" ${bloom} />`; }
@@ -241,6 +263,8 @@ export function basinScene() {
     hair: '<path d="M-7 -50Q-10 -38 -6 -33H4Q7 -40 6.5 -48Z" />', // long hair down the back
     hood: '<path d="M-8.5 -44Q-10 -58 0 -58.5Q10 -58 8.5 -44Z" />',
     turn: '<path d="M6 -51.5L10 -48.5L6 -46.5Z" />', // turned to say something to a neighbour
+    umbrella: '<path d="M2 -42V-64" stroke="#070607" stroke-width="2" />',
+    stick: '<path d="M7 -39L15 -66Q17 -70 20 -67L13 -37Z" />',
     kid: '<circle cx="0" cy="-76" r="4.6" /><path d="M-6 -71H6L7 -56H-7Z" /><path d="M5 -70L11 -86L14 -84L8 -68Z" /><path d="M-5 -70L-11 -86L-14 -84L-8 -68Z" />', // a child on the shoulders
   };
   const fig = (x, y, k, pose = 'plain', wide = 1, body = '#070607', rim = LIGHT, ro = 0.55) => {
@@ -249,10 +273,12 @@ export function basinScene() {
     // the light only on the crown and the right shoulder; arms stay dark against the course
     let o = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k * wide)} ${f(k)})"><g fill="${rim}" opacity="${ro}">${top}</g><g fill="${body}" transform="translate(-1.6 1.4)">${sh}</g>`;
     if (pose === 'ticket') o += '<rect x="14" y="-76" width="9" height="6" fill="#f2e8d2" transform="rotate(-18 18 -73)" />';
+    if (pose === 'umbrella') { const u = pick([CYAN, PINK, VIOLET, LIGHT]); o += `<path d="M-26 -62Q2 -90 30 -62Z" fill="#0d0b0d" /><path d="M-26 -62Q2 -90 30 -62" fill="none" stroke="${u}" stroke-width="2.2" ${bloom} />`; }
+    if (pose === 'stick') { const u = pick([CYAN, PINK, '#5dff9b', VIOLET]); o += `<path d="M17 -68L22 -84" stroke="${u}" stroke-width="3" stroke-linecap="round" ${bloom} />`; }
     if (pose === 'phone') o += `<rect x="8.5" y="-72" width="8" height="12" rx="1" fill="#cfe8ff" opacity="0.85" ${glow} /><path d="M10 -63L12 -66L14 -64L15.5 -66" stroke="#2a3a44" stroke-width="0.8" fill="none" />`;
     return o + '</g>';
   };
-  const posePick = (cheery) => { const q = r(); if (q < 0.1 * cheery) return 'cheer'; if (q < 0.22 * cheery) return 'ticket'; return pick(['plain', 'plain', 'plain', 'cap', 'hair', 'hair', 'hood', 'turn', 'turn', 'phone', 'head', 'kid']); };
+  const posePick = (cheery) => { const q = r(); if (q < 0.1 * cheery) return 'cheer'; if (q < 0.22 * cheery) return 'ticket'; return pick(['umbrella', 'stick', 'plain', 'plain', 'cap', 'hair', 'hair', 'hood', 'turn', 'turn', 'phone', 'head', 'kid']); };
   { // rows of the terrace from the back down to us; each row one size. The middle stays low so the race shows.
     const rows = [
       { y: H - 34, k: 0.33, from: [[-8, 56], [668, W + 8]] },
