@@ -9,6 +9,12 @@ redraws the pictures.
 
 - `compare.png`: Glass Heights now, the Night Market now, the mockup. `nightmarket-night.png` at 1440 wide, `-390` at phone width.
 
+## Round 2 (owner, same day): the cook on the ground
+
+- "Why is this guy so high, is he standing on a pedestal": the cook was a torso floating over the burner. He now
+  stands on the lane beside the wok, legs and all, in an apron, at the same scale as everyone else.
+  `daipaidong-closeup.png`.
+
 ## Round 1
 
 - Kept from the old picture: Silver Fan violet from the right; the three holo-ads (新, 夢, 福) hanging in the air, now
