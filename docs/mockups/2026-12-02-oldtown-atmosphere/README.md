@@ -9,6 +9,24 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 5 (owner, same day): people that read as people; more cyberpunk, a busy lane
+
+- "Auntie Fung doesn't really look like a person and the silhouettes of the other shop keepers aren't great either. Make
+  the whole vibe a bit more cyberpunky with neon lights scattered around, some stalls, some cyberpunk vehicles moving in
+  the street to make it bustling, drones flying around".
+- **People:** one `human()` drawing for everyone at the shopfronts, 36 px tall: a head with a lit cheek and hair, a neck,
+  sloped shoulders, arms and hands, a coat with its lit edge, legs. Auntie Fung (grey bun, apron, arms folded at her
+  counter), the two in the ice café, the corner store's clerk and the two stallholders all use it.
+- **Neon:** LED strips along balcony rails (pink, cyan, violet), a hologram off the mahjong block (a pink koi, 雲吞麵,
+  24H · 夜宵, scanlines, its projector beam), a pink tube under the tea shop's awning.
+- **Stalls on the lane:** fishballs (魚蛋, pink) and roast meat (燒味, cyan), each with a tarp roof edged in neon, bulbs,
+  bowls, steam and a stallholder.
+- **Traffic:** two hover bikes with riders, light trails and headlight beams (cyan one way, pink the other), a delivery
+  pod gliding on its glow with a face on its screen.
+- **Drones:** a delivery drone carrying a parcel, a police drone sweeping a cyan scan down the lane, small ones blinking
+  between the blocks.
+- Cost (`bench.mjs`): **Old Town mockup 256 ms, Glass Heights 208 ms** (1.23x, inside the 1.3x aim).
+
 ## Round 4 (owner, same day): Auntie Fung drawn like the neighbour
 
 - "This guy looks the best out of those NPCs. The shop keeper looks awful and lanky": Auntie Fung is now drawn the way the
