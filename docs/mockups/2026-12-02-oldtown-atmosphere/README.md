@@ -9,6 +9,13 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 6 (owner, same day): shopkeepers to the shops' scale
+
+- "Shopkeepers a lot better but quite big in the shop; scale them relative to the shop and people around them". A shop's
+  opening is about 2.6 m and 40 px, so a person standing inside it is about 25 px: Auntie Fung at 0.72 of the lane's
+  36 px, the café's two and the corner store's clerk at 0.66-0.7, the stallholders (out on the lane, behind a counter
+  about 0.9 m high) at 0.9.
+
 ## Round 5 (owner, same day): people that read as people; more cyberpunk, a busy lane
 
 - "Auntie Fung doesn't really look like a person and the silhouettes of the other shop keepers aren't great either. Make
