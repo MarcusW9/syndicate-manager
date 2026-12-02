@@ -63,6 +63,13 @@ export function rollsOf(events) {
   events.forEach((e, i) => {
     if (e.kind === 'battle') {
       for (const l of e.lines ?? []) {
+        // Judgement in a fight (2026-12-02): a shot that would have missed, read in time and turned on another enemy; it swung when the new
+        // shot landed (the next attack line). Only the re-aims that fired are seen: one that was not read leaves no line.
+        if (l.reaim) {
+          const next = (e.lines ?? []).slice(e.lines.indexOf(l) + 1).find((q) => q.rule === 'attack' && q.actor?.id === l.actor?.id && q.die != null);
+          out.push({ stat: 'judgement', op: l.actor?.id, p: l.reaim.chance, success: true, swung: !!next?.success, costly: false, where: 'fight' });
+          continue;
+        }
         const stat = fightStatOf(l);
         if (!stat || l.die == null || !STATS.includes(stat)) continue; // the hall's turret has no runner behind it; enemy shots no roll
         if (l.kind === 'guard' && l.stat) { // engine 1: the guard's roll, turned round

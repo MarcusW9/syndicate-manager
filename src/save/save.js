@@ -1231,6 +1231,12 @@ function migrate(state) {
     }
     state.version = 97;
   }
+  if (state.version === 97) {
+    // v98: a read of a name remembers the scout's Judgement (2026-12-02; core/reads.js raisedRead, core/dossier.js scoutErrorAt: a sharp
+    // scout's read errs less). A read made before it was made by nobody in particular: Judgement 0, the error as it was.
+    for (const read of Object.values(state.rivals?.scouted ?? {})) if (read && typeof read === 'object') read.judgement ??= 0;
+    state.version = 98;
+  }
   repairCrewsOut(state);
   return state;
 }

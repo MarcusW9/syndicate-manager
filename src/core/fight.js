@@ -40,11 +40,12 @@ import { patchBonus, counted } from './gear.js';
 import { specialLook, layoutFight, enemyUnit } from './fightmap.js';
 import { d20, makeRng, hash } from './rng.js';
 import { copier } from './copy.js';
+import { JUDGE, byTable } from '../data/jobStats.js';
 
 export { FIGHT };
 
 // The stats a fight reads (the four physical and weapon stats since 2026-12-01, the stat line's slice 2): `combat` is Shooting, `cool` Nerve.
-const FIGHT_STATS = ['combat', 'cool', 'medical', 'tech', 'closeCombat', 'strength', 'agility', 'speed'];
+const FIGHT_STATS = ['combat', 'cool', 'medical', 'tech', 'closeCombat', 'strength', 'agility', 'speed', 'judgement'];
 const COVERS = ['open', 'half', 'full'];
 const better = (c) => COVERS[Math.min(2, COVERS.indexOf(c) + 1)];
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -1104,6 +1105,10 @@ export function playRound(b, rng) {
   // flagged `burst` so the stage draws the run of them as the move's look; a bounce on someone already gone is skipped: the overwatch may have got there), or
   // 'counter' (the Counter move: a close strike on the shooter, flagged `counter`; the stage's own look, 2026-12-01, the Ability Lab's "Step in and swing"). A close attack (a close weapon, or a counter) rolls Close combat with the close
   // extras (closeBonus), ignores the target's cover, and hits with its close hit (2026-12-01).
+  // The other enemy a runner re-aims at (Judgement): the easiest shot left (least cover, then the most hurt, then the lowest number); a close
+  // fighter only within the group they are among. null when there is none.
+  const reaimTarget = (r, e, close) => [...enemiesUp(b)].filter((q) => q.n !== e.n && (!close || (q.group ?? 0) === (e.group ?? 0)))
+    .sort((p, q) => (close ? 0 : COVERS.indexOf(p.cover) - COVERS.indexOf(q.cover)) || p.hp - q.hp || p.n - q.n)[0] ?? null;
   const strike = (r, n, named, mode = null) => {
     const e = b.enemies.find((x) => x.n === n);
     const close = mode === 'counter' || (!!r.melee && mode !== 'bounce');
@@ -1113,6 +1118,16 @@ export function playRound(b, rng) {
     const value = sv(r, close ? 'closeCombat' : 'combat') + (close ? r.closeRoll ?? 0 : 0) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0);
     const x = roll(value + Math.min(FIGHT.missBonusCap, (r.misses ?? 0) * FIGHT.missBonus), attackDiff(b.diff) + FIGHT.attackStep + (close ? 0 : FIGHT.cover[e.cover]), r.strong);
     r.misses = x.ok ? 0 : (r.misses ?? 0) + 1;
+    if (!x.ok && !mode && !named.reaimed) {
+      // Judgement (2026-12-02): a plain attack that would miss may be read in time; the runner turns to another enemy and rolls at that one,
+      // at its own odds (data/jobStats.js JUDGE.reaim). The new shot is the attack: the miss never happens.
+      const alt = reaimTarget(r, e, close);
+      const chance = alt ? byTable(JUDGE.reaim, sv(r, 'judgement')) : 0;
+      if (chance > 0 && rng() < chance) {
+        say('attack', 'attackReaim', { who: r.handle, enemy: E(e.n), other: E(alt.n) }, { ...named, ...flag, enemy: e.n, success: null, damage: 0, reaim: { to: alt.n, chance }, stat: 'judgement' });
+        return strike(r, alt.n, { ...named, reaimed: true }, null);
+      }
+    }
     if (!x.ok) { say('attack', k('attackMiss'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, enemy: e.n, success: false, damage: 0, roll: rollOf(x) }); return; }
     const pz = pierce(e, r.ap);
     const base = mode === 'counter' ? (r.closeHit ?? FIGHT.hit) + bodyHp(sv(r, 'agility')) : r.hit ?? FIGHT.hit;

@@ -156,7 +156,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       adv(mv.lead, cut);
       if (mv.wave) { push({ do: 'wave', id: l.actor, targets, dur: ms(mv.wave * cut) }); adv(mv.wave, cut); }
     }
-    if (rule === 'attack' && l.key !== 'attackGone' && l.guard != null) {
+    if (rule === 'attack' && l.key !== 'attackGone' && l.key !== 'attackReaim' && l.guard != null) { // a re-aim (Judgement) is a thought, not a shot
       const sp = l.burst ? special : null;
       // Ricochet and slash: each attack from where the last landed. Ping: every bolt from the star.
       const from = sp ? (sp.look === 'ping' ? sp.star : sp.from) : l.actor;
@@ -318,7 +318,7 @@ const preview = () => (typeof window !== 'undefined' ? window.__stagePreview ?? 
 /** A copy of a round's cue with its attacks flagged as one runner's special move (the preview's forced flag; tests do the same). */
 export function forceSpecial(cue, look) {
   const c = structuredClone(cue);
-  const hits = (c.lines ?? []).filter((l) => (l.rule ?? l.kind) === 'attack' && l.key !== 'attackGone' && l.guard != null);
+  const hits = (c.lines ?? []).filter((l) => (l.rule ?? l.kind) === 'attack' && l.key !== 'attackGone' && l.key !== 'attackReaim' && l.guard != null);
   if (hits.length < 2) return cue;
   const star = hits[0].actor;
   hits.forEach((l) => { l.burst = true; l.actor = star; });

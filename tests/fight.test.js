@@ -14,6 +14,7 @@ import { pickSite } from '../src/data/sites.js';
 import { FIGHT, ENEMIES, ENEMY_HIT, SITE_ENEMIES, COUNT_BY_THREAT, FIGHT_JOBS, FIGHTS, OPPOSITION } from '../src/data/fights.js';
 import { DILEMMAS } from '../src/data/dilemmas.js';
 import { FIGHT_TEXT } from '../src/data/fightText.js';
+import { JUDGE } from '../src/data/jobStats.js';
 import { lineText } from '../src/core/fighttext.js';
 import { STARTING_CREW } from '../src/data/operatives.js';
 
@@ -1134,4 +1135,35 @@ test('a miss lines up the next shot: +missBonus per miss in a row, capped, reset
   assert.ok(lined.res.lines.some((l) => l.key === 'attackHit' || l.key === 'attackOut' || l.key === 'attackCrack'), 'the same roll lands after a streak');
   assert.equal(lined.r.misses, 0, 'a hit resets the streak');
   assert.ok(FIGHT.missBonusCap >= FIGHT.missBonus, 'the cap is at least one step');
+});
+
+// --- Judgement in a fight (2026-12-02) ---------------------------------------------------------------
+
+test('Judgement: a plain attack that would miss may be read in time; the runner turns on another enemy and rolls at its own odds', () => {
+  const seq = (xs) => { let i = 0; return () => (i < xs.length ? xs[i++] : 0.5); };
+  const setUp = (judgement) => {
+    const b = fixture('holdExtract', [ids.jax, ids.stitch], { set: { jax: { combat: 3, judgement } } });
+    b.enemies = [foe(1, 'hired', { cover: 'full' }), foe(2, 'hired', { cover: 'open' })];
+    draw(b, []);
+    F.setOrder(b, 'jax', { duty: 'attack', target: 1, fallback: null });
+    F.setOrder(b, 'mei', { duty: 'hold', target: null, fallback: null });
+    return b;
+  };
+  // The first d20 a 1 (a miss); the read (0 < its chance); the new shot's d20 a 20.
+  const sharp = F.playRound(setUp(16), seq([0, 0, 0.999]));
+  const reaim = sharp.lines.find((l) => l.key === 'attackReaim');
+  assert.ok(reaim, 'the miss was read');
+  assert.deepEqual(reaim.reaim, { to: 2, chance: JUDGE.reaim[0][1] }, 'at Judgement 16, the top chance; the easiest other shot (open)');
+  const next = sharp.lines[sharp.lines.indexOf(reaim) + 1];
+  assert.equal(next.enemy, 2, 'the attack is on the other enemy');
+  assert.equal(next.success, true);
+  assert.ok(!sharp.lines.some((l) => l.key === 'attackMiss' && l.actor === 'jax'), 'the miss never happens');
+  // A poor judge never re-aims.
+  const poor = F.playRound(setUp(1), seq([0, 0, 0.999]));
+  assert.ok(!poor.lines.some((l) => l.key === 'attackReaim'));
+  assert.ok(poor.lines.some((l) => l.key === 'attackMiss' && l.actor === 'jax'));
+  // One re-aim a shot: the new shot missing is a plain miss.
+  const twice = F.playRound(setUp(20), seq([0, 0, 0, 0]));
+  assert.equal(twice.lines.filter((l) => l.key === 'attackReaim').length, 1);
+  assert.ok(twice.lines.some((l) => l.key === 'attackMiss' && l.actor === 'jax' && l.enemy === 2));
 });

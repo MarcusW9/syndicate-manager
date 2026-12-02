@@ -15,6 +15,18 @@ The stat line's slice 3 (owner's calls: `drafts/PROPOSAL-stats.md` section 12; n
 
 A downed runner who is not stabilised, carried or out of the fight bleeds only on committed (or when pushed on by hand), and never while a medic stands in the fight (the aura). From `FIGHT.bleedGrace` (2) rounds after going down they die with `FIGHT.bleedChance` (10%) each round (`playRound`). On a hack's way out (`holdHack`, stage 1), which has no deadline, the numbers are `FIGHT.wayOutBleed` instead: from the third round, at 5% (owner, "tune the committed death rates on the hack jobs"; `docs/sims/hack-deaths-2026-12-01.md`). Nearly every committed hack death came there before.
 
+## Judgement re-aims a shot (2026-12-02)
+
+Owner: "judgement should lead them to preroll a hit, and if it misses they would choose another one ... occasionally"; the new shot at its own
+full odds ("the whole point of judgement is they're making a better judgement call"). In `strike` (`core/fight.js playRound`), a runner's
+**plain attack** (not a Ricochet bounce or a Counter) that would miss may be read in time: with the chance `JUDGE.reaim` gives their Judgement
+(`data/jobStats.js`: 5% from 6, 10% from 10, 15% from 13, 25% from 16), and only when another enemy is up (a close fighter: in the same group),
+they turn on the easiest other shot (`reaimTarget`: least cover, then the most hurt, then the lowest number) and roll at that one instead. The
+miss never happens; the new shot's own miss is a plain miss (one re-aim a shot). The line `attackReaim` (`reaim: { to, chance }`, carried by
+`runfight.js feedLine`) is a thought, not a shot: the stage draws no fire for it. Judgement is in `FIGHT_STATS`; a fight saved without it reads 0
+(no re-aim). One rng draw a missed plain attack when a re-aim is possible, so the fights' rolls after it move; previews and the planning odds
+play the same rule.
+
 ## Close combat and the physical stats (2026-12-01, save v95)
 
 The stat line's slice 2 (owner's calls: `drafts/PROPOSAL-stats.md` section 11). Engine 2 reads four of the new stats (`FIGHT_STATS` in `core/fight.js`: Close combat, Strength, Agility, Speed, beside Shooting, Nerve, Medical and Hacking); the numbers are `FIGHT.dodge` and `FIGHT.close` in `data/fights.js`.

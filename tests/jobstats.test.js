@@ -30,31 +30,32 @@ function runAt(queue, { seed = 1, ids = null, set = () => {} } = {}) {
   return s;
 }
 
-test('Teamwork: the best Teamwork beside the roller lends +1 from 10 and +2 from 15, says who, and never on side work', () => {
+test('Teamwork: the roller and the best Teamwork beside them work as a pair; their Teamwork together gives +1 from 12 and +2 from 20, never on side work', () => {
   const [a, b, c] = createNewGame({ seed: 1 }).crew;
   for (const o of [a, b, c]) { o.stats.stealth = 5; o.stats.teamwork = 1; o.condition.fatigue = 0; o.condition.injury = 'healthy'; }
   a.stats.stealth = 15; // the roller
   const lent = () => crewRoll([a, b, c], 'stealth', { recommended: 3 });
   const plain = lent().value;
-  b.stats.teamwork = 9;
-  assert.equal(lent().value, plain, 'under 10: no hand yet');
-  assert.equal(lent().helper, null);
-  assert.equal(lent().mate.id, b.id, 'but they are the one beside the roller (they practise)');
   b.stats.teamwork = 10;
-  assert.equal(lent().value, plain + 1);
-  assert.ok(lent().notes.includes(`${b.handle} lends a hand +1`));
+  assert.equal(lent().value, plain, 'a pair of 11: no boost yet');
+  assert.equal(lent().helper, null);
+  assert.equal(lent().mate.id, b.id, 'but they are the one beside the roller (both practise)');
+  a.stats.teamwork = 2;
+  assert.equal(lent().value, plain + 1, "the roller's own Teamwork counts: 2 + 10");
+  assert.ok(lent().notes.includes(`teamwork with ${b.handle} +1`));
   assert.equal(lent().helper.id, b.id);
-  c.stats.teamwork = 15;
-  assert.equal(lent().value, plain + 2, 'the best Teamwork lends, once');
+  c.stats.teamwork = 18;
+  assert.equal(lent().value, plain + 2, 'the best Teamwork beside them is the pair: 2 + 18');
   assert.equal(lent().helper.id, c.id);
-  a.stats.teamwork = 20;
-  assert.equal(lent().value, plain + 2, 'the roller does not help themselves');
-  assert.equal(crewRoll([a, b, c], 'stealth', { recommended: 3, job: { side: true } }).value, plain, 'side work: no hand lent');
-  assert.equal(crewRoll([a], 'stealth', { recommended: 1 }).helper, null);
-  assert.deepEqual(TEAMWORK.lend.map(([min, n]) => [min, n]), [[15, 2], [10, 1], [0, 0]]);
+  a.stats.teamwork = 1; c.stats.teamwork = 1; b.stats.teamwork = 1;
+  a.stats.teamwork = 18;
+  assert.equal(lent().value, plain + 1, 'a team player with a poor partner: 18 + 1, +1 only');
+  assert.equal(crewRoll([a, b, c], 'stealth', { recommended: 3, job: { side: true } }).value, plain, 'side work: no boost');
+  assert.equal(crewRoll([a], 'stealth', { recommended: 1 }).helper, null, 'alone: no pair');
+  assert.deepEqual(TEAMWORK.lend.map(([min, n]) => [min, n]), [[20, 2], [12, 1], [0, 0]]);
 });
 
-test('Teamwork grows in the crewmate beside the roller on a crisis roll', () => {
+test('Teamwork grows in both of the pair on a crisis roll', () => {
   const q = [{ type: 'crisis', id: 'twist_more_guards' }, { type: 'beat', index: 0 }];
   let s = runAt(q, { ids: ['teo', 'mei'], set: (g) => {
     const [teo, mei] = ['teo', 'mei'].map((id) => g.crew.find((o) => o.id === id));
@@ -64,6 +65,8 @@ test('Teamwork grows in the crewmate beside the roller on a crisis roll', () => 
   s = M.chooseOption(s, 'adapt');
   const mei = s.crew.find((o) => o.id === 'mei');
   assert.ok((mei.progress?.teamwork ?? 0) > 0 || mei.stats.teamwork > 15, 'the helper learned Teamwork');
+  const teo = s.crew.find((o) => o.id === 'teo');
+  assert.ok((teo.progress?.teamwork ?? 0) > 0 || teo.stats.teamwork > 1, 'so did the roller');
 });
 
 test('Demolitions: a charge choice needs charges on someone inside; each throw puts the alarm up a step, and the job draws one heat more, once', () => {

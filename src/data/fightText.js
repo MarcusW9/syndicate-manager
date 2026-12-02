@@ -119,6 +119,8 @@ export const FIGHT_TEXT = {
   'attackOut': '{who} puts {enemy} out of the fight.',
   'attackMiss': '{who} fires, but {enemy} stays clear.',
   'attackGone': '{who} finds the target already down.',
+  // Judgement re-aims (2026-12-02; Claude's draft, the owner's to rewrite): a shot that would have missed, read in time.
+  'attackReaim': "{who} sees the shot on {enemy} won't land and turns on {other}.",
   // Close combat (2026-12-01, the stat line's slice 2): Claude's drafts, the owner's to rewrite (drafts/writing-tasks.md).
   'closeIn': '{who} closes in on {enemy}.',
   // The chair (slice 3, 2026-12-01; Claude's draft): the chair leader moves a runner to cover a shot nobody answered.

@@ -22,6 +22,7 @@ import { crewLead } from './lead.js';
 import { rankForHalls } from './tong.js';
 import { isSelling } from './houses.js';
 import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark } from './reads.js';
+import { JUDGE, byTable } from '../data/jobStats.js';
 import { bookGrade } from './book.js';
 import { TONG_RANKS } from '../data/tong.js';
 import { NAMES } from '../config/names.js';
@@ -82,10 +83,15 @@ function statsFor(card, career, rng, seed) {
   return stats;
 }
 
-/** How wrong the read of this name's ceiling is, by how many trips have been made. */
+/**
+ * How wrong the read of this name's ceiling is, by how many trips have been made and how sharp the scout who made the last good one was
+ * (Judgement, 2026-12-02; data/jobStats.js JUDGE.scout: each step it gives takes 1 off the error's size).
+ */
 export function scoutErrorAt(state, card, level) {
   const full = rollScoutError(hashRng(state.seed, 'scout-error', card.id));
-  return level >= RIVALS.scoutMax ? 0 : level === 2 ? clamp(full, -1, 1) : full;
+  const err = level >= RIVALS.scoutMax ? 0 : level === 2 ? clamp(full, -1, 1) : full;
+  const sharp = byTable(JUDGE.scout, readOf(state, card)?.judgement ?? 0);
+  return Math.sign(err) * Math.max(0, Math.abs(err) - sharp) || 0; // never -0
 }
 /** The level of our read of a name in effect today, 0 to 3 (it falls with time and with change: core/reads.js). */
 export const scoutLevel = (state, card) => levelInEffect(state, card);
@@ -123,7 +129,7 @@ function applyScout(state, card, op) {
   const ok = roll + (op.stats.social ?? 0) >= 10 + 6; // SIDE_DIFFICULTY (core/sidetasks.js)
   const r = state.rivals;
   r.scouted = { ...(r.scouted ?? {}) };
-  if (ok) r.scouted[card.id] = raisedRead(state, card);
+  if (ok) r.scouted[card.id] = raisedRead(state, card, op);
   r.lastScout = { cardId: card.id, ok, day: state.day };
   return ok;
 }
