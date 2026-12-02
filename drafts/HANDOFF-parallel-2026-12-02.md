@@ -36,13 +36,16 @@ Use the `add-lore` skill: one or two sentences in `WORLD.md`'s "Weapons and dron
 Market workshops wiring light channels into old training rods, the Cloud Stair's lay students). Confirm the wording with the owner first, as the
 skill says.
 
-## 4. Rifles fighting inside (WAIT for the owner's yes)
+## 4. Rifles fighting inside (owner: yes, 2026-12-02)
 
 Today a rifle only matters on overwatch; carried by a runner inside, it does nothing in a fight (`core/battle.js weaponOf`: a weapon with no
-fight `damage` means a street piece). Proposed to the owner (2026-12-02, not decided): a rifle carried inside fights as a heavy gun, damage 5
-(as its overwatch shot), rolled on Marksmanship, −2 to hit inside (clumsy at close quarters). Ask the owner before building. If yes:
-`data/gear.js` rifle `damage` and an `indoorPenalty`, `core/battle.js weaponOf` (a rifle below a sidearm in the order: a carried sidearm still
-comes first), `core/fight.js runnerOf`/`strike` for the stat and the penalty, shown in the planning odds (they share the rules), a test, the
-docs (`docs/BATTLES.md`, `CODEMAP.md`), the design log, the changelog, screenshots.
+fight `damage` means a street piece). The owner agreed: a rifle carried inside fights as a heavy gun, damage 5 (as its overwatch shot), rolled
+on Marksmanship, **−2 to hit at close range**. Close range (Claude's definition, given to the owner with the yes):
+1. the fight is in a closed zone (`data/incidents.js ZONES`, `open: false`: the target room, the place overwatch cannot see either); or
+2. the enemy shot at is in close with the shooter (the runner is among that enemy's group, `r.close === e.group`, the state close combat uses).
+Anywhere else (the way in, the open inside, the way out) it hits at full odds. Build: `data/gear.js` rifle `damage` and the penalty's size,
+`core/battle.js weaponOf` (a rifle below a sidearm in the order: a carried sidearm still comes first), `core/fight.js` (the fight needs the
+zone's `open`; `runnerOf`/`strike` for the stat and the penalty), shown in the planning odds (they share the rules), a test, the docs
+(`docs/BATTLES.md`, `CODEMAP.md`), the design log, the changelog, screenshots.
 
 When done: `npm test`, push your branch, and tell the owner what is ready to merge.
