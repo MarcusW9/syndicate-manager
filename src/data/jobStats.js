@@ -4,8 +4,8 @@
 
 // Teamwork: the best-Teamwork crewmate beside the roller lends a hand on a job roll (core/crew.js CREW_RULES 'teamwork'), not on side work.
 // A table [[min, n], ...]: the first row whose min their Teamwork reaches gives n (highest first). The crewmate with the best Teamwork beside
-// the roller learns Teamwork on every crisis roll: `grows` when they lent a hand, `practice` when they are not good enough to yet (half that
-// on an incident), so a crew grows into it. `incidents`: whether the hand is lent on incident rolls too (the planner's incident read shares
+// the roller learns Teamwork on every crisis roll: `grows` when they lent a hand, `practice` when they are not good enough to yet (never on
+// an incident: nobody learns by watching one, owner 2026-10-27), so a crew grows into it. `incidents`: whether the hand is lent on incident rolls too (the planner's incident read shares
 // the rule through core/incidents.js handlerFor). First values +1 at 8 and +2 at 14 lifted Joss's careful strategy 12% at week 52: starting
 // crews often have an 8 (Teamwork starts at Nerve and Social's average less 2). At 10 with no practice nobody ever reached it; practice at 2
 // a roll reached it fast (+21%); at 0.5 the whole slice is +5% over 60 seasons (docs/sims/job-stats-2026-12-01.md).

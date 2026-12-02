@@ -489,7 +489,7 @@ export function runIncident(prev) {
   am.log.push({ kind: 'incident', text: event.text });
   am.log.push({ kind: success ? 'good' : 'bad', text: event.report });
   grow(state, am, op, h.stat, XP.incident);
-  if (h.roll.mate) grow(state, am, h.roll.mate, 'teamwork', (h.roll.helper ? TEAMWORK.grows : TEAMWORK.practice) / 2); // the crewmate beside them (slice 4): half a crisis's
+  // Teamwork is not learned on an incident (owner, 2026-10-27: nobody learns by watching an incident), though the hand is lent (slice 4).
   am.report = [...(am.report ?? []), event.report];
   // The tech approach's cost: every tech roll loads the hacker's implants.
   const load = APPROACHES[am.approach]?.neural ?? 0;
