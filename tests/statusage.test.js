@@ -58,3 +58,18 @@ test('engine-2 fight lines (feedLine: `rule`, no `stat`) read back as the stat t
   assert.ok(r.slice(0, 5).every((x) => !x.costly), 'a missed attack or overwatch is not a cost on its own');
   assert.equal(r[0].op, 'a');
 });
+
+test('a hand lent and a Judgement roll read as Teamwork and Judgement, with whether they swung the outcome', () => {
+  const r = rollsOf([
+    { kind: 'roll', stat: 'stealth', actor: { id: 'a' }, value: 10, need: 20, die: 10, success: true, hand: { id: 'b', handle: 'b', lend: 1 } }, // 20 >= 20, 19 without
+    { kind: 'roll', stat: 'stealth', actor: { id: 'a' }, value: 10, need: 15, die: 12, success: true, hand: { id: 'b', handle: 'b', lend: 2 } }, // passes anyway
+    { kind: 'roll', stat: 'combat', actor: { id: 'a' }, value: 5, need: 24, die: 3, success: false, outcomeCost: {}, injury: { id: 'a' }, judgement: { die: 18, value: 7, need: 24, success: true } },
+  ]);
+  const tw = r.filter((x) => x.stat === 'teamwork');
+  assert.deepEqual(tw.map((x) => [x.op, x.swung]), [['b', true], ['b', false]]);
+  assert.equal(tw[0].p, chanceOf(9, 20), 'the chance without the hand');
+  const jd = r.find((x) => x.stat === 'judgement');
+  assert.equal(jd.op, 'a');
+  assert.equal(jd.swung, true);
+  assert.equal(jd.p, chanceOf(7, 24));
+});

@@ -79,6 +79,8 @@ export const ABORT_REP = 3;
 const rollDifficulty = (am, choice) => choice.difficulty + (am.threatDelta ?? 0) + (am.alert ?? 0) - (forewarned(am) ? AWARE.ease : 0);
 /** A twist the crew saw coming (Awareness, the stat line's slice 4; set in advance): every roll on it is AWARE.ease easier. */
 const forewarned = (am) => { const step = currentStep(am); return !!(step?.twist && am.spotted?.id === step.id && am.spotted.at === am.step); };
+/** The hand lent on a roll, for the record (the stat count reads it: scripts/lib/stat-usage.mjs): { hand: { id, handle, lend } } or {}. */
+const handOf = (roll) => (roll?.helper ? { hand: { id: roll.helper.id, handle: roll.helper.handle, lend: roll.lend } } : {});
 /** Who can throw breaching charges (data/gear.js charges; slice 4): anyone inside carrying them, not critical. */
 const chargeCarriers = (crew) => crew.filter((o) => o.condition.injury !== 'critical' && carried(o).some((i) => i.type === 'charges'));
 
@@ -382,7 +384,7 @@ function spotTwist(state, am, step) {
     am.spotted = { id: step.id, at: am.step, by: r.op.id };
     am.log.push({ kind: 'note', text: spotted });
   }
-  return { stat: 'awareness', actor: { id: r.op.id, handle: r.op.handle }, value: r.value, notes: r.notes, die, need, success, spotted };
+  return { stat: 'awareness', actor: { id: r.op.id, handle: r.op.handle }, value: r.value, notes: r.notes, die, need, success, spotted, ...handOf(r) };
 }
 
 // --- zones and incidents -------------------------------------------------------
@@ -481,7 +483,7 @@ export function runIncident(prev) {
   const event = {
     kind: 'roll', incident: id, zone: step.zone, crisis: `incident:${id}`, choiceId: null, situations: [...(inc.situations ?? [])],
     text: fill(inc.text, state, voice), choice: fill(success ? inc.hOk : inc.hBad, state, voice),
-    stat: h.stat, actor: { id: op.id, handle: op.handle }, value: h.roll.value, notes, die, need, success,
+    stat: h.stat, actor: { id: op.id, handle: op.handle }, value: h.roll.value, notes, die, need, success, ...handOf(h.roll),
     choiceCost: {}, outcomeCost: success ? {} : { heat: inc.fail.heat ?? 0, payCut: inc.fail.payCut ?? 0 }, injury: null,
     report: fill(success ? inc.ok : inc.bad, state, voice),
     why: `Best placed: ${op.handle} (${statLabel(h.stat).toLowerCase()} ${h.roll.value}).`,
@@ -878,9 +880,10 @@ export function chooseOption(prev, choiceId) {
   const event = {
     kind: EXIT_KINDS.has(choice.kind) ? 'exit' : choice.sure ? 'sure' : 'roll',
     crisis: crisis.id, choiceId: choice.id, situations: [...(crisis.situations ?? [])], twist: !!step.twist, text: fill(crisis.text, state, am), choice: fill(choice.label, state, voice),
-    why: am.nextWhy ?? null, choiceCost: { ...(choice.cost ?? {}) }, report: reportLine(state, voice, choice, true),
+    why: am.nextWhy ?? null, ...(am.nextLead ? { lead: am.nextLead } : {}), choiceCost: { ...(choice.cost ?? {}) }, report: reportLine(state, voice, choice, true),
   };
   delete am.nextWhy;
+  delete am.nextLead;
 
   if (EXIT_KINDS.has(choice.kind)) {
     am.log.push({ kind: 'good', text: fill(choice.success, state, am) });
@@ -908,7 +911,7 @@ export function chooseOption(prev, choiceId) {
     spendSecondWind(state, roller.op);
   }
   Object.assign(event, {
-    stat: choice.stat, difficulty: choice.difficulty, actor: { id: roller.op.id, handle: roller.op.handle }, value: roller.value, notes: roller.notes,
+    stat: choice.stat, difficulty: choice.difficulty, actor: { id: roller.op.id, handle: roller.op.handle }, value: roller.value, notes: roller.notes, ...handOf(roller),
     die, need, success, outcomeCost: { ...((success ? choice.successCost : choice.failureCost) ?? {}) }, injury: null,
     ...(steadied ? { steadied, saved: `missed by ${need - (die + roller.value)}, ${steadied} steadies it` } : {}),
     report: reportLine(state, voice, choice, success),
@@ -966,6 +969,7 @@ export function chooseOption(prev, choiceId) {
     let hurts = choice.failureInjury ?? 'none';
     if (JUDGE.soften && softerInjury(hurts) && (am.judged ?? 0) < JUDGE.perJob) {
       const j = judgementHolds(state.seed, am.jobId, am.step, roller.op, 10 + JUDGE.bar);
+      event.judgement = { die: j.die, value: j.value, need: j.need, success: j.success }; // every attempt, for the stat count
       if (j.success) {
         am.judged = (am.judged ?? 0) + 1;
         hurts = softerInjury(hurts);
@@ -1037,7 +1041,7 @@ export function resolveCritical(prev, option) {
     const die = d20(nextRng(state));
     const stabilised = die + r.value >= 10 + STABILISE_DIFFICULTY;
     record(am, { kind: 'critical', action: 'stabilise', patient: op.handle, actor: { id: medic.id, handle: medic.handle }, stat: 'medical',
-      value: r.value, notes: r.notes, die, need: 10 + STABILISE_DIFFICULTY, success: stabilised, why: takeWhy(am),
+      value: r.value, notes: r.notes, die, need: 10 + STABILISE_DIFFICULTY, success: stabilised, why: takeWhy(am), ...handOf(r),
       report: stabilised ? `${medic.handle} stabilised ${op.handle}.` : `${medic.handle} couldn't stop ${op.handle}'s bleeding.` });
     grow(state, am, medic, 'medical', XP.roll);
     if (stabilised) {
