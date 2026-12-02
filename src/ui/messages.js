@@ -277,7 +277,7 @@ function reportPages(people) {
 
 /** Joss's opener and what the run came down to (core/report.js). Headings with nothing behind them are left out. */
 /** The spoils card at the top of a job's report (2026-11-24): its loot line's item when it is Verified or better. */
-const SPOILS_FROM = (TIERS.verified?.step ?? 1);
+const SPOILS_FROM = 0; // every dropped piece gets the card and the reel (2026-12-02; it was Verified and up)
 function reportSpoils(m) {
   const line = (m.timeline?.outcome ?? []).find((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM);
   return line ? spoilsCard({ esc }, state, line) : '';

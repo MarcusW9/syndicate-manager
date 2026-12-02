@@ -442,6 +442,19 @@ export function renderGearSheet(ui, state, op, slot) {
 }
 
 /**
+ * The loot reel (2026-12-02, owner: "a lotto sort of rolling in"): while a report plays on its first open, a strip of the five tiers
+ * spins and slows onto the one the job already dropped, then the piece shows. Display only: the drop was rolled in core/loot.js and
+ * nothing here rolls. Hidden (CSS) when the report is not playing, and under reduced motion. Rarer tiers spin longer (--rt).
+ */
+const reelStyle = (item) => { const stop = Math.max(0, Object.keys(TIERS).indexOf(item.tier ?? BASE_TIER)); return `--stop:${stop}; --rt:${(0.9 + stop * 0.45).toFixed(2)}s`; };
+function spoilsReel() {
+  const keys = Object.keys(TIERS);
+  const cell = (k) => `<i class="spoils__cell spoils__cell--${TIERS[k].colour}">${TIERS[k].name}</i>`;
+  const track = [...keys, ...keys, ...keys].map(cell).join('');
+  return `<div class="spoils__reel" aria-hidden="true"><span class="spoils__track">${track}</span></div>`;
+}
+
+/**
  * The report's spoils card (owner, 2026-11-24, drafts/PROPOSAL-rewards-visibility.md A1): a dropped piece Verified or
  * better, large, with what it does, its perks, and Give to (the runner it helps most, core/loot.js bestTaker) or the
  * stash. Once given, it says who has it. line: the report's loot line ({ uid, tier }). Empty when the item is gone.
@@ -456,8 +469,9 @@ export function spoilsCard(ui, state, line) {
   const best = inStash ? bestTaker(state, item) : null;
   const art = gearArt(item, { width: 160 });
   return `
-    <section class="spoils spoils--${colour}" aria-label="Spoils">
+    <section class="spoils spoils--${colour}" aria-label="Spoils" style="${reelStyle(item)}">
       <p class="spoils__kicker">Spoils ${tierTag(item)}</p>
+      ${spoilsReel()}
       <div class="spoils__body">
         ${art ? `<span class="spoils__art ${tierFrame(item)}" aria-hidden="true">${art}</span>` : `<span class="spoils__icon" aria-hidden="true">${glyphFor(item)}</span>`}
         <div class="spoils__text"><strong class="spoils__name">${esc(itemTitle(item))}</strong>
@@ -485,7 +499,7 @@ export function newGearLine(ui, state) {
   return `
     <div class="newgear newgear--${(TIERS[item.tier] ?? TIERS[BASE_TIER]).colour}" role="status">
       ${thumb(item)}
-      <p class="newgear__text"><strong>New in the stash:</strong> ${esc(itemTitle(item))}${esc(more)}.${best ? ` <span class="muted">Best for ${esc(best.op.handle)}, ${esc(best.text)}.</span>` : ''}</p>
+      <p class="newgear__text"><strong>New loot:</strong> ${esc(itemTitle(item))}${esc(more)}.<span class="newgear__sub">Not equipped yet${best ? ` · best for ${esc(best.op.handle)}, ${esc(best.text)}` : ''}</span></p>
       <div class="newgear__go">
         ${best ? `<button class="btn" data-action="stash-give" data-id="${esc(`${item.uid}|${best.op.id}`)}">Give to ${esc(best.op.handle)}</button>` : ''}
         <button class="btn btn--ghost" data-action="open-armoury" data-tab="stash">Armoury</button>

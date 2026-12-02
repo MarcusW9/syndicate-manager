@@ -86,7 +86,7 @@ export const PARTNER = {
       'Last day for {jobs}. Worth a look, not a reason to rush into the wrong work.',
     ],
     'lead-last': [
-      '{name}, the {role}, is only available until today ends. Worth a look if we have room.',
+      '{name} ({role}) leaves when today ends. Room for them?',
       'Last chance to sign {name} ({role}) today. Let\'s see whether they\'d fit here.',
     ],
     'crew-out': [
