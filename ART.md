@@ -25,7 +25,7 @@ A street terminal in a wet neon city, after Cyberpunk 2077's interface and Citiz
 
 ## Scenes: atmosphere over flat planes (since 2026-11-29)
 
-Scene pictures (Glass Heights and the Basin on their district pages and in Today's feed, the great halls on City › Tongs; the other districts next) keep flat planes and hard light underneath and add atmosphere on top. Code: `ui/heightsArt.js`, `ui/basinArt.js`, `ui/greatHallArt.js`. All are 2:1: 720 × 360, the Basin drawn on 720 × 360 and framed on a 600 × 300 view.
+Scene pictures (Glass Heights, the Basin, the Docks, Old Town and the Night Market on their district pages and in Today's feed, the great halls on City › Tongs) keep flat planes and hard light underneath and add atmosphere on top. Code: `ui/heightsArt.js`, `ui/basinArt.js`, `ui/docksArt.js`, `ui/oldTownArt.js`, `ui/nightMarketArt.js`, `ui/greatHallArt.js`. All are 2:1: 720 × 360, the Basin drawn on 720 × 360 and framed on a 600 × 300 view, Old Town and the Night Market drawn in 720 × 360 coordinates and framed on 1000 × 500 from (-150, -170).
 
 - **Warm against cold.** The low sky glows with the city's own warm haze; the glass and neon stay in the scene's cold light. Clouds with lit undersides, a few light pillars rising only from real crowns, faint searchlights, traffic with tail-light streaks in the distance.
 - **Depth in rows.** Four rows of distant city as dark silhouettes with glowing haze between them (domes, arches, shards and spires among the flat roofs), then a middle row, then the front row. Each row further back is paler and closer to the haze.
@@ -38,7 +38,15 @@ Scene pictures (Glass Heights and the Basin on their district pages and in Today
 - **Mirror the lights, not the city.** Wet ground reflects the bright things (lamps, signs, panels) as strips fading down under one mask. A blurred, flipped copy of the whole scene costs as much again as the scene.
 - **Crowds as tiles.** A stand full of heads is a repeating pattern, not a shape per head.
 - **No filter on a straight line.** A glow on a perfectly vertical or horizontal line has no area to draw in and erases the line; draw the glow as a wide faint stroke under a thin bright one.
+- **Polish, not a new layout** (the Docks, 2026-12-02). When the owner likes a flat picture's layout, keep every element where it is and redraw each one by these rules; a new composition is not the default.
+- **Machines in scale, in the gaps.** A working yard's robots (straddle carriers, driverless carriers, drones) are sized against the boxes they carry and stand in a gap in a row, not over other things. Each carries a beacon and a cyan sensor strip, and its lights go in the wet ground.
+- **No crossed marks on wet ground.** A lamp's reflection is one vertical streak; horizontal bars or pools across it read as a cross or a shadow.
+- **People read as people** (Old Town, 2026-12-02). One drawing for everyone at a scene's scale: a head with a lit cheek and hair, a neck, sloped shoulders, arms with hands, a coat lit down one edge, legs. Far away or in a window, one silhouette (head, neck and shoulders in a single curved shape), clipped to the glass. Never a ball on a hump.
+- **Scale to the room.** A person inside a shop is sized against its opening (about 2.6 m), smaller than one out on the lane; a counter or table in front of anyone cut off at the waist, never empty air under them.
+- **A higher, layered view for a crowded place.** When the ground looks sparse, raise the camera: a near roof's parapet along the bottom, the street a strip below, layers crossing above it (a tram on a viaduct, footbridges with people on them, drones in the sky).
+- **Count the filters.** Every glow or bloom filter costs; a picture with a hundred small lights draws them as radial gradients and batches repeated shapes (windows, passengers) into one path each.
 - **Cost.** Glass Heights takes about 1.2 s to draw on a phone at a sixth of desktop speed (the great hall about 0.2 s; the Basin about as long as Glass Heights, after its cost pass); all are cached strings. Baking the district pictures to images at build time is the planned fix (design log, 2026-11-29).
+- **Baked** (2026-12-02). The district pictures are drawn once at build time (`scripts/bake-art.mjs`, in CI and the deploy) and shown as WebP images, 860 and 1600 wide; the game falls back to the SVG when nothing was baked (dev, tests). Paint cost no longer limits detail on the district pictures; the string is still built at bake time, so keep a picture under a second there. The great halls are not baked yet.
 
 ---
 

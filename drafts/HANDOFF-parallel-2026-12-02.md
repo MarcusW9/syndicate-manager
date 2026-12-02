@@ -1,12 +1,10 @@
-# Handoff: work for a second session, beside the Leadership build (2026-12-02)
+# Handoff: the nunchaku in fights, its look and lore, and rifles fighting inside (2026-12-02)
 
-Read `CLAUDE.md` first. Start from branch `claude/gifted-thompson-d6kgjv` (not yet merged to `main`: it holds the stat line's slice 5, the
-Elders' Table, Teamwork as a pair, Judgement's re-aim and the nunchaku). Work on your own branch from it.
-
-**Another session is building Leadership at the same time** (born leaders among recruits and founders; a chance of +1 Leadership after a job
-led). Stay out of its files: `src/core/lead.js`, `src/data/leadership.js`, `src/core/recruits.js`, `src/core/state.js` (founders),
-`src/core/mission.js` (`finish`), `src/save/save.js` and `SAVE_VERSION`. Both sessions add rows at the top of `docs/design/2026-11.md`, entries at
-the top of the newest `docs/changelog/` file, and rows to `docs/screenshots/README.md`: expect to merge those by hand, keeping both.
+Read `CLAUDE.md` first. Start from `main` once the pull request from branch `claude/gifted-thompson-d6kgjv` is merged (it holds the stat line's
+slice 5, the Elders' Table, Teamwork as a pair, Judgement's re-aim, the nunchaku and born leaders); until then, branch from
+`claude/gifted-thompson-d6kgjv`. The Leadership build this was first written beside is finished (born leaders and stepping up), so no files are
+off-limits. New rows go at the top of `docs/design/2026-11.md`, entries at the top of the newest `docs/changelog/` file, rows at the top of
+`docs/screenshots/README.md`'s Versions table.
 
 Each task below is independent; do them in order.
 
@@ -49,3 +47,13 @@ zone's `open`; `runnerOf`/`strike` for the stat and the penalty), shown in the p
 (`docs/BATTLES.md`, `CODEMAP.md`), the design log, the changelog, screenshots.
 
 When done: `npm test`, push your branch, and tell the owner what is ready to merge.
+
+## The prompt to start the session
+
+Paste this into a new session on this repository:
+
+```
+Read CLAUDE.md, then drafts/HANDOFF-parallel-2026-12-02.md, and do its four tasks in order: measure the nunchaku in fights,
+mock up its fight look for me to pick (/mockup-ability), its lore line (add-lore, ask me first), then build rifles fighting
+inside as approved there. Ask me before any number change the measurements suggest. Run npm test before every push.
+```

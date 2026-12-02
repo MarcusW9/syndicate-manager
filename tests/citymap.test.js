@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cityMap, cityMapSvg, cityMapLabels, cityMapLegend, cityMapView, labelSub, FULL_VIEW, MAP_DISTRICTS } from '../src/ui/citymap.js';
-import { districtArt, docksScene } from '../src/ui/districtArt.js';
+import { districtArt, docksScene, bakedArt } from '../src/ui/districtArt.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const district = (key, over = {}) => ({ key, name: key, label: `${key} label`, locked: false, selected: false, turf: '#ff3d5f', jobs: 0, home: false, heat: 0, talk: false, crews: [], ...over });
@@ -96,13 +96,23 @@ test('without faces to draw, the map draws no tokens', () => {
   assert.doesNotMatch(svg, /cm-token__ring/);
 });
 
+test('a baked district picture is shown as an image, with the scene\'s description; without one, the SVG', () => {
+  const urls = { './art/baked/docks-860.webp': 'a/d860.webp', './art/baked/docks-1600.webp': 'a/d1600.webp' };
+  const img = bakedArt('docks', urls, { './art/baked/docks.json': { alt: 'The Docks at night' } });
+  assert.match(img, /^<img class="scene" src="a\/d860\.webp" srcset="a\/d860\.webp 860w, a\/d1600\.webp 1600w"/);
+  assert.match(img, /width="1600" height="800" alt="The Docks at night"/); // 2:1 reserved before it loads, described for screen readers
+  assert.equal(bakedArt('docks', { './art/baked/docks-860.webp': 'a.webp' }, {}), null, 'both widths or none');
+  assert.equal(bakedArt('docks'), null, 'outside Vite nothing is baked');
+  assert.match(districtArt('docks'), /^<svg /, 'so the SVG is drawn');
+});
+
 test('every open district has a picture, the same every time; locked ones have none', () => {
   assert.equal(districtArt('docks'), docksScene());
   assert.match(docksScene(), /AHX 409/);
   for (const k of ['docks', 'oldTown', 'nightMarket', 'heights', 'basin']) {
     const a = districtArt(k);
-    const view = { heights: /^<svg viewBox="0 0 720 360"/, basin: /^<svg viewBox="60 22 600 300"/ }[k] ?? /^<svg viewBox="0 0 720 300"/;
-    assert.match(a, view, k); // Glass Heights (2026-11-29) and the Basin (2026-12-02) are 2:1 since their atmosphere passes; the Basin is framed closer
+    const view = { heights: /^<svg viewBox="0 0 720 360"/, docks: /^<svg viewBox="0 0 720 360"/, oldTown: /^<svg viewBox="-150 -170 1000 500"/, nightMarket: /^<svg viewBox="-150 -170 1000 500"/, basin: /^<svg viewBox="60 22 600 300"/ }[k] ?? /^<svg viewBox="0 0 720 300"/;
+    assert.match(a, view, k); // Glass Heights (2026-11-29), the Basin, the Docks, Old Town and the Night Market (2026-12-02) are 2:1 since their atmosphere passes; the Basin is framed closer
     assert.match(a, /aria-label="[^"]+"/, `${k}: described for screen readers`);
     assert.equal(districtArt(k), a, `${k}: drawn the same each time`);
   }

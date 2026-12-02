@@ -2374,6 +2374,8 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .citylore { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
 .citylore__art { display: block; margin: 8px 0; }
 .citylore__art svg { display: block; width: 100%; height: auto; }
+/* a district picture, baked image or SVG (2026-12-02), always fits its box at 2:1 */
+img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: auto; }
 /* A City or Harbour tong's great hall on its page (ui/greatHallArt.js), cut corner like the skin's panels. */
 .greathall { max-width: 760px; margin: 10px 0 4px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
 .greathall svg { display: block; width: 100%; height: auto; }
