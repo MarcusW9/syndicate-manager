@@ -22,6 +22,12 @@ export const SPECIAL_LOOK_RULES = [
 ];
 export const SPECIAL_LOOK_DEFAULT = 'ricochet';
 
+// A close weapon's own blow (2026-12-02, the owner's pick in the Ability Lab: "Spin and flurry", docs/mockups/ability-lab/abilities/nunchaku.js).
+// By item type (data/gear.js): 'rods' whirls the rods once round the runner, then the lunge lands two quick cracks. Any tier above Standard
+// lights the rods in the tier's colour (the --tier-<colour> tokens), a light trail where they swing. A close weapon not listed here, and bare
+// hands, draw the plain close blow (a lunge and a knuckle burst). core/fightmap.js blowLook reads it as the runner enters a fight.
+export const CLOSE_WEAPON_LOOKS = { nunchaku: 'rods' };
+
 // The three choreographies (ms at Watch). title: the lineText key of the move's title over the map (its {who} is the
 // star). lead: the letterbox and title before the first attack. slow: how many times longer than an ordinary shot each
 // attack of the chain is drawn (the slow motion). gap: between two attacks. wave: ping only, the shockwave before the
