@@ -85,7 +85,7 @@ export function oldTownScene() {
   const blocks = [[0, 96], [118, 120], [230, 88], [336, 132], [478, 104], [586, 136]];
   const tops = [];
   for (let i = 0; i < blocks.length; i++) {
-    const [x, w] = blocks[i]; const top = 68 + r() * 40; tops.push(top);
+    const [x, w] = blocks[i]; const top = [-30, 18, -12, 40, -24, 6][i] + r() * 10; tops.push(top);
     const c = dk(['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c'][i], 0.35);
     s += rect(x, top, w, STREET - top, c) + rect(x, top, w, STREET - top, `url(#${p}-shade)`) + rect(x, top, w * 0.3, STREET - top, `url(#${p}-side)`);
     s += rect(x + w - 3, top, 3, STREET - top, lt(c, 0.45)) + rect(x, top, w, 2, lt(c, 0.3)) + rect(x - 1, top - 2, w + 2, 2, dk(c, 0.3));
@@ -120,14 +120,14 @@ export function oldTownScene() {
 
   // --- Block 9's rusted iron stairwell zigzagging up its right-hand side, a bulb on every other landing -----------
   { const sx = 700; const rust = '#6b3a24'; let o = '';
-    for (let y = 100, k = 0; y < STREET - 10; y += 22, k++) {
+    for (let y = 12, k = 0; y < STREET - 10; y += 22, k++) {
       const a = k % 2 ? sx - 26 : sx; const b = k % 2 ? sx : sx - 26;
       o += `<path d="M${a} ${y}L${b} ${y + 22}" stroke="${rust}" stroke-width="2.4" /><path d="M${a + 1} ${y}L${b + 1} ${y + 22}" stroke="${lt(rust, 0.5)}" stroke-width="0.7" />`;
       let tr = ''; for (let t = 0.15; t < 1; t += 0.17) tr += `M${f(a + (b - a) * t - 2)} ${f(y + 22 * t)}h4`; o += `<path d="${tr}" stroke="${rust}" stroke-width="0.8" />`;
       o += rect(Math.min(a, b) - 3, y + 21, 32, 2, rust) + rect(Math.min(a, b) - 3, y + 21, 32, 0.7, lt(rust, 0.5)) + `<path d="M${Math.min(a, b) - 3} ${y + 21}V${y + 13}H${Math.min(a, b) + 29}V${y + 21}" stroke="${dk(rust, 0.2)}" stroke-width="0.6" fill="none" />`;
       if (k % 2 === 0) o += `<ellipse cx="${Math.min(a, b) + 13}" cy="${y + 18}" rx="14" ry="9" fill="${spill(WARM)}" /><circle cx="${Math.min(a, b) + 13}" cy="${y + 15}" r="1" fill="#fff0c8" ${bloom} />`;
     }
-    o += `<path d="M676 96V${STREET}M704 96V${STREET}" stroke="${dk(rust, 0.2)}" stroke-width="1.2" />`;
+    o += `<path d="M676 8V${STREET}M704 8V${STREET}" stroke="${dk(rust, 0.2)}" stroke-width="1.2" />`;
     s += o; }
 
   // --- the neon down the facades: herbal tea, bone-setter, pawnshop, ice café, mahjong; Block 9's number --------
@@ -204,7 +204,7 @@ export function oldTownScene() {
     for (let i = 0; i < 5; i++) { const px = x + r() * 30 - 4; const py = y - 30 - r() * 50; s += `<rect x="${f(px)}" y="${f(py)}" width="3" height="2" fill="#c9a46a" opacity="0.55" transform="rotate(${Math.round(r() * 80 - 40)} ${f(px)} ${f(py)})" />`; } }
 
   // --- one of yours: back to us, hood up, the rifle across the back; sodium rim on the right, the fire on the left ---
-  { const x = 420; const y = STREET + 46; const coat = '#232733'; const skin = '#8a5a3c';
+  { const x = 420; const y = STREET + 40; const coat = '#232733'; const skin = '#8a5a3c'; const manAt = s.length;
     s += `<ellipse cx="${x + 2}" cy="${y + 1}" rx="16" ry="2.6" fill="#05070a" opacity="0.7" />` + rect(x - 9, y + 2, 20, 20, coat, `opacity="0.18" ${soft}`);
     s += poly([[x - 8, y], [x - 6, y - 26], [x - 1, y - 26], [x, y]], mix(dk(coat, 0.5), FIRE, 0.1)) + poly([[x + 1, y], [x + 2, y - 26], [x + 7, y - 26], [x + 9, y]], dk(coat, 0.35)) + poly([[x + 6, y], [x + 7, y - 26], [x + 7.6, y - 26], [x + 9, y]], lt(coat, 0.4));
     s += rect(x - 9, y - 2, 8, 2.4, '#101217') + rect(x + 1, y - 2, 9, 2.4, '#101217');
@@ -214,7 +214,8 @@ export function oldTownScene() {
     s += `<path d="M${x - 7} ${y - 60}Q${x - 9} ${y - 74} ${x} ${y - 75}Q${x + 9} ${y - 74} ${x + 8} ${y - 60}Z" fill="${dk(coat, 0.15)}" /><path d="M${x + 3} ${y - 74}Q${x + 9} ${y - 72} ${x + 8} ${y - 60}L${x + 5} ${y - 60}Q${x + 7} ${y - 70} ${x + 3} ${y - 74}Z" fill="${lt(coat, 0.6)}" /><path d="M${x - 7} ${y - 60}Q${x - 9} ${y - 72} ${x - 3} ${y - 74}L${x - 4} ${y - 70}Q${x - 6} ${y - 64} ${x - 5} ${y - 60}Z" fill="${mix(coat, FIRE, 0.35)}" />`;
     s += poly([[x + 12, y - 44], [x + 15, y - 30], [x + 13, y - 29], [x + 10, y - 42]], lt(skin, 0.4));
     s += `<path d="M${x - 12} ${y - 48}Q${x} ${y - 52} ${x + 12} ${y - 48}" stroke="#181a20" stroke-width="1.4" fill="none" />`;
-    s += `<path d="M${x - 14} ${y - 34}L${x + 16} ${y - 66}" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /><path d="M${x - 13} ${y - 35}L${x + 17} ${y - 67}" stroke="${lt('#2b3038', 0.5)}" stroke-width="0.8" />`; }
+    s += `<path d="M${x - 14} ${y - 34}L${x + 16} ${y - 66}" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /><path d="M${x - 13} ${y - 35}L${x + 17} ${y - 67}" stroke="${lt('#2b3038', 0.5)}" stroke-width="0.8" />`;
+    s = s.slice(0, manAt) + `<g transform="translate(${x} ${y}) scale(0.8) translate(${-x} ${-y})">` + s.slice(manAt) + '</g>'; }
 
   // --- mist, rain (bright near the fire and the shop), the grade, grain and a vignette ----------------------------
   s += fogBand(150, 90, 0.1);

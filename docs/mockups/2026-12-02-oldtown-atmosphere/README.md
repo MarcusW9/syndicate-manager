@@ -9,6 +9,12 @@ redraws the pictures; the Basin folder's `crop.mjs` and `bench.mjs` work on it.
 - `compare.png`: Glass Heights now, Old Town now, the Old Town mockup.
 - `oldtown-night.png`: the mockup at 1440 wide. `oldtown-night-390.png`: at phone width (3x).
 
+## Round 2 (owner, same day): a smaller man, taller blocks
+
+- "I think the man should be a little smaller in scale right and can the buildings be taller so some are cropped out
+  on the top": one of yours is a fifth smaller (scaled about the feet); the six street blocks now rise from above the
+  frame to just under it, so three run out of the top, and Block 9's stairwell climbs the whole height.
+
 ## Round 1
 
 - **Sky:** low cloud lit warm from below, Brass Anchor sodium from the right.
