@@ -621,6 +621,9 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 .statstrip__cell.is-on { border-color: var(--accent-2); box-shadow: inset 0 0 0 1px var(--accent-2); }
 .statexplain { margin-top: 6px; padding: 8px 10px; border-left: 2px solid var(--accent-2); background: #0d1016; font-size: 0.85rem; line-height: 1.4; pointer-events: auto; }
 .statexplain p { margin: 0; }
+/* Its close button (2026-12-01, owner: once open there was nothing to close it by): a 44px ✕ in the top corner, the text wrapping around it. */
+.statexplain__x { float: right; min-width: var(--tap); min-height: var(--tap); margin: -8px -10px 0 6px; padding: 0; border: 0; background: none; color: var(--accent-2); font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer; }
+.statexplain__x:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -4px; }
 .statexplain p + p { margin-top: 2px; }
 .statexplain strong { font-family: var(--display, inherit); letter-spacing: 0.06em; }
 .statexplain__up { color: #5fe0a5; font-weight: 700; }
@@ -1070,6 +1073,26 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
 .oslot__name { font: 700 0.62rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: center; }
 .otile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; min-height: 58px; padding: 6px 8px; text-align: left; border: 2px dashed #3a4254; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
 .otile__ic { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid #c9cfdb; color: #c9cfdb; }
+/* The Command strip (the stat line's slice 3, 2026-12-01; the owner's pick C of docs/mockups/2026-12-01-leader-slot/): two seats over the
+   inside team, who leads inside (yellow) and the chair (cyan), each with what they will do; empty, two short dashed rows. */
+.cmdstrip { display: grid; gap: 6px; margin: 0 0 8px; padding: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.22); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.cmdstrip .board__label { margin: 0; }
+.cmdseat { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line); background: rgba(14, 17, 22, 0.9); color: inherit; font: inherit; text-align: left; width: 100%; }
+.cmdseat.is-empty { border: 2px dashed #3a4254; background: transparent; cursor: pointer; }
+.cmdseat.is-empty:disabled { cursor: default; opacity: 0.7; }
+.cmdseat .face { width: 28px; height: 28px; flex: none; }
+.cmdseat__ic { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid #c9cfdb; color: #c9cfdb; font-size: 13px; }
+.cmdseat__txt { min-width: 0; }
+.cmdseat__txt b { display: block; font: 700 0.72rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--warn); }
+.cmdseat.is-chair .cmdseat__txt b { color: var(--accent-2); }
+.cmdseat.is-empty .cmdseat__txt b { color: #c9cfdb; }
+.cmdseat__txt small { display: block; color: var(--muted); font-size: 0.72rem; line-height: 1.3; }
+.cmdseat__btn { min-height: 36px; padding: 0 10px; border: 1px solid #4a5262; background: transparent; color: #c9cfdb; font: 700 0.72rem var(--display, inherit); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.cmdpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.cmdpick__btn { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px 4px 4px; border: 1px solid var(--line); background: rgba(14, 17, 22, 0.9); color: inherit; font: 600 0.85rem var(--display, inherit); cursor: pointer; }
+.cmdpick__btn small { display: block; color: var(--muted); font: 400 0.7rem system-ui, sans-serif; }
+.cmdpick__btn.is-on { border-color: var(--warn); color: var(--warn); }
+.cmdpick__btn .face { width: 28px; height: 28px; }
 .otile__ic svg { width: 14px; height: 14px; }
 .otile b { display: block; font: 700 0.68rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: #c9cfdb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .otile small { display: block; font-size: 0.68rem; line-height: 1.25; }
@@ -1667,7 +1690,9 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
   #app.is-onjob .watch.is-fighting .siteplan { height: min(48svh, 440px); }
 }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
-  #app.is-onjob { grid-template-columns: 1fr; }
+  /* :root so it outranks the slim icon rails further down (html.nav-slim #app, html.desk #app): with the rail folded, a job
+     sat in the 64px rail column (owner's screenshot, 2026-12-01: Take the call left a sliver on a black screen). */
+  :root #app.is-onjob { grid-template-columns: 1fr; }
   #app.is-onjob .main { grid-column: 1; }
   #app.is-onjob .main--wide { max-width: 1440px; }
   #app.is-onjob .siteplan { height: min(52svh, 480px); }

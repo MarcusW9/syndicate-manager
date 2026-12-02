@@ -192,7 +192,10 @@ export function autoStep(prev, { force = false } = {}) {
     const { id, why } = decide(s, orders);
     am.nextWhy = led ? `${am.lead.handle} made the call as lead. ${why}` : why;
     if (led) am.lead.calls -= 1;
-    return chooseOption(s, id);
+    const next = chooseOption(s, id);
+    // A hard call the inside leader took that held (slice 3): Judgement grows from these at the job's end (core/lead.js growLeaders).
+    if (led) { const ev = next.activeMission?.events?.at(-1); if (ev?.success && next.activeMission) next.activeMission.leadHeld = (next.activeMission.leadHeld ?? 0) + 1; }
+    return next;
   }
   return prev;
 }

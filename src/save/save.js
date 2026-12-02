@@ -1207,6 +1207,19 @@ function migrate(state) {
     }
     state.version = 95;
   }
+  if (state.version === 95) {
+    // v96: leaders (the stat line's slice 3; drafts/PROPOSAL-stats.md section 12; core/lead.js). A run carries `leaders` { inside, chair }
+    // (ids or null) and `steady` (near-misses the inside leader can still steady); an engine-2 fight carries `lead` (null: nobody leads). A run
+    // already out was started without leaders: it keeps the fame lead it had (`am.lead`, its calls taken as before), nobody steadies, and its
+    // fight has no leader. A runner's record may carry `led`, `ledHome`, `ledClean` (read with ?? 0).
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)]) {
+      if (!am) continue;
+      am.leaders ??= { inside: null, chair: null };
+      am.steady ??= 0;
+      if (am.battle?.engine === 2) am.battle.lead ??= null;
+    }
+    state.version = 96;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -2,6 +2,7 @@
 // Pure: both use the same rules the run does (core/incidents.js handlerFor and bestSave, the
 // shared crew rule), so the read on the board is the risk the crew actually meets.
 
+import { fightLeadOf, pickLeaders } from './lead.js';
 import { ZONE_POOLS, OFF_APPROACH } from '../data/incidents.js';
 import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave } from './incidents.js';
 import { overwatchKit, kitsFor } from './gear.js';
@@ -44,12 +45,12 @@ export function likelyIncidents(approach) {
  * would change (`missed`, the share that reaches the fight) and plays the fight only when asked (`fightOf`, once), so a
  * reader can bound the row's level first and play the fight only when the bound leaves the level open.
  */
-function coverRows(template, crew, approach, { threat = template.threat, overwatch = null, intel = null, wheels = null, jobId = null } = {}) {
+function coverRows(template, crew, approach, { threat = template.threat, overwatch = null, intel = null, wheels = null, jobId = null, leaders = null } = {}) {
   const am = { threat, alert: 0 };
   const kit = overwatch?.op ? overwatchKit(overwatch.op, overwatch.kit) : null;
   const ow = kit ? { kit: overwatch.kit, left: kit.uses } : null;
   // The five jobs' fights (engine 2) are read from these arguments: the coverage rows and the plan screen's fight block (ui/fightscreen.js) share them.
-  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), threat, site: template.district, opposition: template.opposition ?? null, job: template.id, crew, approach, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
+  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), threat, site: template.district, opposition: template.opposition ?? null, job: template.id, crew, approach, lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
   const rows = likelyIncidents(approach).map(({ id, zone, sometimes }) => {
     const inc = incidentById(id);
     const diff = incidentDifficulty(template, am, inc);
@@ -288,10 +289,12 @@ function readContext(state, job) {
 }
 
 /** A plan's two reads before any fight is played: the crises (assessJob) and the coverage rows (coverRows). */
-function planParts(ctx, { crew, approach, overwatch = null, kit = null, wheels = null }) {
+function planParts(ctx, { crew, approach, overwatch = null, kit = null, wheels = null, leader = null, chair = null }) {
   const read = assessJob(ctx.tpl, crew, approach, { watched: ctx.watched, intel: ctx.intel, wheels });
   const owKit = overwatch && (kitsFor(overwatch).includes(kit) ? kit : kitsFor(overwatch)[0]);
-  const cov = coverRows(ctx.tpl, crew, approach, { threat: ctx.tpl.threat, overwatch: owKit ? { op: overwatch, kit: owKit } : null, intel: ctx.intel, wheels, jobId: ctx.job.id });
+  // The leaders (slice 3): the inside leader must be inside; the chair is the overwatch runner on a cyberdeck.
+  const leaders = { inside: leader && crew.includes(leader) ? leader : null, chair: chair && chair === overwatch && owKit === 'deck' ? chair : null };
+  const cov = coverRows(ctx.tpl, crew, approach, { threat: ctx.tpl.threat, overwatch: owKit ? { op: overwatch, kit: owKit } : null, intel: ctx.intel, wheels, jobId: ctx.job.id, leaders: leaders.inside || leaders.chair ? leaders : null });
   return { read, rows: cov.rows, cov, crew, approach };
 }
 
@@ -377,7 +380,7 @@ export function leanPicks(state, job, approach, { shortlist = JOSS_SHORTLIST, ct
   const reads = new Map();
   const partsOf = (sq) => {
     const owKit = sq.overwatch && (kitsFor(sq.overwatch).includes(sq.kit) ? sq.kit : kitsFor(sq.overwatch)[0]);
-    const key = `${sq.crew.map((o) => o.id).join(',')}|${sq.overwatch?.id ?? ''}|${owKit || ''}|${sq.wheels?.id ?? ''}`;
+    const key = `${sq.crew.map((o) => o.id).join(',')}|${sq.overwatch?.id ?? ''}|${owKit || ''}|${sq.wheels?.id ?? ''}|${sq.leader?.id ?? ''}|${sq.chair?.id ?? ''}`;
     if (!reads.has(key)) reads.set(key, planParts(ctx, { ...sq, approach }));
     return reads.get(key);
   };
@@ -434,7 +437,12 @@ export function leanPicks(state, job, approach, { shortlist = JOSS_SHORTLIST, ct
     }
   }
   while (squad.crew.length > tpl.crewSize && rank({ ...squad, crew: squad.crew.slice(0, -1) }, accept + 1) <= accept) squad.crew = squad.crew.slice(0, -1);
-  return { crew: squad.crew.map((o) => o.id), overwatch: squad.overwatch?.id ?? null, kit: squad.kit, wheels: squad.wheels?.id ?? null, standby: null, level: RISK_ORDER[rank(squad)] };
+  // The leaders (slice 3): leading costs nothing, so Joss always names the best inside and the chair if overwatch has a deck (core/lead.js
+  // pickLeaders), after the search; the level read includes them, as the plan's will.
+  const owKit = squad.overwatch && (kitsFor(squad.overwatch).includes(squad.kit) ? squad.kit : kitsFor(squad.overwatch)[0]);
+  const lp = pickLeaders(free, squad.crew.map((o) => o.id), squad.overwatch ? { id: squad.overwatch.id, kit: owKit } : null);
+  const led = { ...squad, leader: byId(lp.inside), chair: byId(lp.chair) };
+  return { crew: squad.crew.map((o) => o.id), overwatch: squad.overwatch?.id ?? null, kit: squad.kit, wheels: squad.wheels?.id ?? null, standby: null, leader: lp.inside, chair: lp.chair, level: RISK_ORDER[rank(led)] };
 }
 
 /**

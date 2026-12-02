@@ -24,6 +24,7 @@ import { XP } from './development.js';
 import { noteInjury } from './earned.js';
 import { ALERT_MAX } from './incidents.js';
 import { overwatchOf } from './battle.js';
+import { fightLeadOf } from './lead.js';
 import { FIGHT, FIGHT_JOBS } from '../data/fights.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { lineText, nameList, chanceWord } from './fighttext.js';
@@ -103,6 +104,12 @@ export function fightStage(district, am, zone, crew) {
   return stageSpots(pickSite(district, am.jobId, am.templateId, null), zone, stageNeed(crew));
 }
 
+/**
+ * The run's leaders as the fight takes them (slice 3; core/lead.js): the inside leader if they are in this fight (with the Nerve they lend),
+ * and the chair (on overwatch, out of the fight) with the times it may re-order a runner and whether it reads the next move early. null: none.
+ */
+export const fightLead = (state, am, able) => fightLeadOf(am.leaders?.inside ? opById(state, am.leaders.inside) : null, am.leaders?.chair ? opById(state, am.leaders.chair) : null, able);
+
 /** An unsaved danger incident on one of the five jobs turns into an engine-2 fight (core/runbattle.js startBattle hands it here). */
 export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush = false } = {}) {
   // The van is the way out, not a random encounter: it only plays when this fight is the run's last (nothing but the
@@ -117,7 +124,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   const b = Fight.buildFight({
     type, diff: Fight.fightDiff(diff), threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null, job: tpl.id, crew: able, approach: am.approach,
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value } : null,
-    standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady',
+    standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
   }, rng);
   // A passed roll on a loud run's first guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.

@@ -1,7 +1,8 @@
 // A job in progress: the watch screen's frame, call-ins, the finale, the direct buzz.
 import { heistEffects } from '../core/heists.js';
 import { heistById } from '../data/heists.js';
-import { crewLead } from '../core/lead.js';
+import { callsFor } from '../core/lead.js';
+import { planLeaders } from './board.js';
 import { NAMES } from '../config/names.js';
 import { portrait } from './art.js';
 import { templateById } from '../core/jobs.js';
@@ -23,7 +24,9 @@ import { state, buzzLater, V } from './view.js';
 export function renderCallIns(t, days = t.days) {
   const orders = ORDERS[V.plan.orders] ? V.plan.orders : 'steady';
   const callIn = CALL_IN[V.plan.callIn] ? V.plan.callIn : 'risky';
-  const lead = crewLead(V.plan.crew.map((id) => state.crew.find((o) => o.id === id)));
+  // The inside leader takes hard calls before calling you in (slice 3: by Leadership, core/lead.js callsFor; the fame rule is retired).
+  const leadOp = state.crew.find((o) => o.id === planLeaders(V.plan, state.crew).inside);
+  const lead = leadOp && callsFor(leadOp) ? { handle: leadOp.handle, calls: callsFor(leadOp) } : null;
   const canSend = handsOffAllowed(t);
   const mode = canSend && V.plan.mode !== 'live' ? 'away' : 'live';
   const byDay = watchByDay(state, state.jobs.find((j) => j.id === V.plan.jobId));
@@ -36,7 +39,7 @@ export function renderCallIns(t, days = t.days) {
   if (!V.ordersOpen) {
     return `${head}
       <button class="orderline" data-action="toggle-orders" aria-expanded="false">${esc(summary)} <b>Change</b></button>
-      ${lead && callIn === 'risky' ? `<p class="lead small"><strong>${esc(lead.handle)} leads</strong> (${esc(lead.fame)}): they take one risky call themselves before calling you (never a twist or a pull-out: those are yours).</p>` : ''}`;
+      ${lead && callIn === 'risky' ? `<p class="lead small"><strong>${esc(lead.handle)} leads</strong>: they take ${lead.calls === 1 ? 'one risky call' : `${lead.calls} risky calls`} themselves before calling you (never a twist or a pull-out: those are yours).</p>` : ''}`;
   }
   return `${head}
       <div id="plan-orders">
@@ -50,7 +53,7 @@ export function renderCallIns(t, days = t.days) {
         ${Object.entries(CALL_IN).map(([k, c]) => `
           <button class="seg ${callIn === k ? 'is-on' : ''}" data-action="callin" data-id="${k}" aria-pressed="${callIn === k}"><strong>${esc(c.name)}</strong><span>${esc(c.desc)}</span></button>`).join('')}
       </div>
-      ${lead && callIn === 'risky' ? `<p class="lead small"><strong>${esc(lead.handle)} leads</strong> (${esc(lead.fame)}): they take one risky call themselves before calling you (never a twist or a pull-out: those are yours).</p>` : ''}
+      ${lead && callIn === 'risky' ? `<p class="lead small"><strong>${esc(lead.handle)} leads</strong>: they take ${lead.calls === 1 ? 'one risky call' : `${lead.calls} risky calls`} themselves before calling you (never a twist or a pull-out: those are yours).</p>` : ''}
       ${callIn === 'every' ? '' : `
       <h3 class="orders__h">When they decide themselves</h3>
       <p class="muted small">Their orders decide each call they don't bring to you. They never push on with a critical wound: at worst, they pull out.</p>

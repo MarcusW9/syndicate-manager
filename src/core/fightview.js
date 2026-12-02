@@ -145,7 +145,42 @@ export function roundView(b) {
     enemies, runners, ifNothing: pv?.ifNothing ?? [], overwatch: pv?.overwatch ?? null, doors: pv?.doors ?? null,
     threatLines: enemies.flatMap((e) => e.threats.map((t) => t.text)),
     vanLine: boarding(b) ? { leaves: b.goal.vanLeaves, round: b.round } : null,
+    lead: leadView(b),
+    // The cyberdeck on overwatch (slice 3): what it will try this round, from the same plan the round plays (fight.js deckPlan).
+    deckLine: pv?.overwatch?.act && b.overwatch ? lineText(`view.deck.${pv.overwatch.act}`, { who: b.overwatch.handle, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null,
   };
+}
+
+/**
+ * The leaders on the round screen (the stat line's slice 3): who leads inside and the Nerve they lend; the chair's state (re-orders left,
+ * the link cut this round, whom it moved); and what the chair sees coming: the arrivals already called, the next pressure arrival, the
+ * recipe's waves, and (Awareness 14+, `chair.peek`) the first enemy's next card when its deck has not run out. Lines only; null without a lead.
+ */
+export function leadView(b) {
+  const L = b.lead;
+  if (!L) return null;
+  const lines = [];
+  const ins = L.inside && b.runners.find((r) => r.id === L.inside);
+  if (ins) lines.push(lineText(F.standing(b).some((r) => r.id === ins.id) ? 'view.lead.inside' : 'view.lead.insideDown', { who: ins.handle, nerve: L.nerve }));
+  const ch = L.chair;
+  const part = (key, slots = {}) => { const t = lineText(key, slots); return t.charAt(0).toLowerCase() + t.slice(1); }; // a fragment inside a sentence
+  if (ch) {
+    if (L.cut === b.round) lines.push(lineText('view.lead.cut', { who: ch.handle }));
+    else {
+      if (L.directed?.round === b.round) lines.push(lineText('view.lead.directed', { who: ch.handle, mover: b.runners.find((r) => r.id === L.directed.who)?.handle ?? '', target: b.runners.find((r) => r.id === L.directed.for)?.handle ?? '' }));
+      lines.push(lineText(ch.left > 0 ? 'view.lead.left' : 'view.lead.spent', { who: ch.handle, n: ch.left }));
+      const coming = [];
+      if (b.arriving?.length) coming.push(part('view.lead.arriving', { n: b.arriving.length, round: b.round + 1 }));
+      if ((b.type === 'holdExtract' || b.type === 'holdYard') && b.extras < b.maxExtra) coming.push(part('view.lead.pressure', { round: Math.max(b.round + 1, b.nextPressure) }));
+      for (const w of b.recipe?.waves ?? []) coming.push(part('view.lead.wave', { n: w.count, kind: w.kind ? kindPlural(w.kind) : part('view.lead.whoever'), round: w.round }));
+      lines.push(coming.length ? lineText('view.lead.coming', { what: coming.join('; ') }) : lineText('view.lead.nothing'));
+      if (ch.peek) {
+        const e = F.enemiesUp(b).find((x) => x.di < x.deck.length);
+        if (e) lines.push(lineText('view.lead.peek', { enemy: enemyName(e.kind, e.n), move: part(`view.lead.card.${e.deck[e.di]}`) }));
+      }
+    }
+  }
+  return lines.length ? { lines } : null;
 }
 
 /** The risk levels, in order, with their labels and what each does (the owner's wording, read from fightText). */

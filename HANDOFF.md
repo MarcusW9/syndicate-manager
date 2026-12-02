@@ -12,7 +12,7 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 ## Next
 
-**The stat line (owner, 2026-11-30 on):** slices 1-2 are **built** (#274, #277: 18 stats, save v94; fights read Close combat, Strength, Agility, Speed and Marksmanship, monks, save v95; the hack way-out bleed, #278). **Next: slice 3, the Leader slot and the chair**, handoff in `drafts/HANDOFF-stat-line-slice3.md` (owner's calls needed first).
+**The stat line (owner, 2026-11-30 on):** slices 1-3 are **built** (#274, #277: 18 stats, save v94; fights read Close combat, Strength, Agility, Speed and Marksmanship, monks, save v95; the hack way-out bleed, #278; slice 3, leaders inside and in the chair and the cyberdeck on overwatch, save v96, decision log 2026-12-01). **Next: slice 4, job beats and Teamwork**, handoff in `drafts/HANDOFF-stat-line-slice4.md` (owner's calls needed first). Slice 3's placeholder lines are B7 in `drafts/writing-tasks.md`; robots and turrets as enemies the deck can take over wait for their own content.
 
 The agreed order (owner, 2026-11-16): **the save fix (done, #185), then builds, then the playtest.** Everything else is parked until then.
 

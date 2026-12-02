@@ -8,7 +8,8 @@ import { playWeeks, carefulPolicy } from '../tests/play.js';
 
 const SEEDS = Number(process.argv[2] ?? 60);
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-const only = process.argv[3];
+const only = process.argv.slice(3).find((a) => !a.startsWith('--'));
+const lead = process.argv.includes('--lead'); // name Joss's inside leader on every job (slice 3)
 const CONFIGS = {
   'five (old start)': { startCrew: 'fresh' },
   'three, no hiring': { startCrew: 'pick' },
@@ -18,7 +19,7 @@ const CONFIGS = {
 for (const [name, opts] of Object.entries(CONFIGS).filter(([n]) => !only || n.startsWith(only))) {
   const row = {};
   for (const weeks of [4, 13, 26]) {
-    const runs = Array.from({ length: SEEDS }, (_, i) => playWeeks(weeks, i + 1, carefulPolicy, opts));
+    const runs = Array.from({ length: SEEDS }, (_, i) => playWeeks(weeks, i + 1, carefulPolicy, { ...opts, lead }));
     const cash = runs.map((r) => r.state.cash);
     row[`wk${weeks}`] = {
       cash: median(cash),

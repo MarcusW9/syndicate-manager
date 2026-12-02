@@ -20,6 +20,7 @@ import { FIGHT } from '../src/data/fights.js';
 import { FIGHT_JOBS } from '../src/data/fights.js';
 import { spotsForJob } from '../src/core/fightspots.js';
 import { crewValue } from '../src/core/worth.js';
+import { fightLeadOf, pickLeaders } from '../src/core/lead.js';
 
 // The odds as they were played before (every fight of every candidate, in one go), with caches of their own, so the
 // comparison never reads odds the new code wrote.
@@ -101,12 +102,12 @@ function likelyIncidents(approach) {
  * the id; core/fightspots.js spotsForJob). Without it, everyone stands in half cover.
  * Returns { rows, spotted, toughest }.
  */
-export function coverageRef(template, crew, approach, { threat = template.threat, overwatch = null, intel = null, wheels = null, jobId = null } = {}) {
+export function coverageRef(template, crew, approach, { threat = template.threat, overwatch = null, intel = null, wheels = null, jobId = null, leaders = null } = {}) {
   const am = { threat, alert: 0 };
   const kit = overwatch?.op ? overwatchKit(overwatch.op, overwatch.kit) : null;
   const ow = kit ? { kit: overwatch.kit, left: kit.uses } : null;
   // The five jobs' fights (engine 2) are read from these arguments: the coverage rows and the plan screen's fight block (ui/fightscreen.js) share them.
-  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), threat, site: template.district, opposition: template.opposition ?? null, job: template.id, crew, approach, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
+  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), threat, site: template.district, opposition: template.opposition ?? null, job: template.id, crew, approach, lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
   const rows = likelyIncidents(approach).map(({ id, zone, sometimes }) => {
     const inc = incidentById(id);
     const diff = incidentDifficulty(template, am, inc);
@@ -207,13 +208,15 @@ export function jossPicksRef(template, candidates, approach, { threat = template
  * plan: { crew: [op], approach, overwatch: op | null, kit, wheels: op | null }.
  * Returns { level, read, cov }.
  */
-export function planReadRef(state, job, { crew, approach, overwatch = null, kit = null, wheels = null }) {
+export function planReadRef(state, job, { crew, approach, overwatch = null, kit = null, wheels = null, leader = null, chair = null }) {
   const v = jobView(state, job);
   const tpl = { ...v.tpl, threat: v.threat, baseThreat: v.tpl.threat };
   const intel = intelFor(state, v.tpl.district, v.inside);
   const read = assessJob(tpl, crew, approach, { watched: watchedIn(state, v.tpl.district) ? WATCHED_PENALTY : 0, intel, wheels });
   const owKit = overwatch && (kitsFor(overwatch).includes(kit) ? kit : kitsFor(overwatch)[0]);
-  const cov = coverageRef(tpl, crew, approach, { threat: v.threat, overwatch: owKit ? { op: overwatch, kit: owKit } : null, intel, wheels, jobId: job.id });
+  // The leaders (slice 3): the inside leader must be inside; the chair is the overwatch runner on a cyberdeck.
+  const leaders = { inside: leader && crew.includes(leader) ? leader : null, chair: chair && chair === overwatch && owKit === 'deck' ? chair : null };
+  const cov = coverageRef(tpl, crew, approach, { threat: v.threat, overwatch: owKit ? { op: overwatch, kit: owKit } : null, intel, wheels, jobId: job.id, leaders: leaders.inside || leaders.chair ? leaders : null });
   const level = crew.length && RISK_ORDER.indexOf(cov.toughest) > RISK_ORDER.indexOf(read.level) ? cov.toughest : read.level;
   return { level, read, cov };
 }
@@ -271,7 +274,10 @@ export function leanPicksRef(state, job, approach) {
     }
   }
   while (squad.crew.length > tpl.crewSize && rank({ ...squad, crew: squad.crew.slice(0, -1) }) <= accept) squad.crew = squad.crew.slice(0, -1);
-  return { crew: squad.crew.map((o) => o.id), overwatch: squad.overwatch?.id ?? null, kit: squad.kit, wheels: squad.wheels?.id ?? null, standby: null, level: RISK_ORDER[rank(squad)] };
+  // The leaders (slice 3): named after the search, the best inside and the chair if overwatch has a deck; the level includes them.
+  const owKit = squad.overwatch && (kitsFor(squad.overwatch).includes(squad.kit) ? squad.kit : kitsFor(squad.overwatch)[0]);
+  const lp = pickLeaders(free, squad.crew.map((o) => o.id), squad.overwatch ? { id: squad.overwatch.id, kit: owKit } : null);
+  return { crew: squad.crew.map((o) => o.id), overwatch: squad.overwatch?.id ?? null, kit: squad.kit, wheels: squad.wheels?.id ?? null, standby: null, leader: lp.inside, chair: lp.chair, level: RISK_ORDER[rank({ ...squad, leader: byId(lp.inside), chair: byId(lp.chair) })] };
 }
 
 /**

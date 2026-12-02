@@ -18,7 +18,8 @@ import { finishPost } from './contracts.js';
 import { finishExpeditionFight } from './expeditions.js';
 import { jobGrudge, addGrudge, grudgeOf, GANGS } from './gangs.js';
 import { finishRaid, followHome } from './raids.js';
-import { crewLead } from './lead.js';
+import { leadersFor } from './lead.js';
+import { LEAD } from '../data/leadership.js';
 import { templateById, twistById, jobView, namedBonus, baseDays } from './jobs.js';
 import { legendResult } from './legend.js';
 import { rivalForJob, noteRivalEncounter } from './rivals.js';
@@ -160,7 +161,8 @@ export function currentStep(am) {
 
 /**
  * Start a job. opts: { overwatch: { id, kit } (one crew member outside the inside crew, carrying
- * that rifle or drone: core/gear.js), wheels: id (in the van: takes every piloting roll), standby: id (at the
+ * that rifle, drone or cyberdeck: core/gear.js), leader: id (inside: leads from inside) and chair: id (on overwatch with a cyberdeck:
+ * leads from the chair; slice 3 of the stat line, core/lead.js), wheels: id (in the van: takes every piloting roll), standby: id (at the
  * van until called in), callIn ('every' | 'risky' | 'never'), orders (how the crew decides when
  * it doesn't call you: core/autorun.js ORDERS) }.
  */
@@ -253,7 +255,8 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
     defining: job.defining ?? null, // the runner whose defining job this is (core/legend.js)
     rival: job.twist === 'twist_rival_crew' ? { ...rivalForJob(state, jobId, tpl.district), district: tpl.district } : null, // the tong and runner a rival-crew twist names (hashRng: no roll moves)
     inside: view.inside, // a heist finale's intel from its prep (core/heists.js), on every roll
-    lead: crewLead(crewIds.map((id) => state.crew.find((o) => o.id === id))), // takes one risky call (core/lead.js)
+    // The leaders (save v96; core/lead.js leadersFor): who leads inside and from the chair, the inside leader's calls and steadies left.
+    ...(() => { const l = leadersFor(state.crew, { inside: opts.leader ?? null, chair: opts.chair ?? null, crewIds, overwatch: ow }); return { leaders: l.leaders, lead: l.lead, steady: l.steady }; })(),
     queue, step: 0, log: [],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched,
     critical: null, stabiliseFailed: false, untreated: [],
@@ -487,7 +490,8 @@ export function runIncident(prev) {
         if (kit.neural) addNeural(save.op, kit.neural);
       }
       grow(state, am, save.op, save.stat, XP.save);
-      const how = kit ? (save.kit === 'rifle' ? (saved ? `${save.op.handle} takes the shot from overwatch.` : `${save.op.handle}'s shot goes wide.`) : (saved ? `${save.op.handle}'s drone drops in and puts them down.` : `${save.op.handle}'s drone can't get there in time.`))
+      const how = kit ? (save.kit === 'rifle' ? (saved ? `${save.op.handle} takes the shot from overwatch.` : `${save.op.handle}'s shot goes wide.`)
+        : save.kit === 'deck' ? (saved ? `${save.op.handle} kills the lights and opens a door from the wire.` : `${save.op.handle} can't get into the system in time.`) : (saved ? `${save.op.handle}'s drone drops in and puts them down.` : `${save.op.handle}'s drone can't get there in time.`))
         : (saved ? `${save.op.handle} gets there and pulls ${op.handle} clear.` : `${save.op.handle} can't reach ${op.handle} in time.`);
       record(am, {
         kind: 'save', via: save.via, kit: save.kit ?? null, patient: op.handle, text: fill(inc.comp ?? '{op} is in trouble.', state, voice),
@@ -851,7 +855,13 @@ export function chooseOption(prev, choiceId) {
   const rng = nextRng(state);
   const die = choice.sure ? null : d20(rng);
   const need = 10 + rollDifficulty(am, choice);
-  const success = choice.sure || die + roller.value >= need;
+  let success = choice.sure || die + roller.value >= need;
+  // The steady hand (slice 3 of the stat line; data/leadership.js LEAD.steady): the inside leader makes a crewmate's near-miss hold, a set
+  // number of times a job. It reads the same die, so no roll moves. Not their own roll, and not from someone critical.
+  const steadier = !success && !choice.sure && (am.steady ?? 0) > 0 && am.leaders?.inside && am.leaders.inside !== roller.op.id
+    ? crew.find((o) => o.id === am.leaders.inside && o.condition.injury !== 'critical') : null;
+  if (steadier && need - (die + roller.value) <= LEAD.steadyBy) { success = true; am.steady -= 1; }
+  const steadied = success && steadier ? steadier.handle : null;
   if (roller.notes.some((n) => n.startsWith('Second Wind'))) { // used once a job, spent after three
     am.secondWind = [...(am.secondWind ?? []), roller.op.id];
     spendSecondWind(state, roller.op);
@@ -859,6 +869,7 @@ export function chooseOption(prev, choiceId) {
   Object.assign(event, {
     stat: choice.stat, difficulty: choice.difficulty, actor: { id: roller.op.id, handle: roller.op.handle }, value: roller.value, notes: roller.notes,
     die, need, success, outcomeCost: { ...((success ? choice.successCost : choice.failureCost) ?? {}) }, injury: null,
+    ...(steadied ? { steadied, saved: `missed by ${need - (die + roller.value)}, ${steadied} steadies it` } : {}),
     report: reportLine(state, voice, choice, success),
   });
   if (!choice.sure) am.watched = 0; // the watched penalty covers the first roll only
@@ -874,6 +885,7 @@ export function chooseOption(prev, choiceId) {
 
   addReport(state, am, choice, success, voice);
   if (success) {
+    if (steadied) am.log.push({ kind: 'good', text: `${roller.op.handle} nearly loses it; ${steadied} steadies them (leading).` });
     am.log.push({ kind: 'good', text: fill(choice.success, state, voice) });
     // Ghost Driver (earned): a clean getaway at the wheel sheds a point of the heat the move costs.
     if (choice.stat === 'piloting' && (crisis.situations ?? []).includes('escape') && (choice.cost?.heat ?? 0) > 0 && earnedOf(roller.op, 'ghost_driver')) {
@@ -1156,6 +1168,14 @@ function finish(state) {
       grow(state, am, op, primaryStat(op), XP.craft);
     }
   }
+  // Leaders grow from the record (slice 3; data/leadership.js LEAD.growth): Leadership for the job led, more if everyone came home and if it
+  // went clean; Judgement for each hard call the inside leader took that held (core/autorun.js leadHeld).
+  for (const op of survivors) {
+    const f = facts[op.id];
+    if (!f?.led) continue;
+    grow(state, am, op, 'leadership', LEAD.growth.led + (f.home ? LEAD.growth.home : 0) + (f.clean ? LEAD.growth.clean : 0));
+    if (op.id === am.leaders?.inside && am.leadHeld) grow(state, am, op, 'judgement', LEAD.growth.call * am.leadHeld);
+  }
   const growthEvents = (am.growth ?? []).filter((e) => survivors.some((o) => o.id === e.opId));
   const graduatedOps = survivors.filter((o) => (am.graduated ?? []).includes(o.id));
   const growthLines = growthEvents.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`);
@@ -1198,7 +1218,10 @@ function finish(state) {
     const c = op.condition;
     c.fatigue = Math.min(100, c.fatigue + 10 + threat * 6);
     c.awayUntil = (am.startedDay ?? state.day) + (am.days ?? tpl.days); // a hands-off job finishes on the day they're back
-    c.morale = Math.max(0, Math.min(100, c.morale + (deaths.length ? -20 : am.aborted ? -3 : 5)));
+    // Morale holds under a leader who came home (slice 3; LEAD.moraleLoss, LEAD.moraleGain): half the loss of a bad job, more after a good one.
+    const base = deaths.length ? -20 : am.aborted ? -3 : 5;
+    const ledBy = [am.leaders?.inside, am.leaders?.chair].some((id) => id && id !== op.id && survivors.some((o) => o.id === id));
+    c.morale = Math.max(0, Math.min(100, c.morale + (ledBy ? Math.round(base * (base < 0 ? LEAD.moraleLoss : LEAD.moraleGain)) : base)));
     if (c.injury !== 'healthy') injuries.push(`${op.handle} (${c.injury}, ${c.injuryDays}d)`);
     op.history.push(`Day ${state.day}: ${tpl.name}, ${am.aborted ? 'aborted' : 'completed'}`);
     noteJobMarks(state, op); // chrome for a danger-zone load, the crew's mark at ten jobs

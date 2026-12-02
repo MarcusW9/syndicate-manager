@@ -206,7 +206,7 @@ const newGroup = (b) => { b.nextGroup = (b.nextGroup ?? 1) + 1; return b.nextGro
  * the van. rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition = null, job = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition = null, job = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null }, rng) {
   const def = FIGHTS[type];
   const b = {
     engine: 2, type, stage: 0, round: 0, diff, deadline: type === 'holdHack' ? FIGHT.deadline.holdHack : null, drawn: false, end: null,
@@ -216,6 +216,10 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition 
     orders: {}, risk: { level: risk }, vanHold: null, enemyReinforce: def.enemyReinforce, friendlyReinforce: def.friendlyReinforce,
     overwatch: overwatch ? { ...overwatch, vanShots: 0 } : null, wheels, standby: null, standbyOut: false, vanUsed: false,
     heat: 0, hpLost: 0, left: [], dilemmasFired: {}, watched, site, opposition: OPPOSITION[opposition] ? opposition : null,
+    // The leaders (slice 3 of the stat line, save v96; core/lead.js, numbers in data/leadership.js): `inside` (a runner's id) lends the rest of
+    // the crew `nerve` while they stand (dodgeOf); `chair` { id, handle, left, peek } re-orders a runner to cover an open shot, `left` times a
+    // fight (chairDirects), unless the link is cut (`cut`: the round after an enemy radio call got through). null: nobody leads.
+    lead: lead ? { inside: lead.inside ?? null, nerve: lead.nerve ?? 0, chair: lead.chair ? { ...lead.chair } : null, cut: null } : null,
   };
   // A raid on a hall (holdHall): who comes and how many, the hall's turret, and the round the door holds at. raid: { kind, count, cap, turret, foe, foeOne }.
   if (type === 'holdHall' && raid) {
@@ -316,7 +320,8 @@ export function orderOf(b, r) {
 
 const present = (r) => !r.down && !r.withdrawn && !r.dead && !r.aboard;
 export const standing = (b) => b.runners.filter(present);
-export const enemiesUp = (b) => b.enemies.filter((e) => !e.out && !e.fled);
+// A drone the cyberdeck has taken over (e.hacked, slice 3) is not an enemy while it lasts: it neither shoots the crew nor is shot.
+export const enemiesUp = (b) => b.enemies.filter((e) => !e.out && !e.fled && !e.hacked);
 const runner = (b, id) => b.runners.find((r) => r.id === id) ?? null;
 const outsideDown = (b) => b.runners.filter((r) => r.down && !r.aboard && !r.dead && !r.withdrawn);
 const boardingStage = (b) => b.type === 'holdExtract' && b.stage === 1;
@@ -343,10 +348,17 @@ export function keepIn(b, ids) { for (const r of b.runners) if (ids.includes(r.i
  * How hard a runner is to hit (2026-12-01, owner): (2 x Nerve + Agility) / 3 (FIGHT.dodge), where the shot read cool before. Agility
  * equal to Nerve changes nothing; a fight saved before v95 has no Agility on its runners and reads Nerve alone, as it did.
  */
-export const dodgeOf = (r) => {
-  const nerve = sv(r, 'cool');
+export const dodgeOf = (r, b = null) => {
+  const nerve = sv(r, 'cool') + leaderNerve(b, r);
   const agi = r.stats.agility?.value;
   return agi == null ? nerve : (FIGHT.dodge.nerve * nerve + agi) / (FIGHT.dodge.nerve + 1);
+};
+/** The Nerve an inside leader lends this runner (slice 3): the rest of the crew, while the leader stands in the fight. */
+export const leaderNerve = (b, r) => {
+  const id = b?.lead?.inside;
+  if (!id || id === r.id || !b.lead.nerve) return 0;
+  const l = b.runners.find((x) => x.id === id);
+  return l && present(l) ? b.lead.nerve : 0;
 };
 
 /**
@@ -357,7 +369,7 @@ export const dodgeOf = (r) => {
 export function aimChance(b, r, { hunker = false, open = false } = {}) {
   let cover = open ? 'open' : r.cover;
   if (hunker) cover = better(cover);
-  const cool = dodgeOf(r) - b.diff;
+  const cool = dodgeOf(r, b) - b.diff;
   return clamp((11 + FIGHT.aimStep - cool - FIGHT.cover[cover] - (hunker ? FIGHT.hunkerStep : 0)) / 20, FIGHT.aimFloor, FIGHT.aimCeil);
 }
 
@@ -658,6 +670,20 @@ function overwatchTarget(b, actions, res) {
   return firstBy(up, (x, y) => exposed(y) - exposed(x) || onProt(y) - onProt(x) || x.n - y.n) ?? null;
 }
 
+/**
+ * What the cyberdeck on overwatch will do this round (slice 3; FIGHT.deck), given the crew's actions: { act: 'drone', enemy } (disable or take
+ * over a drone), { act: 'jam', threat } (cancel a radio call nobody is jamming), { act: 'blind', threat } (the worst open shot), or null. Pure:
+ * the round and the preview read the same plan.
+ */
+function deckPlan(b, actions, res) {
+  const drone = enemiesUp(b).find((e) => ENEMIES[e.kind]?.jamTakesOut && !e.hacked);
+  if (drone) return { act: 'drone', enemy: drone.n };
+  const call = !res.jam && b.threats.find((t) => RADIO(t) && !t.cancelled && !b.enemies.find((e) => e.n === t.enemy)?.hacked);
+  if (call) return { act: 'jam', threat: call.id, enemy: call.enemy };
+  const shot = exposures(b, actions).filter((x) => !x.shieldedBy && x.target).sort((x, y) => y.chance * y.lands - x.chance * x.lands || x.enemy - y.enemy)[0];
+  return shot ? { act: 'blind', threat: shot.id, enemy: shot.enemy } : null;
+}
+
 /** Whether overwatch may fire this round (a use left; at the van, only overwatchUsesAtVan shots). */
 const overwatchReady = (b) => b.overwatch && b.overwatch.left > 0 && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
 
@@ -680,7 +706,8 @@ export function previewRound(b) {
   if (!b.drawn) return null;
   const { actions, res } = resolveOrders(b);
   const exp = exposures(b, actions);
-  const ow = overwatchReady(b) ? overwatchTarget(b, actions, res) : null;
+  const deck = overwatchReady(b) && b.overwatch.kit === 'deck' ? deckPlan(b, actions, res) : null;
+  const ow = overwatchReady(b) && !deck && b.overwatch.kit !== 'deck' ? overwatchTarget(b, actions, res) : null;
   const shielded = exp.filter((x) => x.shieldedBy).length;
   const openShots = exp.filter((x) => !x.shieldedBy).length;
   const radio = b.threats.filter((t) => RADIO(t) && !t.cancelled).length - (res.jam ? b.threats.filter(RADIO).length : 0);
@@ -695,7 +722,7 @@ export function previewRound(b) {
     exposure: exp,
     actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(['attack', 'burst'].includes(a.kind) && PAYLOADS[a.r.build?.payload] ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null })),
     ticks: ticksDue(b).map(({ e, st }) => ({ enemy: e.n, status: st, word: PAYLOADS[e[st].payload]?.word ?? 'Vector', hp: e[st].tick, left: e.hp, rounds: e[st].left })),
-    overwatch: ow ? { enemy: ow.n } : null,
+    overwatch: ow ? { enemy: ow.n } : deck ? { enemy: deck.enemy, act: deck.act } : null,
     ifNothing: parts.map((p) => ({ ...p, text: lineText(p.key, { n: p.n }) })),
     thresholds: Object.fromEntries(b.runners.map((r) => [r.id, riskThreshold(b, r)])),
     doors: { used: res.doors, slots: doorSlots(b) },
@@ -869,12 +896,38 @@ export function startRound(b, rng) {
   for (const r of b.runners) { r.hunker = false; r.boarding = false; }
   telegraph(b, rng);
   b.drawn = true;
+  chairDirects(b, say);
   // The van special: the driver brings the van a round early when someone is nearly down or two or more of them are up. +1 heat.
   if (b.type === 'holdExtract' && b.stage === 0 && b.wheels && !b.vanUsed && (standing(b).some((r) => r.hp <= FIGHT.hpUnit) || (b.round >= 2 && enemiesUp(b).length >= 2))) {
     b.vanUsed = true; b.heat += FIGHT.vanEarlyHeat; b.goal.vanRound = Math.max(b.round, b.goal.vanRound - 1);
     say('special', 'vanEarly', { round: b.goal.vanRound }, { heat: FIGHT.vanEarlyHeat });
   }
   return lines;
+}
+
+/**
+ * The chair directs (slice 3; owner, 2026-12-01): after the round's threats are drawn, when the orders leave an enemy shot unanswered (nobody
+ * shields it), the chair moves one runner to cover it, `b.lead.chair.left` times a fight. The runner is the best placed of those whose action
+ * would be an attack or taking cover (never the protected tech, whoever is pulling out, or the one shot at), and the change lasts the round
+ * (b.override, as a call-in's: the player's own order for that runner replaces it). Not while the link is cut (the round after a radio call
+ * got through). No roll; the preview shows it, so the plan's odds include it. Returns nothing; says a line.
+ */
+export function chairDirects(b, say = () => {}) {
+  const ch = b.lead?.chair;
+  if (!ch || ch.left <= 0 || b.lead.cut === b.round || boardingStage(b)) return;
+  const { actions } = resolveOrders(b);
+  const open = exposures(b, actions).filter((x) => !x.shieldedBy && x.target).sort((x, y) => y.chance * y.lands - x.chance * x.lands || x.enemy - y.enemy)[0];
+  if (!open) return;
+  const free = actions.filter((a) => ['attack', 'burst', 'closeIn', 'hunker', 'move'].includes(a.kind) && a.from !== 'safety' && a.r.id !== open.target && a.r.id !== b.goal.protect);
+  const mover = toughest(b, free.map((a) => a.r))[0];
+  if (!mover) return;
+  b.override ??= { prev: {} };
+  if (!(mover.id in b.override.prev)) b.override.prev[mover.id] = structuredClone(b.orders[mover.id] ?? null);
+  b.orders[mover.id] = editOrder(b, mover.id, { duty: 'protect', target: open.target });
+  ch.left -= 1;
+  const target = runner(b, open.target);
+  b.lead.directed = { round: b.round, who: mover.id, for: open.target };
+  say('chair', 'chairDirects', { who: ch.handle, mover: mover.handle, target: target?.handle ?? '' }, { actor: ch.id, mover: mover.id, target: open.target });
 }
 
 /** The van's last round with someone outside: held two more rounds for +1 heat if the answer (or the hands-off rule) says so. Mutates b; returns a line or null. */
@@ -994,8 +1047,25 @@ export function playRound(b, rng) {
   const roll = (value, diff, margin = 99) => { const die = d20(rng); const need = 10 + diff; return { die, need, value, ok: die + value >= need, strong: die + value >= need + margin }; };
   const rollOf = (r) => ({ die: r.die, need: r.need, value: r.value, success: r.ok });
 
+  // The cyberdeck on overwatch (slice 3): one action a round, before the crew: a drone disabled or taken over, a radio call jammed, or a shot blinded.
+  if (overwatchReady(b) && b.overwatch.kit === 'deck') {
+    const plan = deckPlan(b, actions, res);
+    if (plan) {
+      const ow = b.overwatch;
+      ow.left -= 1; if (boardingStage(b)) ow.vanShots += 1;
+      result.neural += ow.neural ?? 0;
+      const owx = { owLeft: ow.left, owUses: GEAR.deck.overwatch.uses, kit: 'deck', actor: ow.id };
+      const x = roll(ow.value, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.overwatchStep, strongMargin());
+      const e = b.enemies.find((q) => q.n === plan.enemy);
+      if (!x.ok) say('overwatch', 'deckFail', { who: ow.handle, enemy: E(e.n) }, { ...owx, enemy: e.n, success: false, roll: rollOf(x) });
+      else if (plan.act === 'drone' && x.strong) { e.hacked = { left: FIGHT.deck.takeOver, by: ow.id }; for (const t of b.threats) if (t.enemy === e.n) t.cancelled = true; say('overwatch', 'deckTakeOver', { who: ow.handle, enemy: E(e.n) }, { ...owx, enemy: e.n, success: true, roll: rollOf(x) }); }
+      else if (plan.act === 'drone') { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'hack' }); for (const t of b.threats) if (t.enemy === e.n) t.cancelled = true; say('overwatch', 'deckDisable', { who: ow.handle, enemy: E(e.n) }, { ...owx, enemy: e.n, success: true, dropped: true, roll: rollOf(x) }); fall(e, null); }
+      else if (plan.act === 'jam') { const t = b.threats.find((q) => q.id === plan.threat); if (t) t.cancelled = true; say('overwatch', 'deckJam', { who: ow.handle, enemy: E(e.n) }, { ...owx, enemy: e.n, success: true, roll: rollOf(x) }); }
+      else { const t = b.threats.find((q) => q.id === plan.threat); if (t) t.blind = FIGHT.deck.blind; say('overwatch', 'deckBlind', { who: ow.handle, enemy: E(e.n) }, { ...owx, enemy: e.n, success: true, roll: rollOf(x) }); }
+    }
+  }
   // Overwatch: one attack a round (at the van, overwatchUsesAtVan), before the crew.
-  if (overwatchReady(b)) {
+  if (overwatchReady(b) && b.overwatch.kit !== 'deck') {
     const e = overwatchTarget(b, actions, res);
     if (e) {
       const ow = b.overwatch;
@@ -1158,7 +1228,7 @@ export function playRound(b, rng) {
       // Switched off (2026-11-20, the Cytotoxic sweep): a payload's `dot.weaken` ({ aim, hitShare }) takes `aim` off an infected shooter's chance
       // and scales its hit. No payload in the game sets it; if one ever does, the telegraph and the preview must show it too (shown risk = used risk).
       const wk = e.infected && PAYLOADS[e.infected.payload]?.dot?.weaken;
-      const c = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding }) - (wk?.aim ?? 0));
+      const c = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
       const hit = rng() < c;
       const slots = { enemy: E(e.n), who: v.handle };
       const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy, ...(t.covering ? { covering: { id: t.covering, handle: runner(b, t.covering)?.handle ?? '' } } : {}) };
@@ -1176,8 +1246,9 @@ export function playRound(b, rng) {
       const v = runner(b, t.target);
       if (v && present(v)) { v.cover = 'open'; say('shot', 'flanked', { enemy: E(e.n), who: v.handle }, { target: v.id, enemy: e.n }); }
     } else if (t.kind === 'backup') {
+      if (b.lead?.chair) b.lead.cut = b.round + 1; // a radio call got through: the chair's link is down next round (slice 3)
       if (b.extras < b.maxExtra) { b.extras += 1; b.arriving.push(e.kind); say('radio', 'backupCalled', { enemy: E(e.n) }, { enemy: e.n }); }
-    } else if (t.kind === 'alarm') alarms += 1;
+    } else if (t.kind === 'alarm') { alarms += 1; if (b.lead?.chair) b.lead.cut = b.round + 1; }
   }
   for (const r of b.runners) if (r.leaving && !r.dead && !r.down) { r.withdrawn = true; withdrawn.push(r.id); say('withdraw', 'withdrew', { who: r.handle }, { actor: r.id }); }
   for (const r of b.runners) { r.leaving = false; r.ordered = false; }
@@ -1195,6 +1266,17 @@ export function playRound(b, rng) {
     if (e.hp <= 0) { e.out = true; e[st] = null; defeated.push({ by: inf.by, enemy: e.n, how }); say('tick', outKey, { enemy: E(e.n), word }, { enemy: e.n, damage: inf.tick, dropped: true, left: 0, max: e.max, status: st }); fall(e, null, [inf, ...STATUSES.map((x) => e[x])]); }
     else say('tick', onKey, { enemy: E(e.n), word }, { enemy: e.n, damage: inf.tick, left: e.hp, max: e.max, status: st });
     const gr = PAYLOADS[inf.payload]?.dot?.grow; if (gr) inf.tick = Math.min(gr.cap, inf.tick + gr.per); // switched off: see `put`
+  }
+  // A taken-over drone (slice 3): it fires at the first enemy up each round end while the take-over lasts, then drops for good.
+  for (const d of b.enemies.filter((x) => x.hacked && !x.out)) {
+    const t = enemiesUp(b)[0];
+    if (t) {
+      const { dmg } = landHit(t, hitOf(GEAR.drone.overwatch.damage), false, false, rng); // it hits as our own drone does
+      if (t.hp <= 0) { t.out = true; defeated.push({ by: d.hacked.by, enemy: t.n, how: 'hack' }); say('overwatch', 'deckDroneOut', { enemy: E(d.n), target: E(t.n) }, { actor: d.hacked.by, enemy: t.n, from: d.n, success: true, damage: dmg, dropped: true }); fall(t, null); }
+      else say('overwatch', 'deckDroneHit', { enemy: E(d.n), target: E(t.n) }, { actor: d.hacked.by, enemy: t.n, from: d.n, success: true, damage: dmg, left: t.hp });
+    }
+    d.hacked.left -= 1;
+    if (d.hacked.left <= 0) { d.out = true; d.hacked = null; defeated.push({ by: null, enemy: d.n, how: 'hack' }); say('overwatch', 'deckDroneDone', { enemy: E(d.n) }, { enemy: d.n, dropped: true }); }
   }
   // 3c: the hired and the standard force break and run per group, when too few of that group are left (hired's threshold).
   // An enemy in its approach round never runs (this check comes before `approaching` is cleared below). A lone arrival never runs.
@@ -1452,11 +1534,11 @@ export function vanOdds(b0, runs = FIGHT.oddsRuns) {
  */
 export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.risk, b0.goal,
-    b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null)]),
+    b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
       r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0]),
     b0.orders, b0.overwatch && [b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left], !!b0.wheels, !!b0.standby,
-    b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, runs]);
+    b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, runs]);
 }
 
 const oddsCache = new Map();

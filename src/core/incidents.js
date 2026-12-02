@@ -27,7 +27,7 @@ export const incidentIn = (id, district) => {
 
 // Overwatch kits: the rifle and the drone are gear now (slice 5; data/gear.js), carried by
 // whoever takes overwatch. This is the street version of each, for reads before anyone's picked.
-export const OVERWATCH_KIT = { rifle: baseKit('rifle'), drone: baseKit('drone') };
+export const OVERWATCH_KIT = { rifle: baseKit('rifle'), drone: baseKit('drone'), deck: baseKit('deck') };
 
 // A serious injury from an unsaved danger incident: this chance, plus more as the alert rises.
 export const SERIOUS_CHANCE = 0.25;

@@ -307,3 +307,20 @@ test('a v94 save with a fight in progress: its runners shoot as before, nobody i
     assert.equal(F.dodgeOf(r), r.stats.cool.value, 'no Agility on a saved fight: the shot reads Nerve, as it did');
   }
 });
+
+// 2026-12-01: leaders (v96; drafts/PROPOSAL-stats.md section 12). A run out when the save was made has no named leaders and no steady hand.
+test('a v95 save with a run out and a fight in progress: no leaders, no steady hand, and the fight has no lead', async () => {
+  const F = await import('../src/core/fight.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const s = createNewGame({ seed: 2 });
+  const b = F.buildFight({ type: 'holdYard', diff: 12, threat: 3, site: 'docks', crew: s.crew.slice(0, 2), approach: 'loud', risk: 'steady' }, makeRng(1));
+  delete b.lead;
+  s.activeMission = { battle: b, queue: [], log: [] };
+  s.version = 95;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.deepEqual(loaded.activeMission.leaders, { inside: null, chair: null });
+  assert.equal(loaded.activeMission.steady, 0);
+  assert.equal(loaded.activeMission.battle.lead, null);
+  assert.equal(F.leaderNerve(loaded.activeMission.battle, loaded.activeMission.battle.runners[1]), 0);
+});

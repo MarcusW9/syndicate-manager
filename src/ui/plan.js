@@ -26,7 +26,7 @@ import { prepPlan } from '../core/prep.js';
 import { spoilsFor } from '../core/loot.js';
 import { TIERS } from '../data/gear.js';
 import { planRead, planTries, leanPicks as leanPicksRaw, bestLine } from '../core/squad.js';
-import { renderBoard, renderPicker, renderCoverage } from './board.js';
+import { renderBoard, renderPicker, renderCoverage, planLeaders } from './board.js';
 import { kitsFor } from '../core/gear.js';
 import { renderGearSheet } from './gear.js';
 import { intelFor } from '../core/sidetasks.js';
@@ -128,7 +128,8 @@ export function renderPlan() {
   const owOp = state.crew.find((o) => o.id === V.plan.overwatch) ?? null;
   // The bar shows the worse of the two reads: the crises (risk read) and the incidents (coverage).
   // core/squad.js planRead is shared with the job board, so the card and this screen agree.
-  const { level: toughest, read, cov } = planRead(state, job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp });
+  const led = planLeaders(V.plan, state.crew); // the Command strip's leaders (slice 3): their effects are in the read
+  const { level: toughest, read, cov } = planRead(state, job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp, leader: picked.find((o) => o.id === led.inside) ?? null, chair: led.chair ? owOp : null });
   // What moved since the last change to the plan (2026-11-05): each encounter's risk and the bar's.
   // The read before the change is kept until the plan changes again, so a fold or a tap elsewhere
   // doesn't lose it; the flash only plays on the first draw after a change.
@@ -339,7 +340,7 @@ export function renderPlan() {
     heistPlanLine(job),
     routePlan(job, v),
   ].filter(Boolean).join('');
-  const levels = picked.length ? approachLevels(job, picked, owOp, wheelsOp, toughest) : null;
+  const levels = picked.length ? approachLevels(job, picked, owOp, wheelsOp, toughest, { leader: picked.find((o) => o.id === led.inside) ?? null, chair: led.chair ? owOp : null }) : null;
   // Each runner's line as the squad board shows it (core/squad.js bestLine: their best stat on this approach), so the two steps agree.
   const statOf = (op) => { const l = bestLine(op, V.plan.approach); return `${statName(l.stat)} ${l.value}`; };
   const standbyOp = state.crew.find((o) => o.id === V.plan.standby) ?? null;
@@ -392,11 +393,11 @@ export function renderPlan() {
 
 /** Joss's read of this crew under each approach, for the briefing's "With this crew" line; one planRead each, kept per state and plan. */
 const levelMemo = new WeakMap();
-function approachLevels(job, picked, owOp, wheelsOp, current) {
+function approachLevels(job, picked, owOp, wheelsOp, current, { leader = null, chair = null } = {}) {
   let memo = levelMemo.get(state);
   if (!memo) levelMemo.set(state, (memo = new Map()));
-  const key = JSON.stringify([job.id, picked.map((o) => o.id), owOp?.id ?? null, wheelsOp?.id ?? null, V.plan.kit ?? null]);
-  if (!memo.has(key)) memo.set(key, Object.fromEntries(Object.keys(APPROACHES).map((k) => [k, planRead(state, job, { crew: picked, approach: k, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp }).level])));
+  const key = JSON.stringify([job.id, picked.map((o) => o.id), owOp?.id ?? null, wheelsOp?.id ?? null, V.plan.kit ?? null, leader?.id ?? null, chair?.id ?? null]);
+  if (!memo.has(key)) memo.set(key, Object.fromEntries(Object.keys(APPROACHES).map((k) => [k, planRead(state, job, { crew: picked, approach: k, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp, leader, chair }).level])));
   return { ...memo.get(key), [V.plan.approach]: current };
 }
 

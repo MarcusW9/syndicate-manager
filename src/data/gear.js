@@ -106,7 +106,10 @@ export const GEAR = {
   },
   deck: {
     name: 'Cyberdeck', slot: 'tool', price: 1000, bonus: { tech: 1 },
-    desc: 'A street-built deck for locks, cameras and firewalls.',
+    desc: 'Lets them take overwatch from the chair with Hacking: on the wire, it jams calls, blinds cameras and takes over drones. Works everywhere. Every action is neural load +10.',
+    // An overwatch kit since the stat line's slice 3 (2026-12-01, owner): the chair's. In a fight each use jams, blinds or takes a drone
+    // (core/fight.js deckPlan; numbers in data/fights.js FIGHT.deck); `damage` 0: it never shoots.
+    overwatch: { stat: 'tech', uses: 3, heat: 0, neural: 10, indoors: true, damage: 0 },
   },
   medkit: {
     name: 'Trauma kit', slot: 'tool', price: 800, bonus: { medical: 1 }, patch: 2,

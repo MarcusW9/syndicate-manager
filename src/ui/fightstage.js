@@ -168,6 +168,11 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       push({ do: 'fire', from, to, ...(l.close ? { close: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
       adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1);
       if (sp) sp.from = to;
+    } else if (rule === 'overwatch' && l.guard != null && l.kit === 'deck') {
+      // The cyberdeck in the chair (slice 3): no shot, the jam's broken signal from the perch to the enemy it works on (jam, blind, a drone).
+      const to = enemyId(l.guard);
+      push({ do: 'ping', id: 'perch', ok: !!l.success, targets: l.success && units[to] ? [to] : [], dur: ms(l.success ? MS.jam : MS.ping) });
+      adv(l.success ? MS.jam : MS.ping);
     } else if (rule === 'overwatch' && l.guard != null) {
       // Overwatch (owner, 2026-11-20): the rifle's glint, laser and crack, or the drone's strafe; the pips at the perch are the uses left. The hit lands at `hitAt`.
       const drone = l.kit === 'drone'; const owMs = drone ? MS.droneOw : MS.rifleOw;
