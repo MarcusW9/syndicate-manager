@@ -127,7 +127,7 @@ export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched 
   const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, backup: findBackup(able, top, stat, { approach, crew }), helper: job?.side || (incident && !TEAMWORK.incidents) ? null : findHelper(able, top, { approach, crew }), missing: Math.max(0, recommended - able.length) };
   const notes = [...top.notes];
   const value = applyRules(CREW_RULES, top.op, ctx, top.value, notes);
-  return { op: top.op, value, notes, backup: ctx.backup?.op ?? null, helper: ctx.helper?.lend ? ctx.helper.op : null, mate: ctx.helper?.op ?? null, missing: ctx.missing };
+  return { op: top.op, value, notes, backup: ctx.backup?.op ?? null, helper: ctx.helper?.lend ? ctx.helper.op : null, lend: ctx.helper?.lend ?? 0, mate: ctx.helper?.op ?? null, missing: ctx.missing };
 }
 
 /**

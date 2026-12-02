@@ -95,6 +95,9 @@ export function leadDecide(state) {
     .map((o) => ({ ...o, read: o.roller ? misread(o.chance, j, state.seed, am.jobId, am.step, o.choice.id) : o.chance }));
   const loss = (o) => expectedLoss({ choice: o.choice, chance: o.read }, ORDERS.steady, basePay);
   const pick = [...tries].sort((a, b) => loss(a) - loss(b))[0];
+  // What the true odds would have picked: the stat count's measure of whether their Judgement changed the call (am.nextLead, on the event).
+  const exact = [...tries].sort((a, b) => expectedLoss({ choice: a.choice, chance: a.chance }, ORDERS.steady, basePay) - expectedLoss({ choice: b.choice, chance: b.chance }, ORDERS.steady, basePay))[0];
+  am.nextLead = { id: lead?.id ?? null, judgement: j, misread: exact.choice.id !== pick.choice.id };
   const c = pick.choice;
   const how = `On ${judgementWord(j).toLowerCase()} judgement`;
   if (!pick.roller) return { id: c.id, why: `${how}: no roll needed.` };

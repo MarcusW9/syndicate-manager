@@ -19,6 +19,8 @@ export const RULES = {
   cutJobs: 0.20, // rolled on fewer than this share of jobs...
   cutDecisive: 0.05, // ...and less than this share of all decisive rolls...
   cutCash: 0.02, // ...and +3 moves week-52 cash by less than this: cut or merge
+  relShare: 1 / 36, // the plan's relative rule (PROPOSAL-stat-line.md 10.1): under half the fair share of decisive rolls with 18 stats...
+  relJobs: 0.2, // ...and under 20% of jobs
   hogDecisive: 0.35, // more than this share of decisive rolls: rebalance
   idleUtil: 0.30, // specialists roll their main stat on fewer than this share of their jobs: flagged, not a verdict on its own
 };
@@ -71,12 +73,14 @@ if (!isMainThread) {
 
   /** Sum the runs' counts. */
   function pool(runs) {
-    const t = Object.fromEntries(STATS.map((s) => [s, { rolls: 0, jobs: 0, decisive: 0, costly: 0, fails: 0 }]));
+    const t = Object.fromEntries(STATS.map((s) => [s, { rolls: 0, jobs: 0, decisive: 0, costly: 0, fails: 0, swung: 0 }]));
     const spec = Object.fromEntries(STATS.map((s) => [s, { jobs: 0, rolled: 0 }]));
     const by = { approach: {}, threat: {} };
     let jobs = 0;
+    const lead = { calls: 0, misread: 0 };
     for (const { run } of runs) {
       jobs += run.jobs + run.sideJobs;
+      lead.calls += run.lead?.calls ?? 0; lead.misread += run.lead?.misread ?? 0;
       for (const s of STATS) {
         for (const f of Object.keys(t[s])) t[s][f] += run.all[s][f];
         spec[s].jobs += run.spec[s].jobs;
@@ -84,13 +88,13 @@ if (!isMainThread) {
       }
       for (const [dim, src] of [['approach', run.byApproach], ['threat', run.byThreat]]) {
         for (const [k, v] of Object.entries(src)) {
-          const d = (by[dim][k] ??= { jobs: 0, t: Object.fromEntries(STATS.map((s) => [s, { rolls: 0, jobs: 0, decisive: 0, costly: 0, fails: 0 }])) });
+          const d = (by[dim][k] ??= { jobs: 0, t: Object.fromEntries(STATS.map((s) => [s, { rolls: 0, jobs: 0, decisive: 0, costly: 0, fails: 0, swung: 0 }])) });
           d.jobs += v.jobs;
           for (const s of STATS) for (const f of Object.keys(d.t[s])) d.t[s][f] += v.t[s][f];
         }
       }
     }
-    return { t, spec, by, jobs, weeks: runs.length * WEEKS };
+    return { t, spec, by, jobs, lead, weeks: runs.length * WEEKS };
   }
 
   const pct = (x) => (x == null || Number.isNaN(x) ? '-' : `${(x * 100).toFixed(1)}%`);
@@ -173,7 +177,20 @@ if (!isMainThread) {
     else if (lowUse && flat === false) call = 'rework: rarely rolled, but +3 matters when it is';
     else if (lowUse) call = 'rarely rolled (no +3 run to decide)';
     if (idle) call += `; specialists idle (they roll it on ${pct(r.specUtil)} of their jobs)`;
-    console.log(`${r.stat.padEnd(12)} jobs ${pct(r.jobsPct).padStart(6)}, decisive ${pct(r.decShare).padStart(6)}, spec-util ${(r.specUtil == null ? '-' : pct(r.specUtil)).padStart(6)}, +3 cash ${b ? pct(b.cash) : '-'}: ${call}`);
+    // The plan's relative rule (drafts/PROPOSAL-stat-line.md section 10.1): under half the fair share of decisive rolls (1/18), under 20% of
+    // jobs, and +3 moving week-52 cash under 2% (counting the noise: the +3 is flat only if its whole band sits under 2%).
+    const lowRel = r.decShare < RULES.relShare && r.jobsPct < RULES.relJobs;
+    const flatRel = b ? Math.abs(b.cash) + b.cashNoise < RULES.cutCash : null;
+    const plan = !lowRel ? 'keeps' : flatRel ? 'merge' : flatRel === false ? 'keeps (+3 matters)' : 'no +3 run';
+    console.log(`${r.stat.padEnd(12)} jobs ${pct(r.jobsPct).padStart(6)}, decisive ${pct(r.decShare).padStart(6)}, spec-util ${(r.specUtil == null ? '-' : pct(r.specUtil)).padStart(6)}, +3 cash ${b ? `${pct(b.cash)}±${(b.cashNoise * 100).toFixed(1)}` : '-'}: ${call}; plan 10.1: ${plan}`);
+  }
+
+  // Teamwork and Judgement (slice 4) ride on other rolls, so their counts mean: a hand lent on a roll (swung: it passed only because of the
+  // hand), a Judgement roll to soften a failure (swung: it held), and the leader's hard calls (how many their Judgement changed).
+  console.log('\nTeamwork and Judgement, per week (swung: the hand or the Judgement roll changed the outcome)');
+  for (const [policy, p] of [...Object.entries(pooled), ['all', every]]) {
+    const tw = p.t.teamwork, jd = p.t.judgement, wk = p.weeks;
+    console.log(`${policy.padEnd(8)} hands ${num(tw.rolls / wk)} (swung ${num(tw.swung / wk)}, ${pct(tw.rolls ? tw.swung / tw.rolls : null)}), judgement rolls ${num(jd.rolls / wk)} (softened ${num(jd.swung / wk)}), leader's calls ${num(p.lead.calls / wk)} (judgement changed ${pct(p.lead.calls ? p.lead.misread / p.lead.calls : null)})`);
   }
 
   const date = new Date().toISOString().slice(0, 10);
