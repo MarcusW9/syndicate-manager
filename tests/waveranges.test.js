@@ -68,9 +68,9 @@ test('every recipe is well formed: ranges low to high, at least one enemy, known
   }
 });
 
-test('every job with waves varies from offer to offer (all six converted, 2026-12-03)', () => {
+test('every job with waves varies from offer to offer (all converted, 2026-12-03)', () => {
   const withWaves = Object.keys(FIGHT_RECIPES).filter((j) => FIGHT_RECIPES[j].waves?.length);
-  assert.equal(withWaves.length, 6);
+  assert.equal(withWaves.length, 7);
   for (const job of withWaves) {
     assert.ok(F.wavesVary(FIGHT_RECIPES[job].waves), job);
     const seen = new Set(keys.map((k) => JSON.stringify(F.resolveWaves(FIGHT_RECIPES[job].waves, job, k))));
