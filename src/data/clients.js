@@ -42,7 +42,7 @@ export const CLIENTS = [
     district: 'nightMarket',
     affiliation: null,
     desc: 'Lends money to half the Night Market from a sari shop. Generous until you\'re late.',
-    jobs: ['ledger', 'chrome', 'casino', 'kidnap', 'courier', 'paid_in_full', 'house_advantage', 'fitting_room', 'quiet_table', 'kit_return', 'the_last_collection', 'last_tether'],
+    jobs: ['ledger', 'chrome', 'casino', 'kidnap', 'courier', 'paid_in_full', 'house_advantage', 'fitting_room', 'quiet_table', 'kit_return', 'the_last_collection', 'last_tether', 'whose_book'],
   },
   {
     id: 'okonkwo',

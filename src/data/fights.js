@@ -200,7 +200,7 @@ export const FIGHT_JOBS = {
   queue_duty: 'holdYard', shutter_watch: 'holdYard', fitting_room: 'holdYard', quiet_table: 'holdYard', race_night_door: 'holdYard',
   inspection_hours: 'holdYard', closing_stack: 'holdYard', closing_sweep: 'holdYard', stable_turnover: 'holdYard', clear_the_ramp: 'holdYard',
   eyes_on_the_seal: 'holdYard', access_window: 'holdYard', tack_ledger: 'holdYard', dry_shelf: 'holdYard', still_on_the_books: 'holdYard',
-  someone_to_cover: 'holdYard',
+  someone_to_cover: 'holdYard', whose_book: 'holdYard',
 };
 
 // The priority words an order's tie-breaks may use (spec 12; the grammar is core/fight.js enemyOrder).
@@ -226,6 +226,12 @@ export const FIGHT_RECIPES = {
     waves: [
       { round: 3, count: 2, kind: 'drone' }, // opening the vault launches the Hei Lok's security drones
       { round: 5, count: 2, kind: 'corp' }, // the reactor-deck guards come up the stairs
+    ],
+  },
+  whose_book: {
+    waves: [
+      { round: 3, count: 3, kind: 'hired' }, // the collection firm calls in the crew waiting downstairs
+      { round: 5, count: 2, kind: 'hired' }, // the late-shift collectors arrive for the handover
     ],
   },
   // The Heights extracts (owner, 2026-11-20; docs/sims/heights-extracts-2026-11-20.md): corp backup calls left runners behind far past the
