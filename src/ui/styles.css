@@ -3483,10 +3483,10 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 
 /* Rewards you can see (2026-11-24, drafts/PROPOSAL-rewards-visibility.md). The report's spoils card (ui/gear.js spoilsCard):
    the piece large in its tier's colour, cut corner like every panel; it lands last when the report plays in. */
-.spoils { --tc: var(--tier-grey); position: relative; margin: 10px 0 12px; padding: 10px 12px 12px; border: 1px solid var(--tc); border-left-width: 3px;
+.spoils { --tc: var(--tier-grey); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; margin: 8px 0 10px; padding: 8px 12px 8px 8px; text-align: left; color: inherit; font: inherit; cursor: pointer; border: 1px solid var(--tc); border-left-width: 3px;
   background: color-mix(in srgb, var(--tc) 8%, var(--panel)); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
 .spoils--green { --tc: var(--tier-green); } .spoils--blue { --tc: var(--tier-blue); } .spoils--purple { --tc: var(--tier-purple); } .spoils--gold { --tc: var(--tier-gold); }
-.spoils__kicker { margin: 0 0 6px; display: flex; gap: 8px; align-items: center; color: var(--tc); font: 700 0.78rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
+.spoils__kicker { margin: 0; display: flex; gap: 8px; align-items: center; color: var(--tc); font: 700 0.78rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
 .spoils__text { display: grid; gap: 3px; min-width: 0; }
 .spoils__name { font: 700 1.05rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
 .spoils__eff { color: var(--accent-2); }
@@ -3497,21 +3497,20 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 /* The spoils bay (2026-12-03, owner: slots lined up like the inventory, and the loot drops in; the more it is worth, the bigger the landing).
    A row of BAG.cols cells; the piece takes as many as it does in the carry grid (--n). On a report's first open (.spoils--drop) it falls into
    its slot; Custom and up add rings and rays and shake the card; Premium more; Apex flashes the card and throws sparks. Display only. */
-.spoils__bay { --c: 64px; --t0: 0.25s; display: flex; gap: 6px; margin: 2px 0 10px; }
-.spoils__cell, .spoils__slot { flex: none; height: var(--c); }
-.spoils__cell { width: var(--c); border: 1px dashed #3a373f; background: rgba(255, 255, 255, 0.025); }
+.spoils { --c: 56px; --t0: 0.25s; }
+.spoils__go { color: var(--tc); font-size: 1.4rem; line-height: 1; }
+.spoils__text { display: grid; gap: 2px; min-width: 0; }
+.spoils__slot { height: var(--c); max-width: 42vw; }
 .spoils__slot { position: relative; width: calc(var(--n) * var(--c) + (var(--n) - 1) * 6px); display: grid; place-items: center; border: 1px solid var(--tc);
   background: color-mix(in srgb, var(--tc) 10%, #0b0a0d); box-shadow: inset 0 0 14px color-mix(in srgb, var(--tc) 18%, transparent); }
 .spoils__item { position: relative; z-index: 2; display: grid; place-items: center; width: 100%; height: 100%; padding: 4px; }
 .spoils__item svg { width: 100%; height: 100%; }
 .spoils__rays, .spoils__ring, .spoils__spark { display: none; }
-@media (max-width: 380px) { .spoils__bay { --c: 56px; } }
 /* On the first open: the bay fades in, the piece drops, the hit lands (--hit), then the words. */
 .spoils--drop { --hit: calc(var(--t0) + 0.36s); }
-.spoils--drop .spoils__cell, .spoils--drop .spoils__slot { animation: spoils-fade 0.3s ease-out both; }
 .spoils--drop .spoils__item { animation: spoils-drop 0.62s cubic-bezier(0.3, 1.35, 0.5, 1) both; animation-delay: var(--t0); }
 .spoils--drop .spoils__slot { animation: spoils-fade 0.3s ease-out both, spoils-hit 0.5s ease-out both; animation-delay: 0s, var(--hit); }
-.spoils--drop .spoils__text, .spoils--drop .perks, .spoils--drop .spoils__go, .spoils--drop .spoils__who { animation: tl-in 0.45s ease-out both; animation-delay: calc(var(--hit) + 0.12s); }
+.spoils--drop .spoils__text, .spoils--drop .spoils__go { animation: tl-in 0.45s ease-out both; animation-delay: calc(var(--hit) + 0.12s); }
 /* Verified: a soft flash on the hit. Custom and up: rings, rays and a shake. */
 .spoils--p1.spoils--drop .spoils__slot, .spoils--p2.spoils--drop .spoils__slot, .spoils--p3.spoils--drop .spoils__slot, .spoils--p4.spoils--drop .spoils__slot { animation: spoils-fade 0.3s ease-out both, spoils-flash 0.9s ease-out both; animation-delay: 0s, var(--hit); }
 .spoils--p2.spoils--drop, .spoils--p3.spoils--drop, .spoils--p4.spoils--drop { animation: spoils-shake 0.45s linear both; animation-delay: var(--hit); }

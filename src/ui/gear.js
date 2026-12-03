@@ -443,7 +443,7 @@ export function renderGearSheet(ui, state, op, slot) {
 
 /**
  * The report's spoils card (owner, 2026-11-24, drafts/PROPOSAL-rewards-visibility.md A1): a dropped piece Verified or
- * better, large, with what it does, its perks, and Give to (the runner it helps most, core/loot.js bestTaker) or the
+ * better, as one short tappable row (2026-12-03): the piece in its slot, what it does and its perks; a tap opens it in the stash. It was Give to (core/loot.js bestTaker) or the
  * stash. Once given, it says who has it. line: the report's loot line ({ uid, tier }). Empty when the item is gone.
  */
 export function spoilsCard(ui, state, line, { reveal = false } = {}) {
@@ -453,29 +453,25 @@ export function spoilsCard(ui, state, line, { reveal = false } = {}) {
   const item = inStash ?? (holder && carried(holder).find((i) => i.uid === line.uid));
   if (!item) return '';
   const colour = (TIERS[item.tier] ?? TIERS[BASE_TIER]).colour;
-  const best = inStash ? bestTaker(state, item) : null;
   const art = gearArt(item, { width: 160 });
   const power = Math.max(0, Object.keys(TIERS).indexOf(item.tier ?? BASE_TIER)); // 0 Standard .. 4 Apex: how big the landing is
   const cells = Math.min(BAG.cols, cellsOf(item.type)); // a long piece takes three cells, like the carry grid
   const sparks = power >= 4 ? Array.from({ length: 10 }, (_, i) => `<i class="spoils__spark" style="--a:${i * 36 + 12}deg; --d:${58 + (i % 3) * 14}px"></i>`).join('') : '';
+  const perks = perksOf(item).filter(Boolean).map((p) => p.name).join(' · ');
+  const act = holder ? `data-action="open-armoury" data-tab="carried"` : `data-action="spoils-open" data-id="${esc(item.uid)}"`;
+  // One short, tappable row (owner, 2026-12-03: "as short as possible so the main detail is the crew"): the piece in its slot and its words;
+  // a tap opens it in the stash (or the Armoury when someone carries it). No Give to here: that is on its stash sheet.
   return `
-    <section class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" aria-label="Spoils">
-      <p class="spoils__kicker">Spoils ${tierTag(item)}</p>
-      <div class="spoils__bay" aria-hidden="true">
-        <span class="spoils__slot ${tierFrame(item)}" style="--n:${cells}">
-          <span class="spoils__rays"></span><span class="spoils__ring"></span><span class="spoils__ring spoils__ring--b"></span>${sparks}
-          <span class="spoils__item">${art ?? glyphFor(item)}</span>
-        </span>
-        ${Array.from({ length: BAG.cols - cells }, () => '<span class="spoils__cell"></span>').join('')}
-      </div>
-      <div class="spoils__text"><strong class="spoils__name">${esc(itemTitle(item))}</strong>
-        <span class="spoils__eff small">${esc(itemEffect(item))}</span>${apexHistory(item)}</div>
-      ${perkList(item)}
-      ${holder ? `<p class="spoils__who small">${esc(holder.handle)} carries it now.</p>` : `<div class="spoils__go">
-        ${best ? `<button class="btn btn--primary" data-action="stash-give" data-id="${esc(`${item.uid}|${best.op.id}`)}">Give to ${esc(best.op.handle)} <span>${esc(best.text)}</span></button>` : ''}
-        <button class="btn btn--ghost" data-action="open-armoury" data-tab="stash">${best ? 'Stash' : 'To the stash'}</button>
-      </div>`}
-    </section>`;
+    <button class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" ${act} aria-label="Spoils: ${esc(itemTitle(item))}. Opens it in the stash.">
+      <span class="spoils__slot ${tierFrame(item)}" style="--n:${cells}" aria-hidden="true">
+        <span class="spoils__rays"></span><span class="spoils__ring"></span><span class="spoils__ring spoils__ring--b"></span>${sparks}
+        <span class="spoils__item">${art ?? glyphFor(item)}</span>
+      </span>
+      <span class="spoils__text"><span class="spoils__kicker">Spoils ${tierTag(item)}${holder ? ` <span class="muted">· ${esc(holder.handle)} carries it</span>` : ''}</span>
+        <strong class="spoils__name">${esc(itemTitle(item))}</strong>
+        <span class="spoils__eff small">${esc(itemEffect(item))}${perks ? ` · ${esc(perks)}` : ''}</span>${apexHistory(item)}</span>
+      <span class="spoils__go" aria-hidden="true">›</span>
+    </button>`;
 }
 
 /**
