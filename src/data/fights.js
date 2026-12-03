@@ -206,6 +206,8 @@ export const FIGHT_JOBS = {
 // The priority words an order's tie-breaks may use (spec 12; the grammar is core/fight.js enemyOrder).
 export const PRIORITY_WORDS = ['protected', 'radio', 'low', 'exposed', 'approaching'];
 
+// Wave ranges (2026-12-03): a wave's round and count may be [min, max] and its kind a list; each offer draws its own once (core/fight.js
+// resolveWaves, from the job and the offer's id), so the planning read shows the waves the run meets.
 // Fight recipes by job id (slice 3d): a job's own waves and its cap on reactive reinforcements. waves: [{ round, kind?, count }],
 // spawned at the start of that round, all approaching, one new group per wave, on their own budget (never counted in the
 // fight's `extras`). kind: an ENEMIES kind; left out, a wave sends who the clocks send (core/fight.js reinforceKind: the
@@ -224,14 +226,14 @@ export const FIGHT_RECIPES = {
   last_tether: {
     maxExtraEnemies: 0,
     waves: [
-      { round: 3, count: 2, kind: 'drone' }, // opening the vault launches the Hei Lok's security drones
-      { round: 5, count: 2, kind: 'corp' }, // the reactor-deck guards come up the stairs
+      { round: [2, 3], count: 2, kind: 'drone' }, // opening the vault launches the Hei Lok's security drones (how fast they scramble varies)
+      { round: [5, 6], count: [1, 2], kind: 'corp' }, // the reactor-deck guards come up the stairs (one or two on shift)
     ],
   },
   whose_book: {
     waves: [
-      { round: 3, count: 3, kind: 'hired' }, // the collection firm calls in the crew waiting downstairs
-      { round: 5, count: 2, kind: 'hired' }, // the late-shift collectors arrive for the handover
+      { round: [3, 4], count: [2, 3], kind: 'hired' }, // the collection firm calls in the crew waiting downstairs
+      { round: [5, 6], count: [2, 3], kind: 'hired' }, // the late-shift collectors arrive for the handover
     ],
   },
   // The Heights extracts (owner, 2026-11-20; docs/sims/heights-extracts-2026-11-20.md): corp backup calls left runners behind far past the

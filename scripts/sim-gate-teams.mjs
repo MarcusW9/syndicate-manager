@@ -5,6 +5,7 @@
 //
 //   node scripts/sim-gate-teams.mjs [seeds=24] [fights a roster=100] [date] [job id] [--no-waves]
 //   With no job id, this runs every job; --no-waves keeps the selected job's reinforcement cap for a matched control.
+//   --waves-at=most|least (anywhere after the job id): a job's wave ranges at their hard or easy end; by default each fight draws its own.
 //
 // Team: "best" is the team the planning read likes best (fightOddsFor: win, then fewest lost, then downs) out of
 // every team of the job's size; "first" is the first able runners of the roster. Fights are hands-off on the
@@ -33,6 +34,10 @@ const FIGHTS = Number(process.argv[3] ?? 100);
 const DATE = process.argv[4] ?? new Date().toISOString().slice(0, 10);
 const ONLY = process.argv[5];
 if (ONLY && !FIGHT_JOBS[ONLY]) throw new Error(`Unknown fight job: ${ONLY}`);
+// Wave ranges (2026-12-03, core/fight.js resolveWaves): each fight draws its own waves, as offers do; --waves-at=most (or least) plays
+// every fight at a range's hard (or easy) end instead, to check the bars hold there too.
+const WAVES_AT = (process.argv.find((a) => a.startsWith('--waves-at=')) ?? '').slice('--waves-at='.length) || null;
+if (WAVES_AT && !['most', 'least'].includes(WAVES_AT)) throw new Error('--waves-at takes most or least');
 if (process.argv[6] === '--no-waves') {
   if (!FIGHT_RECIPES[ONLY]?.waves) throw new Error('--no-waves needs a job with authored waves');
   FIGHT_RECIPES[ONLY] = { ...FIGHT_RECIPES[ONLY], waves: [] };
@@ -84,7 +89,7 @@ const droneSwarm = (b) => {
 };
 
 function play(args, seed, tag, { drones = false } = {}) {
-  const b = Fight.buildFight({ ...args, watched: true }, makeRng(hash('gb', tag, seed)));
+  const b = Fight.buildFight({ ...args, waveKey: WAVES_AT ?? `sim:${tag}:${seed}`, watched: true }, makeRng(hash('gb', tag, seed)));
   if (drones) droneSwarm(b);
   const hit = { burstRound: null, vector: 0, killed: 0 };
   const rng = makeRng(hash('gp', tag, seed));

@@ -38,7 +38,7 @@ import { weaponOf, armourOf } from './battle.js';
 import { BATTLE } from '../data/battle.js';
 import { patchBonus, counted } from './gear.js';
 import { specialLook, blowLook, layoutFight, enemyUnit } from './fightmap.js';
-import { d20, makeRng, hash } from './rng.js';
+import { d20, makeRng, hash, hashRng } from './rng.js';
 import { copier } from './copy.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
 
@@ -208,14 +208,41 @@ export function newEnemy(b, kind, rng, { arriving = false, group = 0 } = {}) {
 const newGroup = (b) => { b.nextGroup = (b.nextGroup ?? 1) + 1; return b.nextGroup - 1; };
 
 /**
+ * A recipe's waves as one fight meets them (wave ranges, 2026-12-03). In data/fights.js FIGHT_RECIPES a wave's `count` and `round` may be
+ * a range [min, max] and its `kind` a list of kinds; each is drawn once, here, from a hash of the job and `waveKey` (the offer's id, which
+ * the planning read and the run share), so the read shows the waves the run meets and no other roll moves. The fight keeps plain numbers
+ * (b.recipe), so the save shape is unchanged. waveKey 'most' and 'least' take a range's hard and easy ends (the sims): 'most' the most
+ * enemies at the earliest round, 'least' the fewest at the latest, each the first kind listed.
+ */
+export function resolveWaves(waves, job = null, waveKey = null) {
+  const rng = hashRng('waves', job ?? '', waveKey ?? '');
+  const end = waveKey === 'most' || waveKey === 'least' ? waveKey : null;
+  const span = (v, hard) => {
+    if (!Array.isArray(v)) return v;
+    const [lo, hi] = v;
+    if (end) return (end === 'most') === hard ? hi : lo;
+    return lo + Math.floor(rng() * (hi - lo + 1));
+  };
+  const kindOf = (k) => (!Array.isArray(k) ? k : end ? k[0] : k[Math.floor(rng() * k.length)]);
+  return waves.map((w) => {
+    const out = { round: span(w.round, false), count: span(w.count, true) };
+    const kind = kindOf(w.kind);
+    if (kind) out.kind = kind;
+    return out;
+  }).sort((a, b) => a.round - b.round);
+}
+/** Whether a recipe varies from offer to offer (any range or kind list). */
+export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count) || Array.isArray(w.round) || Array.isArray(w.kind));
+
+/**
  * Build a fight. type: 'holdHack' | 'holdExtract' | 'holdYard'. diff: the fight's base difficulty (the job's typical
  * roll). threat: the job's threat 1-5 (how many enemies start). site: a district id (who they are).
  * crew: the inside team (operatives, still standing). overwatch: an overwatchOf() read from core/battle.js
  * or null; wheels: { id, handle, value } for the driver in the van; standbyOp: the standby, who rides with
- * the van. rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
+ * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition = null, job = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
   const def = FIGHTS[type];
   const b = {
     engine: 2, type, stage: 0, round: 0, diff, closed: !!closed, // closed: the fight is in a closed zone (a rifle's close range, 2026-12-02)
@@ -241,7 +268,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition 
   // 3d: the job's recipe (data/fights.js FIGHT_RECIPES): its authored waves (their own budget) and the cap on reactive reinforcements.
   const recipe = FIGHT_RECIPES[job] ?? null;
   b.maxExtra = recipe?.maxExtraEnemies ?? def.maxExtraEnemies ?? FIGHT.maxExtraEnemies;
-  b.recipe = recipe?.waves?.length ? { waves: recipe.waves.map((w) => ({ ...w })) } : null;
+  b.recipe = recipe?.waves?.length ? { waves: resolveWaves(recipe.waves, job, waveKey) } : null; // ranges drawn once (resolveWaves)
   if (approach === 'stealth') startClose(b); // a quiet way in lets the close fighters start in among them (2026-12-01)
   if (standbyOp) b.standby = runnerOf(standbyOp, approach, b.runners.length);
   // Help sent to a hit post (core/contracts.js, 2026-11-21): each joins at the start of their round.
