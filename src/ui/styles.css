@@ -2126,7 +2126,7 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .rbadges { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .rbadge { display: inline-flex; align-items: center; gap: 4px; color: var(--bc); font: 700 0.64rem var(--display); letter-spacing: 0.11em; text-transform: uppercase; white-space: nowrap; }
 .rbadges__more { font: 700 0.64rem var(--display); color: var(--muted); letter-spacing: 0.1em; }
-.rpeople { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.rpeople { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .rcard { display: flex; flex-direction: column; gap: 0; padding: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; min-height: var(--tap); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
 .rcard--badnight { border-color: rgba(255, 74, 74, 0.4); box-shadow: inset 3px 0 0 var(--danger); }
 .rcard__who { display: flex; gap: 8px; align-items: center; }
@@ -4372,3 +4372,19 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .seatrow__face { display: grid; place-items: center; }
 .seatrow__btns { display: grid; gap: 4px; }
 .seat__does { margin: 0 0 6px; }
+
+/* The reader, polished (2026-12-03, owner: the right-hand side looked like basic cards): one header for every message (a monospace kicker over the
+   title), the raid warning as a readout strip, a button and a short list, the report's loot row always on top. Tokens as the dispatcher's. */
+.reader .rhead__kick, .dsp-reader .rhead__kick { font: 600 0.66rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; color: var(--dsp-faint, #8a828b); }
+.rfacts { display: flex; align-items: stretch; gap: 0; margin: 4px 0 14px; border: 1px solid var(--dsp-hair, #2c2a30); background: linear-gradient(180deg, #1c1b20, #141317); }
+.rfacts .lmk { flex: none; align-self: center; margin: 0 6px 0 4px; }
+.rfacts__c { flex: 1 1 0; min-width: 0; display: grid; align-content: center; gap: 2px; padding: 10px 12px; border-left: 1px solid var(--dsp-hair, #2c2a30); }
+.rfacts__c i { font: 600 0.58rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dsp-faint, #8a828b); }
+.rfacts__c b { font: 700 1rem var(--display, inherit); letter-spacing: 0.04em; color: #e9e4e7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rfacts__c:nth-of-type(2) b { color: var(--dsp-amber, #e2a23f); }
+.rbtn { width: 100%; border: 1px solid color-mix(in srgb, var(--dsp-teal, #6fb8b0) 55%, transparent); color: var(--dsp-teal, #6fb8b0); background: rgba(111, 184, 176, 0.07); letter-spacing: 0.12em; text-transform: uppercase; }
+.rbtn:hover, .rbtn:focus-visible { background: rgba(111, 184, 176, 0.14); }
+.rtodo { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 0; }
+.rtodo li { position: relative; padding: 9px 4px 9px 22px; border-top: 1px solid var(--dsp-hair, #2c2a30); color: #cfc8cc; font-size: 0.9rem; }
+.rtodo li::before { content: ''; position: absolute; left: 4px; top: 1.05em; width: 6px; height: 6px; background: var(--dsp-teal, #6fb8b0); }
+.reader .stack, .dsp-reader .stack { margin-bottom: 14px; }

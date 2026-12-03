@@ -32,6 +32,11 @@ export function hallMark(d, { dim = false, raid = false } = {}) {
 }
 /** A raid's hall, its landmark beside the words: where, when, who. */
 export const raidWhere = (r, extra = '') => `<div class="raidwhere">${hallMark(r.district, { raid: r.answer !== 'paid' && !r.done })}<p class="small"><strong>${esc(hallLabel(r.district))}</strong> · ${esc(raidWhen(r))} · ${esc(raidWho(r))}${extra}</p></div>`;
+/** A raid's facts as a readout strip (owner, 2026-12-03, polish): the hall's landmark, then Hall, When and By in labelled cells. */
+export const raidFacts = (r) => `<div class="rfacts">${hallMark(r.district, { raid: r.answer !== 'paid' && !r.done })}
+  <span class="rfacts__c"><i>Hall</i><b>${esc(hallLabel(r.district).replace(/^the /, '').replace(/^./, (c) => c.toUpperCase()))}</b></span>
+  <span class="rfacts__c"><i>When</i><b>${esc(raidWhen(r))}</b></span>
+  <span class="rfacts__c"><i>By</i><b>${esc(raidWho(r))}</b></span></div>`;
 /** When a warned raid comes: "today", "tomorrow", or the weekday with the days to go. */
 export function raidWhen(r) {
   const left = r.day - state.day;
