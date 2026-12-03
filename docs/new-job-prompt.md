@@ -265,6 +265,12 @@ and combat across the job; keep social, cool and tech together to about half the
   runs at least its threat in days, with prep stops from a shared library and a pay rise for the
   days added, so write `days` and `pay` for the job as it is, not for its prep.
   crewSize: 2 rookie, 3 mid, 4 big. heat: 0.
+- Extras (optional): an unnamed person who comes back in two or more crises (a stallholder,
+  a night clerk, a driver) can get a name per run. Declare `extras: { holder: 'she' }` after
+  keyStats (she, he or they: the pronoun your text uses for them) and write {holder} where
+  the name goes; the game picks a local name each run (Mrs. Wong one time, Rosa Reyes the
+  next). Introduce them with their role ("Its stallholder, {holder}, swears she paid").
+  Never in the brief. Up to three extras; they don't replace the job's named street contact.
 - keyStats: the 2-3 stats the job leans on (any of the rolled stats above: combat,
   stealth, tech, social, piloting, medical, cool, agility, awareness, demolitions).
 - id: snake_case, new. The export name: SCREAMING_SNAKE_CASE of the job's name.
@@ -400,6 +406,8 @@ opposition: police | corporate | none
 waves: (none, or one line each, in round order)
   round 3: 3 hired, because <the story's reason>
   round 5: 2 (no kind: the job's opposition, else the district's usual enemy), because <reason>
+  round 3-4: 2-3 hired or enforcer, because <reason>  (a range or a choice of kinds: each
+    offer draws its own, so the same job fights differently; prefer ranges to fixed numbers)
   kinds: hired, corp, drone, enforcer, police, secforce
 reinforcement cap: (optional; how many backup calls and clock arrivals at most, default 2)
 */

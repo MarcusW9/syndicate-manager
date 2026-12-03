@@ -10,6 +10,7 @@ import { CAST } from '../data/cast.js';
 import { SITUATIONS } from '../data/situations.js';
 import { NAMES } from '../config/names.js';
 import { validateMaps } from './validate.js';
+import { EXTRA_PRONOUNS } from '../data/extras.js';
 
 const ROLES = Object.keys(ROLE_PROFILES);
 const KINDS = new Set(['push', 'adapt', 'abort', 'extract', 'stabilise']);
@@ -156,8 +157,20 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
     }
   }
 
+  // Extras (2026-12-03, core/extras.js): unnamed people the run names from its district's pool. { key: 'she' | 'he' | 'they' }.
+  const extras = job.extras ?? {};
+  for (const [key, pronoun] of Object.entries(extras)) {
+    if (!EXTRA_PRONOUNS.includes(pronoun)) errors.push(`extras.${key}: "${pronoun}" (she, he or they: the pronoun the text uses)`);
+    if (CAST[key] || PLAIN_TOKENS.has(key) || ['rival', 'rivalTong', 'ambushers', 'law'].includes(key)) errors.push(`extras.${key}: the name is already a token`);
+  }
+  const said = new Set();
   for (const [where, text] of texts(job)) {
     for (const [, key, sub] of text.matchAll(/\{(\w+)(?::(\w+))?\}/g)) {
+      if (extras[key] && !sub) {
+        said.add(key);
+        if (where === 'brief') errors.push(`brief: {${key}} is an extra; the brief is read before a run names them (write the role: "a stallholder")`);
+        continue;
+      }
       if (CAST[key]) {
         if (sub && !CAST[key].lines?.[sub]) errors.push(`${where}: {${key}:${sub}}: ${key} has no "${sub}" lines`);
       } else if (!PLAIN_TOKENS.has(key) || sub) {
@@ -170,6 +183,7 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
     const max = where.endsWith(': label') ? MAX_LABEL : where === 'brief' ? MAX_BRIEF : MAX_LINE;
     if (text.length > max) warnings.push(`${where}: ${text.length} characters (keep it under ${max} for a phone)`);
   }
+  for (const key of Object.keys(extras)) if (!said.has(key)) warnings.push(`extras.${key}: declared but never written as {${key}}`);
   if (job.maps) errors.push(...validateMaps(job)); // a multi-map job (core/multimap.js): its stops, routes and crises
   if (job.trail || (job.crises ?? []).some((c) => c.trail)) errors.push('"trail" was renamed on 2026-11-23: the job\'s `maps`, and a stop\'s crisis is marked stop: true');
   return { errors, warnings };

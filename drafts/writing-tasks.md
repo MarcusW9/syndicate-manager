@@ -52,6 +52,13 @@ experienced. Templates times packs gives variety without writing every combinati
 ---
 
 
+
+## Name pools (2026-12-03, `src/data/extras.js`)
+
+A job's extras (an unnamed stallholder, a night clerk) now get a name each run from their district's pool, by the pronoun the text
+uses. Every name in `EXTRA_NAMES` is Claude's placeholder: five districts, each with `she`, `he` and `they` lists of six to eight. Rewrite
+them to taste: keep at least six a list, keep the district's mix (WORLD.md), and avoid any canon surname (a test checks against the cast
+and clients). First used by Whose Book (three stallholders: `slip`, `offered`, `numb`).
 ## Prep stops (2026-11-24): Claude's first draft, for the owner to mark
 
 Long jobs (threat 2 and up) now play one to three **prep stops** before the job itself, one a day, from a shared library in `src/data/prepStops.js` (33 stops since 2026-11-24: 8 that fit anywhere and 5 for each district). Every line there is Claude's draft. Each stop has: `place` (shown on the job page's route, "A roof across the street from the place"), `time` and `arrive` (the watch heading and the first line of the stop), the crisis `text`, and per choice a `label`, `success`, `failure` and two `report` lines. The abort line and its report are shared (`abort()` at the top of the file). Also yours: `PREP_FINALE` (the line as the crew goes in on the job's day, by approach) and `PREP_HEADING` ("Setting it up", the watch heading between stops).

@@ -29,9 +29,10 @@ test('every job has a report line for every outcome', () => {
 });
 
 test('report lines only use slots the game can fill', () => {
-  const all = [...MISSIONS.flatMap((m) => m.crises), ...TWISTS];
-  for (const c of all) for (const ch of c.choices) for (const line of Object.values(ch.report ?? {})) {
-    for (const [, key] of line.matchAll(/\{(\w+)(?::\w+)?\}/g)) assert.ok(SLOTS.has(key), `${c.id}.${ch.id}: unknown slot {${key}}`);
+  // A job's own extras (core/extras.js) are slots too, in that job's lines only.
+  const all = [...MISSIONS.flatMap((m) => m.crises.map((c) => [c, m.extras ?? {}])), ...TWISTS.map((c) => [c, {}])];
+  for (const [c, extras] of all) for (const ch of c.choices) for (const line of Object.values(ch.report ?? {})) {
+    for (const [, key] of line.matchAll(/\{(\w+)(?::\w+)?\}/g)) assert.ok(SLOTS.has(key) || extras[key], `${c.id}.${ch.id}: unknown slot {${key}}`);
   }
 });
 

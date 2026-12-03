@@ -260,6 +260,12 @@ and combat across the job; keep social, cool and tech together to about half the
   (it runs at least its threat in days, with prep stops and a pay rise for the days added), so
   write `days` and `pay` for the job as it is, not for its prep.
   crewSize: 4 (3 only for a small, quiet job). heat: 0.
+- Extras (optional): an unnamed person who comes back in two or more crises (a stallholder,
+  a night clerk, a driver) can get a name per run. Declare `extras: { holder: 'she' }` after
+  keyStats (she, he or they: the pronoun your text uses for them) and write {holder} where
+  the name goes; the game picks a local name each run (Mrs. Wong one time, Rosa Reyes the
+  next). Introduce them with their role ("Its stallholder, {holder}, swears she paid").
+  Never in the brief. Up to three extras; they don't replace the job's named street contact.
 - keyStats: the 2-3 stats the job leans on (any of the rolled stats above: combat,
   stealth, tech, social, piloting, medical, cool, agility, awareness, demolitions).
 - TOP OF THE BOARD (threat 4-5): this crew has grown past talking and sneaking.
@@ -270,8 +276,9 @@ and combat across the job; keep social, cool and tech together to about half the
   - Most top-tier jobs go loud: unless the PITCH says "fight: no", write the FIGHT block
     below.
   - The client's secrets stay secrets: hint at most, never confirm them.
-  - Never invent a named person: use a role ("the night clerk", "the barge engineer").
-    Named people come only from the lists in the CONTEXT.
+  - Never invent a named person: use a role ("the night clerk", "the barge engineer"),
+    or make them an extra (above) so the game names them. Named people come only from the
+    lists in the CONTEXT.
 - id: snake_case, new. The export name: SCREAMING_SNAKE_CASE of the job's name.
 
 FORMAT (copy this shape exactly; this is a cut-down real job)
@@ -393,6 +400,8 @@ opposition: police | corporate | none
 waves: (none, or one line each, in round order)
   round 3: 3 hired, because <the story's reason>
   round 5: 2 (no kind: the job's opposition, else the district's usual enemy), because <reason>
+  round 3-4: 2-3 hired or enforcer, because <reason>  (a range or a choice of kinds: each
+    offer draws its own, so the same job fights differently; prefer ranges to fixed numbers)
   kinds: hired, corp, drone, enforcer, police, secforce
 reinforcement cap: (optional; how many backup calls and clock arrivals at most, default 2)
 */
