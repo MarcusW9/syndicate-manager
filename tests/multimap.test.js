@@ -32,6 +32,27 @@ function game(seed) {
 }
 const start = (s) => M.startMission(s, s.jobs[0].id, s.crew.map((o) => o.id), 'stealth');
 
+test('Still Afloat can skip to the yard, branch through either lead, or resume a lead after the honest stall', () => {
+  const tpl = templateById('still_afloat');
+  const route = { path: ['claims'], wrongUsed: false };
+  const leads = new Set();
+  const detours = new Set();
+  for (let seed = 1; seed <= 30; seed++) {
+    assert.equal(nextStopOf(tpl, seed, route, 'claims', { success: true, margin: MULTI_MAP.skipMargin }).next, 'finale');
+    const normal = nextStopOf(tpl, seed, route, 'claims', { success: true, margin: MULTI_MAP.skipMargin - 1 });
+    leads.add(normal.next);
+    assert.equal(nextStopOf(tpl, seed, route, normal.next, { success: true }).next, 'finale');
+    const bad = nextStopOf(tpl, seed, route, 'claims', { success: false });
+    if (bad.wrong) {
+      assert.equal(bad.next, 'stall');
+      detours.add(bad.then);
+      assert.equal(nextStopOf(tpl, seed, { path: ['claims', 'stall'], wrongUsed: true, then: bad.then }, 'stall', { success: false }).next, normal.next);
+    }
+  }
+  assert.deepEqual([...leads].sort(), ['pilot', 'workshop']);
+  assert.deepEqual([...detours].sort(), ['pilot', 'workshop']);
+});
+
 test('Kidnap Rescue has maps the validator accepts, and the validator catches a broken one', () => {
   assert.ok(KIDNAP.maps);
   assert.deepEqual(validateMissions([KIDNAP]), []);

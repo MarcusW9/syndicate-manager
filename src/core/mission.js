@@ -55,7 +55,7 @@ import { HOME_HALL } from '../data/halls.js';
 import { crewOf, actors, overwatchOp, standbyOp, standbyReady, driver, onJob, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
-import { describeFightPending, fightChoices, fightSnapshot } from './runfight.js';
+import { describeFightPending, fightChoices, fightSnapshot, startFight } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
 import { noteOverwatchJob } from './specialisations.js';
 import { checkLevelUps } from './levelup.js';
@@ -226,11 +226,13 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
   }
   // Incidents: the way in, inside, the target (core/incidents.js).
   queue.splice(0, queue.length, ...weaveIncidents(queue, planIncidents(rng, approach, view.threat)));
+  const finaleAt = tpl.finaleFight ? queue.findIndex((q) => q.type === 'incident' && q.zone === 'target') : -1;
+  if (finaleAt >= 0) queue[finaleAt] = { type: 'incident', id: 'finaleFight', zone: 'target' };
   // A twist lands somewhere in the middle of the job, never before the first beat. An `early` twist
   // (found at the door, e.g. a bad headcount) lands right after the first beat; the roll is still
   // spent, so no other roll moves.
   if (job.twist) {
-    const roll = 1 + Math.floor(rng() * (queue.length - 1));
+    const roll = 1 + Math.floor(rng() * (finaleAt >= 0 ? finaleAt : queue.length - 1));
     const at = twistById(job.twist)?.early ? 1 : roll;
     queue.splice(at, 0, { type: 'crisis', id: job.twist, twist: true });
   }
@@ -453,14 +455,18 @@ export function runIncident(prev) {
   const state = structuredClone(prev);
   const am = state.activeMission;
   const tpl = templateById(am.templateId);
-  // Once the crew has gone loud, what's left (short of the target) is a fight.
-  const id = am.wentLoud && step.zone !== 'target' && !incidentById(step.id).danger ? 'guard' : step.id;
-  const inc = incidentIn(id, tpl.district); // the district's own lines where written (slice 4)
   const able = actors(state, am);
   if (!able.length) {
     exitRun(state, am, { text: 'Nobody left who can carry on.', choice: 'The crew pull out', report: 'With nobody left standing to finish it, the crew pulled out.' });
     return state;
   }
+  if (step.id === 'finaleFight') {
+    startFight(state, am, tpl, null, step.id, step.zone, incidentDifficulty(tpl, am, tpl.finaleFight), able);
+    return state;
+  }
+  // Once the crew has gone loud, what's left (short of the target) is a fight.
+  const id = am.wentLoud && step.zone !== 'target' && !incidentById(step.id).danger ? 'guard' : step.id;
+  const inc = incidentIn(id, tpl.district); // the district's own lines where written (slice 4)
   const diff = incidentDifficulty(tpl, am, inc);
   // The heat penalty for letting it ride is on the first crisis roll (core/heat.js), so incidents leave it alone.
   const rollCtx = { approach: am.approach, recommended: tpl.crewSize, intel: intelFor(state, tpl.district, am.inside), job: incidentContext(state, am, inc, diff), alert: am.alert ?? 0 };
