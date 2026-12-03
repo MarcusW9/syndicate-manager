@@ -1,8 +1,12 @@
 # Handoff: more threat 4-5 jobs (2026-12-03)
 
-Read `CLAUDE.md` first. This file has three parts: a review of the jobs we have, ten pitches for new ones, and, last, one long prompt to paste into an
-autopilot session that writes and adds them. Each pitch is a starting point, not canon: anything that names a new person, place or faction goes
-through `add-lore`, which asks the owner first.
+Read `CLAUDE.md` first. This file has five parts: a review of the jobs we have, ten pitches for new ones, how the work is split, a ready
+PITCH block for each pitch, and the prompt for the session that adds the drafts. Each pitch is a starting point, not canon: anything that
+names a new person, place or faction goes through `add-lore`, which asks the owner first.
+
+**The split (owner, 2026-12-03):** Copilot Chat drafts each job with `docs/new-job-prompt.md`. The owner reads and refines the draft there,
+then brings it back to a Claude Code session, which adds it with `/add-job` and runs the sims for any fight. Writing is where the tokens go;
+adding and balancing need this repo's context and the sims.
 
 ## 1. How many more
 
@@ -30,10 +34,9 @@ Today (`MISSIONS`, heist-only prep jobs left out): threat 1-5 = 27 · 22 · 17 �
    - Top-tier jobs are where a crew has grown those stats, so each new threat 4-5 job should roll **at least two of: agility, awareness,
      demolitions, piloting, medical, combat**.
    - A breaching-charge choice (demolitions) should note it raises the alarm and adds heat (proposal section 13).
-2. **`docs/new-job-prompt.md` is out of date here.**
-   - `keyStats` still lists `driving`; the stat has been `piloting` since save v51.
-   - It never mentions agility, awareness or demolitions.
-   - Fix the prompt in the same change as the first job, so outside drafts stop using the old stat list.
+2. **`docs/new-job-prompt.md` was out of date here (fixed 2026-12-03).** It listed `driving` (the stat has been `piloting` since save v51)
+   and never mentioned agility, awareness or demolitions. It now lists every stat a choice can roll, says when to use the three new ones,
+   and asks threat 4-5 jobs for at least two of agility, awareness, demolitions, piloting, medical and combat.
 3. **Fight recipes are rare.** Only 8 jobs have a `FIGHT_RECIPES` entry. Every other job goes loud on the generic wave of its type.
    - At threat 4-5 a fight is likely, so each new job should come with a `/* FIGHT */` block and a recipe, with the sims run.
    - The 2026-11-20 rule applies: no more than 15% of runners left behind on steady. Watch corp backup calls on Glass Heights extractions.
@@ -146,76 +149,182 @@ Derby night: someone means to fix the race through a viewing pod's downwash on t
 
 ---
 
-## 4. The prompt for autopilot
+## 4. How to draft a job in Copilot Chat
 
-Paste everything in the box into a fresh Claude Code session on this repository (Opus, because fight jobs need the sims).
+1. Open Copilot Chat with Opus picked, in a fresh chat for each job (or one chat per two or three jobs, if it keeps the quality).
+2. Paste the whole box from `docs/new-job-prompt.md` (from the first line after the opening ```` to the closing ````).
+3. Replace its PITCH block at the bottom with one from section 5 below.
+4. Add this line after the PITCH, because these bars are not in the prompt itself:
+   `Also: 9 crises for a single-map job, 11-15 with maps. Model the quality on a job whose every crisis is a person, an object they hold back and why. Never invent a named person: use a role ("the night clerk").`
+5. Read the reply. Ask for changes in the same chat (a flat crisis, a line too long, a choice that is the same action twice).
+6. Bring it back here: in a Claude Code session on **Opus** (fight jobs need the sims), type `/add-job` and paste the file. Several files can
+   go in one paste. For a batch, use the prompt in section 6 instead.
+
+## 5. PITCH blocks, ready to paste
+
+Each one replaces the PITCH block at the bottom of the prompt.
+
+**C. Below the Waterline**
+
+```
+Client: Forewoman Tse
+District: Glass Heights
+Tier: threat 4  routine: no
+Idea: Veridian-Apex sealed a maintenance shaft after an oxygen-quota sensor failed and blamed the Underterrace cooperative; the shaft's own logger proves it was the corp's sensor. Crises: going down a dry riser (agility), bad air (medical), a sealed hatch (demolitions, or tech on its lock), a V-A safety team arriving to "recover" the logger.
+Fight: yes: holdHack, corporate; one wave of the V-A safety team (corp) when the hatch opens
+Maps: no
+```
+
+**B. Impounded**
+
+```
+Client: the Ferryman
+District: the Docks
+Tier: threat 4  routine: no
+Idea: The Wet Sleeve has towed the Ferryman's boat into the 4th Precinct pound on a neural-load-check pretext, and a supply run to the Silt leaves tonight. Inspector Cheuk will sell a release for a price and an owed favour (he sells this one boat, nothing more: no immunity), or the crew takes it off the pound's slipway, or forges a harbour-master's release. Crises: a pound clerk, a chained hull (demolitions is loud), piloting out past a patrol launch.
+Fight: yes: holdExtract, pickup launch, police; a patrol launch's crew as a wave if the chain is blown
+Maps: no
+```
+
+**A. Before the Fault**
+
+```
+Client: Auntie Fung
+District: Old Town
+Tier: threat 4  routine: no
+Idea: A tenement on Mr. Szeto's buyout list has had its wiring "inspected" twice this month. Fung wants three elderly tenants' papers and keepsakes out before anything happens, quietly. Crises: a neighbour who won't leave her shrine, a junction box someone has opened (awareness spots it), a rooftop route to the next block (agility), a Hoi-Sing van arriving early. Hard rule: the crew sees a stranger's wiring, never a name; nothing proves who is behind it.
+Fight: yes: holdExtract, no opposition; hired hands in the stairwell as one wave
+Maps: no
+```
+
+**D. Short Count**
+
+```
+Client: Kwan Yiu-kit
+District: the Docks
+Tier: threat 4  routine: no
+Idea: A bunker barge has been delivering fuel short to AHL's tugs for months, and Kwan's subcontract signs for it. Kwan needs the meter tampering proved before AHL's audit lands on him. Crises: a barge engineer, a Red Lantern toll on the bunker quay, reading a meter seal (awareness), a fuel fire risk (medical, cool).
+Fight: no
+Maps: no
+```
+
+**F. Collateral**
+
+```
+Client: Madam Rao
+District: the Night Market
+Tier: threat 4  routine: no
+Idea: A borrower pawned his late wife's gold to a Silver Fan parlour to pay Rao back, and the parlour sells it at Friday's auction. Rao wants it returned to him, "not to me, beta". Crises: Tang Wai-chiu's third-floor parlour (social), the auction lot's case (agility or tech), a Silver Fan collector who recognises a runner (combat or cool), getting out through the dai pai dong court. Hard rule: nothing about Rao's past with the Silver Fan.
+Fight: yes: holdExtract, no opposition; Silver Fan enforcers as one wave
+Maps: no
+```
+
+**I. A Clean Record**
+
+```
+Client: Mr. Szeto
+District: Glass Heights
+Tier: threat 5  routine: no
+Idea: An Iron Peak board member's vote decides Szeto's seat. He wants the record of the member's neural-therapy relapse from Veridian-Apex's private ward in Glass Heights, and the crew should wonder what he'll do with it. Crises: the ward's permissions, a night nurse, the therapy suite's monitors (medical), spotting the ward's own watcher (awareness). No stop in Iron Peak (locked).
+Fight: yes: holdHack, corporate; a security drone wave, and keep the backup calls low
+Maps: no
+```
+
+**J. Last Manifest**
+
+```
+Client: Ruth Okonkwo
+District: the Docks
+Tier: threat 5  routine: no
+Idea: AHL is scuttling an old feeder ship at sea for the Morrow & Venn insurance. Okonkwo needs one sealed container off it before it goes down and won't say what is inside. Crises: boarding from a launch in a swell (agility, piloting), a cutting charge on the lashings (demolitions), a crewman left aboard who wasn't meant to be (medical), the scuttling timer. Hint at most that she keeps records of jobs like this; never confirm it.
+Fight: yes: holdExtract, pickup launch, corporate; AHL's scuttling crew as one wave
+Maps: no
+```
+
+**H. Grid Night**
+
+```
+Client: Auntie Fung
+District: Old Town
+Tier: threat 5  routine: no
+Idea: A Signal 8 is up and Hoi-Sing's Old Town node is failing; Mok Wai-lun can't get crews in, and Doc Siu's clinic and the building's lift are on that node. It echoes the 2052 Grid Blackout. Finale: the node itself as the storm peaks.
+Fight: no
+Maps: yes: branches; the substation, a Ghost Circuit tunnel with a bypass (tech), Doc Siu's clinic on generator (medical), a flood door (demolitions); wrong stop: a substation a Hoi-Sing crew already fixed, who resent the help
+```
+
+**E. Off the Pace**
+
+```
+Client: walk-in (Yip Ka-chun, the Racing Association's racing integrity)
+District: the Basin
+Tier: threat 4  routine: no
+Idea: A horse's telemetry tag is feeding its heart rate to an illegal odds feed before the Association sees it. Yip wants the relay found on race night from a hired viewing pod over the course, without stopping the race. Crises: flying the pod off its slot (piloting), spotting the relay among the floodlight rigs (awareness), a jockey's valet, Silver Fan runners from the Undercroft.
+Fight: yes: holdYard, no opposition; Silver Fan runners as one wave
+Maps: no
+```
+
+**K. Photo Finish**
+
+```
+Client: walk-in (Yip Ka-chun, the Racing Association's racing integrity)
+District: the Basin
+Tier: threat 5  routine: no
+Idea: Derby night: someone means to fix the race with a viewing pod's downwash on the back straight. Yip has one night. Finale: in the air over the course during the race.
+Fight: no
+Maps: yes: branches; the pod-hire office, the stable yard (Mak Chi-on), the Undercroft's odds room (Silver Fan); wrong stop: a trainer doping his own horse, an ordinary scandal and not this one
+```
+
+**G. Total Loss**
+
+```
+Client: Lau Ching-yee
+District: the Docks
+Tier: threat 4  routine: no
+Idea: Morrow & Venn is about to pay out on a "sunk" fishing trawler; Lau thinks it is moored under a new name at the Stove Pier end. Proving it puts the family who live aboard off their boat: give the crew a way to bring Lau the proof and leave the family time. Crises: rowing out at slack water (piloting), a hull number painted over (awareness), the family, the Ferryman's people who don't like claims surveyors.
+Fight: no
+Maps: no
+```
+
+(In order: C, B, A, D, F, I, J, H, E, K, G. If only eight get built, leave out G and K.)
+
+## 6. The prompt for adding a batch of drafts
+
+Paste this into a Claude Code session on Opus, with the drafted files after it.
 
 ````
-Read CLAUDE.md, then drafts/HANDOFF-top-tier-jobs-2026-12-03.md (sections 1-3). Your task is to write and add the
-threat 4-5 jobs pitched there, one at a time, to the game, following the house rules. Work through it on your own;
-the owner is away. Do not ask questions mid-run. Where a call is the owner's (a canon change, a balance number
-outside the rules below, a pitch that doesn't fit), make the safest choice, note it, and carry on.
+Read CLAUDE.md, then drafts/HANDOFF-top-tier-jobs-2026-12-03.md sections 1-3. The job files pasted below were drafted in
+Copilot Chat with docs/new-job-prompt.md from that file's pitches, and the owner has read them. Add them to the game.
 
-SET-UP
-- Branch from the latest main. Use the session's assigned branch.
-- Fix docs/new-job-prompt.md first, in its own commit:
-  - In keyStats, `driving` becomes `piloting`.
-  - Add agility, awareness and demolitions to the stats a crisis can roll, with one line each on when to use them
-    (agility: climbs, gaps, tight entries; awareness: spotting what's wrong; demolitions: a breaching-charge choice
-    that raises the alarm and adds heat; only whoever carries charges can take it).
-  - Check src/core/development.js JOB_STATS for the exact keys.
-  - The world block in that prompt must stay identical to WORLD.md's (a test checks).
-- Read, once, as the model for quality: src/data/missions/stillafloat.js, src/data/missions/lasttether.js,
-  src/data/missions/kidnap.js, plus docs/new-job-prompt.md's RULES and FORMAT, WRITING_GUIDE.md, and the
-  .claude/commands/add-job.md steps. Do not read whole large files; grep for line numbers.
-
-FOR EACH PITCH, IN THIS ORDER: C, B, A, D, F, I, J, H, E, K, G
-(build at least eight; stop after G or when you run low on context, after a clean commit)
-1. Draft the job file yourself in the format of docs/new-job-prompt.md, at the pitch's threat:
-   - 9 crises for a single-map job, 11-15 for a multi-map job (see kidnap.js and stillafloat.js).
-   - Difficulties 11-15, mixed.
-   - Each crisis gets 2-3 real choices with different approaches and stats, then the way out, last.
-   - Roll at least two of agility, awareness, demolitions, piloting, medical, combat across the job.
-     No more than half the rolled choices on social, cool and tech together.
-   - Beats: 5, plain and concrete, ending on the client's reaction.
-   - Text follows WRITING_GUIDE.md and the COPY rule: say what happened, what can be done, what it costs. 1-2
-     sentences each, phone-readable. No real places, no Mandarin, no retired names, everyone 18+.
-   - Each pitch's "must not" lines are hard rules: Fung's and Szeto's Lo secret stays suspected; Rao's copied books
-     and Okonkwo's file are hinted at most, never confirmed.
-   - Use only named people already in WORLD.md's CLIENTS, STREET CAST and GLASS HEIGHTS PEOPLE lists.
-     A new name (a pound clerk, a barge engineer) is fine as an unnamed role ("the night clerk"). If a pitch truly
-     needs a new named person or place, run the add-lore skill for it; do not change canon around it.
-2. Add it with the .claude/commands/add-job.md steps 2-6:
-   - check-job until there are no errors;
-   - register it in src/data/missions.js;
-   - add it to the client's list in clients.js, or set walkIn: true for Yip's jobs, like tack_ledger;
-   - give it a FIGHT_JOBS type.
-3. Pitches marked F: write the /* FIGHT */ block and wire it per add-job step 5b (docs/fight-recipe-template.md;
-   FIGHT_RECIPES; opposition; pickup 'launch' where the pitch says; the test that pins the engine-2 job list).
-   - Run the fight sims before and after (commands at the top of docs/sims/slice3i-2026-11-15.md) and check that
-     sim-gate-teams' declared bars still hold.
-   - Bar: runners left behind on steady no more than 15%; no death on cautious or steady without a call-in.
-   - If a job misses the bar, cap corp backup or trim a wave (the 2026-11-20 fixes). Never loosen a test.
-   - Write the numbers to docs/sims/top-tier-jobs-2026-12-<dd>.md, one section per job.
-4. `node scripts/check-job.mjs --all` (0 errors), then `npm run test:fast`.
-5. Add a changelog entry at the top of the newest docs/changelog/ file ("## <date> · New job: <Name>": client,
-   place, one line). For an F job, also add a decision-log row at the top of the newest docs/design/ file: the
-   job, its waves, what the sims say.
-6. Commit per job, as the owner only, with no co-author or session lines:
+FOR EACH FILE
+1. Follow .claude/commands/add-job.md steps 1-6 (plain data only; save; check-job until no errors; register; client
+   list, or walkIn: true for Yip's jobs like tack_ledger; a FIGHT_JOBS type).
+2. Check it against the pitch, and fix only what breaks a rule (keep the writer's wording wherever you can):
+   - the "must not" lines: the Lo secret stays suspected; Rao's past and Okonkwo's file are hinted at most;
+   - no invented named people (make them a role), no new canon without the add-lore skill;
+   - at least two of agility, awareness, demolitions, piloting, medical and combat rolled across the job;
+   - every crisis ends in its abort or extract.
+   List anything else you would change as a note for the owner; don't change it.
+3. A file with a /* FIGHT */ block: wire it per add-job step 5b. Run the fight sims before and after (commands at
+   the top of docs/sims/slice3i-2026-11-15.md); check that sim-gate-teams' bars hold.
+   - Bar: no more than 15% of runners left behind on steady; no death on cautious or steady without a call-in.
+   - If a job misses the bar, cap backup or trim a wave (the 2026-11-20 fixes). Never loosen a test.
+   - Write the numbers to docs/sims/top-tier-jobs-2026-12-<dd>.md, one section per job, and add a decision-log row
+     at the top of the newest docs/design/ file.
+4. Add an entry at the top of the newest docs/changelog/ file. Commit per job, as the owner only, with no co-author
+   or session lines:
    git -c user.name=marcusw -c user.email=160358373+MarcusW9@users.noreply.github.com commit -m "New job: <Name> (<client>, <district>)"
 
-AFTER EACH THREE JOBS, AND AT THE END
-- `npm test` (the full suite). It must pass before any push. Push to the session's branch.
-  Do not open a pull request; the owner will ask.
-
 AT THE END
-- Recount the jobs per threat. Update HANDOFF.md's "More jobs, at the top" line with the new counts and the pitches
-  still unbuilt. Delete the pitches you built from section 3 of drafts/HANDOFF-top-tier-jobs-2026-12-03.md.
-- Add any placeholder wording you are unsure of to drafts/writing-tasks.md under a new heading "Top-tier jobs
-  (2026-12)", job by job, so the owner can mark it.
+- `node scripts/check-job.mjs --all` (0 errors), then `npm test`; it must pass before you push to the session's
+  branch. Don't open a pull request unless the owner asks.
+- Recount the jobs per threat and update HANDOFF.md's "More jobs, at the top" line. Delete the pitches you added
+  from sections 3 and 5 of drafts/HANDOFF-top-tier-jobs-2026-12-03.md.
 - Report in a few lines:
-  - the jobs added (name, client, threat, fight or not);
-  - every sim number that was near a bar;
-  - every judgement call you made in the owner's place;
-  - check-job warnings you left as taste calls.
+  - what was added;
+  - every sim number near a bar;
+  - the notes for the owner;
+  - the check-job warnings you left as taste calls.
+
+THE FILES
+<paste the drafted job files here>
 ````

@@ -4,7 +4,7 @@ Use this to draft new jobs (missions) in any chat, outside a Claude Code session
 
 ## How to use it
 
-1. Open a fresh chat and paste everything in the box below.
+1. Open a fresh chat (any chat works; Copilot Chat on Opus is the usual one, 2026-12-03) and paste everything in the box below.
 2. Replace the **PITCH** at the bottom with your idea: who the client is, which district, how hard, and what happens. A sentence or two is enough.
 3. Read what comes back. If you want changes, ask for them in the same chat.
 4. In a Claude Code session, switch to Sonnet (`/model`), type `/add-job` and paste the file after it. Sonnet is enough: `/add-job` (`.claude/commands/add-job.md`) walks it through checking, registering, testing and committing the job. Several jobs can go in one paste.
@@ -188,6 +188,16 @@ How a job plays: the crew goes in; the beats are narrated in order; 2 or 3 of th
 crises come up between the beats (3 on threat 4-5); at each crisis the player (or the
 crew's standing orders) picks one choice. A choice rolls one stat:
 d20 + the operative's stat must reach 10 + difficulty. Stats run about 4-14.
+The stats a choice can roll: combat, stealth, tech, social, piloting, medical, cool, and
+three that sharpen a scene:
+  agility: climbs, gaps, ledges, tight entries, a jump between rooftops.
+  awareness: spotting what is wrong before it bites (a tampered seal, a watcher, a tell).
+  demolitions: blowing a door, gate or lashing with breaching charges. Only a crew
+    carrying charges can take it, so it is never the only real choice in a crisis and
+    never has a `requires`. It is loud: write it as raising the alarm (the game adds
+    the alarm step and the heat itself; don't add them to its costs).
+At threat 4-5, roll at least two of agility, awareness, demolitions, piloting, medical
+and combat across the job; keep social, cool and tech together to about half the rolls.
 
 - Every crisis MUST have an exit: a choice with kind 'abort' (or 'extract'). This is the
   game's core promise: nobody dies unless the player chose to push on. The abort is
@@ -205,7 +215,7 @@ d20 + the operative's stat must reach 10 + difficulty. Stats run about 4-14.
   payCut (0-1, share of the pay lost; negative = bonus), heat (1-2), cash (negative =
   spent, e.g. -600) and clientTrust (-5 or -10, on aborts).
 - requires (optional) hides a choice unless the crew has it:
-  { kind: 'role', value: 'tech' } or { kind: 'stat', value: 'driving', min: 13 }.
+  { kind: 'role', value: 'tech' } or { kind: 'stat', value: 'piloting', min: 13 }.
   Roles: medic, muscle, tech, driver, face, infiltrator.
 - neural: 10-15 on tech work done through an implant (adds neural load to whoever rolls).
 - Text tokens, filled in by the game:
@@ -255,8 +265,8 @@ d20 + the operative's stat must reach 10 + difficulty. Stats run about 4-14.
   runs at least its threat in days, with prep stops from a shared library and a pay rise for the
   days added, so write `days` and `pay` for the job as it is, not for its prep.
   crewSize: 2 rookie, 3 mid, 4 big. heat: 0.
-- keyStats: the 2-3 stats the job leans on (combat, stealth, tech, social, driving,
-  medical, cool).
+- keyStats: the 2-3 stats the job leans on (any of the rolled stats above: combat,
+  stealth, tech, social, piloting, medical, cool, agility, awareness, demolitions).
 - id: snake_case, new. The export name: SCREAMING_SNAKE_CASE of the job's name.
 
 FORMAT (copy this shape exactly; this is a cut-down real job)
