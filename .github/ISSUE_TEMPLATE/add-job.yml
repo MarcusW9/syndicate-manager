@@ -1,0 +1,53 @@
+name: Add a job
+description: Hand a finished job file to Copilot to add to the game (mechanical; no fight jobs).
+title: "Add job: "
+labels: ["add-job"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a job file drafted with `docs/new-job-prompt.md`. Copilot follows `.github/copilot-instructions.md` and the steps in
+        `.claude/commands/add-job.md`. **Fight jobs (a `/* FIGHT */` block) stay in Claude Code sessions**: they need the sims.
+  - type: input
+    id: name
+    attributes:
+      label: Job name
+      placeholder: Below the Waterline
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client
+      description: Whose `jobs` list in `src/data/clients.js` it joins. Pick walk-in if the file has `walkIn: true`.
+      options: [fung, szeto, ferryman, rao, okonkwo, ip, tse, lau, kwan, walk-in]
+    validations:
+      required: true
+  - type: dropdown
+    id: fight_type
+    attributes:
+      label: Fight type (FIGHT_JOBS)
+      description: "Records or technical work: holdHack. Carrying or collecting: holdExtract. Watching or keeping a place: holdYard."
+      options: [holdHack, holdExtract, holdYard]
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: The job file
+      description: Paste the whole file. It must be plain data, `export const NAME = { ... };`.
+      render: js
+    validations:
+      required: true
+  - type: checkboxes
+    id: extras
+    attributes:
+      label: Also
+      options:
+        - label: Update the job counts in HANDOFF.md ("More jobs, at the top")
+        - label: Remove this job's pitch from the drafts handoff it came from (say which file in Notes)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything the job needs that the file doesn't say.
