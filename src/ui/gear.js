@@ -488,7 +488,7 @@ export function newGearLine(ui, state) {
   return `
     <div class="newgear newgear--${(TIERS[item.tier] ?? TIERS[BASE_TIER]).colour}" role="status">
       ${thumb(item)}
-      <p class="newgear__text"><strong>New loot:</strong> ${esc(itemTitle(item))}${esc(more)}.<span class="newgear__sub">Not equipped yet${best ? ` · best for ${esc(best.op.handle)}, ${esc(best.text)}` : ''}</span></p>
+      <p class="newgear__text"><strong>New loot:</strong> ${esc(itemTitle(item))}${esc(more)}.<span class="newgear__sub">Not equipped yet${best ? ` · best for ${esc(best.op.handle)}<span class="newgear__fx">, ${esc(best.text)}</span>` : ''}</span></p>
       <div class="newgear__go">
         ${best ? `<button class="btn" data-action="stash-give" data-id="${esc(`${item.uid}|${best.op.id}`)}">Give to ${esc(best.op.handle)}</button>` : ''}
         <button class="btn btn--ghost" data-action="open-armoury" data-tab="stash">Armoury</button>
