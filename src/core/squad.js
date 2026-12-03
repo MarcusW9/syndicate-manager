@@ -53,7 +53,7 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
   const fightArgs = (diff, zone, finale = false) => ({
     type: template.finaleFight && !finale ? 'holdYard' : FIGHT_JOBS[template.id],
     diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null,
-    job: template.finaleFight && !finale ? null : template.id, crew, approach,
+    job: template.finaleFight && !finale ? null : template.id, crew, approach, ...(template.pickup ? { ride: template.pickup } : {}),
     lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null,
     wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null,
   });

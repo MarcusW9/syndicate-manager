@@ -22,6 +22,8 @@ import { feedItems } from '../src/core/feed.js';
 import { importSave } from '../src/save/save.js';
 import { summariseRun, reportEvent } from '../src/core/report.js';
 import { FIGHT_TEXT } from '../src/data/fightText.js';
+import { playRound } from '../src/core/fight.js';
+import { lineText } from '../src/core/fighttext.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 
@@ -675,4 +677,32 @@ test('a fight that ends in a pull-back says why once, with one full stop, across
     checked += 1;
   }
   assert.ok(checked >= 3, `${checked} pull-backs checked`);
+});
+
+test("Last Tether's crew boards a launch, not a van: the fight's lines, the plan line and the call-in say so; other jobs keep the van (2026-12-03)", () => {
+  let s = begin(3, 'last_tether', 'stealth');
+  while (s.activeMission.maps.at !== 'finale') {
+    const step = M.currentStep(s.activeMission);
+    s = step.type === 'crisis' ? M.chooseOption(s, { winch: 'ask', lift: 'hire', net: 'repack' }[step.stop]) : M.followStops(s);
+  }
+  s.activeMission.step = s.activeMission.queue.findIndex((q) => q.id === 'finaleFight');
+  s = M.runIncident(s);
+  assert.equal(s.activeMission.battle.ride, 'launch');
+  const lines = [];
+  let b;
+  for (let seed = 1; seed <= 40 && !lines.some((l) => l.key === 'vanIn'); seed++) {
+    b = structuredClone(s.activeMission.battle);
+    b.risk.level = 'committed'; // fights on with someone down, so the launch gets its turn
+    const rng = makeRng(seed);
+    for (let round = 1; round <= 12 && !b.end; round++) { if (!b.drawn) lines.push(...startRound(b, rng)); lines.push(...playRound(b, rng).lines); }
+  }
+  assert.ok(lines.some((l) => l.key === 'vanIn'), 'the launch pulled in');
+  const texts = [...lines.map((l) => l.text), b.end?.text ?? ''].filter(Boolean);
+  assert.ok(texts.every((t) => !/\bvan\b/i.test(t)), texts.find((t) => /\bvan\b/i.test(t)));
+  assert.match(lineText('vanIn', { leaves: 5, ride: 'launch' }), /getaway launch pulls in/);
+  assert.match(lineText('vanIn', { leaves: 5 }), /getaway van pulls in/);
+  assert.match(lineText('dilemma.vanCantWait.hold', { ride: 'launch' }), /^Hold the launch$/);
+  const other = begin(3, 'exit_interview', 'stealth');
+  assert.equal(templateById('exit_interview').pickup, undefined);
+  assert.ok(other);
 });

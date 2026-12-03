@@ -1257,6 +1257,15 @@ function migrate(state) {
     }
     state.version = 100;
   }
+  if (state.version === 100) {
+    // v101 (2026-12-03): an engine-2 fight carries `ride`, what the crew boards on an extraction (a job's `pickup`: Last Tether's launch).
+    // A fight already going reads as the van, as it did when it was built.
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)]) {
+      const b = am?.battle;
+      if (b?.engine === 2) b.ride ??= null;
+    }
+    state.version = 101;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -124,7 +124,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   const rng = nextRng(state);
   const b = Fight.buildFight({
     type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
-    job: tpl.finaleFight && id !== 'finaleFight' ? null : tpl.id, crew: able, approach: am.approach,
+    job: tpl.finaleFight && id !== 'finaleFight' ? null : tpl.id, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
@@ -140,7 +140,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   const objective = id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
     : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`
     : type === 'holdYard' ? 'Put them down or break them: more keep coming.'
-    : 'The way out: this is the last stand before the van. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.';
+    : `The way out: this is the last stand before the ${b.ride ?? 'van'}. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`;
   const text = `It's a fight: ${b.enemies.length} against ${b.runners.map((r) => r.handle).join(', ')}.${ambush ? ' You have the jump on them: they get no shot in round one.' : ''} ${objective}`;
   record(am, { kind: 'battle', phase: 'start', from: id, zone, text, report: text, ...fightSnapshot(b), stage: stageOf(b) });
   am.log.push({ kind: 'bad', text });
@@ -344,7 +344,7 @@ export function pullBackFight(prev) {
 function slotsFor(b, due) {
   const prot = b.runners.find((r) => r.id === b.goal.protect);
   const techOut = due.id === 'pullOutPoint' && b.type === 'holdHack' && due.subjects.includes(b.goal.protect);
-  return { protected: prot?.handle ?? '', outside: names(b, due.subjects), n: due.subjects.length, who: names(b, due.subjects), level: b.risk.level, techNote: techOut ? lineText('dilemma.pullOutPoint.techNote') : '' };
+  return { protected: prot?.handle ?? '', outside: names(b, due.subjects), n: due.subjects.length, who: names(b, due.subjects), level: b.risk.level, ...(b.ride ? { ride: b.ride } : {}), techNote: techOut ? lineText('dilemma.pullOutPoint.techNote') : '' };
 }
 
 /** The choices of a dilemma call-in: its authored options (placeholder wording), then Pull back, which every call-in offers. */

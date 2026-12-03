@@ -223,7 +223,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // The van's clock ring (owner, 2026-11-20): it opens when the van pulls in, holds, says who is left, and counts who boards.
       const mode = { vanIn: 'in', vanHeld: 'held', vanCantWait: 'cant' }[l.key] ?? 'board';
       const round = cue.round ?? stage.round;
-      push({ do: 'van', mode, round, leaves: l.slots?.leaves ?? null, rounds: l.slots?.rounds ?? null, outside: l.slots?.outside ?? null, crew: Object.values(units).filter((u) => u.side === 'crew').length, dur: ms(mode === 'board' ? 0 : MS.van) });
+      push({ do: 'van', mode, round, ride: l.slots?.ride ?? 'van', leaves: l.slots?.leaves ?? null, rounds: l.slots?.rounds ?? null, outside: l.slots?.outside ?? null, crew: Object.values(units).filter((u) => u.side === 'crew').length, dur: ms(mode === 'board' ? 0 : MS.van) });
       if (mode !== 'board') adv(MS.van);
     } else if (rule === 'wayOut') {
       // The hack is done and the alarm is up: red rings at the door the arrivals will come in by.
@@ -887,9 +887,9 @@ export function createStage(svg, deps) {
       g.append(ghostA, ghostB, label);
       const nPips = Math.max(1, s.crew ?? 4); const pips = Array.from({ length: nPips }, (_, i) => { const e = node('rect', { class: 'fs-van__pip', x: (i - (nPips - 1) / 2) * 6 - 2, y: 31, width: 4, height: 4 }); g.append(e); return e; });
       fx.append(g);
-      vanFx = { g, at, total: 0, leaves: s.leaves ?? s.round + 4, boarded: 0, segs: [], pips, label, ghostA, ghostB };
+      vanFx = { g, at, ride: (s.ride ?? 'van').toUpperCase(), total: 0, leaves: s.leaves ?? s.round + 4, boarded: 0, segs: [], pips, label, ghostA, ghostB };
       vanBuild(Math.max(1, vanFx.leaves - s.round)); vanPaint(vanFx.total);
-      vanLabel(`${word('stage.van')} T\u2212${vanFx.total}`);
+      vanLabel(`${word('stage.van', { ride: vanFx.ride })} T\u2212${vanFx.total}`);
     } else if (vanFx && s.mode === 'held') {
       vanFx.leaves += s.rounds ?? 2; const remaining = Math.max(1, vanFx.leaves - (vanFx.round ?? s.round));
       vanFx.round = s.round; vanBuild(vanFx.leaves - s.round); vanPaint(vanFx.leaves - s.round);
@@ -906,7 +906,7 @@ export function createStage(svg, deps) {
     const remaining = v.leaves - round;
     if (remaining < 0) { vanClose(); return; }
     vanPaint(remaining);
-    vanLabel(remaining === 0 ? word('stage.vanLeaving') : `${word('stage.van')} T\u2212${remaining}`, remaining <= 1 ? 'is-bad' : '');
+    vanLabel(remaining === 0 ? word('stage.vanLeaving') : `${word('stage.van', { ride: v.ride })} T\u2212${remaining}`, remaining <= 1 ? 'is-bad' : '');
   }
   /** The fight is over: the van has gone (or the crew has), so the ring says so and goes. */
   function vanEnd() {
