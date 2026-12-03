@@ -20,3 +20,24 @@ committed (15% a death at the hard end), as before.
 
 Reproduce: `node scripts/sim-gate-teams.mjs 4 100 2026-12-03-ranges-<job>-draw <job>` and the same with `--waves-at=most`
 (full tables: `gate-teams-2026-12-03-ranges-*.md`).
+
+## The other four recipes (same day)
+
+Converted: Still Connected (security, rounds 3-4, 2-3 of them), Still Clocked In (2 on round 3-4, security or drones), The Last
+Collection (2-3 hired, round 4-5), The Wrong Fare (2 on round 2-3, security or drones). The Current Copy, Exit Interview and
+Penthouse have no waves (a cap on extra enemies only), so there is nothing to range.
+
+Best team of a 16-runner roster, 400 fights each. Left behind on steady / a death on committed (bars: 15% / 8%).
+
+| Job | Fixed waves (before) | Ranges, as drawn | Ranges, hard end |
+| --- | --- | --- | --- |
+| Still Connected | 0% / 6.5% | 0% / 6.3% | 0% / 7.8% |
+| Still Clocked In | 0% / 3.8% | 0% / 6.0% | 0% / 7.8% |
+| The Last Collection | 2% / 1.5% | 1% / 0.8% | 4% / 1.0% |
+| The Wrong Fare | 0% / 4.5% | 0% / 7.8% | 0% / 7.8% |
+
+All within the bars. The Wrong Fare and the hard ends of the two security jobs sit near the committed bar (7.8%): a drone line-up
+on round 2 is the sharpest draw. Watch it in playtests; narrow The Wrong Fare to round 3 only if committed deaths read as unfair.
+Steady stays clean everywhere (cautious and steady never lose anyone without a call-in, as ever).
+
+Reproduce as above (tables: `gate-teams-2026-12-03-before-<job>.md` and `gate-teams-2026-12-03-ranges-<job>-{draw,most}.md`).

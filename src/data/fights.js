@@ -217,12 +217,12 @@ export const PRIORITY_WORDS = ['protected', 'radio', 'low', 'exposed', 'approach
 export const FIGHT_RECIPES = {
   still_connected: {
     waves: [
-      { round: 3, count: 2, kind: 'secforce' }, // the shift office sends another pair to reclaim the crane's maintenance station
+      { round: [3, 4], count: [2, 3], kind: 'secforce' }, // the shift office sends another pair (three on a full shift) to reclaim the crane's maintenance station
     ],
   },
-  still_clocked_in: { maxExtraEnemies: 1, waves: [{ round: 3, kind: 'secforce', count: 2 }] }, // the patrol the records terminal's access alert brings
-  the_last_collection: { maxExtraEnemies: 1, waves: [{ round: 4, kind: 'hired', count: 2 }] }, // a second collection crew answers the call
-  the_wrong_fare: { waves: [{ round: 2, count: 2, kind: 'secforce' }] }, // the vehicle checkpoint sends a response pair to the stopped taxi
+  still_clocked_in: { maxExtraEnemies: 1, waves: [{ round: [3, 4], kind: ['secforce', 'drone'], count: 2 }] }, // the records terminal's access alert brings a patrol, or the floor's drone pair
+  the_last_collection: { maxExtraEnemies: 1, waves: [{ round: [4, 5], kind: 'hired', count: [2, 3] }] }, // a second collection crew answers the call (however many were close)
+  the_wrong_fare: { waves: [{ round: [2, 3], count: 2, kind: ['secforce', 'drone'] }] }, // the vehicle checkpoint sends a response pair, or its drones, to the stopped taxi
   last_tether: {
     maxExtraEnemies: 0,
     waves: [
