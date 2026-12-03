@@ -50,7 +50,7 @@ Today (`MISSIONS`, heist-only prep jobs left out): threat 1-5 = 27 · 22 · 17 �
    - Kwan has 2 jobs, both multi-map; Lau has 3.
    - A multi-map job is offered 8 times as often as its client's other jobs (`MULTI_MAP_WEIGHT`). A client with two or more of them offers
      almost nothing else, so give Kwan and Lau single-map jobs next.
-6. **Rookie filler sameness (low priority).** About 14 rookie jobs share one shape: 9 crises; cool 11-12, social 5-6, tech 2; "hand it back to
+6. **Rookie filler sameness (low priority).** About 14 rookie jobs share one shape: 6 crises; cool 11-12, social 5-6, tech 2; "hand it back to
    staff" ways out. They read fine but alike. Not worth touching until the top tier is filled; noted for later.
 
 ## 3. Ten pitches
@@ -152,10 +152,11 @@ Derby night: someone means to fix the race through a viewing pod's downwash on t
 ## 4. How to draft a job in Copilot Chat
 
 1. Open Copilot Chat with Opus picked, in a fresh chat for each job (or one chat per two or three jobs, if it keeps the quality).
-2. Paste the whole box from `docs/new-job-prompt.md` (from the first line after the opening ```` to the closing ````).
+2. Paste the whole box from **`drafts/PROMPT-top-tier-job.md`** (the job prompt cut to threat 4-5; it already carries the top-tier bars:
+   the stat spread, exactly 6 crises plus stop crises, a fight block unless the pitch says no, no invented named people, secrets stay hints).
 3. Replace its PITCH block at the bottom with one from section 5 below.
-4. Add this line after the PITCH, because these bars are not in the prompt itself:
-   `Also: 9 crises for a single-map job, 11-15 with maps. Model the quality on a job whose every crisis is a person, an object they hold back and why. Never invent a named person: use a role ("the night clerk").`
+4. (Nothing extra to add: the old extra line asked for "9 crises", which was wrong. A job file has exactly 6; the game adds 3 district
+   crises, which is why the board's jobs show 9.)
 5. Read the reply. Ask for changes in the same chat (a flat crisis, a line too long, a choice that is the same action twice).
 6. Bring it back here: in a Claude Code session on **Opus** (fight jobs need the sims), type `/add-job` and paste the file. Several files can
    go in one paste. For a batch, use the prompt in section 6 instead.
