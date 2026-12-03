@@ -20,7 +20,7 @@ import { activeRumour } from '../core/rumours.js';
 import { wordLines } from './tongs.js';
 import { backupBanner } from './app.js';
 import { renderMessage } from './messages.js';
-import { renderThreatLines } from './raidcards.js';
+import { renderThreatLines, raidsNow } from './raidcards.js';
 import { districtArt } from './districtArt.js';
 import { cityMapSvg, FULL_VIEW } from './citymap.js';
 import { mapDistricts } from './city.js';
@@ -141,7 +141,8 @@ function urgentCard(msg, alertList) {
         <div class="dsp-urgent__text">
           <p class="dsp-urgent__kick">${WARN_ICON}Urgent · ${esc(kick)}</p>
           <p class="dsp-urgent__title">${esc(msg.subject)}</p>
-          ${call ? callProgress(msg) : msg.body ? `<p class="dsp-urgent__line">${esc(msg.body)}</p>` : ''}
+          ${call ? callProgress(msg) : msg.kind === 'raid-warning' ? raidsNow().map((r) => `<p class="dsp-urgent__line">${esc(r.status)}</p>`).join('')
+    : msg.body ? `<p class="dsp-urgent__line">${esc(msg.body)}</p>` : ''}
         </div>
         <div class="dsp-urgent__go">
           ${call ? `<button class="btn btn--primary" data-action="take-call" data-id="${esc(msg.payload.jobId)}">Take the call</button>
@@ -207,7 +208,7 @@ function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
           <h1 class="dsp-needs__h">Needs you</h1>
           <p class="dsp-needs__joss"><span class="dsp-needs__face">${jossIcon({ mood, size: 26 })}</span><span><span class="muted">${esc(NAMES.partner)}:</span> ${esc(opener)} ${esc(wantYou(count))}</span></p>
         </div>
-        ${renderThreatLines()}
+        ${renderThreatLines({ except: urgent?.kind === 'raid-warning' })}
         ${noteRows ? `<ul class="alerts">${noteRows}</ul>` : ''}
         ${gear}${paidOut}
         ${urgentCard(urgent, alertList)}

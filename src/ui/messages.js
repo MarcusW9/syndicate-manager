@@ -16,7 +16,7 @@ import { pieceById } from '../core/builds.js';
 import { tierTag, perkList, apexHistory, spoilsCard } from './gear.js';
 import { badgeGlyph, badgeName, badgeColour } from './badges.js';
 import { TIERS } from '../data/gear.js';
-import { raidWhere } from './raidcards.js';
+import { raidWhere, raidFacts } from './raidcards.js';
 import { esc, face, districtName, riskBadge } from './shared.js';
 import { cardNames } from '../core/rivals.js';
 import { state, backLabel, V } from './view.js';
@@ -51,9 +51,8 @@ export function renderMessage(m) {
     : m.type === 'scout' && (state.recruits ?? []).length ? `<button class="btn" data-action="leads-open">See the leads</button>` : '';
   return `
       <button class="btn btn--ghost inbox__back" data-action="back">← ${esc(backLabel())}</button>
-      ${m.type === 'report' && m.timeline?.people ? reportHead(m) : `<h1>${crewLinks(m.subject)}</h1>
-      <p class="muted">${esc(m.type.charAt(0).toUpperCase() + m.type.slice(1))} · Day ${m.day}</p>`}
-      ${m.type === 'report' ? renderReportTimeline(m) : m.kind === 'crewnotes' && m.payload?.lines?.length ? renderCrewNotes(m) : m.kind === 'week' && m.payload?.lines ? renderWeekSummary(m) : `<p class="body">${crewLinks(m.body)}</p>`}
+      ${m.type === 'report' && m.timeline?.people ? reportHead(m) : `<div class="rhead"><div><p class="rhead__kick">${esc(m.type.charAt(0).toUpperCase() + m.type.slice(1))} · Day ${m.day}</p><h1>${crewLinks(m.subject)}</h1></div></div>`}
+      ${m.type === 'report' ? renderReportTimeline(m) : m.kind === 'crewnotes' && m.payload?.lines?.length ? renderCrewNotes(m) : m.kind === 'week' && m.payload?.lines ? renderWeekSummary(m) : m.kind === 'raid-warning' ? '' : `<p class="body">${crewLinks(m.body)}</p>`}
       ${m.kind === 'renewal' ? renderRenewal(m) : ''}
       ${m.kind === 'heat' ? renderHeatNotice(m) : ''}
       ${m.kind === 'spec' ? renderSpecOffer(m) : ''}
@@ -119,12 +118,14 @@ function renderReportTimeline(m) {
   // Played once: each step lands in turn down the rail, then the result, then Joss and the summary.
   const play = m.id === V.playReportId;
   if (play) V.playReportId = null;
+  const reveal = m.id === V.lootRevealId; // the loot drops in on a report's first open, watched or not (2026-12-03)
+  if (reveal) V.lootRevealId = null;
   const STEP = 0.8; // seconds per step
   return `
     <div class="report ${play ? 'report--play' : ''}" ${play ? `data-action="skip-report" style="--step:${STEP}s; --end:${(steps.length + 1) * STEP + 0.6}s"` : ''}>
+      ${reportSpoils(m, reveal)}
       ${reportWall(m)}
       ${m.timeline?.people ? reportPages(m.timeline.people) : reportCrew(m)}
-      ${reportSpoils(m)}
       ${renderReportSummary(m.timeline)}
       ${renderDaysOut(m.timeline?.days, steps)}
       <ol class="timeline">
@@ -277,10 +278,10 @@ function reportPages(people) {
 
 /** Joss's opener and what the run came down to (core/report.js). Headings with nothing behind them are left out. */
 /** The spoils card at the top of a job's report (2026-11-24): its loot line's item when it is Verified or better. */
-const SPOILS_FROM = (TIERS.verified?.step ?? 1);
-function reportSpoils(m) {
+const SPOILS_FROM = 0; // every dropped piece gets the card and the reel (2026-12-02; it was Verified and up)
+function reportSpoils(m, reveal = false) {
   const line = (m.timeline?.outcome ?? []).find((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM);
-  return line ? spoilsCard({ esc }, state, line) : '';
+  return line ? spoilsCard({ esc }, state, line, { reveal }) : '';
 }
 
 /** The report's alert, said in plain words (first-run walkthrough, 2026-11-26): what it is and what it did. */
@@ -526,16 +527,23 @@ function renderRaidCall(m) {
 /** A raid warning: what's coming, and where the police take money, the price to call it off. */
 function renderRaidWarning(m) {
   const raid = (state.raids ?? []).find((r) => r.id === m.payload.raidId);
-  if (!raid || raid.done) return raid?.outcome ? `<p class="muted small">It's over: ${esc({ paid: 'paid off', held: 'we held the hall', withdrew: 'we walked out' }[raid.outcome] ?? raid.outcome)}.</p>` : '';
+  const words = `<p class="body">${crewLinks(m.body)}</p>`; // the facts come first, then the words (a short screen shows the useful part, 2026-12-03)
+  if (!raid || raid.done) return words + (raid?.outcome ? `<p class="muted small">It's over: ${esc({ paid: 'paid off', held: 'we held the hall', withdrew: 'we walked out' }[raid.outcome] ?? raid.outcome)}.</p>` : '');
   const price = raidPrice(state, raid);
   return `
+      ${raidFacts(raid)}
+      ${words}
       <div class="stack">
-        ${raidWhere(raid)}
         ${canBuyOff(state, raid) && !raid.answer && !raid.called ? `<button class="btn btn--primary" data-action="raid-pay" data-id="${esc(raid.id)}" ${state.cash < price ? 'disabled' : ''}>${isGangRaid(raid) ? 'Settle' : 'Pay them off'} · ${money(price)}</button>` : ''}
         ${raid.answer === 'paid' ? `<p class="small"><strong>${isGangRaid(raid) ? 'Settled' : 'Paid off'} (${money(raid.paid)}).</strong> Nobody will come.</p>` : ''}
-        <button class="btn" data-action="goto" data-id="city:map">See it on the City map</button>
-        <p class="muted small">Until then: move people into or out of the hall on Tong › Halls (moving takes the day), and keep crews home or send them out. On the day, whoever is home can hold it.</p>
-      </div>`;
+        <button class="btn rbtn" data-action="goto" data-id="city:map">See it on the City map</button>
+      </div>
+      <h3 class="rpages__head">Until then</h3>
+      <ul class="rtodo">
+        <li>Move people into or out of the hall on Tong › Halls. Moving takes the day.</li>
+        <li>Keep crews home, or send them out.</li>
+        <li>On the day, whoever is home can hold it.</li>
+      </ul>`;
 }
 
 /** Fixer notice at high heat: pay to cool it, or let it ride (the next job's first crisis roll is −1). */
