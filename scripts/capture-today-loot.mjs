@@ -23,7 +23,7 @@ for (let d = 0; d < 14; d++) {
 const tier = process.env.TIER ?? 'purple';
 const tierKey = { grey: 'standard', green: 'verified', blue: 'custom', purple: 'premium', gold: 'apex' }[tier];
 const s = structuredClone(state);
-const item = makeItem(s, 'vest', tierKey); item.unseen = true; item.uid = item.uid ?? 'spoil-1';
+const item = makeItem(s, process.env.TYPE ?? 'vest', tierKey); item.unseen = true; item.uid = item.uid ?? 'spoil-1';
 s.stash = [...(s.stash ?? []), item];
 const report = s.inbox.find((m) => m.type === 'report' && m.timeline?.orders);
 if (report) { report.read = false; report.timeline.outcome = [...(report.timeline.outcome ?? []), { tone: 'good', text: 'Gear from the job.', tier: item.tier, uid: item.uid }]; }
@@ -42,12 +42,12 @@ const load = async (p, st, reduced) => {
   await p.reload(); await p.waitForTimeout(700);
 };
 try {
-  const p = await b.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 });
+  const p = await b.newPage({ viewport: { width: Number(process.env.W ?? 1180), height: Number(process.env.H ?? 820) }, deviceScaleFactor: 1 });
   await load(p, raided, true);
   await p.screenshot({ path: `${out}/01-today-raid.png` });
   await p.close();
   const q0 = 0;
-  const q = await b.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 });
+  const q = await b.newPage({ viewport: { width: Number(process.env.W ?? 1180), height: Number(process.env.H ?? 820) }, deviceScaleFactor: 1 });
   q.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 400)));
   await load(q, s, false);
   await q.screenshot({ path: `${out}/02-today-loot.png` });
