@@ -350,3 +350,19 @@ test('a v97 save: every read of a name gets Judgement 0', async () => {
   assert.equal(loaded.rivals.scouted[a.id].judgement, 0);
   assert.equal(loaded.rivals.scouted[b.id], 2, 'a bare number (before E3) is left as it was');
 });
+
+// 2026-12-03: an extraction's ride (v101; a job's `pickup`, Last Tether's launch). A fight going when the save was made reads as the van.
+test('a v100 save with a fight in progress: the fight gets no ride, and its lines still say van', async () => {
+  const F = await import('../src/core/fight.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const { lineText } = await import('../src/core/fighttext.js');
+  const s = createNewGame({ seed: 2 });
+  const b = F.buildFight({ type: 'holdExtract', diff: 12, threat: 3, site: 'docks', crew: s.crew.slice(0, 2), approach: 'loud', risk: 'steady' }, makeRng(1));
+  delete b.ride;
+  s.activeMission = { battle: b, queue: [], log: [] };
+  s.version = 100;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission.battle.ride, null);
+  assert.match(lineText('vanHeld', { rounds: 2 }), /^The van holds/);
+});

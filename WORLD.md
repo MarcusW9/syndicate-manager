@@ -627,6 +627,8 @@ Nothing in Lantern Bay is offline. A runner **on the wire** sits in the van or a
 ## Weapons and drones
 Guns are ordinary kit for anyone who works for money: second-hand pistols in waistbands at the Docks, smartlinked rifles in Glass Heights security lockers, printed receivers sold under the counter in the Night Market. Owning one isn't the crime; being noticed using one is. Shots fired bring the Harbour Police and the cameras, so pros prefer a quiet way in and save the gun for when it goes wrong. Drones are everywhere: corporate delivery swarms, police spotters, and patched-together street drones flown off a cheap implant, which costs the pilot neural load.
 
+Close weapons come from the same stalls. Night Market workshops wire light channels into second-hand training rods and link them with braided cable. A plain pair is steel and tape; a checked one glows when it moves. Some former Cloud Stair lay students carry a pair; the monks teach open hands and would rather not know. (Owner, 2026-12-02: the nunchaku.)
+
 **The Cloud Stair** (雲梯寺, Wan Tai Tsz; Cantonese check pending). A small Buddhist monastery on Old Town's top terrace, where the tenements give out against the rock, older than the Reclamation. Its monks keep stair boxing, an open-hand form made for stairwells and alleys, as a discipline, not a trade. Adults come to the gate as lay students for a season or for years; some leave before taking vows, and a few end up in a tong, fighting with their hands. Nobody at the Cloud Stair talks about those ones, but the monks still send tea. (Owner's lore, 2026-12-01: a monk is a background a runner of any role can have; training, never powers.)
 
 ## Three contradictions

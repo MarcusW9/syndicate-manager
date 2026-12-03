@@ -1242,6 +1242,30 @@ function migrate(state) {
     state.backroom ??= { seats: { scout: null, trainer: null, medic: null, fixer: null }, reserved: {} };
     state.version = 99;
   }
+  if (state.version === 99) {
+    // v100 (2026-12-02): rifles fight inside and the nunchaku has its own blow. An engine-2 fight carries `closed` (it is in a closed zone: a
+    // rifle's close range) and each runner `aim`, `closeRange` (a rifle's stat and penalty) and `blow` (the stage's close-weapon look). A fight
+    // already going was built with the old rules: open ground, nobody shooting a rifle (the street piece it had), the plain close blow.
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)]) {
+      const b = am?.battle;
+      if (!b || b.engine !== 2) continue;
+      b.closed ??= false;
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((x) => x.runner)]) {
+        if (!r) continue;
+        r.aim ??= null; r.closeRange ??= 0; r.blow ??= null;
+      }
+    }
+    state.version = 100;
+  }
+  if (state.version === 100) {
+    // v101 (2026-12-03): an engine-2 fight carries `ride`, what the crew boards on an extraction (a job's `pickup`: Last Tether's launch).
+    // A fight already going reads as the van, as it did when it was built.
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)]) {
+      const b = am?.battle;
+      if (b?.engine === 2) b.ride ??= null;
+    }
+    state.version = 101;
+  }
   repairCrewsOut(state);
   return state;
 }

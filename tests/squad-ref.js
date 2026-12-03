@@ -1,7 +1,7 @@
 // The board's squad search as it was before it was pruned (2026-11-14), kept for tests only: tests/squadsearch.test.js
 // checks the pruned search in src/core/squad.js (exact) gives the same approach, picks and level as this one. Never imported by
 // the game. Plays every candidate's fights in full, so it is slow; use it on a few states.
-import { ZONE_POOLS, OFF_APPROACH } from '../src/data/incidents.js';
+import { ZONE_POOLS, OFF_APPROACH, ZONES } from '../src/data/incidents.js';
 import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave } from '../src/core/incidents.js';
 // The rows' display fields (2026-11-19: the plan's "why") come from the game's own helpers; they don't steer the search.
 import { rollNeed, nextBand } from '../src/core/squad.js';
@@ -107,7 +107,7 @@ export function coverageRef(template, crew, approach, { threat = template.threat
   const kit = overwatch?.op ? overwatchKit(overwatch.op, overwatch.kit) : null;
   const ow = kit ? { kit: overwatch.kit, left: kit.uses } : null;
   // The five jobs' fights (engine 2) are read from these arguments: the coverage rows and the plan screen's fight block (ui/fightscreen.js) share them.
-  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), threat, site: template.district, opposition: template.opposition ?? null, job: template.id, crew, approach, lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
+  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null, job: template.id, crew, approach, lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
   const rows = likelyIncidents(approach).map(({ id, zone, sometimes }) => {
     const inc = incidentById(id);
     const diff = incidentDifficulty(template, am, inc);

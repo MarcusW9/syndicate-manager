@@ -3,7 +3,8 @@
 // and 60 (core/jobs.js JOB_GATES). Here each seed plays the campaign as scripts/sim-tong.mjs does (every crew
 // out, hands-off, stealth, steady) until reputation reaches each gate, and the roster of that day fights.
 //
-//   node scripts/sim-gate-teams.mjs [seeds=24] [fights a roster=100] [date]      (about 10 minutes; the builds sections, slice 3-ii-a, add about as much again)
+//   node scripts/sim-gate-teams.mjs [seeds=24] [fights a roster=100] [date] [job id] [--no-waves]
+//   With no job id, this runs every job; --no-waves keeps the selected job's reinforcement cap for a matched control.
 //
 // Team: "best" is the team the planning read likes best (fightOddsFor: win, then fewest lost, then downs) out of
 // every team of the job's size; "first" is the first able runners of the roster. Fights are hands-off on the
@@ -21,14 +22,21 @@ import { sendOff } from '../src/core/autorun.js';
 import * as Fight from '../src/core/fight.js';
 import { fightAnswer } from '../src/core/runfight.js';
 import { DILEMMAS } from '../src/data/dilemmas.js';
-import { FIGHT, FIGHT_JOBS } from '../src/data/fights.js';
+import { FIGHT, FIGHT_JOBS, FIGHT_RECIPES } from '../src/data/fights.js';
 import { makeRng, hash } from '../src/core/rng.js';
 import { withBuild } from '../src/core/builds.js';
+import { rollTarget } from '../src/core/risk.js';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const SEEDS = Number(process.argv[2] ?? 24);
 const FIGHTS = Number(process.argv[3] ?? 100);
 const DATE = process.argv[4] ?? new Date().toISOString().slice(0, 10);
+const ONLY = process.argv[5];
+if (ONLY && !FIGHT_JOBS[ONLY]) throw new Error(`Unknown fight job: ${ONLY}`);
+if (process.argv[6] === '--no-waves') {
+  if (!FIGHT_RECIPES[ONLY]?.waves) throw new Error('--no-waves needs a job with authored waves');
+  FIGHT_RECIPES[ONLY] = { ...FIGHT_RECIPES[ONLY], waves: [] };
+}
 const JOB_DIFF = { data_scrub: 11, data_pull: 14, quiet_hours: 14, protection: 14, warehouse: 16,
   // the /add-job fight jobs (2026-11-15): their roll target (core/risk.js rollTarget), rounded
   dead_air: 16, still_connected: 16, not_for_sale: 16, one_more_song: 14,
@@ -106,9 +114,9 @@ for (let seed = 1; seed <= SEEDS; seed++) { rosters.push({ seed, snaps: grow(see
 
 const out = [];
 const L = (s = '') => out.push(s);
-L(`# The five jobs' fights with the roster at each job's gate (${DATE})`);
+L(`# Fights with the roster at each job's gate (${DATE})`);
 L();
-L(`\`node scripts/sim-gate-teams.mjs ${SEEDS} ${FIGHTS} ${DATE}\`. Real fight code. ${SEEDS} campaigns played as \`scripts/sim-tong.mjs\` plays them; each job is fought by the roster of the day reputation reached its gate, ${FIGHTS} fights a roster, hands-off on the default orders, no overwatch, wheels or standby. Fights are played ${FIGHT.ease} below the job difficulty shown (\`fightDiff\`). Declared before the run: for the best team, someone left behind in at most ${P(TARGET.left)} of steady extractions and a death in at most ${P(TARGET.dead)} of committed fights (the owner's aim is about 1 in 25).`);
+L(`\`node scripts/sim-gate-teams.mjs ${process.argv.slice(2).join(' ')}\`. Real fight code. ${SEEDS} campaigns played as \`scripts/sim-tong.mjs\` plays them; each job is fought by the roster of the day reputation reached its gate, ${FIGHTS} fights a roster, hands-off on the default orders, no overwatch, wheels or standby. Fights are played ${FIGHT.ease} below the job difficulty shown (\`fightDiff\`). Declared before the run: for the best team, someone left behind in at most ${P(TARGET.left)} of steady extractions and a death in at most ${P(TARGET.dead)} of committed fights (the owner's aim is about 1 in 25).`);
 L();
 L('## The rosters');
 L();
@@ -128,10 +136,11 @@ L('| Job | Job difficulty | Risk | Team | Fights | Clean win | Job done | Pulled
 L('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 const verdict = [];
 const buildRows = [];
-for (const job of Object.keys(FIGHT_JOBS)) {
+for (const job of ONLY ? [ONLY] : Object.keys(FIGHT_JOBS)) {
   const tpl = templateById(job);
   const gate = JOB_GATES[tpl.threat];
-  const base = { type: FIGHT_JOBS[job], diff: Fight.fightDiff(JOB_DIFF[job]), threat: tpl.threat, site: tpl.district, approach: 'stealth', opposition: tpl.opposition ?? null, job }; // as core/squad.js fights it: the job's force and recipe
+  const diff = JOB_DIFF[job] ?? Math.round(rollTarget(tpl)) + (tpl.finaleFight?.diff ?? 0);
+  const base = { type: FIGHT_JOBS[job], diff: Fight.fightDiff(diff), threat: tpl.threat, site: tpl.district, approach: 'stealth', opposition: tpl.opposition ?? null, job }; // as core/squad.js fights it: the job's force and recipe
   const teams = [];
   for (const { seed, snaps } of rosters) {
     const roster = (snaps[gate]?.crew ?? []).filter((o) => !o.injury || o.injury.severity === 'light');
@@ -144,6 +153,7 @@ for (const job of Object.keys(FIGHT_JOBS)) {
     }
     teams.push({ seed, best: best.t, first: roster.slice(0, tpl.crewSize) });
   }
+  if (ONLY && !teams.length) throw new Error(`No campaign reached ${job}'s gate with a full team`);
   const stats = (risk, pick, { built = false, drones = false } = {}) => {
     const a = { n: 0, won: 0, done: 0, leftAny: 0, left: 0, down: 0, dead: 0, fired: 0, firedRound: 0, vector: 0, killed: 0, rounds: 0 };
     for (const t of teams) for (let i = 0; i < FIGHTS; i++) {
@@ -155,11 +165,10 @@ for (const job of Object.keys(FIGHT_JOBS)) {
     }
     return a;
   };
-  const row = (job, risk, label, a) => `| ${job} | ${JOB_DIFF[job]} | ${risk} | ${label} | ${a.n} | ${P(a.won / a.n)} | ${P(a.done / a.n)} | ${P(1 - a.done / a.n)} | ${P(a.leftAny / a.n)} | ${(a.left / a.n).toFixed(2)} | ${(a.down / a.n).toFixed(2)} | ${(a.dead / a.n * 100).toFixed(1)}% |`;
   for (const risk of ['steady', 'committed']) for (const pick of ['best', 'first']) {
     const a = stats(risk, pick);
     if (pick === 'best') { buildRows.push({ job, risk, plain: a, built: stats(risk, 'best', { built: true }), dronePlain: risk === 'steady' ? stats(risk, 'best', { drones: true }) : null, droneBuilt: risk === 'steady' ? stats(risk, 'best', { built: true, drones: true }) : null }); }
-    L(`| ${job} | ${JOB_DIFF[job]} | ${risk} | ${pick === 'best' ? 'best of roster' : `first ${tpl.crewSize}`} | ${a.n} | ${P(a.won / a.n)} | ${P(a.done / a.n)} | ${P(1 - a.done / a.n)} | ${P(a.leftAny / a.n)} | ${(a.left / a.n).toFixed(2)} | ${(a.down / a.n).toFixed(2)} | ${(a.dead / a.n * 100).toFixed(1)}% |`);
+    L(`| ${job} | ${diff} | ${risk} | ${pick === 'best' ? 'best of roster' : `first ${tpl.crewSize}`} | ${a.n} | ${P(a.won / a.n)} | ${P(a.done / a.n)} | ${P(1 - a.done / a.n)} | ${P(a.leftAny / a.n)} | ${(a.left / a.n).toFixed(2)} | ${(a.down / a.n).toFixed(2)} | ${(a.dead / a.n * 100).toFixed(1)}% |`);
     if (pick === 'best' && risk === 'steady' && FIGHT_JOBS[job] === 'holdExtract') verdict.push(`${job}: left behind ${P(a.leftAny / a.n)} on steady (${a.leftAny / a.n <= TARGET.left ? 'within' : 'over'} ${P(TARGET.left)})`);
     if (pick === 'best' && risk === 'committed') verdict.push(`${job}: a death in ${(a.dead / a.n * 100).toFixed(1)}% on committed (${a.dead / a.n <= TARGET.dead ? 'within' : 'over'} ${P(TARGET.dead)})`);
   }

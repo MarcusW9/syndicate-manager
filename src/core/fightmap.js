@@ -23,7 +23,8 @@
 import { fightSpots, siteRects, BLOCK } from './fightspots.js';
 import { siteHeight } from '../data/sites.js';
 import { carried } from './gear.js';
-import { SPECIAL_LOOK_RULES, SPECIAL_LOOK_DEFAULT } from '../data/fightLooks.js';
+import { SPECIAL_LOOK_RULES, SPECIAL_LOOK_DEFAULT, CLOSE_WEAPON_LOOKS } from '../data/fightLooks.js';
+import { TIERS, BASE_TIER } from '../data/gear.js';
 
 /**
  * How the stage draws this runner's special move (data/fightLooks.js SPECIAL_LOOK_RULES: their gear's archetype first,
@@ -36,6 +37,20 @@ export function specialLook(op) {
     || (r.spec && op?.spec?.id === r.spec)
     || (r.role && op?.role === r.role);
   return SPECIAL_LOOK_RULES.find(has)?.look ?? SPECIAL_LOOK_DEFAULT;
+}
+
+/**
+ * How the stage draws a close blow with the weapon this runner fights up close with (data/fightLooks.js CLOSE_WEAPON_LOOKS):
+ * { look: 'rods', lit: the tier's colour key or null for Standard }, or null (bare hands, a gun, a close weapon with no look of its own:
+ * the plain close blow). `melee`: the runner fights up close (core/fight.js runnerOf), so a carried close weapon is the one in hand.
+ * Picture only; read once as they enter a fight.
+ */
+export function blowLook(op, melee) {
+  if (!melee) return null;
+  const item = carried(op).find((i) => CLOSE_WEAPON_LOOKS[i.type]);
+  if (!item) return null;
+  const tier = item.tier && item.tier !== BASE_TIER ? TIERS[item.tier] : null;
+  return { look: CLOSE_WEAPON_LOOKS[item.type], lit: tier?.colour ?? null };
 }
 
 export const enemyUnit = (n) => `e:${n}`;

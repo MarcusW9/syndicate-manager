@@ -384,6 +384,7 @@ type: holdHack | holdExtract | holdYard
   holdHack: hold while the tech works; it ends when the work is done or at round 7.
   holdExtract: hold until the van comes at round 3, then board; it leaves about round 7.
   holdYard: no van; won when every enemy is down or has run.
+pickup: (holdExtract only, optional) what the crew boards if not a van, e.g. launch, boat, lift
 opposition: police | corporate | none
   police or corporate: one leader plus armoured grunts who come in numbers.
 waves: (none, or one line each, in round order)
