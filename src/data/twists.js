@@ -22,7 +22,7 @@ export const TWISTS = [
         success: 'Fast and violent, and it works.', failure: 'You walk straight into them.', failureInjury: 'serious',
         report: { success: 'The crew hit the extra guards before they could organise. It was fast, violent and enough to keep the job moving.', failure: 'The crew pushed ahead as originally planned and walked directly into the extra guards. Someone was badly hurt.' } },
       // Breaching charges (the stat line's slice 4): only a crew carrying them can take this (core/mission.js canTake).
-      { id: 'blow', label: '{op} blows a side door and goes in another way', kind: 'push', stat: 'demolitions', difficulty: 12,
+      { id: 'blow', label: '{op} blows a side door and goes in another way', kind: 'push', stat: 'demolitions', difficulty: 10,
         success: 'One flat crack and a new way in. The guards run to the old one.', failure: 'The door holds, and every guard now knows which wall you are behind.', failureInjury: 'none', failureCost: { heat: 1, payCut: 0.2 },
         report: { success: 'The crew blew a side door and went in another way while the extra guards ran to the noise.', failure: 'The crew\'s charge failed to open a side door and showed the extra guards where they were. Pay -20%, heat +1.' } },
       { id: 'abort', label: 'Abort: this isn\'t the job you were sold', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.5 },
@@ -66,7 +66,7 @@ export const TWISTS = [
       { id: 'drive', label: '{driver} drives through the cordon', kind: 'push', stat: 'piloting', difficulty: 14, cost: { heat: 2 },
         success: 'Lights behind you for six streets, then nothing.', failure: 'A patrol car clips the van.', failureInjury: 'serious',
         report: { success: '{driver} broke through the cordon and carried the pursuit for six streets before the lights fell away. Heat +2.', failure: 'A patrol car clipped the van as {driver} tried to break through the cordon. Someone was badly hurt. Heat +2.' } },
-      { id: 'wall', label: '{op} blows through the wall into the next building', kind: 'push', stat: 'demolitions', difficulty: 13,
+      { id: 'wall', label: '{op} blows through the wall into the next building', kind: 'push', stat: 'demolitions', difficulty: 11,
         success: 'Through a noodle shop\'s storeroom and out on the next street, while {law} watch the wrong door.', failure: 'The wall is thicker than it looked. {law} come to see what the bang was.', failureInjury: 'none', failureCost: { heat: 2 },
         report: { success: 'The crew blew through a wall into a noodle shop\'s storeroom and left by the next street while {law} watched the front.', failure: 'The crew\'s charge failed to breach the wall and brought {law} running. Heat +2.' } },
       { id: 'abort', label: 'Abort: dump everything and walk out separately', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },

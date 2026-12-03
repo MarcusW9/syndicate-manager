@@ -16,6 +16,7 @@
 // Randomness: hashRng from the seed, the trip and the day for the days (so no other roll moves); the
 // prize is made when the crew sets out and the fight draws as posts' fights do.
 
+import { trainerRate } from './seats.js';
 import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS, expeditionTemplate } from '../data/expeditions.js';
 import { POST_THREAT } from '../data/contracts.js';
 import { NAMES } from '../config/names.js';
@@ -165,7 +166,7 @@ function playDay(state, e, d, crew) {
   const roll = crewRoll(crew, stat, { recommended: 2, job: { side: true, solo: crew.length === 1, district: e.district } });
   const die = d20(rng);
   const success = die + roll.value >= 10 + EXPEDITION.difficulty;
-  for (const op of crew) gainXp(op, crew, stat, EXPEDITION.xpPerDay, state.day);
+  for (const op of crew) gainXp(op, crew, stat, EXPEDITION.xpPerDay, state.day, trainerRate(state));
   // A callback brings back what day 1 named (a third of the time, once there is something to call back).
   const back = rng() < 0.35 ? (e.facts.met ? 'callbackContact' : e.facts.placed ? 'callbackPlace' : null) : null;
   if (success) {

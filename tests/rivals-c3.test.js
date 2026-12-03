@@ -299,3 +299,20 @@ test('slugs find cards, so the view can name a card with no digits', () => {
   assert.equal(findCard(s, c.id).id, c.id);
   assert.equal(findCard(s, 'nobody-here'), null);
 });
+
+// 2026-12-02: a read remembers the scout's Judgement, and a sharp scout's read of the potential errs less (data/jobStats.js JUDGE.scout).
+test("a sharp scout's read errs less: one step off the error from Judgement 12, two from 16; the trip stores the scout's Judgement", () => {
+  const s = game(3);
+  const card = s.rivals.cards.find((c) => Math.abs(scoutErrorAt(s, c, 1)) === 2);
+  assert.ok(card, 'a name whose first read is 2 off');
+  const at = (judgement, level = 1) => scoutErrorAt({ ...s, rivals: { ...s.rivals, scouted: { [card.id]: { level, day: s.day, band: null, tongId: card.tongId ?? null, judgement } } } }, card, level);
+  const base = at(0);
+  assert.equal(Math.abs(base), 2);
+  assert.equal(at(12), Math.sign(base) * 1, 'one step off, the same way');
+  assert.equal(at(16), 0, 'a sharp scout reads it right');
+  assert.equal(at(12, 2), 0, 'level 2 is within 1 already: a sharper scout makes it exact');
+  const op = s.crew[0];
+  op.stats.social = 40; op.stats.judgement = 13;
+  const t = scoutTrip(s, card.id, op.id);
+  assert.equal(t.rivals.scouted[card.id].judgement, 13);
+});

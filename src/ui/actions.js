@@ -1,5 +1,8 @@
 // Every tap in the game: onClick finds the [data-action] under the tap and switches on it.
 // The one place UI state (V) and the game state change in answer to the player.
+import { takeSeat, oneLastJob, letSeatGo } from '../core/backroom.js';
+import { SEATS } from '../data/backroom.js';
+import { NAMES } from '../config/names.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition } from '../core/expeditions.js';
 import { EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
@@ -323,6 +326,10 @@ export function onClick(e) {
       V.buildView = { ...V.buildView, picked: null };
       return setState(removePiece(state, V.buildView.district, id));
     }
+    // The Elders' Table (core/backroom.js; Tong's third sub-tab).
+    case 'seat-take': { const [opId, seat] = id.split('|'); const op = state.crew.find((o) => o.id === opId); if (op && confirm(`Give ${op.handle} a seat at the ${NAMES.backOffice} as ${SEATS[seat].name}? They stop taking jobs, hand their gear to the stash and draw a quarter of their wage. They can come out for one last job.`)) return setState(takeSeat(state, opId, seat)); break; }
+    case 'seat-last-job': { const op = state.backroom?.seats?.[id]; if (op && confirm(`Bring ${op.handle} back for one last job? The ${SEATS[id].name}'s seat waits for them, and does nothing until they are back.`)) return setState(oneLastJob(state, id)); break; }
+    case 'seat-let-go': { const op = state.backroom?.seats?.[id]; if (op && confirm(`Let ${op.handle} go? They leave the tong for good.`)) return setState(letSeatGo(state, id)); break; }
     case 'buy-hall': { // buying a hall outright (core/halls.js)
       const price = buyPrice(state, id);
       if (price != null && confirm(`Buy the ${cityName(id)} hall for ${money(price)}? No more rent on it, and expanding it adds none.`)) return setState(buyHall(state, id));

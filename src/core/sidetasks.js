@@ -8,6 +8,7 @@
 // Death rule: nothing on a side task can kill anyone. The worst is a light injury, heat +1,
 // or being held by the police for a day.
 
+import { trainerRate } from './seats.js';
 import { SIDE_TASKS } from '../data/sideTasks.js';
 import { CLIENTS } from '../data/clients.js';
 import { CAST } from '../data/cast.js';
@@ -177,7 +178,7 @@ function resolve(state, { taskId, crewIds, log = [] }) {
   const points = Math.max(1, Math.round(perDay * task.days * (success ? 1 : 0.5)));
   const rises = [];
   for (const op of crew) {
-    const { events, graduated } = gainXp(op, crew, task.stat, points, state.day);
+    const { events, graduated } = gainXp(op, crew, task.stat, points, state.day, trainerRate(state));
     rises.push(...events.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`));
     if (graduated) {
       op.history.push(`Day ${state.day}: graduated from rookie`);

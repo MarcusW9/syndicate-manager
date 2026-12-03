@@ -22,7 +22,7 @@
 export const BAG = { cols: 4, rows: 2 };
 export const SOCKETS = 2;
 /** How many bag cells an item takes (a 3×1 strip, or one cell). Only weapons and tools go in the bag. */
-export const CELLS = { rifle: 3, pistol: 3, drone: 3, deck: 3 };
+export const CELLS = { rifle: 3, pistol: 3, drone: 3, deck: 3, nunchaku: 2 };
 
 export const SLOTS = {
   weapon: { name: 'Weapon' },
@@ -87,13 +87,23 @@ export const LOOT = {
 
 export const GEAR = {
   rifle: {
-    name: 'Rifle', slot: 'weapon', price: 2500,
-    desc: 'Lets them take overwatch with Marksmanship. Sees the open ground, not inside. Every shot is heat +1.',
+    // Inside too (owner, 2026-12-02): a rifle carried by a runner in the fight is a heavy gun, `damage` 5 as its overwatch shot, rolled on
+    // `aim` (Marksmanship), `closeRange` off the roll at close range (a closed zone, data/incidents.js ZONES `open: false`, or an enemy whose group
+    // the shooter is in among). A sidearm in the bag still comes first (core/battle.js weaponOf). docs/BATTLES.md "Rifles inside".
+    name: 'Rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 2,
+    desc: 'Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. Carried inside, a heavy gun on Marksmanship, −2 to hit at close range.',
     overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5 }, // Marksmanship since 2026-12-01 (was combat, Shooting)
   },
   pistol: {
     name: 'Sidearm', slot: 'weapon', price: 600, bonus: { combat: 1 }, damage: 3,
     desc: 'A reliable handgun.',
+  },
+  nunchaku: {
+    // The first close weapon (owner, 2026-12-02: "add cyberpunk nunchuk as the base weapon"). `close`: it fights up close on Close combat,
+    // past the target's cover, with Strength behind the hit (core/battle.js weaponOf, core/fight.js runnerOf), as bare hands do; a gun in the
+    // bag still comes first. Shop only: not in the loot pools, so no drop moves. A Verified pair has light running down both rods. Its own stash group, Close weapons (ui/gear.js).
+    name: 'Nunchaku', slot: 'weapon', price: 700, bonus: { closeCombat: 1 }, damage: 3, close: true,
+    desc: 'Two linked rods. A close weapon: they fight up close with Close combat, past any cover, and hit harder the stronger they are.',
   },
   vest: {
     name: 'Armoured vest', slot: 'armour', price: 1200, serious: 0.1, armour: 1,
@@ -118,8 +128,9 @@ export const GEAR = {
   charges: {
     // Breaching charges (the stat line's slice 4, 2026-12-01, owner: a gear kit, job beats only). Whoever carries them can take a crisis
     // choice that rolls Demolitions (core/mission.js canTake); each throw puts the alarm up a step and the job draws one more heat
-    // (data/jobStats.js CHARGES). Not in the loot pools (so no drop roll moves): bought in the shop.
-    name: 'Breaching charges', slot: 'tool', price: 900, bonus: { demolitions: 1 },
+    // (data/jobStats.js CHARGES). Not in the loot pools (so no drop roll moves): bought in the shop. Demolitions +3 since 2026-12-02 (was +1;
+    // owner: "make charges tempting early"; the four charge choices 2 easier too).
+    name: 'Breaching charges', slot: 'tool', price: 900, bonus: { demolitions: 3 },
     desc: 'Shaped charges and det cord. Opens a wall, a door or a safe the loud way: every charge puts the alarm up, and a job that uses them draws more heat.',
   },
   picks: {

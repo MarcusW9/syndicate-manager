@@ -121,8 +121,9 @@ function offerRow(ui, state, offer) {
 const STASH_GROUPS = [
   ['rifles', 'Rifles', (i) => i.type === 'rifle'],
   ['sidearms', 'Sidearms', (i) => i.type === 'pistol'],
+  ['close', 'Close weapons', (i) => !!GEAR[i.type]?.close], // the nunchaku (2026-12-02)
   ['armour', 'Armour', (i) => GEAR[i.type]?.slot === 'armour'],
-  ['tools', 'Tools and kit', (i) => !['rifle', 'pistol'].includes(i.type) && ['weapon', 'tool'].includes(GEAR[i.type]?.slot)],
+  ['tools', 'Tools and kit', (i) => !['rifle', 'pistol'].includes(i.type) && !GEAR[i.type]?.close && ['weapon', 'tool'].includes(GEAR[i.type]?.slot)],
   ['implants', 'Implants', (i) => GEAR[i.type]?.slot === 'implant'],
 ];
 const TIER_ORDER = Object.keys(TIERS);

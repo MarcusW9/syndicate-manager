@@ -124,16 +124,18 @@ export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched 
   const able = crew.filter((o) => o.condition.injury !== 'critical');
   const top = lead ?? bestFor(able, stat, { approach });
   if (!top) return null;
-  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, backup: findBackup(able, top, stat, { approach, crew }), helper: job?.side || (incident && !TEAMWORK.incidents) ? null : findHelper(able, top, { approach, crew }), missing: Math.max(0, recommended - able.length) };
+  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, backup: findBackup(able, top, stat, { approach, crew }), helper: job?.side || (incident && !TEAMWORK.incidents) ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
   const notes = [...top.notes];
   const value = applyRules(CREW_RULES, top.op, ctx, top.value, notes);
   return { op: top.op, value, notes, backup: ctx.backup?.op ?? null, helper: ctx.helper?.lend ? ctx.helper.op : null, lend: ctx.helper?.lend ?? 0, mate: ctx.helper?.op ?? null, missing: ctx.missing };
 }
 
 /**
- * Teamwork (the stat line's slice 4, data/jobStats.js TEAMWORK): the crewmate with the best Teamwork, other than the roller, and what
- * they lend ({ op, value, lend }), or null. Not on side work (the caller passes no helper there). crewRoll returns them as `mate` even when they
- * lend nothing yet (they practise: core/mission.js grows their Teamwork), and as `helper` when they lend.
+ * Teamwork (the stat line's slice 4, reworked 2026-12-02; data/jobStats.js TEAMWORK): the roller works with the crewmate with the best
+ * Teamwork beside them, and the pair's Teamwork together (the roller's own plus that crewmate's) gives the roller a boost. A team player in a
+ * good team works better; two poor ones get nothing. Returns { op, value, own, pair, lend } (op: the crewmate) or null. Not on side work (the
+ * caller passes no helper there). crewRoll returns the crewmate as `mate` even when the pair lends nothing yet (both practise: core/mission.js
+ * grows their Teamwork), and as `helper` when it does.
  */
 function findHelper(able, top, ctx) {
   let best = null;
@@ -142,7 +144,9 @@ function findHelper(able, top, ctx) {
     const v = effectiveStat(o, 'teamwork', ctx).value;
     if (!best || v > best.value) best = { op: o, value: v };
   }
-  return best && { ...best, lend: byTable(TEAMWORK.lend, best.value) };
+  if (!best) return null;
+  const own = effectiveStat(top.op, 'teamwork', ctx).value;
+  return { ...best, own, pair: own + best.value, lend: byTable(TEAMWORK.lend, own + best.value) };
 }
 
 /** Highest-rated other crew member within BACKUP_RANGE of the roller, or null. */
@@ -159,8 +163,9 @@ function findBackup(able, top, stat, ctx) {
 // Crew-level rules, applied to the roller after their own stat. ctx adds { able, top, backup, missing, recommended }.
 export const CREW_RULES = [
   { id: 'backup', applies: (op, { backup }) => !!backup, value: () => BACKUP_BONUS, note: (op, { backup }) => `${backup.op.handle} backs up +${BACKUP_BONUS}` },
-  // Teamwork (slice 4): the crewmate with the best Teamwork lends a hand on a job roll (+1 at 10, +2 at 15); never on side work.
-  { id: 'teamwork', applies: (op, { helper }) => (helper?.lend ?? 0) > 0, value: (op, { helper }) => helper.lend, note: (op, { helper }) => `${helper.op.handle} lends a hand +${helper.lend}` },
+  // Teamwork (slice 4, reworked 2026-12-02): the roller and the best Teamwork beside them work as a pair; their Teamwork together gives the
+  // roller +1 (16) or +2 (24) on a job roll; never on side work.
+  { id: 'teamwork', applies: (op, { helper }) => (helper?.lend ?? 0) > 0, value: (op, { helper }) => helper.lend, note: (op, { helper }) => `teamwork with ${helper.op.handle} +${helper.lend}` },
   // Stealth and con runs (data/approaches.js): every body past the job's recommended size is one more to spot.
   // Not once they've been spotted for good (max alert): there's nothing left to hide (slice 3).
   { id: 'spotted', applies: (op, { stat, approach, able, recommended, alert }) => !!APPROACHES[approach]?.detect && ['stealth', 'social'].includes(stat) && recommended > 0 && able.length > recommended && (alert ?? 0) < ALERT_MAX,

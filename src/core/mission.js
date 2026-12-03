@@ -11,6 +11,7 @@
 // can put someone at death's door, never dead: only "keep fighting" (the push on of a fight)
 // leaves them dying, and any exit after that still brings them home.
 
+import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
 import { prepRoute } from './prep.js';
 import { prepCrisisById } from '../data/prepStops.js';
@@ -31,7 +32,7 @@ import { checkRenewal } from './renewals.js';
 import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS } from './crew.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
-import { XP, applyGrowth, primaryStat, promoteVeteran } from './development.js';
+import { XP, applyGrowth, primaryStat, promoteVeteran, MAX_STAT } from './development.js';
 import { recordJob, recordSummary } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { afterJobFame } from './fame.js';
@@ -80,6 +81,13 @@ const rollDifficulty = (am, choice) => choice.difficulty + (am.threatDelta ?? 0)
 /** A twist the crew saw coming (Awareness, the stat line's slice 4; set in advance): every roll on it is AWARE.ease easier. */
 const forewarned = (am) => { const step = currentStep(am); return !!(step?.twist && am.spotted?.id === step.id && am.spotted.at === am.step); };
 /** The hand lent on a roll, for the record (the stat count reads it: scripts/lib/stat-usage.mjs): { hand: { id, handle, lend } } or {}. */
+/** Teamwork grows in both of the pair a roll was made by (the roller and the best Teamwork beside them): more when the pair lent a hand. */
+function growTeam(state, am, roll) {
+  if (!roll?.mate) return;
+  const n = roll.helper ? TEAMWORK.grows : TEAMWORK.practice;
+  grow(state, am, roll.mate, 'teamwork', n);
+  grow(state, am, roll.op, 'teamwork', n);
+}
 const handOf = (roll) => (roll?.helper ? { hand: { id: roll.helper.id, handle: roll.helper.handle, lend: roll.lend } } : {});
 /** Who can throw breaching charges (data/gear.js charges; slice 4): anyone inside carrying them, not critical. */
 const chargeCarriers = (crew) => crew.filter((o) => o.condition.injury !== 'critical' && carried(o).some((i) => i.type === 'charges'));
@@ -244,7 +252,7 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
   if (watched) state.heatWatched = false;
   // The approach's costs: time away, and props and bribes paid up front (data/approaches.js).
   const days = Math.max(1, (job.days ?? baseDays(tpl)) + (ap.days ?? 0)); // the offer's days (core/jobs.js daysRange)
-  const bribe = (ap.bribePerThreat ?? 0) * view.threat;
+  const bribe = fixerPrice(state, (ap.bribePerThreat ?? 0) * view.threat); // the back room's Fixer (core/seats.js)
   moveCash(state, -bribe, `${tpl.name}: props and bribes`);
   // A multi-map job (core/multimap.js) plays its stops first; the finale's queue waits until the route gets there.
   // A long job with no route of its own plays its prep stops (core/prep.js) the same way, from the offer's picks.
@@ -380,7 +388,7 @@ function spotTwist(state, am, step) {
   const die = d20(hashRng(state.seed, 'aware', am.jobId, am.step));
   const success = die + r.value >= need;
   grow(state, am, r.op, 'awareness', XP.roll);
-  if (r.mate) grow(state, am, r.mate, 'teamwork', r.helper ? TEAMWORK.grows : TEAMWORK.practice); // the crewmate beside them: a hand lent, or practice
+  growTeam(state, am, r); // the pair: a hand lent, or practice
   const spotted = success ? `${r.op.handle} saw it coming: every roll on it is ${AWARE.ease} easier.` : null;
   if (success) {
     am.spotted = { id: step.id, at: am.step, by: r.op.id };
@@ -928,7 +936,7 @@ export function chooseOption(prev, choiceId) {
   if (!choice.sure) {
     grow(state, am, roller.op, choice.stat, XP.roll);
     for (const o of crew) if (o.id !== roller.op.id && o.condition.injury !== 'critical') grow(state, am, o, choice.stat, XP.watch);
-    if (roller.mate) grow(state, am, roller.mate, 'teamwork', roller.helper ? TEAMWORK.grows : TEAMWORK.practice); // a hand lent, or practice
+    growTeam(state, am, roller); // the pair: a hand lent, or practice
   }
 
   // Breaching charges (slice 4, data/jobStats.js CHARGES): every throw puts the alarm up, and a job that used them draws more heat, once.
@@ -1252,6 +1260,19 @@ function finish(state) {
     if (!f?.led) continue;
     grow(state, am, op, 'leadership', LEAD.growth.led + (f.home ? LEAD.growth.home : 0) + (f.clean ? LEAD.growth.clean : 0));
     if (op.id === am.leaders?.inside && am.leadHeld) grow(state, am, op, 'judgement', LEAD.growth.call * am.leadHeld);
+    // Stepping up (2026-12-02, data/leadership.js LEAD.stepUp): after a job they led with everyone home, a chance of a whole point at once.
+    if (op.id === am.leaders?.inside && f.home && !isFreelancer(op)) {
+      const hard = (am.threat ?? tpl.threat ?? 0) >= LEAD.stepUp.hardThreat || (am.leadHeld ?? 0) > 0;
+      const lv = op.stats.leadership ?? 0;
+      const odds = (hard ? LEAD.stepUp.hard : LEAD.stepUp.chance) * Math.min(1.5, (MAX_STAT - lv) / 10); // easier low, rare near the top
+      if (lv < MAX_STAT && hashRng(state.seed, 'step-up', am.jobId, op.id)() < odds) {
+        op.stats.leadership = lv + 1;
+        op.potential = { ...op.potential, leadership: Math.max(op.potential?.leadership ?? 0, lv + 1) };
+        am.growth = [...(am.growth ?? []), { opId: op.id, handle: op.handle, stat: 'leadership', from: lv, to: lv + 1, steppedUp: true }];
+        am.log.push({ kind: 'growth', text: `${op.handle} stepped up tonight. Leadership ${lv} → ${lv + 1}.` });
+        op.history = [...(op.history ?? []), `Day ${state.day}: stepped up as leader on the ${tpl.name}`];
+      }
+    }
   }
   const growthEvents = (am.growth ?? []).filter((e) => survivors.some((o) => o.id === e.opId));
   const graduatedOps = survivors.filter((o) => (am.graduated ?? []).includes(o.id));

@@ -18,6 +18,8 @@ import { hallMark, raidWhen, threatItem } from './raidcards.js';
 import { esc, cityName, face, statusChip, infoText, subTabs, gearUi } from './shared.js';
 import { state, backLabel, openInfo, V } from './view.js';
 import { tongNameOf, TONG_NAME_MAX } from '../core/tongname.js';
+import { renderBackOffice } from './backoffice.js';
+import { NAMES } from '../config/names.js';
 
 // --- the hall page's wide layout and art (2026-11-09) ---
 /** Is the screen wide enough for the hall page's two columns, with the build tools in the right one? */
@@ -205,7 +207,7 @@ const HALL_COUNT_WORDS = ['No halls', 'One hall', 'Two halls', 'Three halls', 'F
 
 /** Tong: what we've built. The rank and where we stand in words, then Halls · Armoury. */
 export function renderTong() {
-  const tab = ['halls', 'armoury'].includes(V.tongTab) ? V.tongTab : 'halls';
+  const tab = ['halls', 'armoury', 'office'].includes(V.tongTab) ? V.tongTab : 'halls';
   const halls = (state.halls ?? []).length;
   const rank = rankOf(state);
   const next = TONG_RANKS[TONG_RANKS.findIndex((r) => r.id === rank.id) + 1];
@@ -222,8 +224,8 @@ export function renderTong() {
       </div>` : `<p class="tongname__shown"><strong>${esc(tongNameOf(state))}</strong>
         <button class="iconbtn" data-action="tong-rename" aria-label="Rename the tong" title="Rename">✎</button></p>`}
       <p class="small tongstanding">${esc(standing)}</p>
-      ${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury']], tab)}
-      ${tab === 'halls' ? renderHalls() : renderArmoury({ ...gearUi, embedded: true, tab: V.armouryTab, stashOpen: V.stashOpen, sellPick: V.sellPick, subTabs, face }, state)}
+      ${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury'], ['office', NAMES.backOffice]], tab)}
+      ${tab === 'halls' ? renderHalls() : tab === 'office' ? renderBackOffice(state) : renderArmoury({ ...gearUi, embedded: true, tab: V.armouryTab, stashOpen: V.stashOpen, sellPick: V.sellPick, subTabs, face }, state)}
     </section>`;
 }
 const totalBeds = () => (state.halls ?? []).reduce((n, h) => n + bedsOf(h), 0);
