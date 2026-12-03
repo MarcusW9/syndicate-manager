@@ -106,6 +106,7 @@
  * @property {string[]} keyStats       Stats that matter most (for the risk read)
  * @property {string} brief            Client's pitch
  * @property {string[]} beats          Narrated beats, in order
+ * @property {{text: string, diff?: number}} [finaleFight] A guaranteed extraction fight replacing the target incident, with an optional difficulty adjustment
  * @property {Crisis[]} crises         Pool; 2-3 drawn per run
  * @property {number} heat             Heat gained on completion (0 on every job: heat comes from Loud and crisis costs)
  * @property {boolean} [breakIn]       Working against the owner of the place (a theft, a raid): only these can turn up the 'Unexpected score' twist

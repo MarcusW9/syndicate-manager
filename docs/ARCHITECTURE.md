@@ -95,6 +95,8 @@ Others on the crew get morale −15.
 ---
 ## 5. JOBS & MISSIONS
 
+A template with `finaleFight` replaces its target incident with a guaranteed `holdExtract` fight. The ordinary exit and final narration follow it. Its authored waves apply to that fight only, not to incidental fights earlier in the run.
+
 **Offer** (`core/jobs.js`): `{id:'job-N', templateId, clientId, payMult, threatDelta, twist, hinted, offeredDay, expiresDay, days, askedFor?}` (`days` rolled from `daysRange`, pay +`EXTRA_DAY_PAY` 5% a day over the template's; `askedFor` names the runner a named offer wants). Board: at least `MAX_OFFERS 5`, more as the roster grows (`maxOffers`, `arrivalsPerWeek`); arrivals spread over `ARRIVAL_WINDOWS [[0,1],[2,3],[4,5,6]]` from `makeRng(seed ^ week)`; `postJobs` puts rookie work first when gated, `TWIST_CHANCE 0.25`. **Reputation gates:** `JOB_GATES = {1:10, 2:15, 3:35, 4:60, 5:80}` (threat level → reputation needed; rookie jobs always open). `jobView` applies rumour threat shift and client `trustPay`.
 
 **Template (shortened, container409):**

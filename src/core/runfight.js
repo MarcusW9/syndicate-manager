@@ -113,17 +113,18 @@ export const fightLead = (state, am, able) => fightLeadOf(am.leaders?.inside ? o
 
 /** An unsaved danger incident on one of the five jobs turns into an engine-2 fight (core/runbattle.js startBattle hands it here). */
 export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush = false } = {}) {
-  // The van is the way out, not a random encounter: it only plays when this fight is the run's last (nothing but the
-  // walk out is queued after it). A fight earlier in the run is a rout like the yard's: put them down, then carry on.
+  // The pickup is the way out: the authored finale, or a fight with nothing but the walk out queued afterwards.
+  // A fight earlier in the run is a rout like the yard's: put them down, then carry on.
   const later = am.queue.slice(am.step + 1).some((q) => q.type !== 'zone' || q.zone !== 'out');
-  const wayOut = fightTypeOf(am.templateId) === 'holdExtract' && !later;
+  const wayOut = fightTypeOf(am.templateId) === 'holdExtract' && (id === 'finaleFight' || !later);
   const type = fightTypeOf(am.templateId) === 'holdExtract' && !wayOut ? 'holdYard' : fightTypeOf(am.templateId);
   const wheels = driver(state, am);
   const sb = type === 'holdExtract' ? standbyReady(state, am) : null; // standby rides with the van
   const ow = overwatchOf(overwatchOp(state, am), am.overwatch, zone);
   const rng = nextRng(state);
   const b = Fight.buildFight({
-    type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null, job: tpl.id, crew: able, approach: am.approach,
+    type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
+    job: tpl.finaleFight && id !== 'finaleFight' ? null : tpl.id, crew: able, approach: am.approach,
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
@@ -136,7 +137,11 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   am.battle = b;
   am.fought = true;
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;
-  const text = `It's a fight: ${b.enemies.length} against ${b.runners.map((r) => r.handle).join(', ')}.${ambush ? ' You have the jump on them: they get no shot in round one.' : ''} ${type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.` : type === 'holdYard' ? 'Put them down or break them: more keep coming.' : 'The way out: this is the last stand before the van. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.'}`;
+  const objective = id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
+    : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`
+    : type === 'holdYard' ? 'Put them down or break them: more keep coming.'
+    : 'The way out: this is the last stand before the van. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.';
+  const text = `It's a fight: ${b.enemies.length} against ${b.runners.map((r) => r.handle).join(', ')}.${ambush ? ' You have the jump on them: they get no shot in round one.' : ''} ${objective}`;
   record(am, { kind: 'battle', phase: 'start', from: id, zone, text, report: text, ...fightSnapshot(b), stage: stageOf(b) });
   am.log.push({ kind: 'bad', text });
   am.report = [...(am.report ?? []), text];

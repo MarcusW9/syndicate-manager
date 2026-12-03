@@ -15,7 +15,7 @@ How battles work (both engines, every number, the death rule): `docs/BATTLES.md`
 | --- | --- | --- |
 | beat | `revealBeat` | `core/mission.js` |
 | zone | `enterZone` | `core/mission.js` |
-| incident | `runIncident` (roll, save, cost; an unsaved danger incident starts a fight) | `core/mission.js` |
+| incident | `runIncident` (roll, save, cost; an unsaved danger incident starts a fight; an authored `finaleFight` replaces the target incident and starts the extraction directly) | `core/mission.js` |
 | battle | `runBattle` (one round, then `afterRound`); a loud run's first guard always starts one (`loudFightDue`, `core/battle.js`) | `core/runbattle.js` |
 | stop, clue | a multi-map job's stops (`{ type: 'stop' }` then its crisis and a `{ type: 'clue' }`, the finale's queue spliced in at `finale`): `followStops` | `core/mission.js`, `core/multimap.js` |
 | crisis | `describeCrisis` / `chooseOption` (the player's or the orders' choice) | `core/mission.js` |

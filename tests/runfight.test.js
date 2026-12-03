@@ -12,7 +12,8 @@ import { autoStep, autoRun, needsPlayer } from '../src/core/autorun.js';
 import { advanceDay } from '../src/core/time.js';
 import { sendOff } from '../src/core/autorun.js';
 import { coverage } from '../src/core/squad.js';
-import { fightOddsFor, optionAvailable } from '../src/core/fight.js';
+import { fightOddsFor, optionAvailable, startRound } from '../src/core/fight.js';
+import { makeRng } from '../src/core/rng.js';
 import { DILEMMAS } from '../src/data/dilemmas.js';
 import { fightSnapshot, fightView, fightAnswer, expiryAnswer } from '../src/core/runfight.js';
 import { FIGHT, FIGHT_JOBS } from '../src/data/fights.js';
@@ -57,6 +58,42 @@ function atFight(seed, id, callIn = 'every', orders = 'steady') {
 }
 
 // --- the five jobs, and everything else ---------------------------------------------------------------
+
+test('Last Tether opens its extraction fight after the vault, with two distinct boarding routes and timed waves', () => {
+  const paths = new Set();
+  for (let seed = 1; seed <= 12 && paths.size < 2; seed++) {
+    let s = begin(seed, 'last_tether', 'stealth');
+    const am = s.activeMission;
+    assert.deepEqual(am.finale.slice(-3).map((q) => q.id ?? q.zone ?? q.type), ['finaleFight', 'out', 'beat']);
+    while (s.activeMission.maps.at !== 'finale') {
+      const step = M.currentStep(s.activeMission);
+      const next = step.type === 'crisis' ? M.chooseOption(s, { winch: 'ask', lift: 'hire', net: 'repack' }[step.stop]) : M.followStops(s);
+      assert.notEqual(next, s, `stuck before the finale at ${step.id}`);
+      s = next;
+    }
+    const finale = s.activeMission;
+    assert.equal(finale.maps.path[0], 'winch');
+    paths.add(finale.maps.path[1]);
+    s.activeMission.step = s.activeMission.queue.findIndex((q) => q.id === 'finaleFight');
+    s = M.runIncident(s);
+    const b = s.activeMission.battle;
+    assert.equal(b.type, 'holdExtract');
+    assert.equal(b.opposition, 'corporate');
+    assert.match(s.activeMission.events.at(-1).text, /Hold for the launch/);
+    assert.equal(coverage(templateById('last_tether'), s.crew.slice(0, 4), 'stealth').fight2.diff, b.diff);
+    const waves = [];
+    for (let round = 1; round <= 5; round++) {
+      b.round = round - 1;
+      b.drawn = false;
+      const before = b.enemies.length;
+      startRound(b, makeRng(round));
+      const arrived = b.enemies.slice(before);
+      if (arrived.length) waves.push([round, ...arrived.map((e) => e.kind)]);
+    }
+    assert.deepEqual(waves, [[3, 'drone', 'drone'], [5, 'corp', 'corp']]);
+  }
+  assert.deepEqual([...paths].sort(), ['lift', 'net']);
+});
 
 test('the jobs play their fights on engine 2, hands-off, start to finish (the five, and a sample of the rest; all jobs since 2026-11-19)', () => {
   const seen = {};

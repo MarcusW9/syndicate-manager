@@ -40,7 +40,10 @@ function realFight(job, seed, startCrew) {
   s.activeMission.orders = 'steady';
   for (let g = 0; g < 400 && !s.activeMission.done; g++) {
     const am = s.activeMission;
-    if (am.battle && M.currentStep(am)?.type === 'battle') return { diff: am.battle.diff, enemies: am.battle.enemies.length, site: am.battle.site, type: am.battle.type, approach: am.approach };
+    if (am.battle && M.currentStep(am)?.type === 'battle') {
+      const recipeJob = !tpl.finaleFight || am.battle.type === 'holdExtract' ? job : null;
+      return { diff: am.battle.diff, enemies: am.battle.enemies.length, site: am.battle.site, type: am.battle.type, approach: am.approach, recipeJob };
+    }
     const next = autoStep(s, { force: true });
     if (next === s) break;
     s = next;
@@ -85,7 +88,7 @@ for (const job of JOBS) {
       if (!real) continue;
       seen.push(real);
       const roster = createNewGame({ seed, startCrew }).crew;
-      const base = { type: real.type, diff: real.diff, threat: tpl.threat, site: real.site, approach: real.approach, risk: 'steady', opposition: tpl.opposition ?? null, job }; // as core/squad.js fights it: the job's force and recipe
+      const base = { type: real.type, diff: real.diff, threat: tpl.threat, site: real.site, approach: real.approach, risk: 'steady', opposition: tpl.opposition ?? null, job: real.recipeJob }; // the force and recipe the run uses
       const first = roster.slice(0, tpl.crewSize);
       let best = null;
       for (const team of subsets(roster, Math.min(tpl.crewSize, roster.length))) {
