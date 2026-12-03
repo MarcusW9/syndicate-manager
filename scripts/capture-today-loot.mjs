@@ -26,7 +26,7 @@ const s = structuredClone(state);
 const item = makeItem(s, process.env.TYPE ?? 'vest', tierKey); item.unseen = true; item.uid = item.uid ?? 'spoil-1';
 s.stash = [...(s.stash ?? []), item];
 const report = s.inbox.find((m) => m.type === 'report' && m.timeline?.orders);
-if (report) { report.read = false; report.timeline.outcome = [...(report.timeline.outcome ?? []), { tone: 'good', text: 'Gear from the job.', tier: item.tier, uid: item.uid }]; }
+if (report) { if (process.env.LIVE) { report.timeline.orders = null; report.timeline.callIn = null; } report.read = false; report.timeline.outcome = [...(report.timeline.outcome ?? []), { tone: 'good', text: 'Gear from the job.', tier: item.tier, uid: item.uid }]; }
 const hallDistrict = (s.halls?.[0]?.district) ?? Object.keys(s.halls ?? {})[0];
 const raided = structuredClone(s); raided.raidCallSeen = true;
 try { followHome(raided, hallDistrict, undefined, 'bad'); } catch (e) { console.log('raid', e.message); }
