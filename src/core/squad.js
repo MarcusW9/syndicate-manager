@@ -3,7 +3,7 @@
 // shared crew rule), so the read on the board is the risk the crew actually meets.
 
 import { fightLeadOf, pickLeaders } from './lead.js';
-import { ZONE_POOLS, OFF_APPROACH } from '../data/incidents.js';
+import { ZONE_POOLS, OFF_APPROACH, ZONES } from '../data/incidents.js';
 import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave } from './incidents.js';
 import { overwatchKit, kitsFor } from './gear.js';
 import { crewRoll, effectiveStat, APPROACHES } from './crew.js';
@@ -50,7 +50,7 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
   const kit = overwatch?.op ? overwatchKit(overwatch.op, overwatch.kit) : null;
   const ow = kit ? { kit: overwatch.kit, left: kit.uses } : null;
   // The five jobs' fights (engine 2) are read from these arguments: the coverage rows and the plan screen's fight block (ui/fightscreen.js) share them.
-  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), threat, site: template.district, opposition: template.opposition ?? null, job: template.id, crew, approach, lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
+  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null, job: template.id, crew, approach, lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
   const rows = likelyIncidents(approach).map(({ id, zone, sometimes }) => {
     const inc = incidentById(id);
     const diff = incidentDifficulty(template, am, inc);

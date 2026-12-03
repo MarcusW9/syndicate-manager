@@ -42,7 +42,7 @@ const sidearm = (op) => ({ ...op, gear: { ...op.gear, weapon: { uid: 'g1', type:
 
 // --- the weapon decides the stat ------------------------------------------------------------------------
 
-test('no gun is bare hands, a close weapon as hard as the street piece; a sidearm shoots; a rifle alone shoots with the street piece', () => {
+test('no gun is bare hands, a close weapon as hard as the street piece; a sidearm shoots; a rifle alone fights as a heavy gun (since 2026-12-02, tests/rifleinside.test.js)', () => {
   const op = crewOf()[0];
   const hands = weaponOf({ ...op, gear: { weapon: null, armour: null, tool: null, implant: null } });
   assert.equal(hands.close, true);
@@ -51,7 +51,7 @@ test('no gun is bare hands, a close weapon as hard as the street piece; a sidear
   assert.ok(!weaponOf(sidearm(op)).close);
   const rifle = weaponOf({ ...op, gear: { ...op.gear, weapon: { uid: 'g2', type: 'rifle', tier: 'standard' } } });
   assert.ok(!rifle.close);
-  assert.equal(rifle.name, 'Street piece');
+  assert.equal(rifle.name, 'Rifle', 'was the street piece until rifles fought inside (owner, 2026-12-02)');
 });
 
 test('no gun: fists only when Close combat beats Shooting, else the street piece as before (owner, 2026-12-01)', () => {
