@@ -1,10 +1,10 @@
-// As Shipped: Ruth Okonkwo wants a copy of Hang Yuen's prototype crane controller
+// Bonded Cargo: Ruth Okonkwo wants a copy of Hang Yuen's prototype crane controller
 // before customs opens its container at the Docks.
 
 /** @type {import('../../core/types.js').MissionTemplate} */
-export const AS_SHIPPED = {
+export const BONDED_CARGO = {
   id: 'as_shipped',
-  name: 'As Shipped',
+  name: 'Bonded Cargo',
   district: 'docks',
   threat: 5,
   pay: 12000,
@@ -15,7 +15,7 @@ export const AS_SHIPPED = {
   beats: [
     'The demonstration invitation says WATERFRONT RECEPTION. The bonded row smells of wet cardboard and diesel.',
     '{kwok} is asleep in the site office, her coat over her knees and a curl of rejected expense slips under her tea mug.',
-    'Hang Yuen printed the controller in gold on the invitation. In its crate it is a grey box with pencil marks beside the sockets.',
+    'Hang Yuen priced the prototype at more than a working crane. In its crate it is a grey box with pencil marks beside the sockets.',
     'The copy finishes as the customs office puts its kettle on. The controller goes back into its cradle.',
     'At dawn the container is where customs left it. {okonkwo} takes the copy and leaves the invitation on the table. "{okonkwo:approve}"',
   ],
@@ -104,9 +104,9 @@ export const AS_SHIPPED = {
       choices: [
         { id: 'named', label: 'Let Kwok name who gets the form', kind: 'push', stat: 'social', difficulty: 14,
           success: '{kwok} asks for a copy to go to AHL procurement, not to the manager who invited them.',
-          failure: 'She folds the original away; without an agreed recipient, AHL will only hear the crew\'s account.',
+          failure: 'She folds the original away; if the demonstration goes badly, her initials are still the only ones on the form.',
           failureInjury: 'none', failureCost: { clientTrust: -5 },
-          report: { success: '{kwok} chose AHL procurement to receive the form.', failure: 'The crew could not substantiate its account of the form. Trust -5.' } },
+          report: { success: '{kwok} chose AHL procurement to receive the form.', failure: '{kwok} was left to dispute the form alone. Trust -5.' } },
         { id: 'private', label: 'Leave the form with Kwok', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
           cost: { payCut: 0.15 }, success: 'She keeps it. You tell {okonkwo} there will be no paperwork with the copy.',
           failure: '', failureInjury: 'none',
