@@ -30,6 +30,7 @@ export const V = {
   sidePlan: null, // { taskId, crew: [] } while planning a side task (Jobs tab)
   billsOpen: false, // Today's week: the bills cell opened to wages and rent (2026-11-30)
   reportPage: 0, // the report's people block: 0 The crew, 1 The numbers (2026-11-29)
+  lootRevealId: null, // a report opened for the first time: its loot drops in once (ui/gear.js spoilsCard, 2026-12-03)
   playReportId: null, // a hands-off report playing out on its first open (renderReportTimeline)
   openOperativeId: null,
   openRecruitId: null,

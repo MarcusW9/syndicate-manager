@@ -55,6 +55,6 @@ try {
   if (await row.count()) {
     await row.click();
     const t0 = Date.now();
-    for (const ms of [5000, 6500, 7500, 8500, 11000]) { await q.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); await q.locator('.spoils').first().scrollIntoViewIfNeeded().catch(() => {}); await q.screenshot({ path: `${out}/03-reel-${ms}.png` }); }
+    for (const ms of (process.env.TIMES ?? '350,650,900,1300,2600').split(',').map(Number)) { await q.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); await q.screenshot({ path: `${out}/03-drop-${tier}-${ms}.png` }); }
   } else console.log('no report row');
 } finally { await b.close(); process.kill(-srv.pid); }

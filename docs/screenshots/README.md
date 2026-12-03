@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 | Loot drops into an inventory row | (this change) | Four shots from `scripts/capture-today-loot.mjs` (`TIER=grey|purple|gold`, `TIMES=ms,...`): the spoils card at the top of a report, a row of inventory cells with the piece dropping into its slot; a Standard drop landing, a Premium one with rings and rays, an Apex one with the card flash, then settled. Replaces the three-slot reel. | `2026-12-03-loot-drop/` |
 | 2026-12-03 | Loot reel as three slots | (this change) | Two shots from `scripts/capture-today-loot.mjs`: the reel's three narrow slots (tier, kind, where worn) mid-spin and landed. Replaces the one wide strip of `2026-12-02-today-loot/`. | `2026-12-03-loot-slots/` |
 | 2026-12-02 | Today cleanup, loot reel | (this change) | Not the full set: four shots from `scripts/capture-today-loot.mjs`. Today with a raid warning as one card (no repeated text), the "New loot ... not equipped yet" line, and the loot reel mid-spin and landed on a report's first open. | `2026-12-02-today-loot/` |
 | 2026-12-02 | Born leaders | (this change) | The usual set (`01`-`51`). A born leader's scout read ends "People listen when they talk." on a recruit's page when the seed deals one; stepping up shows in a job's log. | `2026-12-02-born-leaders/` |

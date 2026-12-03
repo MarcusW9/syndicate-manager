@@ -119,12 +119,15 @@ function renderReportTimeline(m) {
   // Played once: each step lands in turn down the rail, then the result, then Joss and the summary.
   const play = m.id === V.playReportId;
   if (play) V.playReportId = null;
+  const reveal = m.id === V.lootRevealId; // the loot drops in on a report's first open, watched or not (2026-12-03)
+  if (reveal) V.lootRevealId = null;
   const STEP = 0.8; // seconds per step
   return `
     <div class="report ${play ? 'report--play' : ''}" ${play ? `data-action="skip-report" style="--step:${STEP}s; --end:${(steps.length + 1) * STEP + 0.6}s"` : ''}>
+      ${reveal ? reportSpoils(m, true) : ''}
       ${reportWall(m)}
       ${m.timeline?.people ? reportPages(m.timeline.people) : reportCrew(m)}
-      ${reportSpoils(m)}
+      ${reveal ? '' : reportSpoils(m)}
       ${renderReportSummary(m.timeline)}
       ${renderDaysOut(m.timeline?.days, steps)}
       <ol class="timeline">
@@ -278,9 +281,9 @@ function reportPages(people) {
 /** Joss's opener and what the run came down to (core/report.js). Headings with nothing behind them are left out. */
 /** The spoils card at the top of a job's report (2026-11-24): its loot line's item when it is Verified or better. */
 const SPOILS_FROM = 0; // every dropped piece gets the card and the reel (2026-12-02; it was Verified and up)
-function reportSpoils(m) {
+function reportSpoils(m, reveal = false) {
   const line = (m.timeline?.outcome ?? []).find((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM);
-  return line ? spoilsCard({ esc }, state, line) : '';
+  return line ? spoilsCard({ esc }, state, line, { reveal }) : '';
 }
 
 /** The report's alert, said in plain words (first-run walkthrough, 2026-11-26): what it is and what it did. */

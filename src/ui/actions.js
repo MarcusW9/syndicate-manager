@@ -132,6 +132,7 @@ export function onClick(e) {
       const msg = state.inbox.find((m) => m.id === id);
       // A hands-off report you haven't read plays out once: you didn't watch that job.
       if (msg?.type === 'report' && !msg.read && msg.timeline?.orders) V.playReportId = id;
+      if (msg?.type === 'report' && !msg.read) V.lootRevealId = id;
       if (msg && !msg.read) return setState(markRead(state, id));
       break;
     }
@@ -144,6 +145,7 @@ export function onClick(e) {
       V.reportPage = 0;
       V.scrollDue = null;
       if (m.type === 'report' && !m.read && m.timeline?.orders) V.playReportId = m.id;
+      if (m.type === 'report' && !m.read) V.lootRevealId = m.id;
       if (!m.read) return setState(markRead(state, m.id));
       break;
     }

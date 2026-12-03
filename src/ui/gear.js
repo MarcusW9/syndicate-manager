@@ -442,34 +442,11 @@ export function renderGearSheet(ui, state, op, slot) {
 }
 
 /**
- * The loot reel (2026-12-02, owner: "a lotto sort of rolling in"; three narrow slots, owner 2026-12-03): while a report plays on
- * its first open, three small windows spin and stop left to right on the tier, the kind of piece and where it is worn. Display
- * only: the drop was rolled in core/loot.js and nothing here rolls (the filler is a fixed cycle). Hidden (CSS) when the report is
- * not playing, and under reduced motion. Rarer tiers hold the last window longer (--rt on the card, reelStyle).
- */
-const REEL_LEN = 13; // filler cells before the one it lands on
-const reelStyle = (item) => { const stop = Math.max(0, Object.keys(TIERS).indexOf(item.tier ?? BASE_TIER)); return `--stop:${stop}; --rt:${(1.2 + stop * 0.4).toFixed(2)}s`; };
-function spoilsReel(item, esc) {
-  const tierKeys = Object.keys(TIERS);
-  const windows = [
-    { label: 'Tier', options: tierKeys.map((k) => ({ text: TIERS[k].name, colour: TIERS[k].colour })), target: TIERS[item.tier ?? BASE_TIER]?.name },
-    { label: 'Kind', options: Object.values(GEAR).map((g) => ({ text: g.name })), target: GEAR[item.type]?.name },
-    { label: 'Worn', options: Object.values(SLOTS).map((x) => ({ text: x.name })), target: SLOTS[GEAR[item.type]?.slot]?.name },
-  ];
-  const win = (w, k) => {
-    const hit = w.options.find((o) => o.text === w.target) ?? w.options[0];
-    const cells = Array.from({ length: REEL_LEN }, (_, i) => w.options[(i * 2 + k * 3) % w.options.length]).concat(hit);
-    return `<span class="spoils__win spoils__win--${k}"><span class="spoils__track">${cells.map((c) => `<i class="spoils__cell ${c.colour ? `spoils__cell--${c.colour}` : ''}">${esc(c.text)}</i>`).join('')}</span></span>`;
-  };
-  return `<div class="spoils__reel" aria-hidden="true">${windows.map(win).join('')}</div>`;
-}
-
-/**
  * The report's spoils card (owner, 2026-11-24, drafts/PROPOSAL-rewards-visibility.md A1): a dropped piece Verified or
  * better, large, with what it does, its perks, and Give to (the runner it helps most, core/loot.js bestTaker) or the
  * stash. Once given, it says who has it. line: the report's loot line ({ uid, tier }). Empty when the item is gone.
  */
-export function spoilsCard(ui, state, line) {
+export function spoilsCard(ui, state, line, { reveal = false } = {}) {
   const { esc } = ui;
   const inStash = (state.stash ?? []).find((i) => i.uid === line?.uid);
   const holder = inStash ? null : state.crew.find((op) => carried(op).some((i) => i.uid === line?.uid));
@@ -478,15 +455,21 @@ export function spoilsCard(ui, state, line) {
   const colour = (TIERS[item.tier] ?? TIERS[BASE_TIER]).colour;
   const best = inStash ? bestTaker(state, item) : null;
   const art = gearArt(item, { width: 160 });
+  const power = Math.max(0, Object.keys(TIERS).indexOf(item.tier ?? BASE_TIER)); // 0 Standard .. 4 Apex: how big the landing is
+  const cells = Math.min(BAG.cols, cellsOf(item.type)); // a long piece takes three cells, like the carry grid
+  const sparks = power >= 4 ? Array.from({ length: 10 }, (_, i) => `<i class="spoils__spark" style="--a:${i * 36 + 12}deg; --d:${58 + (i % 3) * 14}px"></i>`).join('') : '';
   return `
-    <section class="spoils spoils--${colour}" aria-label="Spoils" style="${reelStyle(item)}">
+    <section class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" aria-label="Spoils">
       <p class="spoils__kicker">Spoils ${tierTag(item)}</p>
-      ${spoilsReel(item, esc)}
-      <div class="spoils__body">
-        ${art ? `<span class="spoils__art ${tierFrame(item)}" aria-hidden="true">${art}</span>` : `<span class="spoils__icon" aria-hidden="true">${glyphFor(item)}</span>`}
-        <div class="spoils__text"><strong class="spoils__name">${esc(itemTitle(item))}</strong>
-          <span class="spoils__eff small">${esc(itemEffect(item))}</span>${apexHistory(item)}</div>
+      <div class="spoils__bay" aria-hidden="true">
+        <span class="spoils__slot ${tierFrame(item)}" style="--n:${cells}">
+          <span class="spoils__rays"></span><span class="spoils__ring"></span><span class="spoils__ring spoils__ring--b"></span>${sparks}
+          <span class="spoils__item">${art ?? glyphFor(item)}</span>
+        </span>
+        ${Array.from({ length: BAG.cols - cells }, () => '<span class="spoils__cell"></span>').join('')}
       </div>
+      <div class="spoils__text"><strong class="spoils__name">${esc(itemTitle(item))}</strong>
+        <span class="spoils__eff small">${esc(itemEffect(item))}</span>${apexHistory(item)}</div>
       ${perkList(item)}
       ${holder ? `<p class="spoils__who small">${esc(holder.handle)} carries it now.</p>` : `<div class="spoils__go">
         ${best ? `<button class="btn btn--primary" data-action="stash-give" data-id="${esc(`${item.uid}|${best.op.id}`)}">Give to ${esc(best.op.handle)} <span>${esc(best.text)}</span></button>` : ''}
