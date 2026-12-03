@@ -33,6 +33,7 @@ try {
   const open = async (re) => { const r = p.locator('[data-action="open-message"]', { hasText: re }).first(); if (await r.count()) { await r.click(); await p.waitForTimeout(500); return true; } return false; };
   await p.screenshot({ path: `${out}/a-today.png` });
   if (await open(/raid/i)) await p.screenshot({ path: `${out}/b-raid.png` });
+  await p.reload(); await p.waitForTimeout(800); // a phone's reader replaces the page
   if (await open(/back|report/i)) { await p.screenshot({ path: `${out}/c-report.png` });
     const tab = p.locator('[data-action="report-page"]').nth(1); if (await tab.count()) { await tab.click(); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/d-numbers.png` }); } }
 } finally { await b.close(); process.kill(-srv.pid); }

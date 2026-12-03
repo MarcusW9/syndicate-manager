@@ -4388,3 +4388,9 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .rtodo li { position: relative; padding: 9px 4px 9px 22px; border-top: 1px solid var(--dsp-hair, #2c2a30); color: #cfc8cc; font-size: 0.9rem; }
 .rtodo li::before { content: ''; position: absolute; left: 4px; top: 1.05em; width: 6px; height: 6px; background: var(--dsp-teal, #6fb8b0); }
 .reader .stack, .dsp-reader .stack { margin-bottom: 14px; }
+@media (max-width: 480px) { /* a phone: no landmark, and the values wrap instead of being cut */
+  .rfacts .lmk { display: none; }
+  .rfacts__c { padding: 9px 10px; }
+  .rfacts__c:first-of-type { border-left: 0; }
+  .rfacts__c b { white-space: normal; overflow: visible; font-size: 0.95rem; line-height: 1.2; }
+}
