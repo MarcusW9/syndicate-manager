@@ -215,10 +215,12 @@ const newGroup = (b) => { b.nextGroup = (b.nextGroup ?? 1) + 1; return b.nextGro
  * the van. rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition = null, job = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition = null, job = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
   const def = FIGHTS[type];
   const b = {
     engine: 2, type, stage: 0, round: 0, diff, closed: !!closed, // closed: the fight is in a closed zone (a rifle's close range, 2026-12-02)
+    // ride: what the crew boards on a holdExtract, as a word (a job's `pickup`, e.g. Last Tether's launch); null reads as the van (core/fighttext.js).
+    ride: ride ?? null,
     deadline: type === 'holdHack' ? FIGHT.deadline.holdHack : null, drawn: false, end: null,
     goal: { work: 0, protect: null, vanRound: FIGHT.vanRound, vanLeaves: null },
     clock: CLOCKS.alarm.startsAt, nextPressure: CLOCKS.pressure.firstRound, extras: 0, arriving: [], hiredTotal: {}, nextGroup: 1,
@@ -859,6 +861,8 @@ function expireOverride(b) {
 let wordless = false;
 const silent = () => {};
 const wordOf = (key, slots) => (wordless ? '' : lineText(key, slots));
+/** A line's slots with the fight's pickup word, only where it isn't the van (so the van's lines, and their variant picks, stay as they were). */
+const withRide = (b, slots) => (b.ride ? { ...slots, ride: b.ride } : slots);
 
 /**
  * Begin the next round: arrivals, the standby going out, someone climbing back out of the van, the van
@@ -867,7 +871,7 @@ const wordOf = (key, slots) => (wordless ? '' : lineText(key, slots));
  */
 export function startRound(b, rng) {
   const lines = [];
-  const say = wordless ? silent : (kind, key, slots = {}, extra = {}) => lines.push({ kind, key, slots, ...extra, text: lineText(key, slots) });
+  const say = wordless ? silent : (kind, key, slots = {}, extra = {}) => { slots = withRide(b, slots); lines.push({ kind, key, slots, ...extra, text: lineText(key, slots) }); };
   const kindWord = wordless ? silent : kindWordOf;
   b.round += 1;
   for (const r of b.runners) if (r.stayHp != null && r.hp > riskThreshold(b, r)) r.stayHp = null; // healed past their point: asked afresh next time
@@ -949,9 +953,9 @@ function vanDecision(b) {
   const hold = b.vanHold ?? auto;
   if (hold && !b.vanHeld) {
     b.vanHeld = true; b.goal.vanLeaves += FIGHT.holdRounds; b.heat += FIGHT.holdHeat;
-    return { kind: 'van', key: 'vanHeld', heat: FIGHT.holdHeat, text: wordOf('vanHeld', { rounds: FIGHT.holdRounds, outside }) };
+    return { kind: 'van', key: 'vanHeld', heat: FIGHT.holdHeat, text: wordOf('vanHeld', withRide(b, { rounds: FIGHT.holdRounds, outside })) };
   }
-  return { kind: 'van', key: 'vanCantWait', text: wordOf('vanCantWait', { outside }) };
+  return { kind: 'van', key: 'vanCantWait', text: wordOf('vanCantWait', withRide(b, { outside })) };
 }
 
 /**
@@ -967,7 +971,7 @@ export function playRound(b, rng) {
   const defeated = []; const down = []; const fled = []; const withdrawn = [];
   const result = { lines, actions: [], unanswered: [], defeated, goalDelta: 0, down, fled, withdrawn, heat: 0, neural: 0, ended: null };
   if (!b.drawn) lines.push(...startRound(b, rng));
-  const say = wordless ? silent : (kind, key, slots = {}, extra = {}) => { const l = { kind, key, slots, ...extra, text: lineText(key, slots) }; lines.push(l); return l; };
+  const say = wordless ? silent : (kind, key, slots = {}, extra = {}) => { slots = withRide(b, slots); const l = { kind, key, slots, ...extra, text: lineText(key, slots) }; lines.push(l); return l; };
   // The trigger step's target rules (`who`): the bodies a piece acts on. `st`: the status the piece carries, `from`: its payload.
   // nextInGroup is Contagion's rule (slice 3-iii, 2026-11-17): the first other enemy of the group that is up, without the status and not immune.
   const whoOf = (rule, e, st, from) => {
@@ -1365,7 +1369,7 @@ export function playRound(b, rng) {
 /** The fight's objective is done: won, or (a hack) broken off on the way out, with the work already finished. The planning odds' `win` and the run's pay read the same thing. */
 export const objectiveDone = (b) => b.end?.result === 'won' || (b.end?.result === 'extracted' && b.type === 'holdHack' && b.stage === 1);
 
-function finish(b, result, key, slots = {}) { b.end = { result, key, text: lineText(key, slots), slots }; return b.end; }
+function finish(b, result, key, slots = {}) { slots = withRide(b, slots); b.end = { result, key, text: lineText(key, slots), slots }; return b.end; }
 
 /** The end checks of a round (spec 15), in the sim's order; sets b.end. Draws only for a runner left behind down on committed. */
 function checkEnd(b, rng, say) {

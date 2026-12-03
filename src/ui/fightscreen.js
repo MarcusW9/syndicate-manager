@@ -88,10 +88,10 @@ function goalLine(esc, g) {
   if (g.type === 'wayOut') return `<p class="fs-goal"><b>Fighting out</b> <span>${g.up} still standing${g.coming ? `, ${g.coming} on the way` : ''}</span></p>`;
   if (g.type === 'hall') return `<p class="fs-goal"><b>Holding the hall</b> <span>${g.up} still at the door</span>${g.cap ? ` <span>they back off after round ${g.cap}</span>` : ''}${g.turret != null ? ` <span>turret ${g.turret} left</span>` : ''}</p>`;
   if (g.type === 'yard') return `<p class="fs-goal"><b>Hold the yard</b> <span>${g.up} still standing</span></p>`;
-  return `<p class="fs-goal">${g.stage === 0 ? `<b>Hold</b> <span>van arrives end of round ${g.vanRound}</span>` : `<b>Van here</b> <span>leaves end of round ${g.vanLeaves}</span>${g.held ? ' <span>held</span>' : ''}`}</p>`;
+  return `<p class="fs-goal">${g.stage === 0 ? `<b>Hold</b> <span>${g.ride} arrives end of round ${g.vanRound}</span>` : `<b>${g.ride.charAt(0).toUpperCase()}${g.ride.slice(1)} here</b> <span>leaves end of round ${g.vanLeaves}</span>${g.held ? ' <span>held</span>' : ''}`}</p>`;
 }
 
-const STATE_WORD = { down: 'down', stable: 'down, stable', dead: 'dead', out: 'pulled out', aboard: 'in the van' };
+const STATE_WORD = { down: 'down', stable: 'down, stable', dead: 'dead', out: 'pulled out', aboard: 'aboard' };
 
 /** An enemy's statuses (2026-11-19): one row each in the stage's colour, the label always shown, a tap opens what it does (a native <details>,
  * as the gear's perks: no hover, each row a 44px target). */
@@ -169,7 +169,7 @@ export function renderFightRound(state, esc, face = () => '') {
   const labelOf = (id) => {
     const o = d.orders[id];
     if (!o) return '';
-    const dutyWord = { attack: 'Attack', protect: 'Protect', support: 'Support', hold: 'Hold', push: b.type === 'holdHack' ? 'Work the hack' : 'Board the van', withdraw: 'Pull out' }[o.duty];
+    const dutyWord = { attack: 'Attack', protect: 'Protect', support: 'Support', hold: 'Hold', push: b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`, withdraw: 'Pull out' }[o.duty];
     const t = o.target == null ? '' : typeof o.target === 'number' ? ` ${v.enemies.find((e) => e.n === o.target)?.name ?? ''}` : ` ${b.runners.find((r) => r.id === o.target)?.handle ?? ''}`;
     return `${dutyWord}${t}`;
   };

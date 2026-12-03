@@ -44,6 +44,7 @@ export const LAST_TETHER = {
     '{tang} breaks the vault seal. The debt markers are in a steel drawer. Beyond the passage, the drone bays start to open.',
     'Below the service hatch, the ship keeps moving past the harbour lights. Back on the wire, {rao} says, "{rao:approve}"',
   ],
+  pickup: 'launch', // what the crew boards in the extraction fight (the fight's {ride}; the van if left out)
   finaleFight: {
     diff: -9,
     text: 'The last marker curls black. Security has to come down the narrow passage to reach you. Hold for the launch, then get everyone aboard.',

@@ -20,6 +20,7 @@ Add the job pasted below to the game. It was drafted outside the session with `d
    - Read `docs/fight-recipe-template.md` first.
    - Add `id: '<type>'` to `FIGHT_JOBS` in `src/data/fights.js`, and update the test that pins the engine-2 jobs (`grep -n "FIGHT_JOBS).sort()" tests/fight.test.js`) to include it: the list grows on purpose.
    - Put `opposition: 'police' | 'corporate'` on the job object if the block names one (leave it out for none).
+   - Put `pickup: '<word>'` on the job object if the block names one (a holdExtract's ride when it isn't a van, e.g. `'launch'`; the fight's lines say it in place of "van").
    - Turn the waves into a `FIGHT_RECIPES` entry in the template's format (`{ round, count, kind? }`; a wave with no kind leaves `kind` out). Keep the story's reasons as a comment beside each wave.
    - Remove the `/* FIGHT */` block from the job file once it is wired.
    - Run the fight sims before and after (the commands are at the top of `docs/sims/slice3i-2026-11-15.md`), write the comparison to `docs/sims/`, and check the declared bars in `sim-gate-teams` still hold. Add a DESIGN.md row (the job, its fight, its waves, what the sims say).

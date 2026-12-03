@@ -106,6 +106,7 @@
  * @property {string[]} keyStats       Stats that matter most (for the risk read)
  * @property {string} brief            Client's pitch
  * @property {string[]} beats          Narrated beats, in order
+ * @property {string} [pickup]       What the crew boards in an extraction fight ("launch"); the van if left out
  * @property {{text: string, diff?: number}} [finaleFight] A guaranteed extraction fight replacing the target incident, with an optional difficulty adjustment
  * @property {Crisis[]} crises         Pool; 2-3 drawn per run
  * @property {number} heat             Heat gained on completion (0 on every job: heat comes from Loud and crisis costs)

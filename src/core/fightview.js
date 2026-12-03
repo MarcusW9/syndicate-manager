@@ -27,7 +27,7 @@ export function orderLabel(b, o) {
     case 'protect': { const t = o.target === 'protected' || o.target == null ? prot : o.target; return t ? `Protect ${handleOf(b, t)}` : 'Protect the weakest'; }
     case 'support': return 'Support';
     case 'hold': return 'Hold';
-    case 'push': return b.type === 'holdHack' ? 'Work the hack' : 'Board the van';
+    case 'push': return b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`;
     case 'withdraw': return 'Pull out';
     default: return o.duty;
   }
@@ -52,7 +52,7 @@ function whyOf(b, a, o) {
 
 /** The intent line for one previewed action: the key and its slots filled, in the owner's wording. */
 function intentOf(b, r, a, o) {
-  const slots = { who: r.handle, why: whyOf(b, a, o) };
+  const slots = { who: r.handle, why: whyOf(b, a, o), ...(b.ride ? { ride: b.ride } : {}) };
   if (a.kind === 'attack' || a.kind === 'closeIn') slots.enemy = nameOfEnemy(b, a.target);
   if (a.kind === 'burst') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
@@ -83,7 +83,7 @@ function goalOf(b) {
   }
   if (b.type === 'holdHall') return { type: 'hall', round: b.round, cap: b.cap, up: b.enemies.filter((e) => !e.out && !e.fled).length, turret: b.turret ? b.turret.left : null };
   if (b.type === 'holdYard') return { type: 'yard', round: b.round, up: b.enemies.filter((e) => !e.out && !e.fled).length, coming: b.arriving.length };
-  return { type: 'extract', stage: b.stage, vanRound: b.goal.vanRound, vanLeaves: b.goal.vanLeaves, round: b.round, held: !!b.vanHeld };
+  return { type: 'extract', stage: b.stage, vanRound: b.goal.vanRound, vanLeaves: b.goal.vanLeaves, round: b.round, held: !!b.vanHeld, ride: b.ride ?? 'van' };
 }
 
 /** What state a runner is in, for the roster. */
@@ -140,7 +140,7 @@ export function roundView(b) {
     };
   });
   return {
-    round: b.round, drawn: !!pv, type: b.type, stage: b.stage, goal: goalOf(b), risk: b.risk.level,
+    round: b.round, drawn: !!pv, type: b.type, stage: b.stage, goal: goalOf(b), risk: b.risk.level, ride: b.ride ?? 'van',
     ticks: (pv?.ticks ?? []).map((t) => ({ enemy: t.enemy, name: nameOfEnemy(b, t.enemy), pips: F.hpUnits(t.hp), hp: t.hp })),
     ticksLine: pv?.ticks?.length ? ticksText(b, pv.ticks) : null,
     enemies, runners, ifNothing: pv?.ifNothing ?? [], overwatch: pv?.overwatch ?? null, doors: pv?.doors ?? null,
@@ -197,7 +197,7 @@ export function orderChoices(b, r) {
   duties.push({ duty: 'protect', label: 'Protect', targets: [{ id: null, label: b.goal.protect && b.goal.protect !== r.id ? `${handleOf(b, b.goal.protect)} (the tech)` : 'The weakest' }, ...others.filter((x) => x.id !== b.goal.protect)] });
   duties.push({ duty: 'support', label: 'Support', targets: [] });
   duties.push({ duty: 'hold', label: 'Hold', targets: [] });
-  if (b.type === 'holdHack' ? r.id === b.goal.protect && b.stage === 0 : b.stage === 1) duties.push({ duty: 'push', label: b.type === 'holdHack' ? 'Work the hack' : 'Board the van', targets: [] });
+  if (b.type === 'holdHack' ? r.id === b.goal.protect && b.stage === 0 : b.stage === 1) duties.push({ duty: 'push', label: b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`, targets: [] });
   duties.push({ duty: 'withdraw', label: 'Pull out', targets: [] });
   return duties;
 }
@@ -224,7 +224,7 @@ export function planView(args, risk = 'steady') {
   const stage = 0;
   return {
     type: b.type,
-    line: lineText(b.type === 'holdHack' ? 'plan.hack' : b.type === 'holdYard' ? 'plan.yard' : 'plan.extract', { work: FIGHT.workNeeded, tech: tech?.handle ?? 'the tech' }),
+    line: lineText(b.type === 'holdHack' ? 'plan.hack' : b.type === 'holdYard' ? 'plan.yard' : 'plan.extract', { work: FIGHT.workNeeded, tech: tech?.handle ?? 'the tech', ...(b.ride ? { ride: b.ride } : {}) }),
     kinds: kinds.map((k) => kindWord(k)),
     kindsLine: lineText('plan.likely', { kinds: nameList(kinds.map(kindPlural)) }),
     gaps,
