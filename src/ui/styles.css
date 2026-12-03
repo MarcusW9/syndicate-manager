@@ -3502,16 +3502,19 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 /* The loot reel (2026-12-02, ui/gear.js spoilsReel): only while the report plays; the five tiers spin and slow onto the dropped one,
    the strip flashes in its colour, then the piece shows. Display only. */
 .spoils__reel { display: none; }
-.report--play .spoils__reel { display: block; position: relative; height: 30px; margin: 0 0 8px; overflow: hidden; border: 1px solid var(--tc); background: #0b0a0d;
-  animation: reel-flash 0.9s ease-out both; animation-delay: calc(var(--end) + var(--rt) + 0.1s); }
-.spoils__track { display: block; will-change: transform; animation: reel-spin var(--rt) cubic-bezier(0.1, 0.75, 0.15, 1) both; animation-delay: var(--end); }
-.spoils__cell { display: block; height: 30px; line-height: 30px; text-align: center; font: 700 0.85rem var(--display); font-style: normal; letter-spacing: 0.3em; text-transform: uppercase; color: #101014; }
-.spoils__cell--grey { background: var(--tier-grey); } .spoils__cell--green { background: var(--tier-green); } .spoils__cell--blue { background: var(--tier-blue); }
-.spoils__cell--purple { background: var(--tier-purple); } .spoils__cell--gold { background: var(--tier-gold); }
-.report--play .spoils__body, .report--play .spoils__go, .report--play .spoils .perklist { animation: tl-in 0.5s ease-out both; animation-delay: calc(var(--end) + var(--rt) + 0.25s); }
+.report--play .spoils__reel { display: flex; gap: 6px; margin: 0 0 10px; }
+.spoils__win { --h: 30px; position: relative; flex: none; width: 104px; height: calc(var(--h) + 2px); overflow: hidden; border: 1px solid #3a373f; background: #0b0a0d; }
+.spoils__track { display: block; will-change: transform; animation: reel-spin var(--d) cubic-bezier(0.1, 0.75, 0.15, 1) both; animation-delay: var(--end); }
+.spoils__win--0 { --d: calc(var(--rt) * 0.6); } .spoils__win--1 { --d: calc(var(--rt) * 0.8); } .spoils__win--2 { --d: var(--rt); }
+.report--play .spoils__win { animation: reel-land 0.8s ease-out both; animation-delay: calc(var(--end) + var(--d)); }
+.spoils__cell { display: block; height: var(--h); line-height: var(--h); padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  font: 700 0.7rem var(--display); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: #aeb6c2; background: #17161a; border-bottom: 1px solid #0b0a0d; }
+.spoils__cell--grey { background: var(--tier-grey); color: #101014; } .spoils__cell--green { background: var(--tier-green); color: #101014; } .spoils__cell--blue { background: var(--tier-blue); color: #101014; }
+.spoils__cell--purple { background: var(--tier-purple); color: #101014; } .spoils__cell--gold { background: var(--tier-gold); color: #101014; }
+.report--play .spoils__body, .report--play .spoils__go, .report--play .spoils .perklist { animation: tl-in 0.5s ease-out both; animation-delay: calc(var(--end) + var(--rt) + 0.35s); }
 .report--play .spoils { box-shadow: 0 0 0 0 var(--tc); animation: tl-land 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both, spoils-glow 1.2s ease-out both; animation-delay: var(--end), calc(var(--end) + var(--rt) + 0.1s); }
-@keyframes reel-spin { from { transform: translateY(0); } to { transform: translateY(calc((var(--stop) + 10) * -30px)); } }
-@keyframes reel-flash { 0% { box-shadow: 0 0 0 0 var(--tc); } 40% { box-shadow: 0 0 18px 4px var(--tc); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes reel-spin { from { transform: translateY(0); } to { transform: translateY(calc(13 * var(--h) * -1)); } }
+@keyframes reel-land { 0% { box-shadow: 0 0 0 0 var(--tc); border-color: var(--tc); } 35% { box-shadow: 0 0 14px 3px var(--tc); border-color: var(--tc); } 100% { box-shadow: 0 0 0 0 transparent; border-color: var(--tc); } }
 @keyframes spoils-glow { 0% { box-shadow: 0 0 0 0 var(--tc); } 35% { box-shadow: 0 0 26px 2px var(--tc); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .report--play .spoils, .report--play .spoils__body, .report--play .spoils__go { animation: none; } .report--play .spoils__reel { display: none; } }
 
