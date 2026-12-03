@@ -375,7 +375,7 @@ places, a run of drops, someone to track down. Add a `maps` block after `brief`:
   `days: 2`, threat 3 or more. Sent off, a crew plays one stop a day and the finale on the job's
   last day (2026-11-24); a job with its own maps gets no shared prep stops.
 
-FIGHT JOBS (optional; only if the PITCH says "fight: yes"). Most jobs leave this out. A fight
+FIGHT JOBS (write this unless the PITCH says "fight: no"; most top-tier jobs go loud). A fight
 job plays its fight on the live map with orders, and may have WAVES: groups of enemies that
 arrive on a set round. Give the job's story a reason for each wave (a tip-off, a shift
 change, a second crew). Put this comment block as the FIRST thing in the file, above the
