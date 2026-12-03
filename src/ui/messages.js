@@ -52,7 +52,7 @@ export function renderMessage(m) {
   return `
       <button class="btn btn--ghost inbox__back" data-action="back">← ${esc(backLabel())}</button>
       ${m.type === 'report' && m.timeline?.people ? reportHead(m) : `<div class="rhead"><div><p class="rhead__kick">${esc(m.type.charAt(0).toUpperCase() + m.type.slice(1))} · Day ${m.day}</p><h1>${crewLinks(m.subject)}</h1></div></div>`}
-      ${m.type === 'report' ? renderReportTimeline(m) : m.kind === 'crewnotes' && m.payload?.lines?.length ? renderCrewNotes(m) : m.kind === 'week' && m.payload?.lines ? renderWeekSummary(m) : `<p class="body">${crewLinks(m.body)}</p>`}
+      ${m.type === 'report' ? renderReportTimeline(m) : m.kind === 'crewnotes' && m.payload?.lines?.length ? renderCrewNotes(m) : m.kind === 'week' && m.payload?.lines ? renderWeekSummary(m) : m.kind === 'raid-warning' ? '' : `<p class="body">${crewLinks(m.body)}</p>`}
       ${m.kind === 'renewal' ? renderRenewal(m) : ''}
       ${m.kind === 'heat' ? renderHeatNotice(m) : ''}
       ${m.kind === 'spec' ? renderSpecOffer(m) : ''}
@@ -527,10 +527,12 @@ function renderRaidCall(m) {
 /** A raid warning: what's coming, and where the police take money, the price to call it off. */
 function renderRaidWarning(m) {
   const raid = (state.raids ?? []).find((r) => r.id === m.payload.raidId);
-  if (!raid || raid.done) return raid?.outcome ? `<p class="muted small">It's over: ${esc({ paid: 'paid off', held: 'we held the hall', withdrew: 'we walked out' }[raid.outcome] ?? raid.outcome)}.</p>` : '';
+  const words = `<p class="body">${crewLinks(m.body)}</p>`; // the facts come first, then the words (a short screen shows the useful part, 2026-12-03)
+  if (!raid || raid.done) return words + (raid?.outcome ? `<p class="muted small">It's over: ${esc({ paid: 'paid off', held: 'we held the hall', withdrew: 'we walked out' }[raid.outcome] ?? raid.outcome)}.</p>` : '');
   const price = raidPrice(state, raid);
   return `
       ${raidFacts(raid)}
+      ${words}
       <div class="stack">
         ${canBuyOff(state, raid) && !raid.answer && !raid.called ? `<button class="btn btn--primary" data-action="raid-pay" data-id="${esc(raid.id)}" ${state.cash < price ? 'disabled' : ''}>${isGangRaid(raid) ? 'Settle' : 'Pay them off'} · ${money(price)}</button>` : ''}
         ${raid.answer === 'paid' ? `<p class="small"><strong>${isGangRaid(raid) ? 'Settled' : 'Paid off'} (${money(raid.paid)}).</strong> Nobody will come.</p>` : ''}
