@@ -97,8 +97,9 @@ function renderWeekSummary(m) {
   return `
       <ul class="weeksum">${p.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       ${p.broker ? `<p class="body"><strong>Work boards:</strong> ${esc(p.broker.lines.join(' '))}</p>` : ''}
+      ${p.posts?.lines?.length ? `<p class="body"><strong>Posts:</strong> ${crewLinks(p.posts.lines.join(' '))}</p>` : ''}
       <p class="body">Wages ${money(p.wages)}, rent ${money(p.rent)}. Paid ${money(p.paid)}. Cash now ${money(p.cash)}.</p>
-      ${m.body.includes('Heat cooled') ? `<p class="body muted">${esc(m.body.slice(m.body.indexOf('Heat cooled')).split(' Work boards:')[0])}</p>` : ''}`;
+      ${m.body.includes('Heat cooled') ? `<p class="body muted">${esc(m.body.slice(m.body.indexOf('Heat cooled')).split(/ (?:Work boards|Posts):/)[0])}</p>` : ''}`;
 }
 
 /**
