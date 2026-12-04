@@ -18,7 +18,7 @@ export const CLIENTS = [
     district: 'oldTown',
     affiliation: 'the Brass Anchor Society',
     desc: 'Runs three herbal tea shops in Old Town and a quiet fencing business behind them. A senior elder of the Brass Anchor Society. Pays in cash, remembers everything.',
-    jobs: ['clinic', 'herbal_run', 'courier', 'protection', 'kidnap', 'favourite', 'second_hand_heart', 'last_sitting', 'a_steady_hand', 'cold_chain', 'queue_duty', 'shutter_watch', 'paper_collection', 'clean_sheets', 'dry_shelf', 'the_test_rota'],
+    jobs: ['clinic', 'herbal_run', 'courier', 'protection', 'kidnap', 'favourite', 'second_hand_heart', 'last_sitting', 'a_steady_hand', 'cold_chain', 'queue_duty', 'shutter_watch', 'paper_collection', 'clean_sheets', 'dry_shelf', 'the_test_rota', 'leave_one_light'],
   },
   {
     id: 'szeto',
@@ -42,7 +42,7 @@ export const CLIENTS = [
     district: 'nightMarket',
     affiliation: null,
     desc: 'Lends money to half the Night Market from a sari shop. Generous until you\'re late.',
-    jobs: ['ledger', 'chrome', 'casino', 'kidnap', 'courier', 'paid_in_full', 'house_advantage', 'fitting_room', 'quiet_table', 'kit_return', 'the_last_collection', 'last_tether'],
+    jobs: ['ledger', 'chrome', 'casino', 'kidnap', 'courier', 'paid_in_full', 'house_advantage', 'fitting_room', 'quiet_table', 'kit_return', 'the_last_collection', 'last_tether', 'whose_book'],
   },
   {
     id: 'okonkwo',

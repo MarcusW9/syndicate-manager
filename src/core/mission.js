@@ -11,6 +11,7 @@
 // can put someone at death's door, never dead: only "keep fighting" (the push on of a fight)
 // leaves them dying, and any exit after that still brings them home.
 
+import { extrasFor } from './extras.js';
 import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
 import { prepRoute } from './prep.js';
@@ -106,12 +107,16 @@ const hash = (str) => { let h = 0; for (const ch of str) h = (h * 31 + ch.charCo
 /**
  * Replace {driver}, {tech}, {face}, {muscle}, {medic}, {op} with crew handles; {district}
  * and {faction} with the job's district; {siu} with a cast name and {siu:approve} with one
- * of their lines (data/cast.js), picked the same way every time for this job and step.
+ * of their lines (data/cast.js), picked the same way every time for this job and step. A job's extras ({holder}, declared in
+ * its `extras`) get this run's names (core/extras.js).
  */
 export function fill(text, state, am) {
   const crew = crewOf(state, am);
-  const district = templateById(am.templateId)?.district;
+  const tpl = templateById(am.templateId);
+  const district = tpl?.district;
+  let extras = null; // the job's extras, named once for this run (core/extras.js), only if the text asks
   return text.replace(/\{(\w+)(?::(\w+))?\}/g, (_, key, sub, offset, whole) => {
+    if (!sub && tpl?.extras?.[key]) return (extras ??= extrasFor(tpl, state.seed, am.jobId))[key];
     if (CAST[key]) {
       const lines = sub ? CAST[key].lines?.[sub] : null;
       return lines?.length ? lines[hash(`${am.jobId}:${am.step}:${key}:${sub}`) % lines.length] : CAST[key].name;

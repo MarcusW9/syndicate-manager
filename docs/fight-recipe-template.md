@@ -22,10 +22,19 @@ export const FIGHT_RECIPES = {
 
 | Field | Meaning | Rules |
 | --- | --- | --- |
-| `round` | The round the wave arrives at the start of | 1 or more. Round 1 means it comes in with the fight's first round. |
-| `count` | How many enemies in the wave | 1 or more. A wave of 1 never runs (a lone arrival). |
+| `round` | The round the wave arrives at the start of | 1 or more, or a range `[min, max]`. Round 1 means it comes in with the fight's first round. |
+| `count` | How many enemies in the wave | 1 or more, or a range `[min, max]`. A wave of 1 never runs (a lone arrival). |
 | `kind` | Who they are | Optional. Left out, the wave sends who the clocks send (`reinforceKind`): the job's `opposition` grunt (police or corporate), else the district's first kind. Or name one: `hired`, `corp`, `drone`, `enforcer`, `police`, `secforce` (`data/fights.js ENEMIES`). |
+| `kind` as a list | A choice of who comes | `['hired', 'enforcer']`: each offer draws one. |
 | `maxExtraEnemies` | Cap on the *reactive* arrivals: backup calls, the alarm clock, the pressure clock | Optional; default `FIGHT.maxExtraEnemies` (2). Waves never count toward it. |
+
+## Ranges: the same job, a different fight (2026-12-03)
+
+A wave's `round` and `count` may be a range `[min, max]` and its `kind` a list. Each offer draws its own waves once
+(`core/fight.js resolveWaves`, from a hash of the job and the offer's id): the planning read and the run use the same id, so
+the waves the plan shows are the waves the crew meets, and no other roll moves. Check a ranged recipe with the gate sim twice:
+as drawn (`node scripts/sim-gate-teams.mjs 4 100 <date> <job>`) and at the hard end (`... <job> --waves-at=most`, the most
+enemies at the earliest round, the first kind listed). Both must hold the bars. Prefer ranges to fixed numbers in new recipes.
 
 ## How a wave behaves
 
