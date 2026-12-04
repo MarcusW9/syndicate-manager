@@ -32,7 +32,7 @@ const root = new URL('..', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5193', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
 await new Promise((r) => setTimeout(r, 4000));
 const b = await chromium.launch();
-const sizes = { phone: [390, 844], landscape: [844, 390], desktop: [1440, 900] };
+const sizes = { phone: [390, 844], landscape: [844, 390], tablet: [820, 1180], tabletwide: [1180, 820], desktop: [1440, 900] };
 try {
   for (const name of only.split(',')) {
     const [w, h] = sizes[name];

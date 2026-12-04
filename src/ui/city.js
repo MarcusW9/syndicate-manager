@@ -271,8 +271,13 @@ function renderCityMap() {
       <div class="cols2 cols2--map cx-cols">
         <section class="jx-panel cx-map" aria-label="The city map">
           <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Map // </span>${esc(f ? cityName(f).replace(/^The /, '') : NAMES.city)}</h2>
-            ${f ? `<span class="jx-ph__r mappick"><button class="cx-filter" data-action="district-open" data-id="${esc(f)}">Open the district ›</button></span>` : ''}</div>
-          <div class="cx-map__body">${cityMap()}</div>
+            ${f ? `<span class="jx-ph__r mappick"><button class="cx-filter" data-action="district-open" data-id="${esc(f)}">Open the district ›</button></span>` : `<span class="jx-ph__r cx-map__read" aria-hidden="true"><span class="cx-north">▲</span>N · Grid A–H / 1–6</span>`}</div>
+          <div class="cx-map__body">
+            <div class="cx-ruler cx-ruler--x" aria-hidden="true">${'ABCDEFGH'.split('').map((c) => `<span>${c}</span>`).join('')}</div>
+            <div class="cx-ruler cx-ruler--y" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map((n) => `<span>${n}</span>`).join('')}</div>
+            ${cityMap()}
+            <div class="cx-scale" aria-hidden="true"><span class="cx-scale__bar"></span><span>0</span><span>500 m</span></div>
+          </div>
         </section>
         <div class="jx-side">${renderOps()}${citySummary()}</div>
       </div>`;

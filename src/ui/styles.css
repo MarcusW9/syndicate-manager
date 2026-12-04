@@ -4557,3 +4557,28 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-book__in h2 { font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
 @media (max-width: 479px) { .cx .citycard .jx-ph__r { display: none; } .cx .citycard .jx-ph__t > span[aria-hidden] { display: none; } }
 .cx-hero h2.nomargin::before { font-size: 0.8em; vertical-align: 0.06em; }
+
+/* The map's instrument detail on tablets and up (2026-12-04, owner: "another embellish on the tablet view"): coordinate rulers along the
+   map's top and left edges (A-H, 1-6, monospace, ticks every eighth), a north mark and the grid in the panel head, and a scale bar on the
+   legend's row. Decoration only (aria-hidden), still, no glow; off on phones, where the map needs every pixel. */
+.cx-ruler, .cx-scale, .cx-map__read { display: none; }
+@media (min-width: 700px) {
+  .cx-map__body { position: relative; padding: 30px 14px 14px 34px; }
+  .cx-ruler { position: absolute; display: flex; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; color: #6a6470; }
+  .cx-ruler span { flex: 1; display: flex; }
+  .cx-ruler--x { left: 34px; right: 14px; top: 6px; height: 20px; padding-bottom: 6px;
+    background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.45) 0 1px, transparent 1px 12.5%) left bottom / 100% 6px no-repeat,
+      repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.2) 0 1px, transparent 1px 2.5%) left bottom / 100% 3px no-repeat; }
+  .cx-ruler--x span { justify-content: center; align-items: flex-end; }
+  .cx-ruler--y { flex-direction: column; left: 6px; top: 30px; bottom: 66px; width: 22px; padding-right: 6px;
+    background: repeating-linear-gradient(180deg, rgba(111, 184, 176, 0.45) 0 1px, transparent 1px calc(100% / 6)) right top / 6px 100% no-repeat,
+      repeating-linear-gradient(180deg, rgba(111, 184, 176, 0.2) 0 1px, transparent 1px calc(100% / 30)) right top / 3px 100% no-repeat; }
+  .cx-ruler--y span { align-items: center; justify-content: center; }
+  .cx-scale { position: absolute; right: 30px; bottom: 32px; display: grid; grid-template-columns: auto auto; column-gap: 0; width: 120px; justify-content: space-between;
+    font: 600 0.58rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #6a6470; pointer-events: none; }
+  .cx-scale__bar { grid-column: 1 / -1; height: 6px; margin-bottom: 3px; border: 1px solid #4a4650; border-top: 0;
+    background: linear-gradient(90deg, rgba(111, 184, 176, 0.5) 0 25%, transparent 25% 50%, rgba(111, 184, 176, 0.5) 50% 75%, transparent 75%) left top / 100% 3px no-repeat; }
+  .mapframe.is-zoomed ~ .cx-scale { display: none; } /* the scale stops meaning anything when zoomed; the way back out has the row */
+  .cx-map__read { display: inline-flex; align-items: center; gap: 8px; font: 600 0.62rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6a6470; }
+  .cx-north { color: var(--dsp-teal); font-size: 0.7rem; }
+}
