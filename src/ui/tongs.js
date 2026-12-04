@@ -288,7 +288,7 @@ const unknownSlot = (label) => `<div class="slot--unknown"><span class="small mu
  * What scouting has shown so far, laid out like our own crew's page: stats, traits, development, skills and gear,
  * with a `?` wherever we have not seen it yet. A trip unlocks stats (a first look), then traits and a sharper read.
  */
-function nameKnow(r) {
+function knowParts(r) {
   const known = r.stats ? STAT_ORDER.length : 0;
   const stats = `<h2>Stats</h2><dl class="stats">${STAT_ORDER.map((k) => statTile(k, r.stats ? r.stats[k] : null)).join('')}</dl>
     <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'Stats: a scouting trip shows them.'}</p>`;
@@ -300,7 +300,11 @@ function nameKnow(r) {
   const old = r.age ? `<p class="small muted">${esc(READ_AGE[r.age].replace(/^./, (c) => c.toUpperCase()))}.${r.changed ? ` ${esc(CHANGED_LINE)}` : ''}</p>` : '';
   const gear = `<h2>Skills</h2><div class="nameslots">${['Move', 'Payload', 'Spec'].map(unknownSlot).join('')}</div>
     <h2>Gear</h2><div class="nameslots">${['Armour', 'Implant 1', 'Implant 2'].map(unknownSlot).join('')}</div><p class="small muted">Skills and gear show once they are ours.</p>`;
-  return `<div class="nameknow"><h2>What we know</h2>${stats}${traits}${potential}${note}${slate}${unsettled}<p class="small muted">${esc(SCOUT_LEVEL_TEXT[r.level])}</p>${old}${gear}</div>`;
+  return { stats, traits, potential, note, slate, unsettled, level: `<p class="small muted">${esc(SCOUT_LEVEL_TEXT[r.level])}</p>`, old, gear };
+}
+function nameKnow(r) {
+  const k = knowParts(r);
+  return `<div class="nameknow"><h2>What we know</h2>${k.stats}${k.traits}${k.potential}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}${k.gear}</div>`;
 }
 
 const goneCard = (back) => `<section class="panel tongs"><button class="linkbtn" data-action="back">‹ ${esc(back)}</button><h1 class="cityhead">Gone</h1><p class="small muted">${esc(SIGN_REASON.gone)}</p></section>`;
@@ -313,12 +317,21 @@ function nameProfile(state, slugId, back) {
   const card = findCard(state, slugId);
   if (!card) return goneCard(back);
   const r = readFor(state, card);
+  const k = knowParts(r);
+  const where = r.tong ? `with ${r.tong}` : r.from ? `lately of ${r.from}` : 'between tongs';
+  const slate = bookLine(state, card.runnerId ?? card.id);
+  const word = fill(RATING_WORDS[r.word] ?? '', { role: r.role, home: inText(r.home) }).replace(/^./, (c) => c.toUpperCase());
+  const cap = (t) => esc(String(t ?? '?').replace(/^./, (c) => c.toUpperCase()));
   return `<section class="jx-panel tongs namepage cx-name" aria-label="${esc(r.name)}">
-    ${panelHead(back, `<span aria-hidden="true">Name // </span><b>${esc(r.tong ?? (r.from ? `lately of ${r.from}` : 'between tongs'))}</b>`, esc(r.role ?? ''))}
-    <div class="cx-file__body">
-      ${nameHead(state, card, r)}
-      ${nameKnow(r)}
-    </div>
+    ${panelHead(back, `<span aria-hidden="true">Name // </span><b>${esc(where)}</b>`)}
+    <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${esc(r.name)}</h1>
+      <p class="small">${esc(word)}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>
+    <div class="cx-reads">${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
+    <div class="cx-file__body">${r.potential ? k.potential : '<h2>Development</h2><p class="small muted">Not seen yet.</p>'}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}</div>
+  </section>
+  <section class="jx-panel tongs cx-file cx-know" aria-label="What we know">
+    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">File // </span>What we know', r.stats ? 'Scouted' : 'Street word only')}
+    <div class="cx-file__body nameknow">${k.stats}${k.traits}${k.gear}</div>
     <button class="jx-foot" data-action="lead-name" data-id="${esc(card.id)}">View in Leads ›<span>Price, scouting and Sign</span></button>
   </section>`;
 }

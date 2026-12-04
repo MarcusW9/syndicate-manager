@@ -4703,7 +4703,6 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx .watchrow .namebtn { font-family: var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
 .cx .watchrow .small.muted { font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8d8794; }
 /* A name's profile */
-.cx-name { max-width: 900px; }
 .cx-name .namehead { margin: 0; }
 .cx-name .cityhead { font: 700 1.5rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
 .cx-name .nameknow h2 { margin: 8px 0; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
@@ -4716,3 +4715,37 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
    the right; border-box keeps it 10px, centred on the rail's middle. The rail stops at the last node. */
 .cx .track li::before { box-sizing: border-box; left: -6px; top: 1px; }
 .cx .track li:last-child { border-left-color: transparent; }
+
+/* A name's profile in the tong page's shape (2026-12-04, owner: "now do the name profile page in the same style"): the name's panel
+   (head, portrait, the street's word, the slate link, four readouts: role, age, standing, with; then development and the read's notes)
+   beside a file panel "FILE // WHAT WE KNOW" (stats as dot-grid tiles, traits, skills and gear as cut-corner cells, View in Leads
+   as its foot). Side by side from 900px, the file the wider. Leads keeps the old one-panel layout (`renderLeadName`). */
+@media (min-width: 900px) { .cx-page:has(> .cx-know) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } }
+.cx-name__head { display: flex; gap: 16px; align-items: flex-start; padding: 14px 16px 12px; margin: 0; }
+.cx-name__head .face, .cx-name__head img, .cx-name__head svg { flex: none; }
+.cx-name__head .cityhead { margin: 0 0 6px; }
+.cx-name__head p { margin: 0 0 6px; color: #d2cbcf; }
+.cx-name__head .linkbtn { padding: 0; min-height: 32px; font: 600 0.68rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #f2d541; }
+.cx-name .cx-reads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 560px) { .cx-name .cx-reads { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cx-name .cx-file__body h2 { margin: 4px 0 0; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+.cx-know .nameknow h2 { margin: 6px 0 0; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+.cx-know .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 0; }
+.cx-know .stats > div, .cx-know .nameslots > div { margin: 0; padding: 8px 10px 6px; border: 1px solid #3a373f; border-radius: 0;
+  background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.cx-know .stats dt { font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #8d8794; }
+.cx-know .stats dd { margin: 2px 0 0; font: 700 1.3rem var(--display); color: #f4fbfa; }
+.cx-know .stat--unknown dd, .cx-know .slot--unknown b { color: #5a5560; }
+.cx-know .nameslots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cx-know .slot--unknown { display: grid; gap: 2px; }
+.cx-know .slot--unknown .small { font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #8d8794; }
+.cx-know .slot--unknown b { font: 700 1.3rem var(--display); }
+.cx-know .tchip--unknown { border: 1px solid #3a373f; border-radius: 0; background: #151418; color: #5a5560; min-width: 44px; }
+.cx-know .stats > div, .cx-know .nameslots > div { border-style: solid; }
+.cx-know .stats { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.cx-name .cx-read__v { white-space: normal; overflow-wrap: anywhere; }
+.cx-name__head .linkbtn { text-align: left; }
+.cx-know .nameknow .stats > div.stat--unknown { border-style: solid; }
+.cx-know .stats > div.stat--unknown dd { opacity: 1; }
+.cx-name__head .linkbtn { letter-spacing: 0.06em; font-size: 0.64rem; }
