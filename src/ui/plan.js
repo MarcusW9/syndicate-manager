@@ -19,7 +19,6 @@ import { rollTarget, riskLabel, successChance } from '../core/risk.js';
 import { money } from '../core/money.js';
 import { fillBrief, CALL_IN } from '../core/mission.js';
 import { planView } from '../core/fightview.js';
-import { crewLead } from '../core/lead.js';
 import { districtArt } from './districtArt.js';
 import { handsOffAllowed, ORDERS, watchByDay } from '../core/autorun.js';
 import { prepPlan } from '../core/prep.js';
@@ -175,8 +174,6 @@ export function renderPlan() {
   if (toughest !== 'low') {
     const row = cov.rows.find((x) => x.effective === toughest);
     if (row) notes.push(`Weakest: ${row.name} · ${row.handler ? `${row.handler.op.handle} ${row.handler.stat} ${row.handler.value}` : 'nobody can'}`);
-    const w = read.weakest;
-    if (read.level === toughest && w && !warnings.some((x) => x.startsWith(`Weak on ${w.stat}`))) notes.push(`Crises lean on ${w.stat} · ${w.op.handle} ${w.value}, about ${Math.round(w.chance * 100)}%`);
     // Drop "Weak on tech · Signal 9" when the weakest point already says "Signal tech 9".
     if (row?.handler) for (let i = warnings.length - 1; i >= 0; i--) if (warnings[i].startsWith(`Weak on ${row.handler.stat} · ${row.handler.op.handle} `)) warnings.splice(i, 1);
   }
@@ -239,8 +236,6 @@ export function renderPlan() {
   })() : '';
   const fightWarnings = fp ? [...fp.gaps, fp.jam].filter(Boolean) : [];
   const warnHtml = fightWarnings.length ? `<ul class="pwarn">${fightWarnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
-  const lead = crewLead(picked);
-  const leadHtml = lead && callNow === 'risky' ? `<p class="lead small"><strong>${esc(lead.handle)} leads</strong> (${esc(lead.fame)}): they take one risky call themselves before calling you (never a twist or a pull-out: those are yours).</p>` : '';
   V.planBarHtml = ''; // both steps place their own (ui/app.js)
 
   // The job's label line, as on its board card: status light, number, district, client (a link to their page) and trust.
@@ -279,7 +274,7 @@ export function renderPlan() {
           <h2 class="psec__h">Approach <i>//</i> ${esc(APPROACHES[V.plan.approach].name)}</h2>
           <div class="pap">${Object.entries(APPROACHES).map(([k, a]) => `<button class="pap__row ${V.plan.approach === k ? 'is-on' : ''}" data-action="approach" data-id="${k}" aria-pressed="${V.plan.approach === k}"><strong>${esc(a.name)}</strong><span class="pfx">${approachFx(k, v.threat)}</span></button>`).join('')}</div>
         </section>
-        <section class="jx-panel psec psec--sq" aria-label="Squad">
+        <section class="jx-panel psec psec--sq scrollbox" aria-label="Squad">
           <h2 class="psec__h">Squad <i>//</i> ${V.plan.crew.length} of ${t.crewSize}<span class="psec__note psec__note--${sz.level}">${esc(sz.text)}</span></h2>
           ${renderBoard(boardUi, { plan: V.plan, tpl: t, people, crewSize: t.crewSize, approachName: APPROACHES[V.plan.approach].name, flash: riskMoved })}
           ${jossLine ? `<p class="jossline"><b>${esc(NAMES.partner)}:</b> ${esc(jossLine)}</p>` : ''}
@@ -300,7 +295,6 @@ export function renderPlan() {
               ${sendGo}
               ${planOrdersQuick(t)}
               ${lossHtml}
-              ${leadHtml}
               ${triesHtml}
             </div>
           </div></div></div></div>
@@ -542,6 +536,11 @@ function heistPlanLine(job) {
  *  choice holds for the session. Folded, the heading still flags any gap nobody can cover. */
 function renderMeet(cov, owOp, was = null) {
   if (V.meetHidden === null) V.meetHidden = !matchMedia(WIDE_QUERY).matches;
+  // Its own column (the setup's three columns, 1100px up): no fold. Folding only emptied the column (owner, 2026-12-04).
+  if (matchMedia(MEET_COLUMN_QUERY).matches) {
+    return `<h2 id="risk-read" class="foldh2"><span class="foldh2__btn">What they'll likely meet</span></h2>
+      <div id="meet-read">${renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: state.crew.find((o) => o.id === V.plan.standby) ?? null, was })}</div>`;
+  }
   const gaps = cov.rows.filter((r) => r.gap).length;
   // Folded, the heading still says how many encounters changed with the last change to the plan.
   const moved = was ? cov.rows.filter((r) => was.rows.has(was.key(r)) && was.rows.get(was.key(r)) !== r.effective).length : 0;
@@ -550,6 +549,9 @@ function renderMeet(cov, owOp, was = null) {
         <span>What they'll likely meet</span>${peek}<span class="foldh2__line" aria-hidden="true"></span><span class="foldh2__arrow" aria-hidden="true">▾</span></button></h2>
       <div id="meet-read" ${V.meetHidden ? 'hidden' : ''}>${V.meetHidden ? '' : renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: state.crew.find((o) => o.id === V.plan.standby) ?? null, was })}</div>`;
 }
+
+/** The setup's three columns (styles.css `.psetup`, min-width 1100px): What they'll likely meet is a column of its own. */
+const MEET_COLUMN_QUERY = '(min-width: 1100px)';
 
 /**
  * A job's setup fits the window from where it starts on a wide, tall screen (as Today's open message and the job board): CSS caps
@@ -562,4 +564,11 @@ export function fitPlan(rootEl) {
   const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
   const fits = window.innerHeight - top >= window.innerHeight * 0.6;
   box.style.setProperty('--setup-top', `${fits ? Math.max(84, Math.round(top)) : 84}px`);
+  // A column with more under its fold fades out at the bottom (data-more), so a line cut by the edge reads as "scroll", not as
+  // clipped text (owner, 2026-12-04). Set now and on each scroll.
+  for (const col of box.querySelectorAll('.psec--sq, .psec--meet, .pcall')) {
+    const mark = () => col.toggleAttribute('data-more', col.scrollTop + col.clientHeight < col.scrollHeight - 2);
+    mark();
+    if (!col.dataset.moreWatch) { col.dataset.moreWatch = '1'; col.addEventListener('scroll', mark, { passive: true }); }
+  }
 }
