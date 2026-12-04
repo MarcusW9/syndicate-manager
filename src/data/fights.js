@@ -198,6 +198,7 @@ export const FIGHT_JOBS = {
   after_hours: 'holdExtract', rent_round: 'holdExtract', back_rent: 'holdExtract', an_old_account: 'holdExtract', the_current_copy: 'holdExtract',
   last_sitting: 'holdExtract', last_tether: 'holdExtract', as_shipped: 'holdHack', still_afloat: 'holdExtract',
   first_across_the_line: 'holdExtract', double_entry: 'holdExtract', paid_at_the_gate: 'holdExtract',
+  subject_to_inventory: 'holdYard', ordinary_wear: 'holdExtract', essential_load: 'holdYard',
   queue_duty: 'holdYard', shutter_watch: 'holdYard', fitting_room: 'holdYard', quiet_table: 'holdYard', race_night_door: 'holdYard',
   inspection_hours: 'holdYard', closing_stack: 'holdYard', closing_sweep: 'holdYard', stable_turnover: 'holdYard', clear_the_ramp: 'holdYard',
   eyes_on_the_seal: 'holdYard', access_window: 'holdYard', tack_ledger: 'holdYard', dry_shelf: 'holdYard', still_on_the_books: 'holdYard',
@@ -249,6 +250,8 @@ export const FIGHT_RECIPES = {
   the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 }, penthouse: { maxExtraEnemies: 0 },
   // The threat-5 Basin and Docks extracts (#299; docs/sims/threat5-extracts-2026-12-04.md): the same backup problem, the same cap as penthouse.
   first_across_the_line: { maxExtraEnemies: 0 }, double_entry: { maxExtraEnemies: 0 }, paid_at_the_gate: { maxExtraEnemies: 0 },
+  // Ordinary Wear and Subject to Inventory (#300; docs/sims/threat5-company-jobs-2026-12-04.md): outside the bars with backup calls, inside with none.
+  ordinary_wear: { maxExtraEnemies: 0 }, subject_to_inventory: { maxExtraEnemies: 0 },
 };
 export const DUTIES = ['attack', 'protect', 'support', 'hold', 'push', 'withdraw'];
 export const RISK_LEVELS = ['cautious', 'steady', 'committed'];
