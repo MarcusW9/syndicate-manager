@@ -88,4 +88,28 @@ export const CLIENTS = [
     desc: 'Subcontractor-accounts clerk at Aether-Harbour Logistics, between the company and the small firms that keep its freight moving. Stopped payments, missing delivery records, hauliers who want to be paid. Carries a cheap calculator despite three company devices.',
     jobs: ['signed_for_the_shift', 'loading_slot'],
   },
+  {
+    id: 'yip',
+    name: 'Yip Ka-chun',
+    district: 'basin',
+    affiliation: 'the Lantern Bay Racing Association',
+    desc: 'Racing Integrity investigator at Lantern Course. Wants the original evidence, not a version that makes his case easier. Takes a stable hand as seriously as an owner.',
+    jobs: ['first_across_the_line'],
+  },
+  {
+    id: 'tang',
+    name: 'Tang Wai-chiu',
+    district: 'nightMarket',
+    affiliation: 'the Silver Fan Circle',
+    desc: 'Silver Fan collector at the third-floor mahjong parlour. Keeps a folding stool and has been covering some of his own collections out of pocket.',
+    jobs: ['double_entry'],
+  },
+  {
+    id: 'lui',
+    name: 'Lui Shuk-ping',
+    district: 'docks',
+    affiliation: 'the Red Lanterns',
+    desc: 'Red Lantern freight-yard steward. She can tell you which drivers already paid, but a job for her does not settle a debt with the Red Lanterns.',
+    jobs: ['paid_at_the_gate'],
+  },
 ];
