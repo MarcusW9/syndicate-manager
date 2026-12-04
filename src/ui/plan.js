@@ -206,9 +206,8 @@ export function renderPlan() {
     // Send them, with Watch live beside it (playtest, 2026-11-07): the other way to run it is one tap away instead of inside the
     // Orders fold. Picking one also sets plan.mode, so the fold agrees.
     const away = V.plan.mode !== 'live' && canSend;
-    const n = V.plan.crew.length + [V.plan.overwatch, V.plan.wheels].filter(Boolean).length; // the van is one seat (2026-12-04)
     const main = `<button class="btn btn--primary" data-action="${away ? 'send-job' : 'start-job'}" ${V.plan.crew.length ? '' : 'disabled'}>
-        ${V.plan.crew.length ? `${away ? 'Send them' : watchWord === 'Watch live' ? 'Go live' : watchWord} (${n})` : 'Pick a crew'}
+        ${V.plan.crew.length ? (away ? 'Send them' : watchWord === 'Watch live' ? 'Go live' : watchWord) : 'Pick a crew'}
       </button>`;
     const other = !canSend ? '' : `<button class="btn btn--ghost planbar__alt" data-action="${away ? 'start-job' : 'send-job'}" ${V.plan.crew.length ? '' : 'disabled'}>${away ? watchWord : 'Send them'}</button>`;
     return `<div class="planbar__go">${main}${other}</div>`;
@@ -266,7 +265,7 @@ export function renderPlan() {
           <span class="pbar__step is-on" aria-current="step"><small>02</small><span>Setup</span></span>
         </nav>
         <div class="pbar__id">${label}<h1>${esc(v.title)}</h1>${v.titled ? `<span class="jx-kind">${esc(v.kind)}</span>` : ''}</div>
-        <div class="pbar__cells">${threatRead}${awayRead}${leftRead}${readout('Risk now', riskNow, 'pread--risk')}</div>
+        <div class="pbar__cells">${awayRead}</div>
         ${payBox}
       </header>
       <div class="psetup">
@@ -275,7 +274,7 @@ export function renderPlan() {
           <div class="pap">${Object.entries(APPROACHES).map(([k, a]) => `<button class="pap__row ${V.plan.approach === k ? 'is-on' : ''}" data-action="approach" data-id="${k}" aria-pressed="${V.plan.approach === k}"><strong>${esc(a.name)}</strong><span class="pfx">${approachFx(k, v.threat)}</span></button>`).join('')}</div>
         </section>
         <section class="jx-panel psec psec--sq scrollbox" aria-label="Squad">
-          <h2 class="psec__h">Squad <i>//</i> ${V.plan.crew.length} of ${t.crewSize}<span class="psec__note psec__note--${sz.level}">${esc(sz.text)}</span></h2>
+          <h2 class="psec__h">Squad <i>//</i> ${V.plan.crew.length} of ${t.crewSize}${sz.level === 'full' ? '' : `<span class="psec__note psec__note--${sz.level}">${esc(sz.text)}</span>`}</h2>
           ${renderBoard(boardUi, { plan: V.plan, tpl: t, people, crewSize: t.crewSize, approachName: APPROACHES[V.plan.approach].name, flash: riskMoved })}
           ${jossLine ? `<p class="jossline"><b>${esc(NAMES.partner)}:</b> ${esc(jossLine)}</p>` : ''}
           ${warnHtml}

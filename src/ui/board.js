@@ -69,8 +69,8 @@ function commandStrip(ui, plan, people) {
   const seat = (at, x, emptyName, emptyHint, action, btn) => (x
     ? `<div class="cmdseat${at === 'chair' ? ' is-chair' : ''}">${face(people.find((o) => o.id === x.id), 'sm')}<span class="cmdseat__txt"><b>${at === 'chair' ? 'The chair' : 'Leads inside'} · ${esc(x.handle)}</b><small>Leadership ${x.leadership} · ${esc(x.lines.join(' · '))}</small></span><button class="cmdseat__btn" data-action="${action}" aria-expanded="${!!plan.leadOpen && at === 'inside'}">${btn}</button></div>`
     : `<button class="cmdseat is-empty${at === 'chair' ? ' is-chair' : ''}" data-action="${action}"${at === 'chair' && !onDeck ? ' disabled' : ''}><span class="cmdseat__ic" aria-hidden="true">${at === 'chair' ? '⌁' : '★'}</span><span class="cmdseat__txt"><b>+ ${emptyName}</b><small>${emptyHint}</small></span></button>`);
-  const pick = plan.leadOpen && inside.length ? `<div class="cmdpick" role="group" aria-label="Who leads inside">${inside.map((op) => `<button class="cmdpick__btn${led.inside === op.id ? ' is-on' : ''}" data-action="lead-pick" data-id="${op.id}" aria-pressed="${led.inside === op.id}">${face(op, 'sm')}<span>${esc(op.handle)}<small>Leadership ${op.stats?.leadership ?? 0}</small></span></button>`).join('')}${led.inside ? '<button class="cmdpick__btn" data-action="lead-pick" data-id="">Nobody</button>' : ''}</div>` : '';
-  return `<div class="cmdstrip"><p class="board__label">Command <span>optional · up to two</span></p>
+  const pick = plan.leadOpen && inside.length ? `<div class="cmdpick" role="group" aria-label="Who leads inside">${inside.map((op) => `<button class="cmdpick__btn${led.inside === op.id ? ' is-on' : ''}" data-action="lead-pick" data-id="${op.id}" aria-pressed="${led.inside === op.id}">${face(op, 'sm')}<span>${esc(op.handle)}<small>Leadership ${op.stats?.leadership ?? 0}</small></span></button>`).join('')}${led.inside ? '<button class="cmdpick__btn" data-action="lead-pick" data-id="">Nobody</button>' : ''}${of('inside')?.next ? `<p class="cmdpick__next small muted">${esc(of('inside').handle)}: ${esc(of('inside').next)}.</p>` : ''}</div>` : '';
+  return `<div class="cmdstrip"><p class="board__label">Command</p>
     ${seat('inside', of('inside'), 'Lead inside', inside.length ? 'someone inside steadies the crew' : 'put someone inside first', 'lead-open', 'Change')}${pick}
     ${seat('chair', of('chair'), 'The chair', onDeck ? `${esc(ow.handle)} leads from the wire` : 'needs a cyberdeck on overwatch', 'chair-toggle', 'Stand down')}</div>`;
 }
@@ -229,11 +229,11 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
         </div>
         ${commandStrip(ui, plan, people)}
         <div class="board__group">
-          <p class="board__label">Inside team <span>moves as one group</span></p>
+          <p class="board__label">Inside team</p>
           <div class="pcols">${inside}</div>
         </div>
         <div class="board__group">
-          <p class="board__label">Outside <span>optional</span></p>
+          <p class="board__label">Outside</p>
           ${ow && kitsFor(ow).length > 1 ? `<div class="kitpick" role="group" aria-label="Overwatch kit">
             ${kitsFor(ow).map((k) => `<button class="kitpick__btn ${kit === k ? 'is-on' : ''}" data-action="kit" data-id="${k}" aria-pressed="${kit === k}">${esc(overwatchKit(ow, k).name)}: ${k === 'rifle' ? 'sees outdoors' : 'sees everywhere'}</button>`).join('')}
           </div>` : ''}
@@ -387,6 +387,8 @@ function coverWhy(ui, r) {
   const { esc, riskWord } = ui;
   const sum = r.parts.map((p, i) => `${esc(p.label)} ${i && p.value > 0 ? '+' : ''}${p.value}`).join(' · ');
   const lines = [`<p><strong>Difficulty ${r.diff}</strong>${r.parts.length > 1 ? `: ${sum}` : `, a ${esc(r.parts[0].label)}`}.</p>`];
+  // The ⚠'s meaning, here since the key under the rows went (2026-12-04).
+  if (r.danger && !r.fight?.forced) lines.push('<p>⚠ Danger: if it goes wrong, someone could be hurt, or it turns into a fight.</p>');
   if (!r.handler) {
     lines.push('<p>Nobody inside has a stat this one takes. Bring someone who does.</p>');
   } else {
@@ -438,7 +440,7 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
             const head = `
             <p class="cover__name">${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</p>
             <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)} (${esc(r.handler.stat)} ${r.handler.value}) · <span class="cover__vs">needs ${r.need}${r.need < 20 ? '+' : ''}</span>` : 'nobody can'}${fight ? ` · ${esc(fight)}` : ''}</p>
-            <span class="cover__risk">${riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
+            <span class="cover__risk">${r.effective === 'low' || r.effective === 'safe' ? '' : riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
             ${rollLine}`;
             // Tap the row for the sum behind the badge (no hover: a native <details>).
             return `
@@ -449,9 +451,7 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
           };
           return groups.map((g) => `<p class="cover__group">${esc(g.where)}</p>${g.rows.map(row).join('')}`).join('');
         })()}
-        ${cov.rows.some((r) => r.danger) ? `<p class="cover__note cover__note--muted">⚠ Danger: ${cov.rows.some((r) => r.fight?.forced) ? 'on a loud run, each one is a fight' : 'if it goes wrong, someone could be hurt, or it turns into a fight'}.</p>` : ''}
         ${cov.spotted ? `<p class="cover__note">${cov.spotted} more than recommended inside on a ${esc(approachName.toLowerCase())} run: −${cov.spotted} on stealth and social rolls.</p>` : ''}
-        ${overwatch ? '' : '<p class="cover__note cover__note--muted">No overwatch: only a teammate inside can save someone in trouble.</p>'}
         ${standby ? `<p class="cover__note cover__note--muted">${esc(standby.handle)} waits in the van: they can come in at max alert (the alert stays up, but they back up rolls and get a try at saving anyone in trouble) or to get someone badly hurt out.</p>` : ''}
       </div>`;
 }

@@ -4304,7 +4304,7 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .pbar__cells .pread { padding: 0 16px; border-right: 0; border-left: 1px solid var(--dsp-hair); }
 .pbar__cells .pread:last-child { border-right: 1px solid var(--dsp-hair); margin-right: 14px; }
 .pbar .ppay { margin-right: 14px; }
-@media (max-width: 1279px) { .pbar__cells .pread:not(.pread--risk) { display: none; } }
+@media (max-width: 1279px) { .pbar__cells .pread { display: none; } } /* the risk is in the call (2026-12-04): the bar keeps Crew away on wide screens only */
 @media (max-width: 699px) {
   .pbar { flex-wrap: wrap; } .pbar__steps { width: 100%; border-right: 0; border-bottom: 1px solid var(--dsp-hair); } .pbar__step { flex: 1; }
   .pbar__id { padding: 8px 12px; } .pbar__id h1 { font-size: 1.1rem; } .pbar__id .plabel { display: none; }

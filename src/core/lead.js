@@ -82,8 +82,9 @@ export function leaderRead(ops, { inside = null, chair = null } = {}) {
       'morale holds',
       // The steady hand and the calls both start at Leadership 10 (owner, 2026-12-01).
       ...(st ? [`steadies ${st === 1 ? 'one near-miss' : `${st} near-misses`} on the job`] : []),
-      calls ? `takes ${calls} hard ${calls === 1 ? 'call' : 'calls'} before calling you` : 'from Leadership 10: steadies a near-miss and takes a hard call',
-    ] });
+      ...(calls ? [`takes ${calls} hard ${calls === 1 ? 'call' : 'calls'} before calling you`] : []),
+    // What Leadership 10 adds, apart from what they do now (2026-12-04: shown behind Change, not on the strip).
+    ], next: calls ? null : 'from Leadership 10: steadies a near-miss and takes a hard call' });
   }
   const c = byId(chair);
   if (c) {
