@@ -267,7 +267,7 @@ export function sendOff(prev, jobId, crewIds, approach, ordersId, opts = {}) {
   const who = crewNames(crew.map((o) => o.handle));
   s.inbox.unshift({
     id: `sent-${am.jobId}`, type: 'job', day: s.day,
-    subject: `${who} ${crew.length > 1 ? 'are' : 'is'} out on ${tpl.name}`,
+    subject: `${who} ${crew.length > 1 ? 'are' : 'is'} out on ${am.variant?.title ?? tpl.name}`,
     body: `Sent on ${ORDERS[am.orders].name} orders${am.callIn === 'never' ? ', and they won\'t call' : am.callIn === 'every' ? ', calling you at every crisis' : ', calling you when it gets risky'}. The report comes back ${days === 1 ? 'tomorrow' : `in ${days} days`}, when they do.`,
     blocking: false, read: true,
   });

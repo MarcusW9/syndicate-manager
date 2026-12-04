@@ -4095,9 +4095,12 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-ph__t, .jx-ph__r { white-space: nowrap; }
 
 /* The cards */
-.jx-cards { list-style: none; margin: 0; padding: 14px 14px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; align-content: start; }
-.jx-cards > li { display: flex; min-width: 0; }
-.jx-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; width: 100%; padding: 12px 14px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
+.jx-cards { list-style: none; margin: 0; padding: 14px 14px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; align-content: start; }
+.jx-cards > li { display: flex; min-width: 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 10px rgba(111, 184, 176, 0.22)); }
+/* The board under the cards (owner 2026-12-04): circuit traces that show in the gaps; each card lifts off it with a shadow and a soft teal glow.
+   The glow is a drop-shadow filter on the li because the card is clipped to its cut corner (a box-shadow would be clipped with it). */
+.jx-board .jx-cards { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%236fb8b0' stroke-opacity='0.34' stroke-width='1'%3E%3Cpath d='M0 22h30l9 9h38l6-6h37'/%3E%3Cpath d='M15 120v-30l10-10v-30'/%3E%3Cpath d='M120 75h-27l-8 8h-30l-8-8H30'/%3E%3Cpath d='M90 0v18l8 8v27'/%3E%3C/g%3E%3Cg fill='%236fb8b0' fill-opacity='0.6'%3E%3Ccircle cx='39' cy='31' r='2'/%3E%3Ccircle cx='25' cy='80' r='2'/%3E%3Ccircle cx='85' cy='83' r='2'/%3E%3Ccircle cx='98' cy='53' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 120px; }
+.jx-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; width: 100%; padding: 18px 18px 16px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
   background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
   border: 1px solid #3a373f; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
 .jx-card > * { min-width: 0; }
@@ -4115,8 +4118,9 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-light { display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: 1px; background: #4a4650; }
 .jx-light--new { background: var(--dsp-teal); } .jx-light--warn { background: var(--dsp-amber); }
 .jx-card__top { display: flex; align-items: center; gap: 10px; }
+.jx-card__ch + .jx-card__top { margin-top: -10px; } /* the title sits just under its label line, as before the card had more room (2026-12-04) */
 .jx-card .jobcard__name { flex: 1; min-width: 0; font: 700 1.3rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; text-shadow: 0 0 14px rgba(111, 184, 176, 0.28);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  line-height: 1.15; overflow-wrap: anywhere; } /* an offer's title can run to two lines (core/variants.js, 2026-12-02) */
 /* G6: a block cursor after the open card's name */
 .jx-card.is-selected .jobcard__name::after { content: ''; display: inline-block; width: 0.5em; height: 0.85em; margin-left: 6px; vertical-align: -0.05em; background: var(--dsp-teal); opacity: 0.85; }
 /* G1: the pay in a recessed readout, its unlit segments ghosted behind the digits */
@@ -4129,7 +4133,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-crew { display: inline-flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--muted); }
 .jx-crew .dsp-faces .face { box-shadow: 0 0 0 1px #17161a; }
 .jx-card .keyglyphs { flex-wrap: wrap; gap: 2px 10px; }
-.jx-card__bot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 9px; border-top: 1px solid #2a282e; }
+.jx-card__bot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding-top: 14px; border-top: 1px solid #2a282e; }
 .jx-card .flag, .jx-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap;
   font: 600 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
 .jx-tag--new { color: var(--dsp-teal); } .jx-tag--warn { color: var(--dsp-amber); } .jx-tag--dim { color: #6d7787; }
@@ -4218,6 +4222,11 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .psheet__top { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 0 16px 8px; }
 .psheet__top h1 { flex: 1; min-width: 0; margin: 0; font: 700 1.6rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; color: #e6eeec; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
 .psheet__top h1::before { content: '▌' / ''; color: var(--dsp-teal); margin-right: 8px; text-shadow: none; }
+/* A job's kind under an offer's own title (core/variants.js, 2026-12-02): "Penthouse Heist" under "The 71st Floor". */
+.jx-kind { display: block; margin: 2px 0 0; font: 600 0.62rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase;
+  color: #8f8996; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.psheet__name { flex: 1; min-width: 0; }
+.psheet__name .jx-kind { padding-left: 1.1em; color: #b3adb9; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7); }
 .psheet__reads { display: flex; flex-wrap: wrap; margin: 6px 16px 0; border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
 .psheet__reads .pread:first-child { border-left: 1px solid var(--dsp-hair); }
 .psheet__brief { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 16px; padding: 8px 16px 2px; }

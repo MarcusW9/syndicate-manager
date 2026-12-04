@@ -184,7 +184,7 @@ function districtCard(key) {
       })()}
       ${c.locked ? '' : (() => {
         const now = jobsIn(key);
-        return now.length ? `<div class="stack">${now.map(({ j, v }) => `<button class="btn" data-action="open-job" data-id="${esc(j.id)}">${esc(v.tpl.name)} · ${money(v.pay)} · ${daysLeft(j.expiresDay)}</button>`).join('')}</div>`
+        return now.length ? `<div class="stack">${now.map(({ j, v }) => `<button class="btn" data-action="open-job" data-id="${esc(j.id)}">${esc(v.title)} · ${money(v.pay)} · ${daysLeft(j.expiresDay)}</button>`).join('')}</div>`
           : jobs.length ? `<p class="small muted">No work on the board here right now. New work comes in through the week.</p>`
             : '<p class="small muted">Nobody here is hiring crews like yours yet.</p>';
       })()}

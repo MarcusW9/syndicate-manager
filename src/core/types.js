@@ -105,7 +105,8 @@
  * @property {number} crewSize
  * @property {string[]} keyStats       Stats that matter most (for the risk read)
  * @property {string} brief            Client's pitch
- * @property {string[]} beats          Narrated beats, in order
+ * @property {(string|string[])[]} beats Narrated beats, in order; a beat may be a list of versions (core/variants.js)
+ * @property {{ text: string, beat?: number, version?: number }[]} [titles] An offer's titles; a tied one needs that beat version (from 1)
  * @property {string} [pickup]       What the crew boards in an extraction fight ("launch"); the van if left out
  * @property {Object<string, 'she'|'he'|'they'>} [extras]  Unnamed people the run names from its district's pool, written {key} (core/extras.js)
  * @property {{text: string, diff?: number}} [finaleFight] A guaranteed extraction fight replacing the target incident, with an optional difficulty adjustment
