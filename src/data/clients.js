@@ -86,7 +86,7 @@ export const CLIENTS = [
     district: 'docks',
     affiliation: 'Aether-Harbour Logistics', // subcontractor accounts, the ordinary freight side; not Ruth Okonkwo's arm
     desc: 'Subcontractor-accounts clerk at Aether-Harbour Logistics, between the company and the small firms that keep its freight moving. Stopped payments, missing delivery records, hauliers who want to be paid. Carries a cheap calculator despite three company devices.',
-    jobs: ['signed_for_the_shift', 'loading_slot'],
+    jobs: ['signed_for_the_shift', 'loading_slot', 'short_count'],
   },
   {
     id: 'yip',
