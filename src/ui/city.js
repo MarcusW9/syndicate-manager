@@ -267,17 +267,22 @@ export function renderCity() {
 function renderCityMap() {
   const heist = heistCard(state);
   const f = V.cityDistrict;
+  // The frame is red while something on the map waits on the player (a crew calling, a raid warned and not paid off), teal
+  // otherwise; its label says which in words (owner's pick H3, docs/mockups/2026-12-04-city-map-tablet/).
+  const calls = crewsOut(state).filter((c) => c.waiting).length;
+  const raids = openRaids(state).filter((r) => r.answer !== 'paid').length;
+  const alarm = calls || raids ? [calls ? `${calls} calling` : '', raids ? `${raids} raid${raids === 1 ? '' : 's'} warned` : ''].filter(Boolean).join(' · ') : null;
   return `${heist ? `<button class="heistmark" data-action="goto" data-id="jobs:heists"><span class="heistmark__kicker">Heist //</span> <strong>${esc(heist.name)}</strong> <span class="heistmark__go">Jobs › Heists ›</span></button>` : ''}
       <div class="cols2 cols2--map cx-cols">
-        <section class="jx-panel cx-map" aria-label="The city map">
-          <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Map // </span>${esc(f ? cityName(f).replace(/^The /, '') : NAMES.city)}</h2>
-            ${f ? `<span class="jx-ph__r mappick"><button class="cx-filter" data-action="district-open" data-id="${esc(f)}">Open the district ›</button></span>` : `<span class="jx-ph__r cx-map__read" aria-hidden="true"><span class="cx-north">▲</span>N · Grid A–H / 1–6</span>`}</div>
-          <div class="cx-map__body">
-            <div class="cx-ruler cx-ruler--x" aria-hidden="true">${'ABCDEFGH'.split('').map((c) => `<span>${c}</span>`).join('')}</div>
-            <div class="cx-ruler cx-ruler--y" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map((n) => `<span>${n}</span>`).join('')}</div>
-            ${cityMap()}
-            <div class="cx-scale" aria-hidden="true"><span class="cx-scale__bar"></span><span>0</span><span>500 m</span></div>
-          </div>
+        <section class="dsp-needs cx-map ${alarm ? 'is-alarm' : ''}" aria-label="The city map${alarm ? `: ${esc(alarm)}` : ''}">
+          <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>
+          <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
+          <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
+            <p class="dsp-needs__ch" aria-hidden="true">CH.03 // City grid // ${esc(alarm ?? `${NAMES.partner} watching`)}</p>
+            <div class="cx-map__head"><h2 class="cx-map__h">${esc(f ? cityName(f).replace(/^The /, '') : 'The map')} <small>${esc(f ? 'Picked on the map' : `${NAMES.city} tonight`)}</small></h2>
+              ${f ? `<span class="mappick"><button class="cx-filter" data-action="district-open" data-id="${esc(f)}">Open the district ›</button></span>` : ''}</div>
+            <div class="cx-map__body">${cityMap()}</div>
+          </div></div></div></div>
         </section>
         <div class="jx-side">${renderOps()}${citySummary()}</div>
       </div>`;

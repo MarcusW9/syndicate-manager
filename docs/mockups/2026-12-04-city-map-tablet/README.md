@@ -1,4 +1,4 @@
-# City map: detail on a tablet (2026-12-04, mockup, not decided)
+# City map: detail on a tablet (2026-12-04, mockup; owner picked H3, built the same day)
 
 Owner: "another embellish on the tablet view", then "mockup some alternatives for me to compare". The real game (crews out, a
 job calling) at 1180x820 (`*-landscape.png`) and 820x1180 (`*-portrait.png`), City › Map, with each alternative laid over the
