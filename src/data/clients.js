@@ -78,7 +78,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: 'Morrow & Venn', // a marine claims surveyor for the firm; her trust is not the firm's
     desc: 'Marine claims surveyor for Morrow & Venn. Spoiled freight, damaged machinery and arguments over who was responsible when. She pays for evidence, not a preferred conclusion, and asks whether anyone was hurt before what the cargo was worth.',
-    jobs: ['salt_in_the_seals', 'before_the_inventory', 'still_afloat', 'ordinary_wear'],
+    jobs: ['salt_in_the_seals', 'before_the_inventory', 'still_afloat', 'ordinary_wear', 'total_loss'],
   },
   {
     id: 'kwan',
