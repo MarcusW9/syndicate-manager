@@ -150,6 +150,9 @@ function crewTokens(x, portrait, pxPerUnit) {
   }).join('');
 }
 
+/** Every crew's face tokens (the inside of the map's .cm-tokens group), placed for pxPerUnit. */
+export const cityMapTokens = (districts, portrait, pxPerUnit) => districts.map((x) => crewTokens(x, portrait, pxPerUnit)).join('');
+
 /**
  * The map's drawing. `districts` is a list of { key, name, label, locked, selected, turf (hex or
  * null), jobs, home, hall, based (residents), heat, raid, talk, crews: [{ ops, call, side, from }] }
@@ -181,7 +184,7 @@ export function cityMapSvg(districts, esc, { portrait = null, view = FULL_VIEW, 
       ${mark}
       <g class="cm-heats">${districts.map(heatGlow).join('')}</g>
       <g class="cm-raids">${districts.map(raidRing).join('')}</g>
-      <g class="cm-tokens">${districts.map((x) => crewTokens(x, portrait, pxPerUnit)).join('')}</g>
+      <g class="cm-tokens">${cityMapTokens(districts, portrait, pxPerUnit)}</g>
     </svg>`;
 }
 
@@ -198,7 +201,7 @@ export function cityMap(districts, esc, { portrait = null, view = FULL_VIEW, map
   return `
     <div class="mapframe ${picked ? 'is-zoomed' : ''}">
       <span class="mapframe__corner mapframe__corner--bl" aria-hidden="true"></span><span class="mapframe__corner mapframe__corner--br" aria-hidden="true"></span>
-      <div class="citymap__view">
+      <div class="citymap__view" data-px="${mapPx}">
         ${cityMapSvg(districts, esc, { portrait, view, pxPerUnit: mapPx / target[2] })}
         ${cityMapLabels(districts, esc, view)}
       </div>

@@ -10,7 +10,7 @@ import { DISTRICTS, SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { DISTRICT_CARDS, FACTIONS, STREET_FACTS, HISTORY } from '../data/city.js';
 import { MISSIONS } from '../data/missions.js';
 import { portrait } from './art.js';
-import { MAP_DISTRICTS, cityMapView, cityMap as drawCityMap } from './citymap.js';
+import { MAP_DISTRICTS, cityMapView, cityMapTokens, cityMap as drawCityMap } from './citymap.js';
 import { districtArt } from './districtArt.js';
 import { landmark } from './landmarks.js';
 import { calendar } from '../core/time.js';
@@ -90,6 +90,20 @@ function cityMap() {
   V.mapTo = cityMapView(V.cityDistrict);
   const mapPx = root.querySelector('.citymap__view')?.clientWidth || Math.min(window.innerWidth - 40, 720);
   return drawCityMap(districts, esc, { portrait, view: V.mapView, mapPx });
+}
+
+/**
+ * After render(): the faces sit off each label by the map's width on screen, which is only a guess
+ * when City is drawn fresh (no map on the page yet to measure). If the drawn map came out a different
+ * width, place the faces again for the real one, so they don't jump on the next draw (2026-12-04).
+ */
+export function refitCityMap(root) {
+  const el = root.querySelector('.citymap__view[data-px]');
+  const g = el?.querySelector('svg.citymap .cm-tokens');
+  const w = el?.clientWidth;
+  if (!g || !w || Math.abs(w - +el.dataset.px) < 1) return;
+  el.dataset.px = String(w);
+  g.innerHTML = cityMapTokens(mapDistricts(), portrait, w / cityMapView(V.cityDistrict)[2]);
 }
 
 function renderOps() {

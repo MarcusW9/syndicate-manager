@@ -21,7 +21,7 @@ import { saveGame, unreadableSave, backupDue, saveTrouble, getPref } from '../sa
 import { renderLeadName, wordLines } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
-import { renderCity, renderLore } from './city.js';
+import { renderCity, renderLore, refitCityMap } from './city.js';
 import { renderRecruit, renderOperative, renderCrew } from './crew.js';
 import { wideHall, hallArtOn, renderHallPage, renderTong } from './hallscreens.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
@@ -49,6 +49,14 @@ export function mountApp(el, initialState) {
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     const next = dx < 0 ? 1 : 0;
     if (next !== V.reportPage) { V.reportPage = next; render(); }
+  });
+  // City's map: the crews' faces sit off the labels by the map's width on screen, so place them again when the window
+  // changes size (ui/city.js refitCityMap; a no-op off City), once a frame at most.
+  let refitDue = false;
+  window.addEventListener?.('resize', () => {
+    if (refitDue) return;
+    refitDue = true;
+    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); });
   });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
@@ -216,6 +224,7 @@ export function render() {
   if (V.pickSlot) (root.querySelector('.sheet .cand.is-on') ?? root.querySelector('.sheet .cand:not([disabled])'))?.focus({ preventScroll: true });
   if (V.scrollDue !== null) { window.scrollTo?.(0, V.scrollDue); V.scrollDue = null; } // Back puts the scroll back; a new page starts at the top
   if (V.mapTo) { animateMap(root.querySelector('.citymap__view'), V.mapView, V.mapTo); V.mapView = V.mapTo; V.mapTo = null; }
+  refitCityMap(root); // the faces placed for the map's real width (ui/city.js); a no-op elsewhere
   if (V.raidCardDue) { const d = V.raidCardDue; V.raidCardDue = null; root.querySelector(`#threat-${d}`)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   if (V.upcomingDue) { V.upcomingDue = false; root.querySelector('.upcoming--strip')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   if (V.cityMapDue) { V.cityMapDue = false; root.querySelector('.mapframe')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
