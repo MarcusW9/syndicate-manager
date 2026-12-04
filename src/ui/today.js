@@ -2,6 +2,7 @@
 // briefing and Coming up.
 import { raidBy } from '../core/raids.js';
 import { mondayBrief } from '../core/week.js';
+import { heistCard } from '../core/heists.js';
 import { NAMES } from '../config/names.js';
 import { PARTNER } from '../data/partner.js';
 import { jossIcon } from './art.js';
@@ -138,7 +139,7 @@ function renderWeekBrief() {
         <div><dt>Jobs</dt><dd>${b.jobs}</dd></div>
       </dl>
       ${renderWord(state)}
-      ${b.heist ? `<button class="heistnote small" data-action="goto" data-id="jobs:heists">${esc(b.heist)}</button>` : ''}
+      ${b.heist && heistCard(state) ? `<button class="heistnote small" data-action="client-open" data-id="${esc(heistCard(state).clientId)}">${esc(b.heist)}</button>` : ''}
       <p class="small muted">${[b.roster.away && `${b.roster.away} out`, b.roster.hurt && `${b.roster.hurt} hurt`, b.expiring && `${b.expiring} ${b.expiring === 1 ? 'offer ends' : 'offers end'} this week`, short && `${money(b.due - b.cash)} short of Sunday`].filter(Boolean).join(' · ') || 'A clear week.'}</p>
     </div>`;
 }

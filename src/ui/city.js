@@ -4,7 +4,6 @@ import { hallIn, residents, bedsOf } from '../core/halls.js';
 import { gangsOn, GANGS, GRUDGE } from '../core/gangs.js';
 import { raidOn, openRaids, hallShut } from '../core/raids.js';
 import { isOpeningJob } from '../data/halls.js';
-import { heistCard } from '../core/heists.js';
 import { NAMES } from '../config/names.js';
 import { DISTRICTS, SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { DISTRICT_CARDS, FACTIONS, STREET_FACTS, HISTORY } from '../data/city.js';
@@ -239,13 +238,12 @@ export function renderCity() {
     </section>`;
 }
 
-/** City › Map: the heist marker, the map with a district picked on it, Out now and Tonight. */
+/** City › Map: the map with a district picked on it, Out now and Tonight. */
 function renderCityMap() {
-  const heist = heistCard(state);
   const pick = V.cityDistrict ? `<div class="mappick"><span><strong>${esc(cityName(V.cityDistrict))}</strong></span>
         <span class="mappick__acts"><button class="btn btn--ghost" data-action="district-open" data-id="${esc(V.cityDistrict)}">Open the district ›</button>
         <button class="linkbtn" data-action="city-whole">× Whole city</button></span></div>` : '';
-  return `${heist ? `<button class="heistmark" data-action="goto" data-id="jobs:heists"><span class="heistmark__kicker">Heist</span> <strong>${esc(heist.name)}</strong> <span class="heistmark__go">Jobs › Heists ›</span></button>` : ''}
+  return `
       <div class="cols2 cols2--map">
         <div>${cityMap()}</div>
         <div>${pick}${renderOps()}${citySummary()}</div>
