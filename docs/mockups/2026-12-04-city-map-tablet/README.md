@@ -19,3 +19,19 @@ real map by `capture.mjs`. Only A is in the game. `sheet.png` puts the landscape
   Ties City to Today; decorates the frame, not the map.
 
 Run: `node docs/mockups/2026-12-04-city-map-tablet/capture.mjs`
+
+## Round 2: the frame, not the map
+
+Owner: "its less about the map itself and more about the frame like G or like for example on the main page" (Today's Needs you
+frame). `frames.mjs` puts Today's own frame classes (`.dsp-needs`, `.dsp-frame*`: the double line, the cut top-right, two tabs on
+the top edge, a tab on the right, hazard stripes outside the left, ruler ticks inside the top, a channel label over a display-caps
+title) round the map, recoloured through `--dsp-red`; the map's own detail (A) is off. Whole page, `H*-landscape.png` and
+`H*-portrait.png`; `frames-sheet.png` side by side.
+
+- **H1 · Needs you's frame in teal:** "CH.03 // City grid // Joss watching", "The map · Lantern Bay tonight". The map reads as
+  City's main panel, as Needs you is Today's; teal keeps red for what needs you.
+- **H2 · The same in steel** (`#55505c` lines and stripes), teal only on the tabs and the label. Quieter; the frame recedes.
+- **H3 · Red while a call or raid waits, teal otherwise** (a call is waiting here, so red; the label says "1 calling"). The frame
+  carries meaning; red stays for something waiting on the player, as on Today.
+- **H4 · The feed's chrome** on the current panel: layer dashes in the head (Map · Heat · Crews, as the feed's slide dashes; they
+  would need to do something if built), a teal timer line under the head, ticks along the top. The lightest change.
