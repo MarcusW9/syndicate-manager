@@ -4096,7 +4096,10 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 
 /* The cards */
 .jx-cards { list-style: none; margin: 0; padding: 14px 14px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; align-content: start; }
-.jx-cards > li { display: flex; min-width: 0; }
+.jx-cards > li { display: flex; min-width: 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 10px rgba(111, 184, 176, 0.22)); }
+/* The board under the cards (owner 2026-12-04): circuit traces that show in the gaps; each card lifts off it with a shadow and a soft teal glow.
+   The glow is a drop-shadow filter on the li because the card is clipped to its cut corner (a box-shadow would be clipped with it). */
+.jx-board .jx-cards { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%236fb8b0' stroke-opacity='0.34' stroke-width='1'%3E%3Cpath d='M0 22h30l9 9h38l6-6h37'/%3E%3Cpath d='M15 120v-30l10-10v-30'/%3E%3Cpath d='M120 75h-27l-8 8h-30l-8-8H30'/%3E%3Cpath d='M90 0v18l8 8v27'/%3E%3C/g%3E%3Cg fill='%236fb8b0' fill-opacity='0.6'%3E%3Ccircle cx='39' cy='31' r='2'/%3E%3Ccircle cx='25' cy='80' r='2'/%3E%3Ccircle cx='85' cy='83' r='2'/%3E%3Ccircle cx='98' cy='53' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 120px; }
 .jx-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; width: 100%; padding: 18px 18px 16px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
   background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
   border: 1px solid #3a373f; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
