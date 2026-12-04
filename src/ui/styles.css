@@ -4417,3 +4417,143 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
   .newgear__go .btn { padding-left: 10px; padding-right: 10px; }
   .dsp-row--report .dsp-row__title { white-space: normal; overflow: visible; line-height: 1.2; }
 }
+
+/* ---------------------------------------------------------------------------------------------------------
+   City as an instrument (2026-12-04; ui/city.js renderCity, renderCityMap, renderDistricts, districtCard, renderLore; owner:
+   "bring City into the design system we have for Today and Jobs"). Jobs' look on City, reusing its pieces (.jx, .jx-head,
+   .jx-panel, .jx-ph, .jx-card, .jx-tag, .jx-link, Today's .dsp-row): the sub-tabs as Today's week row with the status line
+   and a Book link beside them; Map: the map in an instrument panel ("MAP // LANTERN BAY", the picked district's name and
+   Open the district › in its head), Out now and Tonight as panels in the side column, At home as Today's rows (faces, who is
+   in, the heat word: amber from 3, red from 6); Districts: Needs-you cards in a panel, each led by its street (scanlines, a
+   fade), a status light in the gang's colour, the name in display caps, the facts as outlined tags; a district's page: the
+   live state in one panel (a head with Back and the turf, the street behind the name, readouts between hairlines with heat
+   as ten steps, Hall // and Work // sub-heads), its file in a second ("FILE // ABOUT OLD TOWN"), side by side from 900px.
+   Tongs and the Book sit in panels too. No glow.
+   --------------------------------------------------------------------------------------------------------- */
+.cx .jx-head { align-items: center; }
+.cx .jx-status { padding-bottom: 0; }
+.cx-booklink, .cx-back, .cx-filter { flex: none; min-height: var(--tap); padding: 0 14px; background: none; border: 1px solid color-mix(in srgb, var(--dsp-teal) 55%, transparent);
+  color: var(--dsp-teal); font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.cx-booklink:hover, .cx-back:hover, .cx-filter:hover, .cx-booklink:focus-visible, .cx-back:focus-visible, .cx-filter:focus-visible { background: rgba(111, 184, 176, 0.08); }
+.cx-back { border: 0; padding: 0 10px 0 0; clip-path: none; }
+.cx-filter { min-height: 36px; padding: 0 10px; position: relative; }
+.cx-filter::after { content: ''; position: absolute; inset: -4px 0; } /* a 44px target round the slim button */
+@media (max-width: 699px) { .cx .jx-status { order: -1; flex: 1; margin: 0; } .cx-booklink { order: -1; } }
+
+/* Map */
+.cx-cols { display: grid; margin: 0; gap: 14px 20px; align-items: start; }
+.cx-cols > * { min-width: 0; }
+.cx-map .jx-ph__t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx-map .mappick { margin: 0; }
+.cx-map__body { padding: 10px 12px 14px; }
+.cx-map .mapframe { margin: 0; border-color: var(--dsp-hair); background: rgba(8, 7, 10, 0.6); }
+.cx-map .mapframe::before, .cx-map .mapframe::after, .cx-map .mapframe__corner { border-color: color-mix(in srgb, var(--dsp-teal) 70%, transparent); }
+.cx-map .mapframe__out { border-color: var(--dsp-teal); color: var(--dsp-teal); background: #0f0e12; }
+.cx .heistmark { position: relative; align-items: center; min-height: 48px; margin: 0; padding: 8px 16px; background: linear-gradient(180deg, #1c1b20, #141317);
+  border: 1px solid var(--dsp-panel); box-shadow: inset 2px 0 0 #f2d541; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.cx .heistmark__kicker { color: #f2d541; font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; }
+.cx .heistmark strong { font: 700 1.05rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.cx .heistmark__go { color: var(--dsp-teal); font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+.cx .ops { margin: 0; }
+.cx .ops__head { justify-content: flex-start; }
+.cx-out__rows { padding: 10px 12px 16px; }
+.cx-out .outrows { grid-template-columns: minmax(0, 1fr); }
+.cx .outrow { background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.03) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
+  border-color: #3a373f; border-left-color: #4a4650; }
+.cx .outrow.is-open { border-color: color-mix(in srgb, var(--dsp-teal) 60%, #2c2a30); border-left-color: var(--dsp-teal); }
+.cx .outrow.is-call { border-color: rgba(207, 84, 80, 0.5); border-left-color: #cf5450; }
+.cx-tonight .tonight { gap: 0; padding: 0 0 8px; }
+.cx-tonight .tonight > li { padding: 0; }
+.cx .tonight__row { min-height: 56px; padding: 6px 16px; background: none; border: 0; border-top: 1px solid var(--dsp-hair); clip-path: none; }
+.cx .tonight > li:first-child .tonight__row { border-top: 0; }
+.cx .tonight__row::before { left: 0; top: 50%; width: 3px; height: 22px; transform: translateY(-50%); }
+.cx .tonight__row:hover, .cx .tonight__row:focus-visible { background: rgba(111, 184, 176, 0.06); }
+.cx .tonight__where { font-size: 0.85rem; color: #d9e6e4; }
+.cx .tonight__what > span:last-child { font-size: 0.82rem; color: var(--muted); }
+.cx .tonight__go { color: var(--dsp-teal); font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; }
+.cx-note { margin: 0; padding: 10px 16px 14px; border-top: 1px dashed var(--dsp-hair); }
+.cx-home .dsp-h { margin-top: 4px; }
+.cx-home .dsp-h__n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cx-home .dsp-faces .face { box-shadow: 0 0 0 1px #0d0c10; }
+.cx-home__ico svg { display: block; width: 32px; height: 30px; }
+.cx .dsp-row__stamp.is-warm { color: var(--dsp-amber); } .cx .dsp-row__stamp.is-hot { color: #e8766b; }
+.cx-heat { margin: 0; padding: 10px 8px 0; border-top: 1px solid var(--dsp-hair); }
+
+/* Districts: the board's cards, each led by its street */
+.cx .districts { list-style: none; margin: 0; padding: 14px 14px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; }
+.cx .districts > li { display: flex; min-width: 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.cx .districtrow { gap: 12px; padding-top: 0; border-left: 1px solid #3a373f; }
+.cx .districtrow:hover, .cx .districtrow:focus-visible { border-color: color-mix(in srgb, var(--dsp-teal) 40%, #2c2a30); }
+.cx .districtrow:not(:has(.districtrow__art)) { padding-top: 18px; }
+.districtrow__art { position: relative; display: flex; align-items: flex-end; height: 96px; margin: 0 -18px; overflow: hidden; line-height: 0; }
+.districtrow__art .scene, .districtrow__art svg { display: block; width: 100%; height: auto; }
+.districtrow__art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px), linear-gradient(180deg, transparent 45%, #1a181d); }
+.cx-turf { background: var(--turf, #4a4650); }
+.districtrow .jx-card__ch { margin-top: 2px; }
+.districtrow .jx-card__ch b { color: color-mix(in srgb, var(--dsp-teal) 80%, #fff); }
+.districtrow .jx-card__top { align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: -4px; }
+.districtrow__name { font: 700 1.25rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; line-height: 1.15; }
+.districtrow__zh { color: var(--dsp-faint); font-size: 1rem; }
+.districtrow__teaser { line-height: 1.4; }
+.districtrow__tags { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid #2a282e; }
+.districtrow__tags .jx-tag { font-size: 0.66rem; }
+.cx .districtrow.is-locked { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 8px), linear-gradient(180deg, #1a191d, #131216); }
+.cx .districtrow.is-locked .districtrow__name { color: #a8a2ab; }
+
+/* A district's page */
+.cx-page { align-items: start; }
+@media (min-width: 900px) { .cx-page:has(> .citylore) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.main--wide:has(.cx-page) { max-width: 1440px; }
+.cx .citycard { margin: 0; padding: 0 0 14px; }
+.cx .citycard::before { top: auto; left: 14px; right: 14px; bottom: 0; width: auto; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.4) 0 1px, transparent 1px 8px); }
+.cx .citycard .jx-ph { padding-left: 8px; }
+.cx .citycard .jx-ph__r { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--turf); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cx-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 110px; padding: 14px 16px 10px; overflow: hidden; }
+.cx-hero__art { position: absolute; inset: 0; display: flex; align-items: center; line-height: 0; opacity: 0.85; }
+.cx-hero__art .scene, .cx-hero__art svg { display: block; width: 100%; height: auto; }
+.cx-hero__art::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(20, 19, 23, 0.1) 20%, #18171b 96%); }
+.cx-hero:has(.cx-hero__art) { min-height: 190px; }
+.cx-hero > :not(.cx-hero__art) { position: relative; }
+.cx-hero h2.nomargin { margin: 0; font: 700 1.6rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
+.cx-hero h2.nomargin::before { content: '▌' / ''; color: var(--dsp-teal); margin-right: 6px; }
+.cx-hero h2 .muted { font-size: 1.1rem; letter-spacing: 0.04em; color: #b7b0b9; }
+.cx-hero__side { margin: 4px 0 0; color: #b7b0b9; }
+.cx-reads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
+.cx-read { display: grid; gap: 4px; align-content: start; padding: 10px 16px; border-left: 1px solid var(--dsp-hair); min-width: 0; }
+.cx-read:first-child { border-left: 0; }
+.cx-read__l { font: 600 0.58rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #6a6470; }
+.cx-read__v { display: flex; align-items: center; gap: 8px; font: 700 0.95rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #d9e6e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx-heat-gauge { display: inline-flex; gap: 1px; } .cx-heat-gauge i { width: 4px; height: 12px; background: #2c2a30; }
+.cx-heat-gauge i.on { background: #86c9a2; } .cx-heat-gauge.is-warm i.on { background: var(--dsp-amber); } .cx-heat-gauge.is-hot i.on { background: #e8766b; }
+@media (max-width: 559px) { .cx-reads { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cx-read:nth-child(3) { border-left: 0; } .cx-read:nth-child(n + 3) { border-top: 1px solid var(--dsp-hair); } }
+.cx .citycard__grudge { margin: 10px 16px 0; }
+.cx-sub { margin: 0 0 8px; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+.cx-sub > span[aria-hidden] { color: #6a6470; }
+.cx-sub::after { display: none; }
+.cx .citycard__hall, .cx-work, .cx-talk { margin: 0; padding: 14px 16px 0; }
+.cx .citycard__hall { gap: 8px; }
+.cx .citycard__hall .jx-link { margin: 4px -16px 0; width: calc(100% + 32px); }
+.cx-work .dsp-rows { margin: 0 -8px; }
+.cx-job__pay { flex: none; font: 700 1rem var(--display); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: #e2b257; }
+.cx .citylore { margin: 0; padding: 0 0 18px; border-top: 1px solid var(--dsp-panel); }
+.citylore__body { padding: 14px 16px 0; }
+.citylore__body .body { margin: 0 0 12px; font-size: 0.95rem; line-height: 1.55; }
+.cx-facts { margin: 0; display: grid; }
+.cx-facts > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--dsp-hair); }
+.cx-facts dt { font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6a6470; padding-top: 3px; }
+.cx-facts dd { margin: 0; font-size: 0.88rem; line-height: 1.5; color: #d2cbcf; }
+.cx-facts ul { margin: 0; padding-left: 16px; }
+@media (max-width: 479px) { .cx-facts > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* Tongs and the Book in panels */
+.cx-tongs__body, .cx-book__in { padding: 4px 16px 18px; }
+.cx-tongs .tongs__title { display: none; }
+.cx .tongs h2, .cx .tongs__tier { margin: 18px 0 8px; font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+.cx .tongs h2::after { background: var(--dsp-hair); }
+.cx-book .jx-head { gap: 8px 16px; }
+.cx-book .cityhead { margin: 0; font-size: 1.3rem; }
+.cx-book .jx-head .subtabs { flex: 1 1 100%; }
+.cx-book__in h2 { font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+@media (max-width: 479px) { .cx .citycard .jx-ph__r { display: none; } .cx .citycard .jx-ph__t > span[aria-hidden] { display: none; } }
+.cx-hero h2.nomargin::before { font-size: 0.8em; vertical-align: 0.06em; }

@@ -99,16 +99,16 @@ function renderOps() {
   const trips = expeditionsOut(state).filter((x) => !f || x.district === f);
   const raids = openRaids(state).filter((r) => !f || r.district === f);
   const any = crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length;
-  return `<div class="ops">
-      ${renderThreats(raids)}
-      <div class="ops__head">
-        <h2>Out now</h2>
-        ${f ? `<button class="linkbtn" data-action="city-whole">${esc(cityName(f))} only · show all</button>` : ''}
-      </div>
-      ${jobs.length || side.length || trips.length ? outRows([...jobs.map(jobRow), ...trips.map(tripRow), ...side.map(sideRow)])
-        : `<p class="muted small">${any ? `Nobody of ours is out in ${esc(cityName(f))}.` : 'Nobody is out. Crews you send away are followed here, day by day.'}</p>
-           ${any ? '' : '<button class="btn" data-action="nav" data-id="jobs">Find work</button>'}`}
-    </div>`;
+  const n = jobs.length + side.length + trips.length;
+  const calls = jobs.filter((c) => c.waiting).length;
+  return `${renderThreats(raids)}
+    <section class="jx-panel ops cx-out" aria-label="Out now">
+      <div class="jx-ph ops__head"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Out now // </span>${n ? `${n} out${calls ? ` · ${calls} calling` : ''}` : 'Nobody out'}</h2>
+        ${f ? `<span class="jx-ph__r"><button class="cx-filter" data-action="city-whole">${esc(cityName(f).replace(/^The /, ''))} only · show all</button></span>` : ''}</div>
+      ${n ? `<div class="cx-out__rows">${outRows([...jobs.map(jobRow), ...trips.map(tripRow), ...side.map(sideRow)])}</div>`
+        : `<p class="jx-empty muted small">${any ? `Nobody of ours is out in ${esc(cityName(f))}.` : 'Nobody is out. Crews you send away are followed here, day by day.'}</p>
+           ${any ? '' : '<button class="jx-foot" data-action="nav" data-id="jobs">Find work ›<span>The job board</span></button>'}`}
+    </section>`;
 }
 
 /**
@@ -144,14 +144,26 @@ function citySummary() {
     return `${who.length} in ${cityName(h.district)}${hurt ? ` (${hurt} hurt)` : ''}`;
   });
   const hot = HEAT_DISTRICTS.filter((d) => heatIn(state, d) > 0).sort((a, b) => heatIn(state, b) - heatIn(state, a));
+  const halls2 = (state.halls ?? []).map((h) => {
+    const who = residents(state, h.district).filter((o) => !outIds.has(o.id));
+    const hurt = who.filter((o) => o.condition?.injury && o.condition.injury !== 'healthy').length;
+    const heat = heatIn(state, h.district);
+    return `<li><button class="dsp-row" data-action="hall-page" data-id="${esc(h.district)}" aria-label="${esc(`${who.length} in ${cityName(h.district)}${hurt ? `, ${hurt} hurt` : ''}`)}: open the hall">
+      ${who.length ? `<span class="dsp-faces" aria-hidden="true">${who.slice(0, 4).map((op) => face(op, 'sm')).join('')}</span>` : `<span class="cx-home__ico" aria-hidden="true">${icon(h.district)}</span>`}
+      <span class="dsp-row__text"><span class="dsp-row__title">${esc(cityName(h.district).replace(/^The /, ''))}</span><span class="dsp-row__sub">${who.length} in${hurt ? ` · ${hurt} hurt` : ''}</span></span>
+      <span class="dsp-row__stamp ${heat >= 6 ? 'is-hot' : heat >= 3 ? 'is-warm' : ''}">${heat ? `Heat ${heat}` : 'Quiet'}</span></button></li>`;
+  });
   return `
-    <h2>Tonight</h2>
-    ${rows.length ? `<ul class="list list--plain tonight">${rows.join('')}</ul>` : '<p class="muted small">Nothing on the board anywhere tonight. New work comes in through the week.</p>'}
-    ${noWork.length && rows.length ? `<p class="muted small">No work tonight in ${esc(noWork.length > 1 ? `${noWork.slice(0, -1).join(', ')} and ${noWork.at(-1)}` : noWork[0])}.</p>` : ''}
-    <h2>At home</h2>
-    <p class="small">${esc(halls.join(' · '))}${outIds.size ? ` · ${outIds.size} out` : ''}.</p>
-    <p class="muted small">${hot.length ? `Heat: ${hot.map((d) => `${esc(districtName(d))} ${heatIn(state, d)}/10`).join(' · ')}.` : 'No heat anywhere.'}</p>
-    `;
+    <section class="jx-panel cx-tonight" aria-label="Tonight">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tonight // </span>${rows.length ? `${rows.length} district${rows.length === 1 ? '' : 's'} with work` : 'Quiet'}</h2></div>
+      ${rows.length ? `<ul class="list list--plain tonight">${rows.join('')}</ul>` : '<p class="jx-empty muted small">Nothing on the board anywhere tonight. New work comes in through the week.</p>'}
+      ${noWork.length && rows.length ? `<p class="cx-note muted small">No work tonight in ${esc(noWork.length > 1 ? `${noWork.slice(0, -1).join(', ')} and ${noWork.at(-1)}` : noWork[0])}.</p>` : ''}
+    </section>
+    <section class="cx-home" aria-label="At home">
+      <h2 class="dsp-h">At home <span class="dsp-h__n">${esc(halls.join(' · '))}${outIds.size ? ` · ${outIds.size} out` : ''}.</span></h2>
+      <ul class="dsp-rows">${halls2.join('')}</ul>
+      <p class="cx-heat muted small">${hot.length ? `Heat: ${hot.map((d) => `${esc(districtName(d))} ${heatIn(state, d)}/10`).join(' · ')}.` : 'No heat anywhere.'}</p>
+    </section>`;
 }
 
 /**
@@ -166,43 +178,62 @@ function districtCard(key) {
   const kinds = MISSIONS.filter((m) => m.district === key && !isOpeningJob(m.id) && !m.heistOnly).map((m) => m.name);
   const out = crewOutIn(key);
   const art = districtArt(key);
+  const heat = c.locked ? 0 : heatIn(state, key);
   const inText = NAMES.districtsInText?.[key] ?? cityName(key);
-  return `
-    <div class="riskcard citycard" style="--turf:${turfHex(key) ?? 'var(--line)'}">
-      ${canGoBack() ? `<button class="linkbtn" data-action="back">‹ ${esc(backLabel())}</button>` : ''}
-      <h2 class="nomargin">${esc(cityName(key))} <span class="muted">${esc(c.chinese)}</span></h2>
-      <p class="muted small">${esc(c.side)}${turf ? ` · <span class="citycard__turf">${esc(turf)}</span>` : ''}${key === SAFEHOUSE_DISTRICT ? ' · our home hall' : hallIn(state, key) ? ' · a hall of ours' : ''}${out ? ` · ${out} of yours out here` : ''}${heatIn(state, key) ? ` · heat ${heatIn(state, key)}/10` : ''}</p>
-      ${c.locked ? '' : gangsOn(key).map((g) => `<p class="small citycard__grudge">${esc(GANGS[g].short)} grudge: ${grudgeGauge(g)}${hallIn(state, key) ? ` <span class="muted">· from ${GRUDGE.raidAt} they may raid our hall here</span>` : ''}</p>`).join('')}
-      ${(() => {
-        const h = hallIn(state, key);
-        if (!h) return '';
-        const who = residents(state, key);
-        const raid = raidOn(state, key);
-        return `<div class="citycard__hall"><p class="small"><strong>Our hall</strong> · ${who.length}/${bedsOf(h)} beds · level ${h.level}${hallShut(state, key) ? ` · <span class="citycard__shut">shut after a raid until day ${h.shutUntil}</span>` : ''}${raid ? ` · <span class="citycard__raid">raid ${esc(raidWhen(raid))}${raid.answer === 'paid' ? ', paid off' : ''}</span>` : ''}</p>
-          ${who.length ? `<span class="citycard__faces">${who.map((op) => { const away = !!op.condition?.awayUntil && op.condition.awayUntil > state.day; return `<button class="citycard__face ${away ? 'is-out' : ''}" data-action="op-link" data-id="${esc(op.id)}" aria-label="${esc(op.handle)}${away ? ', out' : ''}">${face(op, 'sm')}</button>`; }).join('')}</span>` : '<p class="muted small">Nobody lives here yet.</p>'}
-          <button class="btn btn--block citycard__hallbtn" data-action="hall-page" data-id="${esc(key)}">Manage the hall ›</button></div>`;
-      })()}
-      ${c.locked ? '' : (() => {
-        const now = jobsIn(key);
-        return now.length ? `<div class="stack">${now.map(({ j, v }) => `<button class="btn" data-action="open-job" data-id="${esc(j.id)}">${esc(v.title)} · ${money(v.pay)} · ${daysLeft(j.expiresDay)}</button>`).join('')}</div>`
-          : jobs.length ? `<p class="small muted">No work on the board here right now. New work comes in through the week.</p>`
-            : '<p class="small muted">Nobody here is hiring crews like yours yet.</p>';
-      })()}
-      ${activeRumour(state)?.district === key ? `<p class="talk-tag">Street talk: ${esc(activeRumour(state).text)}</p>` : ''}
-      <div class="citylore">
-        <h2>About ${esc(inText)}</h2>
-        ${art ? `<div class="citylore__art" aria-hidden="true">${art}</div>` : ''}
+  const h = hallIn(state, key);
+  const where = key === SAFEHOUSE_DISTRICT ? 'Our home hall' : h ? 'A hall of ours' : c.locked ? 'Locked' : 'No hall';
+  const readout = (label, value) => `<div class="cx-read"><span class="cx-read__l">${esc(label)}</span><span class="cx-read__v">${value}</span></div>`;
+  const hall = (() => {
+    if (!h) return '';
+    const who = residents(state, key);
+    const raid = raidOn(state, key);
+    return `<div class="citycard__hall">
+        <h3 class="cx-sub"><span aria-hidden="true">Hall // </span><span class="sr-only">Our hall: </span>${who.length}/${bedsOf(h)} beds · level ${h.level}</h3>
+        ${hallShut(state, key) || raid ? `<p class="small">${[hallShut(state, key) ? `<span class="citycard__shut">Shut after a raid until day ${h.shutUntil}</span>` : '', raid ? `<span class="citycard__raid">Raid ${esc(raidWhen(raid))}${raid.answer === 'paid' ? ', paid off' : ''}</span>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
+        ${who.length ? `<span class="citycard__faces">${who.map((op) => { const away = !!op.condition?.awayUntil && op.condition.awayUntil > state.day; return `<button class="citycard__face ${away ? 'is-out' : ''}" data-action="op-link" data-id="${esc(op.id)}" aria-label="${esc(op.handle)}${away ? ', out' : ''}">${face(op, 'sm')}</button>`; }).join('')}</span>` : '<p class="muted small">Nobody lives here yet.</p>'}
+        <button class="jx-link citycard__hallbtn" data-action="hall-page" data-id="${esc(key)}">Manage the hall ›</button></div>`;
+  })();
+  const work = c.locked ? '' : (() => {
+    const now = jobsIn(key);
+    return `<div class="cx-work"><h3 class="cx-sub"><span aria-hidden="true">Work // </span>${now.length ? `${now.length} on the board` : 'None open'}</h3>
+      ${now.length ? `<ul class="dsp-rows">${now.map(({ j, v }) => `<li><button class="dsp-row cx-job" data-action="open-job" data-id="${esc(j.id)}"><span class="dsp-row__text"><span class="dsp-row__title">${esc(v.title)}</span><span class="dsp-row__sub">${esc(daysLeft(j.expiresDay))}</span></span><span class="cx-job__pay">${esc(money(v.pay))}</span></button></li>`).join('')}</ul>`
+        : jobs.length ? '<p class="small muted">No work on the board here right now. New work comes in through the week.</p>'
+          : '<p class="small muted">Nobody here is hiring crews like yours yet.</p>'}</div>`;
+  })();
+  const talk = activeRumour(state)?.district === key ? `<div class="cx-talk"><h3 class="cx-sub"><span aria-hidden="true">Street // </span>Talk</h3><p class="talk-tag">Street talk: ${esc(activeRumour(state).text)}</p></div>` : '';
+  return `<div class="jx cx cx-page">
+    <section class="jx-panel citycard ${c.locked ? 'is-locked' : ''}" style="--turf:${turfHex(key) ?? 'var(--line)'}" aria-label="${esc(cityName(key))}">
+      <div class="jx-ph">${canGoBack() ? `<button class="cx-back" data-action="back">‹ ${esc(backLabel())}</button>` : ''}
+        <p class="jx-ph__t"><i class="jx-light cx-turf" aria-hidden="true"></i><span aria-hidden="true">District // </span><b>${esc(c.side.split(',')[0])}</b></p>
+        ${turf ? `<span class="jx-ph__r citycard__turf">${esc(turf)}</span>` : ''}</div>
+      <div class="cx-hero">${art ? `<div class="cx-hero__art" aria-hidden="true">${art}</div>` : ''}
+        <h2 class="nomargin">${esc(cityName(key))} <span class="muted">${esc(c.chinese)}</span></h2>
+        <p class="muted small cx-hero__side">${esc(c.side)}${turf ? ` · ${esc(turf)}` : ''}${key === SAFEHOUSE_DISTRICT ? ' · our home hall' : h ? ' · a hall of ours' : ''}${out ? ` · ${out} of yours out here` : ''}${heat ? ` · heat ${heat}/10` : ''}</p></div>
+      ${c.locked ? '' : `<div class="cx-reads">
+        ${readout('Hall', esc(where))}
+        ${readout('Out here', out ? `${out}` : '—')}
+        ${readout('Work', `${jobsIn(key).length}`)}
+        ${readout('Heat', `<span class="cx-heat-gauge ${heat >= 6 ? 'is-hot' : heat >= 3 ? 'is-warm' : ''}" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < heat ? 'on' : ''}"></i>`).join('')}</span><span>${heat}/10</span>`)}
+      </div>`}
+      ${c.locked ? '' : gangsOn(key).map((g) => `<p class="small citycard__grudge">${esc(GANGS[g].short)} grudge: ${grudgeGauge(g)}${h ? ` <span class="muted">· from ${GRUDGE.raidAt} they may raid our hall here</span>` : ''}</p>`).join('')}
+      ${hall}${work}${talk}
+    </section>
+    <section class="jx-panel citylore" aria-label="About ${esc(inText)}">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">File // </span>About ${esc(inText)}</h2></div>
+      <div class="citylore__body">
         <p class="body">${esc(c.pitch)}</p>
         ${c.locked ? `<p class="intel">${esc(c.teaser)}</p>` : ''}
-        <p class="small"><strong>Who runs it:</strong> ${esc(c.control)}</p>
-        <p class="small"><strong>Police:</strong> ${esc(c.police)}</p>
-        <p class="small"><strong>At 3am:</strong> ${esc(c.night)}</p>
-        <p class="small"><strong>Local custom:</strong> ${esc(c.custom)}</p>
-        <p class="small"><strong>Landmarks:</strong></p>
-        <ul class="small">${c.landmarks.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-        ${kinds.length ? `<p class="small"><strong>Kinds of work here:</strong> ${esc(kinds.join(', '))}</p>` : ''}
+        <dl class="cx-facts">
+          <div><dt>Who runs it:</dt><dd>${esc(c.control)}</dd></div>
+          <div><dt>Police:</dt><dd>${esc(c.police)}</dd></div>
+          <div><dt>At 3am:</dt><dd>${esc(c.night)}</dd></div>
+          <div><dt>Local custom:</dt><dd>${esc(c.custom)}</dd></div>
+          <div><dt>Landmarks:</dt><dd><ul>${c.landmarks.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></dd></div>
+          ${kinds.length ? `<div><dt>Kinds of work here:</dt><dd>${esc(kinds.join(', '))}</dd></div>` : ''}
+        </dl>
       </div>
-    </div>`;
+    </section>
+  </div>`;
 }
 
 /**
@@ -213,28 +244,37 @@ function districtCard(key) {
 export function renderCity() {
   const tab = ['map', 'districts', 'tongs'].includes(V.cityTab) ? V.cityTab : 'map';
   // A district's page, a tong's page and a name's profile each replace the sub-tab (and carry their own Back).
-  if (tab === 'districts' && V.cityDistrict) return `<section class="panel">${districtCard(V.cityDistrict)}</section>`;
-  if (tab === 'tongs' && V.tongsView) return renderTongs(state, V.tongsView, backLabel(), V.bookFilter);
-  const body = { map: renderCityMap, districts: renderDistricts, tongs: () => renderTongs(state, null, backLabel()) }[tab]();
+  if (tab === 'districts' && V.cityDistrict) return districtCard(V.cityDistrict);
+  if (tab === 'tongs' && V.tongsView) return `<div class="jx cx cx-page">${renderTongs(state, V.tongsView, backLabel(), V.bookFilter)}</div>`;
+  const body = { map: renderCityMap, districts: renderDistricts, tongs: () => `<section class="jx-panel cx-tongs" aria-label="The other tongs">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tongs // </span>The other tongs</h2></div>
+      <div class="cx-tongs__body">${renderTongs(state, null, backLabel())}</div></section>` }[tab]();
+  const hot = HEAT_DISTRICTS.filter((d) => heatIn(state, d) > 0).length;
+  const out = crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length;
   return `${rootBack()}
-    <section class="panel">
-      <div class="opshead"><h1 class="cityhead">City <span class="muted small">${esc(NAMES.city)} tonight</span></h1>
-        <button class="tierbtn" data-action="book" aria-label="The Book: the city's districts, clients, who's who and history"><span class="tier">Book</span></button></div>
-      ${subTabs('City sections', 'city-tab', [['map', 'Map'], ['districts', 'Districts'], ['tongs', 'Tongs']], tab)}
+    <div class="jx cx">
+      <div class="jx-head">
+        <h1 class="sr-only">City</h1>
+        ${subTabs('City sections', 'city-tab', [['map', 'Map'], ['districts', 'Districts'], ['tongs', 'Tongs']], tab)}
+        <p class="jx-status">${esc(NAMES.city)} tonight · <b>${out || 'Nobody'}</b> out${hot ? ` · heat in <b>${hot}</b> district${hot === 1 ? '' : 's'}` : ''}</p>
+        <button class="cx-booklink" data-action="book" aria-label="The Book: who's who and history">Book ›</button>
+      </div>
       ${body}
-    </section>`;
+    </div>`;
 }
 
 /** City › Map: the heist marker, the map with a district picked on it, Out now and Tonight. */
 function renderCityMap() {
   const heist = heistCard(state);
-  const pick = V.cityDistrict ? `<div class="mappick"><span><strong>${esc(cityName(V.cityDistrict))}</strong></span>
-        <span class="mappick__acts"><button class="btn btn--ghost" data-action="district-open" data-id="${esc(V.cityDistrict)}">Open the district ›</button>
-        <button class="linkbtn" data-action="city-whole">× Whole city</button></span></div>` : '';
-  return `${heist ? `<button class="heistmark" data-action="goto" data-id="jobs:heists"><span class="heistmark__kicker">Heist</span> <strong>${esc(heist.name)}</strong> <span class="heistmark__go">Jobs › Heists ›</span></button>` : ''}
-      <div class="cols2 cols2--map">
-        <div>${cityMap()}</div>
-        <div>${pick}${renderOps()}${citySummary()}</div>
+  const f = V.cityDistrict;
+  return `${heist ? `<button class="heistmark" data-action="goto" data-id="jobs:heists"><span class="heistmark__kicker">Heist //</span> <strong>${esc(heist.name)}</strong> <span class="heistmark__go">Jobs › Heists ›</span></button>` : ''}
+      <div class="cols2 cols2--map cx-cols">
+        <section class="jx-panel cx-map" aria-label="The city map">
+          <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Map // </span>${esc(f ? cityName(f).replace(/^The /, '') : NAMES.city)}</h2>
+            ${f ? `<span class="jx-ph__r mappick"><button class="cx-filter" data-action="district-open" data-id="${esc(f)}">Open the district ›</button></span>` : ''}</div>
+          <div class="cx-map__body">${cityMap()}</div>
+        </section>
+        <div class="jx-side">${renderOps()}${citySummary()}</div>
       </div>`;
 }
 
@@ -242,15 +282,25 @@ function renderCityMap() {
 function renderDistricts() {
   const open = MAP_DISTRICTS.filter((k) => !DISTRICT_CARDS[k].locked).sort((a, b) => (b === SAFEHOUSE_DISTRICT) - (a === SAFEHOUSE_DISTRICT));
   const locked = MAP_DISTRICTS.filter((k) => DISTRICT_CARDS[k].locked);
-  const card = (k) => {
+  const card = (k, n) => {
     const c = DISTRICT_CARDS[k];
     const jobs = jobsIn(k).length;
-    const bits = [hallIn(state, k) ? `${residents(state, k).length} at our hall` : '', crewOutIn(k) ? `${crewOutIn(k)} of ours out` : '', jobs ? `${jobs} job${jobs === 1 ? '' : 's'} open` : '', heatIn(state, k) ? `heat ${heatIn(state, k)}/10` : ''].filter(Boolean);
-    return `<li><button class="row districtrow" data-action="district-open" data-id="${esc(k)}" style="--turf:${turfHex(k) ?? 'var(--line)'}">
-      <span class="row__main"><strong>${esc(cityName(k))}</strong> <span class="muted">${esc(c.chinese)}</span><br><span class="muted small">${esc(c.locked ? c.teaser : c.side)}</span>${bits.length ? `<br><span class="small">${esc(bits.join(' · '))}</span>` : ''}</span>
-      <span class="row__meta" aria-hidden="true">›</span></button></li>`;
+    const heat = c.locked ? 0 : heatIn(state, k);
+    const tags = c.locked ? [['dim', 'Locked']] : [hallIn(state, k) ? ['new', k === SAFEHOUSE_DISTRICT ? 'Home hall' : 'Our hall'] : null, jobs ? ['warn', `${jobs} job${jobs === 1 ? '' : 's'}`] : null, crewOutIn(k) ? ['new', `${crewOutIn(k)} out`] : null, heat ? [heat >= 3 ? 'warn' : 'dim', `Heat ${heat}`] : null].filter(Boolean);
+    const bits = [hallIn(state, k) ? `${residents(state, k).length} at our hall` : '', crewOutIn(k) ? `${crewOutIn(k)} of ours out` : '', jobs ? `${jobs} job${jobs === 1 ? '' : 's'} open` : '', heat ? `heat ${heat}/10` : ''].filter(Boolean);
+    const art = c.locked ? null : districtArt(k);
+    return `<li><button class="jx-card districtrow ${c.locked ? 'is-locked' : ''}" data-action="district-open" data-id="${esc(k)}" style="--turf:${turfHex(k) ?? 'var(--line)'}">
+      ${art ? `<span class="districtrow__art" aria-hidden="true">${art}</span>` : ''}
+      <span class="jx-card__ch"><i class="jx-light cx-turf" aria-hidden="true"></i><span aria-hidden="true">Dist.${String(n + 1).padStart(2, '0')} // </span><b>${esc(c.side.split(',')[0])}</b>${DISTRICTS[k]?.turf ? ` <span aria-hidden="true">//</span> ${esc(DISTRICTS[k].turf)}` : ''}</span>
+      <span class="jx-card__top"><strong class="districtrow__name">${esc(cityName(k))}</strong><span class="districtrow__zh">${esc(c.chinese)}</span></span>
+      ${c.locked ? `<span class="districtrow__teaser muted small">${esc(c.teaser)}</span>` : bits.length ? `<span class="sr-only">${esc(bits.join(' · '))}</span>` : `<span class="districtrow__teaser muted small">${esc(c.side)}</span>`}
+      ${tags.length ? `<span class="districtrow__tags" aria-hidden="true">${tags.map(([t, w]) => `<span class="jx-tag jx-tag--${t}">${esc(w)}</span>`).join('')}</span>` : ''}
+    </button></li>`;
   };
-  return `<ul class="list list--cols districts">${[...open, ...locked].map(card).join('')}</ul>`;
+  return `<section class="jx-panel cx-districts" aria-label="Districts">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Districts // </span>${open.length} open</h2><span class="jx-ph__r">${locked.length} locked</span></div>
+      <ul class="list list--cols districts">${[...open, ...locked].map(card).join('')}</ul>
+    </section>`;
 }
 
 /** The Book (was the Lore tab): Who's who and History. The districts moved to City › Districts pages and the clients to Jobs › Clients pages (navigation rework, step 4). */
@@ -286,13 +336,17 @@ export function renderLore() {
       </div>
       </div>`,
   }[tab]();
-  return `
-    <section class="panel">
-      ${canGoBack() ? `<button class="linkbtn" data-action="back">‹ ${esc(backLabel())}</button>` : ''}
-      <h1 class="cityhead">${esc(NAMES.city)} <span class="muted">燈籠灣</span> <span class="muted small">2057</span></h1>
-      <div class="subtabs" role="group" aria-label="Lore sections">
-        ${Object.entries(LORE_TABS).map(([k, label]) => `<button class="subtab ${k === tab ? 'is-on' : ''}" data-action="lore-tab" data-id="${k}" aria-pressed="${k === tab}">${esc(label)}</button>`).join('')}
+  return `<div class="jx cx cx-page cx-book">
+      <div class="jx-head">
+        ${canGoBack() ? `<button class="cx-back" data-action="back">‹ ${esc(backLabel())}</button>` : ''}
+        <h1 class="cityhead">${esc(NAMES.city)} <span class="muted">燈籠灣</span> <span class="muted small">2057</span></h1>
+        <div class="subtabs" role="group" aria-label="Lore sections">
+          ${Object.entries(LORE_TABS).map(([k, label]) => `<button class="subtab ${k === tab ? 'is-on' : ''}" data-action="lore-tab" data-id="${k}" aria-pressed="${k === tab}">${esc(label)}</button>`).join('')}
+        </div>
       </div>
-      ${body}
-    </section>`;
+      <section class="jx-panel cx-book__body" aria-label="${esc(LORE_TABS[tab])}">
+        <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Book // </span>${esc(LORE_TABS[tab])}</h2></div>
+        <div class="cx-book__in">${body}</div>
+      </section>
+    </div>`;
 }
