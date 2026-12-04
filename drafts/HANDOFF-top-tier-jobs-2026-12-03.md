@@ -211,7 +211,7 @@ Fight: no
 Maps: no
 ```
 
-(Added 2026-12-04: A, B, C, D, E and G (Total Loss, written by Claude from the pitch). Left, in order: F (on hold), I, J, H, K.)
+(Added 2026-12-04: A, B, C, D, E, G (Total Loss) and I (A Clean Record), G and I written by Claude from the pitch. Left, in order: F (on hold), J, H, K.)
 
 ## 6. The prompt for adding a batch of drafts
 

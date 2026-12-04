@@ -180,7 +180,7 @@ export const FIGHT_JOBS = {
   still_clocked_in: 'holdHack', the_last_collection: 'holdExtract',
   // 2026-11-23 (/add-job): inquiries and inspections, technical or records work, so they hold the hack. No recipes.
   salt_in_the_seals: 'holdHack', signed_for_the_shift: 'holdHack', the_demonstration_passed: 'holdHack', the_last_call_out: 'holdHack',
-  short_count: 'holdHack', total_loss: 'holdYard',
+  short_count: 'holdHack', total_loss: 'holdYard', a_clean_record: 'holdHack',
   // The threat-4 drafts of 2026-12-04 (/add-job, docs/sims/top-tier-jobs-2026-12-04.md).
   off_the_pace: 'holdYard', before_the_fault: 'holdExtract', impounded: 'holdExtract', below_the_waterline: 'holdHack',
   // The six jobs rewritten from the Seventy-One Floors prep that never shipped (2026-11-25): carrying or collecting holds and extracts; the plant-room repair and the rota hold the hack.
@@ -260,6 +260,8 @@ export const FIGHT_RECIPES = {
   before_the_fault: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // hired hands come up the lower stair when the pickup pulls in
   impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: 'police' }] }, // the patrol launch sends its boarding pair (three on a full watch) when the pound reports a forced release
   below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
+  // A Clean Record (pitch I, 2026-12-04; docs/sims/a-clean-record-2026-12-04.md): no backup calls (the 2026-11-20 rule for corp Heights jobs).
+  a_clean_record: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: ['secforce', 'drone'] }] }, // the night shift's call brings a Veridian-Apex response team up in the lift, or the ward's own drones off their charging rails
 };
 export const DUTIES = ['attack', 'protect', 'support', 'hold', 'push', 'withdraw'];
 export const RISK_LEVELS = ['cautious', 'steady', 'committed'];

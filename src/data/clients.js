@@ -26,7 +26,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: null,
     desc: 'Property developer in Glass Heights. Wants his rivals\' secrets and doesn\'t ask how you get them. Old tenements near his sites have a habit of catching fire.',
-    jobs: ['eviction', 'data_pull', 'penthouse', 'casino', 'borrowed_glory', 'access_window', 'relay_cover', 'half_a_repair'],
+    jobs: ['eviction', 'data_pull', 'penthouse', 'casino', 'borrowed_glory', 'access_window', 'relay_cover', 'half_a_repair', 'a_clean_record'],
   },
   {
     id: 'ferryman',
