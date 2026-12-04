@@ -202,12 +202,14 @@ export const FIGHT_JOBS = {
   queue_duty: 'holdYard', shutter_watch: 'holdYard', fitting_room: 'holdYard', quiet_table: 'holdYard', race_night_door: 'holdYard',
   inspection_hours: 'holdYard', closing_stack: 'holdYard', closing_sweep: 'holdYard', stable_turnover: 'holdYard', clear_the_ramp: 'holdYard',
   eyes_on_the_seal: 'holdYard', access_window: 'holdYard', tack_ledger: 'holdYard', dry_shelf: 'holdYard', still_on_the_books: 'holdYard',
-  someone_to_cover: 'holdYard',
+  someone_to_cover: 'holdYard', whose_book: 'holdYard', leave_one_light: 'holdHack',
 };
 
 // The priority words an order's tie-breaks may use (spec 12; the grammar is core/fight.js enemyOrder).
 export const PRIORITY_WORDS = ['protected', 'radio', 'low', 'exposed', 'approaching'];
 
+// Wave ranges (2026-12-03): a wave's round and count may be [min, max] and its kind a list; each offer draws its own once (core/fight.js
+// resolveWaves, from the job and the offer's id), so the planning read shows the waves the run meets.
 // Fight recipes by job id (slice 3d): a job's own waves and its cap on reactive reinforcements. waves: [{ round, kind?, count }],
 // spawned at the start of that round, all approaching, one new group per wave, on their own budget (never counted in the
 // fight's `extras`). kind: an ENEMIES kind; left out, a wave sends who the clocks send (core/fight.js reinforceKind: the
@@ -217,22 +219,37 @@ export const PRIORITY_WORDS = ['protected', 'radio', 'low', 'exposed', 'approach
 export const FIGHT_RECIPES = {
   still_connected: {
     waves: [
-      { round: 3, count: 2, kind: 'secforce' }, // the shift office sends another pair to reclaim the crane's maintenance station
+      { round: [3, 4], count: [2, 3], kind: 'secforce' }, // the shift office sends another pair (three on a full shift) to reclaim the crane's maintenance station
     ],
   },
-  still_clocked_in: { maxExtraEnemies: 1, waves: [{ round: 3, kind: 'secforce', count: 2 }] }, // the patrol the records terminal's access alert brings
-  the_last_collection: { maxExtraEnemies: 1, waves: [{ round: 4, kind: 'hired', count: 2 }] }, // a second collection crew answers the call
-  the_wrong_fare: { waves: [{ round: 2, count: 2, kind: 'secforce' }] }, // the vehicle checkpoint sends a response pair to the stopped taxi
+  still_clocked_in: { maxExtraEnemies: 1, waves: [{ round: [3, 4], kind: ['secforce', 'drone'], count: 2 }] }, // the records terminal's access alert brings a patrol, or the floor's drone pair
+  the_last_collection: { maxExtraEnemies: 1, waves: [{ round: [4, 5], kind: 'hired', count: [2, 3] }] }, // a second collection crew answers the call (however many were close)
+  the_wrong_fare: { waves: [{ round: [2, 3], count: 2, kind: ['secforce', 'drone'] }] }, // the vehicle checkpoint sends a response pair, or its drones, to the stopped taxi
   last_tether: {
     maxExtraEnemies: 0,
     waves: [
-      { round: 3, count: 2, kind: 'drone' }, // opening the vault launches the Hei Lok's security drones
-      { round: 5, count: 2, kind: 'corp' }, // the reactor-deck guards come up the stairs
+      { round: [2, 3], count: 2, kind: 'drone' }, // opening the vault launches the Hei Lok's security drones (how fast they scramble varies)
+      { round: [5, 6], count: [1, 2], kind: 'corp' }, // the reactor-deck guards come up the stairs (one or two on shift)
+    ],
+  },
+  whose_book: {
+    waves: [
+      { round: [3, 4], count: [2, 3], kind: 'hired' }, // the collection firm calls in the crew waiting downstairs
+      { round: [5, 6], count: [2, 3], kind: 'hired' }, // the late-shift collectors arrive for the handover
+    ],
+  },
+  leave_one_light: {
+    maxExtraEnemies: 0, // opposition none: the looters are the whole fight
+    waves: [
+      { round: [3, 4], count: [2, 3], kind: 'hired' }, // copper looters see the crew shut the node's cabinet and come to take it before the power returns
+      { round: [5, 6], count: [1, 2], kind: 'hired' }, // the street lights fail and a second group takes the dark for a sign the node is unguarded
     ],
   },
   // The Heights extracts (owner, 2026-11-20; docs/sims/heights-extracts-2026-11-20.md): corp backup calls left runners behind far past the
   // ~15% target on steady. One backup group at most on the two threat 3-4 jobs, none on penthouse (threat 5).
   the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 }, penthouse: { maxExtraEnemies: 0 },
+  // The threat-5 Basin and Docks extracts (#299; docs/sims/threat5-extracts-2026-12-04.md): the same backup problem, the same cap as penthouse.
+  first_across_the_line: { maxExtraEnemies: 0 }, double_entry: { maxExtraEnemies: 0 }, paid_at_the_gate: { maxExtraEnemies: 0 },
 };
 export const DUTIES = ['attack', 'protect', 'support', 'hold', 'push', 'withdraw'];
 export const RISK_LEVELS = ['cautious', 'steady', 'committed'];
