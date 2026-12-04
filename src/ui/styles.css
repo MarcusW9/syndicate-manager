@@ -4501,7 +4501,7 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 
 /* A district's page */
 .cx-page { align-items: start; }
-@media (min-width: 900px) { .cx-page:has(> .citylore) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+@media (min-width: 900px) { .cx-page:has(> .citylore), .cx-page:has(> .cx-file) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
 .main--wide:has(.cx-page) { max-width: 1440px; }
 .cx .citycard { margin: 0; padding: 0 0 14px; }
 .cx .citycard::before { top: auto; left: 14px; right: 14px; bottom: 0; width: auto; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.4) 0 1px, transparent 1px 8px); }
@@ -4635,3 +4635,80 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx .rung__name { width: 96px; font: 600 0.66rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; color: #8d8794; }
 .cx .rung--ours .rung__name { color: var(--dsp-teal); }
 .cx .rung__none { color: #6a6470; }
+
+/* A tong's page, the Book and a name's profile (2026-12-04, owner: "do the tong page and the Book page too"): instrument panels as a
+   district's page. A tong: a head with Back, "TONG // <tier>" behind a light in its seal colour and the district on the right; its great
+   hall full width; the 60px seal and the name in display caps; four readouts (style, habit, doing, the table's size); the lines and
+   Watch (teal outlined buttons); then its file panel: Their story as a track (a teal rail, square nodes, the newest teal, the when in
+   monospace) and The table as dot-grid face tiles. The Book: a head with "BOOK // THE ANCHOR'S SLATE" in sodium and the count; a big
+   sodium S beside the title; filter chips as outlined cells (the open one teal); the slate near-black with a band per grade; Ones to
+   watch in a file panel as hairline rows. A name: one panel, the head and what we know, View in Leads as the foot link. */
+.cx .tongs.jx-panel > .jx-ph .jx-ph__t, .cx .tongs.jx-panel > .jx-ph .jx-ph__r { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cx .tongs.jx-panel > .jx-ph .jx-ph__t b { color: color-mix(in srgb, var(--dsp-teal) 80%, #fff); font-weight: 600; }
+.cx .tongs.jx-panel h2::after { display: none; }
+.cx-tong .greathall { max-width: none; margin: 0; clip-path: none; }
+.cx-tong .greathall__line { margin: 0; padding: 6px 16px 0; font-size: 0.74rem; }
+.cx-tong__head { margin: 0; padding: 14px 16px 12px; gap: 16px; }
+.cx .filename { margin: 0 0 4px; font: 700 1.5rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
+.cx-tong__head .small.muted { font: 600 0.62rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8d8794; margin: 0; }
+.cx-state--unknown { color: #6d7787; } .cx-state--flush { color: var(--dsp-teal); } .cx-state--stretched, .cx-state--selling { color: var(--dsp-amber); }
+.cx-tong__body, .cx-file__body { padding: 12px 16px 18px; display: grid; gap: 10px; align-content: start; }
+.cx-tong__body p, .cx-file__body p { margin: 0; }
+.cx-tong__body h2, .cx-file__body h2:not(.cx-sub) { margin: 8px 0 0; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+.cx .tongs .cx-sub { margin: 10px 0 0; }
+.cx .namebtns { gap: 8px; }
+.cx .namebtns .btn, .cx .watchrow .btn { min-height: var(--tap); margin: 0; padding: 0 14px; background: none; border: 1px solid color-mix(in srgb, var(--dsp-teal) 55%, transparent); color: var(--dsp-teal); box-shadow: none;
+  font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.cx .namebtns .btn:hover, .cx .watchrow .btn:hover { background: rgba(111, 184, 176, 0.08); }
+/* Their story */
+.cx .track { padding-left: 6px; }
+.cx .track li { border-left-color: #2c2a30; font-size: 0.86rem; color: #d2cbcf; padding-bottom: 12px; }
+.cx .track li::before { background: #0f0e12; border-color: #4a4650; }
+.cx .track li b { font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: #8d8794; }
+.cx .track .on { border-left-color: var(--dsp-teal); }
+.cx .track .on::before { background: var(--dsp-teal); border-color: var(--dsp-teal); }
+.cx .track .on b { color: var(--dsp-teal); }
+/* The table, the slate's tiles */
+.cx .tiles { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.cx .tile { padding: 8px 4px 6px; background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
+  border: 1px solid #3a373f; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.cx .tile:hover, .cx .tile:focus-visible { border-color: color-mix(in srgb, var(--dsp-teal) 40%, #2c2a30); }
+.cx .tile--unsettled { border-color: color-mix(in srgb, var(--dsp-amber) 70%, #2c2a30); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsp-amber) 40%, transparent); }
+.cx .tile--unsettled .tile__tag, .cx .tile__tag--flatters { color: var(--dsp-amber); }
+.cx .tile__tag--sells_short { color: var(--dsp-teal); }
+.cx .tile__role { font: 600 0.56rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8d8794; }
+.cx .grade--S { color: #f2d541; } .cx .grade--A { color: var(--dsp-teal); }
+/* The Book */
+.cx-bookpanel__body { padding: 14px 16px 18px; display: grid; gap: 12px; }
+.cx-bookhead { display: flex; align-items: center; gap: 16px; }
+.cx-bookhead .slatecard__s { width: 48px; font-size: 2.6rem; color: #f2d541; }
+.cx-bookhead .cityhead { margin: 0 0 4px; font: 700 1.5rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
+.cx-bookhead p { margin: 0; }
+.cx .filters { margin: 0; gap: 0; border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
+.cx .fchip { position: relative; min-width: 56px; border: 0; border-right: 1px solid var(--dsp-hair); font: 600 0.78rem var(--display); letter-spacing: 0.14em; color: var(--muted); }
+.cx .fchip:first-child { border-left: 1px solid var(--dsp-hair); }
+.cx .fchip.on { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.06); border-color: var(--dsp-hair); }
+.cx .fchip.on::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--dsp-teal); }
+.cx .slate { background: #0f0e12; border: 1px solid var(--dsp-panel); box-shadow: none; }
+.cx .band { border-bottom: 1px solid var(--dsp-hair); grid-template-columns: 52px 1fr; }
+.cx .band__letter { border-right: 1px solid var(--dsp-hair); text-shadow: none; font-size: 2.1rem; }
+.cx .band--S { --bandc: #f2d541; } .cx .band--A { --bandc: var(--dsp-teal); } .cx .band--B { --bandc: #d9e6e4; } .cx .band--C { --bandc: #8d8794; } .cx .band--D { --bandc: #5a5560; }
+.cx .band__names { padding: 12px 10px; gap: 12px 10px; }
+.cx .stile .mv { background: #0f0e12; }
+.cx .stile--ours .face { box-shadow: 0 0 0 2px var(--dsp-teal); } .cx .stile--ours .tile__name { color: var(--dsp-teal); }
+.cx .watchrows { gap: 0; margin: -4px 0 0; }
+.cx .watchrow { padding: 8px 4px; background: none; border: 0; border-top: 1px solid var(--dsp-hair); }
+.cx .watchrows .watchrow { padding: 8px 4px; }
+.cx .watchrow.is-own { box-shadow: inset 3px 0 0 var(--dsp-teal); padding-left: 10px; }
+.cx .watchrow .namebtn { font-family: var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.cx .watchrow .small.muted { font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8d8794; }
+/* A name's profile */
+.cx-name { max-width: 900px; }
+.cx-name .namehead { margin: 0; }
+.cx-name .cityhead { font: 700 1.5rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
+.cx-name .nameknow h2 { margin: 8px 0; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
+.cx-name .jx-foot { margin-top: 4px; }
+.cx .tongs.jx-panel > .jx-ph { flex-wrap: wrap; row-gap: 4px; }
+.cx .tongs.jx-panel > .jx-ph .jx-ph__t, .cx .tongs.jx-panel > .jx-ph .jx-ph__r { white-space: normal; }
+.cx .watchrow .namebtn { background: none; border: 0; clip-path: none; padding: 0; min-height: 0; color: #f4fbfa; text-align: left; }
+.cx-name .nameknow h3 { color: #8d8794; }
