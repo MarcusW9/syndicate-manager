@@ -4115,6 +4115,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-light { display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: 1px; background: #4a4650; }
 .jx-light--new { background: var(--dsp-teal); } .jx-light--warn { background: var(--dsp-amber); }
 .jx-card__top { display: flex; align-items: center; gap: 10px; }
+.jx-card__ch + .jx-card__top { margin-top: -10px; } /* the title sits just under its label line, as before the card had more room (2026-12-04) */
 .jx-card .jobcard__name { flex: 1; min-width: 0; font: 700 1.3rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; text-shadow: 0 0 14px rgba(111, 184, 176, 0.28);
   line-height: 1.15; overflow-wrap: anywhere; } /* an offer's title can run to two lines (core/variants.js, 2026-12-02) */
 /* G6: a block cursor after the open card's name */
