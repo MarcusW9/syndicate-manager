@@ -3,6 +3,15 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Wave ranges (2026-12-03)
+
+A job's recipe (`data/fights.js FIGHT_RECIPES`) may give a wave's `round` and `count` as a range `[min, max]` and its `kind` as a
+list. `core/fight.js resolveWaves` draws them once in `buildFight`, from a hash of the job and the offer's id (`waveKey`:
+`runfight.js startFight` passes `am.jobId`, `squad.js coverRows` the offer's id), so the plan's fight read and the run meet the same
+waves and the run's own dice do not move. The fight keeps plain numbers in `b.recipe` (no save change). First on Whose Book and
+Last Tether; the sims check each ranged recipe as drawn and at its hard end (`sim-gate-teams.mjs --waves-at=most`;
+`docs/fight-recipe-template.md`). Tests: `tests/waveranges.test.js`.
+
 ## Leaders and the cyberdeck (2026-12-01, save v96)
 
 The stat line's slice 3 (owner's calls: `drafts/PROPOSAL-stats.md` section 12; numbers in `data/leadership.js LEAD` and `data/fights.js FIGHT.deck`). A fight takes the run's leaders as `b.lead` (`core/lead.js fightLeadOf`), so the planning odds, which replay the fight, include them.

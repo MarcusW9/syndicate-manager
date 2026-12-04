@@ -12,11 +12,11 @@ import { autoStep, autoRun, needsPlayer } from '../src/core/autorun.js';
 import { advanceDay } from '../src/core/time.js';
 import { sendOff } from '../src/core/autorun.js';
 import { coverage } from '../src/core/squad.js';
-import { fightOddsFor, optionAvailable, startRound } from '../src/core/fight.js';
+import { fightOddsFor, optionAvailable, startRound, resolveWaves } from '../src/core/fight.js';
 import { makeRng } from '../src/core/rng.js';
 import { DILEMMAS } from '../src/data/dilemmas.js';
 import { fightSnapshot, fightView, fightAnswer, expiryAnswer } from '../src/core/runfight.js';
-import { FIGHT, FIGHT_JOBS } from '../src/data/fights.js';
+import { FIGHT, FIGHT_JOBS, FIGHT_RECIPES } from '../src/data/fights.js';
 import { pinToEngine1 } from './engine1.js';
 import { feedItems } from '../src/core/feed.js';
 import { importSave } from '../src/save/save.js';
@@ -84,7 +84,7 @@ test('Last Tether opens its extraction fight after the vault, with two distinct 
     assert.match(s.activeMission.events.at(-1).text, /Hold for the launch/);
     assert.equal(coverage(templateById('last_tether'), s.crew.slice(0, 4), 'stealth').fight2.diff, b.diff);
     const waves = [];
-    for (let round = 1; round <= 5; round++) {
+    for (let round = 1; round <= 6; round++) {
       b.round = round - 1;
       b.drawn = false;
       const before = b.enemies.length;
@@ -92,7 +92,11 @@ test('Last Tether opens its extraction fight after the vault, with two distinct 
       const arrived = b.enemies.slice(before);
       if (arrived.length) waves.push([round, ...arrived.map((e) => e.kind)]);
     }
-    assert.deepEqual(waves, [[3, 'drone', 'drone'], [5, 'corp', 'corp']]);
+    // Wave ranges (2026-12-03): the offer draws its own waves once (drones on round 2-3, one or two guards on 5-6), and the fight meets exactly those.
+    const drawn = resolveWaves(FIGHT_RECIPES.last_tether.waves, 'last_tether', finale.jobId);
+    assert.deepEqual(waves, drawn.map((w) => [w.round, ...Array(w.count).fill(w.kind)]));
+    assert.ok([2, 3].includes(waves[0][0]) && waves[0].slice(1).join() === 'drone,drone', JSON.stringify(waves));
+    assert.ok([5, 6].includes(waves[1][0]) && [1, 2].includes(waves[1].length - 1) && waves[1].slice(1).every((k) => k === 'corp'), JSON.stringify(waves));
   }
   assert.deepEqual([...paths].sort(), ['lift', 'net']);
 });
