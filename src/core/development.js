@@ -317,6 +317,34 @@ export function gainXp(op, crew, stat, raw, day, trainer = 1) {
 }
 
 /**
+ * Growth away from a job (an expedition's day, a post's day; owner 2026-11-26, "the trip report says who grew"): gainXp, the
+ * rises added to `into` (one entry per runner and stat, first `from` to latest `to`, for the report), and a graduation gets
+ * its message and history line, as side tasks do. `after` finishes "After ..., nobody on the crew calls them the new kid".
+ * Mutates op, into and state.inbox.
+ */
+export function growAway(state, op, crew, stat, raw, trainer, into, after) {
+  const { events, graduated } = gainXp(op, crew, stat, raw, state.day, trainer);
+  for (const e of events) {
+    const had = into.find((r) => r.opId === e.opId && r.stat === e.stat);
+    if (had) had.to = e.to;
+    else into.push({ opId: e.opId, handle: e.handle, stat: e.stat, from: e.from, to: e.to });
+  }
+  if (graduated) noteGraduation(state, op, after);
+  return { events, graduated };
+}
+
+/** A rookie turned pro away from a main job (side task, trip, post): a history line and a message. Mutates op and state.inbox. */
+export function noteGraduation(state, op, after) {
+  op.history.push(`Day ${state.day}: graduated from rookie`);
+  state.inbox.unshift({ id: `graduate-${op.id}-${state.day}`, type: 'crew', day: state.day,
+    subject: `${op.handle} isn't a rookie any more`,
+    body: `After ${after}, nobody on the crew calls ${op.name} the new kid. A pro now, on a rookie's wage.`, blocking: false, read: false });
+}
+
+/** Rises as one line's list: "Mei stealth 11→12, Tam cool 9→10" (the side-task and job reports' wording). */
+export const risesText = (rises) => rises.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`).join(', ');
+
+/**
  * A pro with the stat and the miles becomes a veteran. Call after a job (core/mission.js finish),
  * once the job's growth has landed; never for freelancers. Mutates op; returns true if promoted.
  */
