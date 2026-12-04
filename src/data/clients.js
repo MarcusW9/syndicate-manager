@@ -78,7 +78,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: 'Morrow & Venn', // a marine claims surveyor for the firm; her trust is not the firm's
     desc: 'Marine claims surveyor for Morrow & Venn. Spoiled freight, damaged machinery and arguments over who was responsible when. She pays for evidence, not a preferred conclusion, and asks whether anyone was hurt before what the cargo was worth.',
-    jobs: ['salt_in_the_seals', 'before_the_inventory', 'still_afloat'],
+    jobs: ['salt_in_the_seals', 'before_the_inventory', 'still_afloat', 'ordinary_wear'],
   },
   {
     id: 'kwan',
@@ -111,5 +111,21 @@ export const CLIENTS = [
     affiliation: 'the Red Lanterns',
     desc: 'Red Lantern freight-yard steward. She can tell you which drivers already paid, but a job for her does not settle a debt with the Red Lanterns.',
     jobs: ['paid_at_the_gate'],
+  },
+  {
+    id: 'edith',
+    name: 'Edith Pryce',
+    district: 'heights',
+    affiliation: 'Morrow & Venn',
+    desc: 'Estates administrator at Venn House. Gives everyone a copy of what they sign and never treats a claim as proof of ownership.',
+    jobs: ['subject_to_inventory'],
+  },
+  {
+    id: 'mok',
+    name: 'Mok Wai-lun',
+    district: 'oldTown',
+    affiliation: 'Hoi-Sing Grid & Cable',
+    desc: 'Restoration coordinator who knows which streets flood first. Can get a fault taken seriously, but cannot promise anyone can afford the next bill.',
+    jobs: ['essential_load'],
   },
 ];
