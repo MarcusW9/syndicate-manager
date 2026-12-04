@@ -516,19 +516,24 @@ function planOrdersQuick(t) {
   return `<div class="qorders">${row('Call me in', CALL_IN, callIn, 'callin')}${callIn === 'every' ? '' : row('On their own', ORDERS, orders, 'orders')}</div>`;
 }
 
-/** On a heist job's plan: what this prep gives the finale, or what the finale has from its prep. */
+/** On a heist job's plan: what this prep gives the finale, or what the finale has from its prep, and a link to the
+ *  whole heist on its contact's page (2026-12-04: heists are ordinary jobs, with no Heists sub-tab). */
 function heistPlanLine(job) {
   const hz = heistFor(state, job.id);
   if (!hz) return '';
   const { def, h, step } = hz;
+  const all = `<button class="linkbtn" data-action="client-open" data-id="${esc(def.contact)}">The whole heist ›</button>`;
   if (step) {
     const again = h.steps[step.id].tries <= HEIST_RULES.retries;
-    return `<p class="openingline heistline small"><strong>Prep for ${esc(def.name)}:</strong> ${esc(asSentence(step.line))} Finish it, and the finale's plan shows “${esc(step.shows)}”. Walk away and ${again ? `${esc(clientById(def.contact)?.name ?? 'they')} finds another job for it, once` : 'it can be bought from a fixer, or done without'}.</p>`;
+    return `<div class="openingline heistline small"><p><strong>Prep for ${esc(def.name)}:</strong> ${esc(asSentence(step.line))} Finish it, and the finale's plan shows “${esc(step.shows)}”. Walk away and ${again ? `${esc(clientById(def.contact)?.name ?? 'they')} finds another job for it, once` : 'it can be bought from a fixer, or done without'}.</p>
+      ${all}
+    </div>`;
   }
   const done = heistEffects(def, h).lines.length;
   return `<div class="openingline heistline small">
       <p><strong>${esc(def.name)}, the finale:</strong> ${done} of ${def.prep.length} prepared. Finish it and the heist is done; walk away and it's over.</p>
       <ul class="heistline__fx">${def.prep.map((p) => { const ok = ['done', 'bought'].includes(h.steps[p.id]?.status); return `<li class="${ok ? 'is-on' : 'is-off'}"><span aria-hidden="true">${ok ? '✓' : '✗'}</span> ${esc(p.shows)}${ok ? '' : ' (not prepared)'}</li>`; }).join('')}</ul>
+      ${all}
     </div>`;
 }
 

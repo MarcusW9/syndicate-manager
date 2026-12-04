@@ -22,7 +22,7 @@ export const V = {
   outOpen: null, // the crew-out row opened in place (ui/outrows.js), by its key
   cityTab: 'map', // City's sub-tab: 'map' | 'districts' | 'tongs'
   loreTab: 'factions', // which Book section is showing (LORE_TABS)
-  jobsTab: 'board', // Jobs' sub-tab: 'board' | 'heists' | 'side'
+  jobsTab: 'board', // Jobs' sub-tab: 'board' | 'side' | 'expeditions' | 'clients'
   leadName: null, // a name opened in Crew › Leads (scouting, what it would take, Sign): a card id
   clientPage: null, // a client's page on Jobs › Clients: a client id
   cityMapDue: false, // scroll the map into view after drawing (a crew's district picked in the list)
