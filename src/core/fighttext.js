@@ -18,7 +18,9 @@ export const lineText = (key, slots = {}) => {
   // never "Ticket keeps Ticket steady" (2026-11-19).
   const self = slots.who != null && slots.who === slots.target && (FIGHT_TEXT[`${key}.self`] || FIGHT_TEXT_VARIANTS[`${key}.self`]) ? `${key}.self` : key;
   const text = wording(self, slots);
-  return text ? capital(fillText(text, slots)) : key;
+  // {ride}: what the crew boards on an extraction (b.ride, a job's `pickup`); the van unless the job says otherwise. Filled after the
+  // wording is picked, so the van's variant picks stay as they were.
+  return text ? capital(fillText(text, slots.ride == null ? { ...slots, ride: 'van' } : slots)) : key;
 };
 
 /** A key's wording: its one text, or, where the owner wrote variants, one picked by a stable hash of the key and slots (cosmetic, never the fight's rng). */

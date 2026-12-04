@@ -21,6 +21,8 @@ const { importSave } = await import('../src/save/save.js');
 // the first multi-map jobs from their own clients (Lau, Kwan) carry two extra crises a report, about twice a usual report,
 // and come up often; seeds 1-5 then 246k, 295k, 295k, 259k, 294k (average 278k; main before them 249k). The save is bounded
 // by REPORT_LOGS_KEPT full logs (core/report.js), not by how long the game runs, nor by how many jobs exist.
+// 2026-12-02 (owner): seeds 1-5 averaged 289.5k on main and 296.9k with the stat line's slice 5 (one seed ended its year with 20
+// reports in the inbox, not 13; no report grew), so REPORT_LOGS_KEPT went from 20 full logs to 15 and the budget stayed.
 const SAVE_BUDGET = 290_000;
 const SAVE_CEILING = 350_000;
 const SEEDS = [1, 2, 3, 4, 5];

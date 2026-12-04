@@ -196,7 +196,8 @@ export const FIGHT_JOBS = {
   second_hand_heart: 'holdExtract', borrowed_glory: 'holdExtract', exit_interview: 'holdExtract', cold_chain: 'holdExtract',
   paper_collection: 'holdExtract', clean_sheets: 'holdExtract', crate_return: 'holdExtract', kit_return: 'holdExtract', landing_hands: 'holdExtract',
   after_hours: 'holdExtract', rent_round: 'holdExtract', back_rent: 'holdExtract', an_old_account: 'holdExtract', the_current_copy: 'holdExtract',
-  last_sitting: 'holdExtract',
+  last_sitting: 'holdExtract', last_tether: 'holdExtract', as_shipped: 'holdHack', still_afloat: 'holdExtract',
+  first_across_the_line: 'holdExtract', double_entry: 'holdExtract', paid_at_the_gate: 'holdExtract',
   queue_duty: 'holdYard', shutter_watch: 'holdYard', fitting_room: 'holdYard', quiet_table: 'holdYard', race_night_door: 'holdYard',
   inspection_hours: 'holdYard', closing_stack: 'holdYard', closing_sweep: 'holdYard', stable_turnover: 'holdYard', clear_the_ramp: 'holdYard',
   eyes_on_the_seal: 'holdYard', access_window: 'holdYard', tack_ledger: 'holdYard', dry_shelf: 'holdYard', still_on_the_books: 'holdYard',
@@ -221,6 +222,13 @@ export const FIGHT_RECIPES = {
   still_clocked_in: { maxExtraEnemies: 1, waves: [{ round: 3, kind: 'secforce', count: 2 }] }, // the patrol the records terminal's access alert brings
   the_last_collection: { maxExtraEnemies: 1, waves: [{ round: 4, kind: 'hired', count: 2 }] }, // a second collection crew answers the call
   the_wrong_fare: { waves: [{ round: 2, count: 2, kind: 'secforce' }] }, // the vehicle checkpoint sends a response pair to the stopped taxi
+  last_tether: {
+    maxExtraEnemies: 0,
+    waves: [
+      { round: 3, count: 2, kind: 'drone' }, // opening the vault launches the Hei Lok's security drones
+      { round: 5, count: 2, kind: 'corp' }, // the reactor-deck guards come up the stairs
+    ],
+  },
   // The Heights extracts (owner, 2026-11-20; docs/sims/heights-extracts-2026-11-20.md): corp backup calls left runners behind far past the
   // ~15% target on steady. One backup group at most on the two threat 3-4 jobs, none on penthouse (threat 5).
   the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 }, penthouse: { maxExtraEnemies: 0 },

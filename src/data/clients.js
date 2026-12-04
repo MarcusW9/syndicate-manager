@@ -42,7 +42,7 @@ export const CLIENTS = [
     district: 'nightMarket',
     affiliation: null,
     desc: 'Lends money to half the Night Market from a sari shop. Generous until you\'re late.',
-    jobs: ['ledger', 'chrome', 'casino', 'kidnap', 'courier', 'paid_in_full', 'house_advantage', 'fitting_room', 'quiet_table', 'kit_return', 'the_last_collection'],
+    jobs: ['ledger', 'chrome', 'casino', 'kidnap', 'courier', 'paid_in_full', 'house_advantage', 'fitting_room', 'quiet_table', 'kit_return', 'the_last_collection', 'last_tether'],
   },
   {
     id: 'okonkwo',
@@ -50,7 +50,7 @@ export const CLIENTS = [
     district: 'amberReach',
     affiliation: 'Aether-Harbour Logistics, off the books',
     desc: 'Broker for Aether-Harbour Logistics\' off-books arm, the part that officially doesn\'t exist. Pays the best and trusts nobody.',
-    jobs: ['data_scrub', 'data_pull', 'penthouse', 'warehouse', 'last_ticket', 'exit_interview', 'quiet_hours', 'clear_the_ramp', 'eyes_on_the_seal', 'count_against_paper'],
+    jobs: ['data_scrub', 'data_pull', 'penthouse', 'warehouse', 'last_ticket', 'exit_interview', 'quiet_hours', 'clear_the_ramp', 'eyes_on_the_seal', 'count_against_paper', 'as_shipped'],
   },
   // Promoted from the street cast (owner, 2026-11-07): smaller clients with modest work of their own,
   // and the clients who ask the Night Market's and Glass Heights' opening favours (data/halls.js).
@@ -78,7 +78,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: 'Morrow & Venn', // a marine claims surveyor for the firm; her trust is not the firm's
     desc: 'Marine claims surveyor for Morrow & Venn. Spoiled freight, damaged machinery and arguments over who was responsible when. She pays for evidence, not a preferred conclusion, and asks whether anyone was hurt before what the cargo was worth.',
-    jobs: ['salt_in_the_seals', 'before_the_inventory'],
+    jobs: ['salt_in_the_seals', 'before_the_inventory', 'still_afloat'],
   },
   {
     id: 'kwan',
@@ -87,5 +87,29 @@ export const CLIENTS = [
     affiliation: 'Aether-Harbour Logistics', // subcontractor accounts, the ordinary freight side; not Ruth Okonkwo's arm
     desc: 'Subcontractor-accounts clerk at Aether-Harbour Logistics, between the company and the small firms that keep its freight moving. Stopped payments, missing delivery records, hauliers who want to be paid. Carries a cheap calculator despite three company devices.',
     jobs: ['signed_for_the_shift', 'loading_slot'],
+  },
+  {
+    id: 'yip',
+    name: 'Yip Ka-chun',
+    district: 'basin',
+    affiliation: 'the Lantern Bay Racing Association',
+    desc: 'Racing Integrity investigator at Lantern Course. Wants the original evidence, not a version that makes his case easier. Takes a stable hand as seriously as an owner.',
+    jobs: ['first_across_the_line'],
+  },
+  {
+    id: 'tang',
+    name: 'Tang Wai-chiu',
+    district: 'nightMarket',
+    affiliation: 'the Silver Fan Circle',
+    desc: 'Silver Fan collector at the third-floor mahjong parlour. Keeps a folding stool and has been covering some of his own collections out of pocket.',
+    jobs: ['double_entry'],
+  },
+  {
+    id: 'lui',
+    name: 'Lui Shuk-ping',
+    district: 'docks',
+    affiliation: 'the Red Lanterns',
+    desc: 'Red Lantern freight-yard steward. She can tell you which drivers already paid, but a job for her does not settle a debt with the Red Lanterns.',
+    jobs: ['paid_at_the_gate'],
   },
 ];

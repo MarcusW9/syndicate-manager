@@ -25,6 +25,16 @@ export const LEAD = {
   // went clean; points of Judgement for a hard call taken that held. A point costs (stat + 4) x 4.25 (core/development.js pointCost), so
   // someone who leads every week (about 2 points a job, 50 jobs) gains about +1-2 a season at Leadership 10, more while it is low.
   growth: { led: 1, home: 0.5, clean: 0.5, call: 2 },
+  // Born leaders and stepping up (owner, 2026-12-02: "some base guys who start with a bit better leadership, and leadership might be randomly
+  // boosted after certain missions where they've led"). Leadership grew too slowly to reach 10 from the record alone (the most-led careful
+  // runner was at 8 after 161 jobs led: docs/sims/blind-stats-2026-12-02.md). `born`: a recruit is a born leader at `chance` (and the six
+  // founder candidates always hold one): Leadership `min` + up to `spread` - 1, the ceiling at least `room` above it (core/recruits.js
+  // bornLeader). `stepUp`: after a job they led with everyone home, the inside leader gains a whole point of Leadership at `chance`, or `hard` on
+  // a job of threat `hardThreat` or more or when a hard call they took held (core/mission.js finish; a hash, so no other roll moves); it can
+  // lift their ceiling by one.
+  born: { chance: 1 / 6, min: 8, spread: 4, room: 3 },
+  // The chance is scaled by (20 - Leadership) / 10, at most 1.5: easier low, rare near the top (core/mission.js finish).
+  stepUp: { chance: 0.03, hard: 0.06, hardThreat: 4 }, // 0.15 / 0.3 at first: leaders hit 20 in two seasons (they lead 70-160 jobs a season)
   // Ageing: Leadership and Judgement lose a point at this share of the usual decline chance (core/development.js ageCrew).
   ageShare: 0.25,
 };

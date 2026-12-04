@@ -1,5 +1,6 @@
 // Creating a new game. Pure logic: no DOM, no storage.
 
+import { emptyBackroom } from './seats.js';
 import { homeHall, syncHalls } from './halls.js';
 import { weekStartOf } from './week.js';
 import { STARTING_RANK } from '../data/tong.js';
@@ -19,7 +20,7 @@ import { seedRivals } from './rivals.js';
 import { cleanTongName, tongNameProblem } from './tongname.js';
 import { startCashDay } from './money.js';
 
-export const SAVE_VERSION = 98;
+export const SAVE_VERSION = 102;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -85,6 +86,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     ],
     memorial: [],
     hall: [], // the Hall of Legends: runners who retired with a name (core/retirement.js, save v55)
+    backroom: emptyBackroom(), // the back room's seats (core/backroom.js, core/seats.js; save v99)
     jobs: [],
     jobSeq: 0,
     rngCounter: 0,

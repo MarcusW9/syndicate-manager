@@ -23,6 +23,9 @@ import { sendOff } from '../../src/core/autorun.js';
 import { pickLeaders } from '../../src/core/lead.js';
 import { makeRng, hash } from '../../src/core/rng.js';
 import { GEAR } from '../../src/data/gear.js';
+import { carried, firstFit } from '../../src/core/gear.js';
+import { openSeats, canOfferSeat, takeSeat } from '../../src/core/backroom.js';
+import { seatPower, seatedOps } from '../../src/core/seats.js';
 import { sideTaskById } from '../../src/core/sidetasks.js';
 import { autoFounders, playMission, carefulPolicy } from '../../tests/play.js';
 
@@ -63,6 +66,13 @@ export function rollsOf(events) {
   events.forEach((e, i) => {
     if (e.kind === 'battle') {
       for (const l of e.lines ?? []) {
+        // Judgement in a fight (2026-12-02): a shot that would have missed, read in time and turned on another enemy; it swung when the new
+        // shot landed (the next attack line). Only the re-aims that fired are seen: one that was not read leaves no line.
+        if (l.reaim) {
+          const next = (e.lines ?? []).slice(e.lines.indexOf(l) + 1).find((q) => q.rule === 'attack' && q.actor?.id === l.actor?.id && q.die != null);
+          out.push({ stat: 'judgement', op: l.actor?.id, p: l.reaim.chance, success: true, swung: !!next?.success, costly: false, where: 'fight' });
+          continue;
+        }
         const stat = fightStatOf(l);
         if (!stat || l.die == null || !STATS.includes(stat)) continue; // the hall's turret has no runner behind it; enemy shots no roll
         if (l.kind === 'guard' && l.stat) { // engine 1: the guard's roll, turned round
@@ -195,7 +205,7 @@ export function makeCounter() {
 // --- policies ------------------------------------------------------------------------------
 
 /** The planner's picks for a job (Joss's picks), as startMission's options. */
-function picks(s, job, approach, { alwaysWheels = false } = {}) {
+function picks(s, job, approach, { alwaysWheels = false, rifleWatch = false } = {}) {
   const v = jobView(s, job);
   const tpl = { ...v.tpl, threat: v.threat };
   const free = s.crew.filter((op) => availability(s, op).ok);
@@ -205,6 +215,11 @@ function picks(s, job, approach, { alwaysWheels = false } = {}) {
     const used = new Set([...p.crew, p.overwatch].filter(Boolean));
     const driver = free.filter((o) => !used.has(o.id)).sort((a, b) => effectiveStat(b, 'piloting', { approach }).value - effectiveStat(a, 'piloting', { approach }).value)[0];
     wheels = driver?.id ?? null;
+  }
+  if (rifleWatch && !p.overwatch) {
+    const used = new Set([...p.crew, wheels].filter(Boolean));
+    const ow = free.find((o) => !used.has(o.id) && carried(o).some((i) => i.type === 'rifle'));
+    if (ow) { p.overwatch = ow.id; p.kit = 'rifle'; }
   }
   const standby = p.standby && p.standby !== wheels ? p.standby : null;
   // The leaders (slice 3): Joss names the best inside, and the chair if overwatch carries a cyberdeck (core/lead.js pickLeaders).
@@ -222,16 +237,52 @@ export const POLICIES = {
   mixed: { name: 'Mixed approaches at random', approach: (pick) => APPROACH_IDS[Math.floor(pick() * APPROACH_IDS.length)] },
   tong: { name: 'Tong play, every crew out (sim-tong)', tong: true },
   wheels: { name: 'Careful stealth, always a Wheels', approach: () => 'stealth', alwaysWheels: true },
+  // 2026-12-02, the measures the verdicts could not take (docs/sims/stat-line-verdicts-2026-12-02.md): each is the careful player and one more
+  // habit. elders: seats its old hands at the Elders' Table (core/backroom.js) on Sundays, keeping four on the crew. leads: plays every job on
+  // "call me when it looks risky", so the inside leader takes the hard calls (core/autorun.js leadTakes). charges: the best Demolitions on the
+  // crew carries breaching charges (everyone, so a carrier is always inside). rifle: the best Marksmanship carries a rifle and goes on
+// overwatch whenever Joss's picks leave it empty and they are free.
+  elders: { name: 'Careful, seats its old hands', approach: () => 'stealth', seats: true },
+  leads: { name: 'Careful, leaders take the risky calls', approach: () => 'stealth', leads: true },
+  charges: { name: 'Careful, everyone carries breaching charges', approach: () => 'stealth', kit: { type: 'charges', stat: 'demolitions', everyone: true } },
+  rifle: { name: 'Careful, a rifle on overwatch', approach: () => 'stealth', kit: { type: 'rifle', stat: 'marksmanship' }, rifleWatch: true },
 };
 
+/** The policy's kit (charges or a rifle): bought for the best at its stat when nobody on the crew carries one. Mutates. */
+function keepKit(s, { type, stat, everyone = false }) {
+  if (everyone) { for (const o of s.crew) if (!o.freelance && !carried(o).some((i) => i.type === type)) giveKit(s, o, type); return; }
+  if (s.crew.some((o) => carried(o).some((i) => i.type === type))) return;
+  const op = [...s.crew].filter((o) => !o.freelance && availability(s, o).ok).sort((a, b) => (b.stats[stat] ?? 0) - (a.stats[stat] ?? 0))[0];
+  if (op) giveKit(s, op, type);
+}
+function giveKit(s, op, type) {
+  const price = GEAR[type].price;
+  if (s.cash < price * 3) return;
+  const item = { uid: `sim-${type}-${op.id}-${s.day}`, type, tier: 'standard' };
+  const at = firstFit(op, item);
+  if (!at) return;
+  op.gear.bag = [...(op.gear.bag ?? []), { item, at }];
+  s.cash -= price;
+}
+
+/** Sundays: seat old hands in the open seats, the best fit first, while four stay on the crew. Returns the new state. */
+function seatOldHands(s) {
+  for (const seat of openSeats(s)) {
+    if (s.crew.filter((o) => !o.freelance).length <= 4) break;
+    const op = s.crew.filter((o) => canOfferSeat(s, o).ok).sort((a, b) => seatPower(b, seat) - seatPower(a, seat))[0];
+    if (op) s = takeSeat(s, op.id, seat);
+  }
+  return s;
+}
+
 /** +3 to one stat for everyone on the roster, once each, on the day they're first seen (capped at 20). */
-function booster(stat) {
+function booster(stat, by = 3) {
   const done = new Set();
   return (s) => {
     for (const op of s.crew) {
       if (done.has(op.id)) continue;
       done.add(op.id);
-      op.stats[stat] = Math.min(MAX_STAT, op.stats[stat] + 3);
+      op.stats[stat] = Math.min(MAX_STAT, op.stats[stat] + by);
     }
   };
 }
@@ -242,15 +293,18 @@ function booster(stat) {
  * approach; tong is scripts/sim-tong.mjs's player. count: false plays without the counter (the test).
  * Returns { cash, deaths, run } at the end (deaths: names on the wall).
  */
-export function playSeason({ seed, weeks = 52, policy = 'careful', boost = null, count = true }) {
+export function playSeason({ seed, weeks = 52, policy = 'careful', boost = null, boostBy = 3, count = true, setup = null }) {
   const pol = POLICIES[policy];
   const counter = count ? makeCounter() : { run: null, see: () => {}, note: () => {} };
-  const lift = boost ? booster(boost) : () => {};
+  const lift = boost ? booster(boost, boostBy) : () => {};
   const choose = makeRng(hash('stat-usage', seed)); // the mixed policy's own dice: never the game's
   let s = createNewGame({ seed, startCrew: pol.tong ? 'pick' : 'fresh' });
   if (s.founding) s = autoFounders(s);
+  if (setup) s = setup(s) ?? s; // a probe's starting change (a seat filled, say); never from sim-stats
   for (let day = 0; day < weeks * 7; day++) {
     lift(s);
+    if (pol.kit) keepKit(s, pol.kit);
+    if (pol.seats && calendar(s.day).weekday === 'Sun') s = seatOldHands(s);
     if (calendar(s.day).weekday !== 'Sun') {
       if (pol.tong) {
         const offers = [...s.jobs].sort((a, b) => jobView(s, b).pay - jobView(s, a).pay);
@@ -269,11 +323,11 @@ export function playSeason({ seed, weeks = 52, policy = 'careful', boost = null,
         if (job) {
           const approach = pol.approach(choose);
           const { crew, opts } = picks(s, job, approach, pol);
-          let next = M.startMission(s, job.id, crew, approach, opts);
+          let next = M.startMission(s, job.id, crew, approach, pol.leads ? { ...opts, callIn: 'risky' } : opts);
           if (next === s) next = M.startMission(s, job.id, crew, approach); // the picks didn't fit: just the team
           if (next !== s) {
             counter.note(next.activeMission);
-            const r = playMission(next, carefulPolicy);
+            const r = playMission(next, pol.leads ? { ...carefulPolicy, leads: true } : carefulPolicy);
             s = M.closeMission(r.state);
             counter.see(s);
           }
@@ -288,12 +342,13 @@ export function playSeason({ seed, weeks = 52, policy = 'careful', boost = null,
       if (s.crew.length >= (s.rosterCap ?? STARTING_ROSTER_CAP) && x && s.cash > x.cost + (wages + s.rent) * 3) s = expandSafehouse(s);
     } else {
       const lead = [...(s.recruits ?? [])].filter((r) => canHire(s, r).ok).sort((a, b) => b.stats[primaryStat(b)] - a.stats[primaryStat(a)])[0];
-      if (lead && s.crew.length < 5 && s.cash - lead.wage * 5 > 10000) s = hire(s, lead.id);
+      if (lead && s.crew.length < 5 && s.cash - lead.wage * 5 > 10000) s = hire(s, lead.id); // (the elders policy refills the crew this way too)
     }
     s = advanceDay(s);
     counter.see(s);
   }
   const raids = s.raids ?? [];
+  if (counter.run) counter.run.seated = seatedOps(s).map((o) => o.seat); // the Elders' Table at the end (the elders policy)
   if (counter.run) counter.run.raids = { all: raids.length, followed: raids.filter((r) => r.followed).length, bad: raids.filter((r) => r.followed === 'bad').length };
-  return { cash: s.cash, deaths: s.memorial.length, run: counter.run };
+  return { cash: s.cash, deaths: s.memorial.length, run: counter.run, state: s }; // state: for probes (sim-stats posts only the rest)
 }

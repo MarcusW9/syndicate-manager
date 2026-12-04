@@ -16,6 +16,7 @@
 // state.raids (save v40): [{ id, district, by, warnedDay, day, answer, outcome, done }]. answer:
 // null, 'paid' (before the day), 'hold', 'withdraw', 'pay'. hall.shutUntil: the day it opens again.
 
+import { fixerPrice } from './seats.js';
 import { takenFor } from './loot.js';
 import { RAID, RAID_POLICE, raidTemplate } from '../data/raids.js';
 import { HALL_BUILD, PIECES, ROOM_EFFECT, TURRET } from '../data/hallBuild.js';
@@ -83,7 +84,7 @@ export const lyingLow = (state, op) => !op.freelance && hallShut(state, op.hall 
  */
 export function raidPrice(state, raid, { late = false } = {}) {
   if (isGangRaid(raid)) return round50((GRUDGE.tribute.base + GRUDGE.tribute.perGrudge * grudgeOf(state, raid.by)) * (late ? GRUDGE.lateTribute : 1));
-  const p = RAID.bribe.base + RAID.bribe.perHeat * heatIn(state, raid.district);
+  const p = fixerPrice(state, RAID.bribe.base + RAID.bribe.perHeat * heatIn(state, raid.district)); // the back room's Fixer
   return round50(p * (late ? RAID.lateBribe : 1));
 }
 

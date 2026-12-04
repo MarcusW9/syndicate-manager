@@ -27,6 +27,7 @@ import { overwatchOf } from './battle.js';
 import { fightLeadOf } from './lead.js';
 import { FIGHT, FIGHT_JOBS } from '../data/fights.js';
 import { DILEMMAS } from '../data/dilemmas.js';
+import { ZONES } from '../data/incidents.js';
 import { lineText, nameList, chanceWord } from './fighttext.js';
 import * as Fight from './fight.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
@@ -56,7 +57,7 @@ export function stageOf(b, actions = null) {
   const act = new Map((actions ?? []).map((a) => [a.opId, { kind: a.action, target: a.target ?? null }]));
   const trim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== false));
   const units = {};
-  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, act: act.get(r.id), look: r.look }); }
+  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, act: act.get(r.id), look: r.look, blow: r.blow }); }
   for (const e of b.enemies) { const u = lay.units[enemyUnit(e.n)]; units[enemyUnit(e.n)] = trim({ side: 'enemy', n: e.n, kind: e.kind, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, entrance: u.entrance }); }
   const p = lay.points;
   return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, units };
@@ -87,7 +88,7 @@ export const feedLine = (l) => ({
   kind: CUE[l.kind] ?? 'note', rule: l.kind, key: l.key ?? null, slots: l.slots ?? {}, text: l.text, actor: l.actor ? { id: l.actor, handle: l.actor } : null, guard: l.enemy ?? null, targetId: l.targetId ?? (typeof l.target === 'string' ? l.target : null),
   ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.at ? { at: l.at } : {}),
   success: l.success ?? null, damage: Fight.hpUnits(l.damage ?? 0), heal: Fight.hpUnits(l.heal ?? 0), ...(l.damage > 0 ? { hpDamage: l.damage } : {}), ...(l.heal > 0 ? { hpHeal: l.heal } : {}), ...(l.left != null ? { hpLeft: Math.max(0, l.left) } : {}), ...(l.strong ? { strong: true } : {}), kit: l.kit ?? null, dropped: !!l.dropped, ...(l.left != null && l.max ? { left: Fight.hpUnits(l.left), max: Fight.hpUnits(l.max) } : {}), ...(l.roll ? { die: l.roll.die, need: l.roll.need, value: l.roll.value } : {}),
-  ...(l.order ? { order: l.order, from: l.from } : {}),
+  ...(l.order ? { order: l.order, from: l.from } : {}), ...(l.reaim ? { reaim: l.reaim } : {}),
 });
 
 const names = (b, ids) => nameList(ids.map((id) => b.runners.find((r) => r.id === id)?.handle ?? id));
@@ -112,17 +113,18 @@ export const fightLead = (state, am, able) => fightLeadOf(am.leaders?.inside ? o
 
 /** An unsaved danger incident on one of the five jobs turns into an engine-2 fight (core/runbattle.js startBattle hands it here). */
 export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush = false } = {}) {
-  // The van is the way out, not a random encounter: it only plays when this fight is the run's last (nothing but the
-  // walk out is queued after it). A fight earlier in the run is a rout like the yard's: put them down, then carry on.
+  // The pickup is the way out: the authored finale, or a fight with nothing but the walk out queued afterwards.
+  // A fight earlier in the run is a rout like the yard's: put them down, then carry on.
   const later = am.queue.slice(am.step + 1).some((q) => q.type !== 'zone' || q.zone !== 'out');
-  const wayOut = fightTypeOf(am.templateId) === 'holdExtract' && !later;
+  const wayOut = fightTypeOf(am.templateId) === 'holdExtract' && (id === 'finaleFight' || !later);
   const type = fightTypeOf(am.templateId) === 'holdExtract' && !wayOut ? 'holdYard' : fightTypeOf(am.templateId);
   const wheels = driver(state, am);
   const sb = type === 'holdExtract' ? standbyReady(state, am) : null; // standby rides with the van
   const ow = overwatchOf(overwatchOp(state, am), am.overwatch, zone);
   const rng = nextRng(state);
   const b = Fight.buildFight({
-    type, diff: Fight.fightDiff(diff), threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null, job: tpl.id, crew: able, approach: am.approach,
+    type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
+    job: tpl.finaleFight && id !== 'finaleFight' ? null : tpl.id, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
@@ -135,7 +137,11 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   am.battle = b;
   am.fought = true;
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;
-  const text = `It's a fight: ${b.enemies.length} against ${b.runners.map((r) => r.handle).join(', ')}.${ambush ? ' You have the jump on them: they get no shot in round one.' : ''} ${type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.` : type === 'holdYard' ? 'Put them down or break them: more keep coming.' : 'The way out: this is the last stand before the van. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.'}`;
+  const objective = id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
+    : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`
+    : type === 'holdYard' ? 'Put them down or break them: more keep coming.'
+    : `The way out: this is the last stand before the ${b.ride ?? 'van'}. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`;
+  const text = `It's a fight: ${b.enemies.length} against ${b.runners.map((r) => r.handle).join(', ')}.${ambush ? ' You have the jump on them: they get no shot in round one.' : ''} ${objective}`;
   record(am, { kind: 'battle', phase: 'start', from: id, zone, text, report: text, ...fightSnapshot(b), stage: stageOf(b) });
   am.log.push({ kind: 'bad', text });
   am.report = [...(am.report ?? []), text];
@@ -338,7 +344,7 @@ export function pullBackFight(prev) {
 function slotsFor(b, due) {
   const prot = b.runners.find((r) => r.id === b.goal.protect);
   const techOut = due.id === 'pullOutPoint' && b.type === 'holdHack' && due.subjects.includes(b.goal.protect);
-  return { protected: prot?.handle ?? '', outside: names(b, due.subjects), n: due.subjects.length, who: names(b, due.subjects), level: b.risk.level, techNote: techOut ? lineText('dilemma.pullOutPoint.techNote') : '' };
+  return { protected: prot?.handle ?? '', outside: names(b, due.subjects), n: due.subjects.length, who: names(b, due.subjects), level: b.risk.level, ...(b.ride ? { ride: b.ride } : {}), techNote: techOut ? lineText('dilemma.pullOutPoint.techNote') : '' };
 }
 
 /** The choices of a dilemma call-in: its authored options (placeholder wording), then Pull back, which every call-in offers. */

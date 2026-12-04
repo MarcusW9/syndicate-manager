@@ -152,7 +152,7 @@ export const NOT_FOR_SALE = {
           failure: 'A lookout spots the movement and calls the crew\'s position across the yard.',
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} led the crew behind the feed store.', failure: 'A lookout called out the crew\'s position. Heat +1.' } },
-        { id: 'blow_gate', label: '{op} blows the yard gate off its hinges', kind: 'push', stat: 'demolitions', difficulty: 14,
+        { id: 'blow_gate', label: '{op} blows the yard gate off its hinges', kind: 'push', stat: 'demolitions', difficulty: 12,
           success: 'The gate drops flat. The buyer\'s men decide the rails are somebody else\'s problem.',
           failure: 'The charge bends the gate but it holds, and the bang brings the whole yard round.',
           failureInjury: 'none', failureCost: { heat: 1, payCut: 0.2 },

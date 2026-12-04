@@ -1,5 +1,8 @@
 // Every tap in the game: onClick finds the [data-action] under the tap and switches on it.
 // The one place UI state (V) and the game state change in answer to the player.
+import { takeSeat, oneLastJob, letSeatGo } from '../core/backroom.js';
+import { SEATS } from '../data/backroom.js';
+import { NAMES } from '../config/names.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition } from '../core/expeditions.js';
 import { EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
@@ -129,6 +132,7 @@ export function onClick(e) {
       const msg = state.inbox.find((m) => m.id === id);
       // A hands-off report you haven't read plays out once: you didn't watch that job.
       if (msg?.type === 'report' && !msg.read && msg.timeline?.orders) V.playReportId = id;
+      if (msg?.type === 'report' && !msg.read) V.lootRevealId = id;
       if (msg && !msg.read) return setState(markRead(state, id));
       break;
     }
@@ -141,6 +145,7 @@ export function onClick(e) {
       V.reportPage = 0;
       V.scrollDue = null;
       if (m.type === 'report' && !m.read && m.timeline?.orders) V.playReportId = m.id;
+      if (m.type === 'report' && !m.read) V.lootRevealId = m.id;
       if (!m.read) return setState(markRead(state, m.id));
       break;
     }
@@ -191,6 +196,7 @@ export function onClick(e) {
     // Gear (ui/gear.js, core/gear.js): the armoury, and a runner's slots.
     // The Armoury is a sub-tab of Tong; the squad board's link to it keeps the plan (Back returns to it).
     case 'open-armoury': remember(action, id); goHome('armoury'); if (t.dataset.tab) V.armouryTab = t.dataset.tab; V.hallPage = null; V.buildView = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; break;
+    case 'spoils-open': remember(action, id); goHome('armoury'); V.armouryTab = 'stash'; V.hallPage = null; V.buildView = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.stashOpen = id; return setState(markSeen(state, [id])); // the report's loot, tapped: its stash sheet (2026-12-03)
     case 'tong-tab': V.tongTab = id; break;
     case 'crew-tab': V.crewTab = id; break;
     case 'crew-filter': V.crewFilter = id; V.crewFilterOpen = false; V.focusNext = { action: 'crew-filter-open' }; break;
@@ -323,6 +329,10 @@ export function onClick(e) {
       V.buildView = { ...V.buildView, picked: null };
       return setState(removePiece(state, V.buildView.district, id));
     }
+    // The Elders' Table (core/backroom.js; Tong's third sub-tab).
+    case 'seat-take': { const [opId, seat] = id.split('|'); const op = state.crew.find((o) => o.id === opId); if (op && confirm(`Give ${op.handle} a seat at the ${NAMES.backOffice} as ${SEATS[seat].name}? They stop taking jobs, hand their gear to the stash and draw a quarter of their wage. They can come out for one last job.`)) return setState(takeSeat(state, opId, seat)); break; }
+    case 'seat-last-job': { const op = state.backroom?.seats?.[id]; if (op && confirm(`Bring ${op.handle} back for one last job? The ${SEATS[id].name}'s seat waits for them, and does nothing until they are back.`)) return setState(oneLastJob(state, id)); break; }
+    case 'seat-let-go': { const op = state.backroom?.seats?.[id]; if (op && confirm(`Let ${op.handle} go? They leave the tong for good.`)) return setState(letSeatGo(state, id)); break; }
     case 'buy-hall': { // buying a hall outright (core/halls.js)
       const price = buyPrice(state, id);
       if (price != null && confirm(`Buy the ${cityName(id)} hall for ${money(price)}? No more rent on it, and expanding it adds none.`)) return setState(buyHall(state, id));

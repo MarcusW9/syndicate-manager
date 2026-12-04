@@ -13,8 +13,7 @@
 import { ROLE_PROFILES } from '../data/recruitPools.js';
 import { NAMES } from '../config/names.js';
 import { emptyLoadout } from './gear.js';
-import { statLabel } from '../data/stats.js';
-import { LEAD } from '../data/leadership.js';
+import { statLabel, STAT_INFO, STAT_LINE, AGEING } from '../data/stats.js';
 
 // Endurance (save v61; battle rework spec section 10a) is the eighth stat: generated, grown and aged
 // like the others, but nothing rolls it yet. It sets a runner's pips in the new fights (core/fight.js).
@@ -26,8 +25,8 @@ export const ROLL_STATS = STATS.filter((s) => s !== 'endurance');
  * age like the eight above, in no group order yet. Kept apart from STATS so recruit rolls, focus and wages (which read STATS) don't move.
  */
 export const FIGHT_GROWN = ['closeCombat', 'strength', 'agility', 'speed'];
-/** Leadership and Judgement (slice 3, 2026-12-01): grown from the record (core/mission.js finish, data/leadership.js LEAD.growth), and they age at
- * LEAD.ageShare of the usual chance (owner, 2026-11-11: little decline with age). */
+/** Leadership and Judgement (slice 3, 2026-12-01): grown from the record (core/mission.js finish, data/leadership.js LEAD.growth); with
+ * no decline at all since ageing by group (Mental and Support keep growing; data/stats.js AGEING). */
 export const LEADER_GROWN = ['leadership', 'judgement'];
 /**
  * The job's stats (the stat line's slice 4, 2026-12-01): Demolitions, Awareness and Teamwork grow from the job's rolls (a breach, a twist
@@ -292,17 +291,18 @@ export function toggleFocus(state, opId, stat) {
 }
 
 /**
- * Grow one stat from raw points right now (age and mentoring applied).
- * Mutates op; returns { events: [{ opId, handle, stat, from, to, wall }], graduated }.
+ * Grow one stat from raw points right now (age and mentoring applied). `trainer`: the back room's Trainer (core/seats.js trainerRate), on the
+ * points that land in a focus stat. Mutates op; returns { events: [{ opId, handle, stat, from, to, wall }], graduated }.
  * wall: this rise reached their ceiling in their main stat (growth slows from here).
  */
-export function gainXp(op, crew, stat, raw, day) {
+export function gainXp(op, crew, stat, raw, day, trainer = 1) {
   prepareOperative(op);
   const rate = ageRate(op.age) * (mentorsOf(op, crew).length ? MENTOR_RATE : 1);
   const events = [];
+  const focus = focusOf(op);
   for (const [s, points] of focusSplit(op, stat, raw * rate)) {
     const from = op.stats[s];
-    if (!growStat(op, s, points)) continue;
+    if (!growStat(op, s, focus.includes(s) ? points * trainer : points)) continue;
     logChange(op, s, from, op.stats[s], day);
     const ceiling = op.potential?.[s] ?? 0;
     const wall = s === primaryStat(op) && from < ceiling && op.stats[s] >= ceiling;
@@ -359,13 +359,23 @@ export function changesSince(op, sinceDay) {
 
 // --- seasons: birthdays and decline ------------------------------------------
 
-/** Chance per stat of losing a point at the season turn. Starts past 40. */
+/** Chance per stat of losing a point at the season turn. Starts past 40 (the old rule: still the default for a stat with no group's age). */
 export const declineChance = (age) => (age > 40 ? Math.min(0.5, (age - 40) * 0.1) : 0);
+/** A stat's chance of losing a point at this age (ageing by group, data/stats.js AGEING): 0 for Mental and Support, which never fade. */
+export function fadeChance(stat, age) {
+  if (AGEING.grows.includes(STAT_INFO[stat]?.group)) return 0;
+  const from = AGEING.fadeFrom[stat];
+  if (from == null) return declineChance(age);
+  return age > from ? Math.min(AGEING.cap, (age - from) * AGEING.perYear) : 0;
+}
+/** A Mental or Support stat's chance of gaining a point at this age (0 before AGEING.growFrom and for every other group). */
+export const wiseChance = (stat, age) => (AGEING.grows.includes(STAT_INFO[stat]?.group) && age >= AGEING.growFrom ? AGEING.growChance : 0);
 
 /**
- * New season: everyone ages a year; anyone past 40 may lose points. The growth
- * log starts fresh for the new season (declines are its first entries).
- * Mutates; returns report lines.
+ * New season: everyone ages a year, by group (the stat line's slice 5, data/stats.js AGEING): the body fades first (Speed and Agility, then
+ * Strength, then Endurance and Stealth), weapons and tech hold till the mid-forties, and the head keeps growing (Mental and Support may gain a
+ * point from 30, up to the ceiling). The growth log starts fresh for the new season (the turn's changes are its first entries). A draw only
+ * where there is a chance, in the runner page's order. Mutates; returns report lines.
  */
 export function ageCrew(crew, rng, day = 0) {
   const lines = [];
@@ -373,33 +383,25 @@ export function ageCrew(crew, rng, day = 0) {
     prepareOperative(op);
     op.growthLog = op.growthLog.filter((e) => e.day >= day);
     op.age += 1;
-    const chance = declineChance(op.age);
-    const lost = [];
-    for (const s of [...STATS, ...FIGHT_GROWN.filter((k) => op.stats[k] != null)]) { // the fight stats after the old eight, so their draws come last
-      if (chance && op.stats[s] > 1 && rng() < chance) {
+    const lost = []; const gained = [];
+    for (const s of STAT_LINE.filter((k) => op.stats[k] != null)) {
+      const fade = fadeChance(s, op.age);
+      if (fade && op.stats[s] > 1 && rng() < fade) {
         op.stats[s] -= 1;
         op.potential[s] = Math.min(op.potential[s] ?? op.stats[s], op.stats[s]);
         logChange(op, s, op.stats[s] + 1, op.stats[s], day);
         lost.push(s);
+        continue;
       }
-    }
-    for (const s of LEADER_GROWN.filter((k) => op.stats[k] != null)) { // after the others, so their draws come last
-      if (chance && op.stats[s] > 1 && rng() < chance * LEAD.ageShare) {
-        op.stats[s] -= 1;
-        op.potential[s] = Math.min(op.potential[s] ?? op.stats[s], op.stats[s]);
-        logChange(op, s, op.stats[s] + 1, op.stats[s], day);
-        lost.push(s);
-      }
-    }
-    for (const s of JOB_GROWN.filter((k) => op.stats[k] != null)) { // slice 4's job stats, after the leaders', at the usual chance
-      if (chance && op.stats[s] > 1 && rng() < chance) {
-        op.stats[s] -= 1;
-        op.potential[s] = Math.min(op.potential[s] ?? op.stats[s], op.stats[s]);
-        logChange(op, s, op.stats[s] + 1, op.stats[s], day);
-        lost.push(s);
+      const wise = wiseChance(s, op.age);
+      if (wise && op.stats[s] < MAX_STAT && op.stats[s] < (op.potential[s] ?? op.stats[s]) && rng() < wise) {
+        op.stats[s] += 1;
+        logChange(op, s, op.stats[s] - 1, op.stats[s], day);
+        gained.push(s);
       }
     }
     if (lost.length) lines.push(`${op.handle} (${op.age}) has lost a step: ${lost.map((k) => statLabel(k).toLowerCase()).join(', ')} -1.`);
+    if (gained.length) lines.push(`${op.handle} (${op.age}) has grown wiser: ${gained.map((k) => statLabel(k).toLowerCase()).join(', ')} +1.`);
   }
   return lines;
 }

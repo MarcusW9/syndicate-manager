@@ -118,7 +118,7 @@ export const PENTHOUSE = {
           success: 'Three jade carvings from the shelves. Half the score, none of the risk.', failure: '', failureInjury: 'none',
           report: { success: 'The crew left the vault and took three jade carvings from the shelves. Pay -50%.' } },
         // Breaching charges (the stat line's slice 4): only a crew carrying them can take this; the bang puts the alarm up (data/jobStats.js CHARGES).
-        { id: 'blow', label: '{op} blows the vault door with a shaped charge', kind: 'push', stat: 'demolitions', difficulty: 14,
+        { id: 'blow', label: '{op} blows the vault door with a shaped charge', kind: 'push', stat: 'demolitions', difficulty: 12,
           success: 'A dull thump behind a sofa cushion. The door sags open, and the floor below will be asking questions.', failure: 'The charge scorches the door and the lock holds. The crew takes what is on the shelves.', failureInjury: 'none', failureCost: { payCut: 0.5 },
           report: { success: '{op} blew the vault door with a shaped charge, muffled behind a sofa cushion.', failure: '{op}\'s charge scorched the vault door but the lock held; the crew took only the jade on display. Pay -50%.' } },
         { id: 'abort', label: 'Abort: leave it all', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -10 },

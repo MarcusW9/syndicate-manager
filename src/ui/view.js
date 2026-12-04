@@ -30,12 +30,13 @@ export const V = {
   sidePlan: null, // { taskId, crew: [] } while planning a side task (Jobs tab)
   billsOpen: false, // Today's week: the bills cell opened to wages and rent (2026-11-30)
   reportPage: 0, // the report's people block: 0 The crew, 1 The numbers (2026-11-29)
+  lootRevealId: null, // a report opened for the first time: its loot drops in once (ui/gear.js spoilsCard, 2026-12-03)
   playReportId: null, // a hands-off report playing out on its first open (renderReportTimeline)
   openOperativeId: null,
   openRecruitId: null,
   tongNaming: null, // the draft while the Tong screen's name is being edited (null when it isn't)
   foundingTongName: '', // what's typed in the founder pick's name field
-  tongTab: 'halls', // Tong's sub-tab: 'halls' | 'armoury' (ui/gear.js draws the Armoury)
+  tongTab: 'halls', // Tong's sub-tab: 'halls' | 'armoury' (ui/gear.js draws the Armoury) | 'office' (the Elders' Table, ui/backoffice.js)
   crewFilter: 'all', // the roster's filter: 'all' | 'ready' | 'out'
   statDetail: false, // the runner page's Stats panel: false = the glance (layout B), true = every stat with its notes (2026-11-30)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)

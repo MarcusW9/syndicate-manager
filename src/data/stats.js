@@ -33,6 +33,19 @@ export const STAT_GROUPS = [
   { id: 'support', label: 'Support' },
 ];
 
+/**
+ * Ageing by group (the stat line's slice 5, 2026-12-02; drafts/PROPOSAL-stat-line.md section 8: "Physical: Speed and Agility decline first,
+ * then Strength, then Endurance. Weapons and Tech: hold. Mental and Support: keep growing."). First values, to be tuned. `fadeFrom`: the age
+ * after which a stat may lose a point at each season's turn, with the chance `perYear` a year past it (at most `cap`). Mental and Support
+ * never fade with age: from `growFrom` each may gain a point a season (`growChance`), up to the runner's ceiling, so a long career ends in
+ * the back room rather than on the street (core/development.js ageCrew).
+ */
+export const AGEING = {
+  fadeFrom: { speed: 32, agility: 32, strength: 36, endurance: 40, stealth: 40, combat: 44, closeCombat: 44, marksmanship: 44, demolitions: 44, tech: 44, piloting: 44 },
+  perYear: 0.1, cap: 0.5,
+  grows: ['mental', 'support'], growFrom: 30, growChance: 0.15,
+};
+
 /** Every stat in the order the runner page shows them. */
 export const STAT_LINE = Object.keys(STAT_INFO);
 

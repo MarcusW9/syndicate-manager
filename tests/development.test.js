@@ -7,7 +7,10 @@ import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import * as M from '../src/core/mission.js';
 import { generateRecruit, hire } from '../src/core/recruits.js';
-import { XP, ageRate, applyGrowth, mentoring, potentialRead, primaryStat, STATS, pointCost, WALL } from '../src/core/development.js';
+import { XP, ageRate, applyGrowth, mentoring, potentialRead, primaryStat, STATS, pointCost, WALL, fadeChance, wiseChance } from '../src/core/development.js';
+import { STAT_LINE, STAT_INFO, AGEING } from '../src/data/stats.js';
+import { fillStatLine } from '../src/core/statline.js';
+import { makeRng } from '../src/core/rng.js';
 import { developRookie, makeRookie } from './develop-sim.js';
 import { playMission, toCrisis, carefulPolicy } from './play.js';
 
@@ -146,20 +149,44 @@ test('rookies graduate to pro at 15 in their main stat', () => {
   assert.deepEqual(graduated.map((o) => o.id), ['rookie']);
 });
 
-test('a new season ages everyone; only those past 40 decline', () => {
+// Ageing by group (the stat line's slice 5, 2026-12-02; data/stats.js AGEING): was "only those past 40 decline".
+test('a new season ages everyone by group: nobody under 30 changes, the body fades first, the head never fades and may grow', () => {
   let s = createNewGame({ seed: 5 });
   s.crew.push({ ...makeRookie({ age: 45 }), id: 'old', handle: 'Old', tier: 'veteran' });
+  s.crew = s.crew.map((o) => fillStatLine(o, makeRng(1)));
   const before = structuredClone(s.crew);
   s.day = 364; // Sunday, last day of season 1
   s = advanceDay(s);
   for (const op of s.crew) {
     const was = before.find((o) => o.id === op.id);
     assert.equal(op.age, was.age + 1, `${op.id} aged`);
-    if (op.age <= 40) assert.deepEqual(op.stats, was.stats, `${op.id} should not decline`);
+    if (op.age < 30) assert.deepEqual(op.stats, was.stats, `${op.id} should not change`);
+    for (const k of STAT_LINE) {
+      if (was.stats[k] == null) continue;
+      if (AGEING.grows.includes(STAT_INFO[k].group)) assert.ok(op.stats[k] >= was.stats[k], `${op.id} ${k}: the head never fades`);
+      if (op.age <= 32) assert.ok(op.stats[k] >= was.stats[k], `${op.id} ${k}: nothing fades by 32`);
+      if (op.stats[k] > was.stats[k]) assert.ok(AGEING.grows.includes(STAT_INFO[k].group) && op.age >= AGEING.growFrom && op.stats[k] <= was.potential[k], `${op.id} ${k}: only the head grows, from ${AGEING.growFrom}, up to the ceiling`);
+    }
   }
-  const lost = (id) => STATS.reduce((n, k) => n + before.find((o) => o.id === id).stats[k] - s.crew.find((o) => o.id === id).stats[k], 0);
+  const lost = (id) => STAT_LINE.reduce((n, k) => n + Math.max(0, (before.find((o) => o.id === id).stats[k] ?? 0) - (s.crew.find((o) => o.id === id).stats[k] ?? 0)), 0);
   assert.ok(lost('old') >= 1, 'a 46-year-old loses something');
   assert.ok(s.inbox.some((m) => m.id === 'season-2'));
+});
+
+test('ageing by group: the fade starts at each group\'s age, and Mental and Support never fade', () => {
+  assert.equal(fadeChance('speed', 32), 0);
+  assert.ok(fadeChance('speed', 34) > 0 && fadeChance('agility', 34) > 0);
+  assert.equal(fadeChance('strength', 34), 0);
+  assert.ok(fadeChance('strength', 38) > 0);
+  assert.equal(fadeChance('endurance', 39), 0);
+  assert.equal(fadeChance('combat', 44), 0, 'weapons hold');
+  assert.ok(fadeChance('tech', 46) > 0);
+  for (const k of ['cool', 'awareness', 'judgement', 'social', 'medical', 'teamwork', 'leadership']) {
+    assert.equal(fadeChance(k, 60), 0, `${k} never fades`);
+    assert.equal(wiseChance(k, 29), 0);
+    assert.ok(wiseChance(k, 30) > 0);
+  }
+  assert.equal(wiseChance('speed', 40), 0);
 });
 
 test('recruits: ceilings fit their tier, and every lead has a scout opinion', () => {

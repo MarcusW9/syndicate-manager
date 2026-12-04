@@ -25,7 +25,8 @@ export const PACES = ['fast', 'watch', 'resolve'];
 // Step lengths at Watch, in ms.
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
-const MS = { counter: 1000, counterHit: 330, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, ping: 450, flank: 450, settle: 600 };
+// flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
+const MS = { counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, ping: 450, flank: 450, settle: 600 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -156,7 +157,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       adv(mv.lead, cut);
       if (mv.wave) { push({ do: 'wave', id: l.actor, targets, dur: ms(mv.wave * cut) }); adv(mv.wave, cut); }
     }
-    if (rule === 'attack' && l.key !== 'attackGone' && l.guard != null) {
+    if (rule === 'attack' && l.key !== 'attackGone' && l.key !== 'attackReaim' && l.guard != null) { // a re-aim (Judgement) is a thought, not a shot
       const sp = l.burst ? special : null;
       // Ricochet and slash: each attack from where the last landed. Ping: every bolt from the star.
       const from = sp ? (sp.look === 'ping' ? sp.star : sp.from) : l.actor;
@@ -164,8 +165,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       if (sp && sp.look !== 'ping' && units[from] && units[to]) push({ do: 'camera', focus: [from, to] });
       // A close blow (2026-12-01): a lunge, as quick as a shot. The Counter: its own picture, longer, the blow landing at counterHit.
       const counter = !sp && !!l.counter;
-      const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : MS.fire;
-      push({ do: 'fire', from, to, ...(l.close ? { close: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
+      const blow = !sp && !counter && l.close ? units[l.actor]?.blow ?? null : null; // a close weapon's own blow (the nunchaku: spin and flurry)
+      const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : blow ? MS.flurry : MS.fire;
+      push({ do: 'fire', from, to, ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
       adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1);
       if (sp) sp.from = to;
     } else if (rule === 'overwatch' && l.guard != null && l.kit === 'deck') {
@@ -221,7 +223,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // The van's clock ring (owner, 2026-11-20): it opens when the van pulls in, holds, says who is left, and counts who boards.
       const mode = { vanIn: 'in', vanHeld: 'held', vanCantWait: 'cant' }[l.key] ?? 'board';
       const round = cue.round ?? stage.round;
-      push({ do: 'van', mode, round, leaves: l.slots?.leaves ?? null, rounds: l.slots?.rounds ?? null, outside: l.slots?.outside ?? null, crew: Object.values(units).filter((u) => u.side === 'crew').length, dur: ms(mode === 'board' ? 0 : MS.van) });
+      push({ do: 'van', mode, round, ride: l.slots?.ride ?? 'van', leaves: l.slots?.leaves ?? null, rounds: l.slots?.rounds ?? null, outside: l.slots?.outside ?? null, crew: Object.values(units).filter((u) => u.side === 'crew').length, dur: ms(mode === 'board' ? 0 : MS.van) });
       if (mode !== 'board') adv(MS.van);
     } else if (rule === 'wayOut') {
       // The hack is done and the alarm is up: red rings at the door the arrivals will come in by.
@@ -318,7 +320,7 @@ const preview = () => (typeof window !== 'undefined' ? window.__stagePreview ?? 
 /** A copy of a round's cue with its attacks flagged as one runner's special move (the preview's forced flag; tests do the same). */
 export function forceSpecial(cue, look) {
   const c = structuredClone(cue);
-  const hits = (c.lines ?? []).filter((l) => (l.rule ?? l.kind) === 'attack' && l.key !== 'attackGone' && l.guard != null);
+  const hits = (c.lines ?? []).filter((l) => (l.rule ?? l.kind) === 'attack' && l.key !== 'attackGone' && l.key !== 'attackReaim' && l.guard != null);
   if (hits.length < 2) return cue;
   const star = hits[0].actor;
   hits.forEach((l) => { l.burst = true; l.actor = star; });
@@ -746,6 +748,46 @@ export function createStage(svg, deps) {
     put(g, toward(end, a, 9), s.dur);
     setTimeout(() => { land(); put(g, drawn[s.from]?.at ?? a, MS.gap); }, s.dur);
   }
+  // A nunchaku's blow (2026-12-02, the owner's pick in the Ability Lab: "Spin and flurry", docs/mockups/ability-lab/abilities/nunchaku.js). The
+  // rods whirl once round the runner, the token lunges in, two quick cracks land (one number), and back. A pair above Standard is lit in its
+  // tier's colour and leaves a light trail where the rods swing (`s.blow.lit`, the --tier-<colour> token); a Standard pair is a faint steel blur.
+  // A miss whirls and lunges and the rods whip past: no crack. All inside the step's `dur` (MS.flurry).
+  function crack(at, colour, tilt) {
+    const a = Math.PI / 4 + tilt;
+    const l = node('line', { class: 'fs-crack', x1: at[0] - Math.cos(a) * 9, y1: at[1] - Math.sin(a) * 9, x2: at[0] + Math.cos(a) * 9, y2: at[1] + Math.sin(a) * 9 });
+    if (colour) l.style.stroke = colour;
+    gone(l, 260);
+    gone(node('circle', { class: 'fs-impact', cx: at[0], cy: at[1], r: 3 }), 520);
+  }
+  function flurry(a, b, s) {
+    const end = landing(b, s); const g = host(s.from);
+    const lit = s.blow.lit ? `var(--tier-${s.blow.lit})` : null;
+    const lands = s.hit || s.cracked || s.absorbed || s.fell;
+    const strike = (k) => crack(toward(end, a, 3), k === 1 && lit ? lit : null, k ? 0.5 : -0.5);
+    if (!g || s.dur <= 0 || deps.reduced()) { setTimeout(() => { if (lands) { strike(0); strike(1); } }, Math.max(0, s.dur)); return; }
+    const spin = s.dur * 0.4; const t0 = performance.now(); const near = toward(end, a, 9);
+    const rod = node('line', { class: `fs-rod${lit ? ' is-lit' : ''}` }); if (lit) rod.style.stroke = lit; fx.append(rod);
+    let last = null;
+    const draw = (p, ang, len) => {
+      const q = [p[0] + Math.cos(ang) * len, p[1] + Math.sin(ang) * len];
+      rod.setAttribute('x1', p[0]); rod.setAttribute('y1', p[1]); rod.setAttribute('x2', q[0]); rod.setAttribute('y2', q[1]);
+      if (last) { const tr = node('line', { class: `fs-rodtrail${lit ? ' is-lit' : ''}`, x1: last[0], y1: last[1], x2: q[0], y2: q[1] }); if (lit) tr.style.stroke = lit; gone(tr, lit ? 520 : 200); }
+      last = q;
+    };
+    const base = Math.atan2(end[1] - a[1], end[0] - a[0]);
+    const step = (now) => {
+      if (!rod.isConnected) return;
+      const t = Math.min(1, (now - t0) / s.dur);
+      if (t * s.dur < spin) { const e = (t * s.dur) / spin; draw(a, -Math.PI / 2 + e * Math.PI * 2.5, 12); } // the whirl, round the runner
+      else if (lands) { const e = Math.min(1, (t * s.dur - spin) / (s.dur * 0.35)); draw(near, base + (e < 0.5 ? -1.1 + e * 2.2 : 1.1 - (e - 0.5) * 2.2), 13); } // two swings
+      else { const e = Math.min(1, (t * s.dur - spin) / (s.dur * 0.35)); draw(near, base - 1.4 + e * 2.8, 15); } // whips past
+      if (t < 1 && t * s.dur < spin + s.dur * 0.4) requestAnimationFrame(step); else rod.remove();
+    };
+    requestAnimationFrame(step);
+    setTimeout(() => put(g, near, s.dur * 0.15), spin);
+    if (lands) { setTimeout(() => strike(0), spin + s.dur * 0.17); setTimeout(() => strike(1), spin + s.dur * 0.33); }
+    setTimeout(() => put(g, drawn[s.from]?.at ?? a, MS.gap), spin + s.dur * 0.4);
+  }
   // The Counter: the shot that missed them has just gone by; they sidestep, dash to the shooter, the world holds a beat on the blow (the two of
   // them lit, the rest dimmed), COUNTER over it, then they go back to where they stood. All of it inside the step's `dur`; the blow lands at `hitAt`.
   function counterBlow(a, b, s) {
@@ -845,9 +887,9 @@ export function createStage(svg, deps) {
       g.append(ghostA, ghostB, label);
       const nPips = Math.max(1, s.crew ?? 4); const pips = Array.from({ length: nPips }, (_, i) => { const e = node('rect', { class: 'fs-van__pip', x: (i - (nPips - 1) / 2) * 6 - 2, y: 31, width: 4, height: 4 }); g.append(e); return e; });
       fx.append(g);
-      vanFx = { g, at, total: 0, leaves: s.leaves ?? s.round + 4, boarded: 0, segs: [], pips, label, ghostA, ghostB };
+      vanFx = { g, at, ride: (s.ride ?? 'van').toUpperCase(), total: 0, leaves: s.leaves ?? s.round + 4, boarded: 0, segs: [], pips, label, ghostA, ghostB };
       vanBuild(Math.max(1, vanFx.leaves - s.round)); vanPaint(vanFx.total);
-      vanLabel(`${word('stage.van')} T\u2212${vanFx.total}`);
+      vanLabel(`${word('stage.van', { ride: vanFx.ride })} T\u2212${vanFx.total}`);
     } else if (vanFx && s.mode === 'held') {
       vanFx.leaves += s.rounds ?? 2; const remaining = Math.max(1, vanFx.leaves - (vanFx.round ?? s.round));
       vanFx.round = s.round; vanBuild(vanFx.leaves - s.round); vanPaint(vanFx.leaves - s.round);
@@ -864,7 +906,7 @@ export function createStage(svg, deps) {
     const remaining = v.leaves - round;
     if (remaining < 0) { vanClose(); return; }
     vanPaint(remaining);
-    vanLabel(remaining === 0 ? word('stage.vanLeaving') : `${word('stage.van')} T\u2212${remaining}`, remaining <= 1 ? 'is-bad' : '');
+    vanLabel(remaining === 0 ? word('stage.vanLeaving') : `${word('stage.van', { ride: v.ride })} T\u2212${remaining}`, remaining <= 1 ? 'is-bad' : '');
   }
   /** The fight is over: the van has gone (or the crew has), so the ring says so and goes. */
   function vanEnd() {
@@ -936,6 +978,7 @@ export function createStage(svg, deps) {
         else if (s.look === 'ping') bolt(a, b, s);
         else if (s.slowmo && s.dur > 0 && !deps.reduced()) slowShot(a, b, s);
         else if (s.counter) counterBlow(a, b, s);
+        else if (s.close && s.blow?.look === 'rods') flurry(a, b, s);
         else if (s.close) lunge(a, b, s);
         else tracer(a, b, s);
         setTimeout(() => {

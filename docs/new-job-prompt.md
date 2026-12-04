@@ -24,7 +24,8 @@ The player is a fixer running a tong (堂, "hall": a registered association, lik
 guild), starting with three founders picked from six, one safehouse and rent due on
 Sunday. A tong's rank is how far its name carries: back room, street, district, city,
 harbour. A crew is the people the tong sends on a job. The Brass Anchor Society is an
-old tong.
+old tong. A tong's old hands can take a seat at its Elders' Table (Scout, Trainer,
+Medic, Broker) instead of leaving.
 
 PARTNER: Joss (they/them), the crew's bootleg AI: pirated assistant code the Ghost
 Circuit flashed onto salvaged hardware, named after joss paper. With the fixer since
@@ -408,6 +409,7 @@ type: holdHack | holdExtract | holdYard
   holdHack: hold while the tech works; it ends when the work is done or at round 7.
   holdExtract: hold until the van comes at round 3, then board; it leaves about round 7.
   holdYard: no van; won when every enemy is down or has run.
+pickup: (holdExtract only, optional) what the crew boards if not a van, e.g. launch, boat, lift
 opposition: police | corporate | none
   police or corporate: one leader plus armoured grunts who come in numbers.
 waves: (none, or one line each, in round order)

@@ -490,3 +490,14 @@ test('a hall offer needs you until read, then is no longer a decision but stays 
   assert.equal(needsYou(state, read), false, 'read: not counted');
   assert.equal(isActionable(state, read), true, 'kept in the inbox while the hall is not open');
 });
+
+test('a raid warning holds the main button only until it is read or a plan is set (owner, 2026-12-02)', async () => {
+  const { needsAnswer, dispatchPrimary } = await import('../src/ui/nav.js');
+  const warn = (read) => ({ id: 'w', day: 1, read, kind: 'raid-warning', payload: { raidId: 'r1' } });
+  const raid = (plan) => ({ id: 'r1', day: 3, done: false, plan, answer: null });
+  assert.ok(needsAnswer({ raids: [raid(null)] }, warn(false)), 'unread, no plan: it waits');
+  assert.ok(!needsAnswer({ raids: [raid(null)] }, warn(true)), 'read: the plan is optional, the day can move');
+  assert.ok(!needsAnswer({ raids: [raid('hold')] }, warn(false)), 'a plan set answers it');
+  assert.ok(!needsAnswer({ raids: [{ ...raid(null), done: true }] }, warn(false)), 'a raid that is over waits on nobody');
+  assert.equal(dispatchPrimary({ raids: [raid('hold')], inbox: [warn(true)] }).answers, 0, 'Advance, not Review decisions');
+});

@@ -1232,10 +1232,45 @@ function migrate(state) {
     state.version = 97;
   }
   if (state.version === 97) {
-    // v98: job variants (core/variants.js, owner 2026-12-02). An offer and a run can carry `variant` ({ beats, title }: a
+    // v98: a read of a name remembers the scout's Judgement (2026-12-02; core/reads.js raisedRead, core/dossier.js scoutErrorAt: a sharp
+    // scout's read errs less). A read made before it was made by nobody in particular: Judgement 0, the error as it was.
+    for (const read of Object.values(state.rivals?.scouted ?? {})) if (read && typeof read === 'object') read.judgement ??= 0;
+    state.version = 98;
+  }
+  if (state.version === 98) {
+    // v99: the back room (the stat line's slice 5; core/backroom.js, core/seats.js): four empty seats, nobody out for a last job.
+    state.backroom ??= { seats: { scout: null, trainer: null, medic: null, fixer: null }, reserved: {} };
+    state.version = 99;
+  }
+  if (state.version === 99) {
+    // v100 (2026-12-02): rifles fight inside and the nunchaku has its own blow. An engine-2 fight carries `closed` (it is in a closed zone: a
+    // rifle's close range) and each runner `aim`, `closeRange` (a rifle's stat and penalty) and `blow` (the stage's close-weapon look). A fight
+    // already going was built with the old rules: open ground, nobody shooting a rifle (the street piece it had), the plain close blow.
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)]) {
+      const b = am?.battle;
+      if (!b || b.engine !== 2) continue;
+      b.closed ??= false;
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((x) => x.runner)]) {
+        if (!r) continue;
+        r.aim ??= null; r.closeRange ??= 0; r.blow ??= null;
+      }
+    }
+    state.version = 100;
+  }
+  if (state.version === 100) {
+    // v101 (2026-12-03): an engine-2 fight carries `ride`, what the crew boards on an extraction (a job's `pickup`: Last Tether's launch).
+    // A fight already going reads as the van, as it did when it was built.
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)]) {
+      const b = am?.battle;
+      if (b?.engine === 2) b.ride ??= null;
+    }
+    state.version = 101;
+  }
+  if (state.version === 101) {
+    // v102: job variants (core/variants.js, owner 2026-12-02). An offer and a run can carry `variant` ({ beats, title }: a
     // version per beat and the offer's title). Optional: an offer or run without one tells each beat's first version under
     // the job's own name, which is what it was posted as, so nothing already on the board or out changes.
-    state.version = 98;
+    state.version = 102;
   }
   repairCrewsOut(state);
   return state;

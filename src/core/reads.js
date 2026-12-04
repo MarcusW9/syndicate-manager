@@ -40,7 +40,8 @@ export function ageOf(state, read) {
 }
 
 /** The read after a good trip: one above what is in effect today, dated today, of the name as they are now. */
-export const raisedRead = (state, card) => ({ level: clamp(levelInEffect(state, card) + 1, 1, RIVALS.scoutMax), day: state.day, band: bandOfCard(card), tongId: card.tongId ?? null });
+/** A good trip's read, one level above what is in effect, dated today, with the scout's Judgement (2026-12-02: a sharp scout's read errs less, core/dossier.js scoutErrorAt). */
+export const raisedRead = (state, card, scout = null) => ({ level: clamp(levelInEffect(state, card) + 1, 1, RIVALS.scoutMax), day: state.day, band: bandOfCard(card), tongId: card.tongId ?? null, judgement: scout?.stats?.judgement ?? 0 });
 
 // --- Reading a tong ---
 

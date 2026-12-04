@@ -17,6 +17,7 @@
 //
 // Randomness: hashRng from the seed, the contract and the day, so no other roll moves.
 
+import { trainerRate } from './seats.js';
 import { takenFor } from './loot.js';
 import { asideFor, capLog } from './advlog.js';
 import { CONTRACT_KINDS, SLOT_PAY, POST_THREAT, INCIDENT_LINES } from '../data/contracts.js';
@@ -202,7 +203,7 @@ function playDay(state, c) {
   const aside = asideFor(state.seed, c.id, state.day, roll.op); // the adventure log's personality (core/advlog.js), its own hash
 
   for (const op of crew) {
-    gainXp(op, crew, stat, CONTRACT.xpPerDay, state.day);
+    gainXp(op, crew, stat, CONTRACT.xpPerDay, state.day, trainerRate(state));
     op.condition.fatigue = Math.min(100, op.condition.fatigue + CONTRACT.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // a post is work: no rest for Burned Out
   }

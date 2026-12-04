@@ -1,4 +1,4 @@
-// Job variants (core/variants.js, save v98, owner 2026-12-02): beats with several versions and a bank of titles.
+// Job variants (core/variants.js, save v102, owner 2026-12-02): beats with several versions and a bank of titles.
 // The pilot is Penthouse Heist.
 
 import { test } from 'node:test';
@@ -65,11 +65,11 @@ test('a varied offer shows its title, keeps the job name as its kind, and the ru
   }
 });
 
-test('an offer from before v98 upgrades, tells the first versions and keeps the job name', async () => {
+test('an offer from before v102 upgrades, tells the first versions and keeps the job name', async () => {
   const s = createNewGame({ seed: 4 });
   addOffer(s, 'penthouse', { rng: makeRng(2) });
   delete s.jobs.at(-1).variant;
-  s.version = 97;
+  s.version = 101;
   const loaded = await importSave({ text: async () => JSON.stringify(s) });
   assert.equal(loaded.version, SAVE_VERSION);
   const job = loaded.jobs.at(-1);

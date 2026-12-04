@@ -1,4 +1,4 @@
-// Job variants (save v98, owner 2026-12-02): a job's beats can each hold several written versions, and a job can carry
+// Job variants (save v102, owner 2026-12-02): a job's beats can each hold several written versions, and a job can carry
 // a bank of titles. An offer picks one version of each beat and a title when it is posted (core/jobs.js addOffer), so
 // the board can show the title and the run tells the beats that title was picked for. A title may be tied to one beat
 // version ({ beat, version }, both counted from 1 as the writer numbers them) and is only used when that version is.
