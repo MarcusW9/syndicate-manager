@@ -21,7 +21,7 @@ import { saveGame, unreadableSave, backupDue, saveTrouble, getPref } from '../sa
 import { renderLeadName, wordLines } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
-import { renderCity, renderLore } from './city.js';
+import { renderCity, renderLore, refitCityMap } from './city.js';
 import { renderRecruit, renderOperative, renderCrew } from './crew.js';
 import { wideHall, hallArtOn, renderHallPage, renderTong } from './hallscreens.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
@@ -216,6 +216,7 @@ export function render() {
   if (V.pickSlot) (root.querySelector('.sheet .cand.is-on') ?? root.querySelector('.sheet .cand:not([disabled])'))?.focus({ preventScroll: true });
   if (V.scrollDue !== null) { window.scrollTo?.(0, V.scrollDue); V.scrollDue = null; } // Back puts the scroll back; a new page starts at the top
   if (V.mapTo) { animateMap(root.querySelector('.citymap__view'), V.mapView, V.mapTo); V.mapView = V.mapTo; V.mapTo = null; }
+  refitCityMap(root); // the faces placed for the map's real width (ui/city.js); a no-op elsewhere
   if (V.raidCardDue) { const d = V.raidCardDue; V.raidCardDue = null; root.querySelector(`#threat-${d}`)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   if (V.upcomingDue) { V.upcomingDue = false; root.querySelector('.upcoming--strip')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   if (V.cityMapDue) { V.cityMapDue = false; root.querySelector('.mapframe')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
