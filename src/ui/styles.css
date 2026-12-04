@@ -4777,3 +4777,19 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-know .nameslots > div:nth-child(1) { border-color: rgba(111, 184, 176, 0.6); }
 .cx-know .nameslots > div:nth-child(2) { border-color: rgba(226, 162, 63, 0.6); }
 .cx-know .nameslots > div:nth-child(3) { border-color: rgba(255, 61, 95, 0.6); }
+
+/* Holo on the Apex frame only (2026-12-04, owner, after docs/mockups/2026-12-04-holo-guns/: "Its too much I think it should just be
+   on the guns outlines themselves"). The frame round an Apex piece's picture (`.tierframe--gold`: a stash row, the carry grid, a worn
+   tile, the report's Spoils) is foil: a 2px border running gold, teal, violet, gold in place of the plain outline, and a faint
+   rainbow sheen across the picture that drifts slowly (still under reduced motion). Rows, sheets and cards around it are unchanged;
+   Premium keeps its plain purple outline. */
+.tierframe--gold { position: relative; outline: 0; border-color: transparent; box-shadow: inset 0 0 12px rgba(240, 189, 63, 0.28), 0 0 10px rgba(240, 189, 63, 0.22); }
+.tierframe--gold::before { content: ''; position: absolute; inset: 0; z-index: 2; padding: 2px; pointer-events: none;
+  background: linear-gradient(135deg, #f0bd3f, #3de8d8 35%, #b48cff 65%, #f0bd3f);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.tierframe--gold::after { content: ''; position: absolute; inset: 2px; z-index: 1; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.22;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 80, 160, 0.55) 38%, rgba(80, 255, 220, 0.55) 48%, rgba(255, 240, 120, 0.55) 58%, transparent 70%) 0 50% / 300% 100%;
+  animation: holo-drift 7s ease-in-out infinite alternate; }
+@keyframes holo-drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) { .tierframe--gold::after { animation: none; background-position: 40% 50%; } }

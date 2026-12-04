@@ -103,8 +103,9 @@ try {
         await p.emulateMedia({ reducedMotion: 'reduce' });
         await load(p, st);
         await go(p);
-        if (look === 'holo') { await p.addStyleTag({ content: ROW_CSS }); if (js) await p.evaluate(js); await p.waitForTimeout(300); }
-        await p.screenshot({ path: `${out}s${n}-${size}-${look}.png` });
+        if (look === 'holo' && !process.env.FRAME_ONLY) { await p.addStyleTag({ content: ROW_CSS }); if (js) await p.evaluate(js); await p.waitForTimeout(300); }
+        if (process.env.FRAME_ONLY && look === 'now') { await p.close(); continue; }
+        await p.screenshot({ path: `${out}${process.env.FRAME_ONLY ? 'f' : 's'}${n}-${size}-${look === 'holo' && process.env.FRAME_ONLY ? 'frame' : look}.png` });
         await p.close();
       }
     }

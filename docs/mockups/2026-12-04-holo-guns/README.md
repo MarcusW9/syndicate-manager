@@ -23,3 +23,9 @@ and with the holo laid over (`s<n>-<phone|desktop>-<now|holo>.png`; `sheet-scree
 2. **A piece opened from the stash**: the full holo card in place of the row; Sell and Give to unchanged below it.
 3. **A runner's page, Gear**: the Apex piece they carry as a foil row under the carry grid.
 4. **The job report's Spoils**: the drop row in foil, its picture lit (the report's own drop-in glow left out under reduced motion).
+
+## The pick (same day)
+
+Owner: "Its too much I think it should just be on the guns outlines themselves". Built: only the frame round an Apex piece's
+picture is holo (`styles.css` "Holo on the Apex frame only"). `FRAME_ONLY=1 node docs/mockups/2026-12-04-holo-guns/screens.mjs`
+shoots the four screens with the game as built (`f<n>-<phone|desktop>-frame.png`).
