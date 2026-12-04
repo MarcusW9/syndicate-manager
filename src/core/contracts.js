@@ -26,7 +26,7 @@ import { NAMES } from '../config/names.js';
 import { availability, crewRoll, worsenInjury, setInjury } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
 import { d20, hashRng, pick } from './rng.js';
-import { gainXp } from './development.js';
+import { growAway, risesText } from './development.js';
 import { adjustTrust } from './clients.js';
 import { addHeat } from './heat.js';
 import { moveCash, money } from './money.js';
@@ -131,7 +131,7 @@ export function takeContract(prev, offerId, crewIds) {
   const endDay = state.day + offer.days;
   for (const id of crewIds) state.crew.find((o) => o.id === id).condition.awayUntil = endDay;
   ct.offers = ct.offers.filter((o) => o.id !== offerId);
-  ct.active.push({ ...offer, crewIds: [...crewIds], startDay: state.day, endDay, owed: 0, log: [], ended: null });
+  ct.active.push({ ...offer, crewIds: [...crewIds], startDay: state.day, endDay, owed: 0, log: [], grew: [], ended: null });
   state.inbox.unshift({
     id: `ct-sent-${offer.id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} on ${/^[aeiou]/i.test(kindOf(offer).name) ? 'an' : 'a'} ${kindOf(offer).name.toLowerCase()} post for ${clientName(offer.clientId)}`,
@@ -203,7 +203,7 @@ function playDay(state, c) {
   const aside = asideFor(state.seed, c.id, state.day, roll.op); // the adventure log's personality (core/advlog.js), its own hash
 
   for (const op of crew) {
-    gainXp(op, crew, stat, CONTRACT.xpPerDay, state.day, trainerRate(state));
+    growAway(state, op, crew, stat, CONTRACT.xpPerDay, trainerRate(state), (c.grew ??= []), `the ${k.name.toLowerCase()} post for ${clientName(c.clientId)}`);
     op.condition.fatigue = Math.min(100, op.condition.fatigue + CONTRACT.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // a post is work: no rest for Burned Out
   }
@@ -470,6 +470,10 @@ export function payContracts(state) {
       total += pay;
       lines.push(`${kindOf(c).name} for ${clientName(c.clientId)} ${money(pay)}.`);
     }
+    // Who grew on the post this week (2026-12-04): said with the pay, then cleared for the next week.
+    const grew = (c.grew ?? []).filter((r) => state.crew.some((o) => o.id === r.opId));
+    if (grew.length) lines.push(`Improved on the ${kindOf(c).name.toLowerCase()} post: ${risesText(grew)}.`);
+    c.grew = [];
     c.owed = 0;
   }
   moveCash(state, total, 'Security posts paid');

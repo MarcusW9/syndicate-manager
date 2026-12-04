@@ -1272,6 +1272,14 @@ function migrate(state) {
     // the job's own name, which is what it was posted as, so nothing already on the board or out changes.
     state.version = 102;
   }
+  if (state.version === 102) {
+    // v103 (2026-12-04): a trip and a post keep who grew (`grew`: [{ opId, handle, stat, from, to }], core/development.js
+    // growAway) for the trip's report and the week's pay lines. One already out starts an empty list: its earlier rises
+    // stay on the runner's page, unreported.
+    for (const e of state.expeditions?.active ?? []) e.grew ??= [];
+    for (const c of state.contracts?.active ?? []) c.grew ??= [];
+    state.version = 103;
+  }
   repairCrewsOut(state);
   return state;
 }
