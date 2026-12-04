@@ -18,7 +18,7 @@ export const CLIENTS = [
     district: 'oldTown',
     affiliation: 'the Brass Anchor Society',
     desc: 'Runs three herbal tea shops in Old Town and a quiet fencing business behind them. A senior elder of the Brass Anchor Society. Pays in cash, remembers everything.',
-    jobs: ['clinic', 'herbal_run', 'courier', 'protection', 'kidnap', 'favourite', 'second_hand_heart', 'last_sitting', 'a_steady_hand', 'cold_chain', 'queue_duty', 'shutter_watch', 'paper_collection', 'clean_sheets', 'dry_shelf', 'the_test_rota', 'leave_one_light'],
+    jobs: ['clinic', 'herbal_run', 'courier', 'protection', 'kidnap', 'favourite', 'second_hand_heart', 'last_sitting', 'a_steady_hand', 'cold_chain', 'queue_duty', 'shutter_watch', 'paper_collection', 'clean_sheets', 'dry_shelf', 'the_test_rota', 'leave_one_light', 'before_the_fault'],
   },
   {
     id: 'szeto',
@@ -34,7 +34,7 @@ export const CLIENTS = [
     district: 'docks',
     affiliation: null,
     desc: 'Leung Ka-wai runs boats in and out of the Docks at night. Nobody has seen him on dry land in years.',
-    jobs: ['container409', 'cable', 'warehouse', 'protection', 'courier', 'wrong_horse', 'low_water', 'landing_hands', 'mooring_watch', 'dead_air', 'not_for_sale'],
+    jobs: ['container409', 'cable', 'warehouse', 'protection', 'courier', 'wrong_horse', 'low_water', 'landing_hands', 'mooring_watch', 'dead_air', 'not_for_sale', 'impounded'],
   },
   {
     id: 'rao',
@@ -68,7 +68,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: 'the Underterrace maintenance cooperative', // deals with Veridian-Apex's estate contractors; doesn't work for them
     desc: 'Tse Yuk-lan, a former maintenance forewoman who still keeps the cooperative\'s keys at the Underterrace. Contractor disputes, equipment recovery, missing records, workers caught between employers: the infrastructure beneath corporate comfort.',
-    jobs: ['still_clocked_in', 'the_demonstration_passed', 'the_last_call_out', 'relay_courier', 'the_wrong_hands'],
+    jobs: ['still_clocked_in', 'the_demonstration_passed', 'the_last_call_out', 'relay_courier', 'the_wrong_hands', 'below_the_waterline'],
   },
   // Smaller clients who work inside institutions (WORLD.md "Clients across the lines"), promoted to the board with
   // their first jobs (owner, 2026-11-23). Their trust is their own, not their employer's.

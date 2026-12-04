@@ -1,10 +1,6 @@
-/* FIGHT
-type: holdExtract
-opposition: none
-waves:
-  round 3-4: 2-3 hired, because hired hands come up the lower stair when the pickup pulls in
-*/
+// Before the Fault: Auntie Fung wants three elderly tenants' papers and keepsakes out of an Old Town tenement whose wiring has been "inspected" twice.
 
+/** @type {import('../../core/types.js').MissionTemplate} */
 export const BEFORE_THE_FAULT = {
   id: 'before_the_fault',
   name: 'Before the Fault',

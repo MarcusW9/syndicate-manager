@@ -1,11 +1,6 @@
-/* FIGHT
-type: holdHack
-opposition: corporate
-waves:
-  round 3-4: 2 corp, because the open hatch brings Veridian-Apex's safety team down to recover the logger
-reinforcement cap: 0
-*/
+// Below the Waterline: Forewoman Tse needs the shaft logger's record proving Veridian-Apex's own sensor failed, Glass Heights.
 
+/** @type {import('../../core/types.js').MissionTemplate} */
 export const BELOW_THE_WATERLINE = {
   id: 'below_the_waterline',
   name: 'Below the Waterline',
@@ -14,6 +9,7 @@ export const BELOW_THE_WATERLINE = {
   pay: 6900,
   days: 1,
   crewSize: 4,
+  opposition: 'corporate',
   keyStats: ['agility', 'medical', 'tech'],
   brief: 'Forewoman Tse puts a sealed-shaft notice on the table. Veridian-Apex says her cooperative stopped the air. "Their sensor signed off on a dead fan. The logger downstairs saw both. Get me its record before they take it away."',
   beats: [
@@ -73,9 +69,9 @@ export const BELOW_THE_WATERLINE = {
       id: 'waterline_hatch', situations: ['entry', 'corp-tech'], after: 1, order: 1,
       text: 'The hatch to the logger room still shows SEALED. This is the equipment door; Tse has cleared the space on both sides.',
       choices: [
-        { id: 'breach', label: 'Breach the hatch and raise alarm', kind: 'push', stat: 'demolitions', difficulty: 15,
+        { id: 'breach', label: 'Breach the hatch and raise alarm', kind: 'push', stat: 'demolitions', difficulty: 15, cost: { heat: 1 },
           success: 'The hatch comes open and the safety panel raises the alarm.', failure: 'The hatch jams crooked and the safety panel raises the alarm anyway.', failureInjury: 'light',
-          report: { success: 'The charge opened the equipment hatch and raised the alarm.', failure: 'The charge jammed the hatch and raised the alarm.' } },
+          report: { success: 'The charge opened the equipment hatch and raised the alarm. Heat +1.', failure: 'The charge jammed the hatch and raised the alarm. Heat +1.' } },
         { id: 'unlock', label: 'Release the maintenance lock', kind: 'adapt', stat: 'tech', difficulty: 12,
           success: '{op} opens the hatch without cutting the evidence seal on the logger.', failure: 'The lock accepts the release but sends a notice upstairs.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} opened the hatch and left the logger seal intact.', failure: 'The lock sent an access notice to Veridian-Apex. Heat +1.' } },

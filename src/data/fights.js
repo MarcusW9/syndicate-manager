@@ -181,6 +181,8 @@ export const FIGHT_JOBS = {
   // 2026-11-23 (/add-job): inquiries and inspections, technical or records work, so they hold the hack. No recipes.
   salt_in_the_seals: 'holdHack', signed_for_the_shift: 'holdHack', the_demonstration_passed: 'holdHack', the_last_call_out: 'holdHack',
   short_count: 'holdHack',
+  // The threat-4 drafts of 2026-12-04 (/add-job, docs/sims/top-tier-jobs-2026-12-04.md).
+  off_the_pace: 'holdYard', before_the_fault: 'holdExtract', impounded: 'holdExtract', below_the_waterline: 'holdHack',
   // The six jobs rewritten from the Seventy-One Floors prep that never shipped (2026-11-25): carrying or collecting holds and extracts; the plant-room repair and the rota hold the hack.
   loading_slot: 'holdExtract', relay_courier: 'holdExtract', half_a_repair: 'holdHack', the_test_rota: 'holdHack', before_the_inventory: 'holdExtract', the_wrong_hands: 'holdExtract',
   the_wrong_fare: 'holdHack',
@@ -253,6 +255,11 @@ export const FIGHT_RECIPES = {
   first_across_the_line: { maxExtraEnemies: 0 }, double_entry: { maxExtraEnemies: 0 }, paid_at_the_gate: { maxExtraEnemies: 0 },
   // Ordinary Wear and Subject to Inventory (#300; docs/sims/threat5-company-jobs-2026-12-04.md): outside the bars with backup calls, inside with none.
   ordinary_wear: { maxExtraEnemies: 0 }, subject_to_inventory: { maxExtraEnemies: 0 },
+  // The threat-4 drafts of 2026-12-04 (/add-job; docs/sims/top-tier-jobs-2026-12-04.md).
+  off_the_pace: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // Silver Fan runners come up from the Undercroft when the crew brings the evidence ashore
+  before_the_fault: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // hired hands come up the lower stair when the pickup pulls in
+  impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: 'police' }] }, // the patrol launch sends its boarding pair (three on a full watch) when the pound reports a forced release
+  below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
 };
 export const DUTIES = ['attack', 'protect', 'support', 'hold', 'push', 'withdraw'];
 export const RISK_LEVELS = ['cautious', 'steady', 'committed'];

@@ -1,10 +1,6 @@
-/* FIGHT
-type: holdYard
-opposition: none
-waves:
-  round 3-4: 2-3 hired, because Silver Fan runners come up from the Undercroft when the crew brings evidence ashore
-*/
+// Off the Pace: walk-in from Yip Ka-chun (Racing Integrity). Find the relay leaking a horse's heart rate to an illegal odds feed, from a viewing pod over Lantern Course, the Basin.
 
+/** @type {import('../../core/types.js').MissionTemplate} */
 export const OFF_THE_PACE = {
   id: 'off_the_pace',
   name: 'Off the Pace',

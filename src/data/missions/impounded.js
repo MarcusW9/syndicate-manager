@@ -1,12 +1,6 @@
-/* FIGHT
-type: holdExtract
-pickup: launch
-opposition: police
-waves:
-  round 3-4: 2-3 police, because the patrol launch sends its boarding pair when the pound reports a forced release
-reinforcement cap: 1
-*/
+// Impounded: the Ferryman's boat is in the 4th Precinct pound on a neural-load-check pretext; get it out for tonight's Silt run, the Docks.
 
+/** @type {import('../../core/types.js').MissionTemplate} */
 export const IMPOUNDED = {
   id: 'impounded',
   name: 'Impounded',
@@ -15,6 +9,8 @@ export const IMPOUNDED = {
   pay: 6800,
   days: 1,
   crewSize: 4,
+  opposition: 'police',
+  pickup: 'launch',
   keyStats: ['piloting', 'stealth', 'social'],
   brief: '{ferryman} reads the tow notice without taking it out of its sleeve. "Neural-load check. On a boat. The Silt needs those filters tonight. Cheuk can sell me a release, or you can find me one. I need the boat, not a row with the precinct."',
   beats: [
@@ -59,9 +55,9 @@ export const IMPOUNDED = {
       id: 'impounded_chain', situations: ['entry', 'street-tech'], after: 1, order: 0,
       text: 'A pound chain still holds the hull. The key is on the duty hook; the yard hand has gone to check another berth.',
       choices: [
-        { id: 'blast', label: 'Blast the chain and raise alarm', kind: 'push', stat: 'demolitions', difficulty: 15,
+        { id: 'blast', label: 'Blast the chain and raise alarm', kind: 'push', stat: 'demolitions', difficulty: 15, cost: { heat: 1 },
           success: 'The hull comes free and the pound alarm goes up.', failure: 'The chain holds through the blast; the alarm goes up with the boat still caught.', failureInjury: 'light',
-          report: { success: 'The charge freed the hull and raised the alarm.', failure: 'The blast raised the alarm without freeing the hull.' } },
+          report: { success: 'The charge freed the hull and raised the alarm. Heat +1.', failure: 'The blast raised the alarm without freeing the hull. Heat +1.' } },
         { id: 'key', label: 'Borrow the key without being seen', kind: 'adapt', stat: 'stealth', difficulty: 12,
           success: '{op} opens the chain and has the key back before the yard hand returns.', failure: 'The yard hand comes back early and calls Cheuk to the berth.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} freed the hull and returned the key unnoticed.', failure: 'The yard hand called Cheuk to the berth. Heat +1.' } },
