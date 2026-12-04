@@ -11,3 +11,15 @@ line, what it does (`ui/gear.js itemEffect`), the history and its perks.
 
 `desktop.png` (1440 wide) and `phone.png` (390 wide), full page. Not in the game.
 Run: `node docs/mockups/2026-12-04-holo-guns/capture.mjs` (opens `index.html` through vite).
+
+## On the screens (same day)
+
+Owner: "How does this look on the actual screens where you see guns". `screens.mjs` stages the real game (Apex and Premium guns in
+the stash, a runner carrying Signal Ten, a real job report whose drop is made Last Word) and shoots four screens as they are now
+and with the holo laid over (`s<n>-<phone|desktop>-<now|holo>.png`; `sheet-screens-phone.png`, `sheet-screens-desktop.png`):
+
+1. **Armoury › Stash**: Apex rows in a foil border with a sheen, their picture on a lit, rayed tile, "No. 03 / 08" by the name;
+   Premium rows a quieter violet foil; Custom and below unchanged.
+2. **A piece opened from the stash**: the full holo card in place of the row; Sell and Give to unchanged below it.
+3. **A runner's page, Gear**: the Apex piece they carry as a foil row under the carry grid.
+4. **The job report's Spoils**: the drop row in foil, its picture lit (the report's own drop-in glow left out under reduced motion).
