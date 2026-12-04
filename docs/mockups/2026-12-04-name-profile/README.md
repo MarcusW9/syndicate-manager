@@ -16,3 +16,20 @@ visual interest". Each look is laid over the real name profile (City â€º Tongs â
 The looks mix: e.g. E's banner with B's meters, or A's colour with D's radar.
 
 Run: `node docs/mockups/2026-12-04-name-profile/capture.mjs`
+
+## Round 2 (same day)
+
+Owner: "Can I see A left hand and B right hand and also more variations in general". `round2.mjs` reuses round 1's pieces
+(`pieces.json`: A's name panel, B's file panel, D's radar, E's banner). Shots `r2-desktop-*.png` and `r2-phone-*.png`;
+`sheet-r2.png` and `sheet-r2-phone.png` side by side.
+
+| | Look |
+| --- | --- |
+| F | **A left, B right**: the name panel in their tong's colour, the file in the stat spectrum. On Neon Dragon Court (street: yellow) |
+| F2 | F on a Cleaver Hand name (loud: red): the tong colour follows the tong; the slate link stays yellow (the Book's colour) |
+| F3 | F on a Grey Hour Society name (quiet: violet) |
+| G | E's neon banner + B's file |
+| H | A's name panel + the stats as a radar, each wedge in its stat's hue |
+| I | **Holo card**: the name as a collectible card (a foil border from their colour through teal and violet, a big portrait, the name across its foot, a tag with seal and role) + B's file |
+| J | **Neon sign**: the name in neon tubing in their colour, the four readouts as dark LED displays; the stats as segment meters, one lit block per point (out of 20) |
+| K | **Poster**: the portrait large and faded behind the name panel on a glow of their colour; stats as segment meters |
