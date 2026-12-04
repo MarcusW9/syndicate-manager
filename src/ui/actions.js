@@ -410,9 +410,8 @@ export function onClick(e) {
       else if (tr.kind === 'swap') V.plan.crew = V.plan.crew.map((x) => (x === tr.out.id ? tr.op.id : x));
       else if (tr.kind === 'add') V.plan.crew = [...V.plan.crew, tr.op.id];
       else if (tr.kind === 'overwatch') { V.plan.overwatch = tr.op.id; V.plan.kit = tr.kit; }
-      else if (tr.kind === 'wheels') V.plan.wheels = tr.op.id;
+      else if (tr.kind === 'wheels') V.plan.wheels = tr.op.id; // the van seat: standby is the same person (planOpts)
       else if (tr.kind === 'joss') { Object.assign(V.plan, { crew: tr.picks.crew, overwatch: tr.picks.overwatch, wheels: tr.picks.wheels }); if (tr.picks.kit) V.plan.kit = tr.picks.kit; }
-      if (V.plan.standby && [...V.plan.crew, V.plan.overwatch, V.plan.wheels].includes(V.plan.standby)) V.plan.standby = null;
       V.whyOpen = false; // back to one line: the new reason, and what moved on the rows
       break;
     }
@@ -472,7 +471,7 @@ export function onClick(e) {
       const next = sendOff(state, V.plan.jobId, V.plan.crew, V.plan.approach, V.plan.orders ?? 'steady', planOpts());
       const out = (next.awayJobs ?? []).find((j) => j.mission.jobId === V.plan.jobId);
       if (out) V.sendOffCue = { jobId: V.plan.jobId, name: templateById(out.mission.templateId).name, returnDay: out.returnDay,
-        crewIds: [...out.mission.crewIds, out.mission.overwatch?.id, out.mission.wheels, out.mission.standby?.id].filter(Boolean) };
+        crewIds: [...new Set([...out.mission.crewIds, out.mission.overwatch?.id, out.mission.wheels, out.mission.standby?.id])].filter(Boolean) };
       V.plan = null;
       nav.clear();
       V.screen = 'inbox'; // back to Today, where the day's work is (2026-11-26); crews out are followed on City › Map
@@ -486,7 +485,7 @@ export function onClick(e) {
         const next = watchOff(state, V.plan.jobId, V.plan.crew, V.plan.approach, V.plan.orders ?? 'steady', planOpts());
         const out = (next.awayJobs ?? []).find((j) => j.mission.jobId === V.plan.jobId);
         if (out) V.sendOffCue = { jobId: V.plan.jobId, name: templateById(out.mission.templateId).name, returnDay: out.returnDay,
-          crewIds: [...out.mission.crewIds, out.mission.overwatch?.id, out.mission.wheels, out.mission.standby?.id].filter(Boolean) };
+          crewIds: [...new Set([...out.mission.crewIds, out.mission.overwatch?.id, out.mission.wheels, out.mission.standby?.id])].filter(Boolean) };
         V.plan = null;
         nav.clear();
         V.screen = 'inbox'; // back to Today, where the day's work is (2026-11-26); crews out are followed on City › Map
@@ -606,7 +605,7 @@ export function onClick(e) {
 }
 
 /** The planning screen's squad options for startMission / sendOff. */
-const planOpts = () => ({ overwatch: V.plan.overwatch ? { id: V.plan.overwatch, kit: planKit(V.plan, state.crew.find((o) => o.id === V.plan.overwatch)) } : null, wheels: V.plan.wheels ?? null, standby: V.plan.standby ?? null, callIn: V.plan.callIn ?? 'risky', orders: V.plan.orders ?? 'steady',
+const planOpts = () => ({ overwatch: V.plan.overwatch ? { id: V.plan.overwatch, kit: planKit(V.plan, state.crew.find((o) => o.id === V.plan.overwatch)) } : null, van: V.plan.wheels ?? null, callIn: V.plan.callIn ?? 'risky', orders: V.plan.orders ?? 'steady',
   ...(() => { const l = planLeaders(V.plan, state.crew); return { leader: l.inside, chair: l.chair }; })() }); // the Command strip (slice 3)
 
 export function onImportFile() {

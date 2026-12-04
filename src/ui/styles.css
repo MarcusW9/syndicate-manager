@@ -1036,6 +1036,7 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
   .board__mat::after { display: none; } /* the approach word sat under the Outside slots' text; the approach is picked just above (2026-11-26) */
   .pcols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
   .pola { padding: 4px 4px 0; }
+  .pcol .pola { width: 100%; } /* the columns are narrow: a smaller photo cut short handles ("Thimb…") */
   .pola__cap { padding: 3px 1px 5px; gap: 2px; }
   .pola__name { font-size: 0.74rem; }
   .pola__role svg { width: 10px; height: 10px; }
@@ -1105,6 +1106,10 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .otile__link::before { content: ''; position: absolute; inset: 0; } /* the whole Overwatch tile is the link's 44px+ target */
 .otile.is-off { position: relative; }
 .otile:hover:not(.is-off), .otile:focus-visible { border-color: var(--accent-2); }
+/* Every slot the same size (owner, 2026-12-04): ui/board.js fitSlots sets --slot-h to the tallest card's height; empty slots and tiles
+   stretch to it, their words centred. Supersedes the short Outside tiles (2026-11-26) once anyone is on the board. */
+.board__mat[style*="--slot-h"] .pcols > * { min-height: var(--slot-h); }
+.board__mat[style*="--slot-h"] .pcols > .otile { align-content: center; }
 .slotchip.is-off b { color: var(--muted); }
 .slotchip.is-off small { grid-column: 1; }
 .slotchip__link { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent-2); font: 600 0.78rem system-ui, sans-serif; cursor: pointer; }

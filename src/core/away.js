@@ -23,7 +23,7 @@ import { QUIET_LINES } from '../data/away.js';
 import { jobDayLine, startFacts, capLog } from './advlog.js';
 import { mapsOf, MULTI_MAP } from './multimap.js';
 
-const crewOf = (s, am) => [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id].filter(Boolean).map((id) => s.crew.find((o) => o.id === id)).filter(Boolean);
+const crewOf = (s, am) => [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id])].filter(Boolean).map((id) => s.crew.find((o) => o.id === id)).filter(Boolean);
 const names = (ops) => (ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle}` : ops[0]?.handle ?? 'The crew');
 const firstSentence = (text = '') => (/^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text);
 

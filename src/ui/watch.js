@@ -116,7 +116,8 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     team, overwatch: ow?.op ? ow : null, zone: from ?? am.zone ?? 'start',
     speed: () => speed, site: placeSite(am),
     wheels: am.wheels ? opsOf(state, [am.wheels])[0] : null,
-    standby: am.standby && !am.standby.joined ? opsOf(state, [am.standby.id])[0] : null,
+    // One token at the van when the same person drives and stands by (the In the van seat, 2026-12-04).
+    standby: am.standby && !am.standby.joined && am.standby.id !== am.wheels ? opsOf(state, [am.standby.id])[0] : null,
     out: opsOf(state, out),
     pace: () => fightPace(live?.state?.activeMission ?? state.activeMission),
     caption: (text, tier) => showCaption(el, text, tier),

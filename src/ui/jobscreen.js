@@ -134,7 +134,7 @@ export function renderMission() {
   }
   return `
     <section class="panel mission">
-      <p class="muted small">${am.away ? `${am.away.command ? 'Under your command' : `Away · day ${am.away.day ?? 1} of ${am.days ?? t.days}`}` : 'On the job'} · ${esc(APPROACHES[am.approach]?.name ?? '')} approach · ${esc(crewNames)}${ow ? ` · ${esc(ow.handle)} on overwatch (${esc(OVERWATCH_KIT[am.overwatch.kit].name.toLowerCase())})` : ''}${outsider(am.wheels, 'at the wheel')}${am.standby && !am.standby.joined ? outsider(am.standby.id, 'on standby') : ''}</p>
+      <p class="muted small">${am.away ? `${am.away.command ? 'Under your command' : `Away · day ${am.away.day ?? 1} of ${am.days ?? t.days}`}` : 'On the job'} · ${esc(APPROACHES[am.approach]?.name ?? '')} approach · ${esc(crewNames)}${ow ? ` · ${esc(ow.handle)} on overwatch (${esc(OVERWATCH_KIT[am.overwatch.kit].name.toLowerCase())})` : ''}${outsider(am.wheels, 'in the van')}${am.standby && !am.standby.joined && am.standby.id !== am.wheels ? outsider(am.standby.id, 'on standby') : ''}</p>
       <h1>${esc(t.name)}</h1>
       ${renderWatch(watchUi, state, result)}
     </section>`;
@@ -152,7 +152,7 @@ function renderFinale(s) {
   if (!r) return '';
   const events = am.events ?? [];
   const SEV = ['light', 'serious', 'critical'];
-  const ids = [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.joined ? null : am.standby?.id].filter(Boolean);
+  const ids = [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.joined ? null : am.standby?.id])].filter(Boolean);
   const raid = !!am.raid || !!am.post || !!am.expedition; // a raid on a hall, or a hit post (2026-11-21), pays nothing now, so it is held or given up, not "done" (2026-11-20)
   const place = am.post ? 'Post' : am.expedition ? 'Ground' : 'Hall'; // an expedition's fight: ground held
   const title = { completed: raid ? `${place} held` : 'Job done', aborted: raid ? 'Pulled back' : 'Walked away', loss: "Someone didn't come home" }[r.outcome] ?? 'Job over';

@@ -183,7 +183,7 @@ export function renderPlan() {
   // none does, Joss's squad for this approach when it's better.
   V.planTryList = [];
   if (picked.length && toughest !== 'low') {
-    const free = state.crew.filter((o) => !o.freelance && o.id !== V.plan.standby && availability(state, o).ok);
+    const free = state.crew.filter((o) => !o.freelance && o.id !== V.plan.wheels && availability(state, o).ok);
     V.planTryList = planTries(state, job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp }, free);
     if (!V.planTryList.length) {
       const picks = leanPicks(state, job, V.plan.approach);
@@ -192,7 +192,7 @@ export function renderPlan() {
     }
   }
   const tryWord = (tr) => ({ approach: () => `switch to ${APPROACHES[tr.approach].name}`, swap: () => `${tr.op.handle} for ${tr.out.handle}`, add: () => `add ${tr.op.handle}`,
-    overwatch: () => `${tr.op.handle} on overwatch`, wheels: () => `${tr.op.handle} at the wheel`, joss: () => "Joss's picks" }[tr.kind]());
+    overwatch: () => `${tr.op.handle} on overwatch`, wheels: () => `${tr.op.handle} in the van`, joss: () => "Joss's picks" }[tr.kind]());
   const most = maxCrew(t.crewSize);
 
   // --- the pieces both steps share -------------------------------------------------------------------------------------------------
@@ -206,7 +206,7 @@ export function renderPlan() {
     // Send them, with Watch live beside it (playtest, 2026-11-07): the other way to run it is one tap away instead of inside the
     // Orders fold. Picking one also sets plan.mode, so the fold agrees.
     const away = V.plan.mode !== 'live' && canSend;
-    const n = V.plan.crew.length + [V.plan.overwatch, V.plan.wheels, V.plan.standby].filter(Boolean).length;
+    const n = V.plan.crew.length + [V.plan.overwatch, V.plan.wheels].filter(Boolean).length; // the van is one seat (2026-12-04)
     const main = `<button class="btn btn--primary" data-action="${away ? 'send-job' : 'start-job'}" ${V.plan.crew.length ? '' : 'disabled'}>
         ${V.plan.crew.length ? `${away ? 'Send them' : watchWord === 'Watch live' ? 'Go live' : watchWord} (${n})` : 'Pick a crew'}
       </button>`;
@@ -317,7 +317,7 @@ export function renderPlan() {
     v.hinted ? '<p class="intel">Intel unreliable: something about this job may not be what you were told.</p>' : '',
     rivalRemark(v),
     definingHandle(v) ? `<p class="named">${esc(LEGEND_TEXT.plan.replace('{op}', definingHandle(v)))}</p>` : '',
-    namedHandle(v) ? `<p class="named">${esc(fillNamed(NAMED_TEXT.chip, v))} by name: ${esc(fillNamed(NAMED_TEXT.bonus, v))} (inside, outside or on standby). Without them it pays as usual.</p>` : '',
+    namedHandle(v) ? `<p class="named">${esc(fillNamed(NAMED_TEXT.chip, v))} by name: ${esc(fillNamed(NAMED_TEXT.bonus, v))} (inside or outside). Without them it pays as usual.</p>` : '',
     v.rumour ? `<p class="talk-tag">Street talk: ${esc(v.rumour.text)}</p>` : '',
     intel ? `<p class="talk-tag">Intel from ${esc(intel.source)}: +${intel.bonus} on every roll ${state.intel?.[t.district]?.until >= state.day ? `here until day ${state.intel[t.district].until}` : 'on this job'}.</p>` : '',
     (() => { // a job against a gang says what it costs before you take it (shown risk equals used risk)
@@ -338,8 +338,7 @@ export function renderPlan() {
   const levels = picked.length ? approachLevels(job, picked, owOp, wheelsOp, toughest, { leader: picked.find((o) => o.id === led.inside) ?? null, chair: led.chair ? owOp : null }) : null;
   // Each runner's line as the squad board shows it (core/squad.js bestLine: their best stat on this approach), so the two steps agree.
   const statOf = (op) => { const l = bestLine(op, V.plan.approach); return `${statName(l.stat)} ${l.value}`; };
-  const standbyOp = state.crew.find((o) => o.id === V.plan.standby) ?? null;
-  const goes = [...picked.map((op) => [op, statOf(op)]), owOp ? [owOp, 'Overwatch'] : null, wheelsOp ? [wheelsOp, 'Wheels'] : null, standbyOp ? [standbyOp, 'Standby'] : null].filter(Boolean);
+  const goes = [...picked.map((op) => [op, statOf(op)]), owOp ? [owOp, 'Overwatch'] : null, wheelsOp ? [wheelsOp, 'In the van'] : null].filter(Boolean);
   const ap = APPROACHES[V.plan.approach];
   const isJoss = sig === V.jossSig;
   const meetAllLow = cov.rows.every((r) => r.effective === 'low' || r.effective === 'safe');
@@ -476,7 +475,7 @@ function jossFor(slot) {
   const job = state.jobs.find((j) => j.id === V.plan?.jobId);
   if (!job) return null;
   const p = leanPicks(state, job, V.plan.approach);
-  const out = { over: p.overwatch, wheels: p.wheels, standby: p.standby };
+  const out = { over: p.overwatch, van: p.wheels };
   if (slot in out) return out[slot] ?? null;
   return p.crew.find((id) => !V.plan.crew.includes(id)) ?? null;
 }
@@ -534,12 +533,15 @@ function heistPlanLine(job) {
 /** The plan's coverage read under a heading that folds it away (owner, 2026-10-29: useful but
  *  not essential, and long on a phone). Folded by default on phones, open on wider screens; the
  *  choice holds for the session. Folded, the heading still flags any gap nobody can cover. */
+/** Whoever is in the van (the plan's wheels; standby is the same seat since 2026-12-04). */
+const wheelsOf = () => state.crew.find((o) => o.id === V.plan.wheels) ?? null;
+
 function renderMeet(cov, owOp, was = null) {
   if (V.meetHidden === null) V.meetHidden = !matchMedia(WIDE_QUERY).matches;
   // Its own column (the setup's three columns, 1100px up): no fold. Folding only emptied the column (owner, 2026-12-04).
   if (matchMedia(MEET_COLUMN_QUERY).matches) {
     return `<h2 id="risk-read" class="foldh2"><span class="foldh2__btn">What they'll likely meet</span></h2>
-      <div id="meet-read">${renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: state.crew.find((o) => o.id === V.plan.standby) ?? null, was })}</div>`;
+      <div id="meet-read">${renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: wheelsOf(), was })}</div>`;
   }
   const gaps = cov.rows.filter((r) => r.gap).length;
   // Folded, the heading still says how many encounters changed with the last change to the plan.
@@ -547,7 +549,7 @@ function renderMeet(cov, owOp, was = null) {
   const peek = V.meetHidden && (gaps || moved) ? `<span class="foldh2__peek">${[gaps ? `${gaps} ${gaps === 1 ? 'gap' : 'gaps'}` : '', moved ? `${moved} changed` : ''].filter(Boolean).join(' · ')}</span>` : '';
   return `<h2 id="risk-read" class="foldh2"><button class="foldh2__btn" data-action="toggle-meet" aria-expanded="${!V.meetHidden}" aria-controls="meet-read">
         <span>What they'll likely meet</span>${peek}<span class="foldh2__line" aria-hidden="true"></span><span class="foldh2__arrow" aria-hidden="true">▾</span></button></h2>
-      <div id="meet-read" ${V.meetHidden ? 'hidden' : ''}>${V.meetHidden ? '' : renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: state.crew.find((o) => o.id === V.plan.standby) ?? null, was })}</div>`;
+      <div id="meet-read" ${V.meetHidden ? 'hidden' : ''}>${V.meetHidden ? '' : renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: wheelsOf(), was })}</div>`;
 }
 
 /** The setup's three columns (styles.css `.psetup`, min-width 1100px): What they'll likely meet is a column of its own. */

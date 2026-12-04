@@ -59,5 +59,5 @@ export const LEGEND_TEXT = {
   skipped: { report: "{op} wasn't on the {job}, so the city's question about them stands. It will ask again in four weeks." },
   history: { earned: 'became a Legend on the {job}', posthumous: 'became a Legend, for good, on the {job}' },
   chip: 'Their moment: {op}',
-  plan: "A defining job: {op}'s moment. It pays half as much again and runs one step harder. Do it with them on the crew (inside, outside or on standby) and they become a Legend. Without them it is an ordinary job.",
+  plan: "A defining job: {op}'s moment. It pays half as much again and runs one step harder. Do it with them on the crew (inside or outside) and they become a Legend. Without them it is an ordinary job.",
 };
