@@ -158,12 +158,15 @@ const pips = (beat) => { const n = SCREEN_TEXT.beats.indexOf(beat) + 1; return `
 /** A house card: seal, name, district and head, a style chip, a row of faces, the latest talk, a story's pips. */
 function tongCard(state, t) {
   const faces = [...(t.head ? [{ id: t.table.find((x) => x.head)?.id, name: t.head, head: true }] : []), ...t.names].filter((n) => n.id);
+  // The board's card look (2026-12-04, City as an instrument): a label line (the style's light, district, head), the seal and the
+  // name, the chips as outlined tags, the faces, the latest talk after a ▌, and a story's pips on the foot.
   return `<li class="house" data-style="${esc(t.style)}" style="--tong:${SEAL_COLOUR[t.style] ?? 'var(--accent-2)'}">
+    <p class="house__ch" aria-hidden="true"><i class="house__light"></i><b>${esc(place(t.home))}</b>${t.head ? ` // run by ${esc(t.head)}` : ''}</p>
     <button class="house__top" data-action="tong-page" data-id="${esc(t.id)}" data-style="${esc(t.style)}">${seal(t, 44)}
       <span class="house__what"><span class="tongcard__name">${esc(t.name)}</span>
-        <span class="small muted">${esc(place(t.home))}${t.head ? ` · run by ${esc(t.head)}` : ''}</span></span>
+        <span class="small muted house__where">${esc(place(t.home))}${t.head ? ` · run by ${esc(t.head)}` : ''}</span></span>
       <span class="tongcard__go">Open ›</span></button>
-    <div class="chips"><span class="chip">${esc(STYLE_TEXT[t.style].label)}</span>${HABITS[t.habit] ? `<span class="chip chip--habit">${esc(HABITS[t.habit].label)}</span>` : ''}<span class="chip chip--state chip--${esc(t.state ?? 'unknown')}" aria-label="${t.state ? `Doing: ${esc(HOUSE_STATE[t.state])}` : 'Not watched yet'}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span></div>
+    <div class="chips house__tags"><span class="chip chip--style">${esc(STYLE_TEXT[t.style].label)}</span>${HABITS[t.habit] ? `<span class="chip chip--habit">${esc(HABITS[t.habit].label)}</span>` : ''}<span class="chip chip--state chip--${esc(t.state ?? 'unknown')}" aria-label="${t.state ? `Doing: ${esc(HOUSE_STATE[t.state])}` : 'Not watched yet'}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span></div>
     ${faces.length ? `<div class="faces">${faces.map((n) => `<button class="facebtn" data-action="tong-name" data-id="${esc(n.id)}" aria-label="${esc(n.name)}">${faceOfCard(state, n.id, 36)}</button>`).join('')}</div>` : ''}
     ${t.said ? `<p class="small house__said">${esc(wordText(t.said))}</p>` : ''}
     ${t.story ? `<div class="story">${pips(t.story.beat)}<span class="story__word">${esc(storyWord(t.story))}</span></div>` : ''}

@@ -4573,3 +4573,65 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 /* Out now's head wraps its filter onto a second line when the title fills a phone's width. */
 .cx-out .jx-ph { flex-wrap: wrap; row-gap: 0; }
 .cx-out .jx-ph__t { white-space: normal; padding: 12px 0; }
+
+/* The tong house cards and free-name cards in the board's card look (2026-12-04, owner: "now do the tong house cards in the same style";
+   ui/tongs.js tongCard, freeRow). Two across from 290px each, each card Needs you's card as on Jobs and Districts: the dot grid on a
+   near-black gradient, a 1px #3a373f edge, one cut top-right with its hairline, teal ruler ticks along the top, a shadow; a label line in
+   monospace (a 6px light in the style's colour, the district in teal, the head); the seal and the name in display caps; the chips as
+   1px outlined caps (style grey, habit teal, state: ? grey, Flush teal, Stretched and Selling amber); the faces; the latest talk after a
+   teal ▌; a story's pips and word in amber on a hairline foot. Free names: the same card, a green light, the face and Open in Leads ›. */
+.cx .tongs__list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; }
+.cx .tongs__list > li { display: flex; min-width: 0; padding: 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.cx .house, .cx .tongcard { position: relative; width: 100%; margin: 0; padding: 18px 18px 14px; display: grid; align-content: start; gap: 12px; list-style: none; color: var(--text); text-align: left;
+  background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
+  border: 1px solid #3a373f; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.cx .tongs__list > li.house { display: grid; }
+.cx .house::before, .cx .tongcard::before { content: ''; position: absolute; left: 12px; right: 26px; top: 0; width: auto; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.35) 0 1px, transparent 1px 8px); }
+.cx .house::after, .cx .tongcard::after { content: ''; position: absolute; inset: -1px; pointer-events: none; background: linear-gradient(225deg, transparent 6.4px, #2c2a30 6.4px 7.8px, transparent 7.8px) top right / 12px 12px no-repeat; }
+.cx .house:hover, .cx .house:focus-within, .cx .tongcard:hover, .cx .tongcard:focus-visible { border-color: color-mix(in srgb, var(--dsp-teal) 40%, #2c2a30); }
+.house__ch { display: none; }
+.cx .house__ch { display: block; margin: 0 0 -4px; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8d8794;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx .house__ch b { color: color-mix(in srgb, var(--dsp-teal) 80%, #fff); font-weight: 600; }
+.house__light { display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: 1px; background: var(--tong, #4a4650); }
+.cx .house__where { display: none; }
+.cx .house__top { min-height: 48px; padding: 0; gap: 14px; }
+.cx .house .tongcard__name, .cx .tongcard .tongcard__name { font: 700 1.15rem var(--display); letter-spacing: 0.08em; color: #f4fbfa; line-height: 1.15; overflow-wrap: anywhere; }
+.cx .tongcard__go { align-self: center; color: var(--dsp-teal); font: 600 0.68rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; }
+.cx .house__tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.cx .house .chip { padding: 1px 6px; border: 1px solid currentColor; font: 600 0.66rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #8a828b; background: none; }
+.cx .house .chip--habit, .cx .house .chip--flush { color: var(--dsp-teal); }
+.cx .house .chip--stretched, .cx .house .chip--selling { color: var(--dsp-amber); }
+.cx .house .chip--unknown { color: #6d7787; border-style: dashed; min-width: 28px; text-align: center; }
+.cx .house .faces { display: flex; flex-wrap: wrap; gap: 0 2px; margin: -2px -4px; }
+.cx .house__said { margin: 0; color: #b7b0b9; font-size: 0.84rem; line-height: 1.45; }
+.cx .house__said::before { content: '▌' / ''; color: var(--dsp-teal); margin-right: 6px; }
+.cx .house .story { margin: 0; padding-top: 12px; border-top: 1px solid #2a282e; }
+.cx .house .pips i { width: 5px; height: 12px; background: #2c2a30; } .cx .house .pips i.on { background: var(--dsp-amber); }
+.cx .house .story__word { color: var(--dsp-amber); font: 600 0.74rem var(--display); letter-spacing: 0.12em; }
+/* Free names: the same card as a button, a green light down the label's place (the face first, then the name and the read). */
+.cx .tongcard { display: flex; align-items: center; gap: 14px; min-height: 0; padding-top: 20px; cursor: pointer; }
+.cx .tongcard::before { box-shadow: none; }
+.cx .tongcard .tongcard__what { gap: 4px; }
+.cx .tongcard[data-style="free"] .small.muted { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: #8d8794; order: -1; }
+.cx .tongcard .tongcard__what > .small:not(.muted) { color: #b7b0b9; font-size: 0.84rem; }
+.cx .tongcard[data-style="free"] { box-shadow: inset 3px 0 0 #5fe0a5; }
+.cx .tongs__list > li.house { padding: 18px 18px 14px; }
+/* The Book card: the same card, its S in sodium, a 2px sodium edge. */
+.cx .slatecard { margin: 0 0 14px; padding-top: 18px; box-shadow: inset 2px 0 0 #f2d541; }
+.cx .slatecard .small.muted { font-size: 0.84rem; }
+/* Names on the street as Today's rows: hairlines, no boxes; ours with a teal edge. */
+.cx .streetnames { gap: 0; }
+.cx .streetname { padding: 8px 8px; background: none; border: 0; border-top: 1px solid var(--dsp-hair); }
+.cx .streetname.is-own { box-shadow: inset 3px 0 0 var(--dsp-teal); }
+.cx .streetname > .small.muted { font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #8d8794; }
+.cx .streetname strong { font-family: var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+/* The ladder in the same palette: near-black, hairlines, monospace rung names; ours a teal edge and wash. */
+.cx .ladder { margin: 0 0 6px; border: 1px solid var(--dsp-panel); background: #0f0e12; }
+.cx .rung { border-bottom-color: var(--dsp-hair); }
+.cx .rung::before { background: #2c2a30; }
+.cx .rung--ours { background: linear-gradient(90deg, rgba(111, 184, 176, 0.1), transparent 70%); }
+.cx .rung--ours::before { background: var(--dsp-teal); width: 3px; }
+.cx .rung__name { width: 96px; font: 600 0.66rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; color: #8d8794; }
+.cx .rung--ours .rung__name { color: var(--dsp-teal); }
+.cx .rung__none { color: #6a6470; }

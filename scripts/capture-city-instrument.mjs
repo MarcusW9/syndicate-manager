@@ -53,7 +53,7 @@ try {
     await shot('4-district-page');
     await click('[data-action="back"]');
     await click('[data-action="city-tab"][data-id="tongs"]');
-    await shot('5-tongs', false);
+    await shot('5-tongs');
     await click('[data-action="book"]');
     await shot('6-book', false);
     await p.close();
