@@ -338,7 +338,7 @@ function boardSlide() {
     const short = shortFor(j, free);
     const tag = j.expiresDay <= state.day ? ['Last day', 'warn'] : j.expiresDay === state.day + 1 ? ['Ends tmrw', 'warn'] : short ? [`Wants ${tpl?.crewSize}`, 'dim'] : j.offeredDay === state.day ? ['New', 'new'] : ['Open', 'dim'];
     return `<li><button class="dboard__row ${short ? 'is-short' : ''}" data-action="open-job" data-id="${esc(j.id)}">
-        <span class="dboard__name">${esc(tpl?.name ?? 'Job')}</span>
+        <span class="dboard__name">${esc(jobView(state, j).title)}</span>
         <span class="dboard__where">${esc(tpl?.district ? cityName(tpl.district) : '')}</span>
         <span class="dboard__tag dboard__tag--${tag[1]}">${esc(tag[0])}</span>
         <span class="dboard__pay">${money(jobView(state, j).pay)}</span>

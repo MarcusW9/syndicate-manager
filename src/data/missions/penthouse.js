@@ -11,13 +11,49 @@ export const PENTHOUSE = {
   days: 3,
   crewSize: 4,
   keyStats: ['stealth', 'tech', 'piloting'],
-  brief: 'A Glass Heights executive keeps a vault of crypto keys and jade in his penthouse, 71 floors up. He\'s in Singapore for three nights.',
+  brief: 'A Glass Heights executive keeps crypto keys and jade in a penthouse vault, 71 floors up. He\'s away and due back in three nights.',
+  // Each beat has three versions and the job has a bank of titles (core/variants.js, 2026-12-02): an offer picks one of
+  // each, so a repeat run reads differently. Every version has to fit every crisis below (the service lift, the vault
+  // in the study, and beat 4 never saying how they leave: the lockdown can send them over the roof).
   beats: [
-    'Glass Heights glitters in the rain. {driver} drops the crew at the service entrance of the tower.',
-    'Up the service lift, past a sleeping concierge, to the 71st floor.',
-    'The penthouse is all glass and white marble. The vault is behind a scroll painting in the study.',
-    'Keys in a drive, jade in a bag. Down the lift, out the loading dock, into the van.',
-    'From the flyover, the tower is just another light in the skyline.',
+    [
+      'Glass Heights glitters in the rain. {driver} drops the crew at the service entrance of the tower.',
+      '{driver} pulls up at the service entrance. Warm air from the tower vents fogs the van windows.',
+      'The lobby has a brass canopy. At the service entrance, {driver} drops the crew under a bare strip light.',
+    ],
+    [
+      'Up the service lift, past a sleeping concierge, to the 71st floor.',
+      'The service lift smells of bleach. On the 71st floor, the doors open onto thick carpet.',
+      'The service lift rattles all the way up. At 71, it stops with a jolt.',
+    ],
+    [
+      'The penthouse is all glass and white marble. The vault is behind a scroll painting in the study.',
+      'A scroll of cranes wading in a river hangs in the penthouse study. The vault is behind it.',
+      'The harbour lights reflect in the penthouse windows. In the study, a scroll painting hides the vault.',
+    ],
+    [
+      'Keys on a drive, jade in a bag. Out of the tower, into the van.',
+      'Back in the van, the crew stow the drive with the keys. The jade is wrapped in a towel to stop it rattling.',
+      'The van doors shut. {tech} pockets the drive with the keys and slides the bag of jade under a seat.',
+    ],
+    [
+      'From the flyover, the tower is just another light in the skyline.',
+      'The van rounds a bend on the flyover. The tower slips behind a row of office blocks.',
+      'The flyover runs level with the rooftops. The penthouse lights are still well above them.',
+    ],
+  ],
+  // An offer's title on the board, with "Penthouse Heist" under it as a tag. A tied title ({ beat, version }, counted
+  // from 1) only comes up on a run that tells that version.
+  titles: [
+    { text: 'The 71st Floor' },
+    { text: 'Keys and Jade' },
+    { text: 'Behind the Scroll' },
+    { text: 'Vault Above the Harbour' },
+    { text: 'Service Lift to 71' },
+    { text: 'Three Nights Away' },
+    { text: 'Jade on the Flyover' },
+    { text: 'Cranes in the Study', beat: 3, version: 2 },
+    { text: 'Another Light in the Skyline', beat: 5, version: 1 },
   ],
   crises: [
     {

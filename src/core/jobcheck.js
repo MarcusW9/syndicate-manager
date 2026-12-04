@@ -35,11 +35,13 @@ const RETIRED_RE = new RegExp(`\\b(${RETIRED.map((n) => n.replace(/[-]/g, '\\-')
 
 export const MAX_LINE = 240; // a long line on a phone: about six lines of text
 export const MAX_LABEL = 70;
-export const MAX_BRIEF = 320; // the client's pitch has the planning screen to itself
+export const MAX_BRIEF = 320;
+export const MAX_TITLE = 28; // an offer's title on a phone's board card, uppercase, before it ellipsises // the client's pitch has the planning screen to itself
 
 /** Every string in a job worth reading, with where it is. */
 function texts(job) {
-  const out = [['brief', job.brief], ...job.beats.map((b, i) => [`beat ${i}`, b])];
+  const out = [['brief', job.brief], ...job.beats.flatMap((b, i) => (Array.isArray(b) ? b.map((x, k) => [`beat ${i} version ${k + 1}`, x]) : [[`beat ${i}`, b]]))];
+  for (const [k, t] of (Array.isArray(job.titles) ? job.titles : []).entries()) if (typeof t?.text === 'string') out.push([`title ${k + 1}`, t.text]);
   for (const c of job.crises ?? []) {
     out.push([`${c.id}: text`, c.text]);
     for (const ch of c.choices ?? []) {
@@ -80,6 +82,21 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
   if (job.rookie && job.threat !== 1) errors.push('a rookie job is threat 1');
   if (!job.brief) errors.push('no brief');
   if (!(job.beats?.length >= 4 && job.beats.length <= 5)) (job.beats?.length ? warnings : errors).push(`${job.beats?.length ?? 0} beats (4-5)`);
+  // Beat versions and titles (core/variants.js, 2026-12-02): a beat is a line or a list of lines; a title can be tied to a version.
+  for (const [i, b] of (job.beats ?? []).entries()) {
+    if (Array.isArray(b) && (!b.length || b.some((x) => typeof x !== 'string' || !x))) errors.push(`beat ${i}: every version must be a line of text`);
+  }
+  if (job.titles != null && !Array.isArray(job.titles)) errors.push('titles must be a list');
+  for (const [k, t] of (Array.isArray(job.titles) ? job.titles : []).entries()) {
+    if (!t?.text) { errors.push(`title ${k + 1}: no text`); continue; }
+    if (t.text.length > MAX_TITLE) warnings.push(`title ${k + 1} is ${t.text.length} characters (a board card holds about ${MAX_TITLE})`);
+    if (/\{\w+(:\w+)?\}/.test(t.text)) errors.push(`title ${k + 1}: no slots in a title`);
+    if ((t.beat == null) !== (t.version == null)) errors.push(`title ${k + 1}: a tied title names both beat and version`);
+    else if (t.beat != null && !(Array.isArray(job.beats?.[t.beat - 1]) ? t.version >= 1 && t.version <= job.beats[t.beat - 1].length : t.version === 1)) {
+      errors.push(`title ${k + 1}: beat ${t.beat} has no version ${t.version} (both count from 1)`);
+    }
+  }
+  if (job.titles?.length && !job.titles.some((t) => t?.beat == null)) errors.push('titles: at least one must be untied, so every run has a title');
   if (!job.keyStats?.length || job.keyStats.some((s) => !STATS.includes(s))) errors.push(`keyStats must be from ${STATS.join(', ')}`);
   if (job.heat !== 0) warnings.push(`heat ${job.heat}: every job has heat 0 (heat comes from choices)`);
   if (tier) {

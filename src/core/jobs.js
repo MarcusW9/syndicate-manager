@@ -17,6 +17,7 @@ import { nextRng } from './random.js';
 import { callingClients, trustOf, trustPay } from './clients.js';
 import { rumourFor } from './rumours.js';
 import { pickPrep } from './prep.js';
+import { pickVariant, jobTitle } from './variants.js';
 
 // A raid on a hall runs as a job of its own ('raid:<district>', data/raids.js), never on the board.
 export const templateById = (id) => MISSIONS.find((m) => m.id === id) ?? (String(id).startsWith('raid:') ? raidTemplate(id.slice(5)) : String(id).startsWith('post:') ? postTemplate(...String(id).slice(5).split(':')) : String(id).startsWith('exp:') ? expeditionTemplate(...String(id).slice(4).split(':')) : RETIRED_MISSIONS.find((m) => m.id === id));
@@ -159,8 +160,10 @@ export function addOffer(state, templateId, { rng = null, clientId = null } = {}
   // A long job's prep stops (core/prep.js), picked now so the board can show the route. Like a twist, they are a
   // variation: a plain offer (the opening board) has none.
   const prep = rng && isLongJob(tpl) ? pickPrep(state.seed, `job-${n}`, tpl, days) : [];
+  // Its beat versions and title (core/variants.js, save v102), a variation too, picked now so the board shows the title.
+  const variant = rng ? pickVariant(state.seed, `job-${n}`, tpl) : null;
   state.jobs.push({
-    id: `job-${n}`, templateId, clientId: client, days, ...(prep.length ? { prep } : {}),
+    id: `job-${n}`, templateId, clientId: client, days, ...(prep.length ? { prep } : {}), ...(variant ? { variant } : {}),
     payMult: Math.round(payMult * 100) / 100, threatDelta, twist, hinted,
     offeredDay: state.day, expiresDay: state.day + 6,
   });
@@ -174,9 +177,13 @@ export function jobView(state, job) {
   const delta = Math.max(1 - tpl.threat, Math.min(5 - tpl.threat, (job.threatDelta ?? 0) + (rumour?.threat ?? 0)));
   const trust = job.clientId ? trustOf(state, job.clientId) : null;
   const days = job.days ?? tpl.days;
+  const { title, kind, titled } = jobTitle(tpl, job.variant);
   return {
     tpl,
     jobId: job.id,
+    title, // the offer's title (core/variants.js), or the job's name
+    kind, // the job's name, shown as a tag under a title
+    titled,
     client: CLIENTS.find((c) => c.id === job.clientId) ?? null,
     trust,
     days,
@@ -303,7 +310,7 @@ export function postJobs(state, count = NEW_PER_WEEK, { slot = 0, routineOnly = 
     const client = CLIENTS.find((c) => c.id === job.clientId);
     state.inbox.unshift({
       id: `jobs-${state.day}`, type: 'job', day: state.day,
-      subject: `New job: ${templateById(job.templateId).name}`,
+      subject: `New job: ${jobTitle(templateById(job.templateId), job.variant).title}`,
       body: `${client ? `${client.name} has work for the crew.` : 'Walk-in work, no client attached.'} It's on the board for a week.`,
       blocking: false, read: false,
     });
