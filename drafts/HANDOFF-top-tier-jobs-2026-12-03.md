@@ -60,45 +60,14 @@ Each pitch gives its client, district and threat, then the job, then the stats i
 
 ### Threat 4
 
-**A. Before the Fault**: Auntie Fung · Old Town · 4 · F
-A tenement on Szeto's buyout list has had its wiring "inspected" twice this month. Fung wants three elderly tenants' papers and keepsakes out
-before anything happens, quietly, without frightening the building.
-- Crises: a neighbour who won't leave her shrine; a junction box someone has opened (awareness spots it); a rooftop route across to the next
-  block (agility); a Hoi-Sing van that arrives early.
-- Must not prove that Lo exists or that Szeto is behind it (that secret stays suspected). The crew sees a stranger's wiring, never a name.
-- Stats: awareness, agility, social, medical. Fight: `holdExtract`.
-
-**B. Impounded**: The Ferryman · Docks · 4
-The Wet Sleeve has towed the Ferryman's boat into the 4th Precinct pound on a neural-load-check pretext. A supply run to the Silt leaves
-tonight.
-- Ways to get it back: Inspector Cheuk will sell a release, at a price and an owed favour; or the crew takes it from the pound's slipway; or
-  it forges a harbour-master's release.
-- Crises: a pound clerk; a chained hull (demolitions is loud); piloting the boat out past a patrol launch.
-- Cheuk is "no immunity, no raid call-offs": he sells this one boat, nothing more.
-- Stats: piloting, social, stealth, demolitions. Fight: `holdExtract` with `pickup: 'launch'`.
-
-**C. Below the Waterline**: Forewoman Tse · Glass Heights · 4 · F
-Veridian-Apex sealed a maintenance shaft after an oxygen-quota sensor failed and blamed the Underterrace cooperative. The shaft's own logger
-proves it was the corp's sensor.
-- Crises: going down a dry riser (agility); bad air (medical); a sealed hatch (demolitions, or tech on its lock); a V-A safety team
-  arriving to "recover" the logger.
-- Stats: agility, medical, demolitions, tech. Fight: `holdHack`, opposition corporate.
-
 **D. Short Count**: Kwan Yiu-kit · Docks · 4 · single map (Kwan's two jobs are already multi-map)
 A bunker barge has been delivering fuel short to AHL's tugs for months, and Kwan's subcontract signs for it. Kwan needs the meter tampering
 proved before AHL's audit lands on him.
 - Crises: a barge engineer; a Red Lantern toll on the bunker quay; reading a meter seal (awareness); a fuel fire risk (medical, cool).
 - Stats: awareness, tech, social, medical. Fight: `holdHack`.
 
-**E. Off the Pace**: walk-in, Yip Ka-chun (racing integrity) · Basin · 4 · F
-A horse's telemetry tag is feeding its heart rate to an illegal odds feed before the Association sees it. Yip wants the relay found on race
-night, from a hired viewing pod over the course, without stopping the race.
-- Crises: flying the pod off its slot (piloting); spotting the relay among the floodlight rigs (awareness); a jockey's valet; Silver Fan
-  runners from the Undercroft.
-- Make it `walkIn: true` with Yip as the job giver, like `tack_ledger`.
-- Stats: piloting, awareness, tech, social. Fight: `holdYard`.
-
 **F. Collateral**: Madam Rao · Night Market · 4 · F
+*On hold (2026-12-04): drafted as `drafts/jobs/collateral.js`, not registered, because Rao already has two top-tier jobs.*
 A borrower pawned his late wife's gold to a Silver Fan parlour to pay Rao back, and the parlour sells it at Friday's auction. Rao wants it
 returned to him, "not to me, beta".
 - Crises: Tang Wai-chiu's third-floor parlour (social); the auction lot's case (agility or tech); a Silver Fan collector who recognises a
@@ -165,39 +134,6 @@ Derby night: someone means to fix the race through a viewing pod's downwash on t
 
 Each one replaces the PITCH block at the bottom of the prompt.
 
-**C. Below the Waterline**
-
-```
-Client: Forewoman Tse
-District: Glass Heights
-Tier: threat 4  routine: no
-Idea: Veridian-Apex sealed a maintenance shaft after an oxygen-quota sensor failed and blamed the Underterrace cooperative; the shaft's own logger proves it was the corp's sensor. Crises: going down a dry riser (agility), bad air (medical), a sealed hatch (demolitions, or tech on its lock), a V-A safety team arriving to "recover" the logger.
-Fight: yes: holdHack, corporate; one wave of the V-A safety team (corp) when the hatch opens
-Maps: no
-```
-
-**B. Impounded**
-
-```
-Client: the Ferryman
-District: the Docks
-Tier: threat 4  routine: no
-Idea: The Wet Sleeve has towed the Ferryman's boat into the 4th Precinct pound on a neural-load-check pretext, and a supply run to the Silt leaves tonight. Inspector Cheuk will sell a release for a price and an owed favour (he sells this one boat, nothing more: no immunity), or the crew takes it off the pound's slipway, or forges a harbour-master's release. Crises: a pound clerk, a chained hull (demolitions is loud), piloting out past a patrol launch.
-Fight: yes: holdExtract, pickup launch, police; a patrol launch's crew as a wave if the chain is blown
-Maps: no
-```
-
-**A. Before the Fault**
-
-```
-Client: Auntie Fung
-District: Old Town
-Tier: threat 4  routine: no
-Idea: A tenement on Mr. Szeto's buyout list has had its wiring "inspected" twice this month. Fung wants three elderly tenants' papers and keepsakes out before anything happens, quietly. Crises: a neighbour who won't leave her shrine, a junction box someone has opened (awareness spots it), a rooftop route to the next block (agility), a Hoi-Sing van arriving early. Hard rule: the crew sees a stranger's wiring, never a name; nothing proves who is behind it.
-Fight: yes: holdExtract, no opposition; hired hands in the stairwell as one wave
-Maps: no
-```
-
 **D. Short Count**
 
 ```
@@ -253,17 +189,6 @@ Fight: no
 Maps: yes: branches; the substation, a Ghost Circuit tunnel with a bypass (tech), Doc Siu's clinic on generator (medical), a flood door (demolitions); wrong stop: a substation a Hoi-Sing crew already fixed, who resent the help
 ```
 
-**E. Off the Pace**
-
-```
-Client: walk-in (Yip Ka-chun, the Racing Association's racing integrity)
-District: the Basin
-Tier: threat 4  routine: no
-Idea: A horse's telemetry tag is feeding its heart rate to an illegal odds feed before the Association sees it. Yip wants the relay found on race night from a hired viewing pod over the course, without stopping the race. Crises: flying the pod off its slot (piloting), spotting the relay among the floodlight rigs (awareness), a jockey's valet, Silver Fan runners from the Undercroft.
-Fight: yes: holdYard, no opposition; Silver Fan runners as one wave
-Maps: no
-```
-
 **K. Photo Finish**
 
 ```
@@ -286,7 +211,7 @@ Fight: no
 Maps: no
 ```
 
-(In order: C, B, A, D, F, I, J, H, E, K, G. If only eight get built, leave out G and K.)
+(Added 2026-12-04: A, B, C, D and E. Left, in order: F (on hold), I, J, H, K, G.)
 
 ## 6. The prompt for adding a batch of drafts
 
