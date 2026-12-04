@@ -84,3 +84,18 @@ test('Jobs › Trips shows the same rows for expeditions only', async () => {
   assert.equal(rows(html).length, 1);
   assert.match(html, /aria-label="Out on an expedition"/);
 });
+
+test("City › Map's frame: red with the reason in words while a crew calls, teal and quiet otherwise (owner's pick H3, 2026-12-04)", async () => {
+  const app = await boot({ state: busy() });
+  app.click('nav', 'city');
+  app.click('city-tab', 'map');
+  let html = app.html();
+  assert.match(html, /class="dsp-needs cx-map is-alarm"/, 'the frame is red while a call waits');
+  assert.match(html, /CH\.03 \/\/ City grid \/\/ 1 calling/, 'and says why in words, not colour alone');
+  const calm = await boot({ state: createNewGame({ seed: 1, startCrew: 'fresh' }) });
+  calm.click('nav', 'city');
+  calm.click('city-tab', 'map');
+  html = calm.html();
+  assert.match(html, /class="dsp-needs cx-map "/, 'teal with nothing waiting');
+  assert.match(html, /CH\.03 \/\/ City grid \/\/ \w+ watching/);
+});
