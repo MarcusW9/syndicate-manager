@@ -18,6 +18,8 @@ const r = s.rivals; const act = r.tongs.filter((t) => t.status === 'active');
 const big = act.find((t) => unsettledOf(r, t, s.day).length) ?? act[0];
 r.houseRead[big.id] = { level: 2, day: s.day - 7 };
 const q = rosterOf(r, big).find((c) => c.id !== big.headId); q.quiet = true; q.age = 22;
+// The first name on the table is fully scouted, so its profile shows stats, meters and traits.
+r.scouted = r.scouted ?? {}; r.scouted[rosterOf(r, big)[0].id] = 3;
 // Prefer a City or Harbour tong for the page, so its great hall shows.
 const view = rivalView(s);
 const top = view.tiers.find((t) => ['harbour', 'city'].includes(t.tier))?.tongs[0] ?? view.tiers[0].tongs[0];
