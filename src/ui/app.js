@@ -50,6 +50,14 @@ export function mountApp(el, initialState) {
     const next = dx < 0 ? 1 : 0;
     if (next !== V.reportPage) { V.reportPage = next; render(); }
   });
+  // City's map: the crews' faces sit off the labels by the map's width on screen, so place them again when the window
+  // changes size (ui/city.js refitCityMap; a no-op off City), once a frame at most.
+  let refitDue = false;
+  window.addEventListener?.('resize', () => {
+    if (refitDue) return;
+    refitDue = true;
+    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); });
+  });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
   root.addEventListener('input', (e) => {
