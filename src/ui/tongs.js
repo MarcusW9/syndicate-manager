@@ -56,6 +56,9 @@ export function renderGoneElsewhere(state) {
 const MOVE_MARK = { up: ['▲', 'up'], down: ['▼', 'down'], new: ['NEW', 'new'], returns: ['BACK', 'new'] };
 const firstName = (name) => String(name).split(' ')[0];
 const cap = (w) => String(w ?? '').replace(/^./, (c) => c.toUpperCase());
+/** City's instrument look (2026-12-04): a panel head with Back, a monospace label and a note on the right; a readout. */
+const panelHead = (back, label, right = '', light = '') => `<div class="jx-ph">${back ? `<button class="cx-back" data-action="back">‹ ${esc(back)}</button>` : ''}<p class="jx-ph__t">${light ? `<i class="jx-light" style="background:${light}" aria-hidden="true"></i>` : ''}${label}</p>${right ? `<span class="jx-ph__r">${right}</span>` : ''}</div>`;
+const readout = (label, value) => `<div class="cx-read"><span class="cx-read__l">${esc(label)}</span><span class="cx-read__v">${value}</span></div>`;
 /** A tile for a slate name: portrait, first name, the tong's seal in the corner and the move mark. */
 function slateTile(state, n, opId) {
   const corner = n.yours ? seal({ ours: true, name: tongNameOf(state) }, 20) : n.free ? seal('free', 20) : n.tong ? seal({ name: n.tong, style: n.style }, 20) : '';
@@ -93,12 +96,18 @@ function bookPage(state, back, filter = 'all') {
         ${n.id && !n.yours ? `<button class="btn" data-action="lead-name" data-id="${esc(n.id)}">Scout ›</button>` : ''}
       </li>`).join('')}</ul>` : '';
   const quiet = v.gone.length ? `<p class="small muted">Gone quiet this month: ${esc(v.gone.map((g) => g.name).join(', '))}.</p>` : '';
-  return `<section class="panel tongs bookpage">
-    <button class="linkbtn" data-action="back">‹ ${esc(back)}</button>
-    <h1 class="cityhead">The Anchor's Book</h1>
-    <p class="small muted">${esc(BOOK_TEXT.note)}</p>
-    ${v.published ? filters + slate + watch + quiet : `<p class="small">${esc(BOOK_TEXT.empty)}</p>`}
-  </section>`;
+  return `<section class="jx-panel tongs bookpage cx-bookpanel" aria-label="The Anchor's Book">
+    ${panelHead(back, `<span aria-hidden="true">Book // </span><b>The Anchor's slate</b>`, v.published ? 'Chalked this month' : 'Not chalked yet', '#f2d541')}
+    <div class="cx-bookpanel__body">
+      <div class="cx-bookhead"><span class="slatecard__s" aria-hidden="true">S</span><div><h1 class="cityhead">The Anchor's Book</h1>
+        <p class="small muted">${esc(BOOK_TEXT.note)}</p></div></div>
+      ${v.published ? filters + slate : `<p class="small">${esc(BOOK_TEXT.empty)}</p>`}
+    </div>
+  </section>
+  ${v.published && (watch || quiet) ? `<section class="jx-panel tongs cx-file" aria-label="Ones to watch">
+    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Watch // </span>Ones to watch')}
+    <div class="cx-file__body">${watch.replace('<h2>Ones to watch</h2>', '')}${quiet}</div>
+  </section>` : ''}`;
 }
 
 /** Where a runner stands on the slate, as a line ('' when they are not on it). */
@@ -158,12 +167,15 @@ const pips = (beat) => { const n = SCREEN_TEXT.beats.indexOf(beat) + 1; return `
 /** A house card: seal, name, district and head, a style chip, a row of faces, the latest talk, a story's pips. */
 function tongCard(state, t) {
   const faces = [...(t.head ? [{ id: t.table.find((x) => x.head)?.id, name: t.head, head: true }] : []), ...t.names].filter((n) => n.id);
+  // The board's card look (2026-12-04, City as an instrument): a label line (the style's light, district, head), the seal and the
+  // name, the chips as outlined tags, the faces, the latest talk after a ▌, and a story's pips on the foot.
   return `<li class="house" data-style="${esc(t.style)}" style="--tong:${SEAL_COLOUR[t.style] ?? 'var(--accent-2)'}">
+    <p class="house__ch" aria-hidden="true"><i class="house__light"></i><b>${esc(place(t.home))}</b>${t.head ? ` // run by ${esc(t.head)}` : ''}</p>
     <button class="house__top" data-action="tong-page" data-id="${esc(t.id)}" data-style="${esc(t.style)}">${seal(t, 44)}
       <span class="house__what"><span class="tongcard__name">${esc(t.name)}</span>
-        <span class="small muted">${esc(place(t.home))}${t.head ? ` · run by ${esc(t.head)}` : ''}</span></span>
+        <span class="small muted house__where">${esc(place(t.home))}${t.head ? ` · run by ${esc(t.head)}` : ''}</span></span>
       <span class="tongcard__go">Open ›</span></button>
-    <div class="chips"><span class="chip">${esc(STYLE_TEXT[t.style].label)}</span>${HABITS[t.habit] ? `<span class="chip chip--habit">${esc(HABITS[t.habit].label)}</span>` : ''}<span class="chip chip--state chip--${esc(t.state ?? 'unknown')}" aria-label="${t.state ? `Doing: ${esc(HOUSE_STATE[t.state])}` : 'Not watched yet'}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span></div>
+    <div class="chips house__tags"><span class="chip chip--style">${esc(STYLE_TEXT[t.style].label)}</span>${HABITS[t.habit] ? `<span class="chip chip--habit">${esc(HABITS[t.habit].label)}</span>` : ''}<span class="chip chip--state chip--${esc(t.state ?? 'unknown')}" aria-label="${t.state ? `Doing: ${esc(HOUSE_STATE[t.state])}` : 'Not watched yet'}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span></div>
     ${faces.length ? `<div class="faces">${faces.map((n) => `<button class="facebtn" data-action="tong-name" data-id="${esc(n.id)}" aria-label="${esc(n.name)}">${faceOfCard(state, n.id, 36)}</button>`).join('')}</div>` : ''}
     ${t.said ? `<p class="small house__said">${esc(wordText(t.said))}</p>` : ''}
     ${t.story ? `<div class="story">${pips(t.story.beat)}<span class="story__word">${esc(storyWord(t.story))}</span></div>` : ''}
@@ -204,18 +216,32 @@ function tongPage(state, view, id, back) {
   for (const { tier, tongs } of view.tiers) {
     const t = tongs.find((x) => x.id === id);
     if (!t) continue;
-    return `<section class="panel tongs">
-      <button class="linkbtn" data-action="back">‹ ${esc(back)}</button>
-      <div class="filehead">${seal(t, 60)}<div><h1 class="cityhead filename">${esc(t.name)}</h1>
-        <p class="small muted">${esc(tierName(tier))} tong · ${esc(STYLE_TEXT[t.style].label)} · ${esc(place(t.home))}</p></div></div>
+    const colour = SEAL_COLOUR[t.style] ?? '#8a93a6';
+    // Two panels (2026-12-04, City as an instrument): the house (its hall, seal and name, readouts, what we know, Watch), then its file (Their story, The table).
+    return `<section class="jx-panel tongs cx-tong" style="--tong:${colour}" aria-label="${esc(t.name)}">
+      ${panelHead(back, `<span aria-hidden="true">Tong // </span><b>${esc(tierName(tier))}</b>`, esc(place(t.home)), colour)}
       ${greatHallBlock(t, tier)}
-      <p class="small">${esc(STYLE_TEXT[t.style].line)}${HABITS[t.habit] ? ` ${esc(HABITS[t.habit].line)}` : ''}</p>
-      ${houseReadBlock(state, t)}
-      <h2>Their story</h2>
-      ${t.track.length ? `<ol class="track">${t.track.map((e, i) => `<li class="${i === 0 ? 'on' : ''}"><b>${esc(SCREEN_TEXT.when[e.when])}</b>${esc(wordText(e))}</li>`).join('')}</ol>` : `<p class="small muted">${esc(SCREEN_TEXT.quietTrack)}</p>`}
-      ${t.table.length ? `<h2>The table</h2><div class="tiles">${t.table.map((n) => tableTile(state, n)).join('')}</div>` : ''}
-      ${t.others ? `<p class="small muted">${esc(OTHERS_LINE.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}
-      ${watchBlock(state, t)}
+      <div class="filehead cx-tong__head">${seal(t, 60)}<div><h1 class="cityhead filename">${esc(t.name)}</h1>
+        <p class="small muted">${esc(tierName(tier))} tong · ${esc(STYLE_TEXT[t.style].label)} · ${esc(place(t.home))}</p></div></div>
+      <div class="cx-reads">
+        ${readout('Style', esc(STYLE_TEXT[t.style].label))}
+        ${readout('Habit', esc(HABITS[t.habit]?.label ?? '—'))}
+        ${readout('Doing', `<span class="cx-state cx-state--${esc(t.state ?? 'unknown')}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span>`)}
+        ${readout('Table', `${t.table.length}${t.others ? '+' : ''}`)}
+      </div>
+      <div class="cx-tong__body">
+        <p class="small">${esc(STYLE_TEXT[t.style].line)}${HABITS[t.habit] ? ` ${esc(HABITS[t.habit].line)}` : ''}</p>
+        ${houseReadBlock(state, t)}
+        ${watchBlock(state, t)}
+      </div>
+    </section>
+    <section class="jx-panel tongs cx-file" aria-label="Their story and the table">
+      ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">File // </span>Their story')}
+      <div class="cx-file__body">
+        ${t.track.length ? `<ol class="track">${t.track.map((e, i) => `<li class="${i === 0 ? 'on' : ''}"><b>${esc(SCREEN_TEXT.when[e.when])}</b>${esc(wordText(e))}</li>`).join('')}</ol>` : `<p class="small muted">${esc(SCREEN_TEXT.quietTrack)}</p>`}
+        ${t.table.length ? `<h2 class="cx-sub"><span aria-hidden="true">Table // </span>The table</h2><div class="tiles">${t.table.map((n) => tableTile(state, n)).join('')}</div>` : ''}
+        ${t.others ? `<p class="small muted">${esc(OTHERS_LINE.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}
+      </div>
     </section>`;
   }
   return '';
@@ -255,6 +281,11 @@ function scoutBar(state, ref) {
   return `<div class="scoutbar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.of}" aria-valuenow="${p.day - 1}" aria-label="${esc(p.handle)} scouting: day ${p.day} of ${p.of}"><span class="small">${esc(p.handle)} is scouting · <strong>Day ${p.day} of ${p.of}</strong></span><span class="scoutbar__track">${Array.from({ length: p.of }, (_, i) => `<i class="${i < p.day - 1 ? 'is-done' : i === p.day - 1 ? 'is-now' : ''}"></i>`).join('')}</span></div>`;
 }
 
+/** Each stat's own hue on a name's profile (owner's pick F, 2026-12-04): the tile, its label and its meter take it. */
+const STAT_HUE = { combat: '#ff3d5f', stealth: '#b48cff', tech: '#3de8d8', social: '#f2d541', piloting: '#5aa7ff', medical: '#5fd38d', cool: '#e2a23f', endurance: '#ff7aa8' };
+/** A stat tile with a meter under the number (out of 20), in the stat's hue; unknown is a dim `?` and an empty meter. */
+const meterTile = (k, v) => `<div class="${v == null ? 'stat--unknown' : ''}" style="--h:${STAT_HUE[k] ?? '#6fb8b0'}"><dt class="iconword">${statGlyph(k)}${esc(statLabel(k))}</dt><dd>${v == null ? '?' : v}<span class="cx-meter" aria-hidden="true"><i style="width:${v == null ? 0 : Math.min(100, v * 5)}%"></i></span></dd></div>`;
+
 /** A slot (skill, gear) we can't see until they are ours: a dashed `?`. */
 const unknownSlot = (label) => `<div class="slot--unknown"><span class="small muted">${esc(label)}</span><b>?</b></div>`;
 
@@ -262,9 +293,9 @@ const unknownSlot = (label) => `<div class="slot--unknown"><span class="small mu
  * What scouting has shown so far, laid out like our own crew's page: stats, traits, development, skills and gear,
  * with a `?` wherever we have not seen it yet. A trip unlocks stats (a first look), then traits and a sharper read.
  */
-function nameKnow(r) {
+function knowParts(r, tile = statTile) {
   const known = r.stats ? STAT_ORDER.length : 0;
-  const stats = `<h2>Stats</h2><dl class="stats">${STAT_ORDER.map((k) => statTile(k, r.stats ? r.stats[k] : null)).join('')}</dl>
+  const stats = `<h2>Stats</h2><dl class="stats">${STAT_ORDER.map((k) => tile(k, r.stats ? r.stats[k] : null)).join('')}</dl>
     <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'Stats: a scouting trip shows them.'}</p>`;
   const traits = `<h2>Traits</h2>${r.traits ? (r.traits.length ? `<ul class="tchips">${r.traits.map((t) => `<li><span class="tchip tchip--born">${traitGlyph(TRAITS[t]?.icon)}<span>${esc(TRAITS[t]?.name ?? t)}</span></span></li>`).join('')}</ul>` : '<p class="muted small">None.</p>') : `<ul class="tchips"><li><span class="tchip tchip--unknown">?</span></li><li><span class="tchip tchip--unknown">?</span></li></ul><p class="small muted">A second look shows their traits.</p>`}`;
   const potential = `<h2>Development</h2><p class="small">${r.potential ? esc(POTENTIAL_TEXT[r.potential]) : '?'}</p>`;
@@ -274,7 +305,11 @@ function nameKnow(r) {
   const old = r.age ? `<p class="small muted">${esc(READ_AGE[r.age].replace(/^./, (c) => c.toUpperCase()))}.${r.changed ? ` ${esc(CHANGED_LINE)}` : ''}</p>` : '';
   const gear = `<h2>Skills</h2><div class="nameslots">${['Move', 'Payload', 'Spec'].map(unknownSlot).join('')}</div>
     <h2>Gear</h2><div class="nameslots">${['Armour', 'Implant 1', 'Implant 2'].map(unknownSlot).join('')}</div><p class="small muted">Skills and gear show once they are ours.</p>`;
-  return `<div class="nameknow"><h2>What we know</h2>${stats}${traits}${potential}${note}${slate}${unsettled}<p class="small muted">${esc(SCOUT_LEVEL_TEXT[r.level])}</p>${old}${gear}</div>`;
+  return { stats, traits, potential, note, slate, unsettled, level: `<p class="small muted">${esc(SCOUT_LEVEL_TEXT[r.level])}</p>`, old, gear };
+}
+function nameKnow(r) {
+  const k = knowParts(r);
+  return `<div class="nameknow"><h2>What we know</h2>${k.stats}${k.traits}${k.potential}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}${k.gear}</div>`;
 }
 
 const goneCard = (back) => `<section class="panel tongs"><button class="linkbtn" data-action="back">‹ ${esc(back)}</button><h1 class="cityhead">Gone</h1><p class="small muted">${esc(SIGN_REASON.gone)}</p></section>`;
@@ -287,11 +322,26 @@ function nameProfile(state, slugId, back) {
   const card = findCard(state, slugId);
   if (!card) return goneCard(back);
   const r = readFor(state, card);
-  return `<section class="panel tongs namepage">
-    <button class="linkbtn" data-action="back">‹ ${esc(back)}</button>
-    ${nameHead(state, card, r)}
-    ${nameKnow(r)}
-    <button class="btn btn--primary" data-action="lead-name" data-id="${esc(card.id)}">View in Leads ›</button>
+  const k = knowParts(r, meterTile);
+  const where = r.tong ? `with ${r.tong}` : r.from ? `lately of ${r.from}` : 'between tongs';
+  const slate = bookLine(state, card.runnerId ?? card.id);
+  const word = fill(RATING_WORDS[r.word] ?? '', { role: r.role, home: inText(r.home) }).replace(/^./, (c) => c.toUpperCase());
+  const cap = (t) => esc(String(t ?? '?').replace(/^./, (c) => c.toUpperCase()));
+  // Their tong's seal colour runs through the name's panel (owner's pick F: A's panel, B's file); a name between tongs is grey.
+  const house = rivalView(state).tiers.flatMap((g) => g.tongs).find((t) => t.name === (r.tong ?? r.from));
+  const colour = house ? SEAL_COLOUR[house.style] ?? '#8a93a6' : '#8a93a6';
+  const badge = house ? `<span class="cx-name__seal" aria-hidden="true">${esc(sealLetters(house.name))}</span>` : '';
+  return `<section class="jx-panel tongs namepage cx-name" style="--t:${colour}" aria-label="${esc(r.name)}">
+    ${panelHead(back, `<span aria-hidden="true">Name // </span><b>${esc(where)}</b>`)}
+    <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
+      <p class="small">${esc(word)}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>
+    <div class="cx-reads">${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
+    <div class="cx-file__body">${r.potential ? k.potential : '<h2>Development</h2><p class="small muted">Not seen yet.</p>'}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}</div>
+  </section>
+  <section class="jx-panel tongs cx-file cx-know" aria-label="What we know">
+    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">File // </span>What we know', r.stats ? 'Scouted' : 'Street word only')}
+    <div class="cx-file__body nameknow">${k.stats}${k.traits}${k.gear}</div>
+    <button class="jx-foot" data-action="lead-name" data-id="${esc(card.id)}">View in Leads ›<span>Price, scouting and Sign</span></button>
   </section>`;
 }
 
