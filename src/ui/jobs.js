@@ -242,7 +242,6 @@ function jobCard(j) {
   const worn = r?.crew.map((op) => ({ op, a: availability(state, op) })).find((x) => x.a.reason === 'fatigued' || x.a.reason === 'light injury');
   const note = !r ? '' : r.short ? `short ${r.short}` : worn ? `${worn.op.handle} is ${worn.a.reason === 'fatigued' ? 'tired' : 'hurt'}` : '';
   // The job's key skills, each an icon with its name (2026-11-05: the icons alone didn't say what they were).
-  const stats = t.keyStats.map((k) => `<span class="keyglyph">${statGlyph(k)}<span>${esc(statName(k).toLowerCase())}</span></span>`).join('');
   const size = r ? r.size || t.crewSize : null;
   const [status, tone] = jobStatus(j, size ?? t.crewSize, Boolean(r?.short));
   const n = boardOrder().findIndex((x) => x.id === j.id) + 1;
@@ -252,10 +251,8 @@ function jobCard(j) {
         <button class="jobcard jx-card ${V.plan?.jobId === j.id ? 'is-selected' : ''} ${r ? '' : 'is-reading'} ${r?.short ? 'is-short' : ''}" data-action="open-job" data-id="${esc(j.id)}">
           <span class="jx-card__ch"><i class="jx-light jx-light--${tone}" aria-hidden="true"></i><span aria-hidden="true">Job.${String(n).padStart(2, '0')} // </span><b>${esc(cityName(t.district))}</b> <span aria-hidden="true">//</span><span class="sr-only">,</span> <span class="jobcard__client">${esc(v.client?.name ?? 'Walk-in')}</span></span>
           <span class="jx-card__top"><strong class="jobcard__name">${esc(v.title)}</strong><span class="jx-pay"><span class="jx-pay__ghost" aria-hidden="true">${esc(pay.replace(/\d/g, '8'))}</span><strong class="jobcard__pay">${esc(pay)}</strong></span></span>
-          ${v.titled ? `<span class="jx-kind">${esc(v.kind)}</span>` : ''}
           <span class="jx-card__mid">
             <span class="jx-crew">${r?.crew.length ? `<span class="dsp-faces" aria-hidden="true">${r.crew.slice(0, 4).map((op) => face(op, 'sm')).join('')}</span>` : ''}<span>${r ? `<span class="jobcard__n">${size}</span> ${size === 1 ? 'runner' : 'runners'}` : '<span class="jobcard__n jobcard__wait" aria-label="Joss is still counting">–</span> runners'} · ${esc(crewStandard(v.threat).label)}${note ? ` · <span class="jobcard__note">${esc(note)}</span>` : ''}</span></span>
-            <span class="keyglyphs">${stats}</span>
           </span>
           <span class="jx-card__bot">${riskGauge(r?.level)}${flags.map(([ftone, text]) => `<span class="flag flag--${ftone}">${esc(text)}</span>`).join('')}<span class="jx-tag jx-tag--${tone}">${esc(status)}</span></span>
         </button>

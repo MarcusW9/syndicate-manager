@@ -4095,9 +4095,9 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-ph__t, .jx-ph__r { white-space: nowrap; }
 
 /* The cards */
-.jx-cards { list-style: none; margin: 0; padding: 14px 14px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; align-content: start; }
+.jx-cards { list-style: none; margin: 0; padding: 14px 14px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; align-content: start; }
 .jx-cards > li { display: flex; min-width: 0; }
-.jx-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; width: 100%; padding: 12px 14px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
+.jx-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; width: 100%; padding: 18px 18px 16px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
   background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
   border: 1px solid #3a373f; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
 .jx-card > * { min-width: 0; }
@@ -4129,7 +4129,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-crew { display: inline-flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--muted); }
 .jx-crew .dsp-faces .face { box-shadow: 0 0 0 1px #17161a; }
 .jx-card .keyglyphs { flex-wrap: wrap; gap: 2px 10px; }
-.jx-card__bot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 9px; border-top: 1px solid #2a282e; }
+.jx-card__bot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding-top: 14px; border-top: 1px solid #2a282e; }
 .jx-card .flag, .jx-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; border: 1px solid currentColor; white-space: nowrap;
   font: 600 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
 .jx-tag--new { color: var(--dsp-teal); } .jx-tag--warn { color: var(--dsp-amber); } .jx-tag--dim { color: #6d7787; }
