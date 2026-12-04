@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- Mockup (2026-12-04): the name profile's holo card (round 2, I) as the look for the rarest guns (owner: "see what this holo
+     looks like for the most rarest/ highest rarity guns"). The game's own drawings (ui/art.js gearArt) and data (data/apexGear.js,
+     core/gear.js makeItem, perks): the three Apex guns, then a Premium rifle and pistol to show the effect one tier down. Not in the game.
+     Open through vite (npm run dev, then /docs/mockups/2026-12-04-holo-guns/); capture.mjs takes the shots. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holo guns</title>
+<link rel="stylesheet" href="/src/ui/styles.css">
+<style>
+  body { margin: 0; background: #0b0a0d; color: #d2cbcf; padding: 24px; font-family: var(--body, Inter, sans-serif); }
+  h1 { font: 700 1.1rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #8d8794; margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 26px; max-width: 1400px; align-items: stretch; }
+  .holo { display: grid; } .holo__in { align-content: start; }
+  .holo { --c: #f0bd3f; --c2: #3de8d8; --c3: #b48cff; position: relative; padding: 3px; color: #e8e2e6;
+    background: linear-gradient(135deg, var(--c), var(--c2) 35%, var(--c3) 65%, var(--c));
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--c) 35%, transparent)); }
+  .holo__in { position: relative; overflow: hidden; display: grid; gap: 0; background: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 1.2px) 0 0 / 12px 12px, #141317;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+  /* the foil: a rainbow sheen and a moving glint (stopped for the screenshot) */
+  .holo__in::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; mix-blend-mode: color-dodge; opacity: 0.35;
+    background: linear-gradient(115deg, transparent 20%, rgba(255, 80, 160, 0.5) 32%, rgba(80, 255, 220, 0.5) 42%, rgba(255, 240, 120, 0.5) 52%, transparent 64%); background-size: 250% 250%; background-position: var(--g, 30%) 50%; }
+  .holo__in::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0.12;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.6) 0 1px, transparent 1px 5px); }
+  .holo__art { position: relative; height: 210px; margin: 12px 12px 0; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+    background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--c) 32%, #141317), #0b0a0d 72%); overflow: hidden; }
+  .holo__art::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 55%, color-mix(in srgb, var(--c) 14%, transparent) 0 6deg, transparent 6deg 18deg); }
+  .holo__art svg { position: relative; width: 88%; height: auto; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--c) 55%, transparent)); }
+  .holo__tag { position: absolute; top: 22px; left: 22px; z-index: 2; padding: 3px 8px; font: 700 0.62rem ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #0b0a0d; background: var(--c); }
+  .holo__no { position: absolute; top: 24px; right: 24px; z-index: 2; font: 600 0.58rem ui-monospace, monospace; letter-spacing: 0.12em; color: color-mix(in srgb, var(--c) 80%, #fff); }
+  .holo__name { position: relative; z-index: 2; margin: -34px 12px 0; padding: 8px 14px 10px; background: linear-gradient(180deg, rgba(10,9,12,0.3), rgba(10,9,12,0.95)); border-top: 2px solid var(--c); }
+  .holo__name b { display: block; font: 700 1.6rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #fff; text-shadow: 0 0 14px color-mix(in srgb, var(--c) 70%, transparent); }
+  .holo__name span { font: 600 0.62rem ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c); }
+  .holo__body { display: grid; gap: 10px; padding: 10px 26px 18px; }
+  .holo__eff { font: 600 0.72rem ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
+  .holo__hist { font-size: 0.86rem; line-height: 1.4; color: #b9b2b8; font-style: italic; margin: 0; }
+  .holo__perk { border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); padding: 8px 10px; }
+  .holo__perk b { display: block; font: 700 0.8rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c); }
+  .holo__perk p { margin: 2px 0 0; font-size: 0.82rem; color: #d2cbcf; }
+  /* Premium: the same card, purple, quieter foil */
+  .holo--premium { --c: #b98aff; --c2: #5aa9ff; --c3: #b98aff; filter: drop-shadow(0 0 10px rgba(185, 138, 255, 0.25)); }
+  .holo--premium .holo__in::before { opacity: 0.18; }
+  .holo--premium .holo__art::before { display: none; }
+  .row-h { grid-column: 1 / -1; font: 600 0.66rem ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #6a6470; border-bottom: 1px solid #2c2a30; padding-bottom: 6px; margin-top: 6px; }
+</style></head>
+<body><h1>Holo cards for the rarest guns</h1><div class="grid" id="g"></div>
+<script type="module">
+import { createNewGame } from '/src/core/state.js';
+import { makeApex, makeItem, perksOf } from '/src/core/gear.js';
+import { gearArt } from '/src/ui/art.js';
+import { itemEffect } from '/src/ui/gear.js';
+import { APEX_GEAR } from '/src/data/apexGear.js';
+import { GEAR, TIERS } from '/src/data/gear.js';
+const s = createNewGame({ seed: 77, startCrew: 'fresh' });
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const card = (item, n, glint) => {
+  const apex = APEX_GEAR[item.apex];
+  const t = TIERS[item.tier];
+  const perks = perksOf(item).filter(Boolean);
+  const name = item.name ?? `${t.name} ${GEAR[item.type].name}`;
+  return `<article class="holo holo--${item.tier}" style="--g:${glint}%"><div class="holo__in">
+    <span class="holo__tag">${t.name} // ${esc(GEAR[item.type].name)}</span><span class="holo__no">${item.tier === 'apex' ? `No. ${String(n).padStart(2, '0')} / 08` : 'Job drop'}</span>
+    <div class="holo__art">${gearArt(item, { width: 320, bare: true }) ?? ''}</div>
+    <div class="holo__name"><b>${esc(name)}</b><span>${esc(t.desc)}</span></div>
+    <div class="holo__body"><span class="holo__eff">${esc(itemEffect(item))}</span>
+      ${apex ? `<p class="holo__hist">${esc(apex.history)}</p>` : ''}
+      ${perks.map((p) => `<div class="holo__perk"><b>${esc(p.name)}</b><p>${esc(p.desc)}</p></div>`).join('')}</div>
+  </div></article>`;
+};
+const apexIds = Object.keys(APEX_GEAR);
+const guns = apexIds.filter((id) => ['pistol', 'rifle'].includes(APEX_GEAR[id].type));
+let html = '<p class="row-h">Apex · the named pieces (gold)</p>';
+html += guns.map((id, i) => card(makeApex(s, id), apexIds.indexOf(id) + 1, 20 + i * 30)).join('');
+html += '<p class="row-h">Premium · one tier down (purple)</p>';
+html += [makeItem(s, 'rifle', 'premium'), makeItem(s, 'pistol', 'premium')].map((it, i) => card(it, 0, 40 + i * 30)).join('');
+document.getElementById('g').innerHTML = html;
+document.body.dataset.ready = '1';
+</script></body></html>
