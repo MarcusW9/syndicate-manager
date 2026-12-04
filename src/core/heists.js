@@ -250,14 +250,14 @@ export function heistResult(state, jobId, outcome) {
   return [{ tone: 'bad', text: `${def.name} is over. ${contactName(def)} won't ask again.` }];
 }
 
-/** For the Ops card: each step's state, the date, and what's prepared. */
+/** For the heist card on its contact's client page (Jobs › Clients): each step's state, the date, and what's prepared. */
 export function heistCard(state) {
   const open = openHeist(state);
   if (!open) return null;
   const { def, h } = open;
   const fx = heistEffects(def, h);
   return {
-    id: def.id, name: def.name, contact: contactName(def), finaleDay: h.finaleDay, weekStart: finaleWeekStart(h),
+    id: def.id, name: def.name, contact: contactName(def), clientId: def.contact, finaleDay: h.finaleDay, weekStart: finaleWeekStart(h),
     finaleJobId: h.finaleJobId,
     steps: def.prep.map((p) => {
       const s = h.steps[p.id] ?? { status: 'asked' };

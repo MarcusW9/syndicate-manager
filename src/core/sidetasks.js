@@ -17,7 +17,7 @@ import { availability, crewRoll, worsenInjury, setInjury } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
 import { nextRng } from './random.js';
 import { d20 } from './rng.js';
-import { gainXp } from './development.js';
+import { gainXp, noteGraduation } from './development.js';
 import { adjustTrust } from './clients.js';
 import { clampHeat, addHeat } from './heat.js';
 import { moveCash, money } from './money.js';
@@ -180,12 +180,7 @@ function resolve(state, { taskId, crewIds, log = [] }) {
   for (const op of crew) {
     const { events, graduated } = gainXp(op, crew, task.stat, points, state.day, trainerRate(state));
     rises.push(...events.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`));
-    if (graduated) {
-      op.history.push(`Day ${state.day}: graduated from rookie`);
-      state.inbox.unshift({ id: `graduate-${op.id}-${state.day}`, type: 'crew', day: state.day,
-        subject: `${op.handle} isn't a rookie any more`,
-        body: `After ${task.name}, nobody on the crew calls ${op.name} the new kid. A pro now, on a rookie's wage.`, blocking: false, read: false });
-    }
+    if (graduated) noteGraduation(state, op, task.name);
   }
   if (rises.length) results.push({ tone: 'good', text: `Improved: ${rises.join(', ')}.` });
 

@@ -284,32 +284,30 @@ test('a district picked on the Map is not a page: no Back, "Whole city", and "Op
   assert.match(app.html(), /Whole city/, 'the map pick is back');
 });
 
-test('the heist card is on Jobs › Heists; the Map has a marker that links there; Back returns to the Map', async () => {
+test('heists are ordinary jobs: no Heists sub-tab or Map marker; the card is on the contact\'s client page', async () => {
   const state = createNewGame({ seed: 1, startCrew: 'fresh' });
   state.inbox = []; state.reputation = heistById('raoTable').gate.rep; state.cash = 30000;
   introduceHeists(state);
   const app = await boot({ state });
   app.click('nav', 'city');
   app.click('city-tab', 'map');
-  assert.match(app.html(), /class="heistmark"/);
-  assert.ok(!/class="heist"/.test(app.html()), 'the card itself is not on the Map');
-  app.click('goto', 'jobs:heists');
-  assert.equal(app.tab(), 'jobs');
-  assert.match(app.html(), /class="heist"/);
-  assert.match(app.html(), /data-action="jobs-tab" data-id="heists" aria-pressed="true"/);
-  app.click('jobs-tab', 'board');
+  assert.ok(!/class="heistmark"/.test(app.html()), 'no heist marker on the Map');
+  assert.ok(!/class="heist"/.test(app.html()), 'the card is not on the Map');
+  app.click('nav', 'jobs');
+  assert.ok(!/data-action="jobs-tab" data-id="heists"/.test(app.html()), 'no Heists sub-tab');
   assert.ok(!/class="heist"/.test(app.html()), 'not on the Board');
-  app.click('goto', 'jobs:heists');
-  app.click('back');
-  assert.equal(app.tab(), 'jobs', 'a tab chosen by hand cleared the history');
+  app.click('client-open', heistById('raoTable').contact);
+  assert.equal(app.tab(), 'jobs');
+  assert.match(app.html(), /class="heist"/, 'the heist card is on its contact\'s page');
+  app.click('client-open', 'szeto');
+  assert.ok(!/class="heist"/.test(app.html()), 'and only on theirs');
 });
 
-test('Jobs has Board · Heists · Side; the side board has no scout row; an empty Heists says so', async () => {
+test('Jobs has Board · Side · Trips · Clients; the side board has no scout row', async () => {
   const app = await boot();
   app.click('nav', 'jobs');
-  for (const t of ['board', 'heists', 'side']) assert.match(app.html(), new RegExp(`data-action="jobs-tab" data-id="${t}"`));
-  app.click('jobs-tab', 'heists');
-  assert.match(app.html(), /No heist on right now/);
+  for (const t of ['board', 'side', 'expeditions', 'clients']) assert.match(app.html(), new RegExp(`data-action="jobs-tab" data-id="${t}"`));
+  assert.ok(!/data-action="jobs-tab" data-id="heists"/.test(app.html()));
   app.click('jobs-tab', 'side');
   assert.match(app.html(), /Side work this week/);
   assert.ok(!/Scout /.test(app.html()));

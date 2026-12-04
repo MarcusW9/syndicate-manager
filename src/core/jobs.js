@@ -68,7 +68,7 @@ export function arrivalDays(state, day) {
 // Rookie work stays as written; bigger jobs can run a day longer, threat 3 and up two.
 //
 // Longer jobs (owner, 2026-11-24, drafts/PROPOSAL-longer-jobs.md): harder work runs like an expedition. A job that
-// is not rookie, routine or heist-prep work takes at least its threat in days (LONG_JOB_DAYS), the offer can add one,
+// is not rookie or routine work (heist prep included since 2026-12-04) takes at least its threat in days (LONG_JOB_DAYS), the offer can add one,
 // and each day it gains over the days it was written with pays LONG_JOB_DAY_PAY of its pay (the income sim,
 // scripts/sim-longer-jobs.mjs: +50% keeps a 5-7 crew's margin where it was). The days between hold its prep stops
 // (core/prep.js) and a log line each day (core/advlog.js).
@@ -77,8 +77,9 @@ export const MAX_JOB_DAYS = 6;
 export const LONG_JOB_DAYS = { 2: 2, 3: 3, 4: 4, 5: 5 };
 export const LONG_JOB_DAY_PAY = 0.5;
 
-/** Does this template run long (several days, with prep stops)? Rookie, routine and heist-prep work stays quick. */
-export const isLongJob = (tpl) => Boolean(tpl && !tpl.rookie && !tpl.routine && !tpl.heistOnly && LONG_JOB_DAYS[tpl.threat]);
+/** Does this template run long (several days, with prep stops)? Rookie and routine work stays quick. Heist prep runs long like
+ *  any other job since 2026-12-04 (heists are ordinary jobs; decision log). */
+export const isLongJob = (tpl) => Boolean(tpl && !tpl.rookie && !tpl.routine && LONG_JOB_DAYS[tpl.threat]);
 
 /** The days a template's offers start from: as written, or its threat in days for a long job. */
 export const baseDays = (tpl) => (isLongJob(tpl) ? Math.max(tpl.days, LONG_JOB_DAYS[tpl.threat]) : tpl.days);
@@ -158,8 +159,9 @@ export function addOffer(state, templateId, { rng = null, clientId = null } = {}
   const [lo, hi] = daysRange(tpl);
   const days = rng ? lo + Math.floor(hashRng(state.seed, 'job-days', n)() * (hi - lo + 1)) : baseDays(tpl);
   // A long job's prep stops (core/prep.js), picked now so the board can show the route. Like a twist, they are a
-  // variation: a plain offer (the opening board) has none.
-  const prep = rng && isLongJob(tpl) ? pickPrep(state.seed, `job-${n}`, tpl, days) : [];
+  // variation: a plain offer (the opening board) has none. A heist's prep job is posted plain (core/heists.js askStep) but gets
+  // its stops like any long job (2026-12-04); they come from a hash, so no roll moves.
+  const prep = (rng || tpl.heistOnly) && isLongJob(tpl) ? pickPrep(state.seed, `job-${n}`, tpl, days) : [];
   // Its beat versions and title (core/variants.js, save v102), a variation too, picked now so the board shows the title.
   const variant = rng ? pickVariant(state.seed, `job-${n}`, tpl) : null;
   state.jobs.push({

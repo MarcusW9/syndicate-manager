@@ -23,7 +23,7 @@ import { NAMES } from '../config/names.js';
 import { availability, crewRoll, worsenInjury, setInjury, INJURY_DAYS } from './crew.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { d20, hashRng } from './rng.js';
-import { gainXp } from './development.js';
+import { growAway, risesText } from './development.js';
 import { moveCash, money } from './money.js';
 import { noteInjury } from './earned.js';
 import { nextRng } from './random.js';
@@ -118,7 +118,7 @@ export function sendExpedition(prev, { goal, district, crewIds }) {
   if (goal === 'weapon') prize.item = makeItem(state, weightedKey(rng(), EXPEDITION.prizeTypes), weightedKey(rng(), EXPEDITION.prizeTiers));
   if (goal === 'cash') prize.cash = EXPEDITION.cashPerPersonDay * g.days * crewIds.length;
   if (goal === 'recruit') prize.recruit = generateRecruit(state, { quality: rng() < 0.25 ? 'veteran' : 'pro' });
-  const e = { id, goal, district, crewIds: [...crewIds], startDay: state.day, days: g.days, endDay: state.day + g.days, progress: 0, prize, facts: startFacts(state.seed, id, district), log: [], finds: [], waiting: false };
+  const e = { id, goal, district, crewIds: [...crewIds], startDay: state.day, days: g.days, endDay: state.day + g.days, progress: 0, prize, facts: startFacts(state.seed, id, district), log: [], finds: [], grew: [], waiting: false };
   ex.active.push(e);
   for (const opId of crewIds) state.crew.find((o) => o.id === opId).condition.awayUntil = e.endDay;
   const crew = crewOf(state, e);
@@ -166,7 +166,7 @@ function playDay(state, e, d, crew) {
   const roll = crewRoll(crew, stat, { recommended: 2, job: { side: true, solo: crew.length === 1, district: e.district } });
   const die = d20(rng);
   const success = die + roll.value >= 10 + EXPEDITION.difficulty;
-  for (const op of crew) gainXp(op, crew, stat, EXPEDITION.xpPerDay, state.day, trainerRate(state));
+  for (const op of crew) growAway(state, op, crew, stat, EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a trip to ${districtText(e.district)}`);
   // A callback brings back what day 1 named (a third of the time, once there is something to call back).
   const back = rng() < 0.35 ? (e.facts.met ? 'callbackContact' : e.facts.placed ? 'callbackPlace' : null) : null;
   if (success) {
@@ -404,6 +404,9 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false 
   if (e.spent) results.push({ tone: 'plain', text: `Spent on the way: ${money(e.spent)}.` });
   const hurt = crew.filter((o) => o.condition.injury !== 'healthy').map((o) => `${o.handle} (${o.condition.injury})`);
   results.push(hurt.length ? { tone: 'bad', text: `Hurt: ${hurt.join(', ')}.` } : { tone: 'good', text: 'Nobody hurt.' });
+  // Who grew out there (2026-12-04; docs/research/ac-brotherhood-recruits.md point 1): the trip's rises, for anyone still on the crew.
+  const grew = (e.grew ?? []).filter((r) => crew.some((o) => o.id === r.opId));
+  if (grew.length) results.push({ tone: 'good', text: `Improved: ${risesText(grew)}.` });
   for (const op of crew) {
     if (!op.condition.missing) op.condition.awayUntil = Math.min(op.condition.awayUntil ?? state.day, state.day); // home today
     op.history.push(`Day ${state.day}: ${g.name.toLowerCase()} expedition in ${districtText(e.district)} (${outcome})`);

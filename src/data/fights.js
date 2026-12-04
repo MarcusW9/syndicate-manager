@@ -180,6 +180,9 @@ export const FIGHT_JOBS = {
   still_clocked_in: 'holdHack', the_last_collection: 'holdExtract',
   // 2026-11-23 (/add-job): inquiries and inspections, technical or records work, so they hold the hack. No recipes.
   salt_in_the_seals: 'holdHack', signed_for_the_shift: 'holdHack', the_demonstration_passed: 'holdHack', the_last_call_out: 'holdHack',
+  short_count: 'holdHack', total_loss: 'holdYard',
+  // The threat-4 drafts of 2026-12-04 (/add-job, docs/sims/top-tier-jobs-2026-12-04.md).
+  off_the_pace: 'holdYard', before_the_fault: 'holdExtract', impounded: 'holdExtract', below_the_waterline: 'holdHack',
   // The six jobs rewritten from the Seventy-One Floors prep that never shipped (2026-11-25): carrying or collecting holds and extracts; the plant-room repair and the rota hold the hack.
   loading_slot: 'holdExtract', relay_courier: 'holdExtract', half_a_repair: 'holdHack', the_test_rota: 'holdHack', before_the_inventory: 'holdExtract', the_wrong_hands: 'holdExtract',
   the_wrong_fare: 'holdHack',
@@ -198,6 +201,7 @@ export const FIGHT_JOBS = {
   after_hours: 'holdExtract', rent_round: 'holdExtract', back_rent: 'holdExtract', an_old_account: 'holdExtract', the_current_copy: 'holdExtract',
   last_sitting: 'holdExtract', last_tether: 'holdExtract', as_shipped: 'holdHack', still_afloat: 'holdExtract',
   first_across_the_line: 'holdExtract', double_entry: 'holdExtract', paid_at_the_gate: 'holdExtract',
+  subject_to_inventory: 'holdYard', ordinary_wear: 'holdExtract', essential_load: 'holdYard',
   queue_duty: 'holdYard', shutter_watch: 'holdYard', fitting_room: 'holdYard', quiet_table: 'holdYard', race_night_door: 'holdYard',
   inspection_hours: 'holdYard', closing_stack: 'holdYard', closing_sweep: 'holdYard', stable_turnover: 'holdYard', clear_the_ramp: 'holdYard',
   eyes_on_the_seal: 'holdYard', access_window: 'holdYard', tack_ledger: 'holdYard', dry_shelf: 'holdYard', still_on_the_books: 'holdYard',
@@ -249,6 +253,13 @@ export const FIGHT_RECIPES = {
   the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 }, penthouse: { maxExtraEnemies: 0 },
   // The threat-5 Basin and Docks extracts (#299; docs/sims/threat5-extracts-2026-12-04.md): the same backup problem, the same cap as penthouse.
   first_across_the_line: { maxExtraEnemies: 0 }, double_entry: { maxExtraEnemies: 0 }, paid_at_the_gate: { maxExtraEnemies: 0 },
+  // Ordinary Wear and Subject to Inventory (#300; docs/sims/threat5-company-jobs-2026-12-04.md): outside the bars with backup calls, inside with none.
+  ordinary_wear: { maxExtraEnemies: 0 }, subject_to_inventory: { maxExtraEnemies: 0 },
+  // The threat-4 drafts of 2026-12-04 (/add-job; docs/sims/top-tier-jobs-2026-12-04.md).
+  off_the_pace: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // Silver Fan runners come up from the Undercroft when the crew brings the evidence ashore
+  before_the_fault: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // hired hands come up the lower stair when the pickup pulls in
+  impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: 'police' }] }, // the patrol launch sends its boarding pair (three on a full watch) when the pound reports a forced release
+  below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
 };
 export const DUTIES = ['attack', 'protect', 'support', 'hold', 'push', 'withdraw'];
 export const RISK_LEVELS = ['cautious', 'steady', 'committed'];

@@ -270,14 +270,14 @@ function renderBoard(jobs, people) {
     </section>`;
 }
 
-/** Jobs: what work there is. Sub-tabs Board · Heists · Side · Trips · Clients. `tab` overrides the sub-tab (the list beside a plan). */
+/** Jobs: what work there is. Sub-tabs Board · Side · Trips · Clients (heists are ordinary jobs since 2026-12-04; the card is on the contact's page). `tab` overrides the sub-tab (the list beside a plan). */
 export function renderJobs(tab = V.jobsTab) {
-  const which = ['board', 'heists', 'side', 'expeditions', 'clients'].includes(tab) ? tab : 'board';
+  const which = ['board', 'side', 'expeditions', 'clients'].includes(tab) ? tab : 'board';
   const people = rosterNow();
   const free = people.filter((x) => x.a.ok).length;
   const head = `<div class="jx-head">
       <h1 class="sr-only">Jobs</h1>
-      ${subTabs('Jobs sections', 'jobs-tab', [['board', 'Board'], ['heists', 'Heists'], ['side', 'Side'], ['expeditions', 'Trips'], ['clients', 'Clients']], which)}
+      ${subTabs('Jobs sections', 'jobs-tab', [['board', 'Board'], ['side', 'Side'], ['expeditions', 'Trips'], ['clients', 'Clients']], which)}
       <p class="jx-status">Crew <b>${free} of ${people.length}</b> free</p>
     </div>`;
   if (which === 'board') {
@@ -288,7 +288,6 @@ export function renderJobs(tab = V.jobsTab) {
       </div></div>`;
   }
   const body = {
-    heists: () => renderHeist() || '<p class="muted">No heist on right now.</p>',
     side: () => renderPosts() + renderSideBoard(),
     expeditions: () => renderExpeditions(),
     clients: () => renderClientList(),
@@ -503,6 +502,7 @@ export function renderClientPage() {
       <p class="muted small">${esc(cityName(c.district))}</p>
       <div class="clientpage__trust"><span class="trust trust--${trustTone(t)}">${esc(trustLabel(t))}<br><span class="small">${t}/100</span></span>
         <p class="muted small">${esc(TRUST_NOTE)}</p></div>
+      ${heistCard(state)?.clientId === c.id ? renderHeist() : ''}
       <h2>On the board now</h2>
       ${theirs.length ? `<div class="stack">${theirs.map(({ j, v }) => `<button class="btn" data-action="open-job" data-id="${esc(j.id)}">${esc(v.title)} · ${money(v.pay)} · ${daysLeft(j.expiresDay)}</button>`).join('')}</div>`
         : '<p class="muted small">Nothing from them on the board right now.</p>'}
@@ -516,8 +516,9 @@ export function renderClientPage() {
  * be done from here without the map; picking a district (on the map or a crew's district) narrows it.
  */
 /**
- * The heist on, at the top of Ops (core/heists.js, 2026-11-07): its prep steps, what each gives
- * the finale, a Plan or Buy on each, and the finale once it's up. Nothing when no heist is on.
+ * The heist on, at the top of its contact's client page (core/heists.js, 2026-11-07; on Jobs › Heists until
+ * 2026-12-04, when heists became ordinary jobs): its prep steps, what each gives the finale, a Plan or Buy on
+ * each, and the finale once it's up. Nothing when no heist is on.
  */
 function renderHeist() {
   const c = heistCard(state);

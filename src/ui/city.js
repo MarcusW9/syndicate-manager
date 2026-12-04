@@ -4,13 +4,12 @@ import { hallIn, residents, bedsOf } from '../core/halls.js';
 import { gangsOn, GANGS, GRUDGE } from '../core/gangs.js';
 import { raidOn, openRaids, hallShut } from '../core/raids.js';
 import { isOpeningJob } from '../data/halls.js';
-import { heistCard } from '../core/heists.js';
 import { NAMES } from '../config/names.js';
 import { DISTRICTS, SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { DISTRICT_CARDS, FACTIONS, STREET_FACTS, HISTORY } from '../data/city.js';
 import { MISSIONS } from '../data/missions.js';
 import { portrait } from './art.js';
-import { MAP_DISTRICTS, cityMapView, cityMap as drawCityMap } from './citymap.js';
+import { MAP_DISTRICTS, cityMapView, cityMapTokens, cityMap as drawCityMap } from './citymap.js';
 import { districtArt } from './districtArt.js';
 import { landmark } from './landmarks.js';
 import { calendar } from '../core/time.js';
@@ -90,6 +89,20 @@ function cityMap() {
   V.mapTo = cityMapView(V.cityDistrict);
   const mapPx = root.querySelector('.citymap__view')?.clientWidth || Math.min(window.innerWidth - 40, 720);
   return drawCityMap(districts, esc, { portrait, view: V.mapView, mapPx });
+}
+
+/**
+ * After render(): the faces sit off each label by the map's width on screen, which is only a guess
+ * when City is drawn fresh (no map on the page yet to measure). If the drawn map came out a different
+ * width, place the faces again for the real one, so they don't jump on the next draw (2026-12-04).
+ */
+export function refitCityMap(root) {
+  const el = root.querySelector('.citymap__view[data-px]');
+  const g = el?.querySelector('svg.citymap .cm-tokens');
+  const w = el?.clientWidth;
+  if (!g || !w || Math.abs(w - +el.dataset.px) < 1) return;
+  el.dataset.px = String(w);
+  g.innerHTML = cityMapTokens(mapDistricts(), portrait, w / cityMapView(V.cityDistrict)[2]);
 }
 
 function renderOps() {
@@ -263,16 +276,15 @@ export function renderCity() {
     </div>`;
 }
 
-/** City › Map: the heist marker, the map with a district picked on it, Out now and Tonight. */
+/** City › Map: the map with a district picked on it, Out now and Tonight. */
 function renderCityMap() {
-  const heist = heistCard(state);
   const f = V.cityDistrict;
   // The frame is red while something on the map waits on the player (a crew calling, a raid warned and not paid off), teal
   // otherwise; its label says which in words (owner's pick H3, docs/mockups/2026-12-04-city-map-tablet/).
   const calls = crewsOut(state).filter((c) => c.waiting).length;
   const raids = openRaids(state).filter((r) => r.answer !== 'paid').length;
   const alarm = calls || raids ? [calls ? `${calls} calling` : '', raids ? `${raids} raid${raids === 1 ? '' : 's'} warned` : ''].filter(Boolean).join(' · ') : null;
-  return `${heist ? `<button class="heistmark" data-action="goto" data-id="jobs:heists"><span class="heistmark__kicker">Heist //</span> <strong>${esc(heist.name)}</strong> <span class="heistmark__go">Jobs › Heists ›</span></button>` : ''}
+  return `
       <div class="cols2 cols2--map cx-cols">
         <section class="dsp-needs cx-map ${alarm ? 'is-alarm' : ''}" aria-label="The city map${alarm ? `: ${esc(alarm)}` : ''}">
           <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>

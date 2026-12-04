@@ -18,7 +18,7 @@ export const CLIENTS = [
     district: 'oldTown',
     affiliation: 'the Brass Anchor Society',
     desc: 'Runs three herbal tea shops in Old Town and a quiet fencing business behind them. A senior elder of the Brass Anchor Society. Pays in cash, remembers everything.',
-    jobs: ['clinic', 'herbal_run', 'courier', 'protection', 'kidnap', 'favourite', 'second_hand_heart', 'last_sitting', 'a_steady_hand', 'cold_chain', 'queue_duty', 'shutter_watch', 'paper_collection', 'clean_sheets', 'dry_shelf', 'the_test_rota', 'leave_one_light'],
+    jobs: ['clinic', 'herbal_run', 'courier', 'protection', 'kidnap', 'favourite', 'second_hand_heart', 'last_sitting', 'a_steady_hand', 'cold_chain', 'queue_duty', 'shutter_watch', 'paper_collection', 'clean_sheets', 'dry_shelf', 'the_test_rota', 'leave_one_light', 'before_the_fault'],
   },
   {
     id: 'szeto',
@@ -34,7 +34,7 @@ export const CLIENTS = [
     district: 'docks',
     affiliation: null,
     desc: 'Leung Ka-wai runs boats in and out of the Docks at night. Nobody has seen him on dry land in years.',
-    jobs: ['container409', 'cable', 'warehouse', 'protection', 'courier', 'wrong_horse', 'low_water', 'landing_hands', 'mooring_watch', 'dead_air', 'not_for_sale'],
+    jobs: ['container409', 'cable', 'warehouse', 'protection', 'courier', 'wrong_horse', 'low_water', 'landing_hands', 'mooring_watch', 'dead_air', 'not_for_sale', 'impounded'],
   },
   {
     id: 'rao',
@@ -68,7 +68,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: 'the Underterrace maintenance cooperative', // deals with Veridian-Apex's estate contractors; doesn't work for them
     desc: 'Tse Yuk-lan, a former maintenance forewoman who still keeps the cooperative\'s keys at the Underterrace. Contractor disputes, equipment recovery, missing records, workers caught between employers: the infrastructure beneath corporate comfort.',
-    jobs: ['still_clocked_in', 'the_demonstration_passed', 'the_last_call_out', 'relay_courier', 'the_wrong_hands'],
+    jobs: ['still_clocked_in', 'the_demonstration_passed', 'the_last_call_out', 'relay_courier', 'the_wrong_hands', 'below_the_waterline'],
   },
   // Smaller clients who work inside institutions (WORLD.md "Clients across the lines"), promoted to the board with
   // their first jobs (owner, 2026-11-23). Their trust is their own, not their employer's.
@@ -78,7 +78,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: 'Morrow & Venn', // a marine claims surveyor for the firm; her trust is not the firm's
     desc: 'Marine claims surveyor for Morrow & Venn. Spoiled freight, damaged machinery and arguments over who was responsible when. She pays for evidence, not a preferred conclusion, and asks whether anyone was hurt before what the cargo was worth.',
-    jobs: ['salt_in_the_seals', 'before_the_inventory', 'still_afloat'],
+    jobs: ['salt_in_the_seals', 'before_the_inventory', 'still_afloat', 'ordinary_wear', 'total_loss'],
   },
   {
     id: 'kwan',
@@ -86,7 +86,7 @@ export const CLIENTS = [
     district: 'docks',
     affiliation: 'Aether-Harbour Logistics', // subcontractor accounts, the ordinary freight side; not Ruth Okonkwo's arm
     desc: 'Subcontractor-accounts clerk at Aether-Harbour Logistics, between the company and the small firms that keep its freight moving. Stopped payments, missing delivery records, hauliers who want to be paid. Carries a cheap calculator despite three company devices.',
-    jobs: ['signed_for_the_shift', 'loading_slot'],
+    jobs: ['signed_for_the_shift', 'loading_slot', 'short_count'],
   },
   {
     id: 'yip',
@@ -111,5 +111,21 @@ export const CLIENTS = [
     affiliation: 'the Red Lanterns',
     desc: 'Red Lantern freight-yard steward. She can tell you which drivers already paid, but a job for her does not settle a debt with the Red Lanterns.',
     jobs: ['paid_at_the_gate'],
+  },
+  {
+    id: 'edith',
+    name: 'Edith Pryce',
+    district: 'heights',
+    affiliation: 'Morrow & Venn',
+    desc: 'Estates administrator at Venn House. Gives everyone a copy of what they sign and never treats a claim as proof of ownership.',
+    jobs: ['subject_to_inventory'],
+  },
+  {
+    id: 'mok',
+    name: 'Mok Wai-lun',
+    district: 'oldTown',
+    affiliation: 'Hoi-Sing Grid & Cable',
+    desc: 'Restoration coordinator who knows which streets flood first. Can get a fault taken seriously, but cannot promise anyone can afford the next bill.',
+    jobs: ['essential_load'],
   },
 ];

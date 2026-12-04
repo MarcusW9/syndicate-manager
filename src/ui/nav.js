@@ -22,7 +22,6 @@ export const HOMES = Object.freeze({
   tong: ['city', 'tongs'],        // another tong's page (City › Tongs since step 3)
   name: ['city', 'tongs'],        // a name's read-only profile: what we know and who they are with
   district: ['city', 'districts'],// a district's page
-  heist: ['jobs', 'heists'],      // the heist card and its steps (Jobs › Heists since step 3)
   client: ['jobs', 'clients'],    // a client's page: trust and the board now, then who they are (Jobs › Clients since step 4)
   runner: ['crew', 'roster'],     // a runner's page
   recruit: ['crew', 'leads'],     // a lead's page
