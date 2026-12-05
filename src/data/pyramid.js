@@ -18,7 +18,7 @@ export const DIVISIONS = [
 ];
 
 export const PYRAMID = {
-  live: false, // step 1 ships the core switched off; step 2 (the screens) turns it on for new games and places old saves
+  live: true, // step 1 ships the core switched off; step 2 (the screens) turns it on for new games and places old saves
   halfDays: 182, // the table settles every 182 days: the middle of a season and its end (owner: twice a season)
   up: 2, down: 2, // per division, each settle
   footFold: 4, foldChance: 0.5, // the Back Rooms' bottom four upstarts may fold at a settle (rivals only, never ours)
@@ -35,4 +35,46 @@ export const PYRAMID = {
   noise: 0.6, // a rival's week: expected x (1 - noise .. 1 + noise)
   pace: { near: 8, step: 2, cap: 8 }, // the top keeps pace: when our best is within `near` of the Great Houses' band top, it lifts by `step`, up to `cap`
   keepHalves: 12, // settles remembered
+};
+
+// Step 2 (2026-12-05): the screens. Each division's lantern colour (bottom to top: cool at the foot, then hot, gold at the
+// top; owner, mockup round 10) and the text on City › Tongs, the Word and the season review. {placeholders} fill in.
+export const DIVISION_COLOUR = ['#22b8a4', '#3d86f0', '#8f5cf2', '#ec4aa8', '#ef4a32', '#f0b43c'];
+export const DIVISION_INK = ['#dffcf6', '#e2efff', '#efe6ff', '#ffe3f2', '#ffe8dc', '#3a2200'];
+export const NUMERAL = ['壹', '貳', '叁', '肆', '伍', '陸']; // formal numerals (a plain 一 reads as a dash)
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+export const FORM_MONTHS = 5; // the table's form: the last five months, up, steady or down
+export const FOOT_REFILL = 2; // upstarts formed at most a week when the Back Rooms are short (folds between settles)
+
+export const PYRAMID_TEXT = {
+  head: 'Pyramid', city: 'The city',
+  intro: 'Seventy-two tongs. Every half-season the top two of each division go up and the bottom two go down.',
+  kicker: 'Your division · {numeral} · {roman} of VI',
+  stats: { standing: 'Standing', line: 'To the line', top: 'Top of the table', settle: 'To the settle' },
+  weeks: (n) => (n === 1 ? '1 wk' : `${n} wks`),
+  rowOurs: 'You are {place}',
+  rowOther: 'Threat {level}',
+  rowBest: 'Threat {level} · best {grade}',
+  tongs: 'Tongs', you: 'You',
+  table: 'Table', oursTag: 'Ours · ', count: '{n} tongs',
+  cols: { place: '#', tong: 'Tong', halls: 'Halls', form: 'Form', best: 'Best name', standing: 'Standing' },
+  lines: { up: 'Promotion line', down: 'The drop', fold: 'May fold at the settle' },
+  footOurs: 'You are {place}, {gap}. {weeks} to the settle. Standing: jobs by threat, halls and the Book.',
+  gapBehind: '{n} behind the line', gapOn: 'on the line', gapTop: 'top of the table',
+  footOther: 'The {name} work at threat {level}; their best names are graded on the Book. You are {n} {divs} {dir}.',
+  footOtherSame: 'The {name}.',
+  ourTong: 'Ours',
+  housesIn: 'Houses in the {name}',
+  page: { place: '{place} of {of} in the {name} this half', formLabel: 'Place' },
+  review: {
+    subject: 'The table settles',
+    up: 'We finished {place} of {of} in the {from}, and we go up to the {to}.',
+    stay: 'We finished {place} of {of} in the {from}. We stay where we are.',
+    down: 'We finished {place} of {of} in the {from}, and we drop to the {to}.',
+    movers: 'Going up from the {from}: {up}. Going down: {down}.',
+    moversTop: 'Going down from the {from}: {down}.',
+    moversFoot: 'Going up from the {from}: {up}.',
+    book: 'Our names on the Book: {names}.',
+    next: 'The table starts again from nought. Open City › Tongs for the new one.',
+  },
 };

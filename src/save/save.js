@@ -22,7 +22,8 @@ import { pickHabit } from '../core/houses.js';
 import { TATTOO_JOBS } from '../core/marks.js';
 import { seedRecord } from '../core/record.js';
 import { seedMilestones } from '../core/milestones.js';
-import { seedFame } from '../core/fame.js';
+import { seedFame, fameOf } from '../core/fame.js';
+import { startDivisionFor } from '../core/pyramid.js';
 import { nameLook, refreshArmoury, stockShelf } from '../core/looks.js';
 import { PIECES } from '../data/hallBuild.js';
 import { money } from '../core/money.js';
@@ -36,7 +37,7 @@ import { specialLook } from '../core/fightmap.js';
 import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
 import { trimInbox } from '../core/inbox.js';
-import { seedRivals, offerGapFor } from '../core/rivals.js';
+import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
 import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
@@ -1285,6 +1286,16 @@ function migrate(state) {
     // an expedition's close line `close` (the outcome), and a report's days out `mark` and `word` (the rail, markDays).
     // All optional: a log or report from before reads every day as a plain day, in full, as it was written.
     state.version = 104;
+  }
+  if (state.version === 104) {
+    // v105 (2026-12-05): the city pyramid goes live (step 2; docs/RIVAL-TONGS.md, drafts/PROPOSAL-city-pyramid.md).
+    // `state.pyramid` ({ division, standing, half, lift, history, months }) and each tong's `division` arrive. A game made
+    // before it is placed by its rank and fame (core/pyramid.js startDivisionFor: never the Great Houses), the tongs it
+    // knows spread by prestige and the rest of the 72 drawn for their divisions (core/rivals.js joinPyramid). A step-1
+    // save made with the pyramid on (tests and the sim) keeps its own; `months` fills in.
+    if (state.pyramid) state.pyramid.months ??= [];
+    else if (state.rivals) joinPyramid(state, startDivisionFor(state, fameOf));
+    state.version = 105;
   }
   repairCrewsOut(state);
   return state;

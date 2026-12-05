@@ -22,7 +22,7 @@ import { PYRAMID } from '../data/pyramid.js';
 import { cleanTongName, tongNameProblem } from './tongname.js';
 import { startCashDay } from './money.js';
 
-export const SAVE_VERSION = 104;
+export const SAVE_VERSION = 105;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -47,7 +47,7 @@ const freshCondition = () => ({
  * or 'classic' (the authored Lantern Bay Five: no longer offered in the game, kept as
  * the fixed crew the rule tests are written against).
  */
-export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = 'classic', pyramid = false } = {}) {
+export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = 'classic', pyramid = PYRAMID.live } = {}) {
   const crew = startCrew === 'fresh' || startCrew === 'pick' ? [] : STARTING_CREW.map((op) => prepareOperative({
     ...fillStatLine(structuredClone(op), hashRng(seed, 'statline', op.id)),
     condition: freshCondition(),
@@ -137,7 +137,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
   refreshSideBoard(state);
   refreshContracts(state); // the first security posts (core/contracts.js)
   refreshArmoury(state);
-  if (PYRAMID.live || pyramid) state.pyramid = newPyramid(); // the city pyramid (core/pyramid.js): dormant until its screens ship
+  if (pyramid) state.pyramid = newPyramid(); // the city pyramid (core/pyramid.js): live since step 2 (2026-12-05); `pyramid: false` makes a game without it (tests)
   state.rivals = seedRivals(state); // hashRng only: no roll moves (core/rivals.js)
   startCashDay(state);
   state.weekStart = weekStartOf(state); // the Sunday summary measures from here (core/week.js)

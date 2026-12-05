@@ -1,14 +1,17 @@
 // The city pyramid, step 1 (drafts/PROPOSAL-city-pyramid.md; owner 2026-12-05). The promises: six divisions wider at the
 // foot, 72 tongs with ours at the foot of the Back Rooms; names drawn stronger up the pyramid; standing from our jobs by
 // threat (half when far under the division, a point off for pulling out); the table settles every half-season, top two up
-// and bottom two down, the foot refilled and the pyramid kept at 72; we never fold; it moves no roll; and, until its screens
-// ship, a game without it is untouched.
+// and bottom two down, the foot refilled and the pyramid kept at 72; we never fold; it moves no roll. Step 2 (2026-12-05):
+// it is live for new games, an old save joins it by rank and fame, the foot is kept full between settles, the table has
+// a form, the Word says who passed us, a season review lands in the inbox, and the view the screen reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
 import { weeklyRivals } from '../src/core/rivals.js';
 import { DIVISIONS, PYRAMID } from '../src/data/pyramid.js';
-import { tableOf, ourPlace, jobPoints, notePyramidJob, settle, YOU, TOP, startDivisionFor, peakBand } from '../src/core/pyramid.js';
+import { tableOf, ourPlace, jobPoints, notePyramidJob, settle, YOU, TOP, startDivisionFor, peakBand, pyramidView, tongPlace, formOf, noteMonth, refillFoot } from '../src/core/pyramid.js';
+import { joinPyramid } from '../src/core/rivals.js';
+import { SAVE_VERSION } from '../src/core/state.js';
 import { playWeeks } from './play.js';
 
 const game = (seed = 1) => createNewGame({ seed, startCrew: 'fresh', pyramid: true });
@@ -55,8 +58,8 @@ test("our standing: a job by its threat, half when far under the division, a poi
   notePyramidJob(s, 4, 'completed');
   notePyramidJob(s, 4, 'aborted');
   assert.equal(s.pyramid.standing[YOU], 6);
-  const off = createNewGame({ seed: 1, startCrew: 'fresh' });
-  assert.equal(off.pyramid, undefined, 'dormant: a game is made without it until its screens ship');
+  const off = createNewGame({ seed: 1, startCrew: 'fresh', pyramid: false });
+  assert.equal(off.pyramid, undefined, 'a game made without it (tests) has none');
   notePyramidJob(off, 5, 'completed');
   assert.equal(off.pyramid, undefined);
 });
@@ -122,9 +125,91 @@ test('old games are placed by rank and fame, never straight into the Great House
 });
 
 test('the pyramid moves no roll: the same seed plays the same with it on or off', () => {
-  const a = playWeeks(6, 4, undefined, { startCrew: 'fresh' });
+  const a = playWeeks(6, 4, undefined, { startCrew: 'fresh', pyramid: false });
   const b = playWeeks(6, 4, undefined, { startCrew: 'fresh', pyramid: true });
   assert.equal(b.state.rngCounter, a.state.rngCounter);
   assert.equal(b.state.cash, a.state.cash);
   assert.ok(b.state.pyramid.standing[YOU] > 0, 'our jobs counted');
+});
+
+// --- Step 2 (2026-12-05): live, old saves, the foot, the form, the talk, the review, the view ---
+
+test('step 2: the pyramid is live for a new game', () => {
+  const s = createNewGame({ seed: 9, startCrew: 'fresh' });
+  assert.ok(s.pyramid, 'a new game is made with it');
+  assert.equal(active(s).length + 1, 72);
+});
+
+test('an old save joins the pyramid: placed by rank and fame, its tongs spread by prestige, 72 in all', async () => {
+  const { importSave } = await import('../src/save/save.js');
+  const old = createNewGame({ seed: 4, startCrew: 'fresh', pyramid: false });
+  const known = active(old).map((t) => t.id);
+  old.version = 104; old.rank = 'district';
+  const s = await importSave({ text: async () => JSON.stringify(old) });
+  assert.equal(s.version, SAVE_VERSION);
+  assert.equal(s.pyramid.division, 2, 'a District tong starts in the Street');
+  DIVISIONS.forEach((d, i) => assert.equal(count(s, i), d.size, d.id));
+  for (const id of known) assert.ok(s.rivals.tongs.find((t) => t.id === id).division != null, `${id} has a division`);
+  assert.equal(new Set(s.rivals.tongs.map((t) => t.id)).size, s.rivals.tongs.length, 'ids are unique');
+  assert.equal(new Set(s.rivals.tongs.map((t) => t.name)).size, s.rivals.tongs.length, 'names are unique');
+  const again = JSON.parse(JSON.stringify(s));
+  joinPyramid(again, 0);
+  assert.deepEqual(again.pyramid, s.pyramid, 'joining twice changes nothing');
+});
+
+test('a fold between settles is filled at the foot', () => {
+  const s = game(6);
+  const kit = { formUpstart: () => { const t = { id: `up-${s.rivals.tongs.length}`, name: 'x', status: 'active', division: 0, halls: 1 }; s.rivals.tongs.push(t); return t; } };
+  active(s).filter((t) => t.division === 0).slice(0, 2).forEach((t) => { t.status = 'folded'; });
+  assert.equal(count(s, 0), DIVISIONS[0].size - 2);
+  refillFoot(s, kit);
+  assert.equal(count(s, 0), DIVISIONS[0].size);
+  const real = runWeeks(game(6), 30);
+  assert.equal(count(real, 0), DIVISIONS[0].size, 'the Back Rooms are full on a Sunday');
+});
+
+test("the table's form and the month's talk: who passed us, whom we passed", () => {
+  const s = game(8);
+  const said = [];
+  const kit = { say: (kind, refs) => said.push([kind, ...refs]) };
+  s.pyramid.standing[YOU] = 0;
+  const rows = tableOf(s, 0).filter((x) => !x.you);
+  rows.forEach((x, i) => { s.pyramid.standing[x.id] = 100 - i; });
+  s.pyramid.standing[YOU] = 90.5; // in the middle
+  noteMonth(s, 28, kit);
+  const below = tableOf(s, 0).find((x, i, all) => i === all.findIndex((y) => y.you) + 1);
+  s.pyramid.standing[below.id] = 95; // the one just under us climbs past
+  s.pyramid.standing[rows[0].id] = 0; // the leader falls under us
+  noteMonth(s, 56, kit);
+  assert.deepEqual(said.find((x) => x[0] === 'passed_us'), ['passed_us', below.id]);
+  assert.deepEqual(said.find((x) => x[0] === 'we_passed'), ['we_passed', rows[0].id]);
+  assert.deepEqual(formOf(s, rows[0].id).slice(-2), ['down', 'steady'], 'down over the month; the live table is the month just kept');
+  assert.deepEqual(formOf(s, below.id).slice(-2), ['up', 'steady']);
+});
+
+test('the settle leaves a season review in the inbox, and talk of who left our division', () => {
+  const s = runWeeks(game(7), 26);
+  const review = s.inbox.find((m) => m.id === 'pyramid-half-0');
+  assert.ok(review, 'a season review');
+  assert.match(review.body, /We finished \d+(st|nd|rd|th) of \d+ in the Back Rooms/);
+  assert.ok(s.rivals.word.some((w) => w.kind === 'div_up'), 'the talk says who went up');
+});
+
+test("the screen's view: six divisions, ours open, our place and the line, every row's zone", () => {
+  const s = runWeeks(game(10), 10);
+  s.pyramid.standing[YOU] = 1;
+  const v = pyramidView(s);
+  assert.equal(v.divisions.length, 6);
+  assert.equal(v.open, 0);
+  assert.equal(v.table.rows.length, DIVISIONS[0].size);
+  assert.equal(v.table.rows.filter((x) => x.zone === 'up').length, 2);
+  assert.equal(v.table.rows.filter((x) => x.zone === 'risk').length, PYRAMID.footFold - (v.ours.place > DIVISIONS[0].size - PYRAMID.footFold ? 1 : 0));
+  assert.equal(v.ours.place, ourPlace(s).place);
+  assert.equal(v.ours.gap, tableOf(s, 0)[1].standing - 1 + 1);
+  const top = pyramidView(s, TOP);
+  assert.equal(top.table.rows.filter((x) => x.zone === 'up').length, 0, 'nothing above the Great Houses');
+  assert.equal(top.table.rows.filter((x) => x.zone === 'down').length, 2);
+  const t = top.table.rows[0];
+  assert.deepEqual(tongPlace(s, t.id), { division: TOP, name: top.table.name, place: 1, of: DIVISIONS[TOP].size, standing: t.standing, form: t.form });
+  assert.equal(pyramidView(createNewGame({ seed: 1, pyramid: false })), null);
 });

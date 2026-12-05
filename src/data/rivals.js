@@ -277,6 +277,11 @@ export const WORD_TEXT = {
   bought: ['{tong} paid {from} for {name}. Nobody is saying how much.', '{name} left {from} with a price on them, and {tong} paid it.', '{tong} bought {name} out of {from}. People are counting what that left.'],
   // C5: the Monday lead when the Book is published (the Anchor's slate), counted in the three lines.
   book_up: ["The Anchor's slate is up. Half the street read it before the tea was poured.", "The Anchor's slate is up in Old Town, and the elders are already arguing over it.", "The Anchor's slate is up. Somebody will not like what the chalk says."],
+  // The city pyramid (step 2, 2026-12-05): the table moving around us, and the settle. {division} is a division's name.
+  passed_us: ['{tong} passed us on the table this month.', 'Word is {tong} has climbed past us this month.', '{tong} is above us on the table now.'],
+  we_passed: ['We passed {tong} on the table this month.', '{tong} is below us on the table now.', 'People have noticed: we are above {tong} this month.'],
+  div_up: ['{tong} goes up to {division}.', '{tong} has earned a seat in {division}.'],
+  div_down: ['{tong} drops to {division}.', '{tong} could not hold its place; it is {division} for them now.'],
   your_tier: ["They're calling yours a {tier} tong now. Somebody had to say it first.", 'The {tier} crowd has started to nod at your tong.', 'Your tong carries further than it did. People say {tier}.'],
 };
 

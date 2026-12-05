@@ -16,6 +16,9 @@ import { NAMES } from '../config/names.js';
 import { tongNameOf } from '../core/tongname.js';
 import { seal, assignSeals, sealLetters, SEAL_COLOUR } from './seal.js';
 import { greatHallScene } from './greatHallArt.js';
+import { pyramidBlock, openTongIds } from './pyramid.js';
+import { tongPlace, ordinal, divName } from '../core/pyramid.js';
+import { PYRAMID_TEXT } from '../data/pyramid.js';
 import { BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SLATE_TAG, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
 import { statLabel } from '../data/stats.js';
 
@@ -26,7 +29,7 @@ const place = (d) => NAMES.districts?.[d] ?? d ?? '';
 
 /** A view entry as a line of talk: district and tier ids turned into words first. */
 export function wordText(entry) {
-  return wordLine({ ...entry, home: inText(entry.home), tier: tierName(entry.tier ?? '').toLowerCase() });
+  return wordLine({ ...entry, home: inText(entry.home), tier: tierName(entry.tier ?? '').toLowerCase(), division: entry.division ? String(NAMES.divisions?.[entry.division] ?? entry.division).replace(/^The /, 'the ') : '' });
 }
 
 /** The Word as plain lines of talk (the desk's ticker, 2026-11-24). */
@@ -217,6 +220,7 @@ function tongPage(state, view, id, back) {
     const t = tongs.find((x) => x.id === id);
     if (!t) continue;
     const colour = SEAL_COLOUR[t.style] ?? '#8a93a6';
+    const pl = tongPlace(state, t.id); // the city pyramid: its place this half
     // Two panels (2026-12-04, City as an instrument): the house (its hall, seal and name, readouts, what we know, Watch), then its file (Their story, The table).
     return `<section class="jx-panel tongs cx-tong" style="--tong:${colour}" aria-label="${esc(t.name)}">
       ${panelHead(back, `<span aria-hidden="true">Tong // </span><b>${esc(tierName(tier))}</b>`, esc(place(t.home)), colour)}
@@ -228,7 +232,10 @@ function tongPage(state, view, id, back) {
         ${readout('Habit', esc(HABITS[t.habit]?.label ?? '—'))}
         ${readout('Doing', `<span class="cx-state cx-state--${esc(t.state ?? 'unknown')}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span>`)}
         ${readout('Table', `${t.table.length}${t.others ? '+' : ''}`)}
+        ${pl ? readout(PYRAMID_TEXT.page.formLabel ?? 'Place', `${esc(ordinal(pl.place))} / ${pl.of}`) : ''}
+        ${pl ? readout(PYRAMID_TEXT.stats.standing, String(pl.standing)) : ''}
       </div>
+      ${pl ? `<p class="small cx-place">${esc(fill(PYRAMID_TEXT.page.place, { place: ordinal(pl.place), of: pl.of, name: pl.name.replace(/^The /, '') }))}.</p>` : ''}
       <div class="cx-tong__body">
         <p class="small">${esc(STYLE_TEXT[t.style].line)}${HABITS[t.habit] ? ` ${esc(HABITS[t.habit].line)}` : ''}</p>
         ${houseReadBlock(state, t)}
@@ -405,12 +412,31 @@ function bookCard(state) {
 }
 
 /** City › Tongs: the Book, the ladder, come and gone, house cards by tier, then Names on the street. `openId` opens one tong's page, or `name:<id>` a name's profile. */
-export function renderTongs(state, openId = null, back = 'City', bookFilter = 'all') {
+export function renderTongs(state, openId = null, back = 'City', bookFilter = 'all', pyramidOpen = null) {
   const view = rivalView(state);
   assignSeals([tongNameOf(state), ...view.ladder.flatMap((r) => r.tongs.map((t) => t.name))]);
   if (openId === 'book') return bookPage(state, back, bookFilter);
   if (openId?.startsWith('name:')) return nameProfile(state, openId.slice(5), back);
   if (openId) { const page = tongPage(state, view, openId, back); if (page) return page; }
+  // The city pyramid (step 2, 2026-12-05): the pyramid and one division's table replace the ladder, and only that division's houses follow.
+  const pyr = state.pyramid ? pyramidBlock(state, pyramidOpen) : '';
+  if (pyr) {
+    const ids = openTongIds(state, pyramidOpen);
+    const open = view.tiers.flatMap(({ tongs }) => tongs).filter((t) => ids.has(t.id)).sort((a, b) => (a.name < b.name ? -1 : 1));
+    const name = pyramidOpen == null ? state.pyramid.division : pyramidOpen;
+    return `<section class="tongs">
+    <h2 class="tongs__title">The other tongs</h2>
+    <p class="small muted">${esc(PYRAMID_TEXT.intro)}</p>
+    ${pyr}
+    ${bookCard(state)}
+    ${movesBlock(state, view)}
+    ${freeNamesBlock(state, view)}
+    ${open.length ? `<h2 class="tongs__tier">${esc(fill(PYRAMID_TEXT.housesIn, { name: divName(name).replace(/^The /, '') }))}</h2><ul class="list list--plain tongs__list">${open.map((t) => tongCard(state, t)).join('')}</ul>` : ''}
+    <h2>Names on the street</h2>
+    ${namesList(state, view.names)}
+    <p class="small muted">${esc(ELDER_LINE)}</p>
+  </section>`;
+  }
   return `<section class="tongs">
     <h2 class="tongs__title">The other tongs</h2>
     <p class="small muted">Peers, not gangs: they work, hire and rise like us, and the city talks about them. Nobody keeps a table; you hear where you stand.</p>

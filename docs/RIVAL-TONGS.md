@@ -30,6 +30,7 @@ Spec and history live elsewhere: `drafts/PROPOSAL-phase-3.md` part C (C.0 to C.1
 | E3 | What we know goes stale: a read of a name is dated and loses a level every 12 weeks (and one on a change of band or tong); **Watch this tong** (a three-day side task) shows its table, how it is doing (the state chip, "?" until watched) and, at level 2, who is unsettled (buyout x0.85, 5 points less premium); a quiet-style or short-table tong may keep one rising name off the street; the slate flatters or sells a name short against our own read. `core/reads.js`, `houses.js` | 2026-11-14 | v72 |
 | Leads | Joss's slate-day note always names, from Street rank, up to three slated people we could get (free, on sale, unsettled and known, rival ones to watch; never ours, a head or a quiet name), linked to their pages. `slateLeads` in `core/book.js`, `BOOK.leads*`, `BOOK_TEXT.joss`. No roll | 2026-11-21 | none |
 | C4 | Rivals feel alive: stories in The Word (decline, founding, rise), names we let go stay alive (`formerOf`, "Gone elsewhere" on Crew › Wall), the Monday cap, a client remark that follows the tong's real state, a stable `runnerId` | 2026-11-09 | v59 |
+| P2 | The city pyramid, live (step 2): City › Tongs as the pyramid and a division's table (`ui/pyramid.js`, the owner's round-11 look), a tong's place on its page, the Word's table lines, the season review, the foot kept full, old saves placed (`joinPyramid`) | 2026-12-05 | v105 |
 | P1 | The city pyramid's core, dormant (`PYRAMID.live` false; tests and `scripts/sim-pyramid.mjs` turn it on): six divisions, 72 tongs, peaks by division, standing, the settle twice a season, the Book reads the house | 2026-12-05 | none yet (step 2) |
 
 Related and built: B, the Legend defining job (rivals' fame words feed off the same fame tiers); D1 retirement and the Hall; D2 loyalty (`op.loyalty`); D4 sworn runners (rivals approach a sworn runner a tenth as often). The other tongs' own migrations: v60 (C5), v67 (E1), v71 (E2), v72 (E3); the game's current version is `SAVE_VERSION` in `core/state.js`, and the next tongs change (E4) bumps from whatever it is then.
@@ -68,8 +69,8 @@ Related and built: B, the Legend defining job (rivals' fame words feed off the s
 
 ## Rules that must stay true (tests enforce these)
 
-1. **No numbers about rivals on screen.** The UI reads `rivalView` (and `bookView`) only, which return word keys, letters and proper names. The Book is an owner-approved exception to "no rating on screen": graded letters with error, never numbers. Wording lives in `data/rivals.js`, never in core. The one exception is ¥ the player pays (a price, a buyout).
-2. **No order beyond tier, or grade.** Tongs are grouped by tier, sorted by name inside it. The one exception is the Anchor's Book (C5): runners grouped by grade S to D, sorted by name inside a grade.
+1. **No numbers about rivals on screen** (changed 2026-12-05 for the city pyramid: a tong's standing, place, halls and form are shown on its table and page, read from `core/pyramid.js pyramidView`/`tongPlace`; `rivalView` itself still carries none, and a runner's rating is never shown). The UI reads `rivalView` (and `bookView`) only, which return word keys, letters and proper names. The Book is an owner-approved exception to "no rating on screen": graded letters with error, never numbers. Wording lives in `data/rivals.js`, never in core. The one exception is ¥ the player pays (a price, a buyout).
+2. **No order beyond tier, or grade** (changed 2026-12-05: a division's table orders its tongs by standing). Tongs are grouped by tier, sorted by name inside it. The one exception is the Anchor's Book (C5): runners grouped by grade S to D, sorted by name inside a grade.
 3. **Isolation.** Everything uses `hashRng`, never `nextRng`, so `state.rngCounter` and every player roll stay where they were. Keys: `'rivals'`, `'rivals:<week>'`, `'rival-twist'`, `'client-rival'`, card ids for dossiers.
 4. **Renown and ratings never touch a roll, pay or heat.**
 5. **Portable maths (iOS).** 32-bit integer hashing over ASCII keys; hidden values rounded to integers. `tests/golden/rivals-1234.json` is what a native build is checked against.
@@ -85,7 +86,8 @@ Related and built: B, the Legend defining job (rivals' fame words feed off the s
 | `src/core/rivals.js` | `seedRivals`, `weeklyRivals`, `rivalView`, `tongsByTier`, `namesOnTheStreet`, `mondayWord`, `rivalForJob` / `clientRival` / `noteRivalEncounter` (C2) |
 | `src/core/rating.js` | The hidden rating: `ratingOf`, `cardRating`, and the only place numbers become words |
 | `src/core/tong.js` | `rankOf`, `rankForHalls` (one ladder for the player and rivals) |
-| `src/core/pyramid.js`, `src/data/pyramid.js` | The city pyramid (step 1, dormant): divisions, standing, the half-season settle, peaks by division (`drafts/PROPOSAL-city-pyramid.md`) |
+| `src/core/pyramid.js`, `src/data/pyramid.js` | The city pyramid (live since step 2): divisions, standing, the half-season settle, peaks by division, the month's form, the season review, the view (`drafts/PROPOSAL-city-pyramid.md`) |
+| `src/ui/pyramid.js` | City › Tongs' pyramid: the night-sky card, the divisions as lanterns, a division's table |
 | `src/core/dossier.js` | `dossierOf`, `readFor`, scouting (`sendScout`, `resolveScout`), `persuasion`, `buyoutAmount` / `buyoutFor`, `approachFor`, `signCard`, `cardToOperative`, `operativeToCard` |
 | `src/core/book.js` | C5: `publishBook`, `bookView`, `bookGrade`, `assignGrades`, `bookCandidates` / `baseScore` (for audits) |
 | `src/core/mobility.js` | D3: rivals approach your runners |
