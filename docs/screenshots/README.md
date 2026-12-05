@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | More district plots | (this change) | The usual set, plus `60` and `61`: all 27 Glass Heights combinations and all 27 Basin combinations. Old Town adds a second approach. | [2026-12-05-heights-basin-plots](2026-12-05-heights-basin-plots/) |
 | 2026-12-05 | The route as numbered stops | (this change) | The usual set (`01`-`50`); the watch (`13`, `14`) shows the numbered stops and no route line. Plus `60-moods.png` and `60-moods-phone.png` (`scripts/preview-moods.mjs`): every district in each mood with the stops. | [2026-12-05-route-stops](2026-12-05-route-stops/) |
 | 2026-12-05 | Job maps at night and in the rain; more Night Market maps | (this change) | The usual set (`01`-`50`); the watch (`13`, `14`) plays the Night Market's new tea house target in the plain mood. Plus `60-moods.png` and `60-moods-phone.png` from `scripts/preview-moods.mjs`: one map of each district in plain, lit night and rain (drawn still, as under reduced motion). | [2026-12-05-map-moods](2026-12-05-map-moods/) |
 | 2026-12-05 | The crises have a row of their own | (this change) | The usual set (`01`-`50`). The briefing (`08`, `26`) and the setup (`09`-`12`): What they'll meet starts with "The job's crises (<stat>)", and the read names them as the weakest point when they set the risk. | `2026-12-05-crises-row/` |

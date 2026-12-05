@@ -32,7 +32,7 @@ As built: `ui/sitemood.js`. The lights are read from what each site draws (targe
 - Optional, later: switch to `rain` when a job's alarm goes off or a crisis calls in.
 - Respect reduced motion: no rain or flicker animation when it's on.
 
-## Phase 3: more maps per district (medium; content) · the Night Market done (2026-11-24, merged 2026-12-05)
+## Phase 3: more maps per district (medium; content) · done 2026-12-05
 - Move the Night Market, Glass Heights and the Basin onto parts (approach, middle, target) like the Docks, and fill out Old Town (it has one approach and one middle).
 - Target about 3 approaches × 3 middles × 3 targets a district. Each part is hand-drawn data in `data/sites.js`; `tests/sites.test.js` already checks every combination.
 - Furniture and props can dress the parts; moods apply to all of them.
