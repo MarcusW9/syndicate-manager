@@ -3424,6 +3424,33 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .advlog__days li { margin: 0; }
 .advlog__day { font: 700 0.72rem/1 var(--display, inherit); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
 .advlog--report { margin: 10px 0 12px; }
+.advlog__days li.is-quiet { color: var(--muted); font-style: italic; }
+
+/* The report's days out as a rail (2026-12-04, look 2c of docs/mockups/2026-11-26-days-out-log-2.html; ui/messages.js
+   renderDaysOut, marks from core/advlog.js markDays). Shape, not colour: a small dot for a quiet day, an outlined
+   diamond for a day, a solid one for a lead, a red-edged one with a play mark for a call. The rail is the trip done. */
+.advrail { position: relative; list-style: none; margin: 0; padding: 0 0 0 26px; }
+.advrail::before { content: ''; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--dsp-teal, var(--accent-2)); opacity: 0.55; }
+.advrail__d { position: relative; padding: 0 0 12px; }
+.advrail__d:last-child { padding-bottom: 0; }
+.advrail__d::before { content: ''; position: absolute; left: -24px; top: 3px; width: 10px; height: 10px; transform: rotate(45deg); box-sizing: border-box;
+  background: var(--panel); border: 2px solid var(--muted); }
+.advrail__d.is-quiet { padding-bottom: 8px; }
+.advrail__d.is-quiet::before { left: -21px; top: 6px; width: 6px; height: 6px; border-color: #5d6577; }
+.advrail__d.is-lead::before { background: var(--text); border-color: var(--text); }
+.advrail__d.is-call::before { left: -26px; top: 1px; width: 14px; height: 14px; border-color: var(--dsp-red, var(--accent)); }
+.advrail__d.is-call::after { content: ''; position: absolute; left: -21px; top: 4px; border-style: solid; border-width: 4px 0 4px 6px; border-color: transparent transparent transparent var(--dsp-red, var(--accent)); }
+.advrail__top { display: flex; gap: 8px; align-items: baseline; }
+.advrail__day { flex: 0 0 auto; font: 700 0.72rem/1.3 var(--display, inherit); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.advrail__word { margin-left: auto; font: 600 0.66rem/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dsp-teal, var(--accent-2)); white-space: nowrap; }
+.advrail__d.is-call .advrail__word { color: var(--dsp-red, var(--accent)); }
+.advrail__t { display: block; margin-top: 2px; font-size: 0.9rem; line-height: 1.4; }
+.advrail__quiet { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+.advrail__key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; font: 600 0.66rem/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.advrail__key b { display: inline-block; width: 8px; height: 8px; margin-right: 6px; transform: rotate(45deg); box-sizing: border-box; border: 2px solid var(--muted); vertical-align: 0; }
+.advrail__key b.is-quiet { width: 5px; height: 5px; border-color: #5d6577; }
+.advrail__key b.is-lead { background: var(--text); border-color: var(--text); }
+.advrail__key b.is-call { width: 10px; height: 10px; border-color: var(--dsp-red, var(--accent)); }
 
 /* Crews out as rows that open (2026-11-26, ui/outrows.js; docs/mockups/2026-11-26-crews-out-condensed.html, look A
    revised). One row per crew out: faces, name, kind and day, a thin track of the trip's days. The action is a small
@@ -4454,10 +4481,13 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx .ops__head { justify-content: flex-start; }
 .cx-out__rows { padding: 10px 12px 16px; }
 .cx-out .outrows { grid-template-columns: minmax(0, 1fr); }
-.cx .outrow { background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.03) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
+.cx .outrow, .dsp-out .outrow { background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.03) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
   border-color: #3a373f; border-left-color: #4a4650; }
-.cx .outrow.is-open { border-color: color-mix(in srgb, var(--dsp-teal) 60%, #2c2a30); border-left-color: var(--dsp-teal); }
-.cx .outrow.is-call { border-color: rgba(207, 84, 80, 0.5); border-left-color: #cf5450; }
+.cx .outrow.is-open, .dsp-out .outrow.is-open { border-color: color-mix(in srgb, var(--dsp-teal) 60%, #2c2a30); border-left-color: var(--dsp-teal); }
+.cx .outrow.is-call, .dsp-out .outrow.is-call { border-color: rgba(207, 84, 80, 0.5); border-left-color: #cf5450; }
+/* Today's crews out as rows (2026-12-04, ui/dispatch.js outPanel): City's Out now panel in the dispatcher's side column. */
+.dsp-out { margin: 0 0 14px; }
+.dsp-out .outrow__faces .face { box-shadow: 0 0 0 2px #1a191e; }
 .cx-tonight .tonight { gap: 0; padding: 0 0 8px; }
 .cx-tonight .tonight > li { padding: 0; }
 .cx .tonight__row { min-height: 56px; padding: 6px 16px; background: none; border: 0; border-top: 1px solid var(--dsp-hair); clip-path: none; }

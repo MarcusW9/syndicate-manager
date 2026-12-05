@@ -68,6 +68,7 @@ import { openingResult } from './halls.js';
 import { heistResult, heistFor } from './heists.js';
 import { lootFor } from './loot.js';
 import { statLabel } from '../data/stats.js';
+import { markDays } from './advlog.js';
 
 const EXIT_KINDS = new Set(['abort', 'extract']);
 const STABILISE_DIFFICULTY = 9;
@@ -1424,7 +1425,7 @@ function finish(state) {
     timeline: {
       result: outcome, steps, outcome: results,
       // A hands-off job's days out, a line a day (the adventure log, core/advlog.js); none on a job played live.
-      ...(am.advlog?.log?.length ? { days: am.advlog.log.map(({ day, text }) => ({ day, text })) } : {}),
+      ...(am.advlog?.log?.length ? { days: markDays(am.advlog.log, 'job') } : {}),
       // The full log and its summary (save v16). Hands-off runs also name their orders.
       // A fight's staging (the map, the director's beats, both sides' pips) is for the live view only: the report keeps
       // lean lines (core/report.js reportEvent), so a fight job's report weighs about what any other job's does.

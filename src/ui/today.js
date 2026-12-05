@@ -146,10 +146,11 @@ function renderWeekBrief() {
 
 /**
  * Today's line about the crews out; they're followed on City (2026-11-05; its own tab 2026-11-06). Runners on a
- * security post get a line of their own, to Jobs › Side where posts are kept (2026-11-22).
+ * security post get a line of their own, to Jobs › Side where posts are kept (2026-11-22). The dispatcher draws the crews
+ * as rows instead (ui/dispatch.js outPanel, 2026-12-04) and asks this only for the posts line ({ crews: false }).
  */
-export function renderOutLine() {
-  const jobs = crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length;
+export function renderOutLine({ crews = true } = {}) {
+  const jobs = crews ? crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length : 0;
   const posts = postsOut(state);
   const onPosts = new Set(posts.flatMap((p) => p.crewIds)).size;
   if (!jobs && !posts.length) return '';
@@ -175,7 +176,7 @@ export function logDetails(log = []) {
   if (log.length < 2) return '';
   return `<details class="advlog">
       <summary class="small">The log · ${log.length} days</summary>
-      <ol class="advlog__days">${log.map((l) => `<li class="small"><span class="advlog__day">Day ${l.day}</span> ${crewLinks(l.text)}</li>`).join('')}</ol>
+      <ol class="advlog__days">${log.map((l) => `<li class="small${l.quiet ? ' is-quiet' : ''}"><span class="advlog__day">Day ${l.day}</span> ${crewLinks(l.text)}</li>`).join('')}</ol>
     </details>`;
 }
 

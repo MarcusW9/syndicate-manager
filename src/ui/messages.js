@@ -143,15 +143,26 @@ function renderReportTimeline(m) {
 }
 
 /**
- * A hands-off job's or side task's days out, a line a day (the adventure log, core/advlog.js), above
- * the timeline. A side task's last day is its result, already the timeline's step: not said twice.
+ * A hands-off job's, trip's or side task's days out (the adventure log, core/advlog.js) as a rail (look 2c of
+ * docs/mockups/2026-11-26-days-out-log-2.html, owner 2026-11-26): a line down the days, each day a shape, not a
+ * colour (core/advlog.js markDays: a small dot for a quiet day, a solid diamond for a lead, a red-edged diamond with
+ * a play mark for a call, an outlined diamond for the rest), a short word on the right, a quiet day one dim line.
+ * The key names only the shapes used. A side task's last day is its result, already the timeline's step: not said twice.
  */
+const RAIL_KEY = { quiet: 'Quiet', plain: 'A day', lead: 'Lead', call: 'Called you' };
 function renderDaysOut(days, steps = []) {
   const list = (days ?? []).filter((d) => !steps.includes(d.text));
   if (!list.length) return '';
+  const used = Object.keys(RAIL_KEY).filter((k) => list.some((d) => (d.mark ?? 'plain') === k));
+  const day = (d) => {
+    const mark = d.mark ?? 'plain';
+    if (mark === 'quiet') return `<li class="advrail__d is-quiet"><span class="advrail__top"><span class="advrail__day">Day ${d.day}</span><span class="advrail__quiet">${crewLinks(d.text)}</span></span></li>`;
+    return `<li class="advrail__d is-${mark}"><span class="advrail__top"><span class="advrail__day">Day ${d.day}</span>${d.word ? `<span class="advrail__word">${esc(d.word)}</span>` : ''}</span><span class="advrail__t">${crewLinks(d.text)}</span></li>`;
+  };
   return `<div class="advlog advlog--report">
       <h3 class="advlog__head">The days out</h3>
-      <ol class="advlog__days">${list.map((d) => `<li class="small"><span class="advlog__day">Day ${d.day}</span> ${crewLinks(d.text)}</li>`).join('')}</ol>
+      ${used.length > 1 ? `<p class="advrail__key" aria-hidden="true">${used.map((k) => `<span><b class="is-${k}"></b>${RAIL_KEY[k]}</span>`).join('')}</p>` : ''}
+      <ol class="advrail">${list.map(day).join('')}</ol>
     </div>`;
 }
 

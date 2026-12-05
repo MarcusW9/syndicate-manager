@@ -403,8 +403,9 @@ test('a report whose job rolled a getaway opens, and its full log shows the geta
   assert.match(html, /Something a future version records/, 'an unknown kind with no choice still draws');
 });
 
-// Step 5: Today shows one line for the crews out; the full cards (with mini maps) are on City › Map; the call can be
-// taken from either, and from the call-in message on Today.
+// Step 5: Today showed one line for the crews out, the full cards on City › Map. Since 2026-12-05 (owner: the crews-out
+// items agreed 2026-11-26, decision log) Today shows a row per crew, the same rows as City's Out now, the call a link on
+// its row, and the map one tap away. The call can be taken from Today's row, City's, and the call-in message on Today.
 import { addOffer, templateById } from '../src/core/jobs.js';
 import { sendOff } from '../src/core/autorun.js';
 import { advanceDay } from '../src/core/time.js';
@@ -419,17 +420,18 @@ function crewWaiting() {
   return s;
 }
 
-test('Today has one line for the crews out and no crew cards; City › Map has the full cards', async () => {
+test('Today has a row per crew out, the call a link on its row, and the map one tap away; City › Map has the same rows', async () => {
   const app = await boot({ state: crewWaiting() });
   app.click('nav', 'inbox');
   const today = app.html();
-  assert.equal((today.match(/class="outnow[ "]/g) ?? []).length, 1, 'one summary line');
-  assert.match(today, /1 crew out · <strong>1 call waiting<\/strong>/);
+  assert.equal((today.match(/class="outrow is-job/g) ?? []).length, 1, 'one row for the one crew out');
+  assert.match(today, /OUT NOW \/\/ <\/span>1 out · 1 calling|Out now \/\/ <\/span>1 out · 1 calling/);
+  assert.match(today, /class="outrow__act is-call" data-action="take-call"/, 'the call is a link on the row');
+  assert.doesNotMatch(today, /class="outnow[ "]/, 'no summary line for the crews (posts keep theirs)');
   assert.match(today, /data-action="goto" data-id="city:map"/, 'it links to City › Map');
-  assert.doesNotMatch(today, /class="crewsout"|crewsout__job|minimap/, 'no crew cards or mini maps on Today');
   assert.doesNotMatch(today, />Ops ›</, 'no stale tab name');
   app.click('goto', 'city:map');
-  assert.match(app.html(), /class="crewsout/, 'the full cards are on the Map');
+  assert.match(app.html(), /class="outrow is-job/, 'the same rows are on the Map');
   assert.match(app.html(), /data-action="take-call"/, 'with the call');
   app.click('back');
   assert.equal(app.tab(), 'inbox');

@@ -15,6 +15,8 @@ import { money } from '../core/money.js';
 import { billDue } from '../core/week.js';
 import { crewsOut } from '../core/away.js';
 import { sideTasksOut } from '../core/sidetasks.js';
+import { expeditionsOut } from '../core/expeditions.js';
+import { outRows, jobRow, tripRow, sideRow } from './outrows.js';
 import { SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { activeRumour } from '../core/rumours.js';
 import { wordLines } from './tongs.js';
@@ -379,6 +381,22 @@ function updatesList() {
 }
 
 /** Today as the dispatcher. */
+/**
+ * Today's crews out, a row per crew (2026-12-04; agreed 2026-11-26 with the crews-out rows, decision log): the rows City's
+ * Out now draws (ui/outrows.js; tap one to open it in place, a call is the row's small link), calls first, in Jobs'
+ * instrument panel, with the map one tap away. Was one line ("2 crews out · 1 call waiting") to City › Map.
+ */
+function outPanel() {
+  const rows = [...crewsOut(state).map(jobRow), ...expeditionsOut(state).map(tripRow), ...sideTasksOut(state).map(sideRow)];
+  if (!rows.length) return '';
+  const calling = rows.filter((r) => r.waiting).length;
+  return `<section class="jx-panel cx-out dsp-out" aria-label="Crews out">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Out now // </span>${rows.length} out${calling ? ` · ${calling} calling` : ''}</h2></div>
+      <div class="cx-out__rows">${outRows(rows)}</div>
+      <button class="jx-foot" data-action="goto" data-id="city:map">On the map ›<span>City</span></button>
+    </section>`;
+}
+
 export function renderDispatch() {
   const { open, shown } = inboxView();
   const { list, line, opener, face: mood } = jossDay();
@@ -407,7 +425,7 @@ export function renderDispatch() {
       ${weekRow()}
       <div class="dispatch__grid">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
-        <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${renderOutLine()}${feed()}${updatesList()}`}</div>
+        <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${outPanel()}${renderOutLine({ crews: false })}${feed()}${updatesList()}`}</div>
       </div>
     </div>`;
 }
