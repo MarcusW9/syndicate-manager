@@ -139,3 +139,13 @@ The hero card is pushed further in each look:
 - **C1, neon at night:** a night sky with magenta and cyan haze, two neon shop signs (夜市, 押), cyan window light on the roofs, and scanlines.
 - **C2, the rain city:** C1, plus towers behind the pagoda roofs (window grids and red air lights), rain, a cyan frame with a cut corner, neon roof edges and a HUD line.
 - **C3, full dose:** C2, plus a double neon frame, a split-colour glitch on the title and place, a vertical neon sign 第三 in place of the lantern badge, and a holo tag.
+
+## Round 11: C1 cleaned up
+
+The owner chose C1 without the neon signs, because it reads clearest. `round11.mjs` (shots `r11-*`, sheet `r11-sheet-phone.png`) makes three changes:
+
+- Our row's lantern now lines up with the others. Before, the YOU tag sat first in the row and pushed the lantern out of its column.
+- The lanterns over the hero card hang whole from the cord. They are drawn at their real shape, no longer clipped by a short SVG or squashed sideways, and sit clear of the text.
+- There are no neon signs.
+
+C2, the same with towers and rain, is shown beside it for comparison.
