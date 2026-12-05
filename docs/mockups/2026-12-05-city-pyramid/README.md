@@ -60,3 +60,18 @@ puts the six tables side by side. The 7-day change and the trend lines are made 
 | T4 | **Lacquer and gold** (Asian). Black lacquer in a double gold frame, each place a red seal stamp, names in ivory and standing in gold; ours a jade seal; the lines as cords |
 | T5 | **Lantern tablets** (Asian). Wooden tablets with a red lacquer tab holding the place as a Chinese numeral, standing on a gold coin; the promotion places lit by a lantern's glow |
 | T6 | **Night-market neon** (both). A lattice ground, each place a vertical neon sign with its Chinese numeral, the promotion line in pink neon; the upstarts at risk as signs gone dark |
+
+## Round 5 (same day): the pyramid, cyberpunk and Asian
+
+Owner: "I was ok with the right hand side, I meant the left with that pyramid." The table (round 3's) stays; the pyramid
+panel six ways. `round5.mjs`; shots `r5-phone-*`, `r5-landscape-*`, `r5-desktop-*`; `r5-sheet-phone.png` side by side.
+(Round 4, the table restyled, came from reading the ask the other way; kept for the record.)
+
+| | Look |
+| --- | --- |
+| C1 | **The megatower** (cyberpunk). An arcology at night in six setbacks, each with a neon band in its metal and lit windows; ours lit teal; searchlights, rain and a red beacon on the spire |
+| C2 | **Holo wireframe** (cyberpunk). A projected 3D pyramid cut into six slices in their metals, ours glowing; HUD callouts to the right (DIV.I // Back Rooms // You 3rd of 15) over a projector ring |
+| C3 | **Neon signs** (cyberpunk). Six signs on a brick wall, stacked like the pyramid, each in its own neon; ours with a YOU tag hanging under it |
+| A1 | **The pagoda** (Asian). Six storeys with upturned eaves, a plaque on each, the top edged gold under a gold finial and a full moon; red lanterns lit on ours and a red YOU tag |
+| A2 | **The mountain** (Asian). An ink-wash peak with mist, the divisions as plaques with red seals on a path winding up to a gold sun |
+| A3 | **Temple plaques** (Asian). Black lacquer plaques in gold frames with red seals, gold leaf and cloud scrolls at the top, jade for ours |
