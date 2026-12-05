@@ -89,3 +89,17 @@ windows; solid gold plaques. Shots `r6-*`; `r6-sheet-phone.png` side by side.
 | G2 | **The mountain temple.** The mountain painted in two planes, a small temple at each terrace, and a stair between them: lit with lanterns below us, dim above |
 | G3 | **Into the clouds.** The painted pagoda with a band of cloud between storeys, the Great Houses above them in moonlight: ascent as rising out of the clouds |
 | G4 | **At dusk.** The pagoda as a silhouette against a sunset, its windows lit, the names on paper banners, ours jade |
+
+## Round 7 (same day): P2 with a Chinese touch
+
+Owner, on P2 at desktop: "Can I just see this left hand side maybe with a bit more of the Chinese influence?" P2's layout
+kept (our division as a hero card over a skyline, then the six divisions as a list), four ways. `round7.mjs`; shots `r7-*`;
+`r7-sheet-phone.png` side by side. Divisions are numbered in formal Chinese numerals (壹 貳 叁 肆 伍 陸; a plain 一 reads as a
+dash); the YOU sign in H4 reads 第三, "third". Rooftops with upturned eaves are drawn as flat planes against a lit horizon.
+
+| | Look |
+| --- | --- |
+| H1 | **Lacquer and gold.** A red-lacquer hero in a double gold frame, the place in gold, the division as a red seal stamp, rooftops against an ember horizon; the list with small gold pagodas, each lit at its storey; ours jade |
+| H2 | **Lantern street.** A string of lit red lanterns across a crimson sky, the division on a lantern, rooftops at dusk; the list on dark wood tablets, each with a lantern (gold at the top, jade for ours) |
+| H3 | **Ink and jade.** An ink-wash range with mist and a moon, a red brush stroke under the name, the place in jade, a red seal; the list with pagodas lit in each division's metal |
+| H4 | **Neon Chinatown.** A neon sign frame (teal and pink), a vertical neon sign reading 第三, rooftops edged in teal neon against a magenta horizon; the list with neon numeral boxes |
