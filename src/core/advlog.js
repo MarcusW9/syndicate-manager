@@ -22,6 +22,7 @@ import WEAPON from '../data/advlog/weapon.js';
 import WEAPON_SHARED from '../data/advlog/weaponShared.js';
 import CASH from '../data/advlog/cash.js';
 import RECRUIT from '../data/advlog/recruit.js';
+import QUIET_DAYS from '../data/advlog/quietDays.js';
 
 /** The district files (people, places, quiet days, snags). Every open district has one (2026-11-22); the locked ones (the Silt, the Amber Reach, Iron Peak) don't yet. */
 export const DISTRICT_LINES = { docks: DOCKS, nightMarket: NIGHT_MARKET, oldTown: OLD_TOWN, heights: HEIGHTS, basin: BASIN };
@@ -214,17 +215,72 @@ export function jobDayBeat(seed, tripId, day) {
   return r < 0.15 ? 'snag' : r < 0.3 ? 'waiting' : r < 0.45 ? 'casing' : 'setup';
 }
 
-/** A hands-off job's line for a day out (core/away.js): { day, text, beat } or null. */
-export function jobDayLine({ seed, tripId, day, crew, district, facts }) {
-  const beat = jobDayBeat(seed, tripId, day);
-  const out = writeDay({ seed, tripId, day, crew, district, facts, pool: JOB_DAYS[beat], quiet: beat === 'waiting' ? 0.5 : 0, pairOk: day > 1 });
-  return out && { day, text: out.text, beat };
+/**
+ * A quiet day as a short filler line (owner, 2026-11-26: "a quiet day is a short filler line and the flavour goes on
+ * the days where something happens"; lines in data/advlog/quietDays.js). Its own hash, so no other pick moves.
+ */
+export function quietLine(seed, tripId, day, crew) {
+  const rng = hashRng(seed, 'advlog', tripId, day, 'quiet');
+  const who = (crew ?? []).filter(Boolean);
+  return fillLine(pickFrom(rng, QUIET_DAYS.any), { who: who.length ? pickFrom(rng, who).handle : 'The crew' });
 }
 
-/** A side task's line for a day before its last (core/sidetasks.js): { day, text } or null. Joss's job-day lines don't fit side work. */
+/**
+ * A day written in full (writeDay or goalLine), told as a quiet day: the filler line instead, marked quiet. The full
+ * line is still written first, so the trip's facts (who and what it has named, the lines it has used) move exactly as
+ * before. A line that introduced the trip's contact or place stays in full: later days name them alone.
+ * before: { met, placed } from the facts before the line was written.
+ */
+export function asQuiet(out, { seed, tripId, day, crew, facts, before }) {
+  if (!out) return out;
+  if ((facts?.met && !before.met) || (facts?.placed && !before.placed)) return out;
+  return { ...out, text: quietLine(seed, tripId, day, crew), quiet: true };
+}
+
+const factsNow = (facts) => ({ met: !!facts?.met, placed: !!facts?.placed });
+
+/** A hands-off job's line for a day out (core/away.js): { day, text, beat } or null; a waiting day is quiet (quiet: true). */
+export function jobDayLine({ seed, tripId, day, crew, district, facts }) {
+  const beat = jobDayBeat(seed, tripId, day);
+  const before = factsNow(facts);
+  let out = writeDay({ seed, tripId, day, crew, district, facts, pool: JOB_DAYS[beat], quiet: beat === 'waiting' ? 0.5 : 0, pairOk: day > 1 });
+  if (beat === 'waiting') out = asQuiet(out, { seed, tripId, day, crew, facts, before });
+  return out && { day, text: out.text, beat, ...(out.quiet ? { quiet: true } : {}) };
+}
+
+/** A side task's line for a day before its last (core/sidetasks.js): { day, text } or null. Joss's job-day lines don't fit side work. A day the district's quiet lines stood in is quiet. */
 export function sideDayLine({ seed, tripId, day, crew, district, facts, purpose }) {
-  const out = writeDay({ seed, tripId, day, crew, district, facts, pool: { any: [...(SIDE_DAYS[purpose] ?? []), ...SIDE_DAYS.any] }, quiet: 0.2, pairOk: true, personality: { ...JOB_DAYS, joss: null } });
-  return out && { day, text: out.text };
+  const before = factsNow(facts);
+  let out = writeDay({ seed, tripId, day, crew, district, facts, pool: { any: [...(SIDE_DAYS[purpose] ?? []), ...SIDE_DAYS.any] }, quiet: 0.2, pairOk: true, personality: { ...JOB_DAYS, joss: null } });
+  if (out?.kind === 'quiet') out = asQuiet(out, { seed, tripId, day, crew, facts, before });
+  return out && { day, text: out.text, ...(out.quiet ? { quiet: true } : {}) };
+}
+
+/**
+ * The days out as the report's rail draws them (the report's log as a rail, look 2c of
+ * docs/mockups/2026-11-26-days-out-log-2.html): each day a shape, not a colour (`mark`: quiet, lead, call or plain)
+ * and a short word for what it was. kind: 'job' (a hands-off job's beats), 'trip' (an expedition: tone, stat, turn)
+ * or 'side'. Reads the log entries as written; an entry from before marks (no beat, tone or quiet) is plain.
+ */
+export function markDays(log = [], kind = 'job') {
+  let leads = 0;
+  return log.map((l) => {
+    const base = { day: l.day, text: l.text };
+    if (l.quiet) return { ...base, mark: 'quiet', word: 'Quiet' };
+    if (kind === 'trip') {
+      if (l.close) return { ...base, mark: l.close === 'met' ? 'lead' : 'plain', word: { met: 'Got it', partial: 'Part of it', failed: 'Home' }[l.close] ?? 'Home' };
+      if (l.fight) return { ...base, mark: 'call', word: 'The fight' };
+      if (l.tone === 'bad') return { ...base, mark: 'call', word: 'Called you' };
+      if (l.turn) return { ...base, mark: l.tone === 'good' ? 'lead' : 'plain', word: l.tone === 'good' ? 'In reach' : 'The turn' };
+      if (l.tone === 'good' && l.stat) { leads += 1; return { ...base, mark: 'lead', word: `Lead ${leads}` }; }
+      if (l.tone === 'good') return { ...base, mark: 'plain', word: 'A find' };
+      if (l.tone === 'warn') return { ...base, mark: 'plain', word: 'A snag' };
+      if (l.tone === 'plain' && l.stat) return { ...base, mark: 'plain', word: 'Dead end' };
+      return { ...base, mark: 'plain', word: l.day === 1 ? 'Set out' : '' };
+    }
+    if (kind === 'job' && l.beat) return { ...base, mark: 'plain', word: { casing: 'Casing', setup: 'Setting up', waiting: 'Waiting', snag: 'A snag' }[l.beat] ?? '' };
+    return { ...base, mark: 'plain', word: '' };
+  });
 }
 
 /** A list from a goal file by path ("find.cash", "close.met", "call"); a plain list is treated as "any". */

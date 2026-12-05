@@ -20,6 +20,7 @@ r.houseRead[big.id] = { level: 2, day: s.day - 7 };
 const q = rosterOf(r, big).find((c) => c.id !== big.headId); q.quiet = true; q.age = 22;
 // The first name on the table is fully scouted, so its profile shows stats, meters and traits.
 r.scouted = r.scouted ?? {}; r.scouted[rosterOf(r, big)[0].id] = 3;
+s.cash = 60000; // enough to sign the name on the Leads shot
 // Prefer a City or Harbour tong for the page, so its great hall shows.
 const view = rivalView(s);
 const top = view.tiers.find((t) => ['harbour', 'city'].includes(t.tier))?.tongs[0] ?? view.tiers[0].tongs[0];
@@ -50,6 +51,17 @@ try {
     await click('[data-action="back"]'); await click('[data-action="back"]');
     await click('[data-action="tong-page"][data-id="book"]');
     await p.screenshot({ path: `${out}/${name}-4-book.png`, fullPage: true });
+    // Crew › Leads for the same name (2026-12-05), reached by View in Leads from their profile.
+    await click('[data-action="tong-page"][data-id="' + big.id + '"]').catch(async () => { await click('[data-action="nav"][data-id="city"]'); await click('[data-action="city-tab"][data-id="tongs"]'); await click(`[data-action="tong-page"][data-id="${big.id}"]`); });
+    // A name who can be signed (not the head), with the cash to do it: the Deal panel with Sign.
+    const tiles = await p.locator('.tile[data-action="tong-name"]').filter({ visible: true }).count();
+    for (let i = tiles - 1; i >= 0; i--) { // the lowest names first: the likeliest we can sign
+      await p.locator('.tile[data-action="tong-name"]').filter({ visible: true }).nth(i).click(); await p.waitForTimeout(500);
+      await click('.jx-foot[data-action="lead-name"]');
+      if (await p.locator('[data-action="sign-name"]').count()) break;
+      await click('[data-action="back"]'); await click('[data-action="back"]');
+    }
+    await p.screenshot({ path: `${out}/${name}-5-leads.png`, fullPage: true });
     await p.close();
   }
 } finally {
