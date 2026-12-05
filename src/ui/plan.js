@@ -355,12 +355,16 @@ export function renderPlan() {
         ${notesHtml ? `<div class="psheet__notes">${notesHtml}</div>` : ''}
       </section>
       <section class="jx-panel pplan" aria-label="${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'}">
-        <h2 class="psec__h">${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'} <i>//</i> ${esc(ap.name)} <i>//</i> ${goes.length ? `${goes.length} ${goes.length === 1 ? 'runner' : 'runners'}` : 'nobody yet'}</h2>
+        <h2 class="psec__h">${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'}${goes.length ? '' : ' <i>//</i> nobody yet'}</h2>
         <div class="pplan__cols">
           <div class="pplan__col">
             <small class="plbl">Approach</small>
-            <div class="papcard"><span class="papcard__top"><strong>${esc(ap.name)}</strong>${picked.length ? riskRead(toughest, false) : ''}</span><span class="pfx">${approachFx(V.plan.approach, v.threat)}</span></div>
-            ${levels ? `<p class="papalt">With this crew: ${Object.keys(APPROACHES).filter((k) => k !== V.plan.approach).map((k) => `${esc(APPROACHES[k].name)} <b class="jx-risk--${levels[k]}">${esc(riskWord(levels[k]))}</b>`).join(' · ')}</p>` : ''}
+            <div class="papcard"><span class="papcard__top"><strong>${esc(ap.name)}</strong></span><span class="pfx">${approachFx(V.plan.approach, v.threat)}</span></div>
+            ${(() => {
+              // Only the approaches that would do better with this crew (2026-12-04: a line of the same level said nothing).
+              const better = levels ? Object.keys(APPROACHES).filter((k) => k !== V.plan.approach && RANK.indexOf(levels[k]) < RANK.indexOf(toughest)) : [];
+              return better.length ? `<p class="papalt">With this crew: ${better.map((k) => `${esc(APPROACHES[k].name)} would be <b class="jx-risk--${levels[k]}">${esc(riskWord(levels[k]))}</b>`).join(' · ')}</p>` : '';
+            })()}
             <small class="plbl">Who goes</small>
             ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span></span></li>`).join('')}</ul>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
             ${renderMentoring(picked)}
@@ -370,7 +374,7 @@ export function renderPlan() {
             <div class="pplan__read">${riskNow}<p>${esc(picked.length ? notes[0] : `Pick up to ${most}; ${t.crewSize} recommended`)}</p></div>
             ${warnHtml}
             <small class="plbl">Orders</small>
-            <p class="pplan__orders">${esc(canSend ? (V.plan.mode !== 'live' ? 'Send them' : watchWord) : 'Watch live')} · ${esc(`call me in: ${CALL_IN[callNow].name.toLowerCase()}`)}${callNow === 'every' ? '' : ` · ${esc(ORDERS[ordersNow].name.toLowerCase())} on their own`}</p>
+            <p class="pplan__orders">${esc(`Call me in: ${CALL_IN[callNow].name.toLowerCase()}`)}${callNow === 'every' ? '' : ` · ${esc(ORDERS[ordersNow].name.toLowerCase())} on their own`}</p>
             ${lossHtml}
           </div>
           <div class="pplan__col pplan__col--meet">
