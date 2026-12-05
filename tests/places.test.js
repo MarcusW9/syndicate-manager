@@ -125,3 +125,12 @@ test('stop place kinds are validated without rejecting the existing text labels'
   assert.match(problems, /lockup: unknown place kind toString/);
   assert.match(problems, /courier: place label must be text/);
 });
+
+test('a stop with a generated place still reads as words wherever its place is shown', async () => {
+  const { stopOf } = await import('../src/core/multimap.js');
+  const { KIDNAP } = await import('../src/data/missions/kidnap.js');
+  for (const id of Object.keys(KIDNAP.maps.stops)) {
+    const place = stopOf(KIDNAP, id).place;
+    assert.equal(typeof place, 'string', `${id}: the call-in and the travel card say "at ${place}"`);
+  }
+});
