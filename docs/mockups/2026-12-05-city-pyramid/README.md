@@ -45,3 +45,18 @@ division gets a metal (Iron, Bronze, Steel, Jade, Sapphire, Gold) and a hexagona
 | P2 | **Our division first.** A hero card for where we stand (huge place, standing, to the line, to the settle, a skyline behind), then the six divisions as a clean list, each with a small pyramid marking its tier |
 | P3 | **Glass tiers.** Frosted trapezoids lit gold from above, each edged in its metal, ours lit teal with a YOU pill |
 | P4 | **Crest path.** The six crests in a row as the climb (ours lit, the rest dimmed), a big card for our division and the next step under it |
+
+## Round 4 (same day): the table, cyberpunk and Asian
+
+Owner: happy with the pyramid (read as P4, the crest path) and asked for the table in "more cyberpunky designs, or more
+Asian design variations". `round4.mjs`; shots `r4-phone-*`, `r4-landscape-*`, `r4-desktop-*`; `r4-sheet-phone-tables.png`
+puts the six tables side by side. The 7-day change and the trend lines are made up for the mockup (the core keeps neither yet).
+
+| | Look |
+| --- | --- |
+| T1 | **Trading terminal** (cyberpunk). A live market board: two-digit positions, a trend line per tong, the week's change in green or red, standing in amber digits; the promotion band in teal hazard stripes |
+| T2 | **HUD slabs** (cyberpunk). Each tong a cut slab with corner brackets in its colour, the place in a hexagon, a strength gauge; ours with a split red/cyan edge on the name; zones as hazard bars |
+| T3 | **Neon outline** (cyberpunk). Big outlined place numbers and names in each tong's neon on black; a glowing promotion line |
+| T4 | **Lacquer and gold** (Asian). Black lacquer in a double gold frame, each place a red seal stamp, names in ivory and standing in gold; ours a jade seal; the lines as cords |
+| T5 | **Lantern tablets** (Asian). Wooden tablets with a red lacquer tab holding the place as a Chinese numeral, standing on a gold coin; the promotion places lit by a lantern's glow |
+| T6 | **Night-market neon** (both). A lattice ground, each place a vertical neon sign with its Chinese numeral, the promotion line in pink neon; the upstarts at risk as signs gone dark |
