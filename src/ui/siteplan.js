@@ -5,7 +5,7 @@
 
 import { SITES, pickSite, siteHeight } from '../data/sites.js';
 import { portrait } from './art.js';
-import { gridSite, cutCorners } from './route.js';
+import { gridSite } from './route.js';
 import { DRAWN, GROUND, LOOKS, SITE_LIGHT, glowSvg, litSvg, pavingSvg, rectsOf, shadowsSvg, textureSvg } from './siteart.js';
 import { propsSvg } from './siteprops.js';
 import { furnitureLayer } from './furniture.js';
@@ -91,9 +91,10 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
   const site = gridSite(given); // the route across and up/down, corners cut (ui/route.js, 2026-11-07)
   const H = siteHeight(site);
   const P = site.points;
-  const nodes = [site.paths.in.at(-1), site.paths.inside.at(-1)];
+  // The route as its stops, numbered in order (owner, 2026-12-05, look B of docs/mockups/2026-12-05-route-stops/):
+  // the van, the way in, the middle, the target in red. No line between them; the crew still walk it.
+  const stops = [P.van, site.paths.in.at(-1), site.paths.inside.at(-1), P.target];
   const light = site.light ?? SITE_LIGHT;
-  const route = cutCorners([...site.paths.in, ...site.paths.inside.slice(1), ...site.paths.target.slice(1)]);
   const sight = !kit ? '' : `<polygon class="sp-sight ${kit === 'drone' ? 'sp-sight--drone' : ''}" points="${pts(site.sight[kit === 'drone' ? 'drone' : 'rifle'])}"/>`;
   const lit = mood === 'night' || mood === 'rain' ? ` siteplan--${mood}` : '';
   return `<svg class="siteplan${lit}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
@@ -108,9 +109,11 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
     ${propsSvg(site)}
     ${sight}
     ${moodSvg(site, mood, district, H)}
-    ${clean ? '' : `<path class="sp-route-case" d="${route}"/><path class="sp-route" d="${route}"/>
-    ${nodes.map(([x, y]) => `<circle class="sp-node" cx="${x}" cy="${y}" r="3"/>`).join('')}
-    <circle class="sp-node sp-node--target" cx="${P.target[0]}" cy="${P.target[1]}" r="4"/><circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}
+    ${clean ? '' : `<g class="sp-stops">${stops.map(([x, y], i) => {
+      const last = i === stops.length - 1;
+      return `<g class="sp-stop${last ? ' sp-stop--target' : ''}"><circle cx="${x}" cy="${y}" r="${last ? 6.5 : 5.5}"/><text x="${x}" y="${y + 2.3}">${i + 1}</text></g>`;
+    }).join('')}</g>
+    <circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}
     ${site.labels.map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
     <circle class="sp-alarm" cx="0" cy="0" r="6"/>
     <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath></defs>

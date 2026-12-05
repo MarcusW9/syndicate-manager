@@ -1269,8 +1269,10 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .sp-perch { stroke: #7a6430; stroke-width: 2.5; stroke-linecap: round; }
 .sp-sight { fill: rgba(245, 185, 66, 0.06); stroke: rgba(245, 185, 66, 0.3); stroke-dasharray: 3 4; }
 .sp-sight--drone { fill: rgba(54, 214, 195, 0.05); stroke: rgba(54, 214, 195, 0.3); }
-.sp-route { fill: none; stroke: var(--accent-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
-.sp-route-case { fill: none; stroke: #0b0d11; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+/* The route as numbered stops (2026-12-05, owner's pick B of docs/mockups/2026-12-05-route-stops/; was a line, .sp-route) */
+.sp-stop circle { fill: #0b0d11; stroke: var(--accent-2); stroke-width: 1.4; }
+.sp-stop text { fill: var(--accent-2); font: 700 6.5px var(--display); text-anchor: middle; }
+.sp-stop--target circle { stroke: var(--accent); } .sp-stop--target text { fill: var(--accent); }
 .sp-node { fill: #0b0d11; stroke: var(--accent-2); stroke-width: 1.2; } .sp-node--target { stroke: var(--accent); fill: #2a1520; } .sp-node--perch { stroke: var(--warn); }
 .sp-label { fill: #8a93a6; font: 700 7.4px var(--display); letter-spacing: 0.13em; stroke: #0b0d11; stroke-width: 2.6px; paint-order: stroke; } .sp-label--hi { fill: var(--text); }
 /* Map moods (ui/sitemood.js, drafts/PLAN-map-variety.md phase 2): the layer is a picture, never tapped;

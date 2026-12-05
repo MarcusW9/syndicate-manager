@@ -4,7 +4,7 @@ The owner asked for more variety in how jobs look, so the same district stops fe
 
 **Ground rules for every phase**
 - **Visual only for now.** Nothing here changes a roll, a fight's odds or a death rule. Inside maps, the dark and the furniture are pictures. The owner may want them to matter later (dark rooms hiding guards, the drone scouting ahead, furniture as cover inside), so keep the data ready for it (`cover` on each piece, rooms on the site) without any rule reading it.
-- **The route line stays as it is.** The owner preferred the current line to the glowing one in the lighting mockup.
+- **The route is drawn as numbered stops** (owner, 2026-12-05, superseding "the route line stays as it is"): a dot at each stop, no line. Phases 4 and 5 should mark their stops the same way.
 - **Nothing in the save.** Every map, mood, room and piece comes from a hash of the job's id (and the stop's), like `pickSite` today. Same job, same map, every time. No `SAVE_VERSION` bump unless a phase stores something.
 - **Seeded randomness only** (`core/rng.js hashRng`, or a seeded generator taking its seed from the job and stop). Never `Math.random()`.
 - **Every generated map passes the map tests**: on the map, routes join, the route never crosses a wall or a piece of cover, guards stand on the map, the rifle never sees the target. Generated kinds are tested over a few hundred seeds each.

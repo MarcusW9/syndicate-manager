@@ -43,7 +43,7 @@ test('every site draws in every mood: lights on the map, no missing numbers, the
     for (const mood of ['night', 'rain']) {
       const svg = sitePlanSvg({ site, mood, district: key });
       assert.doesNotMatch(svg, /NaN|undefined/, `${key} ${variant} ${mood}`);
-      assert.ok(svg.indexOf('sp-mood') < svg.indexOf('sp-route-case'), `${key} ${variant} ${mood}: the mood is drawn under the route`);
+      assert.ok(svg.indexOf('sp-mood') < svg.indexOf('sp-stops'), `${key} ${variant} ${mood}: the mood is drawn under the stops`);
       assert.match(svg, new RegExp(`siteplan--${mood}`));
     }
   }
@@ -54,6 +54,6 @@ test('a site with furniture draws it over the shapes and under the props and the
   const svg = sitePlanSvg({ site });
   const at = svg.indexOf('sp-furniture');
   assert.ok(at > 0, 'the furniture layer is drawn');
-  assert.ok(at < svg.indexOf('sp-route-case'));
+  assert.ok(at < svg.indexOf('sp-stops'));
   assert.equal(sitePlanSvg({ site: SITES.oldTown }).includes('sp-furniture'), false, 'no furniture, no layer');
 });
