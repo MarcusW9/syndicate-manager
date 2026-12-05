@@ -1280,6 +1280,12 @@ function migrate(state) {
     for (const c of state.contracts?.active ?? []) c.grew ??= [];
     state.version = 103;
   }
+  if (state.version === 103) {
+    // v104 (2026-12-04): a log day can carry `quiet` (a quiet day told as a short filler line, core/advlog.js asQuiet),
+    // an expedition's close line `close` (the outcome), and a report's days out `mark` and `word` (the rail, markDays).
+    // All optional: a log or report from before reads every day as a plain day, in full, as it was written.
+    state.version = 104;
+  }
   repairCrewsOut(state);
   return state;
 }
