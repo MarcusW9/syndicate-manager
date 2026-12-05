@@ -114,3 +114,12 @@ lanterns, three ways. `round8.mjs`; shots `r8-*`; `r8-sheet-phone.png` side by s
 | N1 | **Paper lanterns over neon.** H4 as it was, with a string of real red paper lanterns glowing across the top of the neon frame, the vertical 第三 sign under them; ours in the list with a jade lantern |
 | N2 | **Neon lanterns.** The lanterns themselves as lit neon tubes, pink and teal in turn; the division on a big neon lantern (壹); the list with a neon lantern in each division's colour |
 | N3 | **Lanterns by the sign.** Strings of red lanterns hanging either side of the 第三 neon sign, like a shopfront; the list keeps H4's neon numerals |
+
+## Round 9: H2's list, where the lanterns sit
+
+The owner asked about H2's lower panel: where its lanterns sit and how they look. The hero card stays as it is, and the list is drawn four ways (`round9.mjs`, shots `r9-*`, sheet `r9-sheet-phone-lists.png`):
+
+- **L1, hung from a beam.** A dark wooden beam runs across the top of the list. Each row hangs a lantern at its left with its division's numeral, gold for the Great Houses and jade for ours.
+- **L2, a lantern chain.** One cord runs down the left. Lanterns are lit at our division and below and dark above it, and the dark rows dim their text. A key reads "Lit: climbed / Dark: to climb". The rows are open, with no panel behind them.
+- **L3, the count on a lantern.** A square numeral tag sits at the left, and the tong count is painted on a lantern at the right.
+- **L4, growing up the pyramid.** The lanterns grow from the Back Rooms' small one to the Great Houses' large gold one, so the list reads as a climb without any other mark.
