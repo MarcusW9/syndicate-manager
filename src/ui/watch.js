@@ -13,12 +13,12 @@
 // 2026-10-28). Its own smooth scrolling never counts as you scrolling away (2026-11-03: it
 // sometimes stopped following when a new moment arrived mid-scroll).
 
-import { runPlace, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
+import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
 import { feedItems } from '../core/feed.js';
 import { moodFor } from './sitemood.js';
 import { needsPlayer } from '../core/autorun.js';
 import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
-import { sitePlanSvg, bindSitePlan, siteFor } from './siteplan.js';
+import { sitePlanSvg, bindSitePlan } from './siteplan.js';
 import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
 import { currentStep } from '../core/mission.js';
@@ -85,7 +85,7 @@ export function renderWatch(ui, state, end = '') {
 const watchKey = (am) => `${am.jobId}|${am.maps?.at ?? ''}`;
 /** The map's lighting mood (ui/sitemood.js): from the place's key, so a job (or a stop) always looks the same. Picture only. */
 const placeMood = (am) => { const p = runPlace(am, templateById(am.templateId)); return { mood: moodFor(p.key), district: p.district }; };
-const placeSite = (am) => { const p = runPlace(am, templateById(am.templateId)); return siteFor(p.district, p.key, am.templateId, am.build); };
+const placeSite = (am) => runSite(am, templateById(am.templateId));
 export const isWatching = (root, am) => !!live && !am.done && live.key === watchKey(am) && root.contains(live.el);
 
 /**

@@ -90,6 +90,7 @@ export function shapeSvg(s, light = SITE_LIGHT, look = null) {
 export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false, mood = 'plain', district = null } = {}) {
   const site = gridSite(given); // the route across and up/down, corners cut (ui/route.js, 2026-11-07)
   const H = siteHeight(site);
+  const shapes = site.shapes.filter((x) => !x.hidden);
   const P = site.points;
   // The route as its stops, numbered in order (owner, 2026-12-05, look B of docs/mockups/2026-12-05-route-stops/):
   // the van, the way in, the middle, the target in red. No line between them; the crew still walk it.
@@ -100,11 +101,11 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
   return `<svg class="siteplan${lit}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
     <rect width="${W}" height="${H}" fill="#0b0d11"/>
     ${pavingSvg(site, H)}
-    ${site.shapes.filter((x) => GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
+    ${shapes.filter((x) => GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
     ${textureSvg(site)}
     ${glowSvg(site)}
-    ${shadowsSvg(site.shapes)}
-    ${site.shapes.filter((x) => !GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
+    ${shadowsSvg(shapes)}
+    ${shapes.filter((x) => !GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
     ${furnitureLayer(site.furniture ?? [])}
     ${propsSvg(site)}
     ${sight}

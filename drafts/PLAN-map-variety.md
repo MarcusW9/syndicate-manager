@@ -37,7 +37,7 @@ As built: `ui/sitemood.js`. The lights are read from what each site draws (targe
 - Target about 3 approaches × 3 middles × 3 targets a district. Each part is hand-drawn data in `data/sites.js`; `tests/sites.test.js` already checks every combination.
 - Furniture and props can dress the parts; moods apply to all of them.
 
-## Phase 4: generated places for multi-map stops (medium)
+## Phase 4: generated places for multi-map stops (medium) · done 2026-12-05
 - A generator module (data in `src/data/`, the generating in `src/core/` as pure functions, or both in `src/data/places.js` if it only builds content) for the place kinds: `lockup`, `parlour`, `stairwell`, `alley`, plus a plain `shop` and `warehouse`. Each kind sets its rooms' kinds (for the furniture kits), sizes, the target room's name and the district's look and light.
 - A multi-map stop names its kind: `place: { kind: 'lockup' }` in a job's `maps.stops`. `core/multimap.js runPlace` already gives each stop its own key; `pickSite` builds the stop's site from the kind and `${jobId}:${stop}` when it has one, else the district's map as now.
 - Kidnap Rescue first: the lock-up (lockup), the back room (parlour), the courier's door (stairwell), the wrong leads (a yard and a flat above a stall). Update `docs/new-job-prompt.md` "Multi-map jobs" and `core/validate.js validateMaps` for the new field.

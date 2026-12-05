@@ -16,6 +16,7 @@
 // the rifle can't see the target, the drone can).
 
 import { buildShapes } from './hallBuild.js';
+import { placeSite } from './places.js';
 
 const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
@@ -1150,7 +1151,7 @@ const hash = (str) => { let h = 2166136261; for (const ch of String(str)) h = Ma
  * and two offers of the same work can differ. Nothing is stored: the id is the seed. Anywhere else,
  * the district's site or the generic one.
  */
-export function pickSite(district, jobId = '', templateId = null, build = null) {
+export function pickSite(district, jobId = '', templateId = null, build = null, placeKind = null) {
   if (String(templateId).startsWith('raid:')) { // a raid is fought in the hall itself, with what's built there (data/hallBuild.js)
     const hall = HALLS[String(templateId).slice(5)] ?? HALL;
     if (!build?.length) return hall;
@@ -1159,6 +1160,7 @@ export function pickSite(district, jobId = '', templateId = null, build = null) 
     const parts = build.filter((b) => b.piece === 'part').flatMap((b) => hall.parts?.find((x) => x.id === b.id)?.shapes ?? []);
     return { ...hall, ...(way && hall.ways?.[way.id]), shapes: [...hall.shapes, ...parts, ...buildShapes(build)] };
   }
+  if (placeKind != null) return placeSite(placeKind, jobId, district);
   const plot = PLOTS[district];
   if (!plot) return SITES[district] ?? SITES.generic;
   const pick = (list, salt) => list[hash(`${jobId}:${salt}`) % list.length];

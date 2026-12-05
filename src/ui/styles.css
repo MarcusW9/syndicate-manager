@@ -1399,6 +1399,7 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
 .sp-cable { stroke: var(--accent-2); stroke-width: 1.2; stroke-dasharray: 3 2; opacity: 0.6; } .sp-cot { fill: #2a303b; }
 .sp-wall { stroke: #4a5266; stroke-width: 2; } .sp-yard { fill: #10141a; } .sp-alley { fill: #12141a; } .sp-step { fill: #2a2f3b; }
 .sp-room { fill: #1d1520; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 2; }
+.sp-room-outline { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 2; }
 .sp-block { fill: #141820; stroke: #2f3644; stroke-width: 1; }
 .sp-window { opacity: 0.9; }
 .sp-tank { fill: #1b2230; stroke: #7a6430; stroke-width: 1.5; }
