@@ -4808,3 +4808,24 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
   animation: holo-drift 7s ease-in-out infinite alternate; }
 @keyframes holo-drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { .tierframe--gold::after { animation: none; background-position: 40% 50%; } }
+
+/* Crew › Leads' name page in City's look (2026-12-05, owner: "do the Leads page in the same style"): City's two panels for the
+   name (`namePanel`, `knowPanel`) with a Deal panel between them: "DEAL // WHAT IT WOULD TAKE" behind a teal light (amber when
+   they can't be signed today), the price as readouts (the all-in total in sodium), Sign as a full-width teal cut-corner button,
+   the reason in amber when it can't be done, and scouting as City's outlined buttons. From 900px the Deal sits under the name and
+   What we know runs down the right. */
+@media (min-width: 900px) {
+  .cx-lead > .cx-know { grid-column: 2; grid-row: 1 / span 2; }
+  .cx-lead > .cx-name, .cx-lead > .cx-deal { grid-column: 1; }
+}
+.cx-deal__reads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cx-deal__reads .cx-read:nth-child(odd) { border-left: 0; }
+.cx-deal__reads .cx-read:nth-child(n + 3) { border-top: 1px solid var(--dsp-hair); }
+.cx-deal__total { font: 700 1.25rem var(--display); color: #f2d541; letter-spacing: 0.04em; text-shadow: 0 0 12px rgba(242, 213, 65, 0.35); }
+.cx .cx-deal .signbtn { width: 100%; min-height: 52px; margin: 4px 0 0; border: 0; background: var(--dsp-teal); color: #0b0a0d; box-shadow: 0 0 18px rgba(111, 184, 176, 0.3);
+  font: 700 0.95rem var(--display); letter-spacing: 0.14em; text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.cx .cx-deal .signbtn:hover { background: color-mix(in srgb, var(--dsp-teal) 85%, #fff); }
+.cx-deal__no { margin: 0; padding: 10px 12px; border-left: 3px solid #e2a23f; background: rgba(226, 162, 63, 0.08); color: #f0d9b0; }
+.cx-deal .scoutbar { margin-top: 4px; }
+.cx-deal__reads .cx-read__v { white-space: normal; overflow-wrap: anywhere; }
