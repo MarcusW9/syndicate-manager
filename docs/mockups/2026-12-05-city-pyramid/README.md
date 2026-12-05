@@ -103,3 +103,14 @@ dash); the YOU sign in H4 reads 第三, "third". Rooftops with upturned eaves ar
 | H2 | **Lantern street.** A string of lit red lanterns across a crimson sky, the division on a lantern, rooftops at dusk; the list on dark wood tablets, each with a lantern (gold at the top, jade for ours) |
 | H3 | **Ink and jade.** An ink-wash range with mist and a moon, a red brush stroke under the name, the place in jade, a red seal; the list with pagodas lit in each division's metal |
 | H4 | **Neon Chinatown.** A neon sign frame (teal and pink), a vertical neon sign reading 第三, rooftops edged in teal neon against a magenta horizon; the list with neon numeral boxes |
+
+## Round 8 (same day): neon with lanterns
+
+Owner: "I like that cyberpunk one's feeling, maybe with the lanterns of the lantern one." H4 (neon Chinatown) with H2's
+lanterns, three ways. `round8.mjs`; shots `r8-*`; `r8-sheet-phone.png` side by side.
+
+| | Look |
+| --- | --- |
+| N1 | **Paper lanterns over neon.** H4 as it was, with a string of real red paper lanterns glowing across the top of the neon frame, the vertical 第三 sign under them; ours in the list with a jade lantern |
+| N2 | **Neon lanterns.** The lanterns themselves as lit neon tubes, pink and teal in turn; the division on a big neon lantern (壹); the list with a neon lantern in each division's colour |
+| N3 | **Lanterns by the sign.** Strings of red lanterns hanging either side of the 第三 neon sign, like a shopfront; the list keeps H4's neon numerals |
