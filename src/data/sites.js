@@ -922,6 +922,21 @@ const usual = (plot) => assemble(plot, plot.approaches[0], plot.covers[0], targe
 
 /** Site plans by district key (data/districts.js); `generic` for anywhere without one. A district
  * drawn as parts is here as its first approach, cover and usual target. */
+/**
+ * Each district's palette for the map moods (ui/sitemood.js; drafts/PLAN-map-variety.md phase 2): the
+ * night colour the plan is pulled down to in the rain, the district's tint over it, the fog and the
+ * water's shimmer. From the lighting mockup (docs/mockups/2026-11-23-map-lighting.mjs): the Docks cold
+ * teal, Old Town warm amber; the rest in their own lights.
+ */
+export const MOOD_LOOK = {
+  docks: { night: '#06121f', tint: '#2fb8c8', fog: '#9ad7e6', water: '#57e3ff' },
+  oldTown: { night: '#1a0d10', tint: '#f2b544', fog: '#f0c9a0', water: '#f2b544' },
+  nightMarket: { night: '#140a1e', tint: '#ff3d5f', fog: '#d9a6ff', water: '#ff5fae' },
+  heights: { night: '#061420', tint: '#3de8d8', fog: '#a8e8f0', water: '#3de8d8' },
+  basin: { night: '#0f1410', tint: '#f7efc8', fog: '#d8e0c8', water: '#f7efc8' },
+  generic: { night: '#0a1024', tint: '#3de8d8', fog: '#a6b8d8', water: '#57e3ff' },
+};
+
 export const SITES = { generic: GENERIC, docks: usual(DOCKS), oldTown: usual(OLD_TOWN), nightMarket: usual(NIGHT_MARKET), heights: HEIGHTS, basin: BASIN };
 
 /** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. */

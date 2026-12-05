@@ -8,6 +8,8 @@ import { portrait } from './art.js';
 import { gridSite, cutCorners } from './route.js';
 import { DRAWN, GROUND, LOOKS, SITE_LIGHT, glowSvg, litSvg, pavingSvg, rectsOf, shadowsSvg, textureSvg } from './siteart.js';
 import { propsSvg } from './siteprops.js';
+import { furnitureLayer } from './furniture.js';
+import { moodSvg } from './sitemood.js';
 import { createStage } from './fightstage.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -79,8 +81,13 @@ export function shapeSvg(s, light = SITE_LIGHT, look = null) {
   return '';
 }
 
-/** The plan's markup for a site. kit: the overwatch kit (its sight is drawn) or null. */
-export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false } = {}) {
+/**
+ * The plan's markup for a site. kit: the overwatch kit (its sight is drawn) or null. mood: 'plain',
+ * 'night' or 'rain' (ui/sitemood.js; the watch picks it from the place's key), with district for its
+ * palette. A site's `furniture` ([{ id, x, y, w, h }], ui/furniture.js) is drawn over its shapes,
+ * under the props and the route.
+ */
+export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false, mood = 'plain', district = null } = {}) {
   const site = gridSite(given); // the route across and up/down, corners cut (ui/route.js, 2026-11-07)
   const H = siteHeight(site);
   const P = site.points;
@@ -88,7 +95,8 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
   const light = site.light ?? SITE_LIGHT;
   const route = cutCorners([...site.paths.in, ...site.paths.inside.slice(1), ...site.paths.target.slice(1)]);
   const sight = !kit ? '' : `<polygon class="sp-sight ${kit === 'drone' ? 'sp-sight--drone' : ''}" points="${pts(site.sight[kit === 'drone' ? 'drone' : 'rifle'])}"/>`;
-  return `<svg class="siteplan" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
+  const lit = mood === 'night' || mood === 'rain' ? ` siteplan--${mood}` : '';
+  return `<svg class="siteplan${lit}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
     <rect width="${W}" height="${H}" fill="#0b0d11"/>
     ${pavingSvg(site, H)}
     ${site.shapes.filter((x) => GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
@@ -96,8 +104,10 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
     ${glowSvg(site)}
     ${shadowsSvg(site.shapes)}
     ${site.shapes.filter((x) => !GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
+    ${furnitureLayer(site.furniture ?? [])}
     ${propsSvg(site)}
     ${sight}
+    ${moodSvg(site, mood, district, H)}
     ${clean ? '' : `<path class="sp-route-case" d="${route}"/><path class="sp-route" d="${route}"/>
     ${nodes.map(([x, y]) => `<circle class="sp-node" cx="${x}" cy="${y}" r="3"/>`).join('')}
     <circle class="sp-node sp-node--target" cx="${P.target[0]}" cy="${P.target[1]}" r="4"/><circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}

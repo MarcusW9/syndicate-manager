@@ -1273,6 +1273,16 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .sp-route-case { fill: none; stroke: #0b0d11; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
 .sp-node { fill: #0b0d11; stroke: var(--accent-2); stroke-width: 1.2; } .sp-node--target { stroke: var(--accent); fill: #2a1520; } .sp-node--perch { stroke: var(--warn); }
 .sp-label { fill: #8a93a6; font: 700 7.4px var(--display); letter-spacing: 0.13em; stroke: #0b0d11; stroke-width: 2.6px; paint-order: stroke; } .sp-label--hi { fill: var(--text); }
+/* Map moods (ui/sitemood.js, drafts/PLAN-map-variety.md phase 2): the layer is a picture, never tapped;
+   the rain falls one pattern tile and loops, one sign flickers, the water shimmers. All still under reduced motion. */
+.sp-mood { pointer-events: none; }
+.sp-mood__rain rect { animation: sp-rain 0.45s linear infinite; }
+@keyframes sp-rain { from { transform: translate(0, 0); } to { transform: translate(0, 22px); } }
+.sp-mood__flicker { animation: sp-flicker 3.2s steps(1, end) infinite; }
+@keyframes sp-flicker { 0%, 30% { opacity: 1; } 34% { opacity: 0.2; } 38% { opacity: 1; } 44% { opacity: 0.5; } 48%, 100% { opacity: 1; } }
+.sp-mood__water rect { animation: sp-shimmer 3.4s ease-in-out infinite alternate; }
+@keyframes sp-shimmer { from { opacity: 0.15; transform: translateX(0); } to { opacity: 0.6; transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .sp-mood__rain rect, .sp-mood__flicker, .sp-mood__water rect { animation: none; } }
 .sp-token, .sp-enemy, .sp-npc, .sp-cam, .sp-drone { transition: transform calc(0.45s * var(--speed, 1)) ease-in-out, opacity 0.5s; }
 .sp-token circle { stroke: #0b0d11; stroke-width: 1.5; }
 .sp-token text, .sp-enemy text, .sp-npc text, .sp-cam text { fill: #0b0d11; font-weight: 700; font-size: 6.5px; text-anchor: middle; dominant-baseline: central; }

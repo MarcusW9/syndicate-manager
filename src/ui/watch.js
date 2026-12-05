@@ -15,6 +15,7 @@
 
 import { runPlace, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
 import { feedItems } from '../core/feed.js';
+import { moodFor } from './sitemood.js';
 import { needsPlayer } from '../core/autorun.js';
 import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan, siteFor } from './siteplan.js';
@@ -54,7 +55,7 @@ export function renderWatch(ui, state, end = '') {
   return `
     <div class="watch ${done ? 'is-done' : ''}" data-mission="${ui.esc(am.jobId)}">
       <div class="watch__live">
-        <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am) })}
+        <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am), ...placeMood(am) })}
           <span class="watch__phase" aria-live="polite"></span>
           <span class="watch__caption" aria-live="polite" hidden></span>
           <span class="watch__alert" role="img"></span>
@@ -82,6 +83,8 @@ export function renderWatch(ui, state, end = '') {
 /** Is this page already showing this job's watch? Then app.js syncs instead of re-rendering. */
 // A multi-map job (core/multimap.js) changes map at each stop: the stop is part of the key, so a new stop mounts the watch afresh on its map.
 const watchKey = (am) => `${am.jobId}|${am.maps?.at ?? ''}`;
+/** The map's lighting mood (ui/sitemood.js): from the place's key, so a job (or a stop) always looks the same. Picture only. */
+const placeMood = (am) => { const p = runPlace(am, templateById(am.templateId)); return { mood: moodFor(p.key), district: p.district }; };
 const placeSite = (am) => { const p = runPlace(am, templateById(am.templateId)); return siteFor(p.district, p.key, am.templateId, am.build); };
 export const isWatching = (root, am) => !!live && !am.done && live.key === watchKey(am) && root.contains(live.el);
 

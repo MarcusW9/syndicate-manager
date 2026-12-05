@@ -17,19 +17,22 @@ The owner asked for more variety in how jobs look, so the same district stops fe
 | `2026-11-23-dark-floors.*` | A two-floor building with no outside, rooms dark until entered, a hallway lit where walked, the stairs to the next floor, a close camera on the crew |
 | `2026-11-23-furniture.*` | The furniture pack (`src/ui/furniture.js`): 50 pieces and a room of each kind furnished from its kit |
 
-## Phase 1: the furniture pack in the maps (small)
+## Phase 1: the furniture pack in the maps (small) · done 2026-12-05
 Built: `src/ui/furniture.js` (pieces, room kits, `furnishRoom`, `furnitureLayer`), `tests/furniture.test.js`, `scripts/preview-furniture.mjs`.
 - Draw placed pieces in `ui/siteplan.js sitePlanSvg` as their own layer (over the shapes, under the props and route), from a site's `furniture` list (`[{ id, x, y, w, h }]`).
 - The hall maps (`data/sites.js HALLS`) can swap their plain rects for pieces later; not needed now.
 - Add pieces as they're wanted: each is a size, its rooms, `cover`, and a draw function. Check with the preview.
 
-## Phase 2: lighting moods (small)
+## Phase 2: lighting moods (small) · done 2026-12-05
+
+As built: `ui/sitemood.js`. The lights are read from what each site draws (target, perch, road lamps, signs, neon, windows, lit props) rather than placed by hand per map, so every part combination and every new map is lit with no extra data; the palettes are `data/sites.js MOOD_LOOK`. The fog stands still (a moving blur is costly on phones). Rain on an alarm is not done.
+
 - A site gets a `mood`: `plain`, `night` (B) or `rain` (C), picked by hash from the job's id (weights to taste: most plain or night, rain now and then). Districts carry their night tint, fog colour and light positions (the lamp, window and sign points from the mockup) next to their `glow` in `data/sites.js`.
 - `ui/siteart.js` draws the mood as one layer under the route (the mockup's `layers()`): the darkening, light pools, cones, vignette; rain adds the district colour, fog, rain and wet-road reflections. The route keeps its current look.
 - Optional, later: switch to `rain` when a job's alarm goes off or a crisis calls in.
 - Respect reduced motion: no rain or flicker animation when it's on.
 
-## Phase 3: more maps per district (medium; content)
+## Phase 3: more maps per district (medium; content) · the Night Market done (2026-11-24, merged 2026-12-05)
 - Move the Night Market, Glass Heights and the Basin onto parts (approach, middle, target) like the Docks, and fill out Old Town (it has one approach and one middle).
 - Target about 3 approaches × 3 middles × 3 targets a district. Each part is hand-drawn data in `data/sites.js`; `tests/sites.test.js` already checks every combination.
 - Furniture and props can dress the parts; moods apply to all of them.
