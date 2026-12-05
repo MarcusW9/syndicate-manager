@@ -36,6 +36,8 @@ export const RIVALS = {
   freeNames: 10, // cards without a tong
   perTong: [4, 6], // named runners kept per tong
   wordMax: 24, // entries kept in state.rivals.word
+  freePoolMax: 40, // with the city pyramid: free names kept at a season's end (the weakest leave the city); ours once, offered, on sale or scouted always stay
+  wordMaxPyramid: 200, // with the city pyramid's 72 tongs (2026-12-05): about 25 lines a week, so four weeks of talk fit
   wordWeeks: 4, // talk older than this goes on Sundays
   mondayLines: 3,
   namesMax: 8, // Names on the street
@@ -75,6 +77,7 @@ export const RIVALS = {
   threadTimeout: 4, // weeks without a new beat before a story thread closes
   calmWeeks: 4, // Sundays out of the fold-risk condition that end a decline as "recovered"
   threadKeep: 24, // threads kept (open ones, then the newest closed ones)
+  threadKeepPyramid: 96, // with the city pyramid's 72 tongs (2026-12-05)
   formerFreeWeight: 0.5, // between two free names of equal rating, the chance a former runner of ours is put forward first
   formerMax: 10, // names shown under "Gone elsewhere"
   formerMonday: 1, // former-runner lines per Monday

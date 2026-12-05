@@ -1,4 +1,4 @@
-// E1 (2026-11-14): houses have habits. A habit is fixed, two houses at most share one, a house lets names go by its habit and
+// E1 (2026-11-14): houses have habits. (The city pyramid, 2026-12-05: 72 tongs, so habits spread evenly and the card total is larger.) A habit is fixed, two houses at most share one, a house lets names go by its habit and
 // signs by fit, a released name does not climb inside a season, and nothing moves a roll. Run with: npm test
 
 import { test } from 'node:test';
@@ -10,17 +10,20 @@ import { buyoutAmount, persuasion, cardToOperative, readFor, findCard } from '..
 import { baseScore } from '../src/core/book.js';
 import { HABITS, HABIT_IDS, HABIT, BOOK } from '../src/data/rivals.js';
 
-const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
+const game = (seed = 42, pyramid = true) => createNewGame({ seed, startCrew: 'fresh', pyramid });
 const step = (s, w) => { s.day = 7 * (w + 1); weeklyRivals(s); };
 
-test('a habit never changes, every tong has one, and no more than two active tongs share it', () => {
-  for (let seed = 1; seed <= 12; seed++) {
-    const s = game(seed); const r = s.rivals;
+test('a habit never changes, every tong has one, and no more than two active tongs share it (the pyramid: spread evenly)', () => {
+  // The pyramid (2026-12-05): 72 tongs cannot keep to two a habit, so the habits spread evenly: no habit more than one past an even share.
+  for (const pyramid of [false, true]) for (let seed = 1; seed <= (pyramid ? 6 : 12); seed++) {
+    const s = game(seed, pyramid); const r = s.rivals;
     const habits = new Map(r.tongs.map((t) => [t.id, t.habit]));
     for (let w = 0; w < 104; w++) {
       step(s, w);
       for (const t of r.tongs) { if (!habits.has(t.id)) habits.set(t.id, t.habit); assert.equal(t.habit, habits.get(t.id), 'a habit never changes'); assert.ok(HABIT_IDS.includes(t.habit)); }
-      for (const h of HABIT_IDS) assert.ok(r.tongs.filter((t) => t.status === 'active' && t.habit === h).length <= HABIT.maxShared, `seed ${seed} week ${w}: ${h}`);
+      const live = r.tongs.filter((t) => t.status === 'active').length;
+      const most = pyramid ? Math.ceil(live / HABIT_IDS.length) + 1 : HABIT.maxShared;
+      for (const h of HABIT_IDS) assert.ok(r.tongs.filter((t) => t.status === 'active' && t.habit === h).length <= most, `seed ${seed} week ${w}: ${h}`);
     }
   }
 });
@@ -35,21 +38,26 @@ test('the habit draw is a hash of the seed and the tong, never the rng counter',
   assert.equal(s.rngCounter, before);
 });
 
-test('releases: never a head, never twice in four weeks, only by the habit, an old house lets nobody go', () => {
+test('releases: never a head, never twice in four weeks, only by the habit, an old house lets nobody go (a house over its ceiling sheds one a week)', () => {
   let released = 0;
   for (let seed = 1; seed <= 12; seed++) {
     const s = game(seed); const r = s.rivals; const lastRelease = new Map();
     for (let w = 0; w < 156; w++) {
       const before = new Map(r.cards.map((c) => [c.id, c.tongId]));
+      const divisionWas = new Map(r.tongs.map((t) => [t.id, t.division]));
       step(s, w);
       for (const c of r.cards) {
         const was = before.get(c.id);
-        if (!was || c.tongId || !r.word.some((x) => x.kind === 'let_go' && x.day === s.day && x.refs[0] === c.id)) continue;
+        const line = r.word.find((x) => x.kind === 'let_go' && x.day === s.day && x.refs[0] === c.id);
+        if (!was || c.tongId || !line) continue;
+        const by = line.refs[1]; // the house that let them go (with 72 tongs a name can move and be let go in one week)
+        if (r.tongs.find((x) => x.id === by)?.division < divisionWas.get(by)) continue; // the pyramid's drop: a house that goes down loses its best name, whatever its habit
         released++;
-        const t = r.tongs.find((x) => x.id === was);
+        const t = r.tongs.find((x) => x.id === by);
         assert.notEqual(t.headId, c.id, 'a head is never released');
-        assert.notEqual(t.habit, 'oldhouse', 'an old house lets nobody go (but over its ceiling)');
-        assert.ok(!lastRelease.has(t.id) || s.day - lastRelease.get(t.id) >= HABIT.releaseGapWeeks * 7, 'no house releases twice inside four weeks');
+        const had = [...before.values()].filter((id) => id === t.id).length;
+        assert.ok(t.habit !== 'oldhouse' || had > ceilingOf(t), 'an old house lets nobody go (but over its ceiling)');
+        assert.ok(had > ceilingOf(t) || !lastRelease.has(t.id) || s.day - lastRelease.get(t.id) >= HABIT.releaseGapWeeks * 7, 'no house releases twice inside four weeks (but over its ceiling: one a week)');
         lastRelease.set(t.id, s.day);
         assert.equal(c.fromTong, t.id);
         assert.equal(c.path.at(-1).tongId, t.id, 'the trail remembers the house they left');
@@ -60,29 +68,43 @@ test('releases: never a head, never twice in four weeks, only by the habit, an o
 });
 
 test('rosters stay inside their ceiling and the card total stays bounded over ten seasons', () => {
-  for (let seed = 1; seed <= 4; seed++) {
-    const s = game(seed); const r = s.rivals;
+  // The pyramid (2026-12-05): about 300 cards for 72 tongs, and a house dropped into an upstart division (two or three names) is over
+  // its ceiling for a few weeks: it sheds one a week until it fits.
+  for (const pyramid of [false, true]) for (let seed = 1; seed <= 4; seed++) {
+    const s = game(seed, pyramid); const r = s.rivals; const last = new Map();
+    const [lo, hi] = pyramid ? [220, 420] : [34, 46];
     for (let w = 0; w < 52 * 10; w++) {
       step(s, w);
-      assert.ok(r.cards.length >= 34 && r.cards.length <= 46, `seed ${seed} week ${w}: ${r.cards.length} cards`);
-      for (const t of r.tongs.filter((x) => x.status === 'active')) assert.ok(rosterOf(r, t).length <= Math.max(ceilingOf(t), 3), `${t.name} (${t.habit}) has ${rosterOf(r, t).length}`);
+      assert.ok(r.cards.length >= lo && r.cards.length <= hi, `seed ${seed} week ${w}: ${r.cards.length} cards`);
+      for (const t of r.tongs.filter((x) => x.status === 'active')) {
+        const n = rosterOf(r, t).length; const was = last.get(t.id);
+        const shedding = pyramid && was && (was.division !== t.division || n < was.n);
+        assert.ok(n <= Math.max(ceilingOf(t), 3) || shedding, `${t.name} (${t.habit}) has ${n}`);
+      }
+      for (const t of r.tongs) last.set(t.id, { n: rosterOf(r, t).length, division: t.division });
     }
   }
 });
 
 test('a released name does not land at a higher tier than it left inside a season', () => {
+  // The pyramid (2026-12-05): the rung follows the name for the season, even through a small house that signs and sells it on, and the
+  // house it lands at is judged by the size it had while the name was there (a house can grow a tier in the same week).
   let landed = 0;
   for (let seed = 1; seed <= 12; seed++) {
-    const s = game(seed); const r = s.rivals; const pending = new Map();
+    const s = game(seed); const r = s.rivals; const pending = new Map(); const tiers = new Map(); // tong -> lowest tier seen since a week
     for (let w = 0; w < 156; w++) {
       const before = new Map(r.cards.map((c) => [c.id, c.tongId]));
+      const was0 = new Map(r.tongs.map((t) => [t.id, tierIndexOf(t)]));
       step(s, w);
+      for (const t of r.tongs) { const ix = Math.min(was0.get(t.id) ?? Infinity, tierIndexOf(t)); tiers.set(t.id, [...(tiers.get(t.id) ?? []), [w, ix]]); }
+      const lowSince = (id, w0) => Math.min(...(tiers.get(id) ?? []).filter(([x]) => x >= w0).map(([, ix]) => ix));
       for (const c of r.cards) {
         const was = before.get(c.id);
-        if (was && !c.tongId && r.word.some((x) => x.kind === 'let_go' && x.day === s.day && x.refs[0] === c.id)) pending.set(c.id, { ix: tierIndexOf(r.tongs.find((t) => t.id === was)), day: s.day });
-        if (pending.has(c.id) && c.tongId) {
+        if (was && !c.tongId && r.word.some((x) => x.kind === 'let_go' && x.day === s.day && x.refs[0] === c.id)) pending.set(c.id, { ix: c.fromTier, day: s.day, w, n: c.path.length });
+        if (pending.has(c.id) && (c.tongId || c.path.length > pending.get(c.id).n)) {
           const p = pending.get(c.id); pending.delete(c.id); landed++;
-          if (s.day - p.day < 364) assert.ok(tierIndexOf(r.tongs.find((t) => t.id === c.tongId)) <= p.ix, `seed ${seed}: ${c.id} climbed`);
+          const at = c.path[p.n]?.tongId ?? c.tongId; // the first house after the release (it may have sold them on already)
+          if (s.day - p.day < 364) assert.ok(lowSince(at, p.w) <= p.ix, `seed ${seed}: ${c.id} climbed`);
         }
       }
     }
@@ -146,7 +168,7 @@ test('a v66 save upgrades: every tong gets a habit (two at most alike), every ca
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   const S = await import('../src/save/save.js');
-  const s = game(3);
+  const s = game(3, false); // a v66 save had no pyramid
   for (let w = 0; w < 12; w++) step(s, w);
   const old = structuredClone(s);
   old.version = 66;
@@ -157,10 +179,12 @@ test('a v66 save upgrades: every tong gets a habit (two at most alike), every ca
   const up = await S.importSave({ text: async () => JSON.stringify(old) });
   assert.equal(up.version, SAVE_VERSION);
   for (const t of up.rivals.tongs) assert.ok(HABIT_IDS.includes(t.habit));
-  for (const h of HABIT_IDS) assert.ok(up.rivals.tongs.filter((t) => t.status === 'active' && t.habit === h).length <= HABIT.maxShared);
+  const had = new Set(old.rivals.tongs.map((t) => t.id)); // the save then joins the pyramid (v105): the city's new tongs come after
+  const theirs = up.rivals.tongs.filter((t) => had.has(t.id));
+  for (const h of HABIT_IDS) assert.ok(theirs.filter((t) => t.status === 'active' && t.habit === h).length <= HABIT.maxShared);
   for (const c of up.rivals.cards) { assert.equal(c.best, c.rating); assert.equal(c.bestDay, old.day); assert.ok(Array.isArray(c.path)); }
   if (freeCard) assert.equal(up.rivals.cards.find((c) => c.id === freeCard.id).path[0].tongId, old.rivals.tongs[0].id);
-  assert.ok(up.rivals.tongs.every((t) => t.habit === pickHabit(up.seed, { tongs: up.rivals.tongs.filter((x) => up.rivals.tongs.indexOf(x) < up.rivals.tongs.indexOf(t)) }, t.id)), 'the same rule as a new game, in order');
+  assert.ok(theirs.every((t) => t.habit === pickHabit(up.seed, { tongs: theirs.filter((x) => theirs.indexOf(x) < theirs.indexOf(t)) }, t.id)), 'the same rule as a new game, in order');
 });
 
 test('the Come and gone strip carries a let go and a landing, never a folded tong as a destination', () => {

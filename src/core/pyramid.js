@@ -19,7 +19,7 @@ export const TOP = DIVISIONS.length - 1;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const byId = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-export const pyramidOn = (state) => !!state?.pyramid;
+export const pyramidOn = (state) => !!state?.pyramid && !!state.rivals; // a save with no rivals has nothing to rank
 /** A fresh pyramid: we start at the foot. */
 export const newPyramid = (division = 0) => ({ division, standing: {}, half: 0, lift: 0, history: [], months: [] });
 /** Is this division an upstart one (two or three named people a tong)? */

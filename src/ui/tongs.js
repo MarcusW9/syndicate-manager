@@ -419,7 +419,7 @@ export function renderTongs(state, openId = null, back = 'City', bookFilter = 'a
   if (openId?.startsWith('name:')) return nameProfile(state, openId.slice(5), back);
   if (openId) { const page = tongPage(state, view, openId, back); if (page) return page; }
   // The city pyramid (step 2, 2026-12-05): the pyramid and one division's table replace the ladder, and only that division's houses follow.
-  const pyr = state.pyramid ? pyramidBlock(state, pyramidOpen) : '';
+  const pyr = state.pyramid ? pyramidBlock(state, pyramidOpen) : ''; // empty without rivals (pyramidView is null)
   if (pyr) {
     const ids = openTongIds(state, pyramidOpen);
     const open = view.tiers.flatMap(({ tongs }) => tongs).filter((t) => ids.has(t.id)).sort((a, b) => (a.name < b.name ? -1 : 1));

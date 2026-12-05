@@ -181,7 +181,7 @@ test('shopping: a rich house with room signs a free name or buys from a house be
       for (const x of r.word.filter((e) => e.kind === 'bought' && e.day === s.day)) {
         bought++;
         const buyer = r.tongs.find((t) => t.id === x.refs[0]); const seller = r.tongs.find((t) => t.id === x.refs[2].slice(5));
-        assert.ok(seller && buyer.status === 'active');
+        assert.ok(seller && (buyer.status === 'active' || (s.pyramid && buyer.foldedDay === s.day)), 'a live buyer (the pyramid may fold a foot house at the settle that Sunday)');
         if (buyer.shoppedDay !== s.day) continue; // a name bought from a tong's own sale, not an appetite trip
         assert.ok(!last.has(buyer.id) || s.day - last.get(buyer.id) >= REACH.shopEvery * 7, 'once in eight weeks');
         last.set(buyer.id, s.day);
@@ -249,7 +249,7 @@ test('a v69 save upgrades: every tong gets books and no strain, the rivals get n
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   const S = await import('../src/save/save.js');
-  const s = game(3);
+  const s = createNewGame({ seed: 3, startCrew: 'fresh', pyramid: false }); // a v69 save had no pyramid (it joins one at v105)
   for (let w = 0; w < 12; w++) step(s, w);
   const old = structuredClone(s);
   old.version = 69;
@@ -260,7 +260,8 @@ test('a v69 save upgrades: every tong gets books and no strain, the rivals get n
   for (const t of up.rivals.tongs) { assert.equal(t.strain, 0); assert.deepEqual(t.bills, []); assert.deepEqual(t.income, []); assert.equal(t.shoppedDay, null); }
   assert.equal(up.rivals.sale, null);
   const next = structuredClone(up); step(next, 12);
-  assert.ok(next.rivals.tongs.filter((t) => t.status === 'active').every((t) => t.bills.length === 1), 'the books start filling on the next Sunday');
+  const had = new Set(up.rivals.tongs.map((t) => t.id)); // an upstart formed on that Sunday has no Sunday behind it yet
+  assert.ok(next.rivals.tongs.filter((t) => t.status === 'active' && had.has(t.id)).every((t) => t.bills.length === 1), 'the books start filling on the next Sunday');
 });
 
 test('mondayWord never reads a name it cannot find: a sold name that was signed leaves no line behind', () => {

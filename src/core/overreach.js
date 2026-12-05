@@ -9,7 +9,7 @@ import { hashRng } from './rng.js';
 import { cardRating } from './rating.js';
 import { buyoutAmount, dossierOf } from './dossier.js';
 import { HABITS } from '../data/rivals.js';
-import { ceilingOf, rosterOf, tierIndexOf, wants, topTierFor, average, isSelling, stalled } from './houses.js';
+import { ceilingOf, floorOf, rosterOf, tierIndexOf, wants, topTierFor, average, isSelling, stalled } from './houses.js';
 import { REACH, RIVALS } from '../data/rivals.js';
 
 const DAYS_PER_WEEK = 7;
@@ -50,7 +50,7 @@ export function addToSale(r, day, tongId, card) {
 /** Who would pay for this runner: a tong that is not in trouble, has room, wants them, fits and can pay twice the price. Highest tier first. */
 function buyerFor(state, r, day, card, seller, price) {
   const calm = (t) => !r.threads.some((x) => x.open && x.tongId === t.id && x.family === 'overreach');
-  return active(r).filter((t) => t.id !== seller.id && calm(t) && wants(r, t, card, day) && Math.abs(cardRating(card) - average(r, t)) <= REACH.shopFit && t.wealth >= 2 * price)
+  return active(r).filter((t) => t.id !== seller.id && calm(t) && wants(r, t, card, day) && tierIndexOf(t) <= topTierFor(r, card, day) && Math.abs(cardRating(card) - average(r, t)) <= REACH.shopFit && t.wealth >= 2 * price)
     .sort((a, b) => tierIndexOf(b) - tierIndexOf(a) || b.wealth - a.wealth || byId(a, b))[0] ?? null;
 }
 
@@ -116,7 +116,7 @@ function crack(r, day, t, th, k) {
 
 /** A house under the table it is known for takes the best free name that fits its level, whatever its habit's taste (a house with too few names is not itself). */
 function refill(r, day, t, k) {
-  if (rosterOf(r, t).length >= (HABITS[t.habit]?.roster[0] ?? 3) || r.threads.some((x) => x.open && x.tongId === t.id && x.family === 'overreach')) return;
+  if (rosterOf(r, t).length >= floorOf(t) || r.threads.some((x) => x.open && x.tongId === t.id && x.family === 'overreach')) return;
   const avg = average(r, t);
   const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && Math.abs(cardRating(c) - avg) <= REACH.shopFit)
     .sort((a, b) => cardRating(b) - cardRating(a) || byId(a, b))[0];
@@ -136,7 +136,7 @@ function shop(state, r, day, t, k) {
   const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && fits(c)).sort(bestFirst)[0];
   if (free) { k.moveCard(r, day, free, t); t.shoppedDay = day; return; }
   for (const seller of active(r).filter((s) => tierIndexOf(s) < tierIndexOf(t) && rosterOf(r, s).length > REACH.keep)) {
-    const card = rosterOf(r, seller).filter((c) => c.id !== seller.headId && !inSaleList(r, c) && fits(c)).sort(bestFirst)[0];
+    const card = rosterOf(r, seller).filter((c) => c.id !== seller.headId && !inSaleList(r, c) && tierIndexOf(t) <= topTierFor(r, c, day) && fits(c)).sort(bestFirst)[0];
     if (!card) continue;
     const price = buyoutAmount(seller, dossierOf(state, card).wage, isSelling(r, seller));
     if (t.wealth - price < mark) continue;

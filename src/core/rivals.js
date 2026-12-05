@@ -14,7 +14,7 @@ import { cardRating, ratingOf, ratingWord, tierWord } from './rating.js';
 import { rankForHalls } from './tong.js';
 import { publishBook } from './book.js';
 import { overreachStep, noteBooks, wageBill, upkeepOf, inSale, addToSale } from './overreach.js';
-import { pickHabit, topTierFor, tierIndexOf, noteBest, releaseFor, placeFor, wants, pushPath, ceilingOf, rosterOf, seasonOf, stalled, isQuiet, quietStep, houseShape, lookingFor, unsettledOf } from './houses.js';
+import { pickHabit, topTierFor, carryCap, floorOf, tierIndexOf, noteBest, releaseFor, placeFor, wants, pushPath, ceilingOf, rosterOf, seasonOf, stalled, isQuiet, quietStep, houseShape, lookingFor, unsettledOf } from './houses.js';
 import { houseLevel, houseReadOf, ageOf as readAge } from './reads.js';
 import { fameOf } from './fame.js';
 import { TONG_RANKS } from '../data/tong.js';
@@ -76,6 +76,16 @@ function makeCard(r, rng, taken, { tong = null, home, day, head = false, young =
 
 // --- Seeding ---
 
+/**
+ * The city pyramid (2026-12-05): 72 houses can use up a style's names (the quiet kit has 21), so a style that has none left
+ * hands the house to the next style that has. Without the pyramid this is tongNameFor exactly. Returns { named, style }.
+ */
+function houseNameFor(rng, style, used, pyramid) {
+  const named = tongNameFor(rng, style, used, pyramid);
+  if (named || !pyramid) return { named, style };
+  for (const other of STYLES.filter((x) => x !== style)) { const n = tongNameFor(rng, other, used, true); if (n) return { named: n, style: other }; }
+  return { named: null, style };
+}
 function tongNameFor(rng, style, used, pyramid = false) {
   for (let i = 0; i < 60; i++) {
     const kit = pyramid ? { ...NAMING[style], last: [...NAMING[style].last, ...(NAMING[style].more ?? [])] } : NAMING[style];
@@ -113,8 +123,8 @@ export function seedRivals(state) {
 
 
 /** One seeded tong (seedRivals, and joinPyramid's fill): its name, prestige by division, its habit and its names. */
-function seedTong(state, r, rng, style, division, ctx) {
-  const named = tongNameFor(rng, style, ctx.usedNames, !!state.pyramid);
+function seedTong(state, r, rng, styleWanted, division, ctx) {
+  const { named, style } = houseNameFor(rng, styleWanted, ctx.usedNames, !!state.pyramid);
   if (!named) return null;
   ctx.usedNames.add(named.name);
   const home = named.home ?? ctx.homes[ctx.h++ % ctx.homes.length];
@@ -205,6 +215,7 @@ function beat(r, th, day, stage, kind, refs, close = false) {
 export function moveCard(r, day, card, to, kind = null) {
   const from = card.tongId ?? card.fromTong;
   if (card.tongId) pushPath(card, card.tongId, day);
+  carryCap(r, card, day);
   delete card.quiet; card.tongId = to.id; card.home = to.home; card.since = day; delete card.fromTong; delete card.fromTier; card.bestDay = day; to.signedSeason = seasonOf(day); // a new house, a fresh half-year before a name counts as stalled
   const story = openThread(r, to.id, 'founding') ?? openThread(r, to.id, 'rise');
   if (story?.family === 'founding') beat(r, story, day, 'first_runner', 'founding_end', [to.id, card.id], true);
@@ -234,7 +245,7 @@ function threadsStep(r, day) {
     if (th.family === 'founding' && th.stage === 'begin' && w > th.startWeek) { beat(r, th, day, 'first_hall', 'founding_middle', [t.id]); continue; }
     if (th.family !== 'overreach' && w - th.lastBeatWeek >= RIVALS.threadTimeout) th.open = false; // an overreach story ends by calm, a break or the house going
   }
-  while (r.threads.length > RIVALS.threadKeep) {
+  while (r.threads.length > (r.tongs.length > 2 * RIVALS.tongs ? RIVALS.threadKeepPyramid : RIVALS.threadKeep)) { // the city pyramid keeps more
     const i = r.threads.findIndex((t) => !t.open);
     if (i < 0) break;
     r.threads.splice(i, 1);
@@ -298,6 +309,7 @@ export function weeklyRivals(state) {
   // 3. Drift: young names move as rumours; a free name nobody signs for six weeks goes to the house that wants it and fits (E1).
   for (const c of r.cards) {
     if (c.age > 27 || rng() >= RIVALS.driftChance || inSale(r, c)) continue;
+    if (c.tongId && tongById(r, c.tongId)?.headId === c.id) continue; // a house's head never drifts (the pyramid's upstarts have young founders)
     const top = topTierFor(r, c, day);
     const others = r.tongs.filter((t) => t.id !== c.tongId && tierIndexOf(t) <= top && wants(r, t, c, day));
     if (!others.length) continue;
@@ -323,13 +335,17 @@ export function weeklyRivals(state) {
       r.cards.push(card);
       say(r, day, 'new_face', [card.id]);
     }
+    // A house whose names all retired and then took the season's new faces: its best new face is its head.
+    for (const t of r.tongs) if (t.status === 'active' && !r.cards.some((c) => c.id === t.headId && c.tongId === t.id)) t.headId = [...cardsOf(r, t.id)].sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0]?.id ?? null;
     // A house whose last name retired is not left empty: the best free name sits at its head (a house with nobody is not a house).
     for (const t of r.tongs.filter((x) => x.status === 'active' && !cardsOf(r, x.id).length).sort((a, b) => (a.id < b.id ? -1 : 1))) {
-      const free = r.cards.filter((c) => !c.tongId && !inSale(r, c) && c.id !== r.offer?.cardId).sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0];
+      const free = r.cards.filter((c) => !c.tongId && !inSale(r, c) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day)).sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0];
       if (!free) continue;
       moveCard(r, day, free, t); t.headId = free.id;
     }
   }
+
+  if (isSeasonEnd(day) && state.pyramid) pruneCity(state, r, day); // the city pyramid: a long game's city stays its size
 
   // 4a. E2: wages, strain, the sale and shopping (core/overreach.js). Before the free name, so the sale's names are not put forward twice.
   overreachStep(state, r, day, KIT);
@@ -356,10 +372,34 @@ export function weeklyRivals(state) {
   quietStep(state, r); // E3: a house may keep one rising name off the street (before the Book is chalked)
   publishBook(state); // C5: the Anchor's slate, on the Sunday before a month's first Monday (core/book.js)
   pyramidWeek(state, day, pyramidKit(state, r, day)); // the city pyramid (core/pyramid.js): standing, and the settle every half-season; no-op without it
-  r.word = r.word.filter((w) => day - w.day <= RIVALS.wordWeeks * 7).slice(-RIVALS.wordMax);
+  r.word = r.word.filter((w) => day - w.day <= RIVALS.wordWeeks * 7).slice(-(state.pyramid ? RIVALS.wordMaxPyramid : RIVALS.wordMax));
   return state;
 }
 
+
+/**
+ * The city pyramid's housekeeping (2026-12-05): with 72 tongs the foot folds about ten houses a year and their people go
+ * free, so a long game would grow without end. At a season's end, a house folded more than a season ago with nobody left
+ * goes (its closed stories and our read of it with it; talk and paths that name it already read a missing house as gone),
+ * and the free names are kept to RIVALS.freePoolMax: the weakest, oldest first leave the city. Never one of ours once,
+ * the name on offer, a name on sale or a name we have scouted. No roll.
+ */
+function pruneCity(state, r, day) {
+  const held = new Set(r.cards.map((c) => c.tongId).filter(Boolean));
+  const gone = new Set(r.tongs.filter((t) => t.status === 'folded' && day - (t.foldedDay ?? day) > DAYS_PER_SEASON && !held.has(t.id) && !r.threads.some((th) => th.open && th.tongId === t.id)).map((t) => t.id));
+  if (gone.size) {
+    r.tongs = r.tongs.filter((t) => !gone.has(t.id));
+    r.threads = r.threads.filter((th) => !gone.has(th.tongId));
+    for (const id of gone) delete r.houseRead?.[id];
+  }
+  const keep = (c) => c.formerOf || c.id === r.offer?.cardId || inSale(r, c) || r.scouted?.[c.id] != null;
+  const free = r.cards.filter((c) => !c.tongId && !keep(c));
+  const over = free.length + r.cards.filter((c) => !c.tongId && keep(c)).length - RIVALS.freePoolMax;
+  if (over > 0) {
+    const leave = new Set(free.sort((a, b) => cardRating(a) - cardRating(b) || b.age - a.age || (a.id < b.id ? -1 : 1)).slice(0, over).map((c) => c.id));
+    r.cards = r.cards.filter((c) => !leave.has(c.id));
+  }
+}
 
 /**
  * What the city pyramid's settle may do to the tongs (core/pyramid.js settle): fold one, form an upstart at the foot, give
@@ -389,7 +429,7 @@ function pyramidKit(state, r, day) {
     },
     loseName: (t) => {
       const best = rosterOf(r, t).filter((c) => c.id !== t.headId).sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0];
-      if (best && rosterOf(r, t).length > (isLight(t.division) ? PYRAMID.lightRoster[0] : HABITS[t.habit]?.roster[0] ?? 3)) release(r, day, best, t.id, 'let_go');
+      if (best && rosterOf(r, t).length > floorOf(t)) release(r, day, best, t.id, 'let_go');
       return best ?? null;
     },
   };
@@ -400,16 +440,19 @@ function pyramidKit(state, r, day) {
 const activeCount = (r) => r.tongs.filter((t) => t.status === 'active').length;
 const clampRegard = (n) => Math.max(RIVALS.regard.min, Math.min(RIVALS.regard.max, n));
 
+const dayLetters = (day) => { let s = ''; for (let n = day; n > 0 || !s; n = Math.floor(n / 26)) s = String.fromCharCode(97 + (n % 26)) + s; return s; };
+
 function formTong(state, r, rng, day, { founder, mates = [], styleHint = null }) {
-  const style = styleHint ?? pick(rng, STYLES);
+  const wanted = styleHint ?? pick(rng, STYLES);
   // With the pyramid, upstarts come and go all the time: a name folded a season ago may be taken again.
   const used = new Set(r.tongs.filter((t) => !state.pyramid || t.status === 'active' || day - (t.foldedDay ?? day) < DAYS_PER_SEASON).map((t) => t.name));
-  const named = tongNameFor(rng, style, used, !!state.pyramid);
+  const { named, style } = houseNameFor(rng, wanted, used, !!state.pyramid);
   if (!named) return null;
   const conf = RIVALS.styles[style];
   const home = named.home ?? founder.home ?? pick(rng, RIVAL_HOMES);
   const avoid = tongById(r, founder.tongId)?.habit ?? tongById(r, founder.fromTong)?.habit ?? null; // a new house runs its people differently from the one it left
-  let id = slug(named.name);
+  // The pyramid tidies old folded houses away, so an id is never used twice: the founding day goes on the end, in letters (no digits in a read).
+  let id = state.pyramid ? `${slug(named.name)}-${dayLetters(day)}` : slug(named.name);
   for (let n = 2; r.tongs.some((t) => t.id === id); n++) id = `${slug(named.name)}-${n}`; // a name taken again keeps a new id
   const tong = {
     id, name: named.name, home, style, habit: pickHabit(state.seed, r, id, avoid), releasedDay: null, signedSeason: null, strain: 0, bills: [], income: [], shoppedDay: null, prestige: RIVALS.newTong.prestige, wealth: RIVALS.newTong.wealth,
