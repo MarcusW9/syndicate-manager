@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | The crises have a row of their own | (this change) | The usual set (`01`-`50`). The briefing (`08`, `26`) and the setup (`09`-`12`): What they'll meet starts with "The job's crises (<stat>)", and the read names them as the weakest point when they set the risk. | `2026-12-05-crises-row/` |
 | 2026-12-05 | The briefing says each thing once | (this change) | The usual set (`01`-`50`). The briefing (`08-planning`, `25`/`26` desktop): Joss's plan headed just "Joss's plan", no risk badge on the approach card, no "With this crew" line when nothing beats it, Orders starting "Call me in". | `2026-12-05-briefing-cuts/` |
 | 2026-12-04 | The setup says each thing once | (this change) | The usual set (`01`-`50`). The setup (`09`-`12`, `26`): the heading bar with Crew away and the pay only, no "full crew" note, Send them without a count, no low-risk badges or notes under What they'll likely meet, a shorter Command box, the board's labels without their asides. | `2026-12-04-setup-cuts/` |
 | 2026-12-04 | One seat in the van | (this change) | The usual set (`01`-`50`). The squad board (`09`-`12`, `26`): Outside is Overwatch and In the van (no Wheels or Standby), every slot the same height, the van's picker "Who's in the van?". | `2026-12-04-van-seat/` |
