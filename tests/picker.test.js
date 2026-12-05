@@ -55,7 +55,7 @@ test("the job's target up top, a sort by any key stat, and Joss's pick tagged", 
 
 test('outside slots keep their one line, with no target or table', () => {
   const { tpl, people, fit, plan, threat } = base();
-  const html = renderPicker(ui, { plan, tpl, threat, slot: 'wheels', people, freelancersFull: false, fit });
+  const html = renderPicker(ui, { plan, tpl, threat, slot: 'van', people, freelancersFull: false, fit });
   assert.doesNotMatch(html, /wants about|picker__table|pick-sort/);
   assert.match(html, /In the van/);
   assert.doesNotMatch(html, /data-id="fl-1"/, 'no freelancers outside');

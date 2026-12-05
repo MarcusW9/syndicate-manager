@@ -53,9 +53,12 @@ test('alert makes it harder and the odds shown are the odds used', () => {
   assert.equal(roll(2).need, hot.need);
 });
 
-test('the Wheels drives if able, else the best pilot who is fit', () => {
+test('the best fit pilot drives, the one in the van on a tie (a worse driver in the van never takes the wheel, 2026-12-04)', () => {
   const [a, b, c] = [pilot(8), pilot(15), pilot(12)];
-  assert.equal(getawayPilot([a, b, c], c), c);
+  assert.equal(getawayPilot([a, b, c], c), b, 'a better driver came home: they drive');
+  assert.equal(getawayPilot([a, c], c), c, 'the van is the best driver');
+  const d = pilot(15);
+  assert.equal(getawayPilot([a, b, d], d), d, 'a tie goes to the van');
   assert.equal(getawayPilot([a, b, c], null), b);
   assert.equal(getawayPilot([a, pilot(18, 'critical'), c], null), c);
   assert.equal(getawayPilot([pilot(18, 'critical')], null), null);

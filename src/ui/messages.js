@@ -203,7 +203,7 @@ function reportCrew(m) {
  * The people-first report (owner's pick B, 2026-11-28; docs/mockups/2026-11-28-report-people.html; core/report.js peopleOf).
  * The standout first, in a panel shaped like the wall panel but yellow, with what they did; then a card per runner (face, place, word, a short line said plainly, what grew, badges), standby in one line. Drawn as two pages (reportPages).
  */
-const PLACE = { inside: '', overwatch: 'Overwatch', wheels: 'Wheels', standby: 'From standby' };
+const PLACE = { inside: '', overwatch: 'Overwatch', wheels: 'In the van', standby: 'From standby' };
 const placeText = (p) => [PLACE[p.place], p.place === 'inside' && p.role ? p.role[0].toUpperCase() + p.role.slice(1) : ''].filter(Boolean).join(' · ');
 const opFor = (id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id) ?? { id };
 const grewList = (grew = []) => (grew.length ? `<ul class="rgrew">${grew.map((g) => `<li class="${g.bad ? 'is-bad' : ''}">${esc(g.text)}</li>`).join('')}</ul>` : '');
