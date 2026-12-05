@@ -19,6 +19,8 @@ import { houseLevel, houseReadOf, ageOf as readAge } from './reads.js';
 import { fameOf } from './fame.js';
 import { TONG_RANKS } from '../data/tong.js';
 import { NAMES } from '../config/names.js';
+import { DIVISIONS, PYRAMID } from '../data/pyramid.js';
+import { pyramidWeek, peakBand, isLight } from './pyramid.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const between = (rng, [lo, hi]) => lo + Math.floor(rng() * (hi - lo + 1));
@@ -59,10 +61,11 @@ function makeName(rng, taken) {
   return `${pick(rng, CULTURES[0].given)} ${pick(rng, CULTURES[0].surnames)}`;
 }
 
-function makeCard(r, rng, taken, { tong = null, home, day, head = false, young = false, base }) {
+function makeCard(r, rng, taken, { tong = null, home, day, head = false, young = false, base, peakRange = null }) {
   r.seq += 1;
   const age = head ? between(rng, [40, 54]) : young ? between(rng, [18, 24]) : between(rng, [22, 50]);
-  const peak = clamp(Math.round((base ?? 30 + rng() * 30) + (rng() * 20 - 5)), 12, 92);
+  // The city pyramid (2026-12-05): a name drawn for a division takes its peak from that division's band (a head a little above it).
+  const peak = peakRange ? clamp(between(rng, peakRange) + (head ? 4 : 0), 12, 92) : clamp(Math.round((base ?? 30 + rng() * 30) + (rng() * 20 - 5)), 12, 92);
   const rating = clamp(Math.round(peak * ageCurve(age)), 5, 95);
   return {
     id: `c${r.seq}`, name: makeName(rng, taken), tongId: tong, home, role: pick(rng, Object.keys(ROLE_PROFILES)),
@@ -73,9 +76,9 @@ function makeCard(r, rng, taken, { tong = null, home, day, head = false, young =
 
 // --- Seeding ---
 
-function tongNameFor(rng, style, used) {
+function tongNameFor(rng, style, used, pyramid = false) {
   for (let i = 0; i < 60; i++) {
-    const kit = NAMING[style];
+    const kit = pyramid ? { ...NAMING[style], last: [...NAMING[style].last, ...(NAMING[style].more ?? [])] } : NAMING[style];
     if (style === 'street') {
       const place = pick(rng, kit.places);
       const name = `${place.name} ${pick(rng, kit.last)}`;
@@ -96,12 +99,16 @@ export function seedRivals(state) {
   const homes = shuffle(rng, [...RIVAL_HOMES, ...RIVAL_HOMES]);
   const usedNames = new Set(); const takenPeople = new Set((state.crew ?? []).map((o) => o.name));
   let h = 0;
-  for (const style of styles.slice(0, RIVALS.tongs)) {
-    const named = tongNameFor(rng, style, usedNames);
+  // The city pyramid (2026-12-05): each division filled to its size (ours counts in its own), styles drawn per tong.
+  const plan = state.pyramid
+    ? DIVISIONS.flatMap((d, i) => Array.from({ length: d.size - (state.pyramid.division === i ? 1 : 0) }, () => ({ style: pick(rng, STYLES), division: i })))
+    : styles.slice(0, RIVALS.tongs).map((style) => ({ style, division: null }));
+  for (const { style, division } of plan) {
+    const named = tongNameFor(rng, style, usedNames, !!state.pyramid);
     if (!named) continue;
     usedNames.add(named.name);
     const home = named.home ?? homes[h++ % homes.length];
-    const prestige = between(rng, RIVALS.startPrestige);
+    const prestige = between(rng, division == null ? RIVALS.startPrestige : DIVISIONS[division].prestige);
     const wealth = between(rng, RIVALS.startWealth) + prestige * 60;
     const habit = pickHabit(state.seed, r, slug(named.name));
     const tong = {
@@ -109,11 +116,13 @@ export function seedRivals(state) {
       depth: 0, regard: 0, poorWeeks: 0, splitDay: 0, foldedDay: null, headId: null, status: 'active', formedDay: state.day ?? 1,
       aim: between(rng, RIVALS.styles[style].aim), aimDay: state.day ?? 1,
     };
+    if (division != null) tong.division = division;
     tong.depth = Math.round(2 + tong.halls * 3 + rng() * 3);
-    const n = between(rng, HABITS[habit].roster);
+    const n = between(rng, division != null && isLight(division) ? PYRAMID.lightRoster : HABITS[habit].roster);
     const base = 20 + prestige * 0.8;
+    const peakRange = division != null ? peakBand(state, division) : null;
     for (let i = 0; i < n; i++) {
-      const card = makeCard(r, rng, takenPeople, { tong: tong.id, home, day: state.day ?? 1, head: i === 0, base: i === 0 ? base + 8 : base });
+      const card = makeCard(r, rng, takenPeople, { tong: tong.id, home, day: state.day ?? 1, head: i === 0, base: i === 0 ? base + 8 : base, peakRange });
       r.cards.push(card);
       if (i === 0) tong.headId = card.id;
     }
@@ -279,7 +288,7 @@ export function weeklyRivals(state) {
     for (let i = 0; i < quitting.length; i++) {
       // E1: a grinder with room takes the season's new faces first.
       const grinder = r.tongs.filter((t) => t.status === 'active' && t.habit === 'grinder' && rosterOf(r, t).length < ceilingOf(t)).sort((a, b) => (a.id < b.id ? -1 : 1))[0];
-      const card = makeCard(r, rng, taken, { tong: grinder?.id ?? null, home: grinder?.home ?? pick(rng, RIVAL_HOMES), day, young: true, base: 22 + rng() * 26 });
+      const card = makeCard(r, rng, taken, { tong: grinder?.id ?? null, home: grinder?.home ?? pick(rng, RIVAL_HOMES), day, young: true, base: 22 + rng() * 26, peakRange: state.pyramid ? peakBand(state, grinder?.division ?? 0) : null });
       r.cards.push(card);
       say(r, day, 'new_face', [card.id]);
     }
@@ -315,10 +324,44 @@ export function weeklyRivals(state) {
   threadsStep(r, day);
   quietStep(state, r); // E3: a house may keep one rising name off the street (before the Book is chalked)
   publishBook(state); // C5: the Anchor's slate, on the Sunday before a month's first Monday (core/book.js)
+  pyramidWeek(state, day, pyramidKit(state, r, day)); // the city pyramid (core/pyramid.js): standing, and the settle every half-season; no-op without it
   r.word = r.word.filter((w) => day - w.day <= RIVALS.wordWeeks * 7).slice(-RIVALS.wordMax);
   return state;
 }
 
+
+/**
+ * What the city pyramid's settle may do to the tongs (core/pyramid.js settle): fold one, form an upstart at the foot, give
+ * a promoted house a name from its new division's band, and let a relegated house's best name go. Own key per day.
+ */
+function pyramidKit(state, r, day) {
+  const rng = hashRng(state.seed, 'pyramid-kit:' + absWeek(day));
+  const taken = () => new Set([...r.cards.map((c) => c.name), ...(state.crew ?? []).map((o) => o.name)]);
+  return {
+    foldTong: (t) => { if (t?.status === 'active') foldTong(state, r, rng, day, t); },
+    formUpstart: () => {
+      const founder = makeCard(r, rng, taken(), { home: pick(rng, RIVAL_HOMES), day, young: rng() < 0.5, peakRange: peakBand(state, 0) });
+      r.cards.push(founder);
+      const t = formTong(state, r, rng, day, { founder });
+      if (!t) { r.cards = r.cards.filter((c) => c !== founder); return null; }
+      t.division = 0;
+      const mate = makeCard(r, rng, taken(), { tong: t.id, home: t.home, day, young: true, peakRange: peakBand(state, 0) });
+      r.cards.push(mate);
+      return t;
+    },
+    addName: (t) => {
+      if (rosterOf(r, t).length >= ceilingOf(t)) return null;
+      const card = makeCard(r, rng, taken(), { tong: t.id, home: t.home, day, peakRange: peakBand(state, t.division) });
+      r.cards.push(card);
+      return card;
+    },
+    loseName: (t) => {
+      const best = rosterOf(r, t).filter((c) => c.id !== t.headId).sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0];
+      if (best && rosterOf(r, t).length > (isLight(t.division) ? PYRAMID.lightRoster[0] : HABITS[t.habit]?.roster[0] ?? 3)) release(r, day, best, t.id, 'let_go');
+      return best ?? null;
+    },
+  };
+}
 
 // --- C3 (2026-11-08): regard, folding and forming, the free name. Own stream; no existing draw moves. ---
 
@@ -327,17 +370,21 @@ const clampRegard = (n) => Math.max(RIVALS.regard.min, Math.min(RIVALS.regard.ma
 
 function formTong(state, r, rng, day, { founder, mates = [], styleHint = null }) {
   const style = styleHint ?? pick(rng, STYLES);
-  const used = new Set(r.tongs.map((t) => t.name));
-  const named = tongNameFor(rng, style, used);
+  // With the pyramid, upstarts come and go all the time: a name folded a season ago may be taken again.
+  const used = new Set(r.tongs.filter((t) => !state.pyramid || t.status === 'active' || day - (t.foldedDay ?? day) < DAYS_PER_SEASON).map((t) => t.name));
+  const named = tongNameFor(rng, style, used, !!state.pyramid);
   if (!named) return null;
   const conf = RIVALS.styles[style];
   const home = named.home ?? founder.home ?? pick(rng, RIVAL_HOMES);
   const avoid = tongById(r, founder.tongId)?.habit ?? tongById(r, founder.fromTong)?.habit ?? null; // a new house runs its people differently from the one it left
+  let id = slug(named.name);
+  for (let n = 2; r.tongs.some((t) => t.id === id); n++) id = `${slug(named.name)}-${n}`; // a name taken again keeps a new id
   const tong = {
-    id: slug(named.name), name: named.name, home, style, habit: pickHabit(state.seed, r, slug(named.name), avoid), releasedDay: null, signedSeason: null, strain: 0, bills: [], income: [], shoppedDay: null, prestige: RIVALS.newTong.prestige, wealth: RIVALS.newTong.wealth,
+    id, name: named.name, home, style, habit: pickHabit(state.seed, r, id, avoid), releasedDay: null, signedSeason: null, strain: 0, bills: [], income: [], shoppedDay: null, prestige: RIVALS.newTong.prestige, wealth: RIVALS.newTong.wealth,
     halls: 1, depth: 3, regard: 0, poorWeeks: 0, splitDay: 0, foldedDay: null, headId: founder.id, status: 'active', formedDay: day,
     aim: between(rng, conf.aim), aimDay: day,
   };
+  if (state.pyramid) tong.division = 0; // a new tong starts at the foot of the pyramid
   r.tongs.push(tong);
   for (const c of [founder, ...mates]) { if (c.tongId) pushPath(c, c.tongId, day); c.tongId = tong.id; c.home = home; c.since = day; delete c.fromTong; }
   if (startThread(r, day, tong.id, 'founding', 'begin')) say(r, day, 'founding_begin', [tong.id, founder.id]);

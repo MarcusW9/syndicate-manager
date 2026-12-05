@@ -18,6 +18,7 @@ import { isQuiet } from './houses.js';
 import { slateMark, isUnsettled } from './reads.js';
 import { rankForHalls } from './tong.js';
 import { TONG_RANKS } from '../data/tong.js';
+import { PYRAMID } from '../data/pyramid.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const slug = (name) => name.toLowerCase().replace(/&/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
@@ -53,11 +54,12 @@ export function bookCandidates(state) {
     out.push({
       runnerId: c.runnerId ?? c.id, name: c.name, age: c.age, fame: c.fame, form: c.form ?? 0,
       style: tong?.status === 'active' ? tong.style : null, habit: tong?.status === 'active' ? tong.habit ?? null : null, rating: c.rating, own: false,
+      division: tong?.status === 'active' ? tong.division ?? null : null,
     });
   }
   for (const op of state.crew ?? []) {
     if (op.freelance || op.condition?.injury === 'dead') continue;
-    out.push({ runnerId: op.runnerId ?? op.id, name: op.name, age: op.age, fame: fameOf(op), form: formOfOperative(op), style: null, rating: ratingOf(op), own: true });
+    out.push({ runnerId: op.runnerId ?? op.id, name: op.name, age: op.age, fame: fameOf(op), form: formOfOperative(op), style: null, rating: ratingOf(op), own: true, division: state.pyramid?.division ?? null });
   }
   return out;
 }
@@ -69,7 +71,9 @@ const ageTrend = (age) => (BOOK.ageTrend.find(([upTo]) => age <= upTo) ?? [0, 0]
 /** The score without this month's wobble: public fame, form and age, plus a lasting bias for this runner. */
 export function baseScore(state, cand) {
   const u = hashRng(state.seed, 'book-bias:' + cand.runnerId)();
-  const bias = Math.round((u * 2 - 1) * BOOK.biasSpread + (BOOK.styleSkew[cand.style] ?? 0) + (BOOK.habitSkew?.[cand.habit] ?? 0) + (BOOK.fameSkew[cand.fame] ?? 0));
+  // The city pyramid: the street rates a name by the house too, so a Great House name reads above a Back Room one (PYRAMID.bookSkew).
+  const house = cand.division != null ? PYRAMID.bookSkew[cand.division] ?? 0 : 0;
+  const bias = Math.round((u * 2 - 1) * BOOK.biasSpread + (BOOK.styleSkew[cand.style] ?? 0) + (BOOK.habitSkew?.[cand.habit] ?? 0) + (BOOK.fameSkew[cand.fame] ?? 0) + house);
   return (BOOK.famePoints[cand.fame] ?? 0) + cand.form * BOOK.formWeight + ageTrend(cand.age) + bias;
 }
 const wobbleOf = (state, absMonth, cand) => Math.round((hashRng(state.seed, 'book:' + absMonth + ':' + cand.runnerId)() * 2 - 1) * BOOK.wobble);

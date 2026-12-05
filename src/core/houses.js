@@ -7,13 +7,15 @@ import { cardRating } from './rating.js';
 import { rankForHalls } from './tong.js';
 import { TONG_RANKS } from '../data/tong.js';
 import { HABITS, HABIT_IDS, HABIT, WATCH, RIVALS } from '../data/rivals.js';
+import { DIVISIONS, PYRAMID } from '../data/pyramid.js';
 
 const DAYS_PER_WEEK = 7;
 const SEASON_DAYS = 364;
 const byId = (a, b) => (a.id < b.id ? -1 : 1);
 const low = (list) => [...list].sort((a, b) => cardRating(a) - cardRating(b) || byId(a, b))[0] ?? null;
 
-export const ceilingOf = (t) => HABITS[t.habit]?.roster[1] ?? 6;
+// An upstart tong in the pyramid's two lowest divisions keeps two or three named people (data/pyramid.js lightRoster).
+export const ceilingOf = (t) => (DIVISIONS[t.division]?.light ? PYRAMID.lightRoster[1] : HABITS[t.habit]?.roster[1] ?? 6);
 export const rosterOf = (r, t) => r.cards.filter((c) => c.tongId === t.id);
 export const tierIndexOf = (t) => TONG_RANKS.findIndex((k) => k.id === rankForHalls(t.halls).id);
 export const seasonOf = (day) => Math.floor((day - 1) / SEASON_DAYS);
@@ -53,7 +55,7 @@ export function releaseFor(r, t, day) {
   const pool = roster.filter((c) => c.id !== t.headId);
   if (!pool.length) return null;
   if (roster.length > ceilingOf(t)) return low(pool);
-  if (roster.length <= (HABITS[t.habit]?.roster[0] ?? 3)) return null; // a house keeps at least the table it is known for
+  if (roster.length <= (DIVISIONS[t.division]?.light ? PYRAMID.lightRoster[0] : HABITS[t.habit]?.roster[0] ?? 3)) return null; // a house keeps at least the table it is known for
   switch (t.habit) {
     case 'grinder': return low(pool.filter((c) => stalled(c, day)));
     case 'boutique': { const best = Math.max(...roster.map(cardRating)); return low(pool.filter((c) => best - cardRating(c) >= HABIT.boutiqueBehind)); }
@@ -65,6 +67,8 @@ export function releaseFor(r, t, day) {
 /** Does this house want this card: room, and the habit's taste. */
 export function wants(r, t, card, day) {
   if (t.status !== 'active' || rosterOf(r, t).length >= ceilingOf(t)) return false;
+  // The city pyramid: a house won't sign a name whose peak is well under its division's band (the top stays strong).
+  if (t.division != null && card.peak < DIVISIONS[t.division].peak[0] - PYRAMID.signBelow) return false;
   switch (t.habit) {
     case 'grinder': return card.age <= HABIT.grinderAge;
     case 'boutique': return Math.abs(cardRating(card) - average(r, t)) <= HABIT.boutiqueNear;

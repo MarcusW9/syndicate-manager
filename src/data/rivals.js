@@ -5,11 +5,14 @@
 
 export const STYLES = ['loud', 'quiet', 'corporate', 'street'];
 
+// The city pyramid (2026-12-05) needs about 72 tongs at once and more as upstarts fold and form: `more` holds extra last
+// words used only with the pyramid on (so a game without it names its tongs as before); Claude's placeholders for the
+// owner to mark (drafts/writing-tasks.md B14).
 // Invented names only: no digits, no real society, no canon firm's initials (AHL, VA, HS, MV, HY).
 export const NAMING = {
-  loud: { first: ['Black Heron', 'Cleaver', 'Jade Mantis', 'Rust Pangolin', 'Salt Cormorant', 'Hook', 'Grey Wolfhound', 'Halberd'], last: ['Hand', 'Fist'] },
-  quiet: { first: ['Third Mist', 'Late Rain', 'Grey Hour', 'Cold Dew', 'Still Water', 'Slow Frost', 'Dim Hour'], last: ['Society'] },
-  corporate: { first: ['K&W', 'MT', 'D&L', 'TP', 'S&Y', 'RC', 'F&N', 'BL'], last: ['Holdings', 'Partners'] },
+  loud: { first: ['Black Heron', 'Cleaver', 'Jade Mantis', 'Rust Pangolin', 'Salt Cormorant', 'Hook', 'Grey Wolfhound', 'Halberd'], last: ['Hand', 'Fist'], more: ['Blade', 'Claw'] },
+  quiet: { first: ['Third Mist', 'Late Rain', 'Grey Hour', 'Cold Dew', 'Still Water', 'Slow Frost', 'Dim Hour'], last: ['Society'], more: ['Circle', 'Lodge'] },
+  corporate: { first: ['K&W', 'MT', 'D&L', 'TP', 'S&Y', 'RC', 'F&N', 'BL'], last: ['Holdings', 'Partners'], more: ['Group', 'Trading'] },
   // A canon place from WORLD.md (open districts only) and the district it sits in.
   street: {
     places: [
@@ -18,6 +21,7 @@ export const NAMING = {
       { name: 'Wash Passage', home: 'nightMarket' }, { name: 'Rain Passage', home: 'heights' }, { name: 'Pier Walkway', home: 'docks' },
     ],
     last: ['Lot', 'Row', 'Court'],
+    more: ['Yard', 'Corner'],
   },
 };
 
