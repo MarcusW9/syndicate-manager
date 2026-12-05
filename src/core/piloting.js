@@ -18,11 +18,14 @@ export const FOLLOW = { skilled: 14, threat: 1, graceDays: 7 };
 /** The roll to beat: 10 + the job's typical difficulty + 1 per alert point. */
 export const getawayDifficulty = (template, alert = 0) => Math.round(rollTarget(template)) + alert;
 
-/** Who drives: the Wheels if they can, else the best pilot of those who came home. */
+/** Who drives: the best pilot of those who came home, the Wheels (whoever was in the van) on a tie. Since 2026-12-04 a worse
+ *  driver in the van no longer takes the wheel from a better one inside. */
 export function getawayPilot(pool, wheels, approach) {
   const able = pool.filter((o) => o.condition.injury !== 'critical');
-  if (wheels && able.includes(wheels)) return wheels;
-  return [...able].sort((a, b) => effectiveStat(b, 'piloting', { approach }).value - effectiveStat(a, 'piloting', { approach }).value)[0] ?? null;
+  const pv = (o) => effectiveStat(o, 'piloting', { approach }).value;
+  const best = [...able].sort((a, b) => pv(b) - pv(a))[0] ?? null;
+  if (wheels && able.includes(wheels) && (!best || pv(wheels) >= pv(best))) return wheels;
+  return best;
 }
 
 /** Odds read for the planning screen and the sim: { value, need, chance } for a pilot on this job. */

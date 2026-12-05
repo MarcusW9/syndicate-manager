@@ -260,7 +260,7 @@ export function sendOff(prev, jobId, crewIds, approach, ordersId, opts = {}) {
   am.away = { beats: 0 }; // beats reached so far (core/away.js)
   const days = am.days ?? tpl.days;
   const returnDay = s.day + days;
-  const crew = [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id].filter(Boolean).map((id) => s.crew.find((o) => o.id === id)).filter(Boolean);
+  const crew = [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id])].filter(Boolean).map((id) => s.crew.find((o) => o.id === id)).filter(Boolean);
   for (const op of crew) op.condition.awayUntil = returnDay;
   s.awayJobs = [...(s.awayJobs ?? []), { returnDay, mission: am }];
   s.activeMission = null;

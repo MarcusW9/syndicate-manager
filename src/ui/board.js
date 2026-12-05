@@ -14,9 +14,7 @@ import { SPECIALISATIONS } from '../data/specialisations.js';
 const SPEC_NAME = Object.fromEntries(Object.entries(SPECIALISATIONS).map(([id, s]) => [id, s.name]));
 import { bestLine } from '../core/squad.js';
 import { effectiveStat, maxCrew } from '../core/crew.js';
-import { riskLabel } from '../core/risk.js';
-import { getawayRead } from '../core/piloting.js';
-import { statValue, statGlyph, gearGlyph, traitGlyph } from './icons.js';
+import { statValue, statGlyph, gearGlyph } from './icons.js';
 import { statLabel } from '../data/stats.js';
 import { leaderRead } from '../core/lead.js';
 
@@ -26,13 +24,14 @@ export function insideSlots(plan, tpl) {
   return Math.min(most, Math.max(tpl.crewSize, plan.crew.length + 1));
 }
 
-// The outside slots and the plan field each one fills (slice 3 added Wheels and standby).
-export const OUTSIDE = { over: 'overwatch', wheels: 'wheels', standby: 'standby' };
+// The outside slots and the plan field each one fills (slice 3 added Wheels and standby; since 2026-12-04 they are one seat, "In the
+// van": the plan's wheels, with standby always the same person).
+export const OUTSIDE = { over: 'overwatch', van: 'wheels' };
 
 /**
- * Put someone in a slot ('in:<n>', 'over', 'wheels' or 'standby'), or empty it (opId null).
+ * Put someone in a slot ('in:<n>', 'over' or 'van'), or empty it (opId null).
  * Anyone already in another slot swaps with whoever was here. Returns the plan's fields
- * { crew, overwatch, wheels, standby }.
+ * { crew, overwatch, wheels, standby } (standby: whoever is in the van).
  */
 export function assignSlot(plan, slot, opId) {
   const crew = [...plan.crew];
@@ -40,12 +39,12 @@ export function assignSlot(plan, slot, opId) {
   const get = (sl) => (OUTSIDE[sl] ? out[OUTSIDE[sl]] : crew[Number(sl.split(':')[1])] ?? null);
   const set = (sl, id) => { if (OUTSIDE[sl]) out[OUTSIDE[sl]] = id; else { const n = Number(sl.split(':')[1]); if (n < crew.length) crew[n] = id; else if (id) crew.push(id); } };
   const here = get(slot);
-  if (opId === here) return { crew, ...out };
+  if (opId === here) return { crew, ...out, standby: out.wheels };
   // Where the incoming person is now, if anywhere.
   const from = !opId ? null : crew.includes(opId) ? `in:${crew.indexOf(opId)}` : Object.keys(OUTSIDE).find((k) => out[OUTSIDE[k]] === opId) ?? null;
   set(slot, opId);
   if (from) set(from, here);
-  return { crew: crew.filter(Boolean), ...out };
+  return { crew: crew.filter(Boolean), ...out, standby: out.wheels };
 }
 
 /**
@@ -70,8 +69,8 @@ function commandStrip(ui, plan, people) {
   const seat = (at, x, emptyName, emptyHint, action, btn) => (x
     ? `<div class="cmdseat${at === 'chair' ? ' is-chair' : ''}">${face(people.find((o) => o.id === x.id), 'sm')}<span class="cmdseat__txt"><b>${at === 'chair' ? 'The chair' : 'Leads inside'} · ${esc(x.handle)}</b><small>Leadership ${x.leadership} · ${esc(x.lines.join(' · '))}</small></span><button class="cmdseat__btn" data-action="${action}" aria-expanded="${!!plan.leadOpen && at === 'inside'}">${btn}</button></div>`
     : `<button class="cmdseat is-empty${at === 'chair' ? ' is-chair' : ''}" data-action="${action}"${at === 'chair' && !onDeck ? ' disabled' : ''}><span class="cmdseat__ic" aria-hidden="true">${at === 'chair' ? '⌁' : '★'}</span><span class="cmdseat__txt"><b>+ ${emptyName}</b><small>${emptyHint}</small></span></button>`);
-  const pick = plan.leadOpen && inside.length ? `<div class="cmdpick" role="group" aria-label="Who leads inside">${inside.map((op) => `<button class="cmdpick__btn${led.inside === op.id ? ' is-on' : ''}" data-action="lead-pick" data-id="${op.id}" aria-pressed="${led.inside === op.id}">${face(op, 'sm')}<span>${esc(op.handle)}<small>Leadership ${op.stats?.leadership ?? 0}</small></span></button>`).join('')}${led.inside ? '<button class="cmdpick__btn" data-action="lead-pick" data-id="">Nobody</button>' : ''}</div>` : '';
-  return `<div class="cmdstrip"><p class="board__label">Command <span>optional · up to two</span></p>
+  const pick = plan.leadOpen && inside.length ? `<div class="cmdpick" role="group" aria-label="Who leads inside">${inside.map((op) => `<button class="cmdpick__btn${led.inside === op.id ? ' is-on' : ''}" data-action="lead-pick" data-id="${op.id}" aria-pressed="${led.inside === op.id}">${face(op, 'sm')}<span>${esc(op.handle)}<small>Leadership ${op.stats?.leadership ?? 0}</small></span></button>`).join('')}${led.inside ? '<button class="cmdpick__btn" data-action="lead-pick" data-id="">Nobody</button>' : ''}${of('inside')?.next ? `<p class="cmdpick__next small muted">${esc(of('inside').handle)}: ${esc(of('inside').next)}.</p>` : ''}</div>` : '';
+  return `<div class="cmdstrip"><p class="board__label">Command</p>
     ${seat('inside', of('inside'), 'Lead inside', inside.length ? 'someone inside steadies the crew' : 'put someone inside first', 'lead-open', 'Change')}${pick}
     ${seat('chair', of('chair'), 'The chair', onDeck ? `${esc(ow.handle)} leads from the wire` : 'needs a cyberdeck on overwatch', 'chair-toggle', 'Stand down')}</div>`;
 }
@@ -213,10 +212,14 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
     name: 'Overwatch', does: armed ? 'Optional: saves people in trouble. Needs a rifle or a drone.' : 'Nobody carries a rifle or a drone. Buy one in the armoury (Crew).',
     line: ow && kit ? kitLine(ow, kit) : '', note: kit ? (overwatchKit(ow, kit).spec ? `${kit} · ${SPEC_NAME[overwatchKit(ow, kit).spec]}` : kit) : '', i: 5, prefer: kit,
   });
+  // In the van (2026-12-04, Wheels and Standby made one seat): drives when they are the better driver, and is called in when it goes wrong.
+  // The tag says what this person does on this plan: "drives" only when nobody inside out-drives them (a short tag: the getaway's risk
+  // was cut off, 2026-12-04).
   const wh = byId(plan.wheels);
-  const wheelsCard = column(ui, 'wheels', wh, { name: 'Wheels', does: 'Optional: takes every piloting roll from the van, and the getaway when the job leaves heat.', line: wh ? statValue('piloting', effectiveStat(wh, 'piloting').value) : '', note: wh ? `in the van · getaway ${riskLabel(getawayRead(wh, tpl, { approach: plan.approach }).chance)} risk` : '', i: 2 });
-  const sb = byId(plan.standby);
-  const standbyCard = column(ui, 'standby', sb, { name: 'Standby', does: 'Optional: called in when it goes wrong.', line: sb ? `${statValue('combat', effectiveStat(sb, 'combat').value)} ${statValue('medical', effectiveStat(sb, 'medical').value)}` : '', note: sb ? 'on call' : '', i: 3 });
+  const pv = (op) => effectiveStat(op, 'piloting', { approach: plan.approach }).value;
+  const vanNote = (op) => (plan.crew.map(byId).filter(Boolean).every((o) => pv(o) <= pv(op))
+    ? 'drives · on call' : 'on call');
+  const vanCard = column(ui, 'van', wh, { name: 'In the van', does: 'Optional: drives when they are the best driver, and comes in when it goes wrong.', line: wh ? `${statValue('piloting', effectiveStat(wh, 'piloting').value)} ${statValue('combat', effectiveStat(wh, 'combat').value)}` : '', note: wh ? vanNote(wh) : '', i: 2 });
   const count = plan.crew.length;
   return `
       <div class="board ${flash ? 'is-flash' : ''}" style="--appr:${TINTS[plan.approach] ?? TINTS.stealth}"><div class="board__mat" data-approach="${esc(approachName)}">
@@ -226,11 +229,11 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
         </div>
         ${commandStrip(ui, plan, people)}
         <div class="board__group">
-          <p class="board__label">Inside team <span>moves as one group</span></p>
+          <p class="board__label">Inside team</p>
           <div class="pcols">${inside}</div>
         </div>
         <div class="board__group">
-          <p class="board__label">Outside <span>optional</span></p>
+          <p class="board__label">Outside</p>
           ${ow && kitsFor(ow).length > 1 ? `<div class="kitpick" role="group" aria-label="Overwatch kit">
             ${kitsFor(ow).map((k) => `<button class="kitpick__btn ${kit === k ? 'is-on' : ''}" data-action="kit" data-id="${k}" aria-pressed="${kit === k}">${esc(overwatchKit(ow, k).name)}: ${k === 'rifle' ? 'sees outdoors' : 'sees everywhere'}</button>`).join('')}
           </div>` : ''}
@@ -240,14 +243,13 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
             // they don't read as unfinished. Overwatch without a rifle or drone links to the armoury.
             const slots = [
               { slot: 'over', op: ow, card: overCard, name: 'Overwatch', hint: 'saves people in trouble', off: !armed },
-              { slot: 'wheels', op: wh, card: wheelsCard, name: 'Wheels', hint: 'takes the piloting rolls' },
-              { slot: 'standby', op: sb, card: standbyCard, name: 'Standby', hint: 'called in when it goes wrong' },
+              { slot: 'van', op: wh, card: vanCard, name: 'In the van', hint: 'drives and comes in when it goes wrong' },
             ];
             // Outside's empty slots are short tiles (the owner's pick, mockup 1 in docs/mockups/2026-11-26-squad-board.html):
             // an icon, the role and two words on what it does; someone on it is a full card, as inside. Overwatch without a
             // rifle or drone is a dotted tile with the way to the armoury.
-            const ICON = { over: gearGlyph('rifle'), wheels: statGlyph('piloting'), standby: traitGlyph('siren') };
-            const WORDS = { over: 'saves people', wheels: 'the driving', standby: 'on call' };
+            const ICON = { over: gearGlyph('rifle'), van: statGlyph('piloting') };
+            const WORDS = { over: 'saves people', van: 'drives, on call' };
             const tile = (x) => (x.off
               ? `<div class="otile is-off"><span class="otile__ic">${ICON.over}</span><span><b>Overwatch</b><small>needs a rifle · <button class="otile__link" data-action="open-armoury" data-tab="shop">Armoury →</button></small></span></div>`
               : `<button class="otile" data-action="pick-slot" data-id="${x.slot}" aria-label="${esc(x.name)}: empty, optional. ${esc(x.hint)}. Tap to assign."><span class="otile__ic">${ICON[x.slot]}</span><span><b>+ ${esc(x.name)}</b><small>${esc(WORDS[x.slot])}</small></span></button>`);
@@ -280,8 +282,8 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
     over: { name: 'overwatch', note: 'Only someone carrying a rifle (combat counts) or a drone (tech counts). Gear goes on from their page on the Crew screen.',
       score: (op) => (planKit(plan, op) ? effectiveStat(op, overwatchKit(op, planKit(plan, op)).stat).value + (overRead ? (3 - overRead(op).rank) * 100 : 0) : -50),
       line: (op) => (planKit(plan, op) ? kitLine(op, planKit(plan, op)) : 'no rifle or drone'), needs: (op) => !!planKit(plan, op) },
-    wheels: { name: 'Wheels', note: 'In the van: they take every piloting roll, alone.', score: (op) => effectiveStat(op, 'piloting').value, line: (op) => statValue('piloting', effectiveStat(op, 'piloting').value) },
-    standby: { name: 'standby', note: 'At the van until called: they can save someone in trouble or get the wounded out.', score: (op) => effectiveStat(op, 'combat').value + effectiveStat(op, 'medical').value / 2, line: (op) => `${statValue('combat', effectiveStat(op, 'combat').value)} · ${statValue('medical', effectiveStat(op, 'medical').value)}` },
+    van: { name: 'the van', note: 'In the van: they drive when they are the best driver on the job (the piloting rolls and the getaway), and wait at the van until called: they can save someone in trouble or get the wounded out.',
+      score: (op) => effectiveStat(op, 'piloting').value + effectiveStat(op, 'combat').value / 2, line: (op) => `${statValue('piloting', effectiveStat(op, 'piloting').value)} · ${statValue('combat', effectiveStat(op, 'combat').value)}` },
   }[slot] ?? { name: 'the inside team', note: null, score: (op) => bestLine(op, plan.approach).value, line: null };
   const stats = !outside && fit ? fit.stats : null;
   const sortKey = stats && sortBy !== 'fit' && tpl.keyStats.includes(sortBy) ? sortBy : 'fit';
@@ -289,7 +291,7 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   // approach's line only to break a tie; by a stat: that stat.
   const score = (op) => (sortKey !== 'fit' ? stats(op).find((x) => x.key === sortKey).value
     : stats ? Math.max(...stats(op).map((x) => x.value)) + FIT.score(op) / 100 : FIT.score(op));
-  const where = (id) => (plan.crew.includes(id) ? 'inside' : Object.keys(OUTSIDE).find((k) => plan[OUTSIDE[k]] === id)?.replace('over', 'overwatch') ?? null);
+  const where = (id) => (plan.crew.includes(id) ? 'inside' : ({ over: 'overwatch', van: 'in the van' })[Object.keys(OUTSIDE).find((k) => plan[OUTSIDE[k]] === id)] ?? null);
   const rows = people
     .filter(({ freelance }) => !(outside && freelance))
     .map((p) => ({ ...p, score: score(p.op) }))
@@ -367,9 +369,9 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   const legend = '<span class="plegend"><span class="fit--good">● ready for it</span><span class="fit--shaky">● close</span><span class="fit--weak">● short</span></span>';
   return `
     <div class="scrim" data-action="close-picker"></div>
-    <div class="sheet ${stats ? 'sheet--picker' : ''}" role="dialog" aria-modal="true" aria-label="Who's on ${esc(FIT.name)}?">
+    <div class="sheet ${stats ? 'sheet--picker' : ''}" role="dialog" aria-modal="true" aria-label="Who's ${slot === 'van' ? 'in' : 'on'} ${esc(FIT.name)}?">
       <div class="sheet__head">
-        <div><h2 class="sheet__title">Who's on ${esc(FIT.name)}?</h2>
+        <div><h2 class="sheet__title">Who's ${slot === 'van' ? 'in' : 'on'} ${esc(FIT.name)}?</h2>
         ${stats ? `<p class="pwant">${esc(tpl.name)} wants about <b>${fit.want}</b> in <b>${esc(tpl.keyStats.map((k) => stats(people[0].op).find((x) => x.key === k).name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1'))}</b>. ${legend}</p>` : `<p class="muted small">${esc(FIT.note)}</p>`}</div>
         <button class="btn btn--ghost sheet__x" data-action="close-picker" aria-label="Close">✕</button>
       </div>
@@ -385,6 +387,8 @@ function coverWhy(ui, r) {
   const { esc, riskWord } = ui;
   const sum = r.parts.map((p, i) => `${esc(p.label)} ${i && p.value > 0 ? '+' : ''}${p.value}`).join(' · ');
   const lines = [`<p><strong>Difficulty ${r.diff}</strong>${r.parts.length > 1 ? `: ${sum}` : `, a ${esc(r.parts[0].label)}`}.</p>`];
+  // The ⚠'s meaning, here since the key under the rows went (2026-12-04).
+  if (r.danger && !r.fight?.forced) lines.push('<p>⚠ Danger: if it goes wrong, someone could be hurt, or it turns into a fight.</p>');
   if (!r.handler) {
     lines.push('<p>Nobody inside has a stat this one takes. Bring someone who does.</p>');
   } else {
@@ -436,7 +440,7 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
             const head = `
             <p class="cover__name">${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</p>
             <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)} (${esc(r.handler.stat)} ${r.handler.value}) · <span class="cover__vs">needs ${r.need}${r.need < 20 ? '+' : ''}</span>` : 'nobody can'}${fight ? ` · ${esc(fight)}` : ''}</p>
-            <span class="cover__risk">${riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
+            <span class="cover__risk">${r.effective === 'low' || r.effective === 'safe' ? '' : riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
             ${rollLine}`;
             // Tap the row for the sum behind the badge (no hover: a native <details>).
             return `
@@ -447,9 +451,21 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
           };
           return groups.map((g) => `<p class="cover__group">${esc(g.where)}</p>${g.rows.map(row).join('')}`).join('');
         })()}
-        ${cov.rows.some((r) => r.danger) ? `<p class="cover__note cover__note--muted">⚠ Danger: ${cov.rows.some((r) => r.fight?.forced) ? 'on a loud run, each one is a fight' : 'if it goes wrong, someone could be hurt, or it turns into a fight'}.</p>` : ''}
         ${cov.spotted ? `<p class="cover__note">${cov.spotted} more than recommended inside on a ${esc(approachName.toLowerCase())} run: −${cov.spotted} on stealth and social rolls.</p>` : ''}
-        ${overwatch ? '' : '<p class="cover__note cover__note--muted">No overwatch: only a teammate inside can save someone in trouble.</p>'}
-        ${standby ? `<p class="cover__note cover__note--muted">${esc(standby.handle)} is on standby: they can come in at max alert (the alert stays up, but they back up rolls and get a try at saving anyone in trouble) or to get someone badly hurt out.</p>` : ''}
+        ${standby ? `<p class="cover__note cover__note--muted">${esc(standby.handle)} waits in the van: they can come in at max alert (the alert stays up, but they back up rolls and get a try at saving anyone in trouble) or to get someone badly hurt out.</p>` : ''}
       </div>`;
+}
+
+/**
+ * Every slot on the squad board the same size (owner, 2026-12-04): runners' cards, "+ Extra" and the Outside tiles take the height of
+ * the tallest filled card, inside and outside alike (two grids, so CSS alone can't match them). With no card on the board, the empty
+ * slots keep their own size. Called after each draw and on resize; a no-op off the board.
+ */
+export function fitSlots(rootEl) {
+  for (const mat of rootEl?.querySelectorAll?.('.board__mat') ?? []) {
+    mat.style.removeProperty('--slot-h');
+    const cards = [...mat.querySelectorAll('.pcols > .pcolwrap, .pcols > .oslot')];
+    if (!cards.length) continue;
+    mat.style.setProperty('--slot-h', `${Math.ceil(Math.max(...cards.map((c) => c.getBoundingClientRect().height)))}px`);
+  }
 }

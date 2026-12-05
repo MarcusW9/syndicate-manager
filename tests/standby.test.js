@@ -58,25 +58,40 @@ test('Wheels and standby are crew of your own, one place each', () => {
   const job = s.jobs[0].id;
   assert.notEqual(M.startMission(s, job, [a, b], 'stealth', { wheels: c, standby: d }), s, 'a full squad starts');
   assert.equal(M.startMission(s, job, [a, b], 'stealth', { wheels: a }), s, 'not inside and in the van');
-  assert.equal(M.startMission(s, job, [a, b], 'stealth', { wheels: c, standby: c }), s, 'not in two places');
+  // One seat in the van (2026-12-04): the same person drives and stands by.
+  const van = M.startMission(s, job, [a, b], 'stealth', { van: c });
+  assert.notEqual(van, s, 'one person in the van');
+  assert.equal(van.activeMission.wheels, c);
+  assert.equal(van.activeMission.standby.id, c);
+  assert.notEqual(M.startMission(s, job, [a, b], 'stealth', { wheels: c, standby: c }), s, 'the same seat, named twice');
+  assert.equal(M.startMission(s, job, [a, b], 'stealth', { van: a }), s, 'not inside and in the van');
   assert.equal(M.startMission(s, job, [a, b], 'stealth', { overwatch: { id: c, kit: 'rifle' }, standby: c }), s, 'not overwatch and standby');
   assert.equal(M.startMission(s, job, [a, b], 'stealth', { wheels: 'nobody' }), s, 'someone real');
 });
 
-test('Wheels takes every piloting roll from the van, and the read says so', () => {
-  let checked = 0;
+test('Wheels takes a piloting roll from the van when that beats the team, and the read says so (2026-12-04)', () => {
+  let checked = 0, van = 0, team = 0;
   for (let seed = 1; seed <= 60 && checked < 10; seed++) {
     let s = begin(seed, 'courier', APPROACH_IDS[seed % 4], { wheels: true });
     s = toCrisis(s);
     const odds = M.crisisOdds(s) ?? [];
     for (const o of odds.filter((x) => x.roller && x.choice.stat === 'piloting')) {
-      assert.equal(o.roller.op.id, s.activeMission.wheels, `seed ${seed}: Wheels drives`);
-      assert.ok(o.roller.notes.includes('Wheels'), 'the note says who');
-      assert.ok(!o.roller.notes.some((n) => /short-handed|backs up/.test(n)), 'alone at the wheel: no backup, no short-handed');
+      if (o.roller.op.id === s.activeMission.wheels) {
+        assert.ok(o.roller.notes.includes('Wheels'), 'the note says who');
+        assert.ok(!o.roller.notes.some((n) => /short-handed|backs up/.test(n)), 'alone at the wheel: no backup, no short-handed');
+        van++;
+      } else {
+        // The team kept the roll: only because it beat the one in the van.
+        const w = s.crew.find((x) => x.id === s.activeMission.wheels);
+        const alone = crewRoll([w], 'piloting', { approach: s.activeMission.approach });
+        assert.ok(o.roller.value > alone.value, `seed ${seed}: the team (${o.roller.value}) out-drives the van (${alone.value})`);
+        team++;
+      }
       checked++;
     }
   }
   assert.ok(checked >= 3, `saw ${checked} piloting choices`);
+  assert.ok(van >= 1, `the van drove ${van} times`);
 });
 
 test('standby at max alert: they join the team, the alert stays up, and the next call has no standby', () => {

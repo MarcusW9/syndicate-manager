@@ -198,8 +198,9 @@ export function jossPicksRef(template, candidates, approach, { threat = template
   const wheels = driver && effectiveStat(driver, 'piloting', { approach }).value > teamPiloting ? driver : null;
   if (wheels) pool.splice(pool.indexOf(wheels), 1);
   // Standby: whoever left would be most use coming in at a bad moment (a fighter, then a medic).
-  const standby = [...pool].sort((a, b) => (b.stats.combat + b.stats.medical / 2) - (a.stats.combat + a.stats.medical / 2))[0] ?? null;
-  return { crew: team.map((o) => o.id), overwatch: over?.op.id ?? null, kit: over?.kit ?? null, wheels: wheels?.id ?? null, standby: standby?.id ?? null };
+  // One seat in the van (2026-12-04): the driver, else the best one to come in; they drive and stand by.
+  const van = wheels ?? [...pool].sort((a, b) => (b.stats.combat + b.stats.medical / 2) - (a.stats.combat + a.stats.medical / 2))[0] ?? null;
+  return { crew: team.map((o) => o.id), overwatch: over?.op.id ?? null, kit: over?.kit ?? null, wheels: van?.id ?? null, standby: van?.id ?? null };
 }
 
 /**
@@ -277,7 +278,7 @@ export function leanPicksRef(state, job, approach) {
   // The leaders (slice 3): named after the search, the best inside and the chair if overwatch has a deck; the level includes them.
   const owKit = squad.overwatch && (kitsFor(squad.overwatch).includes(squad.kit) ? squad.kit : kitsFor(squad.overwatch)[0]);
   const lp = pickLeaders(free, squad.crew.map((o) => o.id), squad.overwatch ? { id: squad.overwatch.id, kit: owKit } : null);
-  return { crew: squad.crew.map((o) => o.id), overwatch: squad.overwatch?.id ?? null, kit: squad.kit, wheels: squad.wheels?.id ?? null, standby: null, leader: lp.inside, chair: lp.chair, level: RISK_ORDER[rank({ ...squad, leader: byId(lp.inside), chair: byId(lp.chair) })] };
+  return { crew: squad.crew.map((o) => o.id), overwatch: squad.overwatch?.id ?? null, kit: squad.kit, wheels: squad.wheels?.id ?? null, standby: squad.wheels?.id ?? null, leader: lp.inside, chair: lp.chair, level: RISK_ORDER[rank({ ...squad, leader: byId(lp.inside), chair: byId(lp.chair) })] };
 }
 
 /**

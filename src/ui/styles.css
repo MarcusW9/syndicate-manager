@@ -816,6 +816,7 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
 .foldh2__peek { color: var(--danger, #ff3d5f); font-size: 0.75rem; }
 .foldh2__arrow { font-size: 0.9rem; color: var(--muted); transition: transform 0.15s; }
 .foldh2__btn[aria-expanded="false"] .foldh2__arrow { transform: rotate(-90deg); }
+span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they'll likely meet as its own column) */
 @media (prefers-reduced-motion: reduce) { .foldh2__arrow { transition: none; } }
 .stats dd { font-size: 1.5rem; font-weight: 700; }
 .stats dt { letter-spacing: 0.08em; text-transform: uppercase; }
@@ -1003,6 +1004,8 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
 .pola__cap { display: flex; justify-content: center; align-items: center; gap: 3px; min-width: 0; padding: 5px 2px 7px; color: #1b1d22; line-height: 1.1; }
 .pola__role { display: inline-grid; flex: none; color: #5a5f6c; } .pola__role svg { width: 12px; height: 12px; }
 .pola__name { min-width: 0; font: 700 0.85rem var(--display); letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* On the board the photo sits a touch inside its column (owner, 2026-12-04): the gear and stat line keep the full width. */
+.pcol .pola { width: 88%; justify-self: center; }
 .pcol--freelance .pola { box-shadow: inset 0 -4px 0 #b48cff, 0 6px 12px rgba(0, 0, 0, 0.55); }
 /* The inventory: straight cells two across; a rifle, drone or deck spans both, as wide as the photo. */
 .inv { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #0a0c10; border: 1px solid var(--line); }
@@ -1033,6 +1036,7 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
   .board__mat::after { display: none; } /* the approach word sat under the Outside slots' text; the approach is picked just above (2026-11-26) */
   .pcols { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
   .pola { padding: 4px 4px 0; }
+  .pcol .pola { width: 100%; } /* the columns are narrow: a smaller photo cut short handles ("Thimb…") */
   .pola__cap { padding: 3px 1px 5px; gap: 2px; }
   .pola__name { font-size: 0.74rem; }
   .pola__role svg { width: 10px; height: 10px; }
@@ -1102,6 +1106,10 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
 .otile__link::before { content: ''; position: absolute; inset: 0; } /* the whole Overwatch tile is the link's 44px+ target */
 .otile.is-off { position: relative; }
 .otile:hover:not(.is-off), .otile:focus-visible { border-color: var(--accent-2); }
+/* Every slot the same size (owner, 2026-12-04): ui/board.js fitSlots sets --slot-h to the tallest card's height; empty slots and tiles
+   stretch to it, their words centred. Supersedes the short Outside tiles (2026-11-26) once anyone is on the board. */
+.board__mat[style*="--slot-h"] .pcols > * { min-height: var(--slot-h); }
+.board__mat[style*="--slot-h"] .pcols > .otile { align-content: center; }
 .slotchip.is-off b { color: var(--muted); }
 .slotchip.is-off small { grid-column: 1; }
 .slotchip__link { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent-2); font: 600 0.78rem system-ui, sans-serif; cursor: pointer; }
@@ -3982,6 +3990,7 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
    standard pair, set only where the webkit ones are unknown, since Chrome ignores them once scrollbar-color is set. */
 .scrollbox { padding-right: 6px; }
 .scrollbox::-webkit-scrollbar { width: 4px; }
+.scrollbox::-webkit-scrollbar-corner { background: transparent; }
 .scrollbox::-webkit-scrollbar-track { background: var(--dsp-hair, var(--line)); }
 .scrollbox::-webkit-scrollbar-thumb { background: var(--dsp-teal, var(--accent-2)); border-radius: 0; min-height: 36px; }
 .scrollbox::-webkit-scrollbar-thumb:hover, .scrollbox::-webkit-scrollbar-thumb:active { background: var(--accent-2); }
@@ -4322,7 +4331,7 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .pbar__cells .pread { padding: 0 16px; border-right: 0; border-left: 1px solid var(--dsp-hair); }
 .pbar__cells .pread:last-child { border-right: 1px solid var(--dsp-hair); margin-right: 14px; }
 .pbar .ppay { margin-right: 14px; }
-@media (max-width: 1279px) { .pbar__cells .pread:not(.pread--risk) { display: none; } }
+@media (max-width: 1279px) { .pbar__cells .pread { display: none; } } /* the risk is in the call (2026-12-04): the bar keeps Crew away on wide screens only */
 @media (max-width: 699px) {
   .pbar { flex-wrap: wrap; } .pbar__steps { width: 100%; border-right: 0; border-bottom: 1px solid var(--dsp-hair); } .pbar__step { flex: 1; }
   .pbar__id { padding: 8px 12px; } .pbar__id h1 { font-size: 1.1rem; } .pbar__id .plabel { display: none; }
@@ -4374,6 +4383,9 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
   .pcall .planbar__go { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
   .pcall .planbar__go .btn { width: 100%; white-space: nowrap; }
   .pcall .planbar__go .planbar__alt { width: auto; padding: 0 14px; border: 1px solid var(--line); }
+  /* Both buttons stay inside the call: two equal halves, a long label wrapping to two lines ("Watch each stop" ran off the edge, owner 2026-12-04). */
+  .pcall .planbar__go { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pcall .planbar__go .btn { white-space: normal; line-height: 1.15; text-align: center; }
   .pcall .qorders { display: grid; gap: 5px; padding: 0; border: 0; }
   .pcall .qorders__chips { gap: 0; border: 1px solid var(--dsp-hair); border-right: 0; }
   .pcall .qchip { position: relative; min-height: 38px; border: 0; border-right: 1px solid var(--dsp-hair); background: none; color: var(--muted); }
@@ -4384,8 +4396,14 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
   /* fitted: the grid is the window less its top, and each column scrolls inside itself */
   @media (min-height: 600px) {
     .psetup { height: calc(100dvh - var(--setup-top, 84px) - 24px - env(safe-area-inset-bottom)); align-items: stretch; }
-    .psec--sq, .psec--meet { overflow-y: auto; overscroll-behavior: contain; }
-    .pcall { overflow-y: auto; overscroll-behavior: contain; }
+    /* overflow-x hidden: overflow-y auto alone turns x to auto too, and a pixel of overflow drew a teal scrollbar along
+       the bottom that lit up on hover like a button (owner, 2026-12-04). */
+    .psec--sq, .psec--meet { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+    /* The squad column scrolls like the meet column, with the same thin teal bar, so the line under the fold (Joss's word) reads as
+       more to scroll, not as text cut off (owner, 2026-12-04). */
+    .psec--sq { padding-bottom: 20px; }
+    .psec--sq[data-more], .psec--meet[data-more], .pcall[data-more] { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
+    .pcall { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
     .psec--ap { align-self: start; }
   }
 }

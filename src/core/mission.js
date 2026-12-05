@@ -199,10 +199,11 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
   const ow = opts.overwatch?.id ? opts.overwatch : null;
   const owOp = ow ? state.crew.find((o) => o.id === ow.id) : null;
   if (ow && (!owOp || !overwatchKit(owOp, ow.kit) || crewIds.includes(ow.id))) return prev;
-  // Wheels and standby (slice 3): crew of your own, one place each.
-  const wheels = opts.wheels ?? null;
-  const standby = opts.standby ?? null;
-  const placed = [...crewIds, ow?.id, wheels, standby].filter(Boolean);
+  // Wheels and standby (slice 3): crew of your own. Since 2026-12-04 the board has one Outside seat for both, "In the van" (opts.van):
+  // one person drives and stands by, so wheels and standby may name the same person. Two different people (older plans) still work.
+  const wheels = opts.van ?? opts.wheels ?? null;
+  const standby = opts.van ?? opts.standby ?? null;
+  const placed = [...crewIds, ow?.id, ...new Set([wheels, standby])].filter(Boolean);
   if (new Set(placed).size !== placed.length) return prev;
   if ([wheels, standby].some((id) => id && !state.crew.some((o) => o.id === id))) return prev;
   // Freelancers from the board join the crew for this job only.
@@ -723,11 +724,15 @@ function rollerFor(state, am, choice, crew) {
   const medic = choice.kind === 'stabilise' ? findRole(crew, 'medic') : null;
   const stat = medic ? 'medical' : choice.stat;
   const intel = intelFor(state, templateById(am.templateId).district, am.inside);
-  // Wheels takes every piloting roll, alone at the wheel: no backup, no short-handed penalty (slice 3).
+  // Wheels takes a piloting roll alone at the wheel: no backup, no short-handed penalty (slice 3). Since 2026-12-04 (one seat in the
+  // van) only when that beats the team's own roll, so a non-driver in the van never makes the driving worse.
   const wheels = stat === 'piloting' ? driver(state, am) : null;
   if (wheels) {
     const own = effectiveStat(wheels, 'piloting', { approach: am.approach, crew: [wheels] });
-    return crewRoll([wheels], 'piloting', { approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
+    const atWheel = crewRoll([wheels], 'piloting', { approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
+    const team = crew.length ? crewRoll(crew, 'piloting', { approach: am.approach, recommended, lead: namedLead(state, am, crew, 'piloting'), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 }) : null;
+    if (!team || atWheel.value >= team.value) return atWheel;
+    return team;
   }
   // Breaching charges (slice 4): the best Demolitions among those carrying them throws (anyone else still backs up and lends a hand).
   const thrower = stat === 'demolitions' ? bestFor(chargeCarriers(crew), 'demolitions', { approach: am.approach }) : null;
@@ -1421,7 +1426,7 @@ function finish(state) {
     id, type: 'report', day: state.day, subject,
     body: [...steps, ...results.map((o) => o.text)].join(' '),
     // Who went and what it came to, for Today's "back" card (2026-11-04, crews out made visible).
-    back: { crewIds: [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.joined ? null : am.standby?.id].filter(Boolean), pay, away: !!am.away, templateId: am.templateId },
+    back: { crewIds: [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.joined ? null : am.standby?.id])].filter(Boolean), pay, away: !!am.away, templateId: am.templateId },
     timeline: {
       result: outcome, steps, outcome: results,
       // A hands-off job's days out, a line a day (the adventure log, core/advlog.js); none on a job played live.

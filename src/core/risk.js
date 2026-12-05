@@ -39,10 +39,10 @@ export function assessJob(template, crew, approach, { watched = 0, intel = null,
   let worst = 1;
   let weakest = null; // the key stat the crises are hardest on, with who rolls it (2026-11-05: the plan bar names it)
   for (const stat of template.keyStats) {
-    // Wheels takes the piloting rolls alone from the van (core/mission.js rollerFor).
-    const best = stat === 'piloting' && wheels
-      ? crewRoll([wheels], stat, { approach, watched, intel })
-      : crewRoll(crew, stat, { approach, recommended: template.crewSize, watched, intel });
+    // Wheels takes the piloting rolls alone from the van when that beats the team's roll (core/mission.js rollerFor).
+    const team = crewRoll(crew, stat, { approach, recommended: template.crewSize, watched, intel });
+    const atWheel = stat === 'piloting' && wheels ? crewRoll([wheels], stat, { approach, watched, intel }) : null;
+    const best = atWheel && atWheel.value >= team.value ? atWheel : team;
     const chance = successChance(best.value, target);
     if (chance < worst) weakest = { stat, op: best.op, value: best.value, chance };
     worst = Math.min(worst, chance);
