@@ -1,8 +1,9 @@
 // Capture (2026-11-14, Apex gear): stages what a normal scripted run almost never shows, because an Apex piece is a
 // 1-in-100 drop. An Armoury stash holding Apex pieces with their history and unique perk, a perk opened by a tap, a runner
 // carrying one, the gear sheet offering a second one as a swap, saying which piece goes back to the stash, and a real job report whose gear line is an Apex find
-// (the job is played for real in this script with the tier odds forced to Apex, so the report and the stash are what a
-// lucky drop would give). Checks every screen at 360 and 390 wide for sideways overflow and prints the height of every perk row.
+// (the job is played for real in this script with the tier odds forced to Apex, both TIERS.apex.drop and every
+// LOOT.byThreat row since 2026-11-24, so the report and the stash are what a lucky drop would give). 2026-12-04: the
+// stash is short rows now, so the perk is opened on an Apex piece's sheet, and the runner is reached from Carried. Checks every screen at 360 and 390 wide for sideways overflow and prints the height of every perk row.
 // Run: node scripts/capture-gear-apex.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import * as M from '../src/core/mission.js';
@@ -27,8 +28,12 @@ s.stash = [makeApex(s, 'winningpost'), makeApex(s, 'meterghost'), makeApex(s, 's
 
 // A real job with the odds forced so its drop is an Apex piece: the report in the inbox.
 function reportState() {
+  // A job's tier odds come from LOOT.byThreat for its threat (TIERS[t].drop only when no threat is given), so force
+  // every threat row to Apex as well; all of it is put back in the finally.
   const { chance } = LOOT; const { drop } = TIERS.apex;
+  const rows = Object.fromEntries(Object.entries(LOOT.byThreat).map(([t, row]) => [t, { ...row }]));
   LOOT.chance = 1; TIERS.apex.drop = 100;
+  for (const row of Object.values(LOOT.byThreat)) { for (const k of Object.keys(row)) row[k] = 0; row.apex = 100; }
   try {
     for (let seed = 1; seed < 200; seed++) {
       let g = createNewGame({ seed, startCrew: 'fresh' });
@@ -39,7 +44,10 @@ function reportState() {
       const line = done.inbox.find((m) => m.type === 'report')?.timeline?.outcome.find((o) => o.apex);
       if (line) { done.inbox = done.inbox.filter((m) => m.id !== 'welcome'); return { state: done, apex: line.apex, seed }; }
     }
-  } finally { LOOT.chance = chance; TIERS.apex.drop = drop; }
+  } finally {
+    LOOT.chance = chance; TIERS.apex.drop = drop;
+    for (const [t, row] of Object.entries(rows)) { for (const k of Object.keys(LOOT.byThreat[t])) delete LOOT.byThreat[t][k]; Object.assign(LOOT.byThreat[t], row); }
+  }
   throw new Error('no apex drop found');
 }
 const rep = reportState();
@@ -55,7 +63,7 @@ const problems = [];
 /** Sideways overflow, and the size of every tap target a perk or a gear row adds. */
 const audit = async (p, label, w) => {
   const r = await p.evaluate((vw) => {
-    const over = [...document.querySelectorAll('.gearrow *, .loadout *, .perks *, .timeline__results *, .bag__list *')].filter((e) => e.getBoundingClientRect().right > vw + 0.5 && e.getBoundingClientRect().width > 0).map((e) => `${e.tagName}.${e.className}`.slice(0, 60));
+    const over = [...document.querySelectorAll('.stashlist *, .sheet *, .gearrow *, .loadout *, .perks *, .timeline__results *, .bag__list *')].filter((e) => e.getBoundingClientRect().right > vw + 0.5 && e.getBoundingClientRect().width > 0).map((e) => `${e.tagName}.${e.className}`.slice(0, 60));
     const rows = [...document.querySelectorAll('.perk summary')].map((e) => Math.round(e.getBoundingClientRect().height));
     return { scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...new Set(over)], rows };
   }, w);
@@ -74,16 +82,18 @@ try {
     await tap(p0, '[data-action="nav"][data-id="tong"]'); await p0.waitForTimeout(300);
     await tap(p0, '[data-action="tong-tab"][data-id="armoury"]'); await p0.waitForTimeout(500);
     await p0.evaluate(() => document.querySelectorAll('*').forEach((e) => { if (['fixed', 'sticky'].includes(getComputedStyle(e).position)) e.style.display = 'none'; }));
-    await p0.locator('.gearlist').first().screenshot({ path: `${out}/60-armoury-stash-apex-${w}.png` });
+    await p0.locator('.armoury__body--stash').first().screenshot({ path: `${out}/60-armoury-stash-apex-${w}.png` });
     await p0.close();
     await audit(p, 'armoury stash with Apex pieces', w);
-    await p.evaluate(() => document.querySelector('.gearlist')?.scrollIntoView({ block: 'start' }));
-    await tap(p, '.gearrow .perk summary'); await p.waitForTimeout(200);
+    // The stash is short rows (2026-11-21): an Apex piece's perk opens on its sheet.
+    await tap(p, '.stashrow--gold'); await p.waitForTimeout(400);
+    await tap(p, '.sheet .perk summary'); await p.waitForTimeout(200);
     await p.evaluate(() => document.querySelector('.perk[open]')?.scrollIntoView({ block: 'center' }));
     await p.screenshot({ path: `${out}/61-armoury-apex-perk-opened-${w}.png` });
     await audit(p, 'armoury, the unique perk open', w);
-    await tap(p, '[data-action="nav"][data-id="crew"]'); await p.waitForTimeout(300);
-    await tap(p, `[data-action="open-op"][data-id="${op.id}"]`); await p.waitForTimeout(500);
+    await tap(p, '.sheet__x[data-action="stash-close"]'); await p.waitForTimeout(300);
+    await tap(p, '[data-action="armoury-tab"][data-id="carried"]'); await p.waitForTimeout(300);
+    await tap(p, `[data-action="open-op"][data-tab="gear"][data-id="${op.id}"]`); await p.waitForTimeout(500);
     await p.evaluate(() => [...document.querySelectorAll('h2')].find((x) => /Gear/i.test(x.textContent))?.scrollIntoView({ block: 'start' }));
     await p.evaluate(() => document.querySelector('.bag__list')?.scrollIntoView({ block: 'center' }));
     await tap(p, '.bag__list .perk summary'); await p.waitForTimeout(200);
