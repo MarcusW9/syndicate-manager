@@ -123,3 +123,19 @@ The owner asked about H2's lower panel: where its lanterns sit and how they look
 - **L2, a lantern chain.** One cord runs down the left. Lanterns are lit at our division and below and dark above it, and the dark rows dim their text. A key reads "Lit: climbed / Dark: to climb". The rows are open, with no panel behind them.
 - **L3, the count on a lantern.** A square numeral tag sits at the left, and the tong count is painted on a lantern at the right.
 - **L4, growing up the pyramid.** The lanterns grow from the Back Rooms' small one to the Great Houses' large gold one, so the list reads as a climb without any other mark.
+
+## Round 10: one lantern size, a colour each; the hero pushed cyberpunk
+
+Owner, on round 9: the lanterns should all be one size, each in a different colour, and the picture above should be more cyberpunk. In `round10.mjs` (shots `r10-*`, sheet `r10-sheet-phone.png`), the list is the same in all three looks:
+
+- Every lantern is one size.
+- Each division has its own colour, cool at the foot and hot near the top, with gold at the top: 壹 teal, 貳 blue, 叁 violet, 肆 magenta, 伍 red, 陸 gold.
+- Each row has a neon edge and a count in its division's colour.
+- Our row is outlined, with a "YOU" tag.
+- The string of lanterns over the hero card uses the same six colours.
+
+The hero card is pushed further in each look:
+
+- **C1, neon at night:** a night sky with magenta and cyan haze, two neon shop signs (夜市, 押), cyan window light on the roofs, and scanlines.
+- **C2, the rain city:** C1, plus towers behind the pagoda roofs (window grids and red air lights), rain, a cyan frame with a cut corner, neon roof edges and a HUD line.
+- **C3, full dose:** C2, plus a double neon frame, a split-colour glitch on the title and place, a vertical neon sign 第三 in place of the lantern badge, and a holo tag.
