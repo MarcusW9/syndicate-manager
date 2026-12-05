@@ -18,3 +18,17 @@ the table sit side by side.
 
 Shots: `phone-*.png` (390 wide, the panels only), `landscape-*.png` (844x390), `desktop-*.png` (1440x900).
 Run: `node docs/mockups/2026-12-05-city-pyramid/capture.mjs`
+
+## Round 2 (same day): five takes on A
+
+Owner: "Agreed on A, can we see variations in design, it looks a bit basic right now." `round2.mjs`; shots `r2-phone-*`,
+`r2-landscape-*`, `r2-desktop-*`; `r2-sheet-phone-pyramids.png` puts the five pyramids side by side. The table gains a
+standing meter under each number and a faint teal wash on the promotion places.
+
+| | Look |
+| --- | --- |
+| A1 | **Instrument.** Bars on a dot grid with ruler ticks on top, a roman numeral block, the leaders' seals inside each bar; ours with a side tab and "2 up / 2 down" on its seam |
+| A2 | **The tower.** The pyramid as a building at night: each division a floor, each tong a lit window in its colour, brightest for the leaders (so the windows are the table); a spire and a sodium sign for the Great Houses |
+| A3 | **Hologram ziggurat.** Stepped slabs with cyan wire edges, scanlines, the Great Houses edged sodium, ours lit, a projector ring at the foot |
+| A4 | **Strength spectrum.** Each division its colour (grey at the foot to gold at the top), a gauge of its names' strength that fills as you look up, and its best Book grade |
+| A5 | **The climb.** Steps rising to the right with a route rail beside them: ours a solid marker, a dashed line up to a flag at the top, and a "next step" note |
