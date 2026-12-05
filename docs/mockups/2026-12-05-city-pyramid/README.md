@@ -32,3 +32,16 @@ standing meter under each number and a faint teal wash on the promotion places.
 | A3 | **Hologram ziggurat.** Stepped slabs with cyan wire edges, scanlines, the Great Houses edged sodium, ours lit, a projector ring at the foot |
 | A4 | **Strength spectrum.** Each division its colour (grey at the foot to gold at the top), a gauge of its names' strength that fills as you look up, and its best Book grade |
 | A5 | **The climb.** Steps rising to the right with a route rail beside them: ours a solid marker, a dashed line up to a flag at the top, and a "next step" note |
+
+## Round 3 (same day): clean and polished
+
+Owner: "More variations please, these all look a bit too much like simple diagrams rather than something clean and
+polished." `round3.mjs`; shots `r3-phone-*`, `r3-landscape-*`, `r3-desktop-*`; `r3-sheet-phone.png` side by side. Each
+division gets a metal (Iron, Bronze, Steel, Jade, Sapphire, Gold) and a hexagonal crest in it (placeholder words).
+
+| | Look |
+| --- | --- |
+| P1 | **Rank cards.** A card per division with its crest, what it works at and its best grade; ours a larger card with our place, a track of the places and the distance to the line |
+| P2 | **Our division first.** A hero card for where we stand (huge place, standing, to the line, to the settle, a skyline behind), then the six divisions as a clean list, each with a small pyramid marking its tier |
+| P3 | **Glass tiers.** Frosted trapezoids lit gold from above, each edged in its metal, ours lit teal with a YOU pill |
+| P4 | **Crest path.** The six crests in a row as the climb (ours lit, the rest dimmed), a big card for our division and the next step under it |
