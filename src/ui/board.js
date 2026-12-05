@@ -407,7 +407,7 @@ function coverWhy(ui, r) {
 }
 
 /** The coverage read (core/squad.js coverage): what the crew will likely meet, who handles it, the gaps. */
-export function renderCoverage(ui, cov, { overwatch, approachName, standby = null, was = null }) {
+export function renderCoverage(ui, cov, { overwatch, approachName, standby = null, crises = null, was = null }) {
   const { esc, riskBadge } = ui;
   if (!cov.rows.some((r) => r.handler)) return '<div class="riskcard"><p class="muted">Pick a crew to see what they\'d face.</p></div>';
   return `
@@ -449,7 +449,14 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
             ${coverWhy(ui, r)}
           </details>`;
           };
-          return groups.map((g) => `<p class="cover__group">${esc(g.where)}</p>${g.rows.map(row).join('')}`).join('');
+          // The job's own crises (2026-12-05, ui/plan.js crisesRow): a row of their own first, so a plan set by them reads right.
+          const crisesHtml = crises ? `<p class="cover__group">Throughout</p>
+          <details class="cover__row">
+            <summary class="cover__sum"><p class="cover__name">${esc(crises.name)}</p><p class="cover__who">${esc(crises.who)}</p>
+            <span class="cover__risk">${crises.level === 'low' ? '' : riskBadge(crises.level)}<span class="cover__cue" aria-hidden="true">why</span></span></summary>
+            <div class="cover__why"><p>${esc(crises.why)}</p></div>
+          </details>` : '';
+          return crisesHtml + groups.map((g) => `<p class="cover__group">${esc(g.where)}</p>${g.rows.map(row).join('')}`).join('');
         })()}
         ${cov.spotted ? `<p class="cover__note">${cov.spotted} more than recommended inside on a ${esc(approachName.toLowerCase())} run: −${cov.spotted} on stealth and social rolls.</p>` : ''}
         ${standby ? `<p class="cover__note cover__note--muted">${esc(standby.handle)} waits in the van: they can come in at max alert (the alert stays up, but they back up rolls and get a try at saving anyone in trouble) or to get someone badly hurt out.</p>` : ''}

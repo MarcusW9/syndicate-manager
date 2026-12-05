@@ -1,5 +1,6 @@
 // Planning a main job: the plan screen around the squad board (ui/board.js), the picker's reads,
 // the plan bar and "What they'll likely meet".
+import { statLabel } from '../data/stats.js';
 import { openingFor } from '../core/halls.js';
 import { jobGrudge, grudgeOf, GANGS, GRUDGE } from '../core/gangs.js';
 import { HALL_SITES } from '../data/halls.js';
@@ -174,6 +175,9 @@ export function renderPlan() {
   if (toughest !== 'low') {
     const row = cov.rows.find((x) => x.effective === toughest);
     if (row) notes.push(`Weakest: ${row.name} · ${row.handler ? `${row.handler.op.handle} ${row.handler.stat} ${row.handler.value}` : 'nobody can'}`);
+    // No encounter at the plan's level: the job's own crises set it (2026-12-05: the plan read mid beside "all low"). Name them,
+    // as their row in What they'll meet does.
+    else if (read.level === toughest && read.weakest) notes.push(`Weakest: the crises · ${read.weakest.op.handle} ${statLabel(read.weakest.stat).toLowerCase()} ${read.weakest.value}`);
     // Drop "Weak on tech · Signal 9" when the weakest point already says "Signal tech 9".
     if (row?.handler) for (let i = warnings.length - 1; i >= 0; i--) if (warnings[i].startsWith(`Weak on ${row.handler.stat} · ${row.handler.op.handle} `)) warnings.splice(i, 1);
   }
@@ -282,7 +286,7 @@ export function renderPlan() {
           ${V.boardRulesOpen ? `<p class="muted small">Each person short of ${t.crewSize}: −1 on every roll. A second person within 3 of whoever rolls backs them up: +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
           ${renderMentoring(picked)}
         </section>
-        <section class="jx-panel psec psec--meet scrollbox" aria-label="What they'll likely meet">${renderMeet(cov, owOp, was)}</section>
+        <section class="jx-panel psec psec--meet scrollbox" aria-label="What they'll likely meet">${renderMeet(cov, owOp, was, picked.length ? crisesRow(read) : null)}</section>
         <section class="jx-panel psec psec--orders" aria-label="Orders">${renderCallIns(t, v.days)}${lossHtml}</section>
         <section class="pcall" aria-label="The call">
           <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>
@@ -340,7 +344,8 @@ export function renderPlan() {
   const goes = [...picked.map((op) => [op, statOf(op)]), owOp ? [owOp, 'Overwatch'] : null, wheelsOp ? [wheelsOp, 'In the van'] : null].filter(Boolean);
   const ap = APPROACHES[V.plan.approach];
   const isJoss = sig === V.jossSig;
-  const meetAllLow = cov.rows.every((r) => r.effective === 'low' || r.effective === 'safe');
+  const crises = picked.length ? crisesRow(read) : null;
+  const meetAllLow = cov.rows.every((r) => r.effective === 'low' || r.effective === 'safe') && (!crises || crises.level === 'low');
   return `
     <div class="pjob pjob--brief">
       <section class="jx-panel psheet" aria-label="The job">
@@ -355,12 +360,16 @@ export function renderPlan() {
         ${notesHtml ? `<div class="psheet__notes">${notesHtml}</div>` : ''}
       </section>
       <section class="jx-panel pplan" aria-label="${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'}">
-        <h2 class="psec__h">${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'} <i>//</i> ${esc(ap.name)} <i>//</i> ${goes.length ? `${goes.length} ${goes.length === 1 ? 'runner' : 'runners'}` : 'nobody yet'}</h2>
+        <h2 class="psec__h">${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'}${goes.length ? '' : ' <i>//</i> nobody yet'}</h2>
         <div class="pplan__cols">
           <div class="pplan__col">
             <small class="plbl">Approach</small>
-            <div class="papcard"><span class="papcard__top"><strong>${esc(ap.name)}</strong>${picked.length ? riskRead(toughest, false) : ''}</span><span class="pfx">${approachFx(V.plan.approach, v.threat)}</span></div>
-            ${levels ? `<p class="papalt">With this crew: ${Object.keys(APPROACHES).filter((k) => k !== V.plan.approach).map((k) => `${esc(APPROACHES[k].name)} <b class="jx-risk--${levels[k]}">${esc(riskWord(levels[k]))}</b>`).join(' · ')}</p>` : ''}
+            <div class="papcard"><span class="papcard__top"><strong>${esc(ap.name)}</strong></span><span class="pfx">${approachFx(V.plan.approach, v.threat)}</span></div>
+            ${(() => {
+              // Only the approaches that would do better with this crew (2026-12-04: a line of the same level said nothing).
+              const better = levels ? Object.keys(APPROACHES).filter((k) => k !== V.plan.approach && RANK.indexOf(levels[k]) < RANK.indexOf(toughest)) : [];
+              return better.length ? `<p class="papalt">With this crew: ${better.map((k) => `${esc(APPROACHES[k].name)} would be <b class="jx-risk--${levels[k]}">${esc(riskWord(levels[k]))}</b>`).join(' · ')}</p>` : '';
+            })()}
             <small class="plbl">Who goes</small>
             ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span></span></li>`).join('')}</ul>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
             ${renderMentoring(picked)}
@@ -370,12 +379,12 @@ export function renderPlan() {
             <div class="pplan__read">${riskNow}<p>${esc(picked.length ? notes[0] : `Pick up to ${most}; ${t.crewSize} recommended`)}</p></div>
             ${warnHtml}
             <small class="plbl">Orders</small>
-            <p class="pplan__orders">${esc(canSend ? (V.plan.mode !== 'live' ? 'Send them' : watchWord) : 'Watch live')} · ${esc(`call me in: ${CALL_IN[callNow].name.toLowerCase()}`)}${callNow === 'every' ? '' : ` · ${esc(ORDERS[ordersNow].name.toLowerCase())} on their own`}</p>
+            <p class="pplan__orders">${esc(`Call me in: ${CALL_IN[callNow].name.toLowerCase()}`)}${callNow === 'every' ? '' : ` · ${esc(ORDERS[ordersNow].name.toLowerCase())} on their own`}</p>
             ${lossHtml}
           </div>
           <div class="pplan__col pplan__col--meet">
-            <small class="plbl">What they'll meet <i>${cov.rows.length}${cov.rows.length && meetAllLow ? ' · all low' : ''}</i></small>
-            <ul class="pmeet">${cov.rows.map((r) => `<li><span>${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</span><em class="jx-risk--${esc(r.effective)}">${esc(r.effective === 'safe' ? 'safe' : riskWord(r.effective))}</em></li>`).join('')}</ul>
+            <small class="plbl">What they'll meet <i>${cov.rows.length + (crises ? 1 : 0)}${cov.rows.length && meetAllLow ? ' · all low' : ''}</i></small>
+            <ul class="pmeet">${crises ? `<li><span>${esc(crises.name)}</span><em class="jx-risk--${esc(crises.level)}">${esc(riskWord(crises.level))}</em></li>` : ''}${cov.rows.map((r) => `<li><span>${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</span><em class="jx-risk--${esc(r.effective)}">${esc(r.effective === 'safe' ? 'safe' : riskWord(r.effective))}</em></li>`).join('')}</ul>
           </div>
         </div>
         <div class="pplan__go">${sendGo}<button class="pplan__setup" data-action="plan-step" data-id="setup">Set it up yourself ›</button></div>
@@ -532,15 +541,27 @@ function heistPlanLine(job) {
 /** The plan's coverage read under a heading that folds it away (owner, 2026-10-29: useful but
  *  not essential, and long on a phone). Folded by default on phones, open on wider screens; the
  *  choice holds for the session. Folded, the heading still flags any gap nobody can cover. */
+/**
+ * The job's own crises as a row of What they'll meet (2026-12-05): its scripted decisions, rolled on its key stats (core/risk.js
+ * assessJob). They can set the plan's level when every encounter is low, so they get a row beside them. null with nobody picked.
+ */
+export function crisesRow(read) {
+  const w = read?.weakest;
+  if (!w) return null;
+  const stat = statLabel(w.stat).toLowerCase();
+  return { name: `The job's crises (${stat})`, level: read.level, who: `${w.op.handle} (${stat} ${w.value}) · needs ${w.need}+`,
+    why: `The job's own crises are rolled on its key stats, by whoever is best at each. The hardest for this crew is ${stat}: ${w.op.handle}'s ${w.value} needs ${w.need} or more on a d20 for a typical one, about ${Math.round(w.chance * 100)}%.` };
+}
+
 /** Whoever is in the van (the plan's wheels; standby is the same seat since 2026-12-04). */
 const wheelsOf = () => state.crew.find((o) => o.id === V.plan.wheels) ?? null;
 
-function renderMeet(cov, owOp, was = null) {
+function renderMeet(cov, owOp, was = null, crises = null) {
   if (V.meetHidden === null) V.meetHidden = !matchMedia(WIDE_QUERY).matches;
   // Its own column (the setup's three columns, 1100px up): no fold. Folding only emptied the column (owner, 2026-12-04).
   if (matchMedia(MEET_COLUMN_QUERY).matches) {
     return `<h2 id="risk-read" class="foldh2"><span class="foldh2__btn">What they'll likely meet</span></h2>
-      <div id="meet-read">${renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: wheelsOf(), was })}</div>`;
+      <div id="meet-read">${renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: wheelsOf(), crises, was })}</div>`;
   }
   const gaps = cov.rows.filter((r) => r.gap).length;
   // Folded, the heading still says how many encounters changed with the last change to the plan.
@@ -548,7 +569,7 @@ function renderMeet(cov, owOp, was = null) {
   const peek = V.meetHidden && (gaps || moved) ? `<span class="foldh2__peek">${[gaps ? `${gaps} ${gaps === 1 ? 'gap' : 'gaps'}` : '', moved ? `${moved} changed` : ''].filter(Boolean).join(' · ')}</span>` : '';
   return `<h2 id="risk-read" class="foldh2"><button class="foldh2__btn" data-action="toggle-meet" aria-expanded="${!V.meetHidden}" aria-controls="meet-read">
         <span>What they'll likely meet</span>${peek}<span class="foldh2__line" aria-hidden="true"></span><span class="foldh2__arrow" aria-hidden="true">▾</span></button></h2>
-      <div id="meet-read" ${V.meetHidden ? 'hidden' : ''}>${V.meetHidden ? '' : renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: wheelsOf(), was })}</div>`;
+      <div id="meet-read" ${V.meetHidden ? 'hidden' : ''}>${V.meetHidden ? '' : renderCoverage(boardUi, cov, { overwatch: owOp, approachName: APPROACHES[V.plan.approach].name, standby: wheelsOf(), crises, was })}</div>`;
 }
 
 /** The setup's three columns (styles.css `.psetup`, min-width 1100px): What they'll likely meet is a column of its own. */
