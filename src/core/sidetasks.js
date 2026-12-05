@@ -24,7 +24,7 @@ import { moveCash, money } from './money.js';
 import { pick, makeRng } from './rng.js';
 import { noteInjury, earn } from './earned.js';
 import { resolveScout, resolveWatch, findCard } from './dossier.js';
-import { sideDayLine, startFacts, capLog } from './advlog.js';
+import { sideDayLine, startFacts, capLog, markDays } from './advlog.js';
 import { statLabel } from '../data/stats.js';
 
 export const SIDE_BOARD_SIZE = 5;
@@ -212,7 +212,7 @@ function resolve(state, { taskId, crewIds, log = [] }) {
     timeline: {
       result: success ? 'completed' : 'setback', steps: [line], outcome: results,
       // The days out, a line a day; the result is the last line (the adventure log, core/advlog.js).
-      ...(log.length ? { days: capLog([...log.map(({ day, text }) => ({ day, text })), { day: task.days, text: line }]) } : {}),
+      ...(log.length ? { days: markDays(capLog([...log, { day: task.days, text: line }]), 'side') } : {}),
       side: { taskId, actor: roll.op.handle, stat: task.stat, value: roll.value, notes: roll.notes, die, need, success },
     },
     blocking: false, read: false,

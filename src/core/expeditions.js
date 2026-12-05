@@ -40,7 +40,7 @@ import { makeItem, itemName } from './gear.js';
 import { typeAt } from './loot.js';
 import { generateRecruit, LEAD_DAYS } from './recruits.js';
 import { INTEL_DAYS, INTEL_BONUS } from './sidetasks.js';
-import { goalLine, startFacts, capLog, jossClose } from './advlog.js';
+import { goalLine, startFacts, capLog, jossClose, asQuiet, markDays } from './advlog.js';
 
 const districtText = (d) => NAMES.districtsInText?.[d] ?? NAMES.districts?.[d] ?? d;
 const names = (ops) => (ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle}` : ops[0]?.handle ?? 'The crew');
@@ -181,9 +181,11 @@ function playDay(state, e, d, crew) {
     return;
   }
   const dead = rng() < 0.6;
+  // A quiet day is a short filler line (owner, 2026-11-26); the full line is still written, so the trip's facts move as before.
+  const before = { met: !!e.facts.met, placed: !!e.facts.placed };
   const l = dead ? ((back && line(state, e, d, crew, `${back}.deadEnd`)) || line(state, e, d, crew, 'deadEnd'))
-    : line(state, e, d, crew, 'quiet.any', { pairOk: true, local: 'quiet' });
-  write(e, { day: d, tone: 'plain', text: l?.text ?? 'Nothing moved.', stat });
+    : asQuiet(line(state, e, d, crew, 'quiet.any', { pairOk: true, local: 'quiet' }), { seed: state.seed, tripId: e.id, day: d, crew, facts: e.facts, before });
+  write(e, { day: d, tone: 'plain', text: l?.text ?? 'Nothing moved.', stat, ...(l?.quiet ? { quiet: true } : {}) });
 }
 
 /** A snag's cost: a light injury when the line says someone got hurt, else a little cash. */
@@ -380,7 +382,7 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false 
   if (text) write(e, { day: d, tone: fight ? (outcome === 'met' ? 'good' : 'warn') : 'warn', text, ...(fight ? { fight: true } : {}) });
   if (crew.length) {
     const l = line(state, e, d, crew, `close.${outcome}`, { joss: false, aside: false, key: ':close' });
-    if (l) write(e, { day: d, tone: outcome === 'met' ? 'good' : outcome === 'partial' ? 'plain' : 'warn', text: `${l.text}${outcome === 'partial' ? '' : jossClose(state.seed, e.id, e.goal, outcome === 'met')}` });
+    if (l) write(e, { day: d, tone: outcome === 'met' ? 'good' : outcome === 'partial' ? 'plain' : 'warn', text: `${l.text}${outcome === 'partial' ? '' : jossClose(state.seed, e.id, e.goal, outcome === 'met')}`, close: outcome });
   }
   const results = [];
   if (outcome === 'met' || outcome === 'partial') {
@@ -423,7 +425,7 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false 
     timeline: {
       result: outcome === 'met' ? 'completed' : outcome === 'partial' ? 'aborted' : 'setback',
       steps: [], outcome: results,
-      days: e.log.map(({ day, text }) => ({ day, text })),
+      days: markDays(e.log, 'trip'),
       expedition: { goal: e.goal, district: e.district, outcome },
     },
     blocking: false, read: false,
