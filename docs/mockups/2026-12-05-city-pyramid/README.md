@@ -75,3 +75,17 @@ panel six ways. `round5.mjs`; shots `r5-phone-*`, `r5-landscape-*`, `r5-desktop-
 | A1 | **The pagoda** (Asian). Six storeys with upturned eaves, a plaque on each, the top edged gold under a gold finial and a full moon; red lanterns lit on ours and a red YOU tag |
 | A2 | **The mountain** (Asian). An ink-wash peak with mist, the divisions as plaques with red seals on a path winding up to a gold sun |
 | A3 | **Temple plaques** (Asian). Black lacquer plaques in gold frames with red seals, gold leaf and cloud scrolls at the top, jade for ours |
+
+## Round 6 (same day): the pagoda, painted
+
+Owner: likes the pagoda's setting and the mountain's feeling of ascent; the pagoda's lines looked like a line drawing.
+`round6.mjs` repaints it the way the portraits are drawn (ART.md: flat planes, hard light from the right, no outlines): each
+roof two planes, shadow left and lit right, with a gilded fascia and upturned tips; red walls lit from the right with warm
+windows; solid gold plaques. Shots `r6-*`; `r6-sheet-phone.png` side by side.
+
+| | Look |
+| --- | --- |
+| G1 | **The pagoda, painted.** Six storeys under a full moon, mist at its feet; ours a jade storey with red lanterns |
+| G2 | **The mountain temple.** The mountain painted in two planes, a small temple at each terrace, and a stair between them: lit with lanterns below us, dim above |
+| G3 | **Into the clouds.** The painted pagoda with a band of cloud between storeys, the Great Houses above them in moonlight: ascent as rising out of the clouds |
+| G4 | **At dusk.** The pagoda as a silhouette against a sunset, its windows lit, the names on paper banners, ours jade |
