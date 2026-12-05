@@ -16,6 +16,7 @@
 // the rifle can't see the target, the drone can).
 
 import { buildShapes } from './hallBuild.js';
+import { placeSite } from './places.js';
 
 const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
@@ -67,25 +68,20 @@ const GENERIC = {
 
 
 
-// The Night Market: through the market gate, down lanes of stalls in the crowd, to the back room of
-// a mahjong parlour. Overwatch on the footbridge over the market.
+// The Night Market: in through a gate, down lanes of stalls in the crowd, to the job's door. Overwatch
+// on the footbridge over the market. A plot (2026-11-24): two ways in, three layouts of stalls, three
+// doors (the mahjong parlour's back room, a tea house, a pawn shop). A lane runs clear through every
+// layout (x 88-118 up the west side, y 138 across, x 236-266 down the east side) so every route fits.
 const NIGHT_MARKET = {
   name: 'a night market',
   // The city's tech dotted round (ui/siteprops.js): decoration only, never cover, never on the route.
   props: [
     { kind: 'holo', x: 18, y: 18, w: 56, h: 16, c: '#ff3d5f' }, { kind: 'drone', x: 96, y: 34, c: '#ff3d5f' },
-    { kind: 'car', x: 132, y: 216, c: '#b48cff' }, { kind: 'car', x: 300, y: 218 },
+    { kind: 'car', x: 132, y: 216, c: '#b48cff' }, { kind: 'car', x: 190, y: 218 },
     { kind: 'billboard', x: 274, y: 44, w: 18, h: 6, c: '#b48cff' }, { kind: 'vending', x: 6, y: 180, c: '#f2d541' },
-    { kind: 'junction', x: 250, y: 190 }, { kind: 'vent', x: 228, y: 196 },
+    { kind: 'junction', x: 160, y: 194 }, { kind: 'vent', x: 228, y: 196 },
   ],
-  aria: 'Site plan of a night market: the gate and the van, lanes of stalls with crowds, a mahjong parlour with a back room, and a footbridge for overwatch',
-  points: { van: [40, 224], perch: [196, 26], target: [318, 72] },
-  paths: {
-    in: [[40, 224], [92, 224], [92, 196]],
-    inside: [[92, 196], [92, 138], [180, 138], [240, 120]],
-    target: [[240, 120], [266, 120], [300, 110], [318, 72]],
-    out: [[318, 72], [300, 110], [266, 120], [240, 120], [180, 138], [92, 138], [92, 196], [92, 224], [40, 224]],
-  },
+  aria: 'Site plan of a night market',
   // How it's lit (ui/siteart.js): paving slabs, and the stalls' neon falling across the lanes and the
   // wet road from the right, in hard-edged planes (signal red, sodium, violet).
   paving: true,
@@ -97,39 +93,148 @@ const NIGHT_MARKET = {
     { points: [[150, 213], [180, 213], [166, 239], [136, 239]], color: '#3de8d8', op: 0.07 },
     { points: [[250, 213], [320, 213], [306, 239], [236, 239]], color: '#f2b544', op: 0.07 },
   ],
-  views: { in: [0, 112, 192, 128], inside: [10, 40, 270, 180], target: [180, 20, 180, 120] },
-  posts: { in: [112, 184], inside: [228, 138], target: [300, 118] },
-  sight: { rifle: [[196, 26], [16, 80], [16, 198], [262, 198], [262, 40]], drone: [[196, 26], [6, 14], [6, 206], [354, 206], [354, 14]] },
+  perch: [196, 26],
+  hub: [180, 138],
+  drone: [[196, 26], [6, 14], [6, 206], [354, 206], [354, 14]],
   shapes: [
     ...ROAD,
-    { t: 'line', cls: 'sp-gatepost', x1: 80, y1: 192, x2: 80, y2: 204 },
-    { t: 'line', cls: 'sp-gatepost', x1: 104, y1: 192, x2: 104, y2: 204 },
-    { t: 'line', cls: 'sp-neon', x1: 78, y1: 190, x2: 106, y2: 190 },
-    { t: 'row', cls: 'sp-stall', x: 22, y: 152, w: 18, h: 12, step: 24, n: 10, skip: [3], tones: STALL_TONES },
-    { t: 'row', cls: 'sp-stall', x: 22, y: 112, w: 18, h: 12, step: 24, n: 10, skip: [3], tones: STALL_TONES, shift: 1 },
-    { t: 'row', cls: 'sp-stall', x: 22, y: 72, w: 18, h: 12, step: 24, n: 9, tones: STALL_TONES, shift: 2 },
-    { t: 'row', cls: 'sp-crowd', x: 30, y: 134, w: 3, h: 3, step: 17, n: 13, skip: [4], tones: ['#5f6878'] },
-    { t: 'row', cls: 'sp-crowd', x: 38, y: 96, w: 3, h: 3, step: 21, n: 10, tones: ['#5f6878'] },
-    { t: 'row', cls: 'sp-crowd', x: 26, y: 176, w: 3, h: 3, step: 19, n: 12, skip: [3, 4], tones: ['#5f6878'] },
     { t: 'rect', cls: 'sp-bridge', x: 140, y: 21, w: 112, h: 10 },
-    { t: 'rect', cls: 'sp-building', x: 268, y: 40, w: 80, h: 110 },
-    { t: 'rect', cls: 'sp-door', x: 265, y: 114, w: 5, h: 12 },
-    { t: 'rect', cls: 'sp-room', x: 296, y: 48, w: 44, h: 46 },
-    { t: 'rect', cls: 'sp-sign', x: 274, y: 140, w: 40, h: 5, fill: '#b48cff' },
-    // Cover for fights (core/fightspots.js, 2026-10-30): a cart and crates by the gate and the back room, a mahjong table inside.
-    { t: 'rect', cls: 'sp-cover', x: 50, y: 196, w: 24, h: 10, fill: CONTAINER_TONES[3] },
-    { t: 'rect', cls: 'sp-cover', x: 22, y: 200, w: 14, h: 10, fill: CONTAINER_TONES[1] },
-    { t: 'rect', cls: 'sp-cover', x: 258, y: 138, w: 12, h: 10, fill: CONTAINER_TONES[2] },
-    { t: 'rect', cls: 'sp-desk', x: 306, y: 122, w: 16, h: 10 },
   ],
-  labels: [
-    { x: 110, y: 206, text: 'MARKET GATE' }, { x: 22, y: 66, text: 'STALLS' },
-    { x: 268, y: 34, text: 'BACK ROOM', hi: true }, { x: 150, y: 16, text: 'FOOTBRIDGE' }, { x: 8, y: 236, text: 'VAN' },
+  labels: [{ x: 150, y: 16, text: 'FOOTBRIDGE' }],
+  approaches: [
+    {
+      id: 'gate', aria: 'the van at the market gate',
+      van: [40, 224], in: [[40, 224], [92, 224], [92, 196]], inside: [[92, 196], [92, 138], [180, 138]],
+      views: { in: [0, 112, 192, 128], inside: [10, 40, 270, 180] },
+      posts: { in: [112, 184], inside: [228, 138] },
+      shapes: [
+        { t: 'line', cls: 'sp-gatepost', x1: 80, y1: 192, x2: 80, y2: 204 },
+        { t: 'line', cls: 'sp-gatepost', x1: 104, y1: 192, x2: 104, y2: 204 },
+        { t: 'line', cls: 'sp-neon', x1: 78, y1: 190, x2: 106, y2: 190 },
+        // A cart and crates by the gate: cover for a fight there (core/fightspots.js).
+        { t: 'rect', cls: 'sp-cover', x: 50, y: 196, w: 24, h: 10, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 22, y: 200, w: 14, h: 10, fill: CONTAINER_TONES[1] },
+      ],
+      labels: [{ x: 110, y: 206, text: 'MARKET GATE' }, { x: 8, y: 236, text: 'VAN' }],
+    },
+    {
+      id: 'side-lane', aria: 'the van at the far end of the road and a side lane in by the noodle bars',
+      van: [316, 224], in: [[316, 224], [250, 224], [250, 198]], inside: [[250, 198], [250, 150], [200, 138], [180, 138]],
+      views: { in: [189, 126, 171, 114], inside: [100, 60, 255, 170] },
+      posts: { in: [270, 186], inside: [214, 144] },
+      shapes: [
+        { t: 'line', cls: 'sp-gatepost', x1: 238, y1: 192, x2: 238, y2: 204 },
+        { t: 'line', cls: 'sp-gatepost', x1: 262, y1: 192, x2: 262, y2: 204 },
+        { t: 'line', cls: 'sp-neon', x1: 236, y1: 190, x2: 264, y2: 190 },
+        // Gas bottles and a noodle trolley at the lane's mouth.
+        { t: 'rect', cls: 'sp-cover', x: 266, y: 198, w: 18, h: 10, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 206, y: 198, w: 14, h: 10, fill: CONTAINER_TONES[0] },
+      ],
+      labels: [{ x: 178, y: 190, text: 'SIDE LANE' }, { x: 292, y: 236, text: 'VAN' }],
+    },
+  ],
+  covers: [
+    {
+      id: 'stalls', aria: 'lanes of stalls in the crowd',
+      shapes: [
+        { t: 'row', cls: 'sp-stall', x: 22, y: 152, w: 18, h: 12, step: 24, n: 9, skip: [3], tones: STALL_TONES },
+        { t: 'row', cls: 'sp-stall', x: 22, y: 112, w: 18, h: 12, step: 24, n: 9, skip: [3], tones: STALL_TONES, shift: 1 },
+        { t: 'row', cls: 'sp-stall', x: 22, y: 72, w: 18, h: 12, step: 24, n: 9, skip: [3], tones: STALL_TONES, shift: 2 },
+        { t: 'row', cls: 'sp-crowd', x: 30, y: 134, w: 3, h: 3, step: 17, n: 13, skip: [4], tones: ['#5f6878'] },
+        { t: 'row', cls: 'sp-crowd', x: 38, y: 96, w: 3, h: 3, step: 21, n: 10, tones: ['#5f6878'] },
+        { t: 'row', cls: 'sp-crowd', x: 26, y: 176, w: 3, h: 3, step: 19, n: 12, skip: [3, 4], tones: ['#5f6878'] },
+        // A hawker's cart and crates between the lanes.
+        { t: 'rect', cls: 'sp-cover', x: 128, y: 166, w: 24, h: 9, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 196, y: 92, w: 14, h: 10, fill: CONTAINER_TONES[2] },
+      ],
+      labels: [{ x: 150, y: 66, text: 'STALLS' }],
+    },
+    {
+      id: 'food-court', aria: 'a food court of plastic tables under strings of lamps',
+      shapes: [
+        { t: 'row', cls: 'sp-stall', x: 22, y: 152, w: 18, h: 12, step: 24, n: 9, skip: [3], tones: STALL_TONES, shift: 3 },
+        { t: 'row', cls: 'sp-stall', x: 22, y: 72, w: 18, h: 12, step: 24, n: 9, skip: [3], tones: STALL_TONES, shift: 1 },
+        // Tables and stools in the open middle: cover for a fight (core/fightspots.js).
+        { t: 'row', cls: 'sp-cover', x: 128, y: 100, w: 20, h: 10, step: 30, n: 3, tones: CONTAINER_TONES, shift: 1 },
+        { t: 'row', cls: 'sp-cover', x: 128, y: 164, w: 20, h: 10, step: 30, n: 2, tones: CONTAINER_TONES, shift: 2 },
+        { t: 'poly', cls: 'sp-laundry', points: [[120, 90], [170, 96], [230, 88]] },
+        { t: 'poly', cls: 'sp-laundry', points: [[120, 182], [170, 188], [230, 180]] },
+        { t: 'row', cls: 'sp-crowd', x: 124, y: 126, w: 3, h: 3, step: 15, n: 8, tones: ['#5f6878'] },
+        { t: 'row', cls: 'sp-crowd', x: 30, y: 134, w: 3, h: 3, step: 19, n: 4, tones: ['#5f6878'] },
+      ],
+      labels: [{ x: 150, y: 66, text: 'FOOD COURT' }],
+    },
+    {
+      id: 'closing', aria: 'stalls closing for the night, shutters half down and carts in the lane',
+      shapes: [
+        { t: 'row', cls: 'sp-stall', x: 22, y: 112, w: 18, h: 12, step: 24, n: 9, skip: [3, 5, 6], tones: ['#3a4150', '#ff3d5f', '#3a4150', '#f2d541'] },
+        { t: 'row', cls: 'sp-stall', x: 22, y: 72, w: 18, h: 12, step: 24, n: 9, skip: [3, 7], tones: ['#3a4150', '#3de8d8', '#3a4150', '#b48cff'], shift: 2 },
+        { t: 'row', cls: 'sp-stall', x: 22, y: 152, w: 18, h: 12, step: 24, n: 5, skip: [3], tones: ['#3a4150', '#f2d541', '#3a4150', '#ff3d5f'] },
+        { t: 'row', cls: 'sp-crowd', x: 40, y: 100, w: 3, h: 3, step: 41, n: 3, tones: ['#5f6878'] },
+        // Carts and trikes left in the lane, stacks of folded awnings.
+        { t: 'rect', cls: 'sp-cover', x: 150, y: 160, w: 26, h: 10, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 190, y: 90, w: 24, h: 9, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 138, y: 100, w: 14, h: 10, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 210, y: 170, w: 16, h: 10, fill: CONTAINER_TONES[0] },
+      ],
+      labels: [{ x: 150, y: 66, text: 'CLOSING UP' }],
+    },
+  ],
+  targets: [
+    {
+      id: 'parlour', aria: 'a mahjong parlour with a back room',
+      point: [318, 72], path: [[180, 138], [240, 120], [266, 120], [300, 110], [318, 72]], view: [180, 20, 180, 120],
+      post: [300, 118],
+      rifle: [[196, 26], [16, 80], [16, 198], [262, 198], [262, 40]],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 268, y: 40, w: 80, h: 110 },
+        { t: 'rect', cls: 'sp-door', x: 265, y: 114, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 296, y: 48, w: 44, h: 46 },
+        { t: 'rect', cls: 'sp-sign', x: 274, y: 140, w: 40, h: 5, fill: '#b48cff' },
+        { t: 'rect', cls: 'sp-cover', x: 258, y: 138, w: 12, h: 10, fill: CONTAINER_TONES[2] },
+        // A mahjong table inside: cover for a fight (core/fightspots.js).
+        { t: 'rect', cls: 'sp-desk', x: 306, y: 122, w: 16, h: 10 },
+      ],
+      labels: [{ x: 268, y: 34, text: 'BACK ROOM', hi: true }],
+    },
+    {
+      id: 'tea-house', aria: 'a tea house at the top of the west lane',
+      point: [70, 52], path: [[180, 138], [103, 138], [103, 78], [103, 52], [70, 52]], view: [0, 20, 210, 140],
+      post: [112, 110],
+      rifle: [[196, 26], [16, 80], [16, 198], [262, 198], [262, 40]],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 30, y: 36, w: 80, h: 32 },
+        { t: 'rect', cls: 'sp-door', x: 97, y: 65, w: 12, h: 5 },
+        { t: 'rect', cls: 'sp-room', x: 38, y: 42, w: 40, h: 20 },
+        { t: 'rect', cls: 'sp-sign', x: 40, y: 70, w: 30, h: 4, fill: '#3de8d8' },
+        { t: 'rect', cls: 'sp-desk', x: 82, y: 44, w: 16, h: 8 },
+      ],
+      labels: [{ x: 78, y: 30, text: 'TEA HOUSE', hi: true }],
+    },
+    {
+      id: 'pawn-shop', aria: 'a pawn shop at the market\'s lower corner',
+      point: [318, 180], path: [[180, 138], [240, 146], [270, 180], [300, 180], [318, 180]], view: [180, 90, 180, 120],
+      post: [276, 198],
+      rifle: [[196, 26], [16, 80], [16, 198], [262, 198], [262, 40]],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 290, y: 158, w: 58, h: 46 },
+        { t: 'rect', cls: 'sp-door', x: 287, y: 174, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 308, y: 164, w: 32, h: 20 },
+        { t: 'rect', cls: 'sp-sign', x: 296, y: 206, w: 34, h: 4, fill: '#f2d541' },
+        { t: 'rect', cls: 'sp-desk', x: 298, y: 190, w: 20, h: 8 },
+      ],
+      labels: [{ x: 290, y: 152, text: 'PAWN SHOP', hi: true }],
+    },
   ],
 };
 
-// Glass Heights: in through the loading bay, across a plaza of planters, into the tower to the
-// server room. Overwatch on the next tower's roof.
+// Glass Heights: the plaza keeps its west and east edges and its middle crosswalk clear.
+// Overwatch on the next tower's roof.
+const HEIGHTS_RIFLE = [[80, 30], [16, 100], [16, 198], [228, 198], [228, 60]];
+const HEIGHTS_TOWER = [
+  { t: 'rect', cls: 'sp-tower', x: 232, y: 20, w: 116, h: 176 },
+  { t: 'row', cls: 'sp-glass', x: 244, y: 24, w: 1, h: 168, step: 14, n: 8, tones: ['#1f3a44'] },
+];
 const HEIGHTS = {
   name: 'a corporate tower',
   // The city's tech dotted round (ui/siteprops.js): decoration only, never cover, never on the route.
@@ -138,7 +243,7 @@ const HEIGHTS = {
     { kind: 'car', x: 190, y: 216, c: '#f2d541' }, { kind: 'car', x: 296, y: 218, c: '#3de8d8' },
     { kind: 'vending', x: 204, y: 200 }, { kind: 'junction', x: 8, y: 200 }, { kind: 'drone', x: 92, y: 40 },
   ],
-  aria: 'Site plan of a corporate tower: the service road and the van, the loading bay, a plaza with planters, the tower with a server room, and the next tower\'s roof for overwatch',
+  aria: 'Site plan of a Glass Heights tower, with overwatch on the next tower\'s roof',
   // How it's drawn (ui/siteart.js): cyan off the tower's glass across a tiled plaza, sodium in the loading bay.
   look: 'heights', light: '#3de8d8',
   texture: [{ kind: 'tiles', x: 16, y: 96, w: 212, h: 102 }],
@@ -146,50 +251,142 @@ const HEIGHTS = {
     { points: [[232, 24], [232, 196], [16, 198], [50, 120]], color: '#3de8d8', op: 0.06 },
     { points: [[110, 198], [176, 198], [190, 212], [100, 212]], color: '#f2b544', op: 0.1 },
   ],
-  points: { van: [52, 224], perch: [80, 30], target: [310, 56] },
-  paths: {
-    in: [[52, 224], [120, 224], [120, 198]],
-    inside: [[120, 198], [140, 160], [210, 150]],
-    target: [[210, 150], [232, 150], [290, 140], [290, 90], [310, 56]],
-    out: [[310, 56], [290, 90], [290, 140], [232, 150], [210, 150], [140, 160], [120, 198], [120, 224], [52, 224]],
-  },
-  views: { in: [0, 112, 192, 128], inside: [0, 60, 270, 180], target: [150, 40, 204, 136] },
-  posts: { in: [100, 188], inside: [180, 130], target: [270, 110] },
-  sight: { rifle: [[80, 30], [16, 100], [16, 198], [228, 198], [228, 60]], drone: [[80, 30], [6, 6], [6, 206], [354, 206], [354, 6]] },
+  perch: [80, 30], hub: [210, 150],
+  drone: [[80, 30], [6, 6], [6, 206], [354, 206], [354, 6]],
   shapes: [
     ...ROAD,
     { t: 'rect', cls: 'sp-plaza', x: 16, y: 96, w: 212, h: 102 },
-    { t: 'row', cls: 'sp-planter', x: 30, y: 110, w: 22, h: 8, step: 40, n: 5, tones: ['#1d2a24'] },
-    { t: 'row', cls: 'sp-planter', x: 30, y: 176, w: 22, h: 8, step: 40, n: 5, skip: [2], tones: ['#1d2a24'] },
-    { t: 'line', cls: 'sp-barrier', x1: 104, y1: 198, x2: 136, y2: 198 },
-    { t: 'rect', cls: 'sp-tower', x: 232, y: 20, w: 116, h: 176 },
-    { t: 'row', cls: 'sp-glass', x: 244, y: 24, w: 1, h: 168, step: 14, n: 8, tones: ['#1f3a44'] },
-    { t: 'rect', cls: 'sp-door', x: 229, y: 144, w: 5, h: 12 },
-    { t: 'rect', cls: 'sp-room', x: 280, y: 30, w: 60, h: 50 },
     { t: 'rect', cls: 'sp-block', x: 20, y: 10, w: 90, h: 50 },
-    // Cover for fights (core/fightspots.js, 2026-10-30): crates in the loading bay, the lobby's front desk, server cabinets and a desk on the server floor.
-    { t: 'rect', cls: 'sp-cover', x: 126, y: 204, w: 24, h: 9, fill: CONTAINER_TONES[0] },
-    { t: 'rect', cls: 'sp-cover', x: 160, y: 199, w: 14, h: 9, fill: CONTAINER_TONES[2] },
-    { t: 'rect', cls: 'sp-desk', x: 240, y: 158, w: 10, h: 26 },
-    { t: 'rect', cls: 'sp-cover', x: 256, y: 154, w: 24, h: 9, fill: CONTAINER_TONES[0] },
-    { t: 'rect', cls: 'sp-desk', x: 278, y: 120, w: 16, h: 8 },
   ],
-  labels: [
-    { x: 140, y: 208, text: 'LOADING BAY' }, { x: 24, y: 92, text: 'PLAZA' },
-    { x: 282, y: 92, text: 'SERVER ROOM', hi: true }, { x: 26, y: 70, text: 'ROOFTOP' }, { x: 8, y: 236, text: 'VAN' },
+  labels: [{ x: 26, y: 70, text: 'ROOFTOP' }],
+  approaches: [
+    {
+      id: 'loading-bay', aria: 'the loading bay',
+      van: [52, 224], in: [[52, 224], [120, 224], [120, 198]], inside: [[120, 198], [140, 160], [210, 150]],
+      views: { in: [0, 112, 192, 128], inside: [0, 60, 270, 180] },
+      posts: { in: [100, 188], inside: [180, 130] },
+      shapes: [
+        { t: 'line', cls: 'sp-barrier', x1: 104, y1: 198, x2: 136, y2: 198 },
+        { t: 'rect', cls: 'sp-cover', x: 126, y: 204, w: 24, h: 9, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 160, y: 199, w: 14, h: 9, fill: CONTAINER_TONES[2] },
+      ],
+      labels: [{ x: 140, y: 208, text: 'LOADING BAY' }, { x: 8, y: 236, text: 'VAN' }],
+    },
+    {
+      id: 'service-road', aria: 'a service road along the edge of the plaza',
+      van: [70, 224], in: [[70, 224], [36, 224], [36, 196]], inside: [[36, 196], [22, 165], [22, 150], [210, 150]],
+      views: { in: [0, 112, 192, 128], inside: [0, 60, 270, 180] },
+      posts: { in: [62, 196], inside: [76, 132] },
+      shapes: [
+        { t: 'rect', cls: 'sp-alley', x: 16, y: 148, w: 26, h: 64 },
+        { t: 'rect', cls: 'sp-cover', x: 48, y: 197, w: 26, h: 10, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-sign', x: 48, y: 192, w: 20, h: 3, fill: '#3de8d8' },
+      ],
+      labels: [{ x: 76, y: 206, text: 'SERVICE ROAD' }, { x: 62, y: 236, text: 'VAN' }],
+    },
+    {
+      id: 'plaza-steps', aria: 'the steps up to the plaza',
+      van: [152, 224], in: [[152, 224], [180, 224], [180, 191]], inside: [[180, 191], [180, 155], [210, 150]],
+      views: { in: [72, 112, 192, 128], inside: [72, 60, 255, 170] },
+      posts: { in: [156, 188], inside: [198, 132] },
+      shapes: [
+        { t: 'row', cls: 'sp-step', x: 172, y: 188, w: 22, h: 2, step: 5, n: 5, axis: 'y' },
+        { t: 'line', cls: 'sp-neon', x1: 194, y1: 187, x2: 194, y2: 207 },
+      ],
+      labels: [{ x: 110, y: 196, text: 'PLAZA STEPS' }, { x: 144, y: 236, text: 'VAN' }],
+    },
+  ],
+  covers: [
+    {
+      id: 'planters', aria: 'a plaza with planters',
+      shapes: [
+        { t: 'row', cls: 'sp-planter', x: 30, y: 110, w: 22, h: 8, step: 40, n: 5, tones: ['#1d2a24'] },
+        { t: 'row', cls: 'sp-planter', x: 30, y: 176, w: 22, h: 8, step: 40, n: 5, skip: [2], tones: ['#1d2a24'] },
+      ],
+      labels: [{ x: 24, y: 92, text: 'PLAZA' }],
+    },
+    {
+      id: 'delivery-pods', aria: 'parked delivery drones and cargo pods',
+      shapes: [
+        { t: 'row', cls: 'sp-cover', x: 50, y: 111, w: 32, h: 16, step: 48, n: 3, tones: ['#293a48', '#283641', '#324450'] },
+        { t: 'row', cls: 'sp-window', x: 54, y: 115, w: 9, h: 3, step: 48, n: 3, tones: ['#3de8d8', '#f2d541'] },
+        { t: 'row', cls: 'sp-cover', x: 62, y: 166, w: 24, h: 16, step: 34, n: 2, tones: CONTAINER_TONES },
+        { t: 'circle', cls: 'sp-drone-pad', cx: 74, cy: 174, r: 6, fill: '#425763' },
+        { t: 'circle', cls: 'sp-drone-pad', cx: 108, cy: 174, r: 6, fill: '#425763' },
+      ],
+      labels: [{ x: 46, y: 103, text: 'DELIVERY PADS' }],
+    },
+    {
+      id: 'security-queue', aria: 'a closed-off security queue',
+      shapes: [
+        { t: 'row', cls: 'sp-cover', x: 58, y: 106, w: 126, h: 4, step: 13, n: 3, axis: 'y', tones: ['#354251', '#414c5b'] },
+        { t: 'rect', cls: 'sp-cover', x: 56, y: 170, w: 37, h: 14, fill: '#34404a' },
+        { t: 'rect', cls: 'sp-sign', x: 61, y: 173, w: 20, h: 4, fill: '#ff3d5f' },
+      ],
+      labels: [{ x: 48, y: 99, text: 'SECURITY QUEUE' }],
+    },
+  ],
+  targets: [
+    {
+      id: 'server-room', aria: 'the tower server room', rifle: HEIGHTS_RIFLE,
+      point: [310, 56], path: [[210, 150], [232, 150], [290, 140], [290, 90], [310, 56]],
+      view: [150, 40, 204, 136], post: [270, 110],
+      shapes: [
+        ...HEIGHTS_TOWER,
+        { t: 'rect', cls: 'sp-door', x: 229, y: 144, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 280, y: 30, w: 60, h: 50 },
+        { t: 'rect', cls: 'sp-desk', x: 240, y: 158, w: 10, h: 26 },
+        { t: 'rect', cls: 'sp-cover', x: 256, y: 154, w: 24, h: 9, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-desk', x: 300, y: 120, w: 16, h: 8 },
+      ],
+      labels: [{ x: 282, y: 92, text: 'SERVER ROOM', hi: true }],
+    },
+    {
+      id: 'clinic-floor', aria: 'a corporate clinic floor', rifle: HEIGHTS_RIFLE,
+      point: [313, 100], path: [[210, 150], [225, 150], [225, 112], [264, 112], [313, 100]],
+      view: [156, 48, 198, 132], post: [282, 132],
+      shapes: [
+        ...HEIGHTS_TOWER,
+        { t: 'rect', cls: 'sp-door', x: 229, y: 106, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 270, y: 74, w: 68, h: 48 },
+        { t: 'row', cls: 'sp-cot', x: 274, y: 80, w: 14, h: 8, step: 19, n: 3 },
+        { t: 'rect', cls: 'sp-desk', x: 250, y: 125, w: 15, h: 24 },
+        { t: 'rect', cls: 'sp-sign', x: 242, y: 91, w: 24, h: 5, fill: '#a8e8f0' },
+      ],
+      labels: [{ x: 270, y: 68, text: 'CLINIC FLOOR', hi: true }],
+    },
+    {
+      id: 'executive-lobby', aria: 'an executive lobby', rifle: HEIGHTS_RIFLE,
+      point: [308, 164], path: [[210, 150], [232, 150], [266, 150], [308, 164]],
+      view: [156, 66, 198, 132], post: [290, 136],
+      shapes: [
+        ...HEIGHTS_TOWER,
+        { t: 'rect', cls: 'sp-door', x: 229, y: 144, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 270, y: 130, w: 68, h: 60 },
+        { t: 'rect', cls: 'sp-desk', x: 250, y: 162, w: 20, h: 8 },
+        { t: 'row', cls: 'sp-cover', x: 280, y: 177, w: 21, h: 6, step: 30, n: 2, tones: ['#343347'] },
+        { t: 'rect', cls: 'sp-sign', x: 276, y: 119, w: 38, h: 5, fill: '#b48cff' },
+      ],
+      labels: [{ x: 274, y: 113, text: 'EXECUTIVE LOBBY', hi: true }],
+    },
   ],
 };
 
 // The Basin: in at the service gate by Lantern Course, along the stable rows, into the vet block.
 // Overwatch on the roof of the Old Stand (the grandstand, WORLD.md; 2026-11-12, after the owner
 // found a floodlight drawn from the side odd in a view from above).
+const BASIN_RIFLE = [[200, 30], [140, 120], [160, 198], [348, 198], [348, 114], [246, 114], [246, 34]];
+const basinFence = (left, right) => [
+  { t: 'poly', cls: 'sp-fence', points: [[8, 198], [left, 198]] },
+  { t: 'poly', cls: 'sp-fence', points: [[right, 198], [352, 198]] },
+];
 const BASIN = {
   name: 'the racecourse stables',
   // The city's tech dotted round (ui/siteprops.js): decoration only, never cover, never on the route.
   props: [
     { kind: 'holo', x: 10, y: 108, w: 44, h: 16, c: '#f2d541' }, { kind: 'drone', x: 30, y: 20, c: '#f2d541' },
     { kind: 'car', x: 60, y: 216 }, { kind: 'car', x: 150, y: 218, c: '#ff3d5f' },
-    { kind: 'vending', x: 336, y: 150, c: '#f2d541' }, { kind: 'junction', x: 188, y: 104 },
+    { kind: 'vending', x: 336, y: 115, c: '#f2d541' }, { kind: 'junction', x: 188, y: 104 },
   ],
   // How it's drawn (ui/siteart.js): race-night cream light, gravel yards, the Old Stand's roof.
   look: 'basin', light: '#f7efc8',
@@ -197,17 +394,9 @@ const BASIN = {
   glow: [
     { points: [[250, 198], [300, 198], [316, 212], [236, 212]], color: '#f2b544', op: 0.07 },
   ],
-  aria: 'Site plan of the racecourse stables: the service gate and the van, the edge of the track, rows of stables, the vet block, and the roof of the Old Stand for overwatch',
-  points: { van: [300, 224], perch: [200, 30], target: [300, 70] },
-  paths: {
-    in: [[300, 224], [250, 224], [250, 198]],
-    inside: [[250, 198], [250, 156], [200, 156], [230, 118]],
-    target: [[230, 118], [250, 96], [300, 70]],
-    out: [[300, 70], [250, 96], [230, 118], [200, 156], [250, 156], [250, 198], [250, 224], [300, 224]],
-  },
-  views: { in: [168, 112, 192, 128], inside: [100, 60, 255, 170], target: [180, 10, 180, 120] },
-  posts: { in: [186, 192], inside: [215, 106], target: [318, 98] },
-  sight: { rifle: [[200, 30], [140, 120], [160, 198], [348, 198], [348, 114], [246, 114], [246, 34]], drone: [[200, 30], [6, 6], [6, 206], [354, 206], [354, 6]] },
+  aria: 'Site plan by the racecourse, with overwatch on the roof of the Old Stand',
+  perch: [200, 30], hub: [230, 118],
+  drone: [[200, 30], [6, 6], [6, 206], [354, 206], [354, 6]],
   shapes: [
     ...ROAD,
     // Lantern Course at its real size (owner, 2026-11-12): only the near bend of a far bigger oval,
@@ -215,28 +404,122 @@ const BASIN = {
     // stops short of the stable rows (owner, 2026-11-06) and the Old Stand.
     { t: 'ellipse', cls: 'sp-track', cx: -50, cy: -70, rx: 240, ry: 250 },
     { t: 'ellipse', cls: 'sp-infield', cx: -50, cy: -70, rx: 224, ry: 234 },
-    { t: 'poly', cls: 'sp-fence', points: [[8, 198], [236, 198]] },
-    { t: 'poly', cls: 'sp-fence', points: [[264, 198], [352, 198]] },
-    { t: 'rect', cls: 'sp-stable', x: 170, y: 128, w: 160, h: 20 },
-    { t: 'rect', cls: 'sp-stable', x: 170, y: 164, w: 160, h: 20 },
-    { t: 'row', cls: 'sp-stall-line', x: 186, y: 128, w: 1, h: 20, step: 16, n: 9, tones: ['#2a303b'] },
-    { t: 'row', cls: 'sp-stall-line', x: 186, y: 164, w: 1, h: 20, step: 16, n: 9, tones: ['#2a303b'] },
-    { t: 'rect', cls: 'sp-building', x: 250, y: 40, w: 90, h: 70 },
-    { t: 'rect', cls: 'sp-door', x: 247, y: 90, w: 5, h: 12 },
-    { t: 'rect', cls: 'sp-room', x: 276, y: 52, w: 52, h: 36 },
-    // The Old Stand's roof, the end of it nearest the stables: overwatch is up here.
     { t: 'rect', cls: 'sp-stand', x: 190, y: 8, w: 54, h: 34 },
-    // Cover for fights (core/fightspots.js, 2026-10-30): a horse trailer and hay at the service gate, a trailer and a feed bin by the vet block, the vet's table inside.
-    { t: 'rect', cls: 'sp-cover', x: 258, y: 204, w: 26, h: 9, fill: CONTAINER_TONES[3] },
-    { t: 'rect', cls: 'sp-cover', x: 300, y: 200, w: 14, h: 10, fill: '#6b5a2e' },
-    { t: 'rect', cls: 'sp-cover', x: 214, y: 84, w: 10, h: 24, fill: CONTAINER_TONES[3] },
-    { t: 'rect', cls: 'sp-cover', x: 228, y: 70, w: 12, h: 10, fill: CONTAINER_TONES[1] },
-    { t: 'rect', cls: 'sp-desk', x: 296, y: 90, w: 16, h: 8 },
   ],
-  labels: [
-    { x: 178, y: 210, text: 'SERVICE GATE' }, { x: 176, y: 124, text: 'STABLES' },
-    { x: 262, y: 34, text: 'VET BLOCK', hi: true }, { x: 192, y: 52, text: 'OLD STAND' }, { x: 16, y: 60, text: 'LANTERN COURSE' },
-    { x: 300, y: 236, text: 'VAN' },
+  labels: [{ x: 192, y: 52, text: 'OLD STAND' }, { x: 16, y: 60, text: 'LANTERN COURSE' }],
+  approaches: [
+    {
+      id: 'service-gate', aria: 'the service gate',
+      van: [300, 224], in: [[300, 224], [250, 224], [250, 198]], inside: [[250, 198], [250, 156], [200, 156], [230, 118]],
+      views: { in: [168, 112, 192, 128], inside: [100, 60, 255, 170] },
+      posts: { in: [186, 192], inside: [215, 106] },
+      shapes: [
+        ...basinFence(236, 264),
+        { t: 'rect', cls: 'sp-cover', x: 258, y: 204, w: 26, h: 9, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 300, y: 200, w: 14, h: 10, fill: '#6b5a2e' },
+      ],
+      labels: [{ x: 178, y: 210, text: 'SERVICE GATE' }, { x: 300, y: 236, text: 'VAN' }],
+    },
+    {
+      id: 'stable-lane', aria: 'the lane behind the stables',
+      van: [316, 224], in: [[316, 224], [344, 224], [344, 198]], inside: [[344, 198], [344, 156], [200, 156], [230, 118]],
+      views: { in: [168, 112, 192, 128], inside: [100, 60, 255, 170] },
+      posts: { in: [342, 138], inside: [282, 152] },
+      shapes: [
+        ...basinFence(334, 352),
+        { t: 'rect', cls: 'sp-cover', x: 314, y: 198, w: 18, h: 10, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-sign', x: 318, y: 199, w: 10, h: 3, fill: '#f2d541' },
+      ],
+      labels: [{ x: 280, y: 193, text: 'STABLE LANE' }, { x: 300, y: 236, text: 'VAN' }],
+    },
+    {
+      id: 'public-stand', aria: 'the public stand entrance',
+      van: [128, 224], in: [[128, 224], [128, 198], [164, 190]], inside: [[164, 190], [164, 156], [200, 156], [230, 118]],
+      views: { in: [48, 112, 192, 128], inside: [76, 60, 255, 170] },
+      posts: { in: [146, 184], inside: [184, 151] },
+      shapes: [
+        ...basinFence(116, 144),
+        { t: 'rect', cls: 'sp-cover', x: 100, y: 187, w: 18, h: 16, fill: '#473d2d' },
+        { t: 'rect', cls: 'sp-sign', x: 102, y: 189, w: 12, h: 3, fill: '#ff9a3d' },
+      ],
+      labels: [{ x: 74, y: 181, text: 'PUBLIC STAND' }, { x: 117, y: 236, text: 'VAN' }],
+    },
+  ],
+  // Both ends of the stable rows and the cross-lane between them stay open in every layout.
+  covers: [
+    {
+      id: 'stable-blocks', aria: 'rows of stables',
+      shapes: [
+        { t: 'rect', cls: 'sp-stable', x: 170, y: 128, w: 30, h: 20 },
+        { t: 'rect', cls: 'sp-stable', x: 232, y: 128, w: 98, h: 20 },
+        { t: 'rect', cls: 'sp-stable', x: 170, y: 164, w: 69, h: 20 },
+        { t: 'rect', cls: 'sp-stable', x: 261, y: 164, w: 69, h: 20 },
+        { t: 'row', cls: 'sp-stall-line', x: 186, y: 128, w: 1, h: 20, step: 16, n: 9, skip: [1, 2], tones: ['#2a303b'] },
+        { t: 'row', cls: 'sp-stall-line', x: 186, y: 164, w: 1, h: 20, step: 16, n: 9, skip: [4], tones: ['#2a303b'] },
+      ],
+      labels: [{ x: 176, y: 124, text: 'STABLES' }],
+    },
+    {
+      id: 'feed-stores', aria: 'feed and tack stores',
+      shapes: [
+        { t: 'rect', cls: 'sp-stable', x: 238, y: 125, w: 90, h: 20 },
+        { t: 'row', cls: 'sp-window', x: 244, y: 140, w: 8, h: 3, step: 16, n: 5, tones: ['#f2b544', '#3a3030'] },
+        { t: 'row', cls: 'sp-cover', x: 173, y: 128, w: 10, h: 18, step: 13, n: 2, tones: ['#6b5a2e', '#4f4834'] },
+        { t: 'row', cls: 'sp-cover', x: 177, y: 166, w: 27, h: 14, step: 34, n: 4, skip: [2], tones: ['#514031', '#46463c'] },
+      ],
+      labels: [{ x: 270, y: 122, text: 'FEED & TACK' }],
+    },
+    {
+      id: 'horse-floats', aria: 'parked horse floats',
+      shapes: [
+        { t: 'row', cls: 'sp-cover', x: 238, y: 129, w: 34, h: 16, step: 48, n: 2, tones: ['#5a5648', '#374b48'] },
+        { t: 'row', cls: 'sp-cover', x: 177, y: 166, w: 45, h: 15, step: 95, n: 2, tones: ['#3f4d49', '#554e45'] },
+        { t: 'row', cls: 'sp-window', x: 239, y: 132, w: 7, h: 3, step: 48, n: 2, tones: ['#f2d541'] },
+        { t: 'rect', cls: 'sp-cover', x: 176, y: 133, w: 15, h: 11, fill: '#5a512d' },
+      ],
+      labels: [{ x: 246, y: 124, text: 'HORSE FLOATS' }],
+    },
+  ],
+  targets: [
+    {
+      id: 'vet-block', aria: 'the vet block', rifle: BASIN_RIFLE,
+      point: [300, 70], path: [[230, 118], [250, 96], [300, 70]], view: [180, 10, 180, 120], post: [318, 98],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 250, y: 40, w: 90, h: 70 },
+        { t: 'rect', cls: 'sp-door', x: 247, y: 90, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 276, y: 52, w: 52, h: 36 },
+        { t: 'rect', cls: 'sp-cover', x: 214, y: 84, w: 10, h: 24, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 228, y: 70, w: 12, h: 10, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-desk', x: 296, y: 90, w: 16, h: 8 },
+      ],
+      labels: [{ x: 262, y: 34, text: 'VET BLOCK', hi: true }],
+    },
+    {
+      id: 'weighing-room', aria: 'the weighing room', rifle: BASIN_RIFLE,
+      point: [279, 53], path: [[230, 118], [230, 96], [252, 96], [279, 53]],
+      view: [180, 12, 180, 120], post: [298, 83],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 252, y: 30, w: 68, h: 76 },
+        { t: 'rect', cls: 'sp-door', x: 249, y: 90, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 260, y: 39, w: 41, h: 33 },
+        { t: 'rect', cls: 'sp-desk', x: 291, y: 90, w: 21, h: 8 },
+        { t: 'rect', cls: 'sp-sign', x: 286, y: 24, w: 25, h: 3, fill: '#f2d541' },
+      ],
+      labels: [{ x: 252, y: 20, text: 'WEIGHING ROOM', hi: true }],
+    },
+    {
+      id: 'betting-office', aria: 'the betting office', rifle: BASIN_RIFLE,
+      point: [320, 81], path: [[230, 118], [275, 118], [275, 94], [320, 81]],
+      view: [180, 30, 180, 120], post: [297, 64],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 270, y: 50, w: 78, h: 60 },
+        { t: 'rect', cls: 'sp-door', x: 269, y: 108, w: 12, h: 5 },
+        { t: 'rect', cls: 'sp-room', x: 302, y: 67, w: 38, h: 28 },
+        { t: 'rect', cls: 'sp-desk', x: 284, y: 99, w: 32, h: 8 },
+        { t: 'row', cls: 'sp-window', x: 278, y: 54, w: 10, h: 3, step: 14, n: 4, tones: ['#ff9a3d', '#f2d541'] },
+      ],
+      labels: [{ x: 270, y: 44, text: 'BETTING OFFICE', hi: true }],
+    },
   ],
 };
 
@@ -455,6 +738,19 @@ const OLD_TOWN = {
       posts: { in: [216, 200], inside: [180, 140] },
       shapes: [],
       labels: [{ x: 252, y: 188, text: 'ALLEY' }, { x: 300, y: 236, text: 'VAN' }],
+    },
+    {
+      id: 'market-back', aria: 'the passage behind a shuttered wet market',
+      van: [108, 224], in: [[108, 224], [106, 208], [106, 188]], inside: [[106, 188], [106, 142], [122, 118], [140, 118]],
+      views: { in: [30, 112, 192, 128], inside: [30, 72, 195, 130] },
+      posts: { in: [128, 184], inside: [148, 154] },
+      shapes: [
+        { t: 'rect', cls: 'sp-alley', x: 94, y: 143, w: 25, h: 69 },
+        { t: 'row', cls: 'sp-stall', x: 54, y: 158, w: 32, h: 12, step: 16, n: 3, axis: 'y', tones: ['#35414a', '#494345'] },
+        { t: 'rect', cls: 'sp-cover', x: 118, y: 195, w: 20, h: 8, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-sign', x: 60, y: 152, w: 22, h: 4, fill: '#f2d541' },
+      ],
+      labels: [{ x: 34, y: 145, text: 'WET MARKET' }, { x: 95, y: 236, text: 'VAN' }],
     },
   ],
   covers: [
@@ -789,7 +1085,7 @@ export const HALLS = {
 };
 
 /** Districts drawn as parts, by key. */
-export const PLOTS = { docks: DOCKS, oldTown: OLD_TOWN };
+export const PLOTS = { docks: DOCKS, oldTown: OLD_TOWN, nightMarket: NIGHT_MARKET, heights: HEIGHTS, basin: BASIN };
 
 /** A choice of parts as a site, the same shape as a plain site. */
 export function assemble(plot, approach, cover, target) {
@@ -823,7 +1119,22 @@ const usual = (plot) => assemble(plot, plot.approaches[0], plot.covers[0], targe
 
 /** Site plans by district key (data/districts.js); `generic` for anywhere without one. A district
  * drawn as parts is here as its first approach, cover and usual target. */
-export const SITES = { generic: GENERIC, docks: usual(DOCKS), oldTown: usual(OLD_TOWN), nightMarket: NIGHT_MARKET, heights: HEIGHTS, basin: BASIN };
+/**
+ * Each district's palette for the map moods (ui/sitemood.js; drafts/PLAN-map-variety.md phase 2): the
+ * night colour the plan is pulled down to in the rain, the district's tint over it, the fog and the
+ * water's shimmer. From the lighting mockup (docs/mockups/2026-11-23-map-lighting.mjs): the Docks cold
+ * teal, Old Town warm amber; the rest in their own lights.
+ */
+export const MOOD_LOOK = {
+  docks: { night: '#06121f', tint: '#2fb8c8', fog: '#9ad7e6', water: '#57e3ff' },
+  oldTown: { night: '#1a0d10', tint: '#f2b544', fog: '#f0c9a0', water: '#f2b544' },
+  nightMarket: { night: '#140a1e', tint: '#ff3d5f', fog: '#d9a6ff', water: '#ff5fae' },
+  heights: { night: '#061420', tint: '#3de8d8', fog: '#a8e8f0', water: '#3de8d8' },
+  basin: { night: '#0f1410', tint: '#f7efc8', fog: '#d8e0c8', water: '#f7efc8' },
+  generic: { night: '#0a1024', tint: '#3de8d8', fog: '#a6b8d8', water: '#57e3ff' },
+};
+
+export const SITES = { generic: GENERIC, docks: usual(DOCKS), oldTown: usual(OLD_TOWN), nightMarket: usual(NIGHT_MARKET), heights: usual(HEIGHTS), basin: usual(BASIN) };
 
 /** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. */
 export const allSites = () => Object.entries(SITES).flatMap(([key, base]) => {
@@ -840,7 +1151,7 @@ const hash = (str) => { let h = 2166136261; for (const ch of String(str)) h = Ma
  * and two offers of the same work can differ. Nothing is stored: the id is the seed. Anywhere else,
  * the district's site or the generic one.
  */
-export function pickSite(district, jobId = '', templateId = null, build = null) {
+export function pickSite(district, jobId = '', templateId = null, build = null, placeKind = null) {
   if (String(templateId).startsWith('raid:')) { // a raid is fought in the hall itself, with what's built there (data/hallBuild.js)
     const hall = HALLS[String(templateId).slice(5)] ?? HALL;
     if (!build?.length) return hall;
@@ -849,6 +1160,7 @@ export function pickSite(district, jobId = '', templateId = null, build = null) 
     const parts = build.filter((b) => b.piece === 'part').flatMap((b) => hall.parts?.find((x) => x.id === b.id)?.shapes ?? []);
     return { ...hall, ...(way && hall.ways?.[way.id]), shapes: [...hall.shapes, ...parts, ...buildShapes(build)] };
   }
+  if (placeKind != null) return placeSite(placeKind, jobId, district);
   const plot = PLOTS[district];
   if (!plot) return SITES[district] ?? SITES.generic;
   const pick = (list, salt) => list[hash(`${jobId}:${salt}`) % list.length];

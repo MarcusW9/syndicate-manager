@@ -17,7 +17,7 @@
 import { nextRng } from './random.js';
 import { direct } from './director.js';
 import { stageSpots, stageNeed, layoutFight, enemyUnit } from './fightmap.js';
-import { pickSite } from '../data/sites.js';
+import { runPlace, runSite } from './multimap.js';
 import { BATTLE } from '../data/battle.js';
 import { setInjury, worsenInjury, effectiveStat } from './crew.js';
 import { XP } from './development.js';
@@ -97,12 +97,13 @@ const names = (b, ids) => nameList(ids.map((id) => b.runners.find((r) => r.id ==
 
 /**
  * Where the fight is staged on the site map (core/fightmap.js stageSpots; the live battle view): the job's site, as
- * engine 1 picks it (data/sites.js pickSite from the job's id), where the district stands its fights on the map. Staging
+ * engine 1 picks it (multimap.js runSite), where the district stands its fights on the map. Staging
  * only: no rule reads it. null where the district has no fight spots. Also used by the save migration (v63).
  */
-export function fightStage(district, am, zone, crew) {
-  if (!BATTLE.spotsIn.includes(district)) return null;
-  return stageSpots(pickSite(district, am.jobId, am.templateId, null), zone, stageNeed(crew));
+export function fightStage(district, am, zone, crew, tpl = { district }) {
+  const p = runPlace(am, tpl);
+  if (!p.kind && !BATTLE.spotsIn.includes(p.district)) return null;
+  return stageSpots(runSite(am, tpl), zone, stageNeed(crew));
 }
 
 /**
@@ -133,7 +134,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   if (ambush) { b.ambush = true; Fight.startClose(b); if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
   b.auto = false;
   b.startLines = [];
-  b.spots = fightStage(tpl.district, am, zone, able.length);
+  b.spots = fightStage(tpl.district, am, zone, able.length, tpl);
   am.battle = b;
   am.fought = true;
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;

@@ -390,7 +390,7 @@ places, a run of drops, someone to track down. Add a `maps` block after `brief`:
     start: 'first',              // the stop the job starts at
     heading: 'Making the drops', // optional: the watch's heading between maps (default "On the move")
     stops: {
-      first: { district: 'docks', time: '10:15', place: 'a fish market\'s cold room', crisis: 'cold_room',
+      first: { district: 'docks', time: '10:15', place: { kind: 'warehouse', label: 'a fish market\'s cold room' }, crisis: 'cold_room',
         next: ['second'], arrive: 'The line the crew arrives on (one or two sentences).' },
       second: { district: 'nightMarket', time: '14:40', place: 'a tailor\'s back door', crisis: 'back_door',
         next: ['finale'], arrive: '...' },
@@ -403,6 +403,10 @@ places, a run of drops, someone to track down. Add a `maps` block after `brief`:
   `stop: true` and with no `after` or `order` (it plays at its stop), and an abort as always. These
   stop crises come on top of the job's six; the six play at the finale, in the job's own
   district, as usual.
+- To draw a generated place, write `place: { kind: 'lockup', label: 'a rented lock-up' }`.
+  Kinds: `lockup`, `parlour`, `stairwell`, `alley`, `shop`, `warehouse`. The optional `label`
+  is the travel card's place text. A plain string (or no `place`) keeps the district map;
+  the finale still uses the job's own map.
 - The route: one `next` per stop makes it the same every time. Several `next` (e.g.
   ['lockup', 'backroom']) pick one of them, so the job plays differently each time. The last
   stop leads to 'finale'. At most 3 stops on any route before the finale.
