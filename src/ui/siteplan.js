@@ -81,6 +81,44 @@ export function shapeSvg(s, light = SITE_LIGHT, look = null) {
   return '';
 }
 
+/** About how wide a map label is drawn (styles.css .sp-label: 7.4px display caps, 0.13em spacing). */
+export const labelWidth = (text) => String(text).length * 5.6;
+/** A label's box, [x, y, w, h] (text starts at x, sits on y). */
+export const labelBox = (l) => [l.x, l.y - 6.5, labelWidth(l.text), 8.5];
+
+/**
+ * Map labels moved clear of the numbered stops and the perch, and kept on the map (owner, 2026-12-05:
+ * a label "shouldn't sit on" a stop). Each label tries its own place, then along its line, then down,
+ * then up, and takes the first that touches no stop and no label already placed. Picture only.
+ * marks: [x, y, r] circles to keep clear of.
+ */
+export function placeLabels(labels, marks, H = 240) {
+  const hits = ([x, y, w, h], [cx, cy, r]) => {
+    const dx = Math.max(x - cx, 0, cx - (x + w)); const dy = Math.max(y - cy, 0, cy - (y + h));
+    return dx * dx + dy * dy < (r + 1.5) ** 2;
+  };
+  const over = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  const clampX = (x, text) => Math.max(3, Math.min(W - 3 - labelWidth(text), x));
+  const clampY = (y) => Math.max(8, Math.min(H - 2, y));
+  const placed = [];
+  return labels.map((l) => {
+    const w = labelWidth(l.text);
+    const side = w / 2 + 10;
+    // along its own line first, then down: a room's name sits at its top, so this keeps it in its room
+    const tries = [[0, 0], [side, 0], [0, 10], [-side, 0], [side, 10], [0, 18], [-side, 10], [0, -10], [side, -10], [-side, -10], [0, -18]];
+    let best = null;
+    for (const [dx, dy] of tries) {
+      const c = { ...l, x: clampX(l.x + dx, l.text), y: clampY(l.y + dy) };
+      const b = labelBox(c);
+      if (marks.some((m) => hits(b, m)) || placed.some((p) => over(b, p))) continue;
+      best = c; break;
+    }
+    best ??= { ...l, x: clampX(l.x, l.text), y: clampY(l.y) };
+    placed.push(labelBox(best));
+    return best;
+  });
+}
+
 /**
  * The plan's markup for a site. kit: the overwatch kit (its sight is drawn) or null. mood: 'plain',
  * 'night' or 'rain' (ui/sitemood.js; the watch picks it from the place's key), with district for its
@@ -115,7 +153,7 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
       return `<g class="sp-stop${last ? ' sp-stop--target' : ''}"><circle cx="${x}" cy="${y}" r="${last ? 6.5 : 5.5}"/><text x="${x}" y="${y + 2.3}">${i + 1}</text></g>`;
     }).join('')}</g>
     <circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}
-    ${site.labels.map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
+    ${placeLabels(site.labels, clean ? [] : [...stops.map(([x, y], i) => [x, y, i === stops.length - 1 ? 6.5 : 5.5]), [P.perch[0], P.perch[1], 4]], H).map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
     <circle class="sp-alarm" cx="0" cy="0" r="6"/>
     <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath></defs>
     <g class="sp-fx"></g><g class="sp-cmd"></g><g class="sp-tokens"></g>
