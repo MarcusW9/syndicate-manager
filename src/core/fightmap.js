@@ -134,6 +134,7 @@ export function layoutFight(b, spots = b?.spots) {
   if (!spots) return null;
   const units = {};
   const taken = { crew: new Set(), guards: new Set() };
+  const overflow = { crew: 0, guards: 0 };
   const points = { van: spots.van, perch: spots.perch, target: spots.target, entrances: spots.entrances, anchors: spots.anchors };
   // A unit's spot: the list's spots with this cover, starting from its own first choice; else open ground with a mark.
   const place = (sideName, cover, pref) => {
@@ -147,15 +148,15 @@ export function layoutFight(b, spots = b?.spots) {
     let i = tryCover(cover);
     let mark = null;
     if (i == null && cover !== 'open') { i = tryCover('open'); mark = cover; }
-    if (i == null) {
+    if (i == null && cover !== 'open') {
       // More people than the site has spots: anyone free, by cover (the mark keeps the rules' cover on screen).
       for (const c of ORDER) { i = tryCover(c); if (i != null) break; }
-      if (i != null && list[i].cover !== cover) mark = cover === 'open' ? null : cover;
+      if (i != null && list[i].cover !== cover) mark = cover;
     }
     if (i == null) {
       // Still none: a fan round the side's anchor, in the open, marked with the rules' cover.
       const a = spots.anchors[sideName === 'crew' ? 'crew' : 'guards'];
-      const k = taken[sideName].size;
+      const k = taken[sideName].size + overflow[sideName]++;
       return { at: [a[0] + ((k % 5) - 2) * 14, a[1] + Math.floor(k / 5) * 14], spot: null, side: sideName, cover, mark: cover === 'open' ? null : cover, derived: false };
     }
     taken[sideName].add(i);

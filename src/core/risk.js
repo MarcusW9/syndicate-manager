@@ -44,7 +44,8 @@ export function assessJob(template, crew, approach, { watched = 0, intel = null,
     const atWheel = stat === 'piloting' && wheels ? crewRoll([wheels], stat, { approach, watched, intel }) : null;
     const best = atWheel && atWheel.value >= team.value ? atWheel : team;
     const chance = successChance(best.value, target);
-    if (chance < worst) weakest = { stat, op: best.op, value: best.value, chance };
+    // need: the d20 a typical crisis roll on this stat needs (2026-12-05: shown as the crises' row in What they'll meet).
+    if (chance < worst) weakest = { stat, op: best.op, value: best.value, chance, need: Math.max(2, Math.min(20, Math.ceil(10 + target - best.value))) };
     worst = Math.min(worst, chance);
     if (chance < 0.5) {
       reasons.push(`Weak on ${statLabel(stat).toLowerCase()}: best is ${best.op.handle} (${best.value}${best.notes.length ? ', ' + best.notes.join(', ') : ''})`);

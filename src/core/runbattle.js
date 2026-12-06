@@ -10,7 +10,7 @@ import { XP } from './development.js';
 import { noteInjury } from './earned.js';
 import { ALERT_MAX } from './incidents.js';
 import { buildBattle, playRound, planIntents, partingShots, injuryFromHp, runnerOf, foeWord, BATTLE } from './battle.js';
-import { spotsForJob } from './fightspots.js';
+import { spotsForRun } from './fightspots.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
 import { startFight, fightTypeOf, runFight, pullBackFight, resolveFightDecision } from './runfight.js';
@@ -34,7 +34,7 @@ export function startBattle(state, am, tpl, inc, id, zone, diff, able, { ambush 
   const b = buildBattle({ ambush,
     incident: id, zone, diff, threat: am.threat ?? tpl.threat, guards: inc.guards, crew: able, approach: am.approach,
     overwatchOp: overwatchOp(state, am), ow: am.overwatch, wheels: driver(state, am),
-    spots: spotsForJob(tpl.district, am.jobId, am.templateId, zone, able.length),
+    spots: spotsForRun(am, tpl, zone, able.length),
   });
   am.battle = b;
   am.fought = true;

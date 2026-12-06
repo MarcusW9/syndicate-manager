@@ -292,14 +292,6 @@ function intakeBlock(state, view) {
   return `<h2>${esc(INTAKE_TEXT.head)}</h2><p class="small muted">${esc(INTAKE_TEXT.intro)}</p><ul class="list list--plain tongs__list">${view.intake.map((n) => intakeRow(state, n)).join('')}</ul>`;
 }
 
-/** The top of a name's page, shared by the City profile and the Leads page: who they are, who they are with, what the street says. */
-function nameHead(state, card, r) {
-  const slate = bookLine(state, card.runnerId ?? card.id);
-  const from = originLine(card); // the intake (2026-12-06): where a new name comes from
-  return `<div class="namehead">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${esc(r.name)}</h1>${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}
-    <p class="small">${esc([r.role, card.age, FAME_LINE[r.fame], r.tong ? `with ${r.tong}` : r.from ? `lately of ${r.from}` : 'between tongs'].join(' · '))}. ${esc(fill(RATING_WORDS[r.word] ?? '', { role: r.role, home: inText(r.home) }).replace(/^./, (c) => c.toUpperCase()))}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>`;
-}
-
 /** A stat tile like our own crew's page (`.stats`); an unknown one is a dashed `?` until a scouting trip shows it. */
 const statTile = (k, v) => `<div${v == null ? ' class="stat--unknown"' : ''}><dt class="iconword">${statGlyph(k)}${esc(statLabel(k))}</dt><dd>${v == null ? '?' : v}</dd></div>`;
 /** A little bar for a scouting trip under way: "Day 1 of 2", filled as the days pass. */
@@ -335,11 +327,6 @@ function knowParts(r, tile = statTile) {
     <h2>Gear</h2><div class="nameslots">${['Armour', 'Implant 1', 'Implant 2'].map(unknownSlot).join('')}</div><p class="small muted">Skills and gear show once they are ours.</p>`;
   return { stats, traits, potential, note, slate, unsettled, level: `<p class="small muted">${esc(SCOUT_LEVEL_TEXT[r.level])}</p>`, old, gear };
 }
-function nameKnow(r) {
-  const k = knowParts(r);
-  return `<div class="nameknow"><h2>What we know</h2>${k.stats}${k.traits}${k.potential}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}${k.gear}</div>`;
-}
-
 const goneCard = (back) => `<section class="panel tongs"><button class="linkbtn" data-action="back">‹ ${esc(back)}</button><h1 class="cityhead">Gone</h1><p class="small muted">${esc(SIGN_REASON.gone)}</p></section>`;
 
 /**
@@ -351,27 +338,36 @@ function nameProfile(state, slugId, back) {
   if (!card) return goneCard(back);
   const r = readFor(state, card);
   const k = knowParts(r, meterTile);
+  return namePanel(state, card, r, k, back) + knowPanel(r, k, `<button class="jx-foot" data-action="lead-name" data-id="${esc(card.id)}">View in Leads ›<span>Price, scouting and Sign</span></button>`);
+}
+
+/**
+ * A name's own panel, shared by City's profile and Crew › Leads (2026-12-04/05): their tong's seal colour (owner's pick F: a wash,
+ * a lit portrait outline, a seal badge and a bar by the name, headings), the street's word, the slate link, four readouts, and
+ * what the read says (development and its notes).
+ */
+function namePanel(state, card, r, k, back) {
   const where = r.tong ? `with ${r.tong}` : r.from ? `lately of ${r.from}` : 'between tongs';
   const slate = bookLine(state, card.runnerId ?? card.id);
   const word = fill(RATING_WORDS[r.word] ?? '', { role: r.role, home: inText(r.home) }).replace(/^./, (c) => c.toUpperCase());
   const cap = (t) => esc(String(t ?? '?').replace(/^./, (c) => c.toUpperCase()));
-  // Their tong's seal colour runs through the name's panel (owner's pick F: A's panel, B's file); a name between tongs is grey.
   const house = rivalView(state).tiers.flatMap((g) => g.tongs).find((t) => t.name === (r.tong ?? r.from));
   const colour = house ? SEAL_COLOUR[house.style] ?? '#8a93a6' : '#8a93a6';
   const badge = house ? `<span class="cx-name__seal" aria-hidden="true">${esc(sealLetters(house.name))}</span>` : '';
+  const from = originLine(card); // the intake (2026-12-06): where a new name comes from
   return `<section class="jx-panel tongs namepage cx-name" style="--t:${colour}" aria-label="${esc(r.name)}">
     ${panelHead(back, `<span aria-hidden="true">Name // </span><b>${esc(where)}</b>`)}
     <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
-      <p class="small">${esc(word)}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>
+      ${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}<p class="small">${esc(word)}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>
     <div class="cx-reads">${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
     <div class="cx-file__body">${r.potential ? k.potential : '<h2>Development</h2><p class="small muted">Not seen yet.</p>'}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}</div>
-  </section>
-  <section class="jx-panel tongs cx-file cx-know" aria-label="What we know">
-    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">File // </span>What we know', r.stats ? 'Scouted' : 'Street word only')}
-    <div class="cx-file__body nameknow">${k.stats}${k.traits}${k.gear}</div>
-    <button class="jx-foot" data-action="lead-name" data-id="${esc(card.id)}">View in Leads ›<span>Price, scouting and Sign</span></button>
   </section>`;
 }
+/** What we know, as a file panel (stats as a spectrum with meters, traits, skills and gear); `foot` closes it. */
+const knowPanel = (r, k, foot = '') => `<section class="jx-panel tongs cx-file cx-know" aria-label="What we know">
+    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">File // </span>What we know', r.stats ? 'Scouted' : 'Street word only')}
+    <div class="cx-file__body nameknow">${k.stats}${k.traits}${k.gear}</div>${foot}
+  </section>`;
 
 /**
  * Crew › Leads: recruiting a name, free or in another tong: what we know, what it would take, who could go and
@@ -384,25 +380,26 @@ export function renderLeadName(state, slugId, back = 'Leads') {
   const a = approachFor(state, card.id);
   const out = (state.sideOut ?? []).some((x) => x.scout === card.id);
   const premium = a.premium > 0 ? 'A bit more than their worth, to be convinced.' : "They'd come for the going rate.";
-  const wageLine = a.reason === 'head' ? '' : `<dl class="tongfacts">
-      <div><dt>They want</dt><dd>${r.level === 'sharper' || r.level === 'full' ? money(a.wage) : `about ${money(a.shown)}`} a week. ${esc(premium)}</dd></div>
-      <div><dt>Signing fee</dt><dd>${money(a.fee)}</dd></div>
-      ${a.buyout ? `<div><dt>Buyout to ${esc(r.tong)}</dt><dd>${money(a.buyout)}</dd></div>` : ''}
-      <div><dt>All in, today</dt><dd>${money(a.total)}</dd></div></dl>`;
+  const wageLine = a.reason === 'head' ? '' : `<div class="cx-reads cx-deal__reads">
+      ${readout('They want', `${r.level === 'sharper' || r.level === 'full' ? money(a.wage) : `about ${money(a.shown)}`} a week`)}
+      ${readout('Signing fee', money(a.fee))}
+      ${a.buyout ? readout(`Buyout to ${r.tong}`, money(a.buyout)) : ''}
+      ${readout('All in, today', `<b class="cx-deal__total">${money(a.total)}</b>`)}</div>`;
   const free = state.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead' && availability(state, o).ok);
   const scout = a.reason === 'head' ? '' : r.level === 'full' ? '<p class="small muted">We have the full picture.</p>'
     : out ? scoutBar(state, card.id)
     : free.length ? `<h2>Send someone to watch them (two days)</h2><div class="namebtns">${free.map((o) => `<button class="btn" data-action="scout-send" data-id="${esc(`${r.id}|${o.id}`)}">${esc(o.handle)}</button>`).join('')}</div>`
     : '<p class="small muted">Nobody is free to go and watch them.</p>';
-  return `<section class="panel tongs namepage">
-    <button class="linkbtn" data-action="back">‹ ${esc(back)}</button>
-    ${nameHead(state, card, r)}
-    ${nameKnow(r)}
-    <h2>What it would take</h2>
+  // In City's instrument look (2026-12-05, owner: "do the Leads page in the same style"): the name's panel and What we know as on
+  // City's profile, with a Deal panel between them (on wide screens, under the name): the price as readouts, Sign, and scouting.
+  const k = knowParts(r, meterTile);
+  const sign = a.ok ? `<button class="btn btn--primary signbtn" data-action="sign-name" data-id="${esc(r.id)}">Sign ${esc(r.name)} · ${money(a.total)}</button>` : `<p class="small cx-deal__no">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`;
+  const deal = `<section class="jx-panel tongs cx-file cx-deal" aria-label="What it would take">
+    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Deal // </span>What it would take', a.ok ? 'Can sign today' : 'Not today', a.ok ? 'var(--dsp-teal)' : '#e2a23f')}
     ${wageLine}
-    ${a.ok ? `<button class="btn btn--primary signbtn" data-action="sign-name" data-id="${esc(r.id)}">Sign ${esc(r.name)} · ${money(a.total)}</button>` : `<p class="small">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`}
-    ${scout}
+    <div class="cx-file__body">${a.reason === 'head' ? '' : `<p class="small muted">${esc(premium)}</p>`}${sign}${scout}</div>
   </section>`;
+  return `<div class="jx cx cx-page cx-lead">${namePanel(state, card, r, k, back)}${deal}${knowPanel(r, k)}</div>`;
 }
 
 /**

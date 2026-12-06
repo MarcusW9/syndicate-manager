@@ -21,7 +21,7 @@ import { autoStep, needsPlayer, dayDone, beatsByDay } from './autorun.js';
 export { dayDone };
 import { QUIET_LINES } from '../data/away.js';
 import { jobDayLine, startFacts, capLog } from './advlog.js';
-import { mapsOf, MULTI_MAP } from './multimap.js';
+import { mapsOf, stopOf, runSite, MULTI_MAP } from './multimap.js';
 
 const crewOf = (s, am) => [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id])].filter(Boolean).map((id) => s.crew.find((o) => o.id === id)).filter(Boolean);
 const names = (ops) => (ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle}` : ops[0]?.handle ?? 'The crew');
@@ -64,7 +64,7 @@ function callMessage(s, am) {
   const tpl = templateById(am.templateId);
   const step = am.queue?.[am.step];
   if (am.watch && step?.type === 'stop') { // a watched long job reaching a stop, or the job itself (2026-11-24)
-    const place = step.id === 'finale' ? null : mapsOf(tpl, am)?.stops?.[step.id]?.place;
+    const place = step.id === 'finale' ? null : stopOf(tpl, step.id, am).place; // stopOf: a generated place's label, not the { kind, label } object
     return {
       id: `callin-${am.jobId}-${s.day}-${am.step}`, type: 'job', kind: 'callin', day: s.day,
       subject: `${am.variant?.title ?? tpl.name}: day ${am.away?.day ?? 1}`,
@@ -209,6 +209,7 @@ export function crewsOut(s) {
       lines: today?.lines ?? [], waiting: !!j.waiting,
       log: am.advlog?.log ?? [], // the days out so far (core/advlog.js), for the card's full log on tap
       // Where they are on the job's site, for the card's mini map (ui/minimap.js).
+      site: runSite(am, tpl), // the map they are on now: a multi-map job's stop has its own (multimap.js runSite)
       templateId: am.templateId, zone: am.zone ?? 'start', inside: am.crewIds.length, overwatch: !!am.overwatch, wheels: !!am.wheels,
     };
   });

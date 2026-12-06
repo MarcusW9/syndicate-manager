@@ -24,7 +24,7 @@ export function jobRow(c) {
     district: c.district, waiting: c.waiting, log: c.log, lines: c.lines,
     status: `${c.phase} · ${{ call: 'calling you', hurt: 'someone hurt', low: 'lying low', on: 'on track' }[c.status]}`,
     action: c.waiting ? { label: 'Take call', action: 'take-call', id: c.jobId } : null,
-    map: crewOutMap({ site: siteFor(c.district, c.jobId, c.templateId), zone: c.zone, crew: c.inside, overwatch: c.overwatch, wheels: c.wheels, calling: c.waiting, esc }),
+    map: crewOutMap({ site: c.site ?? siteFor(c.district, c.jobId, c.templateId), zone: c.zone, crew: c.inside, overwatch: c.overwatch, wheels: c.wheels, calling: c.waiting, esc }),
   };
 }
 

@@ -190,16 +190,17 @@ test('a job\'s own target is always its place; every other job in the district g
   }
 });
 
-test('the place for a job is picked from its id: the same job always looks the same, different jobs differ, anywhere else is as it was', () => {
-  const seen = { approach: new Set(), cover: new Set() };
-  for (let n = 1; n <= 90; n++) {
-    const site = pickSite('docks', `job-${n}`, 'protection');
-    assert.equal(JSON.stringify(pickSite('docks', `job-${n}`, 'protection')), JSON.stringify(site), 'stable');
-    seen.approach.add(site.parts.approach);
-    seen.cover.add(site.parts.cover);
+test('job ids give stable places and the new map parts all come up', () => {
+  for (const district of ['docks', 'oldTown', 'heights', 'basin']) {
+    const seen = { approach: new Set(), cover: new Set(), target: new Set() };
+    for (let n = 1; n <= 90; n++) {
+      const site = pickSite(district, `job-${n}`);
+      assert.deepEqual(pickSite(district, `job-${n}`), site, 'stable');
+      for (const part of Object.keys(seen)) seen[part].add(site.parts[part]);
+    }
+    assert.equal(seen.approach.size, PLOTS[district].approaches.length, `${district}: every way in comes up`);
+    assert.equal(seen.cover.size, PLOTS[district].covers.length, `${district}: every cover comes up`);
+    assert.equal(seen.target.size, targetsFor(PLOTS[district], null).length, `${district}: every usual target comes up`);
   }
-  assert.equal(seen.approach.size, PLOTS.docks.approaches.length, 'every way in comes up');
-  assert.equal(seen.cover.size, PLOTS.docks.covers.length, 'every cover comes up');
   assert.equal(pickSite('nowhere', 'job-3'), SITES.generic);
-  assert.equal(pickSite('basin', 'job-3', 'favourite'), SITES.basin, 'a district not yet in parts always gets its own site');
 });

@@ -16,6 +16,9 @@ test('assessJob names its weakest key stat, the one with the lowest chance', () 
     assert.equal(Math.round(w.chance * 1000), Math.round(successChance(w.value, rollTarget(m)) * 1000), m.id);
     // A mid or worse skills read always has a weakest stat under the low-risk line.
     if (read.level !== 'low') assert.ok(w.chance < 0.75 + 1e-9, m.id);
+    // The d20 the crises' row shows (2026-12-05): the smallest roll that reaches the target, kept on the die.
+    assert.ok(w.need >= 2 && w.need <= 20, m.id);
+    if (w.need > 2 && w.need < 20) assert.ok(w.need + w.value >= 10 + rollTarget(m) && w.need - 1 + w.value < 10 + rollTarget(m), m.id);
   }
 });
 

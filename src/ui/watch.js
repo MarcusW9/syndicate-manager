@@ -13,11 +13,12 @@
 // 2026-10-28). Its own smooth scrolling never counts as you scrolling away (2026-11-03: it
 // sometimes stopped following when a new moment arrived mid-scroll).
 
-import { runPlace, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
+import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
 import { feedItems } from '../core/feed.js';
+import { moodFor } from './sitemood.js';
 import { needsPlayer } from '../core/autorun.js';
 import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
-import { sitePlanSvg, bindSitePlan, siteFor } from './siteplan.js';
+import { sitePlanSvg, bindSitePlan } from './siteplan.js';
 import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
 import { currentStep } from '../core/mission.js';
@@ -40,6 +41,7 @@ const SPEEDS = [['0.5×', 2], ['1×', 1], ['2×', 0.5], ['4×', 0.25]]; // label
 // pass quickly, failures and saves linger, call-ins wait for you.
 const PACE = { phase: 1000, beat: 2000, note: 1300, card: 1300, result: 1000, bad: 700 };
 
+let lastKey = null; // the key of the watch before this one, so a new stop of the same job can fade in (mountWatch)
 let live = null; // { key, el, plan, shown, timer, chain, onAuto, ui, callKey, unseen }
 let paused = false;
 let speed = 1;
@@ -53,7 +55,7 @@ export function renderWatch(ui, state, end = '') {
   return `
     <div class="watch ${done ? 'is-done' : ''}" data-mission="${ui.esc(am.jobId)}">
       <div class="watch__live">
-        <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am) })}
+        <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am), ...placeMood(am) })}
           <span class="watch__phase" aria-live="polite"></span>
           <span class="watch__caption" aria-live="polite" hidden></span>
           <span class="watch__alert" role="img"></span>
@@ -81,7 +83,9 @@ export function renderWatch(ui, state, end = '') {
 /** Is this page already showing this job's watch? Then app.js syncs instead of re-rendering. */
 // A multi-map job (core/multimap.js) changes map at each stop: the stop is part of the key, so a new stop mounts the watch afresh on its map.
 const watchKey = (am) => `${am.jobId}|${am.maps?.at ?? ''}`;
-const placeSite = (am) => { const p = runPlace(am, templateById(am.templateId)); return siteFor(p.district, p.key, am.templateId, am.build); };
+/** The map's lighting mood (ui/sitemood.js): from the place's key, so a job (or a stop) always looks the same. Picture only. */
+const placeMood = (am) => { const p = runPlace(am, templateById(am.templateId)); return { mood: moodFor(p.key), district: p.district }; };
+const placeSite = (am) => runSite(am, templateById(am.templateId));
 export const isWatching = (root, am) => !!live && !am.done && live.key === watchKey(am) && root.contains(live.el);
 
 /**
@@ -94,10 +98,33 @@ export function justFinished(am) {
 
 /** Stop the clock (the job ended, or the page changed). */
 export function stopWatch() {
+  if (live) lastKey = live.key;
   if (live?.timer) clearTimeout(live.timer);
   if (live?.fastTimer) clearTimeout(live.fastTimer);
   live?.unlisten?.();
   live = null;
+}
+
+/**
+ * A multi-map job's new stop: the map fades in from black under a card with the time and the place,
+ * so the crew's step from one map to the next reads as a journey, not a jump (2026-11-24). Only when
+ * the watch before this one was the same job's earlier stop.
+ */
+function travelCard(el, am, before) {
+  const at = am.maps?.at;
+  if (!at || !before || before === watchKey(am) || before.split('|')[0] !== am.jobId || am.done) return;
+  const tpl = templateById(am.templateId);
+  if (!mapsOf(tpl, am)) return;
+  const stop = stopOf(tpl, at, am);
+  const card = document.createElement('div');
+  card.className = 'watch__travel';
+  card.setAttribute('role', 'status');
+  card.innerHTML = `<b class="watch__travel-time">${stop.time ?? ''}</b><span class="watch__travel-place">${stop.place ?? ''}</span>`;
+  const map = el.querySelector('.watch__map');
+  if (!map) return;
+  map.append(card);
+  card.addEventListener('animationend', () => card.remove(), { once: true });
+  setTimeout(() => card.remove(), 3000); // reduced motion or no animation: never leave it up
 }
 
 /**
@@ -125,6 +152,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
   });
   live?.unlisten?.();
+  travelCard(el, am, lastKey);
   live = { key: watchKey(am), el, plan, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null };
   // Following: pinned to the newest moment until the reader scrolls. Scroll events while our own
   // scroll is still moving don't count; a wheel, a touch or a key means the reader took over.
