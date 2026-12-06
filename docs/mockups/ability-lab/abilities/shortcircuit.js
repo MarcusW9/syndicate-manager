@@ -1,10 +1,10 @@
 // Short Circuit (candidate payload, 2026-12-06). Picture only. Helpers: see kit.js (tween, ring, sparks, bolt, grow, orb, glow, float, bars, focus ...).
-// Units: crew K Kade, M Mara, J Joss, V Vex; foes g1..g4. Guard C (g3) is drawn as a drone here: the payload only bites on machines.
+// Units: crew K Kade, M Mara, J Joss, V Vex; foes g1..g4. Guard C (g3) is drawn as a gun platform here: the payload only bites on machines.
 (function () {
   const { wait, tween, P, ring, sparks, float, shake, dmg, el, fade, bolt, plate } = Kit;
   const ARC = '#7fd8ff';
-  // Guard C as a drone: rotor arms over the token (the game draws drones with an X rotor, fightstage.js fs-drone).
-  const droneOn = (u, id) => { const [x, y] = P(u, id); const g = el('g', { transform: `translate(${x} ${y})` }, u.fx); el('path', { d: 'M-13 -13L-6 -6M13 -13L6 -6M-13 13L-6 6M13 13L6 6', stroke: '#ff8a98', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, g); for (const [cx, cy] of [[-13, -13], [13, -13], [-13, 13], [13, 13]]) el('circle', { cx, cy, r: 3.2, fill: 'none', stroke: '#ff8a98', 'stroke-width': 1 }, g); return g; };
+  // Guard C as a gun platform (a heavier drone kind proposed 2026-12-06; today's drone is a 10 HP scout): a square hull, four rotors, a barrel toward the crew.
+  const droneOn = (u, id) => { const [x, y] = P(u, id); const g = el('g', { transform: `translate(${x} ${y})` }, u.fx); el('rect', { x: -14, y: -14, width: 28, height: 28, fill: 'none', stroke: '#ff8a98', 'stroke-width': 1.4 }, g); el('line', { x1: -14, y1: 4, x2: -24, y2: 8, stroke: '#ff8a98', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, g); el('path', { d: 'M-14 -14L-19 -19M14 -14L19 -19M-14 14L-19 19M14 14L19 19', stroke: '#ff8a98', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, g); for (const [cx, cy] of [[-19, -19], [19, -19], [-19, 19], [19, 19]]) el('circle', { cx, cy, r: 4, fill: 'none', stroke: '#ff8a98', 'stroke-width': 1 }, g); return g; };
   // A jagged arc between two points, redrawn a few times so it crackles, then gone.
   const zap = (u, a, b, ms = 260, w = 1.5) => { const p = el('polyline', { fill: 'none', stroke: ARC, 'stroke-width': w, 'stroke-linejoin': 'round' }, u.fx); const n = 6; return tween(ms, (e) => { const pts = []; for (let i = 0; i <= n; i++) { const t = i / n; const j = i === 0 || i === n ? 0 : (Math.random() - 0.5) * 9; pts.push(`${a[0] + (b[0] - a[0]) * t + j},${a[1] + (b[1] - a[1]) * t + j}`); } p.setAttribute('points', pts.join(' ')); p.style.opacity = 1 - e * 0.6; }).then(() => p.remove()); };
   // Little arcs crawling over a token for a moment.
@@ -13,7 +13,8 @@
 
   Kit.ability({
     id: 'shortcircuit', name: 'Short Circuit',
-    rules: 'Payload (candidate): a hit on a drone (synthetic) shocks it for extra damage that the plate doesn’t stop. Not in the game; a drone today is 10 HP behind a plate (data/fights.js ENEMIES.drone).',
+    rules: 'Payload (candidate): a hit on a drone (synthetic) shocks it for extra damage that the plate doesn’t stop. Not in the game. Drawn on a heavier gun platform (proposed 2026-12-06): today’s drone is a 10 HP scout that any landed hit drops, so the shock would rarely matter on it.',
+    decided: "Crackle and flicker (owner, 2026-12-06). Not built: the payload, the heavier drones and drone-heavy fights come after the playtest; build the look in fightstage.js with them.",
     variants: [
       { id: 'now', tag: 'Now', name: 'A plain hit on a drone', note: 'Not drawn yet: what any payload-less shot at a drone looks like today. The tracer lands, the plate takes the hit, a small number floats.',
         async play(u) { const t = P(u, 'g3'); droneOn(u, 'g3'); await wait(250); const pl = plate(u, 'g3', '#ff8a98'); await bolt(u, P(u, 'V'), t, '#ffffff', 240); ring(u, t, '#ff8a98', 16, 320); float(u, t, '−5'); dmg(u, 'g3', 5); shake(u, 'g3', 200); await wait(600); fade(pl, 300); await wait(300); } },
