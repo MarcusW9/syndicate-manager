@@ -47,6 +47,7 @@ export const V = {
   hallInside: null, // inside one building of the open hall (a part's id), or null for the compound (2026-11-09; UI only, never saved)
   buildView: null, // the hall build screen, from a hall's page (ui/hallbuild.js): { district, cell, piece, rot, picked }
   bookFilter: 'all', // the Anchor's slate's filter: 'all' | 'ours' | 'free' | a tong id (ui/tongs.js)
+  pyramidOpen: null, // City › Tongs: the division whose table shows (null: ours; ui/pyramid.js)
   tongsView: null, // City › Tongs: null (the list), a tong's id or `name:<id>` (a name's profile) (ui/tongs.js)
   hallPage: null, // a hall's own page (2026-11-07), by district: from Tong › Halls, a district page or a raid card; always on Tong
   gearSlot: null, // the place being filled on a runner's page: 'armour', 'implant:0', 'bag:2,1'
@@ -87,7 +88,7 @@ export const V = {
   buzzStage: null, // the direct buzz (a heist's call): null ringing, 'open' picked up (playtest, 2026-11-07)
   inboxUnread: false, // Today's list: only unread messages (playtest, 2026-11-07)
   deskWeekDay: null, // the desk's week track: the day tapped open (2026-11-24)
-  feedSlide: 0, feedPaused: false, // the dispatcher's feed: the slide showing, and whether a tap has held it (2026-11-28)
+  feedSlide: null, feedPaused: false, // the dispatcher's feed: the slide showing, and whether a tap has held it (2026-11-28)
   deskAllNews: false, // the desk's news log shows every day, not the last three (2026-11-24)
   newsFilter: 'all', // the dispatcher's All news: the filter chip on (all, crew, street, money, jobs; 2026-11-30)
   jossFoldedDay: null, // Joss's line folded to one line for this day; a new day opens it again (owner, 2026-11-11)

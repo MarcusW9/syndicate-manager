@@ -8,7 +8,8 @@ import { advanceDay } from '../src/core/time.js';
 import { weeklyRivals, rivalView, wordFor } from '../src/core/rivals.js';
 import { rosterOf } from '../src/core/houses.js';
 import { buyoutAmount } from '../src/core/dossier.js';
-import { strained, wageBill, upkeepOf } from '../src/core/overreach.js';
+import { strained, wageBill, upkeepOf, salesInView } from '../src/core/overreach.js';
+import { raisedHouseRead } from '../src/core/reads.js';
 import { RIVALS, REACH, WORD_TEXT, THREAD_CONTINUES, SCREEN_TEXT, wordLine } from '../src/data/rivals.js';
 
 const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
@@ -67,6 +68,11 @@ test('a strained Sunday needs bills over income and wealth under eight weeks of 
 
 test('the story: stretched at 3, selling at 6, broken after two Sundays at nothing; a head is never sold; three names are kept', () => frozen(() => {
   const s = aged(22); const r = s.rivals; const t = active(s).find((x) => rosterOf(r, x).length >= 5) ?? active(s)[0];
+  // With 72 tongs some other house is often already selling, and one a division sells at a time (tested below): start this story
+  // from a city with nobody else in trouble, so the scripted house is the one that sells.
+  for (const x of r.threads) if (x.family === 'overreach') x.open = false;
+  r.sales = [];
+  for (const x of active(s)) if (x !== t) x.strain = 0;
   const heads = new Set(r.tongs.map((x) => x.headId)); const seen = [];
   const sold = [];
   squeezeAll(s, [t], 20, 24, () => {
@@ -82,8 +88,12 @@ test('the story: stretched at 3, selling at 6, broken after two Sundays at nothi
   assert.ok(r.threads.length > 0);
 }));
 
-test('only one house sells at a time; a second waits at stretched', () => frozen(() => {
-  const s = aged(23); const r = s.rivals; const a = active(s)[0]; const b = active(s)[1];
+const sellingNow = (s) => s.rivals.threads.filter((x) => x.open && x.family === 'overreach' && (x.stage === 'selling' || x.stage === 'broken'));
+const divisionOf = (s, x) => s.rivals.tongs.find((t) => t.id === x.tongId).division;
+
+test('without the pyramid only one house sells at a time; a second waits at stretched', () => frozen(() => {
+  const s = createNewGame({ seed: 23, startCrew: 'fresh', pyramid: false }); for (let w = 0; w < 20; w++) step(s, w);
+  const r = s.rivals; const a = active(s)[0]; const b = active(s)[1];
   let both = 0; let waited = 0;
   squeezeAll(s, [a, b], 20, 14, () => {
     const stages = active(s).map((t) => openOverreach(s, t)?.stage);
@@ -95,21 +105,52 @@ test('only one house sells at a time; a second waits at stretched', () => frozen
   assert.ok(r.tongs.length >= RIVALS.minTongs);
 }));
 
-test('natural play: at most one house selling, never below minTongs, a young house never strains', () => {
-  let sellingStarts = 0; let steadied = 0;
+test('with the pyramid (2026-12-06) houses in different divisions sell at once, but one a division, starting on different Sundays', () => frozen(() => {
+  const s = aged(23); const r = s.rivals;
+  for (let w = 20; w < 26; w++) step(s, w); // past the half-season settle, so the three stay in their divisions
+  for (const x of r.threads) if (x.family === 'overreach') x.open = false;
+  r.sales = [];
+  const by = (d) => active(s).filter((t) => t.division === d);
+  const [a, b] = by(2); const c = by(3)[0];
+  let both = 0; let waited = 0; let apart = 0;
+  squeezeAll(s, [a, b, c], 26, 22, () => {
+    const st = (t) => openOverreach(s, t)?.stage;
+    const sells = (t) => ['selling', 'broken'].includes(st(t));
+    if (sells(a) && sells(b)) both++;
+    if ((sells(a) && st(b) === 'stretched') || (sells(b) && st(a) === 'stretched')) waited++;
+    if ((sells(a) || sells(b)) && sells(c)) apart++;
+  });
+  assert.equal(both, 0, 'never two houses of one division selling');
+  assert.ok(waited > 0, 'the other in the division waited at stretched');
+  assert.ok(apart > 0, 'a house in another division sold at the same time');
+  const starts = r.word.filter((x) => x.kind === 'overreach_selling' && [a.id, b.id, c.id].includes(x.refs[0])).map((x) => x.day);
+  assert.equal(new Set(starts).size, starts.length, 'no two started on the same Sunday');
+}));
+
+test('natural play: one house a division selling, one new sale a Sunday, a year\'s rest; never below minTongs; a young house never strains', () => {
+  let sellingStarts = 0; let steadied = 0; let together = 0;
   for (let seed = 1; seed <= 16; seed++) {
-    const s = game(seed); const r = s.rivals;
+    const s = game(seed); const r = s.rivals; const lastStart = new Map();
     for (let w = 0; w < 52 * 3; w++) {
+      const was = new Map(r.tongs.map((t) => [t.id, t.division])); // a settle comes after the sales on its Sunday
       step(s, w);
       assert.ok(active(s).length >= RIVALS.minTongs, `seed ${seed} week ${w}: ${active(s).length} houses`);
-      const selling = r.threads.filter((x) => x.open && x.family === 'overreach' && (x.stage === 'selling' || x.stage === 'broken'));
-      assert.ok(selling.length <= 1, `seed ${seed} week ${w}: ${selling.length} houses selling`);
+      const selling = sellingNow(s);
+      if (selling.length > 1) together++;
+      const began = r.word.filter((x) => x.kind === 'overreach_selling' && x.day === s.day);
+      for (const x of began) { // a settle can move two selling houses into one division; a sale only opens where none is running
+        const d = was.get(x.refs[0]);
+        assert.equal(selling.filter((y) => was.get(y.tongId) === d).length, 1, `seed ${seed} week ${w}: a sale opened beside another in its division`);
+      }
+      assert.ok(began.length <= REACH.paced.startsASunday, `seed ${seed} week ${w}: ${began.length} sales opened on one Sunday`);
+      for (const x of began) { const l = lastStart.get(x.refs[0]); assert.ok(l == null || s.day - l >= REACH.paced.restWeeks * 7, 'a house rests a year between sales'); lastStart.set(x.refs[0], s.day); }
       for (const t of r.tongs) if (s.day - t.formedDay < REACH.youngWeeks * 7) assert.equal(t.strain, 0, 'a young house never strains');
       for (const x of r.threads) if (x.family === 'overreach' && x.stage === 'selling' && !x.sawSelling) { x.sawSelling = true; sellingStarts++; }
       steadied += r.word.filter((x) => x.kind === 'overreach_steadied' && x.day === s.day).length;
     }
   }
   assert.ok(sellingStarts > 5, `selling stories happen (${sellingStarts})`);
+  assert.ok(together > 0, 'more than one house sells at once somewhere in the city');
 });
 
 test('a house in its first twelve weeks cannot strain, however poor', () => frozen(() => {
@@ -124,7 +165,7 @@ test('the sale: a selling tong lists a name for three weeks (ours first, then a 
   squeezeAll(s, [t], 20, 40, () => {
     const view = rivalView(s);
     assert.ok(Array.isArray(view.sale));
-    for (const id of r.sale?.cardIds ?? []) {
+    for (const id of r.sales.flatMap((x) => x.cardIds)) {
       const c = r.cards.find((x) => x.id === id);
       if (!c) continue;
       if (c.listedDay != null) { assert.ok(!heads.has(c.id), 'a head is never listed'); assert.ok(s.day - c.listedDay < REACH.saleWeeks * 7, 'listed names are fresh'); everListed.set(c.id, c.tongId); }
@@ -134,14 +175,14 @@ test('the sale: a selling tong lists a name for three weeks (ours first, then a 
   assert.ok(everListed.size > 0, 'the tong listed names');
   for (const [id, from] of everListed) { const c = r.cards.find((x) => x.id === id); if (c && c.tongId === from && c.listedDay == null) kept++; }
   assert.ok(sold + kept + [...everListed.keys()].filter((id) => r.cards.find((x) => x.id === id)?.listedDay != null).length > 0);
-  assert.equal(r.sale == null || r.sale.cardIds.every((id) => r.cards.some((c) => c.id === id)), true);
+  assert.equal(r.sales.every((x) => x.cardIds.every((id) => r.cards.some((c) => c.id === id))), true);
 }));
 
 test('a listed name stays with its tong for the player for three weeks: nobody else buys it, and it is never the ordinary free name', () => frozen(() => {
   const s = aged(26); const r = s.rivals; const t = active(s).find((x) => rosterOf(r, x).length >= 5) ?? active(s)[0];
   let checked = 0; const seen = new Map();
   squeezeAll(s, [t], 20, 40, () => {
-    for (const id of r.sale?.cardIds ?? []) {
+    for (const id of r.sales.flatMap((x) => x.cardIds)) {
       const c = r.cards.find((x) => x.id === id);
       if (!c) continue;
       assert.notEqual(r.offer?.cardId, id, 'never the ordinary free name');
@@ -181,7 +222,7 @@ test('shopping: a rich house with room signs a free name or buys from a house be
       for (const x of r.word.filter((e) => e.kind === 'bought' && e.day === s.day)) {
         bought++;
         const buyer = r.tongs.find((t) => t.id === x.refs[0]); const seller = r.tongs.find((t) => t.id === x.refs[2].slice(5));
-        assert.ok(seller && buyer.status === 'active');
+        assert.ok(seller && (buyer.status === 'active' || (s.pyramid && buyer.foldedDay === s.day)), 'a live buyer (the pyramid may fold a foot house at the settle that Sunday)');
         if (buyer.shoppedDay !== s.day) continue; // a name bought from a tong's own sale, not an appetite trip
         assert.ok(!last.has(buyer.id) || s.day - last.get(buyer.id) >= REACH.shopEvery * 7, 'once in eight weeks');
         last.set(buyer.id, s.day);
@@ -222,6 +263,8 @@ test('moves never end at a folded tong, a purchase is a move, and the sale is a 
 
 test('the view has no digits and no numbers in the sale or the story', () => frozen(() => {
   const s = aged(27); const t = active(s).find((x) => rosterOf(s.rivals, x).length >= 5) ?? active(s)[0];
+  for (const x of s.rivals.threads) if (x.family === 'overreach') x.open = false; // nobody else in its division selling
+  s.rivals.houseRead = { ...s.rivals.houseRead, [t.id]: raisedHouseRead(s, t.id) }; // a house we watched: its sale is ours to see
   let sawSale = false; let sawStory = false;
   squeezeAll(s, [t], 20, 20, () => {
     const view = rivalView(s);
@@ -249,18 +292,19 @@ test('a v69 save upgrades: every tong gets books and no strain, the rivals get n
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   const S = await import('../src/save/save.js');
-  const s = game(3);
+  const s = createNewGame({ seed: 3, startCrew: 'fresh', pyramid: false }); // a v69 save had no pyramid (it joins one at v105)
   for (let w = 0; w < 12; w++) step(s, w);
   const old = structuredClone(s);
   old.version = 69;
   for (const t of old.rivals.tongs) { delete t.strain; delete t.bills; delete t.income; delete t.shoppedDay; }
-  delete old.rivals.sale;
+  delete old.rivals.sales;
   const up = await S.importSave({ text: async () => JSON.stringify(old) });
   assert.equal(up.version, SAVE_VERSION);
   for (const t of up.rivals.tongs) { assert.equal(t.strain, 0); assert.deepEqual(t.bills, []); assert.deepEqual(t.income, []); assert.equal(t.shoppedDay, null); }
-  assert.equal(up.rivals.sale, null);
+  assert.deepEqual(up.rivals.sales, []);
   const next = structuredClone(up); step(next, 12);
-  assert.ok(next.rivals.tongs.filter((t) => t.status === 'active').every((t) => t.bills.length === 1), 'the books start filling on the next Sunday');
+  const had = new Set(up.rivals.tongs.map((t) => t.id)); // an upstart formed on that Sunday has no Sunday behind it yet
+  assert.ok(next.rivals.tongs.filter((t) => t.status === 'active' && had.has(t.id)).every((t) => t.bills.length === 1), 'the books start filling on the next Sunday');
 });
 
 test('mondayWord never reads a name it cannot find: a sold name that was signed leaves no line behind', () => {
@@ -277,3 +321,31 @@ test('a house under the table it is known for takes the best free name that fits
   assert.ok(rosterOf(r, t).length >= 1);
   assert.ok(r.cards.filter((c) => !c.tongId).length <= free, 'it took a free name, or nothing fit');
 }));
+
+test('a v106 save upgrades: its one sale becomes the first of the list', async () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const S = await import('../src/save/save.js');
+  const s = game(5); for (let w = 0; w < 4; w++) step(s, w);
+  const card = s.rivals.cards.find((c) => c.tongId);
+  const old = structuredClone(s); old.version = 106; delete old.rivals.sales;
+  old.rivals.sale = { tongId: card.tongId, cardIds: [card.id], untilDay: s.day + 21 };
+  const up = await S.importSave({ text: async () => JSON.stringify(old) });
+  assert.equal(up.version, SAVE_VERSION);
+  assert.equal(up.rivals.sale, undefined);
+  assert.deepEqual(up.rivals.sales, [{ tongId: card.tongId, cardIds: [card.id], untilDay: s.day + 21 }]);
+  const none = structuredClone(s); none.version = 106; delete none.rivals.sales; none.rivals.sale = null;
+  assert.deepEqual((await S.importSave({ text: async () => JSON.stringify(none) })).rivals.sales, []);
+});
+
+test('with the pyramid a sale is ours to see from our division and the ones either side, or a house we watched', () => {
+  const s = game(8); const r = s.rivals; s.pyramid.division = 2;
+  const at = (d) => active(s).find((t) => t.division === d);
+  r.sales = [0, 1, 2, 3, 4, 5].map((d) => ({ tongId: at(d).id, cardIds: [], untilDay: 99 }));
+  assert.deepEqual(salesInView(s).map((x) => r.tongs.find((t) => t.id === x.tongId).division), [1, 2, 3]);
+  r.houseRead = { ...r.houseRead, [at(5).id]: raisedHouseRead(s, at(5).id) };
+  assert.deepEqual(salesInView(s).map((x) => r.tongs.find((t) => t.id === x.tongId).division), [1, 2, 3, 5]);
+  const plain = createNewGame({ seed: 8, startCrew: 'fresh', pyramid: false });
+  plain.rivals.sales = [{ tongId: plain.rivals.tongs[0].id, cardIds: [], untilDay: 99 }];
+  assert.equal(salesInView(plain).length, 1, 'without the pyramid every sale is in view');
+});

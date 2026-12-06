@@ -39,7 +39,7 @@ export const cardRating = (card) => clamp(Math.round(card.rating ?? 0));
  */
 export function ratingWord(rating, { age = 30, form = 0 } = {}) {
   if (rating >= 70) return 'standout';
-  if (age >= 50 || form <= -4) return 'fading';
+  if (age >= 50 || (form <= -4 && age > 27)) return 'fading'; // a young name in poor form is green, never "past their best" (2026-12-06)
   if (age <= 27 && (form > 0 || rating >= 40)) return 'rising';
   if (rating >= 45) return 'solid';
   return 'green';

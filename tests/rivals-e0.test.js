@@ -7,7 +7,8 @@ import { createNewGame } from '../src/core/state.js';
 import { weeklyRivals, rivalView, tongTier } from '../src/core/rivals.js';
 import { bookView } from '../src/core/book.js';
 import { renderTongs } from '../src/ui/tongs.js';
-import { seal, letters } from '../src/ui/seal.js';
+import { seal, letters, assignSeals } from '../src/ui/seal.js';
+import { pyramidBlock } from '../src/ui/pyramid.js';
 
 const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
 const weeks = (s, n) => { for (let w = 0; w < n; w++) { s.day = 7 * (w + 1); weeklyRivals(s); } return s; };
@@ -81,8 +82,11 @@ test('the view is read-only: building it changes neither the state nor the rng c
 test('the screens render without error: the list, every tong\'s file, the slate and each filter; a save with no rivals too', () => {
   const s = weeks(game(10), 28);
   const html = renderTongs(s, null);
-  assert.match(html, /class="ladder"/);
+  assert.match(html, /class="py"/, 'the city pyramid (2026-12-05) in place of the ladder');
   assert.doesNotMatch(html, /undefined|NaN|\[object|\{\w+\}/);
+  for (let d = 0; d < 6; d++) assert.doesNotMatch(renderTongs(s, null, 'City', 'all', d), /undefined|NaN|\[object|\{\w+\}/, `division ${d} open`);
+  const old = weeks(createNewGame({ seed: 10, startCrew: 'fresh', pyramid: false }), 28);
+  assert.match(renderTongs(old, null), /class="ladder"/, 'a game without the pyramid keeps the ladder');
   const view = rivalView(s);
   for (const t of view.tiers.flatMap((x) => x.tongs)) {
     const page = renderTongs(s, t.id);
@@ -102,9 +106,10 @@ test('the screens render without error: the list, every tong\'s file, the slate 
   assert.doesNotThrow(() => renderTongs(bare, 'nobody'));
 });
 
-test('the list shows no digits about rivals', () => {
+test('the list shows no digits about rivals, outside the city pyramid\'s table (standing and places shown since 2026-12-05)', () => {
   for (let seed = 1; seed <= 8; seed++) {
-    const text = renderTongs(weeks(game(seed), 30), null).replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, '');
+    const g = weeks(game(seed), 30);
+    const text = renderTongs(g, null).replace(pyramidBlock(g), ' ').replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, '');
     // proper names may carry a digit; strip them via the view, then nothing else may
     let t = text; const v = rivalView(weeks(game(seed), 30));
     for (const n of [...v.tiers.flatMap((x) => x.tongs.flatMap((g) => [g.name, g.head, ...g.names.map((x) => x.name)])), ...v.names.map((n) => n.name)]) if (n) t = t.split(n).join(' ');
@@ -113,6 +118,7 @@ test('the list shows no digits about rivals', () => {
 });
 
 test('a seal is two letters in the style colour; ours is solid, a free name dashed', () => {
+  assignSeals([]); // an earlier screen's seals are kept per screen: start from none (72 tongs make a second TM likely)
   assert.equal(letters('Third Mist Society'), 'TM');
   assert.equal(letters('Red Fan'), 'RED'.slice(0, 2));
   assert.match(seal({ name: 'Third Mist Society', style: 'loud' }, 44), /#ff3d5f[\s\S]*TM/);
@@ -122,11 +128,24 @@ test('a seal is two letters in the style colour; ours is solid, a free name dash
 
 test('no two houses on the ladder share a seal', () => {
   for (let seed = 1; seed <= 12; seed++) {
-    const s = weeks(game(seed), 30);
+    const s = weeks(createNewGame({ seed, startCrew: 'fresh', pyramid: false }), 30);
     const html = renderTongs(s, null);
     const labels = [...html.matchAll(/class="rung__seals">(.*?)<\/span><\/div>/gs)].length;
     assert.ok(labels > 0);
     const marks = [...html.split('class="ladder"')[1].split('<h2')[0].matchAll(/aria-label="([^"]+)">([A-Z]{1,3})<\/span>/g)].map((m) => m[2]);
     assert.equal(new Set(marks).size, marks.length, `duplicate seal in seed ${seed}: ${marks}`);
+  }
+});
+
+test("no two houses in a division's table share a seal (the city pyramid)", () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const s = weeks(game(seed), 30);
+    for (let d = 0; d < 6; d++) {
+      const html = renderTongs(s, null, 'City', 'all', d);
+      const table = html.split('class="py-tbl"')[1].split('</ul>')[0];
+      const marks = [...table.matchAll(/role="img" aria-label="[^"]+">([^<]+)<\/span>/g)].map((m) => m[1]);
+      assert.ok(marks.length >= 6, `seals in division ${d}`);
+      assert.equal(new Set(marks).size, marks.length, `duplicate seal in seed ${seed} division ${d}: ${marks}`);
+    }
   }
 });

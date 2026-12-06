@@ -21,6 +21,9 @@ import { RIVALS, NAMING, WORD_TEXT, wordLine, RIVAL_HOMES, RESERVED_NAMES } from
 import { TONG_RANKS } from '../src/data/tong.js';
 import { CULTURES } from '../src/data/recruitPools.js';
 import { isQuiet, houseShape, lookingFor, unsettledOf } from '../src/core/houses.js';
+import { DIVISIONS } from '../src/data/pyramid.js';
+// The city pyramid (live 2026-12-05): 72 tongs, ours one of them; a game made with `pyramid: false` keeps the old six.
+const CITY = DIVISIONS.reduce((n, d) => n + d.size, 0) - 1;
 import { raisedRead, raisedHouseRead, levelInEffect, houseLevel } from '../src/core/reads.js';
 
 const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
@@ -46,20 +49,20 @@ test('the same seed gives the same tongs; different seeds differ', () => {
 test('seeded tongs follow the naming kit, none sits in the Silt, no digits', () => {
   for (let seed = 1; seed <= 60; seed++) {
     const { tongs, cards } = seedRivals(game(seed));
-    assert.equal(tongs.length, RIVALS.tongs);
+    assert.equal(tongs.length, CITY);
     assert.equal(new Set(tongs.map((t) => t.name)).size, tongs.length, 'names are unique');
     assert.equal(new Set(tongs.map((t) => t.style)).size >= 4, true, 'all four styles turn up');
     for (const t of tongs) {
       assert.ok(RIVAL_HOMES.includes(t.home), `${t.name} sits in an open district`);
       assert.doesNotMatch(t.name, /\d|silt/i);
       const kit = NAMING[t.style];
-      const ends = kit.last.some((w) => t.name.endsWith(' ' + w));
+      const ends = [...kit.last, ...(kit.more ?? [])].some((w) => t.name.endsWith(' ' + w)); // the pyramid adds `more` endings
       assert.ok(ends, `${t.name} ends in its style's word`);
       if (t.style === 'street') assert.ok(kit.places.some((p) => t.name.startsWith(p.name + ' ') && p.home === t.home), `${t.name} is a canon place in its own district`);
       assert.ok(t.halls >= 1 && t.halls <= 5);
       assert.ok(cards.some((c) => c.id === t.headId && c.tongId === t.id), 'every tong has a head');
     }
-    assert.ok(cards.length >= 32 && cards.length <= 48, `about 40 cards, got ${cards.length}`);
+    assert.ok(cards.length >= 220 && cards.length <= 320, `about 270 cards (about 40 before the city pyramid), got ${cards.length}`);
     assert.equal(new Set(cards.map((c) => c.name)).size, cards.length, 'card names are unique');
     for (const c of cards) {
       assert.doesNotMatch(c.name, /\d/);
@@ -103,7 +106,7 @@ test('52 weeks: values stay whole and in range, talk stays bounded, and it is qu
     const s = game(seed);
     for (let w = 0; w < 52; w++) {
       weeks(s, 1, w);
-      assert.ok(s.rivals.word.length <= RIVALS.wordMax);
+      assert.ok(s.rivals.word.length <= RIVALS.wordMaxPyramid);
       assert.ok(s.rivals.word.every((e) => s.day - e.day <= RIVALS.wordWeeks * 7));
     }
     for (const t of s.rivals.tongs) {
@@ -111,7 +114,7 @@ test('52 weeks: values stay whole and in range, talk stays bounded, and it is qu
       assert.ok(t.prestige >= 0 && t.prestige <= 100 && t.halls >= 1 && t.halls <= 5 && t.wealth >= 0);
     }
     for (const c of s.rivals.cards) assert.ok(Number.isInteger(c.rating) && c.rating >= 0 && c.rating <= 100 && Math.abs(c.form) <= 5);
-    assert.ok(s.rivals.cards.length >= 32 && s.rivals.cards.length <= 52, 'the cast stays about the same size');
+    assert.ok(s.rivals.cards.length >= 220 && s.rivals.cards.length <= 420, `the cast stays about the same size (${s.rivals.cards.length})`);
     for (const t of s.rivals.tongs.filter((x) => x.status === 'active')) assert.ok(s.rivals.cards.some((c) => c.id === t.headId), 'heads are replaced when they retire');
   }
   assert.ok((Date.now() - t0) / 40 < 1000, '52 weekly steps in well under a second each');
@@ -287,6 +290,7 @@ test('rating words are keys from a fixed set', () => {
   assert.equal(ratingWord(90, { age: 52 }), 'standout', 'an old star is still the best');
   assert.equal(ratingWord(60, { age: 52 }), 'fading');
   assert.equal(ratingWord(60, { age: 30, form: -5 }), 'fading');
+  assert.notEqual(ratingWord(30, { age: 24, form: -5 }), 'fading', 'the young are never past their best');
 });
 
 test('calibration: card ratings sit in the band of generated recruits and the runners they grow into', () => {
@@ -345,21 +349,23 @@ test('a v50 save gets valid rivals and nothing else moves', async () => {
   assert.equal(SAVE_VERSION >= 51, true);
   assert.deepEqual(loaded.rivals, kept.rivals, 'the same seed seeds the same tongs');
   assert.equal(loaded.rngCounter, kept.rngCounter);
-  assert.equal(loaded.rivals.tongs.length, RIVALS.tongs);
+  assert.equal(loaded.rivals.tongs.length, CITY);
 });
 
-test('a year of rivals adds under 30KB to a save', () => {
+test('a year of rivals adds under 200KB to a save (30KB before the city pyramid)', () => {
   const s = game(8);
   const before = JSON.stringify(s).length;
   weeks(s, 52);
   const added = JSON.stringify(s.rivals).length;
-  assert.ok(added < 30 * 1024, `rivals take ${added} bytes`);
+  assert.ok(added < 200 * 1024, `rivals take ${added} bytes`);
   assert.ok(before > 0);
 });
 
 // --- Golden (iOS): a native build is checked against this file ---
 
-test('golden: a fixed seed gives the stored snapshot, after seeding and after 4 weekly steps', () => {
+for (const [label, pyramid, name] of [['without the city pyramid', false, 'rivals-1234.json'], ['with the city pyramid', true, 'pyramid-rivals-1234.json']])
+test(`golden (${label}): a fixed seed gives the stored snapshot, after seeding and after 4 weekly steps`, () => {
+  const game = (seed) => createNewGame({ seed, startCrew: 'fresh', pyramid });
   const snap = (r) => ({
     tongs: r.tongs.map((t) => ({ name: t.name, style: t.style, habit: t.habit, home: t.home, halls: t.halls, tier: tongTier(t) })),
     cards: r.cards.map((c) => ({ id: c.id, name: c.name, tongId: c.tongId, rating: c.rating })),
@@ -394,7 +400,7 @@ test('golden: a fixed seed gives the stored snapshot, after seeding and after 4 
   out.e2 = {
     books: e2.tongs.map((t) => `${t.name}:${t.status}:${t.halls}:${t.wealth}:${t.strain}:${t.bills.join('/')}:${t.income.join('/')}:${t.shoppedDay}`),
     threads: e2.threads.filter((t) => t.family === 'overreach').map((t) => `${t.id}:${t.stage}:${t.open}`),
-    sale: e2.sale ? { tongId: e2.sale.tongId, cardIds: e2.sale.cardIds, untilDay: e2.sale.untilDay } : null,
+    sale: e2.sales[0] ? { tongId: e2.sales[0].tongId, cardIds: e2.sales[0].cardIds, untilDay: e2.sales[0].untilDay } : null,
     word: e2.word.filter((w) => /^overreach|^bought$/.test(w.kind)).map((w) => `${w.kind}:${w.refs.join(',')}`),
   };
   // E3: after 40 weeks, who is kept quiet, how each tong reads (the chip's word), who is unsettled at a full read; and how a dated read
@@ -411,7 +417,7 @@ test('golden: a fixed seed gives the stored snapshot, after seeding and after 4 
     nameRead: [0, 84, 168, 252].map((d) => at(d, (x) => levelInEffect(x, x.rivals.cards.find((c) => c.id === probe.id)))),
     houseRead: [0, 56, 112, 168].map((d) => at(d, (x) => houseLevel(x, t0.id))),
   };
-  const file = new URL('./golden/rivals-1234.json', import.meta.url);
+  const file = new URL('./golden/' + name, import.meta.url);
   if (!existsSync(file)) { writeFileSync(file, JSON.stringify(out, null, 1) + '\n'); }
   assert.deepEqual(out, JSON.parse(readFileSync(file, 'utf8')));
 });

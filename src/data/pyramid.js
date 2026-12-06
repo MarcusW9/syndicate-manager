@@ -1,0 +1,80 @@
+// The city pyramid (drafts/PROPOSAL-city-pyramid.md; owner 2026-12-05): a league of tongs, six divisions wider at the
+// foot, a place decided by a half-season's standing. Numbers only: core/pyramid.js runs them, names are in
+// src/config/names.js `divisions`. Tuning; the sim (scripts/sim-pyramid.mjs) sets them.
+
+/**
+ * Bottom first. size: tongs in it (ours counts in its division). peak: the band a new name's peak is drawn from.
+ * prestige: a seeded tong's starting prestige. light: an upstart division, two or three named people a tong.
+ * level: the threat the division works at (a job two or more under it counts half). weekly: a rival's standing a week
+ * at middling strength (its names' quality scales it).
+ */
+export const DIVISIONS = [
+  { id: 'backRooms', size: 20, peak: [20, 40], prestige: [6, 20], light: true, level: 1, weekly: 1.75 },
+  { id: 'stairwells', size: 16, peak: [26, 46], prestige: [12, 28], light: true, level: 1, weekly: 2.5 },
+  { id: 'street', size: 12, peak: [33, 53], prestige: [20, 38], light: false, level: 2, weekly: 3.6 },
+  { id: 'districts', size: 10, peak: [40, 62], prestige: [30, 50], light: false, level: 3, weekly: 5.2 },
+  { id: 'harbour', size: 8, peak: [50, 74], prestige: [42, 64], light: false, level: 4, weekly: 7.5 },
+  { id: 'great', size: 6, peak: [58, 84], prestige: [56, 78], light: false, level: 5, weekly: 10.5 },
+];
+
+export const PYRAMID = {
+  live: true, // step 1 ships the core switched off; step 2 (the screens) turns it on for new games and places old saves
+  halfDays: 182, // the table settles every 182 days: the middle of a season and its end (owner: twice a season)
+  up: 2, down: 2, // per division, each settle
+  footFold: 4, foldChance: 0.5, // the Back Rooms' bottom four upstarts may fold at a settle (rivals only, never ours)
+  lightRoster: [2, 3], // named people at an upstart tong
+  bookSkew: [-10, -6, -2, 1, 4, 7], // the Anchor's Book: street-score points by a name's division, bottom to top
+  form: 0.3, // a house's form for a half-season: its weekly work times 1 ± this (pyramid.js halfForm)
+  signBelow: 6, // a house won't sign a name whose peak is this far or more under its division's band
+  threatPoints: [0, 1, 2, 4, 7, 11], // a job done well, by threat (index = threat)
+  belowBy: 2, // a job this many threats or more under the division's level counts half
+  aborted: -1, // a job pulled out of
+  hallPoint: 1, // each hall held, at each Book
+  bookPoints: { S: 3, A: 2, B: 1 }, // each name on the Book, at each Book
+  quality: [0.6, 1.5], // a rival's weekly standing scales with its names against its division's band, within this
+  noise: 0.6, // a rival's week: expected x (1 - noise .. 1 + noise)
+  pace: { near: 8, step: 2, cap: 8 }, // the top keeps pace: when our best is within `near` of the Great Houses' band top, it lifts by `step`, up to `cap`
+  keepHalves: 12, // settles remembered
+};
+
+// Step 2 (2026-12-05): the screens. Each division's lantern colour (bottom to top: cool at the foot, then hot, gold at the
+// top; owner, mockup round 10) and the text on City › Tongs, the Word and the season review. {placeholders} fill in.
+export const DIVISION_COLOUR = ['#22b8a4', '#3d86f0', '#8f5cf2', '#ec4aa8', '#ef4a32', '#f0b43c'];
+export const DIVISION_INK = ['#dffcf6', '#e2efff', '#efe6ff', '#ffe3f2', '#ffe8dc', '#3a2200'];
+export const NUMERAL = ['壹', '貳', '叁', '肆', '伍', '陸']; // formal numerals (a plain 一 reads as a dash)
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+export const FORM_MONTHS = 5; // the table's form: the last five months, up, steady or down
+export const FOOT_REFILL = 2; // upstarts formed at most a week when the Back Rooms are short (folds between settles)
+
+export const PYRAMID_TEXT = {
+  head: 'Pyramid', city: 'The city',
+  intro: 'Seventy-two tongs. Every half-season the top two of each division go up and the bottom two go down.',
+  kicker: 'Your division · {numeral} · {roman} of VI',
+  stats: { standing: 'Standing', line: 'To the line', top: 'Top of the table', settle: 'To the settle' },
+  weeks: (n) => (n === 1 ? '1 wk' : `${n} wks`),
+  rowOurs: 'You are {place}',
+  rowOther: 'Threat {level}',
+  rowBest: 'Threat {level} · best {grade}',
+  tongs: 'Tongs', you: 'You',
+  table: 'Table', oursTag: 'Ours · ', count: '{n} tongs',
+  cols: { place: '#', tong: 'Tong', halls: 'Halls', form: 'Form', best: 'Best name', standing: 'Standing' },
+  lines: { up: 'Promotion line', down: 'The drop', fold: 'May fold at the settle' },
+  footOurs: 'You are {place}, {gap}. {weeks} to the settle. Standing: jobs by threat, halls and the Book.',
+  gapBehind: '{n} behind the line', gapOn: 'on the line', gapTop: 'top of the table',
+  footOther: 'The {name} work at threat {level}; their best names are graded on the Book. You are {n} {divs} {dir}.',
+  footOtherSame: 'The {name}.',
+  ourTong: 'Ours',
+  housesIn: 'Houses in the {name}',
+  page: { place: '{place} of {of} in the {name} this half', formLabel: 'Place' },
+  review: {
+    subject: 'The table settles',
+    up: 'We finished {place} of {of} in the {from}, and we go up to the {to}.',
+    stay: 'We finished {place} of {of} in the {from}. We stay where we are.',
+    down: 'We finished {place} of {of} in the {from}, and we drop to the {to}.',
+    movers: 'Going up from the {from}: {up}. Going down: {down}.',
+    moversTop: 'Going down from the {from}: {down}.',
+    moversFoot: 'Going up from the {from}: {up}.',
+    book: 'Our names on the Book: {names}.',
+    next: 'The table starts again from nought. Open City › Tongs for the new one.',
+  },
+};
