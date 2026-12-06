@@ -186,6 +186,17 @@ const shuffle = (a, rng) => { for (let i = a.length - 1; i > 0; i--) { const j =
 
 /** Who the clocks send: the job's force's grunt when it has an opposition, else the district's first kind. */
 const reinforceKind = (b) => OPPOSITION[b.opposition]?.grunt ?? SITE_ENEMIES[b.site]?.[0] ?? 'hired';
+/**
+ * The kinds a fight can bring, for the plan's "likely enemies" (2026-12-06): who it opens with (the district's kinds, or the force's
+ * leader and grunts) and who its waves send, as this offer drew them. Read off a built fight; never draws.
+ */
+export function likelyKinds(b) {
+  const site = SITE_ENEMIES[b.site] ?? SITE_ENEMIES.docks;
+  const force = OPPOSITION[b.opposition];
+  const opening = force ? [...(force.leader ? [force.leader] : site), force.grunt] : site;
+  const waves = (b.recipe?.waves ?? []).map((w) => w.kind ?? reinforceKind(b));
+  return [...new Set([...opening, ...waves])];
+}
 
 /** Does this kind break and run when too few of its sort are left? (hired guns and the standard force; `hiredTotal` counts them per group, the name kept for saved fights.) */
 export const breaks = (kind) => ENEMIES[kind]?.fleeBelow != null;
@@ -231,6 +242,17 @@ export function resolveWaves(waves, job = null, waveKey = null) {
     return out;
   }).sort((a, b) => a.round - b.round);
 }
+/**
+ * A job's force as one offer meets it (drone variety, 2026-12-06): `opposition` is a force id, null, or a list of ids (data/fights.js
+ * OPPOSITION) of which each offer draws one, once, from a hash of the job and `waveKey` (the offer's id), like a wave's kind; so the
+ * planning read and the run meet the same force and no other roll moves. waveKey 'most' and 'least' (the sims) take the list's first.
+ */
+export function resolveOpposition(opposition, job = null, waveKey = null) {
+  if (!Array.isArray(opposition)) return opposition ?? null;
+  if (!opposition.length) return null;
+  if (waveKey === 'most' || waveKey === 'least') return opposition[0];
+  return opposition[Math.floor(hashRng('opposition', job ?? '', waveKey ?? '')() * opposition.length)];
+}
 /** Whether a recipe varies from offer to offer (any range or kind list). */
 export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count) || Array.isArray(w.round) || Array.isArray(w.kind));
 
@@ -242,8 +264,9 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
   const def = FIGHTS[type];
+  const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
     engine: 2, type, stage: 0, round: 0, diff, closed: !!closed, // closed: the fight is in a closed zone (a rifle's close range, 2026-12-02)
     // ride: what the crew boards on a holdExtract, as a word (a job's `pickup`, e.g. Last Tether's launch); null reads as the van (core/fighttext.js).
@@ -288,8 +311,9 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition 
   b.toughness = TOUGHNESS_BY_THREAT[clamp(Math.round(threat), 1, 5)];
   const force = OPPOSITION[opposition];
   if (force) {
-    // The leader is the district's own kind; everyone else is the force's grunt, and there are more of them.
-    newEnemy(b, kinds[Math.floor(rng() * kinds.length)], rng);
+    // The leader is the district's own kind (or the force's own leader, a drone force's gun platform); everyone else is the force's grunt.
+    const leader = kinds[Math.floor(rng() * kinds.length)]; // drawn either way, so the force's grunts draw as before
+    newEnemy(b, force.leader ?? leader, rng);
     for (let i = 1; i < count + force.extra; i++) newEnemy(b, force.grunt, rng);
   } else for (let i = 0; i < count; i++) newEnemy(b, kinds[Math.floor(rng() * kinds.length)], rng);
   // The way out (2026-11-17): when the hack is done the alarm brings the opening force's like again, and the fight is won only when they are beaten. A fight saved before this has no `wayOut` and still ends with the hack.

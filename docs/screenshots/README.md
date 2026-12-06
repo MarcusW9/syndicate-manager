@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | Drone variety | (this change) | The usual set (`01`-`50`). The new drones and the plan's likely-enemies line only show on a drone offer mid-game, which the script can't reach; no extra capture this time (their looks come from the Ability Lab next). | [2026-12-06-drone-variety](2026-12-06-drone-variety/) |
 | 2026-12-05 | Map labels clear of the stops | (this change) | The usual set (`01`-`50`). Plus `60-places.png` and `60-places-phone.png` (`scripts/preview-places.mjs`): each generated place kind for three keys in each mood, the labels moved off the stops. | [2026-12-05-labels-clear](2026-12-05-labels-clear/) |
 | 2026-12-05 | Furnished stops in Kidnap Rescue | (this change) | The usual set, the live lock-up on a phone and in landscape (`51`, `52`), and three layouts per place in each mood (`60`, desktop and phone). | [2026-12-05-generated-places](2026-12-05-generated-places/) |
 | 2026-12-05 | More district plots | (this change) | The usual set, plus `60` and `61`: all 27 Glass Heights combinations and all 27 Basin combinations. Old Town adds a second approach. | [2026-12-05-heights-basin-plots](2026-12-05-heights-basin-plots/) |

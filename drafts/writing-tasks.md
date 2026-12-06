@@ -57,6 +57,12 @@ experienced. Templates times packs gives variety without writing every combinati
 
 
 
+## Drone names (2026-12-06, `src/data/fightText.js`)
+
+Claude's placeholders for the three new drone kinds, as the fight feed and the plan's likely enemies show them: "gun drone" / "gun drones",
+"hound drone" / "hound drones", "drone swarm" / "drone swarms" (`kind.gunDrone`, `kind.houndDrone`, `kind.swarmDrone` and their `.plural`).
+Rewrite to taste; the feed adds a number ("gun drone 2").
+
 ## Name pools (2026-12-03, `src/data/extras.js`)
 
 A job's extras (an unnamed stallholder, a night clerk) now get a name each run from their district's pool, by the pronoun the text

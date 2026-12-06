@@ -107,12 +107,22 @@ export const ENEMIES = {
   // fleeBelow marks a kind that breaks; the threshold itself is hired's (core/fight.js `breaks`).
   police: { hp: 10, cover: 'half', deck: ['aim', 'aim', 'alarm'], absorb: 1, fleeBelow: 0.4, foeTags: ['armoured'] },
   secforce: { hp: 10, cover: 'half', deck: ['aim', 'aim', 'backup'], absorb: 1, fleeBelow: 0.4, foeTags: ['armoured'] },
+  // Drone variety (owner, 2026-12-06: "there should be more bulky ones … runs with drones heavy"; decision log). `drone` above is the
+  // scout. Machines never break (no fleeBelow), the cyberdeck can disable or take any of them over (jamTakesOut), and the bio payloads
+  // can't touch them (synthetic). Names and numbers are first values (placeholders, not canon; scripts/sim-drones.mjs measures them).
+  // The gun platform: a heavy, slow gun behind two plates; it has to be put down.
+  gunDrone: { hp: 20, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 2, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
+  // The hound: a fast ground drone that goes for the crew's flank (the flank threat), behind one plate.
+  houndDrone: { hp: 30, cover: 'open', deck: ['flank', 'aim', 'flank'], absorb: 1, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
+  // The swarm: one rules enemy drawn as a knot of small drones (owner, 2026-11-14; data/fightLooks.js ENEMY_LOOKS). No plate, so a plain
+  // hit bites, but a lot of it to chew through.
+  swarmDrone: { hp: 30, cover: 'open', deck: ['aim', 'aim', 'alarm'], jamTakesOut: true, foeTags: ['synthetic'] },
 };
 // Enemy tags (slice 3-ii-a, 2026-11-16): `foeTags` on a kind above. A payload that lists a tag in its `immune` (data/builds.js)
 // does nothing to a body that has it. 'synthetic' is the first: machines, which the Cytotoxic Vector cannot touch. 'armoured' (2026-11-19):
 // a kind that starts behind a plate; drones count too (owner, 2026-11-19). No piece lists it as immune yet; the build read names it.
 // HP a shot of each kind takes (20 is the most any shot does).
-export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10 };
+export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10 };
 // Who a site (a district id, data/incidents.js ZONES aside: names.js districts) sends, in rotation by slot.
 export const SITE_ENEMIES = { heights: ['corp', 'drone'], docks: ['hired', 'hired', 'enforcer'] };
 // How many enemies a fight starts with, by the job's threat 1-5: the difficulty dial.
@@ -125,9 +135,13 @@ export const TOUGHNESS_BY_THREAT = [0, 0, 0, 0, 1, 1];
 export const TOUGHNESS = { hpStep: 5, plateAtStep: 3 };
 // A job's optional `opposition` (data/missions/*.js): who stands against the crew. The fight keeps the district's own kind as
 // the one leader and fills the rest with this force's grunts, `extra` more bodies than the count above (0 since 2026-11-15, owner: with 1, Warehouse Lift broke both safety bars once the gate sim fought its police, sims/newjobs-2026-11-15.md; #176 had set 1 from strong made-up crews, sims/standard-force-2026-11-15.md). A job without one plays as before.
+// `leader` (2026-12-06): the force brings its own leader instead of the district's kind. A job may list several forces
+// (`opposition: ['corporate', 'drones']`): each offer draws one, once, like a wave's kind (core/fight.js resolveOpposition).
 export const OPPOSITION = {
   police: { grunt: 'police', extra: 0 },
   corporate: { grunt: 'secforce', extra: 0 },
+  // A drone force (owner, 2026-12-06): a gun platform leads, scouts fill the rest; the clocks send scouts.
+  drones: { grunt: 'drone', leader: 'gunDrone', extra: 0 },
 };
 
 // The threats an enemy's deck can draw. `answers` are the responses that stop one; `radio` ones are
@@ -227,11 +241,11 @@ export const FIGHT_RECIPES = {
   },
   still_clocked_in: { maxExtraEnemies: 1, waves: [{ round: [3, 4], kind: ['secforce', 'drone'], count: 2 }] }, // the records terminal's access alert brings a patrol, or the floor's drone pair
   the_last_collection: { maxExtraEnemies: 1, waves: [{ round: [4, 5], kind: 'hired', count: [2, 3] }] }, // a second collection crew answers the call (however many were close)
-  the_wrong_fare: { waves: [{ round: [2, 3], count: 2, kind: ['secforce', 'drone'] }] }, // the vehicle checkpoint sends a response pair, or its drones, to the stopped taxi
+  the_wrong_fare: { waves: [{ round: [2, 3], count: 2, kind: ['secforce', 'drone', 'houndDrone'] }] }, // the vehicle checkpoint sends a response pair, its drones, or its hounds (2026-12-06), to the stopped taxi
   last_tether: {
     maxExtraEnemies: 0,
     waves: [
-      { round: [2, 3], count: 2, kind: 'drone' }, // opening the vault launches the Hei Lok's security drones (how fast they scramble varies)
+      { round: [2, 3], count: 2, kind: ['drone', 'swarmDrone'] }, // opening the vault launches the Hei Lok's security drones, or a swarm of them (2026-12-06; how fast they scramble varies)
       { round: [5, 6], count: [1, 2], kind: 'corp' }, // the reactor-deck guards come up the stairs (one or two on shift)
     ],
   },

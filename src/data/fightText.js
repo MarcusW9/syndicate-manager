@@ -15,6 +15,9 @@ export const FIGHT_TEXT = {
   'kind.enforcer': 'enforcer',
   'kind.police': 'police officer',
   'kind.secforce': 'corporate security',
+  'kind.gunDrone': 'gun drone', // drone variety (2026-12-06): Claude's placeholders, the owner's to word
+  'kind.houndDrone': 'hound drone',
+  'kind.swarmDrone': 'drone swarm',
   // The same, plural (the plan's "likely enemies" line)
   'kind.hired.plural': 'hired guns',
   'kind.corp.plural': 'security guards',
@@ -22,6 +25,9 @@ export const FIGHT_TEXT = {
   'kind.enforcer.plural': 'enforcers',
   'kind.police.plural': 'police officers',
   'kind.secforce.plural': 'corporate security',
+  'kind.gunDrone.plural': 'gun drones',
+  'kind.houndDrone.plural': 'hound drones',
+  'kind.swarmDrone.plural': 'drone swarms',
   // The director's spotlights (DRAFT sentences so the keys read; the owner writes the wording, content question 1; Slice 1). Slots: {who}, {target}, {n}, {round}.
   'director.streak': '{who} drops {n} in two rounds.',
   'director.shieldWall': '{who} covers {target} again.',
