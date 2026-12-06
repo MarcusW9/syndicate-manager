@@ -16,7 +16,7 @@ import { hash01 } from '../core/rng.js';
 import { FIGHT } from '../data/fights.js';
 import { lineText } from '../core/fighttext.js';
 import { isClutch } from '../core/director.js';
-import { portrait } from './art.js';
+import { foeFace } from './fightsides.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
 
 /** How long a step takes at each pace (Watch is 1). Resolve cuts to the end of the round. */
@@ -473,11 +473,15 @@ export function createStage(svg, deps) {
   function foeToken(id, u, seed) {
     const look = (preview()?.knots ? (preview().knots.includes(u.kind) ? { bodies: [4, 6], rotor: u.kind === 'drone' } : null) : ENEMY_LOOKS[u.kind]);
     if (look?.bodies) return knotToken(id, u, seed, look);
+    const heavy = u.kind === 'gunDrone';
+    const r = heavy ? 8 : 6.5;
+    const clip = heavy ? 'url(#sp-heavy-face-clip)' : 'url(#sp-face-clip)';
     const g = node('g', { class: `sp-token fs-foe${u.kind ? ` fs-foe--${u.kind}` : ''}`, 'data-unit': id });
-    g.append(node('circle', { r: 6.5, class: 'fs-foe__bg' }));
-    const face = node('g', { class: 'sp-face', 'clip-path': 'url(#sp-face-clip)' });
-    face.innerHTML = portrait({ id: `foe-${seed}-${u.n}`, name: `${u.kind ?? 'foe'} ${u.n}`, age: 26 + ((seed + u.n * 7) % 20) }, { size: 13 }).replace('<svg ', '<svg x="-6.5" y="-6.5" ');
-    g.append(face, node('rect', { x: -7, y: -7, width: 14, height: 14, class: 'fs-foe__tint', 'clip-path': 'url(#sp-face-clip)' }), node('circle', { r: 6.5, class: 'sp-face__ring fs-foe__ring' }), node('text', { x: 6.5, y: 7, class: 'fs-foe__n' }, String(u.n)));
+    if (heavy) g.setAttribute('data-pip-y', '12');
+    g.append(node('circle', { r, class: 'fs-foe__bg' }));
+    const face = node('g', { class: 'sp-face', 'clip-path': clip });
+    face.innerHTML = foeFace(seed, u, r * 2, { map: true }).replace('<svg ', `<svg x="${-r}" y="${-r}" `);
+    g.append(face, node('rect', { x: -r - 0.5, y: -r - 0.5, width: r * 2 + 1, height: r * 2 + 1, class: 'fs-foe__tint', 'clip-path': clip }), node('circle', { r, class: 'sp-face__ring fs-foe__ring' }), node('text', { x: r, y: r + 0.5, class: 'fs-foe__n' }, String(u.n)));
     tokens.append(g);
     foes.set(id, g);
     return g;
@@ -488,7 +492,12 @@ export function createStage(svg, deps) {
     const g = foes.get(id);
     if (!g) return;
     const has = g.querySelector(':scope > .fs-plate');
-    if (n > 0 && !has) g.append(node('path', { class: 'fs-plate', d: 'M-8.6 -3 A9.2 9.2 0 0 1 8.6 -3 M-8.6 3 A9.2 9.2 0 0 0 8.6 3' }));
+    if (n > 0 && !has) {
+      const d = g.classList.contains('fs-foe--gunDrone')
+        ? 'M-10.1 -3 A10.7 10.7 0 0 1 10.1 -3 M-10.1 3 A10.7 10.7 0 0 0 10.1 3'
+        : 'M-8.6 -3 A9.2 9.2 0 0 1 8.6 -3 M-8.6 3 A9.2 9.2 0 0 0 8.6 3';
+      g.append(node('path', { class: 'fs-plate', d }));
+    }
     else if (!(n > 0) && has && !has.classList.contains('is-cracking')) has.remove();
   }
   // The vector (slice 3-ii-a): an infected enemy wears a pulsing green ring until it falls. Drawn from the round's snapshot (`infected`) and nothing else.
@@ -548,7 +557,7 @@ export function createStage(svg, deps) {
     let bar = g.querySelector(':scope > .fs-hpbar');
     if (!bar) {
       const y = Number(g.dataset?.pipY ?? g.getAttribute('data-pip-y') ?? 8.5);
-      const w = g.classList.contains('fs-knot') ? BAR_W + 4 : BAR_W;
+      const w = g.classList.contains('fs-knot') ? BAR_W + 4 : g.classList.contains('fs-foe--gunDrone') ? BAR_W + 3 : BAR_W;
       const r = (cls) => node('rect', { class: cls, x: -w / 2, y, width: w, height: BAR_H });
       bar = node('g', { class: 'fs-hpbar' });
       bar.append(r('fs-hpbar__bg'), r('fs-hpbar__ghost'), r('fs-hpbar__fill'));

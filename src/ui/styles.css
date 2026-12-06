@@ -1222,6 +1222,9 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .fsd__card--them .fsd__face { border-color: var(--accent); }
 .fsd__face svg { width: 100%; height: 100%; display: block; }
 .fsd__bar { position: relative; width: 30px; height: 4px; background: #1a1f28; overflow: hidden; }
+.fsd__card--heavy { width: 42px; }
+.fsd__card--heavy .fsd__face { width: 40px; height: 40px; }
+.fsd__card--heavy .fsd__bar { width: 38px; }
 .fsd__bar i { position: absolute; inset: 0; transform-origin: left; }
 .fsd__ghost { background: #ff9a5a; transition: transform 0.5s ease-out; }
 .fsd__fill { background: #5fe0a5; transition: transform 0.18s linear; }
