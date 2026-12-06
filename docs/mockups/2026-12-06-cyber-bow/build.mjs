@@ -69,6 +69,20 @@ const html = `<!doctype html>
 </style></head><body><main>
 <div><h1><small>Mockup · 2026-12-06 · not in the game</small>The folding bow</h1>
 <p class="lede">A new weapon archetype: long range, deadly, quiet, and it folds small enough for a stealth run or a hit. Five frames drawn like the game's guns (flat planes, hard light from the right, no outlines; the 96×32 gear frame open, the 64×64 square folded), each shown street and pro, in the stash under sodium light and on a runner under magenta. Then an arrowhead for each payload, names, and how it could fight.</p></div>
+<h3>Why a bow, in Lantern Bay</h3>
+<div class="cols">
+<section class="card"><header><h2>The reason</h2><span class="kick">proposed lore, not canon yet</span></header><ul>
+  <li>The city's own rule (WORLD.md, Weapons and drones): <i>"Owning one isn't the crime; being noticed using one is. Shots fired bring the Harbour Police and the cameras."</i></li>
+  <li>A bow gives the city nothing to notice: <b>no bang</b> for the cameras' microphones, <b>no flash</b>, <b>no casing</b>, <b>no metal</b> for a door scanner (carbon, horn and printed ceramic heads), and <b>nothing left behind</b>: the arrow comes home.</li>
+  <li>And it <b>folds into a bag</b> that walks past a guard. Night Market workshops build them, as they wire the nunchaku; Old Town still remembers the shape.</li>
+</ul></section>
+<section class="card"><header><h2>What's in one</h2><span class="kick">every frame</span></header><ul>
+  <li><b>Draw-lit string</b>: vat-grown silk round a light core. The draw itself lights it, no battery, brighter the further back: the tell on the fight screen that someone is about to loose.</li>
+  <li><b>Hush dampers</b>: magnetic pucks that catch the string dead the moment it is loosed. No twang. On the Old Moon they replace the bone bridges.</li>
+  <li><b>Bend thread</b> (pro): a sensor thread down each limb reads the bend and draws a range line in the runner's optic: they see where it will land.</li>
+  <li><b>Homing nock</b>: a lit nock that pings the runner's handset, so the arrow is found and taken home (the street ones just glow).</li>
+</ul></section>
+</div>
 <h3>Five frames</h3>
 <div class="frames">${FRAMES.map(frameCard).join('')}</div>
 <h3>Arrowheads: how a bow shows its runner's payload</h3>

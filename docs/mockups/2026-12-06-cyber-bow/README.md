@@ -9,6 +9,25 @@ Not in the game. `bows.js` holds the drawings (pure SVG strings, drawn like `ui/
 right, no outlines, the 96×32 frame open and the 64×64 square folded); `build.mjs` writes the static `index.html` and takes
 `desktop.png` (1440 wide) and `phone.png` (390 wide). Run: `node docs/mockups/2026-12-06-cyber-bow/build.mjs`.
 
+## Round 2 (same day): the Old Moon's ears hook in, and why a bow
+
+Owner, on the Old Moon: "its reaching outwards at the end instead of inwards. Also give it a slightly cyberpunk feel maybe through the
+strings ... this is a cyberpunk world so there should be a viable reason why they're used". Redrawn: the limbs run out and down and
+the stiff ears hook back up and in; the string runs from the ear tips to the dampers and across. Its new insides, and the reason for
+every bow, are on the page under "Why a bow, in Lantern Bay":
+
+- **The reason**, from canon (`WORLD.md`, Weapons and drones: "Owning one isn't the crime; being noticed using one is. Shots fired
+  bring the Harbour Police and the cameras"): a bow gives the city nothing to notice. No bang, no flash, no casing, no metal for a
+  scanner, nothing left behind; and it folds into a bag. Night Market workshops build them, as they wire the nunchaku.
+- **The systems** (every frame): a **draw-lit string** (vat silk round a light core; the draw lights it, brighter the further back:
+  the fight screen's tell that a shot is coming), **hush dampers** (magnetic pucks that kill the string the moment it is loosed; on
+  the Old Moon they replace the bone bridges), a **bend thread** on the pro (reads the limbs' bend, draws a range line in the
+  runner's optic) and a **homing nock** (the arrow is found and taken home).
+- Street Old Moon: a salvaged thread that only just lights, plain dampers. Verified: the thread, the dampers' rings and a draw meter on
+  the grip in the carrier's chrome colour, the bend thread along each limb.
+
+This is proposed lore: if the owner keeps it, it goes into `WORLD.md` through the `add-lore` skill.
+
 ## The five frames
 
 Each shown street (Standard) and pro (Verified) in the stash under the sodium lamp, pro on a runner under magenta light with green
@@ -20,7 +39,7 @@ chrome (the reference's colours), and folded.
 | **Kingfisher** | takedown recurve | bamboo laminate | cinnabar lacquer, gold trim, carbon limbs with a light channel, red silk tassel | limbs come off at two bolts, strapped along the riser |
 | **Cricket** | pocket compound | black polymer, hazard-yellow cams | graphite, lit cam rings | limbs telescope in; the smallest |
 | **Railwire** | coil bow, pro only (like the smart and coil sidearms) | none | clinic white or black shell, coil rings, emitter tips, lit monofilament string | limbs slide into the shell |
-| **Old Moon** | heritage horn bow | birch bark, paper talisman | black lacquer, gold clouds, red silk grip; nothing glows (ART.md rule 6) | three pieces in a silk bow bag |
+| **Old Moon** | horn bow, new insides (round 2: ears hook in) | birch bark, paper talisman, a dim salvaged string, plain dampers | black lacquer, gold clouds, red silk grip with a draw meter, lit string, damper rings and bend threads | three pieces in a silk bow bag |
 
 ## Arrowheads
 

@@ -205,42 +205,60 @@ function railwireFolded({ tier, light, neon }) {
     + [0, 1, 2].map((i) => `<rect x="${45.4 + i * 1.8}" y="11.6" width="0.9" height="0.9" fill="${neon}" opacity="${0.5 + i * 0.25}"/>`).join('') + '</g>';
 }
 
-// --- 5. Old Moon: a heritage horn bow, the old Lantern Bay way, rebuilt to take down at brass sleeves. Stiff ears angle forward at the
-// tips, the string rests on bone bridges. Street: birch-bark brown, a paper talisman. Verified and up: black lacquer, gold clouds, a red
-// silk grip. Nothing on it lights up (ART.md: only technology glows); its string catches the city light.
-const OM_LEFT = 'M44 9.6 C36 9.8 28 11.6 20.4 15.8';
-const OM_RIGHT = 'M52 9.6 C60 9.8 68 11.6 75.6 15.8';
-function oldMoonParts({ pro, light }) {
+// --- 5. Old Moon: a heritage horn bow's shape with new insides (owner, round 2: the ears should hook back in, not reach out; and
+// "this is a cyberpunk world so there should be a viable reason why they're used"). The limbs run out and down; the stiff ears hook back
+// up and in. Carbon-horn laminate, brass takedown sleeves, and the bow-wide systems (README "Why a bow"): a draw-lit string (a vat-silk
+// thread with a light core that the draw itself lights, brighter the further back), hush dampers in place of the bone bridges (magnetic
+// pucks that catch the string dead the moment it is loosed) and, on the pro, a bend thread down each limb that feeds the runner's optic
+// a range line. Street: birch-bark brown, a salvaged thread that lights dimly, plain dampers, a paper talisman. Verified and up: black
+// lacquer, gold clouds, a red silk grip with a draw meter, the thread and the dampers' rings in the carrier's chrome colour.
+const mirror = (d) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${n(96 - x)} ${y}`);
+const OM_LIMB = 'M44 9.6 C34 9.8 22 11.8 12.8 16.8';
+const OM_EAR = 'M12.8 16.8 Q9.6 11 18.4 6.2';
+const OM_STRING = 'M18.2 6.6 L13.6 17.8 L82.4 17.8 L77.8 6.6';
+function oldMoonParts({ pro, light, neon }) {
   const body = pro ? '#16171b' : '#5a3a24';
   return [
-    curve(OM_LEFT, 2.3, body, light), curve(OM_RIGHT, 2.3, body, light),
-    bar(20.6, 15.6, 6.2, 7.8, 0.85, 0.6, body, light), bar(75.4, 15.6, 89.8, 7.8, 0.85, 0.6, body, light),
-    ...[[20.4, 16.8], [75.6, 16.8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.9" fill="#e9e1cc"/>`),
+    curve(OM_LIMB, 2.3, body, light), curve(mirror(OM_LIMB), 2.3, body, light),
+    curve(OM_EAR, 1.5, body, light), curve(mirror(OM_EAR), 1.5, body, light),
+    pro ? [OM_LIMB, mirror(OM_LIMB)].map((d) => `<path d="${d}" stroke="${neon}" stroke-width="0.3" fill="none" stroke-dasharray="0 7 19 99"/>`).join('') : '', // the bend thread, on the limb
+    // the ear tips: a nock cap
+    ...[[18.4, 6.2], [77.6, 6.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.8" fill="${pro ? '#2a2f37' : '#9aa1ab'}"/>` + (pro ? `<circle cx="${x}" cy="${y}" r="0.3" fill="${neon}"/>` : '')),
+    // hush dampers where the bone bridges were
+    ...[[13.6, 17.6], [82.4, 17.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="${pro ? '#22262e' : '#454c57'}"/><path d="M${n(x - 1.1)} ${n(y - 0.6)} A1.3 1.3 0 0 1 ${n(x + 1.1)} ${n(y - 0.6)}" stroke="${lit('#454c57', light, 0.6)}" stroke-width="0.4" fill="none"/>`
+      + (pro ? `<circle cx="${x}" cy="${y}" r="0.85" stroke="${neon}" stroke-width="0.35" fill="none"/>` : `<circle cx="${x}" cy="${y}" r="0.4" fill="#9aa1ab"/>`)),
     poly([[42, 7.8], [54, 7.8], [54.6, 11.6], [48, 12.8], [41.4, 11.6]], body), `<rect x="42" y="7.8" width="12" height="0.8" fill="${lit(body, light, 0.5)}"/>`,
     pro ? [0, 1, 2, 3].map((i) => `<path d="M${43.4 + i * 2.6} 8.8 L${44.6 + i * 2.6} 12" stroke="#a8261e" stroke-width="1.1"/>`).join('')
+      + [0, 1, 2].map((i) => `<rect x="${n(53.6)}" y="${n(8.8 + i * 0.9)}" width="0.6" height="0.6" fill="${neon}" opacity="${0.45 + i * 0.25}"/>`).join('')
       : `<path d="M43 9.6 H53.4 M43.4 11 H53" stroke="${shade(body)}" stroke-width="0.5"/>`,
     ...[[37.6, 10.2, -8], [58.4, 10.2, 8]].map(([x, y, r]) => `<rect x="${x - 1.3}" y="${y - 1.5}" width="2.6" height="3" transform="rotate(${r} ${x} ${y})" fill="#a07c44"/><rect x="${x - 1.3}" y="${y - 1.5}" width="2.6" height="0.7" transform="rotate(${r} ${x} ${y})" fill="${lit('#a07c44', light, 0.5)}"/>`),
-    pro ? `<path d="M28 12.2 q1 -1.4 2 0 q1 1.2 2 0 M64 12.2 q1 -1.4 2 0 q1 1.2 2 0 M12 10.6 q0.8 -1.2 1.6 0 M82.4 10.6 q0.8 -1.2 1.6 0" stroke="#c9a24a" stroke-width="0.4" fill="none"/>`
-      : `<rect x="27" y="10.4" width="2.6" height="4.4" transform="rotate(-24 28.3 12.6)" fill="#e9d27c"/><path d="M27.8 11.6 L28.6 13.6 M28.6 11.2 L29 12.4" stroke="#b3261e" stroke-width="0.35" transform="rotate(-24 28.3 12.6)"/>`,
+    pro ? `<path d="M27 11.4 q1 -1.4 2 0 q1 1.2 2 0 M65 11.4 q1 -1.4 2 0 q1 1.2 2 0" stroke="#c9a24a" stroke-width="0.4" fill="none"/>`
+      : `<rect x="26.4" y="10" width="2.6" height="4.4" transform="rotate(-20 27.7 12.2)" fill="#e9d27c"/><path d="M27.2 11.2 L28 13.2 M28 10.8 L28.4 12" stroke="#b3261e" stroke-width="0.35" transform="rotate(-20 27.7 12.2)"/>`,
   ].join('');
 }
-function oldMoon({ tier, light }) {
+// The draw-lit string: a bright core in the chrome colour on the pro; on the street bow, a salvaged thread that only just lights.
+const omString = (pro, neon) => (pro ? glow(OM_STRING, mix(neon, '#ffffff', 0.25), 0.32)
+  : `<path d="${OM_STRING}" stroke="${neon}" stroke-width="1" opacity="0.07" fill="none"/><path d="${OM_STRING}" stroke="${mix('#c9c2ae', neon, 0.15)}" stroke-width="0.5" fill="none"/>`);
+function oldMoon({ tier, light, neon }) {
   const pro = tier !== 'standard';
-  return `<path d="M6.2 8.4 L19.6 17.6 L76.4 17.6 L89.8 8.4" stroke="${lit('#d9cfb6', light, 0.2)}" stroke-width="0.5" fill="none"/>` + oldMoonParts({ pro, light })
+  return omString(pro, neon) + oldMoonParts({ pro, light, neon })
     + (pro ? `<path d="M46.6 12.6 Q46 17 47 20" stroke="#b3261e" stroke-width="0.5" fill="none"/><path d="M46 20 L48 20 L48.6 24.6 L45.4 24.6 Z" fill="#b3261e"/><rect x="46.2" y="19.4" width="1.6" height="1" fill="#d9a441"/>` : '');
 }
-// Folded: three pieces in a silk bow bag, its cord tied; the ears show at the open end.
-function oldMoonFolded({ tier, light }) {
+// Folded: three pieces in a silk bow bag, its cord tied; the hooked ears show at the open end, the string coiled by the cord.
+function oldMoonFolded({ tier, light, neon }) {
   const pro = tier !== 'standard';
   const silk = pro ? '#a8261e' : '#4b4f3b';
   const body = pro ? '#16171b' : '#5a3a24';
   return '<g transform="translate(32 32) scale(1.1) translate(-34 -30)">' + [
-    bar(48, 26, 58, 18.6, 0.9, 0.6, body, light), bar(49.4, 27.6, 60, 22.4, 0.9, 0.6, body, light),
+    curve('M48 26.4 Q55 25 56.6 18.4', 1.4, body, light), curve('M49 28.6 Q57.4 28 60 22.2', 1.4, body, light),
+    ...[[56.6, 18.4], [60, 22.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.7" fill="${pro ? '#2a2f37' : '#9aa1ab'}"/>`),
     poly([[8, 27], [48, 24.6], [51, 26.6], [51, 33.4], [48, 35.4], [8, 33]], silk),
     poly([[8, 27], [48, 24.6], [51, 26.6], [50, 27.4], [47.6, 25.8], [8, 28]], lit(silk, light, 0.5)),
     poly([[8, 32], [48, 34.4], [51, 33.4], [51, 34], [48, 35.4], [8, 33]], shade(silk)),
     pro ? `<path d="M14 30 q2 -2.4 4 0 q2 2.2 4 0 M30 29.4 q2 -2.4 4 0 q2 2.2 4 0" stroke="#d9a441" stroke-width="0.5" fill="none"/>` : `<rect x="22" y="27.4" width="5" height="5" fill="#e9d27c" opacity="0.9"/><path d="M23.4 28.4 V31.4 M25.4 28.6 L24.6 31" stroke="#b3261e" stroke-width="0.5"/>`,
     `<path d="M42 25.2 V34.8" stroke="#d9a441" stroke-width="0.9"/><path d="M42 34.6 Q40 39 41 42 M42 34.6 Q44 39 43.4 41.6" stroke="#d9a441" stroke-width="0.6" fill="none"/>`,
+    pro ? glow('M34 38.6 a2.6 1.6 0 1 0 5.2 0 a2.6 1.6 0 1 0 -5.2 0', mix(neon, '#ffffff', 0.25), 0.3)
+      : `<ellipse cx="36.6" cy="38.6" rx="2.6" ry="1.6" stroke="${mix('#c9c2ae', neon, 0.15)}" stroke-width="0.5" fill="none"/>`,
   ].join('') + '</g>';
 }
 
@@ -254,8 +272,8 @@ export const FRAMES = [
     line: 'Short riser, telescoping limbs, big cams and a wrist strap. Folds smallest: fits a jacket pocket. Street: black polymer, hazard-yellow cams. Verified: graphite with lit cam rings.' },
   { id: 'railwire', name: 'Railwire', kind: 'coil bow (pro only)', tiers: ['white', 'black'], open: railwire, folded: railwireFolded,
     line: 'Pro only, like the smart and coil sidearms. One sculpted shell tip to tip, coil rings that hold the draw, emitter tips, a monofilament string that lights under tension. Limbs slide into the shell.' },
-  { id: 'oldmoon', name: 'Old Moon', kind: 'heritage horn bow', tiers: ['standard', 'verified'], open: oldMoon, folded: oldMoonFolded,
-    line: 'The old way, rebuilt to take down at brass sleeves. Stiff ears, bone string bridges. Street: birch bark and a paper talisman. Verified: black lacquer, gold clouds, red silk grip. Nothing on it glows.' },
+  { id: 'oldmoon', name: 'Old Moon', kind: 'horn bow, new insides', tiers: ['standard', 'verified'], open: oldMoon, folded: oldMoonFolded,
+    line: 'An old shape with new insides. The limbs run out, the stiff ears hook back in; carbon-horn laminate that takes down at brass sleeves. A draw-lit silk string, hush dampers where the bone bridges were, and on the pro a bend thread down each limb that gives the runner a range line. Street: birch bark, a salvaged thread that only just lights, a paper talisman. Verified: black lacquer, gold clouds, a red silk grip with a draw meter.' },
 ];
 
 // --- Arrowheads: how a bow shows a runner's payload (data/builds.js PAYLOADS) on the arrow, plus two new heads for bow-only ideas.
