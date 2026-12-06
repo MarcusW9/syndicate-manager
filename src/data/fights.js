@@ -200,6 +200,7 @@ export const FIGHT_JOBS = {
   // The six jobs rewritten from the Seventy-One Floors prep that never shipped (2026-11-25): carrying or collecting holds and extracts; the plant-room repair and the rota hold the hack.
   loading_slot: 'holdExtract', relay_courier: 'holdExtract', half_a_repair: 'holdHack', the_test_rota: 'holdHack', before_the_inventory: 'holdExtract', the_wrong_hands: 'holdExtract',
   the_wrong_fare: 'holdHack',
+  recall_notice: 'holdExtract', unclaimed_freight: 'holdExtract',
   // The fourteen jobs with a fight in their own crises, moved to engine 2 together (owner, 2026-11-17): no recipes, the district's own force.
   kidnap: 'holdExtract', casino: 'holdHack', clinic: 'holdYard', ledger: 'holdExtract', container409: 'holdExtract', chrome: 'holdHack',
   low_water: 'holdExtract', mooring_watch: 'holdYard', count_against_paper: 'holdHack', quarter_to_two: 'holdExtract',
@@ -234,6 +235,8 @@ export const PRIORITY_WORDS = ['protected', 'radio', 'low', 'exposed', 'approach
 // the alarm clock and the pressure clock, else FIGHT.maxExtraEnemies. Which jobs get waves is the owner's to write
 // (the handoff's content question 2). The format and a checklist: docs/fight-recipe-template.md.
 export const FIGHT_RECIPES = {
+  recall_notice: { maxExtraEnemies: 0, waves: [{ round: 1, count: 1, kind: 'houndDrone' }] }, // a Hound comes up the service stairs
+  unclaimed_freight: { maxExtraEnemies: 0, waves: [{ round: [2, 3], count: 2, kind: 'houndDrone' }] }, // the depot kennel sends a pair before pickup
   still_connected: {
     waves: [
       { round: [3, 4], count: [2, 3], kind: 'secforce' }, // the shift office sends another pair (three on a full shift) to reclaim the crane's maintenance station

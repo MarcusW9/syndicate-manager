@@ -8,7 +8,9 @@ import * as F from '../src/core/fight.js';
 import { planView } from '../src/core/fightview.js';
 import { kindWord, kindPlural } from '../src/core/fighttext.js';
 import { coverage } from '../src/core/squad.js';
-import { templateById } from '../src/core/jobs.js';
+import { addOffer, templateById } from '../src/core/jobs.js';
+import { runIncident, startMission } from '../src/core/mission.js';
+import { stageOf } from '../src/core/runfight.js';
 import { ENEMIES, ENEMY_HIT, OPPOSITION, SITE_ENEMIES } from '../src/data/fights.js';
 import { PAYLOADS } from '../src/data/builds.js';
 import { FIGHT_TEXT } from '../src/data/fightText.js';
@@ -83,3 +85,43 @@ test('the jobs that list a drone force, and the plan\'s likely enemies name what
     assert.match(p.kindsLine, new RegExp(kindPlural('gunDrone')), `${id}: the plan names the gun platform (${p.kindsLine})`);
   }
 });
+
+for (const [id, ride, earliest, latest, hounds] of [
+  ['recall_notice', 'van', 1, 1, 1],
+  ['unclaimed_freight', 'launch', 2, 3, 2],
+]) {
+  test(`${id} promises and stages an all-drone extraction with a Hound wave`, () => {
+    const tpl = templateById(id);
+    let s = createNewGame({ seed: 4, startCrew: 'fresh' });
+    s.jobs = [];
+    addOffer(s, id);
+    const offer = s.jobs[0];
+    const team = s.crew.slice(0, tpl.crewSize);
+    s = startMission(s, offer.id, team.map((op) => op.id), 'stealth');
+    const am = s.activeMission;
+    am.step = am.queue.findIndex((q) => q.id === 'finaleFight');
+    assert.ok(am.step >= 0, 'the authored fight replaces the target incident');
+    s = runIncident(s);
+    const b = s.activeMission.battle;
+    assert.equal(b.type, 'holdExtract');
+    assert.equal(b.ride ?? 'van', ride);
+    assert.equal(b.enemies.filter((e) => e.kind === 'gunDrone').length, 1);
+    assert.ok(b.enemies.some((e) => e.kind === 'drone'));
+    assert.ok(b.enemies.every((e) => ['gunDrone', 'drone'].includes(e.kind)));
+
+    const { fight2 } = coverage(tpl, team, 'stealth', { threat: am.threat, jobId: offer.id });
+    const rng = makeRng(11);
+    const planned = F.buildFight(fight2, rng);
+    assert.deepEqual(F.likelyKinds(planned), ['gunDrone', 'drone', 'houndDrone']);
+    assert.deepEqual(planned.recipe, b.recipe);
+    const round = b.recipe.waves[0].round;
+    assert.ok(round >= earliest && round <= latest);
+    const openingCount = b.enemies.length;
+    for (let r = 1; r <= round; r += 1) {
+      F.startRound(b, rng);
+      assert.deepEqual(b.enemies.slice(openingCount).map((e) => e.kind), r === round ? Array(hounds).fill('houndDrone') : []);
+    }
+    const staged = Object.values(stageOf(b).units).filter((u) => u.side === 'enemy').map((u) => u.kind);
+    assert.ok(['gunDrone', 'drone', 'houndDrone'].every((kind) => staged.includes(kind)));
+  });
+}
