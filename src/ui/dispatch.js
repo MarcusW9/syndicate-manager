@@ -236,15 +236,8 @@ function feedSlides() {
   }
   const board = boardSlide();
   if (board) slides.push(board);
-  const out = crewsOut(state);
-  const side = sideTasksOut(state);
-  if (out.length || side.length) {
-    const rows = [
-      ...out.map((c) => `<li>${faces(opsOf(c.crewIds))}<span class="dsp-row__text"><span class="dsp-row__title">${esc(c.name)}</span><span class="dsp-row__sub">${esc(cityName(c.district))}${c.waiting ? ' · calling' : ''}</span></span><span class="dfeed__when">Back ${esc(calendar(c.returnDay).weekday)}</span></li>`),
-      ...side.map((t) => `<li>${faces(opsOf(t.crewIds))}<span class="dsp-row__text"><span class="dsp-row__title">Side work</span><span class="dsp-row__sub">${esc(cityName(t.district))}</span></span></li>`),
-    ].slice(0, 4).join('');
-    slides.push({ title: 'Crews out now', html: `<div class="dfeed__mapwrap"><div class="dfeed__map">${feedMap(mapDistricts(null))}</div><ul class="dfeed__list">${rows}</ul></div>` });
-  }
+  const out = outSlide();
+  if (out) slides.push(out);
   const back = state.inbox.filter((m) => m.type === 'report' && m.back?.away && m.day === state.day);
   if (back.length) {
     const districts = mapDistricts(null).map((x) => ({ ...x, crews: [] }));
@@ -268,6 +261,8 @@ function feedSlides() {
 function feed() {
   const slides = feedSlides();
   if (!slides.length) return '';
+  // A crew calling: the feed opens on Out now (once; a dot or the timer moves it on from there).
+  if (V.feedSlide == null) { const c = slides.findIndex((x) => x.calling); if (c >= 0) V.feedSlide = c; }
   const on = (V.feedSlide ?? 0) % slides.length;
   const dots = slides.length > 1 ? `${slides.map((s, i) => `<button class="dfeed__dot ${i === on ? 'is-on' : ''}" data-action="feed-go" data-id="${i}" aria-label="Show ${esc(s.title)}" aria-current="${i === on}"><span></span></button>`).join('')}
       <button class="dfeed__pause" data-action="feed-pause" aria-label="${V.feedPaused ? 'Play the feed' : 'Pause the feed'}">${V.feedPaused ? '▶' : '❚❚'}</button>` : '';
@@ -299,6 +294,7 @@ export function mountFeed(rootEl) {
   const el = rootEl?.querySelector?.('.dfeed');
   const n = Number(el?.dataset.slides ?? 0);
   if (!el || n < 2 || V.feedPaused) return;
+  if (el.querySelector('.dfeed__slide.is-on .outrow.is-open')) return; // a crew's row open in the feed holds it (2026-12-06)
   if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const timer = el.querySelector('.dfeed__timer');
   const runTimer = () => { if (!timer) return; timer.classList.remove('is-run'); void timer.offsetWidth; timer.classList.add('is-run'); }; // restart the fill
@@ -380,23 +376,25 @@ function updatesList() {
     </section>`;
 }
 
-/** Today as the dispatcher. */
 /**
- * Today's crews out, a row per crew (2026-12-04; agreed 2026-11-26 with the crews-out rows, decision log): the rows City's
- * Out now draws (ui/outrows.js; tap one to open it in place, a call is the row's small link), calls first, in Jobs'
- * instrument panel, with the map one tap away. Was one line ("2 crews out · 1 call waiting") to City › Map.
+ * Out now, as a slide in the feed (owner, 2026-12-06: "cant this sit inside the second screenshot ... or another tab of that"):
+ * the city map with the crews on it, and beside it City's Out now rows (ui/outrows.js; tap one to open it in place, a call is the
+ * row's small link), calls first. Was its own panel at the top of the side column (2026-12-05), which pushed Updates below the
+ * first screen. The feed stops turning while a row is open (mountFeed) and opens on this slide while a crew is calling (feed).
  */
-function outPanel() {
+function outSlide() {
   const rows = [...crewsOut(state).map(jobRow), ...expeditionsOut(state).map(tripRow), ...sideTasksOut(state).map(sideRow)];
-  if (!rows.length) return '';
+  if (!rows.length) return null;
   const calling = rows.filter((r) => r.waiting).length;
-  return `<section class="jx-panel cx-out dsp-out" aria-label="Crews out">
-      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Out now // </span>${rows.length} out${calling ? ` · ${calling} calling` : ''}</h2></div>
-      <div class="cx-out__rows">${outRows(rows)}</div>
-      <button class="jx-foot" data-action="goto" data-id="city:map">On the map ›<span>City</span></button>
-    </section>`;
+  return {
+    title: `Out now · ${rows.length} out${calling ? ` · ${calling} calling` : ''}`,
+    calling: calling > 0,
+    html: `<div class="dfeed__mapwrap"><div class="dfeed__map">${feedMap(mapDistricts(null))}</div><div class="dfeed__out dsp-out">${outRows(rows)}</div></div>`,
+    open: '<button class="dfeed__open linkbtn" data-action="goto" data-id="city:map">On the map ›</button>',
+  };
 }
 
+/** Today as the dispatcher. */
 export function renderDispatch() {
   const { open, shown } = inboxView();
   const { list, line, opener, face: mood } = jossDay();
@@ -425,7 +423,7 @@ export function renderDispatch() {
       ${weekRow()}
       <div class="dispatch__grid">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
-        <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${outPanel()}${renderOutLine({ crews: false })}${feed()}${updatesList()}`}</div>
+        <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${renderOutLine({ crews: false })}${feed()}${updatesList()}`}</div>
       </div>
     </div>`;
 }

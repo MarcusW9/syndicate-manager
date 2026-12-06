@@ -3996,7 +3996,7 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 @media (max-width: 639px) {
   .dfeed__mapwrap { grid-template-columns: 1fr; }
   .dfeed__map { width: min(100%, 300px); margin: 0 auto; }
-  .dfeed__list { border-left: 0; border-top: 1px solid var(--dsp-hair); }
+  .dfeed__list, .dfeed__out.dsp-out { border-left: 0; border-top: 1px solid var(--dsp-hair); }
 }
 .dsp-list { min-width: 0; }
 /* All news (owner, 2026-11-29: Older news did nothing on wide screens): every update in a box of its own that scrolls, so the old ones
@@ -4524,6 +4524,16 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx .outrow.is-call, .dsp-out .outrow.is-call { border-color: rgba(207, 84, 80, 0.5); border-left-color: #cf5450; }
 /* Today's crews out as rows (2026-12-04, ui/dispatch.js outPanel): City's Out now panel in the dispatcher's side column. */
 .dsp-out { margin: 0 0 14px; }
+.dfeed__out.dsp-out { margin: 0; padding: 8px 10px; border-left: 1px solid var(--dsp-hair); min-width: 0; } /* Out now in the feed (2026-12-06) */
+.dfeed__out .outrows { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.dfeed__mapwrap:has(.dfeed__out) { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); } /* the rows get the room; the map is a glance */
+.dfeed__out .outrow__row { padding-right: 84px; }
+.dfeed__out .outrow__act, .dfeed__out .outrow__back { right: 6px; letter-spacing: 0.08em; }
+@media (max-width: 1099px) { /* the side column is too narrow for rows beside the map: the map on top, the rows under it */
+  .dfeed__mapwrap:has(.dfeed__out) { grid-template-columns: 1fr; }
+  .dfeed__mapwrap:has(.dfeed__out) .dfeed__map { width: min(100%, 300px); margin: 0 auto; }
+  .dfeed__out.dsp-out { border-left: 0; border-top: 1px solid var(--dsp-hair); }
+}
 .dsp-out .outrow__faces .face { box-shadow: 0 0 0 2px #1a191e; }
 .cx-tonight .tonight { gap: 0; padding: 0 0 8px; }
 .cx-tonight .tonight > li { padding: 0; }
