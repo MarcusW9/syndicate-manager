@@ -246,7 +246,8 @@ test('over two years: never fewer than four tongs, every card belongs to a real 
       if (t.status === 'folded') folds++;
       if (t.formedDay > 1) { forms++; if (t.status === 'active') assert.equal(s.rivals.cards.find((c) => c.id === t.headId)?.tongId, t.id, 'its head is its own'); assert.notEqual(t.home, 'silt'); }
     }
-    assert.ok(s.rivals.cards.length >= 25 && s.rivals.cards.length <= 70, `the cast stays a sensible size (${s.rivals.cards.length})`);
+    // The city pyramid (2026-12-05) makes the city 72 tongs: about 300 named people, not the old 25 to 70 (decision log).
+    assert.ok(s.rivals.cards.length >= 200 && s.rivals.cards.length <= 420, `the cast stays a sensible size (${s.rivals.cards.length})`);
   }
   assert.ok(folds > 3, `tongs do fold (${folds})`);
   assert.ok(forms > 2, `tongs do form (${forms})`);
@@ -285,11 +286,11 @@ test('a v53 save upgrades: grudge becomes regard, and the free name is scheduled
   assert.ok(loaded.rivals.nextOfferDay > loaded.day);
 });
 
-test('a year of rivals, scouted and signed, still adds under 30KB to a save', () => {
+test('a year of rivals, scouted and signed, still adds under 200KB to a save (30KB before the city pyramid)', () => {
   const s = game(13);
   weeks(s, 52);
   for (const c of s.rivals.cards.slice(0, 10)) s.rivals.scouted[c.id] = 2;
-  assert.ok(JSON.stringify(s.rivals).length < 30 * 1024, `${JSON.stringify(s.rivals).length} bytes`);
+  assert.ok(JSON.stringify(s.rivals).length < 200 * 1024, `${JSON.stringify(s.rivals).length} bytes`);
 });
 
 test('slugs find cards, so the view can name a card with no digits', () => {

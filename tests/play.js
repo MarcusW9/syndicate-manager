@@ -139,8 +139,8 @@ export function autoFounders(state) {
  * still cover this plus four weeks of their wage. onDay(state), if given, sees the state after each day. lead: name an inside leader
  * on every job, as Joss's picks do (off by default, so the older measurements stay comparable).
  */
-export function playWeeks(weeks, seed, policy = carefulPolicy, { startCrew = 'classic', hireAbove = null, onDay = null, lead = false } = {}) {
-  let s = createNewGame({ seed, startCrew });
+export function playWeeks(weeks, seed, policy = carefulPolicy, { startCrew = 'classic', hireAbove = null, onDay = null, lead = false, pyramid = false } = {}) {
+  let s = createNewGame({ seed, startCrew, pyramid });
   if (s.founding) s = autoFounders(s);
   let deaths = 0;
   for (let day = 0; day < weeks * 7; day++) {

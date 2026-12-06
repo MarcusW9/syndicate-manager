@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
+import { pyramidBlock } from '../src/ui/pyramid.js';
 import { weeklyRivals, rivalView, namesOnTheStreet } from '../src/core/rivals.js';
 import { bookView, bookCandidates, baseScore } from '../src/core/book.js';
 import { importSave } from '../src/save/save.js';
@@ -114,13 +115,14 @@ test("the age of a read is a word, and the view and the page show no digit for i
 test('the tong card shows "?" before any watching and the chip only after', () => {
   const s = weeks(game(7), 8); const t = withRoster(s);
   assert.equal(rivalView(s).tiers.flatMap((x) => x.tongs).find((x) => x.id === t.id).state, null);
-  const before = renderTongs(s);
+  const page = () => renderTongs(s, null, undefined, 'all', t.division); // the pyramid lists the houses of the division opened
+  const before = page();
   assert.match(before, /chip--state chip--unknown[^>]*>\?</);
   assert.doesNotMatch(before, /chip--state chip--(flush|steady|stretched|selling)/, 'no state word without watching');
   watched(s, t, 1);
   const v = rivalView(s).tiers.flatMap((x) => x.tongs).find((x) => x.id === t.id);
   assert.ok(['flush', 'steady', 'stretched', 'selling'].includes(v.state));
-  assert.match(renderTongs(s), new RegExp(`chip--state chip--${v.state}`));
+  assert.match(page(), new RegExp(`chip--state chip--${v.state}`));
   // Stale after eight weeks a level: the chip goes back to "?".
   s.day += WATCH.houseStaleWeeks * 7;
   assert.equal(houseLevel(s, t.id), 0);
@@ -154,9 +156,11 @@ test('without a read a tong shows its head and public names only; level 1 shows 
 
 test('a quiet name is off the street, off the slate and off the file until a rule reveals it', () => {
   const was = WATCH.quietChance; WATCH.quietChance = 1;
+  const drift = RIVALS.driftChance; // the pick is young, and young names drift: keep them home for the test (72 tongs change the draws)
   try {
     const s = weeks(game(14), 6);
-    const t = active(s)[0]; t.style = 'quiet';
+    RIVALS.driftChance = 0;
+    const t = withRoster(s, 3); t.style = 'quiet'; // the pyramid's upstarts keep two or three names: a house with somebody besides its head
     for (const c of s.rivals.cards) if (c.tongId === t.id) c.quiet = false;
     const pick = rosterOf(s.rivals, t).find((c) => c.id !== t.headId);
     pick.age = 22; pick.rating = 60; pick.peak = 60; pick.form = 0; pick.fame = 'respected'; pick.quiet = undefined; pick.since = s.day;
@@ -178,7 +182,7 @@ test('a quiet name is off the street, off the slate and off the file until a rul
     assert.ok(!isQuiet(pick));
     pick.fame = 'respected'; pick.quiet = true; pick.tongId = null;
     assert.ok(!isQuiet(pick), 'free again: not quiet');
-  } finally { WATCH.quietChance = was; }
+  } finally { WATCH.quietChance = was; RIVALS.driftChance = drift; }
 });
 
 test('quiet names are rare, only at a quiet-style or short-table house, only young and rising, one a house', () => {
@@ -278,7 +282,8 @@ test('the view walk finds no digits or numbers in a read, a chip, the file or th
       for (const t of v.tiers.flatMap((x) => x.tongs)) { noDigits(t.read, 'read'); noDigits(t.table, 'table'); noDigits({ s: t.state, l: t.looking, o: t.others }, 'chip'); }
       noDigits(bookView(s), 'book');
     }
-    const html = renderTongs(s).replace(/<[^>]+>/g, ' ');
+    // The city pyramid (2026-12-05) counts places and standing by design: the rest of the page stays without digits.
+    const html = renderTongs(s).replace(pyramidBlock(s), ' ').replace(/<[^>]+>/g, ' ');
     assert.doesNotMatch(html.replace(/&#\d+;/g, ''), /\d/, 'no digits on the page');
   }
 });

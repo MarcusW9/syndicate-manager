@@ -183,6 +183,8 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 103 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v107: `state.rivals.sale` (one sale or null) becomes `state.rivals.sales`, a list of `{ tongId, cardIds, untilDay }`, one a house; a tong may carry `soldDay` (the day it last started selling; with the pyramid it rests a year after). Migration wraps the old sale in a list (`core/overreach.js`).
+- v106: the recruit intake (`core/intake.js`): `state.rivals.intake` `{ target, carry }` (set on its first Sunday), a card's optional `debut` and `origin`, a tong's optional `rookieSeason`. No migration writes.
 - v103: a trip (`state.expeditions.active[]`) and a post (`state.contracts.active[]`) keep `grew` [{ opId, handle, stat, from, to }] (`core/development.js growAway`): the trip's report and the week's post pay lines say who grew; a post's list clears when it is paid. Older ones out: `[]`.
 - v102: job variants (`core/variants.js`): an offer and a run may carry `variant` ({ beats, title }). Optional; none means each beat's first version under the job's own name.
 - v101: an engine-2 fight carries `ride`, what the crew boards on an extraction (a job's `pickup`, e.g. Last Tether's `'launch'`; `core/fighttext.js lineText` fills `{ride}`, the van when null). Older fights: null.

@@ -45,16 +45,30 @@ export const cardSlug = (card) => slug(card.name);
 export const tierForRating = (rating) => (rating < 30 ? 'rookie' : rating < 55 ? 'pro' : 'veteran');
 
 // What a card's name already carries: standing, fame and a record, capped at Respected so nobody
-// is signed as Elite (fame and a Legend are earned here). The rating's other parts then fit it.
-const CAREER_STANDING = { unknown: 5, known: 25, respected: 50 };
-function careerOf(card) {
-  const fame = card.fame === 'elite' ? 'respected' : card.fame;
+// is signed as Elite (fame and a Legend are earned here), unless the card's rating needs more (careerOf).
+// The rating's other parts then fit it.
+const CAREER_STANDING = { unknown: 5, known: 25, respected: 50, elite: 90 };
+const CAREER_FAME = ['unknown', 'known', 'respected', 'elite'];
+const careerAt = (card, fame) => {
   const jobs = clamp(Math.min((card.age - 18) * 4, Math.round(cardRating(card) * 1.5)), 0, 120); // a low rating can't carry a long record
   return { fame, standing: CAREER_STANDING[fame] ?? 5, record: { ...freshRecord(), jobs, clean: Math.round(jobs * 0.6), wins: Math.round(jobs * 0.8) } };
+};
+/**
+ * A card's career as a runner: its fame (an elite card comes over as respected), unless no runner at that fame can carry the
+ * card's rating. The city pyramid (2026-12-05) draws names strong enough that some can't (a young Great House name, or one
+ * above about 81), so their fame steps up until one fits, Renowned at most; every name that fitted before is unchanged.
+ */
+function careerOf(card) {
+  const first = card.fame === 'elite' ? 'respected' : card.fame;
+  for (let i = Math.max(0, CAREER_FAME.indexOf(first)); i < CAREER_FAME.length; i++) {
+    const career = careerAt(card, CAREER_FAME[i]);
+    if (fitOf(card, career).diff <= 1) return career;
+  }
+  return careerAt(card, 'elite');
 }
 
-/** The stats a card would have as a runner, fitted so ratingOf matches the card's rating within a point or two. */
-function statsFor(card, career, rng, seed) {
+/** The closest stats the role's three can reach for this career: the fitting ones, and the best. */
+function fitOf(card, career) {
   const tier = tierForRating(cardRating(card));
   const profile = ROLE_PROFILES[card.role];
   const [sec1, sec2] = profile.secondary;
@@ -74,6 +88,14 @@ function statsFor(card, career, rng, seed) {
       }
     }
   }
+  return { fits, best, diff: best.diff };
+}
+
+/** The stats a card would have as a runner, fitted so ratingOf matches the card's rating within a point or two. */
+function statsFor(card, career, rng, seed) {
+  const profile = ROLE_PROFILES[card.role];
+  const [sec1, sec2] = profile.secondary;
+  const { fits, best } = fitOf(card, career);
   const stats = { ...(fits.length ? fits[Math.floor(rng() * fits.length)] : best.stats) };
   // The stats outside the role's own: low, never above the second-best one. Endurance (save v61) draws
   // from its own hash when it is one of them, so the card's other stats and handle stay as they were.

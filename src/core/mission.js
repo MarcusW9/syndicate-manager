@@ -69,6 +69,7 @@ import { heistResult, heistFor } from './heists.js';
 import { lootFor } from './loot.js';
 import { statLabel } from '../data/stats.js';
 import { markDays } from './advlog.js';
+import { notePyramidJob } from './pyramid.js';
 
 const EXIT_KINDS = new Set(['abort', 'extract']);
 const STABILISE_DIFFICULTY = 9;
@@ -1244,6 +1245,7 @@ function finish(state) {
 
   // Everyone's record of the job, the dead included (they go to the memorial with a summary).
   const facts = recordJob(state, am, { threat, outcome: deaths.length ? 'loss' : am.aborted ? 'aborted' : 'completed', heatGain, deaths });
+  notePyramidJob(state, threat, deaths.length ? 'loss' : am.aborted ? 'aborted' : 'completed'); // the city pyramid's standing (core/pyramid.js); no-op without it
 
   const fallen = fallenOf(am, deaths, how); // before they leave the crew: their record has this job in it now
   for (const op of deaths) {

@@ -4868,6 +4868,90 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 @keyframes holo-drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { .tierframe--gold::after { animation: none; background-position: 40% 50%; } }
 
+/* ===== The city pyramid (step 2, 2026-12-05; ui/pyramid.js). The owner's look: docs/mockups/2026-12-05-city-pyramid
+   round 11, C1. Night sky with magenta and cyan haze, pagoda roofs, lanterns one size and a colour a division (--c),
+   the table beside it on wide screens. Panels keep the skin's cut corner. ===== */
+.py { --py-teal: #6fb8b0; --py-amber: #e2a23f; --py-red: #cf5450; --py-hair: #2c2a30; --py-edge: #34313a; margin: 8px 0 14px; display: grid; gap: 14px; }
+@media (min-width: 900px) { .py { grid-template-columns: minmax(300px, 0.9fr) 1.3fr; align-items: start; } }
+.py-panel { position: relative; background: linear-gradient(180deg, #1a191e, #121115); border: 1px solid var(--py-edge); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.py-ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #0f0e12; border-bottom: 1px solid var(--py-hair); font: 600 0.68rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #8a93a6; }
+.py-ph b { color: var(--py-teal); font-weight: 600; } .py-ph i { font-style: normal; }
+/* The card */
+.py-hero { position: relative; overflow: hidden; padding: 100px 20px 96px; background: linear-gradient(180deg, #07060d 0%, #120c22 45%, #2a0f2c 80%, #4a1430 100%); }
+.py-hero > * { position: relative; }
+.py-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px); }
+.py-hero .py-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.py-hero .py-roofs { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 86px; }
+.py-string { position: absolute !important; left: 0; right: 0; top: 0; height: 80px; }
+.py-cord { position: absolute; left: 0; top: 0; width: 100%; height: 60px; }
+.py-string > span { position: absolute; transform: translateX(-50%); }
+.py-lan { overflow: visible; display: block; }
+.py-badge { position: absolute !important; right: 18px; top: 78px; }
+.py-kick { margin: 0; font: 600 0.62rem var(--display); letter-spacing: 0.24em; text-transform: uppercase; color: #ff6fb0; text-shadow: 0 0 8px rgba(255,79,163,0.7); }
+.py-hero h3 { margin: 4px 0 0; font: 700 1.5rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: #fff; text-shadow: 0 0 10px rgba(127,232,255,0.35); }
+.py-big { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 0; }
+.py-big b { font: 700 3.4rem var(--display); line-height: 0.95; color: #7ff3ff; text-shadow: 0 0 6px #29e6f0, 0 0 22px rgba(41,230,240,0.6); }
+.py-big span { font: 600 1.1rem var(--display); letter-spacing: 0.06em; color: #a78bc0; }
+.py-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; border-top: 1px solid rgba(41,230,240,0.35); background: linear-gradient(90deg, rgba(7,6,13,0.75), rgba(7,6,13,0.35)); }
+.py-stats div { padding: 8px 0 6px; } .py-stats div + div { padding-left: 12px; border-left: 1px solid rgba(255,79,163,0.3); }
+.py-stats b { display: block; font: 700 1.2rem var(--display); color: #fff; } .py-stats span { font: 600 0.56rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: #a78bc0; }
+/* The divisions */
+.py-list { list-style: none; margin: 0; padding: 12px 10px 14px; display: grid; gap: 8px; }
+.py-row { position: relative; display: grid; grid-template-columns: 50px 1fr auto 14px; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 4px 18px 4px 4px; text-align: left; color: inherit; font: inherit; border: 0; cursor: pointer;
+  background: linear-gradient(90deg, #191321, #110d18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 3px 8px rgba(0,0,0,0.45); }
+.py-row::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.py-row__lan { display: grid; place-items: center; }
+.py-row__what b { display: block; font: 700 0.95rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: #f1ecf6; }
+.py-row__what small { display: block; margin-top: 1px; font-size: 0.74rem; color: #8f86a3; }
+.py-row__c { font: 700 1rem var(--display); text-align: right; color: var(--c); text-shadow: 0 0 8px color-mix(in srgb, var(--c) 60%, transparent); }
+.py-row__c small { display: block; text-transform: uppercase; font: 600 0.52rem var(--display); letter-spacing: 0.16em; color: #6e6680; text-shadow: none; }
+.py-row em { font-style: normal; font-size: 1.1rem; color: #6e6680; }
+.py-row.is-open:not(.is-ours) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), 0 3px 8px rgba(0,0,0,0.45); }
+.py-row.is-ours { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, #120d18), #110d18); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent), 0 0 14px color-mix(in srgb, var(--c) 30%, transparent); }
+.py-row.is-ours .py-row__what b { color: #fff; } .py-row.is-ours .py-row__what small { color: color-mix(in srgb, var(--c) 70%, #fff); }
+.py-here { text-transform: uppercase; position: absolute; right: 44px; top: -7px; padding: 1px 6px; font: 700 0.5rem var(--display); letter-spacing: 0.2em; color: #07060d; background: var(--c); box-shadow: 0 0 8px var(--c); }
+/* The table */
+.py-tbl { list-style: none; margin: 0; padding: 4px 0 6px; }
+.py-t { display: grid; grid-template-columns: 26px 26px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 14px 6px 11px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-left: 3px solid transparent; border-bottom: 1px solid var(--py-hair); cursor: pointer; }
+div.py-t { cursor: default; }
+.py-t__p { font: 700 1rem var(--display); color: #8a93a6; text-align: right; font-variant-numeric: tabular-nums; }
+.py-t__n { min-width: 0; }
+.py-t__n strong { display: block; font: 700 0.98rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #e9ecf1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.py-t__n small { display: flex; align-items: center; gap: 8px; margin-top: 2px; color: #8a93a6; font-size: 0.74rem; white-space: nowrap; overflow: hidden; }
+.py-t__s { font: 700 1.15rem var(--display); color: #e9ecf1; font-variant-numeric: tabular-nums; text-align: right; }
+.py-t__s small { display: block; font: 600 0.56rem ui-monospace, Menlo, monospace; letter-spacing: 0.12em; color: #6b7280; text-transform: uppercase; }
+.py-meter { display: block; width: 44px; height: 3px; margin: 3px 0 0 auto; background: #2c2a30; } .py-meter i { display: block; height: 100%; background: #8a93a6; }
+.py-t.is-up .py-meter i { background: var(--py-teal); } .py-t.is-ours .py-meter i { background: #3de8d8; } .py-t.is-down .py-meter i { background: var(--py-red); } .py-t.is-risk .py-meter i { background: var(--py-amber); }
+.py-t.is-up { border-left-color: var(--py-teal); background: linear-gradient(90deg, rgba(111,184,176,0.08), transparent 60%); }
+.py-t.is-down { border-left-color: var(--py-red); } .py-t.is-risk { border-left-color: var(--py-amber); }
+.py-t.is-ours { background: linear-gradient(90deg, rgba(61,232,216,0.14), rgba(61,232,216,0.03)); }
+.py-t.is-ours .py-t__n strong, .py-t.is-ours .py-t__p { color: #3de8d8; }
+.py-line { display: flex; align-items: center; gap: 8px; padding: 3px 14px; font: 600 0.56rem ui-monospace, Menlo, monospace; letter-spacing: 0.16em; text-transform: uppercase; }
+.py-line::after { content: ''; flex: 1; border-top: 1px dashed currentColor; opacity: 0.6; }
+.py-line.is-up { color: var(--py-teal); } .py-line.is-down { color: var(--py-red); } .py-line.is-risk { color: var(--py-amber); }
+.py-form { display: inline-flex; gap: 2px; align-items: center; }
+.py-form i { width: 6px; height: 6px; background: #4a4650; }
+.py-form i.up { background: var(--py-teal); clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 7px; height: 7px; }
+.py-form i.down { background: var(--py-red); clip-path: polygon(0 0, 100% 0, 50% 100%); width: 7px; height: 7px; }
+.py-form i.new { background: #8f5cf2; }
+.py-grade { display: inline-grid; place-items: center; width: 15px; height: 15px; font: 700 0.62rem var(--display); color: #0a0c0f; background: #8a93a6; }
+.py-grade.g-S { background: #f2d541; } .py-grade.g-A { background: #3de8d8; } .py-grade.g-B { background: #d8dde6; }
+.py-foot { margin: 0; padding: 10px 14px 12px; color: #8a93a6; font-size: 0.78rem; line-height: 1.4; border-top: 1px solid var(--py-hair); }
+.py-head { display: none; }
+@media (min-width: 640px) {
+  .py-t, .py-head { grid-template-columns: 26px 26px minmax(0, 1.6fr) 44px 64px minmax(0, 1.2fr) 56px; }
+  .py-t__n small { display: none; }
+  .py-col { color: #8a93a6; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .py-col--h { font: 700 0.95rem var(--display); color: #c9cfda; text-align: center; }
+  .py-head { display: grid; gap: 10px; padding: 8px 14px 6px 14px; font: 600 0.56rem ui-monospace, Menlo, monospace; letter-spacing: 0.14em; color: #6b7280; text-transform: uppercase; border-bottom: 1px solid var(--py-hair); }
+  .py-head span:last-child { text-align: right; }
+}
+@media (max-width: 639px) { .py-col { display: none; } }
+.cx-place { margin: 8px 16px 0; color: #8a93a6; }
+
+/* The recruit intake (2026-12-06): a new name the street talks about has its talk in the hot colour. */
+.tongcard--talk .tongcard__status { color: var(--accent); }
+.tongcard__status { letter-spacing: 0.04em; }
 /* Crew › Leads' name page in City's look (2026-12-05, owner: "do the Leads page in the same style"): City's two panels for the
    name (`namePanel`, `knowPanel`) with a Deal panel between them: "DEAL // WHAT IT WOULD TAKE" behind a teal light (amber when
    they can't be signed today), the price as readouts (the all-in total in sodium), Sign as a full-width teal cut-corner button,
