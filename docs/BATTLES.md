@@ -3,6 +3,17 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Short Circuit (2026-12-06)
+
+A payload (`data/builds.js PAYLOADS.shortcircuit`; the owner picked it from the bank's first batch, look: the Ability Lab's Crackle and
+flicker). One piece in the vocabulary's words: `{ when: 'onHit', if: { targetTag: 'synthetic' }, who: 'target', what: { shock: 10 } }`. Two
+new words in `core/fight.js VOCAB`: `targetTag` (the target's kind carries the tag, `pieceHolds`) and `shock` (`playRound`'s `shock`: HP straight
+off the body, past any plate). It fires on any landed hit that left a machine up, a hit that only cracks a plate included, as its own line
+(`shockHit`, or `shockOut` when it drops it: that runner's kill, `how: 'shock'`, onKill pieces run, the report's tally counts it). Nothing on
+people. The stage (`ui/fightstage.js`): the round that shocks flies electric blue (`fire` with `shock`), then a `shock` step (arcs crawl over
+the machine, it flickers, the blue number). Measured with the drones (`docs/sims/drones-2026-12-06.md`): the mirror of the Cytotoxic Vector.
+Tests: `tests/shortcircuit.test.js`.
+
 ## Drone variety (2026-12-06)
 
 Owner: "there should be more bulky ones … runs with drones heavy" (decision log). Three more drone kinds in `data/fights.js ENEMIES`, beside
@@ -13,7 +24,7 @@ never breaks (no `fleeBelow`) and can be disabled or taken over by the cyberdeck
 opens with a gun platform (`leader`, new: a force may bring its own leader instead of the district's kind) and fills the rest with scouts.
 A job may list forces (`opposition: ['corporate', 'drones']`): `core/fight.js resolveOpposition` draws one per offer, from a hash of the job
 and the offer's id like a wave's kind, so the plan and the run meet the same force. First on Still Clocked In, The Wrong Fare and Last
-Tether; The Wrong Fare's checkpoint wave can send hounds and Last Tether's vault wave a swarm. The plan's "Likely enemies" now reads the
+Tether, then Still Connected and Below the Waterline; The Wrong Fare's checkpoint wave can send hounds and Last Tether's vault wave a swarm. The plan's "Likely enemies" now reads the
 fight this offer would meet (`likelyKinds`: the force and the waves), not the district alone. Names and numbers are first values
 (`docs/sims/drones-2026-12-06.md`); the new kinds are portrait tokens on the map until their looks are mocked up. Tests: `tests/drones.test.js`.
 

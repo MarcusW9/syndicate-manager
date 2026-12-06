@@ -369,6 +369,17 @@ export const FIGHT_TEXT_VARIANTS = {
     '{enemy} falls to the flames.',
     'The flames finish {enemy}.',
   ],
+  // Short Circuit's shock (2026-12-06; Claude's DRAFT wording, drafts/writing-tasks.md).
+  'shockHit': [
+    '{who}\'s round shorts out {enemy}.',
+    '{enemy} sparks and stutters under {who}\'s fire.',
+    'Current from {who}\'s round arcs through {enemy}.',
+  ],
+  'shockOut': [
+    '{who}\'s round fries {enemy}.',
+    '{enemy} shorts out and drops under {who}\'s fire.',
+    '{enemy} goes dark in a shower of sparks from {who}\'s round.',
+  ],
   'mark': [
     '{who} marks {enemy} for the crew.',
     '{who} calls out {enemy} for the crew.',

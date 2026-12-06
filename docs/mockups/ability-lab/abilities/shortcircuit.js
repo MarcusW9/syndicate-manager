@@ -14,7 +14,7 @@
   Kit.ability({
     id: 'shortcircuit', name: 'Short Circuit',
     rules: 'Payload (candidate): a hit on a drone (synthetic) shocks it for extra damage that the plate doesn’t stop. Not in the game. Drawn on a heavier gun platform (proposed 2026-12-06): today’s drone is a 10 HP scout that any landed hit drops, so the shock would rarely matter on it.',
-    decided: "Crackle and flicker (owner, 2026-12-06). Not built: the payload, the heavier drones and drone-heavy fights come after the playtest; build the look in fightstage.js with them.",
+    decided: "Crackle and flicker (owner, 2026-12-06). Built in fightstage.js (the blue round, the shock step) with the payload, the same day.",
     variants: [
       { id: 'now', tag: 'Now', name: 'A plain hit on a drone', note: 'Not drawn yet: what any payload-less shot at a drone looks like today. The tracer lands, the plate takes the hit, a small number floats.',
         async play(u) { const t = P(u, 'g3'); droneOn(u, 'g3'); await wait(250); const pl = plate(u, 'g3', '#ff8a98'); await bolt(u, P(u, 'V'), t, '#ffffff', 240); ring(u, t, '#ff8a98', 16, 320); float(u, t, '−5'); dmg(u, 'g3', 5); shake(u, 'g3', 200); await wait(600); fade(pl, 300); await wait(300); } },

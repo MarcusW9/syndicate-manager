@@ -9,7 +9,7 @@ export const STILL_CONNECTED = {
   name: 'Still Connected',
   district: 'docks',
   threat: 4,
-  opposition: 'corporate',
+  opposition: ['corporate', 'drones'], // an offer meets corporate security or a drone force (2026-12-06, drone variety)
   walkIn: true,
   pay: 7000,
   days: 1,

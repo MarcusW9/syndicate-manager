@@ -2658,6 +2658,14 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-tracer { stroke: var(--warn); stroke-width: 0.9; stroke-linecap: round; opacity: 0.95; }
 .fs-tracer.is-foe { stroke: #ff8a98; }
 .fs-tracer.is-burst { stroke: #fff3b0; stroke-width: 1.6; }
+/* Short Circuit (2026-12-06, the Ability Lab's Crackle and flicker): the round that shocks flies electric blue; arcs crawl over the machine
+   and it flickers; the shock's number floats in the same blue. Reduced motion: no flicker (the number and the HP loss still show). */
+.fs-tracer.is-shock { stroke: #7fd8ff; stroke-width: 1.4; filter: drop-shadow(0 0 2px #7fd8ff); }
+.fs-arc { fill: none; stroke: #7fd8ff; stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 2px #7fd8ff); }
+.fs-flicker { animation: fs-flicker 0.34s steps(6, end); }
+@keyframes fs-flicker { 0%, 33%, 67% { opacity: 0.35; } 17%, 50%, 83%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fs-flicker { animation: none; } }
+.fs-float.is-shock { fill: #7fd8ff; }
 .fs-muzzle { fill: #fff3b0; }
 .fs-link { stroke-width: 0.9; stroke-dasharray: 2 1.5; fill: none; }
 .fs-link--shield { stroke: var(--accent-2); } .fs-link--heal { stroke: #7be38b; }

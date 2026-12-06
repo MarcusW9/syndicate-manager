@@ -530,9 +530,9 @@ function enemyOrder(b, list, priority) {
 // every piece listening for it runs, in a fixed order (the move's, then the payload's). Adding a piece made of these words is data only.
 export const VOCAB = {
   when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
-  if: ['enemiesUp', 'targetHas'],
+  if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Short Circuit, 2026-12-06)
   who: ['target', 'nextInGroup', 'nearest', 'shooter'], // shooter: the enemy whose shot missed
-  what: ['burst', 'apply', 'spread', 'strike'], // strike: one close attack on the who, Agility added to its hit (the Counter)
+  what: ['burst', 'apply', 'spread', 'strike', 'shock'], // strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Short Circuit)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -566,7 +566,8 @@ export const piecesOn = (r, when) => {
 };
 
 /** Does a piece's `if` hold now? (No condition always holds.) */
-export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.targetHas != null && !e?.[cond.targetHas]));
+export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.targetHas != null && !e?.[cond.targetHas])
+  || (cond.targetTag != null && !(ENEMIES[e?.kind]?.foeTags ?? []).includes(cond.targetTag)));
 
 /** A status as it sits on a body, made from the payload that carries it: `infected` takes the payload's `dot` (the first infection stands). */
 const dot = (pay, by, round) => ({ tick: pay.dot.tick, left: pay.dot.rounds, by, round, payload: pay.id });
@@ -1149,12 +1150,23 @@ export function playRound(b, rng) {
     }
   }
 
+  // The shock (Short Circuit, 2026-12-06; docs/BATTLES.md): `hp` off the body, past any plate, said as its own line after the hit's (the stage
+  // draws it as the Ability Lab's Crackle and flicker). It can drop the target: then it is that runner's kill (onKill pieces, the report's tally).
+  const shock = (r, e, hp, from, named, flag) => {
+    e.hp = Math.max(0, e.hp - hp);
+    const meta = { ...named, ...(flag.burst ? { burst: true } : {}), enemy: e.n, success: true, damage: hp, payload: from.id };
+    if (e.hp <= 0) { e.out = true; defeated.push({ by: r.id, enemy: e.n, how: 'shock' }); say('shock', 'shockOut', { who: r.handle, enemy: E(e.n) }, { ...meta, dropped: true, left: 0, max: e.max }); fall(e, r); }
+    else say('shock', 'shockHit', { who: r.handle, enemy: E(e.n) }, { ...meta, left: e.hp, max: e.max });
+  };
+
   // onHit: a runner's hit landed and left the target up. Every status the hit carries (the runner's onHit `apply` pieces) meets the target's
   // tags first: an immune body shrugs it off, said once a body, on any landed hit, plate or not, so a drone's shrug is seen. Then, past the plate
   // only (a hit that only cracks one carries nothing in; owner, 2026-11-17), the status goes on, unless the body has it already.
   // onCrack (part B, 2026-11-19): the same, for an attack that only cracked a plate (no damage): its pieces go on whatever the plate.
   const landed = (r, e, dmg, named, flag, when = 'onHit') => {
     for (const { piece, from } of piecesOn(r, when)) {
+      // A shock (Short Circuit, 2026-12-06): on any landed hit that left the target up, plate or not, HP straight off the body.
+      if (piece.what?.shock) { if (pieceHolds(b, piece.if, e) && !e.out && !e.fled) shock(r, e, piece.what.shock, from, named, flag); continue; }
       const st = piece.what?.apply;
       if (!st || !pieceHolds(b, piece.if, e)) continue;
       if (immuneTo(e.kind, from.id)) { if (!e.shrugged) { e.shrugged = true; say('immune', 'immune', { who: r.handle, enemy: E(e.n), word: from.word }, { ...named, ...flag, enemy: e.n }); } continue; }
