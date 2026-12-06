@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | Out now in the feed | (this change) | The usual set (`01`-`50`). Plus `01`, `02`, `04`, `05` from `scripts/capture-today-out.mjs` (phone, a row open, phone landscape, desktop): Out now as the feed's slide, the map beside the rows on a desktop and above them on a phone. | [2026-12-06-out-now-feed](2026-12-06-out-now-feed/) |
 | 2026-12-05 | Map labels clear of the stops | (this change) | The usual set (`01`-`50`). Plus `60-places.png` and `60-places-phone.png` (`scripts/preview-places.mjs`): each generated place kind for three keys in each mood, the labels moved off the stops. | [2026-12-05-labels-clear](2026-12-05-labels-clear/) |
 | 2026-12-05 | Furnished stops in Kidnap Rescue | (this change) | The usual set, the live lock-up on a phone and in landscape (`51`, `52`), and three layouts per place in each mood (`60`, desktop and phone). | [2026-12-05-generated-places](2026-12-05-generated-places/) |
 | 2026-12-05 | More district plots | (this change) | The usual set, plus `60` and `61`: all 27 Glass Heights combinations and all 27 Basin combinations. Old Town adds a second approach. | [2026-12-05-heights-basin-plots](2026-12-05-heights-basin-plots/) |
