@@ -571,7 +571,11 @@ function freeNamesStep(state, r, day) {
   if (!r.offer && day >= (r.nextOfferDay ?? 0)) {
     // A folded tong's names first, then the better rated; between equals, a name of ours may go first (its own key).
     const formerFirst = hashRng(state.seed, 'freename-former:' + absWeek(day))() < RIVALS.formerFreeWeight;
-    const free = r.cards.filter((c) => !c.tongId && c.id !== r.lastOffer && !inSale(r, c)).sort((a, b) => (!!b.fromTong - !!a.fromTong) || cardRating(b) - cardRating(a) || (formerFirst ? !!b.formerOf - !!a.formerOf : 0) || (a.id < b.id ? -1 : 1));
+    // The city pyramid (step 3, proposal section 5): the free name comes from our division and the one above first (a name off the
+    // street, or from a house now gone without a place, counts as the foot's).
+    const ours = state.pyramid?.division ?? null;
+    const near = (c) => { if (ours == null) return 1; const d = tongById(r, c.fromTong)?.division ?? 0; return d >= ours && d <= ours + 1 ? 1 : 0; };
+    const free = r.cards.filter((c) => !c.tongId && c.id !== r.lastOffer && !inSale(r, c)).sort((a, b) => (near(b) - near(a)) || (!!b.fromTong - !!a.fromTong) || cardRating(b) - cardRating(a) || (formerFirst ? !!b.formerOf - !!a.formerOf : 0) || (a.id < b.id ? -1 : 1));
     if (!free.length) free.push(...r.cards.filter((c) => !c.tongId && !inSale(r, c)));
     if (free.length) {
       r.offer = { cardId: free[0].id, day, expiresDay: day + RIVALS.freeWeeks * 7 };

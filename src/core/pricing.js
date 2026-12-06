@@ -2,6 +2,7 @@
 
 import { ECONOMY } from '../data/economy.js';
 import { primaryStat, STATS } from './development.js';
+import { wageStep } from './stakes.js';
 
 export const round50 = (n) => Math.round(n / ECONOMY.wage.roundTo) * ECONOMY.wage.roundTo;
 
@@ -18,3 +19,9 @@ export function marketWage(op) {
   const main = op.stats[primaryStat(op)];
   return round50((base + total * perStat + main * perMainStat) * marketMultiplier(main));
 }
+
+/**
+ * What a runner asks of us (the city pyramid, step 3): the market wage, a step a division above the Back Rooms
+ * (core/stakes.js wageStep), to the nearest 50. The market wage itself without the pyramid or at the foot.
+ */
+export const askOf = (state, op) => round50(marketWage(op) * wageStep(state));

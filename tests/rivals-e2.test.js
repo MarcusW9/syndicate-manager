@@ -338,13 +338,13 @@ test('a v106 save upgrades: its one sale becomes the first of the list', async (
   assert.deepEqual((await S.importSave({ text: async () => JSON.stringify(none) })).rivals.sales, []);
 });
 
-test('with the pyramid a sale is ours to see from our division and the ones either side, or a house we watched', () => {
+test('with the pyramid a sale is ours to see from our division and the one above, or a house we watched (step 3, 2026-12-06)', () => {
   const s = game(8); const r = s.rivals; s.pyramid.division = 2;
   const at = (d) => active(s).find((t) => t.division === d);
   r.sales = [0, 1, 2, 3, 4, 5].map((d) => ({ tongId: at(d).id, cardIds: [], untilDay: 99 }));
-  assert.deepEqual(salesInView(s).map((x) => r.tongs.find((t) => t.id === x.tongId).division), [1, 2, 3]);
+  assert.deepEqual(salesInView(s).map((x) => r.tongs.find((t) => t.id === x.tongId).division), [2, 3]);
   r.houseRead = { ...r.houseRead, [at(5).id]: raisedHouseRead(s, at(5).id) };
-  assert.deepEqual(salesInView(s).map((x) => r.tongs.find((t) => t.id === x.tongId).division), [1, 2, 3, 5]);
+  assert.deepEqual(salesInView(s).map((x) => r.tongs.find((t) => t.id === x.tongId).division), [2, 3, 5]);
   const plain = createNewGame({ seed: 8, startCrew: 'fresh', pyramid: false });
   plain.rivals.sales = [{ tongId: plain.rivals.tongs[0].id, cardIds: [], untilDay: 99 }];
   assert.equal(salesInView(plain).length, 1, 'without the pyramid every sale is in view');

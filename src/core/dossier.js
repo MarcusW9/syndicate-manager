@@ -13,6 +13,7 @@ import { loadoutOf } from './gear.js';
 import { availability } from './crew.js';
 import { rollPotential, rollScoutError, potentialBand, primaryStat } from './development.js';
 import { marketWage, round50 } from './pricing.js';
+import { persuadeStep, wageStep } from './stakes.js';
 import { ratingOf, cardRating, ratingWord, TIER_BONUS } from './rating.js';
 import { freshRecord } from './record.js';
 import { pickTraits, recruitToOperative } from './recruits.js';
@@ -289,7 +290,9 @@ export function persuasion(state, card) {
   const needed = round50(d.wage) + (tong ? buyoutFeeFor(state, card, d) : 0);
   const spare = state.cash - needed - 4 * bills(state);
   const cash = clamp(Math.round(20 * (state.cash - needed) / Math.max(1, 4 * bills(state) + 1)) , 0, 20);
-  const parts = { tier: 7.5 * rank, stars: Math.min(3, stars) * 8, lead, bed, cash: spare >= 0 ? 20 : cash };
+  // The city pyramid (step 3): a step a division we stand in, less one for each division their house stands above ours.
+  const division = persuadeStep(state, tong?.division ?? null);
+  const parts = { tier: 7.5 * rank, stars: Math.min(3, stars) * 8, lead, bed, cash: spare >= 0 ? 20 : cash, ...(division ? { division } : {}) };
   const score = clamp(Math.round(Object.values(parts).reduce((n, v) => n + v, 0) - 0.3 * cardRating(card)), 0, 100);
   let premium = Math.round(RIVALS.premiumMax * (1 - score / 100) * 100) / 100;
   if (tong?.habit === 'oldhouse') premium = Math.min(RIVALS.premiumMax, Math.round((premium + HABIT.oldHousePremium) * 100) / 100); // E1: an old house's names ask more to be convinced
@@ -331,7 +334,7 @@ export function approachFor(state, ref) {
   if (buyout == null) return { ok: false, reason: 'head' };
   const d = dossierOf(state, card);
   const p = persuasion(state, card);
-  const wage = round50(d.wage * (1 + p.premium));
+  const wage = round50(d.wage * wageStep(state) * (1 + p.premium)); // the city pyramid: asks run a step higher a division
   const guess = 1 + (hashRng(state.seed, 'wage-guess', card.id)() * 0.5 - 0.25);
   const shown = scoutLevel(state, card) >= 2 ? wage : round50(wage * guess);
   const out = { base: d.wage, premium: p.premium, wage, fee: wage, buyout, total: wage + buyout, shown, ok: true, reason: null };

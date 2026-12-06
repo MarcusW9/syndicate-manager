@@ -4,7 +4,7 @@
 // - our first S on the Anchor's Book, and how many of the city's top eight (S + A) are ours in season 1;
 // - each division's table at the settle: the winner's standing against the median;
 // - the Sunday's cost (weeklyRivals with 72 tongs).
-// Usage: node scripts/sim-pyramid.mjs [seeds=6] [weeks=156]
+// Usage: node scripts/sim-pyramid.mjs [seeds=6] [weeks=156]   (FROM=4 starts at seed 4, to split a long run over cores)
 import { playWeeks } from '../tests/play.js';
 import { createNewGame } from '../src/core/state.js';
 import { weeklyRivals } from '../src/core/rivals.js';
@@ -19,7 +19,8 @@ const name = (d) => DIVISIONS[d].id;
 const ratios = DIVISIONS.map(() => []);
 const firstUp = []; const firstTop = []; const firstS = []; const s1Top8 = [];
 
-for (let seed = 1; seed <= seeds; seed++) {
+const from = Number(process.env.FROM ?? 1);
+for (let seed = from; seed < from + seeds; seed++) {
   let up = null; let top = null; let sWeek = null; let top8 = 0; let lastHalf = 0; let pre = '';
   const line = [];
   playWeeks(weeks, seed, undefined, {

@@ -125,7 +125,7 @@ export const REACH = {
   // With the city pyramid (2026-12-06; the one-house-in-the-city rule was made for a dozen tongs): at most this many houses start
   // selling a Sunday (the most strained first), one selling or broken house a division at a time, a year's rest after a house starts
   // selling before it may again; and a sale is ours to see from our division and the ones this far either side, or a house we watched.
-  paced: { startsASunday: 1, restWeeks: 52, nearby: 1 },
+  paced: { startsASunday: 1, restWeeks: 52, below: 0, above: 1 }, // we see sales from our division and the one above (step 3, 2026-12-06; was one either side)
 };
 // E3 (DESIGN.md 2026-11-14 "E3"; drafts/PROPOSAL-tong-depth.md section 4): what we know goes stale, watching a tong, the name they keep quiet.
 // First values; the sim gate (scripts/sim-tongs.mjs) is what tunes them. First-pass wording is the owner's to rewrite.
