@@ -2,7 +2,7 @@
 // Run: node docs/mockups/2026-12-06-cyber-bow/build.mjs
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { FRAMES, ARROWS, arrowShapes } from './bows.js';
+import { FRAMES, ARROWS, arrowShapes, spentArrow } from './bows.js';
 
 const out = new URL('.', import.meta.url).pathname;
 const STASH = { light: '#f2b544', neon: '#3de8d8' }; // the safehouse's sodium lamp; the stash's default chrome
@@ -73,15 +73,16 @@ const html = `<!doctype html>
 <div class="cols">
 <section class="card"><header><h2>The reason</h2><span class="kick">proposed lore, not canon yet</span></header><ul>
   <li>The city's own rule (WORLD.md, Weapons and drones): <i>"Owning one isn't the crime; being noticed using one is. Shots fired bring the Harbour Police and the cameras."</i></li>
-  <li>A bow gives the city nothing to notice: <b>no bang</b> for the cameras' microphones, <b>no flash</b>, <b>no casing</b>, <b>no metal</b> for a door scanner (carbon, horn and printed ceramic heads), and <b>nothing left behind</b>: the arrow comes home.</li>
+  <li>A bow gives the city nothing to notice: <b>no bang</b> for the cameras' microphones, <b>no flash</b>, <b>no casing</b>, <b>no metal</b> for a door scanner (carbon, horn and printed ceramic heads), and <b>nothing left behind</b>: a minute after the hit the arrow is lint and shards.</li>
   <li>And it <b>folds into a bag</b> that walks past a guard. Night Market workshops build them, as they wire the nunchaku; Old Town still remembers the shape.</li>
 </ul></section>
 <section class="card"><header><h2>What's in one</h2><span class="kick">every frame</span></header><ul>
   <li><b>Draw-lit string</b>: vat-grown silk round a light core. The draw itself lights it, no battery, brighter the further back: the tell on the fight screen that someone is about to loose.</li>
   <li><b>Hush dampers</b>: magnetic pucks that catch the string dead the moment it is loosed. No twang. On the Old Moon they replace the bone bridges.</li>
   <li><b>Bend thread</b> (pro): a sensor thread down each limb reads the bend and draws a range line in the runner's optic: they see where it will land.</li>
-  <li><b>Homing nock</b>: a lit nock that pings the runner's handset, so the arrow is found and taken home (the street ones just glow).</li>
-</ul></section>
+  <li><b>Mayfly fibre</b> arrows: a spun nanofibre that holds its shape only while its lacquer skin is whole. The hit cracks the skin and the shaft unravels into grey lint in about a minute; the ceramic head shatters. No arrow to find, no print, no rifling: nothing for forensics. Street arrows come from the same vats, just cheaper (some fall apart in the quiver).</li>
+</ul>
+<figure class="arrow" style="margin-top:10px">${wide(spentArrow, { tier: 'verified', ...STASH })}<figcaption><b>A spent arrow</b><span>a minute after the hit</span>The shaft gone to lint, the vanes to wisps, the head in shards.</figcaption></figure></section>
 </div>
 <h3>Five frames</h3>
 <div class="frames">${FRAMES.map(frameCard).join('')}</div>
@@ -113,7 +114,7 @@ const html = `<!doctype html>
 </ul></section>
 <section class="card"><header><h2>In a fight, on screen</h2></header><ul>
   <li>Every payload a runner carries shows as its arrowhead on the arrow in flight (picture only).</li>
-  <li>The shot's look is the next mockup, in the Ability Lab (<code>/mockup-ability</code>): a drawn string, a near-silent flight with a thin light trail from a pro nock, the arrow standing in the target.</li>
+  <li>The shot's look is the next mockup, in the Ability Lab (<code>/mockup-ability</code>): a drawn string, a near-silent flight with a thin light trail from a pro nock, the arrow standing in the target, then falling to lint.</li>
   <li>On the portrait: a folded bow at the hip or a bow quiver on the back, if wanted (only the rifle shows today).</li>
 </ul></section>
 </div></main></body></html>`;

@@ -18,13 +18,22 @@ every bow, are on the page under "Why a bow, in Lantern Bay":
 
 - **The reason**, from canon (`WORLD.md`, Weapons and drones: "Owning one isn't the crime; being noticed using one is. Shots fired
   bring the Harbour Police and the cameras"): a bow gives the city nothing to notice. No bang, no flash, no casing, no metal for a
-  scanner, nothing left behind; and it folds into a bag. Night Market workshops build them, as they wire the nunchaku.
+  scanner, nothing left behind (round 3: the arrows fall to lint); and it folds into a bag. Night Market workshops build them, as they wire the nunchaku.
 - **The systems** (every frame): a **draw-lit string** (vat silk round a light core; the draw lights it, brighter the further back:
   the fight screen's tell that a shot is coming), **hush dampers** (magnetic pucks that kill the string the moment it is loosed; on
   the Old Moon they replace the bone bridges), a **bend thread** on the pro (reads the limbs' bend, draws a range line in the
-  runner's optic) and a **homing nock** (the arrow is found and taken home).
+  runner's optic). Round 3 replaced the first draft's homing nock (owner: finding every arrow is unrealistic) with **mayfly fibre**,
+  below.
 - Street Old Moon: a salvaged thread that only just lights, plain dampers. Verified: the thread, the dampers' rings and a draw meter on
   the grip in the carrier's chrome colour, the bend thread along each limb.
+
+## Round 3 (same day): mayfly fibre, not a homing nock
+
+Owner: "quite unrealistic for it to be found and taken home all the time... can it be some sort of nanofiber or made up material".
+The arrows are **mayfly fibre**: a spun nanofibre that holds its shape only while its lacquer skin is whole. The hit cracks the skin
+and the shaft unravels into grey lint in about a minute; the ceramic head shatters. No arrow, no print, no rifling: nothing for
+forensics. Street arrows come from the same vats, cheaper (some fall apart in the quiver: a possible flavour line, no rule). The page
+draws a spent arrow (`bows.js spentArrow`): the shaft breaking into fainter pieces and lint, the vanes gone to wisps, the head in shards.
 
 This is proposed lore: if the owner keeps it, it goes into `WORLD.md` through the `add-lore` skill.
 

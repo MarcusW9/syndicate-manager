@@ -307,4 +307,23 @@ export const ARROWS = [
   { id: 'shock', name: 'Shock head', for: 'New, bow only: Short Circuit', line: 'Capacitor prongs. Stuns a machine for a round: today only the deck can touch a drone.' },
   { id: 'tether', name: 'Line head', for: 'New, bow only: Zip Line', line: 'A grapnel that trails a line: the way out over the roofs.' },
 ];
+// A spent arrow, a minute after the hit (round 3, owner: "quite unrealistic for it to be found and taken home all the time ... some sort
+// of nanofiber or made up material"): mayfly fibre holds its shape only while its lacquer skin is whole; the impact cracks the skin and
+// the shaft unravels into grey lint, the vanes go to wisps and the ceramic head is in shards. Nothing for a forensics team.
+export function spentArrow({ light }) {
+  const s = '#9aa1ab';
+  const bits = [];
+  // the shaft: whole near the head, then breaking into shorter and fainter pieces, then lint
+  [[64, 12, 0.95], [55, 7, 0.8], [48.6, 5, 0.65], [43.4, 3.4, 0.5], [39.2, 2.2, 0.38], [35.8, 1.4, 0.28]].forEach(([x, w, o], i) => bits.push(
+    `<rect x="${x}" y="${n(15.4 + i * 0.25)}" width="${w}" height="1.2" fill="${s}" opacity="${o}"/><rect x="${x}" y="${n(15.4 + i * 0.25)}" width="${w}" height="0.35" fill="${lit(s, light, 0.55)}" opacity="${o}"/>`));
+  [[33, 16.4], [30.6, 17.6], [28.4, 16.8], [26, 18.6], [23.6, 17.4], [21, 19.6], [18.4, 18.4], [16.2, 20.8], [13.4, 19.8], [11, 22], [8.4, 21]]
+    .forEach(([x, y], i) => bits.push(`<circle cx="${x}" cy="${y}" r="${n(0.55 - i * 0.03)}" fill="${s}" opacity="${n(0.32 - i * 0.022)}"/>`));
+  // the vanes, gone to wisps
+  bits.push(`<path d="M15 12.6 q2 -1 4 0.4 q2 1.2 4 -0.2 M15.4 22.6 q2 1 4 -0.2 q2 -1.2 4 0.4" stroke="#e9ecf1" stroke-width="0.3" fill="none" opacity="0.22"/>`);
+  // the head in shards, the skin's crack lines on the last whole piece
+  bits.push(poly([[76, 14.6], [80.6, 13.4], [79.6, 16.4]], '#d8dce2') + poly([[81.6, 15.6], [86.4, 14.8], [83.4, 18.2]], '#c4c9d1')
+    + poly([[78.6, 17.4], [81.4, 18.4], [78.2, 19.6]], '#aeb5bf') + poly([[88, 17.2], [90.6, 16.6], [89.4, 18.8]], '#d8dce2', ' opacity="0.7"'));
+  bits.push(`<path d="M66 15.4 l1.2 1.2 l1 -1.2 M70.6 15.4 l0.8 1.2 l1.4 -0.8 M73.4 16.6 l1 -1.2" stroke="${BG}" stroke-width="0.35" fill="none"/>`);
+  return bits.join('');
+}
 export const arrowShapes = (head) => (o) => shaft({ pro: o.tier !== 'standard', ...o }) + HEADS[head](o);
