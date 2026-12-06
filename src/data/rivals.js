@@ -122,6 +122,10 @@ export const REACH = {
   shopEvery: 8, // weeks between a house's shopping trips
   shopAt: 1.5, shopAtLoud: 1.2, // wealth over this multiple of the next hall's mark sends a house shopping (loud and boutique at the lower)
   shopFit: 8, // a name it buys is not further below its own average than this
+  // With the city pyramid (2026-12-06; the one-house-in-the-city rule was made for a dozen tongs): at most this many houses start
+  // selling a Sunday (the most strained first), one selling or broken house a division at a time, a year's rest after a house starts
+  // selling before it may again; and a sale is ours to see from our division and the ones this far either side, or a house we watched.
+  paced: { startsASunday: 1, restWeeks: 52, nearby: 1 },
 };
 // E3 (DESIGN.md 2026-11-14 "E3"; drafts/PROPOSAL-tong-depth.md section 4): what we know goes stale, watching a tong, the name they keep quiet.
 // First values; the sim gate (scripts/sim-tongs.mjs) is what tunes them. First-pass wording is the owner's to rewrite.

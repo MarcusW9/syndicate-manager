@@ -31,6 +31,7 @@ export const INTAKE = {
 };
 
 // Where a new name comes from: a line for the street and the file, their district, and the ages it suits. Open districts only.
+// A mix (owner, 2026-12-06): people who want this, and people after a new start.
 export const ORIGINS = [
   { id: 'dockhand', line: 'a dock hand from the container yards', home: 'docks', age: [18, 48] },
   { id: 'ferry', line: 'a ferry deckhand', home: 'docks', age: [18, 40] },
@@ -44,6 +45,12 @@ export const ORIGINS = [
   { id: 'nurse', line: 'a night-shift nurse who has seen enough', home: 'basin', age: [26, 46] },
   { id: 'mechanic', line: 'a tram-yard mechanic with quick hands', home: 'basin', age: [20, 44] },
   { id: 'stable', line: 'a stable hand from the Lantern Course', home: 'basin', age: [18, 40] },
+  // Who chose it (WORLD.md "A career worth wanting": some train towards tong work from the start, some leave corporate careers on purpose).
+  { id: 'trained', line: 'trained for tong work since school', home: 'oldTown', age: [18, 23] },
+  { id: 'jacket', line: 'grew up wearing a famous runner\'s jacket', home: 'nightMarket', age: [18, 26] },
+  { id: 'gym', line: 'the best of a Basin fight gym, after a name', home: 'basin', age: [18, 30] },
+  { id: 'corporate', line: 'left a corporate career for this, on purpose', home: 'heights', age: [27, 48] },
+  { id: 'porter', line: 'a hall porter who watched the runners for years and wants in', home: 'docks', age: [30, 48] },
 ];
 
 export const INTAKE_TEXT = {

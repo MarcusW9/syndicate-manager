@@ -400,7 +400,7 @@ test(`golden (${label}): a fixed seed gives the stored snapshot, after seeding a
   out.e2 = {
     books: e2.tongs.map((t) => `${t.name}:${t.status}:${t.halls}:${t.wealth}:${t.strain}:${t.bills.join('/')}:${t.income.join('/')}:${t.shoppedDay}`),
     threads: e2.threads.filter((t) => t.family === 'overreach').map((t) => `${t.id}:${t.stage}:${t.open}`),
-    sale: e2.sale ? { tongId: e2.sale.tongId, cardIds: e2.sale.cardIds, untilDay: e2.sale.untilDay } : null,
+    sale: e2.sales[0] ? { tongId: e2.sales[0].tongId, cardIds: e2.sales[0].cardIds, untilDay: e2.sales[0].untilDay } : null,
     word: e2.word.filter((w) => /^overreach|^bought$/.test(w.kind)).map((w) => `${w.kind}:${w.refs.join(',')}`),
   };
   // E3: after 40 weeks, who is kept quiet, how each tong reads (the chip's word), who is unsettled at a full read; and how a dated read

@@ -13,7 +13,7 @@ import { HABIT, HABITS, NAMING, RIVAL_HOMES, RIVALS, STYLES, BRASS_ANCHOR, RESER
 import { cardRating, ratingOf, ratingWord, tierWord } from './rating.js';
 import { rankForHalls } from './tong.js';
 import { publishBook } from './book.js';
-import { overreachStep, noteBooks, wageBill, upkeepOf, inSale, addToSale } from './overreach.js';
+import { overreachStep, noteBooks, wageBill, upkeepOf, inSale, addToSale, salesInView } from './overreach.js';
 import { pickHabit, topTierFor, carryCap, floorOf, tierIndexOf, noteBest, releaseFor, placeFor, wants, pushPath, ceilingOf, rosterOf, seasonOf, stalled, isQuiet, quietStep, houseShape, lookingFor, unsettledOf } from './houses.js';
 import { houseLevel, houseReadOf, ageOf as readAge } from './reads.js';
 import { fameOf } from './fame.js';
@@ -108,7 +108,7 @@ function tongNameFor(rng, style, used, pyramid = false) {
 /** A new set of rivals for this game, from hashRng(seed, 'rivals'). Same seed, same tongs. */
 export function seedRivals(state) {
   const rng = hashRng(state.seed, 'rivals');
-  const r = { tongs: [], cards: [], word: [], threads: [], book: null, seq: 0, playerRank: state.rank ?? null, offer: null, scouted: {}, houseRead: {}, quietSince: 0, keptSeason: null, sale: null, lastScout: null, offerSeq: 0, nextOfferDay: 0 };
+  const r = { tongs: [], cards: [], word: [], threads: [], book: null, seq: 0, playerRank: state.rank ?? null, offer: null, scouted: {}, houseRead: {}, quietSince: 0, keptSeason: null, sales: [], lastScout: null, offerSeq: 0, nextOfferDay: 0 };
   const styles = shuffle(rng, [...STYLES, ...Array.from({ length: Math.max(0, RIVALS.tongs - STYLES.length) }, () => pick(rng, STYLES))]);
   const homes = shuffle(rng, [...RIVAL_HOMES, ...RIVAL_HOMES]);
   const usedNames = new Set(); const takenPeople = new Set((state.crew ?? []).map((o) => o.name));
@@ -229,7 +229,7 @@ export function moveCard(r, day, card, to, kind = null) {
 }
 /** A card leaves a tong for the free pool. */
 function release(r, day, card, tongId, kind = 'went_free') {
-  delete card.quiet; card.tongId = null; card.fromTong = tongId; card.since = day;
+  delete card.quiet; delete card.listedDay; card.tongId = null; card.fromTong = tongId; card.since = day; // a listed name let go is a free name on the sale, no longer the house's
   const origin = tongById(r, tongId); if (origin) card.fromTier = tierIndexOf(origin); // the rung they left from
   pushPath(card, tongId, day);
   say(r, day, kind, [card.id, tongId]);
@@ -755,7 +755,7 @@ export function rivalView(state) {
     .map((c) => ({ id: slug(c.name), name: c.name, role: c.role, tong: tongById(r, c.tongId)?.name ?? null, fame: c.fame, former: true }));
   const offered = r.offer && r.cards.find((c) => c.id === r.offer.cardId && !c.tongId);
   // E2: the names a house in trouble has let go, open to us for three weeks beside the ordinary free name (keys and names only).
-  view.sale = (r.sale?.cardIds ?? []).map((id) => r.cards.find((c) => c.id === id && (!c.tongId || c.listedDay != null))).filter(Boolean).sort((a, b) => (a.name < b.name ? -1 : 1))
+  view.sale = salesInView(state).flatMap((x) => x.cardIds).map((id) => r.cards.find((c) => c.id === id && (!c.tongId || c.listedDay != null))).filter(Boolean).sort((a, b) => (a.name < b.name ? -1 : 1))
     .map((c) => ({ id: slug(c.name), name: c.name, role: c.role, fame: c.fame, word: ratingWord(cardRating(c), c), home: c.home, from: tongById(r, c.fromTong)?.name ?? null, listed: c.listedDay != null, tong: c.listedDay != null ? tongById(r, c.tongId)?.name ?? null : null }));
   // The recruit intake (2026-12-06): names gone up this month and last, newest first, signed or not (keys and words only).
   view.intake = state.pyramid ? r.cards.filter((c) => c.debut != null && day - c.debut < INTAKE.listWeeks * 7 && c.debut <= day)

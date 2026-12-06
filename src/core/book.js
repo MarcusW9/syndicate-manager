@@ -15,6 +15,7 @@ import { ratingOf } from './rating.js';
 import { fameOf } from './fame.js';
 import { recordOf } from './record.js';
 import { isQuiet } from './houses.js';
+import { salesInView } from './overreach.js';
 import { slateMark, isUnsettled } from './reads.js';
 import { rankForHalls } from './tong.js';
 import { TONG_RANKS } from '../data/tong.js';
@@ -184,7 +185,7 @@ export function slateLeads(state, entries, watch) {
   const cards = new Map((r.cards ?? []).map((c) => [c.runnerId ?? c.id, c]));
   const active = new Map(r.tongs.filter((t) => t.status === 'active').map((t) => [t.id, t]));
   const grades = new Map(entries.map((e) => [e.runnerId, e.grade]));
-  const sale = new Set(r.sale?.cardIds ?? []);
+  const sale = new Map(salesInView(state).flatMap((x) => x.cardIds.map((id) => [id, x.tongId])));
   const gettable = (id) => { const c = cards.get(id); return c && !ours.has(id) && !isQuiet(c) && !(c.tongId && active.get(c.tongId)?.headId === c.id) ? c : null; };
   const out = []; const used = new Set();
   const add = (id, why, tongId) => {
@@ -194,7 +195,7 @@ export function slateLeads(state, entries, watch) {
   for (const e of entries) { // best grade first
     if (out.filter((l) => l.why === 'free' || l.why === 'sale').length >= BOOK.leadsLooseMax) break;
     const c = gettable(e.runnerId); if (!c) continue;
-    if (sale.has(c.id) && active.has(r.sale.tongId)) add(e.runnerId, 'sale', r.sale.tongId);
+    if (sale.has(c.id) && active.has(sale.get(c.id))) add(e.runnerId, 'sale', sale.get(c.id));
     else if (!c.tongId) add(e.runnerId, 'free');
   }
   for (const e of entries) { const c = gettable(e.runnerId); if (c?.tongId && active.has(c.tongId) && isUnsettled(state, c)) add(e.runnerId, 'unsettled'); }

@@ -55,8 +55,9 @@ for (let seed = 1; seed <= SEEDS; seed++) {
       seen.set(th.id, was);
     }
     for (const t of r.tongs) prevTier.set(t.id, tierIx(t));
-    if (r.sale && JSON.stringify(r.sale.cardIds) !== lastSale) { saleOpens++; saleNames += r.sale.cardIds.length; }
-    lastSale = r.sale ? JSON.stringify(r.sale.cardIds) : null;
+    const ids = (r.sales ?? []).flatMap((x) => x.cardIds);
+    if (ids.length && JSON.stringify(ids) !== lastSale) { saleOpens++; saleNames += ids.length; }
+    lastSale = ids.length ? JSON.stringify(ids) : null;
     bought += r.word.filter((x) => x.kind === 'bought' && x.day === s.day).length;
     // E3: quiet names, how they end; unsettled names; the slate against the truth; and what a scout a week keeps fresh.
     for (const c of r.cards) if (isQuiet(c) && !quietSeen.has(c.id + ':' + c.since)) { quietSeen.add(c.id + ':' + c.since); q.made++; q.open.set(c.id, c.since); }

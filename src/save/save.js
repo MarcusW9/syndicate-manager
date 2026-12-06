@@ -1305,6 +1305,13 @@ function migrate(state) {
     // Nothing to write here: core/intake.js sets `rivals.intake` itself on its first Sunday.
     state.version = 106;
   }
+  if (state.version === 106) {
+    // v107: more than one house may sell at once (2026-12-06; core/overreach.js). The one sale `rivals.sale` (or null) becomes a list,
+    // `rivals.sales`, one entry a house; a house's `soldDay` (when it last started selling) is absent until it next sells.
+    const r = state.rivals;
+    if (r) { r.sales = r.sale ? [r.sale] : (r.sales ?? []); delete r.sale; }
+    state.version = 107;
+  }
   repairCrewsOut(state);
   return state;
 }
