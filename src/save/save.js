@@ -1297,6 +1297,14 @@ function migrate(state) {
     else if (state.rivals) joinPyramid(state, startDivisionFor(state, fameOf));
     state.version = 105;
   }
+  if (state.version === 105) {
+    // v106 (2026-12-06): the recruit intake (core/intake.js). `rivals.intake` ({ target, carry }) arrives on the first Sunday
+    // (the city's signed names then are its size to keep). A card can carry `debut` (the day it went up) and `origin` (where
+    // they come from); a tong `rookieSeason` (the season it last took a new name). All optional: a card or a tong from before
+    // is an ordinary one, and nothing on the street is new until the next month's names go up.
+    // Nothing to write here: core/intake.js sets `rivals.intake` itself on its first Sunday.
+    state.version = 106;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -67,6 +67,11 @@ test('a strained Sunday needs bills over income and wealth under eight weeks of 
 
 test('the story: stretched at 3, selling at 6, broken after two Sundays at nothing; a head is never sold; three names are kept', () => frozen(() => {
   const s = aged(22); const r = s.rivals; const t = active(s).find((x) => rosterOf(r, x).length >= 5) ?? active(s)[0];
+  // With 72 tongs some other house is often already selling, and only one sells at a time (tested below): start this story
+  // from a city with nobody else in trouble, so the scripted house is the one that sells.
+  for (const x of r.threads) if (x.family === 'overreach') x.open = false;
+  r.sale = null;
+  for (const x of active(s)) if (x !== t) x.strain = 0;
   const heads = new Set(r.tongs.map((x) => x.headId)); const seen = [];
   const sold = [];
   squeezeAll(s, [t], 20, 24, () => {

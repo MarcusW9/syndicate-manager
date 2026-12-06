@@ -281,6 +281,11 @@ export const WORD_TEXT = {
   // C5: the Monday lead when the Book is published (the Anchor's slate), counted in the three lines.
   book_up: ["The Anchor's slate is up. Half the street read it before the tea was poured.", "The Anchor's slate is up in Old Town, and the elders are already arguing over it.", "The Anchor's slate is up. Somebody will not like what the chalk says."],
   // The city pyramid (step 2, 2026-12-05): the table moving around us, and the settle. {division} is a division's name.
+  // The recruit intake (2026-12-06): new names on the street each month, and a talked-about one signing.
+  intake_month: ['New names on the street this month. Nobody is talking about any of them yet.', 'A few new faces asking around for work this month.', 'Some new names on the street. Give it a few weeks.'],
+  intake_talk: ['New names on the street this month, and the talk is about {name}, {origin}.', 'Word is the houses are circling {name}, {origin}, new on the street.', 'Everyone is asking about {name}: {origin}, and only just starting out.'],
+  prospect_bought: ['{tong} has bought {name} from {from}. Young, and they think the best is to come.', '{name} is off to {tong}; {from} took the money.', 'Word is {tong} paid {from} to let {name} go. Nobody that young moves up that fast by accident.'],
+  rookie_signed: ['{tong} has signed {name}, new on the street.', '{name} went to {tong} before the month was out.', '{tong} moved first on {name}.'],
   passed_us: ['{tong} passed us on the table this month.', 'Word is {tong} has climbed past us this month.', '{tong} is above us on the table now.'],
   we_passed: ['We passed {tong} on the table this month.', '{tong} is below us on the table now.', 'People have noticed: we are above {tong} this month.'],
   div_up: ['{tong} goes up to {division}.', '{tong} has earned a seat in {division}.'],

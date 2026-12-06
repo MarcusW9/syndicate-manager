@@ -19,6 +19,8 @@ import { greatHallScene } from './greatHallArt.js';
 import { pyramidBlock, openTongIds } from './pyramid.js';
 import { tongPlace, ordinal, divName } from '../core/pyramid.js';
 import { PYRAMID_TEXT } from '../data/pyramid.js';
+import { INTAKE_TEXT } from '../data/intake.js';
+import { originLine } from '../core/intake.js';
 import { BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SLATE_TAG, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
 import { statLabel } from '../data/stats.js';
 
@@ -272,10 +274,29 @@ function freeNamesBlock(state, view) {
   return rows.length ? `<h2>Free names</h2><ul class="list list--plain tongs__list">${rows.join('')}</ul>` : '';
 }
 
+/** One new name (the intake, 2026-12-06): who, how old in words, where from; on the right the street's talk, or who signed them. */
+function intakeRow(state, n) {
+  const line = n.tong ? fill(INTAKE_TEXT.signed, { tong: n.tong }) : n.talk ? INTAKE_TEXT.talk[n.talk] : INTAKE_TEXT.open;
+  return `<li><button class="tongcard${n.talk && !n.tong ? ' tongcard--talk' : ''}" data-action="lead-name" data-id="${esc(n.id)}" data-style="${n.tong ? 'tong' : 'free'}">
+    ${faceOfCard(state, n.id)}
+    <span class="tongcard__what"><span class="tongcard__name">${esc(n.name)}</span>
+      <span class="small muted">${esc([n.role, n.age].join(' · '))}</span>
+      <span class="small">${esc(n.origin.replace(/^./, (c) => c.toUpperCase()))}.</span>
+      <span class="small tongcard__status">${esc(line)}</span></span>
+    <span class="tongcard__go">${n.tong ? 'Open' : INTAKE_TEXT.approach} ›</span></button></li>`;
+}
+
+/** New on the street (the intake): this month's names and last month's, newest first. '' when nobody is new. */
+function intakeBlock(state, view) {
+  if (!view.intake.length) return '';
+  return `<h2>${esc(INTAKE_TEXT.head)}</h2><p class="small muted">${esc(INTAKE_TEXT.intro)}</p><ul class="list list--plain tongs__list">${view.intake.map((n) => intakeRow(state, n)).join('')}</ul>`;
+}
+
 /** The top of a name's page, shared by the City profile and the Leads page: who they are, who they are with, what the street says. */
 function nameHead(state, card, r) {
   const slate = bookLine(state, card.runnerId ?? card.id);
-  return `<div class="namehead">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${esc(r.name)}</h1>
+  const from = originLine(card); // the intake (2026-12-06): where a new name comes from
+  return `<div class="namehead">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${esc(r.name)}</h1>${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}
     <p class="small">${esc([r.role, card.age, FAME_LINE[r.fame], r.tong ? `with ${r.tong}` : r.from ? `lately of ${r.from}` : 'between tongs'].join(' · '))}. ${esc(fill(RATING_WORDS[r.word] ?? '', { role: r.role, home: inText(r.home) }).replace(/^./, (c) => c.toUpperCase()))}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>`;
 }
 
@@ -402,7 +423,8 @@ export function leadNames(state) {
     <span class="tongcard__what"><span class="tongcard__name">${esc(n.name)}</span>
       <span class="small muted">${esc([n.role, FAME_LINE[n.fame], n.tong ?? (n.from ? `lately of ${n.from}` : 'between tongs')].join(' · '))}</span></span>
     <span class="tongcard__go">${sp ? `Day ${sp.day}/${sp.of}` : tail} ›</span></button></li>`; };
-  const rows = [...(o ? [row(o, 'Free name')] : []), ...sale.map((n) => row(n, n.listed ? SCREEN_TEXT.saleListed : SCREEN_TEXT.sale)), ...watching.map((n) => row(n, 'Scouted'))];
+  const fresh = view.intake.filter((n) => n.fresh && n.id !== o?.id && !watching.some((w) => w.id === n.id)); // the intake's unsigned names (2026-12-06)
+  const rows = [...(o ? [row(o, 'Free name')] : []), ...fresh.map((n) => row(n, n.talk ? INTAKE_TEXT.talk[n.talk] : 'New')), ...sale.map((n) => row(n, n.listed ? SCREEN_TEXT.saleListed : SCREEN_TEXT.sale)), ...watching.map((n) => row(n, 'Scouted'))];
   return rows.length ? `<h2>Names</h2><p class="muted small">Free names, and anyone in another tong we have an eye on. A name from the street can be opened from City › Tongs.</p><ul class="list list--plain tongs__list">${rows.join('')}</ul>` : '';
 }
 
@@ -431,6 +453,7 @@ export function renderTongs(state, openId = null, back = 'City', bookFilter = 'a
     ${bookCard(state)}
     ${movesBlock(state, view)}
     ${freeNamesBlock(state, view)}
+    ${intakeBlock(state, view)}
     ${open.length ? `<h2 class="tongs__tier">${esc(fill(PYRAMID_TEXT.housesIn, { name: divName(name).replace(/^The /, '') }))}</h2><ul class="list list--plain tongs__list">${open.map((t) => tongCard(state, t)).join('')}</ul>` : ''}
     <h2>Names on the street</h2>
     ${namesList(state, view.names)}

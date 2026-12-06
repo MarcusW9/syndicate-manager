@@ -290,6 +290,7 @@ test('rating words are keys from a fixed set', () => {
   assert.equal(ratingWord(90, { age: 52 }), 'standout', 'an old star is still the best');
   assert.equal(ratingWord(60, { age: 52 }), 'fading');
   assert.equal(ratingWord(60, { age: 30, form: -5 }), 'fading');
+  assert.notEqual(ratingWord(30, { age: 24, form: -5 }), 'fading', 'the young are never past their best');
 });
 
 test('calibration: card ratings sit in the band of generated recruits and the runners they grow into', () => {

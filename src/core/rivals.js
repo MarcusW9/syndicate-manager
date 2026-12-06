@@ -21,12 +21,15 @@ import { TONG_RANKS } from '../data/tong.js';
 import { NAMES } from '../config/names.js';
 import { DIVISIONS, PYRAMID } from '../data/pyramid.js';
 import { pyramidWeek, peakBand, isLight, newPyramid } from './pyramid.js';
+import { intakeStep, isFresh, originLine, talkOf, startingOut, ageWord, houseGuess } from './intake.js';
+import { INTAKE } from '../data/intake.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const between = (rng, [lo, hi]) => lo + Math.floor(rng() * (hi - lo + 1));
 const DAYS_PER_SEASON = 364;
 const absWeek = (day) => Math.floor((day - 1) / 7);
 const isSeasonEnd = (day) => (day - 1) % DAYS_PER_SEASON === DAYS_PER_SEASON - 1; // the Sunday before a new season
+const takenNames = (state, r) => new Set([...r.cards.map((c) => c.name), ...(state.crew ?? []).map((o) => o.name)]);
 const slug = (name) => name.toLowerCase().replace(/&/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 
 function shuffle(rng, list) {
@@ -61,13 +64,14 @@ function makeName(rng, taken) {
   return `${pick(rng, CULTURES[0].given)} ${pick(rng, CULTURES[0].surnames)}`;
 }
 
-function makeCard(r, rng, taken, { tong = null, home, day, head = false, young = false, base, peakRange = null }) {
+function makeCard(r, rng, taken, { tong = null, home, day, head = false, young = false, base, peakRange = null, age: ageGiven = null, peak: peakGiven = null, rookie = 1, origin = null, debut = null }) {
   r.seq += 1;
-  const age = head ? between(rng, [40, 54]) : young ? between(rng, [18, 24]) : between(rng, [22, 50]);
+  const age = ageGiven ?? (head ? between(rng, [40, 54]) : young ? between(rng, [18, 24]) : between(rng, [22, 50]));
   // The city pyramid (2026-12-05): a name drawn for a division takes its peak from that division's band (a head a little above it).
-  const peak = peakRange ? clamp(between(rng, peakRange) + (head ? 4 : 0), 12, 92) : clamp(Math.round((base ?? 30 + rng() * 30) + (rng() * 20 - 5)), 12, 92);
-  const rating = clamp(Math.round(peak * ageCurve(age)), 5, 95);
+  const peak = peakGiven ?? (peakRange ? clamp(between(rng, peakRange) + (head ? 4 : 0), 12, 92) : clamp(Math.round((base ?? 30 + rng() * 30) + (rng() * 20 - 5)), 12, 92));
+  const rating = clamp(Math.round(peak * ageCurve(age) * rookie), 5, 95); // the intake (2026-12-06): a new name starts raw
   return {
+    ...(origin ? { origin } : {}), ...(debut != null ? { debut } : {}), // the intake: where they come from; the day they went up on the street
     id: `c${r.seq}`, name: makeName(rng, taken), tongId: tong, home, role: pick(rng, Object.keys(ROLE_PROFILES)),
     rating, age, peak, form: between(rng, [-2, 2]), fame: fameForRating(rating), since: day,
     runnerId: `c${r.seq}`, formerOf: null, best: rating, bestDay: day, path: [],
@@ -220,7 +224,7 @@ export function moveCard(r, day, card, to, kind = null) {
   const story = openThread(r, to.id, 'founding') ?? openThread(r, to.id, 'rise');
   if (story?.family === 'founding') beat(r, story, day, 'first_runner', 'founding_end', [to.id, card.id], true);
   else if (story) beat(r, story, day, 'poaching', 'rise_end', [to.id, card.id], true);
-  else if (!card.formerOf) { if (kind && from) say(r, day, kind, [to.id, card.id, 'from:' + from]); else if (from && from !== to.id) say(r, day, 'landed', [card.id, to.id, 'from:' + from]); else say(r, day, 'name_travelling', [card.id, to.id]); }
+  else if (!card.formerOf && kind !== false) { if (kind) say(r, day, kind, from ? [to.id, card.id, 'from:' + from] : [to.id, card.id]); else if (from && from !== to.id) say(r, day, 'landed', [card.id, to.id, 'from:' + from]); else say(r, day, 'name_travelling', [card.id, to.id]); }
   if (card.formerOf) say(r, day, 'former_signed', [card.id, to.id]);
 }
 /** A card leaves a tong for the free pool. */
@@ -308,7 +312,7 @@ export function weeklyRivals(state) {
 
   // 3. Drift: young names move as rumours; a free name nobody signs for six weeks goes to the house that wants it and fits (E1).
   for (const c of r.cards) {
-    if (c.age > 27 || rng() >= RIVALS.driftChance || inSale(r, c)) continue;
+    if (c.age > 27 || rng() >= RIVALS.driftChance || inSale(r, c) || isFresh(c, day)) continue; // a new name's first weeks are the intake's (2026-12-06)
     if (c.tongId && tongById(r, c.tongId)?.headId === c.id) continue; // a house's head never drifts (the pyramid's upstarts have young founders)
     const top = topTierFor(r, c, day);
     const others = r.tongs.filter((t) => t.id !== c.tongId && tierIndexOf(t) <= top && wants(r, t, c, day));
@@ -328,7 +332,7 @@ export function weeklyRivals(state) {
     const quitting = r.cards.filter((c) => { c.age += 1; return c.age >= between(rng, RIVALS.cardAgeRetire) + (tongById(r, c.tongId)?.habit === 'oldhouse' ? HABIT.oldHouseRetire : 0); });
     r.cards = r.cards.filter((c) => !quitting.includes(c));
     for (const t of r.tongs) if (!r.cards.some((c) => c.id === t.headId)) t.headId = [...cardsOf(r, t.id)].sort((a, b) => cardRating(b) - cardRating(a))[0]?.id ?? null;
-    for (let i = 0; i < quitting.length; i++) {
+    for (let i = 0; i < (state.pyramid ? 0 : quitting.length); i++) { // with the pyramid, new names come from the monthly intake (core/intake.js)
       // E1: a grinder with room takes the season's new faces first.
       const grinder = r.tongs.filter((t) => t.status === 'active' && t.habit === 'grinder' && rosterOf(r, t).length < ceilingOf(t)).sort((a, b) => (a.id < b.id ? -1 : 1))[0];
       const card = makeCard(r, rng, taken, { tong: grinder?.id ?? null, home: grinder?.home ?? pick(rng, RIVAL_HOMES), day, young: true, base: 22 + rng() * 26, peakRange: state.pyramid ? peakBand(state, grinder?.division ?? 0) : null });
@@ -352,6 +356,9 @@ export function weeklyRivals(state) {
 
   // 4b. C3: regard eases, poor tongs fold and their names go free, new tongs form, a free name is put forward.
   freeNamesStep(state, r, day);
+
+  // 4c. The recruit intake (2026-12-06, the pyramid only): new names go up monthly and the houses sign them (core/intake.js).
+  if (state.pyramid) intakeStep(state, r, day, { makeCard: (o) => { const c = makeCard(r, hashRng(state.seed, 'intake-card', r.seq + 1), takenNames(state, r), o); r.cards.push(c); return c; }, moveCard, say: (kind, refs) => say(r, day, kind, refs) });
 
   // 5. The player's own name, now and then, once a runner of theirs is talked about.
   if (!r.word.some((w) => w.kind === 'your_name' && day - w.day < 28)) {
@@ -392,11 +399,11 @@ function pruneCity(state, r, day) {
     r.threads = r.threads.filter((th) => !gone.has(th.tongId));
     for (const id of gone) delete r.houseRead?.[id];
   }
-  const keep = (c) => c.formerOf || c.id === r.offer?.cardId || inSale(r, c) || r.scouted?.[c.id] != null;
+  const keep = (c) => c.formerOf || c.id === r.offer?.cardId || inSale(r, c) || r.scouted?.[c.id] != null || isFresh(c, day);
   const free = r.cards.filter((c) => !c.tongId && !keep(c));
   const over = free.length + r.cards.filter((c) => !c.tongId && keep(c)).length - RIVALS.freePoolMax;
   if (over > 0) {
-    const leave = new Set(free.sort((a, b) => cardRating(a) - cardRating(b) || b.age - a.age || (a.id < b.id ? -1 : 1)).slice(0, over).map((c) => c.id));
+    const leave = new Set(free.sort((a, b) => a.peak - b.peak || b.age - a.age || (a.id < b.id ? -1 : 1)).slice(0, over).map((c) => c.id)); // the intake (2026-12-06): the ones going nowhere give up first, not the raw newcomers
     r.cards = r.cards.filter((c) => !leave.has(c.id));
   }
 }
@@ -412,19 +419,36 @@ function pyramidKit(state, r, day) {
     say: (kind, refs) => say(r, day, kind, refs),
     foldTong: (t) => { if (t?.status === 'active') foldTong(state, r, rng, day, t); },
     formUpstart: () => {
-      const founder = makeCard(r, rng, taken(), { home: pick(rng, RIVAL_HOMES), day, young: rng() < 0.5, peakRange: peakBand(state, 0) });
-      r.cards.push(founder);
+      // The recruit intake (2026-12-06): a new name nobody has signed starts their own upstart, the longest waiting first.
+      const waiting = r.cards.filter((c) => c.debut != null && !c.tongId && c.id !== r.offer?.cardId && r.scouted?.[c.id] == null && !inSale(r, c))
+        .sort((a, b) => a.debut - b.debut || cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1));
+      const drawn = !waiting[0];
+      const start = startingOut(rng);
+      const founder = waiting[0] ?? makeCard(r, rng, taken(), { home: start.origin.home, day, peakRange: peakBand(state, 0), age: start.age, rookie: INTAKE.rookie, origin: start.origin.id, debut: day });
+      if (drawn) r.cards.push(founder);
       const t = formTong(state, r, rng, day, { founder });
-      if (!t) { r.cards = r.cards.filter((c) => c !== founder); return null; }
+      if (!t) { if (drawn) r.cards = r.cards.filter((c) => c !== founder); return null; }
       t.division = 0;
-      const mate = makeCard(r, rng, taken(), { tong: t.id, home: t.home, day, young: true, peakRange: peakBand(state, 0) });
+      const other = waiting[1];
+      if (other) { other.tongId = t.id; other.home = t.home; other.since = day; return t; }
+      const two = startingOut(rng);
+      const mate = makeCard(r, rng, taken(), { tong: t.id, home: t.home, day, peakRange: peakBand(state, 0), age: two.age, rookie: INTAKE.rookie, origin: two.origin.id, debut: day });
       r.cards.push(mate);
       return t;
     },
     addName: (t) => {
       if (rosterOf(r, t).length >= ceilingOf(t)) return null;
-      const card = makeCard(r, rng, taken(), { tong: t.id, home: t.home, day, peakRange: peakBand(state, t.division) });
+      // The recruit intake (2026-12-06): a house's new name comes off the street, the one it rates highest that fits its division;
+      // if nobody on the street does, someone starting out who suits it goes up and signs the same day.
+      const band = peakBand(state, t.division);
+      const street = r.cards.filter((c) => c.debut != null && !c.tongId && c.id !== r.offer?.cardId && r.scouted?.[c.id] == null && !inSale(r, c) && tierIndexOf(t) <= topTierFor(r, c, day) && houseGuess(state.seed, t, c) >= band[0] - PYRAMID.signBelow)
+        .sort((a, b) => houseGuess(state.seed, t, b) - houseGuess(state.seed, t, a) || (a.id < b.id ? -1 : 1));
+      const headless = !r.cards.some((c) => c.id === t.headId && c.tongId === t.id); // a house whose names all retired: the new name is its head
+      if (street[0]) { moveCard(r, day, street[0], t, false); if (headless) t.headId = street[0].id; return street[0]; }
+      const start = startingOut(rng);
+      const card = makeCard(r, rng, taken(), { tong: t.id, home: t.home, day, peakRange: band, age: start.age, rookie: INTAKE.rookie, origin: start.origin.id, debut: day });
       r.cards.push(card);
+      if (headless) t.headId = card.id;
       return card;
     },
     loseName: (t) => {
@@ -571,7 +595,7 @@ export function wordFor(state, w) {
     if (ref.startsWith('div:')) { out.division = ref.slice(4); continue; } // the city pyramid: a division's id (the UI names it)
     const tong = tongById(r, ref); const card = r.cards.find((c) => c.id === ref);
     if (tong) { out.tong = tong.name; out.home = tong.home; out.tier = tierWord(tong.halls); out.tongId = tong.id; }
-    else if (card) { out.name = card.name; out.home ??= card.home; if (card.formerOf) out.former = true; const t = tongById(r, card.tongId); if (t) { out.tong = t.name; out.tongId = t.id; } }
+    else if (card) { out.name = card.name; out.home ??= card.home; if (card.origin) out.origin = originLine(card); if (card.formerOf) out.former = true; const t = tongById(r, card.tongId); if (t) { out.tong = t.name; out.tongId = t.id; } }
     else if (RIVAL_HOMES.includes(ref) || NAMES.districts?.[ref]) out.home = ref; // 'your_name' and 'same_door' carry a district id
     else return null; // a name or a tong that is gone (signed, retired): nothing to say about them now
   }
@@ -644,7 +668,7 @@ export function ladderView(state) {
   }));
 }
 
-const MOVE_KINDS = { name_travelling: 'moved', landed: 'moved', bought: 'moved', let_go: 'let_go', went_free: 'let_go', rise_end: 'signed', founding_end: 'signed', former_signed: 'signed', former_free: 'let_go' };
+const MOVE_KINDS = { name_travelling: 'moved', landed: 'moved', bought: 'moved', prospect_bought: 'moved', let_go: 'let_go', went_free: 'let_go', rise_end: 'signed', rookie_signed: 'signed', founding_end: 'signed', former_signed: 'signed', former_free: 'let_go' };
 /** Come and gone (E0): this month's movement of names, newest first, at most six, read off The Word. Only the side an entry carries is shown. */
 export function movesView(state, max = 6) {
   const r = state.rivals; if (!r) return [];
@@ -658,7 +682,7 @@ export function movesView(state, max = 6) {
     let from = null; let to = null;
     if (w.kind === 'went_free' || w.kind === 'let_go') from = tong;
     else if (w.kind !== 'former_free') { if (!tong || tong.status !== 'active') continue; to = tong; }
-    if (w.kind === 'landed' || w.kind === 'bought') { const f = tongById(r, (w.refs.find((x) => x.startsWith('from:')) ?? '').slice(5)); from = f ?? null; }
+    if (w.kind === 'landed' || w.kind === 'bought' || w.kind === 'prospect_bought') { const f = tongById(r, (w.refs.find((x) => x.startsWith('from:')) ?? '').slice(5)); from = f ?? null; }
     if (out.some((m) => m.id === slug(card.name) && m.word === word)) continue;
     out.push({ id: slug(card.name), name: card.name.split(' ')[0], word, from: from ? sealOf(from) : null, to: to ? sealOf(to) : null, free: w.kind === 'went_free' || w.kind === 'let_go' || w.kind === 'former_free' });
     if (out.length >= max) break;
@@ -698,8 +722,9 @@ function fileOf(state, t, head, level) {
  */
 export function rivalView(state) {
   const r = state.rivals;
-  const view = { elder: { ...BRASS_ANCHOR }, tiers: [], ladder: [], moves: [], names: [], word: [], offer: null, sale: [], gone: [] };
+  const view = { elder: { ...BRASS_ANCHOR }, tiers: [], ladder: [], moves: [], names: [], word: [], offer: null, sale: [], gone: [], intake: [] };
   if (!r) return view;
+  const day = state.day;
   view.tiers = tongsByTier(state).map(({ tier, tongs }) => ({
     tier,
     tongs: tongs.map((t) => {
@@ -732,6 +757,10 @@ export function rivalView(state) {
   // E2: the names a house in trouble has let go, open to us for three weeks beside the ordinary free name (keys and names only).
   view.sale = (r.sale?.cardIds ?? []).map((id) => r.cards.find((c) => c.id === id && (!c.tongId || c.listedDay != null))).filter(Boolean).sort((a, b) => (a.name < b.name ? -1 : 1))
     .map((c) => ({ id: slug(c.name), name: c.name, role: c.role, fame: c.fame, word: ratingWord(cardRating(c), c), home: c.home, from: tongById(r, c.fromTong)?.name ?? null, listed: c.listedDay != null, tong: c.listedDay != null ? tongById(r, c.tongId)?.name ?? null : null }));
+  // The recruit intake (2026-12-06): names gone up this month and last, newest first, signed or not (keys and words only).
+  view.intake = state.pyramid ? r.cards.filter((c) => c.debut != null && day - c.debut < INTAKE.listWeeks * 7 && c.debut <= day)
+    .sort((a, b) => b.debut - a.debut || (!!a.tongId - !!b.tongId) || (a.id < b.id ? -1 : 1))
+    .map((c) => ({ id: slug(c.name), name: c.name, role: c.role, fame: c.fame, word: ratingWord(cardRating(c), c), home: c.home, origin: originLine(c), age: ageWord(c.age), talk: talkOf(state.seed, c), tong: tongById(r, c.tongId)?.name ?? null, fresh: isFresh(c, day) })) : [];
   if (offered) view.offer = { id: slug(offered.name), name: offered.name, role: offered.role, fame: offered.fame, word: ratingWord(cardRating(offered), offered), home: offered.home, from: tongById(r, offered.fromTong)?.name ?? null };
   return view;
 }

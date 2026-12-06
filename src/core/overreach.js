@@ -9,6 +9,7 @@ import { hashRng } from './rng.js';
 import { cardRating } from './rating.js';
 import { buyoutAmount, dossierOf } from './dossier.js';
 import { HABITS } from '../data/rivals.js';
+import { isFresh } from './intake.js';
 import { ceilingOf, floorOf, rosterOf, tierIndexOf, wants, topTierFor, average, isSelling, stalled } from './houses.js';
 import { REACH, RIVALS } from '../data/rivals.js';
 
@@ -118,7 +119,7 @@ function crack(r, day, t, th, k) {
 function refill(r, day, t, k) {
   if (rosterOf(r, t).length >= floorOf(t) || r.threads.some((x) => x.open && x.tongId === t.id && x.family === 'overreach')) return;
   const avg = average(r, t);
-  const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && Math.abs(cardRating(c) - avg) <= REACH.shopFit)
+  const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && !isFresh(c, day) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && Math.abs(cardRating(c) - avg) <= REACH.shopFit)
     .sort((a, b) => cardRating(b) - cardRating(a) || byId(a, b))[0];
   if (free) k.moveCard(r, day, free, t);
 }
@@ -133,7 +134,7 @@ function shop(state, r, day, t, k) {
   const avg = average(r, t);
   const fits = (c) => wants(r, t, c, day) && cardRating(c) >= avg - REACH.shopFit;
   const bestFirst = (a, b) => cardRating(b) - cardRating(a) || byId(a, b);
-  const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && fits(c)).sort(bestFirst)[0];
+  const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && !isFresh(c, day) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && fits(c)).sort(bestFirst)[0];
   if (free) { k.moveCard(r, day, free, t); t.shoppedDay = day; return; }
   for (const seller of active(r).filter((s) => tierIndexOf(s) < tierIndexOf(t) && rosterOf(r, s).length > REACH.keep)) {
     const card = rosterOf(r, seller).filter((c) => c.id !== seller.headId && !inSaleList(r, c) && tierIndexOf(t) <= topTierFor(r, c, day) && fits(c)).sort(bestFirst)[0];
