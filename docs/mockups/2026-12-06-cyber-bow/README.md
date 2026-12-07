@@ -54,6 +54,13 @@ touch softer (`#e0b830`).
 
 This is proposed lore: if the owner keeps it, it goes into `WORLD.md` through the `add-lore` skill.
 
+## Built (2026-12-07)
+
+The owner's picks: all five frames with generated names, "Folding bow", the item and the bow-only abilities (not the overwatch or
+stealth rules), and the lore made canon, written naturally. In the game: `data/gear.js GEAR.bow`, `data/gearLooks.js BOW_LOOKS`,
+`ui/bowart.js` (these drawings, ported), `data/builds.js` (Through and Through, Pinning Shot, Short Circuit), `WORLD.md` "Weapons and
+drones". Rules: `docs/BATTLES.md` "The folding bow". The arrowheads are not drawn in the game yet.
+
 ## The five frames
 
 Each shown street (Standard) and pro (Verified) in the stash under the sodium lamp, pro on a runner under magenta light with green

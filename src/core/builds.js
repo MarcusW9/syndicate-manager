@@ -14,6 +14,8 @@ export function buildOf(op) {
 
 /** Does a body of this kind shrug the payload off (a tag the payload lists as immune)? */
 export const immuneTo = (kind, payloadId) => (PAYLOADS[payloadId]?.immune ?? []).some((t) => (ENEMIES[kind]?.foeTags ?? []).includes(t));
+/** Is a body of this kind outside what the payload works on (its `only` tags; Short Circuit, machines only)? Not a shrug: nothing is said. */
+export const offTarget = (kind, payloadId) => { const only = PAYLOADS[payloadId]?.only; return !!only && !only.some((t) => (ENEMIES[kind]?.foeTags ?? []).includes(t)); };
 
 /**
  * A crew with the given build (data/builds.js GIVEN_BUILD) on its best combat runner: the one the planning read already sends to

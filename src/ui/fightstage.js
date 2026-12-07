@@ -149,7 +149,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const mv = SPECIAL_MOVES[look];
       let k = i; const targets = [];
       while (lines[k]?.burst) { if ((lines[k].rule ?? lines[k].kind) === 'attack' && lines[k].guard != null && units[enemyId(lines[k].guard)]) targets.push(enemyId(lines[k].guard)); k += 1; }
-      special = { star: l.actor, look, mv, from: l.actor };
+      special = { star: l.actor, look: mv.draw ?? look, mv, from: l.jumpFrom != null && units[enemyId(l.jumpFrom)] ? enemyId(l.jumpFrom) : l.actor }; // `draw`: a look drawn as another (data/fightLooks.js)
       const slots = { who: handle(l.actor) };
       push({ do: 'special', id: l.actor, look, key: mv.title, slots, targets, dur: ms(mv.lead * cut) });
       push({ do: 'say', clock: tw, round: cue.round ?? stage.round, tier: 'special', key: mv.title, slots, texts: [] });
@@ -353,7 +353,7 @@ export function forceEffect(cue, kind) {
     c.lines = [L({ rule: 'tick', key: 'tick', guard: a, damage: 1, hpDamage: 10, left: max - 1, max })];
   } else if (kind === 'statuses') {
     // Part B (2026-11-19): every new status at once, one a body and the rest on the last body (so two can be seen together), the first one's burn ticking.
-    const list = ['burning', 'marked', 'exposed', 'shaken'];
+    const list = ['burning', 'marked', 'exposed', 'shaken', 'pinned']; // pinned: the bow's (2026-12-06)
     foes.forEach((n, i) => { const g = guard(n); if (g && i < list.length) g.st = i === foes.length - 1 ? list.slice(i) : [list[i]]; });
     const g = guard(a); const max = Math.max(3, g?.max ?? 3);
     if (g) { g.max = max; g.hp = max - 1; }
@@ -509,6 +509,11 @@ export function createStage(svg, deps) {
     exposed: () => { // the broken plate with a breaching charge clamped on, its light blinking (owner, 2026-11-20); the next hit sets it off (`blast`)
       const g = node('g', { class: 'fs-st fs-st--exposed' });
       g.append(node('path', { d: 'M-10.4 -4 A11 11 0 0 1 -3 -10.6 M3 -10.6 A11 11 0 0 1 10.4 -4' }), node('rect', { class: 'fs-charge', x: -12.5, y: -11, width: 5, height: 4 }), node('circle', { class: 'fs-charge__led', cx: -10, cy: -12.4, r: 1.1 }));
+      return g;
+    },
+    pinned: () => { // the bow's pin (2026-12-06): an arrow standing in the ground at the body's feet and a still ice-blue bracket over it; a stand-in for the Ability Lab
+      const g = node('g', { class: 'fs-st fs-st--pinned' });
+      g.append(node('path', { d: 'M-12 -9 V-12.5 H-8.5 M12 -9 V-12.5 H8.5 M-12 9 V12.5 H-8.5 M12 9 V12.5 H8.5' }), node('path', { class: 'fs-pin', d: 'M7 13 L13 3 M13 3 l-2.8 .4 M13 3 l-.2 2.8' }));
       return g;
     },
     shaken: () => { // trembling ring and a bang over the head (owner, 2026-11-20)

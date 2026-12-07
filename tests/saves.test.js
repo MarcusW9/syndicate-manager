@@ -366,3 +366,18 @@ test('a v100 save with a fight in progress: the fight gets no ride, and its line
   assert.equal(loaded.activeMission.battle.ride, null);
   assert.match(lineText('vanHeld', { rounds: 2 }), /^The van holds/);
 });
+
+// 2026-12-06: the folding bow (v108). An old save's armoury gets this week's bows at once; its other shelves stay as they were.
+test('a v107 save: the armoury gains a shelf of bows and keeps its guns', async () => {
+  const { ARMOURY_STOCK } = await import('../src/data/gearLooks.js');
+  const s = createNewGame({ seed: 4 });
+  s.armoury.offers = s.armoury.offers.filter((o) => o.type !== 'bow');
+  const guns = structuredClone(s.armoury.offers);
+  s.version = 107;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const bows = loaded.armoury.offers.filter((o) => o.type === 'bow');
+  assert.equal(bows.length, ARMOURY_STOCK.bow.standard + ARMOURY_STOCK.bow.verified);
+  for (const o of bows) assert.ok(o.name && o.look?.frame);
+  assert.deepEqual(loaded.armoury.offers.filter((o) => o.type !== 'bow'), guns);
+});

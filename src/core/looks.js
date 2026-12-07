@@ -1,7 +1,7 @@
 // Gear looks and the armoury's weekly stock (DESIGN.md 2026-10-29). Pure logic.
 //
 // item.look  how a gun is built (ui/art.js draws it): a rifle's { frame, finish, engraving, charm,
-//            glow? }, a sidearm's { frame, finish, mod, charm, glow? }
+//            glow? }, a sidearm's or a folding bow's (2026-12-07) { frame, finish, mod, charm, glow? }
 // item.name  "Vermilion Heron"  what it's called
 // item.quirk  a sidearm's rolled quirk (data/gear.js SIDEARM_QUIRKS): with its frame, its strengths
 // state.armoury { day, offers: [{ oid, type, tier, look, name }] }  this week's guns
@@ -10,13 +10,13 @@
 // rolling one never changes anything else that happens in the game.
 
 import { makeRng, pick } from './rng.js';
-import { RIFLE_LOOKS, SIDEARM_LOOKS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES } from '../data/gearLooks.js';
+import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES } from '../data/gearLooks.js';
 import { SIDEARM_QUIRKS, TIERS } from '../data/gear.js';
 
 /** Types that have looks. */
-export const HAS_LOOKS = { rifle: RIFLE_LOOKS, pistol: SIDEARM_LOOKS };
+export const HAS_LOOKS = { rifle: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS };
 // The third part of each look: a rifle's engraving, a sidearm's mod (its key and its table).
-const EXTRA = { rifle: ['engraving', 'engravings'], pistol: ['mod', 'mods'] };
+const EXTRA = { rifle: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'] };
 
 function seedOf(state, key) {
   let h = 2166136261;
@@ -78,7 +78,7 @@ export function lookText(item) {
   const [slot, table] = EXTRA[item.type];
   const { frame, finish, charm, glow } = item.look;
   const base = `${L.frames[frame]?.name} in ${L.finishes[finish]?.name}`;
-  return [base.charAt(0).toUpperCase() + base.slice(1), item.look[slot] && L[table][item.look[slot]]?.name, charm && L.charms[charm]?.name, glow && `${GLOWS[glow].name} lights`].filter(Boolean).join(', ');
+  return [base.charAt(0).toUpperCase() + base.slice(1), item.look[slot] && L[table][item.look[slot]]?.name, charm && L.charms[charm]?.name, glow && (item.type === 'bow' ? `a ${GLOWS[glow].name} string` : `${GLOWS[glow].name} lights`)].filter(Boolean).join(', '); // a bow's glow is its draw-lit string
 }
 
 /** A frame by weight (data/gearLooks.js TOOL_FRAMES), from a number in [0, 1). */

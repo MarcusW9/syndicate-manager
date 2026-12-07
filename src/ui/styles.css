@@ -2638,6 +2638,8 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .sp-token > .fs-st--marked { stroke: #ff4d5e; stroke-width: 1.8; stroke-linecap: square; }
 .sp-token > .fs-st--exposed { stroke: #ffd84d; stroke-width: 2.2; stroke-dasharray: 2.4 1.4; }
 .sp-token > .fs-st--shaken { stroke: #b48cff; stroke-width: 1.4; stroke-dasharray: 0.8 2; animation: fs-st-jitter 0.5s steps(2) infinite; }
+.sp-token > .fs-st--pinned { stroke: #6ec8ff; stroke-width: 1.6; fill: none; stroke-linecap: square; filter: drop-shadow(0 0 2px #6ec8ff); } /* the bow's pin (2026-12-06) */
+.sp-token > .fs-st--pinned .fs-pin { stroke: #dff4ff; stroke-width: 1.2; stroke-linecap: round; }
 .fs-drip--ember { fill: #ff8a3d; filter: drop-shadow(0 0 2px #ff8a3d); }
 @keyframes fs-st-flicker { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 @keyframes fs-st-jitter { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0.6px, -0.4px); } }
@@ -2996,6 +2998,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-status--marked { --tc: #ff4d5e; }
 .fs-status--exposed { --tc: #ffd84d; }
 .fs-status--shaken { --tc: #b48cff; }
+.fs-status--pinned { --tc: #6ec8ff; }
 .loadout__perks { --tc: var(--tier-blue); font-size: 0.72rem; color: var(--tc); line-height: 1.25; overflow-wrap: anywhere; }
 .bag__list li { min-width: 0; }
 .timeline__results .perks { margin-top: 4px; }

@@ -21,6 +21,8 @@ export function itemEffect(item) {
   const step = TIERS[item.tier]?.step ?? 0;
   if (g.overwatch) return `Overwatch · ${statLabel(g.overwatch.stat).toLowerCase()} ${g.overwatch.uses} ${item.type === 'rifle' ? 'shots' : 'actions'}${step ? ` · +${step}` : ''}`;
   // A sidearm: its own strengths (frame and quirk): "Aim +2 · damage 2 · deals 10 HP (20 on a critical hit) · light and accurate · true sights".
+  // A folding bow (2026-12-07): its fight numbers, then the stealth it gives and the fold.
+  if (g.bow) return [`Marksmanship · damage ${g.damage + step}`, lineText('view.hit', { hit: hitOf(g.damage + step), strong: hitOf(g.damage + step) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), `−${g.closeRange} up close`, `stealth +${(g.bonus?.stealth ?? 0) + step}`, 'folds to 1 space'].join(' · ');
   const s = sidearmStats(item);
   if (s) return [`Aim ${s.aim >= 0 ? '+' : '−'}${Math.abs(s.aim)}`, `damage ${s.damage}`, lineText('view.hit', { hit: hitOf(s.damage), strong: hitOf(s.damage) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), s.pierce ? `pierces ${s.pierce}` : null, s.trait, s.quirk].filter(Boolean).join(' · ');
   const bonus = Object.entries(g.bonus ?? {}).map(([s, v]) => `${statLabel(s).toLowerCase()} +${v + step}`);
@@ -121,9 +123,10 @@ function offerRow(ui, state, offer) {
 const STASH_GROUPS = [
   ['rifles', 'Rifles', (i) => i.type === 'rifle'],
   ['sidearms', 'Sidearms', (i) => i.type === 'pistol'],
+  ['bows', 'Bows', (i) => i.type === 'bow'], // the folding bow (2026-12-07)
   ['close', 'Close weapons', (i) => !!GEAR[i.type]?.close], // the nunchaku (2026-12-02)
   ['armour', 'Armour', (i) => GEAR[i.type]?.slot === 'armour'],
-  ['tools', 'Tools and kit', (i) => !['rifle', 'pistol'].includes(i.type) && !GEAR[i.type]?.close && ['weapon', 'tool'].includes(GEAR[i.type]?.slot)],
+  ['tools', 'Tools and kit', (i) => !['rifle', 'pistol', 'bow'].includes(i.type) && !GEAR[i.type]?.close && ['weapon', 'tool'].includes(GEAR[i.type]?.slot)],
   ['implants', 'Implants', (i) => GEAR[i.type]?.slot === 'implant'],
 ];
 const TIER_ORDER = Object.keys(TIERS);
@@ -175,12 +178,12 @@ export function renderArmoury(ui, state) {
       const bySlot = (list, slotOf) => Object.entries(SLOTS).map(([slot, s]) => [s.name, list.filter((x) => slotOf(x) === slot)]).filter(([, l]) => l.length);
       return `
       <p class="muted small">${money(state.cash)} in hand. Overwatch needs a rifle or a drone.</p>
-      ${[['rifle', "This week's rifles"], ['pistol', "This week's sidearms"]].map(([type, title]) => {
+      ${[['rifle', "This week's rifles"], ['pistol', "This week's sidearms"], ['bow', "This week's bows"]].map(([type, title]) => {
         const shelf = offers.filter((o) => o.type === type);
         return `<h3 class="gear__slot">${title}</h3>
       ${shelf.length ? `<ul class="list list--plain gearlist">${shelf.map((o) => offerRow(ui, state, o)).join('')}</ul>` : '<p class="muted small">Sold out.</p>'}`;
       }).join('')}
-      <p class="muted small">New guns come in every Monday, each one different.</p>
+      <p class="muted small">New guns and bows come in every Monday, each one different.</p>
       ${bySlot(forSale, (type) => GEAR[type].slot).map(([name, list]) => `
         <h3 class="gear__slot">${esc(name)}</h3>
         <ul class="list list--plain gearlist">${list.map((type) => buyRow(ui, state, type)).join('')}</ul>`).join('')}`;
@@ -301,7 +304,7 @@ export function renderLoadout(ui, state, op, { picked = null } = {}) {
     const ok = held ? fitsAt(op, held, x, y) : true;
     cells.push(`<button class="bag__cell ${held && ok ? 'is-free' : ''}" style="grid-column:${x + 1};grid-row:${y + 1}" data-action="bag-cell" data-id="${x},${y}" ${can.ok && ok ? '' : 'disabled'} aria-label="${held ? `Move ${esc(itemTitle(held))} here` : 'Empty space: put something here'}"></button>`);
   }
-  const items = bag.map((b) => `<button class="bag__item ${tierFrame(b.item)} ${b.item.uid === picked ? 'is-picked' : ''}" style="grid-column:${b.x + 1} / span ${cellsOf(b.item.type)};grid-row:${b.y + 1}" data-action="${can.ok ? 'bag-pick' : 'gear-slot'}" data-id="${can.ok ? esc(b.item.uid) : `item:${esc(b.item.uid)}`}" aria-pressed="${b.item.uid === picked}" aria-label="${esc(TIERS[b.item.tier]?.name ?? TIERS[BASE_TIER].name)} ${esc(itemTitle(b.item))}: ${can.ok ? 'tap to move it or take it off' : 'tap to see it'}">${gearArt(b.item, { carrier: op, width: 96 }) ?? `<span class="bag__icon">${glyphFor(b.item)}</span>`}</button>`).join('');
+  const items = bag.map((b) => `<button class="bag__item ${tierFrame(b.item)} ${b.item.uid === picked ? 'is-picked' : ''}" style="grid-column:${b.x + 1} / span ${cellsOf(b.item.type)};grid-row:${b.y + 1}" data-action="${can.ok ? 'bag-pick' : 'gear-slot'}" data-id="${can.ok ? esc(b.item.uid) : `item:${esc(b.item.uid)}`}" aria-pressed="${b.item.uid === picked}" aria-label="${esc(TIERS[b.item.tier]?.name ?? TIERS[BASE_TIER].name)} ${esc(itemTitle(b.item))}: ${can.ok ? 'tap to move it or take it off' : 'tap to see it'}">${gearArt(b.item, { carrier: op, width: 96, folded: cellsOf(b.item.type) === 1 }) ?? `<span class="bag__icon">${glyphFor(b.item)}</span>`}</button>`).join('');
   return `
       <h2>Gear</h2>
       <ul class="list list--plain loadout loadout--worn">

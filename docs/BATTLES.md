@@ -3,6 +3,20 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## The folding bow (2026-12-06, save v108)
+
+A runner whose weapon is a folding bow (`data/gear.js GEAR.bow`: damage 4, `aim: 'marksmanship'`, `closeRange: 1`) shoots on Marksmanship with −1 at close range (the rifle's rule, `atClose`, at half the rifle's −2). `battle.js weaponOf` takes a sidearm first, then a rifle, then a bow, then a close weapon; `runnerOf` sets `r.bow`. Three pieces work only with a bow in hand (`bow: true` in `data/builds.js`, as Ricochet's `gun: true`; `fight.js moveOf`/`payloadOf` drop a piece whose weapon is missing, so `piecesOn` never lists it):
+
+| Piece | Slot, needs | What it does | Vocabulary |
+| --- | --- | --- | --- |
+| **Through and Through** | move; Marksmanship 10 | Once a fight: when the runner's attack drops an enemy, the arrow carries on into the next enemy of the same group that is up, one more attack rolled as any other. Its own kill carries no further. | `onKill`, `nextInGroup`, `'burst'` (in `fall`); `strike` mode `'through'`, lines `throughHit`/`Crack`/`Out`/`Miss`, flagged `burst` and `jumpFrom`, so the stage draws it as a special move from the fallen body (`data/fightLooks.js SPECIAL_MOVES.through`, drawn as the ricochet's round for now) |
+| **Pinning Shot** | move; Marksmanship 8, Nerve 8 | Every hit that gets past the plate pins the target. | `onHit`, `target`, `{ apply: 'pinned' }` |
+| **Short Circuit** | payload; Hacking 8 | A hit, or a shot that only cracks a plate, pins a machine. People are untouched and nothing is said (not a shrug). | `onHit` and `onCrack`, `{ apply: 'pinned' }`; `only: ['synthetic']` (`core/builds.js offTarget`) |
+
+**`pinned`** (a status like the others: `VOCAB.status`, `STATUS`, in `oddsKey`; colour ice blue, `.fs-status--pinned`, `fs-st--pinned` on the map) costs the body its next action. The crew acts before the threats resolve, so a pin put on during the crew's actions cancels the body's threat this round at once (`put`), which can only lower the risk that was shown. A body with no threat left this round keeps the pin; the card it draws next round is spent unplayed (`telegraph`, the line `pinnedRound`). Either way the pin is `spent` and cleared at that round's end, so a body loses at most one action a round to it and is never re-pinned the round it lost one. The planning read (`fightview.js buildRead`) counts a bow piece only with a bow in hand, and says Short Circuit "has nothing to work on" in a fight with no machines.
+
+Every number is a first value; no sim has run on them. Tests: `tests/bow.test.js`. Not built (offered, not picked): bow overwatch with no heat, a bow over a sidearm on a stealth approach, a free first arrow.
+
 ## Wave ranges (2026-12-03)
 
 A job's recipe (`data/fights.js FIGHT_RECIPES`) may give a wave's `round` and `count` as a range `[min, max]` and its `kind` as a

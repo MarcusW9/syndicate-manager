@@ -34,6 +34,8 @@
 //   are draft wording, the owner's to write (drafts/writing-tasks.md).
 //   gun: the move fires only for a runner carrying a gun (a sidearm or a rifle); a bare-handed runner keeps it for when they pick one
 //   up (owner, 2026-12-01: "Ricochet needs a gun").
+//   bow: the move (or payload) works only for a runner whose weapon is a folding bow (data/gear.js GEAR.bow); without one they keep it
+//   for when they carry one (2026-12-06, the owner's bow-only abilities; core/fight.js moveOf and payloadOf).
 export const MOVES = {
   ricochet: {
     id: 'ricochet', name: 'Ricochet', reach: 3, uses: 1, look: 'ricochet', gun: true,
@@ -52,6 +54,26 @@ export const MOVES = {
     slot: 'move', needs: { agility: 10 },
     desc: 'Once per fight, when an enemy shot misses them, they close on the shooter and strike back with close combat. Agility adds to the blow, like Strength.',
     offer: '{op} is never where the shot lands. With Counter, they would be on the shooter before the next one.',
+  },
+  // The bow's own moves (2026-12-06; docs/mockups/2026-12-06-cyber-bow, the owner's pick "Bow-only abilities"). Names and wording are
+  // drafts (drafts/writing-tasks.md); every number a first value.
+  // Through and Through: a killing arrow carries on into the next enemy of the same group up (`onKill`, `nextInGroup`, 'burst': one
+  // attack, rolled as any other). Once a fight. The stage draws the carry-on as the move's look.
+  throughAndThrough: {
+    id: 'throughAndThrough', name: 'Through and Through', uses: 1, look: 'through', bow: true,
+    pieces: [{ when: 'onKill', who: 'nextInGroup', what: 'burst' }],
+    slot: 'move', needs: { marksmanship: 10 },
+    desc: 'Once per fight, with a bow: an arrow that drops its target carries on into the next enemy of the same group, as a second shot.',
+    offer: '{op} could put an arrow through one of them and into the one behind.',
+  },
+  // Pinning Shot: a bow hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
+  // a pinned body cannot be pinned again until the pin has cost it an action (core/fight.js put).
+  pinningShot: {
+    id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],
+    slot: 'move', needs: { marksmanship: 8, cool: 8 },
+    desc: 'With a bow, a hit that gets past the armour pins the target: it loses its next action (its shot this round, or the next one if it has already gone).',
+    offer: '{op} could pin a shooter where they stand, before they get their shot off.',
   },
 };
 
@@ -129,6 +151,19 @@ Object.assign(PAYLOADS, {
     slot: 'payload', needs: { cool: 10 },
     desc: 'Each kill shakes the next eligible enemy in that group; a marked kill shakes one more. Shaken enemies count as gone for retreat decisions; corp, enforcers and drones are unaffected.',
     offer: '{op} could make a fall shake the others, if they’re the kind who run.',
+  },
+});
+
+// The bow's payload (2026-12-06, the owner's bow-only abilities). `only`: enemy tags (ENEMIES `foeTags`) it works on; every other body
+// is untouched and says nothing (core/builds.js offTarget). A shock head: a hit, or a shot that only cracks the plate, shorts a machine
+// out for its next action (status `pinned`, as Pinning Shot). Bow only (`bow: true`).
+Object.assign(PAYLOADS, {
+  shortCircuit: {
+    id: 'shortCircuit', name: 'Short Circuit', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' },
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }],
+    slot: 'payload', needs: { tech: 8 },
+    desc: 'With a bow, shock-headed arrows: a hit, or one that only cracks the armour, shorts out a machine so it loses its next action. Does nothing to people.',
+    offer: '{op} could tip their arrows with a shock head. Drones hate it.',
   },
 });
 

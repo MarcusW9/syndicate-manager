@@ -1312,6 +1312,13 @@ function migrate(state) {
     if (r) { r.sales = r.sale ? [r.sale] : (r.sales ?? []); delete r.sale; }
     state.version = 107;
   }
+  if (state.version === 107) {
+    // v108: the folding bow (2026-12-06; data/gear.js GEAR.bow, data/gearLooks.js BOW_LOOKS). The armoury's shelf gains this week's
+    // bows at once, as the sidearms came in at v29, rather than at the next Monday. A fight saved mid-round has no `pinned` on its
+    // enemies; the engine reads a missing one as none.
+    if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'bow')) (state.armoury.offers ??= []).push(...stockShelf(state, 'bow'));
+    state.version = 108;
+  }
   repairCrewsOut(state);
   return state;
 }
