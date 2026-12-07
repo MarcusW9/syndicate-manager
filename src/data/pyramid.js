@@ -94,6 +94,12 @@ export const STAKES = {
     [0.7, 0.8, 1.05, 1.4, 1.35],
     [0.5, 0.6, 0.9, 1.75, 2], // the Great Houses: threat 4 and 5 routinely (about one offer in two)
   ],
+  // Who calls, by the client's type (data/clients.js `prefers`; owner 2026-12-07: "like some corpos prefer working with higher
+  // end ones"), a weight by our division, bottom first, on top of the work weights. A street client never stops calling.
+  prefers: {
+    big: [0.5, 0.7, 1, 1.3, 1.65, 2],
+    street: [1.2, 1.1, 1, 0.9, 0.8, 0.7],
+  },
   pay: 0.08, // a job's pay, a step per division (x1.40 in the Great Houses)
   wage: 0.06, // a runner's ask (the market wage we are held to), a step per division (x1.30)
   persuade: 7.5, // persuasion a division (as much as a rung of halls)
@@ -105,6 +111,11 @@ export const STAKES = {
 };
 
 export const STAKES_TEXT = {
+  // The client's page (Claude's placeholders, drafts/writing-tasks.md B14).
+  prefers: {
+    big: 'Would rather work with a big house: calls more the higher we stand.',
+    street: 'Loyal to small crews: calls a little less as we climb, but never stops.',
+  },
   up: 'In the {to} the work runs bigger and pays about {pay}% more than at the foot; our people know it, and asks run about {wage}% higher.',
   upAsks: '{names} will want a new deal.',
   down: 'In the {to} the work runs smaller. {clients} cooled on us.',

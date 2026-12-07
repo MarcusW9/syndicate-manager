@@ -40,12 +40,13 @@ export function workWeight(state, threat, division = divisionOf(state)) {
   return STAKES.work[division][clamp(threat ?? 1, 1, 5) - 1];
 }
 
-/** How often a client calls in our division: the mean of its jobs' threat weights (1 without the pyramid). */
+/** How often a client calls in our division: the mean of its jobs' threat weights, times its type's weight (1 without the pyramid). */
 export function clientWeight(state, client, regular = () => true, division = divisionOf(state)) {
   if (division == null) return 1;
   const jobs = client.jobs.filter(regular);
-  if (!jobs.length) return 1;
-  return jobs.reduce((n, id) => n + workWeight(state, tplOf(id)?.threat ?? 1, division), 0) / jobs.length;
+  const type = STAKES.prefers[client.prefers]?.[division] ?? 1; // a big-house or street client (data/clients.js prefers)
+  if (!jobs.length) return type;
+  return type * jobs.reduce((n, id) => n + workWeight(state, tplOf(id)?.threat ?? 1, division), 0) / jobs.length;
 }
 
 /** The clients who call with work above a division's level (the ones a drop to it cools). */
