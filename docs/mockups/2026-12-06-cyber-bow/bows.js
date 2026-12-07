@@ -84,8 +84,8 @@ function jackknife({ tier, light, neon }) {
   return [
     // the cables and the string, behind everything
     `<path d="M13 17.4 L83.4 20.9 M12.6 20.9 L83 17.4" stroke="${pro ? '#3a3f47' : '#9aa1ab'}" stroke-width="0.35" opacity="0.6"/>`,
-    litString('M8 22.4 H88', pro, neon),
-    `<path d="M48.6 22.4 L49.9 20.8 L51.2 22.4" stroke="${string}" stroke-width="0.45" fill="none"/>`,
+    litString('M10.4 21.6 H85.6', pro, neon), // from cam to cam, behind the wheels
+    `<path d="M48.6 21.6 L49.9 20 L51.2 21.6" stroke="${string}" stroke-width="0.45" fill="none"/>`,
     // split limbs, both ends
     bar(26, 8.4, 10.4, 16.6, 0.85, 0.7, limb, light), bar(27, 10.6, 11.8, 18.4, 0.85, 0.7, limb, light),
     bar(70, 8.4, 85.6, 16.6, 0.85, 0.7, limb, light), bar(69, 10.6, 84.2, 18.4, 0.85, 0.7, limb, light),
@@ -93,7 +93,7 @@ function jackknife({ tier, light, neon }) {
     cam(10.4, 19.2, 3.3, pro ? '#2b3038' : '#9aa1ab', light, pro ? neon : null),
     cam(85.6, 19.2, 3.3, pro ? '#2b3038' : '#d9b92e', light, pro ? neon : null),
     jackknifeRiser({ pro, light, neon }),
-    damper(39, 21.4, { pro, light, neon, r: 1.2, rod: 11.6 }), damper(60.6, 21.4, { pro, light, neon, r: 1.2, rod: 11.4 }), // string stops
+    damper(39, 20.6, { pro, light, neon, r: 1.2, rod: 11.6 }), damper(60.6, 20.6, { pro, light, neon, r: 1.2, rod: 11.4 }), // string stops
     // the hinge knuckles
     ...[27, 69].map((x) => `<circle cx="${x}" cy="9.2" r="2.3" fill="${pro ? '#2b3038' : '#454c57'}"/><circle cx="${x}" cy="9.2" r="0.9" fill="${lit('#454c57', light, 0.6)}"/>` + (pro ? `<circle cx="${x}" cy="9.2" r="0.4" fill="${neon}"/>` : '')),
   ].join('');
@@ -169,14 +169,14 @@ function cricket({ tier, light, neon }) {
   const sleeve = pro ? '#3a3f47' : '#2b3038';
   const camFill = pro ? '#2b3038' : '#f2d541';
   return [
-    litString('M21 23.6 H75', pro, neon),
+    litString('M24 22.4 H72', pro, neon), // from cam to cam, behind the wheels
     `<path d="M24 16.4 L72 21.4 M24 21.4 L72 16.4" stroke="#9aa1ab" stroke-width="0.3" opacity="0.45"/>`,
     bar(37.6, 9.8, 31, 13.6, 1.4, 1.25, sleeve, light), bar(31, 13.6, 25.6, 16.8, 0.85, 0.75, '#7c838d', light),
     bar(58.4, 9.8, 65, 13.6, 1.4, 1.25, sleeve, light), bar(65, 13.6, 70.4, 16.8, 0.85, 0.75, '#7c838d', light),
     cam(24, 19.2, 4.2, camFill, light, pro ? neon : null), cam(72, 19.2, 4.2, camFill, light, pro ? neon : null),
     pro ? '' : [24, 72].map((x) => `<path d="M${x - 2.6} ${17.4} L${x - 1.4} ${16.2} M${x + 1.4} ${22.2} L${x + 2.6} ${21}" stroke="#1d2026" stroke-width="0.6"/>`).join(''),
     cricketRiser({ pro, light, neon }),
-    damper(40.6, 22.6, { pro, light, neon, r: 1.1, rod: 11.6 }), damper(55.4, 22.6, { pro, light, neon, r: 1.1, rod: 11.6 }), // string stops
+    damper(40.6, 21.5, { pro, light, neon, r: 1.1, rod: 11.6 }), damper(55.4, 21.5, { pro, light, neon, r: 1.1, rod: 11.6 }), // string stops
     // the wrist strap
     `<path d="M47 17 C44.2 23 45.6 28.4 48.6 28.4 C51.6 28.4 52.8 23 50.2 17" stroke="${pro ? '#1a1d24' : '#3a3125'}" stroke-width="0.9" fill="none"/>`,
   ].join('');

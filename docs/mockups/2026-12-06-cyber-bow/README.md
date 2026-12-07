@@ -43,6 +43,10 @@ only just lights; a damper is a magnetic puck, its ring lit on the pro. Where th
 compounds (Jackknife, Cricket), pucks where the string leaves the limbs on the **Kingfisher**, pucks hanging from the shell on the
 **Railwire**, and in place of the bone bridges on the **Old Moon**. The folded drawings carry the lit string too.
 
+Then (owner, with a picture of the Cricket: "move the string so they sit behind the ends right now they hover over a tad"): on both
+compounds the string now runs from cam centre to cam centre, behind the wheels, instead of under them and past their edges; the string
+stops and the Jackknife's D-loop moved up with it.
+
 This is proposed lore: if the owner keeps it, it goes into `WORLD.md` through the `add-lore` skill.
 
 ## The five frames
