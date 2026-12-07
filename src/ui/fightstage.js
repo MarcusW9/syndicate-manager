@@ -16,7 +16,7 @@ import { hash01 } from '../core/rng.js';
 import { FIGHT } from '../data/fights.js';
 import { lineText } from '../core/fighttext.js';
 import { isClutch } from '../core/director.js';
-import { portrait } from './art.js';
+import { portrait, GLOW_COLOURS } from './art.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
 
 /** How long a step takes at each pace (Watch is 1). Resolve cuts to the end of the round. */
@@ -26,7 +26,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, ping: 450, flank: 450, settle: 600 };
+const MS = { arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, ping: 450, flank: 450, settle: 600 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -166,10 +166,19 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // A close blow (2026-12-01): a lunge, as quick as a shot. The Counter: its own picture, longer, the blow landing at counterHit.
       const counter = !sp && !!l.counter;
       const blow = !sp && !counter && l.close ? units[l.actor]?.blow ?? null : null; // a close weapon's own blow (the nunchaku: spin and flurry)
-      const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : blow ? MS.flurry : MS.fire;
-      push({ do: 'fire', from, to, ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
+      // A bow's shot (2026-12-07, "Draw, loose, lint"): the draw before the loose makes it a beat longer than a gun's; Through and Through's carry-on
+      // keeps the bow's colour for its own drawing.
+      const bowed = !counter && !l.close ? units[l.actor]?.arrow ?? null : null;
+      const arrow = !sp ? bowed : null;
+      const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : blow ? MS.flurry : arrow ? MS.arrow : MS.fire;
+      push({ do: 'fire', from, to, ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
       adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1);
       if (sp) sp.from = to;
+    } else if (rule === 'pin' && (l.key === 'pin' || l.key === 'shortOut') && l.guard != null && units[enemyId(l.guard)]) {
+      // A pin goes on (2026-12-07): Pinning Shot's arrow at the feet ("Pinned to the spot"), or Short Circuit's spark crawl and blackout. The
+      // resting look is the status itself (STATUS_LOOK pinned and shorted), put on here and kept by the next snapshot.
+      push({ do: 'pin', to: enemyId(l.guard), short: l.payload === 'shortCircuit', dur: ms(MS.pin) });
+      adv(MS.pin);
     } else if (rule === 'overwatch' && l.guard != null && l.kit === 'deck') {
       // The cyberdeck in the chair (slice 3): no shot, the jam's broken signal from the perch to the enemy it works on (jam, blind, a drone).
       const to = enemyId(l.guard);
@@ -353,11 +362,16 @@ export function forceEffect(cue, kind) {
     c.lines = [L({ rule: 'tick', key: 'tick', guard: a, damage: 1, hpDamage: 10, left: max - 1, max })];
   } else if (kind === 'statuses') {
     // Part B (2026-11-19): every new status at once, one a body and the rest on the last body (so two can be seen together), the first one's burn ticking.
-    const list = ['burning', 'marked', 'exposed', 'shaken', 'pinned']; // pinned: the bow's (2026-12-06)
+    const list = ['burning', 'marked', 'exposed', 'shaken', 'pinned', 'shorted']; // pinned: the bow's (2026-12-06); shorted: Short Circuit's look of it (2026-12-07)
     foes.forEach((n, i) => { const g = guard(n); if (g && i < list.length) g.st = i === foes.length - 1 ? list.slice(i) : [list[i]]; });
     const g = guard(a); const max = Math.max(3, g?.max ?? 3);
     if (g) { g.max = max; g.hp = max - 1; }
     c.lines = [L({ rule: 'tick', key: 'burnTick', guard: a, damage: 1, hpDamage: 10, left: max - 1, max })];
+  } else if (kind === 'pin') {
+    // The bow's pins (2026-12-07): Pinning Shot's arrow at the feet on one body, Short Circuit's blackout on the next (as if a machine).
+    const [ga, gb] = [guard(a), guard(b)];
+    if (ga) ga.st = ['pinned']; if (gb) gb.st = ['shorted'];
+    c.lines = [L({ rule: 'pin', key: 'pin', guard: a, payload: 'pinningShot' }), L({ rule: 'pin', key: 'shortOut', guard: b, payload: 'shortCircuit' })];
   } else if (kind === 'breach') {
     // The breaching charge (2026-11-20): one body exposed, then a crew shot that ignores its plate.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3);
@@ -511,9 +525,18 @@ export function createStage(svg, deps) {
       g.append(node('path', { d: 'M-10.4 -4 A11 11 0 0 1 -3 -10.6 M3 -10.6 A11 11 0 0 1 10.4 -4' }), node('rect', { class: 'fs-charge', x: -12.5, y: -11, width: 5, height: 4 }), node('circle', { class: 'fs-charge__led', cx: -10, cy: -12.4, r: 1.1 }));
       return g;
     },
-    pinned: () => { // the bow's pin (2026-12-06): an arrow standing in the ground at the body's feet and a still ice-blue bracket over it; a stand-in for the Ability Lab
+    pinned: () => { // "Pinned to the spot" (owner's pick, 2026-12-07; docs/mockups/ability-lab/abilities/pinned.js): an arrow standing in the ground at
+      // the body's feet, glowing ice blue, a short tether up to the body and a slow halo where it went in. It is the status: gone when the pin is spent.
       const g = node('g', { class: 'fs-st fs-st--pinned' });
-      g.append(node('path', { d: 'M-12 -9 V-12.5 H-8.5 M12 -9 V-12.5 H8.5 M-12 9 V12.5 H-8.5 M12 9 V12.5 H8.5' }), node('path', { class: 'fs-pin', d: 'M7 13 L13 3 M13 3 l-2.8 .4 M13 3 l-.2 2.8' }));
+      // The arrow points down into the ground: its head at the feet (-5, 12), its fletching up by the body's ring (the token's ring is r 6.5).
+      g.append(node('circle', { class: 'fs-pin__halo', cx: -5, cy: 12, r: 2.6 }), node('line', { class: 'fs-pin__tether', x1: -4.6, y1: 11, x2: 2.5, y2: 6 }),
+        node('path', { class: 'fs-pin', d: 'M-2 3 L-5 12 M-5 12 l1.9 -1.8 M-5 12 l-.4 -2.6 M-2 3 l-.35 -2 M-2 3 l1.5 -1.4' }));
+      return g;
+    },
+    shorted: () => { // "Spark crawl and blackout" (owner's pick, 2026-12-07; shortcircuit.js): the machine's rim gone dark, and a slow spark now and then
+      const g = node('g', { class: 'fs-st fs-st--shorted' });
+      // The rim going dark is the token's own ring, dimmed while this look is on it (styles.css, `:has(> .fs-st--shorted)`); the sparks crawl on it.
+      g.append(node('path', { class: 'fs-short__spark', d: 'M-6 -3 L-3 -1 L-4.5 1 L-1 3' }), node('path', { class: 'fs-short__spark is-late', d: 'M5.5 -4 L2.5 -2 L4.5 0 L1 2' }));
       return g;
     },
     shaken: () => { // trembling ring and a bang over the head (owner, 2026-11-20)
@@ -522,6 +545,8 @@ export function createStage(svg, deps) {
       return g;
     },
   };
+  /** Put one status look on a body now (a pin as it lands), ahead of the next snapshot, which keeps or clears it. */
+  function addStatus(id, st) { const g = foes.get(id); if (g && STATUS_LOOK[st] && !g.querySelector(`:scope > .fs-st--${st}`)) g.append(STATUS_LOOK[st]()); }
   function statuses(id, list = []) {
     const g = foes.get(id);
     if (!g) return;
@@ -793,6 +818,98 @@ export function createStage(svg, deps) {
     if (lands) { setTimeout(() => strike(0), spin + s.dur * 0.17); setTimeout(() => strike(1), spin + s.dur * 0.33); }
     setTimeout(() => put(g, drawn[s.from]?.at ?? a, MS.gap), spin + s.dur * 0.4);
   }
+  // The bow (2026-12-07, the owner's picks in the Ability Lab). Its shot, "Draw, loose, lint" (bowshot.js): the string lights as the runner draws (the
+  // tell a shot is coming), the arrow flies flat with a faint streak in the string's colour, a quiet thunk with no flash, and the arrow stands in the
+  // target a moment before it unravels into lint. A miss flies on past and fades. The hit lands at `hitAt`; the lint plays under the next action.
+  // A street bow's salvaged string only just lights (`s.arrow.street`).
+  const glowOf = (arrow) => GLOW_COLOURS[arrow?.glow] ?? GLOW_COLOURS.cyan;
+  const degOf = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+  function bowAt(a, b, col, street) {
+    const g = node('g', { class: `fs-bow${street ? ' is-street' : ''}`, transform: `translate(${a[0]} ${a[1]}) rotate(${degOf(a, b)})` });
+    g.style.color = col;
+    const string = node('path', { class: 'fs-bow__string', d: 'M12 -10 L12 0 L12 10' });
+    g.append(node('path', { class: 'fs-bow__limbs', d: 'M12 -10 Q20 0 12 10' }), string);
+    fx.append(g);
+    g.draw = (t) => { string.setAttribute('d', `M12 -10 L${12 - 8 * t} 0 L12 10`); string.style.opacity = String(0.55 + 0.45 * t); string.style.strokeWidth = String(0.9 + 0.9 * t); };
+    return g;
+  }
+  function arrowOf(col) {
+    const g = node('g', { class: 'fs-arrow' }); g.style.color = col;
+    g.append(node('line', { class: 'fs-arrow__shaft', x1: -9, y1: 0, x2: 0, y2: 0 }), node('path', { class: 'fs-arrow__head', d: 'M0 0 L-3 -1.8 M0 0 L-3 1.8' }), node('path', { class: 'fs-arrow__fletch', d: 'M-9 0 l-2 -1.6 M-9 0 l-2 1.6' }));
+    fx.append(g);
+    return g;
+  }
+  const aim = (g, at, deg) => g.setAttribute('transform', `translate(${at[0]} ${at[1]}) rotate(${deg})`);
+  function lint(at, n = 9) {
+    if (!at || deps.reduced()) return;
+    for (let k = 0; k < n; k++) { const d = gone(node('circle', { class: 'fs-lint', cx: at[0], cy: at[1], r: 0.6 + hash01(at[0], at[1], k, 'lint') * 0.9 }), 1300); d.style.setProperty('--dx', `${(hash01(at[1], k, 'lx') - 0.5) * 16}px`); d.style.setProperty('--dy', `${4 + hash01(at[0], k, 'ly') * 12}px`); d.style.animationDelay = `${k * 30}ms`; }
+  }
+  /** One arrow along a → b over `ms`, with a streak behind it; calls done(arrow) where it stopped. `k0`: easing (in: speeds into the hit). */
+  function flyArrow(g, a, b, ms, col, done, slow = false) {
+    const deg = degOf(a, b);
+    const streak = node('line', { class: 'fs-arrow__streak', x1: a[0], y1: a[1], x2: a[0], y2: a[1] }); streak.style.color = col; fx.append(streak);
+    const t0 = performance.now();
+    const step = (now) => {
+      if (!g.isConnected) { streak.remove(); return; }
+      const k = Math.min(1, (now - t0) / Math.max(1, ms)); const e = slow ? 1 - (1 - k) * (1 - k) : k * k;
+      const at = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]; const tail = Math.max(0, e - 0.4);
+      aim(g, at, deg); streak.setAttribute('x1', a[0] + (b[0] - a[0]) * tail); streak.setAttribute('y1', a[1] + (b[1] - a[1]) * tail); streak.setAttribute('x2', at[0]); streak.setAttribute('y2', at[1]);
+      if (k < 1) requestAnimationFrame(step); else { streak.classList.add('is-gone'); setTimeout(() => streak.remove(), 260); done(g); }
+    };
+    requestAnimationFrame(step);
+  }
+  function arrowShot(a, b, s) {
+    const end = landing(b, s); const col = glowOf(s.arrow); const hitAt = s.hitAt ?? s.dur; const landed = s.hit || s.cracked || s.absorbed || s.fell;
+    if (s.first && a) float(a, word('stage.firstArrow'), 'is-first');
+    if (s.dur <= 0 || deps.reduced()) { if (landed) setTimeout(() => lint(end), Math.max(0, hitAt)); return; }
+    const bw = bowAt(a, end, col, s.arrow?.street);
+    const drawFor = hitAt * 0.55; const t0 = performance.now();
+    const pull = (now) => { const k = Math.min(1, (now - t0) / drawFor); bw.draw(k); if (k < 1) requestAnimationFrame(pull); };
+    requestAnimationFrame(pull);
+    setTimeout(() => {
+      bw.draw(0); gone(node('circle', { class: 'fs-bow__twang', cx: a[0], cy: a[1], r: 12 }), 300).style.color = col;
+      const past = landed ? toward(end, a, 4) : [end[0] + (end[0] - a[0]) * 0.25, end[1] + (end[1] - a[1]) * 0.25];
+      flyArrow(arrowOf(col), a, past, hitAt - drawFor, col, (g) => {
+        if (!landed) { g.classList.add('is-gone'); setTimeout(() => g.remove(), 300); return; }
+        gone(node('circle', { class: 'fs-thunk', cx: end[0], cy: end[1], r: 5 }), 300);
+        setTimeout(() => { g.classList.add('is-gone'); lint(end); setTimeout(() => g.remove(), 300); }, 380);
+      });
+      bw.classList.add('is-gone'); setTimeout(() => bw.remove(), 700);
+    }, drawFor);
+  }
+  // Through and Through, "Straight through" (pick of 2026-12-07, through.js): the arrow comes out of the body it dropped in a spray of shards, slowed,
+  // and runs on along the same line into the one behind and stands there; a lit line joins the archer and both bodies for a beat, then both shed lint.
+  function throughShot(a, b, s) {
+    const end = landing(b, s); const col = glowOf(s.arrow); const star = s.star ? pos(s.star) : null; const landed = s.hit || s.cracked || s.fell;
+    gone(node('circle', { class: 'fs-impact', cx: a[0], cy: a[1], r: 6 }), 600); sparks(a, 9, 9);
+    if (s.dur <= 0 || deps.reduced()) { if (landed) lint(end); return; }
+    flyArrow(arrowOf(col), a, landed ? toward(end, a, 4) : [end[0] + (end[0] - a[0]) * 0.3, end[1] + (end[1] - a[1]) * 0.3], s.dur, col, (g) => {
+      if (!landed) { g.classList.add('is-gone'); setTimeout(() => g.remove(), 300); return; }
+      gone(node('circle', { class: 'fs-thunk is-big', cx: end[0], cy: end[1], r: 7 }), 320);
+      const line = gone(node('polyline', { class: 'fs-through', points: [star, a, end].filter(Boolean).map((p) => p.join(',')).join(' ') }), 1100); line.style.color = col;
+      setTimeout(() => { g.classList.add('is-gone'); lint(a, 7); lint(end, 9); setTimeout(() => g.remove(), 300); }, 700);
+    }, true);
+  }
+  // A pin going on (2026-12-07). Pinning Shot, "Pinned to the spot": the arrow drives in at the body's feet with an ice-blue ring, the aim it had snaps,
+  // PINNED where it broke. Short Circuit, "Spark crawl and blackout": sparks crawl round the machine, its rim flickers and goes dark, SHORTED.
+  function pinOn(id, short, dur) {
+    const p = pos(id);
+    if (!p) return;
+    addStatus(id, short ? 'shorted' : 'pinned');
+    if (deps.reduced() || dur <= 0) { float(p, word(short ? 'stage.shorted' : 'stage.pinned'), 'is-pinned'); return; }
+    if (short) {
+      gone(node('circle', { class: 'fs-short__ring', cx: p[0], cy: p[1], r: 16 }), 400);
+      for (let k = 0; k < 6; k++) setTimeout(() => { const a0 = hash01(p[0], p[1], k, 'zap') * Math.PI * 2; const a1 = a0 + 1.4; const q = (a) => [p[0] + Math.cos(a) * 11, p[1] + Math.sin(a) * 11]; const [x, y] = [q(a0), q(a1)]; const m = [(x[0] + y[0]) / 2 + (hash01(k, p[0], 'zx') - 0.5) * 6, (x[1] + y[1]) / 2 + (hash01(k, p[1], 'zy') - 0.5) * 6]; gone(node('path', { class: 'fs-zap', d: `M${x[0]} ${x[1]} L${m[0]} ${m[1]} L${y[0]} ${y[1]}` }), 160); }, k * 70);
+    } else {
+      const foot = [p[0] - 5, p[1] + 12];
+      gone(node('circle', { class: 'fs-pin__ring', cx: foot[0], cy: foot[1], r: 9 }), 420);
+      for (let k = 0; k < 5; k++) { const a0 = Math.PI + (Math.PI * k) / 4; gone(node('line', { class: 'fs-pin__chip', x1: foot[0], y1: foot[1], x2: foot[0] + Math.cos(a0) * 7, y2: foot[1] + Math.sin(a0) * 7 }), 300); }
+    }
+    // The aim it had: a short red line off the body that breaks in two.
+    for (const side of [-1, 1]) { const half = gone(node('line', { class: 'fs-aimsnap', x1: p[0] + 8, y1: p[1] - 8, x2: p[0] + 20, y2: p[1] - 16 }), 620); half.style.setProperty('--dx', `${side * 3}px`); half.style.setProperty('--dy', `${side * -3}px`); }
+    setTimeout(() => float(p, word(short ? 'stage.shorted' : 'stage.pinned'), 'is-pinned'), Math.min(260, dur * 0.35));
+  }
+
   // The Counter: the shot that missed them has just gone by; they sidestep, dash to the shooter, the world holds a beat on the blow (the two of
   // them lit, the rest dimmed), COUNTER over it, then they go back to where they stood. All of it inside the step's `dur`; the blow lands at `hitAt`.
   function counterBlow(a, b, s) {
@@ -981,10 +1098,12 @@ export function createStage(svg, deps) {
         else if (s.look === 'ricochet') ricochet(a, b, s);
         else if (s.look === 'slash') slash(a, b, s);
         else if (s.look === 'ping') bolt(a, b, s);
+        else if (s.look === 'through') throughShot(a, b, s);
         else if (s.slowmo && s.dur > 0 && !deps.reduced()) slowShot(a, b, s);
         else if (s.counter) counterBlow(a, b, s);
         else if (s.close && s.blow?.look === 'rods') flurry(a, b, s);
         else if (s.close) lunge(a, b, s);
+        else if (s.arrow) arrowShot(a, b, s);
         else tracer(a, b, s);
         setTimeout(() => {
           const g = host(s.to);
@@ -993,7 +1112,7 @@ export function createStage(svg, deps) {
           if (s.cracked) {
             crack(g); flash(b, 'sp-flash--crack'); float(b, word('stage.cracked'), 'is-cracked');
             if (s.hit || s.fell) setTimeout(() => { struck(g); flash(b, 'sp-flash--hit'); }, deps.reduced() ? 0 : 280);
-          } else if (s.hit) { struck(g); flash(b, 'sp-flash--hit'); if (s.pierced) blast(b); }
+          } else if (s.hit) { struck(g); if (!s.arrow) flash(b, 'sp-flash--hit'); if (s.pierced) blast(b); } // an arrow's hit is a quiet thunk, no flash
           else if (s.absorbed) { flash(b, 'sp-flash--zap'); float(b, word('stage.absorbed'), 'is-absorbed'); }
           else flash([b[0] + s.wide[0] * 22, b[1] + s.wide[1] * 22], 'sp-flash--miss');
           // The bar drains as the hit lands (2026-11-19): to the HP the line says is left, or to nothing on a fall.
@@ -1021,6 +1140,7 @@ export function createStage(svg, deps) {
         else if (at) tag(at, word('stage.deathsDoor'), String(s.who).toUpperCase(), 'bad');
         break;
       }
+      case 'pin': pinOn(s.to, s.short, s.dur); break;
       case 'fallEnd': cinema(false); unspot(); svg.classList.remove('fs-falling'); break;
       case 'flank': { const b = pos(s.id); flash(b, 'sp-flash--miss'); float(b, word('stage.flanked'), 'is-hit'); break; }
       case 'heal': { const b = pos(s.id); if (b) { const c = node('circle', { class: `sp-ring ${s.ok ? 'sp-ring--ok' : 'sp-ring--bad'}`, cx: b[0], cy: b[1], r: 9 }); fx.append(c); setTimeout(() => c.remove(), Math.max(400, s.dur)); } break; }

@@ -8,6 +8,7 @@
   Kit.ability({
     id: 'bowshot', name: 'Bow shot',
     rules: "A folding bow's ordinary attack: rolled on Marksmanship, damage 4. Today the stage draws it as a gun's tracer.",
+    decided: 'Draw, loose, lint (owner, 2026-12-07). Built: core/fightmap.js bowLook (r.arrow: the bow\'s glow), ui/fightstage.js arrowShot (bowAt, flyArrow, lint); MS.arrow, the hit at 0.84 of it; no flash on the hit. A Stringer\'s First arrow draws the same, with First arrow over them.',
     variants: [
       { id: 'now', tag: 'Now', name: 'A gun’s tracer', note: 'What the stage draws today for any shot: a short bright streak and a spark. Reads as a gun, with a muzzle flash it shouldn’t have.',
         async play(u) { const a = P(u, S), b = P(u, T); sparks(u, a, '#fff3b0', 5, 6, 200); await bolt(u, a, b, '#fff3b0', 240, 1.6); sparks(u, b, '#fff3b0', 6, 8); hit(u, b); await wait(600); } },

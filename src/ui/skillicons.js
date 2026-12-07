@@ -17,7 +17,7 @@ export const SKILL_COLOURS = {
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
   ricochet: 'move', throughAndThrough: 'move', pinningShot: 'move', shortCircuit: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken',
-  marksman: 'spec', droneJockey: 'spec',
+  marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
 };
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -68,6 +68,11 @@ function artD(id) {
       <path d="M33 27l10 4.500-10 4.500 2.400-4.500z" fill="${rim}"/>`,
     marksman: `<circle cx="24" cy="24" r="14" fill="none" stroke="${C}" stroke-width="4.200"/><circle cx="24" cy="24" r="6" fill="${K}"/><circle cx="24" cy="24" r="3" fill="${rim}"/>
       <path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="${C}" stroke-width="3.200" stroke-linecap="round"/>`,
+    // The Stringer (2026-12-07): a drawn bow side on, its string lit and pulled back to the nock, the arrow laid on it.
+    stringer: `<path d="M17 6c13 6 13 30 0 36" fill="none" stroke="${M}" stroke-width="3.600" stroke-linecap="round"/>
+      <path d="M17 6 8 24l9 18" fill="none" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M8 24h34" stroke="${C}" stroke-width="2.800" stroke-linecap="round"/><path d="M44 24l-7-3.600v7.200z" fill="${rim}"/>
+      <path d="M8 24l-3.600-3.400M8 24l-3.600 3.400M12 24l-3.600-3.400M12 24l-3.600 3.400" stroke="${C}" stroke-width="1.800" stroke-linecap="round"/>`,
     droneJockey: `<path d="M13 13l22 22M35 13L13 35" stroke="${M}" stroke-width="3.400" stroke-linecap="round"/>
       <circle cx="11" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="11" cy="37" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="37" r="6.500" fill="${C}" opacity=".85"/>
       <rect x="17.500" y="17.500" width="13" height="13" rx="2.500" fill="${M}"/><rect x="21" y="21" width="6" height="6" rx="1.200" fill="${C}"/>`,

@@ -60,7 +60,7 @@ import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
 import { describeFightPending, fightChoices, fightSnapshot, startFight } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
-import { noteOverwatchJob } from './specialisations.js';
+import { noteOverwatchJob, noteBowJob } from './specialisations.js';
 import { checkLevelUps } from './levelup.js';
 import { noteJobMarks } from './marks.js';
 import { planIncidents, weaveIncidents, incidentById, incidentIn, incidentDifficulty, handlerFor, bestSave, standbySave, decisionChoices, ALERT_MAX, SERIOUS_CHANCE, SERIOUS_PER_ALERT, PATCH_MIN_MEDICAL, ZONES } from './incidents.js';
@@ -1315,6 +1315,8 @@ function finish(state) {
   // a skill ready (core/levelup.js; replaced Joss's offers, 2026-11-20).
   const sniper = am.overwatch && survivors.find((o) => o.id === am.overwatch.id);
   if (sniper) noteOverwatchJob(sniper, am.overwatch.kit);
+  // A job on the inside team carrying a folding bow counts towards the Stringer and the bow's own pieces (2026-12-07).
+  for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
   const levelled = checkLevelUps(state) ?? [];
 
   // Clinic Hands (earned): once a job, gets a lightly hurt crewmate back a day sooner.

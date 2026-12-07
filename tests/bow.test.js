@@ -15,6 +15,12 @@ import { MOVES, PAYLOADS } from '../src/data/builds.js';
 import { BOW_LOOKS, ARMOURY_STOCK } from '../src/data/gearLooks.js';
 import { gearArt } from '../src/ui/art.js';
 import { SKILL_KIND } from '../src/ui/skillicons.js';
+import { skillMenu } from '../src/core/abilities.js';
+import { eligiblePieces } from '../src/core/builds.js';
+import { noteBowJob, kitJobs } from '../src/core/specialisations.js';
+import { ghostOf } from '../src/core/runfight.js';
+import { SPECIALISATIONS } from '../src/data/specialisations.js';
+import { BOW_JOBS } from '../src/data/builds.js';
 
 const crewOf = () => createNewGame({ seed: 1 }).crew;
 const always = (v) => () => v;
@@ -23,12 +29,13 @@ const bag = (...types) => ({ armour: null, implants: [], bag: types.map((type, i
 const foe = (n, kind = 'corp', o = {}) => ({ n, kind, hp: ENEMIES[kind].hp, max: ENEMIES[kind].hp, absorb: ENEMIES[kind].absorb ?? 0, cover: 'open', out: false, fled: false, deck: ['aim'], di: 0, approaching: false, group: 0, infected: null, burning: null, marked: null, exposed: null, shaken: null, pinned: null, ...o });
 
 /** A yard fight with jax carrying a bow (or `weapon`), a sure eye, and `build`. */
-function fixture({ build = null, weapon = 'bow', set = {} } = {}) {
+function fixture({ build = null, weapon = 'bow', set = {}, spec = null, approach = 'loud' } = {}) {
   const crew = crewOf().filter((o) => o.id === 'jax');
   crew[0].gear = bag(weapon);
   Object.assign(crew[0].stats, { endurance: 20, marksmanship: 30, combat: 4, closeCombat: 2, cool: 40, ...set });
   if (build) crew[0].build = build;
-  const b = F.buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew, approach: 'loud', risk: 'steady' }, makeRng(3));
+  if (spec) crew[0].spec = { id: spec, day: 1 };
+  const b = F.buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew, approach, risk: 'steady' }, makeRng(3));
   b.enemies = []; b.hiredTotal = {};
   b.orders = { jax: { duty: 'attack', target: 1, fallback: null, priority: ['low'], byStage: null } };
   return b;
@@ -204,4 +211,89 @@ test('every bow piece has a badge, a slot, needs and wording', () => {
     assert.ok(SKILL_KIND[p.id], `${p.id} badge`);
     assert.ok(p.slot && p.needs && p.desc && p.offer && p.bow, p.id);
   }
+});
+
+// --- the Stringer (2026-12-07: the bow's archetype, an inside runner, not an overwatch slot) ---------------------------------------------
+
+test('the Stringer: Marksmanship 10 and three jobs inside carrying a bow, counted by noteBowJob', () => {
+  const st = SPECIALISATIONS.stringer;
+  assert.equal(st.kit, 'bow'); assert.equal(st.inside, true); assert.equal(st.jobs, 3);
+  const op = crewOf().find((o) => o.id === 'jax');
+  op.stats.marksmanship = 12; delete op.spec;
+  const item = () => skillMenu(op).items.find((i) => i.id === 'stringer');
+  assert.equal(item().state, 'locked');
+  assert.deepEqual(item().kit, { kit: 'bow', inside: true, need: 3, have: 0 });
+  for (let i = 0; i < 3; i++) noteBowJob(op);
+  assert.equal(kitJobs(op, st), 3);
+  assert.equal(op.track.overwatch?.bow, undefined, 'not an overwatch count');
+  assert.equal(item().state, 'ready');
+});
+
+test('the bow pieces are offered only after jobs carrying a bow (BOW_JOBS), whatever the stats', () => {
+  const op = crewOf().find((o) => o.id === 'jax');
+  Object.assign(op.stats, { marksmanship: 20, combat: 20, tech: 20, agility: 20, closeCombat: 20, judgement: 20, cool: 20 });
+  op.build = { move: null, payload: null }; delete op.track;
+  const bowIds = [...Object.values(MOVES), ...Object.values(PAYLOADS)].filter((p) => p.bow && !p.draft).map((p) => p.id);
+  assert.ok(bowIds.length >= 3);
+  const ready = () => skillMenu(op).items.filter((i) => bowIds.includes(i.id) && i.state === 'ready').length;
+  assert.equal(ready(), 0);
+  assert.ok(!eligiblePieces(op).some((p) => p.bow));
+  for (const i of skillMenu(op).items.filter((x) => bowIds.includes(x.id))) assert.deepEqual(i.kit, { kit: 'bow', inside: true, need: BOW_JOBS, have: 0 });
+  for (let i = 0; i < BOW_JOBS; i++) noteBowJob(op);
+  assert.equal(ready(), bowIds.length);
+  assert.ok(eligiblePieces(op).some((p) => p.bow));
+});
+
+test('First arrow: on a stealth approach a Stringer with a bow looses one free shot before the crew acts, once', () => {
+  const b = fixture({ spec: 'stringer', approach: 'stealth' });
+  assert.equal(R(b, 'jax').stringer, true);
+  assert.equal(b.firstArrow, 'jax');
+  b.enemies = [foe(1, 'corp', { hp: 200, max: 200 }), foe(2, 'corp', { hp: 200, max: 200 })];
+  draw(b, [{ enemy: 2, kind: 'aim', target: 'jax' }]);
+  const res = F.playRound(b, always(0.1));
+  const keys = res.lines.filter((l) => l.actor === 'jax' && (l.kind === 'attack')).map((l) => l.key);
+  assert.match(keys[0], /^first(Hit|Crack|Out)$/, 'the free arrow comes first');
+  assert.equal(res.lines.find((l) => /^first/.test(l.key)).enemy, 2, 'at the one about to shoot');
+  assert.ok(keys.slice(1).some((k) => /^attack/.test(k)), 'and their own action still comes');
+  assert.equal(b.firstArrow, null);
+  draw(b, []);
+  assert.ok(!F.playRound(b, always(0.1)).lines.some((l) => /^first/.test(l.key)), 'once');
+
+  assert.equal(fixture({ spec: 'stringer', approach: 'loud' }).firstArrow, null, 'not on a loud approach');
+  assert.equal(fixture({ spec: 'stringer', approach: 'stealth', weapon: 'pistol' }).firstArrow, null, 'not without a bow');
+  assert.equal(fixture({ approach: 'stealth' }).firstArrow, null, 'not without the specialisation');
+});
+
+test('Ghost kills: a fight with no gun fired and a bow kill takes a heat off the job; a gun, a raid or no heat earned keep it', () => {
+  const quiet = fixture({ spec: 'stringer' });
+  quiet.enemies = [foe(1, 'corp', { hp: 1, max: 1 })];
+  draw(quiet, []);
+  F.playRound(quiet, always(0.1));
+  assert.equal(quiet.quiet, true); assert.equal(quiet.bowDrops, 1);
+  assert.equal(ghostOf({ extraHeat: 2 }, quiet).off, SPECIALISATIONS.stringer.effect.ghost);
+  assert.equal(ghostOf({ extraHeat: 0 }, quiet), null, 'only heat the job has earned comes off');
+  assert.equal(ghostOf({ extraHeat: 2, raid: {} }, quiet), null, 'not a raid');
+
+  const plain = fixture();
+  plain.enemies = [foe(1, 'corp', { hp: 1, max: 1 })];
+  draw(plain, []);
+  F.playRound(plain, always(0.1));
+  assert.equal(ghostOf({ extraHeat: 2 }, plain), null, 'no Stringer, no ghost kills');
+
+  const loud = fixture({ spec: 'stringer', weapon: 'pistol', set: { combat: 30 } });
+  loud.enemies = [foe(1, 'corp', { hp: 1, max: 1 })];
+  draw(loud, []);
+  F.playRound(loud, always(0.1));
+  assert.equal(loud.quiet, false, 'a gun went off');
+  assert.equal(ghostOf({ extraHeat: 2 }, loud), null);
+});
+
+test('the odds key tells a Stringer, a bow and a first arrow apart (cached odds never cross)', () => {
+  const plain = fixture({ approach: 'stealth' });
+  const str = fixture({ spec: 'stringer', approach: 'stealth' });
+  const gun = fixture({ approach: 'stealth', weapon: 'pistol' });
+  assert.notEqual(F.oddsKey(plain), F.oddsKey(str));
+  assert.notEqual(F.oddsKey(plain), F.oddsKey(gun));
+  const spent = structuredClone(str); spent.firstArrow = null;
+  assert.notEqual(F.oddsKey(str), F.oddsKey(spent));
 });

@@ -47,6 +47,9 @@ export const FIGHT_TEXT = {
   'stage.cracked': 'Cracked',
   'stage.jammed': 'Jammed',
   'stage.jamFail': 'No lock',
+  'stage.firstArrow': 'First arrow', // over a Stringer as they loose before the fight starts (2026-12-07)
+  'stage.pinned': 'Pinned', // where a pinned body's aim broke (Pinning Shot, 2026-12-07)
+  'stage.shorted': 'Shorted', // a machine Short Circuit put out for its next action (2026-12-07)
   'stage.alarm': 'The alarm is up',
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
@@ -151,6 +154,11 @@ export const FIGHT_TEXT = {
   'throughCrack': "{who}'s arrow goes clean through and cracks {enemy}'s armour.",
   'throughOut': "{who}'s arrow goes clean through and drops {enemy} too.",
   'throughMiss': "{who}'s arrow goes clean through and past {enemy}.",
+  // The Stringer's First arrow (2026-12-07, Claude's drafts): on a stealth approach, one free arrow before the crew acts in round 1.
+  'firstHit': '{who} looses before anyone sees them: the arrow takes {enemy}.',
+  'firstCrack': "{who} looses before anyone sees them: the arrow cracks {enemy}'s armour.",
+  'firstOut': '{who} looses before anyone sees them, and {enemy} drops without a sound.',
+  'firstMiss': "{who} looses before anyone sees them, but the arrow misses {enemy}.",
   // Pinned (Pinning Shot, Short Circuit): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
   'jamOk': '{who} blocks the signal.',

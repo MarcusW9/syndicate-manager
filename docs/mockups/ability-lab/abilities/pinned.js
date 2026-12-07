@@ -7,6 +7,7 @@
   Kit.ability({
     id: 'pinned', name: 'Pinned (Pinning Shot)',
     rules: "A bow hit past the plate pins the target: its shot this round is cancelled, or, if it has none left, next round's card is spent (core/fight.js put, telegraph). The same status as Short Circuit's.",
+    decided: 'Pinned to the spot (owner, 2026-12-07). Built: ui/fightstage.js STATUS_LOOK.pinned (the arrow standing at the feet, tether, halo) and pinOn (the ring, the aim that snaps, PINNED). The stage has no aim lines, so the snap is a short red line off the body.',
     variants: [
       { id: 'now', tag: 'Now', name: 'Ice bracket', note: 'What ships today: four ice-blue corner brackets round the body and a small arrow at its feet, drawn from the round’s snapshot. The cancelled shot simply never fires; nothing says why.',
         async play(u) { const t = threat(u, T, 'V'); await wait(500); const g = await shoot(u); fade(g, 200); lint(u, P(u, T), 6); const p = P(u, T); const br = el('g', { transform: `translate(${p[0]} ${p[1]})`, fill: 'none', stroke: ICE, 'stroke-width': 1.6 }, u.fx); el('path', { d: 'M-15 -11V-15H-11M15 -11V-15H11M-15 11V15H-11M15 11V15H11' }, br); el('path', { d: 'M9 16L16 4M16 4l-3 .5M16 4l-.3 3', stroke: '#dff4ff', 'stroke-width': 1.2 }, br); await wait(700); t.remove(); await wait(900); } },

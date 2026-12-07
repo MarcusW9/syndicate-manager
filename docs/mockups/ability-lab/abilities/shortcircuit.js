@@ -12,6 +12,7 @@
   Kit.ability({
     id: 'shortcircuit', name: 'Short Circuit',
     rules: 'A shock-headed arrow: a hit, or one that only cracks a plate, pins a machine (the same pinned status as Pinning Shot); people are untouched and nothing is said.',
+    decided: 'Spark crawl and blackout (owner, 2026-12-07). Built: core/runfight.js statusesOf draws a Short Circuit pin as `shorted`; ui/fightstage.js STATUS_LOOK.shorted (slow sparks; the token\'s ring dimmed in styles.css) and pinOn (the zaps, SHORTED).',
     variants: [
       { id: 'now', tag: 'Now', name: 'Ice bracket, as Pinned', note: 'What ships today: an ordinary shot, the plate cracks, and the drone gets Pinned’s ice brackets. Nothing shows it was a shock.',
         async play(u) { droneLook(u); const t = threat(u, D, 'M'); const pl = plate(u, D, '#3de8d8'); await wait(500); const g = await shoot(u, D, COL); fade(g, 200); fade(pl, 200); float(u, P(u, D), 'CRACK', '#3de8d8'); const p = P(u, D); const br = el('path', { d: `M${p[0] - 15} ${p[1] - 11}V${p[1] - 15}H${p[0] - 11}M${p[0] + 15} ${p[1] - 11}V${p[1] - 15}H${p[0] + 11}M${p[0] - 15} ${p[1] + 11}V${p[1] + 15}H${p[0] - 11}M${p[0] + 15} ${p[1] + 11}V${p[1] + 15}H${p[0] + 11}`, fill: 'none', stroke: ICE, 'stroke-width': 1.6 }, u.fx); await wait(500); t.remove(); await person(u); br.remove(); } },

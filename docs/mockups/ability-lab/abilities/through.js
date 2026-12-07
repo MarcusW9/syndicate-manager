@@ -10,6 +10,7 @@
   Kit.ability({
     id: 'through', name: 'Through and Through',
     rules: "Once a fight, with a bow: an arrow that drops its target carries on into the next enemy of the same group, as a second attack (core/fight.js fall, strike mode 'through').",
+    decided: 'Straight through (owner, 2026-12-07). Built: ui/fightstage.js throughShot (the shards at the exit, the slowed arrow, the lit line archer to both bodies, lint); data/fightLooks.js SPECIAL_MOVES.through no longer drawn as the ricochet.',
     variants: [
       { id: 'now', tag: 'Now', name: 'Ricochet’s comet (borrowed)', note: 'What ships today: a plain shot, then the Ricochet’s letterbox, title and yellow comet from the fallen body to the next. Reads as a bounce, not an arrow going through.',
         async play(u, svg) { const a = P(u, S), b = P(u, A), c = P(u, B); await Kit.bolt(u, a, b, '#fff3b0', 240, 1.6); drop(u, A); bars(svg, true, 'KADE LOOKS FOR THE ONE BEHIND'); await wait(500);

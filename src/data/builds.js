@@ -35,7 +35,10 @@
 //   gun: the move fires only for a runner carrying a gun (a sidearm or a rifle); a bare-handed runner keeps it for when they pick one
 //   up (owner, 2026-12-01: "Ricochet needs a gun").
 //   bow: the move (or payload) works only for a runner whose weapon is a folding bow (data/gear.js GEAR.bow); without one they keep it
-//   for when they carry one (2026-12-06, the owner's bow-only abilities; core/fight.js moveOf and payloadOf).
+//   for when they carry one (2026-12-06, the owner's bow-only abilities; core/fight.js moveOf and payloadOf). A bow piece is learned only
+//   after BOW_JOBS jobs on the inside team carrying a bow (op.track.bow; owner, 2026-12-07, "the bow abilities offered only after bow
+//   jobs"): a gate of its own, like a specialisation's overwatch jobs (core/abilities.js skillMenu).
+export const BOW_JOBS = 2;
 export const MOVES = {
   ricochet: {
     id: 'ricochet', name: 'Ricochet', reach: 3, uses: 1, look: 'ricochet', gun: true,

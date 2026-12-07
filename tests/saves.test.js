@@ -381,3 +381,20 @@ test('a v107 save: the armoury gains a shelf of bows and keeps its guns', async 
   for (const o of bows) assert.ok(o.name && o.look?.frame);
   assert.deepEqual(loaded.armoury.offers.filter((o) => o.type !== 'bow'), guns);
 });
+
+// 2026-12-07: the Stringer (v109). A fight saved mid-round before it has no `quiet`: it loads, and is never a ghost fight.
+test('a v108 save with a fight under way loads, and that fight is never a ghost fight', async () => {
+  const F = await import('../src/core/fight.js');
+  const { ghostOf } = await import('../src/core/runfight.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const s = createNewGame({ seed: 5 });
+  const b = F.buildFight({ type: 'holdExtract', diff: 12, threat: 3, site: 'docks', crew: s.crew.slice(0, 2), approach: 'stealth', risk: 'steady' }, makeRng(1));
+  delete b.quiet; delete b.bowDrops; delete b.firstArrow;
+  s.activeMission = { battle: b, queue: [], log: [], extraHeat: 2 };
+  s.version = 108;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const lb = loaded.activeMission.battle;
+  lb.runners[0].stringer = true; lb.bowDrops = 1; // even with a Stringer and a bow kill, an old fight's guns are unknown
+  assert.equal(ghostOf(loaded.activeMission, lb), null);
+});

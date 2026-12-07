@@ -1319,6 +1319,12 @@ function migrate(state) {
     if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'bow')) (state.armoury.offers ??= []).push(...stockShelf(state, 'bow'));
     state.version = 108;
   }
+  if (state.version === 108) {
+    // v109: the Stringer (2026-12-07; data/specialisations.js). A runner's `track.bow` counts jobs on the inside team carrying a folding bow,
+    // from the next job on: no past job is counted, as the overwatch counts began at nothing. A fight saved mid-round has no `quiet`,
+    // `bowDrops` or `firstArrow`: it is never a ghost fight (core/runfight.js ghostOf) and looses no free arrow. Nothing to write.
+    state.version = 109;
+  }
   repairCrewsOut(state);
   return state;
 }
