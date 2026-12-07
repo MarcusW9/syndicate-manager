@@ -525,11 +525,15 @@ export function createStage(svg, deps) {
       g.append(node('path', { d: 'M-10.4 -4 A11 11 0 0 1 -3 -10.6 M3 -10.6 A11 11 0 0 1 10.4 -4' }), node('rect', { class: 'fs-charge', x: -12.5, y: -11, width: 5, height: 4 }), node('circle', { class: 'fs-charge__led', cx: -10, cy: -12.4, r: 1.1 }));
       return g;
     },
-    pinned: () => { // "Pinned to the spot" (owner's pick, 2026-12-07; docs/mockups/ability-lab/abilities/pinned.js): an arrow standing in the ground at
-      // the body's feet, glowing ice blue, a short tether up to the body and a slow halo where it went in. It is the status: gone when the pin is spent.
+    pinned: () => { // "Pinned to the spot" (owner's pick, 2026-12-07; docs/mockups/ability-lab/abilities/pinned.js) at rest, "Straining at the line"
+      // (owner's pick, 2026-12-07; pinrest.js): the arrow stands in the ground at the body's feet, a solid ice tether runs up to the body, and the body
+      // keeps lunging away from it, the line snapping taut and dust kicking up at the arrow (styles.css fs-pin-strain). It is the status: when the pin
+      // is spent the line breaks (pinSpent) and the look goes.
       const g = node('g', { class: 'fs-st fs-st--pinned' });
-      // The arrow points down into the ground: its head at the feet (-5, 12), its fletching up by the body's ring (the token's ring is r 6.5).
-      g.append(node('circle', { class: 'fs-pin__halo', cx: -5, cy: 12, r: 2.6 }), node('line', { class: 'fs-pin__tether', x1: -4.6, y1: 11, x2: 2.5, y2: 6 }),
+      // The arrow points down into the ground: its head at the feet (-5, 12), its fletching up by the body's ring (the token's ring is r 6.5). The
+      // tether runs from the arrow to the ring at (2.5, 6); the lunge is along that line, so the tether only has to stretch (scale from its foot).
+      g.append(node('circle', { class: 'fs-pin__dust', cx: -5, cy: 12.5, r: 1.6 }), node('circle', { class: 'fs-pin__dust is-late', cx: -4, cy: 12.5, r: 1.6 }),
+        node('line', { class: 'fs-pin__tether', x1: -4.6, y1: 11, x2: 2.5, y2: 6 }),
         node('path', { class: 'fs-pin', d: 'M-2 3 L-5 12 M-5 12 l1.9 -1.8 M-5 12 l-.4 -2.6 M-2 3 l-.35 -2 M-2 3 l1.5 -1.4' }));
       return g;
     },
@@ -553,7 +557,7 @@ export function createStage(svg, deps) {
     for (const [st, make] of Object.entries(STATUS_LOOK)) {
       const has = g.querySelector(`:scope > .fs-st--${st}`);
       if (list.includes(st) && !has) g.append(make());
-      else if (!list.includes(st) && has) has.remove();
+      else if (!list.includes(st) && has) { if (st === 'pinned' && !g.classList.contains('is-down')) pinSpent(id); has.remove(); }
     }
   }
   function crack(g) {
@@ -908,6 +912,15 @@ export function createStage(svg, deps) {
     // The aim it had: a short red line off the body that breaks in two.
     for (const side of [-1, 1]) { const half = gone(node('line', { class: 'fs-aimsnap', x1: p[0] + 8, y1: p[1] - 8, x2: p[0] + 20, y2: p[1] - 16 }), 620); half.style.setProperty('--dx', `${side * 3}px`); half.style.setProperty('--dy', `${side * -3}px`); }
     setTimeout(() => float(p, word(short ? 'stage.shorted' : 'stage.pinned'), 'is-pinned'), Math.min(260, dur * 0.35));
+  }
+
+  // A pin spent ("Straining at the line", 2026-12-07): the tether breaks in two at its middle and the arrow falls to lint.
+  function pinSpent(id) {
+    const p = pos(id);
+    if (!p || deps.reduced()) return;
+    const foot = [p[0] - 4.6, p[1] + 11], top = [p[0] + 2.5, p[1] + 6], mid = [(foot[0] + top[0]) / 2, (foot[1] + top[1]) / 2];
+    for (const [a, side] of [[foot, -1], [top, 1]]) { const half = gone(node('line', { class: 'fs-pin__snap', x1: a[0], y1: a[1], x2: mid[0], y2: mid[1] }), 460); half.style.setProperty('--dx', `${side * 2}px`); half.style.setProperty('--dy', `${side * -1.4}px`); }
+    lint([p[0] - 3.5, p[1] + 8], 7);
   }
 
   // The Counter: the shot that missed them has just gone by; they sidestep, dash to the shooter, the world holds a beat on the blow (the two of

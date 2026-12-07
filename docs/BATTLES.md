@@ -12,7 +12,7 @@ A specialisation for an inside runner (`data/specialisations.js` `stringer`: `ki
 
 The bow pieces' gate (the same day): a piece with `bow: true` is learned only after `BOW_JOBS` (2) jobs carrying a bow (`core/abilities.js skillMenu` and `abilitiesOf` carry it as `kit`, `core/builds.js eligiblePieces` agrees).
 
-On the stage (the Ability Lab picks, `docs/mockups/ABILITY-MOCKUPS.md`): a bow's shot draws the bow and its lit string, the arrow, a thunk with no flash and lint (`ui/fightstage.js arrowShot`, from the unit's `arrow`, `core/fightmap.js bowLook`); First arrow floats over the archer; Through and Through has its own drawing (`throughShot`); a pin going on is a `pin` step (`pinOn`), and the status rests as an arrow at the feet (`pinned`) or, from Short Circuit, as `shorted` (`runfight.js statusesOf`): sparks and the ring gone dark.
+On the stage (the Ability Lab picks, `docs/mockups/ABILITY-MOCKUPS.md`): a bow's shot draws the bow and its lit string, the arrow, a thunk with no flash and lint (`ui/fightstage.js arrowShot`, from the unit's `arrow`, `core/fightmap.js bowLook`); First arrow floats over the archer; Through and Through has its own drawing (`throughShot`); a pin going on is a `pin` step (`pinOn`), and the status rests as an arrow at the feet with the body straining at a taut line (`pinned`, "Straining at the line"; the line breaks when the pin is spent, `pinSpent`) or, from Short Circuit, as `shorted` (`runfight.js statusesOf`): sparks and the ring gone dark.
 
 `r.bow`, `r.stringer` and `b.firstArrow` are in `oddsKey`, so a planning read with a Stringer never reuses the odds of the same crew without one; the planning read builds the fight with the approach, so First arrow is in the odds shown.
 

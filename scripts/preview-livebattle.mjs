@@ -121,6 +121,8 @@ try {
       await page.waitForTimeout(700); await shot(`round-${r}-special-title`);
       for (let k = 1; k <= 6; k++) { await page.waitForTimeout(260); await shot(`round-${r}-special-${k}`); }
     } else { await page.waitForTimeout(1300); await shot(`round-${r}-mid`); }
+    // A pin at rest ("Straining at the line", 2026-12-07): six close frames of the pinned body, 0.2 s apart (a lunge or two in a 2.4 s cycle), to see the tether go taut.
+    if (effect === 'pin' && r === 1) for (let z = 1; z <= 6; z++) { await page.waitForTimeout(z === 1 ? 300 : 200); const c = await page.evaluate(() => { const b = document.querySelector('.fs-st--pinned')?.parentNode?.getBoundingClientRect(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }); if (c) { const f = join(out, `${String(++n).padStart(2, '0')}-pin-strain-${z}.png`); await page.screenshot({ path: f, clip: { x: c.x - 40, y: c.y - 32, width: 80, height: 64 } }); console.log(f); } }
     await page.waitForTimeout(pace === 'watch' ? 4500 : 2600);
     const t1 = await now();
     await shot(`round-${r}-after`);

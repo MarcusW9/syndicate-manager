@@ -2638,12 +2638,20 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .sp-token > .fs-st--marked { stroke: #ff4d5e; stroke-width: 1.8; stroke-linecap: square; }
 .sp-token > .fs-st--exposed { stroke: #ffd84d; stroke-width: 2.2; stroke-dasharray: 2.4 1.4; }
 .sp-token > .fs-st--shaken { stroke: #b48cff; stroke-width: 1.4; stroke-dasharray: 0.8 2; animation: fs-st-jitter 0.5s steps(2) infinite; }
-/* Pinned, "Pinned to the spot" (owner's pick, 2026-12-07): an ice-blue arrow standing at the feet, a tether, a slow halo. */
+/* Pinned, "Pinned to the spot" at rest, "Straining at the line" (owner's picks, 2026-12-07): an ice-blue arrow standing at the feet, a solid tether up
+   to the body, and the body lunging away from it twice a cycle: the tether stretches taut and flashes, dust kicks up at the arrow. The lunge (1.47, -1.03)
+   runs along the tether, which stretches by the same 1.8 from its foot (scale 1.21 on a line 8.7 long). `translate`, not `transform`, so a body
+   going down (its own rotate) is not fought; a hit (is-struck) pauses the lunge so its flash shows. */
 .sp-token > .fs-st--pinned { stroke: #6ec8ff; fill: none; filter: drop-shadow(0 0 1.6px #6ec8ff); }
 .sp-token > .fs-st--pinned .fs-pin { fill: none; stroke: #9fdcff; stroke-width: 1.1; stroke-linecap: round; }
-.sp-token > .fs-st--pinned .fs-pin__tether { stroke-width: 0.7; stroke-dasharray: 1.2 1.2; opacity: 0.8; }
-.sp-token > .fs-st--pinned .fs-pin__halo { fill: none; stroke: #6ec8ff; stroke-width: 0.8; transform-box: fill-box; transform-origin: center; animation: fs-pin-halo 1.4s ease-in-out infinite; }
-@keyframes fs-pin-halo { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.7); opacity: 0.35; } }
+.sp-token > .fs-st--pinned .fs-pin__tether { stroke-width: 0.8; stroke-linecap: round; opacity: 0.75; transform-box: view-box; transform-origin: -4.6px 11px; animation: fs-pin-taut 2.4s ease-in-out infinite; }
+.sp-token > .fs-st--pinned .fs-pin__dust { fill: #9aa1ad; stroke: none; opacity: 0; transform-box: fill-box; transform-origin: center; animation: fs-pin-dust 2.4s ease-out infinite; }
+.sp-token > .fs-st--pinned .fs-pin__dust.is-late { animation-delay: 0.62s; }
+.sp-token.fs-foe:not(.is-down):not(.is-struck):has(> .fs-st--pinned) > :is(.sp-face, .fs-foe__tint, .fs-foe__ring, .fs-foe__bg) { animation: fs-pin-strain 2.4s ease-in-out infinite; }
+@keyframes fs-pin-strain { 0%, 28%, 46%, 54%, 72%, 100% { translate: 0 0; } 34%, 60% { translate: 1.47px -1.03px; } }
+@keyframes fs-pin-taut { 0%, 28%, 46%, 54%, 72%, 100% { scale: 1; stroke-width: 0.8; opacity: 0.75; stroke: #6ec8ff; } 34%, 60% { scale: 1.21; stroke-width: 1.2; opacity: 1; stroke: #dff4ff; } }
+@keyframes fs-pin-dust { 0%, 32% { opacity: 0; scale: 0.4; } 36% { opacity: 0.8; scale: 0.7; } 52% { opacity: 0; scale: 1.9; } 100% { opacity: 0; scale: 1.9; } }
+.fs-pin__snap { stroke: #6ec8ff; stroke-width: 1; stroke-linecap: round; pointer-events: none; animation: fs-aimsnap 0.46s ease-out forwards; }
 /* Shorted, "Spark crawl and blackout" (Short Circuit, 2026-12-07): the machine's rim dark, a slow spark now and then. */
 .siteplan.is-fight .sp-token.fs-foe:has(> .fs-st--shorted) .fs-foe__ring { stroke: #2a303b; }
 .sp-token > .fs-st--shorted .fs-short__spark { fill: none; stroke: #d8f3ff; stroke-width: 0.7; stroke-linejoin: bevel; opacity: 0; filter: drop-shadow(0 0 2px #6ec8ff); animation: fs-short-spark 2.4s steps(1) infinite; }
@@ -2678,7 +2686,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-short__ring { fill: none; stroke: #d8f3ff; stroke-width: 1.6; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-thunk 0.4s ease-out forwards; }
 .fs-zap { fill: none; stroke: #d8f3ff; stroke-width: 1; stroke-linejoin: bevel; pointer-events: none; filter: drop-shadow(0 0 2px #6ec8ff); }
 .fs-float.is-pinned { fill: #9fdcff; } .fs-float.is-first { fill: #9fe9e2; }
-@media (prefers-reduced-motion: reduce) { .fs-lint, .fs-through, .fs-aimsnap, .fs-bow__twang, .fs-thunk, .fs-pin__ring, .fs-short__ring { animation: none; display: none; } .sp-token > .fs-st--shorted .fs-short__spark { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fs-lint, .fs-through, .fs-aimsnap, .fs-bow__twang, .fs-thunk, .fs-pin__ring, .fs-short__ring, .fs-pin__snap { animation: none; display: none; } .sp-token > .fs-st--shorted .fs-short__spark, .sp-token > .fs-st--pinned .fs-pin__tether, .sp-token.fs-foe:has(> .fs-st--pinned) > :is(.sp-face, .fs-foe__tint, .fs-foe__ring, .fs-foe__bg) { animation: none; } .sp-token > .fs-st--pinned .fs-pin__dust { display: none; } }
 .fs-drip--ember { fill: #ff8a3d; filter: drop-shadow(0 0 2px #ff8a3d); }
 @keyframes fs-st-flicker { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 @keyframes fs-st-jitter { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0.6px, -0.4px); } }

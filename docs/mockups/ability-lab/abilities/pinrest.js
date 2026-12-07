@@ -19,6 +19,7 @@
 
   Kit.ability({
     id: 'pinrest', name: 'Pinned: what stays',
+    decided: 'Straining at the line (owner, 2026-12-07). Built: ui/fightstage.js STATUS_LOOK.pinned (solid tether, dust) with the lunge in styles.css (fs-pin-strain, on the token’s face, tint and ring; a 1.8 lunge along the tether, which stretches from its foot), and pinSpent (the line breaks in two and the arrow falls to lint when the snapshot drops the pin).',
     rules: "After Pinned to the spot lands, the pin stays on the guard until it is spent: its shot this round is lost, or next round's card if it had none (core/fight.js put, telegraph). STATUS_LOOK.pinned draws the resting look from each round's snapshot.",
     variants: [
       { id: 'now', tag: 'Now', name: 'Arrow, tether, halo', note: 'What ships today: the arrow stands at the feet, a dashed ice tether runs to the body, and a small halo breathes round the arrow head. Quiet and clearly the bow’s; at phone size the tether is thin and the halo is the main thing you notice.',
