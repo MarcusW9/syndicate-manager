@@ -31,14 +31,23 @@ function curve(d, w, fill, light) {
     + `<path d="${d}" stroke="${lit(fill, light, 0.5)}" stroke-width="${n(w * 0.3)}" fill="none" stroke-linecap="round" transform="translate(0 ${n(-w * 0.34)})"/>`
     + `<path d="${d}" stroke="${shade(fill)}" stroke-width="${n(w * 0.3)}" fill="none" stroke-linecap="round" transform="translate(0 ${n(w * 0.34)})"/>`;
 }
-/** A compound bow's cam: a wheel with a lit top rim, an axle and a cut-out. */
+/** A compound bow's cam (cleaned up 2026-12-07, owner: "Clean up the yellow round ends they're hard to visualise"): a dark rim, the
+ * track the string wraps; a flat face in the cam's colour, lit on top and shaded below; a ring of five lightening holes; a hub. */
 function cam(cx, cy, r, fill, light, neon) {
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`
-    + `<path d="M${n(cx - r * 0.86)} ${n(cy - r * 0.5)} A${r} ${r} 0 0 1 ${n(cx + r * 0.86)} ${n(cy - r * 0.5)}" stroke="${lit(fill, light, 0.6)}" stroke-width="${n(r * 0.28)}" fill="none"/>`
-    + `<path d="M${n(cx - r * 0.86)} ${n(cy + r * 0.5)} A${r} ${r} 0 0 0 ${n(cx + r * 0.86)} ${n(cy + r * 0.5)}" stroke="${shade(fill)}" stroke-width="${n(r * 0.24)}" fill="none"/>`
-    + `<path d="M${n(cx + r * 0.2)} ${n(cy - r * 0.62)} A${n(r * 0.62)} ${n(r * 0.62)} 0 0 1 ${n(cx + r * 0.58)} ${n(cy + r * 0.28)} L${cx} ${cy} Z" fill="${BG}" opacity="0.85"/>`
-    + (neon ? `<circle cx="${cx}" cy="${cy}" r="${n(r * 0.72)}" stroke="${neon}" stroke-width="0.35" fill="none" opacity="0.9"/>` : '')
-    + `<circle cx="${cx}" cy="${cy}" r="${n(r * 0.3)}" fill="${lit(fill, light, 0.7)}"/>`;
+  const f = r * 0.74;
+  // five small holes, not three: three on yellow read as a radiation sign
+  const holes = [-90, -18, 54, 126, 198].map((deg) => {
+    const t = (deg * Math.PI) / 180;
+    return `<circle cx="${n(cx + Math.cos(t) * r * 0.47)}" cy="${n(cy + Math.sin(t) * r * 0.47)}" r="${n(r * 0.09)}" fill="${BG}" opacity="0.85"/>`;
+  }).join('');
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1d2026"/>`
+    + `<path d="M${n(cx - r * 0.8)} ${n(cy - r * 0.6)} A${r} ${r} 0 0 1 ${n(cx + r * 0.8)} ${n(cy - r * 0.6)}" stroke="${lit('#454c57', light, 0.5)}" stroke-width="${n(r * 0.12)}" fill="none"/>`
+    + (neon ? `<circle cx="${cx}" cy="${cy}" r="${n(r * 0.87)}" stroke="${neon}" stroke-width="0.3" fill="none" opacity="0.9"/>` : '')
+    + `<circle cx="${cx}" cy="${cy}" r="${n(f)}" fill="${fill}"/>`
+    + `<path d="M${n(cx - f * 0.8)} ${n(cy - f * 0.6)} A${n(f)} ${n(f)} 0 0 1 ${n(cx + f * 0.8)} ${n(cy - f * 0.6)}" stroke="${lit(fill, light, 0.5)}" stroke-width="${n(r * 0.14)}" fill="none"/>`
+    + `<path d="M${n(cx - f * 0.8)} ${n(cy + f * 0.6)} A${n(f)} ${n(f)} 0 0 0 ${n(cx + f * 0.8)} ${n(cy + f * 0.6)}" stroke="${shade(fill)}" stroke-width="${n(r * 0.14)}" fill="none"/>`
+    + holes
+    + `<circle cx="${cx}" cy="${cy}" r="${n(r * 0.22)}" fill="#1d2026"/><circle cx="${n(cx + r * 0.05)}" cy="${n(cy - r * 0.05)}" r="${n(r * 0.09)}" fill="${lit('#9aa1ab', light, 0.6)}"/>`;
 }
 const strap = (x, y, h, fill, light) => `<rect x="${x}" y="${y}" width="2.6" height="${h}" fill="${fill}"/><rect x="${x}" y="${y}" width="2.6" height="0.8" fill="${lit(fill, light, 0.5)}"/><rect x="${n(x + 0.5)}" y="${n(y + h * 0.35)}" width="1.6" height="${n(h * 0.3)}" fill="${shade(fill)}"/>`;
 
@@ -90,8 +99,8 @@ function jackknife({ tier, light, neon }) {
     bar(26, 8.4, 10.4, 16.6, 0.85, 0.7, limb, light), bar(27, 10.6, 11.8, 18.4, 0.85, 0.7, limb, light),
     bar(70, 8.4, 85.6, 16.6, 0.85, 0.7, limb, light), bar(69, 10.6, 84.2, 18.4, 0.85, 0.7, limb, light),
     pro ? glow('M25 7.9 L11 15.4', neon, 0.4) + glow('M71 7.9 L85 15.4', neon, 0.4) : '',
-    cam(10.4, 19.2, 3.3, pro ? '#2b3038' : '#9aa1ab', light, pro ? neon : null),
-    cam(85.6, 19.2, 3.3, pro ? '#2b3038' : '#d9b92e', light, pro ? neon : null),
+    cam(10.4, 19.2, 3.3, pro ? '#3a3f47' : '#9aa1ab', light, pro ? neon : null),
+    cam(85.6, 19.2, 3.3, pro ? '#3a3f47' : '#e0b830', light, pro ? neon : null),
     jackknifeRiser({ pro, light, neon }),
     damper(39, 20.6, { pro, light, neon, r: 1.2, rod: 11.6 }), damper(60.6, 20.6, { pro, light, neon, r: 1.2, rod: 11.4 }), // string stops
     // the hinge knuckles
@@ -107,7 +116,7 @@ function jackknifeFolded({ tier, light, neon }) {
     jackknifeRiser({ pro, light, neon }).replace(/<path d="M55 8.2[^]*$/, ''),
     bar(28, 6, 45, 2.6, 0.85, 0.7, limb, light), bar(68, 6, 51, 2.6, 0.85, 0.7, limb, light),
     pro ? glow('M30 5 L44 2.2', neon, 0.4) + glow('M66 5 L52 2.2', neon, 0.4) : '',
-    cam(45.4, 2.4, 3, pro ? '#2b3038' : '#9aa1ab', light, pro ? neon : null), cam(50.6, 2.4, 3, pro ? '#2b3038' : '#d9b92e', light, pro ? neon : null),
+    cam(45.4, 2.4, 3, pro ? '#3a3f47' : '#9aa1ab', light, pro ? neon : null), cam(50.6, 2.4, 3, pro ? '#3a3f47' : '#e0b830', light, pro ? neon : null),
     ...[27, 69].map((x) => `<circle cx="${x}" cy="8" r="2.3" fill="${pro ? '#2b3038' : '#454c57'}"/><circle cx="${x}" cy="8" r="0.9" fill="${lit('#454c57', light, 0.6)}"/>`),
     strap(33.4, 2.4, 9.6, pro ? '#1a1d24' : '#3a3125', light), strap(60, 2.4, 9.6, pro ? '#1a1d24' : '#3a3125', light),
   ].join('')}</g>`;
@@ -167,14 +176,13 @@ function cricketRiser({ pro, light, neon }) {
 function cricket({ tier, light, neon }) {
   const pro = tier !== 'standard';
   const sleeve = pro ? '#3a3f47' : '#2b3038';
-  const camFill = pro ? '#2b3038' : '#f2d541';
+  const camFill = pro ? '#3a3f47' : '#e0b830';
   return [
     litString('M24 22.4 H72', pro, neon), // from cam to cam, behind the wheels
     `<path d="M24 16.4 L72 21.4 M24 21.4 L72 16.4" stroke="#9aa1ab" stroke-width="0.3" opacity="0.45"/>`,
     bar(37.6, 9.8, 31, 13.6, 1.4, 1.25, sleeve, light), bar(31, 13.6, 25.6, 16.8, 0.85, 0.75, '#7c838d', light),
     bar(58.4, 9.8, 65, 13.6, 1.4, 1.25, sleeve, light), bar(65, 13.6, 70.4, 16.8, 0.85, 0.75, '#7c838d', light),
     cam(24, 19.2, 4.2, camFill, light, pro ? neon : null), cam(72, 19.2, 4.2, camFill, light, pro ? neon : null),
-    pro ? '' : [24, 72].map((x) => `<path d="M${x - 2.6} ${17.4} L${x - 1.4} ${16.2} M${x + 1.4} ${22.2} L${x + 2.6} ${21}" stroke="#1d2026" stroke-width="0.6"/>`).join(''),
     cricketRiser({ pro, light, neon }),
     damper(40.6, 21.5, { pro, light, neon, r: 1.1, rod: 11.6 }), damper(55.4, 21.5, { pro, light, neon, r: 1.1, rod: 11.6 }), // string stops
     // the wrist strap
@@ -183,7 +191,7 @@ function cricket({ tier, light, neon }) {
 }
 function cricketFolded({ tier, light, neon }) {
   const pro = tier !== 'standard';
-  const camFill = pro ? '#2b3038' : '#f2d541';
+  const camFill = pro ? '#3a3f47' : '#e0b830';
   return `<g transform="translate(32 32) scale(2) translate(-48 -16)">${[
     litString('M41.4 16.2 Q48 22.6 54.6 16.2', pro, neon), // the string, slack under the folded cams
     cam(43.6, 13.2, 3.8, camFill, light, pro ? neon : null), cam(52.4, 13.2, 3.8, camFill, light, pro ? neon : null),

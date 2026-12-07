@@ -47,6 +47,11 @@ Then (owner, with a picture of the Cricket: "move the string so they sit behind 
 compounds the string now runs from cam centre to cam centre, behind the wheels, instead of under them and past their edges; the string
 stops and the Jackknife's D-loop moved up with it.
 
+Then (2026-12-07, owner: "Clean up the yellow round ends they're hard to visualise right now"): every cam is redrawn as a plain
+wheel: a dark rim (the string's track, its ring lit on the pro), a flat face in the cam's colour with a lit top and shaded bottom, a ring
+of five small lightening holes (three read as a radiation sign on the yellow) and a hub. Gone: the off-centre wedge cut-out and the black hazard dashes on the Cricket's cams. The yellow is a
+touch softer (`#e0b830`).
+
 This is proposed lore: if the owner keeps it, it goes into `WORLD.md` through the `add-lore` skill.
 
 ## The five frames
