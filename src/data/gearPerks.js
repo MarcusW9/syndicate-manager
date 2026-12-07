@@ -22,9 +22,9 @@ export const PERK_CAPS = { bonus: 2, serious: 0.1, patch: 2, armour: 1, pierce: 
 
 export const PERKS = {
   padded: { name: 'Padded fit', desc: 'Sits well and never pulls. Cool +1.', weight: 3, effect: { bonus: { cool: 1 } }, types: ['nunchaku', 'bow', 'pistol', 'vest', 'deck', 'medkit', 'picks', 'rifle', 'drone', 'reflex', 'charges'] },
-  muffled: { name: 'Muffled fittings', desc: 'Nothing rattles or glints. Stealth +1.', weight: 3, effect: { bonus: { stealth: 1 } }, types: ['nunchaku', 'bow', 'pistol', 'vest', 'rifle', 'drone', 'deck', 'medkit', 'reflex', 'cortex', 'charges'] },
+  muffled: { name: 'Muffled fittings', desc: 'Nothing rattles or glints. Stealth +1.', weight: 3, effect: { bonus: { stealth: 1 } }, types: ['nunchaku', 'pistol', 'vest', 'rifle', 'drone', 'deck', 'medkit', 'reflex', 'cortex', 'charges'] },
   sparechip: { name: 'Spare chip', desc: 'A second chip taped inside the casing. Tech +1.', weight: 3, effect: { bonus: { tech: 1 } }, types: ['vest', 'rifle', 'drone', 'medkit', 'picks', 'reflex', 'charges'] },
-  dressings: { name: 'Sewn-in dressings', desc: 'Dressings stitched into the lining. Medical +1.', weight: 3, effect: { bonus: { medical: 1 } }, types: ['pistol', 'vest', 'rifle', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
+  dressings: { name: 'Sewn-in dressings', desc: 'Dressings stitched into the lining. Medical +1.', weight: 3, effect: { bonus: { medical: 1 } }, types: ['bow', 'pistol', 'vest', 'rifle', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
   linked: { name: 'Linked controls', desc: 'Hooked into the wearer\'s own rig. Piloting +1.', weight: 2, effect: { bonus: { piloting: 1 } }, types: ['deck', 'cortex', 'picks'] },
   shockpad: { name: 'Shock padding', desc: 'Takes the worst out of a bad hit: a serious wound is 5 points less likely after an unsaved incident.', weight: 2, effect: { serious: 0.05 }, types: ['nunchaku', 'bow', 'pistol', 'rifle', 'drone', 'deck', 'medkit', 'picks', 'reflex', 'cortex'] },
   sutures: { name: 'Suture strip', desc: 'Counts +1 towards the medical a teammate needs to patch a serious wound.', weight: 2, effect: { patch: 1 }, types: ['vest', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
