@@ -198,6 +198,25 @@ const NIGHT_MARKET = {
       labels: [{ x: 268, y: 34, text: 'BACK ROOM', hi: true }],
     },
     {
+      id: 'silk-shop', jobs: ['the_second_fitting'], name: 'the silk and sari shop',
+      aria: 'Madam Rao’s shop, from the counter through the fitting corridor to the upstairs workroom',
+      point: [319, 72], path: [[180, 138], [240, 120], [266, 120], [300, 120], [300, 81], [319, 72]],
+      view: [180, 20, 180, 120], post: [312, 120],
+      rifle: [[196, 26], [16, 80], [16, 198], [262, 198], [262, 40]],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 268, y: 40, w: 80, h: 110 },
+        { t: 'rect', cls: 'sp-room', x: 271, y: 101, w: 74, h: 46 },
+        { t: 'rect', cls: 'sp-door', x: 265, y: 114, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-desk', x: 279, y: 130, w: 26, h: 8 },
+        { t: 'rect', cls: 'sp-room', x: 289, y: 86, w: 22, h: 19 },
+        { t: 'row', cls: 'sp-step', x: 291, y: 89, w: 18, h: 2, step: 4, n: 4, axis: 'y' },
+        { t: 'rect', cls: 'sp-room', x: 277, y: 51, w: 65, h: 35 },
+        { t: 'rect', cls: 'sp-desk', x: 280, y: 52, w: 20, h: 8 },
+        { t: 'rect', cls: 'sp-sign', x: 323, y: 136, w: 18, h: 4, fill: '#b48cff' },
+      ],
+      labels: [{ x: 267, y: 34, text: 'SILK SHOP', hi: true }, { x: 278, y: 69, text: 'WORKROOM' }, { x: 305, y: 111, text: 'FITTING' }, { x: 280, y: 145, text: 'COUNTER' }],
+    },
+    {
       id: 'tea-house', aria: 'a tea house at the top of the west lane',
       point: [70, 52], path: [[180, 138], [103, 138], [103, 78], [103, 52], [70, 52]], view: [0, 20, 210, 140],
       post: [112, 110],
@@ -340,6 +359,27 @@ const HEIGHTS = {
         { t: 'rect', cls: 'sp-desk', x: 300, y: 120, w: 16, h: 8 },
       ],
       labels: [{ x: 282, y: 92, text: 'SERVER ROOM', hi: true }],
+    },
+    {
+      id: 'shift-records', jobs: ['keep_one_copy'], name: 'the shift records office',
+      aria: 'The service entrance and break room below the glass bridge to the records office', rifle: HEIGHTS_RIFLE,
+      point: [310, 59], path: [[210, 150], [232, 150], [280, 150], [280, 106], [280, 59], [310, 59]],
+      view: [150, 26, 204, 136], post: [288, 90],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 232, y: 118, w: 112, h: 74 },
+        { t: 'rect', cls: 'sp-door', x: 229, y: 144, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 292, y: 129, w: 48, h: 47 },
+        { t: 'rect', cls: 'sp-desk', x: 304, y: 155, w: 22, h: 8 },
+        { t: 'row', cls: 'sp-step', x: 269, y: 118, w: 22, h: 2, step: 4, n: 5, axis: 'y' },
+        { t: 'rect', cls: 'sp-room', x: 266, y: 77, w: 28, h: 41 },
+        { t: 'line', cls: 'sp-window', x1: 269, y1: 79, x2: 269, y2: 115 },
+        { t: 'line', cls: 'sp-window', x1: 291, y1: 79, x2: 291, y2: 115 },
+        { t: 'rect', cls: 'sp-building', x: 249, y: 32, w: 95, h: 45 },
+        { t: 'rect', cls: 'sp-room', x: 256, y: 38, w: 81, h: 35 },
+        { t: 'rect', cls: 'sp-desk', x: 302, y: 42, w: 22, h: 8 },
+      ],
+      labels: [{ x: 255, y: 27, text: 'RECORDS OFFICE', hi: true }, { x: 293, y: 104, text: 'BRIDGE' },
+        { x: 291, y: 185, text: 'BREAK ROOM' }, { x: 236, y: 166, text: 'SERVICE' }],
     },
     {
       id: 'clinic-floor', aria: 'a corporate clinic floor', rifle: HEIGHTS_RIFLE,
@@ -774,6 +814,21 @@ const OLD_TOWN = {
       labels: [{ x: 40, y: 22, text: 'THE FLAT', hi: true }],
     },
     {
+      id: 'tram-stop', jobs: ['one_stop_short'], name: 'the Old Town tram stop',
+      aria: 'An Old Town tram stop with a shelter and a marked set-down bay', ...OLD_TOWN_TARGET,
+      shapes: [
+        { t: 'rect', cls: 'sp-alley', x: 16, y: 24, w: 111, h: 20 },
+        { t: 'line', cls: 'sp-fence', x1: 16, y1: 29, x2: 127, y2: 29 },
+        { t: 'line', cls: 'sp-fence', x1: 16, y1: 39, x2: 127, y2: 39 },
+        { t: 'rect', cls: 'sp-building', x: 32, y: 47, w: 74, h: 30 },
+        { t: 'rect', cls: 'sp-room', x: 37, y: 51, w: 64, h: 21 },
+        { t: 'rect', cls: 'sp-cover', x: 42, y: 54, w: 20, h: 6, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-sign', x: 91, y: 51, w: 8, h: 4, fill: '#f2d541' },
+        { t: 'rect', cls: 'sp-yard', x: 32, y: 84, w: 76, h: 17 },
+      ],
+      labels: [{ x: 35, y: 21, text: 'TRAM STOP', hi: true }, { x: 34, y: 113, text: 'SET-DOWN BAY' }],
+    },
+    {
       id: 'clinic', jobs: ['clinic'], aria: 'Block 9, with Doc Siu\'s clinic down the stairwell', ...OLD_TOWN_TARGET,
       shapes: [
         ...TENEMENT,
@@ -1091,7 +1146,7 @@ export const PLOTS = { docks: DOCKS, oldTown: OLD_TOWN, nightMarket: NIGHT_MARKE
 export function assemble(plot, approach, cover, target) {
   const rev = (path) => [...path].reverse();
   return {
-    name: plot.name,
+    name: target.name ?? plot.name,
     look: plot.look, light: plot.light, paving: plot.paving, texture: plot.texture, glow: plot.glow,
     props: plot.props,
     aria: `${plot.aria}: ${approach.aria}, ${cover.aria}, ${target.aria}`,

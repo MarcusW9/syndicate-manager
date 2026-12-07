@@ -16,7 +16,7 @@ import { validateMissions } from '../src/core/validate.js';
 import { nextStop } from '../src/core/multimap.js';
 
 const nextStopOf = (tpl, seed, route, stopId, result) => nextStop(seed, 'job-x', tpl, route, stopId, result);
-import { runPlace, MULTI_MAP, DEFAULT_HEADING } from '../src/core/multimap.js';
+import { runPlace, runSite, MULTI_MAP, DEFAULT_HEADING } from '../src/core/multimap.js';
 import { checkJob } from '../src/core/jobcheck.js';
 
 const { importSave } = await import('../src/save/save.js');
@@ -101,6 +101,42 @@ test('the route picks its stops by hash: no shared roll moves, and the map follo
   const a = autoRun(start(game(7)), 'steady').activeMission.maps.path;
   const b = autoRun(start(game(7)), 'steady').activeMission.maps.path;
   assert.deepEqual(a, b);
+});
+
+test('One Stop Short takes the crew through the Basin to Old Town, or pays for a safe depot handover', () => {
+  const tpl = templateById('one_stop_short');
+  const gameAtPickup = () => {
+    let s = game(7);
+    s.jobs = [];
+    addOffer(s, tpl.id);
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, tpl.crewSize).map((o) => o.id), 'con');
+    const reachCrisis = (id) => {
+      for (let i = 0; i < 10 && M.currentStep(s.activeMission)?.id !== id; i++) s = autoStep(s, { force: true });
+      assert.equal(M.currentStep(s.activeMission)?.id, id);
+    };
+    reachCrisis('one_stop_short_headcount');
+    assert.equal(runPlace(s.activeMission, tpl).district, 'basin');
+    assert.ok(runSite(s.activeMission, tpl).parts);
+    s = M.chooseOption(s, 'staff_gate');
+    reachCrisis('one_stop_short_seats');
+    assert.equal(runPlace(s.activeMission, tpl).district, 'basin');
+    assert.ok(runSite(s.activeMission, tpl).furniture.length > 0, 'the dispatch bay is a furnished place');
+    return s;
+  };
+
+  const pickup = gameAtPickup();
+  const { pay } = pickup.activeMission;
+  const handover = M.chooseOption(pickup, 'extract').activeMission;
+  assert.ok(handover.done && handover.aborted);
+  assert.deepEqual(handover.result.deaths, []);
+  assert.equal(handover.result.pay, Math.round((pay * 0.4) / 50) * 50, 'the handover keeps half the fee, less the earlier pickup charge');
+
+  let onward = M.chooseOption(gameAtPickup(), 'van');
+  for (let i = 0; i < 10 && onward.activeMission.maps.at !== 'finale'; i++) onward = autoStep(onward, { force: true });
+  assert.deepEqual(onward.activeMission.maps.path, ['racecourse', 'turnaround']);
+  assert.equal(onward.activeMission.maps.at, 'finale');
+  assert.equal(runPlace(onward.activeMission, tpl).district, 'oldTown');
+  assert.equal(runSite(onward.activeMission, tpl).parts.target, 'tram-stop');
 });
 
 test('aborting at a stop brings everyone home; cautious and steady lose nobody', () => {
