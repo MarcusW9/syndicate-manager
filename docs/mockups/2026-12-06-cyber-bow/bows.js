@@ -42,6 +42,19 @@ function cam(cx, cy, r, fill, light, neon) {
 }
 const strap = (x, y, h, fill, light) => `<rect x="${x}" y="${y}" width="2.6" height="${h}" fill="${fill}"/><rect x="${x}" y="${y}" width="2.6" height="0.8" fill="${lit(fill, light, 0.5)}"/><rect x="${n(x + 0.5)}" y="${n(y + h * 0.35)}" width="1.6" height="${n(h * 0.3)}" fill="${shade(fill)}"/>`;
 
+// The bow-wide systems (round 2, README "Why a bow"; on every frame since round 4). The draw-lit string: a bright core in the
+// carrier's chrome colour on the pro; on a street bow, a salvaged thread that only just lights. A hush damper: a magnetic puck that
+// catches the string dead the moment it is loosed, a lit ring on the pro; `rod` hangs it from the riser to the string (a string stop).
+const SALVAGED = '#c9c2ae';
+const litString = (d, pro, neon) => (pro ? glow(d, mix(neon, '#ffffff', 0.25), 0.32)
+  : `<path d="${d}" stroke="${neon}" stroke-width="1" opacity="0.07" fill="none"/><path d="${d}" stroke="${mix(SALVAGED, neon, 0.15)}" stroke-width="0.5" fill="none"/>`);
+function damper(x, y, { pro, light, neon, r = 1.3, rod = null }) {
+  const fill = pro ? '#22262e' : '#454c57';
+  return (rod == null ? '' : `<path d="M${x} ${rod} V${n(y - r * 0.6)}" stroke="${pro ? '#2b3038' : '#7c838d'}" stroke-width="0.7"/><path d="M${n(x + 0.25)} ${rod} V${n(y - r * 0.6)}" stroke="${lit('#7c838d', light, 0.5)}" stroke-width="0.2"/>`)
+    + `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/><path d="M${n(x - r * 0.85)} ${n(y - r * 0.45)} A${r} ${r} 0 0 1 ${n(x + r * 0.85)} ${n(y - r * 0.45)}" stroke="${lit('#454c57', light, 0.6)}" stroke-width="${n(r * 0.3)}" fill="none"/>`
+    + (pro ? `<circle cx="${x}" cy="${y}" r="${n(r * 0.65)}" stroke="${neon}" stroke-width="0.35" fill="none"/>` : `<circle cx="${x}" cy="${y}" r="${n(r * 0.3)}" fill="#9aa1ab"/>`);
+}
+
 // --- 1. Jackknife: the folding compound (the owner's reference: a compound bow, segmented, lit). Split limbs hinge at knuckles on the
 // riser's ends and swing back over it. Street: bare aluminium, a taped grip, one cam scavenged in hazard yellow. Verified and up:
 // anodised black, a hex-dot light panel in each cut-out and light down the outer limbs, a faintly lit string.
@@ -67,11 +80,11 @@ function jackknifeRiser({ pro, light, neon }) {
 function jackknife({ tier, light, neon }) {
   const pro = tier !== 'standard';
   const limb = pro ? '#22262e' : '#4a515c';
-  const string = pro ? mix(neon, '#ffffff', 0.4) : '#c9ccd2';
+  const string = pro ? mix(neon, '#ffffff', 0.25) : mix(SALVAGED, neon, 0.15);
   return [
     // the cables and the string, behind everything
     `<path d="M13 17.4 L83.4 20.9 M12.6 20.9 L83 17.4" stroke="${pro ? '#3a3f47' : '#9aa1ab'}" stroke-width="0.35" opacity="0.6"/>`,
-    pro ? glow('M8 22.4 H88', neon, 0.3) : `<path d="M8 22.4 H88" stroke="${string}" stroke-width="0.5"/>`,
+    litString('M8 22.4 H88', pro, neon),
     `<path d="M48.6 22.4 L49.9 20.8 L51.2 22.4" stroke="${string}" stroke-width="0.45" fill="none"/>`,
     // split limbs, both ends
     bar(26, 8.4, 10.4, 16.6, 0.85, 0.7, limb, light), bar(27, 10.6, 11.8, 18.4, 0.85, 0.7, limb, light),
@@ -80,6 +93,7 @@ function jackknife({ tier, light, neon }) {
     cam(10.4, 19.2, 3.3, pro ? '#2b3038' : '#9aa1ab', light, pro ? neon : null),
     cam(85.6, 19.2, 3.3, pro ? '#2b3038' : '#d9b92e', light, pro ? neon : null),
     jackknifeRiser({ pro, light, neon }),
+    damper(39, 21.4, { pro, light, neon, r: 1.2, rod: 11.6 }), damper(60.6, 21.4, { pro, light, neon, r: 1.2, rod: 11.4 }), // string stops
     // the hinge knuckles
     ...[27, 69].map((x) => `<circle cx="${x}" cy="9.2" r="2.3" fill="${pro ? '#2b3038' : '#454c57'}"/><circle cx="${x}" cy="9.2" r="0.9" fill="${lit('#454c57', light, 0.6)}"/>` + (pro ? `<circle cx="${x}" cy="9.2" r="0.4" fill="${neon}"/>` : '')),
   ].join('');
@@ -89,7 +103,7 @@ function jackknifeFolded({ tier, light, neon }) {
   const pro = tier !== 'standard';
   const limb = pro ? '#22262e' : '#4a515c';
   return `<g transform="translate(32 32) scale(1.3) translate(-48 -16)">${[
-    `<path d="M45.6 26 Q50 40 54 26" stroke="${pro ? mix(neon, '#ffffff', 0.4) : '#c9ccd2'}" stroke-width="0.5" fill="none" opacity="${pro ? 0.8 : 1}"/>`,
+    litString('M45.6 26 Q50 40 54 26', pro, neon),
     jackknifeRiser({ pro, light, neon }).replace(/<path d="M55 8.2[^]*$/, ''),
     bar(28, 6, 45, 2.6, 0.85, 0.7, limb, light), bar(68, 6, 51, 2.6, 0.85, 0.7, limb, light),
     pro ? glow('M30 5 L44 2.2', neon, 0.4) + glow('M66 5 L52 2.2', neon, 0.4) : '',
@@ -119,10 +133,11 @@ function kingfisher({ tier, light, neon }) {
   const pro = tier !== 'standard';
   const limb = pro ? '#1d2129' : '#2b3038';
   return [
-    `<path d="M5.8 15.4 Q8 18.6 12.4 18.9 L83.6 18.9 Q88 18.6 90.2 15.4" stroke="${pro ? '#e9e1cc' : '#c9ccd2'}" stroke-width="0.5" fill="none"/>`,
+    litString('M5.8 15.4 Q8 18.6 12.4 18.9 L83.6 18.9 Q88 18.6 90.2 15.4', pro, neon),
     curve(KF_LEFT, 1.9, limb, light), curve(KF_RIGHT, 1.9, limb, light),
     pro ? glow('M32 8.1 C25 9.2 18 12.6 14 15.6', neon, 0.35) + glow('M64 8.1 C71 9.2 78 12.6 82 15.6', neon, 0.35) : '',
     kingfisherRiser({ pro, light }),
+    damper(15.2, 18.9, { pro, light, neon, r: 1.15 }), damper(80.8, 18.9, { pro, light, neon, r: 1.15 }), // where the string leaves the limbs
     pro ? `<path d="M34.4 9.4 Q33.6 13 34.2 16" stroke="#b3261e" stroke-width="0.6" fill="none"/><path d="M33.2 16 L35.2 16 L35.8 21 L32.6 21 Z" fill="#b3261e"/><rect x="33.4" y="15.4" width="1.6" height="1" fill="#d9a441"/>` : '',
   ].join('');
 }
@@ -133,7 +148,7 @@ function kingfisherFolded({ tier, light, neon }) {
     curve('M16 4.6 C30 3 50 3 66 5.6', 1.7, limb, light), curve('M18 1.4 C34 -0.4 54 0 70 2.8', 1.7, limb, light),
     pro ? glow('M22 3.6 C34 2.6 46 2.8 58 4', neon, 0.3) : '',
     kingfisherRiser({ pro, light }),
-    `<circle cx="70" cy="12" r="2.6" stroke="${pro ? '#e9e1cc' : '#c9ccd2'}" stroke-width="0.5" fill="none"/><circle cx="70" cy="12" r="1.8" stroke="${pro ? '#e9e1cc' : '#c9ccd2'}" stroke-width="0.4" fill="none"/>`,
+    litString('M67.4 12 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0', pro, neon) + litString('M68.2 12 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0', pro, neon),
     strap(39, -0.6, 11, pro ? '#1a1d24' : '#3a3125', light), strap(55, -0.6, 11, pro ? '#1a1d24' : '#3a3125', light),
   ].join('')}</g>`;
 }
@@ -154,13 +169,14 @@ function cricket({ tier, light, neon }) {
   const sleeve = pro ? '#3a3f47' : '#2b3038';
   const camFill = pro ? '#2b3038' : '#f2d541';
   return [
-    `<path d="M21 23.6 H75" stroke="${pro ? mix(neon, '#ffffff', 0.5) : '#c9ccd2'}" stroke-width="0.5"/>`,
+    litString('M21 23.6 H75', pro, neon),
     `<path d="M24 16.4 L72 21.4 M24 21.4 L72 16.4" stroke="#9aa1ab" stroke-width="0.3" opacity="0.45"/>`,
     bar(37.6, 9.8, 31, 13.6, 1.4, 1.25, sleeve, light), bar(31, 13.6, 25.6, 16.8, 0.85, 0.75, '#7c838d', light),
     bar(58.4, 9.8, 65, 13.6, 1.4, 1.25, sleeve, light), bar(65, 13.6, 70.4, 16.8, 0.85, 0.75, '#7c838d', light),
     cam(24, 19.2, 4.2, camFill, light, pro ? neon : null), cam(72, 19.2, 4.2, camFill, light, pro ? neon : null),
     pro ? '' : [24, 72].map((x) => `<path d="M${x - 2.6} ${17.4} L${x - 1.4} ${16.2} M${x + 1.4} ${22.2} L${x + 2.6} ${21}" stroke="#1d2026" stroke-width="0.6"/>`).join(''),
     cricketRiser({ pro, light, neon }),
+    damper(40.6, 22.6, { pro, light, neon, r: 1.1, rod: 11.6 }), damper(55.4, 22.6, { pro, light, neon, r: 1.1, rod: 11.6 }), // string stops
     // the wrist strap
     `<path d="M47 17 C44.2 23 45.6 28.4 48.6 28.4 C51.6 28.4 52.8 23 50.2 17" stroke="${pro ? '#1a1d24' : '#3a3125'}" stroke-width="0.9" fill="none"/>`,
   ].join('');
@@ -169,6 +185,7 @@ function cricketFolded({ tier, light, neon }) {
   const pro = tier !== 'standard';
   const camFill = pro ? '#2b3038' : '#f2d541';
   return `<g transform="translate(32 32) scale(2) translate(-48 -16)">${[
+    litString('M41.4 16.2 Q48 22.6 54.6 16.2', pro, neon), // the string, slack under the folded cams
     cam(43.6, 13.2, 3.8, camFill, light, pro ? neon : null), cam(52.4, 13.2, 3.8, camFill, light, pro ? neon : null),
     bar(37.6, 10.4, 41, 12.6, 1.2, 1.1, pro ? '#3a3f47' : '#2b3038', light), bar(58.4, 10.4, 55, 12.6, 1.2, 1.1, pro ? '#3a3f47' : '#2b3038', light),
     cricketRiser({ pro, light, neon }),
@@ -193,7 +210,8 @@ function railwireCore({ tier, light, neon, folded = false }) {
     folded ? '' : `<rect x="8.6" y="16.4" width="3" height="2.6" rx="0.6" fill="${dark}"/><rect x="84.4" y="16.4" width="3" height="2.6" rx="0.6" fill="${dark}"/><circle cx="10.1" cy="17.7" r="0.5" fill="${neon}"/><circle cx="85.9" cy="17.7" r="0.5" fill="${neon}"/>`,
   ].join('');
 }
-const railwire = (o) => glow('M10.6 18.6 H85.4', o.neon, 0.25) + railwireCore(o);
+const railwire = (o) => litString('M10.6 18.6 H85.4', true, o.neon) + railwireCore(o)
+  + damper(23, 17.9, { pro: true, light: o.light, neon: o.neon, r: 1.05, rod: 14.2 }) + damper(73, 17.9, { pro: true, light: o.light, neon: o.neon, r: 1.05, rod: 14.2 });
 // Folded: the limbs slide into the shell along their rails; what is left is the grip and a lit bar.
 function railwireFolded({ tier, light, neon }) {
   const body = tier === 'black' ? '#16181d' : '#d8dce2';
@@ -224,9 +242,7 @@ function oldMoonParts({ pro, light, neon }) {
     pro ? [OM_LIMB, mirror(OM_LIMB)].map((d) => `<path d="${d}" stroke="${neon}" stroke-width="0.3" fill="none" stroke-dasharray="0 7 19 99"/>`).join('') : '', // the bend thread, on the limb
     // the ear tips: a nock cap
     ...[[18.4, 6.2], [77.6, 6.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.8" fill="${pro ? '#2a2f37' : '#9aa1ab'}"/>` + (pro ? `<circle cx="${x}" cy="${y}" r="0.3" fill="${neon}"/>` : '')),
-    // hush dampers where the bone bridges were
-    ...[[13.6, 17.6], [82.4, 17.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="${pro ? '#22262e' : '#454c57'}"/><path d="M${n(x - 1.1)} ${n(y - 0.6)} A1.3 1.3 0 0 1 ${n(x + 1.1)} ${n(y - 0.6)}" stroke="${lit('#454c57', light, 0.6)}" stroke-width="0.4" fill="none"/>`
-      + (pro ? `<circle cx="${x}" cy="${y}" r="0.85" stroke="${neon}" stroke-width="0.35" fill="none"/>` : `<circle cx="${x}" cy="${y}" r="0.4" fill="#9aa1ab"/>`)),
+    damper(13.6, 17.6, { pro, light, neon }), damper(82.4, 17.6, { pro, light, neon }), // hush dampers where the bone bridges were
     poly([[42, 7.8], [54, 7.8], [54.6, 11.6], [48, 12.8], [41.4, 11.6]], body), `<rect x="42" y="7.8" width="12" height="0.8" fill="${lit(body, light, 0.5)}"/>`,
     pro ? [0, 1, 2, 3].map((i) => `<path d="M${43.4 + i * 2.6} 8.8 L${44.6 + i * 2.6} 12" stroke="#a8261e" stroke-width="1.1"/>`).join('')
       + [0, 1, 2].map((i) => `<rect x="${n(53.6)}" y="${n(8.8 + i * 0.9)}" width="0.6" height="0.6" fill="${neon}" opacity="${0.45 + i * 0.25}"/>`).join('')
@@ -236,9 +252,7 @@ function oldMoonParts({ pro, light, neon }) {
       : `<rect x="26.4" y="10" width="2.6" height="4.4" transform="rotate(-20 27.7 12.2)" fill="#e9d27c"/><path d="M27.2 11.2 L28 13.2 M28 10.8 L28.4 12" stroke="#b3261e" stroke-width="0.35" transform="rotate(-20 27.7 12.2)"/>`,
   ].join('');
 }
-// The draw-lit string: a bright core in the chrome colour on the pro; on the street bow, a salvaged thread that only just lights.
-const omString = (pro, neon) => (pro ? glow(OM_STRING, mix(neon, '#ffffff', 0.25), 0.32)
-  : `<path d="${OM_STRING}" stroke="${neon}" stroke-width="1" opacity="0.07" fill="none"/><path d="${OM_STRING}" stroke="${mix('#c9c2ae', neon, 0.15)}" stroke-width="0.5" fill="none"/>`);
+const omString = (pro, neon) => litString(OM_STRING, pro, neon);
 function oldMoon({ tier, light, neon }) {
   const pro = tier !== 'standard';
   return omString(pro, neon) + oldMoonParts({ pro, light, neon })
@@ -258,20 +272,20 @@ function oldMoonFolded({ tier, light, neon }) {
     pro ? `<path d="M14 30 q2 -2.4 4 0 q2 2.2 4 0 M30 29.4 q2 -2.4 4 0 q2 2.2 4 0" stroke="#d9a441" stroke-width="0.5" fill="none"/>` : `<rect x="22" y="27.4" width="5" height="5" fill="#e9d27c" opacity="0.9"/><path d="M23.4 28.4 V31.4 M25.4 28.6 L24.6 31" stroke="#b3261e" stroke-width="0.5"/>`,
     `<path d="M42 25.2 V34.8" stroke="#d9a441" stroke-width="0.9"/><path d="M42 34.6 Q40 39 41 42 M42 34.6 Q44 39 43.4 41.6" stroke="#d9a441" stroke-width="0.6" fill="none"/>`,
     pro ? glow('M34 38.6 a2.6 1.6 0 1 0 5.2 0 a2.6 1.6 0 1 0 -5.2 0', mix(neon, '#ffffff', 0.25), 0.3)
-      : `<ellipse cx="36.6" cy="38.6" rx="2.6" ry="1.6" stroke="${mix('#c9c2ae', neon, 0.15)}" stroke-width="0.5" fill="none"/>`,
+      : `<ellipse cx="36.6" cy="38.6" rx="2.6" ry="1.6" stroke="${mix(SALVAGED, neon, 0.15)}" stroke-width="0.5" fill="none"/>`,
   ].join('') + '</g>';
 }
 
 /** The five frames: id, name, line, the two finishes shown, the open drawing and the folded one. */
 export const FRAMES = [
   { id: 'jackknife', name: 'Jackknife', kind: 'folding compound', tiers: ['standard', 'verified'], open: jackknife, folded: jackknifeFolded,
-    line: 'The reference, our way: split limbs on hinge knuckles that swing back over the riser. Street: bare aluminium, taped grip, one cam scavenged in hazard yellow. Verified: anodised black, hex-dot light panels, lit limbs and string.' },
+    line: 'The reference, our way: split limbs on hinge knuckles that swing back over the riser. Street: bare aluminium, taped grip, one cam scavenged in hazard yellow. Verified: anodised black, hex-dot light panels, lit limbs. Two string stops off the riser carry the hush dampers.' },
   { id: 'kingfisher', name: 'Kingfisher', kind: 'takedown recurve', tiers: ['standard', 'verified'], open: kingfisher, folded: kingfisherFolded,
-    line: 'No cams: the quietest of the five. Limbs come off at two bolts and strap along the riser. Street: bamboo laminate. Verified: cinnabar lacquer, gold trim, carbon limbs with a light channel, a red silk tassel.' },
+    line: 'No cams: the quietest of the five. Limbs come off at two bolts and strap along the riser. Street: bamboo laminate. Verified: cinnabar lacquer, gold trim, carbon limbs with a light channel, a red silk tassel. Hush dampers sit where the string leaves the limbs.' },
   { id: 'cricket', name: 'Cricket', kind: 'pocket compound', tiers: ['standard', 'verified'], open: cricket, folded: cricketFolded,
-    line: 'Short riser, telescoping limbs, big cams and a wrist strap. Folds smallest: fits a jacket pocket. Street: black polymer, hazard-yellow cams. Verified: graphite with lit cam rings.' },
+    line: 'Short riser, telescoping limbs, big cams and a wrist strap. Folds smallest: fits a jacket pocket. Street: black polymer, hazard-yellow cams. Verified: graphite with lit cam rings. Two string stops either side of the wrist strap.' },
   { id: 'railwire', name: 'Railwire', kind: 'coil bow (pro only)', tiers: ['white', 'black'], open: railwire, folded: railwireFolded,
-    line: 'Pro only, like the smart and coil sidearms. One sculpted shell tip to tip, coil rings that hold the draw, emitter tips, a monofilament string that lights under tension. Limbs slide into the shell.' },
+    line: 'Pro only, like the smart and coil sidearms. One sculpted shell tip to tip, coil rings that hold the draw, emitter tips, a monofilament string that lights under tension, dampers hanging from the shell. Limbs slide into the shell.' },
   { id: 'oldmoon', name: 'Old Moon', kind: 'horn bow, new insides', tiers: ['standard', 'verified'], open: oldMoon, folded: oldMoonFolded,
     line: 'An old shape with new insides. The limbs run out, the stiff ears hook back in; carbon-horn laminate that takes down at brass sleeves. A draw-lit silk string, hush dampers where the bone bridges were, and on the pro a bend thread down each limb that gives the runner a range line. Street: birch bark, a salvaged thread that only just lights, a paper talisman. Verified: black lacquer, gold clouds, a red silk grip with a draw meter.' },
 ];

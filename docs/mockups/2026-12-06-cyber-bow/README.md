@@ -24,7 +24,7 @@ every bow, are on the page under "Why a bow, in Lantern Bay":
   the Old Moon they replace the bone bridges), a **bend thread** on the pro (reads the limbs' bend, draws a range line in the
   runner's optic). Round 3 replaced the first draft's homing nock (owner: finding every arrow is unrealistic) with **mayfly fibre**,
   below.
-- Street Old Moon: a salvaged thread that only just lights, plain dampers. Verified: the thread, the dampers' rings and a draw meter on
+- Street Old Moon (and, since round 4, every street bow): a salvaged thread that only just lights, plain dampers. Verified: the thread, the dampers' rings and a draw meter on
   the grip in the carrier's chrome colour, the bend thread along each limb.
 
 ## Round 3 (same day): mayfly fibre, not a homing nock
@@ -34,6 +34,14 @@ The arrows are **mayfly fibre**: a spun nanofibre that holds its shape only whil
 and the shaft unravels into grey lint in about a minute; the ceramic head shatters. No arrow, no print, no rifling: nothing for
 forensics. Street arrows come from the same vats, cheaper (some fall apart in the quiver: a possible flavour line, no rule). The page
 draws a spent arrow (`bows.js spentArrow`): the shaft breaking into fainter pieces and lint, the vanes gone to wisps, the head in shards.
+
+## Round 4 (2026-12-07): the lit string and dampers on every frame
+
+Owner: "add the lit string and dampers to the other four bows". The Old Moon's string and dampers are now shared helpers in `bows.js`
+(`litString`, `damper`), drawn on all five: the pro string lit in the carrier's chrome colour, the street one a salvaged thread that
+only just lights; a damper is a magnetic puck, its ring lit on the pro. Where they sit: two **string stops** off the riser on the
+compounds (Jackknife, Cricket), pucks where the string leaves the limbs on the **Kingfisher**, pucks hanging from the shell on the
+**Railwire**, and in place of the bone bridges on the **Old Moon**. The folded drawings carry the lit string too.
 
 This is proposed lore: if the owner keeps it, it goes into `WORLD.md` through the `add-lore` skill.
 
