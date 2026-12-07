@@ -18,6 +18,7 @@ import { callingClients, trustOf, trustPay } from './clients.js';
 import { rumourFor } from './rumours.js';
 import { pickPrep } from './prep.js';
 import { pickVariant, jobTitle } from './variants.js';
+import { payStep, workWeight, clientWeight } from './stakes.js';
 
 // A raid on a hall runs as a job of its own ('raid:<district>', data/raids.js), never on the board.
 export const templateById = (id) => MISSIONS.find((m) => m.id === id) ?? (String(id).startsWith('raid:') ? raidTemplate(id.slice(5)) : String(id).startsWith('post:') ? postTemplate(...String(id).slice(5).split(':')) : String(id).startsWith('exp:') ? expeditionTemplate(...String(id).slice(4).split(':')) : RETIRED_MISSIONS.find((m) => m.id === id));
@@ -129,7 +130,8 @@ const round50 = (n) => Math.round(n / 50) * 50;
 // A multi-map job (core/multimap.js) comes up this many times as often as another job from the same client,
 // so a crew that has unlocked one sees it every few weeks (owner, 2026-11-23).
 export const MULTI_MAP_WEIGHT = 8;
-const offerWeight = (id) => (templateById(id)?.maps ? MULTI_MAP_WEIGHT : 1);
+// The city pyramid (step 3): the division leans the board's threat mix (core/stakes.js workWeight; 1 without it).
+const offerWeight = (id, state = null) => (templateById(id)?.maps ? MULTI_MAP_WEIGHT : 1) * workWeight(state, templateById(id)?.threat);
 const weighted = (rng, items) => {
   let r = rng() * items.reduce((n, i) => n + i.weight, 0);
   for (const i of items) { r -= i.weight; if (r < 0) return i; }
@@ -190,7 +192,7 @@ export function jobView(state, job) {
     trust,
     days,
     // A heist finale names its own price (core/heists.js finaleFields, as a share of the written pay); other work by its days.
-    pay: round50((job.heist ? tpl.pay : payForDays(tpl, days)) * (job.payMult ?? 1) * (trust == null ? 1 : trustPay(trust))),
+    pay: round50((job.heist ? tpl.pay : payForDays(tpl, days)) * (job.payMult ?? 1) * (trust == null ? 1 : trustPay(trust)) * payStep(state)), // the city pyramid: a step a division (core/stakes.js)
     threat: tpl.threat + delta,
     threatDelta: delta,
     hinted: Boolean(job.hinted),
@@ -284,7 +286,7 @@ export function postJobs(state, count = NEW_PER_WEEK, { slot = 0, routineOnly = 
   let added = 0;
   while (state.jobs.length < maxOffers(state) && added < count) {
     const n = slot + added;
-    const clients = callingClients(state).filter((c) => c.jobs.some(regular));
+    const clients = callingClients(state).filter((c) => c.jobs.some(regular)).map((c) => ({ ...c, weight: c.weight * clientWeight(state, c, regular) })); // the division leans who calls (core/stakes.js)
     if (n === 0 && rookieRoutine.length) {
       const tpl = pick(rng, rookieRoutine);
       addOffer(state, tpl.id, { rng, clientId: routineClient(tpl) });
@@ -300,10 +302,10 @@ export function postJobs(state, count = NEW_PER_WEEK, { slot = 0, routineOnly = 
       addOffer(state, pick(rng, walkIns).id, { rng, clientId: null });
     } else if (clients.length) {
       const client = weighted(rng, clients);
-      const id = weighted(rng, client.jobs.filter(regular).map((j) => ({ id: j, weight: offerWeight(j) }))).id;
+      const id = weighted(rng, client.jobs.filter(regular).map((j) => ({ id: j, weight: offerWeight(j, state) }))).id;
       addOffer(state, id, { rng, clientId: client.id });
     } else {
-      addOffer(state, weighted(rng, open.map((m) => ({ id: m.id, weight: offerWeight(m.id) }))).id, { rng, clientId: null }); // nobody will call: walk-in work
+      addOffer(state, weighted(rng, open.map((m) => ({ id: m.id, weight: offerWeight(m.id, state) }))).id, { rng, clientId: null }); // nobody will call: walk-in work
     }
     added += 1;
   }

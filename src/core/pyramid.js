@@ -10,7 +10,11 @@
 
 import { hashRng } from './rng.js';
 import { cardRating, ratingOf } from './rating.js';
-import { DIVISIONS, PYRAMID, FORM_MONTHS, FOOT_REFILL, PYRAMID_TEXT } from '../data/pyramid.js';
+import { DIVISIONS, PYRAMID, FORM_MONTHS, FOOT_REFILL, PYRAMID_TEXT, STAKES, STAKES_TEXT } from '../data/pyramid.js';
+import { adjustTrust } from './clients.js';
+import { askOf, round50 } from './pricing.js';
+import { clientsAbove } from './stakes.js';
+import { LOYALTY_RULES } from './loyalty.js';
 import { NAMES } from '../config/names.js';
 import { bookDue, bookMonth } from './book.js';
 
@@ -166,7 +170,8 @@ export function settle(state, day, kit) {
   const movers = (step) => ourTable.filter((x) => !x.you && move.get(x.id) === step).map((x) => x.id);
   for (const id of movers(1)) kit.say?.('div_up', [id, 'div:' + DIVISIONS[before.division + 1].id]);
   for (const id of movers(-1)) kit.say?.('div_down', [id, 'div:' + DIVISIONS[before.division - 1].id]);
-  seasonReview(state, day, before, move.get(YOU) ?? 0, movers(1), movers(-1));
+  const stakes = moveStakes(state, before.division, move.get(YOU) ?? 0); // step 3: what going up or down does to us
+  seasonReview(state, day, before, move.get(YOU) ?? 0, movers(1), movers(-1), stakes);
   p.history = [...p.history, { half: p.half, day, ...before, moved: move.get(YOU) ?? 0 }].slice(-PYRAMID.keepHalves);
   p.half += 1;
   p.standing = {};
@@ -245,7 +250,7 @@ const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2
 export { ordinal, divName };
 
 /** The season review (proposal section 6): where we finished, what it means, who else moved, our names on the Book. One inbox note. */
-function seasonReview(state, day, before, moved, up, down) {
+function seasonReview(state, day, before, moved, up, down, stakes = []) {
   if (!Array.isArray(state.inbox)) return;
   const T = PYRAMID_TEXT.review; const r = state.rivals;
   const name = (id) => r.tongs.find((t) => t.id === id)?.name ?? id;
@@ -257,9 +262,44 @@ function seasonReview(state, day, before, moved, up, down) {
   else if (down.length) lines.push(fillT(T.moversTop, { from: bare(before.division), down: list(down) }));
   const ours = new Map((state.crew ?? []).map((o) => [o.runnerId ?? o.id, o]));
   const graded = (r.book?.entries ?? []).filter((e) => ours.has(e.runnerId)).map((e) => `${ours.get(e.runnerId).handle ?? ours.get(e.runnerId).name} (${e.grade})`);
+  lines.push(...stakes);
   if (graded.length) lines.push(fillT(T.book, { names: graded.join(', ') }));
   lines.push(T.next);
   state.inbox.unshift({ id: `pyramid-half-${state.pyramid.half}`, type: 'crew', day, subject: T.subject, body: lines.join(' '), blocking: false, read: false });
+}
+
+// --- Step 3 (2026-12-06): the stakes of moving (proposal section 5) ---
+
+const handles = (ops) => ops.map((o) => o.handle ?? o.name).join(', ');
+
+/**
+ * What a settle's move does to us, once p.division is the new one. Up: the asks run higher (core/stakes.js), and a runner now paid
+ * under the lowest fair share of their ask (core/loyalty.js) will want a new deal (`renewalAgain`, asked after their next job).
+ * Down: the clients who call with work above the new division's level cool (STAKES.drop.trust), and a runner paid over their new
+ * ask comes down a step, never under it. Nothing else: nobody is lost to the drop by rule. Returns the review's lines.
+ */
+export function moveStakes(state, from, moved) {
+  if (!moved) return [];
+  const to = state.pyramid.division;
+  const crew = (state.crew ?? []).filter((o) => !o.freelance && o.condition?.injury !== 'dead');
+  const v = { to: divName(to).replace(/^The /, ''), pay: Math.round(STAKES.pay * to * 100), wage: Math.round(STAKES.wage * to * 100) };
+  if (moved > 0) {
+    const under = crew.filter((o) => o.wage < askOf(state, o) * LOYALTY_RULES.belowShare);
+    for (const o of under) o.renewalAgain = true;
+    return [fillT(STAKES_TEXT.up, v), ...(under.length ? [fillT(STAKES_TEXT.upAsks, { names: handles(under) })] : [])];
+  }
+  const cooled = clientsAbove(to).filter((c) => adjustTrust(state, c.id, STAKES.drop.trust) !== 0);
+  const eased = [];
+  for (const o of crew) {
+    const ask = askOf(state, o);
+    if (o.wage <= ask) continue;
+    o.wage = Math.max(ask, round50(o.wage * (1 - STAKES.drop.wage)));
+    (o.history ??= []).push(`Day ${state.day}: wage down to ${o.wage} a week (the tong dropped to the ${v.to})`);
+    eased.push(o);
+  }
+  const names = cooled.map((c) => c.name);
+  const clients = names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join(' and ');
+  return [fillT(names.length ? STAKES_TEXT.down : STAKES_TEXT.downNoClients, { ...v, clients }), ...(eased.length ? [fillT(STAKES_TEXT.downWages, { names: handles(eased) })] : [])];
 }
 
 // --- Placing a game that had no pyramid (step 2's migration uses this) ---
@@ -326,7 +366,7 @@ export function pyramidView(state, open = null) {
   return {
     half: p.half + 1, weekOfHalf: Math.min(26, Math.floor(((state.day ?? 1) - 1) % PYRAMID.halfDays / 7) + 1), weeksOfHalf: Math.round(PYRAMID.halfDays / 7),
     ours: { division: p.division, name: divName(p.division), place: us.place, of: us.of, standing: p.standing[YOU] ?? 0, gap, top: p.division === TOP },
-    settleWeeks: settleIn.weeks, divisions, open: o, table: { index: o, name: divName(o), level: DIVISIONS[o].level, rows, foot: o === 0, top: o === TOP, below: p.division - o },
+    settleWeeks: settleIn.weeks, divisions, open: o, table: { index: o, name: divName(o), level: DIVISIONS[o].level, rows, foot: o === 0, top: o === TOP, below: p.division - o, stakes: { pay: Math.round(STAKES.pay * o * 100), wage: Math.round(STAKES.wage * o * 100) } },
     history: p.history.map((h) => ({ ...h, name: divName(h.division) })),
   };
 }

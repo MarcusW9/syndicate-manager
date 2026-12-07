@@ -4,7 +4,7 @@
 // old rule (4 points a job together), so old saves and new hires behave as before until their first Sunday.
 // Callers of the renewal discount use `loyalty` and `loyaltyDiscount`.
 
-import { marketWage } from './pricing.js';
+import { askOf } from './pricing.js';
 import { workedThisWeek } from './record.js';
 
 export const LOYALTY_PER_JOB = 0.01; // the old rule: 1% off the raise a job together...
@@ -39,7 +39,7 @@ export function weeklyLoyalty(state) {
   for (const op of state.crew) {
     if (op.freelance || op.condition.injury === 'dead') continue;
     let d = 0;
-    const market = marketWage(op);
+    const market = askOf(state, op); // the city pyramid: fair pay is judged against our division's asks
     if (workedThisWeek(op, state.day)) d += R.worked;
     else if (op.condition.injury === 'healthy') d += R.benched;
     if (op.wage >= market * R.fairShare) d += R.fairPay;
