@@ -16,3 +16,7 @@ traits share one with another (Hothead and Short Fuse a bolt, Loyal and Second W
   **Line** outlines the same shapes in one weight (the page's `.line` rule). Colours are today's kinds: green for good, orange lately,
   red a setback, grey born (a lighter grey than the page's, so a drawn picture reads).
 - Picks: Pick this on a Counter, a style for the traits, "Draw this one again" on any trait; Copy picks gives the lines to paste back.
+
+## Round 2 (same day): Hothead's hair
+
+Owner, on the Drawn shelf: "This is good place the hair a bit more in line with hothead". The flames are redrawn as hair: centred on the head and growing from the scalp (the head is drawn over their base), not floating to the left above it.
