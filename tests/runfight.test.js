@@ -620,7 +620,8 @@ test('the run starts a fight FIGHT.ease below the incident difficulty, and the p
     if (!inFight(s)) continue;
     const start = am.events.findLast((e) => e.kind === 'battle' && e.phase === 'start');
     // Starting a fight can raise the alert one step afterwards, so the incident is read at this alert or one below; an ease of 2 cannot hide in that.
-    const at = (alert) => incidentDifficulty(templateById(id), { ...am, alert }, incidentById(start.from)) - FIGHT.ease;
+    const inc = start.from === 'finaleFight' ? templateById(id).finaleFight : incidentById(start.from); // a job's own finale fight stands in for the target incident
+    const at = (alert) => incidentDifficulty(templateById(id), { ...am, alert }, inc) - FIGHT.ease;
     assert.ok([at(am.alert ?? 0), at((am.alert ?? 0) - 1)].includes(am.battle.diff), `${id} seed ${seed}: ${am.battle.diff}`);
     seen++;
   }

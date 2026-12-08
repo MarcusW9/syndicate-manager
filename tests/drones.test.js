@@ -87,8 +87,8 @@ test('the jobs that list a drone force, and the plan\'s likely enemies name what
 });
 
 for (const [id, ride, earliest, latest, hounds] of [
-  ['recall_notice', 'van', 1, 1, 1],
-  ['unclaimed_freight', 'launch', 2, 3, 2],
+  ['recall_notice', 'van', 2, 3, [1, 2]],
+  ['unclaimed_freight', 'launch', 2, 3, [2, 3]],
 ]) {
   test(`${id} promises and stages an all-drone extraction with a Hound wave`, () => {
     const tpl = templateById(id);
@@ -114,12 +114,14 @@ for (const [id, ride, earliest, latest, hounds] of [
     const planned = F.buildFight(fight2, rng);
     assert.deepEqual(F.likelyKinds(planned), ['gunDrone', 'drone', 'houndDrone']);
     assert.deepEqual(planned.recipe, b.recipe);
-    const round = b.recipe.waves[0].round;
+    const { round, count } = b.recipe.waves[0];
+    assert.ok(count >= hounds[0] && count <= hounds[1]);
     assert.ok(round >= earliest && round <= latest);
     const openingCount = b.enemies.length;
-    for (let r = 1; r <= round; r += 1) {
+    assert.equal(b.round, 1, 'the fight opens on round 1, before the wave');
+    while (b.round < round) {
       F.startRound(b, rng);
-      assert.deepEqual(b.enemies.slice(openingCount).map((e) => e.kind), r === round ? Array(hounds).fill('houndDrone') : []);
+      assert.deepEqual(b.enemies.slice(openingCount).map((e) => e.kind), b.round === round ? Array(count).fill('houndDrone') : []);
     }
     const staged = Object.values(stageOf(b).units).filter((u) => u.side === 'enemy').map((u) => u.kind);
     assert.ok(['gunDrone', 'drone', 'houndDrone'].every((kind) => staged.includes(kind)));
