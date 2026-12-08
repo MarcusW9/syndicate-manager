@@ -7,12 +7,12 @@ Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close c
 
 A specialisation for an inside runner (`data/specialisations.js` `stringer`: `kit: 'bow'`, `inside: true`, Marksmanship 10, three jobs on the inside team carrying a bow, counted in `op.track.bow` by `core/specialisations.js noteBowJob` at the job's end). In a fight, `runnerOf` sets `r.stringer` for a Stringer whose weapon in hand is a bow.
 
-- **First arrow.** On a stealth approach `buildFight` sets `b.firstArrow` to the first Stringer's id. In round 1, after overwatch and before the turret and the crew's actions, `playRound` has them loose one free attack (`strike` mode `'first'`, lines `firstHit`/`Crack`/`Out`/`Miss`, flagged `first`, `order: 'first'`) at the enemy whose aimed threat this round has the highest shown chance, then the lowest number. It is a plain bow attack in every other way: rolled on Marksmanship, the plate, the bow's own pieces (a pin from Pinning Shot or Short Circuit lands as from any arrow). Spent hit or miss; the runner's own action still comes. It can only lower the risk shown: it acts before every threat and can only take a shooter out or pin it.
+- **First arrow.** On a stealth approach `buildFight` sets `b.firstArrow` to the first Stringer's id. In round 1, after overwatch and before the turret and the crew's actions, `playRound` has them loose one free attack (`strike` mode `'first'`, lines `firstHit`/`Crack`/`Out`/`Miss`, flagged `first`, `order: 'first'`) at the enemy whose aimed threat this round has the highest shown chance, then the lowest number. It is a plain bow attack in every other way: rolled on Marksmanship, the plate, the bow's own pieces (a pin from Pinning Shot or Surge Arrow lands as from any arrow). Spent hit or miss; the runner's own action still comes. It can only lower the risk shown: it acts before every threat and can only take a shooter out or pin it.
 - **Ghost kills.** `b.quiet` starts true and goes false when a gun goes off on the crew's side: a runner's ranged attack without a bow (in `strike`), a shot from overwatch (rifle or drone), a hall's turret. Blades, fists and the Counter are quiet. `b.bowDrops` counts enemies a bow put down. When the fight ends (`runfight.js endFight`), `ghostOf(am, b)` takes `effect.ghost` (1) off `am.extraHeat` if the fight was quiet, a bow dropped someone and a Stringer stood in it (not dead), never more than the job's earned heat (`am.extraHeat`, so at most to 0), and not for a raid or a post. The fight's end report says so ("No gun went off: … kept it a ghost fight (Ghost kills), one less heat."), and the record carries `saved`. A fight saved before v109 has no `quiet` and is never a ghost fight.
 
 The bow pieces' gate (the same day): a piece with `bow: true` is learned only after `BOW_JOBS` (2) jobs carrying a bow (`core/abilities.js skillMenu` and `abilitiesOf` carry it as `kit`, `core/builds.js eligiblePieces` agrees).
 
-On the stage (the Ability Lab picks, `docs/mockups/ABILITY-MOCKUPS.md`): a bow's shot draws the bow and its lit string, the arrow, a thunk with no flash and lint (`ui/fightstage.js arrowShot`, from the unit's `arrow`, `core/fightmap.js bowLook`); First arrow floats over the archer; Through and Through has its own drawing (`throughShot`); a pin going on is a `pin` step (`pinOn`), and the status rests as an arrow at the feet with the body straining at a taut line (`pinned`, "Straining at the line"; the line breaks when the pin is spent, `pinSpent`) or, from Short Circuit, as `shorted` (`runfight.js statusesOf`): sparks and the ring gone dark.
+On the stage (the Ability Lab picks, `docs/mockups/ABILITY-MOCKUPS.md`): a bow's shot draws the bow and its lit string, the arrow, a thunk with no flash and lint (`ui/fightstage.js arrowShot`, from the unit's `arrow`, `core/fightmap.js bowLook`); First arrow floats over the archer; Through and Through has its own drawing (`throughShot`); a pin going on is a `pin` step (`pinOn`), and the status rests as an arrow at the feet with the body straining at a taut line (`pinned`, "Straining at the line"; the line breaks when the pin is spent, `pinSpent`) or, from Surge Arrow, as `shorted` (`runfight.js statusesOf`): sparks and the ring gone dark.
 
 `r.bow`, `r.stringer` and `b.firstArrow` are in `oddsKey`, so a planning read with a Stringer never reuses the odds of the same crew without one; the planning read builds the fight with the approach, so First arrow is in the odds shown.
 
@@ -26,11 +26,35 @@ A runner whose weapon is a folding bow (`data/gear.js GEAR.bow`: damage 4, `aim:
 | --- | --- | --- | --- |
 | **Through and Through** | move; Marksmanship 10 | Once a fight: when the runner's attack drops an enemy, the arrow carries on into the next enemy of the same group that is up, one more attack rolled as any other. Its own kill carries no further. | `onKill`, `nextInGroup`, `'burst'` (in `fall`); `strike` mode `'through'`, lines `throughHit`/`Crack`/`Out`/`Miss`, flagged `burst` and `jumpFrom`, so the stage draws it as a special move from the fallen body (`data/fightLooks.js SPECIAL_MOVES.through`, drawn as the ricochet's round for now) |
 | **Pinning Shot** | move; Marksmanship 8, Nerve 8 | Every hit that gets past the plate pins the target. | `onHit`, `target`, `{ apply: 'pinned' }` |
-| **Short Circuit** | payload; Hacking 8 | A hit, or a shot that only cracks a plate, pins a machine. People are untouched and nothing is said (not a shrug). | `onHit` and `onCrack`, `{ apply: 'pinned' }`; `only: ['synthetic']` (`core/builds.js offTarget`) |
+| **Surge Arrow** (`surgeArrow`; was Short Circuit until 2026-12-08) | payload; Hacking 8 | A hit, or a shot that only cracks a plate, pins a machine. People are untouched and nothing is said (not a shrug). | `onHit` and `onCrack`, `{ apply: 'pinned' }`; `only: ['synthetic']` (`core/builds.js offTarget`) |
 
-**`pinned`** (a status like the others: `VOCAB.status`, `STATUS`, in `oddsKey`; colour ice blue, `.fs-status--pinned`, `fs-st--pinned` on the map) costs the body its next action. The crew acts before the threats resolve, so a pin put on during the crew's actions cancels the body's threat this round at once (`put`), which can only lower the risk that was shown. A body with no threat left this round keeps the pin; the card it draws next round is spent unplayed (`telegraph`, the line `pinnedRound`). Either way the pin is `spent` and cleared at that round's end, so a body loses at most one action a round to it and is never re-pinned the round it lost one. The planning read (`fightview.js buildRead`) counts a bow piece only with a bow in hand, and says Short Circuit "has nothing to work on" in a fight with no machines.
+**`pinned`** (a status like the others: `VOCAB.status`, `STATUS`, in `oddsKey`; colour ice blue, `.fs-status--pinned`, `fs-st--pinned` on the map) costs the body its next action. The crew acts before the threats resolve, so a pin put on during the crew's actions cancels the body's threat this round at once (`put`), which can only lower the risk that was shown. A body with no threat left this round keeps the pin; the card it draws next round is spent unplayed (`telegraph`, the line `pinnedRound`). Either way the pin is `spent` and cleared at that round's end, so a body loses at most one action a round to it and is never re-pinned the round it lost one. The planning read (`fightview.js buildRead`) counts a bow piece only with a bow in hand, and says Surge Arrow "has nothing to work on" in a fight with no machines.
 
 Every number is a first value; no sim has run on them. Tests: `tests/bow.test.js`. Not built (offered, not picked): bow overwatch with no heat, a bow over a sidearm on a stealth approach. A free first arrow came the next day as the Stringer's (above).
+## Surge Rounds (2026-12-06; Short Circuit until 2026-12-08)
+
+A payload (`data/builds.js PAYLOADS.shortcircuit`; the owner picked it from the bank's first batch, look: the Ability Lab's Crackle and
+flicker). One piece in the vocabulary's words: `{ when: 'onHit', if: { targetTag: 'synthetic' }, who: 'target', what: { shock: 10 } }`. Two
+new words in `core/fight.js VOCAB`: `targetTag` (the target's kind carries the tag, `pieceHolds`) and `shock` (`playRound`'s `shock`: HP straight
+off the body, past any plate). It fires on any landed hit that left a machine up, a hit that only cracks a plate included, as its own line
+(`shockHit`, or `shockOut` when it drops it: that runner's kill, `how: 'shock'`, onKill pieces run, the report's tally counts it). Nothing on
+people. The stage (`ui/fightstage.js`): the round that shocks flies electric blue (`fire` with `shock`), then a `shock` step (arcs crawl over
+the machine, it flickers, the blue number). Measured with the drones (`docs/sims/drones-2026-12-06.md`): the mirror of the Cytotoxic Vector.
+Tests: `tests/shortcircuit.test.js`.
+
+## Drone variety (2026-12-06)
+
+Owner: "there should be more bulky ones … runs with drones heavy" (decision log). Three more drone kinds in `data/fights.js ENEMIES`, beside
+the scout (`drone`, 10 HP behind one plate): the **gun platform** (`gunDrone`, 20 HP, two plates, a 20 HP shot, an all-aim deck), the **hound**
+(`houndDrone`, 30 HP, one plate, a deck of flanks) and the **swarm** (`swarmDrone`, 30 HP, no plate; one rules enemy drawn as a knot of small
+drones, `data/fightLooks.js ENEMY_LOOKS`, as the owner chose on 2026-11-14). Every drone is `synthetic` (the bio payloads can't touch it),
+never breaks (no `fleeBelow`) and can be disabled or taken over by the cyberdeck (`jamTakesOut`). A **drone force** (`OPPOSITION.drones`)
+opens with a gun platform (`leader`, new: a force may bring its own leader instead of the district's kind) and fills the rest with scouts.
+A job may list forces (`opposition: ['corporate', 'drones']`): `core/fight.js resolveOpposition` draws one per offer, from a hash of the job
+and the offer's id like a wave's kind, so the plan and the run meet the same force. First on Still Clocked In, The Wrong Fare and Last
+Tether, then Still Connected and Below the Waterline; The Wrong Fare's checkpoint wave can send hounds and Last Tether's vault wave a swarm. The plan's "Likely enemies" now reads the
+fight this offer would meet (`likelyKinds`: the force and the waves), not the district alone. Names and numbers are first values
+(`docs/sims/drones-2026-12-06.md`); the new kinds are portrait tokens on the map until their looks are mocked up. Tests: `tests/drones.test.js`.
 
 ## Wave ranges (2026-12-03)
 

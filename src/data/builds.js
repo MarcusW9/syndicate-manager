@@ -157,16 +157,32 @@ Object.assign(PAYLOADS, {
   },
 });
 
-// The bow's payload (2026-12-06, the owner's bow-only abilities). `only`: enemy tags (ENEMIES `foeTags`) it works on; every other body
+// Surge Arrow (2026-12-06 as the bow's "Short Circuit"; renamed 2026-12-08, owner: "surge arrow", when the gun payload below took the
+// old name first). The bow's payload, the owner's bow-only abilities. `only`: enemy tags (ENEMIES `foeTags`) it works on; every other body
 // is untouched and says nothing (core/builds.js offTarget). A shock head: a hit, or a shot that only cracks the plate, shorts a machine
 // out for its next action (status `pinned`, as Pinning Shot). Bow only (`bow: true`).
 Object.assign(PAYLOADS, {
-  shortCircuit: {
-    id: 'shortCircuit', name: 'Short Circuit', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' },
+  surgeArrow: {
+    id: 'surgeArrow', name: 'Surge Arrow', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' },
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }],
     slot: 'payload', needs: { tech: 8 },
     desc: 'With a bow, shock-headed arrows: a hit, or one that only cracks the armour, shorts out a machine so it loses its next action. Does nothing to people.',
     offer: '{op} could tip their arrows with a shock head. Drones hate it.',
+  },
+});
+
+// Surge Rounds (2026-12-06 as "Short Circuit"; renamed 2026-12-08, owner: "Rename both to surge rounds / surge arrow", so the bow's
+// payload above and this one don't share a name; the id stays `shortcircuit`, which saves hold; owner's pick of the bank's first batch,
+// decision log; look: the Ability Lab's Crackle and flicker). The answer
+// to machines the vectors lack: a landed hit on a machine (`synthetic`), even one that only cracks a plate, shocks it for `shock` HP straight
+// off the body, past any plate. Nothing on people. Name, numbers and wording are first values (Claude's; drafts/writing-tasks.md).
+Object.assign(PAYLOADS, {
+  shortcircuit: {
+    id: 'shortcircuit', name: 'Surge Rounds', family: 'shock', word: 'Shock', immune: [],
+    pieces: [{ when: 'onHit', if: { targetTag: 'synthetic' }, who: 'target', what: { shock: 10 } }],
+    slot: 'payload', needs: { tech: 10 },
+    desc: 'A hit on a machine shocks it for 10 HP more, straight past its armour, even when the shot only cracks a plate. Does nothing to people.',
+    offer: '{op} could load rounds that short out drones. Useless on people; murder on machines.',
   },
 });
 

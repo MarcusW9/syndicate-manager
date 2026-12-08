@@ -8,7 +8,7 @@
 import * as F from './fight.js';
 import { makeRng } from './rng.js';
 import { FIGHT } from '../data/fights.js';
-import { SITE_ENEMIES, ENEMIES } from '../data/fights.js';
+import { ENEMIES } from '../data/fights.js';
 import { MOVES, PAYLOADS } from '../data/builds.js';
 import { immuneTo, offTarget } from './builds.js';
 import { lineText, kindWord, kindPlural, enemyName, chanceWord, hpWord, nameList } from './fighttext.js';
@@ -214,7 +214,7 @@ export function planView(args, risk = 'steady') {
   const b = F.buildFight({ ...args, risk }, makeRng(0xf1647));
   const tech = b.goal.protect ? b.runners.find((r) => r.id === b.goal.protect) : null;
   const jammers = b.runners.filter((r) => r.jammer).map((r) => ({ handle: r.handle, tech: r.id === b.goal.protect }));
-  const kinds = [...new Set(SITE_ENEMIES[args.site] ?? SITE_ENEMIES.docks)];
+  const kinds = F.likelyKinds(b); // the force and the waves this offer drew, not just the district's (2026-12-06)
   const gaps = [];
   if (!jammers.length) gaps.push(lineText('plan.noJammer'));
   if (!b.runners.some((r) => r.medic)) gaps.push(lineText('plan.noMedic'));
@@ -275,7 +275,7 @@ export function buildRead(b) {
       lines.push(ok ? lineText('build.answer.move.fits', { piece: m.name, reach: m.reach }) : lineText('build.answer.move.few', { piece: m.name, need: F.moveNeedsUp(m) }));
     }
     if (pl) {
-      const no = kinds.filter((k) => immuneTo(k, pl.id)); const yes = kinds.filter((k) => !no.includes(k) && !offTarget(k, pl.id)); // `only`: Short Circuit, machines
+      const no = kinds.filter((k) => immuneTo(k, pl.id)); const yes = kinds.filter((k) => !no.includes(k) && !offTarget(k, pl.id)); // `only`: Surge Arrow, machines
       if (yes.length) { lines.push(lineText('build.answer.payload.works', { piece: pl.name, kinds: plural(yes) })); used = true; }
       else if (!no.length) lines.push(lineText('build.answer.payload.idle', { piece: pl.name }));
       if (no.length) { lines.push(lineText('build.answer.payload.blocked', { piece: pl.name, kinds: plural(no) })); blocked = blocked ?? { r, pl, no }; }

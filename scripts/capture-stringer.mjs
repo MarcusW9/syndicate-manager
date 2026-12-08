@@ -1,6 +1,6 @@
 // Capture (2026-12-07, the Stringer and the bow's looks): a stealth run with two archers, one of them a Stringer, at phone width. The
 // fight's first round played on the map: the First arrow, the bow's shot ("Draw, loose, lint": the lit string, the arrow, the lint),
-// Through and Through ("Straight through") and a pin going on ("Pinned to the spot", or Short Circuit's "Spark crawl and blackout" on a
+// Through and Through ("Straight through") and a pin going on ("Pinned to the spot", or Surge Arrow's "Spark crawl and blackout" on a
 // machine). Then the Stringer on a runner's skills list with its Bow jobs gate. Frames are taken as each look shows, so a round that
 // draws no machine simply has no shorted frame.
 // Staging only: the two archers' bows, stats, builds and the Stringer are set before the job starts; everything after is the game's own play.
@@ -18,7 +18,7 @@ const out = process.argv[2];
 if (!out) { console.error('Usage: node scripts/capture-stringer.mjs <out dir>'); process.exit(1); }
 mkdirSync(out, { recursive: true });
 
-/** Two archers: the first a Stringer with Through and Through and Short Circuit, the second with Pinning Shot. */
+/** Two archers: the first a Stringer with Through and Through and Surge Arrow, the second with Pinning Shot. */
 function arm(s, crew) {
   const [a, b] = crew;
   for (const [op, tier] of [[a, 'verified'], [b, 'standard']]) {
@@ -26,7 +26,7 @@ function arm(s, crew) {
     Object.assign(op.stats, { marksmanship: 16, combat: 6, closeCombat: 4, cool: 10 });
   }
   a.spec = { id: 'stringer', day: 1 };
-  a.build = { move: 'throughAndThrough', payload: 'shortCircuit' };
+  a.build = { move: 'throughAndThrough', payload: 'surgeArrow' };
   b.build = { move: 'pinningShot', payload: null };
 }
 /** A watched fight on a stealth run, stopped at its first round's orders. */

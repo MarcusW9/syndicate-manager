@@ -4,6 +4,9 @@ Where things live and how a run flows, so you can read a few functions instead o
 
 How battles work (both engines, every number, the death rule): `docs/BATTLES.md`. See also `docs/ARCHITECTURE.md` (state shapes, economy loop, `finish()`, saves, tests). For the other tongs (rivals, free names, scouting, buyouts, rival offers) start at `docs/RIVAL-TONGS.md`.
 
+- Drone variety: `core/fight.js resolveOpposition` draws the job's force once per offer; `likelyKinds` supplies the planning preview with its opening force and authored waves. `src/data/fights.js` defines the drone force and extraction recipes. `ui/machineart.js` supplies the live portraits and the Hound's separate map marker. See `tests/drones.test.js` and `scripts/sim-drones.mjs` (`docs/sims/drones-2026-12-06.md`).
+- Surge Rounds (payload `shortcircuit`, named Short Circuit until 2026-12-08; the bow's pinning payload is Surge Arrow, `surgeArrow`): `core/fight.js` reads `targetTag` and applies `shock` on a landed hit; `ui/fightstage.js` draws the shock and `ui/skillicons.js` supplies its icon. See `tests/shortcircuit.test.js`. See also `docs/ARCHITECTURE.md` (state shapes, economy loop, `finish()`, saves, tests). For the other tongs (rivals, free names, scouting, buyouts, rival offers) start at `docs/RIVAL-TONGS.md`.
+
 ## Layers
 - The layer rules (core pure, `src/ui/` the only DOM, `save.js` the only storage, content as data) are in `CLAUDE.md` "Architecture".
 - Every roll is `d20 + stat >= 10 + difficulty` (`core/risk.js` `successChance`). Randomness: `nextRng(state)` (`core/random.js`, moves the state's counter) or `makeRng(seed)` (`core/rng.js`, doesn't). Never `Math.random()` in core.

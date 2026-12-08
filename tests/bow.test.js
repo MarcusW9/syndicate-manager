@@ -1,5 +1,5 @@
 // The folding bow (2026-12-06; docs/mockups/2026-12-06-cyber-bow): the item, its generated looks and drawings, which weapon fights,
-// and its three bow-only pieces in the fight engine (Through and Through, Pinning Shot, Short Circuit) with the `pinned` status.
+// and its three bow-only pieces in the fight engine (Through and Through, Pinning Shot, Surge Arrow) with the `pinned` status.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
@@ -177,13 +177,13 @@ test('Pinning Shot needs a bow', () => {
   assert.equal(gun.threats[0].cancelled, false, 'no bow, no pin');
 });
 
-// --- Short Circuit -------------------------------------------------------------------------------------------------------------------
+// --- Surge Arrow -------------------------------------------------------------------------------------------------------------------
 
-test('Short Circuit: shorts out a machine even on a cracked plate, and says nothing to a person', () => {
-  assert.deepEqual(PAYLOADS.shortCircuit.only, ['synthetic']);
-  assert.ok(offTarget('corp', 'shortCircuit') && !offTarget('drone', 'shortCircuit'));
-  assert.ok(!immuneTo('corp', 'shortCircuit'), 'not a shrug: the person is simply not its kind');
-  const b = fixture({ build: { move: null, payload: 'shortCircuit' } });
+test('Surge Arrow: shorts out a machine even on a cracked plate, and says nothing to a person', () => {
+  assert.deepEqual(PAYLOADS.surgeArrow.only, ['synthetic']);
+  assert.ok(offTarget('corp', 'surgeArrow') && !offTarget('drone', 'surgeArrow'));
+  assert.ok(!immuneTo('corp', 'surgeArrow'), 'not a shrug: the person is simply not its kind');
+  const b = fixture({ build: { move: null, payload: 'surgeArrow' } });
   b.enemies = [foe(1, 'drone', { hp: 200, max: 200 }), foe(2, 'corp', { hp: 200, max: 200, absorb: 0 })];
   draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }, { enemy: 2, kind: 'aim', target: 'jax' }]);
   const res = F.playRound(b, always(0.5));
@@ -196,8 +196,8 @@ test('Short Circuit: shorts out a machine even on a cracked plate, and says noth
   assert.equal(b.enemies[1].pinned, null);
 });
 
-test('the planning read: Short Circuit with no machines has nothing to work on; a bow piece with no bow counts for nothing', () => {
-  const b = fixture({ build: { move: null, payload: 'shortCircuit' } });
+test('the planning read: Surge Arrow with no machines has nothing to work on; a bow piece with no bow counts for nothing', () => {
+  const b = fixture({ build: { move: null, payload: 'surgeArrow' } });
   b.enemies = [foe(1, 'corp')];
   const read = buildRead(b);
   assert.match(read.answers[0].text, /nothing to work on/);
@@ -207,7 +207,7 @@ test('the planning read: Short Circuit with no machines has nothing to work on; 
 });
 
 test('every bow piece has a badge, a slot, needs and wording', () => {
-  for (const p of [MOVES.throughAndThrough, MOVES.pinningShot, PAYLOADS.shortCircuit]) {
+  for (const p of [MOVES.throughAndThrough, MOVES.pinningShot, PAYLOADS.surgeArrow]) {
     assert.ok(SKILL_KIND[p.id], `${p.id} badge`);
     assert.ok(p.slot && p.needs && p.desc && p.offer && p.bow, p.id);
   }

@@ -57,5 +57,5 @@ export const SPECIAL_FAST_CUT = 0.6; // Fast plays a special move at this share 
 // tokens (many rules enemies), not as knots. The swarm-drone kind is not in the rules yet (data/fights.js ENEMIES), so
 // `planned` marks it: nothing draws a knot until that kind exists. The preview's --knots flag can still show one.
 export const ENEMY_LOOKS = {
-  swarmDrone: { bodies: [4, 6], rotor: true, planned: true },
+  swarmDrone: { bodies: [4, 6], rotor: true }, // in the rules since 2026-12-06 (data/fights.js ENEMIES.swarmDrone)
 };

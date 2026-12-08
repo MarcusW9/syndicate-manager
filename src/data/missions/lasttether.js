@@ -5,7 +5,7 @@ export const LAST_TETHER = {
   id: 'last_tether',
   name: 'Last Tether',
   district: 'nightMarket',
-  opposition: 'corporate',
+  opposition: ['corporate', 'drones'], // an offer meets corporate security or a drone force (2026-12-06, drone variety)
   threat: 5,
   pay: 12000,
   days: 2,

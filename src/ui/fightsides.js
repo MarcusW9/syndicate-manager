@@ -6,10 +6,23 @@
 // on the map. Picture only: it reads the cue and the stage's steps, never the rules, and never draws a number of its own.
 
 import { portrait } from './art.js';
+import { houndMapMarker, machinePortrait } from './machineart.js';
 import { kindWord } from '../core/fighttext.js';
 
-/** An enemy's face, the same one its token wears on the map (fightstage.js foeToken). */
-export const foeFace = (seed, u, size) => portrait({ id: `foe-${seed}-${u.n}`, name: `${u.kind ?? 'foe'} ${u.n}`, age: 26 + ((seed + u.n * 7) % 20) }, { size });
+const MACHINE_FINISH = {
+  drone: { shell: 'corp white', light: '#3de8d8' },
+  gunDrone: { shell: 'gunmetal', light: '#ff3d5f' },
+  houndDrone: { shell: 'matte black', light: '#3de8d8' },
+};
+
+export function foeFace(seed, u, size, { map = false } = {}) {
+  if (map && u.kind === 'houndDrone') return houndMapMarker(size);
+  const id = `foe-${seed}-${u.n}`;
+  if (Object.hasOwn(MACHINE_FINISH, u.kind)) {
+    return machinePortrait(id, u.kind, { ...MACHINE_FINISH[u.kind], size }).svg;
+  }
+  return portrait({ id, name: `${u.kind ?? 'foe'} ${u.n}`, age: 26 + ((seed + u.n * 7) % 20) }, { size });
+}
 
 /**
  * Bind the sides to their box (.watch__sides). crew(id): the operative for a runner id (for the face and handle), or null.
@@ -23,7 +36,7 @@ export function createSides(box, { crew }) {
 
   function card(u) {
     const el = document.createElement('div');
-    el.className = `fsd__card fsd__card--${u.side}`;
+    el.className = `fsd__card fsd__card--${u.side}${u.heavy ? ' fsd__card--heavy' : ''}`;
     el.dataset.unit = u.id;
     el.setAttribute('role', 'img');
     el.dataset.name = u.name;
@@ -46,7 +59,7 @@ export function createSides(box, { crew }) {
       const op = u.side === 'crew' ? crew(id) : null;
       const name = op?.handle ?? h.name ?? `${kindWord(u.kind ?? 'foe')} ${u.n ?? ''}`.trim();
       const face = op ? portrait(op, { size: 34 }) : u.side === 'crew' ? '' : foeFace(st.seed ?? 0, u, 34);
-      return { id, side: u.side === 'crew' ? 'ours' : 'them', name: name[0].toUpperCase() + name.slice(1), face, ...h };
+      return { id, side: u.side === 'crew' ? 'ours' : 'them', name: name[0].toUpperCase() + name.slice(1), face, heavy: u.kind === 'gunDrone', ...h };
     });
     const k = list.map((u) => u.id).join(',');
     if (k !== key) {

@@ -41,8 +41,8 @@ export const fightTypeOf = (templateId) => FIGHT_JOBS[templateId] ?? null;
 
 /** Everyone's health in the shape the feed, the plan and the call-in card read (enemies are "guards"; hp and max in whole hpUnits, the bar's segments, until the HP display). Kept small: every round of a fight is saved in the report. */
 // Part B's statuses a body wears (burning, marked, exposed, shaken), for the stage's rings; only while it is up, and only when it has one.
-// A pin from Short Circuit is drawn as its own look, 'shorted' (2026-12-07, the owner's pick "Spark crawl and blackout"): the rule is the same pin.
-const statusesOf = (e) => { if (e.out || e.fled) return {}; const st = Fight.STATUSES.filter((x) => x !== 'infected' && e[x]).map((x) => (x === 'pinned' && e.pinned.payload === 'shortCircuit' ? 'shorted' : x)); return st.length ? { st } : {}; };
+// A pin from Surge Arrow is drawn as its own look, 'shorted' (2026-12-07, the owner's pick "Spark crawl and blackout"): the rule is the same pin.
+const statusesOf = (e) => { if (e.out || e.fled) return {}; const st = Fight.STATUSES.filter((x) => x !== 'infected' && e[x]).map((x) => (x === 'pinned' && e.pinned.payload === 'surgeArrow' ? 'shorted' : x)); return st.length ? { st } : {}; };
 export const fightSnapshot = (b) => ({
   // hpExact/maxExact (2026-11-19): the HP itself, for the map's draining bar; hp/max stay in whole hpUnits for older readers and saved reports.
   guards: b.enemies.map((e) => ({ n: e.n, hp: Fight.hpUnits(e.hp), max: Fight.hpUnits(e.max), hpExact: Math.max(0, e.hp), maxExact: e.max, out: e.out || e.fled, ...(e.absorb > 0 ? { plate: e.absorb } : {}), ...(e.infected && !e.out && !e.fled ? { infected: true } : {}), ...statusesOf(e) })),

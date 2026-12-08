@@ -16,7 +16,7 @@ s.inbox = s.inbox.filter((m) => m.id !== 'welcome');
 s.cash = 40000;
 const op = s.crew[0];
 op.gear = { armour: makeItem(s, 'vest', 'standard'), implants: [], bag: [{ item: makeItem(s, 'bow', 'verified'), x: 0, y: 0 }] };
-op.build = { move: 'throughAndThrough', payload: 'shortCircuit' };
+op.build = { move: 'throughAndThrough', payload: 'surgeArrow' };
 Object.assign(op.stats, { marksmanship: 12, cool: 9, tech: 9 });
 s.stash = [makeItem(s, 'bow', 'standard'), makeItem(s, 'bow', 'verified'), makeItem(s, 'bow', 'standard'), makeItem(s, 'pistol', 'standard')];
 
