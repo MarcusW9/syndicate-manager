@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60 # npm test alone runs about 30 minutes since the city pyramid (2026-12-06)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

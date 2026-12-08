@@ -2,7 +2,8 @@
 //
 //   npm run screenshots -- <slug>                       this working tree
 //   npm run screenshots -- <slug> --commit <sha>        an older version (git worktree)
-//   options: --date YYYY-MM-DD (default: today, or the commit's date), --browser-channel chrome
+//   options: --date YYYY-MM-DD (default: today, or the commit's date), --browser-channel chrome,
+//            --kidnap (add a live generated stop)
 //
 // Plays a fresh game at phone width (390x844, 2x), saves one PNG per
 // screen, then one desktop view (1440x900), into docs/screenshots/<date>-<slug>/. Drives the UI through the
@@ -23,10 +24,12 @@ const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const commit = flag('commit');
 const channel = flag('browser-channel');
+const kidnap = args.includes('--kidnap');
 let date = flag('date');
 const SEED = Number(flag('seed') ?? 21); // the new game's seed: the same game every run unless --seed says otherwise
 const slug = args[0];
 if (!slug) { console.error('Usage: npm run screenshots -- <slug> [--commit <sha>] [--date YYYY-MM-DD] [--seed <n>]'); process.exit(1); }
+if (kidnap && commit) throw new Error('--kidnap is only available for the working tree');
 
 const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8' }).trim();
 if (!date) date = commit ? git('show', '-s', '--format=%ad', '--date=short', commit) : new Date().toISOString().slice(0, 10);
@@ -309,6 +312,34 @@ try {
     await page.setViewportSize({ width: 844, height: 390 });
     await toStats(); await shot('operative-stats-landscape');
     await page.setViewportSize({ width: 390, height: 844 });
+  }
+  if (kidnap) {
+    const { createNewGame } = await import('../src/core/state.js');
+    const { addOffer } = await import('../src/core/jobs.js');
+    const { startMission, followStops } = await import('../src/core/mission.js');
+    const s = createNewGame({ seed: 3, startCrew: 'fresh' });
+    s.jobs = [];
+    addOffer(s, 'kidnap');
+    const atWitness = followStops(startMission(s, s.jobs[0].id, s.crew.slice(0, 4).map((o) => o.id), 'stealth'));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate((state) => {
+      localStorage.clear();
+      localStorage.setItem('syndicate-active-slot', '1');
+      localStorage.setItem('syndicate-slot-1', JSON.stringify(state));
+    }, atWitness);
+    await page.reload();
+    const handset = visible('[data-action="choose"][data-id="handset"]').first();
+    await handset.click();
+    const lockup = page.getByRole('img', { name: 'Site plan of a rented lock-up' });
+    await lockup.waitFor({ state: 'visible' });
+    if (await lockup.locator('.sp-stop').count() !== 4 || !(await lockup.locator('.sp-furniture').count())) {
+      throw new Error('Kidnap Rescue did not show four stops and the lock-up furniture');
+    }
+    await top();
+    await shot('kidnap-lockup');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await top();
+    await shot('kidnap-lockup-landscape');
   }
 } finally {
   await browser.close();

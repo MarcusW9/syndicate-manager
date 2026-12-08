@@ -262,7 +262,7 @@ export function renderCity() {
   if (tab === 'tongs' && V.tongsView) return `<div class="jx cx cx-page">${renderTongs(state, V.tongsView, backLabel(), V.bookFilter)}</div>`;
   const body = { map: renderCityMap, districts: renderDistricts, tongs: () => `<section class="jx-panel cx-tongs" aria-label="The other tongs">
       <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tongs // </span>The other tongs</h2></div>
-      <div class="cx-tongs__body">${renderTongs(state, null, backLabel())}</div></section>` }[tab]();
+      <div class="cx-tongs__body">${renderTongs(state, null, backLabel(), 'all', V.pyramidOpen)}</div></section>` }[tab]();
   const hot = HEAT_DISTRICTS.filter((d) => heatIn(state, d) > 0).length;
   const out = crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length;
   return `${rootBack()}

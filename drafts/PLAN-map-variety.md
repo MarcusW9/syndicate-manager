@@ -4,7 +4,7 @@ The owner asked for more variety in how jobs look, so the same district stops fe
 
 **Ground rules for every phase**
 - **Visual only for now.** Nothing here changes a roll, a fight's odds or a death rule. Inside maps, the dark and the furniture are pictures. The owner may want them to matter later (dark rooms hiding guards, the drone scouting ahead, furniture as cover inside), so keep the data ready for it (`cover` on each piece, rooms on the site) without any rule reading it.
-- **The route line stays as it is.** The owner preferred the current line to the glowing one in the lighting mockup.
+- **The route is drawn as numbered stops** (owner, 2026-12-05, superseding "the route line stays as it is"): a dot at each stop, no line. Phases 4 and 5 should mark their stops the same way.
 - **Nothing in the save.** Every map, mood, room and piece comes from a hash of the job's id (and the stop's), like `pickSite` today. Same job, same map, every time. No `SAVE_VERSION` bump unless a phase stores something.
 - **Seeded randomness only** (`core/rng.js hashRng`, or a seeded generator taking its seed from the job and stop). Never `Math.random()`.
 - **Every generated map passes the map tests**: on the map, routes join, the route never crosses a wall or a piece of cover, guards stand on the map, the rifle never sees the target. Generated kinds are tested over a few hundred seeds each.
@@ -17,24 +17,27 @@ The owner asked for more variety in how jobs look, so the same district stops fe
 | `2026-11-23-dark-floors.*` | A two-floor building with no outside, rooms dark until entered, a hallway lit where walked, the stairs to the next floor, a close camera on the crew |
 | `2026-11-23-furniture.*` | The furniture pack (`src/ui/furniture.js`): 50 pieces and a room of each kind furnished from its kit |
 
-## Phase 1: the furniture pack in the maps (small)
+## Phase 1: the furniture pack in the maps (small) · done 2026-12-05
 Built: `src/ui/furniture.js` (pieces, room kits, `furnishRoom`, `furnitureLayer`), `tests/furniture.test.js`, `scripts/preview-furniture.mjs`.
 - Draw placed pieces in `ui/siteplan.js sitePlanSvg` as their own layer (over the shapes, under the props and route), from a site's `furniture` list (`[{ id, x, y, w, h }]`).
 - The hall maps (`data/sites.js HALLS`) can swap their plain rects for pieces later; not needed now.
 - Add pieces as they're wanted: each is a size, its rooms, `cover`, and a draw function. Check with the preview.
 
-## Phase 2: lighting moods (small)
+## Phase 2: lighting moods (small) · done 2026-12-05
+
+As built: `ui/sitemood.js`. The lights are read from what each site draws (target, perch, road lamps, signs, neon, windows, lit props) rather than placed by hand per map, so every part combination and every new map is lit with no extra data; the palettes are `data/sites.js MOOD_LOOK`. The fog stands still (a moving blur is costly on phones). Rain on an alarm is not done.
+
 - A site gets a `mood`: `plain`, `night` (B) or `rain` (C), picked by hash from the job's id (weights to taste: most plain or night, rain now and then). Districts carry their night tint, fog colour and light positions (the lamp, window and sign points from the mockup) next to their `glow` in `data/sites.js`.
 - `ui/siteart.js` draws the mood as one layer under the route (the mockup's `layers()`): the darkening, light pools, cones, vignette; rain adds the district colour, fog, rain and wet-road reflections. The route keeps its current look.
 - Optional, later: switch to `rain` when a job's alarm goes off or a crisis calls in.
 - Respect reduced motion: no rain or flicker animation when it's on.
 
-## Phase 3: more maps per district (medium; content)
+## Phase 3: more maps per district (medium; content) · done 2026-12-05
 - Move the Night Market, Glass Heights and the Basin onto parts (approach, middle, target) like the Docks, and fill out Old Town (it has one approach and one middle).
 - Target about 3 approaches × 3 middles × 3 targets a district. Each part is hand-drawn data in `data/sites.js`; `tests/sites.test.js` already checks every combination.
 - Furniture and props can dress the parts; moods apply to all of them.
 
-## Phase 4: generated places for multi-map stops (medium)
+## Phase 4: generated places for multi-map stops (medium) · done 2026-12-05
 - A generator module (data in `src/data/`, the generating in `src/core/` as pure functions, or both in `src/data/places.js` if it only builds content) for the place kinds: `lockup`, `parlour`, `stairwell`, `alley`, plus a plain `shop` and `warehouse`. Each kind sets its rooms' kinds (for the furniture kits), sizes, the target room's name and the district's look and light.
 - A multi-map stop names its kind: `place: { kind: 'lockup' }` in a job's `maps.stops`. `core/multimap.js runPlace` already gives each stop its own key; `pickSite` builds the stop's site from the kind and `${jobId}:${stop}` when it has one, else the district's map as now.
 - Kidnap Rescue first: the lock-up (lockup), the back room (parlour), the courier's door (stairwell), the wrong leads (a yard and a flat above a stall). Update `docs/new-job-prompt.md` "Multi-map jobs" and `core/validate.js validateMaps` for the new field.

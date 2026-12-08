@@ -97,12 +97,14 @@ test('rise: a hall gained opens a story, a name joining ends it', () => frozen((
   const card = s.rivals.cards.find((c) => c.tongId !== t.id);
   moveCard(s.rivals, s.day, card, t);
   assert.equal(th.open, false);
-  assert.equal(said(s, 'rise_end').length, 1, 'a real card moved there');
-  assert.equal(said(s, 'name_travelling').length, 0);
+  // The city pyramid's 72 tongs have stories of their own going on: count this one's.
+  assert.equal(said(s, 'rise_end').filter((w) => w.refs[0] === t.id).length, 1, 'a real card moved there');
+  assert.equal(said(s, 'name_travelling').filter((w) => w.refs.includes(card.id)).length, 0);
 }));
 
 test('founding: a new tong, its first room, its first outside name', () => frozen(() => {
-  const s = settle(game(14));
+  // Without the city pyramid: a city of five forms a sixth at the season's end, from a good free name.
+  const s = settle(createNewGame({ seed: 14, startCrew: 'fresh', pyramid: false }));
   s.rivals.tongs[0].status = 'folded'; // five active: the season's end forms another
   const free = s.rivals.cards.find((c) => !c.tongId); free.rating = 70; free.peak = 80;
   s.day = 364; weeklyRivals(s);
@@ -118,6 +120,28 @@ test('founding: a new tong, its first room, its first outside name', () => froze
   moveCard(s.rivals, s.day, card, t);
   assert.equal(th.open, false);
   assert.equal(said(s, 'founding_end').length, 1);
+}));
+
+test('founding in the city pyramid: a house that folds at the foot is replaced that week, and its story runs the same', () => frozen(() => {
+  const s = settle(game(14));
+  const gone = s.rivals.tongs.find((x) => x.status === 'active' && x.division === 0);
+  gone.status = 'folded'; gone.foldedDay = 70;
+  s.day = 70; weeklyRivals(s);
+  const t = s.rivals.tongs.find((x) => x.formedDay === 70 && x.status === 'active');
+  assert.ok(t, 'an upstart formed the same week');
+  assert.equal(t.division, 0);
+  const th = threadsOf(s, t, 'founding')[0];
+  assert.ok(th.open && th.stage === 'begin');
+  assert.equal(said(s, 'founding_begin').filter((w) => w.refs[0] === t.id).length, 1);
+  s.day = 77; weeklyRivals(s);
+  // In a city of 72 a name may well join it in its first week (the story's end); else it has its first room.
+  if (th.stage === 'first_runner') { assert.equal(th.open, false); assert.equal(said(s, 'founding_end').filter((w) => w.refs[0] === t.id).length, 1); return; }
+  assert.equal(th.stage, 'first_hall');
+  assert.equal(said(s, 'founding_middle').filter((w) => w.refs[0] === t.id).length, 1);
+  const card = s.rivals.cards.find((c) => c.tongId && c.tongId !== t.id && s.rivals.tongs.find((x) => x.id === c.tongId)?.headId !== c.id);
+  moveCard(s.rivals, s.day, card, t);
+  assert.equal(th.open, false);
+  assert.equal(said(s, 'founding_end').filter((w) => w.refs[0] === t.id).length, 1);
 }));
 
 test('a thread closes after the timeout with no new beat', () => {
@@ -139,7 +163,7 @@ test('threads: one open per tong per family, unique ids, bounded, no order beyon
     }
     const ids = s.rivals.threads.map((t) => t.id);
     assert.equal(new Set(ids).size, ids.length, 'unique ids');
-    assert.ok(s.rivals.threads.length <= RIVALS.threadKeep);
+    assert.ok(s.rivals.threads.length <= RIVALS.threadKeepPyramid, 'bounded (the city pyramid keeps more: 72 tongs)');
   }
   const banned = /\b(best|top|number|rank|ranked|ahead|behind|leading|biggest|strongest|richest|wealthiest|champion)\b/i;
   for (const kind of [...THREAD_KINDS, ...FORMER_KINDS]) for (const v of WORD_TEXT[kind]) assert.doesNotMatch(v, banned, v);

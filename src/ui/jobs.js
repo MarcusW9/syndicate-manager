@@ -25,6 +25,7 @@ import { clientRivalLine } from '../data/rivals.js';
 import { esc, infoButton, infoHtml, cityName, face, statName, riskWord, subTabs, infoText, districtName, statusChip, riskBadge, daysLeft } from './shared.js';
 import { state, backLabel, V } from './view.js';
 import { districtArt } from './districtArt.js';
+import { STAKES_TEXT } from '../data/pyramid.js';
 
 // --- jobs and planning -----------------------------------------------------
 // The board in Today's dispatcher look (owner's pick C, 2026-12-01; docs/mockups/2026-12-01-jobs-board/): the sub-tabs drawn
@@ -508,6 +509,7 @@ export function renderClientPage() {
         : '<p class="muted small">Nothing from them on the board right now.</p>'}
       <h2>About them</h2>
       <p class="body">${esc(c.desc)}</p>
+      ${state.pyramid && STAKES_TEXT.prefers[c.prefers] ? `<p class="muted small">${esc(STAKES_TEXT.prefers[c.prefers])}</p>` : ''}
     </section>`;
 }
 

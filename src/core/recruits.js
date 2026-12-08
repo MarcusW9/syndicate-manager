@@ -14,6 +14,7 @@ import { pick, d20, hashRng } from './rng.js';
 import { fillStatLine } from './statline.js';
 import { bestFor } from './crew.js';
 import { marketWage, round50 } from './pricing.js';
+import { wageStep } from './stakes.js';
 import { ECONOMY } from '../data/economy.js';
 import { pickTiered } from './tiered.js';
 import { CLASHES, TRAIT_TAGS } from '../data/tags.js';
@@ -158,7 +159,7 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
 
   // Market price: rookies ~500, stars cost more. The founding crew work for street wages, and
   // rookie leads for a share of market too (ECONOMY.rookieLeadWage).
-  const wage = round50(marketWage({ role, stats }) * (founder ? ECONOMY.streetWage : quality.id === 'rookie' ? ECONOMY.rookieLeadWage : 1));
+  const wage = round50(marketWage({ role, stats }) * (founder ? ECONOMY.streetWage : quality.id === 'rookie' ? ECONOMY.rookieLeadWage : 1) * wageStep(state)); // the city pyramid: a step a division
 
   state.recruitSeq = (state.recruitSeq ?? 0) + 1;
   // The ten stats added in save v94 come from their own hash, so no roll above moved (core/statline.js); a background (2026-12-01) from another.

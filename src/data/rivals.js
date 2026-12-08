@@ -5,11 +5,14 @@
 
 export const STYLES = ['loud', 'quiet', 'corporate', 'street'];
 
+// The city pyramid (2026-12-05) needs about 72 tongs at once and more as upstarts fold and form: `more` holds extra last
+// words used only with the pyramid on (so a game without it names its tongs as before); Claude's placeholders for the
+// owner to mark (drafts/writing-tasks.md B14).
 // Invented names only: no digits, no real society, no canon firm's initials (AHL, VA, HS, MV, HY).
 export const NAMING = {
-  loud: { first: ['Black Heron', 'Cleaver', 'Jade Mantis', 'Rust Pangolin', 'Salt Cormorant', 'Hook', 'Grey Wolfhound', 'Halberd'], last: ['Hand', 'Fist'] },
-  quiet: { first: ['Third Mist', 'Late Rain', 'Grey Hour', 'Cold Dew', 'Still Water', 'Slow Frost', 'Dim Hour'], last: ['Society'] },
-  corporate: { first: ['K&W', 'MT', 'D&L', 'TP', 'S&Y', 'RC', 'F&N', 'BL'], last: ['Holdings', 'Partners'] },
+  loud: { first: ['Black Heron', 'Cleaver', 'Jade Mantis', 'Rust Pangolin', 'Salt Cormorant', 'Hook', 'Grey Wolfhound', 'Halberd'], last: ['Hand', 'Fist'], more: ['Blade', 'Claw'] },
+  quiet: { first: ['Third Mist', 'Late Rain', 'Grey Hour', 'Cold Dew', 'Still Water', 'Slow Frost', 'Dim Hour'], last: ['Society'], more: ['Circle', 'Lodge'] },
+  corporate: { first: ['K&W', 'MT', 'D&L', 'TP', 'S&Y', 'RC', 'F&N', 'BL'], last: ['Holdings', 'Partners'], more: ['Group', 'Trading'] },
   // A canon place from WORLD.md (open districts only) and the district it sits in.
   street: {
     places: [
@@ -18,6 +21,7 @@ export const NAMING = {
       { name: 'Wash Passage', home: 'nightMarket' }, { name: 'Rain Passage', home: 'heights' }, { name: 'Pier Walkway', home: 'docks' },
     ],
     last: ['Lot', 'Row', 'Court'],
+    more: ['Yard', 'Corner'],
   },
 };
 
@@ -32,6 +36,8 @@ export const RIVALS = {
   freeNames: 10, // cards without a tong
   perTong: [4, 6], // named runners kept per tong
   wordMax: 24, // entries kept in state.rivals.word
+  freePoolMax: 40, // with the city pyramid: free names kept at a season's end (the weakest leave the city); ours once, offered, on sale or scouted always stay
+  wordMaxPyramid: 200, // with the city pyramid's 72 tongs (2026-12-05): about 25 lines a week, so four weeks of talk fit
   wordWeeks: 4, // talk older than this goes on Sundays
   mondayLines: 3,
   namesMax: 8, // Names on the street
@@ -71,6 +77,7 @@ export const RIVALS = {
   threadTimeout: 4, // weeks without a new beat before a story thread closes
   calmWeeks: 4, // Sundays out of the fold-risk condition that end a decline as "recovered"
   threadKeep: 24, // threads kept (open ones, then the newest closed ones)
+  threadKeepPyramid: 96, // with the city pyramid's 72 tongs (2026-12-05)
   formerFreeWeight: 0.5, // between two free names of equal rating, the chance a former runner of ours is put forward first
   formerMax: 10, // names shown under "Gone elsewhere"
   formerMonday: 1, // former-runner lines per Monday
@@ -115,6 +122,10 @@ export const REACH = {
   shopEvery: 8, // weeks between a house's shopping trips
   shopAt: 1.5, shopAtLoud: 1.2, // wealth over this multiple of the next hall's mark sends a house shopping (loud and boutique at the lower)
   shopFit: 8, // a name it buys is not further below its own average than this
+  // With the city pyramid (2026-12-06; the one-house-in-the-city rule was made for a dozen tongs): at most this many houses start
+  // selling a Sunday (the most strained first), one selling or broken house a division at a time, a year's rest after a house starts
+  // selling before it may again; and a sale is ours to see from our division and the ones this far either side, or a house we watched.
+  paced: { startsASunday: 1, restWeeks: 52, below: 0, above: 1 }, // we see sales from our division and the one above (step 3, 2026-12-06; was one either side)
 };
 // E3 (DESIGN.md 2026-11-14 "E3"; drafts/PROPOSAL-tong-depth.md section 4): what we know goes stale, watching a tong, the name they keep quiet.
 // First values; the sim gate (scripts/sim-tongs.mjs) is what tunes them. First-pass wording is the owner's to rewrite.
@@ -273,6 +284,16 @@ export const WORD_TEXT = {
   bought: ['{tong} paid {from} for {name}. Nobody is saying how much.', '{name} left {from} with a price on them, and {tong} paid it.', '{tong} bought {name} out of {from}. People are counting what that left.'],
   // C5: the Monday lead when the Book is published (the Anchor's slate), counted in the three lines.
   book_up: ["The Anchor's slate is up. Half the street read it before the tea was poured.", "The Anchor's slate is up in Old Town, and the elders are already arguing over it.", "The Anchor's slate is up. Somebody will not like what the chalk says."],
+  // The city pyramid (step 2, 2026-12-05): the table moving around us, and the settle. {division} is a division's name.
+  // The recruit intake (2026-12-06): new names on the street each month, and a talked-about one signing.
+  intake_month: ['New names on the street this month. Nobody is talking about any of them yet.', 'A few new faces asking around for work this month.', 'Some new names on the street. Give it a few weeks.'],
+  intake_talk: ['New names on the street this month, and the talk is about {name}, {origin}.', 'Word is the houses are circling {name}, {origin}, new on the street.', 'Everyone is asking about {name}: {origin}, and only just starting out.'],
+  prospect_bought: ['{tong} has bought {name} from {from}. Young, and they think the best is to come.', '{name} is off to {tong}; {from} took the money.', 'Word is {tong} paid {from} to let {name} go. Nobody that young moves up that fast by accident.'],
+  rookie_signed: ['{tong} has signed {name}, new on the street.', '{name} went to {tong} before the month was out.', '{tong} moved first on {name}.'],
+  passed_us: ['{tong} passed us on the table this month.', 'Word is {tong} has climbed past us this month.', '{tong} is above us on the table now.'],
+  we_passed: ['We passed {tong} on the table this month.', '{tong} is below us on the table now.', 'People have noticed: we are above {tong} this month.'],
+  div_up: ['{tong} goes up to {division}.', '{tong} has earned a seat in {division}.'],
+  div_down: ['{tong} drops to {division}.', '{tong} could not hold its place; it is {division} for them now.'],
   your_tier: ["They're calling yours a {tier} tong now. Somebody had to say it first.", 'The {tier} crowd has started to nod at your tong.', 'Your tong carries further than it did. People say {tier}.'],
 };
 

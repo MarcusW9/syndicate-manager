@@ -9,8 +9,10 @@ import { hashRng } from './rng.js';
 import { cardRating } from './rating.js';
 import { buyoutAmount, dossierOf } from './dossier.js';
 import { HABITS } from '../data/rivals.js';
-import { ceilingOf, rosterOf, tierIndexOf, wants, topTierFor, average, isSelling, stalled } from './houses.js';
+import { isFresh } from './intake.js';
+import { ceilingOf, floorOf, rosterOf, tierIndexOf, wants, topTierFor, average, isSelling, stalled } from './houses.js';
 import { REACH, RIVALS } from '../data/rivals.js';
+import { houseReadOf } from './reads.js';
 
 const DAYS_PER_WEEK = 7;
 const byId = (a, b) => (a.id < b.id ? -1 : 1);
@@ -36,21 +38,38 @@ export function strained(t) {
   return sum(bills) > sum(income) && t.wealth < (REACH.coverWeeks * sum(bills)) / REACH.window;
 }
 
-const inSaleList = (r, c) => !!r.sale?.cardIds.includes(c.id);
+// The sales (2026-12-06, save v107): one entry a house, `{ tongId, cardIds, untilDay }`, in `rivals.sales`. Without the pyramid there
+// is only ever one (one house in the city sells at a time); with it, several houses can be selling at once.
+const inSaleList = (r, c) => !!r.sales?.some((x) => x.cardIds.includes(c.id));
 /** A name in the sale is held for the player for three weeks: nobody else signs it, and it is not the ordinary free name. */
 export const inSale = (r, c) => inSaleList(r, c);
 
 export function addToSale(r, day, tongId, card) {
-  r.sale ??= { tongId, cardIds: [], untilDay: day };
-  r.sale.tongId = tongId;
-  if (!r.sale.cardIds.includes(card.id)) r.sale.cardIds.push(card.id);
-  r.sale.untilDay = day + REACH.saleWeeks * DAYS_PER_WEEK;
+  r.sales ??= [];
+  let sale = r.sales.find((x) => x.tongId === tongId);
+  if (!sale) { sale = { tongId, cardIds: [], untilDay: day }; r.sales.push(sale); }
+  if (!sale.cardIds.includes(card.id)) sale.cardIds.push(card.id);
+  sale.untilDay = day + REACH.saleWeeks * DAYS_PER_WEEK;
+}
+
+/**
+ * The sales we hear about (2026-12-06). Without the pyramid, all of them. With it, a house's sale is ours to see when the house is in
+ * our division or the one above (the pyramid's step 3, proposal section 5; was one either side), or we have watched it; the rest play out between the houses (another buys the names, the Word says so).
+ */
+export function salesInView(state) {
+  const r = state.rivals; const sales = r?.sales ?? [];
+  if (!state.pyramid) return sales;
+  const ours = state.pyramid.division ?? 0;
+  return sales.filter((x) => {
+    const t = r.tongs.find((y) => y.id === x.tongId);
+    return (t?.division != null && t.division - ours >= -REACH.paced.below && t.division - ours <= REACH.paced.above) || !!houseReadOf(state, x.tongId);
+  });
 }
 
 /** Who would pay for this runner: a tong that is not in trouble, has room, wants them, fits and can pay twice the price. Highest tier first. */
 function buyerFor(state, r, day, card, seller, price) {
   const calm = (t) => !r.threads.some((x) => x.open && x.tongId === t.id && x.family === 'overreach');
-  return active(r).filter((t) => t.id !== seller.id && calm(t) && wants(r, t, card, day) && Math.abs(cardRating(card) - average(r, t)) <= REACH.shopFit && t.wealth >= 2 * price)
+  return active(r).filter((t) => t.id !== seller.id && calm(t) && wants(r, t, card, day) && tierIndexOf(t) <= topTierFor(r, card, day) && Math.abs(cardRating(card) - average(r, t)) <= REACH.shopFit && t.wealth >= 2 * price)
     .sort((a, b) => tierIndexOf(b) - tierIndexOf(a) || b.wealth - a.wealth || byId(a, b))[0] ?? null;
 }
 
@@ -59,10 +78,12 @@ function buyerFor(state, r, day, card, seller, price) {
  * them, another tong that can pay buys them from the house, and the house keeps the money. A name a broken tong let go for nothing is
  * free: after three weeks the fit rule places it.
  */
-function tidySale(state, r, day, k) {
-  if (!r.sale) return;
+function tidySales(state, r, day, k) {
+  r.sales = (r.sales ?? []).filter((sale) => tidySale(state, r, day, k, sale));
+}
+function tidySale(state, r, day, k, sale) {
   const live = []; const span = REACH.saleWeeks * DAYS_PER_WEEK;
-  for (const id of r.sale.cardIds) {
+  for (const id of sale.cardIds) {
     const c = r.cards.find((x) => x.id === id);
     if (!c) continue;
     if (c.listedDay != null) {
@@ -80,9 +101,10 @@ function tidySale(state, r, day, k) {
     const to = k.placeFor(r, c, day);
     if (to) k.moveCard(r, day, c, to);
   }
-  if (!live.length) { r.sale = null; return; }
-  r.sale.cardIds = live.map((c) => c.id);
-  r.sale.untilDay = Math.max(...live.map((c) => (c.listedDay ?? c.since))) + span;
+  if (!live.length) return false;
+  sale.cardIds = live.map((c) => c.id);
+  sale.untilDay = Math.max(...live.map((c) => (c.listedDay ?? c.since))) + span;
+  return true;
 }
 
 /** The runner a tong in trouble lists: not its head, a stalled name first, else its oldest, then the lowest rated (the best stay). */
@@ -92,7 +114,21 @@ function poorValue(r, t, day) {
 }
 const cheapest = (r, t) => [...rosterOf(r, t).filter((c) => c.id !== t.headId)].sort((a, b) => cardRating(a) - cardRating(b) || byId(a, b))[0] ?? null;
 const listedOf = (r, t) => rosterOf(r, t).filter((c) => c.listedDay != null).length;
-const someoneElseSelling = (r, t) => r.threads.some((x) => x.open && x.family === 'overreach' && x.tongId !== t.id && (x.stage === 'selling' || x.stage === 'broken'));
+const selling = (x) => x.open && x.family === 'overreach' && (x.stage === 'selling' || x.stage === 'broken');
+const someoneElseSelling = (r, t) => r.threads.some((x) => selling(x) && x.tongId !== t.id);
+/** With the pyramid: one house a division sells at a time, and a house that has sold rests a year (2026-12-06). */
+const divisionSelling = (r, t) => r.threads.some((x) => selling(x) && x.tongId !== t.id && r.tongs.find((y) => y.id === x.tongId)?.division === t.division);
+const resting = (t, day) => t.soldDay != null && day - t.soldDay < REACH.paced.restWeeks * DAYS_PER_WEEK;
+
+function startSelling(r, day, t, th, k) {
+  k.beat(r, th, day, 'selling', 'overreach_selling', [t.id]);
+  th.saleWeek = absWeek(day) - REACH.sellEvery; th.broke = 0;
+  t.soldDay = day;
+}
+function listOne(r, day, t, th) {
+  const card = rosterOf(r, t).length - listedOf(r, t) > REACH.keep ? poorValue(r, t, day) : null; // a selling tong still keeps three names
+  if (card) { card.listedDay = day; addToSale(r, day, t.id, card); th.saleWeek = absWeek(day); }
+}
 
 function letGo(r, day, t, card, k) {
   k.release(r, day, card, t.id, 'went_free');
@@ -116,9 +152,9 @@ function crack(r, day, t, th, k) {
 
 /** A house under the table it is known for takes the best free name that fits its level, whatever its habit's taste (a house with too few names is not itself). */
 function refill(r, day, t, k) {
-  if (rosterOf(r, t).length >= (HABITS[t.habit]?.roster[0] ?? 3) || r.threads.some((x) => x.open && x.tongId === t.id && x.family === 'overreach')) return;
+  if (rosterOf(r, t).length >= floorOf(t) || r.threads.some((x) => x.open && x.tongId === t.id && x.family === 'overreach')) return;
   const avg = average(r, t);
-  const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && Math.abs(cardRating(c) - avg) <= REACH.shopFit)
+  const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && !isFresh(c, day) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && Math.abs(cardRating(c) - avg) <= REACH.shopFit)
     .sort((a, b) => cardRating(b) - cardRating(a) || byId(a, b))[0];
   if (free) k.moveCard(r, day, free, t);
 }
@@ -133,10 +169,10 @@ function shop(state, r, day, t, k) {
   const avg = average(r, t);
   const fits = (c) => wants(r, t, c, day) && cardRating(c) >= avg - REACH.shopFit;
   const bestFirst = (a, b) => cardRating(b) - cardRating(a) || byId(a, b);
-  const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && fits(c)).sort(bestFirst)[0];
+  const free = r.cards.filter((c) => !c.tongId && !inSaleList(r, c) && !isFresh(c, day) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day) && fits(c)).sort(bestFirst)[0];
   if (free) { k.moveCard(r, day, free, t); t.shoppedDay = day; return; }
   for (const seller of active(r).filter((s) => tierIndexOf(s) < tierIndexOf(t) && rosterOf(r, s).length > REACH.keep)) {
-    const card = rosterOf(r, seller).filter((c) => c.id !== seller.headId && !inSaleList(r, c) && fits(c)).sort(bestFirst)[0];
+    const card = rosterOf(r, seller).filter((c) => c.id !== seller.headId && !inSaleList(r, c) && tierIndexOf(t) <= topTierFor(r, c, day) && fits(c)).sort(bestFirst)[0];
     if (!card) continue;
     const price = buyoutAmount(seller, dossierOf(state, card).wage, isSelling(r, seller));
     if (t.wealth - price < mark) continue;
@@ -153,7 +189,8 @@ function shop(state, r, day, t, k) {
  */
 export function overreachStep(state, r, day, k) {
   const w = absWeek(day);
-  tidySale(state, r, day, k);
+  tidySales(state, r, day, k);
+  const ready = []; // with the pyramid: houses at the selling mark this Sunday; one of them starts, after the loop
   for (const t of active(r)) {
     let th = k.openThread(r, t.id, 'overreach');
     if (th?.stage === 'broken') { crack(r, day, t, th, k); continue; }
@@ -172,17 +209,25 @@ export function overreachStep(state, r, day, k) {
       if (th.stage === 'selling') k.beat(r, th, day, 'steadied', 'overreach_steadied', [t.id], true); else th.open = false;
       continue;
     }
+    if (th.stage === 'stretched' && t.strain >= REACH.selling && state.pyramid) {
+      if (!resting(t, day)) ready.push([t, th]);
+      continue;
+    }
     if (th.stage === 'stretched' && t.strain >= REACH.selling && !someoneElseSelling(r, t)) {
-      k.beat(r, th, day, 'selling', 'overreach_selling', [t.id]);
-      th.saleWeek = w - REACH.sellEvery; th.broke = 0;
+      startSelling(r, day, t, th, k);
     } else if (th.stage === 'selling') {
       th.broke = t.wealth === 0 ? (th.broke ?? 0) + 1 : 0;
       if (th.broke >= REACH.brokeSundays) { breakHouse(state, r, day, t, th, k); continue; }
     }
-    if (th.stage === 'selling' && w - th.saleWeek >= REACH.sellEvery) {
-      const card = rosterOf(r, t).length - listedOf(r, t) > REACH.keep ? poorValue(r, t, day) : null; // a selling tong still keeps three names
-      if (card) { card.listedDay = day; addToSale(r, day, t.id, card); th.saleWeek = w; }
-    }
+    if (th.stage === 'selling' && w - th.saleWeek >= REACH.sellEvery) listOne(r, day, t, th);
+  }
+  // With the pyramid (2026-12-06): no city-wide queue. Of the houses at the mark, the most strained starts selling this Sunday (one a
+  // Sunday, so the city's sales open on different weeks), if no other house in its division is selling; the rest wait at stretched.
+  ready.sort(([a], [b]) => b.strain - a.strain || byId(a, b));
+  for (let i = 0, started = 0; i < ready.length && started < REACH.paced.startsASunday; i++) {
+    const [t, th] = ready[i];
+    if (divisionSelling(r, t)) continue;
+    startSelling(r, day, t, th, k); listOne(r, day, t, th); started++;
   }
   for (const t of active(r)) refill(r, day, t, k);
   for (const t of active(r)) if (!t.strain) shop(state, r, day, t, k);

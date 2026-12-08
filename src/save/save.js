@@ -22,7 +22,8 @@ import { pickHabit } from '../core/houses.js';
 import { TATTOO_JOBS } from '../core/marks.js';
 import { seedRecord } from '../core/record.js';
 import { seedMilestones } from '../core/milestones.js';
-import { seedFame } from '../core/fame.js';
+import { seedFame, fameOf } from '../core/fame.js';
+import { startDivisionFor } from '../core/pyramid.js';
 import { nameLook, refreshArmoury, stockShelf } from '../core/looks.js';
 import { PIECES } from '../data/hallBuild.js';
 import { money } from '../core/money.js';
@@ -36,7 +37,7 @@ import { specialLook } from '../core/fightmap.js';
 import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
 import { trimInbox } from '../core/inbox.js';
-import { seedRivals, offerGapFor } from '../core/rivals.js';
+import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
 import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
@@ -1287,8 +1288,35 @@ function migrate(state) {
     state.version = 104;
   }
   if (state.version === 104) {
-    state.siltProgress = null; // eligible tongs get the Ferryman's first offer on their next job tick
+    // v105 (2026-12-05): the city pyramid goes live (step 2; docs/RIVAL-TONGS.md, drafts/PROPOSAL-city-pyramid.md).
+    // `state.pyramid` ({ division, standing, half, lift, history, months }) and each tong's `division` arrive. A game made
+    // before it is placed by its rank and fame (core/pyramid.js startDivisionFor: never the Great Houses), the tongs it
+    // knows spread by prestige and the rest of the 72 drawn for their divisions (core/rivals.js joinPyramid). A step-1
+    // save made with the pyramid on (tests and the sim) keeps its own; `months` fills in.
+    if (state.pyramid) state.pyramid.months ??= [];
+    else if (state.rivals) joinPyramid(state, startDivisionFor(state, fameOf));
     state.version = 105;
+  }
+  if (state.version === 105) {
+    // v106 (2026-12-06): the recruit intake (core/intake.js). `rivals.intake` ({ target, carry }) arrives on the first Sunday
+    // (the city's signed names then are its size to keep). A card can carry `debut` (the day it went up) and `origin` (where
+    // they come from); a tong `rookieSeason` (the season it last took a new name). All optional: a card or a tong from before
+    // is an ordinary one, and nothing on the street is new until the next month's names go up.
+    // Nothing to write here: core/intake.js sets `rivals.intake` itself on its first Sunday.
+    state.version = 106;
+  }
+  if (state.version === 106) {
+    // v107: more than one house may sell at once (2026-12-06; core/overreach.js). The one sale `rivals.sale` (or null) becomes a list,
+    // `rivals.sales`, one entry a house; a house's `soldDay` (when it last started selling) is absent until it next sells.
+    const r = state.rivals;
+    if (r) { r.sales = r.sale ? [r.sale] : (r.sales ?? []); delete r.sale; }
+    state.version = 107;
+  }
+  if (state.version === 107) {
+    // v108: the Silt opens through the Ferryman's leads (core/jobs.js postSiltLead). `siltProgress` arrives as null;
+    // a tong already at District rank gets the Ferryman's first offer on its next job tick.
+    state.siltProgress = null;
+    state.version = 108;
   }
   repairCrewsOut(state);
   return state;

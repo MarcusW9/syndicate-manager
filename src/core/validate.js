@@ -1,5 +1,7 @@
 // Content checks. Run at startup in dev so broken data fails loudly.
 
+import { isPlaceKind } from '../data/places.js';
+
 const EXIT_KINDS = new Set(['abort', 'extract']);
 
 export function validateMissions(missions) {
@@ -39,6 +41,10 @@ export function validateMaps(m) {
   for (const [id, s] of Object.entries(stops)) {
     if (id === 'finale') { out.push(`${m.id}/maps/finale: "finale" is the last map's name, not a stop's`); continue; }
     if (!s.district || !s.time || !s.arrive) out.push(`${m.id}/maps/${id}: needs a district, a time and an arrival line`);
+    if (s.place != null && typeof s.place !== 'string') {
+      if (!isPlaceKind(s.place.kind)) out.push(`${m.id}/maps/${id}: unknown place kind ${s.place.kind}`);
+      if (s.place.label != null && (typeof s.place.label !== 'string' || !s.place.label.trim())) out.push(`${m.id}/maps/${id}: place label must be text`);
+    }
     const c = (m.crises ?? []).find((x) => x.id === s.crisis);
     if (!c) out.push(`${m.id}/maps/${id}: no crisis ${s.crisis}`);
     else if (!c.stop) out.push(`${m.id}/maps/${id}: its crisis ${s.crisis} must be marked stop: true`);

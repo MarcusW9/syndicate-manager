@@ -12,6 +12,7 @@
 
 import { BATTLE } from '../data/battle.js';
 import { pickSite, siteHeight } from '../data/sites.js';
+import { runPlace, runSite } from './multimap.js';
 
 const MAP = { x0: 6, y0: 6, x1: 354, y1: 232 }; // where anyone can stand (the road too); y1 is for the usual 240-high map: see mapOf
 // What counts as cover on a site (data/sites.js classes): containers and crates, desks, market
@@ -159,6 +160,19 @@ export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
         if (free(p) && mine(p)) { spots.push({ at: p, cover: 'open' }); taken.push(p); }
       }
     }
+    // A small furnished room may crowd out the fan. Look farther on the same side for spare spots.
+    if (site.furniture && spots.length < n) {
+      const spare = [];
+      for (let x = MAP.x0; x <= MAP.x1; x += APART) for (let y = MAP.y0; y <= MAP.y1; y += APART) {
+        const p = [x, y];
+        if (mine(p) && free(p)) spare.push(p);
+      }
+      spare.sort((a, b) => len(sub(a, anchor)) - len(sub(b, anchor)));
+      for (const p of spare) {
+        if (spots.length >= n) break;
+        if (free(p)) { spots.push({ at: p, cover: 'open' }); taken.push(p); }
+      }
+    }
     return spots;
   }
 
@@ -177,4 +191,10 @@ export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
 export function spotsForJob(district, jobId, templateId, zone, crew, build = null) {
   if (!BATTLE.spotsIn.includes(district)) return null;
   return fightSpots(pickSite(district, jobId, templateId, build), zone, { crew: crew + 2, guards: BATTLE.maxGuards });
+}
+
+export function spotsForRun(am, tpl, zone, crew) {
+  const { district, kind } = runPlace(am, tpl);
+  if (!kind && !BATTLE.spotsIn.includes(district)) return null;
+  return fightSpots(runSite(am, tpl), zone, { crew: crew + 2, guards: BATTLE.maxGuards });
 }

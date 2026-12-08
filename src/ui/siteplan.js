@@ -5,9 +5,11 @@
 
 import { SITES, pickSite, siteHeight } from '../data/sites.js';
 import { portrait } from './art.js';
-import { gridSite, cutCorners } from './route.js';
+import { gridSite } from './route.js';
 import { DRAWN, GROUND, LOOKS, SITE_LIGHT, glowSvg, litSvg, pavingSvg, rectsOf, shadowsSvg, textureSvg } from './siteart.js';
 import { propsSvg } from './siteprops.js';
+import { furnitureLayer } from './furniture.js';
+import { moodSvg } from './sitemood.js';
 import { createStage } from './fightstage.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -79,29 +81,79 @@ export function shapeSvg(s, light = SITE_LIGHT, look = null) {
   return '';
 }
 
-/** The plan's markup for a site. kit: the overwatch kit (its sight is drawn) or null. */
-export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false } = {}) {
+/** About how wide a map label is drawn (styles.css .sp-label: 7.4px display caps, 0.13em spacing). */
+export const labelWidth = (text) => String(text).length * 5.6;
+/** A label's box, [x, y, w, h] (text starts at x, sits on y). */
+export const labelBox = (l) => [l.x, l.y - 6.5, labelWidth(l.text), 8.5];
+
+/**
+ * Map labels moved clear of the numbered stops and the perch, and kept on the map (owner, 2026-12-05:
+ * a label "shouldn't sit on" a stop). Each label tries its own place, then along its line, then down,
+ * then up, and takes the first that touches no stop and no label already placed. Picture only.
+ * marks: [x, y, r] circles to keep clear of.
+ */
+export function placeLabels(labels, marks, H = 240) {
+  const hits = ([x, y, w, h], [cx, cy, r]) => {
+    const dx = Math.max(x - cx, 0, cx - (x + w)); const dy = Math.max(y - cy, 0, cy - (y + h));
+    return dx * dx + dy * dy < (r + 1.5) ** 2;
+  };
+  const over = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  const clampX = (x, text) => Math.max(3, Math.min(W - 3 - labelWidth(text), x));
+  const clampY = (y) => Math.max(8, Math.min(H - 2, y));
+  const placed = [];
+  return labels.map((l) => {
+    const w = labelWidth(l.text);
+    const side = w / 2 + 10;
+    // along its own line first, then down: a room's name sits at its top, so this keeps it in its room
+    const tries = [[0, 0], [side, 0], [0, 10], [-side, 0], [side, 10], [0, 18], [-side, 10], [0, -10], [side, -10], [-side, -10], [0, -18]];
+    let best = null;
+    for (const [dx, dy] of tries) {
+      const c = { ...l, x: clampX(l.x + dx, l.text), y: clampY(l.y + dy) };
+      const b = labelBox(c);
+      if (marks.some((m) => hits(b, m)) || placed.some((p) => over(b, p))) continue;
+      best = c; break;
+    }
+    best ??= { ...l, x: clampX(l.x, l.text), y: clampY(l.y) };
+    placed.push(labelBox(best));
+    return best;
+  });
+}
+
+/**
+ * The plan's markup for a site. kit: the overwatch kit (its sight is drawn) or null. mood: 'plain',
+ * 'night' or 'rain' (ui/sitemood.js; the watch picks it from the place's key), with district for its
+ * palette. A site's `furniture` ([{ id, x, y, w, h }], ui/furniture.js) is drawn over its shapes,
+ * under the props and the route.
+ */
+export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false, mood = 'plain', district = null } = {}) {
   const site = gridSite(given); // the route across and up/down, corners cut (ui/route.js, 2026-11-07)
   const H = siteHeight(site);
+  const shapes = site.shapes.filter((x) => !x.hidden);
   const P = site.points;
-  const nodes = [site.paths.in.at(-1), site.paths.inside.at(-1)];
+  // The route as its stops, numbered in order (owner, 2026-12-05, look B of docs/mockups/2026-12-05-route-stops/):
+  // the van, the way in, the middle, the target in red. No line between them; the crew still walk it.
+  const stops = [P.van, site.paths.in.at(-1), site.paths.inside.at(-1), P.target];
   const light = site.light ?? SITE_LIGHT;
-  const route = cutCorners([...site.paths.in, ...site.paths.inside.slice(1), ...site.paths.target.slice(1)]);
   const sight = !kit ? '' : `<polygon class="sp-sight ${kit === 'drone' ? 'sp-sight--drone' : ''}" points="${pts(site.sight[kit === 'drone' ? 'drone' : 'rifle'])}"/>`;
-  return `<svg class="siteplan" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
+  const lit = mood === 'night' || mood === 'rain' ? ` siteplan--${mood}` : '';
+  return `<svg class="siteplan${lit}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
     <rect width="${W}" height="${H}" fill="#0b0d11"/>
     ${pavingSvg(site, H)}
-    ${site.shapes.filter((x) => GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
+    ${shapes.filter((x) => GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
     ${textureSvg(site)}
     ${glowSvg(site)}
-    ${shadowsSvg(site.shapes)}
-    ${site.shapes.filter((x) => !GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
+    ${shadowsSvg(shapes)}
+    ${shapes.filter((x) => !GROUND.has(x.cls)).map((x) => shapeSvg(x, light, site.look)).join('')}
+    ${furnitureLayer(site.furniture ?? [])}
     ${propsSvg(site)}
     ${sight}
-    ${clean ? '' : `<path class="sp-route-case" d="${route}"/><path class="sp-route" d="${route}"/>
-    ${nodes.map(([x, y]) => `<circle class="sp-node" cx="${x}" cy="${y}" r="3"/>`).join('')}
-    <circle class="sp-node sp-node--target" cx="${P.target[0]}" cy="${P.target[1]}" r="4"/><circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}
-    ${site.labels.map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
+    ${moodSvg(site, mood, district, H)}
+    ${clean ? '' : `<g class="sp-stops">${stops.map(([x, y], i) => {
+      const last = i === stops.length - 1;
+      return `<g class="sp-stop${last ? ' sp-stop--target' : ''}"><circle cx="${x}" cy="${y}" r="${last ? 6.5 : 5.5}"/><text x="${x}" y="${y + 2.3}">${i + 1}</text></g>`;
+    }).join('')}</g>
+    <circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}
+    ${placeLabels(site.labels, clean ? [] : [...stops.map(([x, y], i) => [x, y, i === stops.length - 1 ? 6.5 : 5.5]), [P.perch[0], P.perch[1], 4]], H).map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
     <circle class="sp-alarm" cx="0" cy="0" r="6"/>
     <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath></defs>
     <g class="sp-fx"></g><g class="sp-cmd"></g><g class="sp-tokens"></g>

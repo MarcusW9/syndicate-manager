@@ -406,6 +406,7 @@ test('a report whose job rolled a getaway opens, and its full log shows the geta
 // Step 5: Today showed one line for the crews out, the full cards on City › Map. Since 2026-12-05 (owner: the crews-out
 // items agreed 2026-11-26, decision log) Today shows a row per crew, the same rows as City's Out now, the call a link on
 // its row, and the map one tap away. The call can be taken from Today's row, City's, and the call-in message on Today.
+// Since 2026-12-06 the rows sit in the feed's Out now slide (owner: the panel pushed Updates down), which a call opens on.
 import { addOffer, templateById } from '../src/core/jobs.js';
 import { sendOff } from '../src/core/autorun.js';
 import { advanceDay } from '../src/core/time.js';
@@ -425,7 +426,7 @@ test('Today has a row per crew out, the call a link on its row, and the map one 
   app.click('nav', 'inbox');
   const today = app.html();
   assert.equal((today.match(/class="outrow is-job/g) ?? []).length, 1, 'one row for the one crew out');
-  assert.match(today, /OUT NOW \/\/ <\/span>1 out · 1 calling|Out now \/\/ <\/span>1 out · 1 calling/);
+  assert.match(today, /dfeed__title is-on">Out now · 1 out · 1 calling/, 'in the feed, which opens on it while a crew calls');
   assert.match(today, /class="outrow__act is-call" data-action="take-call"/, 'the call is a link on the row');
   assert.doesNotMatch(today, /class="outnow[ "]/, 'no summary line for the crews (posts keep theirs)');
   assert.match(today, /data-action="goto" data-id="city:map"/, 'it links to City › Map');

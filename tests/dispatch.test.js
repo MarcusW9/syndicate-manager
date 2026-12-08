@@ -99,7 +99,7 @@ test('the feed shows the crews out on the map; a dot holds a slide; the map is a
   app.click('nav', 'inbox');
   let html = app.html();
   assert.match(html, /aria-label="The feed"/);
-  assert.match(html, /Crews out now/, 'the crews-out slide');
+  assert.match(html, /Out now · /, 'the crews-out slide (Out now since 2026-12-06)');
   assert.match(html, /class="citymap citymap--feed/, "City's own map drawing");
   assert.doesNotMatch(html.slice(html.indexOf('class="citymap citymap--feed'), html.indexOf('</svg>', html.indexOf('class="citymap citymap--feed'))), /data-action=/, 'no taps inside the feed map');
   const slides = Number(html.match(/data-slides="(\d+)"/)[1]);

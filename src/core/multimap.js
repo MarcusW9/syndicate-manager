@@ -1,6 +1,6 @@
 // A multi-map job (the pilot, owner 2026-11-22: Kidnap Rescue; renamed from "trail" 2026-11-23). Pure logic.
 //
-// A template with `maps` plays its stops first: each stop on its own map (its district's site), each a crisis of the
+// A template with `maps` plays its stops first: each stop on its own map (generated or its district's site), each a crisis of the
 // job's (marked stop: true, so the finale's draw never takes it). Which stop comes next is the job's to say:
 // - a fixed route: each stop has one `next`, so the route is always the same (a robbery in three places, drops);
 // - a branching route: a stop lists several `next` and one is picked (a hash, below);
@@ -13,6 +13,7 @@
 // Randomness: the next stop is a hash of the save, the job and the stop (hashRng), so no other roll moves.
 
 import { hashRng } from './rng.js';
+import { pickSite } from '../data/sites.js';
 
 export const MULTI_MAP = {
   skipMargin: 8, // a crisis won by this much or more takes the stop's shortcut (stop.skip), if it has one
@@ -31,7 +32,10 @@ export const mapsOf = (tpl, am) => tpl?.maps ?? am?.route ?? null;
 
 export const stopOf = (tpl, id, am) => {
   const maps = mapsOf(tpl, am);
-  return id === 'finale' ? { ...maps.finale, district: tpl.district, id } : { ...maps.stops[id], id };
+  if (id === 'finale') return { ...maps.finale, district: tpl.district, id };
+  const stop = maps.stops[id];
+  const place = typeof stop?.place === 'object' ? stop.place?.label : stop?.place;
+  return { ...stop, place, id };
 };
 
 /** The map a run is on now: a stop's district (and its own site key), else the job's. */
@@ -39,7 +43,15 @@ export function runPlace(am, tpl) {
   const at = am?.maps?.at;
   const maps = mapsOf(tpl, am);
   if (!maps || !at || at === 'finale') return { district: tpl?.district, key: am?.jobId };
-  return { district: maps.stops[at]?.district ?? tpl.district, key: `${am.jobId}:${at}` };
+  const stop = maps.stops[at];
+  const kind = stop?.place?.kind;
+  return { district: stop?.district ?? tpl.district, key: `${am.jobId}:${at}`, ...(kind && { kind }) };
+}
+
+/** The same stop geometry serves the watch and both fight engines. */
+export function runSite(am, tpl) {
+  const { district, key, kind } = runPlace(am, tpl);
+  return pickSite(district, key, am.templateId, am.build, kind);
 }
 
 /**

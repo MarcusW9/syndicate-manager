@@ -18,9 +18,9 @@ const days = (state, n) => { let s = state; for (let i = 0; i < n; i++) s = adva
 
 beforeEach(() => store.clear());
 
-test('a v104 tong already at District rank is invited to the Silt on its next day', async () => {
+test('a v107 tong already at District rank is invited to the Silt on its next day', async () => {
   const old = createNewGame({ seed: 1 });
-  old.version = 104;
+  old.version = 107;
   old.rank = 'district';
   delete old.siltProgress;
   const loaded = await S.importSave(asFile(old));
