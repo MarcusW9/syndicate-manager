@@ -16,7 +16,7 @@ import { hash01 } from '../core/rng.js';
 import { FIGHT } from '../data/fights.js';
 import { lineText } from '../core/fighttext.js';
 import { isClutch } from '../core/director.js';
-import { portrait } from './art.js';
+import { foeFace } from './fightsides.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
 
 /** How long a step takes at each pace (Watch is 1). Resolve cuts to the end of the round. */
@@ -26,7 +26,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, ping: 450, flank: 450, settle: 600 };
+const MS = { counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -167,7 +167,8 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const counter = !sp && !!l.counter;
       const blow = !sp && !counter && l.close ? units[l.actor]?.blow ?? null : null; // a close weapon's own blow (the nunchaku: spin and flurry)
       const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : blow ? MS.flurry : MS.fire;
-      push({ do: 'fire', from, to, ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
+      const shocks = (lines[i + 1]?.rule ?? lines[i + 1]?.kind) === 'shock' && lines[i + 1]?.guard === l.guard; // Short Circuit: the round that shocks flies blue
+      push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
       adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1);
       if (sp) sp.from = to;
     } else if (rule === 'overwatch' && l.guard != null && l.kit === 'deck') {
@@ -219,6 +220,11 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const len = (fell ? MS.tickOut : MS.tick) * slow;
       push({ do: 'tick', to: enemyId(l.guard), fell, burn: l.key === 'burnTick' || l.key === 'burnOut', left: fell ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(len) });
       adv(len);
+    } else if (rule === 'shock' && l.guard != null && units[enemyId(l.guard)]) {
+      // Short Circuit (owner's pick, 2026-12-06: the Ability Lab's Crackle and flicker): the shock after the hit that carried it.
+      const fell = l.key === 'shockOut';
+      push({ do: 'shock', to: enemyId(l.guard), fell, left: fell ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(MS.shock) });
+      adv(MS.shock);
     } else if (rule === 'van' && ['vanIn', 'vanHeld', 'vanCantWait', 'inVan', 'carriedInVan'].includes(l.key)) {
       // The van's clock ring (owner, 2026-11-20): it opens when the van pulls in, holds, says who is left, and counts who boards.
       const mode = { vanIn: 'in', vanHeld: 'held', vanCantWait: 'cant' }[l.key] ?? 'board';
@@ -467,11 +473,15 @@ export function createStage(svg, deps) {
   function foeToken(id, u, seed) {
     const look = (preview()?.knots ? (preview().knots.includes(u.kind) ? { bodies: [4, 6], rotor: u.kind === 'drone' } : null) : ENEMY_LOOKS[u.kind]);
     if (look?.bodies) return knotToken(id, u, seed, look);
+    const heavy = u.kind === 'gunDrone';
+    const r = heavy ? 8 : 6.5;
+    const clip = heavy ? 'url(#sp-heavy-face-clip)' : 'url(#sp-face-clip)';
     const g = node('g', { class: `sp-token fs-foe${u.kind ? ` fs-foe--${u.kind}` : ''}`, 'data-unit': id });
-    g.append(node('circle', { r: 6.5, class: 'fs-foe__bg' }));
-    const face = node('g', { class: 'sp-face', 'clip-path': 'url(#sp-face-clip)' });
-    face.innerHTML = portrait({ id: `foe-${seed}-${u.n}`, name: `${u.kind ?? 'foe'} ${u.n}`, age: 26 + ((seed + u.n * 7) % 20) }, { size: 13 }).replace('<svg ', '<svg x="-6.5" y="-6.5" ');
-    g.append(face, node('rect', { x: -7, y: -7, width: 14, height: 14, class: 'fs-foe__tint', 'clip-path': 'url(#sp-face-clip)' }), node('circle', { r: 6.5, class: 'sp-face__ring fs-foe__ring' }), node('text', { x: 6.5, y: 7, class: 'fs-foe__n' }, String(u.n)));
+    if (heavy) g.setAttribute('data-pip-y', '12');
+    g.append(node('circle', { r, class: 'fs-foe__bg' }));
+    const face = node('g', { class: 'sp-face', 'clip-path': clip });
+    face.innerHTML = foeFace(seed, u, r * 2, { map: true }).replace('<svg ', `<svg x="${-r}" y="${-r}" `);
+    g.append(face, node('rect', { x: -r - 0.5, y: -r - 0.5, width: r * 2 + 1, height: r * 2 + 1, class: 'fs-foe__tint', 'clip-path': clip }), node('circle', { r, class: 'sp-face__ring fs-foe__ring' }), node('text', { x: r, y: r + 0.5, class: 'fs-foe__n' }, String(u.n)));
     tokens.append(g);
     foes.set(id, g);
     return g;
@@ -482,7 +492,12 @@ export function createStage(svg, deps) {
     const g = foes.get(id);
     if (!g) return;
     const has = g.querySelector(':scope > .fs-plate');
-    if (n > 0 && !has) g.append(node('path', { class: 'fs-plate', d: 'M-8.6 -3 A9.2 9.2 0 0 1 8.6 -3 M-8.6 3 A9.2 9.2 0 0 0 8.6 3' }));
+    if (n > 0 && !has) {
+      const d = g.classList.contains('fs-foe--gunDrone')
+        ? 'M-10.1 -3 A10.7 10.7 0 0 1 10.1 -3 M-10.1 3 A10.7 10.7 0 0 0 10.1 3'
+        : 'M-8.6 -3 A9.2 9.2 0 0 1 8.6 -3 M-8.6 3 A9.2 9.2 0 0 0 8.6 3';
+      g.append(node('path', { class: 'fs-plate', d }));
+    }
     else if (!(n > 0) && has && !has.classList.contains('is-cracking')) has.remove();
   }
   // The vector (slice 3-ii-a): an infected enemy wears a pulsing green ring until it falls. Drawn from the round's snapshot (`infected`) and nothing else.
@@ -542,7 +557,7 @@ export function createStage(svg, deps) {
     let bar = g.querySelector(':scope > .fs-hpbar');
     if (!bar) {
       const y = Number(g.dataset?.pipY ?? g.getAttribute('data-pip-y') ?? 8.5);
-      const w = g.classList.contains('fs-knot') ? BAR_W + 4 : BAR_W;
+      const w = g.classList.contains('fs-knot') ? BAR_W + 4 : g.classList.contains('fs-foe--gunDrone') ? BAR_W + 3 : BAR_W;
       const r = (cls) => node('rect', { class: cls, x: -w / 2, y, width: w, height: BAR_H });
       bar = node('g', { class: 'fs-hpbar' });
       bar.append(r('fs-hpbar__bg'), r('fs-hpbar__ghost'), r('fs-hpbar__fill'));
@@ -637,7 +652,7 @@ export function createStage(svg, deps) {
   function struck(g) { if (!g) return; g.classList.remove('is-struck'); void g.getBoundingClientRect(); g.classList.add('is-struck'); setTimeout(() => g.classList.remove('is-struck'), 420); }
   function tracer(a, b, s) {
     const end = s.hit || s.absorbed || s.cracked ? b : [b[0] + s.wide[0] * 22, b[1] + s.wide[1] * 22];
-    const l = node('line', { class: `fs-tracer ${s.foe ? 'is-foe' : ''} ${s.burst ? 'is-burst' : ''}`, x1: a[0], y1: a[1], x2: end[0], y2: end[1] });
+    const l = node('line', { class: `fs-tracer ${s.foe ? 'is-foe' : ''} ${s.burst ? 'is-burst' : ''} ${s.shock ? 'is-shock' : ''}`, x1: a[0], y1: a[1], x2: end[0], y2: end[1] });
     fx.append(l);
     flash(a, 'fs-muzzle');
     setTimeout(() => l.remove(), Math.max(120, s.dur + 140));
@@ -1068,6 +1083,26 @@ export function createStage(svg, deps) {
           else put(sp, tj, 0);
         }
         setTimeout(land, dur * 0.7);
+        break;
+      }
+      case 'shock': {
+        // Short Circuit (owner's pick, 2026-12-06; docs/mockups/ability-lab/abilities/shortcircuit.js "Crackle and flicker"): small arcs crawl
+        // over the machine and it flickers, then the shock's own number floats in electric blue under the hit's. About 0.4 s.
+        const b = pos(s.to);
+        if (!b) break;
+        const apply = () => {
+          if (s.left != null || s.max) tickLoss(s.to, s.left ?? 0, s.leftExact ? null : s.max);
+          if (s.fell) { knockout(b); setStance(s.to, 'down'); drawn[s.to] = { ...drawn[s.to], stance: 'down' }; body(b, s.to); statuses(s.to, []); float(b, word('stage.out'), 'is-down is-ko'); }
+        };
+        if (deps.reduced() || s.dur <= 0) { apply(); break; }
+        const arc = (k) => { // a jagged arc a third of the way round the token, the same every replay
+          const a0 = (k / 4) * Math.PI * 2 + 0.6; const pts = [];
+          for (let j = 0; j <= 5; j++) { const a = a0 + 1.4 * (j / 5); const rr = 11 + (j === 0 || j === 5 ? 0 : (j + k) % 2 ? 2.5 : -2.5); pts.push(`${(b[0] + Math.cos(a) * rr).toFixed(1)},${(b[1] + Math.sin(a) * rr).toFixed(1)}`); }
+          return pts.join(' ');
+        };
+        for (let k = 0; k < 4; k++) setTimeout(() => gone(node('polyline', { class: 'fs-arc', points: arc(k) }), 260), k * 50);
+        const h = host(s.to); h?.classList.add('fs-flicker'); setTimeout(() => h?.classList.remove('fs-flicker'), s.dur * 0.8);
+        setTimeout(() => { apply(); flash(b, 'sp-flash--zap'); if (!s.fell) float(b, `\u26a1 \u2212${s.amount}`, 'is-shock is-num'); }, s.dur * 0.55);
         break;
       }
       case 'tick': {

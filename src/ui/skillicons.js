@@ -12,11 +12,12 @@
 export const SKILL_COLOURS = {
   move: '#3de8d8', spec: '#f0bd3f',
   infected: '#8dff6a', burning: '#ff8a3d', marked: '#ff4d5e', exposed: '#ffd84d', shaken: '#b48cff',
+  shock: '#7fd8ff', // Short Circuit (2026-12-06): the stage's shock blue
 };
 
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
-  ricochet: 'move', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken',
+  ricochet: 'move', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock',
   marksman: 'spec', droneJockey: 'spec',
 };
 
@@ -45,6 +46,8 @@ function artD(id) {
       <path d="M24 5c1.500 7 10 10 10 20a10 10 0 0 1-4.500 8.300C33 24 28 14 24 5z" fill="${rim}" opacity=".5"/>
       <path d="M24 24c4 3 4.500 8 0 11.500-4.500-3.500-4-8.500 0-11.500z" fill="#ffe07a"/>
       <rect x="18" y="39" width="12" height="5" rx="1.200" fill="${M}"/><path d="M20 39v-2.500h8V39z" fill="#d6a050"/>`,
+    shortcircuit: `<path d="M27 4 12 27h10l-4 17 18-25H26z" fill="${C}"/><path d="M27 4 22 21h-4z" fill="${rim}" opacity=".6"/>
+      <path d="M8 14l5 3M40 30l-5-2M38 12l-4 4" stroke="${rim}" stroke-width="2.200" stroke-linecap="round"/>`,
     spotter: `<path d="M5 24c4.500-8 11-12 19-12s14.500 4 19 12c-4.500 8-11 12-19 12S9.500 32 5 24z" fill="${M}"/>
       <circle cx="24" cy="24" r="9" fill="${C}"/><circle cx="24" cy="24" r="4.200" fill="${INK}"/><circle cx="27" cy="21" r="1.600" fill="${rim}"/>
       <path d="M24 3v6M24 39v6M3 24h4M41 24h4" stroke="${rim}" stroke-width="2.400" stroke-linecap="round"/>`,

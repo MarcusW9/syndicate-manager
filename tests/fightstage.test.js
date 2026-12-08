@@ -203,8 +203,10 @@ test('a forced special move, in each of its three looks: the rules\' targets in 
   }
 });
 
-test('swarm knots are data, 4 to 6 bodies, only for a kind the owner chose (the planned swarm drone), and today\'s kinds stay one token each', () => {
-  for (const kind of Object.keys(ENEMIES)) assert.ok(!ENEMY_LOOKS[kind], `${kind} is one token per enemy (owner, 2026-11-14)`);
+test('swarm knots are data, 4 to 6 bodies, only for the kind the owner chose (the swarm drone), and every other kind stays one token each', () => {
+  // Owner, 2026-11-14: knots for one enemy only, a swarm of drones. In the rules since 2026-12-06 (drone variety).
+  for (const kind of Object.keys(ENEMIES)) if (kind !== 'swarmDrone') assert.ok(!ENEMY_LOOKS[kind], `${kind} is one token per enemy (owner, 2026-11-14)`);
+  assert.deepEqual(Object.keys(ENEMY_LOOKS), ['swarmDrone'], 'the swarm drone is the only knot');
   for (const [kind, look] of Object.entries(ENEMY_LOOKS)) {
     assert.ok(ENEMIES[kind] || look.planned, `${kind} is an enemy kind, or marked as planned`);
     assert.ok(look.bodies[0] >= 4 && look.bodies[1] <= 6 && look.bodies[0] <= look.bodies[1], `${kind}: 4 to 6 bodies`);

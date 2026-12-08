@@ -186,6 +186,17 @@ const shuffle = (a, rng) => { for (let i = a.length - 1; i > 0; i--) { const j =
 
 /** Who the clocks send: the job's force's grunt when it has an opposition, else the district's first kind. */
 const reinforceKind = (b) => OPPOSITION[b.opposition]?.grunt ?? SITE_ENEMIES[b.site]?.[0] ?? 'hired';
+/**
+ * The kinds a fight can bring, for the plan's "likely enemies" (2026-12-06): who it opens with (the district's kinds, or the force's
+ * leader and grunts) and who its waves send, as this offer drew them. Read off a built fight; never draws.
+ */
+export function likelyKinds(b) {
+  const site = SITE_ENEMIES[b.site] ?? SITE_ENEMIES.docks;
+  const force = OPPOSITION[b.opposition];
+  const opening = force ? [...(force.leader ? [force.leader] : site), force.grunt] : site;
+  const waves = (b.recipe?.waves ?? []).map((w) => w.kind ?? reinforceKind(b));
+  return [...new Set([...opening, ...waves])];
+}
 
 /** Does this kind break and run when too few of its sort are left? (hired guns and the standard force; `hiredTotal` counts them per group, the name kept for saved fights.) */
 export const breaks = (kind) => ENEMIES[kind]?.fleeBelow != null;
@@ -231,6 +242,17 @@ export function resolveWaves(waves, job = null, waveKey = null) {
     return out;
   }).sort((a, b) => a.round - b.round);
 }
+/**
+ * A job's force as one offer meets it (drone variety, 2026-12-06): `opposition` is a force id, null, or a list of ids (data/fights.js
+ * OPPOSITION) of which each offer draws one, once, from a hash of the job and `waveKey` (the offer's id), like a wave's kind; so the
+ * planning read and the run meet the same force and no other roll moves. waveKey 'most' and 'least' (the sims) take the list's first.
+ */
+export function resolveOpposition(opposition, job = null, waveKey = null) {
+  if (!Array.isArray(opposition)) return opposition ?? null;
+  if (!opposition.length) return null;
+  if (waveKey === 'most' || waveKey === 'least') return opposition[0];
+  return opposition[Math.floor(hashRng('opposition', job ?? '', waveKey ?? '')() * opposition.length)];
+}
 /** Whether a recipe varies from offer to offer (any range or kind list). */
 export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count) || Array.isArray(w.round) || Array.isArray(w.kind));
 
@@ -242,8 +264,9 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
   const def = FIGHTS[type];
+  const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
     engine: 2, type, stage: 0, round: 0, diff, closed: !!closed, // closed: the fight is in a closed zone (a rifle's close range, 2026-12-02)
     // ride: what the crew boards on a holdExtract, as a word (a job's `pickup`, e.g. Last Tether's launch); null reads as the van (core/fighttext.js).
@@ -288,8 +311,9 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition 
   b.toughness = TOUGHNESS_BY_THREAT[clamp(Math.round(threat), 1, 5)];
   const force = OPPOSITION[opposition];
   if (force) {
-    // The leader is the district's own kind; everyone else is the force's grunt, and there are more of them.
-    newEnemy(b, kinds[Math.floor(rng() * kinds.length)], rng);
+    // The leader is the district's own kind (or the force's own leader, a drone force's gun platform); everyone else is the force's grunt.
+    const leader = kinds[Math.floor(rng() * kinds.length)]; // drawn either way, so the force's grunts draw as before
+    newEnemy(b, force.leader ?? leader, rng);
     for (let i = 1; i < count + force.extra; i++) newEnemy(b, force.grunt, rng);
   } else for (let i = 0; i < count; i++) newEnemy(b, kinds[Math.floor(rng() * kinds.length)], rng);
   // The way out (2026-11-17): when the hack is done the alarm brings the opening force's like again, and the fight is won only when they are beaten. A fight saved before this has no `wayOut` and still ends with the hack.
@@ -506,9 +530,9 @@ function enemyOrder(b, list, priority) {
 // every piece listening for it runs, in a fixed order (the move's, then the payload's). Adding a piece made of these words is data only.
 export const VOCAB = {
   when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
-  if: ['enemiesUp', 'targetHas'],
+  if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Short Circuit, 2026-12-06)
   who: ['target', 'nextInGroup', 'nearest', 'shooter'], // shooter: the enemy whose shot missed
-  what: ['burst', 'apply', 'spread', 'strike'], // strike: one close attack on the who, Agility added to its hit (the Counter)
+  what: ['burst', 'apply', 'spread', 'strike', 'shock'], // strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Short Circuit)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -542,7 +566,8 @@ export const piecesOn = (r, when) => {
 };
 
 /** Does a piece's `if` hold now? (No condition always holds.) */
-export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.targetHas != null && !e?.[cond.targetHas]));
+export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.targetHas != null && !e?.[cond.targetHas])
+  || (cond.targetTag != null && !(ENEMIES[e?.kind]?.foeTags ?? []).includes(cond.targetTag)));
 
 /** A status as it sits on a body, made from the payload that carries it: `infected` takes the payload's `dot` (the first infection stands). */
 const dot = (pay, by, round) => ({ tick: pay.dot.tick, left: pay.dot.rounds, by, round, payload: pay.id });
@@ -1125,12 +1150,23 @@ export function playRound(b, rng) {
     }
   }
 
+  // The shock (Short Circuit, 2026-12-06; docs/BATTLES.md): `hp` off the body, past any plate, said as its own line after the hit's (the stage
+  // draws it as the Ability Lab's Crackle and flicker). It can drop the target: then it is that runner's kill (onKill pieces, the report's tally).
+  const shock = (r, e, hp, from, named, flag) => {
+    e.hp = Math.max(0, e.hp - hp);
+    const meta = { ...named, ...(flag.burst ? { burst: true } : {}), enemy: e.n, success: true, damage: hp, payload: from.id };
+    if (e.hp <= 0) { e.out = true; defeated.push({ by: r.id, enemy: e.n, how: 'shock' }); say('shock', 'shockOut', { who: r.handle, enemy: E(e.n) }, { ...meta, dropped: true, left: 0, max: e.max }); fall(e, r); }
+    else say('shock', 'shockHit', { who: r.handle, enemy: E(e.n) }, { ...meta, left: e.hp, max: e.max });
+  };
+
   // onHit: a runner's hit landed and left the target up. Every status the hit carries (the runner's onHit `apply` pieces) meets the target's
   // tags first: an immune body shrugs it off, said once a body, on any landed hit, plate or not, so a drone's shrug is seen. Then, past the plate
   // only (a hit that only cracks one carries nothing in; owner, 2026-11-17), the status goes on, unless the body has it already.
   // onCrack (part B, 2026-11-19): the same, for an attack that only cracked a plate (no damage): its pieces go on whatever the plate.
   const landed = (r, e, dmg, named, flag, when = 'onHit') => {
     for (const { piece, from } of piecesOn(r, when)) {
+      // A shock (Short Circuit, 2026-12-06): on any landed hit that left the target up, plate or not, HP straight off the body.
+      if (piece.what?.shock) { if (pieceHolds(b, piece.if, e) && !e.out && !e.fled) shock(r, e, piece.what.shock, from, named, flag); continue; }
       const st = piece.what?.apply;
       if (!st || !pieceHolds(b, piece.if, e)) continue;
       if (immuneTo(e.kind, from.id)) { if (!e.shrugged) { e.shrugged = true; say('immune', 'immune', { who: r.handle, enemy: E(e.n), word: from.word }, { ...named, ...flag, enemy: e.n }); } continue; }

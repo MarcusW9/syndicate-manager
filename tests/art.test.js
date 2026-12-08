@@ -5,9 +5,33 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { faceOf, portrait, cultureOf, stateOf, jossIcon } from '../src/ui/art.js';
+import { foeFace } from '../src/ui/fightsides.js';
 
 const crew = () => createNewGame({ seed: 50, startCrew: 'fresh' }).crew;
 const withoutIds = (svg) => svg.replace(/pf\d+/g, 'pf');
+
+test('battle portraits use machine art, with a distinct Hound map silhouette', () => {
+  for (const [kind, art] of [['drone', 'android-portrait'], ['gunDrone', 'gun-drone-portrait']]) {
+    const foe = { kind, n: 1 };
+    const map = foeFace(4, foe, 16, { map: true });
+    const card = foeFace(4, foe, 34);
+    assert.ok(map.includes(art) && card.includes(art));
+    assert.match(map, /width="16" height="16"/);
+    assert.match(card, /width="34" height="34"/);
+    assert.equal(map.replace(/16" height="16/, '34" height="34').replace(/mp\d+/g, 'mp'), card.replace(/mp\d+/g, 'mp'));
+  }
+  const hound = { kind: 'houndDrone', n: 2 };
+  assert.match(foeFace(4, hound, 13, { map: true }), /hound-map-marker/);
+  assert.match(foeFace(4, hound, 34), /hound-head--patrol/);
+  assert.doesNotMatch(foeFace(4, hound, 34), /hound-map-marker/);
+});
+
+test('human enemies and the swarm keep their existing enemy-strip art', () => {
+  for (const kind of ['hired', 'swarmDrone']) {
+    const id = 'foe-4-2';
+    assert.equal(withoutIds(foeFace(4, { kind, n: 2 }, 34)), withoutIds(portrait({ id, name: `${kind} 2`, age: 44 }, { size: 34 })));
+  }
+});
 
 test('Joss uses the lantern for all four badge moods, without the portrait glow', () => {
   const moods = ['neutral', 'happy', 'worried', 'smug'];

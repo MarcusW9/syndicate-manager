@@ -132,6 +132,19 @@ Object.assign(PAYLOADS, {
   },
 });
 
+// Short Circuit (2026-12-06; owner's pick of the bank's first batch, decision log; look: the Ability Lab's Crackle and flicker). The answer
+// to machines the vectors lack: a landed hit on a machine (`synthetic`), even one that only cracks a plate, shocks it for `shock` HP straight
+// off the body, past any plate. Nothing on people. Name, numbers and wording are first values (Claude's; drafts/writing-tasks.md).
+Object.assign(PAYLOADS, {
+  shortcircuit: {
+    id: 'shortcircuit', name: 'Short Circuit', family: 'shock', word: 'Shock', immune: [],
+    pieces: [{ when: 'onHit', if: { targetTag: 'synthetic' }, who: 'target', what: { shock: 10 } }],
+    slot: 'payload', needs: { tech: 10 },
+    desc: 'A hit on a machine shocks it for 10 HP more, straight past its armour, even when the shot only cracks a plate. Does nothing to people.',
+    offer: '{op} could load rounds that short out drones. Useless on people; murder on machines.',
+  },
+});
+
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4). They replaced Joss's offers (slice 3-ii-b, 2026-11-17,
 // `BUILD_OFFER`), keeping its rhythm so the pace holds: a runner levels up when a skill is ready for them (its stat gates met, its
 // place open, and for a specialisation its jobs on overwatch done) and they have `firstAtJobs` jobs with the crew, then `everyJobs`

@@ -8,7 +8,7 @@
 import * as F from './fight.js';
 import { makeRng } from './rng.js';
 import { FIGHT } from '../data/fights.js';
-import { SITE_ENEMIES, ENEMIES } from '../data/fights.js';
+import { ENEMIES } from '../data/fights.js';
 import { MOVES, PAYLOADS } from '../data/builds.js';
 import { immuneTo } from './builds.js';
 import { lineText, kindWord, kindPlural, enemyName, chanceWord, hpWord, nameList } from './fighttext.js';
@@ -214,7 +214,7 @@ export function planView(args, risk = 'steady') {
   const b = F.buildFight({ ...args, risk }, makeRng(0xf1647));
   const tech = b.goal.protect ? b.runners.find((r) => r.id === b.goal.protect) : null;
   const jammers = b.runners.filter((r) => r.jammer).map((r) => ({ handle: r.handle, tech: r.id === b.goal.protect }));
-  const kinds = [...new Set(SITE_ENEMIES[args.site] ?? SITE_ENEMIES.docks)];
+  const kinds = F.likelyKinds(b); // the force and the waves this offer drew, not just the district's (2026-12-06)
   const gaps = [];
   if (!jammers.length) gaps.push(lineText('plan.noJammer'));
   if (!b.runners.some((r) => r.medic)) gaps.push(lineText('plan.noMedic'));

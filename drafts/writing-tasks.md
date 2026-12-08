@@ -59,6 +59,18 @@ experienced. Templates times packs gives variety without writing every combinati
 
 
 
+## Short Circuit (2026-12-06, `src/data/builds.js`, `src/data/fightText.js`)
+
+Claude's placeholders: the name "Short Circuit", its `desc` ("A hit on a machine shocks it for 10 HP more, straight past its armour, even when the shot
+only cracks a plate. Does nothing to people.") and `offer` ("{op} could load rounds that short out drones. Useless on people; murder on machines."),
+and the fight lines `shockHit` and `shockOut` (three variants each; every variant must use the same slots, `{who}` and `{enemy}`).
+
+## Drone names (2026-12-06, `src/data/fightText.js`)
+
+Claude's placeholders for the three new drone kinds, as the fight feed and the plan's likely enemies show them: "gun drone" / "gun drones",
+"hound drone" / "hound drones", "drone swarm" / "drone swarms" (`kind.gunDrone`, `kind.houndDrone`, `kind.swarmDrone` and their `.plural`).
+Rewrite to taste; the feed adds a number ("gun drone 2").
+
 ## Name pools (2026-12-03, `src/data/extras.js`)
 
 A job's extras (an unnamed stallholder, a night clerk) now get a name each run from their district's pool, by the pronoun the text

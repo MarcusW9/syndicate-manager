@@ -63,6 +63,10 @@ Moved to [`docs/UI-SKIN.md`](docs/UI-SKIN.md) (2026-11-13): tokens, type, panels
 - Sizes in the game: 48px (Crew list, leads, level-up cards), 104px (profiles, a lead's page, graduation cards), 32px (memorial wall, job planning picks, on-the-job crew strip).
 - One pose for everyone: straight on, neutral head angle.
 
+### Machine portraits in battle
+
+`src/ui/machineart.js` supplies the security droid, heavy gun drone, and Hound art to the battle map and enemy strip. The Hound uses its Patrol head in the strip and an inset four-legged silhouette on the map. The gun drone's portrait and ring are about a quarter larger than the standard token, with the armor arc and continuous health bar moved outward to match. Human portraits and the swarm's map knot keep their existing art. The [portrait study](docs/mockups/2026-12-06-machine-portraits.html) uses the same SVGs.
+
 ### Lighting recipe (the core of the style)
 Every face is lit by **one city-light colour from the right**, chosen from the person's ID:
 
