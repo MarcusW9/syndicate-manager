@@ -252,6 +252,7 @@ try {
   }
   // The Tong tab (2026-11-09, step 2): Halls, Armoury, and Crew's sub-tabs. Skipped by versions without them.
   if (await click('[data-action="nav"][data-id="tong"]')) {
+    await click('[data-action="tong-tab"][data-id="halls"]'); // the tab is kept, and 04 left it on the Armoury
     await top(); await shot('tong-halls');
     if (await click('[data-action="tong-tab"][data-id="armoury"]')) { await top(); await shot('tong-armoury'); }
     if (await click('[data-action="nav"][data-id="crew"]') && await click('[data-action="crew-tab"][data-id="leads"]')) { await top(); await shot('crew-leads'); }

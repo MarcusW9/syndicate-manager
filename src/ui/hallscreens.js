@@ -15,7 +15,10 @@ import { money } from '../core/money.js';
 import { renderArmoury } from './gear.js';
 import { getPref } from '../save/save.js';
 import { hallMark, raidWhen, threatItem } from './raidcards.js';
-import { esc, cityName, face, statusChip, infoText, subTabs, gearUi } from './shared.js';
+import { DISTRICT_CARDS } from '../data/city.js';
+import { unseenGear } from '../core/gear.js';
+import { backroomWages, canOfferSeat, openSeats } from '../core/backroom.js';
+import { esc, cityName, face, statusChip, infoText, subTabs, gearUi, hallLabel } from './shared.js';
 import { state, backLabel, openInfo, V } from './view.js';
 import { tongNameOf, TONG_NAME_MAX } from '../core/tongname.js';
 import { renderBackOffice } from './backoffice.js';
@@ -29,47 +32,74 @@ export const hallArtOn = () => getPref('hallart');
 /** A build view scoped to the compound (defences, outside) or to one building (its rooms): `scope` 'compound' or a part id. */
 export const newBuildView = (district, scope = 'compound') => ({ district, cell: null, piece: null, rot: 0, picked: null, tab: scope === 'compound' ? 'post' : 'room', scope });
 
-// --- crew --------------------------------------------------------------
-/** The tong's halls (core/halls.js): a row each, opening the hall's own page; and opening another. */
+// --- Tong › Halls ------------------------------------------------------
+// The halls as a ledger (owner's pick C of docs/mockups/2026-12-07-tong/, 2026-12-08): one instrument panel, a row a hall (its
+// landmark, the name and what's built, beds, level, rent, heat), then the districts we could open as rows with their price.
+// On a phone each row stacks and labels its numbers.
+
+/** Ten steps of heat, green, amber from 3, red from 6 (the word is beside it, so it reads without the colour). */
+const heatSteps = (h) => `<span class="tx-steps tx-steps--heat ${h >= 6 ? 'is-hot' : h >= 3 ? 'is-warm' : ''}" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < h ? 'on' : ''}"></i>`).join('')}</span>`;
+/** One cell a bed, lit for each one slept in. */
+const bedBar = (n, max) => `<span class="tx-beds" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+/** What's built in a hall as chips: rooms teal, defences plain, and the raid threat they cut. */
+function builtChips(h, cut) {
+  const n = {};
+  for (const b of h.build ?? []) n[b.piece] = (n[b.piece] ?? 0) + 1;
+  const chips = Object.entries(n).map(([id, k]) => `<span class="tx-chip ${PIECES[id]?.kind === 'room' ? 'tx-chip--teal' : ''}">${k > 1 ? `${k} ` : ''}${esc(PIECES[id]?.name ?? id)}</span>`);
+  if (cut) chips.push(`<span class="tx-chip tx-chip--teal">Raid threat −${cut}</span>`);
+  return chips.length ? chips.join('') : '<span class="tx-chip tx-chip--dim">Nothing built</span>';
+}
+const sideOf = (d) => (DISTRICT_CARDS[d]?.side ?? '').split(',')[0];
+
+/** Tong › Halls: our halls, then the districts we could open one in. */
 function renderHalls() {
   const halls = state.halls ?? [];
   const sites = Object.entries(HALL_SITES).filter(([d, site]) => site.deposit != null && !hallIn(state, d));
+  const lbl = (t) => `<small class="tx-lbl">${t}</small>`;
   return `
-      <h2>Halls</h2>
-      <ul class="halls">
-        ${halls.map((h) => {
-          const who = residents(state, h.district);
-          const raid = openRaids(state).some((r) => r.district === h.district && r.answer !== 'paid');
-          return `
-          <li class="hall hall--row">
-            <button class="hallrow" data-action="hall-page" data-id="${esc(h.district)}" aria-label="The ${esc(cityName(h.district))} hall: ${who.length} of ${bedsOf(h)} beds${raid ? ', a raid is coming' : ''}">
-            ${hallMark(h.district, { raid })}
-            <span class="hall__body">
-            <span class="hall__head"><strong>${esc(cityName(h.district))}</strong>${h.district === HOME_HALL ? ' <span class="hall__home">home</span>' : ''}${h.owned ? ' <span class="hall__home hall__owned">ours</span>' : ''}</span>
-            <span class="small">${who.length}/${bedsOf(h)} beds · level ${h.level} · ${h.owned ? 'no rent' : `${money(h.rent)}/wk`}${heatIn(state, h.district) ? ` · heat ${heatIn(state, h.district)}/10` : ''}</span>
-            <span class="small muted">${esc(hallBuildLine(h, defenceCut(state, h.district)))}</span>
-            </span>
-            <span class="hallrow__go" aria-hidden="true">›</span>
-            </button>
-          </li>`;
-        }).join('')}
-      </ul>
-      ${sites.length ? `
-      <h2>Open a hall</h2>
-      <p class="muted small">A hall in another district: people of ours living there, more rent, more to look after.</p>
-      <ul class="halls">
-        ${sites.map(([d, site]) => {
-          const can = canOpenHall(state, d);
-          return `
-          <li class="hall is-closed has-mark">
-            ${hallMark(d, { dim: true })}
-            <div class="hall__body">
-            <p class="hall__head"><strong>${esc(cityName(d))}</strong> <span class="muted small">${money(site.deposit)} down · ${money(site.rent)}/wk · ${site.beds} beds</span></p>
-            ${can.ok ? `<button class="btn btn--block" data-action="open-hall" data-id="${esc(d)}">Open the hall</button>` : `<p class="muted small">${esc(can.reason)}</p>`}
-            </div>
-          </li>`;
-        }).join('')}
-      </ul>` : ''}`;
+    <section class="jx-panel tx-halls" aria-label="Our halls">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Halls // </span>${halls.length} of ${halls.length + sites.length} districts</h2><span class="jx-ph__r">${residentsTotal()}/${totalBeds()} beds</span></div>
+      <div class="tx-th" aria-hidden="true"><span></span><span>Hall · built</span><span>Beds</span><span>Lv</span><span>Rent</span><span>Heat</span><span></span></div>
+      <ul class="tx-tbl">${halls.map((h) => {
+        const d = h.district;
+        const who = residents(state, d);
+        const heat = heatIn(state, d);
+        const raid = raidOn(state, d);
+        const live = !!raid && raid.answer !== 'paid' && !raid.done;
+        const notes = [hallShut(state, d) ? `<span class="tx-warn">Shut until day ${h.shutUntil}</span>` : '', live ? `<span class="tx-red">Raid ${esc(raidWhen(raid))}</span>` : ''].filter(Boolean);
+        return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
+          ${hallMark(d, { raid: live })}
+          <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span>
+            <span class="tx-sub">${esc(sideOf(d))} · floor ${floorUsed(h)}/${floorOf(h)}${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
+            <span class="tx-chips">${builtChips(h, defenceCut(state, d))}</span></span>
+          <span class="tx-rdline">
+            <span class="tx-rd tx-rd--beds">${lbl('Beds')}<span class="tx-num">${who.length}/${bedsOf(h)}</span>${bedBar(who.length, bedsOf(h))}</span>
+            <span class="tx-rd">${lbl('Lv')}<span class="tx-num">${h.level}</span></span>
+            <span class="tx-rd"><span class="tx-num tx-amber">${h.owned ? 'Ours' : `${esc(money(h.rent))}<small class="tx-unit">/wk</small>`}</span></span>
+            <span class="tx-rd">${lbl('Heat')}${heatSteps(heat)}<span class="tx-mono">${heat}</span></span>
+          </span>
+          <span class="tx-go" aria-hidden="true">›</span>
+        </button></li>`;
+      }).join('')}</ul>
+    </section>
+    ${sites.length ? `<section class="jx-panel tx-open" aria-label="Open a hall">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Open a hall // </span>${sites.length} district${sites.length === 1 ? '' : 's'}</h2></div>
+      <p class="tx-intro">A hall in another district: people of ours living there, more rent, more to look after.</p>
+      <div class="tx-th tx-th--open" aria-hidden="true"><span></span><span>District</span><span>Down</span><span>Rent</span><span>Beds</span><span></span></div>
+      <ul class="tx-tbl">${sites.map(([d, site]) => {
+        const can = canOpenHall(state, d);
+        return `<li class="tx-tr tx-tr--open">
+          ${hallMark(d, { dim: true })}
+          <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}</span><span class="tx-sub">${esc(site.place)}</span></span>
+          <span class="tx-rdline">
+            <span class="tx-rd">${lbl('Down')}<span class="tx-num tx-amber">${money(site.deposit)}</span></span>
+            <span class="tx-rd"><span class="tx-num tx-amber">${money(site.rent)}<small class="tx-unit">/wk</small></span></span>
+            <span class="tx-rd"><span class="tx-num">${site.beds}</span>${lbl('beds')}</span>
+          </span>
+          <span class="tx-act">${can.ok ? `<button class="tx-btn" data-action="open-hall" data-id="${esc(d)}">Open the hall</button>` : `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(can.reason)}</span>`}</span>
+        </li>`;
+      }).join('')}</ul>
+    </section>` : ''}`;
 }
 
 /**
@@ -203,30 +233,72 @@ function postsPanel(d, r) {
   return `<h2>Posts <span class="muted small">if they come by the front gate</span></h2><ul class="postlist">${rows}</ul>`;
 }
 
-const HALL_COUNT_WORDS = ['No halls', 'One hall', 'Two halls', 'Three halls', 'Four halls', 'Five halls'];
-
-/** Tong: what we've built. The rank and where we stand in words, then Halls · Armoury. */
+/**
+ * Tong: what we've built, in the instrument look (2026-12-08; owner's picks in docs/mockups/2026-12-07-tong/: C, the ledger, for
+ * Halls and the Armoury; B, cards, for the Elders' Table). The head is Today's week row with the status line and Rename; the side
+ * column holds the rank as a ladder, the week's costs and Needs you.
+ */
 export function renderTong() {
   const tab = ['halls', 'armoury', 'office'].includes(V.tongTab) ? V.tongTab : 'halls';
   const halls = (state.halls ?? []).length;
   const rank = rankOf(state);
-  const next = TONG_RANKS[TONG_RANKS.findIndex((r) => r.id === rank.id) + 1];
-  const standing = `${HALL_COUNT_WORDS[Math.min(halls, HALL_COUNT_WORDS.length - 1)]}, ${residentsTotal()} of ${totalBeds()} beds filled. ${next ? `Another hall would make us a ${next.name} tong.` : 'We are as high as a tong goes.'}`;
+  const body = tab === 'halls' ? renderHalls()
+    : tab === 'office' ? renderBackOffice(state)
+      : renderArmoury({ ...gearUi, embedded: true, tab: V.armouryTab, stashOpen: V.stashOpen, sellPick: V.sellPick, subTabs, face }, state);
   return `
-    <section class="panel">
-      <div class="opshead"><h1 class="cityhead">Tong</h1>
-        <button class="tierbtn" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="The tong's rank: ${esc(rank.name)}. What's a tong?"><span class="tier">${esc(rank.name)} tong</span></button></div>
-      ${infoText('tong', TONG_EXPLAINER)}
-      ${V.tongNaming !== null ? `<div class="tongname tongname--edit">
+    <div class="jx tx">
+      <div class="jx-head">
+        <h1 class="sr-only">Tong</h1>
+        ${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury'], ['office', NAMES.backOffice]], tab)}
+        <p class="jx-status"><b>${esc(tongNameOf(state))}</b> · ${esc(rank.name)} tong · <b>${halls}</b> hall${halls === 1 ? '' : 's'} · <b>${residentsTotal()}/${totalBeds()}</b> beds</p>
+        ${V.tongNaming !== null ? '' : '<button class="tx-rename" data-action="tong-rename" aria-label="Rename the tong"><span class="tx-rename__w">Rename </span>✎</button>'}
+      </div>
+      ${V.tongNaming !== null ? `<div class="tongname tongname--edit tx-naming">
         <input id="tongname" class="tongname__input" type="text" maxlength="${TONG_NAME_MAX}" autocomplete="off" aria-label="Your tong's name" value="${esc(V.tongNaming)}">
         <button class="btn btn--primary" data-action="tong-name-save">Save</button>
         <button class="btn" data-action="tong-name-cancel">Cancel</button>
-      </div>` : `<p class="tongname__shown"><strong>${esc(tongNameOf(state))}</strong>
-        <button class="iconbtn" data-action="tong-rename" aria-label="Rename the tong" title="Rename">✎</button></p>`}
-      <p class="small tongstanding">${esc(standing)}</p>
-      ${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury'], ['office', NAMES.backOffice]], tab)}
-      ${tab === 'halls' ? renderHalls() : tab === 'office' ? renderBackOffice(state) : renderArmoury({ ...gearUi, embedded: true, tab: V.armouryTab, stashOpen: V.stashOpen, sellPick: V.sellPick, subTabs, face }, state)}
-    </section>`;
+      </div>` : ''}
+      <div class="jx-cols tx-cols">
+        <div class="tx-main">${body}</div>
+        ${tongSide(rank)}
+      </div>
+    </div>`;
+}
+
+/** Tong's side column: the rank as a ladder and what the next rung needs, the week's costs and beds, and Needs you. */
+function tongSide(rank) {
+  const halls = state.halls ?? [];
+  const ri = TONG_RANKS.findIndex((r) => r.id === rank.id);
+  const next = TONG_RANKS[ri + 1];
+  const beds = totalBeds(); const living = residentsTotal();
+  const rent = halls.reduce((n, h) => n + (h.owned ? 0 : h.rent), 0);
+  const elders = backroomWages(state);
+  const unseen = unseenGear(state).length;
+  const ready = state.crew.filter((op) => canOfferSeat(state, op).ok);
+  const seats = openSeats(state).length;
+  const raids = openRaids(state).filter((r) => r.answer !== 'paid' && hallIn(state, r.district));
+  const needs = [
+    ...raids.map((r) => [hallMark(r.district, { raid: true }), `A raid on ${hallLabel(r.district)}`, raidWhen(r), 'hall-page', r.district, 'Raid', 'is-red']),
+    unseen ? [`<span class="tx-ic" aria-hidden="true">${unseen}</span>`, 'New in the stash', `${unseen} piece${unseen === 1 ? '' : 's'} nobody has looked at`, 'tong-tab', 'armoury', 'Armoury', ''] : null,
+    ready.length && seats ? [face(ready[0], 'sm'), `${ready[0].handle} could take a seat`, `${seats} seat${seats === 1 ? '' : 's'} empty at the table`, 'tong-tab', 'office', 'Table', ''] : null,
+    ...halls.filter((h) => freeBeds(state, h.district) > 0).map((h) => [hallMark(h.district), `A bed free in ${cityName(h.district)}`, `${residents(state, h.district).length} of ${bedsOf(h)} filled`, 'hall-page', h.district, 'Hall', '']),
+  ].filter(Boolean);
+  return `<aside class="jx-side tx-side">
+      <section class="jx-panel" aria-label="The tong's rank">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>${esc(tongNameOf(state))}</p>
+          <span class="jx-ph__r">${esc(rank.name)} <button class="infobtn ${openInfo.has('tong') ? 'is-on' : ''}" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="What's a tong?">i</button></span></div>
+        ${infoText('tong', TONG_EXPLAINER)}
+        <ol class="tx-ladder">${TONG_RANKS.map((r, i) => `<li class="${i === ri ? 'is-ours' : i < ri ? 'is-done' : ''}"><span aria-hidden="true">${i <= ri ? '■' : '□'}</span> ${esc(r.name)}<small>${i === ri ? 'we are here' : `${i + 1} hall${i ? 's' : ''}`}</small></li>`).reverse().join('')}</ol>
+        <p class="tx-next">${next ? `Another hall would make us a <b>${esc(next.name)}</b> tong.` : 'We are as high as a tong goes.'}</p>
+      </section>
+      <section class="jx-panel" aria-label="What the tong costs a week">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Week // </span>what the tong costs</p></div>
+        <div class="tx-nums"><span><small class="tx-lbl">Rent / wk</small><b class="tx-amber">${esc(money(rent))}</b></span><span><small class="tx-lbl">${esc(NAMES.backOffice.replace(/^The /, '').replace(/' Table$/, ''))} / wk</small><b class="tx-amber">${esc(money(elders))}</b></span><span><small class="tx-lbl">In hand</small><b>${esc(money(state.cash))}</b></span></div>
+        <div class="tx-bedbar"><span class="tx-bedbar__g" aria-hidden="true">${Array.from({ length: beds }, (_, i) => `<i class="${i < living ? 'on' : ''}"></i>`).join('')}</span><p>${living} of ${beds} beds filled across ${halls.length} hall${halls.length === 1 ? '' : 's'}</p></div>
+      </section>
+      ${needs.length ? `<section class="tx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span></h2>
+        <ul class="dsp-rows">${needs.map(([pic, t, sub, action, id, tag, cls]) => `<li><button class="dsp-row" data-action="${action}" data-id="${esc(id)}">${pic}<span class="dsp-row__text"><span class="dsp-row__title">${esc(t)}</span><span class="dsp-row__sub">${esc(sub)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
+    </aside>`;
 }
 const totalBeds = () => (state.halls ?? []).reduce((n, h) => n + bedsOf(h), 0);
 const residentsTotal = () => (state.halls ?? []).reduce((n, h) => n + residents(state, h.district).length, 0);
