@@ -68,7 +68,7 @@ function renderHalls() {
         const live = !!raid && raid.answer !== 'paid' && !raid.done;
         const notes = [hallShut(state, d) ? `<span class="tx-warn">Shut until day ${h.shutUntil}</span>` : '', live ? `<span class="tx-red">Raid ${esc(raidWhen(raid))}</span>` : ''].filter(Boolean);
         return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
-          ${hallMark(d, { raid: live })}
+          ${hallMark(h.district, { raid: live })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span>
             <span class="tx-sub">${esc(sideOf(d))} · floor ${floorUsed(h)}/${floorOf(h)}${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
             <span class="tx-chips">${builtChips(h, defenceCut(state, d))}</span></span>
