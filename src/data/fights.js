@@ -195,6 +195,7 @@ export const FIGHT_JOBS = {
   // 2026-11-23 (/add-job): inquiries and inspections, technical or records work, so they hold the hack. No recipes.
   salt_in_the_seals: 'holdHack', signed_for_the_shift: 'holdHack', the_demonstration_passed: 'holdHack', the_last_call_out: 'holdHack',
   short_count: 'holdHack', total_loss: 'holdYard',
+  the_second_fitting: 'holdYard', one_stop_short: 'holdExtract', keep_one_copy: 'holdHack',
   // The threat-4 drafts of 2026-12-04 (/add-job, docs/sims/top-tier-jobs-2026-12-04.md).
   off_the_pace: 'holdYard', before_the_fault: 'holdExtract', impounded: 'holdExtract', below_the_waterline: 'holdHack',
   // The six jobs rewritten from the Seventy-One Floors prep that never shipped (2026-11-25): carrying or collecting holds and extracts; the plant-room repair and the rota hold the hack.

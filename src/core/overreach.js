@@ -54,7 +54,7 @@ export function addToSale(r, day, tongId, card) {
 
 /**
  * The sales we hear about (2026-12-06). Without the pyramid, all of them. With it, a house's sale is ours to see when the house is in
- * our division or one either side, or we have watched it; the rest play out between the houses (another buys the names, the Word says so).
+ * our division or the one above (the pyramid's step 3, proposal section 5; was one either side), or we have watched it; the rest play out between the houses (another buys the names, the Word says so).
  */
 export function salesInView(state) {
   const r = state.rivals; const sales = r?.sales ?? [];
@@ -62,7 +62,7 @@ export function salesInView(state) {
   const ours = state.pyramid.division ?? 0;
   return sales.filter((x) => {
     const t = r.tongs.find((y) => y.id === x.tongId);
-    return (t?.division != null && Math.abs(t.division - ours) <= REACH.paced.nearby) || !!houseReadOf(state, x.tongId);
+    return (t?.division != null && t.division - ours >= -REACH.paced.below && t.division - ours <= REACH.paced.above) || !!houseReadOf(state, x.tongId);
   });
 }
 

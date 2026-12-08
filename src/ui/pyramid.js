@@ -3,7 +3,7 @@
 // in its division's colour), and one division's table beside it. Reads core/pyramid.js pyramidView only; words from
 // data/pyramid.js PYRAMID_TEXT. Tap a division to open its table; tap a tong to open its page.
 import { pyramidView, ordinal } from '../core/pyramid.js';
-import { DIVISION_COLOUR, DIVISION_INK, NUMERAL, ROMAN, PYRAMID_TEXT as T } from '../data/pyramid.js';
+import { DIVISION_COLOUR, DIVISION_INK, NUMERAL, ROMAN, PYRAMID_TEXT as T, STAKES } from '../data/pyramid.js';
 import { seal } from './seal.js';
 import { tongNameOf } from '../core/tongname.js';
 
@@ -106,10 +106,11 @@ function tableBlock(state, v) {
   const foot = isOurs
     ? fill(T.footOurs, { place: ordinal(o.place), gap: o.top ? T.gapTop : o.gap > 0 ? fill(T.gapBehind, { n: o.gap }) : T.gapOn, weeks: T.weeks(v.settleWeeks).replace(/^./, (c) => c.toUpperCase()) })
     : fill(T.footOther, { name: bare(t.name), level: t.level, n: Math.abs(t.below), divs: Math.abs(t.below) === 1 ? 'division' : 'divisions', dir: t.below > 0 ? 'above it' : 'below it' });
+  const stakes = t.stakes.pay ? fill(T.stakes, t.stakes) : fill(T.stakesFoot, { pay: Math.round(STAKES.pay * 100), wage: Math.round(STAKES.wage * 100) }); // step 3
   return `<section class="py-panel py-table" aria-label="${esc(t.name)}">
     <div class="py-ph"><span>${esc(T.table)} // <b>${esc(bare(t.name))}</b></span><i>${isOurs ? esc(T.oursTag) : ''}${esc(fill(T.count, { n }))}</i></div>
     <div class="py-head" aria-hidden="true"><span>${esc(T.cols.place)}</span><span></span><span>${esc(T.cols.tong)}</span><span>${esc(T.cols.halls)}</span><span>${esc(T.cols.form)}</span><span>${esc(T.cols.best)}</span><span>${esc(T.cols.standing)}</span></div>
-    <ul class="py-tbl">${body}</ul><p class="py-foot">${esc(foot)}</p></section>`;
+    <ul class="py-tbl">${body}</ul><p class="py-foot">${esc(foot)} ${esc(stakes)}</p></section>`;
 }
 
 /** City › Tongs' pyramid: '' without it. `open` is the division whose table shows (null: ours). */
