@@ -1,5 +1,7 @@
 # Handoff: city pyramid step 3, the stakes (branch `claude/pyramid-stakes`)
 
+**Done 2026-12-07** (merged into `claude/funny-hamilton-h0d2ve`): tuned, logged, screenshots and the full suite; see the decision log row of that date and `docs/sims/pyramid-stakes-2026-12-07.md`. Kept below as the record.
+
 Paste this to the next session. Read `CLAUDE.md` first and follow it exactly (commit author, no attribution lines, tests before every push, decision log, changelog, CODEMAP, screenshots).
 
 ## The task

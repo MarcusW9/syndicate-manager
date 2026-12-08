@@ -109,3 +109,20 @@ test('the drop costs some clients\' trust and brings some wages down; nothing el
   assert.equal(fair.wage, askOf(at(s, 1), fair) - 100, 'a wage under the ask is left alone');
   assert.ok(lines.length >= 2 && lines.some((l) => l.includes(rich.handle)));
 });
+
+test("a client's type leans who calls: big-house clients more as we climb, street clients a little less, never stopping", async () => {
+  const { clientWeight } = await import('../src/core/stakes.js');
+  const { CLIENTS } = await import('../src/data/clients.js');
+  for (const c of CLIENTS) assert.ok(c.prefers == null || c.prefers in STAKES.prefers, `${c.id}: prefers is big, street or absent`);
+  const big = CLIENTS.find((c) => c.prefers === 'big');
+  const street = CLIENTS.find((c) => c.prefers === 'street');
+  const neither = CLIENTS.find((c) => !c.prefers);
+  const s = game(11);
+  const at = (c, d) => clientWeight(s, c, () => true, d);
+  const type = (c, d) => at(c, d) / clientWeight(s, { ...c, prefers: undefined }, () => true, d); // the type's part alone
+  assert.ok(type(big, 0) < 1 && type(big, 5) > 1, 'big-house clients call less at the foot, more at the top');
+  assert.ok(type(street, 0) > 1 && type(street, 5) < 1 && type(street, 5) > 0, 'street clients the reverse, and never stop');
+  for (let d = 0; d < 6; d++) assert.equal(type(neither, d), 1);
+  for (let d = 1; d < 6; d++) assert.ok(type(big, d) >= type(big, d - 1) && type(street, d) <= type(street, d - 1), 'monotone by division');
+  assert.equal(clientWeight(game(11, false), big), 1, 'no pyramid, no lean');
+});

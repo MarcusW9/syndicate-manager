@@ -5,16 +5,16 @@
 /**
  * Bottom first. size: tongs in it (ours counts in its division). peak: the band a new name's peak is drawn from.
  * prestige: a seeded tong's starting prestige. light: an upstart division, two or three named people a tong.
- * level: the threat the division works at (a job two or more under it counts half). weekly: a rival's standing a week
+ * level: the threat the division works at (a job two or more under it counts half). weekly: a rival's standing a week (retuned 2026-12-07 for step 3, docs/sims/pyramid-stakes-2026-12-07.md)
  * at middling strength (its names' quality scales it).
  */
 export const DIVISIONS = [
   { id: 'backRooms', size: 20, peak: [20, 40], prestige: [6, 20], light: true, level: 1, weekly: 1.75 },
-  { id: 'stairwells', size: 16, peak: [26, 46], prestige: [12, 28], light: true, level: 1, weekly: 2.5 },
-  { id: 'street', size: 12, peak: [33, 53], prestige: [20, 38], light: false, level: 2, weekly: 3.6 },
-  { id: 'districts', size: 10, peak: [40, 62], prestige: [30, 50], light: false, level: 3, weekly: 5.2 },
-  { id: 'harbour', size: 8, peak: [50, 74], prestige: [42, 64], light: false, level: 4, weekly: 7.5 },
-  { id: 'great', size: 6, peak: [58, 84], prestige: [56, 78], light: false, level: 5, weekly: 10.5 },
+  { id: 'stairwells', size: 16, peak: [26, 46], prestige: [12, 28], light: true, level: 1, weekly: 2.3 },
+  { id: 'street', size: 12, peak: [33, 53], prestige: [20, 38], light: false, level: 2, weekly: 3.3 },
+  { id: 'districts', size: 10, peak: [40, 62], prestige: [30, 50], light: false, level: 3, weekly: 4.4 },
+  { id: 'harbour', size: 8, peak: [50, 74], prestige: [42, 64], light: false, level: 4, weekly: 5.0 },
+  { id: 'great', size: 6, peak: [58, 84], prestige: [56, 78], light: false, level: 5, weekly: 7.2 },
 ];
 
 export const PYRAMID = {
@@ -94,6 +94,12 @@ export const STAKES = {
     [0.7, 0.8, 1.05, 1.4, 1.35],
     [0.5, 0.6, 0.9, 1.75, 2], // the Great Houses: threat 4 and 5 routinely (about one offer in two)
   ],
+  // Who calls, by the client's type (data/clients.js `prefers`; owner 2026-12-07: "like some corpos prefer working with higher
+  // end ones"), a weight by our division, bottom first, on top of the work weights. A street client never stops calling.
+  prefers: {
+    big: [0.5, 0.7, 1, 1.3, 1.65, 2],
+    street: [1.2, 1.1, 1, 0.9, 0.8, 0.7],
+  },
   pay: 0.08, // a job's pay, a step per division (x1.40 in the Great Houses)
   wage: 0.06, // a runner's ask (the market wage we are held to), a step per division (x1.30)
   persuade: 7.5, // persuasion a division (as much as a rung of halls)
@@ -105,6 +111,11 @@ export const STAKES = {
 };
 
 export const STAKES_TEXT = {
+  // The client's page (Claude's placeholders, drafts/writing-tasks.md B15).
+  prefers: {
+    big: 'Would rather work with a big house: calls more the higher we stand.',
+    street: 'Loyal to small crews: calls a little less as we climb, but never stops.',
+  },
   up: 'In the {to} the work runs bigger and pays about {pay}% more than at the foot; our people know it, and asks run about {wage}% higher.',
   upAsks: '{names} will want a new deal.',
   down: 'In the {to} the work runs smaller. {clients} cooled on us.',

@@ -342,11 +342,7 @@ export function weeklyRivals(state) {
     // A house whose names all retired and then took the season's new faces: its best new face is its head.
     for (const t of r.tongs) if (t.status === 'active' && !r.cards.some((c) => c.id === t.headId && c.tongId === t.id)) t.headId = [...cardsOf(r, t.id)].sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0]?.id ?? null;
     // A house whose last name retired is not left empty: the best free name sits at its head (a house with nobody is not a house).
-    for (const t of r.tongs.filter((x) => x.status === 'active' && !cardsOf(r, x.id).length).sort((a, b) => (a.id < b.id ? -1 : 1))) {
-      const free = r.cards.filter((c) => !c.tongId && !inSale(r, c) && c.id !== r.offer?.cardId && tierIndexOf(t) <= topTierFor(r, c, day)).sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0];
-      if (!free) continue;
-      moveCard(r, day, free, t); t.headId = free.id;
-    }
+    fillEmptyHouses(r, day);
   }
 
   if (isSeasonEnd(day) && state.pyramid) pruneCity(state, r, day); // the city pyramid: a long game's city stays its size
@@ -379,6 +375,7 @@ export function weeklyRivals(state) {
   quietStep(state, r); // E3: a house may keep one rising name off the street (before the Book is chalked)
   publishBook(state); // C5: the Anchor's slate, on the Sunday before a month's first Monday (core/book.js)
   pyramidWeek(state, day, pyramidKit(state, r, day)); // the city pyramid (core/pyramid.js): standing, and the settle every half-season; no-op without it
+  fillEmptyHouses(r, day); // and again at the week's end (2026-12-07): names that left later this week, the intake's names to fill from
   r.word = r.word.filter((w) => day - w.day <= RIVALS.wordWeeks * 7).slice(-(state.pyramid ? RIVALS.wordMaxPyramid : RIVALS.wordMax));
   return state;
 }
@@ -391,6 +388,22 @@ export function weeklyRivals(state) {
  * and the free names are kept to RIVALS.freePoolMax: the weakest, oldest first leave the city. Never one of ours once,
  * the name on offer, a name on sale or a name we have scouted. No roll.
  */
+/**
+ * Every active house with nobody in it takes the best free name that fits as its head (a house with nobody is not a house).
+ * The name put forward to us only when no other fits; that offer then lapses.
+ * No roll. Run after the season's retirements and again at the end of the weekly step, after the sale, the intake and the
+ * settle, which can empty a house or bring the names to fill it from (a house was left empty in a 52-week test, 2026-12-07).
+ */
+function fillEmptyHouses(r, day) {
+  for (const t of r.tongs.filter((x) => x.status === 'active' && !cardsOf(r, x.id).length).sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const fit = r.cards.filter((c) => !c.tongId && !inSale(r, c) && tierIndexOf(t) <= topTierFor(r, c, day)).sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1));
+    const free = fit.find((c) => c.id !== r.offer?.cardId) ?? fit[0];
+    if (!free) continue;
+    if (r.offer?.cardId === free.id) r.offer = null; // the name put forward to us signed elsewhere: the offer lapses now
+    moveCard(r, day, free, t); t.headId = free.id;
+  }
+}
+
 function pruneCity(state, r, day) {
   const held = new Set(r.cards.map((c) => c.tongId).filter(Boolean));
   const gone = new Set(r.tongs.filter((t) => t.status === 'folded' && day - (t.foldedDay ?? day) > DAYS_PER_SEASON && !held.has(t.id) && !r.threads.some((th) => th.open && th.tongId === t.id)).map((t) => t.id));
