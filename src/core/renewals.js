@@ -2,7 +2,7 @@
 // Rules (PLAN-RENEWALS.md): trigger on graduation or main stat +2 since the last pay deal,
 // at most one notice per person every 8 weeks, no notice unless the market pays more.
 
-import { marketWage, round50 } from './pricing.js';
+import { askOf, round50 } from './pricing.js';
 import { loyaltyDiscount, loyalty, addLoyalty, LOYALTY_RULES } from './loyalty.js';
 import { primaryStat } from './development.js';
 import { addStatus, hasStatus } from './statuses.js';
@@ -11,6 +11,9 @@ import { nextRng } from './random.js';
 import { d20 } from './rng.js';
 import { hallIn, hasRoom } from './halls.js';
 import { ROOM_EFFECT } from '../data/hallBuild.js';
+import { divisionOf } from './stakes.js';
+import { DIVISIONS, STAKES_TEXT } from '../data/pyramid.js';
+import { NAMES } from '../config/names.js';
 
 export const RENEWAL_STAT_RISE = 2;
 export const NOTICE_COOLDOWN_DAYS = 56; // 8 weeks
@@ -23,26 +26,32 @@ export const denJobs = (state, op) => (state && !op.freelance && hasRoom(hallIn(
 
 /** What they ask for: the raise shrinks with loyalty, and the ask never drops below today's wage. */
 export function renewalAsk(op, state = null) {
-  const market = marketWage(op);
+  const market = askOf(state, op); // the city pyramid: asks run a step higher a division (core/stakes.js)
   return Math.max(op.wage, round50(op.wage + (market - op.wage) * (1 - loyaltyDiscount(op, denJobs(state, op)))));
 }
 
 const cooledDown = (op, day) => op.lastNoticeDay == null || day - op.lastNoticeDay >= NOTICE_COOLDOWN_DAYS;
 const pendingFor = (state, op) => state.inbox.some((m) => m.kind === 'renewal' && !m.resolved && m.payload?.opId === op.id);
 
+/** The city pyramid (step 3): above the foot, the ask says where we stand (asks run a step higher a division). */
+const divisionNote = (state) => {
+  const d = divisionOf(state);
+  return d ? STAKES_TEXT.renewalNote.replace('{division}', (NAMES.divisions?.[DIVISIONS[d].id] ?? DIVISIONS[d].id).replace(/^The /, '')) : '';
+};
+
 /** True when this operative should ask for a new deal now. */
 export function renewalDue(state, op, graduated = false) {
   if (pendingFor(state, op) || !cooledDown(op, state.day)) return false;
   if (hasStatus(op, 'unhappy')) return false;
   const grew = graduated || op.renewalAgain || op.stats[primaryStat(op)] >= (op.contractMainStat ?? 0) + RENEWAL_STAT_RISE;
-  return grew && marketWage(op) > op.wage;
+  return grew && askOf(state, op) > op.wage;
 }
 
 /** Post a renewal notice if one is due. Mutates state. Returns true if one fired. */
 export function checkRenewal(state, op, graduated = false) {
   if (!renewalDue(state, op, graduated)) return false;
   const ask = renewalAsk(op, state);
-  postPayAsk(state, op, { ask, subject: `${op.handle} wants a new deal`, body: `${op.name} knows what they're worth now. On ${op.wage} a week; asking for ${ask}.` });
+  postPayAsk(state, op, { ask, subject: `${op.handle} wants a new deal`, body: `${op.name} knows what they're worth now. On ${op.wage} a week; asking for ${ask}.${divisionNote(state)}` });
   return true;
 }
 
@@ -60,7 +69,7 @@ export function postPayAsk(state, op, { ask, subject, body, reason = 'growth' })
     subject, body,
     kind: 'renewal',
     options: renewalOptions(false),
-    payload: { opId: op.id, current: op.wage, ask, market: marketWage(op), loyalty: loyalty(op, denJobs(state, op)), discount: loyaltyDiscount(op, denJobs(state, op)), jobs: op.jobsWithCrew ?? 0, haggled: false, haggleResult: null, reason },
+    payload: { opId: op.id, current: op.wage, ask, market: askOf(state, op), loyalty: loyalty(op, denJobs(state, op)), discount: loyaltyDiscount(op, denJobs(state, op)), jobs: op.jobsWithCrew ?? 0, haggled: false, haggleResult: null, reason },
     blocking: true, resolved: false, read: false,
   });
 }

@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
 import { weeklyRivals } from '../src/core/rivals.js';
-import { DIVISIONS, PYRAMID } from '../src/data/pyramid.js';
+import { DIVISIONS, PYRAMID, STAKES } from '../src/data/pyramid.js';
 import { tableOf, ourPlace, jobPoints, notePyramidJob, settle, YOU, TOP, startDivisionFor, peakBand, pyramidView, tongPlace, formOf, noteMonth, refillFoot } from '../src/core/pyramid.js';
 import { joinPyramid } from '../src/core/rivals.js';
 import { SAVE_VERSION } from '../src/core/state.js';
@@ -124,12 +124,21 @@ test('old games are placed by rank and fame, never straight into the Great House
   assert.equal(startDivisionFor(s, () => 'legend'), TOP - 1);
 });
 
-test('the pyramid moves no roll: the same seed plays the same with it on or off', () => {
-  const a = playWeeks(6, 4, undefined, { startCrew: 'fresh', pyramid: false });
-  const b = playWeeks(6, 4, undefined, { startCrew: 'fresh', pyramid: true });
-  assert.equal(b.state.rngCounter, a.state.rngCounter);
-  assert.equal(b.state.cash, a.state.cash);
-  assert.ok(b.state.pyramid.standing[YOU] > 0, 'our jobs counted');
+// Step 3 (2026-12-07, decision log): the stakes lean the board in every division, the Back Rooms included (owner: the
+// stronger work table, and big-house clients calling half as often at the foot), so a game with the pyramid deals other
+// jobs. The pyramid itself still draws no roll: with the board's leans set to 1, the same seed plays the same.
+test('the pyramid moves no roll: with the board\'s leans at 1, the same seed plays the same with it on or off', () => {
+  const work = STAKES.work.map((row) => [...row]); const prefers = JSON.parse(JSON.stringify(STAKES.prefers));
+  STAKES.work.forEach((row) => row.fill(1)); Object.values(STAKES.prefers).forEach((row) => row.fill(1));
+  try {
+    const a = playWeeks(6, 4, undefined, { startCrew: 'fresh', pyramid: false });
+    const b = playWeeks(6, 4, undefined, { startCrew: 'fresh', pyramid: true });
+    assert.equal(b.state.rngCounter, a.state.rngCounter);
+    assert.equal(b.state.cash, a.state.cash);
+    assert.ok(b.state.pyramid.standing[YOU] > 0, 'our jobs counted');
+  } finally {
+    work.forEach((row, i) => { STAKES.work[i] = row; }); Object.assign(STAKES.prefers, prefers);
+  }
 });
 
 // --- Step 2 (2026-12-05): live, old saves, the foot, the form, the talk, the review, the view ---
