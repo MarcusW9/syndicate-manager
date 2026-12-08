@@ -30,6 +30,7 @@ const from = Number(process.env.FROM ?? 1);
 const CAP = Number(process.env.CAP ?? 12);
 const RESERVE = Number(process.env.RESERVE ?? 8);
 if (process.env.NOSTAKES) { STAKES.pay = 0; STAKES.wage = 0; }
+if (process.env.WAGE) STAKES.wage = Number(process.env.WAGE); // the ask's step a division, to compare (WAGE=0.15)
 if (process.env.WEEKLY) JSON.parse(process.env.WEEKLY).forEach((w, i) => { DIVISIONS[i].weekly = w; }); // rivals' weekly standing, as sim-pyramid.mjs
 
 const wageBill = (s) => s.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead').reduce((n, o) => n + (o.wage ?? 0), 0);
