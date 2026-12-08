@@ -236,7 +236,7 @@ export const PRIORITY_WORDS = ['protected', 'radio', 'low', 'exposed', 'approach
 // the alarm clock and the pressure clock, else FIGHT.maxExtraEnemies. Which jobs get waves is the owner's to write
 // (the handoff's content question 2). The format and a checklist: docs/fight-recipe-template.md.
 export const FIGHT_RECIPES = {
-  recall_notice: { maxExtraEnemies: 0, waves: [{ round: [2, 3], count: [1, 2], kind: 'houndDrone' }] }, // a Hound (or two) comes up the service stairs (was round 1, which put it in the opening line-up; 2026-12-08)
+  recall_notice: { maxExtraEnemies: 0, waves: [{ round: 2, count: [1, 3], kind: 'houndDrone' }] }, // Hounds come up the service stairs on round 2, before the van (owner, 2026-12-08: round 3 met the van and rarely mattered); one to three, so offers differ
   unclaimed_freight: { maxExtraEnemies: 0, waves: [{ round: [2, 3], count: [2, 3], kind: 'houndDrone' }] }, // the depot kennel sends a pair (three on a bad night) before pickup
   still_connected: {
     waves: [

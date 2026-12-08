@@ -15,6 +15,7 @@
 
 import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
 import { feedItems } from '../core/feed.js';
+import { foeLabel } from '../core/fighttext.js';
 import { moodFor } from './sitemood.js';
 import { needsPlayer } from '../core/autorun.js';
 import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
@@ -467,7 +468,7 @@ function callIn(state) {
 /** Everyone's health after a round, in the card's summary: the crew's, then the guards still up. */
 function fightChips(esc, { runners = [], guards = [] }) {
   const up = guards.filter((g) => !g.out);
-  return `<span class="wf-hp" aria-label="Health after the round">${runners.map((r) => `<span class="wf-chip ${r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : ''}">${esc(r.handle)} ${r.down ? 'down' : `${r.hp}/${r.max}`}</span>`).join('')}${up.map((g) => `<span class="wf-chip wf-chip--guard">Guard ${g.n} ${g.hp}/${g.max}</span>`).join('')}</span>`;
+  return `<span class="wf-hp" aria-label="Health after the round">${runners.map((r) => `<span class="wf-chip ${r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : ''}">${esc(r.handle)} ${r.down ? 'down' : `${r.hp}/${r.max}`}</span>`).join('')}${up.map((g) => `<span class="wf-chip wf-chip--guard">${esc(foeLabel(g))} ${g.hp}/${g.max}</span>`).join('')}</span>`;
 }
 
 const TONE = { good: 'good', bad: 'bad', save: 'save', warn: 'warn' };

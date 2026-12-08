@@ -376,7 +376,7 @@ export function describeFightPending(state) {
   const snap = fightSnapshot(b);
   return {
     kind: 'dilemma', text: lineText(`dilemma.${am.pending.id}.changed`, am.pending.slots), choices: fightChoices(am.pending, b).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : null })),
-    standby: null, outside: pendingOutside(am), fight: { runners: snap.runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: snap.guards.map((g) => ({ n: g.n, hp: g.hp, max: g.max, out: g.out })) },
+    standby: null, outside: pendingOutside(am), fight: { runners: snap.runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: snap.guards.map((g) => ({ n: g.n, kind: b.enemies.find((e) => e.n === g.n)?.kind ?? null, hp: g.hp, max: g.max, out: g.out })) },
   };
 }
 

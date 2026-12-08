@@ -6,7 +6,8 @@ import { createNewGame } from '../src/core/state.js';
 import { makeRng } from '../src/core/rng.js';
 import * as F from '../src/core/fight.js';
 import { planView } from '../src/core/fightview.js';
-import { kindWord, kindPlural } from '../src/core/fighttext.js';
+import { kindWord, kindPlural, foeLabel } from '../src/core/fighttext.js';
+import { feedItems } from '../src/core/feed.js';
 import { coverage } from '../src/core/squad.js';
 import { addOffer, templateById } from '../src/core/jobs.js';
 import { runIncident, startMission } from '../src/core/mission.js';
@@ -87,7 +88,7 @@ test('the jobs that list a drone force, and the plan\'s likely enemies name what
 });
 
 for (const [id, ride, earliest, latest, hounds] of [
-  ['recall_notice', 'van', 2, 3, [1, 2]],
+  ['recall_notice', 'van', 2, 2, [1, 3]], // round 2, before the van (owner, 2026-12-08)
   ['unclaimed_freight', 'launch', 2, 3, [2, 3]],
 ]) {
   test(`${id} promises and stages an all-drone extraction with a Hound wave`, () => {
@@ -127,3 +128,19 @@ for (const [id, ride, earliest, latest, hounds] of [
     assert.ok(['gunDrone', 'drone', 'houndDrone'].every((kind) => staged.includes(kind)));
   });
 }
+
+test('the feed\'s health chips name a drone as its lines do, not "Guard" (owner, 2026-12-08), with no new save field', () => {
+  assert.equal(foeLabel({ kind: 'gunDrone', n: 1 }), 'Gun drone 1');
+  assert.equal(foeLabel({ kind: 'houndDrone', n: 4 }), `${kindWord('houndDrone')[0].toUpperCase()}${kindWord('houndDrone').slice(1)} 4`);
+  assert.equal(foeLabel({ n: 2 }), 'Guard 2', 'an old report without a stage keeps "Guard"');
+  let s = createNewGame({ seed: 4, startCrew: 'fresh' });
+  s.jobs = [];
+  addOffer(s, 'recall_notice');
+  s = startMission(s, s.jobs[0].id, s.crew.slice(0, 4).map((op) => op.id), 'stealth');
+  s.activeMission.step = s.activeMission.queue.findIndex((q) => q.id === 'finaleFight');
+  s = runIncident(s);
+  const ev = s.activeMission.events.findLast((e) => e.kind === 'battle');
+  assert.ok(ev.guards.every((g) => g.kind === undefined), 'the saved snapshot carries no kind: it comes from the round\'s stage');
+  const card = feedItems([{ ...ev, phase: 'round', round: 1, lines: [] }]).findLast((it) => it.hp); // the start event, read as a round's card
+  assert.deepEqual(card.hp.guards.map(foeLabel).slice(0, 2), ['Gun drone 1', 'Drone 2']);
+});

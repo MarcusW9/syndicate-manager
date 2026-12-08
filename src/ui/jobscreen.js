@@ -1,5 +1,6 @@
 // A job in progress: the watch screen's frame, call-ins, the finale, the direct buzz.
 import { heistEffects } from '../core/heists.js';
+import { foeLabel } from '../core/fighttext.js';
 import { heistById } from '../data/heists.js';
 import { callsFor } from '../core/lead.js';
 import { planLeaders } from './board.js';
@@ -263,7 +264,7 @@ const outsider = (id, what) => { const op = id ? state.crew.find((o) => o.id ===
 /** Everyone's health at a fight's call-in: the crew, then the guards still up. */
 function fightHealth({ runners, guards }) {
   const chip = (cls, text) => `<span class="wf-chip ${cls}">${esc(text)}</span>`;
-  return `<p class="wf-hp wf-hp--callin" aria-label="Health">${runners.map((r) => chip(r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : '', `${r.handle} ${r.down ? 'down' : `${r.hp}/${r.max}`}`)).join('')}${guards.filter((g) => !g.out).map((g) => chip('wf-chip--guard', `Guard ${g.n} ${g.hp}/${g.max}`)).join('')}</p>`;
+  return `<p class="wf-hp wf-hp--callin" aria-label="Health">${runners.map((r) => chip(r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : '', `${r.handle} ${r.down ? 'down' : `${r.hp}/${r.max}`}`)).join('')}${guards.filter((g) => !g.out).map((g) => chip('wf-chip--guard', `${foeLabel(g)} ${g.hp}/${g.max}`)).join('')}</p>`;
 }
 
 function renderCallIn(s) {

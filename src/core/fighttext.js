@@ -38,6 +38,9 @@ export const kindPlural = (kind) => FIGHT_TEXT[`kind.${kind}.plural`] ?? `${kind
 /** One enemy as the feed names it: the kind word and its number ("security guard 2"). */
 export const enemyName = (kind, n) => `${kindWord(kind)} ${n}`;
 
+/** An enemy's name on a health chip, as the feed's lines name it ("Gun drone 1"); "Guard 1" when the kind isn't known (engine 1, old reports). */
+export const foeLabel = (g) => (g.kind ? enemyName(g.kind, g.n).replace(/^./, (c) => c.toUpperCase()) : `Guard ${g.n}`);
+
 /** Names as a list in a sentence: "Jax", "Jax and Velvet", "Jax, Velvet and Static". */
 export const nameList = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
