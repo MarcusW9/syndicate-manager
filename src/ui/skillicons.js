@@ -16,7 +16,7 @@ export const SKILL_COLOURS = {
 
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
-  ricochet: 'move', throughAndThrough: 'move', pinningShot: 'move', shortCircuit: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken',
+  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', shortCircuit: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken',
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
 };
 
@@ -36,6 +36,12 @@ function artD(id) {
     ricochet: `<path d="M8 38 19 17l10 19 9-15" fill="none" stroke="${C}" stroke-width="3.600" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="19" cy="17" r="5.200" fill="${M}"/><circle cx="29" cy="36" r="5.200" fill="${M}"/><circle cx="38" cy="21" r="5.200" fill="${M}"/>
       <circle cx="19" cy="17" r="2.200" fill="${C}"/><circle cx="29" cy="36" r="2.200" fill="${C}"/><circle cx="38" cy="21" r="2.200" fill="${C}"/>`,
+    // Counter, "Sidestep" (owner's pick, 2026-12-08; docs/mockups/2026-12-07-ability-art/): the runner leans out of the way, where they
+    // stood a dashed outline with the round going through it, and a knuckle burst landing on the right.
+    counter: `<circle cx="16" cy="13" r="5" fill="none" stroke="${M}" stroke-width="1.600" stroke-dasharray="2.400 2"/><path d="M16 19v13l-4 10M16 32l4 10" fill="none" stroke="${M}" stroke-width="1.600" stroke-dasharray="2.400 2" stroke-linecap="round"/>
+      <path d="M2 24H34" stroke="${rim}" stroke-width="1.600" stroke-dasharray="3 2.400" stroke-linecap="round" opacity=".8"/>
+      <circle cx="30" cy="12" r="5.200" fill="${C}"/><path d="M28 18l4 12-3 12M32 30l6 11M29 22l9 2" fill="none" stroke="${C}" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M42.0,18.0L43.2,21.9L47.2,21.0L44.4,24.0L47.2,27.0L43.2,26.1L42.0,30.0L40.8,26.1L36.8,27.0L39.6,24.0L36.8,21.0L40.8,21.9Z" fill="${rim}"/>`,
     // The bow's (2026-12-06): an arrow through one body and into the next; an arrow standing in a plate; a shock head with its spark.
     throughAndThrough: `<circle cx="17" cy="27" r="7.500" fill="${M}"/><circle cx="33" cy="21" r="7.500" fill="${M}"/>
       <path d="M4 32 42 17" stroke="${C}" stroke-width="3" stroke-linecap="round"/><path d="M44 16l-8 .500 2.600 6z" fill="${rim}"/>

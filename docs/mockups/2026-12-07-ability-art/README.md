@@ -20,3 +20,7 @@ traits share one with another (Hothead and Short Fuse a bolt, Loyal and Second W
 ## Round 2 (same day): Hothead's hair
 
 Owner, on the Drawn shelf: "This is good place the hair a bit more in line with hothead". The flames are redrawn as hair: centred on the head and growing from the scalp (the head is drawn over their base), not floating to the left above it.
+
+## Built (2026-12-08)
+
+Owner: "Sidestep and the rest I will adjust as i notice through play" (with "This is good" on the Drawn shelf). Counter's badge is Sidestep (`src/ui/skillicons.js`); the trait pictures are Drawn, all 29 as they stand here, in `src/ui/traitart.js` (that file is now the source; `art.js` here is the mockup's copy). The born colour is the page's lighter grey, `#c3cbda`.

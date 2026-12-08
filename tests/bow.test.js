@@ -297,3 +297,8 @@ test('the odds key tells a Stringer, a bow and a first arrow apart (cached odds 
   const spent = structuredClone(str); spent.firstArrow = null;
   assert.notEqual(F.oddsKey(str), F.oddsKey(spent));
 });
+
+test('every skill has a badge, Counter included (owner\'s pick "Sidestep", 2026-12-08)', async () => {
+  const { SPECIALISATIONS } = await import('../src/data/specialisations.js');
+  for (const id of [...Object.keys(MOVES), ...Object.keys(PAYLOADS), ...Object.keys(SPECIALISATIONS)]) assert.ok(SKILL_KIND[id], `${id} badge`);
+});

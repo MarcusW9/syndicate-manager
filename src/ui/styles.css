@@ -939,12 +939,13 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .tbadge { --c: #5fe0a5; width: 100%; display: grid; justify-items: center; gap: 4px; min-height: var(--tap); padding: 4px 2px; background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; position: relative; }
 .tbadge--lately { --c: #ff9a5a; }
 .tbadge--setback { --c: var(--danger); }
-.tbadge--born { --c: var(--muted); }
+.tbadge--born { --c: #c3cbda; } /* a light grey, so a born trait's drawn picture reads (owner's pick, 2026-12-08; ui/traitart.js TRAIT_COLOURS) */
 .tbadge__oct { width: 52px; height: 52px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--panel)); position: relative;
   clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%); }
 .tbadge__oct::before { content: ""; position: absolute; inset: 0; background: var(--c);
   clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%, 0 25%, 2px calc(25% + 1px), 2px calc(75% - 1px), calc(25% + 1px) calc(100% - 2px), calc(75% - 1px) calc(100% - 2px), calc(100% - 2px) calc(75% - 1px), calc(100% - 2px) calc(25% + 1px), calc(75% - 1px) 2px, calc(25% + 1px) 2px, 2px calc(25% + 1px)); }
 .tbadge__oct .icon { position: relative; width: 22px; height: 22px; }
+.tbadge__oct .traitart { position: relative; width: 36px; height: 36px; } /* a trait's picture (2026-12-08, ui/traitart.js) */
 .tbadge--born .tbadge__oct { color: var(--text); }
 .tbadge__gauge { display: flex; gap: 2px; width: 46px; height: 5px; }
 .tbadge__gauge i { flex: 1; background: var(--line); }
