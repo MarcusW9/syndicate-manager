@@ -1,13 +1,13 @@
 // Above the Waterline: the Ferryman wants replacement filters carried from the Tide Steps to the Pump House
-// in the Silt, dry, as the mud roads give way to water routes. DRAFT, not registered: the Silt is a locked
-// district with no unlock yet (WORLD.md "Unlocking: planned, not built"). The tide is scene wording only
-// ("at low water"), never a clock. Children never appear. Owner's outline (2026-11-19).
+// in the Silt, dry, as the mud roads give way to water routes. The tide is scene wording, never a clock.
+// Owner's outline (2026-11-19).
 
-/** @type {import('../../src/core/types.js').MissionTemplate} */
+/** @type {import('../../core/types.js').MissionTemplate} */
 export const ABOVE_THE_WATERLINE = {
   id: 'above_the_waterline',
   name: 'Above the Waterline',
   district: 'silt',
+  pickup: 'boat',
   threat: 3,
   pay: 4600,
   days: 1,

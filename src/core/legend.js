@@ -17,7 +17,7 @@ import { CLIENTS } from '../data/clients.js';
 import { isOpeningJob } from '../data/halls.js';
 import { heistFor } from './heists.js';
 import { hashRng } from './rng.js';
-import { addOffer, jobUnlocked, templateById } from './jobs.js';
+import { addOffer, jobAvailable, jobUnlocked, templateById } from './jobs.js';
 import { legendEligible, pathOf } from './fame.js';
 import { addHighlight } from './milestones.js';
 
@@ -52,7 +52,7 @@ function liveOffer(state, op) {
  * still comes (from the gated ones) rather than stalling.
  */
 export function definingTemplates(state) {
-  const all = MISSIONS.filter((m) => !m.rookie && !m.routine && !m.walkIn && !m.heistOnly && !isOpeningJob(m.id) && LEGEND.threats.includes(m.threat));
+  const all = MISSIONS.filter((m) => !m.rookie && !m.routine && !m.walkIn && !m.heistOnly && !isOpeningJob(m.id) && LEGEND.threats.includes(m.threat) && jobAvailable(state, m));
   const open = all.filter((m) => jobUnlocked(state, m.id));
   return open.length ? open : all;
 }

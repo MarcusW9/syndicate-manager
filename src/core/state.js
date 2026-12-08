@@ -20,7 +20,7 @@ import { seedRivals } from './rivals.js';
 import { cleanTongName, tongNameProblem } from './tongname.js';
 import { startCashDay } from './money.js';
 
-export const SAVE_VERSION = 104;
+export const SAVE_VERSION = 105;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -64,6 +64,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     heatBy: {}, // heat per district (core/heat.js); state.heat is the hottest
     rumour: null,
     reputation: 0,
+    siltProgress: null,
     jobGates: false,
     rank: STARTING_RANK,
     weekStart: null, // where the week started (core/week.js), set below // the tong's rank (data/tong.js; replaced tier in v34)

@@ -2,7 +2,7 @@
 //
 //   npm run screenshots -- <slug>                       this working tree
 //   npm run screenshots -- <slug> --commit <sha>        an older version (git worktree)
-//   options: --date YYYY-MM-DD (default: today, or the commit's date)
+//   options: --date YYYY-MM-DD (default: today, or the commit's date), --browser-channel chrome
 //
 // Plays a fresh game at phone width (390x844, 2x), saves one PNG per
 // screen, then one desktop view (1440x900), into docs/screenshots/<date>-<slug>/. Drives the UI through the
@@ -22,6 +22,7 @@ const repo = resolve(new URL('..', import.meta.url).pathname);
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const commit = flag('commit');
+const channel = flag('browser-channel');
 let date = flag('date');
 const SEED = Number(flag('seed') ?? 21); // the new game's seed: the same game every run unless --seed says otherwise
 const slug = args[0];
@@ -50,7 +51,7 @@ await new Promise((ok, fail) => {
   server.on('exit', (c) => fail(new Error(`vite exited ${c}`)));
 });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(channel ? { channel } : {});
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 page.on('pageerror', (e) => console.error(`page error: ${e.message}`));
 page.on('console', (m) => { if (m.text().startsWith('ERR ')) console.error(m.text()); });

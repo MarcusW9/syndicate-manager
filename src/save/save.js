@@ -1286,6 +1286,10 @@ function migrate(state) {
     // All optional: a log or report from before reads every day as a plain day, in full, as it was written.
     state.version = 104;
   }
+  if (state.version === 104) {
+    state.siltProgress = null; // eligible tongs get the Ferryman's first offer on their next job tick
+    state.version = 105;
+  }
   repairCrewsOut(state);
   return state;
 }

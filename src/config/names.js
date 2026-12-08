@@ -8,6 +8,7 @@ export const NAMES = {
     nightMarket: 'Night Market',
     heights: 'Glass Heights',
     basin: 'The Basin',
+    silt: 'The Silt',
   },
   // The same names as they read mid-sentence in job text ("half of the Night Market").
   districtsInText: {
@@ -16,11 +17,11 @@ export const NAMES = {
     nightMarket: 'the Night Market',
     heights: 'Glass Heights',
     basin: 'the Basin',
+    silt: 'the Silt',
   },
-  // Districts that unlock later. Kept apart so recruits' backstories only use open ones.
+  // Districts that aren't playable yet.
   lockedDistricts: {
     amberReach: 'The Amber Reach',
-    silt: 'The Silt',
     ironPeak: 'Iron Peak',
   },
   currency: '¥', // display symbol only

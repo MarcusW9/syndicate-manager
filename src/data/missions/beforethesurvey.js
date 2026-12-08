@@ -1,9 +1,9 @@
 // Before the Survey: Ruth Okonkwo wants to know whether a survey marker moved, or the ground did. The crew
 // compares an AHL survey's marked boundary with what can be seen on the Silt, without disturbing homes and
-// without settling ownership. DRAFT, not registered (the Silt is locked, no unlock yet). The Silt stays
+// without settling ownership. The Silt stays
 // unclaimed; a moved marker is not proof of anything; Ruth's motives stay unknown. Owner's outline (2026-11-19).
 
-/** @type {import('../../src/core/types.js').MissionTemplate} */
+/** @type {import('../../core/types.js').MissionTemplate} */
 export const BEFORE_THE_SURVEY = {
   id: 'before_the_survey',
   name: 'Before the Survey',

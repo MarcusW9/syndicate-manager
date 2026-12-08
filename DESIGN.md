@@ -13,7 +13,7 @@ You are a fixer in **Lantern Bay** (燈籠灣, Dang Lung Wan), a fictional Hong 
 ## Setting
 
 - **City:** fictional, Hong Kong-inspired, multicultural megacity. Cantonese Chinese culture is the base layer (street life, superstitions, mahjong parlours, night markets, master-and-apprentice traditions), with large Filipino, South Asian, African and European communities layered on top, as in a real port megacity.
-- **Districts:** Old Town, the Docks, the Night Market and Glass Heights are open from the start; Iron Peak, the Silt and the Amber Reach are lore for now and unlock later. See `WORLD.md`.
+- **Districts:** Old Town, the Docks, the Night Market, Glass Heights and the Basin are open from the start. The Silt opens at District tong rank; the Amber Reach and Iron Peak are still locked. See `WORLD.md`.
 - **Cast mix:** leans Hong Kong Chinese (about 3 in 5) with a multicultural mix. Applies to the starting crew and, later, to generated recruits.
 
 ## World

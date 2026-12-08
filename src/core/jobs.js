@@ -18,6 +18,8 @@ import { callingClients, trustOf, trustPay } from './clients.js';
 import { rumourFor } from './rumours.js';
 import { pickPrep } from './prep.js';
 import { pickVariant, jobTitle } from './variants.js';
+import { TONG_RANKS } from '../data/tong.js';
+import { DISTRICT_CARDS } from '../data/city.js';
 
 // A raid on a hall runs as a job of its own ('raid:<district>', data/raids.js), never on the board.
 export const templateById = (id) => MISSIONS.find((m) => m.id === id) ?? (String(id).startsWith('raid:') ? raidTemplate(id.slice(5)) : String(id).startsWith('post:') ? postTemplate(...String(id).slice(5).split(':')) : String(id).startsWith('exp:') ? expeditionTemplate(...String(id).slice(4).split(':')) : RETIRED_MISSIONS.find((m) => m.id === id));
@@ -112,9 +114,30 @@ export const jobGate = (templateId) => {
   return tpl.rookie ? 0 : JOB_GATES[tpl.threat] ?? 0;
 };
 
-/** Can this crew be offered this kind of job yet? */
-export const jobUnlocked = (state, templateId) => !state.jobGates || jobGate(templateId) <= (state.reputation ?? 0);
+const SILT_LEADS = [
+  { stage: 'filters', job: 'above_the_waterline', client: 'ferryman',
+    subject: 'The Ferryman: a way into the Silt', body: '“I’ll take you to the Tide Steps. Bring the pump people their filters. Let them decide what to make of you.”' },
+  { stage: 'survey', job: 'before_the_survey', client: 'okonkwo',
+    subject: 'Ruth Okonkwo: a moved marker', body: '“The pump people say you can find your way around. I need you to look at a survey line. What you see, not what the file tells you to see.”' },
+  { stage: 'deeds', job: 'land_under_water', client: 'fung',
+    subject: 'Auntie Fung: the old pier papers', body: '“Now we know where they put the fence. Venn House may still have the papers from before the piers went under. See what the survey left out.”' },
+];
 
+/** District access stays open after the Ferryman's introduction, independent of reputation. */
+export const districtOpen = (state, district) => district === 'silt' ? !!state.siltProgress : !DISTRICT_CARDS[district]?.locked;
+
+/** Story and district gates apply even where ordinary threat gates don't. */
+export function jobAvailable(state, tpl) {
+  if (!tpl || !districtOpen(state, tpl.district)) return false;
+  const lead = SILT_LEADS.findIndex((l) => l.job === tpl.id);
+  if (lead < 0) return true;
+  const stage = state.siltProgress === 'open' ? SILT_LEADS.length : SILT_LEADS.findIndex((l) => l.stage === state.siltProgress);
+  return lead < SILT_LEADS.length - 1 && stage > lead;
+}
+
+/** Can this crew be dealt this kind of job as ordinary board work? */
+export const jobUnlocked = (state, templateId) => jobAvailable(state, templateById(templateId))
+  && (!state.jobGates || jobGate(templateId) <= (state.reputation ?? 0));
 /** The next job tier still locked: { threat, rep } or null. For the board's teaser. */
 export function nextUnlock(state) {
   if (!state.jobGates) return null;
@@ -171,6 +194,33 @@ export function addOffer(state, templateId, { rng = null, clientId = null } = {}
   });
 }
 
+/** A story lead is extra to the normal board and can be retried if it expires or is abandoned. */
+export function postSiltLead(state, announce = false) {
+  if (!state.siltProgress) {
+    const rank = TONG_RANKS.findIndex((r) => r.id === state.rank);
+    if (rank < TONG_RANKS.findIndex((r) => r.id === 'district')) return;
+    state.siltProgress = 'filters';
+    announce = true;
+  }
+  const lead = SILT_LEADS.find((l) => l.stage === state.siltProgress);
+  if (!lead || state.jobs.some((j) => j.templateId === lead.job)
+    || [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)].some((m) => m?.templateId === lead.job && !m.done)) return;
+  addOffer(state, lead.job, { clientId: lead.client });
+  state.inbox.unshift({
+    id: `silt-${state.jobs.at(-1).id}`, type: 'job', day: state.day, blocking: false, read: false,
+    subject: announce ? lead.subject : `${templateById(lead.job).name} is back on the board`,
+    body: announce ? lead.body : 'The work is still there if you want another go.',
+  });
+}
+
+export function finishSiltLead(state, templateId, outcome) {
+  if (outcome !== 'completed') return;
+  const index = SILT_LEADS.findIndex((l) => l.stage === state.siltProgress && l.job === templateId);
+  if (index < 0) return;
+  state.siltProgress = SILT_LEADS[index + 1]?.stage ?? 'open';
+  postSiltLead(state, true);
+}
+
 /** What the board and planning screen show for an offer: template + variations + client trust. */
 export function jobView(state, job) {
   const tpl = templateById(job.templateId);
@@ -216,6 +266,7 @@ export function tickJobs(state) {
     postJobs(state, days.filter((d) => d === state.day).length, { slot });
     nameAnOffer(state, state.jobs.slice(before));
   }
+  postSiltLead(state);
 }
 
 // --- named offers (renown slice 4) -------------------------------------------------------------

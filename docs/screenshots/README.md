@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | The Silt opens | (this change) | The standard run and the Silt before and after the Ferryman's introduction (`60`–`62`), including the filter offer on the district page at phone and landscape widths. | [`2026-12-05-silt-opening`](2026-12-05-silt-opening/) |
 | 2026-12-05 | The crises have a row of their own | (this change) | The usual set (`01`-`50`). The briefing (`08`, `26`) and the setup (`09`-`12`): What they'll meet starts with "The job's crises (<stat>)", and the read names them as the weakest point when they set the risk. | `2026-12-05-crises-row/` |
 | 2026-12-05 | The briefing says each thing once | (this change) | The usual set (`01`-`50`). The briefing (`08-planning`, `25`/`26` desktop): Joss's plan headed just "Joss's plan", no risk badge on the approach card, no "With this crew" line when nothing beats it, Orders starting "Call me in". | `2026-12-05-briefing-cuts/` |
 | 2026-12-05 | Leads' name page in City's look | (this change) | The usual set (`01`-`50`), plus `leads-desktop.png` and `leads-phone.png`: a name opened from Roster › Leads, with their panel in their tong's colour, the Deal panel (price boxes, the all-in total in yellow, a teal Sign button, scouting) and What we know down the right on desktop. | [`2026-12-05-leads-name`](2026-12-05-leads-name/) |

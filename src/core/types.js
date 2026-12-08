@@ -169,6 +169,7 @@
  * @property {number} [lastJobDay]     Day the last job started
  * @property {number} reputation       0-100 within tier
  * @property {'backroom'|'street'|'district'|'city'|'harbour'} rank  The tong's rank (data/tong.js); was tier until v34
+ * @property {null|'filters'|'survey'|'deeds'|'open'} siltProgress  The Silt's next lead, or open once the leads are complete
  * @property {number} rent             Weekly safehouse rent
  * @property {Operative[]} crew
  * @property {InboxMessage[]} inbox

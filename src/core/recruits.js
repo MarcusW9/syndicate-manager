@@ -123,7 +123,7 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
   const freeHandles = HANDLES.filter((h) => !takenHandles.has(h));
   const handle = freeHandles.length ? pick(rng, freeHandles) : `${pick(rng, HANDLES)} ${between(rng, [2, 9])}`;
 
-  const district = NAMES.districtsInText[pick(rng, Object.keys(NAMES.districts))]; // reads right mid-sentence
+  const district = NAMES.districtsInText[pick(rng, Object.keys(NAMES.districts).filter((d) => d !== 'silt'))]; // starting districts only
   // Rookies are 18-24, so their backstory comes from the lines written for someone young.
   const origins = quality.id === 'rookie' ? ORIGINS[role].filter((o) => o.young) : ORIGINS[role];
   const originLine = pickTiered(rng, origins);

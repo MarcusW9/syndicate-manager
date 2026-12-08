@@ -181,8 +181,10 @@ Seeded and saved. `makeRng(seed)` is mulberry32 (`core/rng.js`). `nextRng(state)
 
 Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syndicate-slot-N`, `…-backup` (weekly), `…-unreadable`, `syndicate-ironman-progress`, legacy `syndicate-save-v1`. `storageGet/Set/Remove` are the only storage calls (swap for iOS). `saveGame` writes slot + weekly backup (not in Ironman). `loadGame` migrates; on failure `keepUnreadable` and returns null. `exportSave` downloads JSON; `importSave(file)` migrates then `checkIronman`; `loadBackup`. After the version blocks, every load runs `repairCrewsOut` (2026-11-26): fills missing crews-out fields, drops entries that can't play on (their named crew come home), closes calls from crews no longer out; a well-formed save is unchanged (`tests/save-crewsout.test.js`).
 
-**Versioning:** `SAVE_VERSION` 103 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
+**Versioning:** `SAVE_VERSION` 105 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v105: `siltProgress` tracks the Silt's introduction and next lead (`null`, `filters`, `survey`, `deeds`, `open`). An older save starts at `null`; the first job tick introduces a tong already at District rank. `core/jobs.js` posts the leads outside the regular draw and advances only on completion.
+- v104: optional quiet days (`quiet`), expedition close lines (`close`) and report rail marks (`mark`, `word`).
 - v103: a trip (`state.expeditions.active[]`) and a post (`state.contracts.active[]`) keep `grew` [{ opId, handle, stat, from, to }] (`core/development.js growAway`): the trip's report and the week's post pay lines say who grew; a post's list clears when it is paid. Older ones out: `[]`.
 - v102: job variants (`core/variants.js`): an offer and a run may carry `variant` ({ beats, title }). Optional; none means each beat's first version under the job's own name.
 - v101: an engine-2 fight carries `ride`, what the crew boards on an extraction (a job's `pickup`, e.g. Last Tether's `'launch'`; `core/fighttext.js lineText` fills `{ride}`, the van when null). Older fights: null.

@@ -76,7 +76,7 @@ export const DISTRICT_CARDS = {
     police: 'None. They won\'t cross the mud without armoured transport.',
     night: 'Water lapping at rusted stilts, diesel generators, low-tide stink.',
     custom: 'Red ribbons on the door posts at high tide, so the water passes by.',
-    teaser: 'Not open to your crew yet. Only one boatman goes out there at night.',
+    teaser: 'Reach District rank and the Ferryman will introduce you.',
   },
   ironPeak: {
     chinese: '鐵山頂',
