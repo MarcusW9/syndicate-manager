@@ -111,7 +111,7 @@ export const STAKES = {
 };
 
 export const STAKES_TEXT = {
-  // The client's page (Claude's placeholders, drafts/writing-tasks.md B14).
+  // The client's page (Claude's placeholders, drafts/writing-tasks.md B15).
   prefers: {
     big: 'Would rather work with a big house: calls more the higher we stand.',
     street: 'Loyal to small crews: calls a little less as we climb, but never stops.',
