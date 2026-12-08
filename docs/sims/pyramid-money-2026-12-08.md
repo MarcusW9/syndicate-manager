@@ -34,3 +34,30 @@ Crew of 8, the retuned rates, the money stakes on (`STAKES.pay` 8%, `STAKES.wage
 - The stakes add about 40% to gross at the top and about 18% to wages: wages are a smaller sum than pay, and a renewal comes only when a runner's pay falls well under the new ask. Net at the top is about 65% higher with them.
 - To cancel out, asks would need about +20% a division (pay's 8% times gross over wages, about 2.7), or pay about +3%.
 - Without the stakes the margin still climbs from 25% to 50-55%: harder work pays more and a grown crew does it. The late game gets rich, the complaint Dungeons & Dynasties' players made (`docs/research/guild-manager-rivals.md` 1.13).
+
+## 3. The retune (owner, 2026-12-08: "Busy crew of 8", "Bring it nearer even")
+
+The yardstick is now an engaged player with the eight beds a game starts with (`CAP=8`). Crew of 8, nine seeds, 260 weeks, asks +15% a division unless named:
+
+| Rivals' weekly standing | Reaches the Great Houses | Then |
+| --- | --- | --- |
+| `[1.75, 2.5, 3.6, 5.2, 7.5, 10.5]` (the old rates) | 8 of 9, halves 6-8; one stays in the Harbour Houses | 6 drop at least once and come back |
+| **`[2.1, 2.7, 3.8, 5.2, 7.5, 10.5]` (chosen)** | **9 of 9, halves 6-9** (a slower start at the foot) | **5 drop at least once; seed 9 three times** |
+| `[2.1, 2.7, 3.8, 5.6, 8.2, 11.5]` | 8 of 9, halves 6-9 | most bounce between the top two; more weeks in the Harbour than at the top |
+
+The middle row keeps the Great Houses within reach of every busy crew in seasons 3-5 without making them safe. The standings are the same whatever the money stakes, so the ask step was chosen apart from them.
+
+Crew of 8, the chosen rates, the ask step a division (`WAGE=`; pay stays +8%):
+
+| Division | Net a week, off | 15% | **20% (chosen)** | 25% |
+| --- | --- | --- | --- | --- |
+| Back Rooms | 1,441 | 1,441 | 1,441 | 1,441 |
+| Stairwells | 4,521 | 4,816 | 4,642 | 4,385 |
+| Street | 6,142 | 6,935 | 6,375 | 5,746 |
+| Districts | 8,369 | 10,003 | 9,142 | 8,083 |
+| Harbour Houses | 10,716 | 13,501 | 12,002 | 10,295 |
+| Great Houses | 12,795 | 17,215 | **15,084** | 12,864 |
+
+- At the top, the stakes add ¥10,100 a week of pay. At 15% wages eat ¥5,700 of it (net +35%); at **20% they eat ¥7,800 (net +18%)**; at 25% all of it (even). 20% meets "wages eat most of the extra pay" and leaves a climb still worth something.
+- A step this size bites less than it reads: a renewal closes only part of the gap to the ask (a loyal runner takes less, `renewals.js renewalAsk`), and going up only runners paid well under the new ask come back for a deal. An ask at the Great Houses is twice the foot's; the wage bill is about 1.7 times what it is with the stakes off.
+- The drop's cut stays 6% (a runner over their new ask comes down that much, never under it).

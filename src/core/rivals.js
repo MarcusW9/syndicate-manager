@@ -391,10 +391,16 @@ export function weeklyRivals(state) {
 /**
  * Every active house with nobody in it takes the best free name that fits as its head (a house with nobody is not a house).
  * The name put forward to us only when no other fits; that offer then lapses.
+ * A house that has names but no head (its head retired with nobody left, then a name joined later that week) makes its best
+ * name the head (2026-12-08: a 52-week test after the busy-crew retune).
  * No roll. Run after the season's retirements and again at the end of the weekly step, after the sale, the intake and the
  * settle, which can empty a house or bring the names to fill it from (a house was left empty in a 52-week test, 2026-12-07).
  */
 function fillEmptyHouses(r, day) {
+  for (const t of r.tongs.filter((x) => x.status === 'active' && !r.cards.some((c) => c.id === x.headId && c.tongId === x.id))) {
+    const best = [...cardsOf(r, t.id)].sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0];
+    if (best) t.headId = best.id;
+  }
   for (const t of r.tongs.filter((x) => x.status === 'active' && !cardsOf(r, x.id).length).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     const fit = r.cards.filter((c) => !c.tongId && !inSale(r, c) && tierIndexOf(t) <= topTierFor(r, c, day)).sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1));
     const free = fit.find((c) => c.id !== r.offer?.cardId) ?? fit[0];
