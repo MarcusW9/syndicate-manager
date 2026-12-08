@@ -9,11 +9,15 @@
 //     (data/halls.js) are three different things, and where someone works is not who they work for;
 //   jobs: the templates they offer on the board (an opening favour isn't listed here: data/halls.js
 //     HALL_SITES names the client who asks it, `contact`);
-//   a matching entry in data/cast.js (same id) for {id} tokens and their lines in job text.
+//   a matching entry in data/cast.js (same id) for {id} tokens and their lines in job text;
+//   prefers (the city pyramid, step 3, owner 2026-12-07): 'big' for a company or institution that would rather work with a
+//     big house, 'street' for someone loyal to small crews, absent for someone who doesn't care. How often they call in our
+//     division (data/pyramid.js STAKES.prefers, core/stakes.js clientWeight); the client's page says which.
 
 export const CLIENTS = [
   {
     id: 'fung',
+    prefers: 'street',
     name: 'Auntie Fung',
     district: 'oldTown',
     affiliation: 'the Brass Anchor Society',
@@ -22,6 +26,7 @@ export const CLIENTS = [
   },
   {
     id: 'szeto',
+    prefers: 'big',
     name: 'Mr. Szeto',
     district: 'heights',
     affiliation: null,
@@ -42,10 +47,11 @@ export const CLIENTS = [
     district: 'nightMarket',
     affiliation: null,
     desc: 'Lends money to half the Night Market from a sari shop. Generous until you\'re late.',
-    jobs: ['ledger', 'chrome', 'casino', 'kidnap', 'courier', 'paid_in_full', 'house_advantage', 'fitting_room', 'quiet_table', 'kit_return', 'the_last_collection', 'last_tether', 'whose_book'],
+    jobs: ['ledger', 'chrome', 'casino', 'kidnap', 'courier', 'paid_in_full', 'house_advantage', 'fitting_room', 'quiet_table', 'kit_return', 'the_last_collection', 'last_tether', 'whose_book', 'the_second_fitting'],
   },
   {
     id: 'okonkwo',
+    prefers: 'big',
     name: 'Ruth Okonkwo',
     district: 'amberReach',
     affiliation: 'Aether-Harbour Logistics, off the books',
@@ -56,6 +62,7 @@ export const CLIENTS = [
   // and the clients who ask the Night Market's and Glass Heights' opening favours (data/halls.js).
   {
     id: 'ip',
+    prefers: 'street',
     name: 'Mrs. Ip',
     district: 'nightMarket',
     affiliation: null, // works on Silver Fan turf; isn't Silver Fan
@@ -64,16 +71,18 @@ export const CLIENTS = [
   },
   {
     id: 'tse',
+    prefers: 'street',
     name: 'Forewoman Tse',
     district: 'heights',
     affiliation: 'the Underterrace maintenance cooperative', // deals with Veridian-Apex's estate contractors; doesn't work for them
     desc: 'Tse Yuk-lan, a former maintenance forewoman who still keeps the cooperative\'s keys at the Underterrace. Contractor disputes, equipment recovery, missing records, workers caught between employers: the infrastructure beneath corporate comfort.',
-    jobs: ['still_clocked_in', 'the_demonstration_passed', 'the_last_call_out', 'relay_courier', 'the_wrong_hands', 'below_the_waterline'],
+    jobs: ['still_clocked_in', 'the_demonstration_passed', 'the_last_call_out', 'relay_courier', 'the_wrong_hands', 'below_the_waterline', 'keep_one_copy'],
   },
   // Smaller clients who work inside institutions (WORLD.md "Clients across the lines"), promoted to the board with
   // their first jobs (owner, 2026-11-23). Their trust is their own, not their employer's.
   {
     id: 'lau',
+    prefers: 'big',
     name: 'Lau Ching-yee',
     district: 'heights',
     affiliation: 'Morrow & Venn', // a marine claims surveyor for the firm; her trust is not the firm's
@@ -82,6 +91,7 @@ export const CLIENTS = [
   },
   {
     id: 'kwan',
+    prefers: 'big',
     name: 'Kwan Yiu-kit',
     district: 'docks',
     affiliation: 'Aether-Harbour Logistics', // subcontractor accounts, the ordinary freight side; not Ruth Okonkwo's arm
@@ -90,6 +100,7 @@ export const CLIENTS = [
   },
   {
     id: 'yip',
+    prefers: 'big',
     name: 'Yip Ka-chun',
     district: 'basin',
     affiliation: 'the Lantern Bay Racing Association',
@@ -98,6 +109,7 @@ export const CLIENTS = [
   },
   {
     id: 'tang',
+    prefers: 'street',
     name: 'Tang Wai-chiu',
     district: 'nightMarket',
     affiliation: 'the Silver Fan Circle',
@@ -114,6 +126,7 @@ export const CLIENTS = [
   },
   {
     id: 'edith',
+    prefers: 'big',
     name: 'Edith Pryce',
     district: 'heights',
     affiliation: 'Morrow & Venn',
@@ -122,6 +135,7 @@ export const CLIENTS = [
   },
   {
     id: 'mok',
+    prefers: 'street',
     name: 'Mok Wai-lun',
     district: 'oldTown',
     affiliation: 'Hoi-Sing Grid & Cable',

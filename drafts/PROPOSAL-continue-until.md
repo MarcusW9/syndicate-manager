@@ -2,6 +2,8 @@
 
 Written 2026-11-28 from the rivals research (`docs/research/guild-manager-rivals.md`, section 6 item 2). Nothing here is decided; questions at the end.
 
+**On hold for the playtest (2026-12-07, decision log):** a hands-off job already runs without being watched; this would only save taps of Continue on quiet days. Build it only if the playtest says those days are common.
+
 ## Why
 
 Harder jobs now take 2 to 6 days (decision log 2026-11-24), expeditions and posts run for days, and Continue moves one day per tap with an 800 ms rest after each (`ui/view.js CONTINUE_REST_MS`). With crews out and nothing for the player to do, that is several taps of nothing. Dungeons & Dynasties has **Skip to Trial** and **Simulate Year** beside Continue; none of the rivals has a "run until something happens", which is the version that fits us.
