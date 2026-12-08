@@ -10,7 +10,11 @@ import { TONG_RANKS } from '../data/tong.js';
 import { hashRng } from './rng.js';
 import { rankForHalls } from './tong.js';
 import { loyaltyPoints, addLoyalty } from './loyalty.js';
-import { marketWage, round50 } from './pricing.js';
+import { askOf, round50 } from './pricing.js';
+import { divisionOf } from './stakes.js';
+import { DIVISIONS } from '../data/pyramid.js';
+
+const TOP_DIVISION = DIVISIONS.length - 1;
 import { buyoutAmount, operativeToCard } from './dossier.js';
 import { carried } from './gear.js';
 import { moveCash, money } from './money.js';
@@ -38,11 +42,17 @@ const open = (state, op) => state.inbox.some((m) => m.kind === 'poach' && !m.res
 const free = (state, op, busy) => !op.freelance && !busy.has(op.id) && (op.condition.injury === 'healthy' || op.condition.injury === 'light');
 
 /** What matching costs: their new pay. */
-export const matchPay = (op) => round50(Math.max(op.wage, marketWage(op)) * MOBILITY.raise);
+export const matchPay = (op, state = null) => round50(Math.max(op.wage, askOf(state, op)) * MOBILITY.raise); // the city pyramid: our division's ask
 
 /** A tong that could pay for them: active, holding the buyout and some weeks' wage. Hash-picked among those. */
 function buyerFor(state, op, week) {
-  const tongs = (state.rivals?.tongs ?? []).filter((t) => t.status === 'active' && t.wealth >= buyoutAmount(t, op.wage) + MOBILITY.cashCover * op.wage);
+  const all = (state.rivals?.tongs ?? []).filter((t) => t.status === 'active' && t.wealth >= buyoutAmount(t, op.wage) + MOBILITY.cashCover * op.wage);
+  // The city pyramid (step 3, proposal section 4): approaches come from the division above when it can pay (they can offer
+  // more), else from ours or higher; a house below asks only when nobody above can. Promotion is the answer to losing people.
+  const d = divisionOf(state);
+  const tier = (t) => (t.division == null || d == null ? 0 : t.division === Math.min(d + 1, TOP_DIVISION) ? 2 : t.division >= d ? 1 : 0);
+  const best = Math.max(0, ...all.map(tier));
+  const tongs = all.filter((t) => tier(t) === best);
   if (!tongs.length) return null;
   return tongs[Math.floor(hashRng('poach-tong', state.seed ?? 0, op.id, week)() * tongs.length)];
 }
@@ -80,13 +90,13 @@ export function weeklyPoach(state) {
   const tong = buyerFor(state, op, week);
   if (!tong) return;
   const buyout = buyoutAmount(tong, op.wage);
-  const vars = { op: op.handle, tong: tong.name, pay: money(matchPay(op)), buyout: money(buyout) };
+  const vars = { op: op.handle, tong: tong.name, pay: money(matchPay(op, state)), buyout: money(buyout) };
   op.poachSnoozeUntil = state.day + MOBILITY.snoozeDays;
   state.inbox.unshift({
     id: `poach-${op.id}-${state.day}`, type: 'crew', day: state.day,
     subject: fill(POACH_TEXT.subject, vars), body: fill(POACH_TEXT.body, vars) + (bookGrade(state, op.runnerId ?? op.id) ? ` ${BOOK_TEXT.poachNote}` : ''), kind: 'poach', // the slate is wording only: no odds read it
-    options: [{ id: 'match', label: `Match it (${money(matchPay(op))} a week)` }, { id: 'go', label: `Let them go (${money(buyout)} to us)` }],
-    payload: { opId: op.id, tongId: tong.id, expiresDay: state.day + MOBILITY.expiryDays, pay: matchPay(op), buyout },
+    options: [{ id: 'match', label: `Match it (${money(matchPay(op, state))} a week)` }, { id: 'go', label: `Let them go (${money(buyout)} to us)` }],
+    payload: { opId: op.id, tongId: tong.id, expiresDay: state.day + MOBILITY.expiryDays, pay: matchPay(op, state), buyout },
     blocking: false, resolved: false, read: false,
   });
 }
