@@ -186,7 +186,9 @@ test('a listed name stays with its tong for the player for three weeks: nobody e
       const c = r.cards.find((x) => x.id === id);
       if (!c) continue;
       assert.notEqual(r.offer?.cardId, id, 'never the ordinary free name');
-      if (c.listedDay != null) { if (seen.has(id)) assert.equal(c.tongId, seen.get(id), 'still with the house that listed them'); seen.set(id, c.tongId); checked++; }
+      // One listing at a time (2026-12-07): a name whose sale ended can move on and be listed again by its new house later.
+      const key = `${id}@${c.listedDay}`;
+      if (c.listedDay != null) { if (seen.has(key)) assert.equal(c.tongId, seen.get(key), 'still with the house that listed them'); seen.set(key, c.tongId); checked++; }
     }
   });
   assert.ok(checked > 0);
