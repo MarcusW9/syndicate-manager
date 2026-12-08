@@ -1,6 +1,6 @@
 // Builds, slice 3-ii-a (data/builds.js; drafts/HANDOFF-builds-3iia.md). The small pure reads around a runner's build. The rules that
 // play it (the burst, the infection, the tick) are in core/fight.js; nothing here draws.
-import { MOVES, PAYLOADS, GIVEN_BUILD } from '../data/builds.js';
+import { MOVES, PAYLOADS, GIVEN_BUILD, BOW_JOBS } from '../data/builds.js';
 import { ENEMIES } from '../data/fights.js';
 
 /** A runner's build as the fight reads it: { move, payload } with real ids, or null for no build. Unknown ids are dropped. */
@@ -14,6 +14,8 @@ export function buildOf(op) {
 
 /** Does a body of this kind shrug the payload off (a tag the payload lists as immune)? */
 export const immuneTo = (kind, payloadId) => (PAYLOADS[payloadId]?.immune ?? []).some((t) => (ENEMIES[kind]?.foeTags ?? []).includes(t));
+/** Is a body of this kind outside what the payload works on (its `only` tags; Surge Arrow, machines only)? Not a shrug: nothing is said. */
+export const offTarget = (kind, payloadId) => { const only = PAYLOADS[payloadId]?.only; return !!only && !only.some((t) => (ENEMIES[kind]?.foeTags ?? []).includes(t)); };
 
 /**
  * A crew with the given build (data/builds.js GIVEN_BUILD) on its best combat runner: the one the planning read already sends to
@@ -43,5 +45,6 @@ export function buildPieces(op) {
 /** The pieces they could learn now: an empty slot, and the base stats for it. Not about timing (core/levelup.js). */
 export function eligiblePieces(op) {
   const held = op.build ?? {};
-  return Object.values(PIECES).filter((p) => !p.draft && !PIECES[held[p.slot]] && Object.entries(p.needs ?? {}).every(([stat, n]) => (op.stats?.[stat] ?? 0) >= n));
+  return Object.values(PIECES).filter((p) => !p.draft && !PIECES[held[p.slot]] && Object.entries(p.needs ?? {}).every(([stat, n]) => (op.stats?.[stat] ?? 0) >= n)
+    && (!p.bow || (op.track?.bow ?? 0) >= BOW_JOBS)); // a bow piece also needs jobs carrying a bow (2026-12-07)
 }

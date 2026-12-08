@@ -7,7 +7,8 @@
 import { TRAITS } from '../data/traits.js';
 import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
-import { MOVES, PAYLOADS } from '../data/builds.js';
+import { MOVES, PAYLOADS, BOW_JOBS } from '../data/builds.js';
+import { kitJobs } from './specialisations.js';
 
 /** Base stats short of a gate: [{ stat, need, have }], empty when met. Base stats only, before gear and traits, as the offers read them. */
 export function missingFor(op, needs = {}) {
@@ -19,8 +20,9 @@ export function missingFor(op, needs = {}) {
 /**
  * Everything a runner holds, and what is gated by stats: { held, reachable }.
  *   held       [{ kind: 'born'|'earned'|'spec'|'move'|'payload', id, name, desc }]
- *   reachable  [{ kind: 'spec'|'move'|'payload', id, name, desc, needs, missing }] for open places only: a specialisation while
- *              they have none, a piece while that slot is empty. `missing` is empty when the stats are met.
+ *   reachable  [{ kind: 'spec'|'move'|'payload', id, name, desc, needs, missing, kit? }] for open places only: a specialisation while
+ *              they have none, a piece while that slot is empty. `missing` is empty when the stats are met; a bow piece's `kit` is its
+ *              jobs carrying a bow (2026-12-07).
  */
 export function abilitiesOf(op) {
   const held = [];
@@ -36,7 +38,10 @@ export function abilitiesOf(op) {
   }
 
   const reachable = [];
-  const gate = (kind, id, def) => reachable.push({ kind, id, name: def.name, desc: def.desc, needs: { ...(def.needs ?? {}) }, missing: missingFor(op, def.needs) });
+  // A bow piece also carries its jobs gate (`kit`, as skillMenu: jobs carrying a bow, data/builds.js BOW_JOBS; 2026-12-07): it is offered only when
+  // both are met (core/builds.js eligiblePieces).
+  const gate = (kind, id, def) => reachable.push({ kind, id, name: def.name, desc: def.desc, needs: { ...(def.needs ?? {}) }, missing: missingFor(op, def.needs),
+    ...(def.bow ? { kit: { kit: 'bow', inside: true, need: BOW_JOBS, have: op?.track?.bow ?? 0 } } : {}) });
   if (!spec) for (const [id, def] of Object.entries(SPECIALISATIONS)) gate('spec', id, def);
   for (const slot of ['move', 'payload']) {
     if (pieces[slot][build[slot]]) continue;
@@ -54,8 +59,9 @@ const STATE_ORDER = { held: 0, ready: 1, locked: 2 };
  *   items  [{ slot, id, name, desc, needs, missing, state, full }] held first, then ready, then locked (a stable order inside each).
  *          state 'held' (theirs), 'ready' (every gate met and the place open: they can learn it at a level-up, core/levelup.js),
  *          'locked' (a gate short, or `full`: the place is taken, and a move, payload or specialisation, once learned, is not replaced).
- *          A specialisation also carries `kit` { kit, need, have }: jobs on overwatch with its kit, a gate of its own (shown since the
- *          level-ups, 2026-11-20: a requirement, not a story; owner's call 3 of 2026-11-18).
+ *          A specialisation also carries `kit` { kit, inside, need, have }: jobs on overwatch with its kit (or, `inside`, on the inside team
+ *          carrying it: the Stringer's bow), a gate of its own (shown since the level-ups, 2026-11-20: a requirement, not a story; owner's
+ *          call 3 of 2026-11-18). A bow piece carries the same, for jobs carrying a bow (data/builds.js BOW_JOBS, 2026-12-07).
  * A draft piece (part B) is left out, as in abilitiesOf.
  */
 export function skillMenu(op) {
@@ -70,7 +76,9 @@ export function skillMenu(op) {
       const missing = missingFor(op, needs);
       const held = have[slot] === id;
       const full = !held && have[slot] !== null;
-      const kit = slot === 'spec' ? { kit: def.kit, need: def.jobs ?? 0, have: op?.track?.overwatch?.[def.kit] ?? 0 } : null;
+      // The jobs gate: a specialisation's jobs with its kit (on overwatch, or inside carrying it: the Stringer), a bow piece's jobs carrying a bow.
+      const kit = slot === 'spec' ? { kit: def.kit, ...(def.inside ? { inside: true } : {}), need: def.jobs ?? 0, have: kitJobs(op, def) }
+        : def.bow ? { kit: 'bow', inside: true, need: BOW_JOBS, have: op?.track?.bow ?? 0 } : null;
       const kitShort = kit ? kit.have < kit.need : false;
       items.push({ slot, id, name: def.name, desc: def.desc, needs, missing, full, ...(kit ? { kit } : {}), state: held ? 'held' : !full && !missing.length && !kitShort ? 'ready' : 'locked' });
     }

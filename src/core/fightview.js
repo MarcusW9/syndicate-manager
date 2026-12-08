@@ -10,7 +10,7 @@ import { makeRng } from './rng.js';
 import { FIGHT } from '../data/fights.js';
 import { ENEMIES } from '../data/fights.js';
 import { MOVES, PAYLOADS } from '../data/builds.js';
-import { immuneTo } from './builds.js';
+import { immuneTo, offTarget } from './builds.js';
 import { lineText, kindWord, kindPlural, enemyName, chanceWord, hpWord, nameList } from './fighttext.js';
 
 const handleOf = (b, id) => b.runners.find((r) => r.id === id)?.handle ?? id;
@@ -267,7 +267,7 @@ export function buildRead(b) {
 
   let blocked = null; let used = false;
   const answers = built.map((r) => {
-    const m = MOVES[r.build.move]; const pl = PAYLOADS[r.build.payload];
+    const m = F.moveOf(r); const pl = F.payloadOf(r); // a bow piece with no bow in hand does nothing this fight (2026-12-06)
     const lines = [];
     if (m) {
       const ok = upAtOnce >= F.moveNeedsUp(m);
@@ -275,14 +275,15 @@ export function buildRead(b) {
       lines.push(ok ? lineText('build.answer.move.fits', { piece: m.name, reach: m.reach }) : lineText('build.answer.move.few', { piece: m.name, need: F.moveNeedsUp(m) }));
     }
     if (pl) {
-      const no = kinds.filter((k) => immuneTo(k, pl.id)); const yes = kinds.filter((k) => !no.includes(k));
+      const no = kinds.filter((k) => immuneTo(k, pl.id)); const yes = kinds.filter((k) => !no.includes(k) && !offTarget(k, pl.id)); // `only`: Surge Arrow, machines
       if (yes.length) { lines.push(lineText('build.answer.payload.works', { piece: pl.name, kinds: plural(yes) })); used = true; }
+      else if (!no.length) lines.push(lineText('build.answer.payload.idle', { piece: pl.name }));
       if (no.length) { lines.push(lineText('build.answer.payload.blocked', { piece: pl.name, kinds: plural(no) })); blocked = blocked ?? { r, pl, no }; }
     }
     return { id: r.id, handle: r.handle, tags: [m?.name, pl?.name].filter(Boolean), text: lines.join(' ') };
   });
   const who = nameList(built.map((r) => r.handle));
-  const pieces = nameList(built.flatMap((r) => [MOVES[r.build.move]?.name, PAYLOADS[r.build.payload]?.name]).filter(Boolean));
+  const pieces = nameList(built.flatMap((r) => [MOVES[r.build.move]?.name, PAYLOADS[r.build.payload]?.name]).filter(Boolean)); // named even with no bow in hand: the advice says they have little to work with
   let advice;
   if (blocked) {
     const tag = (ENEMIES[blocked.no[0]]?.foeTags ?? []).find((t) => PAYLOADS[blocked.pl.id].immune.includes(t));

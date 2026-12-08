@@ -36,7 +36,8 @@ test('earned traits never show as reachable: their progress stays hidden', () =>
 test('a piece with its gate met is one Joss could offer, and the read agrees with the offers', () => {
   for (const stats of [{ combat: 9, medical: 7 }, { combat: 12, medical: 8 }, { combat: 15, medical: 14, piloting: 10 }]) {
     const op = runner({ stats: { ...runner().stats, ...stats } });
-    const met = abilitiesOf(op).reachable.filter((r) => (r.kind === 'move' || r.kind === 'payload') && !r.missing.length).map((r) => r.id).sort();
+    // A bow piece also needs its jobs carrying a bow (`kit`, 2026-12-07: the bow abilities come only after bow jobs).
+    const met = abilitiesOf(op).reachable.filter((r) => (r.kind === 'move' || r.kind === 'payload') && !r.missing.length && (!r.kit || r.kit.have >= r.kit.need)).map((r) => r.id).sort();
     assert.deepEqual(met, eligiblePieces(op).map((p) => p.id).sort());
   }
 });
@@ -72,7 +73,7 @@ test('skillMenu lists every skill once, held first, with the state of each', () 
 });
 
 test('skillMenu with nothing held: everything is ready or short, nothing is full', () => {
-  const m = skillMenu(runner({ stats: { combat: 20, cool: 20, tech: 20, medical: 20, piloting: 20, agility: 20, marksmanship: 20 }, track: { overwatch: { rifle: 9, drone: 9 } } })); // agility: the Counter's gate (2026-12-01)
+  const m = skillMenu(runner({ stats: { combat: 20, cool: 20, tech: 20, medical: 20, piloting: 20, agility: 20, marksmanship: 20 }, track: { overwatch: { rifle: 9, drone: 9 }, bow: 9 } })); // agility: the Counter's gate (2026-12-01); bow: the Stringer's and the bow pieces' jobs (2026-12-07)
   assert.ok(m.items.every((i) => i.state === 'ready' && !i.full));
 });
 test('skillMenu: a specialisation also needs its jobs on overwatch (a shown gate since the level-ups, 2026-11-20)', () => {

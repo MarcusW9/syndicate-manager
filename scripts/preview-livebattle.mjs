@@ -32,7 +32,7 @@ const rounds = Number(flag('rounds', '3'));
 const wide = bool('wide');
 const reduced = bool('reduced');
 const special = flag('special');
-const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|breach|patch|van|overwatch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
+const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|breach|patch|van|overwatch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
 const aura = bool('aura'); // --aura: poll while a round plays and keep a frame for each stage of the medic's aura (glow, orb, landing)
 const knots = flag('knots');
 const foes = Number(flag('foes', '0'));
@@ -104,7 +104,7 @@ try {
       await next.click();
     }
     if (effect) {
-      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-glint, .fs-laser, .fs-crack, .fs-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
+      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-glint, .fs-laser, .fs-crack, .fs-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
       let k = 0;
       for (let t = 0; t < 6000 && k < 8; t += 130) {
         await page.waitForTimeout(130);
@@ -121,6 +121,8 @@ try {
       await page.waitForTimeout(700); await shot(`round-${r}-special-title`);
       for (let k = 1; k <= 6; k++) { await page.waitForTimeout(260); await shot(`round-${r}-special-${k}`); }
     } else { await page.waitForTimeout(1300); await shot(`round-${r}-mid`); }
+    // A pin at rest ("Straining at the line", 2026-12-07): six close frames of the pinned body, 0.2 s apart (a lunge or two in a 2.4 s cycle), to see the tether go taut.
+    if (effect === 'pin' && r === 1) for (let z = 1; z <= 6; z++) { await page.waitForTimeout(z === 1 ? 300 : 200); const c = await page.evaluate(() => { const b = document.querySelector('.fs-st--pinned')?.parentNode?.getBoundingClientRect(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }); if (c) { const f = join(out, `${String(++n).padStart(2, '0')}-pin-strain-${z}.png`); await page.screenshot({ path: f, clip: { x: c.x - 40, y: c.y - 32, width: 80, height: 64 } }); console.log(f); } }
     await page.waitForTimeout(pace === 'watch' ? 4500 : 2600);
     const t1 = await now();
     await shot(`round-${r}-after`);

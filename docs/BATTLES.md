@@ -3,7 +3,35 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
-## Short Circuit (2026-12-06)
+## The Stringer (2026-12-07, save v109)
+
+A specialisation for an inside runner (`data/specialisations.js` `stringer`: `kit: 'bow'`, `inside: true`, Marksmanship 10, three jobs on the inside team carrying a bow, counted in `op.track.bow` by `core/specialisations.js noteBowJob` at the job's end). In a fight, `runnerOf` sets `r.stringer` for a Stringer whose weapon in hand is a bow.
+
+- **First arrow.** On a stealth approach `buildFight` sets `b.firstArrow` to the first Stringer's id. In round 1, after overwatch and before the turret and the crew's actions, `playRound` has them loose one free attack (`strike` mode `'first'`, lines `firstHit`/`Crack`/`Out`/`Miss`, flagged `first`, `order: 'first'`) at the enemy whose aimed threat this round has the highest shown chance, then the lowest number. It is a plain bow attack in every other way: rolled on Marksmanship, the plate, the bow's own pieces (a pin from Pinning Shot or Surge Arrow lands as from any arrow). Spent hit or miss; the runner's own action still comes. It can only lower the risk shown: it acts before every threat and can only take a shooter out or pin it.
+- **Ghost kills.** `b.quiet` starts true and goes false when a gun goes off on the crew's side: a runner's ranged attack without a bow (in `strike`), a shot from overwatch (rifle or drone), a hall's turret. Blades, fists and the Counter are quiet. `b.bowDrops` counts enemies a bow put down. When the fight ends (`runfight.js endFight`), `ghostOf(am, b)` takes `effect.ghost` (1) off `am.extraHeat` if the fight was quiet, a bow dropped someone and a Stringer stood in it (not dead), never more than the job's earned heat (`am.extraHeat`, so at most to 0), and not for a raid or a post. The fight's end report says so ("No gun went off: … kept it a ghost fight (Ghost kills), one less heat."), and the record carries `saved`. A fight saved before v109 has no `quiet` and is never a ghost fight.
+
+The bow pieces' gate (the same day): a piece with `bow: true` is learned only after `BOW_JOBS` (2) jobs carrying a bow (`core/abilities.js skillMenu` and `abilitiesOf` carry it as `kit`, `core/builds.js eligiblePieces` agrees).
+
+On the stage (the Ability Lab picks, `docs/mockups/ABILITY-MOCKUPS.md`): a bow's shot draws the bow and its lit string, the arrow, a thunk with no flash and lint (`ui/fightstage.js arrowShot`, from the unit's `arrow`, `core/fightmap.js bowLook`); First arrow floats over the archer; Through and Through has its own drawing (`throughShot`); a pin going on is a `pin` step (`pinOn`), and the status rests as an arrow at the feet with the body straining at a taut line (`pinned`, "Straining at the line"; the line breaks when the pin is spent, `pinSpent`) or, from Surge Arrow, as `shorted` (`runfight.js statusesOf`): sparks and the ring gone dark.
+
+`r.bow`, `r.stringer` and `b.firstArrow` are in `oddsKey`, so a planning read with a Stringer never reuses the odds of the same crew without one; the planning read builds the fight with the approach, so First arrow is in the odds shown.
+
+Tests: `tests/bow.test.js` (the gate, First arrow, Ghost kills, the odds key), `tests/saves.test.js` (v108 to v109).
+
+## The folding bow (2026-12-06, save v108)
+
+A runner whose weapon is a folding bow (`data/gear.js GEAR.bow`: damage 4, `aim: 'marksmanship'`, `closeRange: 1`) shoots on Marksmanship with −1 at close range (the rifle's rule, `atClose`, at half the rifle's −2). `battle.js weaponOf` takes a sidearm first, then a rifle, then a bow, then a close weapon; `runnerOf` sets `r.bow`. Three pieces work only with a bow in hand (`bow: true` in `data/builds.js`, as Ricochet's `gun: true`; `fight.js moveOf`/`payloadOf` drop a piece whose weapon is missing, so `piecesOn` never lists it):
+
+| Piece | Slot, needs | What it does | Vocabulary |
+| --- | --- | --- | --- |
+| **Through and Through** | move; Marksmanship 10 | Once a fight: when the runner's attack drops an enemy, the arrow carries on into the next enemy of the same group that is up, one more attack rolled as any other. Its own kill carries no further. | `onKill`, `nextInGroup`, `'burst'` (in `fall`); `strike` mode `'through'`, lines `throughHit`/`Crack`/`Out`/`Miss`, flagged `burst` and `jumpFrom`, so the stage draws it as a special move from the fallen body (`data/fightLooks.js SPECIAL_MOVES.through`, drawn as the ricochet's round for now) |
+| **Pinning Shot** | move; Marksmanship 8, Nerve 8 | Every hit that gets past the plate pins the target. | `onHit`, `target`, `{ apply: 'pinned' }` |
+| **Surge Arrow** (`surgeArrow`; was Short Circuit until 2026-12-08) | payload; Hacking 8 | A hit, or a shot that only cracks a plate, pins a machine. People are untouched and nothing is said (not a shrug). | `onHit` and `onCrack`, `{ apply: 'pinned' }`; `only: ['synthetic']` (`core/builds.js offTarget`) |
+
+**`pinned`** (a status like the others: `VOCAB.status`, `STATUS`, in `oddsKey`; colour ice blue, `.fs-status--pinned`, `fs-st--pinned` on the map) costs the body its next action. The crew acts before the threats resolve, so a pin put on during the crew's actions cancels the body's threat this round at once (`put`), which can only lower the risk that was shown. A body with no threat left this round keeps the pin; the card it draws next round is spent unplayed (`telegraph`, the line `pinnedRound`). Either way the pin is `spent` and cleared at that round's end, so a body loses at most one action a round to it and is never re-pinned the round it lost one. The planning read (`fightview.js buildRead`) counts a bow piece only with a bow in hand, and says Surge Arrow "has nothing to work on" in a fight with no machines.
+
+Every number is a first value; no sim has run on them. Tests: `tests/bow.test.js`. Not built (offered, not picked): bow overwatch with no heat, a bow over a sidearm on a stealth approach. A free first arrow came the next day as the Stringer's (above).
+## Surge Rounds (2026-12-06; Short Circuit until 2026-12-08)
 
 A payload (`data/builds.js PAYLOADS.shortcircuit`; the owner picked it from the bank's first batch, look: the Ability Lab's Crackle and
 flicker). One piece in the vocabulary's words: `{ when: 'onHit', if: { targetTag: 'synthetic' }, who: 'target', what: { shock: 10 } }`. Two

@@ -53,6 +53,9 @@ export const FIGHT_TEXT = {
   'stage.cracked': 'Cracked',
   'stage.jammed': 'Jammed',
   'stage.jamFail': 'No lock',
+  'stage.firstArrow': 'First arrow', // over a Stringer as they loose before the fight starts (2026-12-07)
+  'stage.pinned': 'Pinned', // where a pinned body's aim broke (Pinning Shot, 2026-12-07)
+  'stage.shorted': 'Shorted', // a machine Surge Arrow put out for its next action (2026-12-07)
   'stage.alarm': 'The alarm is up',
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
@@ -72,6 +75,7 @@ export const FIGHT_TEXT = {
   'stage.special.slash': '{who} commits to the strike.',
   'stage.counter': 'COUNTER', // the word over the Counter's blow on the map (draft, 2026-12-01)
   'stage.special.ping': '{who} sends out a ping.',
+  'stage.special.through': '{who} looks for the one behind.',
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',
   'pressure': '{kind} {n} joins the fight.',
@@ -97,6 +101,8 @@ export const FIGHT_TEXT = {
   'view.status.exposed.textExtra': 'The next hit ignores its armour plate, deals {extra} more and uses up Exposed.',
   'view.status.shaken': 'Shaken',
   'view.status.shaken.text': 'Counts as already gone when its group decides whether to run.',
+  'view.status.pinned': 'Pinned',
+  'view.status.pinned.text': 'Loses its next action: this round\'s if it has not acted yet, otherwise next round\'s.',
   // The owner's wording (2026-11-19): a runner's hit, on the round screen and the weapon card (there with its first letter lower-cased).
   'view.hit': 'Deals {hit} HP ({strong} on a critical hit)',
   // The owner's wording (2026-11-19): a vest's soak, on the armour card (first letter lower-cased there when it follows another line).
@@ -149,6 +155,18 @@ export const FIGHT_TEXT = {
   'counterCrack': "{who} slips the shot and hammers {enemy}'s armour.",
   'counterOut': '{who} slips the shot and drops {enemy}.',
   'counterMiss': '{who} slips the shot, but {enemy} sees the counter coming.',
+  // The bow's Through and Through (2026-12-06, Claude's drafts): the killing arrow carries on into the next of the group.
+  'throughHit': "{who}'s arrow goes clean through and into {enemy}.",
+  'throughCrack': "{who}'s arrow goes clean through and cracks {enemy}'s armour.",
+  'throughOut': "{who}'s arrow goes clean through and drops {enemy} too.",
+  'throughMiss': "{who}'s arrow goes clean through and past {enemy}.",
+  // The Stringer's First arrow (2026-12-07, Claude's drafts): on a stealth approach, one free arrow before the crew acts in round 1.
+  'firstHit': '{who} looses before anyone sees them: the arrow takes {enemy}.',
+  'firstCrack': "{who} looses before anyone sees them: the arrow cracks {enemy}'s armour.",
+  'firstOut': '{who} looses before anyone sees them, and {enemy} drops without a sound.',
+  'firstMiss': "{who} looses before anyone sees them, but the arrow misses {enemy}.",
+  // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
+  'pinnedRound': '{enemy} is still pinned and loses this round.',
   'jamOk': '{who} blocks the signal.',
   'jamFail': '{who} cannot block the signal.',
   'stabilise': '{who} steadies {target}, who is holding on.',
@@ -280,6 +298,7 @@ export const FIGHT_TEXT = {
   'build.advice.blocked': "{who}'s {piece} cannot hurt the {kinds}: {why}. {counter}",
   'build.advice.fits': "{who}'s {pieces} suit this fight. Tap for the breakdown.",
   'build.advice.nothing': "{who}'s {pieces} have little to work with here. Tap for the breakdown.",
+  'build.answer.payload.idle': '{piece} has nothing to work on here.',
   'build.why.synthetic': 'they are machines',
   'build.counter.synthetic': 'Bring a tech who can jam them.',
   'build.threat.group': '{n} enemies at once',
@@ -369,7 +388,7 @@ export const FIGHT_TEXT_VARIANTS = {
     '{enemy} falls to the flames.',
     'The flames finish {enemy}.',
   ],
-  // Short Circuit's shock (2026-12-06; Claude's DRAFT wording, drafts/writing-tasks.md).
+  // Surge Rounds' shock (2026-12-06, as Short Circuit; Claude's DRAFT wording, drafts/writing-tasks.md).
   'shockHit': [
     '{who}\'s round shorts out {enemy}.',
     '{enemy} sparks and stutters under {who}\'s fire.',
@@ -394,6 +413,17 @@ export const FIGHT_TEXT_VARIANTS = {
     '{enemy} falters as another falls.',
     '{enemy} recoils at the fall.',
     '{enemy} starts looking towards the exit.',
+  ],
+  // The bow's pin (2026-12-06, Claude's drafts): {word} is the piece's log word, Pin (Pinning Shot) or Shock (Surge Arrow).
+  'pin': [
+    '{who} pins {enemy} where they stand.',
+    '{who}\'s arrow pins {enemy} down.',
+    '{who} nails {enemy} in place.',
+  ],
+  'shortOut': [
+    '{who}\'s shock head shorts {enemy} out.',
+    '{enemy} sparks and stalls under {who}\'s arrow.',
+    '{who}\'s arrow fries {enemy}\'s wiring for a moment.',
   ],
   'immune': [
     '{enemy} is a machine; the {word} finds no living tissue.',

@@ -1,4 +1,4 @@
-// Short Circuit (2026-12-06; decision log; docs/BATTLES.md "Short Circuit"): a payload whose landed hit on a machine shocks it for HP straight
+// Surge Rounds (2026-12-06; decision log; docs/BATTLES.md "Surge Rounds"): a payload whose landed hit on a machine shocks it for HP straight
 // off the body, past any plate; nothing on people. The stage draws it as the Ability Lab's Crackle and flicker. Run with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ import { SKILL_KIND } from '../src/ui/skillicons.js';
 const SC = { move: null, payload: 'shortcircuit' };
 const SHOCK = PAYLOADS.shortcircuit.pieces[0].what.shock;
 const foe = (n, kind) => ({ n, kind, hp: ENEMIES[kind].hp, max: ENEMIES[kind].hp, absorb: ENEMIES[kind].absorb ?? 0, cover: ENEMIES[kind].cover, out: false, fled: false, deck: ['aim'], di: 0, approaching: false, group: 0 });
-/** One runner with Short Circuit who hits every time on a die of 11 (never strong) and is never hit, a tough protector, and the given enemies. */
+/** One runner with Surge Rounds who hits every time on a die of 11 (never strong) and is never hit, a tough protector, and the given enemies. */
 function fixture(kinds) {
   const crew = createNewGame({ seed: 1 }).crew.filter((o) => ['jax', 'wing'].includes(o.id)).sort((a) => (a.id === 'jax' ? -1 : 1));
   crew.forEach((o, i) => Object.assign(o.stats, { combat: 15, cool: 40, endurance: i ? 30 : 6 }));
@@ -24,7 +24,7 @@ function fixture(kinds) {
   return b;
 }
 const mid = () => 0.5;
-/** Only the Short Circuit runner shoots, at enemy 1; the protector holds. */
+/** Only the Surge Rounds runner shoots, at enemy 1; the protector holds. */
 const onlyJax = (b) => {
   const [jax, wing] = b.runners;
   b.orders[jax.id] = { duty: 'attack', target: 1, fallback: { duty: 'hold', target: null }, priority: ['low'], byStage: null };
@@ -32,7 +32,7 @@ const onlyJax = (b) => {
   return jax;
 };
 
-test('Short Circuit is data in the vocabulary\'s words: a payload, one onHit shock on machines only', () => {
+test('Surge Rounds is data in the vocabulary\'s words: a payload, one onHit shock on machines only', () => {
   const p = PAYLOADS.shortcircuit;
   assert.equal(p.slot, 'payload');
   assert.deepEqual(p.pieces, [{ when: 'onHit', if: { targetTag: 'synthetic' }, who: 'target', what: { shock: SHOCK } }]);

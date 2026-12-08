@@ -12,7 +12,7 @@
   const flicker = (u, id, ms = 360) => { const g = u.tok[id].g; return tween(ms, (e, t) => { g.style.opacity = t < 1 ? (Math.random() < 0.5 ? 0.35 : 1) : 1; }).then(() => { g.style.opacity = 1; }); };
 
   Kit.ability({
-    id: 'shortcircuit', name: 'Short Circuit',
+    id: 'shortcircuit', name: 'Surge Rounds (was Short Circuit)',
     rules: 'Payload (candidate): a hit on a drone (synthetic) shocks it for extra damage that the plate doesn’t stop. Not in the game. Drawn on a heavier gun platform (proposed 2026-12-06): today’s drone is a 10 HP scout that any landed hit drops, so the shock would rarely matter on it.',
     decided: "Crackle and flicker (owner, 2026-12-06). Built in fightstage.js (the blue round, the shock step) with the payload, the same day.",
     variants: [

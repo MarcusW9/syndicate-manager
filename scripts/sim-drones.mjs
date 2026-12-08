@@ -1,5 +1,5 @@
 // Drone variety (2026-12-06; decision log): each job that can draw a drone force, fought against its corporate offer and its
-// drone offer, with no build, the given build (Ricochet and the Cytotoxic Vector, which can't touch machines) and Ricochet with Short Circuit.
+// drone offer, with no build, the given build (Ricochet and the Cytotoxic Vector, which can't touch machines) and Ricochet with Surge Rounds.
 //   node scripts/sim-drones.mjs [crews=30] [runs=40]
 // DECLARED BEFORE THE RUN: every job whose opposition lists 'drones', at its own threat and difficulty; crews of 4, 5 and 6
 // with combat 11-16, cool 6-14, tech 8-14, medical 6-14 (seeded), first runner a tech, second a medic (as sim-standard-force.mjs);
@@ -51,7 +51,7 @@ for (const job of JOBS) {
       }
     }
     const P = (x) => `${(100 * x / acc.n).toFixed(0)}%`;
-    rows.push(`| ${job} | ${force} | ${build ? `Ricochet + ${build.payload === 'cytotoxic' ? 'Cytotoxic' : 'Short Circuit'}` : 'none'} | ${risk} | ${(acc.hp / acc.n).toFixed(0)} | ${P(acc.win)} | ${P(acc.down)} | ${P(acc.dead)} | ${(acc.rounds / acc.n).toFixed(1)} |`);
+    rows.push(`| ${job} | ${force} | ${build ? `Ricochet + ${build.payload === 'cytotoxic' ? 'Cytotoxic' : 'Surge Rounds'}` : 'none'} | ${risk} | ${(acc.hp / acc.n).toFixed(0)} | ${P(acc.win)} | ${P(acc.down)} | ${P(acc.dead)} | ${(acc.rounds / acc.n).toFixed(1)} |`);
   }
 }
 console.log('| job | force | build | risk | enemy HP at start | win | someone down | someone dead | rounds |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |');

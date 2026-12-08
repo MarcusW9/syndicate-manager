@@ -6,19 +6,19 @@
 // Decorative only: the skill's name always sits beside it (ART.md rule 1), so the badge is aria-hidden.
 //
 // Colour is the family, so a list reads at a glance: moves cyan, specialisations sodium gold, and each payload the colour of the
-// status it puts on (the stage's rings: infected green, burning orange, marked red, exposed yellow, shaken violet; data/builds.js,
+// status it puts on (the stage's rings: infected green, burning orange, marked red, exposed yellow, shaken violet, pinned ice blue; data/builds.js,
 // ui/styles.css `.fs-status--*`). A skill the runner cannot have yet is drawn grey by CSS (`.skillbadge--locked`), never here.
 
 export const SKILL_COLOURS = {
   move: '#3de8d8', spec: '#f0bd3f',
-  infected: '#8dff6a', burning: '#ff8a3d', marked: '#ff4d5e', exposed: '#ffd84d', shaken: '#b48cff',
-  shock: '#7fd8ff', // Short Circuit (2026-12-06): the stage's shock blue
+  infected: '#8dff6a', burning: '#ff8a3d', marked: '#ff4d5e', exposed: '#ffd84d', shaken: '#b48cff', pinned: '#6ec8ff',
+  shock: '#7fd8ff', // Surge Rounds (2026-12-06, as Short Circuit): the stage's shock blue
 };
 
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
-  ricochet: 'move', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock',
-  marksman: 'spec', droneJockey: 'spec',
+  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock',
+  marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
 };
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -37,6 +37,23 @@ function artD(id) {
     ricochet: `<path d="M8 38 19 17l10 19 9-15" fill="none" stroke="${C}" stroke-width="3.600" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="19" cy="17" r="5.200" fill="${M}"/><circle cx="29" cy="36" r="5.200" fill="${M}"/><circle cx="38" cy="21" r="5.200" fill="${M}"/>
       <circle cx="19" cy="17" r="2.200" fill="${C}"/><circle cx="29" cy="36" r="2.200" fill="${C}"/><circle cx="38" cy="21" r="2.200" fill="${C}"/>`,
+    // Counter, "Sidestep" (owner's pick, 2026-12-08; docs/mockups/2026-12-07-ability-art/): the runner leans out of the way, where they
+    // stood a dashed outline with the round going through it, and a knuckle burst landing on the right.
+    counter: `<circle cx="16" cy="13" r="5" fill="none" stroke="${M}" stroke-width="1.600" stroke-dasharray="2.400 2"/><path d="M16 19v13l-4 10M16 32l4 10" fill="none" stroke="${M}" stroke-width="1.600" stroke-dasharray="2.400 2" stroke-linecap="round"/>
+      <path d="M2 24H34" stroke="${rim}" stroke-width="1.600" stroke-dasharray="3 2.400" stroke-linecap="round" opacity=".8"/>
+      <circle cx="30" cy="12" r="5.200" fill="${C}"/><path d="M28 18l4 12-3 12M32 30l6 11M29 22l9 2" fill="none" stroke="${C}" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M42.0,18.0L43.2,21.9L47.2,21.0L44.4,24.0L47.2,27.0L43.2,26.1L42.0,30.0L40.8,26.1L36.8,27.0L39.6,24.0L36.8,21.0L40.8,21.9Z" fill="${rim}"/>`,
+    // The bow's (2026-12-06): an arrow through one body and into the next; an arrow standing in a plate; a shock head with its spark.
+    throughAndThrough: `<circle cx="17" cy="27" r="7.500" fill="${M}"/><circle cx="33" cy="21" r="7.500" fill="${M}"/>
+      <path d="M4 32 42 17" stroke="${C}" stroke-width="3" stroke-linecap="round"/><path d="M44 16l-8 .500 2.600 6z" fill="${rim}"/>
+      <path d="M4 32l-1-5 4 3.600M4 32l1.500 4.600-4.400-1.800" stroke="${C}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    pinningShot: `<path d="M6 38h36v5H6z" fill="${M}"/><path d="M6 38h36v1.600H6z" fill="${steelRim}"/>
+      <path d="M13 9l14 29" stroke="${C}" stroke-width="3.200" stroke-linecap="round"/><path d="M25 34l4.500 8 .800-9.200z" fill="${rim}"/>
+      <path d="M13 9l-5.500 1.600M13 9l1.500-5.500M16 15l-5.500 1.600M16 15l1.500-5.500" stroke="${C}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M33 30l5-3M34 36h6" stroke="${rim}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`,
+    surgeArrow: `<path d="M5 30 25 22" stroke="${M}" stroke-width="3" stroke-linecap="round"/><path d="M24 17l9 3-7 8z" fill="${C}"/>
+      <path d="M33 8l-6 12h6l-5 12 12-15h-6l5-9z" fill="${C}"/><path d="M33 8l5 0-5 9h6l-3 4 6-4h-6l5-9z" fill="${rim}" opacity=".55"/>
+      <circle cx="12" cy="38" r="2" fill="${rim}"/><circle cx="20" cy="41" r="1.400" fill="${rim}" opacity=".7"/>`,
     cytotoxic: `<path d="M24 6c6 8 11 13 11 19a11 11 0 0 1-22 0c0-6 5-11 11-19z" fill="${C}"/><path d="M24 6c6 8 11 13 11 19a11 11 0 0 1-5 9.200c3-7 .500-16-6-28.200z" fill="${rim}" opacity=".55"/>
       <circle cx="21" cy="27" r="3.600" fill="${K}"/><circle cx="27.500" cy="31" r="2" fill="${K}"/><path d="M14 41h20v3H14z" fill="${C}" opacity=".7"/>`,
     contagion: `<path d="M16 8c4 6 8 10 8 14.500a8 8 0 0 1-16 0C8 18 12 14 16 8z" fill="${C}"/><path d="M16 8c4 6 8 10 8 14.500a8 8 0 0 1-3.500 6.600C22.500 22 21 15 16 8z" fill="${rim}" opacity=".55"/>
@@ -60,6 +77,11 @@ function artD(id) {
       <path d="M33 27l10 4.500-10 4.500 2.400-4.500z" fill="${rim}"/>`,
     marksman: `<circle cx="24" cy="24" r="14" fill="none" stroke="${C}" stroke-width="4.200"/><circle cx="24" cy="24" r="6" fill="${K}"/><circle cx="24" cy="24" r="3" fill="${rim}"/>
       <path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="${C}" stroke-width="3.200" stroke-linecap="round"/>`,
+    // The Stringer (2026-12-07): a drawn bow side on, its string lit and pulled back to the nock, the arrow laid on it.
+    stringer: `<path d="M17 6c13 6 13 30 0 36" fill="none" stroke="${M}" stroke-width="3.600" stroke-linecap="round"/>
+      <path d="M17 6 8 24l9 18" fill="none" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M8 24h34" stroke="${C}" stroke-width="2.800" stroke-linecap="round"/><path d="M44 24l-7-3.600v7.200z" fill="${rim}"/>
+      <path d="M8 24l-3.600-3.400M8 24l-3.600 3.400M12 24l-3.600-3.400M12 24l-3.600 3.400" stroke="${C}" stroke-width="1.800" stroke-linecap="round"/>`,
     droneJockey: `<path d="M13 13l22 22M35 13L13 35" stroke="${M}" stroke-width="3.400" stroke-linecap="round"/>
       <circle cx="11" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="11" cy="37" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="37" r="6.500" fill="${C}" opacity=".85"/>
       <rect x="17.500" y="17.500" width="13" height="13" rx="2.500" fill="${M}"/><rect x="21" y="21" width="6" height="6" rx="1.200" fill="${C}"/>`,

@@ -34,6 +34,11 @@
 //   are draft wording, the owner's to write (drafts/writing-tasks.md).
 //   gun: the move fires only for a runner carrying a gun (a sidearm or a rifle); a bare-handed runner keeps it for when they pick one
 //   up (owner, 2026-12-01: "Ricochet needs a gun").
+//   bow: the move (or payload) works only for a runner whose weapon is a folding bow (data/gear.js GEAR.bow); without one they keep it
+//   for when they carry one (2026-12-06, the owner's bow-only abilities; core/fight.js moveOf and payloadOf). A bow piece is learned only
+//   after BOW_JOBS jobs on the inside team carrying a bow (op.track.bow; owner, 2026-12-07, "the bow abilities offered only after bow
+//   jobs"): a gate of its own, like a specialisation's overwatch jobs (core/abilities.js skillMenu).
+export const BOW_JOBS = 2;
 export const MOVES = {
   ricochet: {
     id: 'ricochet', name: 'Ricochet', reach: 3, uses: 1, look: 'ricochet', gun: true,
@@ -52,6 +57,26 @@ export const MOVES = {
     slot: 'move', needs: { agility: 10 },
     desc: 'Once per fight, when an enemy shot misses them, they close on the shooter and strike back with close combat. Agility adds to the blow, like Strength.',
     offer: '{op} is never where the shot lands. With Counter, they would be on the shooter before the next one.',
+  },
+  // The bow's own moves (2026-12-06; docs/mockups/2026-12-06-cyber-bow, the owner's pick "Bow-only abilities"). Names and wording are
+  // drafts (drafts/writing-tasks.md); every number a first value.
+  // Through and Through: a killing arrow carries on into the next enemy of the same group up (`onKill`, `nextInGroup`, 'burst': one
+  // attack, rolled as any other). Once a fight. The stage draws the carry-on as the move's look.
+  throughAndThrough: {
+    id: 'throughAndThrough', name: 'Through and Through', uses: 1, look: 'through', bow: true,
+    pieces: [{ when: 'onKill', who: 'nextInGroup', what: 'burst' }],
+    slot: 'move', needs: { marksmanship: 10 },
+    desc: 'Once per fight, with a bow: an arrow that drops its target carries on into the next enemy of the same group, as a second shot.',
+    offer: '{op} could put an arrow through one of them and into the one behind.',
+  },
+  // Pinning Shot: a bow hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
+  // a pinned body cannot be pinned again until the pin has cost it an action (core/fight.js put).
+  pinningShot: {
+    id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],
+    slot: 'move', needs: { marksmanship: 8, cool: 8 },
+    desc: 'With a bow, a hit that gets past the armour pins the target: it loses its next action (its shot this round, or the next one if it has already gone).',
+    offer: '{op} could pin a shooter where they stand, before they get their shot off.',
   },
 };
 
@@ -132,12 +157,28 @@ Object.assign(PAYLOADS, {
   },
 });
 
-// Short Circuit (2026-12-06; owner's pick of the bank's first batch, decision log; look: the Ability Lab's Crackle and flicker). The answer
+// Surge Arrow (2026-12-06 as the bow's "Short Circuit"; renamed 2026-12-08, owner: "surge arrow", when the gun payload below took the
+// old name first). The bow's payload, the owner's bow-only abilities. `only`: enemy tags (ENEMIES `foeTags`) it works on; every other body
+// is untouched and says nothing (core/builds.js offTarget). A shock head: a hit, or a shot that only cracks the plate, shorts a machine
+// out for its next action (status `pinned`, as Pinning Shot). Bow only (`bow: true`).
+Object.assign(PAYLOADS, {
+  surgeArrow: {
+    id: 'surgeArrow', name: 'Surge Arrow', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' },
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }],
+    slot: 'payload', needs: { tech: 8 },
+    desc: 'With a bow, shock-headed arrows: a hit, or one that only cracks the armour, shorts out a machine so it loses its next action. Does nothing to people.',
+    offer: '{op} could tip their arrows with a shock head. Drones hate it.',
+  },
+});
+
+// Surge Rounds (2026-12-06 as "Short Circuit"; renamed 2026-12-08, owner: "Rename both to surge rounds / surge arrow", so the bow's
+// payload above and this one don't share a name; the id stays `shortcircuit`, which saves hold; owner's pick of the bank's first batch,
+// decision log; look: the Ability Lab's Crackle and flicker). The answer
 // to machines the vectors lack: a landed hit on a machine (`synthetic`), even one that only cracks a plate, shocks it for `shock` HP straight
 // off the body, past any plate. Nothing on people. Name, numbers and wording are first values (Claude's; drafts/writing-tasks.md).
 Object.assign(PAYLOADS, {
   shortcircuit: {
-    id: 'shortcircuit', name: 'Short Circuit', family: 'shock', word: 'Shock', immune: [],
+    id: 'shortcircuit', name: 'Surge Rounds', family: 'shock', word: 'Shock', immune: [],
     pieces: [{ when: 'onHit', if: { targetTag: 'synthetic' }, who: 'target', what: { shock: 10 } }],
     slot: 'payload', needs: { tech: 10 },
     desc: 'A hit on a machine shocks it for 10 HP more, straight past its armour, even when the shot only cracks a plate. Does nothing to people.',
