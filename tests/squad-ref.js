@@ -107,8 +107,10 @@ export function coverageRef(template, crew, approach, { threat = template.threat
   const kit = overwatch?.op ? overwatchKit(overwatch.op, overwatch.kit) : null;
   const ow = kit ? { kit: overwatch.kit, left: kit.uses } : null;
   // The five jobs' fights (engine 2) are read from these arguments: the coverage rows and the plan screen's fight block (ui/fightscreen.js) share them.
-  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null, job: template.id, waveKey: jobId, crew, approach, lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
-  const rows = likelyIncidents(approach).map(({ id, zone, sometimes }) => {
+  // A job with its own finale fight (2026-12-08, catching up with core/squad.js since Last Tether): the target incident gives way to the
+  // finale, and the other incidents' fights are plain yard fights with no recipe; the finale is the plan's fight, not a row.
+  const fightArgs = (diff, zone, finale = false) => ({ type: template.finaleFight && !finale ? 'holdYard' : FIGHT_JOBS[template.id], diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null, job: template.finaleFight && !finale ? null : template.id, waveKey: jobId, crew, approach, ...(template.pickup ? { ride: template.pickup } : {}), lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
+  const rows = likelyIncidents(approach).filter(({ zone }) => !template.finaleFight || zone !== 'target').map(({ id, zone, sometimes }) => {
     const inc = incidentById(id);
     const diff = incidentDifficulty(template, am, inc);
     const base = { id, name: inc.name, zone, where: sometimes ? 'Sometimes, inside' : ZONE_NOTE[zone], danger: !!inc.danger, diff, parts: difficultyParts(template, am, inc, template.baseThreat ?? template.threat) };
@@ -147,7 +149,7 @@ export function coverageRef(template, crew, approach, { threat = template.threat
   });
   const spotted = APPROACHES[approach]?.detect && crew.length > template.crewSize ? crew.length - template.crewSize : 0;
   const first = rows.find((r) => r.fight);
-  return { rows, spotted, toughest: worstRisk(rows.map((r) => r.effective)), fight2: FIGHT_JOBS[template.id] && first && crew.length ? fightArgs(first.diff, first.zone) : null };
+  return { rows, spotted, toughest: worstRisk(rows.map((r) => r.effective)), fight2: crew.length ? (template.finaleFight ? fightArgs(incidentDifficulty(template, am, template.finaleFight), 'target', true) : FIGHT_JOBS[template.id] && first ? fightArgs(first.diff, first.zone) : null) : null };
 }
 
 /** How well a squad covers a job: the mean effective odds over the likely incidents and the job's key stats. */
