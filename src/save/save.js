@@ -43,6 +43,7 @@ import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
 import { hitOf } from '../core/fight.js';
 import { weaponOf } from '../core/battle.js';
+import { seedXp } from '../core/levels.js';
 
 // The one-item-per-slot gear of saves before v45, for the migrations written against it.
 const slotLoadout = () => ({ weapon: null, armour: null, tool: null, implant: null });
@@ -1311,6 +1312,17 @@ function migrate(state) {
     const r = state.rivals;
     if (r) { r.sales = r.sale ? [r.sale] : (r.sales ?? []); delete r.sale; }
     state.version = 107;
+  }
+  if (state.version === 107) {
+    // v108: runner levels, step 2 (drafts/PLAN-levels.md; core/levels.js). Every runner keeps a lifetime experience total,
+    // `op.xp` (core/development.js gainXp). A runner from before is seeded from their jobs with the crew at a careful main
+    // job's worth each (data/builds.js LEVELS.perJob), so their level matches the work they've done; recruits on the board,
+    // and freelancers (who have no level), start at 0. Runners in the back room keep the level they left the crew with.
+    const seats = Object.values(state.backroom?.seats ?? {}).filter(Boolean);
+    // Set, not defaulted: the oldest migrations call prepareOperative, which writes xp 0 on the way here.
+    for (const op of [...(state.crew ?? []), ...seats]) op.xp = seedXp(op);
+    for (const op of state.recruits ?? []) op.xp = 0;
+    state.version = 108;
   }
   repairCrewsOut(state);
   return state;

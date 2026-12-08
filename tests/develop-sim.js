@@ -27,7 +27,8 @@ export function makeRookie({ role = 'infiltrator', age = 20, start = 11, ceiling
 }
 
 /** Run `jobs` jobs with the rookie on the crew (mentor: keep Teo, the veteran, on the job too). */
-export function developRookie(seed, rookieOpts, { jobs = 22, mentor = true } = {}) {
+/** onJob(rookie, n): called after each job (the levels sim reads experience from it). */
+export function developRookie(seed, rookieOpts, { jobs = 22, mentor = true, onJob } = {}) {
   let s = createNewGame({ seed });
   s.cash = 1e7; // money isn't under test here
   // Growth on ordinary work: no heist comes to these runs (core/heists.js), so its prep jobs don't
@@ -56,6 +57,8 @@ export function developRookie(seed, rookieOpts, { jobs = 22, mentor = true } = {
         s = M.startMission(s, job.id, crew, 'stealth');
         s = M.closeMission(playMission(s, carefulPolicy).state);
         done += 1;
+        const after = s.crew.find((o) => o.id === 'rookie');
+        if (onJob && after) onJob(after, done);
       }
     }
     s = advanceDay(s);

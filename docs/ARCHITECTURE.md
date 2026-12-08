@@ -62,7 +62,7 @@ setState(next){ setGame(next); saveGame(state); render(); }
   trust: {},            // op→op; nothing reads it
   history: [strings], progress, startStats, growthLog, status: [{id, until}],
   jobsWithCrew, contractMainStat, lastNoticeDay, renewalAgain,
-  gear: {armour, implants: [≤2], bag: [{item, x, y}]} (the carry grid, v45; was {weapon, armour, tool, implant}), marks: [{kind: 'scar'|'implant'|'tattoo', day}], pickAt, levelUp: {day}|null (level-ups, v83: `core/levelup.js`), focus: [stat, ≤2] (training focus, v82: `FOCUS.divert` of points earned elsewhere move to these, `development.js focusSplit`),
+  gear: {armour, implants: [≤2], bag: [{item, x, y}]} (the carry grid, v45; was {weapon, armour, tool, implant}), marks: [{kind: 'scar'|'implant'|'tattoo', day}], pickAt, levelUp: {day}|null (level-ups, v83: `core/levelup.js`), xp (lifetime experience, v108: `core/levels.js levelOf`), focus: [stat, ≤2] (training focus, v82: `FOCUS.divert` of points earned elsewhere move to these, `development.js focusSplit`),
   hall /*the district whose hall they sleep in (core/halls.js); freelancers have none*/ }
 // renown (2026-11), written once a job finishes: record: {jobs, atLevel, wins, clean, flawless, fights, fightsWon, carries, carriesByStat,
 //   broughtHome, criticalsSurvived, unscathed, bigScores, seriousInjuries, cleanStreak, bestCleanStreak, with:{opId:n}, activeWeeks, lastJobDay,
@@ -181,8 +181,9 @@ Seeded and saved. `makeRng(seed)` is mulberry32 (`core/rng.js`). `nextRng(state)
 
 Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syndicate-slot-N`, `…-backup` (weekly), `…-unreadable`, `syndicate-ironman-progress`, legacy `syndicate-save-v1`. `storageGet/Set/Remove` are the only storage calls (swap for iOS). `saveGame` writes slot + weekly backup (not in Ironman). `loadGame` migrates; on failure `keepUnreadable` and returns null. `exportSave` downloads JSON; `importSave(file)` migrates then `checkIronman`; `loadBackup`. After the version blocks, every load runs `repairCrewsOut` (2026-11-26): fills missing crews-out fields, drops entries that can't play on (their named crew come home), closes calls from crews no longer out; a well-formed save is unchanged (`tests/save-crewsout.test.js`).
 
-**Versioning:** `SAVE_VERSION` 103 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
+**Versioning:** `SAVE_VERSION` 108 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v108: runner levels, step 2 (`core/levels.js`): every runner carries `xp`, lifetime experience (the raw points `development.js gainXp` was given, before age, mentoring and the Trainer; freelancers bank none). `levelOf` reads it against `data/builds.js LEVELS`. Migration seeds the crew and the back room's seated runners from `jobsWithCrew` × `LEVELS.perJob`; recruits start at 0.
 - v107: `state.rivals.sale` (one sale or null) becomes `state.rivals.sales`, a list of `{ tongId, cardIds, untilDay }`, one a house; a tong may carry `soldDay` (the day it last started selling; with the pyramid it rests a year after). Migration wraps the old sale in a list (`core/overreach.js`).
 - v106: the recruit intake (`core/intake.js`): `state.rivals.intake` `{ target, carry }` (set on its first Sunday), a card's optional `debut` and `origin`, a tong's optional `rookieSeason`. No migration writes.
 - v103: a trip (`state.expeditions.active[]`) and a post (`state.contracts.active[]`) keep `grew` [{ opId, handle, stat, from, to }] (`core/development.js growAway`): the trip's report and the week's post pay lines say who grew; a post's list clears when it is paid. Older ones out: `[]`.

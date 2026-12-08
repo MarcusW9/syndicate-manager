@@ -28,6 +28,8 @@ The level bar only works if trips move it. Today a six-day expedition raises any
 
 ## Step 2. Experience and the level
 
+**Built 2026-12-08 (save v108):** `core/levels.js`; curve `LEVELS` { first 42, growth 1.07, perJob 11 } from `scripts/sim-levels.mjs` (a careful main job is about 11 experience); `tests/levels.test.js`. Old runners seeded at `jobsWithCrew` × 11 on the same curve (not a flat four jobs a level), decision log 2026-12-08.
+
 - `gainXp` is the one place all growth passes through (jobs through `run.js grow`, side tasks, expeditions, posts). It adds the raw points it was given to `op.xp`, a lifetime total, before age and mentoring (the level counts work, not youth).
 - `levelOf(op)` reads the level from `op.xp` against a curve: level 2 costs about four main jobs' worth (measured from a sim of careful play), each next level about 10% more. The curve is data in `data/builds.js` beside `LEVEL_UP`, so it can be tuned.
 - Freelancers get no level (they don't get records or level-ups today).

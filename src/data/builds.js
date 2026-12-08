@@ -138,6 +138,13 @@ Object.assign(PAYLOADS, {
 // more after each pick. The player then picks any ready skill on their page (core/levelup.js).
 export const LEVEL_UP = { firstAtJobs: 4, everyJobs: 4 };
 
+// Runner levels (step 2 of drafts/PLAN-levels.md, save v108): a level reads a runner's lifetime experience (`op.xp`, the raw
+// growth points core/development.js gainXp was given) against this curve (core/levels.js). Level 2 costs `first`; each level
+// after costs `growth` times the one before; the curve stops at `max` (veteran levels past it are designed later). `first` is
+// about four main jobs of careful play and `growth` puts level 10 near 45 to 50 jobs (scripts/sim-levels.mjs).
+// `perJob`: experience a main job is worth in that play, used to seed runners from before levels (save.js v108).
+export const LEVELS = { first: 42, growth: 1.07, max: 10, perJob: 11 };
+
 // The build the sims and the tests give (drafts/HANDOFF-builds-3iia.md: "given, not earned"). core/builds.js `withBuild` puts it on
 // the best combat runner of a crew. Not read by the game itself.
 export const GIVEN_BUILD = { move: 'ricochet', payload: 'cytotoxic' };

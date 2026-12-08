@@ -121,6 +121,7 @@ export function prepareOperative(op) {
   op.focus = Array.isArray(op.focus) ? op.focus : []; // training focus (v82)
   op.pickAt = op.pickAt ?? null; // level-ups (v83, core/levelup.js)
   op.levelUp = op.levelUp ?? null;
+  op.xp = op.xp ?? 0; // lifetime experience (v108, core/levels.js)
   return op;
 }
 
@@ -297,6 +298,9 @@ export function toggleFocus(state, opId, stat) {
  */
 export function gainXp(op, crew, stat, raw, day, trainer = 1) {
   prepareOperative(op);
+  // Experience (levels step 2, save v108; drafts/PLAN-levels.md): the raw points, before age, mentoring and the Trainer, so
+  // the level counts the work done, not youth or help. Freelancers keep none: they learn on someone else's payroll.
+  if (!op.freelance && raw > 0) op.xp = (op.xp ?? 0) + raw;
   const rate = ageRate(op.age) * (mentorsOf(op, crew).length ? MENTOR_RATE : 1);
   const events = [];
   const focus = focusOf(op);
