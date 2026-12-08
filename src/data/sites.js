@@ -1224,6 +1224,7 @@ export const MOOD_LOOK = {
   nightMarket: { night: '#140a1e', tint: '#ff3d5f', fog: '#d9a6ff', water: '#ff5fae' },
   heights: { night: '#061420', tint: '#3de8d8', fog: '#a8e8f0', water: '#3de8d8' },
   basin: { night: '#0f1410', tint: '#f7efc8', fog: '#d8e0c8', water: '#f7efc8' },
+  silt: { night: '#0b1210', tint: '#d9c27a', fog: '#b8c4a8', water: '#8fd0b8' }, // brackish night, lamplight on timber, mudflat fog
   generic: { night: '#0a1024', tint: '#3de8d8', fog: '#a6b8d8', water: '#57e3ff' },
 };
 
