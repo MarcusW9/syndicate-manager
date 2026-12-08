@@ -12,7 +12,7 @@
 //
 //   node scripts/sim-pyramid-money.mjs [seeds=3] [weeks=260]      FROM=4 starts at seed 4 (split a run over cores)
 //   NOSTAKES=1 sets the pay and wage steps to 0 (the board, clients and the rest as built): what the money stakes do.
-//   CAP=12 (default), RESERVE=8 (weeks).
+//   CAP=12 (default; the game's beds without new halls are 8), RESERVE=8 (weeks), WEEKLY='[...]' (rivals' weekly standing by division).
 import { createNewGame } from '../src/core/state.js';
 import * as M from '../src/core/mission.js';
 import { advanceDay, calendar } from '../src/core/time.js';
@@ -30,6 +30,7 @@ const from = Number(process.env.FROM ?? 1);
 const CAP = Number(process.env.CAP ?? 12);
 const RESERVE = Number(process.env.RESERVE ?? 8);
 if (process.env.NOSTAKES) { STAKES.pay = 0; STAKES.wage = 0; }
+if (process.env.WEEKLY) JSON.parse(process.env.WEEKLY).forEach((w, i) => { DIVISIONS[i].weekly = w; }); // rivals' weekly standing, as sim-pyramid.mjs
 
 const wageBill = (s) => s.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead').reduce((n, o) => n + (o.wage ?? 0), 0);
 
@@ -87,7 +88,7 @@ for (let seed = from; seed < from + seeds; seed++) {
   console.log(lines.at(-1));
 }
 
-console.log(`\n${process.env.NOSTAKES ? 'Money stakes OFF' : 'Money stakes ON'} (pay +${STAKES.pay * 100}%, asks +${STAKES.wage * 100}% a division), CAP ${CAP}, RESERVE ${RESERVE} wks`);
+console.log(`\nweekly ${JSON.stringify(DIVISIONS.map((d) => d.weekly))}; ${process.env.NOSTAKES ? 'Money stakes OFF' : 'Money stakes ON'} (pay +${STAKES.pay * 100}%, asks +${STAKES.wage * 100}% a division), CAP ${CAP}, RESERVE ${RESERVE} wks`);
 console.log('By our division: weeks · crew · gross/wk · wages/wk · net/wk · margin (net/gross) · net per runner');
 byDiv.forEach((b, i) => {
   if (!b.weeks) return;
