@@ -3562,6 +3562,13 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .spoils__go .btn { min-height: var(--tap, 44px); }
 .spoils__go .btn span { display: block; font: 600 0.72rem system-ui, sans-serif; letter-spacing: 0; text-transform: none; opacity: 0.85; }
 .spoils__who { margin: 8px 0 0; color: var(--muted); }
+/* Nothing dropped (2026-12-09): the same frame, grey and flat, one line, not tappable. */
+.spoils--none { display: grid; grid-template-columns: 1fr; gap: 2px; cursor: default; padding: 8px 12px; }
+.spoils--none .spoils__eff { color: var(--muted); }
+/* The report at the job's end (ui/messages.js renderDebrief, 2026-12-09): inside the result card, under its title and pay. */
+.resultcard .report--debrief { margin: 10px 0 14px; text-align: left; }
+.finale__spoils { margin: 6px 0 0; }
+.finale__spoils .spoils { margin: 0; cursor: default; }
 /* The spoils bay (2026-12-03, owner: slots lined up like the inventory, and the loot drops in; the more it is worth, the bigger the landing).
    A row of BAG.cols cells; the piece takes as many as it does in the carry grid (--n). On a report's first open (.spoils--drop) it falls into
    its slot; Custom and up add rings and rays and shake the card; Premium more; Apex flashes the card and throws sparks. Display only. */

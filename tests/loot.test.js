@@ -120,6 +120,7 @@ test('a completed main job always reports one loot line: the item with its tier,
       scrap++;
       assert.equal(done.stash.length, start.stash.length, 'no item');
       assert.match(line.text, /fenced scrap/);
+      assert.ok(line.scrap > 0, 'a miss is marked scrap, for the spoils row at the end of the job (2026-12-09)');
     }
   }
   assert.ok(items > 5 && scrap > 5, `a mix of drops (${items}) and scrap (${scrap})`);

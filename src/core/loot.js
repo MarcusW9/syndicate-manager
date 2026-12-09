@@ -121,7 +121,7 @@ export function lootFor(state, jobKey, { threat = null, heist = false } = {}) {
   }
   if (!drop) {
     moveCash(state, LOOT.scrap, 'Scrap fenced');
-    return { tone: 'plain', text: `No gear this time. The crew fenced scrap for ${money(LOOT.scrap)}.` };
+    return { tone: 'plain', text: `No gear this time. The crew fenced scrap for ${money(LOOT.scrap)}.`, scrap: LOOT.scrap }; // scrap: the report's spoils row says so (2026-12-09)
   }
   const item = stashIt(state, drop.apex ? makeApex(state, drop.apex) : makeItem(state, drop.type, drop.tier), 'job');
   const what = item.name ? `${item.name} (${itemName({ ...item, tier: null }).toLowerCase()})` : itemName({ ...item, tier: null });

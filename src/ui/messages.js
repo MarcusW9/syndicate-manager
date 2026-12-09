@@ -290,9 +290,30 @@ function reportPages(people) {
 /** Joss's opener and what the run came down to (core/report.js). Headings with nothing behind them are left out. */
 /** The spoils card at the top of a job's report (2026-11-24): its loot line's item when it is Verified or better. */
 const SPOILS_FROM = 0; // every dropped piece gets the card and the reel (2026-12-02; it was Verified and up)
-function reportSpoils(m, reveal = false) {
-  const line = (m.timeline?.outcome ?? []).find((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM);
-  return line ? spoilsCard({ esc }, state, line, { reveal }) : '';
+function reportSpoils(m, reveal = false, still = false) {
+  const outcome = m.timeline?.outcome ?? [];
+  const line = outcome.find((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM);
+  const card = line ? spoilsCard({ esc }, state, line, { reveal, still }) : '';
+  if (card) return card;
+  // Nothing dropped (owner, 2026-12-09: "no items that I could see"): say so up top, not only in the last lines.
+  const scrap = outcome.find((o) => o.scrap);
+  return scrap ? `<p class="spoils spoils--none"><span class="spoils__kicker">Spoils</span><span class="spoils__eff small">${esc(scrap.text)}</span></p>` : '';
+}
+
+/**
+ * The report at the end of the job itself (owner, 2026-12-09: "can this screen be on the mission end before it ends", with the
+ * loot there too): the spoils, the wall, the crew and numbers pages and the summary, as the report message draws them. Taps that
+ * would leave the job screen are taken off (the job's page is drawn while it is open); the report on Today keeps them.
+ */
+export function renderDebrief(m) {
+  if (!m || m.type !== 'report') return '';
+  const html = `<div class="report report--debrief">
+      ${reportSpoils(m, true, true)}
+      ${reportWall(m)}
+      ${m.timeline?.people ? reportPages(m.timeline.people) : reportCrew(m)}
+      ${renderReportSummary(m.timeline)}
+    </div>`;
+  return html.replace(/<button class="namelink"[^>]*>(.*?)<\/button>/g, '$1').replace(/ data-action="(?:op-link|lead-name)"/g, ' tabindex="-1"');
 }
 
 /** The report's alert, said in plain words (first-run walkthrough, 2026-11-26): what it is and what it did. */

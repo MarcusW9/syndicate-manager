@@ -16,6 +16,8 @@ import { ORDERS, decide, handsOffAllowed, needsPlayer, watchByDay } from '../cor
 import { dayDone } from '../core/away.js';
 import { OVERWATCH_KIT } from '../core/incidents.js';
 import { renderWatch } from './watch.js';
+import { renderDebrief } from './messages.js';
+import { spoilsCard } from './gear.js';
 import { GRADUATION_LINES, GROWTH_LINES } from '../data/growthLines.js';
 import { esc, riskBadge, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
@@ -119,7 +121,17 @@ export function renderMission() {
   if (am.done) {
     const r = am.result;
     const title = r.outcome === 'loss' ? 'Someone didn\'t come home' : r.outcome === 'aborted' ? (am.raid || am.post || am.expedition ? 'Pulled back' : 'Job aborted') : am.raid ? 'Hall held' : am.post ? 'Post held' : am.expedition ? 'Fight won' : 'Job done';
-    result = `
+    const debrief = renderDebrief(jobReport(state));
+    result = debrief ? `
+      <div class="resultcard resultcard--${esc(r.outcome)}">
+        <h2>${esc(title)}</h2>
+        ${am.raid || am.post || am.expedition ? '' : `<p>Paid ${money(r.pay)} · Heat +${r.heatGain}</p>`}
+        ${debrief}
+        ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
+        ${r.client && r.trustChange ? `<p>${esc(r.client)}: trust ${r.trustChange > 0 ? '+' : ''}${r.trustChange}</p>` : ''}
+        <p class="muted small">The full report, step by step, is on Today.</p>
+        <button class="btn btn--primary btn--block" data-action="close-mission">Back to the safehouse</button>
+      </div>` : `
       <div class="resultcard resultcard--${esc(r.outcome)}">
         <h2>${esc(title)}</h2>
         ${am.raid || am.post || am.expedition ? '' : `<p>Paid ${money(r.pay)} · Heat +${r.heatGain}</p>`}
@@ -138,6 +150,25 @@ export function renderMission() {
       <h1>${esc(t.name)}</h1>
       ${renderWatch(watchUi, state, result)}
     </section>`;
+}
+
+/**
+ * The report a finished job just wrote (core/mission.js finish puts it first in the inbox): today's newest report for this
+ * job, or null (a raid or a post writes none of its own here).
+ */
+function jobReport(s) {
+  const am = s.activeMission;
+  if (!am?.done) return null;
+  return s.inbox.find((m) => m.type === 'report' && m.day === s.day && m.back?.templateId === am.templateId) ?? null;
+}
+
+/** The end card's spoils: the piece that dropped, or that none did (owner, 2026-12-09). Not a link while the job is open. */
+function finaleSpoils(s) {
+  const out = jobReport(s)?.timeline?.outcome ?? [];
+  const line = out.find((o) => o.uid);
+  if (line) return `<div class="finale__spoils">${spoilsCard({ esc }, s, line, { still: true })}</div>`;
+  const scrap = out.find((o) => o.scrap);
+  return scrap ? `<p class="finale__line">${esc(scrap.text)}</p>` : '';
 }
 
 /**
@@ -190,10 +221,11 @@ function renderFinale(s) {
         ${heading}
         ${raid ? '' : `<p class="finale__pay"><span data-count="${r.pay}" data-fmt="${esc(NAMES.currency)}">${esc(money(r.pay))}</span><span class="finale__heat">Heat +${r.heatGain}</span></p>`}
         <ul class="finale__team">${team}</ul>
+        ${finaleSpoils(s)}
         ${r.client && r.trustChange ? `<p class="finale__line">${esc(r.client)}: trust ${r.trustChange > 0 ? '+' : ''}${r.trustChange}</p>` : ''}
         ${(am.post || am.expedition) && r.post ? `<p class="finale__line">${esc(r.post)}</p>` : ''}
         <div class="finale__btns">
-          <button class="btn btn--ghost" data-action="finale-close">See the report</button>
+          <button class="btn btn--ghost" data-action="finale-close">Read the report</button>
           <button class="btn btn--primary finale__go" data-action="close-mission">Back to the safehouse</button>
         </div>
       </div>

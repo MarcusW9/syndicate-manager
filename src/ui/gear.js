@@ -506,7 +506,7 @@ export function renderGearSheet(ui, state, op, slot) {
  * better, as one short tappable row (2026-12-03): the piece in its slot, what it does and its perks; a tap opens it in the stash. It was Give to (core/loot.js bestTaker) or the
  * stash. Once given, it says who has it. line: the report's loot line ({ uid, tier }). Empty when the item is gone.
  */
-export function spoilsCard(ui, state, line, { reveal = false } = {}) {
+export function spoilsCard(ui, state, line, { reveal = false, still = false } = {}) {
   const { esc } = ui;
   const inStash = (state.stash ?? []).find((i) => i.uid === line?.uid);
   const holder = inStash ? null : state.crew.find((op) => carried(op).some((i) => i.uid === line?.uid));
@@ -521,8 +521,10 @@ export function spoilsCard(ui, state, line, { reveal = false } = {}) {
   const act = holder ? `data-action="open-armoury" data-tab="carried"` : `data-action="spoils-open" data-id="${esc(item.uid)}"`;
   // One short, tappable row (owner, 2026-12-03: "as short as possible so the main detail is the crew"): the piece in its slot and its words;
   // a tap opens it in the stash (or the Armoury when someone carries it). No Give to here: that is on its stash sheet.
+  // still: drawn where a tap could not open the stash (the end of a job, ui/jobscreen.js), so a plain block (2026-12-09).
+  const tag = still ? 'div' : 'button';
   return `
-    <button class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" ${act} aria-label="Spoils: ${esc(itemTitle(item))}. Opens it in the stash.">
+    <${tag} class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" ${still ? `aria-label="Spoils: ${esc(itemTitle(item))}."` : `${act} aria-label="Spoils: ${esc(itemTitle(item))}. Opens it in the stash."`}>
       <span class="spoils__slot ${tierFrame(item)}" style="--n:${cells}" aria-hidden="true">
         <span class="spoils__rays"></span><span class="spoils__ring"></span><span class="spoils__ring spoils__ring--b"></span>${sparks}
         <span class="spoils__item">${art ?? glyphFor(item)}</span>
@@ -530,8 +532,8 @@ export function spoilsCard(ui, state, line, { reveal = false } = {}) {
       <span class="spoils__text"><span class="spoils__kicker">Spoils ${tierTag(item)}${holder ? ` <span class="muted">· ${esc(holder.handle)} carries it</span>` : ''}</span>
         <strong class="spoils__name">${esc(itemTitle(item))}</strong>
         <span class="spoils__eff small">${esc(itemEffect(item))}${perks ? ` · ${esc(perks)}` : ''}</span>${apexHistory(item)}</span>
-      <span class="spoils__go" aria-hidden="true">›</span>
-    </button>`;
+      ${still ? '' : '<span class="spoils__go" aria-hidden="true">›</span>'}
+    </${tag}>`;
 }
 
 /**
