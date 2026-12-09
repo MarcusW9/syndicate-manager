@@ -62,6 +62,21 @@ The owner asked for the rest of the list. Changed:
 | City table (`data/pyramid.js`) | To the line / To the settle | Short of going up / Until promotions |
 | Fight UI lines (`data/fightText.js`, the owner's wording, changed at the owner's request) | Status tips with "round-end" and ";" ; "Soaks 3 HP from every hit; 1 HP minimum"; "No medic: nobody keeps the hurt on their feet."; "Heat +1"; "No pay. Heat +1, reputation −2."; the three risk levels | Whole sentences: "Takes 3 HP off every hit (a hit still deals at least 1 HP)", "No medic on the team, so nobody will keep the wounded on their feet.", "Heat goes up by 1.", "There is no pay, heat goes up by 1 and reputation drops by 2.", and the risk levels as "Each runner leaves the fight once they are down to half their HP… a death only ever follows a call you make." The round-by-round narration was already in sentences and is unchanged. |
 
+## Third pass (same day): missing verbs, code words, bare numbers
+
+The owner flagged the briefing's threat note ("Hotter than usual: what they'll meet is 3 points harder, the job's own calls one point") as unreadable. Three habits the guide didn't name yet: the second half of a sentence missing its verb, the code's names used in a sentence ("what they'll meet", "the job's own calls"), and a number with no scale the player can see. They are now rules in `WRITING_GUIDE.md`. A scan of every string in `src/ui`, `src/core` and `src/data` for those habits (clauses after a comma with no verb, internal words, `stat +N` inside sentences) found these:
+
+| Where | Was | Now |
+| --- | --- | --- |
+| Briefing threat note (`ui/plan.js`) | Hotter than usual: what they'll meet is 3 points harder, the job's own calls one point. | Hotter than usual. Trouble the crew runs into on the way will be tougher, and the choices you make during the job will be a little harder to pull off. (Quieter: the same, easier.) |
+| Squad rules behind (i) (`ui/plan.js`) | Each person short of 4: −1 on every roll. A second person within 3 of whoever rolls backs them up: +1. | The job wants 4. Every roll gets −1 for each person short of that. If someone else on the team is nearly as good at the stat being rolled (within 3 points of whoever rolls), they back them up and the roll gets +1. |
+| Stringer's ghost fight (`core/runfight.js`) | No gun went off: Signal kept it a ghost fight (Ghost kills), one less heat. | No gun went off, because Signal kept it a ghost fight (Ghost kills). The job draws one less heat. |
+| Going loud (`core/mission.js`) | The crew went loud to finish it. Heat +2. | The crew went loud to finish it. Heat went up by 2. |
+| Rifle (`data/gear.js`) | Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. Carried inside, a heavy gun on Marksmanship, −2 to hit at close range. | On overwatch it uses Marksmanship. It covers open ground but can't see inside, and every shot adds 1 heat. Carried inside, it is a heavy gun that uses Marksmanship, with −2 to hit at close range. |
+| Drone rig and deck (`data/gear.js`) | Every action is neural load +10 (for the pilot). | Every action adds 10 neural load to the pilot / to whoever is in the chair. |
+
+Left as they are: trait and earned-trait cards ("+1 nerve once someone else on the job has been hurt"). Each is one effect on a card, led by the number, and reads like a stat block. Mission prose ("Wing mirror folded in, two centimetres to spare.") uses the same shape on purpose, as description, not as a rule to understand.
+
 ## Left as they are
 
 - **Status rows of facts** ("2 runners · Rookie work", "Escort · Mok Wai-lun · Old Town"): the guide allows "·" between facts in a row.
