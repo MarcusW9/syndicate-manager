@@ -58,7 +58,7 @@ Risk: this makes the perch much stronger. Every number needs a sim (`scripts/sim
 | **Shotgun** (new, `/add-weapon`) | Close (a room, or in among a group): a full hit and the spread on up to two more of that group; far: the spread still reaches the group but each pellet does less, falling off with distance (5a) | Paper swarms, close rooms | Range, plates | A cone blast, bodies thrown back |
 | **Sidearm** | Quick single shots | A bit of everything | Nothing much | Muzzle flash |
 | **Bow** | Quiet; pin; through two | Stealth, two in a line | Loud fights | Lit string, lint |
-| **Close / monk** (nunchaku, fists; a staff later) | A flurry through the group in reach; the Counter | Swarms in among | Ranged, plated | The flurry, the sidestep |
+| **Close / monk** (nunchaku, fists; a staff later; one close archetype of several, see 7) | A flurry through the group in reach; the Counter | Swarms in among | Ranged, plated | The flurry, the sidestep |
 
 The planning read already shows what the crew will likely meet (`likelyKinds`); with types that answer different enemies, who carries what becomes a choice before the run, which is where the owner put the choices on 2026-11-16 (proposal of 2026-11-15, 2.7).
 
@@ -90,10 +90,12 @@ Range, not bunching, is the shotgun's rule, and the engine already has both ends
 
 Claude's suggestions (2026-12-09, asked "what's your suggestions first"; the owner then went ahead with step 1 of section 8, the questions are not formally answered): (1) two items, a long rifle for the perch and an assault rifle inside; (2) yes to heat once a fight and a perch that can be found, which is what makes the sniper part of the fight; (3) keep the drone's three uses so it stays a different pick; (4) the shotgun first, the sniper's opposite and the answer to swarms; (5) drone swarms first, most of it is built.
 
+**Answered (owner, 2026-12-09):** (1) **two items**, a long rifle for the perch and an assault rifle inside; (2) **yes**, heat once a fight and a perch that can be found and shot at; (3) **the drone keeps its three uses**; (4) **the shotgun first**, and close combat is a family, not one style: the monk (quick, flowing, the flurry and the Counter) is one archetype, and a **brawler** is another (heavy fists or gauntlets, a charge or dash into a body, a big knock-back, hard to stop; the owner named a famous punch-first fighter from a MOBA as the feel, so take that as a vibe, not a design to copy); (5) **drone swarms first** (Claude's rec, taken).
+
 ## 8. Order of work (each its own change; sims before and after)
 
 1. **Pictures first** (as the bow went): the Ability Lab (`/mockup-ability`) with the sniper every round (glint, tracer, headshot, the perch shot at and relocating), the shotgun's spread into a paper swarm, the monk's flurry through a group.
 2. **The sniper every round**: rules, the orders, the perch as a target, a sim, a save change (`am.overwatch.left` loses its meaning for the rifle), `oddsKey`.
 3. **Paper swarm bodies** and **the shotgun** (`/add-weapon`).
 4. **The rifle inside: Suppress.**
-5. **The monk style.**
+5. **Close combat archetypes**: the monk style and the brawler (each its own pictures in the lab first; the brawler is the one to pair with paper swarms, since a charge that bowls through a group is its showcase).
