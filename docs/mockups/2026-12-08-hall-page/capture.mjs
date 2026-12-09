@@ -71,11 +71,22 @@ const CSS = `
 .hx-reads .cx-read__v { font-size: 1.05rem; }
 .hx-reads .cx-read__v.is-amber { color: var(--dsp-amber); } .hx-reads .cx-read__v.is-bad { color: #e8766b; }
 /* B's head (owner, 2026-12-09: "Does this need to take the whole length of the page"): from 900px the street and the readouts
-   sit side by side (from 640px on a phone held sideways), the street at most 560px, the readouts a 3x2 block beside it */
-@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+   sat side by side; owner, later: "I think this layout looked a tad better": full width again, side by side only on a phone held sideways,
+   where the street alone filled the screen. The street is shorter (130px) so a hall's Overview fits the first screen at 1440x900 */
+.hx-file .cx-hero, .hx-file .cx-hero:has(.cx-hero__art) { min-height: 130px; padding-top: 10px; padding-bottom: 8px; }
+.hx-file .hx-reads .cx-read { padding-top: 8px; padding-bottom: 8px; }
+.hx--b .hx-main { gap: 12px; }
+.hx-pair { display: grid; gap: 12px; align-items: start; }
+@media (min-width: 1100px) { .hx-pair { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+.hx-out { list-style: none; margin: 0; padding: 4px 0; }
+.hx-out li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 6px 16px; border-bottom: 1px dashed #24282d; }
+.hx-out li.is-locked .tx-cap { color: #8a8590; }
+.hx-out .tx-cap { font-size: 0.92rem; }
+.hx-pair .hx-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.hx-pair .hx-def { padding-top: 8px; font-size: 0.8rem; }
+@media (min-width: 640px) and (max-height: 520px) {
   .hx-file { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
   .hx-file > .jx-ph { grid-column: 1 / -1; }
-  .hx-file .cx-hero { min-height: 150px; }
   .hx-file .hx-reads { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; border-bottom: 0; border-left: 1px solid var(--dsp-hair); align-content: stretch; }
   .hx-file .hx-reads .cx-read { border-left: 1px solid var(--dsp-hair); align-content: center; }
   .hx-file .hx-reads .cx-read:nth-child(3n + 1) { border-left: 0; }
@@ -226,6 +237,10 @@ async function build(variant, tab, grabbed) {
     return `<li><button class="hx-row" data-action="hall-building" data-id="${esc(b.id)}"><span><span class="tx-cap">${esc(b.name)}</span><span class="tx-chips" style="margin-top:5px">${roomChips(b)}</span></span>
       <span><b class="tx-num">${b.who.length}/${b.beds}</b> ${bedBar(b.who.length, b.beds)}</span><span class="hx-faces">${b.who.map((op) => face(op, 'sm')).join('') || '<span class="tx-sub">Nobody</span>'}</span><span class="tx-go">Open ›</span></button></li>`;
   }).join('')}</ul>`;
+  const outShort = `<ul class="hx-out">${outside.map((p) => {
+    const held = p.lvl <= h.level; const n = defOn(p);
+    return `<li class="${held ? '' : 'is-locked'}"><span class="tx-cap">${esc(p.name)}</span>${held ? `<span><b class="tx-num">${n}</b> <small class="hx-st">defence${n === 1 ? '' : 's'}</small></span>` : `<span class="tx-why">${esc(lockedWord(p))}</span>`}</li>`;
+  }).join('')}</ul><p class="hx-def">${HB.defenceLine(st, d)}</p>`;
   const outRows = `<ul class="hx-rows">${outside.map((p) => {
     const held = p.lvl <= h.level; const n = defOn(p);
     return `<li class="hx-row hx-row--out ${held ? '' : 'is-locked'}"><span><span class="tx-cap">${esc(p.name)}</span><span class="tx-sub">${esc(p.about)}</span></span>
@@ -244,7 +259,7 @@ async function build(variant, tab, grabbed) {
         <p class="muted small cx-hero__side">${esc(DH.HALL_SITES[d]?.place ?? '')} · floor ${CHB.floorUsed(h)}/${CHB.floorOf(h)}</p></div>
       <div class="cx-reads hx-reads">${read('Beds', `${who.length}/${beds} ${bedBar(who.length, beds)}`)}${read('Home', home)}${read('Hurt', hurt, hurt ? 'is-bad' : '')}${read('Defences', nDef)}${read('Rent', h.owned ? 'none' : `${money(h.rent)}`, 'is-amber')}${read('Heat', `${heat} ${heatSteps(heat)}`)}</div></section>`;
     let body = '';
-    if (tab === 'overview') body = `${alarm}${panel('Buildings', `${buildings.length} of ${inside.length} open`, bCards)}${panel('Outside', `${nDef} defence${nDef === 1 ? '' : 's'}`, outRows)}`;
+    if (tab === 'overview') body = `${alarm}<div class="hx-pair">${panel('Buildings', `${buildings.length} of ${inside.length} open`, bCards)}${panel('Outside', `${nDef} defence${nDef === 1 ? '' : 's'}`, outShort)}</div>`;
     if (tab === 'crew') {
       const cards = who.map((op) => `<li><button class="hx-card" data-action="open-op" data-id="${esc(op.id)}"><span class="hx-who">${face(op, 'md')}<span><span class="tx-cap">${esc(op.handle)}</span><span class="tx-sub">${esc(op.name)} · ${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age}</span></span></span>${status(op)}
         <span class="tx-sub">Sleeps in ${esc(buildings.find((b) => b.who.some((w) => w.id === op.id))?.name ?? 'the hall')}</span></button></li>`).join('')
