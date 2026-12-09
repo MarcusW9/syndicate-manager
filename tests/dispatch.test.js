@@ -192,6 +192,8 @@ test('Updates: unread rows are marked, and Unread only is a toggle that works wi
   html = app.html();
   assert.match(html, /role="switch" aria-checked="false" data-action="news-unread">.*Unread only <span class="dsp-toggle__n">\d+<\/span>/, 'off at first, with its count');
   assert.doesNotMatch(html, /data-action="news-filter" data-id="unread"/, 'not a chip');
+  assert.match(html, /dsp-toggle--head[^>]*>/, 'drawn at the heading\'s end for a wide screen');
+  assert.match(html, /data-id="jobs" aria-pressed="false">Jobs<\/button><button class="dsp-toggle dsp-toggle--chips/, 'and at the chip row\'s end for a phone');
   app.click('news-unread');
   html = app.html();
   assert.match(html, /aria-checked="true" data-action="news-unread"/);

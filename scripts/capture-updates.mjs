@@ -29,7 +29,7 @@ try {
     await p.click('[data-action="desk-news-all"]'); await p.waitForTimeout(300);
     const list = p.locator('.dsp-list.is-all');
     await list.screenshot({ path: `${out}/${tag}-all.png` });
-    await p.click('[data-action="news-unread"]'); await p.waitForTimeout(300);
+    await p.locator('[data-action="news-unread"]:visible').click(); await p.waitForTimeout(300);
     await list.screenshot({ path: `${out}/${tag}-unread.png` });
     await p.click('[data-action="news-filter"][data-id="crew"]'); await p.waitForTimeout(300);
     await list.screenshot({ path: `${out}/${tag}-unread-crew.png` });

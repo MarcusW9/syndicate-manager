@@ -4053,7 +4053,8 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 @media (prefers-reduced-motion: reduce) { .dsp-toggle__track::after { transition: none; } }
 .dsp-list.is-all > .dsp-h { align-items: center; flex-wrap: wrap; } /* the switch and the count on one line */
 .dsp-list.is-all > .dsp-h .dsp-back, .dsp-list.is-all > .dsp-h .dsp-h__n { white-space: nowrap; }
-@media (max-width: 479px) { .dsp-list.is-all > .dsp-h .dsp-toggle { flex: 1 0 100%; justify-content: flex-end; margin: 0; } } /* a phone: its own line */
+.dsp-toggle--chips { display: none; margin-left: auto; font: 700 0.78rem Rajdhani, sans-serif; letter-spacing: 0.1em; }
+@media (max-width: 479px) { .dsp-toggle--head { display: none; } .dsp-toggle--chips { display: inline-flex; } } /* a phone: at the chip row's end */
 @media (max-width: 479px) { /* a phone: the tag sits over the title, so the title gets the width */
   .dsp-row--news .dsp-row__tag { flex: 1 0 100%; }
   .dsp-row__prev { padding-left: 0; }
