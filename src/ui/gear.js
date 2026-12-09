@@ -15,11 +15,11 @@ import { gearGlyph } from './icons.js';
 import { gearArt } from './art.js';
 import { statLabel } from '../data/stats.js';
 
-/** What an item does, in a few words: "Combat +1", "Overwatch: combat · 2 shots". */
+/** What an item does, in a few words: "Combat +1", "On overwatch: 2 shots a job, using marksmanship". */
 export function itemEffect(item) {
   const g = GEAR[item.type];
   const step = TIERS[item.tier]?.step ?? 0;
-  if (g.overwatch) return `Overwatch · ${statLabel(g.overwatch.stat).toLowerCase()} ${g.overwatch.uses} ${item.type === 'rifle' ? 'shots' : 'actions'}${step ? ` · +${step}` : ''}`;
+  if (g.overwatch) return `On overwatch: ${g.overwatch.uses} ${item.type === 'rifle' ? 'shots' : 'actions'} a job, using ${statLabel(g.overwatch.stat).toLowerCase()}${step ? ` (+${step})` : ''}`;
   // A sidearm: its own strengths (frame and quirk): "Aim +2 · damage 2 · deals 10 HP (20 on a critical hit) · light and accurate · true sights".
   // A folding bow (2026-12-07): its fight numbers, then the stealth it gives and the fold.
   if (g.bow) return [`Marksmanship · damage ${g.damage + step}`, lineText('view.hit', { hit: hitOf(g.damage + step), strong: hitOf(g.damage + step) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), `−${g.closeRange} up close`, `stealth +${(g.bonus?.stealth ?? 0) + step}`, 'folds to 1 space'].join(' · ');

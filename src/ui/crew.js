@@ -321,7 +321,7 @@ function renderFocus(op) {
       </div>
       <p class="muted small">${on.length
         ? `${esc(on.map(statName).join(' and '))}: ${share}% of what ${esc(op.handle)} learns in other stats goes here. They still learn from the work, and nobody grows past what they have in them.`
-        : `Pick up to ${FOCUS.max}. ${share}% of what ${esc(op.handle)} learns in other stats would go to them instead.`}</p>`;
+        : `Pick up to ${FOCUS.max} stats for ${esc(op.handle)} to work on. ${share}% of the progress they make in their other stats goes into these instead.`}</p>`;
 }
 
 /** Plain-words growth rate for an age (see core/development.js). */
@@ -544,7 +544,7 @@ function traitBadges(op) {
   return `<div class="h2row"><h2>What they've become</h2>${more}</div>
       <ul class="tbadges">${list.map((it) => {
         const on = it === open;
-        const sub = it.kind === 'born' ? 'Born' : it.kind === 'lately' ? 'Lately' : 'For good';
+        const sub = it.kind === 'born' ? 'Natural' : it.kind === 'lately' ? 'For now' : 'Permanent';
         return `<li><button class="tbadge tbadge--${it.kind}${it.setback ? ' tbadge--setback' : ''}${it.isNew ? ' is-new' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|${it.key}`)}" aria-expanded="${on}">`
           + `<span class="tbadge__oct">${traitArt(it.id, it.setback ? 'setback' : it.kind, 36, it.icon)}</span>${gauge(it)}<span class="tbadge__name">${esc(it.name)}</span><span class="tbadge__sub">${sub}${it.isNew ? ' · new' : ''}</span></button></li>`;
       }).join('')}</ul>

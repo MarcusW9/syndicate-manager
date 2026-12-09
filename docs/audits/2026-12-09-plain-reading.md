@@ -1,0 +1,72 @@
+# Readability pass: plain sentences for new players — 2026-12-09
+
+The owner's note: the in-game writing reads as jargon. The sentences are stubby and matter-of-fact, and a player who doesn't already know the rules can't follow them. This pass played a fresh game (seed 21, the screenshot run), saved the text of all 50 screens it visits, and read them as a newcomer would. The new standing rule is in [Writing for Lantern Bay](../../WRITING_GUIDE.md), under "Write for someone who has never played".
+
+## What we found
+
+The story text (job pitches, scenes, crisis set-ups, Joss's welcome) reads well. The trouble is the game's own voice wherever it explains a rule or a result:
+
+- **Clauses chained with "·"** instead of joined with words: "Leadership 4 · the crew +1 Nerve in fights while Signal stands · morale holds".
+- **Colon shorthand** in place of a sentence: "A critical wound: they pull out." "Roll alone: mid, Drizzle can step in." "If it fails: light injury to Signal".
+- **Dropped words**: "Bigger work at 10", "neural 5 a hack", "drives, on call", "needs a cyberdeck on overwatch".
+- **Designer's terms on the screen**: "clean roll", "pull out", "held, just", "matched their level".
+
+## Changed in this pass
+
+| Where | Was | Now |
+| --- | --- | --- |
+| Founding (`ui/settings.js`) | Six people will work for street wages, and the room sleeps three. Pick who you want to grow with. We hire the rest later. | Six people are willing to work for street wages, but our room above the noodle shop only sleeps three. Pick the three you want to start the crew with. Once we have more beds, we can hire more. |
+| Squad board, who leads (`core/lead.js`, `ui/board.js`) | Leadership 4 · the crew +1 Nerve in fights while Signal stands · morale holds | Leadership 4. While Signal is on their feet, everyone gets +1 Nerve in fights. The crew's morale won't break. |
+| Squad board, the chair (`ui/board.js`) | needs a cyberdeck on overwatch | Needs someone on overwatch with a cyberdeck |
+| Squad board, outside tiles (`ui/board.js`) | saves people · drives, on call · needs a rifle · Armoury → | covers the team · getaway driver · Needs a rifle. Armoury → |
+| Coverage read (`ui/board.js`) | Roll alone: mid, Drizzle can step in | The roll on its own is mid risk. Drizzle can step in if it goes wrong. |
+| Approach chip (`ui/plan.js`) | neural 5 a hack | +5 neural load per hack |
+| Call-in orders (`core/mission.js`) | They call you when their best option is less than even odds, at every twist, and before they pull out. Otherwise their orders decide. | They call you when every option is more likely to fail than work, when the job takes a twist, and before they give up and leave. The rest of the time they follow their orders. |
+| | Their orders decide everything. A critical wound: they pull out. | They never call. Their orders decide everything, and if someone is critically wounded they abandon the job and come home. |
+| Hands-off note (`ui/jobscreen.js`) | …at worst, they pull out. | …At worst, they abandon the job and come home. |
+| Crisis choices (`core/mission.js`) | Signal on cool (8, Hothead −2). If it fails: light injury to Signal (Signal's judgement may soften it). | Signal rolls cool (8, Hothead −2). If it fails, Signal takes a light injury, though Signal's good judgement may make it lighter. |
+| | Signal on tech (9). If it fails: +1 heat. | Signal rolls tech (9). If it fails, heat goes up by 1. |
+| Stabilising (`core/mission.js`) | Drizzle on medical (8). If it fails you must extract or push on. | Drizzle rolls medical (8). If it fails, you must choose: get out now or push on. |
+| Job end tag (`ui/jobscreen.js`) | 4 clean rolls | 4 successes |
+| Report standout (`core/report.js`) | Signal: Hacking and Stealth, 4 clean rolls. | Signal pulled off 4 tricky moments, using Hacking and Stealth. |
+| Report turning point (`core/report.js`) | Signal's tech held, just. / …let them down. | Signal's tech only just held up. / …let them down when it mattered. |
+| Milestone (`data/milestones.js`) | {op} worked a job that matched their level. The first of many. | {op} finished their first job at their own level, not an easy one below it. The first of many. |
+| Job board (`ui/jobs.js`) | Bigger work at 10 | Bigger jobs open at 10 rep |
+| Side work, posts (`ui/jobs.js`) | Clients pay by the week for runners kept on a post. | A post is steady guard or escort work. The client pays by the week for each runner you keep there. |
+| Today (`ui/today.js`) | Nothing needs you. | Nothing needs your attention right now. |
+| Training focus (`ui/crew.js`) | Pick up to 2. 15% of what Drizzle learns in other stats would go to them instead. | Pick up to 2 stats for Drizzle to work on. 15% of the progress they make in their other stats goes into these instead. |
+
+## Second pass (same day)
+
+The owner asked for the rest of the list. Changed:
+
+| Where | Was | Now |
+| --- | --- | --- |
+| Risk rows on the squad board (`ui/board.js`) | Signal (stealth 9) · needs 7+ | Signal rolls stealth (9) and needs 7 or more on the die. |
+| | The job's crises (nerve) / Signal (nerve 8) · needs 8+ | Crises along the way / The hardest are on nerve. Signal rolls it (8) and needs 8 or more on the die. |
+| | nobody can · a fight could put someone down | Nobody on the team can do this. A fight here could put someone down. |
+| Plan bar (`ui/plan.js`) | Weakest: Locked door · Signal tech 9 | Biggest risk: the locked door. Signal handles it with hacking 9. |
+| Stat names everywhere a roll is described (`core/mission.js`, `core/report.js`, `ui/board.js`, `ui/plan.js`) | rolls tech / cool / combat (the old internal keys) | rolls hacking / nerve / shooting (the names on the crew page) |
+| Crisis costs (`core/mission.js`) | Cost: lose all pay, client unhappy | You lose all the pay and the client is unhappy. |
+| | Cost: +1 heat (paid on any roll) | Whatever happens, heat goes up by 1. |
+| | if it works: +20% pay | If it works, the pay goes up by 20%. |
+| Call-ins (`core/incidents.js`) | Alert +1, heat +1. / Heat +2. What's left becomes a fight. / Everyone comes home. No pay. | Alert goes up by 1 and heat by 1. / Heat goes up by 2, and the rest of the job becomes a fight. / Everyone comes home, but there is no pay. |
+| Gear (`ui/gear.js`) | Overwatch · hacking 3 actions | On overwatch: 3 actions a job, using hacking |
+| Live job (`ui/watch.js`) | Saves 0 · Hurt 0 · Guards 3 up | Rescues 0 · Hurt 0 · Guards left 3, and a "What these mean" key that opens on tap: what Alert, Rescues and Hurt are |
+| Report (`ui/messages.js`, `core/report.js`) | 0 of 3: nobody noticed them. / each slip that got noticed made the rest of the rolls harder | 0 of 3. Nobody noticed them. / Every mistake that drew attention made the rest of the job harder. |
+| | Hands-off · Steady orders / Called in when it's risky · Steady orders decided the rest | Hands-off: the crew followed Steady orders. / They called you in only when it got risky. Steady orders decided the rest. |
+| Side work (`ui/jobs.js`) | Piloting ↑ / +3 trust · Auntie Fung / Intel · helps Container 409 / 2d | Trains Piloting / Auntie Fung trusts us more (+3) / Intel for Container 409 / 2 days |
+| Status words (`ui/dispatch.js`, `ui/jobs.js`, `ui/today.js`) | Wants 2 / Ends tmrw / 2 back / Lead walks | Needs 2 / Ends tomorrow / 2 crews return / Last day for a lead |
+| | Wants 2; only 1 free today. | Needs 2 runners, but only 1 is free today. |
+| Trait badges (`ui/crew.js`) | Born / Lately / For good | Natural / For now / Permanent |
+| City table (`data/pyramid.js`) | To the line / To the settle | Short of going up / Until promotions |
+| Fight UI lines (`data/fightText.js`, the owner's wording, changed at the owner's request) | Status tips with "round-end" and ";" ; "Soaks 3 HP from every hit; 1 HP minimum"; "No medic: nobody keeps the hurt on their feet."; "Heat +1"; "No pay. Heat +1, reputation −2."; the three risk levels | Whole sentences: "Takes 3 HP off every hit (a hit still deals at least 1 HP)", "No medic on the team, so nobody will keep the wounded on their feet.", "Heat goes up by 1.", "There is no pay, heat goes up by 1 and reputation drops by 2.", and the risk levels as "Each runner leaves the fight once they are down to half their HP… a death only ever follows a call you make." The round-by-round narration was already in sentences and is unchanged. |
+
+## Left as they are
+
+- **Status rows of facts** ("2 runners · Rookie work", "Escort · Mok Wai-lun · Old Town"): the guide allows "·" between facts in a row.
+- **Sidearm and bow stat lines** in gear ("Aim +2 · damage 2 · …"): a stat block, read like a weapon card.
+- **"Unsure" and the other Judgement words** on the runner page: they sit under the Judgement label, and the stat's own page says what they mean.
+- **The round narration in fights**: already full sentences.
+
+How to repeat the read: copy `scripts/screenshots.mjs`, make `shot()` write `document.body.innerText` to a file instead of a PNG, run it, and read the text files in order.
