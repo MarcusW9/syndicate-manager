@@ -31,6 +31,7 @@
 
   Kit.ability({
     id: 'sniper', name: 'Long rifle: the sniper, every round',
+    decided: 'Scope marks the next target; headshot gets a beat (owner, 2026-12-09). Not built yet: the look waits for the sniper every round to be built in the engine (drafts/PROPOSAL-weapon-types.md 3, with its sims).',
     rules: 'Proposal (drafts/PROPOSAL-weapon-types.md 3): the sniper on the perch fires once a round at a target in the open, before the crew; the first shot makes the fight loud (heat once); a strong hit is the headshot. After their second shot the perch can be spotted and shot at; Relocate skips a shot and wastes that threat (on cautious and steady they move by themselves once hurt).',
     variants: [
       { id: 'now', tag: 'Now', name: 'Glint, laser, crack (2 shots a job)', note: 'Today’s built overwatch look on the perch marker: glint, a red laser, a fast tracer. Two shots for the whole job, so round 3 has nothing; the sniper has no HP and can’t be touched.',

@@ -16,7 +16,7 @@
       el('circle', { r: 4, fill: '#2a1418', stroke: BODY, 'stroke-width': 1.2 }, g);
       const rot = el('path', { d: 'M-7 0H7M0 -7V7', stroke: BODY, 'stroke-width': 0.8, opacity: 0.7 }, g);
       const o = { g, rot, pos: at, home: at, up: true, i, spin: 0 };
-      const loop = () => { if (!g.isConnected) return; o.spin += 37; rot.setAttribute('transform', `rotate(${o.spin})`); if (o.up) { const dy = Math.sin((performance.now() / 300) + i) * 1.5; g.setAttribute('transform', `translate(${o.pos[0]} ${o.pos[1] + dy})`); } requestAnimationFrame(loop); };
+      const loop = () => { if (!g.isConnected) return; o.spin += 37; rot.setAttribute('transform', `rotate(${o.spin})`); if (o.up) { const dy = Math.sin((performance.now() / 300) + i) * 1.5; g.setAttribute('transform', `translate(${o.pos[0]} ${o.pos[1] + dy}) rotate(${o.tilt || 0})`); } requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
       return o;
     });
@@ -28,6 +28,15 @@
     for (let k = 0; k < 3; k++) { const b = el('line', { stroke: BODY, 'stroke-width': 1, 'stroke-linecap': 'round' }, u.fx); const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 8; tween(520, (t) => { const p = [from[0] + Math.cos(a) * r * t, from[1] + Math.sin(a) * r * t + 10 * t * t]; b.setAttribute('x1', p[0] - 2); b.setAttribute('y1', p[1]); b.setAttribute('x2', p[0] + 2); b.setAttribute('y2', p[1]); b.style.opacity = 1 - t; }).then(() => b.remove()); }
     return tween(420, (t) => { const p = lerp(from, to, ease.out(t)); d.pos = p; d.g.setAttribute('transform', `translate(${p[0]} ${p[1]}) rotate(${70 * t})`); d.g.style.opacity = 1 - 0.7 * t; });
   };
+  // A drone caught at the edge of the spread: a few sparks, a small knock, a wobble, and a bar under it showing what is left (it stays up).
+  const graze = (u, d, n, left, from) => {
+    sparks(u, d.pos, '#cfd6e0', 3, 5, 200); float(u, d.pos, '−' + n, '#ffb0b8'); knock(d, away(from, d.pos, 5));
+    let bar = d.bar; if (!bar) { el('rect', { x: -6, y: 7, width: 12, height: 1.8, fill: '#222' }, d.g); bar = d.bar = el('rect', { x: -6, y: 7, width: 12, height: 1.8, fill: BODY }, d.g); }
+    tween(300, (t) => bar.setAttribute('width', 12 * (1 - (1 - left) * t)));
+    tween(700, (t) => d.rot.setAttribute('opacity', 0.7 * (0.35 + 0.65 * Math.abs(Math.cos(t * 18)))));
+    return tween(600, (t) => { d.tilt = 22 * Math.sin(t * 20) * (1 - t); });
+  };
+  const inCone = (a, c, p) => { let d = Math.atan2(p[1] - a[1], p[0] - a[0]) - c.base; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) <= c.h; };
   const knock = (d, v) => { const from = d.pos, to = [from[0] + v[0], from[1] + v[1]]; return tween(260, (t) => { d.pos = lerp(from, to, ease.out(t)); }); };
   const away = (a, b, n) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [(dx / l) * n, (dy / l) * n]; };
   const tally = (u, at, text) => { const t = label(u, at, text, ORANGE); t.style.fontSize = '10px'; t.setAttribute('text-anchor', 'middle'); tween(1000, (e) => { t.setAttribute('y', at[1] - e * 8); t.style.opacity = e < 0.7 ? 1 : 1 - (e - 0.7) / 0.3; }).then(() => t.remove()); };
@@ -79,7 +88,7 @@
           }
           await wait(400);
         } },
-      { id: 'close', tag: 'Proposal', name: 'Run in, point-blank', note: 'The owner’s rule: close is devastating. Round 1 Vex spends the round closing in (the close fighters’ rule, shown in the preview) and stands at the near group, as the map already stands anyone in among a group. Round 2 the point-blank blast: a short, wide flash, three thrown back hard, and the last two of that group break and scatter (per-group flee). About 1.2 s for the blast; the run in plays as an ordinary move.',
+      { id: 'close', tag: 'Proposal', name: 'Run in, point-blank', note: 'The owner’s rule: close is devastating. Round 1 Vex spends the round closing in (the close fighters’ rule, shown in the preview) and stands at the near group, as the map already stands anyone in among a group. Round 2 the point-blank blast: a short, wide flash, three thrown back hard, and the last two of that group break and scatter (per-group flee). The same blast carries on: drones of the far group that sit inside the cone take a few stray pellets (−3), wobble and stay up with a bar showing what is left (owner: far away, still caught, not all dead). About 1.2 s for the blast; the run in plays as an ordinary move.',
         async play(u) {
           const ds = swarm(u); const rt = (n, w) => { const t = label(u, [62, 228], `ROUND ${n} · ${w}`, '#8b93a3'); t.style.fontSize = '8px'; return t; };
           const v = u.tok[S], from = v.pos, near = ds.slice(0, 5), m = mid(near.map((d) => d.pos)), stand = lerp(m, from, 34 / Math.hypot(m[0] - from[0], m[1] - from[1]));
@@ -88,18 +97,26 @@
           const c = cone(u, a, m, 34, 70); recoil(u); sparks(u, a, ORANGE, 10, 12, 240); const fl = el('circle', { cx: a[0], cy: a[1], r: 4, fill: '#fff3b0' }, u.fx); tween(220, (t) => { fl.setAttribute('r', 4 + 18 * t); fl.style.opacity = 1 - t; }).then(() => fl.remove());
           for (let k = 0; k < 9; k++) { const an = c.base + (Math.random() * 2 - 1) * c.h, l = 50 + Math.random() * 30; bolt(u, a, [a[0] + Math.cos(an) * l, a[1] + Math.sin(an) * l], '#ffe0a8', 110, 1.3); }
           await wait(110); for (const i of [0, 1, 3]) { pop(u, ds[i], away(a, ds[i].pos, 26)); float(u, ds[i].pos, '−18', '#ffb0b8'); }
-          tally(u, [m[0], m[1] - 22], '×3'); await wait(600);
+          tally(u, [m[0], m[1] - 22], '×3');
+          // The same blast carries on into the far group behind: whoever is in the cone takes a few stray pellets and stays up.
+          await wait(160); for (const d of ds.slice(5)) if (inCone(a, { base: c.base, h: c.h * 1.15 }, d.pos)) { bolt(u, a, d.pos, '#c9a878', 140, 0.6); graze(u, d, 3, 0.7, a); }
+          await wait(600);
           const brk = label(u, [m[0] + 30, m[1] + 30], 'BREAKS', '#8b93a3'); brk.style.fontSize = '9px';
           for (const i of [2, 4]) { const d = ds[i], f = d.pos, to = [f[0] + 90, f[1] + (i === 2 ? -40 : 30)]; tween(700, (t) => { d.pos = lerp(f, to, ease.in(t)); d.g.style.opacity = 1 - t; }); }
           await wait(1200); fade(brk, 300); r.remove(); await wait(300);
         } },
-      { id: 'far', tag: 'Proposal', name: 'From range: it falls short', note: 'The other half of the rule, shown honestly so it teaches without text: only the far group is up, and from open ground the cone is wide and faint, most pellets fall short in little puffs, and one drone takes a scratch (−3, not down). Nothing drops. As quick as an ordinary shot (about 400 ms); the point is that it looks weak.',
+      { id: 'far', tag: 'Proposal', name: 'From range: spread thin', note: 'The other half of the rule, after the owner’s note that far away should still be caught in the blast, just not killed. Only the far group is up. The cone is wide and faint, but it reaches: every drone inside it takes pellets by how close it is. The nearest takes enough (−10) and drops; the others take −3 to −5, jolt, wobble and stay up with a bar showing what is left; a few pellets puff short. One shot touches the whole group and kills one, where point-blank kills three. About 500 ms, like an ordinary shot.',
         async play(u) {
           const ds = swarm(u); ds.slice(0, 5).forEach((d) => d.g.remove()); await wait(400); const a = P(u, S), far = ds.slice(5), m = mid(far.map((d) => d.pos));
-          const c = cone(u, a, m, 16, 190); recoil(u); sparks(u, a, ORANGE, 5, 6, 200);
-          for (let k = 0; k < 8; k++) { const an = c.base + (Math.random() * 2 - 1) * c.h, l = 95 + Math.random() * 55, end = [a[0] + Math.cos(an) * l, a[1] + Math.sin(an) * l]; bolt(u, a, end, '#c9a878', 180, 0.8); setTimeout(() => { const p = el('circle', { cx: end[0], cy: end[1], r: 1.5, fill: '#8b93a3' }, u.fx); tween(400, (t) => { p.setAttribute('r', 1.5 + 3 * t); p.style.opacity = 0.7 * (1 - t); }).then(() => p.remove()); }, 180); }
-          await wait(260); const d = ds[6]; sparks(u, d.pos, '#cfd6e0', 3, 5, 200); float(u, d.pos, '−3', '#ffb0b8'); knock(d, [3, -1]);
-          const t = label(u, [m[0], m[1] + 40], 'OUT OF RANGE', '#8b93a3'); t.style.fontSize = '9px'; t.setAttribute('text-anchor', 'middle'); await wait(1300); fade(t, 300); await wait(300);
+          const c = cone(u, a, m, 20, 230); recoil(u); sparks(u, a, ORANGE, 5, 6, 200);
+          for (let k = 0; k < 7; k++) { const an = c.base + (Math.random() * 2 - 1) * c.h, l = 120 + Math.random() * 60, end = [a[0] + Math.cos(an) * l, a[1] + Math.sin(an) * l]; bolt(u, a, end, '#c9a878', 180, 0.7); setTimeout(() => { const p = el('circle', { cx: end[0], cy: end[1], r: 1.5, fill: '#8b93a3' }, u.fx); tween(400, (t) => { p.setAttribute('r', 1.5 + 3 * t); p.style.opacity = 0.7 * (1 - t); }).then(() => p.remove()); }, 180); }
+          // Damage by distance: sort the caught drones nearest first.
+          const caught = far.filter((d) => inCone(a, c, d.pos)).sort((p, q) => Math.hypot(p.pos[0] - a[0], p.pos[1] - a[1]) - Math.hypot(q.pos[0] - a[0], q.pos[1] - a[1]));
+          for (const d of caught) bolt(u, a, d.pos, '#e8c890', 200, 0.8);
+          await wait(220); let hits = 0;
+          caught.forEach((d, k) => { setTimeout(() => { if (k === 0) { pop(u, d, away(a, d.pos, 10)); float(u, d.pos, '−10', '#ffb0b8'); } else graze(u, d, [5, 4, 3, 3][k - 1] || 3, [0.5, 0.6, 0.7, 0.7][k - 1] || 0.7, a); }, k * 60); hits++; });
+          await wait(300); tally(u, [m[0] - 10, m[1] - 30], `${hits} HIT · 1 DOWN`);
+          const t = label(u, [m[0] - 24, m[1] + 46], 'LONG RANGE · SPREAD THIN', '#8b93a3'); t.style.fontSize = '9px'; t.setAttribute('text-anchor', 'middle'); await wait(1400); fade(t, 300); await wait(300);
         } },
     ],
   });

@@ -55,7 +55,7 @@ Risk: this makes the perch much stronger. Every number needs a sim (`scripts/sim
 | --- | --- | --- | --- | --- |
 | **Sniper** (perch) | One heavy piercing hit a round | Brutes, gun platforms, leaders | Swarms, closed rooms | Glint, long tracer, headshot |
 | **Rifle** (inside) | Heavy aimed shot, or suppress a group | Groups in the open | Close rooms | Tracer bursts, suppression |
-| **Shotgun** (new, `/add-weapon`) | Close (a room, or in among a group): a full hit and the spread on up to two more of that group; far: one weak scattered hit (5a) | Paper swarms, close rooms | Range, plates | A cone blast, bodies thrown back |
+| **Shotgun** (new, `/add-weapon`) | Close (a room, or in among a group): a full hit and the spread on up to two more of that group; far: the spread still reaches the group but each pellet does less, falling off with distance (5a) | Paper swarms, close rooms | Range, plates | A cone blast, bodies thrown back |
 | **Sidearm** | Quick single shots | A bit of everything | Nothing much | Muzzle flash |
 | **Bow** | Quiet; pin; through two | Stealth, two in a line | Loud fights | Lit string, lint |
 | **Close / monk** (nunchaku, fists; a staff later) | A flurry through the group in reach; the Counter | Swarms in among | Ranged, plated | The flurry, the sidestep |
@@ -68,9 +68,9 @@ The planning read already shows what the crew will likely meet (`likelyKinds`); 
 
 Range, not bunching, is the shotgun's rule, and the engine already has both ends of it:
 - **Close** is what `fight.js atClose` already means for the rifle's penalty: a closed zone (the target room) or the group the shooter is in among (`r.close`). Close, the shotgun is devastating: a full hit on its target and the spread on up to two more of that group.
-- **Far** (open ground, not in among): one weak hit, the pellets scattered (a fraction of the damage, no spread).
+- **Far** (open ground, not in among): ~~one weak hit, the pellets scattered (a fraction of the damage, no spread)~~. Superseded the same day (owner: "the from range effect should also impact so maybe they dont all die if theyre far away but still caught in the blast"): the spread still reaches the target's group, everyone in it is hit, and the damage falls off with distance. The nearest may drop; the rest take a few points and stay up. A sketch for the sims: close, a full hit on the target plus the spread on up to two more; far, about half a hit on the target and a few points on up to three more of its group.
 - **Getting close** uses the close fighters' rule: an attack on a group out of reach becomes `closeIn` (a round spent moving in, shown in the preview), and the map already stands a runner in among their group beside it (`fightmap.js CLOSE_STAND`). So the group is bunched around the shooter on screen when the blast comes, which settles the cone's staging.
-- **The payoff on screen:** the run in, then a point-blank blast, bodies thrown back, and often the rest of the group breaking (per-group flee). From range the picture is honestly weak: a scatter of pellets falling short.
+- **The payoff on screen:** the run in, then a point-blank blast, bodies thrown back, and often the rest of the group breaking (per-group flee). From range the picture is the same blast thinned out: the whole group jolts and wobbles, one may drop, and bars show what's left (lab card *From range: spread thin*).
 - **The rifle's mirror:** the rifle is −2 close, the shotgun is weak far. The sniper can't see the target room; the shotgun is at its best there. A crew with both covers the open ground and the room.
 
 ## 6. Paper swarms
