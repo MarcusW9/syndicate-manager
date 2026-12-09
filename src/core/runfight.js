@@ -27,6 +27,7 @@ import { overwatchOf } from './battle.js';
 import { fightLeadOf } from './lead.js';
 import { FIGHT, FIGHT_JOBS } from '../data/fights.js';
 import { DILEMMAS } from '../data/dilemmas.js';
+import { SPECIALISATIONS } from '../data/specialisations.js';
 import { ZONES } from '../data/incidents.js';
 import { lineText, nameList, chanceWord } from './fighttext.js';
 import * as Fight from './fight.js';
@@ -41,7 +42,8 @@ export const fightTypeOf = (templateId) => FIGHT_JOBS[templateId] ?? null;
 
 /** Everyone's health in the shape the feed, the plan and the call-in card read (enemies are "guards"; hp and max in whole hpUnits, the bar's segments, until the HP display). Kept small: every round of a fight is saved in the report. */
 // Part B's statuses a body wears (burning, marked, exposed, shaken), for the stage's rings; only while it is up, and only when it has one.
-const statusesOf = (e) => { if (e.out || e.fled) return {}; const st = Fight.STATUSES.filter((x) => x !== 'infected' && e[x]); return st.length ? { st } : {}; };
+// A pin from Surge Arrow is drawn as its own look, 'shorted' (2026-12-07, the owner's pick "Spark crawl and blackout"): the rule is the same pin.
+const statusesOf = (e) => { if (e.out || e.fled) return {}; const st = Fight.STATUSES.filter((x) => x !== 'infected' && e[x]).map((x) => (x === 'pinned' && e.pinned.payload === 'surgeArrow' ? 'shorted' : x)); return st.length ? { st } : {}; };
 export const fightSnapshot = (b) => ({
   // hpExact/maxExact (2026-11-19): the HP itself, for the map's draining bar; hp/max stay in whole hpUnits for older readers and saved reports.
   guards: b.enemies.map((e) => ({ n: e.n, hp: Fight.hpUnits(e.hp), max: Fight.hpUnits(e.max), hpExact: Math.max(0, e.hp), maxExact: e.max, out: e.out || e.fled, ...(e.absorb > 0 ? { plate: e.absorb } : {}), ...(e.infected && !e.out && !e.fled ? { infected: true } : {}), ...statusesOf(e) })),
@@ -58,7 +60,7 @@ export function stageOf(b, actions = null) {
   const act = new Map((actions ?? []).map((a) => [a.opId, { kind: a.action, target: a.target ?? null }]));
   const trim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== false));
   const units = {};
-  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, act: act.get(r.id), look: r.look, blow: r.blow }); }
+  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow }); }
   for (const e of b.enemies) { const u = lay.units[enemyUnit(e.n)]; units[enemyUnit(e.n)] = trim({ side: 'enemy', n: e.n, kind: e.kind, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, entrance: u.entrance }); }
   const p = lay.points;
   return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, units };
@@ -87,7 +89,7 @@ const CUE = { attack: 'shoot', shot: 'guard', overwatch: 'overwatch', stabilise:
 // Only what the feed, the plan and the report read, so a year of saved reports stays small.
 export const feedLine = (l) => ({
   kind: CUE[l.kind] ?? 'note', rule: l.kind, key: l.key ?? null, slots: l.slots ?? {}, text: l.text, actor: l.actor ? { id: l.actor, handle: l.actor } : null, guard: l.enemy ?? null, targetId: l.targetId ?? (typeof l.target === 'string' ? l.target : null),
-  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.at ? { at: l.at } : {}),
+  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.first ? { first: true } : {}), ...(l.kind === 'pin' && l.payload ? { payload: l.payload } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.at ? { at: l.at } : {}),
   success: l.success ?? null, damage: Fight.hpUnits(l.damage ?? 0), heal: Fight.hpUnits(l.heal ?? 0), ...(l.damage > 0 ? { hpDamage: l.damage } : {}), ...(l.heal > 0 ? { hpHeal: l.heal } : {}), ...(l.left != null ? { hpLeft: Math.max(0, l.left) } : {}), ...(l.strong ? { strong: true } : {}), kit: l.kit ?? null, dropped: !!l.dropped, ...(l.left != null && l.max ? { left: Fight.hpUnits(l.left), max: Fight.hpUnits(l.max) } : {}), ...(l.roll ? { die: l.roll.die, need: l.roll.need, value: l.roll.value } : {}),
   ...(l.order ? { order: l.order, from: l.from } : {}), ...(l.reaim ? { reaim: l.reaim } : {}),
 });
@@ -153,9 +155,6 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
 }
 
 // --- playing a round -------------------------------------------------------------------------------
-
-/** Does this fight wait for the player's orders each round? The same rule as core/autorun.js needsPlayer: not hands-off, not handed off, not an away crew without command. */
-export const waitsForOrders = (am) => !!am.battle && am.callIn !== 'never' && !am.battle.auto && !(am.away && !am.away.command);
 
 /**
  * Every fight draws the coming round's threats first, at every pace, so the screen can show what each enemy means
@@ -281,6 +280,19 @@ function fightInjuries(state, am, b) {
 }
 const hurtLine = (hurt, skipMissing = false) => hurt.filter((h) => !(skipMissing && h.severity === 'missing')).map((h) => `${h.handle} ${h.severity === 'dead' ? 'died' : h.severity === 'missing' ? 'was left behind' : h.down ? 'went down' : h.severity === 'serious' ? 'is badly hurt' : 'is hurt'}`).join(', ');
 
+/**
+ * Ghost kills (the Stringer, 2026-12-07): { off, text } when the fight was quiet (b.quiet: no gun fired by the crew, overwatch or a turret),
+ * a bow dropped someone (b.bowDrops), a Stringer with a bow was in it, and the job has heat of its own to lose; else null. Not for a raid
+ * or a post: their fights are not a job's heat.
+ */
+export function ghostOf(am, b) {
+  if (am.raid || am.post || b.quiet !== true || !(b.bowDrops > 0)) return null;
+  const who = b.runners.find((r) => r.stringer && !r.dead);
+  const off = Math.min(am.extraHeat ?? 0, SPECIALISATIONS.stringer.effect.ghost);
+  if (!who || off <= 0) return null;
+  return { off, by: who.id, text: `No gun went off: ${who.handle} kept it a ghost fight (Ghost kills), one less heat.` };
+}
+
 /** The fight is over and the run goes on. */
 function endFight(state, am) {
   const b = am.battle;
@@ -291,8 +303,12 @@ function endFight(state, am) {
   // Someone the crew kept fighting for is still dying: say so, every time (owner playtest, 2026-11-28: Plug's death came as a surprise).
   const bleeding = b.runners.filter((x) => x.fightOn && x.down && !x.stable && !x.dead).map((x) => x.handle);
   const still = bleeding.length ? ` ${bleeding.join(' and ')} ${bleeding.length > 1 ? 'are' : 'is'} still down and bleeding: pulling out gets them home alive.` : '';
-  const report = `${text}${told ? ` ${told}.` : hurt.length || still ? '' : ' Nobody badly hurt.'}${still}`;
-  record(am, { kind: 'battle', phase: 'end', how: b.end.result, text, cause: text, report, hurt, ...fightSnapshot(b), stage: stageOf(b) });
+  // Ghost kills (the Stringer, 2026-12-07; owner's pick 3): no gun went off on the crew's side, a bow put someone down, and a Stringer was in it:
+  // the fight leaves less heat on the job. Only heat the job has already earned comes off (a fight adds none of its own: the shots, the van).
+  const ghost = ghostOf(am, b);
+  if (ghost) am.extraHeat -= ghost.off;
+  const report = `${text}${told ? ` ${told}.` : hurt.length || still ? '' : ' Nobody badly hurt.'}${still}${ghost ? ` ${ghost.text}` : ''}`;
+  record(am, { kind: 'battle', phase: 'end', how: b.end.result, text, cause: text, report, hurt, ...(ghost ? { saved: 'Ghost kills: one less heat' } : {}), ...fightSnapshot(b), stage: stageOf(b) });
   am.log.push({ kind: hurt.length ? 'bad' : 'good', text: report });
   am.report = [...(am.report ?? []), report];
   am.battle = null;

@@ -174,9 +174,9 @@ test('a v64 save upgrades gear tiers (street to standard, pro to verified) and n
   assert.equal(g.armour.tier, 'verified');
   assert.equal(g.implants[0].tier, 'standard');
   assert.equal(g.bag[0].item.tier, 'verified');
-  assert.deepEqual(loaded.armoury.offers.map((o) => o.tier), ['verified', 'standard']);
+  assert.deepEqual(loaded.armoury.offers.filter((o) => o.type === 'rifle').map((o) => o.tier), ['verified', 'standard']); // the rifles it had; v108 adds a bow shelf
   assert.equal(loaded.crew[0].tier, 'pro', 'a runner tier is left alone');
-  assert.equal(loaded.rank, undefined, 'a tong rank is left alone by this step (v108 drops the field later: the rank is the division)');
+  assert.equal(loaded.rank, undefined, 'a tong rank is left alone by this step (v111 drops the field later: the rank is the division)');
   for (const item of loaded.stash) assert.ok(TIERS[item.tier], 'every item tier is on the ladder');
 });
 

@@ -3,6 +3,7 @@ import { canMove, freeBeds } from '../core/halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { TRAITS } from '../data/traits.js';
 import { statGlyph, traitGlyph } from './icons.js';
+import { traitArt } from './traitart.js';
 import { seasonStartDay } from '../core/time.js';
 import { marksText } from '../core/marks.js';
 import { recordOf } from '../core/record.js';
@@ -213,9 +214,8 @@ export function renderCrew() {
               ${rowFace(op)}
               <span class="crewrow__name"><strong>${esc(op.name)}</strong> "${esc(op.handle)}"</span>
               <span class="crewrow__info muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age}</span>
-              <span class="crewrow__status">${statusChip(availability(state, op), { short: true })}</span>
+              <span class="crewrow__meta"><span class="crewrow__status">${statusChip(availability(state, op), { short: true })}</span><span class="crewrow__bars">${conditionBars(op)}</span></span>
               <span class="crewrow__scout">${statStrip(op)}</span>
-              <span class="crewrow__bars">${conditionBars(op)}</span>
             </div>
           </li>`).join('')}
       </ul>`,
@@ -321,7 +321,7 @@ function renderFocus(op) {
       </div>
       <p class="muted small">${on.length
         ? `${esc(on.map(statName).join(' and '))}: ${share}% of what ${esc(op.handle)} learns in other stats goes here. They still learn from the work, and nobody grows past what they have in them.`
-        : `Pick up to ${FOCUS.max}. ${share}% of what ${esc(op.handle)} learns in other stats would go to them instead.`}</p>`;
+        : `Pick up to ${FOCUS.max} stats for ${esc(op.handle)} to work on. ${share}% of the progress they make in their other stats goes into these instead.`}</p>`;
 }
 
 /** Plain-words growth rate for an age (see core/development.js). */
@@ -484,7 +484,7 @@ export function renderOperative() {
 
 // Traits as chips (owner, 2026-11-03): an icon and a name in a wrapping row; tap one and its card
 // opens under the row (tap again, or another, to close). Tap, not hover: iOS rule in CLAUDE.md.
-const bornChip = (t) => ({ key: `t:${t}`, icon: TRAITS[t]?.icon, name: TRAITS[t]?.name ?? t, desc: TRAITS[t]?.desc ?? '', kind: 'born' });
+const bornChip = (t) => ({ key: `t:${t}`, id: t, icon: TRAITS[t]?.icon, name: TRAITS[t]?.name ?? t, desc: TRAITS[t]?.desc ?? '', kind: 'born' });
 
 /** One row of trait chips for a runner's (or a lead's) page, and the open chip's card. */
 function traitChips(pageId, items) {
@@ -515,12 +515,12 @@ export const NEW_DAYS = 7; // earned this recently: a yellow corner
 /**
  * A runner's traits in the order the page shows them: anything earned in the last week, then what's
  * "lately" (temporary), then the other lasting ones newest first, then what they were born with.
- * Partners are left out (their own row). Pure: [{ key, kind, icon, name, desc, when, setback, isNew }].
+ * Partners are left out (their own row). Pure: [{ key, id, kind, icon, name, desc, when, setback, isNew }] (`id` picks the picture, ui/traitart.js).
  */
 export function traitShelf(op, today) {
   const earned = (op.earned ?? []).map((e, i) => ({ e, i, def: EARNED_TRAITS[e.id] })).filter((x) => x.def && x.e.id !== 'crew_anchor');
   const item = ({ e, i, def }) => ({
-    key: `e:${i}`, kind: def.kind === 'temporary' ? 'lately' : 'earned', icon: def.icon, name: def.name, desc: earnedText(state, e),
+    key: `e:${i}`, id: e.id, kind: def.kind === 'temporary' ? 'lately' : 'earned', icon: def.icon, name: def.name, desc: earnedText(state, e),
     when: `${def.kind === 'temporary' ? 'For now' : 'For good'} · ${earnedWhere(e)}`,
     setback: !!def.setback, isNew: e.day >= today - NEW_DAYS, day: e.day,
   });
@@ -544,9 +544,9 @@ function traitBadges(op) {
   return `<div class="h2row"><h2>What they've become</h2>${more}</div>
       <ul class="tbadges">${list.map((it) => {
         const on = it === open;
-        const sub = it.kind === 'born' ? 'Born' : it.kind === 'lately' ? 'Lately' : 'For good';
+        const sub = it.kind === 'born' ? 'Natural' : it.kind === 'lately' ? 'For now' : 'Permanent';
         return `<li><button class="tbadge tbadge--${it.kind}${it.setback ? ' tbadge--setback' : ''}${it.isNew ? ' is-new' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|${it.key}`)}" aria-expanded="${on}">`
-          + `<span class="tbadge__oct">${traitGlyph(it.icon)}</span>${gauge(it)}<span class="tbadge__name">${esc(it.name)}</span><span class="tbadge__sub">${sub}${it.isNew ? ' · new' : ''}</span></button></li>`;
+          + `<span class="tbadge__oct">${traitArt(it.id, it.setback ? 'setback' : it.kind, 36, it.icon)}</span>${gauge(it)}<span class="tbadge__name">${esc(it.name)}</span><span class="tbadge__sub">${sub}${it.isNew ? ' · new' : ''}</span></button></li>`;
       }).join('')}</ul>
       ${open ? `<div class="tipcard tipcard--${open.kind}${open.setback ? ' tipcard--setback' : ''}" role="note"><strong>${esc(open.name)}</strong><p>${esc(open.desc)}</p><p class="muted small">${esc(open.when)}</p></div>` : ''}`;
 }

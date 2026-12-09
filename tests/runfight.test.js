@@ -1,6 +1,7 @@
 // Engine 2 inside a run (core/runfight.js; battle rework slice 1c): the five jobs start engine-2 fights and
 // finish them, commanded and hands-off; the call-ins; the new death rule; left behind; engine 1 still plays
-// everything else. The rules themselves are tests/fight.test.js. Run with: npm test
+// everything else. The rules themselves are tests/fight.test.js. The three long sweeps (every job's fights, the death
+// rule, the report's cause line) are in tests/runfight-sims.test.js (2026-12-09), outside the fast set. Run with: npm test
 
 import { test } from 'node:test';
 import { incidentById } from '../src/core/incidents.js';
@@ -12,7 +13,7 @@ import { autoStep, autoRun, needsPlayer } from '../src/core/autorun.js';
 import { advanceDay } from '../src/core/time.js';
 import { sendOff } from '../src/core/autorun.js';
 import { coverage } from '../src/core/squad.js';
-import { fightOddsFor, optionAvailable, startRound, resolveWaves } from '../src/core/fight.js';
+import { fightOddsFor, optionAvailable, startRound, resolveWaves, resolveOpposition } from '../src/core/fight.js';
 import { makeRng } from '../src/core/rng.js';
 import { DILEMMAS } from '../src/data/dilemmas.js';
 import { fightSnapshot, fightView, fightAnswer, expiryAnswer } from '../src/core/runfight.js';
@@ -24,40 +25,8 @@ import { summariseRun, reportEvent } from '../src/core/report.js';
 import { FIGHT_TEXT } from '../src/data/fightText.js';
 import { playRound } from '../src/core/fight.js';
 import { lineText } from '../src/core/fighttext.js';
+import { FIVE, APPROACHES, begin, until, inFight, atFight } from './runfight-helpers.js';
 
-globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-
-const FIVE = Object.keys(FIGHT_JOBS); // every job that plays on engine 2: the death rule's tests cover them all (was five, then 26, now every job)
-const APPROACHES = ['loud', 'stealth', 'tech', 'con'];
-
-function begin(seed, templateId, approach = 'loud', { n, opts } = {}) {
-  const s = createNewGame({ seed, startCrew: 'fresh' });
-  s.jobs = [];
-  addOffer(s, templateId);
-  return M.startMission(s, s.jobs[0].id, s.crew.slice(0, n ?? templateById(templateId).crewSize).map((o) => o.id), approach, opts);
-}
-
-/** Step the run until `stop(s)` holds or it ends. Decisions are left to the orders (force). */
-// The van is the way out: it only plays when the fight is the run's last. lastEncounter makes the incident the crew is about
-// to face the last thing queued (before the walk out), so a warehouse fight is the van's.
-function until(s, stop, limit = 400, lastEncounter = false) {
-  for (let g = 0; g < limit && !s.activeMission.done; g++) {
-    if (stop(s)) return s;
-    const am = s.activeMission, cur = am.queue[am.step];
-    if (lastEncounter && cur?.type === 'incident' && incidentById(cur.id).danger && am.queue.length > am.step + 2) { s = structuredClone(s); s.activeMission.queue.splice(am.step + 1, s.activeMission.queue.length, { type: 'zone', zone: 'out' }); }
-    const next = autoStep(s, { force: true });
-    if (next === s) throw new Error('stuck');
-    s = next;
-  }
-  return s;
-}
-const inFight = (s) => !!s.activeMission.battle && M.currentStep(s.activeMission)?.type === 'battle';
-/** A run on a loud approach, stopped at its first engine-2 fight (with the call-in rule given). */
-function atFight(seed, id, callIn = 'every', orders = 'steady') {
-  const s = begin(seed, id, 'loud', { opts: { callIn, orders } });
-  s.activeMission.orders = orders;
-  return until(s, inFight, 400, id === 'warehouse');
-}
 
 // --- the five jobs, and everything else ---------------------------------------------------------------
 
@@ -80,7 +49,8 @@ test('Last Tether opens its extraction fight after the vault, with two distinct 
     s = M.runIncident(s);
     const b = s.activeMission.battle;
     assert.equal(b.type, 'holdExtract');
-    assert.equal(b.opposition, 'corporate');
+    assert.equal(b.opposition, resolveOpposition(templateById('last_tether').opposition, 'last_tether', finale.jobId)); // corporate or a drone force, drawn per offer (2026-12-06)
+    assert.ok(['corporate', 'drones'].includes(b.opposition));
     assert.match(s.activeMission.events.at(-1).text, /Hold for the launch/);
     assert.equal(coverage(templateById('last_tether'), s.crew.slice(0, 4), 'stealth').fight2.diff, b.diff);
     const waves = [];
@@ -95,32 +65,10 @@ test('Last Tether opens its extraction fight after the vault, with two distinct 
     // Wave ranges (2026-12-03): the offer draws its own waves once (drones on round 2-3, one or two guards on 5-6), and the fight meets exactly those.
     const drawn = resolveWaves(FIGHT_RECIPES.last_tether.waves, 'last_tether', finale.jobId);
     assert.deepEqual(waves, drawn.map((w) => [w.round, ...Array(w.count).fill(w.kind)]));
-    assert.ok([2, 3].includes(waves[0][0]) && waves[0].slice(1).join() === 'drone,drone', JSON.stringify(waves));
+    assert.ok([2, 3].includes(waves[0][0]) && ['drone,drone', 'swarmDrone,swarmDrone'].includes(waves[0].slice(1).join()), JSON.stringify(waves)); // a drone pair or two swarms (2026-12-06)
     assert.ok([5, 6].includes(waves[1][0]) && [1, 2].includes(waves[1].length - 1) && waves[1].slice(1).every((k) => k === 'corp'), JSON.stringify(waves));
   }
   assert.deepEqual([...paths].sort(), ['lift', 'net']);
-});
-
-test('the jobs play their fights on engine 2, hands-off, start to finish (the five, and a sample of the rest; all jobs since 2026-11-19)', () => {
-  const seen = {};
-  for (const id of [...FIVE]) {
-    for (let seed = 1; seed <= 14; seed++) for (const orders of ['cautious', 'steady', 'committed']) {
-      let s = begin(seed, id, APPROACHES[seed % 4], { opts: { callIn: 'never', orders } });
-      s.activeMission.orders = orders;
-      const engines = new Set();
-      for (let g = 0; g < 400 && !s.activeMission.done; g++) {
-        const next = autoStep(s, { force: true });
-        assert.notEqual(next, s, `${id} seed ${seed} ${orders}: stuck`);
-        s = next;
-        if (s.activeMission.battle) engines.add(s.activeMission.battle.engine ?? 1);
-      }
-      assert.equal(s.activeMission.done, true, `${id} ${orders} seed ${seed}`);
-      for (const e of engines) seen[`${id}:${e}`] = (seen[`${id}:${e}`] ?? 0) + 1;
-    }
-  }
-  for (const id of ['data_pull', 'data_scrub', 'quiet_hours', 'warehouse', 'protection']) { assert.ok(seen[`${id}:2`] > 0, `${id} played engine-2 fights (${seen[`${id}:2`]})`); }
-  for (const id of FIVE) assert.equal(seen[`${id}:1`], undefined, `${id} never engine 1`);
-  assert.ok(seen['kidnap:2'] > 0, 'kidnap played engine-2 fights');
 });
 
 test('an engine-2 fight shows on the feed like any fight: a note when it starts, a card a round, a note when it ends', () => {
@@ -214,7 +162,7 @@ test('a dilemma call-in: what changed, the options, Pull back; carry on plays th
   const jamOffered = optionAvailable(s.activeMission.battle, DILEMMAS.techUnderFire.options.find((o) => o.id === 'jam'));
   assert.deepEqual(ids, ['cover', 'radio', ...(jamOffered ? ['jam'] : []), 'carryOn', 'out'], 'every option that can work, then Pull back');
   assert.equal(v.choices.at(-1).exit, true, 'every call-in offers Pull back');
-  assert.equal(v.choices.at(-1).cost, `No pay. Heat +${FIGHT.retreat.heat}, reputation −${FIGHT.retreat.rep}.`, 'Pull back shows its real cost');
+  assert.equal(v.choices.at(-1).cost, `There is no pay, heat goes up by ${FIGHT.retreat.heat} and reputation drops by ${FIGHT.retreat.rep}.`, 'Pull back shows its real cost');
   assert.ok(!v.choices.some((c) => /\[\w+\]/.test(`${c.label}${c.cost}${c.tradeoff}`)), 'no placeholder tags in a call-in');
   assert.ok(v.fight.runners.length && v.fight.guards.length, 'the call-in card shows everyone\'s health');
   const key = s.activeMission.pending.key;
@@ -509,31 +457,11 @@ test('the van call-in is leave on time or hold; an away crew whose call-in runs 
   am.pending = { kind: 'dilemma', id: 'vanCantWait', key: 'x', day: s.day, slots: { outside: 'Jax', n: 1 } };
   const v = M.describePending(s);
   assert.deepEqual(v.choices.map((c) => c.id), ['goNow', 'hold', 'out']);
-  assert.equal(v.choices.find((c) => c.id === 'hold').cost, `Heat +${FIGHT.holdHeat}`);
+  assert.equal(v.choices.find((c) => c.id === 'hold').cost, `Heat goes up by ${FIGHT.holdHeat}.`);
   assert.equal(v.choices.find((c) => c.id === 'goNow').cost, '');
   assert.ok(!v.choices.find((c) => c.id === 'hold').tradeoff.includes('Heat'), 'the heat is not printed twice');
   assert.equal(expiryAnswer(am.pending), 'goNow');
   assert.equal(expiryAnswer({ id: 'techUnderFire' }), 'carryOn');
-});
-
-test('the report of an engine-2 fight has one cause line (past tense) and the feed lines unchanged in its log', () => {
-  // Each end line as a pattern: its template with the slots as wildcards.
-  const ends = Object.entries(FIGHT_TEXT).filter(([k]) => k.startsWith('end.')).map(([, t]) => new RegExp(`^${t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/g, '.+')}$`));
-  let withCause = 0;
-  for (let seed = 1; seed <= 40; seed++) for (const id of FIVE) {
-    const done = autoRun(begin(seed, id, 'loud', { opts: { callIn: 'never', orders: seed % 2 ? 'committed' : 'steady' } }), seed % 2 ? 'committed' : 'steady');
-    const am = done.activeMission;
-    const fights = am.events.filter((e) => e.kind === 'battle');
-    if (!fights.length) continue;
-    const sum = summariseRun(am.events, { outcome: am.aborted ? 'aborted' : 'completed' });
-    assert.ok(sum.cause, `${id} seed ${seed}: a cause line`);
-    assert.ok(!/^\[/.test(sum.cause) && /[.]$/.test(sum.cause), `${id}: reads as a sentence: ${sum.cause}`);
-    assert.ok(ends.some((re) => re.test(sum.cause)), `${sum.cause} is one of the end lines`);
-    for (const e of fights.filter((x) => x.phase === 'round')) for (const l of e.lines) assert.ok(l.text && !/^\[/.test(l.text), 'the log carries the feed line as it was shown');
-    withCause += 1;
-  }
-  assert.ok(withCause > 50, `${withCause} fights checked`);
-  assert.equal(summariseRun([{ kind: 'beat', text: 'x' }], { outcome: 'completed' }).cause, null, 'no fight, no cause line');
 });
 
 // --- the pull-out call (owner, 2026-11-12) -----------------------------------------------------------
@@ -606,7 +534,8 @@ test('the run starts a fight FIGHT.ease below the incident difficulty, and the p
     if (!inFight(s)) continue;
     const start = am.events.findLast((e) => e.kind === 'battle' && e.phase === 'start');
     // Starting a fight can raise the alert one step afterwards, so the incident is read at this alert or one below; an ease of 2 cannot hide in that.
-    const at = (alert) => incidentDifficulty(templateById(id), { ...am, alert }, incidentById(start.from)) - FIGHT.ease;
+    const inc = start.from === 'finaleFight' ? templateById(id).finaleFight : incidentById(start.from); // a job's own finale fight stands in for the target incident
+    const at = (alert) => incidentDifficulty(templateById(id), { ...am, alert }, inc) - FIGHT.ease;
     assert.ok([at(am.alert ?? 0), at((am.alert ?? 0) - 1)].includes(am.battle.diff), `${id} seed ${seed}: ${am.battle.diff}`);
     seen++;
   }

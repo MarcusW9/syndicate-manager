@@ -7,7 +7,7 @@ export const STILL_CLOCKED_IN = {
   name: 'Still Clocked In',
   district: 'heights',
   threat: 3,
-  opposition: 'corporate',
+  opposition: ['corporate', 'drones'], // an offer meets corporate security or a drone force (2026-12-06, drone variety)
   pay: 5500,
   days: 1,
   crewSize: 3,

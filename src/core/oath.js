@@ -11,7 +11,7 @@ import { moveCash, money } from './money.js';
 import { copyState } from './copy.js';
 
 export const isSworn = (op) => !!op.sworn;
-/** A founder (the first crew, save v109) may be sworn from day one, for a week's wage (owner, 2026-12-09). */
+/** A founder (the first crew, save v112) may be sworn from day one, for a week's wage (owner, 2026-12-09). */
 export const isFounder = (op) => !!op.founder;
 export const oathCost = (op) => (isFounder(op) ? OATH.founderCostWeeks : OATH.costWeeks) * op.wage;
 

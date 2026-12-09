@@ -267,11 +267,6 @@ export function deleteSlot(slot) {
   storageRemove(backupMetaKey(slot));
 }
 
-/** Kept for older callers: deletes the active slot. */
-export function deleteSave() {
-  deleteSlot(getActiveSlot());
-}
-
 /** The automatic backup for a slot, or null. Ironman slots never have one. */
 export function loadBackup(slot = getActiveSlot()) {
   const state = readJson(backupKey(slot));
@@ -600,7 +595,7 @@ function migrate(state) {
     // v34: the tong's rank replaces tier (DESIGN.md 2026-11-04). Tier never moved off 'street' and
     // nothing read it, and ranks have no gates yet, so every tong starts at the first rank.
     delete state.tier;
-    state.rank = 'backroom'; // the first rank then (v108 drops the field)
+    state.rank = 'backroom'; // the first rank then (v111 drops the field)
     state.version = 34;
   }
   if (state.version === 34) {
@@ -1312,7 +1307,26 @@ function migrate(state) {
     state.version = 107;
   }
   if (state.version === 107) {
-    // v108 (2026-12-09): the rank is the division (drafts/PROPOSAL-rank-from-division.md). `state.rank` (a hall count's rung)
+    // v108: the folding bow (2026-12-06; data/gear.js GEAR.bow, data/gearLooks.js BOW_LOOKS). The armoury's shelf gains this week's
+    // bows at once, as the sidearms came in at v29, rather than at the next Monday. A fight saved mid-round has no `pinned` on its
+    // enemies; the engine reads a missing one as none.
+    if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'bow')) (state.armoury.offers ??= []).push(...stockShelf(state, 'bow'));
+    state.version = 108;
+  }
+  if (state.version === 108) {
+    // v109: the Stringer (2026-12-07; data/specialisations.js). A runner's `track.bow` counts jobs on the inside team carrying a folding bow,
+    // from the next job on: no past job is counted, as the overwatch counts began at nothing. A fight saved mid-round has no `quiet`,
+    // `bowDrops` or `firstArrow`: it is never a ghost fight (core/runfight.js ghostOf) and looses no free arrow. Nothing to write.
+    state.version = 109;
+  }
+  if (state.version === 109) {
+    // v110: the Silt opens through the Ferryman's leads (core/jobs.js postSiltLead). `siltProgress` arrives as null;
+    // a tong already at District rank (three halls; read off the hall count since v111) gets the Ferryman's first offer on its next job tick.
+    state.siltProgress = null;
+    state.version = 110;
+  }
+  if (state.version === 110) {
+    // v111 (2026-12-09): the rank is the division (drafts/PROPOSAL-rank-from-division.md). `state.rank` (a hall count's rung)
     // goes: core/tong.js rankOf reads `state.pyramid.division`, and the halls are still the halls. The rivals' `playerRank`
     // (the old your_tier line's memory) goes with the line; a your_tier entry still in the talk goes too. A rival house's rung
     // for where its names may go is now its division: a let-go name's `fromTier` becomes its old house's division where that
@@ -1328,14 +1342,14 @@ function migrate(state) {
         if (from && from.division != null) c.fromTier = from.division;
       }
     }
-    state.version = 108;
+    state.version = 111;
   }
-  if (state.version === 108) {
-    // v109 (2026-12-09): the founders may be sworn from day one, for a week's wage (core/oath.js). `op.founder` marks them,
+  if (state.version === 111) {
+    // v112 (2026-12-09): the founders may be sworn from day one, for a week's wage (core/oath.js). `op.founder` marks them,
     // read off their first history line ('Day 1: one of the founding crew', which every founder got). No notice for an old
     // game: the runner's page offers the ceremony.
     for (const op of state.crew ?? []) if (op.history?.[0] === 'Day 1: one of the founding crew') op.founder = true;
-    state.version = 109;
+    state.version = 112;
   }
   repairCrewsOut(state);
   return state;

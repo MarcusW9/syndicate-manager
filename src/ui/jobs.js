@@ -15,7 +15,7 @@ import { availability } from '../core/crew.js';
 import { activeRumour } from '../core/rumours.js';
 import { money } from '../core/money.js';
 import { jobRead, readKey, keptRead } from '../core/squad.js';
-import { canWork, ask } from './boardwork.js';
+import { canWork, ask, hurry, NOW, LATER } from './boardwork.js';
 import { intelFor, SIDE_TRUST, sideReward, sideTaskById, sideOdds, sidePitch, sideCost } from '../core/sidetasks.js';
 import { ROLL_STATS } from '../core/development.js';
 import { contractsOf, contractOdds, slotTotal, postsOut, kindOf, CONTRACT } from '../core/contracts.js';
@@ -61,7 +61,7 @@ function climbLine() {
     <span class="jx-gauge climb__gauge" role="progressbar" aria-label="Reputation towards the next unlock" aria-valuenow="${Math.floor(rep)}" aria-valuemin="0" aria-valuemax="${next.rep}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}</span>
     <strong class="climb__value">${Math.floor(rep)}/${next.rep}</strong>
     ${infoButton('reputation', 'About reputation and job cards')}
-    <span class="climb__next">Bigger work at ${next.rep}</span>
+    <span class="climb__next">Bigger jobs open at ${next.rep} rep</span>
   </div>
   ${infoHtml('reputation', `<p class="infotext small">${esc(`Bigger work opens up once people know your name. Finished jobs build it; aborts cost it. Rookie jobs are open from the start; the rest open at ${ladder}.`)}</p>
   <p class="infotext small">On job cards, the bars are Joss's read of the risk (more and redder is riskier), then the runners Joss would send and the job's key stats: ${ROLL_STATS.map(statIcon).join(' ')}</p>`)}`;
@@ -130,21 +130,40 @@ export function knownPicks(st, job, approach) {
   return r && r.approach === approach ? r.picks : null;
 }
 
-const asking = new Set(); // read keys out with the worker
-/** Ask the worker for a job's read; when it lands it is kept and the job's card fills in. */
-function readOffThread(job) {
+const asking = new Map(); // read key -> the ask out with the worker (a promise of the read, or null if it failed)
+/**
+ * Ask the worker for a job's read; when it lands it is kept and the job's card fills in. Resolves with the read, or null when
+ * the ask failed (a newer state, a broken worker: the board asks again or reads here). `urgency` (ui/boardwork.js): a plan
+ * waiting on this read asks NOW, which also hurries a background ask already held for it.
+ */
+function readOffThread(job, urgency = LATER) {
   const key = readKey(state, job);
-  if (asking.has(key)) return;
-  asking.add(key);
-  ask(state, { kind: 'board', jobId: job.id }).then(
-    (r) => { asking.delete(key); keepRead(key, r); fillCards(); },
+  if (asking.has(key)) {
+    if (urgency > LATER) hurry({ kind: 'board', jobId: job.id }, urgency);
+    return asking.get(key);
+  }
+  const p = ask(state, { kind: 'board', jobId: job.id }, urgency).then(
+    (r) => { asking.delete(key); keepRead(key, r); fillCards(); return r; },
     (why) => {
       asking.delete(key);
       if (why?.error) console.error(`board read: ${why.error}`);
       // A newer state went to the worker first: ask again for whatever the board still lacks. A broken worker: read here.
       if (why?.stale) warmBoard(); else fillCards();
+      return null;
     },
   );
+  asking.set(key, p);
+  return p;
+}
+/**
+ * A job's read for a plan that is waiting on it (2026-12-09): off the main thread and ahead of the board's other reads.
+ * Resolves with the read, or null if it couldn't be had off the main thread (the caller tries again or reads on the page).
+ */
+export function readNow(job) {
+  const known = knownRead(job);
+  if (known) return Promise.resolve(known);
+  if (!canWork()) return Promise.resolve(null);
+  return readOffThread(job, NOW);
 }
 /** Fill in every card still waiting for its read, once the read is known (or, with no worker any more, read it here). */
 function fillCards() {
@@ -227,8 +246,8 @@ function riskGauge(level) {
 export function jobStatus(j, size, short) {
   const left = j.expiresDay - state.day;
   if (left <= 0) return ['Last day', 'warn'];
-  if (left === 1) return ['Ends tmrw', 'warn'];
-  if (short) return [`Wants ${size}`, 'dim'];
+  if (left === 1) return ['Ends tomorrow', 'warn'];
+  if (short) return [`Needs ${size}`, 'dim'];
   if (j.offeredDay === state.day) return ['New', 'new'];
   return [`${left} days`, 'dim'];
 }
@@ -313,11 +332,11 @@ const PURPOSE = { money: 'Money', training: 'Training', trust: 'Client trust', i
 
 /** A side task's headline is its reward; an intel task names the board jobs it would help. */
 function sideHeadline(t) {
-  if (t.purpose === 'training') return `${statName(t.stat)} ↑`;
-  if (t.purpose === 'trust') return `+${SIDE_TRUST} trust · ${CLIENTS.find((c) => c.id === t.client)?.name ?? t.client}`;
+  if (t.purpose === 'training') return `Trains ${statName(t.stat)}`;
+  if (t.purpose === 'trust') return `${CLIENTS.find((c) => c.id === t.client)?.name ?? t.client} trusts us more (+${SIDE_TRUST})`;
   if (t.purpose === 'money') return sideReward(t);
   const helped = state.jobs.map((j) => templateById(j.templateId)).filter((tpl) => tpl.district === t.district).map((tpl) => tpl.name);
-  return `Intel · ${helped.length ? `helps ${helped.join(', ')}` : 'helps nothing on the board'}`;
+  return helped.length ? `Intel for ${helped.join(', ')}` : 'Intel (no job on the board needs it yet)';
 }
 
 /** This week's side tasks, under the job board: compact rows, the reward first. */
@@ -332,7 +351,7 @@ function renderSideBoard() {
           <li>
             <button class="row siderow" data-action="open-side" data-id="${esc(t.id)}">
               <strong class="siderow__reward siderow__reward--${esc(t.purpose)}">${esc(sideHeadline(t))}</strong>
-              <span class="siderow__meta">${t.days}d · ${crewIcons(t.crew)}</span>
+              <span class="siderow__meta">${t.days} ${t.days === 1 ? 'day' : 'days'} · ${crewIcons(t.crew)}</span>
               <span class="siderow__sub">${esc(t.name)} · ${esc(districtName(t.district))} · ${statIcon(t.stat)}</span>
             </button>
           </li>`).join('')}
@@ -350,7 +369,7 @@ function renderPosts() {
   const ops = (ids) => ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
   return `
       <h2>Posts</h2>
-      <div class="infoline"><p class="muted small">Clients pay by the week for runners kept on a post.</p>${infoButton('posts', 'About posts')}</div>
+      <div class="infoline"><p class="muted small">A post is steady guard or escort work. The client pays by the week for each runner you keep there.</p>${infoButton('posts', 'About posts')}</div>
       ${infoText('posts', `Guard a door, escort a courier, watch a stall row. The runners are away for the days shown and the pay builds day by day, paid on Sunday. Most days are quiet; if the post is hit they call you: hold it, or give it up and come home. Posts teach a little but earn no fame. You can pull runners off early (trust ${CONTRACT.trust.pullOff}). New posts every Monday.`)}
       ${out.length ? `<ul class="list postsout" aria-label="On a post now">
         ${out.map((p) => {
@@ -368,7 +387,7 @@ function renderPosts() {
           <li>
             <button class="row siderow" data-action="open-post" data-id="${esc(o.id)}">
               <strong class="siderow__reward siderow__reward--money">${money(slotTotal(o))} a runner</strong>
-              <span class="siderow__meta">${o.days}d · ${crewIcons(o.slots)}</span>
+              <span class="siderow__meta">${o.days} ${o.days === 1 ? 'day' : 'days'} · ${crewIcons(o.slots)}</span>
               <span class="siderow__sub">${esc(kindOf(o).name)} · ${esc(clientOf(o.clientId))} · ${esc(districtName(o.district))} · ${kindOf(o).stats.map(statIcon).join('')}</span>
             </button>
           </li>`).join('')}

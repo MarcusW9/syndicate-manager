@@ -1174,6 +1174,44 @@ const usual = (plot) => assemble(plot, plot.approaches[0], plot.covers[0], targe
 
 /** Site plans by district key (data/districts.js); `generic` for anywhere without one. A district
  * drawn as parts is here as its first approach, cover and usual target. */
+const SILT = {
+  name: 'the Pump House landing',
+  props: [
+    { kind: 'drone', x: 32, y: 99 }, { kind: 'dish', x: 315, y: 50 },
+    { kind: 'junction', x: 124, y: 122 }, { kind: 'vending', x: 278, y: 108 },
+  ],
+  aria: 'Site plan of the Silt: from the Tide Steps across the timber walkway to the Pump House',
+  points: { van: [44, 218], perch: [158, 39], target: [285, 68] },
+  paths: {
+    in: [[44, 218], [104, 218], [104, 176]],
+    inside: [[104, 176], [104, 140], [217, 140]],
+    target: [[217, 140], [217, 92], [285, 68]],
+    out: [[285, 68], [217, 92], [217, 140], [104, 140], [104, 218], [44, 218]],
+  },
+  views: { in: [6, 120, 180, 120], inside: [60, 66, 225, 150], target: [150, 10, 210, 140] },
+  posts: { in: [184, 158], inside: [267, 153], target: [327, 123] },
+  sight: { rifle: [[158, 39], [72, 155], [185, 202], [313, 149], [313, 107], [229, 107], [197, 44]], drone: [[158, 39], [7, 10], [7, 228], [352, 228], [352, 10]] },
+  shapes: [
+    { t: 'rect', cls: 'sp-water', x: 0, y: 0, w: 66, h: 188 },
+    { t: 'rect', cls: 'sp-water', x: 123, y: 163, w: 237, h: 77 },
+    { t: 'rect', cls: 'sp-water', x: 0, y: 234, w: 123, h: 6 },
+    { t: 'rect', cls: 'sp-jetty', x: 7, y: 153, w: 47, h: 17 },
+    { t: 'rect', cls: 'sp-pier', x: 91, y: 88, w: 25, h: 137 },
+    { t: 'rect', cls: 'sp-pier', x: 105, y: 130, w: 124, h: 20 },
+    { t: 'rect', cls: 'sp-building', x: 236, y: 34, w: 102, h: 64 },
+    { t: 'rect', cls: 'sp-door', x: 233, y: 80, w: 6, h: 12 },
+    { t: 'rect', cls: 'sp-cover', x: 134, y: 107, w: 25, h: 11 },
+    { t: 'rect', cls: 'sp-cover', x: 162, y: 145, w: 27, h: 12 },
+    { t: 'rect', cls: 'sp-cover', x: 247, y: 111, w: 24, h: 10 },
+    { t: 'rect', cls: 'sp-cover', x: 307, y: 135, w: 25, h: 11 },
+    { t: 'line', cls: 'sp-perch', x1: 134, y1: 40, x2: 181, y2: 40 },
+  ],
+  labels: [
+    { x: 9, y: 207, text: 'TIDE STEPS' }, { x: 108, y: 128, text: 'WALKWAY' },
+    { x: 245, y: 29, text: 'PUMP HOUSE', hi: true }, { x: 124, y: 31, text: 'OVERWATCH' },
+  ],
+};
+
 /**
  * Each district's palette for the map moods (ui/sitemood.js; drafts/PLAN-map-variety.md phase 2): the
  * night colour the plan is pulled down to in the rain, the district's tint over it, the fog and the
@@ -1186,10 +1224,11 @@ export const MOOD_LOOK = {
   nightMarket: { night: '#140a1e', tint: '#ff3d5f', fog: '#d9a6ff', water: '#ff5fae' },
   heights: { night: '#061420', tint: '#3de8d8', fog: '#a8e8f0', water: '#3de8d8' },
   basin: { night: '#0f1410', tint: '#f7efc8', fog: '#d8e0c8', water: '#f7efc8' },
+  silt: { night: '#0b1210', tint: '#d9c27a', fog: '#b8c4a8', water: '#8fd0b8' }, // brackish night, lamplight on timber, mudflat fog
   generic: { night: '#0a1024', tint: '#3de8d8', fog: '#a6b8d8', water: '#57e3ff' },
 };
 
-export const SITES = { generic: GENERIC, docks: usual(DOCKS), oldTown: usual(OLD_TOWN), nightMarket: usual(NIGHT_MARKET), heights: usual(HEIGHTS), basin: usual(BASIN) };
+export const SITES = { generic: GENERIC, docks: usual(DOCKS), oldTown: usual(OLD_TOWN), nightMarket: usual(NIGHT_MARKET), heights: usual(HEIGHTS), basin: usual(BASIN), silt: SILT };
 
 /** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. */
 export const allSites = () => Object.entries(SITES).flatMap(([key, base]) => {

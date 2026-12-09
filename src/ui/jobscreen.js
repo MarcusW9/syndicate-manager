@@ -56,7 +56,7 @@ export function renderCallIns(t, days = t.days) {
       ${lead && callIn === 'risky' ? `<p class="lead small"><strong>${esc(lead.handle)} leads</strong>: they take ${lead.calls === 1 ? 'one risky call' : `${lead.calls} risky calls`} themselves before calling you (never a twist or a pull-out: those are yours).</p>` : ''}
       ${callIn === 'every' ? '' : `
       <h3 class="orders__h">When they decide themselves</h3>
-      <p class="muted small">Their orders decide each call they don't bring to you. They never push on with a critical wound: at worst, they pull out.</p>
+      <p class="muted small">Their orders decide each call they don't bring to you. They never push on with someone critically wounded. At worst, they abandon the job and come home.</p>
       <div class="segmented">
         ${Object.entries(ORDERS).map(([k, o]) => `
           <button class="seg ${orders === k ? 'is-on' : ''}" data-action="orders" data-id="${k}" aria-pressed="${orders === k}">
@@ -72,7 +72,7 @@ function choiceButton(c, action) {
     <button class="choice" data-action="${action}" data-id="${esc(c.id)}" ${c.available ? '' : 'disabled'}>
       <span class="choice__label">${esc(c.label)}</span>
       ${c.available
-        ? `<span class="choice__meta">${riskBadge(c.risk)} ${esc(c.riskReason ?? '')}${c.cost ? ` <span class="choice__cost">Cost: ${esc(c.cost)}</span>` : ''}</span>`
+        ? `<span class="choice__meta">${riskBadge(c.risk)} ${esc(c.riskReason ?? '')}${c.cost ? ` <span class="choice__cost">${esc(c.cost)}</span>` : ''}</span>`
         : `<span class="choice__meta muted">${esc(c.reason)}</span>`}
     </button>`;
 }
@@ -179,7 +179,7 @@ function renderFinale(s) {
       !lost && hurt ? `<span class="finale__tag is-warn">${esc(hurt)} wound</span>` : '',
       grad ? '<span class="finale__tag is-star">★ Pro now</span>' : '',
       ...grew.slice(0, 2).map((g) => `<span class="finale__tag is-good">▲ ${esc(statName(g.stat))} ${g.to}</span>`),
-      !lost && !left && !hurt && !grad && !grew.length ? `<span class="finale__tag">${won ? `${won} clean roll${won === 1 ? '' : 's'}` : 'Home safe'}</span>` : '',
+      !lost && !left && !hurt && !grad && !grew.length ? `<span class="finale__tag">${won ? `${won} success${won === 1 ? '' : 'es'}` : 'Home safe'}</span>` : '',
     ].join('');
     return `<li class="finale__op ${lost ? 'is-lost' : ''}" style="--i:${i}">${face(op)}<b>${esc(op.handle)}</b>${tags}</li>`;
   }).join('');

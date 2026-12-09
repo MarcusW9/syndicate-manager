@@ -1,4 +1,4 @@
-// District crises: 3 per open district, added to the crisis pool of every job
+// District crises: shared encounters added to the crisis pool of every job
 // in that district (see missions.js). They come from the district outline in
 // WORLD.md, so they must fit any job there. Same rules as every crisis: always
 // an exit, and no he/she for operatives (crews are generated).
@@ -210,6 +210,53 @@ export const DISTRICT_CRISES = {
         { id: 'abort', label: 'Abort: wait for security with a good story', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, heat: 1, clientTrust: -5 },
           success: 'Contractors, wrong floor, so sorry. They walk you out and keep your faces on file.', failure: '', failureInjury: 'none',
           report: { success: 'The crew waited for security with a story about being contractors on the wrong floor. They were escorted out and their faces were recorded. Heat +1.' } },
+      ],
+    },
+  ],
+  silt: [
+    {
+      id: 'silt_way_under', situations: ['weather', 'escape'],
+      text: 'A duckboard goes loose as the water comes in. A woman on the raised walk has a rope but won\'t cross.',
+      choices: [
+        { id: 'find_firm_boards', label: 'Point out the firm boards', kind: 'push', stat: 'awareness', difficulty: 12,
+          success: '{op} spots the planks that still sit on both supports and gets everyone across.', failure: 'A board tips. {op} gets back to the walk with a bruised shin.', failureInjury: 'light',
+          report: { success: 'The crew found a firm route along the walk.', failure: '{op} bruised a shin on a loose board.' } },
+        { id: 'wait_for_punt', label: 'Wait for a punt', kind: 'adapt', stat: 'cool', difficulty: 0, sure: true, cost: { payCut: 0.15 },
+          success: 'The woman calls a boat from the next landing. It\'ll cost, but everyone keeps dry.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew paid for a punt around the broken walk. Pay -15%.' } },
+        { id: 'abort', label: 'Take the dry path home', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+          success: 'The woman points back to the bridge. Nobody else sets foot on the loose boards.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew called off the job and left by the bridge. Pay -100%.' } },
+      ],
+    },
+    {
+      id: 'silt_survey_lights', situations: ['corp-tech', 'threat'],
+      text: 'An Aether-Harbour survey drone stops over the walk. A resident asks you not to lead it past her door.',
+      choices: [
+        { id: 'stay_off_walk', label: 'Pass through the covered landing', kind: 'push', stat: 'stealth', difficulty: 13,
+          success: '{op} leads the crew under the roof and the drone carries on along the markers.', failure: 'The drone follows as far as the landing and records the crew there.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: 'The crew passed under cover without leading the drone to the door.', failure: 'A survey drone recorded the crew at the landing. Heat +1.' } },
+        { id: 'let_pass', label: 'Wait for the drone to finish', kind: 'adapt', stat: 'cool', difficulty: 11,
+          success: 'It takes one more pass over the line and heads out over the water.', failure: 'The drone hovers until the crew gives up its place on the walk.', failureInjury: 'none', failureCost: { payCut: 0.15 },
+          report: { success: 'The crew waited until the drone continued its survey.', failure: 'The drone held the crew up at the crossing. Pay -15%.' } },
+        { id: 'abort', label: 'Turn back before it follows', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+          success: 'You turn back. The resident waits until the lights move on before opening her door.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew turned back rather than lead the drone past a home. Pay -100%.' } },
+      ],
+    },
+    {
+      id: 'silt_shared_charge', situations: ['crowd', 'street-tech'],
+      text: 'A pump runner has a dead battery pack and there\'s one charged spare left on the landing. The kitchen says it was promised to them.',
+      choices: [
+        { id: 'check_rotation', label: 'Read the charge rota with both sides', kind: 'push', stat: 'social', difficulty: 12,
+          success: 'The kitchen has the next charge, not this one. The pump runner takes the pack and brings the empty one back.', failure: 'Both sides leave the pack where it is. The crew waits for someone to fetch the rota keeper.', failureInjury: 'none', failureCost: { payCut: 0.15 },
+          report: { success: '{op} helped the kitchen and the pump runner agree whose turn it was.', failure: 'The crew waited for the rota keeper to settle the charge. Pay -15%.' } },
+        { id: 'bring_spare', label: 'Pay for another charged pack', kind: 'adapt', stat: 'cool', difficulty: 0, sure: true, cost: { cash: -300 },
+          success: 'Uncle Po sends one down without a receipt. The runner and the kitchen each get a pack.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew paid for a second charged pack.' } },
+        { id: 'abort', label: 'Leave the rota to the neighbours', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+          success: 'You set the pack down in plain sight and call off the job.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew left the pack where both sides could see it and stopped the job. Pay -100%.' } },
       ],
     },
   ],

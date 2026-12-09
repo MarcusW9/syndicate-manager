@@ -8,10 +8,6 @@
 import { MILESTONES, MILESTONES_PER_JOB, HIGHLIGHTS_KEPT } from '../data/milestones.js';
 import { isFreelancer } from './freelance.js';
 import { ensureRecord } from './record.js';
-import { TATTOO_JOBS } from './marks.js';
-
-const byId = Object.fromEntries(MILESTONES.map((m) => [m.id, m]));
-export const milestoneById = (id) => byId[id.split(':')[0]] ?? null;
 
 const have = (r, id) => (r.milestones ??= []).includes(id);
 

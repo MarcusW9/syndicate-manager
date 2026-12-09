@@ -25,7 +25,7 @@ import { fightScreenTap, takeFightChange } from './fightscreen.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
 import { takeCall, letThemRun, takeCommand } from '../core/away.js';
 import { assignSlot, planKit, planLeaders } from './board.js';
-import { leanPicks } from './plan.js';
+import { startPlan, jossPicks } from './plan.js';
 import { gearPlace } from './gear.js';
 import { buyGear, buyOffer, itemName, sellPrice, sellGear, sellMany, equip, unequip, markSeen } from '../core/gear.js';
 import { togglePause, toggleSpeed, showLatest, paceChanged, closeFinale } from './watch.js';
@@ -37,7 +37,6 @@ import { findCard, sendScout, sendWatch, signCard } from '../core/dossier.js';
 import { homeOf, homeSub, rootOf } from './nav.js';
 import { FOUNDING_TABS, dayCueFor, wakeContinue, setState, render } from './app.js';
 import { wideHall, newBuildView } from './hallscreens.js';
-import { boardRead } from './jobs.js';
 import { cityName } from './shared.js';
 import { inboxView } from './today.js';
 import { state, nav, CONTINUE_REST_MS, remember, goHome, restoreView, toRoot, viewNow, setSub, briefSeen, buzzLater, openInfo, V, WIDE_QUERY } from './view.js';
@@ -348,24 +347,24 @@ export function onClick(e) {
     }
     case 'move-hall': { const [opId, d] = id.split('|'); return setState(moveToHall(state, opId, d)); }
     case 'open-job': { // also from Today's alerts
-      // The plan starts as Joss's read from the board card, so the risk the card showed is the risk here.
+      // The plan starts as Joss's read from the board card, so the risk the card showed is the risk here. If the card's read
+      // isn't in yet, the plan opens at once and waits for it, Go locked (ui/plan.js startPlan, 2026-12-09).
       if (!V.plan) remember(action, id); // choosing another job from the list beside a plan swaps the plan, not a new page
       goHome('plan');
       const job = state.jobs.find((j) => j.id === id);
-      const r = job ? boardRead(job) : null;
       // The brief folds to two lines so the briefing fits the first screen (2026-12-01; was in full the first time this session, 2026-11-05).
       V.briefOpen = false; briefSeen.add(id);
       V.readMemo = null; V.readBefore = null; // a fresh plan: nothing to compare with yet
       V.whyOpen = false; // the bar starts with one line on every job
-      V.jossSig = r ? JSON.stringify([r.picks.crew, r.approach, r.picks.overwatch ?? null, r.picks.kit ?? null, r.picks.wheels ?? null]) : null;
-      V.plan = { jobId: id, crew: r ? r.picks.crew : [], approach: r ? r.approach : 'stealth', orders: 'steady', callIn: 'risky', mode: 'away',
-        overwatch: r?.picks.overwatch ?? null, kit: r?.picks.kit ?? null, wheels: r?.picks.wheels ?? null, standby: r?.picks.standby ?? null,
-        leader: r?.picks.leader ?? null, chairLeads: !!r?.picks.chair }; // Joss names the leaders too (slice 3)
+      V.jossSig = null;
+      V.plan = { jobId: id, crew: [], approach: 'stealth', orders: 'steady', callIn: 'risky', mode: 'away',
+        overwatch: null, kit: null, wheels: null, standby: null, leader: null, chairLeads: false, reading: null };
+      if (job) startPlan(job);
       break;
     }
     // A job's two steps (2026-12-01): the briefing (Joss's plan, send at once) and the setup. The step is kept with the plan, so a
     // shortcut and Back (Plan › Armoury › Back) return to the step you were on.
-    case 'plan-step': if (V.plan) V.plan.step = id === 'setup' ? 'setup' : 'brief'; break;
+    case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) V.plan.step = id === 'setup' ? 'setup' : 'brief'; break;
     case 'toggle-meet': V.meetHidden = !V.meetHidden; break;
     case 'client-info': V.clientOpen = !V.clientOpen; break;
     case 'plan-why': V.whyOpen = !V.whyOpen; break;
@@ -398,9 +397,9 @@ export function onClick(e) {
     case 'unassign': Object.assign(V.plan, assignSlot(V.plan, id, null)); V.focusNext = { action: 'pick-slot', id }; break;
     case 'joss': {
       // The smallest squad that gets the best risk for this approach (core/squad.js leanPicks); standby is the player's call.
-      const p = leanPicks(state, state.jobs.find((j) => j.id === V.plan.jobId), V.plan.approach);
-      Object.assign(V.plan, { crew: p.crew, overwatch: p.overwatch, wheels: p.wheels, standby: p.standby, leader: p.leader ?? null, chairLeads: !!p.chair }); if (p.kit) V.plan.kit = p.kit;
-      V.jossSig = JSON.stringify([V.plan.crew, V.plan.approach, V.plan.overwatch, V.plan.kit, V.plan.wheels]);
+      // Now if Joss already has them, else once his read lands off the main thread (ui/plan.js jossPicks, 2026-12-09).
+      const job = state.jobs.find((j) => j.id === V.plan.jobId);
+      if (job) jossPicks(job);
       break;
     }
     case 'approach': V.plan.approach = id; break;
@@ -469,6 +468,7 @@ export function onClick(e) {
       return setState(next);
     }
     case 'send-job': {
+      if (V.plan?.reading) break; // nothing goes out without Joss's read (owner, 2026-12-09; the button is locked too)
       // Hands-off: the crew leaves now; their report comes back when they do (core/autorun.js).
       const next = sendOff(state, V.plan.jobId, V.plan.crew, V.plan.approach, V.plan.orders ?? 'steady', planOpts());
       const out = (next.awayJobs ?? []).find((j) => j.mission.jobId === V.plan.jobId);
@@ -482,6 +482,7 @@ export function onClick(e) {
     }
     case 'skip-report': break; // tapping a report as it plays shows the end at once
     case 'start-job': {
+      if (V.plan?.reading) break; // as above
       // A long job with stops is watched day by day (2026-11-24): the crew goes out and calls you to each stop.
       if (watchByDay(state, state.jobs.find((j) => j.id === V.plan.jobId))) {
         const next = watchOff(state, V.plan.jobId, V.plan.crew, V.plan.approach, V.plan.orders ?? 'steady', planOpts());

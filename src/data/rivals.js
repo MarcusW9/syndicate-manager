@@ -394,7 +394,6 @@ export const SIGN_REASON = {
   not_yet: "Not yet. Our name doesn't carry far enough for them.",
   gone: 'Somebody else has signed them.',
 };
-export const SCOUT_DAYS_TEXT = '2d · 1 runner';
 
 // --- C5, the Anchor's Book (DESIGN.md 2026-11-09 "C5: the Anchor's Book"; WORLD.md "The Anchor's Book") ---
 // The street's opinion of the city's runners, chalked monthly: built from what is public (fame, form, age) plus

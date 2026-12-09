@@ -29,6 +29,7 @@ Read the smallest thing that answers the question: grep for a file name or topic
 | Traits, growth, specialisations | `data/earnedTraits.js`, `core/earned.js`, `core/development.js` |
 | Side tasks, hands-off runs | `core/sidetasks.js`, `core/autorun.js` |
 | What is on which tab | `docs/SCREENS.md` "Tabs" and "Inside each screen" |
+| A new kind of weapon (item, looks, weapon-only abilities, an archetype) | `.claude/skills/add-weapon/SKILL.md` (`/add-weapon`: the folding bow's process, stage by stage) |
 | How an ability or status should look in a fight (mockups, comparing looks) | `docs/mockups/ABILITY-MOCKUPS.md` (the Ability Lab; `/mockup-ability`) |
 | Any screen or style | `docs/UI-SKIN.md` (the token table, then the bullet for that screen), the newest `docs/screenshots/` set, `CODEMAP.md` "UI files" for the function that draws it |
 | Writing in-game text, lore, names | `WRITING_GUIDE.md`, `src/config/names.js`, and from `WORLD.md` only the context block at its end plus the one `##` section the text is about (the whole file only when changing canon); any change to canon goes through the `add-lore` skill (`.claude/skills/add-lore/`), which reads all of it |
@@ -57,7 +58,7 @@ Read the smallest thing that answers the question: grep for a file name or topic
 `DESIGN.md` holds the narrative, tone, cast and a dated decision log (decision, why, rejected alternatives). The world's lore and the context block for worldbuilding prompts live in `WORLD.md`; the visual style, art rules and art prompts live in `ART.md` (the UI skin in `docs/UI-SKIN.md`); canon changes there still get a DESIGN.md log row. Whenever a design or technical decision is made or changed in a session, add a row to the top of the log in the same change. Never rewrite past entries; supersede them with a new row. The log is split by date into `docs/design/`; new rows go at the top of the newest file there (listed under `## Decision log` in `DESIGN.md`), not in the cast table.
 
 ## Tests
-Run `npm test` before every push. The tests encode the design promises in DESIGN.md (no death on cautious or steady without "push on", and every death follows push on, a hand-ordered withdrawal or committed risk; exits always save everyone; saves upgrade). Never loosen a test to make a change pass; if a rule changes on purpose, update the test and log the change in DESIGN.md.
+Run `npm run test:fast` (about 2 minutes) before every push; also run the full `npm test` (about 9 minutes; in the background) when a change touches risk, fights, death, growth, heat or the save shape, since the fast set skips the long sims that guard those. CI runs the full suite on every pull request and again before every deploy, so nothing reaches `main` without it. The tests encode the design promises in DESIGN.md (no death on cautious or steady without "push on", and every death follows push on, a hand-ordered withdrawal or committed risk; exits always save everyone; saves upgrade). Never loosen a test to make a change pass; if a rule changes on purpose, update the test and log the change in DESIGN.md.
 
 ## Keep the changelog current
 Every change that ships gets an entry at the top of the newest file in `docs/changelog/` (date, what changed, in plain words; `CHANGELOG.md` is only the index). DESIGN.md says why; the changelog says what.

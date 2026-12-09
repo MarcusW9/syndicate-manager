@@ -93,9 +93,9 @@ function weekParts() {
     let word = today ? 'Today' : '';
     if (first?.kind === 'raid') { tone = 'danger'; word = 'Raid'; }
     else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `Bills ${money(bill.total)}`; }
-    else if (first?.kind === 'lead-last') { tone = 'warn'; word = `${first.name ?? 'A lead'} walks`; }
+    else if (first?.kind === 'lead-last') { tone = 'warn'; word = `Last day for ${first.name ?? 'a lead'}`; }
     else if (first?.kind === 'season') { word = 'New season'; }
-    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${back[0].name} back` : `${back.length} back`; }
+    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${back[0].name} returns` : `${back.length} crews return`; }
     const mark = tone === 'warn' || tone === 'danger' ? '<span aria-hidden="true">◆ </span>' : '';
     const isBills = first?.kind === 'bills';
     const w = isBills
@@ -334,7 +334,7 @@ function boardSlide() {
   const rows = jobs.map((j) => {
     const tpl = templateById(j.templateId);
     const short = shortFor(j, free);
-    const tag = j.expiresDay <= state.day ? ['Last day', 'warn'] : j.expiresDay === state.day + 1 ? ['Ends tmrw', 'warn'] : short ? [`Wants ${tpl?.crewSize}`, 'dim'] : j.offeredDay === state.day ? ['New', 'new'] : ['Open', 'dim'];
+    const tag = j.expiresDay <= state.day ? ['Last day', 'warn'] : j.expiresDay === state.day + 1 ? ['Ends tomorrow', 'warn'] : short ? [`Needs ${tpl?.crewSize}`, 'dim'] : j.offeredDay === state.day ? ['New', 'new'] : ['Open', 'dim'];
     return `<li><button class="dboard__row ${short ? 'is-short' : ''}" data-action="open-job" data-id="${esc(j.id)}">
         <span class="dboard__name">${esc(jobView(state, j).title)}</span>
         <span class="dboard__where">${esc(tpl?.district ? cityName(tpl.district) : '')}</span>

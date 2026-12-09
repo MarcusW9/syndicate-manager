@@ -13,7 +13,7 @@ test('every district, open or locked, has a complete card', () => {
     const c = DISTRICT_CARDS[key];
     for (const field of ['chinese', 'side', 'pitch', 'control', 'police', 'night', 'custom']) assert.ok(c[field], `${key}: ${field}`);
     assert.equal(c.landmarks.length, 3, `${key}: landmarks`);
-    assert.equal(Boolean(c.locked), key in NAMES.lockedDistricts, `${key}: locked flag`);
+    assert.equal(Boolean(c.locked), key === 'silt' || key in NAMES.lockedDistricts, `${key}: starts locked`);
     if (c.locked) assert.ok(c.teaser, `${key}: teaser`);
   }
 });

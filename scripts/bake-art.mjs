@@ -13,7 +13,7 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { districtArt } from '../src/ui/districtArt.js';
+import { sceneSvg as districtArt } from '../src/ui/districtScenes.js';
 import { MAP_DISTRICTS } from '../src/ui/citymap.js';
 
 const repo = resolve(new URL('..', import.meta.url).pathname);

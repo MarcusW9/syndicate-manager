@@ -7,8 +7,7 @@
 import { askOf } from './pricing.js';
 import { workedThisWeek } from './record.js';
 
-export const LOYALTY_PER_JOB = 0.01; // the old rule: 1% off the raise a job together...
-export const MAX_LOYALTY_DISCOUNT = 0.25; // ...up to 25%
+export const MAX_LOYALTY_DISCOUNT = 0.25; // the most loyalty takes off a raise
 export const LOYALTY_RULES = {
   worked: 4, // a week they were used on real work (tenure and serious work)
   fairPay: 1, // paid at least this share of market value

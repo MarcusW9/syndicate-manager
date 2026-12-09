@@ -7,7 +7,7 @@
 // settling in and can't work until tomorrow (the city crosses in under an hour). Pure logic.
 
 import { HALL_SITES, HALL_EXPANSION, HOME_HALL, OPENING, HALL_BUY, isOpeningJob } from '../data/halls.js';
-import { addOffer, jobUnlocked, templateById } from './jobs.js';
+import { addOffer, jobUnlocked, postSiltLead, templateById } from './jobs.js';
 import { hashRng, pick } from './rng.js';
 import { NAMES } from '../config/names.js';
 import { trustOf } from './clients.js';
@@ -88,6 +88,7 @@ export function openHall(prev, district) {
     body: `${site.introducer ?? CLIENTS.find((c) => c.id === site.contact)?.name ?? 'Our contact'} put in a word, and we've taken ${site.place}. ${site.beds} beds, ${money(site.rent)} a week. Paid ${money(site.deposit)}. Nobody lives there yet: move someone in from their page on the Crew screen.`,
     blocking: false, read: false,
   });
+  postSiltLead(state);
   return state;
 }
 
@@ -168,9 +169,6 @@ export function moveToHall(prev, opId, district) {
   op.settlingDay = state.day;
   return state;
 }
-
-/** Is this runner settling into a new hall today (busy: no work until tomorrow)? */
-export const settlingIn = (state, op) => op.settlingDay === state.day;
 
 // --- opening jobs (2026-11-06) ------------------------------------------------------------------
 // Once the tong is welcome in a district (reputation and the contact's trust), the contact asks a

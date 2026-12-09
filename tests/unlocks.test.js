@@ -67,7 +67,7 @@ test('a crisis that names someone is theirs to handle: they roll, the choice nam
       at(t, crisis);
       const named = t.crew.find((o) => o.id === t.activeMission.focusOp).handle;
       const roll = M.describeCrisis(t).choices.find((x) => x.available && /\(\d+/.test(x.riskReason ?? ''));
-      assert.ok(roll.riskReason.startsWith(`${named} on `), `${crisis}: ${roll.riskReason} should be ${named}`);
+      assert.ok(roll.riskReason.startsWith(`${named} rolls `), `${crisis}: ${roll.riskReason} should be ${named}`);
       assert.ok(roll.label.includes(named), `${crisis}: "${roll.label}" names ${named}`);
       const after = M.chooseOption(t, roll.id).activeMission.events.at(-1);
       assert.equal(after.actor.handle, named);
@@ -103,7 +103,7 @@ test('a focus crisis names whoever acts, and they take the knock; Doc Siu hands 
     t.activeMission.focusOp = t.crew[seed % 3].id; // whoever the stack is "about"
     at(t, 'groaning_stack');
     const roll = M.describeCrisis(t).choices.find((x) => x.id === 'brace');
-    const roller = roll.riskReason.match(/^(.+?) on /)[1];
+    const roller = roll.riskReason.match(/^(.+?) rolls /)[1];
     assert.ok(roll.label.startsWith(roller), `"${roll.label}" names ${roller}`);
     const after = M.chooseOption(t, 'brace').activeMission.events.at(-1);
     assert.equal(after.actor.handle, roller);
@@ -118,7 +118,7 @@ test('a focus crisis names whoever acts, and they take the knock; Doc Siu hands 
     at(c, 'bleeder');
     const named = c.crew.find((o) => o.id === c.activeMission.focusOp).handle;
     const stitch = M.describeCrisis(c).choices.find((x) => x.id === 'stitch');
-    assert.ok(stitch.riskReason.startsWith(`${named} on `), `Doc Siu hands ${named} the patient: ${stitch.riskReason}`);
+    assert.ok(stitch.riskReason.startsWith(`${named} rolls `), `Doc Siu hands ${named} the patient: ${stitch.riskReason}`);
     clinic += 1;
   }
   assert.ok(stack >= 15 && clinic >= 15);

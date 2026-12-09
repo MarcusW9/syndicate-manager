@@ -20,7 +20,6 @@ import { fixerPrice } from './seats.js';
 import { takenFor } from './loot.js';
 import { RAID, RAID_POLICE, raidTemplate } from '../data/raids.js';
 import { HALL_BUILD, PIECES, ROOM_EFFECT, TURRET } from '../data/hallBuild.js';
-import { HOME_HALL } from '../data/halls.js';
 import { NAMES } from '../config/names.js';
 import { heatIn, setHeat } from './heat.js';
 import { hallIn, residents, hasRoom } from './halls.js';
@@ -75,9 +74,6 @@ export const openRaids = (state) => (state.raids ?? []).filter((r) => !r.done).s
 
 /** Is this hall shut after a raid (its people lying low)? */
 export const hallShut = (state, district) => (hallIn(state, district)?.shutUntil ?? 0) > state.day;
-
-/** Is this runner's hall shut today? */
-export const lyingLow = (state, op) => !op.freelance && hallShut(state, op.hall ?? HOME_HALL);
 
 /**
  * What it takes to call a raid off: police on the take want more the hotter the district runs; a

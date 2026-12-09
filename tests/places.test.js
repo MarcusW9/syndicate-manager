@@ -8,7 +8,7 @@ import { stageNeed, stageSpots } from '../src/core/fightmap.js';
 import { fightStage } from '../src/core/runfight.js';
 import { runSite, stopOf } from '../src/core/multimap.js';
 import { validateMaps } from '../src/core/validate.js';
-import { FURNITURE } from '../src/ui/furniture.js';
+import { FURNITURE } from '../src/data/furniture.js';
 import { renderWatch } from '../src/ui/watch.js';
 import { sitePlanSvg } from '../src/ui/siteplan.js';
 import { rectsOf } from '../src/ui/siteart.js';

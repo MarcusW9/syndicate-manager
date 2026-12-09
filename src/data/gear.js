@@ -22,7 +22,7 @@
 export const BAG = { cols: 4, rows: 2 };
 export const SOCKETS = 2;
 /** How many bag cells an item takes (a 3×1 strip, or one cell). Only weapons and tools go in the bag. */
-export const CELLS = { rifle: 3, pistol: 3, drone: 3, deck: 3, nunchaku: 2 };
+export const CELLS = { rifle: 3, pistol: 3, drone: 3, deck: 3, nunchaku: 2 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1
 
 export const SLOTS = {
   weapon: { name: 'Weapon' },
@@ -104,6 +104,15 @@ export const GEAR = {
     // bag still comes first. Shop only: not in the loot pools, so no drop moves. A Verified pair has light running down both rods. Its own stash group, Close weapons (ui/gear.js).
     name: 'Nunchaku', slot: 'weapon', price: 700, bonus: { closeCombat: 1 }, damage: 3, close: true,
     desc: 'Two linked rods. A close weapon: they fight up close with Close combat, past any cover, and hit harder the stronger they are.',
+  },
+  bow: {
+    // The folding bow (owner, 2026-12-06/07: "long range, deadly, quiet. But foldable too"; docs/mockups/2026-12-06-cyber-bow/). A quiet
+    // long weapon rolled on `aim` (Marksmanship) like a rifle carried inside, `closeRange` 1 off the roll up close (the rifle's is 2); folds
+    // to one bag cell (CELLS: the default); Stealth +1 on job rolls. `bow` marks it for the bow-only moves (data/builds.js `bow: true`) and
+    // the weapon order (core/battle.js weaponOf: a sidearm, then a rifle, then a bow, then a close weapon). Its looks are rolled like the
+    // rifles' (data/gearLooks.js BOW_LOOKS), so it comes from the weekly shelf. Not in the loot pools, so no drop moves. No overwatch.
+    name: 'Folding bow', slot: 'weapon', price: 1400, bonus: { stealth: 1 }, damage: 4, aim: 'marksmanship', closeRange: 1, bow: true,
+    desc: 'A quiet long-range weapon on Marksmanship that folds to one bag space: no bang, no casing, and the arrows fall apart after the hit. −1 to hit at close range.',
   },
   vest: {
     name: 'Armoured vest', slot: 'armour', price: 1200, serious: 0.1, armour: 1,

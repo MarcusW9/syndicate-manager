@@ -66,6 +66,7 @@ export function renderWatch(ui, state, end = '') {
         <div class="watch__tally"></div>
       </div>
       <div class="watch__side">
+        <details class="watch__key"><summary>What these mean</summary><p><b>Alert</b> is how much attention the crew has drawn. Each step makes the rest of the job harder, and at the top they have to go loud or get out. <b>Rescues</b> counts the times someone got a teammate out of trouble. <b>Hurt</b> is how many have been injured so far.</p></details>
         <div class="watch__feed" aria-live="polite"></div>
         <div class="watch__callin"></div>
         ${end ? `<div class="watch__end">${end}</div>` : ''}
@@ -212,7 +213,7 @@ function countUp(node) {
   const t0 = performance.now();
   const ms = 900;
   const tick = (now) => {
-    const k = Math.min(1, (now - t0) / ms);
+    const k = Math.min(1, Math.max(0, (now - t0) / ms));
     node.textContent = `${fmt}${Math.round((to * (1 - (1 - k) ** 3)) / 10) * 10}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     if (k < 1 && node.isConnected) requestAnimationFrame(tick);
   };
@@ -424,15 +425,16 @@ function tally(state) {
   pips.setAttribute('aria-label', `Alert ${alert} of ${ALERT_MAX}${am.wentLoud ? ', gone loud' : ''}`);
   el.querySelector('.watch__phase').textContent = am.maps && am.maps.at && am.maps.at !== 'finale' ? (mapsOf(templateById(am.templateId), am)?.heading ?? DEFAULT_HEADING) : am.raid ? 'Holding the hall' : am.post ? 'Holding the post' : am.expedition ? 'The deal went wrong' : am.wentLoud ? 'Gone loud' : ZONES[am.zone]?.name ?? 'Getting there';
   pips.style.display = am.raid || am.post || am.expedition ? 'none' : ''; // a raid has no alarm to raise: they're already here
+  el.querySelector('.watch__key')?.toggleAttribute('hidden', !!(am.raid || am.post || am.expedition)); // its key speaks of the alert, so it goes with it
   const events = am.events ?? [];
   const saves = events.filter((e) => e.kind === 'save' && e.success && e.via !== 'patch').length;
   const hurt = new Set(events.filter((e) => e.injury).map((e) => e.injury.id)).size;
   const kit = am.overwatch ? OVERWATCH_KIT[am.overwatch.kit] : null;
   el.querySelector('.watch__tally').innerHTML = `
-    <span class="${saves ? 'is-good' : ''}">Saves ${saves}</span>
+    <span class="${saves ? 'is-good' : ''}">Rescues ${saves}</span>
     <span class="${hurt ? 'is-bad' : ''}">Hurt ${hurt}</span>
     ${am.extraHeat ? `<span class="is-bad">Heat +${am.extraHeat}</span>` : ''}
-    ${am.battle ? `<span class="is-bad">Guards ${enemiesLeft(am.battle)} up</span>` : ''}
+    ${am.battle ? `<span class="is-bad">Guards left ${enemiesLeft(am.battle)}</span>` : ''}
     ${kit ? `<span>${ui.esc(kit.name)} ${'●'.repeat(Math.max(0, am.overwatch.left))}${'○'.repeat(Math.max(0, kit.uses - am.overwatch.left))}</span>` : ''}`;
 }
 

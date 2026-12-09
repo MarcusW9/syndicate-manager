@@ -113,7 +113,8 @@ test('a failed roll still teaches the roller', () => {
     s = toCrisis(s);
     if (!M.describeCrisis(s)) continue; // the run ended first (a fight pulled back, slice 6)
     const choice = M.describeCrisis(s).choices.find((c) => c.available && !['abort', 'extract'].includes(c.kind) && c.risk !== 'certain');
-    const [, handle, stat] = choice.riskReason.match(/^(.+?) on (\w+) \(/);
+    const [, handle] = choice.riskReason.match(/^(.+?) rolls /);
+    const { stat } = choice;
     const progressOf = (st) => { const o = st.crew.find((x) => x.handle === handle); return o.stats[stat] * 1000 + (o.progress[stat] ?? 0); };
     const before = s.activeMission.log.length;
     const was = progressOf(s);

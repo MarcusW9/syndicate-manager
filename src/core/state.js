@@ -23,7 +23,7 @@ import { startCashDay } from './money.js';
 import { copyState } from './copy.js';
 import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 109;
+export const SAVE_VERSION = 112;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -67,6 +67,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     heatBy: {}, // heat per district (core/heat.js); state.heat is the hottest
     rumour: null,
     reputation: 0,
+    siltProgress: null,
     jobGates: false,
     weekStart: null, // where the week started (core/week.js), set below
     rent: 4000,

@@ -57,6 +57,8 @@ with a deck, at a neural-load cost; each district offers different things to rid
 WEAPONS: guns and tech are standard kit for mercs and crews (cyberpunk setting); using
 one is what gets noticed, so gunfire brings police and heat. Drones are everywhere
 (corporate, police, patched street drones flown off an implant at a neural-load cost).
+BOWS: folding bows ("snapbows") from Night Market workshops are the quiet choice: no bang,
+no casing, a string that glows as it's drawn, mayfly-fibre arrows that crumble to lint.
 MONKS: the Cloud Stair, a small monastery on Old Town's top terrace, keeps stair boxing
 (open-hand, close) as a discipline; former lay students who join a tong fight with their
 hands. Training, never powers.
@@ -74,10 +76,11 @@ DISTRICTS (always use these English names):
   2057 telemetry, live odds and illegal betting; hired viewing pods hover over the course
   on race nights; Racing Association officially, Silver Fan in the Undercroft; jobs from
   Fung, Okonkwo and the Ferryman).
-- Unlocked later, by reputation: the Silt (sinking shanty shelf on the 1994 wreckage,
+- Opens at District tong rank: the Silt (sinking shanty shelf on the 1994 wreckage,
   floods twice a day and runs on the tide; no police and no boss: unwritten rules, the
   pump people, the boat elders and Uncle Po's batteries; too poor for a big tong, not
-  yet worth taking; AHL surveys it every week) · the Amber Reach (transit and money hub where the
+  yet worth taking; AHL surveys it every week).
+- Still locked: the Amber Reach (transit and money hub where the
   maglev meets trams and ferries) · Iron Peak (the summit where the corp boards live in
   walled estates on the old foundry hill; funicular, gate checkpoint, private security;
   the richest place in the city, NOT an industrial zone).

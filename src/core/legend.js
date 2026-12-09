@@ -13,11 +13,10 @@
 
 import { LEGEND, LEGEND_TEXT } from '../data/legend.js';
 import { MISSIONS } from '../data/missions.js';
-import { CLIENTS } from '../data/clients.js';
 import { isOpeningJob } from '../data/halls.js';
 import { heistFor } from './heists.js';
 import { hashRng } from './rng.js';
-import { addOffer, jobUnlocked, templateById } from './jobs.js';
+import { addOffer, jobAvailable, jobUnlocked, templateById } from './jobs.js';
 import { legendEligible, pathOf } from './fame.js';
 import { addHighlight } from './milestones.js';
 
@@ -34,9 +33,6 @@ const isFreelancer = (op) => !!op.freelance;
 /** Has this runner already been made a Legend? */
 export const isLegend = (op) => !!op.legend || op.fame === 'legend';
 
-/** The runner a defining offer is for, if it is one. */
-export const definingOf = (state, job) => (job?.defining ? state.crew.find((o) => o.id === job.defining) ?? null : null);
-
 /** Is a job (on the board or under way) this runner's live defining job? */
 function liveOffer(state, op) {
   const id = op.legendCall?.offerId;
@@ -52,7 +48,7 @@ function liveOffer(state, op) {
  * still comes (from the gated ones) rather than stalling.
  */
 export function definingTemplates(state) {
-  const all = MISSIONS.filter((m) => !m.rookie && !m.routine && !m.walkIn && !m.heistOnly && !isOpeningJob(m.id) && LEGEND.threats.includes(m.threat));
+  const all = MISSIONS.filter((m) => !m.rookie && !m.routine && !m.walkIn && !m.heistOnly && !isOpeningJob(m.id) && LEGEND.threats.includes(m.threat) && jobAvailable(state, m));
   const open = all.filter((m) => jobUnlocked(state, m.id));
   return open.length ? open : all;
 }

@@ -40,11 +40,11 @@ test('the founders may be sworn from day one for a week\'s wage, told once; anyo
   assert.ok(!oathEligible(op), 'a runner who is not a founder still waits');
 });
 
-test('a v108 save marks its founders by their first line of history (v109)', async () => {
+test('a v111 save marks its founders by their first line of history (v112)', async () => {
   const s = createNewGame({ seed: 8, startCrew: 'fresh' });
   for (const o of s.crew) delete o.founder;
   s.crew[1].history = ['Day 30: joined'];
-  s.version = 108;
+  s.version = 111;
   const loaded = await importSave({ text: async () => JSON.stringify(s) });
   assert.equal(loaded.version, SAVE_VERSION);
   assert.deepEqual(loaded.crew.map((o) => !!o.founder), s.crew.map((o, i) => i !== 1));

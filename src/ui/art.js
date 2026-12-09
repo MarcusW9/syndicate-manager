@@ -7,6 +7,7 @@ import { CULTURES } from '../data/recruitPools.js';
 import { toolFrameOf } from '../core/looks.js';
 import { carried } from '../core/gear.js';
 import { TIERS } from '../data/gear.js';
+import { bowBuild, bowFolded } from './bowart.js'; // the folding bow's drawings (2026-12-07)
 
 /** Is it dressed above the plain item? (Standard is not; Verified and up are.) */
 const upTier = (tier) => (TIERS[tier]?.step ?? 0) > 0;
@@ -1180,8 +1181,16 @@ function rifleEngraving(kind, fr, c, clip) {
   return '';
 }
 
+/** A small temple bell hanging from (x, y): a domed body, a lip, a clapper; lit from the right. s scales it. */
+function bellAt(x, y, gold, light, s = 1) {
+  const w = 1.5 * s, h = 2.8 * s;
+  return `<path d="M${x - w * 0.55} ${y + h * 0.2} Q${x - w * 0.6} ${y} ${x} ${y} Q${x + w * 0.6} ${y} ${x + w * 0.55} ${y + h * 0.2} L${x + w} ${y + h} L${x - w} ${y + h} Z" fill="${gold}"/>`
+    + `<path d="M${x + w * 0.3} ${y + h * 0.15} L${x + w * 0.8} ${y + h * 0.95}" stroke="${mix(gold, light, 0.55)}" stroke-width="${0.35 * s}"/>`
+    + `<rect x="${x - w * 1.05}" y="${y + h - 0.45 * s}" width="${w * 2.1}" height="${0.55 * s}" fill="${mix(gold, SHADOW, 0.35)}"/><circle cx="${x}" cy="${y + h + 0.45 * s}" r="${0.4 * s}" fill="${mix(gold, SHADOW, 0.5)}"/>`;
+}
+
 /** Charms that hang from the rifle or sit on it. */
-function rifleCharm(kind, fr, c) {
+export function rifleCharm(kind, fr, c) { // exported for the bows (ui/bowart.js)
   const [tx, ty] = fr.anchors.tail, [fx, fy] = fr.anchors.face, [sx, sy] = fr.anchors.swivel;
   const red = '#c62a2a', redLit = mix(red, c.light, 0.4), gold = '#d4a640';
   switch (kind) {
@@ -1208,6 +1217,8 @@ function rifleCharm(kind, fr, c) {
     case 'sticker': return `<circle cx="${fx}" cy="${fy}" r="2" fill="#fff"/><circle cx="${fx}" cy="${fy}" r="1.7" fill="#ff4f7b"/>
       <circle cx="${fx - 0.6}" cy="${fy - 0.3}" r="0.25" fill="#1b1f28"/><circle cx="${fx + 0.6}" cy="${fy - 0.3}" r="0.25" fill="#1b1f28"/><path d="M${fx - 0.5} ${fy + 0.5} Q${fx} ${fy + 1} ${fx + 0.5} ${fy + 0.5}" stroke="#1b1f28" stroke-width="0.25" fill="none"/>
       <path d="M${fx - 1.3} ${fy - 1.1} l0.3 -0.9 l0.5 0.6 M${fx + 1.3} ${fy - 1.1} l-0.3 -0.9 l-0.5 0.6" fill="#ff4f7b" stroke="#fff" stroke-width="0.2"/>`;
+    // A brass temple bell on a red cord (2026-12-07, for every gun and bow).
+    case 'bell': return `<path d="M${sx} ${sy} V${sy + 2.4}" stroke="${red}" stroke-width="0.45"/>${bellAt(sx, sy + 2.4, gold, c.light)}`;
     case 'hazard': {
       const g = fr.parts.find((p) => p.handguard) ?? fr.parts[0];
       const [x0, y0, , y1] = g.box;
@@ -1282,7 +1293,7 @@ export function rifleBuild({ light, neon: carrierNeon, look }) {
 
 // A gun's glow colour is part of its look (look.glow, data/gearLooks.js GLOWS); a gun that lights
 // up but has none (rifles bought before glows) takes the carrier's chrome.
-export const GLOW_COLOURS = { cyan: '#3de8d8', violet: '#b26bff', red: '#ff3d5f', gold: '#ffc23d' };
+export const GLOW_COLOURS = { cyan: '#3de8d8', violet: '#b26bff', red: '#ff3d5f', gold: '#ffc23d', green: '#8dff3d', pink: '#ff4fb8' }; // green and pink: 2026-12-06, with the bows
 
 const glowPath = (d, col, w = 0.5, o = 0.22) => `<path d="${d}" stroke="${col}" stroke-width="${w * 6}" fill="none" opacity="${o * 0.6}" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="${w * 3}" fill="none" opacity="${o * 1.3}" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
 
@@ -1426,7 +1437,7 @@ function sidearmMod(kind, fr, c, id) {
 }
 
 /** Charms on a lanyard from the grip, or flat on it. The cyber ones glow. */
-function sidearmCharm(kind, fr, c) {
+export function sidearmCharm(kind, fr, c) { // exported for the bows (ui/bowart.js)
   const [lx, ly] = fr.lanyard, [fx, fy] = fr.face;
   const red = '#c62a2a', gold = '#d4a640';
   const cord = (len, col = red) => `<path d="M${lx} ${ly} Q${lx - 1.4} ${ly + len / 2} ${lx - 0.6} ${ly + len}" stroke="${col}" stroke-width="0.45" fill="none"/>`;
@@ -1440,6 +1451,7 @@ function sidearmCharm(kind, fr, c) {
     case 'sticker': return `<circle cx="${fx}" cy="${fy}" r="1.8" fill="#fff"/><circle cx="${fx}" cy="${fy}" r="1.5" fill="#ff4f7b"/><circle cx="${fx - 0.5}" cy="${fy - 0.3}" r="0.22" fill="#1b1f28"/><circle cx="${fx + 0.5}" cy="${fy - 0.3}" r="0.22" fill="#1b1f28"/><path d="M${fx - 0.4} ${fy + 0.4} Q${fx} ${fy + 0.8} ${fx + 0.4} ${fy + 0.4}" stroke="#1b1f28" stroke-width="0.22" fill="none"/>`;
     case 'cube': { const y = Math.min(29, ly + 0.8); return `${cord(0.8, '#2a2e36')}<rect x="${end[0] - 1.2}" y="${y}" width="2.4" height="2.4" fill="${c.neon}" opacity="0.2"/><rect x="${end[0] - 1}" y="${y + 0.2}" width="2" height="2" fill="none" stroke="${c.neon}" stroke-width="0.4"/><rect x="${end[0] - 0.3}" y="${y + 0.9}" width="0.6" height="0.6" fill="${c.neon}"/><rect x="${end[0] - 2.2}" y="${y - 1}" width="4.4" height="4.4" fill="${c.neon}" opacity="0.1"/>`; }
     case 'shard': { const y = Math.min(28.4, ly + 0.6); return `${cord(0.6, '#2a2e36')}<path d="M${end[0]} ${y} L${end[0] + 1.1} ${y + 1.4} L${end[0]} ${y + 3.4} L${end[0] - 1.1} ${y + 1.4} Z" fill="${c.neon}" opacity="0.35" stroke="${c.neon}" stroke-width="0.3"/><path d="M${end[0]} ${y} V${y + 3.4}" stroke="#fff" stroke-width="0.2" opacity="0.6"/>`; }
+    case 'bell': { const y = Math.min(ly + 1, 26.6); return `${cord(y - ly)}${bellAt(end[0], y, gold, c.light, 0.8)}`; }
     case 'cat': return `${glowPath(`M${fx - 1.4} ${fy + 1.2} V${fy - 0.6} L${fx - 1} ${fy - 1.8} L${fx - 0.4} ${fy - 0.9} H${fx + 0.4} L${fx + 1} ${fy - 1.8} L${fx + 1.4} ${fy - 0.6} V${fy + 1.2} Z`, '#ff8ad8', 0.3, 0.22)}<circle cx="${fx - 0.5}" cy="${fy - 0.1}" r="0.2" fill="#ff8ad8"/><circle cx="${fx + 0.5}" cy="${fy - 0.1}" r="0.2" fill="#ff8ad8"/><path d="M${fx + 1.4} ${fy} l1 -1.2" stroke="#ff8ad8" stroke-width="0.3"/>`;
     default: return '';
   }
@@ -1965,7 +1977,9 @@ function nunchakuShapes({ tier, light, neon }) {
   return [one(8, 18, 34, 0), links, one(55, 14.6, 32, -8)].join('');
 }
 
-const GEAR_SHAPES = { rifle: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes };
+// A folding bow with no look yet (a test's bare item): the Jackknife, street or anodised (2026-12-07; ui/bowart.js).
+const plainBow = ({ tier, light, neon }) => bowBuild({ light, neon, look: { frame: 'jackknife', finish: upTier(tier) ? 'anodised' : 'alloy' } });
+const GEAR_SHAPES = { rifle: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow };
 
 /** True when this item type has a drawing (otherwise the UI shows its line icon). */
 export const hasGearArt = (type) => !!(GEAR_SHAPES[type] || SQUARE_SHAPES[type]);
@@ -1988,10 +2002,12 @@ function squareArt(item, shape, { carrier, width, bare = false }) {
  * it (their light and chrome colour); without one it sits under the safehouse's sodium lamp.
  * bare: the item alone, without its dark ground and the light across it (to lay on a tile of the UI's own).
  */
-export function gearArt(item, { carrier = null, width = 96, bare = false } = {}) {
+export function gearArt(item, { carrier = null, width = 96, bare = false, folded = false } = {}) {
+  // folded: a folding bow as it sits in the bag's one cell (2026-12-07), in the square frame.
+  if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
   const squareShape = SQUARE_SHAPES[item.type]?.[toolFrameOf(item)];
   if (squareShape) return squareArt(item, squareShape, { carrier, width, bare });
-  const build = item.look && { rifle: rifleBuild, pistol: sidearmBuild }[item.type];
+  const build = item.look && { rifle: rifleBuild, pistol: sidearmBuild, bow: bowBuild }[item.type];
   const tool = TOOL_SHAPES[item.type]?.[toolFrameOf(item)];
   const shapes = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
   if (!shapes) return null;

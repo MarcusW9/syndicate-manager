@@ -67,6 +67,38 @@
   // An armour plate on a foe: two arcs round the token (the same shape the game draws). Returns the group; plate.split() cracks it open.
   function plate(u, id, color = '#3de8d8') { const [x, y] = P(u, id); const g = el('g', { transform: `translate(${x} ${y})` }, u.fx); const top = el('path', { d: 'M-12 -4A12.5 12.5 0 0 1 12 -4', fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' }, g), bot = el('path', { d: 'M-12 4A12.5 12.5 0 0 0 12 4', fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' }, g); g.top = top; g.bot = bot; return g; }
 
+  // The folding bow (2026-12-07; docs/mockups/2026-12-06-cyber-bow). ang: degrees from a to b. bow(u, id, toward, col): a bow drawn
+  // at a unit, facing `toward`; .draw(t) pulls the string back (0 to 1) and lights it brighter the further back it comes, as the lore says.
+  // arrow(u, col): an arrow (shaft, head, lit fletching), placed with Kit.place. fly(u, a, b, ms, o): an arrow from a to b, straight or
+  // arced (o.arc), pointing along its path, a fading streak behind (o.streak); resolves with the arrow where it stopped. lint(u, at):
+  // a spent mayfly-fibre arrow unravelling into grey lint.
+  const ang = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+  function bow(u, id, toward, col = '#3de8d8') {
+    const p = P(u, id); const g = el('g', { transform: `translate(${p[0]} ${p[1]}) rotate(${ang(p, toward)})` }, u.fx);
+    el('path', { d: 'M13 -12 Q23 0 13 12', fill: 'none', stroke: '#c9ced8', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g);
+    const s = el('path', { d: 'M13 -12 L13 0 L13 12', fill: 'none', stroke: col, 'stroke-width': 0.9, opacity: 0.6 }, g);
+    g.draw = (t) => { s.setAttribute('d', `M13 -12 L${13 - 9 * t} 0 L13 12`); s.setAttribute('opacity', 0.6 + 0.4 * t); s.setAttribute('stroke-width', 0.9 + 0.9 * t); s.style.filter = `drop-shadow(0 0 ${1 + 4 * t}px ${col})`; };
+    return g;
+  }
+  function arrow(u, col = '#3de8d8') { const g = el('g', {}, u.fx); el('line', { x1: -13, y1: 0, x2: 0, y2: 0, stroke: '#e9ecf1', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, g); el('path', { d: 'M2.5 0L-2.5 -2.4L-1.4 0L-2.5 2.4Z', fill: '#fff' }, g); el('path', { d: 'M-13 0L-16 -2.6M-13 0L-16 2.6M-10.5 0L-13.5 -2.6M-10.5 0L-13.5 2.6', stroke: col, 'stroke-width': 1, style: `filter:drop-shadow(0 0 2px ${col})` }, g); return g; }
+  const place = (g, at, deg) => g.setAttribute('transform', `translate(${at[0]} ${at[1]}) rotate(${deg})`);
+  async function fly(u, a, b, ms, o = {}) {
+    const g = o.g ?? arrow(u, o.col); const pt = (t) => (o.arc ? arcPt(a, b, o.arc, t) : lerp(a, b, t));
+    const tr = o.streak ? el('line', { x1: a[0], y1: a[1], x2: a[0], y2: a[1], stroke: o.streak, 'stroke-width': 1, 'stroke-linecap': 'round', opacity: 0.7 }, u.fx) : null;
+    await tween(ms, (t) => { const h = pt(t), q = pt(Math.min(1, t + 0.02)), back = pt(Math.max(0, t - 0.25)); place(g, h, ang(t < 0.98 ? h : pt(0.97), t < 0.98 ? q : b)); if (tr) { tr.setAttribute('x1', back[0]); tr.setAttribute('y1', back[1]); tr.setAttribute('x2', h[0]); tr.setAttribute('y2', h[1]); } }, o.e ?? ease.lin);
+    if (tr) fade(tr, 250);
+    return g;
+  }
+  function lint(u, at, n = 12, ms = 1300) { for (let i = 0; i < n; i++) { const d = el('circle', { cx: at[0], cy: at[1], r: 0.6 + Math.random() * 0.9, fill: '#9aa1ad' }, u.fx); const dx = (Math.random() - 0.5) * 16, dy = 4 + Math.random() * 12; tween(ms, (e) => { d.setAttribute('cx', at[0] + dx * e); d.setAttribute('cy', at[1] + dy * e + Math.sin(e * 9 + i) * 1.5); d.style.opacity = 1 - e; }, ease.out).then(() => d.remove()); } }
+  // An enemy's shot telegraphed at a crew member (the round's threat): a red dashed aim line with a small reticle. .cancel(label) breaks it.
+  function threat(u, from, to) {
+    const a = P(u, from), b = P(u, to); const g = el('g', {}, u.fx0);
+    const l = el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#ff3d5f', 'stroke-width': 1.1, 'stroke-dasharray': '4 3', opacity: 0.8 }, g);
+    el('circle', { cx: b[0], cy: b[1], r: 13, fill: 'none', stroke: '#ff3d5f', 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0.8 }, g);
+    g.cancel = async (text, col = '#6ec8ff') => { const m = lerp(a, b, 0.5); el('path', { d: `M${m[0] - 6} ${m[1] - 6}L${m[0] + 6} ${m[1] + 6}M${m[0] + 6} ${m[1] - 6}L${m[0] - 6} ${m[1] + 6}`, stroke: col, 'stroke-width': 2, 'stroke-linecap': 'round' }, g); if (text) label(u, [m[0], m[1] - 10], text, col); await tween(500, (e) => { l.setAttribute('stroke-dasharray', `${4 - 3 * e} ${3 + 6 * e}`); l.style.opacity = 0.8 - 0.6 * e; l.setAttribute('stroke', e > 0.3 ? '#5b6372' : '#ff3d5f'); }); };
+    return g;
+  }
+
   // ---- the lab: registry, cards, picks ----
   const abilities = [];
   const ability = (a) => abilities.push(a);
@@ -106,5 +138,5 @@
     copy.onclick = () => { try { navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied'; } catch (e) { copy.textContent = 'Select the text above'; } };
     summary();
   }
-  window.Kit = { spawn, moveTo, plate, el, st, wait, tapWait, ease, tween, lerp, arcPt, scene, P, setHp, dmg, heal, focus, use, float, label, ring, sparks, shake, bolt, grow, fade, orb, glow, bars, dim, gone, NAME, COL, ability, render, abilities, CREW, FOES };
+  window.Kit = { ang, bow, arrow, place, fly, lint, threat, spawn, moveTo, plate, el, st, wait, tapWait, ease, tween, lerp, arcPt, scene, P, setHp, dmg, heal, focus, use, float, label, ring, sparks, shake, bolt, grow, fade, orb, glow, bars, dim, gone, NAME, COL, ability, render, abilities, CREW, FOES };
 })();

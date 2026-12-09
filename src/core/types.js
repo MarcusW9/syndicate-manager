@@ -98,7 +98,7 @@
  * @property {string} id
  * @property {string} name
  * @property {string} district         Key from config/names.js
- * @property {'police'|'corporate'} [opposition]  Optional (engine-2 fights only): who stands against the crew; fills the fight with that force's grunts (data/fights.js OPPOSITION). Absent = the district's own enemies.
+ * @property {'police'|'corporate'|'drones'|string[]} [opposition]  Optional (engine-2 fights only): who stands against the crew (a list: each offer draws one, core/fight.js resolveOpposition); fills the fight with that force's grunts (data/fights.js OPPOSITION). Absent = the district's own enemies.
  * @property {1|2|3|4|5} threat
  * @property {number} pay
  * @property {number} days             Days the crew is away
@@ -169,6 +169,7 @@
  * @property {number} [lastJobDay]     Day the last job started
  * @property {number} reputation       0-100 within tier
  * @property {'backroom'|'street'|'district'|'city'|'harbour'} rank  The tong's rank (data/tong.js); was tier until v34
+ * @property {null|'filters'|'survey'|'deeds'|'open'} siltProgress  The Silt's next lead, or open once the leads are complete
  * @property {number} rent             Weekly safehouse rent
  * @property {Operative[]} crew
  * @property {InboxMessage[]} inbox
