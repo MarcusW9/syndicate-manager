@@ -212,7 +212,7 @@ function countUp(node) {
   const t0 = performance.now();
   const ms = 900;
   const tick = (now) => {
-    const k = Math.min(1, (now - t0) / ms);
+    const k = Math.min(1, Math.max(0, (now - t0) / ms));
     node.textContent = `${fmt}${Math.round((to * (1 - (1 - k) ** 3)) / 10) * 10}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     if (k < 1 && node.isConnected) requestAnimationFrame(tick);
   };

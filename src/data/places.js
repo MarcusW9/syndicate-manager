@@ -1,6 +1,7 @@
 // Generated stop maps, ported from docs/mockups/2026-11-23-interiors.mjs.
 import { hashRng, pick } from '../core/rng.js';
-import { FURNITURE, furnishRoom } from '../ui/furniture.js';
+import { FURNITURE } from './furniture.js';
+import { furnishRoom } from '../core/furnish.js';
 
 const PLACES = {
   lockup: { name: 'a rented lock-up', label: 'BACK OFFICE', entry: 'garage', rooms: ['store', 'office', 'bathroom'], target: 'office', depth: 2, minW: 90, minH: 70, doorW: 30 },

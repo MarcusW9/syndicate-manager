@@ -214,9 +214,8 @@ export function renderCrew() {
               ${rowFace(op)}
               <span class="crewrow__name"><strong>${esc(op.name)}</strong> "${esc(op.handle)}"</span>
               <span class="crewrow__info muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age}</span>
-              <span class="crewrow__status">${statusChip(availability(state, op), { short: true })}</span>
+              <span class="crewrow__meta"><span class="crewrow__status">${statusChip(availability(state, op), { short: true })}</span><span class="crewrow__bars">${conditionBars(op)}</span></span>
               <span class="crewrow__scout">${statStrip(op)}</span>
-              <span class="crewrow__bars">${conditionBars(op)}</span>
             </div>
           </li>`).join('')}
       </ul>`,

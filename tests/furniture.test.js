@@ -1,12 +1,20 @@
-// The furniture pack (ui/furniture.js): every piece draws, every room kit names real pieces, and a
+// The furniture pack (data/furniture.js pieces, core/furnish.js placing, ui/furniture.js drawing): every piece draws, every room kit names real pieces, and a
 // furnished room is the same from the same seed, inside the room, clear of the way through, never two
 // solid pieces on top of each other, and never more of a piece than it allows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FURNITURE, ROOM_KITS, ROOMS, furnishRoom, furnitureSvg } from '../src/ui/furniture.js';
+import { FURNITURE, ROOM_KITS, ROOMS } from '../src/data/furniture.js';
+import { furnishRoom } from '../src/core/furnish.js';
+import { FURNITURE_ART, furnitureSvg } from '../src/ui/furniture.js';
 
 const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+test('every piece has exactly one drawing, and every drawing a piece (data and ui split 2026-12-09)', () => {
+  assert.deepEqual(Object.keys(FURNITURE_ART).sort(), Object.keys(FURNITURE).sort());
+  for (const [id, art] of Object.entries(FURNITURE_ART)) assert.equal(typeof art.draw, 'function', id);
+  for (const [id, f] of Object.entries(FURNITURE)) assert.ok(!('draw' in f), `${id}: no drawing in the data`);
+});
 
 test('every piece has a size, known rooms and draws clean markup', () => {
   for (const [id, f] of Object.entries(FURNITURE)) {

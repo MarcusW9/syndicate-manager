@@ -11,6 +11,7 @@
     "test:fast": "node scripts/test-fast.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "monkey": "node scripts/monkey.mjs",
     "bake": "node scripts/bake-art.mjs"
   },
   "devDependencies": {

@@ -6,7 +6,9 @@
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { FURNITURE, ROOM_KITS, furnishRoom, furnitureSvg, furnitureLayer } from '../src/ui/furniture.js';
+import { FURNITURE, ROOM_KITS } from '../src/data/furniture.js';
+import { furnishRoom } from '../src/core/furnish.js';
+import { furnitureSvg, furnitureLayer } from '../src/ui/furniture.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const out = resolve(process.argv[2] ?? 'furniture-preview');

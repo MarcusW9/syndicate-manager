@@ -3,9 +3,10 @@
 // can cover, hire while cash allows and the safehouse has room, and expand the safehouse when it's
 // full and they can afford it. Prints, at weeks 13, 26 and 52: median cash, the share broke, the
 // median roster and reputation, jobs done a week (median over the run so far) and deaths.
-// Compares the board growing with the roster (the default) against the old fixed board.
+// Compares the game as it ships (`live`: core/jobs.js ARRIVALS as it stands) against the old fixed board and the
+// settings tried on the way.
 //
-//   node scripts/sim-tong.mjs [seeds=40] [config name prefix]   (about 18 s a seed per config)
+//   node scripts/sim-tong.mjs [seeds=40] [config name prefix]   (about 18 s a seed per config; `live` for the shipped game)
 import { createNewGame } from '../src/core/state.js';
 import { autoFounders } from '../tests/play.js';
 import { hire, canHire, nextExpansion, expandSafehouse, STARTING_ROSTER_CAP } from '../src/core/recruits.js';
@@ -50,7 +51,9 @@ function play(seed) {
   return snaps;
 }
 
+const LIVE = { ...ARRIVALS }; // the game's own setting, read before any config below changes it (2026-12-09: the configs had gone stale)
 const CONFIGS = {
+  'live (core/jobs.js ARRIVALS)': () => Object.assign(ARRIVALS, LIVE),
   'fixed board (before)': () => Object.assign(ARRIVALS, { over: 5, per: Infinity, routine: 0 }),
   'one more per 2 past 3': () => Object.assign(ARRIVALS, { over: 3, per: 2, routine: 0 }),
   'one more per 1.5 past 3': () => Object.assign(ARRIVALS, { over: 3, per: 1.5, routine: 0 }),
