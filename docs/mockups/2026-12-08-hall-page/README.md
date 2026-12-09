@@ -9,7 +9,7 @@ here is in the game.
 Both looks share:
 - **The head** as Tong's: `‹ Halls`, the hall's tabs as Today's week row, a status line (the hall, level, beds, rent, the raid in red).
 - **Six readouts** between hairlines: beds with a bar, home, hurt, defences, rent in amber, heat as ten steps.
-- **A raid** as a panel of its own with a red edge (`RAID // THU (IN 3 DAYS)`, the threat on the right), holding the game's raid card and posts.
+- **A raid** as a compact panel with a red edge (owner, 2026-12-09: "Does this need to take so much space or can it be more compact"): the head says who and when (`RAID // POLICE · THU (IN 3 DAYS)`) with the threat on the right; one line of who is home (faces) and the facts (how many, why they come, the ways in on the plan); then Hold the hall and Clear out as two slim buttons with a short line each, and the no-plan note beside them (under them on a phone). The posts, when built, follow. About half the height of the game's raid card.
 - **Buildings** with who sleeps in each, beds, rooms as chips and `Open ›`; locked ones say "Next · ¥20,000" or "Opens at level 4".
 - **Outside**: each piece of ground with its defences, and the defence line under it.
 

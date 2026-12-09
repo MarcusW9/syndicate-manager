@@ -89,6 +89,21 @@ const CSS = `
 .hx-alarm .crewsout > li { background: none; border: 0; box-shadow: none; padding: 0; }
 .hx-alarm .postlist { margin: 0 16px 14px; }
 .hx-alarm h2 { margin: 6px 16px; font: 600 0.62rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dsp-teal); }
+.hx-raid .jx-ph { padding-top: 8px; padding-bottom: 8px; }
+.hx-main > * { min-width: 0; }
+@media (max-width: 699px) { .hx-raid .jx-ph__t { white-space: normal; min-width: 0; } .hx-raid .jx-ph__r { flex: none; } }
+.hx-raid__dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #e8766b; box-shadow: 0 0 8px #e8766b; vertical-align: 1px; }
+.hx-raid__n { font: 700 1rem var(--display); color: #e8766b; }
+.hx-raid__row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px 6px; }
+.hx-raid__faces { display: flex; } .hx-raid__faces > * { margin-right: -4px; }
+.hx-raid__meta { font-size: 0.84rem; color: var(--muted); } .hx-raid__meta b { color: var(--text); }
+.hx-raid__plans { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px; align-items: center; padding: 6px 16px 12px; }
+.hx-raid__plan { display: grid; gap: 1px; min-height: 44px; padding: 6px 12px; text-align: left; background: #19181c; border: 1px solid #3a2a2c; color: var(--text); font: inherit; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+.hx-raid__plan b { font: 700 0.8rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; }
+.hx-raid__plan small { font-size: 0.76rem; color: var(--muted); }
+.hx-raid__plan:hover, .hx-raid__plan.is-on { border-color: #cf5450; background: rgba(207, 84, 80, 0.08); }
+.hx-raid__note { margin: 0; font-size: 0.78rem; color: var(--dsp-faint); }
+@media (max-width: 699px) { .hx-raid__plans { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .hx-raid__note { grid-column: 1 / -1; } }
 .hx-cards { list-style: none; margin: 0; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
 .hx-card { position: relative; display: grid; gap: 10px; align-content: start; width: 100%; min-height: 44px; padding: 12px 14px 14px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
   background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 1.2px) 0 0 / 12px 12px, linear-gradient(180deg, #1e1c21, #151418);
@@ -173,7 +188,24 @@ async function build(variant, tab, grabbed) {
   const tabsC = [['overview', 'Overview'], ['build', 'Build']];
   const headOf = (tabs) => `<div class="jx-head"><h1 class="sr-only">${esc(name)}</h1><button class="cx-back" data-action="back">‹ Halls</button>
       ${subTabs('Hall sections', 'hall-tab', tabs, tab)}<p class="jx-status">${status1}</p></div>`;
-  const alarm = live ? `<section class="jx-panel hx-alarm" aria-label="Raid"><div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre">Raid // </span>${esc(RC.raidWhen(raid))}</p><span class="jx-ph__r">Threat ${RD.raidThreat(st, d, raid)}</span></div>${grabbed.threat}${grabbed.posts}</section>` : '';
+  // The raid, compact (owner, 2026-12-09: "Does this need to take so much space or can it be more compact"): the head carries who and
+  // when with the threat on the right; one line of faces and facts; the two plans as slim buttons with the no-plan note beside them.
+  const alarm = (() => {
+    if (!live) return '';
+    const i = RD.openRaids(st).findIndex((r) => r.id === raid.id);
+    const who1 = (RC.raidsNow()[i]?.headline ?? 'Raid').split(' · ')[0].replace(/ raid$/i, '');
+    const homeOps = RD.defenders(st, d);
+    const cost = RD.withdrawCost(st, d);
+    const cut = RD.defenceCut(st, d);
+    const plans = [['hold', 'Hold the hall', 'A fight at the door. Someone could get hurt.'], ['clear', 'Clear out', `Shut a week. We lose ${money(cost.kept + cost.repairs)}.`]];
+    return `<section class="jx-panel hx-alarm hx-raid" aria-label="Raid">
+      <div class="jx-ph"><p class="jx-ph__t"><i class="hx-raid__dot" aria-hidden="true"></i><span class="jx-ph__pre">Raid // </span>${esc(who1)} · ${esc(RC.raidWhen(raid))}</p><span class="jx-ph__r">Threat <b class="hx-raid__n">${RD.raidThreat(st, d, raid)}</b>${cut ? ` <span class="hx-st">defences −${cut}</span>` : ''}</span></div>
+      <div class="hx-raid__row"><span class="hx-raid__faces">${homeOps.map((op) => face(op, 'sm')).join('')}</span>
+        <span class="hx-raid__meta"><b>${homeOps.length}</b> at the hall · ${esc(grabbed.cause)} · ways in red on the plan</span></div>
+      <div class="hx-raid__plans" role="group" aria-label="Your plan for the raid">${plans.map(([id, t, sub]) => `<button class="hx-raid__plan ${raid.plan === id ? 'is-on' : ''}" data-action="raid-plan" data-id="${esc(`${raid.id}|${id}`)}" aria-pressed="${raid.plan === id}"><b>${t}</b><small>${esc(sub)}</small></button>`).join('')}
+        <p class="hx-raid__note">${esc(grabbed.note)}</p></div>
+      ${grabbed.posts}</section>`;
+  })();
   // the buildings inside and the ground outside
   const inside = (site.parts ?? []).filter((p) => p.inside);
   const outside = (site.parts ?? []).filter((p) => !p.inside);
@@ -270,7 +302,8 @@ try {
       await p.evaluate(async ([v, t, fn]) => {
         const grab = (sel) => [...document.querySelectorAll(sel)].map((n) => n.outerHTML).join('');
         const postsH = [...document.querySelectorAll('.hallpage h2')].find((n) => n.textContent.startsWith('Posts'));
-        const grabbed = { threat: grab('.hallthreat'), posts: postsH ? postsH.outerHTML + grab('.postlist') : '', plan: grab('.hallpage__plan') + grab('.hallpage .bkey') + grab('.hallpage__start') + (document.querySelector('.hallpage__start + p')?.outerHTML ?? '') };
+        const meta = document.querySelector('.hallthreat .threat__meta')?.textContent ?? '';
+        const grabbed = { cause: meta.split(' · ')[2] ?? '', note: (document.querySelector('.hallthreat .threat__plans + p')?.textContent ?? '').trim().replace('No plan: whoever is home on the day holds the hall.', 'No plan: whoever is home holds it.'), threat: grab('.hallthreat'), posts: postsH ? postsH.outerHTML + grab('.postlist') : '', plan: grab('.hallpage__plan') + grab('.hallpage .bkey') + grab('.hallpage__start') + (document.querySelector('.hallpage__start + p')?.outerHTML ?? '') };
         // eslint-disable-next-line no-new-func
         const build = new Function(`return (${fn})`)();
         const html = await build(v, t, grabbed);
@@ -278,6 +311,9 @@ try {
       }, [variant, tab, build.toString()]);
       await p.waitForTimeout(400);
     }
+    await p.mouse.move(1, 1);
+    const wideEls = await p.evaluate(() => [...document.querySelectorAll('.hx *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).slice(0, 5).map((e) => `${e.className} ${Math.round(e.getBoundingClientRect().right)}`));
+    if (wideEls.length) problems.push(`${name}: wide ${wideEls.join(' | ')}`);
     const text = await p.evaluate(() => (document.querySelector('.hx') ?? document.querySelector('.hallpage'))?.innerText ?? '');
     if (/undefined|NaN|\[object/.test(text)) problems.push(`${name}: an unfilled slot`);
     if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) problems.push(`${name}: scrolls sideways`);
