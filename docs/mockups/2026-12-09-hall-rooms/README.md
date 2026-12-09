@@ -42,6 +42,33 @@ each bed, so the text still says it; the hair and Valve's hat on the pillows are
 
 `-inside` at 1440x900; `-phone-inside` at 390x844, scrolled to the picture.
 
+## H1-H3: the same three, higher fidelity (owner: "Can I see the three mockups higher fidelity")
+
+Redrawn in `roomhifi.mjs` as a kit of finished pieces, the way the room art would be made for real (drawn once per room type,
+baked to an image at build time like the district pictures, so detail costs nothing at play time):
+
+- **People who read as people.** From above, a face on the pillow (shut eyes, brows, a nose, a mouth) with the hair spread out behind,
+  an arm over the blanket; from the side, a head in profile, the body's shape under the blanket, its hem hanging over the mattress.
+  Valve sleeps with the straw hat over the face; Static is awake on the phone, its light on the face. Hair, skin and the hat are
+  hand-picked from the portraits for the mockup.
+- **Materials.** Planks each their own tone, ticking on the mattresses, blankets with stripes and folds, brushed steel, cork, plaster
+  come away to brick, concrete with grime, wet glass with the city behind it.
+- **Who lives here.** Lockers, bags, slippers, noodles, a thermos, a lucky cat, a washing line, a film poster, a calendar; on the Work
+  board the map with pins and red string, two screens, takeaway, an ashtray, a jacket on the chair, the shrine by the door with its
+  candles, and Joss's red lantern; the free room boarded up, crates, tins, a ladder, a bucket under a drip.
+- **Light.** Dark ambient, warm pendant lamps with cones and pools, pink and cyan neon through the windows, the shrine's red, the
+  screens' cyan, a cold bare bulb in the empty room, shadows under everything, ambient occlusion along the walls, then a grade,
+  grain and a vignette.
+
+| Shot | What |
+| --- | --- |
+| `H1-plan-art`, `H1-plan-inside`, `H1-plan-phone-inside` | A1 at the higher finish: straight down, the build grid's camera |
+| `H2-cutaway-art`, `H2-cutaway-inside`, `H2-cutaway-phone-inside` | A2: the back wall standing with its windows, inner walls cut low (the Work board's cork board on the cut wall), things with height |
+| `H3-section-art`, `H3-section-inside`, `H3-section-phone-inside` | A3: the block sliced open in the rain, two storeys, bunks two high, the roof with its tank, aerial and lantern string, the street |
+
+`-art` is the picture alone at twice its size; `-inside` in the hall page at 1440x900; `-phone-inside` at 390x844. Regenerate the
+pictures: `DSF=2 node docs/mockups/2026-12-09-hall-rooms/render-hifi.mjs`; the page shots: `ONLY=hifi node …/capture.mjs`.
+
 `-status`, `-grow` and `-inside` at 1440x900 (each fits one screen, the owner's desktop rule); `-phone-inside` at 390x844, full page.
 
 Open questions for a build: whether a new building comes empty and cheaper, or with its sleeping room (shown); what happens to an old

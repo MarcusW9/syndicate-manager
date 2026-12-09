@@ -61,6 +61,7 @@ followHome(state, 'oldTown', 'police', 1);
 
 import { buyPrice } from '../../../src/core/halls.js';
 import { planArt, cutawayArt, sectionArt } from './roomart.mjs';
+import { planHifi, cutawayHifi, sectionHifi } from './roomhifi.mjs';
 
 // ---- The rooms (mockup numbers). Sleeping rooms are new; the rest are the game's rooms (data/hallBuild.js PIECES) as they are.
 const money = (n) => `¥${n.toLocaleString('en-US')}`;
@@ -304,12 +305,13 @@ try {
   };
   const set = (sel, html, outer = false) => new Function(`const el = document.querySelector(${JSON.stringify(sel)}); el.${outer ? 'outerHTML' : 'innerHTML'} = ${JSON.stringify(html)};`);
   const desk = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 };
-  const ARTS = [['A1-plan', planArt(), 'drawn from above'], ['A2-cutaway', cutawayArt(), 'a cutaway'], ['A3-section', sectionArt(), 'a cross-section']];
+  const HIFI = [['H1-plan', planHifi(), 'drawn from above'], ['H2-cutaway', cutawayHifi(), 'a cutaway'], ['H3-section', sectionHifi(), 'a cross-section']];
+  const ARTS = process.env.ONLY === 'hifi' ? HIFI : [['A1-plan', planArt(), 'drawn from above'], ['A2-cutaway', cutawayArt(), 'a cutaway'], ['A3-section', sectionArt(), 'a cross-section'], ...HIFI];
   for (const [v, art, what] of ARTS) {
     await shot(desk, `${v}-inside`, ['[data-action="hall-building"]'], set('.hx-build', artInside(P, art, what)));
     await shot(phone, `${v}-phone-inside`, ['[data-action="hall-building"]'], set('.hx-build', artInside(P, art, what)), 'scene');
   }
-  if (process.env.ONLY !== 'art') {
+  if (!process.env.ONLY) {
   for (const [v, slots] of [['A-floor', false], ['B-slots', true]]) {
     await shot(desk, `${v}-status`, [], set('.hx-pair.hx-fill > section:first-child .hx-body', statusBuildings(P, slots)));
     await shot(desk, `${v}-grow`, [tab('grow')], new Function(`const m = document.querySelector('.hx-main'); m.querySelectorAll(':scope > :not(.hx-file)').forEach((n) => n.remove()); m.insertAdjacentHTML('beforeend', ${JSON.stringify(growTab(slots, price, state.halls[0].rent))});`));
