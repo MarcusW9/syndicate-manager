@@ -60,6 +60,7 @@ state.raidCallSeen = true;
 followHome(state, 'oldTown', 'police', 1);
 
 import { buyPrice } from '../../../src/core/halls.js';
+import { planArt, cutawayArt, sectionArt } from './roomart.mjs';
 
 // ---- The rooms (mockup numbers). Sleeping rooms are new; the rest are the game's rooms (data/hallBuild.js PIECES) as they are.
 const money = (n) => `¥${n.toLocaleString('en-US')}`;
@@ -156,6 +157,20 @@ const CSS = `
 .rm-quad { list-style: none; margin: 0; padding: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
 @media (min-width: 1100px) { .rm-quad { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .rm-quad .rm-place { min-height: 64px; }
+/* A1-A3: the Room drawn (roomart.mjs), name chips with the real portraits over each bed */
+.hx.is-fit .hx-build .hallpage__map { container-type: size; }
+.ra-wrap { display: grid; justify-items: center; gap: 8px; }
+.ra-scene { position: relative; width: 100%; border: 1px solid var(--dsp-hair); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.hx.is-fit .ra-scene { width: min(100cqw, calc((100cqh - 44px) * var(--ar))); }
+.ra-scene svg { display: block; width: 100%; height: auto; }
+.ra-tag { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 2px; background: rgba(9, 11, 15, 0.84); border: 1px solid #2f5551; font: 700 0.6rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: #e9eef2; white-space: nowrap; pointer-events: none; clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%); }
+.ra-tag > :first-child { width: 22px !important; height: 22px !important; }
+.ra-tag.is-free { border-style: dashed; color: #8fb3ae; padding: 4px 7px; }
+.ra-free { position: absolute; transform: translate(-50%, 0); padding: 3px 9px; background: rgba(9, 11, 15, 0.78); font: 600 0.66rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); white-space: nowrap; }
+@media (max-width: 699px) {
+  .ra-tag { font-size: 0.46rem; gap: 3px; padding: 1px 4px 1px 1px; } .ra-tag > :first-child { width: 14px !important; height: 14px !important; } .ra-tag.is-free { padding: 2px 4px; }
+  .ra-free { font-size: 0.52rem; }
+}
 @media (max-width: 699px) {
   .rm-floor { gap: 4px; padding: 6px; }
   .rm-floor .rm-block { padding: 6px; gap: 4px; }
@@ -234,6 +249,15 @@ function insideTab(P, slots) {
     <div class="hallpage__cols is-build"><div class="hallpage__map">${floor}</div>${side}</div>`;
 }
 
+function artInside(P, art, what) {
+  const tags = art.tags.map((t) => (t.free ? `<span class="ra-tag is-free" style="left:${t.x}%;top:${t.y}%">Free place</span>`
+    : `<span class="ra-tag" style="left:${t.x}%;top:${t.y}%">${P[t.i].sm}${P[t.i].handle}</span>`)).join('');
+  const scene = `<div class="ra-scene" style="--ar:${art.w / art.h}"><svg viewBox="0 0 ${art.w} ${art.h}" aria-hidden="true" focusable="false">${art.svg}</svg>${tags}<span class="ra-free" style="left:${art.free.x}%;top:${art.free.y}%">2×2 free · pick a room</span></div>`;
+  const side = `<div class="hallpage__side">${panel('Add here', 'the free 2×2', catalog(false, { fitsOnly: true }), `<b class="tx-amber">${money(CASH)}</b>`)}</div>`;
+  return `<div class="rm-head"><button class="cx-back">‹ The compound</button><h2>The Room</h2><p>The Old Town hall · sleeps 7 of 8 · 12 of 16 squares used · ${what}</p></div>
+    <div class="hallpage__cols is-build"><div class="hallpage__map"><div class="ra-wrap">${scene}<p class="rm-key"><span>Dorm 1 · Dorm 2 · Work board · 2×2 free</span><span>Tap a room to open it, the free floor to add one</span></p></div></div>${side}</div>`;
+}
+
 const root = new URL('../../../', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5198', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
 await new Promise((r) => setTimeout(r, 4000));
@@ -275,10 +299,17 @@ try {
     if (/undefined|NaN|\[object/.test(text)) problems.push(`${name}: an unfilled slot`);
     if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) problems.push(`${name}: the page scrolls sideways: ${await p.evaluate(() => [...document.querySelectorAll('.hx *')].filter((e) => !e.closest('svg') && e.getBoundingClientRect().right > window.innerWidth + 1).slice(0, 4).map((e) => `${e.tagName}<${e.closest('svg')?.parentElement?.className} ${e.closest('li,section')?.className} ${Math.round(e.getBoundingClientRect().right)}`).join(' | '))}`);
     if (vp.width >= 1100) { const over = await p.evaluate(() => document.documentElement.scrollHeight - window.innerHeight); if (over > 1) problems.push(`${name}: runs ${over}px past one screen`); }
-    await p.screenshot({ path: `${out}${name}.png`, fullPage: full }); await p.close();
+    if (full === 'scene') await p.evaluate(() => { document.querySelector('.ra-scene').scrollIntoView({ block: 'center' }); });
+    await p.screenshot({ path: `${out}${name}.png`, fullPage: full === true }); await p.close();
   };
   const set = (sel, html, outer = false) => new Function(`const el = document.querySelector(${JSON.stringify(sel)}); el.${outer ? 'outerHTML' : 'innerHTML'} = ${JSON.stringify(html)};`);
   const desk = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 };
+  const ARTS = [['A1-plan', planArt(), 'drawn from above'], ['A2-cutaway', cutawayArt(), 'a cutaway'], ['A3-section', sectionArt(), 'a cross-section']];
+  for (const [v, art, what] of ARTS) {
+    await shot(desk, `${v}-inside`, ['[data-action="hall-building"]'], set('.hx-build', artInside(P, art, what)));
+    await shot(phone, `${v}-phone-inside`, ['[data-action="hall-building"]'], set('.hx-build', artInside(P, art, what)), 'scene');
+  }
+  if (process.env.ONLY !== 'art') {
   for (const [v, slots] of [['A-floor', false], ['B-slots', true]]) {
     await shot(desk, `${v}-status`, [], set('.hx-pair.hx-fill > section:first-child .hx-body', statusBuildings(P, slots)));
     await shot(desk, `${v}-grow`, [tab('grow')], new Function(`const m = document.querySelector('.hx-main'); m.querySelectorAll(':scope > :not(.hx-file)').forEach((n) => n.remove()); m.insertAdjacentHTML('beforeend', ${JSON.stringify(growTab(slots, price, state.halls[0].rent))});`));
@@ -288,5 +319,6 @@ try {
   const crewSwap = new Function(`document.querySelector('.hx-pair.hx-fill > section:first-child').outerHTML = ${JSON.stringify(crewPanel(P))}; const t = document.querySelector('.hx-pair.hx-fill > section:last-child .jx-ph__t'); if (t) t.lastChild.textContent = '1 free place';`);
   await shot(desk, 'crew', [tab('crew')], crewSwap);
   await shot(phone, 'phone-crew', [tab('crew')], crewSwap, true);
+  }
 } finally { await b.close(); process.kill(-srv.pid); }
 console.log(problems.length ? problems.join('\n') : 'no problems found');

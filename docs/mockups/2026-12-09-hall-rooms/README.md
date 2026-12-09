@@ -27,6 +27,21 @@ Shared by A and B:
 | `A-floor-*` | **A, rooms on the floor**: rooms keep their sizes and are placed on the building's floor grid, as the build screen does now. Inside a building the floor is drawn as rooms: a sleeping room shows its cots with a face on each (faces only on a phone), a room its name and what it does, free floor dashed ("2×2 free, pick a room"); beside it, what fits the free floor. More choice (a Bunk hall packs more people but needs a 3×2), and the plan art can draw each room as it does the bunk room now |
 | `B-slots-*` | **B, room slots**: no grid inside; each building has a number of slots (the Room 4, the Flat 4, the Kitchen 2) and any room fills one. Inside a building, four equal tiles; Add here lists every room without a size. Simpler, the same on a phone and a computer, no shapes to fit; Bunks drops out (a slot for 2 would be a waste) |
 
+## A, drawn: three looks for the inside of a building (owner: "Can we see A with different varieties can we bring the art in line with the quality and polish of art in the rest of the game")
+
+The hall plan art today (`ui/hallart.js`, `ui/hallsprites.js`) is flat slabs with a light edge. These draw the Room (two Dorms, the Work
+board, a free 2×2) to the finish of the scene pictures (ART.md "Scenes": warm lamp light against cold neon through the windows,
+materials, soft shadows, a grade, grain, a vignette), in `roomart.mjs`. Who sleeps where is a name chip with the real portrait over
+each bed, so the text still says it; the hair and Valve's hat on the pillows are picked by hand from the portraits for the mockup.
+
+| Shot | What |
+| --- | --- |
+| `A1-plan-*` | **A1, straight down**, the camera the game has now, polished: plank floor, cots with a blanket over a sleeper and the head (or a straw hat) on the pillow, the free cot's blanket folded, lockers, bags and shoes, a fan, rugs; pink and cyan neon spilling in through the north windows, warm pools under the bulbs. The Work board is cork on the wall with notes and red string, a table with a map and a lit terminal. The free floor is dusty, a tarp and crates, the outline and a + to build. Fits the floor grid exactly, so placing rooms reads as now |
+| `A2-cutaway-*` | **A2, a cutaway** (three-quarter): the back wall stands with its windows onto the city (neon signs, lit windows), a poster and a clock; the inner walls are cut low so you see into every room; cots, lockers, the table and crates have height, lamps hang on cords. More life than A1, the same grid underneath; rooms at the back sit higher on the screen than the front |
+| `A3-section-*` | **A3, a cross-section** from the front: the building sliced open in the rain, each room a lit box. Bunk beds two high with sleepers under their blankets, a washing line, a poster; the work board's cork and red string over a desk and terminal; the empty room dark with a bare bulb, crates and plastic sheeting. Reads at a glance and has the most character, but the floor becomes storeys and widths (a room's size is its width), so placing rooms works differently from the plan, and on a phone the name chips cover the beds (put the faces under the picture there) |
+
+`-inside` at 1440x900; `-phone-inside` at 390x844, scrolled to the picture.
+
 `-status`, `-grow` and `-inside` at 1440x900 (each fits one screen, the owner's desktop rule); `-phone-inside` at 390x844, full page.
 
 Open questions for a build: whether a new building comes empty and cheaper, or with its sleeping room (shown); what happens to an old
@@ -34,4 +49,4 @@ save's beds (each building's share turned into the sleeping rooms that hold it: 
 the head and the readouts become "places". Rules change (core `bedsOf`, `bedsOnFloor`, the Bunk room), a save migration and the
 tests that count beds; the screens alone could ship first (the Crew grouping and the room tiles work on today's numbers).
 
-Regenerate: `node docs/mockups/2026-12-09-hall-rooms/capture.mjs`
+Regenerate: `node docs/mockups/2026-12-09-hall-rooms/capture.mjs` (only the drawn looks: `ONLY=art node …`)
