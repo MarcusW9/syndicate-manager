@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60 # npm test ran about 30 minutes (2026-12-06); about 9 on 4 cores since the slow-tests pass (2026-12-09)
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -25,7 +25,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm test
+      # The full suite already passed on the pull request (CI is meant to be a required check on main, 2026-12-09);
+      # this quick set (about 2 minutes) catches a bad merge of two pull requests that each passed on their own.
+      - name: Quick tests on the merged main
+        run: npm run test:fast
       - name: Install Chromium for Playwright (the bake; --with-deps brings a CJK font)
         run: npx playwright install --with-deps chromium
       - name: Bake the district pictures to images (scripts/bake-art.mjs)
