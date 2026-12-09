@@ -60,6 +60,9 @@ export const FIGHT_TEXT = {
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
   'stage.headshot': 'Headshot', // the sniper's strong hit (2026-12-09)
+  'stage.moving': 'Moving', // the sniper slips off a threatened perch
+  'stage.missed': 'Missed',
+  'stage.offPerch': 'Off the perch',
   'stage.patchStable': 'STABLE',
   'stage.patchHurt': 'STILL HURT',
   'stage.stabilised': 'STABILISED',
@@ -126,6 +129,11 @@ export const FIGHT_TEXT = {
   'turretOut': 'The turret puts {enemy} out of the fight.',
   'turretDry': 'The turret clicks dry.',
   'overwatchOut': '{who} takes a covering shot and puts {enemy} out of the fight.',
+  // The sniper's perch (2026-12-09, FIGHT.sniper; Claude's drafts).
+  'sniperMoves': '{who} slips off the perch before {enemy} can fire, and loses the shot this round.',
+  'perchMiss': '{enemy} fires at the perch and misses {who}.',
+  'perchHit': '{enemy} fires at the perch and hits {who}.',
+  'perchDown': '{enemy} fires at the perch: {who} is hit and drops out of sight, badly hurt.',
   'attackHit': '{who} gets a hit in on {enemy}.',
   // Placeholder wording (owner writes the final): a shot that only cracks a plate, no pip lost yet.
   'attackCrack': "{who} cracks {enemy}'s armour.",
@@ -199,6 +207,7 @@ export const FIGHT_TEXT = {
   // Threat wording (a shown threat)
   'threat.aim': '{enemy} aims at {who} ({chance}, {hp}).',
   'threat.flank': '{enemy} moves to flank {who}.',
+  'threat.perch': '{enemy} has spotted the perch and aims at {who} ({chance}, {hp}).',
   'threat.backup': '{enemy} prepares to call backup.',
   'threat.alarm': '{enemy} moves to raise the alarm.',
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
@@ -227,6 +236,10 @@ export const FIGHT_TEXT = {
   'view.lead.card.backup': 'call for backup',
   'view.lead.card.alarm': 'go for the alarm',
   'view.scope': "{who} has the scope on {enemy}.", // the sniper on the perch: next round's shot (2026-12-09)
+  'view.scopeSpotted': "{who} has the scope on {enemy}. The perch has been spotted: after this shot, guards may fire at it.",
+  'view.sniperMoves': '{who} will slip off the perch this round: no shot, and the shot at the perch is wasted.',
+  'view.sniperStays': '{who} stays on the perch and takes the shot (committed): they could be hit.',
+  'view.sniperDown': '{who} is off the perch, hurt, and out of this fight.',
   'view.deck.drone': '{who} on the deck goes for {enemy}: disable it, or take it over on a strong roll.',
   'view.deck.jam': "{who} on the deck will jam {enemy}'s call.",
   'view.deck.blind': '{who} on the deck will loop the cameras on {enemy}: their shot is harder.',

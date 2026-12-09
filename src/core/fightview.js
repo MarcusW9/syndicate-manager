@@ -61,9 +61,24 @@ function intentOf(b, r, a, o) {
 }
 
 /** A threat as the screen shows it, with the chance and its damage in HP after the target's soak (the line adds neither). */
+/** The sniper's line on the round screen (2026-12-09): whom the scope is on, or that they move off a threatened perch, stay on it, or are out. */
+function scopeLineOf(b, pv) {
+  const ow = b.overwatch;
+  if (!pv || !F.everyRound(ow)) return null;
+  const who = ow.handle;
+  if (ow.down) return lineText('view.sniperDown', { who });
+  if (F.sniperMoves(b)) return lineText('view.sniperMoves', { who });
+  const shot = pv.overwatch && !pv.overwatch.act ? lineText((ow.shots ?? 0) + 1 >= FIGHT.sniper.spotAfter && !F.perchSpotted(b) ? 'view.scopeSpotted' : 'view.scope', { who, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null;
+  return F.perchThreat(b) ? [shot, lineText('view.sniperStays', { who })].filter(Boolean).join(' ') : shot;
+}
+
 function threatOf(b, t, exp) {
   const e = enemyOf(b, t.enemy);
   const enemy = nameOfEnemy(b, t.enemy);
+  if (t.kind === 'perch') { // a shot at the sniper's perch (FIGHT.sniper): no armour up there, the drawn hit lands whole
+    const who = b.overwatch?.handle ?? '';
+    return { id: t.id, kind: 'perch', enemy: t.enemy, target: 'perch', chance: t.shown, hit: t.hit, text: lineText('threat.perch', { enemy, who, chance: chanceWord(t.shown), hp: hpWord(t.hit) }), e };
+  }
   if (t.kind === 'aim') {
     const x = exp.find((y) => y.id === t.id); // a shielded shot is taken by its shield: their cover, their chance
     const who = handleOf(b, x?.target ?? t.target);
@@ -149,7 +164,7 @@ export function roundView(b) {
     lead: leadView(b),
     // The cyberdeck on overwatch (slice 3): what it will try this round, from the same plan the round plays (fight.js deckPlan).
     // The sniper (2026-12-09): whom the scope is on for this round's shot, from the same target the round fires at (fight.js overwatchTarget).
-    scopeLine: pv?.overwatch && !pv.overwatch.act && F.everyRound(b.overwatch) ? lineText('view.scope', { who: b.overwatch.handle, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null,
+    scopeLine: scopeLineOf(b, pv),
     deckLine: pv?.overwatch?.act && b.overwatch ? lineText(`view.deck.${pv.overwatch.act}`, { who: b.overwatch.handle, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null,
   };
 }

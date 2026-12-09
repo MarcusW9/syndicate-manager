@@ -15,6 +15,7 @@ import { SITUATIONS } from '../src/data/situations.js';
 import { MISSIONS } from '../src/data/missions.js';
 import { makeRng } from '../src/core/rng.js';
 import { playMission, toCrisis, randomPolicy, carefulPolicy, arm, mayLoseSomeone } from './play.js';
+import { GEAR } from '../src/data/gear.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { importSave } = await import('../src/save/save.js');
@@ -199,9 +200,9 @@ test('saves happen, use up the kit, and the overwatch person is on the job: away
     const s = M.startMission(g, g.jobs[0].id, [g.crew[0].id], 'loud', { overwatch: { id: ow.id, kit: seed % 2 ? 'rifle' : 'drone' } });
     const { state } = playMission(s, carefulPolicy);
     const am = state.activeMission;
-    // Saves, and shots in a fight (slice 6), each use one.
+    // Saves, and shots in a fight (slice 6), each use one; the sniper's shots in a fight use none (2026-12-09, GEAR.rifle.overwatch.everyRound).
     const used = am.events.filter((e) => e.kind === 'save' && e.via === 'overwatch').length
-      + am.events.filter((e) => e.kind === 'battle').flatMap((e) => e.lines ?? []).filter((l) => l.kind === 'overwatch').length;
+      + am.events.filter((e) => e.kind === 'battle').flatMap((e) => e.lines ?? []).filter((l) => l.kind === 'overwatch' && !GEAR[l.kit]?.overwatch?.everyRound).length;
     assert.equal(am.overwatch.left, OVERWATCH_KIT[am.overwatch.kit].uses - used);
     saves += used;
     const op = state.crew.find((o) => o.id === ow.id);

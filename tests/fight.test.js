@@ -587,6 +587,66 @@ test('the sniper (2026-12-09): the rifle on overwatch fires every round, spends 
   assert.equal(heat, 1, 'heat once a fight');
 });
 
+test('the perch (2026-12-09): spotted after two shots, a guard may turn their shot on it, shown before it plays', () => {
+  const b = fixture('holdExtract', [ids.jax, ids.cherry]);
+  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp: 40, max: 40 };
+  b.enemies = [foe(1, 'enforcer'), foe(2, 'hired')];
+  assert.equal(F.perchSpotted(b), false);
+  F.telegraph(b, always(0)); assert.ok(!b.threats.some((t) => t.kind === 'perch'), 'not spotted yet: no shot at the perch');
+  b.overwatch.shots = FIGHT.sniper.spotAfter;
+  assert.equal(F.perchSpotted(b), true);
+  b.enemies.forEach((e) => { e.deck = ['aim']; });
+  F.telegraph(b, always(0));
+  const t = b.threats.find((x) => x.kind === 'perch');
+  assert.ok(t, 'a shot at the perch');
+  assert.equal(t.shown, FIGHT.sniper.aim);
+  assert.equal(b.threats.filter((x) => x.kind === 'perch').length, 1, 'one a round');
+  b.drawn = true;
+  assert.match(roundView(b).enemies.flatMap((e) => e.threats).find((x) => x.kind === 'perch').text, /spotted the perch and aims at Hawk/);
+});
+
+const perchFight = (risk, hp = 40) => {
+  const b = fixture('holdExtract', [ids.jax, ids.cherry], { risk });
+  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp, max: 40, shots: 2, loud: true };
+  b.enemies = [foe(1, 'enforcer'), foe(2, 'hired')].map((e) => ({ ...e, hp: 999, max: 999 }));
+  draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }]);
+  b.threats[0].kind = 'perch'; b.threats[0].target = null; b.threats[0].shown = FIGHT.sniper.aim; b.threats[0].hit = 15;
+  for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
+  return b;
+};
+
+test('the perch: cautious moves off at once (no shot, the threat wasted, hidden again); steady stays until hurt; committed stays', () => {
+  const c = perchFight('cautious');
+  assert.equal(F.sniperMoves(c), true);
+  assert.equal(F.previewRound(c).overwatch, null, 'the preview shows no shot');
+  assert.match(roundView(c).scopeLine, /slip off the perch/);
+  const rc = F.playRound(c, always(0));
+  assert.ok(rc.lines.some((l) => l.key === 'sniperMoves'));
+  assert.ok(!rc.lines.some((l) => l.kind === 'overwatch' && l.key !== 'sniperMoves'), 'no shot that round');
+  assert.ok(!rc.lines.some((l) => l.key?.startsWith('perch')), 'the shot at the perch is wasted');
+  assert.equal(c.overwatch.hp, 40); assert.equal(c.overwatch.shots, 0, 'hidden again');
+
+  const s = perchFight('steady');
+  assert.equal(F.sniperMoves(s), false, 'steady and unhurt: stays');
+  const rs = F.playRound(s, always(0));
+  assert.ok(rs.lines.some((l) => l.kind === 'overwatch' && /^overwatch/.test(l.key)), 'takes the shot');
+  assert.ok(rs.lines.some((l) => l.key === 'perchHit'));
+  assert.equal(s.overwatch.hp, 25);
+  assert.equal(F.sniperMoves(perchFight('steady', 25)), true, 'steady and hurt: moves');
+  assert.equal(F.sniperMoves(perchFight('committed', 5)), false, 'committed: stays, even hurt');
+});
+
+test('the perch: at 0 HP the sniper is knocked off, never killed, and fires no more', () => {
+  const b = perchFight('committed', 10);
+  const r = F.playRound(b, always(0));
+  assert.ok(r.lines.some((l) => l.key === 'perchDown'));
+  assert.equal(b.overwatch.down, true);
+  assert.ok(!b.overwatch.dead);
+  draw(b, [{ enemy: 2, kind: 'aim', target: 'jax' }]);
+  assert.match(roundView(b).scopeLine ?? '', /off the perch/);
+  assert.equal(F.previewRound(b).overwatch, null, 'no more shots');
+});
+
 // --- jam, radio, clocks -------------------------------------------------------------------------------------------
 
 test('a jam answers every radio call this round and takes out a drone; a failed jam answers nothing', () => {

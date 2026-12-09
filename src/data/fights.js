@@ -8,6 +8,12 @@
 // data once slice 3's sim runs on the real code.
 
 export const FIGHT = {
+  // The sniper's perch (2026-12-09, drafts/PROPOSAL-weapon-types.md 3; owner: "the perch getting shot and relocate"). After spotAfter shots in a
+  // fight the perch is spotted: each round the first enemy aiming at a runner turns the shot on the perch instead, at `turn` (a seeded roll,
+  // shown before it plays like any threat). The perch is high and in cover: a shot at it lands at `aim`, for the enemy's drawn hit. The sniper
+  // moves off a threatened perch (no shot that round, the threat wasted, unspotted again): always on cautious, once hurt on steady, never on
+  // their own on committed. At 0 HP they are knocked off the perch (out of the fight, a serious wound), never killed.
+  sniper: { spotAfter: 2, turn: 0.5, aim: 0.4 },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,
   // HP (2026-11-18, the move from pips: one old pip is hpUnit HP, and every amount below is in HP). hpUnit is also the size of a
@@ -151,6 +157,7 @@ export const THREATS = {
   backup: { target: null, radio: true, answers: ['jam', 'attack'], needs: 'enemyReinforce' },
   alarm: { target: null, radio: true, answers: ['jam', 'attack'] },
   flank: { target: 'runner', answers: ['attack'] },
+  perch: { target: null, answers: ['relocate'] }, // the sniper's perch (FIGHT.sniper): never drawn from a deck, turned from an aim in telegraph
 };
 
 // Escalation clocks. alarm (holdHack): counts down 1 a round (and 1 more per alarm threat that gets

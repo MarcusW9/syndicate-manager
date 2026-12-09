@@ -124,6 +124,9 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   const wheels = driver(state, am);
   const sb = type === 'holdExtract' ? standbyReady(state, am) : null; // standby rides with the van
   const ow = overwatchOf(overwatchOp(state, am), am.overwatch, zone);
+  if (ow && Fight.everyRound(ow)) { // the sniper's HP on the perch (FIGHT.sniper), as a runner's: their max, less a light wound
+    const op = overwatchOp(state, am); ow.max = Fight.maxHp(op); ow.hp = Math.max(1, ow.max - (op.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0));
+  }
   const rng = nextRng(state);
   const b = Fight.buildFight({
     type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
@@ -278,6 +281,17 @@ function fightInjuries(state, am, b) {
     if (injury === 'serious') out(op.id);
   }
   for (const r of b.runners.filter((x) => x.withdrawn && !x.dead)) out(r.id);
+  // The sniper on the perch (FIGHT.sniper): knocked off, a serious wound and off the job; hurt, the wound their HP left says (as a runner's).
+  const ow = b.overwatch; const sop = ow && ow.max != null && ow.hp < ow.max ? opById(state, ow.id) : null;
+  if (sop) {
+    const sev = ow.down ? 'serious' : Fight.injuryFromHp(ow);
+    if (sev !== 'none') {
+      const injury = worsenInjury(sop.condition.injury, sev) === 'critical' ? 'serious' : worsenInjury(sop.condition.injury, sev);
+      setInjury(sop, injury); noteInjury(state, sop, injury);
+      hurt.push({ id: sop.id, handle: sop.handle, severity: injury, ...(ow.down ? { down: true } : {}) });
+      if (injury === 'serious' && am.overwatch?.id === sop.id) am.overwatch.off = true; // off the perch for the rest of the job (run.js overwatchOp)
+    }
+  }
   return hurt;
 }
 const hurtLine = (hurt, skipMissing = false) => hurt.filter((h) => !(skipMissing && h.severity === 'missing')).map((h) => `${h.handle} ${h.severity === 'dead' ? 'died' : h.severity === 'missing' ? 'was left behind' : h.down ? 'went down' : h.severity === 'serious' ? 'is badly hurt' : 'is hurt'}`).join(', ');

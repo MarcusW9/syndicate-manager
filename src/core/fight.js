@@ -500,6 +500,11 @@ export function telegraph(b, rng) {
     if (kind === 'aim') { t.shown = aimChance(b, runner(b, target)); t.hit = ENEMY_HIT[e.kind] + spread(rng, ENEMY_HIT[e.kind]); }
     b.threats.push(t);
   }
+  // The perch spotted (FIGHT.sniper): the first aim may turn on the sniper. Only a spotted perch draws this roll, so a fight without one draws as before.
+  if (perchSpotted(b)) {
+    const t = b.threats.find((x) => x.kind === 'aim');
+    if (t && rng() < FIGHT.sniper.turn) { t.kind = 'perch'; t.target = null; t.shown = FIGHT.sniper.aim; }
+  }
   return b.threats;
 }
 
@@ -775,8 +780,21 @@ function deckPlan(b, actions, res) {
 /** The sniper (owner, 2026-12-09; drafts/PROPOSAL-weapon-types.md 3): a rifle on overwatch whose kit fires every round spends no uses in a fight
  * (its uses are left for the crises' saves) and makes heat once a fight, on its first shot. The drone and the deck keep their uses. */
 export const everyRound = (ow) => !!ow && !!GEAR[ow.kit]?.overwatch?.everyRound;
+/** The sniper's perch is spotted: a sniper still up who has fired FIGHT.sniper.spotAfter times since they last moved. */
+export const perchSpotted = (b) => everyRound(b.overwatch) && !b.overwatch.down && (b.overwatch.shots ?? 0) >= FIGHT.sniper.spotAfter;
+/** The live shot at the perch this round, if any. */
+export const perchThreat = (b) => b.threats.find((t) => t.kind === 'perch' && !t.cancelled) ?? null;
+/** Whether the sniper moves off the perch this round instead of shooting (FIGHT.sniper): only when it is threatened; always on cautious,
+ * once hurt on steady, never on their own on committed. Pure: the preview and the round read the same answer. */
+export function sniperMoves(b) {
+  const ow = b.overwatch;
+  if (!everyRound(ow) || ow.down || !perchThreat(b)) return false;
+  if (b.risk.level === 'cautious') return true;
+  if (b.risk.level === 'steady') return (ow.hp ?? 1) < (ow.max ?? 1);
+  return false;
+}
 /** Whether overwatch may fire this round (a use left, or a sniper; at the van, only overwatchUsesAtVan shots). */
-const overwatchReady = (b) => b.overwatch && (everyRound(b.overwatch) || b.overwatch.left > 0) && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
+const overwatchReady = (b) => b.overwatch && !b.overwatch.down && !sniperMoves(b) && (everyRound(b.overwatch) || b.overwatch.left > 0) && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
 
 // --- infection (slice 3-ii-a) ----------------------------------------------------------------------
 
@@ -1173,8 +1191,15 @@ export function playRound(b, rng) {
       else { const t = b.threats.find((q) => q.id === plan.threat); if (t) t.blind = FIGHT.deck.blind; say('overwatch', 'deckBlind', { who: ow.handle, enemy: E(e.n) }, { ...owx, enemy: e.n, success: true, roll: rollOf(x) }); }
     }
   }
+  // The sniper moves off a threatened perch (FIGHT.sniper): no shot this round, the shot at the perch is wasted, and the perch is hidden again.
+  const moved = sniperMoves(b);
+  if (moved) {
+    const ow = b.overwatch; const t = perchThreat(b);
+    t.cancelled = true; ow.shots = 0;
+    say('overwatch', 'sniperMoves', { who: ow.handle, enemy: E(t.enemy) }, { actor: ow.id, enemy: t.enemy, kit: ow.kit, sniper: true, moved: true });
+  }
   // Overwatch: one attack a round (at the van, overwatchUsesAtVan), before the crew.
-  if (overwatchReady(b) && b.overwatch.kit !== 'deck') {
+  if (!moved && overwatchReady(b) && b.overwatch.kit !== 'deck') {
     const e = overwatchTarget(b, actions, res);
     if (e) {
       const ow = b.overwatch;
@@ -1182,6 +1207,7 @@ export function playRound(b, rng) {
       if (!sniper) ow.left -= 1; if (boardingStage(b)) ow.vanShots += 1;
       const owx = sniper ? { owLeft: null, owUses: null, sniper: true } : { owLeft: ow.left, owUses: GEAR[ow.kit]?.overwatch?.uses ?? null }; // for the stage's perch pips (picture only; a sniper has none)
       if (!sniper || !ow.loud) b.heat += ow.heat ?? 0; // a sniper's heat comes once a fight, on the first shot
+      if (sniper) ow.shots = (ow.shots ?? 0) + 1; // toward the perch being spotted (FIGHT.sniper.spotAfter)
       ow.loud = true; result.neural += ow.neural ?? 0; b.quiet = false; // a gun from overwatch (rifle or drone): not a ghost fight
       const x = roll(ow.value, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.overwatchStep + FIGHT.cover[e.cover], strongMargin());
       if (!x.ok) say('overwatch', 'overwatchMiss', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: false, damage: 0, roll: rollOf(x) });
@@ -1391,6 +1417,16 @@ export function playRound(b, rng) {
         if (v.leaving && v.ordered) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
         else { v.down = true; v.downRound = b.round; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); }
       } else say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp });
+    } else if (t.kind === 'perch') {
+      // A shot at the sniper's perch (FIGHT.sniper): at the shown chance, for the drawn hit. At 0 HP they are knocked off the perch, never killed.
+      const ow = b.overwatch;
+      if (!ow || ow.down) continue;
+      const slots = { enemy: E(e.n), who: ow.handle };
+      const named = { actor: null, enemy: e.n, targetId: 'perch', perch: true, chance: t.shown };
+      if (rng() >= t.shown) { say('shot', 'perchMiss', slots, { ...named, success: false, damage: 0 }); continue; }
+      const dmg = Math.min(ow.hp, t.hit); ow.hp -= dmg;
+      if (ow.hp <= 0) { ow.down = true; say('shot', 'perchDown', slots, { ...named, success: true, damage: dmg, down: true }); }
+      else say('shot', 'perchHit', slots, { ...named, success: true, damage: dmg, left: ow.hp, max: ow.max });
     } else if (t.kind === 'flank') {
       const v = runner(b, t.target);
       if (v && present(v)) { v.cover = 'open'; say('shot', 'flanked', { enemy: E(e.n), who: v.handle }, { target: v.id, enemy: e.n }); }

@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600 };
+const MS = { arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 700, perchShot: 520 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -181,6 +181,18 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // resting look is the status itself (STATUS_LOOK pinned and shorted), put on here and kept by the next snapshot.
       push({ do: 'pin', to: enemyId(l.guard), short: l.payload === 'surgeArrow', dur: ms(MS.pin) });
       adv(MS.pin);
+    } else if (rule === 'overwatch' && l.key === 'sniperMoves') {
+      // The sniper slips off a threatened perch (2026-12-09, FIGHT.sniper; the Ability Lab's scope card): dust, a short slide along the ledge, MOVING.
+      push({ do: 'camera', focus: ['perch', enemyId(l.guard)] });
+      push({ do: 'perchMove', dur: ms(MS.perchMove) });
+      adv(MS.perchMove + MS.gap);
+      push({ do: 'camera', focus: null });
+    } else if (rule === 'shot' && l.guard != null && /^perch(Miss|Hit|Down)$/.test(l.key ?? '')) {
+      // A guard's shot at the perch: a red tracer up to it, then a spark (a miss), a hit, or the sniper knocked off.
+      push({ do: 'camera', focus: ['perch', enemyId(l.guard)] });
+      push({ do: 'perchShot', from: enemyId(l.guard), hit: l.key !== 'perchMiss', down: l.key === 'perchDown', amount: l.hpDamage ?? 0, dur: ms(MS.perchShot) });
+      adv(MS.perchShot + MS.gap);
+      push({ do: 'camera', focus: null });
     } else if (rule === 'overwatch' && l.guard != null && l.kit === 'deck') {
       // The cyberdeck in the chair (slice 3): no shot, the jam's broken signal from the perch to the enemy it works on (jam, blind, a drone).
       const to = enemyId(l.guard);
@@ -389,6 +401,9 @@ export function forceEffect(cue, kind) {
     const g = guard(a); const max = Math.max(3, g?.max ?? 3);
     if (g) { g.max = max; g.hp = max - 1; }
     c.lines = [L({ kind: 'overwatch', rule: 'overwatch', key: 'overwatchHit', actor: crew[0], guard: a, success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, kit: kind === 'drone' ? 'drone' : 'rifle', ...(kind === 'drone' ? { owLeft: 2, owUses: 3 } : { sniper: true, strong: true }) })]; // the rifle as the sniper (2026-12-09): the scope and a headshot
+  } else if (kind === 'perch') {
+    // The perch under fire (2026-12-09): a guard's shot hits the sniper, then next the sniper slips away (two lines, one round, for the picture).
+    c.lines = [L({ kind: 'shot', rule: 'shot', key: 'perchHit', guard: a, targetId: 'perch', success: true, damage: 2, hpDamage: 15 }), L({ kind: 'overwatch', rule: 'overwatch', key: 'sniperMoves', actor: crew[0], guard: a, kit: 'rifle', sniper: true })];
   } else if (kind === 'shield') {
     units[crew[1]].act = { kind: 'shield', target: crew[0] };
     c.lines = [L({ kind: 'guard', rule: 'shot', key: 'shotMiss', guard: a, targetId: crew[1], damage: 0, shieldedBy: crew[1] })];
@@ -1017,6 +1032,28 @@ export function createStage(svg, deps) {
     setTimeout(() => { gone(node('line', { class: 'fs-tracer is-burst', x1: a[0], y1: a[1], x2: end[0], y2: end[1] }), 220); gone(node('circle', { class: 'fs-crack', cx: end[0], cy: end[1], r: 4 }), 700); if (s.strong && s.hit) float([end[0], end[1] - 14], word('stage.headshot'), 'is-headshot'); }, s.hitAt - 40);
     if (head) setTimeout(() => cinema(false), s.dur);
   }
+  // The perch under fire (2026-12-09, FIGHT.sniper). The perch is off the map's top edge: its tower, a red tracer up from the guard, then a spark
+  // (MISSED), a red ring and the HP lost, or the sniper knocked off it (the tower tips and goes dark).
+  // The perch is a point of the site's plan (data/sites.js points.perch); the camera turns to it for these beats.
+  const perchAt = () => pos('perch');
+  function perchTower(a, ms) { const m = gone(node('g', { class: 'fs-perch', transform: `translate(${a[0]} ${a[1]})` }), ms); m.append(node('path', { d: 'M-7 5 L0 -5 L7 5Z', class: 'fs-perch__tower' })); return m; }
+  function perchShot(a, p, s) {
+    const m = perchTower(p, s.dur + 900);
+    gone(node('line', { class: 'fs-tracer fs-tracer--perch', x1: a[0], y1: a[1], x2: p[0], y2: p[1] }), 220);
+    setTimeout(() => {
+      if (!s.hit) { flash(p, 'fs-spark'); float(p, word('stage.missed'), 'is-absorbed'); return; }
+      gone(node('circle', { class: 'fs-crack fs-crack--perch', cx: p[0], cy: p[1], r: 4 }), 700);
+      float(p, s.down ? word('stage.offPerch') : `−${s.amount}`, s.down ? 'is-hit' : 'is-num is-hit');
+      if (s.down) m.classList.add('is-down');
+    }, Math.min(160, s.dur * 0.4));
+  }
+  function perchMove(a, s) {
+    const to = [a[0] + (a[0] > 180 ? -40 : 40), a[1]]; const m = perchTower(a, s.dur + 300);
+    for (let k = 0; k < 4; k++) gone(node('circle', { class: 'fs-dust', cx: a[0] + (k - 1.5) * 4, cy: a[1] + 4, r: 2 }), 600);
+    gone(node('line', { class: 'fs-perch__path', x1: a[0], y1: a[1] + 8, x2: to[0], y2: to[1] + 8 }), s.dur + 300);
+    const t0 = performance.now(); const step = (now) => { if (!m.isConnected) return; const t = Math.min(1, (now - t0) / s.dur); const q = lerp2(a, to, 1 - Math.pow(1 - t, 3)); m.setAttribute('transform', `translate(${q[0]} ${q[1]})`); if (t < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); float(a, word('stage.moving'), 'is-perch');
+  }
   const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
   // The van's clock ring (owner, 2026-11-20: "a bit more cyberpunk"): a segmented HUD ring round the van point, one segment a round until it leaves,
   // targeting brackets, a slow scan ring, a glitching label (T-3) and a square pip for each runner aboard. A hold adds segments; a van that goes with
@@ -1330,6 +1367,8 @@ export function createStage(svg, deps) {
         break;
       }
       case 'tag': { const t = pos(s.to); if (t) tag(t, s.big, s.small, s.tone); break; }
+      case 'perchMove': { const a = perchAt(); if (a && !deps.reduced() && s.dur > 0) perchMove(a, s); else if (a) float(a, word('stage.moving'), 'is-perch'); break; }
+      case 'perchShot': { const a = pos(s.from), p = perchAt(); if (a && p) perchShot(a, p, s); break; }
       case 'fall': { const b = pos(s.id); if (s.id.startsWith('e:')) knockout(b); setStance(s.id, s.dead ? 'dead' : 'down'); if (drawn[s.id]) drawn[s.id] = { ...drawn[s.id], stance: s.dead ? 'dead' : 'down' }; if (b) body(b, s.id); break; }
       case 'leave': { const g = host(s.id); const from = pos(s.id); if (s.id.startsWith('e:') && from && !deps.reduced() && s.dur > 0) for (let k = 0; k < 5; k++) setTimeout(() => gone(node('circle', { class: 'fs-dust', cx: from[0] + (s.at[0] - from[0]) * (k / 5), cy: from[1] + (s.at[1] - from[1]) * (k / 5) + 5, r: 2.2 }), 500), (s.dur * k) / 6); // the fled kick up dust on the run
         put(g, s.at, s.dur); setTimeout(() => setStance(s.id, s.stance, true), s.dur); if (!s.id.startsWith('e:')) deps.pin(s.id, null); drawn[s.id] = { at: s.at, stance: s.stance }; break; }
