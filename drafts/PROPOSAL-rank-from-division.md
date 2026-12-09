@@ -1,6 +1,6 @@
-# Proposal: a tong's standing is its division (the rank retires)
+# Proposal: a tong's rank is its division
 
-Written 2026-12-09 (owner: "The Tong's ranks maybe should be redundant and inherit from the division now"). **Nothing here is decided;** questions at the end.
+Written 2026-12-09 (owner: "The Tong's ranks maybe should be redundant and inherit from the division now"). **Partly answered 2026-12-09** (section 5): the rank is the division, counted by standing instead of halls; offers for our runners from the start. Questions 3 and 4 open.
 
 ## 1. Why
 
@@ -11,7 +11,7 @@ A tong has two names for where it stands, and they disagree:
 
 The names are nearly the same and mean different things: a two-hall tong in the Districts reads "Street tong" beside "the Districts". The division is the one that says where a tong stands, and it is the one the player works for.
 
-The owner's answer of 2026-12-05 ("halls and divisions kept separate") still holds: **halls stay halls** (beds, building, a point each on the Book). Only the rank as a name and a gate goes.
+The owner's answer of 2026-12-05 ("halls and divisions kept separate") still holds: **halls stay halls** (beds, building, a point each on the Book). Nothing is retired (owner, 2026-12-09: "the rank names seem to be the same as the division... it's just calculated differently"): **the rank is the division**, counted by standing instead of halls. The ladder becomes the pyramid's six rungs (the Stairwells and the Great Houses join; City goes).
 
 ## 2. What changes
 
@@ -20,8 +20,8 @@ The owner's answer of 2026-12-05 ("halls and divisions kept separate") still hol
 | Tong screen badge "Street tong"; "Another hall would make us a District tong" | The division: "Stairwells tong, 4th of 16" (taps to the table); the halls line says halls and beds only |
 | A rival's page "Tong // Street"; City › Tongs groups by tier | Its division (the page already shows its place, `tongPlace`) |
 | The Word: "your_tier" (our rank went up) | Already said by the season review and the Word's table lines; `your_tier` retires |
-| **Poach offers for our runners start at Street rank** (`MOBILITY.minRank`, two halls) | From a division (question 2) |
-| **Joss's slate-day leads start at Street rank** (`BOOK.leadsMinRank`) | The same division as poach offers |
+| **Offers from other houses for our runners start at Street rank** (`MOBILITY.minRank`, two halls; owner 2026-11-09) | **From the start** (owner, 2026-12-09: "turn it on from anytime and after playtest we can tune if needed") |
+| **Joss's slate-day leads start at Street rank** (`BOOK.leadsMinRank`) | From the start too (the same gate; tuned after the playtest) |
 | **Persuasion:** our tier (0-4) is part of the score | Already counts the division (+7.5 a division, step 3); the tier part goes, retuned so a game's numbers stay where they are (question 3) |
 | **Rival names don't climb past their old house's rung in a season** (`houses.js tierIndexOf`, `topTierFor`, by the house's halls) | By the house's **division** (the pyramid already draws names by division) |
 | **An old save's first division** came from its rank (`pyramid.js startDivisionFor`) | Unchanged in effect: a save that already has its division keeps it; only a save still without the pyramid uses its halls (kept as a hall count) |
@@ -30,15 +30,15 @@ The owner's answer of 2026-12-05 ("halls and divisions kept separate") still hol
 
 ## 3. Canon and words
 
-`WORLD.md` names the five ranks ("how far a tong's name carries"). Retiring them is a canon change: it goes through the `add-lore` skill, which keeps every copy in step. The explainer Joss gives on tapping the badge (`TONG_EXPLAINER`) is rewritten for the division (Claude's draft, for the owner to mark).
+`WORLD.md` names the five ranks ("how far a tong's name carries"). Making them the six divisions is a canon change: it goes through the `add-lore` skill, which keeps every copy in step. The explainer Joss gives on tapping the badge (`TONG_EXPLAINER`) is rewritten for the division (Claude's draft, for the owner to mark).
 
 ## 4. Slices
 
-One slice: the gates moved and measured (the money sim and the rivals sims: poach offers and leads arrive about when they did), the screens, the save bump, `add-lore`, screenshots and a landscape check of the Tong screen and a rival's page.
+One slice: the gates opened (offers and leads from the start; the playtest tunes them), the screens, the save bump, `add-lore`, screenshots and a landscape check of the Tong screen and a rival's page.
 
-## 5. Questions for the owner
+## 5. The owner's answers and open questions
 
-1. **Retire the rank entirely** (proposed), or keep the five words as flavour for hall count ("a three-hall house") with no gate?
-2. **Poach offers and slate-day leads:** from which division? Proposed: whichever the sim shows a busy crew reaches at about the time it has two halls today (likely the Stairwells or the Street).
-3. **Persuasion:** drop the tier part and let the division's +7.5 carry it (proposed, retuned so a signing costs what it does now at the same point in a game), or keep a part for halls (more room to put people)?
-4. **The top bar** shows neither today. Add the division there (a tap opens the table), or leave it on the Tong screen and City › Tongs?
+1. **The rank names:** answered 2026-12-09: the rank is the division, counted by standing; nothing is retired.
+2. **Offers for our runners and slate-day leads:** answered 2026-12-09: from the start; tune after the playtest if needed.
+3. **Persuasion** (open): today climbing counts twice, the rank's 7.5 a rung (from halls) and the division's 7.5 a division. Proposed: the division alone carries it (the rank part goes), with halls still counting through the free bed (16 in their district, 6 elsewhere). Or keep a part for halls.
+4. **The top bar** (open): it shows neither today (day, cash, bills). Add the division there ("Street · 5th", a tap opens the table), or leave it on the Tong screen and City › Tongs? Mockups to compare on request.
