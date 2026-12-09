@@ -144,3 +144,24 @@ to judge, nothing in the rules yet: Capsules sleep 4 and shed 2 more fatigue a n
 
 The owner on seeing the tiers: "Great", "Looks good". Regenerate: `ONLY=build node …/capture.mjs` (`build.mjs`).
 
+## C: the compound redrawn (owner: "Can we also redesign the compound view too to bring it in line")
+
+The hall page's Build tab with the compound drawn at the rooms art's finish (`compoundart.mjs compoundHifi`) in place of the flat
+plan: the room's tar roof with its tanks, air conditioners, pots and a skylight lit warm; the flat's corrugated roof with solar
+panels and a pigeon loft; the back kitchen's tiles; the lane's wet cobbles, steam and lanterns on a cable; the forecourt's slabs,
+puddles and the red sign's light; brick walls with glass along the top and the yellow gate; the street with its trike and cart;
+the alley behind. It is drawn on the game's own geometry (`data/sites.js compound()`, 360 × 330, four times larger), so the game's
+overlay sits on it unchanged: the buildings to tap, the part to Expand, the doors, the labels, the way in, the posts. What isn't
+ours yet is in shadow and hatched. Defences have pieces drawn from above (sandbags, a steel plate, the turret with its arc).
+
+| Shot | What |
+| --- | --- |
+| `C-compound` | Build tab, Old Town at level 1: the room ours, the flat next (Expand ¥20,000), the yard and back kitchen later; the police's way in |
+| `C-compound-phone` | The same on a phone |
+| `C-compound-raid` | A raid on it: Valve and Static at the gate posts, Gale on the roof, Brass at the window, the police in the street, the gate lamps red |
+| `C-compound-art`, `C-compound-grown-art` | The art alone; grown: every part ours, sandbags, a steel plate and the turret by the gate (as art, the save is level 1) |
+
+The owner's picks the same day: **a building opens in the side view** (building mode, no crew drawn); outside it, **the compound
+from above** is the hall's map; **dorms upgrade** Bunks → Capsules → Pods, with quicker healing as well as rest. Regenerate:
+`ONLY=compound node …/capture.mjs` and `node …/render-compound.mjs` (`compound.mjs`, `compoundart.mjs`).
+

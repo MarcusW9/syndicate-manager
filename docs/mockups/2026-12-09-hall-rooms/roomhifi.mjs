@@ -1143,3 +1143,6 @@ export function dormTiers(id = 'rt') {
   s += finish(id, W, H);
   return { w: W, h: H, svg: s, rects: rects.map(([x, y, w, h]) => ({ x: x / W * 100, y: y / H * 100, w: w / W * 100, h: h / H * 100 })) };
 }
+
+/** The drawing kit, for the compound art (compoundart.mjs). */
+export const KIT = { n, R, P, C, E, T, seeded, defs, finish, U, windowGrid };
