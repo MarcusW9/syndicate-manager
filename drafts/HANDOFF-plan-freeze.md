@@ -1,5 +1,7 @@
 # Handoff: the plan screen freezes while Joss reads (found 2026-12-09)
 
+**Built the same day** (owner: "unacceptable for a 1 second delay on starting missions"; the waiting text "Joss is calculating…"; Go locked while he reads, "can u not go without"; build it now). Options B, A and D below, plus two found while measuring: the worker finishes the plan's own reads of Joss's picks and sends back the fight odds it played (the page was replaying them, 0.1-0.2 s a plan), and "what to try" (`planTries`, 0.3 s on a desktop for a loud plan) runs in the worker too. At a 4x CPU slowdown with 15 runners: a job tapped before its read was in froze 1.3-1.9 s, now the plan draws in about 65 ms and Go unlocks about 1 s later; with the board warm, opening 0.6-0.7 s to 0.33 s, switching to Loud 0.8-1.3 s to 0.15-0.2 s, "Joss's picks" up to 1.2 s to under 0.16 s. Decision log row and changelog of 2026-12-09; CODEMAP's lines for `ui/boardwork.js` and `ui/plan.js`; `tests/boardwork.test.js`. What follows is the plan as it was discussed.
+
 For the next session (any agent). Read `CLAUDE.md` first and follow it exactly (commit author, no attribution lines, the design log, changelog, CODEMAP, screenshots, `npm run test:fast` before a push and the full `npm test` here, since this touches the planning read). **This is a discussion and a plan, not an approved design: talk the options through with the owner before building.**
 
 ## The problem
