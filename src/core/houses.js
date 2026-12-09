@@ -19,6 +19,12 @@ export const ceilingOf = (t) => (DIVISIONS[t.division]?.light ? PYRAMID.lightRos
 /** The table a house is known for: it refills up to this and lets nobody go by habit at or under it (an upstart division keeps two or three). */
 export const floorOf = (t) => (DIVISIONS[t.division]?.light ? PYRAMID.lightRoster[0] : HABITS[t.habit]?.roster[0] ?? 3);
 export const rosterOf = (r, t) => r.cards.filter((c) => c.tongId === t.id);
+/** Every house's roster at once, as rosterOf gives each (same order): tongId -> names. For a read of many houses with nothing moving in between. */
+export function rostersOf(r) {
+  const m = new Map();
+  for (const c of r.cards) if (c.tongId) { const a = m.get(c.tongId); if (a) a.push(c); else m.set(c.tongId, [c]); }
+  return m;
+}
 export const tierIndexOf = (t) => TONG_RANKS.findIndex((k) => k.id === rankForHalls(t.halls).id);
 export const seasonOf = (day) => Math.floor((day - 1) / SEASON_DAYS);
 
@@ -45,8 +51,8 @@ export function noteBest(card, day) {
 
 export const stalled = (card, day) => card.age >= HABIT.stallAge && day - (card.bestDay ?? day) >= HABIT.stallWeeks * DAYS_PER_WEEK;
 
-export const average = (r, t) => {
-  const names = rosterOf(r, t);
+export const average = (r, t, rosters = null) => {
+  const names = rosters ? rosters.get(t.id) ?? [] : rosterOf(r, t);
   return names.length ? names.reduce((n, c) => n + cardRating(c), 0) / names.length : 20 + t.prestige * 0.8;
 };
 
@@ -67,13 +73,13 @@ export function releaseFor(r, t, day) {
 }
 
 /** Does this house want this card: room, and the habit's taste. */
-export function wants(r, t, card, day) {
-  if (t.status !== 'active' || rosterOf(r, t).length >= ceilingOf(t)) return false;
+export function wants(r, t, card, day, rosters = null) {
+  if (t.status !== 'active' || (rosters ? rosters.get(t.id) ?? [] : rosterOf(r, t)).length >= ceilingOf(t)) return false;
   // The city pyramid: a house won't sign a name whose peak is well under its division's band (the top stays strong).
   if (t.division != null && card.peak < DIVISIONS[t.division].peak[0] - PYRAMID.signBelow) return false;
   switch (t.habit) {
     case 'grinder': return card.age <= HABIT.grinderAge;
-    case 'boutique': return Math.abs(cardRating(card) - average(r, t)) <= HABIT.boutiqueNear;
+    case 'boutique': return Math.abs(cardRating(card) - average(r, t, rosters)) <= HABIT.boutiqueNear;
     case 'workshop': return cardRating(card) >= HABIT.workshopSteady;
     case 'oldhouse': return card.home === t.home && t.signedSeason !== seasonOf(day);
     default: return true;
@@ -105,7 +111,8 @@ export function carryCap(r, card, day) {
  */
 export function placeFor(r, card, day, exclude = null) {
   const top = topTierFor(r, card, day);
-  const fits = r.tongs.filter((t) => t.id !== exclude && tierIndexOf(t) <= top && wants(r, t, card, day) && Math.abs(cardRating(card) - average(r, t)) <= HABIT.fitTier);
+  const rosters = rostersOf(r); // every house's names in one pass (2026-12-09: rosterOf per house was most of a week of the city)
+  const fits = r.tongs.filter((t) => t.id !== exclude && tierIndexOf(t) <= top && wants(r, t, card, day, rosters) && Math.abs(cardRating(card) - average(r, t, rosters)) <= HABIT.fitTier);
   return fits.sort((a, b) => tierIndexOf(b) - tierIndexOf(a) || b.wealth - a.wealth || byId(a, b))[0] ?? null;
 }
 

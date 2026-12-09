@@ -69,8 +69,29 @@ function careerOf(card) {
   return careerAt(card, 'elite');
 }
 
-/** The closest stats the role's three can reach for this career: the fitting ones, and the best. */
+/**
+ * fitOf's answers, kept (2026-12-09, the slow-tests pass: the search was a quarter of a week of the city). The search reads only
+ * the role, the rating, and the career's fame, standing and record, so those are the key; the answer is frozen, and its callers
+ * copy what they keep (statsFor). Bounded: cleared when it grows past FIT_KEEP.
+ */
+const FIT_KEEP = 20000;
+const fitKept = new Map();
 function fitOf(card, career) {
+  const rec = career.record ?? {};
+  const key = `${card.role}|${cardRating(card)}|${career.fame}|${career.standing}|${rec.jobs}|${rec.clean}|${rec.wins}|${rec.milestones?.length ?? 0}|${rec.highlights?.length ?? 0}`;
+  let kept = fitKept.get(key);
+  if (!kept) {
+    if (fitKept.size >= FIT_KEEP) fitKept.clear();
+    kept = searchFit(card, career);
+    for (const st of kept.fits) Object.freeze(st);
+    Object.freeze(kept.best.stats); Object.freeze(kept.best); Object.freeze(kept.fits); Object.freeze(kept);
+    fitKept.set(key, kept);
+  }
+  return kept;
+}
+
+/** The search itself: every main, high and low the role's three can take, rated as a runner of this career. */
+function searchFit(card, career) {
   const tier = tierForRating(cardRating(card));
   const profile = ROLE_PROFILES[card.role];
   const [sec1, sec2] = profile.secondary;
