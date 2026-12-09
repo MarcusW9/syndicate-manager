@@ -17,6 +17,7 @@ import { effectiveStat, maxCrew } from '../core/crew.js';
 import { statValue, statGlyph, gearGlyph } from './icons.js';
 import { statLabel } from '../data/stats.js';
 import { leaderRead } from '../core/lead.js';
+import { NAMES } from '../config/names.js';
 
 /** Slots on the board: the inside team (recommended, plus one spare card until the most), then overwatch. */
 export function insideSlots(plan, tpl) {
@@ -225,7 +226,7 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
       <div class="board ${flash ? 'is-flash' : ''}" style="--appr:${TINTS[plan.approach] ?? TINTS.stealth}"><div class="board__mat" data-approach="${esc(approachName)}">
         <div class="board__head">
           <p>${count ? `${count} inside · ${crewSize} recommended` : `${crewSize} recommended inside`}</p>
-          <button class="btn btn--ghost board__joss" data-action="joss">Joss's picks</button>
+          ${plan.reading ? `<button class="btn btn--ghost board__joss is-reading" disabled aria-busy="true">${esc(NAMES.partner)} is calculating…</button>` : `<button class="btn btn--ghost board__joss" data-action="joss">Joss's picks</button>`}
         </div>
         ${commandStrip(ui, plan, people)}
         <div class="board__group">

@@ -453,6 +453,23 @@ export function injuryFromHp(r) {
 // --- the planning read -------------------------------------------------------------------------
 
 const oddsCache = new Map();
+// Odds worked out here since they were last taken, while a journal is kept (2026-12-09): the board's worker (ui/boardWorker.js)
+// sends them back with each read, and the page adds them to its own cache, so the plan's read finds the fights the worker
+// already played instead of playing them again on the page. The same fights on the same seeds give the same answer, so a
+// read is the same whichever side played it.
+let journal = null;
+/** Start keeping a journal of new odds (the worker does; the page never does). */
+export function journalBattleOdds() { journal ??= []; }
+/** The odds worked out since the last call, as [key, odds] pairs (empty with no journal). */
+export const freshBattleOdds = () => (journal ? journal.splice(0) : []);
+/** Add odds worked out elsewhere (the worker's), keeping any already here. */
+export function addBattleOdds(entries) {
+  for (const [key, odds] of entries ?? []) {
+    if (oddsCache.has(key)) continue;
+    if (oddsCache.size > 2000) oddsCache.clear();
+    oddsCache.set(key, odds);
+  }
+}
 
 /**
  * How a fight goes with this team, run BATTLE.oddsRuns times with the same round function on fixed
@@ -509,6 +526,7 @@ export function stepBattleTally(t, k = Infinity) {
   partial.delete(t.key);
   if (oddsCache.size > 2000) oddsCache.clear();
   oddsCache.set(t.key, t.out);
+  journal?.push([t.key, t.out]);
   return t;
 }
 const finishBattleTally = (t) => stepBattleTally(t, Infinity);

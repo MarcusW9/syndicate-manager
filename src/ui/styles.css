@@ -4392,6 +4392,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pplan__setup { margin-left: auto; min-height: var(--tap); padding: 0 16px; background: none; border: 1px solid color-mix(in srgb, var(--dsp-teal) 50%, transparent); color: var(--dsp-teal);
   font: 600 0.78rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
 .pplan__setup:hover, .pplan__setup:focus-visible { background: rgba(111, 184, 176, 0.08); }
+.pplan__setup:disabled { opacity: 0.4; cursor: default; background: none; } /* locked while Joss calculates (ui/plan.js startPlan) */
 @media (max-width: 699px) {
   .psheet__top h1 { font-size: 1.25rem; } .ppay .jobcard__pay, .ppay .jx-pay__ghost, .jx-pay.ppay .jobcard__pay { font-size: 1.05rem; }
   .psheet__hero { height: 110px; } .pread { padding: 5px 10px 5px 8px; }
