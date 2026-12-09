@@ -195,6 +195,9 @@ export function onClick(e) {
     case 'stash-close': V.focusNext = { action: 'stash-open', id: V.stashOpen }; V.stashOpen = null; break;
     case 'stash-give': { const [uid, opId] = id.split('|'); V.stashOpen = null; return setState(equip(state, uid, opId, null)); }
     case 'op-tab': V.opTab = id; V.gearSlot = null; V.bagPick = null; break;
+    // A roster row (2026-12-09): on a wide screen it picks the runner for the side column's card, and a second tap opens their
+    // page; on a narrow one there is no card, so it opens their page at once.
+    case 'crew-pick': if (wideHall() && V.crewPick !== id) { V.crewPick = id; V.statTip = null; V.focusNext = { action: 'crew-pick', id }; break; } // falls through
     case 'open-op': case 'op-link': remember(action, id); goHome('runner'); if (t.dataset.tab) V.opTab = t.dataset.tab; V.gearSlot = null; V.gearFor = null; V.openRecruitId = null; V.leadName = null; V.openOperativeId = id; V.bagPick = null; break;
     // Gear (ui/gear.js, core/gear.js): the armoury, and a runner's slots.
     // The Armoury is a sub-tab of Tong; the squad board's link to it keeps the plan (Back returns to it).
@@ -202,13 +205,11 @@ export function onClick(e) {
     case 'spoils-open': remember(action, id); goHome('armoury'); V.armouryTab = 'stash'; V.hallPage = null; V.buildView = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.stashOpen = id; return setState(markSeen(state, [id])); // the report's loot, tapped: its stash sheet (2026-12-03)
     case 'tong-tab': V.tongTab = id; break;
     case 'crew-tab': V.crewTab = id; break;
-    case 'crew-filter': V.crewFilter = id; V.crewFilterOpen = false; V.focusNext = { action: 'crew-filter-open' }; break;
-    case 'crew-filter-open': V.crewFilterOpen = !V.crewFilterOpen; break;
+    case 'crew-filter': V.crewFilter = id; V.focusNext = { action: 'crew-filter', id }; break;
     case 'cash-today': V.cashOpen = !V.cashOpen; if (!V.cashOpen) V.focusNext = { action: 'cash-today' }; break;
     case 'close-cash': V.cashOpen = false; V.focusNext = { action: 'cash-today' }; break;
     case 'stat-detail': V.statDetail = !V.statDetail; V.focusNext = { action: 'stat-detail' }; break;
     case 'stat-tip': V.statTip = V.statTip === id ? null : id; V.focusNext = { action: 'stat-tip', id }; break;
-    case 'crew-filter-close': V.crewFilterOpen = false; V.focusNext = { action: 'crew-filter-open' }; break;
     // Shortcuts to a sub-tab's home from another page (a link, not a tab choice: Back returns).
     case 'halls-open': remember(action, id); goHome('hall'); V.hallPage = null; V.buildView = null; break;
     case 'leads-open': remember(action, id); goHome('recruit'); V.openRecruitId = null; V.openOperativeId = null; break;

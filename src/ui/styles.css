@@ -5134,6 +5134,120 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 @media (max-width: 1099px) and (max-height: 520px) { .tx-cols { grid-template-columns: minmax(0, 1fr); } }
 .tx-side .jx-ph__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
+/* ---------------------------------------------------------------------------------------------------------
+   Roster as an instrument (2026-12-09; ui/crew.js renderCrew, rosterSide, rosterCard, fitRoster). The owner's pick B, the
+   squad list, in docs/mockups/2026-12-02-roster/: one panel with a row per runner (face, name and role, a status light and
+   words, fatigue and morale gauges, three stats as readouts, wage and fame), Football Manager style. The side column: the
+   picked runner's card (C's card, on a wide screen), the roster's numbers and beds, Needs you, Leads. Tong's .tx-filter,
+   .tx-nums, .tx-bedbar and .tx-need are borrowed. The list sizes itself to its panel (a container query), not the window.
+   --------------------------------------------------------------------------------------------------------- */
+.rx-main { display: grid; gap: 16px; min-width: 0; }
+.rx-list { container-type: inline-size; }
+.rx-filter button { padding: 0 12px; white-space: nowrap; }
+.rx-rows { list-style: none; margin: 0; padding: 0; }
+.rx-th, .rx-row { display: grid; grid-template-columns: 52px minmax(120px, 1fr) 120px 92px 150px 64px; align-items: center; gap: 12px; }
+.rx-th { padding: 10px 16px 8px; font: 600 0.62rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: #5f7a77; border-bottom: 1px solid #222a2e; }
+.rx-th span:last-child { text-align: right; }
+.rx-row { width: 100%; min-height: 66px; padding: 7px 16px; border: 0; border-bottom: 1px dashed #24282d; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.rx-rows > li:last-child > .rx-row { border-bottom: 0; }
+/* the name and role wrap to a second line rather than cut the role (owner, 2026-12-09: "medi…") */
+.rx-row .rx-sub { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+.rx-row:hover, .rx-row:focus-visible { background: rgba(111, 184, 176, 0.06); }
+.rx-row.is-on { background: rgba(111, 184, 176, 0.12); box-shadow: inset 3px 0 0 var(--dsp-teal); }
+.rx-row.is-out { color: #b9b3b8; }
+.rx-row.is-out .face { opacity: 0.7; }
+.rx-row .crewrow__face, .rx-card .crewrow__face { grid-area: auto; position: relative; display: block; flex: none; line-height: 0; }
+.rx-row .lvltab { right: -5px; bottom: -5px; }
+.rx-who { display: grid; min-width: 0; }
+.rx-name { display: block; font: 700 1rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #d9e6e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rx-sub { display: block; margin-top: 1px; font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rx-light { display: inline-block; flex: none; width: 7px; height: 7px; margin-right: 8px; background: #4a4650; }
+.rx-light--free { background: var(--dsp-teal); } .rx-light--worn { background: var(--dsp-amber); } .rx-light--out { background: #6d7787; } .rx-light--hurt { background: #e8766b; }
+.rx-st { display: inline-flex; align-items: center; min-width: 0; font-size: 0.84rem; line-height: 1.25; }
+.rx-st__short { display: none; }
+.rx-st--free { color: var(--dsp-teal); } .rx-st--worn { color: var(--dsp-amber); } .rx-st--out { color: #9aa3a8; } .rx-st--hurt { color: #e8766b; }
+/* the gauges, a size up from the mockup and with brighter labels (owner, 2026-12-09) */
+.rx-gs { display: grid; gap: 5px; }
+.rx-g { display: grid; gap: 3px; }
+.rx-g__l { font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #a49ca6; }
+.rx-g__l b { margin-left: 4px; color: var(--text); font-weight: 600; }
+.rx-g .jx-gauge { gap: 2px; } .rx-g .jx-gauge i { width: 7px; height: 10px; }
+.rx-g--fatigue .jx-gauge i.on { background: var(--dsp-amber); } .rx-g--morale .jx-gauge i.on { background: var(--dsp-teal); }
+.rx-g.is-bad .jx-gauge i.on { background: #e8766b; } .rx-g.is-bad .rx-g__l { color: #e8766b; }
+.rx-stats { display: flex; }
+.rx-stat { display: grid; gap: 1px; min-width: 46px; padding: 2px 8px; border-left: 1px solid var(--dsp-hair); }
+.rx-stat:last-child { border-right: 1px solid var(--dsp-hair); }
+.rx-stat small { display: flex; align-items: center; gap: 4px; font: 600 0.58rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #8a828b; }
+.rx-stat small svg { width: 11px; height: 11px; }
+.rx-stat b { font: 700 1.05rem var(--display); font-variant-numeric: tabular-nums; color: var(--text); }
+.rx-stat.is-main b { color: #e2b257; }
+.rx-stat b.is-good { color: #86c9a2; } .rx-stat b.is-great, .rx-stat b.is-elite { color: #9fd6ff; }
+.rx-end { display: grid; justify-items: end; gap: 3px; }
+.rx-wage { font: 600 0.92rem var(--display); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.rx-wage small { font-size: 0.7rem; color: var(--dsp-faint); }
+.rx-fame { font: 600 0.62rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #8a91a0; white-space: nowrap; }
+.rx-fame.is-elite { color: #e2b257; }
+.rx-lvl { display: inline-flex; align-items: center; padding: 0 5px; margin-left: 8px; border: 1px solid var(--dsp-teal); color: var(--dsp-teal); font: 600 0.6rem var(--display); letter-spacing: 0.12em; vertical-align: 3px; }
+/* a narrower panel drops the wage column (the card has it), then goes to two lines a runner, as on a phone */
+@container (max-width: 690px) {
+  .rx-th, .rx-row { grid-template-columns: 52px minmax(120px, 1fr) 120px 92px 150px; }
+  .rx-th span:last-child, .rx-row > .rx-end { display: none; }
+}
+@container (max-width: 620px) {
+  .rx-th { display: none; }
+  .rx-row { grid-template-columns: 48px minmax(min-content, 1fr) auto auto; grid-template-areas: 'f n n s' 'f st g g'; gap: 6px 10px; padding: 10px 14px; }
+  .rx-row > .face, .rx-row > .crewrow__face { grid-area: f; align-self: start; } .rx-row > .rx-who { grid-area: n; } .rx-row > .rx-stcell { grid-area: s; justify-self: end; }
+  .rx-row > .rx-stats { grid-area: st; } .rx-row > .rx-gs { grid-area: g; align-self: end; } .rx-row > .rx-end { display: none; }
+  .rx-row .rx-gs { gap: 4px; } .rx-row .rx-g { grid-template-columns: auto auto; align-items: center; gap: 6px; } .rx-row .rx-g__l { text-align: right; }
+  .rx-row .rx-g .jx-gauge i { width: 6px; }
+  .rx-stat { min-width: 40px; padding: 1px 6px; } .rx-stat:first-child { border-left: 0; padding-left: 0; } .rx-stat b { font-size: 0.98rem; }
+  .rx-row > .rx-gs { justify-self: end; }
+  .rx-st { font-size: 0.8rem; text-align: right; white-space: nowrap; }
+}
+/* the smallest phones (360px): each gauge's label goes over it, so the stats and gauges share the line */
+@container (max-width: 340px) {
+  .rx-row .rx-g { grid-template-columns: auto; gap: 2px; } .rx-row .rx-g__l { text-align: left; font-size: 0.56rem; }
+  .rx-row .rx-gs { gap: 3px; } .rx-row .rx-g .jx-gauge i { width: 6px; height: 8px; }
+  .rx-row .rx-st__long { display: none; } .rx-row .rx-st__short { display: inline; }
+}
+/* the Leads and Wall tabs: the old lists, inside a panel */
+.rx-plain .rx-body { padding: 4px 16px 14px; }
+.rx-plain .rx-body > h2:first-child { margin-top: 10px; }
+/* the side column */
+.rx-card .rx-card__top { display: flex; align-items: center; gap: 14px; padding: 14px 16px 4px; }
+.rx-card__who { flex: 1; min-width: 0; display: grid; }
+.rx-card .rx-name { font-size: 1.15rem; white-space: normal; }
+.rx-card .rx-sub { white-space: normal; }
+.rx-card__strip { padding: 8px 16px 0; }
+.rx-card__strip .statstrip { max-width: none; }
+.rx-card__mid { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 16px 0; padding-top: 10px; border-top: 1px solid #2a282e; }
+.rx-card__gs { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 16px 0; }
+.rx-card__gs .jx-gauge i { width: 9px; height: 11px; }
+.rx-card__btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 16px; }
+.rx-need .dsp-row__stamp.is-lvl { color: var(--dsp-teal); } .rx-need .dsp-row__stamp.is-out { color: #9aa3a8; } .rx-need .dsp-row__stamp.is-low { color: var(--dsp-amber); }
+.rx-leads { display: flex; align-items: center; gap: 10px; padding: 12px 16px 6px; font-size: 0.88rem; color: var(--muted); }
+.rx-leads b { color: var(--text); }
+/* the card goes with a narrow screen: a row opens the runner's page instead (ui/actions.js crew-pick) */
+@media (max-width: 1099px) { .rx-card { display: none; } .rx-row.is-on:not(:hover) { background: none; box-shadow: none; } }
+@media (max-width: 1099px) and (max-height: 520px) { .rx-cols { grid-template-columns: minmax(0, 1fr); } }
+/* a panel too narrow for the title and the filter on one line: the filter goes under it, the cells sharing the width */
+@container (max-width: 680px) {
+  .rx-list > .jx-ph { flex-wrap: wrap; padding-top: 4px; }
+  .rx-list .tx-filter { width: 100%; margin: 0; order: 3; border-top: 1px solid var(--dsp-hair); overflow-x: auto; scrollbar-width: none; }
+  .rx-list .tx-filter button { flex: 1 0 auto; padding: 0 10px; } .rx-list .tx-filter button:first-child { border-left: 0; } .rx-list .tx-filter button:last-child { border-right: 0; }
+}
+@media (max-width: 699px) { .rx .jx-status { flex: 1 1 0; min-width: 0; } }
+/* One screen on a desktop (owner, 2026-12-09), as a hall's page: fitRoster marks it `.is-fit` and says where it starts; the list
+   and the side column take the height under the head and scroll inside. */
+.rx.is-fit { display: flex; flex-direction: column; height: calc(100dvh - var(--rx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--rx-top, 84px) - 24px - env(safe-area-inset-bottom)); }
+.rx.is-fit > .jx-head { flex: none; }
+.rx.is-fit > .rx-cols { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.rx.is-fit .rx-main { min-height: 0; display: flex; flex-direction: column; }
+.rx.is-fit .rx-main > .jx-panel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.rx.is-fit .rx-main > .jx-panel > :not(.rx-body) { flex: none; }
+.rx.is-fit .rx-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.rx.is-fit .rx-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
+
 /* ---------------------------------------------------------------------------------------------------------------------------------
    A hall's own page as an instrument (2026-12-09; owner's pick B of docs/mockups/2026-12-08-hall-page/, with the switcher and Status).
    On Tong's `.jx.tx` look (`.hx-*`): the head (back, the switcher between our halls, the tabs, a status line); the hall's file (its

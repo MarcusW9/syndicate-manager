@@ -22,7 +22,7 @@ import { renderLeadName, wordLines } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap } from './city.js';
-import { renderRecruit, renderOperative, renderCrew } from './crew.js';
+import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
 import { wideHall, hallArtOn, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
@@ -56,7 +56,7 @@ export function mountApp(el, initialState) {
   window.addEventListener?.('resize', () => {
     if (refitDue) return;
     refitDue = true;
-    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitSlots(root); fitHall(root); });
+    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitSlots(root); fitHall(root); fitRoster(root); });
   });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
@@ -66,17 +66,7 @@ export function mountApp(el, initialState) {
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.id === 'tongname' && V.tongNaming !== null) { e.preventDefault(); root.querySelector('[data-action="tong-name-save"]')?.click(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-action]')) { e.preventDefault(); onClick(e); }
-    if (V.crewFilterOpen && e.target.closest?.('.dropmenu')) {
-      // The roster's drop menu: arrows move between its options, Tab or Escape closes it.
-      const opts = [...root.querySelectorAll('.dropmenu__opt')];
-      const at = opts.indexOf(e.target);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); opts[(at + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length]?.focus(); }
-      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); opts[e.key === 'Home' ? 0 : opts.length - 1]?.focus(); }
-      else if (e.key === 'Tab' || e.key === 'Escape') { e.preventDefault(); V.crewFilterOpen = false; V.focusNext = { action: 'crew-filter-open' }; render(); }
-      return;
-    }
     if (e.key === 'Escape' && V.cashOpen) { V.cashOpen = false; V.focusNext = { action: 'cash-today' }; render(); return; }
-    if (e.key === 'Escape' && V.crewFilterOpen) { V.crewFilterOpen = false; V.focusNext = { action: 'crew-filter-open' }; render(); return; }
     if (e.key === 'Escape' && V.pickSlot) { V.focusNext = { action: 'pick-slot', id: V.pickSlot }; V.pickSlot = null; render(); }
     else if (e.key === 'Escape' && V.screen === 'city' && V.cityTab === 'map' && V.cityDistrict && !state.activeMission) { V.cityDistrict = null; render(); }
   });
@@ -216,13 +206,13 @@ export function render() {
   fitReader(root); // the open message fits the window from where it starts
   fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
+  fitRoster(root); // the roster is one screen on a desktop, its list and side column scrolling inside (ui/crew.js); a no-op elsewhere
   fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
   fitGearArt(root); // the squad board's gear drawings fill their cells
   fitSlots(root); // every slot on the squad board the height of its tallest card (ui/board.js)
   root.querySelector('.buzz__pick, .buzz [data-action="buzz-in"]')?.focus({ preventScroll: true }); // the call has the floor
-  if (V.crewFilterOpen) placeDropMenu();
   if (V.pickSlot) (root.querySelector('.sheet .cand.is-on') ?? root.querySelector('.sheet .cand:not([disabled])'))?.focus({ preventScroll: true });
   if (V.scrollDue !== null) { window.scrollTo?.(0, V.scrollDue); V.scrollDue = null; } // Back puts the scroll back; a new page starts at the top
   if (V.mapTo) { animateMap(root.querySelector('.citymap__view'), V.mapView, V.mapTo); V.mapView = V.mapTo; V.mapTo = null; }
@@ -242,24 +232,6 @@ export function render() {
     const back = same ? null : [...root.querySelectorAll('[data-action="back"]')].find(shown);
     (same ?? back)?.focus({ preventScroll: true });
   }
-}
-
-/**
- * The roster's drop menu: on wide screens it sits under its button. The panel clips its children
- * (the cut corner), so the menu is placed against the page instead, from the button's box; phones
- * ignore these numbers and show it as a sheet (styles.css .dropmenu). The selected option takes focus.
- */
-function placeDropMenu() {
-  const btn = root.querySelector('.crewfilter__btn');
-  const menu = root.querySelector('.dropmenu');
-  if (!btn || !menu) { V.crewFilterOpen = false; return; }
-  const b = btn.getBoundingClientRect();
-  menu.style.setProperty('--menu-top', `${b.bottom + 6}px`);
-  menu.style.setProperty('--menu-left', `${b.left}px`);
-  menu.style.setProperty('--menu-w', `${b.width}px`);
-  (menu.querySelector('.is-on') ?? menu.querySelector('.dropmenu__opt'))?.focus({ preventScroll: true });
-  // Pinned to the window, so a scroll would leave it behind its button: close it instead.
-  addEventListener('scroll', () => { if (V.crewFilterOpen) { V.crewFilterOpen = false; render(); } }, { once: true, passive: true });
 }
 
 /** Date, a bar that fills across the week, and how long until Sunday's bills. */
