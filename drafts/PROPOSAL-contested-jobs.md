@@ -1,6 +1,6 @@
 # Proposal: contested jobs (the city pyramid, step 4)
 
-Written 2026-12-09. **Nothing here is decided;** the owner's questions are at the end. This is step 4 of `drafts/PROPOSAL-city-pyramid.md` (section 9: "now and then a rival tong goes after the same job, our Trial; it would give the table its drama"). It takes up E4's first half from `drafts/PROPOSAL-tong-depth.md` section 5 (agreed 2026-11-13, paused 2026-11-21) and steps 1 and 3 of `drafts/PROPOSAL-rivals-meet-you.md` (written 2026-11-28, not agreed). Those were written before the pyramid. The pyramid changes what a contest is about: a job a house wants is now **standing on the same table**, not just a job.
+Written 2026-12-09. **Agreed 2026-12-09** (owner: own table only, then "go with your recommendations on the rest"; section 11, decision log). **Not built: it waits for the playtest.** This is step 4 of `drafts/PROPOSAL-city-pyramid.md` (section 9: "now and then a rival tong goes after the same job, our Trial; it would give the table its drama"). It takes up E4's first half from `drafts/PROPOSAL-tong-depth.md` section 5 (agreed 2026-11-13, paused 2026-11-21) and steps 1 and 3 of `drafts/PROPOSAL-rivals-meet-you.md` (written 2026-11-28, not agreed). Those were written before the pyramid. The pyramid changes what a contest is about: a job a house wants is now **standing on the same table**, not just a job.
 
 Everything E4 promised about what a rival never does still holds: no raid, no heat, no hall touched, no money taken, no job blocked, nothing off the board.
 
@@ -98,12 +98,12 @@ Shown, never hidden. Mockups after the owner's answers, built on the current ski
 
 Each is a PR with its own decision-log row, changelog entry, tests and screenshot set.
 
-## 11. Questions for the owner
+## 11. The owner's answers (2026-12-09)
 
-1. ~~Who contests~~ **Answered 2026-12-09: our own table only.** The division above is in section 9 for later.
-2. **How often:** about one contested offer a week from the Stairwells up, two in the top two divisions, none in our first half-season? More, fewer, or the same everywhere?
-3. **The stake:** the job's own points go to whoever earns them, and the rival's come out of its weekly roll so the tuning holds (proposed)? One job is a swing of about 14 against a half of 135-195 in the upper divisions: it moves a place mid-table, rarely a promotion on its own. Or a bonus on top (say double points for a contest), so each one can swing the top two?
-4. **The window:** gone in two days (E4), or kept its usual week but the house takes it if we haven't by day two?
-5. **Meeting them:** one contested job in three, on the existing Rival crew twist with its split, race and abort answers (proposed)? Or wait until the fight version (section 9) so the first meeting is a fight?
-6. **Regard:** keep E4's ±1 for taking or leaving a contested job?
-7. **When:** build 4a now, or after the playtest has shown how the table feels without contests?
+1. **Who contests:** our own table only. The division above is in section 9 for later.
+2. **How often:** as proposed: about one contested offer a week from the Stairwells up, two a week in the top two divisions, none in our first half-season; the sim sets the exact rates.
+3. **The stake:** the job's own points, no bonus. They are set aside from the house's weekly work when the contest is posted and go to whoever earns the job, so the 2026-12-08 tuning holds. If contests feel too quiet in play, a bonus is the lever.
+4. **The window:** gone in two days if we have not taken it (E4).
+5. **Meeting them:** one contested job we take in three, on the existing Rival crew twist (split, race, abort), naming the contesting house and its real names. The fight version waits (section 9).
+6. **Regard:** E4's -1 for taking a job they wanted, +1 for leaving one we could have staffed (at most once a month a house).
+7. **When:** after the playtest, as the pyramid proposal says ("it waits until standing is played"): the playtest shows how the table feels without contests first. Then 4a, then 4b.
