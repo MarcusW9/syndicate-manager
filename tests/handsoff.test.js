@@ -101,7 +101,7 @@ test('the summary only claims what the record shows', () => {
     const { events, summary } = report.timeline;
     if (summary.turning) assert.ok(events[summary.turning.event], 'turning point is a recorded event');
     if (summary.standout) {
-      const who = summary.standout.text.split(':')[0];
+      const who = summary.standout.text.split(' pulled off ')[0];
       assert.ok(events.some((e) => e.kind === 'roll' && e.success && e.actor.handle === who), `standout ${who} made a roll work`);
     }
     const failed = events.some((e) => e.kind === 'roll' && !e.success);

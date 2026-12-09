@@ -359,6 +359,10 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 .pick.is-on { border-color: var(--accent-2); background: #16262a; }
 .pick__box { width: 24px; height: 24px; flex: 0 0 24px; border: 1px solid var(--muted); border-radius: 6px; display: grid; place-items: center; color: var(--accent-2); font-weight: 700; }
 .pick.is-on .pick__box { border-color: var(--accent-2); }
+/* A long availability chip ("unlucky day (ends in 4)", "critical injury, 14d") wraps instead of pushing the row past a 360 phone (monkey test, 2026-12-09). */
+.row.pick .row__main { min-width: 0; }
+.row.pick .row__meta { min-width: 0; max-width: 45%; }
+.row.pick .row__meta .status { white-space: normal; text-align: right; }
 
 .segmented { display: grid; gap: 8px; }
 .seg { min-height: 56px; display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #1b1f28; color: var(--text); font: inherit; cursor: pointer; }
@@ -2745,6 +2749,13 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-ambient { stroke: var(--warn); stroke-width: 0.45; opacity: 0.35; stroke-linecap: round; } .fs-ambient.is-foe { stroke: #ff8a98; }
 .watch__strip { margin: 0; padding: 6px 10px; min-height: 44px; display: flex; align-items: center; font-size: 0.86rem; line-height: 1.3; background: var(--panel-2); border: 1px solid var(--line); border-left: 2px solid var(--accent-2); }
 .watch__strip[data-tier="notable"] { border-left-color: var(--warn); } .watch__strip[data-tier="spotlight"] { border-left-color: var(--accent); background: #1c1a10; }
+/* The live tally's key (2026-12-09, plain reading): what Alert, Rescues and Hurt mean, by tap. */
+.watch__key { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted); }
+.watch__key > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 700 0.72rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
+.watch__key p { margin: 0 0 6px; }
+.watch__key > summary::after { content: ' +'; white-space: pre; color: var(--accent); }
+.watch__key[open] > summary::after { content: ' −'; }
+.watch.is-fighting.is-calling .watch__key { display: none; }
 .watch__log { margin: 0; border: 1px solid var(--line); border-top: 0; background: var(--panel); }
 .watch__log > summary { min-height: 44px; display: flex; align-items: center; padding: 0 10px; cursor: pointer; font: 700 0.72rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .watch__log ol { list-style: none; margin: 0; padding: 0 10px 8px; display: grid; gap: 2px; max-height: 220px; overflow: auto; font-size: 0.78rem; color: var(--muted); }

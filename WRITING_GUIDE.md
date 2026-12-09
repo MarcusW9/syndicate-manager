@@ -11,7 +11,30 @@
 | Joss | A warm, practical partner who says “we”, with the odd dry aside when there's room for it. They get plainer when things go wrong. Let Joss add something the screen doesn't already say. Don't follow a fact with a sentence that just explains it back to the player. Don't let them guess about facts they don't have. |
 | Job pitches, scenes, crew logs and street talk | Use a telling detail, a reaction or distinct dialogue instead of explaining the mood or telling the player what everyone knows. Keep the action and stakes clear even if motives stay uncertain. Let characters sound different from one another. |
 
-Use *Cyberpunk 2077* and *Shadowrun: Hong Kong* as references for human stories about work, loyalty and power, not as sources of names, lore, dialogue or slang. Use Lantern Bay's own places, people and habits. A damp room above a noodle shop can do more than a paragraph of backstory. Keep British spelling and write in short, phone-readable lines; not every line needs a joke or a flourish.
+Use *Cyberpunk 2077* and *Shadowrun: Hong Kong* as references for human stories about work, loyalty and power, not as sources of names, lore, dialogue or slang. Use Lantern Bay's own places, people and habits. A damp room above a noodle shop can do more than a paragraph of backstory. Keep British spelling. Not every line needs a joke or a flourish.
+
+### Write for someone who has never played (2026-12-09)
+
+Short is good; clipped is not. The game's own voice (planning, call-ins, reports, crew pages, help text) had drifted into notes the designer would understand: fragments joined by "·", stats in brackets, verbs and subjects dropped. A new player can't read those. The test for every line the player has to understand: **read it aloud to a friend who has never played. If they'd ask "meaning what?", rewrite it.**
+
+- **Whole sentences for anything that explains or warns.** Subject, verb, and the reason. Fragments are fine for a label, chip, heading or number on its own, but if the player needs it to decide, there is a sentence beside it or one tap away.
+- **No "·" chains in prose.** A "·" separates facts in a status row (`2 runners · Rookie work`). It never joins clauses that need "because", "while", "so" or "if". Two plain sentences beat one dense line, even on a phone.
+- **Say what a game word means the first time a screen uses it**, or use plain words instead. "+5 neural load per hack" is the least; the help behind (i) says what neural load does to a runner.
+- **Lead with the effect, then the number.** "While Signal is on their feet, everyone gets +1 Nerve in fights", not "the crew +1 Nerve while Signal stands". Dice, targets and modifiers go in the details, not the headline.
+- **Don't drop the words that carry the meaning.** "Bigger jobs open at 10 rep", not "Bigger work at 10". "If it fails, Signal takes a light injury", not "If it fails: light injury to Signal".
+- **One idea per sentence, most important first.** Aim for sentences a phone shows on two or three lines. Break a long sentence in two rather than cutting words out of it.
+- **Name things the way the player sees them.** "Abandon the job and come home", not "pull out"; "success", not "clean roll"; a stat by its name on the screen.
+
+| Clipped (avoid) | Plain (use) |
+| --- | --- |
+| Leadership 4 · the crew +1 Nerve in fights while Signal stands · morale holds | Leadership 4. While Signal is on their feet, everyone gets +1 Nerve in fights. The crew's morale won't break. |
+| Roll alone: mid, Drizzle can step in | The roll on its own is mid risk. Drizzle can step in if it goes wrong. |
+| Never: Their orders decide everything. A critical wound: they pull out. | They never call. Their orders decide everything, and if someone is critically wounded they abandon the job and come home. |
+| Signal on cool (8, Hothead −2). If it fails: light injury to Signal | Signal rolls cool (8, Hothead −2). If it fails, Signal takes a light injury. |
+| Signal: Hacking, 4 clean rolls. | Signal pulled off 4 tricky moments, using Hacking. |
+| Pick up to 2. 15% of what Drizzle learns in other stats would go to them instead. | Pick up to 2 stats for Drizzle to work on. 15% of the progress they make in their other stats goes into these instead. |
+
+The [December 2026 readability pass](docs/audits/2026-12-09-plain-reading.md) lists what was changed and what is still to do.
 
 **Before shipping copy:** Read the final screen, not just each string on its own. Check for repeated information, vague buttons, missing consequences and text that gets awkward with one or several people, long names, or an unknown value. Check that the copy describes the actual rule, including exceptions. See the [November 2026 copy audit](docs/audits/2026-11-29-player-copy.md) for examples.
 
@@ -73,7 +96,7 @@ ABORT: Stop, hand the herbalist to her grandson, and leave them both.
 2. **Nobody dies from a crisis directly.** The worst a failure can do is a *critical* injury, and the player then chooses whether to risk it.
 3. **Operatives are always 18+.**
 4. **Use the role names, not character names.** Write "the driver", not "Teo", so it works with any crew. (They show up as `{driver}` in the data.)
-5. **Keep it short.** 1-2 sentences per line reads best on a phone.
+5. **Keep it short, not clipped.** 1-2 whole sentences per line reads best on a phone. Cut extra sentences, not the words that make a sentence make sense.
 
 ## Difficulty, roughly
 
