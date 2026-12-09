@@ -89,8 +89,6 @@ function artD(id) {
   return { defs, art: A };
 }
 
-export const SKILL_IDS = Object.keys(SKILL_KIND);
-
 /**
  * A skill's badge as inline SVG: `id` is a move, payload or specialisation id (data/builds.js, data/specialisations.js); `size` is
  * pixels (48 in the list, 56 in the slots). An unknown id draws an empty plate.

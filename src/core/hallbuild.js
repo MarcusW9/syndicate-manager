@@ -144,9 +144,6 @@ export function postSlots(hall, site = hallMap(hall?.district)) {
   const built = new Map((hall?.build ?? []).filter((b) => b.slot).map((b) => [b.slot, b]));
   return (site.stands ?? []).filter((p) => held.has(p.part)).map((p) => ({ ...p, built: built.get(p.id) ?? null }));
 }
-/** The posts built on a hall, as { id, piece, slot, px, py }. */
-export const postsBuilt = (hall) => (hall?.build ?? []).filter((b) => b.slot);
-
 /** What removing a piece gives back. */
 export const refundOf = (pieceId) => Math.round((PIECES[pieceId]?.cost ?? 0) * HALL_BUILD.refund);
 
