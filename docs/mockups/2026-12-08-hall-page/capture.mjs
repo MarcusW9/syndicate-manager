@@ -70,6 +70,18 @@ const CSS = `
 .hx-reads { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .hx-reads .cx-read__v { font-size: 1.05rem; }
 .hx-reads .cx-read__v.is-amber { color: var(--dsp-amber); } .hx-reads .cx-read__v.is-bad { color: #e8766b; }
+/* B's head (owner, 2026-12-09: "Does this need to take the whole length of the page"): from 900px the street and the readouts
+   sit side by side (from 640px on a phone held sideways), the street at most 560px, the readouts a 3x2 block beside it */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  .hx-file { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
+  .hx-file > .jx-ph { grid-column: 1 / -1; }
+  .hx-file .cx-hero { min-height: 150px; }
+  .hx-file .hx-reads { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; border-bottom: 0; border-left: 1px solid var(--dsp-hair); align-content: stretch; }
+  .hx-file .hx-reads .cx-read { border-left: 1px solid var(--dsp-hair); align-content: center; }
+  .hx-file .hx-reads .cx-read:nth-child(3n + 1) { border-left: 0; }
+  .hx-file .hx-reads .cx-read:nth-child(n + 4) { border-top: 1px solid var(--dsp-hair); }
+}
+@media (max-height: 520px) and (orientation: landscape) { .hx-file .cx-hero { min-height: 104px; padding-top: 8px; } .hx-file .cx-hero h2.nomargin { font-size: 1.15rem; } .hx-file .cx-hero__side { display: none; } .hx-file .hx-reads .cx-read { padding: 6px 10px; } .hx-file { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } .hx-file .hx-reads .tx-beds, .hx-file .hx-reads .tx-steps { display: none; } }
 @media (max-width: 699px) { .hx-reads { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hx-reads .cx-read:nth-child(4) { border-left: 0; } .hx-reads .cx-read:nth-child(n + 4) { border-top: 1px solid var(--dsp-hair); } }
 .hx-alarm { border-color: #5a2a2c; box-shadow: inset 3px 0 0 #cf5450; }
 .hx-alarm .jx-ph__t { color: #e8766b; } .hx-alarm .jx-ph__pre { color: #a3524f; }
@@ -185,7 +197,7 @@ async function build(variant, tab, grabbed) {
   const outRows = `<ul class="hx-rows">${outside.map((p) => {
     const held = p.lvl <= h.level; const n = defOn(p);
     return `<li class="hx-row hx-row--out ${held ? '' : 'is-locked'}"><span><span class="tx-cap">${esc(p.name)}</span><span class="tx-sub">${esc(p.about)}</span></span>
-      <span>${held ? `<b class="tx-num">${n}</b> <small class="tx-lbl">defence${n === 1 ? '' : 's'}</small>` : ''}</span>${held ? '<span></span>' : `<span class="tx-why">${esc(lockedWord(p))}</span>`}</li>`;
+      <span>${held ? `<b class="tx-num">${n}</b> <small class="hx-st">defence${n === 1 ? '' : 's'}</small>` : ''}</span>${held ? '<span></span>' : `<span class="tx-why">${esc(lockedWord(p))}</span>`}</li>`;
   }).join('')}</ul><p class="hx-def">${HB.defenceLine(st, d)}</p>`;
   const panel = (pre, t, body, r = '', cls = '') => `<section class="jx-panel ${cls}"><div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre">${pre} // </span>${t}</p>${r ? `<span class="jx-ph__r">${r}</span>` : ''}</div>${body}</section>`;
   const read = (l, v, cls = '') => `<div class="cx-read"><span class="cx-read__l">${esc(l)}</span><span class="cx-read__v ${cls}">${v}</span></div>`;
