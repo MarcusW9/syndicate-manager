@@ -37,6 +37,8 @@
     return tween(600, (t) => { d.tilt = 22 * Math.sin(t * 20) * (1 - t); });
   };
   const inCone = (a, c, p) => { let d = Math.atan2(p[1] - a[1], p[0] - a[0]) - c.base; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) <= c.h; };
+  // The pump card's brass shell, kicked out behind the shooter and left by their feet.
+  const shell = (u, a) => { const sh = el('rect', { width: 4, height: 2, fill: '#d9b350', rx: 0.5 }, u.fx); const s0 = [a[0] - 4, a[1] - 6]; return tween(520, (t) => { const x = s0[0] - 16 * t, y = s0[1] - 14 * Math.sin(t * Math.PI) + 18 * t; sh.setAttribute('x', x); sh.setAttribute('y', y); sh.setAttribute('transform', `rotate(${t * 400} ${x + 2} ${y + 1})`); }); };
   const knock = (d, v) => { const from = d.pos, to = [from[0] + v[0], from[1] + v[1]]; return tween(260, (t) => { d.pos = lerp(from, to, ease.out(t)); }); };
   const away = (a, b, n) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [(dx / l) * n, (dy / l) * n]; };
   const tally = (u, at, text) => { const t = label(u, at, text, ORANGE); t.style.fontSize = '10px'; t.setAttribute('text-anchor', 'middle'); tween(1000, (e) => { t.setAttribute('y', at[1] - e * 8); t.style.opacity = e < 0.7 ? 1 : 1 - (e - 0.7) / 0.3; }).then(() => t.remove()); };
@@ -47,6 +49,7 @@
 
   Kit.ability({
     id: 'shotgun', name: 'Shotgun into a paper drone swarm',
+    decided: 'Run in, point-blank and From range: spread thin, with the pump card’s recoil and brass shell on every blast (owner, 2026-12-09). Damage falls off with distance; everyone in the cone is hit. Not built yet: waits for the shotgun item (/add-weapon) and the paper swarms.',
     rules: 'Proposal (drafts/PROPOSAL-weapon-types.md 5, 6): a spread; one shot hits 2-3 bodies of the same group, each hit smaller; plates stop most of it. The paper swarm: many small drones of 10 HP, no plate, a poor aim, down in one hit. Vex fires twice: the near group, then the far one (fewer reach at range).',
     variants: [
       { id: 'now', tag: 'Now', name: 'A gun’s tracer, one at a time', note: 'What the stage draws for any gun today: one tracer, one body down. Against ten bodies that is ten rounds of the same picture: the reason a paper swarm needs a weapon that hits a group.',
@@ -94,7 +97,7 @@
           const v = u.tok[S], from = v.pos, near = ds.slice(0, 5), m = mid(near.map((d) => d.pos)), stand = lerp(m, from, 34 / Math.hypot(m[0] - from[0], m[1] - from[1]));
           let r = rt(1, 'CLOSING IN'); await wait(300); await tween(650, (t) => { const p = lerp(from, stand, ease.io(t)); v.g.setAttribute('transform', `translate(${p[0]} ${p[1]})`); }); v.pos = stand; await wait(500); r.remove();
           r = rt(2, 'POINT-BLANK'); await wait(250); const a = v.pos;
-          const c = cone(u, a, m, 34, 70); recoil(u); sparks(u, a, ORANGE, 10, 12, 240); const fl = el('circle', { cx: a[0], cy: a[1], r: 4, fill: '#fff3b0' }, u.fx); tween(220, (t) => { fl.setAttribute('r', 4 + 18 * t); fl.style.opacity = 1 - t; }).then(() => fl.remove());
+          await recoil(u); const c = cone(u, a, m, 34, 70); shell(u, a); sparks(u, a, ORANGE, 10, 12, 240); const fl = el('circle', { cx: a[0], cy: a[1], r: 4, fill: '#fff3b0' }, u.fx); tween(220, (t) => { fl.setAttribute('r', 4 + 18 * t); fl.style.opacity = 1 - t; }).then(() => fl.remove());
           for (let k = 0; k < 9; k++) { const an = c.base + (Math.random() * 2 - 1) * c.h, l = 50 + Math.random() * 30; bolt(u, a, [a[0] + Math.cos(an) * l, a[1] + Math.sin(an) * l], '#ffe0a8', 110, 1.3); }
           await wait(110); for (const i of [0, 1, 3]) { pop(u, ds[i], away(a, ds[i].pos, 26)); float(u, ds[i].pos, '−18', '#ffb0b8'); }
           tally(u, [m[0], m[1] - 22], '×3');
@@ -108,7 +111,7 @@
       { id: 'far', tag: 'Proposal', name: 'From range: spread thin', note: 'The other half of the rule, after the owner’s note that far away should still be caught in the blast, just not killed. Only the far group is up. The cone is wide and faint, but it reaches: every drone inside it takes pellets by how close it is. The nearest takes enough (−10) and drops; the others take −3 to −5, jolt, wobble and stay up with a bar showing what is left; a few pellets puff short. One shot touches the whole group and kills one, where point-blank kills three. About 500 ms, like an ordinary shot.',
         async play(u) {
           const ds = swarm(u); ds.slice(0, 5).forEach((d) => d.g.remove()); await wait(400); const a = P(u, S), far = ds.slice(5), m = mid(far.map((d) => d.pos));
-          const c = cone(u, a, m, 20, 230); recoil(u); sparks(u, a, ORANGE, 5, 6, 200);
+          await recoil(u); const c = cone(u, a, m, 20, 230); shell(u, a); sparks(u, a, ORANGE, 5, 6, 200);
           for (let k = 0; k < 7; k++) { const an = c.base + (Math.random() * 2 - 1) * c.h, l = 120 + Math.random() * 60, end = [a[0] + Math.cos(an) * l, a[1] + Math.sin(an) * l]; bolt(u, a, end, '#c9a878', 180, 0.7); setTimeout(() => { const p = el('circle', { cx: end[0], cy: end[1], r: 1.5, fill: '#8b93a3' }, u.fx); tween(400, (t) => { p.setAttribute('r', 1.5 + 3 * t); p.style.opacity = 0.7 * (1 - t); }).then(() => p.remove()); }, 180); }
           // Damage by distance: sort the caught drones nearest first.
           const caught = far.filter((d) => inCone(a, c, d.pos)).sort((p, q) => Math.hypot(p.pos[0] - a[0], p.pos[1] - a[1]) - Math.hypot(q.pos[0] - a[0], q.pos[1] - a[1]));
