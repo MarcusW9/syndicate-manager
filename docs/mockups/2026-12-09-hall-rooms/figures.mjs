@@ -1,0 +1,187 @@
+// Mockup (2026-12-09; owner: "yes build the option 1 mockup"): mockup S again (the hall as a cross-section, the crew living in
+// it, then a raid called), with the face tokens on bodies replaced by people drawn in profile from their own face data
+// (figure.mjs): the owner's objection to S was "the portraits on the body's that looks goofy". The same building, the same
+// people, the same moves as S, so the two clips compare. Run by capture.mjs (ONLY=figures). Mockup only.
+
+import { execFileSync } from 'node:child_process';
+import { readdirSync, rmSync, mkdirSync } from 'node:fs';
+import { sectionLife } from './roomhifi.mjs';
+import { LIFE_CSS, compoundScript } from './life.mjs';
+import { SIDE_CSS } from './side.mjs';
+import { figure, PF_CSS, PF_RIG } from './figure.mjs';
+
+const CARD_CSS = `
+.pf-card { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% - 240 * var(--u))); display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; align-items: center; min-width: 170px; padding: 6px 10px 6px 6px; background: linear-gradient(180deg, #1c1f26, #121419); border: 1px solid var(--dsp-teal, #3de8d8); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.pf-card > span:first-child > * { width: 36px !important; height: 36px !important; display: block; border-radius: 50%; overflow: hidden; }
+.pf-card b { display: block; font: 700 .72rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: #e9eef2; } .pf-card small { display: block; font-size: .72rem; color: #9fd6cf; white-space: nowrap; }
+.pf.is-picked .pf-svg { filter: drop-shadow(0 0 calc(4 * var(--u)) rgba(61, 232, 216, .9)); }
+.pf .pf-ring { display: none; position: absolute; left: 0; top: 0; width: calc(70 * var(--u)); height: calc(12 * var(--u)); transform: translate(-50%, -50%); border: max(1px, calc(3 * var(--u))) solid var(--dsp-teal, #3de8d8); border-radius: 50%; }
+.pf.is-picked .pf-ring { display: block; }
+`;
+
+export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab }) {
+  // The runners as the game holds them, in the Crew tab's order (P's order): their face data draws the figures.
+  const p0 = await open({ width: 1440, height: 900 }, [tab('crew')]);
+  const ids = await p0.evaluate(() => [...document.querySelectorAll('.hx-card[data-action="open-op"]')].map((el) => el.dataset.id));
+  await p0.close();
+  const OPS = ids.map((id) => state.crew.find((o) => o.id === id));
+
+  const art = sectionLife('rl');
+  const SP = { ...art.spots };
+  const FLOOR_G = SP.board[1];
+  // Seats as the figure's feet-on-the-floor point under the hips; their seat height in picture units.
+  SP.terminal = [SP.terminal[0] - 4, FLOOR_G];
+  SP.galeBed = [SP.galeBed[0], SP.galeBed[1] + 10]; // the head down onto the pillow
+  const SEAT = { terminal: 52, bench: 50, clinicChair: 54 };
+  const pct = ([x, y]) => [+(x / art.w * 100).toFixed(3), +(y / art.h * 100).toFixed(3)];
+  // Who is where, now (evening); i indexes P (Spool, Hex, Mist, Valve, Gale, Brass, Static). The same as S.
+  const PEOPLE = [
+    { i: 2, at: 'clinicBed', st: 'hurt', pose: 'lie', blanket: '#9fc3d6', where: 'Clinic · hurt, healing twice as fast · 3 days' },
+    { i: 4, at: 'galeBed', st: 'asleep', pose: 'lie', blanket: '#55407a', where: 'Dorm 2 · asleep' },
+    { i: 3, at: 'board', st: 'busy', pose: 'point', left: true, where: 'Work board · going over Thursday' },
+    { i: 6, at: 'terminal', st: 'busy', pose: 'type', where: 'Work board · on the terminal' },
+    { i: 5, at: 'bench', st: 'idle', pose: 'eat', where: '2F · Canteen · resting faster' },
+    { i: 0, out: true, where: 'Out on a job · back Thu' },
+    { i: 1, out: true, where: 'Out on a job · back Thu' },
+  ];
+  const here = PEOPLE.filter((p) => p.at);
+  const face = (i) => `<span>${P[i].face}</span>`;
+  const fig = (p) => {
+    const [x, y] = pct(SP[p.at]);
+    const svg = figure(OPS[p.i], { id: `pf${p.i}`, hurt: p.st === 'hurt', blanket: p.blanket });
+    return `<span class="pf is-${p.st}${p.left ? ' is-left' : ''}${p.pose === 'lie' ? ' is-lie is-shut' : ''}" data-i="${p.i}" data-pose="${p.pose}" data-seat="${SEAT[p.at] ?? ''}" style="left:${x}%;top:${y}%"><i class="pf-ring"></i>${svg}<i class="pf-alert"></i>${p.st === 'asleep' ? '<i class="lf-z">z</i><i class="lf-z">z</i>' : ''}<b>${P[p.i].handle}</b></span>`;
+  };
+  const fl = ['2F', '1F', 'GF'].map((t, k) => `<span class="sv-fl" style="top:${pct([0, [300, 668, 1036][k]])[1]}%">${t}</span>`).join('');
+  const scene = `<div class="ra-scene lf-scene sv-scene" style="--ar:${art.w / art.h}"><svg viewBox="0 0 ${art.w} ${art.h}" aria-hidden="true" focusable="false">${art.svg}</svg>${fl}<span class="sv-grow">+ Add a floor<small>3F · two rooms · ¥30,000</small></span>${here.map(fig).join('')}<span class="lf-say pf-say" data-say></span><div class="lf-alarm-wash"></div></div>`;
+  const who = `<ul class="lf-who">${PEOPLE.map((p) => `<li class="${p.st === 'hurt' ? 'is-hurt' : ''}${p.out ? ' is-out' : ''}" data-who="${p.i}">${face(p.i)}<span><b>${P[p.i].handle}</b><small>${p.where}</small></span></li>`).join('')}</ul>`;
+  const grow = `<ul class="sv-gw">
+    <li class="is-add"><span>3F</span><span><b>Add a floor</b><small>two rooms · the fire escape goes up with it</small></span><em>¥30,000</em></li>
+    <li><span>2F</span><span><b>Canteen · Den</b><small>resting faster · morale</small></span><em></em></li>
+    <li><span>1F</span><span><b>Dorm 1 · Dorm 2</b><small>sleeps 8 · 7 beds taken</small></span><em></em></li>
+    <li><span>GF</span><span><b>Work board · Clinic</b><small>planning · healing twice as fast</small></span><em></em></li>
+    <li><span>⌂</span><span><b>Roof</b><small>the rooftop nest · a post in a raid</small></span><em></em></li></ul>`;
+  const inside = `<div class="rm-head"><button class="cx-back">‹ The compound</button><h2>The Hall · side view</h2><p>The Old Town hall · three floors · sleeps 7 of 8 · 5 in, 2 out</p></div>
+    <div class="hallpage__cols is-build"><div class="hallpage__map"><div class="ra-wrap">${scene}<p class="rm-key"><span>Every floor at once · the fire escape is the stair</span><span>Tap someone to open them, a room to change it</span></p></div></div>
+    <div class="hallpage__side">${panel('Who\'s where', 'now', who)}${panel('Floors', 'the building', grow)}</div></div>`;
+
+  const POSTS = [{ i: 3, at: [148, 286], name: 'Gate post' }, { i: 6, at: [212, 286], name: 'Gate post' }, { i: 4, at: [90, 114], name: 'Rooftop nest' }, { i: 5, at: [90, 222], name: 'Window' }];
+  const COPS = [[160, 352], [180, 360], [200, 352]];
+
+  // Wake the rig: every figure takes its pose; a seat's height goes with it.
+  const WAKE = `(() => { document.querySelectorAll('.pf').forEach((el, k) => { const svg = el.querySelector('svg'); window.PF.mount(svg, k * 1.7); const s = window.PF.figs.get(svg); s.seat = +el.dataset.seat || 48; window.PF.set(svg, el.dataset.pose); }); })();`;
+  // The choreography, as S's: routes are lists of spots; speed in picture units a second; a walk's cycle matches its speed.
+  const PAGE = `(() => {
+    const SP = ${JSON.stringify(SP)}, SEAT = ${JSON.stringify(SEAT)}, W = ${art.w}, H = ${art.h};
+    const el = (i) => document.querySelector('.pf[data-i="' + i + '"]');
+    const svg = (i) => el(i).querySelector('svg');
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const pose = (i, p, o = {}) => { const s = window.PF.figs.get(svg(i)); if (o.seat) s.seat = o.seat; window.PF.set(svg(i), p, o); el(i).classList.toggle('is-shut', p === 'lie' && !el(i).classList.contains('is-alarm')); };
+    const place = (i, at, s) => { const f = el(i); f.style.setProperty('--d', s + 's'); f.style.left = (SP[at][0] / W * 100) + '%'; f.style.top = (SP[at][1] / H * 100) + '%'; };
+    const walk = async (i, route, speed = 260, end = 'stand') => {
+      const f = el(i), run = speed >= 400;
+      pose(i, run ? 'run' : 'walk', { rate: speed / (run ? 250 : 165) });
+      for (let k = 1; k < route.length; k++) {
+        const a = SP[route[k - 1]], b = SP[route[k]];
+        if (Math.abs(b[0] - a[0]) > 2) f.classList.toggle('is-left', b[0] < a[0]);
+        const s = Math.max(.25, Math.hypot(b[0] - a[0], b[1] - a[1]) / speed);
+        place(i, route[k], s); await sleep(s * 1000);
+      }
+      const at = route[route.length - 1];
+      pose(i, end, { seat: SEAT[at] });
+    };
+    const say = (i, text, ms = 2200) => { const f = el(i), b = document.querySelector('[data-say]'); b.textContent = text; b.style.left = f.style.left; b.style.top = f.style.top; b.classList.add('is-on'); setTimeout(() => b.classList.remove('is-on'), ms); };
+    const where = (i, text) => { const e = document.querySelector('[data-who="' + i + '"] small'); if (e) e.textContent = text; };
+    const fe = (from, to) => { const r = []; if (from < to) { for (let k = from; k < to; k++) r.push('land' + k, 'half' + k); r.push('land' + to); } else { for (let k = from; k > to; k--) r.push('land' + k, 'half' + (k - 1)); r.push('land' + to); } return r; };
+    window.__side = {
+      async idle() {
+        await sleep(1400);
+        // Static gets up from the terminal and goes through to the Clinic to sit with Mist
+        el(6).classList.remove('is-busy'); pose(6, 'stand'); await sleep(500);
+        walk(6, ['terminal', 'gMid', 'clinicChair'], 150, 'talk').then(() => { el(6).classList.add('is-left'); where(6, 'Clinic · sitting with Mist'); say(6, 'Brought you noodles.'); });
+        await sleep(1600);
+        // Valve takes the terminal
+        walk(3, ['board', 'terminal'], 120, 'type').then(() => { el(3).classList.remove('is-left'); where(3, 'Work board · on the terminal'); });
+        await sleep(600);
+        // Brass gets up from the Canteen bench: through the Den, out onto the fire escape, down two floors, in through the Clinic
+        pose(5, 'stand'); await sleep(450);
+        el(5).classList.remove('is-left');
+        where(5, 'On the fire escape · coming down');
+        await walk(5, ['bench', 'f2Mid', 'f2Door', 'landIn1', ...fe(1, 3), 'landIn3', 'gDoor', 'clinicIn', 'gMid', 'board'], 210);
+        el(5).classList.add('is-left'); pose(5, 'point'); where(5, 'Work board · on Thursday'); say(5, 'Who ate the last bun?', 1800);
+        await sleep(2600);
+      },
+      async alarm() {
+        document.body.insertAdjacentHTML('beforeend', '<div class="lf-banner"><i></i>Raid · police at the front gate<small>Hold the hall: everyone able to their posts</small></div>');
+        document.querySelector('.lf-alarm-wash').classList.add('is-on');
+        document.querySelectorAll('.pf').forEach((f) => { if (!f.classList.contains('is-hurt')) { f.classList.remove('is-asleep', 'is-busy', 'is-shut'); f.classList.add('is-alarm'); f.querySelectorAll('.lf-z').forEach((z) => z.remove()); } });
+        where(4, 'Up the fire escape · to the roof'); where(2, 'Clinic · hurt, stays in bed');
+        // everyone looks up first
+        [3, 5, 6].forEach((i) => pose(i, 'alert'));
+        await sleep(700);
+        // Gale out of the bunk and up the outside to the rooftop nest; the rest down and out of the front door
+        pose(4, 'stand'); place(4, 'galeLadder', .5); await sleep(500);
+        await Promise.all([
+          walk(4, ['galeLadder', 'f1Door', 'landIn2', ...fe(2, 0), 'landIn0', 'roofIn', 'nest'], 440, 'alert').then(() => el(4).classList.add('is-left')),
+          walk(6, ['clinicChair', 'gMid', 'frontDoor', 'outL'], 430),
+          walk(3, ['terminal', 'frontDoor', 'outL'], 420),
+          walk(5, ['board', 'frontDoor', 'outL'], 440),
+        ]);
+        await sleep(700);
+      },
+    };
+  })();`;
+  const COMPOUND = (posts, cops, snap) => compoundScript(P, posts, cops, snap);
+  const setInside = (html) => new Function(`document.querySelector('.hx-build').innerHTML = ${JSON.stringify(html)};`);
+  const mock = () => document.body.insertAdjacentHTML('beforeend', '<span class="rm-mock">Mockup</span>');
+  const css = async (p) => { for (const c of [LIFE_CSS, SIDE_CSS, PF_CSS, CARD_CSS, '.pf-say { margin-top: calc(-240 * var(--u)) !important; }']) await p.addStyleTag({ content: c }); };
+  const boot = async (p) => { await p.addScriptTag({ content: PF_RIG }); await p.evaluate(WAKE); };
+
+  // ---- stills: now, on a desktop and a phone (whole, and pinched in on the ground floor with Static tapped)
+  for (const [name, vp] of [['F-home', { width: 1440, height: 900 }], ['F-home-phone', { width: 390, height: 844 }]]) {
+    const p = await open(vp, ['[data-action="hall-building"]']);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await css(p);
+    await p.evaluate(setInside(inside)); await boot(p); await p.evaluate(PAGE); await p.evaluate(mock);
+    await p.waitForTimeout(900);
+    if (vp.width >= 1100) { const over = await p.evaluate(() => document.documentElement.scrollHeight - window.innerHeight); if (over > 1) problems.push(`${name}: runs ${over}px past one screen`); }
+    if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) problems.push(`${name}: the page scrolls sideways`);
+    if (vp.width < 700) { await p.evaluate(() => document.querySelector('.ra-scene').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -90)); }
+    await p.screenshot({ path: `${out}${name}.png` });
+    if (vp.width < 700) {
+      await p.evaluate((card) => {
+        const s = document.querySelector('.sv-scene'); const w = s.parentElement; w.style.cssText = 'display:block;overflow:auto;height:62vh;width:100%'; s.style.width = '280%'; s.style.maxWidth = 'none'; s.style.margin = '0'; s.style.justifySelf = 'start'; s.style.alignSelf = 'start'; w.scrollIntoView({ block: 'start' }); scrollBy(0, -90);
+        const f = document.querySelector('.pf[data-i="6"]'); const fr = f.getBoundingClientRect(), wr = w.getBoundingClientRect(); w.scrollLeft += fr.left - wr.left - w.clientWidth * 0.45; w.scrollTop += fr.top - wr.top - w.clientHeight * 0.8; f.classList.add('is-picked'); f.insertAdjacentHTML('afterend', card); const c = f.nextElementSibling; c.style.left = f.style.left; c.style.top = f.style.top;
+      }, `<span class="pf-card"><span>${P[6].face}</span><span><b>${P[6].handle}</b><small>Work board · on the terminal</small><small>Tap again to open</small></span></span>`);
+      await p.waitForTimeout(300); await p.screenshot({ path: `${out}${name}-zoom.png` });
+    }
+    await p.close();
+  }
+
+  // ---- the clip: a while in the hall, the raid called, out to the posts (the same moves as S-clip)
+  const vdir = `${out}.video/`; rmSync(vdir, { recursive: true, force: true }); mkdirSync(vdir, { recursive: true });
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, recordVideo: { dir: vdir, size: { width: 1440, height: 900 } } });
+  const t0 = Date.now();
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => problems.push('clip: ' + e.stack.split('\n').slice(0, 3).join(' | ')));
+  await p.goto('http://localhost:5198/');
+  await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, state);
+  await p.reload(); await p.waitForTimeout(800);
+  await vis(p, '[data-action="nav"][data-id="tong"]').click();
+  await vis(p, '[data-action="hall-page"][data-id="oldTown"]').click(); await p.waitForTimeout(300);
+  await vis(p, tab('build')).click(); await p.waitForTimeout(300);
+  await p.addStyleTag({ content: CSS }); await css(p);
+  const compound = await p.evaluate(() => document.querySelector('.hx-build').innerHTML);
+  await p.evaluate(setInside(inside)); await boot(p); await p.evaluate(PAGE); await p.evaluate(mock);
+  await p.waitForTimeout(500);
+  const start = (Date.now() - t0) / 1000;
+  await p.evaluate(() => window.__side.idle());
+  await p.evaluate(() => window.__side.alarm());
+  await p.evaluate(setInside(compound)); await p.waitForTimeout(150);
+  await p.evaluate(COMPOUND(POSTS, COPS, false));
+  await p.evaluate(() => window.__go());
+  await p.waitForTimeout(1500);
+  await ctx.close();
+  const webm = readdirSync(vdir).find((f) => f.endsWith('.webm'));
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start.toFixed(2)), '-i', `${vdir}${webm}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', `${out}F-clip.mp4`]);
+  rmSync(vdir, { recursive: true, force: true });
+}

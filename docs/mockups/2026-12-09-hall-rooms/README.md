@@ -165,3 +165,33 @@ The owner's picks the same day: **a building opens in the side view** (building 
 from above** is the hall's map; **dorms upgrade** Bunks → Capsules → Pods, with quicker healing as well as rest. Regenerate:
 `ONLY=compound node …/capture.mjs` and `node …/render-compound.mjs` (`compound.mjs`, `compoundart.mjs`).
 
+
+## F: the side view with people drawn in profile (owner: "yes build the option 1 mockup")
+
+S again, with the one thing the owner objected to changed: no face tokens on bodies. Each person is drawn whole, in profile, from
+the same face data as their portrait (`ui/art.js faceOf`, `lightOf`): skin, hair style and colour, a dyed streak, hat, mask,
+glasses or visor, chrome, facial hair, earring, monk robes, and their city light as the rim along the lit edge. One new pick, the
+clothes (a jacket colour and cut: bomber, hoodie, coat, vest, track top; trousers; one in four in white trainers), comes from a seed
+of its own (`id|name|outfit`) so nothing the portrait picks moves. Flat colour, hard light and shadow planes, no outlines (ART.md);
+the light stays on the world's right whichever way someone faces. About 188 units tall against a 340-unit storey.
+
+They are SVG with a jointed rig (hips, knees, shoulders, elbows, head) animated in the page (`figure.mjs PF_RIG`): standing and
+breathing, a walk whose stride matches its speed so the feet don't slide, a run with a forward lean, sitting at a seat's height,
+typing, eating, talking, pointing at the board, asleep in a bed under a blanket that rises and falls (eyes shut), hurt with a
+bandage. Poses come from where someone is and what state they're in, as the game would read them, never at random. The same
+building, people and moves as S, so the two clips compare.
+
+| Shot | What |
+| --- | --- |
+| `F-home` | Now, on a desktop: Brass eating at the Canteen table, Gale asleep in her bunk, Static at the terminal, Valve at the board, Mist hurt in the Clinic bed |
+| `F-home-phone` | The whole building on a phone: everyone about 45px tall, readable by hair, hat and jacket colour, with their name chip |
+| `F-home-phone-zoom` | Pinched in on the Work board with Static tapped: a ring at the feet and a card with the face, where they are, "Tap again to open" (nothing is shown only on hover) |
+| `F-clip.mp4` | 34 seconds, 1440x900: S's moves (Static to the Clinic, Valve to the terminal, Brass down the fire escape), then the raid: everyone looks up (a red "!"), Gale out of her bunk and running up the fire escape to the nest, the rest running out of the front door, then the compound |
+| `F-sheet` | The twelve runners of the save up close: portrait, standing, two walking frames, running, sitting, at a terminal, asleep, facing left |
+| `F-walk` | Static's walk and run cycles, eight frames each |
+
+What it shows: from a portrait you can pick out the figure (Valve's hat, Spool's dyed buzz, Thimble's cyan bob, Hex's long hair
+and glasses, Brass's curls and red bomber), and the side view's strengths from S stay. What it doesn't settle yet: the motion is
+done in code and is serviceable rather than lovely (Fallout Shelter's charm is mostly its animation), and two people with the same
+hair can be told apart only by their clothes. If the motion needs to be better, the parts and the face data carry over to a rig
+made in Rive. Regenerate: `ONLY=figures node …/capture.mjs` (`figures.mjs`, `figure.mjs`; needs ffmpeg) and `node …/figsheet.mjs`.
