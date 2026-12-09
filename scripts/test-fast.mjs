@@ -1,6 +1,6 @@
 // The quick test set: everything except the slow files (long simulations over hundreds of games).
-// Use it while working and before every push (2026-12-09); the full `npm test` runs in CI on every pull request and in the
-// deploy, and by hand when a change touches risk, fights, death, growth, heat or the save shape (CLAUDE.md "Tests").
+// Use it while working and before every push (2026-12-09); the full `npm test` runs in CI on every pull request (this set runs in
+// the deploy), and by hand when a change touches risk, fights, death, growth, heat or the save shape (CLAUDE.md "Tests").
 //
 //   npm run test:fast
 //
