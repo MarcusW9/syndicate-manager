@@ -41,7 +41,7 @@ import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
 import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
-import { hitOf } from '../core/fight.js';
+import { hitOf, maxHp } from '../core/fight.js';
 import { weaponOf } from '../core/battle.js';
 
 // The one-item-per-slot gear of saves before v45, for the migrations written against it.
@@ -1330,6 +1330,20 @@ function migrate(state) {
     // a tong already at District rank gets the Ferryman's first offer on its next job tick.
     state.siltProgress = null;
     state.version = 110;
+  }
+  if (state.version === 110) {
+    // v111: the sniper (2026-12-09; docs/BATTLES.md "The sniper every round"). A fight in progress whose overwatch is a rifle gets the
+    // sniper's HP on the perch (b.overwatch.hp/max, as core/runfight.js sets them at a fight's start: maxHp less a light wound). Their
+    // shots since they last moved (`shots`), `loud`, `down`, their `order` and the run's `am.overwatch.off` arrive missing and read as
+    // none: no shot counted yet, not loud, on the perch, picking off.
+    const b = state.activeMission?.battle;
+    const ow = b?.engine === 2 ? b.overwatch : null;
+    if (ow && ow.kit === 'rifle' && ow.max == null) {
+      const op = (state.crew ?? []).find((o) => o.id === ow.id);
+      ow.max = op ? maxHp(op) : FIGHT.minHp;
+      ow.hp = Math.max(1, ow.max - (op?.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0));
+    }
+    state.version = 111;
   }
   repairCrewsOut(state);
   return state;

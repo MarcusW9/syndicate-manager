@@ -181,9 +181,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // resting look is the status itself (STATUS_LOOK pinned and shorted), put on here and kept by the next snapshot.
       push({ do: 'pin', to: enemyId(l.guard), short: l.payload === 'surgeArrow', dur: ms(MS.pin) });
       adv(MS.pin);
-    } else if (rule === 'overwatch' && l.key === 'sniperMoves') {
+    } else if (rule === 'overwatch' && (l.key === 'sniperMoves' || l.key === 'sniperRelocates')) {
       // The sniper slips off a threatened perch (2026-12-09, FIGHT.sniper; the Ability Lab's scope card): dust, a short slide along the ledge, MOVING.
-      push({ do: 'camera', focus: ['perch', enemyId(l.guard)] });
+      push({ do: 'camera', focus: ['perch', ...(l.guard != null ? [enemyId(l.guard)] : [])] });
       push({ do: 'perchMove', dur: ms(MS.perchMove) });
       adv(MS.perchMove + MS.gap);
       push({ do: 'camera', focus: null });

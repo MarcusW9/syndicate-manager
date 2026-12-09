@@ -571,7 +571,7 @@ test('overwatch covers the door: one attack a round, only one shot at the van', 
 });
 
 test('the sniper (2026-12-09): the rifle on overwatch fires every round, spends no uses, makes heat once a fight, and the round screen names its target', () => {
-  const b = fixture('holdExtract', [ids.jax, ids.cherry]);
+  const b = fixture('holdExtract', [ids.jax, ids.velvet]);
   b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0 };
   let heat = 0, shots = 0;
   for (let round = 0; round < 4 && !b.end; round++) {
@@ -588,7 +588,7 @@ test('the sniper (2026-12-09): the rifle on overwatch fires every round, spends 
 });
 
 test('the perch (2026-12-09): spotted after two shots, a guard may turn their shot on it, shown before it plays', () => {
-  const b = fixture('holdExtract', [ids.jax, ids.cherry]);
+  const b = fixture('holdExtract', [ids.jax, ids.velvet]);
   b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp: 40, max: 40 };
   b.enemies = [foe(1, 'enforcer'), foe(2, 'hired')];
   assert.equal(F.perchSpotted(b), false);
@@ -606,7 +606,7 @@ test('the perch (2026-12-09): spotted after two shots, a guard may turn their sh
 });
 
 const perchFight = (risk, hp = 40) => {
-  const b = fixture('holdExtract', [ids.jax, ids.cherry], { risk });
+  const b = fixture('holdExtract', [ids.jax, ids.velvet], { risk });
   b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp, max: 40, shots: 2, loud: true };
   b.enemies = [foe(1, 'enforcer'), foe(2, 'hired')].map((e) => ({ ...e, hp: 999, max: 999 }));
   draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }]);
@@ -645,6 +645,36 @@ test('the perch: at 0 HP the sniper is knocked off, never killed, and fires no m
   draw(b, [{ enemy: 2, kind: 'aim', target: 'jax' }]);
   assert.match(roundView(b).scopeLine ?? '', /off the perch/);
   assert.equal(F.previewRound(b).overwatch, null, 'no more shots');
+});
+
+test('the sniper\'s orders (2026-12-09): pick off a chosen enemy, cover a runner, hold fire, relocate', () => {
+  const mk = () => {
+    const b = fixture('holdExtract', [ids.jax, ids.velvet]);
+    b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp: 40, max: 40 };
+    b.enemies = [foe(1, 'enforcer'), foe(2, 'hired'), foe(3, 'hired')].map((e) => ({ ...e, hp: 999, max: 999 }));
+    draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }, { enemy: 3, kind: 'aim', target: 'cherry' }]);
+    for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
+    return b;
+  };
+  const pick = mk(); F.setSniperOrder(pick, { duty: 'pickOff', target: 2 });
+  assert.equal(F.previewRound(pick).overwatch.enemy, 2, 'the enemy picked');
+  const cover = mk(); F.setSniperOrder(cover, { duty: 'cover', target: 'cherry' });
+  assert.equal(F.previewRound(cover).overwatch.enemy, 3, 'whoever aims at Cherry');
+  assert.match(roundView(cover).scopeLine, new RegExp(`Hawk covers ${cover.runners.find((r) => r.id === 'cherry').handle}`));
+  const hold = mk(); F.setSniperOrder(hold, { duty: 'holdFire' });
+  hold.overwatch.shots = 5;
+  assert.equal(F.previewRound(hold).overwatch, null, 'no shot');
+  assert.equal(F.perchSpotted(hold), false, 'the perch is not found while holding');
+  const rh = F.playRound(hold, always(0.999));
+  assert.equal(rh.heat, 0, 'no noise');
+  const rel = mk(); F.setSniperOrder(rel, { duty: 'relocate' }); rel.overwatch.shots = 3;
+  assert.match(roundView(rel).scopeLine, /moves along the ledge/);
+  const rr = F.playRound(rel, always(0.999));
+  assert.ok(rr.lines.some((l) => l.key === 'sniperRelocates'));
+  assert.ok(!rr.lines.some((l) => /^overwatch/.test(l.key)), 'no shot that round');
+  assert.equal(rel.overwatch.shots, 0, 'hidden again');
+  assert.equal(F.sniperOrder(rel).duty, 'pickOff', 'then back to picking off');
+  F.setSniperOrder(rel, { duty: 'nonsense' }); assert.equal(F.sniperOrder(rel).duty, 'pickOff', 'an unknown duty is ignored');
 });
 
 // --- jam, radio, clocks -------------------------------------------------------------------------------------------

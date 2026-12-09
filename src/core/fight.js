@@ -750,6 +750,21 @@ export function exposures(b, actions) {
   });
 }
 
+/** The sniper's target by their order: the enemy picked (if up), the worst shot at the runner they cover, else overwatchTarget. */
+function sniperTarget(b, actions, res) {
+  const o = sniperOrder(b);
+  const up = enemiesUp(b);
+  if (o.duty === 'pickOff' && o.target != null) { const e = up.find((x) => x.n === o.target); if (e) return e; }
+  if (o.duty === 'cover' && o.target) {
+    const shots = b.threats.filter((t) => t.kind === 'aim' && !t.cancelled && t.target === o.target && up.some((e) => e.n === t.enemy));
+    const t = firstBy(shots, (x, y) => shotValue(y, b) - shotValue(x, b) || x.enemy - y.enemy);
+    if (t) return up.find((e) => e.n === t.enemy);
+  }
+  return overwatchTarget(b, actions, res);
+}
+/** Whom overwatch fires at this round: the sniper by their order, anyone else as before. */
+const owTarget = (b, actions, res) => (everyRound(b.overwatch) ? sniperTarget(b, actions, res) : overwatchTarget(b, actions, res));
+
 /** The enemy overwatch will fire at: whoever threatens a runner in the open worst (the boarders, carriers, the flanked), else the specialist's attacker, else the lowest n. */
 function overwatchTarget(b, actions, res) {
   const kindOf = new Map(actions.map((a) => [a.r.id, a.kind]));
@@ -780,21 +795,33 @@ function deckPlan(b, actions, res) {
 /** The sniper (owner, 2026-12-09; drafts/PROPOSAL-weapon-types.md 3): a rifle on overwatch whose kit fires every round spends no uses in a fight
  * (its uses are left for the crises' saves) and makes heat once a fight, on its first shot. The drone and the deck keep their uses. */
 export const everyRound = (ow) => !!ow && !!GEAR[ow.kit]?.overwatch?.everyRound;
-/** The sniper's perch is spotted: a sniper still up who has fired FIGHT.sniper.spotAfter times since they last moved. */
-export const perchSpotted = (b) => everyRound(b.overwatch) && !b.overwatch.down && (b.overwatch.shots ?? 0) >= FIGHT.sniper.spotAfter;
+/** The sniper's order (2026-12-09, drafts/PROPOSAL-weapon-types.md 3): { duty, target }. pickOff (the default; target: an enemy, or null for
+ * whoever threatens a runner in the open worst), cover (target: a runner; shoot whoever aims at them), holdFire (no shot, no heat, the perch
+ * is not found while they hold), relocate (move this round: no shot, any shot at the perch wasted, hidden again; then back to pickOff). */
+export const SNIPER_DUTIES = ['pickOff', 'cover', 'holdFire', 'relocate'];
+export const sniperOrder = (b) => b.overwatch?.order ?? { duty: 'pickOff', target: null };
+/** Set the sniper's order (a round boundary, like setOrder). An unknown duty is ignored. */
+export function setSniperOrder(b, o) {
+  if (!everyRound(b.overwatch) || !SNIPER_DUTIES.includes(o?.duty)) return;
+  b.overwatch.order = { duty: o.duty, target: o.target ?? null };
+}
+/** The sniper's perch is spotted: a sniper still up, not holding fire, who has fired FIGHT.sniper.spotAfter times since they last moved. */
+export const perchSpotted = (b) => everyRound(b.overwatch) && !b.overwatch.down && sniperOrder(b).duty !== 'holdFire' && (b.overwatch.shots ?? 0) >= FIGHT.sniper.spotAfter;
 /** The live shot at the perch this round, if any. */
 export const perchThreat = (b) => b.threats.find((t) => t.kind === 'perch' && !t.cancelled) ?? null;
 /** Whether the sniper moves off the perch this round instead of shooting (FIGHT.sniper): only when it is threatened; always on cautious,
  * once hurt on steady, never on their own on committed. Pure: the preview and the round read the same answer. */
 export function sniperMoves(b) {
   const ow = b.overwatch;
-  if (!everyRound(ow) || ow.down || !perchThreat(b)) return false;
+  if (!everyRound(ow) || ow.down) return false;
+  if (sniperOrder(b).duty === 'relocate') return true; // the player's call: moves whether or not the perch is threatened
+  if (!perchThreat(b)) return false;
   if (b.risk.level === 'cautious') return true;
   if (b.risk.level === 'steady') return (ow.hp ?? 1) < (ow.max ?? 1);
   return false;
 }
 /** Whether overwatch may fire this round (a use left, or a sniper; at the van, only overwatchUsesAtVan shots). */
-const overwatchReady = (b) => b.overwatch && !b.overwatch.down && !sniperMoves(b) && (everyRound(b.overwatch) || b.overwatch.left > 0) && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
+const overwatchReady = (b) => b.overwatch && !b.overwatch.down && !sniperMoves(b) && !(everyRound(b.overwatch) && sniperOrder(b).duty === 'holdFire') && (everyRound(b.overwatch) || b.overwatch.left > 0) && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
 
 // --- infection (slice 3-ii-a) ----------------------------------------------------------------------
 
@@ -816,7 +843,7 @@ export function previewRound(b) {
   const { actions, res } = resolveOrders(b);
   const exp = exposures(b, actions);
   const deck = overwatchReady(b) && b.overwatch.kit === 'deck' ? deckPlan(b, actions, res) : null;
-  const ow = overwatchReady(b) && !deck && b.overwatch.kit !== 'deck' ? overwatchTarget(b, actions, res) : null;
+  const ow = overwatchReady(b) && !deck && b.overwatch.kit !== 'deck' ? owTarget(b, actions, res) : null;
   const shielded = exp.filter((x) => x.shieldedBy).length;
   const openShots = exp.filter((x) => !x.shieldedBy).length;
   const radio = b.threats.filter((t) => RADIO(t) && !t.cancelled).length - (res.jam ? b.threats.filter(RADIO).length : 0);
@@ -1195,12 +1222,15 @@ export function playRound(b, rng) {
   const moved = sniperMoves(b);
   if (moved) {
     const ow = b.overwatch; const t = perchThreat(b);
-    t.cancelled = true; ow.shots = 0;
-    say('overwatch', 'sniperMoves', { who: ow.handle, enemy: E(t.enemy) }, { actor: ow.id, enemy: t.enemy, kit: ow.kit, sniper: true, moved: true });
+    if (t) t.cancelled = true;
+    ow.shots = 0;
+    if (sniperOrder(b).duty === 'relocate') ow.order = null; // a one-round order: back to picking off
+    if (t) say('overwatch', 'sniperMoves', { who: ow.handle, enemy: E(t.enemy) }, { actor: ow.id, enemy: t.enemy, kit: ow.kit, sniper: true, moved: true });
+    else say('overwatch', 'sniperRelocates', { who: ow.handle }, { actor: ow.id, kit: ow.kit, sniper: true, moved: true });
   }
   // Overwatch: one attack a round (at the van, overwatchUsesAtVan), before the crew.
   if (!moved && overwatchReady(b) && b.overwatch.kit !== 'deck') {
-    const e = overwatchTarget(b, actions, res);
+    const e = owTarget(b, actions, res);
     if (e) {
       const ow = b.overwatch;
       const sniper = everyRound(ow);

@@ -32,6 +32,17 @@ test('a v109 tong already at District rank is invited to the Silt on its next da
   assert.equal(S.loadGame().siltProgress, 'filters');
 });
 
+test('a v110 save mid-fight with a rifle on overwatch gets the sniper\'s HP on the perch (v111)', async () => {
+  const old = createNewGame({ seed: 1 });
+  old.version = 110;
+  const op = old.crew[0];
+  old.activeMission = { battle: { engine: 2, overwatch: { id: op.id, handle: op.handle, kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0 } } };
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const ow = loaded.activeMission?.battle?.overwatch;
+  assert.ok(ow, 'the fight survives the load'); assert.ok(ow.max > 0); assert.ok(ow.hp > 0 && ow.hp <= ow.max);
+});
+
 test('the old single save moves into slot 1 untouched', () => {
   const old = createNewGame({ seed: 1 });
   store.set('syndicate-save-v1', JSON.stringify(old));

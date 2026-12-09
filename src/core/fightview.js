@@ -61,13 +61,32 @@ function intentOf(b, r, a, o) {
 }
 
 /** A threat as the screen shows it, with the chance and its damage in HP after the target's soak (the line adds neither). */
+/** The sniper's order choices on the round screen (2026-12-09): the same shape as orderChoices. null with no sniper on the perch. */
+export function sniperChoices(b) {
+  const ow = b.overwatch;
+  if (!F.everyRound(ow) || ow.down) return null;
+  const up = F.enemiesUp(b).map((e) => ({ id: e.n, label: enemyName(e.kind, e.n) }));
+  const crew = F.standing(b).map((r) => ({ id: r.id, label: r.handle }));
+  return [
+    { duty: 'pickOff', label: lineText('order.pickOff'), targets: [{ id: null, label: lineText('order.pickOff.any') }, ...up] },
+    { duty: 'cover', label: lineText('order.cover'), targets: crew },
+    { duty: 'holdFire', label: lineText('order.holdFire'), targets: [] },
+    { duty: 'relocate', label: lineText('order.relocate'), targets: [] },
+  ];
+}
+
 /** The sniper's line on the round screen (2026-12-09): whom the scope is on, or that they move off a threatened perch, stay on it, or are out. */
 function scopeLineOf(b, pv) {
   const ow = b.overwatch;
   if (!pv || !F.everyRound(ow)) return null;
   const who = ow.handle;
   if (ow.down) return lineText('view.sniperDown', { who });
+  const o = F.sniperOrder(b);
+  if (o.duty === 'relocate') return lineText('view.sniperRelocates', { who });
   if (F.sniperMoves(b)) return lineText('view.sniperMoves', { who });
+  if (o.duty === 'holdFire') return [lineText('view.sniperHolds', { who }), F.perchThreat(b) ? lineText('view.sniperStays', { who }) : null].filter(Boolean).join(' ');
+  const covering = o.duty === 'cover' && pv.overwatch && b.threats.some((t) => t.kind === 'aim' && !t.cancelled && t.target === o.target && t.enemy === pv.overwatch.enemy);
+  if (covering) return [lineText('view.scopeCover', { who, runner: handleOf(b, o.target), enemy: nameOfEnemy(b, pv.overwatch.enemy) }), F.perchThreat(b) ? lineText('view.sniperStays', { who }) : null].filter(Boolean).join(' ');
   const shot = pv.overwatch && !pv.overwatch.act ? lineText((ow.shots ?? 0) + 1 >= FIGHT.sniper.spotAfter && !F.perchSpotted(b) ? 'view.scopeSpotted' : 'view.scope', { who, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null;
   return F.perchThreat(b) ? [shot, lineText('view.sniperStays', { who })].filter(Boolean).join(' ') : shot;
 }

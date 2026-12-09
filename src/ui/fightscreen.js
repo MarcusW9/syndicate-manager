@@ -6,7 +6,7 @@
 // The player's draft (an order or two and a risk level, until Next round) lives here, not in the game state.
 
 import * as F from '../core/fight.js';
-import { roundView, planView, orderChoices, RISK_ORDER, riskWords } from '../core/fightview.js';
+import { roundView, planView, orderChoices, sniperChoices, RISK_ORDER, riskWords } from '../core/fightview.js';
 import { lineText } from '../core/fighttext.js';
 import { describePending, dyingLine } from '../core/mission.js';
 import { FIGHT } from '../data/fights.js';
@@ -65,7 +65,10 @@ export function takeFightChange(am) {
   const change = {};
   if (d.risk) change.risk = d.risk;
   const orders = {};
-  for (const [id, o] of Object.entries(d.orders)) orders[id] = F.editOrder(b, id, o);
+  for (const [id, o] of Object.entries(d.orders)) {
+    if (id === b.overwatch?.id) change.sniper = o; // the sniper's own order (2026-12-09)
+    else orders[id] = F.editOrder(b, id, o);
+  }
   if (Object.keys(orders).length) change.orders = orders;
   draft = { key: null, sel: null, orders: {}, risk: null, panel: false, pullAsk: false };
   return change;
@@ -134,11 +137,14 @@ function riskPicker(esc, b, d) {
 
 /** The order editor: pick a runner, a duty, and the target the duty takes. Changes wait for Next round. */
 function orderPanel(esc, b, v, d) {
-  const r = b.runners.find((x) => x.id === d.sel);
-  const rows = v.runners.filter((x) => x.state === 'standing');
-  const choices = r ? orderChoices(b, r) : [];
+  // The sniper on the perch (2026-12-09) is a chip of their own after the crew: their orders are Pick off, Cover, Hold fire, Relocate.
+  const sniper = sniperChoices(b);
+  const onSniper = !!sniper && d.sel === b.overwatch.id;
+  const r = onSniper ? { id: b.overwatch.id, handle: b.overwatch.handle } : b.runners.find((x) => x.id === d.sel);
+  const rows = [...v.runners.filter((x) => x.state === 'standing'), ...(sniper ? [{ id: b.overwatch.id, handle: word('order.sniperTag', { who: b.overwatch.handle }) }] : [])];
+  const choices = onSniper ? sniper : r ? orderChoices(b, r) : [];
   const cur = d.orders[d.sel];
-  const here = r ? F.orderOf(b, r) : null;
+  const here = onSniper ? F.sniperOrder(b) : r ? F.orderOf(b, r) : null;
   const dutyOn = (x) => (cur ? cur.duty === x.duty : here?.duty === x.duty);
   const targetOn = (x, t) => (cur ? cur.duty === x.duty && String(cur.target ?? '') === String(t ?? '') : here?.duty === x.duty && String(here.target ?? '') === String(t ?? ''));
   return `<div class="fs-panel" role="group" aria-label="Change orders">
@@ -169,7 +175,7 @@ export function renderFightRound(state, esc, face = () => '') {
   const labelOf = (id) => {
     const o = d.orders[id];
     if (!o) return '';
-    const dutyWord = { attack: 'Attack', protect: 'Protect', support: 'Support', hold: 'Hold', push: b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`, withdraw: 'Pull out' }[o.duty];
+    const dutyWord = { attack: 'Attack', protect: 'Protect', support: 'Support', hold: 'Hold', push: b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`, withdraw: 'Pull out', pickOff: word('order.pickOff'), cover: word('order.cover'), holdFire: word('order.holdFire'), relocate: word('order.relocate') }[o.duty];
     const t = o.target == null ? '' : typeof o.target === 'number' ? ` ${v.enemies.find((e) => e.n === o.target)?.name ?? ''}` : ` ${b.runners.find((r) => r.id === o.target)?.handle ?? ''}`;
     return `${dutyWord}${t}`;
   };

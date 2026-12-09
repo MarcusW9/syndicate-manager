@@ -186,6 +186,7 @@ export function runFight(prev, change = {}) {
   const b = am.battle;
   if (change.risk) Fight.setRisk(b, change.risk);
   for (const [id, o] of Object.entries(change.orders ?? {})) Fight.setOrder(b, id, o);
+  if (change.sniper) Fight.setSniperOrder(b, change.sniper); // the sniper's order (2026-12-09)
   const rng = nextRng(state);
   if (!b.drawn) b.startLines.push(...Fight.startRound(b, rng));
   // A dilemma situation that has passed can come up again; one that still holds does not repeat.
