@@ -581,8 +581,7 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 /* Crew row: name and codename on one line; the status chip sits beside the short role line
    and the bars beside the scout line, so a long status never makes one card taller. */
 /* 2026-11-24 (owner): the status sits above the bars, so the name and role line have the full width. */
-.crewrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "face name name" "face info info" "face scout status" "face scout bars"; column-gap: 12px; row-gap: 2px; align-items: center; }
-.crewrow__status { align-self: end; }
+.crewrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "face name name" "face info info" "face scout meta"; column-gap: 12px; row-gap: 2px; align-items: center; }
 .crewrow > .face { grid-area: face; align-self: center; }
 /* Level-up tab on the portrait (2026-11-23): the "ready" green, cut corner like the panels. */
 .crewrow__face { grid-area: face; align-self: center; position: relative; display: block; line-height: 0; }
@@ -630,15 +629,16 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 .statexplain__down { color: var(--danger); font-weight: 700; }
 .crewrow__name { grid-area: name; line-height: 1.3; }
 .crewrow__info { grid-area: info; line-height: 1.3; }
-.crewrow__status { grid-area: status; justify-self: end; }
+/* The chip and the bars share one box (2026-12-09): a column at the right; on a phone a row that wraps the bars under a long chip. */
+.crewrow__meta { grid-area: meta; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; align-self: start; min-width: 0; }
 .crewrow__scout { grid-area: scout; align-self: start; }
 .crewrow__scout .scoutline { margin-top: 0; }
-.crewrow__bars { grid-area: bars; display: grid; gap: 4px; justify-items: end; align-self: start; padding-top: 3px; }
+.crewrow__bars { display: grid; gap: 4px; justify-items: end; padding-top: 3px; }
 /* Phones: the chip and bars get their own row under the role line, so nothing gets squeezed. */
 @media (max-width: 520px) {
-  .crewrow { grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "face name name" "face info info" "face status bars" "face scout scout"; row-gap: 3px; }
-  .crewrow__status { justify-self: start; }
-  .crewrow__bars { padding-top: 0; }
+  .crewrow { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "face name" "face info" "face meta" "face scout"; row-gap: 3px; }
+  .crewrow__meta { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; align-self: auto; }
+  .crewrow__bars { padding-top: 0; margin-left: auto; }
 }
 /* Cards side by side keep the same height. */
 .list--cols > li { display: flex; }
@@ -3918,7 +3918,7 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dispatch .dsp-week .dsp-next, .dispatch .dsp-head__caption { display: none; }
 .dispatch .dsp-week { order: 0; }
 .dispatch .dispatch__grid { order: 2; }
-@media (max-width: 639px) { .dispatch .dsp-head { flex-wrap: wrap; } .dispatch .dsp-head__next .dsp-next { white-space: normal; } }
+@media (max-width: 639px) { .dispatch .dsp-head { flex-wrap: wrap; } .dispatch .dsp-head__next .dsp-next { white-space: normal; } .dispatch .dsp-status { flex: 0 1 auto; min-width: 0; } } /* the status line may wrap: short bills and who's free overran a 360 phone (2026-12-09) */
 @media (min-width: 1100px) {
   html.dispatch .topbar__dspweek { display: block; flex: 1 1 560px; max-width: 760px; min-width: 0; }
   html.dispatch .topbar__dspweek .dsp-days { border: 0; }
@@ -4299,7 +4299,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
   font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
 .psec__h::after { display: none; }
 .psec__h i { font-style: normal; color: #6a6470; }
-.psec__note { margin-left: auto; font-size: 0.62rem; letter-spacing: 0.1em; color: #86c9a2; white-space: nowrap; }
+.psec__note { margin-left: auto; min-width: 0; font-size: 0.62rem; letter-spacing: 0.1em; color: #86c9a2; text-align: right; } /* may wrap: a long note overran a 360 phone (2026-12-09) */
 .psec__note--short, .psec__note--over { color: var(--dsp-amber); }
 .plabel { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plabel b { color: color-mix(in srgb, var(--dsp-teal) 80%, #fff); font-weight: 600; }
@@ -4421,7 +4421,7 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 
 /* Step 2: the columns. Narrow, they stack (approach, squad, what they'll meet, the orders) and the call is the plan bar pinned to
    the foot, as before; from 1100px: approach over the call | the squad | what they'll meet. */
-.psetup { display: grid; gap: 14px; }
+.psetup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; } /* minmax(0): a wide board or note must not widen the one phone column past the screen (2026-12-09) */
 .psec--ap .pap { display: grid; gap: 5px; }
 .pap__row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: var(--tap); padding: 4px 10px; text-align: left; color: var(--text); font: inherit; cursor: pointer;
   border: 1px solid #2c2a30; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);

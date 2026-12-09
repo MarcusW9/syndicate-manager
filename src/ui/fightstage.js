@@ -700,7 +700,7 @@ export function createStage(svg, deps) {
     const slug = node('line', { class: 'fs-slug', x1: a[0], y1: a[1], x2: a[0], y2: a[1] }); fx.append(slug);
     const t0 = performance.now();
     const step = (now) => {
-      const t = Math.min(1, (now - t0) / s.dur); const h = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; const k = Math.max(0, t - 0.08);
+      const t = Math.min(1, Math.max(0, (now - t0) / s.dur)); const h = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; const k = Math.max(0, t - 0.08);
       slug.setAttribute('x1', a[0] + (b[0] - a[0]) * k); slug.setAttribute('y1', a[1] + (b[1] - a[1]) * k); slug.setAttribute('x2', h[0]); slug.setAttribute('y2', h[1]);
       if (t < 1) requestAnimationFrame(step); else { slug.remove(); for (let i = 0; i < 7; i++) { const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + (hash01(b[0], b[1], i) - 0.5) * 1.6; const d = node('circle', { class: 'fs-spray', cx: b[0], cy: b[1], r: 0.9 + hash01(i, b[0]) * 0.8 }); d.style.setProperty('--dx', `${Math.cos(ang) * 9}px`); d.style.setProperty('--dy', `${Math.sin(ang) * 9 + 4}px`); gone(d, 1300); } }
     };
@@ -759,7 +759,7 @@ export function createStage(svg, deps) {
     const t0 = performance.now();
     const step = (now) => {
       if (!dot.isConnected) return;
-      const k = Math.min(1, (now - t0) / s.dur); const e = k * k * (1.4 - 0.4 * k); // speeds into the landing, as a round does
+      const k = Math.min(1, Math.max(0, (now - t0) / s.dur)); const e = k * k * (1.4 - 0.4 * k); // speeds into the landing, as a round does
       const x = a[0] + (end[0] - a[0]) * e; const y = a[1] + (end[1] - a[1]) * e;
       dot.setAttribute('cx', x); dot.setAttribute('cy', y); trail.setAttribute('x2', x); trail.setAttribute('y2', y);
       if (k < 1) requestAnimationFrame(step); else land();
@@ -827,7 +827,7 @@ export function createStage(svg, deps) {
     const base = Math.atan2(end[1] - a[1], end[0] - a[0]);
     const step = (now) => {
       if (!rod.isConnected) return;
-      const t = Math.min(1, (now - t0) / s.dur);
+      const t = Math.min(1, Math.max(0, (now - t0) / s.dur));
       if (t * s.dur < spin) { const e = (t * s.dur) / spin; draw(a, -Math.PI / 2 + e * Math.PI * 2.5, 12); } // the whirl, round the runner
       else if (lands) { const e = Math.min(1, (t * s.dur - spin) / (s.dur * 0.35)); draw(near, base + (e < 0.5 ? -1.1 + e * 2.2 : 1.1 - (e - 0.5) * 2.2), 13); } // two swings
       else { const e = Math.min(1, (t * s.dur - spin) / (s.dur * 0.35)); draw(near, base - 1.4 + e * 2.8, 15); } // whips past
@@ -871,7 +871,7 @@ export function createStage(svg, deps) {
     const t0 = performance.now();
     const step = (now) => {
       if (!g.isConnected) { streak.remove(); return; }
-      const k = Math.min(1, (now - t0) / Math.max(1, ms)); const e = slow ? 1 - (1 - k) * (1 - k) : k * k;
+      const k = Math.min(1, Math.max(0, (now - t0) / Math.max(1, ms))); const e = slow ? 1 - (1 - k) * (1 - k) : k * k;
       const at = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]; const tail = Math.max(0, e - 0.4);
       aim(g, at, deg); streak.setAttribute('x1', a[0] + (b[0] - a[0]) * tail); streak.setAttribute('y1', a[1] + (b[1] - a[1]) * tail); streak.setAttribute('x2', at[0]); streak.setAttribute('y2', at[1]);
       if (k < 1) requestAnimationFrame(step); else { streak.classList.add('is-gone'); setTimeout(() => streak.remove(), 260); done(g); }
@@ -884,7 +884,7 @@ export function createStage(svg, deps) {
     if (s.dur <= 0 || deps.reduced()) { if (landed) setTimeout(() => lint(end), Math.max(0, hitAt)); return; }
     const bw = bowAt(a, end, col, s.arrow?.street);
     const drawFor = hitAt * 0.55; const t0 = performance.now();
-    const pull = (now) => { const k = Math.min(1, (now - t0) / drawFor); bw.draw(k); if (k < 1) requestAnimationFrame(pull); };
+    const pull = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / drawFor)); bw.draw(k); if (k < 1) requestAnimationFrame(pull); };
     requestAnimationFrame(pull);
     setTimeout(() => {
       bw.draw(0); gone(node('circle', { class: 'fs-bow__twang', cx: a[0], cy: a[1], r: 12 }), 300).style.color = col;
@@ -992,7 +992,7 @@ export function createStage(svg, deps) {
       const link = gone(node('line', { class: 'fs-drone__link', x1: a[0], y1: a[1], x2: a[0], y2: a[1] }), s.dur + 100);
       const hover = [b[0] - 14, b[1] - 20]; const t0 = performance.now();
       const at = (t) => (t < 0.28 ? lerp2(a, hover, 1 - Math.pow(1 - t / 0.28, 3)) : t < 0.62 ? hover : lerp2(hover, a, t > 0.95 ? 1 : (1 - Math.cos(((t - 0.62) / 0.33) * Math.PI)) / 2));
-      const step = (now) => { if (!d.isConnected) return; const t = Math.min(1, (now - t0) / s.dur); const p = at(t); d.setAttribute('transform', `translate(${p[0]} ${p[1]})`); link.setAttribute('x2', p[0]); link.setAttribute('y2', p[1]); if (t < 1) requestAnimationFrame(step); };
+      const step = (now) => { if (!d.isConnected) return; const t = Math.min(1, Math.max(0, (now - t0) / s.dur)); const p = at(t); d.setAttribute('transform', `translate(${p[0]} ${p[1]})`); link.setAttribute('x2', p[0]); link.setAttribute('y2', p[1]); if (t < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
       for (let i = 0; i < 3; i++) setTimeout(() => { gone(node('line', { class: 'fs-bolt', x1: hover[0], y1: hover[1], x2: end[0] + (i - 1) * 3, y2: end[1] }), 180); flash(end, 'fs-spark'); }, s.dur * (0.3 + i * 0.1));
       return;
