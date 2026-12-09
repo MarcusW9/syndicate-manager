@@ -8,6 +8,7 @@ import { OATH, OATH_TEXT, fill } from '../data/oath.js';
 import { recordOf } from './record.js';
 import { loyaltyPoints } from './loyalty.js';
 import { moveCash, money } from './money.js';
+import { copyState } from './copy.js';
 
 export const isSworn = (op) => !!op.sworn;
 export const oathCost = (op) => OATH.costWeeks * op.wage;
@@ -38,7 +39,7 @@ export function weeklyOath(state) {
 export function swearIn(prev, opId) {
   const op = prev.crew.find((o) => o.id === opId);
   if (!op || !oathRead(prev, op).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const sworn = state.crew.find((o) => o.id === opId);
   const cost = oathCost(sworn);
   moveCash(state, -cost, `${sworn.handle} sworn in`);

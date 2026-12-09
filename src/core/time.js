@@ -40,6 +40,7 @@ import { brokerWeek } from './broker.js';
 import { medicExtra, seatedOps } from './seats.js';
 import { isAway } from './crew.js';
 import { returnLastJobs, backroomWages } from './backroom.js';
+import { copyState } from './copy.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAYS_PER_SEASON = 364; // 52 weeks
@@ -77,7 +78,7 @@ export function isBlocked(state) {
 
 /** Advance one day. Returns a new state; never mutates the input. */
 export function advanceDay(prev) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   state.day += 1;
   startCashDay(state); // the top bar shows today's change against this, and what made it up (cashToday)
 

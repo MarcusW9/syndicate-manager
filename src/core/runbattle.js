@@ -14,6 +14,7 @@ import { spotsForRun } from './fightspots.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
 import { startFight, fightTypeOf, runFight, pullBackFight, resolveFightDecision } from './runfight.js';
+import { copyState, copyStepState } from './copy.js';
 
 // --- battles (slice 6; core/battle.js) ----------------------------------------------------------
 
@@ -60,7 +61,7 @@ export function runBattle(prev, orders = {}) {
   if (prev.activeMission?.battle?.engine === 2) return runFight(prev, orders); // orders: { risk, orders } for Take Command
   const am0 = prev.activeMission;
   if (!am0?.battle || currentStep(am0)?.type !== 'battle' || am0.pending || am0.critical) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const b = am.battle;
   const r = playRound(b, nextRng(state), orders);
@@ -93,7 +94,7 @@ export function runBattle(prev, orders = {}) {
  */
 export function handOffFight(prev) {
   if (!prev.activeMission?.battle) return prev;
-  const s = structuredClone(prev);
+  const s = copyStepState(prev);
   s.activeMission.battle.auto = true;
   return s;
 }
@@ -103,7 +104,7 @@ export function pullBack(prev) {
   if (prev.activeMission?.battle?.engine === 2) return pullBackFight(prev);
   const am0 = prev.activeMission;
   if (!am0?.battle || currentStep(am0)?.type !== 'battle' || am0.pending || am0.critical) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   return retreat(state, state.activeMission, { text: 'You call the crew back.', choice: 'They pull back', why: 'You called them back.' });
 }
 

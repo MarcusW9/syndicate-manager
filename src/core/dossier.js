@@ -29,6 +29,7 @@ import { bookGrade } from './book.js';
 import { TONG_RANKS } from '../data/tong.js';
 import { NAMES } from '../config/names.js';
 import { moveCash, money } from './money.js';
+import { copyState } from './copy.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const STAT_KEYS = ['combat', 'stealth', 'tech', 'social', 'piloting', 'medical', 'cool', 'endurance'];
@@ -167,7 +168,7 @@ export function scoutTrip(prev, ref, opId) {
   const card = findCard(prev, ref);
   const op = prev.crew.find((o) => o.id === opId);
   if (!card || !op || scoutLevel(prev, card) >= RIVALS.scoutMax) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   applyScout(state, findCard(state, ref), state.crew.find((o) => o.id === opId));
   return state;
 }
@@ -191,7 +192,7 @@ export function sendScout(prev, ref, opId) {
   const op = prev.crew.find((o) => o.id === opId);
   if (!card || !op || op.freelance || !availability(prev, op).ok || scoutLevel(prev, card) >= RIVALS.scoutMax) return prev;
   if ((prev.sideOut ?? []).some((s) => s.scout === card.id)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const returnDay = state.day + SCOUT_DAYS;
   state.crew.find((o) => o.id === opId).condition.awayUntil = returnDay;
   state.sideOut = [...(state.sideOut ?? []), { taskId: 'scout', scout: card.id, scoutName: card.name, crewIds: [opId], returnDay }];
@@ -230,7 +231,7 @@ export function sendWatch(prev, tongId, opId) {
   const op = prev.crew.find((o) => o.id === opId);
   if (!tong || !op || op.freelance || !availability(prev, op).ok || houseLevel(prev, tong.id) >= WATCH.houseMax) return prev;
   if ((prev.sideOut ?? []).some((s) => s.house === tong.id)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const returnDay = state.day + WATCH_DAYS;
   state.crew.find((o) => o.id === opId).condition.awayUntil = returnDay;
   state.sideOut = [...(state.sideOut ?? []), { taskId: 'house', house: tong.id, houseName: tong.name, crewIds: [opId], returnDay }];
@@ -377,7 +378,7 @@ export function operativeToCard(state, op) {
 export function signCard(prev, ref) {
   const a = approachFor(prev, ref);
   if (!a.ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const card = findCard(state, ref);
   const tong = tongOf(state.rivals, card.tongId);
   moveCash(state, -a.total, `Signed ${card.handle ?? 'a name'} from another tong`);

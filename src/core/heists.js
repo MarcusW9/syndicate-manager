@@ -20,6 +20,7 @@ import { HEISTS, HEIST_RULES, heistById } from '../data/heists.js';
 import { addOffer, templateById } from './jobs.js';
 import { clientById } from './clients.js';
 import { moveCash, money } from './money.js';
+import { copyState } from './copy.js';
 
 const round50 = (n) => Math.round(n / 50) * 50;
 const stillOut = (state, jobId) => state.jobs.some((j) => j.id === jobId) || state.activeMission?.jobId === jobId || (state.awayJobs ?? []).some((j) => j.mission?.jobId === jobId);
@@ -96,7 +97,7 @@ export function canBuyStep(state, heistId, stepId) {
 export function buyStep(prev, heistId, stepId) {
   const check = canBuyStep(prev, heistId, stepId);
   if (!check.ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const def = heistById(heistId);
   const h = state.heists[heistId];
   moveCash(state, -check.price, 'Heist prep bought');

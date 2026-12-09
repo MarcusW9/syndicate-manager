@@ -9,6 +9,7 @@ import { RETIREMENT_RESOLVER } from './retirement.js';
 import { POACH_RESOLVER } from './mobility.js';
 import { CONTRACT_RESOLVER } from './contracts.js';
 import { EXPEDITION_RESOLVER } from './expeditions.js';
+import { copyState } from './copy.js';
 
 /** kind -> (state, msg, optionId) => void. Mutates the (cloned) state; leaves msg.resolved to decide. */
 export const RESOLVERS = {
@@ -27,7 +28,7 @@ export function resolveDecision(prev, msgId, optionId) {
   const resolver = msg && RESOLVERS[msg.kind];
   // A raid call's options are live (who is home changes after it is posted), and RAID_RESOLVER checks them itself.
   if (!resolver || msg.resolved || (msg.kind !== 'raid' && !msg.options?.some((o) => o.id === optionId && !o.disabled))) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   resolver(state, state.inbox.find((m) => m.id === msgId), optionId);
   return state;
 }

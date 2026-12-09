@@ -32,6 +32,7 @@ import { lineText, nameList, chanceWord } from './fighttext.js';
 import * as Fight from './fight.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
+import { copyState, copyStepState } from './copy.js';
 
 /** The fight type a job plays on engine 2, or null (every other job stays on engine 1; a raid builds its own holdHall fight, core/raids.js startRaidFight). */
 export const fightTypeOf = (templateId) => FIGHT_JOBS[templateId] ?? null;
@@ -176,7 +177,7 @@ function drawAhead(state, am) {
 export function runFight(prev, change = {}) {
   const am0 = prev.activeMission;
   if (!am0?.battle || am0.battle.engine !== 2 || currentStep(am0)?.type !== 'battle' || am0.pending || am0.critical) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const b = am.battle;
   if (change.risk) Fight.setRisk(b, change.risk);
@@ -335,7 +336,7 @@ function retreatFight(state, am, { text, choice, why, cause = text }) {
 export function pullBackFight(prev) {
   const am0 = prev.activeMission;
   if (!am0?.battle || am0.battle.engine !== 2 || currentStep(am0)?.type !== 'battle' || am0.pending || am0.critical) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const end = Fight.pullBack(state.activeMission.battle);
   return retreatFight(state, state.activeMission, { text: 'You call the crew back', choice: 'They pull back', why: 'You called them back.', cause: end.text });
 }

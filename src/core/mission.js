@@ -70,6 +70,7 @@ import { lootFor } from './loot.js';
 import { statLabel } from '../data/stats.js';
 import { markDays } from './advlog.js';
 import { notePyramidJob } from './pyramid.js';
+import { copyState, copyStepState } from './copy.js';
 
 const EXIT_KINDS = new Set(['abort', 'extract']);
 const STABILISE_DIFFICULTY = 9;
@@ -191,7 +192,7 @@ export function currentStep(am) {
  * it doesn't call you: core/autorun.js ORDERS) }.
  */
 export function startMission(prev, jobId, crewIds, approach, opts = {}) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const job = state.jobs.find((j) => j.id === jobId);
   if (!job) return prev;
   const tpl = templateById(job.templateId);
@@ -305,7 +306,7 @@ export function followStops(prev) {
   const am0 = prev.activeMission;
   const step = currentStep(am0);
   if (!am0?.maps || am0.critical || am0.pending || !['stop', 'clue'].includes(step?.type)) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const tpl = templateById(am.templateId);
   // Arriving at the job itself (its own map): the arrival line, then the job's own queue. A step of its own (2026-11-24),
@@ -348,7 +349,7 @@ export function followStops(prev) {
 // --- beats -----------------------------------------------------------------
 
 export function revealBeat(prev) {
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'beat') return prev;
@@ -412,7 +413,7 @@ function spotTwist(state, am, step) {
 /** Step past a zone marker (the run moves on: the way in, inside, the target, the way out). */
 export function enterZone(prev) {
   if (currentStep(prev.activeMission)?.type !== 'zone' || prev.activeMission.pending || prev.activeMission.critical) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const zone = currentStep(am).zone;
   am.zone = zone;
@@ -470,7 +471,7 @@ export function exitRun(state, am, { text, choice, report, why, payCut = 1 }) {
 export function runIncident(prev) {
   const step = currentStep(prev.activeMission);
   if (step?.type !== 'incident' || prev.activeMission.pending || prev.activeMission.critical) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const tpl = templateById(am.templateId);
   const able = actors(state, am);
@@ -651,7 +652,7 @@ export function resolvePending(prev, optionId) {
   const choices = am0.pending.kind === 'dilemma' ? fightChoices(am0.pending, am0.battle) : decisionChoices(am0.pending, { patient: am0.pending.opId ? opById(prev, am0.pending.opId) : null, standby: am0.battle?.engine === 2 ? null : standbyReady(prev, am0), raid: !!am0.raid, engine2: am0.battle?.engine === 2 });
   const choice = choices.find((c) => c.id === optionId);
   if (!choice) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const view = describePending(state);
   if (am.pending.kind === 'door' || am.pending.kind === 'standoff' || am.pending.kind === 'dilemma') return resolveBattleDecision(state, am, choice, view);
@@ -883,7 +884,7 @@ export function crisisOdds(state) {
 }
 
 export function chooseOption(prev, choiceId) {
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'crisis') return prev;
@@ -1054,7 +1055,7 @@ export function describeCritical(state) {
 }
 
 export function resolveCritical(prev, option) {
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   if (!am?.critical) return prev;
   const op = opById(state, am.critical);
@@ -1159,6 +1160,7 @@ export function fallenOf(am, deaths, how) {
 function finish(state) {
   const am = state.activeMission;
   if (am.done) return;
+  if (state.rivals) state.rivals = copyState(state.rivals); // a step's state shares the city with the one before it (copy.js copyStepState): the job's end writes to it, so its own copy first
   if (am.raid) { finishRaid(state); return; } // a raid on a hall ends its own way (core/raids.js)
   if (am.post) { finishPost(state); return; } // a hit security post ends its own way (core/contracts.js)
   if (am.expedition) { finishExpeditionFight(state); return; } // an expedition's fight too (core/expeditions.js)
@@ -1466,7 +1468,7 @@ function finish(state) {
 
 export function closeMission(prev) {
   if (!prev.activeMission?.done) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const am = state.activeMission;
   state.activeMission = null;
   // Freelancers go home after the job; one hired for a hands-off job still out stays with it.

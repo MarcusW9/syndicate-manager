@@ -16,6 +16,7 @@ import { rankForHalls } from './tong.js';
 import { moveCash, money } from './money.js';
 import { PIECES, ROOM_EFFECT } from '../data/hallBuild.js';
 import { HALLS } from '../data/sites.js';
+import { copyState } from './copy.js';
 
 const districtName = (d) => NAMES.districts?.[d] ?? d;
 const districtInText = (d) => NAMES.districtsInText?.[d] ?? districtName(d);
@@ -78,7 +79,7 @@ export function canOpenHall(state, district) {
 /** Open a hall in a district: pay the deposit; it starts small. Returns the new state, or prev. */
 export function openHall(prev, district) {
   if (!canOpenHall(prev, district).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const site = HALL_SITES[district];
   moveCash(state, -site.deposit, `New hall: ${site.place ?? district}`);
   state.halls = [...(state.halls ?? []), { district, beds: site.beds, rent: site.rent, level: 1, opened: state.day, build: [], owned: false }];
@@ -115,7 +116,7 @@ export function buyPrice(state, district) {
 export function buyHall(prev, district) {
   const price = buyPrice(prev, district);
   if (price == null || prev.cash < price) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const h = hallIn(state, district);
   moveCash(state, -price, 'Bought the hall');
   h.owned = true;
@@ -133,7 +134,7 @@ export function buyHall(prev, district) {
 export function expandHall(prev, district) {
   const x = nextHallExpansion(prev, district);
   if (!x || prev.cash < x.cost) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const h = hallIn(state, district);
   moveCash(state, -x.cost, 'Made the hall bigger');
   h.beds += x.beds;
@@ -163,7 +164,7 @@ export function canMove(state, opId, district) {
 /** Move a runner into another hall: they count there at once, and settle in for the rest of the day. */
 export function moveToHall(prev, opId, district) {
   if (!canMove(prev, opId, district).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const op = state.crew.find((o) => o.id === opId);
   op.hall = district;
   op.settlingDay = state.day;

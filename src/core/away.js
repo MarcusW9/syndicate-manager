@@ -22,6 +22,7 @@ export { dayDone };
 import { QUIET_LINES } from '../data/away.js';
 import { jobDayLine, startFacts, capLog } from './advlog.js';
 import { mapsOf, stopOf, runSite, MULTI_MAP } from './multimap.js';
+import { copyState } from './copy.js';
 
 const crewOf = (s, am) => [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id])].filter(Boolean).map((id) => s.crew.find((o) => o.id === id)).filter(Boolean);
 const names = (ops) => (ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle}` : ops[0]?.handle ?? 'The crew');
@@ -87,7 +88,7 @@ function callMessage(s, am) {
  */
 export function advanceAway(prev) {
   if (!(prev.awayJobs ?? []).length || prev.activeMission) return prev;
-  let s = structuredClone(prev);
+  let s = copyState(prev);
   const keep = [];
   for (const j of s.awayJobs) {
     // An engine-2 dilemma (core/runfight.js) is open until the end of the day it came in; then the crew carries on with its orders (spec 30).
@@ -146,7 +147,7 @@ export function advanceAway(prev) {
 export function takeCall(prev, jobId) {
   const j = (prev.awayJobs ?? []).find((x) => x.mission.jobId === jobId);
   if (!j || prev.activeMission) return prev;
-  const s = structuredClone(prev);
+  const s = copyState(prev);
   const job = s.awayJobs.find((x) => x.mission.jobId === jobId);
   s.awayJobs = s.awayJobs.filter((x) => x !== job);
   // calledAt: the step the call was taken at, so a watched job's stop doesn't call again once you're on the line.
@@ -161,7 +162,7 @@ export const canLetRun = (s) => dayDone(s.activeMission);
 /** Hand the job on screen back to its crew: it carries on from tomorrow, on their orders. */
 export function letThemRun(prev) {
   if (!canLetRun(prev)) return prev;
-  const s = structuredClone(prev);
+  const s = copyState(prev);
   const am = s.activeMission;
   const { returnDay, ...away } = am.away;
   s.activeMission = null;
@@ -172,7 +173,7 @@ export function letThemRun(prev) {
 /** Take command of the job on screen: it plays to the end now, with fights waiting for your orders. */
 export function takeCommand(prev) {
   if (!prev.activeMission?.away || prev.activeMission.done) return prev;
-  const s = structuredClone(prev);
+  const s = copyState(prev);
   s.activeMission.away.command = true;
   if (s.activeMission.callIn === 'never') s.activeMission.callIn = 'risky';
   return s;

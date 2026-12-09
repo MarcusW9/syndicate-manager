@@ -21,6 +21,7 @@ import { newPyramid } from './pyramid.js';
 import { PYRAMID } from '../data/pyramid.js';
 import { cleanTongName, tongNameProblem } from './tongname.js';
 import { startCashDay } from './money.js';
+import { copyState } from './copy.js';
 
 export const SAVE_VERSION = 107;
 
@@ -154,7 +155,7 @@ export function chooseFounders(prev, ids, tongName) {
   const candidates = prev.founding?.candidates ?? [];
   const picked = [...new Set(ids)].map((id) => candidates.find((c) => c.id === id)).filter(Boolean);
   if (picked.length !== FOUNDERS_TO_PICK || ids.length !== FOUNDERS_TO_PICK) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   state.crew = picked.map((r) => recruitToOperative(structuredClone(r), { condition: freshCondition(), history: ['Day 1: one of the founding crew'] }));
   state.founding = null;
   if (tongName !== undefined && !tongNameProblem(state, tongName)) state.tongName = cleanTongName(tongName);

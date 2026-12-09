@@ -22,6 +22,7 @@ import { rollPotential, rollCeiling, rollScoutError, scoutFor, potentialRead, pr
 import { moveCash, money } from './money.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
+import { copyState } from './copy.js';
 
 export const STARTING_ROSTER_CAP = 8;
 export const LEAD_DAYS = 7;
@@ -282,7 +283,7 @@ export function recruitToOperative(r, { condition, history, gear = null }) {
 }
 
 export function hire(prev, recruitId) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const r = state.recruits?.find((x) => x.id === recruitId);
   if (!r || !canHire(state, r).ok) return prev;
   moveCash(state, -signingFee(r), `Signed ${r.handle}`);
@@ -303,7 +304,7 @@ export function hire(prev, recruitId) {
 
 /** One haggle per recruit, rolled by your best talker. Success: 15% lower wage. */
 export function haggle(prev, recruitId) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const r = state.recruits?.find((x) => x.id === recruitId);
   if (!r || r.haggled) return prev;
   r.haggled = true;
@@ -315,7 +316,7 @@ export function haggle(prev, recruitId) {
 }
 
 export function passRecruit(prev, recruitId) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   state.recruits = (state.recruits ?? []).filter((x) => x.id !== recruitId);
   return state;
 }

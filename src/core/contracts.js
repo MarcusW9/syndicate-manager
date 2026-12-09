@@ -45,6 +45,7 @@ import { rollTarget } from './risk.js';
 import { autoRun } from './autorun.js';
 import { closeMission } from './mission.js';
 import { postTemplate } from '../data/contracts.js';
+import { copyState } from './copy.js';
 
 export const CONTRACT = {
   boardSize: 3, // offers up each week (Monday), gone by Sunday
@@ -126,7 +127,7 @@ export function takeContract(prev, offerId, crewIds) {
   if (!offer || !crewIds.length || crewIds.length > offer.slots || new Set(crewIds).size !== crewIds.length) return prev;
   const crew = crewIds.map((id) => prev.crew.find((o) => o.id === id));
   if (crew.some((o) => !o || o.freelance || !availability(prev, o).ok)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const ct = (state.contracts = contractsOf(state));
   const endDay = state.day + offer.days;
   for (const id of crewIds) state.crew.find((o) => o.id === id).condition.awayUntil = endDay;
@@ -154,7 +155,7 @@ function endContract(state, c, how) {
 export function pullOff(prev, contractId) {
   const c0 = contractsOf(prev).active.find((c) => c.id === contractId && !c.ended);
   if (!c0) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const c = state.contracts.active.find((x) => x.id === contractId);
   if (state.inbox.some((m) => m.kind === 'contract' && !m.resolved && m.payload?.contractId === contractId)) return prev; // answer the call first
   endContract(state, c, 'pulled');
@@ -287,7 +288,7 @@ export function helpers(state, c) {
 export function toggleHelp(prev, msgId, opId) {
   const m0 = prev.inbox.find((m) => m.id === msgId && m.kind === 'contract' && !m.resolved);
   if (!m0) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const m = state.inbox.find((x) => x.id === msgId);
   const c = contractsOf(state).active.find((x) => x.id === m.payload.contractId);
   if (!c) return prev;
