@@ -3,7 +3,7 @@
 // Vex carries the shotgun and fires twice. Today the stage would draw a gun's single tracer, one body at a time; the proposals show a
 // spread that drops several of one group in one beat, each in its own idea.
 (function () {
-  const { wait, tween, P, ring, sparks, float, shake, bolt, el, label, ease, lerp, fade } = Kit;
+  const { wait, tween, P, ring, sparks, float, shake, bolt, el, label, ease, lerp, fade, dmg } = Kit;
   const S = 'V', ORANGE = '#ffb347', BODY = '#ff8a98';
   // Two loose groups: the near one (the shotgun's first blast) and the far one.
   const NEAR = [[214, 118], [228, 136], [206, 146], [240, 112], [232, 158]];
@@ -78,6 +78,28 @@
             tally(u, [m[0], m[1] - 20], '×' + kills.length); await wait(1000);
           }
           await wait(400);
+        } },
+      { id: 'close', tag: 'Proposal', name: 'Run in, point-blank', note: 'The owner’s rule: close is devastating. Round 1 Vex spends the round closing in (the close fighters’ rule, shown in the preview) and stands at the near group, as the map already stands anyone in among a group. Round 2 the point-blank blast: a short, wide flash, three thrown back hard, and the last two of that group break and scatter (per-group flee). About 1.2 s for the blast; the run in plays as an ordinary move.',
+        async play(u) {
+          const ds = swarm(u); const rt = (n, w) => { const t = label(u, [62, 228], `ROUND ${n} · ${w}`, '#8b93a3'); t.style.fontSize = '8px'; return t; };
+          const v = u.tok[S], from = v.pos, near = ds.slice(0, 5), m = mid(near.map((d) => d.pos)), stand = lerp(m, from, 34 / Math.hypot(m[0] - from[0], m[1] - from[1]));
+          let r = rt(1, 'CLOSING IN'); await wait(300); await tween(650, (t) => { const p = lerp(from, stand, ease.io(t)); v.g.setAttribute('transform', `translate(${p[0]} ${p[1]})`); }); v.pos = stand; await wait(500); r.remove();
+          r = rt(2, 'POINT-BLANK'); await wait(250); const a = v.pos;
+          const c = cone(u, a, m, 34, 70); recoil(u); sparks(u, a, ORANGE, 10, 12, 240); const fl = el('circle', { cx: a[0], cy: a[1], r: 4, fill: '#fff3b0' }, u.fx); tween(220, (t) => { fl.setAttribute('r', 4 + 18 * t); fl.style.opacity = 1 - t; }).then(() => fl.remove());
+          for (let k = 0; k < 9; k++) { const an = c.base + (Math.random() * 2 - 1) * c.h, l = 50 + Math.random() * 30; bolt(u, a, [a[0] + Math.cos(an) * l, a[1] + Math.sin(an) * l], '#ffe0a8', 110, 1.3); }
+          await wait(110); for (const i of [0, 1, 3]) { pop(u, ds[i], away(a, ds[i].pos, 26)); float(u, ds[i].pos, '−18', '#ffb0b8'); }
+          tally(u, [m[0], m[1] - 22], '×3'); await wait(600);
+          const brk = label(u, [m[0] + 30, m[1] + 30], 'BREAKS', '#8b93a3'); brk.style.fontSize = '9px';
+          for (const i of [2, 4]) { const d = ds[i], f = d.pos, to = [f[0] + 90, f[1] + (i === 2 ? -40 : 30)]; tween(700, (t) => { d.pos = lerp(f, to, ease.in(t)); d.g.style.opacity = 1 - t; }); }
+          await wait(1200); fade(brk, 300); r.remove(); await wait(300);
+        } },
+      { id: 'far', tag: 'Proposal', name: 'From range: it falls short', note: 'The other half of the rule, shown honestly so it teaches without text: only the far group is up, and from open ground the cone is wide and faint, most pellets fall short in little puffs, and one drone takes a scratch (−3, not down). Nothing drops. As quick as an ordinary shot (about 400 ms); the point is that it looks weak.',
+        async play(u) {
+          const ds = swarm(u); ds.slice(0, 5).forEach((d) => d.g.remove()); await wait(400); const a = P(u, S), far = ds.slice(5), m = mid(far.map((d) => d.pos));
+          const c = cone(u, a, m, 16, 190); recoil(u); sparks(u, a, ORANGE, 5, 6, 200);
+          for (let k = 0; k < 8; k++) { const an = c.base + (Math.random() * 2 - 1) * c.h, l = 95 + Math.random() * 55, end = [a[0] + Math.cos(an) * l, a[1] + Math.sin(an) * l]; bolt(u, a, end, '#c9a878', 180, 0.8); setTimeout(() => { const p = el('circle', { cx: end[0], cy: end[1], r: 1.5, fill: '#8b93a3' }, u.fx); tween(400, (t) => { p.setAttribute('r', 1.5 + 3 * t); p.style.opacity = 0.7 * (1 - t); }).then(() => p.remove()); }, 180); }
+          await wait(260); const d = ds[6]; sparks(u, d.pos, '#cfd6e0', 3, 5, 200); float(u, d.pos, '−3', '#ffb0b8'); knock(d, [3, -1]);
+          const t = label(u, [m[0], m[1] + 40], 'OUT OF RANGE', '#8b93a3'); t.style.fontSize = '9px'; t.setAttribute('text-anchor', 'middle'); await wait(1300); fade(t, 300); await wait(300);
         } },
     ],
   });

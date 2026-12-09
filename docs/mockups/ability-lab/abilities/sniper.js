@@ -3,7 +3,7 @@
 // hit on Guard A (the headshot), round 3 Guard B has spotted the perch and aims at it, and the sniper either moves or is hit. The sniper
 // is a token on the map's top edge with their own HP bar, so they read as one of the crew, far away.
 (function () {
-  const { wait, tween, P, ring, sparks, float, shake, dmg, bolt, grow, fade, el, label, ease, lerp, bars } = Kit;
+  const { wait, tween, P, ring, sparks, float, shake, dmg, bolt, grow, fade, el, label, ease, lerp, bars, threat, setHp } = Kit;
   const PERCH = [180, 12], PERCH2 = [70, 12], Y = '#f2d541', CY = '#3de8d8', RED = '#ff3d5f';
 
   // The sniper's token: a crew token on the top edge with a small rifle glyph under it and an HP bar (they can be hurt now).
@@ -18,6 +18,7 @@
     o.move = (to, ms) => { const from = o.pos; o.pos = to; return tween(ms, (t) => { const p = lerp(from, to, t); g.setAttribute('transform', `translate(${p[0]} ${p[1]})`); }, ease.io); };
     return o;
   }
+  const saved = async (u, t, from, to, who) => { const m = lerp(P(u, from), P(u, to), 0.5); const l = label(u, [m[0], m[1] - 10], 'SAVED ' + who, CY); l.style.fontSize = '9px'; l.setAttribute('text-anchor', 'middle'); await t.cancel('', CY); setTimeout(() => fade(l, 300), 500); };
   const roundTag = (u, n) => { const t = label(u, [26, 228], 'ROUND ' + n, '#8b93a3'); t.style.fontSize = '8px'; return t; };
   const loud = (u) => { const t = label(u, [300, 228], 'LOUD · HEAT +1', '#ff9a5a'); t.style.fontSize = '8px'; tween(1400, (e) => (t.style.opacity = e < 0.8 ? 1 : 1 - (e - 0.8) / 0.2)).then(() => t.remove()); };
   const glint = async (u, at) => { const gl = el('g', {}, u.fx); el('path', { d: 'M0 -7V7M-7 0H7', stroke: '#fff', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, gl); await tween(420, (t) => gl.setAttribute('transform', `translate(${at[0] + 8} ${at[1] - 4}) scale(${Math.sin(t * Math.PI)}) rotate(${t * 90})`)); gl.remove(); };
@@ -75,6 +76,22 @@
           const old = [...s.pos]; await tween(160, (t) => (s.g.style.opacity = 1 - t)); s.g.setAttribute('transform', `translate(${PERCH2[0]} ${PERCH2[1]})`); s.pos = PERCH2;
           const path = el('line', { x1: old[0], y1: old[1] + 18, x2: PERCH2[0], y2: PERCH2[1] + 18, stroke: CY, 'stroke-width': 1, 'stroke-dasharray': '2 3' }, u.fx); await tween(200, (t) => (s.g.style.opacity = t)); fade(path, 800);
           await bolt(u, P(u, 'g2'), old, '#ff8a98', 160, 1.4); fade(sc, 200); sparks(u, old, '#cfd6e0', 6, 8); await wait(1000); rt.remove(); await wait(200);
+        } },
+      { id: 'save', tag: 'Proposal', name: 'The save, the headshot, the dodge', note: 'Built around the sniper’s payoffs (owner: a pick should enhance something or pay off on screen). Each round opens with a guard’s aim on one of the crew; the sniper’s quick tracer and late crack drop that guard and the aim line snaps: SAVED MARA. Round 2 is a headshot, the only shot with the bars. Round 3 Guard B has spotted the perch: the sniper slips down the ledge and B’s shot cracks the empty spot (MISSED). The rules already aim overwatch at whoever threatens a runner in the open worst; a save is shown only when the shot puts that guard down. About 1.4 s a round.',
+        async play(u) {
+          const s = perch(u); setHp(u, 'g3', 0.3);
+          // Round 1: Guard C has Mara; the shot drops C and the aim snaps.
+          let rt = roundTag(u, 1); let t = threat(u, 'g3', 'M'); await wait(600);
+          await bolt(u, s.pos, P(u, 'g3'), '#fff', 70, 1.8); await wait(220); loud(u); hit(u, 'g3', 13); ring(u, P(u, 'g3'), '#fff', 30, 520, 1.2); drop(u, 'g3');
+          await saved(u, t, 'g3', 'M', 'MARA'); await wait(700); t.remove(); rt.remove();
+          // Round 2: Guard A has Kade; the headshot, with the bars.
+          rt = roundTag(u, 2); t = threat(u, 'g1', 'K'); await wait(500); bars(u.svg, true, 'HEADSHOT'); await wait(300);
+          await bolt(u, s.pos, P(u, 'g1'), '#fff', 380, 2.2); hit(u, 'g1', 26, true); headshot(u, P(u, 'g1')); drop(u, 'g1'); await saved(u, t, 'g1', 'K', 'KADE'); await wait(500); bars(u.svg, false); t.remove(); rt.remove();
+          // Round 3: spotted; the sniper slips away and B wastes the shot.
+          rt = roundTag(u, 3); const sp = label(u, [s.pos[0] + 14, s.pos[1] + 4], 'SPOTTED', RED); sp.style.fontSize = '8px'; const aim = await aimAt(u, P(u, 'g2'), s.pos); await wait(350);
+          const old = [...s.pos]; dust(u, old); fade(sp, 150); await s.move(PERCH2, 460); fade(aim, 120);
+          await bolt(u, P(u, 'g2'), old, '#ff8a98', 160, 1.4); sparks(u, old, '#cfd6e0', 6, 8); const ms = label(u, [old[0], old[1] + 30], 'MISSED', '#8b93a3'); ms.style.fontSize = '9px'; ms.setAttribute('text-anchor', 'middle');
+          await wait(1100); fade(ms, 300); rt.remove(); await wait(300);
         } },
     ],
   });
