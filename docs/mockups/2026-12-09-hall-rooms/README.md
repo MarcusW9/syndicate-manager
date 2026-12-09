@@ -123,3 +123,24 @@ still cuts to the compound from above.
 **The owner's take:** "Sideview looks nicer standalone but doesnt work with the portraits on the body's that looks goofy so I
 think we'll have to go to the top down view probably." Then: "what about once you click on a building you can build it up with the
 sideview (no icons / crew) just a building mode". Regenerate: `ONLY=side node …/capture.mjs` (`side.mjs`; needs ffmpeg).
+
+## T: building mode, and the dorms upgraded (owner: "what about once you click on a building you can build it up with the sideview (no icons / crew) just a building mode"; "Can the bedrooms be upgraded? ... something maybe like a cyberpunk pod")
+
+Building mode is the side view with nobody drawn in it: a chip on each room says what it is and who uses it, in words ("Dorm 2 ·
+Capsules · 4 beds · 4 taken · Gale asleep", "Clinic · Mist · hurt, 3 days"), "+ Add a floor" sits over the roof, and tapping a
+room picks it. Living stays top-down (L): tap a floor to go in and see the crew. The picked room's panel offers its upgrades. A
+dorm has three tiers, drawn in `roomhifi.mjs drawDormTier`: **Bunks** (the old steel bunks, as before), **Capsules** (a plywood
+box each fitted into the old room, a blind and a reading light, drawers under), **Pods** (white moulded pods three high, frosted
+sliding doors, light strips and a screen inside, the room panelled and lit by LED). The numbers are placeholders for the owner
+to judge, nothing in the rules yet: Capsules sleep 4 and shed 2 more fatigue a night (¥8,000); Pods sleep 6 and shed 4 more
+(¥20,000, the hall at level 2).
+
+| Shot | What |
+| --- | --- |
+| `T-build` | Building mode on a desktop: Dorm 1 (bunks) picked, Dorm 2 already Capsules, the upgrade panel with the three tiers |
+| `T-build-phone`, `T-build-phone-upgrade` | The same on a phone: the building, then the upgrade panel under it |
+| `T-tiers` | The same dorm at the three tiers, side by side |
+| `T-tiers-art`, `T-build-art` | The pictures alone (the building with Dorm 1 as Capsules and Dorm 2 as Pods) |
+
+The owner on seeing the tiers: "Great", "Looks good". Regenerate: `ONLY=build node …/capture.mjs` (`build.mjs`).
+

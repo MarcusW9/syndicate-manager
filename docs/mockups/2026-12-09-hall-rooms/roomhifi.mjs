@@ -936,7 +936,7 @@ function drawDen3(id, u, K3, rect) {
   return s;
 }
 
-export function sectionLife(id = 'rl') {
+export function sectionLife(id = 'rl', o = {}) {
   const u = U(id);
   const rng = seeded(20261210);
   const W = 1560, H = 1420;
@@ -946,7 +946,7 @@ export function sectionLife(id = 'rl') {
   const GROUND = storeys[2].floor + 22;
   const left = (k) => [L + WT, storeys[k].y, MID - 6 - (L + WT), RH];
   const right = (k) => [MID + 6, storeys[k].y, Rr - WT - (MID + 6), RH];
-  let s = defs(id, sectionPatterns(id) + [0, 1, 2].map((k) => `<clipPath id="${id}-cL${k}"><rect x="${left(k)[0]}" y="${left(k)[1]}" width="${left(k)[2]}" height="${RH}"/></clipPath><clipPath id="${id}-cR${k}"><rect x="${right(k)[0]}" y="${right(k)[1]}" width="${right(k)[2]}" height="${RH}"/></clipPath>`).join(''));
+  let s = defs(id, sectionPatterns(id) + tierPatterns(id) + [0, 1, 2].map((k) => `<clipPath id="${id}-cL${k}"><rect x="${left(k)[0]}" y="${left(k)[1]}" width="${left(k)[2]}" height="${RH}"/></clipPath><clipPath id="${id}-cR${k}"><rect x="${right(k)[0]}" y="${right(k)[1]}" width="${right(k)[2]}" height="${RH}"/></clipPath>`).join(''));
   const K3 = kit3(id, u);
   // ---- the night
   s += R(0, 0, W, H, u('skyN'));
@@ -969,7 +969,7 @@ export function sectionLife(id = 'rl') {
   // ---- the rooms
   const room = (k, side, svg) => `<g clip-path="url(#${id}-c${side}${k})">${svg}</g>`;
   s += room(0, 'L', drawCanteen3(id, u, K3, left(0))) + room(0, 'R', drawDen3(id, u, K3, right(0)));
-  s += room(1, 'L', drawDorm1(id, u, K3, left(1), { made: true })) + room(1, 'R', drawDorm2(id, u, K3, right(1), { made: true }));
+  s += room(1, 'L', o.d1Tier > 1 ? drawDormTier(id, u, K3, left(1), o.d1Tier) : drawDorm1(id, u, K3, left(1), { made: true })) + room(1, 'R', o.d2Tier > 1 ? drawDormTier(id, u, K3, right(1), o.d2Tier) : drawDorm2(id, u, K3, right(1), { made: true }));
   s += room(2, 'L', drawWork(id, u, K3, left(2))) + room(2, 'R', drawClinic3(id, u, K3, right(2)));
   // ---- the cut: slabs, walls, the doorways through the middle wall, doors out onto the fire escape
   const cut = (x, y, w, hh) => R(x, y, w, hh, u('cut')) + R(x, y, w, 2, '#8a96a8', 'opacity=".5"') + R(x, y, 2, hh, '#8a96a8', 'opacity=".35"');
@@ -1015,5 +1015,131 @@ export function sectionLife(id = 'rl') {
     roofIn: [Rr - 40, ROOF - 6], nest: [nx + 90, ROOF - 6],
   });
   levels.forEach((ly, k) => { sp[`land${k}`] = [FX1 - 14, ly - 4]; sp[`landIn${k}`] = [FX0 + 14, ly - 4]; if (k < levels.length - 1) sp[`half${k}`] = [FX0 + 20, (ly + levels[k + 1]) / 2 - 2]; });
-  return { w: W, h: H, svg: s, spots: sp, levels };
+  const rect = (r) => ({ x: r[0] / W * 100, y: r[1] / H * 100, w: r[2] / W * 100, h: r[3] / H * 100 });
+  return { w: W, h: H, svg: s, spots: sp, levels, rooms: { canteen: rect(ca), den: rect(dn), dorm1: rect(left(1)), dorm2: rect(d2), work: rect(wb), clinic: rect(cl) } };
+}
+
+// ------------------------------------------------------------------------------------------------------------------------------
+// Room upgrades (owner: "Can the bedrooms be upgraded? ... something maybe like a cyberpunk pod"): one dorm at three tiers.
+// Tier 1 the old steel bunks (drawDorm1); tier 2 capsules, plywood boxes fitted into the old room, a blind and a reading light
+// each; tier 3 sleep pods, white moulded shells three high, frosted sliding doors, light strips, the room panelled and lit by LED.
+// ------------------------------------------------------------------------------------------------------------------------------
+
+const tierPatterns = (id) => `
+  <pattern id="${id}-ply" width="60" height="18" patternUnits="userSpaceOnUse"><rect width="60" height="18" fill="#9a7448"/><path d="M0 5q15 -3 30 0t30 0M0 13q20 3 40 -1t20 1" stroke="#7e5c36" stroke-width="1" fill="none"/></pattern>
+  <pattern id="${id}-panel" width="80" height="120" patternUnits="userSpaceOnUse"><rect width="80" height="120" fill="#1a1f2c"/><rect x="1" y="1" width="78" height="118" fill="#1e2433"/><path d="M0 60h80" stroke="#151a25" stroke-width="2"/><circle cx="6" cy="6" r="1.2" fill="#2c3446"/><circle cx="74" cy="114" r="1.2" fill="#2c3446"/></pattern>
+  <linearGradient id="${id}-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".55" stop-color="#cdd6de"/><stop offset="1" stop-color="#8e9aa8"/></linearGradient>
+  <linearGradient id="${id}-podIn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1a44"/><stop offset=".5" stop-color="#1a2a48"/><stop offset="1" stop-color="#14203a"/></linearGradient>
+  <linearGradient id="${id}-frost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".55"/><stop offset="1" stop-color="#b8d4ec" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="${id}-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a5a" stop-opacity=".5"/><stop offset="1" stop-color="#0d1120" stop-opacity="0"/></linearGradient>`;
+
+/** A capsule seen from its long side: a plywood box, an opening along it, the bed inside, a blind half down, a reading light. */
+function capsule(id, u, x, y, len, hgt, { blind = '#3a6a8a', num = '01', down = 0.4, flip = false } = {}) {
+  let s = R(x + 4, y + 6, len, hgt, '#000', `opacity=".45" filter="url(#${id}-soft)"`);
+  s += R(x, y, len, hgt, u('ply'), 'rx="10"') + R(x, y, len, hgt, u('fold'), 'rx="10" opacity=".7"') + R(x, y, len, 3, '#c9a070', 'rx="2" opacity=".7"');
+  const ox = x + 22, oy = y + 16, ow = len - 44, oh = hgt - 30;
+  s += R(ox - 4, oy - 4, ow + 8, oh + 8, '#5a3e22', 'rx="14"') + R(ox, oy, ow, oh, '#2a1f17', 'rx="12"');
+  // inside: the reading light's pool, the mattress, the pillow at the head, a folded blanket at the foot, a shelf with a phone
+  const hx = flip ? ox + ow - 40 : ox + 40;
+  s += C(hx, oy + 14, 70, u('warm'), 'style="mix-blend-mode:screen"') + R(hx - 10, oy + 6, 20, 5, '#fff4d6', 'rx="2"') + C(hx, oy + 8, 14, u('warmHot'), 'style="mix-blend-mode:screen" opacity=".8"');
+  s += R(ox + 6, oy + oh - 18, ow - 12, 16, u('ticking'), 'rx="5"') + R(ox + 6, oy + oh - 18, ow - 12, 16, u('fold'), 'rx="5"');
+  const px = flip ? ox + ow - 70 : ox + 12;
+  s += R(px, oy + oh - 30, 58, 16, '#eef2f5', 'rx="7"') + R(px, oy + oh - 30, 58, 16, u('fold'), 'rx="7"');
+  const bx = flip ? ox + 14 : ox + ow - 80;
+  s += R(bx, oy + oh - 30, 66, 14, blind, 'rx="4"') + R(bx, oy + oh - 30, 66, 14, u('fold'), 'rx="4"') + P(`M${bx + 4} ${oy + oh - 23}h58`, 'none', 'stroke="#000" stroke-opacity=".25" stroke-width="1.5"');
+  s += R(ox + ow / 2 - 30, oy + 10, 60, 4, '#5a3e22') + R(ox + ow / 2 - 8, oy + 1, 14, 9, '#1a1f26', 'rx="1.5"') + R(ox + ow / 2 - 6, oy + 2, 10, 6, '#3de8d8', 'opacity=".6"');
+  // the blind, rolled from the top, half down: striped fabric, a pull ring
+  const bh = oh * down;
+  s += R(ox - 2, oy - 6, ow + 4, 10, '#3a2a1c', 'rx="4"') + R(ox, oy + 2, ow, bh, blind) + R(ox, oy + 2, ow, bh, u('stripe'), 'opacity=".35"') + R(ox, oy + 2, ow, bh, u('fold'), 'opacity=".6"') + R(ox, oy + bh, ow, 4, '#000', 'opacity=".3"') + C(ox + ow / 2, oy + bh + 8, 4, 'none', 'stroke="#c9d2da" stroke-width="2"');
+  // a number plate and a little hook with a towel
+  s += R(x + len - 18, y + 8, 14, 22, '#e8e2d0', 'rx="2"') + T(x + len - 17, y + 24, num, 9, '#3a2a1c');
+  return s;
+}
+
+/** A sleep pod from its long side: a white moulded shell, a frosted door slid half across, the light strip, a screen inside. */
+function pod(id, u, x, y, len, hgt, { glow = '#3de8d8', door = 0.5, num = 'A1', flip = false, lit = true, screen = '#ff5fae' } = {}) {
+  const r = hgt / 2;
+  let s = R(x + 6, y + 8, len, hgt, '#000', `opacity=".5" filter="url(#${id}-soft)"`);
+  s += R(x, y, len, hgt, u('shell'), `rx="${r}"`) + R(x, y, len, hgt * 0.45, '#fff', `rx="${r}" opacity=".18"`) + P(`M${x + r} ${y + 3}H${x + len - r}`, 'none', 'stroke="#fff" stroke-opacity=".8" stroke-width="2"');
+  const ox = x + 18, oy = y + 12, ow = len - 36, oh = hgt - 22;
+  s += R(ox - 3, oy - 3, ow + 6, oh + 6, '#6a7686', `rx="${oh / 2 + 3}"`) + R(ox, oy, ow, oh, u('podIn'), `rx="${oh / 2}"`);
+  if (lit) s += R(ox, oy, ow, oh, glow, `rx="${oh / 2}" opacity=".18"`) + R(ox + 16, oy + 2, ow - 32, 3, glow) + R(ox + 16, oy, ow - 32, 7, glow, `opacity=".6" filter="url(#${id}-glowS)"`);
+  // inside: a thin mattress, a pillow, a screen on the back wall
+  s += R(ox + 10, oy + oh - 14, ow - 20, 11, '#d6dde6', 'rx="5"') + R(ox + 10, oy + oh - 14, ow - 20, 11, u('fold'), 'rx="5"');
+  const px = flip ? ox + ow - 64 : ox + 14;
+  s += R(px, oy + oh - 24, 50, 12, '#f4f7fa', 'rx="6"');
+  const sx = flip ? ox + 26 : ox + ow - 76;
+  s += R(sx, oy + 10, 50, 26, '#0b0f18', 'rx="3"') + R(sx + 3, oy + 13, 44, 20, screen, 'opacity=".75"') + P(`M${sx + 7} ${oy + 28}l8 -7 6 4 9 -9 8 5`, 'none', 'stroke="#fff" stroke-opacity=".7" stroke-width="1.5"') + C(sx + 25, oy + 23, 30, screen, `opacity=".25" filter="url(#${id}-glowS)"`);
+  // the frosted door, slid part of the way across
+  const dw = ow * door, dx = flip ? ox + ow - dw : ox;
+  s += `<g clip-path="none">${R(dx, oy, dw, oh, u('frost'), `rx="${oh / 2}"`)}${R(dx, oy, dw, oh, '#fff', `rx="${oh / 2}" opacity=".08" filter="url(#${id}-blur1)"`)}${P(`M${flip ? dx + 10 : dx + dw - 10} ${oy + 8}v${oh - 16}`, 'none', 'stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"')}</g>`;
+  // the status light and number on the shell
+  const lx = flip ? x + 10 : x + len - 14;
+  s += C(lx, y + hgt / 2 - 8, 3.2, lit ? '#5dff9b' : '#ff9a3d') + C(lx, y + hgt / 2 - 8, 8, lit ? '#5dff9b' : '#ff9a3d', `opacity=".5" filter="url(#${id}-glowS)"`) + T(lx - 6, y + hgt / 2 + 10, num, 8, '#5a6478');
+  return s;
+}
+
+/** A dorm at its tier, with the shape of drawDorm1 (rect, made and empty). Tier 1 is drawDorm1 itself. */
+export function drawDormTier(id, u, K3, rect, tier) {
+  if (tier === 1) return drawDorm1(id, u, K3, rect, { made: true });
+  const [x, y, w, h] = rect; const F = y + h - 12;
+  let s = '';
+  if (tier === 2) {
+    s += K3.room(rect, u('paperA'));
+    s += K3.windowB(x + w / 2 - 56, y + 60, 112, 104, '#ff5fae', '夜市', '#ff5fae');
+    s += P(`M${x + w / 2 - 56} ${y + 172}h112l110 ${F - y - 172}h-332z`, u('spillP'), 'style="mix-blend-mode:screen" opacity=".7"');
+    // a plinth of drawers under each stack, a step stool, a small table under the window with a kettle
+    const len = 236, hgt = 118;
+    for (const [sx, flip] of [[x + 14, false], [x + w - 14 - len, true]]) {
+      s += R(sx, F - 34, len, 34, '#5a3e22') + R(sx, F - 34, len, 34, u('foldH'), 'opacity=".5"') + [0, 1, 2].map((k) => R(sx + 10 + k * 76, F - 28, 66, 22, '#6e4c2a', 'rx="2"') + R(sx + 36 + k * 76, F - 19, 14, 4, '#c9d2da', 'rx="2"')).join('');
+      s += capsule(id, u, sx, F - 34 - hgt, len, hgt, { blind: flip ? '#7a3a4a' : '#2f5a8a', num: flip ? '03' : '01', down: 0.3, flip });
+      s += capsule(id, u, sx, F - 34 - hgt * 2 - 4, len, hgt, { blind: flip ? '#6a5a2a' : '#2f6a50', num: flip ? '04' : '02', down: 0.55, flip });
+      const lx = flip ? sx - 2 : sx + len - 30;
+      s += R(lx, F - 34 - hgt - 10, 32, 6, '#8a96a8') + R(lx + 4, F - 34 - hgt - 4, 4, hgt - 20, '#6a7888') + R(lx + 24, F - 34 - hgt - 4, 4, hgt - 20, '#6a7888');
+    }
+    s += R(x + w / 2 - 34, F - 46, 68, 8, '#6a4a2a') + R(x + w / 2 - 28, F - 38, 6, 38, '#4a3220') + R(x + w / 2 + 22, F - 38, 6, 38, '#4a3220') + R(x + w / 2 - 20, F - 72, 22, 26, '#c9d2da', 'rx="6"') + R(x + w / 2 + 8, F - 62, 14, 16, '#c94a5a', 'rx="2"');
+    s += K3.ao(rect);
+    const lx = x + w / 2, ly = y + 40;
+    s += P(`M${lx} ${y + 22}V${ly}`, 'none', 'stroke="#0b0d11" stroke-width="2"') + P(`M${lx - 22} ${ly + 18}h44l-10 -18h-24z`, '#2f5a4a') + C(lx, ly + 20, 7, '#fff4d6') + C(lx, ly + 20, 46, u('warmHot'), 'style="mix-blend-mode:screen"') + E(lx, F - 40, 300, 140, u('warm'), 'style="mix-blend-mode:screen" opacity=".7"');
+    return s;
+  }
+  // tier 3: the room stripped and panelled, LED strips, pods three high in two stacks, a lit ladder at each, a locker wall
+  s += R(x, y, w, h, u('panel')) + R(x, y, w, h, u('gloss'));
+  s += R(x, y, w, 22, '#10141d') + R(x, y + 22, w, 3, '#ff5fae') + R(x, y + 20, w, 8, '#ff5fae', `opacity=".5" filter="url(#${id}-glowS)"`);
+  s += R(x, F - 2, w, 14, '#0e121a') + R(x, F - 2, w, 2, '#3de8d8') + R(x, F - 6, w, 8, '#3de8d8', `opacity=".45" filter="url(#${id}-glowS)"`) + R(x, F + 12, w, h - (F + 12 - y), '#0b0e15');
+  s += P(Array.from({ length: 10 }, (_, i) => `M${x + i * (w / 9)} ${F}L${x + w / 2 + (i * (w / 9) - w / 2) * 1.2} ${y + h}`).join(''), 'none', 'stroke="#1a2030" stroke-width="1"');
+  s += K3.windowB(x + w / 2 - 50, y + 56, 100, 84, '#3de8d8', '膠囊', '#3de8d8');
+  s += P(`M${x + w / 2 - 50} ${y + 146}h100l90 ${F - y - 146}h-280z`, u('spillC'), 'style="mix-blend-mode:screen" opacity=".6"');
+  // lockers under the window, numbered, a green light each
+  s += Array.from({ length: 3 }, (_, k) => R(x + w / 2 - 51 + k * 34, F - 120, 32, 118, '#2a3142') + R(x + w / 2 - 51 + k * 34, F - 120, 32, 118, u('foldH'), 'opacity=".4"') + C(x + w / 2 - 35 + k * 34, F - 104, 2.5, '#5dff9b') + R(x + w / 2 - 41 + k * 34, F - 64, 12, 3, '#8a96a8')).join('');
+  const len = 238, hgt = 88, gap = 6;
+  const glows = [['#3de8d8', '#ff5fae'], ['#ff5fae', '#3de8d8'], ['#a98bff', '#f2d541']];
+  for (const [sx, flip, side] of [[x + 12, false, 0], [x + w - 12 - len, true, 1]]) {
+    for (let k = 0; k < 3; k++) {
+      const py = F - 6 - (k + 1) * hgt - k * gap;
+      s += R(sx + 30, py + hgt - 2, len - 60, gap + 4, '#3a4252');
+      s += pod(id, u, sx, py, len, hgt, { glow: glows[k][side], screen: glows[(k + 1) % 3][side], door: [0.35, 0.6, 0.48][k] + side * 0.1, num: `${'AB'[side]}${k + 1}`, flip, lit: !(side === 1 && k === 2) });
+    }
+    const lx = flip ? sx - 26 : sx + len + 4;
+    s += R(lx + 4, F - 3 * (hgt + gap) - 4, 3, 3 * (hgt + gap), '#3a4252') + R(lx + 17, F - 3 * (hgt + gap) - 4, 3, 3 * (hgt + gap), '#3a4252') + Array.from({ length: 8 }, (_, i) => R(lx + 4, F - 30 - i * 34, 16, 3, '#3de8d8') + R(lx + 2, F - 32 - i * 34, 20, 7, '#3de8d8', `opacity=".35" filter="url(#${id}-glowS)"`)).join('');
+  }
+  s += R(x, y + 24, w, 70, u('aoTop'), 'opacity=".6"') + R(x, y, 50, h, u('aoL'), 'opacity=".7"') + R(x + w - 50, y, 50, h, u('aoR'), 'opacity=".7"');
+  s += E(x + w / 2, y + 30, 380, 60, u('pink'), 'style="mix-blend-mode:screen" opacity=".7"') + E(x + w / 2, F, 380, 70, u('cyan'), 'style="mix-blend-mode:screen" opacity=".7"');
+  return s;
+}
+
+/** The three tiers side by side, each a room in its cut walls: for the comparison still. */
+export function dormTiers(id = 'rt') {
+  const u = U(id);
+  const RW = 620, RH = 340, PAD = 30, GAP = 40;
+  const W = PAD * 2 + RW * 3 + GAP * 2, H = RH + PAD * 2;
+  const rects = [0, 1, 2].map((k) => [PAD + k * (RW + GAP), PAD, RW, RH]);
+  let s = defs(id, sectionPatterns(id) + tierPatterns(id) + rects.map((r, k) => `<clipPath id="${id}-c${k}"><rect x="${r[0]}" y="${r[1]}" width="${RW}" height="${RH}"/></clipPath>`).join(''));
+  const K3 = kit3(id, u);
+  s += R(0, 0, W, H, '#0b0d12');
+  rects.forEach((r, k) => {
+    s += R(r[0] - 14, r[1] - 14, RW + 28, RH + 28, u('cut')) + `<g clip-path="url(#${id}-c${k})">${drawDormTier(id, u, K3, r, k + 1)}</g>`;
+  });
+  s += finish(id, W, H);
+  return { w: W, h: H, svg: s, rects: rects.map(([x, y, w, h]) => ({ x: x / W * 100, y: y / H * 100, w: w / W * 100, h: h / H * 100 })) };
 }
