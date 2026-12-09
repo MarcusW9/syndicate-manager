@@ -55,12 +55,23 @@ Risk: this makes the perch much stronger. Every number needs a sim (`scripts/sim
 | --- | --- | --- | --- | --- |
 | **Sniper** (perch) | One heavy piercing hit a round | Brutes, gun platforms, leaders | Swarms, closed rooms | Glint, long tracer, headshot |
 | **Rifle** (inside) | Heavy aimed shot, or suppress a group | Groups in the open | Close rooms | Tracer bursts, suppression |
-| **Shotgun** (new, `/add-weapon`) | A spread: one shot hits 2–3 of the same group, each hit smaller; plates stop most of it | Paper swarms, close rooms | Plates, range | A cone blast, bodies thrown back |
+| **Shotgun** (new, `/add-weapon`) | Close (a room, or in among a group): a full hit and the spread on up to two more of that group; far: one weak scattered hit (5a) | Paper swarms, close rooms | Range, plates | A cone blast, bodies thrown back |
 | **Sidearm** | Quick single shots | A bit of everything | Nothing much | Muzzle flash |
 | **Bow** | Quiet; pin; through two | Stealth, two in a line | Loud fights | Lit string, lint |
 | **Close / monk** (nunchaku, fists; a staff later) | A flurry through the group in reach; the Counter | Swarms in among | Ranged, plated | The flurry, the sidestep |
 
 The planning read already shows what the crew will likely meet (`likelyKinds`); with types that answer different enemies, who carries what becomes a choice before the run, which is where the owner put the choices on 2026-11-16 (proposal of 2026-11-15, 2.7).
+
+### 5a. The shotgun is about range (owner, 2026-12-09)
+
+> "It's like how close the shotgun is right, because typically if it's close it can do a lot of damage but far away it's bad."
+
+Range, not bunching, is the shotgun's rule, and the engine already has both ends of it:
+- **Close** is what `fight.js atClose` already means for the rifle's penalty: a closed zone (the target room) or the group the shooter is in among (`r.close`). Close, the shotgun is devastating: a full hit on its target and the spread on up to two more of that group.
+- **Far** (open ground, not in among): one weak hit, the pellets scattered (a fraction of the damage, no spread).
+- **Getting close** uses the close fighters' rule: an attack on a group out of reach becomes `closeIn` (a round spent moving in, shown in the preview), and the map already stands a runner in among their group beside it (`fightmap.js CLOSE_STAND`). So the group is bunched around the shooter on screen when the blast comes, which settles the cone's staging.
+- **The payoff on screen:** the run in, then a point-blank blast, bodies thrown back, and often the rest of the group breaking (per-group flee). From range the picture is honestly weak: a scatter of pellets falling short.
+- **The rifle's mirror:** the rifle is −2 close, the shotgun is weak far. The sniper can't see the target room; the shotgun is at its best there. A crew with both covers the open ground and the room.
 
 ## 6. Paper swarms
 
