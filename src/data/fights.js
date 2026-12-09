@@ -281,5 +281,3 @@ export const FIGHT_RECIPES = {
   impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: 'police' }] }, // the patrol launch sends its boarding pair (three on a full watch) when the pound reports a forced release
   below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
 };
-export const DUTIES = ['attack', 'protect', 'support', 'hold', 'push', 'withdraw'];
-export const RISK_LEVELS = ['cautious', 'steady', 'committed'];

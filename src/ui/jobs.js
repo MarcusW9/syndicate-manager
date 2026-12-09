@@ -15,7 +15,7 @@ import { availability } from '../core/crew.js';
 import { activeRumour } from '../core/rumours.js';
 import { money } from '../core/money.js';
 import { jobRead, readKey, keptRead } from '../core/squad.js';
-import { canWork, ask } from './boardwork.js';
+import { canWork, ask, hurry, NOW, LATER } from './boardwork.js';
 import { intelFor, SIDE_TRUST, sideReward, sideTaskById, sideOdds, sidePitch, sideCost } from '../core/sidetasks.js';
 import { ROLL_STATS } from '../core/development.js';
 import { contractsOf, contractOdds, slotTotal, postsOut, kindOf, CONTRACT } from '../core/contracts.js';
@@ -130,21 +130,40 @@ export function knownPicks(st, job, approach) {
   return r && r.approach === approach ? r.picks : null;
 }
 
-const asking = new Set(); // read keys out with the worker
-/** Ask the worker for a job's read; when it lands it is kept and the job's card fills in. */
-function readOffThread(job) {
+const asking = new Map(); // read key -> the ask out with the worker (a promise of the read, or null if it failed)
+/**
+ * Ask the worker for a job's read; when it lands it is kept and the job's card fills in. Resolves with the read, or null when
+ * the ask failed (a newer state, a broken worker: the board asks again or reads here). `urgency` (ui/boardwork.js): a plan
+ * waiting on this read asks NOW, which also hurries a background ask already held for it.
+ */
+function readOffThread(job, urgency = LATER) {
   const key = readKey(state, job);
-  if (asking.has(key)) return;
-  asking.add(key);
-  ask(state, { kind: 'board', jobId: job.id }).then(
-    (r) => { asking.delete(key); keepRead(key, r); fillCards(); },
+  if (asking.has(key)) {
+    if (urgency > LATER) hurry({ kind: 'board', jobId: job.id }, urgency);
+    return asking.get(key);
+  }
+  const p = ask(state, { kind: 'board', jobId: job.id }, urgency).then(
+    (r) => { asking.delete(key); keepRead(key, r); fillCards(); return r; },
     (why) => {
       asking.delete(key);
       if (why?.error) console.error(`board read: ${why.error}`);
       // A newer state went to the worker first: ask again for whatever the board still lacks. A broken worker: read here.
       if (why?.stale) warmBoard(); else fillCards();
+      return null;
     },
   );
+  asking.set(key, p);
+  return p;
+}
+/**
+ * A job's read for a plan that is waiting on it (2026-12-09): off the main thread and ahead of the board's other reads.
+ * Resolves with the read, or null if it couldn't be had off the main thread (the caller tries again or reads on the page).
+ */
+export function readNow(job) {
+  const known = knownRead(job);
+  if (known) return Promise.resolve(known);
+  if (!canWork()) return Promise.resolve(null);
+  return readOffThread(job, NOW);
 }
 /** Fill in every card still waiting for its read, once the read is known (or, with no worker any more, read it here). */
 function fillCards() {

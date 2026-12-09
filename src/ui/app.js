@@ -27,7 +27,7 @@ import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js
 import { wideHall, hallArtOn, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
-import { renderPlan, fitPlan } from './plan.js';
+import { renderPlan, fitPlan, whenJossReads } from './plan.js';
 import { renderRaidCallSheet } from './raidcards.js';
 import { renderFounding, renderSettings } from './settings.js';
 import { esc, districtName, hallLabel, fillLine, pickLine, face, rootBack, cityName } from './shared.js';
@@ -41,6 +41,7 @@ export function mountApp(el, initialState) {
   setGame(initialState);
   // A district picture that wasn't baked loads its drawing later (ui/districtArt.js): draw the page again when it lands.
   whenScenesLoad(() => render());
+  whenJossReads(() => render()); // a plan that was waiting on Joss's read fills in (ui/plan.js startPlan)
   root.addEventListener('click', onClick);
   // A sideways swipe on a report's pages turns to the other one (2026-11-29; the tabs do the same). Vertical scrolling is left alone.
   let swipe = null;

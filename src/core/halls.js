@@ -171,9 +171,6 @@ export function moveToHall(prev, opId, district) {
   return state;
 }
 
-/** Is this runner settling into a new hall today (busy: no work until tomorrow)? */
-export const settlingIn = (state, op) => op.settlingDay === state.day;
-
 // --- opening jobs (2026-11-06) ------------------------------------------------------------------
 // Once the tong is welcome in a district (reputation and the contact's trust), the contact asks a
 // favour first: the district's opening job (data/halls.js HALL_SITES opening; data/missions). Finish
