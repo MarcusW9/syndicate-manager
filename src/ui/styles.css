@@ -359,6 +359,10 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 .pick.is-on { border-color: var(--accent-2); background: #16262a; }
 .pick__box { width: 24px; height: 24px; flex: 0 0 24px; border: 1px solid var(--muted); border-radius: 6px; display: grid; place-items: center; color: var(--accent-2); font-weight: 700; }
 .pick.is-on .pick__box { border-color: var(--accent-2); }
+/* A long availability chip ("unlucky day (ends in 4)", "critical injury, 14d") wraps instead of pushing the row past a 360 phone (monkey test, 2026-12-09). */
+.row.pick .row__main { min-width: 0; }
+.row.pick .row__meta { min-width: 0; max-width: 45%; }
+.row.pick .row__meta .status { white-space: normal; text-align: right; }
 
 .segmented { display: grid; gap: 8px; }
 .seg { min-height: 56px; display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #1b1f28; color: var(--text); font: inherit; cursor: pointer; }
