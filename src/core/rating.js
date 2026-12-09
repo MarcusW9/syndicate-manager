@@ -4,7 +4,8 @@
 
 import { primaryStat } from './development.js';
 import { fameOf, standingOf } from './fame.js';
-import { rankForHalls } from './tong.js';
+import { TONG_RANKS } from '../data/tong.js';
+import { houseRung } from './tong.js';
 import { recordOf } from './record.js';
 
 const clamp = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
@@ -45,5 +46,5 @@ export function ratingWord(rating, { age = 30, form = 0 } = {}) {
   return 'green';
 }
 
-/** A rival's tier id from its hidden hall count: the same ladder as the player's. */
-export const tierWord = (halls) => rankForHalls(halls).id;
+/** A rival's tier id: its division (2026-12-09), the same ladder as the player's; its halls where it has none. */
+export const tierWord = (t) => TONG_RANKS[houseRung(t)].id;

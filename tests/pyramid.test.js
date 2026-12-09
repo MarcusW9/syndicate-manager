@@ -222,3 +222,23 @@ test("the screen's view: six divisions, ours open, our place and the line, every
   assert.deepEqual(tongPlace(s, t.id), { division: TOP, name: top.table.name, place: 1, of: DIVISIONS[TOP].size, standing: t.standing, form: t.form });
   assert.equal(pyramidView(createNewGame({ seed: 1, pyramid: false })), null);
 });
+
+// 2026-12-09 (drafts/PROPOSAL-rank-from-division.md): the rank is the division, ours and every house's.
+test('a house\'s rung and a tong\'s rank are its division; its halls only where it has none', async () => {
+  const { tierIndexOf } = await import('../src/core/houses.js');
+  const { tongTier } = await import('../src/core/rivals.js');
+  const { rankOf, rankIndexOf } = await import('../src/core/tong.js');
+  const { TONG_RANKS } = await import('../src/data/tong.js');
+  assert.deepEqual(TONG_RANKS.map((r) => r.id), DIVISIONS.map((d) => d.id), 'the ladder is the six divisions');
+  const s = createNewGame({ seed: 9, startCrew: 'fresh' });
+  for (const t of active(s)) {
+    assert.equal(tierIndexOf(t), t.division);
+    assert.equal(tongTier(t), DIVISIONS[t.division].id);
+  }
+  s.pyramid.division = 3; s.halls = s.halls.slice(0, 1);
+  assert.equal(rankIndexOf(s), 3); assert.equal(rankOf(s).id, DIVISIONS[3].id, 'one hall, the Districts: a Districts tong');
+  const flat = createNewGame({ seed: 9, startCrew: 'fresh', pyramid: false });
+  const t = active(flat)[0]; t.halls = 3;
+  assert.equal(tierIndexOf(t), 2, 'no division: its halls');
+  assert.equal(rankIndexOf(flat), 0);
+});

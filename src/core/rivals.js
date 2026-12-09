@@ -11,7 +11,7 @@ import { hash, hashRng, pick } from './rng.js';
 import { CULTURES, ROLE_PROFILES } from '../data/recruitPools.js';
 import { HABIT, HABITS, NAMING, RIVAL_HOMES, RIVALS, STYLES, BRASS_ANCHOR, RESERVED_NAMES, THREAD_CONTINUES, FORMER_KINDS, BOOK_LEAD } from '../data/rivals.js';
 import { cardRating, ratingOf, ratingWord, tierWord } from './rating.js';
-import { rankForHalls } from './tong.js';
+import { rankOf } from './tong.js';
 import { publishBook } from './book.js';
 import { overreachStep, noteBooks, wageBill, upkeepOf, inSale, addToSale, salesInView } from './overreach.js';
 import { pickHabit, topTierFor, carryCap, floorOf, tierIndexOf, noteBest, releaseFor, placeFor, wants, pushPath, ceilingOf, rosterOf, seasonOf, stalled, isQuiet, quietStep, houseShape, lookingFor, unsettledOf } from './houses.js';
@@ -46,7 +46,7 @@ export function hallsFor(prestige, wealth) {
   while (n < RIVALS.marks.length && prestige >= RIVALS.marks[n].prestige && wealth >= RIVALS.marks[n].wealth) n++;
   return n;
 }
-export const tongTier = (tong) => rankForHalls(tong.halls).id;
+export const tongTier = (tong) => tierWord(tong);
 
 // --- Cards ---
 
@@ -108,7 +108,7 @@ function tongNameFor(rng, style, used, pyramid = false) {
 /** A new set of rivals for this game, from hashRng(seed, 'rivals'). Same seed, same tongs. */
 export function seedRivals(state) {
   const rng = hashRng(state.seed, 'rivals');
-  const r = { tongs: [], cards: [], word: [], threads: [], book: null, seq: 0, playerRank: state.rank ?? null, offer: null, scouted: {}, houseRead: {}, quietSince: 0, keptSeason: null, sales: [], lastScout: null, offerSeq: 0, nextOfferDay: 0 };
+  const r = { tongs: [], cards: [], word: [], threads: [], book: null, seq: 0, offer: null, scouted: {}, houseRead: {}, quietSince: 0, keptSeason: null, sales: [], lastScout: null, offerSeq: 0, nextOfferDay: 0 };
   const styles = shuffle(rng, [...STYLES, ...Array.from({ length: Math.max(0, RIVALS.tongs - STYLES.length) }, () => pick(rng, STYLES))]);
   const homes = shuffle(rng, [...RIVAL_HOMES, ...RIVAL_HOMES]);
   const usedNames = new Set(); const takenPeople = new Set((state.crew ?? []).map((o) => o.name));
@@ -282,7 +282,7 @@ export function weeklyRivals(state) {
     if (t.halls < RIVALS.marks.length && t.prestige >= RIVALS.marks[t.halls].prestige && t.wealth >= RIVALS.marks[t.halls].wealth) t.halls += 1;
     else if (t.halls > 1 && t.prestige < RIVALS.marks[t.halls - 1].prestige - RIVALS.closeBelow) t.halls -= 1;
     t.depth = clamp(Math.round(t.depth + (t.halls * 3 + 3 - t.depth) * 0.2), 1, 40);
-    // A tong's tier is its hall count, so a hall lost or gained is the tier changing.
+    // A hall lost or gained is talked about (a house's rung is its division since 2026-12-09; only the settle moves it).
     const decline = openThread(r, t.id, 'decline');
     if (t.halls < hallsBefore) {
       const th = startThread(r, day, t.id, 'decline', 'lost_hall');
@@ -362,13 +362,7 @@ export function weeklyRivals(state) {
     if (names.some((n) => n.own) && rng() < 0.5) say(r, day, 'your_name', [(state.halls ?? [])[0]?.district ?? 'oldTown']);
   }
 
-  // 5b. The player's own tong moving up a rung: the street says so (never a result, never a number).
-  const rung = (id) => TONG_RANKS.findIndex((k) => k.id === id);
-  if (r.playerRank == null) r.playerRank = state.rank;
-  else if (state.rank !== r.playerRank) {
-    if (rung(state.rank) > rung(r.playerRank)) say(r, day, 'your_tier', ['rank:' + state.rank]);
-    r.playerRank = state.rank;
-  }
+  // 5b. (retired 2026-12-09) The street no longer says our rank went up: the rank is the division, and the settle's season review and the Word's table lines say it.
 
   // 6. Bound the talk like the inbox: old entries go, never more than wordMax.
   threadsStep(r, day);
@@ -391,10 +385,16 @@ export function weeklyRivals(state) {
 /**
  * Every active house with nobody in it takes the best free name that fits as its head (a house with nobody is not a house).
  * The name put forward to us only when no other fits; that offer then lapses.
+ * A house that has names but no head (its head retired with nobody left, then a name joined later that week) makes its best
+ * name the head (2026-12-08: a 52-week test after the busy-crew retune).
  * No roll. Run after the season's retirements and again at the end of the weekly step, after the sale, the intake and the
  * settle, which can empty a house or bring the names to fill it from (a house was left empty in a 52-week test, 2026-12-07).
  */
 function fillEmptyHouses(r, day) {
+  for (const t of r.tongs.filter((x) => x.status === 'active' && !r.cards.some((c) => c.id === x.headId && c.tongId === x.id))) {
+    const best = [...cardsOf(r, t.id)].sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1))[0];
+    if (best) t.headId = best.id;
+  }
   for (const t of r.tongs.filter((x) => x.status === 'active' && !cardsOf(r, x.id).length).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     const fit = r.cards.filter((c) => !c.tongId && !inSale(r, c) && tierIndexOf(t) <= topTierFor(r, c, day)).sort((a, b) => cardRating(b) - cardRating(a) || (a.id < b.id ? -1 : 1));
     const free = fit.find((c) => c.id !== r.offer?.cardId) ?? fit[0];
@@ -611,7 +611,7 @@ export function wordFor(state, w) {
     if (ref.startsWith('from:')) { const t = tongById(r, ref.slice(5)); if (t) out.from = t.name; else return null; continue; }
     if (ref.startsWith('div:')) { out.division = ref.slice(4); continue; } // the city pyramid: a division's id (the UI names it)
     const tong = tongById(r, ref); const card = r.cards.find((c) => c.id === ref);
-    if (tong) { out.tong = tong.name; out.home = tong.home; out.tier = tierWord(tong.halls); out.tongId = tong.id; }
+    if (tong) { out.tong = tong.name; out.home = tong.home; out.tier = tierWord(tong); out.tongId = tong.id; }
     else if (card) { out.name = card.name; out.home ??= card.home; if (card.origin) out.origin = originLine(card); if (card.formerOf) out.former = true; const t = tongById(r, card.tongId); if (t) { out.tong = t.name; out.tongId = t.id; } }
     else if (RIVAL_HOMES.includes(ref) || NAMES.districts?.[ref]) out.home = ref; // 'your_name' and 'same_door' carry a district id
     else return null; // a name or a tong that is gone (signed, retired): nothing to say about them now
@@ -675,13 +675,13 @@ export function namesOnTheStreet(state) {
 const STORY_BEAT = { lost_hall: 'first', taking_work: 'second', tier_up: 'first', poaching: 'second', begin: 'first', first_hall: 'second', stretched: 'first', selling: 'second', broken: 'third' };
 const sealOf = (t) => ({ id: t.id, name: t.name, style: t.style });
 
-/** The five rungs, Harbour at the top: every active tong once on the rung tongTier gives, sorted by name; ours on state.rank (E0). */
+/** The six rungs, the Great Houses at the top: every active tong once on the rung tongTier gives, sorted by name; ours on our rank (E0). */
 export function ladderView(state) {
   const r = state.rivals; if (!r) return [];
   return [...TONG_RANKS].reverse().map((rank) => ({
     tier: rank.id,
     tongs: r.tongs.filter((t) => t.status === 'active' && tongTier(t) === rank.id).sort((a, b) => (a.name < b.name ? -1 : 1)).map(sealOf),
-    ours: state.rank === rank.id,
+    ours: rankOf(state).id === rank.id,
   }));
 }
 

@@ -13,6 +13,7 @@ import { GEAR } from '../src/data/gear.js';
 import { FIGHT_JOBS } from '../src/data/fights.js';
 import { emptyLoadout, firstFit, placeOf } from '../src/core/gear.js';
 import { buildBattle, ordersFor, hitFor } from '../src/core/battle.js';
+import { POACH_RESOLVER } from '../src/core/mobility.js';
 
 /** Put gear on someone for a test (no cost, no stash): arm(state, opId, 'rifle', 'drone', 'vest:custom:muffled'). Returns state. */
 export function arm(state, opId, ...types) {
@@ -139,6 +140,15 @@ export function autoFounders(state) {
  * still cover this plus four weeks of their wage. onDay(state), if given, sees the state after each day. lead: name an inside leader
  * on every job, as Joss's picks do (off by default, so the older measurements stay comparable).
  */
+/**
+ * A careful player keeps their people: an offer from another house for one of ours (core/mobility.js, from the start since
+ * 2026-12-09) is matched the day it lands. Mutates s. Before 2026-12-09 these test players never saw one (Street rank).
+ */
+export function keepPeople(s) {
+  for (const m of s.inbox ?? []) if (m.kind === 'poach' && !m.resolved) POACH_RESOLVER(s, m, 'match');
+  return s;
+}
+
 export function playWeeks(weeks, seed, policy = carefulPolicy, { startCrew = 'classic', hireAbove = null, onDay = null, lead = false, pyramid = false } = {}) {
   let s = createNewGame({ seed, startCrew, pyramid });
   if (s.founding) s = autoFounders(s);
@@ -160,7 +170,7 @@ export function playWeeks(weeks, seed, policy = carefulPolicy, { startCrew = 'cl
       const lead = [...(s.recruits ?? [])].filter((r) => canHire(s, r).ok).sort((a, b) => b.stats[primaryStat(b)] - a.stats[primaryStat(a)])[0];
       if (lead && s.crew.length < 5 && s.cash - lead.wage * 5 > hireAbove) s = hire(s, lead.id);
     }
-    s = advanceDay(s);
+    s = keepPeople(advanceDay(s));
     if (onDay) onDay(s); // a look at the state after each day (tests/fame-sim-worker.js samples week 52)
   }
   return { state: s, deaths };

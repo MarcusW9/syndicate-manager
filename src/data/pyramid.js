@@ -5,16 +5,16 @@
 /**
  * Bottom first. size: tongs in it (ours counts in its division). peak: the band a new name's peak is drawn from.
  * prestige: a seeded tong's starting prestige. light: an upstart division, two or three named people a tong.
- * level: the threat the division works at (a job two or more under it counts half). weekly: a rival's standing a week (retuned 2026-12-07 for step 3, docs/sims/pyramid-stakes-2026-12-07.md)
+ * level: the threat the division works at (a job two or more under it counts half). weekly: a rival's standing a week (retuned 2026-12-08 for a busy crew of 8, docs/sims/pyramid-money-2026-12-08.md)
  * at middling strength (its names' quality scales it).
  */
 export const DIVISIONS = [
-  { id: 'backRooms', size: 20, peak: [20, 40], prestige: [6, 20], light: true, level: 1, weekly: 1.75 },
-  { id: 'stairwells', size: 16, peak: [26, 46], prestige: [12, 28], light: true, level: 1, weekly: 2.3 },
-  { id: 'street', size: 12, peak: [33, 53], prestige: [20, 38], light: false, level: 2, weekly: 3.3 },
-  { id: 'districts', size: 10, peak: [40, 62], prestige: [30, 50], light: false, level: 3, weekly: 4.4 },
-  { id: 'harbour', size: 8, peak: [50, 74], prestige: [42, 64], light: false, level: 4, weekly: 5.0 },
-  { id: 'great', size: 6, peak: [58, 84], prestige: [56, 78], light: false, level: 5, weekly: 7.2 },
+  { id: 'backRooms', size: 20, peak: [20, 40], prestige: [6, 20], light: true, level: 1, weekly: 2.1 },
+  { id: 'stairwells', size: 16, peak: [26, 46], prestige: [12, 28], light: true, level: 1, weekly: 2.7 },
+  { id: 'street', size: 12, peak: [33, 53], prestige: [20, 38], light: false, level: 2, weekly: 3.8 },
+  { id: 'districts', size: 10, peak: [40, 62], prestige: [30, 50], light: false, level: 3, weekly: 5.2 },
+  { id: 'harbour', size: 8, peak: [50, 74], prestige: [42, 64], light: false, level: 4, weekly: 7.5 },
+  { id: 'great', size: 6, peak: [58, 84], prestige: [56, 78], light: false, level: 5, weekly: 10.5 },
 ];
 
 export const PYRAMID = {
@@ -101,7 +101,7 @@ export const STAKES = {
     street: [1.2, 1.1, 1, 0.9, 0.8, 0.7],
   },
   pay: 0.08, // a job's pay, a step per division (x1.40 in the Great Houses)
-  wage: 0.06, // a runner's ask (the market wage we are held to), a step per division (x1.30)
+  wage: 0.2, // a runner's ask (the market wage we are held to), a step per division (x2 at the top; wages eat most of the extra pay)
   persuade: 7.5, // persuasion a division (as much as a rung of halls)
   reach: 12, // persuasion lost for each division a name's house stands above ours (a Great House name needs us close)
   drop: {

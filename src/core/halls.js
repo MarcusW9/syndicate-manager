@@ -12,10 +12,10 @@ import { hashRng, pick } from './rng.js';
 import { NAMES } from '../config/names.js';
 import { trustOf } from './clients.js';
 import { CLIENTS } from '../data/clients.js';
-import { rankForHalls } from './tong.js';
 import { moveCash, money } from './money.js';
 import { PIECES, ROOM_EFFECT } from '../data/hallBuild.js';
 import { HALLS } from '../data/sites.js';
+import { copyState } from './copy.js';
 
 const districtName = (d) => NAMES.districts?.[d] ?? d;
 const districtInText = (d) => NAMES.districtsInText?.[d] ?? districtName(d);
@@ -43,12 +43,11 @@ export const freeBeds = (state, district) => {
 /** The hall a new hire moves into: home first, then whichever has room. Null when every bed is taken. */
 export const hallWithRoom = (state) => [...(state.halls ?? [])].sort((a, b) => (a.district === HOME_HALL ? -1 : b.district === HOME_HALL ? 1 : 0)).find((h) => freeBeds(state, h.district) > 0)?.district ?? null;
 
-/** Keep the totals and the rank in step with the halls: beds, rent, and one rank per hall. */
+/** Keep the totals in step with the halls: beds and rent (the rank is the division since 2026-12-09). */
 export function syncHalls(state) {
   const halls = state.halls ?? [];
   state.rosterCap = halls.reduce((n, h) => n + bedsOf(h), 0);
   state.rent = halls.reduce((n, h) => n + h.rent, 0);
-  state.rank = rankForHalls(halls.length).id;
   return state;
 }
 
@@ -78,7 +77,7 @@ export function canOpenHall(state, district) {
 /** Open a hall in a district: pay the deposit; it starts small. Returns the new state, or prev. */
 export function openHall(prev, district) {
   if (!canOpenHall(prev, district).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const site = HALL_SITES[district];
   moveCash(state, -site.deposit, `New hall: ${site.place ?? district}`);
   state.halls = [...(state.halls ?? []), { district, beds: site.beds, rent: site.rent, level: 1, opened: state.day, build: [], owned: false }];
@@ -116,7 +115,7 @@ export function buyPrice(state, district) {
 export function buyHall(prev, district) {
   const price = buyPrice(prev, district);
   if (price == null || prev.cash < price) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const h = hallIn(state, district);
   moveCash(state, -price, 'Bought the hall');
   h.owned = true;
@@ -134,7 +133,7 @@ export function buyHall(prev, district) {
 export function expandHall(prev, district) {
   const x = nextHallExpansion(prev, district);
   if (!x || prev.cash < x.cost) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const h = hallIn(state, district);
   moveCash(state, -x.cost, 'Made the hall bigger');
   h.beds += x.beds;
@@ -164,7 +163,7 @@ export function canMove(state, opId, district) {
 /** Move a runner into another hall: they count there at once, and settle in for the rest of the day. */
 export function moveToHall(prev, opId, district) {
   if (!canMove(prev, opId, district).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const op = state.crew.find((o) => o.id === opId);
   op.hall = district;
   op.settlingDay = state.day;

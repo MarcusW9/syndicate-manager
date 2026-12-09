@@ -4,6 +4,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay, weeklyBill } from '../src/core/time.js';
+import { homeHall, syncHalls } from '../src/core/halls.js';
 
 // In-memory browser storage.
 const store = new Map();
@@ -18,10 +19,12 @@ const days = (state, n) => { let s = state; for (let i = 0; i < n; i++) s = adva
 
 beforeEach(() => store.clear());
 
-test('a v109 tong already at District rank is invited to the Silt on its next day', async () => {
+test('a v109 tong with three halls is invited to the Silt on its next day (the third hall opens it since the rank became the division)', async () => {
   const old = createNewGame({ seed: 1 });
   old.version = 109;
   old.rank = 'district';
+  old.halls.push({ ...homeHall(2, 500), district: 'nightMarket' }, { ...homeHall(2, 500), district: 'heights' });
+  syncHalls(old);
   delete old.siltProgress;
   const loaded = await S.importSave(asFile(old));
   assert.equal(loaded.version, SAVE_VERSION);
@@ -220,9 +223,27 @@ test('a v33 save upgrades its tier to the tong rank', async () => {
   const loaded = await S.importSave({ text: async () => JSON.stringify(s) });
   assert.equal(loaded.version, SAVE_VERSION);
   assert.equal(loaded.tier, undefined);
-  assert.equal(loaded.rank, 'backroom');
-  assert.equal(rankOf(loaded).name, 'Back Room');
-  assert.equal(rankOf(createNewGame({ seed: 41, startCrew: 'fresh' })).id, 'backroom', 'new games start in the back room');
+  assert.equal(loaded.rank, undefined, 'v111 drops the field: the rank is the division');
+  assert.equal(rankOf(loaded).name, 'Back Rooms');
+  assert.equal(rankOf(createNewGame({ seed: 41, startCrew: 'fresh' })).id, 'backRooms', 'new games start in the Back Rooms');
+});
+
+test('a v107 save drops its hall rank and the your_tier talk; a let-go name\'s rung becomes its old house\'s division (v111)', async () => {
+  const { rankOf } = await import('../src/core/tong.js');
+  const s = createNewGame({ seed: 42, startCrew: 'fresh' });
+  assert.ok(s.pyramid && s.rivals, 'a new game has the pyramid');
+  s.rank = 'street'; s.rivals.playerRank = 'street'; s.version = 107;
+  s.rivals.word.push({ kind: 'your_tier', refs: ['rank:street'], day: s.day });
+  const house = s.rivals.tongs.find((t) => t.status === 'active' && t.division != null);
+  const card = s.rivals.cards.find((c) => !c.tongId) ?? s.rivals.cards[0];
+  card.fromTong = house.id; card.fromTier = 4;
+  const loaded = await S.importSave({ text: async () => JSON.stringify(s) });
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.rank, undefined);
+  assert.equal(loaded.rivals.playerRank, undefined);
+  assert.ok(!loaded.rivals.word.some((w) => w.kind === 'your_tier'));
+  assert.equal(loaded.rivals.cards.find((c) => c.id === card.id).fromTier, house.division);
+  assert.equal(rankOf(loaded).id, 'backRooms', 'the rank reads the division');
 });
 
 test('a v35 save gives each offer on the board its template days', async () => {

@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
 import { weeklyRivals, rivalView, tongTier } from '../src/core/rivals.js';
+import { rankOf } from '../src/core/tong.js';
 import { bookView } from '../src/core/book.js';
 import { renderTongs } from '../src/ui/tongs.js';
 import { seal, letters, assignSeals } from '../src/ui/seal.js';
@@ -23,14 +24,14 @@ const noDigits = (obj, label) => walk(obj, '', (v, key) => {
   if (typeof v === 'string' && !NAME_KEYS.has(key)) assert.doesNotMatch(v, /\d/, `digits at ${label}.${key}: ${v}`);
 });
 
-test('the ladder holds every active tong once, on the rung tongTier gives, ours on state.rank; no folded tong appears', () => {
+test('the ladder holds every active tong once, on the rung tongTier gives, ours on our rank; no folded tong appears', () => {
   for (let seed = 1; seed <= 12; seed++) {
     const s = weeks(game(seed), 40);
     const { ladder } = rivalView(s);
-    assert.equal(ladder.length, 5);
-    assert.equal(ladder[0].tier, 'harbour'); assert.equal(ladder[4].tier, 'backroom');
+    assert.equal(ladder.length, 6); // the six divisions (2026-12-09)
+    assert.equal(ladder[0].tier, 'great'); assert.equal(ladder[5].tier, 'backRooms');
     assert.equal(ladder.filter((r) => r.ours).length, 1);
-    assert.equal(ladder.find((r) => r.ours).tier, s.rank);
+    assert.equal(ladder.find((r) => r.ours).tier, rankOf(s).id);
     const seen = ladder.flatMap((r) => r.tongs.map((t) => t.id));
     const active = s.rivals.tongs.filter((t) => t.status === 'active');
     assert.deepEqual([...seen].sort(), active.map((t) => t.id).sort(), 'every active tong exactly once');

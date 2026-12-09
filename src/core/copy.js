@@ -55,3 +55,20 @@ function copyTree(x, seen, shared) {
   for (const k in x) c[k] = copyTree(x[k], seen, shared);
   return c;
 }
+
+/**
+ * A whole copy of `x`, for a pure function's own working state (`const state = copyState(prev)`): what structuredClone(x)
+ * gives, about 2.4 times quicker on a game state (2026-12-09: the tests' hands-off runs spent most of their time copying).
+ */
+export const copyState = (x) => copier(x)();
+
+/**
+ * A job step's working state (core/mission.js, runbattle.js, runfight.js): a whole copy, except the other tongs'
+ * city (`rivals`, most of a game state's size), which the copy shares with x. A step never writes to the city; the job's
+ * end (mission.js finish) copies it before it does. tests/stepcopy.test.js plays hands-off runs on a frozen state, so a
+ * step that wrote to it would fail there (2026-12-09).
+ */
+export function copyStepState(x) {
+  if (!x?.rivals || typeof x.rivals !== 'object') return copyState(x);
+  try { return copyTree(x, new Map(), new Set([x.rivals])); } catch (e) { if (e === NOT_PLAIN) return structuredClone(x); throw e; }
+}

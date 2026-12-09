@@ -9,6 +9,7 @@ import { siteRects } from './fightspots.js';
 import { hallIn, residents, bedsOf, syncHalls } from './halls.js';
 import { hallShut } from './raids.js';
 import { moveCash, money } from './money.js';
+import { copyState } from './copy.js';
 
 const C = HALL_BUILD.cell;
 const aName = (p) => `${/^[aeiou]/i.test(p.name) ? 'an' : 'a'} ${p.name.toLowerCase()}`;
@@ -197,7 +198,7 @@ export function canPlacePost(state, district, pieceId, slotId) {
 /** Build a post in a slot: pay for it and put it on the hall. Returns the new state, or prev. */
 export function placePost(prev, district, pieceId, slotId) {
   if (!canPlacePost(prev, district, pieceId, slotId).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const hall = hallIn(state, district);
   const slot = postSlots(hall).find((x) => x.id === slotId);
   hall.build = hall.build ?? [];
@@ -211,7 +212,7 @@ export function placePost(prev, district, pieceId, slotId) {
 /** Place a piece: pay for it and put it on the hall. Returns the new state, or prev. */
 export function placePiece(prev, district, pieceId, x, y, rot = 0) {
   if (!canPlace(prev, district, pieceId, x, y, rot).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const hall = hallIn(state, district);
   hall.build = hall.build ?? [];
   const n = hall.build.reduce((m, b) => Math.max(m, Number(String(b.id).split('-').at(-1)) || 0), 0) + 1;
@@ -235,7 +236,7 @@ export function removePiece(prev, district, id) {
   const hall = hallIn(prev, district);
   const b = hall?.build?.find((x) => x.id === id);
   if (!b || !canRemove(prev, district, id).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const h = hallIn(state, district);
   h.build = h.build.filter((x) => x.id !== id);
   moveCash(state, refundOf(b.piece), `Took down: ${PIECES[b.piece]?.name ?? b.piece}`);
@@ -258,7 +259,7 @@ export function canTurn(state, district, id) {
 /** Turn a placed piece 90°. Returns the new state, or prev. */
 export function turnPiece(prev, district, id) {
   if (!canTurn(prev, district, id)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const b = hallIn(state, district).build.find((x) => x.id === id);
   b.rot = b.rot ? 0 : 1;
   return state;
