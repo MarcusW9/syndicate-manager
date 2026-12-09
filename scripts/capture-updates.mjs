@@ -1,4 +1,4 @@
-// Capture (2026-12-09): Today's All news with read and unread rows (half the news marked read), then the Unread chip on, at a
+// Capture (2026-12-09): Today's All news with read and unread rows (half the news marked read), then Unread only on, and with Crew, at a
 // desktop (1440x900), a phone (390x844) and a phone on its side (844x390), 2x. Run: node scripts/capture-updates.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { advanceDay, isBlocked } from '../src/core/time.js';
@@ -29,8 +29,10 @@ try {
     await p.click('[data-action="desk-news-all"]'); await p.waitForTimeout(300);
     const list = p.locator('.dsp-list.is-all');
     await list.screenshot({ path: `${out}/${tag}-all.png` });
-    await p.click('[data-action="news-filter"][data-id="unread"]'); await p.waitForTimeout(300);
+    await p.click('[data-action="news-unread"]'); await p.waitForTimeout(300);
     await list.screenshot({ path: `${out}/${tag}-unread.png` });
+    await p.click('[data-action="news-filter"][data-id="crew"]'); await p.waitForTimeout(300);
+    await list.screenshot({ path: `${out}/${tag}-unread-crew.png` });
     await p.close();
   }
 } finally { await b.close(); process.kill(-srv.pid); }
