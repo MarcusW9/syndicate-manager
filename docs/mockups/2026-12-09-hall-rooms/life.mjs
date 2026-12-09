@@ -69,6 +69,26 @@ export const LIFE_CSS = `
 }
 `;
 
+// On the compound: our people come out of the building's door and take the posts; the police come up the street.
+export const compoundScript = (P, posts, cops, snap) => `(() => {
+  const posts = ${JSON.stringify(posts)}, cops = ${JSON.stringify(cops)}, snap = ${snap};
+  const svg = document.querySelector('.hx-build svg.siteplan') || document.querySelector('svg.siteplan');
+  const ref = svg.querySelector('[class~="sp-house"]') || svg;
+  const m = ref.getScreenCTM();
+  const pt = ([x, y]) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(m); return [q.x + scrollX, q.y + scrollY]; };
+  const faces = ${JSON.stringify(Object.fromEntries(posts.map((p) => [p.i, P[p.i].face])))};
+  const names = ${JSON.stringify(Object.fromEntries(posts.map((p) => [p.i, P[p.i].handle])))};
+  const door = pt([90, 212]);
+  window.__pins = posts.map((p, k) => { const [x, y] = pt(p.at); const el = document.createElement('span'); el.className = 'lf-pin'; el.innerHTML = '<span class="lf-face">' + faces[p.i] + '</span><b>' + names[p.i] + '</b>'; el.style.left = (snap ? x : door[0]) + 'px'; el.style.top = (snap ? y : door[1]) + 'px'; document.body.append(el);
+    const lab = document.createElement('span'); lab.className = 'lf-post' + (snap ? ' is-on' : ''); lab.textContent = p.name; lab.style.left = x + 'px'; lab.style.top = y + 'px'; document.body.append(lab);
+    return { el, lab, x, y, k }; });
+  window.__cops = cops.map((c, k) => { const [x, y] = pt(c); const [gx, gy] = pt([165 + k * 15, 314]); const el = document.createElement('span'); el.className = 'lf-cop'; el.textContent = 'P'; el.style.left = (snap ? gx : x) + 'px'; el.style.top = (snap ? gy : y + 30) + 'px'; document.body.append(el); return { el, gx, gy }; });
+  window.__go = async () => { const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    window.__cops.forEach((c) => { c.el.style.left = c.gx + 'px'; c.el.style.top = c.gy + 'px'; });
+    for (const p of window.__pins) { await sleep(250); p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px'; setTimeout(() => p.lab.classList.add('is-on'), 1200); }
+    await sleep(2600); };
+})();`;
+
 export async function runLife({ b, open, P, problems, out, panel, state, CSS, vis, tab }) {
   const art = planHifi('rh1', { empty: true, clinic: true, stairs: true });
   const pct = ([x, y]) => [+(x / art.w * 100).toFixed(2), +(y / art.h * 100).toFixed(2)];
@@ -142,25 +162,7 @@ export async function runLife({ b, open, P, problems, out, panel, state, CSS, vi
       },
     };
   })();`;
-  // On the compound: our people come out of the building's door and take the posts; the police come up the street.
-  const COMPOUND = (posts, cops, snap) => `(() => {
-    const posts = ${JSON.stringify(posts)}, cops = ${JSON.stringify(cops)}, snap = ${snap};
-    const svg = document.querySelector('.hx-build svg.siteplan') || document.querySelector('svg.siteplan');
-    const ref = svg.querySelector('[class~="sp-house"]') || svg;
-    const m = ref.getScreenCTM();
-    const pt = ([x, y]) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(m); return [q.x + scrollX, q.y + scrollY]; };
-    const faces = ${JSON.stringify(Object.fromEntries(POSTS.map((p) => [p.i, P[p.i].face])))};
-    const names = ${JSON.stringify(Object.fromEntries(POSTS.map((p) => [p.i, P[p.i].handle])))};
-    const door = pt([90, 212]);
-    window.__pins = posts.map((p, k) => { const [x, y] = pt(p.at); const el = document.createElement('span'); el.className = 'lf-pin'; el.innerHTML = '<span class="lf-face">' + faces[p.i] + '</span><b>' + names[p.i] + '</b>'; el.style.left = (snap ? x : door[0]) + 'px'; el.style.top = (snap ? y : door[1]) + 'px'; document.body.append(el);
-      const lab = document.createElement('span'); lab.className = 'lf-post' + (snap ? ' is-on' : ''); lab.textContent = p.name; lab.style.left = x + 'px'; lab.style.top = y + 'px'; document.body.append(lab);
-      return { el, lab, x, y, k }; });
-    window.__cops = cops.map((c, k) => { const [x, y] = pt(c); const [gx, gy] = pt([165 + k * 15, 314]); const el = document.createElement('span'); el.className = 'lf-cop'; el.textContent = 'P'; el.style.left = (snap ? gx : x) + 'px'; el.style.top = (snap ? gy : y + 30) + 'px'; document.body.append(el); return { el, gx, gy }; });
-    window.__go = async () => { const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      window.__cops.forEach((c) => { c.el.style.left = c.gx + 'px'; c.el.style.top = c.gy + 'px'; });
-      for (const p of window.__pins) { await sleep(250); p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px'; setTimeout(() => p.lab.classList.add('is-on'), 1200); }
-      await sleep(2600); };
-  })();`;
+  const COMPOUND = (posts, cops, snap) => compoundScript(P, posts, cops, snap);
 
   const setInside = (html) => new Function(`document.querySelector('.hx-build').innerHTML = ${JSON.stringify(html)};`);
   const mock = () => document.body.insertAdjacentHTML('beforeend', '<span class="rm-mock">Mockup</span>');

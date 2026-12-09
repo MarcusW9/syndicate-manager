@@ -63,6 +63,7 @@ import { buyPrice } from '../../../src/core/halls.js';
 import { planArt, cutawayArt, sectionArt } from './roomart.mjs';
 import { planHifi, cutawayHifi, sectionHifi } from './roomhifi.mjs';
 import { runLife } from './life.mjs';
+import { runSide } from './side.mjs';
 
 // ---- The rooms (mockup numbers). Sleeping rooms are new; the rest are the game's rooms (data/hallBuild.js PIECES) as they are.
 const money = (n) => `¥${n.toLocaleString('en-US')}`;
@@ -309,7 +310,8 @@ try {
   const HIFI = [['H1-plan', planHifi(), 'drawn from above'], ['H2-cutaway', cutawayHifi(), 'a cutaway'], ['H3-section', sectionHifi(), 'a cross-section']];
   const ARTS = process.env.ONLY === 'hifi' ? HIFI : [['A1-plan', planArt(), 'drawn from above'], ['A2-cutaway', cutawayArt(), 'a cutaway'], ['A3-section', sectionArt(), 'a cross-section'], ...HIFI];
   if (process.env.ONLY === 'life') await runLife({ b, open, P, problems, out, panel, state, CSS, vis, tab });
-  for (const [v, art, what] of (process.env.ONLY === 'life' ? [] : ARTS)) {
+  if (process.env.ONLY === 'side') await runSide({ b, open, P, problems, out, panel, state, CSS, vis, tab });
+  for (const [v, art, what] of (['life', 'side'].includes(process.env.ONLY) ? [] : ARTS)) {
     await shot(desk, `${v}-inside`, ['[data-action="hall-building"]'], set('.hx-build', artInside(P, art, what)));
     await shot(phone, `${v}-phone-inside`, ['[data-action="hall-building"]'], set('.hx-build', artInside(P, art, what)), 'scene');
   }

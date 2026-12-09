@@ -97,3 +97,29 @@ is built as a Clinic, and a stair goes up. Beside the picture: **Floors**, the b
 The idle walks follow doorways, not straight through walls; in the game they would be a seeded walk (`core/rng.js`), and every
 place would come from the state (hurt in the Clinic, out on a job off the floor). Regenerate: `ONLY=life node …/capture.mjs`
 (`life.mjs`; needs ffmpeg for the clip).
+
+## S: the side view with the people in it (owner: "What about the sideview?")
+
+The same people, the same evening and the same raid as L, but the hall as a cross-section: three storeys seen at once (GF the
+Work board and a Clinic, 1F the two Dorms, 2F a Canteen and a Den), a steel fire escape up the outside as the way between floors,
+and a rooftop nest of sandbags on the roof. The crew are little figures: their face token from the runs for a head on a small
+body, walking (legs swing), sitting, lying in a bed with a blanket over them, hurt with the runs' red box. "+ Add a floor" sits
+over the roof; the side has **Who's where** and **Floors** (3F to add, then each storey).
+
+| Shot | What |
+| --- | --- |
+| `S-home` | Now: Mist hurt in the Clinic bed, Gale asleep in a Dorm 2 bunk, Valve at the board, Static at the terminal, Brass at the Canteen table on 2F; Spool and Hex out |
+| `S-home-phone` | The whole building on a phone: every floor fits, but the faces are about 15px |
+| `S-home-phone-zoom` | The same pinched in on 1F and GF: faces back to token size, the rest of the building off screen |
+| `S-raid-posts` | On the compound: Valve and Static at the gate posts, Gale on the roof (she climbed to it), Brass at the window |
+| `S-clip.mp4` | 25 seconds, 1440x900: Static goes through to sit with Mist, Valve takes the terminal, Brass comes down from the Canteen through the Den, out onto the fire escape, down two floors and in through the Clinic; then the raid: Gale out of her bunk and up the fire escape to the nest, the rest out of the front door, then the compound |
+| `S-side-art` | The picture alone |
+
+Side against top-down (L): the side view shows every floor at once, so growing upward reads at a glance and nobody is ever on
+another screen; climbing the fire escape is fun to watch. Its costs: the people need bodies and poses (sit, lie, walk, climb),
+the faces are about half L's size (a phone needs a pinch to read them), moving within a floor is only left and right, and a raid
+still cuts to the compound from above.
+
+**The owner's take:** "Sideview looks nicer standalone but doesnt work with the portraits on the body's that looks goofy so I
+think we'll have to go to the top down view probably." Then: "what about once you click on a building you can build it up with the
+sideview (no icons / crew) just a building mode". Regenerate: `ONLY=side node …/capture.mjs` (`side.mjs`; needs ffmpeg).

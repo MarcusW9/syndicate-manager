@@ -153,6 +153,16 @@ function sleeperSide(u, len, look, blanket, sleeve, { awake = false } = {}) {
   return s;
 }
 
+/** A made berth with nobody in it: the pillow, the blanket pulled flat and hanging over the side. */
+function madeSide(u, len, blanket) {
+  let s = P('M6 2Q2 -18 20 -20L60 -20Q80 -18 76 2Z', '#e6ebf0') + P('M6 2Q2 -18 20 -20L60 -20Q80 -18 76 2Z', u('fold'));
+  const top = `M58 2C60 -6 66 -8 80 -8L${len - 8} -8C${len} -8 ${len} -4 ${len} 2Z`;
+  s += P(top, blanket) + P(top, u('fold')) + P(top, u('stripe'), 'opacity=".5"');
+  const hem = `M56 2L${len + 4} 2L${len + 6} 26Q${len - 20} 30 ${len - 46} 26T${len - 120} 27T66 27Q58 20 56 2Z`;
+  s += P(hem, blanket) + P(hem, u('fold')) + P(hem, u('foldH'), 'opacity=".5"') + R(56, -10, 18, 12, '#e8e2d0', 'rx="3"');
+  return s;
+}
+
 /** An empty berth: the bare mattress, a pillow without its case, the blanket folded at the foot. */
 function emptySide(u, len, blanket) {
   let s = P('M8 2Q4 -14 20 -15L58 -15Q74 -14 70 2Z', '#bfc7cf') + P('M8 2Q4 -14 20 -15L58 -15Q74 -14 70 2Z', u('fold'));
@@ -167,122 +177,10 @@ function emptySide(u, len, blanket) {
 // A3 · the cross-section
 // ------------------------------------------------------------------------------------------------------------------------------
 
-export function sectionHifi(id = 'rh3') {
-  const u = U(id);
-  const rng = seeded(20261209);
-  const W = 1500, H = 1080;
-  const L = 110, Rr = 1390, MID = 750, WT = 14; // outer walls, the middle wall's centre, wall thickness
-  const ROOF = 172, CEIL1 = 206, F1 = 580, SLAB = 30, CEIL2 = F1 + SLAB, F2 = 984, STREET = 1016;
-  const rooms = { d1: [L + WT, CEIL1, MID - 6 - (L + WT), F1 - CEIL1], d2: [MID + 6, CEIL1, Rr - WT - (MID + 6), F1 - CEIL1], wb: [L + WT, CEIL2, MID - 6 - (L + WT), F2 - CEIL2], free: [MID + 6, CEIL2, Rr - WT - (MID + 6), F2 - CEIL2] };
-  let s = defs(id, `
-    <pattern id="${id}-paperA" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#24323a"/><rect width="17" height="34" fill="#28363f"/><path d="M8.5 9l3 4-3 4-3-4zM25.5 26l3 4-3 4-3-4z" fill="#33454f"/><path d="M8.5 0v34" stroke="#2c3b44" stroke-width=".6"/></pattern>
-    <pattern id="${id}-paperB" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#3a2e2a"/><circle cx="10" cy="10" r="5" fill="none" stroke="#4a3a32" stroke-width="1.4"/><circle cx="30" cy="30" r="5" fill="none" stroke="#4a3a32" stroke-width="1.4"/><circle cx="10" cy="10" r="1.4" fill="#57453a"/><circle cx="30" cy="30" r="1.4" fill="#57453a"/></pattern>
-    <pattern id="${id}-brick" width="44" height="22" patternUnits="userSpaceOnUse"><rect width="44" height="22" fill="#2a1d1a"/><rect x="1" y="1" width="42" height="9" fill="#5a3226"/><rect x="-21" y="12" width="42" height="9" fill="#55302a"/><rect x="23" y="12" width="42" height="9" fill="#60382a"/></pattern>
-    <pattern id="${id}-conc" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#22252c"/><path d="M6 14l9 5M33 44l10-4M44 10l4 7M14 50l3-6" stroke="#2c3038" stroke-width="1.2"/><circle cx="24" cy="24" r="1.2" fill="#1a1c21"/><circle cx="50" cy="52" r="1" fill="#1a1c21"/></pattern>
-    <pattern id="${id}-cut" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#3a4150"/><path d="M0 0v10" stroke="#2c323e" stroke-width="3"/></pattern>
-    <linearGradient id="${id}-boardsV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f18"/><stop offset="1" stop-color="#4a3626"/></linearGradient>
-    <clipPath id="${id}-cD1"><rect x="${rooms.d1[0]}" y="${rooms.d1[1]}" width="${rooms.d1[2]}" height="${rooms.d1[3]}"/></clipPath>
-    <clipPath id="${id}-cD2"><rect x="${rooms.d2[0]}" y="${rooms.d2[1]}" width="${rooms.d2[2]}" height="${rooms.d2[3]}"/></clipPath>
-    <clipPath id="${id}-cWB"><rect x="${rooms.wb[0]}" y="${rooms.wb[1]}" width="${rooms.wb[2]}" height="${rooms.wb[3]}"/></clipPath>
-    <clipPath id="${id}-cFR"><rect x="${rooms.free[0]}" y="${rooms.free[1]}" width="${rooms.free[2]}" height="${rooms.free[3]}"/></clipPath>`);
-
-  // ---- the night outside: sky, haze, four rows of towers, power lines, rain
-  s += R(0, 0, W, H, u('skyN'));
-  s += E(300, 520, 520, 160, '#ff6a9a', `opacity=".16" filter="url(#${id}-glow)"`) + E(1200, 560, 520, 160, '#3de8d8', `opacity=".1" filter="url(#${id}-glow)"`);
-  s += towers(rng, -20, W + 20, 640, 260, 520, '#0e1020', { lit: 0.18, cw: 3, ch: 4, gx: 3, gy: 4, colors: ['#8a7a9a', '#c9a46a'], dim: '#121527' });
-  s += R(0, 300, W, 500, '#2a1a3a', 'opacity=".25"');
-  s += towers(rng, -40, W + 40, 720, 200, 420, '#0b0c18', { lit: 0.26, cw: 4, ch: 5, gx: 3, gy: 5, colors: ['#f2d58a', '#9fd8ff'], dim: '#10121f' });
-  s += R(0, 520, W, 400, '#1a1028', 'opacity=".3"');
-  // the near neighbours either side of our block, dark, lit here and there
-  s += R(0, 60, 74, H, '#0a0b12') + windowGrid(rng, 4, 80, 64, 820, { cw: 10, ch: 12, gx: 8, gy: 16, lit: 0.22, dim: '#0e1019' });
-  s += R(1426, 30, 80, H, '#0a0b12') + windowGrid(rng, 1432, 50, 70, 850, { cw: 10, ch: 12, gx: 8, gy: 16, lit: 0.22, dim: '#0e1019' });
-  // power lines sagging across the gap, with a pair of shoes slung over
-  s += P(`M0 70Q380 150 760 56M740 58Q1100 140 1500 40M0 96Q420 190 820 84`, 'none', 'stroke="#05060a" stroke-width="2"');
-
-  // ---- the block: the roof and its clutter
-  s += R(L - 26, ROOF - 6, Rr - L + 52, CEIL1 - ROOF + 6, u('conc')) + R(L - 26, ROOF - 6, Rr - L + 52, 4, '#5a6478');
-  s += R(L - 26, ROOF - 28, 10, 24, '#2a2f38') + R(Rr + 16, ROOF - 28, 10, 24, '#2a2f38') + R(L - 26, ROOF - 30, Rr - L + 52, 6, '#3a4150');
-  // a water tank on stilts, an aerial, a dish, a string of lanterns, a pot of something growing
-  s += R(220, ROOF - 120, 6, 100, '#262c36') + R(300, ROOF - 120, 6, 100, '#262c36') + R(206, ROOF - 182, 114, 66, '#3a4a5a', 'rx="6"') + R(206, ROOF - 182, 114, 66, u('foldH'), 'rx="6"') + R(206, ROOF - 182, 114, 6, '#6a7a8a', 'rx="3"');
-  s += T(232, ROOF - 140, '水', 24, '#1c242c', 'opacity=".8"');
-  s += P(`M1180 ${ROOF - 30}V${ROOF - 170}M1160 ${ROOF - 150}h40M1166 ${ROOF - 126}h28M1172 ${ROOF - 104}h16`, 'none', 'stroke="#2a303b" stroke-width="3"') + C(1180, ROOF - 172, 3, '#ff3d5f') + C(1180, ROOF - 172, 10, '#ff3d5f', `opacity=".5" filter="url(#${id}-glowS)"`);
-  s += P(`M1010 ${ROOF - 30}l18 -36a40 40 0 0 1 50 -10z`, '#4a5466') + P(`M1028 ${ROOF - 66}l18 6`, 'none', 'stroke="#2a303b" stroke-width="3"');
-  s += P(`M420 ${ROOF - 54}Q640 ${ROOF - 20} 900 ${ROOF - 58}`, 'none', 'stroke="#1a1d24" stroke-width="1.5"');
-  for (let k = 0; k < 9; k++) {
-    const t = (k + 0.5) / 9, x = 420 + t * 480, y = ROOF - 54 + 2 * t * (1 - t) * 66 - 4 * t * 0;
-    const c = ['#ff3d5f', '#f2d541', '#ff9a3d'][k % 3];
-    s += E(x, y + 9, 6, 8, c) + E(x, y + 9, 14, 16, c, `opacity=".5" filter="url(#${id}-glowS)"`);
-  }
-  s += R(600, ROOF - 40, 44, 34, '#6a4a2a') + P(`M606 ${ROOF - 40}q8 -30 16 -4q6 -26 14 2`, '#3a6a3a') + R(660, ROOF - 30, 30, 24, '#4a5160');
-
-  // ---- the shell: outer walls, slabs, cut faces
-  s += R(L - 26, CEIL1, Rr - L + 52, F2 - CEIL1 + 40, '#14161c');
-
-  // ================================= Dorm 1 (top left) =================================
-  const room = (k, paper) => {
-    const [x, y, w, h] = rooms[k];
-    let r = R(x, y, w, h, paper) + R(x, y, w, h, '#000', `filter="url(#${id}-grime)" opacity=".5"`);
-    r += R(x, y + h - 120, w, 92, '#2a221c') + R(x, y + h - 120, w, 92, u('foldH'), 'opacity=".3"') + R(x, y + h - 122, w, 5, '#5a4632') + R(x, y + h - 117, w, 1.5, '#8a6e4a', 'opacity=".6"');
-    for (let xx = x + 60; xx < x + w; xx += 80) r += R(xx, y + h - 116, 2, 88, '#1c1611');
-    r += R(x, y + h - 28, w, 28, u('boardsV')) + P(Array.from({ length: 14 }, (_, i) => `M${n(x + (i * w) / 13)} ${y + h - 28}L${n(x + w / 2 + ((i * w) / 13 - w / 2) * 1.25)} ${y + h}`).join(''), 'none', 'stroke="#140f0c" stroke-width="1.2"');
-    r += R(x, y + h - 30, w, 4, '#140f0c');
-    r += R(x, y, w, 22, '#1b2029') + R(x, y + 22, w, 2, '#3a4252') + P(`M${x} ${y + 12}H${x + w}`, 'none', 'stroke="#4a5262" stroke-width="5"') + P(`M${x} ${y + 10}H${x + w}`, 'none', 'stroke="#8a96a8" stroke-opacity=".35" stroke-width="1.2"');
-    return r;
-  };
-  const ao = (k) => {
-    const [x, y, w, h] = rooms[k];
-    return R(x, y + 24, w, 70, u('aoTop')) + R(x, y + h - 80, w, 80, u('aoBot'), 'opacity=".7"') + R(x, y, 60, h, u('aoL')) + R(x + w - 60, y, 60, h, u('aoR'));
-  };
-  /** A window in the back wall, the city behind wet glass, a neon sign, a sill. */
-  const windowB = (x, y, w, h, neon, word, glow) => {
-    let r = R(x - 10, y - 10, w + 20, h + 26, '#000', `opacity=".5" filter="url(#${id}-soft)"`);
-    r += `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">`;
-    r += R(0, 0, w, h, u('skyN'));
-    const wr = seeded(x * 7 + y);
-    r += towers(wr, -10, w + 10, h + 10, h * 0.4, h * 0.95, '#0d0f1c', { lit: 0.3, cw: 3, ch: 4, gx: 3, gy: 4, colors: ['#f2d58a', '#9fd8ff', '#ff8fc6'], dim: '#121527' });
-    r += R(w * 0.52, h * 0.16, w * 0.38, h * 0.26, '#120a14', 'rx="3"') + T(w * 0.55, h * 0.36, word, h * 0.2, neon) + T(w * 0.55, h * 0.36, word, h * 0.2, neon, `filter="url(#${id}-glowS)"`);
-    r += R(0, 0, w, h, u('rain')) + R(0, 0, w, h, u('glass'));
-    r += R(0, h * 0.78, w, h * 0.22, '#c9d8e6', `opacity=".12" filter="url(#${id}-glowS)"`);
-    r += `</svg>`;
-    r += P(`M${x} ${y}h${w}v${h}h-${w}z M${x + w / 2} ${y}v${h}M${x} ${y + h * 0.45}h${w}`, 'none', 'stroke="#1d232c" stroke-width="7"') + P(`M${x - 3} ${y - 3}h${w + 6}`, 'none', 'stroke="#5a6478" stroke-width="2"');
-    r += R(x - 14, y + h, w + 28, 9, '#4a5160') + R(x - 14, y + h, w + 28, 2, '#8a96a8');
-    r += R(x, y, w, h, glow, `opacity=".55" filter="url(#${id}-glow)" style="mix-blend-mode:screen"`);
-    return r;
-  };
-  /** A curtain gathered to one side, folds down its length. */
-  const curtain = (x, y, w, h, c) => P(`M${x} ${y}h${w}q-6 ${h * 0.5} 4 ${h}h-${w + 8}q8 ${-h * 0.5} 4 ${-h}z`, c) + R(x - 4, y, w + 8, h, u('foldH'), 'opacity=".6"') + P(Array.from({ length: 4 }, (_, i) => `M${x + 4 + i * (w / 4)} ${y + 4}q-3 ${h / 2} 2 ${h - 6}`).join(''), 'none', 'stroke="#000" stroke-opacity=".3" stroke-width="2.5"');
-  /** A bunk bed: two berths, each a sleeper or a free place, a ladder, a curtain rail, bits underneath. */
-  const bunk = (x, F, berths, { ladder = 'right', headLeft = true, towel = '#c94a5a' } = {}) => {
-    const bw = 246, top = F - 296;
-    let r = R(x + 10, F - 8, bw, 10, '#000', `opacity=".55" filter="url(#${id}-soft)"`);
-    // under the lower berth: a bag, a box, slippers, a cup of noodles
-    r += R(x + 40, F - 46, 70, 38, '#3b302a', 'rx="10"') + R(x + 40, F - 46, 70, 38, u('fold'), 'rx="10"') + P(`M${x + 52} ${F - 44}q24 -14 46 0`, 'none', 'stroke="#1d1714" stroke-width="3"');
-    r += R(x + 130, F - 40, 56, 32, '#6b5a2a') + R(x + 130, F - 40, 56, 32, u('foldH'), 'opacity=".5"') + R(x + 130, F - 40, 56, 3, '#8a7a4a') + T(x + 138, F - 18, 'FRAGILE', 8, '#3a2f14', 'font-weight="700"');
-    r += P(`M${x + 200} ${F - 10}h22v-7h-12zM${x + 226} ${F - 10}h22v-7h-12z`, '#d8dde2') + P(`M${x + 202} ${F - 14}h8M${x + 228} ${F - 14}h8`, 'none', 'stroke="#ff3d5f" stroke-width="2"');
-    // the posts and rails, brushed steel
-    r += R(x, top, 12, 300, u('metal')) + R(x + bw - 12, top, 12, 300, u('metal')) + R(x, top, bw, 8, u('metalV')) + R(x + 12, F - 202 - 36, bw * 0.46, 5, u('metalV'));
-    [F - 202, F - 72].forEach((deckY, k) => {
-      const b = berths[k];
-      r += R(x + 4, deckY, bw - 8, 14, '#2a3140') + R(x + 4, deckY, bw - 8, 2, '#5d6b7a') + R(x + 4, deckY + 14, bw - 8, 10, '#000', `opacity=".35" filter="url(#${id}-blur1)"`);
-      r += R(x + 12, deckY - 26, bw - 24, 26, u('ticking'), 'rx="7"') + R(x + 12, deckY - 26, bw - 24, 26, u('fold'), 'rx="7"');
-      const inner = b.look ? sleeperSide(u, bw - 40, b.look, b.blanket, b.sleeve, { awake: b.awake }) : emptySide(u, bw - 40, b.blanket);
-      const g = `<g transform="translate(${x + 16} ${deckY - 26})">${inner}</g>`;
-      r += headLeft ? g : flipX(x + bw / 2, g);
-      if (b.curtain) r += curtain(headLeft ? x + bw - 60 : x + 16, k ? F - 202 + 16 : top + 8, 44, k ? 108 : 110, b.curtain);
-    });
-    const lx = ladder === 'right' ? x + bw - 50 : x + 20;
-    r += R(lx, top + 8, 5, 292, u('metal')) + R(lx + 26, top + 8, 5, 292, u('metal')) + P([60, 120, 180, 240].map((d) => `M${lx} ${F - d}h31`).join(''), 'none', 'stroke="#6a7888" stroke-width="4"');
-    // a towel over the rail at the foot
-    const tx = headLeft ? x + bw - 70 : x + 44;
-    r += P(`M${tx} ${top + 8}h26v34q-13 5 -26 0z`, towel) + P(`M${tx} ${top + 8}h26v34q-13 5 -26 0z`, u('foldH'));
-    return r;
-  };
-  const tags = [];
-  const tagAt = (x, y, i) => tags.push(i == null ? { x: (x / W) * 100, y: (y / H) * 100, free: true } : { x: (x / W) * 100, y: (y / H) * 100, i });
-
-  // Dorm 1
-  s += `<g clip-path="url(#${id}-cD1)">`;
-  { const [x, y, w, h] = rooms.d1; const F = y + h - 12;
+function drawDorm1(id, u, K3, rect, o = {}) {
+  const { room: room0, ao: ao0, windowB, curtain, bunk } = K3; const room = (k, paper) => room0(rect, paper); const ao = () => ao0(rect);
+  o.tagAt ??= () => {};
+  const [x, y, w, h] = rect; const F = y + h - 12; let s = '';
     s += room('d1', u('paperA'));
     s += windowB(x + w / 2 - 56, y + 60, 112, 104, '#ff5fae', '夜市', '#ff5fae');
     s += curtain(x + w / 2 - 82, y + 44, 26, 140, '#6a2a3a') + R(x + w / 2 - 86, y + 40, 172, 5, '#5a6478');
@@ -294,20 +192,22 @@ export function sectionHifi(id = 'rh3') {
     // a rug, a low stool with a cup of tea, a thermos
     s += P(`M${x + w / 2 - 110} ${F + 2}h220l-14 10h-192z`, '#5a2a32') + P(`M${x + w / 2 - 102} ${F + 5}h204`, 'none', 'stroke="#c9a46a" stroke-opacity=".5" stroke-dasharray="4 3"');
     s += R(x + w / 2 - 30, F - 40, 60, 8, '#6a4a2a') + R(x + w / 2 - 24, F - 32, 6, 32, '#4a3220') + R(x + w / 2 + 18, F - 32, 6, 32, '#4a3220') + R(x + w / 2 - 12, F - 56, 16, 16, '#e8e2d0', 'rx="2"') + R(x + w / 2 + 8, F - 70, 14, 30, '#c94a5a', 'rx="3"');
-    s += bunk(x + 12, F, [{ look: LOOKS[0], blanket: BLANKETS[0], sleeve: SLEEVES[0], curtain: '#3a5a6a' }, { look: LOOKS[2], blanket: BLANKETS[2], sleeve: SLEEVES[2] }], { ladder: 'right', headLeft: true, towel: '#e8e2d0' });
-    s += bunk(x + w - 258, F, [{ look: LOOKS[1], blanket: BLANKETS[1], sleeve: SLEEVES[1] }, { look: LOOKS[3], blanket: BLANKETS[3], sleeve: SLEEVES[3], curtain: '#7a5a2a' }], { ladder: 'left', headLeft: false });
-    tagAt(x + 12 + 123, F - 202 + 36, 0); tagAt(x + 12 + 123, F - 72 + 36, 2); tagAt(x + w - 258 + 123, F - 202 + 36, 1); tagAt(x + w - 258 + 123, F - 72 + 36, 3);
+    s += bunk(x + 12, F, [{ look: o.made ? 'made' : LOOKS[0], blanket: BLANKETS[0], sleeve: SLEEVES[0], curtain: '#3a5a6a' }, { look: o.made ? 'made' : LOOKS[2], blanket: BLANKETS[2], sleeve: SLEEVES[2] }], { ladder: 'right', headLeft: true, towel: '#e8e2d0' });
+    s += bunk(x + w - 258, F, [{ look: o.made ? 'made' : LOOKS[1], blanket: BLANKETS[1], sleeve: SLEEVES[1] }, { look: o.made ? 'made' : LOOKS[3], blanket: BLANKETS[3], sleeve: SLEEVES[3], curtain: '#7a5a2a' }], { ladder: 'left', headLeft: false });
+    o.tagAt(x + 12 + 123, F - 202 + 36, 0); o.tagAt(x + 12 + 123, F - 72 + 36, 2); o.tagAt(x + w - 258 + 123, F - 202 + 36, 1); o.tagAt(x + w - 258 + 123, F - 72 + 36, 3);
     s += ao('d1');
     // the lamp: a cord, an enamel shade, a hot bulb, its cone and pool
     const lx = x + w / 2, ly = y + 40;
     s += P(`M${lx} ${y + 22}V${ly}`, 'none', 'stroke="#0b0d11" stroke-width="2"') + P(`M${lx - 22} ${ly + 18}h44l-10 -18h-24z`, '#2f5a4a') + P(`M${lx - 22} ${ly + 18}h44`, 'none', 'stroke="#8ad0b0" stroke-opacity=".4" stroke-width="2"');
     s += P(`M${lx - 20} ${ly + 18}h40l230 ${F - ly - 18}h-500z`, u('cone'), 'style="mix-blend-mode:screen"') + C(lx, ly + 20, 7, '#fff4d6') + C(lx, ly + 20, 46, u('warmHot'), 'style="mix-blend-mode:screen"') + E(lx, F - 40, 330, 150, u('warm'), 'style="mix-blend-mode:screen"');
-  }
-  s += `</g>`;
+  
+  return s;
+}
 
-  // ================================= Dorm 2 (top right) =================================
-  s += `<g clip-path="url(#${id}-cD2)">`;
-  { const [x, y, w, h] = rooms.d2; const F = y + h - 12;
+function drawDorm2(id, u, K3, rect, o = {}) {
+  const { room: room0, ao: ao0, windowB, curtain, bunk } = K3; const room = (k, paper) => room0(rect, paper); const ao = () => ao0(rect);
+  o.tagAt ??= () => {};
+  const [x, y, w, h] = rect; const F = y + h - 12; let s = '';
     s += room('d2', u('paperA'));
     s += windowB(x + w / 2 - 56, y + 60, 112, 104, '#3de8d8', '藥房', '#3de8d8');
     s += curtain(x + w / 2 + 56, y + 44, 26, 140, '#2a4a5a') + R(x + w / 2 - 86, y + 40, 172, 5, '#5a6478');
@@ -322,19 +222,21 @@ export function sectionHifi(id = 'rh3') {
     s += C(x + 120, y + 136, 10, '#f2efe6') + C(x + 120, y + 122, 8, '#f2efe6') + P(`M${x + 126} ${y + 120}l8 -12 2 14z`, '#f2efe6') + C(x + 117, y + 120, 1.2, '#1a1412') + C(x + 120, y + 138, 3, '#c9302a');
     s += P(`M${x + w / 2 - 56} ${y + 172}h112l110 ${F - y - 172}h-332z`, u('spillC'), 'style="mix-blend-mode:screen"');
     s += R(x + w / 2 - 34, F - 30, 68, 30, '#2f3642', 'rx="4"') + R(x + w / 2 - 28, F - 42, 14, 14, '#c94a5a', 'rx="2"') + R(x + w / 2 - 8, F - 38, 12, 10, '#d8dde2') + R(x + w / 2 + 8, F - 44, 10, 16, '#3a6a3a');
-    s += bunk(x + 12, F, [{ look: LOOKS[4], blanket: BLANKETS[4], sleeve: SLEEVES[4] }, { look: LOOKS[6], blanket: BLANKETS[6], sleeve: SLEEVES[6], awake: true }], { ladder: 'right', headLeft: true, towel: '#3a6a8a' });
-    s += bunk(x + w - 258, F, [{ look: null, blanket: BLANKETS[7] }, { look: LOOKS[5], blanket: BLANKETS[5], sleeve: SLEEVES[5], curtain: '#4a3a6a' }], { ladder: 'left', headLeft: false, towel: '#f2d541' });
-    tagAt(x + 12 + 123, F - 202 + 36, 4); tagAt(x + 12 + 123, F - 72 + 36, 6); tagAt(x + w - 258 + 123, F - 202 + 36, null); tagAt(x + w - 258 + 123, F - 72 + 36, 5);
+    s += bunk(x + 12, F, [{ look: o.made ? 'made' : LOOKS[4], blanket: BLANKETS[4], sleeve: SLEEVES[4] }, { look: o.made ? 'made' : LOOKS[6], blanket: BLANKETS[6], sleeve: SLEEVES[6], awake: !o.made }], { ladder: 'right', headLeft: true, towel: '#3a6a8a' });
+    s += bunk(x + w - 258, F, [{ look: null, blanket: BLANKETS[7] }, { look: o.made ? 'made' : LOOKS[5], blanket: BLANKETS[5], sleeve: SLEEVES[5], curtain: '#4a3a6a' }], { ladder: 'left', headLeft: false, towel: '#f2d541' });
+    o.tagAt(x + 12 + 123, F - 202 + 36, 4); o.tagAt(x + 12 + 123, F - 72 + 36, 6); o.tagAt(x + w - 258 + 123, F - 202 + 36, null); o.tagAt(x + w - 258 + 123, F - 72 + 36, 5);
     s += ao('d2');
     const lx = x + w / 2, ly = y + 40;
     s += P(`M${lx} ${y + 22}V${ly}`, 'none', 'stroke="#0b0d11" stroke-width="2"') + P(`M${lx - 22} ${ly + 18}h44l-10 -18h-24z`, '#5a2a2a') + P(`M${lx - 22} ${ly + 18}h44`, 'none', 'stroke="#d08a8a" stroke-opacity=".4" stroke-width="2"');
     s += P(`M${lx - 20} ${ly + 18}h40l230 ${F - ly - 18}h-500z`, u('cone'), 'style="mix-blend-mode:screen" opacity=".85"') + C(lx, ly + 20, 7, '#fff4d6') + C(lx, ly + 20, 46, u('warmHot'), 'style="mix-blend-mode:screen"') + E(lx, F - 40, 330, 150, u('warm'), 'style="mix-blend-mode:screen" opacity=".85"');
-  }
-  s += `</g>`;
+  
+  return s;
+}
 
-  // ================================= the Work board (bottom left) =================================
-  s += `<g clip-path="url(#${id}-cWB)">`;
-  { const [x, y, w, h] = rooms.wb; const F = y + h - 12;
+function drawWork(id, u, K3, rect, o = {}) {
+  const { room: room0, ao: ao0, windowB, curtain, bunk } = K3; const room = (k, paper) => room0(rect, paper); const ao = () => ao0(rect);
+  o.tagAt ??= () => {};
+  const [x, y, w, h] = rect; const F = y + h - 12; let s = '';
     s += room('wb', u('paperB'));
     // where the plaster's come away, brick
     s += P(`M${x + w - 190} ${y + 40}q40 -8 70 6t64 -4q20 30 8 70t-30 50q-50 10 -80 -10t-32 -112z`, u('brick')) + P(`M${x + w - 190} ${y + 40}q40 -8 70 6t64 -4q20 30 8 70t-30 50q-50 10 -80 -10t-32 -112z`, 'none', 'stroke="#4a3a32" stroke-width="3"');
@@ -380,7 +282,146 @@ export function sectionHifi(id = 'rh3') {
     s += ao('wb');
     const lx = x + 320, ly = y + 40;
     s += P(`M${lx} ${y + 22}V${ly}`, 'none', 'stroke="#0b0d11" stroke-width="2"') + P(`M${lx - 22} ${ly + 18}h44l-10 -18h-24z`, '#2f3642') + C(lx, ly + 20, 6, '#fff4d6') + C(lx, ly + 20, 60, u('warmHot'), 'style="mix-blend-mode:screen" opacity=".8"') + E(lx, F - 120, 300, 200, u('warm'), 'style="mix-blend-mode:screen" opacity=".7"');
+  
+  return s;
+}
+
+/** The cross-section's pieces: a room's walls and floor, its corners darkened, a window onto the city, a curtain, a bunk bed. */
+function kit3(id, u) {
+  const room = (rect, paper) => {
+    const [x, y, w, h] = rect;
+    let r = R(x, y, w, h, paper) + R(x, y, w, h, '#000', `filter="url(#${id}-grime)" opacity=".5"`);
+    r += R(x, y + h - 120, w, 92, '#2a221c') + R(x, y + h - 120, w, 92, u('foldH'), 'opacity=".3"') + R(x, y + h - 122, w, 5, '#5a4632') + R(x, y + h - 117, w, 1.5, '#8a6e4a', 'opacity=".6"');
+    for (let xx = x + 60; xx < x + w; xx += 80) r += R(xx, y + h - 116, 2, 88, '#1c1611');
+    r += R(x, y + h - 28, w, 28, u('boardsV')) + P(Array.from({ length: 14 }, (_, i) => `M${n(x + (i * w) / 13)} ${y + h - 28}L${n(x + w / 2 + ((i * w) / 13 - w / 2) * 1.25)} ${y + h}`).join(''), 'none', 'stroke="#140f0c" stroke-width="1.2"');
+    r += R(x, y + h - 30, w, 4, '#140f0c');
+    r += R(x, y, w, 22, '#1b2029') + R(x, y + 22, w, 2, '#3a4252') + P(`M${x} ${y + 12}H${x + w}`, 'none', 'stroke="#4a5262" stroke-width="5"') + P(`M${x} ${y + 10}H${x + w}`, 'none', 'stroke="#8a96a8" stroke-opacity=".35" stroke-width="1.2"');
+    return r;
+  };
+  const ao = (rect) => {
+    const [x, y, w, h] = rect;
+    return R(x, y + 24, w, 70, u('aoTop')) + R(x, y + h - 80, w, 80, u('aoBot'), 'opacity=".7"') + R(x, y, 60, h, u('aoL')) + R(x + w - 60, y, 60, h, u('aoR'));
+  };
+  /** A window in the back wall, the city behind wet glass, a neon sign, a sill. */
+  const windowB = (x, y, w, h, neon, word, glow) => {
+    let r = R(x - 10, y - 10, w + 20, h + 26, '#000', `opacity=".5" filter="url(#${id}-soft)"`);
+    r += `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">`;
+    r += R(0, 0, w, h, u('skyN'));
+    const wr = seeded(x * 7 + y);
+    r += towers(wr, -10, w + 10, h + 10, h * 0.4, h * 0.95, '#0d0f1c', { lit: 0.3, cw: 3, ch: 4, gx: 3, gy: 4, colors: ['#f2d58a', '#9fd8ff', '#ff8fc6'], dim: '#121527' });
+    r += R(w * 0.52, h * 0.16, w * 0.38, h * 0.26, '#120a14', 'rx="3"') + T(w * 0.55, h * 0.36, word, h * 0.2, neon) + T(w * 0.55, h * 0.36, word, h * 0.2, neon, `filter="url(#${id}-glowS)"`);
+    r += R(0, 0, w, h, u('rain')) + R(0, 0, w, h, u('glass'));
+    r += R(0, h * 0.78, w, h * 0.22, '#c9d8e6', `opacity=".12" filter="url(#${id}-glowS)"`);
+    r += `</svg>`;
+    r += P(`M${x} ${y}h${w}v${h}h-${w}z M${x + w / 2} ${y}v${h}M${x} ${y + h * 0.45}h${w}`, 'none', 'stroke="#1d232c" stroke-width="7"') + P(`M${x - 3} ${y - 3}h${w + 6}`, 'none', 'stroke="#5a6478" stroke-width="2"');
+    r += R(x - 14, y + h, w + 28, 9, '#4a5160') + R(x - 14, y + h, w + 28, 2, '#8a96a8');
+    r += R(x, y, w, h, glow, `opacity=".55" filter="url(#${id}-glow)" style="mix-blend-mode:screen"`);
+    return r;
+  };
+  /** A curtain gathered to one side, folds down its length. */
+  const curtain = (x, y, w, h, c) => P(`M${x} ${y}h${w}q-6 ${h * 0.5} 4 ${h}h-${w + 8}q8 ${-h * 0.5} 4 ${-h}z`, c) + R(x - 4, y, w + 8, h, u('foldH'), 'opacity=".6"') + P(Array.from({ length: 4 }, (_, i) => `M${x + 4 + i * (w / 4)} ${y + 4}q-3 ${h / 2} 2 ${h - 6}`).join(''), 'none', 'stroke="#000" stroke-opacity=".3" stroke-width="2.5"');
+  /** A bunk bed: two berths, each a sleeper or a free place, a ladder, a curtain rail, bits underneath. */
+  const bunk = (x, F, berths, { ladder = 'right', headLeft = true, towel = '#c94a5a' } = {}) => {
+    const bw = 246, top = F - 296;
+    let r = R(x + 10, F - 8, bw, 10, '#000', `opacity=".55" filter="url(#${id}-soft)"`);
+    // under the lower berth: a bag, a box, slippers, a cup of noodles
+    r += R(x + 40, F - 46, 70, 38, '#3b302a', 'rx="10"') + R(x + 40, F - 46, 70, 38, u('fold'), 'rx="10"') + P(`M${x + 52} ${F - 44}q24 -14 46 0`, 'none', 'stroke="#1d1714" stroke-width="3"');
+    r += R(x + 130, F - 40, 56, 32, '#6b5a2a') + R(x + 130, F - 40, 56, 32, u('foldH'), 'opacity=".5"') + R(x + 130, F - 40, 56, 3, '#8a7a4a') + T(x + 138, F - 18, 'FRAGILE', 8, '#3a2f14', 'font-weight="700"');
+    r += P(`M${x + 200} ${F - 10}h22v-7h-12zM${x + 226} ${F - 10}h22v-7h-12z`, '#d8dde2') + P(`M${x + 202} ${F - 14}h8M${x + 228} ${F - 14}h8`, 'none', 'stroke="#ff3d5f" stroke-width="2"');
+    // the posts and rails, brushed steel
+    r += R(x, top, 12, 300, u('metal')) + R(x + bw - 12, top, 12, 300, u('metal')) + R(x, top, bw, 8, u('metalV')) + R(x + 12, F - 202 - 36, bw * 0.46, 5, u('metalV'));
+    [F - 202, F - 72].forEach((deckY, k) => {
+      const b = berths[k];
+      r += R(x + 4, deckY, bw - 8, 14, '#2a3140') + R(x + 4, deckY, bw - 8, 2, '#5d6b7a') + R(x + 4, deckY + 14, bw - 8, 10, '#000', `opacity=".35" filter="url(#${id}-blur1)"`);
+      r += R(x + 12, deckY - 26, bw - 24, 26, u('ticking'), 'rx="7"') + R(x + 12, deckY - 26, bw - 24, 26, u('fold'), 'rx="7"');
+      const inner = b.look === 'made' ? madeSide(u, bw - 40, b.blanket) : b.look ? sleeperSide(u, bw - 40, b.look, b.blanket, b.sleeve, { awake: b.awake }) : emptySide(u, bw - 40, b.blanket);
+      const g = `<g transform="translate(${x + 16} ${deckY - 26})">${inner}</g>`;
+      r += headLeft ? g : flipX(x + bw / 2, g);
+      if (b.curtain) r += curtain(headLeft ? x + bw - 60 : x + 16, k ? F - 202 + 16 : top + 8, 44, k ? 108 : 110, b.curtain);
+    });
+    const lx = ladder === 'right' ? x + bw - 50 : x + 20;
+    r += R(lx, top + 8, 5, 292, u('metal')) + R(lx + 26, top + 8, 5, 292, u('metal')) + P([60, 120, 180, 240].map((d) => `M${lx} ${F - d}h31`).join(''), 'none', 'stroke="#6a7888" stroke-width="4"');
+    // a towel over the rail at the foot
+    const tx = headLeft ? x + bw - 70 : x + 44;
+    r += P(`M${tx} ${top + 8}h26v34q-13 5 -26 0z`, towel) + P(`M${tx} ${top + 8}h26v34q-13 5 -26 0z`, u('foldH'));
+    return r;
+  };
+  return { room, ao, windowB, curtain, bunk };
+}
+
+/** The cross-section's wallpapers, brick, concrete and the hatching of a cut wall. */
+const sectionPatterns = (id) => `
+    <pattern id="${id}-paperA" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#24323a"/><rect width="17" height="34" fill="#28363f"/><path d="M8.5 9l3 4-3 4-3-4zM25.5 26l3 4-3 4-3-4z" fill="#33454f"/><path d="M8.5 0v34" stroke="#2c3b44" stroke-width=".6"/></pattern>
+    <pattern id="${id}-paperB" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#3a2e2a"/><circle cx="10" cy="10" r="5" fill="none" stroke="#4a3a32" stroke-width="1.4"/><circle cx="30" cy="30" r="5" fill="none" stroke="#4a3a32" stroke-width="1.4"/><circle cx="10" cy="10" r="1.4" fill="#57453a"/><circle cx="30" cy="30" r="1.4" fill="#57453a"/></pattern>
+    <pattern id="${id}-brick" width="44" height="22" patternUnits="userSpaceOnUse"><rect width="44" height="22" fill="#2a1d1a"/><rect x="1" y="1" width="42" height="9" fill="#5a3226"/><rect x="-21" y="12" width="42" height="9" fill="#55302a"/><rect x="23" y="12" width="42" height="9" fill="#60382a"/></pattern>
+    <pattern id="${id}-conc" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#22252c"/><path d="M6 14l9 5M33 44l10-4M44 10l4 7M14 50l3-6" stroke="#2c3038" stroke-width="1.2"/><circle cx="24" cy="24" r="1.2" fill="#1a1c21"/><circle cx="50" cy="52" r="1" fill="#1a1c21"/></pattern>
+    <pattern id="${id}-cut" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#3a4150"/><path d="M0 0v10" stroke="#2c323e" stroke-width="3"/></pattern>
+    <linearGradient id="${id}-boardsV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f18"/><stop offset="1" stop-color="#4a3626"/></linearGradient>`;
+
+export function sectionHifi(id = 'rh3') {
+  const u = U(id);
+  const rng = seeded(20261209);
+  const W = 1500, H = 1080;
+  const L = 110, Rr = 1390, MID = 750, WT = 14; // outer walls, the middle wall's centre, wall thickness
+  const ROOF = 172, CEIL1 = 206, F1 = 580, SLAB = 30, CEIL2 = F1 + SLAB, F2 = 984, STREET = 1016;
+  const rooms = { d1: [L + WT, CEIL1, MID - 6 - (L + WT), F1 - CEIL1], d2: [MID + 6, CEIL1, Rr - WT - (MID + 6), F1 - CEIL1], wb: [L + WT, CEIL2, MID - 6 - (L + WT), F2 - CEIL2], free: [MID + 6, CEIL2, Rr - WT - (MID + 6), F2 - CEIL2] };
+  let s = defs(id, `
+    ${sectionPatterns(id)}
+    <clipPath id="${id}-cD1"><rect x="${rooms.d1[0]}" y="${rooms.d1[1]}" width="${rooms.d1[2]}" height="${rooms.d1[3]}"/></clipPath>
+    <clipPath id="${id}-cD2"><rect x="${rooms.d2[0]}" y="${rooms.d2[1]}" width="${rooms.d2[2]}" height="${rooms.d2[3]}"/></clipPath>
+    <clipPath id="${id}-cWB"><rect x="${rooms.wb[0]}" y="${rooms.wb[1]}" width="${rooms.wb[2]}" height="${rooms.wb[3]}"/></clipPath>
+    <clipPath id="${id}-cFR"><rect x="${rooms.free[0]}" y="${rooms.free[1]}" width="${rooms.free[2]}" height="${rooms.free[3]}"/></clipPath>`);
+
+  // ---- the night outside: sky, haze, four rows of towers, power lines, rain
+  s += R(0, 0, W, H, u('skyN'));
+  s += E(300, 520, 520, 160, '#ff6a9a', `opacity=".16" filter="url(#${id}-glow)"`) + E(1200, 560, 520, 160, '#3de8d8', `opacity=".1" filter="url(#${id}-glow)"`);
+  s += towers(rng, -20, W + 20, 640, 260, 520, '#0e1020', { lit: 0.18, cw: 3, ch: 4, gx: 3, gy: 4, colors: ['#8a7a9a', '#c9a46a'], dim: '#121527' });
+  s += R(0, 300, W, 500, '#2a1a3a', 'opacity=".25"');
+  s += towers(rng, -40, W + 40, 720, 200, 420, '#0b0c18', { lit: 0.26, cw: 4, ch: 5, gx: 3, gy: 5, colors: ['#f2d58a', '#9fd8ff'], dim: '#10121f' });
+  s += R(0, 520, W, 400, '#1a1028', 'opacity=".3"');
+  // the near neighbours either side of our block, dark, lit here and there
+  s += R(0, 60, 74, H, '#0a0b12') + windowGrid(rng, 4, 80, 64, 820, { cw: 10, ch: 12, gx: 8, gy: 16, lit: 0.22, dim: '#0e1019' });
+  s += R(1426, 30, 80, H, '#0a0b12') + windowGrid(rng, 1432, 50, 70, 850, { cw: 10, ch: 12, gx: 8, gy: 16, lit: 0.22, dim: '#0e1019' });
+  // power lines sagging across the gap, with a pair of shoes slung over
+  s += P(`M0 70Q380 150 760 56M740 58Q1100 140 1500 40M0 96Q420 190 820 84`, 'none', 'stroke="#05060a" stroke-width="2"');
+
+  // ---- the block: the roof and its clutter
+  s += R(L - 26, ROOF - 6, Rr - L + 52, CEIL1 - ROOF + 6, u('conc')) + R(L - 26, ROOF - 6, Rr - L + 52, 4, '#5a6478');
+  s += R(L - 26, ROOF - 28, 10, 24, '#2a2f38') + R(Rr + 16, ROOF - 28, 10, 24, '#2a2f38') + R(L - 26, ROOF - 30, Rr - L + 52, 6, '#3a4150');
+  // a water tank on stilts, an aerial, a dish, a string of lanterns, a pot of something growing
+  s += R(220, ROOF - 120, 6, 100, '#262c36') + R(300, ROOF - 120, 6, 100, '#262c36') + R(206, ROOF - 182, 114, 66, '#3a4a5a', 'rx="6"') + R(206, ROOF - 182, 114, 66, u('foldH'), 'rx="6"') + R(206, ROOF - 182, 114, 6, '#6a7a8a', 'rx="3"');
+  s += T(232, ROOF - 140, '水', 24, '#1c242c', 'opacity=".8"');
+  s += P(`M1180 ${ROOF - 30}V${ROOF - 170}M1160 ${ROOF - 150}h40M1166 ${ROOF - 126}h28M1172 ${ROOF - 104}h16`, 'none', 'stroke="#2a303b" stroke-width="3"') + C(1180, ROOF - 172, 3, '#ff3d5f') + C(1180, ROOF - 172, 10, '#ff3d5f', `opacity=".5" filter="url(#${id}-glowS)"`);
+  s += P(`M1010 ${ROOF - 30}l18 -36a40 40 0 0 1 50 -10z`, '#4a5466') + P(`M1028 ${ROOF - 66}l18 6`, 'none', 'stroke="#2a303b" stroke-width="3"');
+  s += P(`M420 ${ROOF - 54}Q640 ${ROOF - 20} 900 ${ROOF - 58}`, 'none', 'stroke="#1a1d24" stroke-width="1.5"');
+  for (let k = 0; k < 9; k++) {
+    const t = (k + 0.5) / 9, x = 420 + t * 480, y = ROOF - 54 + 2 * t * (1 - t) * 66 - 4 * t * 0;
+    const c = ['#ff3d5f', '#f2d541', '#ff9a3d'][k % 3];
+    s += E(x, y + 9, 6, 8, c) + E(x, y + 9, 14, 16, c, `opacity=".5" filter="url(#${id}-glowS)"`);
   }
+  s += R(600, ROOF - 40, 44, 34, '#6a4a2a') + P(`M606 ${ROOF - 40}q8 -30 16 -4q6 -26 14 2`, '#3a6a3a') + R(660, ROOF - 30, 30, 24, '#4a5160');
+
+  // ---- the shell: outer walls, slabs, cut faces
+  s += R(L - 26, CEIL1, Rr - L + 52, F2 - CEIL1 + 40, '#14161c');
+
+  // ================================= Dorm 1 (top left) =================================
+  const K3 = kit3(id, u); const room = (k, paper) => K3.room(rooms[k], paper); const ao = (k) => K3.ao(rooms[k]); const { windowB, curtain, bunk } = K3;
+  const tags = [];
+  const tagAt = (x, y, i) => tags.push(i == null ? { x: (x / W) * 100, y: (y / H) * 100, free: true } : { x: (x / W) * 100, y: (y / H) * 100, i });
+
+  // Dorm 1
+  s += `<g clip-path="url(#${id}-cD1)">`;
+  s += drawDorm1(id, u, K3, rooms.d1, { tagAt });
+  s += `</g>`;
+
+  // ================================= Dorm 2 (top right) =================================
+  s += `<g clip-path="url(#${id}-cD2)">`;
+  s += drawDorm2(id, u, K3, rooms.d2, { tagAt });
+  s += `</g>`;
+
+  // ================================= the Work board (bottom left) =================================
+  s += `<g clip-path="url(#${id}-cWB)">`;
+  s += drawWork(id, u, K3, rooms.wb, { tagAt });
   s += `</g>`;
 
   // ================================= the free room (bottom right) =================================
@@ -807,4 +848,172 @@ export function cutawayHifi(id = 'rh2') {
   s += E(X(fx), Y(fy), 40, 40 * K, '#0b1214', 'opacity=".7"') + E(X(fx), Y(fy), 40, 40 * K, 'none', 'stroke="#3de8d8" stroke-width="3"') + P(`M${X(fx)} ${Y(fy) - 16}v32M${X(fx) - 20} ${Y(fy)}h40`, 'none', 'stroke="#3de8d8" stroke-width="4"');
   s += finish(id, W, H);
   return { w: W, h: H, svg: s, tags, free: { x: (X(fx) / W) * 100, y: ((Y(fy) + 46) / H) * 100 } };
+}
+
+// ------------------------------------------------------------------------------------------------------------------------------
+// The side view with people in it (owner: "What about the sideview?"): three storeys (the Work board and the Clinic on the ground,
+// the Dorms above, the Canteen and the Den on top), a steel fire escape up the outside as the way between floors, a rooftop nest.
+// The beds are made and empty: the people are drawn over it (life.mjs).
+// ------------------------------------------------------------------------------------------------------------------------------
+
+function drawClinic3(id, u, K3, rect) {
+  const [x, y, w, h] = rect; const F = y + h - 12;
+  let s = `<pattern id="${id}-linoV" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#2c3a38"/><rect width="15" height="30" fill="#303f3d"/></pattern>`;
+  s += R(x, y, w, h, '#34413f') + R(x, y, w, h, '#000', `filter="url(#${id}-grime)" opacity=".4"`) + R(x, y + h - 130, w, 102, '#d8e0e0', 'opacity=".12"') + R(x, y + h - 132, w, 4, '#7fb3a0') + R(x, y + h - 28, w, 28, `url(#${id}-linoV)`) + R(x, y + h - 30, w, 3, '#11181a');
+  s += R(x, y, w, 22, '#1b2029') + R(x, y + 22, w, 2, '#3a4252');
+  // a window, frosted, the cyan of the pharmacy sign across the street through it
+  s += K3.windowB(x + w - 210, y + 60, 120, 96, '#3de8d8', '藥', '#3de8d8') + R(x + w - 210, y + 60, 120, 96, '#d8eef0', 'opacity=".18"');
+  // the bed: steel, rails, a white sheet and a pale blue blanket, the pillow at the left; the IV stand
+  const bx = x + 40, bw = 270, deck = F - 72;
+  s += R(bx + 10, F - 8, bw, 10, '#000', `opacity=".5" filter="url(#${id}-soft)"`);
+  s += R(bx, deck - 40, 8, 112, u('metal')) + R(bx + bw - 8, deck - 10, 8, 82, u('metal')) + R(bx, deck, bw, 12, '#8a96a8') + R(bx, deck, bw, 2, '#c9d2da') + C(bx + 20, F - 6, 6, '#2a313b') + C(bx + bw - 20, F - 6, 6, '#2a313b');
+  s += R(bx + 6, deck - 22, bw - 12, 22, '#e9eef2', 'rx="6"') + R(bx + 6, deck - 22, bw - 12, 22, u('fold'), 'rx="6"');
+  s += P(`M${bx + 14} ${deck - 22}Q${bx + 10} ${deck - 40} ${bx + 30} ${deck - 42}L${bx + 66} ${deck - 42}Q${bx + 84} ${deck - 40} ${bx + 80} ${deck - 22}Z`, '#f6f8fa');
+  s += P(`M${bx + 86} ${deck - 22}L${bx + 86} ${deck - 30}Q${bx + 160} ${deck - 34} ${bx + bw - 10} ${deck - 30}L${bx + bw - 10} ${deck + 8}L${bx + 86} ${deck + 8}Z`, '#9fc3d6') + P(`M${bx + 86} ${deck - 22}L${bx + 86} ${deck - 30}Q${bx + 160} ${deck - 34} ${bx + bw - 10} ${deck - 30}L${bx + bw - 10} ${deck + 8}L${bx + 86} ${deck + 8}Z`, u('fold'));
+  s += P(`M${bx + 90} ${deck - 4}H${bx + bw - 14}`, 'none', 'stroke="#c9d2da" stroke-width="4"');
+  s += R(bx - 30, F - 190, 4, 190, '#9aa6b2') + E(bx - 28, F - 2, 18, 4, '#5a6478') + R(bx - 40, F - 190, 24, 34, '#cfe8f0', 'rx="5" opacity=".75"') + P(`M${bx - 28} ${F - 156}C${bx - 20} ${F - 110} ${bx + 10} ${deck - 30} ${bx + 40} ${deck - 30}`, 'none', 'stroke="#cfe8f0" stroke-opacity=".6" stroke-width="1.5"');
+  // the monitor on its arm, the heart line; the cabinet with the green cross; a chair; a curtain on its rail
+  s += R(bx + 150, F - 220, 70, 48, '#2f3642', 'rx="4"') + R(bx + 156, F - 214, 58, 34, '#06201e') + P(`M${bx + 158} ${F - 196}h14l5 -12 6 22 5 -10h24`, 'none', 'stroke="#5dff9b" stroke-width="2"') + R(bx + 182, F - 172, 6, 60, '#5a6478') + C(bx + 185, F - 196, 60, u('cyan'), 'style="mix-blend-mode:screen" opacity=".6"');
+  const cx = x + w - 92;
+  s += R(cx, F - 210, 70, 210, '#d8dde2') + R(cx + 6, F - 204, 58, 120, '#1c2a2c') + Array.from({ length: 12 }, (_, k) => R(cx + 12 + (k % 4) * 13, F - 196 + Math.floor(k / 4) * 38, 8, 22, ['#e8e2d0', '#ff8f6a', '#9fc3d6', '#f2d541'][k % 4], 'rx="2"')).join('') + R(cx + 6, F - 204, 58, 120, u('glass')) + R(cx + 6, F - 76, 58, 4, '#9aa6b2') + R(cx + 26, F - 54, 18, 5, '#5a6478');
+  s += R(cx + 25, F - 238, 20, 6, '#5dff9b') + R(cx + 32, F - 245, 6, 20, '#5dff9b') + C(cx + 35, F - 235, 30, '#5dff9b', `opacity=".25" filter="url(#${id}-glowS)"`);
+  s += R(x + 360, F - 52, 50, 8, '#20262e', 'rx="3"') + R(x + 400, F - 100, 8, 56, '#20262e', 'rx="3"') + R(x + 370, F - 44, 6, 44, '#2f3642') + R(x + 396, F - 44, 6, 44, '#2f3642');
+  s += P(`M${x + 20} ${y + 40}H${x + 330}`, 'none', 'stroke="#9aa6b2" stroke-width="3"') + P(`M${x + 330} ${y + 40}h40q-6 ${h * 0.4} 4 ${h - 120}h-48q8 ${-h * 0.4} 4 ${-(h - 120)}z`, '#7fb3a0', 'opacity=".85"') + R(x + 326, y + 40, 48, h - 120, u('foldH'), 'opacity=".6"');
+  s += K3.ao(rect);
+  // cold light from a tube, and a warm reading lamp by the bed
+  s += R(x + 120, y + 24, 140, 8, '#e8f4f4') + E(x + 190, y + 120, 260, 220, u('cool'), 'style="mix-blend-mode:screen"') + E(x + 190, y + 120, 180, 140, u('cool'), 'style="mix-blend-mode:screen"');
+  s += C(bx + 120, deck - 60, 120, u('warm'), 'style="mix-blend-mode:screen" opacity=".6"');
+  return s;
+}
+
+function drawCanteen3(id, u, K3, rect) {
+  const [x, y, w, h] = rect; const F = y + h - 12;
+  let s = K3.room(rect, u('paperB'));
+  s += K3.windowB(x + 80, y + 60, 120, 96, '#ff9a3d', '粥', '#ff9a3d');
+  // the menu board, red with gold characters
+  s += R(x + 250, y + 54, 150, 80, '#7a1a18') + R(x + 250, y + 54, 150, 80, 'none', 'stroke="#c9a46a" stroke-width="3"') + T(x + 262, y + 84, '茶 · 飯 · 麵', 20, '#f2d541') + T(x + 262, y + 116, '$12 · $18 · $22', 14, '#e8e2d0');
+  // the counter: a rice cooker, a kettle on the gas ring, a wok, bottles; a fridge with magnets
+  const cx = x + 420;
+  s += R(cx, F - 96, 150, 96, '#3a3026') + R(cx, F - 100, 150, 8, '#8a96a8') + R(cx, F - 96, 150, 96, u('foldH'), 'opacity=".5"');
+  s += R(cx + 10, F - 130, 36, 30, '#e8e2d0', 'rx="10"') + R(cx + 16, F - 136, 24, 6, '#c9d2da', 'rx="3"') + C(cx + 28, F - 114, 3, '#ff3d5f');
+  s += R(cx + 60, F - 104, 40, 4, '#2a2f38') + C(cx + 80, F - 102, 14, '#3d7bff', 'opacity=".35"') + R(cx + 66, F - 128, 28, 24, '#9aa6b2', 'rx="6"') + P(`M${cx + 94} ${F - 120}l10 -6`, 'none', 'stroke="#9aa6b2" stroke-width="3"') + P(`M${cx + 80} ${F - 132}c-6 -14 8 -20 0 -34c-6 -10 6 -18 0 -28`, 'none', `stroke="#e8f0f2" stroke-opacity=".3" stroke-width="5" filter="url(#${id}-blur1)"`);
+  s += P(`M${cx + 108} ${F - 104}q20 18 40 0z`, '#2a2f38') + [0, 1, 2].map((k) => R(cx + 112 + k * 10, F - 140, 7, 36 - k * 6, ['#7a3a2a', '#3a6a3a', '#c9a46a'][k], 'rx="2"')).join('');
+  s += R(x + w - 74, F - 230, 66, 230, '#d8dde2', 'rx="4"') + R(x + w - 74, F - 230, 66, 230, u('foldH'), 'rx="4" opacity=".5"') + R(x + w - 74, F - 150, 66, 2, '#8a96a8') + R(x + w - 66, F - 140, 4, 30, '#5a6478') + [[12, 30, '#ff5fae'], [34, 60, '#f2d541'], [20, 100, '#3de8d8']].map(([a, b, c]) => R(x + w - 74 + a, F - 230 + b, 12, 10, c)).join('');
+  // the long table, benches, bowls and chopsticks, a teapot
+  const tx = x + 40, tw = 340, ty = F - 70;
+  s += R(tx + 6, F - 6, tw, 8, '#000', `opacity=".5" filter="url(#${id}-soft)"`) + R(tx, ty, tw, 12, '#6a4a2a') + R(tx, ty, tw, 3, '#9a7a4a') + R(tx + 14, ty + 12, 10, 58, '#4a3220') + R(tx + tw - 24, ty + 12, 10, 58, '#4a3220');
+  s += R(tx - 20, F - 34, tw + 40, 8, '#5a3a22') + R(tx - 10, F - 26, 8, 26, '#3a2618') + R(tx + tw, F - 26, 8, 26, '#3a2618');
+  s += [60, 150, 240].map((a) => P(`M${tx + a} ${ty}q14 -16 28 0z`, '#e8e2d0') + P(`M${tx + a + 22} ${ty - 12}l14 -10`, 'none', 'stroke="#d8b47a" stroke-width="2"')).join('') + P(`M${tx + 190} ${ty}h30v-16q-15 -10 -30 0z`, '#c9302a') + P(`M${tx + 220} ${ty - 10}l10 -6`, 'none', 'stroke="#c9302a" stroke-width="3"');
+  s += K3.ao(rect);
+  // two lamps over the table, warm
+  for (const lx of [tx + 100, tx + 250]) s += P(`M${lx} ${y + 22}V${y + 60}`, 'none', 'stroke="#0b0d11" stroke-width="2"') + P(`M${lx - 18} ${y + 74}h36l-8 -14h-20z`, '#c9302a') + C(lx, y + 76, 6, '#fff4d6') + C(lx, y + 76, 40, u('warmHot'), 'style="mix-blend-mode:screen"') + P(`M${lx - 16} ${y + 74}h32l120 ${F - y - 74}h-272z`, u('cone'), 'style="mix-blend-mode:screen" opacity=".6"');
+  s += E(x + w / 2, F - 80, 360, 170, u('warm'), 'style="mix-blend-mode:screen" opacity=".85"');
+  return s;
+}
+
+function drawDen3(id, u, K3, rect) {
+  const [x, y, w, h] = rect; const F = y + h - 12;
+  let s = K3.room(rect, u('paperA'));
+  s += K3.windowB(x + 260, y + 60, 120, 96, '#ff5fae', '麻雀', '#ff5fae');
+  // a neon sign on the wall, a framed photo, a plant
+  s += T(x + 40, y + 120, '發', 64, '#5dff9b') + T(x + 40, y + 120, '發', 64, '#5dff9b', `filter="url(#${id}-glowS)"`) + C(x + 72, y + 98, 70, '#5dff9b', 'opacity=".08"');
+  s += R(x + w - 130, y + 70, 56, 70, '#1a1d24') + R(x + w - 126, y + 74, 48, 62, '#c9a46a', 'opacity=".5"') + C(x + w - 102, y + 98, 10, '#6a4a3a');
+  // the sofa, long and low, cushions, a blanket over the back
+  const sx = x + 30, sw = 250;
+  s += R(sx + 8, F - 6, sw, 8, '#000', `opacity=".5" filter="url(#${id}-soft)"`) + R(sx, F - 100, sw, 50, '#4a2a3a', 'rx="12"') + R(sx, F - 60, sw, 52, '#5a3048', 'rx="10"') + R(sx - 14, F - 80, 30, 72, '#5a3048', 'rx="10"') + R(sx + sw - 16, F - 80, 30, 72, '#5a3048', 'rx="10"') + R(sx, F - 100, sw, 102, u('fold'), 'rx="12" opacity=".6"');
+  s += R(sx + 40, F - 82, 50, 26, '#c9a46a', 'rx="8"') + R(sx + 190, F - 84, 50, 28, '#3a6a8a', 'rx="8"') + P(`M${sx + 110} ${F - 102}h80l6 40h-92z`, '#2f6a50', 'opacity=".9"');
+  // the mahjong table: green baize, tiles standing, a lamp low over it
+  const mx = x + 318;
+  s += R(mx, F - 74, 150, 10, '#2f6a50') + R(mx, F - 76, 150, 3, '#5a9a7a') + R(mx + 10, F - 64, 8, 64, '#3a2a1e') + R(mx + 132, F - 64, 8, 64, '#3a2a1e');
+  s += Array.from({ length: 12 }, (_, k) => R(mx + 12 + k * 11, F - 90, 9, 14, '#e8e2d0', 'rx="1.5"') + R(mx + 12 + k * 11, F - 90, 9, 4, '#3a7a5a', 'rx="1.5"')).join('');
+  s += [mx - 20, mx + 150].map((a) => R(a, F - 46, 26, 8, '#3a2a1e') + R(a + 4, F - 38, 4, 38, '#2a1e14') + R(a + 18, F - 38, 4, 38, '#2a1e14')).join('');
+  // the TV on its cabinet, its light
+  s += R(x + w - 120, F - 60, 100, 60, '#2a221c') + R(x + w - 114, F - 132, 88, 66, '#0d1116', 'rx="3"') + R(x + w - 108, F - 126, 76, 54, '#3d7bff', 'opacity=".55"') + R(x + w - 108, F - 126, 76, 54, u('glass')) + C(x + w - 70, F - 100, 140, u('cyan'), 'style="mix-blend-mode:screen" opacity=".7"');
+  s += R(x + w - 20, F - 80, 16, 80, '#3a2a1e') + P(`M${x + w - 12} ${F - 80}q-20 -30 -6 -60q8 20 14 -10q10 30 -2 70z`, '#3a6a3a');
+  s += K3.ao(rect);
+  const lx = mx + 75;
+  s += P(`M${lx} ${y + 22}V${F - 200}`, 'none', 'stroke="#0b0d11" stroke-width="2"') + P(`M${lx - 30} ${F - 182}h60l-14 -18h-32z`, '#2f6a50') + C(lx, F - 180, 7, '#fff4d6') + P(`M${lx - 28} ${F - 182}h56l60 110h-176z`, u('cone'), 'style="mix-blend-mode:screen" opacity=".8"') + E(lx, F - 70, 160, 80, u('warm'), 'style="mix-blend-mode:screen"');
+  return s;
+}
+
+export function sectionLife(id = 'rl') {
+  const u = U(id);
+  const rng = seeded(20261210);
+  const W = 1560, H = 1420;
+  const L = 110, Rr = 1390, MID = 750, WT = 14, RH = 340, SLAB = 28;
+  const ROOF = 236, TOP = ROOF + 34; // the roof's surface; the top storey's ceiling
+  const storeys = [0, 1, 2].map((k) => { const y = TOP + k * (RH + SLAB); return { y, F: y + RH - 12, floor: y + RH }; }); // 2F, 1F, GF
+  const GROUND = storeys[2].floor + 22;
+  const left = (k) => [L + WT, storeys[k].y, MID - 6 - (L + WT), RH];
+  const right = (k) => [MID + 6, storeys[k].y, Rr - WT - (MID + 6), RH];
+  let s = defs(id, sectionPatterns(id) + [0, 1, 2].map((k) => `<clipPath id="${id}-cL${k}"><rect x="${left(k)[0]}" y="${left(k)[1]}" width="${left(k)[2]}" height="${RH}"/></clipPath><clipPath id="${id}-cR${k}"><rect x="${right(k)[0]}" y="${right(k)[1]}" width="${right(k)[2]}" height="${RH}"/></clipPath>`).join(''));
+  const K3 = kit3(id, u);
+  // ---- the night
+  s += R(0, 0, W, H, u('skyN'));
+  s += E(300, 700, 560, 200, '#ff6a9a', `opacity=".16" filter="url(#${id}-glow)"`) + E(1250, 760, 560, 200, '#3de8d8', `opacity=".1" filter="url(#${id}-glow)"`);
+  s += towers(rng, -20, W + 20, 800, 340, 700, '#0e1020', { lit: 0.18, cw: 3, ch: 4, gx: 3, gy: 4, colors: ['#8a7a9a', '#c9a46a'], dim: '#121527' });
+  s += R(0, 380, W, 700, '#2a1a3a', 'opacity=".25"');
+  s += towers(rng, -40, W + 40, 900, 280, 600, '#0b0c18', { lit: 0.26, cw: 4, ch: 5, gx: 3, gy: 5, colors: ['#f2d58a', '#9fd8ff'], dim: '#10121f' });
+  s += R(0, 0, 70, H, '#0a0b12') + windowGrid(rng, 4, 120, 60, 1200, { cw: 10, ch: 12, gx: 8, gy: 16, lit: 0.22, dim: '#0e1019' });
+  s += P(`M0 120Q380 220 760 110M740 112Q1100 210 1560 90`, 'none', 'stroke="#05060a" stroke-width="2"');
+  // ---- the roof: parapet, the tank, the aerial, lanterns, and the rooftop nest (sandbags, a tarp)
+  s += R(L - 26, ROOF - 6, Rr - L + 52, TOP - ROOF + 6, u('conc')) + R(L - 26, ROOF - 6, Rr - L + 52, 4, '#5a6478') + R(L - 26, ROOF - 30, Rr - L + 52, 6, '#3a4150') + R(L - 26, ROOF - 28, 10, 24, '#2a2f38') + R(Rr + 16, ROOF - 28, 10, 24, '#2a2f38');
+  s += R(220, ROOF - 120, 6, 100, '#262c36') + R(300, ROOF - 120, 6, 100, '#262c36') + R(206, ROOF - 182, 114, 66, '#3a4a5a', 'rx="6"') + R(206, ROOF - 182, 114, 66, u('foldH'), 'rx="6"') + R(206, ROOF - 182, 114, 6, '#6a7a8a', 'rx="3"') + T(232, ROOF - 140, '水', 24, '#1c242c', 'opacity=".8"');
+  s += P(`M960 ${ROOF - 30}V${ROOF - 170}M940 ${ROOF - 150}h40M946 ${ROOF - 126}h28`, 'none', 'stroke="#2a303b" stroke-width="3"') + C(960, ROOF - 172, 3, '#ff3d5f') + C(960, ROOF - 172, 10, '#ff3d5f', `opacity=".5" filter="url(#${id}-glowS)"`);
+  s += P(`M420 ${ROOF - 54}Q600 ${ROOF - 20} 820 ${ROOF - 58}`, 'none', 'stroke="#1a1d24" stroke-width="1.5"');
+  for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8, xx = 420 + t * 400, yy = ROOF - 54 + 2 * t * (1 - t) * 60; const c = ['#ff3d5f', '#f2d541', '#ff9a3d'][k % 3]; s += E(xx, yy + 9, 6, 8, c) + E(xx, yy + 9, 14, 16, c, `opacity=".5" filter="url(#${id}-glowS)"`); }
+  const nx = 1150;
+  s += P(`M${nx} ${ROOF - 30}h170`, 'none', 'stroke="#5a6478" stroke-width="2"') + Array.from({ length: 7 }, (_, k) => E(nx + 12 + k * 24, ROOF - 14, 14, 9, '#7a6a48') + E(nx + 12 + k * 24, ROOF - 16, 12, 4, '#9a8a62', 'opacity=".6"')).join('') + Array.from({ length: 6 }, (_, k) => E(nx + 24 + k * 24, ROOF - 30, 14, 9, '#6a5a3c') + E(nx + 24 + k * 24, ROOF - 32, 12, 4, '#8a7a52', 'opacity=".6"')).join('') + P(`M${nx + 10} ${ROOF - 40}l70 -46 80 40`, 'none', 'stroke="#3a4150" stroke-width="3"') + P(`M${nx + 10} ${ROOF - 40}l70 -46 80 40z`, '#2a4256', 'opacity=".7"');
+  // ---- the shell
+  s += R(L - 26, TOP, Rr - L + 52, GROUND - TOP + 10, '#14161c');
+  // ---- the rooms
+  const room = (k, side, svg) => `<g clip-path="url(#${id}-c${side}${k})">${svg}</g>`;
+  s += room(0, 'L', drawCanteen3(id, u, K3, left(0))) + room(0, 'R', drawDen3(id, u, K3, right(0)));
+  s += room(1, 'L', drawDorm1(id, u, K3, left(1), { made: true })) + room(1, 'R', drawDorm2(id, u, K3, right(1), { made: true }));
+  s += room(2, 'L', drawWork(id, u, K3, left(2))) + room(2, 'R', drawClinic3(id, u, K3, right(2)));
+  // ---- the cut: slabs, walls, the doorways through the middle wall, doors out onto the fire escape
+  const cut = (x, y, w, hh) => R(x, y, w, hh, u('cut')) + R(x, y, w, 2, '#8a96a8', 'opacity=".5"') + R(x, y, 2, hh, '#8a96a8', 'opacity=".35"');
+  s += cut(L, TOP - 34, Rr - L, 34);
+  storeys.forEach((st, k) => { s += cut(L, st.floor, Rr - L, k === 2 ? 22 : SLAB); });
+  s += cut(L, TOP - 34, WT, GROUND - TOP + 34) + cut(Rr - WT, TOP - 34, WT, GROUND - TOP + 34) + cut(MID - 6, TOP, 12, GROUND - TOP - 22);
+  storeys.forEach((st) => {
+    s += R(MID - 6, st.F - 150, 12, 150, '#0d1014') + R(Rr - WT, st.F - 150, WT, 150, '#120f0a') + R(Rr - WT, st.F - 150, WT, 150, '#ffd38a', `opacity=".25" filter="url(#${id}-glowS)"`);
+  });
+  s += R(L, storeys[2].F - 150, WT, 150, '#120f0a') + R(L - 4, storeys[2].F - 150, WT + 8, 150, '#f2d541', `opacity=".22" filter="url(#${id}-glowS)"`); // the front door, onto the street
+  // ---- the street, wet
+  s += R(0, GROUND, W, H - GROUND, '#0b0d12') + R(0, GROUND + 18, W, 2, '#3a4252') + [[300, '#ffd38a'], [560, '#ff5fae'], [1100, '#3de8d8'], [1250, '#ffd38a']].map(([xx, c]) => R(xx - 6, GROUND + 24, 12, 50, c, `opacity=".3" filter="url(#${id}-glowS)"`)).join('');
+  // ---- the fire escape: a landing at each floor and at the roof, two flights a storey, a rail
+  const FX0 = Rr + 8, FX1 = Rr + 140;
+  const levels = [ROOF, ...storeys.map((st) => st.floor), GROUND];
+  const steel = '#5a6478';
+  let fe = '';
+  levels.forEach((ly, k) => {
+    if (k === levels.length - 1) return;
+    fe += R(FX0, ly - 4, FX1 - FX0, 6, steel) + R(FX0, ly - 4, FX1 - FX0, 1.5, '#9aa8c0') + P(`M${FX0} ${ly - 40}H${FX1}V${ly}`, 'none', `stroke="${steel}" stroke-width="2.5"`) + P(Array.from({ length: 8 }, (_, i) => `M${FX0 + 8 + i * 17} ${ly - 40}v36`).join(''), 'none', `stroke="${steel}" stroke-width="1.2"`);
+    const ny = levels[k + 1]; const mid = (ly + ny) / 2;
+    // up from this landing's right end to a half landing on the left, then up again to its right end
+    fe += R(FX0, mid - 3, 40, 5, steel) + P(`M${FX0 + 8} ${mid}L${FX1 - 8} ${ny - 2}M${FX0 + 8} ${mid}L${FX1 - 8} ${ly - 2}`, 'none', `stroke="${steel}" stroke-width="5"`);
+    fe += P(Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 10; return `M${n(FX0 + 8 + (FX1 - FX0 - 16) * t - 6)} ${n(mid + (ny - mid) * t)}h12M${n(FX0 + 8 + (FX1 - FX0 - 16) * t - 6)} ${n(mid + (ly - mid) * t)}h12`; }).join(''), 'none', `stroke="${steel}" stroke-width="2.5"`);
+  });
+  fe += R(FX0 - 2, ROOF - 44, 4, GROUND - ROOF + 44, '#3a4150') + R(FX1 - 2, ROOF - 44, 4, GROUND - ROOF + 44, '#3a4150');
+  s += fe;
+  // a vertical sign on the left of the block, AC boxes
+  s += R(L - 80, 360, 42, 320, '#1a0f18', 'rx="3"') + R(L - 80, 360, 42, 320, 'none', 'rx="3" stroke="#ff5fae" stroke-width="3"') + ['旅', '館', '冷', '氣'].map((c, i) => T(L - 74, 420 + i * 72, c, 30, '#ffd0e6')).join('') + R(L - 90, 350, 62, 340, '#ff5fae', `opacity=".35" filter="url(#${id}-glow)"`);
+  s += R(0, 0, W, H, u('rain'), 'opacity=".7"');
+  s += finish(id, W, H);
+  // ---- where people can be: [x, y] in the picture (feet, or for someone lying the head)
+  const sp = {};
+  const [g, f1, f2] = [storeys[2], storeys[1], storeys[0]];
+  const wb = left(2), cl = right(2), d2 = right(1), ca = left(0), dn = right(0);
+  // standing: the feet; sitting: the hips over the seat (feet on the floor); lying: the middle of the face on the pillow
+  const gb = d2[0] + 12, gDeck = f1.F - 202, cbx = cl[0] + 40, cDeck = g.F - 72;
+  Object.assign(sp, {
+    board: [wb[0] + 300, g.F], terminal: [wb[0] + 152, g.F - 26], frontDoor: [L + 30, g.F], outL: [44, g.F], gMid: [MID, g.F], gDoor: [Rr - 8, g.F],
+    clinicBed: [cbx + 47, cDeck - 40], clinicChair: [cl[0] + 386, g.F], clinicIn: [cl[0] + 470, g.F],
+    galeBed: [gb + 16 + 41, gDeck - 42], galeLadder: [gb + 246 - 36, f1.F], f1Door: [Rr - 8, f1.F],
+    bench: [ca[0] + 200, f2.F], f2Mid: [MID, f2.F], denIn: [dn[0] + 300, f2.F], f2Door: [Rr - 8, f2.F],
+    roofIn: [Rr - 40, ROOF - 6], nest: [nx + 90, ROOF - 6],
+  });
+  levels.forEach((ly, k) => { sp[`land${k}`] = [FX1 - 14, ly - 4]; sp[`landIn${k}`] = [FX0 + 14, ly - 4]; if (k < levels.length - 1) sp[`half${k}`] = [FX0 + 20, (ly + levels[k + 1]) / 2 - 2]; });
+  return { w: W, h: H, svg: s, spots: sp, levels };
 }
