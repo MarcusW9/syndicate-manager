@@ -1,6 +1,6 @@
 # Proposal: ties between people (family, friends, grudges)
 
-Written 2026-12-09 (owner: "some runners can have relationships with each other like in RimWorld, randomly generated: X is Y's best friend, cousin, brother"). **Nothing here is decided;** questions at the end.
+Written 2026-12-09 (owner: "some runners can have relationships with each other like in RimWorld, randomly generated: X is Y's best friend, cousin, brother"). **Agreed 2026-12-09** (section 7, decision log). **Not built: after the playtest.**
 
 It builds on the agreed, unbuilt **crew relationships** row of 2026-10-26 (`docs/design/2026-10-26-to-27.md`): bonds and rifts that *grow* between our runners in play ("Owes {partner} one", "Old hands", "Rubs {partner} the wrong way", grief by personality, at most two relationships a person). This adds the other half: **ties people arrive with**, drawn when they are made, across the whole city (our runners, recruits, the other tongs' names, the intake's newcomers).
 
@@ -50,10 +50,10 @@ Our own runners' ties are known from the start. A rival name's ties are learned 
 1. **Ties drawn and shown:** the kinds, the runner's page and a rival's page, the Word's lines, the signing line (persuasion's ±15). Screenshots and a landscape check.
 2. **Ties that act:** offers and leaving, the job's ±1, grief. Together with (or after) the 2026-10-26 bonds and rifts, so the career page shows both.
 
-## 7. Questions for the owner
+## 7. The owner's answers (2026-12-09: "do one person in 5, go with the other suggestions")
 
-1. **The kinds:** family, friends and grudges (proposed)? Add partners (a couple), as RimWorld does?
-2. **How common:** about one in five people with a tie (proposed), or more, so most of a crew knows someone?
-3. **Rivals' ties hidden until scouted** (proposed), or shown from the start?
-4. **The effects in section 3:** all of them, or start with signing and the Word only (slice 1)?
-5. **When:** after the playtest (proposed: the playtest says whether the rival names feel present yet), or now?
+1. **The kinds:** family, friends and grudges. No couples for now (breakups, jealousy and pairs who refuse to split need their own writing); later if the three land.
+2. **How common:** one person in five arrives with a tie.
+3. **What we know:** a rival name's ties are hidden until scouted (section 4); a tie to one of ours is always known.
+4. **The first slice:** ties drawn and shown, the signing line (persuasion ±15), the Word's lines, and the plan's warning for a grudge pair on one crew. Offers following ties, the job's ±1 and grief come with the 2026-10-26 bonds and rifts (slice 2), on the same career page.
+5. **When:** after the playtest, which says whether the rival names feel like people yet; if they feel flat, ties move to the front.

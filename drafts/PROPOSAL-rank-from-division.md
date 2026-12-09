@@ -1,6 +1,6 @@
 # Proposal: a tong's rank is its division
 
-Written 2026-12-09 (owner: "The Tong's ranks maybe should be redundant and inherit from the division now"). **Partly answered 2026-12-09** (section 5): the rank is the division, counted by standing instead of halls; offers for our runners from the start. Question 4 open.
+Written 2026-12-09 (owner: "The Tong's ranks maybe should be redundant and inherit from the division now"). **Partly answered 2026-12-09** (section 5): the rank is the division, counted by standing instead of halls; offers for our runners from the start. **Agreed 2026-12-09** (decision log); not built: after the playtest.
 
 ## 1. Why
 
@@ -44,4 +44,4 @@ One slice: the gates opened (offers and leads from the start; the playtest tunes
    - **Momentum:** where we sit on our table and our form (`pyramid.js ourPlace`, `formOf`): a top-two place or a run of rising months reads as a tong going up. A name wants to join a winner.
    - **What the halls offer:** the rooms built in them (`data/hallBuild.js`: clinic, canteen, bunk room, den, lookout, stash, cyber doc), a few points a kind of room, the room in their home district's hall counting most. Halls count for what is in them, not how many.
    The free bed stays as it is. The signing screen's read says which parts helped, in words.
-4. **The top bar** (open): it shows neither today (day, cash, bills). Add the division there ("Street · 5th", a tap opens the table), or leave it on the Tong screen and City › Tongs? Mockups to compare on request.
+4. **The top bar:** answered 2026-12-09: left as it is (day, cash, bills); the division is a tap away on City › Tongs and the Tong screen. Mockups if the playtest shows the race gets lost.
