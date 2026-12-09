@@ -18,7 +18,8 @@
 //     runners: [{ id, handle, role, seat, hp, max, absorb (plates: fights saved before v80 only), soak (HP off every enemy shot), ap, strong, jammer, healer, medic, cover,
 //                 down, withdrawn, dead, aboard, stable, fightOn, downRound, left, stats, build: { move, payload }|null, moved,
 //                 melee (a close weapon: bare hands; save v95), close (the enemy group they are in among, or null), closeRoll, closeHit
-//                 (a close attack's roll bonus and base hit: closeBonus), fuse, corner (Short Fuse, Corner Fighter: +1 to the attack roll) }],
+//                 (a close attack's roll bonus and base hit: closeBonus), fuse, corner (Short Fuse, Corner Fighter: +1 to the attack roll),
+//                 lone: { hit, nerve }|null (Lone Wolf: added while they are the only runner in the fight, aloneIn) }],
 //     threats: [{ id, kind, enemy, target, shown, hit, shieldedBy, cancelled }]  (this round's draw),
 //     orders: { [opId]: ORDER }, risk: { level }, vanHold: bool|null,
 //     overwatch, wheels, standby, standbyOut, heat, dilemmasFired }
@@ -33,7 +34,7 @@ import { buildOf, immuneTo, offTarget } from './builds.js';
 import { specEffect } from './specialisations.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { lineText, kindWord as kindWordOf, enemyName, nameList } from './fighttext.js';
-import { effectiveStat } from './crew.js';
+import { effectiveStat, loneWolf } from './crew.js';
 import { earnedOf } from './earned.js';
 import { weaponOf, armourOf } from './battle.js';
 import { BATTLE } from '../data/battle.js';
@@ -148,6 +149,7 @@ export function runnerOf(op, approach, seat = 0) {
     stringer: !melee && !!w.bow && !!specEffect(op, 'stringer'), // a Stringer with a bow in hand (2026-12-07): First arrow and Ghost kills read it
     aim: melee ? null : w.aim ?? null, closeRange: melee ? 0 : w.closeRange ?? 0, // a rifle inside (2026-12-02, save v100): Marksmanship, and its penalty at close range (atClose)
     fuse: earnedOf(op, 'short_fuse') ? 1 : 0, corner: earnedOf(op, 'corner_fighter') ? 1 : 0, // +1 to the attack roll, either weapon (owner, 2026-12-01)
+    lone: loneWolf(op) ? { hit: loneWolf(op).loneHit, nerve: loneWolf(op).loneNerve } : null, // Lone Wolf (2026-12-09): read by aloneIn
     look: MOVES[build?.move]?.look ?? specialLook(op), // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
     blow: blowLook(op, melee), // a close weapon's own blow on the stage (the nunchaku's rods, 2026-12-02, save v100); picture only, null for the plain close blow
     build, moved: false, misses: 0, // slice 3-ii-a: { move, payload } from data/builds.js or null (op.build); `moved`: the move's use this fight is spent
@@ -158,6 +160,12 @@ export function runnerOf(op, approach, seat = 0) {
 }
 
 const sv = (r, s) => r.stats[s]?.value ?? 0;
+/**
+ * Lone Wolf (a born trait, 2026-12-09): is this runner the only one in the fight? Then `r.lone` adds to their attack roll and their Nerve
+ * against shots. Someone joining (a reinforcement, the standby) ends it; a crewmate going down does not (they are still in it). A fight
+ * saved before the trait has no `lone` and reads nothing.
+ */
+export const aloneIn = (b, r) => !!r.lone && (b?.runners?.length ?? 0) === 1;
 const bySeat = (a, b) => a.seat - b.seat;
 /** The stat a runner attacks with: Close combat for a close weapon, Shooting (`combat`) for a gun. */
 export const attackStat = (r) => (r.melee ? 'closeCombat' : r.aim ?? 'combat');
@@ -424,7 +432,7 @@ export function keepIn(b, ids) { for (const r of b.runners) if (ids.includes(r.i
  * equal to Nerve changes nothing; a fight saved before v95 has no Agility on its runners and reads Nerve alone, as it did.
  */
 export const dodgeOf = (r, b = null) => {
-  const nerve = sv(r, 'cool') + leaderNerve(b, r);
+  const nerve = sv(r, 'cool') + leaderNerve(b, r) + (aloneIn(b, r) ? r.lone.nerve : 0);
   const agi = r.stats.agility?.value;
   return agi == null ? nerve : (FIGHT.dodge.nerve * nerve + agi) / (FIGHT.dodge.nerve + 1);
 };
@@ -1230,7 +1238,7 @@ export function playRound(b, rng) {
     const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
     if (e.out || e.fled) { if (!mode) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
     if (!close && !r.bow) b.quiet = false; // a gun went off (Ghost kills: a bow, a blade or fists are quiet)
-    const value = sv(r, close ? 'closeCombat' : r.aim ?? 'combat') + (close ? r.closeRoll ?? 0 : -atClose(b, r, e)) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0);
+    const value = sv(r, close ? 'closeCombat' : r.aim ?? 'combat') + (close ? r.closeRoll ?? 0 : -atClose(b, r, e)) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0) + (aloneIn(b, r) ? r.lone.hit : 0);
     const x = roll(value + Math.min(FIGHT.missBonusCap, (r.misses ?? 0) * FIGHT.missBonus), attackDiff(b.diff) + FIGHT.attackStep + (close ? 0 : FIGHT.cover[e.cover]), r.strong);
     r.misses = x.ok ? 0 : (r.misses ?? 0) + 1;
     if (!x.ok && !mode && !named.reaimed) {
@@ -1675,7 +1683,7 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false]),
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false]),
     b0.orders, b0.overwatch && [b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, runs]);
 }

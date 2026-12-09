@@ -1351,6 +1351,15 @@ function migrate(state) {
     for (const op of state.crew ?? []) if (op.history?.[0] === 'Day 1: one of the founding crew') op.founder = true;
     state.version = 112;
   }
+  if (state.version === 112) {
+    // v113 (2026-12-09): Lone Wolf, a born trait (data/traits.js). A fight runner carries `lone` ({ hit, nerve } or null; core/fight.js
+    // aloneIn). A fight in progress was built without it and plays on as it began: nobody in it is a Lone Wolf yet.
+    const b = state.activeMission?.battle;
+    if (b?.engine === 2) {
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h.runner)]) if (r) r.lone ??= null;
+    }
+    state.version = 113;
+  }
   repairCrewsOut(state);
   return state;
 }
