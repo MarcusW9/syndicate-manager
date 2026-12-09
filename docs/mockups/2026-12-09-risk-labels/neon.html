@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Risk labels: What they'll meet</title>
+<style>
+:root { --display: 'Rajdhani', 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif; --hair: #2c2a30; }
+body { margin: 0; padding: 24px; background: #111014; color: #e9e6ea; font: 16px/1.4 system-ui, sans-serif; }
+.grid { display: grid; grid-template-columns: repeat(4, 300px); gap: 20px; }
+.card { background: #17161a; border: 1px solid #403b41; padding: 14px 16px 10px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+h2 { margin: 0 0 2px; font: 700 0.95rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: #6fb8b0; }
+.note { margin: 0 0 10px; font-size: 0.78rem; color: #8a828b; }
+.plbl { display: block; font: 600 0.72rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: #8a828b; margin-bottom: 6px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px; padding: 3px 0; border-bottom: 1px dashed var(--hair); font-size: 0.95rem; }
+.d { color: #e8766b; }
+.low { --rc: #86c9a2; } .moderate { --rc: #d9b84a; } .high { --rc: #e08a4f; } .extreme { --rc: #e8766b; }
+em { font-style: normal; white-space: nowrap; }
+/* 0: today */
+.v0 em { font: 600 0.7rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rc); }
+/* A: tinted chip */
+.vA em { font: 700 0.72rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--rc);
+  background: color-mix(in srgb, var(--rc) 16%, transparent); border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent);
+  min-width: 52px; text-align: center; padding: 2px 8px; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); }
+/* B: light solid chip */
+.vB em { font: 700 0.72rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: #141216;
+  background: color-mix(in srgb, var(--rc) 80%, #fff); min-width: 52px; text-align: center; padding: 2px 8px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); }
+/* C: tinted chip with pips */
+.vC em { display: inline-flex; align-items: center; gap: 6px; font: 700 0.72rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--rc);
+  background: color-mix(in srgb, var(--rc) 14%, transparent); border-left: 2px solid var(--rc); min-width: 74px; padding: 2px 8px; }
+.vC em i { display: inline-block; width: 4px; height: 10px; background: color-mix(in srgb, var(--rc) 25%, transparent); margin-right: 1px; }
+.vC em i.on { background: var(--rc); }
+/* Old chip: the app's .risk badge (styles.css 372-378, skin square corners), with the plan's text colours (.pjob .risk--*) */
+.vO em, .vOs em { display: inline-block; font: 700 0.72rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; }
+.vO em.low, .vOs em.low { background: #173328; color: #86c9a2; } .vO em.moderate, .vOs em.moderate { background: #3a3218; color: #d9b84a; }
+.vO em.high, .vOs em.high { background: #3d2218; color: #e08a4f; } .vO em.extreme, .vOs em.extreme { background: #401a22; color: #e8766b; }
+/* Dots */
+.vD em, .vG em, .vR em { display: inline-flex; align-items: center; gap: 8px; font: 700 0.72rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rc); }
+.vD em::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--rc); }
+.vG em::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--rc) 60%, #fff);
+  box-shadow: 0 0 4px 1px var(--rc), 0 0 10px 2px color-mix(in srgb, var(--rc) 55%, transparent); }
+.vG em { text-shadow: 0 0 6px color-mix(in srgb, var(--rc) 45%, transparent); }
+.vR em::before { content: ''; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--rc); box-shadow: 0 0 6px color-mix(in srgb, var(--rc) 60%, transparent), inset 0 0 3px var(--rc); }
+.vR em.high::before, .vR em.extreme::before { background: var(--rc); }
+/* Neon dots, round 2: smaller, tight glow, no white core, no text glow */
+.vN1 em, .vN2 em, .vN3 em { display: inline-flex; align-items: center; gap: 7px; font: 700 0.72rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rc); }
+.vN1 em::before, .vN2 em::before, .vN3 em::before { content: ''; flex: 0 0 auto; width: 4px; height: 4px; border-radius: 50%; }
+.vN1 em::before { background: var(--rc); box-shadow: 0 0 2px var(--rc), 0 0 5px color-mix(in srgb, var(--rc) 50%, transparent); }
+.vN2 em, .vN3 em { --neon: var(--rc); }
+.vN2 em.low, .vN3 em.low { --neon: #3dffa8; } .vN2 em.moderate, .vN3 em.moderate { --neon: #ffd400; }
+.vN2 em.high, .vN3 em.high { --neon: #ff7a1a; } .vN2 em.extreme, .vN3 em.extreme { --neon: #ff2e55; }
+.vN2 em::before, .vN3 em::before { background: var(--neon); box-shadow: 0 0 1px var(--neon), 0 0 3px var(--neon), 0 0 7px color-mix(in srgb, var(--neon) 45%, transparent); }
+.vN3 em { display: inline-grid; grid-template-columns: 4px 66px; gap: 8px; }
+</style></head><body>
+<div class="grid" id="g"></div>
+<script>
+const rows = [['The job\'s crises (hacking)', 'moderate'], ['Patrol', 'low', 1], ['Locked door', 'moderate'], ['Drone sweep', 'high'], ['Cameras', 'moderate'], ['The goods', 'extreme'], ['Guard up close', 'low', 1]];
+const word = { low: 'low', moderate: 'mid', high: 'high', extreme: 'extreme' }, step = { low: 1, moderate: 2, high: 3, extreme: 4 };
+const looks = [['vG', 'E · Before', 'The glowing dot from last time.'], ['vN1', 'E2 · Small, soft', '4px dot in the panel colours, a tight glow.'], ['vN2', 'E3 · Small, neon', '4px dot in saturated tube colours, a tight glow.'], ['vN3', 'E4 · Neon, in a column', 'As E3, the dots lined up down the column.']];
+document.getElementById('g').innerHTML = looks.map(([v, t, n]) => `<div class="card ${v}"><h2>${t}</h2><p class="note">${n}</p><small class="plbl">What they'll meet 7</small><ul>${rows.map(([name, l, d]) => `<li><span>${name}${d ? ' <span class="d">⚠</span>' : ''}</span><em class="${l}">${v === 'vC' ? '<span>' + [1,2,3,4].map(i => `<i class="${i <= step[l] ? 'on' : ''}"></i>`).join('') + '</span>' : ''}${word[l]}${v === 'vO' ? ' risk' : ''}</em></li>`).join('')}</ul></div>`).join('');
+</script></body></html>
