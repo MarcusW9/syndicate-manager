@@ -256,7 +256,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     const t0 = performance.now();
     const dur = ms * speed();
     const step = (t) => {
-      const k = Math.min(1, (t - t0) / dur);
+      const k = Math.min(1, Math.max(0, (t - t0) / dur));
       const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
       view = from.map((v, i) => v + (to[i] - v) * e);
       svg.setAttribute('viewBox', view.join(' '));

@@ -51,6 +51,18 @@ jobs:
       - run: npm run build
       - name: The built game loads with no errors
         run: npm run smoke
+      - name: Random taps at phone sizes find no errors and nothing wider than the screen (scripts/monkey.mjs)
+        run: npm run monkey
+        env:
+          MONKEY_SHOTS: monkey-shots
+      - name: Keep the screens of any problem the random taps found
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: monkey-shots
+          path: monkey-shots
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: dist

@@ -10,7 +10,7 @@
 // string of red lanterns, one runner looking at the box, rain and harbour fog.
 
 import { writeFileSync } from 'node:fs';
-import { docksScene } from '../src/ui/districtArt.js';
+import { docksScene } from '../src/ui/districtScenes.js';
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Docks district art</title>

@@ -1,6 +1,7 @@
 // Engine 2 inside a run (core/runfight.js; battle rework slice 1c): the five jobs start engine-2 fights and
 // finish them, commanded and hands-off; the call-ins; the new death rule; left behind; engine 1 still plays
-// everything else. The rules themselves are tests/fight.test.js. Run with: npm test
+// everything else. The rules themselves are tests/fight.test.js. The three long sweeps (every job's fights, the death
+// rule, the report's cause line) are in tests/runfight-sims.test.js (2026-12-09), outside the fast set. Run with: npm test
 
 import { test } from 'node:test';
 import { incidentById } from '../src/core/incidents.js';
@@ -24,40 +25,8 @@ import { summariseRun, reportEvent } from '../src/core/report.js';
 import { FIGHT_TEXT } from '../src/data/fightText.js';
 import { playRound } from '../src/core/fight.js';
 import { lineText } from '../src/core/fighttext.js';
+import { FIVE, APPROACHES, begin, until, inFight, atFight } from './runfight-helpers.js';
 
-globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-
-const FIVE = Object.keys(FIGHT_JOBS); // every job that plays on engine 2: the death rule's tests cover them all (was five, then 26, now every job)
-const APPROACHES = ['loud', 'stealth', 'tech', 'con'];
-
-function begin(seed, templateId, approach = 'loud', { n, opts } = {}) {
-  const s = createNewGame({ seed, startCrew: 'fresh' });
-  s.jobs = [];
-  addOffer(s, templateId);
-  return M.startMission(s, s.jobs[0].id, s.crew.slice(0, n ?? templateById(templateId).crewSize).map((o) => o.id), approach, opts);
-}
-
-/** Step the run until `stop(s)` holds or it ends. Decisions are left to the orders (force). */
-// The van is the way out: it only plays when the fight is the run's last. lastEncounter makes the incident the crew is about
-// to face the last thing queued (before the walk out), so a warehouse fight is the van's.
-function until(s, stop, limit = 400, lastEncounter = false) {
-  for (let g = 0; g < limit && !s.activeMission.done; g++) {
-    if (stop(s)) return s;
-    const am = s.activeMission, cur = am.queue[am.step];
-    if (lastEncounter && cur?.type === 'incident' && incidentById(cur.id).danger && am.queue.length > am.step + 2) { s = structuredClone(s); s.activeMission.queue.splice(am.step + 1, s.activeMission.queue.length, { type: 'zone', zone: 'out' }); }
-    const next = autoStep(s, { force: true });
-    if (next === s) throw new Error('stuck');
-    s = next;
-  }
-  return s;
-}
-const inFight = (s) => !!s.activeMission.battle && M.currentStep(s.activeMission)?.type === 'battle';
-/** A run on a loud approach, stopped at its first engine-2 fight (with the call-in rule given). */
-function atFight(seed, id, callIn = 'every', orders = 'steady') {
-  const s = begin(seed, id, 'loud', { opts: { callIn, orders } });
-  s.activeMission.orders = orders;
-  return until(s, inFight, 400, id === 'warehouse');
-}
 
 // --- the five jobs, and everything else ---------------------------------------------------------------
 
@@ -102,28 +71,6 @@ test('Last Tether opens its extraction fight after the vault, with two distinct 
   assert.deepEqual([...paths].sort(), ['lift', 'net']);
 });
 
-test('the jobs play their fights on engine 2, hands-off, start to finish (the five, and a sample of the rest; all jobs since 2026-11-19)', () => {
-  const seen = {};
-  for (const id of [...FIVE]) {
-    for (let seed = 1; seed <= 14; seed++) for (const orders of ['cautious', 'steady', 'committed']) {
-      let s = begin(seed, id, APPROACHES[seed % 4], { opts: { callIn: 'never', orders } });
-      s.activeMission.orders = orders;
-      const engines = new Set();
-      for (let g = 0; g < 400 && !s.activeMission.done; g++) {
-        const next = autoStep(s, { force: true });
-        assert.notEqual(next, s, `${id} seed ${seed} ${orders}: stuck`);
-        s = next;
-        if (s.activeMission.battle) engines.add(s.activeMission.battle.engine ?? 1);
-      }
-      assert.equal(s.activeMission.done, true, `${id} ${orders} seed ${seed}`);
-      for (const e of engines) seen[`${id}:${e}`] = (seen[`${id}:${e}`] ?? 0) + 1;
-    }
-  }
-  for (const id of ['data_pull', 'data_scrub', 'quiet_hours', 'warehouse', 'protection']) { assert.ok(seen[`${id}:2`] > 0, `${id} played engine-2 fights (${seen[`${id}:2`]})`); }
-  for (const id of FIVE) assert.equal(seen[`${id}:1`], undefined, `${id} never engine 1`);
-  assert.ok(seen['kidnap:2'] > 0, 'kidnap played engine-2 fights');
-});
-
 test('an engine-2 fight shows on the feed like any fight: a note when it starts, a card a round, a note when it ends', () => {
   const s = until(atFight(3, 'warehouse', 'never'), (x) => !x.activeMission.battle && x.activeMission.fought);
   const items = feedItems(s.activeMission.events);
@@ -162,21 +109,6 @@ test('a watched engine-2 fight waits for orders each round unless handed off; ha
 });
 
 // --- the death rule -----------------------------------------------------------------------------------
-
-test('the new death rule: no death on cautious or steady without a push on; on committed a death follows the fight (the risk the player accepted)', () => {
-  let died = 0; let fights = 0;
-  for (const id of FIVE) for (let seed = 1; seed <= 90; seed++) for (const orders of ['cautious', 'steady', 'committed']) {
-    const s = begin(seed, id, 'loud', { n: 1 + (seed % 3), opts: { callIn: 'never', orders } });
-    s.activeMission.orders = orders;
-    const done = autoRun(s, orders);
-    const am = done.activeMission;
-    if (am.events.some((e) => e.kind === 'battle')) fights += 1;
-    if (orders !== 'committed') assert.deepEqual(am.result.deaths, [], `${id} ${orders} seed ${seed}: no death without committed or a push on`);
-    else for (const d of am.result.deaths) { died += 1; assert.ok(am.events.some((e) => e.kind === 'battle'), `${id} seed ${seed}: a death follows a fight`); }
-  }
-  assert.ok(fights > 200, `${fights} fights`);
-  assert.ok(died > 0, 'committed can cost a life');
-});
 
 test('the shown chance of a death is the played one: the planning read\'s dead share is the share of the same fights that kill', () => {
   const crew = createNewGame({ seed: 12, startCrew: 'fresh' }).crew.slice(0, 4);
@@ -528,26 +460,6 @@ test('the van call-in is leave on time or hold; an away crew whose call-in runs 
   assert.ok(!v.choices.find((c) => c.id === 'hold').tradeoff.includes('Heat'), 'the heat is not printed twice');
   assert.equal(expiryAnswer(am.pending), 'goNow');
   assert.equal(expiryAnswer({ id: 'techUnderFire' }), 'carryOn');
-});
-
-test('the report of an engine-2 fight has one cause line (past tense) and the feed lines unchanged in its log', () => {
-  // Each end line as a pattern: its template with the slots as wildcards.
-  const ends = Object.entries(FIGHT_TEXT).filter(([k]) => k.startsWith('end.')).map(([, t]) => new RegExp(`^${t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/g, '.+')}$`));
-  let withCause = 0;
-  for (let seed = 1; seed <= 40; seed++) for (const id of FIVE) {
-    const done = autoRun(begin(seed, id, 'loud', { opts: { callIn: 'never', orders: seed % 2 ? 'committed' : 'steady' } }), seed % 2 ? 'committed' : 'steady');
-    const am = done.activeMission;
-    const fights = am.events.filter((e) => e.kind === 'battle');
-    if (!fights.length) continue;
-    const sum = summariseRun(am.events, { outcome: am.aborted ? 'aborted' : 'completed' });
-    assert.ok(sum.cause, `${id} seed ${seed}: a cause line`);
-    assert.ok(!/^\[/.test(sum.cause) && /[.]$/.test(sum.cause), `${id}: reads as a sentence: ${sum.cause}`);
-    assert.ok(ends.some((re) => re.test(sum.cause)), `${sum.cause} is one of the end lines`);
-    for (const e of fights.filter((x) => x.phase === 'round')) for (const l of e.lines) assert.ok(l.text && !/^\[/.test(l.text), 'the log carries the feed line as it was shown');
-    withCause += 1;
-  }
-  assert.ok(withCause > 50, `${withCause} fights checked`);
-  assert.equal(summariseRun([{ kind: 'beat', text: 'x' }], { outcome: 'completed' }).cause, null, 'no fight, no cause line');
 });
 
 // --- the pull-out call (owner, 2026-11-12) -----------------------------------------------------------
