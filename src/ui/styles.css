@@ -5213,13 +5213,14 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
   .rx-row .rx-g .jx-gauge i { width: 6px; }
   .rx-stat { min-width: 40px; padding: 1px 6px; } .rx-stat:first-child { border-left: 0; padding-left: 0; } .rx-stat b { font-size: 0.98rem; }
   .rx-row > .rx-gs { justify-self: end; }
-  .rx-st { font-size: 0.8rem; text-align: right; white-space: nowrap; }
+  .rx-st { font-size: 0.8rem; text-align: right; } /* may wrap: a long status takes two lines rather than push the row past the screen */
+  .rx-row > .rx-stcell { max-width: 46vw; }
+  .rx-row .rx-st__long { display: none; } .rx-row .rx-st__short { display: inline; }
 }
 /* the smallest phones (360px): each gauge's label goes over it, so the stats and gauges share the line */
 @container (max-width: 340px) {
   .rx-row .rx-g { grid-template-columns: auto; gap: 2px; } .rx-row .rx-g__l { text-align: left; font-size: 0.56rem; }
   .rx-row .rx-gs { gap: 3px; } .rx-row .rx-g .jx-gauge i { width: 6px; height: 8px; }
-  .rx-row .rx-st__long { display: none; } .rx-row .rx-st__short { display: inline; }
 }
 /* the Leads and Wall tabs: the old lists, inside a panel */
 .rx-plain .rx-body { padding: 4px 16px 14px; }

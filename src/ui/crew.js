@@ -178,9 +178,11 @@ function rosterStatus(op) {
   if (back) { const when = Number(back[1]) - state.day <= 1 ? 'tomorrow' : calendar(Number(back[1])).weekday; return ['out', `Out · back ${when}`, `Back ${when}`]; }
   const hurt = /^(serious|critical) injury, (\d+)d$/.exec(a.reason);
   if (hurt) return ['hurt', `Injured · ${hurt[2]}d`];
-  return ['out', a.reason[0].toUpperCase() + a.reason.slice(1)];
+  // The long reasons get a short form for a phone's row (the monkey test, 2026-12-09: "Unlucky day (ends in 4)" pushed a 390 row wider than the screen).
+  const short = { 'unlucky day (ends in 4)': 'Unlucky day', 'lying low (hall shut)': 'Lying low' }[a.reason];
+  return ['out', a.reason[0].toUpperCase() + a.reason.slice(1), short];
 }
-/** `short`, when there is one, stands in on the smallest phones ("Back Wed": the grey light already says they are out). */
+/** `short`, when there is one, stands in on a phone's row ("Back Wed", "Unlucky day": the light's colour already says they are out). */
 const rxLight = ([k, words, short]) => `<span class="rx-st rx-st--${k}"><i class="rx-light rx-light--${k}" aria-hidden="true"></i>${short ? `<span class="rx-st__long">${esc(words)}</span><span class="rx-st__short">${esc(short)}</span>` : esc(words)}</span>`;
 
 /** Fatigue and morale as two ten-step gauges; fatigue goes red from 60, morale under 45. `nums` adds the figure (the side card). */
