@@ -1,0 +1,59 @@
+// The rooms' pictures in building mode (2026-12-09): ui/roomScenes.js draws them, ui/roomArt.js picks the baked image or
+// loads the SVG, ui/hallinside.js puts one on each slot under its chip.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createNewGame } from '../src/core/state.js';
+import { hallIn } from '../src/core/halls.js';
+import { PIECES } from '../src/data/hallBuild.js';
+import { ROOM_KEYS, roomScene, roomAlt } from '../src/ui/roomScenes.js';
+import { roomKey, bakedRoom, roomArt, loadRooms } from '../src/ui/roomArt.js';
+import { buildingBoard } from '../src/ui/hallinside.js';
+import { buildingParts } from '../src/core/hallrooms.js';
+
+test('every kind of room has a picture, and so does an empty slot; each draws cleanly and says what it shows', () => {
+  for (const kind of Object.keys(PIECES).filter((k) => PIECES[k].kind === 'room')) assert.ok(ROOM_KEYS.includes(kind), `${kind} has a picture`);
+  for (const key of ['empty', 'dorm-a-4', 'dorm-a-2', 'dorm-b-4', 'dorm-b-2']) assert.ok(ROOM_KEYS.includes(key), key);
+  for (const key of ROOM_KEYS) {
+    const svg = roomScene(key);
+    assert.match(svg, /^<svg viewBox="0 0 620 340" /, key);
+    assert.doesNotMatch(svg, /NaN|undefined/, key);
+    assert.ok(roomAlt(key).length > 10, `${key} is described`);
+    assert.match(svg, new RegExp(`aria-label="${roomAlt(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+  }
+  assert.equal(roomScene('nothing'), '');
+});
+
+test('a slot shows its room: a dorm by its side of the floor and how many it sleeps, others by kind, a free slot the empty room', () => {
+  assert.equal(roomKey(null, 3), 'empty');
+  assert.equal(roomKey({ kind: 'dorm', beds: 4 }, 0), 'dorm-a-4');
+  assert.equal(roomKey({ kind: 'dorm', beds: 2 }, 1), 'dorm-b-2');
+  assert.equal(roomKey({ kind: 'dorm', beds: 3 }, 2), 'dorm-a-4', 'three beds is the second bunk half made up');
+  assert.equal(roomKey({ kind: 'clinic' }, 1), 'clinic');
+});
+
+test('a baked room is an image with its description; without one, the SVG once it loads; the SVG is not in the main download', async () => {
+  const img = bakedRoom('clinic', { './art/baked/room-clinic.webp': 'a/c.webp' }, { './art/baked/room-clinic.json': { alt: 'The clinic' } });
+  assert.match(img, /^<img src="a\/c\.webp" width="620" height="340" alt="The clinic" loading="lazy"/);
+  assert.equal(bakedRoom('clinic'), null, 'outside Vite nothing is baked');
+  await loadRooms();
+  assert.match(roomArt('clinic'), /^<svg /);
+  const src = readFileSync(new URL('../src/ui/roomArt.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /^\s*(import|export)\b[^;]*from\s+['"]\.\/roomScenes\.js['"]/m, 'no static import of the scenes');
+});
+
+test('the building board puts a picture on every slot when given art, under the words; without art it is words only', () => {
+  const s = createNewGame({ seed: 7 });
+  const h = hallIn(s, 'oldTown');
+  const part = buildingParts(h)[0].id;
+  const plain = buildingBoard(s, 'oldTown', part, null);
+  assert.doesNotMatch(plain, /hi-slot__art|has-art/);
+  const seen = [];
+  const drawn = buildingBoard(s, 'oldTown', part, null, { art: (key) => { seen.push(key); return `<i data-k="${key}"></i>`; } });
+  assert.match(drawn, /class="hi-board has-art"/);
+  const slots = (drawn.match(/class="hi-slot /g) ?? []).length;
+  assert.equal(seen.length, slots, 'one picture a slot');
+  assert.ok(seen.includes('dorm-a-4'), 'the first dorm, four beds');
+  assert.match(drawn, /<span class="hi-slot__art" aria-hidden="true"><i data-k="dorm-a-4"><\/i><\/span><span class="hi-chip"><b>Dorm<\/b>/, 'the picture is decoration; the chip says it');
+});

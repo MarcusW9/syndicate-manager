@@ -10,6 +10,7 @@ import { canBuildRoom, canRemoveRoom, canAddFloor, canAddBeds, refundOf, hallMap
 import { hallIn, residents, sleepersOf } from '../core/halls.js';
 import { money } from '../core/money.js';
 import { esc } from './shared.js';
+import { roomKey } from './roomArt.js';
 
 const FLOOR_NAMES = ['Ground floor', 'First floor', 'Second floor', 'Third floor'];
 export const floorName = (k) => FLOOR_NAMES[k] ?? `Floor ${k}`;
@@ -37,8 +38,11 @@ export function floorsTopDown(hall, part) {
   return [...Array(n).keys()].reverse().map((f) => ({ floor: f, slots: [...Array(ROOMS.perFloor).keys()].map((i) => { const slot = f * ROOMS.perFloor + i; return { slot, room: roomAt(hall, part, slot) }; }) }));
 }
 
-/** The building board: a row a floor (top first), a tile a slot, "+ Add a floor" over the roof. `pick`: { part, slot } or 'floor'. */
-export function buildingBoard(state, district, part, pick, { art = '' } = {}) {
+/**
+ * The building board: a row a floor (top first), a tile a slot, "+ Add a floor" over the roof. `pick`: { part, slot } or
+ * 'floor'. `art`: a room key to its picture (ui/roomArt.js); left out, the tiles are words only (the tests).
+ */
+export function buildingBoard(state, district, part, pick, { art = null } = {}) {
   const hall = hallIn(state, district);
   if (!hall) return '';
   const sleepers = sleepersOf(state, hall);
@@ -48,9 +52,10 @@ export function buildingBoard(state, district, part, pick, { art = '' } = {}) {
   const rows = floorsTopDown(hall, part).map(({ floor, slots }) => `<li class="hi-floor"><span class="hi-floor__n" aria-hidden="true">${floor ? `${floor}F` : 'GF'}</span><ul class="hi-slots" aria-label="${esc(floorName(floor))}">${slots.map(({ slot, room }) => {
     const on = pick && pick !== 'floor' && pick.slot === slot;
     const cls = room ? `is-${room.kind} ${room.kind === 'dorm' ? `is-tier${room.tier ?? 0}` : ''}` : 'is-empty';
-    return `<li><button class="hi-slot ${cls} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${part}|${slot}`)}" aria-pressed="${on}"><span class="hi-chip"><b>${esc(roomName(room))}</b><small>${esc(roomLine(state, hall, room, sleepers))}</small></span></button></li>`;
+    const pic = art ? art(roomKey(room, slot)) : '';
+    return `<li><button class="hi-slot ${cls} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${part}|${slot}`)}" aria-pressed="${on}">${pic ? `<span class="hi-slot__art" aria-hidden="true">${pic}</span>` : ''}<span class="hi-chip"><b>${esc(roomName(room))}</b><small>${esc(roomLine(state, hall, room, sleepers))}</small></span></button></li>`;
   }).join('')}</ul></li>`).join('');
-  return `<div class="hi-board ${art ? 'has-art' : ''}">${art}<div class="hi-over">${add}<ol class="hi-floors">${rows}</ol></div></div>`;
+  return `<div class="hi-board ${art ? 'has-art' : ''}"><div class="hi-over">${add}<ol class="hi-floors">${rows}</ol>${art ? '<span class="hi-street" aria-hidden="true"></span>' : ''}</div></div>`;
 }
 
 /** The side panel: the picked slot or floor, or the building as a whole. */

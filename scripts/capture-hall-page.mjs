@@ -97,12 +97,17 @@ try {
   await shot(desk, '04-grow', [sw, tab('grow')]);
   await shot(desk, '05-build', [sw, tab('build')]);
   await shot(desk, '06-inside', [sw, '[data-action="hall-building"]']);
+  await shot(desk, '06b-inside-pick', [sw, '[data-action="hall-building"]', '.hi-slot.is-empty']);
+  await shot(desk, '06c-inside-home', ['[data-action="hall-building"]']);
+  await shot({ width: 1280, height: 720 }, '06d-small-desk-inside', ['[data-action="hall-building"]']);
   await shot(desk, '07-crew-full', [tab('crew')]);
   await shot(desk, '08-grow-home', [tab('grow')]);
   await shot(desk, '09-build-home', [tab('build')]);
   await shot({ width: 1280, height: 720 }, '10-small-desk-status', []);
   await shot(phone, '11-phone-status', [], true);
   await shot(phone, '12-phone-crew', [sw, tab('crew')], true);
+  await shot(phone, '13-phone-inside', [sw, '[data-action="hall-building"]'], true);
   await shot(land, '21-landscape-status', [sw]);
+  await shot(land, '22-landscape-inside', [sw, '[data-action="hall-building"]']);
 } finally { await b.close(); process.kill(-srv.pid); }
 console.log(problems.length ? problems.join('\n') : 'no problems found');

@@ -10,6 +10,7 @@ import { hallBuildLine, buildingsOf, planSvg, buildGrid, compoundOverlay, raidWa
 import { hasHallArt, SPRITE_SHEET } from './hallart.js';
 import { hallMap, partAt, floorUsed, floorOf, canAddBeds } from '../core/hallbuild.js';
 import { buildingBoard, buildingPanel } from './hallinside.js';
+import { roomArt } from './roomArt.js';
 import { ROOMS } from '../data/hallBuild.js';
 import { siteHeight } from '../data/sites.js';
 import { PIECES } from '../data/hallBuild.js';
@@ -136,7 +137,7 @@ export function renderHallPage(d) {
   const view = bld ? null : wide && mine && V.buildView.on ? V.buildView : null;
   const pick = bld && V.roomPick?.district === d && V.roomPick.part === bld.id ? (V.roomPick.slot === 'floor' ? 'floor' : V.roomPick.slot == null ? null : { slot: V.roomPick.slot }) : null;
   const vb = `0 0 360 ${siteHeight(site)}`;
-  const planBox = bld ? buildingBoard(state, d, bld.id, pick) : `<div class="bplan hallpage__plan">${planSvg(state, d, art, { compound: true })}${view
+  const planBox = bld ? buildingBoard(state, d, bld.id, pick, { art: roomArt }) : `<div class="bplan hallpage__plan">${planSvg(state, d, art, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
