@@ -572,19 +572,8 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 .status--out { background: #401a22; color: var(--danger); }
 .status--away { background: #14262a; color: var(--accent-2); }
 .row__meta--stack { display: grid; gap: 5px; justify-items: end; }
-.minibar { display: grid; grid-template-columns: auto 44px; align-items: center; gap: 6px; }
-.minibar__label { font-size: 0.65rem; color: var(--muted); }
-.minibar__track { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.minibar__track span { display: block; height: 100%; }
-.minibar--fatigue .minibar__track span { background: var(--warn); }
-.minibar--morale .minibar__track span { background: var(--accent-2); }
-/* Crew row: name and codename on one line; the status chip sits beside the short role line
-   and the bars beside the scout line, so a long status never makes one card taller. */
-/* 2026-11-24 (owner): the status sits above the bars, so the name and role line have the full width. */
-.crewrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "face name name" "face info info" "face scout meta"; column-gap: 12px; row-gap: 2px; align-items: center; }
-.crewrow > .face { grid-area: face; align-self: center; }
 /* Level-up tab on the portrait (2026-11-23): the "ready" green, cut corner like the panels. */
-.crewrow__face { grid-area: face; align-self: center; position: relative; display: block; line-height: 0; }
+.rx-face { position: relative; display: block; flex: none; line-height: 0; }
 .lvltab { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; display: grid; place-items: center; background: #5fe0a5; color: #06211a;
   clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%); }
 /* Crew-list stat strip (2026-11-23): main stat, then the two highest, each with this season's change. */
@@ -608,14 +597,6 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 /* A season's first week, before a runner changes (2026-11-24): last season's figures in grey, labelled. */
 .statstrip__chg.is-last { color: var(--muted); }
 .statstrip__note { display: block; margin-top: 3px; font-family: var(--display, inherit); font-weight: 600; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-/* The card opens with a button over its name and role rows, so the strip's boxes can be buttons of their own
-   (2026-11-24); a hit area behind the whole card opens it from anywhere else. The button covers the top rows
-   so its middle is the name, not a stat box: a tap there (or a test's click) opens the page. */
-.crewrow { position: relative; cursor: default; align-content: start; }
-.crewrow__open { grid-row: 1 / 3; grid-column: 1 / -1; align-self: stretch; z-index: 1; width: auto; min-height: 0; margin: -10px -12px 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.crewrow__hit { position: absolute; inset: 0; z-index: 0; cursor: pointer; }
-.crewrow > :not(.crewrow__open):not(.crewrow__hit) { position: relative; z-index: 2; pointer-events: none; }
-.crewrow > .crewrow__face { position: relative; }
 .statstrip__cell { min-height: var(--tap); justify-content: center; font: inherit; text-align: left; color: inherit; cursor: pointer; pointer-events: auto; }
 .statstrip__cell.is-on { border-color: var(--accent-2); box-shadow: inset 0 0 0 1px var(--accent-2); }
 .statexplain { margin-top: 6px; padding: 8px 10px; border-left: 2px solid var(--accent-2); background: #0d1016; font-size: 0.85rem; line-height: 1.4; pointer-events: auto; }
@@ -627,19 +608,6 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
 .statexplain strong { font-family: var(--display, inherit); letter-spacing: 0.06em; }
 .statexplain__up { color: #5fe0a5; font-weight: 700; }
 .statexplain__down { color: var(--danger); font-weight: 700; }
-.crewrow__name { grid-area: name; line-height: 1.3; }
-.crewrow__info { grid-area: info; line-height: 1.3; }
-/* The chip and the bars share one box (2026-12-09): a column at the right; on a phone a row that wraps the bars under a long chip. */
-.crewrow__meta { grid-area: meta; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; align-self: start; min-width: 0; }
-.crewrow__scout { grid-area: scout; align-self: start; }
-.crewrow__scout .scoutline { margin-top: 0; }
-.crewrow__bars { display: grid; gap: 4px; justify-items: end; padding-top: 3px; }
-/* Phones: the chip and bars get their own row under the role line, so nothing gets squeezed. */
-@media (max-width: 520px) {
-  .crewrow { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "face name" "face info" "face meta" "face scout"; row-gap: 3px; }
-  .crewrow__meta { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; align-self: auto; }
-  .crewrow__bars { padding-top: 0; margin-left: auto; }
-}
 /* Cards side by side keep the same height. */
 .list--cols > li { display: flex; }
 .list--cols > li > .row { height: 100%; }
@@ -842,7 +810,7 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .stat__label, .week__note { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7rem; }
 .tier { background: none; border: 1px solid var(--warn); color: var(--warn); letter-spacing: 0.12em; font-size: 0.75rem; }
 .week__day { border-radius: 0; }
-.heat__track, .bar, .meter__track, .nextbar, .minibar__track { border-radius: 0; }
+.heat__track, .bar, .meter__track, .nextbar { border-radius: 0; }
 /* Meters read as segmented gauges. */
 .heat__track span, .meter__fill, .bar span { -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 5px); mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 5px); }
 
@@ -1698,7 +1666,6 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 
 /* Milestones and highlights (core/milestones.js) */
 .highlights { margin: 6px 0 10px; }
-.crewrow__hl { display: block; font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Fame and paths (core/fame.js, renown slice 3) */
 .famebadge { margin: 2px 0; font-family: var(--display); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; color: var(--muted); }
@@ -1706,7 +1673,6 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .fame--respected { border-color: var(--accent-2); color: var(--accent-2); }
 .fame--elite { border-color: var(--warn); background: var(--warn); color: var(--bg); }
 .fame__standing { color: var(--text); }
-.crewrow__info .fame { font-size: 0.72rem; padding: 0 4px; }
 .pathcard .infoline { margin-bottom: 6px; }
 .pathcard__name { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.1em; color: var(--warn); }
 .pathcard__ready { margin: 6px 0 0; font-family: var(--display); text-transform: uppercase; letter-spacing: 0.1em; color: var(--warn); }
@@ -3160,36 +3126,8 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
   .fs-hopper { transition: none !important; }
 }
 
-/* Offer piece names open an explanation; the roster filter is a dropdown (owner, 2026-11-18). */
+/* Offer piece names open an explanation (owner, 2026-11-18). */
 .termlink { background: none; border: 0; padding: 0; min-height: 44px; color: var(--text); font: 700 1rem var(--display); border-bottom: 1px dotted var(--accent-2); cursor: pointer; }
-.crewfilter { margin: 8px 0; display: flex; align-items: center; gap: 10px; }
-.crewfilter__label { font: 700 0.8rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-/* The roster filter's button and its drop menu (owner, 2026-11-18): our own menu in place of the system picker.
-   The button and menu stay red (the trial colour); the Crew panel's red outline is gone. Phones: a sheet from the bottom.
-   600px and up: a menu under the button, placed by app.js placeDropMenu (--menu-top/left/w). */
-.crewfilter__btn { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--tap, 44px); padding: 0 16px 0 12px; background: #2a1218; color: #ff7a92; border: 1px solid var(--accent); font: 700 0.9rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; text-align: left; cursor: pointer;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
-.crewfilter__arrow { width: 12px; height: 8px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ff7a92' stroke-width='2'/%3E%3C/svg%3E") no-repeat center; transition: transform 0.15s; }
-.crewfilter__btn[aria-expanded="true"] .crewfilter__arrow { transform: rotate(180deg); }
-.crewfilter__btn:focus-visible, .dropmenu__opt:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.dropmenu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; display: grid; gap: 6px; background: #170c10; border-top: 1px solid var(--accent);
-  padding: 12px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); animation: sheet-up 0.2s ease-out; }
-.dropmenu__title { margin: 0 0 4px; font: 700 0.8rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-.dropmenu__opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 14px; background: #221016; color: var(--text); border: 1px solid rgba(255, 61, 95, 0.35); font: 700 1rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; text-align: left; cursor: pointer; }
-.dropmenu__opt.is-on { background: #3a1520; color: #ff7a92; border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
-.dropmenu__n { color: var(--muted); font-weight: 600; }
-.dropmenu__opt.is-on .dropmenu__n { color: #ff7a92; }
-@media (hover: hover) { .dropmenu__opt:hover { background: #2e131b; } }
-@media (min-width: 600px) {
-  .scrim--menu { background: transparent; }
-  .dropmenu { left: var(--menu-left, 16px); right: auto; bottom: auto; top: var(--menu-top, 120px); width: var(--menu-w, 320px); max-width: calc(100vw - 32px); gap: 0; padding: 4px; border: 1px solid var(--accent); background: #170c10; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); animation: dropmenu-in 0.12s ease-out; }
-  .dropmenu__title { display: none; }
-  .dropmenu__opt { min-height: 44px; border: 0; background: transparent; }
-  .dropmenu__opt.is-on { background: #3a1520; }
-}
-@keyframes dropmenu-in { from { transform: translateY(-4px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .dropmenu, .crewfilter__arrow { animation: none; transition: none; } }
 
 /* Gone elsewhere: the whole row opens that person's page. */
 .streetname:has(.streetname__btn) { padding: 0; }
@@ -5219,7 +5157,6 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .rx-row.is-on { background: rgba(111, 184, 176, 0.12); box-shadow: inset 3px 0 0 var(--dsp-teal); }
 .rx-row.is-out { color: #b9b3b8; }
 .rx-row.is-out .face { opacity: 0.7; }
-.rx-row .crewrow__face, .rx-card .crewrow__face { grid-area: auto; position: relative; display: block; flex: none; line-height: 0; }
 .rx-row .lvltab { right: -5px; bottom: -5px; }
 .rx-who { display: grid; min-width: 0; }
 .rx-name { display: block; font: 700 1rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #d9e6e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5259,7 +5196,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 @container (max-width: 620px) {
   .rx-th { display: none; }
   .rx-row { grid-template-columns: 48px minmax(min-content, 1fr) auto auto; grid-template-areas: 'f n n s' 'f st g g'; gap: 6px 10px; padding: 10px 14px; }
-  .rx-row > .face, .rx-row > .crewrow__face { grid-area: f; align-self: start; } .rx-row > .rx-who { grid-area: n; } .rx-row > .rx-stcell { grid-area: s; justify-self: end; }
+  .rx-row > .face, .rx-row > .rx-face { grid-area: f; align-self: start; } .rx-row > .rx-who { grid-area: n; } .rx-row > .rx-stcell { grid-area: s; justify-self: end; }
   .rx-row > .rx-stats { grid-area: st; } .rx-row > .rx-gs { grid-area: g; align-self: end; } .rx-row > .rx-end { display: none; }
   .rx-row .rx-gs { gap: 4px; } .rx-row .rx-g { grid-template-columns: auto auto; align-items: center; gap: 6px; } .rx-row .rx-g__l { text-align: right; }
   .rx-row .rx-g .jx-gauge i { width: 6px; }

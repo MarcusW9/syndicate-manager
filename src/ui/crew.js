@@ -107,7 +107,7 @@ function leadStrip(r) {
 /** The level-up tab on a crew-list portrait (2026-11-23, owner; replaced the "Level up" pill). The Crew tab's badge counts them in words. */
 const LEVELUP_CHEVRON = '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 9.5 7 4.5l5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>';
 const rowFace = (op) => (levelUpOpen(op)
-  ? `<span class="crewrow__face">${face(op)}<span class="lvltab" role="img" aria-label="Level up waiting">${LEVELUP_CHEVRON}</span></span>`
+  ? `<span class="rx-face">${face(op)}<span class="lvltab" role="img" aria-label="Level up waiting">${LEVELUP_CHEVRON}</span></span>`
   : face(op));
 
 /**
