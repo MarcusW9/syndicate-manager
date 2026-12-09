@@ -72,7 +72,7 @@ function choiceButton(c, action) {
     <button class="choice" data-action="${action}" data-id="${esc(c.id)}" ${c.available ? '' : 'disabled'}>
       <span class="choice__label">${esc(c.label)}</span>
       ${c.available
-        ? `<span class="choice__meta">${riskBadge(c.risk)} ${esc(c.riskReason ?? '')}${c.cost ? ` <span class="choice__cost">Cost: ${esc(c.cost)}</span>` : ''}</span>`
+        ? `<span class="choice__meta">${riskBadge(c.risk)} ${esc(c.riskReason ?? '')}${c.cost ? ` <span class="choice__cost">${esc(c.cost)}</span>` : ''}</span>`
         : `<span class="choice__meta muted">${esc(c.reason)}</span>`}
     </button>`;
 }

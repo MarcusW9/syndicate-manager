@@ -228,7 +228,7 @@ test('a dilemma call-in: what changed, the options, Pull back; carry on plays th
   const jamOffered = optionAvailable(s.activeMission.battle, DILEMMAS.techUnderFire.options.find((o) => o.id === 'jam'));
   assert.deepEqual(ids, ['cover', 'radio', ...(jamOffered ? ['jam'] : []), 'carryOn', 'out'], 'every option that can work, then Pull back');
   assert.equal(v.choices.at(-1).exit, true, 'every call-in offers Pull back');
-  assert.equal(v.choices.at(-1).cost, `No pay. Heat +${FIGHT.retreat.heat}, reputation −${FIGHT.retreat.rep}.`, 'Pull back shows its real cost');
+  assert.equal(v.choices.at(-1).cost, `There is no pay, heat goes up by ${FIGHT.retreat.heat} and reputation drops by ${FIGHT.retreat.rep}.`, 'Pull back shows its real cost');
   assert.ok(!v.choices.some((c) => /\[\w+\]/.test(`${c.label}${c.cost}${c.tradeoff}`)), 'no placeholder tags in a call-in');
   assert.ok(v.fight.runners.length && v.fight.guards.length, 'the call-in card shows everyone\'s health');
   const key = s.activeMission.pending.key;
@@ -523,7 +523,7 @@ test('the van call-in is leave on time or hold; an away crew whose call-in runs 
   am.pending = { kind: 'dilemma', id: 'vanCantWait', key: 'x', day: s.day, slots: { outside: 'Jax', n: 1 } };
   const v = M.describePending(s);
   assert.deepEqual(v.choices.map((c) => c.id), ['goNow', 'hold', 'out']);
-  assert.equal(v.choices.find((c) => c.id === 'hold').cost, `Heat +${FIGHT.holdHeat}`);
+  assert.equal(v.choices.find((c) => c.id === 'hold').cost, `Heat goes up by ${FIGHT.holdHeat}.`);
   assert.equal(v.choices.find((c) => c.id === 'goNow').cost, '');
   assert.ok(!v.choices.find((c) => c.id === 'hold').tradeoff.includes('Heat'), 'the heat is not printed twice');
   assert.equal(expiryAnswer(am.pending), 'goNow');

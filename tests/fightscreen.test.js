@@ -240,7 +240,7 @@ test('call-ins: the tech under fire shows what changed, the intent lead-in, each
   const s = find('data_pull', (x) => x.activeMission.pending?.id === 'techUnderFire', { to: 600 });
   assert.ok(s);
   const html = renderFightCallIn(s, esc, face);
-  for (const part of ['under fire', 'The crew is set to:', 'Cover', 'Hit the caller', 'Keep current orders', 'Pull back', 'No pay. Heat +1, reputation −2.']) assert.ok(html.includes(part), part);
+  for (const part of ['under fire', 'The crew is set to:', 'Cover', 'Hit the caller', 'Keep current orders', 'Pull back', 'There is no pay, heat goes up by 1 and reputation drops by 2.']) assert.ok(html.includes(part), part);
   assert.ok(!/\{\w+\}/.test(html));
   const view = M.describePending(s);
   const jam = view.choices.find((c) => c.id === 'jam');
@@ -255,9 +255,9 @@ test('call-ins: the van that cannot wait shows who is outside, both options with
   assert.ok(html.includes('Leave on time') && html.includes('Hold the van'));
   assert.ok(!html.includes('Keep current orders'), 'the duplicate choice is gone');
   assert.equal((html.match(/Chance someone outside is left behind: \d+%\./g) ?? []).length, 2, 'the odds of leaving them, each way');
-  assert.equal((html.match(/Heat \+1/g) ?? []).length, 2, 'the heat shows once on Hold and once on Pull back, never twice on Hold');
+  assert.equal((html.match(/[Hh]eat goes up by 1/g) ?? []).length, 2, 'the heat shows once on Hold and once on Pull back, never twice on Hold');
   const hold = html.slice(html.indexOf('Hold the van'), html.indexOf('Pull back'));
-  assert.equal((hold.match(/Heat \+/g) ?? []).length, 1);
+  assert.equal((hold.match(/[Hh]eat goes up by/g) ?? []).length, 1);
   // The odds are the round function's own: Hold changes the fight, and the read is on fixed seeds, so it does not move.
   const v = F.vanOdds(s.activeMission.battle);
   assert.deepEqual(F.vanOdds(s.activeMission.battle), v);

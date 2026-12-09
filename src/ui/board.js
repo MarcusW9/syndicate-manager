@@ -394,7 +394,7 @@ function coverWhy(ui, r) {
   } else {
     const h = r.handler;
     const notes = h.notes?.length ? ` (${h.notes.map(esc).join(', ')})` : '';
-    lines.push(`<p>${esc(h.op.handle)}'s ${esc(h.stat)} is ${h.value}${notes}. d20 + ${h.value} must reach ${10 + r.diff}: ${r.need >= 20 ? 'only a 20 does it' : `needs ${r.need} or more on the die`}. <strong>The roll: ${esc(riskWord(r.risk))}.</strong></p>`);
+    lines.push(`<p>${esc(h.op.handle)}'s ${esc(statLabel(h.stat).toLowerCase())} is ${h.value}${notes}. d20 + ${h.value} must reach ${10 + r.diff}: ${r.need >= 20 ? 'only a 20 does it' : `needs ${r.need} or more on the die`}. <strong>The roll: ${esc(riskWord(r.risk))}.</strong></p>`);
     if (r.fight?.forced) lines.push(`<p>On a loud run it's a fight either way; a good roll means the crew gets the jump. <strong>With the fight: ${esc(riskWord(r.effective))}.</strong></p>`);
     else if (r.withSave || r.fight) {
       const save = r.withSave ? `If it fails, ${esc(r.withSave.op.handle)} gets a try at saving it. ` : '';
@@ -436,10 +436,10 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
                 return `<span class="cover__with">The roll on its own is ${esc(ui.riskWord(r.risk))} risk. ${why}</span>`;
               })() : '';
             // "A loud run means a fight" is said once, under the read (2026-11-05), not on every row.
-            const fight = r.fight && r.handler && r.fight.down >= 0.1 ? 'a fight could put someone down' : '';
+            const fight = r.fight && r.handler && r.fight.down >= 0.1 ? 'A fight here could put someone down.' : '';
             const head = `
             <p class="cover__name">${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</p>
-            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)} (${esc(r.handler.stat)} ${r.handler.value}) · <span class="cover__vs">needs ${r.need}${r.need < 20 ? '+' : ''}</span>` : 'nobody can'}${fight ? ` · ${esc(fight)}` : ''}</p>
+            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)} rolls ${esc(statLabel(r.handler.stat).toLowerCase())} (${r.handler.value}) <span class="cover__vs">and needs ${r.need >= 20 ? 'a 20' : `${r.need} or more`} on the die</span>.` : 'Nobody on the team can do this.'}${fight ? ` ${esc(fight)}` : ''}</p>
             <span class="cover__risk">${r.effective === 'low' || r.effective === 'safe' ? '' : riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
             ${rollLine}`;
             // Tap the row for the sum behind the badge (no hover: a native <details>).

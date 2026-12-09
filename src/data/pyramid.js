@@ -50,7 +50,7 @@ export const PYRAMID_TEXT = {
   head: 'Pyramid', city: 'The city',
   intro: 'Seventy-two tongs. Every half-season the top two of each division go up and the bottom two go down.',
   kicker: 'Your division · {numeral} · {roman} of VI',
-  stats: { standing: 'Standing', line: 'To the line', top: 'Top of the table', settle: 'To the settle' },
+  stats: { standing: 'Standing', line: 'Short of going up', top: 'Top of the table', settle: 'Until promotions' },
   weeks: (n) => (n === 1 ? '1 wk' : `${n} wks`),
   rowOurs: 'You are {place}',
   rowOther: 'Threat {level}',

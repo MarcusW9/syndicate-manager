@@ -174,10 +174,10 @@ export function renderPlan() {
   const notes = [];
   if (toughest !== 'low') {
     const row = cov.rows.find((x) => x.effective === toughest);
-    if (row) notes.push(`Weakest: ${row.name} · ${row.handler ? `${row.handler.op.handle} ${row.handler.stat} ${row.handler.value}` : 'nobody can'}`);
+    if (row) notes.push(`Biggest risk: the ${row.name.toLowerCase()}. ${row.handler ? `${row.handler.op.handle} handles it with ${statLabel(row.handler.stat).toLowerCase()} ${row.handler.value}.` : 'Nobody on the team can handle it.'}`);
     // No encounter at the plan's level: the job's own crises set it (2026-12-05: the plan read mid beside "all low"). Name them,
     // as their row in What they'll meet does.
-    else if (read.level === toughest && read.weakest) notes.push(`Weakest: the crises · ${read.weakest.op.handle} ${statLabel(read.weakest.stat).toLowerCase()} ${read.weakest.value}`);
+    else if (read.level === toughest && read.weakest) notes.push(`Biggest risk: the crises along the way. ${read.weakest.op.handle} handles them with ${statLabel(read.weakest.stat).toLowerCase()} ${read.weakest.value}.`);
     // Drop "Weak on tech · Signal 9" when the weakest point already says "Signal tech 9".
     if (row?.handler) for (let i = warnings.length - 1; i >= 0; i--) if (warnings[i].startsWith(`Weak on ${row.handler.stat} · ${row.handler.op.handle} `)) warnings.splice(i, 1);
   }
@@ -549,7 +549,7 @@ export function crisesRow(read) {
   const w = read?.weakest;
   if (!w) return null;
   const stat = statLabel(w.stat).toLowerCase();
-  return { name: `The job's crises (${stat})`, level: read.level, who: `${w.op.handle} (${stat} ${w.value}) · needs ${w.need}+`,
+  return { name: 'Crises along the way', level: read.level, who: `The hardest are on ${stat}. ${w.op.handle} rolls it (${w.value}) and needs ${w.need} or more on the die.`,
     why: `The job's own crises are rolled on its key stats, by whoever is best at each. The hardest for this crew is ${stat}: ${w.op.handle}'s ${w.value} needs ${w.need} or more on a d20 for a typical one, about ${Math.round(w.chance * 100)}%.` };
 }
 

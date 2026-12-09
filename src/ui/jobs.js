@@ -227,8 +227,8 @@ function riskGauge(level) {
 export function jobStatus(j, size, short) {
   const left = j.expiresDay - state.day;
   if (left <= 0) return ['Last day', 'warn'];
-  if (left === 1) return ['Ends tmrw', 'warn'];
-  if (short) return [`Wants ${size}`, 'dim'];
+  if (left === 1) return ['Ends tomorrow', 'warn'];
+  if (short) return [`Needs ${size}`, 'dim'];
   if (j.offeredDay === state.day) return ['New', 'new'];
   return [`${left} days`, 'dim'];
 }
@@ -313,11 +313,11 @@ const PURPOSE = { money: 'Money', training: 'Training', trust: 'Client trust', i
 
 /** A side task's headline is its reward; an intel task names the board jobs it would help. */
 function sideHeadline(t) {
-  if (t.purpose === 'training') return `${statName(t.stat)} ↑`;
-  if (t.purpose === 'trust') return `+${SIDE_TRUST} trust · ${CLIENTS.find((c) => c.id === t.client)?.name ?? t.client}`;
+  if (t.purpose === 'training') return `Trains ${statName(t.stat)}`;
+  if (t.purpose === 'trust') return `${CLIENTS.find((c) => c.id === t.client)?.name ?? t.client} trusts us more (+${SIDE_TRUST})`;
   if (t.purpose === 'money') return sideReward(t);
   const helped = state.jobs.map((j) => templateById(j.templateId)).filter((tpl) => tpl.district === t.district).map((tpl) => tpl.name);
-  return `Intel · ${helped.length ? `helps ${helped.join(', ')}` : 'helps nothing on the board'}`;
+  return helped.length ? `Intel for ${helped.join(', ')}` : 'Intel (no job on the board needs it yet)';
 }
 
 /** This week's side tasks, under the job board: compact rows, the reward first. */
@@ -332,7 +332,7 @@ function renderSideBoard() {
           <li>
             <button class="row siderow" data-action="open-side" data-id="${esc(t.id)}">
               <strong class="siderow__reward siderow__reward--${esc(t.purpose)}">${esc(sideHeadline(t))}</strong>
-              <span class="siderow__meta">${t.days}d · ${crewIcons(t.crew)}</span>
+              <span class="siderow__meta">${t.days} ${t.days === 1 ? 'day' : 'days'} · ${crewIcons(t.crew)}</span>
               <span class="siderow__sub">${esc(t.name)} · ${esc(districtName(t.district))} · ${statIcon(t.stat)}</span>
             </button>
           </li>`).join('')}
@@ -368,7 +368,7 @@ function renderPosts() {
           <li>
             <button class="row siderow" data-action="open-post" data-id="${esc(o.id)}">
               <strong class="siderow__reward siderow__reward--money">${money(slotTotal(o))} a runner</strong>
-              <span class="siderow__meta">${o.days}d · ${crewIcons(o.slots)}</span>
+              <span class="siderow__meta">${o.days} ${o.days === 1 ? 'day' : 'days'} · ${crewIcons(o.slots)}</span>
               <span class="siderow__sub">${esc(kindOf(o).name)} · ${esc(clientOf(o.clientId))} · ${esc(districtName(o.district))} · ${kindOf(o).stats.map(statIcon).join('')}</span>
             </button>
           </li>`).join('')}

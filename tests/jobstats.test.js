@@ -81,8 +81,8 @@ test('Demolitions: a charge choice needs charges on someone inside; each throw p
   let s = runAt(q, { set: (g) => arm(g.crew[0]) });
   const view = M.describeCrisis(s).choices.find((c) => c.id === 'blow');
   assert.equal(view.available, true);
-  assert.match(view.cost, new RegExp(`alert \\+${CHARGES.alert}`));
-  assert.match(view.cost, /heat for the job/);
+  assert.match(view.cost, new RegExp(`alert goes up by ${CHARGES.alert}`));
+  assert.match(view.cost, /heat goes up by \d+ for the job/);
   const heat0 = s.activeMission.extraHeat;
   s = M.chooseOption(s, 'blow');
   const am = s.activeMission;
@@ -91,7 +91,7 @@ test('Demolitions: a charge choice needs charges on someone inside; each throw p
   const failHeat = am.events.at(-1).success ? 0 : 1; // the choice's own failure cost
   assert.equal(am.extraHeat, heat0 + CHARGES.heat + failHeat);
   assert.equal(am.events.at(-1).stat, 'demolitions');
-  assert.doesNotMatch(M.describeCrisis(s).choices.find((c) => c.id === 'blow').cost, /heat for the job/, 'the heat is once a job');
+  assert.doesNotMatch(M.describeCrisis(s).choices.find((c) => c.id === 'blow').cost, /heat goes up by \d+ for the job/, 'the heat is once a job');
   const heat1 = am.extraHeat;
   s = M.chooseOption(s, 'blow');
   const fail2 = s.activeMission.events.at(-1).success ? 0 : 1;

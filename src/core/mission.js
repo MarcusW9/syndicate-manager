@@ -813,27 +813,33 @@ function prepEffect(am, cost) {
   }
 }
 
-function costText(cost = {}) {
+/** A cost as sentence parts ("you lose all the pay", "heat goes up by 1"), for the crisis lines (2026-12-09: plain sentences, WRITING_GUIDE.md). */
+function costPhrases(cost = {}) {
   const parts = [];
-  if (cost.payCut > 0) parts.push(cost.payCut >= 1 ? 'lose all pay' : `lose ${Math.round(cost.payCut * 100)}% of pay`);
-  if (cost.payCut < 0) parts.push(`+${Math.round(-cost.payCut * 100)}% pay`);
-  if (cost.heat) parts.push(`+${cost.heat} heat`);
-  if (cost.clientTrust) parts.push('client unhappy');
-  if (cost.cash) parts.push(`${cost.cash > 0 ? '+' : ''}${cost.cash} cash`);
-  // A prep stop's effect on the job ahead (data/prepStops.js).
+  if (cost.payCut > 0) parts.push(cost.payCut >= 1 ? 'you lose all the pay' : `you lose ${Math.round(cost.payCut * 100)}% of the pay`);
+  if (cost.payCut < 0) parts.push(`the pay goes up by ${Math.round(-cost.payCut * 100)}%`);
+  if (cost.heat) parts.push(`heat goes up by ${cost.heat}`);
+  if (cost.clientTrust) parts.push('the client is unhappy');
+  if (cost.cash) parts.push(cost.cash > 0 ? `you get ¥${cost.cash.toLocaleString('en-GB')} in cash` : `you pay ¥${(-cost.cash).toLocaleString('en-GB')} in cash`);
   if (cost.ease) parts.push('the job gets easier');
-  if (cost.dropCrisis) parts.push('one less problem on the job');
-  if (cost.alert) parts.push(`the job starts on alert +${cost.alert}`);
-  return parts.join(', ');
+  if (cost.dropCrisis) parts.push('there is one less problem on the job');
+  if (cost.alert) parts.push(`the job starts with alert at ${cost.alert}`);
+  return parts;
 }
 
-/** Cost line for the choice button: what you pay anyway, plus any bonus if it works. */
+/** "a, b and c". */
+const listed = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? '');
+const sentence = (text) => (text ? `${text[0].toUpperCase()}${text.slice(1)}.` : '');
+
+/** Cost line for the choice button, in sentences: what you pay anyway, plus any bonus if it works. */
 function choiceCostText(choice, am = null) {
   const blast = choice.stat === 'demolitions' && !EXIT_KINDS.has(choice.kind) && !choice.sure
-    ? [`alert +${CHARGES.alert}`, ...(am?.blasted ? [] : [`+${CHARGES.heat} heat for the job`])].join(', ') : '';
-  const always = [costText(choice.cost), blast].filter(Boolean).join(', ');
-  const bonus = choice.successCost ? `if it works: ${costText(choice.successCost)}` : '';
-  return [always, bonus].filter(Boolean).join('; ');
+    ? [`alert goes up by ${CHARGES.alert}`, ...(am?.blasted ? [] : [`heat goes up by ${CHARGES.heat} for the job`])] : [];
+  const always = [...costPhrases(choice.cost), ...blast];
+  // An exit's cost is simply what walking away costs; on any other choice it's paid whether the roll works or not.
+  const anyway = always.length ? sentence(EXIT_KINDS.has(choice.kind) || choice.sure ? listed(always) : `whatever happens, ${listed(always)}`) : '';
+  const bonus = choice.successCost ? sentence(`if it works, ${listed(costPhrases(choice.successCost))}`) : '';
+  return [anyway, bonus].filter(Boolean).join(' ');
 }
 
 /** Everything the UI needs to show the current crisis. */
@@ -855,13 +861,13 @@ export function describeCrisis(state) {
     const roller = rollerFor(state, am, choice, crew);
     const chance = successChance(roller.value, rollDifficulty(am, choice));
     const target = failureTarget(state, am, roller.op, choice);
-    const bits = [`${roller.op.handle} rolls ${choice.stat} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}${forewarned(am) ? `, seen coming −${AWARE.ease} difficulty` : ''}`];
+    const bits = [`${roller.op.handle} rolls ${statLabel(choice.stat).toLowerCase()} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}${forewarned(am) ? `, seen coming −${AWARE.ease} difficulty` : ''}`];
     const fails = [];
     if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${target.handle} takes a ${choice.failureInjury} injury${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? `, though ${roller.op.handle}'s good judgement may make it lighter` : ''}`);
     // A cost as part of a sentence ("If it fails, heat goes up by 1"), not a list item ("+1 heat").
-    if (choice.failureCost) fails.push(...costText(choice.failureCost).split(', ').map((c) => c.replace(/^lose /, 'you lose ').replace(/^\+(\d+) heat$/, 'heat goes up by $1').replace(/^client unhappy$/, 'the client is unhappy')));
-    if (fails.length) bits.push(`If it fails, ${fails.length > 1 ? `${fails.slice(0, -1).join(', ')} and ${fails.at(-1)}` : fails[0]}`);
-    return { ...view, risk: riskLabel(chance), riskReason: bits.join('. ') + '.' };
+    if (choice.failureCost) fails.push(...costPhrases(choice.failureCost));
+    if (fails.length) bits.push(`If it fails, ${listed(fails)}`);
+    return { ...view, stat: choice.stat, risk: riskLabel(chance), riskReason: bits.join('. ') + '.' };
   });
   return { text: fill(crisis.text, state, am), choices };
 }
@@ -1041,13 +1047,13 @@ export function describeCritical(state) {
   if (!am.stabiliseFailed) {
     if (medic) {
       const r = stabiliser(state, am, op);
-      choices.push({ id: 'stabilise', label: `${medic.handle} stabilises ${op.handle}`, available: true, cost: '+1 heat',
+      choices.push({ id: 'stabilise', label: `${medic.handle} stabilises ${op.handle}`, available: true, cost: 'Whatever happens, heat goes up by 1.',
         risk: riskLabel(successChance(r.value, STABILISE_DIFFICULTY)), riskReason: `${medic.handle} rolls medical (${r.value}${r.notes.length ? ', ' + r.notes.join(', ') : ''}). If it fails, you must choose: get out now or push on.` });
     } else {
       choices.push({ id: 'stabilise', label: `Stabilise ${op.handle}`, available: false, reason: 'Needs a medic on the job' });
     }
   }
-  choices.push({ id: 'extract', label: `Extract ${op.handle} now`, available: true, cost: 'job ends, lose half the pay', risk: 'safe', riskReason: `${op.handle} survives with a serious injury` });
+  choices.push({ id: 'extract', label: `Extract ${op.handle} now`, available: true, cost: 'The job ends and you lose half the pay.', risk: 'safe', riskReason: `${op.handle} survives with a serious injury` });
   const deathRisk = medic ? 'high' : 'extreme';
   choices.push({ id: 'push', label: 'Push on and finish the job', available: true, cost: '',
     risk: deathRisk, riskReason: `${op.handle} could die before you get out${medic ? '' : '; nobody can treat them on the way'}` });
