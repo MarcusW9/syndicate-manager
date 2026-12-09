@@ -16,7 +16,7 @@ Now and then **a house from our table wants a job on our board.** If we take it 
 
 ## 3. Who wants it, and how often
 
-1. **A house in our division** (the table we're on), sometimes **the division just above** (a bigger house reaching down; proposed one contest in four). Never from below: a house under us has its own table to worry about.
+1. **Only a house on our own table** (our division; owner, 2026-12-09). Every contest is then part of the race we're in: what we take, they don't get, and what we leave, a rival we're ranked against scores. In the Great Houses that is five houses, so the same names come back; at the foot it is nineteen, thinned by the weight on places near ours (below).
 2. **How often:** proposed **about one contested offer a week** at the Stairwells and above, rising to about two a week in the top two divisions (the work there is bigger and fewer houses fight over more). None in the Back Rooms' first half-season: a new player learns the board first. Set by the sim, not guessed (section 8).
 3. **Which house:** one hash per offer (`hashRng(seed, 'contest', job.id)`, the key E4 reserved). It is weighted by:
    - a house close to us on the table (within four places), x2;
@@ -40,7 +40,7 @@ The job's standing is the pyramid's own (`jobPoints`: threat 1, 2, 4, 7, 11; hal
 | We meet them on the job and split it (section 5) | half | half |
 
 - **It is a six-pointer, but no bigger than the job.** We gain nothing past the job's own points; the swing comes from denying them. A threat 4 job against the house one place above is worth 7 to us and 7 not to them, a swing of 14. **Measured against the table, that is small:** a rival's half is about its weekly rate times 26 (the Districts' median about 135, the Harbour Houses' about 195; the winner about 1.25 times the median), so places in the middle sit a few points apart and the top two lead by tens. A contest moves a place in the middle of the table, and rarely decides promotion on its own; half a dozen in a half can. If that is too quiet, question 3 offers a bonus.
-- **The rivals' totals stay tuned.** A contested job's points come **out of** that house's weekly roll (an advance on what it would have earned), not on top of it. So the retuned rates of 2026-12-08 still hold on average; contests only move points between the houses that fight for them. If we take every contest, our rivals end a little lower than today; if we take none, as today. The sim checks this (section 8).
+- **The rivals' totals stay tuned.** A contested job's points are **set aside from** that house's weekly work when the contest is posted (its next Sundays' gain is lower by the job's points), and go to whoever earns the job. Left to them, they get them back; taken by us, they are gone. So the retuned rates of 2026-12-08 still hold on average; contests only move points between the houses that fight for them. If we take every contest, our rivals end a little lower than today; if we take none, as today. The sim checks this (section 8).
 - **Regard** (E4, kept): taking a job they wanted costs 1 regard with that house; leaving one when we could have staffed it gives +1, at most once a month a house. Regard's other teeth (free names, watching, D3) stay parked.
 
 ## 5. Meeting them on the job
@@ -57,7 +57,7 @@ Every answer is shown with its cost, and backing off is always there. The death 
 
 Shown, never hidden. Mockups after the owner's answers, built on the current skin (`docs/UI-SKIN.md`).
 
-- **The board card:** a flag in the house's colour: "**Late Rain Society wants this one.** Gone Thursday." Under it, a line that says what is at stake, in places, not points: "They're 3rd, we're 5th." or "From the Harbour Houses, reaching down."
+- **The board card:** a flag in the house's colour: "**Late Rain Society wants this one.** Gone Thursday." Under it, a line that says what is at stake, in places, not points: "They're 3rd, we're 5th."
 - **The plan (squad board):** the same flag in the header, plus a one-line read of the house from its habit (E1) and style, as D&D's Trial card does: "A grinder: many hands, none of them quick." If we've watched the house (E3), its likely names on the job are named.
 - **The table (City › Tongs):** a contested job taken by either side shows in the house's row for the week as a small mark, and in **the Word**: "Late Rain Society took the Kwan job in Glass Heights." / "We took the Kwan job from under Late Rain Society." The `took_work` kind exists.
 - **The report:** a line naming the house and what the job did to the table: "Late Rain Society wanted this. Now they're 1 behind."
@@ -88,6 +88,7 @@ Shown, never hidden. Mockups after the owner's answers, built on the current ski
 - **Beating a house dents its money** (rivals-meet-you question 4; E2's books).
 - **Regard's other teeth** (E4: free names, watching, D3 buyers).
 - **Contested side work, posts or trips.**
+- **A house from the division above reaching down** (owner, 2026-12-09: our own table only for now). Flavour and a preview of the next table; worth more once meetings are fights and a stronger crew matters.
 
 ## 10. Build in slices
 
@@ -99,7 +100,7 @@ Each is a PR with its own decision-log row, changelog entry, tests and screensho
 
 ## 11. Questions for the owner
 
-1. **Who contests:** only houses on our own table, or also the division above now and then (proposed: one in four)?
+1. ~~Who contests~~ **Answered 2026-12-09: our own table only.** The division above is in section 9 for later.
 2. **How often:** about one contested offer a week from the Stairwells up, two in the top two divisions, none in our first half-season? More, fewer, or the same everywhere?
 3. **The stake:** the job's own points go to whoever earns them, and the rival's come out of its weekly roll so the tuning holds (proposed)? One job is a swing of about 14 against a half of 135-195 in the upper divisions: it moves a place mid-table, rarely a promotion on its own. Or a bonus on top (say double points for a contest), so each one can swing the top two?
 4. **The window:** gone in two days (E4), or kept its usual week but the house takes it if we haven't by day two?
