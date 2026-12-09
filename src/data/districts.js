@@ -9,6 +9,7 @@ export const DISTRICTS = {
   nightMarket: { faction: 'Silver Fan', law: 'Harbour Police', turf: 'Silver Fan turf', pitch: 'Neon, wok smoke and back-alley chrome clinics, where fortunes go on one hand of mahjong.' },
   basin: { faction: 'Racing Association', law: 'Racing Association security', turf: 'Racing Association ground', pitch: 'A bowl of towers round a floodlit 1891 racecourse, where real horses run and forty thousand people watch the odds change in their eyes.' },
   heights: { faction: 'Veridian-Apex', law: 'Veridian-Apex security', turf: 'Veridian-Apex ground', pitch: 'Corporate towers in filtered air, where anyone without a pass is treated as a hazard.' },
+  silt: { faction: null, law: 'Aether-Harbour security', turf: 'Unclaimed shelf', pitch: 'Timber walkways, shared pumps and homes that become a water town twice a day.' },
 };
 
 // Where the crew's safehouse is (the damp room above a noodle shop): its HOME tag on the City map.

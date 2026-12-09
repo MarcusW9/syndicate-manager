@@ -13,7 +13,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const out = resolve(process.argv[2] ?? 'moods-preview');
 const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8');
 const all = allSites();
-const DISTRICTS = ['docks', 'oldTown', 'nightMarket', 'heights', 'basin'];
+const DISTRICTS = ['docks', 'oldTown', 'nightMarket', 'heights', 'basin', 'silt'];
 const MOODS = [['plain', 'Plain'], ['night', 'Lit night'], ['rain', 'Rain']];
 
 const rows = DISTRICTS.map((d) => {

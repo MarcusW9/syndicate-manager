@@ -233,7 +233,9 @@ export function animateMap(el, from, to) {
   const ease = (t) => 1 - (1 - t) ** 3;
   const step = (now) => {
     if (!svg.isConnected) return;
-    const t = Math.min(1, (now - t0) / dur);
+    // A frame's time can be a little before t0 (requestAnimationFrame hands the frame's start): clamp, or the eased
+    // view overshoots and a zoom out sets a negative viewBox (a console error, found 2026-12-09).
+    const t = Math.min(1, Math.max(0, (now - t0) / dur));
     set(from.map((a, i) => a + (to[i] - a) * ease(t)));
     if (t < 1) requestAnimationFrame(step);
   };

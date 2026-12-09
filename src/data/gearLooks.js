@@ -12,6 +12,9 @@ export const GLOWS = {
   violet: { name: 'neon purple', words: ['Violet', 'Ultraviolet'] },
   red: { name: 'red', words: ['Crimson', 'Red Neon'] },
   gold: { name: 'gold', words: ['Sodium', 'Gold Neon'] },
+  // More variety for every gun (owner, 2026-12-07, with the bows: "Add more procedural generation variety for weapon pool").
+  green: { name: 'acid green', words: ['Acid', 'Green Neon'] },
+  pink: { name: 'hot pink', words: ['Hot Pink', 'Pink Neon'] },
 };
 
 export const RIFLE_LOOKS = {
@@ -50,11 +53,12 @@ export const RIFLE_LOOKS = {
     mahjong: { name: 'a mahjong tile', words: ['Mahjong', 'Thirteen'] },
     sticker: { name: 'a lucky sticker', words: ['Happy', 'Sticker'] },
     hazard: { name: 'hazard tape', words: ['Hazard', 'Caution'] },
+    bell: { name: 'a brass temple bell', words: ['Bell', 'Temple Bell'] }, // 2026-12-07, for every gun
   },
   // How often each tier has an engraving or a charm, and which charms each shelf stocks.
   odds: {
-    standard: { engraving: 0.15, charm: 0.55, charms: ['talisman', 'sticker', 'hazard', 'coin', 'mahjong', 'tassel'] },
-    verified: { engraving: 0.6, charm: 0.5, charms: ['tassel', 'coin', 'mala', 'mahjong', 'talisman'] },
+    standard: { engraving: 0.15, charm: 0.55, charms: ['talisman', 'sticker', 'hazard', 'coin', 'mahjong', 'tassel', 'bell'] },
+    verified: { engraving: 0.6, charm: 0.5, charms: ['tassel', 'coin', 'mala', 'mahjong', 'talisman', 'bell'] },
   },
 };
 
@@ -104,15 +108,69 @@ export const SIDEARM_LOOKS = {
     cube: { name: 'a neon keychain', glows: true, words: ['Keychain', 'Pixel'] },
     shard: { name: 'a data shard', glows: true, words: ['Shard', 'Data'] },
     cat: { name: 'a hologram lucky cat', words: ['Lucky Cat', 'Waving'] },
+    bell: { name: 'a brass temple bell', words: ['Bell', 'Temple Bell'] }, // 2026-12-07, for every gun
   },
   odds: {
-    standard: { mod: 0.45, charm: 0.5, mods: ['laser', 'vents', 'ledmag', 'circuit', 'holo'], charms: ['sticker', 'cube', 'coin', 'talisman', 'shard', 'mahjong'] },
-    verified: { mod: 0.75, charm: 0.5, mods: ['laser', 'holo', 'vents', 'ledmag', 'scales', 'clouds', 'circuit'], charms: ['tassel', 'coin', 'cat', 'shard', 'mahjong', 'talisman'] },
+    standard: { mod: 0.45, charm: 0.5, mods: ['laser', 'vents', 'ledmag', 'circuit', 'holo'], charms: ['sticker', 'cube', 'coin', 'talisman', 'shard', 'mahjong', 'bell'] },
+    verified: { mod: 0.75, charm: 0.5, mods: ['laser', 'holo', 'vents', 'ledmag', 'scales', 'clouds', 'circuit'], charms: ['tassel', 'coin', 'cat', 'shard', 'mahjong', 'talisman', 'bell'] },
+  },
+};
+
+// Folding bow looks (2026-12-07; owner: "All of them remember give them procedurally generated names. Add more procedural generation
+// variety"; the five frames of docs/mockups/2026-12-06-cyber-bow/). A bow's look is { frame, finish, mod, charm, glow }. Every frame
+// `glows`: its string is lit by the draw (WORLD.md, the folding bow), so every bow rolls a glow colour, the colour its string, dampers
+// and light channels take; a street finish lights it only dimly (ui/art.js bowBuild). Any finish fits any frame: a finish is colours
+// for the riser (the shell on the coil bow), the limbs and the cams. Names as the guns: "Vermilion Kingfisher", "Acid Grasshopper".
+export const BOW_LOOKS = {
+  frames: {
+    jackknife: { name: 'folding compound', glows: true, nouns: ['Jackknife', 'Switchblade', 'Moth', 'Hinge', 'Night Ferry'] },
+    kingfisher: { name: 'takedown recurve', glows: true, nouns: ['Kingfisher', 'Egret', 'Swift', 'Reed', 'Willow'] },
+    cricket: { name: 'pocket compound', glows: true, nouns: ['Grasshopper', 'Firefly', 'Locust', 'Matchbox', 'Pocket Bell'] },
+    railwire: { name: 'coil bow', tier: 'verified', glows: true, nouns: ['Railwire', 'Live Wire', 'Tram Line', 'Current', 'Pylon'] },
+    oldmoon: { name: 'horn bow', glows: true, nouns: ['Old Moon', 'Crescent', 'Moon Gate', 'Mid-Autumn', 'Lantern Moon'] },
+  },
+  finishes: {
+    alloy: { name: 'bare aluminium', tier: 'standard', words: ['Scrapyard', 'Bare', 'Workshop'] },
+    polymer: { name: 'black polymer', tier: 'standard', words: ['Service', 'Black', 'Issue'] },
+    hazard: { name: 'hazard yellow', tier: 'standard', words: ['Hazard', 'Dockside', 'Caution'] },
+    bamboo: { name: 'bamboo laminate', tier: 'standard', words: ['Bamboo', "Hermit's", 'Green'] },
+    birch: { name: 'birch bark and horn', tier: 'standard', words: ['Old', 'Bark', 'Village'] },
+    candy: { name: 'candy-pink paint', tier: 'standard', words: ['Candy', 'Night Market', 'Neon'] },
+    anodised: { name: 'anodised black', tier: 'verified', words: ['Midnight', 'Black', 'Shadow'] },
+    cinnabar: { name: 'cinnabar lacquer', tier: 'verified', words: ['Vermilion', 'Cinnabar', 'Red'] },
+    jade: { name: 'jade and bronze', tier: 'verified', words: ['Jade', 'Emerald', 'Bureau'] },
+    blackgold: { name: 'black lacquer and gold', tier: 'verified', words: ['Golden', 'Triad', 'Gilded'] },
+    ceramic: { name: 'clinic white', tier: 'verified', words: ['Porcelain', 'Clinic', 'White'] },
+    holo: { name: 'holographic chrome', tier: 'verified', words: ['Prism', 'Holo', 'Mirage'] },
+  },
+  mods: {
+    sight: { name: 'a pin sight', glows: true, words: ['Pin', 'Sighted'] },
+    stabiliser: { name: 'a stabiliser', words: ['Steady', 'Long Arm'] },
+    quiver: { name: 'a bow quiver', words: ['Quiver', 'Loaded'] },
+    rangefinder: { name: 'a rangefinder', words: ['Range', 'Red Dot'] },
+    clouds: { name: 'gold clouds', words: ['Cloud', 'Auspicious'] },
+    scales: { name: 'dragon scales', words: ['Dragon', 'Scaled'] },
+    circuit: { name: 'a neon circuit', glows: true, words: ['Wired', 'Neon'] },
+  },
+  charms: {
+    tassel: { name: 'a red silk tassel', words: ['Silk', 'Red Thread'] },
+    talisman: { name: 'a paper talisman', words: ['Spirit', 'Paper'] },
+    coin: { name: 'a lucky coin', words: ['Lucky', 'Copper'] },
+    mala: { name: 'prayer beads', words: ['Prayer', "Monk's"] },
+    mahjong: { name: 'a mahjong tile', words: ['Mahjong', 'Thirteen'] },
+    sticker: { name: 'a lucky sticker', words: ['Happy', 'Sticker'] },
+    cube: { name: 'a neon keychain', glows: true, words: ['Keychain', 'Pixel'] },
+    cat: { name: 'a hologram lucky cat', words: ['Lucky Cat', 'Waving'] },
+    bell: { name: 'a brass temple bell', words: ['Bell', 'Temple Bell'] },
+  },
+  odds: {
+    standard: { mod: 0.4, charm: 0.5, mods: ['sight', 'stabiliser', 'quiver', 'rangefinder', 'circuit'], charms: ['talisman', 'sticker', 'coin', 'mahjong', 'cube', 'bell'] },
+    verified: { mod: 0.7, charm: 0.5, mods: ['sight', 'stabiliser', 'quiver', 'rangefinder', 'clouds', 'scales', 'circuit'], charms: ['tassel', 'coin', 'mala', 'mahjong', 'cat', 'bell'] },
   },
 };
 
 // Guns on the armoury's shelf each week, by type and tier.
-export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { standard: 1, verified: 1 } };
+export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 } };
 
 // Item frames (2026-11-06; first the tools, then the rest of the armoury). The drone "quad A ... the others can be rarer instances"; the
 // decks "all are fine and can be varied"): the drone and the cyberdeck come in more than one build.

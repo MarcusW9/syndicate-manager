@@ -9,7 +9,7 @@ export const BELOW_THE_WATERLINE = {
   pay: 6900,
   days: 1,
   crewSize: 4,
-  opposition: 'corporate',
+  opposition: ['corporate', 'drones'], // an offer meets corporate security or a drone force (2026-12-06, drone variety)
   keyStats: ['agility', 'medical', 'tech'],
   brief: 'Forewoman Tse puts a sealed-shaft notice on the table. Veridian-Apex says her cooperative stopped the air. "Their sensor signed off on a dead fan. The logger downstairs saw both. Get me its record before they take it away."',
   beats: [

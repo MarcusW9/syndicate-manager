@@ -3,6 +3,7 @@
 
 import { hottest, HEAT_MAX } from '../core/heat.js';
 import { navGlyph } from './icons.js';
+import { whenScenesLoad } from './districtArt.js';
 import { hallIn } from '../core/halls.js';
 import { openRaids } from '../core/raids.js';
 import { billDue } from '../core/week.js';
@@ -38,6 +39,8 @@ import { root, setRoot, state, setGame, backLabel, V } from './view.js';
 export function mountApp(el, initialState) {
   setRoot(el);
   setGame(initialState);
+  // A district picture that wasn't baked loads its drawing later (ui/districtArt.js): draw the page again when it lands.
+  whenScenesLoad(() => render());
   root.addEventListener('click', onClick);
   // A sideways swipe on a report's pages turns to the other one (2026-11-29; the tabs do the same). Vertical scrolling is left alone.
   let swipe = null;

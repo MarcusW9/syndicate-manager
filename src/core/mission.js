@@ -23,7 +23,7 @@ import { jobGrudge, addGrudge, grudgeOf, GANGS } from './gangs.js';
 import { finishRaid, followHome } from './raids.js';
 import { leadersFor } from './lead.js';
 import { LEAD } from '../data/leadership.js';
-import { templateById, twistById, jobView, namedBonus, baseDays } from './jobs.js';
+import { templateById, twistById, jobView, namedBonus, baseDays, finishSiltLead } from './jobs.js';
 import { legendResult } from './legend.js';
 import { rivalForJob, noteRivalEncounter } from './rivals.js';
 import { NAMED_OFFER, NAMED_TEXT } from '../data/fame.js';
@@ -60,7 +60,7 @@ import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
 import { describeFightPending, fightChoices, fightSnapshot, startFight } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
-import { noteOverwatchJob } from './specialisations.js';
+import { noteOverwatchJob, noteBowJob } from './specialisations.js';
 import { checkLevelUps } from './levelup.js';
 import { noteJobMarks } from './marks.js';
 import { planIncidents, weaveIncidents, incidentById, incidentIn, incidentDifficulty, handlerFor, bestSave, standbySave, decisionChoices, ALERT_MAX, SERIOUS_CHANCE, SERIOUS_PER_ALERT, PATCH_MIN_MEDICAL, ZONES } from './incidents.js';
@@ -1315,6 +1315,8 @@ function finish(state) {
   // a skill ready (core/levelup.js; replaced Joss's offers, 2026-11-20).
   const sniper = am.overwatch && survivors.find((o) => o.id === am.overwatch.id);
   if (sniper) noteOverwatchJob(sniper, am.overwatch.kit);
+  // A job on the inside team carrying a folding bow counts towards the Stringer and the bow's own pieces (2026-12-07).
+  for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
   const levelled = checkLevelUps(state) ?? [];
 
   // Clinic Hands (earned): once a job, gets a lightly hurt crewmate back a day sooner.
@@ -1375,6 +1377,7 @@ function finish(state) {
   const client = clientById(am.clientId);
   am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), client: client?.name ?? null, trustChange };
   am.done = true;
+  finishSiltLead(state, tpl.id, outcome);
 
   const subject = deaths.length ? `${deaths.map((d) => d.handle).join(', ')} died on the ${tpl.name}`
     : am.aborted ? `${am.variant?.title ?? tpl.name} aborted` : `${am.variant?.title ?? tpl.name} completed`;

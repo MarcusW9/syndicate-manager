@@ -22,7 +22,7 @@ export const CLIENTS = [
     district: 'oldTown',
     affiliation: 'the Brass Anchor Society',
     desc: 'Runs three herbal tea shops in Old Town and a quiet fencing business behind them. A senior elder of the Brass Anchor Society. Pays in cash, remembers everything.',
-    jobs: ['clinic', 'herbal_run', 'courier', 'protection', 'kidnap', 'favourite', 'second_hand_heart', 'last_sitting', 'a_steady_hand', 'cold_chain', 'queue_duty', 'shutter_watch', 'paper_collection', 'clean_sheets', 'dry_shelf', 'the_test_rota', 'leave_one_light', 'before_the_fault'],
+    jobs: ['clinic', 'herbal_run', 'courier', 'protection', 'kidnap', 'favourite', 'second_hand_heart', 'last_sitting', 'a_steady_hand', 'cold_chain', 'queue_duty', 'shutter_watch', 'paper_collection', 'clean_sheets', 'dry_shelf', 'the_test_rota', 'leave_one_light', 'before_the_fault', 'vacant_possession', 'under_objection', 'land_under_water'],
   },
   {
     id: 'szeto',
@@ -31,7 +31,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: null,
     desc: 'Property developer in Glass Heights. Wants his rivals\' secrets and doesn\'t ask how you get them. Old tenements near his sites have a habit of catching fire.',
-    jobs: ['eviction', 'data_pull', 'penthouse', 'casino', 'borrowed_glory', 'access_window', 'relay_cover', 'half_a_repair'],
+    jobs: ['eviction', 'data_pull', 'penthouse', 'casino', 'borrowed_glory', 'access_window', 'relay_cover', 'half_a_repair', 'recall_notice'],
   },
   {
     id: 'ferryman',
@@ -39,7 +39,7 @@ export const CLIENTS = [
     district: 'docks',
     affiliation: null,
     desc: 'Leung Ka-wai runs boats in and out of the Docks at night. Nobody has seen him on dry land in years.',
-    jobs: ['container409', 'cable', 'warehouse', 'protection', 'courier', 'wrong_horse', 'low_water', 'landing_hands', 'mooring_watch', 'dead_air', 'not_for_sale', 'impounded'],
+    jobs: ['container409', 'cable', 'warehouse', 'protection', 'courier', 'wrong_horse', 'low_water', 'landing_hands', 'mooring_watch', 'dead_air', 'not_for_sale', 'impounded', 'unclaimed_freight', 'above_the_waterline'],
   },
   {
     id: 'rao',
@@ -56,7 +56,7 @@ export const CLIENTS = [
     district: 'amberReach',
     affiliation: 'Aether-Harbour Logistics, off the books',
     desc: 'Broker for Aether-Harbour Logistics\' off-books arm, the part that officially doesn\'t exist. Pays the best and trusts nobody.',
-    jobs: ['data_scrub', 'data_pull', 'penthouse', 'warehouse', 'last_ticket', 'exit_interview', 'quiet_hours', 'clear_the_ramp', 'eyes_on_the_seal', 'count_against_paper', 'as_shipped'],
+    jobs: ['data_scrub', 'data_pull', 'penthouse', 'warehouse', 'last_ticket', 'exit_interview', 'quiet_hours', 'clear_the_ramp', 'eyes_on_the_seal', 'count_against_paper', 'as_shipped', 'before_the_survey'],
   },
   // Promoted from the street cast (owner, 2026-11-07): smaller clients with modest work of their own,
   // and the clients who ask the Night Market's and Glass Heights' opening favours (data/halls.js).

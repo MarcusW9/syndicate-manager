@@ -41,6 +41,10 @@ export const SPECIAL_MOVES = {
   ricochet: { title: 'stage.special.ricochet', lead: 900, slow: 2.6, gap: 300, after: 900 },
   slash: { title: 'stage.special.slash', lead: 900, slow: 1.8, gap: 180, after: 600 },
   ping: { title: 'stage.special.ping', lead: 700, wave: 650, slow: 1.3, gap: 110, after: 600 },
+  // The bow's Through and Through (2026-12-06): from the body that fell (the line's jumpFrom) to the one behind it. Its own look since
+  // 2026-12-07, the owner's pick in the Ability Lab, "Straight through" (ui/fightstage.js throughShot; was drawn as the ricochet's round).
+  // `draw` (another look's name) is still read, for a move drawn as another while it waits for its own.
+  through: { title: 'stage.special.through', lead: 600, slow: 2.2, gap: 200, after: 700 },
 };
 export const SPECIAL_FAST_CUT = 0.6; // Fast plays a special move at this share of its Watch length (on top of the pace's own rate)
 
@@ -53,5 +57,5 @@ export const SPECIAL_FAST_CUT = 0.6; // Fast plays a special move at this share 
 // tokens (many rules enemies), not as knots. The swarm-drone kind is not in the rules yet (data/fights.js ENEMIES), so
 // `planned` marks it: nothing draws a knot until that kind exists. The preview's --knots flag can still show one.
 export const ENEMY_LOOKS = {
-  swarmDrone: { bodies: [4, 6], rotor: true, planned: true },
+  swarmDrone: { bodies: [4, 6], rotor: true }, // in the rules since 2026-12-06 (data/fights.js ENEMIES.swarmDrone)
 };

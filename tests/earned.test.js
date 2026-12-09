@@ -515,3 +515,17 @@ test('Synergy takes twelve jobs, and partners never stack: one +1 cool however m
   assert.match(mods[0].note, new RegExp(`synergy with ${b.handle} and ${c.handle} and ${d.handle} \\+1`));
   assert.deepEqual(E.ownMods(a, { stat: 'cool', crew: [a] }).filter((m) => /synergy/.test(m.note)), [], 'no partner along, no bonus');
 });
+
+test('every trait on the shelf has its own picture in its kind\'s colour (owner\'s pick "Drawn", 2026-12-08)', async () => {
+  const { traitShelf } = await import('../src/ui/crew.js');
+  const { traitArt, TRAIT_ART_IDS, TRAIT_COLOURS } = await import('../src/ui/traitart.js');
+  const { TRAITS } = await import('../src/data/traits.js');
+  const { EARNED_TRAITS } = await import('../src/data/earnedTraits.js');
+  const ids = [...Object.keys(TRAITS), ...Object.keys(EARNED_TRAITS).filter((id) => id !== 'crew_anchor')];
+  assert.deepEqual([...TRAIT_ART_IDS].sort(), [...ids].sort(), 'one picture per trait, Synergy left to its row of faces');
+  for (const id of ids) assert.match(traitArt(id, 'earned'), /^<svg class="traitart"/, id);
+  assert.match(traitArt('shaky', 'setback'), new RegExp(TRAIT_COLOURS.setback), 'a setback is drawn in red');
+  assert.match(traitArt('no_such_trait', 'earned', 36, 'star'), /class="icon/, 'an unknown trait falls back to its glyph');
+  const s = game(); const [a] = s.crew; a.traits = ['hothead']; a.earned = [{ id: 'wirewise', day: 58 }];
+  assert.deepEqual(traitShelf(a, 60).map((t) => t.id), ['wirewise', 'hothead'], 'the shelf carries each trait\'s id for its picture');
+});

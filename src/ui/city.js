@@ -13,7 +13,7 @@ import { MAP_DISTRICTS, cityMapView, cityMapTokens, cityMap as drawCityMap } fro
 import { districtArt } from './districtArt.js';
 import { landmark } from './landmarks.js';
 import { calendar } from '../core/time.js';
-import { jobView, templateById } from '../core/jobs.js';
+import { districtOpen, jobView, templateById } from '../core/jobs.js';
 import { activeRumour } from '../core/rumours.js';
 import { money } from '../core/money.js';
 import { crewsOut } from '../core/away.js';
@@ -27,6 +27,7 @@ import { state, root, canGoBack, backLabel, V } from './view.js';
 
 /** Jobs on the board right now, by district. */
 const jobsIn = (key) => state.jobs.map((j) => ({ j, v: jobView(state, j) })).filter(({ v }) => v.tpl.district === key);
+const cardFor = (key) => ({ ...DISTRICT_CARDS[key], locked: !districtOpen(state, key) });
 /** Which gang's colour a district's turf stripe takes. */
 const TURF_TONE = { 'Brass Anchor': 'sodium', 'Red Lantern': 'red', 'Silver Fan': 'violet', 'Veridian-Apex': 'cyan', 'Racing Association': 'orange' };
 
@@ -64,7 +65,7 @@ function crewsOnMap(key) {
 export function mapDistricts(picked = V.cityDistrict) {
   const talk = activeRumour(state)?.district;
   return MAP_DISTRICTS.map((key) => {
-    const card = DISTRICT_CARDS[key];
+    const card = cardFor(key);
     const jobs = card.locked ? 0 : jobsIn(key).length;
     const out = crewOutIn(key);
     const faction = DISTRICTS[key]?.faction;
@@ -133,7 +134,7 @@ function renderOps() {
 function citySummary() {
   const r = activeRumour(state);
   const talkMsg = r ? state.inbox.find((m) => m.type === 'rumour' && m.id.startsWith('rumour-')) : null;
-  const open = MAP_DISTRICTS.filter((k) => !DISTRICT_CARDS[k].locked);
+  const open = MAP_DISTRICTS.filter((k) => districtOpen(state, k));
   const icon = (k) => `<svg class="tonight__icon" viewBox="0 0 48 44" aria-hidden="true">${landmark(k, { x: 24, y: 44, size: 48, light: turfHex(k) ?? '#3de8d8' })}</svg>`;
   const rows = open.map((k) => {
     const jobs = jobsIn(k);
@@ -185,7 +186,7 @@ function citySummary() {
  * who runs it, police, 3am, custom, landmarks, kinds of work). The lore shows even when nothing is going on.
  */
 function districtCard(key) {
-  const c = DISTRICT_CARDS[key];
+  const c = cardFor(key);
   const turf = DISTRICTS[key]?.turf;
   const jobs = MISSIONS.filter((m) => m.district === key && !m.heistOnly).map((m) => m.name); // a heist's prep shows only when asked
   const kinds = MISSIONS.filter((m) => m.district === key && !isOpeningJob(m.id) && !m.heistOnly).map((m) => m.name);
@@ -302,10 +303,10 @@ function renderCityMap() {
 
 /** City › Districts: a card for each district, opening its page (districtCard: what's there now, then the rest). */
 function renderDistricts() {
-  const open = MAP_DISTRICTS.filter((k) => !DISTRICT_CARDS[k].locked).sort((a, b) => (b === SAFEHOUSE_DISTRICT) - (a === SAFEHOUSE_DISTRICT));
-  const locked = MAP_DISTRICTS.filter((k) => DISTRICT_CARDS[k].locked);
+  const open = MAP_DISTRICTS.filter((k) => districtOpen(state, k)).sort((a, b) => (b === SAFEHOUSE_DISTRICT) - (a === SAFEHOUSE_DISTRICT));
+  const locked = MAP_DISTRICTS.filter((k) => !districtOpen(state, k));
   const card = (k, n) => {
-    const c = DISTRICT_CARDS[k];
+    const c = cardFor(k);
     const jobs = jobsIn(k).length;
     const heat = c.locked ? 0 : heatIn(state, k);
     const tags = c.locked ? [['dim', 'Locked']] : [hallIn(state, k) ? ['new', k === SAFEHOUSE_DISTRICT ? 'Home hall' : 'Our hall'] : null, jobs ? ['warn', `${jobs} job${jobs === 1 ? '' : 's'}`] : null, crewOutIn(k) ? ['new', `${crewOutIn(k)} out`] : null, heat ? [heat >= 3 ? 'warn' : 'dim', `Heat ${heat}`] : null].filter(Boolean);

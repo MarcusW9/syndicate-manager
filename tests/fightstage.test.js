@@ -203,8 +203,10 @@ test('a forced special move, in each of its three looks: the rules\' targets in 
   }
 });
 
-test('swarm knots are data, 4 to 6 bodies, only for a kind the owner chose (the planned swarm drone), and today\'s kinds stay one token each', () => {
-  for (const kind of Object.keys(ENEMIES)) assert.ok(!ENEMY_LOOKS[kind], `${kind} is one token per enemy (owner, 2026-11-14)`);
+test('swarm knots are data, 4 to 6 bodies, only for the kind the owner chose (the swarm drone), and every other kind stays one token each', () => {
+  // Owner, 2026-11-14: knots for one enemy only, a swarm of drones. In the rules since 2026-12-06 (drone variety).
+  for (const kind of Object.keys(ENEMIES)) if (kind !== 'swarmDrone') assert.ok(!ENEMY_LOOKS[kind], `${kind} is one token per enemy (owner, 2026-11-14)`);
+  assert.deepEqual(Object.keys(ENEMY_LOOKS), ['swarmDrone'], 'the swarm drone is the only knot');
   for (const [kind, look] of Object.entries(ENEMY_LOOKS)) {
     assert.ok(ENEMIES[kind] || look.planned, `${kind} is an enemy kind, or marked as planned`);
     assert.ok(look.bodies[0] >= 4 && look.bodies[1] <= 6 && look.bodies[0] <= look.bodies[1], `${kind}: 4 to 6 bodies`);
@@ -505,4 +507,22 @@ test('a runner in close stands beside their group, and a blow is a lunge; the Co
   const ev = { kind: 'battle', phase: 'round', round: 2, text: 'x', stage, beats: [], lines: [{ kind: 'shoot', rule: 'attack', key: 'closeHit', text: 'x', actor: { id: crew[1].id }, guard: 1, close: true }, { kind: 'shoot', rule: 'attack', key: 'counterHit', text: 'x', actor: { id: crew[1].id }, guard: 1, close: true, counter: true }] };
   const fed = feedItems([ev]).map((x) => x.cue?.battle).find(Boolean).lines;
   assert.deepEqual(fed.map((l) => [!!l.close, !!l.counter]), [[true, false], [true, true]]);
+});
+
+test('a pinned body rests "Straining at the line": a solid tether and dust, the lunge stops for a hit, a fall and reduced motion, and the line breaks when the pin is spent', () => {
+  const src = readFileSync(new URL('../src/ui/fightstage.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8');
+  const look = src.match(/pinned: \(\) => \{[\s\S]*?return g;\n    \},/)[0];
+  assert.match(look, /fs-pin__tether/); assert.match(look, /fs-pin__dust/); assert.doesNotMatch(look, /halo/, 'the halo was replaced (owner, 2026-12-07)');
+  // The lunge runs along the tether: (2.5, 6) - (-4.6, 11) points the same way as the lunge, and the tether's stretch matches its length.
+  const lunge = css.match(/@keyframes fs-pin-strain \{[^}]*\}[^}]*translate: ([\d.]+)px (-[\d.]+)px/); assert.ok(lunge, 'the strain keyframes');
+  const [lx, ly] = [Number(lunge[1]), Number(lunge[2])]; const [tx, ty] = [2.5 + 4.6, 6 - 11];
+  assert.ok(Math.abs(lx / Math.hypot(lx, ly) - tx / Math.hypot(tx, ty)) < 0.01, 'the lunge is along the tether');
+  const scale = Number(css.match(/@keyframes fs-pin-taut[\s\S]*?scale: ([\d.]+);[^}]*stroke: #dff4ff/)[1]);
+  assert.ok(Math.abs(scale - (1 + Math.hypot(lx, ly) / Math.hypot(tx, ty))) < 0.01, 'the tether stretches by the lunge');
+  assert.match(css, /\.sp-token\.fs-foe:not\(\.is-down\):not\(\.is-struck\):has\(> \.fs-st--pinned\)/, 'no lunge on a body that is down or being hit');
+  const reduced = css.match(/@media \(prefers-reduced-motion: reduce\) \{[^\n]*fs-pin__snap[^\n]*/)?.[0] ?? '';
+  assert.match(reduced, /fs-st--pinned\) > :is\(\.sp-face, \.fs-foe__tint, \.fs-foe__ring, \.fs-foe__bg\) \{ animation: none; \}/, 'reduced motion keeps the body still');
+  assert.match(src, /if \(st === 'pinned' && !g\.classList\.contains\('is-down'\)\) pinSpent\(id\); has\.remove\(\);/, 'the line breaks when a snapshot drops the pin');
+  assert.match(src, /function pinSpent\(id\) \{[\s\S]*?deps\.reduced\(\)\) return;/, 'and not with reduced motion');
 });
