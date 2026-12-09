@@ -3,7 +3,7 @@
 // drafts/prototypes/district-pictures.html; with an out dir, also captures each one there.
 // Run: node scripts/district-art.mjs [out dir]
 import { writeFileSync } from 'node:fs';
-import { districtArt } from '../src/ui/districtArt.js';
+import { sceneSvg as districtArt } from '../src/ui/districtScenes.js';
 
 const ORDER = [['docks', 'The Docks', 'Red Lantern'], ['oldTown', 'Old Town', 'Brass Anchor'], ['nightMarket', 'The Night Market', 'Silver Fan'], ['heights', 'Glass Heights', 'Veridian-Apex'], ['basin', 'The Basin', 'Racing Association']];
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

@@ -5,7 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cityMap, cityMapSvg, cityMapLabels, cityMapLegend, cityMapView, labelSub, FULL_VIEW, MAP_DISTRICTS } from '../src/ui/citymap.js';
-import { districtArt, docksScene, bakedArt } from '../src/ui/districtArt.js';
+import { readFileSync } from 'node:fs';
+import { districtArt, bakedArt, loadScenes, ART_KEYS } from '../src/ui/districtArt.js';
+import { docksScene, SCENES } from '../src/ui/districtScenes.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const district = (key, over = {}) => ({ key, name: key, label: `${key} label`, locked: false, selected: false, turf: '#ff3d5f', jobs: 0, home: false, heat: 0, talk: false, crews: [], ...over });
@@ -96,17 +98,26 @@ test('without faces to draw, the map draws no tokens', () => {
   assert.doesNotMatch(svg, /cm-token__ring/);
 });
 
-test('a baked district picture is shown as an image, with the scene\'s description; without one, the SVG', () => {
+test('a baked district picture is shown as an image, with the scene\'s description; without one, the SVG once it loads', async () => {
   const urls = { './art/baked/docks-860.webp': 'a/d860.webp', './art/baked/docks-1600.webp': 'a/d1600.webp' };
   const img = bakedArt('docks', urls, { './art/baked/docks.json': { alt: 'The Docks at night' } });
   assert.match(img, /^<img class="scene" src="a\/d860\.webp" srcset="a\/d860\.webp 860w, a\/d1600\.webp 1600w"/);
   assert.match(img, /width="1600" height="800" alt="The Docks at night"/); // 2:1 reserved before it loads, described for screen readers
   assert.equal(bakedArt('docks', { './art/baked/docks-860.webp': 'a.webp' }, {}), null, 'both widths or none');
   assert.equal(bakedArt('docks'), null, 'outside Vite nothing is baked');
+  await loadScenes();
   assert.match(districtArt('docks'), /^<svg /, 'so the SVG is drawn');
 });
 
-test('every open district has a picture, the same every time; locked ones have none', () => {
+test('the built game leaves the SVG scenes out of its download: districtArt loads them only when asked (2026-12-09)', () => {
+  const src = readFileSync(new URL('../src/ui/districtArt.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /^\s*(import|export)\b[^;]*from\s+['"]\.\/(districtScenes|\w+Art)\.js['"]/m, 'no static import of a scene');
+  assert.match(src, /import\('\.\/districtScenes\.js'\)/, 'loaded on demand');
+  assert.deepEqual([...ART_KEYS].sort(), Object.keys(SCENES).sort(), 'the same districts in both');
+});
+
+test('every open district has a picture, the same every time; locked ones have none', async () => {
+  await loadScenes();
   assert.equal(districtArt('docks'), docksScene());
   assert.match(docksScene(), /AHX 409/);
   for (const k of ['docks', 'oldTown', 'nightMarket', 'heights', 'basin']) {
