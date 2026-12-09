@@ -61,7 +61,7 @@ test('the compound lists only the hall\'s own parts as buildings, with who sleep
   s = buildRoom(s, 'oldTown', 'workboard', 'room', 2);
   assert.deepEqual(buildingsOf(s, 'oldTown')[0].rooms, ['Work board'], 'a room built in a slot');
   assert.ok(compoundOverlay(s, 'oldTown', {}).includes('data-action="hall-building"'));
-  assert.doesNotMatch(planSvg(s, 'oldTown', false, { compound: true }), /sp-cot/, 'beds are not drawn on the compound');
+  assert.doesNotMatch(planSvg(s, 'oldTown', { compound: true, art: false }), /sp-cot/, 'beds are not drawn on the compound');
 });
 
 import { boot } from './nav-harness.js';

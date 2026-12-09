@@ -15,7 +15,8 @@ import { postSlots, canPlacePost, buildableCells, builtCells, heldParts, nextPar
 import { hallIn, sleepersOf } from '../core/halls.js';
 import { sitePlanSvg } from './siteplan.js';
 import { defencesIn, defenceCut, raidOn, raidWho } from '../core/raids.js';
-import { hasHallArt, hallArtSvg, waysOverlay, insideBox, SPRITE_SHEET } from './hallart.js';
+import { waysOverlay, insideBox } from './hallart.js';
+import { compoundArtSvg, hasCompoundArt } from './compoundArt.js';
 import { pickSite, siteHeight } from '../data/sites.js';
 import { money } from '../core/money.js';
 
@@ -96,11 +97,13 @@ const x1Narrow = (p) => p.grid[2] - p.grid[0] < 2;
 /**
  * The plan under the grid. `inside`: a building's part id, its inside, cropped to it. `compound`: the
  * compound from above (the buildings' roofs, what stands outside), with nothing inside drawn. With
- * neither, the whole plan with everything on it (the old Build screen). The art picture when the
- * setting is on (Old Town), else the plain plan without its route.
+ * neither, the whole plan with everything on it (the old Build screen). The compound is its picture
+ * (ui/compoundArt.js) once that has loaded; else, and inside, the plain plan without its route.
  */
-export function planSvg(state, district, art = false, { inside = null, compound = false } = {}) {
-  if (art && hasHallArt(district)) return hallArtSvg(state, district, { inside });
+export function planSvg(state, district, { inside = null, compound = false, art = true } = {}) {
+  // The compound from above as a picture (2026-12-09, ui/compoundArt.js); the plain plan until it has loaded, or with art: false.
+  const pic = compound && !inside && art ? compoundArtSvg(state, district) : null;
+  if (pic) return pic;
   const site = hallMap(district);
   const hall = hallIn(state, district);
   let svg;
@@ -299,14 +302,12 @@ export function renderHallBuild(ui, state, view) {
   if (!hall) return '';
   const used = floorUsed(hall);
   const floor = floorOf(hall);
-  const art = !!ui.art && hasHallArt(view.district);
   return `
     <section class="hallbuild">
-      ${art ? SPRITE_SHEET : ''}
       <div class="bhead"><button class="linkbtn" data-action="back">‹ ${esc(ui.backLabel ?? 'The hall')}</button><span class="bhead__level">${view.scope === 'compound' ? 'the compound' : `level ${hall.level}`}</span></div>
       <h1 class="btitle">Build · the ${esc(cityName(view.district).replace(/^The /, ''))} hall</h1>
       <div class="bbar" role="status"><span>Floor <b>${used}/${floor}</b></span><span class="bbar__seg" aria-hidden="true">${Array.from({ length: floor }, (_, k) => `<i class="${k < used ? 'is-on' : ''}"></i>`).join('')}</span><span>${money(state.cash)}</span></div>
-      <div class="bplan">${planSvg(state, view.district, art, { compound: view.scope === 'compound' })}${buildGrid(state, view, esc, art)}</div>
+      <div class="bplan">${planSvg(state, view.district, { compound: view.scope === 'compound' })}${buildGrid(state, view, esc, view.scope === 'compound' && hasCompoundArt(view.district))}</div>
       ${planKey(state, view.district, { building: true, compound: view.scope === 'compound' })}
       ${buildSheet(state, view, ui)}
       ${buildPalette(state, view, ui)}

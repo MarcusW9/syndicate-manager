@@ -6,7 +6,8 @@
 //   node scripts/bake-art.mjs            writes src/ui/art/baked/<key>-860.webp, <key>-1600.webp and <key>.json (the alt text)
 //
 // It bakes the hall's rooms too (ui/roomScenes.js, 2026-12-09): one image a kind of room, room-<key>.webp at 720 wide
-// (a slot is at most about 360 CSS pixels wide, so that is sharp on a phone's 2x screen), and room-<key>.json.
+// (a slot is at most about 360 CSS pixels wide, so that is sharp on a phone's 2x screen), and room-<key>.json; and each
+// hall's compound from above (ui/compoundScenes.js), compound-<district>.webp at 1080 wide.
 //
 // The output is not committed (.gitignore): CI and the deploy run this before `vite build`, so the images always match
 // the code. Without it (a plain `npm run build`, `npm run dev`, the tests) the game draws the SVG as before
@@ -19,12 +20,14 @@ import { tmpdir } from 'node:os';
 import { sceneSvg as districtArt } from '../src/ui/districtScenes.js';
 import { MAP_DISTRICTS } from '../src/ui/citymap.js';
 import { ROOM_KEYS, roomScene, roomAlt } from '../src/ui/roomScenes.js';
+import { COMPOUND_KEYS, compoundScene, compoundAlt } from '../src/ui/compoundScenes.js';
 
 const repo = resolve(new URL('..', import.meta.url).pathname);
 const out = join(repo, 'src', 'ui', 'art', 'baked');
 const WIDTHS = [860, 1600];
 const QUALITY = 0.86;
 const ROOM_WIDTH = 720;
+const COMPOUND_WIDTH = 1080; // the plan is at most about 540 CSS pixels wide on the hall page
 
 mkdirSync(out, { recursive: true });
 const font = (w) => join(repo, 'node_modules', '@fontsource', 'rajdhani', 'files', `rajdhani-latin-${w}-normal.woff2`);
@@ -61,6 +64,12 @@ try {
     writeFileSync(join(out, `${key}.json`), JSON.stringify({ alt }));
     baked++;
     console.log(`${key}: ${kb.join(', ')}`);
+  }
+  for (const key of COMPOUND_KEYS) {
+    const kb = await bake(compoundScene(key), COMPOUND_WIDTH, `compound-${key}.webp`);
+    writeFileSync(join(out, `compound-${key}.json`), JSON.stringify({ alt: compoundAlt(key) }));
+    baked++;
+    console.log(`compound ${key}: ${kb} KB`);
   }
   for (const key of ROOM_KEYS) {
     const kb = await bake(roomScene(key), ROOM_WIDTH, `room-${key}.webp`);

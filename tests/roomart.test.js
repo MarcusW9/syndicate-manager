@@ -57,3 +57,48 @@ test('the building board puts a picture on every slot when given art, under the 
   assert.ok(seen.includes('dorm-a-4'), 'the first dorm, four beds');
   assert.match(drawn, /<span class="hi-slot__art" aria-hidden="true"><i data-k="dorm-a-4"><\/i><\/span><span class="hi-chip"><b>Dorm<\/b>/, 'the picture is decoration; the chip says it');
 });
+
+// The compound from above (2026-12-09): ui/compoundScenes.js draws each hall's, ui/compoundArt.js lays it under the plan.
+import { COMPOUND_KEYS, compoundScene, lookOf, compoundAlt } from '../src/ui/compoundScenes.js';
+import { compoundArtSvg, compoundPicture, loadCompounds } from '../src/ui/compoundArt.js';
+import { planSvg } from '../src/ui/hallbuild.js';
+import { HALLS } from '../src/data/sites.js';
+
+test('every hall has a compound picture on its own plan, mirrored where its plan is, with its strips and colours', () => {
+  assert.deepEqual([...COMPOUND_KEYS].sort(), ['basin', 'docks', 'heights', 'nightMarket', 'oldTown']);
+  for (const d of COMPOUND_KEYS) {
+    const svg = compoundScene(d);
+    assert.match(svg, /^<svg viewBox="0 0 1440 1320" /, d);
+    assert.doesNotMatch(svg, /NaN|undefined/, d);
+    assert.ok(compoundAlt(d).startsWith('From above,'), d);
+    assert.equal(svg.includes('scale(-1 1)'), lookOf(HALLS[d]).mirror, `${d} mirrored as its plan`);
+  }
+  assert.equal(lookOf(HALLS.docks).top, 'pier');
+  assert.equal(lookOf(HALLS.oldTown).bottom, 'road');
+  assert.equal(lookOf(HALLS.heights).bottom, 'yard');
+  assert.equal(lookOf(HALLS.nightMarket).sign, '#ff5fae');
+  assert.equal(compoundScene('silt'), '');
+});
+
+test('the compound plan is the picture under what isn\'t ours yet, the defences and the labels; the plain plan until it loads', async () => {
+  const s = createNewGame({ seed: 7 });
+  assert.equal(compoundArtSvg(s, 'oldTown', () => null), null, 'no picture yet: the caller draws the plain plan');
+  const pic = '<image class="cp-pic"/>';
+  const lvl1 = compoundArtSvg(s, 'oldTown', () => pic);
+  assert.match(lvl1, /^<svg class="siteplan siteplan--art" viewBox="0 0 360 330"/);
+  assert.ok(lvl1.includes(pic));
+  assert.equal((lvl1.match(/class="cp-locked"/g) ?? []).length, 3, 'level 1: the flat, the yard and the back kitchen are not ours');
+  assert.match(lvl1, /class="sp-label[^"]*"[^>]*>BACK ALLEY</);
+  const up = structuredClone(s); hallIn(up, 'oldTown').level = 3;
+  hallIn(up, 'oldTown').build = [{ piece: 'barricade', x: 4, y: 8, rot: 0 }];
+  const lvl3 = compoundArtSvg(up, 'oldTown', () => pic);
+  assert.equal((lvl3.match(/class="cp-locked"/g) ?? []).length, 1, 'level 3: only the back kitchen');
+  assert.match(lvl3, /<g class="cp-built"><rect class="sp-cover"/, 'the barricade is drawn');
+  // a mirrored hall shades the mirrored side: the Docks' flat is on the left
+  const docks = compoundArtSvg(s, 'docks', () => pic);
+  assert.match(docks, /class="cp-locked" x="26" y="92"/);
+  assert.equal(compoundPicture('oldTown', { './art/baked/compound-oldTown.webp': 'a/o.webp' }, {}).includes('href="a/o.webp"'), true);
+  await loadCompounds();
+  assert.match(planSvg(s, 'oldTown', { compound: true }), /siteplan--art/, 'loaded: the picture');
+  assert.doesNotMatch(planSvg(s, 'oldTown', { compound: true, art: false }), /siteplan--art/, 'art: false keeps the plain plan');
+});

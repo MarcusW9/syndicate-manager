@@ -7,17 +7,16 @@ import { rankOf } from '../core/tong.js';
 import { pyramidOn, ourPlace, ordinal } from '../core/pyramid.js';
 import { TONG_RANKS, TONG_EXPLAINER } from '../data/tong.js';
 import { hallBuildLine, buildingsOf, planSvg, buildGrid, compoundOverlay, raidWaysFor, planKey, buildSheet, buildPalette, defenceLine } from './hallbuild.js';
-import { hasHallArt, SPRITE_SHEET } from './hallart.js';
 import { hallMap, partAt, floorUsed, floorOf, canAddBeds } from '../core/hallbuild.js';
 import { buildingBoard, buildingPanel } from './hallinside.js';
 import { roomArt } from './roomArt.js';
+import { hasCompoundArt } from './compoundArt.js';
 import { ROOMS } from '../data/hallBuild.js';
 import { siteHeight } from '../data/sites.js';
 import { PIECES } from '../data/hallBuild.js';
 import { availability } from '../core/crew.js';
 import { money } from '../core/money.js';
 import { renderArmoury } from './gear.js';
-import { getPref } from '../save/save.js';
 import { hallMark, raidWhen, hallRaid } from './raidcards.js';
 import { districtArt } from './districtArt.js';
 import { DISTRICT_CARDS } from '../data/city.js';
@@ -32,8 +31,6 @@ import { NAMES } from '../config/names.js';
 // --- the hall page's wide layout and art (2026-11-09) ---
 /** Is the screen wide enough for the hall page's two columns, with the build tools in the right one? */
 export const wideHall = () => typeof matchMedia === 'function' && !!matchMedia('(min-width: 1100px)').matches;
-/** Is the hall art layer on (Settings › Hall art)? A viewing preference, not part of a save. */
-export const hallArtOn = () => getPref('hallart');
 /** A build view scoped to the compound (defences, outside) or to one building (its rooms): `scope` 'compound' or a part id. */
 export const newBuildView = (district, scope = 'compound') => ({ district, cell: null, piece: null, rot: 0, picked: null, tab: scope === 'compound' ? 'post' : 'room', scope });
 
@@ -122,8 +119,8 @@ export function renderHallPage(d) {
   const movers = state.crew.filter((o) => (o.hall ?? HOME_HALL) !== d && canMove(state, o.id, d).ok);
   const free = freeBeds(state, d);
   const wide = wideHall();
-  const art = hallArtOn() && hasHallArt(d);
   const ui = { esc, money, cityName };
+  const art = hasCompoundArt(d); // the compound's picture shades what isn't ours yet itself
   const site = hallMap(d);
   const buildings = buildingsOf(state, d);
   // The compound (default) or the inside of one of its buildings (2026-11-09).
@@ -137,7 +134,7 @@ export function renderHallPage(d) {
   const view = bld ? null : wide && mine && V.buildView.on ? V.buildView : null;
   const pick = bld && V.roomPick?.district === d && V.roomPick.part === bld.id ? (V.roomPick.slot === 'floor' ? 'floor' : V.roomPick.slot == null ? null : { slot: V.roomPick.slot }) : null;
   const vb = `0 0 360 ${siteHeight(site)}`;
-  const planBox = bld ? buildingBoard(state, d, bld.id, pick, { art: roomArt }) : `<div class="bplan hallpage__plan">${planSvg(state, d, art, { compound: true })}${view
+  const planBox = bld ? buildingBoard(state, d, bld.id, pick, { art: roomArt }) : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
@@ -239,7 +236,6 @@ export function renderHallPage(d) {
         <p class="small bdef">${defenceLine(state, d)}</p><h2>Outside</h2><ul class="secs">${outside}</ul>`}`;
   // Build: the plan and its tools as before (inside a building, or building defences in place, too).
   const buildTab = `<section class="jx-panel hallpage hx-build hx-fill ${wide ? 'is-wide' : ''} ${bld ? 'is-inside' : ''} ${view && !bld ? 'is-building' : ''}">
-      ${art ? SPRITE_SHEET : ''}
       ${bld ? `<div class="hx-build__head">${buildHead}</div>` : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">floor ${floorUsed(h)}/${floorOf(h)}</span></div>`}
       <div class="hallpage__cols is-build"><div class="hallpage__map">${buildMap}</div><div class="hallpage__side">${buildSide}</div></div></section>`;
   return `<div class="jx tx hx hx-hallpage">${head}<div class="hx-main">${tab === 'build' ? buildTab : `${file}${tab === 'crew' ? crewTab : tab === 'grow' ? growTab : statusTab}`}</div></div>`;

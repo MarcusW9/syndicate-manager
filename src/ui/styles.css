@@ -5437,3 +5437,9 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .hi-opt .tx-sub { display: block; font-size: 0.8rem; line-height: 1.35; }
 .hi-act { margin: 6px 0 10px; }
 .tx-btn--ghost { border-color: #3a4150; color: #b5bdc9; }
+
+/* The compound from above as a picture (ui/compoundArt.js, 2026-12-09): what isn't ours yet in shadow, the labels over it. */
+.siteplan--art .cp-locked { fill: #05060a; fill-opacity: 0.6; }
+.siteplan--art .sp-label { fill: #b5bdc9; stroke: rgba(5, 6, 10, 0.9); stroke-width: 3px; stroke-linejoin: round; }
+.siteplan--art .sp-label--hi { fill: #e9eef2; }
+.hallpage__plan .siteplan--art ~ .bgrid .bpart__name, .bplan .siteplan--art ~ .bgrid .bpart__name { paint-order: stroke; stroke: rgba(5, 6, 10, 0.85); stroke-width: 3px; stroke-linejoin: round; }

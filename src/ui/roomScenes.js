@@ -657,3 +657,6 @@ export function roomScene(key) {
   const body = draw(id, u, K3, rect);
   return `<svg viewBox="0 0 ${ROOM_W} ${ROOM_H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ALT[key]}" preserveAspectRatio="xMidYMid slice">${defs(id, sectionPatterns(id) + tierPatterns(id))}${body}${finish(id, ROOM_W, ROOM_H)}</svg>`;
 }
+
+/** The drawing kit, for the compound from above (ui/compoundScenes.js). */
+export const KIT = { n, R, P, C, E, T, seeded, defs, finish, U };

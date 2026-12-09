@@ -5,6 +5,7 @@ import { hottest, HEAT_MAX } from '../core/heat.js';
 import { navGlyph } from './icons.js';
 import { whenScenesLoad } from './districtArt.js';
 import { whenRoomsLoad } from './roomArt.js';
+import { whenCompoundsLoad } from './compoundArt.js';
 import { hallIn } from '../core/halls.js';
 import { openRaids } from '../core/raids.js';
 import { billDue } from '../core/week.js';
@@ -25,7 +26,7 @@ import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap } from './city.js';
 import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
-import { wideHall, hallArtOn, renderHallPage, renderTong, fitHall } from './hallscreens.js';
+import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
 import { renderPlan, fitPlan, whenJossReads } from './plan.js';
@@ -43,6 +44,7 @@ export function mountApp(el, initialState) {
   // A district picture that wasn't baked loads its drawing later (ui/districtArt.js): draw the page again when it lands.
   whenScenesLoad(() => render());
   whenRoomsLoad(() => render());
+  whenCompoundsLoad(() => render());
   whenJossReads(() => render()); // a plan that was waiting on Joss's read fills in (ui/plan.js startPlan)
   root.addEventListener('click', onClick);
   // A sideways swipe on a report's pages turns to the other one (2026-11-29; the tabs do the same). Vertical scrolling is left alone.
@@ -394,7 +396,7 @@ function renderScreen() {
   if (V.screen === 'inbox') return rootBack() + (dispatchOn() ? renderDispatch() : deskOn() ? renderDesk() : renderInbox());
   // A hall's page and its build screen are on their home tab (ui/nav.js HOMES): Tong › Halls.
   if (V.screen === 'tong') {
-    if (V.buildView?.screen && hallIn(state, V.buildView.district) && !wideHall()) return renderHallBuild({ esc, money, cityName, backLabel: backLabel(), art: hallArtOn() }, state, V.buildView);
+    if (V.buildView?.screen && hallIn(state, V.buildView.district) && !wideHall()) return renderHallBuild({ esc, money, cityName, backLabel: backLabel() }, state, V.buildView);
     if (V.hallPage && hallIn(state, V.hallPage)) return renderHallPage(V.hallPage);
     return rootBack() + renderTong();
   }
