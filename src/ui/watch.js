@@ -16,7 +16,7 @@
 import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
 import { feedItems } from '../core/feed.js';
 import { moodFor } from './sitemood.js';
-import { needsPlayer } from '../core/autorun.js';
+import { needsPlayer, dayDone } from '../core/autorun.js';
 import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan } from './siteplan.js';
 import { templateById } from '../core/jobs.js';
@@ -110,20 +110,34 @@ export function stopWatch() {
  * A multi-map job's new stop: the map fades in from black under a card with the time and the place,
  * so the crew's step from one map to the next reads as a journey, not a jump (2026-11-24). Only when
  * the watch before this one was the same job's earlier stop.
+ * Before the first stop (am.maps.at still null) the watch would draw the job's own map, then cut to black
+ * when the stop lands: instead the map starts under a black card that holds, naming the stop to come, and the
+ * stop's own card takes over from it and fades in (2026-12-09). Not when the crew is done for the day.
  */
 function travelCard(el, am, before) {
-  const at = am.maps?.at;
-  if (!at || !before || before === watchKey(am) || before.split('|')[0] !== am.jobId || am.done) return;
+  if (am.done || !am.maps) return;
   const tpl = templateById(am.templateId);
   if (!mapsOf(tpl, am)) return;
-  const stop = stopOf(tpl, at, am);
-  const card = document.createElement('div');
-  card.className = 'watch__travel';
-  card.setAttribute('role', 'status');
-  card.innerHTML = `<b class="watch__travel-time">${stop.time ?? ''}</b><span class="watch__travel-place">${stop.place ?? ''}</span>`;
+  const at = am.maps.at;
+  if (!at) {
+    const step = currentStep(am);
+    if (step?.type === 'stop' && !dayDone(am)) travelCover(el, stopOf(tpl, step.id, am), true);
+    return;
+  }
+  if (!before || before === watchKey(am) || before.split('|')[0] !== am.jobId) return;
+  travelCover(el, stopOf(tpl, at, am), false);
+}
+
+/** The black card over the map: hold (stays until the next draw replaces it) or fading out. */
+function travelCover(el, stop, hold) {
   const map = el.querySelector('.watch__map');
   if (!map) return;
+  const card = document.createElement('div');
+  card.className = `watch__travel${hold ? ' watch__travel--hold' : ''}`;
+  card.setAttribute('role', 'status');
+  card.innerHTML = `<b class="watch__travel-time">${stop.time ?? ''}</b><span class="watch__travel-place">${stop.place ?? ''}</span>`;
   map.append(card);
+  if (hold) return;
   card.addEventListener('animationend', () => card.remove(), { once: true });
   setTimeout(() => card.remove(), 3000); // reduced motion or no animation: never leave it up
 }
