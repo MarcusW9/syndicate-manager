@@ -449,6 +449,12 @@ function cotTop(u, len, wid, look, blanket, sleeve, { awake = false } = {}) {
     return s;
   }
   s += R(8, 9, pw, wid - 18, '#e6ebf0', 'rx="11"') + R(8, 9, pw, wid - 18, u('foldH'), 'rx="11" opacity=".6"') + P(`M${8 + pw / 2} 14v${wid - 28}`, 'none', 'stroke="#c2ccd6" stroke-width="1.5"');
+  if (look === 'made') {
+    // made, nobody in it: the blanket pulled flat, the sheet turned down over it, a crease or two
+    s += R(50, 6, len - 56, wid - 12, blanket, 'rx="4"') + R(50, 6, len - 56, wid - 12, u('stripe'), 'rx="4" opacity=".4"') + R(50, 6, len - 56, wid - 12, u('foldH'), 'rx="4" opacity=".5"');
+    s += R(48, 6, 16, wid - 12, '#e8e2d0', 'rx="3"') + R(48, 6, 16, wid - 12, u('foldH'), 'rx="3"') + P(`M90 ${wid * 0.3}q30 6 60 -2M100 ${wid * 0.7}q30 -4 50 3`, 'none', 'stroke="#000" stroke-opacity=".22" stroke-width="2"');
+    return s;
+  }
   // the body under the blanket: shoulders, a slimmer waist, legs, feet; folds; the turned-down top edge
   const b0 = 50, b1 = len - 6;
   const body = `M${b0} ${cy - wid * 0.4}C${b0 + 30} ${cy - wid * 0.46} ${b0 + 70} ${cy - wid * 0.42} ${b0 + 110} ${cy - wid * 0.36}S${b1 - 30} ${cy - wid * 0.3} ${b1} ${cy - wid * 0.34}L${b1} ${cy + wid * 0.36}C${b1 - 30} ${cy + wid * 0.3} ${b0 + 110} ${cy + wid * 0.38} ${b0 + 70} ${cy + wid * 0.42}S${b0 + 10} ${cy + wid * 0.46} ${b0} ${cy + wid * 0.4}Z`;
@@ -486,7 +492,7 @@ function cotTop(u, len, wid, look, blanket, sleeve, { awake = false } = {}) {
   return s;
 }
 
-export function planHifi(id = 'rh1') {
+export function planHifi(id = 'rh1', opt = {}) {
   const u = U(id);
   const rng = seeded(1209);
   const W = 1080, H = 1080, O = 60, S = 960, t = 26; // the Room is S × S at (O, O); t the outer wall
@@ -523,13 +529,15 @@ export function planHifi(id = 'rh1') {
   }
   // neon through the north windows, onto the dorm floors
   s += P(`M${X(M / 2 - 70)} ${Y(t)}h140l70 320h-280z`, u('spillP'), 'style="mix-blend-mode:screen"') + P(`M${X(M + M / 2 - 70)} ${Y(t)}h140l70 320h-280z`, u('spillC'), 'style="mix-blend-mode:screen"');
-  const tags = [];
+  const tags = []; const spots = {};
   const tagAt = (x, y, i) => tags.push(i == null ? { x: (x / W) * 100, y: (y / H) * 100, free: true } : { x: (x / W) * 100, y: (y / H) * 100, i });
   const cotAt = (x, y, headLeft, look, b, sleeve, i, opts) => {
     const len = 176, wid = 92;
-    const g = `<g transform="translate(${X(x)} ${Y(y)})">${cotTop(u, len, wid, look, b, sleeve, opts)}</g>`;
+    const g = `<g transform="translate(${X(x)} ${Y(y)})">${cotTop(u, len, wid, opt.empty && look ? 'made' : look, b, sleeve, opts)}</g>`;
     s += headLeft ? g : flipX(X(x + len / 2), g);
     tagAt(X(x + len / 2), Y(y + wid + 14), i);
+    spots[`bed${i ?? 'Free'}`] = [X(headLeft ? x + 34 : x + len - 34), Y(y + wid / 2)];
+    spots[`side${i ?? 'Free'}`] = [X(x + len / 2), Y(y + wid + 26)];
   };
   const locker = (x, y, w, h, c) => R(X(x) + 6, Y(y) + 8, w, h, '#000', `opacity=".5" filter="${u('soft')}"`) + R(X(x), Y(y), w, h, c) + R(X(x), Y(y), w, h, u('foldH'), 'opacity=".6"') + R(X(x), Y(y), w, 3, '#9aa6b2', 'opacity=".6"') + P(`M${X(x + w / 2)} ${Y(y + 3)}v${h - 6}`, 'none', 'stroke="#0b0d11" stroke-width="1.5"') + R(X(x + w / 2 - 8), Y(y + h / 2 - 2), 4, 8, '#c9d2da');
   const rug = (x, y, w, h, c, edge) => R(X(x), Y(y), w, h, c) + R(X(x), Y(y), w, h, u('check'), 'opacity=".6"') + R(X(x + 6), Y(y + 6), w - 12, h - 12, 'none', `stroke="${edge}" stroke-opacity=".45" stroke-dasharray="5 4" stroke-width="1.5"`) + P(Array.from({ length: Math.floor(w / 6) }, (_, i) => `M${X(x + 3 + i * 6)} ${Y(y)}v-6M${X(x + 3 + i * 6)} ${Y(y + h)}v6`).join(''), 'none', `stroke="${edge}" stroke-opacity=".4"`);
@@ -569,9 +577,20 @@ export function planHifi(id = 'rh1') {
     s += R(X(tx + 196), Y(ty + 14), 52, 38, '#0d1116', 'rx="2"') + R(X(tx + 199), Y(ty + 17), 46, 30, '#06201e') + P(`M${X(tx + 203)} ${Y(ty + 24)}h28M${X(tx + 203)} ${Y(ty + 30)}h36M${X(tx + 203)} ${Y(ty + 36)}h20`, 'none', 'stroke="#5dff9b" stroke-width="2" opacity=".8"') + R(X(tx + 196), Y(ty + 54), 52, 22, '#1a1f26', 'rx="2"') + C(X(tx + 222), Y(ty + 34), 80, u('cyan'), 'style="mix-blend-mode:screen"');
     s += `<g transform="rotate(8 ${X(tx + 214)} ${Y(ty + 120)})">${R(X(tx + 196), Y(ty + 96), 40, 52, '#e8e2d0')}${P(`M${X(tx + 200)} ${Y(ty + 106)}h30M${X(tx + 200)} ${Y(ty + 114)}h26M${X(tx + 200)} ${Y(ty + 122)}h30M${X(tx + 200)} ${Y(ty + 130)}h18`, 'none', 'stroke="#7a766a"')}</g>`;
     s += mug(tx + 230, ty + 156 - 20) + noodles(tx + 30, ty + 150) + C(X(tx + 180), Y(ty + 156), 9, '#5a6478') + R(X(tx + 178), Y(ty + 150), 14, 3, '#e8e2d0');
-    s += [[tx + 60, ty - 30], [tx + 170, ty - 30], [tx + 60, ty + th + 30], [tx + 170, ty + th + 30], [tx + tw + 34, ty + 80]].map(([a, b]) => C(X(a) + 6, Y(b) + 8, 24, '#000', `opacity=".5" filter="${u('soft')}"`) + C(X(a), Y(b), 24, '#20262e') + C(X(a), Y(b), 16, '#2f3642') + C(X(a) - 4, Y(b) - 4, 8, '#3a4352')).join('');
+    const seats = [[tx + 60, ty - 30], [tx + 170, ty - 30], [tx + 60, ty + th + 30], [tx + 170, ty + th + 30], ...(opt.stairs ? [] : [[tx + tw + 34, ty + 80]])];
+    seats.forEach(([a, b2], k) => { spots[`seat${k}`] = [X(a), Y(b2)]; });
+    spots.board = [X(t + 46), Y(y0 + 210)];
+    s += seats.map(([a, b]) => C(X(a) + 6, Y(b) + 8, 24, '#000', `opacity=".5" filter="${u('soft')}"`) + C(X(a), Y(b), 24, '#20262e') + C(X(a), Y(b), 16, '#2f3642') + C(X(a) - 4, Y(b) - 4, 8, '#3a4352')).join('');
     s += P(`M${X(tx + 60) - 18} ${Y(ty + th + 30) - 22}h36v14h-36z`, '#3a2a22'); // a jacket over a chair back
     s += locker(M - mt / 2 - 90, y0 + 20, 80, 56, '#3a4150') + R(X(M - mt / 2 - 84), Y(y0 + 26), 18, 12, '#f2d541') + C(X(M - mt / 2 - 30), Y(y0 + 50), 6, '#ff5fae');
+    if (opt.stairs) {
+      // the stair up to the next floor: treads lit at the nosing, a rail, the way up
+      const sx0 = M - mt / 2 - 96, sy0 = y0 + 110, sw = 92, sh = 200;
+      s += R(X(sx0) + 8, Y(sy0) + 10, sw, sh, '#000', `opacity=".55" filter="${u('soft')}"`) + R(X(sx0), Y(sy0), sw, sh, '#1d2129');
+      for (let k = 0; k < 10; k++) { const yy = sy0 + k * (sh / 10); s += R(X(sx0 + 4), Y(yy + 2), sw - 8, sh / 10 - 3, ['#3a4150', '#363d4b', '#323947', '#2e3542', '#2a313d', '#262c38', '#222833', '#1e242e', '#1b2029', '#181c24'][k]) + R(X(sx0 + 4), Y(yy + 2), sw - 8, 2, '#8a96a8', `opacity="${0.5 - k * 0.04}"`); }
+      s += R(X(sx0) - 4, Y(sy0), 4, sh, '#7d8b9a') + R(X(sx0 + sw), Y(sy0), 4, sh, '#7d8b9a') + P(`M${X(sx0 + sw / 2)} ${Y(sy0 + sh - 30)}V${Y(sy0 + 40)}m-12 14l12 -14 12 14`, 'none', 'stroke="#3de8d8" stroke-width="3" stroke-opacity=".8"') + T(X(sx0 + 22), Y(sy0 + sh - 10), 'UP · 1F', 12, '#3de8d8', 'letter-spacing="1"');
+      spots.stairTop = [X(sx0 + sw / 2), Y(sy0 + 20)]; spots.stairFoot = [X(sx0 + sw / 2), Y(sy0 + sh + 24)];
+    }
     s += R(X(M - mt / 2 - 64), Y(S - t - 64), 52, 52, '#14181e') + [0, 1, 2, 3].map((k) => C(X(M - mt / 2 - 54 + (k % 2) * 30), Y(S - t - 54 + Math.floor(k / 2) * 30), 2.5, k % 2 ? '#5dff9b' : '#3de8d8')).join('') + C(X(M - mt / 2 - 38), Y(S - t - 38), 40, u('cyan'), 'style="mix-blend-mode:screen" opacity=".5"');
     s += P(`M${X(M - mt / 2 - 64)} ${Y(S - t - 40)}C${X(300)} ${Y(S - t - 30)} ${X(320)} ${Y(ty + th + 40)} ${X(tx + 222)} ${Y(ty + 76)}`, 'none', 'stroke="#0d1116" stroke-width="3.5"');
     // the shrine by the door: red, two candles, an orange, incense, its red glow on the boards
@@ -582,6 +601,37 @@ export function planHifi(id = 'rh1') {
     const jx = 380, jy = y0 + 70;
     s += C(X(jx), Y(jy), 150, u('warm'), 'style="mix-blend-mode:screen"') + C(X(jx) + 10, Y(jy) + 14, 30, '#000', `opacity=".45" filter="${u('soft')}"`) + C(X(jx), Y(jy), 30, '#c9302a') + C(X(jx), Y(jy), 30, u('foldH')) + [0.35, 0.7].map((k) => C(X(jx), Y(jy), 30 * k, 'none', 'stroke="#7a1a18" stroke-width="1.5"')).join('') + C(X(jx), Y(jy), 9, '#c9a46a') + C(X(jx), Y(jy), 24, '#ffd38a', `opacity=".45" filter="${u('glowS')}"`);
   }
+  if (opt.clinic) {
+  // ---- the Clinic, built in the free quarter: lino, two beds with rails, an IV stand, a curtain on its rail, the drug cabinet, a
+  // monitor on a cart, a sink; cold light over it
+  { const x0 = M + mt / 2, y0 = M + mt / 2, qw = S - t - x0;
+    s += `<pattern id="${id}-lino" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#33413f"/><rect width="22" height="22" fill="#2d3a38"/><rect x="22" y="22" width="22" height="22" fill="#2d3a38"/></pattern>`;
+    s += R(X(x0), Y(y0), qw, qw, `url(#${id}-lino)`) + R(X(x0), Y(y0), qw, qw, '#000', `filter="url(#${id}-grime)" opacity=".45"`);
+    const bed = (x, y, blanket) => {
+      const len = 190, wid = 96;
+      let r = R(X(x) + 8, Y(y) + 10, len, wid, '#000', `opacity=".55" filter="${u('soft')}"`) + R(X(x), Y(y), len, wid, '#8a96a8', 'rx="6"') + R(X(x + 5), Y(y + 5), len - 10, wid - 10, '#e9eef2', 'rx="5"') + R(X(x + 5), Y(y + 5), len - 10, wid - 10, u('foldH'), 'rx="5" opacity=".4"');
+      r += R(X(x + 10), Y(y + 14), 42, wid - 28, '#f6f8fa', 'rx="10"') + R(X(x + 70), Y(y + 8), len - 80, wid - 16, blanket, 'rx="4"') + R(X(x + 70), Y(y + 8), len - 80, wid - 16, u('foldH'), 'rx="4" opacity=".5"') + R(X(x + 66), Y(y + 8), 14, wid - 16, '#f6f8fa', 'rx="3"');
+      r += P(`M${X(x + 40)} ${Y(y) - 4}h${len - 70}M${X(x + 40)} ${Y(y + wid) + 4}h${len - 70}`, 'none', 'stroke="#c9d2da" stroke-width="3"') + R(X(x) - 6, Y(y + 6), 8, wid - 12, '#5a6478', 'rx="2"');
+      return r;
+    };
+    s += bed(x0 + 40, y0 + 50, '#9fc3d6') + bed(x0 + 40, y0 + 250, '#9fc3d6');
+    spots.clinic0 = [X(x0 + 70), Y(y0 + 98)]; spots.clinic1 = [X(x0 + 70), Y(y0 + 298)];
+    // the IV stand by the first bed, its bag lit by the window light
+    s += C(X(x0 + 26), Y(y0 + 40), 14, '#000', 'opacity=".4"') + C(X(x0 + 24), Y(y0 + 36), 12, 'none', 'stroke="#9aa6b2" stroke-width="3"') + R(X(x0 + 16), Y(y0 + 26), 16, 22, '#cfe8f0', 'rx="4" opacity=".75"') + P(`M${X(x0 + 24)} ${Y(y0 + 48)}C${X(x0 + 40)} ${Y(y0 + 80)} ${X(x0 + 60)} ${Y(y0 + 90)} ${X(x0 + 90)} ${Y(y0 + 96)}`, 'none', 'stroke="#cfe8f0" stroke-opacity=".6" stroke-width="1.5"');
+    // the curtain between the beds, half drawn
+    s += P(`M${X(x0 + 20)} ${Y(y0 + 196)}H${X(x0 + 300)}`, 'none', 'stroke="#9aa6b2" stroke-width="3" stroke-dasharray="2 6"') + P(`M${X(x0 + 20)} ${Y(y0 + 188)}h140v16h-140z`, '#7fb3a0') + R(X(x0 + 20), Y(y0 + 188), 140, 16, u('foldH')) + P(Array.from({ length: 9 }, (_, k) => `M${X(x0 + 30 + k * 15)} ${Y(y0 + 188)}v16`).join(''), 'none', 'stroke="#000" stroke-opacity=".25" stroke-width="3"');
+    // the drug cabinet on the east wall: glass, bottles, a green cross
+    const cx = S - t - 70, cy = y0 + 40;
+    s += R(X(cx) + 6, Y(cy) + 8, 64, 140, '#000', `opacity=".5" filter="${u('soft')}"`) + R(X(cx), Y(cy), 64, 140, '#d8dde2') + R(X(cx + 6), Y(cy + 6), 52, 128, '#1c2a2c') + Array.from({ length: 12 }, (_, k) => C(X(cx + 16 + (k % 3) * 16), Y(cy + 20 + Math.floor(k / 3) * 30), 5, ['#e8e2d0', '#ff8f6a', '#9fc3d6', '#f2d541'][k % 4])).join('') + R(X(cx + 6), Y(cy + 6), 52, 128, u('glass')) + R(X(cx + 22), Y(cy + 56), 20, 6, '#5dff9b') + R(X(cx + 29), Y(cy + 49), 6, 20, '#5dff9b') + C(X(cx + 32), Y(cy + 59), 40, '#5dff9b', `opacity=".22" filter="${u('glowS')}"`);
+    // a monitor on its cart by the first bed, the heart line
+    s += R(X(x0 + 250) + 6, Y(y0 + 70) + 8, 60, 44, '#000', `opacity=".5" filter="${u('soft')}"`) + R(X(x0 + 250), Y(y0 + 70), 60, 44, '#2f3642', 'rx="4"') + R(X(x0 + 255), Y(y0 + 75), 50, 30, '#06201e') + P(`M${X(x0 + 257)} ${Y(y0 + 92)}h12l4 -10 5 18 4 -8h22`, 'none', 'stroke="#5dff9b" stroke-width="2"') + C(X(x0 + 280), Y(y0 + 90), 50, u('cyan'), 'style="mix-blend-mode:screen" opacity=".6"');
+    // a sink in the corner, a bin, a chair for whoever sits with the hurt
+    s += R(X(cx - 10), Y(S - t - 90), 74, 60, '#c9d2da', 'rx="8"') + R(X(cx - 2), Y(S - t - 82), 58, 40, '#8a96a8', 'rx="12"') + C(X(cx + 27), Y(S - t - 62), 4, '#2a313b') + R(X(cx + 24), Y(S - t - 96), 6, 16, '#9aa6b2');
+    s += C(X(x0 + 260), Y(y0 + 160), 20, '#000', 'opacity=".45"') + C(X(x0 + 256), Y(y0 + 156), 20, '#20262e') + C(X(x0 + 256), Y(y0 + 156), 13, '#2f3642');
+    spots.clinicChair = [X(x0 + 256), Y(y0 + 156)];
+    s += C(X(x0 + 200), Y(y0 + 200), 230, u('cool'), 'style="mix-blend-mode:screen"') + C(X(x0 + 200), Y(y0 + 200), 160, u('cool'), 'style="mix-blend-mode:screen"');
+  }
+  } else {
   // ---- the free quarter (bottom right): crates, a pallet, a tarp, tins, a ladder laid down, a bucket under a drip
   { const x0 = M + mt / 2, y0 = M + mt / 2;
     const crate = (x, y, w, h, c, r = 0, word = '') => `<g transform="rotate(${r} ${X(x + w / 2)} ${Y(y + h / 2)})">${R(X(x) + 8, Y(y) + 10, w, h, '#000', `opacity=".55" filter="${u('soft')}"`)}${R(X(x), Y(y), w, h, c)}${R(X(x), Y(y), w, h, u('foldH'), 'opacity=".5"')}${R(X(x), Y(y), w, h, 'none', 'stroke="#3a2f14" stroke-width="4"')}${P(`M${X(x)} ${Y(y)}l${w} ${h}M${X(x + w)} ${Y(y)}l${-w} ${h}`, 'none', 'stroke="#3a2f14" stroke-width="3"')}${word ? T(X(x + 8), Y(y + h / 2 + 5), word, 12, '#3a2f14') : ''}</g>`;
@@ -595,6 +645,7 @@ export function planHifi(id = 'rh1') {
     s += C(X(x0 + 300), Y(y0 + 140), 200, u('cool'), 'style="mix-blend-mode:screen"') + C(X(x0 + 300), Y(y0 + 140), 6, '#e8f0f2');
     s += R(X(x0 + 24), Y(y0 + 24), M - mt / 2 - t - 48, M - mt / 2 - t - 48, 'none', 'stroke="#3de8d8" stroke-opacity=".75" stroke-width="3" stroke-dasharray="16 10"');
     s += C(X(x0 + 220), Y(y0 + 200), 40, '#0b1214', 'opacity=".65"') + C(X(x0 + 220), Y(y0 + 200), 40, 'none', 'stroke="#3de8d8" stroke-width="3"') + P(`M${X(x0 + 220)} ${Y(y0 + 180)}v40M${X(x0 + 200)} ${Y(y0 + 200)}h40`, 'none', 'stroke="#3de8d8" stroke-width="4"');
+  }
   }
   // the lamps over the dorms
   s += lamp(M / 2, 230, 280, '#2f5a4a') + lamp(M + M / 2, 230, 280, '#5a2a2a');
@@ -613,7 +664,8 @@ export function planHifi(id = 'rh1') {
   // windows: the glass lit by the signs outside
   s += [[M / 2 - 70, '#ff8fc6', '#ff5fae'], [M + M / 2 - 70, '#8ff4ea', '#3de8d8']].map(([x, c1, c2]) => R(X(x), Y(6), 140, 14, c1, 'opacity=".9"') + R(X(x), Y(6), 140, 14, c2, `filter="url(#${id}-glow)"`) + P(`M${X(x + 70)} ${Y(6)}v14`, 'none', 'stroke="#1d232c" stroke-width="4"')).join('');
   s += finish(id, W, H);
-  return { w: W, h: H, svg: s, tags, free: { x: (X(M + mt / 2 + 220) / W) * 100, y: (Y(M + mt / 2 + 266) / H) * 100 } };
+  spots.door = [X(470), Y(S - t - 18)]; spots.rug1 = [X(M / 2), Y(300)]; spots.rug2 = [X(M + M / 2), Y(300)]; spots.window1 = [X(M / 2), Y(t + 40)]; spots.window2 = [X(M + M / 2), Y(t + 40)];
+  return { w: W, h: H, svg: s, tags, spots, free: { x: (X(M + mt / 2 + 220) / W) * 100, y: (Y(M + mt / 2 + 266) / H) * 100 } };
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------

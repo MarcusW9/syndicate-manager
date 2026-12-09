@@ -77,3 +77,23 @@ the head and the readouts become "places". Rules change (core `bedsOf`, `bedsOnF
 tests that count beds; the screens alone could ship first (the Crew grouping and the room tiles work on today's numbers).
 
 Regenerate: `node docs/mockups/2026-12-09-hall-rooms/capture.mjs` (only the drawn looks: `ONLY=art node …`)
+
+## L: the people in it (owner: "The only issue is seeing your guys moving around ... top down you can just see the icons moving around just like during runs"; "Can I see both with the people in it")
+
+The inside from above at H1's finish, with the beds made and empty: the people are face tokens, drawn as runs draw them (a round
+face with a ring; hurt gets the runs' red box with a cross), placed by what each is doing, with a name under each. The free 2×2
+is built as a Clinic, and a stair goes up. Beside the picture: **Floors**, the building as a small cross-section, a storey a row
+(Roof, 2F to add for ¥30,000, 1F Canteen · Den with who's up there, GF lit as the one shown, and who is out along the street), and
+**Who's where**, the same in words (text first: the picture never says anything the list doesn't).
+
+| Shot | What |
+| --- | --- |
+| `L-home` | The ground floor now: Mist hurt in the Clinic, Gale asleep (z), Valve at the board, Static at the terminal; Brass upstairs in the Canteen, Spool and Hex out |
+| `L-home-phone`, `L-home-phone-floors` | The same on a phone: the picture, then the floors and the list under it |
+| `L-raid-posts` | A raid called: on the compound (the game's own plan), Valve and Static at the gate posts, Brass on the roof, Gale at the window, the police in the street; Mist stays in bed |
+| `L-clip.mp4` | 25 seconds, 1440x900: Static goes to sit with Mist, Valve sits down, Brass comes down the stair from the Canteen (the floor counts change); then the raid: the alarm, everyone able runs to the door, and out on the compound to the posts |
+| `L-home-art` | The picture alone |
+
+The idle walks follow doorways, not straight through walls; in the game they would be a seeded walk (`core/rng.js`), and every
+place would come from the state (hurt in the Clinic, out on a job off the floor). Regenerate: `ONLY=life node …/capture.mjs`
+(`life.mjs`; needs ffmpeg for the clip).
