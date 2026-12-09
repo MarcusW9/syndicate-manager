@@ -124,7 +124,7 @@ export const ENEMIES = {
 // HP a shot of each kind takes (20 is the most any shot does).
 export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10 };
 // Who a site (a district id, data/incidents.js ZONES aside: names.js districts) sends, in rotation by slot.
-export const SITE_ENEMIES = { heights: ['corp', 'drone'], docks: ['hired', 'hired', 'enforcer'] };
+export const SITE_ENEMIES = { heights: ['corp', 'drone'], docks: ['hired', 'hired', 'enforcer'], silt: ['drone', 'corp'] };
 // How many enemies a fight starts with, by the job's threat 1-5: the difficulty dial.
 export const COUNT_BY_THREAT = [0, 1, 1, 3, 3, 4];
 // Enemy toughness (2026-11-18, drafts/PROPOSAL-enemy-toughness.md, step 1): by the job's threat 1-5, how many steps tougher every body
@@ -222,6 +222,8 @@ export const FIGHT_JOBS = {
   inspection_hours: 'holdYard', closing_stack: 'holdYard', closing_sweep: 'holdYard', stable_turnover: 'holdYard', clear_the_ramp: 'holdYard',
   eyes_on_the_seal: 'holdYard', access_window: 'holdYard', tack_ledger: 'holdYard', dry_shelf: 'holdYard', still_on_the_books: 'holdYard',
   someone_to_cover: 'holdYard', whose_book: 'holdYard', leave_one_light: 'holdHack',
+  vacant_possession: 'holdExtract', under_objection: 'holdHack',
+  above_the_waterline: 'holdExtract', before_the_survey: 'holdHack', land_under_water: 'holdExtract',
 };
 
 // The priority words an order's tie-breaks may use (spec 12; the grammar is core/fight.js enemyOrder).

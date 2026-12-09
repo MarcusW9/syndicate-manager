@@ -521,4 +521,70 @@ export const DISTRICT_INCIDENTS = {
       bad: 'The employee hesitates and makes a call, leaving {op} with only part of what they came for.',
     },
   },
+  silt: {
+    lock: {
+      text: 'A new lock holds the gate at the end of the timber walk.',
+      hOk: '{op} opens the gate', ok: '{op} gets the lock open without shaking the gate.',
+      hBad: 'The gate lock chirps', bad: 'The lock chirps at {op}, and a lamp comes on across the walk.',
+    },
+    camera: {
+      text: 'A survey camera on a piling sweeps the landing.',
+      hOk: '{op} loops the landing camera', ok: '{op} leaves the monitor showing a stretch of empty boards.',
+      hBad: 'Caught on the landing', bad: 'The camera catches {op} in the light off the water.',
+    },
+    patrol: {
+      text: 'A survey guard walks the boards with a torch.',
+      hOk: '{op} lets the guard pass', ok: '{op} waits under the awning until the torch moves on.',
+      hBad: 'Seen under the awning', bad: 'The torch catches {op} against a stack of empty battery cases.',
+      comp: 'The guard steps onto the landing before {op} can get away.',
+    },
+    guard: {
+      text: 'A guard steps out from under the survey tarp in front of {op}.',
+      hOk: '{op} stops the guard', ok: '{op} gets the guard down quietly on the boards.',
+      hBad: '{op} is pinned against the rail', bad: 'The guard backs {op} up against the rail.',
+      comp: 'The rest of the crew hear the rail rattle and turn back towards {op}.',
+    },
+    backup: {
+      text: 'Two more guards come across the survey landing.',
+      hOk: '{op} holds the crossing', ok: '{op} stops the guards before they reach the junction.',
+      hBad: 'Guards get behind {op}', bad: 'One guard goes round the battery stack and gets behind {op}.',
+      comp: 'The guards close from both walks before {op} can move.',
+    },
+    checkpoint: {
+      text: 'An AHL contractor is checking passes at a temporary gate.',
+      hOk: '{op} talks past the gate', ok: '{op} tells the contractor where the pump landing is and gets waved through.',
+      hBad: 'The contractor wants a name', bad: 'The contractor asks to call {op}\'s supervisor.',
+    },
+    staff: {
+      text: 'Two workers shelter from the spray beside the door.',
+      hOk: '{op} walks in with them', ok: '{op} holds the door as the workers head back in.',
+      hBad: 'A worker looks twice', bad: 'One of the workers waits to see where {op} is going.',
+    },
+    sweep: {
+      text: 'A survey drone comes low over the rail.',
+      hOk: '{op} spoofs the sweep', ok: '{op} sends the drone back out over the mud.',
+      hBad: 'The drone circles back', bad: 'The drone tags {op} before it turns for a second pass.',
+    },
+    firewall: {
+      text: 'The records terminal is in a weather box with the seal still on.',
+      hOk: '{op} reads the terminal', ok: '{op} gets a read before the terminal calls home.',
+      hBad: 'The terminal bites {op}', bad: '{op} pulls off the jack with a nosebleed.',
+    },
+    safe: {
+      text: 'A last lock shuts the supply chest above the high-water line.',
+      hOk: '{op} opens the chest', ok: '{op} closes the lid again without leaving a mark.',
+      hBad: '{op} hears footsteps', bad: '{op} only gets part of what the crew came for before someone arrives.',
+    },
+    hold: {
+      text: 'The people on the landing crowd in instead of stepping aside.',
+      hOk: '{op} calms the landing', ok: '{op} gets everyone to back up from the edge.',
+      hBad: 'Someone pushes through', bad: 'Someone shoves past the others and goes for {op}.',
+      comp: 'The crowd closes around {op} at the end of the landing.',
+    },
+    mark: {
+      text: 'The person with the keys wants to know who sent {op}.',
+      hOk: '{op} gets the keys', ok: '{op} names the right contact and the keys come off their hook.',
+      hBad: 'The contact checks first', bad: 'The contact makes a call, and {op} only gets part of what the crew came for.',
+    },
+  },
 };

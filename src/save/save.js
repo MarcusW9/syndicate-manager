@@ -1325,6 +1325,12 @@ function migrate(state) {
     // `bowDrops` or `firstArrow`: it is never a ghost fight (core/runfight.js ghostOf) and looses no free arrow. Nothing to write.
     state.version = 109;
   }
+  if (state.version === 109) {
+    // v110: the Silt opens through the Ferryman's leads (core/jobs.js postSiltLead). `siltProgress` arrives as null;
+    // a tong already at District rank gets the Ferryman's first offer on its next job tick.
+    state.siltProgress = null;
+    state.version = 110;
+  }
   repairCrewsOut(state);
   return state;
 }

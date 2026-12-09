@@ -18,6 +18,20 @@ const days = (state, n) => { let s = state; for (let i = 0; i < n; i++) s = adva
 
 beforeEach(() => store.clear());
 
+test('a v109 tong already at District rank is invited to the Silt on its next day', async () => {
+  const old = createNewGame({ seed: 1 });
+  old.version = 109;
+  old.rank = 'district';
+  delete old.siltProgress;
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.siltProgress, null);
+  const next = advanceDay(loaded);
+  assert.equal(next.jobs.find((job) => job.templateId === 'above_the_waterline')?.clientId, 'ferryman');
+  S.saveGame(next);
+  assert.equal(S.loadGame().siltProgress, 'filters');
+});
+
 test('the old single save moves into slot 1 untouched', () => {
   const old = createNewGame({ seed: 1 });
   store.set('syndicate-save-v1', JSON.stringify(old));

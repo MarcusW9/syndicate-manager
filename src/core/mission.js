@@ -23,7 +23,7 @@ import { jobGrudge, addGrudge, grudgeOf, GANGS } from './gangs.js';
 import { finishRaid, followHome } from './raids.js';
 import { leadersFor } from './lead.js';
 import { LEAD } from '../data/leadership.js';
-import { templateById, twistById, jobView, namedBonus, baseDays } from './jobs.js';
+import { templateById, twistById, jobView, namedBonus, baseDays, finishSiltLead } from './jobs.js';
 import { legendResult } from './legend.js';
 import { rivalForJob, noteRivalEncounter } from './rivals.js';
 import { NAMED_OFFER, NAMED_TEXT } from '../data/fame.js';
@@ -1377,6 +1377,7 @@ function finish(state) {
   const client = clientById(am.clientId);
   am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), client: client?.name ?? null, trustChange };
   am.done = true;
+  finishSiltLead(state, tpl.id, outcome);
 
   const subject = deaths.length ? `${deaths.map((d) => d.handle).join(', ')} died on the ${tpl.name}`
     : am.aborted ? `${am.variant?.title ?? tpl.name} aborted` : `${am.variant?.title ?? tpl.name} completed`;
