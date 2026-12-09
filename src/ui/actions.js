@@ -58,6 +58,8 @@ export function onClick(e) {
 
   switch (action) {
     case 'hall-tab': V.hallTab = id; V.hallInside = null; V.buildView = null; break;
+    // The hall page's switcher (2026-12-09): another hall of ours on the same tab, in place; Back still returns to where the page was opened from.
+    case 'hall-switch': if (hallIn(state, id)) { V.hallPage = id; V.hallInside = null; V.buildView = null; } break;
     case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; break;
     case 'hall-compound': V.hallInside = null; V.buildView = null; break;
     case 'build-done': V.buildView = null; break;

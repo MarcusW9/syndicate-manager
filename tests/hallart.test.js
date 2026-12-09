@@ -70,7 +70,8 @@ test('on a phone a locked part can be tapped on the compound and shows its Expan
   const app = await boot();
   app.click('hall-page', 'oldTown');
   assert.match(app.html(), /data-action="hall-tab" data-id="build"/, 'the hall page has its tabs (2026-11-21)');
-  assert.doesNotMatch(app.html(), /data-action="hall-building"/, 'it opens on Overview: the plan is only on Build');
+  // Since 2026-12-09 (B of docs/mockups/2026-12-08-hall-page/) Status's building cards open a building too, so the check is on the plan itself.
+  assert.doesNotMatch(app.html(), /class="bplan/, 'it opens on Status: the plan is only on Build');
   app.click('hall-tab', 'build');
   assert.match(app.html(), /data-action="hall-building" data-id="room"/, 'Build shows the compound');
   assert.match(app.html(), /data-action="build-part" data-id="flat"/, 'a locked part is tappable on a phone');

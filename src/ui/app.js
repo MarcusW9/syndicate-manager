@@ -23,7 +23,7 @@ import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap } from './city.js';
 import { renderRecruit, renderOperative, renderCrew } from './crew.js';
-import { wideHall, hallArtOn, renderHallPage, renderTong } from './hallscreens.js';
+import { wideHall, hallArtOn, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
 import { renderPlan, fitPlan } from './plan.js';
@@ -56,7 +56,7 @@ export function mountApp(el, initialState) {
   window.addEventListener?.('resize', () => {
     if (refitDue) return;
     refitDue = true;
-    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitSlots(root); });
+    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitSlots(root); fitHall(root); });
   });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
@@ -216,6 +216,7 @@ export function render() {
   fitReader(root); // the open message fits the window from where it starts
   fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
+  fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
   fitGearArt(root); // the squad board's gear drawings fill their cells
