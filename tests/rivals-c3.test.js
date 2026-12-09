@@ -11,6 +11,7 @@ import { RIVALS, WORD_TEXT, PERSUADE, HEAD_DEAL } from '../src/data/rivals.js';
 import { tableOf, YOU } from '../src/core/pyramid.js';
 import { marketWage } from '../src/core/pricing.js';
 import { placeFor } from '../src/core/houses.js';
+import { setBeds } from '../src/core/hallrooms.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { importSave } = await import('../src/save/save.js');
@@ -92,11 +93,12 @@ test('persuasion is pure, never prices under the market wage, and rises with our
   assert.ok(persuasion(rich, card).score > persuasion(poor, card).score);
   assert.ok(approachFor(rich, card.id).premium < approachFor(poor, card.id).premium);
   // 2026-12-09: the rank is the division, so a hall counts for what is in it, not for being one more (no `tier` part).
+  // Rooms are slots since save v113 (`hall.rooms`, kinds as `kind`); the extra bunks count as the old bunk room.
   const before = persuasion(rich, card);
-  rich.halls.push({ ...rich.halls[0], district: 'docks', beds: 4, build: [] }); rich.rosterCap += 4;
+  rich.halls.push(setBeds({ ...structuredClone(rich.halls[0]), district: 'docks', rooms: [], build: [] }, 4)); rich.rosterCap += 4;
   assert.equal(persuasion(rich, card).parts.tier, undefined, 'no rank part');
   assert.equal(persuasion(rich, card).parts.rooms, undefined, 'an empty hall offers nothing');
-  rich.halls.at(-1).build = [{ piece: 'clinic', x: 0, y: 0, rot: 0 }];
+  rich.halls.at(-1).rooms.push({ id: 'x1', kind: 'clinic', part: 'room', slot: 3 });
   assert.ok(persuasion(rich, card).score > before.score - 1 && persuasion(rich, card).parts.rooms > 0, 'a clinic does');
 });
 
@@ -105,13 +107,13 @@ test('persuasion (2026-12-09): rooms count by kind, the name\'s own district mos
   const card = free(s);
   const home = card.home; const away = home === 'docks' ? 'oldTown' : 'docks';
   const R = PERSUADE.rooms;
-  s.halls = [{ ...s.halls[0], district: away, build: [{ piece: 'clinic' }, { piece: 'canteen' }, { piece: 'workboard' }] }];
+  s.halls = [{ ...s.halls[0], district: away, rooms: [{ kind: 'clinic' }, { kind: 'canteen' }, { kind: 'workboard' }] }];
   assert.deepEqual(roomsFor(s, home), { points: 2 * R.any, home: false }, 'two kinds away; the work board is for freelancers');
-  s.halls[0].build.push({ piece: 'clinic' }); // a second clinic is the same kind
+  s.halls[0].rooms.push({ kind: 'clinic' }); // a second clinic is the same kind
   assert.equal(roomsFor(s, home).points, 2 * R.any);
-  s.halls.push({ ...s.halls[0], district: home, build: [{ piece: 'clinic' }] });
+  s.halls.push({ ...s.halls[0], district: home, rooms: [{ kind: 'clinic' }] });
   assert.deepEqual(roomsFor(s, home), { points: R.any + R.home, home: true }, 'a clinic in their own district counts most');
-  s.halls[1].build = R.kinds.map((piece) => ({ piece }));
+  s.halls[1].rooms = R.kinds.map((kind) => ({ kind })); s.halls[1].extraBeds = true; // the bunks count as the old bunk room's kind
   assert.equal(roomsFor(s, home).points, R.cap, 'capped');
   assert.ok(persuasionHelps(persuasion(s, card)).includes('homeRoom'), 'the read names their district\'s hall');
 });
@@ -142,7 +144,7 @@ test('a failing house\'s head can be signed, for twice the buyout and a higher a
   for (const stage of ['selling', 'broken']) {
     const f = structuredClone(s);
     f.rivals.threads.push({ id: 'th-test', family: 'overreach', tongId: t.id, stage, open: true, day: f.day, beats: [] });
-    f.cash = 1e6; for (const h of f.halls) h.beds = 20; f.rosterCap = 99;
+    f.cash = 1e6; for (const h of f.halls) setBeds(h, 20); f.rosterCap = 99;
     const a = approachFor(f, head.id);
     assert.ok(a.reason !== 'head', stage);
     const plain = buyoutAmount(t, dossierOf(f, findCard(f, head.id)).wage, stage === 'selling');
@@ -207,7 +209,7 @@ test('signing refuses without a bed, without cash, or for a head', () => {
   const broke = structuredClone(s); broke.cash = 10;
   assert.equal(approachFor(broke, card.id).reason, 'no_cash');
   assert.equal(signCard(broke, card.id), broke);
-  const full = structuredClone(s); full.halls[0].beds = full.crew.length;
+  const full = structuredClone(s); setBeds(full.halls[0], full.crew.length);
   assert.equal(approachFor(full, card.id).reason, 'no_bed');
   assert.equal(signCard(full, card.id), full);
   const head = s.rivals.cards.find((c) => c.id === s.rivals.tongs[0].headId);

@@ -7,8 +7,10 @@ import { rankOf } from '../core/tong.js';
 import { pyramidOn, ourPlace, ordinal } from '../core/pyramid.js';
 import { TONG_RANKS, TONG_EXPLAINER } from '../data/tong.js';
 import { hallBuildLine, buildingsOf, planSvg, buildGrid, compoundOverlay, raidWaysFor, planKey, buildSheet, buildPalette, defenceLine } from './hallbuild.js';
-import { hasHallArt, insideBox, SPRITE_SHEET } from './hallart.js';
-import { hallMap, partAt, floorUsed, floorOf } from '../core/hallbuild.js';
+import { hasHallArt, SPRITE_SHEET } from './hallart.js';
+import { hallMap, partAt, floorUsed, floorOf, canAddBeds } from '../core/hallbuild.js';
+import { buildingBoard, buildingPanel } from './hallinside.js';
+import { ROOMS } from '../data/hallBuild.js';
 import { siteHeight } from '../data/sites.js';
 import { PIECES } from '../data/hallBuild.js';
 import { availability } from '../core/crew.js';
@@ -130,9 +132,11 @@ export function renderHallPage(d) {
   // The plan's tap grid is live inside a building, and on the compound once Start building is pressed
   // (wide screens; a phone has its own Build screen).
   const mine = V.buildView && V.buildView.district === d && V.buildView.scope === scope;
-  const view = bld ? (mine ? V.buildView : newBuildView(d, scope)) : wide && mine && V.buildView.on ? V.buildView : null;
-  const vb = bld ? insideBox(site, bld.id) : `0 0 360 ${siteHeight(site)}`;
-  const planBox = `<div class="bplan hallpage__plan ${bld ? 'is-inside' : ''}">${planSvg(state, d, art, bld ? { inside: bld.id } : { compound: true })}${view
+  // Inside a building (save v113): its floors and room slots (ui/hallinside.js), not the plan's squares.
+  const view = bld ? null : wide && mine && V.buildView.on ? V.buildView : null;
+  const pick = bld && V.roomPick?.district === d && V.roomPick.part === bld.id ? (V.roomPick.slot === 'floor' ? 'floor' : V.roomPick.slot == null ? null : { slot: V.roomPick.slot }) : null;
+  const vb = `0 0 360 ${siteHeight(site)}`;
+  const planBox = bld ? buildingBoard(state, d, bld.id, pick) : `<div class="bplan hallpage__plan">${planSvg(state, d, art, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
@@ -161,8 +165,7 @@ export function renderHallPage(d) {
   }).join('');
   // Inside a building (on Build): back to the compound, the building's name and who sleeps there.
   const buildHead = bld ? `<button class="linkbtn" data-action="hall-compound">‹ The compound</button>
-        <div class="hallpage__head"><div><h2 class="btitle">${esc(bld.name)}</h2><p class="muted small">The ${esc(cityName(d).replace(/^The /, ''))} hall · ${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in · ${bld.rooms.length ? esc(bld.rooms.join(', ')) : 'no rooms built'}</p></div></div>
-        <p class="small">${esc(bld.about)}</p>` : '';
+        <div class="hallpage__head"><div><h2 class="btitle">${esc(bld.name)} · building</h2><p class="muted small">The ${esc(cityName(d).replace(/^The /, ''))} hall · ${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in · tap a room to change it</p></div></div>` : '';
   // B of docs/mockups/2026-12-08-hall-page/ (owner, 2026-12-09: "Yes add the switcher and rename the tab, then build B"): Tong's
   // instrument look. The head: back, the switcher between our halls, the four tabs (Status, was Overview), a status line. On Status,
   // Crew and Grow the hall's file leads (its district's street, full width, and six readouts); Build keeps the plan and its tools.
@@ -218,16 +221,19 @@ export function renderHallPage(d) {
       <div class="hx-offer__act"><p>${note}</p>${short > 0 ? `<span class="tx-why">▲ ${esc(money(short))} short</span>` : button}</div>`, '', 'hx-offer');
   const growTab = `<div class="hx-offers">${x
     ? offer('Expand', x.partName ? `take ${x.partName.replace(/^The /, 'the ')}` : `+${x.beds} beds`, [['Beds', `+${x.beds}`, ''], ['Costs', money(x.cost), 'tx-amber'], ['Rent', x.rentIncrease ? `+${money(x.rentIncrease)}/wk` : 'no change', x.rentIncrease ? 'tx-amber' : '']],
-      esc(site.parts?.find((p) => p.id === x.part)?.about ?? ''), `<button class="tx-btn" data-action="expand-hall" data-id="${esc(d)}">Expand · ${esc(money(x.cost))}</button>`, x.cost - state.cash)
+      esc(site.parts?.find((p) => p.id === x.part)?.about ?? ''), x.full ? `<span class="tx-why">▲ ${esc(x.full)}</span>` : `<button class="tx-btn" data-action="expand-hall" data-id="${esc(d)}">Expand · ${esc(money(x.cost))}</button>`, x.full ? 0 : x.cost - state.cash)
     : panel('Expand', 'the whole block is ours', '<p class="tx-intro">Nothing left to take here.</p>')}
+    ${h.extraBeds ? '' : (() => { const c = canAddBeds(state, d); return offer('Bunks', 'two more beds', [['Beds', `+${ROOMS.extraBeds}`, ''], ['Costs', money(ROOMS.extraCost), 'tx-amber'], ['Rent', 'no change', '']],
+      'Bunks two high: a small dorm made up to four, or a new one in an empty room. Once a hall.', c.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(d)}">Bunks · ${esc(money(ROOMS.extraCost))}</button>` : `<span class="tx-why">▲ ${esc(c.reason)}</span>`, 0); })()}
     ${price == null ? '' : offer('Buy', 'the place', [['Costs', money(price), 'tx-amber'], ['Rent after', 'none', ''], ['Pays back', `${Math.ceil(price / Math.max(1, h.rent))} wks`, '']],
       'Ours for good: no more rent, and nobody can put us out.', `<button class="tx-btn" data-action="buy-hall" data-id="${esc(d)}">Buy · ${esc(money(price))}</button>`, price - state.cash)}</div>
     <p class="tx-intro">In hand: <b>${esc(money(state.cash))}</b></p>`;
-  const buildMap = `${planBox}${planKey(state, d, { building: !!view, compound: !bld, inside: !!bld })}${buildNote}${bld ? '' : cards}`;
-  const buildSide = `${bld ? `<h2>Sleeps in this building <span class="muted small">${bld.who.length}/${bld.beds} beds</span></h2>${facesOf(bld.who, bld.beds)}${movein}` : postsPanel(d, raid)}
+  const buildMap = bld ? planBox : `${planBox}${planKey(state, d, { building: !!view, compound: true })}${buildNote}${cards}`;
+  const roomTitle = pick === 'floor' ? 'Add a floor' : pick ? 'This room' : 'The building';
+  const buildSide = `${bld ? `<h2>${roomTitle}</h2>${buildingPanel(state, d, bld.id, pick)}<h2>Sleeps in this building <span class="muted small">${bld.who.length}/${bld.beds} beds</span></h2>${facesOf(bld.who, bld.beds)}${movein}` : postsPanel(d, raid)}
         ${view
-    ? `<h2>${bld ? 'Build rooms here' : 'Build defences'} <span class="muted small">floor ${floorUsed(h)}/${floorOf(h)}</span></h2>${buildSheet(state, view, ui)}${buildPalette(state, view, ui)}`
-    : `${mine && V.buildView.part ? buildSheet(state, V.buildView, ui) : ''}`}
+    ? `<h2>Build defences <span class="muted small">floor ${floorUsed(h)}/${floorOf(h)}</span></h2>${buildSheet(state, view, ui)}${buildPalette(state, view, ui)}`
+    : `${!bld && mine && V.buildView.part ? buildSheet(state, V.buildView, ui) : ''}`}
         ${bld || view ? '' : `<h2>Defences <span class="muted small">${nDef} ${nDef === 1 ? 'piece' : 'pieces'}</span></h2>
         <p class="small bdef">${defenceLine(state, d)}</p><h2>Outside</h2><ul class="secs">${outside}</ul>`}`;
   // Build: the plan and its tools as before (inside a building, or building defences in place, too).

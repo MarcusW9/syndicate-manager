@@ -1,0 +1,95 @@
+// A building of a hall in building mode (owner, 2026-12-09: "once you click on a building you can build it up with the
+// sideview (no icons / crew) just a building mode"; docs/mockups/2026-12-09-hall-rooms/ T). The building's floors, two
+// rooms a floor, each slot a tap target with a chip that says what it is and who uses it, in words; "+ Add a floor" over
+// the roof. Beside it, the picked slot: what can be built there, or the room in it and what it does. Rooms are slots
+// since save v113 (core/hallrooms.js); the rules and prices are core/hallbuild.js. Markup only.
+
+import { PIECES, ROOMS, DORM } from '../data/hallBuild.js';
+import { buildingParts, floorsOf, floorRange, roomAt, slotFloor, roomsIn } from '../core/hallrooms.js';
+import { canBuildRoom, canRemoveRoom, canAddFloor, canAddBeds, refundOf, hallMap } from '../core/hallbuild.js';
+import { hallIn, residents, sleepersOf } from '../core/halls.js';
+import { money } from '../core/money.js';
+import { esc } from './shared.js';
+
+const FLOOR_NAMES = ['Ground floor', 'First floor', 'Second floor', 'Third floor'];
+export const floorName = (k) => FLOOR_NAMES[k] ?? `Floor ${k}`;
+/** Room kinds a building can take, in the palette's order (dorms come with the buildings, not here). */
+const ROOM_KINDS = () => Object.entries(PIECES).filter(([, p]) => p.kind === 'room').map(([id]) => id);
+
+/** Who a room is for, in a few words: a dorm's sleepers, the clinic's hurt, what a room does. */
+export function roomLine(state, hall, room, sleepers = sleepersOf(state, hall)) {
+  if (!room) return 'Tap to build';
+  if (room.kind === 'dorm') {
+    const who = sleepers.get(room.id) ?? [];
+    return `${room.beds} ${room.beds === 1 ? 'bed' : 'beds'} · ${who.length ? who.map((o) => o.handle).join(', ') : 'nobody in'}`;
+  }
+  if (room.kind === 'clinic') {
+    const hurt = residents(state, hall.district).filter((o) => (o.condition?.injuryDays ?? 0) > 0);
+    return hurt.length ? `${hurt.map((o) => `${o.handle} · ${o.condition.injuryDays} ${o.condition.injuryDays === 1 ? 'day' : 'days'}`).join(', ')}` : `${PIECES.clinic.what} · nobody hurt`;
+  }
+  return PIECES[room.kind]?.what ?? '';
+}
+export const roomName = (room) => (room ? (room.kind === 'dorm' ? DORM.name : PIECES[room.kind]?.name ?? room.kind) : 'Empty');
+
+/** The slots of a building, top floor first: [{ floor, slots: [{ slot, room }] }]. */
+export function floorsTopDown(hall, part) {
+  const n = floorsOf(hall, part);
+  return [...Array(n).keys()].reverse().map((f) => ({ floor: f, slots: [...Array(ROOMS.perFloor).keys()].map((i) => { const slot = f * ROOMS.perFloor + i; return { slot, room: roomAt(hall, part, slot) }; }) }));
+}
+
+/** The building board: a row a floor (top first), a tile a slot, "+ Add a floor" over the roof. `pick`: { part, slot } or 'floor'. */
+export function buildingBoard(state, district, part, pick, { art = '' } = {}) {
+  const hall = hallIn(state, district);
+  if (!hall) return '';
+  const sleepers = sleepersOf(state, hall);
+  const more = floorsOf(hall, part) < floorRange(part)[1];
+  const add = more ? `<button class="hi-grow ${pick === 'floor' ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${part}|floor`)}" aria-pressed="${pick === 'floor'}">+ Add a floor<small>${esc(floorName(floorsOf(hall, part)))} · two rooms · ${esc(money(ROOMS.floorCost))}</small></button>`
+    : '<p class="hi-roof">As high as it goes</p>';
+  const rows = floorsTopDown(hall, part).map(({ floor, slots }) => `<li class="hi-floor"><span class="hi-floor__n" aria-hidden="true">${floor ? `${floor}F` : 'GF'}</span><ul class="hi-slots" aria-label="${esc(floorName(floor))}">${slots.map(({ slot, room }) => {
+    const on = pick && pick !== 'floor' && pick.slot === slot;
+    const cls = room ? `is-${room.kind} ${room.kind === 'dorm' ? `is-tier${room.tier ?? 0}` : ''}` : 'is-empty';
+    return `<li><button class="hi-slot ${cls} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${part}|${slot}`)}" aria-pressed="${on}"><span class="hi-chip"><b>${esc(roomName(room))}</b><small>${esc(roomLine(state, hall, room, sleepers))}</small></span></button></li>`;
+  }).join('')}</ul></li>`).join('');
+  return `<div class="hi-board ${art ? 'has-art' : ''}">${art}<div class="hi-over">${add}<ol class="hi-floors">${rows}</ol></div></div>`;
+}
+
+/** The side panel: the picked slot or floor, or the building as a whole. */
+export function buildingPanel(state, district, part, pick) {
+  const hall = hallIn(state, district);
+  if (!hall) return '';
+  const name = hallMap(district).parts?.find((p) => p.id === part)?.name ?? 'The building';
+  const why = (c) => `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`;
+  if (pick === 'floor') {
+    const c = canAddFloor(state, district, part);
+    return `<p class="tx-intro">${esc(floorName(floorsOf(hall, part)))} on ${esc(name.replace(/^The /, 'the '))}: two more rooms, no more rent.</p>
+      <div class="hi-act">${c.ok ? `<button class="tx-btn" data-action="floor-add" data-id="${esc(part)}">Add a floor · ${esc(money(ROOMS.floorCost))}</button>` : why(c)}</div>`;
+  }
+  if (!pick) {
+    const n = roomsIn(hall, part).length;
+    return `<p class="tx-intro">${esc(name)}: ${floorsOf(hall, part)} ${floorsOf(hall, part) === 1 ? 'floor' : 'floors'}, ${n} of ${floorsOf(hall, part) * ROOMS.perFloor} rooms used. Tap a room to see it, or an empty one to build.</p>`;
+  }
+  const room = roomAt(hall, part, pick.slot);
+  const where = `${floorName(slotFloor(pick.slot))}, ${pick.slot % ROOMS.perFloor ? 'right' : 'left'}`;
+  if (!room) {
+    const rows = ROOM_KINDS().map((k) => {
+      const p = PIECES[k];
+      const c = canBuildRoom(state, district, k, part, pick.slot);
+      return `<li class="hi-opt"><span><span class="tx-cap">${esc(p.name)}</span><span class="tx-sub">${esc(p.about)}</span></span>${c.ok ? `<button class="tx-btn" data-action="room-build" data-id="${esc(k)}" aria-label="${esc(`Build ${p.name}, ${money(p.cost)}`)}">${esc(money(p.cost))}</button>` : why(c)}</li>`;
+    }).join('');
+    return `<p class="tx-intro">Empty · ${esc(where)}. Every room fills one; one of each a hall.</p><ul class="hi-opts">${rows}</ul>`;
+  }
+  if (room.kind === 'dorm') {
+    const who = sleepersOf(state, hall).get(room.id) ?? [];
+    const extra = canAddBeds(state, district);
+    const bunks = !hall.extraBeds && room.beds < ROOMS.dormBeds ? `<div class="hi-act">${extra.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(district)}">Two more bunks · ${esc(money(ROOMS.extraCost))}</button>` : why(extra)}</div>` : '';
+    return `<p class="tx-intro"><b>${esc(DORM.name)}</b> · ${esc(where)} · ${room.beds} ${room.beds === 1 ? 'bed' : 'beds'}. ${esc(DORM.about)}</p>
+      <p class="tx-intro">${who.length ? `Sleeping here: ${who.map((o) => `<b>${esc(o.handle)}</b>`).join(', ')}.` : 'Nobody sleeps here yet.'}</p>${bunks}`;
+  }
+  const p = PIECES[room.kind];
+  const rm = canRemoveRoom(state, district, room.id);
+  return `<p class="tx-intro"><b>${esc(p.name)}</b> · ${esc(where)}${room.day ? ` · built day ${room.day}` : ''}</p><p class="tx-intro">${esc(p.about)}</p>
+    <div class="hi-act">${rm.ok ? `<button class="tx-btn tx-btn--ghost" data-action="room-remove" data-id="${esc(room.id)}">Take it out · ${esc(money(refundOf(room.kind)))} back</button>` : why(rm)}</div>`;
+}
+
+/** The buildings a hall holds, for a switcher inside one. */
+export const heldBuildings = (state, district) => buildingParts(hallIn(state, district));

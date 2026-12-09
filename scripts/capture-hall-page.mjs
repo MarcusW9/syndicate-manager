@@ -15,6 +15,7 @@ import { APEX_GEAR } from '../src/data/apexGear.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { putRoom, setBeds } from '../src/core/hallrooms.js';
 
 const [outArg] = process.argv.slice(2);
 const out = `${outArg ?? 'docs/screenshots/hall-page'}/`.replace(/\/+$/, '/');
@@ -31,9 +32,9 @@ state.tongName = 'Dark Legion';
 state.cash = Math.max(state.cash, 24000);
 const home = state.halls[0];
 home.rent = 1500;
-home.build = [...(home.build ?? []), { piece: 'workboard', x: 1, y: 1, rot: 0 }];
-state.halls.push({ district: 'nightMarket', beds: 4, rent: 1500, level: 2, opened: state.day - 9, owned: false,
-  build: [{ piece: 'bunks', x: 2, y: 2, rot: 0 }, { piece: 'window', x: 0, y: 0, rot: 0 }, { piece: 'gate', x: 4, y: 0, rot: 0 }] });
+putRoom(home, 'workboard', 'room', 2, { day: 1 }); // rooms are slots since save v113
+state.halls.push(setBeds({ district: 'nightMarket', rent: 1500, level: 2, opened: state.day - 9, owned: false, rooms: [], extraBeds: true,
+  build: [{ piece: 'window', x: 0, y: 0, rot: 0 }, { piece: 'gate', x: 4, y: 0, rot: 0 }] }, 6));
 [['Ana Ruiz', 'Brass', 0], ['Kofi Mensah', 'Static', 1], ['Lin Yao', 'Thimble', 2], ['Dev Rao', 'Ledger', 3], ['Mei Ho', 'Kettle', 4], ['Sol Tan', 'Rivet', 0], ['Ari Wong', 'Sparrow', 1]].forEach(([name, handle, i]) => {
   const op = structuredClone(state.crew[i % state.crew.length]);
   op.id = `mk-${handle.toLowerCase()}`; op.name = name; op.handle = handle; op.age = 22 + i * 4; op.gear = { ...op.gear };

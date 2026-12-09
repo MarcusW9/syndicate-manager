@@ -11,6 +11,7 @@ import { HALL_BUY } from '../src/data/halls.js';
 import { BROKER } from '../src/data/hallBuild.js';
 import { brokerWeek, brokeredWork } from '../src/core/broker.js';
 import { trustOf } from '../src/core/clients.js';
+import { setBeds } from '../src/core/hallrooms.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { importSave } = await import('../src/save/save.js');
@@ -18,12 +19,12 @@ const { importSave } = await import('../src/save/save.js');
 const tong = (cash = 200000) => {
   const s = createNewGame({ seed: 7, startCrew: 'fresh' });
   s.inbox = [];
-  s.halls.push({ district: 'nightMarket', beds: 2, rent: 500, level: 1, opened: 1, build: [], owned: false });
+  s.halls.push(setBeds({ district: 'nightMarket', rent: 500, level: 1, opened: 1, build: [], rooms: [], owned: false }, 2));
   syncHalls(s);
   s.cash = cash;
   return s;
 };
-const withBoard = (s, d = 'nightMarket', level = 1) => { const h = hallIn(s, d); h.level = level; h.build = [{ id: `${d}-1`, piece: 'workboard', x: 1, y: 1, rot: 0, day: 1 }]; return s; };
+const withBoard = (s, d = 'nightMarket', level = 1) => { const h = hallIn(s, d); h.level = level; h.rooms = [...(h.rooms ?? []).filter((r) => r.kind !== 'workboard'), { id: `${d}-r9`, kind: 'workboard', part: 'room', slot: 3, day: 1 }]; return s; }; // rooms are slots since save v113
 const toSunday = (s) => { while (!calendar(s.day + 1).isSunday) s = advanceDay(s); return s; };
 
 test('buying a hall: 26 weeks of its rent, once; then no rent, and expanding it adds none', () => {

@@ -314,7 +314,8 @@ export function momentumOf(state) {
 export function roomsFor(state, home) {
   const R = PERSUADE.rooms;
   const kinds = new Map(); // kind -> built in their home district's hall
-  for (const h of state.halls ?? []) for (const b of h.build ?? []) if (R.kinds.includes(b.piece)) kinds.set(b.piece, kinds.get(b.piece) || h.district === home);
+  // Rooms are slots since save v113; the extra bunks (the old bunk room) still count as the 'bunks' kind.
+  for (const h of state.halls ?? []) for (const k of [...(h.rooms ?? []).map((r) => r.kind), ...(h.extraBeds ? ['bunks'] : [])]) if (R.kinds.includes(k)) kinds.set(k, kinds.get(k) || h.district === home);
   const homeKinds = [...kinds.values()].filter(Boolean).length;
   return { points: Math.min(R.cap, R.any * (kinds.size - homeKinds) + R.home * homeKinds), home: homeKinds > 0 };
 }
