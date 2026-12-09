@@ -1,4 +1,5 @@
 // Design-session mockups (2026-11-18): colour variants for the Crew roster's filter dropdown and the panel outline.
+// Only for versions before 2026-12-09: it previews the old roster filter's drop menu, which is gone (the filter is cells in the list's head now).
 // Injects CSS over the live Crew screen, one PNG per variant, into docs/screenshots/<date>-crew-colour-mockups/.
 //   node scripts/preview-crew-colours.mjs
 import { chromium } from 'playwright';
