@@ -162,20 +162,7 @@ test('a watched engine-2 fight waits for orders each round unless handed off; ha
 
 // --- the death rule -----------------------------------------------------------------------------------
 
-test('the new death rule: no death on cautious or steady without a push on; on committed a death follows the fight (the risk the player accepted)', () => {
-  let died = 0; let fights = 0;
-  for (const id of FIVE) for (let seed = 1; seed <= 90; seed++) for (const orders of ['cautious', 'steady', 'committed']) {
-    const s = begin(seed, id, 'loud', { n: 1 + (seed % 3), opts: { callIn: 'never', orders } });
-    s.activeMission.orders = orders;
-    const done = autoRun(s, orders);
-    const am = done.activeMission;
-    if (am.events.some((e) => e.kind === 'battle')) fights += 1;
-    if (orders !== 'committed') assert.deepEqual(am.result.deaths, [], `${id} ${orders} seed ${seed}: no death without committed or a push on`);
-    else for (const d of am.result.deaths) { died += 1; assert.ok(am.events.some((e) => e.kind === 'battle'), `${id} seed ${seed}: a death follows a fight`); }
-  }
-  assert.ok(fights > 200, `${fights} fights`);
-  assert.ok(died > 0, 'committed can cost a life');
-});
+// The death rule over every engine-2 job lives in tests/deathrule.js, run in three files (deathrule-1..3.test.js) at once (2026-12-09).
 
 test('the shown chance of a death is the played one: the planning read\'s dead share is the share of the same fights that kill', () => {
   const crew = createNewGame({ seed: 12, startCrew: 'fresh' }).crew.slice(0, 4);
