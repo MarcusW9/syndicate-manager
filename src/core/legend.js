@@ -13,7 +13,6 @@
 
 import { LEGEND, LEGEND_TEXT } from '../data/legend.js';
 import { MISSIONS } from '../data/missions.js';
-import { CLIENTS } from '../data/clients.js';
 import { isOpeningJob } from '../data/halls.js';
 import { heistFor } from './heists.js';
 import { hashRng } from './rng.js';
@@ -33,9 +32,6 @@ const isFreelancer = (op) => !!op.freelance;
 
 /** Has this runner already been made a Legend? */
 export const isLegend = (op) => !!op.legend || op.fame === 'legend';
-
-/** The runner a defining offer is for, if it is one. */
-export const definingOf = (state, job) => (job?.defining ? state.crew.find((o) => o.id === job.defining) ?? null : null);
 
 /** Is a job (on the board or under way) this runner's live defining job? */
 function liveOffer(state, op) {

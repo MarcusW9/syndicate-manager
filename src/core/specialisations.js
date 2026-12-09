@@ -11,9 +11,6 @@ import { SPECIALISATIONS } from '../data/specialisations.js';
 
 export { SPECIALISATIONS };
 
-/** Their specialisation's entry ({ id, ...data }), or null. */
-export const specOf = (op) => (op?.spec && SPECIALISATIONS[op.spec.id] ? { id: op.spec.id, ...SPECIALISATIONS[op.spec.id] } : null);
-
 /** A job done on overwatch with this kit. Mutates op. */
 export function noteOverwatchJob(op, kit) {
   op.track ??= {};

@@ -155,9 +155,6 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
 
 // --- playing a round -------------------------------------------------------------------------------
 
-/** Does this fight wait for the player's orders each round? The same rule as core/autorun.js needsPlayer: not hands-off, not handed off, not an away crew without command. */
-export const waitsForOrders = (am) => !!am.battle && am.callIn !== 'never' && !am.battle.auto && !(am.away && !am.away.command);
-
 /**
  * Every fight draws the coming round's threats first, at every pace, so the screen can show what each enemy means
  * to do (and the chances) before the player gives orders, and so the same seed gives the same fight whether or not
