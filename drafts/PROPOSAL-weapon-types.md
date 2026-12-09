@@ -77,6 +77,8 @@ The planning read already shows what the crew will likely meet (`likelyKinds`); 
 4. **First after the sniper:** the shotgun or the close-combat monk style?
 5. **Paper swarm:** drones, people, or both first?
 
+Claude's suggestions (2026-12-09, asked "what's your suggestions first"; the owner then went ahead with step 1 of section 8, the questions are not formally answered): (1) two items, a long rifle for the perch and an assault rifle inside; (2) yes to heat once a fight and a perch that can be found, which is what makes the sniper part of the fight; (3) keep the drone's three uses so it stays a different pick; (4) the shotgun first, the sniper's opposite and the answer to swarms; (5) drone swarms first, most of it is built.
+
 ## 8. Order of work (each its own change; sims before and after)
 
 1. **Pictures first** (as the bow went): the Ability Lab (`/mockup-ability`) with the sniper every round (glint, tracer, headshot, the perch shot at and relocating), the shotgun's spread into a paper swarm, the monk's flurry through a group.

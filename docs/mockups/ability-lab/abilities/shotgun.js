@@ -1,0 +1,84 @@
+// The shotgun into a paper drone swarm (2026-12-09; drafts/PROPOSAL-weapon-types.md sections 5 and 6). Picture only.
+// The scene's four guards are swapped for a paper swarm: ten small drones in two loose groups, 10 HP each, no plate, down in one hit.
+// Vex carries the shotgun and fires twice. Today the stage would draw a gun's single tracer, one body at a time; the proposals show a
+// spread that drops several of one group in one beat, each in its own idea.
+(function () {
+  const { wait, tween, P, ring, sparks, float, shake, bolt, el, label, ease, lerp, fade } = Kit;
+  const S = 'V', ORANGE = '#ffb347', BODY = '#ff8a98';
+  // Two loose groups: the near one (the shotgun's first blast) and the far one.
+  const NEAR = [[214, 118], [228, 136], [206, 146], [240, 112], [232, 158]];
+  const FAR = [[282, 62], [300, 84], [270, 92], [318, 60], [296, 112]];
+
+  function swarm(u) {
+    for (const id of ['g1', 'g2', 'g3', 'g4']) u.tok[id].g.style.display = 'none';
+    return [...NEAR, ...FAR].map((at, i) => {
+      const g = el('g', { transform: `translate(${at[0]} ${at[1]})` }, u.fx0);
+      el('circle', { r: 4, fill: '#2a1418', stroke: BODY, 'stroke-width': 1.2 }, g);
+      const rot = el('path', { d: 'M-7 0H7M0 -7V7', stroke: BODY, 'stroke-width': 0.8, opacity: 0.7 }, g);
+      const o = { g, rot, pos: at, home: at, up: true, i, spin: 0 };
+      const loop = () => { if (!g.isConnected) return; o.spin += 37; rot.setAttribute('transform', `rotate(${o.spin})`); if (o.up) { const dy = Math.sin((performance.now() / 300) + i) * 1.5; g.setAttribute('transform', `translate(${o.pos[0]} ${o.pos[1] + dy})`); } requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+      return o;
+    });
+  }
+  // A drone going down: it stops, tips, drops a little with a few rotor bits and fades to a dark mark.
+  const pop = (u, d, push = [0, 0]) => {
+    d.up = false; sparks(u, d.pos, '#fff3b0', 5, 7, 260);
+    const from = d.pos, to = [from[0] + push[0], from[1] + push[1] + 8];
+    for (let k = 0; k < 3; k++) { const b = el('line', { stroke: BODY, 'stroke-width': 1, 'stroke-linecap': 'round' }, u.fx); const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 8; tween(520, (t) => { const p = [from[0] + Math.cos(a) * r * t, from[1] + Math.sin(a) * r * t + 10 * t * t]; b.setAttribute('x1', p[0] - 2); b.setAttribute('y1', p[1]); b.setAttribute('x2', p[0] + 2); b.setAttribute('y2', p[1]); b.style.opacity = 1 - t; }).then(() => b.remove()); }
+    return tween(420, (t) => { const p = lerp(from, to, ease.out(t)); d.pos = p; d.g.setAttribute('transform', `translate(${p[0]} ${p[1]}) rotate(${70 * t})`); d.g.style.opacity = 1 - 0.7 * t; });
+  };
+  const knock = (d, v) => { const from = d.pos, to = [from[0] + v[0], from[1] + v[1]]; return tween(260, (t) => { d.pos = lerp(from, to, ease.out(t)); }); };
+  const away = (a, b, n) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [(dx / l) * n, (dy / l) * n]; };
+  const tally = (u, at, text) => { const t = label(u, at, text, ORANGE); t.style.fontSize = '10px'; t.setAttribute('text-anchor', 'middle'); tween(1000, (e) => { t.setAttribute('y', at[1] - e * 8); t.style.opacity = e < 0.7 ? 1 : 1 - (e - 0.7) / 0.3; }).then(() => t.remove()); };
+  const recoil = (u) => { const o = u.tok[S], [x, y] = o.pos; return tween(240, (t) => o.g.setAttribute('transform', `translate(${x - 5 * Math.sin(t * Math.PI)} ${y + 2 * Math.sin(t * Math.PI)})`)); };
+  // The cone from a toward the middle of a group: a wedge of light (half-angle deg, length len).
+  const cone = (u, a, toward, deg = 18, len = 150) => { const base = Math.atan2(toward[1] - a[1], toward[0] - a[0]), h = (deg * Math.PI) / 180; const p1 = [a[0] + Math.cos(base - h) * len, a[1] + Math.sin(base - h) * len], p2 = [a[0] + Math.cos(base + h) * len, a[1] + Math.sin(base + h) * len]; const w = el('path', { d: `M${a[0]} ${a[1]}L${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}Z`, fill: ORANGE, opacity: 0 }, u.fx); tween(260, (t) => (w.style.opacity = 0.35 * (1 - t))).then(() => w.remove()); return { base, h, len }; };
+  const mid = (pts) => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+
+  Kit.ability({
+    id: 'shotgun', name: 'Shotgun into a paper drone swarm',
+    rules: 'Proposal (drafts/PROPOSAL-weapon-types.md 5, 6): a spread; one shot hits 2-3 bodies of the same group, each hit smaller; plates stop most of it. The paper swarm: many small drones of 10 HP, no plate, a poor aim, down in one hit. Vex fires twice: the near group, then the far one (fewer reach at range).',
+    variants: [
+      { id: 'now', tag: 'Now', name: 'A gun’s tracer, one at a time', note: 'What the stage draws for any gun today: one tracer, one body down. Against ten bodies that is ten rounds of the same picture: the reason a paper swarm needs a weapon that hits a group.',
+        async play(u) { const ds = swarm(u); await wait(400); for (const d of [ds[0], ds[5]]) { const a = P(u, S); sparks(u, a, '#fff3b0', 5, 6, 200); await bolt(u, a, d.pos, '#fff3b0', 240, 1.6); pop(u, d); float(u, d.pos, '−10', '#ffb0b8'); await wait(700); } await wait(500); } },
+      { id: 'cone', tag: 'Proposal', name: 'Cone blast', note: 'A wedge of orange light from the barrel, a fan of short pellet streaks inside it, the bodies in the cone drop together and the ones at its edge are shoved back. One beat for the whole shot (about 500 ms), "×3" over the group. At range the cone is longer and thinner and only two fall. Staging needs the group’s bodies close enough to share a cone (the map already groups enemies).',
+        async play(u) {
+          const ds = swarm(u); await wait(400);
+          for (const [grp, kills, edge, deg] of [[ds.slice(0, 5), [0, 1, 3], [2, 4], 20], [ds.slice(5), [5, 7], [6, 9], 11]]) {
+            const a = P(u, S), m = mid(grp.map((d) => d.pos)); const c = cone(u, a, m, deg, 220);
+            recoil(u); sparks(u, a, ORANGE, 7, 9, 220);
+            for (let k = 0; k < 7; k++) { const an = c.base + (Math.random() * 2 - 1) * c.h, l = 120 + Math.random() * 70; bolt(u, a, [a[0] + Math.cos(an) * l, a[1] + Math.sin(an) * l], '#ffe0a8', 160, 1); }
+            await wait(150); for (const i of kills) pop(u, ds[i], away(a, ds[i].pos, 8)); for (const i of edge) knock(ds[i], away(a, ds[i].pos, 7));
+            tally(u, [m[0], m[1] - 20], '×' + kills.length); await wait(1000);
+          }
+          await wait(400);
+        } },
+      { id: 'pump', tag: 'Proposal', name: 'Pump, boom, shell', note: 'The weapon’s rhythm is the look: a short pump (Vex rocks back), a heavy muzzle burst, the hits land a hair apart left to right like a spray, and a brass shell kicks out and bounces by Vex’s feet. About 700 ms a shot, a little longer, but the pump reads as "shotgun" even at a glance on a busy map. Shells pile up as a record of how much Vex fired.',
+        async play(u) {
+          const ds = swarm(u); await wait(400);
+          for (const [kills] of [[[0, 1, 3]], [[5, 7]]]) {
+            const a = P(u, S); await recoil(u); await wait(80);
+            const fl = el('circle', { cx: a[0] + 12, cy: a[1] - 4, r: 2, fill: '#fff3b0' }, u.fx); tween(180, (t) => { fl.setAttribute('r', 2 + 9 * t); fl.style.opacity = 1 - t; }).then(() => fl.remove());
+            for (const [j, i] of kills.entries()) { await wait(45); bolt(u, a, ds[i].pos, '#ffe0a8', 140, 1.1); setTimeout(() => { pop(u, ds[i], away(a, ds[i].pos, 6)); float(u, ds[i].pos, '−10', '#ffb0b8'); }, 140); }
+            const sh = el('rect', { width: 4, height: 2, fill: '#d9b350', rx: 0.5 }, u.fx); const s0 = [a[0] - 4, a[1] - 6]; await tween(520, (t) => { const x = s0[0] - 16 * t, y = s0[1] - 14 * Math.sin(t * Math.PI) + 18 * t; sh.setAttribute('x', x); sh.setAttribute('y', y); sh.setAttribute('transform', `rotate(${t * 400} ${x + 2} ${y + 1})`); });
+            await wait(600);
+          }
+          await wait(500);
+        } },
+      { id: 'shock', tag: 'Proposal', name: 'Shock front', note: 'The blast as a wall: a bright arc of force rolls out from the barrel across the group and everything it touches is flung back and tumbles out, spinning. Reads as raw close-range power more than pellets, and the fall-off at range is clear (the arc weakens, only two tumble). About 600 ms. The arc covers bodies near each other that the rules might not count as one group, so the picture has to follow the rules’ group exactly.',
+        async play(u) {
+          const ds = swarm(u); await wait(400);
+          for (const [grp, kills, str] of [[ds.slice(0, 5), [0, 1, 3], 1], [ds.slice(5), [5, 7], 0.5]]) {
+            const a = P(u, S), m = mid(grp.map((d) => d.pos)), base = Math.atan2(m[1] - a[1], m[0] - a[0]); recoil(u);
+            const arc = el('path', { fill: 'none', stroke: ORANGE, 'stroke-width': 3 * str + 1, 'stroke-linecap': 'round' }, u.fx);
+            const reach = Math.hypot(m[0] - a[0], m[1] - a[1]) + 20;
+            await tween(320, (t) => { const r = 14 + reach * t, h = 0.42; const p1 = [a[0] + Math.cos(base - h) * r, a[1] + Math.sin(base - h) * r], p2 = [a[0] + Math.cos(base + h) * r, a[1] + Math.sin(base + h) * r]; arc.setAttribute('d', `M${p1[0]} ${p1[1]}A${r} ${r} 0 0 1 ${p2[0]} ${p2[1]}`); arc.style.opacity = 1 - 0.6 * t; }, ease.out);
+            fade(arc, 160); for (const i of kills) pop(u, ds[i], away(a, ds[i].pos, 16 * str + 6)); for (const d of grp) if (d.up) knock(d, away(a, d.pos, 5));
+            tally(u, [m[0], m[1] - 20], '×' + kills.length); await wait(1000);
+          }
+          await wait(400);
+        } },
+    ],
+  });
+})();
