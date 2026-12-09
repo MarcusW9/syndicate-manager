@@ -1178,7 +1178,7 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .cover__note--muted { color: var(--muted); }
 
 /* The watch screen (ui/watch.js): the site plan stays in view over the feed. */
-.watch { display: grid; gap: 10px; margin-top: 8px; --speed: 1; }
+.watch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 8px; --speed: 1; } /* minmax(0): the map must not widen the one phone column past the panel (2026-12-09) */
 .watch__live { position: sticky; top: var(--live-top, 0); z-index: 1; background: var(--bg); padding-block: 4px 6px; display: grid; gap: 6px; }
 .watch.is-done .watch__live, .watch.is-calling .watch__live { position: static; }
 .watch.is-calling .watch__bar { display: none; }
@@ -1202,7 +1202,7 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .watch__feed { display: grid; gap: 8px; }
 @media (max-width: 1099px) { .watch__feed > * { scroll-margin-bottom: 140px; } }
 .watch__callin:empty { display: none; }
-.watch__bar { position: sticky; bottom: 56px; z-index: 1; display: flex; gap: 8px; justify-content: flex-end; padding: 8px 0; background: var(--bg); border-top: 1px solid var(--line); }
+.watch__bar { position: sticky; bottom: 56px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 8px 0; background: var(--bg); border-top: 1px solid var(--line); }
 .watch__btn { min-height: var(--tap); padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); }
 .watch__btn[aria-pressed="true"] { border-color: var(--warn); color: var(--warn); }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .watch__bar { bottom: 0; } }
