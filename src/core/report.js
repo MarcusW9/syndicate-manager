@@ -78,12 +78,12 @@ export function summariseRun(events, { id = '', outcome, deaths = 0 }) {
   let turning = null;
   if (failures.length) {
     const f = failures[0];
-    turning = { text: `${f.actor.handle}'s ${f.stat} let them down. ${f.report ?? ''}`.trim(), event: events.indexOf(f) };
+    turning = { text: `${f.actor.handle}'s ${f.stat} let them down when it mattered. ${f.report ?? ''}`.trim(), event: events.indexOf(f) };
   } else if (exit) {
     turning = { text: exit.report ?? `The crew pulled out: ${exit.choice}.`, event: events.indexOf(exit) };
   } else if (rolls.length) {
     const close = [...rolls].sort((a, b) => (a.die + a.value - a.need) - (b.die + b.value - b.need))[0];
-    if (close.die + close.value - close.need <= 2) turning = { text: `${close.actor.handle}'s ${close.stat} held, just. ${close.report ?? ''}`.trim(), event: events.indexOf(close) };
+    if (close.die + close.value - close.need <= 2) turning = { text: `${close.actor.handle}'s ${close.stat} only just held up. ${close.report ?? ''}`.trim(), event: events.indexOf(close) };
   }
 
   // The standout: whoever made the most rolls work (ties: the bigger margins).
@@ -94,7 +94,7 @@ export function summariseRun(events, { id = '', outcome, deaths = 0 }) {
     byActor.set(e.actor.handle, a);
   }
   const best = [...byActor.values()].sort((a, b) => b.n - a.n || b.margin - a.margin)[0];
-  const standout = best ? { text: `${best.handle}: ${[...best.stats].map(statName).join(' and ')}, ${best.n === 1 ? 'one clean roll' : `${best.n} clean rolls`}.` } : null;
+  const standout = best ? { text: `${best.handle} pulled off ${best.n === 1 ? 'one tricky moment' : `${best.n} tricky moments`}, using ${[...best.stats].map(statName).join(' and ')}.` } : null;
 
   // What hurt us: other failures, and costs paid whatever the roll (so they don't read as bad luck).
   const hurt = [

@@ -35,7 +35,7 @@ export function renderFounding() {
         <span class="joss__badge">${jossIcon({ mood: 'happy', size: 32 })}</span>
         <div class="joss__body">
           <span class="joss__name">${esc(NAMES.partner)}</span>
-          <p class="joss__line">Six people will work for street wages, and the room sleeps three. Pick who you want to grow with. We hire the rest later.</p>
+          <p class="joss__line">Six people are willing to work for street wages, but our room above the noodle shop only sleeps three. Pick the three you want to start the crew with. Once we have more beds, we can hire more.</p>
         </div>
       </div>
       <label class="tongname">

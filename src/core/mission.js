@@ -99,8 +99,8 @@ const chargeCarriers = (crew) => crew.filter((o) => o.condition.injury !== 'crit
 /** Call-in rules (who decides at a crisis): the player every time, only when it's risky, or never (hands-off). */
 export const CALL_IN = {
   every: { name: 'Every crisis', desc: 'You make every call.' },
-  risky: { name: 'When it\'s risky', desc: 'They call you when their best option is less than even odds, at every twist, and before they pull out. Otherwise their orders decide.' },
-  never: { name: 'Never', desc: 'Their orders decide everything. A critical wound: they pull out.' },
+  risky: { name: 'When it\'s risky', desc: 'They call you when every option is more likely to fail than work, when the job takes a twist, and before they give up and leave. The rest of the time they follow their orders.' },
+  never: { name: 'Never', desc: 'They never call. Their orders decide everything, and if someone is critically wounded they abandon the job and come home.' },
 };
 export const RISKY_BELOW = 0.5;
 
@@ -855,11 +855,12 @@ export function describeCrisis(state) {
     const roller = rollerFor(state, am, choice, crew);
     const chance = successChance(roller.value, rollDifficulty(am, choice));
     const target = failureTarget(state, am, roller.op, choice);
-    const bits = [`${roller.op.handle} on ${choice.stat} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}${forewarned(am) ? `, seen coming −${AWARE.ease} difficulty` : ''}`];
+    const bits = [`${roller.op.handle} rolls ${choice.stat} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}${forewarned(am) ? `, seen coming −${AWARE.ease} difficulty` : ''}`];
     const fails = [];
-    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${choice.failureInjury} injury to ${target.handle}${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? ` (${roller.op.handle}'s judgement may soften it)` : ''}`);
-    if (choice.failureCost) fails.push(costText(choice.failureCost));
-    if (fails.length) bits.push(`If it fails: ${fails.join(', ')}`);
+    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${target.handle} takes a ${choice.failureInjury} injury${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? `, though ${roller.op.handle}'s good judgement may make it lighter` : ''}`);
+    // A cost as part of a sentence ("If it fails, heat goes up by 1"), not a list item ("+1 heat").
+    if (choice.failureCost) fails.push(...costText(choice.failureCost).split(', ').map((c) => c.replace(/^lose /, 'you lose ').replace(/^\+(\d+) heat$/, 'heat goes up by $1').replace(/^client unhappy$/, 'the client is unhappy')));
+    if (fails.length) bits.push(`If it fails, ${fails.length > 1 ? `${fails.slice(0, -1).join(', ')} and ${fails.at(-1)}` : fails[0]}`);
     return { ...view, risk: riskLabel(chance), riskReason: bits.join('. ') + '.' };
   });
   return { text: fill(crisis.text, state, am), choices };
@@ -1041,7 +1042,7 @@ export function describeCritical(state) {
     if (medic) {
       const r = stabiliser(state, am, op);
       choices.push({ id: 'stabilise', label: `${medic.handle} stabilises ${op.handle}`, available: true, cost: '+1 heat',
-        risk: riskLabel(successChance(r.value, STABILISE_DIFFICULTY)), riskReason: `${medic.handle} on medical (${r.value}${r.notes.length ? ', ' + r.notes.join(', ') : ''}). If it fails you must extract or push on.` });
+        risk: riskLabel(successChance(r.value, STABILISE_DIFFICULTY)), riskReason: `${medic.handle} rolls medical (${r.value}${r.notes.length ? ', ' + r.notes.join(', ') : ''}). If it fails, you must choose: get out now or push on.` });
     } else {
       choices.push({ id: 'stabilise', label: `Stabilise ${op.handle}`, available: false, reason: 'Needs a medic on the job' });
     }

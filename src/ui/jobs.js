@@ -61,7 +61,7 @@ function climbLine() {
     <span class="jx-gauge climb__gauge" role="progressbar" aria-label="Reputation towards the next unlock" aria-valuenow="${Math.floor(rep)}" aria-valuemin="0" aria-valuemax="${next.rep}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}</span>
     <strong class="climb__value">${Math.floor(rep)}/${next.rep}</strong>
     ${infoButton('reputation', 'About reputation and job cards')}
-    <span class="climb__next">Bigger work at ${next.rep}</span>
+    <span class="climb__next">Bigger jobs open at ${next.rep} rep</span>
   </div>
   ${infoHtml('reputation', `<p class="infotext small">${esc(`Bigger work opens up once people know your name. Finished jobs build it; aborts cost it. Rookie jobs are open from the start; the rest open at ${ladder}.`)}</p>
   <p class="infotext small">On job cards, the bars are Joss's read of the risk (more and redder is riskier), then the runners Joss would send and the job's key stats: ${ROLL_STATS.map(statIcon).join(' ')}</p>`)}`;
@@ -350,7 +350,7 @@ function renderPosts() {
   const ops = (ids) => ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
   return `
       <h2>Posts</h2>
-      <div class="infoline"><p class="muted small">Clients pay by the week for runners kept on a post.</p>${infoButton('posts', 'About posts')}</div>
+      <div class="infoline"><p class="muted small">A post is steady guard or escort work. The client pays by the week for each runner you keep there.</p>${infoButton('posts', 'About posts')}</div>
       ${infoText('posts', `Guard a door, escort a courier, watch a stall row. The runners are away for the days shown and the pay builds day by day, paid on Sunday. Most days are quiet; if the post is hit they call you: hold it, or give it up and come home. Posts teach a little but earn no fame. You can pull runners off early (trust ${CONTRACT.trust.pullOff}). New posts every Monday.`)}
       ${out.length ? `<ul class="list postsout" aria-label="On a post now">
         ${out.map((p) => {

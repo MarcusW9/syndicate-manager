@@ -334,7 +334,7 @@ function renderUpcoming(where, open = null) {
 // their answer on them; news is a log by day that never counts as unread. Joss opens the day in a bubble.
 
 const NUMBER_WORDS = ['Nothing', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things', 'Six things', 'Seven things', 'Eight things', 'Nine things'];
-export const wantYou = (n) => (n ? `${NUMBER_WORDS[n] ?? `${n} things`} ${n === 1 ? 'wants' : 'want'} you.` : 'Nothing needs you.');
+export const wantYou = (n) => (n ? `${NUMBER_WORDS[n] ?? `${n} things`} ${n === 1 ? 'wants' : 'want'} you.` : 'Nothing needs your attention right now.');
 
 /** The answer a decision card offers: what tapping it does, in words. Every one opens the message, which holds the full choice. */
 export function answerLabel(m) {

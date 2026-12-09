@@ -322,7 +322,7 @@ function renderFocus(op) {
       </div>
       <p class="muted small">${on.length
         ? `${esc(on.map(statName).join(' and '))}: ${share}% of what ${esc(op.handle)} learns in other stats goes here. They still learn from the work, and nobody grows past what they have in them.`
-        : `Pick up to ${FOCUS.max}. ${share}% of what ${esc(op.handle)} learns in other stats would go to them instead.`}</p>`;
+        : `Pick up to ${FOCUS.max} stats for ${esc(op.handle)} to work on. ${share}% of the progress they make in their other stats goes into these instead.`}</p>`;
 }
 
 /** Plain-words growth rate for an age (see core/development.js). */

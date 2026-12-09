@@ -417,7 +417,7 @@ function approachFx(k, threat) {
   if (a.days < 0) out.push(['good', `${a.days} day`]);
   if (a.days > 0) out.push(['cost', `+${a.days} day`]);
   if (a.heat) out.push(['cost', `heat +${a.heat}`]);
-  if (a.neural) out.push(['cost', `neural ${a.neural} a hack`]);
+  if (a.neural) out.push(['cost', `+${a.neural} neural load per hack`]);
   if (a.bribePerThreat) out.push(['cost', `bribes ${esc(money(fixerPrice(state, a.bribePerThreat * threat)))}`]); // as paid (the back room's Fixer)
   return out.map(([tone, text]) => `<span class="pfx__c pfx__c--${tone}">${text}</span>`).join('');
 }
