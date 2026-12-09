@@ -97,8 +97,34 @@ export function justFinished(am) {
   return live && am?.done && live.key === watchKey(am) ? { zone: live.zone ?? am.zone } : null;
 }
 
+/**
+ * Is the watch on screen about to move this job from one stop to the next? Then app.js fades the map out to
+ * black first (fadeOutStop) and draws the new stop after, which fades in from the same black (2026-12-09).
+ * Not before the first stop: the map is already under the held black card (travelCard).
+ */
+export function leavingStop(root, am) {
+  if (!live || live.faded || !am?.maps?.at || am.done || !root.contains(live.el)) return false;
+  const [job, at] = live.key.split('|');
+  return job === am.jobId && at !== '' && at !== am.maps.at;
+}
+
+let leaving = null; // the fade-out's timer (fadeOutStop)
+const FADE_OUT_MS = 600; // styles.css .watch__travel--out
+
+/** Fade the map out to black under the next stop's time and place, then call then() (app.js: render). */
+export function fadeOutStop(am, then) {
+  if (leaving || !live) return; // already fading: the draw at its end shows the newest state
+  if (live.timer) clearTimeout(live.timer);
+  live.timer = null;
+  const tpl = templateById(am.templateId);
+  travelCover(live.el, stopOf(tpl, am.maps.at, am), 'out');
+  const me = live;
+  leaving = setTimeout(() => { leaving = null; me.faded = true; then(); }, FADE_OUT_MS);
+}
+
 /** Stop the clock (the job ended, or the page changed). */
 export function stopWatch() {
+  if (leaving) { clearTimeout(leaving); leaving = null; }
   if (live) lastKey = live.key;
   if (live?.timer) clearTimeout(live.timer);
   if (live?.fastTimer) clearTimeout(live.fastTimer);
@@ -121,23 +147,24 @@ function travelCard(el, am, before) {
   const at = am.maps.at;
   if (!at) {
     const step = currentStep(am);
-    if (step?.type === 'stop' && !dayDone(am)) travelCover(el, stopOf(tpl, step.id, am), true);
+    if (step?.type === 'stop' && !dayDone(am)) travelCover(el, stopOf(tpl, step.id, am), 'hold');
     return;
   }
   if (!before || before === watchKey(am) || before.split('|')[0] !== am.jobId) return;
-  travelCover(el, stopOf(tpl, at, am), false);
+  travelCover(el, stopOf(tpl, at, am), 'in');
 }
 
-/** The black card over the map: hold (stays until the next draw replaces it) or fading out. */
-function travelCover(el, stop, hold) {
+/** The black card over the map: 'hold' (stays until the next draw replaces it), 'out' (fades up to black: the map
+ * leaving a stop) or 'in' (black, then fades away: the new stop's map arriving). */
+function travelCover(el, stop, kind) {
   const map = el.querySelector('.watch__map');
   if (!map) return;
   const card = document.createElement('div');
-  card.className = `watch__travel${hold ? ' watch__travel--hold' : ''}`;
+  card.className = `watch__travel${kind === 'in' ? '' : ` watch__travel--${kind}`}`;
   card.setAttribute('role', 'status');
   card.innerHTML = `<b class="watch__travel-time">${stop.time ?? ''}</b><span class="watch__travel-place">${stop.place ?? ''}</span>`;
   map.append(card);
-  if (hold) return;
+  if (kind !== 'in') return;
   card.addEventListener('animationend', () => card.remove(), { once: true });
   setTimeout(() => card.remove(), 3000); // reduced motion or no animation: never leave it up
 }

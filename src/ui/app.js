@@ -17,7 +17,7 @@ import { runBattle } from '../core/mission.js';
 import { takeFightChange } from './fightscreen.js';
 import { autoStep } from '../core/autorun.js';
 import { fitGearArt, fitSlots } from './board.js';
-import { isWatching, syncWatch, justFinished, stopWatch, mountWatch } from './watch.js';
+import { isWatching, syncWatch, justFinished, stopWatch, mountWatch, leavingStop, fadeOutStop } from './watch.js';
 import { saveGame, unreadableSave, backupDue, saveTrouble, getPref } from '../save/save.js';
 import { renderLeadName, wordLines } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
@@ -145,6 +145,8 @@ export function render() {
   const am = state.activeMission;
   // ...unless saving has just started or stopped failing: then the whole page is drawn, so the banner shows or goes.
   if (am && isWatching(root, am) && troubleKey() === drawnTrouble) return syncWatch(state);
+  // The crew moves on to the next stop of a multi-map job: the map fades out to black, then the new stop is drawn (ui/watch.js).
+  if (am && leavingStop(root, am)) return fadeOutStop(am, render);
   drawnTrouble = troubleKey();
   const finishing = justFinished(am); // the job ended on this step: walk out, then the end card
   stopWatch();

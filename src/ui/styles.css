@@ -1166,6 +1166,9 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .watch__travel--hold { animation: none; opacity: 1; }
 @keyframes watch-travel { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .watch__travel { animation-duration: 1.2s; } }
+/* Leaving a stop: black fades up over the old map, then the new stop's card takes over (ui/watch.js fadeOutStop, FADE_OUT_MS). */
+.watch__travel--out { animation: watch-travel-out 0.6s ease-in forwards; }
+@keyframes watch-travel-out { from { opacity: 0; } to { opacity: 1; } }
 .watch__alert { position: absolute; right: 8px; top: 8px; display: inline-flex; gap: 3px; align-items: center; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: rgba(11, 13, 17, 0.85); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
 .watch__alert i { width: 9px; height: 9px; border-radius: 2px; background: var(--line); display: inline-block; }
 .watch__alert i.is-on { background: var(--danger); }
