@@ -183,6 +183,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 103 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v109: `op.founder` marks the first crew (`core/oath.js`: sworn from day one for a week's wage); migration reads it off a runner's first history line, 'Day 1: one of the founding crew'.
 - v108: the rank is the division (2026-12-09): `state.rank` and `state.rivals.playerRank` go (`core/tong.js rankOf` reads `state.pyramid.division`); `your_tier` talk is dropped; a let-go card's `fromTier` becomes its old house's division (a house's rung is its division now).
 - v107: `state.rivals.sale` (one sale or null) becomes `state.rivals.sales`, a list of `{ tongId, cardIds, untilDay }`, one a house; a tong may carry `soldDay` (the day it last started selling; with the pyramid it rests a year after). Migration wraps the old sale in a list (`core/overreach.js`).
 - v106: the recruit intake (`core/intake.js`): `state.rivals.intake` `{ target, carry }` (set on its first Sunday), a card's optional `debut` and `origin`, a tong's optional `rookieSeason`. No migration writes.

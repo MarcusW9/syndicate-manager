@@ -1330,6 +1330,13 @@ function migrate(state) {
     }
     state.version = 108;
   }
+  if (state.version === 108) {
+    // v109 (2026-12-09): the founders may be sworn from day one, for a week's wage (core/oath.js). `op.founder` marks them,
+    // read off their first history line ('Day 1: one of the founding crew', which every founder got). No notice for an old
+    // game: the runner's page offers the ceremony.
+    for (const op of state.crew ?? []) if (op.history?.[0] === 'Day 1: one of the founding crew') op.founder = true;
+    state.version = 109;
+  }
   repairCrewsOut(state);
   return state;
 }
