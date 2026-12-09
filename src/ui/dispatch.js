@@ -349,8 +349,9 @@ function boardSlide() {
   };
 }
 
-/** The Updates filters (2026-11-30): each chip and the message types it holds; a type not listed shows under All only. */
-const NEWS_FILTERS = [['all', 'All', null], ['crew', 'Crew', ['crew', 'scout']], ['street', 'Street', ['rumour', 'warning']], ['money', 'Money', ['finance']], ['jobs', 'Jobs', ['job', 'report']]];
+/** The Updates filters (2026-11-30): each chip and the message types it holds; a type not listed shows under All only. Unread
+ *  (owner, 2026-12-09: "can unread be a filter too") holds every kind not yet opened. */
+const NEWS_FILTERS = [['all', 'All', null], ['unread', 'Unread', null], ['crew', 'Crew', ['crew', 'scout']], ['street', 'Street', ['rumour', 'warning']], ['money', 'Money', ['finance']], ['jobs', 'Jobs', ['job', 'report']]];
 /** A message's first sentence, for the line under its title. */
 const firstLine = (m) => String(m.body ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0];
 
@@ -362,17 +363,20 @@ const firstLine = (m) => String(m.body ?? '').replace(/\s+/g, ' ').trim().split(
 function updatesList() {
   const news = state.inbox.filter((m) => !isDecision(state, m));
   const all = V.deskAllNews;
-  const types = all ? NEWS_FILTERS.find(([id]) => id === V.newsFilter)?.[2] : null;
-  const keep = all ? news.filter((m) => !types || types.includes(m.type)) : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
+  const filter = V.newsFilter ?? 'all';
+  const types = all ? NEWS_FILTERS.find(([id]) => id === filter)?.[2] : null;
+  const unread = news.filter((m) => !m.read).length;
+  const shown = (m) => (filter === 'unread' ? !m.read : !types || types.includes(m.type));
+  const keep = all ? news.filter(shown) : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
   const more = news.length > keep.length || news.length > 3; // wide screens show only three or four rows, so the button stays while any are tucked away
   const row = (m) => `<li><button class="dsp-row dsp-row--news ${m.read ? '' : 'is-new'}" data-action="open-message" data-id="${esc(m.id)}">
-        <span class="dsp-row__tag dsp-tag--${esc(m.type ?? '')}">${esc(m.type ?? '')}</span><span class="dsp-row__title">${esc(m.subject)}</span>${all ? `<span class="dsp-row__day">Day ${m.day}</span>` : ''}${firstLine(m) ? `<span class="dsp-row__prev">${esc(firstLine(m))}</span>` : ''}</button></li>`;
-  const chips = all ? `<div class="dsp-chips" role="group" aria-label="Show">${NEWS_FILTERS.map(([id, label]) => `<button class="dsp-chip ${(V.newsFilter ?? 'all') === id ? 'is-on' : ''}" data-action="news-filter" data-id="${id}" aria-pressed="${(V.newsFilter ?? 'all') === id}">${label}</button>`).join('')}</div>` : '';
+        <span class="dsp-row__tag dsp-tag--${esc(m.type ?? '')}">${esc(m.type ?? '')}</span>${m.read ? '' : '<span class="sr-only">Unread: </span>'}<span class="dsp-row__title">${esc(m.subject)}</span>${all ? `<span class="dsp-row__day">Day ${m.day}</span>` : ''}${firstLine(m) ? `<span class="dsp-row__prev">${esc(firstLine(m))}</span>` : ''}</button></li>`;
+  const chips = all ? `<div class="dsp-chips" role="group" aria-label="Show">${NEWS_FILTERS.map(([id, label]) => `<button class="dsp-chip ${id === 'unread' ? 'dsp-chip--unread' : ''} ${filter === id ? 'is-on' : ''}" data-action="news-filter" data-id="${id}" aria-pressed="${filter === id}">${label}${id === 'unread' ? ` <span class="dsp-chip__n">${unread}</span>` : ''}</button>`).join('')}</div>` : '';
   return `<section class="dsp-list dsp-list--grow ${all ? 'is-all' : ''}" aria-label="Updates">
       <h2 class="dsp-h">${all ? '<button class="dsp-back linkbtn" data-action="desk-news-all">‹ Back</button>' : ''}Updates <span class="dsp-h__n">${all ? `${keep.length} of ${news.length}` : 'Crew, street and board news'}</span></h2>
       ${chips}
-      ${keep.length ? `<ul class="dsp-rows ${all ? 'scrollbox' : ''}">${keep.map(row).join('')}</ul>` : `<p class="muted small">${all ? 'Nothing of this kind.' : 'Nothing yet.'}</p>`}
-      ${more || all ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all" aria-expanded="${all}">${all ? 'Only the latest' : `All news (${news.length})`}</button>` : ''}
+      ${keep.length ? `<ul class="dsp-rows ${all ? 'scrollbox' : ''}">${keep.map(row).join('')}</ul>` : `<p class="muted small">${!all ? 'Nothing yet.' : filter === 'unread' ? 'All read. Nothing new waiting.' : 'Nothing of this kind.'}</p>`}
+      ${more || all ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all" aria-expanded="${all}">${all ? 'Only the latest' : `All news (${news.length}${unread ? `, ${unread} unread` : ''})`}</button>` : ''}
     </section>`;
 }
 

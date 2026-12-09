@@ -4033,6 +4033,17 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-row__prev { flex: 1 0 100%; padding-left: 82px; font-size: 0.82rem; color: var(--dsp-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsp-tag--crew { color: var(--dsp-teal); } .dsp-tag--scout { color: #b79be0; } .dsp-tag--rumour { color: var(--dsp-amber); }
 .dsp-tag--warning { color: var(--dsp-red); } .dsp-tag--finance { color: #7fc47a; } .dsp-tag--job { color: #8fa6c8; } .dsp-tag--report { color: #d6cfd3; }
+/* Read and unread (owner, 2026-12-09: "can the unread on this screen be visually different from read"): an unread row carries a
+   teal edge, a faint tint and a small square before its title; a read one steps back (dim title, tag and first line). */
+.dsp-row--news .dsp-row__title { color: #a59ea3; font-weight: 400; }
+.dsp-row--news:not(.is-new) .dsp-row__tag { opacity: 0.6; }
+.dsp-row--news:not(.is-new) .dsp-row__prev { color: #6f6870; }
+.dsp-row--news.is-new { background: rgba(111, 184, 176, 0.06); box-shadow: inset 3px 0 0 var(--dsp-teal); }
+.dsp-row--news.is-new .dsp-row__title { color: var(--text); font-weight: 600; }
+.dsp-row--news.is-new .dsp-row__title::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 8px 0 0; vertical-align: 0.12em; background: var(--dsp-teal); }
+.dsp-row--news.is-new .dsp-row__day { color: var(--dsp-teal); }
+.dsp-chip__n { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.dsp-chip--unread .dsp-chip__n { color: var(--dsp-teal); }
 @media (max-width: 479px) { /* a phone: the tag sits over the title, so the title gets the width */
   .dsp-row--news .dsp-row__tag { flex: 1 0 100%; }
   .dsp-row__prev { padding-left: 0; }
