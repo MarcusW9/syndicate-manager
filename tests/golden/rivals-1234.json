@@ -7,7 +7,7 @@
     "habit": "boutique",
     "home": "oldTown",
     "halls": 1,
-    "tier": "backroom"
+    "tier": "backRooms"
    },
    {
     "name": "Neon Dragon Court",
@@ -15,7 +15,7 @@
     "habit": "grinder",
     "home": "nightMarket",
     "halls": 2,
-    "tier": "street"
+    "tier": "stairwells"
    },
    {
     "name": "Grey Hour Society",
@@ -23,7 +23,7 @@
     "habit": "oldhouse",
     "home": "basin",
     "halls": 1,
-    "tier": "backroom"
+    "tier": "backRooms"
    },
    {
     "name": "D&L Partners",
@@ -31,7 +31,7 @@
     "habit": "oldhouse",
     "home": "heights",
     "halls": 2,
-    "tier": "street"
+    "tier": "stairwells"
    },
    {
     "name": "Lower Arcade Lot",
@@ -39,7 +39,7 @@
     "habit": "workshop",
     "home": "heights",
     "halls": 1,
-    "tier": "backroom"
+    "tier": "backRooms"
    },
    {
     "name": "Cleaver Hand",
@@ -47,7 +47,7 @@
     "habit": "grinder",
     "home": "oldTown",
     "halls": 1,
-    "tier": "backroom"
+    "tier": "backRooms"
    }
   ],
   "cards": [
@@ -301,7 +301,7 @@
     "habit": "boutique",
     "home": "oldTown",
     "halls": 2,
-    "tier": "street"
+    "tier": "stairwells"
    },
    {
     "name": "Neon Dragon Court",
@@ -309,7 +309,7 @@
     "habit": "grinder",
     "home": "nightMarket",
     "halls": 2,
-    "tier": "street"
+    "tier": "stairwells"
    },
    {
     "name": "Grey Hour Society",
@@ -317,7 +317,7 @@
     "habit": "oldhouse",
     "home": "basin",
     "halls": 2,
-    "tier": "street"
+    "tier": "stairwells"
    },
    {
     "name": "D&L Partners",
@@ -325,7 +325,7 @@
     "habit": "oldhouse",
     "home": "heights",
     "halls": 3,
-    "tier": "district"
+    "tier": "street"
    },
    {
     "name": "Lower Arcade Lot",
@@ -333,7 +333,7 @@
     "habit": "workshop",
     "home": "heights",
     "halls": 2,
-    "tier": "street"
+    "tier": "stairwells"
    },
    {
     "name": "Cleaver Hand",
@@ -341,7 +341,7 @@
     "habit": "grinder",
     "home": "oldTown",
     "halls": 1,
-    "tier": "backroom"
+    "tier": "backRooms"
    }
   ],
   "cards": [

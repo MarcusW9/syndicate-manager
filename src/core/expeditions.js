@@ -41,6 +41,7 @@ import { typeAt } from './loot.js';
 import { generateRecruit, LEAD_DAYS } from './recruits.js';
 import { INTEL_DAYS, INTEL_BONUS } from './sidetasks.js';
 import { goalLine, startFacts, capLog, jossClose, asQuiet, markDays } from './advlog.js';
+import { copyState } from './copy.js';
 
 const districtText = (d) => NAMES.districtsInText?.[d] ?? NAMES.districts?.[d] ?? d;
 const names = (ops) => (ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle}` : ops[0]?.handle ?? 'The crew');
@@ -108,7 +109,7 @@ export function canSend(state, goal, district, crewIds) {
 /** Send a crew on an expedition. They're away for the goal's days; the prize is settled now (what they'll be after). */
 export function sendExpedition(prev, { goal, district, crewIds }) {
   if (!canSend(prev, goal, district, crewIds).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const ex = (state.expeditions ??= { active: [], seq: 0 });
   ex.seq += 1;
   const g = GOALS[goal];
@@ -436,7 +437,7 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false 
 export function pullOutExpedition(prev, id) {
   const e0 = expeditionById(prev, id);
   if (!e0 || e0.waiting) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const e = expeditionById(state, id);
   closeExpedition(state, e, 'failed', { text: 'You called them home early. Everyone came back.' });
   return state;

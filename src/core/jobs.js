@@ -18,7 +18,6 @@ import { callingClients, trustOf, trustPay } from './clients.js';
 import { rumourFor } from './rumours.js';
 import { pickPrep } from './prep.js';
 import { pickVariant, jobTitle } from './variants.js';
-import { TONG_RANKS } from '../data/tong.js';
 import { DISTRICT_CARDS } from '../data/city.js';
 import { payStep, workWeight, clientWeight } from './stakes.js';
 
@@ -115,6 +114,8 @@ export const jobGate = (templateId) => {
   return tpl.rookie ? 0 : JOB_GATES[tpl.threat] ?? 0;
 };
 
+/** The Silt opens with the tong's third hall (2026-12-05; held to the hall count when the rank became the division, 2026-12-09). */
+export const SILT_HALLS = 3;
 const SILT_LEADS = [
   { stage: 'filters', job: 'above_the_waterline', client: 'ferryman',
     subject: 'The Ferryman: a way into the Silt', body: '“I’ll take you to the Tide Steps. Bring the pump people their filters. Let them decide what to make of you.”' },
@@ -199,8 +200,8 @@ export function addOffer(state, templateId, { rng = null, clientId = null } = {}
 /** A story lead is extra to the normal board and can be retried if it expires or is abandoned. */
 export function postSiltLead(state, announce = false) {
   if (!state.siltProgress) {
-    const rank = TONG_RANKS.findIndex((r) => r.id === state.rank);
-    if (rank < TONG_RANKS.findIndex((r) => r.id === 'district')) return;
+    // The third hall opens it (was District rank, three halls, until the rank became the division, 2026-12-09).
+    if ((state.halls ?? []).length < SILT_HALLS) return;
     state.siltProgress = 'filters';
     announce = true;
   }

@@ -3,6 +3,7 @@
 // player's money, heat, halls or rolls. Run with: npm test
 
 import { test } from 'node:test';
+import { MOBILITY } from '../src/data/mobility.js';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
@@ -291,7 +292,10 @@ test('the view walk finds no digits or numbers in a read, a chip, the file or th
 test('with the player doing nothing, cash, heat and halls match a run with no rivals at all', () => {
   const a = game(23); const b = structuredClone(a); b.rivals = null;
   let x = a; let y = b;
-  for (let i = 0; i < 52 * 7; i++) { x = advanceDay(x); y = advanceDay(y); }
+  // Offers for our runners (tests/mobility.test.js) are the one door by which the houses reach a player doing nothing, and
+  // since 2026-12-09 they come from the start; closed here (as a one-hall game had them before), so the rest must match.
+  const was = MOBILITY.minRung; MOBILITY.minRung = Infinity;
+  try { for (let i = 0; i < 52 * 7; i++) { x = advanceDay(x); y = advanceDay(y); } } finally { MOBILITY.minRung = was; }
   assert.equal(x.rngCounter, y.rngCounter);
   assert.equal(x.cash, y.cash);
   assert.deepEqual(x.heat, y.heat);

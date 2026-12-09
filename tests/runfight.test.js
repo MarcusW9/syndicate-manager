@@ -110,6 +110,8 @@ test('a watched engine-2 fight waits for orders each round unless handed off; ha
 
 // --- the death rule -----------------------------------------------------------------------------------
 
+// The death rule over every engine-2 job lives in tests/deathrule.js, run in three files (deathrule-1..3.test.js) at once (2026-12-09).
+
 test('the shown chance of a death is the played one: the planning read\'s dead share is the share of the same fights that kill', () => {
   const crew = createNewGame({ seed: 12, startCrew: 'fresh' }).crew.slice(0, 4);
   const args = { type: 'holdExtract', diff: 14, threat: 4, site: 'docks', crew, approach: 'loud', risk: 'committed' };

@@ -2,6 +2,13 @@
 // (A 78-week run takes about 14 seconds; four workers keep the test to a few minutes.)
 import { parentPort, workerData } from 'node:worker_threads';
 import { playWeeks, carefulPolicy } from './play.js';
+import { MOBILITY } from '../src/data/mobility.js';
+
+// Fame on a crew no other house approaches, as every run here was measured before 2026-12-09, when offers for our runners
+// came only from Street rank (these runs keep one hall). From the start, matching every offer (tests/play.js keepPeople)
+// took the median cash at week 52 from 79,930 to 40,330: an economy question for the playtest (decision log 2026-12-09),
+// not fame's. Closed in this worker only.
+MOBILITY.minRung = Infinity;
 
 const weekOf = (day) => Math.ceil(day / 7);
 const dayIn = (line, what) => { const m = line.match(new RegExp(`^Day (\\d+): ${what}`)); return m ? +m[1] : null; };

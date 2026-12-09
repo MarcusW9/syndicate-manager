@@ -1,14 +1,13 @@
-// Rival offers to our runners (part D3; DESIGN.md 2026-11-09). On Sunday, once the tong is Street rank
-// or bigger, a rival may make one offer for one runner who is free and not hurt. Joss warns a week
+// Rival offers to our runners (part D3; DESIGN.md 2026-11-09). On Sunday, from MOBILITY.minRung (the start since 2026-12-09;
+// was Street rank), a rival may make one offer for one runner who is free and not hurt. Joss warns a week
 // ahead as a decision message: Match it (they stay; their pay goes up) or Let them go (the rival pays us
 // a buyout by the same rule as ours, core/dossier.js buyoutAmount). Unanswered, they go at the end of
 // the week. Loyalty makes it rarer; every roll is hashRng, so no other roll moves.
 // State: `op.poachSnoozeUntil`, message kind 'poach'. The leaver becomes a card in the buying tong.
 
 import { MOBILITY, POACH_TEXT, fill } from '../data/mobility.js';
-import { TONG_RANKS } from '../data/tong.js';
 import { hashRng } from './rng.js';
-import { rankForHalls } from './tong.js';
+import { rankIndexOf } from './tong.js';
 import { loyaltyPoints, addLoyalty } from './loyalty.js';
 import { askOf, round50 } from './pricing.js';
 import { divisionOf } from './stakes.js';
@@ -23,13 +22,11 @@ import { bookGrade } from './book.js';
 import { OATH } from '../data/oath.js';
 import { BOOK_TEXT } from '../data/rivals.js';
 
-const rankIndex = (id) => TONG_RANKS.findIndex((r) => r.id === id);
-
 /** A week's chance this runner is approached. */
 export function poachChance(op) {
   const base = MOBILITY.base[op.tier] ?? MOBILITY.base.rookie;
   const mult = op.legend || op.fame === 'legend' ? MOBILITY.legendMult : op.fame === 'elite' ? MOBILITY.eliteMult : 1;
-  return base * mult * (isSworn(op) ? OATH.approachMult : 1) * Math.pow(1 - loyaltyPoints(op) / 100, MOBILITY.loyaltyPower);
+  return base * mult * (op.founder ? MOBILITY.founderMult : 1) * (isSworn(op) ? OATH.approachMult : 1) * Math.pow(1 - loyaltyPoints(op) / 100, MOBILITY.loyaltyPower);
 }
 
 const busyIds = (state) => new Set([
@@ -81,7 +78,7 @@ export function weeklyPoach(state) {
     m.resolved = true; m.blocking = false;
     m.payload.outcome = op && tong && tong.status === 'active' ? execute(state, op, tong, POACH_TEXT.lapsed) : `${op?.handle ?? 'They'} stayed; the offer fell through.`;
   }
-  if (!state.rivals || rankIndex(rankForHalls((state.halls ?? []).length).id) < rankIndex(MOBILITY.minRank)) return;
+  if (!state.rivals || rankIndexOf(state) < MOBILITY.minRung) return;
   const week = Math.floor(state.day / 7);
   const cands = state.crew.filter((op) => free(state, op, busy) && !open(state, op) && (op.poachSnoozeUntil ?? 0) <= state.day)
     .filter((op) => hashRng('poach', state.seed ?? 0, op.id, week)() < poachChance(op));

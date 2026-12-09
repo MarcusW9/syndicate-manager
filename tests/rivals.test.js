@@ -7,7 +7,8 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { syncHalls } from '../src/core/halls.js';
-import { rankForHalls } from '../src/core/tong.js';
+import { rankForHalls, rankOf } from '../src/core/tong.js';
+import { MOBILITY } from '../src/data/mobility.js';
 import { seedRivals, weeklyRivals, rivalView, namesOnTheStreet, mondayWord, tongsByTier, tongTier } from '../src/core/rivals.js';
 import { ratingOf, cardRating, ratingWord, tierWord } from '../src/core/rating.js';
 import { generateRecruit, recruitToOperative } from '../src/core/recruits.js';
@@ -31,14 +32,17 @@ const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
 const weeks = (s, n, from = 0) => { for (let w = from; w < from + n; w++) { s.day = 7 * (w + 1); weeklyRivals(s); } return s; };
 const q = (a, p) => [...a].sort((x, y) => x - y)[Math.floor(a.length * p)];
 
-test('rankForHalls is the one ladder: the player and the rivals', () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map((n) => rankForHalls(n).id), ['backroom', 'backroom', 'street', 'district', 'city', 'harbour', 'harbour']);
-  const s = game();
-  assert.equal(s.rank, 'backroom');
+// 2026-12-09: the rank is the division (tests/pyramid.test.js); halls are the rank only in a game without the pyramid.
+test('without the pyramid, a hall count is the one ladder for the player and the rivals', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 9].map((n) => rankForHalls(n).id), ['backRooms', 'backRooms', 'stairwells', 'street', 'districts', 'harbour', 'great', 'great']);
+  const s = createNewGame({ seed: 42, startCrew: 'fresh', pyramid: false });
+  assert.equal(rankOf(s).id, 'backRooms');
   s.halls.push(...[1, 2].map((i) => ({ ...s.halls[0], district: 'd' + i })));
   syncHalls(s);
-  assert.equal(s.rank, rankForHalls(3).id);
-  assert.equal(tierWord(3), s.rank);
+  assert.equal(rankOf(s).id, rankForHalls(3).id);
+  assert.equal(tierWord({ halls: 3 }), rankOf(s).id);
+  const p = game(); p.halls.push(...[1, 2].map((i) => ({ ...p.halls[0], district: 'd' + i }))); syncHalls(p);
+  assert.equal(rankOf(p).id, 'backRooms', 'with the pyramid, halls do not move the rank');
 });
 
 test('the same seed gives the same tongs; different seeds differ', () => {
@@ -83,7 +87,10 @@ test('isolation: the rival step never moves rngCounter, and play is the same wit
   b.rivals = null;
   assert.equal(a.rngCounter, b.rngCounter, 'seeding moves no roll');
   let x = a; let y = b;
-  for (let i = 0; i < 70; i++) { x = advanceDay(x); y = advanceDay(y); }
+  // Offers for our runners reach a player from the start since 2026-12-09 (tests/mobility.test.js): closed here, as a
+  // one-hall game had them before, so the rest must match.
+  const was = MOBILITY.minRung; MOBILITY.minRung = Infinity;
+  try { for (let i = 0; i < 70; i++) { x = advanceDay(x); y = advanceDay(y); } } finally { MOBILITY.minRung = was; }
   assert.ok(x.rivals.word !== undefined);
   assert.equal(x.rngCounter, y.rngCounter);
   assert.equal(x.cash, y.cash);
@@ -124,7 +131,7 @@ test('sim band: the tongs change tier, none sits on top all year, and the city i
   let seedsWithChange = 0; let topAllYear = 0; let flat = 0;
   const N = 60;
   for (let seed = 1; seed <= N; seed++) {
-    const s = game(seed);
+    const s = createNewGame({ seed, startCrew: 'fresh', pyramid: false }); // the hall ladder (2026-12-09: with the pyramid a house's tier is its division, moved by the settle, tests/pyramid.test.js)
     const seen = new Map(s.rivals.tongs.map((t) => [t.id, new Set([tongTier(t)])]));
     for (let w = 0; w < 52; w++) { weeks(s, 1, w); for (const t of s.rivals.tongs.filter((x) => x.status === 'active')) (seen.get(t.id) ?? seen.set(t.id, new Set()).get(t.id)).add(tongTier(t)); }
     if ([...seen.values()].some((set) => set.size > 1)) seedsWithChange++;
@@ -234,23 +241,17 @@ test('the lines read cleanly: no doubled words, no stray punctuation, variants s
   for (const kind of ['took_work', 'gone_quiet', 'rise_begin']) assert.ok((all.get(kind)?.size ?? 0) >= 3, `${kind} uses several variants`);
 });
 
-test("the player's own tong moving up a rung is talked about, once, with no number", () => {
+test("our own tong's rank is not talked about (your_tier retired 2026-12-09: the settle's lines and the season review say it)", () => {
   const s = game(61);
-  assert.equal(s.rivals.playerRank, 'backroom');
+  assert.equal(s.rivals.playerRank, undefined);
   weeks(s, 2);
-  assert.ok(!s.rivals.word.some((w) => w.kind === 'your_tier'));
+  const before = rankOf(s).id;
   s.halls.push({ ...s.halls[0], district: 'docks' });
   syncHalls(s);
-  assert.equal(s.rank, 'street');
+  assert.equal(rankOf(s).id, before, 'a hall does not move the rank');
   s.day = 7 * 3; weeklyRivals(s);
-  const said = s.rivals.word.filter((w) => w.kind === 'your_tier');
-  assert.equal(said.length, 1);
-  s.day = 7 * 3 + 1;
-  const lines = mondayWord(s).filter((w) => w.kind === 'your_tier');
-  assert.equal(lines.length, 1);
-  assert.equal(lines[0].tier, 'street');
-  s.day = 7 * 4; weeklyRivals(s);
-  assert.equal(s.rivals.word.filter((w) => w.kind === 'your_tier').length, 1, 'said once');
+  assert.ok(!s.rivals.word.some((w) => w.kind === 'your_tier'));
+  assert.equal(WORD_TEXT.your_tier, undefined, 'the line is gone');
 });
 
 test('Monday talk is at most three lines, newest week only, and mentions no result or number', () => {
@@ -372,7 +373,7 @@ test(`golden (${label}): a fixed seed gives the stored snapshot, after seeding a
   });
   const s = game(1234);
   const out = { seeded: snap(s.rivals), after4: snap(weeks(s, 4).rivals) };
-  // C4: stories and names we let go, after a SCRIPTED D3 departure (D3 needs Street rank, so the seed can't be relied on to make one).
+  // C4: stories and names we let go, after a SCRIPTED D3 departure (scripted, so the snapshot does not hang on the seed making one).
   const c4 = game(1234);
   weeks(c4, 4);
   const leaver = c4.crew[0]; const buyer = c4.rivals.tongs[0]; buyer.wealth = 80000;

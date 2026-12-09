@@ -4,6 +4,7 @@ import { hallIn, residents, bedsOf, canOpenHall, nextHallExpansion, buyPrice, ca
 import { openRaids, defenceCut, raidOn, defencesIn, defenders, hallShut, raidThreat, postAssignments } from '../core/raids.js';
 import { HALL_SITES, HOME_HALL } from '../data/halls.js';
 import { rankOf } from '../core/tong.js';
+import { pyramidOn, ourPlace, ordinal } from '../core/pyramid.js';
 import { TONG_RANKS, TONG_EXPLAINER } from '../data/tong.js';
 import { hallBuildLine, buildingsOf, planSvg, buildGrid, compoundOverlay, raidWaysFor, planKey, buildSheet, buildPalette, defenceLine } from './hallbuild.js';
 import { hasHallArt, insideBox, SPRITE_SHEET } from './hallart.js';
@@ -256,12 +257,13 @@ function postsPanel(d, r) {
 /**
  * Tong: what we've built, in the instrument look (2026-12-08; owner's picks in docs/mockups/2026-12-07-tong/: C, the ledger, for
  * Halls and the Armoury; B, cards, for the Elders' Table). The head is Today's week row with the status line and Rename; the side
- * column holds the rank as a ladder, the week's costs and Needs you.
+ * column holds the rank (our division and place, 2026-12-09) as a ladder, the week's costs and Needs you.
  */
 export function renderTong() {
   const tab = ['halls', 'armoury', 'office'].includes(V.tongTab) ? V.tongTab : 'halls';
   const halls = (state.halls ?? []).length;
   const rank = rankOf(state);
+  const place = pyramidOn(state) ? ourPlace(state) : null;
   const body = tab === 'halls' ? renderHalls()
     : tab === 'office' ? renderBackOffice(state)
       : renderArmoury({ ...gearUi, embedded: true, tab: V.armouryTab, stashOpen: V.stashOpen, sellPick: V.sellPick, subTabs, face }, state);
@@ -270,7 +272,7 @@ export function renderTong() {
       <div class="jx-head">
         <h1 class="sr-only">Tong</h1>
         ${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury'], ['office', NAMES.backOffice]], tab)}
-        <p class="jx-status"><b>${esc(tongNameOf(state))}</b> · ${esc(rank.name)} tong · <b>${halls}</b> hall${halls === 1 ? '' : 's'} · <b>${residentsTotal()}/${totalBeds()}</b> beds</p>
+        <p class="jx-status"><b>${esc(tongNameOf(state))}</b> · ${esc(rank.name)} tong${place ? `, ${ordinal(place.place)} of ${place.of}` : ''} · <b>${halls}</b> hall${halls === 1 ? '' : 's'} · <b>${residentsTotal()}/${totalBeds()}</b> beds</p>
         ${V.tongNaming !== null ? '' : '<button class="tx-rename" data-action="tong-rename" aria-label="Rename the tong"><span class="tx-rename__w">Rename </span>✎</button>'}
       </div>
       ${V.tongNaming !== null ? `<div class="tongname tongname--edit tx-naming">
@@ -280,13 +282,13 @@ export function renderTong() {
       </div>` : ''}
       <div class="jx-cols tx-cols">
         <div class="tx-main">${body}</div>
-        ${tongSide(rank)}
+        ${tongSide(rank, place)}
       </div>
     </div>`;
 }
 
-/** Tong's side column: the rank as a ladder and what the next rung needs, the week's costs and beds, and Needs you. */
-function tongSide(rank) {
+/** Tong's side column: the rank (the division) as a ladder with our place on its table, the week's costs and beds, and Needs you. */
+function tongSide(rank, place) {
   const halls = state.halls ?? [];
   const ri = TONG_RANKS.findIndex((r) => r.id === rank.id);
   const next = TONG_RANKS[ri + 1];
@@ -308,8 +310,9 @@ function tongSide(rank) {
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>${esc(tongNameOf(state))}</p>
           <span class="jx-ph__r">${esc(rank.name)} <button class="infobtn ${openInfo.has('tong') ? 'is-on' : ''}" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="What's a tong?">i</button></span></div>
         ${infoText('tong', TONG_EXPLAINER)}
-        <ol class="tx-ladder">${TONG_RANKS.map((r, i) => `<li class="${i === ri ? 'is-ours' : i < ri ? 'is-done' : ''}"><span aria-hidden="true">${i <= ri ? '■' : '□'}</span> ${esc(r.name)}<small>${i === ri ? 'we are here' : `${i + 1} hall${i ? 's' : ''}`}</small></li>`).reverse().join('')}</ol>
-        <p class="tx-next">${next ? `Another hall would make us a <b>${esc(next.name)}</b> tong.` : 'We are as high as a tong goes.'}</p>
+        <ol class="tx-ladder">${TONG_RANKS.map((r, i) => `<li class="${i === ri ? 'is-ours' : i < ri ? 'is-done' : ''}"><span aria-hidden="true">${i <= ri ? '■' : '□'}</span> ${esc(r.name)}${i === ri ? '<small>we are here</small>' : ''}</li>`).reverse().join('')}</ol>
+        <p class="tx-next">${place ? `<b>${ordinal(place.place)}</b> of ${place.of} in the ${esc(rank.name)}. ` : ''}${next ? `Finish high on the table to move up to the <b>${esc(next.name)}</b>.` : 'We are as high as a tong goes.'}</p>
+        ${place ? '<button class="jx-link" data-action="our-table">See the table ›</button>' : ''}
       </section>
       <section class="jx-panel" aria-label="What the tong costs a week">
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Week // </span>what the tong costs</p></div>

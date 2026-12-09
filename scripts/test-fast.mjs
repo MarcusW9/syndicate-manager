@@ -4,13 +4,19 @@
 //
 //   npm run test:fast
 //
-// Slow = over about 30 seconds on their own (measured 2026-10-29): development (growth sims), heat
-// (season sims), fame-sim (60 runs of 78 weeks, on worker threads), rules (3,000 random missions), startcrew (early-game sims), squadsearch (the board's search against the full one it replaced) and runfight-sims (every fight job on every risk level, the death rule: about 22 minutes on its own when it sat in runfight.test.js, which set the whole suite's floor; measured 2026-12-09). If a file here
+// Slow = over about 30 seconds on their own (re-measured 2026-12-09, after the slow-tests pass; was 2026-10-29): the long sims
+// (development, fame-sim, heat, rules, squadsearch, intake), the death rule's three shards (deathrule-1..3), the fight files that
+// play every job (runfight-sims, battle, handsoff; runfight's long sweeps moved to runfight-sims the same day) and the other
+// tongs' year-long cities (rivals, rivals-c3, -e1, -e2). If a file here
 // becomes quick, take it off the list; if a new one gets slow, add it.
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
-const SLOW = new Set(['development.test.js', 'fame-sim.test.js', 'heat.test.js', 'rules.test.js', 'startcrew.test.js', 'squadsearch.test.js', 'runfight-sims.test.js']);
+const SLOW = new Set([
+  'development.test.js', 'fame-sim.test.js', 'heat.test.js', 'rules.test.js', 'squadsearch.test.js', 'intake.test.js',
+  'deathrule-1.test.js', 'deathrule-2.test.js', 'deathrule-3.test.js', 'runfight-sims.test.js', 'battle.test.js', 'handsoff.test.js',
+  'rivals.test.js', 'rivals-c3.test.js', 'rivals-e1.test.js', 'rivals-e2.test.js',
+]);
 const dir = new URL('../tests/', import.meta.url).pathname;
 const files = readdirSync(dir).filter((f) => f.endsWith('.test.js') && !SLOW.has(f)).map((f) => dir + f);
 console.log(`Fast set: ${files.length} files (skipping ${[...SLOW].join(', ')}). The full npm test runs in CI; run it too when risk, fights, death, growth, heat or saves change.`);

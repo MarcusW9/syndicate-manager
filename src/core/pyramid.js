@@ -312,7 +312,7 @@ const FAME_STEP = { elite: 1, legend: 1 };
  * its runners are Elite or Legend, never the Great Houses (a place there is won).
  */
 export function startDivisionFor(state, fameOf) {
-  const base = RANK_DIVISION[state.rank] ?? 0;
+  const base = RANK_DIVISION[state.rank] ?? 0; // an old save's hall rank (v105 runs before v111 drops it)
   const stars = (state.crew ?? []).filter((o) => !o.freelance && FAME_STEP[fameOf(o)]).length;
   return clamp(base + (stars >= 2 ? 1 : 0), 0, TOP - 1);
 }

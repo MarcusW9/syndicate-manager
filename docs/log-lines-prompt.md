@@ -50,8 +50,9 @@ our chat conflicts with it, this wins.
 GAME: text-first crew management game (Football Manager style, endless, no win state).
 The player is a fixer running a tong (堂, "hall": a registered association, like a
 guild), starting with three founders picked from six, one safehouse and rent due on
-Sunday. A tong's rank is how far its name carries: back room, street, district, city,
-harbour. A crew is the people the tong sends on a job. The Brass Anchor Society is an
+Sunday. A tong's rank is its division, where it stands among the city's tongs: the Back
+Rooms, the Stairwells, the Street, the Districts, the Harbour Houses, the Great Houses;
+earned by standing, not halls, and the table settles twice a season. A crew is the people the tong sends on a job. The Brass Anchor Society is an
 old tong. A tong's old hands can take a seat at its Elders' Table (Scout, Trainer,
 Medic, Broker) instead of leaving.
 
@@ -193,7 +194,7 @@ place + Lot/Row/Court). Invented names only, no digits, none based in the Silt. 
 Anchor Society stands beside the ladder, not on it; its elders keep a book of runners' grades,
 chalked once a month on a slate at the Anchor's teahouse in Old Town (never the Silt): the
 elders' opinion, not the truth, and it grades people, never tongs. The Word is hedged street talk, never
-results, ranks or numbers.
+results or numbers; when the table settles, it says who went up and who went down.
 TONGS AS WORK (2026-11-22): running is a respectable career; a tong (elsewhere, a guild)
 is the alternative to a lifelong corporate post: less security, more independence and a
 say in the work. Tongs range from three people in a damp room to great halls that outlast

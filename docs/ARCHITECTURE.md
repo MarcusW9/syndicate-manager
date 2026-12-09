@@ -35,7 +35,7 @@ setState(next){ setGame(next); saveGame(state); render(); }
 ```js
 { version: SAVE_VERSION /*39*/, seed, day: 1, cash: 8000, heat: 0 /*the hottest district*/, heatBy: {} /*district → 0-10*/,
   heatNoticeDay: null, heatWatched: false /*or a district*/, rumour: null, reputation: 0, jobGates: false,
-  rank: 'backroom' /*the tong's rank, data/tong.js*/, weekStart: null /*{day, cash, reputation}*/, rent: 4000, difficulty,
+  weekStart: null /*{day, cash, reputation}*/, rent: 4000, difficulty,
   crew, stash: [], inbox: [welcome], memorial: [], jobs: [], jobSeq: 0, rngCounter: 0, activeMission: null,
   awayJobs: [], sideBoard: [], sideOut: [], intel: {}, contracts: { offers: [], active: [], seq: 0 } /*security posts, v84*/, expeditions: { active: [], seq: 0 } /*v87*/, recruits: [], freelancers: [], recruitSeq: 0,
   rosterCap: 8 /*all halls' beds*/, halls: [] /*{district, beds, rent, level, opened, owned (v44), shutUntil?, build: [{id, piece, x, y, rot, day}]}; home hall set at start*/, hallOffers: [], openings: {} /*each district's opening favour (core/halls.js), v43*/, heists: {} /*heists taken on (core/heists.js), v47*/, rivals: null /*the other tongs { tongs, cards, word, seq } (core/rivals.js), v51*/,
@@ -183,6 +183,8 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 110 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v112: `op.founder` marks the first crew (`core/oath.js`: sworn from day one for a week's wage); migration reads it off a runner's first history line, 'Day 1: one of the founding crew'.
+- v111: the rank is the division (2026-12-09): `state.rank` and `state.rivals.playerRank` go (`core/tong.js rankOf` reads `state.pyramid.division`); `your_tier` talk is dropped; a let-go card's `fromTier` becomes its old house's division (a house's rung is its division now). The Silt (v110) now opens with the third hall, not District rank (`jobs.js SILT_HALLS`).
 - v110: `siltProgress` tracks the Silt's introduction and next lead (`null`, `filters`, `survey`, `deeds`, `open`). An older save starts at `null`; the first job tick introduces a tong already at District rank. `core/jobs.js` posts the leads outside the regular draw and advances only on completion.
 - v109: the Stringer (`data/specialisations.js`): a runner's `track.bow` (jobs on the inside team carrying a folding bow; `core/specialisations.js noteBowJob`); an engine-2 fight carries `quiet`, `bowDrops` and `firstArrow`, and each runner `stringer` and `arrow` (picture only). No migration writes: no past job is counted, and a fight under way is never a ghost fight.
 - v108: the folding bow (`data/gear.js GEAR.bow`, looks in `data/gearLooks.js BOW_LOOKS`): the armoury's shelf gains this week's bows at once (`stockShelf(state, 'bow')`); an enemy may carry `pinned` ({ by, round, payload, spent }), a runner `bow`. Older fights: no pins.
@@ -261,7 +263,7 @@ What is on which tab and sub-tab: `docs/SCREENS.md`. Which function draws it and
 ---
 ## 10. TESTS
 
-Runner: Node built-in `node:test` (`npm test`); 55 files in `tests/`, one concern per file (rules, record/milestones/fame (renown), economy/development/heat/startcrew sims, founders, reports, earned, sidetasks, autorun, saves, battle…). Helpers: `play.js` (`playMission`, `randomPolicy`, `carefulPolicy`, `playWeeks`, `autoFounders`, `toCrisis`, `arm`, `testFight`, `commandOrders`), `develop-sim.js`, `heat-sim.js`.
+Runner: Node built-in `node:test` (`npm test` runs `scripts/test-all.mjs`: every file, the longest started first, 2026-12-09); 55 files in `tests/`, one concern per file (rules, record/milestones/fame (renown), economy/development/heat/startcrew sims, founders, reports, earned, sidetasks, autorun, saves, battle…). Helpers: `play.js` (`playMission`, `randomPolicy`, `carefulPolicy`, `playWeeks`, `autoFounders`, `toCrisis`, `arm`, `testFight`, `commandOrders`), `develop-sim.js`, `heat-sim.js`.
 
 **`tests/rules.test.js` rule tests:** (1) content passes validation; (2) every mission type has ≥6 crises; (3) nobody dies unless "push on" (3,000 random missions); (4) aborting always brings everyone home (300); (5) Story difficulty: nobody dies even pushing on (500); (6) no unfilled `{placeholder}`; (7) a v1 save upgrades with a job board; (8) newer saves are refused; (9) economy: a careful player survives the first month but is not rich; (10) heat cools by 2 every Sunday and stays 0–10.
 

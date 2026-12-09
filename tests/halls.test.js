@@ -35,7 +35,7 @@ test('a new game has one hall, the old safehouse in Old Town: its beds are the r
   assert.equal(s.rosterCap, h.beds);
   assert.equal(s.rent, h.rent);
   assert.equal(residents(s, 'oldTown').length, s.crew.length, 'everyone lives at home');
-  assert.equal(rankOf(s).id, 'backroom');
+  assert.equal(rankOf(s).id, 'backRooms', 'the rank is the division: a new game starts in the Back Rooms');
 });
 
 test('opening a hall needs the welcome (reputation, the contact\'s trust) and the deposit; it starts small', () => {
@@ -60,7 +60,7 @@ test('opening a hall needs the welcome (reputation, the contact\'s trust) and th
   assert.equal(o.rosterCap, capBefore + h.beds, 'the roster limit is all the beds');
   assert.equal(o.rent, rentBefore + h.rent);
   assert.equal(weeklyBill(o).rent, o.rent, 'Sunday pays every hall');
-  assert.equal(rankOf(o).id, 'street', 'two halls: a street tong');
+  assert.equal(rankOf(o).id, rankOf(w).id, 'a hall is a hall: the rank is the division, which only the settle moves (2026-12-09)');
   assert.equal(residents(o, 'nightMarket').length, 0, 'nobody lives there yet');
 });
 

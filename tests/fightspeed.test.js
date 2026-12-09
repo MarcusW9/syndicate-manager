@@ -14,6 +14,7 @@ import { MOVES, PAYLOADS } from '../src/data/builds.js';
 
 const BOUND = 1.5; // with every build mix, a fight set may cost at most this many times the no-build set (measured first; see the test's output)
 const REPEATS = 5;
+const ROUNDS = 3; // rounds of repeats at most, only while over the bound
 
 const base = createNewGame({ seed: 1 }).crew;
 const crewOf = (seed, size) => Array.from({ length: size }, (_, i) => {
@@ -53,10 +54,15 @@ function time(set) {
 test('every build mix at once costs at most the bound over no builds, playing the same fights', () => {
   time(without); time(withAll); // warm the JIT on both
   let a = Infinity, b = Infinity, ra = 0, rb = 0;
-  for (let i = 0; i < REPEATS; i++) {
-    const x = time(without); const y = time(withAll);
-    if (x.ms < a) { a = x.ms; ra = x.rounds; }
-    if (y.ms < b) { b = y.ms; rb = y.rounds; }
+  // Over the bound after a round of repeats: another round, up to ROUNDS, each side still its fastest repeat of all. A trigger
+  // step that got expensive is slow in every repeat and still fails; a burst of the other test files' load passes (2026-12-09:
+  // it read 1.69 once in the full suite, 1.02-1.15 alone). The bound is unchanged.
+  for (let round = 0; round < ROUNDS && !(b / a <= BOUND); round++) {
+    for (let i = 0; i < REPEATS; i++) {
+      const x = time(without); const y = time(withAll);
+      if (x.ms < a) { a = x.ms; ra = x.rounds; }
+      if (y.ms < b) { b = y.ms; rb = y.rounds; }
+    }
   }
   const ratio = b / a;
   console.log(`# fights ${withAll.length}; no builds ${a.toFixed(0)} ms (${ra} rounds), every build mix ${b.toFixed(0)} ms (${rb} rounds); ratio ${ratio.toFixed(2)}, bound ${BOUND}`);

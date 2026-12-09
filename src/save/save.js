@@ -14,7 +14,6 @@
 
 import { syncHeat } from '../core/heat.js';
 import { homeHall, syncHalls } from '../core/halls.js';
-import { STARTING_RANK } from '../data/tong.js';
 import { refreshSideBoard } from '../core/sidetasks.js';
 import { SAVE_VERSION } from '../core/state.js';
 import { NAMES } from '../config/names.js';
@@ -596,7 +595,7 @@ function migrate(state) {
     // v34: the tong's rank replaces tier (DESIGN.md 2026-11-04). Tier never moved off 'street' and
     // nothing read it, and ranks have no gates yet, so every tong starts at the first rank.
     delete state.tier;
-    state.rank = STARTING_RANK;
+    state.rank = 'backroom'; // the first rank then (v111 drops the field)
     state.version = 34;
   }
   if (state.version === 34) {
@@ -1322,9 +1321,35 @@ function migrate(state) {
   }
   if (state.version === 109) {
     // v110: the Silt opens through the Ferryman's leads (core/jobs.js postSiltLead). `siltProgress` arrives as null;
-    // a tong already at District rank gets the Ferryman's first offer on its next job tick.
+    // a tong already at District rank (three halls; read off the hall count since v111) gets the Ferryman's first offer on its next job tick.
     state.siltProgress = null;
     state.version = 110;
+  }
+  if (state.version === 110) {
+    // v111 (2026-12-09): the rank is the division (drafts/PROPOSAL-rank-from-division.md). `state.rank` (a hall count's rung)
+    // goes: core/tong.js rankOf reads `state.pyramid.division`, and the halls are still the halls. The rivals' `playerRank`
+    // (the old your_tier line's memory) goes with the line; a your_tier entry still in the talk goes too. A rival house's rung
+    // for where its names may go is now its division: a let-go name's `fromTier` becomes its old house's division where that
+    // house has one; a `capTier` (a rung held after signing again) is kept as it is (the old hall rungs and the divisions
+    // count up from the same 0, as startDivisionFor placed old games), and runs out inside the season.
+    delete state.rank;
+    const r = state.rivals;
+    if (r) {
+      delete r.playerRank;
+      r.word = (r.word ?? []).filter((w) => w.kind !== 'your_tier');
+      for (const c of r.cards ?? []) {
+        const from = c.fromTier != null && r.tongs.find((t) => t.id === c.fromTong);
+        if (from && from.division != null) c.fromTier = from.division;
+      }
+    }
+    state.version = 111;
+  }
+  if (state.version === 111) {
+    // v112 (2026-12-09): the founders may be sworn from day one, for a week's wage (core/oath.js). `op.founder` marks them,
+    // read off their first history line ('Day 1: one of the founding crew', which every founder got). No notice for an old
+    // game: the runner's page offers the ceremony.
+    for (const op of state.crew ?? []) if (op.history?.[0] === 'Day 1: one of the founding crew') op.founder = true;
+    state.version = 112;
   }
   repairCrewsOut(state);
   return state;

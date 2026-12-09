@@ -5,9 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { weeklyRivals, rivalView, noteRivalEncounter } from '../src/core/rivals.js';
-import { dossierOf, cardToOperative, operativeToCard, scoutTrip, readFor, scoutErrorAt, persuasion, approachFor, buyoutFor, signCard, findCard, cardSlug, scoutLevel } from '../src/core/dossier.js';
+import { dossierOf, cardToOperative, operativeToCard, scoutTrip, readFor, scoutErrorAt, persuasion, persuasionHelps, momentumOf, roomsFor, buyoutAmount, approachFor, buyoutFor, signCard, findCard, cardSlug, scoutLevel } from '../src/core/dossier.js';
 import { ratingOf, cardRating } from '../src/core/rating.js';
-import { RIVALS, WORD_TEXT } from '../src/data/rivals.js';
+import { RIVALS, WORD_TEXT, PERSUADE, HEAD_DEAL } from '../src/data/rivals.js';
+import { tableOf, YOU } from '../src/core/pyramid.js';
 import { marketWage } from '../src/core/pricing.js';
 import { placeFor } from '../src/core/houses.js';
 
@@ -90,8 +91,70 @@ test('persuasion is pure, never prices under the market wage, and rises with our
   const rich = game(5); rich.cash = 90000; rich.crew[0].fame = 'legend'; rich.crew[1].fame = 'elite'; rich.crew[2].fame = 'respected';
   assert.ok(persuasion(rich, card).score > persuasion(poor, card).score);
   assert.ok(approachFor(rich, card.id).premium < approachFor(poor, card.id).premium);
-  rich.halls.push({ ...rich.halls[0], district: 'docks', beds: 4 }); rich.rosterCap += 4;
-  assert.ok(persuasion(rich, card).parts.tier > persuasion(poor, card).parts.tier, 'more halls, a higher tier');
+  // 2026-12-09: the rank is the division, so a hall counts for what is in it, not for being one more (no `tier` part).
+  const before = persuasion(rich, card);
+  rich.halls.push({ ...rich.halls[0], district: 'docks', beds: 4, build: [] }); rich.rosterCap += 4;
+  assert.equal(persuasion(rich, card).parts.tier, undefined, 'no rank part');
+  assert.equal(persuasion(rich, card).parts.rooms, undefined, 'an empty hall offers nothing');
+  rich.halls.at(-1).build = [{ piece: 'clinic', x: 0, y: 0, rot: 0 }];
+  assert.ok(persuasion(rich, card).score > before.score - 1 && persuasion(rich, card).parts.rooms > 0, 'a clinic does');
+});
+
+test('persuasion (2026-12-09): rooms count by kind, the name\'s own district most, capped; the work board not at all', () => {
+  const s = game(5);
+  const card = free(s);
+  const home = card.home; const away = home === 'docks' ? 'oldTown' : 'docks';
+  const R = PERSUADE.rooms;
+  s.halls = [{ ...s.halls[0], district: away, build: [{ piece: 'clinic' }, { piece: 'canteen' }, { piece: 'workboard' }] }];
+  assert.deepEqual(roomsFor(s, home), { points: 2 * R.any, home: false }, 'two kinds away; the work board is for freelancers');
+  s.halls[0].build.push({ piece: 'clinic' }); // a second clinic is the same kind
+  assert.equal(roomsFor(s, home).points, 2 * R.any);
+  s.halls.push({ ...s.halls[0], district: home, build: [{ piece: 'clinic' }] });
+  assert.deepEqual(roomsFor(s, home), { points: R.any + R.home, home: true }, 'a clinic in their own district counts most');
+  s.halls[1].build = R.kinds.map((piece) => ({ piece }));
+  assert.equal(roomsFor(s, home).points, R.cap, 'capped');
+  assert.ok(persuasionHelps(persuasion(s, card)).includes('homeRoom'), 'the read names their district\'s hall');
+});
+
+test('persuasion (2026-12-09): momentum is our place on the table and rising months, capped; none without the pyramid', () => {
+  const s = game(6);
+  const M = PERSUADE.momentum;
+  assert.ok(s.pyramid, 'the pyramid is on in a new game');
+  const flat = { ...s, pyramid: null };
+  assert.equal(momentumOf(flat), 0);
+  const table = tableOf(s, s.pyramid.division);
+  s.pyramid.standing[YOU] = (table[0].standing ?? 0) + 50; // top of the table
+  assert.equal(momentumOf(s), M.place[0]);
+  s.pyramid.standing[YOU] = -50; // the foot
+  assert.equal(momentumOf(s), 0);
+  const card = free(s);
+  s.pyramid.standing[YOU] = (table[0].standing ?? 0) + 50;
+  assert.equal(persuasion(s, card).parts.momentum, M.place[0]);
+  assert.ok(M.place[0] + M.up * M.formMonths >= M.cap, 'the cap binds: a top place and rising months together');
+});
+
+// 2026-12-09 (owner: "yeah you should do that"): a head will listen while their house is selling or broken.
+test('a failing house\'s head can be signed, for twice the buyout and a higher ask; the house names a new head and the street talks', () => {
+  const s = game(6);
+  const t = s.rivals.tongs.find((x) => x.status === 'active' && s.rivals.cards.filter((c) => c.tongId === x.id).length >= 2);
+  const head = s.rivals.cards.find((c) => c.id === t.headId);
+  assert.equal(approachFor(s, head.id).reason, 'head', 'a standing house: never');
+  for (const stage of ['selling', 'broken']) {
+    const f = structuredClone(s);
+    f.rivals.threads.push({ id: 'th-test', family: 'overreach', tongId: t.id, stage, open: true, day: f.day, beats: [] });
+    f.cash = 1e6; for (const h of f.halls) h.beds = 20; f.rosterCap = 99;
+    const a = approachFor(f, head.id);
+    assert.ok(a.reason !== 'head', stage);
+    const plain = buyoutAmount(t, dossierOf(f, findCard(f, head.id)).wage, stage === 'selling');
+    assert.ok(a.buyout >= 1.8 * plain, `${stage}: about twice the buyout (${a.buyout} vs ${plain})`);
+    assert.ok(a.premium >= HEAD_DEAL.premium, 'a higher ask');
+    if (!a.ok) continue;
+    const after = signCard(f, head.id);
+    const ft = after.rivals.tongs.find((x) => x.id === t.id);
+    assert.ok(ft.headId && ft.headId !== head.id && after.rivals.cards.find((c) => c.id === ft.headId).tongId === t.id, 'a new head at once');
+    assert.ok(after.rivals.word.some((w) => w.kind === 'head_signed' && w.refs[0] === t.id), 'the street talks');
+    assert.ok(after.crew.some((o) => o.name === head.name));
+  }
 });
 
 test('a runner in a tong costs a buyout; a head cannot be approached; a free name owes none', () => {
