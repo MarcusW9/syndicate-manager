@@ -53,6 +53,17 @@ export function blowLook(op, melee) {
   return { look: CLOSE_WEAPON_LOOKS[item.type], lit: tier?.colour ?? null };
 }
 
+/**
+ * How the stage draws a bow shot (2026-12-07, the owner's pick in the Ability Lab: "Draw, loose, lint", docs/mockups/ability-lab/abilities/bowshot.js):
+ * { glow: the bow's glow key (data/gearLooks.js; ui/art.js GLOW_COLOURS), street: a salvaged string that only just lights }, or null when the
+ * runner does not loose arrows. Picture only; read once as they enter a fight (core/fight.js runnerOf).
+ */
+export function bowLook(op, bow) {
+  if (!bow) return null;
+  const item = carried(op).find((i) => i.type === 'bow');
+  return { glow: item?.look?.glow ?? 'cyan', street: !item?.tier || item.tier === BASE_TIER };
+}
+
 export const enemyUnit = (n) => `e:${n}`;
 
 const EDGE = 4; // how far inside the map's edge a way in sits

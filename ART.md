@@ -63,6 +63,10 @@ Moved to [`docs/UI-SKIN.md`](docs/UI-SKIN.md) (2026-11-13): tokens, type, panels
 - Sizes in the game: 48px (Crew list, leads, level-up cards), 104px (profiles, a lead's page, graduation cards), 32px (memorial wall, job planning picks, on-the-job crew strip).
 - One pose for everyone: straight on, neutral head angle.
 
+### Machine portraits in battle
+
+`src/ui/machineart.js` supplies the security droid, heavy gun drone, and Hound art to the battle map and enemy strip. The Hound uses its Patrol head in the strip and an inset four-legged silhouette on the map. The gun drone's portrait and ring are about a quarter larger than the standard token, with the armor arc and continuous health bar moved outward to match. Human portraits and the swarm's map knot keep their existing art. The [portrait study](docs/mockups/2026-12-06-machine-portraits.html) uses the same SVGs.
+
 ### Lighting recipe (the core of the style)
 Every face is lit by **one city-light colour from the right**, chosen from the person's ID:
 
@@ -202,7 +206,21 @@ Sidearms use the rifle's kit idea, drawn bigger in the same 96×32 frame by `sid
 | Charm | red silk tassel, lucky coin, paper talisman, mahjong tile, lucky sticker, neon keychain, data shard, hologram lucky cat (pink) |
 
 ### Glow colours (rifles and sidearms)
-A gun **only glows when something on it lights up** (marked `glows: true` in the data: carbon and ceramic rifles, neon circuits; neon-edged, clinic-white, smart and coil sidearms, holo sights, vents, LED counters, keychains and data shards). Those roll a colour: **cyan** `#3de8d8`, **neon purple** `#b26bff`, **red** `#ff3d5f` or **gold** `#ffc23d` (`GLOW_COLOURS` in `art.js`). A glow is drawn flat: a wide faint stroke, a narrower one and a bright core, never a blur. Rifles bought before glows existed light up in their carrier's chrome colour.
+A gun **only glows when something on it lights up** (marked `glows: true` in the data: carbon and ceramic rifles, neon circuits; neon-edged, clinic-white, smart and coil sidearms, holo sights, vents, LED counters, keychains and data shards). Those roll a colour: **cyan** `#3de8d8`, **neon purple** `#b26bff`, **red** `#ff3d5f`, **gold** `#ffc23d`, and since 2026-12-06 **acid green** `#8dff3d` and **hot pink** `#ff4fb8` (`GLOW_COLOURS` in `art.js`). A **brass temple bell** joined the rifle and sidearm charms the same day. A glow is drawn flat: a wide faint stroke, a narrower one and a bright core, never a blur. Rifles bought before glows existed light up in their carrier's chrome colour.
+
+## Bow looks (since 2026-12-06)
+
+The folding bow (mockup and every round of the owner's notes: `docs/mockups/2026-12-06-cyber-bow/`) is drawn by `ui/bowart.js`: open in the gear's 96×32 frame (`bowBuild`), folded in the 64×64 square (`bowFolded`) when it sits in one bag cell. Same hand as the guns: flat planes, hard light from the right, no outlines. Parts, names and odds in `BOW_LOOKS` (`src/data/gearLooks.js`); not on faces. Every bow glows, because every bow has a lit string.
+
+| Part | Options |
+| --- | --- |
+| Frame | **Jackknife** (folding compound: split limbs on hinge knuckles, two cams), **Kingfisher** (takedown recurve, limbs off at two bolts), **Cricket** (pocket compound, telescoping limbs, the smallest), **Old Moon** (horn bow, its ears hooking in, carried in a silk bag); pro only: **Railwire** (coil bow: a sealed shell, coil rings, emitter tips, monofilament string) |
+| Finish, street | bare aluminium (taped grip, one scavenged hazard cam), black polymer, hazard yellow, bamboo laminate, birch bark and horn, candy-pink paint |
+| Finish, pro | anodised black (hex-dot light panels), cinnabar lacquer (gold trim), jade and bronze, black lacquer and gold, clinic white, holographic chrome |
+| Mod | pin sight, stabiliser, bow quiver, rangefinder, gold clouds, dragon scales, neon circuit |
+| Charm | red silk tassel, paper talisman, lucky coin, prayer beads, mahjong tile, lucky sticker, neon keychain, hologram lucky cat, brass temple bell |
+
+On every frame: the **draw-lit string** (pro: lit in the bow's glow colour; street: a salvaged thread that only just lights), **hush dampers** (magnetic pucks; a lit ring on the pro), and on the pro a **bend thread** along each limb. Compound strings run cam centre to cam centre, behind the wheels; a cam is a plain wheel with a dark rim, a lit top, five lightening holes and a hub (three holes read as a radiation sign). The lore behind each: `WORLD.md`, "Weapons and drones".
 
 ## Joss
 

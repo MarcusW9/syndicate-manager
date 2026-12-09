@@ -12,7 +12,7 @@ import { autoStep, autoRun, needsPlayer } from '../src/core/autorun.js';
 import { advanceDay } from '../src/core/time.js';
 import { sendOff } from '../src/core/autorun.js';
 import { coverage } from '../src/core/squad.js';
-import { fightOddsFor, optionAvailable, startRound, resolveWaves } from '../src/core/fight.js';
+import { fightOddsFor, optionAvailable, startRound, resolveWaves, resolveOpposition } from '../src/core/fight.js';
 import { makeRng } from '../src/core/rng.js';
 import { DILEMMAS } from '../src/data/dilemmas.js';
 import { fightSnapshot, fightView, fightAnswer, expiryAnswer } from '../src/core/runfight.js';
@@ -80,7 +80,8 @@ test('Last Tether opens its extraction fight after the vault, with two distinct 
     s = M.runIncident(s);
     const b = s.activeMission.battle;
     assert.equal(b.type, 'holdExtract');
-    assert.equal(b.opposition, 'corporate');
+    assert.equal(b.opposition, resolveOpposition(templateById('last_tether').opposition, 'last_tether', finale.jobId)); // corporate or a drone force, drawn per offer (2026-12-06)
+    assert.ok(['corporate', 'drones'].includes(b.opposition));
     assert.match(s.activeMission.events.at(-1).text, /Hold for the launch/);
     assert.equal(coverage(templateById('last_tether'), s.crew.slice(0, 4), 'stealth').fight2.diff, b.diff);
     const waves = [];
@@ -95,7 +96,7 @@ test('Last Tether opens its extraction fight after the vault, with two distinct 
     // Wave ranges (2026-12-03): the offer draws its own waves once (drones on round 2-3, one or two guards on 5-6), and the fight meets exactly those.
     const drawn = resolveWaves(FIGHT_RECIPES.last_tether.waves, 'last_tether', finale.jobId);
     assert.deepEqual(waves, drawn.map((w) => [w.round, ...Array(w.count).fill(w.kind)]));
-    assert.ok([2, 3].includes(waves[0][0]) && waves[0].slice(1).join() === 'drone,drone', JSON.stringify(waves));
+    assert.ok([2, 3].includes(waves[0][0]) && ['drone,drone', 'swarmDrone,swarmDrone'].includes(waves[0].slice(1).join()), JSON.stringify(waves)); // a drone pair or two swarms (2026-12-06)
     assert.ok([5, 6].includes(waves[1][0]) && [1, 2].includes(waves[1].length - 1) && waves[1].slice(1).every((k) => k === 'corp'), JSON.stringify(waves));
   }
   assert.deepEqual([...paths].sort(), ['lift', 'net']);
@@ -619,7 +620,8 @@ test('the run starts a fight FIGHT.ease below the incident difficulty, and the p
     if (!inFight(s)) continue;
     const start = am.events.findLast((e) => e.kind === 'battle' && e.phase === 'start');
     // Starting a fight can raise the alert one step afterwards, so the incident is read at this alert or one below; an ease of 2 cannot hide in that.
-    const at = (alert) => incidentDifficulty(templateById(id), { ...am, alert }, incidentById(start.from)) - FIGHT.ease;
+    const inc = start.from === 'finaleFight' ? templateById(id).finaleFight : incidentById(start.from); // a job's own finale fight stands in for the target incident
+    const at = (alert) => incidentDifficulty(templateById(id), { ...am, alert }, inc) - FIGHT.ease;
     assert.ok([at(am.alert ?? 0), at((am.alert ?? 0) - 1)].includes(am.battle.diff), `${id} seed ${seed}: ${am.battle.diff}`);
     seen++;
   }

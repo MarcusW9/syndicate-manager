@@ -629,6 +629,8 @@ Guns are ordinary kit for anyone who works for money: second-hand pistols in wai
 
 Close weapons come from the same stalls. Night Market workshops wire light channels into second-hand training rods and link them with braided cable. A plain pair is steel and tape; a checked one glows when it moves. Some former Cloud Stair lay students carry a pair; the monks teach open hands and would rather not know. (Owner, 2026-12-02: the nunchaku.)
 
+Bows came back for the same reason guns stay in bags. A folding bow (on the street, a **snapbow**) makes no bang, no flash and no casing, carries almost no metal for a scanner, and folds small enough for a shoulder bag, so a shot from one usually brings nobody running. Night Market workshops build them from whatever comes in: aluminium, bamboo and tape at the cheap end, lacquer, carbon and clinic ceramic at the top. The string is **vat silk** spun round a light core that glows as it's drawn, brighter the further back it comes; **hush dampers**, magnetic pucks near the grip or the limbs, kill its hum the moment it's loosed; and a good bow has a **bend thread** along each limb that reads the bend and draws a range line in the shooter's optic. The arrows are the real trick. **Mayfly fibre** is a spun nanofibre that holds its shape only while its lacquer skin is whole: the hit cracks the skin, the shaft unravels into grey lint within a minute and the ceramic head shatters, so there is no arrow to find and nothing for forensics to match. Cheap arrows come from the same vats, and some fall apart in the quiver. The common frames go by their stall names: the **Jackknife** (a compound whose limbs fold back over the grip), the **Kingfisher** (a recurve that comes apart at two bolts), the **Cricket** (a pocket compound, the smallest of them), the **Railwire** (a coil bow in a sealed shell, pro work only) and the **Old Moon** (an old horn-bow shape with new insides, carried in a silk bag). (Owner, 2026-12-07: the folding bow.)
+
 **The Cloud Stair** (雲梯寺, Wan Tai Tsz; Cantonese check pending). A small Buddhist monastery on Old Town's top terrace, where the tenements give out against the rock, older than the Reclamation. Its monks keep stair boxing, an open-hand form made for stairwells and alleys, as a discipline, not a trade. Adults come to the gate as lay students for a season or for years; some leave before taking vows, and a few end up in a tong, fighting with their hands. Nobody at the Cloud Stair talks about those ones, but the monks still send tea. (Owner's lore, 2026-12-01: a monk is a background a runner of any role can have; training, never powers.)
 
 ## Three contradictions
@@ -1162,6 +1164,8 @@ with a deck, at a neural-load cost; each district offers different things to rid
 WEAPONS: guns and tech are standard kit for mercs and crews (cyberpunk setting); using
 one is what gets noticed, so gunfire brings police and heat. Drones are everywhere
 (corporate, police, patched street drones flown off an implant at a neural-load cost).
+BOWS: folding bows ("snapbows") from Night Market workshops are the quiet choice: no bang,
+no casing, a string that glows as it's drawn, mayfly-fibre arrows that crumble to lint.
 MONKS: the Cloud Stair, a small monastery on Old Town's top terrace, keeps stair boxing
 (open-hand, close) as a discipline; former lay students who join a tong fight with their
 hands. Training, never powers.

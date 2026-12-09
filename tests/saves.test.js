@@ -18,9 +18,9 @@ const days = (state, n) => { let s = state; for (let i = 0; i < n; i++) s = adva
 
 beforeEach(() => store.clear());
 
-test('a v107 tong already at District rank is invited to the Silt on its next day', async () => {
+test('a v109 tong already at District rank is invited to the Silt on its next day', async () => {
   const old = createNewGame({ seed: 1 });
-  old.version = 107;
+  old.version = 109;
   old.rank = 'district';
   delete old.siltProgress;
   const loaded = await S.importSave(asFile(old));
@@ -379,4 +379,36 @@ test('a v100 save with a fight in progress: the fight gets no ride, and its line
   assert.equal(loaded.version, SAVE_VERSION);
   assert.equal(loaded.activeMission.battle.ride, null);
   assert.match(lineText('vanHeld', { rounds: 2 }), /^The van holds/);
+});
+
+// 2026-12-06: the folding bow (v108). An old save's armoury gets this week's bows at once; its other shelves stay as they were.
+test('a v107 save: the armoury gains a shelf of bows and keeps its guns', async () => {
+  const { ARMOURY_STOCK } = await import('../src/data/gearLooks.js');
+  const s = createNewGame({ seed: 4 });
+  s.armoury.offers = s.armoury.offers.filter((o) => o.type !== 'bow');
+  const guns = structuredClone(s.armoury.offers);
+  s.version = 107;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const bows = loaded.armoury.offers.filter((o) => o.type === 'bow');
+  assert.equal(bows.length, ARMOURY_STOCK.bow.standard + ARMOURY_STOCK.bow.verified);
+  for (const o of bows) assert.ok(o.name && o.look?.frame);
+  assert.deepEqual(loaded.armoury.offers.filter((o) => o.type !== 'bow'), guns);
+});
+
+// 2026-12-07: the Stringer (v109). A fight saved mid-round before it has no `quiet`: it loads, and is never a ghost fight.
+test('a v108 save with a fight under way loads, and that fight is never a ghost fight', async () => {
+  const F = await import('../src/core/fight.js');
+  const { ghostOf } = await import('../src/core/runfight.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const s = createNewGame({ seed: 5 });
+  const b = F.buildFight({ type: 'holdExtract', diff: 12, threat: 3, site: 'docks', crew: s.crew.slice(0, 2), approach: 'stealth', risk: 'steady' }, makeRng(1));
+  delete b.quiet; delete b.bowDrops; delete b.firstArrow;
+  s.activeMission = { battle: b, queue: [], log: [], extraHeat: 2 };
+  s.version = 108;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const lb = loaded.activeMission.battle;
+  lb.runners[0].stringer = true; lb.bowDrops = 1; // even with a Stringer and a bow kill, an old fight's guns are unknown
+  assert.equal(ghostOf(loaded.activeMission, lb), null);
 });

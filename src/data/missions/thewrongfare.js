@@ -9,7 +9,7 @@ export const THE_WRONG_FARE = {
   name: 'The Wrong Fare',
   district: 'heights',
   threat: 3,
-  opposition: 'corporate',
+  opposition: ['corporate', 'drones'], // an offer meets corporate security or a drone force (2026-12-06, drone variety)
   walkIn: true,
   pay: 6500,
   days: 1,

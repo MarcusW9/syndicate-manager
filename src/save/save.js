@@ -1313,10 +1313,23 @@ function migrate(state) {
     state.version = 107;
   }
   if (state.version === 107) {
-    // v108: the Silt opens through the Ferryman's leads (core/jobs.js postSiltLead). `siltProgress` arrives as null;
+    // v108: the folding bow (2026-12-06; data/gear.js GEAR.bow, data/gearLooks.js BOW_LOOKS). The armoury's shelf gains this week's
+    // bows at once, as the sidearms came in at v29, rather than at the next Monday. A fight saved mid-round has no `pinned` on its
+    // enemies; the engine reads a missing one as none.
+    if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'bow')) (state.armoury.offers ??= []).push(...stockShelf(state, 'bow'));
+    state.version = 108;
+  }
+  if (state.version === 108) {
+    // v109: the Stringer (2026-12-07; data/specialisations.js). A runner's `track.bow` counts jobs on the inside team carrying a folding bow,
+    // from the next job on: no past job is counted, as the overwatch counts began at nothing. A fight saved mid-round has no `quiet`,
+    // `bowDrops` or `firstArrow`: it is never a ghost fight (core/runfight.js ghostOf) and looses no free arrow. Nothing to write.
+    state.version = 109;
+  }
+  if (state.version === 109) {
+    // v110: the Silt opens through the Ferryman's leads (core/jobs.js postSiltLead). `siltProgress` arrives as null;
     // a tong already at District rank gets the Ferryman's first offer on its next job tick.
     state.siltProgress = null;
-    state.version = 108;
+    state.version = 110;
   }
   repairCrewsOut(state);
   return state;
