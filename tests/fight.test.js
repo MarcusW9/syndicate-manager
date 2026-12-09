@@ -16,6 +16,7 @@ import { DILEMMAS } from '../src/data/dilemmas.js';
 import { FIGHT_TEXT } from '../src/data/fightText.js';
 import { JUDGE } from '../src/data/jobStats.js';
 import { lineText } from '../src/core/fighttext.js';
+import { roundView } from '../src/core/fightview.js';
 import { STARTING_CREW } from '../src/data/operatives.js';
 
 const crewOf = (seed = 1) => createNewGame({ seed }).crew;
@@ -554,7 +555,7 @@ test('a call-in answer for the van overrides the hands-off rule', () => {
 
 test('overwatch covers the door: one attack a round, only one shot at the van', () => {
   const b = atTheVan({ down: false });
-  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0 };
+  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'drone', value: 30, damage: 3, left: 2, heat: 1, neural: 0, vanShots: 0 }; // a kit with uses (the rifle has none in a fight since 2026-12-09)
   b.enemies = [foe(1, 'enforcer'), foe(2, 'hired')];
   draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }, { enemy: 2, kind: 'aim', target: 'cherry' }]);
   for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
@@ -562,11 +563,28 @@ test('overwatch covers the door: one attack a round, only one shot at the van', 
   assert.equal(F.previewRound(b).overwatch.enemy, 1, 'aimed at whoever threatens a runner in the open');
   const r1 = F.playRound(b, always(0.999));
   assert.equal(b.overwatch.left, 1);
-  assert.equal(r1.heat >= 1, true, 'a rifle shot is heat');
+  assert.equal(r1.heat >= 1, true, 'a shot from the perch is heat');
   assert.equal(b.overwatch.vanShots, 1);
   draw(b, [{ enemy: 2, kind: 'aim', target: 'cherry' }]);
   b.round = 4; b.end = null;
   assert.equal(F.previewRound(b).overwatch, null, 'no second shot at the van');
+});
+
+test('the sniper (2026-12-09): the rifle on overwatch fires every round, spends no uses, makes heat once a fight, and the round screen names its target', () => {
+  const b = fixture('holdExtract', [ids.jax, ids.cherry]);
+  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0 };
+  let heat = 0, shots = 0;
+  for (let round = 0; round < 4 && !b.end; round++) {
+    b.enemies = [foe(1, 'enforcer'), foe(2, 'hired'), foe(3, 'hired')].map((e) => ({ ...e, hp: 999, max: 999 }));
+    draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }]);
+    for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
+    if (round === 0) assert.match(roundView(b).scopeLine, /Hawk has the scope on/);
+    const res = F.playRound(b, always(0.999));
+    heat += res.heat; shots += res.lines.filter((l) => l.kind === 'overwatch').length;
+  }
+  assert.equal(shots, 4, 'a shot every round');
+  assert.equal(b.overwatch.left, 2, 'no uses spent');
+  assert.equal(heat, 1, 'heat once a fight');
 });
 
 // --- jam, radio, clocks -------------------------------------------------------------------------------------------

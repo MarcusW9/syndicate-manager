@@ -59,6 +59,7 @@ export const FIGHT_TEXT = {
   'stage.alarm': 'The alarm is up',
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
+  'stage.headshot': 'Headshot', // the sniper's strong hit (2026-12-09)
   'stage.patchStable': 'STABLE',
   'stage.patchHurt': 'STILL HURT',
   'stage.stabilised': 'STABILISED',
@@ -225,6 +226,7 @@ export const FIGHT_TEXT = {
   'view.lead.card.flank': 'try to flank',
   'view.lead.card.backup': 'call for backup',
   'view.lead.card.alarm': 'go for the alarm',
+  'view.scope': "{who} has the scope on {enemy}.", // the sniper on the perch: next round's shot (2026-12-09)
   'view.deck.drone': '{who} on the deck goes for {enemy}: disable it, or take it over on a strong roll.',
   'view.deck.jam': "{who} on the deck will jam {enemy}'s call.",
   'view.deck.blind': '{who} on the deck will loop the cameras on {enemy}: their shot is harder.',

@@ -148,6 +148,8 @@ export function roundView(b) {
     vanLine: boarding(b) ? { leaves: b.goal.vanLeaves, round: b.round } : null,
     lead: leadView(b),
     // The cyberdeck on overwatch (slice 3): what it will try this round, from the same plan the round plays (fight.js deckPlan).
+    // The sniper (2026-12-09): whom the scope is on for this round's shot, from the same target the round fires at (fight.js overwatchTarget).
+    scopeLine: pv?.overwatch && !pv.overwatch.act && F.everyRound(b.overwatch) ? lineText('view.scope', { who: b.overwatch.handle, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null,
     deckLine: pv?.overwatch?.act && b.overwatch ? lineText(`view.deck.${pv.overwatch.act}`, { who: b.overwatch.handle, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null,
   };
 }

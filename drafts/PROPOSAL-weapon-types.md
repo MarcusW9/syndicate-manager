@@ -95,7 +95,7 @@ Claude's suggestions (2026-12-09, asked "what's your suggestions first"; the own
 ## 8. Order of work (each its own change; sims before and after)
 
 1. **Pictures first** (as the bow went): the Ability Lab (`/mockup-ability`) with the sniper every round (glint, tracer, headshot, the perch shot at and relocating), the shotgun's spread into a paper swarm, the monk's flurry through a group.
-2. **The sniper every round**: rules, the orders, the perch as a target, a sim, a save change (`am.overwatch.left` loses its meaning for the rifle), `oddsKey`.
+2. **The sniper every round**: **slice 1 built 2026-12-09** (every round, no uses, heat once a fight, the scope look and the round screen's line; `docs/BATTLES.md` "The sniper every round"). Still to do in this step: the perch found and shot at, relocate, the sniper's orders; then rules, the orders, the perch as a target, a sim, a save change (`am.overwatch.left` loses its meaning for the rifle), `oddsKey`.
 3. **Paper swarm bodies** and **the shotgun** (`/add-weapon`).
 4. **The rifle inside: Suppress.**
 5. **Close combat archetypes**: the monk style and the brawler (each its own pictures in the lab first; the brawler is the one to pair with paper swarms, since a charge that bowls through a group is its showcase).

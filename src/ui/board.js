@@ -85,7 +85,7 @@ export function planKit(plan, op) {
 function kitLine(op, kitId) {
   const k = overwatchKit(op, kitId);
   // The uses on a line of their own (owner, 2026-11-06: "combat 11 · 2 shots" wrapped mid-phrase on the card).
-  return `<span class="kitline">${statValue(k.stat, effectiveStat(op, k.stat).value + k.bonus)}<span class="kituses"><span class="kituses__sep"> · </span>${k.uses} ${kitId === 'rifle' ? 'shots' : 'actions'}</span></span>`;
+  return `<span class="kitline">${statValue(k.stat, effectiveStat(op, k.stat).value + k.bonus)}<span class="kituses"><span class="kituses__sep"> · </span>${k.everyRound ? 'every round' : `${k.uses} ${kitId === 'rifle' ? 'shots' : 'actions'}`}</span></span>`; // the sniper fires every round in a fight (2026-12-09)
 }
 
 // The squad as polaroids over an inventory (owner, 2026-11-08; mock-up drafts/prototypes/gear-grid.mjs,

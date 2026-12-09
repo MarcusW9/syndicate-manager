@@ -772,8 +772,11 @@ function deckPlan(b, actions, res) {
   return shot ? { act: 'blind', threat: shot.id, enemy: shot.enemy } : null;
 }
 
-/** Whether overwatch may fire this round (a use left; at the van, only overwatchUsesAtVan shots). */
-const overwatchReady = (b) => b.overwatch && b.overwatch.left > 0 && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
+/** The sniper (owner, 2026-12-09; drafts/PROPOSAL-weapon-types.md 3): a rifle on overwatch whose kit fires every round spends no uses in a fight
+ * (its uses are left for the crises' saves) and makes heat once a fight, on its first shot. The drone and the deck keep their uses. */
+export const everyRound = (ow) => !!ow && !!GEAR[ow.kit]?.overwatch?.everyRound;
+/** Whether overwatch may fire this round (a use left, or a sniper; at the van, only overwatchUsesAtVan shots). */
+const overwatchReady = (b) => b.overwatch && (everyRound(b.overwatch) || b.overwatch.left > 0) && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
 
 // --- infection (slice 3-ii-a) ----------------------------------------------------------------------
 
@@ -1175,17 +1178,19 @@ export function playRound(b, rng) {
     const e = overwatchTarget(b, actions, res);
     if (e) {
       const ow = b.overwatch;
-      ow.left -= 1; if (boardingStage(b)) ow.vanShots += 1;
-      const owx = { owLeft: ow.left, owUses: GEAR[ow.kit]?.overwatch?.uses ?? null }; // for the stage's perch pips (picture only)
-      b.heat += ow.heat ?? 0; result.neural += ow.neural ?? 0; b.quiet = false; // a gun from overwatch (rifle or drone): not a ghost fight
+      const sniper = everyRound(ow);
+      if (!sniper) ow.left -= 1; if (boardingStage(b)) ow.vanShots += 1;
+      const owx = sniper ? { owLeft: null, owUses: null, sniper: true } : { owLeft: ow.left, owUses: GEAR[ow.kit]?.overwatch?.uses ?? null }; // for the stage's perch pips (picture only; a sniper has none)
+      if (!sniper || !ow.loud) b.heat += ow.heat ?? 0; // a sniper's heat comes once a fight, on the first shot
+      ow.loud = true; result.neural += ow.neural ?? 0; b.quiet = false; // a gun from overwatch (rifle or drone): not a ghost fight
       const x = roll(ow.value, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.overwatchStep + FIGHT.cover[e.cover], strongMargin());
       if (!x.ok) say('overwatch', 'overwatchMiss', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: false, damage: 0, roll: rollOf(x) });
       else {
         const pz = pierce(e, false);
         const landedHit = landHit(e, hitOf(ow.damage), x.strong, pz.used, rng);
         const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }); fall(e, null); }
-        else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked });
+        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }); fall(e, null); }
+        else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked });
       }
     }
   }

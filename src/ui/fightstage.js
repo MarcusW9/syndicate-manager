@@ -189,7 +189,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     } else if (rule === 'overwatch' && l.guard != null) {
       // Overwatch (owner, 2026-11-20): the rifle's glint, laser and crack, or the drone's strafe; the pips at the perch are the uses left. The hit lands at `hitAt`.
       const drone = l.kit === 'drone'; const owMs = drone ? MS.droneOw : MS.rifleOw;
-      push({ do: 'fire', from: 'perch', to: enemyId(l.guard), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, kit: l.kit ?? null, uses: l.owLeft ?? null, of: l.owUses ?? null, hitAt: ms(owMs * (drone ? 0.62 : 0.96)), dur: ms(owMs) });
+      push({ do: 'fire', from: 'perch', to: enemyId(l.guard), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, kit: l.kit ?? null, sniper: !!l.sniper, uses: l.owLeft ?? null, of: l.owUses ?? null, hitAt: ms(owMs * (drone ? 0.62 : 0.96)), dur: ms(owMs) });
       adv(owMs + MS.gap);
     } else if (rule === 'shot' && l.key === 'flanked') {
       push({ do: 'flank', id: l.targetId, by: enemyId(l.guard), dur: ms(MS.flank) });
@@ -388,7 +388,7 @@ export function forceEffect(cue, kind) {
     // Overwatch (2026-11-20): one shot from the perch, the rifle's or the drone's.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3);
     if (g) { g.max = max; g.hp = max - 1; }
-    c.lines = [L({ kind: 'overwatch', rule: 'overwatch', key: 'overwatchHit', actor: crew[0], guard: a, success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, kit: kind === 'drone' ? 'drone' : 'rifle', owLeft: kind === 'drone' ? 2 : 1, owUses: kind === 'drone' ? 3 : 2 })];
+    c.lines = [L({ kind: 'overwatch', rule: 'overwatch', key: 'overwatchHit', actor: crew[0], guard: a, success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, kit: kind === 'drone' ? 'drone' : 'rifle', ...(kind === 'drone' ? { owLeft: 2, owUses: 3 } : { sniper: true, strong: true }) })]; // the rifle as the sniper (2026-12-09): the scope and a headshot
   } else if (kind === 'shield') {
     units[crew[1]].act = { kind: 'shield', target: crew[0] };
     c.lines = [L({ kind: 'guard', rule: 'shot', key: 'shotMiss', guard: a, targetId: crew[1], damage: 0, shieldedBy: crew[1] })];
@@ -981,7 +981,7 @@ export function createStage(svg, deps) {
   // dotted pilot link, hovers over the target, chatters three ticks of fire and flies home. The perch shows pips for the uses left. All of it runs inside the step's `dur`.
   function overwatch(a, b, s) {
     const end = landing(b, s); const k = s.dur / (s.kit === 'drone' ? MS.droneOw : MS.rifleOw) || 1; const T = (x) => x * k; // k: this pace's share of the Watch length
-    const total = s.of ?? 2; const left = s.uses ?? 0;
+    const total = s.sniper ? 0 : s.of ?? 2; const left = s.uses ?? 0; // a sniper fires every round: no pips
     const mark = gone(node('g', { class: 'fs-perch', transform: `translate(${a[0]} ${a[1]})` }), s.dur + 600);
     mark.append(node('path', { d: 'M-7 5 L0 -5 L7 5Z', class: 'fs-perch__tower' }));
     const pips = Array.from({ length: total }, (_, i) => node('circle', { class: `fs-perch__pip${i < left + 1 ? ' is-on' : ''}`, cx: (i - (total - 1) / 2) * 7, cy: 11, r: 2.2 }));
@@ -997,10 +997,25 @@ export function createStage(svg, deps) {
       for (let i = 0; i < 3; i++) setTimeout(() => { gone(node('line', { class: 'fs-bolt', x1: hover[0], y1: hover[1], x2: end[0] + (i - 1) * 3, y2: end[1] }), 180); flash(end, 'fs-spark'); }, s.dur * (0.3 + i * 0.1));
       return;
     }
+    if (s.sniper) { sniperShot(a, end, s, T); return; }
     const glint = gone(node('g', { transform: `translate(${a[0]} ${a[1]})` }), T(560) + 100); glint.append(node('path', { class: 'fs-glint', d: 'M0 -7V7M-7 0H7' }));
     glint.firstChild.style.animationDuration = `${T(560)}ms`;
     setTimeout(() => { const l = gone(node('line', { class: 'fs-laser', x1: a[0], y1: a[1], x2: end[0], y2: end[1], pathLength: 100 }), T(1000)); l.style.animationDuration = `${T(420)}ms`; }, T(560));
     setTimeout(() => { gone(node('line', { class: 'fs-tracer is-burst', x1: a[0], y1: a[1], x2: end[0], y2: end[1] }), 220); gone(node('circle', { class: 'fs-crack', cx: end[0], cy: end[1], r: 4 }), 700); }, s.hitAt - 40);
+  }
+  // The sniper (owner's pick, 2026-12-09: the Ability Lab's "Scope marks the next target; headshot gets a beat", docs/mockups/ability-lab/abilities/
+  // sniper.js): the scope settles on the target, holds, then one quick tracer and the crack. A strong hit is the headshot: the letterbox bars for the
+  // shot and HEADSHOT over the target. No laser and no pips: the sniper fires every round.
+  function sniperShot(a, end, s, T) {
+    const sc = gone(node('g', { class: 'fs-scope', transform: `translate(${end[0]} ${end[1]})` }), s.hitAt + 260);
+    const ring = node('circle', { class: 'fs-scope__ring', r: 14 }); const ticks = node('path', { class: 'fs-scope__ticks', d: 'M-20 0H-9M9 0H20M0 -20V-9M0 9V20' });
+    sc.append(ring, ticks); ring.style.animationDuration = ticks.style.animationDuration = `${T(520)}ms`;
+    const glint = gone(node('g', { transform: `translate(${a[0]} ${a[1]})` }), T(420) + 100); glint.append(node('path', { class: 'fs-glint', d: 'M0 -7V7M-7 0H7' }));
+    glint.firstChild.style.animationDuration = `${T(420)}ms`;
+    const head = s.strong && s.hit && !deps.reduced() && s.dur > 0;
+    if (head) setTimeout(() => cinema(true), Math.max(0, s.hitAt - T(420)));
+    setTimeout(() => { gone(node('line', { class: 'fs-tracer is-burst', x1: a[0], y1: a[1], x2: end[0], y2: end[1] }), 220); gone(node('circle', { class: 'fs-crack', cx: end[0], cy: end[1], r: 4 }), 700); if (s.strong && s.hit) float([end[0], end[1] - 14], word('stage.headshot'), 'is-headshot'); }, s.hitAt - 40);
+    if (head) setTimeout(() => cinema(false), s.dur);
   }
   const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
   // The van's clock ring (owner, 2026-11-20: "a bit more cyberpunk"): a segmented HUD ring round the van point, one segment a round until it leaves,

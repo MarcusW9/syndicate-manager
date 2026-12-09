@@ -92,7 +92,9 @@ export const GEAR = {
     // the shooter is in among). A sidearm in the bag still comes first (core/battle.js weaponOf). docs/BATTLES.md "Rifles inside".
     name: 'Rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 2,
     desc: 'Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. Carried inside, a heavy gun on Marksmanship, −2 to hit at close range.',
-    overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5 }, // Marksmanship since 2026-12-01 (was combat, Shooting)
+    // everyRound (the sniper, owner 2026-12-09, drafts/PROPOSAL-weapon-types.md 3): in a fight it fires every round it has a target, spends no
+    // uses and makes its heat once a fight; `uses` are now the crises' saves only (core/mission.js). false puts back the two shots a job.
+    overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5, everyRound: true }, // Marksmanship since 2026-12-01 (was combat, Shooting)
   },
   pistol: {
     name: 'Sidearm', slot: 'weapon', price: 600, bonus: { combat: 1 }, damage: 3,
