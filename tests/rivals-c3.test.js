@@ -5,9 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { weeklyRivals, rivalView, noteRivalEncounter } from '../src/core/rivals.js';
-import { dossierOf, cardToOperative, operativeToCard, scoutTrip, readFor, scoutErrorAt, persuasion, approachFor, buyoutFor, signCard, findCard, cardSlug, scoutLevel } from '../src/core/dossier.js';
+import { dossierOf, cardToOperative, operativeToCard, scoutTrip, readFor, scoutErrorAt, persuasion, persuasionHelps, momentumOf, roomsFor, approachFor, buyoutFor, signCard, findCard, cardSlug, scoutLevel } from '../src/core/dossier.js';
 import { ratingOf, cardRating } from '../src/core/rating.js';
-import { RIVALS, WORD_TEXT } from '../src/data/rivals.js';
+import { RIVALS, WORD_TEXT, PERSUADE } from '../src/data/rivals.js';
+import { tableOf, YOU } from '../src/core/pyramid.js';
 import { marketWage } from '../src/core/pricing.js';
 import { placeFor } from '../src/core/houses.js';
 
@@ -90,8 +91,46 @@ test('persuasion is pure, never prices under the market wage, and rises with our
   const rich = game(5); rich.cash = 90000; rich.crew[0].fame = 'legend'; rich.crew[1].fame = 'elite'; rich.crew[2].fame = 'respected';
   assert.ok(persuasion(rich, card).score > persuasion(poor, card).score);
   assert.ok(approachFor(rich, card.id).premium < approachFor(poor, card.id).premium);
-  rich.halls.push({ ...rich.halls[0], district: 'docks', beds: 4 }); rich.rosterCap += 4;
-  assert.ok(persuasion(rich, card).parts.tier > persuasion(poor, card).parts.tier, 'more halls, a higher tier');
+  // 2026-12-09: the rank is the division, so a hall counts for what is in it, not for being one more (no `tier` part).
+  const before = persuasion(rich, card);
+  rich.halls.push({ ...rich.halls[0], district: 'docks', beds: 4, build: [] }); rich.rosterCap += 4;
+  assert.equal(persuasion(rich, card).parts.tier, undefined, 'no rank part');
+  assert.equal(persuasion(rich, card).parts.rooms, undefined, 'an empty hall offers nothing');
+  rich.halls.at(-1).build = [{ piece: 'clinic', x: 0, y: 0, rot: 0 }];
+  assert.ok(persuasion(rich, card).score > before.score - 1 && persuasion(rich, card).parts.rooms > 0, 'a clinic does');
+});
+
+test('persuasion (2026-12-09): rooms count by kind, the name\'s own district most, capped; the work board not at all', () => {
+  const s = game(5);
+  const card = free(s);
+  const home = card.home; const away = home === 'docks' ? 'oldTown' : 'docks';
+  const R = PERSUADE.rooms;
+  s.halls = [{ ...s.halls[0], district: away, build: [{ piece: 'clinic' }, { piece: 'canteen' }, { piece: 'workboard' }] }];
+  assert.deepEqual(roomsFor(s, home), { points: 2 * R.any, home: false }, 'two kinds away; the work board is for freelancers');
+  s.halls[0].build.push({ piece: 'clinic' }); // a second clinic is the same kind
+  assert.equal(roomsFor(s, home).points, 2 * R.any);
+  s.halls.push({ ...s.halls[0], district: home, build: [{ piece: 'clinic' }] });
+  assert.deepEqual(roomsFor(s, home), { points: R.any + R.home, home: true }, 'a clinic in their own district counts most');
+  s.halls[1].build = R.kinds.map((piece) => ({ piece }));
+  assert.equal(roomsFor(s, home).points, R.cap, 'capped');
+  assert.ok(persuasionHelps(persuasion(s, card)).includes('homeRoom'), 'the read names their district\'s hall');
+});
+
+test('persuasion (2026-12-09): momentum is our place on the table and rising months, capped; none without the pyramid', () => {
+  const s = game(6);
+  const M = PERSUADE.momentum;
+  assert.ok(s.pyramid, 'the pyramid is on in a new game');
+  const flat = { ...s, pyramid: null };
+  assert.equal(momentumOf(flat), 0);
+  const table = tableOf(s, s.pyramid.division);
+  s.pyramid.standing[YOU] = (table[0].standing ?? 0) + 50; // top of the table
+  assert.equal(momentumOf(s), M.place[0]);
+  s.pyramid.standing[YOU] = -50; // the foot
+  assert.equal(momentumOf(s), 0);
+  const card = free(s);
+  s.pyramid.standing[YOU] = (table[0].standing ?? 0) + 50;
+  assert.equal(persuasion(s, card).parts.momentum, M.place[0]);
+  assert.ok(M.place[0] + M.up * M.formMonths >= M.cap, 'the cap binds: a top place and rising months together');
 });
 
 test('a runner in a tong costs a buyout; a head cannot be approached; a free name owes none', () => {

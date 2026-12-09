@@ -17,8 +17,7 @@ import { recordOf } from './record.js';
 import { isQuiet } from './houses.js';
 import { salesInView } from './overreach.js';
 import { slateMark, isUnsettled } from './reads.js';
-import { rankForHalls } from './tong.js';
-import { TONG_RANKS } from '../data/tong.js';
+import { rankIndexOf } from './tong.js';
 import { PYRAMID } from '../data/pyramid.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -170,17 +169,15 @@ export function publishBook(state) {
 
 // --- Names we could get (2026-11-21: the slate-day note; DESIGN.md "the tongs' world, playable first") ---
 
-const rankIndex = (id) => TONG_RANKS.findIndex((k) => k.id === id);
-
 /**
  * Up to BOOK.leadsMax people on this slate we could actually go after, for Joss's note: loose names first (free, or in a
  * selling house's sale, at most BOOK.leadsLooseMax), then names we know are unsettled, then rival names the elders have
- * down as one to watch. Never ours, never a house's head, never a quiet name (the slate leaves those off). From Street rank
- * (the same gate as rival offers, D3). Reads only what the player could see; no roll. [{ why, name, grade, tong }].
+ * down as one to watch. Never ours, never a house's head, never a quiet name (the slate leaves those off). From
+ * BOOK.leadsMinRung (the start, 2026-12-09). Reads only what the player could see; no roll. [{ why, name, grade, tong }].
  */
 export function slateLeads(state, entries, watch) {
   const r = state.rivals;
-  if (!r || rankIndex(rankForHalls((state.halls ?? []).length).id) < rankIndex(BOOK.leadsMinRank)) return [];
+  if (!r || rankIndexOf(state) < BOOK.leadsMinRung) return [];
   const ours = new Set((state.crew ?? []).map((o) => o.runnerId ?? o.id));
   const cards = new Map((r.cards ?? []).map((c) => [c.runnerId ?? c.id, c]));
   const active = new Map(r.tongs.filter((t) => t.status === 'active').map((t) => [t.id, t]));

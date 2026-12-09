@@ -16,10 +16,15 @@ const street = (seed = 2) => {
 };
 const offerUntil = (s) => { for (let i = 1; i < 200 && !s.inbox.some((m) => m.kind === 'poach'); i++) { s.day = i * 7; weeklyPoach(s); } return s.inbox.find((m) => m.kind === 'poach'); };
 
-test('no offers while we are below Street rank', () => {
+test('offers come from the start (2026-12-09), behind a rung the playtest can raise', () => {
   const s = street(); s.halls = [{ district: 'a' }];
-  for (let i = 1; i < 120; i++) { s.day = i * 7; weeklyPoach(s); }
+  const was = MOBILITY.minRung;
+  MOBILITY.minRung = 1; // the tuning gate: under it, no offers
+  try { for (let i = 1; i < 120; i++) { s.day = i * 7; weeklyPoach(s); } } finally { MOBILITY.minRung = was; }
   assert.equal(s.inbox.filter((m) => m.kind === 'poach').length, 0);
+  const t = street(); t.halls = [{ district: 'a' }]; // one hall, the Back Rooms: offers all the same
+  for (let i = 1; i < 120; i++) { t.day = i * 7; weeklyPoach(t); }
+  assert.ok(t.inbox.filter((m) => m.kind === 'poach').length > 0);
 });
 
 test('loyalty and standing make an offer rarer', () => {

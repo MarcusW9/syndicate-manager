@@ -96,6 +96,7 @@ export function onClick(e) {
     case 'lore-tab': V.loreTab = id; break;
     case 'book-filter': V.bookFilter = id; break;
     case 'pyramid-open': V.pyramidOpen = Number(id); break; // the city pyramid: open a division's table (ui/pyramid.js)
+    case 'our-table': nav.clear(); goHome('tong'); V.tongsView = null; V.cityDistrict = null; V.pyramidOpen = null; break; // the Tong screen's rank: our division's table on City › Tongs (2026-12-09)
     case 'tong-page': remember(action, id); goHome('tong'); V.tongsView = id; break;
     // A free name or a name in a tong: its page, a scout trip (two days away), and signing (core/dossier.js).
     case 'tong-name': remember(action, id); goHome('name'); V.tongsView = `name:${findCard(state, id)?.id ?? id}`; break;

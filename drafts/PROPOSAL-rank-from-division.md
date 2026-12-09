@@ -1,6 +1,6 @@
 # Proposal: a tong's rank is its division
 
-Written 2026-12-09 (owner: "The Tong's ranks maybe should be redundant and inherit from the division now"). **Partly answered 2026-12-09** (section 5): the rank is the division, counted by standing instead of halls; offers for our runners from the start. **Agreed 2026-12-09** (decision log); not built: after the playtest.
+Written 2026-12-09 (owner: "The Tong's ranks maybe should be redundant and inherit from the division now"). **Partly answered 2026-12-09** (section 5): the rank is the division, counted by standing instead of halls; offers for our runners from the start. **Agreed 2026-12-09** (decision log). **Built 2026-12-09** (save v108; decision log): the owner asked to build it before the playtest.
 
 ## 1. Why
 

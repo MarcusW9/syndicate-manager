@@ -3,7 +3,6 @@
 import { emptyBackroom } from './seats.js';
 import { homeHall, syncHalls } from './halls.js';
 import { weekStartOf } from './week.js';
-import { STARTING_RANK } from '../data/tong.js';
 import { STARTING_CREW, STARTING_TRUST } from '../data/operatives.js';
 import { NAMES } from '../config/names.js';
 import { addOffer } from './jobs.js';
@@ -23,7 +22,7 @@ import { cleanTongName, tongNameProblem } from './tongname.js';
 import { startCashDay } from './money.js';
 import { copyState } from './copy.js';
 
-export const SAVE_VERSION = 107;
+export const SAVE_VERSION = 108;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -68,8 +67,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     rumour: null,
     reputation: 0,
     jobGates: false,
-    rank: STARTING_RANK,
-    weekStart: null, // where the week started (core/week.js), set below // the tong's rank (data/tong.js; replaced tier in v34)
+    weekStart: null, // where the week started (core/week.js), set below
     rent: 4000,
     difficulty,
     tongName: NAMES.defaultTong, // our tong's name (core/tongname.js, save v64)

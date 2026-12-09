@@ -174,11 +174,28 @@ export const SLATE_MARK = {
   flatters: 'From what we have seen, the slate rates them too highly.',
   sells_short: 'From what we have seen, the slate rates them too low.',
 };
+// Persuasion's two parts in place of the old rank (owner, 2026-12-09; drafts/PROPOSAL-rank-from-division.md section 5.3;
+// core/dossier.js persuasion). Each is capped at `cap`. Numbers set by docs/sims/persuasion-2026-12-09.md.
+export const PERSUADE = {
+  // Momentum: a name wants to join a tong going up. Our place on our table (1st, 2nd: the places that go up at the settle;
+  // 3rd), and each rising month in the last `formMonths` of the table's form.
+  momentum: { place: [8, 5, 2], up: 3, formMonths: 3, cap: 15 },
+  // What the halls offer: each kind of room built anywhere in the tong (data/hallBuild.js PIECES),
+  // more when it is in the hall of the name's own district.
+  rooms: { kinds: ['clinic', 'bunks', 'canteen', 'den', 'lookout', 'stash', 'cyberdoc'], any: 2, home: 4, cap: 15 }, // the work board is for freelancers, not ours
+  helps: 5, // a part this big or bigger is named on the signing read
+};
+/** The signing read's words for what drew a name to us (the parts of persuasion; ui/tongs.js renderLeadName). */
+export const PERSUADE_TEXT = {
+  lead: 'What draws them:',
+  parts: { momentum: 'a tong on the way up', rooms: 'what our halls have in them', homeRoom: 'what our hall in their district has in it', division: 'our place in the city', stars: 'the names on our crew', lead: 'a leader to follow', bed: 'a bed waiting', cash: 'money in the bank' },
+  none: 'Nothing about us draws them yet; it comes down to the money.',
+};
 export const CHANGED_LINE = 'Things have changed since our last look.';
-// A great hall (owner, 2026-11-29): City and Harbour tongs show their hall at the top of their page (ui/greatHallArt.js).
+// A great hall (owner, 2026-11-29): Harbour Houses and Great Houses tongs (the top two divisions, 2026-12-09) show their hall at the top of their page (ui/greatHallArt.js).
 // The line says in words what the picture shows; the picture itself is decorative.
 export const GREAT_HALL = {
-  tiers: ['city', 'harbour'],
+  tiers: ['harbour', 'great'], // the top two divisions (2026-12-09; were the City and Harbour ranks)
   line: 'A great hall: tiered roofs lit at the eaves, red lanterns at every corner, and the house seal turning over the street.',
 };
 export const WATCH_TEXT = {
@@ -241,14 +258,15 @@ export const SCREEN_TEXT = {
 // Beside the ladder, not on it (WORLD.md "The other tongs").
 export const ELDER_LINE = 'The Brass Anchor Society is older than all of them, and nobody here is measured against it.';
 
-// The Word: talk, never results (WORLD.md). Keys are `kind`; {tong} {home} {name} {tier} fill in.
+// The Word: talk, never results (WORLD.md). Keys are `kind`; {tong} {home} {name} {division} fill in. A hall gained or
+// lost is talked about as a hall (2026-12-09: the rank is the division, which only the settle moves).
 export const WORD_TEXT = {
   took_work: ['{tong} took work in {home} off somebody else.', 'Word is {tong} has the contracts in {home} this month.', 'Somebody in {home} is paying {tong} now, and not the somebody who used to.', 'They say {tong} is the name to call in {home} this month.'],
   name_travelling: ['{name} is a name people are passing round, and {tong} is not shy about it.', "They're saying {name}'s worth hiring. {tong} would agree.", '{name} was seen at the door of {tong}. Not for the first time.', '{tong} has found a seat for {name}, or the other way round.'],
   free_name: ['{name} is looking for a table to sit at.', '{name} is between tongs, for now.', 'Nobody has quite signed {name} yet.'],
   gone_quiet: ['{tong} has gone quiet lately.', 'Nobody has seen {tong} on a job in a while.', 'The lights at {tong} stay low these days.', "{tong} isn't taking calls, they say."],
-  stepped_up: ['{tong} has moved up in the world. People say they are a {tier} tong now.', '{tong} is carrying more weight than it did. The {tier} crowd has noticed.', "{tong} has been seen at tables it wasn't asked to before.", 'More doors open for {tong} than used to.'],
-  slipped: ['{tong} has lost ground. The {tier} crowd is less sure of it.', "People who used to nod at {tong} don't, any more.", '{tong} is getting fewer calls than it did.', "The {tier} crowd has stopped saving {tong} a seat."],
+  stepped_up: ['{tong} has opened another hall. People say it is going places.', '{tong} is carrying more weight than it did. Another hall, and the street has noticed.', "{tong} has been seen at tables it wasn't asked to before.", 'More doors open for {tong} than used to.'],
+  slipped: ['{tong} has closed a hall. People are less sure of it.', "People who used to nod at {tong} don't, any more.", '{tong} is getting fewer calls than it did.', "{tong} has one hall fewer than it did, and fewer seats saved for it."],
   new_face: ['A new name in {home}: {name}, and nobody can say who taught them.', 'Somebody in {home} has a new runner, {name}, and is not saying where from.', '{name} is new in {home}. Give it a month.'],
   same_door: ['{tong} had people at the same door as yours in {home}.', "Somebody saw {tong} and your crew after the same job in {home}. Nobody says who blinked.", "{tong} wanted the same work in {home} as you did. It happens."],
   folded: ['{tong} has shut its front room.', 'The lights at {tong} are out for good, they say.', '{tong} is done. People are already asking who has its names.'],
@@ -265,7 +283,7 @@ export const WORD_TEXT = {
   founding_begin: ['Somebody has hung a lantern over a door in {home}: {tong}. That is {name}\'s doing.', '{tong} is new in {home}. {name} is the face of it.', 'A new sign in {home}: {tong}, and {name} is the reason.'],
   founding_middle: ['{tong} has a front room in {home} and is keeping it open.', 'The door at {tong} stays open after dark now.', '{tong} is more than a rumour in {home}. It has a room, and a kettle.'],
   founding_end: ['{name} has joined {tong}. It is not just a sign over a door any more.', '{tong} has a name from outside now: {name}.', 'They say {name} went to {tong}, and not for the money.'],
-  rise_begin: ['{tong} is a {tier} tong now, and acting like it.', 'The {tier} crowd is talking about {tong}. Not all of it kindly.', '{tong} has grown a hall and people have noticed.'],
+  rise_begin: ['{tong} has another hall now, and is acting like it.', "The street is talking about {tong}'s new hall. Not all of it kindly.", '{tong} has grown a hall and people have noticed.'],
   rise_end: ['With {tong} climbing, people say it is picking up names. {name} is the latest.', "{tong} is making offers to other tongs' people. {name} took one.", 'The talk is that {tong} has money to spend on runners. {name} said yes.'],
   // Names you let go (C4.3): the street still remembers whose they were.
   former_signed: ['{name}, one of yours once, has signed with {tong}.', 'You will remember {name}. {tong} has them now.', '{name} is at {tong} these days. One of yours, once.'],
@@ -294,7 +312,6 @@ export const WORD_TEXT = {
   we_passed: ['We passed {tong} on the table this month.', '{tong} is below us on the table now.', 'People have noticed: we are above {tong} this month.'],
   div_up: ['{tong} goes up to {division}.', '{tong} has earned a seat in {division}.'],
   div_down: ['{tong} drops to {division}.', '{tong} could not hold its place; it is {division} for them now.'],
-  your_tier: ["They're calling yours a {tier} tong now. Somebody had to say it first.", 'The {tier} crowd has started to nod at your tong.', 'Your tong carries further than it did. People say {tier}.'],
 };
 
 /** Fill a template. Pure formatting; the key choices live in core/rivals.js. */
@@ -387,7 +404,7 @@ export const BOOK = {
   fameSkew: { unknown: 0, known: 0, respected: 1, elite: 3, legend: 3 }, // and the better known, the more
   wobble: 3, // a monthly +/- (hashRng 'book:' + absMonth + ':' + runnerId)
   watchMax: 5, prospectAge: 24, goneMax: 3,
-  leadsMax: 3, leadsLooseMax: 2, leadsMinRank: 'street', // Joss's slate-day note names up to three people we could get (2026-11-21), from Street rank (as D3)
+  leadsMax: 3, leadsLooseMax: 2, leadsMinRung: 0, // Joss's slate-day note names up to three people we could get (2026-11-21), from this rung: from the start (2026-12-09; was Street rank)
 };
 
 export const BOOK_TEXT = {

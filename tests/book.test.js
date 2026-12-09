@@ -160,7 +160,7 @@ test('Joss writes once when one of ours is on the move, and a poach note appears
 // 2026-11-21: Joss's slate-day note names people we could get (DESIGN.md "the tongs' world, playable first").
 const streetGame = (seed) => { const s = game(seed); s.halls.push({ ...s.halls[0], district: 'docks' }); return s; };
 
-test('slate leads: from Street rank only; never ours, a head or a quiet name; at most three; reads no roll', () => {
+test('slate leads: from the start (2026-12-09), behind a rung the playtest can raise; never ours, a head or a quiet name; at most three; reads no roll', () => {
   let named = 0;
   for (const seed of [3, 11, 21, 33, 47]) {
     const s = weeks(streetGame(seed), 12);
@@ -182,7 +182,10 @@ test('slate leads: from Street rank only; never ours, a head or a quiet name; at
     }
     named += leads.length;
     const small = weeks(game(seed), 12);
-    assert.deepEqual(slateLeads(small, small.rivals.book.entries, small.rivals.book.watch), [], 'a one-hall tong hears no leads');
+    const was = BOOK.leadsMinRung;
+    BOOK.leadsMinRung = 1; // the tuning gate: a tong below it hears no leads
+    try { assert.deepEqual(slateLeads(small, small.rivals.book.entries, small.rivals.book.watch), [], 'under the gate, a tong hears no leads'); } finally { BOOK.leadsMinRung = was; }
+    named += slateLeads(small, small.rivals.book.entries, small.rivals.book.watch).length; // a one-hall tong in the Back Rooms hears them too
   }
   assert.ok(named > 0, 'some seeds name somebody');
 });

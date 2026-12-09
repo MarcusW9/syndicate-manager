@@ -4,7 +4,8 @@ import { hallIn, residents, bedsOf, canOpenHall, nextHallExpansion, buyPrice, ca
 import { openRaids, defenceCut, raidOn, defencesIn, defenders, hallShut, raidThreat, postAssignments } from '../core/raids.js';
 import { HALL_SITES, HOME_HALL } from '../data/halls.js';
 import { rankOf } from '../core/tong.js';
-import { TONG_RANKS, TONG_EXPLAINER } from '../data/tong.js';
+import { pyramidOn, ourPlace, ordinal } from '../core/pyramid.js';
+import { TONG_EXPLAINER } from '../data/tong.js';
 import { hallBuildLine, buildingsOf, planSvg, buildGrid, compoundOverlay, raidWaysFor, planKey, buildSheet, buildPalette, defenceLine } from './hallbuild.js';
 import { hasHallArt, insideBox, SPRITE_SHEET } from './hallart.js';
 import { hallMap, partAt, floorUsed, floorOf } from '../core/hallbuild.js';
@@ -205,18 +206,19 @@ function postsPanel(d, r) {
 
 const HALL_COUNT_WORDS = ['No halls', 'One hall', 'Two halls', 'Three halls', 'Four halls', 'Five halls'];
 
-/** Tong: what we've built. The rank and where we stand in words, then Halls · Armoury. */
+/** Tong: what we've built. The rank (our division and place, 2026-12-09) and the halls in words, then Halls · Armoury. */
 export function renderTong() {
   const tab = ['halls', 'armoury', 'office'].includes(V.tongTab) ? V.tongTab : 'halls';
   const halls = (state.halls ?? []).length;
   const rank = rankOf(state);
-  const next = TONG_RANKS[TONG_RANKS.findIndex((r) => r.id === rank.id) + 1];
-  const standing = `${HALL_COUNT_WORDS[Math.min(halls, HALL_COUNT_WORDS.length - 1)]}, ${residentsTotal()} of ${totalBeds()} beds filled. ${next ? `Another hall would make us a ${next.name} tong.` : 'We are as high as a tong goes.'}`;
+  const place = pyramidOn(state) ? ourPlace(state) : null;
+  const badge = place ? `${rank.name} tong, ${ordinal(place.place)} of ${place.of}` : `${rank.name} tong`;
+  const standing = `${HALL_COUNT_WORDS[Math.min(halls, HALL_COUNT_WORDS.length - 1)]}, ${residentsTotal()} of ${totalBeds()} beds filled.`;
   return `
     <section class="panel">
       <div class="opshead"><h1 class="cityhead">Tong</h1>
-        <button class="tierbtn" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="The tong's rank: ${esc(rank.name)}. What's a tong?"><span class="tier">${esc(rank.name)} tong</span></button></div>
-      ${infoText('tong', TONG_EXPLAINER)}
+        <button class="tierbtn" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="The tong's rank: ${esc(badge)}. What's a tong?"><span class="tier">${esc(badge)}</span></button></div>
+      ${infoText('tong', TONG_EXPLAINER)}${place && openInfo.has('tong') ? '<button class="linkbtn tong__table" data-action="our-table">See the table ›</button>' : ''}
       ${V.tongNaming !== null ? `<div class="tongname tongname--edit">
         <input id="tongname" class="tongname__input" type="text" maxlength="${TONG_NAME_MAX}" autocomplete="off" aria-label="Your tong's name" value="${esc(V.tongNaming)}">
         <button class="btn btn--primary" data-action="tong-name-save">Save</button>

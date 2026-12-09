@@ -71,7 +71,9 @@ test('a house signs a new name only on its guess inside its band, at most one a 
   for (let seed = 1; seed <= 6; seed++) {
     const s = game(seed); const r = s.rivals; const per = new Map();
     for (let w = 0; w < 104; w++) {
-      const fresh = new Map(r.cards.filter((c) => isFresh(c, s.day + 7) || (c.debut != null && !c.tongId)).map((c) => [c.id, c.debut]));
+      // New this step: fresh on the step's day, or at its last day of being new (2026-12-09: was any unsigned name that ever
+      // went up, which took in ordinary free names long past their six weeks, signed by the ordinary rule, as the 2026-12-06 row says).
+      const fresh = new Map(r.cards.filter((c) => isFresh(c, s.day + 7) || (c.debut != null && !c.tongId && s.day + 7 - c.debut <= INTAKE.freshWeeks * 7)).map((c) => [c.id, c.debut]));
       const settle = (s.day + 7) % PYRAMID.halfDays === 0;
       step(s, w);
       for (const x of r.word.filter((e) => e.day === s.day && (e.kind === 'rookie_signed' || e.kind === 'prospect_bought'))) {

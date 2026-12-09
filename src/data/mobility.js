@@ -2,7 +2,7 @@
 // the rules are in core/mobility.js. Wording is a first pass for the owner to rewrite.
 
 export const MOBILITY = {
-  minRank: 'street', // rivals only approach a tong this big (owner, 2026-11-09)
+  minRung: 0, // rivals approach a tong from this rung (0 = the Back Rooms): from the start (owner, 2026-12-09; was Street rank, 2026-11-09; tune after the playtest)
   base: { rookie: 0.08, pro: 0.05, veteran: 0.025 }, // a week's chance before loyalty
   eliteMult: 0.5, legendMult: 0.1,
   loyaltyPower: 1.5, // chance x (1 - loyalty/100)^this: a loyal runner is almost never approached

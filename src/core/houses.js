@@ -4,8 +4,7 @@
 
 import { hashRng } from './rng.js';
 import { cardRating } from './rating.js';
-import { rankForHalls } from './tong.js';
-import { TONG_RANKS } from '../data/tong.js';
+import { houseRung } from './tong.js';
 import { HABITS, HABIT_IDS, HABIT, WATCH, RIVALS } from '../data/rivals.js';
 import { DIVISIONS, PYRAMID } from '../data/pyramid.js';
 
@@ -25,7 +24,8 @@ export function rostersOf(r) {
   for (const c of r.cards) if (c.tongId) { const a = m.get(c.tongId); if (a) a.push(c); else m.set(c.tongId, [c]); }
   return m;
 }
-export const tierIndexOf = (t) => TONG_RANKS.findIndex((k) => k.id === rankForHalls(t.halls).id);
+/** A house's rung for where its names may go: its division (2026-12-09), its halls where it has none. */
+export const tierIndexOf = houseRung;
 export const seasonOf = (day) => Math.floor((day - 1) / SEASON_DAYS);
 
 /** Is this house selling (E2): its overreach story is at Selling, so a buyout from it costs less. */

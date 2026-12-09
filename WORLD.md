@@ -17,7 +17,7 @@ The setting's canon: history, power, districts and places. Why each piece was ch
 ## Who runs it
 - **On paper:** the Municipal District Administration, a board of corporate-appointed bureaucrats behind red tape, safety ordinances and hollow public announcements.
 - **In reality:** megacorps and the big factions sit at the top (see the power map). Below them are the neighbourhood powers a small crew can actually reach: Auntie Fung keeps the peace in Old Town with tea and favours in her ledger, as a senior elder of the Brass Anchor Society; Madam Rao holds the Night Market's purse strings; Mr. Szeto reshapes Glass Heights and the tenements below it; the Ferryman owns the night water; the Red Lanterns tax the Docks roads; Ruth Okonkwo brokers the contracts the megacorps pretend don't exist, for Aether-Harbour Logistics' off-books arm.
-- **Tongs:** a tong (堂, "hall") is a registered association, much like a guild: on paper a benevolent society with a front room, a ledger and an altar; in practice how anyone below the corps gets organised. The Brass Anchor Society is one of the oldest, and its elders still sit at Auntie Fung's tea tables. Yours started in the room above the noodle shop. A tong's rank is how far its name carries: a back-room tong, a street tong, a district tong, a city tong, and a harbour tong, known on both sides of the water. A *crew* is the people a tong sends on a job. A runner is sworn in at the founding room above the noodle shop, whichever hall they live in. They drink a cup of tea poured by the fixer and write their own name in the tong's ledger, in front of the crew and the altar, leaving an offering at the altar. Writing the name is the oath: nothing is recited, nobody bleeds, and the ceremony uses no numbers or ranks. A sworn name stays in the ledger after the runner leaves, and the crew notices. Beside the altar is a wall where the tong's long-serving runners are remembered (the game calls it the Hall of Legends). One of the crew writes each name on the wall, and Joss checks the spelling. Old hands who stop taking jobs can take a seat at the tong's **Elders' Table** instead of leaving, in the room behind the altar, on half pay: the Scout's, the Trainer's, the Medic's and the Broker's seats. The custom is borrowed from the Brass Anchor elders at their tea tables, but the table is the tong's own.
+- **Tongs:** a tong (堂, "hall") is a registered association, much like a guild: on paper a benevolent society with a front room, a ledger and an altar; in practice how anyone below the corps gets organised. The Brass Anchor Society is one of the oldest, and its elders still sit at Auntie Fung's tea tables. Yours started in the room above the noodle shop. A tong's rank is its division, where it stands among the city's tongs, from the foot up: the Back Rooms, the Stairwells, the Street, the Districts, the Harbour Houses and the Great Houses, whose names are known on both sides of the water. It is earned by work and standing, not by how many halls a tong holds; twice a season the table settles, and the tongs at the top of each division go up while those at the bottom go down (2026-12-09; the five hall-count ranks, back room to harbour, are gone). A *crew* is the people a tong sends on a job. A runner is sworn in at the founding room above the noodle shop, whichever hall they live in. They drink a cup of tea poured by the fixer and write their own name in the tong's ledger, in front of the crew and the altar, leaving an offering at the altar. Writing the name is the oath: nothing is recited, nobody bleeds, and the ceremony uses no numbers or ranks. A sworn name stays in the ledger after the runner leaves, and the crew notices. Beside the altar is a wall where the tong's long-serving runners are remembered (the game calls it the Hall of Legends). One of the crew writes each name on the wall, and Joss checks the spelling. Old hands who stop taking jobs can take a seat at the tong's **Elders' Table** instead of leaving, in the room behind the altar, on half pay: the Scout's, the Trainer's, the Medic's and the Broker's seats. The custom is borrowed from the Brass Anchor elders at their tea tables, but the table is the tong's own.
 
 ## Power map
 Rumours are street talk: the game never confirms them (no supernatural, and no proof).
@@ -525,7 +525,7 @@ Rooms beneath the corporate terraces, opening onto a sunken maintenance court: "
 
 ## The other tongs
 
-Owner's lore, 2026-11-08. Lantern Bay has other tongs: peers, not gangs. Each is a registered association like yours, with a front room and a ledger, and they work, recruit, rise and fade. They compete for contracts and runners and never raid a hall (raids belong to the gangs and the Wet Sleeve). Nobody posts a standing; a tong's place is felt through the tier words (back room to harbour), through talk, and through who comes knocking.
+Owner's lore, 2026-11-08. Lantern Bay has other tongs: peers, not gangs. Each is a registered association like yours, with a front room and a ledger, and they work, recruit, rise and fade. They compete for contracts and runners and never raid a hall (raids belong to the gangs and the Wet Sleeve). A tong's place is its division (the Back Rooms to the Great Houses) and where it sits on that division's table, which settles twice a season; the rest is felt through talk and through who comes knocking.
 
 - **Four styles, four ways to be named.** All names are invented; none has a digit, and none echoes a real society.
   - *Loud:* an animal or a weapon + Hand or Fist (Black Heron Hand, Cleaver Fist, Jade Mantis Hand).
@@ -535,7 +535,7 @@ Owner's lore, 2026-11-08. Lantern Bay has other tongs: peers, not gangs. Each is
 - **Where they sit.** Each is based in one of the five open districts. None is based in the Silt, and no name uses a Silt place.
 - **Not a rival: the Brass Anchor Society.** The oldest name anyone measures against. It sits beside the ladder, not on it; no tong ranks above it and none is ever compared with it. The Word mentions it rarely and respectfully, except once a month, when the slate goes up (below).
 - **The Anchor's Book (owner's lore, 2026-11-09).** The Brass Anchor Society keeps a book of the city's runners. On the first Monday of each month the elders chalk grades for them on a slate at the Anchor's teahouse in Old Town (not in the Silt), and the street comes to read it. It grades people, never tongs, and it is the elders' opinion, not the truth: it flatters a show-off, misses a quiet one, and the elders argue over it over their tea. Being on the slate gets you noticed. Nobody keeps the figures; the slate is wiped and chalked again next month.
-- **The Word.** The street's talk, never a scoreboard: unsigned, hedged ("word is", "they're saying"), never confirmed. It tells you who took what work, whose name is travelling and who has gone quiet; it never gives results, ranks or numbers. Joss reads it out on Mondays, in short plain lines.
+- **The Word.** The street's talk, never a scoreboard: unsigned, hedged ("word is", "they're saying"), never confirmed. It tells you who took what work, whose name is travelling and who has gone quiet, and when the table settles, who went up and who went down; it never gives results or numbers. Joss reads it out on Mondays, in short plain lines.
 
 ## Tongs: work, ambition and institutions
 
@@ -1128,8 +1128,9 @@ our chat conflicts with it, this wins.
 GAME: text-first crew management game (Football Manager style, endless, no win state).
 The player is a fixer running a tong (堂, "hall": a registered association, like a
 guild), starting with three founders picked from six, one safehouse and rent due on
-Sunday. A tong's rank is how far its name carries: back room, street, district, city,
-harbour. A crew is the people the tong sends on a job. The Brass Anchor Society is an
+Sunday. A tong's rank is its division, where it stands among the city's tongs: the Back
+Rooms, the Stairwells, the Street, the Districts, the Harbour Houses, the Great Houses;
+earned by standing, not halls, and the table settles twice a season. A crew is the people the tong sends on a job. The Brass Anchor Society is an
 old tong. A tong's old hands can take a seat at its Elders' Table (Scout, Trainer,
 Medic, Broker) instead of leaving.
 
@@ -1268,7 +1269,7 @@ place + Lot/Row/Court). Invented names only, no digits, none based in the Silt. 
 Anchor Society stands beside the ladder, not on it; its elders keep a book of runners' grades,
 chalked once a month on a slate at the Anchor's teahouse in Old Town (never the Silt): the
 elders' opinion, not the truth, and it grades people, never tongs. The Word is hedged street talk, never
-results, ranks or numbers.
+results or numbers; when the table settles, it says who went up and who went down.
 TONGS AS WORK (2026-11-22): running is a respectable career; a tong (elsewhere, a guild)
 is the alternative to a lifelong corporate post: less security, more independence and a
 say in the work. Tongs range from three people in a damp room to great halls that outlast

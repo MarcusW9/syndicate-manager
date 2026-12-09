@@ -12,7 +12,6 @@ import { hashRng, pick } from './rng.js';
 import { NAMES } from '../config/names.js';
 import { trustOf } from './clients.js';
 import { CLIENTS } from '../data/clients.js';
-import { rankForHalls } from './tong.js';
 import { moveCash, money } from './money.js';
 import { PIECES, ROOM_EFFECT } from '../data/hallBuild.js';
 import { HALLS } from '../data/sites.js';
@@ -44,12 +43,11 @@ export const freeBeds = (state, district) => {
 /** The hall a new hire moves into: home first, then whichever has room. Null when every bed is taken. */
 export const hallWithRoom = (state) => [...(state.halls ?? [])].sort((a, b) => (a.district === HOME_HALL ? -1 : b.district === HOME_HALL ? 1 : 0)).find((h) => freeBeds(state, h.district) > 0)?.district ?? null;
 
-/** Keep the totals and the rank in step with the halls: beds, rent, and one rank per hall. */
+/** Keep the totals in step with the halls: beds and rent (the rank is the division since 2026-12-09). */
 export function syncHalls(state) {
   const halls = state.halls ?? [];
   state.rosterCap = halls.reduce((n, h) => n + bedsOf(h), 0);
   state.rent = halls.reduce((n, h) => n + h.rent, 0);
-  state.rank = rankForHalls(halls.length).id;
   return state;
 }
 

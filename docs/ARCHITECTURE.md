@@ -35,7 +35,7 @@ setState(next){ setGame(next); saveGame(state); render(); }
 ```js
 { version: SAVE_VERSION /*39*/, seed, day: 1, cash: 8000, heat: 0 /*the hottest district*/, heatBy: {} /*district → 0-10*/,
   heatNoticeDay: null, heatWatched: false /*or a district*/, rumour: null, reputation: 0, jobGates: false,
-  rank: 'backroom' /*the tong's rank, data/tong.js*/, weekStart: null /*{day, cash, reputation}*/, rent: 4000, difficulty,
+  weekStart: null /*{day, cash, reputation}*/, rent: 4000, difficulty,
   crew, stash: [], inbox: [welcome], memorial: [], jobs: [], jobSeq: 0, rngCounter: 0, activeMission: null,
   awayJobs: [], sideBoard: [], sideOut: [], intel: {}, contracts: { offers: [], active: [], seq: 0 } /*security posts, v84*/, expeditions: { active: [], seq: 0 } /*v87*/, recruits: [], freelancers: [], recruitSeq: 0,
   rosterCap: 8 /*all halls' beds*/, halls: [] /*{district, beds, rent, level, opened, owned (v44), shutUntil?, build: [{id, piece, x, y, rot, day}]}; home hall set at start*/, hallOffers: [], openings: {} /*each district's opening favour (core/halls.js), v43*/, heists: {} /*heists taken on (core/heists.js), v47*/, rivals: null /*the other tongs { tongs, cards, word, seq } (core/rivals.js), v51*/,
@@ -183,6 +183,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 103 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v108: the rank is the division (2026-12-09): `state.rank` and `state.rivals.playerRank` go (`core/tong.js rankOf` reads `state.pyramid.division`); `your_tier` talk is dropped; a let-go card's `fromTier` becomes its old house's division (a house's rung is its division now).
 - v107: `state.rivals.sale` (one sale or null) becomes `state.rivals.sales`, a list of `{ tongId, cardIds, untilDay }`, one a house; a tong may carry `soldDay` (the day it last started selling; with the pyramid it rests a year after). Migration wraps the old sale in a list (`core/overreach.js`).
 - v106: the recruit intake (`core/intake.js`): `state.rivals.intake` `{ target, carry }` (set on its first Sunday), a card's optional `debut` and `origin`, a tong's optional `rookieSeason`. No migration writes.
 - v103: a trip (`state.expeditions.active[]`) and a post (`state.contracts.active[]`) keep `grew` [{ opId, handle, stat, from, to }] (`core/development.js growAway`): the trip's report and the week's post pay lines say who grew; a post's list clears when it is paid. Older ones out: `[]`.

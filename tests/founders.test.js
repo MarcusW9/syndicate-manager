@@ -85,6 +85,6 @@ test('economy: three founders and a careful player survive the first month, hiri
     const runs = Array.from({ length: 20 }, (_, i) => playWeeks(4, i + 1, carefulPolicy, opts));
     const broke = runs.filter((r) => r.state.cash < 0).length / runs.length;
     assert.ok(broke < 0.1, `${JSON.stringify(opts)}: ${Math.round(broke * 100)}% broke after 4 weeks`);
-    assert.ok(runs.every((r) => r.state.crew.length >= 3), 'nobody lost');
+    assert.ok(runs.every((r) => r.state.crew.length >= 3), 'nobody lost'); // the careful player matches an offer for one of ours (tests/play.js keepPeople)
   }
 });
