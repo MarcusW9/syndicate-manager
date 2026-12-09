@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 700, perchShot: 520 };
+const MS = { arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -1035,17 +1035,18 @@ export function createStage(svg, deps) {
   // The perch under fire (2026-12-09, FIGHT.sniper). The perch is off the map's top edge: its tower, a red tracer up from the guard, then a spark
   // (MISSED), a red ring and the HP lost, or the sniper knocked off it (the tower tips and goes dark).
   // The perch is a point of the site's plan (data/sites.js points.perch); the camera turns to it for these beats.
-  const perchAt = () => pos('perch');
-  function perchTower(a, ms) { const m = gone(node('g', { class: 'fs-perch', transform: `translate(${a[0]} ${a[1]})` }), ms); m.append(node('path', { d: 'M-7 5 L0 -5 L7 5Z', class: 'fs-perch__tower' })); return m; }
+  const perchAt = () => { const p = pos('perch'); return p ? [p[0], p[1] + 30] : null; }; // just below the ledge, clear of the map's header chips
+  function perchTower(a, ms) { const m = gone(node('g', { class: 'fs-perch fs-perch--sniper', transform: `translate(${a[0]} ${a[1]})` }), ms); m.append(node('circle', { class: 'fs-perch__sniper', r: 8 }), node('path', { d: 'M-11 11H11M5 11V14', class: 'fs-perch__rifle' })); return m; }
   function perchShot(a, p, s) {
     const m = perchTower(p, s.dur + 900);
-    gone(node('line', { class: 'fs-tracer fs-tracer--perch', x1: a[0], y1: a[1], x2: p[0], y2: p[1] }), 220);
+    const aim = gone(node('line', { class: 'fs-perch__aim', x1: a[0], y1: a[1], x2: p[0], y2: p[1] }), s.dur * 0.4); // the guard's aim swings up first
+    setTimeout(() => gone(node('line', { class: 'fs-tracer fs-tracer--perch', x1: a[0], y1: a[1], x2: p[0], y2: p[1] }), 320), s.dur * 0.4);
     setTimeout(() => {
       if (!s.hit) { flash(p, 'fs-spark'); float(p, word('stage.missed'), 'is-absorbed'); return; }
       gone(node('circle', { class: 'fs-crack fs-crack--perch', cx: p[0], cy: p[1], r: 4 }), 700);
       float(p, s.down ? word('stage.offPerch') : `−${s.amount}`, s.down ? 'is-hit' : 'is-num is-hit');
       if (s.down) m.classList.add('is-down');
-    }, Math.min(160, s.dur * 0.4));
+    }, s.dur * 0.5);
   }
   function perchMove(a, s) {
     const to = [a[0] + (a[0] > 180 ? -40 : 40), a[1]]; const m = perchTower(a, s.dur + 300);
