@@ -89,6 +89,7 @@ test('sworn runners are approached at a tenth of the rate', () => {
 test('a sworn runner sold costs every other crew member 6 loyalty; an ordinary exit costs 2', () => {
   const run = (sworn) => {
     const s = createNewGame({ seed: 2, startCrew: 'fresh' });
+    for (const op of s.crew) delete op.founder; // ordinary runners (founders are almost never approached, 2026-12-09)
     s.halls = [{ district: 'a' }, { district: 'b' }];
     for (const t of s.rivals.tongs) t.wealth = 60000;
     for (const op of s.crew) { op.loyalty = 50; op.tier = 'rookie'; }
@@ -119,6 +120,7 @@ test('selling a sworn runner explains the loyalty drop; an ordinary one does not
   const { POACH_TEXT } = await import('../src/data/mobility.js');
   const run = (sworn) => {
     const s = createNewGame({ seed: 2, startCrew: 'fresh' });
+    for (const op of s.crew) delete op.founder; // ordinary runners (founders are almost never approached, 2026-12-09)
     s.halls = [{ district: 'a' }, { district: 'b' }];
     for (const t of s.rivals.tongs) t.wealth = 60000;
     for (const op of s.crew) { op.loyalty = 0; op.tier = 'rookie'; }

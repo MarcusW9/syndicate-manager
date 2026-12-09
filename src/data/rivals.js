@@ -185,6 +185,14 @@ export const PERSUADE = {
   rooms: { kinds: ['clinic', 'bunks', 'canteen', 'den', 'lookout', 'stash', 'cyberdoc'], any: 2, home: 4, cap: 15 }, // the work board is for freelancers, not ours
   helps: 5, // a part this big or bigger is named on the signing read
 };
+// A failing house's head (owner, 2026-12-09: "yeah you should do that"): while their house is selling or broken (E2), its
+// head, often the person who founded it, will listen. It costs more: the buyout times `buyout`, and `premium` more on their
+// ask (over the usual cap). core/dossier.js approachFor; the Word says so (`head_signed`).
+export const HEAD_DEAL = {
+  buyout: 2,
+  premium: 0.15,
+  line: 'They built {tong}, or kept it standing. With it going under, they would come, at a price.',
+};
 /** The signing read's words for what drew a name to us (the parts of persuasion; ui/tongs.js renderLeadName). */
 export const PERSUADE_TEXT = {
   lead: 'What draws them:',
@@ -310,6 +318,7 @@ export const WORD_TEXT = {
   rookie_signed: ['{tong} has signed {name}, new on the street.', '{name} went to {tong} before the month was out.', '{tong} moved first on {name}.'],
   passed_us: ['{tong} passed us on the table this month.', 'Word is {tong} has climbed past us this month.', '{tong} is above us on the table now.'],
   we_passed: ['We passed {tong} on the table this month.', '{tong} is below us on the table now.', 'People have noticed: we are above {tong} this month.'],
+  head_signed: ["{tong}'s head has walked out on the house. Word is another tong made the offer.", "{tong} has lost its head to another table. Nobody thought they'd go.", "The head of {tong} has left it. The ones still there are not saying much."],
   div_up: ['{tong} goes up to {division}.', '{tong} has earned a seat in {division}.'],
   div_down: ['{tong} drops to {division}.', '{tong} could not hold its place; it is {division} for them now.'],
 };
@@ -379,7 +388,7 @@ export const SCOUT_LEVEL_TEXT = {
   full: 'A sure read.',
 };
 export const SIGN_REASON = {
-  head: "A head doesn't leave their tong.",
+  head: "A head doesn't leave their tong while it stands. If it starts going under, that could change.",
   no_bed: 'No free bed in any hall.',
   no_cash: 'Not enough cash for the signing fee and any buyout.',
   not_yet: "Not yet. Our name doesn't carry far enough for them.",

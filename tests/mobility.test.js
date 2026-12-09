@@ -11,7 +11,7 @@ const street = (seed = 2) => {
   const s = createNewGame({ seed, startCrew: 'fresh' });
   s.halls = [{ district: 'a' }, { district: 'b' }]; // two halls: Street rank
   for (const t of s.rivals.tongs) t.wealth = 60000;
-  for (const op of s.crew) { op.loyalty = 0; op.tier = 'rookie'; }
+  for (const op of s.crew) { op.loyalty = 0; op.tier = 'rookie'; delete op.founder; } // ordinary runners (founders are almost never approached, tested below)
   return s;
 };
 const offerUntil = (s) => { for (let i = 1; i < 200 && !s.inbox.some((m) => m.kind === 'poach'); i++) { s.day = i * 7; weeklyPoach(s); } return s.inbox.find((m) => m.kind === 'poach'); };
@@ -25,6 +25,12 @@ test('offers come from the start (2026-12-09), behind a rung the playtest can ra
   const t = street(); t.halls = [{ district: 'a' }]; // one hall, the Back Rooms: offers all the same
   for (let i = 1; i < 120; i++) { t.day = i * 7; weeklyPoach(t); }
   assert.ok(t.inbox.filter((m) => m.kind === 'poach').length > 0);
+});
+
+test('our founders, like a house\'s head, are almost never approached (2026-12-09); sworn, less again', () => {
+  const op = { tier: 'rookie', loyalty: 0 };
+  assert.equal(poachChance({ ...op, founder: true }), poachChance(op) * MOBILITY.founderMult);
+  assert.ok(poachChance({ ...op, founder: true, sworn: 3 }) < poachChance({ ...op, founder: true }));
 });
 
 test('loyalty and standing make an offer rarer', () => {

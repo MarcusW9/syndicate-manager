@@ -7,7 +7,7 @@
 import { hashRng, pick } from './rng.js';
 import { fillStatLine } from './statline.js';
 import { ROLE_PROFILES, HANDLES, BADGE_COLORS } from '../data/recruitPools.js';
-import { RIVALS, HABIT, REACH, WATCH, SCOUT_TEXT, WATCH_TEXT, PERSUADE, fill } from '../data/rivals.js';
+import { RIVALS, HABIT, REACH, WATCH, SCOUT_TEXT, WATCH_TEXT, PERSUADE, HEAD_DEAL, fill } from '../data/rivals.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
 import { availability } from './crew.js';
@@ -21,7 +21,7 @@ import { hallWithRoom, freeBeds } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { crewLead } from './lead.js';
 import { pyramidOn, ourPlace, formOf, YOU } from './pyramid.js';
-import { isSelling } from './houses.js';
+import { isSelling, isFailing } from './houses.js';
 import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark } from './reads.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
 import { scoutCut, fixerPrice } from './seats.js';
@@ -343,6 +343,7 @@ export function persuasion(state, card) {
   const score = clamp(Math.round(Object.values(parts).reduce((n, v) => n + v, 0) - 0.3 * cardRating(card)), 0, 100);
   let premium = Math.round(RIVALS.premiumMax * (1 - score / 100) * 100) / 100;
   if (tong?.habit === 'oldhouse') premium = Math.min(RIVALS.premiumMax, Math.round((premium + HABIT.oldHousePremium) * 100) / 100); // E1: an old house's names ask more to be convinced
+  if (tong && tong.headId === card.id) premium = Math.round((premium + HEAD_DEAL.premium) * 100) / 100; // a failing house's head asks more, past the usual cap (2026-12-09)
   if (isUnsettled(state, card)) premium = Math.max(0, Math.round((premium - WATCH.unsettledPremium) * 100) / 100); // E3: an unsettled name, which we know only after watching their house to level 2, asks less (after the old house's extra, then the cap)
   return { score, premium, parts, homeRoom: rooms.home };
 }
@@ -353,10 +354,14 @@ export function persuasionHelps(p) {
     .map(([k]) => (k === 'rooms' && p.homeRoom ? 'homeRoom' : k));
 }
 
+/** A head we may approach: their house is selling or broken (owner, 2026-12-09). Any other head: never. */
+export const headInReach = (state, card) => { const t = tongOf(state.rivals, card.tongId); return !!t && t.headId === card.id && isFailing(state.rivals, t); };
+
 function buyoutFeeFor(state, card, d) {
   const tong = tongOf(state.rivals, card.tongId);
-  if (!tong || card.id === tong.headId) return 0;
-  return fixerPrice(state, buyoutAmount(tong, d.wage, isSelling(state.rivals, tong), isUnsettled(state, card))); // the back room's Fixer haggles (ours only)
+  if (!tong || (card.id === tong.headId && !headInReach(state, card))) return 0;
+  const head = card.id === tong.headId ? HEAD_DEAL.buyout : 1; // a failing house's head: the buyout times HEAD_DEAL.buyout
+  return fixerPrice(state, round50(head * buyoutAmount(tong, d.wage, isSelling(state.rivals, tong), isUnsettled(state, card)))); // the back room's Fixer haggles (ours only)
 }
 
 /** The buyout between us and a tong for a runner on this wage, either way round (part D3): the tong's wealth and regard set it. */
@@ -371,7 +376,7 @@ export function buyoutAmount(tong, wage, selling = false, unsettled = false) {
 /** The buyout owed to the tong a name is in; 0 for a free name; null for a head (never approachable). */
 export function buyoutFor(state, card) {
   const tong = tongOf(state.rivals, card.tongId);
-  if (tong && card.id === tong.headId) return null;
+  if (tong && card.id === tong.headId && !headInReach(state, card)) return null;
   return tong ? buyoutFeeFor(state, card, dossierOf(state, card)) : 0;
 }
 
@@ -443,6 +448,10 @@ export function signCard(prev, ref) {
   if (tong) {
     tong.wealth += a.buyout;
     tong.regard = clamp((tong.regard ?? 0) + RIVALS.regard.poach, RIVALS.regard.min, RIVALS.regard.max);
+    if (tong.headId === card.id) { // a failing house's head: the best name left takes over at once, and the street talks
+      tong.headId = r.cards.filter((c) => c.tongId === tong.id).sort((x, y) => cardRating(y) - cardRating(x) || (x.id < y.id ? -1 : 1))[0]?.id ?? null;
+      r.word.push({ day: state.day, kind: 'head_signed', refs: [tong.id] });
+    }
   }
   state.inbox.unshift({
     id: `signed-${card.id}-${state.day}`, type: 'crew', day: state.day,

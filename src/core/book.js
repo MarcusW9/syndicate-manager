@@ -14,7 +14,7 @@ import { BOOK, BOOK_TEXT, BOOK_LEAD, fill } from '../data/rivals.js';
 import { ratingOf } from './rating.js';
 import { fameOf } from './fame.js';
 import { recordOf } from './record.js';
-import { isQuiet } from './houses.js';
+import { isQuiet, isFailing } from './houses.js';
 import { salesInView } from './overreach.js';
 import { slateMark, isUnsettled } from './reads.js';
 import { rankIndexOf } from './tong.js';
@@ -172,7 +172,7 @@ export function publishBook(state) {
 /**
  * Up to BOOK.leadsMax people on this slate we could actually go after, for Joss's note: loose names first (free, or in a
  * selling house's sale, at most BOOK.leadsLooseMax), then names we know are unsettled, then rival names the elders have
- * down as one to watch. Never ours, never a house's head, never a quiet name (the slate leaves those off). From
+ * down as one to watch. Never ours, never a house's head (unless the house is failing, 2026-12-09), never a quiet name (the slate leaves those off). From
  * BOOK.leadsMinRung (the start, 2026-12-09). Reads only what the player could see; no roll. [{ why, name, grade, tong }].
  */
 export function slateLeads(state, entries, watch) {
@@ -183,7 +183,8 @@ export function slateLeads(state, entries, watch) {
   const active = new Map(r.tongs.filter((t) => t.status === 'active').map((t) => [t.id, t]));
   const grades = new Map(entries.map((e) => [e.runnerId, e.grade]));
   const sale = new Map(salesInView(state).flatMap((x) => x.cardIds.map((id) => [id, x.tongId])));
-  const gettable = (id) => { const c = cards.get(id); return c && !ours.has(id) && !isQuiet(c) && !(c.tongId && active.get(c.tongId)?.headId === c.id) ? c : null; };
+  const headOut = (c) => { const t = c.tongId && active.get(c.tongId); return !!t && t.headId === c.id && !isFailing(r, t); }; // a head only while their house is failing (2026-12-09)
+  const gettable = (id) => { const c = cards.get(id); return c && !ours.has(id) && !isQuiet(c) && !headOut(c) ? c : null; };
   const out = []; const used = new Set();
   const add = (id, why, tongId) => {
     const c = gettable(id); if (!c || used.has(id) || out.length >= BOOK.leadsMax) return;

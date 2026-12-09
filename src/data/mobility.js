@@ -5,6 +5,7 @@ export const MOBILITY = {
   minRung: 0, // rivals approach a tong from this rung (0 = the Back Rooms): from the start (owner, 2026-12-09; was Street rank, 2026-11-09; tune after the playtest)
   base: { rookie: 0.08, pro: 0.05, veteran: 0.025 }, // a week's chance before loyalty
   eliteMult: 0.5, legendMult: 0.1,
+  founderMult: 0.02, // our founders, like a house's head, are almost never approached (owner, 2026-12-09); sworn, a tenth of that again
   loyaltyPower: 1.5, // chance x (1 - loyalty/100)^this: a loyal runner is almost never approached
   expiryDays: 7, // Joss warns a week ahead; unanswered, they go at the end of it
   raise: 1.15, // matching means their pay goes to this share of the larger of today's wage and market value

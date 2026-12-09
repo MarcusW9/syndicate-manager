@@ -5,9 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { weeklyRivals, rivalView, noteRivalEncounter } from '../src/core/rivals.js';
-import { dossierOf, cardToOperative, operativeToCard, scoutTrip, readFor, scoutErrorAt, persuasion, persuasionHelps, momentumOf, roomsFor, approachFor, buyoutFor, signCard, findCard, cardSlug, scoutLevel } from '../src/core/dossier.js';
+import { dossierOf, cardToOperative, operativeToCard, scoutTrip, readFor, scoutErrorAt, persuasion, persuasionHelps, momentumOf, roomsFor, buyoutAmount, approachFor, buyoutFor, signCard, findCard, cardSlug, scoutLevel } from '../src/core/dossier.js';
 import { ratingOf, cardRating } from '../src/core/rating.js';
-import { RIVALS, WORD_TEXT, PERSUADE } from '../src/data/rivals.js';
+import { RIVALS, WORD_TEXT, PERSUADE, HEAD_DEAL } from '../src/data/rivals.js';
 import { tableOf, YOU } from '../src/core/pyramid.js';
 import { marketWage } from '../src/core/pricing.js';
 import { placeFor } from '../src/core/houses.js';
@@ -131,6 +131,30 @@ test('persuasion (2026-12-09): momentum is our place on the table and rising mon
   s.pyramid.standing[YOU] = (table[0].standing ?? 0) + 50;
   assert.equal(persuasion(s, card).parts.momentum, M.place[0]);
   assert.ok(M.place[0] + M.up * M.formMonths >= M.cap, 'the cap binds: a top place and rising months together');
+});
+
+// 2026-12-09 (owner: "yeah you should do that"): a head will listen while their house is selling or broken.
+test('a failing house\'s head can be signed, for twice the buyout and a higher ask; the house names a new head and the street talks', () => {
+  const s = game(6);
+  const t = s.rivals.tongs.find((x) => x.status === 'active' && s.rivals.cards.filter((c) => c.tongId === x.id).length >= 2);
+  const head = s.rivals.cards.find((c) => c.id === t.headId);
+  assert.equal(approachFor(s, head.id).reason, 'head', 'a standing house: never');
+  for (const stage of ['selling', 'broken']) {
+    const f = structuredClone(s);
+    f.rivals.threads.push({ id: 'th-test', family: 'overreach', tongId: t.id, stage, open: true, day: f.day, beats: [] });
+    f.cash = 1e6; for (const h of f.halls) h.beds = 20; f.rosterCap = 99;
+    const a = approachFor(f, head.id);
+    assert.ok(a.reason !== 'head', stage);
+    const plain = buyoutAmount(t, dossierOf(f, findCard(f, head.id)).wage, stage === 'selling');
+    assert.ok(a.buyout >= 1.8 * plain, `${stage}: about twice the buyout (${a.buyout} vs ${plain})`);
+    assert.ok(a.premium >= HEAD_DEAL.premium, 'a higher ask');
+    if (!a.ok) continue;
+    const after = signCard(f, head.id);
+    const ft = after.rivals.tongs.find((x) => x.id === t.id);
+    assert.ok(ft.headId && ft.headId !== head.id && after.rivals.cards.find((c) => c.id === ft.headId).tongId === t.id, 'a new head at once');
+    assert.ok(after.rivals.word.some((w) => w.kind === 'head_signed' && w.refs[0] === t.id), 'the street talks');
+    assert.ok(after.crew.some((o) => o.name === head.name));
+  }
 });
 
 test('a runner in a tong costs a buyout; a head cannot be approached; a free name owes none', () => {

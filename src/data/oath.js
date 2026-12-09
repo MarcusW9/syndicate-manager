@@ -26,6 +26,6 @@ export const OATH_TEXT = {
   // Day one, once (core/state.js): the founders can be sworn at once (owner, 2026-12-09: offers come from the start).
   founders: {
     subject: 'The founders could write their names in the ledger',
-    body: `{names} were here before the sign went up, so they don't have to wait half a year like everyone after them. Any of them can be sworn in today for a week's wage ({costs}): a cup of tea, their name in the ledger, an offering at the altar. Other tongs leave a sworn name alone, mostly; an unsworn one gets offers from the start. Open them on the Roster to hold the ceremony.`,
+    body: `{names} were here before the sign went up, so they don't have to wait half a year like everyone after them. Any of them can be sworn in today for a week's wage ({costs}): a cup of tea, their name in the ledger, an offering at the altar. Other tongs hardly ever come for a founder, and almost never for a sworn one. Open them on the Roster to hold the ceremony.`,
   },
 };

@@ -30,6 +30,8 @@ export const seasonOf = (day) => Math.floor((day - 1) / SEASON_DAYS);
 
 /** Is this house selling (E2): its overreach story is at Selling, so a buyout from it costs less. */
 export const isSelling = (r, t) => !!r?.threads?.some((x) => x.open && x.tongId === t.id && x.family === 'overreach' && x.stage === 'selling');
+/** Is this house falling apart (selling or broken, E2)? Only then will its head listen to an offer (owner, 2026-12-09). */
+export const isFailing = (r, t) => !!r?.threads?.some((x) => x.open && x.tongId === t.id && x.family === 'overreach' && (x.stage === 'selling' || x.stage === 'broken'));
 
 /** A new tong's habit: weighted, never more than two active tongs with the same one, never `avoid` (the house a founder left). */
 export function pickHabit(seed, r, tongId, avoid = null) {

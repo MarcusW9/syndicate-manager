@@ -26,7 +26,7 @@ import { BOOK_TEXT } from '../data/rivals.js';
 export function poachChance(op) {
   const base = MOBILITY.base[op.tier] ?? MOBILITY.base.rookie;
   const mult = op.legend || op.fame === 'legend' ? MOBILITY.legendMult : op.fame === 'elite' ? MOBILITY.eliteMult : 1;
-  return base * mult * (isSworn(op) ? OATH.approachMult : 1) * Math.pow(1 - loyaltyPoints(op) / 100, MOBILITY.loyaltyPower);
+  return base * mult * (op.founder ? MOBILITY.founderMult : 1) * (isSworn(op) ? OATH.approachMult : 1) * Math.pow(1 - loyaltyPoints(op) / 100, MOBILITY.loyaltyPower);
 }
 
 const busyIds = (state) => new Set([

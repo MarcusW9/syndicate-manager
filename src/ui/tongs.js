@@ -21,7 +21,7 @@ import { tongPlace, ordinal, divName } from '../core/pyramid.js';
 import { PYRAMID_TEXT } from '../data/pyramid.js';
 import { INTAKE_TEXT } from '../data/intake.js';
 import { originLine } from '../core/intake.js';
-import { PERSUADE_TEXT, BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SLATE_TAG, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
+import { HEAD_DEAL, PERSUADE_TEXT, BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SLATE_TAG, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
 import { statLabel } from '../data/stats.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -400,7 +400,7 @@ export function renderLeadName(state, slugId, back = 'Leads') {
   const deal = `<section class="jx-panel tongs cx-file cx-deal" aria-label="What it would take">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Deal // </span>What it would take', a.ok ? 'Can sign today' : 'Not today', a.ok ? 'var(--dsp-teal)' : '#e2a23f')}
     ${wageLine}
-    <div class="cx-file__body">${a.reason === 'head' ? '' : `<p class="small muted">${esc(premium)}</p><p class="small muted cx-deal__drew">${esc(drew)}</p>`}${sign}${scout}</div>
+    <div class="cx-file__body">${a.reason === 'head' ? '' : `${r.head ? `<p class="small cx-deal__head">${esc(fill(HEAD_DEAL.line, { tong: r.tong ?? '' }))}</p>` : ''}<p class="small muted">${esc(premium)}</p><p class="small muted cx-deal__drew">${esc(drew)}</p>`}${sign}${scout}</div>
   </section>`;
   return `<div class="jx cx cx-page cx-lead">${namePanel(state, card, r, k, back)}${deal}${knowPanel(r, k)}</div>`;
 }
