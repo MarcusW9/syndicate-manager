@@ -268,11 +268,6 @@ export function deleteSlot(slot) {
   storageRemove(backupMetaKey(slot));
 }
 
-/** Kept for older callers: deletes the active slot. */
-export function deleteSave() {
-  deleteSlot(getActiveSlot());
-}
-
 /** The automatic backup for a slot, or null. Ironman slots never have one. */
 export function loadBackup(slot = getActiveSlot()) {
   const state = readJson(backupKey(slot));

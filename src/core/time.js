@@ -15,7 +15,7 @@ import { ageCrew } from './development.js';
 import { nextRng } from './random.js';
 import { expireStatuses } from './statuses.js';
 import { checkRenewal } from './renewals.js';
-import { HEAT_COOL_WEEKLY, clampHeat, checkHeatNotice, coolHeat, hottest } from './heat.js';
+import { HEAT_COOL_WEEKLY, checkHeatNotice, coolHeat, hottest } from './heat.js';
 import { NAMES } from '../config/names.js';
 import { rollRumour } from './rumours.js';
 import { moveCash, startCashDay, money } from './money.js';
@@ -57,17 +57,6 @@ export function calendar(day) {
 
 /** First day of the season that `day` falls in (the window for "this season" growth). */
 export const seasonStartDay = (day) => Math.floor((day - 1) / DAYS_PER_SEASON) * DAYS_PER_SEASON + 1;
-
-export function formatDate(day) {
-  const c = calendar(day);
-  return `${c.weekday} · Week ${c.week} · Season ${c.season}`;
-}
-
-/** Top-bar date: "Mon · Wk 1 · S1". */
-export function formatShortDate(day) {
-  const c = calendar(day);
-  return `${c.weekday} · Wk ${c.week} · S${c.season}`;
-}
 
 /** True when a blocking message is waiting, so Continue should not tick. */
 export function isBlocked(state) {

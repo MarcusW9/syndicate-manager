@@ -457,9 +457,6 @@ export const fightDiff = (jobDiff) => jobDiff - FIGHT.ease;
 /** The difficulty a crew attack rolls against (before its step and the cover): the fight's, with its climb above attackClimbFrom scaled by attackClimbShare. */
 export const attackDiff = (diff) => (FIGHT.attackClimbShare !== 1 && diff > FIGHT.attackClimbFrom ? Math.round(FIGHT.attackClimbFrom + FIGHT.attackClimbShare * (diff - FIGHT.attackClimbFrom)) : diff);
 
-/** A roll's chance, exactly as the round makes it (d20 + value >= 10 + diff). */
-export const rollChance = (value, diff) => clamp((11 + value - diff) / 20, 0, 1);
-
 // --- the telegraph ---------------------------------------------------------------------------------
 
 function draw(b, e, rng) {
@@ -1607,9 +1604,6 @@ export function winRange(tallies) {
   const hi = oddsOfBuilds(tallies.map((t) => ({ win: t.out ? t.out.win : (t.n.win + t.runs - t.done) / t.runs, down: 0, dead: 0, left: 0, lost: 0 }))).win;
   return [lo, hi];
 }
-
-/** The whole answer once every tally is finished (fightOddsFor's), or null while any is still playing. */
-export const talliesOdds = (tallies) => (!tallies ? { win: 0, down: 1, dead: 0, left: 0, lost: 0 } : tallies.every((t) => t.out) ? oddsOfBuilds(tallies.map((t) => t.out)) : null);
 
 /** Play up to `k` more fights in each unfinished tally. Returns false once all are finished. */
 export function stepTallies(tallies, k) {
