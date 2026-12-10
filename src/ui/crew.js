@@ -372,61 +372,53 @@ function rosterSide(order, pick, cap, free) {
     </aside>`;
 }
 
+// A recruit's page as the Roster's instrument panels too (owner, 2026-12-10, after the runner's page): the recruit's panel,
+// then Stats and the scout's read beside the Terms (Hire, Haggle, Pass), who they are and their traits; on a phone the Terms come first.
 export function renderRecruit() {
   const r = (state.recruits ?? []).find((x) => x.id === V.openRecruitId);
   if (!r) { V.openRecruitId = null; return renderCrew(); }
   const can = canHire(state, r);
+  const cold = r.expiresDay - state.day;
   return `
-    <section class="panel oppage">
-      <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
-      <div class="ophead">
+    <div class="jx opx opx--recruit">
+      <div class="jx-head opx-head"><button class="jx-link opx-back" data-action="back">‹ ${esc(backLabel())}</button></div>
+      <section class="jx-panel opx-id" aria-label="${esc(r.handle)}">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Recruit // </span>${esc(r.role)}</p><span class="jx-ph__r${cold <= 1 ? ' opx-cold' : ''}">${cold <= 0 ? 'cold today' : cold === 1 ? 'cold tomorrow' : `cold in ${cold} days`}</span></div>
+        <div class="jx-pb ophead">
         ${face(r, 'lg')}
-        <div>
+        <div class="ophead__who">
           <h1>${esc(r.name)} <span class="muted">"${esc(r.handle)}"</span></h1>
-          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${coldIn(r.expiresDay)}</p>
+          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${money(r.wage)}/week</p>
         </div>
+        </div>
+      </section>
+      <div class="jx-cols">
+      <div class="jx-side opx-main">
+        ${jxPanel('Stats', V.statDetail ? 'every stat' : 'at a glance', statsPanel(r), { label: 'Stats', right: `<button class="statshead__btn" data-action="stat-detail" aria-pressed="${V.statDetail}">${V.statDetail ? 'Glance' : 'Detail'}</button>` })}
+        ${jxPanel('Scout', r.scoutReport ? 'their read' : 'no read yet', `<div class="riskcard">
+          <p>${esc(r.scoutReport ?? 'Nobody has a read on them yet.')}</p>
+          <p class="muted small">${esc(growthNote(r.age))} Opinions, not facts: scouts get it wrong sometimes.</p>
+        </div>`, { label: 'Scout\'s view' })}
       </div>
-      <div class="opgrid">
-      <div class="opgrid__about">
-      <p class="body">${esc(r.origin)}</p>
-      <p class="body muted">${esc(r.bio)}</p>
-
-      ${r.brings?.length ? `<p class="body"><strong>Brings their own:</strong> ${esc(r.brings.map((type) => itemName({ type, tier: 'standard' }).toLowerCase()).join(', '))}.</p>` : ''}
-      <h2>Traits</h2>
-      ${traitChips(r.id, r.traits.map(bornChip))}
-      </div>
-
-      <div class="opgrid__stats">
-      ${statsPanel(r)}
-      </div>
-
-      <div class="opgrid__dev">
-      <h2>Scout's view</h2>
-      <div class="riskcard">
-        <p>${esc(r.scoutReport ?? 'Nobody has a read on them yet.')}</p>
-        <p class="muted small">${esc(growthNote(r.age))} Opinions, not facts: scouts get it wrong sometimes.</p>
-      </div>
-      </div>
-
-      <div class="opgrid__past">
-      <h2>Terms</h2>
-      <div class="riskcard">
-        <p>Wants <strong>${money(r.wage)}</strong> a week, plus a ${money(signingFee(r))} signing fee now.</p>
-        ${r.haggleResult ? `<p class="muted">${esc(r.haggleResult)}</p>` : ''}
-      </div>
-      <div class="stack">
-        <button class="btn btn--primary" data-action="hire" data-id="${esc(r.id)}" ${can.ok ? '' : 'disabled'}>Hire for ${money(signingFee(r))}</button>
-        ${can.ok ? '' : `<p class="muted small">${esc(can.reason)}</p>`}
-        <button class="btn" data-action="haggle" data-id="${esc(r.id)}" ${r.haggled ? 'disabled' : ''}>${r.haggled ? 'Already haggled' : 'Haggle (your best talker rolls)'}</button>
-        <button class="btn btn--ghost" data-action="pass" data-id="${esc(r.id)}">Pass on this one</button>
+      <div class="jx-side opx-aside">
+        ${jxPanel('Terms', `${money(r.wage)} a week`, `<div class="riskcard">
+          <p>Wants <strong>${money(r.wage)}</strong> a week, plus a ${money(signingFee(r))} signing fee now.</p>
+          ${r.haggleResult ? `<p class="muted">${esc(r.haggleResult)}</p>` : ''}
+        </div>
+        <div class="stack">
+          <button class="btn btn--primary" data-action="hire" data-id="${esc(r.id)}" ${can.ok ? '' : 'disabled'}>Hire for ${money(signingFee(r))}</button>
+          ${can.ok ? '' : `<p class="muted small">${esc(can.reason)}</p>`}
+          <button class="btn" data-action="haggle" data-id="${esc(r.id)}" ${r.haggled ? 'disabled' : ''}>${r.haggled ? 'Already haggled' : 'Haggle (your best talker rolls)'}</button>
+          <button class="btn btn--ghost" data-action="pass" data-id="${esc(r.id)}">Pass on this one</button>
+        </div>`, { label: 'Terms' })}
+        ${jxPanel('File', 'who they are', `<p class="body">${esc(r.origin)}</p><p class="body muted">${esc(r.bio)}</p>
+          ${r.brings?.length ? `<p class="body"><strong>Brings their own:</strong> ${esc(r.brings.map((type) => itemName({ type, tier: 'standard' }).toLowerCase()).join(', '))}.</p>` : ''}`, { label: 'Who they are' })}
+        ${jxPanel('Traits', `${r.traits.length} born with`, traitChips(r.id, r.traits.map(bornChip)), { label: 'Traits' })}
       </div>
       </div>
-      </div>
-    </section>`;
+    </div>`;
 }
 
-/** When a lead goes cold, as words for the recruit's header (2026-12-10: was "lead goes cold: 3 days left"). */
-const coldIn = (day) => { const n = day - state.day; return n <= 0 ? 'the lead goes cold today' : n === 1 ? 'the lead goes cold tomorrow' : `the lead goes cold in ${n} days`; };
 
 /**
  * Training focus (core/development.js FOCUS): tap up to two stats; a share of what the runner learns

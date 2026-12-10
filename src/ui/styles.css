@@ -3206,11 +3206,10 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 /* A runner's (and a recruit's) page in the instrument palette (owner, 2026-12-10: "different from the others in terms of card
    background"): the Roster and the other instrument pages (.jx) sit on warm near-blacks with warm hairlines, this page on the
    old skin's blue-greys. Redefining the three tokens here carries every card on all four tabs over at once. */
-.opx, .oppage { --panel: #141317; --panel-2: #1a191e; --line: #34313a; }
-.oppage { background: linear-gradient(180deg, #1c1b20, #141317); border-color: #34313a; }
-:is(.opx, .oppage) .skillrow, :is(.opx, .oppage) .skillslot { background: #17161a; border-color: #2c2a30; }
-:is(.opx, .oppage) .skillrow__btn:hover { background: rgba(111, 184, 176, 0.06); }
-:is(.opx, .oppage) .skillrow.is-open { border-color: #6fb8b0; background: linear-gradient(180deg, rgba(111, 184, 176, 0.06), #17161a 60%); }
+.opx { --panel: #141317; --panel-2: #1a191e; --line: #34313a; }
+.opx .skillrow, .opx .skillslot { background: #17161a; border-color: #2c2a30; }
+.opx .skillrow__btn:hover { background: rgba(111, 184, 176, 0.06); }
+.opx .skillrow.is-open { border-color: #6fb8b0; background: linear-gradient(180deg, rgba(111, 184, 176, 0.06), #17161a 60%); }
 /* Wider than a phone (owner, 2026-12-10: "does everything need to be on one row"): the slots go flat (badge beside its name, about
    half the height) and the skills fill a grid of cards, two or three across. */
 @media (min-width: 640px) {
@@ -4226,7 +4225,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-line: #403b41; --dsp-panel: #34313a; --dsp-teal: #6fb8b0; --dsp-amber: #e2a23f; --dsp-faint: #8a828b;
   display: grid; gap: 14px; }
 .jx > *, .jx-cols > * { min-width: 0; }
-@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.jx), .main--wide:has(.oppage) { max-width: 1440px; } } /* a runner's page as wide as the Roster it opens from (2026-12-10) */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.jx) { max-width: 1440px; } } /* a runner's and a recruit's page (.jx.opx) as wide as the Roster, 2026-12-10 */
 .jx-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; }
 .jx-head .subtabs { display: flex; margin: 0; border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
 .jx-head .subtab { position: relative; flex: 1 0 auto; min-width: 104px; min-height: 48px; padding: 0 16px; border-right: 1px solid var(--dsp-hair);
@@ -4271,6 +4270,9 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .opx .skillfilter .subtabs { width: 100%; }
 .opx .skillfilter .subtab { flex: 1 1 0; min-width: 0; }
 .opx .levelup { margin: 0 0 10px; }
+.opx .jx-ph__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a long head is cut, never wider than its column */
+.opx .jx-ph__r { flex: none; }
+.opx-cold { color: var(--dsp-amber); } /* a lead going cold today or tomorrow */
 @media (max-width: 899px) and (min-height: 521px), (max-width: 639px) { .opx-aside { order: -1; } } /* one column: who they are first */
 @media (max-width: 699px) { .opx-head { flex-wrap: wrap; } .opx-head .opx-back { min-height: 44px; } .opx-head .subtabs { flex-basis: 100%; } }
 

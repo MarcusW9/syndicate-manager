@@ -1,7 +1,8 @@
-// Capture (2026-12-10, the Skills tab's layout; Gear and Career since the page's panels the same day): a runner's Skills tab with a level-up waiting (slots, filter, the list) at a phone,
+// Capture (2026-12-10, the Skills tab's layout; Gear, Career and a recruit's page since the panels the same day): a runner's Skills tab with a level-up waiting (slots, filter, the list) at a 360 and a 390 phone,
 // a phone on its side and a desktop, plus the Overview tab and the Roster at the desktop width to compare the page's outer gap.
 // Checks each for sideways overflow. Run: node scripts/capture-skills.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
+import { generateRecruit } from '../src/core/recruits.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -15,6 +16,7 @@ const op = s.crew[0];
 Object.assign(op.stats, { marksmanship: 11, cool: 10, tech: 9, nerve: 10 });
 op.build = { move: null, payload: null };
 op.levelUp = { day: s.day };
+const rec = generateRecruit(s); rec.scoutReport = rec.scoutReport ?? 'Spectre reckons they will grow into the hard jobs.'; s.recruits = [rec];
 
 const root = new URL('..', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5197', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
@@ -28,19 +30,19 @@ const audit = async (p, label) => {
   if (scroll > 0) problems.push(`${label}: overflow ${scroll}px`);
 };
 try {
-  for (const [w, h, name] of [[390, 844, 'phone'], [844, 390, 'side'], [1280, 900, 'wide'], [1680, 1000, 'xwide']]) {
+  for (const [w, h, name] of [[360, 740, 'narrow'], [390, 844, 'phone'], [844, 390, 'side'], [1280, 900, 'wide'], [1680, 1000, 'xwide']]) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
     p.on('pageerror', (e) => problems.push(e.message));
     await load(p, s);
     await tap(p, '[data-action="nav"][data-id="crew"]'); await p.waitForTimeout(400);
-    if (name !== 'phone' && name !== 'side') await p.screenshot({ path: `${out}/70-roster-${name}.png` });
+    if (name === 'wide' || name === 'xwide') await p.screenshot({ path: `${out}/70-roster-${name}.png` });
     await p.evaluate((id) => { const el = document.querySelector(`[data-action="open-op"][data-id="${id}"]`); if (el) el.click(); }, op.id);
     await p.waitForTimeout(300);
     if (!(await p.locator('.ophead').count())) { await tap(p, `[data-action="crew-pick"][data-id="${op.id}"]`); await p.waitForTimeout(300); if (!(await p.locator('.ophead').count())) { await tap(p, `[data-action="crew-pick"][data-id="${op.id}"]`); await p.waitForTimeout(300); } }
     if (!(await p.locator('.ophead').count())) await tap(p, `[data-action="open-op"][data-id="${op.id}"]`);
     await p.waitForTimeout(400);
     await tap(p, '[data-action="op-tab"][data-id="overview"]'); await p.waitForTimeout(300);
-    if (name !== 'phone' && name !== 'side') await p.screenshot({ path: `${out}/71-overview-${name}.png` });
+    if (name === 'wide' || name === 'xwide') await p.screenshot({ path: `${out}/71-overview-${name}.png` });
     await tap(p, '[data-action="op-tab"][data-id="skills"]'); await p.waitForTimeout(400);
     await p.screenshot({ path: `${out}/72-skills-${name}.png`, fullPage: true });
     await audit(p, `${name} skills`);
@@ -52,6 +54,11 @@ try {
       await p.screenshot({ path: `${out}/${n}-${t}-${name}.png`, fullPage: true });
       await audit(p, `${name} ${t}`);
     }
+    // A recruit's page (2026-12-10, the same panels): opened straight from its action.
+    await p.evaluate((id) => { const b = document.createElement('button'); b.dataset.action = 'open-recruit'; b.dataset.id = id; document.querySelector('.main').append(b); b.click(); }, rec.id);
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: `${out}/76-recruit-${name}.png`, fullPage: true });
+    await audit(p, `${name} recruit`);
     await p.close();
   }
   console.log(problems.length ? `PROBLEMS: ${problems.join('; ')}` : 'no overflow, no page errors');
