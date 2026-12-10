@@ -685,7 +685,7 @@ function tryDuty(b, r, duty, target, priority, res) {
     case 'suppress': {
       // A TRIAL (2026-12-10, FIGHT.suppress; off in the game): pin the group whose aimed shots threaten most (or the group given as target).
       const S = FIGHT.suppress;
-      if (!S.on || r.melee || (S.onlyAssault && !r.assault)) return null;
+      if (!S.on || r.melee || (S.onlyAssault && !r.assault) || (S.uses != null && (r.suppressUsed ?? 0) >= S.uses)) return null; // out of magazines: attack (fallback)
       const done = (res.suppress ??= new Set());
       const groups = new Map();
       for (const t of b.threats) {
@@ -1439,6 +1439,7 @@ export function playRound(b, rng) {
         // A TRIAL (FIGHT.suppress): the attack stat against an attack's difficulty, no cover; a success cuts the group's aimed shots this round.
         const S = FIGHT.suppress;
         b.quiet = false;
+        r.suppressUsed = (r.suppressUsed ?? 0) + 1; // a magazine spent, landed or not (FIGHT.suppress.uses)
         const x = roll(sv(r, attackStat(r)), attackDiff(b.diff) + FIGHT.attackStep, r.strong);
         const shots = b.threats.filter((t) => t.kind === 'aim' && !t.cancelled && (b.enemies.find((e) => e.n === t.enemy)?.group ?? 0) === a.group)
           .sort((p, q) => shotValue(q, b) - shotValue(p, b)).slice(0, S.cap);
@@ -1784,7 +1785,7 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.assault ?? false]),
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.assault ?? false, r.suppressUsed ?? 0]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, runs]);

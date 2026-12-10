@@ -10,6 +10,8 @@
 //   smart-halve    Suppress (halve) only when one group has 3+ shots at the crew or a shot would put a runner down; else attack
 //   smart-cancel   the same with cancel
 //   halve-cap2, cancel-cap2   halve or cancel, but at most two shooters of the group (the fight's starting enemies are all one group)
+// Round 2 (ROUND2, the default): attack; halve with no limit; halve with two magazines a fight (the owner's pick), every chance or
+// only at the moment (smart); halve x1 and x3 either side of it.
 // Suppress needs a group of at least two shooters (else the runner attacks: its fallback) and a roll like an attack's without cover.
 // Measures per line-up: fights won, rounds, HP lost per runner, runners downed, deaths; Suppress tried and landed.
 // Suppress is worth having if some line-up beats attack on HP lost and downs without losing more fights, and attack still wins where
@@ -20,7 +22,11 @@ import * as F from '../src/core/fight.js';
 import { FIGHT } from '../src/data/fights.js';
 
 const N = Number(process.argv[2] ?? 400);
-const LINEUPS = { attack: null, minus: { mode: 'minus' }, halve: { mode: 'halve' }, cancel: { mode: 'cancel' }, 'smart-halve': { mode: 'halve', smart: true }, 'smart-cancel': { mode: 'cancel', smart: true }, 'halve-cap2': { mode: 'halve', cap: 2 }, 'cancel-cap2': { mode: 'cancel', cap: 2 } };
+// Round 2 (2026-12-10, the owner: "halve with ammunition, two a fight"): `uses` is how many times a fight the runner may suppress (null:
+// no limit, round 1). ROUND=1 puts back round 1's line-ups.
+const ROUND1 = { attack: null, minus: { mode: 'minus' }, halve: { mode: 'halve' }, cancel: { mode: 'cancel' }, 'smart-halve': { mode: 'halve', smart: true }, 'smart-cancel': { mode: 'cancel', smart: true }, 'halve-cap2': { mode: 'halve', cap: 2 }, 'cancel-cap2': { mode: 'cancel', cap: 2 } };
+const ROUND2 = { attack: null, 'halve, no limit': { mode: 'halve', uses: null }, 'halve x2': { mode: 'halve', uses: 2 }, 'smart halve x2': { mode: 'halve', uses: 2, smart: true }, 'halve x1': { mode: 'halve', uses: 1 }, 'halve x3': { mode: 'halve', uses: 3 } };
+const LINEUPS = process.env.ROUND === '1' ? Object.fromEntries(Object.entries(ROUND1).map(([k, v]) => [k, v && { uses: null, ...v }])) : ROUND2;
 const was = { ...FIGHT.suppress };
 const pct = (n, d) => `${d ? Math.round((n / d) * 100) : 0}%`;
 
@@ -50,7 +56,7 @@ function worthIt(b) {
 
 function fight(i, { threat, approach, risk }, lineup) {
   const L = LINEUPS[lineup];
-  Object.assign(FIGHT.suppress, was, L ? { on: true, mode: L.mode, cap: L.cap ?? was.cap } : { on: false });
+  Object.assign(FIGHT.suppress, was, L ? { on: true, mode: L.mode, cap: L.cap ?? was.cap, uses: L.uses ?? null } : { on: false });
   const b = F.buildFight({ type: 'holdYard', diff: 10 + threat * 2, threat, site: 'docks', crew: crew(i), approach, risk }, makeRng(1000 + i));
   const rng = makeRng(5000 + i);
   const me = b.runners[0].id;

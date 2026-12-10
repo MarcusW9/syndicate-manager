@@ -19,7 +19,9 @@ export const FIGHT = {
   // rolls their attack stat against an attack's difficulty without cover; on a success every aimed shot this round from the chosen group
   // (the one whose shots threaten most, at least `minGroup` shooters, at most `cap` of them) is cut: `mode` 'halve' (chance x 0.5), 'cancel'
   // (no shot), or 'minus' (`minus` off the chance, 0.1 = the −2 a roll step is worth). Not on the round screen: the preview does not show it.
-  suppress: { on: false, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, onlyAssault: true },
+  // `uses`: the owner's cost (2026-12-10, "halve with ammunition, two a fight"): each runner may suppress this many times a fight, landed or
+  // not (null: no limit, the first trial).
+  suppress: { on: false, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, onlyAssault: true },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,
   // HP (2026-11-18, the move from pips: one old pip is hpUnit HP, and every amount below is in HP). hpUnit is also the size of a
