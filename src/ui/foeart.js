@@ -221,18 +221,39 @@ const sentinel = {
     const plate = `M${L + 1} 19.6 L${R - 1} 19.6 L${R - 0.6} 29 L${32 + g.j - 0.6} 36.4 L32 39.4 L${32 - g.j + 0.6} 36.4 L${L + 0.6} 29 Z`;
     const bars = Array.from({ length: 11 }, (_, i) => `<rect x="${(28.6 + i * 0.62).toFixed(2)}" y="12.2" width="${[0.3, 0.18, 0.4, 0.18, 0.3][i % 5]}" height="1.7"/>`).join('');
     const bolt = (x, y) => `<circle cx="${x}" cy="${y}" r="0.5" fill="#05070a"/><circle cx="${x + 0.15}" cy="${y - 0.15}" r="0.2" fill="${lit('#3a4250', c, 0.4)}"/>`;
-    return `<g class="cop-faceless"><path d="${shell}" fill="${SENT}"/>
-      <path d="${litSide}" fill="${lit(SENT, c, 0.22)}"/>
+    // Glossy, like black glass (owner, 2026-12-10: "can the black be shinier like glass"): a deep gradient on the shell and the
+    // plate, and hard reflections (the city light down the lit planes, white streaks across the plate, the siren bars in the crown).
+    const P = (pts) => pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L');
+    const crownGlint = `M${P([[33.6, 7], [32 + g.w - 1.4, 9], [32 + g.w + 1.6, 12.6], [32 + g.w - 0.6, 12], [33.4, 8.4]])} Z`;
+    const sideGlint = `M${P([[32 + g.w + 2.6, 14.6], [32 + g.w + 3.6, 15], [32 + g.w + 4, 24.6], [32 + g.w + 3.2, 24]])} Z`;
+    const jawGlint = `M${P([[32 + g.w + 3.9, 34], [32 + g.w + 4.4, 33.8], [32 + jx + 0.2, 40.6], [32 + jx - 0.4, 40.4]])} Z`;
+    const leftGlint = `M${P([[30.6, 7.2], [L + 1.8, 9.4], [L - 0.6, 12.4], [L + 0.4, 12.2], [30.4, 8.4]])} Z`;
+    return `<defs><linearGradient id="${id}sg" x1="0.3" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#2c3546"/><stop offset="0.3" stop-color="#0c1016"/><stop offset="0.75" stop-color="#040508"/><stop offset="1" stop-color="#1a2130"/></linearGradient>
+      <linearGradient id="${id}sl" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${c.light}" stop-opacity="0.32"/><stop offset="0.55" stop-color="${c.light}" stop-opacity="0.06"/><stop offset="1" stop-color="${c.light}" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${id}fp" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#26324a"/><stop offset="0.35" stop-color="#080b12"/><stop offset="1" stop-color="#010203"/></linearGradient>
+      <clipPath id="${id}fc"><path d="${plate}"/></clipPath></defs>
+      <g class="cop-faceless"><path d="${shell}" fill="url(#${id}sg)"/>
+      <path d="${litSide}" fill="url(#${id}sl)"/>
+      <path d="${crownGlint}" fill="#fff" opacity="0.55"/><path d="${leftGlint}" fill="${SIREN_B}" opacity="0.35"/>
+      <path d="${sideGlint}" fill="${c.light}" opacity="0.75"/><path d="${jawGlint}" fill="${c.light}" opacity="0.6"/>
       <path d="M${L + 0.4} 9.2 L32 7.4 L${R - 0.4} 9.2" stroke="${lit('#2a3140', c, 0.3)}" stroke-width="0.4" fill="none"/>
       <path d="M30.6 6.4 H33.4 L33 10.6 H31 Z" fill="#1a1f28"/><path d="M32 6.4 H33.4 L33 10.6 H32 Z" fill="${lit('#1a1f28', c, 0.35)}"/>
-      <path d="M${L - 3} 16.6 L32 14.8 L${R + 3} 16.6 L${R + 3.2} 19 L32 17.2 L${L - 3.2} 19 Z" fill="#1b2029"/>
-      <path d="M32 14.8 L${R + 3} 16.6 L${R + 3.2} 19 L32 17.2 Z" fill="${lit('#1b2029', c, 0.3)}"/>
-      <path d="${guard(-1)}" fill="#161a21"/><path d="${guard(1)}" fill="${lit('#161a21', c, 0.3)}"/>
+      <path d="M${L - 3} 16.6 L32 14.8 L${R + 3} 16.6 L${R + 3.2} 19 L32 17.2 L${L - 3.2} 19 Z" fill="#11151d"/>
+      <path d="M32 14.8 L${R + 3} 16.6 L${R + 3.2} 19 L32 17.2 Z" fill="${lit('#11151d', c, 0.25)}"/>
+      <path d="M${L - 3} 16.6 L32 14.8 L${R + 3} 16.6" stroke="#fff" stroke-width="0.35" fill="none" opacity="0.55"/>
+      <path d="${guard(-1)}" fill="#0b0e14" stroke="#2a3346" stroke-width="0.3"/><path d="${guard(1)}" fill="${lit('#0f131a', c, 0.25)}" stroke="${c.light}" stroke-width="0.3" stroke-opacity="0.6"/>
       ${vents(-1)}${vents(1)}${bolt(L - 1.6, 24.4)}${bolt(R + 1.6, 24.4)}${bolt(32 - g.j - 1.4, 38.2)}${bolt(32 + g.j + 1.4, 38.2)}
       <path d="M${32 - cx + 1} ${chin - 0.4} H${32 + cx - 1}" stroke="#05070a" stroke-width="0.5"/>
-      <path d="${plate}" fill="#05070a" stroke="#2a3140" stroke-width="0.4"/>
+      <path d="${plate}" fill="url(#${id}fp)" stroke="#3a4560" stroke-width="0.4"/>
+      <g clip-path="url(#${id}fc)">
+        <path d="M${L - 2} 27 L${L + 6} 19 L${L + 9.4} 19 L${L + 1.4} 27 Z" fill="#fff" opacity="0.32"/>
+        <path d="M${L + 2.6} 26 L${L + 10.6} 18 L${L + 11.8} 18 L${L + 3.8} 26 Z" fill="#fff" opacity="0.2"/>
+        <path d="M${R - 6} 40 L${R + 2} 28 L${R + 2} 40 Z" fill="${c.light}" opacity="0.16"/>
+        <path d="M${L} 21.2 H${R}" stroke="${SIREN_R}" stroke-width="0.35" opacity="0.35"/>
+      </g>
       <path d="M32 19.6 V39.2" stroke="#161b24" stroke-width="0.4"/>
-      <path d="M${R - 1.2} 21 L${R - 1} 28.8 L${32 + g.j - 0.8} 35.8" stroke="${c.light}" stroke-width="0.7" fill="none" opacity="0.45"/>
+      <path d="M${R - 1.2} 21 L${R - 1} 28.8 L${32 + g.j - 0.8} 35.8" stroke="${c.light}" stroke-width="0.8" fill="none" opacity="0.8"/>
+      <circle cx="${L + 3.4}" cy="21.6" r="0.45" fill="#fff"/>
       ${glow(`M${L + 1.6} 10 L${L + 2.8} 16`, SIREN_B, 0.9)}${glow(`M${R - 1.6} 10 L${R - 2.8} 16`, SIREN_R, 0.9)}
       <g fill="#c9d0da" opacity="0.8">${bars}</g>
       <circle cx="${L + 2.4}" cy="30.4" r="0.5" fill="${LED}"/><circle cx="${L + 2.6}" cy="32" r="0.5" fill="${LED}"/>
