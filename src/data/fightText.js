@@ -45,7 +45,9 @@ export const FIGHT_TEXT = {
   'pace.resolve': 'Resolve',
   'pace.fastNote': 'Fast: the next round plays on these orders by itself. Change orders or pick Watch to stop and decide.',
   'stage.hit': 'Hit',
-  'stage.pinned': 'Pinned down', // Suppress landed on this shooter (2026-12-10)
+  'stage.pinnedDown': 'Pinned down', // Suppress landed on this group (2026-12-10; the bow's pin is stage.pinned)
+  'stage.halfAim': 'Shots at half', // under Pinned down: what a landed Suppress does this round
+  'stage.inOpen': 'In the open', // over a runner who steps out of cover to suppress
   'stage.down': 'Down',
   'stage.killedBar': '{who} · KILLED', // the bar's line when a runner dies (ui/fightstage.js FALL, 2026-11-28)
   'stage.deathsDoor': "AT DEATH'S DOOR", // the tag on a runner who goes down at death's door

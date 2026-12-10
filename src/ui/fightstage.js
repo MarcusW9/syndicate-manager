@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000 };
+const MS = { arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -227,12 +227,15 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // The way-out stabilise gets a tag with the roll's result (owner, 2026-11-21).
       if (l.key === 'stabiliseWayOut' || l.key === 'stabiliseFail') push({ do: 'tag', to: l.targetId, big: word(l.key === 'stabiliseWayOut' ? 'stage.stabilised' : 'stage.stabFailed'), small: null, tone: l.key === 'stabiliseWayOut' ? 'good' : 'bad', dur: 0 });
     } else if (rule === 'suppress' && l.actor) {
-      // Suppress (2026-12-10, a first look until the Ability Lab has one): a quick tracer at each shooter of the group, none landing; a
-      // landed suppression tags each of them PINNED DOWN, a failed one says MISSED on the runner.
+      // Suppress, "Rake the line" (2026-12-10, the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/suppress.js):
+      // the runner steps out (a dashed ring, In the open, for the round), one burst sweeps along the group in the order the line names
+      // them, short tracers chewing the cover beside each shooter, and each ducks as the sweep reaches them (low for the round). Then
+      // PINNED DOWN / shots at half over the first of them. A miss: the sweep runs high and wide, nobody ducks, MISSED over the runner.
       const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
-      for (const to of at) { push({ do: 'fire', from: l.actor, to, hit: false, wide, damage: 0, amount: 0, dur: ms(MS.fire * 0.6) }); adv(MS.fire * 0.25); }
-      adv(MS.fire * 0.35);
-      if (l.success) for (const to of at) push({ do: 'tag', to, big: word('stage.pinned'), small: null, tone: 'good', dur: 0 });
+      const each = MS.rake * Math.min(1, 3 / Math.max(1, at.length)); // a long group sweeps faster: the whole burst stays about a second
+      push({ do: 'rake', from: l.actor, targets: at, landed: !!l.success, each: ms(each), dur: ms(MS.lean + each * at.length) });
+      adv(MS.lean + each * at.length + MS.gap);
+      if (l.success && at.length) push({ do: 'tag', to: at[0], big: word('stage.pinnedDown'), small: word('stage.halfAim'), tone: 'good', dur: 0 });
       else push({ do: 'tag', to: l.actor, big: word('stage.missed'), small: null, tone: 'bad', dur: 0 });
       adv(MS.gap);
     } else if (rule === 'jam' && l.actor) {
@@ -954,6 +957,34 @@ export function createStage(svg, deps) {
     setTimeout(() => float(p, word(short ? 'stage.shorted' : 'stage.pinned'), 'is-pinned'), Math.min(260, dur * 0.35));
   }
 
+  // Suppress, "Rake the line" (2026-12-10; docs/mockups/ability-lab/abilities/suppress.js). The runner steps a little toward the group
+  // and back, and wears a dashed ring until the round's end (in the open); the burst sweeps the shooters in turn: four short tracers to the
+  // cover beside each (dust where they land), then the shooter ducks (.is-ducked, low until the round's end). A miss sweeps high and wide.
+  function rake(s) {
+    const a = pos(s.from), me = host(s.from);
+    const targets = s.targets.filter((id) => pos(id));
+    if (!a) return;
+    if (me && !me.querySelector(':scope > .fs-openring')) me.append(node('circle', { class: 'fs-openring', r: 9.5 }));
+    const duck = (id) => { if (s.landed) host(id)?.classList.add('is-ducked'); };
+    if (deps.reduced() || s.dur <= 0) { float(a, word('stage.inOpen'), 'is-open'); targets.forEach(duck); return; }
+    const mid = targets.length ? targets.map(pos).reduce((m, p) => [m[0] + p[0] / targets.length, m[1] + p[1] / targets.length], [0, 0]) : a;
+    lean(me, a, mid, s.dur);
+    float(a, word('stage.inOpen'), 'is-open');
+    targets.forEach((id, k) => setTimeout(() => {
+      const b = pos(id), from = pos(s.from) ?? a; if (!b) return;
+      for (let i = 0; i < 4; i++) setTimeout(() => {
+        const side = [b[0] - (b[0] - from[0]) * 0.12, b[1] - (b[1] - from[1]) * 0.12]; // short of the body: the cover in front of it
+        const end = s.landed ? [side[0] + (hash01(b[0], i, k) - 0.5) * 10, side[1] + (hash01(b[1], i, k) - 0.5) * 14] : [b[0] + (hash01(b[0], i) - 0.3) * 16, b[1] - 16 - hash01(i, b[1]) * 10];
+        const l = node('line', { class: 'fs-tracer fs-tracer--rake', x1: from[0], y1: from[1], x2: end[0], y2: end[1] }); fx.append(l); setTimeout(() => l.remove(), 150);
+        if (i === 0) flash(from, 'fs-muzzle');
+        if (s.landed) setTimeout(() => gone(node('circle', { class: 'fs-dust', cx: end[0], cy: end[1], r: 1.6 }), 500), 90);
+      }, (s.each / 4) * i);
+      setTimeout(() => duck(id), s.each * 0.8);
+    }, MS.lean * 0.6 + s.each * k));
+  }
+  function lean(g, a, b, dur) { if (!g) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(6, d / 3); put(g, [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k], MS.lean * 0.6); setTimeout(() => put(g, a, 260), Math.max(400, dur)); }
+  function unrake(id, g) { if (!g) return; g.classList.remove('is-ducked'); g.querySelector(':scope > .fs-openring')?.remove(); }
+
   // A pin spent ("Straining at the line", 2026-12-07): the tether breaks in two at its middle and the arrow falls to lint.
   function pinSpent(id) {
     const p = pos(id);
@@ -1145,6 +1176,7 @@ export function createStage(svg, deps) {
     switch (s.do) {
       case 'place': case 'final': {
         const g = ensure(s.id, u, stage.seed);
+        unrake(s.id, g); // a round's Suppress is over: the shooters stand up, the runner's open ring goes (Rake the line)
         if (s.do === 'place' || !same(drawn[s.id]?.at, s.at)) put(g, s.at, 0);
         if (s.id.startsWith('e:') === false) deps.pin(s.id, s.hidden ? null : s.at);
         const was = drawn[s.id]?.stance;
@@ -1377,6 +1409,7 @@ export function createStage(svg, deps) {
         break;
       }
       case 'tag': { const t = pos(s.to); if (t) tag(t, s.big, s.small, s.tone); break; }
+      case 'rake': rake(s); break;
       case 'perchMove': { const a = perchAt(); if (a && !deps.reduced() && s.dur > 0) perchMove(a, s); else if (a) float(a, word('stage.moving'), 'is-perch'); break; }
       case 'perchShot': { const a = pos(s.from), p = perchAt(); if (a && p) perchShot(a, p, s); break; }
       case 'fall': { const b = pos(s.id); if (s.id.startsWith('e:')) knockout(b); setStance(s.id, s.dead ? 'dead' : 'down'); if (drawn[s.id]) drawn[s.id] = { ...drawn[s.id], stance: s.dead ? 'dead' : 'down' }; if (b) body(b, s.id); break; }

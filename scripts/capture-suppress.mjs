@@ -79,7 +79,8 @@ try {
       await runner.screenshot({ path: `${out}/71-suppress-round.png` }); // the suppressor's card: the intent and each shot if it lands
       await vis('[data-action="fs-next"]').click();
       await p.evaluate(() => document.querySelector('.siteplan')?.scrollIntoView({ block: 'start' }));
-      for (let f = 0; f < 24; f++) { await p.waitForTimeout(300); await p.screenshot({ path: `${out}/72-suppress-stage-${String(f).padStart(2, '0')}.png` }); }
+      const map = p.locator('.siteplan').filter({ visible: true }).first();
+      for (let f = 0; f < 30; f++) { await p.waitForTimeout(110); await map.screenshot({ path: `${out}/72-suppress-stage-${String(f).padStart(2, '0')}.png` }); }
       done = true;
     }
     await p.close();
