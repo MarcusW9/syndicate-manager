@@ -98,6 +98,28 @@ The owner asked for another pass over the job screens. Read from the screen text
 
 Left as they are: the approach chips (+1 STEALTH, +1 DAY, BRIBES ¥100) are chips, and the guide allows a bare number on a chip. The live roll read "9 + d20 = ? NEED 16" while the plan said "needs 7 or more on the die". Both were right, because the live sum includes the stat. The owner picked the die's number for both, so this is changed too (next table). Side work and Clients read well after the second pass. "neutral 50/100" on Clients is a label and a gauge.
 
+## Fifth pass (2026-12-10): the crew screens
+
+The owner asked for a pass over the crew screens. Read from the screen text of a fresh game (seed 21): the founder pick, Roster › Crew, a runner's page and its stats, Leads and the Wall. The parts a fresh game doesn't show (a lead's page, the Path box, the stat strip's note in a season's first week) were read from `ui/crew.js`. Changed:
+
+| Where | Was | Now |
+| --- | --- | --- |
+| A runner's page, the oath (`ui/crew.js`) | Hold the ceremony · ¥250 | Swear in · ¥250, with "Sworn in, they are part of the tong for good, and other tongs rarely try to lure them away." under it |
+| | Could be sworn. Needs ¥N in cash. | Drizzle could be sworn into the tong. Needs ¥N in cash. |
+| Development (`ui/crew.js`) | Green and red numbers are this season's change; "career" is since joining. | Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. |
+| | Past 40: slipping a little every season. | Past 40, so their stats slip a little every season. |
+| The stat strip's note, in a season's first week | A new season has just begun: until they change this season, the strip shows last season's, in grey. | A new season has just begun. Until their stats change this season, the strip shows last season's changes in grey. |
+| Path, behind (i) | Their path is the one their record is furthest along. [path]: [measure]: N (Renowned N, Legend N) … Renowned also needs N active weeks, … and standing N (how the street rates them now: good work at their level raises it, the bench wears it down). | A runner's path is the one their record has gone furthest along, so Drizzle's is [path]. [Measure]: N so far. Renowned needs N, Legend N. To be Renowned they also need … a standing of N. Standing is how the street rates them now: good work at their level raises it, and time on the bench wears it down. |
+| Roster row | Hurt, can go | Hurt but can go |
+| The Wall, empty | Nobody on the wall. | Nobody has died. Anyone the crew loses gets their name here. |
+| A lead's page | rookie medic · 24 · lead goes cold: 3 days left | rookie medic · 24 · the lead goes cold in 3 days |
+| Haggling (`core/recruits.js`, `core/renewals.js`) | Lantern talked them down to 400 a week. | Lantern talked them down to ¥400 a week. |
+
+Left as they are:
+- **The three-letter stat names** on the roster and in a runner's stat grid (SHO, HAK, STL). They are labels on a grid. Detail spells each one out, and a tapped box explains it.
+- **"Natural"** under a born trait. A tap opens it, and it says "Born with it".
+- **The oath's notice in the inbox** ("Drop ¥N to execute the covenant at the shrine…"). It reads oddly, but it is lore text (`data/oath.js`, marked to be rewritten through the `add-lore` skill), so it should go through that skill with the owner.
+
 ## Left as they are
 
 - **Status rows of facts** ("2 runners · Rookie work", "Escort · Mok Wai-lun · Old Town"): the guide allows "·" between facts in a row.

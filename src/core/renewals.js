@@ -14,6 +14,7 @@ import { ROOM_EFFECT } from '../data/hallBuild.js';
 import { divisionOf } from './stakes.js';
 import { DIVISIONS, STAKES_TEXT } from '../data/pyramid.js';
 import { NAMES } from '../config/names.js';
+import { money } from './money.js';
 
 export const RENEWAL_STAT_RISE = 2;
 export const NOTICE_COOLDOWN_DAYS = 56; // 8 weeks
@@ -91,7 +92,7 @@ export function RENEWAL_RESOLVER(state, msg, optionId) {
     const talker = bestFor(state.crew, 'social', {});
     const success = talker && d20(nextRng(state)) + talker.value >= 10 + RENEWAL_HAGGLE_DIFFICULTY;
     if (success) p.ask = Math.max(p.current, round50(p.ask * (1 - RENEWAL_HAGGLE_OFF)));
-    p.haggleResult = success ? `${talker.op.handle} talked ${op.handle} down to ${p.ask} a week.` : `${talker ? talker.op.handle : 'You'} tried, but ${op.handle} won't budge.`;
+    p.haggleResult = success ? `${talker.op.handle} talked ${op.handle} down to ${money(p.ask)} a week.` : `${talker ? talker.op.handle : 'You'} tried, but ${op.handle} won't budge.`;
     msg.options = renewalOptions(true);
     return;
   }
