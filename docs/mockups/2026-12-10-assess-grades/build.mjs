@@ -137,6 +137,41 @@ const lookC2 = `<section class="panel">${head('File', 'What we know', 'Jax watch
     <h2>Development</h2>${scoutWords}
   </div></section>`;
 
+// ---- Round 3 (owner: "I think B2 is good. Don't characters have more stats nowadays?"): B2 on the 18-stat line -------------
+// The street recruit's page (ui/crew.js renderRecruit) as the owner's capture shows it: Hoi-yan Wong "Fishball", rookie driver,
+// 18, her real stat line from the capture. The drivers' averages on The Street are made up. Judgement stays in words (inWords).
+const LINE = [
+  ['Weapons', [['SHO', 'Shooting', 10, 8], ['CQC', 'Close combat', 8, 7], ['MRK', 'Marksmanship', 9, 9]]],
+  ['Tech', [['HAK', 'Hacking', 7, 8], ['DEM', 'Demolitions', 8, 6], ['PIL', 'Piloting', 12, 9]]],
+  ['Support', [['MED', 'Medical', 4, 6], ['TMW', 'Teamwork', 6, 9], ['LDR', 'Leadership', 3, 7]]],
+  ['Physical', [['END', 'Endurance', 8, 9], ['STR', 'Strength', 10, 8], ['AGI', 'Agility', 10, 8], ['SPD', 'Speed', 9, 9], ['STL', 'Stealth', 8, 9]]],
+  ['Mental', [['NRV', 'Nerve', 10, 8], ['AWR', 'Awareness', 9, 9], ['JDG', 'Judgement', null, null], ['SOC', 'Social', 8, 7]]],
+];
+const r3row = ([ab, , v, avg]) => {
+  if (v == null) return `<div class="r3"><span class="r3__k">${ab}</span><span class="r3__w">Unsure <span class="r3__note">· in words, no grade</span></span></div>`;
+  const d = v - avg, g = grade(d);
+  return `<div class="r3"><span class="r3__k">${ab}</span><span class="r3__v">${v}</span>${div(d)}<b class="r3__g" style="color:${dirC(d)}">${g}</b><b class="dd r3__d" style="--d:${dirC(d)}">${signed(d)}</b></div>`;
+};
+const r3group = ([name, rows]) => `<div class="r3g"><h4>${name}</h4>${rows.map(r3row).join('')}</div>`;
+const flat = LINE.flatMap(([, rows]) => rows).filter((r) => r[2] != null);
+const r3sum = () => {
+  const by = (sign) => flat.map((r) => [r[1], r[2] - r[3]]).filter(([, d]) => sign * d >= 2).sort((a, b) => sign * (b[1] - a[1])).slice(0, 4).map(([l]) => l);
+  return `<div class="sums"><p><b style="color:${UP}">▲ Above</b> ${by(1).join(', ')}</p><p><b style="color:${DOWN}">▼ Below</b> ${by(-1).join(', ')}</p></div>`;
+};
+const r3stats = (cols) => `<div class="r3head"><h2>Stats</h2><span class="r3btn">Detail</span></div>${r3sum()}
+  <p class="small muted keyline"><span class="dvkey"><i style="background:${DOWN}"></i><em></em><i style="background:${UP}"></i></span> against the average driver on The Street</p>
+  <div class="r3cols r3cols--${cols}"><div>${LINE.slice(0, 3).map(r3group).join('')}</div><div>${LINE.slice(3).map(r3group).join('')}</div></div>`;
+const r3scout = `<h2>Scout's view</h2><div class="ceil"><span class="eyebrow">Ceiling, as Fog reads it</span>
+  <div class="ladder">${['D', 'C', 'B', 'A', 'S'].map((g) => `<span class="rung ${g === 'A' || g === 'B' ? 'rung--on' : ''}" style="--g:${UP}">${g}</span>`).join('')}</div>
+  <p class="small">Fog reckons Hoi-yan will grow into the hard jobs, given the work.</p>
+  <p class="small muted">Young: learns fast. Opinions, not facts: a second look narrows it to one letter.</p></div>`;
+const r3top = `<p class="r3back">← Leads</p><div class="who"><div class="face" style="background:#5a3f8f;color:#e5d4ff">HW</div><div><h1>Hoi-yan Wong <span class="muted">"Fishball"</span></h1><p class="small muted">rookie driver · 18 · the lead goes cold today</p></div></div>`;
+const r3about = `<p class="small">Former noodle delivery runner who never dropped a single steaming bowl.</p><p class="small muted">Intensely curious about high-corp gossip. Has an opinion about every cha chaan teng in the city.</p>
+  <h2>Traits</h2><div class="r3traits"><span>Silver Tongue</span><span>Steady Hands</span></div>
+  <h2>Terms</h2><div class="ceil"><p class="small" style="margin:0">Wants <b>¥300</b> a week, plus a ¥300 signing fee now.</p></div>`;
+const lookB3 = `<section class="panel"><div class="body">${r3top}${r3stats(1)}${r3scout}</div></section>`;
+const lookB3w = `<section class="panel"><div class="body">${r3top}<div class="r3wide"><div>${r3about}</div><div>${r3stats(2)}${r3scout}</div></div></div></section>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -186,6 +221,17 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .sp2 .sp__k .muted{font-weight:500}
 .dvhead{display:grid;grid-template-columns:110px 1fr 58px;gap:10px;font-family:var(--display);font-weight:700;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .dvhead__m{display:flex;justify-content:space-between}
+.r3back{font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--a2);margin:12px 0 0}
+.r3head{display:flex;justify-content:space-between;align-items:center}.r3btn{border:1px solid var(--line);padding:10px 16px;font-family:var(--display);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;color:var(--a2);margin-top:8px}
+.r3cols{display:grid;gap:0 26px}.r3cols--2{grid-template-columns:1fr 1fr}
+.r3g h4{margin:12px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line);font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:var(--muted)}
+.r3{display:grid;grid-template-columns:34px 24px 1fr 18px 46px;gap:8px;align-items:center;height:30px}
+.r3__k{font-family:var(--display);font-weight:700;letter-spacing:.08em;font-size:.78rem;color:#b9c1cf}.r3__v{font-family:var(--display);font-weight:700;font-size:1.05rem;text-align:right}
+.r3 .dv{margin:0;height:9px}.r3 .dv em{height:17px;top:-4px}.r3__g{font-family:var(--display);font-size:1.05rem;text-align:center}.r3__d{margin:0;text-align:right;font-size:.8rem}
+.r3__w{grid-column:2 / 6;font-size:.9rem;color:var(--a2)}.r3__note{font-size:.75rem;color:var(--muted)}
+.r3traits{display:flex;gap:8px;flex-wrap:wrap}.r3traits span{border:1px solid var(--line);padding:10px 14px;font-weight:600}
+.r3wide{display:grid;grid-template-columns:1fr 1.25fr;gap:40px}
+.look--wide{width:1100px}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -203,6 +249,11 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="look" id="A2"><h3>A2 · Letters, from the average</h3>${namePanel}${lookA2}</div>
 <div class="look" id="B2"><h3>B2 · Letters, and a ceiling range</h3>${namePanel}${lookB2}</div>
 <div class="look" id="C2"><h3>C2 · Below and above, no letters</h3>${namePanel}${lookC2}</div>
+</div>
+<div class="round"><h1 class="intro" style="padding:0">Round 3: B2 on the 18 stats</h1><p class="muted">Owner: "I think B2 is good. Don't characters have more stats nowadays?" B2 on the street recruit's page as it is now (the owner's capture): the five groups, every stat a row with its number, a bar from the drivers' average on The Street, a letter and the gap. Judgement stays in words. Her stats are the capture's; the averages are made up.</p></div>
+<div class="looks">
+<div class="look" id="B3"><h3>B3 · Phone</h3>${lookB3}</div>
+<div class="look look--wide" id="B3w"><h3>B3 · Wide</h3>${lookB3w}</div>
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -210,10 +261,10 @@ writeFileSync(here + 'index.html', page);
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const browser = await chromium.launch();
-const p = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
-console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, desktop.png');
+console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3.png, phone-B3w.png, desktop.png');

@@ -14,9 +14,13 @@ Three ways:
 **Round 2** (owner: "It's not easy to tell which is above or below at a glance here"). In round 1 the letters had colours of their own (S yellow, A cyan, C orange), so colour said nothing about direction, and the average was a thin tick on a 0-to-20 bar. Now each stat's bar starts at the average: green growing right is above, orange growing left is below, grey is within one. A signed number (▲ +5, ▼ −3, ≈ −1) says by how much, and letters take the same colour. A2 and B2 add a two-line summary at the top (▲ Above: Stealth, Nerve, Hacking; ▼ Below: Piloting, Endurance, Shooting), strongest first.
 - **A2** (`phone-A2.png`), **B2** (`phone-B2.png`), **C2** (`phone-C2.png`): A, B and C with that change. C2 drops the role's lowest-to-highest band for a below/above header over the bars.
 
+**Round 3: the owner's pick is B2** ("I think B2 is good. Don't characters have more stats nowadays?"). B2 redrawn on the 18-stat line (`data/stats.js`, five groups) as the street recruit's page shows it today (`ui/crew.js renderRecruit`; the owner's capture: Hoi-yan Wong "Fishball", rookie driver, 18, her real stats). Every stat is a row: its number, a bar from the drivers' average on The Street, a letter and the gap. Judgement stays in words with no grade (`inWords`). The summary lists the four biggest gaps each way. The ceiling ladder sits in Scout's view, with the scout's sentence under it.
+- **B3** (`phone-B3.png` at 390 wide, `phone-B3w.png` at 1100 wide, two columns as the page has them).
+- A gap: a name from another tong (`ui/tongs.js renderLeadName`) still shows the old eight stats (`STAT_ORDER`). Building B3 there means moving that page to the 18 first.
+
 Open questions:
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
 - Which average: our division, the whole city, or our own crew's runners in that role.
 
-Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` and `phone-A2/B2/C2.png` at 390 wide and `desktop.png` at 1280).
+Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3.png`, `phone-B3w.png` at 390 wide and `desktop.png` at 1280).
