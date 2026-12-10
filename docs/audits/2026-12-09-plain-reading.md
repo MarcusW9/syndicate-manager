@@ -120,6 +120,30 @@ Left as they are:
 - **"Natural"** under a born trait. A tap opens it, and it says "Born with it".
 - **The oath's notice in the inbox** ("Drop ¥N to execute the covenant at the shrine…"). It reads oddly, but it is lore text (`data/oath.js`, marked to be rewritten through the `add-lore` skill), so it should go through that skill with the owner.
 
+## Sixth pass (2026-12-10): the Tong screens
+
+The owner asked for a pass over the Tong screens. Read from the screen text of a fresh game (seed 21): Tong › Halls, the Armoury, a hall's page, City › Tongs with the division table, a rival tong's page and the Anchor's Book. The Elders' Table and a free name's page were read from `ui/backoffice.js` and `ui/tongs.js`. Changed:
+
+| Where | Was | Now |
+| --- | --- | --- |
+| The division table's foot (`data/pyramid.js`) | You are 1st, on the line. 26 wks to the settle. Standing: jobs by threat, halls and the Book. Work pays and asks run at the foot's rates; each division up adds 8% to pay and 20% to asks. | You are 1st, in a promotion place. Promotions are in 26 weeks. Standing comes from the jobs you finish (higher-threat jobs count for more), your halls and your names on the Anchor's Book. This is the bottom division, so jobs pay the least and runners ask for the lowest wages. Each division up, jobs pay 8% more and runners ask for 20% more. |
+| | N behind the line | N points short of a promotion place |
+| | Work here pays 8% over the foot; asks run 20% higher. | Jobs here pay 8% more than in the bottom division, and runners ask for 20% more in wages. |
+| | The Street work at threat 2; their best names are graded on the Book. | The Street take threat 2 work, and the Anchor's Book grades their best names. |
+| The standing tiles | Short of going up | Points short of going up |
+| Tong › Halls, Open a hall (`ui/hallscreens.js`) | A hall in another district: people of ours living there, more rent, more to look after. | A hall in another district gives us beds and people there. It also means more rent and more to look after. |
+| | Down ¥12,000 | Upfront ¥12,000 |
+| | ▲ Needs reputation 25 (`core/halls.js`) | ▲ Needs 25 reputation |
+| A hall's row and page, the build line (`ui/hallscreens.js`, `ui/hallbuild.js`) | Island side · floor 0/38 | Island side · 0 of 38 floor space used |
+| A rival tong's page (`ui/tongs.js`) | Doing: Stretched | Money: Stretched (the four states are Flush, Steady, Stretched, Selling) |
+| A free name's deal | A bit more than their worth, to be convinced. | They would want a bit more than they are worth to be convinced. |
+| A name's stats, unseen | Stats: a scouting trip shows them. | No stats seen yet. A scouting trip would show them. |
+| Elders' Table (`ui/backoffice.js`) | Reads a ceiling a step closer. / Reads a ceiling right. | Reads more closely how good a runner can become. / Reads exactly how good a runner can become. |
+| | Bribes, the fixer and buyouts 10% cheaper; one more job a week. | Bribes, the fixer and buyouts cost 10% less, and one more job comes up each week. |
+| | Signal is out for one last job; the seat waits for them. | Signal is out on one last job. The seat is kept for them. |
+
+Left as they are: the build plan's headers ("floor 3/38" beside "Build rooms here"), which sit over the plan they count. The Anchor's Book note, which reads well. The street words in tong names and the division names, which are canon.
+
 ## Left as they are
 
 - **Status rows of facts** ("2 runners · Rookie work", "Escort · Mok Wai-lun · Old Town"): the guide allows "·" between facts in a row.

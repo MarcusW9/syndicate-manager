@@ -16,10 +16,10 @@ const readsText = (seat) => SEATS[seat].reads.map((k) => (k === 'best' ? 'their 
 function givesText(state, seat) {
   const steps = seatSteps(state, seat);
   if (!steps) return '';
-  if (seat === 'scout') return scoutCut(state) >= 2 ? 'Reads a ceiling right.' : 'Reads a ceiling a step closer.';
+  if (seat === 'scout') return scoutCut(state) >= 2 ? 'Reads exactly how good a runner can become.' : 'Reads more closely how good a runner can become.';
   if (seat === 'trainer') return `Training focus grows ${Math.round((trainerRate(state) - 1) * 100)}% faster.`;
   if (seat === 'medic') return `Injuries heal ${1 + medicRate(state)}× as fast at home.`;
-  return `Bribes, the fixer and buyouts ${Math.round(BACKROOM.fixerPerStep * steps * 100)}% cheaper; one more job a week.`;
+  return `Bribes, the fixer and buyouts cost ${Math.round(BACKROOM.fixerPerStep * steps * 100)}% less, and one more job comes up each week.`;
 }
 
 /** The seat's strength as three steps and its word (never a number, as with Judgement). */
@@ -63,7 +63,7 @@ export function renderBackOffice(state) {
         const op = seated(state, seat);
         const away = state.backroom?.reserved?.[seat] ? state.crew.find((o) => o.id === state.backroom.reserved[seat]) : null;
         const body = op ? sitter(state, seat, op)
-          : away ? `<p class="tx-sub">${esc(away.handle)} is out for one last job; the seat waits for them.</p>`
+          : away ? `<p class="tx-sub">${esc(away.handle)} is out on one last job. The seat is kept for them.</p>`
             : ready.length ? `<ul class="tx-seat__cands">${ready.map((r) => candidate(seat, r)).join('')}</ul>`
               : '<p class="tx-sub">Empty. Nobody is ready for a seat yet.</p>';
         return `<li><div class="tx-seat ${op || away ? '' : 'is-empty'}">
