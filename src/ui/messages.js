@@ -292,8 +292,8 @@ function reportPages(people) {
 const SPOILS_FROM = 0; // every dropped piece gets the card and the reel (2026-12-02; it was Verified and up)
 function reportSpoils(m, reveal = false) {
   const outcome = m.timeline?.outcome ?? [];
-  const line = outcome.find((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM);
-  const card = line ? spoilsCard({ esc }, state, line, { reveal }) : '';
+  // Every piece the job left (a lucky haul has two, 2026-12-10), a card each.
+  const card = outcome.filter((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM).map((line) => spoilsCard({ esc }, state, line, { reveal })).join('');
   if (card) return card;
   // Nothing dropped (owner, 2026-12-09: "no items that I could see"): say so up top, not only in the last lines.
   const scrap = outcome.find((o) => o.scrap);

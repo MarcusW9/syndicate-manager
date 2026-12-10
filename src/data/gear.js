@@ -62,6 +62,9 @@ export const LOOT = {
   // A spare piece (owner, 2026-11-18: sidearms dropped about one job in 13): when nothing drops, this share of the time the crew
   // gets a Standard sidearm instead of the scrap cash (core/loot.js lootFor, a roll of its own). Sidearms then turn up about one job in 4.5.
   spareChance: 0.25, spareType: 'pistol',
+  // A lucky haul (owner, 2026-12-10: "yes add a small chance of a second drop"): after a job that left a piece (a drop or the spare),
+  // this chance by threat of a second, tier by the same odds (core/loot.js secondLootFor, a roll of its own). About one job in 14 at threat 3.
+  second: { 1: 0.08, 2: 0.10, 3: 0.12, 4: 0.15, 5: 0.18 },
   // Better gear on harder work (owner, 2026-11-24, drafts/PROPOSAL-rewards-visibility.md D1): a job's threat picks the
   // tier odds (percent, Standard takes the rest), replacing TIERS[t].drop for main jobs. The drop chance stays `chance`.
   // Threat 3 is about the old odds; threat 1 rarely drops better than Verified, threat 5 often does.

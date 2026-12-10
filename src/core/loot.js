@@ -131,6 +131,21 @@ export function lootFor(state, jobKey, { threat = null, heist = false } = {}) {
 }
 
 /**
+ * A second piece from the same job (owner, 2026-12-10): only after the first left a piece (first: lootFor's line, with a uid), LOOT.second's
+ * chance by the job's threat, from its own hashRng (so no other roll moves); the tier by the threat's odds, at least Standard, an Apex
+ * only if one is still out there. Mutates state. Returns the line or null.
+ */
+export function secondLootFor(state, jobKey, first, { threat = null } = {}) {
+  if (!first?.uid) return null;
+  const rng = hashRng(state.seed, 'loot2', jobKey, state.day);
+  if (rng() >= (LOOT.second?.[threat ?? 3] ?? LOOT.second?.[3] ?? 0)) return null;
+  const drop = rollDrop(rng, state.apexFound ?? [], { threat, floor: 'standard' });
+  const item = stashIt(state, drop.apex ? makeApex(state, drop.apex) : makeItem(state, drop.type, drop.tier), 'job');
+  const what = item.name ? `${item.name} (${itemName({ ...item, tier: null }).toLowerCase()})` : itemName({ ...item, tier: null });
+  return { tone: 'good', text: `And a second piece: ${what}${item.apex ? '. A named piece' : ''}.`, ...lineFor(item), second: true };
+}
+
+/**
  * A won fight at home or on a post (a held hall raid, a held hit post; owner, 2026-11-24): the attackers may leave a piece
  * behind (LOOT.taken). Mutates state. Returns the line { tone, text, tier, uid } or null when nothing was left.
  */
