@@ -4,6 +4,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay, weeklyBill } from '../src/core/time.js';
+import { homeHall, syncHalls } from '../src/core/halls.js';
 
 // In-memory browser storage.
 const store = new Map();
@@ -18,10 +19,12 @@ const days = (state, n) => { let s = state; for (let i = 0; i < n; i++) s = adva
 
 beforeEach(() => store.clear());
 
-test('a v109 tong already at District rank is invited to the Silt on its next day', async () => {
+test('a v109 tong with three halls is invited to the Silt on its next day (the third hall opens it since the rank became the division)', async () => {
   const old = createNewGame({ seed: 1 });
   old.version = 109;
   old.rank = 'district';
+  old.halls.push({ ...homeHall(2, 500), district: 'nightMarket' }, { ...homeHall(2, 500), district: 'heights' });
+  syncHalls(old);
   delete old.siltProgress;
   const loaded = await S.importSave(asFile(old));
   assert.equal(loaded.version, SAVE_VERSION);
@@ -32,15 +35,43 @@ test('a v109 tong already at District rank is invited to the Silt on its next da
   assert.equal(S.loadGame().siltProgress, 'filters');
 });
 
-test('a v110 save mid-fight with a rifle on overwatch gets the sniper\'s HP on the perch (v111)', async () => {
+test('a v117 save mid-fight with a rifle on overwatch gets the sniper\'s HP on the perch (v118)', async () => {
   const old = createNewGame({ seed: 1 });
-  old.version = 110;
+  old.version = 117;
   const op = old.crew[0];
   old.activeMission = { battle: { engine: 2, overwatch: { id: op.id, handle: op.handle, kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0 } } };
   const loaded = await S.importSave(asFile(old));
   assert.equal(loaded.version, SAVE_VERSION);
   const ow = loaded.activeMission?.battle?.overwatch;
   assert.ok(ow, 'the fight survives the load'); assert.ok(ow.max > 0); assert.ok(ow.hp > 0 && ow.hp <= ow.max);
+});
+
+test('v113: a fight in progress loads with no Lone Wolf on its runners (lone null) and plays on', async () => {
+  const { buildFight, playFight } = await import('../src/core/fight.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const old = createNewGame({ seed: 1 });
+  const b = buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew: [old.crew[0]], approach: 'loud', risk: 'steady' }, makeRng(3));
+  for (const r of b.runners) delete r.lone;
+  old.version = 112;
+  old.activeMission = { battle: b };
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission.battle.runners[0].lone, null);
+  assert.ok(playFight(loaded.activeMission.battle, makeRng(5)).end);
+});
+
+test('v117: a v116 save (from main) has its beds laid as dorms, the same beds as before', async () => {
+  const old = createNewGame({ seed: 1 });
+  const { bedsOf } = await import('../src/core/halls.js');
+  const beds = bedsOf(old.halls[0]);
+  for (const h of old.halls) { h.beds = beds; delete h.rooms; delete h.floors; }
+  old.version = 116;
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.ok(loaded.halls[0].rooms.some((r) => r.kind === 'dorm'), 'dorms');
+  assert.equal(loaded.halls[0].beds, undefined);
+  assert.ok(beds > 0);
+  assert.equal(bedsOf(loaded.halls[0]), beds);
 });
 
 test('the old single save moves into slot 1 untouched', () => {
@@ -231,9 +262,27 @@ test('a v33 save upgrades its tier to the tong rank', async () => {
   const loaded = await S.importSave({ text: async () => JSON.stringify(s) });
   assert.equal(loaded.version, SAVE_VERSION);
   assert.equal(loaded.tier, undefined);
-  assert.equal(loaded.rank, 'backroom');
-  assert.equal(rankOf(loaded).name, 'Back Room');
-  assert.equal(rankOf(createNewGame({ seed: 41, startCrew: 'fresh' })).id, 'backroom', 'new games start in the back room');
+  assert.equal(loaded.rank, undefined, 'v111 drops the field: the rank is the division');
+  assert.equal(rankOf(loaded).name, 'Back Rooms');
+  assert.equal(rankOf(createNewGame({ seed: 41, startCrew: 'fresh' })).id, 'backRooms', 'new games start in the Back Rooms');
+});
+
+test('a v107 save drops its hall rank and the your_tier talk; a let-go name\'s rung becomes its old house\'s division (v111)', async () => {
+  const { rankOf } = await import('../src/core/tong.js');
+  const s = createNewGame({ seed: 42, startCrew: 'fresh' });
+  assert.ok(s.pyramid && s.rivals, 'a new game has the pyramid');
+  s.rank = 'street'; s.rivals.playerRank = 'street'; s.version = 107;
+  s.rivals.word.push({ kind: 'your_tier', refs: ['rank:street'], day: s.day });
+  const house = s.rivals.tongs.find((t) => t.status === 'active' && t.division != null);
+  const card = s.rivals.cards.find((c) => !c.tongId) ?? s.rivals.cards[0];
+  card.fromTong = house.id; card.fromTier = 4;
+  const loaded = await S.importSave({ text: async () => JSON.stringify(s) });
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.rank, undefined);
+  assert.equal(loaded.rivals.playerRank, undefined);
+  assert.ok(!loaded.rivals.word.some((w) => w.kind === 'your_tier'));
+  assert.equal(loaded.rivals.cards.find((c) => c.id === card.id).fromTier, house.division);
+  assert.equal(rankOf(loaded).id, 'backRooms', 'the rank reads the division');
 });
 
 test('a v35 save gives each offer on the board its template days', async () => {
@@ -422,4 +471,60 @@ test('a v108 save with a fight under way loads, and that fight is never a ghost 
   const lb = loaded.activeMission.battle;
   lb.runners[0].stringer = true; lb.bowDrops = 1; // even with a Stringer and a bow kill, an old fight's guns are unknown
   assert.equal(ghostOf(loaded.activeMission, lb), null);
+});
+
+// 2026-12-10: the Liner, the laser blaster (v114). An old save's armoury gets this week's Liners at once; its other shelves stay as they were.
+test('a v112 save: the armoury gains a shelf of Liners and keeps its guns', async () => {
+  const { ARMOURY_STOCK } = await import('../src/data/gearLooks.js');
+  const s = createNewGame({ seed: 4 });
+  s.armoury.offers = s.armoury.offers.filter((o) => o.type !== 'liner');
+  const guns = structuredClone(s.armoury.offers);
+  s.version = 112;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const liners = loaded.armoury.offers.filter((o) => o.type === 'liner');
+  assert.equal(liners.length, ARMOURY_STOCK.liner.standard + ARMOURY_STOCK.liner.verified);
+  for (const o of liners) assert.ok(o.name && o.look?.frame && o.look.glow);
+  assert.deepEqual(loaded.armoury.offers.filter((o) => o.type !== 'liner'), guns);
+});
+
+// 2026-12-10: a Liner is built from parts (v115). Every Liner already in a save gets parts from its frame and key, and keeps the rest of its
+// look and its name; loading twice gives the same parts.
+test('a v114 save: every Liner gains its parts, the same each load, and keeps its look and name', async () => {
+  const { makeItem } = await import('../src/core/gear.js');
+  const s = createNewGame({ seed: 4 });
+  const owned = makeItem(s, 'liner', 'verified');
+  const stashed = makeItem(s, 'liner', 'standard');
+  for (const it of [owned, stashed, ...s.armoury.offers.filter((o) => o.type === 'liner')]) delete it.look.parts;
+  s.crew[0].gear.bag = [{ item: owned, x: 0, y: 0 }];
+  s.stash = [...(s.stash ?? []), stashed];
+  const before = { look: structuredClone(owned.look), name: owned.name };
+  s.version = 114;
+  const a = await S.importSave(asFile(s));
+  const b = await S.importSave(asFile(s));
+  assert.equal(a.version, SAVE_VERSION);
+  const all = (st) => [st.crew[0].gear.bag[0].item, st.stash.at(-1), ...st.armoury.offers.filter((o) => o.type === 'liner')];
+  for (const it of all(a)) assert.ok(it.look.parts?.body && it.look.parts.nums?.body > 0, 'parts rolled');
+  assert.deepEqual(all(a).map((i) => i.look.parts), all(b).map((i) => i.look.parts), 'the same every load');
+  const { parts, ...rest } = a.crew[0].gear.bag[0].item.look;
+  assert.deepEqual(rest, before.look, 'frame, finish, mod, charm and glow kept');
+  assert.equal(a.crew[0].gear.bag[0].item.name, before.name, 'its name kept');
+});
+
+// 2026-12-10: rifles and sidearms built from parts (v116). This week's shelf gets parts; a gun anyone already owns keeps its look (no parts).
+test('a v115 save: the shelf\'s rifles and sidearms gain parts, owned guns keep their look untouched', async () => {
+  const { makeItem } = await import('../src/core/gear.js');
+  const s = createNewGame({ seed: 6 });
+  const owned = makeItem(s, 'rifle', 'verified');
+  delete owned.look.parts;
+  s.stash = [...(s.stash ?? []), owned];
+  const shelf = s.armoury.offers.filter((o) => o.type === 'rifle' || o.type === 'pistol');
+  assert.ok(shelf.length > 0);
+  for (const o of shelf) delete o.look.parts;
+  const before = structuredClone(owned);
+  s.version = 115;
+  const a = await S.importSave(asFile(s));
+  assert.equal(a.version, SAVE_VERSION);
+  for (const o of a.armoury.offers.filter((x) => x.type === 'rifle' || x.type === 'pistol')) assert.ok(o.look.parts?.dress, `${o.type} on the shelf has parts`);
+  assert.deepEqual(a.stash.at(-1), before, 'an owned rifle is untouched');
 });

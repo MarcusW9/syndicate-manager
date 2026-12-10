@@ -20,7 +20,6 @@ import { fixerPrice } from './seats.js';
 import { takenFor } from './loot.js';
 import { RAID, RAID_POLICE, raidTemplate } from '../data/raids.js';
 import { HALL_BUILD, PIECES, ROOM_EFFECT, TURRET } from '../data/hallBuild.js';
-import { HOME_HALL } from '../data/halls.js';
 import { NAMES } from '../config/names.js';
 import { heatIn, setHeat } from './heat.js';
 import { hallIn, residents, hasRoom } from './halls.js';
@@ -39,6 +38,7 @@ import { setInjury } from './crew.js';
 import { recordSummary } from './record.js';
 import { moveCash, money } from './money.js';
 import { GANGS, GRUDGE, grudgeOf, addGrudge, gangsOn } from './gangs.js';
+import { copyState } from './copy.js';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const weekday = (day) => WEEKDAYS[(day - 1) % 7];
@@ -74,9 +74,6 @@ export const openRaids = (state) => (state.raids ?? []).filter((r) => !r.done).s
 
 /** Is this hall shut after a raid (its people lying low)? */
 export const hallShut = (state, district) => (hallIn(state, district)?.shutUntil ?? 0) > state.day;
-
-/** Is this runner's hall shut today? */
-export const lyingLow = (state, op) => !op.freelance && hallShut(state, op.hall ?? HOME_HALL);
 
 /**
  * What it takes to call a raid off: police on the take want more the hotter the district runs; a
@@ -157,7 +154,7 @@ export function postAssignments(state, district, raid = null, ops = defenders(st
 
 /** Set who stands on a post for a warned raid (a runner's id, or null for nobody). Mutates a clone. */
 export function setRaidPost(prev, raidId, slotId, opId) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const raid = (state.raids ?? []).find((r) => r.id === raidId && !r.done);
   if (!raid) return prev;
   raid.posts = { ...(raid.posts ?? {}), [slotId]: opId ?? null };
@@ -231,7 +228,7 @@ export function followHome(state, district, by, severity) {
  */
 export function setRaidPlan(prev, raidId, plan) {
   if (!['hold', 'clear'].includes(plan)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const raid = (state.raids ?? []).find((r) => r.id === raidId && !r.done);
   if (!raid) return prev;
   raid.plan = plan;
@@ -314,7 +311,7 @@ export function payOffRaid(prev, raidId) {
   if (!raid || raid.done || raid.answer || raid.called || !canBuyOff(prev, raid)) return prev;
   const price = raidPrice(prev, raid);
   if (prev.cash < price) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const r = state.raids.find((x) => x.id === raidId);
   moveCash(state, -price, 'Paid off a raid');
   r.answer = 'paid';

@@ -10,6 +10,7 @@ import { busyIds, hallWorthy, hallEntry } from './retirement.js';
 import { isFreelancer } from './freelance.js';
 import { carried, emptyLoadout } from './gear.js';
 import { earnedOf } from './earned.js';
+import { copyState } from './copy.js';
 
 /** Seats free to offer: nobody in them and none held for a last job. */
 export const openSeats = (state) => SEAT_IDS.filter((k) => !seated(state, k) && !state.backroom?.reserved?.[k]);
@@ -35,7 +36,7 @@ export function canOfferSeat(state, op) {
 export function takeSeat(prev, opId, seat) {
   const op0 = prev.crew.find((o) => o.id === opId);
   if (!SEATS[seat] || !canOfferSeat(prev, op0).ok || !openSeats(prev).includes(seat)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const op = state.crew.find((o) => o.id === opId);
   seatIn(state, op, seat);
   state.crew = state.crew.filter((o) => o.id !== opId);
@@ -58,7 +59,7 @@ export function seatIn(state, op, seat) {
 export function oneLastJob(prev, seat) {
   const op0 = seated(prev, seat);
   if (!op0) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const op = state.backroom.seats[seat];
   state.backroom.seats[seat] = null;
   state.backroom.reserved[seat] = op.id;
@@ -94,7 +95,7 @@ export function returnLastJobs(state) {
 /** Let a sitter go: they leave the tong, to the Hall when they earned it. Returns new state, or prev. */
 export function letSeatGo(prev, seat) {
   if (!seated(prev, seat)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const op = state.backroom.seats[seat];
   state.backroom.seats[seat] = null;
   if (hallWorthy(op)) (state.hall ??= []).push(hallEntry(state, op));

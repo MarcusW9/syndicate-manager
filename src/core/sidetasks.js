@@ -26,6 +26,7 @@ import { noteInjury, earn } from './earned.js';
 import { resolveScout, resolveWatch, findCard } from './dossier.js';
 import { sideDayLine, startFacts, capLog, markDays } from './advlog.js';
 import { statLabel } from '../data/stats.js';
+import { copyState } from './copy.js';
 
 export const SIDE_BOARD_SIZE = 5;
 export const SIDE_DIFFICULTY = 6; // rookie-job level: a 9 in the stat needs a 7 on the die
@@ -96,7 +97,7 @@ export function sendOnSideTask(prev, taskId, crewIds) {
   if (!crewIds.length || crewIds.length > task.crew) return prev;
   const crew = crewIds.map((id) => prev.crew.find((o) => o.id === id));
   if (crew.some((o) => !o || o.freelance || !availability(prev, o).ok)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const returnDay = state.day + task.days;
   for (const id of crewIds) state.crew.find((o) => o.id === id).condition.awayUntil = returnDay;
   state.sideBoard = state.sideBoard.filter((id) => id !== taskId);

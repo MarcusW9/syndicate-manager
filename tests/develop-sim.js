@@ -6,7 +6,7 @@ import { advanceDay, calendar } from '../src/core/time.js';
 import { templateById, jobView } from '../src/core/jobs.js';
 import { availability } from '../src/core/crew.js';
 import { prepareOperative, STATS } from '../src/core/development.js';
-import { playMission, carefulPolicy } from './play.js';
+import { playMission, carefulPolicy, keepPeople } from './play.js';
 
 const ROLE_PRIMARY = { muscle: 'combat', driver: 'piloting', tech: 'tech', face: 'social', medic: 'medical', infiltrator: 'stealth' };
 
@@ -58,7 +58,7 @@ export function developRookie(seed, rookieOpts, { jobs = 22, mentor = true } = {
         done += 1;
       }
     }
-    s = advanceDay(s);
+    s = keepPeople(advanceDay(s)); // a player developing a rookie keeps them (offers come from the start, 2026-12-09)
   }
   const rookie = s.crew.find((o) => o.id === 'rookie');
   return { jobs: done, main: rookie?.stats[main], rookie, days: s.day };

@@ -16,7 +16,7 @@
 import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
 import { feedItems } from '../core/feed.js';
 import { moodFor } from './sitemood.js';
-import { needsPlayer } from '../core/autorun.js';
+import { needsPlayer, dayDone } from '../core/autorun.js';
 import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan } from './siteplan.js';
 import { templateById } from '../core/jobs.js';
@@ -66,6 +66,7 @@ export function renderWatch(ui, state, end = '') {
         <div class="watch__tally"></div>
       </div>
       <div class="watch__side">
+        <details class="watch__key"><summary>What these mean</summary><p><b>Alert</b> is how much attention the crew has drawn. Each step makes the rest of the job harder, and at the top they have to go loud or get out. <b>Rescues</b> counts the times someone got a teammate out of trouble. <b>Hurt</b> is how many have been injured so far.</p></details>
         <div class="watch__feed" aria-live="polite"></div>
         <div class="watch__callin"></div>
         ${end ? `<div class="watch__end">${end}</div>` : ''}
@@ -96,8 +97,34 @@ export function justFinished(am) {
   return live && am?.done && live.key === watchKey(am) ? { zone: live.zone ?? am.zone } : null;
 }
 
+/**
+ * Is the watch on screen about to move this job from one stop to the next? Then app.js fades the map out to
+ * black first (fadeOutStop) and draws the new stop after, which fades in from the same black (2026-12-09).
+ * Not before the first stop: the map is already under the held black card (travelCard).
+ */
+export function leavingStop(root, am) {
+  if (!live || live.faded || !am?.maps?.at || am.done || !root.contains(live.el)) return false;
+  const [job, at] = live.key.split('|');
+  return job === am.jobId && at !== '' && at !== am.maps.at;
+}
+
+let leaving = null; // the fade-out's timer (fadeOutStop)
+const FADE_OUT_MS = 600; // styles.css .watch__travel--out
+
+/** Fade the map out to black under the next stop's time and place, then call then() (app.js: render). */
+export function fadeOutStop(am, then) {
+  if (leaving || !live) return; // already fading: the draw at its end shows the newest state
+  if (live.timer) clearTimeout(live.timer);
+  live.timer = null;
+  const tpl = templateById(am.templateId);
+  travelCover(live.el, stopOf(tpl, am.maps.at, am), 'out');
+  const me = live;
+  leaving = setTimeout(() => { leaving = null; me.faded = true; then(); }, FADE_OUT_MS);
+}
+
 /** Stop the clock (the job ended, or the page changed). */
 export function stopWatch() {
+  if (leaving) { clearTimeout(leaving); leaving = null; }
   if (live) lastKey = live.key;
   if (live?.timer) clearTimeout(live.timer);
   if (live?.fastTimer) clearTimeout(live.fastTimer);
@@ -109,22 +136,39 @@ export function stopWatch() {
  * A multi-map job's new stop: the map fades in from black under a card with the time and the place,
  * so the crew's step from one map to the next reads as a journey, not a jump (2026-11-24). Only when
  * the watch before this one was the same job's earlier stop.
+ * Before the first stop (am.maps.at still null) the watch would draw the job's own map, then cut to black
+ * when the stop lands: instead the map starts under a black card that holds, naming the stop to come, and the
+ * stop's own card takes over from it and fades in (2026-12-09). Not when the crew is done for the day.
+ * Returns when a fading card will be gone (performance.now() ms), so the clock waits for the map to show (schedule).
  */
 function travelCard(el, am, before) {
-  const at = am.maps?.at;
-  if (!at || !before || before === watchKey(am) || before.split('|')[0] !== am.jobId || am.done) return;
+  if (am.done || !am.maps) return;
   const tpl = templateById(am.templateId);
   if (!mapsOf(tpl, am)) return;
-  const stop = stopOf(tpl, at, am);
-  const card = document.createElement('div');
-  card.className = 'watch__travel';
-  card.setAttribute('role', 'status');
-  card.innerHTML = `<b class="watch__travel-time">${stop.time ?? ''}</b><span class="watch__travel-place">${stop.place ?? ''}</span>`;
+  const at = am.maps.at;
+  if (!at) {
+    const step = currentStep(am);
+    if (step?.type === 'stop' && !dayDone(am)) travelCover(el, stopOf(tpl, step.id, am), 'hold');
+    return;
+  }
+  if (!before || before === watchKey(am) || before.split('|')[0] !== am.jobId) return;
+  return travelCover(el, stopOf(tpl, at, am), 'in');
+}
+
+/** The black card over the map: 'hold' (stays until the next draw replaces it), 'out' (fades up to black: the map
+ * leaving a stop) or 'in' (black, then fades away: the new stop's map arriving). */
+function travelCover(el, stop, kind) {
   const map = el.querySelector('.watch__map');
   if (!map) return;
+  const card = document.createElement('div');
+  card.className = `watch__travel${kind === 'in' ? '' : ` watch__travel--${kind}`}`;
+  card.setAttribute('role', 'status');
+  card.innerHTML = `<b class="watch__travel-time">${stop.time ?? ''}</b><span class="watch__travel-place">${stop.place ?? ''}</span>`;
   map.append(card);
+  if (kind !== 'in') return;
   card.addEventListener('animationend', () => card.remove(), { once: true });
   setTimeout(() => card.remove(), 3000); // reduced motion or no animation: never leave it up
+  return performance.now() + Math.min(3000, (parseFloat(getComputedStyle(card).animationDuration) || 0) * 1000);
 }
 
 /**
@@ -152,8 +196,8 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
   });
   live?.unlisten?.();
-  travelCard(el, am, lastKey);
-  live = { key: watchKey(am), el, plan, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null };
+  const arriveUntil = travelCard(el, am, lastKey) ?? 0; // the clock waits for the new stop's map to fade in (schedule)
+  live = { key: watchKey(am), el, plan, arriveUntil, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null };
   // Following: pinned to the newest moment until the reader scrolls. Scroll events while our own
   // scroll is still moving don't count; a wheel, a touch or a key means the reader took over.
   const me = live;
@@ -412,7 +456,9 @@ function schedule(state, ms) {
   const am = state.activeMission;
   if (paused || !am || am.done || needsPlayer(state)) return;
   const { onAuto } = live;
-  live.timer = setTimeout(() => { if (live) { live.timer = null; onAuto(); } }, ms * speed);
+  // A new stop's map still fading in (travelCard): the next step waits until it shows, whatever the speed.
+  const wait = Math.max(ms * speed, live.arriveUntil - performance.now());
+  live.timer = setTimeout(() => { if (live) { live.timer = null; onAuto(); } }, wait);
 }
 
 function tally(state) {
@@ -424,15 +470,16 @@ function tally(state) {
   pips.setAttribute('aria-label', `Alert ${alert} of ${ALERT_MAX}${am.wentLoud ? ', gone loud' : ''}`);
   el.querySelector('.watch__phase').textContent = am.maps && am.maps.at && am.maps.at !== 'finale' ? (mapsOf(templateById(am.templateId), am)?.heading ?? DEFAULT_HEADING) : am.raid ? 'Holding the hall' : am.post ? 'Holding the post' : am.expedition ? 'The deal went wrong' : am.wentLoud ? 'Gone loud' : ZONES[am.zone]?.name ?? 'Getting there';
   pips.style.display = am.raid || am.post || am.expedition ? 'none' : ''; // a raid has no alarm to raise: they're already here
+  el.querySelector('.watch__key')?.toggleAttribute('hidden', !!(am.raid || am.post || am.expedition)); // its key speaks of the alert, so it goes with it
   const events = am.events ?? [];
   const saves = events.filter((e) => e.kind === 'save' && e.success && e.via !== 'patch').length;
   const hurt = new Set(events.filter((e) => e.injury).map((e) => e.injury.id)).size;
   const kit = am.overwatch ? OVERWATCH_KIT[am.overwatch.kit] : null;
   el.querySelector('.watch__tally').innerHTML = `
-    <span class="${saves ? 'is-good' : ''}">Saves ${saves}</span>
+    <span class="${saves ? 'is-good' : ''}">Rescues ${saves}</span>
     <span class="${hurt ? 'is-bad' : ''}">Hurt ${hurt}</span>
     ${am.extraHeat ? `<span class="is-bad">Heat +${am.extraHeat}</span>` : ''}
-    ${am.battle ? `<span class="is-bad">Guards ${enemiesLeft(am.battle)} up</span>` : ''}
+    ${am.battle ? `<span class="is-bad">Guards left ${enemiesLeft(am.battle)}</span>` : ''}
     ${kit ? `<span>${ui.esc(kit.name)} ${'●'.repeat(Math.max(0, am.overwatch.left))}${'○'.repeat(Math.max(0, kit.uses - am.overwatch.left))}</span>` : ''}`;
 }
 

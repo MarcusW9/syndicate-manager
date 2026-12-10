@@ -2,6 +2,7 @@
 // three weeks; none of it touches the player's money, heat, halls or rolls. Run with: npm test
 
 import { test } from 'node:test';
+import { MOBILITY } from '../src/data/mobility.js';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
@@ -140,7 +141,8 @@ test('natural play: one house a division selling, one new sale a Sunday, a year\
       const began = r.word.filter((x) => x.kind === 'overreach_selling' && x.day === s.day);
       for (const x of began) { // a settle can move two selling houses into one division; a sale only opens where none is running
         const d = was.get(x.refs[0]);
-        assert.equal(selling.filter((y) => was.get(y.tongId) === d).length, 1, `seed ${seed} week ${w}: a sale opened beside another in its division`);
+        const still = r.tongs.find((t) => t.id === x.refs[0])?.status === 'active'; // a house can start selling and fold the same Sunday (seen 2026-12-09): then no sale runs there
+        assert.equal(selling.filter((y) => was.get(y.tongId) === d).length, still ? 1 : 0, `seed ${seed} week ${w}: a sale opened beside another in its division`);
       }
       assert.ok(began.length <= REACH.paced.startsASunday, `seed ${seed} week ${w}: ${began.length} sales opened on one Sunday`);
       for (const x of began) { const l = lastStart.get(x.refs[0]); assert.ok(l == null || s.day - l >= REACH.paced.restWeeks * 7, 'a house rests a year between sales'); lastStart.set(x.refs[0], s.day); }
@@ -239,7 +241,9 @@ test('shopping: a rich house with room signs a free name or buys from a house be
 test('with the player doing nothing, cash, heat, halls and every roll match a run with no rivals at all', () => {
   const a = game(11); const b = structuredClone(a); b.rivals = null;
   let x = a; let y = b;
-  for (let i = 0; i < 52 * 7; i++) { x = advanceDay(x); y = advanceDay(y); }
+  // Offers for our runners reach a passive player from the start since 2026-12-09 (tests/mobility.test.js): closed here.
+  const was = MOBILITY.minRung; MOBILITY.minRung = Infinity;
+  try { for (let i = 0; i < 52 * 7; i++) { x = advanceDay(x); y = advanceDay(y); } } finally { MOBILITY.minRung = was; }
   assert.ok(x.rivals.threads.length >= 0);
   assert.equal(x.rngCounter, y.rngCounter);
   assert.equal(x.cash, y.cash);

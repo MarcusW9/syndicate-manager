@@ -7,7 +7,7 @@
 import { hashRng, pick } from './rng.js';
 import { fillStatLine } from './statline.js';
 import { ROLE_PROFILES, HANDLES, BADGE_COLORS } from '../data/recruitPools.js';
-import { RIVALS, HABIT, REACH, WATCH, SCOUT_TEXT, WATCH_TEXT, fill } from '../data/rivals.js';
+import { RIVALS, HABIT, REACH, WATCH, SCOUT_TEXT, WATCH_TEXT, PERSUADE, HEAD_DEAL, fill } from '../data/rivals.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
 import { availability } from './crew.js';
@@ -20,15 +20,15 @@ import { pickTraits, recruitToOperative } from './recruits.js';
 import { hallWithRoom, freeBeds } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { crewLead } from './lead.js';
-import { rankForHalls } from './tong.js';
-import { isSelling } from './houses.js';
+import { pyramidOn, ourPlace, formOf, YOU } from './pyramid.js';
+import { isSelling, isFailing } from './houses.js';
 import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark } from './reads.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
 import { scoutCut, fixerPrice } from './seats.js';
 import { bookGrade } from './book.js';
-import { TONG_RANKS } from '../data/tong.js';
 import { NAMES } from '../config/names.js';
 import { moveCash, money } from './money.js';
+import { copyState } from './copy.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const STAT_KEYS = ['combat', 'stealth', 'tech', 'social', 'piloting', 'medical', 'cool', 'endurance'];
@@ -68,8 +68,29 @@ function careerOf(card) {
   return careerAt(card, 'elite');
 }
 
-/** The closest stats the role's three can reach for this career: the fitting ones, and the best. */
+/**
+ * fitOf's answers, kept (2026-12-09, the slow-tests pass: the search was a quarter of a week of the city). The search reads only
+ * the role, the rating, and the career's fame, standing and record, so those are the key; the answer is frozen, and its callers
+ * copy what they keep (statsFor). Bounded: cleared when it grows past FIT_KEEP.
+ */
+const FIT_KEEP = 20000;
+const fitKept = new Map();
 function fitOf(card, career) {
+  const rec = career.record ?? {};
+  const key = `${card.role}|${cardRating(card)}|${career.fame}|${career.standing}|${rec.jobs}|${rec.clean}|${rec.wins}|${rec.milestones?.length ?? 0}|${rec.highlights?.length ?? 0}`;
+  let kept = fitKept.get(key);
+  if (!kept) {
+    if (fitKept.size >= FIT_KEEP) fitKept.clear();
+    kept = searchFit(card, career);
+    for (const st of kept.fits) Object.freeze(st);
+    Object.freeze(kept.best.stats); Object.freeze(kept.best); Object.freeze(kept.fits); Object.freeze(kept);
+    fitKept.set(key, kept);
+  }
+  return kept;
+}
+
+/** The search itself: every main, high and low the role's three can take, rated as a runner of this career. */
+function searchFit(card, career) {
   const tier = tierForRating(cardRating(card));
   const profile = ROLE_PROFILES[card.role];
   const [sec1, sec2] = profile.secondary;
@@ -167,7 +188,7 @@ export function scoutTrip(prev, ref, opId) {
   const card = findCard(prev, ref);
   const op = prev.crew.find((o) => o.id === opId);
   if (!card || !op || scoutLevel(prev, card) >= RIVALS.scoutMax) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   applyScout(state, findCard(state, ref), state.crew.find((o) => o.id === opId));
   return state;
 }
@@ -191,7 +212,7 @@ export function sendScout(prev, ref, opId) {
   const op = prev.crew.find((o) => o.id === opId);
   if (!card || !op || op.freelance || !availability(prev, op).ok || scoutLevel(prev, card) >= RIVALS.scoutMax) return prev;
   if ((prev.sideOut ?? []).some((s) => s.scout === card.id)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const returnDay = state.day + SCOUT_DAYS;
   state.crew.find((o) => o.id === opId).condition.awayUntil = returnDay;
   state.sideOut = [...(state.sideOut ?? []), { taskId: 'scout', scout: card.id, scoutName: card.name, crewIds: [opId], returnDay }];
@@ -230,7 +251,7 @@ export function sendWatch(prev, tongId, opId) {
   const op = prev.crew.find((o) => o.id === opId);
   if (!tong || !op || op.freelance || !availability(prev, op).ok || houseLevel(prev, tong.id) >= WATCH.houseMax) return prev;
   if ((prev.sideOut ?? []).some((s) => s.house === tong.id)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const returnDay = state.day + WATCH_DAYS;
   state.crew.find((o) => o.id === opId).condition.awayUntil = returnDay;
   state.sideOut = [...(state.sideOut ?? []), { taskId: 'house', house: tong.id, houseName: tong.name, crewIds: [opId], returnDay }];
@@ -275,12 +296,37 @@ export function readFor(state, card) {
 const bills = (state) => state.crew.reduce((n, o) => n + (o.freelance ? 0 : o.wage), 0) + (state.rent ?? 0);
 
 /**
- * How persuasive the tong is to this name, 0-100 (hidden: the screen shows words and the price):
- * its tier, Legends and Elites on the crew, a leader, a free bed (in their district best) and cash
- * to cover it, less what a good name asks of us. The premium is what they want over the market wage.
+ * Momentum (2026-12-09): a tong going up. Our place on our table (the top two go up at the settle) and the table's rising
+ * months lately. 0 without the pyramid.
+ */
+export function momentumOf(state) {
+  if (!pyramidOn(state)) return 0;
+  const M = PERSUADE.momentum;
+  const place = M.place[ourPlace(state).place - 1] ?? 0;
+  const ups = formOf(state, YOU).slice(-M.formMonths).filter((f) => f === 'up').length;
+  return Math.min(M.cap, place + M.up * ups);
+}
+
+/**
+ * What the halls offer (2026-12-09): each kind of room built in the tong, more when it is in the hall of the name's own
+ * district. Counts what is in the halls, not how many there are. { points, home } (home: their district's hall helped).
+ */
+export function roomsFor(state, home) {
+  const R = PERSUADE.rooms;
+  const kinds = new Map(); // kind -> built in their home district's hall
+  // Rooms are slots since save v117; the extra bunks (the old bunk room) still count as the 'bunks' kind.
+  for (const h of state.halls ?? []) for (const k of [...(h.rooms ?? []).map((r) => r.kind), ...(h.extraBeds ? ['bunks'] : [])]) if (R.kinds.includes(k)) kinds.set(k, kinds.get(k) || h.district === home);
+  const homeKinds = [...kinds.values()].filter(Boolean).length;
+  return { points: Math.min(R.cap, R.any * (kinds.size - homeKinds) + R.home * homeKinds), home: homeKinds > 0 };
+}
+
+/**
+ * How persuasive the tong is to this name, 0-100 (hidden: the screen shows words and the price): our division and
+ * momentum, what our halls have in them, Legends and Elites on the crew, a leader, a free bed (in their district best)
+ * and cash to cover it, less what a good name asks of us. The premium is what they want over the market wage.
+ * (2026-12-09: the rank's part, 7.5 a hall rung, went; momentum and rooms took its place.)
  */
 export function persuasion(state, card) {
-  const rank = TONG_RANKS.findIndex((k) => k.id === rankForHalls((state.halls ?? []).length).id);
   const crew = state.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead');
   const stars = crew.filter((o) => o.fame === 'legend' || o.fame === 'elite').length;
   const lead = crewLead(crew) ? 10 : 0;
@@ -292,18 +338,31 @@ export function persuasion(state, card) {
   const cash = clamp(Math.round(20 * (state.cash - needed) / Math.max(1, 4 * bills(state) + 1)) , 0, 20);
   // The city pyramid (step 3): a step a division we stand in, less one for each division their house stands above ours.
   const division = persuadeStep(state, tong?.division ?? null);
-  const parts = { tier: 7.5 * rank, stars: Math.min(3, stars) * 8, lead, bed, cash: spare >= 0 ? 20 : cash, ...(division ? { division } : {}) };
+  const rooms = roomsFor(state, card.home);
+  const momentum = momentumOf(state);
+  const parts = { stars: Math.min(3, stars) * 8, lead, bed, cash: spare >= 0 ? 20 : cash, ...(division ? { division } : {}), ...(momentum ? { momentum } : {}), ...(rooms.points ? { rooms: rooms.points } : {}) };
   const score = clamp(Math.round(Object.values(parts).reduce((n, v) => n + v, 0) - 0.3 * cardRating(card)), 0, 100);
   let premium = Math.round(RIVALS.premiumMax * (1 - score / 100) * 100) / 100;
   if (tong?.habit === 'oldhouse') premium = Math.min(RIVALS.premiumMax, Math.round((premium + HABIT.oldHousePremium) * 100) / 100); // E1: an old house's names ask more to be convinced
+  if (tong && tong.headId === card.id) premium = Math.round((premium + HEAD_DEAL.premium) * 100) / 100; // a failing house's head asks more, past the usual cap (2026-12-09)
   if (isUnsettled(state, card)) premium = Math.max(0, Math.round((premium - WATCH.unsettledPremium) * 100) / 100); // E3: an unsettled name, which we know only after watching their house to level 2, asks less (after the old house's extra, then the cap)
-  return { score, premium, parts };
+  return { score, premium, parts, homeRoom: rooms.home };
 }
+
+/** The parts of persuasion worth naming on the signing read, biggest first: keys of PERSUADE_TEXT.parts. */
+export function persuasionHelps(p) {
+  return Object.entries(p.parts).filter(([, v]) => v >= PERSUADE.helps).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .map(([k]) => (k === 'rooms' && p.homeRoom ? 'homeRoom' : k));
+}
+
+/** A head we may approach: their house is selling or broken (owner, 2026-12-09). Any other head: never. */
+export const headInReach = (state, card) => { const t = tongOf(state.rivals, card.tongId); return !!t && t.headId === card.id && isFailing(state.rivals, t); };
 
 function buyoutFeeFor(state, card, d) {
   const tong = tongOf(state.rivals, card.tongId);
-  if (!tong || card.id === tong.headId) return 0;
-  return fixerPrice(state, buyoutAmount(tong, d.wage, isSelling(state.rivals, tong), isUnsettled(state, card))); // the back room's Fixer haggles (ours only)
+  if (!tong || (card.id === tong.headId && !headInReach(state, card))) return 0;
+  const head = card.id === tong.headId ? HEAD_DEAL.buyout : 1; // a failing house's head: the buyout times HEAD_DEAL.buyout
+  return fixerPrice(state, round50(head * buyoutAmount(tong, d.wage, isSelling(state.rivals, tong), isUnsettled(state, card)))); // the back room's Fixer haggles (ours only)
 }
 
 /** The buyout between us and a tong for a runner on this wage, either way round (part D3): the tong's wealth and regard set it. */
@@ -318,7 +377,7 @@ export function buyoutAmount(tong, wage, selling = false, unsettled = false) {
 /** The buyout owed to the tong a name is in; 0 for a free name; null for a head (never approachable). */
 export function buyoutFor(state, card) {
   const tong = tongOf(state.rivals, card.tongId);
-  if (tong && card.id === tong.headId) return null;
+  if (tong && card.id === tong.headId && !headInReach(state, card)) return null;
   return tong ? buyoutFeeFor(state, card, dossierOf(state, card)) : 0;
 }
 
@@ -377,7 +436,7 @@ export function operativeToCard(state, op) {
 export function signCard(prev, ref) {
   const a = approachFor(prev, ref);
   if (!a.ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const card = findCard(state, ref);
   const tong = tongOf(state.rivals, card.tongId);
   moveCash(state, -a.total, `Signed ${card.handle ?? 'a name'} from another tong`);
@@ -390,6 +449,10 @@ export function signCard(prev, ref) {
   if (tong) {
     tong.wealth += a.buyout;
     tong.regard = clamp((tong.regard ?? 0) + RIVALS.regard.poach, RIVALS.regard.min, RIVALS.regard.max);
+    if (tong.headId === card.id) { // a failing house's head: the best name left takes over at once, and the street talks
+      tong.headId = r.cards.filter((c) => c.tongId === tong.id).sort((x, y) => cardRating(y) - cardRating(x) || (x.id < y.id ? -1 : 1))[0]?.id ?? null;
+      r.word.push({ day: state.day, kind: 'head_signed', refs: [tong.id] });
+    }
   }
   state.inbox.unshift({
     id: `signed-${card.id}-${state.day}`, type: 'crew', day: state.day,

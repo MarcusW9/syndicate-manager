@@ -1,6 +1,7 @@
 // C5, the Anchor's Book (DESIGN.md 2026-11-09 "C5: the Anchor's Book"). Run with: npm test
 
 import { test } from 'node:test';
+import { isFailing } from '../src/core/houses.js';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
@@ -160,7 +161,7 @@ test('Joss writes once when one of ours is on the move, and a poach note appears
 // 2026-11-21: Joss's slate-day note names people we could get (DESIGN.md "the tongs' world, playable first").
 const streetGame = (seed) => { const s = game(seed); s.halls.push({ ...s.halls[0], district: 'docks' }); return s; };
 
-test('slate leads: from Street rank only; never ours, a head or a quiet name; at most three; reads no roll', () => {
+test('slate leads: from the start (2026-12-09), behind a rung the playtest can raise; never ours, a standing house\'s head or a quiet name; at most three; reads no roll', () => {
   let named = 0;
   for (const seed of [3, 11, 21, 33, 47]) {
     const s = weeks(streetGame(seed), 12);
@@ -170,7 +171,7 @@ test('slate leads: from Street rank only; never ours, a head or a quiet name; at
     assert.equal(s.rngCounter, before, 'no roll');
     assert.ok(leads.length <= BOOK.leadsMax);
     assert.ok(leads.filter((l) => l.why === 'free' || l.why === 'sale').length <= BOOK.leadsLooseMax);
-    const heads = new Set(s.rivals.tongs.filter((t) => t.status === 'active').map((t) => t.headId));
+    const heads = new Set(s.rivals.tongs.filter((t) => t.status === 'active' && !isFailing(s.rivals, t)).map((t) => t.headId)); // a failing house's head may be named (2026-12-09)
     const ours = new Set(s.crew.map((o) => o.name));
     for (const l of leads) {
       const card = s.rivals.cards.find((c) => c.name === l.name);
@@ -182,7 +183,10 @@ test('slate leads: from Street rank only; never ours, a head or a quiet name; at
     }
     named += leads.length;
     const small = weeks(game(seed), 12);
-    assert.deepEqual(slateLeads(small, small.rivals.book.entries, small.rivals.book.watch), [], 'a one-hall tong hears no leads');
+    const was = BOOK.leadsMinRung;
+    BOOK.leadsMinRung = 1; // the tuning gate: a tong below it hears no leads
+    try { assert.deepEqual(slateLeads(small, small.rivals.book.entries, small.rivals.book.watch), [], 'under the gate, a tong hears no leads'); } finally { BOOK.leadsMinRung = was; }
+    named += slateLeads(small, small.rivals.book.entries, small.rivals.book.watch).length; // a one-hall tong in the Back Rooms hears them too
   }
   assert.ok(named > 0, 'some seeds name somebody');
 });

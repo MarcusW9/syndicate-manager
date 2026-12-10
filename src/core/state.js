@@ -3,7 +3,6 @@
 import { emptyBackroom } from './seats.js';
 import { homeHall, syncHalls } from './halls.js';
 import { weekStartOf } from './week.js';
-import { STARTING_RANK } from '../data/tong.js';
 import { STARTING_CREW, STARTING_TRUST } from '../data/operatives.js';
 import { NAMES } from '../config/names.js';
 import { addOffer } from './jobs.js';
@@ -21,8 +20,10 @@ import { newPyramid } from './pyramid.js';
 import { PYRAMID } from '../data/pyramid.js';
 import { cleanTongName, tongNameProblem } from './tongname.js';
 import { startCashDay } from './money.js';
+import { copyState } from './copy.js';
+import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 113;
+export const SAVE_VERSION = 120;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -68,8 +69,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     reputation: 0,
     siltProgress: null,
     jobGates: false,
-    rank: STARTING_RANK,
-    weekStart: null, // where the week started (core/week.js), set below // the tong's rank (data/tong.js; replaced tier in v34)
+    weekStart: null, // where the week started (core/week.js), set below
     rent: 4000,
     difficulty,
     tongName: NAMES.defaultTong, // our tong's name (core/tongname.js, save v64)
@@ -125,6 +125,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     // The welcome comes from Joss, the crew's AI partner (WORLD.md).
     state.inbox[0].body = startCrew === 'pick' ? pickWelcome() : `Five on the crew, you, me, and one damp room above a noodle shop. Rent's due Sunday. Nobody in ${NAMES.city} knows our names yet, and the board only has small work. So we take it, learn, and get noticed. I'll keep the numbers honest and wake you if anything's on fire. — ${NAMES.partner}`;
     for (const id of FRESH_OPENING_BOARD) addOffer(state, id);
+    if (startCrew === 'fresh') foundersOath(state); // after the welcome (it writes inbox[0]); the pick calls it in chooseFounders
   } else {
     // The oldest hand vouches for the crew (Teo, in the classic start).
     const elder = [...state.crew].sort((a, b) => b.age - a.age)[0];
@@ -155,9 +156,10 @@ export function chooseFounders(prev, ids, tongName) {
   const candidates = prev.founding?.candidates ?? [];
   const picked = [...new Set(ids)].map((id) => candidates.find((c) => c.id === id)).filter(Boolean);
   if (picked.length !== FOUNDERS_TO_PICK || ids.length !== FOUNDERS_TO_PICK) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   state.crew = picked.map((r) => recruitToOperative(structuredClone(r), { condition: freshCondition(), history: ['Day 1: one of the founding crew'] }));
   state.founding = null;
+  foundersOath(state); // founders may be sworn from day one, for a week's wage (core/oath.js)
   if (tongName !== undefined && !tongNameProblem(state, tongName)) state.tongName = cleanTongName(tongName);
   const names = state.crew.map((o) => o.handle);
   const welcome = state.inbox.find((m) => m.id === 'welcome');

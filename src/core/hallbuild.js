@@ -3,12 +3,14 @@
 // that can take a piece are worked out from the map, never stored. A raid is fought on the map with
 // the pieces on it, so they're cover like any other (core/fightspots.js). Pure logic.
 
-import { HALL_BUILD, PIECES, ROOM_EFFECT } from '../data/hallBuild.js';
+import { HALL_BUILD, PIECES, ROOMS, DORM_TIERS } from '../data/hallBuild.js';
 import { HALLS, HALL, pickSite } from '../data/sites.js';
 import { siteRects } from './fightspots.js';
-import { hallIn, residents, bedsOf, syncHalls } from './halls.js';
+import { hallIn, syncHalls } from './halls.js';
+import { buildingParts, floorRange, floorsOf, slotCount, roomAt, roomOf, layBeds, putRoom } from './hallrooms.js';
 import { hallShut } from './raids.js';
 import { moveCash, money } from './money.js';
+import { copyState } from './copy.js';
 
 const C = HALL_BUILD.cell;
 const aName = (p) => `${/^[aeiou]/i.test(p.name) ? 'an' : 'a'} ${p.name.toLowerCase()}`;
@@ -90,8 +92,9 @@ export function pieceCells(pieceId, x, y, rot = 0) {
 /** How many cells a hall can build on: its floor, by level. */
 export const floorOf = (hall) => {
   const site = hallMap(hall?.district);
-  // A compound has no allowance (2026-11-07): the floor of every part it holds is all ours.
-  if (site.parts) return buildableCells(site, hall?.level ?? 1).size - bedsOnFloor(hall, site).length;
+  // A compound has no allowance (2026-11-07): the ground of every outside part it holds is all ours. Inside its
+  // buildings the rooms are slots on floors (save v117, core/hallrooms.js), not squares.
+  if (site.parts) return [...buildableCells(site, hall?.level ?? 1)].filter((k) => !partAt(site, ...k.split(',').map(Number))?.inside).length;
   return HALL_BUILD.floorBase + HALL_BUILD.floorPerLevel * ((hall?.level ?? 1) - 1);
 };
 /** How many cells are built on. */
@@ -100,39 +103,11 @@ export const floorUsed = (hall) => (hall?.build ?? []).reduce((n, b) => n + piec
 export const builtCells = (hall) => new Set((hall?.build ?? []).flatMap((b) => pieceCells(b.piece, b.x, b.y, b.rot)));
 /** The piece on a cell, or null. */
 export const pieceAt = (hall, x, y) => (hall?.build ?? []).find((b) => pieceCells(b.piece, b.x, b.y, b.rot).includes(`${x},${y}`)) ?? null;
-/**
- * The hall's beds as blocks on its floor (owner, 2026-11-07: "blocks already there which represent
- * the beds"): one cell a bed, as many as the hall's own beds (a bunk room's are inside it), laid from
- * the map's `bedCorner` row by row, skipping what's built. Worked out, never stored: Expand adds two
- * more on the next free cells. [{ id, piece: 'bed', x, y, rot }]
- */
-export function bedsOnFloor(hall, site = hallMap(hall?.district)) {
-  const built = builtCells(hall);
-  const level = hall?.level ?? 1;
-  const free = buildableCells(site, level);
-  const byCorner = ([cx, cy]) => (a, b) => Math.abs(a[1] - cy) - Math.abs(b[1] - cy) || Math.abs(a[0] - cx) - Math.abs(b[0] - cx);
-  const open = (cells, corner) => cells.filter((k) => free.has(k) && !built.has(k)).map((k) => k.split(',').map(Number)).sort(byCorner(corner));
-  let cells;
-  if (site.parts) {
-    // A compound puts each inside part's own share of the beds in it (`beds`), from its corner; any
-    // beds past those shares (an old save expanded further) go where there's room.
-    const inside = heldParts(site, level).filter((p) => p.inside && p.bedCorner);
-    const shares = inside.map((p) => open(partCells(p), p.bedCorner));
-    cells = [...shares.flatMap((c, i) => c.slice(0, inside[i].beds ?? 0)), ...shares.flatMap((c, i) => c.slice(inside[i].beds ?? 0))];
-  } else cells = open([...free], site.bedCorner ?? [0, 0]);
-  return cells
-    .slice(0, hall?.beds ?? 0)
-    .map(([x, y], i) => ({ id: `bed-${i + 1}`, piece: 'bed', x, y, rot: 0 }));
-}
-/** The cells beds stand on, as a Set of "x,y". */
-export const bedCells = (hall) => new Set(bedsOnFloor(hall).map((b) => `${b.x},${b.y}`));
-/** The bed on a cell, or null. */
-export const bedAt = (hall, x, y) => bedsOnFloor(hall).find((b) => b.x === x && b.y === y) ?? null;
-/** Everything on a hall's floor: its beds and what's built. The map a raid there is fought on. */
+/** What's built outside, with the parts held: the map a raid there is fought on (rooms are inside, never fought in). */
 export const floorPieces = (hall, way = null) => [
   ...heldParts(hallMap(hall?.district), hall?.level ?? 1).filter((p) => p.shapes).map((p) => ({ piece: 'part', id: p.id })),
   ...(way ? [{ piece: 'way', id: way }] : []),
-  ...bedsOnFloor(hall), ...(hall?.build ?? []),
+  ...(hall?.build ?? []),
 ];
 
 /**
@@ -144,9 +119,6 @@ export function postSlots(hall, site = hallMap(hall?.district)) {
   const built = new Map((hall?.build ?? []).filter((b) => b.slot).map((b) => [b.slot, b]));
   return (site.stands ?? []).filter((p) => held.has(p.part)).map((p) => ({ ...p, built: built.get(p.id) ?? null }));
 }
-/** The posts built on a hall, as { id, piece, slot, px, py }. */
-export const postsBuilt = (hall) => (hall?.build ?? []).filter((b) => b.slot);
-
 /** What removing a piece gives back. */
 export const refundOf = (pieceId) => Math.round((PIECES[pieceId]?.cost ?? 0) * HALL_BUILD.refund);
 
@@ -158,24 +130,18 @@ export function canPlace(state, district, pieceId, x, y, rot = 0) {
   const hall = hallIn(state, district);
   const p = PIECES[pieceId];
   if (!hall || !p) return { ok: false, reason: 'No such hall or piece' };
+  if (p.kind === 'room') return { ok: false, reason: 'Rooms go in a building: open it and pick a slot' };
   if (hallShut(state, district)) return { ok: false, reason: 'The hall is shut after a raid' };
   if (p.needs && hall.level < p.needs) return { ok: false, reason: `Needs a level ${p.needs} hall` };
   if (p.one && (hall.build ?? []).some((b) => b.piece === pieceId)) return { ok: false, reason: `This hall already has ${aName(p)}` };
-  if (p.tongOne && (state.halls ?? []).some((h) => (h.build ?? []).some((b) => b.piece === pieceId))) return { ok: false, reason: `The tong already has ${aName(p)}` };
   const cells = pieceCells(pieceId, x, y, rot);
   const free = buildableCells(hallMap(district), hall.level);
   const built = builtCells(hall);
   if (cells.some((c) => !free.has(c))) return { ok: false, reason: "Can't build there" };
   if (cells.some((c) => built.has(c))) return { ok: false, reason: 'Something is already there' };
-  const beds = bedCells(hall);
-  if (cells.some((c) => beds.has(c))) return { ok: false, reason: 'A bed is there: beds come with the hall' };
-  // A compound (2026-11-07): rooms go inside, defences outside, where a raid is fought.
+  // A compound (2026-11-07): defences outside, where a raid is fought.
   const site = hallMap(district);
-  if (site.parts) {
-    const where = cells.map((c) => partAt(site, ...c.split(',').map(Number)));
-    if (p.kind === 'room' && where.some((x) => !x?.inside)) return { ok: false, reason: 'Rooms go inside' };
-    if (p.kind === 'defence' && where.some((x) => x?.inside)) return { ok: false, reason: 'Defences go outside, where a raid is fought' };
-  }
+  if (site.parts && cells.some((c) => partAt(site, ...c.split(',').map(Number))?.inside)) return { ok: false, reason: 'Defences go outside, where a raid is fought' };
   if (floorUsed(hall) + cells.length > floorOf(hall)) return { ok: false, reason: `No floor left (${floorUsed(hall)}/${floorOf(hall)}): expand the hall for more` };
   if (state.cash < p.cost) return { ok: false, reason: `Needs ${money(p.cost)}` };
   return { ok: true, reason: 'ready' };
@@ -200,7 +166,7 @@ export function canPlacePost(state, district, pieceId, slotId) {
 /** Build a post in a slot: pay for it and put it on the hall. Returns the new state, or prev. */
 export function placePost(prev, district, pieceId, slotId) {
   if (!canPlacePost(prev, district, pieceId, slotId).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const hall = hallIn(state, district);
   const slot = postSlots(hall).find((x) => x.id === slotId);
   hall.build = hall.build ?? [];
@@ -214,22 +180,20 @@ export function placePost(prev, district, pieceId, slotId) {
 /** Place a piece: pay for it and put it on the hall. Returns the new state, or prev. */
 export function placePiece(prev, district, pieceId, x, y, rot = 0) {
   if (!canPlace(prev, district, pieceId, x, y, rot).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const hall = hallIn(state, district);
   hall.build = hall.build ?? [];
   const n = hall.build.reduce((m, b) => Math.max(m, Number(String(b.id).split('-').at(-1)) || 0), 0) + 1;
   hall.build.push({ id: `${district}-${n}`, piece: pieceId, x, y, rot: PIECES[pieceId].turns ? (rot ? 1 : 0) : 0, day: state.day });
   moveCash(state, -PIECES[pieceId].cost, `Built: ${PIECES[pieceId].name ?? pieceId}`);
-  syncHalls(state); // a bunk room's beds count in the roster limit
   return state;
 }
 
-/** Can a placed piece be removed? A bunk room can't while its beds are slept in. { ok, reason }. */
+/** Can a placed piece be removed? { ok, reason }. */
 export function canRemove(state, district, id) {
   const hall = hallIn(state, district);
   const b = hall?.build?.find((x) => x.id === id);
   if (!b) return { ok: false, reason: 'Nothing there' };
-  if (b.piece === 'bunks' && residents(state, district).length > bedsOf(hall) - ROOM_EFFECT.bunkBeds) return { ok: false, reason: 'Its beds are slept in: move someone out first' };
   return { ok: true, reason: 'ready' };
 }
 
@@ -238,7 +202,7 @@ export function removePiece(prev, district, id) {
   const hall = hallIn(prev, district);
   const b = hall?.build?.find((x) => x.id === id);
   if (!b || !canRemove(prev, district, id).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const h = hallIn(state, district);
   h.build = h.build.filter((x) => x.id !== id);
   moveCash(state, refundOf(b.piece), `Took down: ${PIECES[b.piece]?.name ?? b.piece}`);
@@ -254,15 +218,128 @@ export function canTurn(state, district, id) {
   const cells = pieceCells(b.piece, b.x, b.y, b.rot ? 0 : 1);
   const free = buildableCells(hallMap(district), hall.level);
   const others = builtCells({ build: hall.build.filter((x) => x.id !== id) });
-  const beds = bedCells(hall);
-  return cells.every((c) => free.has(c) && !others.has(c) && !beds.has(c));
+  return cells.every((c) => free.has(c) && !others.has(c));
 }
 
 /** Turn a placed piece 90°. Returns the new state, or prev. */
 export function turnPiece(prev, district, id) {
   if (!canTurn(prev, district, id)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const b = hallIn(state, district).build.find((x) => x.id === id);
   b.rot = b.rot ? 0 : 1;
+  return state;
+}
+
+// --- rooms as slots on floors (save v117; core/hallrooms.js, data/hallBuild.js ROOMS) ---
+
+/** Can this room go in this slot of a building? { ok, reason }. One of each kind a hall (the cyber doc one a tong). */
+export function canBuildRoom(state, district, kind, part, slot) {
+  const hall = hallIn(state, district);
+  const p = PIECES[kind];
+  if (!hall || p?.kind !== 'room') return { ok: false, reason: 'No such hall or room' };
+  if (hallShut(state, district)) return { ok: false, reason: 'The hall is shut after a raid' };
+  if (!buildingParts(hall).some((b) => b.id === part)) return { ok: false, reason: 'Not one of our buildings' };
+  if (!(slot >= 0 && slot < slotCount(hall, part))) return { ok: false, reason: 'No such room' };
+  if (roomAt(hall, part, slot)) return { ok: false, reason: 'Something is already there' };
+  if (p.needs && hall.level < p.needs) return { ok: false, reason: `Needs a level ${p.needs} hall` };
+  if (p.one && roomOf(hall, kind)) return { ok: false, reason: `This hall already has ${aName(p)}` };
+  if (p.tongOne && (state.halls ?? []).some((h) => roomOf(h, kind))) return { ok: false, reason: `The tong already has ${aName(p)}` };
+  if (state.cash < p.cost) return { ok: false, reason: `Needs ${money(p.cost)}` };
+  return { ok: true, reason: 'ready' };
+}
+
+/** Build a room in a slot: pay for it. Returns the new state, or prev. */
+export function buildRoom(prev, district, kind, part, slot) {
+  if (!canBuildRoom(prev, district, kind, part, slot).ok) return prev;
+  const state = copyState(prev);
+  putRoom(hallIn(state, district), kind, part, slot, { day: state.day });
+  moveCash(state, -PIECES[kind].cost, `Built: ${PIECES[kind].name}`);
+  return state;
+}
+
+/** Can a room be taken out? A dorm can't: it is where they sleep. { ok, reason }. */
+export function canRemoveRoom(state, district, id) {
+  const r = hallIn(state, district)?.rooms?.find((x) => x.id === id);
+  if (!r) return { ok: false, reason: 'Nothing there' };
+  if (r.kind === 'dorm') return { ok: false, reason: 'A dorm stays: it is where our people sleep' };
+  return { ok: true, reason: 'ready' };
+}
+
+/** Take a room out: half its cost back, the slot empty. Returns the new state, or prev. */
+export function removeRoom(prev, district, id) {
+  if (!canRemoveRoom(prev, district, id).ok) return prev;
+  const state = copyState(prev);
+  const h = hallIn(state, district);
+  const r = h.rooms.find((x) => x.id === id);
+  h.rooms = h.rooms.filter((x) => x.id !== id);
+  moveCash(state, refundOf(r.kind), `Took out: ${PIECES[r.kind]?.name ?? r.kind}`);
+  return state;
+}
+
+/** Can a building take another floor? { ok, reason }. */
+export function canAddFloor(state, district, part) {
+  const hall = hallIn(state, district);
+  if (!hall || !buildingParts(hall).some((b) => b.id === part)) return { ok: false, reason: 'Not one of our buildings' };
+  if (hallShut(state, district)) return { ok: false, reason: 'The hall is shut after a raid' };
+  if (floorsOf(hall, part) >= floorRange(part)[1]) return { ok: false, reason: 'As high as it goes' };
+  if (state.cash < ROOMS.floorCost) return { ok: false, reason: `Needs ${money(ROOMS.floorCost)}` };
+  return { ok: true, reason: 'ready' };
+}
+
+/** Add a floor to a building: two more slots. Returns the new state, or prev. */
+export function addFloor(prev, district, part) {
+  if (!canAddFloor(prev, district, part).ok) return prev;
+  const state = copyState(prev);
+  const h = hallIn(state, district);
+  h.floors = { ...(h.floors ?? {}), [part]: floorsOf(h, part) + 1 };
+  moveCash(state, -ROOMS.floorCost, 'Built: another floor');
+  return state;
+}
+
+/** Can the hall buy its extra bunks (two more beds, once a hall, from level 2)? { ok, reason }. */
+export function canAddBeds(state, district) {
+  const hall = hallIn(state, district);
+  if (!hall) return { ok: false, reason: 'No such hall' };
+  if (hall.extraBeds) return { ok: false, reason: 'This hall has its extra bunks' };
+  if (hallShut(state, district)) return { ok: false, reason: 'The hall is shut after a raid' };
+  if (hall.level < ROOMS.extraNeeds) return { ok: false, reason: `Needs a level ${ROOMS.extraNeeds} hall` };
+  if (layBeds(structuredClone(hall), ROOMS.extraBeds) > 0) return { ok: false, reason: 'No room for them: add a floor first' };
+  if (state.cash < ROOMS.extraCost) return { ok: false, reason: `Needs ${money(ROOMS.extraCost)}` };
+  return { ok: true, reason: 'ready' };
+}
+
+/** Can this dorm go up a tier (data/hallBuild.js DORM_TIERS)? { ok, reason, next } */
+export function canUpgradeDorm(state, district, roomId) {
+  const hall = hallIn(state, district);
+  if (!hall) return { ok: false, reason: 'No such hall' };
+  const room = (hall.rooms ?? []).find((r) => r.id === roomId);
+  if (!room || room.kind !== 'dorm') return { ok: false, reason: 'Not a dorm' };
+  const next = DORM_TIERS[(room.tier ?? 0) + 1];
+  if (!next) return { ok: false, reason: `${DORM_TIERS[room.tier ?? 0].name}: as good as it gets` };
+  if (hallShut(state, district)) return { ok: false, reason: 'The hall is shut after a raid', next };
+  if (state.cash < next.cost) return { ok: false, reason: `Needs ${money(next.cost)}`, next };
+  return { ok: true, reason: 'ready', next };
+}
+
+/** Put a dorm up a tier. Returns the new state, or prev. */
+export function upgradeDorm(prev, district, roomId) {
+  const c = canUpgradeDorm(prev, district, roomId);
+  if (!c.ok) return prev;
+  const state = copyState(prev);
+  const room = hallIn(state, district).rooms.find((r) => r.id === roomId);
+  room.tier = (room.tier ?? 0) + 1;
+  moveCash(state, -c.next.cost, `Built: ${c.next.name.toLowerCase()} in a dorm`);
+  return state;
+}
+
+/** Buy the extra bunks: two more beds, into a small dorm or a new one. Returns the new state, or prev. */
+export function addBeds(prev, district) {
+  if (!canAddBeds(prev, district).ok) return prev;
+  const state = copyState(prev);
+  const h = hallIn(state, district);
+  layBeds(h, ROOMS.extraBeds);
+  h.extraBeds = true;
+  moveCash(state, -ROOMS.extraCost, 'Built: two more bunks');
+  syncHalls(state); // the beds count in the roster limit
   return state;
 }

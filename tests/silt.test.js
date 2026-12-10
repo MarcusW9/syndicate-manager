@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
 import { homeHall, openHall, syncHalls } from '../src/core/halls.js';
-import { districtOpen, jobUnlocked, postJobs, tickJobs } from '../src/core/jobs.js';
+import { districtOpen, jobUnlocked, postJobs, tickJobs, SILT_HALLS } from '../src/core/jobs.js';
 import { exitRun, startMission } from '../src/core/mission.js';
 import { autoRun, sendOff } from '../src/core/autorun.js';
 import { definingTemplates } from '../src/core/legend.js';
@@ -25,7 +25,7 @@ function nearPromotion() {
 
 test('the third hall opens the Silt and the jobs follow each completed lead in order', () => {
   let state = nearPromotion();
-  assert.equal(state.rank, 'street');
+  assert.equal(state.halls.length, 2, 'one hall short of the Silt');
   assert.equal(districtOpen(state, 'silt'), false);
   state.jobGates = false;
   for (const id of [FILTERS, SURVEY, DEEDS]) assert.equal(jobUnlocked(state, id), false);
@@ -35,7 +35,7 @@ test('the third hall opens the Silt and the jobs follow each completed lead in o
   assert.ok(definingTemplates({ ...state, jobGates: true, reputation: 0 }).every((tpl) => ![FILTERS, SURVEY, DEEDS].includes(tpl.id)));
 
   state = openHall(state, 'heights');
-  assert.equal(state.rank, 'district');
+  assert.equal(state.halls.length, SILT_HALLS, 'the third hall opens the Silt');
   assert.equal(districtOpen(state, 'silt'), true);
   assert.equal(districtOpen(state, 'amberReach'), false);
   assert.equal(districtOpen(state, 'ironPeak'), false);

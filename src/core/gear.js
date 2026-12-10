@@ -19,6 +19,7 @@ import { SPECIALISATIONS } from '../data/specialisations.js';
 import { giveLook } from './looks.js';
 import { ROOM_EFFECT } from '../data/hallBuild.js';
 import { moveCash } from './money.js';
+import { copyState } from './copy.js';
 
 export { GEAR, SLOTS, TIERS, PERKS, APEX_GEAR };
 
@@ -287,7 +288,7 @@ export function apexSwapOut(op, item, replacing = null) {
 
 /** Buy an item into the stash. Returns the new state, or prev if it can't be bought. */
 /** Does the tong have a cyber doc (a hall room, core/hallbuild.js)? */
-export const hasCyberDoc = (state) => (state?.halls ?? []).some((h) => (h.build ?? []).some((b) => b.piece === 'cyberdoc'));
+export const hasCyberDoc = (state) => (state?.halls ?? []).some((h) => (h.rooms ?? []).some((r) => r.kind === 'cyberdoc'));
 /** What buying costs the tong: the price, and implants a quarter less with a cyber doc. */
 export const buyPrice = (state, type, tier = BASE_TIER, item = null) => {
   const p = priceOf(type, tier, item);
@@ -296,7 +297,7 @@ export const buyPrice = (state, type, tier = BASE_TIER, item = null) => {
 
 export function buyGear(prev, type, tier = BASE_TIER) {
   if (!GEAR[type] || !TIERS[tier]?.sold || prev.cash < buyPrice(prev, type, tier)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   moveCash(state, -buyPrice(prev, type, tier), `Bought: ${GEAR[type].name ?? type}`);
   (state.stash ??= []).push(newItem(state, type, tier));
   return state;
@@ -306,7 +307,7 @@ export function buyGear(prev, type, tier = BASE_TIER) {
 export function buyOffer(prev, oid) {
   const offer = prev.armoury?.offers?.find((o) => o.oid === oid);
   if (!offer || prev.cash < buyPrice(prev, offer.type, offer.tier, offer)) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   moveCash(state, -buyPrice(prev, offer.type, offer.tier, offer), `Bought: ${offer.name ?? GEAR[offer.type]?.name ?? offer.type}`);
   state.armoury.offers = state.armoury.offers.filter((o) => o.oid !== oid);
   state.gearSeq = (state.gearSeq ?? 0) + 1;
@@ -318,7 +319,7 @@ export function buyOffer(prev, oid) {
 export function sellGear(prev, uid) {
   const item = (prev.stash ?? []).find((i) => i.uid === uid);
   if (!item) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   state.stash = state.stash.filter((i) => i.uid !== uid);
   moveCash(state, sellPrice(item), `Sold: ${item.name ?? GEAR[item.type]?.name ?? item.type}`);
   return state;
@@ -328,7 +329,7 @@ export function sellGear(prev, uid) {
 export function sellMany(prev, uids) {
   const sold = (prev.stash ?? []).filter((i) => uids.includes(i.uid));
   if (!sold.length) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   state.stash = state.stash.filter((i) => !uids.includes(i.uid));
   moveCash(state, sold.reduce((n, i) => n + sellPrice(i), 0), `Sold ${sold.length} from the stash`);
   return state;
@@ -366,7 +367,7 @@ function takeOff(op, uid) {
 export function markSeen(prev, uids = null) {
   const hit = (prev.stash ?? []).filter((i) => i.unseen && (!uids || uids.includes(i.uid)));
   if (!hit.length) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   for (const i of state.stash) if (i.unseen && (!uids || uids.includes(i.uid))) delete i.unseen;
   return state;
 }
@@ -375,7 +376,7 @@ export function markSeen(prev, uids = null) {
 export const unseenGear = (state) => (state.stash ?? []).filter((i) => i.unseen).reverse();
 
 export function equip(prev, uid, opId, target = null) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const op = state.crew.find((o) => o.id === opId);
   const found = locate(state, uid);
   if (!op || !found || !canChangeGear(state, op).ok) return prev;
@@ -418,7 +419,7 @@ export function equip(prev, uid, opId, target = null) {
 export function unequip(prev, opId, uid) {
   const op0 = prev.crew.find((o) => o.id === opId);
   if (!op0 || !carried(op0).some((i) => i.uid === uid) || !canChangeGear(prev, op0).ok) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const op = state.crew.find((o) => o.id === opId);
   const item = carried(op).find((i) => i.uid === uid);
   if (!op.gear.implants || !op.gear.bag) op.gear = { ...emptyLoadout(), ...op.gear };

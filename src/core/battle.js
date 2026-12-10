@@ -69,12 +69,11 @@ export const maxHp = (op) => BATTLE.hp + Math.floor((op.stats.cool ?? 0) / BATTL
  */
 export function weaponOf(op) {
   const guns = carried(op).filter((i) => GEAR[i.type]?.slot === 'weapon');
-  // A sidearm first (the hardest-hitting), then an assault rifle (2026-12-10), then a gun with its own fight damage (a long rifle, 2026-12-02),
-  // then a folding bow (2026-12-07),
-  // then a close weapon (the nunchaku).
+  // A sidearm first (the hardest-hitting), then an assault rifle (2026-12-10), then a gun with its own fight damage (a long rifle,
+  // 2026-12-02), then a Liner (the laser blaster, 2026-12-10), then a folding bow (2026-12-07), then a close weapon (the nunchaku).
   const ranged = (i) => GEAR[i.type]?.damage && !GEAR[i.type].close;
   const item = guns.filter((i) => sidearmStats(i)).sort((a, b) => sidearmStats(b).damage - sidearmStats(a).damage)[0]
-    ?? guns.find((i) => i.type === 'assault') ?? guns.find((i) => ranged(i) && !GEAR[i.type].bow) ?? guns.find(ranged) ?? guns.find((i) => GEAR[i.type]?.damage) ?? null;
+    ?? guns.find((i) => i.type === 'assault') ?? guns.find((i) => ranged(i) && !GEAR[i.type].bow && !GEAR[i.type].liner) ?? guns.find((i) => ranged(i) && GEAR[i.type].liner) ?? guns.find(ranged) ?? guns.find((i) => GEAR[i.type]?.damage) ?? null;
   const s = sidearmStats(item);
   const perk = { damage: perkSum(counted(op), 'damage'), pierce: perkSum(counted(op), 'pierce') }; // gear perks (data/gearPerks.js)
   if (s) return { name: itemTitle(item), damage: s.damage + perk.damage, pierce: s.pierce + perk.pierce };
@@ -82,7 +81,7 @@ export function weaponOf(op) {
   // A weapon item marked `close` (data/gear.js: fist weapons, when they come) is a close weapon like bare hands; none exists yet.
   // A rifle (2026-12-02) carries its own stat and its close-range penalty (core/fight.js strike reads them; engine 1 ignores them).
   const g = GEAR[item?.type];
-  if (dmg) return { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: perk.pierce, ...(g.close ? { close: true } : {}), ...(g.aim ? { aim: g.aim, closeRange: g.closeRange ?? 0 } : {}), ...(g.bow ? { bow: true } : {}), ...(item.type === 'assault' ? { assault: true } : {}) }; // `bow`: the bow-only moves (data/builds.js); `assault`: Suppress (trial, FIGHT.suppress)
+  if (dmg) return { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: (g.pierce ?? 0) + perk.pierce, ...(g.close ? { close: true } : {}), ...(g.aim ? { aim: g.aim, closeRange: g.closeRange ?? 0 } : {}), ...(g.bow ? { bow: true } : {}), ...(g.liner ? { liner: true } : {}), ...(item.type === 'assault' ? { assault: true } : {}) }; // `bow`, `liner`: their own moves (data/builds.js); `pierce`: the Liner burns through a plate; `assault`: Suppress (FIGHT.suppress)
   // Nothing in the weapon slot: bare hands (data/battle.js bareHands, 2026-12-01). A weapon slot with no fight damage (a rifle): the street piece.
   if (guns.length) return { ...BATTLE.unarmed, damage: BATTLE.unarmed.damage + perk.damage, pierce: perk.pierce };
   return { ...BATTLE.bareHands, damage: BATTLE.bareHands.damage + perk.damage, pierce: perk.pierce, bareHands: true }; // engine 2 picks fists or the street piece (fight.js runnerOf)
@@ -454,6 +453,23 @@ export function injuryFromHp(r) {
 // --- the planning read -------------------------------------------------------------------------
 
 const oddsCache = new Map();
+// Odds worked out here since they were last taken, while a journal is kept (2026-12-09): the board's worker (ui/boardWorker.js)
+// sends them back with each read, and the page adds them to its own cache, so the plan's read finds the fights the worker
+// already played instead of playing them again on the page. The same fights on the same seeds give the same answer, so a
+// read is the same whichever side played it.
+let journal = null;
+/** Start keeping a journal of new odds (the worker does; the page never does). */
+export function journalBattleOdds() { journal ??= []; }
+/** The odds worked out since the last call, as [key, odds] pairs (empty with no journal). */
+export const freshBattleOdds = () => (journal ? journal.splice(0) : []);
+/** Add odds worked out elsewhere (the worker's), keeping any already here. */
+export function addBattleOdds(entries) {
+  for (const [key, odds] of entries ?? []) {
+    if (oddsCache.has(key)) continue;
+    if (oddsCache.size > 2000) oddsCache.clear();
+    oddsCache.set(key, odds);
+  }
+}
 
 /**
  * How a fight goes with this team, run BATTLE.oddsRuns times with the same round function on fixed
@@ -510,6 +526,7 @@ export function stepBattleTally(t, k = Infinity) {
   partial.delete(t.key);
   if (oddsCache.size > 2000) oddsCache.clear();
   oddsCache.set(t.key, t.out);
+  journal?.push([t.key, t.out]);
   return t;
 }
 const finishBattleTally = (t) => stepBattleTally(t, Infinity);

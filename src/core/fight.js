@@ -18,7 +18,8 @@
 //     runners: [{ id, handle, role, seat, hp, max, absorb (plates: fights saved before v80 only), soak (HP off every enemy shot), ap, strong, jammer, healer, medic, cover,
 //                 down, withdrawn, dead, aboard, stable, fightOn, downRound, left, stats, build: { move, payload }|null, moved,
 //                 melee (a close weapon: bare hands; save v95), close (the enemy group they are in among, or null), closeRoll, closeHit
-//                 (a close attack's roll bonus and base hit: closeBonus), fuse, corner (Short Fuse, Corner Fighter: +1 to the attack roll) }],
+//                 (a close attack's roll bonus and base hit: closeBonus), fuse, corner (Short Fuse, Corner Fighter: +1 to the attack roll),
+//                 lone: { hit, nerve }|null (Lone Wolf: added while they are the only runner in the fight, aloneIn) }],
 //     threats: [{ id, kind, enemy, target, shown, hit, shieldedBy, cancelled }]  (this round's draw),
 //     orders: { [opId]: ORDER }, risk: { level }, vanHold: bool|null,
 //     overwatch, wheels, standby, standbyOut, heat, dilemmasFired }
@@ -26,19 +27,19 @@
 // Ids: a runner's id is a string (the operative's), an enemy's n a number. "Lowest id" in a tie is the
 // lowest seat (crew order).
 
-import { FIGHT, ENEMIES, ENEMY_HIT, SITE_ENEMIES, COUNT_BY_THREAT, TOUGHNESS_BY_THREAT, TOUGHNESS, OPPOSITION, CLOCKS, FIGHTS, THREATS, FIGHT_RECIPES } from '../data/fights.js';
+import { FIGHT, LINER, ENEMIES, ENEMY_HIT, SITE_ENEMIES, COUNT_BY_THREAT, TOUGHNESS_BY_THREAT, TOUGHNESS, OPPOSITION, CLOCKS, FIGHTS, THREATS, FIGHT_RECIPES } from '../data/fights.js';
 import { MOVES, PAYLOADS } from '../data/builds.js';
 import { GEAR } from '../data/gear.js';
 import { buildOf, immuneTo, offTarget } from './builds.js';
 import { specEffect } from './specialisations.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { lineText, kindWord as kindWordOf, enemyName, nameList } from './fighttext.js';
-import { effectiveStat } from './crew.js';
+import { effectiveStat, loneWolf } from './crew.js';
 import { earnedOf } from './earned.js';
 import { weaponOf, armourOf } from './battle.js';
 import { BATTLE } from '../data/battle.js';
 import { patchBonus, counted } from './gear.js';
-import { specialLook, blowLook, bowLook, layoutFight, enemyUnit } from './fightmap.js';
+import { specialLook, blowLook, bowLook, beamLook, layoutFight, enemyUnit } from './fightmap.js';
 import { d20, makeRng, hash, hashRng } from './rng.js';
 import { copier } from './copy.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
@@ -146,10 +147,15 @@ export function runnerOf(op, approach, seat = 0) {
     bow: !melee && !!w.bow, // a folding bow (2026-12-06): its own moves and payload work only with one (moveOf, payloadOf)
     arrow: bowLook(op, !melee && !!w.bow), // the stage's bow shot (the string's glow); picture only, null for anything but a bow
     assault: !melee && !!w.assault, // an assault rifle in hand (2026-12-10): Suppress, a player order (FIGHT.suppress)
+    // The Liner (the laser blaster, 2026-12-10): `liner` gates Bank and its own moves (moveOf); `bankHit` is a bank's hit (one damage
+    // less), `overHit` Overcharge's (two more); `beam` is the stage's look (the beam's colour; picture only).
+    liner: !melee && !!w.liner, beam: beamLook(op, !melee && !!w.liner),
+    bankHit: !melee && w.liner ? hitOf(Math.max(1, w.damage - LINER.bankLess)) : null, overHit: !melee && w.liner ? hitOf(w.damage + LINER.overMore) : null,
     stringer: !melee && !!w.bow && !!specEffect(op, 'stringer'), // a Stringer with a bow in hand (2026-12-07): First arrow and Ghost kills read it
     aim: melee ? null : w.aim ?? null, closeRange: melee ? 0 : w.closeRange ?? 0, // a rifle inside (2026-12-02, save v100): Marksmanship, and its penalty at close range (atClose)
     fuse: earnedOf(op, 'short_fuse') ? 1 : 0, corner: earnedOf(op, 'corner_fighter') ? 1 : 0, // +1 to the attack roll, either weapon (owner, 2026-12-01)
-    look: MOVES[build?.move]?.look ?? specialLook(op), // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
+    lone: loneWolf(op) ? { hit: loneWolf(op).loneHit, nerve: loneWolf(op).loneNerve } : null, // Lone Wolf (2026-12-09): read by aloneIn
+    look: (!melee && w.liner && MOVES[build?.move]?.beamLook) || (MOVES[build?.move]?.look ?? specialLook(op)), // Ricochet from a Liner: the held beam banking // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
     blow: blowLook(op, melee), // a close weapon's own blow on the stage (the nunchaku's rods, 2026-12-02, save v100); picture only, null for the plain close blow
     build, moved: false, misses: 0, // slice 3-ii-a: { move, payload } from data/builds.js or null (op.build); `moved`: the move's use this fight is spent
     jammer: canJam(op), healer: op.role === 'medic' || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk only helps one
@@ -159,6 +165,12 @@ export function runnerOf(op, approach, seat = 0) {
 }
 
 const sv = (r, s) => r.stats[s]?.value ?? 0;
+/**
+ * Lone Wolf (a born trait, 2026-12-09): is this runner the only one in the fight? Then `r.lone` adds to their attack roll and their Nerve
+ * against shots. Someone joining (a reinforcement, the standby) ends it; a crewmate going down does not (they are still in it). A fight
+ * saved before the trait has no `lone` and reads nothing.
+ */
+export const aloneIn = (b, r) => !!r.lone && (b?.runners?.length ?? 0) === 1;
 const bySeat = (a, b) => a.seat - b.seat;
 /** The stat a runner attacks with: Close combat for a close weapon, Shooting (`combat`) for a gun. */
 export const attackStat = (r) => (r.melee ? 'closeCombat' : r.aim ?? 'combat');
@@ -425,7 +437,7 @@ export function keepIn(b, ids) { for (const r of b.runners) if (ids.includes(r.i
  * equal to Nerve changes nothing; a fight saved before v95 has no Agility on its runners and reads Nerve alone, as it did.
  */
 export const dodgeOf = (r, b = null) => {
-  const nerve = sv(r, 'cool') + leaderNerve(b, r);
+  const nerve = sv(r, 'cool') + leaderNerve(b, r) + (aloneIn(b, r) ? r.lone.nerve : 0);
   const agi = r.stats.agility?.value;
   return agi == null ? nerve : (FIGHT.dodge.nerve * nerve + agi) / (FIGHT.dodge.nerve + 1);
 };
@@ -457,9 +469,6 @@ export function aimChance(b, r, { hunker = false, open = false } = {}) {
 export const fightDiff = (jobDiff) => jobDiff - FIGHT.ease;
 /** The difficulty a crew attack rolls against (before its step and the cover): the fight's, with its climb above attackClimbFrom scaled by attackClimbShare. */
 export const attackDiff = (diff) => (FIGHT.attackClimbShare !== 1 && diff > FIGHT.attackClimbFrom ? Math.round(FIGHT.attackClimbFrom + FIGHT.attackClimbShare * (diff - FIGHT.attackClimbFrom)) : diff);
-
-/** A roll's chance, exactly as the round makes it (d20 + value >= 10 + diff). */
-export const rollChance = (value, diff) => clamp((11 + value - diff) / 20, 0, 1);
 
 // --- the telegraph ---------------------------------------------------------------------------------
 
@@ -552,7 +561,7 @@ export const VOCAB = {
   when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
   if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
   who: ['target', 'nextInGroup', 'nearest', 'shooter'], // shooter: the enemy whose shot missed
-  what: ['burst', 'apply', 'spread', 'strike', 'shock'], // strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge'], // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -603,7 +612,7 @@ const canAct = (e, st) => (st === 'exposed' ? e.absorb > 0 : st === 'shaken' ? b
 const STATUS_LINE = { infected: 'infect', burning: 'burn', marked: 'mark', exposed: 'expose', shaken: 'shake', pinned: 'pin' };
 
 /** The runner's move as the fight plays it, or null: a gun move needs a gun (owner, 2026-12-01), a bow move a bow (2026-12-06). */
-export const moveOf = (r) => { const mv = MOVES[r.build?.move]; return !mv || (mv.gun && r.melee) || (mv.bow && !r.bow) ? null : mv; };
+export const moveOf = (r) => { const mv = MOVES[r.build?.move]; return !mv || (mv.gun && r.melee) || (mv.bow && !r.bow) || (mv.liner && !r.liner) ? null : mv; }; // a Liner move a Liner (2026-12-10)
 /** The runner's payload as the fight plays it, or null: a bow payload (Surge Arrow) needs a bow. */
 export const payloadOf = (r) => { const pay = PAYLOADS[r.build?.payload]; return !pay || (pay.bow && !r.bow) ? null : pay; };
 /** Is the body outside what the payload can touch: immune to it (said), or not of the kind it works on (`only`, said nothing)? */
@@ -620,6 +629,9 @@ export function moveReady(b, r) {
   return on && pieceHolds(b, on.piece.if) ? mv : null;
 }
 
+/** Will the runner's Overcharge fire on this attack: they carry it, unspent, with a Liner, and a plain hit would not drop the target. */
+const overchargeReady = (r, e) => !r.moved && !!r.overHit && !!moveOf(r)?.pieces?.some((p) => p.when === 'onAttack' && p.what === 'charge') && e.hp > (r.hit ?? FIGHT.hit);
+
 function tryDuty(b, r, duty, target, priority, res) {
   switch (duty) {
     case 'withdraw': return { kind: 'withdraw' };
@@ -634,6 +646,7 @@ function tryDuty(b, r, duty, target, priority, res) {
       return { kind: 'board' };
     }
     case 'attack': {
+      if (r.vent === b.round) return null; // the Liner is venting after an Overcharge: no shot this round
       const list = enemyOrder(b, enemiesUp(b).filter((e) => !covered(e, res)), priority);
       // A close fighter takes who is within reach first, unless told who to go for (2026-12-01).
       const e = (typeof target === 'number' && list.find((x) => x.n === target)) || (r.melee && list.find((x) => inReach(r, x))) || list[0];
@@ -643,6 +656,11 @@ function tryDuty(b, r, duty, target, priority, res) {
       // Slice 3-ii-a: a move that is ready fires by itself (2.2): one attack on each of the first `reach` enemies up, in the rules' order, the
       // chosen one first. Ricochet is agnostic (owner, 2026-11-17): it knows nothing of what a teammate has planned, so a bounce may land
       // on an enemy another runner is already shooting. Its own bounces are planned damage, so the attackers after it still skip what it covers.
+      // Overcharge (the Liner's, 2026-12-10): on the first attack whose target a plain hit would leave standing, once a fight.
+      if (overchargeReady(r, e)) {
+        (res.damage[e.n] ??= []).push({ ap: r.ap, hit: r.overHit });
+        return { kind: 'overcharge', enemy: e.n };
+      }
       const mv = moveReady(b, r);
       if (mv) {
         const up = enemyOrder(b, enemiesUp(b), priority);
@@ -878,7 +896,7 @@ export function previewRound(b) {
     round: b.round, stage: b.stage,
     threats: b.threats.map((t) => ({ ...t, chance: exp.find((x) => x.id === t.id)?.chance ?? t.shown })),
     exposure: exp,
-    actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(['attack', 'burst'].includes(a.kind) && payloadOf(a.r) ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null })),
+    actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(['attack', 'burst', 'overcharge'].includes(a.kind) && payloadOf(a.r) ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null })),
     ticks: ticksDue(b).map(({ e, st }) => ({ enemy: e.n, status: st, word: PAYLOADS[e[st].payload]?.word ?? 'Vector', hp: e[st].tick, left: e.hp, rounds: e[st].left })),
     overwatch: ow ? { enemy: ow.n } : deck ? { enemy: deck.enemy, act: deck.act } : null,
     ifNothing: parts.map((p) => ({ ...p, text: lineText(p.key, { n: p.n }) })),
@@ -1056,6 +1074,7 @@ export function startRound(b, rng) {
   for (const r of b.runners) { r.hunker = false; r.boarding = false; r.suppressing = false; }
   telegraph(b, rng);
   b.drawn = true;
+  for (const r of b.runners) if (r.vent === b.round && present(r)) say('vent', 'linerVents', { who: r.handle }, { actor: r.id }); // an Overcharge last round
   for (const e of b.enemies) if (e.pinned?.spent === b.round && !e.out && !e.fled) say('pin', 'pinnedRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'pinned' }); // a pin from last round costs this one
   chairDirects(b, say);
   // The van special: the driver brings the van a round early when someone is nearly down or two or more of them are up. +1 heat.
@@ -1079,7 +1098,7 @@ export function chairDirects(b, say = () => {}) {
   const { actions } = resolveOrders(b);
   const open = exposures(b, actions).filter((x) => !x.shieldedBy && x.target).sort((x, y) => y.chance * y.lands - x.chance * x.lands || x.enemy - y.enemy)[0];
   if (!open) return;
-  const free = actions.filter((a) => ['attack', 'burst', 'closeIn', 'hunker', 'move'].includes(a.kind) && a.from !== 'safety' && a.r.id !== open.target && a.r.id !== b.goal.protect);
+  const free = actions.filter((a) => ['attack', 'burst', 'overcharge', 'closeIn', 'hunker', 'move'].includes(a.kind) && a.from !== 'safety' && a.r.id !== open.target && a.r.id !== b.goal.protect);
   const mover = toughest(b, free.map((a) => a.r))[0];
   if (!mover) return;
   b.override ??= { prev: {} };
@@ -1309,14 +1328,26 @@ export function playRound(b, rng) {
   // fighter only within the group they are among. null when there is none.
   const reaimTarget = (r, e, close) => [...enemiesUp(b)].filter((q) => q.n !== e.n && (!close || (q.group ?? 0) === (e.group ?? 0)))
     .sort((p, q) => (close ? 0 : COVERS.indexOf(p.cover) - COVERS.indexOf(q.cover)) || p.hp - q.hp || p.n - q.n)[0] ?? null;
+  // The Liner (2026-12-10): 'bank', the beam banking off a body it landed on into one more (from `named.bankFrom`, one less damage, never
+  // banking again); 'overcharge', the Overcharge shot (LINER.overMore more). A Ricochet bounce from a Liner says it as a beam ('beam' lines).
+  // Bank: where a Liner's own shot (plain, First arrow's free one, or Overcharge) landed, the beam goes on to the nearest other enemy up,
+  // the same group first, then the lowest number. Never one still coming in, never the crew.
+  const bank = (r, e, named) => {
+    const next = enemiesUp(b).filter((x) => x.n !== e.n && !x.approaching)
+      .sort((p, q) => ((p.group ?? 0) !== (e.group ?? 0)) - ((q.group ?? 0) !== (e.group ?? 0)) || p.n - q.n)[0];
+    if (next) strike(r, next.n, { ...named, bankFrom: e.n }, 'bank');
+  };
   const strike = (r, n, named, mode = null) => {
     const e = b.enemies.find((x) => x.n === n);
     const close = mode === 'counter' || (!!r.melee && mode !== 'bounce' && mode !== 'through' && mode !== 'first');
-    const k = (key) => (mode ? key.replace('attack', mode) : close ? key.replace('attack', 'close') : key);
-    const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
+    const said = mode === 'bounce' && r.liner ? 'beam' : mode;
+    const k = (key) => (said ? key.replace('attack', said) : close ? key.replace('attack', 'close') : key);
+    const banks = !close && r.liner && (mode == null || mode === 'first' || mode === 'overcharge');
+    const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
     if (e.out || e.fled) { if (!mode) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
     if (!close && !r.bow) b.quiet = false; // a gun went off (Ghost kills: a bow, a blade or fists are quiet)
-    const value = sv(r, close ? 'closeCombat' : r.aim ?? 'combat') + (close ? r.closeRoll ?? 0 : -atClose(b, r, e)) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0);
+    if (!close && r.liner && !b.linerSeen) { b.linerSeen = true; b.heat += GEAR.liner.heat ?? 0; } // the beam is seen: once a fight (2026-12-10)
+    const value = sv(r, close ? 'closeCombat' : r.aim ?? 'combat') + (close ? r.closeRoll ?? 0 : -atClose(b, r, e)) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0) + (aloneIn(b, r) ? r.lone.hit : 0);
     const x = roll(value + Math.min(FIGHT.missBonusCap, (r.misses ?? 0) * FIGHT.missBonus), attackDiff(b.diff) + FIGHT.attackStep + (close ? 0 : FIGHT.cover[e.cover]), r.strong);
     r.misses = x.ok ? 0 : (r.misses ?? 0) + 1;
     if (!x.ok && !mode && !named.reaimed) {
@@ -1331,13 +1362,14 @@ export function playRound(b, rng) {
     }
     if (!x.ok) { say('attack', k('attackMiss'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, enemy: e.n, success: false, damage: 0, roll: rollOf(x) }); return; }
     const pz = pierce(e, r.ap);
-    const base = mode === 'counter' ? (r.closeHit ?? FIGHT.hit) + bodyHp(sv(r, 'agility')) : r.hit ?? FIGHT.hit;
+    const base = mode === 'counter' ? (r.closeHit ?? FIGHT.hit) + bodyHp(sv(r, 'agility')) : mode === 'bank' ? r.bankHit ?? r.hit ?? FIGHT.hit : mode === 'overcharge' ? r.overHit ?? r.hit ?? FIGHT.hit : r.hit ?? FIGHT.hit;
     const landedHit = landHit(e, base, x.strong, r.ap || pz.used, rng); // a plate takes plateHp off the hit: a base plain hit only cracks it
     const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-    if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked }); fall(e, r); return; }
+    if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked }); fall(e, r); if (banks) bank(r, e, named); return; }
     say('attack', dmg === 0 ? k('attackCrack') : k('attackHit'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked, strong: x.strong }); // strong: the stage shows a critical hit's number bigger (2026-11-19)
     landed(r, e, dmg, named, flag);
     if (cracked && dmg === 0) landed(r, e, dmg, named, flag, 'onCrack');
+    if (banks) bank(r, e, named);
   };
   // onMissed (the Counter, 2026-12-01): an enemy shot at `v` missed. A runner with the move unspent, standing their ground (not making for
   // the van or pulling out), closes on the shooter and strikes. Spent for the fight; they are close to the shooter's group after it.
@@ -1384,6 +1416,7 @@ export function playRound(b, rng) {
     const r = a.r; const named = { actor: r.id, order: a.order.duty, from: a.from };
     switch (a.kind) {
       case 'attack': strike(r, a.enemy, named); break;
+      case 'overcharge': r.moved = true; r.vent = b.round + 1; strike(r, a.enemy, named, 'overcharge'); break; // the Liner's Overcharge: then it vents a round
       case 'closeIn': {
         // Closing in (2026-12-01): the round is spent getting in among the enemy's group; from next round they can strike it.
         const e = b.enemies.find((x) => x.n === a.enemy);
@@ -1716,9 +1749,6 @@ export function winRange(tallies) {
   return [lo, hi];
 }
 
-/** The whole answer once every tally is finished (fightOddsFor's), or null while any is still playing. */
-export const talliesOdds = (tallies) => (!tallies ? { win: 0, down: 1, dead: 0, left: 0, lost: 0 } : tallies.every((t) => t.out) ? oddsOfBuilds(tallies.map((t) => t.out)) : null);
-
 /** Play up to `k` more fights in each unfinished tally. Returns false once all are finished. */
 export function stepTallies(tallies, k) {
   if (!tallies) return false;
@@ -1789,13 +1819,30 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.assault ?? false, r.suppressUsed ?? 0]),
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, runs]);
 }
 
 const oddsCache = new Map();
+// Odds worked out here since they were last taken, while a journal is kept (2026-12-09): the board's worker (ui/boardWorker.js)
+// sends them back with each read, and the page adds them to its own cache, so the plan's read finds the fights the worker
+// already played instead of playing them again on the page. The same fights on the same seeds give the same answer, so a
+// read is the same whichever side played it.
+let journal = null;
+/** Start keeping a journal of new odds (the worker does; the page never does). */
+export function journalFightOdds() { journal ??= []; }
+/** The odds worked out since the last call, as [key, odds] pairs (empty with no journal). */
+export const freshFightOdds = () => (journal ? journal.splice(0) : []);
+/** Add odds worked out elsewhere (the worker's), keeping any already here. */
+export function addFightOdds(entries) {
+  for (const [key, odds] of entries ?? []) {
+    if (oddsCache.has(key)) continue;
+    if (oddsCache.size > 2000) oddsCache.clear();
+    oddsCache.set(key, odds);
+  }
+}
 // Fights played so far for odds not yet finished (stepTally), by the same key. Never read as odds: only a finished tally's
 // answer goes into oddsCache. Kept so a read that stopped early can carry on later without playing the same fights again.
 const partial = new Map();
@@ -1844,6 +1891,7 @@ export function stepTally(t, k = Infinity) {
   partial.delete(t.key);
   if (oddsCache.size > 2000) oddsCache.clear();
   oddsCache.set(t.key, t.out);
+  journal?.push([t.key, t.out]);
   return t;
 }
 const finishTally = (t) => stepTally(t, Infinity);

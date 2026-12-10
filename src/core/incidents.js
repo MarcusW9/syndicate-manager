@@ -140,21 +140,21 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
   if (pending.kind === 'standoff') {
     return [
       raid ? { id: 'press', label: 'Hold the door', cost: 'They back off down the stairs for now. The hall is held, and they\'ll remember (heat +1).' }
-        : { id: 'press', label: 'Push past them', cost: `Alert +${BATTLE.press.alert}, heat +${BATTLE.press.heat}. The guards are still out there.` },
+        : { id: 'press', label: 'Push past them', cost: `Alert goes up by ${BATTLE.press.alert} and heat by ${BATTLE.press.heat}. The guards are still out there.` },
       { id: 'out', label: raid ? 'Walk out the back' : 'Pull back', cost: pullBack, exit: true },
     ];
   }
   if (pending.kind === 'alert') {
     return [
       ...(standby ? [{ id: 'standby', label: `Call ${standby.handle} in from standby`, cost: 'They join the team: one more to back up rolls and pull someone out of trouble. The alert stays up.' }] : []),
-      { id: 'loud', label: 'Go loud and finish it fast', cost: 'Heat +2. What\'s left becomes a fight.' },
-      { id: 'out', label: 'Pull out', cost: 'Everyone comes home. No pay.', exit: true },
+      { id: 'loud', label: 'Go loud and finish it fast', cost: 'Heat goes up by 2, and the rest of the job becomes a fight.' },
+      { id: 'out', label: 'Pull out', cost: 'Everyone comes home, but there is no pay.', exit: true },
     ];
   }
   return [
     ...(standby ? [{ id: 'rescue', label: `Send ${standby.handle} in to get ${patient?.handle ?? 'them'} out`, cost: `${standby.handle} takes their place on the team.` }] : []),
-    { id: 'keep', label: `Keep going without ${patient?.handle ?? 'them'}`, cost: 'They sit the rest out; the others carry on.' },
-    { id: 'out', label: 'Pull everyone out', cost: 'Everyone comes home. No pay.', exit: true },
+    { id: 'keep', label: `Keep going without ${patient?.handle ?? 'them'}`, cost: 'They sit out the rest of the job while the others carry on.' },
+    { id: 'out', label: 'Pull everyone out', cost: 'Everyone comes home, but there is no pay.', exit: true },
   ];
 }
 

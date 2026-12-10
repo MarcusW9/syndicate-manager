@@ -7,6 +7,11 @@
 // (the incident difficulty); `base` below means that. Every number is a first value, to be tuned in
 // data once slice 3's sim runs on the real code.
 
+// The Liner, the laser blaster (2026-12-10; core/fight.js strike). Bank: every hit the beam lands (a kill or a cracked plate too) banks into
+// one more enemy for `bankLess` less damage, the same group first; a bank never banks again. Overcharge: one shot at `overMore` more
+// damage, then the Liner vents and its carrier sits the next round out. A fight where one fires adds GEAR.liner.heat once.
+export const LINER = { bankLess: 1, overMore: 2 };
+
 export const FIGHT = {
   // The sniper's perch (2026-12-09, drafts/PROPOSAL-weapon-types.md 3; owner: "the perch getting shot and relocate"). After spotAfter shots in a
   // fight the perch is spotted: each round the first enemy aiming at a runner turns the shot on the perch instead, at `turn` (a seeded roll,
@@ -299,5 +304,3 @@ export const FIGHT_RECIPES = {
   impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: 'police' }] }, // the patrol launch sends its boarding pair (three on a full watch) when the pound reports a forced release
   below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
 };
-export const DUTIES = ['attack', 'protect', 'support', 'hold', 'push', 'withdraw'];
-export const RISK_LEVELS = ['cautious', 'steady', 'committed'];

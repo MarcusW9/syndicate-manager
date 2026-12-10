@@ -90,6 +90,8 @@ async function click(sel) {
   return true;
 }
 const top = () => page.evaluate(() => window.scrollTo(0, 0));
+// A roster row opens the runner's page on a phone; on a desktop the first tap picks them for the side card, the second opens it (2026-12-09).
+const openRunner = async (sel = '[data-action="crew-pick"]') => (await click(sel) ? ((await visible('.rx-row').count()) ? await click(sel) : true) : false) || await click('[data-action="open-op"]');
 
 try {
   // ?seed= fixes the new game's seed in the dev build (ui/seed.js, 2026-11-18), so every run plays the same game; older versions ignore it.
@@ -125,7 +127,7 @@ try {
     await click('[data-action="buy-offer"]:not([disabled])'); // the first rifle on this week's shelf
     await click('[data-action="back"]');
     await click('[data-action="nav"][data-id="crew"]');
-    if (await click('[data-action="open-op"]:has-text("muscle")') || await click('[data-action="open-op"]')) {
+    if (await openRunner('[data-action="crew-pick"]:has-text("muscle")') || await openRunner()) {
       await click('[data-action="gear-slot"][data-id="weapon"]');
       await shot('gear-sheet');
       await click('.sheet [data-action="equip"]');
@@ -211,7 +213,7 @@ try {
 
   if (await click('[data-action="nav"][data-id="crew"]')) {
     await top(); await shot('crew');
-    if (await click('[data-action="open-op"]')) { await top(); await shot('operative'); await click('[data-action="back"]'); }
+    if (await openRunner()) { await top(); await shot('operative'); await click('[data-action="back"]'); }
   }
   // Ops became City (navigation rework, step 3, 2026-11-09): the tab is 'city' now, and the other tongs are City › Tongs.
   const cityId = (await visible('[data-action="nav"][data-id="city"]').count()) ? 'city' : 'ops';
@@ -254,6 +256,7 @@ try {
   }
   // The Tong tab (2026-11-09, step 2): Halls, Armoury, and Crew's sub-tabs. Skipped by versions without them.
   if (await click('[data-action="nav"][data-id="tong"]')) {
+    await click('[data-action="tong-tab"][data-id="halls"]'); // the tab is kept, and 04 left it on the Armoury
     await top(); await shot('tong-halls');
     if (await click('[data-action="tong-tab"][data-id="armoury"]')) { await top(); await shot('tong-armoury'); }
     if (await click('[data-action="nav"][data-id="crew"]') && await click('[data-action="crew-tab"][data-id="leads"]')) { await top(); await shot('crew-leads'); }
@@ -294,15 +297,17 @@ try {
   if (await click('[data-action="nav"][data-id="crew"]') && (await click('[data-action="crew-tab"][data-id="roster"]'), true)) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await top();
-    if (await click('[data-action="crew-filter-open"]')) { await shot('desktop-crew-filter'); await click('.dropmenu [data-action="crew-filter"][data-id="ready"]'); }
+    // The roster's filter (2026-12-09: cells in the list's head, was a drop menu), then a second runner picked for the side card.
+    if (await click('[data-action="crew-filter"][data-id="ready"]')) { await shot('desktop-crew-filter'); await click('[data-action="crew-filter"][data-id="all"]'); }
+    if (await click('[data-action="crew-pick"]:not(.is-on)')) await shot('desktop-roster-card');
     await page.setViewportSize({ width: 390, height: 844 });
     await top();
     if (await click('[data-action="crew-filter-open"]')) { await shot('crew-filter-sheet'); await page.keyboard.press('Escape'); }
   }
   // The runner's stats (save v94, 2026-11-30): the glance, the Detail view, and the glance on a phone held sideways. Skipped by versions without it.
   // The filter shot above leaves the roster on Ready (often nobody); put it back to everyone first.
-  if (await click('[data-action="nav"][data-id="crew"]') && (await click('[data-action="crew-filter-open"]') ? await click('.dropmenu [data-action="crew-filter"][data-id="all"]') : true)
-    && await click('[data-action="open-op"]') && await visible('.statshead').count()) {
+  if (await click('[data-action="nav"][data-id="crew"]') && (await click('[data-action="crew-filter-open"]') ? await click('.dropmenu [data-action="crew-filter"][data-id="all"]') : await click('[data-action="crew-filter"][data-id="all"]'), true)
+    && await openRunner() && await visible('.statshead').count()) {
     const toStats = () => page.evaluate(() => { // the panel's head just under the sticky top bar
       const el = document.querySelector('.statshead'); const bar = document.querySelector('.topbar, header')?.getBoundingClientRect().bottom ?? 0;
       if (el) window.scrollBy(0, el.getBoundingClientRect().top - bar - 12);

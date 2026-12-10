@@ -55,7 +55,7 @@ function whyOf(b, a, o) {
 /** The intent line for one previewed action: the key and its slots filled, in the owner's wording. */
 function intentOf(b, r, a, o) {
   const slots = { who: r.handle, why: whyOf(b, a, o), ...(b.ride ? { ride: b.ride } : {}) };
-  if (a.kind === 'attack' || a.kind === 'closeIn') slots.enemy = nameOfEnemy(b, a.target);
+  if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge') slots.enemy = nameOfEnemy(b, a.target);
   if (a.kind === 'burst' || a.kind === 'suppress') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
   if (a.kind === 'suppress') { const left = F.suppressLeft(r) - 1; slots.left = left === Infinity ? '' : lineText(left === 0 ? 'view.magazineLast' : left === 1 ? 'view.magazine' : 'view.magazines', { n: left }); }
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
@@ -322,7 +322,7 @@ export function buildRead(b) {
     if (m) {
       const ok = upAtOnce >= F.moveNeedsUp(m);
       used = used || ok;
-      lines.push(ok ? lineText('build.answer.move.fits', { piece: m.name, reach: m.reach }) : lineText('build.answer.move.few', { piece: m.name, need: F.moveNeedsUp(m) }));
+      lines.push(ok ? (m.reach ? lineText('build.answer.move.fits', { piece: m.name, reach: m.reach }) : lineText('build.answer.move.ready', { piece: m.name })) : lineText('build.answer.move.few', { piece: m.name, need: F.moveNeedsUp(m) }));
     }
     if (pl) {
       const no = kinds.filter((k) => immuneTo(k, pl.id)); const yes = kinds.filter((k) => !no.includes(k) && !offTarget(k, pl.id)); // `only`: Surge Arrow, machines

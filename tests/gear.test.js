@@ -45,7 +45,8 @@ test('buying costs its price and goes to the stash; you can\'t buy what you can\
   assert.equal(sellPrice(s.stash[0]), priceOf('rifle') / 2);
 });
 
-// Changed on purpose (2026-11-06, the carry grid; DESIGN.md): weapons and tools share a 4×2 bag.
+// Changed on purpose (2026-11-06, the carry grid; DESIGN.md): weapons and tools share a 4×2 bag. A sidearm takes two cells
+// since 2026-12-10 (owner: "pistol like weapons on a frame half the size"; DESIGN.md), a rifle or drone still three.
 test('equipping: into the bag where it fits; a second long item on the next row; moving between runners', () => {
   let s = buyGear(buyGear(buyGear(Object.assign(fresh(), { cash: 20000 }), 'pistol'), 'rifle'), 'drone');
   const [pistol, rifle, drone] = s.stash;
@@ -53,8 +54,8 @@ test('equipping: into the bag where it fits; a second long item on the next row;
   s = equip(s, pistol.uid, a);
   s = equip(s, rifle.uid, a);
   assert.deepEqual(s.crew[0].gear.bag.map((x) => [x.item.type, x.x, x.y]), [['pistol', 0, 0], ['rifle', 0, 1]], 'a sidearm and a rifle, a row each');
-  assert.equal(bagUsed(s.crew[0]), 6);
-  assert.equal(equip(s, drone.uid, a), s, 'no room for a third long item');
+  assert.equal(bagUsed(s.crew[0]), 5, 'a sidearm two cells, a rifle three');
+  assert.equal(equip(s, drone.uid, a), s, 'no room for a third long item: two cells left beside the sidearm');
   s = equip(s, rifle.uid, b);
   assert.ok(!carried(s.crew[0]).some((i) => i.uid === rifle.uid));
   assert.ok(carried(s.crew[1]).some((i) => i.uid === rifle.uid), 'handed over');
@@ -255,4 +256,13 @@ test('sell mode: several stash items sold in one go pay what each would alone; n
   assert.deepEqual(after.stash.map((i) => i.uid), [b.uid]);
   assert.equal(sellMany(s, []), s, 'nothing picked: no change');
   assert.equal(sellMany(s, ['nope']), s);
+});
+
+test('two sidearms share a row of the bag (2026-12-10: a sidearm takes two cells)', () => {
+  let s = buyGear(buyGear(Object.assign(fresh(), { cash: 20000 }), 'pistol'), 'pistol');
+  const [p1, p2] = s.stash;
+  const a = s.crew[0].id;
+  s = equip(equip(s, p1.uid, a), p2.uid, a);
+  assert.deepEqual(s.crew[0].gear.bag.map((x) => [x.item.type, x.x, x.y]), [['pistol', 0, 0], ['pistol', 2, 0]]);
+  assert.equal(bagUsed(s.crew[0]), 4);
 });

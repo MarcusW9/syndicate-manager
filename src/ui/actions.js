@@ -10,7 +10,7 @@ import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, mov
 import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from '../core/raids.js';
 import { HALL_SITES } from '../data/halls.js';
 import { heistCard, buyStep } from '../core/heists.js';
-import { pieceAt, bedAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece } from '../core/hallbuild.js';
+import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, addBeds, upgradeDorm } from '../core/hallbuild.js';
 import { PIECES } from '../data/hallBuild.js';
 import { isBlocked, advanceDay } from '../core/time.js';
 import { chooseFounders, createNewGame } from '../core/state.js';
@@ -25,7 +25,7 @@ import { fightScreenTap, takeFightChange } from './fightscreen.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
 import { takeCall, letThemRun, takeCommand } from '../core/away.js';
 import { assignSlot, planKit, planLeaders } from './board.js';
-import { leanPicks } from './plan.js';
+import { startPlan, jossPicks } from './plan.js';
 import { gearPlace } from './gear.js';
 import { buyGear, buyOffer, itemName, sellPrice, sellGear, sellMany, equip, unequip, markSeen } from '../core/gear.js';
 import { togglePause, toggleSpeed, showLatest, paceChanged, closeFinale } from './watch.js';
@@ -37,7 +37,6 @@ import { findCard, sendScout, sendWatch, signCard } from '../core/dossier.js';
 import { homeOf, homeSub, rootOf } from './nav.js';
 import { FOUNDING_TABS, dayCueFor, wakeContinue, setState, render } from './app.js';
 import { wideHall, newBuildView } from './hallscreens.js';
-import { boardRead } from './jobs.js';
 import { cityName } from './shared.js';
 import { inboxView } from './today.js';
 import { state, nav, CONTINUE_REST_MS, remember, goHome, restoreView, toRoot, viewNow, setSub, briefSeen, buzzLater, openInfo, V, WIDE_QUERY } from './view.js';
@@ -58,17 +57,30 @@ export function onClick(e) {
 
   switch (action) {
     case 'hall-tab': V.hallTab = id; V.hallInside = null; V.buildView = null; break;
-    case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; break;
-    case 'hall-compound': V.hallInside = null; V.buildView = null; break;
+    // The hall page's switcher (2026-12-09): another hall of ours on the same tab, in place; Back still returns to where the page was opened from.
+    case 'hall-switch': if (hallIn(state, id)) { V.hallPage = id; V.hallInside = null; V.buildView = null; } break;
+    case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; V.roomPick = null; break;
+    case 'hall-compound': V.hallInside = null; V.buildView = null; V.roomPick = null; break;
+    // A building's rooms (save v117; ui/hallinside.js, core/hallbuild.js buildRoom).
+    case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; break; }
+    case 'room-build': { const p = V.roomPick; if (!p || p.slot === 'floor') break; return setState(buildRoom(state, p.district, id, p.part, p.slot)); }
+    case 'room-remove': {
+      const p = V.roomPick; const r = hallIn(state, p?.district)?.rooms?.find((x) => x.id === id);
+      if (!r || !canRemoveRoom(state, p.district, id).ok || !confirm(`Take out the ${PIECES[r.kind].name.toLowerCase()}? You get ${money(refundOf(r.kind))} back.`)) break;
+      return setState(removeRoom(state, p.district, id));
+    }
+    case 'floor-add': { const p = V.roomPick; if (!p) break; const next = addFloor(state, p.district, id); if (next !== state) V.roomPick = { ...p, slot: null }; return setState(next); }
+    case 'beds-add': return setState(addBeds(state, id));
+    case 'dorm-up': { const p = V.roomPick; if (!p) break; return setState(upgradeDorm(state, p.district, id)); } // Bunks > Capsules > Pods (2026-12-10)
     case 'build-done': V.buildView = null; break;
-    case 'toggle-hallart': setPref('hallart', !getPref('hallart')); break;
     case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
     case 'feed-go': V.feedSlide = Number(id); V.feedPaused = true; break; // the dispatcher's feed: a dot picks a slide and holds it
     case 'week-bills': V.billsOpen = !V.billsOpen; break; // Today's week: tap the bills for wages and rent (2026-11-30)
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
     case 'report-page': V.reportPage = Number(id) === 1 ? 1 : 0; break; // a report's two pages, The crew and The numbers (2026-11-29)
-    case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; break;
+    case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; V.newsUnread = false; break;
     case 'news-filter': V.newsFilter = id; break; // Today's All news: one kind of update (2026-11-30)
+    case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
@@ -96,6 +108,7 @@ export function onClick(e) {
     case 'lore-tab': V.loreTab = id; break;
     case 'book-filter': V.bookFilter = id; break;
     case 'pyramid-open': V.pyramidOpen = Number(id); break; // the city pyramid: open a division's table (ui/pyramid.js)
+    case 'our-table': nav.clear(); goHome('tong'); V.tongsView = null; V.cityDistrict = null; V.pyramidOpen = null; break; // the Tong screen's rank: our division's table on City › Tongs (2026-12-09)
     case 'tong-page': remember(action, id); goHome('tong'); V.tongsView = id; break;
     // A free name or a name in a tong: its page, a scout trip (two days away), and signing (core/dossier.js).
     case 'tong-name': remember(action, id); goHome('name'); V.tongsView = `name:${findCard(state, id)?.id ?? id}`; break;
@@ -193,6 +206,9 @@ export function onClick(e) {
     case 'stash-close': V.focusNext = { action: 'stash-open', id: V.stashOpen }; V.stashOpen = null; break;
     case 'stash-give': { const [uid, opId] = id.split('|'); V.stashOpen = null; return setState(equip(state, uid, opId, null)); }
     case 'op-tab': V.opTab = id; V.gearSlot = null; V.bagPick = null; break;
+    // A roster row (2026-12-09): on a wide screen it picks the runner for the side column's card, and a second tap opens their
+    // page; on a narrow one there is no card, so it opens their page at once.
+    case 'crew-pick': if (wideHall() && V.crewPick !== id) { V.crewPick = id; V.statTip = null; V.focusNext = { action: 'crew-pick', id }; break; } // falls through
     case 'open-op': case 'op-link': remember(action, id); goHome('runner'); if (t.dataset.tab) V.opTab = t.dataset.tab; V.gearSlot = null; V.gearFor = null; V.openRecruitId = null; V.leadName = null; V.openOperativeId = id; V.bagPick = null; break;
     // Gear (ui/gear.js, core/gear.js): the armoury, and a runner's slots.
     // The Armoury is a sub-tab of Tong; the squad board's link to it keeps the plan (Back returns to it).
@@ -200,13 +216,11 @@ export function onClick(e) {
     case 'spoils-open': remember(action, id); goHome('armoury'); V.armouryTab = 'stash'; V.hallPage = null; V.buildView = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.stashOpen = id; return setState(markSeen(state, [id])); // the report's loot, tapped: its stash sheet (2026-12-03)
     case 'tong-tab': V.tongTab = id; break;
     case 'crew-tab': V.crewTab = id; break;
-    case 'crew-filter': V.crewFilter = id; V.crewFilterOpen = false; V.focusNext = { action: 'crew-filter-open' }; break;
-    case 'crew-filter-open': V.crewFilterOpen = !V.crewFilterOpen; break;
+    case 'crew-filter': V.crewFilter = id; V.focusNext = { action: 'crew-filter', id }; break;
     case 'cash-today': V.cashOpen = !V.cashOpen; if (!V.cashOpen) V.focusNext = { action: 'cash-today' }; break;
     case 'close-cash': V.cashOpen = false; V.focusNext = { action: 'cash-today' }; break;
     case 'stat-detail': V.statDetail = !V.statDetail; V.focusNext = { action: 'stat-detail' }; break;
     case 'stat-tip': V.statTip = V.statTip === id ? null : id; V.focusNext = { action: 'stat-tip', id }; break;
-    case 'crew-filter-close': V.crewFilterOpen = false; V.focusNext = { action: 'crew-filter-open' }; break;
     // Shortcuts to a sub-tab's home from another page (a link, not a tab choice: Back returns).
     case 'halls-open': remember(action, id); goHome('hall'); V.hallPage = null; V.buildView = null; break;
     case 'leads-open': remember(action, id); goHome('recruit'); V.openRecruitId = null; V.openOperativeId = null; break;
@@ -296,7 +310,7 @@ export function onClick(e) {
     case 'build-cell': {
       const [x, y] = id.split(',').map(Number);
       const hall = hallIn(state, V.buildView.district);
-      const on = pieceAt(hall, x, y) ?? bedAt(hall, x, y);
+      const on = pieceAt(hall, x, y);
       V.buildView = on ? { ...V.buildView, cell: null, picked: on.id, part: null, keep: null } : { ...V.buildView, cell: [x, y], picked: null, part: null, keep: null };
       break;
     }
@@ -347,24 +361,30 @@ export function onClick(e) {
     }
     case 'move-hall': { const [opId, d] = id.split('|'); return setState(moveToHall(state, opId, d)); }
     case 'open-job': { // also from Today's alerts
-      // The plan starts as Joss's read from the board card, so the risk the card showed is the risk here.
+      // The plan starts as Joss's read from the board card, so the risk the card showed is the risk here. If the card's read
+      // isn't in yet, the plan opens at once and waits for it, Go locked (ui/plan.js startPlan, 2026-12-09).
       if (!V.plan) remember(action, id); // choosing another job from the list beside a plan swaps the plan, not a new page
       goHome('plan');
       const job = state.jobs.find((j) => j.id === id);
-      const r = job ? boardRead(job) : null;
       // The brief folds to two lines so the briefing fits the first screen (2026-12-01; was in full the first time this session, 2026-11-05).
       V.briefOpen = false; briefSeen.add(id);
       V.readMemo = null; V.readBefore = null; // a fresh plan: nothing to compare with yet
       V.whyOpen = false; // the bar starts with one line on every job
-      V.jossSig = r ? JSON.stringify([r.picks.crew, r.approach, r.picks.overwatch ?? null, r.picks.kit ?? null, r.picks.wheels ?? null]) : null;
-      V.plan = { jobId: id, crew: r ? r.picks.crew : [], approach: r ? r.approach : 'stealth', orders: 'steady', callIn: 'risky', mode: 'away',
-        overwatch: r?.picks.overwatch ?? null, kit: r?.picks.kit ?? null, wheels: r?.picks.wheels ?? null, standby: r?.picks.standby ?? null,
-        leader: r?.picks.leader ?? null, chairLeads: !!r?.picks.chair }; // Joss names the leaders too (slice 3)
+      V.jossSig = null;
+      V.plan = { jobId: id, crew: [], approach: 'stealth', orders: 'steady', callIn: 'risky', mode: 'away',
+        overwatch: null, kit: null, wheels: null, standby: null, leader: null, chairLeads: false, reading: null };
+      if (job) startPlan(job);
       break;
     }
     // A job's two steps (2026-12-01): the briefing (Joss's plan, send at once) and the setup. The step is kept with the plan, so a
     // shortcut and Back (Plan › Armoury › Back) return to the step you were on.
-    case 'plan-step': if (V.plan) V.plan.step = id === 'setup' ? 'setup' : 'brief'; break;
+    case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) { V.plan.step = id === 'setup' ? 'setup' : 'brief'; V.plan.meetPop = null; } break;
+    // Joss's plan, What they'll meet (2026-12-09): a row opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
+    case 'meet-pop': if (V.plan) {
+      const was = V.plan.meetPop ?? null;
+      V.plan.meetPop = id === 'close' || id === was ? null : id;
+      V.focusNext = V.plan.meetPop == null ? (was == null ? null : { action: 'meet-pop', id: was }) : { action: 'meet-pop', id: 'close' };
+    } break;
     case 'toggle-meet': V.meetHidden = !V.meetHidden; break;
     case 'client-info': V.clientOpen = !V.clientOpen; break;
     case 'plan-why': V.whyOpen = !V.whyOpen; break;
@@ -397,9 +417,9 @@ export function onClick(e) {
     case 'unassign': Object.assign(V.plan, assignSlot(V.plan, id, null)); V.focusNext = { action: 'pick-slot', id }; break;
     case 'joss': {
       // The smallest squad that gets the best risk for this approach (core/squad.js leanPicks); standby is the player's call.
-      const p = leanPicks(state, state.jobs.find((j) => j.id === V.plan.jobId), V.plan.approach);
-      Object.assign(V.plan, { crew: p.crew, overwatch: p.overwatch, wheels: p.wheels, standby: p.standby, leader: p.leader ?? null, chairLeads: !!p.chair }); if (p.kit) V.plan.kit = p.kit;
-      V.jossSig = JSON.stringify([V.plan.crew, V.plan.approach, V.plan.overwatch, V.plan.kit, V.plan.wheels]);
+      // Now if Joss already has them, else once his read lands off the main thread (ui/plan.js jossPicks, 2026-12-09).
+      const job = state.jobs.find((j) => j.id === V.plan.jobId);
+      if (job) jossPicks(job);
       break;
     }
     case 'approach': V.plan.approach = id; break;
@@ -468,6 +488,7 @@ export function onClick(e) {
       return setState(next);
     }
     case 'send-job': {
+      if (V.plan?.reading) break; // nothing goes out without Joss's read (owner, 2026-12-09; the button is locked too)
       // Hands-off: the crew leaves now; their report comes back when they do (core/autorun.js).
       const next = sendOff(state, V.plan.jobId, V.plan.crew, V.plan.approach, V.plan.orders ?? 'steady', planOpts());
       const out = (next.awayJobs ?? []).find((j) => j.mission.jobId === V.plan.jobId);
@@ -481,6 +502,7 @@ export function onClick(e) {
     }
     case 'skip-report': break; // tapping a report as it plays shows the end at once
     case 'start-job': {
+      if (V.plan?.reading) break; // as above
       // A long job with stops is watched day by day (2026-11-24): the crew goes out and calls you to each stop.
       if (watchByDay(state, state.jobs.find((j) => j.id === V.plan.jobId))) {
         const next = watchOff(state, V.plan.jobId, V.plan.crew, V.plan.approach, V.plan.orders ?? 'steady', planOpts());

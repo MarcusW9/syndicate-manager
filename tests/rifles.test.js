@@ -1,6 +1,6 @@
 // The two rifles (owner, 2026-12-10; docs/mockups/2026-12-10-two-rifles/, docs/BATTLES.md "Rifles inside"): the long rifle for the perch
 // (type `rifle`, −3 up close inside) and the assault rifle inside (type `assault`, damage 4, −1 up close, two bag cells, no overwatch).
-// The frame decides which: an assault rifle rolls the carbine and bullpup frames, a long rifle the rest. Save v112 splits owned rifles.
+// The frame decides which: an assault rifle rolls the carbine and bullpup frames, a long rifle the rest. Save v119 (v112 on its branch) splits owned rifles.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
@@ -58,11 +58,11 @@ test('the frame decides: assault rifles roll carbines and bullpups, long rifles 
   assert.ok(PERKS.muffled.types.includes('assault'));
 });
 
-test('save v112: owned carbines and bullpups become assault rifles, except one on a perch mid-job; the rest stay long rifles', async () => {
+test('save v119: owned carbines and bullpups become assault rifles, except one on a perch mid-job; the rest stay long rifles', async () => {
   globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   const { importSave } = await import('../src/save/save.js');
   const old = createNewGame({ seed: 7 });
-  old.version = 111;
+  old.version = 118;
   const rifle = (uid, frame) => ({ uid, type: 'rifle', tier: 'standard', look: { frame, finish: 'street', engraving: null, charm: null }, name: `Old ${uid}` });
   old.stash = [rifle('s1', 'carbine'), rifle('s2', 'marksman'), rifle('s3', 'bullpup')];
   const [a, b] = old.crew;

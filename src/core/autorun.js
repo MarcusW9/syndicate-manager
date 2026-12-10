@@ -19,6 +19,7 @@ import { crisisOdds, chooseOption, revealBeat, resolveCritical, currentStep, sta
 import { ordersDecision } from './incidents.js';
 import { statLabel, judgementWord } from '../data/stats.js';
 import { judgementOf, misread } from './judgement.js';
+import { copyState } from './copy.js';
 
 const pct = (n) => `${Math.round(n * 100)}%`;
 
@@ -194,7 +195,21 @@ export function dayDone(am) {
 export function autoStep(prev, { force = false } = {}) {
   const am0 = prev.activeMission;
   if (!am0 || am0.done || (!force && needsPlayer(prev))) return prev;
-  const s = structuredClone(prev);
+  const s = stepCopy(prev);
+  const out = takeStep(s);
+  if (out === null) return prev; // nothing the crew can take on its own: the same state, as before (autoRun's stuck check)
+  return out === s ? structuredClone(s) : out; // a step that changed nothing: still a whole copy of its own, as before
+}
+
+/**
+ * The state for autoStep to write its notes into: the active job copied, the rest shared with prev. Every step below copies
+ * the whole state before it writes (or hands back what it was given, which autoStep then copies), and the job shares no
+ * object with the rest of the state, so this is what a whole copy gave, without copying the city twice a step (2026-12-09:
+ * the slow tests spent 71% of their time in structuredClone here).
+ */
+const stepCopy = (prev) => ({ ...prev, activeMission: copyState(prev.activeMission) });
+
+function takeStep(s) {
   const am = s.activeMission;
   const orders = ORDERS[am.orders] ? am.orders : 'steady';
   if (am.critical) {
@@ -222,12 +237,12 @@ export function autoStep(prev, { force = false } = {}) {
     if (led) { const ev = next.activeMission?.events?.at(-1); if (ev?.success && next.activeMission) next.activeMission.leadHeld = (next.activeMission.leadHeld ?? 0) + 1; }
     return next;
   }
-  return prev;
+  return null;
 }
 
 /** Play the active job to the end under standing orders. Returns the new state (job done). */
 export function autoRun(prev, ordersId) {
-  let s = structuredClone(prev);
+  let s = copyState(prev);
   s.activeMission.orders = ORDERS[ordersId] ? ordersId : 'steady';
   s.activeMission.callIn = 'never'; // nobody to call: the orders decide everything
   for (let guard = 0; guard < 160 && !s.activeMission.done; guard++) {

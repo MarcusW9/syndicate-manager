@@ -2,7 +2,7 @@
 // game at phone width and plays rounds on the site map, taking a picture mid-round and after each round.
 //
 //   node scripts/preview-livebattle.mjs <out-dir> [--job warehouse] [--seed 1] [--pace watch|fast] [--rounds 3] [--wide] [--reduced]
-//        [--aura] [--special ricochet|slash|ping] [--knots hired,drone|none] [--foes 10] [--crew 6] [--throttle 4] [--scale 2]
+//        [--aura] [--special ricochet|slash|ping|beam] [--knots hired,drone|none] [--foes 10] [--crew 6] [--throttle 4] [--scale 2]
 //
 // --special forces a special move on each round's attacks (the rules side is not built; ui/fightstage.js forceSpecial),
 // with frames taken while it plays. --knots draws those enemy kinds as swarm knots instead of data/fightLooks.js's
@@ -33,7 +33,7 @@ const rounds = Number(flag('rounds', '3'));
 const wide = bool('wide');
 const reduced = bool('reduced');
 const special = flag('special');
-const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|breach|patch|van|overwatch|perch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
+const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|beam|breach|patch|van|overwatch|perch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
 const aura = bool('aura'); // --aura: poll while a round plays and keep a frame for each stage of the medic's aura (glow, orb, landing)
 const knots = flag('knots');
 const foes = Number(flag('foes', '0'));
@@ -117,7 +117,7 @@ try {
       await next.click();
     }
     if (effect) {
-      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-scope, .fs-glint, .fs-laser, .fs-crack, .fs-perch', perch: '.fs-perch, .fs-tracer--perch, .fs-float.is-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
+      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-scope, .fs-glint, .fs-laser, .fs-crack, .fs-perch', perch: '.fs-perch, .fs-tracer--perch, .fs-float.is-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', beam: '.fs-beam, .fs-scorch, .fs-float.is-vent', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
       let k = 0;
       for (let t = 0; t < 6000 && k < 8; t += 130) {
         await page.waitForTimeout(130);

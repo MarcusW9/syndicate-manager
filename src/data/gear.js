@@ -22,7 +22,7 @@
 export const BAG = { cols: 4, rows: 2 };
 export const SOCKETS = 2;
 /** How many bag cells an item takes (a 3×1 strip, or one cell). Only weapons and tools go in the bag. */
-export const CELLS = { rifle: 3, assault: 2, pistol: 3, drone: 3, deck: 3, nunchaku: 2 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1
+export const CELLS = { rifle: 3, assault: 2, pistol: 2, drone: 3, deck: 3, nunchaku: 2, liner: 3 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1; a sidearm two (2026-12-10, owner: "pistol like weapons on a frame half the size"); the assault rifle two (2026-12-10)
 
 export const SLOTS = {
   weapon: { name: 'Weapon' },
@@ -94,7 +94,7 @@ export const GEAR = {
     // (overwatch kits, sites' sightlines, the Marksman specialisation and saves all name it) and the marksman, heavy and heritage frames;
     // inside it is a long gun in a corridor, `closeRange` 3 (was 2). The assault rifle below is the inside gun.
     name: 'Long rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 3,
-    desc: 'The sniper\'s gun. Overwatch with Marksmanship: sees the open ground, not inside, fires every round in a fight. Carried inside, a heavy gun on Marksmanship, −3 to hit at close range.',
+    desc: 'The sniper\'s gun. On overwatch it uses Marksmanship, covers open ground but can\'t see inside, and fires every round of a fight. Carried inside, it is a heavy gun that uses Marksmanship, with −3 to hit at close range.',
     // everyRound (the sniper, owner 2026-12-09, drafts/PROPOSAL-weapon-types.md 3): in a fight it fires every round it has a target, spends no
     // uses and makes its heat once a fight; `uses` are now the crises' saves only (core/mission.js). false puts back the two shots a job.
     overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5, everyRound: true }, // Marksmanship since 2026-12-01 (was combat, Shooting)
@@ -102,9 +102,9 @@ export const GEAR = {
   assault: {
     // The assault rifle (owner, 2026-12-10): the inside gun, short and quick to point. Damage 4 on Marksmanship, `closeRange` 1, two bag cells;
     // no overwatch (it cannot take the perch). The carbine and bullpup frames (data/gearLooks.js ASSAULT_FRAMES). In the weapon order after a
-    // sidearm and before the long rifle (core/battle.js weaponOf). Suppress, its own order, comes later (drafts/PROPOSAL-weapon-types.md 4).
+    // sidearm and before the long rifle (core/battle.js weaponOf). Its own order is Suppress (FIGHT.suppress).
     name: 'Assault rifle', slot: 'weapon', price: 1800, damage: 4, aim: 'marksmanship', closeRange: 1,
-    desc: 'The inside gun: short and quick to point. A heavy gun on Marksmanship, only −1 to hit at close range. Cannot take overwatch.',
+    desc: 'The inside gun, short and quick to point. It is a heavy gun that uses Marksmanship, with only −1 to hit at close range, and can lay down fire to pin a group. It can\'t take overwatch.',
   },
   pistol: {
     name: 'Sidearm', slot: 'weapon', price: 600, bonus: { combat: 1 }, damage: 3,
@@ -126,18 +126,28 @@ export const GEAR = {
     name: 'Folding bow', slot: 'weapon', price: 1400, bonus: { stealth: 1 }, damage: 4, aim: 'marksmanship', closeRange: 1, bow: true,
     desc: 'A quiet long-range weapon on Marksmanship that folds to one bag space: no bang, no casing, and the arrows fall apart after the hit. −1 to hit at close range.',
   },
+  liner: {
+    // The Liner, the laser blaster (owner, 2026-12-10: "a thin beam of laser it also animates continuously over the firing period and hence
+    // ricochets"; docs/mockups/2026-12-10-laser-blaster/). A long weapon rolled on `aim` (Marksmanship) with no close-range penalty (no
+    // recoil, no draw), `pierce` 1 (it burns through a plate). `liner` marks it for Bank (core/fight.js: every hit banks into one more
+    // enemy for one less damage), the Liner-only moves (data/builds.js `liner: true`) and the weapon order (core/battle.js weaponOf: a
+    // sidearm, then a rifle, then a Liner, then a bow, then a close weapon). `heat`: a fight where one fires adds this once (the beam is
+    // seen). Looks rolled like the bows' (data/gearLooks.js LINER_LOOKS), from the weekly shelf. Not in the loot pools. No overwatch.
+    name: 'Liner', slot: 'weapon', price: 1800, damage: 3, aim: 'marksmanship', closeRange: 0, pierce: 1, heat: 1, liner: true,
+    desc: 'A laser blaster on Marksmanship: a thin beam held on the target that burns through armour and banks off into one more enemy for less. No bang, but the beam is seen: a fight where it fires adds 1 heat.',
+  },
   vest: {
     name: 'Armoured vest', slot: 'armour', price: 1200, serious: 0.1, armour: 1,
     desc: 'Plates under a work jacket.',
   },
   drone: {
     name: 'Drone', slot: 'tool', price: 3000,
-    desc: 'Lets them take overwatch with the piloting stat. Sees everywhere. Every action is neural load +10 for the pilot.',
+    desc: 'Lets them take overwatch with the piloting stat. Sees everywhere. Every action adds 10 neural load to the pilot.',
     overwatch: { stat: 'piloting', uses: 3, heat: 0, neural: 10, indoors: true, damage: 3 },
   },
   deck: {
     name: 'Cyberdeck', slot: 'tool', price: 1000, bonus: { tech: 1 },
-    desc: 'Lets them take overwatch from the chair with Hacking: on the wire, it jams calls, blinds cameras and takes over drones. Works everywhere. Every action is neural load +10.',
+    desc: 'Lets them take overwatch from the chair with Hacking: on the wire, it jams calls, blinds cameras and takes over drones. Works everywhere. Every action adds 10 neural load to whoever is in the chair.',
     // An overwatch kit since the stat line's slice 3 (2026-12-01, owner): the chair's. In a fight each use jams, blinds or takes a drone
     // (core/fight.js deckPlan; numbers in data/fights.js FIGHT.deck); `damage` 0: it never shoots.
     overwatch: { stat: 'tech', uses: 3, heat: 0, neural: 10, indoors: true, damage: 0 },

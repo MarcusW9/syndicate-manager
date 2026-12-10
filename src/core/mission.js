@@ -70,6 +70,7 @@ import { lootFor } from './loot.js';
 import { statLabel } from '../data/stats.js';
 import { markDays } from './advlog.js';
 import { notePyramidJob } from './pyramid.js';
+import { copyState, copyStepState } from './copy.js';
 
 const EXIT_KINDS = new Set(['abort', 'extract']);
 const STABILISE_DIFFICULTY = 9;
@@ -99,8 +100,8 @@ const chargeCarriers = (crew) => crew.filter((o) => o.condition.injury !== 'crit
 /** Call-in rules (who decides at a crisis): the player every time, only when it's risky, or never (hands-off). */
 export const CALL_IN = {
   every: { name: 'Every crisis', desc: 'You make every call.' },
-  risky: { name: 'When it\'s risky', desc: 'They call you when their best option is less than even odds, at every twist, and before they pull out. Otherwise their orders decide.' },
-  never: { name: 'Never', desc: 'Their orders decide everything. A critical wound: they pull out.' },
+  risky: { name: 'When it\'s risky', desc: 'They call you when every option is more likely to fail than work, when the job takes a twist, and before they give up and leave. The rest of the time they follow their orders.' },
+  never: { name: 'Never', desc: 'They never call. Their orders decide everything, and if someone is critically wounded they abandon the job and come home.' },
 };
 export const RISKY_BELOW = 0.5;
 
@@ -191,7 +192,7 @@ export function currentStep(am) {
  * it doesn't call you: core/autorun.js ORDERS) }.
  */
 export function startMission(prev, jobId, crewIds, approach, opts = {}) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const job = state.jobs.find((j) => j.id === jobId);
   if (!job) return prev;
   const tpl = templateById(job.templateId);
@@ -305,7 +306,7 @@ export function followStops(prev) {
   const am0 = prev.activeMission;
   const step = currentStep(am0);
   if (!am0?.maps || am0.critical || am0.pending || !['stop', 'clue'].includes(step?.type)) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const tpl = templateById(am.templateId);
   // Arriving at the job itself (its own map): the arrival line, then the job's own queue. A step of its own (2026-11-24),
@@ -348,7 +349,7 @@ export function followStops(prev) {
 // --- beats -----------------------------------------------------------------
 
 export function revealBeat(prev) {
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'beat') return prev;
@@ -412,7 +413,7 @@ function spotTwist(state, am, step) {
 /** Step past a zone marker (the run moves on: the way in, inside, the target, the way out). */
 export function enterZone(prev) {
   if (currentStep(prev.activeMission)?.type !== 'zone' || prev.activeMission.pending || prev.activeMission.critical) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const zone = currentStep(am).zone;
   am.zone = zone;
@@ -470,7 +471,7 @@ export function exitRun(state, am, { text, choice, report, why, payCut = 1 }) {
 export function runIncident(prev) {
   const step = currentStep(prev.activeMission);
   if (step?.type !== 'incident' || prev.activeMission.pending || prev.activeMission.critical) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const tpl = templateById(am.templateId);
   const able = actors(state, am);
@@ -651,7 +652,7 @@ export function resolvePending(prev, optionId) {
   const choices = am0.pending.kind === 'dilemma' ? fightChoices(am0.pending, am0.battle) : decisionChoices(am0.pending, { patient: am0.pending.opId ? opById(prev, am0.pending.opId) : null, standby: am0.battle?.engine === 2 ? null : standbyReady(prev, am0), raid: !!am0.raid, engine2: am0.battle?.engine === 2 });
   const choice = choices.find((c) => c.id === optionId);
   if (!choice) return prev;
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const view = describePending(state);
   if (am.pending.kind === 'door' || am.pending.kind === 'standoff' || am.pending.kind === 'dilemma') return resolveBattleDecision(state, am, choice, view);
@@ -664,7 +665,7 @@ export function resolvePending(prev, optionId) {
     am.wentLoud = true;
     am.extraHeat += 2;
     am.alert = ALERT_MAX - 1;
-    const report = 'The crew went loud to finish it. Heat +2.';
+    const report = 'The crew went loud to finish it. Heat went up by 2.';
     record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: { heat: 2 } });
     am.report = [...(am.report ?? []), report];
   } else if (choice.id === 'standby' || choice.id === 'rescue') {
@@ -730,7 +731,7 @@ function rollerFor(state, am, choice, crew) {
   const wheels = stat === 'piloting' ? driver(state, am) : null;
   if (wheels) {
     const own = effectiveStat(wheels, 'piloting', { approach: am.approach, crew: [wheels] });
-    const atWheel = crewRoll([wheels], 'piloting', { approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
+    const atWheel = crewRoll([wheels], 'piloting', { wheel: true, approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
     const team = crew.length ? crewRoll(crew, 'piloting', { approach: am.approach, recommended, lead: namedLead(state, am, crew, 'piloting'), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 }) : null;
     if (!team || atWheel.value >= team.value) return atWheel;
     return team;
@@ -813,27 +814,33 @@ function prepEffect(am, cost) {
   }
 }
 
-function costText(cost = {}) {
+/** A cost as sentence parts ("you lose all the pay", "heat goes up by 1"), for the crisis lines (2026-12-09: plain sentences, WRITING_GUIDE.md). */
+function costPhrases(cost = {}) {
   const parts = [];
-  if (cost.payCut > 0) parts.push(cost.payCut >= 1 ? 'lose all pay' : `lose ${Math.round(cost.payCut * 100)}% of pay`);
-  if (cost.payCut < 0) parts.push(`+${Math.round(-cost.payCut * 100)}% pay`);
-  if (cost.heat) parts.push(`+${cost.heat} heat`);
-  if (cost.clientTrust) parts.push('client unhappy');
-  if (cost.cash) parts.push(`${cost.cash > 0 ? '+' : ''}${cost.cash} cash`);
-  // A prep stop's effect on the job ahead (data/prepStops.js).
+  if (cost.payCut > 0) parts.push(cost.payCut >= 1 ? 'you lose all the pay' : `you lose ${Math.round(cost.payCut * 100)}% of the pay`);
+  if (cost.payCut < 0) parts.push(`the pay goes up by ${Math.round(-cost.payCut * 100)}%`);
+  if (cost.heat) parts.push(`heat goes up by ${cost.heat}`);
+  if (cost.clientTrust) parts.push('the client is unhappy');
+  if (cost.cash) parts.push(cost.cash > 0 ? `you get ¥${cost.cash.toLocaleString('en-GB')} in cash` : `you pay ¥${(-cost.cash).toLocaleString('en-GB')} in cash`);
   if (cost.ease) parts.push('the job gets easier');
-  if (cost.dropCrisis) parts.push('one less problem on the job');
-  if (cost.alert) parts.push(`the job starts on alert +${cost.alert}`);
-  return parts.join(', ');
+  if (cost.dropCrisis) parts.push('there is one less problem on the job');
+  if (cost.alert) parts.push(`the job starts with alert at ${cost.alert}`);
+  return parts;
 }
 
-/** Cost line for the choice button: what you pay anyway, plus any bonus if it works. */
+/** "a, b and c". */
+const listed = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? '');
+const sentence = (text) => (text ? `${text[0].toUpperCase()}${text.slice(1)}.` : '');
+
+/** Cost line for the choice button, in sentences: what you pay anyway, plus any bonus if it works. */
 function choiceCostText(choice, am = null) {
   const blast = choice.stat === 'demolitions' && !EXIT_KINDS.has(choice.kind) && !choice.sure
-    ? [`alert +${CHARGES.alert}`, ...(am?.blasted ? [] : [`+${CHARGES.heat} heat for the job`])].join(', ') : '';
-  const always = [costText(choice.cost), blast].filter(Boolean).join(', ');
-  const bonus = choice.successCost ? `if it works: ${costText(choice.successCost)}` : '';
-  return [always, bonus].filter(Boolean).join('; ');
+    ? [`alert goes up by ${CHARGES.alert}`, ...(am?.blasted ? [] : [`heat goes up by ${CHARGES.heat} for the job`])] : [];
+  const always = [...costPhrases(choice.cost), ...blast];
+  // An exit's cost is simply what walking away costs; on any other choice it's paid whether the roll works or not.
+  const anyway = always.length ? sentence(EXIT_KINDS.has(choice.kind) || choice.sure ? listed(always) : `whatever happens, ${listed(always)}`) : '';
+  const bonus = choice.successCost ? sentence(`if it works, ${listed(costPhrases(choice.successCost))}`) : '';
+  return [anyway, bonus].filter(Boolean).join(' ');
 }
 
 /** Everything the UI needs to show the current crisis. */
@@ -855,12 +862,13 @@ export function describeCrisis(state) {
     const roller = rollerFor(state, am, choice, crew);
     const chance = successChance(roller.value, rollDifficulty(am, choice));
     const target = failureTarget(state, am, roller.op, choice);
-    const bits = [`${roller.op.handle} on ${choice.stat} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}${forewarned(am) ? `, seen coming −${AWARE.ease} difficulty` : ''}`];
+    const bits = [`${roller.op.handle} rolls ${statLabel(choice.stat).toLowerCase()} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert −${am.alert}` : ''}${forewarned(am) ? `, seen coming +${AWARE.ease}` : ''}`];
     const fails = [];
-    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${choice.failureInjury} injury to ${target.handle}${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? ` (${roller.op.handle}'s judgement may soften it)` : ''}`);
-    if (choice.failureCost) fails.push(costText(choice.failureCost));
-    if (fails.length) bits.push(`If it fails: ${fails.join(', ')}`);
-    return { ...view, risk: riskLabel(chance), riskReason: bits.join('. ') + '.' };
+    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${target.handle} takes a ${choice.failureInjury} injury${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? `${`, though ${target.id === roller.op.id ? 'their' : `${roller.op.handle}'s`} good judgement may ${softerInjury(choice.failureInjury) === 'none' ? `spare ${target.id === roller.op.id ? 'them' : target.handle}` : `make it ${softerInjury(choice.failureInjury)}`}`}` : ''}`);
+    // A cost as part of a sentence ("If it fails, heat goes up by 1"), not a list item ("+1 heat").
+    if (choice.failureCost) fails.push(...costPhrases(choice.failureCost));
+    if (fails.length) bits.push(`If it fails, ${listed(fails)}`);
+    return { ...view, stat: choice.stat, risk: riskLabel(chance), riskReason: bits.join('. ') + '.' };
   });
   return { text: fill(crisis.text, state, am), choices };
 }
@@ -883,7 +891,7 @@ export function crisisOdds(state) {
 }
 
 export function chooseOption(prev, choiceId) {
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'crisis') return prev;
@@ -1040,13 +1048,13 @@ export function describeCritical(state) {
   if (!am.stabiliseFailed) {
     if (medic) {
       const r = stabiliser(state, am, op);
-      choices.push({ id: 'stabilise', label: `${medic.handle} stabilises ${op.handle}`, available: true, cost: '+1 heat',
-        risk: riskLabel(successChance(r.value, STABILISE_DIFFICULTY)), riskReason: `${medic.handle} on medical (${r.value}${r.notes.length ? ', ' + r.notes.join(', ') : ''}). If it fails you must extract or push on.` });
+      choices.push({ id: 'stabilise', label: `${medic.handle} stabilises ${op.handle}`, available: true, cost: 'Whatever happens, heat goes up by 1.',
+        risk: riskLabel(successChance(r.value, STABILISE_DIFFICULTY)), riskReason: `${medic.handle} rolls medical (${r.value}${r.notes.length ? ', ' + r.notes.join(', ') : ''}). If it fails, you must choose: get out now or push on.` });
     } else {
       choices.push({ id: 'stabilise', label: `Stabilise ${op.handle}`, available: false, reason: 'Needs a medic on the job' });
     }
   }
-  choices.push({ id: 'extract', label: `Extract ${op.handle} now`, available: true, cost: 'job ends, lose half the pay', risk: 'safe', riskReason: `${op.handle} survives with a serious injury` });
+  choices.push({ id: 'extract', label: `Extract ${op.handle} now`, available: true, cost: 'The job ends and you lose half the pay.', risk: 'safe', riskReason: `${op.handle} survives with a serious injury` });
   const deathRisk = medic ? 'high' : 'extreme';
   choices.push({ id: 'push', label: 'Push on and finish the job', available: true, cost: '',
     risk: deathRisk, riskReason: `${op.handle} could die before you get out${medic ? '' : '; nobody can treat them on the way'}` });
@@ -1054,7 +1062,7 @@ export function describeCritical(state) {
 }
 
 export function resolveCritical(prev, option) {
-  const state = structuredClone(prev);
+  const state = copyStepState(prev);
   const am = state.activeMission;
   if (!am?.critical) return prev;
   const op = opById(state, am.critical);
@@ -1159,6 +1167,7 @@ export function fallenOf(am, deaths, how) {
 function finish(state) {
   const am = state.activeMission;
   if (am.done) return;
+  if (state.rivals) state.rivals = copyState(state.rivals); // a step's state shares the city with the one before it (copy.js copyStepState): the job's end writes to it, so its own copy first
   if (am.raid) { finishRaid(state); return; } // a raid on a hall ends its own way (core/raids.js)
   if (am.post) { finishPost(state); return; } // a hit security post ends its own way (core/contracts.js)
   if (am.expedition) { finishExpeditionFight(state); return; } // an expedition's fight too (core/expeditions.js)
@@ -1317,6 +1326,7 @@ function finish(state) {
   if (sniper) noteOverwatchJob(sniper, am.overwatch.kit);
   // A job on the inside team carrying a folding bow counts towards the Stringer and the bow's own pieces (2026-12-07).
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
+  for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'liner'))) noteBowJob(op, 'liner'); // the Liner pieces' gate (2026-12-10)
   const levelled = checkLevelUps(state) ?? [];
 
   // Clinic Hands (earned): once a job, gets a lightly hurt crewmate back a day sooner.
@@ -1390,7 +1400,7 @@ function finish(state) {
     ...(cuts ? [{ tone: 'plain', text: `Freelancers took ${money(cuts)}.` }] : []),
     ...(am.bribe ? [{ tone: 'plain', text: `Props and bribes cost ${money(am.bribe)} up front.` }] : []),
     ...(am.getaway ? [{ tone: am.getaway.tail ? 'bad' : am.getaway.shed ? 'good' : 'plain', text: am.getaway.text }] : []),
-    { tone: heatGain > 0 ? 'warn' : 'plain', text: `Heat +${heatGain}.` },
+    { tone: heatGain > 0 ? 'warn' : 'plain', text: heatGain > 0 ? `Heat went up by ${heatGain}.` : 'No heat from this job.' },
     ...(grudged ? [{ tone: 'warn', text: `${GANGS[grudge.gang].name[0].toUpperCase()}${GANGS[grudge.gang].name.slice(1)} won't forget this (grudge +${grudged}, now ${grudgeOf(state, grudge.gang)}/10).` }] : []),
     injuries.length ? { tone: 'bad', text: `Injured: ${injuries.join(', ')}.` } : { tone: 'good', text: 'Nobody hurt.' },
     ...(deaths.length ? [{ tone: 'bad', text: 'Their names go on the wall.' }] : []),
@@ -1469,7 +1479,7 @@ function finish(state) {
 
 export function closeMission(prev) {
   if (!prev.activeMission?.done) return prev;
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const am = state.activeMission;
   state.activeMission = null;
   // Freelancers go home after the job; one hired for a hands-off job still out stays with it.

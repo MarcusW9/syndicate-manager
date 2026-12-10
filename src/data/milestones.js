@@ -9,7 +9,7 @@
 
 export const MILESTONES = [
   // Firsts
-  { id: 'firstAtLevel', rank: 2, field: 'atLevel', at: 1, weight: 15, text: '{op} worked a job that matched their level. The first of many.' },
+  { id: 'firstAtLevel', rank: 2, field: 'atLevel', at: 1, weight: 15, text: '{op} finished their first job at their own level, not an easy one below it. The first of many.' },
   { id: 'firstClean', rank: 2, field: 'clean', at: 1, weight: 15, text: '{op} got through a job without anyone noticing. A first.' },
   { id: 'firstFlawless', rank: 2, field: 'flawless', at: 1, weight: 15, text: '{op} finished a job with nobody close to dying. A first.' },
   { id: 'firstCarry', rank: 2, field: 'carries', at: 1, weight: 15, text: '{op} made the hard call and it held. The crew noticed.' },

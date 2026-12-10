@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Risk dots with a key</title>
+<style>
+:root { --display: 'Rajdhani', 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif; --hair: #2c2a30; }
+body { margin: 0; padding: 24px; background: #111014; color: #e9e6ea; font: 16px/1.4 system-ui, sans-serif; }
+.grid { display: grid; grid-template-columns: repeat(3, 320px); gap: 20px; align-items: start; }
+.card { background: #17161a; border: 1px solid #403b41; padding: 14px 16px 12px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+h2 { margin: 0 0 2px; font: 700 0.95rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: #6fb8b0; }
+.note { margin: 0 0 10px; font-size: 0.78rem; color: #8a828b; }
+.plbl { display: flex; justify-content: space-between; align-items: center; font: 600 0.72rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: #8a828b; margin-bottom: 4px; min-height: 28px; }
+.plbl b { font: 700 0.68rem var(--display); letter-spacing: 0.14em; color: #6fb8b0; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px; padding: 3px 0; border-bottom: 1px dashed var(--hair); font-size: 0.95rem; }
+li.is-on { background: linear-gradient(90deg, transparent, #222027); }
+.d { color: #e8766b; }
+.low { --neon: #3dffa8; } .moderate { --neon: #ffd400; } .high { --neon: #ff7a1a; } .extreme { --neon: #ff2e55; }
+.dot, .pip { display: inline-block; width: 5px; height: 5px; border-radius: 50%; }
+.dot.on, .pip.on { background: var(--neon); box-shadow: 0 0 1px var(--neon), 0 0 3px var(--neon), 0 0 7px color-mix(in srgb, var(--neon) 45%, transparent); }
+.pip:not(.on) { background: #2e2c33; }
+.pips { display: inline-flex; gap: 4px; padding-right: 2px; }
+.key { margin: 10px 0 0; padding: 10px 12px; background: #1d1b21; border-left: 2px solid #6fb8b0; }
+.key dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: baseline; }
+.key dt { display: flex; align-items: center; gap: 8px; font: 700 0.72rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #c9c4cc; white-space: nowrap; }
+.key dd { margin: 0; font-size: 0.82rem; color: #b9b3bc; }
+.key dt.is-on, .key dt.is-on + dd { color: #fff; }
+.key p { margin: 10px 0 0; font-size: 0.82rem; color: #8a828b; }
+.warn { color: #e2a23f; }
+</style></head><body><div class="grid" id="g"></div>
+<script>
+const rows = [['The job\'s crises (hacking)', 'moderate'], ['Patrol', 'low', 1], ['Locked door', 'moderate'], ['Drone sweep', 'high'], ['Cameras', 'moderate'], ['The goods', 'extreme'], ['Guard up close', 'low', 1]];
+const step = { low: 1, moderate: 2, high: 3, extreme: 4 };
+const MEAN = [
+  ['low', 'Low', 'They get through it at least three times in four.'],
+  ['moderate', 'Mid', 'They get through it more often than not. Joss won\'t send a crew past this.'],
+  ['high', 'High', 'They fail it more often than they get through.'],
+  ['extreme', 'Extreme', 'They fail it most of the time.'],
+];
+const mark = (kind, l) => kind === 'dot' ? `<span class="${l}"><i class="dot on"></i></span>` : `<span class="pips ${l}">${[1,2,3,4].map(i => `<i class="pip ${i <= step[l] ? 'on' : ''}"></i>`).join('')}</span>`;
+const list = (kind, on) => `<ul>${rows.map(([n, l, d], i) => `<li class="${i === on ? 'is-on' : ''}"><span>${n}${d ? ' <span class="d">⚠</span>' : ''}</span>${mark(kind, l)}</li>`).join('')}</ul>`;
+const key = (kind, onLevel) => `<div class="key"><dl>${MEAN.map(([l, w, t]) => `<dt class="${l === onLevel ? 'is-on' : ''}">${mark(kind, l)}${w}</dt><dd>${t}</dd>`).join('')}</dl><p>Failing one doesn't end the job. It can start a fight, raise the alarm or get someone hurt, and the crew's orders decide what they do next.</p></div>`;
+const cards = [
+  ['G · Colour dots only', '<span class="warn">Breaks "never colour alone": low and mid are hard to tell apart for some players.</span>', 'dot', null, false],
+  ['H · Lit pips (1 to 4)', 'How many are lit says the level, so it reads without the colour. Closed.', 'pips', null, false],
+  ['H · Tapped', 'Tap the list (or its key button) and the key opens under it. The tapped row\'s level is picked out.', 'pips', 3, true],
+];
+document.getElementById('g').innerHTML = cards.map(([t, n, kind, on, open]) => `<div class="card"><h2>${t}</h2><p class="note">${n}</p><small class="plbl">What they'll meet 7 <b>${open ? 'Key ▴' : 'Key ▾'}</b></small>${list(kind, on)}${open ? key(kind, rows[on][1]) : ''}</div>`).join('');
+</script></body></html>

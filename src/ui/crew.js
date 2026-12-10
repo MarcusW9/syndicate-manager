@@ -1,15 +1,15 @@
 // Crew: the roster, a runner's page (record, fame, path, traits, gear), and a lead's page.
-import { canMove, freeBeds } from '../core/halls.js';
+import { canMove, freeBeds, homeOf } from '../core/halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { TRAITS } from '../data/traits.js';
 import { statGlyph, traitGlyph } from './icons.js';
 import { traitArt } from './traitart.js';
-import { seasonStartDay } from '../core/time.js';
+import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
 import { recordOf } from '../core/record.js';
 import { bookGrade } from '../core/book.js';
 import { fameOf, fameName, standingWord, pathOf, legendProgress, standingOf } from '../core/fame.js';
-import { FAME_RULES } from '../data/fame.js';
+import { FAME_RULES, FAME_TIERS } from '../data/fame.js';
 import { ratedStat, traitMods, availability } from '../core/crew.js';
 import { isSworn, oathRead, oathEligible } from '../core/oath.js';
 import { money } from '../core/money.js';
@@ -28,10 +28,6 @@ import { renderSkills } from './skills.js';
 import { esc, statName, face, statusChip, daysLeft, subTabs, infoButton, infoText, cityName, gearUi } from './shared.js';
 import { state, backLabel, V } from './view.js';
 import { STAT_INFO, STAT_GROUPS, STAT_LINE, statShort, statSoftLabel, judgementWord } from '../data/stats.js';
-
-/** Fatigue and morale as two small labelled bars for crew rows. */
-const conditionBars = (op) => [['Fatigue', op.condition.fatigue, 'fatigue'], ['Morale', op.condition.morale, 'morale']]
-  .map(([label, v, k]) => `<span class="minibar minibar--${k}" role="img" aria-label="${label} ${v}"><span class="minibar__label">${label}</span><span class="minibar__track"><span style="width:${Math.max(0, Math.min(100, v))}%"></span></span></span>`).join('');
 
 const signed = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 /** This season's net change per stat (rises and age decline), from the growth log. */
@@ -66,7 +62,7 @@ function stripExplain(op, k, main) {
   return `<div class="statexplain" id="statexplain-${esc(op.id)}" role="status">
     <button class="statexplain__x" data-action="stat-tip" data-id="${esc(`${op.id}|${k}`)}" aria-label="Close ${esc(statName(k))}">✕</button>
     <p><strong>${esc(statName(k).toUpperCase())} ${v}</strong> · ${change}</p>
-    <p class="muted small">${what}${bonus ? ` Includes ${signed(bonus)} from traits.` : ''}${n < 0 ? ' Age takes a little each season past 40.' : ''} ${last ? ' A new season has just begun: until they change this season, the strip shows last season\'s, in grey.' : ''} Their page has every stat.</p>
+    <p class="muted small">${what}${bonus ? ` Includes ${signed(bonus)} from traits.` : ''}${n < 0 ? ' Age takes a little each season past 40.' : ''} ${last ? ' A new season has just begun. Until their stats change this season, the strip shows last season\'s changes in grey.' : ''} Their page has every stat.</p>
   </div>`;
 }
 
@@ -111,7 +107,7 @@ function leadStrip(r) {
 /** The level-up tab on a crew-list portrait (2026-11-23, owner; replaced the "Level up" pill). The Crew tab's badge counts them in words. */
 const LEVELUP_CHEVRON = '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 9.5 7 4.5l5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>';
 const rowFace = (op) => (levelUpOpen(op)
-  ? `<span class="crewrow__face">${face(op)}<span class="lvltab" role="img" aria-label="Level up waiting">${LEVELUP_CHEVRON}</span></span>`
+  ? `<span class="rx-face">${face(op)}<span class="lvltab" role="img" aria-label="Level up waiting">${LEVELUP_CHEVRON}</span></span>`
   : face(op));
 
 /**
@@ -171,14 +167,94 @@ function statsPanel(op, opts = {}) {
   return `<div class="statshead"><h2>Stats</h2><button class="statshead__btn" data-action="stat-detail" aria-pressed="${detail}">${detail ? 'Glance' : 'Detail'}</button></div>${body}`;
 }
 
-/** Crew: who we have and who we could get. Sub-tabs Roster · Leads · Wall (Halls and the Armoury moved to Tong in step 2). */
+/**
+ * The roster's status in a word or two, with the colour of its light (Roster › Crew, 2026-12-09, owner's pick B in
+ * docs/mockups/2026-12-02-roster/): free, worn (they can go, worse off), out (away or resting) or hurt (a wound keeps them in).
+ */
+function rosterStatus(op) {
+  const a = availability(state, op);
+  if (a.ok) return a.reason === 'fatigued' ? ['worn', 'Tired'] : a.reason === 'light injury' ? ['worn', 'Hurt but can go'] : ['free', 'Free'];
+  const back = /^away until day (\d+)$/.exec(a.reason);
+  if (back) { const when = Number(back[1]) - state.day <= 1 ? 'tomorrow' : calendar(Number(back[1])).weekday; return ['out', `Out · back ${when}`, `Back ${when}`]; }
+  const hurt = /^(serious|critical) injury, (\d+)d$/.exec(a.reason);
+  if (hurt) return ['hurt', `Injured · ${hurt[2]}d`];
+  // The long reasons get a short form for a phone's row (the monkey test, 2026-12-09: "Unlucky day (ends in 4)" pushed a 390 row wider than the screen).
+  const short = { 'unlucky day (ends in 4)': 'Unlucky day', 'lying low (hall shut)': 'Lying low' }[a.reason];
+  return ['out', a.reason[0].toUpperCase() + a.reason.slice(1), short];
+}
+/** `short`, when there is one, stands in on a phone's row ("Back Wed", "Unlucky day": the light's colour already says they are out). */
+const rxLight = ([k, words, short]) => `<span class="rx-st rx-st--${k}"><i class="rx-light rx-light--${k}" aria-hidden="true"></i>${short ? `<span class="rx-st__long">${esc(words)}</span><span class="rx-st__short">${esc(short)}</span>` : esc(words)}</span>`;
+
+/** Fatigue and morale as two ten-step gauges; fatigue goes red from 60, morale under 45. `nums` adds the figure (the side card). */
+function rxGauges(op, { nums = false } = {}) {
+  const g = (label, v, k, bad) => `<span class="rx-g rx-g--${k} ${bad ? 'is-bad' : ''}" role="img" aria-label="${label} ${v}"><span class="rx-g__l">${label}${nums ? ` <b>${v}</b>` : ''}</span><span class="jx-gauge" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.round(v / 10) ? 'on' : ''}"></i>`).join('')}</span></span>`;
+  return `${g('Fatigue', op.condition.fatigue, 'fatigue', op.condition.fatigue >= 60)}${g('Morale', op.condition.morale, 'morale', op.condition.morale < 45)}`;
+}
+
+/** The three stats a row shows (the role's main one, then the two highest), as readouts: the main one in amber, the others in their band's colour. */
+function rxStats(op) {
+  const main = primaryStat(op);
+  const rest = ROLL_STATS.filter((k) => k !== main).sort((a, b) => ratedStat(op, b) - ratedStat(op, a)).slice(0, 2);
+  return `<span class="rx-stats">${[main, ...rest].map((k, i) => {
+    const v = ratedStat(op, k);
+    const band = i ? statBand(v) : '';
+    return `<span class="rx-stat ${i ? '' : 'is-main'}" role="img" aria-label="${esc(statName(k))} ${v}"><small aria-hidden="true">${statGlyph(k)}${statShort(k)}</small><b class="${band ? `is-${band}` : ''}" aria-hidden="true">${v}</b></span>`;
+  }).join('')}</span>`;
+}
+/** Fame only once they have a name (above the first tier), the top tier in amber. */
+const rxFame = (op) => { const f = fameOf(op); return FAME_TIERS.indexOf(f) > 0 ? `<span class="rx-fame ${f === 'elite' ? 'is-elite' : ''}">${esc(fameName(f))}</span>` : ''; };
+const rxWage = (op) => `<span class="rx-wage">${esc(money(op.wage ?? 0))}<small>/wk</small></span>`;
+const rxOut = (s) => s[0] === 'out' || s[0] === 'hurt';
+
+/** The roster fills the window on a desktop (as ui/hallscreens.js fitHall): the list and the side column scroll inside. A no-op elsewhere. */
+export function fitRoster(rootEl) {
+  const box = rootEl?.querySelector?.('.rx');
+  if (!box || typeof window === 'undefined') return;
+  const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
+  const fits = window.innerWidth >= 1100 && window.innerHeight >= 600 && window.innerHeight - top >= window.innerHeight * 0.6;
+  box.classList.toggle('is-fit', fits);
+  box.style.setProperty('--rx-top', `${Math.max(60, Math.round(top))}px`);
+}
+
+/**
+ * The picked runner's card in the side column (wide screens; owner, 2026-12-09: C's card beside B's list): who they are,
+ * their stat strip (tap a box to have it explained), status, fatigue and morale with figures, wage and fame, and the way to their page.
+ */
+function rosterCard(op, n) {
+  const s = rosterStatus(op);
+  const home = homeOf(state, op);
+  const lvl = levelUpOpen(op);
+  return `<section class="jx-panel rx-card" aria-label="${esc(op.handle)}">
+      <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Runner.${String(n).padStart(2, '0')} // </span>${esc(op.role)} // ${esc(home ? cityName(home.district) : op.freelance ? 'freelance' : 'away')}</p></div>
+      <div class="rx-card__top">
+        ${rowFace(op)}
+        <span class="rx-card__who"><span class="rx-name">${esc(op.handle)}${lvl ? '<span class="rx-lvl">▲ Level up</span>' : ''}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.tier ? `${op.tier} ` : '')}${esc(op.role)} · ${op.age}</span></span>
+        ${rxFame(op)}
+      </div>
+      <div class="rx-card__strip">${statStrip(op)}</div>
+      <div class="rx-card__mid">${rxLight(s)}${rxWage(op)}</div>
+      <div class="rx-card__gs">${rxGauges(op, { nums: true })}</div>
+      <div class="rx-card__btns">
+        ${lvl ? `<button class="tx-btn" data-action="open-op" data-id="${esc(op.id)}" data-tab="skills">Pick a skill ›</button>` : ''}
+        <button class="tx-btn ${lvl ? 'tx-btn--ghost' : ''}" data-action="open-op" data-id="${esc(op.id)}">Open their page ›</button>
+      </div>
+    </section>`;
+}
+
+/**
+ * Crew: who we have and who we could get. Sub-tabs Crew · Leads · Wall (Halls and the Armoury moved to Tong in step 2).
+ * In the instrument look since 2026-12-09 (owner's pick B, the squad list, in docs/mockups/2026-12-02-roster/): one panel with a
+ * row per runner, Football Manager style, and a side column with the picked runner's card, the roster's numbers, Needs you and
+ * Leads. On a desktop it is one screen, the list scrolling inside (fitRoster). A row picks its runner on a wide screen (tap
+ * again for their page) and opens their page on a narrow one (ui/actions.js crew-pick).
+ */
 export function renderCrew() {
   const cap = state.rosterCap ?? STARTING_ROSTER_CAP;
   const recruits = state.recruits ?? [];
   const tab = ['roster', 'leads', 'wall'].includes(V.crewTab) ? V.crewTab : 'roster';
   // Roster filter (owner, 2026-11-17): everyone, only those who can go out now, or only those who can't.
-  // 2026-11-24 (owner): also who has a level-up waiting, and who is Renowned (fame is off the card, as in
-  // Football Manager's squad list; it is on the runner's page). Level-ups come first in every view.
+  // 2026-11-24 (owner): also who has a level-up waiting, and who is Renowned. Level-ups come first in every view.
+  // 2026-12-09: cells in the panel's head (as the Armoury's), in place of the drop menu.
   const FILTERS = {
     all: () => true,
     levelup: (op) => levelUpOpen(op),
@@ -188,39 +264,39 @@ export function renderCrew() {
   };
   const filter = FILTERS[V.crewFilter] ? V.crewFilter : 'all';
   const lvlFirst = (list) => [...list.filter(levelUpOpen), ...list.filter((op) => !levelUpOpen(op))];
-  const shown = lvlFirst(state.crew.filter(FILTERS[filter]));
+  const order = lvlFirst(state.crew);
+  const shown = order.filter(FILTERS[filter]);
   const count = (id) => state.crew.filter(FILTERS[id]).length;
-  // A drop menu of our own, not a <select> (owner, 2026-11-18: the system picker broke the look). Phones get it as a sheet from the bottom; wider screens under the button (styles.css).
-  const opts = [['all', 'All'], ['levelup', 'Level up waiting'], ['ready', 'Ready'], ['out', 'Away or hurt'], ['renowned', fameName('elite')]].map(([id, label]) => [id, label, count(id)]);
-  const [, curLabel, curN] = opts.find(([id]) => id === filter);
-  const chips = `<span class="crewfilter__label" id="crewfilter-label">Show</span>
-      <button class="crewfilter__btn" data-action="crew-filter-open" aria-haspopup="listbox" aria-expanded="${!!V.crewFilterOpen}" aria-labelledby="crewfilter-label crewfilter-now"><span id="crewfilter-now">${curLabel} (${curN})</span><span class="crewfilter__arrow" aria-hidden="true"></span></button>`;
-  // Drawn outside the panel: the panel's cut corner (clip-path) would clip it, even fixed.
-  const menu = V.crewFilterOpen && tab === 'roster' ? `<div class="scrim scrim--menu" data-action="crew-filter-close"></div>
-      <div class="dropmenu" role="listbox" aria-label="Show on the roster">
-        <p class="dropmenu__title">Show</p>
-        ${opts.map(([id, label, n]) => `<button class="dropmenu__opt ${filter === id ? 'is-on' : ''}" role="option" aria-selected="${filter === id}" data-action="crew-filter" data-id="${id}"><span>${label}</span><span class="dropmenu__n">${n}</span></button>`).join('')}
-      </div>` : '';
+  const free = count('ready');
+  const pick = shown.find((op) => op.id === V.crewPick) ?? shown[0] ?? null;
+  const cell = (id, label) => `<button class="${filter === id ? 'is-on' : ''}" data-action="crew-filter" data-id="${id}" aria-pressed="${filter === id}">${esc(label)}<small>${count(id)}</small></button>`;
   const body = {
     roster: () => `
-      <div class="crewfilter">${chips}</div>
-      ${shown.length ? '' : '<p class="muted small">Nobody matches.</p>'}
-      <ul class="list list--cols">
-        ${shown.map((op) => `
-          <li>
-            <div class="row crewrow">
-              <button class="crewrow__open" data-action="open-op" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}": open their page`)}"></button>
-              <span class="crewrow__hit" data-action="open-op" data-id="${esc(op.id)}" aria-hidden="true"></span>
-              ${rowFace(op)}
-              <span class="crewrow__name"><strong>${esc(op.name)}</strong> "${esc(op.handle)}"</span>
-              <span class="crewrow__info muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age}</span>
-              <span class="crewrow__meta"><span class="crewrow__status">${statusChip(availability(state, op), { short: true })}</span><span class="crewrow__bars">${conditionBars(op)}</span></span>
-              <span class="crewrow__scout">${statStrip(op)}</span>
-            </div>
-          </li>`).join('')}
-      </ul>`,
+      <section class="jx-panel rx-list" aria-label="The crew">
+        <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Crew // </span>${state.crew.length} on the roster</h2>
+          <nav class="tx-filter rx-filter" aria-label="Show on the roster">${cell('all', 'All')}${cell('levelup', 'Level up')}${cell('ready', 'Ready')}${cell('out', 'Away or hurt')}${cell('renowned', fameName('elite'))}</nav></div>
+        <div class="rx-th" aria-hidden="true"><span></span><span>Runner</span><span>Status</span><span>Condition</span><span>Stats</span><span>Wage</span></div>
+        <div class="rx-body">
+          ${shown.length ? '' : '<p class="tx-intro">Nobody matches.</p>'}
+          <ul class="rx-rows">${shown.map((op) => {
+    const s = rosterStatus(op);
+    const on = pick?.id === op.id;
+    return `<li><button class="rx-row ${on ? 'is-on' : ''} ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}" aria-pressed="${on}" aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}`)}">
+            ${rowFace(op)}
+            <span class="rx-who"><span class="rx-name">${esc(op.handle)}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.role)}</span></span>
+            <span class="rx-stcell">${rxLight(s)}</span>
+            <span class="rx-gs">${rxGauges(op)}</span>
+            ${rxStats(op)}
+            <span class="rx-end">${rxWage(op)}${rxFame(op)}</span>
+          </button></li>`;
+  }).join('')}</ul>
+        </div>
+        <button class="jx-foot" data-action="crew-tab" data-id="wall">The Wall ›<span>The fallen, the legends, the ones who left</span></button>
+      </section>`,
     leads: () => `
-      <h2>Leads (${recruits.length})</h2>
+      <section class="jx-panel rx-plain" aria-label="Leads">
+        <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Leads // </span>${recruits.length} to look at</h2></div>
+        <div class="rx-body">
       ${recruits.length ? `<ul class="list">
         ${recruits.map((r) => `
           <li>
@@ -232,27 +308,68 @@ export function renderCrew() {
             </button>
           </li>`).join('')}
       </ul>` : '<p class="muted small">No leads right now. Scouts report every Wednesday.</p>'}
-      ${leadNames(state)}`,
+      ${leadNames(state)}
+        </div>
+      </section>`,
     wall: () => `
+      <section class="jx-panel rx-plain" aria-label="The wall">
+        <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Wall // </span>the fallen and the legends</h2></div>
+        <div class="rx-body">
       <h2>The wall</h2>
       ${state.memorial.length ? `<ul class="list list--plain">
         ${state.memorial.map((m) => `<li class="fallen">${face(m, 'sm')}<span><strong>${esc(m.name)}</strong> "${esc(m.handle)}" <span class="muted">· ${esc(m.role)} · ${esc(m.cause)}, day ${m.day}${m.legend ? ' · a Legend' : ''}</span></span></li>`).join('')}
-      </ul>` : '<p class="muted small">Nobody on the wall.</p>'}
+      </ul>` : '<p class="muted small">Nobody has died. Anyone the crew loses gets their name here.</p>'}
       <h2>Hall of Legends</h2>
       ${(state.hall ?? []).length ? `<ul class="list list--plain">
         ${state.hall.map((m) => `<li class="fallen">${face(m, 'sm')}<span><strong>${esc(m.name)}</strong> "${esc(m.handle)}" <span class="muted">· ${esc(m.role)} · retired day ${m.day}${m.legend ? ' · a Legend' : ''}</span><br><span class="muted small">${esc(m.epitaph)}${m.record ? ` ${m.record.jobs} jobs, ${m.record.activeWeeks} active weeks.` : ''}</span>${(m.highlights ?? []).length ? `<br><span class="muted small">${esc(m.highlights[0])}</span>` : ''}</span></li>`).join('')}
       </ul>` : '<p class="muted small">Nobody has retired yet.</p>'}
-      ${renderGoneElsewhere(state)}`,
+      ${renderGoneElsewhere(state)}
+        </div>
+      </section>`,
   }[tab]();
   return `
-    <section class="panel panel--crew">
-      <div class="crewhead">
-        <h1>Roster</h1>
-        <span class="muted">${state.crew.length}/${cap} beds</span>
+    <div class="jx rx rx--${tab}">
+      <div class="jx-head">
+        <h1 class="sr-only">Roster</h1>
+        ${subTabs('Roster sections', 'crew-tab', [['roster', 'Crew'], ['leads', 'Leads', recruits.length], ['wall', 'Wall']], tab)}
+        <p class="jx-status">Crew <b>${free} of ${state.crew.length}</b> free · <b>${state.crew.length}/${cap}</b> beds</p>
       </div>
-      ${subTabs('Roster sections', 'crew-tab', [['roster', 'Crew'], ['leads', 'Leads', recruits.length], ['wall', 'Wall']], tab)}
-      ${body}
-    </section>${menu}`;
+      <div class="jx-cols rx-cols">
+        <div class="rx-main">${body}</div>
+        ${rosterSide(order, pick, cap, free)}
+      </div>
+    </div>`;
+}
+
+/** The roster's side column: the picked runner's card (Crew, wide screens), the numbers and beds, Needs you, and Leads. */
+function rosterSide(order, pick, cap, free) {
+  const tab = ['roster', 'leads', 'wall'].includes(V.crewTab) ? V.crewTab : 'roster';
+  const recruits = state.recruits ?? [];
+  const wages = state.crew.reduce((n, o) => n + (o.wage ?? 0), 0);
+  // one row per runner, with everything that wants them on it
+  const needs = order.map((op) => {
+    const s = rosterStatus(op); const bits = [];
+    const lvl = levelUpOpen(op);
+    if (lvl) bits.push('Pick a skill');
+    if (rxOut(s)) bits.push(s[1]);
+    if (op.condition.morale < 45) bits.push(`Morale ${op.condition.morale}`);
+    return bits.length ? [op, bits.join(' · '), lvl ? 'is-lvl' : rxOut(s) ? 'is-out' : 'is-low', lvl ? 'Level up' : rxOut(s) ? (s[0] === 'hurt' ? 'Hurt' : 'Out') : 'Low', lvl ? 'skills' : ''] : null;
+  }).filter(Boolean);
+  return `<aside class="jx-side rx-side">
+      ${tab === 'roster' && pick ? rosterCard(pick, order.indexOf(pick) + 1) : ''}
+      <section class="jx-panel" aria-label="The roster in numbers">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Roster // </span>${state.crew.length} of ${cap} beds</p></div>
+        <div class="tx-nums"><span><small class="tx-lbl">Free today</small><b>${free}</b></span><span><small class="tx-lbl">Out or hurt</small><b>${state.crew.length - free}</b></span><span><small class="tx-lbl">Wages / wk</small><b class="tx-amber">${esc(money(wages))}</b></span></div>
+        <div class="tx-bedbar"><span class="tx-bedbar__g" aria-hidden="true">${Array.from({ length: cap }, (_, i) => `<i class="${i < state.crew.length ? 'on' : ''}"></i>`).join('')}</span><p>${Math.max(0, cap - state.crew.length)} bed${cap - state.crew.length === 1 ? '' : 's'} free across your halls</p></div>
+      </section>
+      ${needs.length ? `<section class="tx-need rx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span></h2>
+        <ul class="dsp-rows">${needs.map(([op, what, cls, tag, opTab]) => `<li><button class="dsp-row" data-action="open-op" data-id="${esc(op.id)}"${opTab ? ` data-tab="${opTab}"` : ''}>${face(op, 'sm')}<span class="dsp-row__text"><span class="dsp-row__title">${esc(op.handle)}</span><span class="dsp-row__sub">${esc(what)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
+      ${tab === 'leads' ? '' : `<section class="jx-panel" aria-label="Leads">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Leads // </span>${recruits.length} to look at</p></div>
+        <div class="rx-leads">${recruits.slice(0, 3).map((r) => face(r, 'sm')).join('')}<span>${recruits.length ? `<b>${recruits.length}</b> recruit${recruits.length === 1 ? '' : 's'} to look at` : 'Scouts report on Wednesday'}</span></div>
+        <button class="jx-link" data-action="crew-tab" data-id="leads">Open Leads ›</button>
+      </section>`}
+    </aside>`;
 }
 
 export function renderRecruit() {
@@ -266,7 +383,7 @@ export function renderRecruit() {
         ${face(r, 'lg')}
         <div>
           <h1>${esc(r.name)} <span class="muted">"${esc(r.handle)}"</span></h1>
-          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · lead goes cold: ${daysLeft(r.expiresDay)}</p>
+          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${coldIn(r.expiresDay)}</p>
         </div>
       </div>
       <div class="opgrid">
@@ -308,6 +425,9 @@ export function renderRecruit() {
     </section>`;
 }
 
+/** When a lead goes cold, as words for the recruit's header (2026-12-10: was "lead goes cold: 3 days left"). */
+const coldIn = (day) => { const n = day - state.day; return n <= 0 ? 'the lead goes cold today' : n === 1 ? 'the lead goes cold tomorrow' : `the lead goes cold in ${n} days`; };
+
 /**
  * Training focus (core/development.js FOCUS): tap up to two stats; a share of what the runner learns
  * elsewhere goes to them. Growth still comes from the work, and the hidden ceiling still holds.
@@ -321,12 +441,12 @@ function renderFocus(op) {
       </div>
       <p class="muted small">${on.length
         ? `${esc(on.map(statName).join(' and '))}: ${share}% of what ${esc(op.handle)} learns in other stats goes here. They still learn from the work, and nobody grows past what they have in them.`
-        : `Pick up to ${FOCUS.max}. ${share}% of what ${esc(op.handle)} learns in other stats would go to them instead.`}</p>`;
+        : `Pick up to ${FOCUS.max} stats for ${esc(op.handle)} to work on. ${share}% of the progress they make in their other stats goes into these instead.`}</p>`;
 }
 
 /** Plain-words growth rate for an age (see core/development.js). */
 function growthNote(age) {
-  if (declineChance(age)) return 'Past 40: slipping a little every season.';
+  if (declineChance(age)) return 'Past 40, so their stats slip a little every season.';
   const rate = ageRate(age);
   return rate > 1 ? 'Young: learns fast.' : rate < 1 ? 'Experienced: learns slowly now.' : 'Still learning at a steady pace.';
 }
@@ -376,10 +496,10 @@ function renderPath(op) {
   const pct = (n) => Math.round(n * 100);
   const meter = (label, n) => `<div class="meter pathbar"><span class="meter__label">${label}</span><span class="meter__track"><span class="meter__fill" style="width:${pct(n)}%"></span></span><span class="meter__value">${pct(n)}%</span></div>`;
   const e = FAME_RULES.elite;
-  const numbers = p.conditions.map((c) => `${c.label}: ${c.value} (Renowned ${c.elite}, Legend ${c.legend})`).join('; ');
+  const numbers = p.conditions.map((c) => `${c.label}: ${c.value} so far. Renowned needs ${c.elite}, Legend ${c.legend}.`).join(' ');
   const todo = legend.checks.filter((x) => !x.met).map((x) => x.label);
-  const info = `Their path is the one their record is furthest along. ${p.name}: ${numbers}. `
-    + (elite ? '' : `Renowned also needs ${e.activeWeeks} active weeks, ${e.atLevel} jobs at their level and standing ${e.standing} (how the street rates them now: good work at their level raises it, the bench wears it down). `)
+  const info = `A runner's path is the one their record has gone furthest along, so ${op.handle}'s is ${p.name}. ${numbers} `
+    + (elite ? '' : `To be Renowned they also need ${e.activeWeeks} active weeks, ${e.atLevel} jobs at their level and a standing of ${e.standing}. Standing is how the street rates them now: good work at their level raises it, and time on the bench wears it down. `)
     + (legend.ready ? 'They meet every Legend condition.' : `Still to come for Legend: ${todo.join(', ')}.`)
     + ' Fame never changes a roll, pay or heat.';
   return `<h2>Path</h2>
@@ -447,7 +567,7 @@ function renderOpTab(op, nameOf) {
       <h2>Development</h2>
       <div class="riskcard">
         <p>${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
-        <p class="muted small">${esc(growthNote(op.age))} Green and red numbers are this season's change; "career" is since joining. The thin bar under each stat fills towards the next point.</p>
+        <p class="muted small">${esc(growthNote(op.age))} Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. The thin bar under each stat fills towards the next point.</p>
       </div>
       ${op.freelance ? '' : renderFocus(op)}
 
@@ -471,7 +591,7 @@ export function renderOperative() {
           <h1>${esc(op.name)} <span class="muted">"${esc(op.handle)}"</span></h1>
           <p class="muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age} · ${money(op.wage)}/week</p>
           <div class="ophead__line">${fameBadge(op)}<span class="ophead__status">${statusChip(availability(state, op))}</span></div>
-          ${isSworn(op) ? '<p class="muted small"><strong>Sworn</strong> since day ' + op.sworn + '. A lasting place in the tong.</p>' : oathRead(state, op).ok ? `<button class="btn btn--primary ophead__oath" data-action="swear-in" data-id="${esc(op.id)}">Hold the ceremony · ${money(oathRead(state, op).cost)}</button>` : oathEligible(op) ? `<p class="muted small">Could be sworn. ${esc(oathRead(state, op).reason)}</p>` : ''}
+          ${isSworn(op) ? '<p class="muted small"><strong>Sworn</strong> since day ' + op.sworn + '. A lasting place in the tong.</p>' : oathRead(state, op).ok ? `<button class="btn btn--primary ophead__oath" data-action="swear-in" data-id="${esc(op.id)}">Swear in · ${money(oathRead(state, op).cost)}</button><p class="muted small">Sworn in, they are part of the tong for good, and other tongs rarely try to lure them away.</p>` : oathEligible(op) ? `<p class="muted small">${esc(op.handle)} could be sworn into the tong. ${esc(oathRead(state, op).reason)}</p>` : ''}
           ${op.record?.highlights?.[0] ? `<p class="muted small ophead__hl">${esc(op.record.highlights[0].text)}</p>` : ''}
           ${marksText(op) ? `<p class="muted small">Marked: ${esc(marksText(op))}</p>` : ''}
         </div>
@@ -544,7 +664,7 @@ function traitBadges(op) {
   return `<div class="h2row"><h2>What they've become</h2>${more}</div>
       <ul class="tbadges">${list.map((it) => {
         const on = it === open;
-        const sub = it.kind === 'born' ? 'Born' : it.kind === 'lately' ? 'Lately' : 'For good';
+        const sub = it.kind === 'born' ? 'Natural' : it.kind === 'lately' ? 'For now' : 'Permanent';
         return `<li><button class="tbadge tbadge--${it.kind}${it.setback ? ' tbadge--setback' : ''}${it.isNew ? ' is-new' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|${it.key}`)}" aria-expanded="${on}">`
           + `<span class="tbadge__oct">${traitArt(it.id, it.setback ? 'setback' : it.kind, 36, it.icon)}</span>${gauge(it)}<span class="tbadge__name">${esc(it.name)}</span><span class="tbadge__sub">${sub}${it.isNew ? ' · new' : ''}</span></button></li>`;
       }).join('')}</ul>

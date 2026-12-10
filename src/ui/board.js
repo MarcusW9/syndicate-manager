@@ -17,6 +17,7 @@ import { effectiveStat, maxCrew } from '../core/crew.js';
 import { statValue, statGlyph, gearGlyph } from './icons.js';
 import { statLabel } from '../data/stats.js';
 import { leaderRead } from '../core/lead.js';
+import { NAMES } from '../config/names.js';
 
 /** Slots on the board: the inside team (recommended, plus one spare card until the most), then overwatch. */
 export function insideSlots(plan, tpl) {
@@ -67,12 +68,12 @@ function commandStrip(ui, plan, people) {
   const onDeck = ow && planKit(plan, ow) === 'deck';
   const inside = plan.crew.map((id) => people.find((o) => o.id === id)).filter(Boolean);
   const seat = (at, x, emptyName, emptyHint, action, btn) => (x
-    ? `<div class="cmdseat${at === 'chair' ? ' is-chair' : ''}">${face(people.find((o) => o.id === x.id), 'sm')}<span class="cmdseat__txt"><b>${at === 'chair' ? 'The chair' : 'Leads inside'} · ${esc(x.handle)}</b><small>Leadership ${x.leadership} · ${esc(x.lines.join(' · '))}</small></span><button class="cmdseat__btn" data-action="${action}" aria-expanded="${!!plan.leadOpen && at === 'inside'}">${btn}</button></div>`
+    ? `<div class="cmdseat${at === 'chair' ? ' is-chair' : ''}">${face(people.find((o) => o.id === x.id), 'sm')}<span class="cmdseat__txt"><b>${at === 'chair' ? 'The chair' : 'Leads inside'} · ${esc(x.handle)}</b><small>Leadership ${x.leadership}. ${esc(x.lines.map((l) => `${l[0].toUpperCase()}${l.slice(1)}.`).join(' '))}</small></span><button class="cmdseat__btn" data-action="${action}" aria-expanded="${!!plan.leadOpen && at === 'inside'}">${btn}</button></div>`
     : `<button class="cmdseat is-empty${at === 'chair' ? ' is-chair' : ''}" data-action="${action}"${at === 'chair' && !onDeck ? ' disabled' : ''}><span class="cmdseat__ic" aria-hidden="true">${at === 'chair' ? '⌁' : '★'}</span><span class="cmdseat__txt"><b>+ ${emptyName}</b><small>${emptyHint}</small></span></button>`);
   const pick = plan.leadOpen && inside.length ? `<div class="cmdpick" role="group" aria-label="Who leads inside">${inside.map((op) => `<button class="cmdpick__btn${led.inside === op.id ? ' is-on' : ''}" data-action="lead-pick" data-id="${op.id}" aria-pressed="${led.inside === op.id}">${face(op, 'sm')}<span>${esc(op.handle)}<small>Leadership ${op.stats?.leadership ?? 0}</small></span></button>`).join('')}${led.inside ? '<button class="cmdpick__btn" data-action="lead-pick" data-id="">Nobody</button>' : ''}${of('inside')?.next ? `<p class="cmdpick__next small muted">${esc(of('inside').handle)}: ${esc(of('inside').next)}.</p>` : ''}</div>` : '';
   return `<div class="cmdstrip"><p class="board__label">Command</p>
     ${seat('inside', of('inside'), 'Lead inside', inside.length ? 'someone inside steadies the crew' : 'put someone inside first', 'lead-open', 'Change')}${pick}
-    ${seat('chair', of('chair'), 'The chair', onDeck ? `${esc(ow.handle)} leads from the wire` : 'needs a cyberdeck on overwatch', 'chair-toggle', 'Stand down')}</div>`;
+    ${seat('chair', of('chair'), 'The chair', onDeck ? `${esc(ow.handle)} leads from the wire` : 'Needs someone on overwatch with a cyberdeck', 'chair-toggle', 'Stand down')}</div>`;
 }
 
 /** The kit overwatch takes: the one picked, if they carry it, or the first they do (null: none). */
@@ -225,7 +226,7 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
       <div class="board ${flash ? 'is-flash' : ''}" style="--appr:${TINTS[plan.approach] ?? TINTS.stealth}"><div class="board__mat" data-approach="${esc(approachName)}">
         <div class="board__head">
           <p>${count ? `${count} inside · ${crewSize} recommended` : `${crewSize} recommended inside`}</p>
-          <button class="btn btn--ghost board__joss" data-action="joss">Joss's picks</button>
+          ${plan.reading ? `<button class="btn btn--ghost board__joss is-reading" disabled aria-busy="true">${esc(NAMES.partner)} is calculating…</button>` : `<button class="btn btn--ghost board__joss" data-action="joss">Joss's picks</button>`}
         </div>
         ${commandStrip(ui, plan, people)}
         <div class="board__group">
@@ -249,9 +250,9 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
             // an icon, the role and two words on what it does; someone on it is a full card, as inside. Overwatch without a
             // rifle or drone is a dotted tile with the way to the armoury.
             const ICON = { over: gearGlyph('rifle'), van: statGlyph('piloting') };
-            const WORDS = { over: 'saves people', van: 'drives, on call' };
+            const WORDS = { over: 'covers the team', van: 'getaway driver' };
             const tile = (x) => (x.off
-              ? `<div class="otile is-off"><span class="otile__ic">${ICON.over}</span><span><b>Overwatch</b><small>needs a rifle · <button class="otile__link" data-action="open-armoury" data-tab="shop">Armoury →</button></small></span></div>`
+              ? `<div class="otile is-off"><span class="otile__ic">${ICON.over}</span><span><b>Overwatch</b><small>Needs a rifle. <button class="otile__link" data-action="open-armoury" data-tab="shop">Armoury →</button></small></span></div>`
               : `<button class="otile" data-action="pick-slot" data-id="${x.slot}" aria-label="${esc(x.name)}: empty, optional. ${esc(x.hint)}. Tap to assign."><span class="otile__ic">${ICON[x.slot]}</span><span><b>+ ${esc(x.name)}</b><small>${esc(WORDS[x.slot])}</small></span></button>`);
             // The inside team's grid, so cards line up; a filled card says which slot it is. With anyone outside the empty tiles
             // stretch to the card's height, as "+ Extra" does inside (owner, 2026-11-26: a lone card among short tiles looked off).
@@ -394,7 +395,7 @@ function coverWhy(ui, r) {
   } else {
     const h = r.handler;
     const notes = h.notes?.length ? ` (${h.notes.map(esc).join(', ')})` : '';
-    lines.push(`<p>${esc(h.op.handle)}'s ${esc(h.stat)} is ${h.value}${notes}. d20 + ${h.value} must reach ${10 + r.diff}: ${r.need >= 20 ? 'only a 20 does it' : `needs ${r.need} or more on the die`}. <strong>The roll: ${esc(riskWord(r.risk))}.</strong></p>`);
+    lines.push(`<p>${esc(h.op.handle)}'s ${esc(statLabel(h.stat).toLowerCase())} is ${h.value}${notes}. d20 + ${h.value} must reach ${10 + r.diff}: ${r.need >= 20 ? 'only a 20 does it' : `needs ${r.need} or more on the die`}. <strong>The roll: ${esc(riskWord(r.risk))}.</strong></p>`);
     if (r.fight?.forced) lines.push(`<p>On a loud run it's a fight either way; a good roll means the crew gets the jump. <strong>With the fight: ${esc(riskWord(r.effective))}.</strong></p>`);
     else if (r.withSave || r.fight) {
       const save = r.withSave ? `If it fails, ${esc(r.withSave.op.handle)} gets a try at saving it. ` : '';
@@ -430,16 +431,16 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
               ? (() => {
                 const better = RISKS.indexOf(r.effective) < RISKS.indexOf(r.risk);
                 // On a loud run every ⚠ is a fight anyway: the roll only decides who gets the jump.
-                const why = r.fight?.forced ? 'it only decides who gets the jump'
-                  : better && r.withSave ? `${esc(r.withSave.op.handle)} can step in`
-                    : better ? 'the crew can win the fight' : 'worse if it turns into a fight';
-                return `<span class="cover__with">Roll alone: ${esc(ui.riskWord(r.risk))}, ${why}</span>`;
+                const why = r.fight?.forced ? 'On a loud run the roll only decides who gets the jump.'
+                  : better && r.withSave ? `${esc(r.withSave.op.handle)} can step in if it goes wrong.`
+                    : better ? 'The crew can win the fight if it goes wrong.' : 'It gets worse if it turns into a fight.';
+                return `<span class="cover__with">The roll on its own is ${esc(ui.riskWord(r.risk))} risk. ${why}</span>`;
               })() : '';
             // "A loud run means a fight" is said once, under the read (2026-11-05), not on every row.
-            const fight = r.fight && r.handler && r.fight.down >= 0.1 ? 'a fight could put someone down' : '';
+            const fight = r.fight && r.handler && r.fight.down >= 0.1 ? 'A fight here could put someone down.' : '';
             const head = `
             <p class="cover__name">${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</p>
-            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)} (${esc(r.handler.stat)} ${r.handler.value}) · <span class="cover__vs">needs ${r.need}${r.need < 20 ? '+' : ''}</span>` : 'nobody can'}${fight ? ` · ${esc(fight)}` : ''}</p>
+            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)}'s ${esc(statLabel(r.handler.stat).toLowerCase())} is ${r.handler.value}, <span class="cover__vs">so they need ${r.need >= 20 ? 'a 20' : `${r.need} or more`} on the die</span>.` : 'Nobody on the team can do this.'}${fight ? ` ${esc(fight)}` : ''}</p>
             <span class="cover__risk">${r.effective === 'low' || r.effective === 'safe' ? '' : riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
             ${rollLine}`;
             // Tap the row for the sum behind the badge (no hover: a native <details>).

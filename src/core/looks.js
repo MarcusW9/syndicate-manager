@@ -10,13 +10,13 @@
 // rolling one never changes anything else that happens in the game.
 
 import { makeRng, pick } from './rng.js';
-import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES, ASSAULT_FRAMES } from '../data/gearLooks.js';
+import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, LINER_LOOKS, LINER_PARTS, RIFLE_PARTS, SIDEARM_PARTS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES, ASSAULT_FRAMES } from '../data/gearLooks.js';
 import { SIDEARM_QUIRKS, TIERS } from '../data/gear.js';
 
 /** Types that have looks. */
-export const HAS_LOOKS = { rifle: RIFLE_LOOKS, assault: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS }; // the two rifles share one look table, split by frame
+export const HAS_LOOKS = { rifle: RIFLE_LOOKS, assault: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS, liner: LINER_LOOKS }; // the two rifles share one look table, split by frame; liner: the laser blaster (2026-12-10)
 // The third part of each look: a rifle's engraving, a sidearm's mod (its key and its table).
-const EXTRA = { rifle: ['engraving', 'engravings'], assault: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'] };
+const EXTRA = { rifle: ['engraving', 'engravings'], assault: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'], liner: ['mod', 'mods'] };
 
 function seedOf(state, key) {
   let h = 2166136261;
@@ -46,12 +46,73 @@ export function rollLook(state, key, tier = 'standard', type = 'rifle') {
   const extra = rng() < odds[slot] ? pick(rng, odds[table] ?? Object.keys(L[table])) : null;
   const charm = rng() < odds.charm ? pick(rng, odds.charms) : null;
   const look = { frame, finish, [slot]: extra, charm };
-  if (lightsUp(type, look)) look.glow = pick(rng, Object.keys(GLOWS));
+  if (lightsUp(type, look)) look.glow = pick(rng, odds.glows ?? Object.keys(GLOWS)); // odds.glows: a shelf's own colours (a street Liner's red diode)
+  if (PARTS_OF[type]) look.parts = rollParts(type, look, makeRng(seedOf(state, `${key}|parts`))); // its parts, from a seed of their own (2026-12-10)
   const out = { look, name: nameFor(look, rng, type) };
   // A sidearm's quirk, from a seed of its own (so adding it changed no look or name).
   if (type === 'pistol') out.quirk = rollQuirk(makeRng(seedOf(state, `${key}|quirk`)));
   return out;
 }
+
+const weighted = (rng, odds) => {
+  const e = Object.entries(odds);
+  let at = rng() * e.reduce((n, [, w]) => n + w, 0);
+  for (const [k, w] of e) if ((at -= w) < 0) return k;
+  return e[0][0];
+};
+const between = (rng, [a, b]) => Math.round((a + rng() * (b - a)) * 10) / 10;
+const intIn = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+
+/**
+ * A Liner's parts (2026-12-10; data/gearLooks.js LINER_PARTS): { stock, body, cell, barrel, emitter, top, dress, hanzi, readout, nums }.
+ * Its frame's family sets the odds; a street finish wears tape and one salvaged part. A bank sight mod sits on top. Looks only.
+ */
+export function linerParts(look, rng) {
+  const F = LINER_PARTS.families[look.frame] ?? LINER_PARTS.families.strobe;
+  const street = LINER_LOOKS.finishes[look.finish]?.tier !== 'verified';
+  const p = {};
+  for (const slot of ['stock', 'body', 'cell', 'barrel', 'emitter', 'top']) p[slot] = weighted(rng, F[slot]);
+  if (look.mod === 'sight') p.top = 'sight';
+  const pool = [...LINER_PARTS.dress];
+  p.dress = [];
+  for (let i = intIn(rng, street ? 0 : 1, 2); i > 0; i--) p.dress.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+  if (street) p.dress.push('tape');
+  p.hanzi = Math.floor(rng() * LINER_PARTS.hanzi.length);
+  p.readout = String(intIn(rng, 7, 99)).padStart(2, '0');
+  p.nums = { body: between(rng, F.bodyLen), barrel: between(rng, F.barrelLen), stock: between(rng, [10, 15]), rings: intIn(rng, 2, 5),
+    plates: intIn(rng, 4, 7), fins: intIn(rng, 4, 8), depth: between(rng, [7.4, 10]), veins: Math.floor(rng() * 1e6),
+    salvage: street ? pick(rng, ['barrel', 'stock', 'cell']) : null };
+  return p;
+}
+
+/**
+ * A rifle's or a sidearm's parts (2026-12-10; data/gearLooks.js RIFLE_PARTS, SIDEARM_PARTS): a choice per slot by its frame's odds
+ * ('own' keeps the frame's piece), the dress (the Liners'), and numbers: { optic|muzzle|mag|under or muzzle|grip|slide, dress, hanzi,
+ * readout, nums }. Looks only.
+ */
+export function gunParts(type, look, rng) {
+  const T = PARTS_OF[type];
+  const F = T.families[look.frame] ?? Object.values(T.families)[0];
+  const street = HAS_LOOKS[type].finishes[look.finish]?.tier !== 'verified';
+  const p = {};
+  for (const slot of Object.keys(T.names)) p[slot] = weighted(rng, F[slot]);
+  const pool = [...LINER_PARTS.dress];
+  p.dress = [];
+  for (let i = intIn(rng, 0, street ? 1 : 2); i > 0; i--) p.dress.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+  if (street && rng() < 0.5) p.dress.push('tape');
+  p.hanzi = Math.floor(rng() * LINER_PARTS.hanzi.length);
+  p.readout = String(intIn(rng, 7, 99)).padStart(2, '0');
+  p.nums = { scope: between(rng, [12, 18]), can: between(rng, [7, 12]), ports: intIn(rng, 2, 4), drum: between(rng, [3, 4]),
+    wrap: intIn(rng, 0, 3), windows: intIn(rng, 2, 3), vents: intIn(rng, 4, 7) };
+  return p;
+}
+
+/** Any gun's parts, by type. */
+export const rollParts = (type, look, rng) => (type === 'liner' ? linerParts(look, rng) : gunParts(type, look, rng));
+const PARTS_OF = { liner: LINER_PARTS, rifle: RIFLE_PARTS, assault: RIFLE_PARTS, pistol: SIDEARM_PARTS }; // the assault rifle wears the rifle's parts (its frames are the carbine and bullpup)
+
+/** Parts for a gun that has none (a save from before 2026-12-10), from its own key: the same every load. */
+export const partsFor = (state, key, look, type = 'liner') => rollParts(type, look, makeRng(seedOf(state, `${key}|parts`)));
 
 /** A sidearm's quirk, by weight (data/gear.js SIDEARM_QUIRKS). */
 function rollQuirk(rng) {
@@ -65,8 +126,25 @@ function rollQuirk(rng) {
 export function nameFor(look, rng, type = 'rifle') {
   const L = HAS_LOOKS[type];
   const [slot, table] = EXTRA[type];
-  const words = [...L.finishes[look.finish].words, ...(look[slot] ? L[table][look[slot]].words : []), ...(look.charm ? L.charms[look.charm].words : []), ...(look.glow ? GLOWS[look.glow].words : [])];
+  const words = [...L.finishes[look.finish].words, ...(look[slot] ? L[table][look[slot]].words : []), ...(look.charm ? L.charms[look.charm].words : []), ...(look.glow ? GLOWS[look.glow].words : []), ...partWords(look.parts, type)];
   return `${pick(rng, words)} ${pick(rng, L.frames[look.frame].nouns)}`;
+}
+
+/** The parts that give a name a word: a crystal tip, three barrels bound, a suppressor, a 龍 decal. */
+const partWords = (parts, type = 'liner') => {
+  if (!parts || !PARTS_OF[type]) return [];
+  const T = PARTS_OF[type];
+  const slots = type === 'liner' ? ['barrel', 'emitter', 'body', 'stock', 'cell'] : Object.keys(T.names);
+  return [...slots.map((s) => T.standout[parts[s]]).filter(Boolean), ...(parts.dress?.includes('hanzi') ? [LINER_PARTS.hanzi[parts.hanzi]?.[1]].filter(Boolean) : [])];
+};
+
+/** A gun's parts in words, the sheet's line: "three barrels bound, a crystal tip, a canister cell, a 龍 decal". A frame's own piece says nothing. */
+export function partsText(parts, type = 'liner') {
+  if (!parts || !PARTS_OF[type]) return '';
+  const N = PARTS_OF[type].names;
+  const decal = parts.dress?.includes('hanzi') && `a ${LINER_PARTS.hanzi[parts.hanzi]?.[0]} decal`;
+  if (type !== 'liner') return [...Object.keys(N).map((s) => N[s][parts[s]]), decal].filter(Boolean).join(', ');
+  return [N.barrel[parts.barrel], N.emitter[parts.emitter], N.cell[parts.cell], N.stock[parts.stock] !== 'no stock' && N.stock[parts.stock], decal].filter(Boolean).join(', ');
 }
 
 /** A name for a gun that already has its look (old saves). */
@@ -79,8 +157,9 @@ export function lookText(item) {
   if (!L || !item.look) return '';
   const [slot, table] = EXTRA[item.type];
   const { frame, finish, charm, glow } = item.look;
-  const base = `${L.frames[frame]?.name} in ${L.finishes[finish]?.name}`;
-  return [base.charAt(0).toUpperCase() + base.slice(1), item.look[slot] && L[table][item.look[slot]]?.name, charm && L.charms[charm]?.name, glow && (item.type === 'bow' ? `a ${GLOWS[glow].name} string` : `${GLOWS[glow].name} lights`)].filter(Boolean).join(', '); // a bow's glow is its draw-lit string
+  const parts = partsText(item.look.parts, item.type);
+  const base = `${L.frames[frame]?.name} in ${L.finishes[finish]?.name}${parts ? `: ${parts}` : ''}`; // a gun names its parts (2026-12-10)
+  return [base.charAt(0).toUpperCase() + base.slice(1), item.look[slot] && L[table][item.look[slot]]?.name, charm && L.charms[charm]?.name, glow && (item.type === 'bow' ? `a ${GLOWS[glow].name} string` : item.type === 'liner' ? `a ${GLOWS[glow].name} beam` : `${GLOWS[glow].name} lights`)].filter(Boolean).join(', '); // a bow's glow is its draw-lit string, a Liner's its beam
 }
 
 /** A frame by weight (data/gearLooks.js TOOL_FRAMES), from a number in [0, 1). */

@@ -116,6 +116,39 @@ export function renderThreats(raids) {
 }
 
 /** One raid's Threats card: also on the hall's own page (`onHall` leaves out the link back to it; `note` adds a line). */
+/**
+ * A raid on a hall's own page, compact (owner, 2026-12-09, mockup B of docs/mockups/2026-12-08-hall-page/: "Does this need to take
+ * so much space or can it be more compact"): the head says who and when with the threat on the right; one line of who is home and
+ * why they come; the two plans as slim buttons with the no-plan note beside them; then the call, paying off and the posts. The
+ * same facts and buttons as `threatItem`, which stays the card on Today and City.
+ */
+export function hallRaid(r, { threat = 0, cut = 0, posts = '' } = {}) {
+  const home = defenders(state, r.district);
+  const back = r.called ? [] : dueBack(state, r);
+  const call = state.inbox.find((m) => m.kind === 'raid' && !m.resolved && m.payload?.raidId === r.id);
+  const price = raidPrice(state, r);
+  const buy = canBuyOff(state, r) && !r.answer && !r.called;
+  const cost = withdrawCost(state, r.district);
+  const paid = r.answer === 'paid';
+  const who = isGangRaid(r) ? raidWho(r) : 'Police';
+  const plans = [
+    ['hold', 'Hold the hall', home.length ? 'A fight at the door. Someone could get hurt.' : back.length ? `Nobody home yet; ${back.map((b) => b.op.handle).join(', ')} due back ${calendar(Math.max(...back.map((b) => b.day))).weekday.slice(0, 3)}.` : 'Nobody is home to hold it.', !home.length && !back.length],
+    ['clear', 'Clear out', `Shut a week. We lose ${money(cost.kept + cost.repairs)}.`, false],
+  ];
+  const note = `${r.plan ? 'Plan set. You can change it until the raid.' : 'No plan: whoever is home holds it.'} ${isGangRaid(r) ? `${raidWho(r)} would take a settlement.` : canBuyOff(state, r) ? `${raidWho(r)} are on the take.` : `${raidWho(r)} cannot be bought.`}`;
+  return `<section class="jx-panel hx-raid ${paid ? 'is-paid' : ''}" id="threat-${esc(r.district)}" aria-label="Raid on this hall">
+      <div class="jx-ph"><p class="jx-ph__t"><i class="hx-raid__dot" aria-hidden="true"></i><span class="jx-ph__pre" aria-hidden="true">Raid // </span><span class="sr-only">Raid: </span>${esc(who)} · ${esc(raidWhen(r))}</p>
+        <span class="jx-ph__r">Threat <b class="hx-raid__n">${threat}</b>${cut ? ` <span class="hx-st">defences −${cut}</span>` : ''}</span></div>
+      <div class="hx-raid__row"><span class="hx-raid__faces">${home.map((op) => face(op, 'sm')).join('')}${back.map((b) => face(b.op, 'sm')).join('')}</span>
+        <span class="hx-raid__meta"><b>${home.length}</b> at the hall${back.length ? ` · <b>${back.length}</b> due back` : ''} · ${esc(raidCause(r))}${paid ? '' : ' · ways in red on the plan'}</span></div>
+      ${paid ? `<p class="hx-raid__line">${isGangRaid(r) ? 'Settled' : 'Paid off'} (${money(r.paid)}). Nobody will come.</p>`
+    : call ? `<div class="hx-raid__plans hx-raid__plans--call"><p class="hx-raid__line"><b>They need your call now.</b></p><button class="tx-btn tx-btn--red" data-action="raid-answer" data-id="${esc(call.id)}">Answer the door</button></div>`
+      : `<div class="hx-raid__plans" role="group" aria-label="Your plan for the raid">${plans.map(([id, label, text, off]) => `<button class="hx-raid__plan ${r.plan === id ? 'is-on' : ''}" data-action="raid-plan" data-id="${esc(r.id)}|${id}" aria-pressed="${r.plan === id}" ${off ? 'disabled' : ''}><b>${label}</b><small>${esc(text)}</small></button>`).join('')}
+        <p class="hx-raid__note">${esc(note)}</p>${buy ? `<button class="tx-btn" data-action="raid-pay" data-id="${esc(r.id)}" ${state.cash < price ? 'disabled' : ''}>${isGangRaid(r) ? 'Settle' : 'Pay them off'} · ${money(price)}</button>` : ''}</div>`}
+      ${paid ? '' : posts}
+    </section>`;
+}
+
 export function threatItem(r, { onHall = false, note = '' } = {}) {
         const home = defenders(state, r.district);
         const back = r.called ? [] : dueBack(state, r); // out now, due home by the raid day

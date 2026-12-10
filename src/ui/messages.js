@@ -8,7 +8,6 @@ import { raidChoices, raidPrice, canBuyOff, isGangRaid } from '../core/raids.js'
 import { HALL_SITES } from '../data/halls.js';
 import { NAMES } from '../config/names.js';
 import { money } from '../core/money.js';
-import { CALL_IN } from '../core/mission.js';
 import { ORDERS } from '../core/autorun.js';
 import { ALERT_MAX } from '../core/incidents.js';
 import { SPECIALISATIONS } from '../core/specialisations.js';
@@ -21,6 +20,7 @@ import { esc, face, districtName, riskBadge } from './shared.js';
 import { cardNames } from '../core/rivals.js';
 import { state, backLabel, V } from './view.js';
 import { statLabel } from '../data/stats.js';
+import { rollDetailText } from './duel.js';
 
 /**
  * Text with names turned into links, escaped: the crew (full names first, then handles) to their page,
@@ -298,15 +298,15 @@ function reportSpoils(m, reveal = false) {
 
 /** The report's alert, said in plain words (first-run walkthrough, 2026-11-26): what it is and what it did. */
 function alertLine(n) {
-  if (!n) return `0 of ${ALERT_MAX}: nobody noticed them.`;
-  return `${n} of ${ALERT_MAX}: each slip that got noticed made the rest of the rolls harder${n >= ALERT_MAX ? '; at the top the crew had to choose: go loud or pull out' : ''}.`;
+  if (!n) return `0 of ${ALERT_MAX}. Nobody noticed them.`;
+  return `${n} of ${ALERT_MAX}. Every mistake that drew attention made the rest of the job harder${n >= ALERT_MAX ? '. At the top of the scale the crew had to choose: go loud or get out' : ''}.`;
 }
 
 function renderReportSummary(t) {
   const sum = t?.summary;
   if (!sum) return '';
-  const orders = t.orders && ORDERS[t.orders] ? `<p class="muted small">Hands-off · ${esc(ORDERS[t.orders].name)} orders</p>`
-    : t.callIn && t.callIn !== 'every' && ORDERS[t.liveOrders] ? `<p class="muted small">Called in ${esc(CALL_IN[t.callIn].name.toLowerCase())} · ${esc(ORDERS[t.liveOrders].name)} orders decided the rest</p>` : '';
+  const orders = t.orders && ORDERS[t.orders] ? `<p class="muted small">Hands-off: the crew followed ${esc(ORDERS[t.orders].name)} orders.</p>`
+    : t.callIn && t.callIn !== 'every' && ORDERS[t.liveOrders] ? `<p class="muted small">${t.callIn === 'never' ? 'They never called you in.' : 'They called you in only when it got risky.'} ${esc(ORDERS[t.liveOrders].name)} orders decided the rest.</p>` : '';
   const rows = [
     sum.cause && ['How the fight ended', sum.cause],
     sum.turning && ['Turning point', sum.turning.text],
@@ -328,11 +328,10 @@ const STAT_LABEL = (s) => (s ? statLabel(s) : '');
 /** The roll behind a line, shown on tap: die + stat = total, what it needed, and where the bonuses came from. */
 function rollDetail(e) {
   if (e.die == null) return '';
-  const total = e.die + e.value;
   return `
         <details class="flog__roll">
           <summary>${esc(STAT_LABEL(e.stat))} ${e.success ? '✓' : '✗'}</summary>
-          <p class="small">Die ${e.die} + ${e.stat ? `${esc(e.stat)} ` : ''}${e.value} = ${total} · needed ${e.need}${e.notes?.length ? `<br><span class="muted">${esc(e.stat)} ${e.value}: ${esc(e.notes.join(', '))}</span>` : ''}</p>
+          <p class="small">${esc(rollDetailText(e))}${e.notes?.length ? `<br><span class="muted">${esc(e.stat)} ${e.value}: ${esc(e.notes.join(', '))}</span>` : ''}</p>
         </details>`;
 }
 

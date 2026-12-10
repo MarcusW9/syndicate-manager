@@ -83,26 +83,30 @@ export const FIGHT_TEXT = {
   'stage.counter': 'COUNTER', // the word over the Counter's blow on the map (draft, 2026-12-01)
   'stage.special.ping': '{who} sends out a ping.',
   'stage.special.through': '{who} looks for the one behind.',
+  'stage.special.beam': '{who} holds the beam and banks it.', // Ricochet from a Liner (2026-12-10, draft)
+  'stage.special.overcharge': '{who} dumps the cell into one beam.', // draft, 2026-12-10
+  'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
+  'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',
   'pressure': '{kind} {n} joins the fight.',
   // Slice 3 (draft text, the owner's to write): a wave arrives; an arrival spends its first round coming in (no shot); the round screen's tag for it.
   'wave': '{kind} {n} arrives with the wave.',
   'approach': '{enemy} is coming in and cannot shoot this round.',
-  'view.approaching': 'Coming in · Cannot shoot this round',
+  'view.approaching': 'Still coming in, so it cannot shoot this round',
   // An enemy card's statuses (2026-11-19, Claude's drafts, the owner's to rewrite; drafts/writing-tasks.md). The label is always shown, the text
   // opens on a tap. {hp}: the tick ("10 HP"); {n}: ticks left; {extra}: an exposed hit's extra HP; {word}: the payload's log word.
   'view.status.infected': 'Infected · {hp} a round',
-  'view.status.infected.textRounds': 'The {word} deals {hp} at round-end, {n} more times.',
+  'view.status.infected.textRounds': 'The {word} deals {hp} at the end of each round, {n} more times.',
   'view.status.jumps': 'If this enemy falls, the infection can jump to another in the same group.',
-  'view.status.infected.textFall': 'The {word} deals {hp} at each round-end until this enemy falls.',
+  'view.status.infected.textFall': 'The {word} deals {hp} at the end of each round until this enemy falls.',
   'view.status.infected.textLast': 'The {word} deals {hp} at this round\'s end, then the infection ends.',
   'view.status.burning': 'Burning · {hp} a round',
-  'view.status.burning.textRounds': 'Takes {hp} at round-end, {n} more times; fire never spreads.',
-  'view.status.burning.textFall': 'Takes {hp} at each round-end until this enemy falls; fire never spreads.',
-  'view.status.burning.textLast': 'Takes {hp} at this round\'s end, then the fire goes out; fire never spreads.',
+  'view.status.burning.textRounds': 'Takes {hp} at the end of each round, {n} more times. Fire never spreads to others.',
+  'view.status.burning.textFall': 'Takes {hp} at the end of each round until this enemy falls. Fire never spreads to others.',
+  'view.status.burning.textLast': 'Takes {hp} at the end of this round, then the fire goes out. Fire never spreads to others.',
   'view.status.marked': 'Marked',
-  'view.status.marked.text': 'Does nothing alone; hits trigger Breacher, and kills trigger Rout\'s extra shake.',
+  'view.status.marked.text': 'Does nothing on its own. A hit on it sets off Breacher, and killing it gives Rout its extra shake.',
   'view.status.exposed': 'Exposed',
   'view.status.exposed.text': 'The next hit this enemy takes ignores its armour plate and uses up Exposed.',
   'view.status.exposed.textExtra': 'The next hit ignores its armour plate, deals {extra} more and uses up Exposed.',
@@ -114,13 +118,13 @@ export const FIGHT_TEXT = {
   'view.hit': 'Deals {hit} HP ({strong} on a critical hit)',
   // The owner's wording (2026-11-19): a vest's soak, on the armour card (first letter lower-cased there when it follows another line).
   // {soak} comes from core/fight.js soakOf, never a separate sum.
-  'view.soak': 'Soaks {soak} HP from every hit; 1 HP minimum',
+  'view.soak': 'Takes {soak} HP off every hit (a hit still deals at least 1 HP)',
   'standbyOut': '{who} steps out to help.',
   'reinforceIn': '{who} gets there and joins the fight.',
   'climbBack': '{who} climbs back out to reach {target}.',
   'vanEarly': 'The driver brings the {ride} in early: it arrives at the end of round {round}. This is the planned way out, not a new threat.',
   'vanIn': 'The getaway {ride} pulls in: the planned way out. Everyone makes for it, and it leaves at the end of round {leaves}.',
-  'vanCantWait': 'The driver cannot wait; {outside} still outside.',
+  'vanCantWait': 'The driver cannot wait any longer. Still outside: {outside}.',
   'vanHeld': 'The {ride} holds for {rounds} more rounds.',
   'overwatchCrack': "{who} takes a covering shot and cracks {enemy}'s armour.",
   'overwatchHit': '{who} takes a covering shot and catches {enemy}.',
@@ -178,6 +182,21 @@ export const FIGHT_TEXT = {
   'firstCrack': "{who} looses before anyone sees them: the arrow cracks {enemy}'s armour.",
   'firstOut': '{who} looses before anyone sees them, and {enemy} drops without a sound.',
   'firstMiss': "{who} looses before anyone sees them, but the arrow misses {enemy}.",
+  // The Liner (the laser blaster, 2026-12-10; Claude's drafts, the owner's to rewrite). Bank: the held beam banks off the body it landed
+  // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge, and the round after it, when the Liner vents.
+  'bankHit': "{who}'s beam banks off and burns into {enemy}.",
+  'bankCrack': "{who}'s beam banks off and scores {enemy}'s armour.",
+  'bankOut': "{who}'s beam banks off and drops {enemy} too.",
+  'bankMiss': "{who}'s beam banks off and scorches the wall past {enemy}.",
+  'beamHit': "{who}'s beam banks across and burns into {enemy}.",
+  'beamCrack': "{who}'s beam banks across and scores {enemy}'s armour.",
+  'beamOut': "{who}'s beam banks across and drops {enemy}.",
+  'beamMiss': "{who}'s beam banks across, just wide of {enemy}.",
+  'overchargeHit': '{who} overcharges the Liner: a fat white beam burns into {enemy}.',
+  'overchargeCrack': "{who} overcharges the Liner: the beam melts through {enemy}'s armour.",
+  'overchargeOut': '{who} overcharges the Liner, and {enemy} goes down.',
+  'overchargeMiss': '{who} overcharges the Liner, but the beam carves the wall beside {enemy}.',
+  'linerVents': "{who}'s Liner vents, too hot to fire this round.",
   // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
   'jamOk': '{who} blocks the signal.',
@@ -203,7 +222,7 @@ export const FIGHT_TEXT = {
   'shotDead': '{enemy} hits {who} during the pull-out. {who} is dead.',
   'flanked': '{enemy} outflanks {who}.',
   'backupCalled': '{enemy} gets the call for backup out.',
-  'alarmClock': 'The alarm runs out; someone else is on the way.',
+  'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
   'enemyFled': 'The remaining hired guns break and run.',
   'aura': '{who} keeps {target} steady enough to fight.',
@@ -219,6 +238,7 @@ export const FIGHT_TEXT = {
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
   'intent.attack': '{who} attacks {enemy} ({why}).',
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
+  'intent.overcharge': '{who} overcharges the Liner at {enemy} ({why}).', // draft, 2026-12-10
   'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
   'view.bareHands': 'bare hands', // ... and before (draft)
   'view.rifle': 'rifle', // a runner fighting inside with a rifle (Marksmanship), at full odds here (draft, 2026-12-02)
@@ -313,7 +333,7 @@ export const FIGHT_TEXT = {
   'dilemma.vanCantWait.goNow.tradeoff': 'The round still plays, so runners can board before the {ride} goes. Anyone not aboard by the end of it is left behind.',
   'dilemma.vanCantWait.hold': 'Hold the {ride}',
   'dilemma.vanCantWait.hold.tradeoff': 'The {ride} waits {rounds} more rounds. Anyone still outside can board in that time.',
-  'callin.deathsDoor': "{who} is at death's door; fighting on can cost their life.",
+  'callin.deathsDoor': "{who} is at death's door. Fighting on could cost their life.",
   'callin.pullBack': 'Pull back',
   'callin.intentLead': 'The crew is set to:',
   'callin.outside': 'Still outside: {outside}.',
@@ -324,9 +344,9 @@ export const FIGHT_TEXT = {
   'plan.extract': 'Extract: hold until the {ride} arrives, then get everyone aboard.',
   'wayOut': 'The hack is done. The alarm brings {n} more enemies; we still need a way out.',
   'plan.likely': 'Likely enemies: {kinds}.',
-  'plan.noJammer': 'No jammer: radio calls can only be stopped by hitting the caller first.',
-  'plan.noMedic': 'No medic: nobody keeps the hurt on their feet.',
-  'plan.noTechArmour': 'No armour on {tech}: nothing soaks a hit.',
+  'plan.noJammer': 'No jammer on the team, so the only way to stop a radio call is to hit the caller first.',
+  'plan.noMedic': 'No medic on the team, so nobody will keep the wounded on their feet.',
+  'plan.noTechArmour': 'No armour on {tech}, so every hit on them lands in full.',
   'plan.canJam': '{who} can jam radio calls.',
   'plan.techJamStops': 'Jamming means no hack progress that round.',
   // The planning read's build advice (builds slice 3-iii, 2026-11-17). DRAFT wording by Claude, the owner's to rewrite (drafts/writing-tasks.md).
@@ -339,10 +359,11 @@ export const FIGHT_TEXT = {
   'build.threat.group': '{n} enemies at once',
   'build.threat.group.text': 'Several targets at once give a multi-target move room to work.',
   'build.threat.synthetic': '{kinds}',
-  'build.threat.synthetic.text': 'Machines: neither Vector can infect them.',
+  'build.threat.synthetic.text': 'They are machines, so neither Vector can infect them.',
   'build.threat.armoured': '{kinds} in armour',
   'build.threat.armoured.text': 'Cytotoxic infects even when a hit only cracks a plate. A Contagion hit must deal damage, but its jump bypasses armour.',
   'build.answer.move.fits': '{piece} can reach up to {reach} enemies. This fight has enough targets.',
+  'build.answer.move.ready': '{piece} is ready for this fight.', // a move with no reach of its own (Overcharge, 2026-12-10)
   'build.answer.move.few': '{piece} needs at least {need} enemies standing together. There may not be enough.',
   'build.answer.payload.works': '{piece} can affect the {kinds}.',
   'build.answer.payload.blocked': '{piece} cannot affect the {kinds}.',
@@ -350,18 +371,18 @@ export const FIGHT_TEXT = {
   'plan.lossChanceZero': 'No one is forecast to be killed or left behind under these orders.',
   // The risk picker. Cautious rounds half up; steady a third, at least 10 HP; a death on cautious or steady only follows a call the player makes.
   'risk.cautious.label': 'Cautious',
-  'risk.cautious.description': 'Pulls out at half their HP or fewer (rounded up to a whole 10). A watched crew asks you first. Someone can still go down; a death only follows a call you make.',
+  'risk.cautious.description': 'Each runner leaves the fight once they are down to half their HP (rounded up to the nearest 10). If you are watching, the crew asks you first. Someone can still go down, but a death only ever follows a call you make.',
   'risk.steady.label': 'Steady',
-  'risk.steady.description': 'Pulls out at a third of their HP or fewer (rounded up to a whole 10, at least 10). A watched crew asks you first. Someone can still go down; a death only follows a call you make.',
+  'risk.steady.description': 'Each runner leaves the fight once they are down to a third of their HP (rounded up to the nearest 10, and never below 10). If you are watching, the crew asks you first. Someone can still go down, but a death only ever follows a call you make.',
   'risk.committed.label': 'Committed',
-  'risk.committed.description': 'Never pulls out on their own, even with someone down. Fighting on can cost a life.',
+  'risk.committed.description': 'They never leave the fight on their own, even with someone down. Fighting on like that can cost a life.',
   // Buttons
   'button.nextRound': 'Next round',
   'button.changeOrders': 'Change orders',
   'button.autoFight': 'Auto fight',
   'button.pullBack': 'Pull back',
-  'callin.cost': 'Heat +{heat}',
-  'callin.pullBackCost': 'No pay. Heat +{heat}, reputation −{rep}.',
+  'callin.cost': 'Heat goes up by {heat}.',
+  'callin.pullBackCost': 'There is no pay, heat goes up by {heat} and reputation drops by {rep}.',
 };
 
 // Slice 3-ii-a, builds (the owner's wording, 2026-11-17): several variants a line. core/fighttext.js `lineText` picks one by a stable hash of the key

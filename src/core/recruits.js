@@ -22,6 +22,7 @@ import { rollPotential, rollCeiling, rollScoutError, scoutFor, potentialRead, pr
 import { moveCash, money } from './money.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
+import { copyState } from './copy.js';
 
 export const STARTING_ROSTER_CAP = 8;
 export const LEAD_DAYS = 7;
@@ -282,7 +283,7 @@ export function recruitToOperative(r, { condition, history, gear = null }) {
 }
 
 export function hire(prev, recruitId) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const r = state.recruits?.find((x) => x.id === recruitId);
   if (!r || !canHire(state, r).ok) return prev;
   moveCash(state, -signingFee(r), `Signed ${r.handle}`);
@@ -303,19 +304,19 @@ export function hire(prev, recruitId) {
 
 /** One haggle per recruit, rolled by your best talker. Success: 15% lower wage. */
 export function haggle(prev, recruitId) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   const r = state.recruits?.find((x) => x.id === recruitId);
   if (!r || r.haggled) return prev;
   r.haggled = true;
   const talker = bestFor(state.crew, 'social', {});
   const success = talker && d20(nextRng(state)) + talker.value >= 10 + HAGGLE_DIFFICULTY;
   if (success) r.wage = Math.round((r.wage * 0.85) / 50) * 50;
-  r.haggleResult = success ? `${talker.op.handle} talked them down to ${r.wage} a week.` : `${talker ? talker.op.handle : 'You'} tried, but they won't budge.`;
+  r.haggleResult = success ? `${talker.op.handle} talked them down to ${money(r.wage)} a week.` : `${talker ? talker.op.handle : 'You'} tried, but they won't budge.`;
   return state;
 }
 
 export function passRecruit(prev, recruitId) {
-  const state = structuredClone(prev);
+  const state = copyState(prev);
   state.recruits = (state.recruits ?? []).filter((x) => x.id !== recruitId);
   return state;
 }

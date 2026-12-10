@@ -45,6 +45,11 @@ export const SPECIAL_MOVES = {
   // 2026-12-07, the owner's pick in the Ability Lab, "Straight through" (ui/fightstage.js throughShot; was drawn as the ricochet's round).
   // `draw` (another look's name) is still read, for a move drawn as another while it waits for its own.
   through: { title: 'stage.special.through', lead: 600, slow: 2.2, gap: 200, after: 700 },
+  // Ricochet fired from a Liner (2026-12-10, the owner's pick "Bank shot" in docs/mockups/2026-12-10-laser-blaster): the held beam reaches
+  // the first, then banks on through the rest, every leg staying lit until the last lands (ui/fightstage.js beamShot).
+  beam: { title: 'stage.special.beam', lead: 700, slow: 2.4, gap: 120, after: 900 },
+  // Overcharge (the Liner's move): not a burst, so no lead-in; its fat beam is the shot's own look (ui/fightstage.js beamShot, `s.over`).
+  overcharge: { title: 'stage.special.overcharge', lead: 500, slow: 1.6, gap: 160, after: 600 },
 };
 export const SPECIAL_FAST_CUT = 0.6; // Fast plays a special move at this share of its Watch length (on top of the pace's own rate)
 

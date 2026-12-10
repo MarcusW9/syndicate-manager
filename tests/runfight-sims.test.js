@@ -1,6 +1,6 @@
 // The long sweeps of engine 2 inside a run (moved from tests/runfight.test.js on 2026-12-09 so the fast set leaves them out;
-// `npm test` and CI run them). Every fight job played hands-off on every risk level; the death rule (no death on cautious
-// or steady without a push on; on committed a death follows the fight); the report's one cause line. Run with: npm test
+// `npm test` and CI run them). Every fight job played hands-off on every risk level; the report's one cause line. (The death
+// rule is in tests/deathrule-1..3.test.js.) Run with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { autoStep, autoRun } from '../src/core/autorun.js';
@@ -30,20 +30,7 @@ test('the jobs play their fights on engine 2, hands-off, start to finish (the fi
   assert.ok(seen['kidnap:2'] > 0, 'kidnap played engine-2 fights');
 });
 
-test('the new death rule: no death on cautious or steady without a push on; on committed a death follows the fight (the risk the player accepted)', () => {
-  let died = 0; let fights = 0;
-  for (const id of FIVE) for (let seed = 1; seed <= 90; seed++) for (const orders of ['cautious', 'steady', 'committed']) {
-    const s = begin(seed, id, 'loud', { n: 1 + (seed % 3), opts: { callIn: 'never', orders } });
-    s.activeMission.orders = orders;
-    const done = autoRun(s, orders);
-    const am = done.activeMission;
-    if (am.events.some((e) => e.kind === 'battle')) fights += 1;
-    if (orders !== 'committed') assert.deepEqual(am.result.deaths, [], `${id} ${orders} seed ${seed}: no death without committed or a push on`);
-    else for (const d of am.result.deaths) { died += 1; assert.ok(am.events.some((e) => e.kind === 'battle'), `${id} seed ${seed}: a death follows a fight`); }
-  }
-  assert.ok(fights > 200, `${fights} fights`);
-  assert.ok(died > 0, 'committed can cost a life');
-});
+// The death rule over every engine-2 job is in tests/deathrule.js, in three files run at once (deathrule-1..3.test.js).
 
 test('the report of an engine-2 fight has one cause line (past tense) and the feed lines unchanged in its log', () => {
   // Each end line as a pattern: its template with the slots as wildcards.

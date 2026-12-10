@@ -27,14 +27,15 @@ import { spoilsFor } from '../core/loot.js';
 import { TIERS } from '../data/gear.js';
 import { planRead, planTries, leanPicks as leanPicksRaw, bestLine } from '../core/squad.js';
 import { renderBoard, renderPicker, renderCoverage, planLeaders } from './board.js';
+import { meetPop, meetBars, placeMeetPop } from './meetpop.js';
 import { kitsFor } from '../core/gear.js';
 import { renderGearSheet } from './gear.js';
 import { intelFor } from '../core/sidetasks.js';
 import { mentoring } from '../core/development.js';
 import { freelancerAsCrew, MAX_FREELANCERS_PER_JOB, shareOf } from '../core/freelance.js';
-import { renderJobs, rivalRemark, definingHandle, namedHandle, fillNamed, knownPicks, boardOrder, jobStatus } from './jobs.js';
-import { canWork, ask } from './boardwork.js';
-import { renderCallIns } from './jobscreen.js';
+import { renderJobs, rivalRemark, definingHandle, namedHandle, fillNamed, knownPicks, knownRead, readNow, boardRead, boardOrder, jobStatus } from './jobs.js';
+import { canWork, ask, hurry, NOW, SOON } from './boardwork.js';
+import { renderCallIns, ordersLine } from './jobscreen.js';
 import { gearUi, esc, statName, riskBadge, riskWord, districtName, daysLeft, hallLabel, face, statusChip } from './shared.js';
 import { state, backLabel, V, WIDE_QUERY } from './view.js';
 import { fixerPrice } from '../core/seats.js';
@@ -87,22 +88,157 @@ export function leanPicks(state, job, approach) {
 }
 
 /**
+ * Joss's picks off the main thread (2026-12-09): one ask per state, job and approach, shared by everyone waiting on it.
+ * Resolves with the picks (kept in the memo), or null when the ask failed (a newer state; the next draw asks again).
+ */
+function askLean(st, job, ap, urgency) {
+  let out = leanAsked.get(st);
+  if (!out) leanAsked.set(st, (out = new Map()));
+  const key = leanKey(st, job, ap);
+  if (out.has(key)) {
+    if (urgency > SOON) hurry({ kind: 'lean', jobId: job.id, approach: ap }, urgency);
+    return out.get(key);
+  }
+  const m = memoOf(st);
+  const p = ask(st, { kind: 'lean', jobId: job.id, approach: ap }, urgency).then(
+    (picks) => { if (!m.has(key)) m.set(key, picks); return m.get(key); },
+    (why) => { out.delete(key); if (why?.error) console.error(`Joss's picks: ${why.error}`); return null; },
+  );
+  out.set(key, p);
+  return p;
+}
+
+// The page redraws when a read the plan was waiting on lands (ui/app.js sets this; a no-op in Node).
+let onJossRead = () => {};
+export const whenJossReads = (fn) => { onJossRead = fn; };
+const planShowing = (jobId) => !state.activeMission && V.screen === 'jobs' && V.plan?.jobId === jobId;
+
+/**
+ * Joss's picks for this approach if they are known now, else null: they are asked for off the main thread, ahead of the
+ * board's reads, and the plan redraws when they land (2026-12-09: the plan's "what to try" line and the picker's marked pick
+ * froze the page for up to a second while leanPicks ran here). With no worker, read here as before.
+ */
+function leanReady(job, approach) {
+  const st = state;
+  const m = memoOf(st);
+  const key = leanKey(st, job, approach);
+  if (m.has(key)) return m.get(key);
+  const known = knownPicks(st, job, approach);
+  if (known) { m.set(key, known); return known; }
+  if (!canWork()) return leanPicks(st, job, approach);
+  askLean(st, job, approach, NOW).then((p) => { if (p && state === st && planShowing(job.id)) onJossRead(); });
+  return null;
+}
+
+/**
+ * The plan's "what to try" (core/squad.js planTries), worked out once per state and plan: off the main thread where there is a
+ * worker, the plan redrawing when it lands (2026-12-09: it tries every single change, 0.3 s on a desktop for a loud plan, more on
+ * a phone, and ran on every switch of approach). Null until then. With no worker, read here as before.
+ */
+const triesMemo = new WeakMap();
+function triesReady(job, plan, free) {
+  const st = state;
+  let m = triesMemo.get(st);
+  if (!m) triesMemo.set(st, (m = new Map()));
+  const ids = { crew: plan.crew.map((o) => o.id), approach: plan.approach, overwatch: plan.overwatch?.id ?? null, kit: plan.kit ?? null, wheels: plan.wheels?.id ?? null };
+  const freeIds = free.map((o) => o.id);
+  const key = JSON.stringify([job.id, ids, freeIds]);
+  if (m.has(key)) { const v = m.get(key); return v instanceof Promise ? null : v; }
+  if (!canWork()) { const v = planTries(st, job, plan, free); m.set(key, v); return v; }
+  m.set(key, ask(st, { kind: 'tries', jobId: job.id, plan: ids, free: freeIds }, NOW).then(
+    (v) => { m.set(key, v); if (state === st && planShowing(job.id)) onJossRead(); },
+    (why) => { m.delete(key); if (why?.error) console.error(`what to try: ${why.error}`); },
+  ));
+  return null;
+}
+
+/** A plan's squad as Joss read it (core/squad.js jobRead), so the card's risk and the plan's agree. */
+function takeJossRead(plan, r) {
+  V.jossSig = JSON.stringify([r.picks.crew, r.approach, r.picks.overwatch ?? null, r.picks.kit ?? null, r.picks.wheels ?? null]);
+  Object.assign(plan, { crew: r.picks.crew, approach: r.approach, overwatch: r.picks.overwatch ?? null, kit: r.picks.kit ?? null, wheels: r.picks.wheels ?? null,
+    standby: r.picks.standby ?? null, leader: r.picks.leader ?? null, chairLeads: !!r.picks.chair }); // Joss names the leaders too (slice 3)
+}
+/** "Joss's picks" for the plan's approach (core/squad.js leanPicks); standby is the player's call. */
+function takeJossPicks(plan, p) {
+  Object.assign(plan, { crew: p.crew, overwatch: p.overwatch, wheels: p.wheels, standby: p.standby, leader: p.leader ?? null, chairLeads: !!p.chair }); if (p.kit) plan.kit = p.kit;
+  V.jossSig = JSON.stringify([plan.crew, plan.approach, plan.overwatch, plan.kit, plan.wheels]);
+}
+const planSig = (plan) => JSON.stringify([plan.crew, plan.approach, plan.overwatch, plan.kit, plan.wheels, plan.leader, plan.chairLeads]);
+
+/** Run a read on the page, but only after the waiting state has been painted (a browser without workers), so the tap visibly lands. */
+function afterPaint(fn) {
+  if (typeof requestAnimationFrame !== 'function') return fn(); // Node and the tests: no page to paint
+  requestAnimationFrame(() => setTimeout(fn, 0));
+}
+
+// The plans with a read out for them. A plan the player stepped away from (Armoury, another tab) is kept for Back (ui/nav.js),
+// so an answer goes to the plan it was asked for, wherever it is; a plan drawn as waiting with nothing out asks again (renderPlan).
+const pending = new WeakSet();
+
+/**
+ * A job's plan opens at once (2026-12-09, owner: "unacceptable for a 1 second delay on starting missions"). If Joss's read of
+ * the job is known (the board read it in the background), the plan starts from it. If not, the plan shows "Joss is
+ * calculating…" with Go locked (owner: no going without his read), and his read is asked for ahead of the board's others;
+ * when it lands the plan takes it and redraws. With no worker, the waiting state is painted first and the read runs here.
+ */
+export function startPlan(job, plan = V.plan) {
+  const r = knownRead(job);
+  if (r) { takeJossRead(plan, r); plan.reading = null; return; }
+  if (V.plan === plan) V.jossSig = null;
+  plan.reading = 'job';
+  pending.add(plan);
+  const st = state;
+  let inTap = true; // a read had here while the tap is still being handled is drawn by the tap's own draw
+  const land = (read) => {
+    if (plan.reading !== 'job') { pending.delete(plan); return; }
+    const now = state.jobs.find((j) => j.id === job.id);
+    if (!read) { // the ask failed: a newer state (ask again on it), or no worker any more (read here)
+      if (!now) { plan.reading = null; pending.delete(plan); if (V.plan === plan) onJossRead(); return; }
+      if (canWork() && state !== st) { startPlan(now, plan); return; }
+      afterPaint(() => land(boardRead(now)));
+      return;
+    }
+    pending.delete(plan);
+    takeJossRead(plan, read);
+    plan.reading = null;
+    if (!inTap && V.plan === plan && planShowing(job.id)) onJossRead();
+  };
+  if (canWork()) readNow(job).then(land);
+  else afterPaint(() => land(boardRead(job)));
+  inTap = false;
+}
+
+/** The "Joss's picks" button: his squad for this approach, now if known, else once his read lands (Go locked meanwhile). */
+export function jossPicks(job) {
+  const plan = V.plan;
+  const p = leanReady(job, plan.approach);
+  if (p) { takeJossPicks(plan, p); plan.reading = null; return; }
+  const st = state;
+  const ap = plan.approach;
+  plan.reading = 'joss';
+  pending.add(plan);
+  const sig = planSig(plan);
+  askLean(st, job, ap, NOW).then((picks) => {
+    pending.delete(plan);
+    if (plan.reading !== 'joss') return;
+    plan.reading = null;
+    // His picks only take a plan nobody has touched since the tap; otherwise the button is there to tap again.
+    if (picks && state === st && plan.approach === ap && planSig(plan) === sig) takeJossPicks(plan, picks);
+    if (V.plan === plan && planShowing(job.id)) onJossRead();
+  });
+}
+
+/**
  * After a plan draws, get Joss's picks for the other approaches ready, so switching approach finds them: off the main thread
- * where there is a worker (ui/boardwork.js, 2026-11-14), else one at a time while the screen is idle.
+ * where there is a worker (ui/boardwork.js, 2026-11-14; asked SOON, ahead of the board's background reads), else one at a time
+ * while the screen is idle.
  */
 function warmLean(job) {
   const st = state;
   const m = memoOf(st);
   const todo = Object.keys(APPROACHES).filter((ap) => !m.has(leanKey(st, job, ap)));
   if (canWork()) {
-    let out = leanAsked.get(st);
-    if (!out) leanAsked.set(st, (out = new Set()));
-    for (const ap of todo) {
-      const key = leanKey(st, job, ap);
-      if (out.has(key)) continue;
-      out.add(key);
-      ask(st, { kind: 'lean', jobId: job.id, approach: ap }).then((p) => { if (!m.has(key)) m.set(key, p); }, () => out.delete(key));
-    }
+    for (const ap of todo) askLean(st, job, ap, SOON);
     return;
   }
   const next = () => {
@@ -118,6 +254,8 @@ function warmLean(job) {
 export function renderPlan() {
   const job = state.jobs.find((j) => j.id === V.plan.jobId);
   if (!job) { V.plan = null; return renderJobs(); }
+  // A plan put back (Back) while it waited, with nothing out for it any more: ask again, or let the button be tapped again.
+  if (V.plan.reading && !pending.has(V.plan)) { if (V.plan.reading === 'job') startPlan(job); else V.plan.reading = null; }
   warmLean(job);
   const v = jobView(state, job);
   const t = v.tpl;
@@ -174,10 +312,10 @@ export function renderPlan() {
   const notes = [];
   if (toughest !== 'low') {
     const row = cov.rows.find((x) => x.effective === toughest);
-    if (row) notes.push(`Weakest: ${row.name} · ${row.handler ? `${row.handler.op.handle} ${row.handler.stat} ${row.handler.value}` : 'nobody can'}`);
+    if (row) notes.push(`Biggest risk: the ${row.name.toLowerCase()}. ${row.handler ? `${row.handler.op.handle} handles it with ${statLabel(row.handler.stat).toLowerCase()} ${row.handler.value}.` : 'Nobody on the team can handle it.'}`);
     // No encounter at the plan's level: the job's own crises set it (2026-12-05: the plan read mid beside "all low"). Name them,
     // as their row in What they'll meet does.
-    else if (read.level === toughest && read.weakest) notes.push(`Weakest: the crises · ${read.weakest.op.handle} ${statLabel(read.weakest.stat).toLowerCase()} ${read.weakest.value}`);
+    else if (read.level === toughest && read.weakest) notes.push(`Biggest risk: the crises along the way. ${read.weakest.op.handle} handles them with ${statLabel(read.weakest.stat).toLowerCase()} ${read.weakest.value}.`);
     // Drop "Weak on tech · Signal 9" when the weakest point already says "Signal tech 9".
     if (row?.handler) for (let i = warnings.length - 1; i >= 0; i--) if (warnings[i].startsWith(`Weak on ${row.handler.stat} · ${row.handler.op.handle} `)) warnings.splice(i, 1);
   }
@@ -188,11 +326,12 @@ export function renderPlan() {
   V.planTryList = [];
   if (picked.length && toughest !== 'low') {
     const free = state.crew.filter((o) => !o.freelance && o.id !== V.plan.wheels && availability(state, o).ok);
-    V.planTryList = planTries(state, job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp }, free);
-    if (!V.planTryList.length) {
-      const picks = leanPicks(state, job, V.plan.approach);
+    const tries = triesReady(job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp }, free);
+    V.planTryList = tries ?? []; // null while the worker looks: the line fills in when it lands
+    if (tries && !V.planTryList.length) {
+      const picks = leanReady(job, V.plan.approach); // null while Joss is still reading off the main thread: the line fills in when he's done
       const order = ['low', 'moderate', 'high', 'extreme'];
-      if (order.indexOf(picks.level) < order.indexOf(toughest)) V.planTryList = [{ kind: 'joss', picks, level: picks.level }];
+      if (picks && order.indexOf(picks.level) < order.indexOf(toughest)) V.planTryList = [{ kind: 'joss', picks, level: picks.level }];
     }
   }
   const tryWord = (tr) => ({ approach: () => `switch to ${APPROACHES[tr.approach].name}`, swap: () => `${tr.op.handle} for ${tr.out.handle}`, add: () => `add ${tr.op.handle}`,
@@ -206,7 +345,9 @@ export function renderPlan() {
   // sits under On their own, where the risk is picked, and its gaps (no medic ...) join the warnings.)
   const canSend = handsOffAllowed(t);
   const watchWord = watchByDay(state, job) ? 'Watch each stop' : 'Watch live';
-  const sendGo = (() => {
+  // While Joss reads the job (startPlan) or picks a squad ("Joss's picks"), nothing goes out without his read (owner, 2026-12-09).
+  const reading = !!V.plan.reading;
+  const sendGo = reading ? `<div class="planbar__go"><button class="btn btn--primary is-reading" disabled aria-busy="true">${esc(`${NAMES.partner} is calculating…`)}</button></div>` : (() => {
     // Send them, with Watch live beside it (playtest, 2026-11-07): the other way to run it is one tap away instead of inside the
     // Orders fold. Picking one also sets plan.mode, so the fold agrees.
     const away = V.plan.mode !== 'live' && canSend;
@@ -216,8 +357,9 @@ export function renderPlan() {
     const other = !canSend ? '' : `<button class="btn btn--ghost planbar__alt" data-action="${away ? 'start-job' : 'send-job'}" ${V.plan.crew.length ? '' : 'disabled'}>${away ? watchWord : 'Send them'}</button>`;
     return `<div class="planbar__go">${main}${other}</div>`;
   })();
-  const riskNow = picked.length ? riskRead(toughest) : '<span class="risk risk--none">no crew yet</span>';
-  const why = !picked.length ? `<span class="planbar__why">${esc(`Pick up to ${most}; ${t.crewSize} recommended`)}</span>`
+  const riskNow = reading && !picked.length ? '<span class="risk risk--none risk--reading">reading the job</span>'
+    : picked.length ? riskRead(toughest) : '<span class="risk risk--none">no crew yet</span>';
+  const why = reading && !picked.length ? `<span class="planbar__why" role="status">${esc(`${NAMES.partner} is calculating…`)}</span>` : !picked.length ? `<span class="planbar__why">${esc(`Pick up to ${most}; ${t.crewSize} recommended`)}</span>`
     : notes.length === 1 && !V.planTryList.length ? `<span class="planbar__why">${esc(notes[0])}</span>`
     : (() => {
       // One line until asked (2026-11-05): the reason, then a tap for the rest and what to try.
@@ -283,7 +425,7 @@ export function renderPlan() {
           ${jossLine ? `<p class="jossline"><b>${esc(NAMES.partner)}:</b> ${esc(jossLine)}</p>` : ''}
           ${warnHtml}
           <p class="muted small">Tap a card to pick who goes. <button class="infobtn" data-action="board-rules" aria-expanded="${V.boardRulesOpen}" aria-label="How the squad works">${V.boardRulesOpen ? '×' : 'i'}</button></p>
-          ${V.boardRulesOpen ? `<p class="muted small">Each person short of ${t.crewSize}: −1 on every roll. A second person within 3 of whoever rolls backs them up: +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
+          ${V.boardRulesOpen ? `<p class="muted small">The job wants ${t.crewSize}. Every roll gets −1 for each person short of that. If someone else on the team is nearly as good at the stat being rolled (within 3 points of whoever rolls), they back them up and the roll gets +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
           ${renderMentoring(picked)}
         </section>
         <section class="jx-panel psec psec--meet scrollbox" aria-label="What they'll likely meet">${renderMeet(cov, owOp, was, picked.length ? crisesRow(read) : null)}</section>
@@ -311,11 +453,11 @@ export function renderPlan() {
   const std = crewAgainstStandard(picked, v.threat);
   const sp = spoilsFor(state, v.threat, { heist: !!v.heist });
   const notesHtml = [
-    v.threatDelta ? (() => { // two numbers (2026-11-19): what they meet moves with the threat (core/incidents.js), the job's own calls by the delta
-      const met = Math.abs(Math.round(rollTarget({ ...t, threat: v.threat })) - Math.round(rollTarget(t)));
-      const calls = Math.abs(v.threatDelta);
-      const pts = (n) => (n === 1 ? 'one point' : `${n} points`);
-      return `<p class="muted small">${v.threatDelta > 0 ? 'Hotter' : 'Quieter'} than usual: what they'll meet is ${pts(met)} ${v.threatDelta > 0 ? 'harder' : 'easier'}, the job's own calls ${pts(calls)}.</p>`;
+    v.threatDelta ? (() => { // the effect in words (2026-12-09, supersedes the two numbers of 2026-11-19): trouble on the way moves
+      // with the threat (core/incidents.js), the job's own choices by the delta (core/mission.js rollDifficulty)
+      const hot = v.threatDelta > 0;
+      const bit = Math.abs(v.threatDelta) > 1 ? '' : 'a little ';
+      return `<p class="muted small">${hot ? 'Hotter' : 'Quieter'} than usual. Trouble the crew runs into on the way will be ${hot ? 'tougher' : 'easier'}, and the choices you make during the job will be ${bit}${hot ? 'harder' : 'easier'} to pull off.</p>`;
     })() : '',
     v.hinted ? '<p class="intel">Intel unreliable: something about this job may not be what you were told.</p>' : '',
     rivalRemark(v),
@@ -360,36 +502,37 @@ export function renderPlan() {
         ${notesHtml ? `<div class="psheet__notes">${notesHtml}</div>` : ''}
       </section>
       <section class="jx-panel pplan" aria-label="${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'}">
-        <h2 class="psec__h">${isJoss ? `${esc(NAMES.partner)}'s plan` : 'Your plan'}${goes.length ? '' : ' <i>//</i> nobody yet'}</h2>
+        <h2 class="psec__h">${isJoss || V.plan.reading === 'job' ? `${esc(NAMES.partner)}'s plan` : 'Your plan'}${goes.length ? '' : V.plan.reading === 'job' ? ' <i>//</i> calculating' : ' <i>//</i> nobody yet'}</h2>
         <div class="pplan__cols">
           <div class="pplan__col">
             <small class="plbl">Approach</small>
-            <div class="papcard"><span class="papcard__top"><strong>${esc(ap.name)}</strong></span><span class="pfx">${approachFx(V.plan.approach, v.threat)}</span></div>
-            ${(() => {
+            ${V.plan.reading === 'job' ? '<p class="muted small preading">Picking one…</p>' : `<div class="papcard"><span class="papcard__top"><strong>${esc(ap.name)}</strong></span><span class="pfx">${approachFx(V.plan.approach, v.threat)}</span></div>`}
+            ${V.plan.reading === 'job' ? '' : (() => {
               // Only the approaches that would do better with this crew (2026-12-04: a line of the same level said nothing).
               const better = levels ? Object.keys(APPROACHES).filter((k) => k !== V.plan.approach && RANK.indexOf(levels[k]) < RANK.indexOf(toughest)) : [];
               return better.length ? `<p class="papalt">With this crew: ${better.map((k) => `${esc(APPROACHES[k].name)} would be <b class="jx-risk--${levels[k]}">${esc(riskWord(levels[k]))}</b>`).join(' · ')}</p>` : '';
             })()}
             <small class="plbl">Who goes</small>
-            ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span></span></li>`).join('')}</ul>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
+            ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span></span></li>`).join('')}</ul>` : V.plan.reading === 'job' ? `<p class="muted small preading" role="status">${esc(`${NAMES.partner} is calculating…`)}</p>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
             ${renderMentoring(picked)}
           </div>
           <div class="pplan__col">
             <small class="plbl">The read</small>
-            <div class="pplan__read">${riskNow}<p>${esc(picked.length ? notes[0] : `Pick up to ${most}; ${t.crewSize} recommended`)}</p></div>
+            <div class="pplan__read">${riskNow}<p>${esc(picked.length ? notes[0] : V.plan.reading === 'job' ? 'Who goes, and the risk, in a moment' : `Pick up to ${most}; ${t.crewSize} recommended`)}</p></div>
             ${warnHtml}
             <small class="plbl">Orders</small>
-            <p class="pplan__orders">${esc(`Call me in: ${CALL_IN[callNow].name.toLowerCase()}`)}${callNow === 'every' ? '' : ` · ${esc(ORDERS[ordersNow].name.toLowerCase())} on their own`}</p>
+            <p class="pplan__orders">${esc(ordersLine(callNow, ordersNow))}</p>
             ${lossHtml}
           </div>
           <div class="pplan__col pplan__col--meet">
-            <small class="plbl">What they'll meet <i>${cov.rows.length + (crises ? 1 : 0)}${cov.rows.length && meetAllLow ? ' · all low' : ''}</i></small>
-            <ul class="pmeet">${crises ? `<li><span>${esc(crises.name)}</span><em class="jx-risk--${esc(crises.level)}">${esc(riskWord(crises.level))}</em></li>` : ''}${cov.rows.map((r) => `<li><span>${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</span><em class="jx-risk--${esc(r.effective)}">${esc(r.effective === 'safe' ? 'safe' : riskWord(r.effective))}</em></li>`).join('')}</ul>
+            <small class="plbl">What they'll meet <i>${V.plan.reading === 'job' ? '' : cov.rows.length + (crises ? 1 : 0)}${V.plan.reading !== 'job' && cov.rows.length && meetAllLow ? ' · all low' : ''}</i></small>
+            ${V.plan.reading === 'job' ? '<p class="muted small preading">Once the approach is picked</p>' : `<ul class="pmeet">${crises ? meetRow('crises', esc(crises.name), crises.level) : ''}${cov.rows.map((r, i) => meetRow(String(i), `${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}`, r.effective)).join('')}</ul>`}
           </div>
         </div>
-        <div class="pplan__go">${sendGo}<button class="pplan__setup" data-action="plan-step" data-id="setup">Set it up yourself ›</button></div>
+        <div class="pplan__go">${sendGo}<button class="pplan__setup" data-action="plan-step" data-id="setup" ${V.plan.reading === 'job' ? 'disabled' : ''}>Set it up yourself ›</button></div>
       </section>
     </div>
+    ${V.plan.meetPop != null && V.plan.reading !== 'job' ? meetPop(V.plan.meetPop, cov, crises) : ''}
     ${overlays}`;
 }
 
@@ -417,7 +560,7 @@ function approachFx(k, threat) {
   if (a.days < 0) out.push(['good', `${a.days} day`]);
   if (a.days > 0) out.push(['cost', `+${a.days} day`]);
   if (a.heat) out.push(['cost', `heat +${a.heat}`]);
-  if (a.neural) out.push(['cost', `neural ${a.neural} a hack`]);
+  if (a.neural) out.push(['cost', `+${a.neural} neural load per hack`]);
   if (a.bribePerThreat) out.push(['cost', `bribes ${esc(money(fixerPrice(state, a.bribePerThreat * threat)))}`]); // as paid (the back room's Fixer)
   return out.map(([tone, text]) => `<span class="pfx__c pfx__c--${tone}">${text}</span>`).join('');
 }
@@ -430,7 +573,7 @@ function routePlan(job, v) {
   const stops = prepPlan(job);
   if (!stops.length) return '';
   const days = Math.max(1, v.days + (APPROACHES[V.plan.approach]?.days ?? 0));
-  return `<div class="routeplan"><p class="routeplan__h small"><strong>The route</strong> · ${days} days: a stop a day, then the job. Each stop can make the job easier, or put them on alert.</p>
+  return `<div class="routeplan"><p class="routeplan__h small"><strong>The route</strong> takes ${days} days: one stop a day, then the job. Each stop can make the job easier, or tip off the people you're after.</p>
     <ol class="routeplan__list">${stops.map((p, i) => `<li><span class="routeplan__day">Day ${i + 1}</span><span>${esc(p.place.charAt(0).toUpperCase() + p.place.slice(1))}</span></li>`).join('')}<li class="is-job"><span class="routeplan__day">Day ${days}</span><span>The job itself</span></li></ol></div>`;
 }
 
@@ -482,7 +625,8 @@ function overReadFor() {
 function jossFor(slot) {
   const job = state.jobs.find((j) => j.id === V.plan?.jobId);
   if (!job) return null;
-  const p = leanPicks(state, job, V.plan.approach);
+  const p = leanReady(job, V.plan.approach); // null while Joss is still reading: no marked pick until he's done
+  if (!p) return null;
   const out = { over: p.overwatch, van: p.wheels };
   if (slot in out) return out[slot] ?? null;
   return p.crew.find((id) => !V.plan.crew.includes(id)) ?? null;
@@ -541,6 +685,9 @@ function heistPlanLine(job) {
 /** The plan's coverage read under a heading that folds it away (owner, 2026-10-29: useful but
  *  not essential, and long on a phone). Folded by default on phones, open on wider screens; the
  *  choice holds for the session. Folded, the heading still flags any gap nobody can cover. */
+/** A row of Joss's plan's What they'll meet: the whole row a button (44px) that opens its box (ui/meetpop.js), the risk as lit bars. */
+const meetRow = (key, nameHtml, level) => `<li><button class="pmeet__row ${V.plan.meetPop === key ? 'is-on' : ''}" data-action="meet-pop" data-id="${key}" aria-haspopup="dialog" aria-expanded="${V.plan.meetPop === key}"><span>${nameHtml}</span>${meetBars(level)}</button></li>`;
+
 /**
  * The job's own crises as a row of What they'll meet (2026-12-05): its scripted decisions, rolled on its key stats (core/risk.js
  * assessJob). They can set the plan's level when every encounter is low, so they get a row beside them. null with nobody picked.
@@ -549,7 +696,7 @@ export function crisesRow(read) {
   const w = read?.weakest;
   if (!w) return null;
   const stat = statLabel(w.stat).toLowerCase();
-  return { name: `The job's crises (${stat})`, level: read.level, who: `${w.op.handle} (${stat} ${w.value}) · needs ${w.need}+`,
+  return { name: 'Crises along the way', level: read.level, who: `The hardest of them test ${stat}. ${w.op.handle}'s ${stat} is ${w.value}, so they need ${w.need} or more on the die.`,
     why: `The job's own crises are rolled on its key stats, by whoever is best at each. The hardest for this crew is ${stat}: ${w.op.handle}'s ${w.value} needs ${w.need} or more on a d20 for a typical one, about ${Math.round(w.chance * 100)}%.` };
 }
 
@@ -581,6 +728,7 @@ const MEET_COLUMN_QUERY = '(min-width: 1100px)';
  * itself. Only when that leaves most of the window; on a short screen the page scrolls. A no-op elsewhere.
  */
 export function fitPlan(rootEl) {
+  placeMeetPop(rootEl); // Joss's plan: an open row's box beside its row (ui/meetpop.js)
   const box = rootEl?.querySelector?.('.pjob--setup .psetup');
   if (!box || typeof window === 'undefined') return;
   const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
