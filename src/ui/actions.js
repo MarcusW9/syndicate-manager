@@ -68,8 +68,9 @@ export function onClick(e) {
     case 'week-bills': V.billsOpen = !V.billsOpen; break; // Today's week: tap the bills for wages and rent (2026-11-30)
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
     case 'report-page': V.reportPage = Number(id) === 1 ? 1 : 0; break; // a report's two pages, The crew and The numbers (2026-11-29)
-    case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; break;
+    case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; V.newsUnread = false; break;
     case 'news-filter': V.newsFilter = id; break; // Today's All news: one kind of update (2026-11-30)
+    case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
