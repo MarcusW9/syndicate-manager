@@ -29,6 +29,7 @@ const PATHS = {
   person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
   // Gear (slice 5): one per item type in data/gear.js.
   rifle: '<path d="M2 12h15l2-1.5h3M5 12l-1.5 5h3L8 12M11 12v2.5M9 9h5"/>', // a long gun with a scope
+  assault: '<path d="M4 11h13l2-1h2M6 11l-1.5 5h3L9 11M11 11l1 5h2l-1-5M8 8.5h4"/>', // a short gun with a magazine (2026-12-10)
   pistol: '<path d="M4 7h15v4h-7l-2 7H6l2-7H4z"/>', // a handgun
   nunchaku: '<path d="M3 15l8 0M15 9l6-5"/><path d="M11 15q2 0 2-2t2-4"/>', // two rods on a chain (2026-12-02)
   bow: '<path d="M7 3q9 9 0 18"/><path d="M7 3v18"/><path d="M4 12h17l-3-2.5M21 12l-3 2.5"/>', // a strung bow and an arrow (2026-12-07)

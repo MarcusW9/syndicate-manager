@@ -10,13 +10,13 @@
 // rolling one never changes anything else that happens in the game.
 
 import { makeRng, pick } from './rng.js';
-import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES } from '../data/gearLooks.js';
+import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES, ASSAULT_FRAMES } from '../data/gearLooks.js';
 import { SIDEARM_QUIRKS, TIERS } from '../data/gear.js';
 
 /** Types that have looks. */
-export const HAS_LOOKS = { rifle: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS };
+export const HAS_LOOKS = { rifle: RIFLE_LOOKS, assault: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS }; // the two rifles share one look table, split by frame
 // The third part of each look: a rifle's engraving, a sidearm's mod (its key and its table).
-const EXTRA = { rifle: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'] };
+const EXTRA = { rifle: ['engraving', 'engravings'], assault: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'] };
 
 function seedOf(state, key) {
   let h = 2166136261;
@@ -39,7 +39,9 @@ export function rollLook(state, key, tier = 'standard', type = 'rifle') {
   const shelf = (TIERS[tier]?.step ?? 0) > 0 ? 'verified' : 'standard'; // a look shelf: plain or dressed up (a tier above Verified wears the Verified shelf for now)
   const odds = L.odds[shelf];
   const onShelf = (t) => Object.keys(L[t]).filter((k) => !L[t][k].tier || L[t][k].tier === shelf);
-  const frame = pick(rng, onShelf('frames'));
+  // The two rifles (2026-12-10): an assault rifle rolls the short frames, a long rifle the rest.
+  const fits = (f) => (type === 'assault' ? ASSAULT_FRAMES.includes(f) : type === 'rifle' ? !ASSAULT_FRAMES.includes(f) : true);
+  const frame = pick(rng, onShelf('frames').filter(fits));
   const finish = pick(rng, onShelf('finishes'));
   const extra = rng() < odds[slot] ? pick(rng, odds[table] ?? Object.keys(L[table])) : null;
   const charm = rng() < odds.charm ? pick(rng, odds.charms) : null;

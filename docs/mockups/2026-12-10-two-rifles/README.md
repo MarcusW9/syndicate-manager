@@ -7,3 +7,7 @@ Step 2 of `drafts/PROPOSAL-weapon-types.md` (section 8), after the sniper every 
 ## Round 1 (2026-12-10)
 
 The frames split (long: marksman, heavy, heritage; assault: carbine, bullpup), a rules proposal (price, bag, perch, inside, weapon order, perks, where it comes from, what comes later) and four questions: the long rifle inside, the assault rifle's numbers, rifles already owned, the frames.
+
+## The owner's picks (2026-12-10)
+
+All four proposals: the long rifle can be fired inside at −3 up close; the assault rifle is damage 4, −1 up close, 1,800, two bag cells; rifles already owned split by frame; the assault rifle uses the carbine and bullpup frames. Built the same day (save v112; `docs/BATTLES.md` "Rifles inside").

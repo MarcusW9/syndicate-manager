@@ -92,7 +92,7 @@ function kitLine(op, kitId) {
 // M, and gear-mat.mjs, N3 without the fit glow): each runner a column, their photo on top and what
 // they carry on a straight grid of cells under it, two cells wide. Long things (rifle, drone, deck)
 // take 2×1, as wide as the photo; small things 1×1. Display only: the bag's own sizes are data/gear.js.
-const LONG = new Set(['rifle', 'drone', 'deck']);
+const LONG = new Set(['rifle', 'assault', 'drone', 'deck']);
 // The role as the stat it leans on, drawn before the handle.
 const ROLE_STAT = { tech: 'tech', face: 'social', muscle: 'combat', medic: 'medical', driver: 'piloting', infiltrator: 'stealth' };
 const PINS = ['#ff4f7b', '#36d6c3', '#f5b942', '#b48cff', '#5fe0a5', '#ff9a5a'];

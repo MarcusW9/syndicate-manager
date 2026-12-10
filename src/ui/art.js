@@ -1979,7 +1979,7 @@ function nunchakuShapes({ tier, light, neon }) {
 
 // A folding bow with no look yet (a test's bare item): the Jackknife, street or anodised (2026-12-07; ui/bowart.js).
 const plainBow = ({ tier, light, neon }) => bowBuild({ light, neon, look: { frame: 'jackknife', finish: upTier(tier) ? 'anodised' : 'alloy' } });
-const GEAR_SHAPES = { rifle: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow };
+const GEAR_SHAPES = { rifle: rifleShapes, assault: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow };
 
 /** True when this item type has a drawing (otherwise the UI shows its line icon). */
 export const hasGearArt = (type) => !!(GEAR_SHAPES[type] || SQUARE_SHAPES[type]);
@@ -2007,7 +2007,7 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
   if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
   const squareShape = SQUARE_SHAPES[item.type]?.[toolFrameOf(item)];
   if (squareShape) return squareArt(item, squareShape, { carrier, width, bare });
-  const build = item.look && { rifle: rifleBuild, pistol: sidearmBuild, bow: bowBuild }[item.type];
+  const build = item.look && { rifle: rifleBuild, assault: rifleBuild, pistol: sidearmBuild, bow: bowBuild }[item.type];
   const tool = TOOL_SHAPES[item.type]?.[toolFrameOf(item)];
   const shapes = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
   if (!shapes) return null;
@@ -2023,7 +2023,7 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
 // What shows on a portrait: one item at a time (owner's call), the most telling first. Only the
 // rifle has a drawing so far; it hangs across the back, stock low on the left, muzzle up behind
 // the right shoulder, with its sling across the chest.
-const ON_PORTRAIT = ['rifle'];
+const ON_PORTRAIT = ['rifle', 'assault'];
 
 function portraitGear(op, c, f) {
   const item = carried(op).find((i) => ON_PORTRAIT.includes(i.type));

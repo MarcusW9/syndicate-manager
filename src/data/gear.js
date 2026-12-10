@@ -22,7 +22,7 @@
 export const BAG = { cols: 4, rows: 2 };
 export const SOCKETS = 2;
 /** How many bag cells an item takes (a 3×1 strip, or one cell). Only weapons and tools go in the bag. */
-export const CELLS = { rifle: 3, pistol: 3, drone: 3, deck: 3, nunchaku: 2 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1
+export const CELLS = { rifle: 3, assault: 2, pistol: 3, drone: 3, deck: 3, nunchaku: 2 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1
 
 export const SLOTS = {
   weapon: { name: 'Weapon' },
@@ -76,12 +76,12 @@ export const LOOT = {
   heistFloor: 'custom',
   // A won fight at home or on a post (a held hall raid, a held hit post): what the attackers leave behind (Q5b).
   // chance of anything; tier odds as above (Standard the rest); a type from its own pool.
-  taken: { chance: 0.5, tiers: { verified: 25 }, pool: { pistol: 40, vest: 22, medkit: 14, picks: 12, rifle: 12 } },
+  taken: { chance: 0.5, tiers: { verified: 25 }, pool: { pistol: 40, vest: 22, medkit: 14, picks: 12, rifle: 7, assault: 5 } },
   pool: {
-    standard: { pistol: 22, vest: 16, deck: 14, medkit: 14, picks: 14, rifle: 8, drone: 4, reflex: 4, cortex: 4 },
-    verified: { pistol: 22, vest: 16, deck: 14, medkit: 14, picks: 14, rifle: 8, drone: 4, reflex: 4, cortex: 4 },
-    custom: { pistol: 22, vest: 16, deck: 14, medkit: 14, picks: 14, rifle: 8, drone: 4, reflex: 4, cortex: 4 },
-    premium: { pistol: 22, vest: 16, deck: 14, medkit: 14, picks: 14, rifle: 8, drone: 4, reflex: 4, cortex: 4 },
+    standard: { pistol: 22, vest: 16, deck: 14, medkit: 14, picks: 14, rifle: 5, assault: 3, drone: 4, reflex: 4, cortex: 4 },
+    verified: { pistol: 22, vest: 16, deck: 14, medkit: 14, picks: 14, rifle: 5, assault: 3, drone: 4, reflex: 4, cortex: 4 },
+    custom: { pistol: 22, vest: 16, deck: 14, medkit: 14, picks: 14, rifle: 5, assault: 3, drone: 4, reflex: 4, cortex: 4 },
+    premium: { pistol: 22, vest: 16, deck: 14, medkit: 14, picks: 14, rifle: 5, assault: 3, drone: 4, reflex: 4, cortex: 4 },
   },
 };
 
@@ -90,11 +90,21 @@ export const GEAR = {
     // Inside too (owner, 2026-12-02): a rifle carried by a runner in the fight is a heavy gun, `damage` 5 as its overwatch shot, rolled on
     // `aim` (Marksmanship), `closeRange` off the roll at close range (a closed zone, data/incidents.js ZONES `open: false`, or an enemy whose group
     // the shooter is in among). A sidearm in the bag still comes first (core/battle.js weaponOf). docs/BATTLES.md "Rifles inside".
-    name: 'Rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 2,
-    desc: 'Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. Carried inside, a heavy gun on Marksmanship, −2 to hit at close range.',
+    // The long rifle (owner, 2026-12-10, docs/mockups/2026-12-10-two-rifles/): today's rifle became two items. This one keeps the id `rifle`
+    // (overwatch kits, sites' sightlines, the Marksman specialisation and saves all name it) and the marksman, heavy and heritage frames;
+    // inside it is a long gun in a corridor, `closeRange` 3 (was 2). The assault rifle below is the inside gun.
+    name: 'Long rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 3,
+    desc: 'The sniper\'s gun. Overwatch with Marksmanship: sees the open ground, not inside, fires every round in a fight. Carried inside, a heavy gun on Marksmanship, −3 to hit at close range.',
     // everyRound (the sniper, owner 2026-12-09, drafts/PROPOSAL-weapon-types.md 3): in a fight it fires every round it has a target, spends no
     // uses and makes its heat once a fight; `uses` are now the crises' saves only (core/mission.js). false puts back the two shots a job.
     overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5, everyRound: true }, // Marksmanship since 2026-12-01 (was combat, Shooting)
+  },
+  assault: {
+    // The assault rifle (owner, 2026-12-10): the inside gun, short and quick to point. Damage 4 on Marksmanship, `closeRange` 1, two bag cells;
+    // no overwatch (it cannot take the perch). The carbine and bullpup frames (data/gearLooks.js ASSAULT_FRAMES). In the weapon order after a
+    // sidearm and before the long rifle (core/battle.js weaponOf). Suppress, its own order, comes later (drafts/PROPOSAL-weapon-types.md 4).
+    name: 'Assault rifle', slot: 'weapon', price: 1800, damage: 4, aim: 'marksmanship', closeRange: 1,
+    desc: 'The inside gun: short and quick to point. A heavy gun on Marksmanship, only −1 to hit at close range. Cannot take overwatch.',
   },
   pistol: {
     name: 'Sidearm', slot: 'weapon', price: 600, bonus: { combat: 1 }, damage: 3,

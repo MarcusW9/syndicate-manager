@@ -69,11 +69,12 @@ export const maxHp = (op) => BATTLE.hp + Math.floor((op.stats.cool ?? 0) / BATTL
  */
 export function weaponOf(op) {
   const guns = carried(op).filter((i) => GEAR[i.type]?.slot === 'weapon');
-  // A sidearm first (the hardest-hitting), then a gun with its own fight damage (a rifle, 2026-12-02), then a folding bow (2026-12-07),
+  // A sidearm first (the hardest-hitting), then an assault rifle (2026-12-10), then a gun with its own fight damage (a long rifle, 2026-12-02),
+  // then a folding bow (2026-12-07),
   // then a close weapon (the nunchaku).
   const ranged = (i) => GEAR[i.type]?.damage && !GEAR[i.type].close;
   const item = guns.filter((i) => sidearmStats(i)).sort((a, b) => sidearmStats(b).damage - sidearmStats(a).damage)[0]
-    ?? guns.find((i) => ranged(i) && !GEAR[i.type].bow) ?? guns.find(ranged) ?? guns.find((i) => GEAR[i.type]?.damage) ?? null;
+    ?? guns.find((i) => i.type === 'assault') ?? guns.find((i) => ranged(i) && !GEAR[i.type].bow) ?? guns.find(ranged) ?? guns.find((i) => GEAR[i.type]?.damage) ?? null;
   const s = sidearmStats(item);
   const perk = { damage: perkSum(counted(op), 'damage'), pierce: perkSum(counted(op), 'pierce') }; // gear perks (data/gearPerks.js)
   if (s) return { name: itemTitle(item), damage: s.damage + perk.damage, pierce: s.pierce + perk.pierce };

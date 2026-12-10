@@ -152,7 +152,7 @@ test('overwatch needs the kit: carried rifles and drones only, and a pro rifle s
   arm(s, c.id, 'rifle:verified');
   const pro = bestSave({ victim: a, able: [a], overwatch: { kit: 'rifle', left: 2 }, overwatchOp: c, zone: 'inside', diff: 6 });
   assert.equal(pro.value, street.value + 1);
-  assert.ok(pro.notes.some((n) => /Verified rifle \+1/.test(n)));
+  assert.ok(pro.notes.some((n) => /Verified long rifle \+1/i.test(n)));
   assert.equal(overwatchKit(a, 'rifle'), null);
 });
 

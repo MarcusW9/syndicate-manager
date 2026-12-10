@@ -32,7 +32,7 @@ import { STARTING_ROSTER_CAP, rollEndurance } from '../core/recruits.js';
 import { prepareOperative, rollPotential, rollScoutError, scoutFor, potentialRead } from '../core/development.js';
 import { nextRng } from '../core/random.js';
 import { refreshFreelancers } from '../core/freelance.js';
-import { GEAR, makeItem, rollPerks } from '../core/gear.js';
+import { GEAR, makeItem, rollPerks, carried } from '../core/gear.js';
 import { specialLook } from '../core/fightmap.js';
 import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
@@ -1344,6 +1344,18 @@ function migrate(state) {
       ow.hp = Math.max(1, ow.max - (op?.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0));
     }
     state.version = 111;
+  }
+  if (state.version === 111) {
+    // v112: the two rifles (owner, 2026-12-10; docs/mockups/2026-12-10-two-rifles/). The frame decides: a rifle on a carbine or bullpup
+    // frame becomes an assault rifle (type `assault`, the inside gun, no overwatch), the rest stay `rifle`, now the long rifle. Its look,
+    // name, tier and perks are kept; the bag's cell stays where it was (the assault rifle takes two cells, so it still fits). A rifle carried
+    // by someone on overwatch with a rifle on a job in progress (here or away) stays a long rifle, so the perch they hold keeps its kit.
+    const onPerch = new Set([state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter((am) => am?.overwatch?.kit === 'rifle').map((am) => am.overwatch.id));
+    const short = (i) => i?.type === 'rifle' && ['carbine', 'bullpup'].includes(i.look?.frame);
+    const people = [...(state.crew ?? []), ...(state.freelancers ?? [])].filter((op) => op && !onPerch.has(op.id));
+    for (const item of [...(state.stash ?? []), ...people.flatMap((op) => carried(op))].filter(short)) item.type = 'assault';
+    for (const o of (state.armoury?.offers ?? []).filter(short)) o.type = 'assault';
+    state.version = 112;
   }
   repairCrewsOut(state);
   return state;
