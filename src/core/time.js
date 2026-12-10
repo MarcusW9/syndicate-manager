@@ -28,6 +28,7 @@ import { weeklyRecord } from './record.js';
 import { weeklyLoyalty } from './loyalty.js';
 import { weeklyFame } from './fame.js';
 import { checkRetirement } from './retirement.js';
+import { dormFitOuts } from './hallfloors.js';
 import { weeklyPoach } from './mobility.js';
 import { weeklyOath } from './oath.js';
 import { weeklyRivals } from './rivals.js';
@@ -72,16 +73,20 @@ export function advanceDay(prev) {
   startCashDay(state); // the top bar shows today's change against this, and what made it up (cashToday)
 
   const medicDays = medicExtra(state);
+  const fitOut = dormFitOuts(state); // a Capsules or Pods dorm (core/hallfloors.js, 2026-12-10): { [opId]: tier }
   for (const op of state.crew) {
     expireStatuses(op, state.day);
     const c = op.condition;
     const home = homeOf(state, op); // their hall's rooms help while they're home (core/hallbuild.js)
-    c.fatigue = Math.max(0, c.fatigue - (hasRoom(home, 'canteen') ? ROOM_EFFECT.canteenRest : 8)); // resting recovers
+    const dorm = home ? fitOut[op.id] : null; // their dorm's fit-out helps while they're home
+    c.fatigue = Math.max(0, c.fatigue - (hasRoom(home, 'canteen') ? ROOM_EFFECT.canteenRest : 8) - (dorm?.rest ?? 0)); // resting recovers
     c.neuralLoad = Math.max(neuralFloor(op), c.neuralLoad - 3); // implants keep a floor (core/gear.js)
     if (c.injuryDays > 0) {
       // The Elders' Table's Medic (core/seats.js): extra days off for anyone at home.
       const medic = isAway(state, op) ? 0 : medicDays;
-      c.injuryDays = Math.max(0, c.injuryDays - (hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1) - medic);
+      // Pods heal half a day more a day: a whole day every other day, so the count stays whole.
+      const pod = dorm?.heal ? (state.day % Math.round(1 / dorm.heal) === 0 ? 1 : 0) : 0;
+      c.injuryDays = Math.max(0, c.injuryDays - (hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1) - medic - pod);
       if (c.injuryDays === 0 && c.injury !== 'dead') c.injury = 'healthy';
     }
   }

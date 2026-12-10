@@ -61,6 +61,10 @@ experienced. Templates times packs gives variety without writing every combinati
 
 
 
+## Building in the side view, dorm fit-outs, the raid alarm (2026-12-10, `src/ui/sideview.js` `sideSheet`, `floorButton`, `renderSideView`; `src/data/hallBuild.js` `DORM_TIERS`)
+
+Claude's placeholders: the fit-outs' names and words ("Bunks": "Two bunks of two, a locker each. Where everyone starts."; "Capsules": "Sleeping capsules with a door that shuts and a fan that works. Whoever sleeps here sheds fatigue faster at home."; "Pods": "Med-pods with a monitor and a drip. Whoever sleeps here rests faster still, and heals a little faster, at home."), the room buttons ("+ Build a room", "Empty room"), the sheets ("An empty room", "Pick a room to build here. One of each a hall; a room helps whoever lives in the hall.", "Build here", "Fit out: …", "As good as a dorm gets.", "N more beds come with Expand", "Sleeps here: …"), "Add a floor · two rooms", "N of 4 floors", "… has 4 floors, as tall as it goes.", the alarm's banner ("Raid today", "Everyone able is kitted up and out to hold the hall. The badly hurt stay in bed.") and the cards' "Heading out to hold the hall", "At their post · …", and the key's "Tap a room to build or fit it out · tap someone for their card".
+
 ## A building from the side (2026-12-10, `src/ui/sideview.js` `DOING`, `hallLife`, `mountSideView` `WORDS`)
 
 Claude's placeholders on the people's cards and in Who's where: what someone is doing in a room ("on the terminal", "going over the board", "in the files", "at the counter", "eating", "unwinding", "sitting with a patient", "checking the stock", "watching the street", "on the scanner", "at the chair", "looking over the implants", "counting the stock", "at the safe"), the states ("Clinic · serious injury · 5 days", "In their bunk · …", "Asleep in their bunk · worn out", "Settling in · free tomorrow", "Out · back day 12", "About the hall"), the lines while walking ("Walking over", "On the fire escape"), the key under the picture ("Every floor at once · the fire escape is the stair", "Tap someone for their card · Plan to place rooms"), "Spare room", and the switch's "Inside" / "Plan".

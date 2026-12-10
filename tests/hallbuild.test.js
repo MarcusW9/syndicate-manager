@@ -63,13 +63,17 @@ test('a compound has no floor allowance: every free square of the parts it holds
   let s = tong(1e6);
   const h = () => hallIn(s, 'docks');
   const f1 = floorOf(h());
-  assert.equal(f1, buildableCells(HALLS.docks, 1).size - h().beds);
+  // Since 2026-12-10 a compound's rooms are on its buildings' floors (core/hallfloors.js): its squares are the ground outside.
+  assert.equal(f1, [...buildableCells(HALLS.docks, 1)].filter((k) => !partAt(HALLS.docks, ...k.split(',').map(Number))?.inside).length);
   const out = cellsOf('docks');
   for (const [x, y] of out) s = placePiece(s, 'docks', 'barricade', x, y);
   assert.equal(floorUsed(h()), out.length, 'every outside square takes a defence');
   s = expandHall(s, 'docks');
   assert.equal(h().level, 2);
-  assert.ok(floorOf(h()) > f1, 'the next part brings its floor');
+  assert.equal(floorOf(h()), f1, 'the flat is a building: its rooms are on its floors, not squares');
+  s = expandHall(s, 'docks');
+  assert.equal(h().level, 3);
+  assert.ok(floorOf(h()) > f1, 'the yard brings its ground');
 });
 
 test('rooms go inside and defences outside, where a raid is fought (2026-11-07)', () => {
@@ -80,7 +84,8 @@ test('rooms go inside and defences outside, where a raid is fought (2026-11-07)'
   const inside = [...buildableCells(site, 2)].filter((k) => !beds.has(k) && partAt(site, ...k.split(',').map(Number)).inside).map((k) => k.split(',').map(Number));
   const [ox, oy] = cellsOf('basin', 2)[0];
   assert.match(canPlace(s, 'basin', 'plate', ...inside[0]).reason, /Defences go outside/);
-  assert.match(canPlace(s, 'basin', 'stash', ox, oy).reason, /Rooms go inside|Can't build there/);
+  assert.match(canPlace(s, 'basin', 'stash', ox, oy).reason, /building's floors/, 'rooms go on a building\'s floors (2026-12-10)');
+  assert.match(canPlace(s, 'basin', 'stash', ...inside[0]).reason, /building's floors/);
   assert.equal(canPlace(s, 'basin', 'plate', ox, oy).ok, true);
 });
 
@@ -267,7 +272,7 @@ test('every hall is a compound that grows with Expand: each part from its level,
   }
   const site = HALLS.oldTown;
   const s = tong();
-  assert.equal(floorOf(hallIn(s, 'oldTown')), buildableCells(site, 1).size - hallIn(s, 'oldTown').beds, 'no allowance: the floor held is all ours, less its beds');
+  assert.equal(floorOf(hallIn(s, 'oldTown')), [...buildableCells(site, 1)].filter((k) => !partAt(site, ...k.split(',').map(Number))?.inside).length, 'no allowance: the ground held outside is all ours (rooms are on the floors since 2026-12-10)');
   // Each inside part holds its own share of the beds: the room its eight, the flat the next ones.
   const { bedsOnFloor } = await import('../src/core/hallbuild.js');
   const h4 = { ...hallIn(s, 'oldTown'), level: 4, beds: 14 };

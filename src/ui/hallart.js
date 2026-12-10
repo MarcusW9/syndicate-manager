@@ -163,7 +163,7 @@ export function hallArtSvg(state, district, { inside = null } = {}) {
 
   // From above, what stands outside is the defences; inside, it is the beds and the rooms.
   const isDefence = (b) => ['defence', 'post'].includes(PIECES[b.piece]?.kind);
-  const floorThings = inside ? [...bedsOnFloor(hall), ...(hall?.build ?? []).filter((b) => !isDefence(b))] : (hall?.build ?? []).filter(isDefence);
+  const floorThings = inside ? [...bedsOnFloor(hall), ...(hall?.build ?? []).filter((b) => !isDefence(b) && b.bay == null)] : (hall?.build ?? []).filter(isDefence); // a room on a building's floors (2026-12-10) has no square
   const sleepers = new Set(residents(state, district).map((_, i) => `bed-${i + 1}`));
   const things = floorThings.map((b) => sprite(b.piece, b) + (b.piece === 'bed' && sleepers.has(b.id) ? `<rect class="ha-slept" x="${b.x * C + 2}" y="${b.y * C + 2}" width="${C - 4}" height="${C - 4}" rx="2"/>` : '')).join('');
 

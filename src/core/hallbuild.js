@@ -20,6 +20,10 @@ const COVERING = new Set(['sp-cover', 'sp-desk', 'sp-stall', 'sp-planter', 'sp-c
 /** Where a hall's floor is: inside its building, or on the pier's deck. */
 const FLOOR = new Set(['sp-building', 'sp-pier']);
 
+/** On the grid: everything but a room in a building's floors (core/hallfloors.js, save v113), which takes no squares. */
+const onGrid = (b) => b?.bay == null;
+const gridBuild = (hall) => (hall?.build ?? []).filter(onGrid);
+
 const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 const boxDist = (p, r) => Math.hypot(Math.max(r.x - p[0], 0, p[0] - r.x - r.w), Math.max(r.y - p[1], 0, p[1] - r.y - r.h));
 
@@ -91,16 +95,17 @@ export function pieceCells(pieceId, x, y, rot = 0) {
 /** How many cells a hall can build on: its floor, by level. */
 export const floorOf = (hall) => {
   const site = hallMap(hall?.district);
-  // A compound has no allowance (2026-11-07): the floor of every part it holds is all ours.
-  if (site.parts) return buildableCells(site, hall?.level ?? 1).size - bedsOnFloor(hall, site).length;
+  // A compound has no allowance (2026-11-07): the floor of every part it holds is all ours. Its rooms are on its buildings'
+  // floors since 2026-12-10 (core/hallfloors.js), so its squares are the ground outside, for defences.
+  if (site.parts) return [...buildableCells(site, hall?.level ?? 1)].filter((k) => !partAt(site, ...k.split(',').map(Number))?.inside).length;
   return HALL_BUILD.floorBase + HALL_BUILD.floorPerLevel * ((hall?.level ?? 1) - 1);
 };
 /** How many cells are built on. */
-export const floorUsed = (hall) => (hall?.build ?? []).reduce((n, b) => n + pieceCells(b.piece, b.x, b.y, b.rot).length, 0);
+export const floorUsed = (hall) => gridBuild(hall).reduce((n, b) => n + pieceCells(b.piece, b.x, b.y, b.rot).length, 0);
 /** The cells built on, as a Set of "x,y". */
-export const builtCells = (hall) => new Set((hall?.build ?? []).flatMap((b) => pieceCells(b.piece, b.x, b.y, b.rot)));
+export const builtCells = (hall) => new Set(gridBuild(hall).flatMap((b) => pieceCells(b.piece, b.x, b.y, b.rot)));
 /** The piece on a cell, or null. */
-export const pieceAt = (hall, x, y) => (hall?.build ?? []).find((b) => pieceCells(b.piece, b.x, b.y, b.rot).includes(`${x},${y}`)) ?? null;
+export const pieceAt = (hall, x, y) => gridBuild(hall).find((b) => pieceCells(b.piece, b.x, b.y, b.rot).includes(`${x},${y}`)) ?? null;
 /**
  * The hall's beds as blocks on its floor (owner, 2026-11-07: "blocks already there which represent
  * the beds"): one cell a bed, as many as the hall's own beds (a bunk room's are inside it), laid from
@@ -133,7 +138,7 @@ export const bedAt = (hall, x, y) => bedsOnFloor(hall).find((b) => b.x === x && 
 export const floorPieces = (hall, way = null) => [
   ...heldParts(hallMap(hall?.district), hall?.level ?? 1).filter((p) => p.shapes).map((p) => ({ piece: 'part', id: p.id })),
   ...(way ? [{ piece: 'way', id: way }] : []),
-  ...bedsOnFloor(hall), ...(hall?.build ?? []),
+  ...bedsOnFloor(hall), ...gridBuild(hall),
 ];
 
 /**
@@ -160,6 +165,8 @@ export function canPlace(state, district, pieceId, x, y, rot = 0) {
   if (p.needs && hall.level < p.needs) return { ok: false, reason: `Needs a level ${p.needs} hall` };
   if (p.one && (hall.build ?? []).some((b) => b.piece === pieceId)) return { ok: false, reason: `This hall already has ${aName(p)}` };
   if (p.tongOne && (state.halls ?? []).some((h) => (h.build ?? []).some((b) => b.piece === pieceId))) return { ok: false, reason: `The tong already has ${aName(p)}` };
+  // A compound's rooms go on its buildings' floors (2026-12-10, core/hallfloors.js placeRoom), not on squares.
+  if (p.kind === 'room' && hallMap(district).parts) return { ok: false, reason: 'Rooms go on a building\'s floors: open the building' };
   const cells = pieceCells(pieceId, x, y, rot);
   const free = buildableCells(hallMap(district), hall.level);
   const built = builtCells(hall);
@@ -248,7 +255,7 @@ export function removePiece(prev, district, id) {
 export function canTurn(state, district, id) {
   const hall = hallIn(state, district);
   const b = hall?.build?.find((x) => x.id === id);
-  if (!b || !PIECES[b.piece]?.turns) return false;
+  if (!b || !onGrid(b) || !PIECES[b.piece]?.turns) return false;
   const cells = pieceCells(b.piece, b.x, b.y, b.rot ? 0 : 1);
   const free = buildableCells(hallMap(district), hall.level);
   const others = builtCells({ build: hall.build.filter((x) => x.id !== id) });

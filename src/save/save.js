@@ -24,7 +24,9 @@ import { seedMilestones } from '../core/milestones.js';
 import { seedFame, fameOf } from '../core/fame.js';
 import { startDivisionFor } from '../core/pyramid.js';
 import { nameLook, refreshArmoury, stockShelf } from '../core/looks.js';
-import { PIECES } from '../data/hallBuild.js';
+import { PIECES, FLOORS } from '../data/hallBuild.js';
+import { hallMap, heldParts, partAt } from '../core/hallbuild.js';
+import { buildingOf } from '../core/hallfloors.js';
 import { money } from '../core/money.js';
 import { addOffer, templateById } from '../core/jobs.js';
 import { STARTING_ROSTER_CAP, rollEndurance } from '../core/recruits.js';
@@ -1350,6 +1352,36 @@ function migrate(state) {
     // game: the runner's page offers the ceremony.
     for (const op of state.crew ?? []) if (op.history?.[0] === 'Day 1: one of the founding crew') op.founder = true;
     state.version = 112;
+  }
+  if (state.version === 112) {
+    // v113 (2026-12-10): a compound's rooms are on its buildings' floors (core/hallfloors.js), two a floor, not on squares. Each
+    // room built keeps going: it takes a room in the building it stood in (the work board, clinic, cyber doc and stash on the
+    // ground floor first, as the side view drew them), and the building is given what floors it needs for them, free. Defences
+    // and posts stay where they are. `hall.floors` and `hall.dorms` start empty: every dorm is Bunks.
+    for (const hall of state.halls ?? []) {
+      hall.floors ??= {};
+      hall.dorms ??= {};
+      const site = hallMap(hall.district);
+      if (!site.parts) continue;
+      const inside = heldParts(site, hall.level ?? 1).filter((p) => p.inside);
+      if (!inside.length) continue;
+      const rooms = (hall.build ?? []).filter((b) => PIECES[b.piece]?.kind === 'room' && b.bay == null);
+      const partOf = new Map(rooms.map((b) => [b, (inside.find((p) => p.id === partAt(site, b.x, b.y)?.id) ?? inside[0]).id]));
+      for (const b of rooms) { delete b.x; delete b.y; delete b.rot; }
+      const low = ['workboard', 'clinic', 'cyberdoc', 'stash'];
+      const rank = (b) => (low.includes(b.piece) ? low.indexOf(b.piece) : 10);
+      for (const p of inside) {
+        const here = rooms.filter((b) => partOf.get(b) === p.id).sort((a, c) => rank(a) - rank(c));
+        if (!here.length) continue;
+        const shape = buildingOf(hall, p.id); // the dorms, from the beds now the rooms are off the squares
+        const dormEnd = FLOORS.rooms + shape.dorms;
+        let bay = 0;
+        for (const b of here) { while (bay >= FLOORS.rooms && bay < dormEnd) bay += 1; b.part = p.id; b.bay = bay; bay += 1; }
+        const need = Math.ceil(bay / FLOORS.rooms);
+        if (need > shape.base) hall.floors[p.id] = need - shape.base;
+      }
+    }
+    state.version = 113;
   }
   repairCrewsOut(state);
   return state;

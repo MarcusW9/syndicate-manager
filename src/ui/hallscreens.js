@@ -24,7 +24,7 @@ import { esc, cityName, face, statusChip, infoText, subTabs, gearUi, hallLabel }
 import { state, backLabel, openInfo, V } from './view.js';
 import { tongNameOf, TONG_NAME_MAX } from '../core/tongname.js';
 import { renderBackOffice } from './backoffice.js';
-import { renderSideView } from './sideview.js';
+import { renderSideView, sideSheet, floorButton } from './sideview.js';
 import { NAMES } from '../config/names.js';
 
 // --- the hall page's wide layout and art (2026-11-09) ---
@@ -73,7 +73,7 @@ function renderHalls() {
         return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
           ${hallMark(h.district, { raid: live })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span>
-            <span class="tx-sub">${esc(sideOf(d))} · floor ${floorUsed(h)}/${floorOf(h)}${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
+            <span class="tx-sub">${esc(sideOf(d))} · ground ${floorUsed(h)}/${floorOf(h)}${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
             <span class="tx-chips">${builtChips(h, defenceCut(state, d))}</span></span>
           <span class="tx-rdline">
             <span class="tx-rd tx-rd--beds">${lbl('Beds')}<span class="tx-num">${who.length}/${bedsOf(h)}</span>${bedBar(who.length, bedsOf(h))}</span>
@@ -133,7 +133,7 @@ export function renderHallPage(d) {
   const mine = V.buildView && V.buildView.district === d && V.buildView.scope === scope;
   const view = bld ? (mine ? V.buildView : newBuildView(d, scope)) : wide && mine && V.buildView.on ? V.buildView : null;
   const vb = bld ? insideBox(site, bld.id) : `0 0 360 ${siteHeight(site)}`;
-  const planBox = `<div class="bplan hallpage__plan ${bld ? 'is-inside' : ''}">${planSvg(state, d, art, bld ? { inside: bld.id } : { compound: true })}${view
+  const planBox = bld ? '' : `<div class="bplan hallpage__plan ${bld ? 'is-inside' : ''}">${planSvg(state, d, art, bld ? { inside: bld.id } : { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
@@ -162,7 +162,7 @@ export function renderHallPage(d) {
   }).join('');
   // Inside a building (on Build): back to the compound, the building's name and who sleeps there.
   const buildHead = bld ? `<button class="linkbtn" data-action="hall-compound">‹ The compound</button>
-        <div class="hallpage__head"><div><h2 class="btitle">${esc(bld.name)}</h2><p class="muted small">The ${esc(cityName(d).replace(/^The /, ''))} hall · ${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in · ${bld.rooms.length ? esc(bld.rooms.join(', ')) : 'no rooms built'}</p></div></div>
+        <div class="hallpage__head"><div><h2 class="btitle">${esc(bld.name)}</h2><p class="muted small">The ${esc(cityName(d).replace(/^The /, ''))} hall · ${bld.floors} floors · ${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in · ${bld.rooms.length ? esc(bld.rooms.join(', ')) : 'no rooms built'}</p></div></div>
         <p class="small">${esc(bld.about)}</p>` : '';
   // B of docs/mockups/2026-12-08-hall-page/ (owner, 2026-12-09: "Yes add the switcher and rename the tab, then build B"): Tong's
   // instrument look. The head: back, the switcher between our halls, the four tabs (Status, was Overview), a status line. On Status,
@@ -184,7 +184,7 @@ export function renderHallPage(d) {
   const file = `<section class="jx-panel hx-file" aria-label="${esc(name)}">
       <div class="jx-ph"><p class="jx-ph__t"><i class="jx-light" aria-hidden="true"></i><span class="jx-ph__pre" aria-hidden="true">Hall // </span><b>${esc((card.side ?? '').split(',')[0])}</b></p><span class="jx-ph__r">${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span></div>
       <div class="cx-hero">${street ? `<div class="cx-hero__art" aria-hidden="true">${street}</div>` : ''}<h2 class="nomargin">${esc(name)} <span class="muted">${esc(card.chinese ?? '')}</span></h2>
-        <p class="muted small cx-hero__side">${esc(HALL_SITES[d]?.place ?? '')} · floor ${floorUsed(h)}/${floorOf(h)}</p></div>
+        <p class="muted small cx-hero__side">${esc(HALL_SITES[d]?.place ?? '')} · ground ${floorUsed(h)}/${floorOf(h)}</p></div>
       <div class="cx-reads hx-reads">${read('Beds', `${who.length}/${bedsOf(h)} ${bedBar(who.length, bedsOf(h))}`)}${read('Home', home)}${read('Hurt', hurt, hurt ? 'is-bad' : '')}${read('Defences', nDef)}${read('Rent', h.owned ? 'none' : esc(money(h.rent)), 'is-amber')}${read('Heat', `${heat} ${heatSteps(heat)}`)}</div></section>`;
   const panel = (pre, t, body, r = '', cls = '') => `<section class="jx-panel ${cls}"><div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">${pre} // </span>${t}</h2>${r ? `<span class="jx-ph__r">${r}</span>` : ''}</div><div class="hx-body">${body}</div></section>`;
   const inside = (site.parts ?? []).filter((p) => p.inside);
@@ -224,22 +224,23 @@ export function renderHallPage(d) {
     ${price == null ? '' : offer('Buy', 'the place', [['Costs', money(price), 'tx-amber'], ['Rent after', 'none', ''], ['Pays back', `${Math.ceil(price / Math.max(1, h.rent))} wks`, '']],
       'Ours for good: no more rent, and nobody can put us out.', `<button class="tx-btn" data-action="buy-hall" data-id="${esc(d)}">Buy · ${esc(money(price))}</button>`, price - state.cash)}</div>
     <p class="tx-intro">In hand: <b>${esc(money(state.cash))}</b></p>`;
-  // Inside a building (2026-12-10): the side view with its people by default, the grid behind Plan (to place rooms).
-  const sideOn = bld && V.hallSide !== 'plan';
-  const sv = sideOn ? renderSideView(state, d, bld.id) : null;
-  const viewSwitch = bld ? subTabs('How to show this building', 'hall-view', [['side', 'Inside'], ['plan', 'Plan']], sideOn ? 'side' : 'plan') : '';
-  const buildMap = sideOn ? `${viewSwitch}${sv.scene}<p class="sv-key small muted"><span>Every floor at once · the fire escape is the stair</span><span>Tap someone for their card · Plan to place rooms</span></p>`
-    : `${viewSwitch}${planBox}${planKey(state, d, { building: !!view, compound: !bld, inside: !!bld })}${buildNote}${bld ? '' : cards}`;
-  const buildSide = sideOn ? `<h2>Who's where <span class="muted small">${sv.here} in this building</span></h2>${sv.who}${movein}` : `${bld ? `<h2>Sleeps in this building <span class="muted small">${bld.who.length}/${bld.beds} beds</span></h2>${facesOf(bld.who, bld.beds)}${movein}` : postsPanel(d, raid)}
+  // Inside a building (2026-12-10): the side view with its people, and building in it (tap a room; Add a floor under it). The
+  // grid inside a building is gone: rooms are on its floors (core/hallfloors.js).
+  const pick = bld && V.sidePick?.part === bld.id ? V.sidePick : null;
+  const sv = bld ? renderSideView(state, d, bld.id, { pick: pick?.bay ?? null }) : null;
+  const buildMap = bld ? `${floorButton(state, d, bld.id, ui)}${sv.scene}<p class="sv-key small muted"><span>Every floor at once · the fire escape is the stair</span><span>Tap a room to build or fit it out · tap someone for their card</span></p>`
+    : `${planBox}${planKey(state, d, { building: !!view, compound: true })}${buildNote}${cards}`;
+  const sheet = pick ? sideSheet(state, d, bld.id, { pick: pick.bay, piece: pick.piece }, ui) : '';
+  const buildSide = bld ? `${sheet}<h2>Who's where <span class="muted small">${sv.here} in this building</span></h2>${sv.who}${movein}` : `${postsPanel(d, raid)}
         ${view
-    ? `<h2>${bld ? 'Build rooms here' : 'Build defences'} <span class="muted small">floor ${floorUsed(h)}/${floorOf(h)}</span></h2>${buildSheet(state, view, ui)}${buildPalette(state, view, ui)}`
+    ? `<h2>Build defences <span class="muted small">ground ${floorUsed(h)}/${floorOf(h)}</span></h2>${buildSheet(state, view, ui)}${buildPalette(state, view, ui)}`
     : `${mine && V.buildView.part ? buildSheet(state, V.buildView, ui) : ''}`}
-        ${bld || view ? '' : `<h2>Defences <span class="muted small">${nDef} ${nDef === 1 ? 'piece' : 'pieces'}</span></h2>
+        ${view ? '' : `<h2>Defences <span class="muted small">${nDef} ${nDef === 1 ? 'piece' : 'pieces'}</span></h2>
         <p class="small bdef">${defenceLine(state, d)}</p><h2>Outside</h2><ul class="secs">${outside}</ul>`}`;
   // Build: the plan and its tools as before (inside a building, or building defences in place, too).
-  const buildTab = `<section class="jx-panel hallpage hx-build hx-fill ${wide ? 'is-wide' : ''} ${bld ? 'is-inside' : ''} ${sideOn ? 'is-side' : ''} ${view && !bld ? 'is-building' : ''}">
+  const buildTab = `<section class="jx-panel hallpage hx-build hx-fill ${wide ? 'is-wide' : ''} ${bld ? 'is-inside is-side' : ''} ${view && !bld ? 'is-building' : ''}">
       ${art ? SPRITE_SHEET : ''}
-      ${bld ? `<div class="hx-build__head">${buildHead}</div>` : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">floor ${floorUsed(h)}/${floorOf(h)}</span></div>`}
+      ${bld ? `<div class="hx-build__head">${buildHead}</div>` : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">ground ${floorUsed(h)}/${floorOf(h)}</span></div>`}
       <div class="hallpage__cols is-build"><div class="hallpage__map">${buildMap}</div><div class="hallpage__side">${buildSide}</div></div></section>`;
   return `<div class="jx tx hx hx-hallpage">${head}<div class="hx-main">${tab === 'build' ? buildTab : `${file}${tab === 'crew' ? crewTab : tab === 'grow' ? growTab : statusTab}`}</div></div>`;
 }

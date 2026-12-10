@@ -1,13 +1,17 @@
-// Capture (2026-12-10, a hall's building from the side with its people, ui/sideview.js): a save with the Old Town hall at level 2
-// (the Hall and the Flat), rooms built in both, eleven people living there: one badly hurt (the Clinic), one more hurt (their
-// bunk), two worn out (asleep), two out on a job, one settling in, the rest about the rooms. Inside the Hall on a desktop, a
-// person tapped (their card), the Flat, the Plan switch; the Hall on a phone (and scrolled to the fire escape) and on its side.
-// Checks for page errors, unfilled text, short tap targets and sideways scroll of the page. A clip of the walking about:
-// <out>/side-walk.webm with --clip.
+// Capture (2026-12-10, a hall's buildings from the side with their people, ui/sideview.js; building in it, dorm fit-outs and a raid's
+// alarm, core/hallfloors.js): a save with the Old Town hall at level 3 (the Room and the Flat), rooms built on their floors, a floor
+// bought on the Room, its first dorm fitted out as Pods and the Flat's as Capsules, eleven people living there: one badly hurt (the
+// Clinic), one more hurt (their bunk), two worn out (asleep), two out on a job, one settling in, the rest about the rooms. Inside
+// the Room on a desktop, a person tapped (their card), the Flat, an empty room tapped (the rooms to build) and a dorm (its fit-out);
+// the Room on a phone (and scrolled to the fire escape) and on its side; then the raid's day: the alarm, on a desktop (after they
+// have walked out) and on a phone. Checks for page errors, unfilled text, short tap targets and sideways scroll of the page. A clip
+// of the walking about: <out>/side-walk.webm with --clip.
 // Run: node scripts/capture-side-view.mjs <out dir> [--clip]
 import { createNewGame } from '../src/core/state.js';
 import { syncHalls } from '../src/core/halls.js';
-import { canPlace, placePiece, hallMap, partAt } from '../src/core/hallbuild.js';
+import { placePost } from '../src/core/hallbuild.js';
+import { placeRoom, addFloor, upgradeDorm } from '../src/core/hallfloors.js';
+import { makeItem, firstFit } from '../src/core/gear.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
@@ -18,24 +22,30 @@ const clip = args.includes('--clip');
 mkdirSync(out, { recursive: true });
 
 let state = createNewGame({ seed: 11, startCrew: 'fresh' });
-state.cash = 400000;
+state.cash = 600000;
 const home = state.halls[0];
-home.level = 2; home.beds = 12;
-// rooms, each where the rules let it go (the first free cell that takes it), in a given building
-const site = hallMap('oldTown');
-const put = (piece, part) => {
-  for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) for (const rot of [0, 1]) {
-    if (partAt(site, x, y)?.id !== part) continue;
-    if (canPlace(state, 'oldTown', piece, x, y, rot).ok) { state = placePiece(state, 'oldTown', piece, x, y, rot); return true; }
-  }
-  return false;
-};
-const built = [['clinic', 'room'], ['workboard', 'room'], ['canteen', 'flat'], ['den', 'flat'], ['stash', 'room'], ['lookout', 'flat']].filter(([p, part]) => put(p, part)).map(([p, part]) => `${p}@${part}`);
-console.log('built:', built.join(' '));
+home.level = 3; home.beds = 12;
+syncHalls(state);
+// the rooms, each in a room of its building (bottom first, left then right; the Room's dorms are its rooms 2 and 3)
+for (const [piece, part, bay] of [['workboard', 'room', 0], ['clinic', 'room', 1], ['canteen', 'flat', 0], ['den', 'flat', 1], ['lookout', 'room', 5]]) {
+  if (piece === 'lookout') state = addFloor(state, 'oldTown', 'room');
+  const next = placeRoom(state, 'oldTown', piece, part, bay);
+  if (next === state) console.log(`could not build ${piece} in ${part} ${bay}`);
+  state = next;
+}
+state = upgradeDorm(upgradeDorm(state, 'oldTown', 'room', 0), 'oldTown', 'room', 0); // the Room's first dorm: Pods
+state = upgradeDorm(state, 'oldTown', 'flat', 0); // the Flat's: Capsules
+for (const [piece, slot] of [['nest', 'room-roof'], ['window', 'room-window'], ['gate', 'gate-left']]) state = placePost(state, 'oldTown', piece, slot);
 [['Ana Ruiz', 'Brass'], ['Kofi Mensah', 'Static'], ['Lin Yao', 'Thimble'], ['Dev Rao', 'Ledger'], ['Mei Ho', 'Kettle'], ['Sol Tan', 'Rivet'], ['Ari Wong', 'Sparrow'], ['Bo Lam', 'Wick']].forEach(([name, handle], i) => {
   const op = structuredClone(state.crew[i % state.crew.length]);
-  op.id = `mk-${handle.toLowerCase()}`; op.name = name; op.handle = handle; op.age = 22 + i * 3; op.gear = { ...op.gear }; op.condition = { ...op.condition };
+  op.id = `mk-${handle.toLowerCase()}`; op.name = name; op.handle = handle; op.age = 22 + i * 3; op.gear = structuredClone(op.gear); op.condition = { ...op.condition };
   state.crew.push(op);
+});
+// a weapon each, for the raid (what they'd carry out: ui/sideview.js weaponToDraw)
+state.crew.forEach((op, i) => {
+  const item = makeItem(state, ['rifle', 'pistol', 'bow', 'nunchaku'][i % 4], i % 3 ? 'standard' : 'verified');
+  const at = firstFit(op, item);
+  if (at) op.gear.bag.push({ item, ...at });
 });
 syncHalls(state);
 const c = (i) => state.crew[i].condition;
@@ -45,6 +55,9 @@ Object.assign(c(1), { fatigue: 90 }); Object.assign(c(4), { fatigue: 72 });
 c(2).awayUntil = state.day + 3; c(5).awayUntil = state.day + 3;
 state.crew[6].settlingDay = state.day;
 state = structuredClone(state);
+// the raid's day: the police at the front gate, today
+const raidDay = structuredClone(state);
+raidDay.raids = [{ id: 'raid-oldTown-cap', district: 'oldTown', by: 'police', warnedDay: raidDay.day - 3, day: raidDay.day, answer: null, outcome: null, done: false, followed: null, plan: 'ask', posts: {}, called: true }];
 
 const root = new URL('..', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5197', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
@@ -52,13 +65,13 @@ await new Promise((r) => setTimeout(r, 4000));
 const b = await chromium.launch();
 const problems = [];
 const vis = (p, sel) => p.locator(sel).filter({ visible: true }).first();
-const open = async (p, building = 'room') => {
+const open = async (p, building = 'room', save = state) => {
   await p.goto('http://localhost:5197/');
-  await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, state);
+  await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, save);
   await p.reload(); await p.waitForTimeout(800);
   await vis(p, '[data-action="nav"][data-id="tong"]').click();
   await vis(p, '[data-action="hall-page"][data-id="oldTown"]').click(); await p.waitForTimeout(300);
-  await vis(p, `[data-action="hall-building"][data-id="${building}"]`).click(); await p.waitForTimeout(500);
+  await p.evaluate((id) => document.querySelector(`[data-action="hall-building"][data-id="${id}"]`).click(), building); await p.waitForTimeout(500);
 };
 const check = async (p, name, vp) => {
   const text = await p.evaluate(() => document.querySelector('.hx')?.innerText ?? '');
@@ -75,13 +88,13 @@ const check = async (p, name, vp) => {
   return n;
 };
 try {
-  const shot = async (vp, name, then = async () => {}, { building = 'room', motion = false, full = false } = {}) => {
+  const shot = async (vp, name, then = async () => {}, { building = 'room', motion = false, full = false, save = state, wait = 0 } = {}) => {
     const p = await b.newPage({ viewport: vp, deviceScaleFactor: 2 });
     p.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
     await p.emulateMedia({ reducedMotion: motion ? 'no-preference' : 'reduce' });
-    await open(p, building);
+    await open(p, building, save);
     await then(p);
-    await p.waitForTimeout(motion ? 1200 : 300);
+    await p.waitForTimeout(wait || (motion ? 1200 : 300));
     const n = await check(p, name, vp);
     console.log(`${name}: ${n} people in the picture`);
     await p.screenshot({ path: `${out}${name}.png`, fullPage: full }); await p.close();
@@ -90,11 +103,16 @@ try {
   await shot(desk, '01-hall-side', async () => {}, { motion: true });
   await shot(desk, '02-card', async (p) => { await p.locator('.pf.is-idle .pf-hit').first().click(); });
   await shot(desk, '03-flat-side', async () => {}, { building: 'flat', motion: true });
-  await shot(desk, '04-plan', async (p) => { await vis(p, '[data-action="hall-view"][data-id="plan"]').click(); });
-  await shot(phone, '05-phone', async (p) => { await p.evaluate(() => document.querySelector('.sv-wrap').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -60)); }, { motion: true });
-  await shot(phone, '06-phone-escape', async (p) => { await p.evaluate(() => { const w = document.querySelector('.sv-wrap'); w.scrollLeft = w.scrollWidth; w.scrollIntoView({ block: 'start' }); scrollBy(0, -60); }); }, { motion: true });
-  await shot(phone, '07-phone-full', async () => {}, { full: true });
-  await shot(land, '08-landscape', async () => {}, { motion: true });
+  await shot(desk, '04-empty-room', async (p) => { await vis(p, '.sv-room.is-empty').click(); await p.waitForTimeout(200); await vis(p, '[data-action="side-piece"][data-id="stash"]').click(); });
+  await shot(desk, '05-dorm', async (p) => { await vis(p, '[data-action="side-room"][data-id="room|3"]').click(); });
+  await shot(desk, '06-raid', async () => {}, { motion: true, save: raidDay, wait: 20000 });
+  await shot(desk, '07-raid-still', async () => {}, { save: raidDay });
+  await shot(phone, '08-phone', async (p) => { await p.evaluate(() => document.querySelector('.sv-wrap').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -60)); }, { motion: true });
+  await shot(phone, '09-phone-escape', async (p) => { await p.evaluate(() => { const w = document.querySelector('.sv-wrap'); w.scrollLeft = w.scrollWidth; w.scrollIntoView({ block: 'start' }); scrollBy(0, -60); }); }, { motion: true });
+  await shot(phone, '10-phone-full', async () => {}, { full: true });
+  await shot(phone, '11-phone-build', async (p) => { await vis(p, '[data-action="side-room"][data-id="room|4"]').click(); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('.sv-sheet').scrollIntoView({ block: 'start' })); });
+  await shot(phone, '12-phone-raid', async (p) => { await p.evaluate(() => document.querySelector('.sv-wrap').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -60)); }, { save: raidDay });
+  await shot(land, '13-landscape', async () => {}, { motion: true });
   if (clip) {
     const vdir = `${out}.video/`; rmSync(vdir, { recursive: true, force: true }); mkdirSync(vdir, { recursive: true });
     const ctx = await b.newContext({ viewport: desk, recordVideo: { dir: vdir, size: desk } });

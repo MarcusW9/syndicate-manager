@@ -27,7 +27,7 @@ test('the plan, a tappable square on every free cell, the floor and the cash', (
   assert.match(html, /Build · the Night Market hall/);
   assert.match(html, /<svg class="siteplan"/);
   assert.equal((html.match(/data-action="build-cell"/g) ?? []).length, all.length, 'every free square, beds included');
-  assert.match(html, new RegExp(`Floor <b>0/${floorOf(tong().halls.find((h) => h.district === 'nightMarket'))}</b>`));
+  assert.match(html, new RegExp(`Ground <b>0/${floorOf(tong().halls.find((h) => h.district === 'nightMarket'))}</b>`));
   assert.match(html, /¥20,000/);
   assert.match(html, /Tap a free square/);
   for (const name of ['Barricade', 'Steel plate', 'Inner wall']) assert.match(html, new RegExp(name));
@@ -58,8 +58,8 @@ test('a placed piece picked: Turn and Remove with half back; the halls list says
   assert.match(html, /data-action="build-turn"/);
   assert.match(html, /Remove · ¥1,500 back/);
   const floor = floorOf(s.halls.find((h) => h.district === 'nightMarket'));
-  assert.match(html, new RegExp(`Floor <b>1/${floor}</b>`));
-  assert.equal(hallBuildLine(s.halls.find((h) => h.district === 'nightMarket')), `Built: 1 inner wall · floor 1/${floor}`);
+  assert.match(html, new RegExp(`Ground <b>1/${floor}</b>`)); // a compound's squares are its ground (2026-12-10: its buildings have floors)
+  assert.equal(hallBuildLine(s.halls.find((h) => h.district === 'nightMarket')), `Built: 1 inner wall · ground 1/${floor}`);
   assert.equal(hallBuildLine({ level: 1, build: [] }), 'Nothing built yet · floor 0/6');
 });
 

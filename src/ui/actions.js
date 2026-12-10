@@ -11,6 +11,7 @@ import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from
 import { HALL_SITES } from '../data/halls.js';
 import { heistCard, buyStep } from '../core/heists.js';
 import { pieceAt, bedAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece } from '../core/hallbuild.js';
+import { placeRoom, upgradeDorm, addFloor } from '../core/hallfloors.js';
 import { PIECES } from '../data/hallBuild.js';
 import { isBlocked, advanceDay } from '../core/time.js';
 import { chooseFounders, createNewGame } from '../core/state.js';
@@ -59,9 +60,23 @@ export function onClick(e) {
     case 'hall-tab': V.hallTab = id; V.hallInside = null; V.buildView = null; break;
     // The hall page's switcher (2026-12-09): another hall of ours on the same tab, in place; Back still returns to where the page was opened from.
     case 'hall-switch': if (hallIn(state, id)) { V.hallPage = id; V.hallInside = null; V.buildView = null; } break;
-    case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; break;
-    case 'hall-compound': V.hallInside = null; V.buildView = null; break;
-    case 'hall-view': V.hallSide = id === 'plan' ? 'plan' : 'side'; break; // inside a building: the side view or the plan (2026-12-10)
+    case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; V.sidePick = null; break;
+    case 'hall-compound': V.hallInside = null; V.buildView = null; V.sidePick = null; break;
+    // Building in the side view (2026-12-10; core/hallfloors.js): tap a room to pick it (again to let go), pick a room to build there,
+    // build it; fit out a dorm; add a floor.
+    case 'side-room': { const [part, bay] = id.split('|'); V.sidePick = V.sidePick?.part === part && V.sidePick.bay === +bay ? null : { part, bay: +bay, piece: null }; break; }
+    case 'side-piece': if (V.sidePick) V.sidePick = { ...V.sidePick, piece: id }; break;
+    case 'side-place': {
+      const p = V.sidePick;
+      if (!p?.piece || !V.hallPage) break;
+      const next = placeRoom(state, V.hallPage, p.piece, p.part, p.bay);
+      if (next === state) break;
+      V.sidePick = { ...p, piece: null };
+      return setState(next);
+    }
+    case 'side-dorm': { const [part, k] = id.split('|'); if (V.hallPage) return setState(upgradeDorm(state, V.hallPage, part, +k)); break; }
+    case 'side-floor': if (V.hallPage) return setState(addFloor(state, V.hallPage, id));
+      break;
     case 'build-done': V.buildView = null; break;
     case 'toggle-hallart': setPref('hallart', !getPref('hallart')); break;
     case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)

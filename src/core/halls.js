@@ -52,7 +52,7 @@ export function syncHalls(state) {
 }
 
 /** The first hall, from a new game's safehouse: Old Town, with its beds and rent. */
-export const homeHall = (beds, rent) => ({ district: HOME_HALL, beds, rent, level: 1, opened: 1, build: [], owned: false });
+export const homeHall = (beds, rent) => ({ district: HOME_HALL, beds, rent, level: 1, opened: 1, build: [], floors: {}, dorms: {}, owned: false });
 
 /** Can the tong open a hall here now? { ok, reason, site }. */
 export function canOpenHall(state, district) {
@@ -80,7 +80,7 @@ export function openHall(prev, district) {
   const state = copyState(prev);
   const site = HALL_SITES[district];
   moveCash(state, -site.deposit, `New hall: ${site.place ?? district}`);
-  state.halls = [...(state.halls ?? []), { district, beds: site.beds, rent: site.rent, level: 1, opened: state.day, build: [], owned: false }];
+  state.halls = [...(state.halls ?? []), { district, beds: site.beds, rent: site.rent, level: 1, opened: state.day, build: [], floors: {}, dorms: {}, owned: false }];
   syncHalls(state);
   state.inbox.unshift({
     id: `hall-${district}-${state.day}`, type: 'finance', day: state.day,

@@ -464,7 +464,111 @@ function drawSpare(id, u, K3, rect) {
   return s;
 }
 
-const DRAW = { workboard: drawWork, clinic: drawClinic3, canteen: drawCanteen3, den: drawDen3, stash: drawStash, lookout: drawLookout, cyberdoc: drawCyberdoc, spare: drawSpare };
+// The dorms' fit-outs (2026-12-10, from the mockup's roomhifi.mjs): Capsules (2) and Pods (3), four sleepers a dorm.
+const tierPatterns = (id) => `
+  <pattern id="${id}-ply" width="60" height="18" patternUnits="userSpaceOnUse"><rect width="60" height="18" fill="#9a7448"/><path d="M0 5q15 -3 30 0t30 0M0 13q20 3 40 -1t20 1" stroke="#7e5c36" stroke-width="1" fill="none"/></pattern>
+  <pattern id="${id}-panel" width="80" height="120" patternUnits="userSpaceOnUse"><rect width="80" height="120" fill="#1a1f2c"/><rect x="1" y="1" width="78" height="118" fill="#1e2433"/><path d="M0 60h80" stroke="#151a25" stroke-width="2"/><circle cx="6" cy="6" r="1.2" fill="#2c3446"/><circle cx="74" cy="114" r="1.2" fill="#2c3446"/></pattern>
+  <linearGradient id="${id}-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".55" stop-color="#cdd6de"/><stop offset="1" stop-color="#8e9aa8"/></linearGradient>
+  <linearGradient id="${id}-podIn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1a44"/><stop offset=".5" stop-color="#1a2a48"/><stop offset="1" stop-color="#14203a"/></linearGradient>
+  <linearGradient id="${id}-frost" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".55"/><stop offset="1" stop-color="#b8d4ec" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="${id}-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a5a" stop-opacity=".5"/><stop offset="1" stop-color="#0d1120" stop-opacity="0"/></linearGradient>`;
+
+/** A capsule seen from its long side: a plywood box, an opening along it, the bed inside, a blind half down, a reading light. */
+function capsule(id, u, x, y, len, hgt, { blind = '#3a6a8a', num = '01', down = 0.4, flip = false } = {}) {
+  let s = R(x + 4, y + 6, len, hgt, '#000', `opacity=".45" filter="url(#${id}-soft)"`);
+  s += R(x, y, len, hgt, u('ply'), 'rx="10"') + R(x, y, len, hgt, u('fold'), 'rx="10" opacity=".7"') + R(x, y, len, 3, '#c9a070', 'rx="2" opacity=".7"');
+  const ox = x + 22, oy = y + 16, ow = len - 44, oh = hgt - 30;
+  s += R(ox - 4, oy - 4, ow + 8, oh + 8, '#5a3e22', 'rx="14"') + R(ox, oy, ow, oh, '#2a1f17', 'rx="12"');
+  // inside: the reading light's pool, the mattress, the pillow at the head, a folded blanket at the foot, a shelf with a phone
+  const hx = flip ? ox + ow - 40 : ox + 40;
+  s += C(hx, oy + 14, 70, u('warm'), 'style="mix-blend-mode:screen"') + R(hx - 10, oy + 6, 20, 5, '#fff4d6', 'rx="2"') + C(hx, oy + 8, 14, u('warmHot'), 'style="mix-blend-mode:screen" opacity=".8"');
+  s += R(ox + 6, oy + oh - 18, ow - 12, 16, u('ticking'), 'rx="5"') + R(ox + 6, oy + oh - 18, ow - 12, 16, u('fold'), 'rx="5"');
+  const px = flip ? ox + ow - 70 : ox + 12;
+  s += R(px, oy + oh - 30, 58, 16, '#eef2f5', 'rx="7"') + R(px, oy + oh - 30, 58, 16, u('fold'), 'rx="7"');
+  const bx = flip ? ox + 14 : ox + ow - 80;
+  s += R(bx, oy + oh - 30, 66, 14, blind, 'rx="4"') + R(bx, oy + oh - 30, 66, 14, u('fold'), 'rx="4"') + P(`M${bx + 4} ${oy + oh - 23}h58`, 'none', 'stroke="#000" stroke-opacity=".25" stroke-width="1.5"');
+  s += R(ox + ow / 2 - 30, oy + 10, 60, 4, '#5a3e22') + R(ox + ow / 2 - 8, oy + 1, 14, 9, '#1a1f26', 'rx="1.5"') + R(ox + ow / 2 - 6, oy + 2, 10, 6, '#3de8d8', 'opacity=".6"');
+  // the blind, rolled from the top, half down: striped fabric, a pull ring
+  const bh = oh * down;
+  s += R(ox - 2, oy - 6, ow + 4, 10, '#3a2a1c', 'rx="4"') + R(ox, oy + 2, ow, bh, blind) + R(ox, oy + 2, ow, bh, u('stripe'), 'opacity=".35"') + R(ox, oy + 2, ow, bh, u('fold'), 'opacity=".6"') + R(ox, oy + bh, ow, 4, '#000', 'opacity=".3"') + C(ox + ow / 2, oy + bh + 8, 4, 'none', 'stroke="#c9d2da" stroke-width="2"');
+  // a number plate and a little hook with a towel
+  s += R(x + len - 18, y + 8, 14, 22, '#e8e2d0', 'rx="2"') + T(x + len - 17, y + 24, num, 9, '#3a2a1c');
+  return s;
+}
+
+/** A sleep pod from its long side: a white moulded shell, a frosted door slid half across, the light strip, a screen inside. */
+function pod(id, u, x, y, len, hgt, { glow = '#3de8d8', door = 0.5, num = 'A1', flip = false, lit = true, screen = '#ff5fae' } = {}) {
+  const r = hgt / 2;
+  let s = R(x + 6, y + 8, len, hgt, '#000', `opacity=".5" filter="url(#${id}-soft)"`);
+  s += R(x, y, len, hgt, u('shell'), `rx="${r}"`) + R(x, y, len, hgt * 0.45, '#fff', `rx="${r}" opacity=".18"`) + P(`M${x + r} ${y + 3}H${x + len - r}`, 'none', 'stroke="#fff" stroke-opacity=".8" stroke-width="2"');
+  const ox = x + 18, oy = y + 12, ow = len - 36, oh = hgt - 22;
+  s += R(ox - 3, oy - 3, ow + 6, oh + 6, '#6a7686', `rx="${oh / 2 + 3}"`) + R(ox, oy, ow, oh, u('podIn'), `rx="${oh / 2}"`);
+  if (lit) s += R(ox, oy, ow, oh, glow, `rx="${oh / 2}" opacity=".18"`) + R(ox + 16, oy + 2, ow - 32, 3, glow) + R(ox + 16, oy, ow - 32, 7, glow, `opacity=".6" filter="url(#${id}-glowS)"`);
+  // inside: a thin mattress, a pillow, a screen on the back wall
+  s += R(ox + 10, oy + oh - 14, ow - 20, 11, '#d6dde6', 'rx="5"') + R(ox + 10, oy + oh - 14, ow - 20, 11, u('fold'), 'rx="5"');
+  const px = flip ? ox + ow - 64 : ox + 14;
+  s += R(px, oy + oh - 24, 50, 12, '#f4f7fa', 'rx="6"');
+  const sx = flip ? ox + 26 : ox + ow - 76;
+  s += R(sx, oy + 10, 50, 26, '#0b0f18', 'rx="3"') + R(sx + 3, oy + 13, 44, 20, screen, 'opacity=".75"') + P(`M${sx + 7} ${oy + 28}l8 -7 6 4 9 -9 8 5`, 'none', 'stroke="#fff" stroke-opacity=".7" stroke-width="1.5"') + C(sx + 25, oy + 23, 30, screen, `opacity=".25" filter="url(#${id}-glowS)"`);
+  // the frosted door, slid part of the way across
+  const dw = ow * door, dx = flip ? ox + ow - dw : ox;
+  s += `<g clip-path="none">${R(dx, oy, dw, oh, u('frost'), `rx="${oh / 2}"`)}${R(dx, oy, dw, oh, '#fff', `rx="${oh / 2}" opacity=".08" filter="url(#${id}-blur1)"`)}${P(`M${flip ? dx + 10 : dx + dw - 10} ${oy + 8}v${oh - 16}`, 'none', 'stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"')}</g>`;
+  // the status light and number on the shell
+  const lx = flip ? x + 10 : x + len - 14;
+  s += C(lx, y + hgt / 2 - 8, 3.2, lit ? '#5dff9b' : '#ff9a3d') + C(lx, y + hgt / 2 - 8, 8, lit ? '#5dff9b' : '#ff9a3d', `opacity=".5" filter="url(#${id}-glowS)"`) + T(lx - 6, y + hgt / 2 + 10, num, 8, '#5a6478');
+  return s;
+}
+
+/** A dorm at its fit-out (core/hallfloors.js, data/hallBuild.js DORM_TIERS): 2 Capsules, 3 Pods; 1 is drawDorm1 itself. */
+function drawDormTier(id, u, K3, rect, tier) {
+  if (tier === 1) return drawDorm1(id, u, K3, rect, { made: true });
+  const [x, y, w, h] = rect; const F = y + h - 12;
+  let s = '';
+  if (tier === 2) {
+    s += K3.room(rect, u('paperA'));
+    s += K3.windowB(x + w / 2 - 56, y + 60, 112, 104, '#ff5fae', '夜市', '#ff5fae');
+    s += P(`M${x + w / 2 - 56} ${y + 172}h112l110 ${F - y - 172}h-332z`, u('spillP'), 'style="mix-blend-mode:screen" opacity=".7"');
+    // a plinth of drawers under each stack, a step stool, a small table under the window with a kettle
+    const len = 236, hgt = 118;
+    for (const [sx, flip] of [[x + 14, false], [x + w - 14 - len, true]]) {
+      s += R(sx, F - 34, len, 34, '#5a3e22') + R(sx, F - 34, len, 34, u('foldH'), 'opacity=".5"') + [0, 1, 2].map((k) => R(sx + 10 + k * 76, F - 28, 66, 22, '#6e4c2a', 'rx="2"') + R(sx + 36 + k * 76, F - 19, 14, 4, '#c9d2da', 'rx="2"')).join('');
+      s += capsule(id, u, sx, F - 34 - hgt, len, hgt, { blind: flip ? '#7a3a4a' : '#2f5a8a', num: flip ? '03' : '01', down: 0.3, flip });
+      s += capsule(id, u, sx, F - 34 - hgt * 2 - 4, len, hgt, { blind: flip ? '#6a5a2a' : '#2f6a50', num: flip ? '04' : '02', down: 0.55, flip });
+      const lx = flip ? sx - 2 : sx + len - 30;
+      s += R(lx, F - 34 - hgt - 10, 32, 6, '#8a96a8') + R(lx + 4, F - 34 - hgt - 4, 4, hgt - 20, '#6a7888') + R(lx + 24, F - 34 - hgt - 4, 4, hgt - 20, '#6a7888');
+    }
+    s += R(x + w / 2 - 34, F - 46, 68, 8, '#6a4a2a') + R(x + w / 2 - 28, F - 38, 6, 38, '#4a3220') + R(x + w / 2 + 22, F - 38, 6, 38, '#4a3220') + R(x + w / 2 - 20, F - 72, 22, 26, '#c9d2da', 'rx="6"') + R(x + w / 2 + 8, F - 62, 14, 16, '#c94a5a', 'rx="2"');
+    s += K3.ao(rect);
+    const lx = x + w / 2, ly = y + 40;
+    s += P(`M${lx} ${y + 22}V${ly}`, 'none', 'stroke="#0b0d11" stroke-width="2"') + P(`M${lx - 22} ${ly + 18}h44l-10 -18h-24z`, '#2f5a4a') + C(lx, ly + 20, 7, '#fff4d6') + C(lx, ly + 20, 46, u('warmHot'), 'style="mix-blend-mode:screen"') + E(lx, F - 40, 300, 140, u('warm'), 'style="mix-blend-mode:screen" opacity=".7"');
+    return s;
+  }
+  // tier 3: the room stripped and panelled, LED strips, pods three high in two stacks, a lit ladder at each, a locker wall
+  s += R(x, y, w, h, u('panel')) + R(x, y, w, h, u('gloss'));
+  s += R(x, y, w, 22, '#10141d') + R(x, y + 22, w, 3, '#ff5fae') + R(x, y + 20, w, 8, '#ff5fae', `opacity=".5" filter="url(#${id}-glowS)"`);
+  s += R(x, F - 2, w, 14, '#0e121a') + R(x, F - 2, w, 2, '#3de8d8') + R(x, F - 6, w, 8, '#3de8d8', `opacity=".45" filter="url(#${id}-glowS)"`) + R(x, F + 12, w, h - (F + 12 - y), '#0b0e15');
+  s += P(Array.from({ length: 10 }, (_, i) => `M${x + i * (w / 9)} ${F}L${x + w / 2 + (i * (w / 9) - w / 2) * 1.2} ${y + h}`).join(''), 'none', 'stroke="#1a2030" stroke-width="1"');
+  s += K3.windowB(x + w / 2 - 50, y + 56, 100, 84, '#3de8d8', '膠囊', '#3de8d8');
+  s += P(`M${x + w / 2 - 50} ${y + 146}h100l90 ${F - y - 146}h-280z`, u('spillC'), 'style="mix-blend-mode:screen" opacity=".6"');
+  // lockers under the window, numbered, a green light each
+  s += Array.from({ length: 3 }, (_, k) => R(x + w / 2 - 51 + k * 34, F - 120, 32, 118, '#2a3142') + R(x + w / 2 - 51 + k * 34, F - 120, 32, 118, u('foldH'), 'opacity=".4"') + C(x + w / 2 - 35 + k * 34, F - 104, 2.5, '#5dff9b') + R(x + w / 2 - 41 + k * 34, F - 64, 12, 3, '#8a96a8')).join('');
+  const len = 238, hgt = 88, gap = 6;
+  const glows = [['#3de8d8', '#ff5fae'], ['#ff5fae', '#3de8d8'], ['#a98bff', '#f2d541']];
+  for (const [sx, flip, side] of [[x + 12, false, 0], [x + w - 12 - len, true, 1]]) {
+    for (let k = 0; k < 3; k++) {
+      const py = F - 6 - (k + 1) * hgt - k * gap;
+      s += R(sx + 30, py + hgt - 2, len - 60, gap + 4, '#3a4252');
+      s += pod(id, u, sx, py, len, hgt, { glow: glows[k][side], screen: glows[(k + 1) % 3][side], door: [0.35, 0.6, 0.48][k] + side * 0.1, num: `${'AB'[side]}${k + 1}`, flip, lit: !(side === 1 && k === 2) });
+    }
+    const lx = flip ? sx - 26 : sx + len + 4;
+    s += R(lx + 4, F - 3 * (hgt + gap) - 4, 3, 3 * (hgt + gap), '#3a4252') + R(lx + 17, F - 3 * (hgt + gap) - 4, 3, 3 * (hgt + gap), '#3a4252') + Array.from({ length: 8 }, (_, i) => R(lx + 4, F - 30 - i * 34, 16, 3, '#3de8d8') + R(lx + 2, F - 32 - i * 34, 20, 7, '#3de8d8', `opacity=".35" filter="url(#${id}-glowS)"`)).join('');
+  }
+  s += R(x, y + 24, w, 70, u('aoTop'), 'opacity=".6"') + R(x, y, 50, h, u('aoL'), 'opacity=".7"') + R(x + w - 50, y, 50, h, u('aoR'), 'opacity=".7"');
+  s += E(x + w / 2, y + 30, 380, 60, u('pink'), 'style="mix-blend-mode:screen" opacity=".7"') + E(x + w / 2, F, 380, 70, u('cyan'), 'style="mix-blend-mode:screen" opacity=".7"');
+  return s;
+}
+
+const DRAW = { workboard: drawWork, clinic: drawClinic3, canteen: drawCanteen3, den: drawDen3, stash: drawStash, lookout: drawLookout, cyberdoc: drawCyberdoc, spare: drawSpare, bunks: (id, u, K3, rect, o) => drawDorm2(id, u, K3, rect, o) };
 
 /**
  * Where people can be in a room, by its kind: [dx, dy from the floor line F, pose, { seat, left, lie, bed }]. Standing: the
@@ -481,7 +585,11 @@ export const ROOM_SPOTS = {
   cyberdoc: [['chair', 290, 0, 'stand', { left: true }], ['case', 420, 0, 'point']],
   spare: [['middle', 300, 0, 'stand']],
   dorm: [['bed0', 69, -104, 'lie', { bed: 0 }], ['bed1', 567, -104, 'lie', { bed: 1, left: true }], ['bed2', 69, -234, 'lie', { bed: 2 }], ['bed3', 567, -234, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
+  // a Capsules dorm: two capsules a stack, on a plinth of drawers; a Pods dorm: the lower two pods of each stack of three
+  dorm2: [['bed0', 77, -84, 'lie', { bed: 0 }], ['bed1', 543, -84, 'lie', { bed: 1, left: true }], ['bed2', 77, -206, 'lie', { bed: 2 }], ['bed3', 543, -206, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
+  dorm3: [['bed0', 69, -40, 'lie', { bed: 0 }], ['bed1', 551, -40, 'lie', { bed: 1, left: true }], ['bed2', 69, -134, 'lie', { bed: 2 }], ['bed3', 551, -134, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
 };
+ROOM_SPOTS.bunks = ROOM_SPOTS.dorm; // the Bunk room: a dorm of two
 
 /** Steps in a flight of the fire escape: the art draws them, a climbing figure lands on each (ui/sideview.js). */
 export const STAIR_TREADS = 10;
@@ -505,14 +613,15 @@ function geom(floors) {
  * (floor f's landing is k = floors - f). Each is { at: [x, y], f, pose, seat, left, bed, room } in picture units.
  */
 export function sideSpots(floors) {
-  const { nF, storeys, left, right, levels, FX0, FX1 } = geom(floors);
+  const { nF, storeys, GROUND, left, right, levels, FX0, FX1 } = geom(floors);
   const spots = {};
   storeys.forEach((st, k) => {
     const f = nF - 1 - k;
     for (const [side, box] of [['L', left(k)], ['R', right(k)]]) {
       const slot = (floors[f] ?? [])[side === 'L' ? 0 : 1] ?? { kind: 'spare' };
-      for (const [key, dx, dy, pose, o] of ROOM_SPOTS[slot.kind] ?? ROOM_SPOTS.spare) {
-        if (o?.bed != null && slot.kind === 'dorm' && o.bed >= (slot.beds ?? 4)) continue; // a berth that is no bed
+      const set = slot.kind === 'dorm' && slot.tier > 1 ? `dorm${slot.tier}` : slot.kind;
+      for (const [key, dx, dy, pose, o] of ROOM_SPOTS[set] ?? ROOM_SPOTS.spare) {
+        if (o?.bed != null && o.bed >= (slot.beds ?? 4)) continue; // a berth that is no bed
         spots[`f${f}${side}:${key}`] = { at: [box[0] + dx, st.F + dy], pose, ...o, f, room: `f${f}${side}` };
       }
     }
@@ -520,6 +629,9 @@ export function sideSpots(floors) {
   });
   const g = storeys[nF - 1];
   spots.front = { at: [L + 30, g.F], f: 0 }; spots.street = { at: [44, g.F], f: 0 };
+  // a raid (ui/sideview.js raidAlarm): the roof's nest, the ground floor's front window, and the pavement out front, a place each
+  spots.roof = { at: [640, ROOF - 6], f: nF, left: true }; spots.window = { at: [L + 64, g.F], f: 0, left: true };
+  for (let k = 0; k < 12; k++) spots[`out${k}`] = { at: [210 + (k % 9) * 128 + (k >= 9 ? 64 : 0), GROUND + (k >= 9 ? 46 : 34)], f: 0, left: true };
   levels.forEach((ly, k) => { spots[`land${k}`] = { at: [FX1 - 14, ly - 4] }; spots[`landIn${k}`] = { at: [FX0 + 14, ly - 4] }; if (k < levels.length - 1) spots[`half${k}`] = { at: [FX0 + 20, (ly + levels[k + 1]) / 2 - 2] }; });
   return spots;
 }
@@ -533,7 +645,7 @@ export function sideScene(floors, id = 'sv') {
   const u = U(id);
   const rng = seeded(20261210);
   const { nF, storeys, GROUND, H, left, right, levels, FX0, FX1 } = geom(floors);
-  let s = defs(id, sectionPatterns(id) + storeys.map((_, k) => `<clipPath id="${id}-cL${k}"><rect x="${left(k)[0]}" y="${left(k)[1]}" width="${left(k)[2]}" height="${RH}"/></clipPath><clipPath id="${id}-cR${k}"><rect x="${right(k)[0]}" y="${right(k)[1]}" width="${right(k)[2]}" height="${RH}"/></clipPath>`).join(''));
+  let s = defs(id, sectionPatterns(id) + tierPatterns(id) + storeys.map((_, k) => `<clipPath id="${id}-cL${k}"><rect x="${left(k)[0]}" y="${left(k)[1]}" width="${left(k)[2]}" height="${RH}"/></clipPath><clipPath id="${id}-cR${k}"><rect x="${right(k)[0]}" y="${right(k)[1]}" width="${right(k)[2]}" height="${RH}"/></clipPath>`).join(''));
   const K3 = kit3(id, u);
   // ---- the night
   s += R(0, 0, W, H, u('skyN'));
@@ -553,6 +665,7 @@ export function sideScene(floors, id = 'sv') {
   s += R(L - 26, TOP, Rr - L + 52, GROUND - TOP + 10, '#14161c');
   const rooms = [];
   const drawSlot = (k, side, slot, rect) => {
+    if (slot.kind === 'dorm' && slot.tier > 1) return `<g clip-path="url(#${id}-c${side}${k})">${drawDormTier(id, u, K3, rect, slot.tier)}</g>`;
     const draw = slot.kind === 'dorm' ? (slot.n % 2 ? drawDorm1 : drawDorm2) : DRAW[slot.kind] ?? drawSpare;
     return `<g clip-path="url(#${id}-c${side}${k})">${draw(id, u, K3, rect, { beds: slot.beds })}</g>`;
   };

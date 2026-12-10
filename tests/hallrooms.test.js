@@ -8,7 +8,8 @@ import { advanceDay } from '../src/core/time.js';
 import { syncHalls, hallIn, bedsOf, freeBeds } from '../src/core/halls.js';
 import { HALLS } from '../src/data/sites.js';
 import { PIECES, ROOM_EFFECT } from '../src/data/hallBuild.js';
-import { buildableCells, canPlace, placePiece, removePiece, canRemove, pieceCells, hallSiteFor } from '../src/core/hallbuild.js';
+import { buildableCells, canPlace, removePiece, canRemove, hallSiteFor } from '../src/core/hallbuild.js';
+import { buildingsIn, canPlaceRoom, placeRoom } from '../src/core/hallfloors.js';
 import { withdrawCost, checkRaids } from '../src/core/raids.js';
 import { RAID } from '../src/data/raids.js';
 import { fightSpots } from '../src/core/fightspots.js';
@@ -22,28 +23,26 @@ const tong = (level = 3) => {
   s.cash = 1e6;
   return s;
 };
-/** The first spot a room fits in the Basin hall, turned or not. */
-function fitRoom(s, id, rot = 0) {
-  const free = buildableCells(HALLS.basin);
-  for (const k of free) {
-    const [x, y] = k.split(',').map(Number);
-    if (pieceCells(id, x, y, rot).every((c) => free.has(c)) && canPlace(s, 'basin', id, x, y, rot).ok) return [x, y];
-  }
+/**
+ * The first free room a room can go in, in the Basin hall's buildings: [part, bay]. Rooms are on the buildings' floors since
+ * 2026-12-10 (core/hallfloors.js, save v113), no longer on squares.
+ */
+function fitRoom(s, id) {
+  for (const b of buildingsIn(hallIn(s, 'basin'))) for (const r of b.rooms) if (canPlaceRoom(s, 'basin', id, b.part, r.bay).ok) return [b.part, r.bay];
   return null;
 }
-const build = (s, id, rot = 0) => { const at = fitRoom(s, id, rot); assert.ok(at, `${id} fits`); return placePiece(s, 'basin', id, at[0], at[1], rot); };
+const build = (s, id) => { const at = fitRoom(s, id); assert.ok(at, `${id} fits`); return placeRoom(s, 'basin', id, ...at); };
 
-test('rooms take their squares (2 × 2, or 2 × 3 turned either way), one of each per hall, some need a level', () => {
+test('rooms go in a building\'s free rooms, one of each per hall, some need a level; never on the squares of a compound (2026-12-10)', () => {
   let s = tong(1);
   const at = fitRoom(s, 'stash');
-  s = placePiece(s, 'basin', 'stash', ...at);
+  s = placeRoom(s, 'basin', 'stash', ...at);
   assert.equal(s.cash, 1e6 - PIECES.stash.cost);
-  assert.match(canPlace(s, 'basin', 'stash', ...(fitRoom(tong(1), 'lookout') ?? at)).reason, /already has a stash|already there/);
+  assert.match(canPlaceRoom(s, 'basin', 'stash', ...fitRoom(s, 'lookout')).reason, /already has a stash/);
+  assert.match(canPlaceRoom(s, 'basin', 'lookout', ...at).reason, /Stash is there/);
+  assert.match(canPlaceRoom(s, 'basin', 'clinic', ...fitRoom(s, 'lookout')).reason, /Needs a level 2 hall/);
   const free = [...buildableCells(HALLS.basin)][0].split(',').map(Number);
-  assert.match(canPlace(s, 'basin', 'clinic', ...free).reason, /Needs a level 2 hall/);
-  assert.deepEqual(pieceCells('bunks', 1, 1, 0), ['1,1', '2,1', '3,1', '1,2', '2,2', '3,2']);
-  assert.deepEqual(pieceCells('bunks', 1, 1, 1), ['1,1', '2,1', '1,2', '2,2', '1,3', '2,3']);
-  assert.equal(pieceCells('clinic', 1, 1, 1).length, 4, 'a 2 × 2 room never turns');
+  assert.match(canPlace(s, 'basin', 'lookout', ...free).reason, /building's floors/);
 });
 
 test('a room isn\'t cover: a raid\'s fight spots are the same with one', () => {
@@ -58,7 +57,7 @@ test('a room isn\'t cover: a raid\'s fight spots are the same with one', () => {
 test('the bunk room: two more beds, in the roster limit too; it can\'t go while they\'re slept in', () => {
   let s = tong();
   const cap = s.rosterCap;
-  s = build(s, 'bunks', 1);
+  s = build(s, 'bunks');
   assert.equal(bedsOf(hallIn(s, 'basin')), 2 + ROOM_EFFECT.bunkBeds);
   assert.equal(s.rosterCap, cap + ROOM_EFFECT.bunkBeds);
   for (const o of s.crew.slice(0, 3)) o.hall = 'basin';
@@ -138,13 +137,11 @@ test('the den: whoever lives there asks a little less at renewal (as 10 more job
 test('the cyber doc: one in the whole tong, level 3; implants cost a quarter less while it stands', async () => {
   const { buyPrice, priceOf, buyGear } = await import('../src/core/gear.js');
   let s = tong(2);
-  const at = [...buildableCells(HALLS.basin)][0].split(',').map(Number);
-  assert.match(canPlace(s, 'basin', 'cyberdoc', ...at).reason, /level 3/);
+  assert.match(canPlaceRoom(s, 'basin', 'cyberdoc', ...fitRoom(s, 'lookout')).reason, /level 3/);
   s = build(tong(3), 'cyberdoc');
   s.halls.find((h) => h.district === 'oldTown').level = 3;
   s.halls.find((h) => h.district === 'oldTown').build = [];
-  const ot = [...buildableCells(HALLS.oldTown)].map((k) => k.split(',').map(Number)).find(([x, y]) => canPlace({ ...s, halls: s.halls.map((h) => (h.district === 'basin' ? { ...h, build: [] } : h)) }, 'oldTown', 'cyberdoc', x, y).ok);
-  assert.match(canPlace(s, 'oldTown', 'cyberdoc', ...ot).reason, /tong already has a cyber doc/);
+  assert.match(canPlaceRoom(s, 'oldTown', 'cyberdoc', 'room', 0).reason, /tong already has a cyber doc/);
   assert.equal(buyPrice(s, 'reflex'), Math.round((priceOf('reflex') * ROOM_EFFECT.docShare) / 50) * 50);
   assert.equal(buyPrice(s, 'rifle'), priceOf('rifle'), 'only implants');
   const cash = s.cash;

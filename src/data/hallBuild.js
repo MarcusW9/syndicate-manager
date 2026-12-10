@@ -23,6 +23,31 @@ export const ROOM_EFFECT = {
 };
 
 /**
+ * A building's floors (2026-12-10; owner's pick "Buy floors, beds as now"): each building of a compound is floors of two rooms,
+ * seen from the side (ui/sideview.js). It starts with a ground floor of two rooms and enough floors above for its dorms; Add a
+ * floor buys one more, two rooms. The price climbs with every floor the hall has bought, in any of its buildings. Rules in
+ * core/hallfloors.js.
+ */
+export const FLOORS = {
+  rooms: 2, // rooms a floor
+  max: 4, // floors a building can have, bought ones included
+  costs: [20000, 35000, 50000], // the hall's first floor bought, its second, then every one after
+  dormBeds: 4, // a dorm sleeps four (two bunks of two)
+};
+
+/**
+ * A dorm's fit-out (2026-12-10; owner's pick "Rest, then rest + heal"): every dorm starts as Bunks; each step up is bought for
+ * that dorm alone and helps whoever sleeps in it while they're home. `rest`: fatigue shed a day on top of the usual (and the
+ * Canteen's); `heal`: injury days healed a day on top (and the Clinic's), as a whole day every `1 / heal` days so the count
+ * stays whole. Still four beds a dorm. Wording is a placeholder (drafts/writing-tasks.md).
+ */
+export const DORM_TIERS = [
+  { tier: 1, name: 'Bunks', cost: 0, rest: 0, heal: 0, about: 'Two bunks of two, a locker each. Where everyone starts.' },
+  { tier: 2, name: 'Capsules', cost: 12000, rest: 3, heal: 0, about: 'Sleeping capsules with a door that shuts and a fan that works. Whoever sleeps here sheds fatigue faster at home.' },
+  { tier: 3, name: 'Pods', cost: 30000, needs: 3, rest: 6, heal: 0.5, about: 'Med-pods with a monitor and a drip. Whoever sleeps here rests faster still, and heals a little faster, at home.' },
+];
+
+/**
  * The work board (owner, 2026-11-06: "middle man jobs ... these rookies and solo guys would be coming
  * here to take on work that we give them"): each Sunday a hall with one brokers small outside work in
  * its district to street freelancers, never the jobs on the tong's own board, and takes a cut

@@ -8,7 +8,8 @@
 // ui: helpers from app.js { esc, money, cityName }. view: { district, cell: [x, y] | null, piece, rot, picked }
 // (picked: a built piece's id, or a bed's, 'bed-1' ...).
 
-import { BED, HALL_BUILD, PIECES } from '../data/hallBuild.js';
+import { BED, HALL_BUILD, PIECES, ROOM_EFFECT } from '../data/hallBuild.js';
+import { buildingsIn, sleepersIn, roomPart } from '../core/hallfloors.js';
 import { bedsOnFloor, postSlots, canPlacePost, buildableCells, builtCells, heldParts, nextPart, partCells, partAt, canPlace, canRemove, canTurn, floorOf, floorUsed, hallMap, hallSiteFor, pieceAt, pieceCells, refundOf } from '../core/hallbuild.js';
 import { hallIn, residents } from '../core/halls.js';
 import { sitePlanSvg } from './siteplan.js';
@@ -111,22 +112,24 @@ export function planSvg(state, district, art = false, { inside = null, compound 
 }
 
 /**
- * The compound's buildings, from the hall's parts it holds (data/sites.js `parts`, `inside`): who sleeps
- * in each (the residents whose bed is in it, as `bedsOnFloor` lays them) and the rooms built in it.
- * [{ id, name, about, who: [operative], beds, rooms: [piece name] }]
+ * The compound's buildings, from the hall's parts it holds (data/sites.js `parts`, `inside`): who sleeps in each (as
+ * core/hallfloors.js sleepersIn has it, the Bunk room's two with the building it is in), its beds (the Bunk room's counted where
+ * it stands), the rooms built on its floors and how many floors it has.
+ * [{ id, name, about, who: [operative], beds, rooms: [piece name], floors }]
  */
 export function buildingsOf(state, district) {
   const site = hallMap(district);
   const hall = hallIn(state, district);
   if (!site.parts || !hall) return [];
-  const beds = bedsOnFloor(hall);
+  const sleep = sleepersIn(state, district);
   const who = residents(state, district);
-  const inPart = (p, b) => partAt(site, b.x, b.y)?.id === p.id;
-  return heldParts(site, hall.level ?? 1).filter((p) => p.inside).map((p) => ({
-    id: p.id, name: p.name, about: p.about,
-    who: who.filter((_, i) => beds[i] && inPart(p, beds[i])),
-    beds: beds.filter((b) => inPart(p, b)).length,
-    rooms: (hall.build ?? []).filter((b) => PIECES[b.piece]?.kind === 'room' && inPart(p, b)).map((b) => PIECES[b.piece].name),
+  const bunks = roomPart(hall, 'bunks');
+  return buildingsIn(hall).map((b) => ({
+    id: b.part, name: b.name, about: site.parts.find((p) => p.id === b.part)?.about ?? '',
+    who: who.filter((op) => sleep[op.id]?.part === b.part),
+    beds: b.beds + (bunks === b.part ? ROOM_EFFECT.bunkBeds : 0),
+    rooms: b.rooms.filter((r) => r.built).map((r) => PIECES[r.built.piece].name),
+    floors: b.floors,
   }));
 }
 
@@ -314,7 +317,7 @@ export function renderHallBuild(ui, state, view) {
       ${art ? SPRITE_SHEET : ''}
       <div class="bhead"><button class="linkbtn" data-action="back">‹ ${esc(ui.backLabel ?? 'The hall')}</button><span class="bhead__level">${view.scope === 'compound' ? 'the compound' : `level ${hall.level}`}</span></div>
       <h1 class="btitle">Build · the ${esc(cityName(view.district).replace(/^The /, ''))} hall</h1>
-      <div class="bbar" role="status"><span>Floor <b>${used}/${floor}</b></span><span class="bbar__beds">Beds <b>${residents(state, view.district).length}/${bedsOnFloor(hall).length}</b></span><span class="bbar__seg" aria-hidden="true">${Array.from({ length: floor }, (_, k) => `<i class="${k < used ? 'is-on' : ''}"></i>`).join('')}</span><span>${money(state.cash)}</span></div>
+      <div class="bbar" role="status"><span>${hallMap(view.district).parts ? 'Ground' : 'Floor'} <b>${used}/${floor}</b></span><span class="bbar__beds">Beds <b>${residents(state, view.district).length}/${bedsOnFloor(hall).length}</b></span><span class="bbar__seg" aria-hidden="true">${Array.from({ length: floor }, (_, k) => `<i class="${k < used ? 'is-on' : ''}"></i>`).join('')}</span><span>${money(state.cash)}</span></div>
       <div class="bplan">${planSvg(state, view.district, art, { compound: view.scope === 'compound' })}${buildGrid(state, view, esc, art)}</div>
       ${planKey(state, view.district, { building: true, compound: view.scope === 'compound' })}
       ${buildSheet(state, view, ui)}
@@ -328,5 +331,5 @@ export function hallBuildLine(hall, cut = 0) {
   const n = {};
   for (const b of hall.build ?? []) n[b.piece] = (n[b.piece] ?? 0) + 1;
   const what = Object.entries(n).map(([id, k]) => `${k} ${PIECES[id].name.toLowerCase()}${k > 1 ? 's' : ''}`);
-  return `${what.length ? `Built: ${what.join(', ')}` : 'Nothing built yet'} · floor ${floorUsed(hall)}/${floorOf(hall)}${cut ? ` · raid threat −${cut}` : ''}`;
+  return `${what.length ? `Built: ${what.join(', ')}` : 'Nothing built yet'} · ${hallMap(hall.district).parts ? 'ground' : 'floor'} ${floorUsed(hall)}/${floorOf(hall)}${cut ? ` · raid threat −${cut}` : ''}`;
 }
