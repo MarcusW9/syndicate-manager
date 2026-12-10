@@ -677,6 +677,19 @@ test('the sniper\'s orders (2026-12-09): pick off a chosen enemy, cover a runner
   F.setSniperOrder(rel, { duty: 'nonsense' }); assert.equal(F.sniperOrder(rel).duty, 'pickOff', 'an unknown duty is ignored');
 });
 
+test('the odds key sees the sniper: their order, HP, the perch spotted or lost (2026-12-10)', () => {
+  const b = perchFight('steady');
+  const key = (f) => { const c = structuredClone(b); f(c); return F.oddsKey(c); };
+  const base = F.oddsKey(b);
+  assert.notEqual(key((c) => F.setSniperOrder(c, { duty: 'holdFire' })), base, 'the order');
+  assert.notEqual(key((c) => F.setSniperOrder(c, { duty: 'pickOff', target: 2 })), base, 'the target picked');
+  assert.notEqual(key((c) => { c.overwatch.hp = 25; }), base, 'their HP');
+  assert.notEqual(key((c) => { c.overwatch.shots = 0; }), base, 'the perch hidden again');
+  assert.notEqual(key((c) => { c.overwatch.down = true; }), base, 'knocked off');
+  assert.notEqual(key((c) => { c.overwatch.loud = false; }), base, 'the heat not yet paid');
+  assert.equal(key(() => {}), base, 'the same fight, the same key');
+});
+
 // --- jam, radio, clocks -------------------------------------------------------------------------------------------
 
 test('a jam answers every radio call this round and takes out a drone; a failed jam answers nothing', () => {
