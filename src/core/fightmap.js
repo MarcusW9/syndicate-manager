@@ -64,6 +64,14 @@ export function bowLook(op, bow) {
   return { glow: item?.look?.glow ?? 'cyan', street: !item?.tier || item.tier === BASE_TIER };
 }
 
+/** The Liner's beam on the stage (2026-12-10): its glow colour (a street Liner's red diode), and whether it is street. Picture only. */
+export function beamLook(op, liner) {
+  if (!liner) return null;
+  const item = carried(op).find((i) => i.type === 'liner');
+  const street = !item?.tier || item.tier === BASE_TIER;
+  return { glow: item?.look?.glow ?? (street ? 'red' : 'cyan'), street };
+}
+
 export const enemyUnit = (n) => `e:${n}`;
 
 const EDGE = 4; // how far inside the map's edge a way in sits

@@ -169,8 +169,131 @@ export const BOW_LOOKS = {
   },
 };
 
+// Liner looks (2026-12-10; the laser blaster, docs/mockups/2026-12-10-laser-blaster/: the owner's four frames and the Lighthouse, drawn
+// from their reference picture). A Liner's look is { frame, finish, mod, charm, glow }. Every frame `glows`: the glow is the beam's colour
+// (and its lens, slots and charge bar). A street Liner fires red, the cheap diode (odds.standard.glows); a pro one any colour. The Prism
+// is pro only. Names as the guns: "Hazard Torch", "Ice Prism".
+export const LINER_LOOKS = {
+  frames: {
+    lighthouse: { name: 'bullpup blaster', glows: true, nouns: ['Lighthouse', 'Beacon', 'Harbour Light', 'Lamp', 'Signal'] },
+    torch: { name: 'breaker-yard cutter', glows: true, nouns: ['Torch', 'Cutter', 'Breaker', 'Welder', 'Hot Knife'] },
+    strobe: { name: 'slab blaster', glows: true, nouns: ['Strobe', 'Flicker', 'Blink', 'Neon Sign', 'Night Bus'] },
+    prism: { name: 'lens-stack blaster', tier: 'verified', glows: true, nouns: ['Prism', 'Crystal', 'Facet', 'Glass Heart', 'Halo'] },
+    longline: { name: 'survey carbine', glows: true, nouns: ['Longline', 'Theodolite', 'Plumb Line', 'Surveyor', 'Sightline'] },
+    spine: { name: 'beam rifle', glows: true, nouns: ['Spine', 'Dragon Bone', 'Centipede', 'Backbone', 'Eel'] }, // round 3, from the owner's beam-rifle picture
+  },
+  finishes: {
+    gunmetal: { name: 'gunmetal', tier: 'standard', words: ['Gunmetal', 'Grey', 'Workshop'] },
+    yard: { name: 'yard orange', tier: 'standard', words: ['Yard', 'Breaker', 'Dockside'] },
+    olive: { name: 'surplus olive', tier: 'standard', words: ['Surplus', 'Olive', 'Survey'] },
+    polymer: { name: 'printed grey polymer', tier: 'standard', words: ['Printed', 'Counter', 'Night Market'] },
+    hazard: { name: 'hazard yellow', tier: 'standard', words: ['Hazard', 'Caution', 'Taped'] },
+    blueblack: { name: 'blue-black', tier: 'verified', words: ['Midnight', 'Deep Blue', 'Harbour'] },
+    anodised: { name: 'anodised black', tier: 'verified', words: ['Black', 'Shadow', 'Service'] },
+    ceramic: { name: 'clinic white', tier: 'verified', words: ['Ice', 'Clinic', 'Porcelain'] },
+    blackgold: { name: 'black lacquer and gold', tier: 'verified', words: ['Golden', 'Triad', 'Gilded'] },
+    cinnabar: { name: 'cinnabar lacquer', tier: 'verified', words: ['Vermilion', 'Cinnabar', 'Red'] },
+    violet: { name: 'violet and bone', tier: 'verified', words: ['Bone', 'Venom', 'Orchid'] }, // round 3
+    jade: { name: 'jade and gold', tier: 'verified', words: ['Jade', 'Emperor', 'Golden'] },
+    holo: { name: 'holo chrome', tier: 'verified', words: ['Chrome', 'Mirror', 'Arcade'] },
+  },
+  mods: {
+    sight: { name: 'a bank sight', glows: true, words: ['Bank', 'Sighted'] },
+    stripes: { name: 'racing stripes', words: ['Striped', 'Fast'] },
+    tape: { name: 'grip tape', words: ['Taped', 'Patched'] },
+    circuit: { name: 'a neon circuit', glows: true, words: ['Wired', 'Neon'] },
+    clouds: { name: 'gold clouds', words: ['Cloud', 'Auspicious'] },
+  },
+  charms: {
+    tassel: { name: 'a red silk tassel', words: ['Silk', 'Red Thread'] },
+    talisman: { name: 'a paper talisman', words: ['Spirit', 'Paper'] },
+    coin: { name: 'a lucky coin', words: ['Lucky', 'Copper'] },
+    sticker: { name: 'a lucky sticker', words: ['Happy', 'Sticker'] },
+    cube: { name: 'a neon keychain', glows: true, words: ['Keychain', 'Pixel'] },
+    shard: { name: 'a data shard', glows: true, words: ['Shard', 'Data'] },
+    cat: { name: 'a hologram lucky cat', words: ['Lucky Cat', 'Waving'] },
+    bell: { name: 'a brass temple bell', words: ['Bell', 'Temple Bell'] },
+  },
+  odds: {
+    standard: { mod: 0.4, charm: 0.5, mods: ['stripes', 'tape', 'sight', 'circuit'], charms: ['talisman', 'sticker', 'coin', 'cube', 'shard', 'bell'], glows: ['red'] },
+    verified: { mod: 0.7, charm: 0.5, mods: ['sight', 'stripes', 'circuit', 'clouds'], charms: ['tassel', 'coin', 'cat', 'shard', 'bell'] },
+  },
+};
+
+// A Liner built from parts (2026-12-10, round 3 of the mockup, docs/mockups/2026-12-10-laser-blaster/kit.js; owner: "Build from parts,
+// add the Spine, looks only"). A Liner's look also holds `parts` (core/looks.js linerParts): six slots, the dress and numbers of its
+// own, rolled from its own seed. A frame is a family: odds over each slot, and the body and barrel lengths, so a Torch still reads as
+// a Torch. Looks only: no part changes a number in a fight. Drawn by ui/linerart.js.
+export const LINER_PARTS = {
+  names: {
+    stock: { none: 'no stock', solid: 'a solid stock', skeletal: 'a skeleton stock', brace: 'a wire brace' },
+    body: { slab: 'a slab body', shroud: 'a shroud body', spine: 'a spined body', ribbed: 'a ribbed body' },
+    cell: { box: 'a cell behind the grip', canister: 'a canister cell', vials: 'twin vials', pack: 'a hip-pack cable' },
+    barrel: { single: 'one barrel', twin: 'twin barrels', triple: 'three barrels bound', finned: 'a finned jacket', coil: 'an open coil' },
+    emitter: { lens: 'a lens', crystal: 'a crystal tip', fork: 'a fork', crown: 'a cooling crown' },
+    top: { none: '', sight: 'a bank sight', holo: 'a holo reticle', handle: 'a carry handle', fins: 'heat fins' },
+  },
+  // The parts that give a name a word ("Crystal Prism", "Bottled Dragon Bone").
+  standout: { triple: 'Triple', crystal: 'Crystal', coil: 'Coil', fork: 'Forked', spine: 'Scaled', skeletal: 'Bare', canister: 'Bottled' },
+  // The street layer: up to two on a street Liner, one or two on a pro one; a street Liner also wears tape.
+  dress: ['hanzi', 'readout', 'cable', 'chevrons', 'barcode'],
+  hanzi: [['光', 'Light'], ['線', 'Line'], ['龍', 'Dragon'], ['雷', 'Thunder'], ['鬼', 'Ghost'], ['福', 'Luck'], ['夜', 'Night'], ['電', 'Current']],
+  families: {
+    lighthouse: { stock: { none: 4, solid: 1 }, body: { shroud: 4, slab: 1 }, cell: { box: 4, vials: 1 }, barrel: { single: 2, finned: 2, twin: 1 },
+      emitter: { lens: 3, crown: 1 }, top: { handle: 2, sight: 2, holo: 1 }, bodyLen: [30, 36], barrelLen: [8, 14] },
+    torch: { stock: { solid: 2, none: 2 }, body: { slab: 3, ribbed: 2 }, cell: { canister: 3, pack: 2 }, barrel: { coil: 2, finned: 2, single: 1 },
+      emitter: { lens: 2, fork: 2 }, top: { fins: 3, none: 1 }, bodyLen: [26, 32], barrelLen: [8, 14] },
+    strobe: { stock: { none: 5 }, body: { slab: 4, shroud: 1 }, cell: { box: 2, vials: 2 }, barrel: { single: 3, twin: 1 },
+      emitter: { lens: 3, crown: 1 }, top: { fins: 2, sight: 1, none: 2 }, bodyLen: [28, 34], barrelLen: [6, 10] },
+    longline: { stock: { brace: 3, skeletal: 2 }, body: { slab: 2, ribbed: 2 }, cell: { canister: 2, box: 1, pack: 1 }, barrel: { finned: 3, single: 2, coil: 1 },
+      emitter: { lens: 2, crown: 2 }, top: { sight: 3, holo: 1 }, bodyLen: [24, 28], barrelLen: [18, 24] },
+    prism: { stock: { none: 2, skeletal: 2 }, body: { shroud: 2, spine: 1, slab: 1 }, cell: { vials: 3, canister: 1 }, barrel: { coil: 3, triple: 1 },
+      emitter: { crystal: 3, fork: 2 }, top: { holo: 3, none: 1 }, bodyLen: [26, 32], barrelLen: [10, 16] },
+    spine: { stock: { skeletal: 4, solid: 1 }, body: { spine: 5, ribbed: 1 }, cell: { canister: 4, vials: 1 }, barrel: { triple: 4, twin: 2 },
+      emitter: { crystal: 4, crown: 1 }, top: { handle: 3, holo: 1 }, bodyLen: [28, 34], barrelLen: [12, 18] },
+  },
+};
+
+// Rifles and sidearms built from parts too (2026-12-10; owner: "Do the same parts idea for rifles and sidearms"). The frame stays (a
+// sidearm's frame carries its numbers, data/gear.js SIDEARM_FRAMES) and the parts vary round it: each slot is the frame's own piece
+// ('own', the likeliest, so the classic looks stay common) or another. Looks only. A gun with no `parts` (one owned before this) draws
+// every slot as its own. Odds by frame; the dress and the hanzi are the Liners' (LINER_PARTS). Drawn by ui/gunparts.js with ui/art.js.
+export const RIFLE_PARTS = {
+  names: {
+    optic: { own: '', dot: 'a red-dot sight', holo: 'a holo sight', long: 'a long scope', iron: 'iron sights' },
+    muzzle: { own: '', brake: 'a muzzle brake', can: 'a suppressor', cone: 'a flash cone' },
+    mag: { own: '', box: 'a box magazine', curved: 'a curved magazine', drum: 'a drum magazine', casket: 'a twin-stack magazine' },
+    under: { own: '', none: '', foregrip: 'a foregrip', bipod: 'a bipod', light: 'a gun light' },
+  },
+  standout: { can: 'Silent', drum: 'Drum', long: 'Long', holo: 'Holo', brake: 'Braked' },
+  families: {
+    marksman: { optic: { own: 4, long: 2, dot: 1 }, muzzle: { own: 3, brake: 2, can: 2 }, mag: { own: 3, box: 1, casket: 1 }, under: { own: 3, none: 1, light: 1 } },
+    carbine: { optic: { own: 3, dot: 2, holo: 2, iron: 1 }, muzzle: { own: 3, brake: 1, cone: 2, can: 1 }, mag: { own: 3, box: 1, drum: 1 }, under: { own: 2, foregrip: 2, light: 1 } },
+    bullpup: { optic: { own: 3, holo: 2, dot: 2 }, muzzle: { own: 3, can: 2, cone: 1 }, mag: { own: 3, curved: 1 }, under: { own: 2, foregrip: 2, light: 1 } },
+    heavy: { optic: { own: 4, long: 1, holo: 1 }, muzzle: { own: 4, brake: 1 }, mag: { own: 3, drum: 2, casket: 1 }, under: { own: 3, none: 1 } },
+    heritage: { optic: { own: 5, long: 1 }, muzzle: { own: 1 }, mag: { own: 1 }, under: { own: 4, bipod: 1 } },
+  },
+};
+export const SIDEARM_PARTS = {
+  names: {
+    muzzle: { own: '', comp: 'a compensator', can: 'a suppressor', ring: 'a neon muzzle ring' },
+    grip: { own: '', wrap: 'a cord-wrapped grip', skeleton: 'a skeleton grip' },
+    slide: { own: '', windows: 'a windowed slide', vents: 'a vented top' },
+  },
+  standout: { can: 'Silent', ring: 'Halo', wrap: 'Corded', windows: 'Glass', comp: 'Ported' },
+  families: {
+    compact: { muzzle: { own: 4, comp: 1, can: 1, ring: 1 }, grip: { own: 3, wrap: 1, skeleton: 1 }, slide: { own: 3, windows: 1, vents: 1 } },
+    revolver: { muzzle: { own: 5, comp: 1, ring: 1 }, grip: { own: 3, wrap: 2 }, slide: { own: 3, vents: 1 } },
+    machine: { muzzle: { own: 3, can: 2, ring: 1 }, grip: { own: 3, wrap: 1 }, slide: { own: 3, windows: 1 } },
+    heritage: { muzzle: { own: 4, can: 1, ring: 1 }, grip: { own: 4, wrap: 1 }, slide: { own: 1 } },
+    cannon: { muzzle: { own: 4, can: 1 }, grip: { own: 3, wrap: 1, skeleton: 1 }, slide: { own: 3, windows: 1, vents: 1 } },
+    smart: { muzzle: { own: 4, ring: 2 }, grip: { own: 3, skeleton: 1 }, slide: { own: 3, vents: 1 } },
+    coil: { muzzle: { own: 1 }, grip: { own: 3, wrap: 1 }, slide: { own: 1 } },
+  },
+};
+
 // Guns on the armoury's shelf each week, by type and tier.
-export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 } };
+export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 }, liner: { standard: 1, verified: 1 } };
 
 // Item frames (2026-11-06; first the tools, then the rest of the armoury). The drone "quad A ... the others can be rarer instances"; the
 // decks "all are fine and can be varied"): the drone and the cyberdeck come in more than one build.

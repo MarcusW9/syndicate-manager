@@ -87,6 +87,8 @@ one is what gets noticed, so gunfire brings police and heat. Drones are everywhe
 (corporate, police, patched street drones flown off an implant at a neural-load cost).
 BOWS: folding bows ("snapbows") from Night Market workshops are the quiet choice: no bang,
 no casing, a string that glows as it's drawn, mayfly-fibre arrows that crumble to lint.
+LINERS: laser blasters ("liners") are quiet to the ear and loud to the eye: no bang or
+casing, but the beam shows in the rain and haze, and banks off glass and wet ground.
 MONKS: the Cloud Stair, a small monastery on Old Town's top terrace, keeps stair boxing
 (open-hand, close) as a discipline; former lay students who join a tong fight with their
 hands. Training, never powers.

@@ -76,6 +76,10 @@ export const FIGHT_TEXT = {
   'stage.counter': 'COUNTER', // the word over the Counter's blow on the map (draft, 2026-12-01)
   'stage.special.ping': '{who} sends out a ping.',
   'stage.special.through': '{who} looks for the one behind.',
+  'stage.special.beam': '{who} holds the beam and banks it.', // Ricochet from a Liner (2026-12-10, draft)
+  'stage.special.overcharge': '{who} dumps the cell into one beam.', // draft, 2026-12-10
+  'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
+  'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',
   'pressure': '{kind} {n} joins the fight.',
@@ -165,6 +169,21 @@ export const FIGHT_TEXT = {
   'firstCrack': "{who} looses before anyone sees them: the arrow cracks {enemy}'s armour.",
   'firstOut': '{who} looses before anyone sees them, and {enemy} drops without a sound.',
   'firstMiss': "{who} looses before anyone sees them, but the arrow misses {enemy}.",
+  // The Liner (the laser blaster, 2026-12-10; Claude's drafts, the owner's to rewrite). Bank: the held beam banks off the body it landed
+  // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge, and the round after it, when the Liner vents.
+  'bankHit': "{who}'s beam banks off and burns into {enemy}.",
+  'bankCrack': "{who}'s beam banks off and scores {enemy}'s armour.",
+  'bankOut': "{who}'s beam banks off and drops {enemy} too.",
+  'bankMiss': "{who}'s beam banks off and scorches the wall past {enemy}.",
+  'beamHit': "{who}'s beam banks across and burns into {enemy}.",
+  'beamCrack': "{who}'s beam banks across and scores {enemy}'s armour.",
+  'beamOut': "{who}'s beam banks across and drops {enemy}.",
+  'beamMiss': "{who}'s beam banks across, just wide of {enemy}.",
+  'overchargeHit': '{who} overcharges the Liner: a fat white beam burns into {enemy}.',
+  'overchargeCrack': "{who} overcharges the Liner: the beam melts through {enemy}'s armour.",
+  'overchargeOut': '{who} overcharges the Liner, and {enemy} goes down.',
+  'overchargeMiss': '{who} overcharges the Liner, but the beam carves the wall beside {enemy}.',
+  'linerVents': "{who}'s Liner vents, too hot to fire this round.",
   // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
   'jamOk': '{who} blocks the signal.',
@@ -203,6 +222,7 @@ export const FIGHT_TEXT = {
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
   'intent.attack': '{who} attacks {enemy} ({why}).',
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
+  'intent.overcharge': '{who} overcharges the Liner at {enemy} ({why}).', // draft, 2026-12-10
   'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
   'view.bareHands': 'bare hands', // ... and before (draft)
   'view.rifle': 'rifle', // a runner fighting inside with a rifle (Marksmanship), at full odds here (draft, 2026-12-02)
@@ -308,6 +328,7 @@ export const FIGHT_TEXT = {
   'build.threat.armoured': '{kinds} in armour',
   'build.threat.armoured.text': 'Cytotoxic infects even when a hit only cracks a plate. A Contagion hit must deal damage, but its jump bypasses armour.',
   'build.answer.move.fits': '{piece} can reach up to {reach} enemies. This fight has enough targets.',
+  'build.answer.move.ready': '{piece} is ready for this fight.', // a move with no reach of its own (Overcharge, 2026-12-10)
   'build.answer.move.few': '{piece} needs at least {need} enemies standing together. There may not be enough.',
   'build.answer.payload.works': '{piece} can affect the {kinds}.',
   'build.answer.payload.blocked': '{piece} cannot affect the {kinds}.',

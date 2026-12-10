@@ -5,6 +5,7 @@
 // op.spec          { id, day } once they've taken one
 // op.track.overwatch { rifle: n, drone: n }  jobs on overwatch with each kit (a gate, shown on the skills list)
 // op.track.bow       n                       jobs on the inside team carrying a folding bow (the Stringer's gate, and the bow pieces')
+// op.track.liner     n                       jobs on the inside team carrying a Liner (the Liner pieces' gate, 2026-12-10; noteBowJob(op, 'liner'))
 // What a specialisation does on overwatch is applied in core/gear.js overwatchKit.
 
 import { SPECIALISATIONS } from '../data/specialisations.js';
@@ -19,9 +20,9 @@ export function noteOverwatchJob(op, kit) {
 }
 
 /** A job on the inside team carrying a folding bow (the Stringer's gate, 2026-12-07; save v109). Mutates op. */
-export function noteBowJob(op) {
+export function noteBowJob(op, kit = 'bow') {
   op.track ??= {};
-  op.track.bow = (op.track.bow ?? 0) + 1;
+  op.track[kit] = (op.track[kit] ?? 0) + 1;
 }
 
 /** Jobs done towards a specialisation's own gate: on overwatch with its kit, or (an inside one, the Stringer) on the inside team carrying it. */

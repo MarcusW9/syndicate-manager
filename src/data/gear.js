@@ -22,7 +22,7 @@
 export const BAG = { cols: 4, rows: 2 };
 export const SOCKETS = 2;
 /** How many bag cells an item takes (a 3×1 strip, or one cell). Only weapons and tools go in the bag. */
-export const CELLS = { rifle: 3, pistol: 3, drone: 3, deck: 3, nunchaku: 2 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1
+export const CELLS = { rifle: 3, pistol: 2, drone: 3, deck: 3, nunchaku: 2, liner: 3 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1; a sidearm two (2026-12-10, owner: "pistol like weapons on a frame half the size")
 
 export const SLOTS = {
   weapon: { name: 'Weapon' },
@@ -113,6 +113,16 @@ export const GEAR = {
     // rifles' (data/gearLooks.js BOW_LOOKS), so it comes from the weekly shelf. Not in the loot pools, so no drop moves. No overwatch.
     name: 'Folding bow', slot: 'weapon', price: 1400, bonus: { stealth: 1 }, damage: 4, aim: 'marksmanship', closeRange: 1, bow: true,
     desc: 'A quiet long-range weapon on Marksmanship that folds to one bag space: no bang, no casing, and the arrows fall apart after the hit. −1 to hit at close range.',
+  },
+  liner: {
+    // The Liner, the laser blaster (owner, 2026-12-10: "a thin beam of laser it also animates continuously over the firing period and hence
+    // ricochets"; docs/mockups/2026-12-10-laser-blaster/). A long weapon rolled on `aim` (Marksmanship) with no close-range penalty (no
+    // recoil, no draw), `pierce` 1 (it burns through a plate). `liner` marks it for Bank (core/fight.js: every hit banks into one more
+    // enemy for one less damage), the Liner-only moves (data/builds.js `liner: true`) and the weapon order (core/battle.js weaponOf: a
+    // sidearm, then a rifle, then a Liner, then a bow, then a close weapon). `heat`: a fight where one fires adds this once (the beam is
+    // seen). Looks rolled like the bows' (data/gearLooks.js LINER_LOOKS), from the weekly shelf. Not in the loot pools. No overwatch.
+    name: 'Liner', slot: 'weapon', price: 1800, damage: 3, aim: 'marksmanship', closeRange: 0, pierce: 1, heat: 1, liner: true,
+    desc: 'A laser blaster on Marksmanship: a thin beam held on the target that burns through armour and banks off into one more enemy for less. No bang, but the beam is seen: a fight where it fires adds 1 heat.',
   },
   vest: {
     name: 'Armoured vest', slot: 'armour', price: 1200, serious: 0.1, armour: 1,

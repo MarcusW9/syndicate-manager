@@ -1427,7 +1427,7 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
 .loadout__item { font-family: var(--display); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.9rem; line-height: 1.1; }
 .loadout__eff { font-size: 0.74rem; color: var(--accent-2); line-height: 1.25; }
 /* Gear on an inventory grid (owner, 2026-11-06, after Deus Ex's): pictures measured in square cells.
-   A long item (rifle, sidearm, drone, deck) takes 3×1 cells and fills them, a compact one 1×1; the
+   A long item (rifle, drone, deck) takes 3×1 cells and fills them, a sidearm 2×1 (2026-12-10), a compact one 1×1; the
    empty cells beside it show as faint grid. The same 3-cell strip in a row and in a gear tile. */
 .gearrow { --cell: 40px; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .gearrow { --cell: 48px; } }
@@ -1435,6 +1435,8 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
   background-image: linear-gradient(90deg, transparent calc(100% - 1px), #232a35 calc(100% - 1px)); background-size: var(--cell) 100%; outline: 1px solid #232a35; outline-offset: -1px; }
 .gearrow__art svg { display: block; width: 100%; height: 100%; }
 .gearrow__art svg.gearart--square { width: var(--cell); height: var(--cell); }
+.gearrow__art:has(svg.gearart--half) { width: calc(var(--cell) * 2); } /* a sidearm's two-cell frame (2026-12-10) */
+.loadout__pic:has(svg.gearart--half) svg { width: auto; aspect-ratio: 2 / 1; }
 .gearrow:has(.gearrow__art) { grid-template-columns: calc(var(--cell) * 3) minmax(0, 1fr) auto; }
 /* The armoury's rows are list items: keep their own padding over the plain list's (owner's capture, 2026-10-28). */
 .gearlist > .gearrow { padding: 8px 8px 8px 10px; }
@@ -2666,6 +2668,30 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-zap { fill: none; stroke: #d8f3ff; stroke-width: 1; stroke-linejoin: bevel; pointer-events: none; filter: drop-shadow(0 0 2px #6ec8ff); }
 .fs-float.is-pinned { fill: #9fdcff; } .fs-float.is-first { fill: #9fe9e2; }
 @media (prefers-reduced-motion: reduce) { .fs-lint, .fs-through, .fs-aimsnap, .fs-bow__twang, .fs-thunk, .fs-pin__ring, .fs-short__ring, .fs-pin__snap { animation: none; display: none; } .sp-token > .fs-st--shorted .fs-short__spark, .sp-token > .fs-st--pinned .fs-pin__tether, .sp-token.fs-foe:has(> .fs-st--pinned) > :is(.sp-face, .fs-foe__tint, .fs-foe__ring, .fs-foe__bg) { animation: none; } .sp-token > .fs-st--pinned .fs-pin__dust { display: none; } }
+/* The Liner's beam (2026-12-10; ui/fightstage.js beamShot; the owner's pick "Bank shot"): reaches out (--reach), then held: the width shimmers
+   and a crawl of brighter dashes runs from the emitter. A bank is thinner, an Overcharge fat and white-cored; a street diode a touch dimmer. */
+.fs-beam { pointer-events: none; transition: opacity 0.22s; }
+.fs-beam.is-gone { opacity: 0; }
+.fs-beam.is-street { opacity: 0.85; }
+.fs-beam__glow, .fs-beam__core { stroke: currentColor; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: fs-beam-reach var(--reach, 130ms) linear forwards; }
+.fs-beam__glow { stroke-width: 3.6; opacity: 0.22; }
+.fs-beam__core { --w: 1.1; stroke-width: var(--w); animation: fs-beam-reach var(--reach, 130ms) linear forwards, fs-beam-shimmer 0.14s steps(3) infinite; }
+.fs-beam__crawl { stroke: #ffffff; stroke-width: 0.5; stroke-dasharray: 3 7; opacity: 0; animation: fs-beam-crawl 0.4s linear infinite, fs-beam-on 0.01s linear var(--reach, 130ms) forwards; }
+.fs-beam__lens { fill: currentColor; opacity: 0.6; filter: drop-shadow(0 0 2px currentColor); }
+.fs-beam__spark { fill: currentColor; filter: drop-shadow(0 0 3px currentColor); animation: fs-beam-spark 0.1s steps(2) infinite; transform-box: fill-box; transform-origin: center; }
+.fs-beam.is-thin .fs-beam__core { --w: 0.7; } .fs-beam.is-thin .fs-beam__glow { stroke-width: 2.4; opacity: 0.16; } .fs-beam.is-thin .fs-beam__crawl { stroke-width: 0.3; }
+.fs-beam.is-over .fs-beam__core { --w: 2.4; } .fs-beam.is-over .fs-beam__glow { stroke-width: 7; opacity: 0.3; } .fs-beam.is-over .fs-beam__crawl { stroke-width: 1; }
+.fs-scorch { fill: #ff7a3d; pointer-events: none; animation: fs-scorch 1.4s ease-out forwards; }
+.fs-vent { stroke: #c9ced6; stroke-width: 0.8; fill: none; stroke-linecap: round; opacity: 0; animation: fs-vent 0.9s ease-out forwards; }
+.fs-float.is-over { fill: #fff3c4; } .fs-float.is-vent { fill: #c9ced6; }
+@keyframes fs-beam-reach { to { stroke-dashoffset: 0; } }
+@keyframes fs-beam-shimmer { 0% { stroke-width: var(--w); } 33% { stroke-width: calc(var(--w) * 1.45); } 66% { stroke-width: calc(var(--w) * 0.78); } }
+@keyframes fs-beam-crawl { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+@keyframes fs-beam-on { to { opacity: 0.8; } }
+@keyframes fs-beam-spark { 0% { transform: scale(0.8); } 50% { transform: scale(1.3); } }
+@keyframes fs-scorch { 0% { opacity: 0.9; fill: #ff7a3d; } 60% { opacity: 0.6; fill: #5a2a1a; } 100% { opacity: 0; fill: #2a1a14; } }
+@keyframes fs-vent { 0% { opacity: 0.8; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .fs-beam__glow, .fs-beam__core { animation: none; stroke-dashoffset: 0; } .fs-beam__crawl, .fs-beam__spark, .fs-scorch, .fs-vent { animation: none; } .fs-beam__crawl { opacity: 0.6; } }
 .fs-drip--ember { fill: #ff8a3d; filter: drop-shadow(0 0 2px #ff8a3d); }
 @keyframes fs-st-flicker { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 @keyframes fs-st-jitter { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0.6px, -0.4px); } }

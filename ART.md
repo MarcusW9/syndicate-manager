@@ -222,6 +222,44 @@ The folding bow (mockup and every round of the owner's notes: `docs/mockups/2026
 
 On every frame: the **draw-lit string** (pro: lit in the bow's glow colour; street: a salvaged thread that only just lights), **hush dampers** (magnetic pucks; a lit ring on the pro), and on the pro a **bend thread** along each limb. Compound strings run cam centre to cam centre, behind the wheels; a cam is a plain wheel with a dark rim, a lit top, five lightening holes and a hub (three holes read as a radiation sign). The lore behind each: `WORLD.md`, "Weapons and drones".
 
+## Rifle and sidearm parts (since 2026-12-10)
+
+Rifles and sidearms are built from parts round their frame (owner: "Do the same parts idea for rifles and sidearms"). The frame's silhouette stays as drawn in `ui/art.js`; each slot is the frame's own piece (the likeliest) or another drawn by `ui/gunparts.js` at the frame's anchor (`at`). A gun owned before this has no parts and draws as it always did. Parts and odds in `RIFLE_PARTS` and `SIDEARM_PARTS` (`src/data/gearLooks.js`).
+
+| Slot | Options |
+| --- | --- |
+| Rifle optic | own, red-dot sight, holo sight (a lit window and reticle), long scope (length from the gun's seed), iron sights |
+| Rifle muzzle | own, brake (ported), suppressor (ringed, by length), flash cone |
+| Rifle magazine | own, box, curved, drum (a round drum, its size from the seed), twin-stack |
+| Under the barrel | own (the marksman's and heavy's folded bipod), none, foregrip, bipod, gun light |
+| Sidearm muzzle | own, compensator (in the slide's colour, ported), suppressor, neon ring |
+| Sidearm grip | own, cord wrap (red, gold, jade or pink cord), skeleton (cut-outs) |
+| Sidearm slide | own, windows (the barrel showing), vented top |
+| Dress | the Liners': hanzi decal on the stock or slide, LED readout on the receiver, neon cable, chevrons on the handguard or slide, barcode; tape wound round the grip on half the street ones |
+
+## Liner looks (since 2026-12-10)
+
+The Liner, a laser blaster (mockup and the owner's picks: `docs/mockups/2026-12-10-laser-blaster/`, round 3 for the parts), is **built from parts** and drawn by `ui/linerart.js` (`linerBuild`) in the gear's 96×32 frame, scaled up a little when it is short so each fills the frame about as much. Same hand as the guns: flat planes, hard light from the right, no outlines, a lit band on top, a navy shadow under. Parts, odds and names in `LINER_LOOKS` and `LINER_PARTS` (`src/data/gearLooks.js`), rolled by `core/looks.js linerParts`. Every Liner glows in its beam's colour (lens, crystal, canister, coil); a street one fires red with its lights dimmed.
+
+| Part | Options |
+| --- | --- |
+| Frame (a family: odds over the parts) | **Lighthouse** (bullpup: shroud body, the cell behind the grip), **Torch** (breaker-yard cutter: slab or ribbed, coils, canisters, forks), **Strobe** (printed slab, no stock), **Longline** (survey carbine: brace or skeleton stock, long finned barrel), **Spine** (beam rifle from the owner's picture: dorsal plates over a dark body with bone bands, three barrels bound, a crystal tip, a skeleton stock, a veined canister); pro only: **Prism** (shroud, open coil, crystal or fork) |
+| Stock | none, solid, skeleton (an open frame with ribs and a shell butt plate), wire brace |
+| Body | slab, shroud (a perforated vent), spined (plates rising to the rear like scales), ribbed (bands round a lit seam) |
+| Barrel | one, twin, three bound (rings in the trim colour, a lit core), finned jacket, open coil |
+| Emitter | lens, crystal tip, fork (a spark between prongs), cooling crown |
+| Cell | behind the grip (a bullpup), canister (glowing, veined, banded), twin vials on top, a hip-pack cable |
+| Top | none, bank sight, holo reticle, carry handle, heat fins (hot tips on a pro) |
+| Dress | hanzi decal (光 線 龍 雷 鬼 福 夜 電; a paper sticker on a street one), LED readout, neon cable, chevrons, barcode; tape on every street one |
+| Finish, street | gunmetal, yard orange, surplus olive, printed grey polymer, hazard yellow; one part (barrel, stock or cell) salvaged in gunmetal |
+| Finish, pro | blue-black, anodised black, clinic white, black lacquer and gold, cinnabar lacquer, violet and bone, jade and gold, holo chrome |
+| Mod | bank sight (as the top part), racing stripes, grip tape, neon circuit, gold clouds |
+| Charm | red silk tassel, paper talisman, lucky coin, lucky sticker, neon keychain, data shard, hologram lucky cat, brass temple bell |
+
+Numbers from each Liner's own seed: body and barrel length (by family), stock length, rings, plates, fins, body depth and the canister's veins.
+
+In a fight the beam is thin and held (the Bank-shot look): a glow, a bright core, a crawl along it, a scorch where it lands, and the bank leg drawn on from the target while the first beam holds. The lore behind it: `WORLD.md`, "Weapons and drones".
+
 ## Joss
 
 The crew's bootleg AI (`WORLD.md`, "Joss"). They/them.
