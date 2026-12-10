@@ -61,6 +61,10 @@ experienced. Templates times packs gives variety without writing every combinati
 
 
 
+## A building from the side (2026-12-10, `src/ui/sideview.js` `DOING`, `hallLife`, `mountSideView` `WORDS`)
+
+Claude's placeholders on the people's cards and in Who's where: what someone is doing in a room ("on the terminal", "going over the board", "in the files", "at the counter", "eating", "unwinding", "sitting with a patient", "checking the stock", "watching the street", "on the scanner", "at the chair", "looking over the implants", "counting the stock", "at the safe"), the states ("Clinic · serious injury · 5 days", "In their bunk · …", "Asleep in their bunk · worn out", "Settling in · free tomorrow", "Out · back day 12", "About the hall"), the lines while walking ("Walking over", "On the fire escape"), the key under the picture ("Every floor at once · the fire escape is the stair", "Tap someone for their card · Plan to place rooms"), "Spare room", and the switch's "Inside" / "Plan".
+
 ## Surge Rounds (2026-12-06 as Short Circuit, renamed 2026-12-08; `src/data/builds.js`, `src/data/fightText.js`)
 
 Claude's placeholders: the name "Surge Rounds" (was "Short Circuit"), its `desc` ("A hit on a machine shocks it for 10 HP more, straight past its armour, even when the shot

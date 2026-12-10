@@ -44,6 +44,7 @@ export const V = {
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
   crewTab: 'roster', // Crew's sub-tab: 'roster' | 'leads' | 'wall'
   hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build' | 'grow'; kept across halls
+  hallSide: 'side', // inside a building: 'side' (the side view with its people, 2026-12-10; ui/sideview.js) or 'plan' (the grid, to place rooms)
   hallInside: null, // inside one building of the open hall (a part's id), or null for the compound (2026-11-09; UI only, never saved)
   buildView: null, // the hall build screen, from a hall's page (ui/hallbuild.js): { district, cell, piece, rot, picked }
   bookFilter: 'all', // the Anchor's slate's filter: 'all' | 'ours' | 'free' | a tong id (ui/tongs.js)

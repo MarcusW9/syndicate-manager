@@ -61,6 +61,7 @@ export function onClick(e) {
     case 'hall-switch': if (hallIn(state, id)) { V.hallPage = id; V.hallInside = null; V.buildView = null; } break;
     case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; break;
     case 'hall-compound': V.hallInside = null; V.buildView = null; break;
+    case 'hall-view': V.hallSide = id === 'plan' ? 'plan' : 'side'; break; // inside a building: the side view or the plan (2026-12-10)
     case 'build-done': V.buildView = null; break;
     case 'toggle-hallart': setPref('hallart', !getPref('hallart')); break;
     case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)

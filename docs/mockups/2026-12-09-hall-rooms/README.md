@@ -238,6 +238,8 @@ not for fights, for now (hard to read at fight scale).
 
 ## H: the chibi with a cooler look (owner: "Can I see the chibi prototypes with a bit more cooler look")
 
+**In the game since 2026-12-10** (owner: "Add to game now I think settled"): the taller chibi (`sd`, `cool`) and the side view are ported to `src/ui/figure.js`, `src/ui/figrig.js`, `src/ui/sideart.js` and `src/ui/sideview.js`. The files here stay as they were, the record of the mockups.
+
 After G the owner set fights aside for these figures ("in the base definitely looks good") and asked for the chibi to look cooler.
 A style of its own (`figure.mjs`, `style: 'cool'`), over the same face data, so who's who doesn't move: sharper almond eyes with a
 catchlight in their own city light, a straight brow set low, a flat mouth instead of the smile, a jaw; techwear over the same
