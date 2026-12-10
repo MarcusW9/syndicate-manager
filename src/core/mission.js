@@ -1326,6 +1326,7 @@ function finish(state) {
   if (sniper) noteOverwatchJob(sniper, am.overwatch.kit);
   // A job on the inside team carrying a folding bow counts towards the Stringer and the bow's own pieces (2026-12-07).
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
+  for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'liner'))) noteBowJob(op, 'liner'); // the Liner pieces' gate (2026-12-10)
   const levelled = checkLevelUps(state) ?? [];
 
   // Clinic Hands (earned): once a job, gets a lightly hurt crewmate back a day sooner.

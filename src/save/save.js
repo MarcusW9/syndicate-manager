@@ -1351,6 +1351,13 @@ function migrate(state) {
     for (const op of state.crew ?? []) if (op.history?.[0] === 'Day 1: one of the founding crew') op.founder = true;
     state.version = 112;
   }
+  if (state.version === 112) {
+    // v113: the Liner, the laser blaster (2026-12-10; data/gear.js GEAR.liner, data/gearLooks.js LINER_LOOKS). The armoury's shelf gains
+    // this week's Liners at once, as the bows came in at v108. A runner's `track.liner` (jobs carrying one) starts missing, read as 0. A
+    // fight saved mid-round has no Liner on it: its runners' missing `liner`, `bankHit`, `overHit` and `vent` read as none.
+    if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'liner')) (state.armoury.offers ??= []).push(...stockShelf(state, 'liner'));
+    state.version = 113;
+  }
   repairCrewsOut(state);
   return state;
 }

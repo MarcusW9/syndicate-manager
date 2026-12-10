@@ -169,8 +169,55 @@ export const BOW_LOOKS = {
   },
 };
 
+// Liner looks (2026-12-10; the laser blaster, docs/mockups/2026-12-10-laser-blaster/: the owner's four frames and the Lighthouse, drawn
+// from their reference picture). A Liner's look is { frame, finish, mod, charm, glow }. Every frame `glows`: the glow is the beam's colour
+// (and its lens, slots and charge bar). A street Liner fires red, the cheap diode (odds.standard.glows); a pro one any colour. The Prism
+// is pro only. Names as the guns: "Hazard Torch", "Ice Prism".
+export const LINER_LOOKS = {
+  frames: {
+    lighthouse: { name: 'bullpup blaster', glows: true, nouns: ['Lighthouse', 'Beacon', 'Harbour Light', 'Lamp', 'Signal'] },
+    torch: { name: 'breaker-yard cutter', glows: true, nouns: ['Torch', 'Cutter', 'Breaker', 'Welder', 'Hot Knife'] },
+    strobe: { name: 'slab blaster', glows: true, nouns: ['Strobe', 'Flicker', 'Blink', 'Neon Sign', 'Night Bus'] },
+    prism: { name: 'lens-stack blaster', tier: 'verified', glows: true, nouns: ['Prism', 'Crystal', 'Facet', 'Glass Heart', 'Halo'] },
+    longline: { name: 'survey carbine', glows: true, nouns: ['Longline', 'Theodolite', 'Plumb Line', 'Surveyor', 'Sightline'] },
+  },
+  finishes: {
+    gunmetal: { name: 'gunmetal', tier: 'standard', words: ['Gunmetal', 'Grey', 'Workshop'] },
+    yard: { name: 'yard orange', tier: 'standard', words: ['Yard', 'Breaker', 'Dockside'] },
+    olive: { name: 'surplus olive', tier: 'standard', words: ['Surplus', 'Olive', 'Survey'] },
+    polymer: { name: 'printed grey polymer', tier: 'standard', words: ['Printed', 'Counter', 'Night Market'] },
+    hazard: { name: 'hazard yellow', tier: 'standard', words: ['Hazard', 'Caution', 'Taped'] },
+    blueblack: { name: 'blue-black', tier: 'verified', words: ['Midnight', 'Deep Blue', 'Harbour'] },
+    anodised: { name: 'anodised black', tier: 'verified', words: ['Black', 'Shadow', 'Service'] },
+    ceramic: { name: 'clinic white', tier: 'verified', words: ['Ice', 'Clinic', 'Porcelain'] },
+    blackgold: { name: 'black lacquer and gold', tier: 'verified', words: ['Golden', 'Triad', 'Gilded'] },
+    cinnabar: { name: 'cinnabar lacquer', tier: 'verified', words: ['Vermilion', 'Cinnabar', 'Red'] },
+  },
+  mods: {
+    sight: { name: 'a bank sight', glows: true, words: ['Bank', 'Sighted'] },
+    stripes: { name: 'racing stripes', words: ['Striped', 'Fast'] },
+    tape: { name: 'grip tape', words: ['Taped', 'Patched'] },
+    circuit: { name: 'a neon circuit', glows: true, words: ['Wired', 'Neon'] },
+    clouds: { name: 'gold clouds', words: ['Cloud', 'Auspicious'] },
+  },
+  charms: {
+    tassel: { name: 'a red silk tassel', words: ['Silk', 'Red Thread'] },
+    talisman: { name: 'a paper talisman', words: ['Spirit', 'Paper'] },
+    coin: { name: 'a lucky coin', words: ['Lucky', 'Copper'] },
+    sticker: { name: 'a lucky sticker', words: ['Happy', 'Sticker'] },
+    cube: { name: 'a neon keychain', glows: true, words: ['Keychain', 'Pixel'] },
+    shard: { name: 'a data shard', glows: true, words: ['Shard', 'Data'] },
+    cat: { name: 'a hologram lucky cat', words: ['Lucky Cat', 'Waving'] },
+    bell: { name: 'a brass temple bell', words: ['Bell', 'Temple Bell'] },
+  },
+  odds: {
+    standard: { mod: 0.4, charm: 0.5, mods: ['stripes', 'tape', 'sight', 'circuit'], charms: ['talisman', 'sticker', 'coin', 'cube', 'shard', 'bell'], glows: ['red'] },
+    verified: { mod: 0.7, charm: 0.5, mods: ['sight', 'stripes', 'circuit', 'clouds'], charms: ['tassel', 'coin', 'cat', 'shard', 'bell'] },
+  },
+};
+
 // Guns on the armoury's shelf each week, by type and tier.
-export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 } };
+export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 }, liner: { standard: 1, verified: 1 } };
 
 // Item frames (2026-11-06; first the tools, then the rest of the armoury). The drone "quad A ... the others can be rarer instances"; the
 // decks "all are fine and can be varied"): the drone and the cyberdeck come in more than one build.

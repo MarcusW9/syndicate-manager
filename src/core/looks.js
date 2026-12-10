@@ -10,13 +10,13 @@
 // rolling one never changes anything else that happens in the game.
 
 import { makeRng, pick } from './rng.js';
-import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES } from '../data/gearLooks.js';
+import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, LINER_LOOKS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES } from '../data/gearLooks.js';
 import { SIDEARM_QUIRKS, TIERS } from '../data/gear.js';
 
 /** Types that have looks. */
-export const HAS_LOOKS = { rifle: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS };
+export const HAS_LOOKS = { rifle: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS, liner: LINER_LOOKS }; // liner: the laser blaster (2026-12-10)
 // The third part of each look: a rifle's engraving, a sidearm's mod (its key and its table).
-const EXTRA = { rifle: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'] };
+const EXTRA = { rifle: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'], liner: ['mod', 'mods'] };
 
 function seedOf(state, key) {
   let h = 2166136261;
@@ -44,7 +44,7 @@ export function rollLook(state, key, tier = 'standard', type = 'rifle') {
   const extra = rng() < odds[slot] ? pick(rng, odds[table] ?? Object.keys(L[table])) : null;
   const charm = rng() < odds.charm ? pick(rng, odds.charms) : null;
   const look = { frame, finish, [slot]: extra, charm };
-  if (lightsUp(type, look)) look.glow = pick(rng, Object.keys(GLOWS));
+  if (lightsUp(type, look)) look.glow = pick(rng, odds.glows ?? Object.keys(GLOWS)); // odds.glows: a shelf's own colours (a street Liner's red diode)
   const out = { look, name: nameFor(look, rng, type) };
   // A sidearm's quirk, from a seed of its own (so adding it changed no look or name).
   if (type === 'pistol') out.quirk = rollQuirk(makeRng(seedOf(state, `${key}|quirk`)));
@@ -78,7 +78,7 @@ export function lookText(item) {
   const [slot, table] = EXTRA[item.type];
   const { frame, finish, charm, glow } = item.look;
   const base = `${L.frames[frame]?.name} in ${L.finishes[finish]?.name}`;
-  return [base.charAt(0).toUpperCase() + base.slice(1), item.look[slot] && L[table][item.look[slot]]?.name, charm && L.charms[charm]?.name, glow && (item.type === 'bow' ? `a ${GLOWS[glow].name} string` : `${GLOWS[glow].name} lights`)].filter(Boolean).join(', '); // a bow's glow is its draw-lit string
+  return [base.charAt(0).toUpperCase() + base.slice(1), item.look[slot] && L[table][item.look[slot]]?.name, charm && L.charms[charm]?.name, glow && (item.type === 'bow' ? `a ${GLOWS[glow].name} string` : item.type === 'liner' ? `a ${GLOWS[glow].name} beam` : `${GLOWS[glow].name} lights`)].filter(Boolean).join(', '); // a bow's glow is its draw-lit string, a Liner's its beam
 }
 
 /** A frame by weight (data/gearLooks.js TOOL_FRAMES), from a number in [0, 1). */

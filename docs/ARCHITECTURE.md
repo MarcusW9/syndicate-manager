@@ -183,6 +183,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 110 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v113: the Liner, the laser blaster (`GEAR.liner`, `LINER_LOOKS`): migration stocks this week's Liners on the armoury's shelf; `op.track.liner` counts jobs carrying one (missing reads as 0); a fight's runners may carry `liner`, `beam`, `bankHit`, `overHit`, `vent`, and the fight `linerSeen` (missing reads as none).
 - v112: `op.founder` marks the first crew (`core/oath.js`: sworn from day one for a week's wage); migration reads it off a runner's first history line, 'Day 1: one of the founding crew'.
 - v111: the rank is the division (2026-12-09): `state.rank` and `state.rivals.playerRank` go (`core/tong.js rankOf` reads `state.pyramid.division`); `your_tier` talk is dropped; a let-go card's `fromTier` becomes its old house's division (a house's rung is its division now). The Silt (v110) now opens with the third hall, not District rank (`jobs.js SILT_HALLS`).
 - v110: `siltProgress` tracks the Silt's introduction and next lead (`null`, `filters`, `survey`, `deeds`, `open`). An older save starts at `null`; the first job tick introduces a tong already at District rank. `core/jobs.js` posts the leads outside the regular draw and advances only on completion.

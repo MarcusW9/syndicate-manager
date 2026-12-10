@@ -8,6 +8,7 @@ import { toolFrameOf } from '../core/looks.js';
 import { carried } from '../core/gear.js';
 import { TIERS } from '../data/gear.js';
 import { bowBuild, bowFolded } from './bowart.js'; // the folding bow's drawings (2026-12-07)
+import { linerBuild } from './linerart.js'; // the Liner's drawings (2026-12-10)
 
 /** Is it dressed above the plain item? (Standard is not; Verified and up are.) */
 const upTier = (tier) => (TIERS[tier]?.step ?? 0) > 0;
@@ -1979,7 +1980,9 @@ function nunchakuShapes({ tier, light, neon }) {
 
 // A folding bow with no look yet (a test's bare item): the Jackknife, street or anodised (2026-12-07; ui/bowart.js).
 const plainBow = ({ tier, light, neon }) => bowBuild({ light, neon, look: { frame: 'jackknife', finish: upTier(tier) ? 'anodised' : 'alloy' } });
-const GEAR_SHAPES = { rifle: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow };
+// A Liner with no look yet (a test's bare item): the Strobe, street red or graphite (2026-12-10; ui/linerart.js).
+const plainLiner = ({ tier, light, neon }) => linerBuild({ light, neon, look: { frame: 'strobe', finish: upTier(tier) ? 'anodised' : 'polymer' } });
+const GEAR_SHAPES = { rifle: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow, liner: plainLiner };
 
 /** True when this item type has a drawing (otherwise the UI shows its line icon). */
 export const hasGearArt = (type) => !!(GEAR_SHAPES[type] || SQUARE_SHAPES[type]);
@@ -2007,7 +2010,7 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
   if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
   const squareShape = SQUARE_SHAPES[item.type]?.[toolFrameOf(item)];
   if (squareShape) return squareArt(item, squareShape, { carrier, width, bare });
-  const build = item.look && { rifle: rifleBuild, pistol: sidearmBuild, bow: bowBuild }[item.type];
+  const build = item.look && { rifle: rifleBuild, pistol: sidearmBuild, bow: bowBuild, liner: linerBuild }[item.type];
   const tool = TOOL_SHAPES[item.type]?.[toolFrameOf(item)];
   const shapes = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
   if (!shapes) return null;

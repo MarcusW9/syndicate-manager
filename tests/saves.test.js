@@ -433,3 +433,18 @@ test('a v108 save with a fight under way loads, and that fight is never a ghost 
   lb.runners[0].stringer = true; lb.bowDrops = 1; // even with a Stringer and a bow kill, an old fight's guns are unknown
   assert.equal(ghostOf(loaded.activeMission, lb), null);
 });
+
+// 2026-12-10: the Liner, the laser blaster (v113). An old save's armoury gets this week's Liners at once; its other shelves stay as they were.
+test('a v112 save: the armoury gains a shelf of Liners and keeps its guns', async () => {
+  const { ARMOURY_STOCK } = await import('../src/data/gearLooks.js');
+  const s = createNewGame({ seed: 4 });
+  s.armoury.offers = s.armoury.offers.filter((o) => o.type !== 'liner');
+  const guns = structuredClone(s.armoury.offers);
+  s.version = 112;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const liners = loaded.armoury.offers.filter((o) => o.type === 'liner');
+  assert.equal(liners.length, ARMOURY_STOCK.liner.standard + ARMOURY_STOCK.liner.verified);
+  for (const o of liners) assert.ok(o.name && o.look?.frame && o.look.glow);
+  assert.deepEqual(loaded.armoury.offers.filter((o) => o.type !== 'liner'), guns);
+});

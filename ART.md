@@ -222,6 +222,20 @@ The folding bow (mockup and every round of the owner's notes: `docs/mockups/2026
 
 On every frame: the **draw-lit string** (pro: lit in the bow's glow colour; street: a salvaged thread that only just lights), **hush dampers** (magnetic pucks; a lit ring on the pro), and on the pro a **bend thread** along each limb. Compound strings run cam centre to cam centre, behind the wheels; a cam is a plain wheel with a dark rim, a lit top, five lightening holes and a hub (three holes read as a radiation sign). The lore behind each: `WORLD.md`, "Weapons and drones".
 
+## Liner looks (since 2026-12-10)
+
+The Liner, a laser blaster (mockup and the owner's picks: `docs/mockups/2026-12-10-laser-blaster/`), is drawn by `ui/linerart.js` (`linerBuild`) in the gear's 96×32 frame. Same hand as the guns: flat planes, hard light from the right, no outlines. Parts, names and odds in `LINER_LOOKS` (`src/data/gearLooks.js`). Every Liner glows, because every one has a lit lens; a street diode fires red.
+
+| Part | Options |
+| --- | --- |
+| Frame | **Lighthouse** (bullpup: a fat shroud with a perforated vent, cooling slots, the emitter with an aiming diode under it, a holo sight, the cell behind the grip; drawn from the owner's reference picture), **Torch** (a breaker-yard cutter), **Strobe** (a printed Night Market slab; the plain picture), **Longline** (a survey carbine); pro only: **Prism** (a lens-stack blaster, clinic work) |
+| Finish, street | gunmetal, yard orange, surplus olive, printed grey polymer, hazard yellow |
+| Finish, pro | blue-black, anodised black, clinic white, black lacquer and gold, cinnabar lacquer |
+| Mod | bank sight, racing stripes, grip tape, neon circuit, gold clouds |
+| Charm | red silk tassel, paper talisman, lucky coin, lucky sticker, neon keychain, data shard, hologram lucky cat, brass temple bell |
+
+In a fight the beam is thin and held (the Bank-shot look): a glow, a bright core, a crawl along it, a scorch where it lands, and the bank leg drawn on from the target while the first beam holds. The lore behind it: `WORLD.md`, "Weapons and drones".
+
 ## Joss
 
 The crew's bootleg AI (`WORLD.md`, "Joss"). They/them.
