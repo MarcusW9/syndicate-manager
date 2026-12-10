@@ -169,7 +169,7 @@ export function render() {
   const dock = !state.activeMission && !planning && !state.founding; // the founder pick has its own bar
 
   // During a job the tabs can't take you anywhere, so they step aside and the job gets the room
-  // (owner, 2026-11-03). They come back with "Back to the safehouse".
+  // (owner, 2026-11-03). They come back with "Head home" (was "Back to the safehouse").
   root.classList.toggle('is-onjob', !!state.activeMission);
   // The dispatcher's open message scrolls inside its own box on wide screens (owner, 2026-11-30): keep its place across renders
   // (a report's tabs, Give to) while the same message stays open; another message starts at the top.

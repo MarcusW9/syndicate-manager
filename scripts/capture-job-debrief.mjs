@@ -1,6 +1,6 @@
 // The report at the end of a job (owner, 2026-12-09: "can this screen be on the mission end before it ends", and the loot there
 // too): starts a real job on its own orders, lets it play live to the end, then shoots the end card (with its spoils line) and,
-// after "Read the report", the result card with the spoils and the crew and numbers pages, at 390x844 and 844x390.
+// after "Report", the result card with the spoils and the crew and numbers pages, at 390x844 and 844x390.
 // Seed 2 drops a piece, seed 1 only scrap. --two finishes the job before loading and adds a second piece to its report, to see a
 // lucky haul as a row (the end card is skipped then). Run: node scripts/capture-job-debrief.mjs <out dir> [--seed 2] [--job delivery] [--two]
 import { chromium } from 'playwright';

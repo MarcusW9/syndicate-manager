@@ -130,7 +130,7 @@ export function renderMission() {
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
         ${r.client && r.trustChange ? `<p>${esc(r.client)}: trust ${r.trustChange > 0 ? '+' : ''}${r.trustChange}</p>` : ''}
         <p class="muted small">The full report, step by step, is on Today.</p>
-        <button class="btn btn--primary btn--block" data-action="close-mission">Back to the safehouse</button>
+        <button class="btn btn--primary btn--block" data-action="close-mission">Head home</button>
       </div>` : `
       <div class="resultcard resultcard--${esc(r.outcome)}">
         <h2>${esc(title)}</h2>
@@ -141,7 +141,7 @@ export function renderMission() {
         ${levelUpCards(r)}
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
         ${r.client && r.trustChange ? `<p>${esc(r.client)}: trust ${r.trustChange > 0 ? '+' : ''}${r.trustChange}</p>` : ''}
-        <button class="btn btn--primary btn--block" data-action="close-mission">Back to the safehouse</button>
+        <button class="btn btn--primary btn--block" data-action="close-mission">Head home</button>
       </div>`;
   }
   return `
@@ -172,7 +172,7 @@ function finaleSpoils(s) {
  * The end of a job as it happens (playtest, 2026-11-07: "it snaps back and just ends"): once the
  * crew are back at the van, a card over the job with the result stamped, the pay counting up and
  * the team popping in one by one, each with what the job did to them. "See the report" closes it
- * onto the summary in the feed; "Back to the safehouse" goes home.
+ * onto the summary in the feed; "Head home" goes home (both shortened 2026-12-10, owner: "Maybe the button text can be shortened").
  */
 function renderFinale(s) {
   const am = s.activeMission;
@@ -222,8 +222,8 @@ function renderFinale(s) {
         ${r.client && r.trustChange ? `<p class="finale__line">${esc(r.client)}: trust ${r.trustChange > 0 ? '+' : ''}${r.trustChange}</p>` : ''}
         ${(am.post || am.expedition) && r.post ? `<p class="finale__line">${esc(r.post)}</p>` : ''}
         <div class="finale__btns">
-          <button class="btn btn--ghost" data-action="finale-close">Read the report</button>
-          <button class="btn btn--primary finale__go" data-action="close-mission">Back to the safehouse</button>
+          <button class="btn btn--ghost" data-action="finale-close">Report</button>
+          <button class="btn btn--primary finale__go" data-action="close-mission">Head home</button>
         </div>
       </div>
     </div>`;
