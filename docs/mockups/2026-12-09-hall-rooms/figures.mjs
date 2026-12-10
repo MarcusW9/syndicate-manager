@@ -23,7 +23,7 @@ const CARD_CSS = `
 .pf.is-picked .pf-ring { display: block; }
 `;
 
-export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build = 'real', baseOnly = false }) {
+export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build = 'real', baseOnly = false, style = 'cute' }) {
   // file names: F for the build as first made; G-…-<build> for the other body shapes (2026-12-10)
   const N = build === 'real' ? { home: 'F-home', phone: 'F-home-phone', clip: 'F-clip' } : { home: `G-home-${build}`, phone: `G-home-${build}-phone`, clip: `G-clip-${build}` };
   const FT = buildGeo(build).top;
@@ -57,7 +57,7 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
     const [x, y] = pct(SP[p.at]);
     const arms = ARMS[P[p.i].handle];
     const weapon = kit === 'armour' && arms ? makeItem(state, arms[0], arms[1]) : null;
-    const svg = figure(OPS[p.i], { id: `pf${p.i}${kit[0]}`, hurt: p.st === 'hurt', blanket: p.blanket, build, kit, weapon });
+    const svg = figure(OPS[p.i], { id: `pf${p.i}${kit[0]}`, hurt: p.st === 'hurt', blanket: p.blanket, build, kit, weapon, style });
     return `<span class="pf is-${p.st}${p.left ? ' is-left' : ''}${p.pose === 'lie' ? ' is-lie is-shut' : ''}" data-i="${p.i}" data-pose="${p.pose}" data-seat="${SEAT[p.at] ?? ''}" style="left:${x}%;top:${y}%"><i class="pf-ring"></i>${svg}<i class="pf-alert"></i>${p.st === 'asleep' ? '<i class="lf-z">z</i><i class="lf-z">z</i>' : ''}<b>${P[p.i].handle}</b></span>`;
   };
   const fl = ['2F', '1F', 'GF'].map((t, k) => `<span class="sv-fl" style="top:${pct([0, [300, 668, 1036][k]])[1]}%">${t}</span>`).join('');
@@ -171,13 +171,16 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
       body > .sv-scene { display: block; position: absolute; left: 0; top: 0; width: ${W}px !important; max-width: none !important; margin: 0 !important; }` });
     await p.waitForTimeout(500);
     const start = (Date.now() - t0) / 1000;
-    await p.waitForTimeout(2500);
+    const BN = style === 'cool' ? `H-base-${build}` : `G-base-${build}`;
+    await p.waitForTimeout(1200);
+    if (style === 'cool') await p.screenshot({ path: `${out}${BN}.png` });
+    await p.waitForTimeout(1300);
     await p.evaluate(() => window.__side.idle());
     await p.evaluate(() => window.__side.alarm());
     await p.waitForTimeout(1500);
     await ctx.close();
     const webm = readdirSync(bdir).find((f) => f.endsWith('.webm'));
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start.toFixed(2)), '-i', `${bdir}${webm}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', `${out}G-base-${build}.mp4`]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start.toFixed(2)), '-i', `${bdir}${webm}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', `${out}${BN}.mp4`]);
     rmSync(bdir, { recursive: true, force: true });
     return;
   }

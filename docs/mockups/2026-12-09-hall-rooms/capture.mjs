@@ -318,8 +318,10 @@ try {
   if (process.env.ONLY === 'side') await runSide({ b, open, P, problems, out, panel, state, CSS, vis, tab });
   if (process.env.ONLY === 'figures') await runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab });
   if (process.env.ONLY === 'base') for (const build of ['real', 'stocky', 'chibi']) await runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build, baseOnly: true });
+  // H (2026-12-10): the chibi with a cooler look, as it was and taller (sd), in the base close up
+  if (process.env.ONLY === 'cool') for (const build of ['chibi', 'sd']) await runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build, baseOnly: true, style: 'cool' });
   if (process.env.ONLY === 'builds') for (const build of ['stocky', 'chibi']) await runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build });
-  for (const [v, art, what] of (['life', 'side', 'figures', 'builds', 'base', 'build', 'compound'].includes(process.env.ONLY) ? [] : ARTS)) {
+  for (const [v, art, what] of (['life', 'side', 'figures', 'builds', 'base', 'cool', 'build', 'compound'].includes(process.env.ONLY) ? [] : ARTS)) {
     await shot(desk, `${v}-inside`, ['[data-action="hall-building"]'], set('.hx-build', artInside(P, art, what)));
     await shot(phone, `${v}-phone-inside`, ['[data-action="hall-building"]'], set('.hx-build', artInside(P, art, what)), 'scene');
   }

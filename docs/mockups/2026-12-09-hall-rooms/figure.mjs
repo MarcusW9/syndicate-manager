@@ -24,6 +24,9 @@ export const BUILDS = {
   real: { head: 1, leg: 1, limbW: 1, torsoH: 1, torsoW: 1, arm: 1, hand: 1, shoe: 1, eye: 1, all: 1, neck: 0, round: false, weapon: 1 },
   stocky: { head: 1.5, leg: 0.74, limbW: 1.45, torsoH: 0.82, torsoW: 1.32, arm: 0.84, hand: 1.6, shoe: 1.35, eye: 1.3, all: 1.08, neck: 4, round: false, weapon: 0.92 },
   chibi: { head: 2.1, leg: 0.5, limbW: 1.35, torsoH: 0.6, torsoW: 1.18, arm: 0.64, hand: 1.5, shoe: 1.3, eye: 1.8, all: 1.14, neck: 7, round: true, weapon: 0.8 },
+  // H (2026-12-10; owner: "Can I see the chibi prototypes with a bit more cooler look"): a taller chibi, the head a little
+  // smaller and the legs longer, so it reads less like a toddler and more like a street kid with attitude
+  sd: { head: 1.8, leg: 0.6, limbW: 1.25, torsoH: 0.68, torsoW: 1.12, arm: 0.72, hand: 1.35, shoe: 1.3, eye: 1.45, all: 1.12, neck: 6, round: true, weapon: 0.84 },
 };
 /** Where a build puts things, in the figure's own units before its overall scale: hip height, the neck's top, the head's middle. */
 export function buildGeo(build = 'real') {
@@ -123,22 +126,26 @@ function hatOf(f, c) {
 }
 
 // The face and its gear. Eyes: open, tired (heavy lid) or shut.
-function faceOfProfile(f, c, eyes, B = BUILDS.real) {
+function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
   let s = '';
-  const big = (inner) => (B.eye === 1 ? inner : `<g transform="translate(10.5 -20) scale(${B.eye}) translate(-10.5 20)">${inner}</g>`);
+  const es = cool ? 1 + (B.eye - 1) * 0.7 : B.eye;
+  const big = (inner) => (es === 1 ? inner : `<g transform="translate(10.5 -20) scale(${n(es)}) translate(-10.5 20)">${inner}</g>`);
   // ear
   s += `<ellipse cx="-2.5" cy="-17" rx="3.1" ry="4.4" fill="${c.skin}"/><path d="M-3.6 -19.5C-1.6 -20 -0.6 -17 -2 -14.6" stroke="${c.shade}" stroke-width="1" fill="none"/>`;
   if (f.earring) s += '<circle cx="-2.6" cy="-12.1" r="1" fill="#f2b544"/>';
   // brow, eye, nostril, mouth
-  const bs = 1 + (B.eye - 1) * 0.5, brow = `<path d="M7.8 -23.7Q10.5 -24.8 13.3 -23.4" stroke="${c.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+  // cool (H): a straight brow set low and angled down to the nose, not the arched one
+  const bs = 1 + (B.eye - 1) * 0.5, brow = cool ? `<path d="M7.4 -24.6L13.6 -23" stroke="${c.brow}" stroke-width="1.25" fill="none" stroke-linecap="round"/>` : `<path d="M7.8 -23.7Q10.5 -24.8 13.3 -23.4" stroke="${c.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
   s += B.eye === 1 ? brow : `<g transform="translate(10.5 ${n(-20 - 1.6 * (B.eye - bs))}) scale(${n(bs)}) translate(-10.5 20)">${brow}</g>`;
   let e = '';
   if (f.chrome === 'cybereye' || f.chrome === 'half') e += `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/><circle cx="10.6" cy="-20" r="3" fill="${f.chromeColor}" opacity=".25"/>`;
   else if (eyes === 'shut') e += `<path d="M8.6 -19.8Q10.4 -18.6 12.1 -19.8" stroke="#120d0b" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+  // cool (H): a narrow almond eye, the top lid flat and heavy, a catchlight in their own city light
+  else if (cool) e += `<path d="M8.7 -20.3L12.5 -21.1Q12.6 -20.1 11.7 -19.7Q10 -19.6 8.7 -20.3Z" fill="#120d0b"/><path d="M8.4 -20.5L12.8 -21.4" stroke="${c.brow}" stroke-width=".5" stroke-linecap="round"/>${eyes === 'tired' ? '' : `<rect x="11.1" y="-20.75" width=".7" height=".7" fill="${c.light}"/>`}`;
   else e += `<path d="M8.6 -20Q10.4 -21.6 12.1 -20.2Q10.4 -19 8.6 -20Z" fill="#120d0b"/>${eyes === 'tired' ? `<path d="M8.4 -20.4Q10.4 -21.9 12.3 -20.4L12.3 -21.4Q10.4 -22.6 8.4 -21.3Z" fill="${c.shade}"/>` : '<circle cx="11.1" cy="-20.5" r=".5" fill="#fff"/>'}`;
   s += big(e);
   s += B.round ? '' : `<path d="M15.6 -15.2L14.6 -14.8" stroke="${c.lip}" stroke-width=".8"/><path d="M12.4 -10.9L14.4 -11.1" stroke="${c.lip}" stroke-width="1" stroke-linecap="round"/>`;
-  if (B.round) s += `<path d="M11.8 -10.4Q13 -9.6 14.2 -10.6" stroke="${c.lip}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+  if (B.round) s += cool ? `<path d="M11.6 -10.2L14.3 -10.6" stroke="${c.lip}" stroke-width="1" fill="none" stroke-linecap="round"/>` : `<path d="M11.8 -10.4Q13 -9.6 14.2 -10.6" stroke="${c.lip}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
   // chrome
   if (f.chrome === 'port') s += `<circle cx="${n(3.5 - 3.2 * (B.eye - 1))}" cy="${n(-21.5 - 2 * (B.eye - 1))}" r="1.1" fill="${f.chromeColor}"/>`;
   if (f.chrome === 'circuit') s += `<path d="${{ jaw: 'M1 -7.5L4.5 -7.5L5.5 -9.5', temple: 'M1 -24.5L5 -24.5L6 -22.5', nose: 'M14.8 -19.5L16.4 -16.6' }[f.circuit]}" stroke="${f.chromeColor}" stroke-width=".45" fill="none" opacity=".7"/>`;
@@ -164,7 +171,7 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real) {
 }
 
 /** The profile figure: an <svg> string with a rig the page animates (PF_RIG). `id` must be unique in the page. */
-export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a', label = '', build = 'real', kit = 'street', weapon = null } = {}) {
+export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a', label = '', build = 'real', kit = 'street', weapon = null, style = 'cute' } = {}) {
   const { B, hipH, neck, headC } = buildGeo(build);
   const f = faceOf(op);
   const light = lightOf(op);
@@ -182,6 +189,9 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   const J = tone(jk), S = tone(sleeve), Pn = tone(o.pants), SK = tone(skin);
   const shoe = o.sneakers ? '#d9dce2' : '#15171c', sole = o.sneakers ? '#f4f5f7' : '#0b0d11';
   const arm0 = kit === 'armour';
+  // cool (H): techwear over the same clothes (a high collar, neon piping in their light, cargo pockets, gloves, chunky boots)
+  const cool = style === 'cool';
+  const neon = (d, w = 1) => `<path d="${d}" stroke="${light}" stroke-width="${n(w * 3)}" opacity=".22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${light}" stroke-width="${n(w)}" fill="none" stroke-linecap="round"/>`;
   const A = tone(finishOf(op));
   const plateP = (d, far) => P(d, far ? A.far : A.base);
 
@@ -193,19 +203,20 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
     return `<g data-j="${j}" data-at="${n((far ? -2 : 1.5) * B.torsoW)},${n(-hipH)}"><g transform="${sc}">
       ${P('M-8.5 -3Q0 -7 8.5 -3L7 45Q0 48.5 -6.5 45Z', p)}${P('M-8.5 -3Q-5 -5.4 -2.5 -5.6L-1.4 46.6Q-4.4 46.8 -6.5 45Z', sh, 'class="sb"')}${P('M8.5 -3Q5 -5.4 2.5 -5.6L1.4 46.6Q4.4 46.8 7 45Z', sh, 'class="sf"')}
       ${far ? '' : rim('rf', 'M8.3 0L6.9 43', Pn.lit) + rim('rb', 'M-8.3 0L-6.5 43', Pn.lit)}
+      ${cool && !far ? P('M-2 13L7.8 13L7.3 27L-1.6 27Z', mix(p, '#000', 0.28)) + P('M-2 13L7.8 13L7.8 15.4L-2 15.4Z', mix(p, '#000', 0.45)) + `<path d="M-6.6 32L7.4 32" stroke="#14161b" stroke-width="2.2"/>` : ''}
       ${!far && weapon?.type === 'pistol' ? `<g class="pf-w-rest">${P('M-2 6L9.5 6L9 24L-1.5 24Z', '#1a1d22')}${P('M1 1L8 1L8.5 7L1.5 7Z', '#2a2e35')}<path d="M-1.6 10L9.2 10" stroke="#2c3038" stroke-width="2.4"/><path d="M8.6 7L8.4 22" stroke="${light}" stroke-width=".8" opacity=".8"/></g>` : ''}</g>
       <g data-j="${j}k" data-at="0,${n(44 * B.leg)}"><g transform="${sc}">
         ${P('M-6.6 -3L7 -3L5.6 40L-5 40Z', p)}${P('M-6.6 -3L-1.5 -3L-1 40L-5 40Z', sh, 'class="sb"')}${P('M7 -3L1.5 -3L1 40L5.6 40Z', sh, 'class="sf"')}
         ${far ? '' : rim('rf', 'M6.9 0L5.6 38', Pn.lit) + rim('rb', 'M-6.5 0L-5 38', Pn.lit)}
         ${arm0 ? plateP('M-7.6 -6Q0 -10.5 8.8 -5L8.4 7L-6.6 7Z', far) + plateP('M2.4 9L7.3 9L6.3 28L2 28Z', far) + (far ? '' : rim('rf', 'M8.8 -5L8.4 7M7.3 9L6.3 28', A.lit, 1.2) + `<path d="M-5 2.5L7 2.5" stroke="${light}" stroke-width=".9" opacity=".85"/>`) : ''}</g>
         <g transform="translate(0 ${n(40 * B.leg)}) scale(${B.shoe}) translate(0 -40)">
-        ${arm0 ? P('M-7.2 27L6.8 27L6.9 36.5C14.5 37.6 21.8 40 22.3 46.2L-7.8 46.2Z', far ? '#262a31' : '#1c1f25') + P('M-8 45L22.6 45L22.6 48.2L-8 48.2Z', '#0b0d11') + (far ? '' : `<path d="M-7.6 46.6L22.2 46.6" stroke="${light}" stroke-width=".9"/>` + rim('rf', 'M6.9 28L6.9 36.5C14.5 37.6 21.8 40 22.3 45.6', mix('#1c1f25', light, 0.45), 1.2))
+        ${arm0 || cool ? P('M-7.2 27L6.8 27L6.9 36.5C14.5 37.6 21.8 40 22.3 46.2L-7.8 46.2Z', o.sneakers && !arm0 ? (far ? mix(shoe, SHADOW, 0.35) : shoe) : far ? '#262a31' : '#1c1f25') + P('M-8 45L22.6 45L22.6 48.2L-8 48.2Z', '#0b0d11') + (far ? '' : `<path d="M-7.6 46.6L22.2 46.6" stroke="${light}" stroke-width=".9"/>` + (cool && !arm0 ? `<path d="M-6.6 30.5L6.6 30.5" stroke="${light}" stroke-width=".8" opacity=".8"/>` : '') + rim('rf', 'M6.9 28L6.9 36.5C14.5 37.6 21.8 40 22.3 45.6', mix('#1c1f25', light, 0.45), 1.2))
           : P('M-6.4 37.5L5.8 37.5C14 38.4 20.6 40.6 21.4 46.2L-7 46.2Q-7.6 41.4 -6.4 37.5Z', sk) + P('M-7.2 45L21.5 45L21.5 47.4L-7.2 47.4Z', sole) + (far ? '' : rim('rf', 'M6 37.8C14 38.6 20.4 40.8 21.2 45.6', mix(shoe, light, 0.45), 1.2))}</g>
       </g></g>`;
   };
   // an arm: from the shoulder, the forearm and hand from the elbow
   const arm = (j, far) => {
-    const p = far ? S.far : S.base, sh = far ? mix(S.shade, SHADOW, 0.3) : S.shade, hand = arm0 ? (far ? '#2a2e36' : '#1f2329') : far ? SK.far : skin;
+    const p = far ? S.far : S.base, sh = far ? mix(S.shade, SHADOW, 0.3) : S.shade, hand = arm0 || cool ? (far ? '#2a2e36' : '#1f2329') : far ? SK.far : skin;
     const wide = kind === 'robe' ? 2.4 : 0;
     const bare = kind === 'vest'; // a tee under the vest: the forearm is skin
     const fore = bare ? hand : p;
@@ -218,6 +229,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
       <g data-j="${j}e" data-at="0,${n(28 * B.arm)}"><g transform="${sc}">
         ${P(`M-5 -2.4L5 -2.4L${n(4.2 + wide)} 20L${n(-4.2 - wide)} 20Z`, fore)}${far ? '' : rim('rf', `M5 -1L${n(4.2 + wide)} 19`, bare ? c.lit : S.lit, 1.3) + rim('rb', `M-5 -1L${n(-4.2 - wide)} 19`, bare ? c.lit : S.lit, 1.3)}
         ${bare ? '' : P('M-3.6 19L3.6 19L3.4 23.6L-3.4 23.6Z', hand)}
+        ${cool && !far && !arm0 ? `<path d="M${n(-4.2 - wide)} 16.4L${n(4.2 + wide)} 16.4" stroke="${light}" stroke-width="1.1"/>` : ''}
         ${arm0 ? plateP('M-5.7 4L5.7 4L5.3 17L-5.3 17Z', far) + (far ? '' : `<circle cx="3" cy="10.5" r="1.1" fill="${light}"/>` + rim('rf', 'M5.7 4L5.3 17', A.lit, 1.1)) : ''}</g>
         <g transform="translate(0 ${n(22 * B.arm)}) scale(${B.hand}) translate(0 -22)"><ellipse cx=".6" cy="26.4" rx="4.1" ry="5" fill="${hand}"/>${far ? '' : `<path class="rf" d="M4.2 24Q4.9 27 3.6 30" stroke="${arm0 ? mix('#1f2329', light, 0.5) : c.lit}" stroke-width="1.1" fill="none"/>`}</g>
       </g></g>`;
@@ -236,21 +248,25 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   if (kind === 'vest') torso += P('M2 -151L10 -150C9 -144 7 -140 4 -138Z', f.shirt) + `<circle cx="10" cy="-126" r=".9" fill="${mix(jk, '#000', 0.5)}"/><circle cx="10.6" cy="-114" r=".9" fill="${mix(jk, '#000', 0.5)}"/>`;
   if (kind === 'track') torso += `<path d="M-1 -150L-1.6 -86" stroke="#d9dce2" stroke-width="2" opacity=".75"/>` + P('M-3 -152L6 -152L6.6 -147L-3.4 -147Z', '#d9dce2', 'opacity=".75"');
   if (kind === 'robe') torso += P('M-13.6 -100L13.2 -100L13.4 -93L-13.8 -93Z', mix(jk, '#000', 0.4)) + P('M-3 -151L8 -151L13.6 -100L9 -100Z', mix(jk, '#000', 0.2)) + (f.monk === 'cyber' ? `<path d="M-3 -151L9 -100" stroke="${light}" stroke-width="1" opacity=".85"/>` : '');
+  if (cool && !arm0) torso += neon(`M11.4 -144C12.6 -130 11 -112 10.6 -100L${n(10.6 + flare * 0.6)} ${hem - 1}`) + neon(`M${-13.2 - flare} ${hem - 2.5}L${n(12.8 + flare)} ${hem - 2.5}`, 0.9)
+    + P('M-12.4 -132L-3 -126L-3 -122L-12.6 -128Z', '#14161b') + `<rect x="-7.6" y="-129" width="3" height="3" fill="${mix('#14161b', light, 0.5)}"/>`;
   // the head, from the neck's top (root 2,-150)
   const hair = hairOf(f, c, id);
-  const HEAD = B.round ? 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35C9 -35 14.5 -30 14.8 -22.5L15.4 -17.6L16.6 -15.8L15.2 -14.8C15 -10 13 -5 6 -3.5C3 -3.5 1 -2 -3 -2Z'
+  const HEAD = B.round && cool ? 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35C9 -35 14.5 -30 14.8 -22.5L15.4 -17.6L16.6 -15.8L15.2 -14.8L14.8 -9.2C14 -5.4 10.6 -3 6.4 -2.6C3 -2.4 1 -2 -3 -2Z'
+    : B.round ? 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35C9 -35 14.5 -30 14.8 -22.5L15.4 -17.6L16.6 -15.8L15.2 -14.8C15 -10 13 -5 6 -3.5C3 -3.5 1 -2 -3 -2Z'
     : 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35C9 -35 14 -30 14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 6 -3.5C3 -3.5 1 -2 -3 -2Z';
-  const FRONT_RIM = B.round ? 'M14.8 -22.5L15.4 -17.6L16.6 -15.8M15.2 -14.8C15 -10 13 -5 6 -3.5' : 'M14 -24L14.5 -21L18.5 -15.5M14.5 -14L15 -11.5M14 -8C13 -4.5 9 -3.5 6 -3.5';
+  const FRONT_RIM = B.round && cool ? 'M14.8 -22.5L15.4 -17.6L16.6 -15.8M15.2 -14.8L14.8 -9.2C14 -5.4 10.6 -3 6.4 -2.6' : B.round ? 'M14.8 -22.5L15.4 -17.6L16.6 -15.8M15.2 -14.8C15 -10 13 -5 6 -3.5' : 'M14 -24L14.5 -21L18.5 -15.5M14.5 -14L15 -11.5M14 -8C13 -4.5 9 -3.5 6 -3.5';
   const eyes = (o2) => o2;
   const head = `<g data-j="head" data-at="${n(neck[0])},${n(neck[1])}"><g transform="scale(${B.head})">
     ${hair.back}
     ${P('M-4.4 6L4.2 6L4.6 -7L-3.6 -7Z', c.skin)}${P('M-4.4 6L-0.4 6L-0.4 -7L-3.6 -7Z', c.shade, 'class="sb"')}${P('M4.2 6L0.4 6L0.4 -7L4.6 -7Z', c.shade, 'class="sf"')}
     ${P(HEAD, c.skin)}
+    ${cool && !arm0 && kind !== 'robe' ? (() => { const k = 1.6 / B.head; return P(`M${n(-7 * k)} 8L${n(9 * k)} 8L${n(8.4 * k + 1)} ${n(-3.6 * k)}Q1 ${n(-1.4 * k)} ${n(-6.4 * k)} ${n(-6.2 * k)}Z`, mix(jk, '#000', 0.3)) + neon(`M${n(-6.4 * k)} ${n(-6.2 * k)}Q1 ${n(-1.4 * k)} ${n(8.4 * k + 1)} ${n(-3.6 * k)}`, 0.9 * k); })() : ''}
     <g clip-path="url(#${id}-hd)">${P('M-3 -2C-14 -4 -17 -14 -16 -22C-15.4 -27 -12 -31 -8 -33C-9 -26 -7.5 -16 -3 -10C0 -6.4 3 -4.2 6 -3.5C3 -3.5 1 -2 -3 -2Z', c.shade, 'class="sb"')}
     ${P('M20 -36L20 0L6 -3.5C8.5 -6 10 -9 10.4 -13C10.8 -18 10 -26 7 -33.6Z', c.shade, 'class="sf"')}</g>
-    ${P('M4 -14C6 -12 8 -11 10.5 -11.4C9 -9 6 -8.6 3.6 -10Z', c.mid)}
+    ${cool ? P('M5 -14.4L11.4 -12.6C10 -11.6 8.6 -11 6.8 -11Z', c.mid, 'opacity=".6"') : P('M4 -14C6 -12 8 -11 10.5 -11.4C9 -9 6 -8.6 3.6 -10Z', c.mid)}
     ${rim('rf', FRONT_RIM, c.lit, 1.4)}${rim('rb', 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35', c.lit, 1.4)}
-    <g class="pf-face">${faceOfProfile(f, c, 'open', B)}</g><g class="pf-face-shut">${faceOfProfile(f, c, 'shut', B)}</g>
+    <g class="pf-face">${faceOfProfile(f, c, 'open', B, cool)}</g><g class="pf-face-shut">${faceOfProfile(f, c, 'shut', B, cool)}</g>
     ${hurt ? P('M-16.6 -27L13.6 -30L13.9 -25.6L-16.9 -22.6Z', '#e9e4da') + P('M-16.6 -27L13.6 -30L13.7 -28.6L-16.7 -25.6Z', '#fff', 'opacity=".6"') + '<rect x="10" y="-29.6" width="2.6" height="2.6" fill="#c8323f"/>' : ''}
     ${f.headwear ? '' : hair.top}${hatOf(f, c)}
     ${arm0 ? `<rect x="-5" y="-20.5" width="4.6" height="6.6" rx="1.6" fill="#1c1f25"/><circle cx="-2.7" cy="-18.6" r=".85" fill="${light}"/>${B.head > 1.2 ? '' : '<path d="M-1 -15Q4 -9.6 10.5 -9.4" stroke="#1c1f25" stroke-width=".9" fill="none"/>'}` : ''}
@@ -312,7 +328,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   }
   const rig = `<g transform="scale(${B.all})"><g data-j="root"><g class="pf-w-rest">${wBack}</g>${arm('armF', true)}${leg('legF', true)}${leg('legN', false)}${torso}${head}<g class="pf-w-held">${wHeld}</g>${arm('armN', false)}</g></g>`;
   // the rig reads: hip height and head middle (root units), the overall scale, how much higher a big head lies on the pillow
-  const data = `data-hip="${n(hipH)}" data-hx="${n(headC[0])}" data-hy="${n(headC[1])}" data-all="${B.all}" data-leg="${B.leg * B.all}" data-ly="${n(14 / B.all - 13 * B.torsoW - headC[0])}" data-hl="${n(0.6 * (16 * B.head * B.all - 16) / B.all)}" ${aim}`;
+  const data = `data-hip="${n(hipH)}" data-hx="${n(headC[0])}" data-hy="${n(headC[1])}" data-all="${B.all}" data-leg="${B.leg * B.all}" data-ly="${n(14 / B.all - 13 * B.torsoW - headC[0])}" data-hl="${n(0.6 * (16 * B.head * B.all - 16) / B.all)}"${cool ? ' data-cool="1"' : ''} ${aim}`;
   return `<svg class="pf-svg" viewBox="-60 -200 120 210" ${data} aria-hidden="true" focusable="false">${defs}<ellipse class="pf-shadow" cx="2" cy="0" rx="${n(22 * B.torsoW)}" ry="3.2" fill="#000" opacity=".4"/>${rig}${bl}</svg>${label}`;
 }
 
@@ -357,7 +373,7 @@ export const PF_RIG = `(() => {
     return o;
   }
   const POSE = {
-    stand: (t, s) => { const o = zero(), b = S(t * 1.6 + s.seed); Object.assign(o, { legN: 2, legNk: 2, legF: -3, legFk: 3, armN: -3 + b, armNe: 10, armF: 4, armFe: 12, ry: -0.5 * b, head: 2 * S(t * 0.4 + s.seed) }); return o; },
+    stand: (t, s) => { const o = zero(), b = S(t * 1.6 + s.seed); if (s.cool) { Object.assign(o, { legN: 8, legNk: 4, legF: -7, legFk: 2, armN: -9 + 0.6 * b, armNe: 26, armF: 8, armFe: 30, ry: -0.5 * b, rr: -2, head: -4 + 1.5 * S(t * 0.4 + s.seed) }); return o; } Object.assign(o, { legN: 2, legNk: 2, legF: -3, legFk: 3, armN: -3 + b, armNe: 10, armF: 4, armFe: 12, ry: -0.5 * b, head: 2 * S(t * 0.4 + s.seed) }); return o; },
     point: (t, s) => { const o = POSE.stand(t, s); return Object.assign(o, { armN: 72 + 6 * S(t * 0.9 + s.seed), armNe: 22 + 8 * S(t * 1.3), head: -6 + 3 * S(t * 0.5) }); },
     alert: (t, s) => { const o = POSE.stand(t, s); return Object.assign(o, { armN: 14, armNe: 70, armF: 10, armFe: 74, head: -5, legN: 8, legF: -8, legNk: 8, legFk: 6, ry: 3 }); },
     walk: (t, s) => gait(t, s.phase, false, s.limp),
@@ -370,7 +386,7 @@ export const PF_RIG = `(() => {
     lie: (t, s) => { const o = zero(), b = S(t * 1.1 + s.seed); return Object.assign(o, { rx: -s.hy, ry: s.hx + s.ly, rr: -90, hl: s.hl, legN: 0, legNk: 2, legF: 0, legFk: 3, armN: -4, armNe: 4, armF: -2, armFe: 4, head: -4, bl: b }); },
   };
   function mount(el, seed = 0) {
-    const d = el.dataset; const s = { el, j: {}, pose: 'stand', cur: null, phase: 0, rate: 0, seed, limp: false, frozen: null, hip: +d.hip || 92, hx: +d.hx || 1, hy: +d.hy || -168, all: +d.all || 1, legK: +d.leg || 1, ly: d.ly != null ? +d.ly : 0, hl: +d.hl || 0, aim: d.aim ? d.aim.split(',').map(Number) : null };
+    const d = el.dataset; const s = { el, j: {}, pose: 'stand', cur: null, phase: 0, rate: 0, seed, limp: false, frozen: null, hip: +d.hip || 92, hx: +d.hx || 1, hy: +d.hy || -168, all: +d.all || 1, legK: +d.leg || 1, ly: d.ly != null ? +d.ly : 0, hl: +d.hl || 0, aim: d.aim ? d.aim.split(',').map(Number) : null, cool: d.cool === '1' };
     el.querySelectorAll('[data-j]').forEach((g) => { const [x, y] = (g.dataset.at || '0,0').split(',').map(Number); s.j[g.dataset.j] = { g, x, y }; });
     s.bl = el.querySelector('[data-blanket]');
     figs.set(el, s); return s;

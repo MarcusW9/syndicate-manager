@@ -234,3 +234,23 @@ some weight. Not decided: the owner is still exploring the art direction. Regene
 and chibi homes, raids and clips), `ONLY=figures node …/capture.mjs` (F and `G-raid-real`) and `node …/figsheet.mjs` (every sheet
 and lineup); `ONLY=base node …/capture.mjs` for the three base close-ups. The owner's call after G: the figures are for the base,
 not for fights, for now (hard to read at fight scale).
+
+
+## H: the chibi with a cooler look (owner: "Can I see the chibi prototypes with a bit more cooler look")
+
+After G the owner set fights aside for these figures ("in the base definitely looks good") and asked for the chibi to look cooler.
+A style of its own (`figure.mjs`, `style: 'cool'`), over the same face data, so who's who doesn't move: sharper almond eyes with a
+catchlight in their own city light, a straight brow set low, a flat mouth instead of the smile, a jaw; techwear over the same
+clothes (a high collar edged in neon, neon piping down the jacket and round the hem in their light, a strap and tag on the chest,
+cargo pockets with a knee strap, cuff stripes, dark gloves, chunky boots with a glowing sole; the white trainers stay white); and
+a looser stance (feet apart, chin up, arms back). Shown on the chibi as it was and on a taller chibi, **sd**: the head a little
+smaller (1.8 against 2.1), the legs longer, the eyes a little smaller, so it reads less like a toddler.
+
+| Shot | What |
+| --- | --- |
+| `H-lineup` | The seven: portraits, then the chibi as in G, the cool chibi, and the cool taller chibi |
+| `H-sheet-cool`, `H-sheet-sd` | Every pose for all twelve runners, cool, in each shape |
+| `H-base-chibi.png`, `H-base-sd.png` | The base close up at rest, cool, in each shape |
+| `H-base-chibi.mp4`, `H-base-sd.mp4` | The base close up animated (as `G-base`): at rest, moving between rooms, the raid called and everyone out |
+
+Regenerate: `node …/hsheet.mjs` (the lineup and sheets) and `ONLY=cool node …/capture.mjs` (the base stills and clips).
