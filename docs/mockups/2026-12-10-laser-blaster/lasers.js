@@ -164,6 +164,53 @@ export function longline({ tier, light, neon }) {
   ].join('');
 }
 
+// --- 5. Lighthouse (round 2, drawn from the owner's reference picture, 2026-12-10): a bullpup blaster. A fat drum shroud with a
+// perforated vent ring at its front, yellow pinstripes and a row of cooling slots; a short emitter tube with a big lit lens and a thin
+// aiming diode under it; a holo sight on top; the cell a cylinder dropped in behind the grip, as a bullpup's magazine. Street: gunmetal
+// with chipped stripes and a dull lens. Verified: deep blue-black, the stripes lit, the sight and slots lit.
+export function lighthouse({ tier, light, neon }) {
+  const p = pro(tier);
+  const body = p ? '#1f2433' : '#4a505c';
+  const dark = p ? '#121519' : '#2b3038';
+  const stripe = p ? '#f2c94c' : '#b8963a';
+  const beam = beamColour(tier, neon);
+  const lens = mix(beam, '#ffffff', 0.55);
+  return [
+    // rear receiver with a grille, and the butt
+    block(16, 10, 22, 10, dark, light, 0.5),
+    Array.from({ length: 4 }, (_, i) => Array.from({ length: 2 }, (_, j) => `<circle cx="${n(19 + i * 1.6)}" cy="${n(13 + j * 1.6)}" r="0.45" fill="${BG}"/>`).join('')).join(''),
+    // the cell behind the grip: a cylinder dropped in from below, a yellow band round it
+    block(28, 18.6, 4.4, 9.6, p ? '#9aa1ab' : '#7c838d', light, 0.5),
+    `<rect x="28" y="24.6" width="4.4" height="1.4" fill="${stripe}"/>`,
+    p ? `<rect x="29.4" y="19.4" width="1.6" height="4" fill="${beam}" opacity="0.8"/>` : '',
+    // grip and trigger, forward of the cell
+    poly([[36, 18], [41.6, 18], [40.4, 26.6], [35.4, 26.2]], dark),
+    `<path d="M42 18.2 Q42.6 20.8 45 20.4" stroke="${dark}" stroke-width="0.7" fill="none"/>`,
+    // the drum shroud
+    block(36, 7.6, 36, 11.4, body, light, 2.6),
+    // pinstripes: two together, one apart
+    [46, 48, 57].map((x) => poly([[x, 7.6], [x + 1, 7.6], [x + 2.2, 19], [x + 1.2, 19]], stripe, p ? '' : ' opacity="0.7"')).join(''),
+    // cooling slots along the side, lit on the pro
+    Array.from({ length: 8 }, (_, i) => `<rect x="${n(50 + i * 1.6)}" y="12.6" width="0.8" height="3.6" fill="${BG}"/>${p ? `<rect x="${n(50 + i * 1.6)}" y="12.6" width="0.8" height="0.6" fill="${beam}" opacity="0.7"/>` : ''}`).join(''),
+    // the perforated vent ring at the front of the shroud
+    poly([[64, 8.4], [71, 8.8], [71, 18.2], [64, 18.6]], mix(body, BG, 0.35)),
+    Array.from({ length: 4 }, (_, i) => Array.from({ length: 5 }, (_, j) => `<circle cx="${n(65 + i * 1.6)}" cy="${n(10 + j * 1.8)}" r="0.42" fill="${BG}"/>`).join('')).join(''),
+    // a short rail on the side and the angled foregrip guard under the shroud
+    `<rect x="52" y="17.4" width="9" height="1.2" fill="${dark}"/>`,
+    poly([[56, 19], [71, 19], [68, 23.4], [60, 23.4]], dark), poly([[56, 19], [71, 19], [70.6, 19.8], [56.6, 19.8]], lit(dark, light, 0.5)),
+    // holo sight on top
+    `<rect x="31" y="5.6" width="1" height="4.4" fill="${dark}"/><rect x="37" y="5.6" width="1" height="4.4" fill="${dark}"/>`,
+    `<path d="M31.5 5.6 Q34.5 3 37.5 5.6" stroke="${p ? beam : '#9aa1ab'}" stroke-width="0.6" fill="none"${p ? '' : ' opacity="0.6"'}/>`,
+    // the emitter tube and its lens; the aiming diode under it
+    block(72, 9.6, 10, 7, '#3a404b', light, 1),
+    block(70, 18.4, 12, 2.2, '#9aa1ab', light, 1),
+    `<circle cx="82.4" cy="19.5" r="0.8" fill="${lit('#c9ced6', light, 0.5)}"/>`,
+    `<ellipse cx="82.2" cy="13.1" rx="1.4" ry="3.4" fill="${beam}" opacity="0.25"/>`,
+    `<ellipse cx="82.2" cy="13.1" rx="0.9" ry="3" fill="${p ? lens : mix('#c9ced6', beam, 0.35)}"/>`,
+    p ? `<ellipse cx="82.2" cy="13.1" rx="2.4" ry="5" fill="${beam}" opacity="0.12"/>` : '',
+  ].join('');
+}
+
 /** The cell: a power brick, the laser's magazine, in the 64×64 square (one bag cell). Street: a salvaged delivery-drone battery in
  * hazard yellow and tape. Pro: a clip-in cell with a lit charge window. */
 export function cell({ tier, light, neon }) {
@@ -183,6 +230,8 @@ export function cell({ tier, light, neon }) {
 }
 
 export const FRAMES = [
+  { id: 'lighthouse', name: 'Lighthouse', kind: 'bullpup blaster (round 2, the owner\'s reference)', tiers: ['standard', 'verified'], shape: lighthouse,
+    line: 'Drawn from the owner\'s picture: a fat drum shroud with a perforated vent ring at the front, two yellow pinstripes and a third, a row of cooling slots, a short emitter with a big lit lens and a thin aiming diode under it, a holo sight, and the cell dropped in behind the grip like a bullpup\'s magazine. Street: gunmetal, chipped stripes, a dull lens. Verified: blue-black, lit stripes, a lit sight and slots.' },
   { id: 'torch', name: 'Torch', kind: 'breaker-yard cutter', tiers: ['standard', 'verified'], shape: torch,
     line: 'A cutting torch from the Docks\' breaker yards with a trigger grip bolted on. The fattest beam and the shortest reach. Street: yard orange, a stencilled plate, a hazard cell taped under the barrel, a coiled lead. Verified: stripped and blacked, a clip-in cell, a charge bar on the body.' },
   { id: 'strobe', name: 'Strobe', kind: 'slab blaster', tiers: ['standard', 'verified'], shape: strobe,

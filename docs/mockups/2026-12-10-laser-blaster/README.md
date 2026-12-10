@@ -25,3 +25,16 @@ and takes `desktop.png` (1440 wide) and `phone.png` (390 wide), mid-beam. Run: `
   hit (one more enemy for 1 less, never our own); heat +1 when fired but Stealth unspoiled. Options: Mirror Line, Dazzle (new status),
   Overcharge, or "a miss still lands" instead of Bank. Names: **Laser** with **liner** as the street word (recommended), or Laser
   blaster, Beamer, Burner.
+
+## Round 2 (same day): the owner's picks, and a fifth frame from a reference
+
+The owner's picks: the item is called the **Liner** (all four frames, generated names); the beam looks like **A, Bank shot**; the
+"quiet to the ear, loud to the eye" lore goes into canon. On the bounce the owner asked "Should ricochet combine with a laser weapon?"
+and "What's different between Mirror Line and a character that uses Ricochet with a laser weapon": nothing much, so **Mirror Line is
+dropped** and **Ricochet works with a Liner** (drawn as the held beam banking through three), beside **Bank** on every hit (one more
+enemy, 1 less damage). **Overcharge** is in. The numbers stand as proposed (¥1,800, 3 bag cells, damage 3 on Marksmanship, pierce 1,
+no close-range penalty, heat +1 when one is fired).
+
+Then the owner sent a reference picture (a bullpup laser blaster under blue light: a fat drum shroud with a perforated vent ring, yellow
+pinstripes, a row of cooling slots, a short emitter with a big lit lens and an aiming diode under it, a holo sight, the cell dropped in
+behind the grip). Drawn as a fifth frame, the **Lighthouse** (`lasers.js lighthouse`), first on the page.

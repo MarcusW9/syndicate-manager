@@ -131,7 +131,7 @@ const html = `<!doctype html>
   @media (min-width: 1100px) { .frames { grid-template-columns: 1fr 1fr; } }
 </style></head><body><main>
 <div><h1><small>Mockup · 2026-12-10 · not in the game</small>The laser blaster</h1>
-<p class="lede">A new weapon archetype: a thin beam, not a bolt. The trigger is held, the beam stays lit for the whole shot and crawls with light, and because it is light it bounces: off glass, chrome, wet ground and armour, into someone else. Four frames drawn like the game's guns (flat planes, hard light from the right, no outlines; the 96×32 gear frame), street and pro, in the stash under sodium light and on a runner under magenta. Then the beam on the fight map (moving), names, and how it could fight.</p></div>
+<p class="lede">A new weapon archetype: a thin beam, not a bolt. The trigger is held, the beam stays lit for the whole shot and crawls with light, and because it is light it bounces: off glass, chrome, wet ground and armour, into someone else. Five frames drawn like the game's guns (flat planes, hard light from the right, no outlines; the 96×32 gear frame), street and pro, in the stash under sodium light and on a runner under magenta. Then the beam on the fight map (moving), names, and how it could fight.</p></div>
 
 <h3>The beam on the fight map: three ideas (they move)</h3>
 <div class="cols">
@@ -166,7 +166,7 @@ ${beamCard('C', 'Sweep', [[sceneSweep(street), 'Street'], [sceneSweep(proBeam), 
   </div></section>
 </div>
 
-<h3>Four frames</h3>
+<h3>Five frames</h3>
 <div class="frames">${FRAMES.map(frameCard).join('')}</div>
 
 <div class="cols">
