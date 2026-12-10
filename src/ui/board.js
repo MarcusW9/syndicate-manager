@@ -440,7 +440,7 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
             const fight = r.fight && r.handler && r.fight.down >= 0.1 ? 'A fight here could put someone down.' : '';
             const head = `
             <p class="cover__name">${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</p>
-            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)} rolls ${esc(statLabel(r.handler.stat).toLowerCase())} (${r.handler.value}) <span class="cover__vs">and needs ${r.need >= 20 ? 'a 20' : `${r.need} or more`} on the die</span>.` : 'Nobody on the team can do this.'}${fight ? ` ${esc(fight)}` : ''}</p>
+            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)}'s ${esc(statLabel(r.handler.stat).toLowerCase())} is ${r.handler.value}, <span class="cover__vs">so they need ${r.need >= 20 ? 'a 20' : `${r.need} or more`} on the die</span>.` : 'Nobody on the team can do this.'}${fight ? ` ${esc(fight)}` : ''}</p>
             <span class="cover__risk">${r.effective === 'low' || r.effective === 'safe' ? '' : riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
             ${rollLine}`;
             // Tap the row for the sum behind the badge (no hover: a native <details>).

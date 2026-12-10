@@ -20,6 +20,7 @@ import { esc, face, districtName, riskBadge } from './shared.js';
 import { cardNames } from '../core/rivals.js';
 import { state, backLabel, V } from './view.js';
 import { statLabel } from '../data/stats.js';
+import { rollDetailText } from './duel.js';
 
 /**
  * Text with names turned into links, escaped: the crew (full names first, then handles) to their page,
@@ -327,11 +328,10 @@ const STAT_LABEL = (s) => (s ? statLabel(s) : '');
 /** The roll behind a line, shown on tap: die + stat = total, what it needed, and where the bonuses came from. */
 function rollDetail(e) {
   if (e.die == null) return '';
-  const total = e.die + e.value;
   return `
         <details class="flog__roll">
           <summary>${esc(STAT_LABEL(e.stat))} ${e.success ? '✓' : '✗'}</summary>
-          <p class="small">Die ${e.die} + ${e.stat ? `${esc(e.stat)} ` : ''}${e.value} = ${total} · needed ${e.need}${e.notes?.length ? `<br><span class="muted">${esc(e.stat)} ${e.value}: ${esc(e.notes.join(', '))}</span>` : ''}</p>
+          <p class="small">${esc(rollDetailText(e))}${e.notes?.length ? `<br><span class="muted">${esc(e.stat)} ${e.value}: ${esc(e.notes.join(', '))}</span>` : ''}</p>
         </details>`;
 }
 

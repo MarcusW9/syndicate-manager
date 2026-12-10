@@ -77,6 +77,27 @@ The owner flagged the briefing's threat note ("Hotter than usual: what they'll m
 
 Left as they are: trait and earned-trait cards ("+1 nerve once someone else on the job has been hurt"). Each is one effect on a card, led by the number, and reads like a stat block. Mission prose ("Wing mirror folded in, two centimetres to spare.") uses the same shape on purpose, as description, not as a rule to understand.
 
+## Fourth pass (2026-12-10): the job screens
+
+The owner asked for another pass over the job screens. Read from the screen text of a whole job (seed 21, the Mahjong Ledger): the board, the briefing, the setup and its picker, every line of the live job, the crises, the end card and the report, plus Side and Clients. Changed:
+
+| Where | Was | Now |
+| --- | --- | --- |
+| Briefing, Joss's plan (`ui/plan.js`, `ui/jobscreen.js ordersLine`) | Call me in: when it's risky · steady on their own | They call you in when it's risky. The rest of the time they follow Steady orders. (Never: "They never call you in. Steady orders decide everything.") |
+| Orders, folded summary (`ui/jobscreen.js`) | Send them · call me in: when it's risky · steady on their own | Send them · Call me in when it's risky · Steady orders |
+| Orders, Send them (`ui/jobscreen.js`) | They go and do it over the day. Today shows what they did; they call when it's beyond their orders. | They do the job over the day, and Today shows you what happened. They call you only when something is beyond their orders. |
+| What they'll meet, each row (`ui/board.js`) | Signal rolls stealth (9) and needs 7 or more on the die. | Signal's stealth is 9, so they need 7 or more on the die. |
+| What they'll meet, crises row (`ui/plan.js`) | The hardest are on nerve. Signal rolls it (8) and needs 8 or more on the die. | The hardest of them test nerve. Signal's nerve is 8, so they need 8 or more on the die. |
+| The route (`ui/plan.js`) | The route · 3 days: a stop a day, then the job. Each stop can make the job easier, or put them on alert. | The route takes 3 days: one stop a day, then the job. Each stop can make the job easier, or tip off the people you're after. |
+| Crisis choices (`core/mission.js`) | Signal rolls nerve (8, alert +1 difficulty, seen coming −1 difficulty) | Signal rolls nerve (8, alert −1, seen coming +1): every item in the brackets now moves the roll the same way as Hothead −2 or "backs up +1" |
+| | If it fails, Signal takes a light injury, though Signal's good judgement may make it lighter. | If it fails, Signal takes a light injury, though their good judgement may spare them. (A serious one: "may make it light".) |
+| End card and result card (`ui/jobscreen.js`) | Madam Rao: trust +5 / Heat +0 | Madam Rao thinks more of you (trust +5). / No heat (as the report says it) |
+| Report (`core/mission.js`) | Heat +0. / Heat +2. | No heat from this job. / Heat went up by 2. |
+| The face-off on the live job (`ui/duel.js`) | 9 + d20 = ? · NEED 16 | Needs 7+ on the die, with "hacking 9 + 19 = 28 against 16" in small print under it |
+| The dice behind a feed line or report line, on tap (`ui/messages.js`, `ui/jobscreen.js`) | Die 19 + tech 9 = 28 · needed 16 | Rolled 19, and needed 7 or more on the die. (Die 19 + hacking 9 = 28, against 16.) |
+
+Left as they are: the approach chips (+1 STEALTH, +1 DAY, BRIBES ¥100) are chips, and the guide allows a bare number on a chip. The live roll read "9 + d20 = ? NEED 16" while the plan said "needs 7 or more on the die". Both were right, because the live sum includes the stat. The owner picked the die's number for both, so this is changed too (next table). Side work and Clients read well after the second pass. "neutral 50/100" on Clients is a label and a gauge.
+
 ## Left as they are
 
 - **Status rows of facts** ("2 runners · Rookie work", "Escort · Mok Wai-lun · Old Town"): the guide allows "·" between facts in a row.
