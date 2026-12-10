@@ -69,7 +69,7 @@ export function layBeds(hall, n, prefer = null) {
 }
 
 /**
- * The rooms of an old hall (save v114, from `hall.beds` and the rooms placed on its floor squares, `hall.build`): each
+ * The rooms of an old hall (save v117, from `hall.beds` and the rooms placed on its floor squares, `hall.build`): each
  * building's share of the beds as dorms in it (data/sites.js `beds`, the same shares the floor's beds were laid by),
  * any past the shares where there's room, the bunk room as the extra beds, and every other room in the building it
  * stood in. A building that runs out of slots is given another floor, so nothing is lost. Mutates the hall; returns it.

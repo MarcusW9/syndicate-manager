@@ -21,7 +21,7 @@ const districtName = (d) => NAMES.districts?.[d] ?? d;
 const districtInText = (d) => NAMES.districtsInText?.[d] ?? districtName(d);
 const living = (state) => state.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead');
 
-/** Does a hall have this room built (data/hallBuild.js; rooms are slots on its floors since save v114, core/hallrooms.js)? */
+/** Does a hall have this room built (data/hallBuild.js; rooms are slots on its floors since save v117, core/hallrooms.js)? */
 export const hasRoom = (hall, id) => !!roomOf(hall, id);
 /** A hall's beds: its dorms' (core/hallrooms.js). */
 export const bedsOf = (hall) => bedsIn(hall);

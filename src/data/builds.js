@@ -39,11 +39,17 @@
 //   after BOW_JOBS jobs on the inside team carrying a bow (op.track.bow; owner, 2026-12-07, "the bow abilities offered only after bow
 //   jobs"): a gate of its own, like a specialisation's overwatch jobs (core/abilities.js skillMenu).
 export const BOW_JOBS = 2;
+//   liner: the same for the Liner (data/gear.js GEAR.liner, 2026-12-10): a Liner piece works only with a Liner in hand and is learned only
+//   after LINER_JOBS jobs on the inside team carrying one (op.track.liner).
+export const LINER_JOBS = 2;
+/** A weapon-only piece's gate, or null: the kit it needs in hand, and the jobs carrying it before it is offered (op.track[kit]). */
+export const pieceKit = (def) => (def?.bow ? { kit: 'bow', need: BOW_JOBS } : def?.liner ? { kit: 'liner', need: LINER_JOBS } : null);
 export const MOVES = {
   ricochet: {
     id: 'ricochet', name: 'Ricochet', reach: 3, uses: 1, look: 'ricochet', gun: true,
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'nearest', what: 'burst' }],
     slot: 'move', needs: { combat: 10 },
+    beamLook: 'beam', // fired from a Liner (2026-12-10): the held beam banking through them (data/fightLooks.js SPECIAL_MOVES beam)
     desc: 'Once per fight, with a gun, automatically fires when at least two enemies are standing: one round ricochets through up to three targets.',
     offer: '{op} has the eye for Ricochet: one round through several targets. We could make something of that.',
   },
@@ -71,6 +77,16 @@ export const MOVES = {
   },
   // Pinning Shot: a bow hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
   // a pinned body cannot be pinned again until the pin has cost it an action (core/fight.js put).
+  // The Liner's own move (2026-12-10; the owner's pick of docs/mockups/2026-12-10-laser-blaster). Overcharge: once a fight, on the first
+  // attack whose target a plain hit would leave standing, one shot at LINER.overMore more damage (data/fights.js); then the Liner vents and
+  // its carrier sits the next round out (no attack: their order's fallback). Draft name and wording (drafts/writing-tasks.md).
+  overcharge: {
+    id: 'overcharge', name: 'Overcharge', uses: 1, look: 'overcharge', liner: true,
+    pieces: [{ when: 'onAttack', who: 'target', what: 'charge' }],
+    slot: 'move', needs: { marksmanship: 9, tech: 7 },
+    desc: 'Once per fight, with a Liner: one beam at +2 damage on a target a plain shot would not drop. Then the Liner vents and they sit out the next round.',
+    offer: '{op} has worked out how to dump the whole cell into one beam. The Liner hates it.',
+  },
   pinningShot: {
     id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],

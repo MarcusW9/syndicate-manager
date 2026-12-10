@@ -3,6 +3,22 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## The Liner (2026-12-10, save v114)
+
+A runner whose weapon is a Liner, a laser blaster (`data/gear.js GEAR.liner`: damage 3, `aim: 'marksmanship'`, `closeRange: 0`, `pierce: 1`, `heat: 1`), shoots on Marksmanship with no close-range penalty and burns through 1 armour. `battle.js weaponOf` takes a sidearm first, then a rifle, then a Liner, then a bow, then a close weapon. `runnerOf` sets `r.liner`, `r.beam` (`core/fightmap.js beamLook`: the beam's glow; a street diode is red), `r.bankHit` and `r.overHit`. The numbers live in `data/fights.js LINER`.
+
+- **Bank.** Every ranged Liner hit, crack or kill (a plain attack, First arrow or Overcharge) banks into one more enemy: the same group first, then the lowest number, never one still approaching, never the one just hit (`fight.js bank`, `strike` mode `'bank'`, lines `bankHit`/`Crack`/`Out`/`Miss` with `bank` and `bankFrom`). It hits for `LINER.bankLess` (1) less, at least 1, and a bank never banks again. Alone, nothing to bank into.
+- **Ricochet with a Liner** is drawn and said as the held beam (`ricochet.beamLook: 'beam'`; its `bounce` lines read `beam*`) and doesn't bank on top.
+- **Heat.** A Liner isn't loud (`b.quiet` stays as it was, Stealth isn't spoiled), but the beam is seen: the first Liner shot of a fight adds `GEAR.liner.heat` (1) once (`b.linerSeen`).
+- **Overcharge** (`data/builds.js overcharge`: a move, Marksmanship 9, Tech 7, once a fight, `liner: true`; piece `{ when: 'onAttack', who: 'target', what: 'charge' }`). In `tryDuty`, when the target has more hp than a plain hit (`overchargeReady`), the attack becomes `{ kind: 'overcharge' }`: `strike` mode `'overcharge'` at `r.overHit` (+`LINER.overMore`, 2), which banks as usual. Then `r.vent` is the next round: `startRound` says `linerVents` and the runner takes no attack that round.
+- **The gate.** A piece with `liner: true` is learned only after `LINER_JOBS` (2) jobs carrying a Liner (`data/builds.js pieceKit`, `op.track.liner`, written by `noteBowJob(op, 'liner')` at the job's end).
+
+On the stage (the mockup's Bank-shot pick, `docs/mockups/2026-12-10-laser-blaster/`): `ui/fightstage.js beamShot` draws a thin held beam (glow, core, a crawl along it, a lens at the muzzle, a spark where it lands, a scorch). While a bank follows, the first beam holds and the bank leg draws from the target to the next. Overcharge is fat and cyan with a float; the vent is wisps and a float word. Preview: `node scripts/preview-livebattle.mjs --effect beam`.
+
+`r.liner`, `r.bankHit`, `r.overHit` and `r.vent` are in `oddsKey`.
+
+Tests: `tests/liner.test.js`, `tests/saves.test.js` (v113 to v114).
+
 ## The Stringer (2026-12-07, save v109)
 
 A specialisation for an inside runner (`data/specialisations.js` `stringer`: `kit: 'bow'`, `inside: true`, Marksmanship 10, three jobs on the inside team carrying a bow, counted in `op.track.bow` by `core/specialisations.js noteBowJob` at the job's end). In a fight, `runnerOf` sets `r.stringer` for a Stringer whose weapon in hand is a bow.

@@ -12,7 +12,7 @@ const { state: g } = playWeeks(weeks, 1234, undefined, { startCrew: 'fresh', hir
 for (const m of g.inbox ?? []) { m.read = true; m.blocking = false; }
 g.cash = Math.max(g.cash, 60000); // so the Deal panel can sign (a capture only)
 const home = g.halls.find((h) => h.district === 'oldTown') ?? g.halls[0];
-putRoom(home, 'clinic', 'room', 3, { day: 1 }); // rooms are slots since save v114
+putRoom(home, 'clinic', 'room', 3, { day: 1 }); // rooms are slots since save v117
 const free = g.rivals.cards.filter((c) => !c.tongId).sort((a, b) => (a.home === home.district ? -1 : 0) - (b.home === home.district ? -1 : 0))[0];
 const root = new URL('../', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5213', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });

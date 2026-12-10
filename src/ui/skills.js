@@ -15,7 +15,7 @@ const SLOT_LABEL = { move: 'Move', payload: 'Payload', spec: 'Spec' };
 const PILL = { held: ['held', 'Held'], ready: ['ready', 'Ready'], locked: ['locked', 'Locked'] };
 const FILTERS = [['all', 'All'], ['held', 'Held'], ['ready', 'Ready'], ['locked', 'Locked']];
 
-const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs' };
+const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs' };
 const SOURCES = { move: MOVES, payload: PAYLOADS, spec: SPECIALISATIONS };
 
 /** Each gate as a chip: green when met, red when short, with what they have beside what it takes. A specialisation's jobs on overwatch too. */

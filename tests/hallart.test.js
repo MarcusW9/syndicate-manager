@@ -18,7 +18,7 @@ test('the sheet has a sprite for every piece and the bed, and the art is Old Tow
   assert.ok(!hasHallArt('docks'));
 });
 
-test('the art draws the plan on the same 360 × 330 box (the height of a compound), a shutter on each locked part, no beds (dorms are slots inside since save v114)', () => {
+test('the art draws the plan on the same 360 × 330 box (the height of a compound), a shutter on each locked part, no beds (dorms are slots inside since save v117)', () => {
   const s = tong();
   const html = hallArtSvg(s, 'oldTown');
   assert.match(html, /viewBox="0 0 360 330"/);

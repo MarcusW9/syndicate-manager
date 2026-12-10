@@ -7,6 +7,11 @@
 // (the incident difficulty); `base` below means that. Every number is a first value, to be tuned in
 // data once slice 3's sim runs on the real code.
 
+// The Liner, the laser blaster (2026-12-10; core/fight.js strike). Bank: every hit the beam lands (a kill or a cracked plate too) banks into
+// one more enemy for `bankLess` less damage, the same group first; a bank never banks again. Overcharge: one shot at `overMore` more
+// damage, then the Liner vents and its carrier sits the next round out. A fight where one fires adds GEAR.liner.heat once.
+export const LINER = { bankLess: 1, overMore: 2 };
+
 export const FIGHT = {
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,

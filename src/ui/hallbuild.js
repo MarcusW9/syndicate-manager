@@ -3,7 +3,7 @@
 // pieces. Tap a free cell, pick a piece, Place; tap a placed piece to turn or remove it. Markup only:
 // app.js owns the clicks (data-action) and core/hallbuild.js the rules.
 //
-// Since save v114 the plan is the compound's outside only (defences and posts); a building's rooms are slots on its
+// Since save v117 the plan is the compound's outside only (defences and posts); a building's rooms are slots on its
 // floors, built from the building's own view (ui/hallinside.js).
 //
 // ui: helpers from app.js { esc, money, cityName }. view: { district, cell: [x, y] | null, piece, rot, picked }
@@ -117,7 +117,7 @@ export function planSvg(state, district, { inside = null, compound = false, art 
 
 /**
  * The compound's buildings, from the hall's parts it holds (data/sites.js `parts`, `inside`): who sleeps in each (its
- * dorms' sleepers, core/halls.js sleepersOf), its beds and the rooms built in it besides the dorms (save v114, slots).
+ * dorms' sleepers, core/halls.js sleepersOf), its beds and the rooms built in it besides the dorms (save v117, slots).
  * [{ id, name, about, who: [operative], beds, rooms: [piece name] }]
  */
 export function buildingsOf(state, district) {

@@ -130,7 +130,7 @@ export function renderHallPage(d) {
   // The plan's tap grid is live inside a building, and on the compound once Start building is pressed
   // (wide screens; a phone has its own Build screen).
   const mine = V.buildView && V.buildView.district === d && V.buildView.scope === scope;
-  // Inside a building (save v114): its floors and room slots (ui/hallinside.js), not the plan's squares.
+  // Inside a building (save v117): its floors and room slots (ui/hallinside.js), not the plan's squares.
   const view = bld ? null : wide && mine && V.buildView.on ? V.buildView : null;
   const pick = bld && V.roomPick?.district === d && V.roomPick.part === bld.id ? (V.roomPick.slot === 'floor' ? 'floor' : V.roomPick.slot == null ? null : { slot: V.roomPick.slot }) : null;
   const vb = `0 0 360 ${siteHeight(site)}`;

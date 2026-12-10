@@ -161,7 +161,7 @@ export function hallArtSvg(state, district, { inside = null } = {}) {
   const signsSvg = signs.map((s) => `<ellipse cx="${s.x + s.w / 2}" cy="${s.y + s.h + 12}" rx="${s.w * 1.2}" ry="16" fill="url(#hl-red)"/><rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${s.fill}"/><rect x="${s.x}" y="${s.y}" width="${s.w}" height="1.2" fill="#fff" opacity=".5"/>`).join('');
   const gate = yardWalls.find((s) => s.cls === 'sp-gate') ?? shapesOf('sp-gate')[0];
 
-  // From above, what stands outside is the defences (rooms are slots on a building's floors since save v114, drawn in its side view).
+  // From above, what stands outside is the defences (rooms are slots on a building's floors since save v117, drawn in its side view).
   const isDefence = (b) => ['defence', 'post'].includes(PIECES[b.piece]?.kind);
   const things = inside ? '' : (hall?.build ?? []).filter(isDefence).map((b) => sprite(b.piece, b)).join('');
 
