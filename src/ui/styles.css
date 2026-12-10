@@ -963,7 +963,9 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .board__group { display: grid; gap: 8px; }
 .board__label { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
 .board__label span { font-weight: 400; letter-spacing: 0; text-transform: none; text-align: right; }
-.pcols { display: grid; grid-template-columns: repeat(4, 104px); gap: 14px; }
+.pcols { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 104px)); gap: 14px; }
+/* --cols (board.js renderBoard): one column per inside slot from four up, so a fifth or sixth slot sits on the row instead of wrapping
+   under it with the row's end left empty (owner, 2026-12-10). The phone keeps its four (the container query below). */
 /* A runner's column: a lighter patch on the mat where they stand, the whole column one button. */
 .pcolwrap { position: relative; min-width: 0; isolation: isolate; }
 .pcolwrap::before { content: ""; position: absolute; inset: -6px -5px -4px; z-index: -1; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.05); }
@@ -4534,6 +4536,9 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
     /* The squad column scrolls like the meet column, with the same thin teal bar, so the line under the fold (Joss's word) reads as
        more to scroll, not as text cut off (owner, 2026-12-04). */
     .psec--sq { padding-bottom: 20px; }
+    /* The panel's ruler is pinned to bottom: 0, which in a column that scrolls is the first screenful's foot: it scrolled with the
+       board and cut across the cards (owner, 2026-12-10). The fade (data-more) already marks the foot. */
+    .psec--sq::before, .psec--meet::before, .pcall::before { display: none; }
     .psec--sq[data-more], .psec--meet[data-more], .pcall[data-more] { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
     .pcall { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
     .psec--ap { align-self: start; }

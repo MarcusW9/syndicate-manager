@@ -223,7 +223,7 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
   const vanCard = column(ui, 'van', wh, { name: 'In the van', does: 'Optional: drives when they are the best driver, and comes in when it goes wrong.', line: wh ? `${statValue('piloting', effectiveStat(wh, 'piloting').value)} ${statValue('combat', effectiveStat(wh, 'combat').value)}` : '', note: wh ? vanNote(wh) : '', i: 2 });
   const count = plan.crew.length;
   return `
-      <div class="board ${flash ? 'is-flash' : ''}" style="--appr:${TINTS[plan.approach] ?? TINTS.stealth}"><div class="board__mat" data-approach="${esc(approachName)}">
+      <div class="board ${flash ? 'is-flash' : ''}" style="--appr:${TINTS[plan.approach] ?? TINTS.stealth};--cols:${Math.max(4, n)}"><div class="board__mat" data-approach="${esc(approachName)}">
         <div class="board__head">
           <p>${count ? `${count} inside · ${crewSize} recommended` : `${crewSize} recommended inside`}</p>
           ${plan.reading ? `<button class="btn btn--ghost board__joss is-reading" disabled aria-busy="true">${esc(NAMES.partner)} is calculating…</button>` : `<button class="btn btn--ghost board__joss" data-action="joss">Joss's picks</button>`}
