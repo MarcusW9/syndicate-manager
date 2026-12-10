@@ -303,7 +303,7 @@ export function renderCrew() {
             <button class="row leadrow" data-action="open-recruit" data-id="${esc(r.id)}">
               ${face(r)}
               <span class="row__main"><strong>${esc(r.name)}</strong> "${esc(r.handle)}"<br><span class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age}</span></span>
-              <span class="row__meta"><strong>${money(r.wage)}</strong>/wk<br>${daysLeft(r.expiresDay)}</span>
+              <span class="row__meta"><strong>${money(r.wage)}</strong>/wk<br><span class="leadrow__days">${daysLeft(r.expiresDay)}</span></span>
               <span class="leadrow__strip">${leadStrip(r)}</span>
             </button>
           </li>`).join('')}

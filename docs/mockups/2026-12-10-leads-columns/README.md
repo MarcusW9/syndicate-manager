@@ -1,4 +1,4 @@
-# Roster › Leads three across (2026-12-10, mockup, not decided)
+# Roster › Leads three across (2026-12-10, mockup; the owner picked A, built the same day)
 
 Owner: "make the mockups with three columns", after Leads' cards went two across (`.rx-leadgrid`, columns of at least 270px).
 The real game on a day-41 save (seed 11) with four recruits (three cloned from the first with new names, roles and wages) and this
