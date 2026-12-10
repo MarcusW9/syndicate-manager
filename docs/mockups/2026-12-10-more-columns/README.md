@@ -1,4 +1,4 @@
-# More columns after Leads (2026-12-10, mockup, not decided)
+# More columns after Leads (2026-12-10, mockup; the owner picked Wall B and card B, built the same day)
 
 Owner: "Can you suggest the changes and mockup", after Leads went three across (pick A of `../2026-12-10-leads-columns/`). The real
 game on a day-41 save (seed 11) with four recruits and a filled Wall (three fallen, two legends, cloned from the crew with new names;

@@ -242,6 +242,17 @@ function rosterCard(op, n) {
 }
 
 /**
+ * A name on the Wall as a plaque (2026-12-10, owner's pick B of docs/mockups/2026-12-10-more-columns/): the face (greyed for the
+ * fallen), the handle in display caps, name and role, the cause or the epitaph (and a highlight), the day on the foot; a Legend tag.
+ */
+function plaque(m, line, high, when) {
+  return `<li class="plaque${m.legend ? ' is-legend' : ''}">${face(m, 'md')}
+    <span class="plaque__handle">${esc(m.handle)}</span><span class="plaque__name">${esc(m.name)} · ${esc(m.role)}</span>
+    ${m.legend ? '<span class="plaque__tag">Legend</span>' : ''}
+    <p class="plaque__line">${esc(line)}</p>${high ? `<p class="plaque__high">${esc(high)}</p>` : ''}<p class="plaque__when">${esc(when)}</p></li>`;
+}
+
+/**
  * Crew: who we have and who we could get. Sub-tabs Crew · Leads · Wall (Halls and the Armoury moved to Tong in step 2).
  * In the instrument look since 2026-12-09 (owner's pick B, the squad list, in docs/mockups/2026-12-02-roster/): one panel with a
  * row per runner, Football Manager style, and a side column with the picked runner's card, the roster's numbers, Needs you and
@@ -316,12 +327,12 @@ export function renderCrew() {
         <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Wall // </span>the fallen and the legends</h2></div>
         <div class="rx-body">
       <h2>The wall</h2>
-      ${state.memorial.length ? `<ul class="list list--plain">
-        ${state.memorial.map((m) => `<li class="fallen">${face(m, 'sm')}<span><strong>${esc(m.name)}</strong> "${esc(m.handle)}" <span class="muted">· ${esc(m.role)} · ${esc(m.cause)}, day ${m.day}${m.legend ? ' · a Legend' : ''}</span></span></li>`).join('')}
+      ${state.memorial.length ? `<ul class="list wallgrid" aria-label="The fallen">
+        ${state.memorial.map((m) => plaque(m, m.cause, '', `Day ${m.day}`)).join('')}
       </ul>` : '<p class="muted small">Nobody has died. Anyone the crew loses gets their name here.</p>'}
       <h2>Hall of Legends</h2>
-      ${(state.hall ?? []).length ? `<ul class="list list--plain">
-        ${state.hall.map((m) => `<li class="fallen">${face(m, 'sm')}<span><strong>${esc(m.name)}</strong> "${esc(m.handle)}" <span class="muted">· ${esc(m.role)} · retired day ${m.day}${m.legend ? ' · a Legend' : ''}</span><br><span class="muted small">${esc(m.epitaph)}${m.record ? ` ${m.record.jobs} jobs, ${m.record.activeWeeks} active weeks.` : ''}</span>${(m.highlights ?? []).length ? `<br><span class="muted small">${esc(m.highlights[0])}</span>` : ''}</span></li>`).join('')}
+      ${(state.hall ?? []).length ? `<ul class="list wallgrid wallgrid--hall" aria-label="Hall of Legends">
+        ${state.hall.map((m) => plaque(m, `${m.epitaph}${m.record ? ` ${m.record.jobs} jobs, ${m.record.activeWeeks} active weeks.` : ''}`, (m.highlights ?? [])[0] ?? '', `Retired day ${m.day}`)).join('')}
       </ul>` : '<p class="muted small">Nobody has retired yet.</p>'}
       ${renderGoneElsewhere(state)}
         </div>

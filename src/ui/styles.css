@@ -5362,6 +5362,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
   .leadrow > .face { width: 44px; height: 44px; align-self: start; }
   .leadrow .row__main { line-height: 1.25; }
   .leadrow .row__main strong { display: block; font-size: 1.02rem; }
+  .leadrow .row__main .muted { display: block; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* role and age on one line (pick B, docs/mockups/2026-12-10-more-columns/) */
   .leadrow > .row__meta { display: flex; align-items: baseline; gap: 3px; text-align: left; padding-top: 6px; border-top: 1px solid var(--dsp-hair); color: var(--muted); font-size: 0.86rem; }
   .leadrow > .row__meta br { display: none; }
   .leadrow > .row__meta strong { color: #e2b257; font-size: 1rem; }
@@ -5372,6 +5373,21 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
   .tongcard .tongcard__what { flex: 1 1 0; min-width: 0; }
   .tongcard .tongcard__go { flex: 1 0 100%; text-align: right; padding-top: 6px; border-top: 1px solid var(--dsp-hair); }
 }
+/* The Wall as plaques (2026-12-10, owner's pick B of docs/mockups/2026-12-10-more-columns/), in Leads' grid: the face centred
+   (greyed for the fallen by .face.is-fallen), the handle in caps, the cause in italics, the day on a hairline foot; the Hall of
+   Legends with an amber corner, edge and day; a Legend tag top right. */
+.wallgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+.plaque { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 12px 12px; text-align: center; background: linear-gradient(#1b1a1f, #141317); border: 1px solid var(--dsp-hair); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+.plaque::before { content: ''; position: absolute; left: -1px; top: -1px; width: 18px; height: 2px; background: #6d7787; }
+.wallgrid--hall .plaque { box-shadow: inset 0 0 0 1px rgba(226, 162, 63, 0.25); }
+.wallgrid--hall .plaque::before { background: var(--dsp-amber); }
+.plaque__handle { font: 700 1.1rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #d9e6e4; }
+.plaque__name { margin-top: -4px; font-size: 0.82rem; color: var(--muted); }
+.plaque__tag { position: absolute; top: 12px; right: 12px; padding: 0 6px; border: 1px solid var(--dsp-amber); color: var(--dsp-amber); font: 600 0.6rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
+.plaque__line { margin: 0; font-size: 0.86rem; font-style: italic; line-height: 1.35; color: #c9c3c8; }
+.plaque__high { margin: 0; font-size: 0.8rem; line-height: 1.35; color: var(--muted); }
+.plaque__when { align-self: stretch; margin: auto 0 0; padding-top: 6px; border-top: 1px solid var(--dsp-hair); font: 600 0.66rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-faint); }
+.wallgrid--hall .plaque__when { color: var(--dsp-amber); }
 /* the side column */
 .rx-card .rx-card__top { display: flex; align-items: center; gap: 14px; padding: 14px 16px 4px; }
 .rx-card__who { flex: 1; min-width: 0; display: grid; }
