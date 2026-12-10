@@ -297,7 +297,7 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
   .nav { order: 0; grid-column: 1; grid-template-columns: 1fr; align-content: start; border-top: 0; border-right: 1px solid var(--line); position: static; padding-top: 8px; }
   .nav__btn { text-align: left; padding: 0 20px; }
   .nav__btn.is-active { box-shadow: inset 3px 0 0 var(--accent); }
-  .main { grid-column: 2; padding: 24px; }
+  .main { grid-column: 2; padding: 14px 24px 24px; } /* 14px under the top bar, not 24 (owner, 2026-12-10: "less of a gap") */
   .main--wide { max-width: 1200px; }
   .daycue { bottom: 24px; }
   .dock { display: none; }
@@ -3866,7 +3866,6 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-head__caption { margin: 0 0 0 auto; max-width: 320px; color: var(--muted); font-size: 0.85rem; text-align: right; }
 @media (max-width: 899px) { .dsp-head__caption { margin: 0; max-width: none; flex-basis: 100%; text-align: left; } }
 
-.dsp-week { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .dsp-days { flex: 1 1 460px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
 .dsp-day { position: relative; padding: 7px 0 6px; text-align: center; }
 .dsp-day.is-today::before { content: ''; position: absolute; left: 18%; right: 18%; top: 0; height: 3px; background: var(--dsp-teal); }
@@ -3883,6 +3882,33 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-day__bills { display: block; width: 100%; min-height: 44px; margin: -10px 0 -12px; padding: 10px 2px 12px; background: none; border: 0; font: inherit; font-size: 0.74rem; cursor: pointer; }
 .dsp-day__bills { text-decoration: underline dotted; text-underline-offset: 3px; }
 .topbar__dspweek .dsp-day__bills { margin: -8px 0; padding: 8px 2px; }
+/* The week in the top bar on every tab (owner, 2026-12-10, mockup A of docs/mockups/2026-12-10-topbar/): one bar, the same shape
+   everywhere. Below 1100px it is a thin second row of the bar, short words only (the amount, the name); from 1100px it sits on
+   the bar's one line, full words, and the bar's padding shrinks so the page starts higher. Today's own week row went with it. */
+.topbar:has(> .topbar__dspweek) { flex-wrap: wrap; row-gap: 2px; padding-top: 6px; padding-bottom: 6px; }
+.topbar__dspweek { order: 9; flex: 1 0 100%; min-width: 0; margin: 0 0 -6px; }
+.topbar__dspweek .dsp-days { border: 0; border-top: 1px solid var(--dsp-hair, var(--line)); }
+.topbar__dspweek .dsp-day { padding: 6px 0 2px; }
+.topbar__dspweek .dsp-day__long { display: none; }
+.topbar__dspweek .dsp-day__w { min-height: 1.15em; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar__dspweek .dsp-day__bills { overflow: visible; }
+@media (min-width: 1100px) {
+  .topbar:has(> .topbar__dspweek) { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
+  .topbar__dspweek { order: 0; flex: 1 1 560px; max-width: 760px; margin: 0; }
+  .topbar__dspweek .dsp-days { border-top: 0; }
+  .topbar__dspweek .dsp-day { padding: 5px 0 1px; }
+  .topbar__dspweek .dsp-day__long { display: inline; }
+  .topbar__dspweek .dsp-day__w { font-size: 0.74rem; }
+}
+/* A phone on its side (2026-12-10): height is what's short, so the week sits on the bar's one line too, short words only. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
+  .topbar:has(> .topbar__dspweek) { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
+  .topbar__dspweek { order: 0; flex: 1 1 auto; margin: 0; }
+  .topbar__dspweek .dsp-days { border-top: 0; }
+  .topbar__dspweek .dsp-day { padding: 5px 0 1px; }
+  .topbar__dspweek .dsp-day__n { display: none; }
+  .topbar:has(> .topbar__dspweek) .stat--cash .stat__label { display: none; }
+}
 .dsp-billpop { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; min-width: 200px; padding: 10px 12px; text-align: left; background: #14171c; border: 1px solid var(--dsp-amber); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 0.86rem; color: var(--text); }
 .dsp-billpop p { margin: 0; display: flex; justify-content: space-between; gap: 16px; }
 .dsp-billpop__h { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dsp-amber); margin-bottom: 4px !important; }
@@ -3901,7 +3927,7 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 /* Narrow screens (the complement of the wide query): an open message replaces Needs you, as the desk's reader did, so the tap
    shows what was tapped without a scroll; Back or ✕ brings the list back. */
 @media (max-width: 639px), (max-width: 899px) and (min-height: 520.1px) {
-  .dispatch.has-open .dispatch__main, .dispatch.has-open .dsp-week { display: none; }
+  .dispatch.has-open .dispatch__main { display: none; }
 }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
   .dispatch__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
@@ -3916,7 +3942,6 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
    with the days might be able to fit into the header ... removing the redundant info"). From 1100px: the week's days sit in the
    top bar (in place of its week pips), the page drops the day, cash and bills the top bar already shows (bills stay if short) and
    keeps one line (what's next, who's free, what Review opens); The Word's picture is shorter; On the board is a slide in the feed. */
-.topbar__dspweek { display: none; }
 /* Every width (owner, 2026-11-28, on a phone-width capture: "a lot is already in the header"): the page's header drops the day, the
    cash and the bills (the top bar shows them; the bills stay when short) and the caption (the main button's own words say it); what
    is left is one line, Next and who's free, under the week row (in the top bar from 1100px, so there it is the page's first line). */
@@ -3926,16 +3951,10 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dispatch .dsp-head__next { order: -1; min-width: 0; flex: 0 1 auto; }
 .dispatch .dsp-head__next .dsp-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dispatch .dsp-status { flex: none; }
-.dispatch .dsp-week .dsp-next, .dispatch .dsp-head__caption { display: none; }
-.dispatch .dsp-week { order: 0; }
+.dispatch .dsp-head__caption { display: none; }
 .dispatch .dispatch__grid { order: 2; }
 @media (max-width: 639px) { .dispatch .dsp-head { flex-wrap: wrap; } .dispatch .dsp-head__next .dsp-next { white-space: normal; } .dispatch .dsp-status { flex: 0 1 auto; min-width: 0; } } /* the status line may wrap: short bills and who's free overran a 360 phone (2026-12-09) */
 @media (min-width: 1100px) {
-  html.dispatch .topbar__dspweek { display: block; flex: 1 1 560px; max-width: 760px; min-width: 0; }
-  html.dispatch .topbar__dspweek .dsp-days { border: 0; }
-  html.dispatch .topbar__dspweek .dsp-day { padding: 2px 0; }
-  html.dispatch .topbar__when:has(+ .topbar__dspweek) .week { display: none; }
-  .dispatch .dsp-week { display: none; }
   .dispatch .dsp-head { gap: 18px; }
   .dispatch .dsp-head__caption { display: block; max-width: 360px; margin-left: auto; } /* wide: room to say what Review opens */
   .dispatch .dfeed__art { height: 120px; overflow: hidden; display: flex; align-items: flex-end; } /* the street level, where our runner stands; shorter (2026-11-30) so Updates fit under it */
@@ -5234,16 +5253,18 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 /* The side column */
 .tx-side .infobtn { margin-left: 4px; }
 .tx-side .infotext { margin: 10px 16px 0; }
-.tx-ladder { list-style: none; margin: 0; padding: 12px 16px 6px; display: grid; gap: 3px; }
-.tx-ladder li { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 0 10px; background: #0f0e12; font: 600 0.66rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+.tx-rungs { padding: 14px 16px 4px; }
+.tx-rungs__g { display: flex; gap: 3px; } .tx-rungs__g i { flex: 1; height: 8px; background: #2c2a30; }
+.tx-rungs__g i.on { background: #5d6468; } .tx-rungs__g i.is-ours { background: var(--dsp-teal); box-shadow: 0 0 6px rgba(111, 184, 176, 0.5); }
+.tx-rungs__ends { display: flex; justify-content: space-between; margin: 6px 0 0; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   letter-spacing: 0.14em; text-transform: uppercase; color: #6a6470; }
-.tx-ladder li.is-ours { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.08); box-shadow: inset 3px 0 0 var(--dsp-teal); }
-.tx-ladder li.is-done { color: #9aa3a8; }
-.tx-ladder li small { margin-left: auto; color: #6a6470; letter-spacing: 0.08em; }
 .tx-next { margin: 4px 16px 14px; font-size: 0.84rem; color: var(--muted); }
 .tx-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px 16px 14px; }
 .tx-nums span { display: grid; gap: 3px; min-width: 0; } .tx-nums .tx-lbl { display: block; }
 .tx-nums b { font: 700 1.2rem var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tx-week .dsp-frame__card { padding: 12px 14px 4px; }
+.tx-week__h { margin: 0; font-size: 1.1rem; }
+.tx-week .tx-nums { padding: 10px 0 10px; }
 .tx-bedbar { padding: 0 16px 16px; }
 .tx-bedbar__g { display: flex; gap: 2px; } .tx-bedbar__g i { flex: 1; height: 10px; background: #2c2a30; } .tx-bedbar__g i.on { background: var(--dsp-teal); }
 .tx-bedbar p { margin: 6px 0 0; font-size: 0.78rem; color: var(--dsp-faint); }

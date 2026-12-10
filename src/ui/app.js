@@ -185,7 +185,7 @@ export function render() {
   root.innerHTML = `
     <header class="topbar ${cue ? 'is-new-day' : ''}">
       ${renderWhen()}
-      ${V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding ? topbarWeek() : ''}
+      ${topWeekOn() ? topbarWeek() : ''}
       <div class="topbar__stats">
         <span class="stat stat--cash"><span class="stat__label">Cash</span> ${money(state.cash)}${cashDelta()}</span>
         ${heatStat()}
@@ -255,22 +255,28 @@ function topbarDate(day) {
   return `${c.weekday} · Wk ${c.week}${day === seasonStartDay(day) ? ` · S${c.season}` : ''}`;
 }
 
+/** The week's days sit in the top bar on every tab (owner, 2026-12-10, mockup A of docs/mockups/2026-12-10-topbar/: "this header
+ *  is not there on the other tabs"), one bar the same shape everywhere; not on a job, at the founding, or on Today when it is the
+ *  desk or the classic inbox (those draw their own week). */
+function topWeekOn() {
+  return !state.activeMission && !state.founding && !(V.screen === 'inbox' && !dispatchOn());
+}
+
 function renderWhen() {
   const today = (state.day - 1) % 7; // 0 = Monday, 6 = Sunday (bills)
   const toBills = 6 - today;
   const due = money(billDue(state).total); // always in view: what Sunday will cost (core/week.js)
   const bills = toBills === 0 ? 'bills paid today' : `${due} due Sun`;
-  // On Today the dispatcher's week says the bills, with the amount, on Sunday (owner, 2026-11-30), red when short, and the line
-  // under the top bar says by how much; so the note goes there.
-  // The seven blocks go there too (owner, 2026-11-30): Today's own week row (or the top bar's, from 1100px) already shows the week.
-  const todayWeek = V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding && !V.openMessageId; // an open message hides the page's week on a phone
-  const onWeek = todayWeek && toBills > 0;
+  // With the week in the top bar (every tab since 2026-12-10) its Sunday cell says the bills with the amount, red when short,
+  // so the seven blocks and the note go; on Sunday itself the note stays ("bills paid today").
+  const topWeek = topWeekOn();
+  const note = !topWeek || toBills === 0;
   const cells = Array.from({ length: 7 }, (_, i) =>
     `<span class="week__day ${i < today ? 'is-done' : i === today ? 'is-today' : ''} ${i === 6 ? 'is-bills' : ''}"></span>`).join('');
   return `<div class="topbar__when">
       <div class="topbar__date">${esc(topbarDate(state.day))}</div>
-      ${todayWeek ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>`}
-      ${onWeek ? '' : `<div class="week__note">${bills}</div>`}
+      ${topWeek ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>`}
+      ${note ? `<div class="week__note">${bills}</div>` : ''}
     </div>`;
 }
 
