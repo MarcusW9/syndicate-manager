@@ -60,7 +60,7 @@ function renderHalls() {
   const lbl = (t) => `<small class="tx-lbl">${t}</small>`;
   return `
     <section class="jx-panel tx-halls" aria-label="Our halls">
-      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Halls // </span>${halls.length} of ${halls.length + sites.length} districts</h2><span class="jx-ph__r">${residentsTotal()}/${totalBeds()} beds</span></div>
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Halls // </span>${halls.length} of ${halls.length + sites.length} districts</h2></div>
       <div class="tx-th" aria-hidden="true"><span></span><span>Hall · built</span><span>Beds</span><span>Lv</span><span>Rent</span><span>Heat</span><span></span></div>
       <ul class="tx-tbl">${halls.map((h) => {
         const d = h.district;
@@ -290,12 +290,14 @@ export function renderTong() {
     </div>`;
 }
 
-/** Tong's side column: the rank (the division) as a ladder with our place on its table, the week's costs and beds, and Needs you. */
+/**
+ * Tong's side column: the rank (the division) as a ladder with our place on its table, the week's costs, and Needs you. Nothing here
+ * repeats the head or the halls (owner, 2026-12-10): beds are on the status line and each hall's row, cash in the top bar.
+ */
 function tongSide(rank, place) {
   const halls = state.halls ?? [];
   const ri = TONG_RANKS.findIndex((r) => r.id === rank.id);
   const next = TONG_RANKS[ri + 1];
-  const beds = totalBeds(); const living = residentsTotal();
   const rent = halls.reduce((n, h) => n + (h.owned ? 0 : h.rent), 0);
   const elders = backroomWages(state);
   const unseen = unseenGear(state).length;
@@ -306,21 +308,19 @@ function tongSide(rank, place) {
     ...raids.map((r) => [hallMark(r.district, { raid: true }), `A raid on ${hallLabel(r.district)}`, raidWhen(r), 'hall-page', r.district, 'Raid', 'is-red']),
     unseen ? [`<span class="tx-ic" aria-hidden="true">${unseen}</span>`, 'New in the stash', `${unseen} piece${unseen === 1 ? '' : 's'} nobody has looked at`, 'tong-tab', 'armoury', 'Armoury', ''] : null,
     ready.length && seats ? [face(ready[0], 'sm'), `${ready[0].handle} could take a seat`, `${seats} seat${seats === 1 ? '' : 's'} empty at the table`, 'tong-tab', 'office', 'Table', ''] : null,
-    ...halls.filter((h) => freeBeds(state, h.district) > 0).map((h) => [hallMark(h.district), `A bed free in ${cityName(h.district)}`, `${residents(state, h.district).length} of ${bedsOf(h)} filled`, 'hall-page', h.district, 'Hall', '']),
   ].filter(Boolean);
   return `<aside class="jx-side tx-side">
-      <section class="jx-panel" aria-label="The tong's rank">
-        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>${esc(tongNameOf(state))}</p>
+      <section class="jx-panel" aria-label="Rankings">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>Rankings</p>
           <span class="jx-ph__r">${esc(rank.name)} <button class="infobtn ${openInfo.has('tong') ? 'is-on' : ''}" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="What's a tong?">i</button></span></div>
         ${infoText('tong', TONG_EXPLAINER)}
         <ol class="tx-ladder">${TONG_RANKS.map((r, i) => `<li class="${i === ri ? 'is-ours' : i < ri ? 'is-done' : ''}"><span aria-hidden="true">${i <= ri ? '■' : '□'}</span> ${esc(r.name)}${i === ri ? '<small>we are here</small>' : ''}</li>`).reverse().join('')}</ol>
         <p class="tx-next">${place ? `<b>${ordinal(place.place)}</b> of ${place.of} in the ${esc(rank.name)}. ` : ''}${next ? `Finish high on the table to move up to the <b>${esc(next.name)}</b>.` : 'We are as high as a tong goes.'}</p>
-        ${place ? '<button class="jx-link" data-action="our-table">See the table ›</button>' : ''}
+        ${place ? '<button class="jx-link" data-action="our-table">See the full rankings ›</button>' : ''}
       </section>
       <section class="jx-panel" aria-label="What the tong costs a week">
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Week // </span>what the tong costs</p></div>
-        <div class="tx-nums"><span><small class="tx-lbl">Rent / wk</small><b class="tx-amber">${esc(money(rent))}</b></span><span><small class="tx-lbl">${esc(NAMES.backOffice.replace(/^The /, '').replace(/' Table$/, ''))} / wk</small><b class="tx-amber">${esc(money(elders))}</b></span><span><small class="tx-lbl">In hand</small><b>${esc(money(state.cash))}</b></span></div>
-        <div class="tx-bedbar"><span class="tx-bedbar__g" aria-hidden="true">${Array.from({ length: beds }, (_, i) => `<i class="${i < living ? 'on' : ''}"></i>`).join('')}</span><p>${living} of ${beds} beds filled across ${halls.length} hall${halls.length === 1 ? '' : 's'}</p></div>
+        <div class="tx-nums"><span><small class="tx-lbl">Rent / wk</small><b class="tx-amber">${esc(money(rent))}</b></span><span><small class="tx-lbl">${esc(NAMES.backOffice.replace(/^The /, '').replace(/' Table$/, ''))} / wk</small><b class="tx-amber">${esc(money(elders))}</b></span><span><small class="tx-lbl">Total / wk</small><b>${esc(money(rent + elders))}</b></span></div>
       </section>
       ${needs.length ? `<section class="tx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span></h2>
         <ul class="dsp-rows">${needs.map(([pic, t, sub, action, id, tag, cls]) => `<li><button class="dsp-row" data-action="${action}" data-id="${esc(id)}">${pic}<span class="dsp-row__text"><span class="dsp-row__title">${esc(t)}</span><span class="dsp-row__sub">${esc(sub)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
