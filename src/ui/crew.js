@@ -297,7 +297,7 @@ export function renderCrew() {
       <section class="jx-panel rx-plain" aria-label="Leads">
         <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Leads // </span>${recruits.length} to look at</h2></div>
         <div class="rx-body">
-      ${recruits.length ? `<ul class="list">
+      ${recruits.length ? `<ul class="list rx-leadgrid">
         ${recruits.map((r) => `
           <li>
             <button class="row leadrow" data-action="open-recruit" data-id="${esc(r.id)}">

@@ -5350,6 +5350,11 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 /* the Leads and Wall tabs: the old lists, inside a panel */
 .rx-plain .rx-body { padding: 4px 16px 14px; }
 .rx-plain .rx-body > h2:first-child { margin-top: 10px; }
+/* Leads' cards run in columns where the panel is wide enough (owner, 2026-12-10: "could be sitting in columns too"): recruits
+   and Names alike, one column on a phone; cards side by side keep the same height. */
+.rx-leadgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 10px; }
+.rx-leadgrid > li { display: flex; min-width: 0; padding: 0; }
+.rx-leadgrid > li > button { height: 100%; }
 /* the side column */
 .rx-card .rx-card__top { display: flex; align-items: center; gap: 14px; padding: 14px 16px 4px; }
 .rx-card__who { flex: 1; min-width: 0; display: grid; }
