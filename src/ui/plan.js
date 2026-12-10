@@ -27,6 +27,7 @@ import { spoilsFor } from '../core/loot.js';
 import { TIERS } from '../data/gear.js';
 import { planRead, planTries, leanPicks as leanPicksRaw, bestLine } from '../core/squad.js';
 import { renderBoard, renderPicker, renderCoverage, planLeaders } from './board.js';
+import { meetPop, meetBars, placeMeetPop } from './meetpop.js';
 import { kitsFor } from '../core/gear.js';
 import { renderGearSheet } from './gear.js';
 import { intelFor } from '../core/sidetasks.js';
@@ -34,7 +35,7 @@ import { mentoring } from '../core/development.js';
 import { freelancerAsCrew, MAX_FREELANCERS_PER_JOB, shareOf } from '../core/freelance.js';
 import { renderJobs, rivalRemark, definingHandle, namedHandle, fillNamed, knownPicks, knownRead, readNow, boardRead, boardOrder, jobStatus } from './jobs.js';
 import { canWork, ask, hurry, NOW, SOON } from './boardwork.js';
-import { renderCallIns } from './jobscreen.js';
+import { renderCallIns, ordersLine } from './jobscreen.js';
 import { gearUi, esc, statName, riskBadge, riskWord, districtName, daysLeft, hallLabel, face, statusChip } from './shared.js';
 import { state, backLabel, V, WIDE_QUERY } from './view.js';
 import { fixerPrice } from '../core/seats.js';
@@ -424,7 +425,7 @@ export function renderPlan() {
           ${jossLine ? `<p class="jossline"><b>${esc(NAMES.partner)}:</b> ${esc(jossLine)}</p>` : ''}
           ${warnHtml}
           <p class="muted small">Tap a card to pick who goes. <button class="infobtn" data-action="board-rules" aria-expanded="${V.boardRulesOpen}" aria-label="How the squad works">${V.boardRulesOpen ? '×' : 'i'}</button></p>
-          ${V.boardRulesOpen ? `<p class="muted small">Each person short of ${t.crewSize}: −1 on every roll. A second person within 3 of whoever rolls backs them up: +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
+          ${V.boardRulesOpen ? `<p class="muted small">The job wants ${t.crewSize}. Every roll gets −1 for each person short of that. If someone else on the team is nearly as good at the stat being rolled (within 3 points of whoever rolls), they back them up and the roll gets +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
           ${renderMentoring(picked)}
         </section>
         <section class="jx-panel psec psec--meet scrollbox" aria-label="What they'll likely meet">${renderMeet(cov, owOp, was, picked.length ? crisesRow(read) : null)}</section>
@@ -452,11 +453,11 @@ export function renderPlan() {
   const std = crewAgainstStandard(picked, v.threat);
   const sp = spoilsFor(state, v.threat, { heist: !!v.heist });
   const notesHtml = [
-    v.threatDelta ? (() => { // two numbers (2026-11-19): what they meet moves with the threat (core/incidents.js), the job's own calls by the delta
-      const met = Math.abs(Math.round(rollTarget({ ...t, threat: v.threat })) - Math.round(rollTarget(t)));
-      const calls = Math.abs(v.threatDelta);
-      const pts = (n) => (n === 1 ? 'one point' : `${n} points`);
-      return `<p class="muted small">${v.threatDelta > 0 ? 'Hotter' : 'Quieter'} than usual: what they'll meet is ${pts(met)} ${v.threatDelta > 0 ? 'harder' : 'easier'}, the job's own calls ${pts(calls)}.</p>`;
+    v.threatDelta ? (() => { // the effect in words (2026-12-09, supersedes the two numbers of 2026-11-19): trouble on the way moves
+      // with the threat (core/incidents.js), the job's own choices by the delta (core/mission.js rollDifficulty)
+      const hot = v.threatDelta > 0;
+      const bit = Math.abs(v.threatDelta) > 1 ? '' : 'a little ';
+      return `<p class="muted small">${hot ? 'Hotter' : 'Quieter'} than usual. Trouble the crew runs into on the way will be ${hot ? 'tougher' : 'easier'}, and the choices you make during the job will be ${bit}${hot ? 'harder' : 'easier'} to pull off.</p>`;
     })() : '',
     v.hinted ? '<p class="intel">Intel unreliable: something about this job may not be what you were told.</p>' : '',
     rivalRemark(v),
@@ -520,17 +521,18 @@ export function renderPlan() {
             <div class="pplan__read">${riskNow}<p>${esc(picked.length ? notes[0] : V.plan.reading === 'job' ? 'Who goes, and the risk, in a moment' : `Pick up to ${most}; ${t.crewSize} recommended`)}</p></div>
             ${warnHtml}
             <small class="plbl">Orders</small>
-            <p class="pplan__orders">${esc(`Call me in: ${CALL_IN[callNow].name.toLowerCase()}`)}${callNow === 'every' ? '' : ` · ${esc(ORDERS[ordersNow].name.toLowerCase())} on their own`}</p>
+            <p class="pplan__orders">${esc(ordersLine(callNow, ordersNow))}</p>
             ${lossHtml}
           </div>
           <div class="pplan__col pplan__col--meet">
             <small class="plbl">What they'll meet <i>${V.plan.reading === 'job' ? '' : cov.rows.length + (crises ? 1 : 0)}${V.plan.reading !== 'job' && cov.rows.length && meetAllLow ? ' · all low' : ''}</i></small>
-            ${V.plan.reading === 'job' ? '<p class="muted small preading">Once the approach is picked</p>' : `<ul class="pmeet">${crises ? `<li><span>${esc(crises.name)}</span><em class="jx-risk--${esc(crises.level)}">${esc(riskWord(crises.level))}</em></li>` : ''}${cov.rows.map((r) => `<li><span>${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</span><em class="jx-risk--${esc(r.effective)}">${esc(r.effective === 'safe' ? 'safe' : riskWord(r.effective))}</em></li>`).join('')}</ul>`}
+            ${V.plan.reading === 'job' ? '<p class="muted small preading">Once the approach is picked</p>' : `<ul class="pmeet">${crises ? meetRow('crises', esc(crises.name), crises.level) : ''}${cov.rows.map((r, i) => meetRow(String(i), `${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}`, r.effective)).join('')}</ul>`}
           </div>
         </div>
         <div class="pplan__go">${sendGo}<button class="pplan__setup" data-action="plan-step" data-id="setup" ${V.plan.reading === 'job' ? 'disabled' : ''}>Set it up yourself ›</button></div>
       </section>
     </div>
+    ${V.plan.meetPop != null && V.plan.reading !== 'job' ? meetPop(V.plan.meetPop, cov, crises) : ''}
     ${overlays}`;
 }
 
@@ -571,7 +573,7 @@ function routePlan(job, v) {
   const stops = prepPlan(job);
   if (!stops.length) return '';
   const days = Math.max(1, v.days + (APPROACHES[V.plan.approach]?.days ?? 0));
-  return `<div class="routeplan"><p class="routeplan__h small"><strong>The route</strong> · ${days} days: a stop a day, then the job. Each stop can make the job easier, or put them on alert.</p>
+  return `<div class="routeplan"><p class="routeplan__h small"><strong>The route</strong> takes ${days} days: one stop a day, then the job. Each stop can make the job easier, or tip off the people you're after.</p>
     <ol class="routeplan__list">${stops.map((p, i) => `<li><span class="routeplan__day">Day ${i + 1}</span><span>${esc(p.place.charAt(0).toUpperCase() + p.place.slice(1))}</span></li>`).join('')}<li class="is-job"><span class="routeplan__day">Day ${days}</span><span>The job itself</span></li></ol></div>`;
 }
 
@@ -683,6 +685,9 @@ function heistPlanLine(job) {
 /** The plan's coverage read under a heading that folds it away (owner, 2026-10-29: useful but
  *  not essential, and long on a phone). Folded by default on phones, open on wider screens; the
  *  choice holds for the session. Folded, the heading still flags any gap nobody can cover. */
+/** A row of Joss's plan's What they'll meet: the whole row a button (44px) that opens its box (ui/meetpop.js), the risk as lit bars. */
+const meetRow = (key, nameHtml, level) => `<li><button class="pmeet__row ${V.plan.meetPop === key ? 'is-on' : ''}" data-action="meet-pop" data-id="${key}" aria-haspopup="dialog" aria-expanded="${V.plan.meetPop === key}"><span>${nameHtml}</span>${meetBars(level)}</button></li>`;
+
 /**
  * The job's own crises as a row of What they'll meet (2026-12-05): its scripted decisions, rolled on its key stats (core/risk.js
  * assessJob). They can set the plan's level when every encounter is low, so they get a row beside them. null with nobody picked.
@@ -691,7 +696,7 @@ export function crisesRow(read) {
   const w = read?.weakest;
   if (!w) return null;
   const stat = statLabel(w.stat).toLowerCase();
-  return { name: 'Crises along the way', level: read.level, who: `The hardest are on ${stat}. ${w.op.handle} rolls it (${w.value}) and needs ${w.need} or more on the die.`,
+  return { name: 'Crises along the way', level: read.level, who: `The hardest of them test ${stat}. ${w.op.handle}'s ${stat} is ${w.value}, so they need ${w.need} or more on the die.`,
     why: `The job's own crises are rolled on its key stats, by whoever is best at each. The hardest for this crew is ${stat}: ${w.op.handle}'s ${w.value} needs ${w.need} or more on a d20 for a typical one, about ${Math.round(w.chance * 100)}%.` };
 }
 
@@ -723,6 +728,7 @@ const MEET_COLUMN_QUERY = '(min-width: 1100px)';
  * itself. Only when that leaves most of the window; on a short screen the page scrolls. A no-op elsewhere.
  */
 export function fitPlan(rootEl) {
+  placeMeetPop(rootEl); // Joss's plan: an open row's box beside its row (ui/meetpop.js)
   const box = rootEl?.querySelector?.('.pjob--setup .psetup');
   if (!box || typeof window === 'undefined') return;
   const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);

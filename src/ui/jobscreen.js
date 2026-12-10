@@ -10,6 +10,7 @@ import { clientById } from '../core/clients.js';
 import { APPROACHES } from '../core/crew.js';
 import { money } from '../core/money.js';
 import { CALL_IN, describeCritical, describePending, currentStep, describeCrisis, fillBrief, dyingLine } from '../core/mission.js';
+import { rollDetailText } from './duel.js';
 import { renderFightOrders } from './fightorders.js';
 import { renderFightCallIn, renderFightRound } from './fightscreen.js';
 import { ORDERS, decide, handsOffAllowed, needsPlayer, watchByDay } from '../core/autorun.js';
@@ -21,6 +22,11 @@ import { esc, riskBadge, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
 
 /** When the crew calls you in, and how they decide when they don't (core/autorun.js ORDERS). */
+/** The call-ins and orders as a sentence (2026-12-10: was "call me in: when it's risky · steady on their own"). */
+export const ordersLine = (callIn, orders) => callIn === 'every' ? 'They call you in for every crisis.'
+  : callIn === 'never' ? `They never call you in. ${ORDERS[orders].name} orders decide everything.`
+  : `They call you in ${CALL_IN[callIn].name.toLowerCase()}. The rest of the time they follow ${ORDERS[orders].name} orders.`;
+
 export function renderCallIns(t, days = t.days) {
   const orders = ORDERS[V.plan.orders] ? V.plan.orders : 'steady';
   const callIn = CALL_IN[V.plan.callIn] ? V.plan.callIn : 'risky';
@@ -30,10 +36,10 @@ export function renderCallIns(t, days = t.days) {
   const canSend = handsOffAllowed(t);
   const mode = canSend && V.plan.mode !== 'live' ? 'away' : 'live';
   const byDay = watchByDay(state, state.jobs.find((j) => j.id === V.plan.jobId));
-  const modes = { away: ['Send them', `They go and do it over ${days === 1 ? 'the day' : `${days} days`}. Today shows what they did; they call when it's beyond their orders.`],
+  const modes = { away: ['Send them', `They do the job over ${days === 1 ? 'the day' : `${days} days`}, and Today shows you what happened. They call you only when something is beyond their orders.`],
     live: byDay ? ['Watch each stop', `They go over ${days} days. They call you to each stop and to the job itself on its day, and you watch it on the map.`] : ['Watch live', 'You watch the whole job now, on the map.'] };
   // Folded to one line until tapped (2026-11-05): most players set these once and leave them.
-  const summary = [canSend ? modes[mode][0] : 'Watch live (this one can\'t be sent off)', `call me in: ${CALL_IN[callIn].name.toLowerCase()}`, callIn === 'every' ? '' : `${ORDERS[orders].name.toLowerCase()} on their own`].filter(Boolean).join(' · ');
+  const summary = [canSend ? modes[mode][0] : 'Watch live (this one can\'t be sent off)', callIn === 'every' ? 'Call me in for every crisis' : `Call me in ${callIn === 'never' ? 'never' : CALL_IN[callIn].name.toLowerCase()}`, callIn === 'every' ? '' : `${ORDERS[orders].name} orders`].filter(Boolean).join(' · ');
   const head = `<h2 class="foldh2"><button class="foldh2__btn" data-action="toggle-orders" aria-expanded="${V.ordersOpen}" aria-controls="plan-orders">
         <span>Orders</span><span class="foldh2__line" aria-hidden="true"></span><span class="foldh2__arrow" aria-hidden="true">▾</span></button></h2>`;
   if (!V.ordersOpen) {
@@ -110,6 +116,9 @@ function levelUpCards(r) {
   return grads || cards ? `<div class="levelcards">${grads}${cards}</div>` : '';
 }
 
+/** The client's trust after a job, worded as the report words it (core/mission.js). */
+const trustLine = (r) => `${r.client} ${r.trustChange > 0 ? 'thinks more of you' : 'thinks less of you'} (trust ${r.trustChange > 0 ? '+' : ''}${r.trustChange}).`;
+
 export function renderMission() {
   const am = state.activeMission;
   const t = templateById(am.templateId);
@@ -122,13 +131,13 @@ export function renderMission() {
     result = `
       <div class="resultcard resultcard--${esc(r.outcome)}">
         <h2>${esc(title)}</h2>
-        ${am.raid || am.post || am.expedition ? '' : `<p>Paid ${money(r.pay)} · Heat +${r.heatGain}</p>`}
+        ${am.raid || am.post || am.expedition ? '' : `<p>Paid ${money(r.pay)} · ${r.heatGain ? `Heat +${r.heatGain}` : 'No heat'}</p>`}
         ${(am.post || am.expedition) && r.post ? `<p>${esc(r.post)}</p>` : ''}
         ${r.injuries.length ? `<p>Injured: ${esc(r.injuries.join(', '))}</p>` : '<p>Nobody hurt.</p>'}
         ${r.deaths.length ? `<p><strong>Lost: ${esc(r.deaths.join(', '))}.</strong> Their names go on the wall.</p>` : ''}
         ${levelUpCards(r)}
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
-        ${r.client && r.trustChange ? `<p>${esc(r.client)}: trust ${r.trustChange > 0 ? '+' : ''}${r.trustChange}</p>` : ''}
+        ${r.client && r.trustChange ? `<p>${esc(trustLine(r))}</p>` : ''}
         <button class="btn btn--primary btn--block" data-action="close-mission">Back to the safehouse</button>
       </div>`;
   }
@@ -188,9 +197,9 @@ function renderFinale(s) {
       <div class="finale__card">
         <p class="finale__kicker">${esc(templateById(am.templateId)?.name ?? 'The job')}</p>
         ${heading}
-        ${raid ? '' : `<p class="finale__pay"><span data-count="${r.pay}" data-fmt="${esc(NAMES.currency)}">${esc(money(r.pay))}</span><span class="finale__heat">Heat +${r.heatGain}</span></p>`}
+        ${raid ? '' : `<p class="finale__pay"><span data-count="${r.pay}" data-fmt="${esc(NAMES.currency)}">${esc(money(r.pay))}</span><span class="finale__heat">${r.heatGain ? `Heat +${r.heatGain}` : 'No heat'}</span></p>`}
         <ul class="finale__team">${team}</ul>
-        ${r.client && r.trustChange ? `<p class="finale__line">${esc(r.client)}: trust ${r.trustChange > 0 ? '+' : ''}${r.trustChange}</p>` : ''}
+        ${r.client && r.trustChange ? `<p class="finale__line">${esc(trustLine(r))}</p>` : ''}
         ${(am.post || am.expedition) && r.post ? `<p class="finale__line">${esc(r.post)}</p>` : ''}
         <div class="finale__btns">
           <button class="btn btn--ghost" data-action="finale-close">See the report</button>
@@ -327,6 +336,6 @@ export const watchUi = {
   dice: (r) => `
         <details class="flog__roll">
           <summary>Dice</summary>
-          <p class="small">Die ${r.die} + ${r.stat ? `${esc(r.stat)} ` : ''}${r.value} = ${r.die + r.value} · needed ${r.need}${r.notes?.length ? `<br><span class="muted">${esc(r.stat)} ${r.value}: ${esc(r.notes.join(', '))}</span>` : ''}</p>
+          <p class="small">${esc(rollDetailText(r))}${r.notes?.length ? `<br><span class="muted">${esc(r.stat)} ${r.value}: ${esc(r.notes.join(', '))}</span>` : ''}</p>
         </details>`,
 };

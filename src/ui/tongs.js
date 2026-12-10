@@ -180,7 +180,7 @@ function tongCard(state, t) {
       <span class="house__what"><span class="tongcard__name">${esc(t.name)}</span>
         <span class="small muted house__where">${esc(place(t.home))}${t.head ? ` · run by ${esc(t.head)}` : ''}</span></span>
       <span class="tongcard__go">Open ›</span></button>
-    <div class="chips house__tags"><span class="chip chip--style">${esc(STYLE_TEXT[t.style].label)}</span>${HABITS[t.habit] ? `<span class="chip chip--habit">${esc(HABITS[t.habit].label)}</span>` : ''}<span class="chip chip--state chip--${esc(t.state ?? 'unknown')}" aria-label="${t.state ? `Doing: ${esc(HOUSE_STATE[t.state])}` : 'Not watched yet'}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span></div>
+    <div class="chips house__tags"><span class="chip chip--style">${esc(STYLE_TEXT[t.style].label)}</span>${HABITS[t.habit] ? `<span class="chip chip--habit">${esc(HABITS[t.habit].label)}</span>` : ''}<span class="chip chip--state chip--${esc(t.state ?? 'unknown')}" aria-label="${t.state ? `Money: ${esc(HOUSE_STATE[t.state])}` : 'Not watched yet'}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span></div>
     ${faces.length ? `<div class="faces">${faces.map((n) => `<button class="facebtn" data-action="tong-name" data-id="${esc(n.id)}" aria-label="${esc(n.name)}">${faceOfCard(state, n.id, 36)}</button>`).join('')}</div>` : ''}
     ${t.said ? `<p class="small house__said">${esc(wordText(t.said))}</p>` : ''}
     ${t.story ? `<div class="story">${pips(t.story.beat)}<span class="story__word">${esc(storyWord(t.story))}</span></div>` : ''}
@@ -232,7 +232,7 @@ function tongPage(state, view, id, back) {
       <div class="cx-reads">
         ${readout('Style', esc(STYLE_TEXT[t.style].label))}
         ${readout('Habit', esc(HABITS[t.habit]?.label ?? '—'))}
-        ${readout('Doing', `<span class="cx-state cx-state--${esc(t.state ?? 'unknown')}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span>`)}
+        ${readout('Money', `<span class="cx-state cx-state--${esc(t.state ?? 'unknown')}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span>`)}
         ${readout('Table', `${t.table.length}${t.others ? '+' : ''}`)}
         ${pl ? readout(PYRAMID_TEXT.page.formLabel ?? 'Place', `${esc(ordinal(pl.place))} / ${pl.of}`) : ''}
         ${pl ? readout(PYRAMID_TEXT.stats.standing, String(pl.standing)) : ''}
@@ -316,7 +316,7 @@ const unknownSlot = (label) => `<div class="slot--unknown"><span class="small mu
 function knowParts(r, tile = statTile) {
   const known = r.stats ? STAT_ORDER.length : 0;
   const stats = `<h2>Stats</h2><dl class="stats">${STAT_ORDER.map((k) => tile(k, r.stats ? r.stats[k] : null)).join('')}</dl>
-    <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'Stats: a scouting trip shows them.'}</p>`;
+    <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'No stats seen yet. A scouting trip would show them.'}</p>`;
   const traits = `<h2>Traits</h2>${r.traits ? (r.traits.length ? `<ul class="tchips">${r.traits.map((t) => `<li><span class="tchip tchip--born">${traitGlyph(TRAITS[t]?.icon)}<span>${esc(TRAITS[t]?.name ?? t)}</span></span></li>`).join('')}</ul>` : '<p class="muted small">None.</p>') : `<ul class="tchips"><li><span class="tchip tchip--unknown">?</span></li><li><span class="tchip tchip--unknown">?</span></li></ul><p class="small muted">A second look shows their traits.</p>`}`;
   const potential = `<h2>Development</h2><p class="small">${r.potential ? esc(POTENTIAL_TEXT[r.potential]) : '?'}</p>`;
   const note = r.note ? `<p class="small">${esc(HABIT_NOTE[r.note])}</p>` : '';
@@ -379,7 +379,7 @@ export function renderLeadName(state, slugId, back = 'Leads') {
   const r = readFor(state, card);
   const a = approachFor(state, card.id);
   const out = (state.sideOut ?? []).some((x) => x.scout === card.id);
-  const premium = a.premium > 0 ? 'A bit more than their worth, to be convinced.' : "They'd come for the going rate.";
+  const premium = a.premium > 0 ? 'They would want a bit more than they are worth to be convinced.' : "They'd come for the going rate.";
   const helps = persuasionHelps(persuasion(state, card)).map((k) => PERSUADE_TEXT.parts[k]).filter(Boolean); // what drew them, in words (2026-12-09)
   const top = helps.slice(0, 3); // the three biggest
   const drew = top.length ? `${PERSUADE_TEXT.lead} ${top.length > 1 ? `${top.slice(0, -1).join(', ')} and ${top.at(-1)}` : top[0]}.` : PERSUADE_TEXT.none;

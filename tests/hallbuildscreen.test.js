@@ -59,8 +59,8 @@ test('a placed piece picked: Turn and Remove with half back; the halls list says
   assert.match(html, /Remove · ¥1,500 back/);
   const floor = floorOf(s.halls.find((h) => h.district === 'nightMarket'));
   assert.match(html, new RegExp(`Floor <b>1/${floor}</b>`));
-  assert.equal(hallBuildLine(s.halls.find((h) => h.district === 'nightMarket')), `Built: 1 inner wall · floor 1/${floor}`);
-  assert.equal(hallBuildLine({ level: 1, build: [] }), 'Nothing built yet · floor 0/6');
+  assert.equal(hallBuildLine(s.halls.find((h) => h.district === 'nightMarket')), `Built: 1 inner wall · 1 of ${floor} floor space used`);
+  assert.equal(hallBuildLine({ level: 1, build: [] }), 'Nothing built yet · 0 of 6 floor space used');
 });
 
 test('hall plans have one look per meaning (2026-11-12): no hatching, the next part dashed with its price, later parts a bare outline', async () => {

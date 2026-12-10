@@ -91,7 +91,7 @@ export const GEAR = {
     // `aim` (Marksmanship), `closeRange` off the roll at close range (a closed zone, data/incidents.js ZONES `open: false`, or an enemy whose group
     // the shooter is in among). A sidearm in the bag still comes first (core/battle.js weaponOf). docs/BATTLES.md "Rifles inside".
     name: 'Rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 2,
-    desc: 'Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. Carried inside, a heavy gun on Marksmanship, −2 to hit at close range.',
+    desc: 'On overwatch it uses Marksmanship. It covers open ground but can\'t see inside, and every shot adds 1 heat. Carried inside, it is a heavy gun that uses Marksmanship, with −2 to hit at close range.',
     overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5 }, // Marksmanship since 2026-12-01 (was combat, Shooting)
   },
   pistol: {
@@ -120,12 +120,12 @@ export const GEAR = {
   },
   drone: {
     name: 'Drone', slot: 'tool', price: 3000,
-    desc: 'Lets them take overwatch with the piloting stat. Sees everywhere. Every action is neural load +10 for the pilot.',
+    desc: 'Lets them take overwatch with the piloting stat. Sees everywhere. Every action adds 10 neural load to the pilot.',
     overwatch: { stat: 'piloting', uses: 3, heat: 0, neural: 10, indoors: true, damage: 3 },
   },
   deck: {
     name: 'Cyberdeck', slot: 'tool', price: 1000, bonus: { tech: 1 },
-    desc: 'Lets them take overwatch from the chair with Hacking: on the wire, it jams calls, blinds cameras and takes over drones. Works everywhere. Every action is neural load +10.',
+    desc: 'Lets them take overwatch from the chair with Hacking: on the wire, it jams calls, blinds cameras and takes over drones. Works everywhere. Every action adds 10 neural load to whoever is in the chair.',
     // An overwatch kit since the stat line's slice 3 (2026-12-01, owner): the chair's. In a fight each use jams, blinds or takes a drone
     // (core/fight.js deckPlan; numbers in data/fights.js FIGHT.deck); `damage` 0: it never shoots.
     overwatch: { stat: 'tech', uses: 3, heat: 0, neural: 10, indoors: true, damage: 0 },

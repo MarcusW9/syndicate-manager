@@ -328,5 +328,5 @@ export function hallBuildLine(hall, cut = 0) {
   const n = {};
   for (const b of hall.build ?? []) n[b.piece] = (n[b.piece] ?? 0) + 1;
   const what = Object.entries(n).map(([id, k]) => `${k} ${PIECES[id].name.toLowerCase()}${k > 1 ? 's' : ''}`);
-  return `${what.length ? `Built: ${what.join(', ')}` : 'Nothing built yet'} · floor ${floorUsed(hall)}/${floorOf(hall)}${cut ? ` · raid threat −${cut}` : ''}`;
+  return `${what.length ? `Built: ${what.join(', ')}` : 'Nothing built yet'} · ${floorUsed(hall)} of ${floorOf(hall)} floor space used${cut ? ` · raid threat −${cut}` : ''}`;
 }
