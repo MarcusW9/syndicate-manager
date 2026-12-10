@@ -90,17 +90,17 @@ function weekParts() {
     const first = on[0];
     const back = on.filter((i) => i.kind === 'back');
     let tone = '';
-    let word = today ? 'Today' : '';
+    let word = ''; // today is the teal mark; the word went with the one-line bar (2026-12-10)
     if (first?.kind === 'raid') { tone = 'danger'; word = 'Raid'; }
-    else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `Bills ${money(bill.total)}`; }
-    else if (first?.kind === 'lead-last') { tone = 'warn'; word = `Last day for ${first.name ?? 'a lead'}`; }
-    else if (first?.kind === 'season') { word = 'New season'; }
-    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${back[0].name} returns` : `${back.length} crews return`; }
+    else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `<span class="dsp-day__long">Bills </span>${esc(money(bill.total))}`; }
+    else if (first?.kind === 'lead-last') { tone = 'warn'; word = `${esc(first.name ?? 'a lead')}<span class="dsp-day__long"> walks</span>`; }
+    else if (first?.kind === 'season') { word = '<span class="dsp-day__long">New </span>season'; }
+    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${esc(back[0].name)}<span class="dsp-day__long"> returns</span>` : `${back.length} crews<span class="dsp-day__long"> return</span>`; }
     const mark = tone === 'warn' || tone === 'danger' ? '<span aria-hidden="true">◆ </span>' : '';
     const isBills = first?.kind === 'bills';
     const w = isBills
-      ? `<button class="dsp-day__w dsp-day__bills" data-action="week-bills" aria-expanded="${V.billsOpen}" aria-label="Bills ${esc(calendar(d).weekday)}: ${esc(money(bill.total))}${short ? ', short' : ''}. Show wages and rent">${mark}${esc(word)}</button>${V.billsOpen ? billsPop(bill, short) : ''}`
-      : `<span class="dsp-day__w">${mark}${esc(word)}</span>`;
+      ? `<button class="dsp-day__w dsp-day__bills" data-action="week-bills" aria-expanded="${V.billsOpen}" aria-label="Bills ${esc(calendar(d).weekday)}: ${esc(money(bill.total))}${short ? ', short' : ''}. Show wages and rent">${mark}${word}</button>${V.billsOpen ? billsPop(bill, short) : ''}`
+      : `<span class="dsp-day__w">${mark}${word}</span>`;
     return `<li class="dsp-day ${today ? 'is-today' : ''} ${tone ? `is-${tone}` : ''}" ${today ? 'aria-current="date"' : ''}>
         <span class="dsp-day__d">${esc(calendar(d).weekday)} <span class="dsp-day__n">${d}</span></span>
         ${w}
@@ -120,13 +120,9 @@ function billsPop(bill, short) {
     </div>`;
 }
 
-function weekRow() {
-  const { days, next } = weekParts();
-  return `<div class="dsp-week">${days}${next}</div>`;
-}
-
-/** The week in the top bar on Today, wide screens only (owner, 2026-11-28: "that top bar with the days might be able to fit into
- *  the header"); CSS shows it from 1100px and hides the page's own week row there. */
+/** The week in the top bar (owner, 2026-11-28: "that top bar with the days might be able to fit into the header"); on every tab
+ *  and at every width since 2026-12-10 (one line in the bar from 1100px, a thin second row of the bar below that), so Today no
+ *  longer draws a week row of its own. */
 export function topbarWeek() {
   return `<div class="topbar__dspweek">${weekParts().days}</div>`;
 }
@@ -427,7 +423,6 @@ export function renderDispatch() {
         ${statusLine()}
         <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
       </header>
-      ${weekRow()}
       <div class="dispatch__grid">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
         <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${renderOutLine({ crews: false })}${feed()}${updatesList()}`}</div>

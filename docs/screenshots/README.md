@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-10 | The week in the top bar on every tab | (this change) | The usual set (`01`-`50`): the week's days in the top bar on every tab, a second thin row of it on a phone. Plus `70-before-*` and `71-after-*` (1x): Tong and Today on a desktop (1440×900), Tong on a phone (390×844) and on its side (844×390). | [`2026-12-10-topbar-week/`](2026-12-10-topbar-week/) |
 | 2026-12-10 | A name's Deal fits the first screen | (this change) | The usual set (`01`-`50`). Plus `70-*`, desktop captures of a name's page in Crew › Leads (1x): before at 1440×800 (Sign low, scouting cut off), after at 1440×800 (Development in What we know, the Deal right under the name, all of it on screen), and after at 1280×720. | [2026-12-10-lead-deal-first-screen](2026-12-10-lead-deal-first-screen/) |
 | 2026-12-10 | Tong screen says each thing once | (this change) | Tong › Halls before and after (`00`/`01`, wide; `10`/`11`, phone, where the page no longer shows behind the tab bar), `02-after-scrolled` (a solid top bar), and `compare-side` (the side column before and after). | [`2026-12-10-tong-trims/`](2026-12-10-tong-trims/) |
 | 2026-12-10 | Tong's rank panel says Rankings | (this change) | Only Halls from `scripts/capture-tong.mjs` (wide, phone, phone on its side): the side panel headed "Tong // Rankings", link "See the full rankings ›". | [`2026-12-10-tong-rankings/`](2026-12-10-tong-rankings/) |
