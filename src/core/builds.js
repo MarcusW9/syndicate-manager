@@ -1,6 +1,6 @@
 // Builds, slice 3-ii-a (data/builds.js; drafts/HANDOFF-builds-3iia.md). The small pure reads around a runner's build. The rules that
 // play it (the burst, the infection, the tick) are in core/fight.js; nothing here draws.
-import { MOVES, PAYLOADS, GIVEN_BUILD, BOW_JOBS } from '../data/builds.js';
+import { MOVES, PAYLOADS, GIVEN_BUILD, pieceKit } from '../data/builds.js';
 import { ENEMIES } from '../data/fights.js';
 
 /** A runner's build as the fight reads it: { move, payload } with real ids, or null for no build. Unknown ids are dropped. */
@@ -46,5 +46,5 @@ export function buildPieces(op) {
 export function eligiblePieces(op) {
   const held = op.build ?? {};
   return Object.values(PIECES).filter((p) => !p.draft && !PIECES[held[p.slot]] && Object.entries(p.needs ?? {}).every(([stat, n]) => (op.stats?.[stat] ?? 0) >= n)
-    && (!p.bow || (op.track?.bow ?? 0) >= BOW_JOBS)); // a bow piece also needs jobs carrying a bow (2026-12-07)
+    && (!pieceKit(p) || (op.track?.[pieceKit(p).kit] ?? 0) >= pieceKit(p).need)); // a bow (or Liner, 2026-12-10) piece also needs jobs carrying one
 }

@@ -10,7 +10,7 @@ import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, mov
 import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from '../core/raids.js';
 import { HALL_SITES } from '../data/halls.js';
 import { heistCard, buyStep } from '../core/heists.js';
-import { pieceAt, bedAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece } from '../core/hallbuild.js';
+import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, addBeds, upgradeDorm } from '../core/hallbuild.js';
 import { PIECES } from '../data/hallBuild.js';
 import { isBlocked, advanceDay } from '../core/time.js';
 import { chooseFounders, createNewGame } from '../core/state.js';
@@ -59,17 +59,28 @@ export function onClick(e) {
     case 'hall-tab': V.hallTab = id; V.hallInside = null; V.buildView = null; break;
     // The hall page's switcher (2026-12-09): another hall of ours on the same tab, in place; Back still returns to where the page was opened from.
     case 'hall-switch': if (hallIn(state, id)) { V.hallPage = id; V.hallInside = null; V.buildView = null; } break;
-    case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; break;
-    case 'hall-compound': V.hallInside = null; V.buildView = null; break;
+    case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; V.roomPick = null; break;
+    case 'hall-compound': V.hallInside = null; V.buildView = null; V.roomPick = null; break;
+    // A building's rooms (save v117; ui/hallinside.js, core/hallbuild.js buildRoom).
+    case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; break; }
+    case 'room-build': { const p = V.roomPick; if (!p || p.slot === 'floor') break; return setState(buildRoom(state, p.district, id, p.part, p.slot)); }
+    case 'room-remove': {
+      const p = V.roomPick; const r = hallIn(state, p?.district)?.rooms?.find((x) => x.id === id);
+      if (!r || !canRemoveRoom(state, p.district, id).ok || !confirm(`Take out the ${PIECES[r.kind].name.toLowerCase()}? You get ${money(refundOf(r.kind))} back.`)) break;
+      return setState(removeRoom(state, p.district, id));
+    }
+    case 'floor-add': { const p = V.roomPick; if (!p) break; const next = addFloor(state, p.district, id); if (next !== state) V.roomPick = { ...p, slot: null }; return setState(next); }
+    case 'beds-add': return setState(addBeds(state, id));
+    case 'dorm-up': { const p = V.roomPick; if (!p) break; return setState(upgradeDorm(state, p.district, id)); } // Bunks > Capsules > Pods (2026-12-10)
     case 'build-done': V.buildView = null; break;
-    case 'toggle-hallart': setPref('hallart', !getPref('hallart')); break;
     case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
     case 'feed-go': V.feedSlide = Number(id); V.feedPaused = true; break; // the dispatcher's feed: a dot picks a slide and holds it
     case 'week-bills': V.billsOpen = !V.billsOpen; break; // Today's week: tap the bills for wages and rent (2026-11-30)
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
     case 'report-page': V.reportPage = Number(id) === 1 ? 1 : 0; break; // a report's two pages, The crew and The numbers (2026-11-29)
-    case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; break;
+    case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; V.newsUnread = false; break;
     case 'news-filter': V.newsFilter = id; break; // Today's All news: one kind of update (2026-11-30)
+    case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
@@ -299,7 +310,7 @@ export function onClick(e) {
     case 'build-cell': {
       const [x, y] = id.split(',').map(Number);
       const hall = hallIn(state, V.buildView.district);
-      const on = pieceAt(hall, x, y) ?? bedAt(hall, x, y);
+      const on = pieceAt(hall, x, y);
       V.buildView = on ? { ...V.buildView, cell: null, picked: on.id, part: null, keep: null } : { ...V.buildView, cell: [x, y], picked: null, part: null, keep: null };
       break;
     }
@@ -367,7 +378,13 @@ export function onClick(e) {
     }
     // A job's two steps (2026-12-01): the briefing (Joss's plan, send at once) and the setup. The step is kept with the plan, so a
     // shortcut and Back (Plan › Armoury › Back) return to the step you were on.
-    case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) V.plan.step = id === 'setup' ? 'setup' : 'brief'; break;
+    case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) { V.plan.step = id === 'setup' ? 'setup' : 'brief'; V.plan.meetPop = null; } break;
+    // Joss's plan, What they'll meet (2026-12-09): a row opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
+    case 'meet-pop': if (V.plan) {
+      const was = V.plan.meetPop ?? null;
+      V.plan.meetPop = id === 'close' || id === was ? null : id;
+      V.focusNext = V.plan.meetPop == null ? (was == null ? null : { action: 'meet-pop', id: was }) : { action: 'meet-pop', id: 'close' };
+    } break;
     case 'toggle-meet': V.meetHidden = !V.meetHidden; break;
     case 'client-info': V.clientOpen = !V.clientOpen; break;
     case 'plan-why': V.whyOpen = !V.whyOpen; break;

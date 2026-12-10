@@ -249,13 +249,16 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     if (svg.classList.contains('is-fight')) { const box = fightBox(); if (box) panTo(box); }
   }
 
+  let panning = 0; // the newest pan wins: an older one still easing (the round's opening frame) stops when a beat points the camera (2026-12-09)
   function panTo(name, ms = 700) {
     const to = Array.isArray(name) ? name : fit(VB[name] ?? VB.full);
     const from = [...view];
+    const id = ++panning;
     if (reduced() || ms <= 0) { view = [...to]; svg.setAttribute('viewBox', to.join(' ')); return; }
     const t0 = performance.now();
     const dur = ms * speed();
     const step = (t) => {
+      if (id !== panning) return;
       const k = Math.min(1, Math.max(0, (t - t0) / dur));
       const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
       view = from.map((v, i) => v + (to[i] - v) * e);

@@ -665,7 +665,7 @@ export function resolvePending(prev, optionId) {
     am.wentLoud = true;
     am.extraHeat += 2;
     am.alert = ALERT_MAX - 1;
-    const report = 'The crew went loud to finish it. Heat +2.';
+    const report = 'The crew went loud to finish it. Heat went up by 2.';
     record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: { heat: 2 } });
     am.report = [...(am.report ?? []), report];
   } else if (choice.id === 'standby' || choice.id === 'rescue') {
@@ -731,7 +731,7 @@ function rollerFor(state, am, choice, crew) {
   const wheels = stat === 'piloting' ? driver(state, am) : null;
   if (wheels) {
     const own = effectiveStat(wheels, 'piloting', { approach: am.approach, crew: [wheels] });
-    const atWheel = crewRoll([wheels], 'piloting', { approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
+    const atWheel = crewRoll([wheels], 'piloting', { wheel: true, approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
     const team = crew.length ? crewRoll(crew, 'piloting', { approach: am.approach, recommended, lead: namedLead(state, am, crew, 'piloting'), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 }) : null;
     if (!team || atWheel.value >= team.value) return atWheel;
     return team;
@@ -862,9 +862,9 @@ export function describeCrisis(state) {
     const roller = rollerFor(state, am, choice, crew);
     const chance = successChance(roller.value, rollDifficulty(am, choice));
     const target = failureTarget(state, am, roller.op, choice);
-    const bits = [`${roller.op.handle} rolls ${statLabel(choice.stat).toLowerCase()} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}${forewarned(am) ? `, seen coming −${AWARE.ease} difficulty` : ''}`];
+    const bits = [`${roller.op.handle} rolls ${statLabel(choice.stat).toLowerCase()} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert −${am.alert}` : ''}${forewarned(am) ? `, seen coming +${AWARE.ease}` : ''}`];
     const fails = [];
-    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${target.handle} takes a ${choice.failureInjury} injury${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? `, though ${roller.op.handle}'s good judgement may make it lighter` : ''}`);
+    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${target.handle} takes a ${choice.failureInjury} injury${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? `${`, though ${target.id === roller.op.id ? 'their' : `${roller.op.handle}'s`} good judgement may ${softerInjury(choice.failureInjury) === 'none' ? `spare ${target.id === roller.op.id ? 'them' : target.handle}` : `make it ${softerInjury(choice.failureInjury)}`}`}` : ''}`);
     // A cost as part of a sentence ("If it fails, heat goes up by 1"), not a list item ("+1 heat").
     if (choice.failureCost) fails.push(...costPhrases(choice.failureCost));
     if (fails.length) bits.push(`If it fails, ${listed(fails)}`);
@@ -1326,6 +1326,7 @@ function finish(state) {
   if (sniper) noteOverwatchJob(sniper, am.overwatch.kit);
   // A job on the inside team carrying a folding bow counts towards the Stringer and the bow's own pieces (2026-12-07).
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
+  for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'liner'))) noteBowJob(op, 'liner'); // the Liner pieces' gate (2026-12-10)
   const levelled = checkLevelUps(state) ?? [];
 
   // Clinic Hands (earned): once a job, gets a lightly hurt crewmate back a day sooner.
@@ -1400,7 +1401,7 @@ function finish(state) {
     ...(cuts ? [{ tone: 'plain', text: `Freelancers took ${money(cuts)}.` }] : []),
     ...(am.bribe ? [{ tone: 'plain', text: `Props and bribes cost ${money(am.bribe)} up front.` }] : []),
     ...(am.getaway ? [{ tone: am.getaway.tail ? 'bad' : am.getaway.shed ? 'good' : 'plain', text: am.getaway.text }] : []),
-    { tone: heatGain > 0 ? 'warn' : 'plain', text: `Heat +${heatGain}.` },
+    { tone: heatGain > 0 ? 'warn' : 'plain', text: heatGain > 0 ? `Heat went up by ${heatGain}.` : 'No heat from this job.' },
     ...(grudged ? [{ tone: 'warn', text: `${GANGS[grudge.gang].name[0].toUpperCase()}${GANGS[grudge.gang].name.slice(1)} won't forget this (grudge +${grudged}, now ${grudgeOf(state, grudge.gang)}/10).` }] : []),
     injuries.length ? { tone: 'bad', text: `Injured: ${injuries.join(', ')}.` } : { tone: 'good', text: 'Nobody hurt.' },
     ...(deaths.length ? [{ tone: 'bad', text: 'Their names go on the wall.' }] : []),

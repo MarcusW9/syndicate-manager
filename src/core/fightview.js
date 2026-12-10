@@ -26,6 +26,7 @@ export function orderLabel(b, o) {
     case 'attack': return typeof o.target === 'number' ? `Attack ${nameOfEnemy(b, o.target)}` : 'Attack';
     case 'protect': { const t = o.target === 'protected' || o.target == null ? prot : o.target; return t ? `Protect ${handleOf(b, t)}` : 'Protect the weakest'; }
     case 'support': return 'Support';
+    case 'suppress': return 'Suppress'; // the assault rifle's order (2026-12-10)
     case 'hold': return 'Hold';
     case 'push': return b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`;
     case 'withdraw': return 'Pull out';
@@ -43,6 +44,7 @@ function whyOf(b, a, o) {
     attack: () => (typeof duty?.target === 'number' ? `attacking ${nameOfEnemy(b, duty.target)}` : 'attack order'),
     protect: () => { const t = duty?.target === 'protected' || duty?.target == null ? prot : duty.target; return t ? `protecting ${handleOf(b, t)}` : 'protecting the weakest'; },
     support: () => 'support order',
+    suppress: () => 'suppress order',
     hold: () => 'holding',
     push: () => 'standing order',
     withdraw: () => 'ordered out',
@@ -53,17 +55,52 @@ function whyOf(b, a, o) {
 /** The intent line for one previewed action: the key and its slots filled, in the owner's wording. */
 function intentOf(b, r, a, o) {
   const slots = { who: r.handle, why: whyOf(b, a, o), ...(b.ride ? { ride: b.ride } : {}) };
-  if (a.kind === 'attack' || a.kind === 'closeIn') slots.enemy = nameOfEnemy(b, a.target);
-  if (a.kind === 'burst') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
+  if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge') slots.enemy = nameOfEnemy(b, a.target);
+  if (a.kind === 'burst' || a.kind === 'suppress') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
+  if (a.kind === 'suppress') { const left = F.suppressLeft(r) - 1; slots.left = left === Infinity ? '' : lineText(left === 0 ? 'view.magazineLast' : left === 1 ? 'view.magazine' : 'view.magazines', { n: left }); }
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
   const key = `intent.${a.kind}`;
   return { kind: a.kind, from: a.from, text: lineText(key, slots) };
 }
 
 /** A threat as the screen shows it, with the chance and its damage in HP after the target's soak (the line adds neither). */
+/** The sniper's order choices on the round screen (2026-12-09): the same shape as orderChoices. null with no sniper on the perch. */
+export function sniperChoices(b) {
+  const ow = b.overwatch;
+  if (!F.everyRound(ow) || ow.down) return null;
+  const up = F.enemiesUp(b).map((e) => ({ id: e.n, label: enemyName(e.kind, e.n) }));
+  const crew = F.standing(b).map((r) => ({ id: r.id, label: r.handle }));
+  return [
+    { duty: 'pickOff', label: lineText('order.pickOff'), targets: [{ id: null, label: lineText('order.pickOff.any') }, ...up] },
+    { duty: 'cover', label: lineText('order.cover'), targets: crew },
+    { duty: 'holdFire', label: lineText('order.holdFire'), targets: [] },
+    { duty: 'relocate', label: lineText('order.relocate'), targets: [] },
+  ];
+}
+
+/** The sniper's line on the round screen (2026-12-09): whom the scope is on, or that they move off a threatened perch, stay on it, or are out. */
+function scopeLineOf(b, pv) {
+  const ow = b.overwatch;
+  if (!pv || !F.everyRound(ow)) return null;
+  const who = ow.handle;
+  if (ow.down) return lineText('view.sniperDown', { who });
+  const o = F.sniperOrder(b);
+  if (o.duty === 'relocate') return lineText('view.sniperRelocates', { who });
+  if (F.sniperMoves(b)) return lineText('view.sniperMoves', { who });
+  if (o.duty === 'holdFire') return [lineText('view.sniperHolds', { who }), F.perchThreat(b) ? lineText('view.sniperStays', { who }) : null].filter(Boolean).join(' ');
+  const covering = o.duty === 'cover' && pv.overwatch && b.threats.some((t) => t.kind === 'aim' && !t.cancelled && t.target === o.target && t.enemy === pv.overwatch.enemy);
+  if (covering) return [lineText('view.scopeCover', { who, runner: handleOf(b, o.target), enemy: nameOfEnemy(b, pv.overwatch.enemy) }), F.perchThreat(b) ? lineText('view.sniperStays', { who }) : null].filter(Boolean).join(' ');
+  const shot = pv.overwatch && !pv.overwatch.act ? lineText((ow.shots ?? 0) + 1 >= FIGHT.sniper.spotAfter && !F.perchSpotted(b) ? 'view.scopeSpotted' : 'view.scope', { who, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null;
+  return F.perchThreat(b) ? [shot, lineText('view.sniperStays', { who })].filter(Boolean).join(' ') : shot;
+}
+
 function threatOf(b, t, exp) {
   const e = enemyOf(b, t.enemy);
   const enemy = nameOfEnemy(b, t.enemy);
+  if (t.kind === 'perch') { // a shot at the sniper's perch (FIGHT.sniper): no armour up there, the drawn hit lands whole
+    const who = b.overwatch?.handle ?? '';
+    return { id: t.id, kind: 'perch', enemy: t.enemy, target: 'perch', chance: t.shown, hit: t.hit, text: lineText('threat.perch', { enemy, who, chance: chanceWord(t.shown), hp: hpWord(t.hit) }), e };
+  }
   if (t.kind === 'aim') {
     const x = exp.find((y) => y.id === t.id); // a shielded shot is taken by its shield: their cover, their chance
     const who = handleOf(b, x?.target ?? t.target);
@@ -72,6 +109,15 @@ function threatOf(b, t, exp) {
   }
   const slots = { enemy, who: t.target ? handleOf(b, t.target) : '' };
   return { id: t.id, kind: t.kind, enemy: t.enemy, target: t.target, text: lineText(`threat.${t.kind}`, slots), e };
+}
+
+/** A shot a runner will try to suppress this round (2026-12-10): the line says what it is at if the suppression lands (half, FIGHT.suppress). */
+function suppressedOf(b, pv, th) {
+  if (th.kind !== 'aim') return th;
+  const a = pv.actions.find((x) => x.kind === 'suppress' && (x.targets ?? []).includes(th.enemy));
+  if (!a) return th;
+  const half = FIGHT.suppress.mode === 'halve' ? th.chance / 2 : FIGHT.suppress.mode === 'minus' ? Math.max(0, th.chance - FIGHT.suppress.minus) : 0;
+  return { ...th, suppressedBy: a.who, ifSuppressed: half, text: `${th.text} ${lineText('threat.suppressed', { who: handleOf(b, a.who), chance: chanceWord(half) })}` };
 }
 
 /** Where the objective stands: the goal track and the clocks, as plain numbers (the screen draws them). */
@@ -120,7 +166,7 @@ export function roundView(b) {
   const exp = pv?.exposure ?? [];
   const enemies = b.enemies.map((e) => ({
     n: e.n, kind: e.kind, name: enemyName(e.kind, e.n), infected: !!e.infected && !e.out && !e.fled, pips: F.hpUnits(e.hp), max: F.hpUnits(e.max), hp: Math.max(0, e.hp), maxHp: e.max, out: !!(e.out || e.fled), fled: !!e.fled, cover: e.cover, approaching: !!e.approaching,
-    threats: (pv?.threats ?? []).filter((t) => t.enemy === e.n && !t.cancelled).map((t) => threatOf(b, t, exp)),
+    threats: (pv?.threats ?? []).filter((t) => t.enemy === e.n && !t.cancelled).map((t) => suppressedOf(b, pv, threatOf(b, t, exp))),
     statuses: statusesView(e),
   }));
   const runners = b.runners.map((r) => {
@@ -148,6 +194,8 @@ export function roundView(b) {
     vanLine: boarding(b) ? { leaves: b.goal.vanLeaves, round: b.round } : null,
     lead: leadView(b),
     // The cyberdeck on overwatch (slice 3): what it will try this round, from the same plan the round plays (fight.js deckPlan).
+    // The sniper (2026-12-09): whom the scope is on for this round's shot, from the same target the round fires at (fight.js overwatchTarget).
+    scopeLine: scopeLineOf(b, pv),
     deckLine: pv?.overwatch?.act && b.overwatch ? lineText(`view.deck.${pv.overwatch.act}`, { who: b.overwatch.handle, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null,
   };
 }
@@ -196,6 +244,8 @@ export function orderChoices(b, r) {
   duties.push({ duty: 'attack', label: 'Attack', targets: [{ id: null, label: 'Whoever threatens most' }, ...up] });
   duties.push({ duty: 'protect', label: 'Protect', targets: [{ id: null, label: b.goal.protect && b.goal.protect !== r.id ? `${handleOf(b, b.goal.protect)} (the tech)` : 'The weakest' }, ...others.filter((x) => x.id !== b.goal.protect)] });
   duties.push({ duty: 'support', label: 'Support', targets: [] });
+  const mags = F.suppressLeft(r); // Suppress (2026-12-10): an assault rifle's order, two magazines a fight
+  if (mags > 0) duties.push({ duty: 'suppress', label: mags === Infinity ? 'Suppress' : `Suppress (${mags} left)`, targets: [] });
   duties.push({ duty: 'hold', label: 'Hold', targets: [] });
   if (b.type === 'holdHack' ? r.id === b.goal.protect && b.stage === 0 : b.stage === 1) duties.push({ duty: 'push', label: b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`, targets: [] });
   duties.push({ duty: 'withdraw', label: 'Pull out', targets: [] });
@@ -272,7 +322,7 @@ export function buildRead(b) {
     if (m) {
       const ok = upAtOnce >= F.moveNeedsUp(m);
       used = used || ok;
-      lines.push(ok ? lineText('build.answer.move.fits', { piece: m.name, reach: m.reach }) : lineText('build.answer.move.few', { piece: m.name, need: F.moveNeedsUp(m) }));
+      lines.push(ok ? (m.reach ? lineText('build.answer.move.fits', { piece: m.name, reach: m.reach }) : lineText('build.answer.move.ready', { piece: m.name })) : lineText('build.answer.move.few', { piece: m.name, need: F.moveNeedsUp(m) }));
     }
     if (pl) {
       const no = kinds.filter((k) => immuneTo(k, pl.id)); const yes = kinds.filter((k) => !no.includes(k) && !offTarget(k, pl.id)); // `only`: Surge Arrow, machines

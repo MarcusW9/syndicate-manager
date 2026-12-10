@@ -526,3 +526,30 @@ test('a pinned body rests "Straining at the line": a solid tether and dust, the 
   assert.match(src, /if \(st === 'pinned' && !g\.classList\.contains\('is-down'\)\) pinSpent\(id\); has\.remove\(\);/, 'the line breaks when a snapshot drops the pin');
   assert.match(src, /function pinSpent\(id\) \{[\s\S]*?deps\.reduced\(\)\) return;/, 'and not with reduced motion');
 });
+
+test('Suppress plays as "Rake the line": one sweep over the group the rules named, then Pinned down, or Missed over the runner', () => {
+  // Forge a Suppress line onto a real round (the crew never picks it on its own, so recorded fights have none).
+  const f = fights.find((x) => x.cues.some((c) => Object.keys(c.stage.units).filter((k) => k.startsWith('e:')).length >= 2));
+  const i = f.cues.findIndex((c) => Object.keys(c.stage.units).filter((k) => k.startsWith('e:')).length >= 2);
+  const cue = structuredClone(f.cues[i]);
+  const foes = Object.keys(cue.stage.units).filter((k) => k.startsWith('e:')).slice(0, 2);
+  const actor = Object.keys(cue.stage.units).find((k) => !k.startsWith('e:'));
+  const prev = Object.fromEntries(Object.entries(cue.stage.units).map(([k, u]) => [k, { at: u.at, stance: u.stance }])); // the round before, as drawn
+  for (const success of [true, false]) {
+    const c = structuredClone(cue);
+    c.lines = [{ kind: 'suppress', rule: 'suppress', key: success ? 'suppressOk' : 'suppressMiss', actor, success, targets: foes.map((k) => Number(k.slice(2))), text: '' }, ...(c.lines ?? [])];
+    c.beats = [];
+    const sc = stageScript(prev, c, { pace: 'watch' });
+    const rake = sc.steps.filter((s) => s.do === 'rake');
+    assert.equal(rake.length, 1, 'one sweep');
+    assert.deepEqual(rake[0].targets, foes, 'over the shooters the rules named, in their order');
+    assert.equal(rake[0].from, actor);
+    assert.equal(rake[0].landed, success);
+    assert.ok(rake[0].dur > 0);
+    const tag = sc.steps.find((s) => s.do === 'tag' && s.t >= rake[0].t);
+    assert.equal(tag.to, success ? foes[0] : actor);
+    assert.match(tag.big, success ? /pinned down/i : /missed/i);
+    assert.ok(!sc.steps.some((s) => s.do === 'fire' && s.from === actor && foes.includes(s.to)), 'no shot drawn: Suppress rolls none');
+    assert.equal(stageScript(prev, c, { pace: 'resolve' }).steps.find((s) => s.do === 'rake').dur, 0, 'Resolve does not tween');
+  }
+});

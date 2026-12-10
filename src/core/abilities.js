@@ -7,7 +7,7 @@
 import { TRAITS } from '../data/traits.js';
 import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
-import { MOVES, PAYLOADS, BOW_JOBS } from '../data/builds.js';
+import { MOVES, PAYLOADS, pieceKit } from '../data/builds.js';
 import { kitJobs } from './specialisations.js';
 
 /** Base stats short of a gate: [{ stat, need, have }], empty when met. Base stats only, before gear and traits, as the offers read them. */
@@ -41,7 +41,7 @@ export function abilitiesOf(op) {
   // A bow piece also carries its jobs gate (`kit`, as skillMenu: jobs carrying a bow, data/builds.js BOW_JOBS; 2026-12-07): it is offered only when
   // both are met (core/builds.js eligiblePieces).
   const gate = (kind, id, def) => reachable.push({ kind, id, name: def.name, desc: def.desc, needs: { ...(def.needs ?? {}) }, missing: missingFor(op, def.needs),
-    ...(def.bow ? { kit: { kit: 'bow', inside: true, need: BOW_JOBS, have: op?.track?.bow ?? 0 } } : {}) });
+    ...(pieceKit(def) ? { kit: { ...pieceKit(def), inside: true, have: op?.track?.[pieceKit(def).kit] ?? 0 } } : {}) }); // a Liner piece's too (2026-12-10)
   if (!spec) for (const [id, def] of Object.entries(SPECIALISATIONS)) gate('spec', id, def);
   for (const slot of ['move', 'payload']) {
     if (pieces[slot][build[slot]]) continue;
@@ -78,7 +78,7 @@ export function skillMenu(op) {
       const full = !held && have[slot] !== null;
       // The jobs gate: a specialisation's jobs with its kit (on overwatch, or inside carrying it: the Stringer), a bow piece's jobs carrying a bow.
       const kit = slot === 'spec' ? { kit: def.kit, ...(def.inside ? { inside: true } : {}), need: def.jobs ?? 0, have: kitJobs(op, def) }
-        : def.bow ? { kit: 'bow', inside: true, need: BOW_JOBS, have: op?.track?.bow ?? 0 } : null;
+        : pieceKit(def) ? { ...pieceKit(def), inside: true, have: op?.track?.[pieceKit(def).kit] ?? 0 } : null; // a bow or Liner piece
       const kitShort = kit ? kit.have < kit.need : false;
       items.push({ slot, id, name: def.name, desc: def.desc, needs, missing, full, ...(kit ? { kit } : {}), state: held ? 'held' : !full && !missing.length && !kitShort ? 'ready' : 'locked' });
     }

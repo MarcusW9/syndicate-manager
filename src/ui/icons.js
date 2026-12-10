@@ -29,9 +29,11 @@ const PATHS = {
   person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
   // Gear (slice 5): one per item type in data/gear.js.
   rifle: '<path d="M2 12h15l2-1.5h3M5 12l-1.5 5h3L8 12M11 12v2.5M9 9h5"/>', // a long gun with a scope
+  assault: '<path d="M4 11h13l2-1h2M6 11l-1.5 5h3L9 11M11 11l1 5h2l-1-5M8 8.5h4"/>', // a short gun with a magazine (2026-12-10)
   pistol: '<path d="M4 7h15v4h-7l-2 7H6l2-7H4z"/>', // a handgun
   nunchaku: '<path d="M3 15l8 0M15 9l6-5"/><path d="M11 15q2 0 2-2t2-4"/>', // two rods on a chain (2026-12-02)
   bow: '<path d="M7 3q9 9 0 18"/><path d="M7 3v18"/><path d="M4 12h17l-3-2.5M21 12l-3 2.5"/>', // a strung bow and an arrow (2026-12-07)
+  liner: '<path d="M3 9h11v5H3z"/><path d="M6 14l-1 5h3l1-5M14 11.5h7"/><path d="M17 9.5l1.5 2-1.5 2"/>', // a blaster and its beam (2026-12-10)
   vest: '<path d="M8 3L4 6v14h16V6l-4-3-4 3z"/><path d="M12 6v14M7 11h3M14 11h3"/>', // plates on a vest
   drone: '<rect x="9" y="10" width="6" height="4" rx="1"/><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 7.5l2 2.5M17 7.5l-2 2.5M12 14v3"/>', // a quadcopter
   deck: '<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18M8 9h4M8 12h6"/>', // a deck
@@ -51,6 +53,7 @@ const PATHS = {
   wave: '<path d="M3 12c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0"/>', // shaky hands
   rise: '<path d="M4 18l6-6 4 4 6-8M15 8h5v5"/>', // riding high
   pin: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>', // a district
+  wolf: '<path d="M6 4l4 6h5l3-6 1 8 2 3-3 2h-4l-2 4H8L5 14z"/><path d="M11 13h.01"/>', // a wolf's head: Lone Wolf (2026-12-09)
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/>',
   // The tab bar (2026-11-19): shown on their own in the narrow side rail of a phone on its side (styles.css `.nav__ico`).
   n_today: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray

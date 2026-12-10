@@ -16,6 +16,7 @@ import { DILEMMAS } from '../src/data/dilemmas.js';
 import { FIGHT_TEXT } from '../src/data/fightText.js';
 import { JUDGE } from '../src/data/jobStats.js';
 import { lineText } from '../src/core/fighttext.js';
+import { roundView } from '../src/core/fightview.js';
 import { STARTING_CREW } from '../src/data/operatives.js';
 
 const crewOf = (seed = 1) => createNewGame({ seed }).crew;
@@ -554,7 +555,7 @@ test('a call-in answer for the van overrides the hands-off rule', () => {
 
 test('overwatch covers the door: one attack a round, only one shot at the van', () => {
   const b = atTheVan({ down: false });
-  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0 };
+  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'drone', value: 30, damage: 3, left: 2, heat: 1, neural: 0, vanShots: 0 }; // a kit with uses (the rifle has none in a fight since 2026-12-09)
   b.enemies = [foe(1, 'enforcer'), foe(2, 'hired')];
   draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }, { enemy: 2, kind: 'aim', target: 'cherry' }]);
   for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
@@ -562,11 +563,131 @@ test('overwatch covers the door: one attack a round, only one shot at the van', 
   assert.equal(F.previewRound(b).overwatch.enemy, 1, 'aimed at whoever threatens a runner in the open');
   const r1 = F.playRound(b, always(0.999));
   assert.equal(b.overwatch.left, 1);
-  assert.equal(r1.heat >= 1, true, 'a rifle shot is heat');
+  assert.equal(r1.heat >= 1, true, 'a shot from the perch is heat');
   assert.equal(b.overwatch.vanShots, 1);
   draw(b, [{ enemy: 2, kind: 'aim', target: 'cherry' }]);
   b.round = 4; b.end = null;
   assert.equal(F.previewRound(b).overwatch, null, 'no second shot at the van');
+});
+
+test('the sniper (2026-12-09): the rifle on overwatch fires every round, spends no uses, makes heat once a fight, and the round screen names its target', () => {
+  const b = fixture('holdExtract', [ids.jax, ids.velvet]);
+  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0 };
+  let heat = 0, shots = 0;
+  for (let round = 0; round < 4 && !b.end; round++) {
+    b.enemies = [foe(1, 'enforcer'), foe(2, 'hired'), foe(3, 'hired')].map((e) => ({ ...e, hp: 999, max: 999 }));
+    draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }]);
+    for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
+    if (round === 0) assert.match(roundView(b).scopeLine, /Hawk has the scope on/);
+    const res = F.playRound(b, always(0.999));
+    heat += res.heat; shots += res.lines.filter((l) => l.kind === 'overwatch').length;
+  }
+  assert.equal(shots, 4, 'a shot every round');
+  assert.equal(b.overwatch.left, 2, 'no uses spent');
+  assert.equal(heat, 1, 'heat once a fight');
+});
+
+test('the perch (2026-12-09): spotted after two shots, a guard may turn their shot on it, shown before it plays', () => {
+  const b = fixture('holdExtract', [ids.jax, ids.velvet]);
+  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp: 40, max: 40 };
+  b.enemies = [foe(1, 'enforcer'), foe(2, 'hired')];
+  assert.equal(F.perchSpotted(b), false);
+  F.telegraph(b, always(0)); assert.ok(!b.threats.some((t) => t.kind === 'perch'), 'not spotted yet: no shot at the perch');
+  b.overwatch.shots = FIGHT.sniper.spotAfter;
+  assert.equal(F.perchSpotted(b), true);
+  b.enemies.forEach((e) => { e.deck = ['aim']; });
+  F.telegraph(b, always(0));
+  const t = b.threats.find((x) => x.kind === 'perch');
+  assert.ok(t, 'a shot at the perch');
+  assert.equal(t.shown, FIGHT.sniper.aim);
+  assert.equal(b.threats.filter((x) => x.kind === 'perch').length, 1, 'one a round');
+  b.drawn = true;
+  assert.match(roundView(b).enemies.flatMap((e) => e.threats).find((x) => x.kind === 'perch').text, /spotted the perch and aims at Hawk/);
+});
+
+const perchFight = (risk, hp = 40) => {
+  const b = fixture('holdExtract', [ids.jax, ids.velvet], { risk });
+  b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp, max: 40, shots: 2, loud: true };
+  b.enemies = [foe(1, 'enforcer'), foe(2, 'hired')].map((e) => ({ ...e, hp: 999, max: 999 }));
+  draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }]);
+  b.threats[0].kind = 'perch'; b.threats[0].target = null; b.threats[0].shown = FIGHT.sniper.aim; b.threats[0].hit = 15;
+  for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
+  return b;
+};
+
+test('the perch: cautious moves off at once (no shot, the threat wasted, hidden again); steady stays until hurt; committed stays', () => {
+  const c = perchFight('cautious');
+  assert.equal(F.sniperMoves(c), true);
+  assert.equal(F.previewRound(c).overwatch, null, 'the preview shows no shot');
+  assert.match(roundView(c).scopeLine, /slip off the perch/);
+  const rc = F.playRound(c, always(0));
+  assert.ok(rc.lines.some((l) => l.key === 'sniperMoves'));
+  assert.ok(!rc.lines.some((l) => l.kind === 'overwatch' && l.key !== 'sniperMoves'), 'no shot that round');
+  assert.ok(!rc.lines.some((l) => l.key?.startsWith('perch')), 'the shot at the perch is wasted');
+  assert.equal(c.overwatch.hp, 40); assert.equal(c.overwatch.shots, 0, 'hidden again');
+
+  const s = perchFight('steady');
+  assert.equal(F.sniperMoves(s), false, 'steady and unhurt: stays');
+  const rs = F.playRound(s, always(0));
+  assert.ok(rs.lines.some((l) => l.kind === 'overwatch' && /^overwatch/.test(l.key)), 'takes the shot');
+  assert.ok(rs.lines.some((l) => l.key === 'perchHit'));
+  assert.equal(s.overwatch.hp, 25);
+  assert.equal(F.sniperMoves(perchFight('steady', 25)), true, 'steady and hurt: moves');
+  assert.equal(F.sniperMoves(perchFight('committed', 5)), false, 'committed: stays, even hurt');
+});
+
+test('the perch: at 0 HP the sniper is knocked off, never killed, and fires no more', () => {
+  const b = perchFight('committed', 10);
+  const r = F.playRound(b, always(0));
+  assert.ok(r.lines.some((l) => l.key === 'perchDown'));
+  assert.equal(b.overwatch.down, true);
+  assert.ok(!b.overwatch.dead);
+  draw(b, [{ enemy: 2, kind: 'aim', target: 'jax' }]);
+  assert.match(roundView(b).scopeLine ?? '', /off the perch/);
+  assert.equal(F.previewRound(b).overwatch, null, 'no more shots');
+});
+
+test('the sniper\'s orders (2026-12-09): pick off a chosen enemy, cover a runner, hold fire, relocate', () => {
+  const mk = () => {
+    const b = fixture('holdExtract', [ids.jax, ids.velvet]);
+    b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp: 40, max: 40 };
+    b.enemies = [foe(1, 'enforcer'), foe(2, 'hired'), foe(3, 'hired')].map((e) => ({ ...e, hp: 999, max: 999 }));
+    draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }, { enemy: 3, kind: 'aim', target: 'cherry' }]);
+    for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
+    return b;
+  };
+  const pick = mk(); F.setSniperOrder(pick, { duty: 'pickOff', target: 2 });
+  assert.equal(F.previewRound(pick).overwatch.enemy, 2, 'the enemy picked');
+  const cover = mk(); F.setSniperOrder(cover, { duty: 'cover', target: 'cherry' });
+  assert.equal(F.previewRound(cover).overwatch.enemy, 3, 'whoever aims at Cherry');
+  assert.match(roundView(cover).scopeLine, new RegExp(`Hawk covers ${cover.runners.find((r) => r.id === 'cherry').handle}`));
+  const hold = mk(); F.setSniperOrder(hold, { duty: 'holdFire' });
+  hold.overwatch.shots = 5;
+  assert.equal(F.previewRound(hold).overwatch, null, 'no shot');
+  assert.equal(F.perchSpotted(hold), false, 'the perch is not found while holding');
+  const rh = F.playRound(hold, always(0.999));
+  assert.equal(rh.heat, 0, 'no noise');
+  const rel = mk(); F.setSniperOrder(rel, { duty: 'relocate' }); rel.overwatch.shots = 3;
+  assert.match(roundView(rel).scopeLine, /moves along the ledge/);
+  const rr = F.playRound(rel, always(0.999));
+  assert.ok(rr.lines.some((l) => l.key === 'sniperRelocates'));
+  assert.ok(!rr.lines.some((l) => /^overwatch/.test(l.key)), 'no shot that round');
+  assert.equal(rel.overwatch.shots, 0, 'hidden again');
+  assert.equal(F.sniperOrder(rel).duty, 'pickOff', 'then back to picking off');
+  F.setSniperOrder(rel, { duty: 'nonsense' }); assert.equal(F.sniperOrder(rel).duty, 'pickOff', 'an unknown duty is ignored');
+});
+
+test('the odds key sees the sniper: their order, HP, the perch spotted or lost (2026-12-10)', () => {
+  const b = perchFight('steady');
+  const key = (f) => { const c = structuredClone(b); f(c); return F.oddsKey(c); };
+  const base = F.oddsKey(b);
+  assert.notEqual(key((c) => F.setSniperOrder(c, { duty: 'holdFire' })), base, 'the order');
+  assert.notEqual(key((c) => F.setSniperOrder(c, { duty: 'pickOff', target: 2 })), base, 'the target picked');
+  assert.notEqual(key((c) => { c.overwatch.hp = 25; }), base, 'their HP');
+  assert.notEqual(key((c) => { c.overwatch.shots = 0; }), base, 'the perch hidden again');
+  assert.notEqual(key((c) => { c.overwatch.down = true; }), base, 'knocked off');
+  assert.notEqual(key((c) => { c.overwatch.loud = false; }), base, 'the heat not yet paid');
+  assert.equal(key(() => {}), base, 'the same fight, the same key');
 });
 
 // --- jam, radio, clocks -------------------------------------------------------------------------------------------

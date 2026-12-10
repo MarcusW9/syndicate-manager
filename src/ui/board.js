@@ -86,14 +86,14 @@ export function planKit(plan, op) {
 function kitLine(op, kitId) {
   const k = overwatchKit(op, kitId);
   // The uses on a line of their own (owner, 2026-11-06: "combat 11 · 2 shots" wrapped mid-phrase on the card).
-  return `<span class="kitline">${statValue(k.stat, effectiveStat(op, k.stat).value + k.bonus)}<span class="kituses"><span class="kituses__sep"> · </span>${k.uses} ${kitId === 'rifle' ? 'shots' : 'actions'}</span></span>`;
+  return `<span class="kitline">${statValue(k.stat, effectiveStat(op, k.stat).value + k.bonus)}<span class="kituses"><span class="kituses__sep"> · </span>${k.everyRound ? 'every round' : `${k.uses} ${kitId === 'rifle' ? 'shots' : 'actions'}`}</span></span>`; // the sniper fires every round in a fight (2026-12-09)
 }
 
 // The squad as polaroids over an inventory (owner, 2026-11-08; mock-up drafts/prototypes/gear-grid.mjs,
 // M, and gear-mat.mjs, N3 without the fit glow): each runner a column, their photo on top and what
 // they carry on a straight grid of cells under it, two cells wide. Long things (rifle, drone, deck)
 // take 2×1, as wide as the photo; small things 1×1. Display only: the bag's own sizes are data/gear.js.
-const LONG = new Set(['rifle', 'drone', 'deck']);
+const LONG = new Set(['rifle', 'assault', 'drone', 'deck']);
 // The role as the stat it leans on, drawn before the handle.
 const ROLE_STAT = { tech: 'tech', face: 'social', muscle: 'combat', medic: 'medical', driver: 'piloting', infiltrator: 'stealth' };
 const PINS = ['#ff4f7b', '#36d6c3', '#f5b942', '#b48cff', '#5fe0a5', '#ff9a5a'];
@@ -440,7 +440,7 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
             const fight = r.fight && r.handler && r.fight.down >= 0.1 ? 'A fight here could put someone down.' : '';
             const head = `
             <p class="cover__name">${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</p>
-            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)} rolls ${esc(statLabel(r.handler.stat).toLowerCase())} (${r.handler.value}) <span class="cover__vs">and needs ${r.need >= 20 ? 'a 20' : `${r.need} or more`} on the die</span>.` : 'Nobody on the team can do this.'}${fight ? ` ${esc(fight)}` : ''}</p>
+            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)}'s ${esc(statLabel(r.handler.stat).toLowerCase())} is ${r.handler.value}, <span class="cover__vs">so they need ${r.need >= 20 ? 'a 20' : `${r.need} or more`} on the die</span>.` : 'Nobody on the team can do this.'}${fight ? ` ${esc(fight)}` : ''}</p>
             <span class="cover__risk">${r.effective === 'low' || r.effective === 'safe' ? '' : riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
             ${rollLine}`;
             // Tap the row for the sum behind the badge (no hover: a native <details>).

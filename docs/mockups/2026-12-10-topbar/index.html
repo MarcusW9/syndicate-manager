@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top bar: one bar on every tab, smaller</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--accent-2:#3de8d8;--warn:#f2d541;--amber:#f5b942;--display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#050607;color:var(--text);font:15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;padding:24px}
+h1{font:700 26px var(--display);letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+.lead{color:var(--muted);max-width:900px;margin:0 0 28px}
+.opt{margin:0 0 44px}
+.opt h2{font:700 20px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);margin:0 0 4px}
+.opt p{margin:0 0 6px;color:var(--muted);max-width:1000px}
+.opt .save{color:var(--text);font:600 14px var(--display);letter-spacing:.08em;text-transform:uppercase}
+.save b{color:var(--accent-2)}
+.screen{width:1280px;max-width:100%;overflow:hidden;background:var(--bg);background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(61,232,216,.025) 1px,transparent 1px);background-size:32px 32px;border:1px solid var(--line);position:relative;margin-top:10px}
+.row{display:flex}
+.disp{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+/* top bar */
+.tb{display:flex;align-items:center;gap:18px;background:#0a0c0f;border-bottom:1px solid var(--line);position:relative;padding:0 16px}
+.tb::after{content:'';position:absolute;left:16px;bottom:-1px;width:48px;height:2px;background:var(--accent)}
+.date{font:700 19px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.cash{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.cash small{font:700 11px var(--display);letter-spacing:.16em;color:var(--muted)}
+.cash strong{font:700 19px var(--display)}
+.cash em{font-style:normal;color:var(--accent-2);font:700 13px var(--display);border-bottom:1px dotted var(--accent-2)}
+.go{margin-left:auto;border:1px solid var(--accent);color:var(--accent);font:700 17px var(--display);letter-spacing:.14em;text-transform:uppercase;padding:0 18px;height:44px;display:flex;align-items:center;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.pips{display:flex;gap:3px}.pips i{width:18px;height:8px;background:#2a303b}.pips i.t{background:var(--accent-2)}.pips i.b{background:none;border:1px solid var(--warn)}
+/* rail */
+.rail{width:68px;flex:0 0 68px;border-right:1px solid var(--line);display:grid;align-content:start;gap:6px;padding-top:10px}
+.rail span{display:grid;justify-items:center;gap:3px;font:700 10px var(--display);letter-spacing:.08em;color:var(--muted);padding:8px 0}
+.rail span::before{content:'';width:20px;height:18px;border:1.5px solid currentColor}
+.rail span.on{color:var(--accent)}
+.main{flex:1;padding:var(--gap,32px) 32px 24px}
+.subtabs{display:flex;align-items:center;gap:0}
+.subtabs span{font:700 16px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 22px;height:var(--tabh,66px);display:flex;align-items:center;border:1px solid var(--line);margin-right:-1px}
+.subtabs span.on{color:var(--accent-2);background:rgba(61,232,216,.06);box-shadow:inset 0 2px 0 var(--accent-2)}
+.status{margin-left:auto;font-size:19px;color:var(--muted);white-space:nowrap}.status b{color:var(--text);font-weight:600}
+.rename{margin-left:18px;border:1px solid var(--accent-2);color:var(--accent-2);font:700 13px var(--display);letter-spacing:.16em;padding:0 18px;height:44px;display:flex;align-items:center}
+.panel{margin-top:var(--pgap,20px);background:linear-gradient(var(--panel-2),var(--panel));border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);height:150px;padding:14px 20px}
+.panel .k{font:700 14px var(--display);letter-spacing:.2em;color:var(--muted)}.panel .k b{color:var(--accent-2)}
+.panel .ln{height:12px;background:#1d222b;margin:16px 0 0;width:70%}.panel .ln+.ln{width:55%}
+/* ruler */
+.ruler{position:absolute;right:0;top:0;width:150px;border-left:1px dashed var(--warn);font:700 12px var(--display);letter-spacing:.1em;color:var(--warn);padding:0 0 0 6px;display:flex;align-items:flex-end;background:rgba(242,213,65,.04)}
+/* option A week strip */
+.wk{display:flex;gap:2px;height:44px;align-items:stretch}
+.wk div{width:64px;display:grid;align-content:center;justify-items:center;border-bottom:2px solid transparent;font:600 13px var(--display);letter-spacing:.06em;color:var(--muted);line-height:1.05}
+.wk div b{color:var(--text);font-weight:700}
+.wk div.t{border-color:var(--accent-2);background:rgba(61,232,216,.07)}.wk div.t b{color:var(--accent-2)}
+.wk div small{font:700 11px var(--display);color:var(--amber);letter-spacing:.04em;white-space:nowrap}
+.wk div small.r{color:var(--accent)}
+/* option B ticker */
+.tick{display:flex;gap:14px;align-items:center;font:600 14px var(--display);letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.tick .d{color:var(--amber)}
+/* phone */
+.phones{display:flex;gap:24px;flex-wrap:wrap}
+.phone{width:390px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.phone .tb{gap:10px;padding:0 12px;height:52px}
+.phone .date{font-size:16px}.phone .cash strong{font-size:16px}
+.phone .wk div{width:auto;flex:1}
+.cap{font:600 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
+.note{border-left:2px solid var(--accent-2);padding:4px 12px;margin:10px 0 0;color:var(--text);max-width:1000px}
+</style></head><body>
+
+<h1>Top bar: the same on every tab, and smaller</h1>
+<p class="lead">Today puts the week's days in the top bar; every other tab shows seven pips and "¥10,700 due Sun" on a second line, so the bar is a different shape on each. Each option below makes one bar for every tab and takes back height. The <span style="color:var(--warn)">yellow ruler</span> on the right marks where the first panel starts. The sub-tab gap fix (your second point) is in every option except "Now": the page starts 12px under the bar instead of 32px, the sub-tabs are 48px tall instead of 66px, and the status line and Rename sit on the same row.</p>
+
+<!-- NOW -->
+<section class="opt">
+  <h2>Now (Tong › Halls)</h2>
+  <p>Bar about 92px, then a 32px gap, 66px sub-tabs and a 20px gap. The first panel starts at <b>about 212px</b>.</p>
+  <div class="screen" style="--gap:32px;--tabh:66px">
+    <div class="tb" style="height:92px;align-items:center">
+      <div style="display:grid;gap:6px"><div class="row" style="gap:16px;align-items:center"><span class="date">Mon · Wk 49</span><span class="pips"><i class="t"></i><i></i><i></i><i></i><i></i><i></i><i class="b"></i></span></div><span class="disp" style="font-size:13px;color:var(--muted);letter-spacing:.12em">¥10,700 due Sun</span></div>
+      <div class="cash" style="margin-left:120px"><small>CASH</small><strong>¥102,780</strong><em>▲ ¥19,050</em></div>
+      <span class="go" style="height:58px;font-size:19px">Advance to Tue</span>
+    </div>
+    <div class="row"><div class="rail"><span>Today</span><span>City</span><span class="on">Tong</span><span>Roster</span><span>Jobs</span></div>
+      <div class="main"><div class="subtabs"><span class="on">Halls</span><span>Armoury</span><span>Elders' Table</span><div class="status"><b>Dark Legion</b> · Street tong, 1st of 12 · <b>2</b> halls · <b>12/14</b> beds</div><span class="rename">Rename ✎</span></div>
+      <div class="panel"><div class="k">HALLS // <b>2 OF 5 DISTRICTS</b></div><div class="ln"></div><div class="ln"></div></div></div></div>
+    <div class="ruler" style="height:212px">212px</div>
+  </div>
+</section>
+
+<!-- A -->
+<section class="opt">
+  <h2>A · The week strip everywhere, one line</h2>
+  <p>Today's seven days go in the bar on every tab, squeezed to one line each: day and date, and under it only what costs you (◆ bills with the amount in amber, a lead's last day by name, a raid in red). The two-line "Mon 337 / Today" heading goes; today is the teal cell. A tap on a marked day opens its line (the bills already do). Bar 56px.</p>
+  <p class="save">First panel at <b>about 136px</b> · saves 76px</p>
+  <div class="screen" style="--gap:12px;--tabh:48px;--pgap:14px">
+    <div class="tb" style="height:56px">
+      <span class="date">Mon · Wk 49</span>
+      <div class="wk"><div class="t"><b>Mon 337</b></div><div>Tue 338</div><div>Wed 339<small>◆ Fishball</small></div><div>Thu 340</div><div>Fri 341</div><div>Sat 342</div><div>Sun 343<small>◆ ¥10,700</small></div></div>
+      <div class="cash"><small>CASH</small><strong>¥102,780</strong><em>▲ ¥19,050</em></div>
+      <span class="go">Advance to Tue</span>
+    </div>
+    <div class="row"><div class="rail"><span>Today</span><span>City</span><span class="on">Tong</span><span>Roster</span><span>Jobs</span></div>
+      <div class="main"><div class="subtabs"><span class="on">Halls</span><span>Armoury</span><span>Elders' Table</span><div class="status"><b>Dark Legion</b> · Street tong, 1st of 12 · <b>2</b> halls · <b>12/14</b> beds</div><span class="rename">Rename ✎</span></div>
+      <div class="panel"><div class="k">HALLS // <b>2 OF 5 DISTRICTS</b></div><div class="ln"></div><div class="ln"></div></div></div></div>
+    <div class="ruler" style="height:136px">136px</div>
+  </div>
+  <div class="phones" style="margin-top:14px">
+    <div><div class="phone"><div class="tb"><span class="date">Mon · W49</span><div class="cash" style="margin-left:auto"><strong>¥102,780</strong><em>▲19k</em></div></div>
+      <div class="wk" style="padding:0 6px;border-bottom:1px solid var(--line)"><div class="t"><b>M</b></div><div>T</div><div>W<small>◆</small></div><div>T</div><div>F</div><div>S</div><div>S<small>◆ 10.7k</small></div></div></div>
+      <p class="cap">Phone: the week as a second 44px row (Advance stays in the dock)</p></div>
+  </div>
+</section>
+
+<!-- B -->
+<section class="opt">
+  <h2>B · Pips and one ticker line</h2>
+  <p>Keep the seven pips (they are small) and put what's coming on the same line as words: "◆ Bills ¥10,700 Sun · Fishball's last day Wed". Both are one button that opens the week. Same bar on every tab, Today included. Bar 52px, the smallest that still fits the 44px Advance button.</p>
+  <p class="save">First panel at <b>about 132px</b> · saves 80px</p>
+  <div class="screen" style="--gap:12px;--tabh:48px;--pgap:14px">
+    <div class="tb" style="height:52px">
+      <span class="date">Mon · Wk 49</span>
+      <span class="pips"><i class="t"></i><i></i><i style="background:none;border:1px solid var(--amber)"></i><i></i><i></i><i></i><i class="b"></i></span>
+      <div class="tick"><span class="d">◆ Bills ¥10,700 Sun</span><span>·</span><span class="d">◆ Fishball's last day Wed</span></div>
+      <div class="cash" style="margin-left:auto"><small>CASH</small><strong>¥102,780</strong><em>▲ ¥19,050</em></div>
+      <span class="go" style="margin-left:8px">Advance to Tue</span>
+    </div>
+    <div class="row"><div class="rail"><span>Today</span><span>City</span><span class="on">Tong</span><span>Roster</span><span>Jobs</span></div>
+      <div class="main"><div class="subtabs"><span class="on">Halls</span><span>Armoury</span><span>Elders' Table</span><div class="status"><b>Dark Legion</b> · Street tong, 1st of 12 · <b>2</b> halls · <b>12/14</b> beds</div><span class="rename">Rename ✎</span></div>
+      <div class="panel"><div class="k">HALLS // <b>2 OF 5 DISTRICTS</b></div><div class="ln"></div><div class="ln"></div></div></div></div>
+    <div class="ruler" style="height:132px">132px</div>
+  </div>
+  <div class="phones" style="margin-top:14px">
+    <div><div class="phone"><div class="tb"><span class="date">Mon · W49</span><span class="pips"><i class="t" style="width:10px"></i><i style="width:10px"></i><i style="width:10px;background:none;border:1px solid var(--amber)"></i><i style="width:10px"></i><i style="width:10px"></i><i style="width:10px"></i><i class="b" style="width:10px"></i></span><div class="cash" style="margin-left:auto"><strong>¥102,780</strong></div></div></div>
+      <p class="cap">Phone: one 52px row; a tap on the pips opens the week</p></div>
+  </div>
+</section>
+
+<!-- C -->
+<section class="opt">
+  <h2>C · Sub-tabs share the bar</h2>
+  <p>The biggest saving. The date and week pips move to the top of the side rail (where the fold button is now), and the page's sub-tabs move up into the bar beside cash and Advance. The status line ("Dark Legion · Street tong…") becomes the page's first line. Today, with no sub-tabs, shows the week line from B in that space. One 56px row does the work of two.</p>
+  <p class="save">First panel at <b>about 110px</b> · saves 102px</p>
+  <div class="screen" style="--gap:12px;--pgap:12px">
+    <div class="row" style="align-items:stretch">
+      <div style="width:68px;flex:0 0 68px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;align-content:center;justify-items:center;height:56px;background:#0a0c0f"><span class="disp" style="font-size:13px;line-height:1">Mon</span><span class="disp" style="font-size:11px;color:var(--muted)">Wk 49</span></div>
+      <div class="tb" style="height:56px;flex:1;padding-left:32px">
+        <div class="subtabs" style="--tabh:56px"><span class="on" style="border-top:0;border-bottom:0">Halls</span><span style="border-top:0;border-bottom:0">Armoury</span><span style="border-top:0;border-bottom:0">Elders' Table</span></div>
+        <span class="pips" style="margin-left:auto"><i class="t"></i><i></i><i style="background:none;border:1px solid var(--amber)"></i><i></i><i></i><i></i><i class="b"></i></span>
+        <div class="cash"><small>CASH</small><strong>¥102,780</strong><em>▲ ¥19,050</em></div>
+        <span class="go" style="margin-left:0">Advance to Tue</span>
+      </div>
+    </div>
+    <div class="row"><div class="rail"><span>Today</span><span>City</span><span class="on">Tong</span><span>Roster</span><span>Jobs</span></div>
+      <div class="main"><div class="row" style="align-items:center"><div class="status" style="margin-left:0;font-size:17px"><b>Dark Legion</b> · Street tong, 1st of 12 · <b>2</b> halls · <b>12/14</b> beds</div><span style="margin-left:auto;color:var(--accent-2);font:700 13px var(--display);letter-spacing:.16em">RENAME ✎</span></div>
+      <div class="panel"><div class="k">HALLS // <b>2 OF 5 DISTRICTS</b></div><div class="ln"></div><div class="ln"></div></div></div></div>
+    <div class="ruler" style="height:110px">110px</div>
+  </div>
+  <p class="note">The cost: the sub-tabs leave the page they belong to, and a phone can't fit them in the bar, so the phone keeps them on the page. The rule that a page's tabs sit above its content no longer holds on a desktop.</p>
+</section>
+
+<p class="note"><b>My pick: A.</b> It is Today's strip, which you already like, made one line high and shown on every tab, so the bar never changes shape. B is smaller still but turns the week back into pips. C saves the most but splits a page's sub-tabs from the page.</p>
+</body></html>
