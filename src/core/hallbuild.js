@@ -3,7 +3,7 @@
 // that can take a piece are worked out from the map, never stored. A raid is fought on the map with
 // the pieces on it, so they're cover like any other (core/fightspots.js). Pure logic.
 
-import { HALL_BUILD, PIECES, ROOMS } from '../data/hallBuild.js';
+import { HALL_BUILD, PIECES, ROOMS, DORM_TIERS } from '../data/hallBuild.js';
 import { HALLS, HALL, pickSite } from '../data/sites.js';
 import { siteRects } from './fightspots.js';
 import { hallIn, syncHalls } from './halls.js';
@@ -306,6 +306,30 @@ export function canAddBeds(state, district) {
   if (layBeds(structuredClone(hall), ROOMS.extraBeds) > 0) return { ok: false, reason: 'No room for them: add a floor first' };
   if (state.cash < ROOMS.extraCost) return { ok: false, reason: `Needs ${money(ROOMS.extraCost)}` };
   return { ok: true, reason: 'ready' };
+}
+
+/** Can this dorm go up a tier (data/hallBuild.js DORM_TIERS)? { ok, reason, next } */
+export function canUpgradeDorm(state, district, roomId) {
+  const hall = hallIn(state, district);
+  if (!hall) return { ok: false, reason: 'No such hall' };
+  const room = (hall.rooms ?? []).find((r) => r.id === roomId);
+  if (!room || room.kind !== 'dorm') return { ok: false, reason: 'Not a dorm' };
+  const next = DORM_TIERS[(room.tier ?? 0) + 1];
+  if (!next) return { ok: false, reason: `${DORM_TIERS[room.tier ?? 0].name}: as good as it gets` };
+  if (hallShut(state, district)) return { ok: false, reason: 'The hall is shut after a raid', next };
+  if (state.cash < next.cost) return { ok: false, reason: `Needs ${money(next.cost)}`, next };
+  return { ok: true, reason: 'ready', next };
+}
+
+/** Put a dorm up a tier. Returns the new state, or prev. */
+export function upgradeDorm(prev, district, roomId) {
+  const c = canUpgradeDorm(prev, district, roomId);
+  if (!c.ok) return prev;
+  const state = copyState(prev);
+  const room = hallIn(state, district).rooms.find((r) => r.id === roomId);
+  room.tier = (room.tier ?? 0) + 1;
+  moveCash(state, -c.next.cost, `Built: ${c.next.name.toLowerCase()} in a dorm`);
+  return state;
 }
 
 /** Buy the extra bunks: two more beds, into a small dorm or a new one. Returns the new state, or prev. */

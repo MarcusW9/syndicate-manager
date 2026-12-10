@@ -15,7 +15,7 @@ import { APEX_GEAR } from '../src/data/apexGear.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-import { putRoom, setBeds } from '../src/core/hallrooms.js';
+import { putRoom, setBeds, dormsOf } from '../src/core/hallrooms.js';
 
 const [outArg] = process.argv.slice(2);
 const out = `${outArg ?? 'docs/screenshots/hall-page'}/`.replace(/\/+$/, '/');
@@ -41,6 +41,7 @@ state.halls.push(setBeds({ district: 'nightMarket', rent: 1500, level: 2, opened
   if (['Thimble', 'Ledger', 'Rivet', 'Sparrow'].includes(handle)) op.hall = 'nightMarket';
   state.crew.push(op);
 });
+dormsOf(state.halls[1]).forEach((d, i) => { d.tier = [2, 1][i] ?? 0; }); // the Night Market's dorms: pods and capsules (2026-12-10)
 state.crew.find((o) => o.id === 'mk-kettle').age = 41;
 state.crew.find((o) => o.id === 'mk-ledger').age = 39;
 syncHalls(state);
@@ -100,6 +101,7 @@ try {
   await shot(desk, '06b-inside-pick', [sw, '[data-action="hall-building"]', '.hi-slot.is-empty']);
   await shot(desk, '06c-inside-home', ['[data-action="hall-building"]']);
   await shot({ width: 1280, height: 720 }, '06d-small-desk-inside', ['[data-action="hall-building"]']);
+  await shot(desk, '06e-inside-dorm', ['[data-action="hall-building"]', '.hi-slot.is-dorm']); // a dorm picked: its tier, the next one up
   await shot(desk, '07-crew-full', [tab('crew')]);
   await shot(desk, '08-grow-home', [tab('grow')]);
   await shot(desk, '09-build-home', [tab('build')]);

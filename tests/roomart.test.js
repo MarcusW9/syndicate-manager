@@ -14,7 +14,7 @@ import { buildingParts } from '../src/core/hallrooms.js';
 
 test('every kind of room has a picture, and so does an empty slot; each draws cleanly and says what it shows', () => {
   for (const kind of Object.keys(PIECES).filter((k) => PIECES[k].kind === 'room')) assert.ok(ROOM_KEYS.includes(kind), `${kind} has a picture`);
-  for (const key of ['empty', 'dorm-a-4', 'dorm-a-2', 'dorm-b-4', 'dorm-b-2']) assert.ok(ROOM_KEYS.includes(key), key);
+  for (const key of ['empty', 'dorm-a-4', 'dorm-a-2', 'dorm-b-4', 'dorm-b-2', 'dorm-capsules-4', 'dorm-capsules-2', 'dorm-pods-4', 'dorm-pods-2']) assert.ok(ROOM_KEYS.includes(key), key);
   for (const key of ROOM_KEYS) {
     const svg = roomScene(key);
     assert.match(svg, /^<svg viewBox="0 0 620 340" /, key);
@@ -31,6 +31,8 @@ test('a slot shows its room: a dorm by its side of the floor and how many it sle
   assert.equal(roomKey({ kind: 'dorm', beds: 2 }, 1), 'dorm-b-2');
   assert.equal(roomKey({ kind: 'dorm', beds: 3 }, 2), 'dorm-a-4', 'three beds is the second bunk half made up');
   assert.equal(roomKey({ kind: 'clinic' }, 1), 'clinic');
+  assert.equal(roomKey({ kind: 'dorm', beds: 4, tier: 1 }, 1), 'dorm-capsules-4', 'a capsule dorm looks the same on either side');
+  assert.equal(roomKey({ kind: 'dorm', beds: 2, tier: 2 }, 0), 'dorm-pods-2');
 });
 
 test('a baked room is an image with its description; without one, the SVG once it loads; the SVG is not in the main download', async () => {
@@ -101,4 +103,23 @@ test('the compound plan is the picture under what isn\'t ours yet, the defences 
   await loadCompounds();
   assert.match(planSvg(s, 'oldTown', { compound: true }), /siteplan--art/, 'loaded: the picture');
   assert.doesNotMatch(planSvg(s, 'oldTown', { compound: true, art: false }), /siteplan--art/, 'art: false keeps the plain plan');
+});
+
+test('a dorm\'s panel says its tier and offers the next one up; its chip says it past bunks', async () => {
+  const { buildingPanel, roomName } = await import('../src/ui/hallinside.js');
+  const { dormsOf } = await import('../src/core/hallrooms.js');
+  const s = createNewGame({ seed: 3, startCrew: 'fresh' });
+  s.inbox = []; s.cash = 1e6;
+  const hall = s.halls[0];
+  const dorm = dormsOf(hall)[0];
+  const pick = { part: dorm.part, slot: dorm.slot };
+  let html = buildingPanel(s, hall.district, dorm.part, pick);
+  assert.match(html, /Dorm · Bunks/);
+  assert.match(html, /data-action="dorm-up" data-id="[^"]+">Fit capsules · ¥3,000/);
+  dorm.tier = 2;
+  html = buildingPanel(s, hall.district, dorm.part, pick);
+  assert.match(html, /Dorm · Pods/);
+  assert.doesNotMatch(html, /dorm-up/, 'nothing past pods');
+  assert.equal(roomName(dorm), 'Dorm · Pods');
+  assert.equal(roomName({ kind: 'dorm', tier: 0 }), 'Dorm');
 });

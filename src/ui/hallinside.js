@@ -4,9 +4,9 @@
 // the roof. Beside it, the picked slot: what can be built there, or the room in it and what it does. Rooms are slots
 // since save v113 (core/hallrooms.js); the rules and prices are core/hallbuild.js. Markup only.
 
-import { PIECES, ROOMS, DORM } from '../data/hallBuild.js';
+import { PIECES, ROOMS, DORM, DORM_TIERS } from '../data/hallBuild.js';
 import { buildingParts, floorsOf, floorRange, roomAt, slotFloor, roomsIn } from '../core/hallrooms.js';
-import { canBuildRoom, canRemoveRoom, canAddFloor, canAddBeds, refundOf, hallMap } from '../core/hallbuild.js';
+import { canBuildRoom, canRemoveRoom, canAddFloor, canAddBeds, canUpgradeDorm, refundOf, hallMap } from '../core/hallbuild.js';
 import { hallIn, residents, sleepersOf } from '../core/halls.js';
 import { money } from '../core/money.js';
 import { esc } from './shared.js';
@@ -30,7 +30,8 @@ export function roomLine(state, hall, room, sleepers = sleepersOf(state, hall)) 
   }
   return PIECES[room.kind]?.what ?? '';
 }
-export const roomName = (room) => (room ? (room.kind === 'dorm' ? DORM.name : PIECES[room.kind]?.name ?? room.kind) : 'Empty');
+/** A dorm says its tier past bunks (Capsules, Pods: data/hallBuild.js DORM_TIERS). */
+export const roomName = (room) => (room ? (room.kind === 'dorm' ? (room.tier ? `${DORM.name} · ${DORM_TIERS[room.tier].name}` : DORM.name) : PIECES[room.kind]?.name ?? room.kind) : 'Empty');
 
 /** The slots of a building, top floor first: [{ floor, slots: [{ slot, room }] }]. */
 export function floorsTopDown(hall, part) {
@@ -87,8 +88,13 @@ export function buildingPanel(state, district, part, pick) {
     const who = sleepersOf(state, hall).get(room.id) ?? [];
     const extra = canAddBeds(state, district);
     const bunks = !hall.extraBeds && room.beds < ROOMS.dormBeds ? `<div class="hi-act">${extra.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(district)}">Two more bunks · ${esc(money(ROOMS.extraCost))}</button>` : why(extra)}</div>` : '';
-    return `<p class="tx-intro"><b>${esc(DORM.name)}</b> · ${esc(where)} · ${room.beds} ${room.beds === 1 ? 'bed' : 'beds'}. ${esc(DORM.about)}</p>
-      <p class="tx-intro">${who.length ? `Sleeping here: ${who.map((o) => `<b>${esc(o.handle)}</b>`).join(', ')}.` : 'Nobody sleeps here yet.'}</p>${bunks}`;
+    // Its tier, and the next one up (Bunks, Capsules, Pods): what it does for whoever sleeps here, at home.
+    const tier = DORM_TIERS[room.tier ?? 0];
+    const up = canUpgradeDorm(state, district, room.id);
+    const next = up.next ? `<p class="tx-intro"><b>${esc(up.next.name)}</b>: ${esc(up.next.about)}</p>
+      <div class="hi-act">${up.ok ? `<button class="tx-btn" data-action="dorm-up" data-id="${esc(room.id)}">Fit ${esc(up.next.name.toLowerCase())} · ${esc(money(up.next.cost))}</button>` : why(up)}</div>` : '';
+    return `<p class="tx-intro"><b>${esc(DORM.name)} · ${esc(tier.name)}</b> · ${esc(where)} · ${room.beds} ${room.beds === 1 ? 'bed' : 'beds'}. ${esc(DORM.about)} ${esc(tier.about)}</p>
+      <p class="tx-intro">${who.length ? `Sleeping here: ${who.map((o) => `<b>${esc(o.handle)}</b>`).join(', ')}.` : 'Nobody sleeps here yet.'}</p>${bunks}${next}`;
   }
   const p = PIECES[room.kind];
   const rm = canRemoveRoom(state, district, room.id);

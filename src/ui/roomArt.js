@@ -3,10 +3,17 @@
 // scenes on first use and redraws once they are in, the way ui/districtArt.js does for the district pictures. Pure
 // strings, no DOM.
 
-/** Which picture a slot shows: a dorm by its side of the floor and its beds, another room by its kind, or the empty room. */
+/**
+ * Which picture a slot shows: a dorm by its tier (data/hallBuild.js DORM_TIERS; bunks by its side of the floor) and its
+ * beds, another room by its kind, or the empty room.
+ */
 export function roomKey(room, slot = 0) {
   if (!room) return 'empty';
-  if (room.kind === 'dorm') return `dorm-${slot % 2 ? 'b' : 'a'}-${(room.beds ?? 0) > 2 ? 4 : 2}`;
+  if (room.kind === 'dorm') {
+    const beds = (room.beds ?? 0) > 2 ? 4 : 2;
+    const tier = ['', 'capsules', 'pods'][room.tier ?? 0];
+    return tier ? `dorm-${tier}-${beds}` : `dorm-${slot % 2 ? 'b' : 'a'}-${beds}`;
+  }
   return room.kind;
 }
 

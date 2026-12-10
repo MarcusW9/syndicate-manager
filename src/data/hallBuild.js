@@ -57,6 +57,18 @@ export const DORM = {
   about: 'Where our people sleep. A dorm comes with each building we take; one with two beds is made up to four by the next two.',
 };
 
+/**
+ * A dorm's tiers (owner, 2026-12-09: "Can the bedrooms be upgraded? ... something maybe like a cyberpunk pod"; the numbers
+ * as proposed, checked with scripts/sim-dorms.mjs). A dorm's `tier` is an index here (none: 0). `rest`: the fatigue its
+ * sleepers shed a day at home is this many times the usual; `heal`: a share more injury days healed a day at home, paid in
+ * whole days on a fixed rhythm (core/time.js). `cost`: to go up to this tier from the one below. Beds stay the same.
+ */
+export const DORM_TIERS = [
+  { name: 'Bunks', about: 'Steel bunks, a curtain each if you are lucky. Rest and healing as usual.', rest: 1, heal: 0 },
+  { name: 'Capsules', about: 'Plywood capsules fitted into the room, a blind and a reading light each. Whoever sleeps here rests a quarter faster.', rest: 1.25, heal: 0, cost: 3000 },
+  { name: 'Pods', about: 'Moulded sleep pods with frosted doors and their own air. Whoever sleeps here rests half again as fast, and injuries heal a quarter faster.', rest: 1.5, heal: 0.25, cost: 7500 },
+];
+
 /** The auto turret (slice 3, owner 2026-11-06: no crew, can't be knocked out): it fires each round of a raid on its own. */
 export const TURRET = { aim: 8, damage: 5, shots: 6 };
 

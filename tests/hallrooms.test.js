@@ -5,10 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
-import { advanceDay } from '../src/core/time.js';
+import { advanceDay, podDays } from '../src/core/time.js';
 import { syncHalls, hallIn, bedsOf, freeBeds, expandHall, sleepersOf } from '../src/core/halls.js';
-import { PIECES, ROOM_EFFECT, ROOMS } from '../src/data/hallBuild.js';
-import { canBuildRoom, buildRoom, removeRoom, canRemoveRoom, canAddFloor, addFloor, canAddBeds, addBeds, hallSiteFor, canPlace } from '../src/core/hallbuild.js';
+import { PIECES, ROOM_EFFECT, ROOMS, DORM_TIERS } from '../src/data/hallBuild.js';
+import { canBuildRoom, buildRoom, removeRoom, canRemoveRoom, canAddFloor, addFloor, canAddBeds, addBeds, hallSiteFor, canPlace, canUpgradeDorm, upgradeDorm } from '../src/core/hallbuild.js';
 import { layBeds, buildingParts, freeSlots, slotCount, floorsOf, roomsFromFloor, dormsOf } from '../src/core/hallrooms.js';
 import { withdrawCost, checkRaids } from '../src/core/raids.js';
 import { RAID } from '../src/data/raids.js';
@@ -117,6 +117,60 @@ test('the clinic heals twice as fast, only for whoever lives there and only whil
   assert.equal(by(here.id), 6 - ROOM_EFFECT.clinicHeal);
   assert.equal(by(away.id), 5, 'out on a job: the usual day');
   assert.equal(by(elsewhere.id), 5, 'another hall: the usual day');
+});
+
+test('a dorm goes up a tier at a time, Bunks to Capsules to Pods, paid for; the beds stay the same', () => {
+  let s = tong();
+  const dorm = () => dormsOf(hallIn(s, 'basin'))[0];
+  assert.equal(dorm().tier ?? 0, 0, 'bunks to start');
+  s.cash = DORM_TIERS[1].cost - 1;
+  assert.equal(canUpgradeDorm(s, 'basin', dorm().id).ok, false, 'needs the cash');
+  assert.equal(upgradeDorm(s, 'basin', dorm().id), s);
+  s.cash = 1e6;
+  assert.equal(canUpgradeDorm(s, 'basin', 'nope').ok, false, 'only a dorm');
+  const beds = dorm().beds;
+  s = upgradeDorm(s, 'basin', dorm().id);
+  assert.equal(dorm().tier, 1);
+  assert.equal(s.cash, 1e6 - DORM_TIERS[1].cost);
+  s = upgradeDorm(s, 'basin', dorm().id);
+  assert.equal(dorm().tier, 2);
+  assert.equal(s.cash, 1e6 - DORM_TIERS[1].cost - DORM_TIERS[2].cost);
+  assert.equal(dorm().beds, beds, 'same beds');
+  const top = canUpgradeDorm(s, 'basin', dorm().id);
+  assert.equal(top.ok, false);
+  assert.equal(top.next, undefined, 'pods are the top');
+  assert.equal(upgradeDorm(s, 'basin', dorm().id), s);
+});
+
+test('capsules rest a quarter faster and pods half again, with injuries a quarter faster: only for who sleeps there, only at home', () => {
+  let s = tong();
+  const [here, away, elsewhere] = s.crew;
+  here.hall = 'basin'; away.hall = 'basin'; elsewhere.hall = 'oldTown';
+  away.condition.awayUntil = s.day + 20;
+  const id = dormsOf(hallIn(s, 'basin'))[0].id;
+  const fat = (st, o) => st.crew.find((x) => x.id === o.id).condition.fatigue;
+  for (const o of [here, away, elsewhere]) o.condition.fatigue = 40;
+  s = upgradeDorm(s, 'basin', id);
+  const caps = advanceDay(s);
+  assert.equal(fat(caps, here), 40 - 10, 'capsules: 8 x 1.25');
+  assert.equal(fat(caps, away), 32, 'away: no bed of ours tonight');
+  assert.equal(fat(caps, elsewhere), 32, 'another hall\'s bunks');
+  s = upgradeDorm(s, 'basin', id);
+  // upgradeDorm hands back a copy: set the new state's crew
+  for (const o of s.crew.filter((x) => [here.id, away.id, elsewhere.id].includes(x.id))) { o.condition.fatigue = 40; o.condition.injury = 'wounded'; o.condition.injuryDays = 20; }
+  assert.equal(fat(advanceDay(s), here), 40 - 12, 'pods: 8 x 1.5');
+  for (let d = 0; d < 4; d++) s = advanceDay(s);
+  const inj = (o) => s.crew.find((x) => x.id === o.id).condition.injuryDays;
+  assert.equal(inj(here), 20 - 5, 'four days and a quarter more: one extra day in four');
+  assert.equal(inj(away), 16);
+  assert.equal(inj(elsewhere), 16);
+});
+
+test('a share of a day is paid in whole days on a fixed rhythm', () => {
+  const days = (rate, n) => Array.from({ length: n }, (_, i) => podDays(rate, i + 1)).join('');
+  assert.equal(days(0.25, 8), '00010001');
+  assert.equal(days(0.5, 4), '0101');
+  assert.equal(days(0, 4), '0000');
 });
 
 test('the canteen: fatigue goes faster at home', () => {
