@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-10 | The end card's buttons sized to their words | (this change) | The usual set (`01`-`50`); the end card (`16`) with the two buttons centred. Plus `65-01` (phone) and `65-02` (844×390) from `scripts/capture-job-debrief.mjs`. | [2026-12-10-short-end-buttons](2026-12-10-short-end-buttons/) |
 | 2026-12-10 | Shorter buttons at a job's end | (this change) | The usual set (`01`-`50`); the end card (`16`) with "Report" and "Head home". Plus `65-01` (phone) and `65-02` (844×390) from `scripts/capture-job-debrief.mjs`. | [2026-12-10-short-buttons](2026-12-10-short-buttons/) |
 | 2026-12-10 | A smaller stamp in landscape | (this change) | Only `65-01` from `scripts/capture-job-debrief.mjs`: the end card at 844×390 with the smaller chop (the usual set does not show phones held sideways, so it was not retaken). | [2026-12-10-end-card-smaller-stamp](2026-12-10-end-card-smaller-stamp/) |
 | 2026-12-10 | The end card's square stamp, over the whole screen | (this change) | The usual set (`01`-`50`); the end card (`16`) now covers the top bar. Plus `65-*`: the end card at 844×390 (`65-01`), 667×375 (`65-02`), 932×430 (`65-03`) and upright at 390 (`65-04`), from `scripts/capture-job-debrief.mjs` and `scripts/audit-watch-landscape.mjs`. | [2026-12-10-end-card-square-stamp](2026-12-10-end-card-square-stamp/) |

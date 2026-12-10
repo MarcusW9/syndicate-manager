@@ -2278,7 +2278,8 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .finale__tag { font: 600 0.66rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .finale__tag.is-good { color: #5fe0a5; } .finale__tag.is-warn { color: var(--warn); } .finale__tag.is-bad { color: var(--danger); } .finale__tag.is-star { color: #f2d541; }
 .finale__line { margin: 0; color: var(--muted); font-size: 0.9rem; }
-.finale__btns { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 8px; }
+.finale__btns { width: 100%; display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.finale__btns .btn { flex: 0 0 auto; min-width: 120px; min-height: 44px; padding-left: 22px; padding-right: 22px; } /* sized to their words (owner, 2026-12-10: "the buttons can be shorter themselves") */
 .finale__btns .btn--ghost { border: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .finale, .finale__card, .finale--stamped .finale__card, .finale__stamp, .finale__title, .finale__op { animation: none; } .finale__stamp { opacity: 1; } }
 
