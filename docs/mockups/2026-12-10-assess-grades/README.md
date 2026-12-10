@@ -41,7 +41,7 @@ Three ways:
 - **1, metal plate** (`phone-I1.png`): a polished plate in the rank's colour, the letter dark and stamped.
 - **2, neon** (`phone-I2.png`): a dark plate with a lit outline and a glowing letter.
 - **3, rank letter** (`phone-I3.png`): no plate; a big gradient letter with a thick dark edge and a drop shadow, like a character's rank on a card.
-- `compare-I.png` (the three side by side), `phone-I1p.png` and `phone-I3p.png` (the sheet open), `phone-I3full.png` (look 3 on the whole page). On the whole page at 390 wide, all three: `phone-I1full.png`, `phone-I2full.png`, `phone-I3page.png`, side by side in `compare-I-page.png` (owner: "How does that look on the page").
+- `compare-I.png` (the three side by side), `phone-I1p.png` and `phone-I3p.png` (the sheet open), `phone-I3full.png` (look 3 on the whole page). On the whole page at 390 wide, all three: `phone-I1full.png`, `phone-I2full.png`, `phone-I3page.png`, side by side in `compare-I-page.png` (owner: "How does that look on the page"). Smaller letters (owner: "Can we see them with the letters a bit smaller"): the overall badge 72 to 48 px, the small ones 34 to 24 px, the chips still 44 px tall to tap: `phone-I1sm.png`, `phone-I2sm.png`, `phone-I3sm.png`, side by side in `compare-I-small.png`.
 
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.

@@ -295,7 +295,7 @@ const sheet = (style) => `<div class="isheet__dim"></div><div class="isheet iw--
   ${['S', 'A', 'B', 'C', 'D'].map((g) => `<div class="isheet__r">${rk(g)}<span>${RANKW[g][0].toUpperCase() + RANKW[g].slice(1)}</span></div>`).join('')}
   <p class="small" style="margin:12px 0 0">Jax: "Quieter than any of them. Don't put a gun in their hands."</p>
   <p class="small muted" style="margin:6px 0 0">A first look. A second look shows their traits.</p></div>`;
-const iPage = (style) => r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesI(style) + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'));
+const iPage = (style, sm = '') => r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesI(style + sm) + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'));
 const iStack = (style) => `<div class="ipane">${gradesI(style)}</div>`;
 
 const css = `
@@ -407,6 +407,11 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .isheet{position:absolute;left:12px;right:12px;bottom:12px;padding:16px;background:linear-gradient(var(--panel-2),var(--panel));border:1px solid var(--a2);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
 .isheet__x{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
 .isheet__r{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:.92rem}
+/* Round 8, smaller letters (owner: "Can we see them with the letters a bit smaller"). */
+.iw--sm .rk{width:24px;height:24px;flex-basis:24px;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}.iw--sm .rk b{font-size:1.05rem}
+.iw--sm .rk--big{width:48px;height:48px;flex-basis:48px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}.iw--sm .rk--big b{font-size:2.15rem}
+.iw--rank.iw--sm .rk{clip-path:none}.iw--rank.iw--sm .rk b{font-size:1.35rem;-webkit-text-stroke:1.2px #07090c}.iw--rank.iw--sm .rk--big b{font-size:2.9rem;-webkit-text-stroke:2px #07090c}
+.iw--sm .iover{margin:2px 0 10px}.iw--sm .iover__w{font-size:1.1rem}.iw--sm .ichip{gap:7px}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -467,6 +472,9 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="look" id="I1full"><h3>On the page (metal plate)</h3>${r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)')) + iPage('metal')}</div>
 <div class="look" id="I2full"><h3>On the page (neon)</h3>${r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)')) + iPage('neon')}</div>
 <div class="look" id="I3page"><h3>On the page (rank letter)</h3>${r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)')) + iPage('rank')}</div>
+</div>
+<div class="looks">
+${['metal', 'neon', 'rank'].map((st, i) => `<div class="look" id="I${i + 1}sm"><h3>Smaller letters (${['metal plate', 'neon', 'rank letter'][i]})</h3>${iPage(st, ' iw--sm')}</div>`).join('')}
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -477,7 +485,7 @@ const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2', 'I1', 'I2', 'I3', 'I1p', 'I3p', 'I3full', 'I1full', 'I2full', 'I3page']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2', 'I1', 'I2', 'I3', 'I1p', 'I3p', 'I3full', 'I1full', 'I2full', 'I3page', 'I1sm', 'I2sm', 'I3sm']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
 console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, phone-G0/G1/G3.png, phone-H1/H2.png, phone-I*.png, desktop.png');
