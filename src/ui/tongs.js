@@ -346,7 +346,7 @@ function nameProfile(state, slugId, back) {
  * a lit portrait outline, a seal badge and a bar by the name, headings), the street's word, the slate link, four readouts, and
  * what the read says (development and its notes).
  */
-function namePanel(state, card, r, k, back) {
+function namePanel(state, card, r, k, back, readHere = true) {
   const where = r.tong ? `with ${r.tong}` : r.from ? `lately of ${r.from}` : 'between tongs';
   const slate = bookLine(state, card.runnerId ?? card.id);
   const word = fill(RATING_WORDS[r.word] ?? '', { role: r.role, home: inText(r.home) }).replace(/^./, (c) => c.toUpperCase());
@@ -360,13 +360,15 @@ function namePanel(state, card, r, k, back) {
     <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
       ${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}<p class="small">${esc(word)}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>
     <div class="cx-reads">${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
-    <div class="cx-file__body">${r.potential ? k.potential : '<h2>Development</h2><p class="small muted">Not seen yet.</p>'}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}</div>
+    ${readHere ? `<div class="cx-file__body">${readBody(r, k)}</div>` : ''}
   </section>`;
 }
+/** What the read says: development and its notes (on the name's panel in City, in What we know on Leads). */
+const readBody = (r, k) => `${r.potential ? k.potential : '<h2>Development</h2><p class="small muted">Not seen yet.</p>'}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}`;
 /** What we know, as a file panel (stats as a spectrum with meters, traits, skills and gear); `foot` closes it. */
-const knowPanel = (r, k, foot = '') => `<section class="jx-panel tongs cx-file cx-know" aria-label="What we know">
+const knowPanel = (r, k, foot = '', read = '') => `<section class="jx-panel tongs cx-file cx-know" aria-label="What we know">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">File // </span>What we know', r.stats ? 'Scouted' : 'Street word only')}
-    <div class="cx-file__body nameknow">${k.stats}${k.traits}${k.gear}</div>${foot}
+    <div class="cx-file__body nameknow">${k.stats}${k.traits}${read}${k.gear}</div>${foot}
   </section>`;
 
 /**
@@ -402,7 +404,9 @@ export function renderLeadName(state, slugId, back = 'Leads') {
     ${wageLine}
     <div class="cx-file__body">${a.reason === 'head' ? '' : `${r.head ? `<p class="small cx-deal__head">${esc(fill(HEAD_DEAL.line, { tong: r.tong ?? '' }))}</p>` : ''}<p class="small muted">${esc(premium)}</p><p class="small muted cx-deal__drew">${esc(drew)}</p>`}${sign}${scout}</div>
   </section>`;
-  return `<div class="jx cx cx-page cx-lead">${namePanel(state, card, r, k, back)}${deal}${knowPanel(r, k)}</div>`;
+  // The read (development and its notes) sits in What we know here, so the Deal and Sign fit the first screen (2026-12-10, owner:
+  // "bottom left doesn't fit in first viewport").
+  return `<div class="jx cx cx-page cx-lead">${namePanel(state, card, r, k, back, false)}${deal}${knowPanel(r, k, '', readBody(r, k))}</div>`;
 }
 
 /**
