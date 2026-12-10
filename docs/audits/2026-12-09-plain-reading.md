@@ -93,8 +93,10 @@ The owner asked for another pass over the job screens. Read from the screen text
 | | If it fails, Signal takes a light injury, though Signal's good judgement may make it lighter. | If it fails, Signal takes a light injury, though their good judgement may spare them. (A serious one: "may make it light".) |
 | End card and result card (`ui/jobscreen.js`) | Madam Rao: trust +5 / Heat +0 | Madam Rao thinks more of you (trust +5). / No heat (as the report says it) |
 | Report (`core/mission.js`) | Heat +0. / Heat +2. | No heat from this job. / Heat went up by 2. |
+| The face-off on the live job (`ui/duel.js`) | 9 + d20 = ? · NEED 16 | Needs 7+ on the die, with "hacking 9 + 19 = 28 against 16" in small print under it |
+| The dice behind a feed line or report line, on tap (`ui/messages.js`, `ui/jobscreen.js`) | Die 19 + tech 9 = 28 · needed 16 | Rolled 19, and needed 7 or more on the die. (Die 19 + hacking 9 = 28, against 16.) |
 
-Left as they are: the approach chips (+1 STEALTH, +1 DAY, BRIBES ¥100) are chips, and the guide allows a bare number on a chip. The live roll reads "9 + d20 = ? NEED 16" while the plan says "needs 7 or more on the die". Both are right, because the live sum includes the stat. Changing either would need a design call, so it's noted here rather than changed. Side work and Clients read well after the second pass. "neutral 50/100" on Clients is a label and a gauge.
+Left as they are: the approach chips (+1 STEALTH, +1 DAY, BRIBES ¥100) are chips, and the guide allows a bare number on a chip. The live roll read "9 + d20 = ? NEED 16" while the plan said "needs 7 or more on the die". Both were right, because the live sum includes the stat. The owner picked the die's number for both, so this is changed too (next table). Side work and Clients read well after the second pass. "neutral 50/100" on Clients is a label and a gauge.
 
 ## Left as they are
 

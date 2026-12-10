@@ -10,6 +10,7 @@ import { clientById } from '../core/clients.js';
 import { APPROACHES } from '../core/crew.js';
 import { money } from '../core/money.js';
 import { CALL_IN, describeCritical, describePending, currentStep, describeCrisis, fillBrief, dyingLine } from '../core/mission.js';
+import { rollDetailText } from './duel.js';
 import { renderFightOrders } from './fightorders.js';
 import { renderFightCallIn, renderFightRound } from './fightscreen.js';
 import { ORDERS, decide, handsOffAllowed, needsPlayer, watchByDay } from '../core/autorun.js';
@@ -335,6 +336,6 @@ export const watchUi = {
   dice: (r) => `
         <details class="flog__roll">
           <summary>Dice</summary>
-          <p class="small">Die ${r.die} + ${r.stat ? `${esc(r.stat)} ` : ''}${r.value} = ${r.die + r.value} · needed ${r.need}${r.notes?.length ? `<br><span class="muted">${esc(r.stat)} ${r.value}: ${esc(r.notes.join(', '))}</span>` : ''}</p>
+          <p class="small">${esc(rollDetailText(r))}${r.notes?.length ? `<br><span class="muted">${esc(r.stat)} ${r.value}: ${esc(r.notes.join(', '))}</span>` : ''}</p>
         </details>`,
 };
