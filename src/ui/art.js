@@ -1053,11 +1053,19 @@ export const RIFLE_FINISHES = {
  * tail (the back of the stock, for things that hang), face (flat on the stock), swivel (the
  * front sling swivel).
  */
-const rect = (x, y, w, h) => ({ d: `M${x} ${y} H${x + w} V${y + h} H${x} Z`, box: [x, y, x + w, y + h] });
+// A body block with its corners eased (2026-12-10, owner: "slightly less blocky"): a cut of up to 1.3 at each corner,
+// less on small pieces, none on slivers. The box stays the block's, so clips and anchors are unchanged.
+const rn = (v) => Math.round(v * 100) / 100;
+const rect = (x, y, w, h) => {
+  const c = w < 2 || h < 2 ? 0 : rn(Math.min(1.3, w * 0.14, h * 0.26));
+  const d = c ? `M${rn(x + c)} ${y} H${rn(x + w - c)} L${rn(x + w)} ${rn(y + c)} V${rn(y + h - c)} L${rn(x + w - c)} ${rn(y + h)} H${rn(x + c)} L${x} ${rn(y + h - c)} V${rn(y + c)} Z`
+    : `M${x} ${y} H${x + w} V${y + h} H${x} Z`;
+  return { d, box: [x, y, x + w, y + h] };
+};
 export const RIFLE_FRAMES = {
   marksman: {
     parts: [
-      { role: 'stock', d: 'M6 12.6 L12 12 L25 13.6 L25 19.4 L19 19.8 L13 21.4 L6 21.8 Z', box: [6, 12, 25, 21.8] },
+      { role: 'stock', d: 'M7.2 12.5 L12 12 L25 13.6 L25 19.4 L19 19.8 L13 21.4 L7.4 21.8 Q6 21.8 6 20.4 L6 14 Q6 12.6 7.2 12.5 Z', box: [6, 12, 25, 21.8] },
       { role: 'dark', ...rect(5.2, 12.4, 1.6, 9.6) },
       { role: 'stock', ...rect(12.5, 10.6, 8.5, 2) },
       { role: 'dark', d: 'M29.6 19 L34 19 L32.4 25.4 L28.6 25.2 Z', box: [28.6, 19, 34, 25.4], grip: true },
@@ -1131,7 +1139,7 @@ export const RIFLE_FRAMES = {
   },
   heavy: {
     parts: [
-      { role: 'stock', d: 'M5 11.8 L12 11.2 L25 12.8 L25 20.2 L19 20.8 L13 22.6 L5 23 Z', box: [5, 11.2, 25, 23] },
+      { role: 'stock', d: 'M6.2 11.7 L12 11.2 L25 12.8 L25 20.2 L19 20.8 L13 22.6 L6.4 23 Q5 23 5 21.6 L5 13.2 Q5 11.8 6.2 11.7 Z', box: [5, 11.2, 25, 23] },
       { role: 'dark', ...rect(4.2, 11.6, 1.6, 11.6) },
       { role: 'dark', d: 'M29.6 20 L34 20 L32.4 26.4 L28.6 26.2 Z', box: [28.6, 20, 34, 26.4], grip: true },
       { role: 'dark', ...rect(37.6, 20, 8, 7.6), slot: 'mag' },
@@ -1342,9 +1350,9 @@ export const SIDEARM_FINISHES = {
 export const SIDEARM_FRAMES = {
   compact: {
     parts: [
-      { role: 'grip', d: 'M27 18 L40 18 L37.5 30 L24.5 30 Z', box: [24.5, 18, 40, 30] },
-      { role: 'frame', d: 'M26 14 L68 14 L68 17.4 L44 17.4 L40 18.4 L26 18.4 Z', box: [26, 14, 68, 18.4] },
-      { role: 'slide', d: 'M22 7 L70 7 L71 8 L71 14 L22 14 Z', box: [22, 7, 71, 14], slide: true },
+      { role: 'grip', d: 'M27 18 L40 18 L37.4 29.4 Q37.2 30 36.4 30 L25.4 30 Q24.4 30 24.6 29 Q25.4 23 27 18 Z', box: [24.5, 18, 40, 30] },
+      { role: 'frame', d: 'M26 14 L68 14 L66.6 17.4 L44 17.4 L40 18.4 L26 18.4 Z', box: [26, 14, 68, 18.4] },
+      { role: 'slide', d: 'M24 7 L66.6 7 Q68.4 7 69.2 8.2 L71 11 L71 13 Q71 14 70 14 L23 14 Q22 14 22 13 L22 9 Q22 7 24 7 Z', box: [22, 7, 71, 14], slide: true },
       { role: 'dark', ...rect(24, 29.4, 13.8, 1.4) },
     ],
     extra: (c) => `<path d="M40 18.4 Q41 23.4 47 22.6 L48 17.4" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><path d="M42.4 18.4 Q43.4 20 42.8 21.6" stroke="${c.f.dark}" stroke-width="0.8" fill="none"/>
@@ -1371,7 +1379,7 @@ export const SIDEARM_FRAMES = {
       { role: 'grip', d: 'M30 16 L39 16 L37.4 25 L28.4 25 Z', box: [28.4, 16, 39, 25] },
       { role: 'dark', d: 'M29 25 L37.2 25 L36.4 31.6 L28.2 31.6 Z', box: [28.2, 25, 37.2, 31.6] },
       { role: 'grip', d: 'M54 16 L58.6 16 L58 24 L54.6 24 Z', box: [54, 16, 58.6, 24] },
-      { role: 'slide', ...rect(18, 8, 46, 8), slide: true },
+      { role: 'slide', d: 'M20.4 8 L58.4 8 Q60.6 8 61.6 9.6 L64 12.4 L64 15 Q64 16 63 16 L19.2 16 Q18 16 18 14.8 L18 10.4 Q18 8 20.4 8 Z', box: [18, 8, 64, 16], slide: true },
       { role: 'dark', ...rect(64, 9.4, 12, 5.2) },
       { role: 'dark', ...rect(76, 11, 4, 2), slot: 'muzzle' },
       { role: 'dark', ...rect(6.6, 8.8, 1.6, 7) },
@@ -1397,9 +1405,9 @@ export const SIDEARM_FRAMES = {
   },
   cannon: {
     parts: [
-      { role: 'grip', d: 'M23 20 L40 20 L37 31.6 L20 31.6 Z', box: [20, 20, 40, 31.6] },
-      { role: 'frame', d: 'M22 15 L78 15 L78 19 L46 19 L42 20.4 L22 20.4 Z', box: [22, 15, 78, 20.4] },
-      { role: 'slide', d: 'M18 5 L80 5 L82 7 L82 15 L18 15 Z', box: [18, 5, 82, 15], slide: true },
+      { role: 'grip', d: 'M23 20 L40 20 L37.2 30.8 Q37 31.6 36 31.6 L21.2 31.6 Q20 31.6 20.2 30.6 Q21.2 25 23 20 Z', box: [20, 20, 40, 31.6] },
+      { role: 'frame', d: 'M22 15 L78 15 L76 19 L46 19 L42 20.4 L22 20.4 Z', box: [22, 15, 78, 20.4] },
+      { role: 'slide', d: 'M21.4 5 L76.4 5 Q78.6 5 79.6 6.6 L82 10 L82 14 Q82 15 81 15 L19.2 15 Q18 15 18 13.8 L18 8.4 Q18.4 5 21.4 5 Z', box: [18, 5, 82, 15], slide: true },
       { role: 'dark', ...rect(82, 6, 8, 8.6), slot: 'muzzle' },
       { role: 'dark', ...rect(24, 3.6, 40, 1.4) },
     ],
@@ -1410,7 +1418,7 @@ export const SIDEARM_FRAMES = {
   },
   smart: {
     parts: [
-      { role: 'grip', d: 'M27 18 L40 18 L38 29.6 L25 29.6 Z', box: [25, 18, 40, 29.6] },
+      { role: 'grip', d: 'M27 18 L40 18 L38.1 29 Q38 29.6 37.2 29.6 L25.8 29.6 Q24.9 29.6 25.1 28.7 Q25.8 23 27 18 Z', box: [25, 18, 40, 29.6] },
       { role: 'frame', d: 'M26 14.4 L66 14.4 L64 17.6 L44 17.6 L40 18.6 L26 18.6 Z', box: [26, 14.4, 66, 18.6] },
       { role: 'slide', d: 'M22 8 L68 8 Q73 8.4 73 11 Q73 14 68 14.4 L22 14.4 Z', box: [22, 8, 73, 14.4], slide: true },
     ],
@@ -1422,7 +1430,7 @@ export const SIDEARM_FRAMES = {
   },
   coil: {
     parts: [
-      { role: 'grip', d: 'M27 16 L39 16 L37 29.6 L24.6 29.6 Z', box: [24.6, 16, 39, 29.6] },
+      { role: 'grip', d: 'M27 16 L39 16 L37.1 29 Q37 29.6 36.2 29.6 L25.4 29.6 Q24.5 29.6 24.7 28.7 Q25.6 22 27 16 Z', box: [24.6, 16, 39, 29.6] },
       { role: 'slide', d: 'M22 8 L52 8 L54 10 L54 16 L22 16 Z', box: [22, 8, 54, 16], slide: true },
       { role: 'slide', ...rect(54, 8.4, 30, 2) },
       { role: 'slide', ...rect(54, 14, 30, 2) },
