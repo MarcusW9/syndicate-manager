@@ -1,6 +1,6 @@
 // The report at the end of a job (owner, 2026-12-09: "can this screen be on the mission end before it ends", and the loot there
 // too): starts a real job on its own orders, lets it play live to the end, then shoots the end card (with its spoils line) and,
-// after "Report", the result card with the spoils and the crew and numbers pages, at 390x844 and 844x390.
+// after "Report", the result card with the spoils and the crew and numbers pages, at 390x844, 844x390 and 1440x900.
 // Seed 2 drops a piece, seed 1 only scrap. --two finishes the job before loading and adds a second piece to its report, to see a
 // lucky haul as a row (the end card is skipped then). Run: node scripts/capture-job-debrief.mjs <out dir> [--seed 2] [--job delivery] [--two] [--css extra.css]
 import { chromium } from 'playwright';
@@ -43,7 +43,7 @@ const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['--port', Stri
 await new Promise((ok, fail) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) ok(); }); server.on('exit', (c) => fail(new Error(`vite exited ${c}`))); });
 const browser = await chromium.launch();
 try {
-  for (const [w, h, tag] of [[390, 844, 'phone'], [844, 390, 'landscape']]) {
+  for (const [w, h, tag] of [[390, 844, 'phone'], [844, 390, 'landscape'], [1440, 900, 'desktop']]) {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
     page.on('pageerror', (e) => console.error(`page error: ${e.message}`));
     await page.addInitScript(([state]) => {

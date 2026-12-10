@@ -102,7 +102,8 @@ export function spoilsFor(state, threat, { heist = false } = {}) {
   const odds = tierOdds(threat);
   const named = (odds.apex ?? 0) > 0 && Object.keys(APEX_GEAR).some((id) => !(state?.apexFound ?? []).includes(id));
   const best = [...LADDER].reverse().find((t) => t !== 'apex' && (odds[t] ?? 0) > 0) ?? LADDER[0];
-  return { chance: heist ? 1 : LOOT.chance, best, named, floor: heist ? LOOT.heistFloor : null };
+  // second: the chance a job that leaves a piece leaves another (core/loot.js secondLootFor, 2026-12-10).
+  return { chance: heist ? 1 : LOOT.chance, best, named, floor: heist ? LOOT.heistFloor : null, second: LOOT.second?.[threat ?? 3] ?? LOOT.second?.[3] ?? 0 };
 }
 
 /**
