@@ -37,9 +37,15 @@ Three ways:
 - **H1, a Scout's grades box** (`phone-H1.png`): under the stats, the overall letter, then Best at and Worst at as lettered chips, then the key. The stat bars are untouched.
 - **H2, a letter beside each stat** (`phone-H2.png`): the overall letter above the glance, a small coloured letter after each number, a line and the key below. Note the clash it keeps: a green 12 can sit beside a B, since the bar's colour is the absolute band and the letter is the rank.
 
+**Round 8: rank badges, the words in a popup** (owner: "Can the font look a bit cooler like an actual game character, also I don't think the info needs to be there, it can be there on click as a popup"). H1's box with only the letters and the stat names: the overall rank (Infiltrator, The Street), Best at, Worst at. The key and Jax's line open in a sheet when the ⓘ or any badge is tapped (tap, never hover). Three looks for the badge, all a slanted Rajdhani letter with a colour ramp per rank (S gold, A green, B silver, C orange, D red):
+- **1, metal plate** (`phone-I1.png`): a polished plate in the rank's colour, the letter dark and stamped.
+- **2, neon** (`phone-I2.png`): a dark plate with a lit outline and a glowing letter.
+- **3, rank letter** (`phone-I3.png`): no plate; a big gradient letter with a thick dark edge and a drop shadow, like a character's rank on a card.
+- `compare-I.png` (the three side by side), `phone-I1p.png` and `phone-I3p.png` (the sheet open), `phone-I3full.png` (look 3 on the whole page).
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
 - Which average: our division, the whole city, or our own crew's runners in that role.
 
-Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png`, `phone-S0/S1/S3.png`, `phone-G0/G1/G3.png`, `phone-H1/H2.png` at 390 wide and `desktop.png` at 1280).
+Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png`, `phone-S0/S1/S3.png`, `phone-G0/G1/G3.png`, `phone-H1/H2.png`, `phone-I*.png` at 390 wide and `desktop.png` at 1280).

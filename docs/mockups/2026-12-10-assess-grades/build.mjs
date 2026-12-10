@@ -281,6 +281,23 @@ const h2 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns(
     <div class="glx">${gColL(SLINE.slice(0, 3))}${gColL(SLINE.slice(3))}</div><p class="small muted" style="margin-top:10px">The letter: how they rank among infiltrators on The Street.</p>${rankKey}`
     + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'));
 
+// ---- Round 8 (owner: "Can the font look a bit cooler like an actual game character, also I don't think the info needs to be
+// there, it can be there on click as a popup"): H1 with the letters as rank badges, in three looks; the key and the scout's line
+// move to a sheet that opens on a tap (the iOS rule: nothing on hover). The ⓘ and every badge open it.
+const rk = (g, big = false) => `<span class="rk rk--${g}${big ? ' rk--big' : ''}"><b>${g}</b></span>`;
+const ichip = (x) => `<span class="ichip">${rk(x.g)}<span>${x.label}</span></span>`;
+const gradesI = (style) => `<div class="iwrap iw--${style}"><div class="ihead"><h2>Scout's grades</h2><span class="iinfo" aria-label="What the grades mean">i</span></div>
+  <div class="iover">${rk(fitScore, true)}<div><span class="eyebrow">Infiltrator</span><p class="iover__w">The Street</p></div></div>
+  <div class="irow"><span class="eyebrow">Best at</span><div class="ichips">${sg.filter((x) => x.d >= 2).sort((a, b) => b.d - a.d).map(ichip).join('')}</div></div>
+  <div class="irow"><span class="eyebrow">Worst at</span><div class="ichips">${sg.filter((x) => x.d <= -2).sort((a, b) => a.d - b.d).map(ichip).join('')}</div></div></div>`;
+const sheet = (style) => `<div class="isheet__dim"></div><div class="isheet iw--${style}"><span class="isheet__x">✕</span><span class="eyebrow">Scout's grades</span>
+  <p class="small" style="margin:6px 0 12px">How Somchai ranks among infiltrators on The Street.</p>
+  ${['S', 'A', 'B', 'C', 'D'].map((g) => `<div class="isheet__r">${rk(g)}<span>${RANKW[g][0].toUpperCase() + RANKW[g].slice(1)}</span></div>`).join('')}
+  <p class="small" style="margin:12px 0 0">Jax: "Quieter than any of them. Don't put a gun in their hands."</p>
+  <p class="small muted" style="margin:6px 0 0">A first look. A second look shows their traits.</p></div>`;
+const iPage = (style) => r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesI(style) + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'));
+const iStack = (style) => `<div class="ipane">${gradesI(style)}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -363,6 +380,33 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .gkey{margin-top:12px;line-height:1.6}.gkey b{font-family:var(--display)}
 .gover{display:flex;gap:12px;align-items:center;margin:6px 0 4px}.gover__l{display:grid;place-items:center;flex:0 0 48px;height:48px;border:2px solid var(--g);color:var(--g);font:700 1.8rem var(--display)}
 .glL{grid-template-columns:30px 1fr 22px 14px}.glL em{font:normal 700 .9rem var(--display);text-align:center}
+/* Round 8: rank badges. Shared shape: a slanted plate with a cut corner, the letter heavy and slanted. */
+.rk{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;transform:skewX(-10deg);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.rk b{display:block;transform:skewX(4deg);font:700 1.45rem/1 var(--display);letter-spacing:0}
+.rk--big{width:72px;height:72px;flex-basis:72px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}.rk--big b{font-size:3.2rem}
+.rk--S{--hi:#fff6c2;--mid:#ffcf3f;--lo:#c47700}.rk--A{--hi:#dcfff0;--mid:#5fe0a5;--lo:#178a5b}.rk--B{--hi:#ffffff;--mid:#b8c0cf;--lo:#5d6576}
+.rk--C{--hi:#ffe3cf;--mid:#ff8a4c;--lo:#a8430f}.rk--D{--hi:#ffd6d6;--mid:#ff4a4a;--lo:#8f1414}
+/* 1 Metal: a polished plate in the rank's colour, the letter dark and stamped. */
+.iw--metal .rk{background:linear-gradient(160deg,var(--hi),var(--mid) 45%,var(--lo));box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.iw--metal .rk b{color:#10141a;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+/* 2 Neon: a dark plate, a lit outline and a glowing letter. */
+.iw--neon .rk{background:#0c0f14;box-shadow:inset 0 0 0 2px var(--mid),0 0 14px color-mix(in srgb,var(--mid) 45%,transparent)}
+.iw--neon .rk b{color:var(--hi);text-shadow:0 0 6px var(--mid),0 0 14px var(--mid)}
+/* 3 Rank: no plate, a big gradient letter with a thick dark edge and a drop, like a character's rank on a card. */
+.iw--rank .rk{clip-path:none;background:none;overflow:visible}
+.iw--rank .rk b{font-size:1.9rem;background:linear-gradient(180deg,var(--hi) 15%,var(--mid) 55%,var(--lo));-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.5px #07090c;filter:drop-shadow(2px 2px 0 #07090c) drop-shadow(0 0 8px color-mix(in srgb,var(--mid) 40%,transparent))}
+.iw--rank .rk--big b{font-size:4.4rem;-webkit-text-stroke:2.5px #07090c;filter:drop-shadow(3px 3px 0 #07090c) drop-shadow(0 0 14px color-mix(in srgb,var(--mid) 45%,transparent))}
+.iwrap{margin-top:6px}.ihead{display:flex;justify-content:space-between;align-items:center}
+.iinfo{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);color:var(--a2);font:700 1rem var(--display);font-style:italic}
+.iover{display:flex;align-items:center;gap:14px;margin:4px 0 14px}.iover__w{margin:2px 0 0;font:700 1.3rem var(--display);letter-spacing:.08em;text-transform:uppercase}
+.irow{margin:0 0 12px}.irow .eyebrow{display:block;margin-bottom:6px}.ichips{display:flex;flex-wrap:wrap;gap:8px 14px}
+.ichip{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.92rem}
+.ipane{padding:12px 14px;background:linear-gradient(var(--panel-2),var(--panel));border:1px solid var(--line)}
+.ipop{position:relative}.isheet__dim{position:absolute;inset:0;background:rgba(5,7,10,.72)}
+.isheet{position:absolute;left:12px;right:12px;bottom:12px;padding:16px;background:linear-gradient(var(--panel-2),var(--panel));border:1px solid var(--a2);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.isheet__x{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.isheet__r{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:.92rem}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -407,6 +451,17 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="looks">
 <div class="look" id="H1"><h3>H1 · A Scout's grades box</h3>${h1}</div>
 <div class="look" id="H2"><h3>H2 · A letter beside each stat</h3>${h2}</div>
+</div>
+<div class="round"><h1 class="intro" style="padding:0">Round 8: rank badges, the words in a popup</h1><p class="muted">Owner: "Can the font look a bit cooler like an actual game character, also I don't think the info needs to be there, it can be there on click as a popup." H1's box with only the letters and the stat names; the key and Jax's line open in a sheet when the ⓘ or any badge is tapped. Three looks for the badge.</p></div>
+<div class="looks">
+<div class="look" id="I1"><h3>1 · Metal plate</h3>${iStack('metal')}</div>
+<div class="look" id="I2"><h3>2 · Neon</h3>${iStack('neon')}</div>
+<div class="look" id="I3"><h3>3 · Rank letter</h3>${iStack('rank')}</div>
+</div>
+<div class="looks">
+<div class="look ipop" id="I1p"><h3>Tapped: the popup (metal)</h3>${iStack('metal')}<div style="height:330px"></div>${sheet('metal')}</div>
+<div class="look ipop" id="I3p"><h3>Tapped: the popup (rank letter)</h3>${iStack('rank')}<div style="height:330px"></div>${sheet('rank')}</div>
+<div class="look" id="I3full"><h3>On the page (rank letter)</h3>${iPage('rank')}</div>
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -417,7 +472,7 @@ const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2', 'I1', 'I2', 'I3', 'I1p', 'I3p', 'I3full']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
-console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, phone-G0/G1/G3.png, phone-H1/H2.png, desktop.png');
+console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, phone-G0/G1/G3.png, phone-H1/H2.png, phone-I*.png, desktop.png');
