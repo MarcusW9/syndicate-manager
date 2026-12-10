@@ -22,7 +22,7 @@ const tong = (cash = 100000) => {
   s.cash = cash;
   return s;
 };
-/** A hall's free outside squares at a level, where defences go (2026-11-07: every hall a compound; since save v113 rooms are slots inside). */
+/** A hall's free outside squares at a level, where defences go (2026-11-07: every hall a compound; since save v114 rooms are slots inside). */
 const cellsOf = (d, level = 1) => { const site = HALLS[d]; return [...buildableCells(site, level)].filter((k) => !partAt(site, ...k.split(',').map(Number))?.inside).map((k) => k.split(',').map(Number)); };
 
 test('every hall has floor to build on, and none of it near the ways in and out or where either side starts', () => {
@@ -63,7 +63,7 @@ test('a compound has no floor allowance: every free square of the parts it holds
   let s = tong(1e6);
   const h = () => hallIn(s, 'docks');
   const f1 = floorOf(h());
-  assert.equal(f1, cellsOf('docks').length, 'the outside squares (rooms are slots inside since save v113)');
+  assert.equal(f1, cellsOf('docks').length, 'the outside squares (rooms are slots inside since save v114)');
   const out = cellsOf('docks');
   for (const [x, y] of out) s = placePiece(s, 'docks', 'barricade', x, y);
   assert.equal(floorUsed(h()), out.length, 'every outside square takes a defence');
@@ -74,7 +74,7 @@ test('a compound has no floor allowance: every free square of the parts it holds
   assert.ok(floorOf(h()) > f1, 'the yard brings its ground');
 });
 
-test('rooms go inside and defences outside, where a raid is fought (2026-11-07; rooms are slots since save v113)', () => {
+test('rooms go inside and defences outside, where a raid is fought (2026-11-07; rooms are slots since save v114)', () => {
   const s = tong(1e6);
   hallIn(s, 'basin').level = 2;
   const site = HALLS.basin;
@@ -144,7 +144,7 @@ test('a raid starts on the hall as built, and keeps that map while it\'s fought'
   const st = structuredClone(s);
   startRaidFight(st, { id: 'raid-docks-1', district: 'docks', by: 'police', warnedDay: st.day, day: st.day, answer: null, outcome: null, done: false });
   assert.deepEqual(st.activeMission.build.filter((b) => !['way', 'part'].includes(b.piece)).map((b) => b.piece), ['plate']);
-  assert.equal(st.activeMission.build.filter((b) => b.piece === 'bed').length, 0, 'beds are dorms inside (save v113), never on the raid\'s map');
+  assert.equal(st.activeMission.build.filter((b) => b.piece === 'bed').length, 0, 'beds are dorms inside (save v114), never on the raid\'s map');
 });
 
 test('old saves upgrade with nothing built', async () => {

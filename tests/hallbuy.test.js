@@ -24,7 +24,7 @@ const tong = (cash = 200000) => {
   s.cash = cash;
   return s;
 };
-const withBoard = (s, d = 'nightMarket', level = 1) => { const h = hallIn(s, d); h.level = level; h.rooms = [...(h.rooms ?? []).filter((r) => r.kind !== 'workboard'), { id: `${d}-r9`, kind: 'workboard', part: 'room', slot: 3, day: 1 }]; return s; }; // rooms are slots since save v113
+const withBoard = (s, d = 'nightMarket', level = 1) => { const h = hallIn(s, d); h.level = level; h.rooms = [...(h.rooms ?? []).filter((r) => r.kind !== 'workboard'), { id: `${d}-r9`, kind: 'workboard', part: 'room', slot: 3, day: 1 }]; return s; }; // rooms are slots since save v114
 const toSunday = (s) => { while (!calendar(s.day + 1).isSunday) s = advanceDay(s); return s; };
 
 test('buying a hall: 26 weeks of its rent, once; then no rent, and expanding it adds none', () => {

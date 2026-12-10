@@ -290,7 +290,7 @@ export function ghostOf(am, b) {
   const who = b.runners.find((r) => r.stringer && !r.dead);
   const off = Math.min(am.extraHeat ?? 0, SPECIALISATIONS.stringer.effect.ghost);
   if (!who || off <= 0) return null;
-  return { off, by: who.id, text: `No gun went off: ${who.handle} kept it a ghost fight (Ghost kills), one less heat.` };
+  return { off, by: who.id, text: `No gun went off, because ${who.handle} kept it a ghost fight (Ghost kills). The job draws one less heat.` };
 }
 
 /** The fight is over and the run goes on. */

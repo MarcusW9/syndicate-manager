@@ -1,5 +1,5 @@
 // Building up a hall, slice 2a (DESIGN.md 2026-11-06): rooms, and what each does for whoever lives
-// there: the clinic, the bunk room, the canteen, the stash and the lookout. Since save v113 (2026-12-09) rooms are slots
+// there: the clinic, the bunk room, the canteen, the stash and the lookout. Since save v114 (2026-12-09) rooms are slots
 // on a building's floors and beds are dorms (core/hallrooms.js).
 
 import test from 'node:test';
@@ -29,7 +29,7 @@ const tong = (level = 3) => {
 const firstSlot = (s) => { const h = hallIn(s, 'basin'); for (const p of buildingParts(h)) { const f = freeSlots(h, p.id); if (f.length) return [p.id, f[0]]; } return null; };
 const build = (s, id) => { const at = firstSlot(s); assert.ok(at, `${id} has a slot`); const next = buildRoom(s, 'basin', id, ...at); assert.notEqual(next, s, `${id}: ${canBuildRoom(s, 'basin', id, ...at).reason}`); return next; };
 
-test('rooms are slots on a building\'s floors (save v113): any room fills one, one of each a hall, some need a level', () => {
+test('rooms are slots on a building\'s floors (save v114): any room fills one, one of each a hall, some need a level', () => {
   let s = tong(1);
   const h = hallIn(s, 'basin');
   assert.deepEqual(buildingParts(h).map((p) => p.id), ['room'], 'level 1: the first building');
@@ -95,7 +95,7 @@ test('who sleeps where: the residents fill the dorms in order, and the free beds
   assert.deepEqual([...sleepersOf(s, h).values()].map((w) => w.length), [2]);
 });
 
-test('an old hall\'s beds and rooms become slots (save v113): its beds as dorms by building, the bunk room the extra bunks, each room in its building', () => {
+test('an old hall\'s beds and rooms become slots (save v114): its beds as dorms by building, the bunk room the extra bunks, each room in its building', () => {
   const hall = { district: 'oldTown', beds: 12, rent: 1500, level: 3, build: [{ piece: 'clinic', x: 1, y: 3, day: 4 }, { piece: 'bunks', x: 7, y: 3 }, { piece: 'canteen', x: 7, y: 4 }, { piece: 'barricade', x: 3, y: 8 }] };
   const partOf = (b) => (b.x < 5 ? 'room' : 'flat');
   roomsFromFloor(hall, (id) => id === 'bunks' || PIECES[id]?.kind === 'room', partOf);

@@ -2,7 +2,7 @@
 // sideview (no icons / crew) just a building mode"; docs/mockups/2026-12-09-hall-rooms/ T). The building's floors, two
 // rooms a floor, each slot a tap target with a chip that says what it is and who uses it, in words; "+ Add a floor" over
 // the roof. Beside it, the picked slot: what can be built there, or the room in it and what it does. Rooms are slots
-// since save v113 (core/hallrooms.js); the rules and prices are core/hallbuild.js. Markup only.
+// since save v114 (core/hallrooms.js); the rules and prices are core/hallbuild.js. Markup only.
 
 import { PIECES, ROOMS, DORM, DORM_TIERS } from '../data/hallBuild.js';
 import { buildingParts, floorsOf, floorRange, roomAt, slotFloor, roomsIn } from '../core/hallrooms.js';

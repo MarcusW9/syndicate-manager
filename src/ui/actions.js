@@ -61,7 +61,7 @@ export function onClick(e) {
     case 'hall-switch': if (hallIn(state, id)) { V.hallPage = id; V.hallInside = null; V.buildView = null; } break;
     case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; V.roomPick = null; break;
     case 'hall-compound': V.hallInside = null; V.buildView = null; V.roomPick = null; break;
-    // A building's rooms (save v113; ui/hallinside.js, core/hallbuild.js buildRoom).
+    // A building's rooms (save v114; ui/hallinside.js, core/hallbuild.js buildRoom).
     case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; break; }
     case 'room-build': { const p = V.roomPick; if (!p || p.slot === 'floor') break; return setState(buildRoom(state, p.district, id, p.part, p.slot)); }
     case 'room-remove': {
@@ -78,8 +78,9 @@ export function onClick(e) {
     case 'week-bills': V.billsOpen = !V.billsOpen; break; // Today's week: tap the bills for wages and rent (2026-11-30)
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
     case 'report-page': V.reportPage = Number(id) === 1 ? 1 : 0; break; // a report's two pages, The crew and The numbers (2026-11-29)
-    case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; break;
+    case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; V.newsUnread = false; break;
     case 'news-filter': V.newsFilter = id; break; // Today's All news: one kind of update (2026-11-30)
+    case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
@@ -377,7 +378,13 @@ export function onClick(e) {
     }
     // A job's two steps (2026-12-01): the briefing (Joss's plan, send at once) and the setup. The step is kept with the plan, so a
     // shortcut and Back (Plan › Armoury › Back) return to the step you were on.
-    case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) V.plan.step = id === 'setup' ? 'setup' : 'brief'; break;
+    case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) { V.plan.step = id === 'setup' ? 'setup' : 'brief'; V.plan.meetPop = null; } break;
+    // Joss's plan, What they'll meet (2026-12-09): a row opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
+    case 'meet-pop': if (V.plan) {
+      const was = V.plan.meetPop ?? null;
+      V.plan.meetPop = id === 'close' || id === was ? null : id;
+      V.focusNext = V.plan.meetPop == null ? (was == null ? null : { action: 'meet-pop', id: was }) : { action: 'meet-pop', id: 'close' };
+    } break;
     case 'toggle-meet': V.meetHidden = !V.meetHidden; break;
     case 'client-info': V.clientOpen = !V.clientOpen; break;
     case 'plan-why': V.whyOpen = !V.whyOpen; break;

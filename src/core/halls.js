@@ -21,7 +21,7 @@ const districtName = (d) => NAMES.districts?.[d] ?? d;
 const districtInText = (d) => NAMES.districtsInText?.[d] ?? districtName(d);
 const living = (state) => state.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead');
 
-/** Does a hall have this room built (data/hallBuild.js; rooms are slots on its floors since save v113, core/hallrooms.js)? */
+/** Does a hall have this room built (data/hallBuild.js; rooms are slots on its floors since save v114, core/hallrooms.js)? */
 export const hasRoom = (hall, id) => !!roomOf(hall, id);
 /** A hall's beds: its dorms' (core/hallrooms.js). */
 export const bedsOf = (hall) => bedsIn(hall);
@@ -89,7 +89,7 @@ export function canOpenHall(state, district) {
   if (!site || site.deposit == null) return { ok: false, reason: 'No hall to be had there', site };
   if (hallIn(state, district)) return { ok: false, reason: 'We already have a hall there', site };
   const contact = CLIENTS.find((c) => c.id === site.contact);
-  if ((state.reputation ?? 0) < site.rep) return { ok: false, reason: `Needs reputation ${site.rep}`, site };
+  if ((state.reputation ?? 0) < site.rep) return { ok: false, reason: `Needs ${site.rep} reputation`, site };
   if (!trusted(state, site)) return { ok: false, reason: `${contact?.name ?? 'The contact'} needs to trust us more (${site.trust})`, site };
   // An opening job first (2026-11-06): the contact asks a favour before offering the place.
   const opening = openingOf(state, district);

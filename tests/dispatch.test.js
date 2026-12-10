@@ -172,6 +172,44 @@ test('Updates: rows carry a first line; All news is a filterable view in place o
   assert.match(app.html(), /class="dfeed/, 'Back brings the feed back');
 });
 
+// Owner, 2026-12-09: "can the unread on this screen be visually different from read. Can unread be a filter too", then "it can be
+// a toggle". An unread row is marked (is-new, and "Unread:" for a screen reader); Unread only is a switch beside the kind chips,
+// with its count, and works with any of them.
+test('Updates: unread rows are marked, and Unread only is a toggle that works with any chip', async () => {
+  const s = quiet();
+  s.inbox.unshift({ id: 'u-seen', type: 'rumour', day: s.day, subject: 'A rumour already read', body: 'Old word.', read: true },
+    { id: 'u-new', type: 'crew', day: s.day, subject: 'Fresh crew news', body: 'Something new.', read: false },
+    { id: 'u-cash', type: 'finance', day: s.day, subject: 'Unread money news', body: 'Cash.', read: false });
+  const app = await boot({ state: s });
+  const { V } = await import('../src/ui/view.js');
+  V.openMessageId = null; V.deskAllNews = false; app.click('nav', 'inbox');
+  let html = app.html();
+  assert.match(html, /dsp-row--news is-new" data-action="open-message" data-id="u-new"/, 'an unread row is marked');
+  assert.match(html, /dsp-row--news " data-action="open-message" data-id="u-seen"/, 'a read one is not');
+  assert.match(html, /<span class="sr-only">Unread: <\/span><span class="dsp-row__title">Fresh crew news/, 'and says so to a screen reader');
+  assert.doesNotMatch(html, /data-action="news-unread"/, 'the toggle is only in All news');
+  app.click('desk-news-all');
+  html = app.html();
+  assert.match(html, /role="switch" aria-checked="false" data-action="news-unread">.*Unread only <span class="dsp-toggle__n">\d+<\/span>/, 'off at first, with its count');
+  assert.doesNotMatch(html, /data-action="news-filter" data-id="unread"/, 'not a chip');
+  assert.match(html, /dsp-toggle--head[^>]*>/, 'drawn at the heading\'s end for a wide screen');
+  assert.match(html, /data-id="jobs" aria-pressed="false">Jobs<\/button><button class="dsp-toggle dsp-toggle--chips/, 'and at the chip row\'s end for a phone');
+  app.click('news-unread');
+  html = app.html();
+  assert.match(html, /aria-checked="true" data-action="news-unread"/);
+  assert.match(html, /Fresh crew news/); assert.match(html, /Unread money news/);
+  assert.doesNotMatch(html, /A rumour already read/, 'read news is left out');
+  app.click('news-filter', 'crew');
+  html = app.html();
+  assert.match(html, /Fresh crew news/);
+  assert.doesNotMatch(html, /Unread money news/, 'and a chip narrows it to one kind');
+  assert.match(html, /aria-checked="true" data-action="news-unread"/, 'the toggle stays on across chips');
+  app.click('desk-news-all');
+  app.click('desk-news-all');
+  assert.match(app.html(), /aria-checked="false" data-action="news-unread"/, 'and goes off when All news is closed');
+  app.click('desk-news-all');
+});
+
 // Owner, 2026-11-30: "a toggle to expand the icons on the left for desktop size". The rail's fold is a device preference, drawn
 // as html.nav-slim (CSS narrows the rail to icons from 1200px); the button says which way it goes.
 test('the rail folds to icons and back, kept on the device', async () => {

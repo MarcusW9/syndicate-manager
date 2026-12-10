@@ -104,7 +104,7 @@ function tableBlock(state, v) {
   }).join('');
   const o = v.ours;
   const foot = isOurs
-    ? fill(T.footOurs, { place: ordinal(o.place), gap: o.top ? T.gapTop : o.gap > 0 ? fill(T.gapBehind, { n: o.gap }) : T.gapOn, weeks: T.weeks(v.settleWeeks).replace(/^./, (c) => c.toUpperCase()) })
+    ? fill(T.footOurs, { place: ordinal(o.place), gap: o.top ? T.gapTop : o.gap > 0 ? fill(T.gapBehind, { n: o.gap }) : T.gapOn, weeks: v.settleWeeks === 1 ? '1 week' : `${v.settleWeeks} weeks` })
     : fill(T.footOther, { name: bare(t.name), level: t.level, n: Math.abs(t.below), divs: Math.abs(t.below) === 1 ? 'division' : 'divisions', dir: t.below > 0 ? 'above it' : 'below it' });
   const stakes = t.stakes.pay ? fill(T.stakes, t.stakes) : fill(T.stakesFoot, { pay: Math.round(STAKES.pay * 100), wage: Math.round(STAKES.wage * 100) }); // step 3
   return `<section class="py-panel py-table" aria-label="${esc(t.name)}">

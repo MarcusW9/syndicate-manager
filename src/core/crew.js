@@ -39,6 +39,9 @@ export function traitMods(op) {
   return mods;
 }
 
+/** Lone Wolf's numbers (data/traits.js) when this runner has it, else null: loneRoll on a roll alone, loneHit and loneNerve in a fight alone. */
+export const loneWolf = (op) => ((op?.traits ?? []).includes('lone_wolf') ? TRAITS.lone_wolf.effects : null);
+
 /** Stat with trait bonuses, as shown on the stats panel (1-20). */
 export const ratedStat = (op, stat) => Math.max(1, Math.min(20, (op.stats[stat] ?? 0) + (traitMods(op)[stat] ?? 0)));
 
@@ -120,11 +123,11 @@ export function crewSizeRead(picked, recommended) {
  * Real rolls and the risk read both use this.
  * Returns { op, value, notes, backup, missing } or null if nobody can roll.
  */
-export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false } = {}) {
+export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false } = {}) {
   const able = crew.filter((o) => o.condition.injury !== 'critical');
   const top = lead ?? bestFor(able, stat, { approach });
   if (!top) return null;
-  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, backup: findBackup(able, top, stat, { approach, crew }), helper: job?.side || (incident && !TEAMWORK.incidents) ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
+  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, backup: findBackup(able, top, stat, { approach, crew }), helper: job?.side || (incident && !TEAMWORK.incidents) ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
   const notes = [...top.notes];
   const value = applyRules(CREW_RULES, top.op, ctx, top.value, notes);
   return { op: top.op, value, notes, backup: ctx.backup?.op ?? null, helper: ctx.helper?.lend ? ctx.helper.op : null, lend: ctx.helper?.lend ?? 0, mate: ctx.helper?.op ?? null, missing: ctx.missing };
@@ -170,6 +173,10 @@ export const CREW_RULES = [
   // Not once they've been spotted for good (max alert): there's nothing left to hide (slice 3).
   { id: 'spotted', applies: (op, { stat, approach, able, recommended, alert }) => !!APPROACHES[approach]?.detect && ['stealth', 'social'].includes(stat) && recommended > 0 && able.length > recommended && (alert ?? 0) < ALERT_MAX,
     value: (op, { able, recommended }) => -(able.length - recommended), note: (op, { able }, v) => `${able.length} inside −${-v}` },
+  // Lone Wolf (a born trait, 2026-12-09): the only one on the work still able (inside a main job, or out alone on side work). Not
+  // Wheels at the wheel (`wheel`): the van is a seat on a team, not going it alone.
+  { id: 'lone-wolf', applies: (op, { able, wheel }) => !wheel && able.length === 1 && able[0].id === op.id && !!loneWolf(op), value: (op) => loneWolf(op).loneRoll,
+    note: (op, ctx, v) => `Lone Wolf, alone +${v}` },
   { id: 'short-handed', applies: (op, { missing }) => missing > 0, value: (op, { missing }) => -missing * SHORT_HANDED_PENALTY, note: (op, ctx, v) => `short-handed -${-v}` },
   // Letting high heat ride (core/heat.js): the next job's first crisis roll is made under watching eyes.
   { id: 'watched', applies: (op, { watched }) => watched > 0, value: (op, { watched }) => -watched, note: (op, ctx, v) => `watched -${-v}` },

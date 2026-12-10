@@ -32,7 +32,7 @@ state.tongName = 'Dark Legion';
 state.cash = Math.max(state.cash, 24000);
 const home = state.halls[0];
 home.rent = 1500;
-putRoom(home, 'workboard', 'room', 2, { day: 1 }); // rooms are slots since save v113
+putRoom(home, 'workboard', 'room', 2, { day: 1 }); // rooms are slots since save v114
 state.halls.push(setBeds({ district: 'nightMarket', rent: 1500, level: 2, opened: state.day - 9, owned: false, rooms: [], extraBeds: true,
   build: [{ piece: 'window', x: 0, y: 0, rot: 0 }, { piece: 'gate', x: 4, y: 0, rot: 0 }] }, 6));
 [['Ana Ruiz', 'Brass', 0], ['Kofi Mensah', 'Static', 1], ['Lin Yao', 'Thimble', 2], ['Dev Rao', 'Ledger', 3], ['Mei Ho', 'Kettle', 4], ['Sol Tan', 'Rivet', 0], ['Ari Wong', 'Sparrow', 1]].forEach(([name, handle, i]) => {

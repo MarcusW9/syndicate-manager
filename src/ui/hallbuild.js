@@ -3,7 +3,7 @@
 // pieces. Tap a free cell, pick a piece, Place; tap a placed piece to turn or remove it. Markup only:
 // app.js owns the clicks (data-action) and core/hallbuild.js the rules.
 //
-// Since save v113 the plan is the compound's outside only (defences and posts); a building's rooms are slots on its
+// Since save v114 the plan is the compound's outside only (defences and posts); a building's rooms are slots on its
 // floors, built from the building's own view (ui/hallinside.js).
 //
 // ui: helpers from app.js { esc, money, cityName }. view: { district, cell: [x, y] | null, piece, rot, picked }
@@ -117,7 +117,7 @@ export function planSvg(state, district, { inside = null, compound = false, art 
 
 /**
  * The compound's buildings, from the hall's parts it holds (data/sites.js `parts`, `inside`): who sleeps in each (its
- * dorms' sleepers, core/halls.js sleepersOf), its beds and the rooms built in it besides the dorms (save v113, slots).
+ * dorms' sleepers, core/halls.js sleepersOf), its beds and the rooms built in it besides the dorms (save v114, slots).
  * [{ id, name, about, who: [operative], beds, rooms: [piece name] }]
  */
 export function buildingsOf(state, district) {
@@ -320,5 +320,5 @@ export function hallBuildLine(hall, cut = 0) {
   const n = {};
   for (const b of hall.build ?? []) n[b.piece] = (n[b.piece] ?? 0) + 1;
   const what = Object.entries(n).map(([id, k]) => `${k} ${PIECES[id].name.toLowerCase()}${k > 1 ? 's' : ''}`);
-  return `${what.length ? `Built: ${what.join(', ')}` : 'Nothing built yet'} · floor ${floorUsed(hall)}/${floorOf(hall)}${cut ? ` · raid threat −${cut}` : ''}`;
+  return `${what.length ? `Built: ${what.join(', ')}` : 'Nothing built yet'} · ${floorUsed(hall)} of ${floorOf(hall)} floor space used${cut ? ` · raid threat −${cut}` : ''}`;
 }

@@ -93,7 +93,7 @@ test('persuasion is pure, never prices under the market wage, and rises with our
   assert.ok(persuasion(rich, card).score > persuasion(poor, card).score);
   assert.ok(approachFor(rich, card.id).premium < approachFor(poor, card.id).premium);
   // 2026-12-09: the rank is the division, so a hall counts for what is in it, not for being one more (no `tier` part).
-  // Rooms are slots since save v113 (`hall.rooms`, kinds as `kind`); the extra bunks count as the old bunk room.
+  // Rooms are slots since save v114 (`hall.rooms`, kinds as `kind`); the extra bunks count as the old bunk room.
   const before = persuasion(rich, card);
   rich.halls.push(setBeds({ ...structuredClone(rich.halls[0]), district: 'docks', rooms: [], build: [] }, 4)); rich.rosterCap += 4;
   assert.equal(persuasion(rich, card).parts.tier, undefined, 'no rank part');

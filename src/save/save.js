@@ -622,7 +622,7 @@ function migrate(state) {
   if (state.version === 37) {
     // v38: halls (core/halls.js). The safehouse becomes the Old Town hall with its beds, rent and
     // level; everyone lives there; the rank follows the halls (one hall: Back Room).
-    // The hall as v38 had it (its beds a count): v113 lays them as dorms on the level it had.
+    // The hall as v38 had it (its beds a count): v114 lays them as dorms on the level it had.
     state.halls = [{ district: 'oldTown', beds: state.rosterCap ?? STARTING_ROSTER_CAP, rent: state.rent ?? 0, level: state.safehouseLevel ?? 1, opened: 1, build: [], owned: false }];
     delete state.safehouseLevel;
     state.hallOffers = state.hallOffers ?? [];
@@ -1355,7 +1355,17 @@ function migrate(state) {
     state.version = 112;
   }
   if (state.version === 112) {
-    // v113 (2026-12-09): a hall's rooms are slots on its buildings' floors (core/hallrooms.js; docs/mockups/2026-12-09-hall-rooms/).
+    // v113 (2026-12-09): Lone Wolf, a born trait (data/traits.js). A fight runner carries `lone` ({ hit, nerve } or null; core/fight.js
+    // aloneIn). A fight in progress was built without it and plays on as it began: nobody in it is a Lone Wolf yet.
+    const b = state.activeMission?.battle;
+    if (b?.engine === 2) {
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h.runner)]) if (r) r.lone ??= null;
+    }
+    state.version = 113;
+  }
+  if (state.version === 113) {
+    // v114 (2026-12-09; v113 on its branch until main's Lone Wolf took v113): a hall's rooms are slots on its buildings'
+    // floors (core/hallrooms.js; docs/mockups/2026-12-09-hall-rooms/).
     // `hall.beds` becomes dorms (each building's share of the beds, as the floor laid them: 8 = two dorms of 4, 2 = a dorm of 2);
     // a bunk room becomes the extra bunks (`hall.extraBeds`, its two beds in a dorm); every other room placed on the floor's
     // squares moves to a slot in the building it stood in, kept as built (a building short of slots gets a floor, free).
@@ -1366,7 +1376,7 @@ function migrate(state) {
       roomsFromFloor(hall, (id) => id === 'bunks' || PIECES[id]?.kind === 'room', (b) => partAt(site, b.x, b.y)?.id ?? null);
     }
     syncHalls(state);
-    state.version = 113;
+    state.version = 114;
   }
   repairCrewsOut(state);
   return state;

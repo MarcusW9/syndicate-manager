@@ -1162,8 +1162,13 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .watch__travel { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #0b0d11; color: var(--accent-2); text-align: center; padding: 12px; pointer-events: none; animation: watch-travel 2.2s ease-out forwards; }
 .watch__travel-time { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.18em; }
 .watch__travel-place { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text, #cfd6e0); }
+/* Before a multi-map job's first stop: black holds until the stop's own card takes over and fades (2026-12-09). */
+.watch__travel--hold { animation: none; opacity: 1; }
 @keyframes watch-travel { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .watch__travel { animation-duration: 1.2s; } }
+/* Leaving a stop: black fades up over the old map, then the new stop's card takes over (ui/watch.js fadeOutStop, FADE_OUT_MS). */
+.watch__travel--out { animation: watch-travel-out 0.6s ease-in forwards; }
+@keyframes watch-travel-out { from { opacity: 0; } to { opacity: 1; } }
 .watch__alert { position: absolute; right: 8px; top: 8px; display: inline-flex; gap: 3px; align-items: center; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: rgba(11, 13, 17, 0.85); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
 .watch__alert i { width: 9px; height: 9px; border-radius: 2px; background: var(--line); display: inline-block; }
 .watch__alert i.is-on { background: var(--danger); }
@@ -4033,6 +4038,28 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-row__prev { flex: 1 0 100%; padding-left: 82px; font-size: 0.82rem; color: var(--dsp-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsp-tag--crew { color: var(--dsp-teal); } .dsp-tag--scout { color: #b79be0; } .dsp-tag--rumour { color: var(--dsp-amber); }
 .dsp-tag--warning { color: var(--dsp-red); } .dsp-tag--finance { color: #7fc47a; } .dsp-tag--job { color: #8fa6c8; } .dsp-tag--report { color: #d6cfd3; }
+/* Read and unread (owner, 2026-12-09: "can the unread on this screen be visually different from read"): an unread row carries a
+   teal edge, a faint tint and a small square before its title; a read one steps back (dim title, tag and first line). */
+.dsp-row--news .dsp-row__title { color: #a59ea3; font-weight: 400; }
+.dsp-row--news:not(.is-new) .dsp-row__tag { opacity: 0.6; }
+.dsp-row--news:not(.is-new) .dsp-row__prev { color: #6f6870; }
+.dsp-row--news.is-new { background: rgba(111, 184, 176, 0.06); box-shadow: inset 3px 0 0 var(--dsp-teal); }
+.dsp-row--news.is-new .dsp-row__title { color: var(--text); font-weight: 600; }
+.dsp-row--news.is-new .dsp-row__title::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 8px 0 0; vertical-align: 0.12em; background: var(--dsp-teal); }
+.dsp-row--news.is-new .dsp-row__day { color: var(--dsp-teal); }
+/* Unread only (2026-12-09): a switch at the end of the Updates heading, with any chip; a square knob in a sharp track. */
+.dsp-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); margin-left: 12px; padding: 0 2px; background: none; border: 0; color: var(--dsp-faint); font: inherit; letter-spacing: inherit; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.dsp-toggle__track { position: relative; flex: none; width: 30px; height: 16px; border: 1px solid var(--dsp-line); background: rgba(0, 0, 0, 0.25); }
+.dsp-toggle__track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; background: var(--dsp-faint); transition: transform 0.15s ease, background 0.15s ease; }
+.dsp-toggle.is-on { color: var(--dsp-teal); }
+.dsp-toggle.is-on .dsp-toggle__track { border-color: var(--dsp-teal); background: rgba(111, 184, 176, 0.15); }
+.dsp-toggle.is-on .dsp-toggle__track::after { transform: translateX(14px); background: var(--dsp-teal); }
+.dsp-toggle__n { font-variant-numeric: tabular-nums; color: var(--dsp-teal); }
+@media (prefers-reduced-motion: reduce) { .dsp-toggle__track::after { transition: none; } }
+.dsp-list.is-all > .dsp-h { align-items: center; flex-wrap: wrap; } /* the switch and the count on one line */
+.dsp-list.is-all > .dsp-h .dsp-back, .dsp-list.is-all > .dsp-h .dsp-h__n { white-space: nowrap; }
+.dsp-toggle--chips { display: none; margin-left: auto; font: 700 0.78rem Rajdhani, sans-serif; letter-spacing: 0.1em; }
+@media (max-width: 479px) { .dsp-toggle--head { display: none; } .dsp-toggle--chips { display: inline-flex; } } /* a phone: at the chip row's end */
 @media (max-width: 479px) { /* a phone: the tag sits over the title, so the title gets the width */
   .dsp-row--news .dsp-row__tag { flex: 1 0 100%; }
   .dsp-row__prev { padding-left: 0; }
@@ -4128,7 +4155,10 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-status { margin: 0 0 0 auto; padding-bottom: 12px; color: var(--muted); font-size: 0.95rem; }
 .jx-status b { color: var(--text); font-weight: 600; }
 .jx-cols { display: grid; gap: 20px; align-items: start; }
-.jx-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.jx-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
+/* Each panel keeps to the column (2026-12-10): without this a row that won't wrap (a Needs you title) widened the
+   whole column past a 390 phone, and the monkey test caught the Tong page 29px too wide. */
+.jx-side > * { min-width: 0; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .jx-cols { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
 @media (max-width: 699px) {
   .jx-head { gap: 8px; } .jx-status { order: -1; margin: 0; padding: 0; font-size: 0.9rem; }
@@ -4323,8 +4353,30 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pplan__read { display: grid; gap: 4px; justify-items: start; } .pplan__read p { margin: 0; font-size: 0.88rem; color: var(--muted); }
 .pplan__orders { margin: 0; font-size: 0.88rem; }
 .pmeet { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 16px; }
-.pmeet li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--dsp-hair); font-size: 0.85rem; }
-.pmeet em { font: 600 0.62rem var(--display, inherit); font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rc, #6d7787); white-space: nowrap; }
+.pmeet li { border-bottom: 1px dashed var(--dsp-hair); }
+/* Each row a button (2026-12-09, owner): the risk as four lit bars, the whole row the tap target; it opens its box (ui/meetpop.js). */
+.pmeet__row { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 2px 0 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
+.pmeet__row:hover, .pmeet__row.is-on { background: #222027; box-shadow: inset 2px 0 0 var(--dsp-teal); padding-left: 8px; }
+/* The lit bars, in the plan (the Read and these rows): each level's neon, a tight glow, no glow on text (UI-SKIN: glow kept to a minimum). */
+:is(.pjob, .pmeetpop) .jx-risk--low { --neon: #3dffa8; } :is(.pjob, .pmeetpop) .jx-risk--moderate { --neon: #ffd400; } :is(.pjob, .pmeetpop) .jx-risk--high { --neon: #ff7a1a; } :is(.pjob, .pmeetpop) .jx-risk--extreme { --neon: #ff2e55; }
+:is(.pjob, .pmeetpop) .jx-risk[class*='jx-risk--'] .jx-gauge i.on { background: var(--neon, var(--rc)); box-shadow: 0 0 2px var(--neon, var(--rc)), 0 0 6px color-mix(in srgb, var(--neon, var(--rc)) 40%, transparent); }
+.pmeet__g .jx-gauge { gap: 2px; } .pmeet__g .jx-gauge i { width: 4px; height: 11px; }
+.pmeetpop { position: fixed; z-index: 61; top: 0; left: 0; width: 340px; overflow-y: auto; padding: 12px 14px; background: #121116; border: 1px solid var(--dsp-teal, #6fb8b0); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65); color: var(--text); }
+.pmeetpop__scrim { position: fixed; inset: 0; z-index: 60; border: 0; padding: 0; background: transparent; cursor: default; }
+.pmeetpop__h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 0 0 6px; }
+.pmeetpop__t { margin: 0; padding-top: 10px; font: 700 0.9rem var(--display, inherit); letter-spacing: 0.1em; text-transform: uppercase; }
+.pmeetpop__t .jx-risk { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; vertical-align: 1px; }
+.pmeetpop__t em { font-style: normal; color: var(--rc); }
+.pmeetpop__t .cover__danger { color: #e8766b; }
+.pmeetpop__x { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--dsp-line, #403b41); background: none; color: var(--text); font: inherit; cursor: pointer; }
+.pmeetpop p { margin: 0 0 8px; font-size: 0.88rem; }
+.pmeetpop .muted { color: #a9a3ac; }
+.pmeetpop__hint { color: var(--dsp-teal, #6fb8b0); }
+.pmeetpop__dice { font-size: 0.78rem; color: #8a828b; }
+.pmeetpop__key { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--dsp-hair, #2c2a30); display: grid; grid-template-columns: auto auto 1fr; gap: 4px 8px; align-items: center; font-size: 0.76rem; color: #8a828b; }
+.pmeetpop__key .jx-gauge { gap: 2px; } .pmeetpop__key .jx-gauge i { width: 4px; height: 10px; }
+.pmeetpop__key b { font: 700 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: #c9c4cc; }
+.pmeetpop__key .is-on { color: #fff; }
 .pmeet .cover__danger { color: #e8766b; }
 .pplan__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--dsp-hair); }
 .pplan__go .planbar__go { display: flex; gap: 10px; }
@@ -5145,6 +5197,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 /* A phone on its side: the side column goes under the main one, as on a phone (two columns left it too narrow for the ladder). */
 @media (max-width: 1099px) and (max-height: 520px) { .tx-cols { grid-template-columns: minmax(0, 1fr); } }
 .tx-side .jx-ph__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tx-need .dsp-row__title, .tx-need .dsp-row__sub { white-space: normal; overflow-wrap: anywhere; } /* a long hall or runner name wraps, not cut */
 
 /* ---------------------------------------------------------------------------------------------------------
    Roster as an instrument (2026-12-09; ui/crew.js renderCrew, rosterSide, rosterCard, fitRoster). The owner's pick B, the
@@ -5385,7 +5438,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 /* a shorter desktop window: the street gives up height before the panels do */
 .hx.is-fit .hx-file .cx-hero, .hx.is-fit .hx-file .cx-hero:has(.cx-hero__art) { min-height: clamp(84px, 100svh - 770px, 130px); }
 
-/* A building in building mode (save v113, rooms as slots on floors; ui/hallinside.js; docs/mockups/2026-12-09-hall-rooms/ T):
+/* A building in building mode (save v114, rooms as slots on floors; ui/hallinside.js; docs/mockups/2026-12-09-hall-rooms/ T):
    a row a floor, top first, two rooms a floor, each a tap target with a chip in words; "+ Add a floor" over the roof. */
 .hi-board { position: relative; max-width: 760px; margin: 0 auto 8px; padding: 10px 10px 12px; background: #0c0e13; border: 1px solid var(--dsp-hair, #2a2d34); }
 .hi-over { display: grid; gap: 8px; }

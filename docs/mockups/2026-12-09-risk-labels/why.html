@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Risk bars with the row's why</title>
+<style>
+:root { --display: 'Rajdhani', 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif; --hair: #2c2a30; --teal: #6fb8b0; }
+body { margin: 0; padding: 24px; background: #111014; color: #e9e6ea; font: 16px/1.4 system-ui, sans-serif; }
+.wrap { display: flex; gap: 40px; align-items: flex-start; }
+.frame h1 { margin: 0 0 8px; font: 700 0.95rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+.frame > p { margin: 0 0 12px; font-size: 0.78rem; color: #8a828b; max-width: 640px; }
+.panel { position: relative; background: #17161a; border: 1px solid #403b41; padding: 14px 16px 14px; }
+.wide .panel { width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.phone .panel { width: 328px; }
+.plbl { display: flex; justify-content: space-between; align-items: center; font: 600 0.72rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: #8a828b; margin: 0 0 4px; min-height: 24px; }
+.plbl .i { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid #403b41; border-radius: 50%; color: var(--teal); font: 700 0.75rem var(--display); letter-spacing: 0; }
+/* the shared bars: the Read and every row use the same four lit bars */
+.low { --neon: #3dffa8; --rc: #86c9a2; } .moderate { --neon: #ffd400; --rc: #d9b84a; } .high { --neon: #ff7a1a; --rc: #e08a4f; } .extreme { --neon: #ff2e55; --rc: #e8766b; }
+.g { display: inline-flex; gap: 2px; vertical-align: middle; } .g i { width: 4px; height: 11px; background: #2e2c33; }
+.g i.on { background: var(--neon); box-shadow: 0 0 2px var(--neon), 0 0 6px color-mix(in srgb, var(--neon) 40%, transparent); }
+.g.big i { width: 6px; height: 15px; }
+.read { display: flex; align-items: center; gap: 10px; font: 700 1.05rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--rc); margin: 4px 0 6px; }
+.readp { margin: 0; font-size: 0.9rem; color: #a9a3ac; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px dashed var(--hair); font-size: 0.95rem; padding: 0 6px 0 0; }
+li.is-on { background: #222027; box-shadow: inset 2px 0 0 var(--teal); padding-left: 8px; }
+.d { color: #e8766b; }
+.pop { position: absolute; z-index: 5; width: 320px; padding: 12px 14px; background: #121116; border: 1px solid var(--teal); box-shadow: 0 10px 28px rgba(0,0,0,0.65); }
+.pop__h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 6px; }
+.pop__t { display: flex; align-items: center; gap: 10px; font: 700 0.9rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; }
+.pop__t em { font-style: normal; color: var(--rc); }
+.pop__x { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #403b41; color: #c9c4cc; }
+.pop p { margin: 0 0 8px; font-size: 0.88rem; color: #e1dde3; }
+.pop .muted { color: #a9a3ac; }
+.pop .hint { color: var(--teal); }
+.pop .dice { font-size: 0.78rem; color: #8a828b; }
+.key { margin: 10px 0 0; padding: 8px 0 0; border-top: 1px dashed #2c2a30; display: grid; grid-template-columns: auto auto 1fr; gap: 4px 8px; align-items: center; font-size: 0.76rem; color: #8a828b; }
+.key b { font: 700 0.66rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #c9c4cc; }
+.key .is-on, .key .is-on + span { color: #fff; }
+</style></head><body><div class="wrap" id="w"></div>
+<script>
+const step = { low: 1, moderate: 2, high: 3, extreme: 4 }, word = { low: 'Low', moderate: 'Mid', high: 'High', extreme: 'Extreme' };
+const g = (l, big = '') => `<span class="g ${big} ${l}">${[1,2,3,4].map(i => `<i class="${i <= step[l] ? 'on' : ''}"></i>`).join('')}</span>`;
+const rows = [['The job\'s crises (hacking)', 'moderate'], ['Patrol', 'low', 1], ['Locked door', 'moderate'], ['Drone sweep', 'high'], ['Cameras', 'moderate'], ['The goods', 'moderate'], ['Guard up close', 'low', 1]];
+const list = (on) => `<small class="plbl">What they'll meet 7 <span class="i" aria-label="What the risks mean">i</span></small><ul>${rows.map(([n, l, d], i) => `<li class="${i === on ? 'is-on' : ''}"><span>${n}${d ? ' <span class="d">⚠</span>' : ''}</span>${g(l)}</li>`).join('')}</ul>`;
+const key = (on) => `<div class="key">${['low','moderate','high','extreme'].map(l => `${g(l)}<b class="${l === on ? 'is-on' : ''}">${word[l]}</b><span>${{ low: 'gets through at least 3 times in 4', moderate: 'gets through more often than not', high: 'fails more often than not', extreme: 'fails most of the time' }[l]}</span>`).join('')}</div>`;
+const POPS = {
+  3: { l: 'high', body: `<p>Cortex handles it with Tech 9. They fail it more often than they get through.</p>
+       <p class="muted">If it fails, Pylon gets a try at saving it. If that fails too, the alert goes up and the rest of the job gets harder.</p>
+       <p class="hint">Tech 12 would make it mid.</p><p class="dice">Needs 14 or more on a d20.</p>` },
+  1: { l: 'low', body: `<p>Pylon handles it with Stealth 14. They get through it nearly every time.</p>
+       <p class="muted">⚠ If it fails and nobody saves it, it turns into a fight.</p><p class="dice">Needs 6 or more on a d20.</p>` },
+};
+const pop = (i, style) => { const p = POPS[i]; return `<div class="pop" style="${style}" role="dialog"><div class="pop__h"><span class="pop__t">${rows[i][0]} ${g(p.l)} <em class="${p.l}">${word[p.l]}</em></span><span class="pop__x">✕</span></div>${p.body}${key(p.l)}</div>`; };
+const read = `<small class="plbl">The read</small><div class="read high">${g('high', 'big')} High risk</div><p class="readp">Weakest: Drone sweep. Cortex has Tech 9.</p>`;
+document.getElementById('w').innerHTML = `
+<div class="frame wide"><h1>Wide · Drone sweep tapped</h1><p>The Read and every row use the same four lit bars. The whole row is the tap target (44px). The box leads with who handles it and what happens if it fails, then what would fix it, with the dice small and the four levels as a key at the foot.</p>
+  <div class="panel"><div>${read}</div><div>${list(3)}</div>${pop(3, 'top: 236px; left: 200px;')}</div></div>
+<div class="frame phone"><h1>Phone · Patrol tapped (a ⚠ row)</h1><p>On a phone the box sits over the list under the tapped row. Tap ✕ or outside to close.</p>
+  <div class="panel">${list(1)}${pop(1, 'top: 128px; left: 4px; width: 318px;')}</div></div>`;
+</script></body></html>

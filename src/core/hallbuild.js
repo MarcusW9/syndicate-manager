@@ -93,7 +93,7 @@ export function pieceCells(pieceId, x, y, rot = 0) {
 export const floorOf = (hall) => {
   const site = hallMap(hall?.district);
   // A compound has no allowance (2026-11-07): the ground of every outside part it holds is all ours. Inside its
-  // buildings the rooms are slots on floors (save v113, core/hallrooms.js), not squares.
+  // buildings the rooms are slots on floors (save v114, core/hallrooms.js), not squares.
   if (site.parts) return [...buildableCells(site, hall?.level ?? 1)].filter((k) => !partAt(site, ...k.split(',').map(Number))?.inside).length;
   return HALL_BUILD.floorBase + HALL_BUILD.floorPerLevel * ((hall?.level ?? 1) - 1);
 };
@@ -230,7 +230,7 @@ export function turnPiece(prev, district, id) {
   return state;
 }
 
-// --- rooms as slots on floors (save v113; core/hallrooms.js, data/hallBuild.js ROOMS) ---
+// --- rooms as slots on floors (save v114; core/hallrooms.js, data/hallBuild.js ROOMS) ---
 
 /** Can this room go in this slot of a building? { ok, reason }. One of each kind a hall (the cyber doc one a tong). */
 export function canBuildRoom(state, district, kind, part, slot) {
