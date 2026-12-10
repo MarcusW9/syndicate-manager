@@ -145,6 +145,7 @@ export function runnerOf(op, approach, seat = 0) {
     melee, close: null, closeRoll: cb.roll, closeHit,
     bow: !melee && !!w.bow, // a folding bow (2026-12-06): its own moves and payload work only with one (moveOf, payloadOf)
     arrow: bowLook(op, !melee && !!w.bow), // the stage's bow shot (the string's glow); picture only, null for anything but a bow
+    assault: !melee && !!w.assault, // an assault rifle in hand (2026-12-10): Suppress, a trial switched off (FIGHT.suppress)
     stringer: !melee && !!w.bow && !!specEffect(op, 'stringer'), // a Stringer with a bow in hand (2026-12-07): First arrow and Ghost kills read it
     aim: melee ? null : w.aim ?? null, closeRange: melee ? 0 : w.closeRange ?? 0, // a rifle inside (2026-12-02, save v100): Marksmanship, and its penalty at close range (atClose)
     fuse: earnedOf(op, 'short_fuse') ? 1 : 0, corner: earnedOf(op, 'corner_fighter') ? 1 : 0, // +1 to the attack roll, either weapon (owner, 2026-12-01)
@@ -680,6 +681,24 @@ function tryDuty(b, r, duty, target, priority, res) {
       const shot = firstBy(b.threats.filter((t) => t.kind === 'aim' && t.target !== r.id && !res.shields.has(t.id)), (x, y) => shotValue(y, b) - shotValue(x, b) || x.enemy - y.enemy);
       if (shot) { res.shields.add(shot.id); return { kind: 'shield', threat: shot.id, for: shot.target }; }
       return null;
+    }
+    case 'suppress': {
+      // A TRIAL (2026-12-10, FIGHT.suppress; off in the game): pin the group whose aimed shots threaten most (or the group given as target).
+      const S = FIGHT.suppress;
+      if (!S.on || r.melee || (S.onlyAssault && !r.assault)) return null;
+      const done = (res.suppress ??= new Set());
+      const groups = new Map();
+      for (const t of b.threats) {
+        const e = t.kind === 'aim' && !t.cancelled ? b.enemies.find((x) => x.n === t.enemy) : null;
+        if (!e || e.out || e.fled || done.has(e.group ?? 0)) continue;
+        if (!groups.has(e.group ?? 0)) groups.set(e.group ?? 0, []);
+        groups.get(e.group ?? 0).push(t);
+      }
+      const worth = (ts) => [...ts].sort((x, y) => shotValue(y, b) - shotValue(x, b)).slice(0, S.cap).reduce((n, t) => n + shotValue(t, b), 0);
+      const best = [...groups].filter(([g, ts]) => ts.length >= S.minGroup && (typeof target !== 'number' || g === target)).sort((x, y) => worth(y[1]) - worth(x[1]) || x[0] - y[0])[0];
+      if (!best) return null;
+      done.add(best[0]);
+      return { kind: 'suppress', group: best[0] };
     }
     case 'hold': {
       if (b.threats.some((t) => t.kind === 'aim' && t.target === r.id && !res.shields.has(t.id))) return { kind: 'hunker' };
@@ -1416,6 +1435,18 @@ export function playRound(b, rng) {
         break;
       }
       case 'work': workBy = r; break;
+      case 'suppress': {
+        // A TRIAL (FIGHT.suppress): the attack stat against an attack's difficulty, no cover; a success cuts the group's aimed shots this round.
+        const S = FIGHT.suppress;
+        b.quiet = false;
+        const x = roll(sv(r, attackStat(r)), attackDiff(b.diff) + FIGHT.attackStep, r.strong);
+        const shots = b.threats.filter((t) => t.kind === 'aim' && !t.cancelled && (b.enemies.find((e) => e.n === t.enemy)?.group ?? 0) === a.group)
+          .sort((p, q) => shotValue(q, b) - shotValue(p, b)).slice(0, S.cap);
+        if (!x.ok) { say('suppress', 'suppressMiss', { who: r.handle }, { ...named, roll: rollOf(x), success: false }); break; }
+        for (const t of shots) { if (S.mode === 'cancel') t.cancelled = true; else t.suppressed = S.mode; }
+        say('suppress', 'suppressOk', { who: r.handle }, { ...named, roll: rollOf(x), success: true, enemies: shots.map((t) => t.enemy) });
+        break;
+      }
       case 'shield': { const t = b.threats.find((y) => y.id === a.threat); t.covering = t.target; t.target = r.id; t.shieldedBy = r.id; break; } // covering: whose shot it was (the report's people block, 2026-11-29)
       default: break; // hunker, move and withdraw were set above
     }
@@ -1433,7 +1464,8 @@ export function playRound(b, rng) {
       // Switched off (2026-11-20, the Cytotoxic sweep): a payload's `dot.weaken` ({ aim, hitShare }) takes `aim` off an infected shooter's chance
       // and scales its hit. No payload in the game sets it; if one ever does, the telegraph and the preview must show it too (shown risk = used risk).
       const wk = e.infected && PAYLOADS[e.infected.payload]?.dot?.weaken;
-      const c = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
+      const c0 = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
+      const c = t.suppressed === 'halve' ? c0 / 2 : t.suppressed === 'minus' ? Math.max(0, c0 - FIGHT.suppress.minus) : c0; // Suppress (trial)
       const hit = rng() < c;
       const slots = { enemy: E(e.n), who: v.handle };
       const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy, ...(t.covering ? { covering: { id: t.covering, handle: runner(b, t.covering)?.handle ?? '' } } : {}) };
@@ -1752,7 +1784,7 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false]),
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.assault ?? false]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, runs]);

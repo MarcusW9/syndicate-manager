@@ -178,6 +178,8 @@ export const FIGHT_TEXT = {
   // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
   'jamOk': '{who} blocks the signal.',
+  'suppressOk': '{who} rakes their cover: heads down over there.', // Suppress, a trial (2026-12-10; off in the game)
+  'suppressMiss': '{who} sprays the wall and nobody ducks.',
   'jamFail': '{who} cannot block the signal.',
   'stabilise': '{who} steadies {target}, who is holding on.',
   'wayOutPatch': '{who} patches up the crew before they move out.',

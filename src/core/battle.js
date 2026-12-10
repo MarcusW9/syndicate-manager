@@ -82,7 +82,7 @@ export function weaponOf(op) {
   // A weapon item marked `close` (data/gear.js: fist weapons, when they come) is a close weapon like bare hands; none exists yet.
   // A rifle (2026-12-02) carries its own stat and its close-range penalty (core/fight.js strike reads them; engine 1 ignores them).
   const g = GEAR[item?.type];
-  if (dmg) return { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: perk.pierce, ...(g.close ? { close: true } : {}), ...(g.aim ? { aim: g.aim, closeRange: g.closeRange ?? 0 } : {}), ...(g.bow ? { bow: true } : {}) }; // `bow`: the bow-only moves (data/builds.js)
+  if (dmg) return { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: perk.pierce, ...(g.close ? { close: true } : {}), ...(g.aim ? { aim: g.aim, closeRange: g.closeRange ?? 0 } : {}), ...(g.bow ? { bow: true } : {}), ...(item.type === 'assault' ? { assault: true } : {}) }; // `bow`: the bow-only moves (data/builds.js); `assault`: Suppress (trial, FIGHT.suppress)
   // Nothing in the weapon slot: bare hands (data/battle.js bareHands, 2026-12-01). A weapon slot with no fight damage (a rifle): the street piece.
   if (guns.length) return { ...BATTLE.unarmed, damage: BATTLE.unarmed.damage + perk.damage, pierce: perk.pierce };
   return { ...BATTLE.bareHands, damage: BATTLE.bareHands.damage + perk.damage, pierce: perk.pierce, bareHands: true }; // engine 2 picks fists or the street piece (fight.js runnerOf)
