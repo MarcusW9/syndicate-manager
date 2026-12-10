@@ -18,9 +18,12 @@ Three ways:
 - **B3** (`phone-B3.png` at 390 wide, `phone-B3w.png` at 1100 wide, two columns as the page has them).
 - A gap: a name from another tong (`ui/tongs.js renderLeadName`) still shows the old eight stats (`STAT_ORDER`). Building B3 there means moving that page to the 18 first.
 
+**Round 4: simpler** (owner: "Can you simplify the screen so it's a bit easier to see"). B3 said each thing four ways (number, bar, letter, gap). B4 drops the gap column; a stat within one of the average gets no bar and a dim letter, so colour marks only real strengths and gaps; the summary is two plain lines ("Strong in ...", "Weak in ...", three each) with no box or key; the ceiling ladder is smaller with one line from the scout.
+- **B4** (`phone-B4.png` at 390 wide, `phone-B4w.png` at 1100 wide).
+
 Open questions:
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
 - Which average: our division, the whole city, or our own crew's runners in that role.
 
-Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3.png`, `phone-B3w.png` at 390 wide and `desktop.png` at 1280).
+Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png` at 390 wide and `desktop.png` at 1280).

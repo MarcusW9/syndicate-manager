@@ -172,6 +172,26 @@ const r3about = `<p class="small">Former noodle delivery runner who never droppe
 const lookB3 = `<section class="panel"><div class="body">${r3top}${r3stats(1)}${r3scout}</div></section>`;
 const lookB3w = `<section class="panel"><div class="body">${r3top}<div class="r3wide"><div>${r3about}</div><div>${r3stats(2)}${r3scout}</div></div></div></section>`;
 
+// ---- Round 4 (owner: "Can you simplify the screen so it's a bit easier to see"): B3 with one way of saying each thing ----------
+// No gap column (the bar and letter say it). A stat within one of the average gets no bar and a dim letter, so only real
+// strengths and gaps carry colour. The summary loses its box and key line; the ceiling ladder is smaller.
+const r4row = ([ab, , v, avg]) => {
+  if (v == null) return `<div class="r4"><span class="r4__k">${ab}</span><span class="r4__w">Unsure</span></div>`;
+  const d = v - avg, g = grade(d), quiet = Math.abs(d) <= 1;
+  return `<div class="r4${quiet ? ' r4--quiet' : ''}"><span class="r4__k">${ab}</span><span class="r4__v">${v}</span>${quiet ? '<span class="dv dv--quiet"><em></em></span>' : div(d)}<b class="r4__g" style="color:${quiet ? '#4d5566' : dirC(d)}">${g}</b></div>`;
+};
+const r4group = ([name, rows]) => `<div class="r3g"><h4>${name}</h4>${rows.map(r4row).join('')}</div>`;
+const r4sum = () => {
+  const by = (sign) => flat.map((r) => [r[1], r[2] - r[3]]).filter(([, d]) => sign * d >= 2).sort((a, b) => sign * (b[1] - a[1])).slice(0, 3).map(([l]) => l);
+  return `<div class="r4sum"><p><b style="color:${UP}">▲</b> Strong in ${by(1).join(', ')}</p><p><b style="color:${DOWN}">▼</b> Weak in ${by(-1).join(', ')}</p><p class="muted">Against the average driver on The Street.</p></div>`;
+};
+const r4stats = (cols) => `<div class="r3head"><h2>Stats</h2><span class="r3btn">Detail</span></div>${r4sum()}
+  <div class="r3cols r3cols--${cols}"><div>${LINE.slice(0, 3).map(r4group).join('')}</div><div>${LINE.slice(3).map(r4group).join('')}</div></div>`;
+const r4scout = `<h2>Scout's view</h2><div class="r4ceil"><div class="ladder ladder--sm">${['D', 'C', 'B', 'A', 'S'].map((g) => `<span class="rung ${g === 'A' || g === 'B' ? 'rung--on' : ''}" style="--g:${UP}">${g}</span>`).join('')}</div>
+  <p class="small">Fog reckons Hoi-yan will grow into the hard jobs. <span class="muted">A second look narrows it to one letter.</span></p></div>`;
+const lookB4 = `<section class="panel"><div class="body">${r3top}${r4stats(1)}${r4scout}</div></section>`;
+const lookB4w = `<section class="panel"><div class="body">${r3top}<div class="r3wide"><div>${r3about}</div><div>${r4stats(2)}${r4scout}</div></div></div></section>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -232,6 +252,13 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .r3traits{display:flex;gap:8px;flex-wrap:wrap}.r3traits span{border:1px solid var(--line);padding:10px 14px;font-weight:600}
 .r3wide{display:grid;grid-template-columns:1fr 1.25fr;gap:40px}
 .look--wide{width:1100px}
+.r4{display:grid;grid-template-columns:38px 26px 1fr 22px;gap:10px;align-items:center;height:32px}
+.r4__k{font-family:var(--display);font-weight:700;letter-spacing:.08em;font-size:.8rem;color:#b9c1cf}.r4__v{font-family:var(--display);font-weight:700;font-size:1.1rem;text-align:right}
+.r4 .dv{margin:0;height:10px}.r4 .dv em{height:18px;top:-4px}.dv--quiet em{opacity:.35}
+.r4__g{font-family:var(--display);font-size:1.15rem;text-align:center}.r4--quiet .r4__k,.r4--quiet .r4__v{color:#7d8698}
+.r4__w{grid-column:2 / 5;font-size:.9rem;color:#7d8698}
+.r4sum{margin:6px 0 4px}.r4sum p{margin:3px 0;font-size:.95rem}.r4sum b{margin-right:6px}.r4sum .muted{font-size:.82rem}
+.r4ceil{display:flex;flex-direction:column;gap:2px}.ladder--sm{max-width:260px;margin:4px 0 6px}.ladder--sm .rung{height:34px;font-size:1.05rem}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -254,6 +281,11 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="looks">
 <div class="look" id="B3"><h3>B3 · Phone</h3>${lookB3}</div>
 <div class="look look--wide" id="B3w"><h3>B3 · Wide</h3>${lookB3w}</div>
+</div>
+<div class="round"><h1 class="intro" style="padding:0">Round 4: simpler</h1><p class="muted">Owner: "Can you simplify the screen so it's a bit easier to see." One way of saying each thing: no gap column; a stat within one of the average gets no bar and a dim letter, so colour only marks real strengths and gaps; the summary in plain words, no box; a smaller ceiling.</p></div>
+<div class="looks">
+<div class="look" id="B4"><h3>B4 · Phone</h3>${lookB4}</div>
+<div class="look look--wide" id="B4w"><h3>B4 · Wide</h3>${lookB4w}</div>
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -264,7 +296,7 @@ const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
-console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3.png, phone-B3w.png, desktop.png');
+console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, desktop.png');
