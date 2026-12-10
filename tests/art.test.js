@@ -72,7 +72,11 @@ test('police officers come as patrol, tactical or faceless, one per unit and kep
       assert.match(svg, /cop-tactical/, 'goggles and respirator'); assert.match(svg, />POLICE</, 'the POLICE patch');
       assert.equal((svg.match(/fill="#05070a" stroke="(#7df9ff|#ff3d5f|#3d7bff)"/g) ?? []).length, 3, 'three cameras on the brow guard');
     }
-    if (look === 'faceless') assert.match(svg, /cop-faceless[\s\S]*#3d7bff[\s\S]*#ff3d5f/, 'the helmet\'s blue and red light bars');
+    if (look === 'faceless') {
+      assert.match(svg, /cop-faceless[\s\S]*#3d7bff[\s\S]*#ff3d5f/, 'the helmet\'s blue and red light bars');
+      const shell = svg.match(/class="cop-faceless"><path d="([^"]+)"/)?.[1] ?? '';
+      assert.ok(shell && !/[CQAS]/.test(shell), 'the faceless helmet\'s outline is straight planes, not a round shell (owner, 2026-12-10)');
+    }
   }
   for (const look of POLICE_LOOKS) assert.ok(seen[look] >= 10, `${look} turns up (${seen[look]} of 120)`);
   assert.ok(seen.patrol > seen.faceless, 'the patrol officer is the common one');
