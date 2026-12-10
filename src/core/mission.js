@@ -665,7 +665,7 @@ export function resolvePending(prev, optionId) {
     am.wentLoud = true;
     am.extraHeat += 2;
     am.alert = ALERT_MAX - 1;
-    const report = 'The crew went loud to finish it. Heat +2.';
+    const report = 'The crew went loud to finish it. Heat went up by 2.';
     record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: { heat: 2 } });
     am.report = [...(am.report ?? []), report];
   } else if (choice.id === 'standby' || choice.id === 'rescue') {

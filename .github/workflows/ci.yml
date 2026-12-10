@@ -1,8 +1,9 @@
 name: CI
 
 # Checks every pull request before it can reach main (pull requests only, so a push to an open PR runs once).
-# The deploy (deploy.yml) re-runs the tests on main before it publishes.
-# Make "CI / tests" and "CI / build and smoke" required checks on main (Settings > Branches).
+# "tests" and "build and smoke" are meant to be required checks on main, with main taking changes only through a pull request
+# (the "Protect main" ruleset, Settings > Rules; set by the owner, 2026-12-09), so nothing merges with this red.
+# The deploy (deploy.yml) runs the quick tests on the merged main before it publishes.
 
 on:
   pull_request:
