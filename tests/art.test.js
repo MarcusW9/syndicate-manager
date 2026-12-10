@@ -68,7 +68,10 @@ test('police officers come as patrol, tactical or faceless, one per unit and kep
       assert.match(svg, /#7df9ff[\s\S]*#3d7bff/, 'the cap\'s LED band and its blue end light');
       assert.match(svg, /stroke="#7df9ff" stroke-width="0\.4"\/>|r="0\.4" fill="#7df9ff"/, 'an eyepiece or a jaw mic');
     }
-    if (look === 'tactical') { assert.match(svg, /cop-tactical/, 'goggles and respirator'); assert.match(svg, />POLICE</, 'the POLICE patch'); }
+    if (look === 'tactical') {
+      assert.match(svg, /cop-tactical/, 'goggles and respirator'); assert.match(svg, />POLICE</, 'the POLICE patch');
+      assert.equal((svg.match(/fill="#05070a" stroke="(#7df9ff|#ff3d5f|#3d7bff)"/g) ?? []).length, 3, 'three cameras on the brow guard');
+    }
     if (look === 'faceless') assert.match(svg, /cop-faceless[\s\S]*#3d7bff[\s\S]*#ff3d5f/, 'the helmet\'s blue and red light bars');
   }
   for (const look of POLICE_LOOKS) assert.ok(seen[look] >= 10, `${look} turns up (${seen[look]} of 120)`);

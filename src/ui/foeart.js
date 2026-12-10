@@ -161,6 +161,18 @@ const tactical = {
       <path d="M${L + 0.4} ${ey - 3.2} Q32 ${ey - 4.4} ${R - 0.4} ${ey - 3.2} L${R - 0.8} ${ey + 2} Q34.6 ${ey + 3} 32 ${ey + 1.2} Q29.4 ${ey + 3} ${L + 0.8} ${ey + 2} Z" fill="none" stroke="#121418" stroke-width="0.9"/>
       <path d="M${R - 5} ${ey - 2.4} Q${R - 2.6} ${ey - 2.6} ${R - 1.6} ${ey - 1}" stroke="#fff" stroke-width="0.5" fill="none" opacity="0.6"/>`;
     const y0 = ey + 3.4, mid = (y0 + g.chin) / 2;
+    // The brow guard (owner, 2026-12-10: "close off the forehead maybe with some cameras"): a plate from the helmet's edge down to the
+    // goggles, a camera pod in the middle with a lit lens, a small sensor camera either side.
+    const top = ey - 3.6;
+    const cam = (x, r, ring) => `<circle cx="${x}" cy="${top - 1.9}" r="${r + 0.55}" fill="#121418"/><circle cx="${x}" cy="${top - 1.9}" r="${r}" fill="#05070a" stroke="${ring}" stroke-width="0.3"/>
+      <circle cx="${x}" cy="${top - 1.9}" r="${r * 0.45}" fill="${ring}"/><circle cx="${x + r * 0.35}" cy="${top - 1.9 - r * 0.35}" r="${r * 0.2}" fill="#fff" opacity="0.8"/>`;
+    const brow = `<path d="M${L - 1} 19.8 Q32 17.4 ${R + 1} 19.8 L${R + 0.6} ${top} Q32 ${top - 1.6} ${L - 0.6} ${top} Z" fill="#23272e"/>
+      <path d="M32 17.9 Q${R - 2} 18.4 ${R + 1} 19.8 L${R + 0.6} ${top} Q34 ${top - 1.2} 32 ${top - 1.4} Z" fill="${lit('#23272e', c, 0.3)}"/>
+      <path d="M${L - 0.8} ${top} Q32 ${top - 1.6} ${R + 0.8} ${top}" stroke="#121418" stroke-width="0.6" fill="none"/>
+      <path d="M${L + 1.2} 20.6 L${L + 3.2} ${top - 0.6} M${R - 1.2} 20.6 L${R - 3.2} ${top - 0.6}" stroke="#121418" stroke-width="0.4"/>
+      <rect x="29.4" y="${top - 4.4}" width="5.2" height="4.4" rx="0.6" fill="#16191e" stroke="${lit('#3a3f48', c, 0.3)}" stroke-width="0.35"/>
+      <circle cx="32" cy="${top - 1.9}" r="2.6" fill="${LED}" opacity="0.15"/>
+      ${cam(32, 1.35, LED)}${cam(L + 4.2, 0.7, SIREN_R)}${cam(R - 4.2, 0.7, SIREN_B)}`;
     const mask = `<path d="M${L + 0.2} ${y0} Q32 ${ey + 1.8} ${R - 0.2} ${y0} L${32 + g.j + 1.2} 40.2 L${32 + g.c + 0.8} ${g.chin + 0.4} Q32 ${g.chin + 1.8} ${32 - g.c - 0.8} ${g.chin + 0.4} L${32 - g.j - 1.2} 40.2 Z" fill="#262a31"/>
       <path d="M32 ${ey + 2.6} Q${R - 3} ${ey + 2.8} ${R - 0.2} ${y0} L${32 + g.j + 1.2} 40.2 L${32 + g.c + 0.8} ${g.chin + 0.4} Q34 ${g.chin + 1.4} 32 ${g.chin + 1.6} Z" fill="${lit('#262a31', c, 0.25)}"/>
       <path d="M${L + 1.6} ${y0 + 2.4} L${L + 4} ${mid} M${R - 1.6} ${y0 + 2.4} L${R - 4} ${mid}" stroke="#121418" stroke-width="0.5"/>
@@ -174,7 +186,7 @@ const tactical = {
       <path d="M32 7.2 C${R - 2} 7.4 ${R + 3} 12 ${R + 2.2} 25 L${R} 25 L${R - 0.6} 20.6 Q34 18.8 32 18.8 Z" fill="${lit(TAC, c, 0.28)}"/>
       <path d="M${L - 1.6} 17 Q32 13.8 ${R + 1.6} 17" stroke="#2f343c" stroke-width="0.8" fill="none"/>
       <path d="M${L + 2} 11 Q32 8.4 ${R - 2} 11" stroke="${lit('#2f343c', c, 0.4)}" stroke-width="0.4" fill="none"/>
-      <rect x="30.2" y="14.6" width="3.6" height="2.8" rx="0.3" fill="#121418" stroke="${lit('#3a3f48', c, 0.3)}" stroke-width="0.35"/>
+      ${brow}
       ${goggles}${mask}</g>`;
   },
 };
