@@ -146,6 +146,7 @@ export function runnerOf(op, approach, seat = 0) {
     melee, close: null, closeRoll: cb.roll, closeHit,
     bow: !melee && !!w.bow, // a folding bow (2026-12-06): its own moves and payload work only with one (moveOf, payloadOf)
     arrow: bowLook(op, !melee && !!w.bow), // the stage's bow shot (the string's glow); picture only, null for anything but a bow
+    assault: !melee && !!w.assault, // an assault rifle in hand (2026-12-10): Suppress, a player order (FIGHT.suppress)
     // The Liner (the laser blaster, 2026-12-10): `liner` gates Bank and its own moves (moveOf); `bankHit` is a bank's hit (one damage
     // less), `overHit` Overcharge's (two more); `beam` is the stage's look (the beam's colour; picture only).
     liner: !melee && !!w.liner, beam: beamLook(op, !melee && !!w.liner),
@@ -509,6 +510,11 @@ export function telegraph(b, rng) {
     if (kind === 'aim') { t.shown = aimChance(b, runner(b, target)); t.hit = ENEMY_HIT[e.kind] + spread(rng, ENEMY_HIT[e.kind]); }
     b.threats.push(t);
   }
+  // The perch spotted (FIGHT.sniper): the first aim may turn on the sniper. Only a spotted perch draws this roll, so a fight without one draws as before.
+  if (perchSpotted(b)) {
+    const t = b.threats.find((x) => x.kind === 'aim');
+    if (t && rng() < FIGHT.sniper.turn) { t.kind = 'perch'; t.target = null; t.shown = FIGHT.sniper.aim; }
+  }
   return b.threats;
 }
 
@@ -694,6 +700,24 @@ function tryDuty(b, r, duty, target, priority, res) {
       if (shot) { res.shields.add(shot.id); return { kind: 'shield', threat: shot.id, for: shot.target }; }
       return null;
     }
+    case 'suppress': {
+      // Suppress (2026-12-10, FIGHT.suppress): pin the group whose aimed shots threaten most (or the group given as target).
+      const S = FIGHT.suppress;
+      if (!S.on || r.melee || (S.onlyAssault && !r.assault) || (S.uses != null && (r.suppressUsed ?? 0) >= S.uses)) return null; // out of magazines: attack (fallback)
+      const done = (res.suppress ??= new Set());
+      const groups = new Map();
+      for (const t of b.threats) {
+        const e = t.kind === 'aim' && !t.cancelled ? b.enemies.find((x) => x.n === t.enemy) : null;
+        if (!e || e.out || e.fled || done.has(e.group ?? 0)) continue;
+        if (!groups.has(e.group ?? 0)) groups.set(e.group ?? 0, []);
+        groups.get(e.group ?? 0).push(t);
+      }
+      const worth = (ts) => [...ts].sort((x, y) => shotValue(y, b) - shotValue(x, b)).slice(0, S.cap).reduce((n, t) => n + shotValue(t, b), 0);
+      const best = [...groups].filter(([g, ts]) => ts.length >= S.minGroup && (typeof target !== 'number' || g === target)).sort((x, y) => worth(y[1]) - worth(x[1]) || x[0] - y[0])[0];
+      if (!best) return null;
+      done.add(best[0]);
+      return { kind: 'suppress', group: best[0], enemies: [...best[1]].sort((x, y) => shotValue(y, b) - shotValue(x, b)).slice(0, S.cap).map((t) => t.enemy) };
+    }
     case 'hold': {
       if (b.threats.some((t) => t.kind === 'aim' && t.target === r.id && !res.shields.has(t.id))) return { kind: 'hunker' };
       if (r.cover === 'open') return { kind: 'move' };
@@ -758,10 +782,25 @@ export function exposures(b, actions) {
     const shield = actions.find((a) => a.kind === 'shield' && a.threat === t.id);
     const v = shield ? shield.r : runner(b, t.target);
     const k = kindOf.get(v?.id);
-    const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && (k === 'board' || k === 'carry') }) : 0;
+    const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && (k === 'board' || k === 'carry' || (k === 'suppress' && FIGHT.suppress.open)) }) : 0;
     return { id: t.id, enemy: t.enemy, target: v?.id ?? null, shieldedBy: shield?.r.id ?? null, chance, hit: t.hit, lands: landsOn(v, t.hit) };
   });
 }
+
+/** The sniper's target by their order: the enemy picked (if up), the worst shot at the runner they cover, else overwatchTarget. */
+function sniperTarget(b, actions, res) {
+  const o = sniperOrder(b);
+  const up = enemiesUp(b);
+  if (o.duty === 'pickOff' && o.target != null) { const e = up.find((x) => x.n === o.target); if (e) return e; }
+  if (o.duty === 'cover' && o.target) {
+    const shots = b.threats.filter((t) => t.kind === 'aim' && !t.cancelled && t.target === o.target && up.some((e) => e.n === t.enemy));
+    const t = firstBy(shots, (x, y) => shotValue(y, b) - shotValue(x, b) || x.enemy - y.enemy);
+    if (t) return up.find((e) => e.n === t.enemy);
+  }
+  return overwatchTarget(b, actions, res);
+}
+/** Whom overwatch fires at this round: the sniper by their order, anyone else as before. */
+const owTarget = (b, actions, res) => (everyRound(b.overwatch) ? sniperTarget(b, actions, res) : overwatchTarget(b, actions, res));
 
 /** The enemy overwatch will fire at: whoever threatens a runner in the open worst (the boarders, carriers, the flanked), else the specialist's attacker, else the lowest n. */
 function overwatchTarget(b, actions, res) {
@@ -790,8 +829,39 @@ function deckPlan(b, actions, res) {
   return shot ? { act: 'blind', threat: shot.id, enemy: shot.enemy } : null;
 }
 
-/** Whether overwatch may fire this round (a use left; at the van, only overwatchUsesAtVan shots). */
-const overwatchReady = (b) => b.overwatch && b.overwatch.left > 0 && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
+/** The sniper (owner, 2026-12-09; drafts/PROPOSAL-weapon-types.md 3): a rifle on overwatch whose kit fires every round spends no uses in a fight
+ * (its uses are left for the crises' saves) and makes heat once a fight, on its first shot. The drone and the deck keep their uses. */
+export const everyRound = (ow) => !!ow && !!GEAR[ow.kit]?.overwatch?.everyRound;
+/** The sniper's order (2026-12-09, drafts/PROPOSAL-weapon-types.md 3): { duty, target }. pickOff (the default; target: an enemy, or null for
+ * whoever threatens a runner in the open worst), cover (target: a runner; shoot whoever aims at them), holdFire (no shot, no heat, the perch
+ * is not found while they hold), relocate (move this round: no shot, any shot at the perch wasted, hidden again; then back to pickOff). */
+/** Magazines left for Suppress this fight (FIGHT.suppress.uses), or 0 if this runner cannot suppress (no assault rifle in hand, or it is off). */
+export const suppressLeft = (r) => { const S = FIGHT.suppress; if (!S.on || !r || r.melee || (S.onlyAssault && !r.assault)) return 0; return S.uses == null ? Infinity : Math.max(0, S.uses - (r.suppressUsed ?? 0)); };
+
+export const SNIPER_DUTIES = ['pickOff', 'cover', 'holdFire', 'relocate'];
+export const sniperOrder = (b) => b.overwatch?.order ?? { duty: 'pickOff', target: null };
+/** Set the sniper's order (a round boundary, like setOrder). An unknown duty is ignored. */
+export function setSniperOrder(b, o) {
+  if (!everyRound(b.overwatch) || !SNIPER_DUTIES.includes(o?.duty)) return;
+  b.overwatch.order = { duty: o.duty, target: o.target ?? null };
+}
+/** The sniper's perch is spotted: a sniper still up, not holding fire, who has fired FIGHT.sniper.spotAfter times since they last moved. */
+export const perchSpotted = (b) => everyRound(b.overwatch) && !b.overwatch.down && sniperOrder(b).duty !== 'holdFire' && (b.overwatch.shots ?? 0) >= FIGHT.sniper.spotAfter;
+/** The live shot at the perch this round, if any. */
+export const perchThreat = (b) => b.threats.find((t) => t.kind === 'perch' && !t.cancelled) ?? null;
+/** Whether the sniper moves off the perch this round instead of shooting (FIGHT.sniper): only when it is threatened; always on cautious,
+ * once hurt on steady, never on their own on committed. Pure: the preview and the round read the same answer. */
+export function sniperMoves(b) {
+  const ow = b.overwatch;
+  if (!everyRound(ow) || ow.down) return false;
+  if (sniperOrder(b).duty === 'relocate') return true; // the player's call: moves whether or not the perch is threatened
+  if (!perchThreat(b)) return false;
+  if (b.risk.level === 'cautious') return true;
+  if (b.risk.level === 'steady') return (ow.hp ?? 1) < (ow.max ?? 1);
+  return false;
+}
+/** Whether overwatch may fire this round (a use left, or a sniper; at the van, only overwatchUsesAtVan shots). */
+const overwatchReady = (b) => b.overwatch && !b.overwatch.down && !sniperMoves(b) && !(everyRound(b.overwatch) && sniperOrder(b).duty === 'holdFire') && (everyRound(b.overwatch) || b.overwatch.left > 0) && (!boardingStage(b) || b.overwatch.vanShots < FIGHT.overwatchUsesAtVan);
 
 // --- infection (slice 3-ii-a) ----------------------------------------------------------------------
 
@@ -813,7 +883,7 @@ export function previewRound(b) {
   const { actions, res } = resolveOrders(b);
   const exp = exposures(b, actions);
   const deck = overwatchReady(b) && b.overwatch.kit === 'deck' ? deckPlan(b, actions, res) : null;
-  const ow = overwatchReady(b) && !deck && b.overwatch.kit !== 'deck' ? overwatchTarget(b, actions, res) : null;
+  const ow = overwatchReady(b) && !deck && b.overwatch.kit !== 'deck' ? owTarget(b, actions, res) : null;
   const shielded = exp.filter((x) => x.shieldedBy).length;
   const openShots = exp.filter((x) => !x.shieldedBy).length;
   const radio = b.threats.filter((t) => RADIO(t) && !t.cancelled).length - (res.jam ? b.threats.filter(RADIO).length : 0);
@@ -935,7 +1005,7 @@ export function editOrder(b, id, { duty, target = null }) {
   const r = runner(b, id);
   const cur = b.orders[id] ?? defaultOrderFor(b, r);
   const here = orderOf(b, r);
-  const next = { ...here, duty, target, byStage: null, fallback: duty === here.duty ? here.fallback : null }; // a new duty drops the old duty's fallback
+  const next = { ...here, duty, target, byStage: null, fallback: duty === here.duty ? here.fallback : duty === 'suppress' ? { duty: 'attack', target: null } : null }; // a new duty drops the old duty's fallback; Suppress attacks when it can't (no group of two, no magazines)
   return cur.byStage ? { ...cur, byStage: { ...cur.byStage, [b.stage]: next } } : next;
 }
 
@@ -1001,7 +1071,7 @@ export function startRound(b, rng) {
     const inVan = b.runners.filter((r) => r.aboard && !r.down && !r.dead).sort(fastFirst);
     for (const d of outsideDown(b)) { const back = inVan.shift(); if (back) { back.aboard = false; say('climb', 'climbBack', { who: back.handle, target: d.handle }); } }
   }
-  for (const r of b.runners) { r.hunker = false; r.boarding = false; }
+  for (const r of b.runners) { r.hunker = false; r.boarding = false; r.suppressing = false; }
   telegraph(b, rng);
   b.drawn = true;
   for (const r of b.runners) if (r.vent === b.round && present(r)) say('vent', 'linerVents', { who: r.handle }, { actor: r.id }); // an Overcharge last round
@@ -1189,22 +1259,35 @@ export function playRound(b, rng) {
       else { const t = b.threats.find((q) => q.id === plan.threat); if (t) t.blind = FIGHT.deck.blind; say('overwatch', 'deckBlind', { who: ow.handle, enemy: E(e.n) }, { ...owx, enemy: e.n, success: true, roll: rollOf(x) }); }
     }
   }
+  // The sniper moves off a threatened perch (FIGHT.sniper): no shot this round, the shot at the perch is wasted, and the perch is hidden again.
+  const moved = sniperMoves(b);
+  if (moved) {
+    const ow = b.overwatch; const t = perchThreat(b);
+    if (t) t.cancelled = true;
+    ow.shots = 0;
+    if (sniperOrder(b).duty === 'relocate') ow.order = null; // a one-round order: back to picking off
+    if (t) say('overwatch', 'sniperMoves', { who: ow.handle, enemy: E(t.enemy) }, { actor: ow.id, enemy: t.enemy, kit: ow.kit, sniper: true, moved: true });
+    else say('overwatch', 'sniperRelocates', { who: ow.handle }, { actor: ow.id, kit: ow.kit, sniper: true, moved: true });
+  }
   // Overwatch: one attack a round (at the van, overwatchUsesAtVan), before the crew.
-  if (overwatchReady(b) && b.overwatch.kit !== 'deck') {
-    const e = overwatchTarget(b, actions, res);
+  if (!moved && overwatchReady(b) && b.overwatch.kit !== 'deck') {
+    const e = owTarget(b, actions, res);
     if (e) {
       const ow = b.overwatch;
-      ow.left -= 1; if (boardingStage(b)) ow.vanShots += 1;
-      const owx = { owLeft: ow.left, owUses: GEAR[ow.kit]?.overwatch?.uses ?? null }; // for the stage's perch pips (picture only)
-      b.heat += ow.heat ?? 0; result.neural += ow.neural ?? 0; b.quiet = false; // a gun from overwatch (rifle or drone): not a ghost fight
+      const sniper = everyRound(ow);
+      if (!sniper) ow.left -= 1; if (boardingStage(b)) ow.vanShots += 1;
+      const owx = sniper ? { owLeft: null, owUses: null, sniper: true } : { owLeft: ow.left, owUses: GEAR[ow.kit]?.overwatch?.uses ?? null }; // for the stage's perch pips (picture only; a sniper has none)
+      if (!sniper || !ow.loud) b.heat += ow.heat ?? 0; // a sniper's heat comes once a fight, on the first shot
+      if (sniper) ow.shots = (ow.shots ?? 0) + 1; // toward the perch being spotted (FIGHT.sniper.spotAfter)
+      ow.loud = true; result.neural += ow.neural ?? 0; b.quiet = false; // a gun from overwatch (rifle or drone): not a ghost fight
       const x = roll(ow.value, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.overwatchStep + FIGHT.cover[e.cover], strongMargin());
       if (!x.ok) say('overwatch', 'overwatchMiss', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: false, damage: 0, roll: rollOf(x) });
       else {
         const pz = pierce(e, false);
         const landedHit = landHit(e, hitOf(ow.damage), x.strong, pz.used, rng);
         const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }); fall(e, null); }
-        else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked });
+        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }); fall(e, null); }
+        else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked });
       }
     }
   }
@@ -1388,6 +1471,20 @@ export function playRound(b, rng) {
         break;
       }
       case 'work': workBy = r; break;
+      case 'suppress': {
+        // Suppress (FIGHT.suppress): the attack stat against an attack's difficulty, no cover; a success cuts the group's aimed shots this round.
+        const S = FIGHT.suppress;
+        b.quiet = false;
+        r.suppressUsed = (r.suppressUsed ?? 0) + 1; // a magazine spent, landed or not (FIGHT.suppress.uses)
+        if (S.open) r.suppressing = true; // in the open this round to lay the fire (FIGHT.suppress.open)
+        const x = roll(sv(r, attackStat(r)), attackDiff(b.diff) + FIGHT.attackStep, r.strong);
+        const shots = b.threats.filter((t) => t.kind === 'aim' && !t.cancelled && (b.enemies.find((e) => e.n === t.enemy)?.group ?? 0) === a.group)
+          .sort((p, q) => shotValue(q, b) - shotValue(p, b)).slice(0, S.cap);
+        if (!x.ok) { say('suppress', 'suppressMiss', { who: r.handle }, { ...named, roll: rollOf(x), success: false, targets: shots.map((t) => t.enemy) }); break; }
+        for (const t of shots) { if (S.mode === 'cancel') t.cancelled = true; else t.suppressed = S.mode; }
+        say('suppress', 'suppressOk', { who: r.handle }, { ...named, roll: rollOf(x), success: true, targets: shots.map((t) => t.enemy) });
+        break;
+      }
       case 'shield': { const t = b.threats.find((y) => y.id === a.threat); t.covering = t.target; t.target = r.id; t.shieldedBy = r.id; break; } // covering: whose shot it was (the report's people block, 2026-11-29)
       default: break; // hunker, move and withdraw were set above
     }
@@ -1405,7 +1502,8 @@ export function playRound(b, rng) {
       // Switched off (2026-11-20, the Cytotoxic sweep): a payload's `dot.weaken` ({ aim, hitShare }) takes `aim` off an infected shooter's chance
       // and scales its hit. No payload in the game sets it; if one ever does, the telegraph and the preview must show it too (shown risk = used risk).
       const wk = e.infected && PAYLOADS[e.infected.payload]?.dot?.weaken;
-      const c = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
+      const c0 = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding || v.suppressing }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
+      const c = t.suppressed === 'halve' ? c0 / 2 : t.suppressed === 'minus' ? Math.max(0, c0 - FIGHT.suppress.minus) : c0; // a landed Suppress (FIGHT.suppress)
       const hit = rng() < c;
       const slots = { enemy: E(e.n), who: v.handle };
       const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy, ...(t.covering ? { covering: { id: t.covering, handle: runner(b, t.covering)?.handle ?? '' } } : {}) };
@@ -1419,6 +1517,16 @@ export function playRound(b, rng) {
         if (v.leaving && v.ordered) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
         else { v.down = true; v.downRound = b.round; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); }
       } else say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp });
+    } else if (t.kind === 'perch') {
+      // A shot at the sniper's perch (FIGHT.sniper): at the shown chance, for the drawn hit. At 0 HP they are knocked off the perch, never killed.
+      const ow = b.overwatch;
+      if (!ow || ow.down) continue;
+      const slots = { enemy: E(e.n), who: ow.handle };
+      const named = { actor: null, enemy: e.n, targetId: 'perch', perch: true, chance: t.shown };
+      if (rng() >= t.shown) { say('shot', 'perchMiss', slots, { ...named, success: false, damage: 0 }); continue; }
+      const dmg = Math.min(ow.hp, t.hit); ow.hp -= dmg;
+      if (ow.hp <= 0) { ow.down = true; say('shot', 'perchDown', slots, { ...named, success: true, damage: dmg, down: true }); }
+      else say('shot', 'perchHit', slots, { ...named, success: true, damage: dmg, left: ow.hp, max: ow.max });
     } else if (t.kind === 'flank') {
       const v = runner(b, t.target);
       if (v && present(v)) { v.cover = 'open'; say('shot', 'flanked', { enemy: E(e.n), who: v.handle }, { target: v.id, enemy: e.n }); }
@@ -1711,8 +1819,9 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null]),
-    b0.orders, b0.overwatch && [b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left], !!b0.wheels, !!b0.standby,
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0]),
+    b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
+      b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, runs]);
 }
 

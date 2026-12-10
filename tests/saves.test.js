@@ -35,6 +35,17 @@ test('a v109 tong with three halls is invited to the Silt on its next day (the t
   assert.equal(S.loadGame().siltProgress, 'filters');
 });
 
+test('a v117 save mid-fight with a rifle on overwatch gets the sniper\'s HP on the perch (v118)', async () => {
+  const old = createNewGame({ seed: 1 });
+  old.version = 117;
+  const op = old.crew[0];
+  old.activeMission = { battle: { engine: 2, overwatch: { id: op.id, handle: op.handle, kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0 } } };
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const ow = loaded.activeMission?.battle?.overwatch;
+  assert.ok(ow, 'the fight survives the load'); assert.ok(ow.max > 0); assert.ok(ow.hp > 0 && ow.hp <= ow.max);
+});
+
 test('v113: a fight in progress loads with no Lone Wolf on its runners (lone null) and plays on', async () => {
   const { buildFight, playFight } = await import('../src/core/fight.js');
   const { makeRng } = await import('../src/core/rng.js');

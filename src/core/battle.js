@@ -69,11 +69,11 @@ export const maxHp = (op) => BATTLE.hp + Math.floor((op.stats.cool ?? 0) / BATTL
  */
 export function weaponOf(op) {
   const guns = carried(op).filter((i) => GEAR[i.type]?.slot === 'weapon');
-  // A sidearm first (the hardest-hitting), then a gun with its own fight damage (a rifle, 2026-12-02), then a Liner (the laser blaster,
-  // 2026-12-10), then a folding bow (2026-12-07), then a close weapon (the nunchaku).
+  // A sidearm first (the hardest-hitting), then an assault rifle (2026-12-10), then a gun with its own fight damage (a long rifle,
+  // 2026-12-02), then a Liner (the laser blaster, 2026-12-10), then a folding bow (2026-12-07), then a close weapon (the nunchaku).
   const ranged = (i) => GEAR[i.type]?.damage && !GEAR[i.type].close;
   const item = guns.filter((i) => sidearmStats(i)).sort((a, b) => sidearmStats(b).damage - sidearmStats(a).damage)[0]
-    ?? guns.find((i) => ranged(i) && !GEAR[i.type].bow && !GEAR[i.type].liner) ?? guns.find((i) => ranged(i) && GEAR[i.type].liner) ?? guns.find(ranged) ?? guns.find((i) => GEAR[i.type]?.damage) ?? null;
+    ?? guns.find((i) => i.type === 'assault') ?? guns.find((i) => ranged(i) && !GEAR[i.type].bow && !GEAR[i.type].liner) ?? guns.find((i) => ranged(i) && GEAR[i.type].liner) ?? guns.find(ranged) ?? guns.find((i) => GEAR[i.type]?.damage) ?? null;
   const s = sidearmStats(item);
   const perk = { damage: perkSum(counted(op), 'damage'), pierce: perkSum(counted(op), 'pierce') }; // gear perks (data/gearPerks.js)
   if (s) return { name: itemTitle(item), damage: s.damage + perk.damage, pierce: s.pierce + perk.pierce };
@@ -81,7 +81,7 @@ export function weaponOf(op) {
   // A weapon item marked `close` (data/gear.js: fist weapons, when they come) is a close weapon like bare hands; none exists yet.
   // A rifle (2026-12-02) carries its own stat and its close-range penalty (core/fight.js strike reads them; engine 1 ignores them).
   const g = GEAR[item?.type];
-  if (dmg) return { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: (g.pierce ?? 0) + perk.pierce, ...(g.close ? { close: true } : {}), ...(g.aim ? { aim: g.aim, closeRange: g.closeRange ?? 0 } : {}), ...(g.bow ? { bow: true } : {}), ...(g.liner ? { liner: true } : {}) }; // `bow`, `liner`: their own moves (data/builds.js); `pierce`: the Liner burns through a plate
+  if (dmg) return { name: itemName(item), damage: dmg + step(item) + perk.damage, pierce: (g.pierce ?? 0) + perk.pierce, ...(g.close ? { close: true } : {}), ...(g.aim ? { aim: g.aim, closeRange: g.closeRange ?? 0 } : {}), ...(g.bow ? { bow: true } : {}), ...(g.liner ? { liner: true } : {}), ...(item.type === 'assault' ? { assault: true } : {}) }; // `bow`, `liner`: their own moves (data/builds.js); `pierce`: the Liner burns through a plate; `assault`: Suppress (FIGHT.suppress)
   // Nothing in the weapon slot: bare hands (data/battle.js bareHands, 2026-12-01). A weapon slot with no fight damage (a rifle): the street piece.
   if (guns.length) return { ...BATTLE.unarmed, damage: BATTLE.unarmed.damage + perk.damage, pierce: perk.pierce };
   return { ...BATTLE.bareHands, damage: BATTLE.bareHands.damage + perk.damage, pierce: perk.pierce, bareHands: true }; // engine 2 picks fists or the street piece (fight.js runnerOf)
