@@ -38,6 +38,7 @@ const step = (item) => TIERS[item?.tier]?.step ?? 0;
  * A loud run is a fight (owner, 2026-10-29: "every loud run pretty much"): on a loud approach, or
  * once the crew has gone loud, the first danger incident with guards in it always becomes a fight,
  * whatever the roll. After that the usual rule holds: only an unsaved failure starts one.
+ * Going loud at the alert call-in clears am.fought, so a run that fought before the alarm fights again (2026-12-10).
  */
 export const loudFightDue = (am, inc) => Boolean((am.approach === 'loud' || am.wentLoud) && inc.danger && inc.guards && !am.fought);
 

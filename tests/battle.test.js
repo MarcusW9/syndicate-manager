@@ -406,3 +406,29 @@ test('a v25 or v26 save upgrades: jobs get no fight on, and know if they have fo
   const done = autoRun(back, 'steady');
   assert.equal(done.activeMission.done, true);
 });
+
+test('going loud after an earlier fight still brings a fight at the next guards (2026-12-10)', () => {
+  // The report: a run fought on the way in, hit the alarm, went loud, and met no more fights on the way to the target.
+  // Each run here has guards still ahead; it is marked as having fought already, the alarm goes up, and the crew goes loud.
+  const fights = (x) => x.activeMission.events.filter((e) => e.kind === 'battle' && e.phase === 'start').length;
+  let checked = 0;
+  for (let seed = 1; seed <= 40 && checked < 8; seed++) {
+    const s = begin(seed, 'warehouse', APPROACHES[seed % 4], { n: 4 });
+    const am = s.activeMission;
+    const next = guardPosts(am)[0];
+    if (!next) continue;
+    am.fought = true;
+    am.pending = { kind: 'alert' };
+    let t = M.resolvePending(s, 'loud');
+    assert.equal(t.activeMission.wentLoud, true);
+    assert.equal(t.activeMission.fought, false, `seed ${seed}: going loud owes a fight`);
+    const before = fights(t);
+    for (let g = 0; g < 300 && !t.activeMission.done && !t.activeMission.battle && t.activeMission.step <= next.step; g++) {
+      t = t.activeMission.pending ? M.resolvePending(t, M.describePending(t).choices.find((c) => !c.exit && c.id !== 'fight')?.id ?? M.describePending(t).choices.find((c) => c.exit).id) : autoStep(t, { force: true });
+    }
+    if (t.activeMission.done && fights(t) === before) continue; // a crisis took the crew out before the guards
+    assert.ok(fights(t) > before, `seed ${seed}: the guards after going loud were a fight`);
+    checked++;
+  }
+  assert.ok(checked >= 3, `checked ${checked} runs`);
+});

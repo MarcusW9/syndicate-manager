@@ -663,6 +663,9 @@ export function resolvePending(prev, optionId) {
   }
   if (choice.id === 'loud') {
     am.wentLoud = true;
+    // Going loud promises a fight (owner, 2026-12-10): the next guards the crew meets are one, even if the run already had a
+    // fight before the alarm (am.fought then counts fights since going loud; core/battle.js loudFightDue).
+    am.fought = false;
     am.extraHeat += 2;
     am.alert = ALERT_MAX - 1;
     const report = 'The crew went loud to finish it. Heat went up by 2.';

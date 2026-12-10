@@ -147,7 +147,7 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
   if (pending.kind === 'alert') {
     return [
       ...(standby ? [{ id: 'standby', label: `Call ${standby.handle} in from standby`, cost: 'They join the team: one more to back up rolls and pull someone out of trouble. The alert stays up.' }] : []),
-      { id: 'loud', label: 'Go loud and finish it fast', cost: 'Heat goes up by 2, and the rest of the job becomes a fight.' },
+      { id: 'loud', label: 'Go loud and finish it fast', cost: 'Heat goes up by 2, and the next guards in the way mean a fight.' },
       { id: 'out', label: 'Pull out', cost: 'Everyone comes home, but there is no pay.', exit: true },
     ];
   }
