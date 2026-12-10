@@ -1372,6 +1372,13 @@ function migrate(state) {
     walk(state);
     state.version = 114;
   }
+  if (state.version === 114) {
+    // v115 (2026-12-10): rifles and sidearms are built from parts too (core/looks.js gunParts; owner: "Do the same parts idea for rifles
+    // and sidearms"). This week's shelf gets its parts now; a gun anyone already owns keeps its look (no parts: every slot is its
+    // frame's own, drawn as before), so nothing a player has changes under them. Looks only.
+    for (const o of state.armoury?.offers ?? []) if ((o.type === 'rifle' || o.type === 'pistol') && o.look && !o.look.parts) o.look.parts = partsFor(state, o.oid ?? o.name ?? o.type, o.look, o.type);
+    state.version = 115;
+  }
   repairCrewsOut(state);
   return state;
 }

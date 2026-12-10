@@ -254,6 +254,44 @@ export const LINER_PARTS = {
   },
 };
 
+// Rifles and sidearms built from parts too (2026-12-10; owner: "Do the same parts idea for rifles and sidearms"). The frame stays (a
+// sidearm's frame carries its numbers, data/gear.js SIDEARM_FRAMES) and the parts vary round it: each slot is the frame's own piece
+// ('own', the likeliest, so the classic looks stay common) or another. Looks only. A gun with no `parts` (one owned before this) draws
+// every slot as its own. Odds by frame; the dress and the hanzi are the Liners' (LINER_PARTS). Drawn by ui/gunparts.js with ui/art.js.
+export const RIFLE_PARTS = {
+  names: {
+    optic: { own: '', dot: 'a red-dot sight', holo: 'a holo sight', long: 'a long scope', iron: 'iron sights' },
+    muzzle: { own: '', brake: 'a muzzle brake', can: 'a suppressor', cone: 'a flash cone' },
+    mag: { own: '', box: 'a box magazine', curved: 'a curved magazine', drum: 'a drum magazine', casket: 'a twin-stack magazine' },
+    under: { own: '', none: '', foregrip: 'a foregrip', bipod: 'a bipod', light: 'a gun light' },
+  },
+  standout: { can: 'Silent', drum: 'Drum', long: 'Long', holo: 'Holo', brake: 'Braked' },
+  families: {
+    marksman: { optic: { own: 4, long: 2, dot: 1 }, muzzle: { own: 3, brake: 2, can: 2 }, mag: { own: 3, box: 1, casket: 1 }, under: { own: 3, none: 1, light: 1 } },
+    carbine: { optic: { own: 3, dot: 2, holo: 2, iron: 1 }, muzzle: { own: 3, brake: 1, cone: 2, can: 1 }, mag: { own: 3, box: 1, drum: 1 }, under: { own: 2, foregrip: 2, light: 1 } },
+    bullpup: { optic: { own: 3, holo: 2, dot: 2 }, muzzle: { own: 3, can: 2, cone: 1 }, mag: { own: 3, curved: 1 }, under: { own: 2, foregrip: 2, light: 1 } },
+    heavy: { optic: { own: 4, long: 1, holo: 1 }, muzzle: { own: 4, brake: 1 }, mag: { own: 3, drum: 2, casket: 1 }, under: { own: 3, none: 1 } },
+    heritage: { optic: { own: 5, long: 1 }, muzzle: { own: 1 }, mag: { own: 1 }, under: { own: 4, bipod: 1 } },
+  },
+};
+export const SIDEARM_PARTS = {
+  names: {
+    muzzle: { own: '', comp: 'a compensator', can: 'a suppressor', ring: 'a neon muzzle ring' },
+    grip: { own: '', wrap: 'a cord-wrapped grip', skeleton: 'a skeleton grip' },
+    slide: { own: '', windows: 'a windowed slide', vents: 'a vented top' },
+  },
+  standout: { can: 'Silent', ring: 'Halo', wrap: 'Corded', windows: 'Glass', comp: 'Ported' },
+  families: {
+    compact: { muzzle: { own: 4, comp: 1, can: 1, ring: 1 }, grip: { own: 3, wrap: 1, skeleton: 1 }, slide: { own: 3, windows: 1, vents: 1 } },
+    revolver: { muzzle: { own: 5, comp: 1, ring: 1 }, grip: { own: 3, wrap: 2 }, slide: { own: 3, vents: 1 } },
+    machine: { muzzle: { own: 3, can: 2, ring: 1 }, grip: { own: 3, wrap: 1 }, slide: { own: 3, windows: 1 } },
+    heritage: { muzzle: { own: 4, can: 1, ring: 1 }, grip: { own: 4, wrap: 1 }, slide: { own: 1 } },
+    cannon: { muzzle: { own: 4, can: 1 }, grip: { own: 3, wrap: 1, skeleton: 1 }, slide: { own: 3, windows: 1, vents: 1 } },
+    smart: { muzzle: { own: 4, ring: 2 }, grip: { own: 3, skeleton: 1 }, slide: { own: 3, vents: 1 } },
+    coil: { muzzle: { own: 1 }, grip: { own: 3, wrap: 1 }, slide: { own: 1 } },
+  },
+};
+
 // Guns on the armoury's shelf each week, by type and tier.
 export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 }, liner: { standard: 1, verified: 1 } };
 

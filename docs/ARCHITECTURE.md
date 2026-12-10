@@ -183,6 +183,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 110 in `core/state.js` (v73-v76 and v80-v81 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v115: a rifle's or a sidearm's `look.parts` (`core/looks.js gunParts`, `RIFLE_PARTS`, `SIDEARM_PARTS`): one choice per slot ('own' is the frame's piece), dress, hanzi, readout, `nums`; migration gives this week's shelf guns parts; owned guns keep none (missing reads as every slot 'own'). Looks only.
 - v114: a Liner's `look.parts` (`core/looks.js linerParts`, `LINER_PARTS`): stock, body, cell, barrel, emitter, top, dress, hanzi, readout and `nums`; migration rolls parts for every Liner already in the save from its frame and key. Looks only.
 - v113: the Liner, the laser blaster (`GEAR.liner`, `LINER_LOOKS`): migration stocks this week's Liners on the armoury's shelf; `op.track.liner` counts jobs carrying one (missing reads as 0); a fight's runners may carry `liner`, `beam`, `bankHit`, `overHit`, `vent`, and the fight `linerSeen` (missing reads as none).
 - v112: `op.founder` marks the first crew (`core/oath.js`: sworn from day one for a week's wage); migration reads it off a runner's first history line, 'Day 1: one of the founding crew'.

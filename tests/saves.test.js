@@ -471,3 +471,21 @@ test('a v113 save: every Liner gains its parts, the same each load, and keeps it
   assert.deepEqual(rest, before.look, 'frame, finish, mod, charm and glow kept');
   assert.equal(a.crew[0].gear.bag[0].item.name, before.name, 'its name kept');
 });
+
+// 2026-12-10: rifles and sidearms built from parts (v115). This week's shelf gets parts; a gun anyone already owns keeps its look (no parts).
+test('a v114 save: the shelf\'s rifles and sidearms gain parts, owned guns keep their look untouched', async () => {
+  const { makeItem } = await import('../src/core/gear.js');
+  const s = createNewGame({ seed: 6 });
+  const owned = makeItem(s, 'rifle', 'verified');
+  delete owned.look.parts;
+  s.stash = [...(s.stash ?? []), owned];
+  const shelf = s.armoury.offers.filter((o) => o.type === 'rifle' || o.type === 'pistol');
+  assert.ok(shelf.length > 0);
+  for (const o of shelf) delete o.look.parts;
+  const before = structuredClone(owned);
+  s.version = 114;
+  const a = await S.importSave(asFile(s));
+  assert.equal(a.version, SAVE_VERSION);
+  for (const o of a.armoury.offers.filter((x) => x.type === 'rifle' || x.type === 'pistol')) assert.ok(o.look.parts?.dress, `${o.type} on the shelf has parts`);
+  assert.deepEqual(a.stash.at(-1), before, 'an owned rifle is untouched');
+});

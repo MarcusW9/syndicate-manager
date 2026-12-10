@@ -10,7 +10,7 @@
 // rolling one never changes anything else that happens in the game.
 
 import { makeRng, pick } from './rng.js';
-import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, LINER_LOOKS, LINER_PARTS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES } from '../data/gearLooks.js';
+import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, LINER_LOOKS, LINER_PARTS, RIFLE_PARTS, SIDEARM_PARTS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES } from '../data/gearLooks.js';
 import { SIDEARM_QUIRKS, TIERS } from '../data/gear.js';
 
 /** Types that have looks. */
@@ -45,7 +45,7 @@ export function rollLook(state, key, tier = 'standard', type = 'rifle') {
   const charm = rng() < odds.charm ? pick(rng, odds.charms) : null;
   const look = { frame, finish, [slot]: extra, charm };
   if (lightsUp(type, look)) look.glow = pick(rng, odds.glows ?? Object.keys(GLOWS)); // odds.glows: a shelf's own colours (a street Liner's red diode)
-  if (type === 'liner') look.parts = linerParts(look, makeRng(seedOf(state, `${key}|parts`))); // its parts, from a seed of their own (2026-12-10)
+  if (PARTS_OF[type]) look.parts = rollParts(type, look, makeRng(seedOf(state, `${key}|parts`))); // its parts, from a seed of their own (2026-12-10)
   const out = { look, name: nameFor(look, rng, type) };
   // A sidearm's quirk, from a seed of its own (so adding it changed no look or name).
   if (type === 'pistol') out.quirk = rollQuirk(makeRng(seedOf(state, `${key}|quirk`)));
@@ -83,8 +83,34 @@ export function linerParts(look, rng) {
   return p;
 }
 
-/** Parts for a Liner that has none (a save from before 2026-12-10), from its own key: the same every load. */
-export const partsFor = (state, key, look) => linerParts(look, makeRng(seedOf(state, `${key}|parts`)));
+/**
+ * A rifle's or a sidearm's parts (2026-12-10; data/gearLooks.js RIFLE_PARTS, SIDEARM_PARTS): a choice per slot by its frame's odds
+ * ('own' keeps the frame's piece), the dress (the Liners'), and numbers: { optic|muzzle|mag|under or muzzle|grip|slide, dress, hanzi,
+ * readout, nums }. Looks only.
+ */
+export function gunParts(type, look, rng) {
+  const T = PARTS_OF[type];
+  const F = T.families[look.frame] ?? Object.values(T.families)[0];
+  const street = HAS_LOOKS[type].finishes[look.finish]?.tier !== 'verified';
+  const p = {};
+  for (const slot of Object.keys(T.names)) p[slot] = weighted(rng, F[slot]);
+  const pool = [...LINER_PARTS.dress];
+  p.dress = [];
+  for (let i = intIn(rng, 0, street ? 1 : 2); i > 0; i--) p.dress.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+  if (street && rng() < 0.5) p.dress.push('tape');
+  p.hanzi = Math.floor(rng() * LINER_PARTS.hanzi.length);
+  p.readout = String(intIn(rng, 7, 99)).padStart(2, '0');
+  p.nums = { scope: between(rng, [12, 18]), can: between(rng, [7, 12]), ports: intIn(rng, 2, 4), drum: between(rng, [3, 4]),
+    wrap: intIn(rng, 0, 3), windows: intIn(rng, 2, 3), vents: intIn(rng, 4, 7) };
+  return p;
+}
+
+/** Any gun's parts, by type. */
+export const rollParts = (type, look, rng) => (type === 'liner' ? linerParts(look, rng) : gunParts(type, look, rng));
+const PARTS_OF = { liner: LINER_PARTS, rifle: RIFLE_PARTS, pistol: SIDEARM_PARTS };
+
+/** Parts for a gun that has none (a save from before 2026-12-10), from its own key: the same every load. */
+export const partsFor = (state, key, look, type = 'liner') => rollParts(type, look, makeRng(seedOf(state, `${key}|parts`)));
 
 /** A sidearm's quirk, by weight (data/gear.js SIDEARM_QUIRKS). */
 function rollQuirk(rng) {
@@ -98,20 +124,25 @@ function rollQuirk(rng) {
 export function nameFor(look, rng, type = 'rifle') {
   const L = HAS_LOOKS[type];
   const [slot, table] = EXTRA[type];
-  const words = [...L.finishes[look.finish].words, ...(look[slot] ? L[table][look[slot]].words : []), ...(look.charm ? L.charms[look.charm].words : []), ...(look.glow ? GLOWS[look.glow].words : []), ...partWords(look.parts)];
+  const words = [...L.finishes[look.finish].words, ...(look[slot] ? L[table][look[slot]].words : []), ...(look.charm ? L.charms[look.charm].words : []), ...(look.glow ? GLOWS[look.glow].words : []), ...partWords(look.parts, type)];
   return `${pick(rng, words)} ${pick(rng, L.frames[look.frame].nouns)}`;
 }
 
-/** A Liner's parts that give its name a word: a crystal tip, three barrels bound, a 龍 decal. */
-const partWords = (parts) => (parts ? [...['barrel', 'emitter', 'body', 'stock', 'cell'].map((s) => LINER_PARTS.standout[parts[s]]).filter(Boolean),
-  ...(parts.dress?.includes('hanzi') ? [LINER_PARTS.hanzi[parts.hanzi]?.[1]].filter(Boolean) : [])] : []);
+/** The parts that give a name a word: a crystal tip, three barrels bound, a suppressor, a 龍 decal. */
+const partWords = (parts, type = 'liner') => {
+  if (!parts || !PARTS_OF[type]) return [];
+  const T = PARTS_OF[type];
+  const slots = type === 'liner' ? ['barrel', 'emitter', 'body', 'stock', 'cell'] : Object.keys(T.names);
+  return [...slots.map((s) => T.standout[parts[s]]).filter(Boolean), ...(parts.dress?.includes('hanzi') ? [LINER_PARTS.hanzi[parts.hanzi]?.[1]].filter(Boolean) : [])];
+};
 
-/** A Liner's parts in words, the sheet's line: "three barrels bound, a crystal tip, a canister cell, a 龍 decal". */
-export function partsText(parts) {
-  if (!parts) return '';
-  const N = LINER_PARTS.names;
-  return [N.barrel[parts.barrel], N.emitter[parts.emitter], N.cell[parts.cell], N.stock[parts.stock] !== 'no stock' && N.stock[parts.stock],
-    parts.dress?.includes('hanzi') && `a ${LINER_PARTS.hanzi[parts.hanzi]?.[0]} decal`].filter(Boolean).join(', ');
+/** A gun's parts in words, the sheet's line: "three barrels bound, a crystal tip, a canister cell, a 龍 decal". A frame's own piece says nothing. */
+export function partsText(parts, type = 'liner') {
+  if (!parts || !PARTS_OF[type]) return '';
+  const N = PARTS_OF[type].names;
+  const decal = parts.dress?.includes('hanzi') && `a ${LINER_PARTS.hanzi[parts.hanzi]?.[0]} decal`;
+  if (type !== 'liner') return [...Object.keys(N).map((s) => N[s][parts[s]]), decal].filter(Boolean).join(', ');
+  return [N.barrel[parts.barrel], N.emitter[parts.emitter], N.cell[parts.cell], N.stock[parts.stock] !== 'no stock' && N.stock[parts.stock], decal].filter(Boolean).join(', ');
 }
 
 /** A name for a gun that already has its look (old saves). */
@@ -124,7 +155,8 @@ export function lookText(item) {
   if (!L || !item.look) return '';
   const [slot, table] = EXTRA[item.type];
   const { frame, finish, charm, glow } = item.look;
-  const base = `${L.frames[frame]?.name} in ${L.finishes[finish]?.name}${item.look.parts ? `: ${partsText(item.look.parts)}` : ''}`; // a Liner names its parts (2026-12-10)
+  const parts = partsText(item.look.parts, item.type);
+  const base = `${L.frames[frame]?.name} in ${L.finishes[finish]?.name}${parts ? `: ${parts}` : ''}`; // a gun names its parts (2026-12-10)
   return [base.charAt(0).toUpperCase() + base.slice(1), item.look[slot] && L[table][item.look[slot]]?.name, charm && L.charms[charm]?.name, glow && (item.type === 'bow' ? `a ${GLOWS[glow].name} string` : item.type === 'liner' ? `a ${GLOWS[glow].name} beam` : `${GLOWS[glow].name} lights`)].filter(Boolean).join(', '); // a bow's glow is its draw-lit string, a Liner's its beam
 }
 

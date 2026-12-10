@@ -9,6 +9,7 @@ import { carried } from '../core/gear.js';
 import { TIERS } from '../data/gear.js';
 import { bowBuild, bowFolded } from './bowart.js'; // the folding bow's drawings (2026-12-07)
 import { linerBuild } from './linerart.js'; // the Liner's drawings (2026-12-10)
+import { rifleParts, sidearmParts } from './gunparts.js'; // rifles and sidearms built from parts (2026-12-10)
 
 /** Is it dressed above the plain item? (Standard is not; Verified and up are.) */
 const upTier = (tier) => (TIERS[tier]?.step ?? 0) > 0;
@@ -1060,21 +1061,26 @@ export const RIFLE_FRAMES = {
       { role: 'dark', ...rect(5.2, 12.4, 1.6, 9.6) },
       { role: 'stock', ...rect(12.5, 10.6, 8.5, 2) },
       { role: 'dark', d: 'M29.6 19 L34 19 L32.4 25.4 L28.6 25.2 Z', box: [28.6, 19, 34, 25.4], grip: true },
-      { role: 'dark', d: 'M37.6 19 L41.4 19 L42 24.6 L38.2 25 Z', box: [37.6, 19, 42, 25] },
+      { role: 'dark', d: 'M37.6 19 L41.4 19 L42 24.6 L38.2 25 Z', box: [37.6, 19, 42, 25], slot: 'mag' },
       { role: 'metal', ...rect(25, 13.2, 19, 6), receiver: true },
       { role: 'guard', ...rect(44, 13.8, 18, 4.6), handguard: true },
       { role: 'metal', ...rect(62, 15.2, 19, 1.8) },
-      { role: 'dark', ...rect(81, 14.3, 11, 3.6) },
-      { role: 'dark', ...rect(26.4, 7.8, 17.6, 3.2) },
-      { role: 'dark', d: 'M44 7.4 L48.6 6.6 L48.6 12.2 L44 11.4 Z', box: [44, 6.6, 48.6, 12.2] },
-      { role: 'dark', ...rect(24.4, 8, 2.4, 2.8) },
+      { role: 'dark', ...rect(81, 14.3, 11, 3.6), slot: 'muzzle' },
+      { role: 'dark', ...rect(26.4, 7.8, 17.6, 3.2), slot: 'optic' },
+      { role: 'dark', d: 'M44 7.4 L48.6 6.6 L48.6 12.2 L44 11.4 Z', box: [44, 6.6, 48.6, 12.2], slot: 'optic' },
+      { role: 'dark', ...rect(24.4, 8, 2.4, 2.8), slot: 'optic' },
     ],
     extra: (c) => `<path d="M34.4 19.2 Q35 21.8 37.6 21.6" stroke="${c.dark}" stroke-width="0.7" fill="none"/>
       <path d="M40.6 14 L43 11.4" stroke="${c.metal}" stroke-width="0.9" stroke-linecap="round"/><circle cx="43.2" cy="11.2" r="1" fill="${c.lit(c.metal, 0.5)}"/>
       ${[46, 49.5, 53, 56.5].map((x) => `<rect x="${x}" y="15.3" width="2.2" height="1.4" rx="0.5" fill="#0d1016" opacity="0.8"/>`).join('')}
-      <path d="M83 16.6 h7" stroke="${c.shade(c.dark)}" stroke-width="0.4"/><path d="M52 18.4 L61.5 19.6 M52 18.9 L61 20.3" stroke="${c.dark}" stroke-width="0.6"/>
-      <rect x="29.6" y="10.8" width="1.6" height="2.6" fill="${c.dark}"/><rect x="38.4" y="10.8" width="1.6" height="2.6" fill="${c.dark}"/>
-      <rect x="48" y="6.9" width="0.9" height="5" rx="0.4" fill="${c.light}"/>`,
+`,
+    // The frame's own pieces by slot (2026-12-10, guns built from parts): drawn when the gun's part is 'own' (or it has no parts).
+    slots: {
+      muzzle: (c) => `<path d="M83 16.6 h7" stroke="${c.shade(c.dark)}" stroke-width="0.4"/>`,
+      under: (c) => `<path d="M52 18.4 L61.5 19.6 M52 18.9 L61 20.3" stroke="${c.dark}" stroke-width="0.6"/>`,
+      optic: (c) => `<rect x="29.6" y="10.8" width="1.6" height="2.6" fill="${c.dark}"/><rect x="38.4" y="10.8" width="1.6" height="2.6" fill="${c.dark}"/><rect x="48" y="6.9" width="0.9" height="5" rx="0.4" fill="${c.light}"/>`,
+    },
+    at: { optic: [26, 46, 13.2], muzzle: [81, 16.1, 3.6], mag: [37.6, 19, 3.8], under: [50, 18.4] },
     sling: [15, 21.4, 54, 18.6], neon: 'M25.6 17.6 H43.4 M44.6 17.6 H61.4',
     anchors: { tail: [6.4, 21.6], face: [17, 16.4], swivel: [52.6, 19] },
   },
@@ -1084,18 +1090,22 @@ export const RIFLE_FRAMES = {
       { role: 'stock', d: 'M12 12.8 L17 12.4 L17 21.2 L12 21.6 Z', box: [12, 12.4, 17, 21.6] },
       { role: 'stock', d: 'M17 12.4 L24 13.2 L24 15 L17 14.6 Z', box: [17, 12.4, 24, 15] },
       { role: 'dark', d: 'M30 19.2 L34.2 19.2 L32.6 25.6 L28.8 25.4 Z', box: [28.8, 19.2, 34.2, 25.6], grip: true },
-      { role: 'dark', d: 'M37.4 19.2 L41.6 19.2 Q42.6 23 44.6 26.4 L40.6 27.4 Q38.8 23.6 37.4 19.2 Z', box: [37.4, 19.2, 44.6, 27.4] },
+      { role: 'dark', d: 'M37.4 19.2 L41.6 19.2 Q42.6 23 44.6 26.4 L40.6 27.4 Q38.8 23.6 37.4 19.2 Z', box: [37.4, 19.2, 44.6, 27.4], slot: 'mag' },
       { role: 'metal', ...rect(26, 13, 18, 6.2), receiver: true },
       { role: 'guard', ...rect(44, 13.4, 16, 5), handguard: true },
       { role: 'metal', ...rect(60, 15.2, 10, 1.8) },
-      { role: 'dark', ...rect(70, 14.6, 5, 3) },
-      { role: 'dark', ...rect(30, 10.8, 8, 2.4) },
-      { role: 'dark', d: 'M31 10.8 L31 7.6 Q34 6.4 37 7.6 L37 10.8 Z', box: [31, 6.6, 37, 10.8] },
+      { role: 'dark', ...rect(70, 14.6, 5, 3), slot: 'muzzle' },
+      { role: 'dark', ...rect(30, 10.8, 8, 2.4), slot: 'optic' },
+      { role: 'dark', d: 'M31 10.8 L31 7.6 Q34 6.4 37 7.6 L37 10.8 Z', box: [31, 6.6, 37, 10.8], slot: 'optic' },
     ],
     extra: (c) => `<path d="M34.6 19.4 Q35.2 22 37.6 21.8" stroke="${c.dark}" stroke-width="0.7" fill="none"/>
       ${[46, 50, 54].map((x) => `<rect x="${x}" y="15.4" width="3" height="1.1" rx="0.5" fill="#0d1016" opacity="0.8"/>`).join('')}
-      ${[71, 72.6, 74].map((x) => `<rect x="${x}" y="15.4" width="0.5" height="1.4" fill="#0d1016"/>`).join('')}
-      <rect x="57.4" y="11" width="0.9" height="2.4" fill="${c.dark}"/><circle cx="36.4" cy="9" r="1" fill="${c.light}" opacity="0.8"/><circle cx="34" cy="9" r="0.4" fill="#ff3d5f"/>`,
+      <rect x="57.4" y="11" width="0.9" height="2.4" fill="${c.dark}"/>`,
+    slots: {
+      muzzle: () => [71, 72.6, 74].map((x) => `<rect x="${x}" y="15.4" width="0.5" height="1.4" fill="#0d1016"/>`).join(''),
+      optic: (c) => `<circle cx="36.4" cy="9" r="1" fill="${c.light}" opacity="0.8"/><circle cx="34" cy="9" r="0.4" fill="#ff3d5f"/>`,
+    },
+    at: { optic: [28, 42, 13], muzzle: [70, 16.1, 3], mag: [37.4, 19.2, 4.2], under: [50, 18.4] },
     sling: [17, 21, 52, 18.6], neon: 'M26.6 17.8 H43.4 M44.6 17.8 H59.4',
     anchors: { tail: [12.6, 21.4], face: [52, 15.8], swivel: [50.4, 18.6] },
   },
@@ -1103,17 +1113,19 @@ export const RIFLE_FRAMES = {
     parts: [
       { role: 'dark', ...rect(7.2, 12, 1.6, 10) },
       { role: 'stock', d: 'M8 12.4 L14 11.6 L50 12.4 Q54 12.8 54 15 L54 19.6 L44 20.4 L40 21 L26 21.4 L14 22 L8 22 Z', box: [8, 11.6, 54, 22], handguard: true }, // the shell is both
-      { role: 'dark', d: 'M18 21.6 L23 21.4 L23.6 27.6 L18.6 27.8 Z', box: [18, 21.4, 23.6, 27.8] },
+      { role: 'dark', d: 'M18 21.6 L23 21.4 L23.6 27.6 L18.6 27.8 Z', box: [18, 21.4, 23.6, 27.8], slot: 'mag' },
       { role: 'dark', d: 'M36 20.8 L40.4 20.8 L38.8 27 L35 26.8 Z', box: [35, 20.8, 40.4, 27], grip: true },
       { role: 'metal', ...rect(54, 15.3, 16, 1.8) },
-      { role: 'dark', ...rect(70, 13.8, 7, 4.4) },
-      { role: 'dark', ...rect(22, 8.2, 22, 3) },
-      { role: 'dark', d: 'M44 7.8 L48 7 L48 12 L44 11.2 Z', box: [44, 7, 48, 12] },
+      { role: 'dark', ...rect(70, 13.8, 7, 4.4), slot: 'muzzle' },
+      { role: 'dark', ...rect(22, 8.2, 22, 3), slot: 'optic' },
+      { role: 'dark', d: 'M44 7.8 L48 7 L48 12 L44 11.2 Z', box: [44, 7, 48, 12], slot: 'optic' },
     ],
-    extra: (c) => `<rect x="24" y="14.4" width="6" height="1.6" fill="${c.dark}"/><path d="M40.8 21 Q41.4 23.6 44 23.4" stroke="${c.dark}" stroke-width="0.7" fill="none"/>
-      <rect x="25" y="11" width="1.6" height="1.6" fill="${c.dark}"/><rect x="38" y="11" width="1.6" height="1.6" fill="${c.dark}"/>
-      ${[71.4, 73.2, 75].map((x) => `<rect x="${x}" y="14.8" width="0.7" height="2.4" fill="#0d1016"/>`).join('')}
-      <rect x="47.4" y="7.4" width="0.8" height="4.4" rx="0.4" fill="${c.light}"/>`,
+    extra: (c) => `<rect x="24" y="14.4" width="6" height="1.6" fill="${c.dark}"/><path d="M40.8 21 Q41.4 23.6 44 23.4" stroke="${c.dark}" stroke-width="0.7" fill="none"/>`,
+    slots: {
+      muzzle: () => [71.4, 73.2, 75].map((x) => `<rect x="${x}" y="14.8" width="0.7" height="2.4" fill="#0d1016"/>`).join(''),
+      optic: (c) => `<rect x="25" y="11" width="1.6" height="1.6" fill="${c.dark}"/><rect x="38" y="11" width="1.6" height="1.6" fill="${c.dark}"/><rect x="47.4" y="7.4" width="0.8" height="4.4" rx="0.4" fill="${c.light}"/>`,
+    },
+    at: { optic: [24, 46, 11.6], muzzle: [70, 16.2, 4.4], mag: [18, 21.4, 5], under: [46, 19.8] },
     sling: [10, 21.6, 50, 20], neon: 'M14 19.6 H52',
     anchors: { tail: [9, 21.8], face: [30, 17], swivel: [48, 20.2] },
   },
@@ -1122,19 +1134,23 @@ export const RIFLE_FRAMES = {
       { role: 'stock', d: 'M5 11.8 L12 11.2 L25 12.8 L25 20.2 L19 20.8 L13 22.6 L5 23 Z', box: [5, 11.2, 25, 23] },
       { role: 'dark', ...rect(4.2, 11.6, 1.6, 11.6) },
       { role: 'dark', d: 'M29.6 20 L34 20 L32.4 26.4 L28.6 26.2 Z', box: [28.6, 20, 34, 26.4], grip: true },
-      { role: 'dark', ...rect(37.6, 20, 8, 7.6) },
+      { role: 'dark', ...rect(37.6, 20, 8, 7.6), slot: 'mag' },
       { role: 'metal', ...rect(25, 12.6, 21, 7.4), receiver: true },
       { role: 'guard', ...rect(46, 13.4, 18, 5.2), handguard: true },
       { role: 'metal', ...rect(64, 14.9, 20, 2.4) },
-      { role: 'dark', ...rect(84, 13, 8, 6.2) },
-      { role: 'dark', ...rect(22, 5.6, 24, 3.8) },
-      { role: 'dark', d: 'M46 5 L52 4 L52 11 L46 10 Z', box: [46, 4, 52, 11] },
+      { role: 'dark', ...rect(84, 13, 8, 6.2), slot: 'muzzle' },
+      { role: 'dark', ...rect(22, 5.6, 24, 3.8), slot: 'optic' },
+      { role: 'dark', d: 'M46 5 L52 4 L52 11 L46 10 Z', box: [46, 4, 52, 11], slot: 'optic' },
     ],
     extra: (c) => `<path d="M34.4 20.2 Q35 22.8 37.6 22.6" stroke="${c.dark}" stroke-width="0.7" fill="none"/>
       ${[48, 52, 56, 60].map((x) => `<rect x="${x}" y="15.2" width="2.4" height="1.6" rx="0.5" fill="#0d1016" opacity="0.8"/>`).join('')}
-      ${[85.6, 88, 90.4].map((x) => `<rect x="${x}" y="13.8" width="0.9" height="4.6" fill="#0d1016"/>`).join('')}
-      <rect x="27" y="9.4" width="1.8" height="3.2" fill="${c.dark}"/><rect x="41" y="9.4" width="1.8" height="3.2" fill="${c.dark}"/><rect x="33.4" y="4" width="2.2" height="1.8" fill="${c.dark}"/>
-      <path d="M54 18.6 L65 20 M54 19.2 L64.4 20.8" stroke="${c.dark}" stroke-width="0.8"/><rect x="51.4" y="4.4" width="0.9" height="6.2" rx="0.4" fill="${c.light}"/>`,
+`,
+    slots: {
+      muzzle: () => [85.6, 88, 90.4].map((x) => `<rect x="${x}" y="13.8" width="0.9" height="4.6" fill="#0d1016"/>`).join(''),
+      optic: (c) => `<rect x="27" y="9.4" width="1.8" height="3.2" fill="${c.dark}"/><rect x="41" y="9.4" width="1.8" height="3.2" fill="${c.dark}"/><rect x="33.4" y="4" width="2.2" height="1.8" fill="${c.dark}"/><rect x="51.4" y="4.4" width="0.9" height="6.2" rx="0.4" fill="${c.light}"/>`,
+      under: (c) => `<path d="M54 18.6 L65 20 M54 19.2 L64.4 20.8" stroke="${c.dark}" stroke-width="0.8"/>`,
+    },
+    at: { optic: [26, 46, 12.6], muzzle: [84, 16.1, 6.2], mag: [37.6, 20, 8], under: [56, 18.6] },
     sling: [15, 22.4, 56, 19], neon: 'M25.6 19 H45.4 M46.6 18.2 H63.4',
     anchors: { tail: [5.6, 22.8], face: [15, 17], swivel: [54.6, 19.6] },
   },
@@ -1150,7 +1166,9 @@ export const RIFLE_FRAMES = {
     ],
     extra: (c) => `<path d="M31.6 18.8 Q32.4 21.6 35.4 21.2" stroke="${c.dark}" stroke-width="0.7" fill="none"/>
       <path d="M37 17.2 L39.4 20.4" stroke="${c.metal}" stroke-width="0.9"/><circle cx="39.6" cy="20.8" r="1" fill="${c.lit(c.metal, 0.5)}"/>
-      <path d="M44 13.4 h3 v1.4 h-3 Z" fill="${c.dark}"/><path d="M89.6 13.4 h0.8 v2.2 h-0.8 Z" fill="${c.dark}"/><rect x="91.4" y="15.4" width="1.2" height="2" fill="${c.dark}"/>`,
+<rect x="91.4" y="15.4" width="1.2" height="2" fill="${c.dark}"/>`,
+    slots: { optic: (c) => `<path d="M44 13.4 h3 v1.4 h-3 Z" fill="${c.dark}"/><path d="M89.6 13.4 h0.8 v2.2 h-0.8 Z" fill="${c.dark}"/>` }, // iron sights
+    at: { optic: [30, 46, 13.2], muzzle: [92.6, 16.4, 1.6], under: [58, 18.4] },
     sling: [18, 21, 66, 18.8], neon: 'M30 17.4 H78',
     anchors: { tail: [5.6, 22.2], face: [16, 17.6], swivel: [64.4, 19.2] },
   },
@@ -1233,7 +1251,11 @@ export function rifleCharm(kind, fr, c) { // exported for the bows (ui/bowart.js
 /** A rifle from the kit. look: { frame, finish, engraving?, charm? }. */
 export function rifleBuild({ light, neon: carrierNeon, look }) {
   const neon = GLOW_COLOURS[look.glow] ?? carrierNeon;
-  const fr = RIFLE_FRAMES[look.frame] ?? RIFLE_FRAMES.marksman;
+  const fr0 = RIFLE_FRAMES[look.frame] ?? RIFLE_FRAMES.marksman;
+  // Parts (2026-12-10): a slot that isn't the frame's own drops the frame's pieces for it; gunparts.js draws the new one.
+  const own = (slot) => !look.parts?.[slot] || look.parts[slot] === 'own';
+  const fr = { ...fr0, parts: fr0.parts.filter((p) => !p.slot || own(p.slot)) };
+  const ownBits = (c) => Object.entries(fr0.slots ?? {}).filter(([slot]) => own(slot)).map(([, f]) => f(c)).join('');
   const f = RIFLE_FINISHES[look.finish] ?? RIFLE_FINISHES.street;
   const lit = (col, t = 0.45) => mix(col, light, t);
   const shade = (col) => mix(col, SHADOW, 0.45);
@@ -1278,10 +1300,11 @@ export function rifleBuild({ light, neon: carrierNeon, look }) {
 
   return `<defs><clipPath id="${id}"><path d="${wood.map((p) => p.d).join(' ')}"/></clipPath><clipPath id="${id}g"><path d="${guard.map((p) => p.d).join(' ')}"/></clipPath>
     <clipPath id="${id}m"><path d="${metal.map((p) => p.d).join(' ')}"/></clipPath></defs>
-    ${parts}${fr.extra(c)}
+    ${parts}${fr.extra(c)}${ownBits(c)}
     <g clip-path="url(#${id})">${onWood.join('')}</g><g clip-path="url(#${id}m)">${onMetal.join('')}</g>
     ${trim}${tape}${neonLine}
     ${look.engraving ? rifleEngraving(look.engraving, fr, c, id) : ''}
+    ${look.parts ? rifleParts(look.parts, fr, c, id) : ''}
     ${sling}
     ${look.charm ? rifleCharm(look.charm, fr, c) : ''}`;
 }
@@ -1327,7 +1350,7 @@ export const SIDEARM_FRAMES = {
     extra: (c) => `<path d="M40 18.4 Q41 23.4 47 22.6 L48 17.4" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><path d="M42.4 18.4 Q43.4 20 42.8 21.6" stroke="${c.f.dark}" stroke-width="0.8" fill="none"/>
       ${[24.4, 25.8, 27.2, 28.6, 30].map((x) => `<path d="M${x} 8.6 V12.6" stroke="${c.shade(c.f.slide)}" stroke-width="0.5"/>`).join('')}
       <rect x="46" y="8.2" width="8" height="2" fill="${c.f.dark}"/><rect x="23" y="5.6" width="2.4" height="1.4" fill="${c.f.dark}"/><rect x="67.6" y="5.8" width="1.2" height="1.2" fill="${c.f.dark}"/>`,
-    rail: [54, 17.4], lanyard: [25.4, 30.6], face: [31.4, 24.4], body: [36, 10.6, 66, 10.6], sightAt: [44, 7],
+    at: { muzzle: [71, 10.5, 6] }, rail: [54, 17.4], lanyard: [25.4, 30.6], face: [31.4, 24.4], body: [36, 10.6, 66, 10.6], sightAt: [44, 7],
   },
   revolver: {
     parts: [
@@ -1341,7 +1364,7 @@ export const SIDEARM_FRAMES = {
     extra: (c) => `${[10.4, 13.2, 16].map((y) => `<path d="M35 ${y} H48" stroke="${c.shade(c.f.slide)}" stroke-width="0.6"/>`).join('')}
       <path d="M24 7.6 L21 5 L22.6 4 L26 7 Z" fill="${c.f.dark}"/><rect x="80" y="5.8" width="1.4" height="1.8" fill="${c.f.dark}"/>
       <path d="M36 20 Q37 25 43 24.2 L44 19.6" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><path d="M38.4 20.2 Q39.4 21.8 38.8 23.2" stroke="${c.f.dark}" stroke-width="0.8" fill="none"/>`,
-    rail: [56, 14.6], lanyard: [22.6, 31], face: [27, 25], body: [52, 10.9, 80, 10.9], sightAt: [56, 7.4],
+    at: { muzzle: [82, 10.3, 4.4] }, rail: [56, 14.6], lanyard: [22.6, 31], face: [27, 25], body: [52, 10.9, 80, 10.9], sightAt: [56, 7.4],
   },
   machine: {
     parts: [
@@ -1350,7 +1373,7 @@ export const SIDEARM_FRAMES = {
       { role: 'grip', d: 'M54 16 L58.6 16 L58 24 L54.6 24 Z', box: [54, 16, 58.6, 24] },
       { role: 'slide', ...rect(18, 8, 46, 8), slide: true },
       { role: 'dark', ...rect(64, 9.4, 12, 5.2) },
-      { role: 'dark', ...rect(76, 11, 4, 2) },
+      { role: 'dark', ...rect(76, 11, 4, 2), slot: 'muzzle' },
       { role: 'dark', ...rect(6.6, 8.8, 1.6, 7) },
       { role: 'dark', ...rect(24, 6.6, 30, 1.4) },
     ],
@@ -1358,7 +1381,7 @@ export const SIDEARM_FRAMES = {
       ${[66.4, 69.6, 72.8].map((x) => `<circle cx="${x}" cy="12" r="0.9" fill="#0d1016"/>`).join('')}
       ${[27, 31, 35, 39, 43, 47, 51].map((x) => `<rect x="${x}" y="6.6" width="0.8" height="0.7" fill="#0d1016"/>`).join('')}
       <path d="M39 16 Q40 20.4 45 19.8 L46 16" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><rect x="42" y="9" width="8" height="2" fill="${c.f.dark}"/>`,
-    rail: [60, 16], lanyard: [7.4, 16.4], face: [33.4, 20.6], body: [20, 12, 62, 12], sightAt: [30, 6.6],
+    at: { muzzle: [76, 12, 3] }, rail: [60, 16], lanyard: [7.4, 16.4], face: [33.4, 20.6], body: [20, 12, 62, 12], sightAt: [30, 6.6],
   },
   heritage: {
     parts: [
@@ -1370,20 +1393,20 @@ export const SIDEARM_FRAMES = {
     extra: (c) => `<circle cx="23" cy="8.2" r="1.6" fill="none" stroke="${c.f.dark}" stroke-width="0.8"/><rect x="82" y="7.8" width="1.2" height="1.6" fill="${c.f.dark}"/>
       <path d="M31.6 15.4 Q32.6 20.4 37.6 20 L38 15.4" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><path d="M45 6.6 L48 6.6 L48 8 L45 8 Z" fill="${c.f.dark}"/>
       ${[19, 21.4, 23.8, 26.2, 28.6].map((y) => `<path d="M${20.6 + (y - 19) * 0.12} ${y} L${27.4 + (y - 19) * 0.2} ${y - 0.6}" stroke="${c.shade(c.f.grip)}" stroke-width="0.4"/>`).join('')}`,
-    rail: [56, 12.4], lanyard: [19.6, 30.8], face: [24, 23], body: [26, 11.7, 50, 11.7], sightAt: [60, 7.6],
+    at: { muzzle: [84, 10.9, 3] }, rail: [56, 12.4], lanyard: [19.6, 30.8], face: [24, 23], body: [26, 11.7, 50, 11.7], sightAt: [60, 7.6],
   },
   cannon: {
     parts: [
       { role: 'grip', d: 'M23 20 L40 20 L37 31.6 L20 31.6 Z', box: [20, 20, 40, 31.6] },
       { role: 'frame', d: 'M22 15 L78 15 L78 19 L46 19 L42 20.4 L22 20.4 Z', box: [22, 15, 78, 20.4] },
       { role: 'slide', d: 'M18 5 L80 5 L82 7 L82 15 L18 15 Z', box: [18, 5, 82, 15], slide: true },
-      { role: 'dark', ...rect(82, 6, 8, 8.6) },
+      { role: 'dark', ...rect(82, 6, 8, 8.6), slot: 'muzzle' },
       { role: 'dark', ...rect(24, 3.6, 40, 1.4) },
     ],
-    extra: (c) => `${[64, 68, 72, 76].map((x) => `<rect x="${x}" y="5" width="2" height="1.6" fill="#0d1016"/>`).join('')}${[84, 86.4, 88.6].map((x) => `<rect x="${x}" y="7.4" width="0.8" height="5.8" fill="#0d1016"/>`).join('')}
+    extra: (c) => `${[64, 68, 72, 76].map((x) => `<rect x="${x}" y="5" width="2" height="1.6" fill="#0d1016"/>`).join('')}
       ${[20.6, 22, 23.4, 24.8, 26.2].map((x) => `<path d="M${x} 7 V13" stroke="${c.shade(c.f.slide)}" stroke-width="0.5"/>`).join('')}
       <path d="M42 20.4 Q43.4 26 50 25 L51 19" stroke="${c.f.frame}" stroke-width="1.3" fill="none"/><rect x="48" y="7" width="9" height="2.4" fill="${c.f.dark}"/>`,
-    rail: [56, 19], lanyard: [21, 31.8], face: [29.4, 25.6], body: [30, 10, 78, 10], sightAt: [36, 3.6],
+    at: { muzzle: [82, 10, 8.6] }, slots: { muzzle: () => [84, 86.4, 88.6].map((x) => `<rect x="${x}" y="7.4" width="0.8" height="5.8" fill="#0d1016"/>`).join('') }, rail: [56, 19], lanyard: [21, 31.8], face: [29.4, 25.6], body: [30, 10, 78, 10], sightAt: [36, 3.6],
   },
   smart: {
     parts: [
@@ -1395,7 +1418,7 @@ export const SIDEARM_FRAMES = {
       <path d="M31 29.6 Q31 32 26 31.6 Q14 30.6 4 31.4" stroke="${c.f.dark}" stroke-width="1" fill="none"/>${glowPath('M31 29.8 Q31 31.6 26 31.3 Q14 30.4 4 31.1', c.neon, 0.3, 0.15)}
       ${glowPath('M24 12.8 H69', c.neon, 0.55)}${[21, 23, 25].map((y, i) => `<circle cx="26.6" cy="${y}" r="0.45" fill="${i === 2 ? '#3dff9a' : c.neon}"/>`).join('')}
       <rect x="40" y="1.6" width="12" height="5.4" fill="${c.neon}" opacity="0.12" stroke="${c.neon}" stroke-width="0.35"/><circle cx="46" cy="4.3" r="1.2" fill="none" stroke="${c.neon}" stroke-width="0.35"/><circle cx="46" cy="4.3" r="0.25" fill="${c.neon}"/><rect x="45" y="7" width="2" height="1" fill="${c.f.dark}"/>`,
-    rail: [52, 17.6], lanyard: [26, 30], face: [32.4, 23.6], body: [28, 10.6, 66, 10.6], sightAt: null,
+    at: { muzzle: [73, 11.2, 5] }, rail: [52, 17.6], lanyard: [26, 30], face: [32.4, 23.6], body: [28, 10.6, 66, 10.6], sightAt: null,
   },
   coil: {
     parts: [
@@ -1461,7 +1484,11 @@ export function sidearmCharm(kind, fr, c) { // exported for the bows (ui/bowart.
 /** A sidearm from the kit. look: { frame, finish, mod?, charm? }. */
 export function sidearmBuild({ light, neon: carrierNeon, look }) {
   const neon = GLOW_COLOURS[look.glow] ?? carrierNeon;
-  const fr = SIDEARM_FRAMES[look.frame] ?? SIDEARM_FRAMES.compact;
+  const fr0 = SIDEARM_FRAMES[look.frame] ?? SIDEARM_FRAMES.compact;
+  // Parts (2026-12-10): a swapped muzzle drops the frame's own; gunparts.js draws the new one, the grip, the slide cuts and the dress.
+  const own = (slot) => !look.parts?.[slot] || look.parts[slot] === 'own';
+  const fr = { ...fr0, parts: fr0.parts.filter((p) => !p.slot || own(p.slot)) };
+  const ownBits = (c) => Object.entries(fr0.slots ?? {}).filter(([slot]) => own(slot)).map(([, f]) => f(c)).join('');
   const f = SIDEARM_FINISHES[look.finish] ?? SIDEARM_FINISHES.blued;
   const lit = (col, t = 0.45) => mix(col, light, t);
   const shade = (col) => mix(col, SHADOW, 0.45);
@@ -1493,9 +1520,10 @@ export function sidearmBuild({ light, neon: carrierNeon, look }) {
   const ledStrip = f.ledStrip ? glowPath(`M${sx0 + 2} ${sy1 - 1.4} H${sx1 - 3}`, neon, 0.5) : '';
   const redEye = f.redEye ? `${[0, 1.4, 2.8].map((dx) => `<circle cx="${sx1 - 6 - dx}" cy="${sy0 + 2}" r="0.35" fill="#ff3d5f"/>`).join('')}${glowPath(`M${sx0 + 3} ${sy1 - 1.2} H${sx0 + 12}`, '#ff3d5f', 0.3, 0.2)}` : '';
   return `<defs><clipPath id="${id}g"><path d="${of('grip').map((p) => p.d).join(' ')}"/></clipPath><clipPath id="${id}s"><path d="${of('slide').map((p) => p.d).join(' ')}"/></clipPath></defs>
-    ${parts}${fr.extra(c)}
+    ${parts}${fr.extra(c)}${ownBits(c)}
     <g clip-path="url(#${id}g)">${onGrip.join('')}</g><g clip-path="url(#${id}s)">${onSlide.join('')}</g>
     ${neonEdge}${ledStrip}${redEye}
+    ${look.parts ? sidearmParts(look.parts, fr, c, id) : ''}
     ${look.mod ? sidearmMod(look.mod, fr, c, id) : ''}
     ${look.charm ? sidearmCharm(look.charm, fr, c) : ''}`;
 }

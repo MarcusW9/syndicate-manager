@@ -222,6 +222,21 @@ The folding bow (mockup and every round of the owner's notes: `docs/mockups/2026
 
 On every frame: the **draw-lit string** (pro: lit in the bow's glow colour; street: a salvaged thread that only just lights), **hush dampers** (magnetic pucks; a lit ring on the pro), and on the pro a **bend thread** along each limb. Compound strings run cam centre to cam centre, behind the wheels; a cam is a plain wheel with a dark rim, a lit top, five lightening holes and a hub (three holes read as a radiation sign). The lore behind each: `WORLD.md`, "Weapons and drones".
 
+## Rifle and sidearm parts (since 2026-12-10)
+
+Rifles and sidearms are built from parts round their frame (owner: "Do the same parts idea for rifles and sidearms"). The frame's silhouette stays as drawn in `ui/art.js`; each slot is the frame's own piece (the likeliest) or another drawn by `ui/gunparts.js` at the frame's anchor (`at`). A gun owned before this has no parts and draws as it always did. Parts and odds in `RIFLE_PARTS` and `SIDEARM_PARTS` (`src/data/gearLooks.js`).
+
+| Slot | Options |
+| --- | --- |
+| Rifle optic | own, red-dot sight, holo sight (a lit window and reticle), long scope (length from the gun's seed), iron sights |
+| Rifle muzzle | own, brake (ported), suppressor (ringed, by length), flash cone |
+| Rifle magazine | own, box, curved, drum (a round drum, its size from the seed), twin-stack |
+| Under the barrel | own (the marksman's and heavy's folded bipod), none, foregrip, bipod, gun light |
+| Sidearm muzzle | own, compensator (in the slide's colour, ported), suppressor, neon ring |
+| Sidearm grip | own, cord wrap (red, gold, jade or pink cord), skeleton (cut-outs) |
+| Sidearm slide | own, windows (the barrel showing), vented top |
+| Dress | the Liners': hanzi decal on the stock or slide, LED readout on the receiver, neon cable, chevrons on the handguard or slide, barcode; tape wound round the grip on half the street ones |
+
 ## Liner looks (since 2026-12-10)
 
 The Liner, a laser blaster (mockup and the owner's picks: `docs/mockups/2026-12-10-laser-blaster/`, round 3 for the parts), is **built from parts** and drawn by `ui/linerart.js` (`linerBuild`) in the gear's 96×32 frame, scaled up a little when it is short so each fills the frame about as much. Same hand as the guns: flat planes, hard light from the right, no outlines, a lit band on top, a navy shadow under. Parts, odds and names in `LINER_LOOKS` and `LINER_PARTS` (`src/data/gearLooks.js`), rolled by `core/looks.js linerParts`. Every Liner glows in its beam's colour (lens, crystal, canister, coil); a street one fires red with its lights dimmed.
