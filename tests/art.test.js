@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { faceOf, portrait, cultureOf, stateOf, jossIcon } from '../src/ui/art.js';
 import { foeFace } from '../src/ui/fightsides.js';
+import { UNIFORMED } from '../src/ui/foeart.js';
 
 const crew = () => createNewGame({ seed: 50, startCrew: 'fresh' }).crew;
 const withoutIds = (svg) => svg.replace(/pf\d+/g, 'pf');
@@ -26,11 +27,38 @@ test('battle portraits use machine art, with a distinct Hound map silhouette', (
   assert.doesNotMatch(foeFace(4, hound, 34), /hound-map-marker/);
 });
 
-test('human enemies and the swarm keep their existing enemy-strip art', () => {
-  for (const kind of ['hired', 'swarmDrone']) {
+test('the swarm and a kind with no uniform keep the plain enemy-strip art', () => {
+  for (const kind of ['swarmDrone', 'someKind']) {
     const id = 'foe-4-2';
     assert.equal(withoutIds(foeFace(4, { kind, n: 2 }, 34)), withoutIds(portrait({ id, name: `${kind} 2`, age: 44 }, { size: 34 })));
   }
+});
+
+// Faction portraits (owner, 2026-12-10: "if we fight police their portraits look no different to other characters"; ui/foeart.js).
+test('human enemies wear their side\'s uniform over a face of their own, the same every render', () => {
+  const plainFace = (kind) => withoutIds(portrait({ id: 'foe-4-2', name: `${kind} 2`, age: 44 }, { size: 34 }));
+  const looks = new Set();
+  for (const kind of UNIFORMED) {
+    const a = withoutIds(foeFace(4, { kind, n: 2 }, 34));
+    assert.notEqual(a, plainFace(kind), `${kind} wears a uniform`);
+    assert.equal(a, withoutIds(foeFace(4, { kind, n: 2 }, 34)), `${kind}: one face per unit, forever`);
+    assert.notEqual(a, withoutIds(foeFace(4, { kind, n: 3 }, 34)), `${kind}: two units are two people`);
+    assert.match(a, /width="34" height="34"/);
+    looks.add(withoutIds(foeFace(9, { kind, n: 1 }, 34)));
+  }
+  assert.equal(looks.size, UNIFORMED.length, 'every side looks different');
+  assert.match(foeFace(4, { kind: 'police', n: 1 }, 34), /#e8ebf0/, 'the police cap\'s chequered band');
+  assert.match(foeFace(4, { kind: 'riotPolice', n: 1 }, 34), /警察/, 'the riot shield says police');
+  // A runner never wears one: the crew's portraits are untouched by the outfit hook.
+  const [op] = crew();
+  assert.equal(withoutIds(portrait(op, { size: 48 })), withoutIds(portrait(op, { size: 48, outfit: null })));
+});
+
+test('the police spotter is a machine portrait in police livery, on the map too', () => {
+  const spotter = { kind: 'policeDrone', n: 1 };
+  assert.match(foeFace(4, spotter, 34), /spotter-portrait/);
+  assert.match(foeFace(4, spotter, 16, { map: true }), /spotter-portrait/);
+  assert.match(foeFace(4, spotter, 34), /#ff3d5f[\s\S]*#3d7bff/, 'the red and blue light bar');
 });
 
 test('Joss uses the lantern for all four badge moods, without the portrait glow', () => {

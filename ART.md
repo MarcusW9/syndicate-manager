@@ -65,7 +65,22 @@ Moved to [`docs/UI-SKIN.md`](docs/UI-SKIN.md) (2026-11-13): tokens, type, panels
 
 ### Machine portraits in battle
 
-`src/ui/machineart.js` supplies the security droid, heavy gun drone, and Hound art to the battle map and enemy strip. The Hound uses its Patrol head in the strip and an inset four-legged silhouette on the map. The gun drone's portrait and ring are about a quarter larger than the standard token, with the armor arc and continuous health bar moved outward to match. Human portraits and the swarm's map knot keep their existing art. The [portrait study](docs/mockups/2026-12-06-machine-portraits.html) uses the same SVGs.
+`src/ui/machineart.js` supplies the security droid, heavy gun drone, and Hound art to the battle map and enemy strip. The Hound uses its Patrol head in the strip and an inset four-legged silhouette on the map. The gun drone's portrait and ring are about a quarter larger than the standard token, with the armor arc and continuous health bar moved outward to match. The police spotter (2026-12-10) is a quadcopter in police livery: a red and blue light bar, a chequered band, a camera ball underneath. The swarm's map knot keeps its own art. The [portrait study](docs/mockups/2026-12-06-machine-portraits.html) uses the same SVGs.
+
+### Faction portraits (since 2026-12-10)
+
+Human enemies are people, so each is the crew's portrait (same anatomy, skin, light and grid, from the unit's id) with their side's uniform on top (`src/ui/foeart.js`, through `portrait(op, { outfit })`). The crop ends at y 52, so what says who they are sits on the head and the collar line, and reads at 16px on the map:
+
+| Kind | Look |
+| --- | --- |
+| Police officer (`police`) | Navy shirt, epaulettes, badge, a shoulder radio with a red light; the peaked cap with its black-and-white chequered band and silver badge |
+| Riot officer (`riotPolice`) | Police navy; a domed helmet with its face shield raised and white side stripes; the top of a clear riot shield across the chest, stencilled 警察 |
+| Corporate security (`secforce`) | A white helmet with a dark visor and the city light as a HUD line, a hex emblem; white chest and shoulder plates over a dark suit, a high collar. No hair shows |
+| Security guard (`corp`) | A dark suit, white shirt and tie, a lapel ID; an earpiece with its coiled wire. Neat hair (long styles slicked back) |
+| Enforcer (`enforcer`) | Black leather with a popped collar, a red shirt, a gold chain, a red lantern pin; stubble, ink, and shades on half of them |
+| Hired gun (`hired`) | Drab street cloth: the hood up or a beanie, a rig strap, and on a third of them a gaiter over the mouth |
+
+Gear may hide the eyes or mouth (the visor, shades, a gaiter), as rule 2 allows: an enemy's condition is always in the text. No conical hats, robes or full masks under a uniform; the rest of the face is the person's own.
 
 ### Lighting recipe (the core of the style)
 Every face is lit by **one city-light colour from the right**, chosen from the person's ID:

@@ -139,12 +139,19 @@ export const ENEMIES = {
   // The swarm: one rules enemy drawn as a knot of small drones (owner, 2026-11-14; data/fightLooks.js ENEMY_LOOKS). No plate, so a plain
   // hit bites, but a lot of it to chew through.
   swarmDrone: { hp: 30, cover: 'open', deck: ['aim', 'aim', 'alarm'], jamTakesOut: true, foeTags: ['synthetic'] },
+  // Police variety (owner, 2026-12-10: "more enemies and types like the droid ones", police first; decision log). Names and numbers are
+  // first values (placeholders, not canon; scripts/sim-police.mjs measures them). The riot officer: the police's heavy, an officer behind a
+  // shield (a second plate) who pushes in on the flank; still a person, so they break with their group.
+  riotPolice: { hp: 10, cover: 'half', deck: ['aim', 'flank', 'aim'], absorb: 2, fleeBelow: 0.4, foeTags: ['armoured'] },
+  // The police spotter (canon: "police spotters", WORLD.md Weapons and drones): a drone in police livery that calls it in more than it
+  // shoots. A machine like the rest: never breaks, the cyberdeck can take it, the bio payloads can't touch it.
+  policeDrone: { hp: 10, cover: 'open', deck: ['alarm', 'aim', 'alarm'], absorb: 1, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
 };
 // Enemy tags (slice 3-ii-a, 2026-11-16): `foeTags` on a kind above. A payload that lists a tag in its `immune` (data/builds.js)
 // does nothing to a body that has it. 'synthetic' is the first: machines, which the Cytotoxic Vector cannot touch. 'armoured' (2026-11-19):
 // a kind that starts behind a plate; drones count too (owner, 2026-11-19). No piece lists it as immune yet; the build read names it.
 // HP a shot of each kind takes (20 is the most any shot does).
-export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10 };
+export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10 };
 // Who a site (a district id, data/incidents.js ZONES aside: names.js districts) sends, in rotation by slot.
 export const SITE_ENEMIES = { heights: ['corp', 'drone'], docks: ['hired', 'hired', 'enforcer'], silt: ['drone', 'corp'] };
 // How many enemies a fight starts with, by the job's threat 1-5: the difficulty dial.
@@ -164,6 +171,8 @@ export const OPPOSITION = {
   corporate: { grunt: 'secforce', extra: 0 },
   // A drone force (owner, 2026-12-06): a gun platform leads, scouts fill the rest; the clocks send scouts.
   drones: { grunt: 'drone', leader: 'gunDrone', extra: 0 },
+  // A riot squad (police variety, 2026-12-10): a riot officer leads, patrol officers fill the rest; the clocks send patrol officers.
+  riot: { grunt: 'police', leader: 'riotPolice', extra: 0 },
 };
 
 // The threats an enemy's deck can draw. `answers` are the responses that stop one; `radio` ones are
@@ -301,6 +310,6 @@ export const FIGHT_RECIPES = {
   // The threat-4 drafts of 2026-12-04 (/add-job; docs/sims/top-tier-jobs-2026-12-04.md).
   off_the_pace: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // Silver Fan runners come up from the Undercroft when the crew brings the evidence ashore
   before_the_fault: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // hired hands come up the lower stair when the pickup pulls in
-  impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: 'police' }] }, // the patrol launch sends its boarding pair (three on a full watch) when the pound reports a forced release
+  impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: ['police', 'policeDrone'] }] }, // the patrol launch sends its boarding pair (three on a full watch), or puts its spotters up (2026-12-10), when the pound reports a forced release
   below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
 };

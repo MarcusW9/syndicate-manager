@@ -83,6 +83,18 @@ Tether, then Still Connected and Below the Waterline; The Wrong Fare's checkpoin
 fight this offer would meet (`likelyKinds`: the force and the waves), not the district alone. Names and numbers are first values
 (`docs/sims/drones-2026-12-06.md`); the new kinds are portrait tokens on the map until their looks are mocked up. Tests: `tests/drones.test.js`.
 
+## Police variety (2026-12-10)
+
+Owner: "more enemies and types like the droid ones … if we fight police their portraits look no different" (decision log). Two kinds in
+`data/fights.js ENEMIES`, beside the patrol officer (`police`, 10 HP behind one plate): the **riot officer** (`riotPolice`, 10 HP behind two
+plates, the shield; a deck of aim, flank, aim; a person, so they break with their group) and the **police spotter** (`policeDrone`, 10 HP
+behind one plate; a deck of alarm, aim, alarm, so it calls it in more than it shoots; a machine: never breaks, the cyberdeck can take it, the
+bio payloads can't touch it). A **riot squad** (`OPPOSITION.riot`) opens with a riot officer and fills the rest with patrol officers; its clocks
+send patrol officers. Impounded lists `['police', 'riot']` and draws one per offer (as the drone jobs do), and its launch wave sends patrol
+officers or spotters. Names and numbers are first values (`docs/sims/police-2026-12-10.md`: the riot offer starts with a quarter more enemy HP
+and wins within two points of the patrol's; nobody dies on cautious or steady). Every human enemy now wears their side's uniform in the strip
+and on the map (`ui/foeart.js`; ART.md "Faction portraits"). Tests: `tests/policevariety.test.js`.
+
 ## Wave ranges (2026-12-03)
 
 A job's recipe (`data/fights.js FIGHT_RECIPES`) may give a wave's `round` and `count` as a range `[min, max]` and its `kind` as a
