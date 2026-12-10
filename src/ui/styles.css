@@ -3190,6 +3190,10 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .skillslot small { color: var(--muted); letter-spacing: .1em; font-size: 10px; text-transform: uppercase; }
 .skillslot--empty span { color: var(--muted); }
 .skilllist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.skillgroup + .skillgroup { margin-top: 18px; }
+.skillgroup__h { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font: 700 0.78rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); } /* a kind's heading (2026-12-10): the section-title look, a hairline to the edge */
+.skillgroup__h span { color: var(--muted); font-weight: 600; }
+.skillgroup__h::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .skillrow { background: var(--panel-2); border: 1px solid var(--line); }
 .skillrow.is-open { border-color: var(--accent-2); }
 .skillrow__btn { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: start; width: 100%; min-height: 44px; padding: 8px; }

@@ -1,6 +1,6 @@
 // The skills list on a runner's page (2026-11-19; drafts/PROPOSAL-runner-shaping.md step 3, the list layout the owner picked from
 // three mock-ups). Three slots up top (move, payload, specialisation: what they hold), then every skill in the game with its stat
-// gates as chips, held first. A read of core/abilities.js `skillMenu`. Since 2026-11-20 it is also where a skill is learned: at a
+// gates as chips, held first, under Move, Payload and Spec headings (2026-12-10). A read of core/abilities.js `skillMenu`. Since 2026-11-20 it is also where a skill is learned: at a
 // level-up (core/levelup.js) a banner says so and an opened Ready row has a Learn button. Tap a row to open its full text under it
 // (tap, not hover: iOS rule in CLAUDE.md).
 import { skillMenu } from '../core/abilities.js';
@@ -12,6 +12,8 @@ import { esc, statName, subTabs } from './shared.js';
 import { V } from './view.js';
 
 const SLOT_LABEL = { move: 'Move', payload: 'Payload', spec: 'Spec' };
+const SLOT_ORDER = ['move', 'payload', 'spec'];
+const GROUP_LABEL = { move: 'Moves', payload: 'Payloads', spec: 'Specs' };
 const PILL = { held: ['held', 'Held'], ready: ['ready', 'Ready'], locked: ['locked', 'Locked'] };
 const FILTERS = [['all', 'All'], ['held', 'Held'], ['ready', 'Ready'], ['locked', 'Locked']];
 
@@ -61,22 +63,28 @@ export function renderSkills(op) {
         <span>${id ? esc(nameOf[`${slot}:${id}`]) : 'Empty'}</span>
       </div>`).join('');
   const open = shown.find((i) => V.skillOpen === `${op.id}|${i.id}`);
-  return `
-      <h2>Skills</h2>
-      ${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
-      <div class="skillslots">${slots}</div>
-      ${subTabs('Skills filter', 'skill-tab', FILTERS.map(([k, name]) => [k, name, counts[k]]), tab)}
-      <ul class="skilllist">${shown.map((i) => {
+  // Under Move, Payload and Spec headings (owner, 2026-12-10), each kind in its own grid; an empty kind is left out.
+  const groups = SLOT_ORDER.map((slot) => [slot, shown.filter((i) => i.slot === slot)]).filter(([, items]) => items.length);
+  const row = (i) => {
     const on = i === open;
     const [cls, word] = i.full && !i.missing.length ? ['locked', 'Slot full'] : PILL[i.state];
     return `<li class="skillrow skillrow--${i.state}${on ? ' is-open' : ''}">
           <button class="skillrow__btn" data-action="skill-open" data-id="${esc(`${op.id}|${i.id}`)}" aria-expanded="${on}">
             <span class="skillbadge-wrap">${skillIcon(i.id, 48)}</span>
-            <span class="skillrow__main"><strong>${esc(i.name)}</strong> <small>${SLOT_LABEL[i.slot]}</small>
+            <span class="skillrow__main"><strong>${esc(i.name)}</strong>
               <span class="skillrow__gates">${gateChips(op, i)}</span></span>
             <span class="skillpill skillpill--${cls}">${word}</span>
           </button>
           ${on ? `<div class="skillrow__more"><p>${esc(i.desc)}</p>${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
         </li>`;
-  }).join('') || '<li class="muted small">Nothing here.</li>'}</ul>`;
+  };
+  return `
+      <h2>Skills</h2>
+      ${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
+      <div class="skillslots">${slots}</div>
+      ${subTabs('Skills filter', 'skill-tab', FILTERS.map(([k, name]) => [k, name, counts[k]]), tab)}
+      ${groups.map(([slot, items]) => `<section class="skillgroup" aria-label="${GROUP_LABEL[slot]}">
+        <h3 class="skillgroup__h">${GROUP_LABEL[slot]} <span>${items.length}</span></h3>
+        <ul class="skilllist">${items.map((i) => row(i)).join('')}</ul>
+      </section>`).join('') || '<p class="muted small">Nothing here.</p>'}`;
 }
