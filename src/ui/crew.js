@@ -377,7 +377,7 @@ export function renderRecruit() {
   if (!r) { V.openRecruitId = null; return renderCrew(); }
   const can = canHire(state, r);
   return `
-    <section class="panel">
+    <section class="panel oppage">
       <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
       <div class="ophead">
         ${face(r, 'lg')}
@@ -583,7 +583,7 @@ export function renderOperative() {
   const c = op.condition;
   const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? state.memorial.find((x) => x.id === id)?.handle ?? id;
   return `
-    <section class="panel">
+    <section class="panel oppage">
       <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
       <div class="ophead">
         ${face(op, 'lg')}
