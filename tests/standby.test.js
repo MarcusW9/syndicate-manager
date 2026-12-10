@@ -83,7 +83,7 @@ test('Wheels takes a piloting roll from the van when that beats the team, and th
       } else {
         // The team kept the roll: only because it beat the one in the van.
         const w = s.crew.find((x) => x.id === s.activeMission.wheels);
-        const alone = crewRoll([w], 'piloting', { approach: s.activeMission.approach });
+        const alone = crewRoll([w], 'piloting', { wheel: true, approach: s.activeMission.approach }); // as mission.js rollerFor rolls the van (never Lone Wolf)
         assert.ok(o.roller.value > alone.value, `seed ${seed}: the team (${o.roller.value}) out-drives the van (${alone.value})`);
         team++;
       }

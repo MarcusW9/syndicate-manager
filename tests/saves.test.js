@@ -35,6 +35,20 @@ test('a v109 tong with three halls is invited to the Silt on its next day (the t
   assert.equal(S.loadGame().siltProgress, 'filters');
 });
 
+test('v113: a fight in progress loads with no Lone Wolf on its runners (lone null) and plays on', async () => {
+  const { buildFight, playFight } = await import('../src/core/fight.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const old = createNewGame({ seed: 1 });
+  const b = buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew: [old.crew[0]], approach: 'loud', risk: 'steady' }, makeRng(3));
+  for (const r of b.runners) delete r.lone;
+  old.version = 112;
+  old.activeMission = { battle: b };
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission.battle.runners[0].lone, null);
+  assert.ok(playFight(loaded.activeMission.battle, makeRng(5)).end);
+});
+
 test('the old single save moves into slot 1 untouched', () => {
   const old = createNewGame({ seed: 1 });
   store.set('syndicate-save-v1', JSON.stringify(old));

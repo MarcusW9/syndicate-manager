@@ -731,7 +731,7 @@ function rollerFor(state, am, choice, crew) {
   const wheels = stat === 'piloting' ? driver(state, am) : null;
   if (wheels) {
     const own = effectiveStat(wheels, 'piloting', { approach: am.approach, crew: [wheels] });
-    const atWheel = crewRoll([wheels], 'piloting', { approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
+    const atWheel = crewRoll([wheels], 'piloting', { wheel: true, approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
     const team = crew.length ? crewRoll(crew, 'piloting', { approach: am.approach, recommended, lead: namedLead(state, am, crew, 'piloting'), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 }) : null;
     if (!team || atWheel.value >= team.value) return atWheel;
     return team;
