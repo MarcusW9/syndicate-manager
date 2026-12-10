@@ -3251,17 +3251,20 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 
 /* The finale (the result and the team) on a phone on its side (landscape audit, 2026-11-19, two columns; owner 2026-12-10: "instead of sitting
    next to each other in a row it should be under one another, Job, people, loot"): one column as on an upright phone, made shorter to fit 390px:
-   the chop on one line, smaller faces, the spoils small; the buttons stay pinned to the card's foot if it ever has to scroll. */
+   the chop smaller, smaller faces, the spoils small; the buttons stay pinned to the card's foot if it ever has to scroll. */
 @media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
-  .finale { top: 70px; padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); } /* under the top bar, which is drawn over it here */
+  .finale { padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
   .finale__card { width: min(560px, 100%); gap: 4px; padding: 8px 16px 0; }
-  .finale__stamp { margin: 2px 0 0; padding: 4px 12px 3px; grid-auto-flow: column; align-items: center; column-gap: 8px; }
-  .finale__stamp .seal__line { font-size: 1.35rem; }
-  .finale__stamp .seal__zh { margin: 0 0 0 4px; padding: 0 0 0 8px; border-top: 0; border-left: 2px solid currentColor; letter-spacing: 0.3em; text-indent: 0; }
+  .finale__stamp { margin: 2px 0 0; padding: 4px 10px 3px; } /* the chop keeps its stacked shape (owner: "not elongated"), only smaller */
+  .finale__stamp .seal__line { font-size: 1.05rem; }
+  .finale__stamp .seal__zh { margin-top: 2px; padding-top: 2px; font-size: 0.72rem; }
   .finale__title { margin: 2px 0; font-size: 1.2rem; }
-  .finale__pay { margin: 0; font-size: 1.3rem; }
+  .finale__pay { margin: 0; font-size: 1.2rem; }
   .finale__team { margin: 2px 0 0; gap: 8px; }
-  .finale__op { width: 84px; padding: 5px 4px 5px; gap: 1px; }
+  /* Each person a slim tile, the face beside the name and what happened to them (so the stacked chop fits, 2026-12-10). */
+  .finale__op { width: auto; min-width: 128px; grid-template-columns: 36px auto; grid-auto-flow: row; justify-items: start; align-items: center; column-gap: 8px; row-gap: 0; padding: 4px 10px 4px 4px; text-align: left; }
+  .finale__op .face { grid-row: 1 / span 4; }
+  .finale__op > :not(.face) { grid-column: 2; }
   .finale__op .face, .finale__op .face svg { width: 36px; height: 36px; }
   .finale__op b { font-size: 0.85rem; }
   .finale__card > .spoilrow { margin: 2px 0 0; gap: 3px; }

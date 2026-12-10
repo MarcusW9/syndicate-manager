@@ -194,8 +194,10 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     (async () => {
       if (from !== am.zone && am.zone) await plan.enter(am.zone);
       if (live !== me || !ui.finale) return;
-      el.insertAdjacentHTML('beforeend', ui.finale(state));
-      const box = el.querySelector('.finale');
+      // Drawn on the app, not in the job's panel: the panel's cut corner (a clip-path) clipped this full-screen card to the panel, under the
+      // top bar (2026-12-10).
+      (el.closest('#app') ?? el).insertAdjacentHTML('beforeend', ui.finale(state));
+      const box = document.querySelector('.finale');
       box?.querySelector('.finale__go')?.focus({ preventScroll: true });
       countUp(box?.querySelector('[data-count]'));
     })().catch(() => {});
@@ -223,7 +225,7 @@ function countUp(node) {
 /** Close the end card and show the summary in the feed. */
 export function closeFinale() {
   const el = live?.el ?? document.querySelector('.watch');
-  el?.querySelector('.finale')?.remove();
+  document.querySelector('.finale')?.remove();
   autoScroll(el?.querySelector('.watch__end'), true);
 }
 
