@@ -18,7 +18,7 @@ export const SKILL_COLOURS = {
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
   ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock',
-  marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
+  marksman: 'spec', droneJockey: 'spec', stringer: 'spec', duelist: 'spec', lookout: 'spec',
 };
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -88,6 +88,12 @@ function artD(id) {
       <path d="M17 6 8 24l9 18" fill="none" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M8 24h34" stroke="${C}" stroke-width="2.800" stroke-linecap="round"/><path d="M44 24l-7-3.600v7.200z" fill="${rim}"/>
       <path d="M8 24l-3.600-3.400M8 24l-3.600 3.400M12 24l-3.600-3.400M12 24l-3.600 3.400" stroke="${C}" stroke-width="1.800" stroke-linecap="round"/>`,
+    // The Duelist (2026-12-10): two blades of a fight pointed at each other, a spark where they meet: one on one.
+    duelist: `<path d="M3 13l18 11-18 11 5-11z" fill="${C}"/><path d="M45 13L27 24l18 11-5-11z" fill="${M}"/>
+      <path d="M24 15l2.600 9-2.600 9-2.600-9z" fill="${rim}"/><path d="M24 9v3M24 36v3M17 11l1.600 2.600M31 11l-1.600 2.600" stroke="${rim}" stroke-width="1.800" stroke-linecap="round"/>`,
+    // The Lookout (2026-12-10): an eye over the yard with calls going out from it: sees it coming.
+    lookout: `<path d="M4 28c6-9 13-13 20-13s14 4 20 13c-6 9-13 13-20 13S10 37 4 28z" fill="${M}"/><circle cx="24" cy="28" r="7.500" fill="${C}"/>
+      <circle cx="24" cy="28" r="3.200" fill="${K}"/><path d="M24 4v6M13 7l3.200 5M35 7l-3.200 5" stroke="${rim}" stroke-width="2.400" stroke-linecap="round"/>`,
     droneJockey: `<path d="M13 13l22 22M35 13L13 35" stroke="${M}" stroke-width="3.400" stroke-linecap="round"/>
       <circle cx="11" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="11" cy="37" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="37" r="6.500" fill="${C}" opacity=".85"/>
       <rect x="17.500" y="17.500" width="13" height="13" rx="2.500" fill="${M}"/><rect x="21" y="21" width="6" height="6" rx="1.200" fill="${C}"/>`,
