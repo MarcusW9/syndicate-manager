@@ -35,7 +35,7 @@ import { mentoring } from '../core/development.js';
 import { freelancerAsCrew, MAX_FREELANCERS_PER_JOB, shareOf } from '../core/freelance.js';
 import { renderJobs, rivalRemark, definingHandle, namedHandle, fillNamed, knownPicks, knownRead, readNow, boardRead, boardOrder, jobStatus } from './jobs.js';
 import { canWork, ask, hurry, NOW, SOON } from './boardwork.js';
-import { renderCallIns } from './jobscreen.js';
+import { renderCallIns, ordersLine } from './jobscreen.js';
 import { gearUi, esc, statName, riskBadge, riskWord, districtName, daysLeft, hallLabel, face, statusChip } from './shared.js';
 import { state, backLabel, V, WIDE_QUERY } from './view.js';
 import { fixerPrice } from '../core/seats.js';
@@ -521,7 +521,7 @@ export function renderPlan() {
             <div class="pplan__read">${riskNow}<p>${esc(picked.length ? notes[0] : V.plan.reading === 'job' ? 'Who goes, and the risk, in a moment' : `Pick up to ${most}; ${t.crewSize} recommended`)}</p></div>
             ${warnHtml}
             <small class="plbl">Orders</small>
-            <p class="pplan__orders">${esc(`Call me in: ${CALL_IN[callNow].name.toLowerCase()}`)}${callNow === 'every' ? '' : ` · ${esc(ORDERS[ordersNow].name.toLowerCase())} on their own`}</p>
+            <p class="pplan__orders">${esc(ordersLine(callNow, ordersNow))}</p>
             ${lossHtml}
           </div>
           <div class="pplan__col pplan__col--meet">
@@ -573,7 +573,7 @@ function routePlan(job, v) {
   const stops = prepPlan(job);
   if (!stops.length) return '';
   const days = Math.max(1, v.days + (APPROACHES[V.plan.approach]?.days ?? 0));
-  return `<div class="routeplan"><p class="routeplan__h small"><strong>The route</strong> · ${days} days: a stop a day, then the job. Each stop can make the job easier, or put them on alert.</p>
+  return `<div class="routeplan"><p class="routeplan__h small"><strong>The route</strong> takes ${days} days: one stop a day, then the job. Each stop can make the job easier, or tip off the people you're after.</p>
     <ol class="routeplan__list">${stops.map((p, i) => `<li><span class="routeplan__day">Day ${i + 1}</span><span>${esc(p.place.charAt(0).toUpperCase() + p.place.slice(1))}</span></li>`).join('')}<li class="is-job"><span class="routeplan__day">Day ${days}</span><span>The job itself</span></li></ol></div>`;
 }
 
@@ -696,7 +696,7 @@ export function crisesRow(read) {
   const w = read?.weakest;
   if (!w) return null;
   const stat = statLabel(w.stat).toLowerCase();
-  return { name: 'Crises along the way', level: read.level, who: `The hardest are on ${stat}. ${w.op.handle} rolls it (${w.value}) and needs ${w.need} or more on the die.`,
+  return { name: 'Crises along the way', level: read.level, who: `The hardest of them test ${stat}. ${w.op.handle}'s ${stat} is ${w.value}, so they need ${w.need} or more on the die.`,
     why: `The job's own crises are rolled on its key stats, by whoever is best at each. The hardest for this crew is ${stat}: ${w.op.handle}'s ${w.value} needs ${w.need} or more on a d20 for a typical one, about ${Math.round(w.chance * 100)}%.` };
 }
 

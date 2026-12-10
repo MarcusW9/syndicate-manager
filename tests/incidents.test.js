@@ -152,7 +152,7 @@ test('the alert makes every later roll harder and says so: incidents and crises 
   t = structuredClone(t);
   t.activeMission.alert = 2;
   const reason = M.describeCrisis(t).choices.find((c) => c.riskReason && c.risk !== 'safe' && c.risk !== 'certain')?.riskReason;
-  if (reason) assert.match(reason, /alert \+2 difficulty/);
+  if (reason) assert.match(reason, /alert −2/);
 });
 
 test('extra bodies on stealth and con runs: −1 a head on stealth and social past the recommended size', () => {

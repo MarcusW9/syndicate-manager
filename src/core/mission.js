@@ -862,9 +862,9 @@ export function describeCrisis(state) {
     const roller = rollerFor(state, am, choice, crew);
     const chance = successChance(roller.value, rollDifficulty(am, choice));
     const target = failureTarget(state, am, roller.op, choice);
-    const bits = [`${roller.op.handle} rolls ${statLabel(choice.stat).toLowerCase()} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert +${am.alert} difficulty` : ''}${forewarned(am) ? `, seen coming −${AWARE.ease} difficulty` : ''}`];
+    const bits = [`${roller.op.handle} rolls ${statLabel(choice.stat).toLowerCase()} (${roller.value}${roller.notes.length ? ', ' + roller.notes.join(', ') : ''})${am.alert ? `, alert −${am.alert}` : ''}${forewarned(am) ? `, seen coming +${AWARE.ease}` : ''}`];
     const fails = [];
-    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${target.handle} takes a ${choice.failureInjury} injury${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? `, though ${roller.op.handle}'s good judgement may make it lighter` : ''}`);
+    if (choice.failureInjury && choice.failureInjury !== 'none') fails.push(`${target.handle} takes a ${choice.failureInjury} injury${JUDGE.soften && softerInjury(choice.failureInjury) && (am.judged ?? 0) < JUDGE.perJob ? `${`, though ${target.id === roller.op.id ? 'their' : `${roller.op.handle}'s`} good judgement may ${softerInjury(choice.failureInjury) === 'none' ? `spare ${target.id === roller.op.id ? 'them' : target.handle}` : `make it ${softerInjury(choice.failureInjury)}`}`}` : ''}`);
     // A cost as part of a sentence ("If it fails, heat goes up by 1"), not a list item ("+1 heat").
     if (choice.failureCost) fails.push(...costPhrases(choice.failureCost));
     if (fails.length) bits.push(`If it fails, ${listed(fails)}`);
@@ -1400,7 +1400,7 @@ function finish(state) {
     ...(cuts ? [{ tone: 'plain', text: `Freelancers took ${money(cuts)}.` }] : []),
     ...(am.bribe ? [{ tone: 'plain', text: `Props and bribes cost ${money(am.bribe)} up front.` }] : []),
     ...(am.getaway ? [{ tone: am.getaway.tail ? 'bad' : am.getaway.shed ? 'good' : 'plain', text: am.getaway.text }] : []),
-    { tone: heatGain > 0 ? 'warn' : 'plain', text: `Heat +${heatGain}.` },
+    { tone: heatGain > 0 ? 'warn' : 'plain', text: heatGain > 0 ? `Heat went up by ${heatGain}.` : 'No heat from this job.' },
     ...(grudged ? [{ tone: 'warn', text: `${GANGS[grudge.gang].name[0].toUpperCase()}${GANGS[grudge.gang].name.slice(1)} won't forget this (grudge +${grudged}, now ${grudgeOf(state, grudge.gang)}/10).` }] : []),
     injuries.length ? { tone: 'bad', text: `Injured: ${injuries.join(', ')}.` } : { tone: 'good', text: 'Nobody hurt.' },
     ...(deaths.length ? [{ tone: 'bad', text: 'Their names go on the wall.' }] : []),

@@ -72,7 +72,7 @@ function renderHalls() {
         return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
           ${hallMark(h.district, { raid: live })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span>
-            <span class="tx-sub">${esc(sideOf(d))} · floor ${floorUsed(h)}/${floorOf(h)}${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
+            <span class="tx-sub">${esc(sideOf(d))} · ${floorUsed(h)} of ${floorOf(h)} floor space used${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
             <span class="tx-chips">${builtChips(h, defenceCut(state, d))}</span></span>
           <span class="tx-rdline">
             <span class="tx-rd tx-rd--beds">${lbl('Beds')}<span class="tx-num">${who.length}/${bedsOf(h)}</span>${bedBar(who.length, bedsOf(h))}</span>
@@ -86,15 +86,15 @@ function renderHalls() {
     </section>
     ${sites.length ? `<section class="jx-panel tx-open" aria-label="Open a hall">
       <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Open a hall // </span>${sites.length} district${sites.length === 1 ? '' : 's'}</h2></div>
-      <p class="tx-intro">A hall in another district: people of ours living there, more rent, more to look after.</p>
-      <div class="tx-th tx-th--open" aria-hidden="true"><span></span><span>District</span><span>Down</span><span>Rent</span><span>Beds</span><span></span></div>
+      <p class="tx-intro">A hall in another district gives us beds and people there. It also means more rent and more to look after.</p>
+      <div class="tx-th tx-th--open" aria-hidden="true"><span></span><span>District</span><span>Upfront</span><span>Rent</span><span>Beds</span><span></span></div>
       <ul class="tx-tbl">${sites.map(([d, site]) => {
         const can = canOpenHall(state, d);
         return `<li class="tx-tr tx-tr--open">
           ${hallMark(d, { dim: true })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}</span><span class="tx-sub">${esc(site.place)}</span></span>
           <span class="tx-rdline">
-            <span class="tx-rd">${lbl('Down')}<span class="tx-num tx-amber">${money(site.deposit)}</span></span>
+            <span class="tx-rd">${lbl('Upfront')}<span class="tx-num tx-amber">${money(site.deposit)}</span></span>
             <span class="tx-rd"><span class="tx-num tx-amber">${money(site.rent)}<small class="tx-unit">/wk</small></span></span>
             <span class="tx-rd"><span class="tx-num">${site.beds}</span>${lbl('beds')}</span>
           </span>
@@ -183,7 +183,7 @@ export function renderHallPage(d) {
   const file = `<section class="jx-panel hx-file" aria-label="${esc(name)}">
       <div class="jx-ph"><p class="jx-ph__t"><i class="jx-light" aria-hidden="true"></i><span class="jx-ph__pre" aria-hidden="true">Hall // </span><b>${esc((card.side ?? '').split(',')[0])}</b></p><span class="jx-ph__r">${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span></div>
       <div class="cx-hero">${street ? `<div class="cx-hero__art" aria-hidden="true">${street}</div>` : ''}<h2 class="nomargin">${esc(name)} <span class="muted">${esc(card.chinese ?? '')}</span></h2>
-        <p class="muted small cx-hero__side">${esc(HALL_SITES[d]?.place ?? '')} · floor ${floorUsed(h)}/${floorOf(h)}</p></div>
+        <p class="muted small cx-hero__side">${esc(HALL_SITES[d]?.place ?? '')} · ${floorUsed(h)} of ${floorOf(h)} floor space used</p></div>
       <div class="cx-reads hx-reads">${read('Beds', `${who.length}/${bedsOf(h)} ${bedBar(who.length, bedsOf(h))}`)}${read('Home', home)}${read('Hurt', hurt, hurt ? 'is-bad' : '')}${read('Defences', nDef)}${read('Rent', h.owned ? 'none' : esc(money(h.rent)), 'is-amber')}${read('Heat', `${heat} ${heatSteps(heat)}`)}</div></section>`;
   const panel = (pre, t, body, r = '', cls = '') => `<section class="jx-panel ${cls}"><div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">${pre} // </span>${t}</h2>${r ? `<span class="jx-ph__r">${r}</span>` : ''}</div><div class="hx-body">${body}</div></section>`;
   const inside = (site.parts ?? []).filter((p) => p.inside);
