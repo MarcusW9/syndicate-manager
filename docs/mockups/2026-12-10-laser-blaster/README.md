@@ -38,3 +38,20 @@ no close-range penalty, heat +1 when one is fired).
 Then the owner sent a reference picture (a bullpup laser blaster under blue light: a fat drum shroud with a perforated vent ring, yellow
 pinstripes, a row of cooling slots, a short emitter with a big lit lens and an aiming diode under it, a holo sight, the cell dropped in
 behind the grip). Drawn as a fifth frame, the **Lighthouse** (`lasers.js lighthouse`), first on the page.
+
+## Round 3 (same day): the varieties, and Liners built from parts
+
+The owner: "Can I see the weapon varieties and can we again consider like before, some procedural generation", then a beam-rifle
+picture (three bound barrels with bone rings, a crystal tip, violet dorsal plates like scales over a dark body, a skeleton stock, a
+glowing veined canister under the grip): "something like this is also cool with some more cyberpunk influence".
+
+`round3.html` (built by `build3.mjs`; captures `round3-desktop.png`, `round3-phone.png`):
+1. **Twelve Liners the game rolls today** from its own code (`rollLook`, `linerBuild`): five drawn frames, re-coloured, one mod, one charm.
+2. **The owner's picture as a sixth frame, the Spine** (proposed; nouns Spine, Dragon Bone, Centipede, Backbone, Eel), pro and street.
+3. **Parts** (`kit.js`): six slots (stock: none, solid, skeleton, wire brace; body: slab, shroud, spined, ribbed; barrel: one, twin,
+   three bound, finned jacket, open coil; emitter: lens, crystal tip, fork, cooling crown; cell: behind the grip, canister, twin vials,
+   hip-pack cable; top: none, bank sight, holo reticle, carry handle, heat fins), eleven colour schemes (six pro, five street), numbers
+   from the item's seed (lengths, rings, plates, fins, depth, canister veins, a street Liner's one salvaged part), and the cyberpunk
+   dress: a hanzi decal (光 線 龍 雷 鬼 福 夜 電), an LED readout, a neon cable, chevrons, a barcode; street ones wear tape.
+4. **Rolled by frame**: each frame is a family of odds over the parts, so a Torch still reads as a Torch.
+5. **Free rolls**, then how it would work (parts and a seed in the look, looks only to start, a save bump) and five calls for the owner.
