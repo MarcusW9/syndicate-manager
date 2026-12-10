@@ -254,6 +254,33 @@ const g1 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns(
 const g3 = r5name('A name to watch, one day.') + r5deal('¥420', '<p class="small muted" style="margin-top:8px">We have the full picture.</p>')
   + r5know('full', 'Three looks · fresh', gStats(true) + r5traits('full') + gDev('Somchai is built for the big jobs.', 'A sure read.'));
 
+// ---- Round 7 (owner: "Last time you rated them S, A etc, can we see that somewhere on the page"): the stats stay as our
+// runners' glance; the grades come back as a rank among the same role in our division, read in plain words. Two placements.
+const RANKW = { S: 'among the best on The Street', A: 'better than most', B: 'middle of the pack', C: 'worse than most', D: 'among the worst' };
+const GCOL = { S: '#ffd45e', A: '#5fe0a5', B: '#8a93a6', C: '#ff8a4c', D: '#ff4a4a' };
+const sg = sflat.map(([ab, label, v, avg]) => ({ ab, label, g: grade(v - avg), d: v - avg }));
+const chip = (x) => `<span class="gchip" style="--g:${GCOL[x.g]}"><b>${x.g}</b>${x.label}</span>`;
+const rankKey = `<p class="small muted gkey">${['S', 'A', 'B', 'C', 'D'].map((g) => `<b style="color:${GCOL[g]}">${g}</b> ${RANKW[g]}`).join(' · ')}</p>`;
+const overall = `<div class="gover"><b class="gover__l" style="--g:${GCOL[fitScore]}">${fitScore}</b><div><span class="eyebrow">As an infiltrator on The Street</span><p class="small" style="margin:2px 0 0">Better than most. Jax: "Quieter than any of them. Don't put a gun in their hands."</p></div></div>`;
+// H1: a Scout's grades box under the stats.
+const gradesBox = `<h2>Scout's grades</h2><div class="gbox">${overall}
+  <p class="eyebrow" style="margin:12px 0 6px">Best at</p><div class="gchips">${sg.filter((x) => x.d >= 2).sort((a, b) => b.d - a.d).map(chip).join('')}</div>
+  <p class="eyebrow" style="margin:12px 0 6px">Worst at</p><div class="gchips">${sg.filter((x) => x.d <= -2).sort((a, b) => a.d - b.d).map(chip).join('')}</div>
+  ${rankKey}</div>`;
+const h1 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)'))
+  + r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesBox + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'));
+// H2: a small letter after each number in the glance, the overall grade above, the key below.
+const gStripL = ([ab, , v, avg]) => {
+  if (typeof v === 'string') return `<div class="gl gl--word glL"><i>${ab}</i><span>${v}</span></div>`;
+  const g = grade(v - avg);
+  return `<div class="gl glL gl--${gBand(v)}"><i>${ab}</i><span class="gl__seg">${Array.from({ length: 20 }, (_, i) => `<s${i < v ? ' class="on"' : ''}></s>`).join('')}</span><b>${v}</b><em style="color:${GCOL[g]}">${g}</em></div>`;
+};
+const gColL = (groups) => `<div>${groups.map(([name, rows]) => `<p class="gl__h">${name}</p>${rows.map(gStripL).join('')}`).join('')}</div>`;
+const h2 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)'))
+  + r5know('seen', 'Jax watched them · fresh', `<div class="r3head"><h2>Stats</h2><span class="r3btn">Detail</span></div>${overall}
+    <div class="glx">${gColL(SLINE.slice(0, 3))}${gColL(SLINE.slice(3))}</div><p class="small muted" style="margin-top:10px">The letter: how they rank among infiltrators on The Street.</p>${rankKey}`
+    + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'));
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -261,7 +288,7 @@ const css = `
 background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(61,232,216,.025) 1px,transparent 1px);background-size:32px 32px}
 .intro{max-width:1240px;margin:0 auto;padding:24px 16px 8px}.intro h1{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}
 .intro p{color:var(--muted);margin:4px 0;max-width:80ch}
-.looks{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:16px}
+.looks{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;padding:16px}
 .look{width:390px;padding:12px;background:var(--bg)}.look>h3{font-family:var(--display);color:var(--a2);letter-spacing:.12em;text-transform:uppercase;font-size:.9rem;margin:0 0 10px}
 .panel{background:linear-gradient(var(--panel-2),var(--panel));border:1px solid var(--line);margin:0 0 12px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
 .ph{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;color:var(--a2)}
@@ -330,6 +357,12 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .gl--good b{color:#5fe0a5}.gl--good s.on{background:#5fe0a5}.gl--great b{color:#f5c542}.gl--great s.on{background:#f5c542}
 .gl--elite b{color:#ffd45e}.gl--elite s.on{background:#ffd45e}.gl--unk b{color:#4d5566}
 .gl--word span{grid-column:span 2;font:600 .8rem var(--display);color:var(--a2)}
+.gbox{border:1px solid var(--line);padding:12px}.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.gchip{display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--g) 50%,transparent);padding:8px 10px;font-size:.88rem;min-height:40px}
+.gchip b{font-family:var(--display);font-size:1.1rem;color:var(--g)}
+.gkey{margin-top:12px;line-height:1.6}.gkey b{font-family:var(--display)}
+.gover{display:flex;gap:12px;align-items:center;margin:6px 0 4px}.gover__l{display:grid;place-items:center;flex:0 0 48px;height:48px;border:2px solid var(--g);color:var(--g);font:700 1.8rem var(--display)}
+.glL{grid-template-columns:30px 1fr 22px 14px}.glL em{font:normal 700 .9rem var(--display);text-align:center}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -369,6 +402,11 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="look" id="G0"><h3>1 · Not scouted</h3>${g0}</div>
 <div class="look" id="G1"><h3>2 · First look</h3>${g1}</div>
 <div class="look" id="G3"><h3>3 · Third look: the full picture</h3>${g3}</div>
+</div>
+<div class="round"><h1 class="intro" style="padding:0">Round 7: the grades back, beside our runners' stats</h1><p class="muted">Owner: "Last time you rated them S, A etc, can we see that somewhere on the page." The stats stay as our runners'. A letter now reads as a rank among the same role in our division: S among the best on The Street, A better than most, B the middle, C worse than most, D among the worst. Two places for it, at the first look.</p></div>
+<div class="looks">
+<div class="look" id="H1"><h3>H1 · A Scout's grades box</h3>${h1}</div>
+<div class="look" id="H2"><h3>H2 · A letter beside each stat</h3>${h2}</div>
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -379,7 +417,7 @@ const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
-console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, phone-G0/G1/G3.png, desktop.png');
+console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, phone-G0/G1/G3.png, phone-H1/H2.png, desktop.png');

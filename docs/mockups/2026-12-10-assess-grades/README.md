@@ -33,9 +33,13 @@ Three ways:
 - **G3, the full picture** (`phone-G3.png`): traits; "A sure read."
 - In the game this is the tong name's page (`ui/tongs.js renderLeadName`) moving from its own eight tiles to the shared 18-stat glance.
 
+**Round 7: the letters back, beside our runners' stats** (owner: "And last time you rated them S A etc right, can we see that somewhere on the page"). The stats stay as our runners'. A letter now reads as a rank among the same role in our division, said in words on the page: S among the best on The Street, A better than most, B the middle of the pack, C worse than most, D among the worst. An overall letter for the role sits with a line from the scout. Both at the first look.
+- **H1, a Scout's grades box** (`phone-H1.png`): under the stats, the overall letter, then Best at and Worst at as lettered chips, then the key. The stat bars are untouched.
+- **H2, a letter beside each stat** (`phone-H2.png`): the overall letter above the glance, a small coloured letter after each number, a line and the key below. Note the clash it keeps: a green 12 can sit beside a B, since the bar's colour is the absolute band and the letter is the rank.
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
 - Which average: our division, the whole city, or our own crew's runners in that role.
 
-Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png`, `phone-S0/S1/S3.png`, `phone-G0/G1/G3.png` at 390 wide and `desktop.png` at 1280).
+Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png`, `phone-S0/S1/S3.png`, `phone-G0/G1/G3.png`, `phone-H1/H2.png` at 390 wide and `desktop.png` at 1280).
