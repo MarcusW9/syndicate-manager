@@ -73,8 +73,8 @@ Human enemies are people, so each is the crew's portrait (same anatomy, skin, li
 
 | Kind | Look |
 | --- | --- |
-| Police officer (`police`) | Navy shirt, epaulettes, badge, a shoulder radio with a red light; the peaked cap with its black-and-white chequered band and silver badge |
-| Riot officer (`riotPolice`) | Police navy; a domed helmet with its face shield raised and white side stripes; the top of a clear riot shield across the chest, stencilled 警察 |
+| Police officer (`police`) | Navy and the peaked cap, so they still read as police, but of 2057 (owner, 2026-12-10): the cap's chequered band is an LED strip with a red and a blue end light, a hologram hex badge with 警, the peak edged in red light; an AR eyepiece over the lit eye (two in three) or a jaw mic; a comm rig with a lit screen, the precinct's 4 lit on the shoulder, a lit collar; the "Wet Sleeve" rain cape, clear plastic catching the neon |
+| Riot officer (`riotPolice`) | Police navy; a domed helmet with red and blue light strips, a helmet camera and an aerial; the visor down, tinted, a HUD reticle on it; a jaw guard with two lit filters; the riot shield across the chest, a hex grid with a red-blue light bar along its top and 警察 in light |
 | Corporate security (`secforce`) | A white helmet with a dark visor and the city light as a HUD line, a hex emblem; white chest and shoulder plates over a dark suit, a high collar. No hair shows |
 | Security guard (`corp`) | A dark suit, white shirt and tie, a lapel ID; an earpiece with its coiled wire. Neat hair (long styles slicked back) |
 | Enforcer (`enforcer`) | Black leather with a popped collar, a red shirt, a gold chain, a red lantern pin; stubble, ink, and shades on half of them |

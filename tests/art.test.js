@@ -47,8 +47,10 @@ test('human enemies wear their side\'s uniform over a face of their own, the sam
     looks.add(withoutIds(foeFace(9, { kind, n: 1 }, 34)));
   }
   assert.equal(looks.size, UNIFORMED.length, 'every side looks different');
-  assert.match(foeFace(4, { kind: 'police', n: 1 }, 34), /#e8ebf0/, 'the police cap\'s chequered band');
+  assert.match(foeFace(4, { kind: 'police', n: 1 }, 34), /#7df9ff[\s\S]*#ff3d5f[\s\S]*#3d7bff/, 'the police cap\'s LED band and its siren end lights');
   assert.match(foeFace(4, { kind: 'riotPolice', n: 1 }, 34), /警察/, 'the riot shield says police');
+  // Lantern Bay's police are of the city (owner, 2026-12-10: "a bit too much like real ones"): an eyepiece or a jaw mic on every officer.
+  for (let n = 1; n <= 12; n++) assert.match(foeFace(4, { kind: 'police', n }, 34), /stroke="#7df9ff" stroke-width="0\.4"\/>|r="0\.4" fill="#7df9ff"/, `police ${n} wears an eyepiece or a jaw mic`);
   // A runner never wears one: the crew's portraits are untouched by the outfit hook.
   const [op] = crew();
   assert.equal(withoutIds(portrait(op, { size: 48 })), withoutIds(portrait(op, { size: 48, outfit: null })));

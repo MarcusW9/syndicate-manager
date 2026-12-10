@@ -2,7 +2,7 @@
 // restaged as a riot squad (a riot officer, patrol officers, a police spotter) and then as one of each side (police, riot officer,
 // corporate security, a security guard, an enforcer, a hired gun), at phone width, phone landscape and desktop. A staged picture: the
 // kinds are swapped on the save only for the capture. Copied from scripts/capture-droids.mjs and scripts/preview-livebattle.mjs.
-//   node scripts/capture-police.mjs <out dir>   (saved as 63-* in docs/screenshots/2026-12-10-faction-portraits; the sheet as 64-faction-sheet)
+//   node scripts/capture-police.mjs <out dir>   (saved as 63-* and 64-faction-sheet in docs/screenshots/2026-12-10-faction-portraits, then 2026-12-10-cyber-police)
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
