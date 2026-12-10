@@ -3574,12 +3574,12 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .spoilrow__none { color: var(--muted); }
 /* Destiny's pickup list (2026-12-10): a line a piece, the square in the rarity's colour, the name in it, the kind under. */
 .spoilrow__items { display: grid; gap: 8px; justify-items: start; }
-.spoilrow__item { --tc: var(--tier-grey); display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0;
+.spoilrow__item { --tc: var(--tier-grey); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0;
   animation: spoil-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; animation-delay: calc(0.15s + var(--i, 0) * 0.2s); }
 .spoilrow__item--green { --tc: var(--tier-green); } .spoilrow__item--blue { --tc: var(--tier-blue); } .spoilrow__item--purple { --tc: var(--tier-purple); } .spoilrow__item--gold { --tc: var(--tier-gold); }
-.spoilrow__pic { display: grid; place-items: center; width: 48px; height: 48px; padding: 5px; border: 1px solid color-mix(in srgb, #fff 35%, var(--tc));
+.spoilrow__pic { display: flex; align-items: center; justify-content: center; height: 56px; min-width: 56px; padding: 4px; border: 1px solid color-mix(in srgb, #fff 35%, var(--tc));
   background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 55%, #0b0d12), color-mix(in srgb, var(--tc) 22%, #0b0d12)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
-.spoilrow__pic svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.spoilrow__pic svg { width: auto; height: 100%; max-width: 168px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
 .spoilrow__txt { display: grid; gap: 1px; text-align: left; line-height: 1.15; }
 .spoilrow__name { color: var(--tc); font: 700 1rem var(--display); letter-spacing: 0.03em; }
 .spoilrow__kind { color: var(--muted); font: 600 0.78rem var(--display); letter-spacing: 0.04em; }

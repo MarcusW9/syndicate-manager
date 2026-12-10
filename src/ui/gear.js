@@ -550,12 +550,13 @@ export function spoilsStrip(ui, state, lines = [], scrap = 0) {
   const items = lines.map((l) => all.find((i) => i.uid === l.uid)).filter(Boolean);
   if (!items.length) return scrap ? `<div class="spoilrow"><span class="spoilrow__kick">Spoils</span><span class="spoilrow__none">No gear, scrap fenced for ${esc(money(scrap))}</span></div>` : '';
   // Destiny's pickup list (owner, 2026-12-10: "a bit cleaner like destiny", with its loot table and its pickup feed): a line a piece,
-  // a small square filled with the rarity's colour holding the piece, the name in that colour, the tier and kind under it, sliding in one by one.
+  // a frame filled with the rarity's colour holding the piece at full size (bare: the colour is its background; a long piece gets a long
+  // frame, owner 2026-12-10: "the weapon shouldnt be super shrunk"), the name in that colour, the tier and kind under it, sliding in one by one.
   const one = (item, i) => {
     const t = TIERS[item.tier] ?? TIERS[BASE_TIER];
     const kind = item.name ? `${t.name} · ${itemName({ ...item, tier: null })}` : t.name;
     return `<span class="spoilrow__item spoilrow__item--${t.colour}" style="--i:${i}">
-        <span class="spoilrow__pic" aria-hidden="true">${gearArt(item, { width: 120 }) ?? glyphFor(item)}</span>
+        <span class="spoilrow__pic" aria-hidden="true">${gearArt(item, { width: 120, bare: true }) ?? glyphFor(item)}</span>
         <span class="spoilrow__txt"><strong class="spoilrow__name">${esc(itemTitle(item))}</strong><small class="spoilrow__kind">${esc(kind)}</small></span></span>`;
   };
   return `<div class="spoilrow" aria-label="Spoils: ${esc(items.map(itemTitle).join(', '))}"><span class="spoilrow__kick">Spoils${items.length > 1 ? ` · ${items.length}` : ''}</span><span class="spoilrow__items">${items.map(one).join('')}</span></div>`;
