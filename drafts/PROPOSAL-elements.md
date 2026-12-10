@@ -50,14 +50,18 @@ The main rule: **each family owns one thing no other family can do.** If two fam
 | Nanite | **Repairs** your side, **eats** theirs | `swarmed` | Armour (theirs), wounds (yours) | Nothing much; rare and expensive | Money |
 | Stims | Changes **your own** tempo | `surging`, then `crashing` | Short fights | Long fights | A crash, and the body's tolerance |
 | Bio | **Spreads** through a pack (exists) | `infected` | Packs of people | Machines, a lone boss | (none yet) |
+| **Wetware** | Takes over a **person** through their implants: one forced action | `overridden` | Chromed corp teams | `unwired`, bosses | Neural load, and feedback if the host dies |
+| **Monowire** | Punishes **movement** | `bleeding` (worse while moving), a wire | Chargers, groups that break and run | Enemies that hold still | Spools, a round to string |
+| **Plasma** | **Delayed detonation**: stick now, burst next round | `primed` | Groups, bosses | Spread-out groups, short fights | Heat, and the wait |
+| **Paymaster** | **Money as ammunition**: buy a body off, or turn it | `bought`, `turned` | `hired` mercs, guards, Old Town police | `loyal` corp and tong, machines | Cash, and a witness |
 
-Fourteen families is far too many to ship. They're all here because you asked for the whole space; section 9 suggests an order.
+Eighteen families is far too many to ship. They're all here because you asked for the whole space; section 9 suggests an order.
 
 ### 3.2 Properties and reactions: how families combine without naming each other
 
-`PROPOSAL-combat-builds.md` section 5 lists reactions as status pairs (flame + cryo = thermal shatter). Written that way, every new family needs a row against every old one, so fourteen families means ninety-one rows. And a row that names two families breaks the no-pairs rule one level up.
+`PROPOSAL-combat-builds.md` section 5 lists reactions as status pairs (flame + cryo = thermal shatter). Written that way, every new family needs a row against every old one, so eighteen families means over a hundred and fifty rows. And a row that names two families breaks the no-pairs rule one level up.
 
-**Proposal: statuses, tags, places and weather carry properties, and reactions are written between properties.** About eight properties:
+**Proposal: statuses, tags, places and weather carry properties, and reactions are written between properties.** About eleven properties:
 
 | Property | Carried by |
 | --- | --- |
@@ -69,6 +73,9 @@ Fourteen families is far too many to ship. They're all here because you asked fo
 | `networked` | `synthetic` and `chromed` bodies, Glass Heights sites, anything a deck can ride |
 | `brittle` | `frozen`, `corroded`, glass |
 | `obscured` | smoke, steam, darkness, a heat veil |
+| `chromed` | `chromed` bodies (heavy implants); Wetware and Licence Revoked read it |
+| `moving` | a body that approaches, closes in, flees, is knocked back or pulled this round; Monowire reads it |
+| `primed` | a plasma charge stuck to the body |
 
 A hit **carries** its family's property (a fire hit carries `hot`, a shock hit carries `shock`), and when it lands on a body that has a property in the table below, the reaction fires. Neither piece knows the other exists.
 
@@ -86,6 +93,8 @@ A hit **carries** its family's property (a fire hit carries `hot`, a shock hit c
 | any | `corroded` | **Bare** | Counts as `exposed`: the next hit ignores the plate. |
 | `shock` | `magnetised` | **Coil** | The whole pulled-in clump takes the arc. |
 | `obscured` | (a shooter with a thermal sight) | **Sees through** | The thermal sight ignores the miss step. |
+| `hot` or `shock` | `primed` | **Early burst** | The plasma charge goes off now, not next round. A shock chain sets off every primed body it touches. |
+| `moving` | (a wire on its way) | **Cut** | Monowire's own rule, but anything that moves a body (knock-back, pull, panic) feeds it. |
 
 What this buys:
 
@@ -121,7 +130,10 @@ Counters come from who you're fighting, not from weakening builds (`PROPOSAL-com
 | `cold-hardened` | Reefer crews, cold-store guards | `chilled` (frozen still lands, through Flash freeze) |
 | `firewalled` | Corp ICE teams, Veridian-Apex drones | `breached` (Zero-day gets through once) |
 | `swarm` | Paper swarms (`drafts/PROPOSAL-weapon-types.md` section 6) | Nothing; area and chains love it |
-| `boss` | Named enemies, heavy platforms | `frozen`, `shaken`, seized (control) |
+| `boss` | Named enemies, heavy platforms | `frozen`, `shaken`, seized (control), `overridden` (it flinches instead) |
+| `unwired` | No implants: Cloud Stair stair boxers, old-school gangs, the very poor | `overridden` |
+| `hired` | Mercs, street hires, low-paid private guards, Old Town police | Nothing; they can be bought (`bought`, `turned`) |
+| `loyal` | Corp loyalists, rival tong members, ICE teams | `bought`, `turned` |
 
 The planning read already names the likely enemies (`likelyKinds`). Shown with their tags ("3 drones: synthetic, armoured · 2 hazmat: fireproof"), the question *who do we send* gets real answers.
 
@@ -156,6 +168,10 @@ If every family costs the same thing, the player just takes the best one. So eac
 | Sonic, light | Stealth: they break quiet | The approach |
 | Chem, nanite | Money per job | The economy |
 | Stims | A crash next round, and tolerance over a career (each job on stims, a little less) | Growth and wear |
+| Wetware | Neural load, more than a hack; a spike if the host dies while overridden | The runner's health; rest |
+| Monowire | Spools, and a round spent stringing a wire | Money; the fight's rhythm |
+| Plasma | Heat once a fight, and a round's wait for the burst | Heat; holding out |
+| Paymaster | The tong's actual cash; a bribed witness may surface later as a rumour or heat | The week's money; rumours |
 
 ### 3.7 Gauges: some families build up, some are instant
 
@@ -176,7 +192,9 @@ The game already has the pattern: carry a bow on three jobs with the Marksmanshi
 - **Tiers** (the Eslabong ability evolution): after more jobs in the archetype, one upgrade is offered from two (the Torch's *Wider cone* or *Sticky gel*). That's a choice at a growth moment, Eslabong's point 7.
 - **Crossovers** (rare, later): a runner whose career tracks show two families (`op.track` already counts kit carried) may be offered a hybrid perk. These gate on tracks and never name pieces, so the no-pairs rule holds.
 
-## 4. The five families asked for
+## 4. The families worked out in full
+
+The five asked for first (4.1–4.5), then the four picked from the second round of cyberpunk families (4.6–4.9).
 
 Each family below has the same parts: the fantasy, the rule, the kit (and where in Lantern Bay it comes from), **archetypes**, **perks**, moves and pieces, and its look on the stage.
 
@@ -325,6 +343,139 @@ The Stasis Medic fits the death rule exactly. It gives the player one more way t
 
 **Look:** a green trace line to the target; the enemy's card on the preview flickering and being rewritten (the swap shown *on the preview itself*); a seized drone's light changing colour to the crew's.
 
+### 4.6 Wetware (neural intrusion)
+
+*Added 2026-12-10, the owner's pick from the second round of cyberpunk families.*
+
+**The fantasy:** a palm on the back of a guard's neck, a violet flicker in his eyes, and his rifle swings round onto the man beside him.
+
+**Hacking rewrites machines and cards; wetware takes over a person's body.** It's the psion's "enemies switch sides" without magic: it goes through the implants, so the more chrome someone carries, the more of them there is to take.
+
+**The rule.**
+- **`overridden`** (one round): the body's card this round plays **against its own side**. The player picks the forced action when they order it, and the preview shows it: *shoot a neighbour* (its aim card retargets to the nearest enemy in its group), *drop the gun* (its aim card is spent, and it fights empty-handed next round), or *freeze* (it does nothing).
+- **Who it works on, by tag:** `chromed` bodies take it on a plain roll. Ordinary people (street implants are cheap, so most have some) take it on a harder roll. **`unwired`** bodies (no implants: Cloud Stair stair boxers, old-school gangs, the very poor) are immune. A `boss` is never overridden; it only flinches (its aim a step worse).
+- **Reach:** wetware needs a **link**. Either the runner is close (in among the group: a touch, a palm jack) or the body is already `breached` by a hacker, which opens a link at range. The piece only reads the status (`if: { targetHas: 'breached' }`), never the hacker, so the two families combine without naming each other.
+- **Feedback:** if the body dies while overridden, the runner feels it: a spike of neural load. Turning someone's gun on their friend and then letting them die costs the runner something.
+
+**What it costs:** neural load, more than a hack, and the feedback above. Overdrawn, the runner leaves with a `migraine`, like hacking.
+
+**Kit.** A palm jack (close, an implant in the hand). A link cable for the wrist deck (range, through a breach). Whisper chips (consumables: one override without the roll). *Where from:* the Night Market's chrome clinics, and Ghost Circuit neural scrubbers run backwards.
+
+**Archetypes**
+| Archetype | Gate | What changes |
+| --- | --- | --- |
+| **Handler** | Tech 10, Cool 8; 3 jobs with a palm jack | Overridden lasts two rounds; the forced action can be changed between rounds. |
+| **Lullaby** (the quiet one) | Stealth 8, Tech 8 | A new forced action, *sleep*: the body is out for two rounds unless it's hit. On a stealth job, a sleeper raises no alarm, and a fight won with sleepers leaves less heat. |
+| **Whisperer** | Social 10, Tech 8 | Works on ordinary people as easily as on the chromed, and the first override each fight costs no neural load. |
+| **Mirror** (the defence) | Cool 12 | The crew's heads are guarded: the first enemy override or hack on a crewmate each fight bounces back onto the one who sent it. The answer to ICE teams and enemy wetware. |
+
+**Perks:** *Clean handshake* (the first override each fight costs no neural load) · *Shielded jack* (the wearer can't be overridden) · *Long link* (a link reaches one group further) · *Afterimage* (a body coming out of an override is `shaken` for the round) · *Dampener* (no feedback when an overridden host dies) · *Quiet mind* (vest or cortex: a step off every enemy hack on the wearer).
+
+**Moves:** *Turncoat* (`onKill` by an overridden body's shot → `apply overridden` to `nextInGroup`, one jump, once a fight: a betrayal that ripples) · *Puppet's last word* (an order: a body overridden on its last HP calls its own group off, so the group breaks if it would) · *Ghost in the head* (a sleeper's card is spent unplayed next round too).
+
+**Enemies with it.** Corp security and the Ghost Circuit's people can reach into a chromed runner's head. Kept within the death rule: **an enemy override on a runner only spends their action** (they freeze, or drop to a sidearm). It never turns a runner's gun on the crew. Shielded jack, Quiet mind and the Mirror are the answers.
+
+**Look:** a thin violet thread between runner and target; the target's eyes flicker; its gun swings onto its neighbour, drawn on the preview before the round; a sleeper slumps against the wall.
+
+### 4.7 Monowire
+
+*Added 2026-12-10, the owner's pick.*
+
+**The fantasy:** a line too thin to see strung across a doorway. The first rush through comes apart. The ones who break and run bleed faster for running.
+
+**Its verb: it punishes movement.** No other family cares *when* an enemy moves. Monowire is the counter to chargers and the partner of everything that makes enemies run.
+
+**The rule.**
+- **`moving`** is a new property (3.2): a body has it in a round it approaches, closes in, flees, is knocked back or is pulled. The engine already knows all of these (`approaching`, `closeIn`, a group breaking, `staggered`, `magnetised`).
+- **A wire** is strung on a way in: a door, the group's line of approach. Any body that moves through it takes a cut (damage, through 1 plate: mono cuts armour) and `bleeding`. The crew never trip their own wire.
+- **`bleeding`** ticks at the round's end, **doubled on a round the body was moving**. A wounded enemy that holds still bleeds slowly; one that runs bleeds out.
+- **Stringing a wire is an order** (no attack that round), or a defence job starts with one set. One or two wires a fight.
+
+**Combinations it makes without naming anyone:** fire's panic and sonic make bodies flee (`moving`) through the wire; kinetic knock-back throws a body back across it; magnetic pull drags a group through it; Rout's shaken bodies run and bleed.
+
+**What it costs:** spools (consumables, bought), and the round it takes to string one.
+
+**Kit.** A wire spool (a gadget: one wire). A monowire whip (close to mid range: a flick cuts up to two bodies in a group and leaves them bleeding). A monoblade (close: pierce 1, every hit bleeds). *Where from:* Glass Heights lab offcuts sold under the counter at the Night Market, and the Docks, where snapped crane cable taught people how sharp thin can be.
+
+**Archetypes**
+| Archetype | Gate | What changes |
+| --- | --- | --- |
+| **Spider** | Demolitions 8, Agility 8; 3 jobs with spools | Two wires a fight, and stringing one takes no order on a defence job. A wire's cut also `staggers` (knocks the body down where it crossed). |
+| **Whip** | Agility 10; 3 jobs with a monowire whip | The whip reaches three bodies, and a bleeding body that moves takes the whip's cut again (once a round). |
+| **Tailor** (the duelist) | Agility 10, Cool 8; 3 jobs with a monoblade | Every hit bleeds; a kill on a bleeding body lets them close on the next of that group at once, with no round spent closing in. |
+
+**Perks:** *Barbed line* (bleeding lasts a round longer) · *Second spool* · *Hair-thin* (on a stealth approach, the first group through the wire doesn't see it: double the cut) · *Tripwire* (a wire knocks down as well as cuts) · *Bleed out* (a body that breaks and flees while bleeding takes the tick three times) · *Wire gloves* (the wearer's close hits pierce 1).
+
+**Moves:** *Cat's cradle* (once a fight: a wire strung across two groups' ways in at once) · *Reel in* (the whip pulls one body out of its group to the runner: that body is `moving`, through any wire on the way) · *Clean cut* (`onKill` of a bleeding body → `apply bleeding` to `nextInGroup`: the sight of it rattles them).
+
+**Look:** a single glint line across the stage at the doorway, shown before the round; red slash marks on whoever crosses it; bleeding drawn as a trail of red behind a body that moves.
+
+### 4.8 Plasma
+
+*Added 2026-12-10, the owner's pick.*
+
+**The fantasy:** a blob of white-violet light sticks to a drone's plate and ticks. Next round it goes off and takes the drone and the two beside it.
+
+**Its verb is delayed detonation:** set up now, pay off next round. It gives the fight a rhythm no other family has, and it shows well on the preview ("bursts next round: 3 caught").
+
+**The rule.**
+- **`primed`**: a charge stuck to a body. It **bursts at the next round's end**: a big hit on the host (past its plate) and a splash on the rest of its group.
+- **Set off early:** any hit carrying `hot` or `shock` on a primed body sets it off at once. That's a new reaction (3.2). A shock chain through three primed bodies sets all three off together.
+- **Killed before it bursts:** the charge drops where the body fell and still bursts on schedule, so the group still takes the splash.
+- One charge a body (no stacking). A `boss` can't shake it off: plasma is one of the few families that does its full work on a boss.
+- **The burst carries `hot`**, so it sets off Thermal shock on a chilled body, a Flare on a flammable one, and Steam on a wet one.
+- **The crew:** a burst never splashes a runner. A primed enemy that closes on a runner is shown on the preview, and its burst skips the runner. (If you ever want a risky version, it belongs on committed risk only, and shown.)
+
+**What it costs:** heat (the burst is bright and loud; once a fight, like the Liner), and the wait. Plasma rewards a crew that can hold out one more round.
+
+**Kit.** A plasma caster (a slow gun: a weak direct hit that primes). Sticky charges (a gadget: throw one, two with the right archetype). A plasma cutter (close: industrial, cuts doors and plates, primes on a strong hit). *Where from:* Iron Peak's closed foundries, whose plasma cutters went home with the workers.
+
+**Archetypes**
+| Archetype | Gate | What changes |
+| --- | --- | --- |
+| **Cutter** | Strength 8, Demolitions 8; 3 jobs with a plasma cutter | Their own hits set off a primed body early (their cutter carries `hot`), so they prime and pop alone. Doors on a job open without a roll. |
+| **Sapper** | Demolitions 10; 3 jobs with sticky charges | Two charges a throw, onto two bodies of the same group; one more throw a fight. |
+| **Fuse** | Demolitions 10, Tech 8 | A burst primes the next body in the group (a chain of pops, each a smaller splash than the last, as spreads weaken). |
+
+**Perks:** *Short fuse* (bursts at this round's end instead of next) · *Wide splash* (the splash reaches one more body) · *Shaped charge* (the host takes the burst doubled, no splash: for one big target) · *Slag* (a burst leaves the spot `hot` for a round) · *Spare canister* · *Flashpoint* (a burst on organics shakes the survivors).
+
+**Moves:** *Detonator* (an order: set off every primed body on the map now; once a fight) · *Hot potato* (a primed body that closes on the crew is pushed back to its group before it bursts; a kinetic hit) · *Stick and run* (the Sapper's charge lands before the enemy's threats this round).
+
+**Look:** a glowing blob on the body with a countdown pip ("1"); a white-violet pop with a ring; the group's bars dropping together.
+
+### 4.9 Paymaster (credsticks and bribes)
+
+*Added 2026-12-10, the owner's pick.*
+
+**The fantasy:** mid-fight, a credstick skids across the floor. The guard looks at it, looks at his boss, lowers the gun and steps back to the wall.
+
+**Its verb is money as ammunition.** Lantern Bay runs on favours and envelopes, and the tong already pays bribes before a job (the Con approach, ¥100 a threat, `data/approaches.js`; the Broker on the Elders' Table makes them cheaper, `data/backroom.js`). The Paymaster brings the envelope **into the fight**.
+
+**The rule.**
+- **Bribe** (an order, a Social roll): a body is **`bought`**: it stands down, counts as gone for its group's flee check, and takes no further part. Paid more, it's **`turned`**: it fights for the crew for the rest of the fight.
+- **Who takes money, by tag:** **`hired`** bodies (mercs, street hires, private guards on low pay, and Old Town police, who by canon take bribes) can be bought. **`loyal`** bodies (corp loyalists, rival tong members, the ICE team) can't. Machines can't (that's hacking's job).
+- **The price shows on the preview,** per body ("¥300 to stand down, ¥800 to turn"). It goes **down** when the body is wounded (under half HP) or `shaken`: frightened, hurt people are cheaper. Those are only status reads, so Rout, fire's panic and every damage family make the Paymaster better without naming them.
+- **The money is real:** it comes out of the tong's cash that week. A credstick carries a set amount into the job; anything unspent comes home.
+
+**What it costs:** cash, which no other family touches; and a **witness**. A bought guard is a loose end: a small chance a bribe surfaces later as a rumour or a point of heat (`data/rumours.js`). A cheap fight now, a story later.
+
+**Kit.** A credstick (a gadget slot loaded before the job, like ammunition: the amount is the player's choice on the plan). *Where from:* nowhere special; it's money. The Broker's discount applies.
+
+**Archetypes**
+| Archetype | Gate | What changes |
+| --- | --- | --- |
+| **Bagman** | Social 10, Cool 8; 3 jobs carrying a credstick | Bribes cost less, and the first one each fight needs no roll. |
+| **Silver Tongue** | Social 12 | Can bribe a whole small group at once (one price for all), and a `loyal` body can be bought on a hard roll once a fight: everyone has a price, just not the same one. |
+| **Recruiter** | Social 10, Leadership 8 | A body **turned** in a fight can be offered a place after it: it walks into the tong's intake as a recruit, with its kit and its own small history ("fought against us at the Docks, then for us"). Rare, and the best story the family tells. |
+
+**Perks:** *Fat envelope* (the credstick carries more) · *Small bills* (a second bribe in the same group costs half) · *No receipts* (bribes never come back as a rumour) · *Retainer* (a bought body tips the crew off: its group's next card shows a round early, a little Peek) · *Hazard pay* (a turned body fights better: +1 to its hits) · *Exit fee* (once a fight, pay off a whole group to let the crew withdraw: an extract that costs money instead of a roll).
+
+**Moves:** *Outbid* (against an enemy Paymaster or a rival tong: double their offer and their bought guards turn back) · *Pay the house* (on a casino or Night Market job, the bribe goes to the floor boss, and a whole group stands down) · *Last offer* (a body on its last HP is free to stand down: the money's in the threat).
+
+**Enemies with it.** A rival tong's paymaster can buy **your** hired help: a borrowed runner or a street hire on your side might be bought out mid-fight. Your own tong members are `loyal`. (Ties to `docs/RIVAL-TONGS.md`: rival offers already exist outside fights.)
+
+**Look:** a credstick flicked across the stage with a small "¥" glint; the bought body lowers its weapon and steps back to the stage's edge; a turned body's outline takes the crew's colour.
+
 ## 5. The rest of the space (the "more" you asked for)
 
 Shorter: each one is a fantasy, a rule and its archetypes. Any of them could get the full treatment in a later pass.
@@ -376,6 +527,10 @@ How a fight might read once three or four families are in. Each line is pieces a
 - **Thermal shock by accident.** The Reefer chilled a brute to slow him; the Torch, aiming somewhere else, catches him in the cone. Thermal shock. Neither runner's piece mentions the other.
 - **Seeing in the dark.** The Grid Thief kills the lights; the site is `obscured` for both sides. The one runner with a thermal scope fires as if it were daylight.
 - **The heat that went somewhere.** The Lancer pushes the Liner hard and would vent; the Heat Sink takes it, banks it, and dumps it into the next group.
+- **Three pops.** The Sapper sticks charges on two drones and the Fuse's burst primes a third. The Linesman's chain touches all three: Early burst, together, a round ahead of schedule.
+- **The run that cost them.** The Torch lights the room; the guards break and run (`moving`) straight through the Spider's wire in the doorway. They bleed double for running, and the ones who hold still are the Whip's.
+- **A cheap ending.** Two hired guards are hurt and shaken by the fight so far, and their price has halved. The Bagman flicks a credstick; one stands down and the other's group breaks. Three weeks later a rumour says someone at the Docks is talking.
+- **The guard who joined.** The ICE team's link to a corp guard is `breached`; the Handler overrides him at range to shoot his own drone; the Silver Tongue turns him for good; after the job the Recruiter offers him a place.
 
 ## 7. Enemies who use the elements
 
@@ -397,7 +552,7 @@ And gear on **the crew's** side answers them: retardant lining, grounded boots, 
 - **Phone first, no hover.** A gauge is pips over the body; a property is a small icon on the group (a drop for `wet`, a flame for `hot`); a tap explains it. The planning read lists the place's properties and the enemies' tags in one line.
 - **The no-pairs rule.** Pieces name statuses, tags and properties, never each other; reactions name properties, never families. A test can hold both.
 - **Every effect has a log word and a look,** or it waits.
-- **Width is the risk** (Eslabong's lesson, `eslabong.md` 9.3): fourteen families thinly made is worse than four made well. Hence section 9.
+- **Width is the risk** (Eslabong's lesson, `eslabong.md` 9.3): eighteen families thinly made is worse than four made well. Hence section 9.
 
 ## 9. A suggested order
 
@@ -409,7 +564,11 @@ Each step is its own change, pictures in the Ability Lab first (`/mockup-ability
 4. **Hacking's card tricks.** Peek, Swap and Spoof, starting from the chair that exists. The biggest design payoff, and the biggest UI job (the preview's cards changing in front of the player).
 5. **Thermal.** The gauge (needs the stacking rule change), the Liner as root, the thermal scope.
 6. **Fire widened.** Panic and burning ground; the Torch (the flamethrower) arrives with the shotgun's range rule already built.
-7. **The rest,** one at a time, kinetic first (the brawler is already planned).
+7. **Paymaster.** Builds on bribes that already exist (the Con approach, the Broker), touches no fight rule but a stand-down, and gives a new kind of decision. Could come much earlier: it's the cheapest of the four new families to build.
+8. **Plasma,** once fire or shock is widened (the early burst needs a `hot` or `shock` hit to be worth having).
+9. **Monowire,** after kinetic or fire's panic, so there's something making enemies move.
+10. **Wetware,** after hacking's `breached` (its link at range reads it). The biggest of the four for the stage: a gun swinging onto its own side has to read clearly.
+11. **The rest,** one at a time, kinetic first (the brawler is already planned).
 
 ## 10. Questions for the owner
 
@@ -421,4 +580,7 @@ Each step is its own change, pictures in the Ability Lab first (`/mockup-ability
 6. **Where elements come from (3.3):** is element-as-ammunition (the same gun, a different element) the main route, with element weapons rarer?
 7. **Places and weather (3.5):** should the typhoon signal and the district change the elements' strength, shown on the job card?
 8. **Which five first?** Section 9's order, or another?
-9. **Names:** any you like or hate (Linesman, Reefer, Lancer, Ghost Voice, Ice-Breaker, Heat Sink...)? Kept ones go through `add-lore`.
+9. **Names:** any you like or hate (Linesman, Reefer, Lancer, Ghost Voice, Ice-Breaker, Heat Sink, Handler, Spider, Sapper, Bagman...)? Kept ones go through `add-lore`.
+10. **Wetware against the crew:** an enemy override only spends a runner's action, never turns their gun on the crew. Agreed?
+11. **Paymaster's witness:** should a bribe be able to come back later (a rumour, a point of heat), or is the cash enough of a cost?
+12. **The Recruiter:** may a body turned in a fight join the tong afterwards? It would touch the intake (`data/intake.js`) and recruiting.
