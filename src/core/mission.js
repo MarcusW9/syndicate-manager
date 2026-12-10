@@ -66,7 +66,7 @@ import { noteJobMarks } from './marks.js';
 import { planIncidents, weaveIncidents, incidentById, incidentIn, incidentDifficulty, handlerFor, bestSave, standbySave, decisionChoices, ALERT_MAX, SERIOUS_CHANCE, SERIOUS_PER_ALERT, PATCH_MIN_MEDICAL, ZONES } from './incidents.js';
 import { openingResult } from './halls.js';
 import { heistResult, heistFor } from './heists.js';
-import { lootFor } from './loot.js';
+import { lootFor, secondLootFor } from './loot.js';
 import { statLabel } from '../data/stats.js';
 import { markDays } from './advlog.js';
 import { notePyramidJob } from './pyramid.js';
@@ -1384,6 +1384,7 @@ function finish(state) {
   const heistLines = heistResult(state, am.jobId, outcome); // a heist's prep or finale (core/heists.js)
   // A clean main job may leave gear in the stash, or scrap to fence (core/loot.js), better on harder work. Side tasks never reach finish().
   const loot = outcome === 'completed' ? lootFor(state, am.jobId, { threat: am.threat, heist: !!heistNow && !heistNow.step }) : null;
+  const loot2 = loot ? secondLootFor(state, am.jobId, loot, { threat: am.threat }) : null; // a lucky haul (2026-12-10)
   const client = clientById(am.clientId);
   am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), client: client?.name ?? null, trustChange };
   am.done = true;
@@ -1415,6 +1416,7 @@ function finish(state) {
     ...(opened ? [opened] : []),
     ...heistLines,
     ...(loot ? [loot] : []),
+    ...(loot2 ? [loot2] : []),
   ];
   const id = `report-${state.day}-${state.rngCounter}`;
   const events = am.events ?? [];
