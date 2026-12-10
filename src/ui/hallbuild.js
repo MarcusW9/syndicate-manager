@@ -3,17 +3,20 @@
 // pieces. Tap a free cell, pick a piece, Place; tap a placed piece to turn or remove it. Markup only:
 // app.js owns the clicks (data-action) and core/hallbuild.js the rules.
 //
-// The hall's beds are blocks on the floor (2026-11-07): tap one to see who sleeps in it.
+// Since save v117 the plan is the compound's outside only (defences and posts); a building's rooms are slots on its
+// floors, built from the building's own view (ui/hallinside.js).
 //
 // ui: helpers from app.js { esc, money, cityName }. view: { district, cell: [x, y] | null, piece, rot, picked }
-// (picked: a built piece's id, or a bed's, 'bed-1' ...).
+// (picked: a built piece's id).
 
-import { BED, HALL_BUILD, PIECES } from '../data/hallBuild.js';
-import { bedsOnFloor, postSlots, canPlacePost, buildableCells, builtCells, heldParts, nextPart, partCells, partAt, canPlace, canRemove, canTurn, floorOf, floorUsed, hallMap, hallSiteFor, pieceAt, pieceCells, refundOf } from '../core/hallbuild.js';
-import { hallIn, residents } from '../core/halls.js';
+import { HALL_BUILD, PIECES } from '../data/hallBuild.js';
+import { roomsIn, dormsOf } from '../core/hallrooms.js';
+import { postSlots, canPlacePost, buildableCells, builtCells, heldParts, nextPart, partCells, partAt, canPlace, canRemove, canTurn, floorOf, floorUsed, hallMap, hallSiteFor, pieceAt, pieceCells, refundOf } from '../core/hallbuild.js';
+import { hallIn, sleepersOf } from '../core/halls.js';
 import { sitePlanSvg } from './siteplan.js';
 import { defencesIn, defenceCut, raidOn, raidWho } from '../core/raids.js';
-import { hasHallArt, hallArtSvg, waysOverlay, insideBox, SPRITE_SHEET } from './hallart.js';
+import { waysOverlay, insideBox } from './hallart.js';
+import { compoundArtSvg, hasCompoundArt } from './compoundArt.js';
 import { pickSite, siteHeight } from '../data/sites.js';
 import { money } from '../core/money.js';
 
@@ -94,11 +97,13 @@ const x1Narrow = (p) => p.grid[2] - p.grid[0] < 2;
 /**
  * The plan under the grid. `inside`: a building's part id, its inside, cropped to it. `compound`: the
  * compound from above (the buildings' roofs, what stands outside), with nothing inside drawn. With
- * neither, the whole plan with everything on it (the old Build screen). The art picture when the
- * setting is on (Old Town), else the plain plan without its route.
+ * neither, the whole plan with everything on it (the old Build screen). The compound is its picture
+ * (ui/compoundArt.js) once that has loaded; else, and inside, the plain plan without its route.
  */
-export function planSvg(state, district, art = false, { inside = null, compound = false } = {}) {
-  if (art && hasHallArt(district)) return hallArtSvg(state, district, { inside });
+export function planSvg(state, district, { inside = null, compound = false, art = true } = {}) {
+  // The compound from above as a picture (2026-12-09, ui/compoundArt.js); the plain plan until it has loaded, or with art: false.
+  const pic = compound && !inside && art ? compoundArtSvg(state, district) : null;
+  if (pic) return pic;
   const site = hallMap(district);
   const hall = hallIn(state, district);
   let svg;
@@ -111,23 +116,24 @@ export function planSvg(state, district, art = false, { inside = null, compound 
 }
 
 /**
- * The compound's buildings, from the hall's parts it holds (data/sites.js `parts`, `inside`): who sleeps
- * in each (the residents whose bed is in it, as `bedsOnFloor` lays them) and the rooms built in it.
+ * The compound's buildings, from the hall's parts it holds (data/sites.js `parts`, `inside`): who sleeps in each (its
+ * dorms' sleepers, core/halls.js sleepersOf), its beds and the rooms built in it besides the dorms (save v117, slots).
  * [{ id, name, about, who: [operative], beds, rooms: [piece name] }]
  */
 export function buildingsOf(state, district) {
   const site = hallMap(district);
   const hall = hallIn(state, district);
   if (!site.parts || !hall) return [];
-  const beds = bedsOnFloor(hall);
-  const who = residents(state, district);
-  const inPart = (p, b) => partAt(site, b.x, b.y)?.id === p.id;
-  return heldParts(site, hall.level ?? 1).filter((p) => p.inside).map((p) => ({
-    id: p.id, name: p.name, about: p.about,
-    who: who.filter((_, i) => beds[i] && inPart(p, beds[i])),
-    beds: beds.filter((b) => inPart(p, b)).length,
-    rooms: (hall.build ?? []).filter((b) => PIECES[b.piece]?.kind === 'room' && inPart(p, b)).map((b) => PIECES[b.piece].name),
-  }));
+  const sleepers = sleepersOf(state, hall);
+  return heldParts(site, hall.level ?? 1).filter((p) => p.inside).map((p) => {
+    const dorms = dormsOf(hall).filter((r) => r.part === p.id);
+    return {
+      id: p.id, name: p.name, about: p.about,
+      who: dorms.flatMap((r) => sleepers.get(r.id) ?? []),
+      beds: dorms.reduce((n, r) => n + r.beds, 0),
+      rooms: roomsIn(hall, p.id).filter((r) => r.kind !== 'dorm').map((r) => PIECES[r.kind]?.name ?? r.kind),
+    };
+  });
 }
 
 /**
@@ -161,7 +167,7 @@ export function planKey(state, district, { building = false, compound = false, i
   const raid = !inside && !!raidWaysFor(state, district);
   const next = !inside && !!nextPart(hallMap(district), hallIn(state, district)?.level ?? 1);
   const item = (cls, text) => `<li><i class="bkey__i ${cls}" aria-hidden="true"></i>${text}</li>`;
-  return `<ul class="bkey" aria-label="Key to the plan">${raid ? item('is-raid', 'Raiders\' way in') : ''}${item('is-door', 'Door')}${compound ? item('is-roof', 'Building: tap to go in') : ''}${compound ? '' : item('is-bed', 'Bed')}${next ? item('is-next', 'Next: tap to Expand') : ''}${building && !inside ? item('is-keep', 'Kept clear: a way in') : ''}${inside ? '' : item('is-lock', 'Later')}</ul>`;
+  return `<ul class="bkey" aria-label="Key to the plan">${raid ? item('is-raid', 'Raiders\' way in') : ''}${item('is-door', 'Door')}${compound ? item('is-roof', 'Building: tap to go in') : ''}${next ? item('is-next', 'Next: tap to Expand') : ''}${building && !inside ? item('is-keep', 'Kept clear: a way in') : ''}${inside ? '' : item('is-lock', 'Later')}</ul>`;
 }
 
 /** The grid over the plan: free cells to tap, built cells to pick, the picked one outlined. */
@@ -170,10 +176,7 @@ export function buildGrid(state, view, esc, art = false) {
   const site = hallMap(view.district);
   const free = buildableCells(site, hall.level);
   const built = builtCells(hall);
-  const beds = bedsOnFloor(hall);
-  const who = residents(state, view.district);
-  const bedAt = (x, y) => beds.findIndex((b) => b.x === x && b.y === y);
-  const sel = view.picked ? [...beds, ...(hall.build ?? [])].find((b) => b.id === view.picked) : null;
+  const sel = view.picked ? (hall.build ?? []).find((b) => b.id === view.picked) : null;
   // Scoped (2026-11-09): the compound's outside squares (defences) or one building's squares (rooms).
   const scope = view.scope ?? null;
   const inside = scope && scope !== 'compound' ? scope : null;
@@ -190,10 +193,9 @@ export function buildGrid(state, view, esc, art = false) {
   const cells = onPosts ? '' : [...free].filter(inScope).map((k) => {
     const [x, y] = k.split(',').map(Number);
     const taken = built.has(k);
-    const bed = bedAt(x, y);
     const on = view.cell && view.cell[0] === x && view.cell[1] === y;
-    const label = bed >= 0 ? `Bed, ${who[bed] ? `${who[bed].handle} sleeps here` : 'free'}` : taken ? `${PIECES[pieceAt(hall, x, y).piece].name}, row ${y + 1}, column ${x + 1}` : `Free square, row ${y + 1}, column ${x + 1}`;
-    return `<rect x="${x * C + 1.5}" y="${y * C + 1.5}" width="${C - 3}" height="${C - 3}" class="bgrid__cell ${taken ? 'is-built' : ''} ${bed >= 0 ? `is-bed ${who[bed] ? 'is-slept' : ''}` : ''} ${on ? 'is-on' : ''}" data-action="build-cell" data-id="${x},${y}" role="button" tabindex="0" aria-label="${esc(label)}"/>`;
+    const label = taken ? `${PIECES[pieceAt(hall, x, y).piece].name}, row ${y + 1}, column ${x + 1}` : `Free square, row ${y + 1}, column ${x + 1}`;
+    return `<rect x="${x * C + 1.5}" y="${y * C + 1.5}" width="${C - 3}" height="${C - 3}" class="bgrid__cell ${taken ? 'is-built' : ''} ${on ? 'is-on' : ''}" data-action="build-cell" data-id="${x},${y}" role="button" tabindex="0" aria-label="${esc(label)}"/>`;
   }).join('');
   const outline = sel && !sel.slot ? (() => {
     const p = PIECES[sel.piece] ?? { size: [1, 1] };
@@ -217,13 +219,6 @@ export function buildSheet(state, view, ui) {
       ${isNext ? `<div class="bsheet__btns"><button class="btn btn--primary" data-action="expand-hall" data-id="${esc(view.district)}" ${state.cash >= p.cost ? '' : 'disabled'}>Expand: take it · ${money(p.cost)}</button></div>` : `<p class="small muted">Take ${esc(nextPart(site, hall.level)?.name.toLowerCase() ?? 'the part before it')} first.</p>`}</div>`;
   }
   if (view.keep) return '<div class="bsheet"><p class="bsheet__head"><strong>Kept clear</strong></p><p class="small">A way in or out, or where one side stands when a raid starts. Nothing is built here, so a raid can always be fought.</p></div>';
-  const beds = bedsOnFloor(hall);
-  const bed = beds.findIndex((b) => b.id === view.picked);
-  if (bed >= 0) {
-    const op = residents(state, view.district)[bed];
-    return `<div class="bsheet"><p class="bsheet__head"><strong>${esc(BED.name)}</strong> <span class="muted small">${bed + 1} of ${beds.length}</span></p>
-      <p class="small">${op ? `<strong>${esc(op.handle)}</strong> sleeps here.` : 'Nobody sleeps here yet.'} ${esc(BED.about)}</p></div>`;
-  }
   const sel = view.picked ? (hall.build ?? []).find((b) => b.id === view.picked) : null;
   if (sel) {
     const p = PIECES[sel.piece];
@@ -246,7 +241,7 @@ export function buildSheet(state, view, ui) {
       ${can.ok ? '' : `<p class="small bsheet__why">${esc(can.reason)}.</p>`}
       <div class="bsheet__btns"><button class="btn btn--primary" data-action="build-place" ${can.ok ? '' : 'disabled'}>Build · ${money(p.cost)}</button></div></div>`;
   }
-  if (!view.cell) return `<div class="bsheet"><p class="small muted">${view.scope === 'compound' && view.tab !== 'defence' ? 'Tap a place on the plan, then pick a post. Tap a post built to remove it.' : 'Tap a free square on the plan, then pick what goes there. Tap something built to turn or remove it, or a bed to see who sleeps there.'}</p></div>`;
+  if (!view.cell) return `<div class="bsheet"><p class="small muted">${view.scope === 'compound' && view.tab !== 'defence' ? 'Tap a place on the plan, then pick a post. Tap a post built to remove it.' : 'Tap a free square on the plan, then pick what goes there. Tap something built to turn or remove it.'}</p></div>`;
   if (!view.piece) return '<div class="bsheet"><p class="small muted">Pick what goes there, below.</p></div>';
   const p = PIECES[view.piece];
   const can = canPlace(state, view.district, view.piece, view.cell[0], view.cell[1], view.rot);
@@ -267,8 +262,8 @@ export function defenceLine(state, district) {
   return `${n} built · ${cut ? `<strong>raid threat −${cut}</strong>` : 'no change to a raid yet'} · ${next} more for −${cut + 1}`;
 }
 
-/** What the palette's sections hold: 'all' (the wide hall page's default), 'defence' or 'room'. */
-const TABS = [['all', 'All'], ['defence', 'Defences'], ['room', 'Rooms']];
+/** What the palette's sections hold: 'all' (the wide hall page's default) or 'defence'. Rooms are built in a building's own view. */
+const TABS = [['all', 'All'], ['defence', 'Defences']];
 
 /**
  * The palette: the tabs, the words for the tab, and a tile per piece (name, size, price, what it does).
@@ -280,24 +275,23 @@ export function buildPalette(state, view, ui, { all = false } = {}) {
   // the gate) and the Forecourt (cover in it).
   const scoped = !!view.scope;
   const compound = view.scope === 'compound';
-  const tab = compound ? (view.tab === 'defence' ? 'defence' : 'post') : scoped ? 'room' : all && (view.tab ?? 'all') === 'all' ? 'all' : view.tab === 'room' ? 'room' : 'defence';
+  const tab = compound ? (view.tab === 'defence' ? 'defence' : 'post') : all && (view.tab ?? 'all') === 'all' ? 'all' : 'defence';
   const tabs = compound ? [['post', 'Posts'], ['defence', 'Forecourt']] : all && !scoped ? TABS : TABS.filter(([k]) => k !== 'all');
   // With a place picked on the plan, the posts that can't go there fade out (and can't be picked).
   const slotKind = compound && tab === 'post' && view.slot ? postSlots(state.halls?.find((h) => h.district === view.district), hallMap(view.district)).find((x) => x.id === view.slot)?.kind : null;
-  const tiles = Object.entries(PIECES).filter(([, p]) => tab === 'all' || p.kind === tab).map(([id, p]) => `
+  const tiles = Object.entries(PIECES).filter(([, p]) => (tab === 'all' ? p.kind !== 'room' : p.kind === tab)).map(([id, p]) => `
       <button class="btile ${view.piece === id ? 'is-on' : ''}" ${slotKind && p.where !== slotKind ? 'disabled' : ''} data-action="build-piece" data-id="${esc(id)}" aria-pressed="${view.piece === id}">
         ${icon(id)}<strong>${esc(p.name)}</strong><span class="btile__what"><span class="btile__price">${money(p.cost)}</span> · ${p.kind === 'post' ? '' : `${p.size[0]} × ${p.size[1]} · `}${esc(p.what)}</span>
       </button>`).join('');
   return `
-      ${scoped && !compound ? '' : `<div class="subtabs bsubs ${all && !scoped ? 'bsubs--3' : ''}" role="group" aria-label="What to build">
+      ${scoped && !compound ? '' : `<div class="subtabs bsubs" role="group" aria-label="What to build">
         ${tabs.map(([k, name]) => `<button class="subtab ${tab === k ? 'is-on' : ''}" data-action="build-tab" data-id="${k}" aria-pressed="${tab === k}">${name}</button>`).join('')}
       </div>`}
-      ${tab === 'room' ? '<p class="muted small">One of each per hall, inside. A room helps whoever lives here; it isn\'t cover in a raid.</p>'
-    : tab === 'post' ? `<p class="muted small">Where our people stand when a raid comes by the front gate: windows on the buildings, a nest on a roof, the gate. Put someone on each when a raid is warned. Every post counts as a defence.</p>
+      ${tab === 'post' ? `<p class="muted small">Where our people stand when a raid comes by the front gate: windows on the buildings, a nest on a roof, the gate. Put someone on each when a raid is warned. Every post counts as a defence.</p>
       <p class="small bdef">${defenceLine(state, view.district)}</p>`
     : tab === 'defence' ? `<p class="muted small">Cover in the forecourt, between the gate and the buildings, where our people stand when they hold the hall. Every ${HALL_BUILD.perThreat} pieces make a raid one step easier.</p>
       <p class="small bdef">${defenceLine(state, view.district)}</p>`
-      : '<p class="muted small">Defences go outside, rooms inside. Tap a free square on the plan, then a piece.</p>'}
+      : '<p class="muted small">Defences go outside. Rooms are built inside a building: open it from the compound. Tap a free square on the plan, then a piece.</p>'}
       <div class="btiles">${tiles}</div>`;
 }
 
@@ -308,14 +302,12 @@ export function renderHallBuild(ui, state, view) {
   if (!hall) return '';
   const used = floorUsed(hall);
   const floor = floorOf(hall);
-  const art = !!ui.art && hasHallArt(view.district);
   return `
     <section class="hallbuild">
-      ${art ? SPRITE_SHEET : ''}
       <div class="bhead"><button class="linkbtn" data-action="back">‹ ${esc(ui.backLabel ?? 'The hall')}</button><span class="bhead__level">${view.scope === 'compound' ? 'the compound' : `level ${hall.level}`}</span></div>
       <h1 class="btitle">Build · the ${esc(cityName(view.district).replace(/^The /, ''))} hall</h1>
-      <div class="bbar" role="status"><span>Floor <b>${used}/${floor}</b></span><span class="bbar__beds">Beds <b>${residents(state, view.district).length}/${bedsOnFloor(hall).length}</b></span><span class="bbar__seg" aria-hidden="true">${Array.from({ length: floor }, (_, k) => `<i class="${k < used ? 'is-on' : ''}"></i>`).join('')}</span><span>${money(state.cash)}</span></div>
-      <div class="bplan">${planSvg(state, view.district, art, { compound: view.scope === 'compound' })}${buildGrid(state, view, esc, art)}</div>
+      <div class="bbar" role="status"><span>Floor <b>${used}/${floor}</b></span><span class="bbar__seg" aria-hidden="true">${Array.from({ length: floor }, (_, k) => `<i class="${k < used ? 'is-on' : ''}"></i>`).join('')}</span><span>${money(state.cash)}</span></div>
+      <div class="bplan">${planSvg(state, view.district, { compound: view.scope === 'compound' })}${buildGrid(state, view, esc, view.scope === 'compound' && hasCompoundArt(view.district))}</div>
       ${planKey(state, view.district, { building: true, compound: view.scope === 'compound' })}
       ${buildSheet(state, view, ui)}
       ${buildPalette(state, view, ui)}

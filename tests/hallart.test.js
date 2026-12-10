@@ -18,7 +18,7 @@ test('the sheet has a sprite for every piece and the bed, and the art is Old Tow
   assert.ok(!hasHallArt('docks'));
 });
 
-test('the art draws the plan on the same 360 × 330 box (the height of a compound), a shutter on each locked part and a sprite for each bed', () => {
+test('the art draws the plan on the same 360 × 330 box (the height of a compound), a shutter on each locked part, no beds (dorms are slots inside since save v117)', () => {
   const s = tong();
   const html = hallArtSvg(s, 'oldTown');
   assert.match(html, /viewBox="0 0 360 330"/);
@@ -26,7 +26,7 @@ test('the art draws the plan on the same 360 × 330 box (the height of a compoun
   assert.equal((html.match(/data-roof="/g) ?? []).length, 3, 'the compound is three rooftops');
   assert.equal((html.match(/data-piece="bed"/g) ?? []).length, 0, 'no beds on a roof');
   const room = hallArtSvg(s, 'oldTown', { inside: 'room' });
-  assert.equal((room.match(/data-piece="bed"/g) ?? []).length, s.halls[0].beds, 'the beds are inside the room');
+  assert.equal((room.match(/data-piece="bed"/g) ?? []).length, 0, 'rooms and beds are slots, drawn in the building\'s own view');
   assert.doesNotMatch(room, /viewBox="0 0 360 330"/, 'cropped to the building');
   const up = expandHall(s, 'oldTown');
   assert.equal((hallArtSvg(up, 'oldTown').match(/class="ha-shutter"/g) ?? []).length, 2);
@@ -46,7 +46,7 @@ test('a pending raid marks only the ways in the hall has opened, in red, and say
 });
 
 import { buildingsOf, compoundOverlay, planSvg } from '../src/ui/hallbuild.js';
-import { placePiece, hallMap as hm, buildableCells, partAt } from '../src/core/hallbuild.js';
+import { buildRoom, hallMap as hm } from '../src/core/hallbuild.js';
 
 test('the compound lists only the hall\'s own parts as buildings, with who sleeps in each and the rooms built', () => {
   let s = tong();
@@ -58,10 +58,10 @@ test('the compound lists only the hall\'s own parts as buildings, with who sleep
   const [room] = buildingsOf(s, 'oldTown');
   assert.equal(room.who.length, s.crew.length, 'everyone sleeps in the one building there is');
   assert.deepEqual(room.rooms, []);
-  const cell = [...buildableCells(site, 1)].map((k) => k.split(',').map(Number)).find(([x, y]) => partAt(site, x, y).inside && [[1, 0], [0, 1], [1, 1]].every(([a, b]) => buildableCells(site, 1).has(`${x + a},${y + b}`)));
-  s = placePiece(s, 'oldTown', 'workboard', ...(cell ?? [3, 5]));
+  s = buildRoom(s, 'oldTown', 'workboard', 'room', 2);
+  assert.deepEqual(buildingsOf(s, 'oldTown')[0].rooms, ['Work board'], 'a room built in a slot');
   assert.ok(compoundOverlay(s, 'oldTown', {}).includes('data-action="hall-building"'));
-  assert.doesNotMatch(planSvg(s, 'oldTown', false, { compound: true }), /sp-cot/, 'beds are not drawn on the compound');
+  assert.doesNotMatch(planSvg(s, 'oldTown', { compound: true, art: false }), /sp-cot/, 'beds are not drawn on the compound');
 });
 
 import { boot } from './nav-harness.js';

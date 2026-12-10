@@ -288,7 +288,7 @@ export function apexSwapOut(op, item, replacing = null) {
 
 /** Buy an item into the stash. Returns the new state, or prev if it can't be bought. */
 /** Does the tong have a cyber doc (a hall room, core/hallbuild.js)? */
-export const hasCyberDoc = (state) => (state?.halls ?? []).some((h) => (h.build ?? []).some((b) => b.piece === 'cyberdoc'));
+export const hasCyberDoc = (state) => (state?.halls ?? []).some((h) => (h.rooms ?? []).some((r) => r.kind === 'cyberdoc'));
 /** What buying costs the tong: the price, and implants a quarter less with a cyber doc. */
 export const buyPrice = (state, type, tier = BASE_TIER, item = null) => {
   const p = priceOf(type, tier, item);

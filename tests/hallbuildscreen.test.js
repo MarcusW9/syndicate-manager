@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
 import { syncHalls } from '../src/core/halls.js';
-import { buildableCells, hallMap, placePiece, partAt, bedCells, floorOf } from '../src/core/hallbuild.js';
+import { buildableCells, hallMap, placePiece, partAt, floorOf } from '../src/core/hallbuild.js';
+import { setBeds } from '../src/core/hallrooms.js';
 import { renderHallBuild, hallBuildLine } from '../src/ui/hallbuild.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -13,7 +14,7 @@ const ui = { esc, money, cityName: (d) => ({ nightMarket: 'The Night Market' })[
 const view = (over = {}) => ({ district: 'nightMarket', cell: null, piece: null, rot: 0, picked: null, ...over });
 function tong(cash = 20000) {
   const s = createNewGame({ seed: 3, startCrew: 'fresh' });
-  s.halls.push({ district: 'nightMarket', beds: 2, rent: 1000, level: 1, opened: 1, build: [] });
+  s.halls.push(setBeds({ district: 'nightMarket', rent: 1000, level: 1, opened: 1, build: [], rooms: [] }, 2));
   syncHalls(s);
   s.cash = cash;
   return s;
@@ -26,7 +27,7 @@ test('the plan, a tappable square on every free cell, the floor and the cash', (
   const html = renderHallBuild(ui, tong(), view());
   assert.match(html, /Build · the Night Market hall/);
   assert.match(html, /<svg class="siteplan"/);
-  assert.equal((html.match(/data-action="build-cell"/g) ?? []).length, all.length, 'every free square, beds included');
+  assert.equal((html.match(/data-action="build-cell"/g) ?? []).length, all.length, 'every free square');
   assert.match(html, new RegExp(`Floor <b>0/${floorOf(tong().halls.find((h) => h.district === 'nightMarket'))}</b>`));
   assert.match(html, /¥20,000/);
   assert.match(html, /Tap a free square/);
