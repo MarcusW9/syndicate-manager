@@ -5046,8 +5046,10 @@ div.py-t { cursor: default; }
    name (`namePanel`, `knowPanel`) with a Deal panel between them: "DEAL // WHAT IT WOULD TAKE" behind a teal light (amber when
    they can't be signed today), the price as readouts (the all-in total in sodium), Sign as a full-width teal cut-corner button,
    the reason in amber when it can't be done, and scouting as City's outlined buttons. From 900px the Deal sits under the name and
-   What we know runs down the right. */
+   What we know runs down the right. Here the read (development and its notes) is in What we know, so Sign fits the first screen
+   (2026-12-10). */
 @media (min-width: 900px) {
+  .cx-lead { grid-template-rows: auto 1fr; align-items: start; } /* the Deal sits right under the name, not pushed down by a long file */
   .cx-lead > .cx-know { grid-column: 2; grid-row: 1 / span 2; }
   .cx-lead > .cx-name, .cx-lead > .cx-deal { grid-column: 1; }
 }
