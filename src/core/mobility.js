@@ -18,12 +18,14 @@ import { buyoutAmount, operativeToCard } from './dossier.js';
 import { carried } from './gear.js';
 import { moveCash, money } from './money.js';
 import { isSworn } from './oath.js';
+import { bornFx } from './crew.js';
 import { bookGrade } from './book.js';
 import { OATH } from '../data/oath.js';
 import { BOOK_TEXT } from '../data/rivals.js';
 
-/** A week's chance this runner is approached. */
+/** A week's chance this runner is approached. Never a Ghost (a born trait, 2026-12-10): nobody outside the crew knows their name. */
 export function poachChance(op) {
+  if (bornFx(op, 'ghost')?.unseen) return 0;
   const base = MOBILITY.base[op.tier] ?? MOBILITY.base.rookie;
   const mult = op.legend || op.fame === 'legend' ? MOBILITY.legendMult : op.fame === 'elite' ? MOBILITY.eliteMult : 1;
   return base * mult * (op.founder ? MOBILITY.founderMult : 1) * (isSworn(op) ? OATH.approachMult : 1) * Math.pow(1 - loyaltyPoints(op) / 100, MOBILITY.loyaltyPower);
