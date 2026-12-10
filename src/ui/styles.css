@@ -3273,7 +3273,8 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
   .finale__op .face, .finale__op .face svg { width: 36px; height: 36px; }
   .finale__op b { font-size: 0.85rem; }
   .finale__card > .spoilrow { margin: 2px 0 0; gap: 3px; }
-  .finale__card > .spoilrow .spoilrow__item { --sq: 48px; width: 140px; }
+  .finale__card > .spoilrow .spoilrow__item { --sq: 48px; width: 112px; }
+  .finale__card > .spoilrow .spoilrow__items { gap: 6px; } /* close together, as upright (owner, 2026-12-10) */
   .finale__line { margin: 0; font-size: 0.85rem; }
   .finale__btns { position: sticky; bottom: 0; width: calc(100% + 32px); margin: 4px -16px 0; padding: 6px 16px 8px; background: #12151c; }
   /* The face-off sits over a map only about 300px wide here, so it takes the same small size it has on a phone held upright. */
