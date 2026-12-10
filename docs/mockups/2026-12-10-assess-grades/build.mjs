@@ -298,6 +298,24 @@ const sheet = (style) => `<div class="isheet__dim"></div><div class="isheet iw--
 const iPage = (style, sm = '') => r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesI(style + sm) + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'));
 const iStack = (style) => `<div class="ipane">${gradesI(style)}</div>`;
 
+// ---- Round 9 (owner: "Can I see more variations, rather than just cyberpunk can I see some more cyberpunk variations and also
+// some more anime style ones and then also some Chinese style ones"): nine badge looks on the small grades box, three families.
+// Fonts from Google Fonts for the mockup only (Orbitron, Share Tech Mono, Bangers, Anton, M PLUS Rounded 1c, Ma Shan Zheng, Noto Serif TC).
+const JIA = { S: '特', A: '甲', B: '乙', C: '丙', D: '丁' }; // the old Chinese grades: special, first, second, third, fourth
+const vk = (g, big, glyph) => `<span class="vk vk--${g}${big ? ' vk--big' : ''}" style="--hi:var(--${g}hi);--mid:var(--${g}mid);--lo:var(--${g}lo)"><i></i><b data-l="${glyph ? glyph[g] : g}">${glyph ? glyph[g] : g}</b></span>`;
+const vchip = (x, glyph) => `<span class="ichip">${vk(x.g, false, glyph)}<span>${x.label}</span></span>`;
+const gradesV = (style, name, glyph) => `<div class="vbox v-${style}"><p class="vname">${name}</p>
+  <div class="iover">${vk(fitScore, true, glyph)}<div><span class="eyebrow">Infiltrator</span><p class="iover__w">The Street</p></div></div>
+  <div class="irow"><span class="eyebrow">Best at</span><div class="ichips">${sg.filter((x) => x.d >= 2).sort((a, b) => b.d - a.d).map((x) => vchip(x, glyph)).join('')}</div></div>
+  <div class="irow"><span class="eyebrow">Worst at</span><div class="ichips">${sg.filter((x) => x.d <= -2).sort((a, b) => a.d - b.d).map((x) => vchip(x, glyph)).join('')}</div></div>
+  <div class="vkey">${['S', 'A', 'B', 'C', 'D'].map((g) => vk(g, false, glyph)).join('')}</div></div>`;
+const FAMS = [
+  ['cyber', 'Cyberpunk', [['glitch', 'Glitch: an RGB-split letter on a scanline chip'], ['hud', 'HUD: a hexagon readout'], ['bracket', 'Bracket: a lit letter between brackets']]],
+  ['anime', 'Anime', [['gacha', 'Gacha: a fat outlined letter with a sparkle'], ['persona', 'Burst: a slanted letter on a jagged shape'], ['shine', 'Shine: a rounded letter on rays']]],
+  ['chinese', 'Chinese', [['seal', 'Seal: a cinnabar chop'], ['brush', 'Brush: an ink letter in a circle'], ['jia', '特甲乙丙丁: the old grades in a seal frame', JIA]]],
+];
+const round9 = FAMS.map(([id, title, looks]) => `<div class="round"><h2 style="margin:0">${title}</h2></div><div class="looks" id="F-${id}">${looks.map(([st, nm, gl]) => `<div class="look">${gradesV(st, nm, gl)}</div>`).join('')}</div>`).join('');
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -412,11 +430,54 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .iw--sm .rk--big{width:48px;height:48px;flex-basis:48px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}.iw--sm .rk--big b{font-size:2.15rem}
 .iw--rank.iw--sm .rk{clip-path:none}.iw--rank.iw--sm .rk b{font-size:1.35rem;-webkit-text-stroke:1.2px #07090c}.iw--rank.iw--sm .rk--big b{font-size:2.9rem;-webkit-text-stroke:2px #07090c}
 .iw--sm .iover{margin:2px 0 10px}.iw--sm .iover__w{font-size:1.1rem}.iw--sm .ichip{gap:7px}
+/* Round 9: nine badge looks. A rank's colours as --Shi/--Smid/--Slo ... */
+:root{--Shi:#fff6c2;--Smid:#ffcf3f;--Slo:#c47700;--Ahi:#dcfff0;--Amid:#5fe0a5;--Alo:#178a5b;--Bhi:#ffffff;--Bmid:#b8c0cf;--Blo:#5d6576;--Chi:#ffe3cf;--Cmid:#ff8a4c;--Clo:#a8430f;--Dhi:#ffd6d6;--Dmid:#ff4a4a;--Dlo:#8f1414}
+.vbox{padding:12px 14px;background:linear-gradient(var(--panel-2),var(--panel));border:1px solid var(--line)}
+.vname{margin:0 0 10px;font-size:.8rem;color:var(--muted)}
+.vkey{display:flex;gap:12px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.vk{position:relative;display:inline-grid;place-items:center;width:28px;height:28px;flex:0 0 28px}.vk--big{width:56px;height:56px;flex-basis:56px}
+.vk i{position:absolute;inset:0;pointer-events:none}.vk b{position:relative;line-height:1}
+/* Cyberpunk: glitch */
+.v-glitch .vk{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),#0b0e13;border-left:3px solid var(--mid)}
+.v-glitch .vk b{font:900 1rem 'Orbitron',sans-serif;color:var(--hi);text-shadow:-2px 0 #ff2bd6,2px 0 #00f0ff}.v-glitch .vk--big b{font-size:2rem;text-shadow:-3px 0 #ff2bd6,3px 0 #00f0ff}
+.v-glitch .vk i{inset:auto 0 3px 30%;height:2px;background:var(--mid);opacity:.8}
+/* Cyberpunk: HUD hexagon */
+.v-hud .vk{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--mid);width:32px}.v-hud .vk--big{width:64px}
+.v-hud .vk i{inset:2px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--mid) 25%,#0b0e13),#0b0e13 70%)}
+.v-hud .vk b{font:400 1.05rem 'Share Tech Mono',monospace;color:var(--hi);text-shadow:0 0 6px var(--mid)}.v-hud .vk--big b{font-size:2.1rem}
+/* Cyberpunk: bracket */
+.v-bracket .vk{width:auto;padding:0 2px}.v-bracket .vk b{font:800 1.1rem 'Orbitron',sans-serif;color:var(--mid);text-shadow:0 0 8px color-mix(in srgb,var(--mid) 60%,transparent)}
+.v-bracket .vk b::before{content:'[';color:#5a6375;margin-right:3px;font-weight:400}.v-bracket .vk b::after{content:']';color:#5a6375;margin-left:3px;font-weight:400}
+.v-bracket .vk--big b{font-size:2.2rem}
+/* Anime: gacha */
+.v-gacha .vk b{font:400 1.6rem 'Bangers',cursive;letter-spacing:.02em;color:var(--mid);transform:rotate(-6deg);text-shadow:-2px -2px 0 #fff,-2px 0px 0 #fff,-2px 2px 0 #fff,0px -2px 0 #fff,0px 2px 0 #fff,2px -2px 0 #fff,2px 0px 0 #fff,2px 2px 0 #fff,0 4px 0 #0a0c10,0 0 10px color-mix(in srgb,var(--mid) 60%,transparent)}
+.v-gacha .vk--big b{font-size:3.4rem;text-shadow:-3px -3px 0 #fff,-3px 0px 0 #fff,-3px 3px 0 #fff,0px -3px 0 #fff,0px 3px 0 #fff,3px -3px 0 #fff,3px 0px 0 #fff,3px 3px 0 #fff,0 6px 0 #0a0c10,0 0 16px color-mix(in srgb,var(--mid) 60%,transparent)}
+.v-gacha .vk i::after{content:'✦';position:absolute;right:-6px;top:-6px;font-size:.7rem;color:#fff;text-shadow:0 0 6px #fff}.v-gacha .vk--big i::after{font-size:1.1rem;right:-8px;top:-8px}
+/* Anime: burst */
+.v-persona .vk i{background:#0a0a0a;clip-path:polygon(8% 12%,40% 0,62% 10%,100% 4%,88% 40%,100% 70%,74% 82%,60% 100%,34% 86%,4% 96%,14% 62%,0 34%);transform:rotate(-8deg);box-shadow:none}
+.v-persona .vk::before{content:'';position:absolute;inset:-3px;background:var(--mid);clip-path:polygon(8% 12%,40% 0,62% 10%,100% 4%,88% 40%,100% 70%,74% 82%,60% 100%,34% 86%,4% 96%,14% 62%,0 34%);transform:rotate(6deg)}
+.v-persona .vk b{font:400 1.15rem 'Anton',sans-serif;color:#fff;transform:rotate(-8deg) skewX(-8deg)}.v-persona .vk--big b{font-size:2.4rem}
+/* Anime: shine */
+.v-shine .vk i{border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--mid) 55%,transparent) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);inset:-6px}
+.v-shine .vk--big i{inset:-12px}
+.v-shine .vk b{font:900 1.15rem 'M PLUS Rounded 1c',sans-serif;color:#fff;-webkit-text-stroke:3px var(--lo);paint-order:stroke fill;text-shadow:0 2px 0 var(--lo)}.v-shine .vk--big b{font-size:2.5rem;-webkit-text-stroke:5px var(--lo)}
+/* Chinese: seal */
+.v-seal .vk{background:#b3261e;border-radius:3px;box-shadow:inset 0 0 0 2px #b3261e,inset 0 0 0 3px #f3e3c8,inset 0 0 6px rgba(0,0,0,.35);transform:rotate(-3deg)}
+.v-seal .vk i{background:radial-gradient(circle at 20% 80%,rgba(255,255,255,.12) 0 2px,transparent 3px),radial-gradient(circle at 75% 25%,rgba(0,0,0,.25) 0 2px,transparent 3px)}
+.v-seal .vk b{font:900 1rem 'Noto Serif TC',serif;color:#f6e7cc}.v-seal .vk--big b{font-size:2rem}
+.v-seal .vk--S{background:#c99a2e;box-shadow:inset 0 0 0 2px #c99a2e,inset 0 0 0 3px #fff2cc}
+/* Chinese: brush */
+.v-brush .vk i{border-radius:50%;border:2px solid color-mix(in srgb,var(--mid) 75%,transparent);border-right-color:transparent;transform:rotate(-30deg);inset:-2px}
+.v-brush .vk--big i{border-width:3px}
+.v-brush .vk b{font:400 1.35rem 'Ma Shan Zheng',cursive;color:var(--hi);text-shadow:0 0 1px var(--mid)}.v-brush .vk--big b{font-size:2.7rem}
+/* Chinese: 特甲乙丙丁 */
+.v-jia .vk{border:1.5px solid var(--mid);box-shadow:inset 0 0 0 2px #10141a,inset 0 0 0 3px color-mix(in srgb,var(--mid) 55%,transparent);background:color-mix(in srgb,var(--mid) 10%,#10141a)}
+.v-jia .vk b{font:900 .95rem 'Noto Serif TC',serif;color:var(--hi)}.v-jia .vk--big b{font-size:1.9rem}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mockup: assess grades for scouting</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap"><style>${css}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@800;900&family=Share+Tech+Mono&family=Bangers&family=Anton&family=M+PLUS+Rounded+1c:wght@900&family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@900&display=swap"><style>${css}</style></head><body>
 <div class="intro"><h1>Assess grades: a scouted name</h1>
 <p>Mockup, not decided. After the Eslabong research (docs/research/eslabong.md 4b): their market's assess grades each stat against the class average, plus a growth letter. Here: a name's What we know after one scouting trip, each stat set against the average infiltrator in our division (The Street). Made-up name and numbers.</p></div>
 <div class="looks">
@@ -475,7 +536,9 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 </div>
 <div class="looks">
 ${['metal', 'neon', 'rank'].map((st, i) => `<div class="look" id="I${i + 1}sm"><h3>Smaller letters (${['metal plate', 'neon', 'rank letter'][i]})</h3>${iPage(st, ' iw--sm')}</div>`).join('')}
-</div></body></html>`;
+</div>
+<div class="round"><h1 class="intro" style="padding:0">Round 9: nine badge looks</h1><p class="muted">Owner: "Can I see more variations, rather than just cyberpunk ... some more anime style ones and then also some Chinese style ones." The small grades box (overall rank, Best at, Worst at), with the five ranks in a row at the foot of each.</p></div>
+${round9}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -484,8 +547,10 @@ const { chromium } = require('playwright');
 const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
-await p.waitForTimeout(1200);
+await p.evaluate(() => document.fonts.ready);
+await p.waitForTimeout(2500);
 for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2', 'I1', 'I2', 'I3', 'I1p', 'I3p', 'I3full', 'I1full', 'I2full', 'I3page', 'I1sm', 'I2sm', 'I3sm']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
 console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, phone-G0/G1/G3.png, phone-H1/H2.png, phone-I*.png, desktop.png');

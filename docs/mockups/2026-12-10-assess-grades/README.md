@@ -43,6 +43,11 @@ Three ways:
 - **3, rank letter** (`phone-I3.png`): no plate; a big gradient letter with a thick dark edge and a drop shadow, like a character's rank on a card.
 - `compare-I.png` (the three side by side), `phone-I1p.png` and `phone-I3p.png` (the sheet open), `phone-I3full.png` (look 3 on the whole page). On the whole page at 390 wide, all three: `phone-I1full.png`, `phone-I2full.png`, `phone-I3page.png`, side by side in `compare-I-page.png` (owner: "How does that look on the page"). Smaller letters (owner: "Can we see them with the letters a bit smaller"): the overall badge 72 to 48 px, the small ones 34 to 24 px, the chips still 44 px tall to tap: `phone-I1sm.png`, `phone-I2sm.png`, `phone-I3sm.png`, side by side in `compare-I-small.png`.
 
+**Round 9: nine badge looks in three families** (owner: "Can I see more variations, rather than just cyberpunk can I see some more cyberpunk variations and also some more anime style ones and then also some Chinese style ones"). The small grades box each time, with the five ranks in a row at its foot. Display fonts come from Google Fonts for the mockup only (Orbitron, Share Tech Mono, Bangers, Anton, M PLUS Rounded 1c, Ma Shan Zheng, Noto Serif TC); building one would mean adding that font to the game.
+- **Cyberpunk** (`compare-cyber.png`): Glitch (an RGB-split letter on a scanline chip), HUD (a hexagon readout), Bracket (a lit letter between brackets).
+- **Anime** (`compare-anime.png`): Gacha (a fat white-outlined letter with a sparkle), Burst (a slanted letter on a jagged shape), Shine (a rounded letter on rays).
+- **Chinese** (`compare-chinese.png`): Seal (a cinnabar chop, S in gold), Brush (an ink letter in a brush circle), 特甲乙丙丁 (the old Chinese grades, special, first to fourth, in a seal frame, in place of S to D).
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
