@@ -2,7 +2,7 @@
 // too): starts a real job on its own orders, lets it play live to the end, then shoots the end card (with its spoils line) and,
 // after "Report", the result card with the spoils and the crew and numbers pages, at 390x844 and 844x390.
 // Seed 2 drops a piece, seed 1 only scrap. --two finishes the job before loading and adds a second piece to its report, to see a
-// lucky haul as a row (the end card is skipped then). Run: node scripts/capture-job-debrief.mjs <out dir> [--seed 2] [--job delivery] [--two]
+// lucky haul as a row (the end card is skipped then). Run: node scripts/capture-job-debrief.mjs <out dir> [--seed 2] [--job delivery] [--two] [--css extra.css]
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -20,6 +20,8 @@ const flag = (name, d = null) => { const i = args.indexOf(`--${name}`); if (i < 
 const job = flag('job', 'delivery');
 const seed = Number(flag('seed', '2'));
 const two = args.includes('--two'); if (two) args.splice(args.indexOf('--two'), 1);
+const cssFile = flag('css'); // extra styles laid over the page, to preview a look without changing the game
+const css = cssFile ? (await import('node:fs')).readFileSync(cssFile, 'utf8') : '';
 const repo = resolve(new URL('..', import.meta.url).pathname);
 const out = resolve(args[0] ?? '.');
 mkdirSync(out, { recursive: true });
@@ -51,6 +53,7 @@ try {
       localStorage.setItem('syndicate-slot-1', state);
     }, [JSON.stringify(save)]);
     await page.goto(`http://localhost:${port}/`);
+    if (css) await page.addStyleTag({ content: css });
     await page.waitForSelector('.watch', { timeout: 15000 });
     if (two) {
       await page.waitForTimeout(1500);
