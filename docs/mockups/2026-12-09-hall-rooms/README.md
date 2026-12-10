@@ -252,5 +252,6 @@ smaller (1.8 against 2.1), the legs longer, the eyes a little smaller, so it rea
 | `H-sheet-cool`, `H-sheet-sd` | Every pose for all twelve runners, cool, in each shape |
 | `H-base-chibi.png`, `H-base-sd.png` | The base close up at rest, cool, in each shape |
 | `H-base-chibi.mp4`, `H-base-sd.mp4` | The base close up animated (as `G-base`): at rest, moving between rooms, the raid called and everyone out |
+| `H-moves-sd.mp4` (and `.gif`) | The owner's pick so far ("cool taller looks good") up close: seven of them side by side through every move the base uses (at rest, walking and running on a floor that moves at their pace, sitting, at a terminal, eating, talking, the alarm, asleep); `node …/hmoves.mjs` |
 
 Regenerate: `node …/hsheet.mjs` (the lineup and sheets) and `ONLY=cool node …/capture.mjs` (the base stills and clips).
