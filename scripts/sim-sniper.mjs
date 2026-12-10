@@ -10,9 +10,9 @@
 // (whoever threatens most). Three more line-ups give the sniper a standing order, set before every round as a player would:
 //   cover     Cover a runner: the standing runner with the least HP left (by share of their max)
 //   hold      Hold fire once the perch would be spotted (two shots since the last move): two shots a fight, then quiet
-//   relocate  Relocate once the perch would be spotted: two shots, move (a round without a shot), two shots, move
-// The hands-off run cannot see the round's threats before they are drawn (runfight.js draws and plays in one step), so the
-// orders follow the shot count, which a player sees too, not the shot at the perch itself.
+//   relocate  Relocate when a shot at the perch is shown (the round is drawn before orders: runfight.js drawAhead), as a
+//             player would; otherwise Pick off. First run (2026-12-10): on the shot count instead, moving every third round.
+// Hold fire cannot hide a perch a shot is already aimed at (that shot still comes): only Relocate wastes it.
 // Deaths per 100 fights as well as per 100 runs, to tell more deaths a fight from more fights a run (the open question of
 // docs/sims/sniper-2026-12-09.md).
 // Measures, per line-up and risk: runs finished (not aborted), deaths, injuries, heat gained, overwatch shots fired and fights;
@@ -43,7 +43,7 @@ function standing(b, lineup) {
   if (!ow || ow.down || !Fight.everyRound(ow)) return null;
   const spotted = (ow.shots ?? 0) >= FIGHT.sniper.spotAfter;
   if (lineup === 'hold') return spotted ? { duty: 'holdFire' } : { duty: 'pickOff' };
-  if (lineup === 'relocate') return spotted ? { duty: 'relocate' } : { duty: 'pickOff' };
+  if (lineup === 'relocate') return b.drawn && Fight.perchThreat(b) ? { duty: 'relocate' } : { duty: 'pickOff' };
   if (lineup === 'cover') {
     const r = b.runners.filter((x) => x.hp > 0 && !x.out && !x.gone).sort((x, y) => x.hp / x.max - y.hp / y.max)[0];
     return r ? { duty: 'cover', target: r.id } : { duty: 'pickOff' };
