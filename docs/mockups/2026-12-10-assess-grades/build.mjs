@@ -192,6 +192,48 @@ const r4scout = `<h2>Scout's view</h2><div class="r4ceil"><div class="ladder lad
 const lookB4 = `<section class="panel"><div class="body">${r3top}${r4stats(1)}${r4scout}</div></section>`;
 const lookB4w = `<section class="panel"><div class="body">${r3top}<div class="r3wide"><div>${r3about}</div><div>${r4stats(2)}${r4scout}</div></div></div></section>`;
 
+// ---- Round 5 (owner: "mockup the three states"): a name in another tong, on B4, as scouting reveals it -----------------------
+// ui/tongs.js renderLeadName, moved to the 18 stats. Unscouted: the street word only, every row "?". First look (level 'seen'):
+// stats exact, letters and bars, the ceiling as two letters, traits still hidden, the wage "about". Full ('full', the third
+// look): traits, the ceiling as one letter, the exact wage. Somchai Suksawat, infiltrator, 24, with K&W Holdings; numbers made up.
+const SLINE = [
+  ['Weapons', [['SHO', 'Shooting', 6, 8], ['CQC', 'Close combat', 9, 8], ['MRK', 'Marksmanship', 7, 8]]],
+  ['Tech', [['HAK', 'Hacking', 12, 9], ['DEM', 'Demolitions', 6, 6], ['PIL', 'Piloting', 3, 6]]],
+  ['Support', [['MED', 'Medical', 5, 5], ['TMW', 'Teamwork', 9, 8], ['LDR', 'Leadership', 5, 6]]],
+  ['Physical', [['END', 'Endurance', 7, 10], ['STR', 'Strength', 8, 8], ['AGI', 'Agility', 13, 10], ['SPD', 'Speed', 11, 10], ['STL', 'Stealth', 17, 12]]],
+  ['Mental', [['NRV', 'Nerve', 13, 10], ['AWR', 'Awareness', 12, 10], ['JDG', 'Judgement', 'Sharp', null], ['SOC', 'Social', 8, 9]]],
+];
+const sflat = SLINE.flatMap(([, r]) => r).filter((r) => typeof r[2] === 'number');
+const r5row = (known) => ([ab, , v, avg]) => {
+  if (!known) return `<div class="r4 r4--quiet r5--unk"><span class="r4__k">${ab}</span><span class="r4__v">?</span><span class="dv dv--quiet"></span><b class="r4__g" style="color:#3b4250">?</b></div>`;
+  if (typeof v === 'string') return `<div class="r4"><span class="r4__k">${ab}</span><span class="r4__w" style="color:var(--a2)">${v}</span></div>`;
+  return r4row([ab, null, v, avg]);
+};
+const r5stats = (known) => {
+  const by = (sign) => sflat.map((r) => [r[1], r[2] - r[3]]).filter(([, d]) => sign * d >= 2).sort((a, b) => sign * (b[1] - a[1])).slice(0, 3).map(([l]) => l);
+  const sum = known ? `<div class="r4sum"><p><b style="color:${UP}">▲</b> Strong in ${by(1).join(', ')}</p><p><b style="color:${DOWN}">▼</b> Weak in ${by(-1).join(', ')}</p><p class="muted">Against the average infiltrator on The Street.</p></div>`
+    : `<div class="r4sum"><p>The street says: <b style="color:var(--text);margin:0">a name to watch, one day.</b></p><p class="muted">No stats seen yet. A scouting trip shows them, graded against the infiltrators on The Street.</p></div>`;
+  return `<div class="r3head"><h2>Stats</h2><span class="r3btn">Detail</span></div>${sum}
+    <div class="r3cols r3cols--1">${SLINE.map(([name, rows]) => `<div class="r3g"><h4>${name}</h4>${rows.map(r5row(known)).join('')}</div>`).join('')}</div>`;
+};
+const r5traits = (lvl) => `<h2>Traits</h2>${lvl === 'full' ? '<div class="r3traits"><span>Ghost Step</span><span>Cold Read</span></div>'
+  : '<div class="r3traits"><span class="unk">?</span><span class="unk">?</span></div><p class="small muted">A second look shows their traits.</p>'}`;
+const r5ceil = (lit, line, sub) => `<h2>Development</h2><div class="r4ceil"><div class="ladder ladder--sm">${['D', 'C', 'B', 'A', 'S'].map((g) => `<span class="rung ${lit.includes(g) ? 'rung--on' : ''}" style="--g:${UP}">${lit.length ? g : '?'}</span>`).join('')}</div>
+  <p class="small">${line}</p><p class="small muted">${sub}</p></div>`;
+const r5name = (word) => `<section class="panel">${head('‹ Leads', 'Name // with K&amp;W Holdings')}
+  <div class="who"><div class="face">SS</div><div><span class="badge">KW</span><h1>Somchai Suksawat</h1><p class="small">${word}</p></div></div>
+  <dl class="facts"><div><dt>Role</dt><dd>Infiltrator</dd></div><div><dt>Age</dt><dd>24</dd></div><div><dt>Standing</dt><dd class="y">Known</dd></div><div><dt>Tong</dt><dd>K&amp;W</dd></div></dl></section>`;
+const r5deal = (wage, scout) => `<section class="panel">${head('Deal', 'What it would take', 'Can sign today')}
+  <div class="body"><p class="small">They want <b>${wage}</b> a week · all in today <b style="color:var(--warn)">¥3,400</b></p>${scout}</div></section>`;
+const sendBtns = (what) => `<p class="eyebrow" style="margin-top:10px">${what}</p><div class="r3traits"><span>Jax</span><span>Fog</span><span>Wheels</span></div>`;
+const r5know = (lvl, right, body) => `<section class="panel">${head('File', 'What we know', right)}<div class="body">${body}</div></section>`;
+const state0 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone to watch them (two days)'))
+  + r5know('none', 'Street word only', r5stats(false) + r5traits('none') + r5ceil([], 'Not seen yet.', 'A first look shows how far they could go, as a range.'));
+const state1 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)'))
+  + r5know('seen', 'Jax watched them · fresh', r5stats(true) + r5traits('seen') + r5ceil(['A', 'S'], 'Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go; a second narrows it.'));
+const state3 = r5name('A name to watch, one day.') + r5deal('¥420', '<p class="small muted" style="margin-top:8px">We have the full picture.</p>')
+  + r5know('full', 'Three looks · fresh', r5stats(true) + r5traits('full') + r5ceil(['A'], 'Built for the big jobs.', 'A sure read.'));
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -259,6 +301,7 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .r4__w{grid-column:2 / 5;font-size:.9rem;color:#7d8698}
 .r4sum{margin:6px 0 4px}.r4sum p{margin:3px 0;font-size:.95rem}.r4sum b{margin-right:6px}.r4sum .muted{font-size:.82rem}
 .r4ceil{display:flex;flex-direction:column;gap:2px}.ladder--sm{max-width:260px;margin:4px 0 6px}.ladder--sm .rung{height:34px;font-size:1.05rem}
+.r5--unk .r4__v{color:#4d5566}.r3traits .unk{color:#6b7386;min-width:44px;text-align:center}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -286,6 +329,12 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="looks">
 <div class="look" id="B4"><h3>B4 · Phone</h3>${lookB4}</div>
 <div class="look look--wide" id="B4w"><h3>B4 · Wide</h3>${lookB4w}</div>
+</div>
+<div class="round"><h1 class="intro" style="padding:0">Round 5: a name in another tong, as scouting reveals it</h1><p class="muted">Owner: "mockup the three states". B4 on a name's page in Crew › Leads, moved to the 18 stats. Nothing is graded until someone has watched them; a first look shows every stat and a two-letter ceiling; the third look is sure. Our own runners' pages keep the plain stat glance.</p></div>
+<div class="looks">
+<div class="look" id="S0"><h3>1 · Not scouted</h3>${state0}</div>
+<div class="look" id="S1"><h3>2 · First look</h3>${state1}</div>
+<div class="look" id="S3"><h3>3 · Third look: the full picture</h3>${state3}</div>
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -296,7 +345,7 @@ const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
-console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, desktop.png');
+console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, desktop.png');

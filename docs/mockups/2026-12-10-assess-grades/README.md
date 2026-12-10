@@ -21,9 +21,15 @@ Three ways:
 **Round 4: simpler** (owner: "Can you simplify the screen so it's a bit easier to see"). B3 said each thing four ways (number, bar, letter, gap). B4 drops the gap column; a stat within one of the average gets no bar and a dim letter, so colour marks only real strengths and gaps; the summary is two plain lines ("Strong in ...", "Weak in ...", three each) with no box or key; the ceiling ladder is smaller with one line from the scout.
 - **B4** (`phone-B4.png` at 390 wide, `phone-B4w.png` at 1100 wide).
 
+**Round 5: a name in another tong, three states** (owner: "But doesn't this go against the existing UX, what do we see when it's not scouted?", then "mockup the three states"). B4 on the tong name's page (`ui/tongs.js renderLeadName`), moved to the 18 stats; the grades are part of what a trip reveals, as the scout levels already work (`data/rivals.js SCOUT_LEVEL_TEXT`). Somchai Suksawat again, made-up numbers.
+- **1, not scouted** (`phone-S0.png`): the street word in place of the summary; every row "?" with an empty track; traits "?"; the ceiling ladder all "?", "Not seen yet"; Deal offers "Send someone to watch them".
+- **2, first look** (`phone-S1.png`, level `seen`): every stat, bar and letter; Strong / Weak lines; traits still hidden; the ceiling as two lit letters with the scout's sentence; the wage "about"; Deal offers "a second look". (A second look, `sharper`, would add traits and narrow the range; not drawn.)
+- **3, the full picture** (`phone-S3.png`, level `full`): traits shown; one lit letter, "A sure read"; the exact wage; "We have the full picture."
+- Two rules this keeps: our own runners' pages keep the plain stat glance (its green means 10 or more; here green means above the role's average, so the grades stay on the two lead pages, each headed with what they are measured against). A street recruit (`renderRecruit`) has no scouting: stats show at once, and the ceiling is the crew's one read, so it stays a two-letter range with no "second look" line.
+
 Open questions:
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
 - Which average: our division, the whole city, or our own crew's runners in that role.
 
-Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png` at 390 wide and `desktop.png` at 1280).
+Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png`, `phone-S0/S1/S3.png` at 390 wide and `desktop.png` at 1280).
