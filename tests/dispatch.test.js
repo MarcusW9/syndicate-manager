@@ -83,7 +83,7 @@ test('the week marks only what costs you if ignored: the bills with their amount
   const toSun = 7 - ((s.day - 1) % 7) - 1;
   if (toSun > 0) {
     const { total, wages, rent } = billDue(s);
-    assert.match(week, new RegExp(`data-action="week-bills"[^>]*>[^<]*<span aria-hidden="true">◆ </span>Bills ${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the bills cell carries the amount');
+    assert.match(week, new RegExp(`data-action="week-bills"[^>]*>[^<]*<span aria-hidden="true">◆ </span><span class="dsp-day__long">Bills </span>${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the bills cell carries the amount');
     assert.doesNotMatch(html, /class="week__note/, 'the top bar does not repeat the bills while they are covered');
     app.click('week-bills');
     html = app.html();
@@ -143,8 +143,18 @@ test('the board is a slide in the feed with up to four jobs, and the top bar car
   assert.equal(rows.length, 4, 'four jobs on the board slide');
   assert.match(html, /1 more on the board · All jobs ›/, 'the rest behind All jobs');
   assert.doesNotMatch(html, /class="dsp-list" aria-label="On the board"/, 'no separate On the board list');
-  app.click('nav', 'crew');
-  assert.doesNotMatch(app.html(), /topbar__dspweek/, 'the week stays off the top bar elsewhere');
+  // Owner, 2026-12-10 ("this header is not there on the other tabs"): the week is in the top bar on every tab, one bar everywhere,
+  // in place of the seven week blocks; Today draws no week row of its own.
+  assert.equal((html.match(/class="dsp-days"/g) ?? []).length, 1, 'one week on Today, the top bar\'s');
+  for (const tab of ['crew', 'city', 'tong', 'jobs']) {
+    app.click('nav', tab);
+    const h = app.html();
+    assert.match(h, /class="topbar__dspweek"[\s\S]*?class="dsp-days"/, `the week in the top bar on ${tab}`);
+    assert.doesNotMatch(h, /class="week" role="img"/, `no week blocks beside it on ${tab}`);
+  }
+  app.click('today-layout', 'desk');
+  app.click('nav', 'inbox');
+  assert.doesNotMatch(app.html(), /topbar__dspweek/, 'the desk draws its own week, so the top bar keeps its blocks there');
 });
 
 // Owner, 2026-11-29/30: Older news did nothing on wide screens, and the rows said too little. Each update row carries its first
