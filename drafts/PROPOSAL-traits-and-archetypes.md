@@ -1,6 +1,6 @@
 # Proposal: traits and archetypes, the long list
 
-Written 2026-12-10 (owner: "come up with some interesting traits and archetypes like the lone wolf one I made earlier", then "build an exhaustive list"). **Nothing here is decided or built.** It is a menu to pick from. Names and numbers are first drafts for the owner to change.
+Written 2026-12-10 (owner: "come up with some interesting traits and archetypes like the lone wolf one I made earlier", then "build an exhaustive list"). **The first batch (section 5) is built** (owner: "build the first batch", 2026-12-10); everything else is still a menu to pick from. Names and numbers are first drafts for the owner to change.
 
 Lone Wolf (`data/traits.js`, 2026-12-09) is the model: a **born** trait that only works in **a situation the player sets up**, so it changes who gets sent and with whom. It gives a small, readable bonus (+2), works both on rolls and in fights, and its downside is the situation itself.
 
@@ -268,6 +268,14 @@ Combinations that make a crew feel like a plan (and their counters):
 ---
 
 ## 5. If the owner wants a first batch
+
+**Built 2026-12-10** (save v121; the design log row of that day has the numbers; `tests/bornbatch.test.js`). What changed from the entries above while building:
+
+- **Perfectionist** is −1 a step of alert, not −2 (−6 at full alert was harsher than any other trait).
+- **Redliner** and **Perfectionist** count on main jobs only: side work has no alert.
+- **Storm-Steady** was picked over Typhoon Legs.
+- **Ghost**'s alert save is the first failed Stealth roll on a job that would raise the alert; the plan's risk read leaves it out, so it errs on the cautious side.
+- Lone Wolf and Pack Animal, and Redliner and Perfectionist, never roll on the same recruit (`data/tags.js TRAIT_CLASHES`).
 
 Picked because they make Lone Wolf a real choice, read state that already exists, and don't touch the death rule:
 

@@ -9,7 +9,7 @@ Generated text waiting to go into `src/data/`. Not imported by the game. Delete 
 - `district-hooks.md`: crisis hooks for the locked districts.
 - `writing-tasks.md`: writing the owner can do in other chats, with a prompt per task. Its source files are in `writing/` (generated from the game data on 2026-10-26; regenerate if the crises change).
 - `mission-log-prototype.md`: what the owner's Container 409 logs settled, checked against the engine; the brief for the first mission-log slice.
-- `PROPOSAL-traits-and-archetypes.md`: the long list of trait and archetype ideas after Lone Wolf (2026-12-10): about 80 born traits in eleven groups, 21 earned traits, 25 archetypes (fight, job, back office), with how ready each is, clashes with existing names, builds they make, a suggested first batch and the owner's questions. Nothing decided.
+- `PROPOSAL-traits-and-archetypes.md` (first batch built 2026-12-10): the long list of trait and archetype ideas after Lone Wolf (2026-12-10): about 80 born traits in eleven groups, 21 earned traits, 25 archetypes (fight, job, back office), with how ready each is, clashes with existing names, builds they make, a suggested first batch and the owner's questions. Nothing decided.
 - `earned-traits-backlog.md`: the owner's earned traits not built yet, and what each waits on.
 - `crisis-situations-review.md`: Claude's draft of each crisis's situations, for the owner to skim.
 - `PROPOSAL-piloting.md`: driving renamed piloting (vans, boats, drones), its value as time: a getaway step on every job, faster jobs, same-day hall moves, arrival rounds for the van, standby, raid support and backup (2026-11-07). Owner's calls first. Not built.
