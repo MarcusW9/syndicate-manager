@@ -17,7 +17,7 @@ import { dayDone } from '../core/away.js';
 import { OVERWATCH_KIT } from '../core/incidents.js';
 import { renderWatch } from './watch.js';
 import { renderDebrief } from './messages.js';
-import { spoilsCard } from './gear.js';
+import { spoilsStrip } from './gear.js';
 import { GRADUATION_LINES, GROWTH_LINES } from '../data/growthLines.js';
 import { esc, riskBadge, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
@@ -165,10 +165,7 @@ function jobReport(s) {
 /** The end card's spoils: the piece that dropped, or that none did (owner, 2026-12-09). Not a link while the job is open. */
 function finaleSpoils(s) {
   const out = jobReport(s)?.timeline?.outcome ?? [];
-  const line = out.find((o) => o.uid);
-  if (line) return `<div class="finale__spoils">${spoilsCard({ esc }, s, line, { still: true })}</div>`;
-  const scrap = out.find((o) => o.scrap);
-  return scrap ? `<p class="finale__line">${esc(scrap.text)}</p>` : '';
+  return spoilsStrip({ esc }, s, out.filter((o) => o.uid), out.find((o) => o.scrap)?.scrap ?? 0);
 }
 
 /**

@@ -12,7 +12,7 @@ import { ORDERS } from '../core/autorun.js';
 import { ALERT_MAX } from '../core/incidents.js';
 import { SPECIALISATIONS } from '../core/specialisations.js';
 import { pieceById } from '../core/builds.js';
-import { tierTag, perkList, apexHistory, spoilsCard } from './gear.js';
+import { tierTag, perkList, apexHistory, spoilsCard, spoilsStrip } from './gear.js';
 import { badgeGlyph, badgeName, badgeColour } from './badges.js';
 import { TIERS } from '../data/gear.js';
 import { raidWhere, raidFacts } from './raidcards.js';
@@ -290,10 +290,10 @@ function reportPages(people) {
 /** Joss's opener and what the run came down to (core/report.js). Headings with nothing behind them are left out. */
 /** The spoils card at the top of a job's report (2026-11-24): its loot line's item when it is Verified or better. */
 const SPOILS_FROM = 0; // every dropped piece gets the card and the reel (2026-12-02; it was Verified and up)
-function reportSpoils(m, reveal = false, still = false) {
+function reportSpoils(m, reveal = false) {
   const outcome = m.timeline?.outcome ?? [];
   const line = outcome.find((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM);
-  const card = line ? spoilsCard({ esc }, state, line, { reveal, still }) : '';
+  const card = line ? spoilsCard({ esc }, state, line, { reveal }) : '';
   if (card) return card;
   // Nothing dropped (owner, 2026-12-09: "no items that I could see"): say so up top, not only in the last lines.
   const scrap = outcome.find((o) => o.scrap);
@@ -308,7 +308,7 @@ function reportSpoils(m, reveal = false, still = false) {
 export function renderDebrief(m) {
   if (!m || m.type !== 'report') return '';
   const html = `<div class="report report--debrief">
-      ${reportSpoils(m, true, true)}
+      ${spoilsStrip({ esc }, state, (m.timeline?.outcome ?? []).filter((o) => o.uid), (m.timeline?.outcome ?? []).find((o) => o.scrap)?.scrap ?? 0)}
       ${reportWall(m)}
       ${m.timeline?.people ? reportPages(m.timeline.people) : reportCrew(m)}
       ${renderReportSummary(m.timeline)}

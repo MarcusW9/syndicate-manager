@@ -1,7 +1,8 @@
 // The report at the end of a job (owner, 2026-12-09: "can this screen be on the mission end before it ends", and the loot there
 // too): starts a real job on its own orders, lets it play live to the end, then shoots the end card (with its spoils line) and,
 // after "Read the report", the result card with the spoils and the crew and numbers pages, at 390x844 and 844x390.
-// Seed 2 drops a piece, seed 1 only scrap. Run: node scripts/capture-job-debrief.mjs <out dir> [--seed 2] [--job delivery]
+// Seed 2 drops a piece, seed 1 only scrap. --two finishes the job before loading and adds a second piece to its report, to see a
+// lucky haul as a row (the end card is skipped then). Run: node scripts/capture-job-debrief.mjs <out dir> [--seed 2] [--job delivery] [--two]
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -11,11 +12,14 @@ globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: 
 const { createNewGame } = await import('../src/core/state.js');
 const M = await import('../src/core/mission.js');
 const { addOffer, templateById } = await import('../src/core/jobs.js');
+const { autoStep } = await import('../src/core/autorun.js');
+const { makeItem } = await import('../src/core/gear.js');
 
 const args = process.argv.slice(2);
 const flag = (name, d = null) => { const i = args.indexOf(`--${name}`); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const job = flag('job', 'delivery');
 const seed = Number(flag('seed', '2'));
+const two = args.includes('--two'); if (two) args.splice(args.indexOf('--two'), 1);
 const repo = resolve(new URL('..', import.meta.url).pathname);
 const out = resolve(args[0] ?? '.');
 mkdirSync(out, { recursive: true });
@@ -24,6 +28,13 @@ let save = createNewGame({ seed, startCrew: 'fresh' });
 save.jobs = [];
 addOffer(save, job);
 save = M.startMission(save, save.jobs[0].id, save.crew.slice(0, templateById(job).crewSize).map((o) => o.id), 'loud', { callIn: 'never', orders: 'steady' });
+
+if (two) {
+  for (let i = 0; i < 400 && !save.activeMission.done; i++) save = autoStep(save);
+  const item = makeItem(save, 'rifle', 'custom');
+  save.stash.push(item);
+  save.inbox.find((m) => m.type === 'report').timeline.outcome.push({ tone: 'good', text: 'Gear from the job: a rifle.', tier: item.tier, uid: item.uid });
+}
 
 const port = 5900 + Math.floor(Math.random() * 90);
 const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['--port', String(port), '--strictPort'], { cwd: repo, stdio: 'pipe' });
@@ -41,6 +52,12 @@ try {
     }, [JSON.stringify(save)]);
     await page.goto(`http://localhost:${port}/`);
     await page.waitForSelector('.watch', { timeout: 15000 });
+    if (two) {
+      await page.waitForTimeout(1500);
+      await page.locator('.resultcard').first().screenshot({ path: `${out}/debrief-${tag}-two.png` });
+      await page.close();
+      continue;
+    }
     await page.locator('[data-action="watch-speed"][data-id="0.25"]').filter({ visible: true }).first().click({ timeout: 3000 }).catch(() => {});
     await page.locator('.finale__go').first().waitFor({ state: 'visible', timeout: 240000 });
     await page.waitForTimeout(3000); // the team pops in
@@ -52,7 +69,7 @@ try {
     await card.locator('[data-action="report-page"][data-id="1"]').click();
     await page.waitForTimeout(600);
     await page.locator('.resultcard').first().screenshot({ path: `${out}/debrief-${tag}-3-numbers.png` });
-    const spoils = await page.locator('.resultcard .spoils').count();
+    const spoils = await page.locator('.resultcard .spoilrow').count();
     const pages = await page.locator('.resultcard .rpages').count();
     console.log(`${tag}: spoils ${spoils}, pages ${pages}`);
     await page.close();

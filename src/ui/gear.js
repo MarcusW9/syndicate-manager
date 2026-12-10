@@ -14,6 +14,7 @@ import { HAS_LOOKS, lookText } from '../core/looks.js';
 import { gearGlyph } from './icons.js';
 import { gearArt } from './art.js';
 import { statLabel } from '../data/stats.js';
+import { money } from '../core/money.js';
 
 /** What an item does, in a few words: "Combat +1", "On overwatch: 2 shots a job, using marksmanship". */
 export function itemEffect(item) {
@@ -534,6 +535,27 @@ export function spoilsCard(ui, state, line, { reveal = false, still = false } = 
         <span class="spoils__eff small">${esc(itemEffect(item))}${perks ? ` · ${esc(perks)}` : ''}</span>${apexHistory(item)}</span>
       ${still ? '' : '<span class="spoils__go" aria-hidden="true">›</span>'}
     </${tag}>`;
+}
+
+/**
+ * The spoils at the end of a job (owner, 2026-12-10: "on a row doesnt need to be showing all the details … the box around it isnt
+ * needed just the picture, the colour (rarity) and text"; "we could see if they get lucky multiple loot on a row"): no panel, each
+ * piece its picture in its tier's frame with its name and tier in the tier's colour, side by side, wrapping when there are many.
+ * lines: the report's loot lines ({ uid }); a line whose item is gone is left out. Not tappable (the job's page is drawn meanwhile).
+ * scrap: the no-drop line's amount, said in words when nothing came. Empty when there is neither.
+ */
+export function spoilsStrip(ui, state, lines = [], scrap = 0) {
+  const { esc } = ui;
+  const all = [...(state.stash ?? []), ...state.crew.flatMap((op) => carried(op))];
+  const items = lines.map((l) => all.find((i) => i.uid === l.uid)).filter(Boolean);
+  if (!items.length) return scrap ? `<div class="spoilrow"><span class="spoilrow__kick">Spoils</span><span class="spoilrow__none">No gear, scrap fenced for ${esc(money(scrap))}</span></div>` : '';
+  const one = (item) => {
+    const t = TIERS[item.tier] ?? TIERS[BASE_TIER];
+    return `<span class="spoilrow__item spoilrow__item--${t.colour}" style="--n:${Math.min(BAG.cols, cellsOf(item.type))}">
+        <span class="spoilrow__pic ${tierFrame(item)}" aria-hidden="true">${gearArt(item, { width: 120 }) ?? glyphFor(item)}</span>
+        <span class="spoilrow__txt"><strong>${esc(itemTitle(item))}</strong><small>${esc(t.name ?? item.tier ?? '')}</small></span></span>`;
+  };
+  return `<div class="spoilrow" aria-label="Spoils: ${esc(items.map(itemTitle).join(', '))}"><span class="spoilrow__kick">Spoils${items.length > 1 ? ` · ${items.length}` : ''}</span>${items.map(one).join('')}</div>`;
 }
 
 /**

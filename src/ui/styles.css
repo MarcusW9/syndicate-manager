@@ -3565,10 +3565,19 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 /* Nothing dropped (2026-12-09): the same frame, grey and flat, one line, not tappable. */
 .spoils--none { display: grid; grid-template-columns: 1fr; gap: 2px; cursor: default; padding: 8px 12px; }
 .spoils--none .spoils__eff { color: var(--muted); }
-/* The report at the job's end (ui/messages.js renderDebrief, 2026-12-09): inside the result card, under its title and pay. */
+/* The report at the job's end (ui/messages.js renderDebrief, 2026-12-09): inside the result card, under its title and pay. The spoils there and on the end card: a row of pieces, no panel (ui/gear.js spoilsStrip, 2026-12-10). */
 .resultcard .report--debrief { margin: 10px 0 14px; text-align: left; }
-.finale__spoils { margin: 6px 0 0; }
-.finale__spoils .spoils { margin: 0; cursor: default; }
+.spoilrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 10px 14px; margin: 8px 0 12px; }
+.spoilrow__kick { flex-basis: 100%; text-align: center; color: var(--muted); font: 700 0.72rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; }
+.report--debrief .spoilrow { justify-content: flex-start; } .report--debrief .spoilrow__kick { text-align: left; } .report--debrief .spoilrow__item { justify-items: start; } .report--debrief .spoilrow__txt { text-align: left; }
+.spoilrow__none { color: var(--muted); }
+.spoilrow__item { --tc: var(--tier-grey); display: grid; justify-items: center; gap: 4px; width: 96px; min-width: 0; }
+.spoilrow__item--green { --tc: var(--tier-green); } .spoilrow__item--blue { --tc: var(--tier-blue); } .spoilrow__item--purple { --tc: var(--tier-purple); } .spoilrow__item--gold { --tc: var(--tier-gold); }
+.spoilrow__pic { display: grid; place-items: center; height: 44px; width: min(96px, calc(var(--n) * 44px)); padding: 3px; border: 1px solid var(--tc); background: color-mix(in srgb, var(--tc) 10%, #0b0a0d); }
+.spoilrow__pic svg { width: 100%; height: 100%; }
+.spoilrow__txt { display: grid; text-align: center; line-height: 1.15; max-width: 100%; }
+.spoilrow__txt strong { color: var(--tc); font: 700 0.85rem var(--display); overflow-wrap: anywhere; letter-spacing: 0.06em; text-transform: uppercase; }
+.spoilrow__txt small { color: var(--tc); opacity: 0.75; font: 600 0.7rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; }
 /* The spoils bay (2026-12-03, owner: slots lined up like the inventory, and the loot drops in; the more it is worth, the bigger the landing).
    A row of BAG.cols cells; the piece takes as many as it does in the carry grid (--n). On a report's first open (.spoils--drop) it falls into
    its slot; Custom and up add rings and rays and shake the card; Premium more; Apex flashes the card and throws sparks. Display only. */
