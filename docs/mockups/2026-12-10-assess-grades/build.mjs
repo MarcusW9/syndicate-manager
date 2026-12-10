@@ -234,6 +234,26 @@ const state1 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendB
 const state3 = r5name('A name to watch, one day.') + r5deal('¥420', '<p class="small muted" style="margin-top:8px">We have the full picture.</p>')
   + r5know('full', 'Three looks · fresh', r5stats(true) + r5traits('full') + r5ceil(['A'], 'Built for the big jobs.', 'A sure read.'));
 
+// ---- Round 6 (owner: "That's too unclear, why don't we just have it show up in the same way as it would for our runners"):
+// no grades. A tong name's stats in our runners' glance (ui/crew.js statGlance: two columns, 20 segments, green from 10, gold from
+// 16), revealed by scouting as round 5. Development in words, as on our runners' pages.
+const gBand = (v) => (v >= 18 ? 'elite' : v >= 16 ? 'great' : v >= 10 ? 'good' : '');
+const gStrip = (known) => ([ab, , v]) => {
+  if (known && typeof v === 'string') return `<div class="gl gl--word"><i>${ab}</i><span>${v}</span></div>`;
+  const n = known ? v : 0;
+  return `<div class="gl${known ? ` gl--${gBand(v)}` : ' gl--unk'}"><i>${ab}</i><span class="gl__seg">${Array.from({ length: 20 }, (_, i) => `<s${i < n ? ' class="on"' : ''}></s>`).join('')}</span><b>${known ? v : '?'}</b></div>`;
+};
+const gCol = (groups, known) => `<div>${groups.map(([name, rows]) => `<p class="gl__h">${name}</p>${rows.map(gStrip(known)).join('')}`).join('')}</div>`;
+const gStats = (known, note) => `<div class="r3head"><h2>Stats</h2><span class="r3btn">Detail</span></div>
+  <div class="glx">${gCol(SLINE.slice(0, 3), known)}${gCol(SLINE.slice(3), known)}</div>${note ? `<p class="small muted">${note}</p>` : ''}`;
+const gDev = (line, sub) => `<h2>Development</h2><div class="ceil"><p class="small" style="margin:0">${line}</p><p class="small muted" style="margin:6px 0 0">${sub}</p></div>`;
+const g0 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone to watch them (two days)'))
+  + r5know('none', 'Street word only', gStats(false, 'No stats seen yet. A scouting trip would show them.') + r5traits('none') + gDev('Not seen yet.', 'We only know what the street says.'));
+const g1 = r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)'))
+  + r5know('seen', 'Jax watched them · fresh', gStats(true) + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'));
+const g3 = r5name('A name to watch, one day.') + r5deal('¥420', '<p class="small muted" style="margin-top:8px">We have the full picture.</p>')
+  + r5know('full', 'Three looks · fresh', gStats(true) + r5traits('full') + gDev('Somchai is built for the big jobs.', 'A sure read.'));
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -302,6 +322,14 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .r4sum{margin:6px 0 4px}.r4sum p{margin:3px 0;font-size:.95rem}.r4sum b{margin-right:6px}.r4sum .muted{font-size:.82rem}
 .r4ceil{display:flex;flex-direction:column;gap:2px}.ladder--sm{max-width:260px;margin:4px 0 6px}.ladder--sm .rung{height:34px;font-size:1.05rem}
 .r5--unk .r4__v{color:#4d5566}.r3traits .unk{color:#6b7386;min-width:44px;text-align:center}
+.glx{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.gl__h{margin:10px 0 3px;padding-bottom:3px;font:700 .66rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.gl{display:grid;grid-template-columns:30px 1fr 22px;gap:6px;align-items:center;min-height:26px}
+.gl i{font:normal 600 .72rem var(--display);letter-spacing:.06em;color:var(--muted)}.gl b{font:700 1rem var(--display);text-align:right}
+.gl__seg{display:grid;grid-template-columns:repeat(20,1fr);gap:1px;height:6px}.gl__seg s{background:rgba(255,255,255,.07)}.gl__seg s.on{background:#b8c0cf}
+.gl--good b{color:#5fe0a5}.gl--good s.on{background:#5fe0a5}.gl--great b{color:#f5c542}.gl--great s.on{background:#f5c542}
+.gl--elite b{color:#ffd45e}.gl--elite s.on{background:#ffd45e}.gl--unk b{color:#4d5566}
+.gl--word span{grid-column:span 2;font:600 .8rem var(--display);color:var(--a2)}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -335,6 +363,12 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="look" id="S0"><h3>1 · Not scouted</h3>${state0}</div>
 <div class="look" id="S1"><h3>2 · First look</h3>${state1}</div>
 <div class="look" id="S3"><h3>3 · Third look: the full picture</h3>${state3}</div>
+</div>
+<div class="round"><h1 class="intro" style="padding:0">Round 6: the same as our runners</h1><p class="muted">Owner: "That's too unclear, why don't we just have it show up in the same way as it would for our runners." No grades and no comparison: the stats in our runners' glance (green from 10, gold from 16), revealed by scouting as in round 5; development in words.</p></div>
+<div class="looks">
+<div class="look" id="G0"><h3>1 · Not scouted</h3>${g0}</div>
+<div class="look" id="G1"><h3>2 · First look</h3>${g1}</div>
+<div class="look" id="G3"><h3>3 · Third look: the full picture</h3>${g3}</div>
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -345,7 +379,7 @@ const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
-console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, desktop.png');
+console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, phone-G0/G1/G3.png, desktop.png');

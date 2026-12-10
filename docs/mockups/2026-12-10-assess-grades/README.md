@@ -27,9 +27,15 @@ Three ways:
 - **3, the full picture** (`phone-S3.png`, level `full`): traits shown; one lit letter, "A sure read"; the exact wage; "We have the full picture."
 - Two rules this keeps: our own runners' pages keep the plain stat glance (its green means 10 or more; here green means above the role's average, so the grades stay on the two lead pages, each headed with what they are measured against). A street recruit (`renderRecruit`) has no scouting: stats show at once, and the ceiling is the crew's one read, so it stays a two-letter range with no "second look" line.
 
-Open questions:
+**Round 6: the same as our runners; the grades are dropped** (owner: "That's too unclear, why don't we just have it show up in the same way as it would for our runners"). No letters and no comparison to a role average. A tong name's stats use our runners' glance (`ui/crew.js statGlance`: two columns, 20 segments, green from 10, gold from 16), revealed by scouting as in round 5; development stays in the scout's words, as on our runners' pages (the 2026-10-23 rule holds).
+- **G0, not scouted** (`phone-G0.png`): the glance with empty segments and "?".
+- **G1, first look** (`phone-G1.png`): every stat; traits "?"; the scout's read in words with "First looks can be wrong".
+- **G3, the full picture** (`phone-G3.png`): traits; "A sure read."
+- In the game this is the tong name's page (`ui/tongs.js renderLeadName`) moving from its own eight tiles to the shared 18-stat glance.
+
+Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
 - Which average: our division, the whole city, or our own crew's runners in that role.
 
-Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png`, `phone-S0/S1/S3.png` at 390 wide and `desktop.png` at 1280).
+Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` `phone-A2/B2/C2.png` and `phone-B3/B3w/B4/B4w.png`, `phone-S0/S1/S3.png`, `phone-G0/G1/G3.png` at 390 wide and `desktop.png` at 1280).
