@@ -518,7 +518,7 @@ export function spoilsCard(ui, state, line, { reveal = false } = {}) {
   const colour = (TIERS[item.tier] ?? TIERS[BASE_TIER]).colour;
   const art = gearArt(item, { width: 160 });
   const power = Math.max(0, Object.keys(TIERS).indexOf(item.tier ?? BASE_TIER)); // 0 Standard .. 4 Apex: how big the landing is
-  const cells = Math.min(BAG.cols, cellsOf(item.type)); // a long piece takes three cells, like the carry grid
+  const cells = Math.min(BAG.cols, cellsOf(item.type)); // a long piece takes three cells (a sidearm two), like the carry grid
   const sparks = power >= 4 ? Array.from({ length: 10 }, (_, i) => `<i class="spoils__spark" style="--a:${i * 36 + 12}deg; --d:${58 + (i % 3) * 14}px"></i>`).join('') : '';
   const perks = perksOf(item).filter(Boolean).map((p) => p.name).join(' · ');
   const act = holder ? `data-action="open-armoury" data-tab="carried"` : `data-action="spoils-open" data-id="${esc(item.uid)}"`;

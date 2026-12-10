@@ -2053,6 +2053,15 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
   const light = carrier ? lightOf(carrier) : STASH_LIGHT;
   const neon = carrier ? faceOf(carrier).chromeColor : '#3de8d8';
   const id = `ga${++uid}`;
+  // A sidearm sits in a two-cell frame (2026-12-10, owner: "pistol like weapons on a frame half the size"): the same drawing seen
+  // through a 2:1 window round it, two-thirds the width and the same height as a rifle's, so it reads as the small gun it is.
+  if (item.type === 'pistol') {
+    const w = Math.round((width * 2) / 3);
+    return `<svg class="art gearart gearart--half" viewBox="6 -5 88 44" width="${w}" height="${Math.round(w / 2)}" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="${id}" x1="1" x2="0"><stop offset="0" stop-color="${light}" stop-opacity="0.2"/><stop offset="0.35" stop-color="${light}" stop-opacity="0.09"/><stop offset="0.75" stop-color="${light}" stop-opacity="0.02"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient></defs>
+  ${bare ? '' : `<rect x="6" y="-5" width="88" height="44" fill="#0d1016"/><rect x="6" y="-5" width="88" height="44" fill="url(#${id})"/>`}
+  ${shapes({ tier: item.tier ?? 'standard', light, neon })}</svg>`;
+  }
   return `<svg class="art gearart" viewBox="0 0 96 32" width="${width}" height="${Math.round((width * 32) / 96)}" aria-hidden="true" focusable="false">
   <defs><linearGradient id="${id}" x1="1" x2="0"><stop offset="0" stop-color="${light}" stop-opacity="0.2"/><stop offset="0.35" stop-color="${light}" stop-opacity="0.09"/><stop offset="0.75" stop-color="${light}" stop-opacity="0.02"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient></defs>
   ${bare ? '' : `<rect width="96" height="32" fill="#0d1016"/><rect width="96" height="32" fill="url(#${id})"/>`}

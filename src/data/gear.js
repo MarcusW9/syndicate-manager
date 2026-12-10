@@ -22,7 +22,7 @@
 export const BAG = { cols: 4, rows: 2 };
 export const SOCKETS = 2;
 /** How many bag cells an item takes (a 3×1 strip, or one cell). Only weapons and tools go in the bag. */
-export const CELLS = { rifle: 3, pistol: 3, drone: 3, deck: 3, nunchaku: 2, liner: 3 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1
+export const CELLS = { rifle: 3, pistol: 2, drone: 3, deck: 3, nunchaku: 2, liner: 3 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1; a sidearm two (2026-12-10, owner: "pistol like weapons on a frame half the size")
 
 export const SLOTS = {
   weapon: { name: 'Weapon' },
