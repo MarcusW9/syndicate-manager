@@ -2,7 +2,7 @@
 import { canMove, freeBeds, homeOf } from '../core/halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { TRAITS } from '../data/traits.js';
-import { statGlyph, traitGlyph } from './icons.js';
+import { statGlyph } from './icons.js';
 import { traitArt } from './traitart.js';
 import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
@@ -381,19 +381,18 @@ export function renderRecruit() {
       <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
       <div class="ophead">
         ${face(r, 'lg')}
-        <div>
+        <div class="ophead__who">
           <h1>${esc(r.name)} <span class="muted">"${esc(r.handle)}"</span></h1>
           <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${coldIn(r.expiresDay)}</p>
         </div>
       </div>
-      <div class="opgrid">
+      <div class="opgrid opgrid--lead">
       <div class="opgrid__about">
-      <p class="body">${esc(r.origin)}</p>
-      <p class="body muted">${esc(r.bio)}</p>
-
+      <p class="body">${esc(r.bio)}</p>
+      <p class="body muted">${esc(r.origin)}</p>
       ${r.brings?.length ? `<p class="body"><strong>Brings their own:</strong> ${esc(r.brings.map((type) => itemName({ type, tier: 'standard' }).toLowerCase()).join(', '))}.</p>` : ''}
-      <h2>Traits</h2>
-      ${traitChips(r.id, r.traits.map(bornChip))}
+      ${badgeShelf(r.id, r.traits.map(bornItem), { title: 'Traits' })}
+
       </div>
 
       <div class="opgrid__stats">
@@ -408,7 +407,7 @@ export function renderRecruit() {
       </div>
       </div>
 
-      <div class="opgrid__past">
+      <div class="opgrid__terms">
       <h2>Terms</h2>
       <div class="riskcard">
         <p>Wants <strong>${money(r.wage)}</strong> a week, plus a ${money(signingFee(r))} signing fee now.</p>
@@ -602,20 +601,9 @@ export function renderOperative() {
     ${V.gearSlot ? renderGearSheet(gearUi, state, op, V.gearSlot) : ''}`;
 }
 
-// Traits as chips (owner, 2026-11-03): an icon and a name in a wrapping row; tap one and its card
-// opens under the row (tap again, or another, to close). Tap, not hover: iOS rule in CLAUDE.md.
-const bornChip = (t) => ({ key: `t:${t}`, id: t, icon: TRAITS[t]?.icon, name: TRAITS[t]?.name ?? t, desc: TRAITS[t]?.desc ?? '', kind: 'born' });
-
-/** One row of trait chips for a runner's (or a lead's) page, and the open chip's card. */
-function traitChips(pageId, items) {
-  if (!items.length) return '<p class="muted small">None.</p>';
-  const open = items.find((it) => V.traitTip === `${pageId}|${it.key}`);
-  return `<ul class="tchips">${items.map((it) => {
-    const on = it === open;
-    return `<li><button class="tchip tchip--${it.kind}${it.setback ? ' tchip--setback' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${pageId}|${it.key}`)}" aria-expanded="${on}">${traitGlyph(it.icon)}<span>${esc(it.name)}</span></button></li>`;
-  }).join('')}</ul>
-      ${open ? `<div class="tipcard${open.setback ? ' tipcard--setback' : ''}" role="note"><strong>${esc(open.name)}</strong><p>${esc(open.desc)}</p>${open.when ? `<p class="muted small">${esc(open.when)}</p>` : ''}</div>` : ''}`;
-}
+// A born trait as a shelf item. A lead's page shows its traits as the same octagon badges as a runner's
+// page (owner, 2026-12-10; the chips it had since 2026-11-03 were the old look). Tap, not hover: iOS rule.
+const bornItem = (t) => ({ key: `t:${t}`, id: t, icon: TRAITS[t]?.icon, name: TRAITS[t]?.name ?? t, desc: TRAITS[t]?.desc ?? '', kind: 'born', when: 'Born with it', setback: false, isNew: false });
 
 /** Where a trait came from: "Back Rent, day 52" when it remembers its job (save v92), else "since day 52". */
 export function earnedWhere(e) {
@@ -647,25 +635,27 @@ export function traitShelf(op, today) {
   const fresh = earned.filter((x) => x.e.day >= today - NEW_DAYS).sort((a, b) => b.e.day - a.e.day);
   const lately = earned.filter((x) => !fresh.includes(x) && x.def.kind === 'temporary').sort((a, b) => b.e.day - a.e.day);
   const lasting = earned.filter((x) => !fresh.includes(x) && x.def.kind !== 'temporary').sort((a, b) => b.e.day - a.e.day);
-  const born = op.traits.map((t) => ({ ...bornChip(t), kind: 'born', when: 'Born with it', setback: false, isNew: false }));
+  const born = op.traits.map(bornItem);
   return [...fresh, ...lately, ...lasting].map(item).concat(born);
 }
 
-function traitBadges(op) {
-  const all = traitShelf(op, state.day);
-  if (!all.length) return '<h2>What they\'ve become</h2><p class="muted small">Nothing yet. The work will show.</p>';
-  const showAll = V.traitsAll === op.id;
+const traitBadges = (op) => badgeShelf(op.id, traitShelf(op, state.day), { title: 'What they\'ve become', empty: 'Nothing yet. The work will show.' });
+
+/** Octagon trait badges for a page (a runner's, or a lead's born traits): at most TRAIT_SHELF, the rest behind All. */
+function badgeShelf(pageId, all, { title, empty = 'None.' }) {
+  if (!all.length) return `<h2>${esc(title)}</h2><p class="muted small">${esc(empty)}</p>`;
+  const showAll = V.traitsAll === pageId;
   const list = showAll ? all : all.slice(0, TRAIT_SHELF);
-  const open = all.find((it) => V.traitTip === `${op.id}|${it.key}`);
+  const open = all.find((it) => V.traitTip === `${pageId}|${it.key}`);
   const more = all.length > TRAIT_SHELF
-    ? `<button class="h2link" data-action="traits-all" data-id="${esc(op.id)}" aria-expanded="${showAll}">${showAll ? 'Fewer' : `All ${all.length} ›`}</button>` : '';
+    ? `<button class="h2link" data-action="traits-all" data-id="${esc(pageId)}" aria-expanded="${showAll}">${showAll ? 'Fewer' : `All ${all.length} ›`}</button>` : '';
   const gauge = (it) => (it.kind !== 'lately' ? ''
     : `<span class="tbadge__gauge" aria-hidden="true">${'<i class="on"></i>'.repeat(LATELY_SEGMENTS)}</span>`);
-  return `<div class="h2row"><h2>What they've become</h2>${more}</div>
+  return `<div class="h2row"><h2>${esc(title)}</h2>${more}</div>
       <ul class="tbadges">${list.map((it) => {
         const on = it === open;
         const sub = it.kind === 'born' ? 'Natural' : it.kind === 'lately' ? 'For now' : 'Permanent';
-        return `<li><button class="tbadge tbadge--${it.kind}${it.setback ? ' tbadge--setback' : ''}${it.isNew ? ' is-new' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|${it.key}`)}" aria-expanded="${on}">`
+        return `<li><button class="tbadge tbadge--${it.kind}${it.setback ? ' tbadge--setback' : ''}${it.isNew ? ' is-new' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${pageId}|${it.key}`)}" aria-expanded="${on}">`
           + `<span class="tbadge__oct">${traitArt(it.id, it.setback ? 'setback' : it.kind, 36, it.icon)}</span>${gauge(it)}<span class="tbadge__name">${esc(it.name)}</span><span class="tbadge__sub">${sub}${it.isNew ? ' · new' : ''}</span></button></li>`;
       }).join('')}</ul>
       ${open ? `<div class="tipcard tipcard--${open.kind}${open.setback ? ' tipcard--setback' : ''}" role="note"><strong>${esc(open.name)}</strong><p>${esc(open.desc)}</p><p class="muted small">${esc(open.when)}</p></div>` : ''}`;
