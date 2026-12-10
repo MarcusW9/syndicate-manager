@@ -3258,6 +3258,13 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
   .finale__card > .finale__kicker, .finale__card > .finale__stamp, .finale__card > .finale__title, .finale__card > .finale__pay { grid-column: 1; }
   .finale__card > .finale__team { grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: center; }
   .finale__card > .finale__line { grid-column: 2; grid-row: 4; }
+  /* The spoils (2026-12-10) sit under the team on the right, smaller, so the left keeps only the stamp and the pay and the card still fits. */
+  .finale__card:has(> .spoilrow) > .finale__team { grid-row: 1 / span 2; align-self: end; }
+  .finale__card > .spoilrow { grid-column: 2; grid-row: 3; align-self: start; margin: 0; gap: 4px; }
+  .finale__card:has(> .spoilrow) > .finale__line { grid-row: 4; }
+  .finale__card > .spoilrow .spoilrow__pic { height: 40px; min-width: 40px; padding: 2px; }
+  .finale__card > .spoilrow .spoilrow__name { font-size: 0.9rem; }
+  .finale__card > .spoilrow .spoilrow__kind { font-size: 0.72rem; }
   .finale__card > .finale__btns { grid-column: 1 / -1; margin-top: 4px; }
   .finale__stamp { margin: 2px 0; }
   .finale__title { margin: 4px 0; }
