@@ -465,15 +465,19 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
 }
 
 /**
- * Every slot on the squad board the same size (owner, 2026-12-04): runners' cards, "+ Extra" and the Outside tiles take the height of
- * the tallest filled card, inside and outside alike (two grids, so CSS alone can't match them). With no card on the board, the empty
- * slots keep their own size. Called after each draw and on resize; a no-op off the board.
+ * Every slot in a row of the squad board the same size (owner, 2026-12-04; by row since 2026-12-10): runners' cards, "+ Extra" and the
+ * Outside tiles take the height of the tallest filled card in their own row (a grid, `.pcols`), so an overwatch card's longer foot no
+ * longer pads the inside team's cards with empty space. A row with no card takes the board's tallest. With no card on the board, the
+ * empty slots keep their own size. Called after each draw and on resize; a no-op off the board.
  */
 export function fitSlots(rootEl) {
   for (const mat of rootEl?.querySelectorAll?.('.board__mat') ?? []) {
-    mat.style.removeProperty('--slot-h');
-    const cards = [...mat.querySelectorAll('.pcols > .pcolwrap, .pcols > .oslot')];
-    if (!cards.length) continue;
-    mat.style.setProperty('--slot-h', `${Math.ceil(Math.max(...cards.map((c) => c.getBoundingClientRect().height)))}px`);
+    const rows = [...mat.querySelectorAll('.pcols')];
+    rows.forEach((r) => r.style.removeProperty('--slot-h'));
+    const tallest = (els) => Math.ceil(Math.max(0, ...els.map((c) => c.getBoundingClientRect().height)));
+    const heights = rows.map((r) => tallest([...r.querySelectorAll(':scope > .pcolwrap, :scope > .oslot')]));
+    const most = Math.max(0, ...heights);
+    if (!most) continue;
+    rows.forEach((r, i) => r.style.setProperty('--slot-h', `${heights[i] || most}px`));
   }
 }

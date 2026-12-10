@@ -1087,10 +1087,10 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
   .board .otile { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 5px; }
   .board .otile b { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
 }
-/* Every slot the same size (owner, 2026-12-04): ui/board.js fitSlots sets --slot-h to the tallest card's height; empty slots and tiles
+/* Every slot in a row the same size (owner, 2026-12-04; by row since 2026-12-10): ui/board.js fitSlots sets --slot-h on each row to its tallest card; empty slots and tiles
    stretch to it, their words centred. Supersedes the short Outside tiles (2026-11-26) once anyone is on the board. */
-.board__mat[style*="--slot-h"] .pcols > * { min-height: var(--slot-h); }
-.board__mat[style*="--slot-h"] .pcols > .otile { align-content: center; }
+.pcols[style*="--slot-h"] > * { min-height: var(--slot-h); }
+.pcols[style*="--slot-h"] > .otile { align-content: center; }
 .slotchip.is-off b { color: var(--muted); }
 .slotchip.is-off small { grid-column: 1; }
 .slotchip__link { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent-2); font: 600 0.78rem system-ui, sans-serif; cursor: pointer; }
