@@ -6,6 +6,7 @@ Owner: "Can I see give the tongs name page a badge too in mockup". A name's page
 
 - **Now:** chips; `?` chips before a second look.
 - **A · Runner's badges:** exactly the runner's and lead's badges (52px octagon, name, "Natural"); unseen ones a dashed octagon with `?`, "Unknown · Not seen".
+- **A2 · Smaller text** (owner: "Can I see A with the text smaller"): A with the name at 0.6rem (was 0.72) and "Natural" at 0.52rem (was 0.64). `a-vs-a2.png` puts the two side by side; `a2-in-page.png` shows it on a name's page at 390 wide (the mockup swaps the traits in as scouted, so the stats above still show `?`).
 - **B · Compact row:** 40px octagons with the name beside, one row; fits the dense file panel.
 - **C · Tiles like the stats:** an outlined tile per trait, octagon left, name and "Natural" right, two across, like the stat tiles above.
 

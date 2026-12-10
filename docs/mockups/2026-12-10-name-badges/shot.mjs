@@ -22,6 +22,9 @@ const optA = (seen) => `<h2>Traits</h2><ul class="tbadges">${seen
   : [1, 2].map(() => `<li><span class="tbadge tbadge--born">${unknownOct(52)}<span class="tbadge__name mk-dim">Unknown</span><span class="tbadge__sub">Not seen</span></span></li>`).join('')}</ul>
   ${seen ? '' : '<p class="small muted">A second look shows their traits.</p>'}`;
 
+// A2: A with smaller words under the badges (owner, 2026-12-10: "A with the text smaller").
+const optA2 = (seen) => optA(seen).replace('class="tbadges"', 'class="tbadges mk-small"');
+
 // B: compact, one row of small octagons with the name beside, to sit in the dense file panel.
 const optB = (seen) => `<h2>Traits</h2><ul class="mk-row">${seen
   ? SEEN.map((t) => `<li class="tbadge--born"><span class="tbadge__oct" style="width:40px;height:40px">${traitArt(t, 'born', 28, TRAITS[t].icon)}</span><span class="tbadge__name">${esc(TRAITS[t].name)}</span></li>`).join('')
@@ -45,6 +48,8 @@ const CSS = `
 .mk-tile { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--line); min-height: 44px; }
 .mk-tile > span:last-child { display: grid; gap: 2px; }
 .mk-tile .tbadge__name { text-align: left; }
+.mk-small .tbadge__name { font-size: 0.6rem; letter-spacing: 0.05em; }
+.mk-small .tbadge__sub { font-size: 0.52rem; }
 .mk-tag { font-family: var(--display, inherit); font-weight: 700; letter-spacing: .1em; color: #ffd23f; text-transform: uppercase; margin: 0 0 6px; }`;
 
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5231', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
@@ -70,13 +75,14 @@ try {
     el.before(div); parts.forEach((x) => x.remove());
   }, [html, tag]);
   const cur = (seen) => `<h2>Traits</h2>${seen ? `<ul class="tchips">${SEEN.map((t) => `<li><span class="tchip tchip--born"><span>${esc(TRAITS[t].name)}</span></span></li>`).join('')}</ul>` : '<ul class="tchips"><li><span class="tchip tchip--unknown">?</span></li><li><span class="tchip tchip--unknown">?</span></li></ul><p class="small muted">A second look shows their traits.</p>'}`;
-  for (const [key, fn, tag] of [['0-now', cur, 'Now: chips'], ['a', optA, 'A · Runner\'s badges'], ['b', optB, 'B · Compact row'], ['c', optC, 'C · Tiles like the stats']]) {
+  for (const [key, fn, tag] of [['0-now', cur, 'Now: chips'], ['a', optA, 'A · Runner\'s badges'], ['a2', optA2, 'A2 · Smaller text'], ['b', optB, 'B · Compact row'], ['c', optC, 'C · Tiles like the stats']]) {
     for (const seen of [true, false]) {
       await swap(fn(seen), `${tag} · ${seen ? 'scouted' : 'not scouted yet'}`);
       await p.waitForTimeout(150);
       const box = p.locator('.mk-swap');
       await box.scrollIntoViewIfNeeded();
       await box.screenshot({ path: `${here}${key}-${seen ? 'seen' : 'unseen'}.png` });
+      if (key === 'a2' && seen) await p.locator('.cx-know').first().screenshot({ path: `${here}a2-in-page.png` });
     }
   }
 } finally { await b.close(); process.kill(-srv.pid); }
