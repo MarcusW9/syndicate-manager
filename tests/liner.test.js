@@ -6,12 +6,12 @@ import { createNewGame } from '../src/core/state.js';
 import { makeRng } from '../src/core/rng.js';
 import * as F from '../src/core/fight.js';
 import { weaponOf } from '../src/core/battle.js';
-import { rollLook, lookText } from '../src/core/looks.js';
+import { rollLook, lookText, linerParts } from '../src/core/looks.js';
 import { hitOf } from '../src/core/fight.js';
 import { GEAR } from '../src/data/gear.js';
 import { ENEMIES, LINER, FIGHT } from '../src/data/fights.js';
 import { MOVES, LINER_JOBS } from '../src/data/builds.js';
-import { LINER_LOOKS, ARMOURY_STOCK } from '../src/data/gearLooks.js';
+import { LINER_LOOKS, LINER_PARTS, ARMOURY_STOCK } from '../src/data/gearLooks.js';
 import { SPECIAL_MOVES } from '../src/data/fightLooks.js';
 import { gearArt } from '../src/ui/art.js';
 import { SKILL_KIND } from '../src/ui/skillicons.js';
@@ -73,7 +73,7 @@ test('which weapon fights: a sidearm or rifle before a Liner, a Liner before a b
 
 // --- looks and drawings ----------------------------------------------------------------------------------------------------------------
 
-test('a Liner rolls one of the five frames, a finish of its tier, a beam colour (red on the street) and a two-part name', () => {
+test('a Liner rolls one of the six frames (the Spine since round 3), a finish of its tier, a beam colour (red on the street) and a two-part name', () => {
   const s = createNewGame({ seed: 5 });
   const frames = new Set();
   for (let i = 0; i < 300; i++) {
@@ -87,7 +87,7 @@ test('a Liner rolls one of the five frames, a finish of its tier, a beam colour 
     assert.match(name, /^\S.* \S.*$/);
     frames.add(look.frame);
   }
-  assert.equal(frames.size, 5, 'all five frames turn up');
+  assert.equal(frames.size, 6, 'all six frames turn up');
   assert.deepEqual(rollLook(s, 'same', 'standard', 'liner'), rollLook(s, 'same', 'standard', 'liner'));
   const shelf = s.armoury.offers.filter((o) => o.type === 'liner');
   assert.equal(shelf.length, ARMOURY_STOCK.liner.standard + ARMOURY_STOCK.liner.verified);
@@ -105,6 +105,43 @@ test('every frame, finish, mod and charm draws, and a Liner with no look draws t
     assert.ok(!/NaN|undefined/.test(art), `${frame} ${finish}`);
   }
   assert.match(gearArt({ uid: 'bare', type: 'liner', tier: 'standard' }, { width: 96 }), /<svg/);
+});
+
+// --- Built from parts (2026-12-10, round 3; looks only) ---------------------------------------------------------------------------------
+test('a Liner is built from parts: its frame sets the odds, a street one wears tape and a salvaged part, and the name can come from a part', () => {
+  const s = createNewGame({ seed: 9 });
+  const seen = { stock: new Set(), body: new Set(), cell: new Set(), barrel: new Set(), emitter: new Set(), top: new Set() };
+  let fromPart = 0;
+  for (let i = 0; i < 400; i++) {
+    const tier = i % 2 ? 'verified' : 'standard';
+    const { look, name } = rollLook(s, `parts${i}`, tier, 'liner');
+    const p = look.parts; const fam = LINER_PARTS.families[look.frame];
+    for (const slot of Object.keys(seen)) {
+      assert.ok(fam[slot][p[slot]] || (slot === 'top' && p.top === 'sight' && look.mod === 'sight'), `${look.frame} ${slot} ${p[slot]}`);
+      seen[slot].add(p[slot]);
+    }
+    assert.ok(p.nums.body >= fam.bodyLen[0] && p.nums.body <= fam.bodyLen[1]);
+    if (look.mod === 'sight') assert.equal(p.top, 'sight', 'a bank sight mod sits on top');
+    if (tier === 'standard') { assert.ok(p.dress.includes('tape')); assert.ok(p.nums.salvage); } else assert.ok(!p.dress.includes('tape') && p.dress.length >= 1);
+    assert.match(lookText({ type: 'liner', look }), /: .*beam$/, 'the sheet names its parts');
+    if (Object.values(LINER_PARTS.standout).some((w) => name.startsWith(w))) fromPart += 1;
+  }
+  for (const [slot, ids] of Object.entries(seen)) for (const id of Object.keys(LINER_PARTS.names[slot])) if (id !== 'none' || slot !== 'top') assert.ok(ids.has(id) || slot === 'top', `${slot} ${id} turns up`);
+  assert.ok(fromPart > 10, 'some names come from a part');
+  assert.deepEqual(rollLook(s, 'p', 'verified', 'liner').look.parts, rollLook(s, 'p', 'verified', 'liner').look.parts, 'from its own seed');
+});
+
+test('every part, dress, finish and number draws without a gap', () => {
+  const fin = Object.keys(LINER_LOOKS.finishes);
+  let i = 0;
+  for (const frame of Object.keys(LINER_LOOKS.frames)) for (let k = 0; k < 40; k++) {
+    const finish = fin[(i += 1) % fin.length];
+    const look = { frame, finish, mod: [null, 'stripes', 'tape', 'circuit', 'clouds', 'sight'][i % 6], charm: [null, 'tassel', 'coin', 'cube'][i % 4], glow: 'green' };
+    look.parts = linerParts(look, makeRng(i * 31));
+    look.parts.dress = [...LINER_PARTS.dress.slice(0, 1 + (i % 5)), 'tape'];
+    const art = gearArt({ uid: `p${i}`, type: 'liner', tier: LINER_LOOKS.finishes[finish].tier, look }, { width: 96 });
+    assert.ok(!/NaN|undefined|null/.test(art), `${frame} ${finish} ${JSON.stringify(look.parts)}`);
+  }
 });
 
 // --- Bank --------------------------------------------------------------------------------------------------------------------------------

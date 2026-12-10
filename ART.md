@@ -224,15 +224,24 @@ On every frame: the **draw-lit string** (pro: lit in the bow's glow colour; stre
 
 ## Liner looks (since 2026-12-10)
 
-The Liner, a laser blaster (mockup and the owner's picks: `docs/mockups/2026-12-10-laser-blaster/`), is drawn by `ui/linerart.js` (`linerBuild`) in the gear's 96×32 frame. Same hand as the guns: flat planes, hard light from the right, no outlines. Parts, names and odds in `LINER_LOOKS` (`src/data/gearLooks.js`). Every Liner glows, because every one has a lit lens; a street diode fires red.
+The Liner, a laser blaster (mockup and the owner's picks: `docs/mockups/2026-12-10-laser-blaster/`, round 3 for the parts), is **built from parts** and drawn by `ui/linerart.js` (`linerBuild`) in the gear's 96×32 frame, scaled up a little when it is short so each fills the frame about as much. Same hand as the guns: flat planes, hard light from the right, no outlines, a lit band on top, a navy shadow under. Parts, odds and names in `LINER_LOOKS` and `LINER_PARTS` (`src/data/gearLooks.js`), rolled by `core/looks.js linerParts`. Every Liner glows in its beam's colour (lens, crystal, canister, coil); a street one fires red with its lights dimmed.
 
 | Part | Options |
 | --- | --- |
-| Frame | **Lighthouse** (bullpup: a fat shroud with a perforated vent, cooling slots, the emitter with an aiming diode under it, a holo sight, the cell behind the grip; drawn from the owner's reference picture), **Torch** (a breaker-yard cutter), **Strobe** (a printed Night Market slab; the plain picture), **Longline** (a survey carbine); pro only: **Prism** (a lens-stack blaster, clinic work) |
-| Finish, street | gunmetal, yard orange, surplus olive, printed grey polymer, hazard yellow |
-| Finish, pro | blue-black, anodised black, clinic white, black lacquer and gold, cinnabar lacquer |
-| Mod | bank sight, racing stripes, grip tape, neon circuit, gold clouds |
+| Frame (a family: odds over the parts) | **Lighthouse** (bullpup: shroud body, the cell behind the grip), **Torch** (breaker-yard cutter: slab or ribbed, coils, canisters, forks), **Strobe** (printed slab, no stock), **Longline** (survey carbine: brace or skeleton stock, long finned barrel), **Spine** (beam rifle from the owner's picture: dorsal plates over a dark body with bone bands, three barrels bound, a crystal tip, a skeleton stock, a veined canister); pro only: **Prism** (shroud, open coil, crystal or fork) |
+| Stock | none, solid, skeleton (an open frame with ribs and a shell butt plate), wire brace |
+| Body | slab, shroud (a perforated vent), spined (plates rising to the rear like scales), ribbed (bands round a lit seam) |
+| Barrel | one, twin, three bound (rings in the trim colour, a lit core), finned jacket, open coil |
+| Emitter | lens, crystal tip, fork (a spark between prongs), cooling crown |
+| Cell | behind the grip (a bullpup), canister (glowing, veined, banded), twin vials on top, a hip-pack cable |
+| Top | none, bank sight, holo reticle, carry handle, heat fins (hot tips on a pro) |
+| Dress | hanzi decal (光 線 龍 雷 鬼 福 夜 電; a paper sticker on a street one), LED readout, neon cable, chevrons, barcode; tape on every street one |
+| Finish, street | gunmetal, yard orange, surplus olive, printed grey polymer, hazard yellow; one part (barrel, stock or cell) salvaged in gunmetal |
+| Finish, pro | blue-black, anodised black, clinic white, black lacquer and gold, cinnabar lacquer, violet and bone, jade and gold, holo chrome |
+| Mod | bank sight (as the top part), racing stripes, grip tape, neon circuit, gold clouds |
 | Charm | red silk tassel, paper talisman, lucky coin, lucky sticker, neon keychain, data shard, hologram lucky cat, brass temple bell |
+
+Numbers from each Liner's own seed: body and barrel length (by family), stock length, rings, plates, fins, body depth and the canister's veins.
 
 In a fight the beam is thin and held (the Bank-shot look): a glow, a bright core, a crawl along it, a scorch where it lands, and the bank leg drawn on from the target while the first beam holds. The lore behind it: `WORLD.md`, "Weapons and drones".
 

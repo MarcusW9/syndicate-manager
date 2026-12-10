@@ -180,6 +180,7 @@ export const LINER_LOOKS = {
     strobe: { name: 'slab blaster', glows: true, nouns: ['Strobe', 'Flicker', 'Blink', 'Neon Sign', 'Night Bus'] },
     prism: { name: 'lens-stack blaster', tier: 'verified', glows: true, nouns: ['Prism', 'Crystal', 'Facet', 'Glass Heart', 'Halo'] },
     longline: { name: 'survey carbine', glows: true, nouns: ['Longline', 'Theodolite', 'Plumb Line', 'Surveyor', 'Sightline'] },
+    spine: { name: 'beam rifle', glows: true, nouns: ['Spine', 'Dragon Bone', 'Centipede', 'Backbone', 'Eel'] }, // round 3, from the owner's beam-rifle picture
   },
   finishes: {
     gunmetal: { name: 'gunmetal', tier: 'standard', words: ['Gunmetal', 'Grey', 'Workshop'] },
@@ -192,6 +193,9 @@ export const LINER_LOOKS = {
     ceramic: { name: 'clinic white', tier: 'verified', words: ['Ice', 'Clinic', 'Porcelain'] },
     blackgold: { name: 'black lacquer and gold', tier: 'verified', words: ['Golden', 'Triad', 'Gilded'] },
     cinnabar: { name: 'cinnabar lacquer', tier: 'verified', words: ['Vermilion', 'Cinnabar', 'Red'] },
+    violet: { name: 'violet and bone', tier: 'verified', words: ['Bone', 'Venom', 'Orchid'] }, // round 3
+    jade: { name: 'jade and gold', tier: 'verified', words: ['Jade', 'Emperor', 'Golden'] },
+    holo: { name: 'holo chrome', tier: 'verified', words: ['Chrome', 'Mirror', 'Arcade'] },
   },
   mods: {
     sight: { name: 'a bank sight', glows: true, words: ['Bank', 'Sighted'] },
@@ -213,6 +217,40 @@ export const LINER_LOOKS = {
   odds: {
     standard: { mod: 0.4, charm: 0.5, mods: ['stripes', 'tape', 'sight', 'circuit'], charms: ['talisman', 'sticker', 'coin', 'cube', 'shard', 'bell'], glows: ['red'] },
     verified: { mod: 0.7, charm: 0.5, mods: ['sight', 'stripes', 'circuit', 'clouds'], charms: ['tassel', 'coin', 'cat', 'shard', 'bell'] },
+  },
+};
+
+// A Liner built from parts (2026-12-10, round 3 of the mockup, docs/mockups/2026-12-10-laser-blaster/kit.js; owner: "Build from parts,
+// add the Spine, looks only"). A Liner's look also holds `parts` (core/looks.js linerParts): six slots, the dress and numbers of its
+// own, rolled from its own seed. A frame is a family: odds over each slot, and the body and barrel lengths, so a Torch still reads as
+// a Torch. Looks only: no part changes a number in a fight. Drawn by ui/linerart.js.
+export const LINER_PARTS = {
+  names: {
+    stock: { none: 'no stock', solid: 'a solid stock', skeletal: 'a skeleton stock', brace: 'a wire brace' },
+    body: { slab: 'a slab body', shroud: 'a shroud body', spine: 'a spined body', ribbed: 'a ribbed body' },
+    cell: { box: 'a cell behind the grip', canister: 'a canister cell', vials: 'twin vials', pack: 'a hip-pack cable' },
+    barrel: { single: 'one barrel', twin: 'twin barrels', triple: 'three barrels bound', finned: 'a finned jacket', coil: 'an open coil' },
+    emitter: { lens: 'a lens', crystal: 'a crystal tip', fork: 'a fork', crown: 'a cooling crown' },
+    top: { none: '', sight: 'a bank sight', holo: 'a holo reticle', handle: 'a carry handle', fins: 'heat fins' },
+  },
+  // The parts that give a name a word ("Crystal Prism", "Bottled Dragon Bone").
+  standout: { triple: 'Triple', crystal: 'Crystal', coil: 'Coil', fork: 'Forked', spine: 'Scaled', skeletal: 'Bare', canister: 'Bottled' },
+  // The street layer: up to two on a street Liner, one or two on a pro one; a street Liner also wears tape.
+  dress: ['hanzi', 'readout', 'cable', 'chevrons', 'barcode'],
+  hanzi: [['光', 'Light'], ['線', 'Line'], ['龍', 'Dragon'], ['雷', 'Thunder'], ['鬼', 'Ghost'], ['福', 'Luck'], ['夜', 'Night'], ['電', 'Current']],
+  families: {
+    lighthouse: { stock: { none: 4, solid: 1 }, body: { shroud: 4, slab: 1 }, cell: { box: 4, vials: 1 }, barrel: { single: 2, finned: 2, twin: 1 },
+      emitter: { lens: 3, crown: 1 }, top: { handle: 2, sight: 2, holo: 1 }, bodyLen: [30, 36], barrelLen: [8, 14] },
+    torch: { stock: { solid: 2, none: 2 }, body: { slab: 3, ribbed: 2 }, cell: { canister: 3, pack: 2 }, barrel: { coil: 2, finned: 2, single: 1 },
+      emitter: { lens: 2, fork: 2 }, top: { fins: 3, none: 1 }, bodyLen: [26, 32], barrelLen: [8, 14] },
+    strobe: { stock: { none: 5 }, body: { slab: 4, shroud: 1 }, cell: { box: 2, vials: 2 }, barrel: { single: 3, twin: 1 },
+      emitter: { lens: 3, crown: 1 }, top: { fins: 2, sight: 1, none: 2 }, bodyLen: [28, 34], barrelLen: [6, 10] },
+    longline: { stock: { brace: 3, skeletal: 2 }, body: { slab: 2, ribbed: 2 }, cell: { canister: 2, box: 1, pack: 1 }, barrel: { finned: 3, single: 2, coil: 1 },
+      emitter: { lens: 2, crown: 2 }, top: { sight: 3, holo: 1 }, bodyLen: [24, 28], barrelLen: [18, 24] },
+    prism: { stock: { none: 2, skeletal: 2 }, body: { shroud: 2, spine: 1, slab: 1 }, cell: { vials: 3, canister: 1 }, barrel: { coil: 3, triple: 1 },
+      emitter: { crystal: 3, fork: 2 }, top: { holo: 3, none: 1 }, bodyLen: [26, 32], barrelLen: [10, 16] },
+    spine: { stock: { skeletal: 4, solid: 1 }, body: { spine: 5, ribbed: 1 }, cell: { canister: 4, vials: 1 }, barrel: { triple: 4, twin: 2 },
+      emitter: { crystal: 4, crown: 1 }, top: { handle: 3, holo: 1 }, bodyLen: [28, 34], barrelLen: [12, 18] },
   },
 };
 

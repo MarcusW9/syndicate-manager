@@ -23,7 +23,7 @@ import { seedRecord } from '../core/record.js';
 import { seedMilestones } from '../core/milestones.js';
 import { seedFame, fameOf } from '../core/fame.js';
 import { startDivisionFor } from '../core/pyramid.js';
-import { nameLook, refreshArmoury, stockShelf } from '../core/looks.js';
+import { nameLook, refreshArmoury, stockShelf, partsFor } from '../core/looks.js';
 import { PIECES } from '../data/hallBuild.js';
 import { money } from '../core/money.js';
 import { addOffer, templateById } from '../core/jobs.js';
@@ -1357,6 +1357,20 @@ function migrate(state) {
     // fight saved mid-round has no Liner on it: its runners' missing `liner`, `bankHit`, `overHit` and `vent` read as none.
     if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'liner')) (state.armoury.offers ??= []).push(...stockShelf(state, 'liner'));
     state.version = 113;
+  }
+  if (state.version === 113) {
+    // v114 (2026-12-10): a Liner is built from parts (core/looks.js linerParts; owner: "Build from parts, add the Spine, looks only").
+    // Every Liner already in the game (the stash, a runner's gear, the shelf, anywhere else an item sits) gets parts rolled from its
+    // frame and its own key, so it keeps its name, finish and beam. Looks only: nothing in a fight reads them.
+    const seen = new Set();
+    const walk = (v) => {
+      if (!v || typeof v !== 'object' || seen.has(v)) return;
+      seen.add(v);
+      if (v.type === 'liner' && v.look && !v.look.parts) v.look.parts = partsFor(state, v.uid ?? v.oid ?? v.name ?? 'liner', v.look);
+      for (const x of Array.isArray(v) ? v : Object.values(v)) walk(x);
+    };
+    walk(state);
+    state.version = 114;
   }
   repairCrewsOut(state);
   return state;

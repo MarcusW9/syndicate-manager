@@ -448,3 +448,26 @@ test('a v112 save: the armoury gains a shelf of Liners and keeps its guns', asyn
   for (const o of liners) assert.ok(o.name && o.look?.frame && o.look.glow);
   assert.deepEqual(loaded.armoury.offers.filter((o) => o.type !== 'liner'), guns);
 });
+
+// 2026-12-10: a Liner is built from parts (v114). Every Liner already in a save gets parts from its frame and key, and keeps the rest of its
+// look and its name; loading twice gives the same parts.
+test('a v113 save: every Liner gains its parts, the same each load, and keeps its look and name', async () => {
+  const { makeItem } = await import('../src/core/gear.js');
+  const s = createNewGame({ seed: 4 });
+  const owned = makeItem(s, 'liner', 'verified');
+  const stashed = makeItem(s, 'liner', 'standard');
+  for (const it of [owned, stashed, ...s.armoury.offers.filter((o) => o.type === 'liner')]) delete it.look.parts;
+  s.crew[0].gear.bag = [{ item: owned, x: 0, y: 0 }];
+  s.stash = [...(s.stash ?? []), stashed];
+  const before = { look: structuredClone(owned.look), name: owned.name };
+  s.version = 113;
+  const a = await S.importSave(asFile(s));
+  const b = await S.importSave(asFile(s));
+  assert.equal(a.version, SAVE_VERSION);
+  const all = (st) => [st.crew[0].gear.bag[0].item, st.stash.at(-1), ...st.armoury.offers.filter((o) => o.type === 'liner')];
+  for (const it of all(a)) assert.ok(it.look.parts?.body && it.look.parts.nums?.body > 0, 'parts rolled');
+  assert.deepEqual(all(a).map((i) => i.look.parts), all(b).map((i) => i.look.parts), 'the same every load');
+  const { parts, ...rest } = a.crew[0].gear.bag[0].item.look;
+  assert.deepEqual(rest, before.look, 'frame, finish, mod, charm and glow kept');
+  assert.equal(a.crew[0].gear.bag[0].item.name, before.name, 'its name kept');
+});

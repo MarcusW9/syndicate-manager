@@ -55,3 +55,7 @@ glowing veined canister under the grip): "something like this is also cool with 
    dress: a hanzi decal (光 線 龍 雷 鬼 福 夜 電), an LED readout, a neon cable, chevrons, a barcode; street ones wear tape.
 4. **Rolled by frame**: each frame is a family of odds over the parts, so a Torch still reads as a Torch.
 5. **Free rolls**, then how it would work (parts and a seed in the look, looks only to start, a save bump) and five calls for the owner.
+
+**Built (same day):** owner: "Build from parts, add the Spine, looks only". In the game as `LINER_PARTS` (`src/data/gearLooks.js`),
+`linerParts` (`src/core/looks.js`) and the parts drawer in `src/ui/linerart.js`, which replaced the five hand-drawn frames; the Spine on
+both shelves; all five dress pieces; save v114.

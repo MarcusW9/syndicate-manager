@@ -1,9 +1,11 @@
 // Capture (2026-12-10, the Liner): the screens a scripted run doesn't reach. The Shop's "This week's Liners" shelf, the stash's
 // Liners group with a Liner's sheet, a runner carrying one, and their skills list with Overcharge. Checks each at 360 and 390
-// wide for sideways overflow. The fight's beam: node scripts/preview-livebattle.mjs --effect beam.
+// wide for sideways overflow, and a gallery of 24 rolls built from parts (65). The fight's beam: node scripts/preview-livebattle.mjs --effect beam.
 // Run: node scripts/capture-liner.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { makeItem } from '../src/core/gear.js';
+import { rollLook } from '../src/core/looks.js';
+import { linerBuild } from '../src/ui/linerart.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -19,7 +21,7 @@ op.gear = { armour: makeItem(s, 'vest', 'standard'), implants: [], bag: [{ item:
 op.build = { move: 'overcharge' };
 op.track = { ...(op.track ?? {}), liner: 2 };
 Object.assign(op.stats, { marksmanship: 12, cool: 9, tech: 9 });
-s.stash = [makeItem(s, 'liner', 'standard'), makeItem(s, 'liner', 'verified'), makeItem(s, 'liner', 'standard'), makeItem(s, 'liner', 'verified'), makeItem(s, 'pistol', 'standard')];
+s.stash = [makeItem(s, 'liner', 'standard'), makeItem(s, 'liner', 'verified'), makeItem(s, 'liner', 'standard'), makeItem(s, 'liner', 'verified'), makeItem(s, 'liner', 'verified'), makeItem(s, 'liner', 'standard'), makeItem(s, 'pistol', 'standard')];
 
 const root = new URL('..', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5197', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
@@ -71,6 +73,12 @@ try {
     await audit(q, 'the skills list', w);
     await q.close();
   }
+  // 65: a gallery of 24 rolls (street and pro by turns), each Liner built from its own parts (2026-12-10).
+  const cells = Array.from({ length: 24 }, (_, i) => { const { look, name } = rollLook(s, `g${i}`, i % 2 ? 'verified' : 'standard', 'liner'); return `<div style="color:#ccc;font:12px sans-serif"><svg viewBox="0 0 96 32" width="300" style="background:#0d1016;border:1px solid #333">${linerBuild({ light: '#f2b544', neon: '#3de8d8', look })}</svg><br>${name} · ${look.frame}</div>`; });
+  const g = await b.newPage({ viewport: { width: 1250, height: 700 }, deviceScaleFactor: 2 });
+  await g.setContent(`<body style="background:#0a0c0f;display:grid;grid-template-columns:repeat(4,300px);gap:8px;margin:8px">${cells.join('')}</body>`);
+  await g.screenshot({ path: `${out}/65-liner-gallery.png`, fullPage: true });
+  await g.close();
   console.log(problems.length ? `PROBLEMS: ${problems.join('; ')}` : 'no overflow, no page errors');
 } finally {
   await b.close();
