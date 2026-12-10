@@ -5,13 +5,14 @@
 import { playWeeks } from '../tests/play.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
+import { putRoom } from '../src/core/hallrooms.js';
 const out = process.argv[2] ?? './';
 const weeks = Number(process.argv[3] ?? 20);
 const { state: g } = playWeeks(weeks, 1234, undefined, { startCrew: 'fresh', hireAbove: 3000, pyramid: true });
 for (const m of g.inbox ?? []) { m.read = true; m.blocking = false; }
 g.cash = Math.max(g.cash, 60000); // so the Deal panel can sign (a capture only)
 const home = g.halls.find((h) => h.district === 'oldTown') ?? g.halls[0];
-home.build = [...(home.build ?? []), { piece: 'clinic', x: 0, y: 0, rot: 0, id: 'cap-clinic' }];
+putRoom(home, 'clinic', 'room', 3, { day: 1 }); // rooms are slots since save v117
 const free = g.rivals.cards.filter((c) => !c.tongId).sort((a, b) => (a.home === home.district ? -1 : 0) - (b.home === home.district ? -1 : 0))[0];
 const root = new URL('../', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5213', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });

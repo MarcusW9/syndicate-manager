@@ -49,6 +49,20 @@ test('v113: a fight in progress loads with no Lone Wolf on its runners (lone nul
   assert.ok(playFight(loaded.activeMission.battle, makeRng(5)).end);
 });
 
+test('v117: a v116 save (from main) has its beds laid as dorms, the same beds as before', async () => {
+  const old = createNewGame({ seed: 1 });
+  const { bedsOf } = await import('../src/core/halls.js');
+  const beds = bedsOf(old.halls[0]);
+  for (const h of old.halls) { h.beds = beds; delete h.rooms; delete h.floors; }
+  old.version = 116;
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.ok(loaded.halls[0].rooms.some((r) => r.kind === 'dorm'), 'dorms');
+  assert.equal(loaded.halls[0].beds, undefined);
+  assert.ok(beds > 0);
+  assert.equal(bedsOf(loaded.halls[0]), beds);
+});
+
 test('the old single save moves into slot 1 untouched', () => {
   const old = createNewGame({ seed: 1 });
   store.set('syndicate-save-v1', JSON.stringify(old));

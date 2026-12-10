@@ -13,7 +13,9 @@
 //   syndicate-pref-<name>          a viewing preference ('1' or '0'): how the game looks, never part of a save
 
 import { syncHeat } from '../core/heat.js';
-import { homeHall, syncHalls } from '../core/halls.js';
+import { syncHalls } from '../core/halls.js';
+import { roomsFromFloor } from '../core/hallrooms.js';
+import { hallMap, partAt } from '../core/hallbuild.js';
 import { refreshSideBoard } from '../core/sidetasks.js';
 import { SAVE_VERSION } from '../core/state.js';
 import { NAMES } from '../config/names.js';
@@ -620,7 +622,8 @@ function migrate(state) {
   if (state.version === 37) {
     // v38: halls (core/halls.js). The safehouse becomes the Old Town hall with its beds, rent and
     // level; everyone lives there; the rank follows the halls (one hall: Back Room).
-    state.halls = [{ ...homeHall(state.rosterCap ?? STARTING_ROSTER_CAP, state.rent ?? 0), level: state.safehouseLevel ?? 1 }];
+    // The hall as v38 had it (its beds a count): v117 lays them as dorms on the level it had.
+    state.halls = [{ district: 'oldTown', beds: state.rosterCap ?? STARTING_ROSTER_CAP, rent: state.rent ?? 0, level: state.safehouseLevel ?? 1, opened: 1, build: [], owned: false }];
     delete state.safehouseLevel;
     state.hallOffers = state.hallOffers ?? [];
     for (const op of state.crew) if (!op.freelance) op.hall = op.hall ?? 'oldTown';
@@ -1387,6 +1390,21 @@ function migrate(state) {
     // frame's own, drawn as before), so nothing a player has changes under them. Looks only.
     for (const o of state.armoury?.offers ?? []) if ((o.type === 'rifle' || o.type === 'pistol') && o.look && !o.look.parts) o.look.parts = partsFor(state, o.oid ?? o.name ?? o.type, o.look, o.type);
     state.version = 116;
+  }
+  if (state.version === 116) {
+    // v117 (2026-12-09; v113 on its branch, renumbered as main took v113-v116 first): a hall's rooms are slots on its
+    // buildings' floors (core/hallrooms.js; docs/mockups/2026-12-09-hall-rooms/).
+    // `hall.beds` becomes dorms (each building's share of the beds, as the floor laid them: 8 = two dorms of 4, 2 = a dorm of 2);
+    // a bunk room becomes the extra bunks (`hall.extraBeds`, its two beds in a dorm); every other room placed on the floor's
+    // squares moves to a slot in the building it stood in, kept as built (a building short of slots gets a floor, free).
+    // Defences and posts stay where they are. The bed count, and so the roster limit, comes out the same.
+    for (const hall of state.halls ?? []) {
+      if (hall.rooms) continue;
+      const site = hallMap(hall.district);
+      roomsFromFloor(hall, (id) => id === 'bunks' || PIECES[id]?.kind === 'room', (b) => partAt(site, b.x, b.y)?.id ?? null);
+    }
+    syncHalls(state);
+    state.version = 117;
   }
   repairCrewsOut(state);
   return state;
