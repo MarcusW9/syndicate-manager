@@ -310,6 +310,8 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
   .opgrid__about { grid-area: about; }
   .opgrid__stats { grid-area: stats; }
   .opgrid__dev { grid-area: dev; }
+  .opgrid--lead { grid-template-areas: "about stats" "terms dev"; } /* a lead's page: Terms and Hire under the traits, last on a phone (2026-12-10) */
+  .opgrid__terms { grid-area: terms; }
   /* Desktop: use the width. Lists of cards run two or three across; paired sections sit side by side. */
   .list--cols { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; }
   .cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
