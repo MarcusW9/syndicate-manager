@@ -3211,6 +3211,13 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .skillpill--locked { background: var(--line); color: var(--muted); }
 .skillrow__more { padding: 0 10px 10px; font-size: 14px; }
 .skillrow__more p { margin: 4px 0 0; }
+/* A runner's (and a recruit's) page in the instrument palette (owner, 2026-12-10: "different from the others in terms of card
+   background"): the Roster and the other instrument pages (.jx) sit on warm near-blacks with warm hairlines, this page on the
+   old skin's blue-greys. Redefining the three tokens here carries every card on all four tabs over at once. */
+.oppage { --panel: #141317; --panel-2: #1a191e; --line: #34313a; background: linear-gradient(180deg, #1c1b20, #141317); border-color: #34313a; }
+.oppage .skillrow, .oppage .skillslot { background: #17161a; border-color: #2c2a30; }
+.oppage .skillrow__btn:hover { background: rgba(111, 184, 176, 0.06); }
+.oppage .skillrow.is-open { border-color: #6fb8b0; background: linear-gradient(180deg, rgba(111, 184, 176, 0.06), #17161a 60%); }
 /* Wider than a phone (owner, 2026-12-10: "does everything need to be on one row"): the slots go flat (badge beside its name, about
    half the height) and the skills fill a grid of cards, two or three across. */
 @media (min-width: 640px) {
