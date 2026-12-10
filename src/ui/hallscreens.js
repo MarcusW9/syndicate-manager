@@ -314,7 +314,10 @@ function tongSide(rank, place) {
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>Rankings</p>
           <span class="jx-ph__r">${esc(rank.name)} <button class="infobtn ${openInfo.has('tong') ? 'is-on' : ''}" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="What's a tong?">i</button></span></div>
         ${infoText('tong', TONG_EXPLAINER)}
-        <ol class="tx-ladder">${TONG_RANKS.map((r, i) => `<li class="${i === ri ? 'is-ours' : i < ri ? 'is-done' : ''}"><span aria-hidden="true">${i <= ri ? '■' : '□'}</span> ${esc(r.name)}${i === ri ? '<small>we are here</small>' : ''}</li>`).reverse().join('')}</ol>
+        <div class="tx-rungs" role="img" aria-label="${esc(rank.name)}, division ${ri + 1} of ${TONG_RANKS.length} from the bottom">
+          <div class="tx-rungs__g" aria-hidden="true">${TONG_RANKS.map((r, i) => `<i class="${i === ri ? 'is-ours' : i < ri ? 'on' : ''}"></i>`).join('')}</div>
+          <p class="tx-rungs__ends" aria-hidden="true"><span>${esc(TONG_RANKS[0].name)}</span><span>${esc(TONG_RANKS[TONG_RANKS.length - 1].name)}</span></p>
+        </div>
         <p class="tx-next">${place ? `<b>${ordinal(place.place)}</b> of ${place.of} in the ${esc(rank.name)}. ` : ''}${next ? `Finish high on the table to move up to the <b>${esc(next.name)}</b>.` : 'We are as high as a tong goes.'}</p>
         ${place ? '<button class="jx-link" data-action="our-table">See the full rankings ›</button>' : ''}
       </section>
