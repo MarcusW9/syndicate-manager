@@ -4252,7 +4252,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-pb > h2:first-child, .jx-pb > .h2row:first-child > h2, .jx-pb > .record > summary { display: none; }
 .jx-pb > .h2row:first-child { justify-content: flex-end; margin-bottom: 6px; }
 .jx-pb > .statshead { display: none; } /* its Glance / Detail button is in the panel head */
-.jx-ph .statshead__btn { min-height: 44px; margin-right: -8px; border: 0; }
+.jx-ph .statshead__btn { min-height: 44px; padding: 0 4px; border: 0; }
 .jx-pb > .record { margin: 0; border: 0; }
 .jx-pb > :last-child { margin-bottom: 0; }
 
@@ -4262,6 +4262,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .opx-head .opx-back { flex: none; width: auto; min-height: 48px; padding: 0 16px; border: 0; }
 .opx-head .subtabs { flex: 1; }
 .opx-id .ophead { display: flex; align-items: center; gap: 16px; }
+.opx-id .ophead p { margin: 4px 0 0; }
 .opx-id .jx-ph__r .chip, .opx-id .jx-ph__r > * { margin: 0; }
 .opx .optab { display: grid; gap: 14px; }
 .opx .jx-cols { gap: 14px; }
@@ -4272,7 +4273,14 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .opx .levelup { margin: 0 0 10px; }
 .opx .jx-ph__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a long head is cut, never wider than its column */
 .opx .jx-ph__r { flex: none; }
-.opx-cold { color: var(--dsp-amber); } /* a lead going cold today or tomorrow */
+/* Readout boxes (shared.js readouts, 2026-12-10): the Roster card's stat boxes, label over value, side by side. Values wrap,
+   never cut, so a long hall or status takes two lines. */
+.opx-reads { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; margin: 14px 0 0; }
+.opx-read { display: grid; align-content: start; gap: 4px; margin: 0; padding: 8px 10px; border: 1px solid var(--dsp-panel); background: #0f0e12; min-width: 0; }
+.opx-read__l { font: 600 0.62rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-faint); }
+.opx-read__v { margin: 0; font: 700 1rem var(--display, inherit); letter-spacing: 0.04em; color: var(--text); overflow-wrap: anywhere; }
+.opx-read__v .rx-st { font: inherit; }
+.opx-read.is-warn { border-color: var(--dsp-amber); } .opx-read.is-warn .opx-read__v { color: var(--dsp-amber); }
 @media (max-width: 899px) and (min-height: 521px), (max-width: 639px) { .opx-aside { order: -1; } } /* one column: who they are first */
 @media (max-width: 699px) { .opx-head { flex-wrap: wrap; } .opx-head .opx-back { min-height: 44px; } .opx-head .subtabs { flex-basis: 100%; } }
 

@@ -25,7 +25,7 @@ import { changesSince, primaryStat, progressShare, declineChance, ageRate, poten
 import { levelUpOpen } from '../core/levelup.js';
 import { leadNames, renderGoneElsewhere } from './tongs.js';
 import { renderSkills } from './skills.js';
-import { esc, statName, face, statusChip, daysLeft, subTabs, infoButton, infoText, cityName, gearUi, jxPanel } from './shared.js';
+import { esc, statName, face, daysLeft, subTabs, infoButton, infoText, cityName, gearUi, jxPanel, readouts } from './shared.js';
 import { state, backLabel, V } from './view.js';
 import { STAT_INFO, STAT_GROUPS, STAT_LINE, statShort, statSoftLabel, judgementWord } from '../data/stats.js';
 
@@ -374,6 +374,7 @@ function rosterSide(order, pick, cap, free) {
 
 // A recruit's page as the Roster's instrument panels too (owner, 2026-12-10, after the runner's page): the recruit's panel,
 // then Stats and the scout's read beside the Terms (Hire, Haggle, Pass), who they are and their traits; on a phone the Terms come first.
+// The wage, the fee and when the lead goes cold are readout boxes under the name, so the panel heads stay short (2026-12-10).
 export function renderRecruit() {
   const r = (state.recruits ?? []).find((x) => x.id === V.openRecruitId);
   if (!r) { V.openRecruitId = null; return renderCrew(); }
@@ -383,13 +384,16 @@ export function renderRecruit() {
     <div class="jx opx opx--recruit">
       <div class="jx-head opx-head"><button class="jx-link opx-back" data-action="back">‹ ${esc(backLabel())}</button></div>
       <section class="jx-panel opx-id" aria-label="${esc(r.handle)}">
-        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Recruit // </span>${esc(r.role)}</p><span class="jx-ph__r${cold <= 1 ? ' opx-cold' : ''}">${cold <= 0 ? 'cold today' : cold === 1 ? 'cold tomorrow' : `cold in ${cold} days`}</span></div>
-        <div class="jx-pb ophead">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Recruit // </span>${esc(r.quality)} ${esc(r.role)}</p></div>
+        <div class="jx-pb">
+        <div class="ophead">
         ${face(r, 'lg')}
         <div class="ophead__who">
           <h1>${esc(r.name)} <span class="muted">"${esc(r.handle)}"</span></h1>
-          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${money(r.wage)}/week</p>
+          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age}</p>
         </div>
+        </div>
+        ${readouts([['Wage', `${money(r.wage)}/wk`], ['To sign', money(signingFee(r))], ['Goes cold', cold <= 0 ? 'Today' : cold === 1 ? 'Tomorrow' : `${cold} days`, cold <= 1]])}
         </div>
       </section>
       <div class="jx-cols">
@@ -401,10 +405,7 @@ export function renderRecruit() {
         </div>`, { label: 'Scout\'s view' })}
       </div>
       <div class="jx-side opx-aside">
-        ${jxPanel('Terms', `${money(r.wage)} a week`, `<div class="riskcard">
-          <p>Wants <strong>${money(r.wage)}</strong> a week, plus a ${money(signingFee(r))} signing fee now.</p>
-          ${r.haggleResult ? `<p class="muted">${esc(r.haggleResult)}</p>` : ''}
-        </div>
+        ${jxPanel('Terms', r.haggled ? 'haggled' : 'hire or pass', `${r.haggleResult ? `<div class="riskcard"><p class="muted">${esc(r.haggleResult)}</p></div>` : ''}
         <div class="stack">
           <button class="btn btn--primary" data-action="hire" data-id="${esc(r.id)}" ${can.ok ? '' : 'disabled'}>Hire for ${money(signingFee(r))}</button>
           ${can.ok ? '' : `<p class="muted small">${esc(can.reason)}</p>`}
@@ -573,7 +574,7 @@ function renderOpTab(op, nameOf) {
       <div class="jx-side opx-aside">
         ${jxPanel('File', 'who they are', `<p class="body">${esc(op.bio)}</p><p class="body muted">${esc(op.origin)}</p>`, { label: 'Who they are' })}
         ${jxPanel('Traits', traits ? `${traits} ${traits === 1 ? 'trait' : 'traits'}` : 'none yet', `${traitBadges(op)}${synergies(op)}${skillsLine(op)}`, { label: 'What they\'ve become' })}
-        ${jxPanel('Condition', `fatigue ${c.fatigue} · morale ${c.morale}`, `${bar('Fatigue', c.fatigue)}${bar('Morale', c.morale)}${bar('Neural load', c.neuralLoad)}${bar('Burnout', c.burnout)}`, { label: 'Condition' })}
+        ${jxPanel('Condition', esc((rosterStatus(op)[2] ?? rosterStatus(op)[1]).toLowerCase()), `${bar('Fatigue', c.fatigue)}${bar('Morale', c.morale)}${bar('Neural load', c.neuralLoad)}${bar('Burnout', c.burnout)}`, { label: 'Condition' })}
         ${op.freelance ? '' : jxPanel('Home', esc(cityName(op.hall ?? HOME_HALL)), renderHome(op), { label: 'Home' })}
       </div>
       </div>`;
@@ -588,17 +589,20 @@ export function renderOperative() {
     <div class="jx opx">
       <div class="jx-head opx-head"><button class="jx-link opx-back" data-action="back">‹ ${esc(backLabel())}</button>${opTabs(op)}</div>
       <section class="jx-panel opx-id" aria-label="${esc(op.handle)}">
-        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Runner.${String(n).padStart(2, '0')} // </span>${esc(op.role)} // ${esc(op.freelance ? 'freelance' : cityName(op.hall ?? HOME_HALL))}</p><span class="jx-ph__r">${statusChip(availability(state, op))}</span></div>
-        <div class="jx-pb ophead">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Runner.${String(n).padStart(2, '0')} // </span>${esc(op.role)}</p></div>
+        <div class="jx-pb">
+        <div class="ophead">
         ${face(op, 'lg')}
         <div class="ophead__who">
           <h1>${esc(op.name)} <span class="muted">"${esc(op.handle)}"</span></h1>
-          <p class="muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age} · ${money(op.wage)}/week</p>
+          <p class="muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age}</p>
           ${fameBadge(op) ? `<div class="ophead__line">${fameBadge(op)}</div>` : ''}
           ${isSworn(op) ? '<p class="muted small"><strong>Sworn</strong> since day ' + op.sworn + '. A lasting place in the tong.</p>' : oathRead(state, op).ok ? `<button class="btn btn--primary ophead__oath" data-action="swear-in" data-id="${esc(op.id)}">Swear in · ${money(oathRead(state, op).cost)}</button><p class="muted small">Sworn in, they are part of the tong for good, and other tongs rarely try to lure them away.</p>` : oathEligible(op) ? `<p class="muted small">${esc(op.handle)} could be sworn into the tong. ${esc(oathRead(state, op).reason)}</p>` : ''}
           ${op.record?.highlights?.[0] ? `<p class="muted small ophead__hl">${esc(op.record.highlights[0].text)}</p>` : ''}
           ${marksText(op) ? `<p class="muted small">Marked: ${esc(marksText(op))}</p>` : ''}
         </div>
+        </div>
+        ${readouts([['Status', rxLight(rosterStatus(op))], ['Hall', esc(op.freelance ? 'Freelance' : cityName(op.hall ?? HOME_HALL))], ['Wage', `${money(op.wage)}/wk`]])}
         </div>
       </section>
       ${renderOpTab(op, nameOf)}

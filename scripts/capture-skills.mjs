@@ -1,6 +1,6 @@
 // Capture (2026-12-10, the Skills tab's layout; Gear, Career and a recruit's page since the panels the same day): a runner's Skills tab with a level-up waiting (slots, filter, the list) at a 360 and a 390 phone,
 // a phone on its side and a desktop, plus the Overview tab and the Roster at the desktop width to compare the page's outer gap.
-// Checks each for sideways overflow. Run: node scripts/capture-skills.mjs <out dir>
+// Checks each for sideways overflow and for a panel head or readout cut off. Run: node scripts/capture-skills.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { generateRecruit } from '../src/core/recruits.js';
 import { chromium } from 'playwright';
@@ -16,7 +16,9 @@ const op = s.crew[0];
 Object.assign(op.stats, { marksmanship: 11, cool: 10, tech: 9, nerve: 10 });
 op.build = { move: null, payload: null };
 op.levelUp = { day: s.day };
-const rec = generateRecruit(s); rec.scoutReport = rec.scoutReport ?? 'Spectre reckons they will grow into the hard jobs.'; s.recruits = [rec];
+// The longest words a head can carry: a veteran infiltrator living in Glass Heights.
+Object.assign(op, { role: 'infiltrator', tier: 'veteran', hall: 'heights' });
+const rec = generateRecruit(s, { role: 'infiltrator', quality: 'veteran' }); rec.scoutReport = rec.scoutReport ?? 'Spectre reckons they will grow into the hard jobs.'; s.recruits = [rec];
 
 const root = new URL('..', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5197', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
@@ -28,6 +30,10 @@ const problems = [];
 const audit = async (p, label) => {
   const scroll = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (scroll > 0) problems.push(`${label}: overflow ${scroll}px`);
+  // A panel head or readout cut off (2026-12-10): the "…" is a last resort, so any head that needs it fails the capture.
+  const cut = await p.evaluate(() => [...document.querySelectorAll('.jx-ph__t, .jx-ph__r, .opx-read__v')]
+    .filter((el) => el.offsetParent && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.trim().replace(/\s+/g, ' ')));
+  for (const t of cut) problems.push(`${label}: cut off "${t}"`);
 };
 try {
   for (const [w, h, name] of [[360, 740, 'narrow'], [390, 844, 'phone'], [844, 390, 'side'], [1280, 900, 'wide'], [1680, 1000, 'xwide']]) {
@@ -42,7 +48,8 @@ try {
     if (!(await p.locator('.ophead').count())) await tap(p, `[data-action="open-op"][data-id="${op.id}"]`);
     await p.waitForTimeout(400);
     await tap(p, '[data-action="op-tab"][data-id="overview"]'); await p.waitForTimeout(300);
-    if (name === 'wide' || name === 'xwide') await p.screenshot({ path: `${out}/71-overview-${name}.png` });
+    await audit(p, `${name} overview`);
+    await p.screenshot({ path: `${out}/71-overview-${name}.png`, fullPage: true });
     await tap(p, '[data-action="op-tab"][data-id="skills"]'); await p.waitForTimeout(400);
     await p.screenshot({ path: `${out}/72-skills-${name}.png`, fullPage: true });
     await audit(p, `${name} skills`);
