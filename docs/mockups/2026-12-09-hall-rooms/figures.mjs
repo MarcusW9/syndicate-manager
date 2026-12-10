@@ -5,7 +5,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { readdirSync, rmSync, mkdirSync } from 'node:fs';
-import { sectionLife } from './roomhifi.mjs';
+import { sectionLife, STAIR_TREADS } from './roomhifi.mjs';
 import { LIFE_CSS, compoundScript } from './life.mjs';
 import { SIDE_CSS } from './side.mjs';
 import { figure, PF_CSS, PF_RIG, buildGeo } from './figure.mjs';
@@ -23,7 +23,7 @@ const CARD_CSS = `
 .pf.is-picked .pf-ring { display: block; }
 `;
 
-export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build = 'real', baseOnly = false, style = 'cute' }) {
+export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build = 'real', baseOnly = false, style = 'cute', stairsCam = false }) {
   // file names: F for the build as first made; G-…-<build> for the other body shapes (2026-12-10)
   const N = build === 'real' ? { home: 'F-home', phone: 'F-home-phone', clip: 'F-clip' } : { home: `G-home-${build}`, phone: `G-home-${build}-phone`, clip: `G-clip-${build}` };
   const FT = buildGeo(build).top;
@@ -81,18 +81,39 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
   const WAKE = `(() => { document.querySelectorAll('.pf').forEach((el, k) => { const svg = el.querySelector('svg'); window.PF.mount(svg, k * 1.7); const s = window.PF.figs.get(svg); s.seat = +el.dataset.seat || 48; window.PF.set(svg, el.dataset.pose); }); })();`;
   // The choreography, as S's: routes are lists of spots; speed in picture units a second; a walk's cycle matches its speed.
   const PAGE = `(() => {
-    const SP = ${JSON.stringify(SP)}, SEAT = ${JSON.stringify(SEAT)}, W = ${art.w}, H = ${art.h};
+    const SP = ${JSON.stringify(SP)}, SEAT = ${JSON.stringify(SEAT)}, W = ${art.w}, H = ${art.h}, TREADS = ${STAIR_TREADS};
     const el = (i) => document.querySelector('.pf[data-i="' + i + '"]');
     const svg = (i) => el(i).querySelector('svg');
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const pose = (i, p, o = {}) => { const s = window.PF.figs.get(svg(i)); if (o.seat) s.seat = o.seat; window.PF.set(svg(i), p, o); el(i).classList.toggle('is-shut', p === 'lie' && !el(i).classList.contains('is-alarm')); };
     const place = (i, at, s) => { const f = el(i); f.style.setProperty('--d', s + 's'); f.style.left = (SP[at][0] / W * 100) + '%'; f.style.top = (SP[at][1] / H * 100) + '%'; };
+    // a flight of the fire escape: between a half landing and a landing (not along a landing)
+    const flight = (a, b) => (/^half\d/.test(a) && /^land\d/.test(b)) || (/^land\d/.test(a) && /^half\d/.test(b));
+    const pos = (x, y) => ({ left: (x / W * 100) + '%', top: (y / H * 100) + '%' });
     const walk = async (i, route, speed = 260, end = 'stand') => {
       const f = el(i), run = speed >= 400;
       pose(i, run ? 'run' : 'walk', { speed });
       for (let k = 1; k < route.length; k++) {
         const a = SP[route[k - 1]], b = SP[route[k]];
         if (Math.abs(b[0] - a[0]) > 2) f.classList.toggle('is-left', b[0] < a[0]);
+        if (flight(route[k - 1], route[k])) {
+          // (2026-12-10; owner: "it clearly looks like theyre sort of gliding up") the stairs a tread a footstep: the body moves
+          // tread to tread with an ease (the push, then the weight settling), the legs stepping in time, never a straight slide
+          const up = b[1] < a[1], step = (up ? 0.38 : 0.3) * (run ? 0.6 : 1);
+          window.PF.set(svg(i), 'climb', { up, runStairs: run, rate: 1 / (2 * step), phase: 0 });
+          f.style.transitionTimingFunction = up ? 'cubic-bezier(.5,0,.25,1), cubic-bezier(.55,0,.2,1), ease' : 'cubic-bezier(.4,0,.4,1), cubic-bezier(.6,0,.75,.55), ease';
+          f.style.setProperty('--d', step + 's');
+          for (let j = 1; j <= TREADS; j++) {
+            window.PF.figs.get(svg(i)).phase = (j - 1) * Math.PI;
+            const p = pos(a[0] + (b[0] - a[0]) * j / TREADS, a[1] + (b[1] - a[1]) * j / TREADS); f.style.left = p.left; f.style.top = p.top;
+            await sleep(step * 1000);
+          }
+          f.style.transitionTimingFunction = '';
+          const next = route[k + 1];
+          if (!(next && flight(route[k], next))) pose(i, run ? 'run' : 'walk', { speed });
+          continue;
+        }
+        if (k > 1 && flight(route[k - 2], route[k - 1])) pose(i, run ? 'run' : 'walk', { speed });
         const s = Math.max(.25, Math.hypot(b[0] - a[0], b[1] - a[1]) / speed);
         place(i, route[k], s); await sleep(s * 1000);
       }
@@ -150,7 +171,10 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
   // filling the frame so the people are about 150px tall, the same moves as the clip, held at the start to show them at rest.
   // G-base-<build>.mp4. ONLY=base runs just these, for all three builds.
   if (baseOnly) {
-    const W = 1280, H = Math.round(W / (art.w / art.h) / 2) * 2;
+    // stairsCam (2026-12-10; owner: "can the stairs animation be slightly more careful"): the fire escape up close, the camera
+    // following whoever is on it (Brass down, then Gale up when the alarm goes). H-stairs-<build>.mp4
+    const SW = stairsCam ? 3400 : 1280;
+    const W = stairsCam ? 720 : 1280, H = stairsCam ? 1000 : Math.round(W / (art.w / art.h) / 2) * 2;
     const bdir = `${out}.video-base/`; rmSync(bdir, { recursive: true, force: true }); mkdirSync(bdir, { recursive: true });
     const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: bdir, size: { width: W, height: H } } });
     const t0 = Date.now();
@@ -168,19 +192,33 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
     await p.evaluate(() => document.body.appendChild(document.querySelector('.sv-scene')));
     await p.addStyleTag({ content: `body { margin: 0; overflow: hidden; background: #07090d; }
       body > :not(.sv-scene):not(.lf-banner) { display: none !important; }
-      body > .sv-scene { display: block; position: absolute; left: 0; top: 0; width: ${W}px !important; max-width: none !important; margin: 0 !important; }` });
+      body > .sv-scene { display: block; position: absolute; left: 0; top: 0; width: ${SW}px !important; max-width: none !important; margin: 0 !important; }` });
+    if (stairsCam) await p.evaluate(({ SW, W, H, aw, ah, fx, ys }) => {
+      const sc = document.querySelector('.sv-scene'), k = SW / aw;
+      let cx = -(fx * k - W / 2), cy = -(ys * k - H * 0.62);
+      window.__cam = null;
+      const f = () => {
+        const el = window.__cam != null && document.querySelector('.pf[data-i="' + window.__cam + '"]');
+        if (el) { const y = el.offsetTop; cy += (Math.max(H - sc.offsetHeight, Math.min(0, -(y - H * 0.55))) - cy) * 0.2; }
+        sc.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)'; requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    }, { SW, W, H, aw: art.w, ah: art.h, fx: (SP.land1[0] + SP.half1[0]) / 2, ys: SP.f2Door[1] });
     await p.waitForTimeout(500);
     const start = (Date.now() - t0) / 1000;
-    const BN = style === 'cool' ? `H-base-${build}` : `G-base-${build}`;
+    const BN = stairsCam ? `H-stairs-${build}` : style === 'cool' ? `H-base-${build}` : `G-base-${build}`;
     await p.waitForTimeout(1200);
-    if (style === 'cool') await p.screenshot({ path: `${out}${BN}.png` });
+    if (style === 'cool' && !stairsCam) await p.screenshot({ path: `${out}${BN}.png` });
+    if (stairsCam) await p.evaluate(() => { window.__cam = 5; });
     await p.waitForTimeout(1300);
     await p.evaluate(() => window.__side.idle());
+    if (stairsCam) await p.evaluate(() => { window.__cam = 4; });
     await p.evaluate(() => window.__side.alarm());
     await p.waitForTimeout(1500);
     await ctx.close();
     const webm = readdirSync(bdir).find((f) => f.endsWith('.webm'));
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start.toFixed(2)), '-i', `${bdir}${webm}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', `${out}${BN}.mp4`]);
+    // the stairs close up starts when Brass reaches the fire escape
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String((start + (stairsCam ? 9 : 0)).toFixed(2)), '-i', `${bdir}${webm}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', `${out}${BN}.mp4`]);
     rmSync(bdir, { recursive: true, force: true });
     return;
   }

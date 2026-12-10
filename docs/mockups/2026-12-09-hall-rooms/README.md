@@ -254,4 +254,21 @@ smaller (1.8 against 2.1), the legs longer, the eyes a little smaller, so it rea
 | `H-base-chibi.mp4`, `H-base-sd.mp4` | The base close up animated (as `G-base`): at rest, moving between rooms, the raid called and everyone out |
 | `H-moves-sd.mp4` (and `.gif`) | The owner's pick so far ("cool taller looks good") up close: seven of them side by side through every move the base uses (at rest, walking and running on a floor that moves at their pace, sitting, at a terminal, eating, talking, the alarm, asleep); `node …/hmoves.mjs` |
 
-Regenerate: `node …/hsheet.mjs` (the lineup and sheets) and `ONLY=cool node …/capture.mjs` (the base stills and clips).
+**Motion, second pass** (owner: "make the animation smoother with more bounce can the stairs animation be slightly more
+careful ... right now it clearly looks like theyre sort of gliding up"). In the rig (`figure.mjs PF_RIG`): springs instead of plain
+easing (stiff and nearly critical while moving; softer with a little overshoot between poses, so sitting, standing and stopping
+settle), stepped implicitly so a slow frame can't throw them; a walk and a run with weight (the body drops onto each footfall and
+springs up as the legs pass, a little squash on contact, the head and elbows a beat behind, the shoulders rolling); breathing,
+a sway and a weight shift at rest. The stairs: each flight of the fire escape is now ten treads with a sawtooth stringer and a
+handrail (`roomhifi.mjs`, `STAIR_TREADS`), and a figure climbs them a tread a footstep (`figures.mjs walk`): the body moves tread
+to tread with an ease (the push, then the weight settling) while the legs step in time, a high knee and a lean in on the way up,
+a reaching leg and a bending knee on the way down, eyes on the steps. Earlier clips (F, G) keep the first motion; that's the
+history.
+
+| Shot | What |
+| --- | --- |
+| `H-stairs-sd.mp4` | The fire escape up close, the camera following: Brass down two floors, then Gale up to the roof when the alarm goes |
+| `H-moves-sd.mp4`, `H-base-sd.mp4`, `H-base-chibi.mp4` | Re-recorded with the new motion |
+
+Regenerate: `node …/hsheet.mjs` (the lineup and sheets), `ONLY=cool node …/capture.mjs` (the base stills and clips and the stairs
+close up; `ONLY=stairs` for that alone) and `node …/hmoves.mjs`.
