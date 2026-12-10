@@ -306,13 +306,13 @@ function tongSide(rank, place) {
     ...halls.filter((h) => freeBeds(state, h.district) > 0).map((h) => [hallMark(h.district), `A bed free in ${cityName(h.district)}`, `${residents(state, h.district).length} of ${bedsOf(h)} filled`, 'hall-page', h.district, 'Hall', '']),
   ].filter(Boolean);
   return `<aside class="jx-side tx-side">
-      <section class="jx-panel" aria-label="The tong's rank">
-        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>${esc(tongNameOf(state))}</p>
+      <section class="jx-panel" aria-label="Rankings">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>Rankings</p>
           <span class="jx-ph__r">${esc(rank.name)} <button class="infobtn ${openInfo.has('tong') ? 'is-on' : ''}" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="What's a tong?">i</button></span></div>
         ${infoText('tong', TONG_EXPLAINER)}
         <ol class="tx-ladder">${TONG_RANKS.map((r, i) => `<li class="${i === ri ? 'is-ours' : i < ri ? 'is-done' : ''}"><span aria-hidden="true">${i <= ri ? '■' : '□'}</span> ${esc(r.name)}${i === ri ? '<small>we are here</small>' : ''}</li>`).reverse().join('')}</ol>
         <p class="tx-next">${place ? `<b>${ordinal(place.place)}</b> of ${place.of} in the ${esc(rank.name)}. ` : ''}${next ? `Finish high on the table to move up to the <b>${esc(next.name)}</b>.` : 'We are as high as a tong goes.'}</p>
-        ${place ? '<button class="jx-link" data-action="our-table">See the table ›</button>' : ''}
+        ${place ? '<button class="jx-link" data-action="our-table">See the full rankings ›</button>' : ''}
       </section>
       <section class="jx-panel" aria-label="What the tong costs a week">
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Week // </span>what the tong costs</p></div>
