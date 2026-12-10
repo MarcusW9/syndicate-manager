@@ -78,6 +78,7 @@
 
   Kit.ability({
     id: 'chill', name: 'Cryo: chilled and frozen',
+    decided: 'Frost on the body for chilled, then Second chill: frozen, then shattered (owner, 2026-12-10). Not built: chilled and frozen are not in the engine yet (drafts/PROPOSAL-elements.md 4.4); the look is built with them, in ui/fightstage.js.',
     rules: "Proposal (drafts/PROPOSAL-elements.md 4.4): a chilled enemy's shown threat resolves after the crew's attacks instead of before, so the crew can drop it before it fires. A second chill freezes it: it loses its action and is brittle (the next heavy hit is doubled and shatters). Bosses chill but never freeze.",
     variants: [
       { id: 'now', tag: 'Now', name: 'Not drawn yet (a plain status ring)', note: 'Nothing like it is built. This is what a new status would get from the generic status looks: a cold ring and a CHILLED tag. Cheap, but it says nothing about the one thing chill does, which is change when C shoots: the player sees C die and its threat vanish, but not why it never fired.',

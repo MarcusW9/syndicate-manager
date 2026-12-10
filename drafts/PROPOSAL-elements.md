@@ -304,7 +304,7 @@ The Stasis Medic fits the death rule exactly. It gives the player one more way t
 
 **Moves:** *Shatter* (any heavy weapon: a hit on a `brittle` body is doubled; a kill throws shrapnel into the next) · *Deep freeze* (`onKill` of a frozen enemy → `apply chilled` to its group: the cold spreads as it breaks) · *Coolant* (thermal crossover: an order to cool an ally's weapon, so it vents a round sooner).
 
-**Look:** white mist; a frost rim on the body; the frozen one grey and still with a crack line; shattering into glittering pieces.
+**Look:** white mist; a frost rim on the body; the frozen one grey and still with a crack line; shattering into glittering pieces. **Picked (owner, 2026-12-10, Ability Lab `chill.js`):** *Frost on the body* for `chilled` (frost crystals on the token, its aim line pale and still, ACTS LAST under it; when it falls first, the line shatters and NEVER FIRED shows) and *Second chill: frozen, then shattered* for `frozen` (an ice block, the aim line snaps, BRITTLE, a heavy hit ×2 bursts it and shards carry into the next body). No round-order strip.
 
 ### 4.5 Hacking
 
