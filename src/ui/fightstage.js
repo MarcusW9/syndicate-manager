@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600 };
+const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -190,6 +190,18 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // resting look is the status itself (STATUS_LOOK pinned and shorted), put on here and kept by the next snapshot.
       push({ do: 'pin', to: enemyId(l.guard), short: l.payload === 'surgeArrow', dur: ms(MS.pin) });
       adv(MS.pin);
+    } else if (rule === 'overwatch' && (l.key === 'sniperMoves' || l.key === 'sniperRelocates')) {
+      // The sniper slips off a threatened perch (2026-12-09, FIGHT.sniper; the Ability Lab's scope card): dust, a short slide along the ledge, MOVING.
+      push({ do: 'camera', focus: ['perch', ...(l.guard != null ? [enemyId(l.guard)] : [])] });
+      push({ do: 'perchMove', dur: ms(MS.perchMove) });
+      adv(MS.perchMove + MS.gap);
+      push({ do: 'camera', focus: null });
+    } else if (rule === 'shot' && l.guard != null && /^perch(Miss|Hit|Down)$/.test(l.key ?? '')) {
+      // A guard's shot at the perch: a red tracer up to it, then a spark (a miss), a hit, or the sniper knocked off.
+      push({ do: 'camera', focus: ['perch', enemyId(l.guard)] });
+      push({ do: 'perchShot', from: enemyId(l.guard), hit: l.key !== 'perchMiss', down: l.key === 'perchDown', amount: l.hpDamage ?? 0, dur: ms(MS.perchShot) });
+      adv(MS.perchShot + MS.gap);
+      push({ do: 'camera', focus: null });
     } else if (rule === 'overwatch' && l.guard != null && l.kit === 'deck') {
       // The cyberdeck in the chair (slice 3): no shot, the jam's broken signal from the perch to the enemy it works on (jam, blind, a drone).
       const to = enemyId(l.guard);
@@ -198,7 +210,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     } else if (rule === 'overwatch' && l.guard != null) {
       // Overwatch (owner, 2026-11-20): the rifle's glint, laser and crack, or the drone's strafe; the pips at the perch are the uses left. The hit lands at `hitAt`.
       const drone = l.kit === 'drone'; const owMs = drone ? MS.droneOw : MS.rifleOw;
-      push({ do: 'fire', from: 'perch', to: enemyId(l.guard), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, kit: l.kit ?? null, uses: l.owLeft ?? null, of: l.owUses ?? null, hitAt: ms(owMs * (drone ? 0.62 : 0.96)), dur: ms(owMs) });
+      push({ do: 'fire', from: 'perch', to: enemyId(l.guard), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, kit: l.kit ?? null, sniper: !!l.sniper, uses: l.owLeft ?? null, of: l.owUses ?? null, hitAt: ms(owMs * (drone ? 0.62 : 0.96)), dur: ms(owMs) });
       adv(owMs + MS.gap);
     } else if (rule === 'shot' && l.key === 'flanked') {
       push({ do: 'flank', id: l.targetId, by: enemyId(l.guard), dur: ms(MS.flank) });
@@ -223,6 +235,18 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       }
       // The way-out stabilise gets a tag with the roll's result (owner, 2026-11-21).
       if (l.key === 'stabiliseWayOut' || l.key === 'stabiliseFail') push({ do: 'tag', to: l.targetId, big: word(l.key === 'stabiliseWayOut' ? 'stage.stabilised' : 'stage.stabFailed'), small: null, tone: l.key === 'stabiliseWayOut' ? 'good' : 'bad', dur: 0 });
+    } else if (rule === 'suppress' && l.actor) {
+      // Suppress, "Rake the line" (2026-12-10, the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/suppress.js):
+      // the runner steps out (a dashed ring, In the open, for the round), one burst sweeps along the group in the order the line names
+      // them, short tracers chewing the cover beside each shooter, and each ducks as the sweep reaches them (low for the round). Then
+      // PINNED DOWN / shots at half over the first of them. A miss: the sweep runs high and wide, nobody ducks, MISSED over the runner.
+      const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
+      const each = MS.rake * Math.min(1, 3 / Math.max(1, at.length)); // a long group sweeps faster: the whole burst stays about a second
+      push({ do: 'rake', from: l.actor, targets: at, landed: !!l.success, each: ms(each), dur: ms(MS.lean + each * at.length) });
+      adv(MS.lean + each * at.length + MS.gap);
+      if (l.success && at.length) push({ do: 'tag', to: at[0], big: word('stage.pinnedDown'), small: word('stage.halfAim'), tone: 'good', dur: 0 });
+      else push({ do: 'tag', to: l.actor, big: word('stage.missed'), small: null, tone: 'bad', dur: 0 });
+      adv(MS.gap);
     } else if (rule === 'jam' && l.actor) {
       const ok = l.key === 'jamOk';
       const callers = (l.callers ?? []).map(enemyId).filter((c) => units[c]);
@@ -403,7 +427,10 @@ export function forceEffect(cue, kind) {
     // Overwatch (2026-11-20): one shot from the perch, the rifle's or the drone's.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3);
     if (g) { g.max = max; g.hp = max - 1; }
-    c.lines = [L({ kind: 'overwatch', rule: 'overwatch', key: 'overwatchHit', actor: crew[0], guard: a, success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, kit: kind === 'drone' ? 'drone' : 'rifle', owLeft: kind === 'drone' ? 2 : 1, owUses: kind === 'drone' ? 3 : 2 })];
+    c.lines = [L({ kind: 'overwatch', rule: 'overwatch', key: 'overwatchHit', actor: crew[0], guard: a, success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, kit: kind === 'drone' ? 'drone' : 'rifle', ...(kind === 'drone' ? { owLeft: 2, owUses: 3 } : { sniper: true, strong: true }) })]; // the rifle as the sniper (2026-12-09): the scope and a headshot
+  } else if (kind === 'perch') {
+    // The perch under fire (2026-12-09): a guard's shot hits the sniper, then next the sniper slips away (two lines, one round, for the picture).
+    c.lines = [L({ kind: 'shot', rule: 'shot', key: 'perchHit', guard: a, targetId: 'perch', success: true, damage: 2, hpDamage: 15 }), L({ kind: 'overwatch', rule: 'overwatch', key: 'sniperMoves', actor: crew[0], guard: a, kit: 'rifle', sniper: true })];
   } else if (kind === 'shield') {
     units[crew[1]].act = { kind: 'shield', target: crew[0] };
     c.lines = [L({ kind: 'guard', rule: 'shot', key: 'shotMiss', guard: a, targetId: crew[1], damage: 0, shieldedBy: crew[1] })];
@@ -969,6 +996,34 @@ export function createStage(svg, deps) {
     setTimeout(() => float(p, word(short ? 'stage.shorted' : 'stage.pinned'), 'is-pinned'), Math.min(260, dur * 0.35));
   }
 
+  // Suppress, "Rake the line" (2026-12-10; docs/mockups/ability-lab/abilities/suppress.js). The runner steps a little toward the group
+  // and back, and wears a dashed ring until the round's end (in the open); the burst sweeps the shooters in turn: four short tracers to the
+  // cover beside each (dust where they land), then the shooter ducks (.is-ducked, low until the round's end). A miss sweeps high and wide.
+  function rake(s) {
+    const a = pos(s.from), me = host(s.from);
+    const targets = s.targets.filter((id) => pos(id));
+    if (!a) return;
+    if (me && !me.querySelector(':scope > .fs-openring')) me.append(node('circle', { class: 'fs-openring', r: 9.5 }));
+    const duck = (id) => { if (s.landed) host(id)?.classList.add('is-ducked'); };
+    if (deps.reduced() || s.dur <= 0) { float(a, word('stage.inOpen'), 'is-open'); targets.forEach(duck); return; }
+    const mid = targets.length ? targets.map(pos).reduce((m, p) => [m[0] + p[0] / targets.length, m[1] + p[1] / targets.length], [0, 0]) : a;
+    lean(me, a, mid, s.dur);
+    float(a, word('stage.inOpen'), 'is-open');
+    targets.forEach((id, k) => setTimeout(() => {
+      const b = pos(id), from = pos(s.from) ?? a; if (!b) return;
+      for (let i = 0; i < 4; i++) setTimeout(() => {
+        const side = [b[0] - (b[0] - from[0]) * 0.12, b[1] - (b[1] - from[1]) * 0.12]; // short of the body: the cover in front of it
+        const end = s.landed ? [side[0] + (hash01(b[0], i, k) - 0.5) * 10, side[1] + (hash01(b[1], i, k) - 0.5) * 14] : [b[0] + (hash01(b[0], i) - 0.3) * 16, b[1] - 16 - hash01(i, b[1]) * 10];
+        const l = node('line', { class: 'fs-tracer fs-tracer--rake', x1: from[0], y1: from[1], x2: end[0], y2: end[1] }); fx.append(l); setTimeout(() => l.remove(), 150);
+        if (i === 0) flash(from, 'fs-muzzle');
+        if (s.landed) setTimeout(() => gone(node('circle', { class: 'fs-dust', cx: end[0], cy: end[1], r: 1.6 }), 500), 90);
+      }, (s.each / 4) * i);
+      setTimeout(() => duck(id), s.each * 0.8);
+    }, MS.lean * 0.6 + s.each * k));
+  }
+  function lean(g, a, b, dur) { if (!g) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(6, d / 3); put(g, [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k], MS.lean * 0.6); setTimeout(() => put(g, a, 260), Math.max(400, dur)); }
+  function unrake(id, g) { if (!g) return; g.classList.remove('is-ducked'); g.querySelector(':scope > .fs-openring')?.remove(); }
+
   // A pin spent ("Straining at the line", 2026-12-07): the tether breaks in two at its middle and the arrow falls to lint.
   function pinSpent(id) {
     const p = pos(id);
@@ -1020,7 +1075,7 @@ export function createStage(svg, deps) {
   // dotted pilot link, hovers over the target, chatters three ticks of fire and flies home. The perch shows pips for the uses left. All of it runs inside the step's `dur`.
   function overwatch(a, b, s) {
     const end = landing(b, s); const k = s.dur / (s.kit === 'drone' ? MS.droneOw : MS.rifleOw) || 1; const T = (x) => x * k; // k: this pace's share of the Watch length
-    const total = s.of ?? 2; const left = s.uses ?? 0;
+    const total = s.sniper ? 0 : s.of ?? 2; const left = s.uses ?? 0; // a sniper fires every round: no pips
     const mark = gone(node('g', { class: 'fs-perch', transform: `translate(${a[0]} ${a[1]})` }), s.dur + 600);
     mark.append(node('path', { d: 'M-7 5 L0 -5 L7 5Z', class: 'fs-perch__tower' }));
     const pips = Array.from({ length: total }, (_, i) => node('circle', { class: `fs-perch__pip${i < left + 1 ? ' is-on' : ''}`, cx: (i - (total - 1) / 2) * 7, cy: 11, r: 2.2 }));
@@ -1036,10 +1091,48 @@ export function createStage(svg, deps) {
       for (let i = 0; i < 3; i++) setTimeout(() => { gone(node('line', { class: 'fs-bolt', x1: hover[0], y1: hover[1], x2: end[0] + (i - 1) * 3, y2: end[1] }), 180); flash(end, 'fs-spark'); }, s.dur * (0.3 + i * 0.1));
       return;
     }
+    if (s.sniper) { sniperShot(a, end, s, T); return; }
     const glint = gone(node('g', { transform: `translate(${a[0]} ${a[1]})` }), T(560) + 100); glint.append(node('path', { class: 'fs-glint', d: 'M0 -7V7M-7 0H7' }));
     glint.firstChild.style.animationDuration = `${T(560)}ms`;
     setTimeout(() => { const l = gone(node('line', { class: 'fs-laser', x1: a[0], y1: a[1], x2: end[0], y2: end[1], pathLength: 100 }), T(1000)); l.style.animationDuration = `${T(420)}ms`; }, T(560));
     setTimeout(() => { gone(node('line', { class: 'fs-tracer is-burst', x1: a[0], y1: a[1], x2: end[0], y2: end[1] }), 220); gone(node('circle', { class: 'fs-crack', cx: end[0], cy: end[1], r: 4 }), 700); }, s.hitAt - 40);
+  }
+  // The sniper (owner's pick, 2026-12-09: the Ability Lab's "Scope marks the next target; headshot gets a beat", docs/mockups/ability-lab/abilities/
+  // sniper.js): the scope settles on the target, holds, then one quick tracer and the crack. A strong hit is the headshot: the letterbox bars for the
+  // shot and HEADSHOT over the target. No laser and no pips: the sniper fires every round.
+  function sniperShot(a, end, s, T) {
+    const sc = gone(node('g', { class: 'fs-scope', transform: `translate(${end[0]} ${end[1]})` }), s.hitAt + 260);
+    const ring = node('circle', { class: 'fs-scope__ring', r: 14 }); const ticks = node('path', { class: 'fs-scope__ticks', d: 'M-20 0H-9M9 0H20M0 -20V-9M0 9V20' });
+    sc.append(ring, ticks); ring.style.animationDuration = ticks.style.animationDuration = `${T(520)}ms`;
+    const glint = gone(node('g', { transform: `translate(${a[0]} ${a[1]})` }), T(420) + 100); glint.append(node('path', { class: 'fs-glint', d: 'M0 -7V7M-7 0H7' }));
+    glint.firstChild.style.animationDuration = `${T(420)}ms`;
+    const head = s.strong && s.hit && !deps.reduced() && s.dur > 0;
+    if (head) setTimeout(() => cinema(true), Math.max(0, s.hitAt - T(420)));
+    setTimeout(() => { gone(node('line', { class: 'fs-tracer is-burst', x1: a[0], y1: a[1], x2: end[0], y2: end[1] }), 220); gone(node('circle', { class: 'fs-crack', cx: end[0], cy: end[1], r: 4 }), 700); if (s.strong && s.hit) float([end[0], end[1] - 14], word('stage.headshot'), 'is-headshot'); }, s.hitAt - 40);
+    if (head) setTimeout(() => cinema(false), s.dur);
+  }
+  // The perch under fire (2026-12-09, FIGHT.sniper). The perch is off the map's top edge: its tower, a red tracer up from the guard, then a spark
+  // (MISSED), a red ring and the HP lost, or the sniper knocked off it (the tower tips and goes dark).
+  // The perch is a point of the site's plan (data/sites.js points.perch); the camera turns to it for these beats.
+  const perchAt = () => { const p = pos('perch'); return p ? [p[0], p[1] + 30] : null; }; // just below the ledge, clear of the map's header chips
+  function perchTower(a, ms) { const m = gone(node('g', { class: 'fs-perch fs-perch--sniper', transform: `translate(${a[0]} ${a[1]})` }), ms); m.append(node('circle', { class: 'fs-perch__sniper', r: 8 }), node('path', { d: 'M-11 11H11M5 11V14', class: 'fs-perch__rifle' })); return m; }
+  function perchShot(a, p, s) {
+    const m = perchTower(p, s.dur + 900);
+    const aim = gone(node('line', { class: 'fs-perch__aim', x1: a[0], y1: a[1], x2: p[0], y2: p[1] }), s.dur * 0.4); // the guard's aim swings up first
+    setTimeout(() => gone(node('line', { class: 'fs-tracer fs-tracer--perch', x1: a[0], y1: a[1], x2: p[0], y2: p[1] }), 320), s.dur * 0.4);
+    setTimeout(() => {
+      if (!s.hit) { flash(p, 'fs-spark'); float(p, word('stage.missed'), 'is-absorbed'); return; }
+      gone(node('circle', { class: 'fs-crack fs-crack--perch', cx: p[0], cy: p[1], r: 4 }), 700);
+      float(p, s.down ? word('stage.offPerch') : `−${s.amount}`, s.down ? 'is-hit' : 'is-num is-hit');
+      if (s.down) m.classList.add('is-down');
+    }, s.dur * 0.5);
+  }
+  function perchMove(a, s) {
+    const to = [a[0] + (a[0] > 180 ? -40 : 40), a[1]]; const m = perchTower(a, s.dur + 300);
+    for (let k = 0; k < 4; k++) gone(node('circle', { class: 'fs-dust', cx: a[0] + (k - 1.5) * 4, cy: a[1] + 4, r: 2 }), 600);
+    gone(node('line', { class: 'fs-perch__path', x1: a[0], y1: a[1] + 8, x2: to[0], y2: to[1] + 8 }), s.dur + 300);
+    const t0 = performance.now(); const step = (now) => { if (!m.isConnected) return; const t = Math.min(1, (now - t0) / s.dur); const q = lerp2(a, to, 1 - Math.pow(1 - t, 3)); m.setAttribute('transform', `translate(${q[0]} ${q[1]})`); if (t < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); float(a, word('stage.moving'), 'is-perch');
   }
   const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
   // The van's clock ring (owner, 2026-11-20: "a bit more cyberpunk"): a segmented HUD ring round the van point, one segment a round until it leaves,
@@ -1122,6 +1215,7 @@ export function createStage(svg, deps) {
     switch (s.do) {
       case 'place': case 'final': {
         const g = ensure(s.id, u, stage.seed);
+        unrake(s.id, g); // a round's Suppress is over: the shooters stand up, the runner's open ring goes (Rake the line)
         if (s.do === 'place' || !same(drawn[s.id]?.at, s.at)) put(g, s.at, 0);
         if (s.id.startsWith('e:') === false) deps.pin(s.id, s.hidden ? null : s.at);
         const was = drawn[s.id]?.stance;
@@ -1356,6 +1450,9 @@ export function createStage(svg, deps) {
         break;
       }
       case 'tag': { const t = pos(s.to); if (t) tag(t, s.big, s.small, s.tone); break; }
+      case 'rake': rake(s); break;
+      case 'perchMove': { const a = perchAt(); if (a && !deps.reduced() && s.dur > 0) perchMove(a, s); else if (a) float(a, word('stage.moving'), 'is-perch'); break; }
+      case 'perchShot': { const a = pos(s.from), p = perchAt(); if (a && p) perchShot(a, p, s); break; }
       case 'fall': { const b = pos(s.id); if (s.id.startsWith('e:')) knockout(b); setStance(s.id, s.dead ? 'dead' : 'down'); if (drawn[s.id]) drawn[s.id] = { ...drawn[s.id], stance: s.dead ? 'dead' : 'down' }; if (b) body(b, s.id); break; }
       case 'leave': { const g = host(s.id); const from = pos(s.id); if (s.id.startsWith('e:') && from && !deps.reduced() && s.dur > 0) for (let k = 0; k < 5; k++) setTimeout(() => gone(node('circle', { class: 'fs-dust', cx: from[0] + (s.at[0] - from[0]) * (k / 5), cy: from[1] + (s.at[1] - from[1]) * (k / 5) + 5, r: 2.2 }), 500), (s.dur * k) / 6); // the fled kick up dust on the run
         put(g, s.at, s.dur); setTimeout(() => setStance(s.id, s.stance, true), s.dur); if (!s.id.startsWith('e:')) deps.pin(s.id, null); drawn[s.id] = { at: s.at, stance: s.stance }; break; }

@@ -89,7 +89,7 @@ const CUE = { attack: 'shoot', shot: 'guard', overwatch: 'overwatch', stabilise:
 // Only what the feed, the plan and the report read, so a year of saved reports stays small.
 export const feedLine = (l) => ({
   kind: CUE[l.kind] ?? 'note', rule: l.kind, key: l.key ?? null, slots: l.slots ?? {}, text: l.text, actor: l.actor ? { id: l.actor, handle: l.actor } : null, guard: l.enemy ?? null, targetId: l.targetId ?? (typeof l.target === 'string' ? l.target : null),
-  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.first ? { first: true } : {}), ...(l.beam ? { beam: true } : {}), ...(l.bank ? { bank: true, bankFrom: l.bankFrom } : {}), ...(l.overcharge ? { overcharge: true } : {}), ...(l.kind === 'pin' && l.payload ? { payload: l.payload } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.at ? { at: l.at } : {}),
+  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.first ? { first: true } : {}), ...(l.beam ? { beam: true } : {}), ...(l.bank ? { bank: true, bankFrom: l.bankFrom } : {}), ...(l.overcharge ? { overcharge: true } : {}), ...(l.kind === 'pin' && l.payload ? { payload: l.payload } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.sniper ? { sniper: true } : {}), ...(l.at ? { at: l.at } : {}),
   success: l.success ?? null, damage: Fight.hpUnits(l.damage ?? 0), heal: Fight.hpUnits(l.heal ?? 0), ...(l.damage > 0 ? { hpDamage: l.damage } : {}), ...(l.heal > 0 ? { hpHeal: l.heal } : {}), ...(l.left != null ? { hpLeft: Math.max(0, l.left) } : {}), ...(l.strong ? { strong: true } : {}), kit: l.kit ?? null, dropped: !!l.dropped, ...(l.left != null && l.max ? { left: Fight.hpUnits(l.left), max: Fight.hpUnits(l.max) } : {}), ...(l.roll ? { die: l.roll.die, need: l.roll.need, value: l.roll.value } : {}),
   ...(l.order ? { order: l.order, from: l.from } : {}), ...(l.reaim ? { reaim: l.reaim } : {}),
 });
@@ -125,6 +125,9 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   const wheels = driver(state, am);
   const sb = type === 'holdExtract' ? standbyReady(state, am) : null; // standby rides with the van
   const ow = overwatchOf(overwatchOp(state, am), am.overwatch, zone);
+  if (ow && Fight.everyRound(ow)) { // the sniper's HP on the perch (FIGHT.sniper), as a runner's: their max, less a light wound
+    const op = overwatchOp(state, am); ow.max = Fight.maxHp(op); ow.hp = Math.max(1, ow.max - (op.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0));
+  }
   const rng = nextRng(state);
   const b = Fight.buildFight({
     type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
@@ -181,6 +184,7 @@ export function runFight(prev, change = {}) {
   const b = am.battle;
   if (change.risk) Fight.setRisk(b, change.risk);
   for (const [id, o] of Object.entries(change.orders ?? {})) Fight.setOrder(b, id, o);
+  if (change.sniper) Fight.setSniperOrder(b, change.sniper); // the sniper's order (2026-12-09)
   const rng = nextRng(state);
   if (!b.drawn) b.startLines.push(...Fight.startRound(b, rng));
   // A dilemma situation that has passed can come up again; one that still holds does not repeat.
@@ -276,6 +280,17 @@ function fightInjuries(state, am, b) {
     if (injury === 'serious') out(op.id);
   }
   for (const r of b.runners.filter((x) => x.withdrawn && !x.dead)) out(r.id);
+  // The sniper on the perch (FIGHT.sniper): knocked off, a serious wound and off the job; hurt, the wound their HP left says (as a runner's).
+  const ow = b.overwatch; const sop = ow && ow.max != null && ow.hp < ow.max ? opById(state, ow.id) : null;
+  if (sop) {
+    const sev = ow.down ? 'serious' : Fight.injuryFromHp(ow);
+    if (sev !== 'none') {
+      const injury = worsenInjury(sop.condition.injury, sev) === 'critical' ? 'serious' : worsenInjury(sop.condition.injury, sev);
+      setInjury(sop, injury); noteInjury(state, sop, injury);
+      hurt.push({ id: sop.id, handle: sop.handle, severity: injury, ...(ow.down ? { down: true } : {}) });
+      if (injury === 'serious' && am.overwatch?.id === sop.id) am.overwatch.off = true; // off the perch for the rest of the job (run.js overwatchOp)
+    }
+  }
   return hurt;
 }
 const hurtLine = (hurt, skipMissing = false) => hurt.filter((h) => !(skipMissing && h.severity === 'missing')).map((h) => `${h.handle} ${h.severity === 'dead' ? 'died' : h.severity === 'missing' ? 'was left behind' : h.down ? 'went down' : h.severity === 'serious' ? 'is badly hurt' : 'is hurt'}`).join(', ');

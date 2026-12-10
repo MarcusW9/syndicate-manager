@@ -113,7 +113,7 @@ test('a save from before gun looks (v28) upgrades: owned rifles keep their old l
   assert.equal(loaded.crew[0].gear.weapon.look.finish, 'carbon');
   assert.ok(loaded.stash[0].name && loaded.crew[0].gear.weapon.name);
   assert.equal(loaded.stash[1].look, undefined);
-  assert.equal(loaded.armoury.offers.length, stocked('rifle') + stocked('pistol') + stocked('bow') + stocked('liner')); // every shelf, bows since 2026-12-06, Liners since 2026-12-10
+  assert.equal(loaded.armoury.offers.length, Object.keys(ARMOURY_STOCK).reduce((n, t) => n + stocked(t), 0)); // every shelf (bows since 2026-12-06, assault rifles and Liners since 2026-12-10)
 });
 
 test('a save from before gun looks (v28) with a rifles-only shelf: sidearms become named blued compacts; the shelf gains sidearms and keeps its rifles', async () => {
