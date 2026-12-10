@@ -9,13 +9,48 @@
 // monk robes (faceOf), the city light (lightOf), and one new pick, the clothes, from a seed of its own (`id|name|outfit`), so
 // nothing the portrait picks ever moves.
 
-import { faceOf, lightOf, mix, hash } from '../../../src/ui/art.js';
+import { faceOf, lightOf, mix, hash, gearArt } from '../../../src/ui/art.js';
 
 const SHADOW = '#1b2340';
 const JACKETS = ['#7a2a30', '#4b5233', '#1d6070', '#a07a2a', '#3a4a6a', '#55345a', '#8a4a2a', '#5a5f68', '#34506e', '#2e5a48'];
 const KINDS = ['bomber', 'bomber', 'hoodie', 'coat', 'vest', 'track'];
 const PANTS = ['#2a2f38', '#1f2229', '#33362a', '#2b2a33', '#3a3530'];
 const ROBES = { grey: '#6b6f78', ochre: '#5e4630', cyber: '#22252d', shaolin: '#c8681c' };
+
+// Body shapes to compare (2026-12-10; owner: "how a more artistic approach in body shape like the fallout shelter look like or
+// chibi like this"): the same parts and rig, other proportions. real: about 1 head in 5.6; stocky: a big head (about 1 in 3.4),
+// thick limbs, big hands and feet; chibi: half the height is head, short stubby limbs, big eyes, a small round nose.
+export const BUILDS = {
+  real: { head: 1, leg: 1, limbW: 1, torsoH: 1, torsoW: 1, arm: 1, hand: 1, shoe: 1, eye: 1, all: 1, neck: 0, round: false, weapon: 1 },
+  stocky: { head: 1.5, leg: 0.74, limbW: 1.45, torsoH: 0.82, torsoW: 1.32, arm: 0.84, hand: 1.6, shoe: 1.35, eye: 1.3, all: 1.08, neck: 4, round: false, weapon: 0.92 },
+  chibi: { head: 2.1, leg: 0.5, limbW: 1.35, torsoH: 0.6, torsoW: 1.18, arm: 0.64, hand: 1.5, shoe: 1.3, eye: 1.8, all: 1.14, neck: 7, round: true, weapon: 0.8 },
+};
+/** Where a build puts things, in the figure's own units before its overall scale: hip height, the neck's top, the head's middle. */
+export function buildGeo(build = 'real') {
+  const B = BUILDS[build];
+  const hipH = 84 * B.leg + 7.4 * B.shoe;
+  const neck = [2 * B.torsoW, -hipH - 58 * B.torsoH + B.neck];
+  const headC = [neck[0] - B.head, neck[1] - 18 * B.head];
+  const top = (neck[1] - 38 * B.head) * B.all; // the crown, world units
+  return { B, hipH, neck, headC, top };
+}
+
+// Armour (2026-12-10; owner: "show how these might look with cooler armour since thats what theyll look like most of the time"):
+// street plate over their own jacket, so the jacket's colour still says who it is. The finish is a pick of its own
+// (`id|name|kit`); the trim is their city light, as on the game's vest.
+const FINISHES = ['#3b414b', '#4b5139', '#23272e', '#bfc3ca', '#857559', '#34414f'];
+export const finishOf = (op) => FINISHES[hash(`${op.id}|${op.name}|kit`) % FINISHES.length];
+/** The inside of a gear drawing (ui/art.js gearArt), without its <svg> wrapper, to place in a figure. */
+const inner = (svg) => svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
+/** Two-link reach: the shoulder and elbow angles (forward from hanging, bend forward) that put a hand at t. */
+function reach(sh, t, a, b) {
+  const dx = t[0] - sh[0], dy = t[1] - sh[1];
+  const d = Math.min(a + b - 0.1, Math.max(Math.abs(a - b) + 0.1, Math.hypot(dx, dy)));
+  const phi = Math.atan2(dx, dy) * 180 / Math.PI;
+  const al = Math.acos((a * a + d * d - b * b) / (2 * a * d)) * 180 / Math.PI;
+  const be = 180 - Math.acos((a * a + b * b - d * d) / (2 * a * b)) * 180 / Math.PI;
+  return [phi - al, be];
+}
 
 /** The clothes: a pick of their own, seeded apart from the face. */
 export function outfitOf(op) {
@@ -88,17 +123,21 @@ function hatOf(f, c) {
 }
 
 // The face and its gear. Eyes: open, tired (heavy lid) or shut.
-function faceOfProfile(f, c, eyes) {
+function faceOfProfile(f, c, eyes, B = BUILDS.real) {
   let s = '';
+  const big = (inner) => (B.eye === 1 ? inner : `<g transform="translate(10.5 -20) scale(${B.eye}) translate(-10.5 20)">${inner}</g>`);
   // ear
   s += `<ellipse cx="-2.5" cy="-17" rx="3.1" ry="4.4" fill="${c.skin}"/><path d="M-3.6 -19.5C-1.6 -20 -0.6 -17 -2 -14.6" stroke="${c.shade}" stroke-width="1" fill="none"/>`;
   if (f.earring) s += '<circle cx="-2.6" cy="-12.1" r="1" fill="#f2b544"/>';
   // brow, eye, nostril, mouth
-  s += `<path d="M7.8 -23.7Q10.5 -24.8 13.3 -23.4" stroke="${c.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
-  if (f.chrome === 'cybereye' || f.chrome === 'half') s += `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/><circle cx="10.6" cy="-20" r="3" fill="${f.chromeColor}" opacity=".25"/>`;
-  else if (eyes === 'shut') s += `<path d="M8.6 -19.8Q10.4 -18.6 12.1 -19.8" stroke="#120d0b" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
-  else s += `<path d="M8.6 -20Q10.4 -21.6 12.1 -20.2Q10.4 -19 8.6 -20Z" fill="#120d0b"/>${eyes === 'tired' ? `<path d="M8.4 -20.4Q10.4 -21.9 12.3 -20.4L12.3 -21.4Q10.4 -22.6 8.4 -21.3Z" fill="${c.shade}"/>` : '<circle cx="11.1" cy="-20.5" r=".5" fill="#fff"/>'}`;
-  s += `<path d="M15.6 -15.2L14.6 -14.8" stroke="${c.lip}" stroke-width=".8"/><path d="M12.4 -10.9L14.4 -11.1" stroke="${c.lip}" stroke-width="1" stroke-linecap="round"/>`;
+  s += big(`<path d="M7.8 -23.7Q10.5 -24.8 13.3 -23.4" stroke="${c.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`);
+  let e = '';
+  if (f.chrome === 'cybereye' || f.chrome === 'half') e += `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/><circle cx="10.6" cy="-20" r="3" fill="${f.chromeColor}" opacity=".25"/>`;
+  else if (eyes === 'shut') e += `<path d="M8.6 -19.8Q10.4 -18.6 12.1 -19.8" stroke="#120d0b" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+  else e += `<path d="M8.6 -20Q10.4 -21.6 12.1 -20.2Q10.4 -19 8.6 -20Z" fill="#120d0b"/>${eyes === 'tired' ? `<path d="M8.4 -20.4Q10.4 -21.9 12.3 -20.4L12.3 -21.4Q10.4 -22.6 8.4 -21.3Z" fill="${c.shade}"/>` : '<circle cx="11.1" cy="-20.5" r=".5" fill="#fff"/>'}`;
+  s += big(e);
+  s += B.round ? '' : `<path d="M15.6 -15.2L14.6 -14.8" stroke="${c.lip}" stroke-width=".8"/><path d="M12.4 -10.9L14.4 -11.1" stroke="${c.lip}" stroke-width="1" stroke-linecap="round"/>`;
+  if (B.round) s += `<path d="M11.8 -10.4Q13 -9.6 14.2 -10.6" stroke="${c.lip}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
   // chrome
   if (f.chrome === 'port') s += `<circle cx="3.5" cy="-21.5" r="1.1" fill="${f.chromeColor}"/>`;
   if (f.chrome === 'circuit') s += `<path d="${{ jaw: 'M1 -7.5L4.5 -7.5L5.5 -9.5', temple: 'M1 -24.5L5 -24.5L6 -22.5', nose: 'M14.8 -19.5L16.4 -16.6' }[f.circuit]}" stroke="${f.chromeColor}" stroke-width=".45" fill="none" opacity=".7"/>`;
@@ -124,7 +163,8 @@ function faceOfProfile(f, c, eyes) {
 }
 
 /** The profile figure: an <svg> string with a rig the page animates (PF_RIG). `id` must be unique in the page. */
-export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a', label = '' } = {}) {
+export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a', label = '', build = 'real', kit = 'street', weapon = null } = {}) {
+  const { B, hipH, neck, headC } = buildGeo(build);
   const f = faceOf(op);
   const light = lightOf(op);
   const o = outfitOf(op);
@@ -140,35 +180,45 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   const tone = (col) => ({ base: col, shade: mix(col, SHADOW, 0.42), lit: mix(col, light, 0.38), far: mix(col, SHADOW, 0.3) });
   const J = tone(jk), S = tone(sleeve), Pn = tone(o.pants), SK = tone(skin);
   const shoe = o.sneakers ? '#d9dce2' : '#15171c', sole = o.sneakers ? '#f4f5f7' : '#0b0d11';
+  const arm0 = kit === 'armour';
+  const A = tone(finishOf(op));
+  const plateP = (d, far) => P(d, far ? A.far : A.base);
 
   // a leg: thigh from the hip, the shin and shoe from the knee. far = the one behind.
   const leg = (j, far) => {
     const p = far ? Pn.far : Pn.base, sh = far ? mix(Pn.shade, SHADOW, 0.3) : Pn.shade;
     const sk = far ? (o.sneakers ? mix(shoe, SHADOW, 0.35) : '#2a2e37') : shoe;
-    return `<g data-j="${j}" data-at="${far ? -2 : 1.5},-92">
+    const sc = `scale(${B.limbW} ${B.leg})`;
+    return `<g data-j="${j}" data-at="${n((far ? -2 : 1.5) * B.torsoW)},${n(-hipH)}"><g transform="${sc}">
       ${P('M-8.5 -3Q0 -7 8.5 -3L7 45Q0 48.5 -6.5 45Z', p)}${P('M-8.5 -3Q-5 -5.4 -2.5 -5.6L-1.4 46.6Q-4.4 46.8 -6.5 45Z', sh, 'class="sb"')}${P('M8.5 -3Q5 -5.4 2.5 -5.6L1.4 46.6Q4.4 46.8 7 45Z', sh, 'class="sf"')}
       ${far ? '' : rim('rf', 'M8.3 0L6.9 43', Pn.lit) + rim('rb', 'M-8.3 0L-6.5 43', Pn.lit)}
-      <g data-j="${j}k" data-at="0,44">
+      ${!far && weapon?.type === 'pistol' ? `<g class="pf-w-rest">${P('M-2 6L9.5 6L9 24L-1.5 24Z', '#1a1d22')}${P('M1 1L8 1L8.5 7L1.5 7Z', '#2a2e35')}<path d="M-1.6 10L9.2 10" stroke="#2c3038" stroke-width="2.4"/><path d="M8.6 7L8.4 22" stroke="${light}" stroke-width=".8" opacity=".8"/></g>` : ''}</g>
+      <g data-j="${j}k" data-at="0,${n(44 * B.leg)}"><g transform="${sc}">
         ${P('M-6.6 -3L7 -3L5.6 40L-5 40Z', p)}${P('M-6.6 -3L-1.5 -3L-1 40L-5 40Z', sh, 'class="sb"')}${P('M7 -3L1.5 -3L1 40L5.6 40Z', sh, 'class="sf"')}
         ${far ? '' : rim('rf', 'M6.9 0L5.6 38', Pn.lit) + rim('rb', 'M-6.5 0L-5 38', Pn.lit)}
-        ${P('M-6.4 37.5L5.8 37.5C14 38.4 20.6 40.6 21.4 46.2L-7 46.2Q-7.6 41.4 -6.4 37.5Z', sk)}${P('M-7.2 45L21.5 45L21.5 47.4L-7.2 47.4Z', sole)}
-        ${far ? '' : rim('rf', 'M6 37.8C14 38.6 20.4 40.8 21.2 45.6', mix(shoe, light, 0.45), 1.2)}
+        ${arm0 ? plateP('M-7.6 -6Q0 -10.5 8.8 -5L8.4 7L-6.6 7Z', far) + plateP('M2.4 9L7.3 9L6.3 28L2 28Z', far) + (far ? '' : rim('rf', 'M8.8 -5L8.4 7M7.3 9L6.3 28', A.lit, 1.2) + `<path d="M-5 2.5L7 2.5" stroke="${light}" stroke-width=".9" opacity=".85"/>`) : ''}</g>
+        <g transform="translate(0 ${n(40 * B.leg)}) scale(${B.shoe}) translate(0 -40)">
+        ${arm0 ? P('M-7.2 27L6.8 27L6.9 36.5C14.5 37.6 21.8 40 22.3 46.2L-7.8 46.2Z', far ? '#262a31' : '#1c1f25') + P('M-8 45L22.6 45L22.6 48.2L-8 48.2Z', '#0b0d11') + (far ? '' : `<path d="M-7.6 46.6L22.2 46.6" stroke="${light}" stroke-width=".9"/>` + rim('rf', 'M6.9 28L6.9 36.5C14.5 37.6 21.8 40 22.3 45.6', mix('#1c1f25', light, 0.45), 1.2))
+          : P('M-6.4 37.5L5.8 37.5C14 38.4 20.6 40.6 21.4 46.2L-7 46.2Q-7.6 41.4 -6.4 37.5Z', sk) + P('M-7.2 45L21.5 45L21.5 47.4L-7.2 47.4Z', sole) + (far ? '' : rim('rf', 'M6 37.8C14 38.6 20.4 40.8 21.2 45.6', mix(shoe, light, 0.45), 1.2))}</g>
       </g></g>`;
   };
   // an arm: from the shoulder, the forearm and hand from the elbow
   const arm = (j, far) => {
-    const p = far ? S.far : S.base, sh = far ? mix(S.shade, SHADOW, 0.3) : S.shade, hand = far ? SK.far : skin;
+    const p = far ? S.far : S.base, sh = far ? mix(S.shade, SHADOW, 0.3) : S.shade, hand = arm0 ? (far ? '#2a2e36' : '#1f2329') : far ? SK.far : skin;
     const wide = kind === 'robe' ? 2.4 : 0;
     const bare = kind === 'vest'; // a tee under the vest: the forearm is skin
     const fore = bare ? hand : p;
-    return `<g data-j="${j}" data-at="${far ? -3 : 1},-140">
+    const sc = `scale(${B.limbW} ${B.arm})`;
+    return `<g data-j="${j}" data-at="${n((far ? -3 : 1) * B.torsoW)},${n(-hipH - 48 * B.torsoH)}"><g transform="${sc}">
       ${P('M-5.6 -4Q0 -8.4 5.6 -4L5 29Q0 32 -5 29Z', p)}${P('M-5.6 -4Q-3 -6.4 -1 -6.6L-0.6 30.6Q-3 30.8 -5 29Z', sh, 'class="sb"')}${P('M5.6 -4Q3 -6.4 1 -6.6L0.6 30.6Q3 30.8 5 29Z', sh, 'class="sf"')}
       ${bare ? P('M-5.4 6L5.2 6L5 12L-5.2 12Z', p) : ''}
       ${far ? '' : rim('rf', 'M5.5 -1L4.9 28', S.lit) + rim('rb', 'M-5.5 -1L-4.9 28', S.lit)}
-      <g data-j="${j}e" data-at="0,28">
+      ${arm0 ? plateP('M-7.2 -7Q0 -12.5 7.6 -7L7.8 7Q0 10.5 -7.4 7Z', far) + `<path d="M-7.3 1.6Q0 4.6 7.7 1.6" stroke="${mix(A.base, '#000', 0.4)}" stroke-width="1" fill="none"/>` + (far ? '' : rim('rf', 'M7.6 -7L7.8 7', A.lit, 1.3) + rim('rb', 'M-7.2 -7L-7.4 7', A.lit, 1.3)) : ''}</g>
+      <g data-j="${j}e" data-at="0,${n(28 * B.arm)}"><g transform="${sc}">
         ${P(`M-5 -2.4L5 -2.4L${n(4.2 + wide)} 20L${n(-4.2 - wide)} 20Z`, fore)}${far ? '' : rim('rf', `M5 -1L${n(4.2 + wide)} 19`, bare ? c.lit : S.lit, 1.3) + rim('rb', `M-5 -1L${n(-4.2 - wide)} 19`, bare ? c.lit : S.lit, 1.3)}
         ${bare ? '' : P('M-3.6 19L3.6 19L3.4 23.6L-3.4 23.6Z', hand)}
-        <ellipse cx=".6" cy="26.4" rx="4.1" ry="5" fill="${hand}"/>${far ? '' : `<path class="rf" d="M4.2 24Q4.9 27 3.6 30" stroke="${c.lit}" stroke-width="1.1" fill="none"/>`}
+        ${arm0 ? plateP('M-5.7 4L5.7 4L5.3 17L-5.3 17Z', far) + (far ? '' : `<circle cx="3" cy="10.5" r="1.1" fill="${light}"/>` + rim('rf', 'M5.7 4L5.3 17', A.lit, 1.1)) : ''}</g>
+        <g transform="translate(0 ${n(22 * B.arm)}) scale(${B.hand}) translate(0 -22)"><ellipse cx=".6" cy="26.4" rx="4.1" ry="5" fill="${hand}"/>${far ? '' : `<path class="rf" d="M4.2 24Q4.9 27 3.6 30" stroke="${arm0 ? mix('#1f2329', light, 0.5) : c.lit}" stroke-width="1.1" fill="none"/>`}</g>
       </g></g>`;
   };
   // the torso, in root units (the hips at -92, the shoulders at -148)
@@ -187,28 +237,74 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   if (kind === 'robe') torso += P('M-13.6 -100L13.2 -100L13.4 -93L-13.8 -93Z', mix(jk, '#000', 0.4)) + P('M-3 -151L8 -151L13.6 -100L9 -100Z', mix(jk, '#000', 0.2)) + (f.monk === 'cyber' ? `<path d="M-3 -151L9 -100" stroke="${light}" stroke-width="1" opacity=".85"/>` : '');
   // the head, from the neck's top (root 2,-150)
   const hair = hairOf(f, c, id);
-  const HEAD = 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35C9 -35 14 -30 14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 6 -3.5C3 -3.5 1 -2 -3 -2Z';
+  const HEAD = B.round ? 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35C9 -35 14.5 -30 14.8 -22.5L15.4 -17.6L16.6 -15.8L15.2 -14.8C15 -10 13 -5 6 -3.5C3 -3.5 1 -2 -3 -2Z'
+    : 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35C9 -35 14 -30 14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 6 -3.5C3 -3.5 1 -2 -3 -2Z';
+  const FRONT_RIM = B.round ? 'M14.8 -22.5L15.4 -17.6L16.6 -15.8M15.2 -14.8C15 -10 13 -5 6 -3.5' : 'M14 -24L14.5 -21L18.5 -15.5M14.5 -14L15 -11.5M14 -8C13 -4.5 9 -3.5 6 -3.5';
   const eyes = (o2) => o2;
-  const head = `<g data-j="head" data-at="2,-150">
+  const head = `<g data-j="head" data-at="${n(neck[0])},${n(neck[1])}"><g transform="scale(${B.head})">
     ${hair.back}
     ${P('M-4.4 6L4.2 6L4.6 -7L-3.6 -7Z', c.skin)}${P('M-4.4 6L-0.4 6L-0.4 -7L-3.6 -7Z', c.shade, 'class="sb"')}${P('M4.2 6L0.4 6L0.4 -7L4.6 -7Z', c.shade, 'class="sf"')}
     ${P(HEAD, c.skin)}
-    ${P('M-3 -2C-14 -4 -17 -14 -16 -22C-15.4 -27 -12 -31 -8 -33C-9 -26 -7.5 -16 -3 -10C0 -6.4 3 -4.2 6 -3.5C3 -3.5 1 -2 -3 -2Z', c.shade, 'class="sb"')}
-    ${P('M14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 6 -3.5C8.5 -6 10 -9 10.4 -13C10.8 -18 10 -26 7 -33.6C11 -32 14 -28.6 14 -24Z', c.shade, 'class="sf"')}
+    <g clip-path="url(#${id}-hd)">${P('M-3 -2C-14 -4 -17 -14 -16 -22C-15.4 -27 -12 -31 -8 -33C-9 -26 -7.5 -16 -3 -10C0 -6.4 3 -4.2 6 -3.5C3 -3.5 1 -2 -3 -2Z', c.shade, 'class="sb"')}
+    ${P('M20 -36L20 0L6 -3.5C8.5 -6 10 -9 10.4 -13C10.8 -18 10 -26 7 -33.6Z', c.shade, 'class="sf"')}</g>
     ${P('M4 -14C6 -12 8 -11 10.5 -11.4C9 -9 6 -8.6 3.6 -10Z', c.mid)}
-    ${rim('rf', 'M14 -24L14.5 -21L18.5 -15.5M14.5 -14L15 -11.5M14 -8C13 -4.5 9 -3.5 6 -3.5', c.lit, 1.4)}${rim('rb', 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35', c.lit, 1.4)}
-    <g class="pf-face">${faceOfProfile(f, c, 'open')}</g><g class="pf-face-shut">${faceOfProfile(f, c, 'shut')}</g>
+    ${rim('rf', FRONT_RIM, c.lit, 1.4)}${rim('rb', 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35', c.lit, 1.4)}
+    <g class="pf-face">${faceOfProfile(f, c, 'open', B)}</g><g class="pf-face-shut">${faceOfProfile(f, c, 'shut', B)}</g>
     ${hurt ? P('M-16.6 -27L13.6 -30L13.9 -25.6L-16.9 -22.6Z', '#e9e4da') + P('M-16.6 -27L13.6 -30L13.7 -28.6L-16.7 -25.6Z', '#fff', 'opacity=".6"') + '<rect x="10" y="-29.6" width="2.6" height="2.6" fill="#c8323f"/>' : ''}
     ${f.headwear ? '' : hair.top}${hatOf(f, c)}
-  </g>`;
+    ${arm0 ? `<rect x="-5" y="-20.5" width="4.6" height="6.6" rx="1.6" fill="#1c1f25"/><circle cx="-2.7" cy="-18.6" r=".85" fill="${light}"/><path d="M-1 -15Q4 -9.6 10.5 -9.4" stroke="#1c1f25" stroke-width=".9" fill="none"/>` : ''}
+  </g></g>`;
   void eyes;
   // the blanket, for lying in a bed: over the body from the chest to past the feet, hanging over the near side of the mattress
-  const bl = `<g class="pf-blanket" data-blanket><path d="M20 -20C40 -25 70 -22 100 -19C130 -16 156 -15 172 -22C184 -27 196 -22 198 -8L200 18L18 18Z" fill="${blanket}"/>
-    <path d="M20 -20C40 -25 70 -22 100 -19C130 -16 156 -15 172 -22C184 -27 196 -22 198 -8" stroke="${mix(blanket, light, 0.5)}" stroke-width="1.8" fill="none"/>
-    <path d="M18 6L200 6L200 18L18 18Z" fill="${mix(blanket, SHADOW, 0.45)}"/><path d="M40 -4C70 -2 120 -3 170 -2" stroke="${mix(blanket, SHADOW, 0.35)}" stroke-width="1.2" fill="none"/></g>`;
-  const defs = `<defs><clipPath id="${id}-bk"><rect x="-40" y="-60" width="38" height="90"/></clipPath><clipPath id="${id}-lo"><rect x="-30" y="-33" width="40" height="20"/></clipPath></defs>`;
-  const rig = `<g data-j="root">${arm('armF', true)}${leg('legF', true)}${leg('legN', false)}${torso}${head}${arm('armN', false)}</g>`;
-  return `<svg class="pf-svg" viewBox="-60 -200 120 210" aria-hidden="true" focusable="false">${defs}<ellipse class="pf-shadow" cx="2" cy="0" rx="22" ry="3.2" fill="#000" opacity=".4"/>${rig}${bl}</svg>${label}`;
+  const len = (-headC[1]) * B.all / 168, lift = Math.max(1, B.torsoW * B.all * 0.9, B.shoe * B.all);
+  const bl = `<g class="pf-blanket" data-blanket><g transform="scale(${n(len)} ${n(lift)})"><path d="M20 -20C40 -25 70 -22 100 -19C126 -17 144 -19 158 -25C174 -31 196 -25 198 -8L200 18L18 18Z" fill="${blanket}"/>
+    <path d="M20 -20C40 -25 70 -22 100 -19C126 -17 144 -19 158 -25C174 -31 196 -25 198 -8" stroke="${mix(blanket, light, 0.5)}" stroke-width="1.8" fill="none"/>
+    <path d="M18 6L200 6L200 18L18 18Z" fill="${mix(blanket, SHADOW, 0.45)}"/><path d="M40 -4C70 -2 120 -3 170 -2" stroke="${mix(blanket, SHADOW, 0.35)}" stroke-width="1.2" fill="none"/></g></g>`;
+  if (arm0) {
+    torso += P('M-3 -147L-14.8 -143L-14.6 -104L-3 -102Z', A.base) + P('M-3 -147L-14.8 -143L-14.6 -104L-3 -102Z', A.shade, 'class="sb"');
+    torso += P('M3 -146L15.8 -141.5L15 -104L3 -102Z', A.base) + P('M3 -146L15.8 -141.5L15 -104L3 -102Z', A.shade, 'class="sf"');
+    torso += P('M-3 -128L3 -128L3 -121L-3 -121Z', '#1a1d22') + P('M-15.2 -104L15.6 -104L15.6 -93L-15.2 -93Z', mix(A.base, '#000', 0.3));
+    torso += P('M7.5 -113L17 -113L17 -100L7.5 -100Z', mix(A.base, '#000', 0.12)) + P('M-17 -113L-8.5 -113L-8.5 -100L-17 -100Z', mix(A.base, '#000', 0.2));
+    torso += `<path d="M5.5 -138.5L14.8 -136.6" stroke="${light}" stroke-width="3.4" opacity=".25"/><path d="M5.5 -138.5L14.8 -136.6" stroke="${light}" stroke-width="1.3"/>`;
+    torso += P('M-7.5 -154L8.5 -154L10 -146L-8.5 -146Z', '#1c1f25') + rim('rf', 'M15.8 -141.5L15 -104M17 -113L17 -100', A.lit, 1.5) + rim('rb', 'M-14.8 -143L-14.6 -104M-17 -113L-17 -100', A.lit, 1.5);
+  }
+  if (weapon?.type === 'rifle') torso += `<path class="pf-w-rest" d="M13 -147L-15 -98" stroke="#1a1d22" stroke-width="2.6"/>`;
+  torso = `<g transform="translate(0 ${n(-hipH)}) scale(${B.torsoW} ${B.torsoH}) translate(0 92)">${torso}</g>`;
+  const defs = `<defs><clipPath id="${id}-hd"><path d="${HEAD}"/></clipPath><clipPath id="${id}-bk"><rect x="-40" y="-60" width="38" height="90"/></clipPath><clipPath id="${id}-lo"><rect x="-30" y="-33" width="40" height="20"/></clipPath></defs>`;
+  // the weapon: at rest (slung, holstered, folded on the back, in the belt) and held (aim): the hands are solved onto it
+  let wBack = '', wHeld = '', aim = '';
+  if (weapon) {
+    const tw = B.torsoW, th = B.torsoH, ws = B.weapon;
+    const a = 28 * B.arm, b = 22 * B.arm + 4.4 * B.hand, L = a + b;
+    const Sn = [1 * tw, -hipH - 48 * th], Sf = [-3 * tw, -hipH - 48 * th];
+    const add = (p, v) => [n(p[0] + v[0]), n(p[1] + v[1])];
+    const art = inner(gearArt(weapon, { carrier: op, bare: true }) ?? '');
+    let hn, hf;
+    if (weapon.type === 'rifle') {
+      wBack = `<g transform="translate(${n(-16 * tw)} ${n(-hipH - 30 * th)}) rotate(-118) scale(${n(ws * 1.1)}) translate(-46 -16)">${art}</g>`;
+      hn = add(Sn, [0.4 * L, 0.1 * L]); hf = add(hn, [20 * ws, -2 * ws]);
+      wHeld = `<g transform="translate(${hn[0]} ${hn[1] - 2}) scale(${n(ws * 1.2)}) translate(-44 -25)">${art}</g>`;
+    } else if (weapon.type === 'pistol') {
+      hn = add(Sn, [0.86 * L, -0.2 * L]); hf = add(hn, [-1.5, 2.5]);
+      wHeld = `<g transform="translate(${hn[0]} ${hn[1] - 2}) scale(${n(0.5 * ws)}) translate(-30 -23)">${art}</g>`;
+    } else if (weapon.type === 'bow') {
+      wBack = `<g transform="translate(${n(-13 * tw)} ${n(-hipH - 40 * th)}) scale(${n(0.5 * ws)}) translate(-32 -32)">${inner(gearArt(weapon, { carrier: op, bare: true, folded: true }) ?? '')}</g>`;
+      hf = add(Sf, [0.97 * L, -0.12 * L]); hn = add(Sn, [0.22 * L, -0.3 * L]);
+      wHeld = `<g transform="translate(${hf[0] + 2} ${hf[1]}) rotate(-90) scale(1 -1) scale(${ws}) translate(-48 -13)">${art}</g><path d="M${hn[0]} ${hn[1]}L${n(hf[0] - 10 * ws)} ${n(hf[1] - 44 * ws)}M${hn[0]} ${hn[1]}L${n(hf[0] - 10 * ws)} ${n(hf[1] + 44 * ws)}" stroke="#d9dce2" stroke-width=".6" opacity=".8"/>`;
+    } else {
+      // nunchaku (no item drawing on a body yet): two rods on a chain; at rest in the belt, held up and ready
+      const rods = (x, y, r1, r2) => `<g transform="translate(${x} ${y})"><g transform="rotate(${r1})"><rect x="-2.2" y="-30" width="4.4" height="30" rx="1.4" fill="#2f343c"/><rect x="-2.2" y="-24" width="4.4" height="3" fill="#c9a24a"/><rect x="-2.2" y="-18" width="4.4" height="3" fill="#c9a24a"/></g><path d="M0 0q3 4 1 8" stroke="#8a929e" stroke-width="1" fill="none"/><g transform="translate(1 8) rotate(${r2})"><rect x="-2.2" y="0" width="4.4" height="30" rx="1.4" fill="#2f343c"/><rect x="-2.2" y="18" width="4.4" height="3" fill="#c9a24a"/><rect x="-2.2" y="24" width="4.4" height="3" fill="#c9a24a"/></g></g>`;
+      wBack = `<g transform="scale(${ws})">${rods(n(-13 * tw / ws), n((-hipH + 4) / ws), 160, -10)}</g>`;
+      hn = add(Sn, [0.5 * L, -0.5 * L]); hf = add(Sf, [0.62 * L, -0.08 * L]);
+      wHeld = `<g transform="translate(${hn[0]} ${hn[1]}) scale(${ws}) translate(${-hn[0]} ${-hn[1]})">${rods(hn[0], hn[1] + 2, -20, 30)}</g>`;
+    }
+    const [aN, aNe] = reach(Sn, hn, a, b), [aF, aFe] = reach(Sf, hf, a, b);
+    aim = `data-aim="${[aN, aNe, aF, aFe].map((v) => n(v)).join(',')}"`;
+  }
+  const rig = `<g transform="scale(${B.all})"><g data-j="root"><g class="pf-w-rest">${wBack}</g>${arm('armF', true)}${leg('legF', true)}${leg('legN', false)}${torso}${head}<g class="pf-w-held">${wHeld}</g>${arm('armN', false)}</g></g>`;
+  // the rig reads: hip height and head middle (root units), the overall scale, how much higher a big head lies on the pillow
+  const data = `data-hip="${n(hipH)}" data-hx="${n(headC[0])}" data-hy="${n(headC[1])}" data-all="${B.all}" data-leg="${B.leg * B.all}" data-ly="${n(14 / B.all - 13 * B.torsoW - headC[0])}" data-hl="${n(0.6 * (16 * B.head * B.all - 16) / B.all)}" ${aim}`;
+  return `<svg class="pf-svg" viewBox="-60 -200 120 210" ${data} aria-hidden="true" focusable="false">${defs}<ellipse class="pf-shadow" cx="2" cy="0" rx="${n(22 * B.torsoW)}" ry="3.2" fill="#000" opacity=".4"/>${rig}${bl}</svg>${label}`;
 }
 
 // The page's CSS for a figure: --u is one picture unit (set by the scene); a figure is 120 × 210 units with its feet at the spot.
@@ -218,11 +314,12 @@ export const PF_CSS = `
 .pf.is-left .pf-svg, .ra-scene .pf.is-left .pf-svg { transform: scaleX(-1); }
 .pf:not(.is-left) :is(.rb, .sf), .pf.is-left :is(.rf, .sb) { display: none; }
 .pf:not(.is-lie) .pf-blanket, .pf.is-lie .pf-shadow { display: none; }
+.pf:not(.is-aim) .pf-w-held, .pf.is-aim .pf-w-rest { display: none; }
 .pf .pf-face-shut, .pf.is-shut .pf-face { display: none; } .pf.is-shut .pf-face-shut { display: inline; }
 .pf > b { position: absolute; left: 0; top: calc(10 * var(--u, 1px)); transform: translateX(-50%); padding: 0 calc(7 * var(--u, 1px)); background: rgba(9, 11, 15, .84); font: 700 max(8px, calc(17 * var(--u, 1px))) var(--display, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #e9eef2; white-space: nowrap; }
 .pf.is-hurt > b { color: #ff8aa0; }
 .pf.is-lie > b { left: calc(100 * var(--u, 1px)); top: calc(30 * var(--u, 1px)); }
-.pf .pf-alert { display: none; position: absolute; left: 0; top: calc(-236 * var(--u, 1px)); transform: translateX(-50%); width: max(10px, calc(22 * var(--u, 1px))); height: max(14px, calc(30 * var(--u, 1px))); background: #ff3d5f; clip-path: polygon(30% 0, 70% 0, 62% 62%, 38% 62%, 38% 74%, 62% 74%, 62% 100%, 38% 100%); animation: pf-blink .5s steps(2) infinite; }
+.pf .pf-alert { display: none; position: absolute; left: 0; top: calc((var(--ft, -196) - 40) * var(--u, 1px)); transform: translateX(-50%); width: max(10px, calc(22 * var(--u, 1px))); height: max(14px, calc(30 * var(--u, 1px))); background: #ff3d5f; clip-path: polygon(30% 0, 70% 0, 62% 62%, 38% 62%, 38% 74%, 62% 74%, 62% 100%, 38% 100%); animation: pf-blink .5s steps(2) infinite; }
 .pf.is-alarm .pf-alert { display: block; }
 @keyframes pf-blink { 50% { opacity: .35; } }
 .pf .lf-z { right: auto; left: calc(-10 * var(--u, 1px)); top: calc(-60 * var(--u, 1px)); font-size: max(9px, calc(28 * var(--u, 1px))); }
@@ -235,7 +332,7 @@ export const PF_CSS = `
 export const PF_RIG = `(() => {
   const D = Math.PI / 180, S = Math.sin, C = Math.cos;
   const figs = new Map();
-  const NAMES = ['legN', 'legNk', 'legF', 'legFk', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'ry', 'rr', 'bl'];
+  const NAMES = ['legN', 'legNk', 'legF', 'legFk', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'ry', 'rr', 'bl', 'hl'];
   const zero = () => Object.fromEntries(NAMES.map((k) => [k, 0]));
   function gait(t, ph, run, limp) {
     const a = run ? 36 : 25, kn = run ? 92 : 42, sw = run ? 34 : 17, elb = run ? 78 : 14;
@@ -256,14 +353,15 @@ export const PF_RIG = `(() => {
     alert: (t, s) => { const o = POSE.stand(t, s); return Object.assign(o, { armN: 14, armNe: 70, armF: 10, armFe: 74, head: -5, legN: 8, legF: -8, legNk: 8, legFk: 6, ry: 3 }); },
     walk: (t, s) => gait(t, s.phase, false, s.limp),
     run: (t, s) => gait(t, s.phase, true, false),
-    sit: (t, s) => { const o = zero(), b = S(t * 1.6 + s.seed); return Object.assign(o, { ry: 92 - (s.seat || 48) - 0.5 * b, legN: 86, legNk: 84, legF: 80, legFk: 80, armN: 26 + b, armNe: 58, armF: 20, armFe: 62, head: 4 + 2 * S(t * 0.5 + s.seed) }); },
+    sit: (t, s) => { const o = zero(), b = S(t * 1.6 + s.seed); return Object.assign(o, { ry: s.hip - (s.seat || 48) / s.all - 0.5 * b, legN: 86, legNk: 84, legF: 80, legFk: 80, armN: 26 + b, armNe: 58, armF: 20, armFe: 62, head: 4 + 2 * S(t * 0.5 + s.seed) }); },
     type: (t, s) => { const o = POSE.sit(t, s); const k = S(t * 13), m = S(t * 11 + 2); return Object.assign(o, { armN: 42, armNe: 74 + 5 * k, armF: 38, armFe: 76 + 5 * m, head: 12 + 1.5 * S(t * 0.7), rr: 6 }); },
     eat: (t, s) => { const o = POSE.sit(t, s); const up = Math.max(0, S(t * 1.9 + s.seed)) ** 3; return Object.assign(o, { armN: 30 + 22 * up, armNe: 70 + 60 * up, armF: 34, armFe: 80, head: 10 - 8 * up, rr: 5 }); },
     talk: (t, s) => { const o = POSE.sit(t, s); return Object.assign(o, { armN: 34 + 12 * Math.max(0, S(t * 2.2)), armNe: 70 + 20 * Math.max(0, S(t * 2.2 + 1)), head: -2 + 4 * S(t * 1.1) }); },
-    lie: (t, s) => { const o = zero(), b = S(t * 1.1 + s.seed); return Object.assign(o, { rx: 168, ry: 1, rr: -90, legN: 0, legNk: 2, legF: 0, legFk: 3, armN: -4, armNe: 4, armF: -2, armFe: 4, head: -4, bl: b }); },
+    aim: (t, s) => { const o = POSE.stand(t, s), [aN, aNe, aF, aFe] = s.aim || [80, 10, 70, 30], w = 0.8 * S(t * 1.3 + s.seed); return Object.assign(o, { armN: aN + w, armNe: aNe, armF: aF + w, armFe: aFe, head: -2, legN: 10, legF: -12, legNk: 6, legFk: 10, ry: 2 }); },
+    lie: (t, s) => { const o = zero(), b = S(t * 1.1 + s.seed); return Object.assign(o, { rx: -s.hy, ry: s.hx + s.ly, rr: -90, hl: s.hl, legN: 0, legNk: 2, legF: 0, legFk: 3, armN: -4, armNe: 4, armF: -2, armFe: 4, head: -4, bl: b }); },
   };
   function mount(el, seed = 0) {
-    const s = { el, j: {}, pose: 'stand', cur: null, phase: 0, rate: 0, seed, limp: false, frozen: null };
+    const d = el.dataset; const s = { el, j: {}, pose: 'stand', cur: null, phase: 0, rate: 0, seed, limp: false, frozen: null, hip: +d.hip || 92, hx: +d.hx || 1, hy: +d.hy || -168, all: +d.all || 1, legK: +d.leg || 1, ly: d.ly != null ? +d.ly : 0, hl: +d.hl || 0, aim: d.aim ? d.aim.split(',').map(Number) : null };
     el.querySelectorAll('[data-j]').forEach((g) => { const [x, y] = (g.dataset.at || '0,0').split(',').map(Number); s.j[g.dataset.j] = { g, x, y }; });
     s.bl = el.querySelector('[data-blanket]');
     figs.set(el, s); return s;
@@ -272,16 +370,17 @@ export const PF_RIG = `(() => {
     const J = s.j, T = (k, r) => { const j = J[k]; if (j) j.g.setAttribute('transform', 'translate(' + j.x + ',' + j.y + ') rotate(' + r.toFixed(2) + ')'); };
     // the root turns about the hips when it leans, about its own origin when it lies down
     const lean = a.rr * Math.min(1, Math.max(0, 1 + a.rr / 90) * 1);
-    J.root.g.setAttribute('transform', 'translate(' + a.rx.toFixed(2) + ',' + a.ry.toFixed(2) + ') rotate(' + a.rr.toFixed(2) + (a.rr > -1 ? ' 0 -92' : '') + ')');
+    J.root.g.setAttribute('transform', 'translate(' + a.rx.toFixed(2) + ',' + a.ry.toFixed(2) + ') rotate(' + a.rr.toFixed(2) + (a.rr > -1 ? ' 0 ' + (-s.hip) : '') + ')');
     T('legN', -a.legN); T('legNk', a.legNk); T('legF', -a.legF); T('legFk', a.legFk);
-    T('armN', -a.armN); T('armNe', -a.armNe); T('armF', -a.armF); T('armFe', -a.armFe); T('head', a.head);
+    T('armN', -a.armN); T('armNe', -a.armNe); T('armF', -a.armF); T('armFe', -a.armFe);
+    { const j = J.head; j.g.setAttribute('transform', 'translate(' + (j.x + a.hl).toFixed(2) + ',' + j.y + ') rotate(' + a.head.toFixed(2) + ')'); }
     if (s.bl) s.bl.setAttribute('transform', 'translate(0 18) scale(1 ' + (1 + 0.035 * a.bl).toFixed(3) + ') translate(0 -18)');
     void lean;
   }
   function set(el, pose, o = {}) {
     const s = figs.get(el) || mount(el);
-    s.pose = pose; if (o.rate != null) s.rate = o.rate; if (o.limp != null) s.limp = o.limp;
-    el.closest('.pf')?.classList.toggle('is-lie', pose === 'lie');
+    s.pose = pose; if (o.rate != null) s.rate = o.rate; if (o.speed != null) s.rate = o.speed / ((pose === 'run' ? 250 : 165) * s.legK); if (o.limp != null) s.limp = o.limp;
+    el.closest('.pf')?.classList.toggle('is-lie', pose === 'lie'); el.closest('.pf')?.classList.toggle('is-aim', pose === 'aim');
     if (o.frozen != null) { s.phase = o.phase ?? 0; const a = POSE[pose](o.frozen, s); s.cur = a; apply(s, a); s.frozen = true; }
     else s.frozen = false;
     if (!s.cur) { s.cur = POSE[pose](0, s); apply(s, s.cur); }

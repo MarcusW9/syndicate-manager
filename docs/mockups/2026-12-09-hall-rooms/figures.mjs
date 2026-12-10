@@ -8,7 +8,11 @@ import { readdirSync, rmSync, mkdirSync } from 'node:fs';
 import { sectionLife } from './roomhifi.mjs';
 import { LIFE_CSS, compoundScript } from './life.mjs';
 import { SIDE_CSS } from './side.mjs';
-import { figure, PF_CSS, PF_RIG } from './figure.mjs';
+import { figure, PF_CSS, PF_RIG, buildGeo } from './figure.mjs';
+import { makeItem } from '../../../src/core/gear.js';
+
+// Each runner's weapon in the armour views (2026-12-10): items made by the game (core/gear.js makeItem), drawn by ui/art.js gearArt.
+export const ARMS = { Mist: ['rifle', 'custom'], Gale: ['bow', 'standard'], Valve: ['nunchaku', 'standard'], Static: ['pistol', 'verified'], Brass: ['rifle', 'standard'], Spool: ['pistol', 'standard'], Hex: ['rifle', 'premium'] };
 
 const CARD_CSS = `
 .pf-card { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% - 240 * var(--u))); display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; align-items: center; min-width: 170px; padding: 6px 10px 6px 6px; background: linear-gradient(180deg, #1c1f26, #121419); border: 1px solid var(--dsp-teal, #3de8d8); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
@@ -19,7 +23,10 @@ const CARD_CSS = `
 .pf.is-picked .pf-ring { display: block; }
 `;
 
-export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab }) {
+export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build = 'real' }) {
+  // file names: F for the build as first made; G-…-<build> for the other body shapes (2026-12-10)
+  const N = build === 'real' ? { home: 'F-home', phone: 'F-home-phone', clip: 'F-clip' } : { home: `G-home-${build}`, phone: `G-home-${build}-phone`, clip: `G-clip-${build}` };
+  const FT = buildGeo(build).top;
   // The runners as the game holds them, in the Crew tab's order (P's order): their face data draws the figures.
   const p0 = await open({ width: 1440, height: 900 }, [tab('crew')]);
   const ids = await p0.evaluate(() => [...document.querySelectorAll('.hx-card[data-action="open-op"]')].map((el) => el.dataset.id));
@@ -46,13 +53,16 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
   ];
   const here = PEOPLE.filter((p) => p.at);
   const face = (i) => `<span>${P[i].face}</span>`;
-  const fig = (p) => {
+  const fig = (p, kit = 'street') => {
     const [x, y] = pct(SP[p.at]);
-    const svg = figure(OPS[p.i], { id: `pf${p.i}`, hurt: p.st === 'hurt', blanket: p.blanket });
+    const arms = ARMS[P[p.i].handle];
+    const weapon = kit === 'armour' && arms ? makeItem(state, arms[0], arms[1]) : null;
+    const svg = figure(OPS[p.i], { id: `pf${p.i}${kit[0]}`, hurt: p.st === 'hurt', blanket: p.blanket, build, kit, weapon });
     return `<span class="pf is-${p.st}${p.left ? ' is-left' : ''}${p.pose === 'lie' ? ' is-lie is-shut' : ''}" data-i="${p.i}" data-pose="${p.pose}" data-seat="${SEAT[p.at] ?? ''}" style="left:${x}%;top:${y}%"><i class="pf-ring"></i>${svg}<i class="pf-alert"></i>${p.st === 'asleep' ? '<i class="lf-z">z</i><i class="lf-z">z</i>' : ''}<b>${P[p.i].handle}</b></span>`;
   };
   const fl = ['2F', '1F', 'GF'].map((t, k) => `<span class="sv-fl" style="top:${pct([0, [300, 668, 1036][k]])[1]}%">${t}</span>`).join('');
-  const scene = `<div class="ra-scene lf-scene sv-scene" style="--ar:${art.w / art.h}"><svg viewBox="0 0 ${art.w} ${art.h}" aria-hidden="true" focusable="false">${art.svg}</svg>${fl}<span class="sv-grow">+ Add a floor<small>3F · two rooms · ¥30,000</small></span>${here.map(fig).join('')}<span class="lf-say pf-say" data-say></span><div class="lf-alarm-wash"></div></div>`;
+  const sceneOf = (list, kit) => `<div class="ra-scene lf-scene sv-scene" style="--ar:${art.w / art.h};--ft:${FT}"><svg viewBox="0 0 ${art.w} ${art.h}" aria-hidden="true" focusable="false">${art.svg}</svg>${fl}<span class="sv-grow">+ Add a floor<small>3F · two rooms · ¥30,000</small></span>${list.map((p) => fig(p, p.kit ?? kit)).join('')}<span class="lf-say pf-say" data-say></span><div class="lf-alarm-wash${kit === 'armour' ? ' is-on' : ''}"></div></div>`;
+  const scene = `<div class="ra-scene lf-scene sv-scene" style="--ar:${art.w / art.h};--ft:${FT}"><svg viewBox="0 0 ${art.w} ${art.h}" aria-hidden="true" focusable="false">${art.svg}</svg>${fl}<span class="sv-grow">+ Add a floor<small>3F · two rooms · ¥30,000</small></span>${here.map(fig).join('')}<span class="lf-say pf-say" data-say></span><div class="lf-alarm-wash"></div></div>`;
   const who = `<ul class="lf-who">${PEOPLE.map((p) => `<li class="${p.st === 'hurt' ? 'is-hurt' : ''}${p.out ? ' is-out' : ''}" data-who="${p.i}">${face(p.i)}<span><b>${P[p.i].handle}</b><small>${p.where}</small></span></li>`).join('')}</ul>`;
   const grow = `<ul class="sv-gw">
     <li class="is-add"><span>3F</span><span><b>Add a floor</b><small>two rooms · the fire escape goes up with it</small></span><em>¥30,000</em></li>
@@ -79,7 +89,7 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
     const place = (i, at, s) => { const f = el(i); f.style.setProperty('--d', s + 's'); f.style.left = (SP[at][0] / W * 100) + '%'; f.style.top = (SP[at][1] / H * 100) + '%'; };
     const walk = async (i, route, speed = 260, end = 'stand') => {
       const f = el(i), run = speed >= 400;
-      pose(i, run ? 'run' : 'walk', { rate: speed / (run ? 250 : 165) });
+      pose(i, run ? 'run' : 'walk', { speed });
       for (let k = 1; k < route.length; k++) {
         const a = SP[route[k - 1]], b = SP[route[k]];
         if (Math.abs(b[0] - a[0]) > 2) f.classList.toggle('is-left', b[0] < a[0]);
@@ -133,11 +143,11 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
   const COMPOUND = (posts, cops, snap) => compoundScript(P, posts, cops, snap);
   const setInside = (html) => new Function(`document.querySelector('.hx-build').innerHTML = ${JSON.stringify(html)};`);
   const mock = () => document.body.insertAdjacentHTML('beforeend', '<span class="rm-mock">Mockup</span>');
-  const css = async (p) => { for (const c of [LIFE_CSS, SIDE_CSS, PF_CSS, CARD_CSS, '.pf-say { margin-top: calc(-240 * var(--u)) !important; }']) await p.addStyleTag({ content: c }); };
+  const css = async (p) => { for (const c of [LIFE_CSS, SIDE_CSS, PF_CSS, CARD_CSS, '.pf-say { margin-top: calc((var(--ft) - 40) * var(--u)) !important; }']) await p.addStyleTag({ content: c }); };
   const boot = async (p) => { await p.addScriptTag({ content: PF_RIG }); await p.evaluate(WAKE); };
 
   // ---- stills: now, on a desktop and a phone (whole, and pinched in on the ground floor with Static tapped)
-  for (const [name, vp] of [['F-home', { width: 1440, height: 900 }], ['F-home-phone', { width: 390, height: 844 }]]) {
+  for (const [name, vp] of [[N.home, { width: 1440, height: 900 }], [N.phone, { width: 390, height: 844 }]]) {
     const p = await open(vp, ['[data-action="hall-building"]']);
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     await css(p);
@@ -155,6 +165,26 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
       await p.waitForTimeout(300); await p.screenshot({ path: `${out}${name}-zoom.png` });
     }
     await p.close();
+  }
+
+  // ---- the raid called, everyone able in armour with their weapon (G-raid-<build>): out of the front door, Gale aiming from the nest
+  {
+    SP.r1 = [SP.frontDoor[0] + 90, FLOOR_G]; SP.r2 = [SP.frontDoor[0] + 230, FLOOR_G]; SP.r3 = [SP.frontDoor[0] + 380, FLOOR_G];
+    const RAID = [
+      { i: 2, at: 'clinicBed', st: 'hurt', pose: 'lie', blanket: '#9fc3d6', kit: 'street', where: 'Clinic · hurt, stays in bed' },
+      { i: 4, at: 'nest', st: 'alarm', pose: 'aim', left: true, where: 'The rooftop nest' },
+      { i: 3, at: 'r1', st: 'alarm', pose: 'run', left: true, where: 'To the gate' },
+      { i: 6, at: 'r2', st: 'alarm', pose: 'run', left: true, where: 'To the gate' },
+      { i: 5, at: 'r3', st: 'alarm', pose: 'run', left: true, where: 'To the window' },
+    ];
+    const raidInside = inside.replace(scene, sceneOf(RAID, 'armour'));
+    const p = await open({ width: 1440, height: 900 }, ['[data-action="hall-building"]']);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await css(p);
+    await p.evaluate(setInside(raidInside)); await boot(p); await p.evaluate(mock);
+    await p.evaluate(() => { document.querySelectorAll('.pf').forEach((el, k) => { const s = window.PF.figs.get(el.querySelector('svg')); if (s) s.phase = k * 1.3; }); document.body.insertAdjacentHTML('beforeend', '<div class="lf-banner"><i></i>Raid · police at the front gate<small>Everyone able to their posts, kitted</small></div>'); });
+    await p.waitForTimeout(700);
+    await p.screenshot({ path: `${out}G-raid-${build}.png` }); await p.close();
   }
 
   // ---- the clip: a while in the hall, the raid called, out to the posts (the same moves as S-clip)
@@ -182,6 +212,6 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
   await p.waitForTimeout(1500);
   await ctx.close();
   const webm = readdirSync(vdir).find((f) => f.endsWith('.webm'));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start.toFixed(2)), '-i', `${vdir}${webm}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', `${out}F-clip.mp4`]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start.toFixed(2)), '-i', `${vdir}${webm}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', `${out}${N.clip}.mp4`]);
   rmSync(vdir, { recursive: true, force: true });
 }

@@ -195,3 +195,38 @@ and glasses, Brass's curls and red bomber), and the side view's strengths from S
 done in code and is serviceable rather than lovely (Fallout Shelter's charm is mostly its animation), and two people with the same
 hair can be told apart only by their clothes. If the motion needs to be better, the parts and the face data carry over to a rig
 made in Rive. Regenerate: `ONLY=figures node …/capture.mjs` (`figures.mjs`, `figure.mjs`; needs ffmpeg) and `node …/figsheet.mjs`.
+
+
+## G: body shapes, armour and weapons (owner: "how a more artistic approach in body shape like the fallout shelter look like or chibi")
+
+F's people, rig and moves, in two more body shapes, then dressed for work. Nothing new is picked per person: the same face data,
+clothes and city light, with the proportions changed by a build (`figure.mjs BUILDS`): **real** (F, about seven heads tall),
+**stocky** (a head half again as big, short thick legs, wide hands and boots, a little neck: the Fallout Shelter direction) and
+**chibi** (a head twice as big, rounded, half-length legs, big eyes). All three stand at about the same height, so the building and
+its furniture don't change; the rig solves sitting, sleeping and the blanket from each shape.
+
+Most of the time they'll be seen kitted out, so each person also has an **armour** kit (from a seed of its own, `id|name|kit`): back
+and front plates, a cummerbund and pouches, a strip of LEDs in their own light, a pauldron and bracer, knee pads and shin guards,
+heavy boots with a neon sole, dark gloves and an earpiece with a mic. They carry the game's own weapons, drawn by the game's own gear
+art (`core/gear.js makeItem`, `ui/art.js gearArt`): a rifle slung on the back, a pistol in a thigh holster, the folding bow folded
+on the back, nunchaku in the belt; raised to aim, the hands are solved onto the grip and the barrel (two-joint reach), the bow held
+upright with the string drawn to the cheek. Mist: custom rifle; Gale: bow; Valve: nunchaku; Static: verified pistol; Brass: rifle;
+Spool: pistol; Hex: premium rifle.
+
+| Shot | What |
+| --- | --- |
+| `G-lineup` | The seven with weapons: portrait, then real, stocky and chibi standing side by side in street clothes |
+| `G-armour-lineup` | The same in armour, weapons up, the three builds side by side |
+| `G-armour-real`, `G-armour-stocky`, `G-armour-chibi` | Each build in armour: standing (weapon at rest), walking, running, aiming, facing left |
+| `G-sheet-stocky`, `G-sheet-chibi` | F's sheet (every pose) in the other two shapes |
+| `G-walk` | The walk and run cycles in all three shapes |
+| `G-home-stocky`, `G-home-chibi` (and `-phone`, `-phone-zoom`) | F's home stills in each shape |
+| `G-raid-real`, `G-raid-stocky`, `G-raid-chibi` | A raid: the alarm on, Mist hurt in the Clinic bed, Gale aiming from the roof nest, Valve, Static and Brass in armour running for the door with their weapons |
+| `G-clip-stocky.mp4`, `G-clip-chibi.mp4` | F's 34-second clip in each shape |
+
+What it shows: the stocky and chibi shapes read better at phone size (the head carries the face data, and that is what tells people
+apart), and they suit a home that is mostly people eating, sleeping and lounging; real suits the fights and the armour best, where
+the kit and the weapon read at their true size. Chibi makes the guns toy-like, which cuts against the tone in a raid; stocky keeps
+some weight. Not decided: the owner is still exploring the art direction. Regenerate: `ONLY=builds node …/capture.mjs` (stocky
+and chibi homes, raids and clips), `ONLY=figures node …/capture.mjs` (F and `G-raid-real`) and `node …/figsheet.mjs` (every sheet
+and lineup).
