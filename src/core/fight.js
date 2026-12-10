@@ -764,7 +764,7 @@ export function exposures(b, actions) {
     const shield = actions.find((a) => a.kind === 'shield' && a.threat === t.id);
     const v = shield ? shield.r : runner(b, t.target);
     const k = kindOf.get(v?.id);
-    const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && (k === 'board' || k === 'carry') }) : 0;
+    const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && (k === 'board' || k === 'carry' || (k === 'suppress' && FIGHT.suppress.open)) }) : 0;
     return { id: t.id, enemy: t.enemy, target: v?.id ?? null, shieldedBy: shield?.r.id ?? null, chance, hit: t.hit, lands: landsOn(v, t.hit) };
   });
 }
@@ -1050,7 +1050,7 @@ export function startRound(b, rng) {
     const inVan = b.runners.filter((r) => r.aboard && !r.down && !r.dead).sort(fastFirst);
     for (const d of outsideDown(b)) { const back = inVan.shift(); if (back) { back.aboard = false; say('climb', 'climbBack', { who: back.handle, target: d.handle }); } }
   }
-  for (const r of b.runners) { r.hunker = false; r.boarding = false; }
+  for (const r of b.runners) { r.hunker = false; r.boarding = false; r.suppressing = false; }
   telegraph(b, rng);
   b.drawn = true;
   for (const e of b.enemies) if (e.pinned?.spent === b.round && !e.out && !e.fled) say('pin', 'pinnedRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'pinned' }); // a pin from last round costs this one
@@ -1440,6 +1440,7 @@ export function playRound(b, rng) {
         const S = FIGHT.suppress;
         b.quiet = false;
         r.suppressUsed = (r.suppressUsed ?? 0) + 1; // a magazine spent, landed or not (FIGHT.suppress.uses)
+        if (S.open) r.suppressing = true; // in the open this round to lay the fire (FIGHT.suppress.open)
         const x = roll(sv(r, attackStat(r)), attackDiff(b.diff) + FIGHT.attackStep, r.strong);
         const shots = b.threats.filter((t) => t.kind === 'aim' && !t.cancelled && (b.enemies.find((e) => e.n === t.enemy)?.group ?? 0) === a.group)
           .sort((p, q) => shotValue(q, b) - shotValue(p, b)).slice(0, S.cap);
@@ -1465,7 +1466,7 @@ export function playRound(b, rng) {
       // Switched off (2026-11-20, the Cytotoxic sweep): a payload's `dot.weaken` ({ aim, hitShare }) takes `aim` off an infected shooter's chance
       // and scales its hit. No payload in the game sets it; if one ever does, the telegraph and the preview must show it too (shown risk = used risk).
       const wk = e.infected && PAYLOADS[e.infected.payload]?.dot?.weaken;
-      const c0 = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
+      const c0 = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding || v.suppressing }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
       const c = t.suppressed === 'halve' ? c0 / 2 : t.suppressed === 'minus' ? Math.max(0, c0 - FIGHT.suppress.minus) : c0; // Suppress (trial)
       const hit = rng() < c;
       const slots = { enemy: E(e.n), who: v.handle };

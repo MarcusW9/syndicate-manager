@@ -20,13 +20,16 @@ import { createNewGame } from '../src/core/state.js';
 import { makeRng } from '../src/core/rng.js';
 import * as F from '../src/core/fight.js';
 import { FIGHT } from '../src/data/fights.js';
+import { rollTarget } from '../src/core/risk.js';
 
 const N = Number(process.argv[2] ?? 400);
 // Round 2 (2026-12-10, the owner: "halve with ammunition, two a fight"): `uses` is how many times a fight the runner may suppress (null:
 // no limit, round 1). ROUND=1 puts back round 1's line-ups.
 const ROUND1 = { attack: null, minus: { mode: 'minus' }, halve: { mode: 'halve' }, cancel: { mode: 'cancel' }, 'smart-halve': { mode: 'halve', smart: true }, 'smart-cancel': { mode: 'cancel', smart: true }, 'halve-cap2': { mode: 'halve', cap: 2 }, 'cancel-cap2': { mode: 'cancel', cap: 2 } };
 const ROUND2 = { attack: null, 'halve, no limit': { mode: 'halve', uses: null }, 'halve x2': { mode: 'halve', uses: 2 }, 'smart halve x2': { mode: 'halve', uses: 2, smart: true }, 'halve x1': { mode: 'halve', uses: 1 }, 'halve x3': { mode: 'halve', uses: 3 } };
-const LINEUPS = process.env.ROUND === '1' ? Object.fromEntries(Object.entries(ROUND1).map(([k, v]) => [k, v && { uses: null, ...v }])) : ROUND2;
+// Round 3 (2026-12-10, the owner: "open ground for the suppressor"): two magazines and the suppressor in the open that round (`open`).
+const ROUND3 = { attack: null, 'halve x2, in cover': { mode: 'halve', uses: 2, open: false }, 'halve x2, open': { mode: 'halve', uses: 2, open: true }, 'smart halve x2, open': { mode: 'halve', uses: 2, open: true, smart: true }, 'halve no limit, open': { mode: 'halve', uses: null, open: true } };
+const LINEUPS = process.env.ROUND === '2' ? ROUND2 : process.env.ROUND === '1' ? Object.fromEntries(Object.entries(ROUND1).map(([k, v]) => [k, v && { uses: null, ...v }])) : ROUND3;
 const was = { ...FIGHT.suppress };
 const pct = (n, d) => `${d ? Math.round((n / d) * 100) : 0}%`;
 
@@ -56,8 +59,11 @@ function worthIt(b) {
 
 function fight(i, { threat, approach, risk }, lineup) {
   const L = LINEUPS[lineup];
-  Object.assign(FIGHT.suppress, was, L ? { on: true, mode: L.mode, cap: L.cap ?? was.cap, uses: L.uses ?? null } : { on: false });
-  const b = F.buildFight({ type: 'holdYard', diff: 10 + threat * 2, threat, site: 'docks', crew: crew(i), approach, risk }, makeRng(1000 + i));
+  Object.assign(FIGHT.suppress, was, L ? { on: true, mode: L.mode, cap: L.cap ?? was.cap, uses: L.uses ?? null, open: L.open ?? false } : { on: false });
+  // The fight's difficulty as a real job's (round 3 on; core/incidents.js incidentDifficulty, fight.js fightDiff): rounds 1 and 2 used
+  // 10 + 2 x threat, 2 to 3 higher, which put every enemy shot at the aim ceiling, so cover (and the open-ground cost) changed nothing.
+  const diff = process.env.ROUND === '1' || process.env.ROUND === '2' ? 10 + threat * 2 : F.fightDiff(Math.round(rollTarget({ threat })));
+  const b = F.buildFight({ type: 'holdYard', diff, threat, site: 'docks', crew: crew(i), approach, risk }, makeRng(1000 + i));
   const rng = makeRng(5000 + i);
   const me = b.runners[0].id;
   const t = { tried: 0, landed: 0 };

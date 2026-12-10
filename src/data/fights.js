@@ -21,7 +21,9 @@ export const FIGHT = {
   // (no shot), or 'minus' (`minus` off the chance, 0.1 = the −2 a roll step is worth). Not on the round screen: the preview does not show it.
   // `uses`: the owner's cost (2026-12-10, "halve with ammunition, two a fight"): each runner may suppress this many times a fight, landed or
   // not (null: no limit, the first trial).
-  suppress: { on: false, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, onlyAssault: true },
+  // `open`: the owner's second cost (2026-12-10, "open ground for the suppressor"): a runner suppressing stands in the open that round, so
+  // every shot at them that round is against open ground, whether the roll lands or not.
+  suppress: { on: false, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, open: true, onlyAssault: true },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,
   // HP (2026-11-18, the move from pips: one old pip is hpUnit HP, and every amount below is in HP). hpUnit is also the size of a
