@@ -930,6 +930,18 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .tbadge.is-open .tbadge__oct { background: color-mix(in srgb, var(--c) 30%, var(--panel)); }
 .tbadge.is-open .tbadge__name { color: var(--c); }
 .tbadge:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.tbadges--small { display: flex; flex-wrap: wrap; gap: 8px 4px; } /* a name's traits (ui/tongs.js nameBadge; A3 of docs/mockups/2026-12-10-name-badges/) */
+.tbadges--small li { width: 84px; }
+.tbadges--small .tbadge { cursor: default; }
+.tbadges--small .tbadge__oct { width: 40px; height: 40px; }
+.tbadges--small .tbadge__oct .traitart { width: 28px; height: 28px; }
+.tbadges--small .tbadge__name { font-size: 0.6rem; letter-spacing: 0.05em; }
+.tbadges--small .tbadge__sub { font-size: 0.52rem; }
+.tbadge--unseen { --c: var(--muted); }
+.tbadge--unseen .tbadge__oct { background: transparent; color: var(--muted); }
+.tbadge--unseen .tbadge__oct::before { opacity: 0.45; }
+.tbadge--unseen .tbadge__oct b { position: relative; font-family: var(--display, inherit); font-size: 1rem; }
+.tbadge--unseen .tbadge__name { color: var(--muted); }
 .tipcard--earned { border-left-color: #5fe0a5; }
 .tipcard--lately { border-left-color: #ff9a5a; }
 .tipcard--born { border-left-color: var(--muted); }
