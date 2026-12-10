@@ -1081,6 +1081,12 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .otile__link::before { content: ''; position: absolute; inset: 0; } /* the whole Overwatch tile is the link's 44px+ target */
 .otile.is-off { position: relative; }
 .otile:hover:not(.is-off), .otile:focus-visible { border-color: var(--accent-2); }
+/* Wider than a phone, on the board: the icon over the words, centred like "+ Extra", the role free to wrap. Beside the icon a 104px
+   column left about 52px for the words and cut "+ Overwatch" short (owner, 2026-12-10). The phone's own rules are above. */
+@container board (min-width: 470px) {
+  .board .otile { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 5px; }
+  .board .otile b { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+}
 /* Every slot the same size (owner, 2026-12-04): ui/board.js fitSlots sets --slot-h to the tallest card's height; empty slots and tiles
    stretch to it, their words centred. Supersedes the short Outside tiles (2026-11-26) once anyone is on the board. */
 .board__mat[style*="--slot-h"] .pcols > * { min-height: var(--slot-h); }
