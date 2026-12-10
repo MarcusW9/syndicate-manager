@@ -4155,7 +4155,10 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-status { margin: 0 0 0 auto; padding-bottom: 12px; color: var(--muted); font-size: 0.95rem; }
 .jx-status b { color: var(--text); font-weight: 600; }
 .jx-cols { display: grid; gap: 20px; align-items: start; }
-.jx-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.jx-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
+/* Each panel keeps to the column (2026-12-10): without this a row that won't wrap (a Needs you title) widened the
+   whole column past a 390 phone, and the monkey test caught the Tong page 29px too wide. */
+.jx-side > * { min-width: 0; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .jx-cols { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
 @media (max-width: 699px) {
   .jx-head { gap: 8px; } .jx-status { order: -1; margin: 0; padding: 0; font-size: 0.9rem; }
@@ -5194,6 +5197,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 /* A phone on its side: the side column goes under the main one, as on a phone (two columns left it too narrow for the ladder). */
 @media (max-width: 1099px) and (max-height: 520px) { .tx-cols { grid-template-columns: minmax(0, 1fr); } }
 .tx-side .jx-ph__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tx-need .dsp-row__title, .tx-need .dsp-row__sub { white-space: normal; overflow-wrap: anywhere; } /* a long hall or runner name wraps, not cut */
 
 /* ---------------------------------------------------------------------------------------------------------
    Roster as an instrument (2026-12-09; ui/crew.js renderCrew, rosterSide, rosterCard, fitRoster). The owner's pick B, the
