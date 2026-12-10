@@ -35,12 +35,18 @@ const FIGHT_STATS = ['combat', 'cool', 'medical', 'social', 'tech'];
 const step = (item) => TIERS[item?.tier]?.step ?? 0;
 
 /**
- * A loud run is a fight (owner, 2026-10-29: "every loud run pretty much"): on a loud approach, or
- * once the crew has gone loud, the first danger incident with guards in it always becomes a fight,
- * whatever the roll. After that the usual rule holds: only an unsaved failure starts one.
- * Going loud at the alert call-in clears am.fought, so a run that fought before the alarm fights again (2026-12-10).
+ * A loud run is a fight (owner, 2026-10-29: "every loud run pretty much"; 2026-12-10: "when we choose to go loud the rest
+ * of it should go loud, and loud missions chosen should also have more fights"): on a loud approach, or once the crew has
+ * gone loud, every danger incident with guards in it becomes a fight, whatever the roll (winning it gets the jump).
+ * The planning read already counted every one (core/squad.js coverage, `forced`).
  */
-export const loudFightDue = (am, inc) => Boolean((am.approach === 'loud' || am.wentLoud) && inc.danger && inc.guards && !am.fought);
+export const loudFightDue = (am, inc) => Boolean((am.approach === 'loud' || am.wentLoud) && inc.danger && inc.guards);
+
+/** What an incident becomes once the crew has gone loud (2026-12-10): short of the target, a guard; the target, the room to hold. */
+export const loudIncident = (am, id, zone, INC) => {
+  if (!am.wentLoud || INC[id]?.danger) return id;
+  return zone === 'target' ? 'hold' : 'guard';
+};
 
 /**
  * The guards a run will meet, for the plan to show on their posts before they come into it (shown
@@ -53,7 +59,7 @@ export function guardPosts(am) {
   const out = [];
   (am.queue ?? []).forEach((q, i) => {
     if (i < am.step || q.type !== 'incident') return;
-    const id = am.wentLoud && q.zone !== 'target' && !INCIDENTS[q.id]?.danger ? 'guard' : q.id;
+    const id = loudIncident(am, q.id, q.zone, INCIDENTS);
     const inc = INCIDENTS[id];
     if (inc?.danger && inc.guards) out.push({ step: i, zone: q.zone, incident: id, guards: guardsFor(am.threat ?? 1, inc.guards).length });
   });

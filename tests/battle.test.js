@@ -407,7 +407,7 @@ test('a v25 or v26 save upgrades: jobs get no fight on, and know if they have fo
   assert.equal(done.activeMission.done, true);
 });
 
-test('going loud after an earlier fight still brings a fight at the next guards (2026-12-10)', () => {
+test('going loud makes the rest of the job a fight: every guard after it, and the target, even after an earlier fight (2026-12-10)', () => {
   // The report: a run fought on the way in, hit the alarm, went loud, and met no more fights on the way to the target.
   // Each run here has guards still ahead; it is marked as having fought already, the alarm goes up, and the crew goes loud.
   const fights = (x) => x.activeMission.events.filter((e) => e.kind === 'battle' && e.phase === 'start').length;
@@ -421,7 +421,11 @@ test('going loud after an earlier fight still brings a fight at the next guards 
     am.pending = { kind: 'alert' };
     let t = M.resolvePending(s, 'loud');
     assert.equal(t.activeMission.wentLoud, true);
-    assert.equal(t.activeMission.fought, false, `seed ${seed}: going loud owes a fight`);
+    const posts = guardPosts(t.activeMission);
+    assert.ok(posts.some((p) => p.zone === 'target' && p.incident === 'hold'), `seed ${seed}: the target is a room to hold once loud`);
+    for (const q of t.activeMission.queue.slice(t.activeMission.step)) {
+      if (q.type === 'incident' && q.id !== 'finaleFight') assert.ok(posts.some((p) => p.step === t.activeMission.queue.indexOf(q)), `seed ${seed}: ${q.id} in ${q.zone} has guards once loud`);
+    }
     const before = fights(t);
     for (let g = 0; g < 300 && !t.activeMission.done && !t.activeMission.battle && t.activeMission.step <= next.step; g++) {
       t = t.activeMission.pending ? M.resolvePending(t, M.describePending(t).choices.find((c) => !c.exit && c.id !== 'fight')?.id ?? M.describePending(t).choices.find((c) => c.exit).id) : autoStep(t, { force: true });
@@ -431,4 +435,24 @@ test('going loud after an earlier fight still brings a fight at the next guards 
     checked++;
   }
   assert.ok(checked >= 3, `checked ${checked} runs`);
+});
+
+test('a loud run fights every guard in its way, not only the first (2026-12-10)', () => {
+  let twice = 0; let runs = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    // A seasoned, armed crew (every stat +4, a sidearm and a vest), so the run lives past its first fight.
+    const g = createNewGame({ seed, startCrew: 'fresh' });
+    for (const op of g.crew) { for (const k of Object.keys(op.stats)) op.stats[k] = Math.min(20, op.stats[k] + 4); arm(g, op.id, 'pistol:verified', 'vest:verified'); }
+    g.jobs = [];
+    addOffer(g, 'exit_interview');
+    const s = M.startMission(g, g.jobs[0].id, g.crew.slice(0, 3).map((o) => o.id), 'loud');
+    const am = autoRun(s, 'committed').activeMission;
+    const starts = am.events.filter((e) => e.kind === 'battle' && e.phase === 'start').length;
+    // Every danger incident the run met with guards in it was a fight, whatever the roll.
+    const guarded = am.events.filter((e) => e.kind === 'roll' && e.incident && INCIDENTS[e.incident]?.danger && INCIDENTS[e.incident]?.guards).length;
+    assert.ok(starts >= guarded, `seed ${seed}: ${guarded} guards met, ${starts} fights`);
+    runs++;
+    if (starts >= 2) twice++;
+  }
+  assert.ok(twice / runs > 0.3, `loud runs with two fights or more: ${twice}/${runs}`);
 });
