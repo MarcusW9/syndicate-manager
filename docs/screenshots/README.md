@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-10 | Tong screen says each thing once | (this change) | Tong › Halls before and after (`00`/`01`, wide; `10`/`11`, phone, where the page no longer shows behind the tab bar), `02-after-scrolled` (a solid top bar), and `compare-side` (the side column before and after). | [`2026-12-10-tong-trims/`](2026-12-10-tong-trims/) |
 | 2026-12-10 | Tong's rank panel says Rankings | (this change) | Only Halls from `scripts/capture-tong.mjs` (wide, phone, phone on its side): the side panel headed "Tong // Rankings", link "See the full rankings ›". | [`2026-12-10-tong-rankings/`](2026-12-10-tong-rankings/) |
 | 2026-12-10 | Sidearms take two bag cells | (this change) | The usual set, then `80`-`83` from the new `scripts/capture-sidearm-cells.mjs` (two sidearms side by side in a bag, a sidearm with a trauma kit and a rifle, the Armoury's carried list, the Shop's sidearms, at 390 and 360) and `70`-`72` from `scripts/capture-gun-parts.mjs` with the sidearms in their two-cell frame. | [`2026-12-10-sidearm-two-cells/`](2026-12-10-sidearm-two-cells/) |
 | 2026-12-10 | Softer gun frames | (this change) | `00-frames-before` and `01-frames-after` (every rifle and sidearm frame, own parts, before and after the corners were eased), then `70`-`72` from `scripts/capture-gun-parts.mjs` as in `2026-12-10-gun-parts/`. | [`2026-12-10-softer-guns/`](2026-12-10-softer-guns/) |

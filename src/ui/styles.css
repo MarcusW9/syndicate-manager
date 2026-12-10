@@ -807,7 +807,7 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .panel::after { content: ''; position: absolute; top: 0; left: 0; width: 36px; height: 2px; background: var(--accent-2); opacity: 0.8; pointer-events: none; }
 
 /* Top bar: a translucent readout strip with a red tick under the date. */
-.topbar { background: rgba(10, 12, 15, 0.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.topbar { background: rgb(10, 12, 15); border-bottom: 1px solid var(--line); } /* solid (2026-12-10): a translucent bar let the page show through */
 .topbar::after { content: ''; position: absolute; left: 16px; bottom: -1px; width: 48px; height: 2px; background: var(--accent); }
 .topbar__date { font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 .topbar__stats { font-size: 1.05rem; font-weight: 600; }
@@ -847,7 +847,7 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .pill { font-size: 0.8rem; }
 
 /* Tabs: display face; the active one gets a red bar and a small square marker. */
-.nav { background: rgba(10, 12, 15, 0.96); }
+.nav { background: rgb(10, 12, 15); }
 .nav__btn { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.95rem; font-weight: 600; }
 /* Five tabs across a phone (Ops joined 2026-11-06): a little tighter so TODAY with its count fits 78px. */
 @media (max-width: 899px) and (min-height: 520.1px), (max-width: 639px) { .nav__btn { letter-spacing: 0.06em; font-size: 0.88rem; padding: 0 2px; } }
@@ -3315,7 +3315,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 }
 .theme-red h1, .theme-red h2 { color: #ff5a6e; }
 .theme-red h2::after, .theme-red .foldh2__line { background: linear-gradient(90deg, rgba(255, 61, 95, 0.5), transparent); }
-.theme-red .topbar { border-bottom: 1px solid var(--accent); background: rgba(13, 8, 9, 0.92); }
+.theme-red .topbar { border-bottom: 1px solid var(--accent); background: rgb(13, 8, 9); }
 .theme-red .topbar::after { display: none; }
 .theme-red .panel { border-color: #3a1820; }
 .theme-red .panel::after { background: var(--accent); }
@@ -3325,7 +3325,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .theme-red .subtab.is-on { color: var(--accent-2); box-shadow: inset 0 -2px 0 var(--accent-2); }
 .theme-red .row { background: #170d10; border-color: #3a1820; }
 .theme-red .row.is-read { background: transparent; }
-.theme-red .nav { background: rgba(13, 8, 9, 0.96); }
+.theme-red .nav { background: rgb(13, 8, 9); }
 .theme-red .nav__btn { color: #c0606d; }
 .theme-red .nav__btn.is-active { color: var(--accent-2); }
 .theme-red .jobcard__name { color: #ff8a98; }
