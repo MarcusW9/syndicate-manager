@@ -2295,7 +2295,8 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .finale__tag { font: 600 0.66rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .finale__tag.is-good { color: #5fe0a5; } .finale__tag.is-warn { color: var(--warn); } .finale__tag.is-bad { color: var(--danger); } .finale__tag.is-star { color: #f2d541; }
 .finale__line { margin: 0; color: var(--muted); font-size: 0.9rem; }
-.finale__btns { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 8px; }
+.finale__btns { width: 100%; display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.finale__btns .btn { flex: 0 0 auto; min-width: 120px; min-height: 44px; padding-left: 22px; padding-right: 22px; } /* sized to their words (owner, 2026-12-10: "the buttons can be shorter themselves") */
 .finale__btns .btn--ghost { border: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .finale, .finale__card, .finale--stamped .finale__card, .finale__stamp, .finale__title, .finale__op { animation: none; } .finale__stamp { opacity: 1; } }
 
@@ -3051,6 +3052,10 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .tiertag { white-space: nowrap; }
 /* The tier as the picture's outline (owner, 2026-11-14): a drawn item shows its tier in its frame, so its row needs no
    tag. Standard keeps the plain frame; the tier's name stays in the item's own text and its aria-label. */
+/* The rarity as the picture's background too (owner, 2026-12-10: "on the other pages where the loot is they can stay normal but give them the
+   background colour for rarity"): the drawing's own dark backdrop (.gearart__bg) is cleared and the frame is filled in the tier's colour. */
+.tierframe { --tc: var(--tier-grey); background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 42%, #0b0d12), color-mix(in srgb, var(--tc) 16%, #0b0d12)) !important; }
+.tierframe .gearart__bg { fill: transparent; }
 .tierframe--green { --tc: var(--tier-green); }
 .tierframe--blue { --tc: var(--tier-blue); }
 .tierframe--purple { --tc: var(--tier-purple); }
@@ -3290,19 +3295,29 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
   .founder__traits, .founder__wage { font-size: 0.7rem; }
 }
 
-/* The finale (the result and the team) on a phone on its side (landscape audit, 2026-11-19): one tall column ran past the 390px screen, the
-   stamp cut off at the top and the Continue button below the fold. Two columns instead: the stamp and the pay on the left, the team on the
-   right, the buttons across the bottom. */
+/* The finale (the result and the team) on a phone on its side (landscape audit, 2026-11-19, two columns; owner 2026-12-10: "instead of sitting
+   next to each other in a row it should be under one another, Job, people, loot"): one column as on an upright phone, made shorter to fit 390px:
+   the chop smaller, smaller faces, the spoils small; the buttons stay pinned to the card's foot if it ever has to scroll. */
 @media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
-  .finale { padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); }
-  .finale__card { width: min(720px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 16px; row-gap: 6px; padding: 12px 16px 12px; align-items: center; }
-  .finale__card > .finale__kicker, .finale__card > .finale__stamp, .finale__card > .finale__title, .finale__card > .finale__pay { grid-column: 1; }
-  .finale__card > .finale__team { grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: center; }
-  .finale__card > .finale__line { grid-column: 2; grid-row: 4; }
-  .finale__card > .finale__btns { grid-column: 1 / -1; margin-top: 4px; }
-  .finale__stamp { margin: 2px 0; }
-  .finale__title { margin: 4px 0; }
-  .finale__op { padding: 6px 4px 6px; }
+  .finale { padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
+  .finale__card { width: min(560px, 100%); gap: 4px; padding: 8px 16px 0; }
+  .finale__stamp { margin: 2px 0 0; padding: 3px 8px 2px; } /* the chop keeps its stacked shape (owner: "not elongated"), only smaller */
+  .finale__stamp .seal__line { font-size: 0.9rem; }
+  .finale__stamp .seal__zh { margin-top: 2px; padding-top: 2px; font-size: 0.62rem; }
+  .finale__title { margin: 2px 0; font-size: 1.2rem; }
+  .finale__pay { margin: 0; font-size: 1.2rem; }
+  .finale__team { margin: 2px 0 0; gap: 8px; }
+  /* Each person a slim tile, the face beside the name and what happened to them (so the stacked chop fits, 2026-12-10). */
+  .finale__op { width: auto; min-width: 128px; grid-template-columns: 36px auto; grid-auto-flow: row; justify-items: start; align-items: center; column-gap: 8px; row-gap: 0; padding: 4px 10px 4px 4px; text-align: left; }
+  .finale__op .face { grid-row: 1 / span 4; }
+  .finale__op > :not(.face) { grid-column: 2; }
+  .finale__op .face, .finale__op .face svg { width: 36px; height: 36px; }
+  .finale__op b { font-size: 0.85rem; }
+  .finale__card > .spoilrow { margin: 2px 0 0; gap: 3px; }
+  .finale__card > .spoilrow .spoilrow__item { --sq: 48px; width: 112px; }
+  .finale__card > .spoilrow .spoilrow__items { gap: 6px; } /* close together, as upright (owner, 2026-12-10) */
+  .finale__line { margin: 0; font-size: 0.85rem; }
+  .finale__btns { position: sticky; bottom: 0; width: calc(100% + 32px); margin: 4px -16px 0; padding: 6px 16px 8px; background: #12151c; }
   /* The face-off sits over a map only about 300px wide here, so it takes the same small size it has on a phone held upright. */
   .duel { gap: 4px; padding: 10px 8px 44px; }
   .duel__face { width: 52px; height: 52px; }
@@ -3626,6 +3641,31 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .spoils__go .btn { min-height: var(--tap, 44px); }
 .spoils__go .btn span { display: block; font: 600 0.72rem system-ui, sans-serif; letter-spacing: 0; text-transform: none; opacity: 0.85; }
 .spoils__who { margin: 8px 0 0; color: var(--muted); }
+/* Nothing dropped (2026-12-09): the same frame, grey and flat, one line, not tappable. */
+.spoils--none { display: grid; grid-template-columns: 1fr; gap: 2px; cursor: default; padding: 8px 12px; }
+.spoils--none .spoils__eff { color: var(--muted); }
+/* The report at the job's end (ui/messages.js renderDebrief, 2026-12-09): inside the result card, under its title and pay. The spoils there and on the end card: a row of pieces, no panel (ui/gear.js spoilsStrip, 2026-12-10). */
+.resultcard .report--debrief { margin: 10px 0 14px; text-align: left; }
+.spoilrow { display: grid; justify-items: center; gap: 8px; margin: 10px 0 14px; }
+.spoilrow__kick { display: flex; align-items: center; gap: 10px; width: 100%; color: var(--muted); font: 700 0.72rem var(--display); letter-spacing: 0.2em; text-transform: uppercase; }
+.spoilrow__kick::before, .spoilrow__kick::after { content: ''; flex: 1; height: 1px; background: color-mix(in srgb, var(--muted) 35%, transparent); }
+.report--debrief .spoilrow { justify-items: start; } .report--debrief .spoilrow__kick::before { display: none; }
+.spoilrow__none { color: var(--muted); }
+/* Destiny's reward squares (2026-12-10): one size for every piece, the rarity's colour as the fill, a long gun corner to corner. */
+.spoilrow__items { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.report--debrief .spoilrow__items { justify-content: flex-start; }
+.spoilrow__item { --tc: var(--tier-grey); --sq: 72px; display: grid; justify-items: center; align-content: start; gap: 2px; width: calc(var(--sq) + 28px); min-width: 0; text-align: center;
+  animation: spoil-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; animation-delay: calc(0.15s + var(--i, 0) * 0.2s); }
+.spoilrow__item--green { --tc: var(--tier-green); } .spoilrow__item--blue { --tc: var(--tier-blue); } .spoilrow__item--purple { --tc: var(--tier-purple); } .spoilrow__item--gold { --tc: var(--tier-gold); }
+.spoilrow__pic { position: relative; display: grid; place-items: center; width: var(--sq); height: var(--sq); margin-bottom: 4px; overflow: hidden; padding: 6px; border: 1px solid color-mix(in srgb, #fff 35%, var(--tc));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 55%, #0b0d12), color-mix(in srgb, var(--tc) 20%, #0b0d12)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 12px color-mix(in srgb, var(--tc) 22%, transparent); }
+.spoilrow__pic svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.spoilrow__pic--long { padding: 0; }
+.spoilrow__pic--long svg { width: 118%; max-width: none; height: auto; transform: rotate(-32deg); }
+.spoilrow__name { color: var(--tc); font: 700 0.85rem/1.15 var(--display); letter-spacing: 0.03em; overflow-wrap: anywhere; }
+.spoilrow__kind { color: var(--muted); font: 600 0.7rem/1.15 var(--display); letter-spacing: 0.04em; }
+@keyframes spoil-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .spoilrow__item { animation: none; } }
 /* The spoils bay (2026-12-03, owner: slots lined up like the inventory, and the loot drops in; the more it is worth, the bigger the landing).
    A row of BAG.cols cells; the piece takes as many as it does in the carry grid (--n). On a report's first open (.spoils--drop) it falls into
    its slot; Custom and up add rings and rays and shake the card; Premium more; Apex flashes the card and throws sparks. Display only. */
