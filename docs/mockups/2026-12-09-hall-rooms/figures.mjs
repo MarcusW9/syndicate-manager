@@ -23,7 +23,7 @@ const CARD_CSS = `
 .pf.is-picked .pf-ring { display: block; }
 `;
 
-export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build = 'real' }) {
+export async function runFigures({ b, open, P, problems, out, panel, state, CSS, vis, tab, build = 'real', baseOnly = false }) {
   // file names: F for the build as first made; G-…-<build> for the other body shapes (2026-12-10)
   const N = build === 'real' ? { home: 'F-home', phone: 'F-home-phone', clip: 'F-clip' } : { home: `G-home-${build}`, phone: `G-home-${build}-phone`, clip: `G-clip-${build}` };
   const FT = buildGeo(build).top;
@@ -145,6 +145,42 @@ export async function runFigures({ b, open, P, problems, out, panel, state, CSS,
   const mock = () => document.body.insertAdjacentHTML('beforeend', '<span class="rm-mock">Mockup</span>');
   const css = async (p) => { for (const c of [LIFE_CSS, SIDE_CSS, PF_CSS, CARD_CSS, '.pf-say { margin-top: calc((var(--ft) - 40) * var(--u)) !important; }']) await p.addStyleTag({ content: c }); };
   const boot = async (p) => { await p.addScriptTag({ content: PF_RIG }); await p.evaluate(WAKE); };
+
+  // ---- the base close up (2026-12-10; owner: "in the base definitely looks good can I see them animated"): the building alone,
+  // filling the frame so the people are about 150px tall, the same moves as the clip, held at the start to show them at rest.
+  // G-base-<build>.mp4. ONLY=base runs just these, for all three builds.
+  if (baseOnly) {
+    const W = 1280, H = Math.round(W / (art.w / art.h) / 2) * 2;
+    const bdir = `${out}.video-base/`; rmSync(bdir, { recursive: true, force: true }); mkdirSync(bdir, { recursive: true });
+    const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: bdir, size: { width: W, height: H } } });
+    const t0 = Date.now();
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => problems.push('base: ' + e.stack.split('\n').slice(0, 3).join(' | ')));
+    await p.goto('http://localhost:5198/');
+    await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, state);
+    await p.reload(); await p.waitForTimeout(800);
+    await vis(p, '[data-action="nav"][data-id="tong"]').click();
+    await vis(p, '[data-action="hall-page"][data-id="oldTown"]').click(); await p.waitForTimeout(300);
+    await vis(p, tab('build')).click(); await p.waitForTimeout(300);
+    await p.addStyleTag({ content: CSS }); await css(p);
+    await p.evaluate(setInside(inside)); await boot(p); await p.evaluate(PAGE);
+    // the scene out of the page's layout onto the body, alone (the rest stays in the page, hidden, for the who's-where updates)
+    await p.evaluate(() => document.body.appendChild(document.querySelector('.sv-scene')));
+    await p.addStyleTag({ content: `body { margin: 0; overflow: hidden; background: #07090d; }
+      body > :not(.sv-scene):not(.lf-banner) { display: none !important; }
+      body > .sv-scene { display: block; position: absolute; left: 0; top: 0; width: ${W}px !important; max-width: none !important; margin: 0 !important; }` });
+    await p.waitForTimeout(500);
+    const start = (Date.now() - t0) / 1000;
+    await p.waitForTimeout(2500);
+    await p.evaluate(() => window.__side.idle());
+    await p.evaluate(() => window.__side.alarm());
+    await p.waitForTimeout(1500);
+    await ctx.close();
+    const webm = readdirSync(bdir).find((f) => f.endsWith('.webm'));
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start.toFixed(2)), '-i', `${bdir}${webm}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', `${out}G-base-${build}.mp4`]);
+    rmSync(bdir, { recursive: true, force: true });
+    return;
+  }
 
   // ---- stills: now, on a desktop and a phone (whole, and pinched in on the ground floor with Static tapped)
   for (const [name, vp] of [[N.home, { width: 1440, height: 900 }], [N.phone, { width: 390, height: 844 }]]) {

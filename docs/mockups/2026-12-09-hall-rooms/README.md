@@ -225,10 +225,12 @@ Spool: pistol; Hex: premium rifle.
 | `G-home-stocky`, `G-home-chibi` (and `-phone`, `-phone-zoom`) | F's home stills in each shape |
 | `G-raid-real`, `G-raid-stocky`, `G-raid-chibi` | A raid: the alarm on, Mist hurt in the Clinic bed, Gale aiming from the roof nest, Valve, Static and Brass in armour running for the door with their weapons |
 | `G-clip-stocky.mp4`, `G-clip-chibi.mp4` | F's 34-second clip in each shape |
+| `G-base-real.mp4`, `G-base-stocky.mp4`, `G-base-chibi.mp4` | The base close up (owner: "in the base definitely looks good can I see them animated"): the building alone, 1280 wide, so people are about 150px tall; everyone at rest for a few seconds, then the clip's moves (Static to Mist with noodles, Valve to the terminal, Brass down the fire escape), the raid called and everyone out |
 
 What it shows: the stocky and chibi shapes read better at phone size (the head carries the face data, and that is what tells people
 apart), and they suit a home that is mostly people eating, sleeping and lounging; real suits the fights and the armour best, where
 the kit and the weapon read at their true size. Chibi makes the guns toy-like, which cuts against the tone in a raid; stocky keeps
 some weight. Not decided: the owner is still exploring the art direction. Regenerate: `ONLY=builds node …/capture.mjs` (stocky
 and chibi homes, raids and clips), `ONLY=figures node …/capture.mjs` (F and `G-raid-real`) and `node …/figsheet.mjs` (every sheet
-and lineup).
+and lineup); `ONLY=base node …/capture.mjs` for the three base close-ups. The owner's call after G: the figures are for the base,
+not for fights, for now (hard to read at fight scale).
