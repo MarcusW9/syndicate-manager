@@ -6,7 +6,7 @@
 // critical (a serious injury at worst); every decision it raises has an exit; every modifier it
 // uses shows in the roll's notes, the same numbers the planning read uses.
 
-import { INCIDENTS, ZONES, ZONE_POOLS, OFF_APPROACH, ALERT_MAX } from '../data/incidents.js';
+import { INCIDENTS, ZONES, ZONE_POOLS, OFF_APPROACH, ALERT_MAX, ALERT_FIGHT } from '../data/incidents.js';
 import { DISTRICT_INCIDENTS } from '../data/districtIncidents.js';
 import { crewRoll, effectiveStat } from './crew.js';
 import { successChance, rollTarget } from './risk.js';
@@ -14,7 +14,7 @@ import { overwatchKit, baseKit } from './gear.js';
 import { BATTLE } from '../data/battle.js';
 import { FIGHT } from '../data/fights.js';
 
-export { ZONES, ALERT_MAX };
+export { ZONES, ALERT_MAX, ALERT_FIGHT };
 export const incidentById = (id) => INCIDENTS[id] ?? null;
 
 /** An incident with its district's own lines where written (data/districtIncidents.js), else the generic ones. */

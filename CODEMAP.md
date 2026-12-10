@@ -20,7 +20,7 @@ How battles work (both engines, every number, the death rule): `docs/BATTLES.md`
 | beat | `revealBeat` | `core/mission.js` |
 | zone | `enterZone` | `core/mission.js` |
 | incident | `runIncident` (roll, save, cost; an unsaved danger incident starts a fight; an authored `finaleFight` replaces the target incident and starts the extraction directly) | `core/mission.js` |
-| battle | `runBattle` (one round, then `afterRound`); on a loud run (or once gone loud) every guard starts one, and going loud turns what's left into guards and the target into a room to hold (`loudFightDue`, `loudIncident`, `core/battle.js`, 2026-12-10) | `core/runbattle.js` |
+| battle | `runBattle` (one round, then `afterRound`); on a loud run (or once gone loud, or at alert `ALERT_FIGHT` 2 on a quiet run) every guard starts one; going loud turns what's left into guards and the target into a room to hold, alert 2 turns what's left short of the target into guards (`loudFightDue`, `loudIncident`, `core/battle.js`, 2026-12-10) | `core/runbattle.js` |
 | stop, clue | a multi-map job's stops (`{ type: 'stop' }` then its crisis and a `{ type: 'clue' }`, the finale's queue spliced in at `finale`): `followStops` | `core/mission.js`, `core/multimap.js` |
 | crisis | `describeCrisis` / `chooseOption` (the player's or the orders' choice) | `core/mission.js` |
 | critical | `describeCritical` / `resolveCritical` (stabilise, extract, push on) | `core/mission.js` |

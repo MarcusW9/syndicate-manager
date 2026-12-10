@@ -9,7 +9,7 @@ import { HALL_SITES } from '../data/halls.js';
 import { NAMES } from '../config/names.js';
 import { money } from '../core/money.js';
 import { ORDERS } from '../core/autorun.js';
-import { ALERT_MAX } from '../core/incidents.js';
+import { ALERT_MAX, ALERT_FIGHT } from '../core/incidents.js';
 import { SPECIALISATIONS } from '../core/specialisations.js';
 import { pieceById } from '../core/builds.js';
 import { tierTag, perkList, apexHistory, spoilsCard } from './gear.js';
@@ -299,7 +299,7 @@ function reportSpoils(m, reveal = false) {
 /** The report's alert, said in plain words (first-run walkthrough, 2026-11-26): what it is and what it did. */
 function alertLine(n) {
   if (!n) return `0 of ${ALERT_MAX}. Nobody noticed them.`;
-  return `${n} of ${ALERT_MAX}. Every mistake that drew attention made the rest of the job harder${n >= ALERT_MAX ? '. At the top of the scale the crew had to choose: go loud or get out' : ''}.`;
+  return `${n} of ${ALERT_MAX}. Every mistake that drew attention made the rest of the job harder${n >= ALERT_FIGHT ? `, and from ${ALERT_FIGHT} any guard they met meant a fight` : ''}${n >= ALERT_MAX ? '. At the top of the scale the crew had to choose: go loud or get out' : ''}.`;
 }
 
 function renderReportSummary(t) {
