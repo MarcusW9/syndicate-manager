@@ -3011,6 +3011,10 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .tiertag { white-space: nowrap; }
 /* The tier as the picture's outline (owner, 2026-11-14): a drawn item shows its tier in its frame, so its row needs no
    tag. Standard keeps the plain frame; the tier's name stays in the item's own text and its aria-label. */
+/* The rarity as the picture's background too (owner, 2026-12-10: "on the other pages where the loot is they can stay normal but give them the
+   background colour for rarity"): the drawing's own dark backdrop (.gearart__bg) is cleared and the frame is filled in the tier's colour. */
+.tierframe { --tc: var(--tier-grey); background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 42%, #0b0d12), color-mix(in srgb, var(--tc) 16%, #0b0d12)) !important; }
+.tierframe .gearart__bg { fill: transparent; }
 .tierframe--green { --tc: var(--tier-green); }
 .tierframe--blue { --tc: var(--tier-blue); }
 .tierframe--purple { --tc: var(--tier-purple); }
@@ -3269,9 +3273,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
   .finale__op .face, .finale__op .face svg { width: 36px; height: 36px; }
   .finale__op b { font-size: 0.85rem; }
   .finale__card > .spoilrow { margin: 2px 0 0; gap: 3px; }
-  .finale__card > .spoilrow .spoilrow__pic { height: 36px; min-width: 36px; padding: 2px; }
-  .finale__card > .spoilrow .spoilrow__name { font-size: 0.9rem; }
-  .finale__card > .spoilrow .spoilrow__kind { font-size: 0.72rem; }
+  .finale__card > .spoilrow .spoilrow__item { --sq: 48px; width: 140px; }
   .finale__line { margin: 0; font-size: 0.85rem; }
   .finale__btns { position: sticky; bottom: 0; width: calc(100% + 32px); margin: 4px -16px 0; padding: 6px 16px 8px; background: #12151c; }
   /* The face-off sits over a map only about 300px wide here, so it takes the same small size it has on a phone held upright. */
@@ -3584,17 +3586,19 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .spoilrow__kick::before, .spoilrow__kick::after { content: ''; flex: 1; height: 1px; background: color-mix(in srgb, var(--muted) 35%, transparent); }
 .report--debrief .spoilrow { justify-items: start; } .report--debrief .spoilrow__kick::before { display: none; }
 .spoilrow__none { color: var(--muted); }
-/* Destiny's pickup list (2026-12-10): a line a piece, the square in the rarity's colour, the name in it, the kind under. */
-.spoilrow__items { display: grid; gap: 8px; justify-items: start; }
-.spoilrow__item { --tc: var(--tier-grey); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0;
+/* Destiny's reward squares (2026-12-10): one size for every piece, the rarity's colour as the fill, a long gun corner to corner. */
+.spoilrow__items { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.report--debrief .spoilrow__items { justify-content: flex-start; }
+.spoilrow__item { --tc: var(--tier-grey); --sq: 72px; display: grid; justify-items: center; align-content: start; gap: 2px; width: calc(var(--sq) + 28px); min-width: 0; text-align: center;
   animation: spoil-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; animation-delay: calc(0.15s + var(--i, 0) * 0.2s); }
 .spoilrow__item--green { --tc: var(--tier-green); } .spoilrow__item--blue { --tc: var(--tier-blue); } .spoilrow__item--purple { --tc: var(--tier-purple); } .spoilrow__item--gold { --tc: var(--tier-gold); }
-.spoilrow__pic { display: flex; align-items: center; justify-content: center; height: 56px; min-width: 56px; padding: 4px; border: 1px solid color-mix(in srgb, #fff 35%, var(--tc));
-  background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 55%, #0b0d12), color-mix(in srgb, var(--tc) 22%, #0b0d12)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
-.spoilrow__pic svg { width: auto; height: 100%; max-width: 168px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
-.spoilrow__txt { display: grid; gap: 1px; text-align: left; line-height: 1.15; }
-.spoilrow__name { color: var(--tc); font: 700 1rem var(--display); letter-spacing: 0.03em; }
-.spoilrow__kind { color: var(--muted); font: 600 0.78rem var(--display); letter-spacing: 0.04em; }
+.spoilrow__pic { position: relative; display: grid; place-items: center; width: var(--sq); height: var(--sq); margin-bottom: 4px; overflow: hidden; padding: 6px; border: 1px solid color-mix(in srgb, #fff 35%, var(--tc));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 55%, #0b0d12), color-mix(in srgb, var(--tc) 20%, #0b0d12)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 12px color-mix(in srgb, var(--tc) 22%, transparent); }
+.spoilrow__pic svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.spoilrow__pic--long { padding: 0; }
+.spoilrow__pic--long svg { width: 118%; max-width: none; height: auto; transform: rotate(-32deg); }
+.spoilrow__name { color: var(--tc); font: 700 0.85rem/1.15 var(--display); letter-spacing: 0.03em; overflow-wrap: anywhere; }
+.spoilrow__kind { color: var(--muted); font: 600 0.7rem/1.15 var(--display); letter-spacing: 0.04em; }
 @keyframes spoil-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .spoilrow__item { animation: none; } }
 /* The spoils bay (2026-12-03, owner: slots lined up like the inventory, and the loot drops in; the more it is worth, the bigger the landing).

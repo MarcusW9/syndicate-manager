@@ -75,6 +75,16 @@ try {
     const spoils = await page.locator('.resultcard .spoilrow').count();
     const pages = await page.locator('.resultcard .rpages').count();
     console.log(`${tag}: spoils ${spoils}, pages ${pages}`);
+    // Home, then the report on Today, once its loot has dropped in: the spoils card there, in its rarity's colour (2026-12-10).
+    await page.evaluate(() => document.querySelector('.resultcard [data-action="close-mission"]')?.click());
+    await page.waitForTimeout(800);
+    const row = page.locator('[data-action="open-message"]').filter({ hasText: /completed|aborted|died/i }).filter({ visible: true }).first();
+    if (await row.count()) {
+      await row.click();
+      await page.waitForTimeout(2500);
+      const card = page.locator('.spoils').filter({ visible: true }).first();
+      if (await card.count()) await card.screenshot({ path: `${out}/debrief-${tag}-4-today-spoils.png` });
+    }
     await page.close();
   }
 } finally { await browser.close(); server.kill(); }

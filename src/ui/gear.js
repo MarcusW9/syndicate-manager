@@ -549,15 +549,17 @@ export function spoilsStrip(ui, state, lines = [], scrap = 0) {
   const all = [...(state.stash ?? []), ...state.crew.flatMap((op) => carried(op))];
   const items = lines.map((l) => all.find((i) => i.uid === l.uid)).filter(Boolean);
   if (!items.length) return scrap ? `<div class="spoilrow"><span class="spoilrow__kick">Spoils</span><span class="spoilrow__none">No gear, scrap fenced for ${esc(money(scrap))}</span></div>` : '';
-  // Destiny's pickup list (owner, 2026-12-10: "a bit cleaner like destiny", with its loot table and its pickup feed): a line a piece,
-  // a frame filled with the rarity's colour holding the piece at full size (bare: the colour is its background; a long piece gets a long
-  // frame, owner 2026-12-10: "the weapon shouldnt be super shrunk"), the name in that colour, the tier and kind under it, sliding in one by one.
+  // Destiny's reward squares (owner, 2026-12-10: "Can they fit into the squares like destiny"): every piece in a square of the same size,
+  // filled with the rarity's colour (bare: no dark box of its own), a long gun laid corner to corner so it stays big; the name in that
+  // colour and the tier and kind under each; side by side, so a lucky haul is a row of squares. They rise in one after another.
   const one = (item, i) => {
     const t = TIERS[item.tier] ?? TIERS[BASE_TIER];
     const kind = item.name ? `${t.name} · ${itemName({ ...item, tier: null })}` : t.name;
+    const art = gearArt(item, { width: 120, bare: true });
+    const long = !!art && art.includes('viewBox="0 0 96 32"');
     return `<span class="spoilrow__item spoilrow__item--${t.colour}" style="--i:${i}">
-        <span class="spoilrow__pic" aria-hidden="true">${gearArt(item, { width: 120, bare: true }) ?? glyphFor(item)}</span>
-        <span class="spoilrow__txt"><strong class="spoilrow__name">${esc(itemTitle(item))}</strong><small class="spoilrow__kind">${esc(kind)}</small></span></span>`;
+        <span class="spoilrow__pic${long ? ' spoilrow__pic--long' : ''}" aria-hidden="true">${art ?? glyphFor(item)}</span>
+        <strong class="spoilrow__name">${esc(itemTitle(item))}</strong><small class="spoilrow__kind">${esc(kind)}</small></span>`;
   };
   return `<div class="spoilrow" aria-label="Spoils: ${esc(items.map(itemTitle).join(', '))}"><span class="spoilrow__kick">Spoils${items.length > 1 ? ` · ${items.length}` : ''}</span><span class="spoilrow__items">${items.map(one).join('')}</span></div>`;
 }
