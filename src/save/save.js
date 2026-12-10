@@ -1352,14 +1352,23 @@ function migrate(state) {
     state.version = 112;
   }
   if (state.version === 112) {
-    // v113: the Liner, the laser blaster (2026-12-10; data/gear.js GEAR.liner, data/gearLooks.js LINER_LOOKS). The armoury's shelf gains
-    // this week's Liners at once, as the bows came in at v108. A runner's `track.liner` (jobs carrying one) starts missing, read as 0. A
-    // fight saved mid-round has no Liner on it: its runners' missing `liner`, `bankHit`, `overHit` and `vent` read as none.
-    if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'liner')) (state.armoury.offers ??= []).push(...stockShelf(state, 'liner'));
+    // v113 (2026-12-09): Lone Wolf, a born trait (data/traits.js). A fight runner carries `lone` ({ hit, nerve } or null; core/fight.js
+    // aloneIn). A fight in progress was built without it and plays on as it began: nobody in it is a Lone Wolf yet.
+    const b = state.activeMission?.battle;
+    if (b?.engine === 2) {
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h.runner)]) if (r) r.lone ??= null;
+    }
     state.version = 113;
   }
   if (state.version === 113) {
-    // v114 (2026-12-10): a Liner is built from parts (core/looks.js linerParts; owner: "Build from parts, add the Spine, looks only").
+    // v114: the Liner, the laser blaster (2026-12-10; data/gear.js GEAR.liner, data/gearLooks.js LINER_LOOKS). The armoury's shelf gains
+    // this week's Liners at once, as the bows came in at v108. A runner's `track.liner` (jobs carrying one) starts missing, read as 0. A
+    // fight saved mid-round has no Liner on it: its runners' missing `liner`, `bankHit`, `overHit` and `vent` read as none.
+    if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'liner')) (state.armoury.offers ??= []).push(...stockShelf(state, 'liner'));
+    state.version = 114;
+  }
+  if (state.version === 114) {
+    // v115 (2026-12-10): a Liner is built from parts (core/looks.js linerParts; owner: "Build from parts, add the Spine, looks only").
     // Every Liner already in the game (the stash, a runner's gear, the shelf, anywhere else an item sits) gets parts rolled from its
     // frame and its own key, so it keeps its name, finish and beam. Looks only: nothing in a fight reads them.
     const seen = new Set();
@@ -1370,14 +1379,14 @@ function migrate(state) {
       for (const x of Array.isArray(v) ? v : Object.values(v)) walk(x);
     };
     walk(state);
-    state.version = 114;
+    state.version = 115;
   }
-  if (state.version === 114) {
-    // v115 (2026-12-10): rifles and sidearms are built from parts too (core/looks.js gunParts; owner: "Do the same parts idea for rifles
+  if (state.version === 115) {
+    // v116 (2026-12-10): rifles and sidearms are built from parts too (core/looks.js gunParts; owner: "Do the same parts idea for rifles
     // and sidearms"). This week's shelf gets its parts now; a gun anyone already owns keeps its look (no parts: every slot is its
     // frame's own, drawn as before), so nothing a player has changes under them. Looks only.
     for (const o of state.armoury?.offers ?? []) if ((o.type === 'rifle' || o.type === 'pistol') && o.look && !o.look.parts) o.look.parts = partsFor(state, o.oid ?? o.name ?? o.type, o.look, o.type);
-    state.version = 115;
+    state.version = 116;
   }
   repairCrewsOut(state);
   return state;

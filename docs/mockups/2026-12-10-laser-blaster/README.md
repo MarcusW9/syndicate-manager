@@ -58,4 +58,4 @@ glowing veined canister under the grip): "something like this is also cool with 
 
 **Built (same day):** owner: "Build from parts, add the Spine, looks only". In the game as `LINER_PARTS` (`src/data/gearLooks.js`),
 `linerParts` (`src/core/looks.js`) and the parts drawer in `src/ui/linerart.js`, which replaced the five hand-drawn frames; the Spine on
-both shelves; all five dress pieces; save v114.
+both shelves; all five dress pieces; save v115.

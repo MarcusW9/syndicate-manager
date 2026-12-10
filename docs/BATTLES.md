@@ -3,7 +3,7 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
-## The Liner (2026-12-10, save v113)
+## The Liner (2026-12-10, save v114)
 
 A runner whose weapon is a Liner, a laser blaster (`data/gear.js GEAR.liner`: damage 3, `aim: 'marksmanship'`, `closeRange: 0`, `pierce: 1`, `heat: 1`), shoots on Marksmanship with no close-range penalty and burns through 1 armour. `battle.js weaponOf` takes a sidearm first, then a rifle, then a Liner, then a bow, then a close weapon. `runnerOf` sets `r.liner`, `r.beam` (`core/fightmap.js beamLook`: the beam's glow; a street diode is red), `r.bankHit` and `r.overHit`. The numbers live in `data/fights.js LINER`.
 
@@ -17,7 +17,7 @@ On the stage (the mockup's Bank-shot pick, `docs/mockups/2026-12-10-laser-blaste
 
 `r.liner`, `r.bankHit`, `r.overHit` and `r.vent` are in `oddsKey`.
 
-Tests: `tests/liner.test.js`, `tests/saves.test.js` (v112 to v113).
+Tests: `tests/liner.test.js`, `tests/saves.test.js` (v113 to v114).
 
 ## The Stringer (2026-12-07, save v109)
 

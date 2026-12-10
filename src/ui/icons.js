@@ -52,6 +52,7 @@ const PATHS = {
   wave: '<path d="M3 12c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0"/>', // shaky hands
   rise: '<path d="M4 18l6-6 4 4 6-8M15 8h5v5"/>', // riding high
   pin: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>', // a district
+  wolf: '<path d="M6 4l4 6h5l3-6 1 8 2 3-3 2h-4l-2 4H8L5 14z"/><path d="M11 13h.01"/>', // a wolf's head: Lone Wolf (2026-12-09)
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/>',
   // The tab bar (2026-11-19): shown on their own in the narrow side rail of a phone on its side (styles.css `.nav__ico`).
   n_today: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray
