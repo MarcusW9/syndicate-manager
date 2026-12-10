@@ -293,7 +293,10 @@ export const SIDEARM_PARTS = {
 };
 
 // Guns on the armoury's shelf each week, by type and tier.
-export const ARMOURY_STOCK = { rifle: { standard: 2, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 }, liner: { standard: 1, verified: 1 } };
+// The assault rifle's frames (2026-12-10): the short ones. A long rifle rolls the others (core/looks.js rollLook).
+export const ASSAULT_FRAMES = ['carbine', 'bullpup'];
+
+export const ARMOURY_STOCK = { rifle: { standard: 1, verified: 1 }, assault: { standard: 1, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 }, liner: { standard: 1, verified: 1 } }; // rifle 2 + 1 on main before the split (2026-12-10): the long and assault rifles now share four places
 
 // Item frames (2026-11-06; first the tools, then the rest of the armoury). The drone "quad A ... the others can be rarer instances"; the
 // decks "all are fine and can be varied"): the drone and the cyberdeck come in more than one build.

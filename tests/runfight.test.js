@@ -626,3 +626,20 @@ test("Last Tether's crew boards a launch, not a van: the fight's lines, the plan
   assert.equal(templateById('exit_interview').pickup, undefined);
   assert.ok(other);
 });
+
+test('the sniper knocked off the perch (2026-12-09): a serious wound, never a death, and no more shots or saves that job', async () => {
+  const { makeItem } = await import('../src/core/gear.js');
+  const s = createNewGame({ seed: 3, startCrew: 'fresh' }); s.jobs = []; addOffer(s, 'data_pull');
+  const size = templateById('data_pull').crewSize; const sn = s.crew[size];
+  sn.gear = { ...(sn.gear ?? {}), weapon: makeItem(s, 'rifle', 'standard') };
+  let st = M.startMission(s, s.jobs[0].id, s.crew.slice(0, size).map((o) => o.id), 'loud', { callIn: 'never', orders: 'committed', overwatch: { id: sn.id, kit: 'rifle' } });
+  st.activeMission.orders = 'committed';
+  st = autoRun(st, 'committed');
+  const am = st.activeMission;
+  const keys = am.events.filter((e) => e.kind === 'battle').flatMap((e) => e.lines ?? []).map((l) => l.key);
+  assert.ok(keys.includes('perchDown'), 'knocked off in this run');
+  assert.ok(!keys.slice(keys.indexOf('perchDown')).some((k) => /^overwatch/.test(k)), 'no shot after');
+  assert.equal(am.overwatch.off, true);
+  assert.equal(st.crew.find((o) => o.id === sn.id).condition.injury, 'serious');
+  assert.ok(!am.result.deaths.includes(sn.handle), 'the sniper is never killed');
+});

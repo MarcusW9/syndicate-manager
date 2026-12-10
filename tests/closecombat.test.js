@@ -51,7 +51,7 @@ test('no gun is bare hands, a close weapon as hard as the street piece; a sidear
   assert.ok(!weaponOf(sidearm(op)).close);
   const rifle = weaponOf({ ...op, gear: { ...op.gear, weapon: { uid: 'g2', type: 'rifle', tier: 'standard' } } });
   assert.ok(!rifle.close);
-  assert.equal(rifle.name, 'Rifle', 'was the street piece until rifles fought inside (owner, 2026-12-02)');
+  assert.equal(rifle.name, 'Long rifle', 'was the street piece until rifles fought inside (owner, 2026-12-02); the long rifle since 2026-12-10');
 });
 
 test('no gun: fists only when Close combat beats Shooting, else the street piece as before (owner, 2026-12-01)', () => {

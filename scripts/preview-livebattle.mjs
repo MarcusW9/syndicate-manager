@@ -21,6 +21,7 @@ const { createNewGame } = await import('../src/core/state.js');
 const M = await import('../src/core/mission.js');
 const { addOffer, templateById } = await import('../src/core/jobs.js');
 const { autoStep } = await import('../src/core/autorun.js');
+const { makeItem } = await import('../src/core/gear.js');
 
 const args = process.argv.slice(2);
 const flag = (name, d = null) => { const i = args.indexOf(`--${name}`); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -32,11 +33,13 @@ const rounds = Number(flag('rounds', '3'));
 const wide = bool('wide');
 const reduced = bool('reduced');
 const special = flag('special');
-const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|beam|breach|patch|van|overwatch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
+const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|beam|breach|patch|van|overwatch|perch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
 const aura = bool('aura'); // --aura: poll while a round plays and keep a frame for each stage of the medic's aura (glow, orb, landing)
 const knots = flag('knots');
 const foes = Number(flag('foes', '0'));
 const crewN = Number(flag('crew', '0'));
+const sniper = bool('sniper'); // --sniper: the next runner on the perch with a rifle (the sniper every round, 2026-12-09)
+const panel = bool('panel'); // --panel: open Change orders and take the sniper's chip with each of its duties (with --sniper)
 const throttle = Number(flag('throttle', '0'));
 const scale = Number(flag('scale', '1'));
 const out = resolve(args[0] ?? 'livebattle-shots');
@@ -49,7 +52,9 @@ function atFight() {
     // --crew past the roster: copies of the first runner under new ids (a preview save only).
     for (let k = s.crew.length; k < crewN; k++) s.crew.push({ ...structuredClone(s.crew[0]), id: `${s.crew[0].id}-x${k}`, handle: `${s.crew[0].handle} ${k}` });
     addOffer(s, job);
-    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, Math.max(templateById(job).crewSize, crewN)).map((o) => o.id), 'loud', { callIn: 'every', orders: 'steady' });
+    const size = Math.max(templateById(job).crewSize, crewN); const sn = sniper ? s.crew[size] : null;
+    if (sn) sn.gear = { ...(sn.gear ?? {}), weapon: makeItem(s, 'rifle', 'standard') };
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, size).map((o) => o.id), 'loud', { callIn: 'every', orders: 'steady', ...(sn ? { overwatch: { id: sn.id, kit: 'rifle' } } : {}) });
     for (let g = 0; g < 400 && !s.activeMission.done; g++) {
       if (s.activeMission.battle?.engine === 2 && M.currentStep(s.activeMission)?.type === 'battle') return s;
       const next = autoStep(s, { force: true });
@@ -92,6 +97,14 @@ try {
   await page.waitForSelector('.watch', { timeout: 15000 });
   await page.waitForTimeout(1500);
   await shot('fight-start');
+  if (panel) {
+    // The orders panel with the sniper's chip (2026-12-09): open it, take the sniper, then each duty in turn, a frame each.
+    const tap = async (sel) => { const el = page.locator(sel).filter({ visible: true }).first(); if (await el.count()) { await el.click(); await page.waitForTimeout(250); return true; } return false; };
+    await tap('[data-action="fs-panel"]');
+    const chip = page.locator('[data-action="fs-sel"]').filter({ hasText: 'perch' }).first();
+    if (await chip.count()) { await chip.click(); await page.waitForTimeout(250); }
+    for (const duty of ['pickOff', 'cover', 'holdFire', 'relocate']) { if (await tap(`[data-action="fs-order"][data-duty="${duty}"]`)) { await page.waitForTimeout(150); const f = join(out, `${String(++n).padStart(2, '0')}-panel-${duty}.png`); await page.locator('.fs-panel').first().screenshot({ path: f }); console.log(f); } }
+  }
   // Frame times for the whole run (requestAnimationFrame), to read the frame rate while each round plays.
   await page.evaluate(() => { window.__frames = []; const tick = (t) => { window.__frames.push(t); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   const rate = async (from, to) => page.evaluate(([a, b]) => { const f = window.__frames.filter((t) => t >= a && t <= b); const gaps = f.slice(1).map((t, i) => t - f[i]).sort((x, y) => x - y); return { fps: Math.round((f.length - 1) / ((f.at(-1) - f[0]) / 1000)), p95: Math.round(gaps[Math.floor(gaps.length * 0.95)] ?? 0), worst: Math.round(gaps.at(-1) ?? 0) }; }, [from, to]);
@@ -104,11 +117,11 @@ try {
       await next.click();
     }
     if (effect) {
-      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-glint, .fs-laser, .fs-crack, .fs-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', beam: '.fs-beam, .fs-scorch, .fs-float.is-vent', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
+      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-scope, .fs-glint, .fs-laser, .fs-crack, .fs-perch', perch: '.fs-perch, .fs-tracer--perch, .fs-float.is-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', beam: '.fs-beam, .fs-scorch, .fs-float.is-vent', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
       let k = 0;
       for (let t = 0; t < 6000 && k < 8; t += 130) {
         await page.waitForTimeout(130);
-        if (await page.evaluate((q) => !!document.querySelector(q), sel)) { await shot(`round-${r}-${effect}-${++k}`); if (effect === 'wayout' && k === 1) console.log('door:', await page.evaluate(() => [...document.querySelectorAll('.fs-alarm-ring')].map((e) => [e.getAttribute('cx'), e.getAttribute('cy')]))); }
+        if (await page.evaluate((q) => !!document.querySelector(q), sel)) { await shot(`round-${r}-${effect}-${++k}`); if (effect === 'perch') console.log('perch:', await page.evaluate(() => [...document.querySelectorAll('.fs-perch, .fs-float.is-perch, .fs-tracer--perch')].map((e) => { const r = e.getBoundingClientRect(); return `${e.getAttribute('class')} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)} ${e.getAttribute('transform') ?? ''}`; }).join(' | '))); if (effect === 'wayout' && k === 1) console.log('door:', await page.evaluate(() => [...document.querySelectorAll('.fs-alarm-ring')].map((e) => [e.getAttribute('cx'), e.getAttribute('cy')]))); }
       }
     } else if (aura) {
       // Frames only while the aura is on screen, at most 8 a round, to see the glow grow and flash, the orb cross and the pip fill.

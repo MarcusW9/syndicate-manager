@@ -33,7 +33,7 @@ import { STARTING_ROSTER_CAP, rollEndurance } from '../core/recruits.js';
 import { prepareOperative, rollPotential, rollScoutError, scoutFor, potentialRead } from '../core/development.js';
 import { nextRng } from '../core/random.js';
 import { refreshFreelancers } from '../core/freelance.js';
-import { GEAR, makeItem, rollPerks } from '../core/gear.js';
+import { GEAR, makeItem, rollPerks, carried } from '../core/gear.js';
 import { specialLook } from '../core/fightmap.js';
 import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
@@ -42,7 +42,7 @@ import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
 import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
-import { hitOf } from '../core/fight.js';
+import { hitOf, maxHp } from '../core/fight.js';
 import { weaponOf } from '../core/battle.js';
 
 // The one-item-per-slot gear of saves before v45, for the migrations written against it.
@@ -1405,6 +1405,38 @@ function migrate(state) {
     }
     syncHalls(state);
     state.version = 117;
+  }
+  if (state.version === 117) {
+    // v118 (v111 on its branch, renumbered as main took v111-v117 first): the sniper (2026-12-09; docs/BATTLES.md "The sniper every
+    // round"). A fight in progress whose overwatch is a rifle gets the sniper's HP on the perch (b.overwatch.hp/max, as core/runfight.js
+    // sets them at a fight's start: maxHp less a light wound). Their shots since they last moved (`shots`), `loud`, `down`, their `order`
+    // and the run's `am.overwatch.off` arrive missing and read as none: no shot counted yet, not loud, on the perch, picking off.
+    const b = state.activeMission?.battle;
+    const ow = b?.engine === 2 ? b.overwatch : null;
+    if (ow && ow.kit === 'rifle' && ow.max == null) {
+      const op = (state.crew ?? []).find((o) => o.id === ow.id);
+      ow.max = op ? maxHp(op) : FIGHT.minHp;
+      ow.hp = Math.max(1, ow.max - (op?.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0));
+    }
+    state.version = 118;
+  }
+  if (state.version === 118) {
+    // v119 (v112 on its branch): the two rifles (owner, 2026-12-10; docs/mockups/2026-12-10-two-rifles/). The frame decides: a rifle on a
+    // carbine or bullpup frame becomes an assault rifle (type `assault`, the inside gun, no overwatch), the rest stay `rifle`, now the long
+    // rifle. Its look (parts included, v116), name, tier and perks are kept; the bag's cell stays where it was (the assault rifle takes two
+    // cells, so it still fits). A rifle carried by someone on overwatch with a rifle on a job in progress (here or away) stays a long rifle,
+    // so the perch they hold keeps its kit.
+    const onPerch = new Set([state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter((am) => am?.overwatch?.kit === 'rifle').map((am) => am.overwatch.id));
+    const short = (i) => i?.type === 'rifle' && ['carbine', 'bullpup'].includes(i.look?.frame);
+    const people = [...(state.crew ?? []), ...(state.freelancers ?? [])].filter((op) => op && !onPerch.has(op.id));
+    for (const item of [...(state.stash ?? []), ...people.flatMap((op) => carried(op))].filter(short)) item.type = 'assault';
+    for (const o of (state.armoury?.offers ?? []).filter(short)) o.type = 'assault';
+    state.version = 119;
+  }
+  if (state.version === 119) {
+    // v120 (v113 on its branch): Suppress (owner, 2026-12-10; docs/BATTLES.md "Suppress"). A fight runner gains `suppressUsed` (magazines
+    // spent this fight) and `suppressing` (in the open this round); a fight saved before reads both missing as 0 and false, so nothing to fill.
+    state.version = 120;
   }
   repairCrewsOut(state);
   return state;

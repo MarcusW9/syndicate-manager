@@ -29,10 +29,10 @@ const attack = (b) => F.playRound(b, () => 0.5).lines.find((l) => l.kind === 'at
 test('a rifle carried inside is a heavy gun on Marksmanship, damage 5 as its overwatch shot', () => {
   assert.equal(GEAR.rifle.damage, GEAR.rifle.overwatch.damage);
   assert.equal(GEAR.rifle.aim, 'marksmanship');
-  assert.equal(GEAR.rifle.closeRange, 2);
+  assert.equal(GEAR.rifle.closeRange, 3, 'the long rifle (2026-12-10; was 2)');
   const op = crewOf()[0];
   const w = weaponOf(holding(op, 'rifle'));
-  assert.equal(w.name, 'Rifle');
+  assert.equal(w.name, 'Long rifle');
   assert.equal(w.damage, 5);
   assert.equal(w.aim, 'marksmanship');
   assert.ok(!w.close);
@@ -46,22 +46,22 @@ test('a sidearm in the bag still comes first; a rifle comes before a nunchaku', 
   const op = crewOf()[0];
   assert.equal(weaponOf(holding(op, 'rifle', 'pistol')).name, 'Sidearm');
   assert.equal(weaponOf(holding(op, 'pistol', 'rifle')).name, 'Sidearm');
-  assert.equal(weaponOf(holding(op, 'nunchaku', 'rifle')).name, 'Rifle');
+  assert.equal(weaponOf(holding(op, 'nunchaku', 'rifle')).name, 'Long rifle');
   assert.equal(F.runnerOf(holding(op, 'pistol', 'rifle'), 'loud').closeRange, 0, 'a sidearm carrier has no close-range penalty');
 });
 
-test('in the open the rifle rolls Marksmanship at full odds; in a closed zone or in close, −2', () => {
+test('in the open the long rifle rolls Marksmanship at full odds; in a closed zone or in close, −3 (2026-12-10; was −2)', () => {
   assert.equal(ZONES.target.open, false, 'the target room is the closed zone');
   const open = attack(fight());
   assert.equal(open.stat, 'marksmanship');
   assert.equal(open.roll.value, 12);
   assert.ok(!open.closeRange);
   const room = attack(fight({ closed: true }));
-  assert.equal(room.roll.value, 10, 'closed zone: Marksmanship 12 − 2');
-  assert.equal(room.closeRange, 2);
+  assert.equal(room.roll.value, 9, 'closed zone: Marksmanship 12 − 3');
+  assert.equal(room.closeRange, 3);
   const quiet = fight({ approach: 'stealth' }); // a stealth start puts the crew in among the first group
   assert.equal(quiet.runners[0].close, 0);
-  assert.equal(attack(quiet).roll.value, 10, 'in among the group: − 2');
+  assert.equal(attack(quiet).roll.value, 9, 'in among the group: − 3');
   const other = fight({ approach: 'stealth' });
   other.enemies = [foe(1, { group: 1 })];
   assert.equal(attack(other).roll.value, 12, 'an enemy of another group is not close range');
