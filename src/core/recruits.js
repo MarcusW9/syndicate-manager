@@ -311,7 +311,7 @@ export function haggle(prev, recruitId) {
   const talker = bestFor(state.crew, 'social', {});
   const success = talker && d20(nextRng(state)) + talker.value >= 10 + HAGGLE_DIFFICULTY;
   if (success) r.wage = Math.round((r.wage * 0.85) / 50) * 50;
-  r.haggleResult = success ? `${talker.op.handle} talked them down to ${r.wage} a week.` : `${talker ? talker.op.handle : 'You'} tried, but they won't budge.`;
+  r.haggleResult = success ? `${talker.op.handle} talked them down to ${money(r.wage)} a week.` : `${talker ? talker.op.handle : 'You'} tried, but they won't budge.`;
   return state;
 }
 
