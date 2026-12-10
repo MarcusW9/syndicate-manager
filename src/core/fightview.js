@@ -26,6 +26,7 @@ export function orderLabel(b, o) {
     case 'attack': return typeof o.target === 'number' ? `Attack ${nameOfEnemy(b, o.target)}` : 'Attack';
     case 'protect': { const t = o.target === 'protected' || o.target == null ? prot : o.target; return t ? `Protect ${handleOf(b, t)}` : 'Protect the weakest'; }
     case 'support': return 'Support';
+    case 'suppress': return 'Suppress'; // the assault rifle's order (2026-12-10)
     case 'hold': return 'Hold';
     case 'push': return b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`;
     case 'withdraw': return 'Pull out';
@@ -43,6 +44,7 @@ function whyOf(b, a, o) {
     attack: () => (typeof duty?.target === 'number' ? `attacking ${nameOfEnemy(b, duty.target)}` : 'attack order'),
     protect: () => { const t = duty?.target === 'protected' || duty?.target == null ? prot : duty.target; return t ? `protecting ${handleOf(b, t)}` : 'protecting the weakest'; },
     support: () => 'support order',
+    suppress: () => 'suppress order',
     hold: () => 'holding',
     push: () => 'standing order',
     withdraw: () => 'ordered out',
@@ -54,7 +56,8 @@ function whyOf(b, a, o) {
 function intentOf(b, r, a, o) {
   const slots = { who: r.handle, why: whyOf(b, a, o), ...(b.ride ? { ride: b.ride } : {}) };
   if (a.kind === 'attack' || a.kind === 'closeIn') slots.enemy = nameOfEnemy(b, a.target);
-  if (a.kind === 'burst') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
+  if (a.kind === 'burst' || a.kind === 'suppress') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
+  if (a.kind === 'suppress') { const left = F.suppressLeft(r) - 1; slots.left = left === Infinity ? '' : lineText(left === 0 ? 'view.magazineLast' : left === 1 ? 'view.magazine' : 'view.magazines', { n: left }); }
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
   const key = `intent.${a.kind}`;
   return { kind: a.kind, from: a.from, text: lineText(key, slots) };
@@ -108,6 +111,15 @@ function threatOf(b, t, exp) {
   return { id: t.id, kind: t.kind, enemy: t.enemy, target: t.target, text: lineText(`threat.${t.kind}`, slots), e };
 }
 
+/** A shot a runner will try to suppress this round (2026-12-10): the line says what it is at if the suppression lands (half, FIGHT.suppress). */
+function suppressedOf(b, pv, th) {
+  if (th.kind !== 'aim') return th;
+  const a = pv.actions.find((x) => x.kind === 'suppress' && (x.targets ?? []).includes(th.enemy));
+  if (!a) return th;
+  const half = FIGHT.suppress.mode === 'halve' ? th.chance / 2 : FIGHT.suppress.mode === 'minus' ? Math.max(0, th.chance - FIGHT.suppress.minus) : 0;
+  return { ...th, suppressedBy: a.who, ifSuppressed: half, text: `${th.text} ${lineText('threat.suppressed', { who: handleOf(b, a.who), chance: chanceWord(half) })}` };
+}
+
 /** Where the objective stands: the goal track and the clocks, as plain numbers (the screen draws them). */
 function goalOf(b) {
   if (b.type === 'holdHack' && b.stage === 1) return { type: 'wayOut', round: b.round, up: b.enemies.filter((e) => !e.out && !e.fled).length, coming: b.arriving.length };
@@ -154,7 +166,7 @@ export function roundView(b) {
   const exp = pv?.exposure ?? [];
   const enemies = b.enemies.map((e) => ({
     n: e.n, kind: e.kind, name: enemyName(e.kind, e.n), infected: !!e.infected && !e.out && !e.fled, pips: F.hpUnits(e.hp), max: F.hpUnits(e.max), hp: Math.max(0, e.hp), maxHp: e.max, out: !!(e.out || e.fled), fled: !!e.fled, cover: e.cover, approaching: !!e.approaching,
-    threats: (pv?.threats ?? []).filter((t) => t.enemy === e.n && !t.cancelled).map((t) => threatOf(b, t, exp)),
+    threats: (pv?.threats ?? []).filter((t) => t.enemy === e.n && !t.cancelled).map((t) => suppressedOf(b, pv, threatOf(b, t, exp))),
     statuses: statusesView(e),
   }));
   const runners = b.runners.map((r) => {
@@ -232,6 +244,8 @@ export function orderChoices(b, r) {
   duties.push({ duty: 'attack', label: 'Attack', targets: [{ id: null, label: 'Whoever threatens most' }, ...up] });
   duties.push({ duty: 'protect', label: 'Protect', targets: [{ id: null, label: b.goal.protect && b.goal.protect !== r.id ? `${handleOf(b, b.goal.protect)} (the tech)` : 'The weakest' }, ...others.filter((x) => x.id !== b.goal.protect)] });
   duties.push({ duty: 'support', label: 'Support', targets: [] });
+  const mags = F.suppressLeft(r); // Suppress (2026-12-10): an assault rifle's order, two magazines a fight
+  if (mags > 0) duties.push({ duty: 'suppress', label: mags === Infinity ? 'Suppress' : `Suppress (${mags} left)`, targets: [] });
   duties.push({ duty: 'hold', label: 'Hold', targets: [] });
   if (b.type === 'holdHack' ? r.id === b.goal.protect && b.stage === 0 : b.stage === 1) duties.push({ duty: 'push', label: b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`, targets: [] });
   duties.push({ duty: 'withdraw', label: 'Pull out', targets: [] });

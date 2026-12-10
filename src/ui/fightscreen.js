@@ -175,7 +175,7 @@ export function renderFightRound(state, esc, face = () => '') {
   const labelOf = (id) => {
     const o = d.orders[id];
     if (!o) return '';
-    const dutyWord = { attack: 'Attack', protect: 'Protect', support: 'Support', hold: 'Hold', push: b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`, withdraw: 'Pull out', pickOff: word('order.pickOff'), cover: word('order.cover'), holdFire: word('order.holdFire'), relocate: word('order.relocate') }[o.duty];
+    const dutyWord = { attack: 'Attack', protect: 'Protect', support: 'Support', suppress: 'Suppress', hold: 'Hold', push: b.type === 'holdHack' ? 'Work the hack' : `Board the ${b.ride ?? 'van'}`, withdraw: 'Pull out', pickOff: word('order.pickOff'), cover: word('order.cover'), holdFire: word('order.holdFire'), relocate: word('order.relocate') }[o.duty];
     const t = o.target == null ? '' : typeof o.target === 'number' ? ` ${v.enemies.find((e) => e.n === o.target)?.name ?? ''}` : ` ${b.runners.find((r) => r.id === o.target)?.handle ?? ''}`;
     return `${dutyWord}${t}`;
   };

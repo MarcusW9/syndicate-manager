@@ -145,7 +145,7 @@ export function runnerOf(op, approach, seat = 0) {
     melee, close: null, closeRoll: cb.roll, closeHit,
     bow: !melee && !!w.bow, // a folding bow (2026-12-06): its own moves and payload work only with one (moveOf, payloadOf)
     arrow: bowLook(op, !melee && !!w.bow), // the stage's bow shot (the string's glow); picture only, null for anything but a bow
-    assault: !melee && !!w.assault, // an assault rifle in hand (2026-12-10): Suppress, a trial switched off (FIGHT.suppress)
+    assault: !melee && !!w.assault, // an assault rifle in hand (2026-12-10): Suppress, a player order (FIGHT.suppress)
     stringer: !melee && !!w.bow && !!specEffect(op, 'stringer'), // a Stringer with a bow in hand (2026-12-07): First arrow and Ghost kills read it
     aim: melee ? null : w.aim ?? null, closeRange: melee ? 0 : w.closeRange ?? 0, // a rifle inside (2026-12-02, save v100): Marksmanship, and its penalty at close range (atClose)
     fuse: earnedOf(op, 'short_fuse') ? 1 : 0, corner: earnedOf(op, 'corner_fighter') ? 1 : 0, // +1 to the attack roll, either weapon (owner, 2026-12-01)
@@ -683,7 +683,7 @@ function tryDuty(b, r, duty, target, priority, res) {
       return null;
     }
     case 'suppress': {
-      // A TRIAL (2026-12-10, FIGHT.suppress; off in the game): pin the group whose aimed shots threaten most (or the group given as target).
+      // Suppress (2026-12-10, FIGHT.suppress): pin the group whose aimed shots threaten most (or the group given as target).
       const S = FIGHT.suppress;
       if (!S.on || r.melee || (S.onlyAssault && !r.assault) || (S.uses != null && (r.suppressUsed ?? 0) >= S.uses)) return null; // out of magazines: attack (fallback)
       const done = (res.suppress ??= new Set());
@@ -698,7 +698,7 @@ function tryDuty(b, r, duty, target, priority, res) {
       const best = [...groups].filter(([g, ts]) => ts.length >= S.minGroup && (typeof target !== 'number' || g === target)).sort((x, y) => worth(y[1]) - worth(x[1]) || x[0] - y[0])[0];
       if (!best) return null;
       done.add(best[0]);
-      return { kind: 'suppress', group: best[0] };
+      return { kind: 'suppress', group: best[0], enemies: [...best[1]].sort((x, y) => shotValue(y, b) - shotValue(x, b)).slice(0, S.cap).map((t) => t.enemy) };
     }
     case 'hold': {
       if (b.threats.some((t) => t.kind === 'aim' && t.target === r.id && !res.shields.has(t.id))) return { kind: 'hunker' };
@@ -817,6 +817,9 @@ export const everyRound = (ow) => !!ow && !!GEAR[ow.kit]?.overwatch?.everyRound;
 /** The sniper's order (2026-12-09, drafts/PROPOSAL-weapon-types.md 3): { duty, target }. pickOff (the default; target: an enemy, or null for
  * whoever threatens a runner in the open worst), cover (target: a runner; shoot whoever aims at them), holdFire (no shot, no heat, the perch
  * is not found while they hold), relocate (move this round: no shot, any shot at the perch wasted, hidden again; then back to pickOff). */
+/** Magazines left for Suppress this fight (FIGHT.suppress.uses), or 0 if this runner cannot suppress (no assault rifle in hand, or it is off). */
+export const suppressLeft = (r) => { const S = FIGHT.suppress; if (!S.on || !r || r.melee || (S.onlyAssault && !r.assault)) return 0; return S.uses == null ? Infinity : Math.max(0, S.uses - (r.suppressUsed ?? 0)); };
+
 export const SNIPER_DUTIES = ['pickOff', 'cover', 'holdFire', 'relocate'];
 export const sniperOrder = (b) => b.overwatch?.order ?? { duty: 'pickOff', target: null };
 /** Set the sniper's order (a round boundary, like setOrder). An unknown duty is ignored. */
@@ -984,7 +987,7 @@ export function editOrder(b, id, { duty, target = null }) {
   const r = runner(b, id);
   const cur = b.orders[id] ?? defaultOrderFor(b, r);
   const here = orderOf(b, r);
-  const next = { ...here, duty, target, byStage: null, fallback: duty === here.duty ? here.fallback : null }; // a new duty drops the old duty's fallback
+  const next = { ...here, duty, target, byStage: null, fallback: duty === here.duty ? here.fallback : duty === 'suppress' ? { duty: 'attack', target: null } : null }; // a new duty drops the old duty's fallback; Suppress attacks when it can't (no group of two, no magazines)
   return cur.byStage ? { ...cur, byStage: { ...cur.byStage, [b.stage]: next } } : next;
 }
 
@@ -1436,7 +1439,7 @@ export function playRound(b, rng) {
       }
       case 'work': workBy = r; break;
       case 'suppress': {
-        // A TRIAL (FIGHT.suppress): the attack stat against an attack's difficulty, no cover; a success cuts the group's aimed shots this round.
+        // Suppress (FIGHT.suppress): the attack stat against an attack's difficulty, no cover; a success cuts the group's aimed shots this round.
         const S = FIGHT.suppress;
         b.quiet = false;
         r.suppressUsed = (r.suppressUsed ?? 0) + 1; // a magazine spent, landed or not (FIGHT.suppress.uses)
@@ -1444,9 +1447,9 @@ export function playRound(b, rng) {
         const x = roll(sv(r, attackStat(r)), attackDiff(b.diff) + FIGHT.attackStep, r.strong);
         const shots = b.threats.filter((t) => t.kind === 'aim' && !t.cancelled && (b.enemies.find((e) => e.n === t.enemy)?.group ?? 0) === a.group)
           .sort((p, q) => shotValue(q, b) - shotValue(p, b)).slice(0, S.cap);
-        if (!x.ok) { say('suppress', 'suppressMiss', { who: r.handle }, { ...named, roll: rollOf(x), success: false }); break; }
+        if (!x.ok) { say('suppress', 'suppressMiss', { who: r.handle }, { ...named, roll: rollOf(x), success: false, targets: shots.map((t) => t.enemy) }); break; }
         for (const t of shots) { if (S.mode === 'cancel') t.cancelled = true; else t.suppressed = S.mode; }
-        say('suppress', 'suppressOk', { who: r.handle }, { ...named, roll: rollOf(x), success: true, enemies: shots.map((t) => t.enemy) });
+        say('suppress', 'suppressOk', { who: r.handle }, { ...named, roll: rollOf(x), success: true, targets: shots.map((t) => t.enemy) });
         break;
       }
       case 'shield': { const t = b.threats.find((y) => y.id === a.threat); t.covering = t.target; t.target = r.id; t.shieldedBy = r.id; break; } // covering: whose shot it was (the report's people block, 2026-11-29)
@@ -1467,7 +1470,7 @@ export function playRound(b, rng) {
       // and scales its hit. No payload in the game sets it; if one ever does, the telegraph and the preview must show it too (shown risk = used risk).
       const wk = e.infected && PAYLOADS[e.infected.payload]?.dot?.weaken;
       const c0 = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding || v.suppressing }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
-      const c = t.suppressed === 'halve' ? c0 / 2 : t.suppressed === 'minus' ? Math.max(0, c0 - FIGHT.suppress.minus) : c0; // Suppress (trial)
+      const c = t.suppressed === 'halve' ? c0 / 2 : t.suppressed === 'minus' ? Math.max(0, c0 - FIGHT.suppress.minus) : c0; // a landed Suppress (FIGHT.suppress)
       const hit = rng() < c;
       const slots = { enemy: E(e.n), who: v.handle };
       const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy, ...(t.covering ? { covering: { id: t.covering, handle: runner(b, t.covering)?.handle ?? '' } } : {}) };

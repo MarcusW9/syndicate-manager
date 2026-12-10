@@ -1357,6 +1357,11 @@ function migrate(state) {
     for (const o of (state.armoury?.offers ?? []).filter(short)) o.type = 'assault';
     state.version = 112;
   }
+  if (state.version === 112) {
+    // v113: Suppress (owner, 2026-12-10; docs/BATTLES.md "Suppress"). A fight runner gains `suppressUsed` (magazines spent this fight)
+    // and `suppressing` (in the open this round); a fight saved before reads both missing as 0 and false, so nothing to fill.
+    state.version = 113;
+  }
   repairCrewsOut(state);
   return state;
 }

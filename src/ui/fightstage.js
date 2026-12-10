@@ -226,6 +226,15 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       }
       // The way-out stabilise gets a tag with the roll's result (owner, 2026-11-21).
       if (l.key === 'stabiliseWayOut' || l.key === 'stabiliseFail') push({ do: 'tag', to: l.targetId, big: word(l.key === 'stabiliseWayOut' ? 'stage.stabilised' : 'stage.stabFailed'), small: null, tone: l.key === 'stabiliseWayOut' ? 'good' : 'bad', dur: 0 });
+    } else if (rule === 'suppress' && l.actor) {
+      // Suppress (2026-12-10, a first look until the Ability Lab has one): a quick tracer at each shooter of the group, none landing; a
+      // landed suppression tags each of them PINNED DOWN, a failed one says MISSED on the runner.
+      const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
+      for (const to of at) { push({ do: 'fire', from: l.actor, to, hit: false, wide, damage: 0, amount: 0, dur: ms(MS.fire * 0.6) }); adv(MS.fire * 0.25); }
+      adv(MS.fire * 0.35);
+      if (l.success) for (const to of at) push({ do: 'tag', to, big: word('stage.pinned'), small: null, tone: 'good', dur: 0 });
+      else push({ do: 'tag', to: l.actor, big: word('stage.missed'), small: null, tone: 'bad', dur: 0 });
+      adv(MS.gap);
     } else if (rule === 'jam' && l.actor) {
       const ok = l.key === 'jamOk';
       const callers = (l.callers ?? []).map(enemyId).filter((c) => units[c]);

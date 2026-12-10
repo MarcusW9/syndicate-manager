@@ -14,16 +14,17 @@ export const FIGHT = {
   // moves off a threatened perch (no shot that round, the threat wasted, unspotted again): always on cautious, once hurt on steady, never on
   // their own on committed. At 0 HP they are knocked off the perch (out of the fight, a serious wound), never killed.
   sniper: { spotAfter: 2, turn: 0.5, aim: 0.4 },
-  // Suppress, a TRIAL (2026-12-10; drafts/PROPOSAL-weapon-types.md 4, scripts/sim-suppress.mjs): the assault rifle's order to pin a group
-  // instead of shooting to kill. Off in the game (`on: false`: no runner is ever given it); the sim switches it on. A runner on `suppress`
+  // Suppress (2026-12-10; drafts/PROPOSAL-weapon-types.md 4, scripts/sim-suppress.mjs, docs/sims/suppress-2026-12-10.md): the assault rifle's
+  // order to pin a group instead of shooting to kill. On in the game since the owner's "keep it as is" (2026-12-10, after three sim rounds): a
+  // player's order only (the crew's own orders and hands-off runs never pick it; `on: false` takes it away). A runner on `suppress`
   // rolls their attack stat against an attack's difficulty without cover; on a success every aimed shot this round from the chosen group
   // (the one whose shots threaten most, at least `minGroup` shooters, at most `cap` of them) is cut: `mode` 'halve' (chance x 0.5), 'cancel'
-  // (no shot), or 'minus' (`minus` off the chance, 0.1 = the −2 a roll step is worth). Not on the round screen: the preview does not show it.
+  // (no shot), or 'minus' (`minus` off the chance, 0.1 = the −2 a roll step is worth). The round screen shows each shot it would cut, halved if it lands.
   // `uses`: the owner's cost (2026-12-10, "halve with ammunition, two a fight"): each runner may suppress this many times a fight, landed or
   // not (null: no limit, the first trial).
   // `open`: the owner's second cost (2026-12-10, "open ground for the suppressor"): a runner suppressing stands in the open that round, so
   // every shot at them that round is against open ground, whether the roll lands or not.
-  suppress: { on: false, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, open: true, onlyAssault: true },
+  suppress: { on: true, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, open: true, onlyAssault: true },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,
   // HP (2026-11-18, the move from pips: one old pip is hpUnit HP, and every amount below is in HP). hpUnit is also the size of a

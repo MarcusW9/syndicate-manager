@@ -45,6 +45,7 @@ export const FIGHT_TEXT = {
   'pace.resolve': 'Resolve',
   'pace.fastNote': 'Fast: the next round plays on these orders by itself. Change orders or pick Watch to stop and decide.',
   'stage.hit': 'Hit',
+  'stage.pinned': 'Pinned down', // Suppress landed on this shooter (2026-12-10)
   'stage.down': 'Down',
   'stage.killedBar': '{who} · KILLED', // the bar's line when a runner dies (ui/fightstage.js FALL, 2026-11-28)
   'stage.deathsDoor': "AT DEATH'S DOOR", // the tag on a runner who goes down at death's door
@@ -264,6 +265,11 @@ export const FIGHT_TEXT = {
   'intent.carry': '{who} tries to carry {target} to the {ride} ({why}).',
   'intent.move': '{who} moves back into cover ({why}).',
   'intent.hunker': '{who} stays behind cover ({why}).',
+  'intent.suppress': '{who} lays down fire on {enemies}: their shots at half if it lands, and {who} is in the open this round{left} ({why}).', // 2026-12-10
+  'view.magazine': '; one magazine left after this',
+  'view.magazineLast': '; the last magazine',
+  'view.magazines': '; {n} magazines left after this',
+  'threat.suppressed': 'If {who}\'s suppression lands: {chance}.',
   'intent.withdraw': '{who} pulls out ({why}).',
   // "If nothing" (generated from the orders, never authored). Counts only what the orders leave open:
   // an attack on a caller is not counted as an answer (it can miss), only a jam is.
