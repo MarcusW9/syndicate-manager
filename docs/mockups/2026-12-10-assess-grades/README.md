@@ -11,9 +11,12 @@ Three ways:
 - **B, letters and a ceiling range** (`phone-B.png`): the same tiles, and development as a D-to-S ladder with the letters the scout's read allows lit: two after a first look, one after a second, sure after a third. This would supersede the 2026-10-23 rule; the error stays (a range is the error shown).
 - **C, the spread, no letters** (`phone-C.png`): a row per stat with the role's lowest-to-highest band in our division, its average, the name's number on it, and a word (Far above to Far below). The scout says one line. Development in words.
 
+**Round 2** (owner: "It's not easy to tell which is above or below at a glance here"). In round 1 the letters had colours of their own (S yellow, A cyan, C orange), so colour said nothing about direction, and the average was a thin tick on a 0-to-20 bar. Now each stat's bar starts at the average: green growing right is above, orange growing left is below, grey is within one. A signed number (▲ +5, ▼ −3, ≈ −1) says by how much, and letters take the same colour. A2 and B2 add a two-line summary at the top (▲ Above: Stealth, Nerve, Hacking; ▼ Below: Piloting, Endurance, Shooting), strongest first.
+- **A2** (`phone-A2.png`), **B2** (`phone-B2.png`), **C2** (`phone-C2.png`): A, B and C with that change. C2 drops the role's lowest-to-highest band for a below/above header over the bars.
+
 Open questions:
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
 - Which average: our division, the whole city, or our own crew's runners in that role.
 
-Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` at 390 wide and `desktop.png` at 1280).
+Run: `node docs/mockups/2026-12-10-assess-grades/build.mjs` (writes `index.html`, `phone-A/B/C.png` and `phone-A2/B2/C2.png` at 390 wide and `desktop.png` at 1280).

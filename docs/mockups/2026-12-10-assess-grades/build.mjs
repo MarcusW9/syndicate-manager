@@ -90,6 +90,53 @@ const lookC = `<section class="panel">${head('File', 'What we know', 'Jax watche
     <h2>Development</h2>${scoutWords}
   </div></section>`;
 
+// ---- Round 2 (owner: "It's not easy to tell which is above or below at a glance"): direction first ------------------------
+// Above is green and grows right from the average; below is orange and grows left; level is grey. A signed number says by how much.
+const UP = '#5ee08a', DOWN = '#ff8a4c', LEVEL = '#8a93a6';
+const dirC = (d) => (d >= 2 ? UP : d <= -2 ? DOWN : LEVEL);
+const signed = (d) => (Math.abs(d) <= 1 ? `≈ ${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}` : d > 0 ? `▲ +${d}` : `▼ −${-d}`);
+const SPAN = 6; // a bar's half-width is 6 points either side of the average
+const div = (d) => { const w = (Math.min(Math.abs(d), SPAN) / SPAN) * 50; return `<span class="dv"><i style="${d >= 0 ? `left:50%` : `right:50%`};width:${w}%;background:${dirC(d)}"></i><em></em></span>`; };
+const tile2 = ([k, label, c, v, avg], letters) => {
+  const d = v - avg, g = grade(d);
+  return `<div class="st st2" style="--c:${c};--d:${dirC(d)}"><span class="st__k">◇ ${label}</span>
+    <span class="st__v">${v}${letters ? `<b class="gr" style="--g:${dirC(d)}">${g}</b>` : ''}</span>${div(d)}<span class="dd">${signed(d)}</span></div>`;
+};
+const tiles2 = (letters) => `<div class="stats">${STATS.map((s) => tile2(s, letters)).join('')}</div>`;
+const sums = () => {
+  const up = STATS.filter(([, , , v, a]) => v - a >= 2).sort((x, y) => (y[3] - y[4]) - (x[3] - x[4])).map((s) => s[1]);
+  const down = STATS.filter(([, , , v, a]) => v - a <= -2).sort((x, y) => (x[3] - x[4]) - (y[3] - y[4])).map((s) => s[1]);
+  return `<div class="sums"><p><b style="color:${UP}">▲ Above</b> ${up.join(', ')}</p><p><b style="color:${DOWN}">▼ Below</b> ${down.join(', ')}</p></div>`;
+};
+const key2 = `<p class="small muted keyline"><span class="dvkey"><i style="background:${DOWN}"></i><em></em><i style="background:${UP}"></i></span> left of the line: below the average infiltrator on The Street · right: above</p>`;
+const lookA2 = `<section class="panel">${head('File', 'What we know', 'Jax watched them · fresh')}
+  <div class="body">
+    <div class="fit"><b class="gr gr--big" style="--g:${UP}">${fitScore}</b><div><span class="eyebrow">As an infiltrator</span>
+      <p class="small">Against the infiltrators on The Street: far quieter than most, a steady hand on the locks, weak behind a wheel or a gun.</p></div></div>
+    ${sums()}
+    <h2>Stats</h2>${tiles2(true)}${key2}
+    <h2>Development</h2>${scoutWords}
+  </div></section>`;
+const lookB2 = `<section class="panel">${head('File', 'What we know', 'Jax watched them · fresh')}
+  <div class="body">${sums()}
+    <h2>Stats</h2>${tiles2(true)}${key2}
+    <h2>Development</h2>
+    <div class="ceil"><span class="eyebrow">Ceiling, as Jax reads it</span>
+      <div class="ladder">${['D', 'C', 'B', 'A', 'S'].map((g) => `<span class="rung ${g === 'A' || g === 'S' ? 'rung--on' : ''}" style="--g:${UP}">${g}</span>`).join('')}</div>
+      <p class="small">A or S: the kind a crew builds its biggest jobs around.</p>
+      <p class="small muted">First look: two letters. A second look narrows it to one; a third is sure.</p></div>
+  </div></section>`;
+const row2 = ([k, label, c, v, avg]) => { const d = v - avg;
+  return `<div class="sp2"><span class="sp__k" style="--c:${c}">${label} <span class="muted">${v}</span></span>${div(d)}<b class="dd" style="--d:${dirC(d)}">${signed(d)}</b></div>`; };
+const lookC2 = `<section class="panel">${head('File', 'What we know', 'Jax watched them · fresh')}
+  <div class="body">
+    <h2>Against the Street's infiltrators</h2>
+    <div class="dvhead"><span></span><span class="dvhead__m"><span style="color:${DOWN}">◀ Below</span><span>Avg</span><span style="color:${UP}">Above ▶</span></span><span></span></div>
+    <div class="spread">${STATS.map(row2).join('')}</div>
+    <p class="small">Jax: "Quieter than any of them. Don't put a gun in their hands."</p>
+    <h2>Development</h2>${scoutWords}
+  </div></section>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -128,6 +175,17 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .sp__t{position:relative;height:22px;border-bottom:1px solid #252b35}.sp__band{position:absolute;top:7px;height:8px;background:#3a4252}
 .sp__t b{position:absolute;top:0;transform:translateX(-50%);width:22px;height:22px;display:grid;place-items:center;background:var(--c);color:#0a0c0f;font-family:var(--display);font-weight:700;font-size:.8rem;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%)}
 .sp .tw{margin:0;text-align:right}
+.round{max-width:1240px;margin:8px auto 0;padding:16px 16px 0;border-top:1px solid var(--line)}.round h2{margin:0}
+.dv{position:relative;display:block;height:8px;background:#1d222b;margin-top:6px}.dv i{position:absolute;top:0;bottom:0}
+.dv em{position:absolute;left:50%;top:-3px;width:2px;height:14px;background:#e9ecf1;transform:translateX(-1px)}
+.st2{border-color:color-mix(in srgb,var(--c) 35%,transparent)}
+.dd{display:block;margin-top:5px;font-family:var(--display);font-weight:700;font-size:.82rem;letter-spacing:.04em;color:var(--d)}
+.sums{margin:10px 0 0;padding:8px 10px;border:1px solid var(--line)}.sums p{margin:2px 0;font-size:.9rem}.sums b{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;margin-right:6px}
+.dvkey{position:relative;display:inline-flex;width:40px;height:8px}.dvkey i{flex:1}.dvkey em{position:absolute;left:50%;top:-3px;width:2px;height:14px;background:#e9ecf1}
+.sp2{display:grid;grid-template-columns:110px 1fr 58px;gap:10px;align-items:center}.sp2 .dv{margin:0;height:12px}.sp2 .dv em{height:20px;top:-4px}.sp2 .dd{margin:0;text-align:right}
+.sp2 .sp__k .muted{font-weight:500}
+.dvhead{display:grid;grid-template-columns:110px 1fr 58px;gap:10px;font-family:var(--display);font-weight:700;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.dvhead__m{display:flex;justify-content:space-between}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -139,6 +197,12 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="look" id="A"><h3>A · A letter per stat, words for growth</h3>${namePanel}${lookA}</div>
 <div class="look" id="B"><h3>B · Letters, and a ceiling range</h3>${namePanel}${lookB}</div>
 <div class="look" id="C"><h3>C · The spread, no letters</h3>${namePanel}${lookC}</div>
+</div>
+<div class="round"><h1 class="intro" style="padding:0">Round 2: above or below, at a glance</h1><p class="muted">Owner: "It's not easy to tell which is above or below at a glance." Each stat's bar now starts at the average: green to the right is above, orange to the left is below, with the gap as a signed number. Letters take the same colour.</p></div>
+<div class="looks">
+<div class="look" id="A2"><h3>A2 · Letters, from the average</h3>${namePanel}${lookA2}</div>
+<div class="look" id="B2"><h3>B2 · Letters, and a ceiling range</h3>${namePanel}${lookB2}</div>
+<div class="look" id="C2"><h3>C2 · Below and above, no letters</h3>${namePanel}${lookC2}</div>
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -149,7 +213,7 @@ const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
-console.log('wrote index.html, phone-A/B/C.png, desktop.png');
+console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, desktop.png');
