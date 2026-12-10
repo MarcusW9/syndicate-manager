@@ -425,7 +425,7 @@ export function renderPlan() {
           ${jossLine ? `<p class="jossline"><b>${esc(NAMES.partner)}:</b> ${esc(jossLine)}</p>` : ''}
           ${warnHtml}
           <p class="muted small">Tap a card to pick who goes. <button class="infobtn" data-action="board-rules" aria-expanded="${V.boardRulesOpen}" aria-label="How the squad works">${V.boardRulesOpen ? '×' : 'i'}</button></p>
-          ${V.boardRulesOpen ? `<p class="muted small">Each person short of ${t.crewSize}: −1 on every roll. A second person within 3 of whoever rolls backs them up: +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
+          ${V.boardRulesOpen ? `<p class="muted small">The job wants ${t.crewSize}. Every roll gets −1 for each person short of that. If someone else on the team is nearly as good at the stat being rolled (within 3 points of whoever rolls), they back them up and the roll gets +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
           ${renderMentoring(picked)}
         </section>
         <section class="jx-panel psec psec--meet scrollbox" aria-label="What they'll likely meet">${renderMeet(cov, owOp, was, picked.length ? crisesRow(read) : null)}</section>
@@ -453,11 +453,11 @@ export function renderPlan() {
   const std = crewAgainstStandard(picked, v.threat);
   const sp = spoilsFor(state, v.threat, { heist: !!v.heist });
   const notesHtml = [
-    v.threatDelta ? (() => { // two numbers (2026-11-19): what they meet moves with the threat (core/incidents.js), the job's own calls by the delta
-      const met = Math.abs(Math.round(rollTarget({ ...t, threat: v.threat })) - Math.round(rollTarget(t)));
-      const calls = Math.abs(v.threatDelta);
-      const pts = (n) => (n === 1 ? 'one point' : `${n} points`);
-      return `<p class="muted small">${v.threatDelta > 0 ? 'Hotter' : 'Quieter'} than usual: what they'll meet is ${pts(met)} ${v.threatDelta > 0 ? 'harder' : 'easier'}, the job's own calls ${pts(calls)}.</p>`;
+    v.threatDelta ? (() => { // the effect in words (2026-12-09, supersedes the two numbers of 2026-11-19): trouble on the way moves
+      // with the threat (core/incidents.js), the job's own choices by the delta (core/mission.js rollDifficulty)
+      const hot = v.threatDelta > 0;
+      const bit = Math.abs(v.threatDelta) > 1 ? '' : 'a little ';
+      return `<p class="muted small">${hot ? 'Hotter' : 'Quieter'} than usual. Trouble the crew runs into on the way will be ${hot ? 'tougher' : 'easier'}, and the choices you make during the job will be ${bit}${hot ? 'harder' : 'easier'} to pull off.</p>`;
     })() : '',
     v.hinted ? '<p class="intel">Intel unreliable: something about this job may not be what you were told.</p>' : '',
     rivalRemark(v),
