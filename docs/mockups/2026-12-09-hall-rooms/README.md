@@ -210,7 +210,9 @@ and front plates, a cummerbund and pouches, a strip of LEDs in their own light, 
 heavy boots with a neon sole, dark gloves and an earpiece with a mic. They carry the game's own weapons, drawn by the game's own gear
 art (`core/gear.js makeItem`, `ui/art.js gearArt`): a rifle slung on the back, a pistol in a thigh holster, the folding bow folded
 on the back, nunchaku in the belt; raised to aim, the hands are solved onto the grip and the barrel (two-joint reach), the bow held
-upright with the string drawn to the cheek. Mist: custom rifle; Gale: bow; Valve: nunchaku; Static: verified pistol; Brass: rifle;
+upright with the string drawn to the cheek. On the stocky and chibi heads that hold put the bow and string across the face
+(short arms can't reach past a big head), so there the bow drops below the chin, cants forward and is drawn to the chest; the
+nunchaku come down to the chest, the earpiece loses its mic boom (it read as a mouth) and the brow grows half as much as the eyes. Mist: custom rifle; Gale: bow; Valve: nunchaku; Static: verified pistol; Brass: rifle;
 Spool: pistol; Hex: premium rifle.
 
 | Shot | What |

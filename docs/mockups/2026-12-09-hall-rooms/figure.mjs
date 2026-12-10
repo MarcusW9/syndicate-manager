@@ -130,7 +130,8 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real) {
   s += `<ellipse cx="-2.5" cy="-17" rx="3.1" ry="4.4" fill="${c.skin}"/><path d="M-3.6 -19.5C-1.6 -20 -0.6 -17 -2 -14.6" stroke="${c.shade}" stroke-width="1" fill="none"/>`;
   if (f.earring) s += '<circle cx="-2.6" cy="-12.1" r="1" fill="#f2b544"/>';
   // brow, eye, nostril, mouth
-  s += big(`<path d="M7.8 -23.7Q10.5 -24.8 13.3 -23.4" stroke="${c.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`);
+  const bs = 1 + (B.eye - 1) * 0.5, brow = `<path d="M7.8 -23.7Q10.5 -24.8 13.3 -23.4" stroke="${c.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+  s += B.eye === 1 ? brow : `<g transform="translate(10.5 ${n(-20 - 1.6 * (B.eye - bs))}) scale(${n(bs)}) translate(-10.5 20)">${brow}</g>`;
   let e = '';
   if (f.chrome === 'cybereye' || f.chrome === 'half') e += `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/><circle cx="10.6" cy="-20" r="3" fill="${f.chromeColor}" opacity=".25"/>`;
   else if (eyes === 'shut') e += `<path d="M8.6 -19.8Q10.4 -18.6 12.1 -19.8" stroke="#120d0b" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
@@ -139,7 +140,7 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real) {
   s += B.round ? '' : `<path d="M15.6 -15.2L14.6 -14.8" stroke="${c.lip}" stroke-width=".8"/><path d="M12.4 -10.9L14.4 -11.1" stroke="${c.lip}" stroke-width="1" stroke-linecap="round"/>`;
   if (B.round) s += `<path d="M11.8 -10.4Q13 -9.6 14.2 -10.6" stroke="${c.lip}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
   // chrome
-  if (f.chrome === 'port') s += `<circle cx="3.5" cy="-21.5" r="1.1" fill="${f.chromeColor}"/>`;
+  if (f.chrome === 'port') s += `<circle cx="${n(3.5 - 3.2 * (B.eye - 1))}" cy="${n(-21.5 - 2 * (B.eye - 1))}" r="1.1" fill="${f.chromeColor}"/>`;
   if (f.chrome === 'circuit') s += `<path d="${{ jaw: 'M1 -7.5L4.5 -7.5L5.5 -9.5', temple: 'M1 -24.5L5 -24.5L6 -22.5', nose: 'M14.8 -19.5L16.4 -16.6' }[f.circuit]}" stroke="${f.chromeColor}" stroke-width=".45" fill="none" opacity=".7"/>`;
   if (f.chrome === 'seam') s += `<path d="M6 -27L7.2 -15L5.4 -6" stroke="${mix(c.skin, '#000', 0.35)}" stroke-width=".6" fill="none"/>`;
   if (f.chrome === 'half') s = P('M7 -29C10 -29 13.5 -28 14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 7 -3.5Z', '#8a929e') + s + `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/>`;
@@ -252,7 +253,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
     <g class="pf-face">${faceOfProfile(f, c, 'open', B)}</g><g class="pf-face-shut">${faceOfProfile(f, c, 'shut', B)}</g>
     ${hurt ? P('M-16.6 -27L13.6 -30L13.9 -25.6L-16.9 -22.6Z', '#e9e4da') + P('M-16.6 -27L13.6 -30L13.7 -28.6L-16.7 -25.6Z', '#fff', 'opacity=".6"') + '<rect x="10" y="-29.6" width="2.6" height="2.6" fill="#c8323f"/>' : ''}
     ${f.headwear ? '' : hair.top}${hatOf(f, c)}
-    ${arm0 ? `<rect x="-5" y="-20.5" width="4.6" height="6.6" rx="1.6" fill="#1c1f25"/><circle cx="-2.7" cy="-18.6" r=".85" fill="${light}"/><path d="M-1 -15Q4 -9.6 10.5 -9.4" stroke="#1c1f25" stroke-width=".9" fill="none"/>` : ''}
+    ${arm0 ? `<rect x="-5" y="-20.5" width="4.6" height="6.6" rx="1.6" fill="#1c1f25"/><circle cx="-2.7" cy="-18.6" r=".85" fill="${light}"/>${B.head > 1.2 ? '' : '<path d="M-1 -15Q4 -9.6 10.5 -9.4" stroke="#1c1f25" stroke-width=".9" fill="none"/>'}` : ''}
   </g></g>`;
   void eyes;
   // the blanket, for lying in a bed: over the body from the chest to past the feet, hanging over the near side of the mattress
@@ -289,13 +290,21 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
       wHeld = `<g transform="translate(${hn[0]} ${hn[1] - 2}) scale(${n(0.5 * ws)}) translate(-30 -23)">${art}</g>`;
     } else if (weapon.type === 'bow') {
       wBack = `<g transform="translate(${n(-13 * tw)} ${n(-hipH - 40 * th)}) scale(${n(0.5 * ws)}) translate(-32 -32)">${inner(gearArt(weapon, { carrier: op, bare: true, folded: true }) ?? '')}</g>`;
-      hf = add(Sf, [0.97 * L, -0.12 * L]); hn = add(Sn, [0.22 * L, -0.3 * L]);
-      wHeld = `<g transform="translate(${hf[0] + 2} ${hf[1]}) rotate(-90) scale(1 -1) scale(${ws}) translate(-48 -13)">${art}</g><path d="M${hn[0]} ${hn[1]}L${n(hf[0] - 10 * ws)} ${n(hf[1] - 44 * ws)}M${hn[0]} ${hn[1]}L${n(hf[0] - 10 * ws)} ${n(hf[1] + 44 * ws)}" stroke="#d9dce2" stroke-width=".6" opacity=".8"/>`;
+      // drawn to the cheek on a real build; a big head would put the bow and the string across the face (short arms can't
+      // reach past it), so there the bow drops below the chin and cants forward, and the string comes back to the chest
+      const big = B.head > 1.2, chin = neck[1] - 3.5 * B.head, cant = big ? 12 + 26 * (B.head - 1.2) : 0;
+      hf = add(Sf, [0.97 * L, big ? 0.14 * L : -0.12 * L]);
+      hn = big ? [n(Sn[0] + 0.28 * L), n(Math.max(Sn[1] - 0.2 * L, chin + 6 * B.hand))] : add(Sn, [0.22 * L, -0.3 * L]);
+      const t = (cant * Math.PI) / 180, gx = hf[0] + 2, gy = hf[1];
+      const tip = (y) => [n(gx - 10 * ws * Math.cos(t) - y * ws * Math.sin(t)), n(gy - 10 * ws * Math.sin(t) + y * ws * Math.cos(t))];
+      const [t1, t2] = [tip(-44), tip(44)];
+      wHeld = `<g transform="translate(${n(gx)} ${gy}) rotate(${n(cant)}) rotate(-90) scale(1 -1) scale(${ws}) translate(-48 -13)">${art}</g><path d="M${hn[0]} ${hn[1]}L${t1[0]} ${t1[1]}M${hn[0]} ${hn[1]}L${t2[0]} ${t2[1]}" stroke="#d9dce2" stroke-width=".6" opacity=".8"/>`;
     } else {
       // nunchaku (no item drawing on a body yet): two rods on a chain; at rest in the belt, held up and ready
       const rods = (x, y, r1, r2) => `<g transform="translate(${x} ${y})"><g transform="rotate(${r1})"><rect x="-2.2" y="-30" width="4.4" height="30" rx="1.4" fill="#2f343c"/><rect x="-2.2" y="-24" width="4.4" height="3" fill="#c9a24a"/><rect x="-2.2" y="-18" width="4.4" height="3" fill="#c9a24a"/></g><path d="M0 0q3 4 1 8" stroke="#8a929e" stroke-width="1" fill="none"/><g transform="translate(1 8) rotate(${r2})"><rect x="-2.2" y="0" width="4.4" height="30" rx="1.4" fill="#2f343c"/><rect x="-2.2" y="18" width="4.4" height="3" fill="#c9a24a"/><rect x="-2.2" y="24" width="4.4" height="3" fill="#c9a24a"/></g></g>`;
       wBack = `<g transform="scale(${ws})">${rods(n(-13 * tw / ws), n((-hipH + 4) / ws), 160, -10)}</g>`;
-      hn = add(Sn, [0.5 * L, -0.5 * L]); hf = add(Sf, [0.62 * L, -0.08 * L]);
+      // raised beside the face on a real build; on a big head, held at the chest so the rods don't cross the face
+      hn = add(Sn, [0.5 * L, B.head > 1.2 ? -0.05 * L : -0.5 * L]); hf = add(Sf, [0.62 * L, -0.08 * L]);
       wHeld = `<g transform="translate(${hn[0]} ${hn[1]}) scale(${ws}) translate(${-hn[0]} ${-hn[1]})">${rods(hn[0], hn[1] + 2, -20, 30)}</g>`;
     }
     const [aN, aNe] = reach(Sn, hn, a, b), [aF, aFe] = reach(Sf, hf, a, b);
