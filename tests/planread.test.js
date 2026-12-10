@@ -33,7 +33,9 @@ import { availability, APPROACHES } from '../src/core/crew.js';
 const ORDER = ['low', 'moderate', 'high', 'extreme'];
 
 test("every Try suggestion lowers the plan's risk, read the same way as the bar; one of each kind", () => {
-  const s = createNewGame({ seed: 21, startCrew: 'fresh' });
+  // Seed 18's fresh crew gives approach, swap and add tries (13 in all). Seed 21 gave none once the born
+  // batch (2026-12-10) changed which traits a fresh crew rolls; across seeds 1-40 every try still lowers the risk.
+  const s = createNewGame({ seed: 18, startCrew: 'fresh' });
   const free = s.crew.filter((o) => availability(s, o).ok);
   let seen = 0;
   for (const id of ['data_scrub', 'casino', 'chrome']) {

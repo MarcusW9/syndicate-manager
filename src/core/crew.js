@@ -42,6 +42,34 @@ export function traitMods(op) {
 /** Lone Wolf's numbers (data/traits.js) when this runner has it, else null: loneRoll on a roll alone, loneHit and loneNerve in a fight alone. */
 export const loneWolf = (op) => ((op?.traits ?? []).includes('lone_wolf') ? TRAITS.lone_wolf.effects : null);
 
+/** A born trait's numbers (data/traits.js `effects`) when this runner was born with it, else null (2026-12-10: the batch after Lone Wolf). */
+export const bornFx = (op, id) => ((op?.traits ?? []).includes(id) ? TRAITS[id]?.effects ?? null : null);
+
+/**
+ * The bodies that count for the stealth and con penalty for too many inside (CREW_RULES `spotted`, core/squad.js coverage): everyone but
+ * Quiet Company (a born trait, 2026-12-10), who is never one too many.
+ */
+export const spottedBodies = (crew) => crew.filter((o) => !bornFx(o, 'quiet_company')?.quiet).length;
+
+/**
+ * Pack Animal (a born trait, 2026-12-10) on a roll: by the bodies on the work still able, the roller included. Alone, packAlone (−2);
+ * with two others along, packEach (+1) for each one past the first, at most packMax (+2). A pair gets nothing either way.
+ */
+export function packRoll(op, able) {
+  const fx = bornFx(op, 'pack_animal');
+  if (!fx) return 0;
+  return able.length <= 1 ? fx.packAlone : Math.min(fx.packMax, fx.packEach * (able.length - 2));
+}
+
+/** Redliner and Perfectionist (born traits, 2026-12-10): what the job's alert does to their roll. Main jobs only (side work has no alert). */
+export function alertRoll(op, alert = 0) {
+  const red = bornFx(op, 'redliner'), neat = bornFx(op, 'perfectionist');
+  return (red ? (alert > 0 ? red.redPerAlert * alert : red.redQuiet) : 0) + (neat ? (alert > 0 ? neat.perAlert * alert : neat.cleanRoll) : 0);
+}
+
+/** The Wingman backing this roller up or lending them Teamwork (a born trait, 2026-12-10), or null. */
+const wingmanFor = (op, { backup, helper }) => [backup?.op, helper?.lend > 0 ? helper.op : null].find((o) => o && o.id !== op.id && bornFx(o, 'wingman')) ?? null;
+
 /** Stat with trait bonuses, as shown on the stats panel (1-20). */
 export const ratedStat = (op, stat) => Math.max(1, Math.min(20, (op.stats[stat] ?? 0) + (traitMods(op)[stat] ?? 0)));
 
@@ -171,12 +199,27 @@ export const CREW_RULES = [
   { id: 'teamwork', applies: (op, { helper }) => (helper?.lend ?? 0) > 0, value: (op, { helper }) => helper.lend, note: (op, { helper }) => `teamwork with ${helper.op.handle} +${helper.lend}` },
   // Stealth and con runs (data/approaches.js): every body past the job's recommended size is one more to spot.
   // Not once they've been spotted for good (max alert): there's nothing left to hide (slice 3).
-  { id: 'spotted', applies: (op, { stat, approach, able, recommended, alert }) => !!APPROACHES[approach]?.detect && ['stealth', 'social'].includes(stat) && recommended > 0 && able.length > recommended && (alert ?? 0) < ALERT_MAX,
-    value: (op, { able, recommended }) => -(able.length - recommended), note: (op, { able }, v) => `${able.length} inside −${-v}` },
+  // Quiet Company (a born trait, 2026-12-10) is never one too many: spottedBodies leaves them out of the count.
+  { id: 'spotted', applies: (op, { stat, approach, able, recommended, alert }) => !!APPROACHES[approach]?.detect && ['stealth', 'social'].includes(stat) && recommended > 0 && spottedBodies(able) > recommended && (alert ?? 0) < ALERT_MAX,
+    value: (op, { able, recommended }) => -(spottedBodies(able) - recommended),
+    note: (op, { able }, v) => `${able.length} inside${able.length > spottedBodies(able) ? ` (${able.length - spottedBodies(able)} not counted: Quiet Company)` : ''} −${-v}` },
   // Lone Wolf (a born trait, 2026-12-09): the only one on the work still able (inside a main job, or out alone on side work). Not
   // Wheels at the wheel (`wheel`): the van is a seat on a team, not going it alone.
   { id: 'lone-wolf', applies: (op, { able, wheel }) => !wheel && able.length === 1 && able[0].id === op.id && !!loneWolf(op), value: (op) => loneWolf(op).loneRoll,
     note: (op, ctx, v) => `Lone Wolf, alone +${v}` },
+  // The born traits after Lone Wolf (2026-12-10; data/traits.js). Pack Animal: by the bodies still able (packRoll); never Wheels at the wheel.
+  { id: 'pack-animal', applies: (op, { able, wheel }) => !wheel && packRoll(op, able) !== 0, value: (op, { able }) => packRoll(op, able),
+    note: (op, { able }, v) => (v < 0 ? `Pack Animal, alone −${-v}` : `Pack Animal, ${able.length} together +${v}`) },
+  // Redliner and Perfectionist: the job's alert (alertRoll). Not on side work, which has no alert.
+  { id: 'alert-born', applies: (op, { job, alert }) => !job?.side && alertRoll(op, alert ?? 0) !== 0, value: (op, { alert }) => alertRoll(op, alert ?? 0),
+    note: (op, { alert }, v) => `${bornFx(op, 'redliner') ? 'Redliner' : 'Perfectionist'}, ${alert ? `alert ${alert}` : 'all quiet'} ${v > 0 ? '+' : '−'}${Math.abs(v)}` },
+  // Wingman: the crewmate backing the roller up (backup) or lending Teamwork (helper) is a Wingman: one more. Rolling themselves: one less.
+  { id: 'wingman', applies: (op, ctx) => !!wingmanFor(op, ctx), value: (op, ctx) => bornFx(wingmanFor(op, ctx), 'wingman').wingLend,
+    note: (op, ctx, v) => `${wingmanFor(op, ctx).handle}, their Wingman +${v}` },
+  { id: 'wingman-self', applies: (op) => !!bornFx(op, 'wingman'), value: (op) => bornFx(op, 'wingman').wingSelf, note: (op, ctx, v) => `Wingman, rolling themselves −${-v}` },
+  // Storm-Steady: a crisis or incident with typhoon signals or a gale in it (data/situations.js `weather`).
+  { id: 'storm-steady', applies: (op, { job }) => !!bornFx(op, 'storm_steady') && (job?.situations ?? []).includes('weather'), value: (op) => bornFx(op, 'storm_steady').weatherRoll,
+    note: (op, ctx, v) => `Storm-Steady, in the weather +${v}` },
   { id: 'short-handed', applies: (op, { missing }) => missing > 0, value: (op, { missing }) => -missing * SHORT_HANDED_PENALTY, note: (op, ctx, v) => `short-handed -${-v}` },
   // Letting high heat ride (core/heat.js): the next job's first crisis roll is made under watching eyes.
   { id: 'watched', applies: (op, { watched }) => watched > 0, value: (op, { watched }) => -watched, note: (op, ctx, v) => `watched -${-v}` },

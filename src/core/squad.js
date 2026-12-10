@@ -6,7 +6,7 @@ import { fightLeadOf, pickLeaders } from './lead.js';
 import { ZONE_POOLS, OFF_APPROACH, ZONES } from '../data/incidents.js';
 import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave } from './incidents.js';
 import { overwatchKit, kitsFor } from './gear.js';
-import { crewRoll, effectiveStat, APPROACHES } from './crew.js';
+import { crewRoll, effectiveStat, APPROACHES, spottedBodies } from './crew.js';
 import { successChance, riskLabel, rollTarget, assessJob } from './risk.js';
 import { availability, MAX_EXTRA_CREW, maxCrew } from './crew.js';
 import { jobView } from './jobs.js';
@@ -182,7 +182,7 @@ export function coverage(template, crew, approach, opts = {}) {
 /** coverage's answer from its rows (coverRows), every fight played. */
 function coverageOf(template, crew, approach, { rows: lazy, fightArgs, finaleArgs }) {
   const rows = lazy.map(fullRow);
-  const spotted = APPROACHES[approach]?.detect && crew.length > template.crewSize ? crew.length - template.crewSize : 0;
+  const spotted = APPROACHES[approach]?.detect && spottedBodies(crew) > template.crewSize ? spottedBodies(crew) - template.crewSize : 0; // Quiet Company never counts (core/crew.js)
   const first = rows.find((r) => r.fight);
   const fight2 = crew.length ? finaleArgs ?? (FIGHT_JOBS[template.id] && first ? fightArgs(first.diff, first.zone) : null) : null;
   return { rows, spotted, toughest: worstRisk(rows.map((r) => r.effective)), fight2 };
