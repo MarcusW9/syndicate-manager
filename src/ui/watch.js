@@ -139,6 +139,7 @@ export function stopWatch() {
  * Before the first stop (am.maps.at still null) the watch would draw the job's own map, then cut to black
  * when the stop lands: instead the map starts under a black card that holds, naming the stop to come, and the
  * stop's own card takes over from it and fades in (2026-12-09). Not when the crew is done for the day.
+ * Returns when a fading card will be gone (performance.now() ms), so the clock waits for the map to show (schedule).
  */
 function travelCard(el, am, before) {
   if (am.done || !am.maps) return;
@@ -151,7 +152,7 @@ function travelCard(el, am, before) {
     return;
   }
   if (!before || before === watchKey(am) || before.split('|')[0] !== am.jobId) return;
-  travelCover(el, stopOf(tpl, at, am), 'in');
+  return travelCover(el, stopOf(tpl, at, am), 'in');
 }
 
 /** The black card over the map: 'hold' (stays until the next draw replaces it), 'out' (fades up to black: the map
@@ -167,6 +168,7 @@ function travelCover(el, stop, kind) {
   if (kind !== 'in') return;
   card.addEventListener('animationend', () => card.remove(), { once: true });
   setTimeout(() => card.remove(), 3000); // reduced motion or no animation: never leave it up
+  return performance.now() + Math.min(3000, (parseFloat(getComputedStyle(card).animationDuration) || 0) * 1000);
 }
 
 /**
@@ -194,8 +196,8 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
   });
   live?.unlisten?.();
-  travelCard(el, am, lastKey);
-  live = { key: watchKey(am), el, plan, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null };
+  const arriveUntil = travelCard(el, am, lastKey) ?? 0; // the clock waits for the new stop's map to fade in (schedule)
+  live = { key: watchKey(am), el, plan, arriveUntil, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null };
   // Following: pinned to the newest moment until the reader scrolls. Scroll events while our own
   // scroll is still moving don't count; a wheel, a touch or a key means the reader took over.
   const me = live;
@@ -454,7 +456,9 @@ function schedule(state, ms) {
   const am = state.activeMission;
   if (paused || !am || am.done || needsPlayer(state)) return;
   const { onAuto } = live;
-  live.timer = setTimeout(() => { if (live) { live.timer = null; onAuto(); } }, ms * speed);
+  // A new stop's map still fading in (travelCard): the next step waits until it shows, whatever the speed.
+  const wait = Math.max(ms * speed, live.arriveUntil - performance.now());
+  live.timer = setTimeout(() => { if (live) { live.timer = null; onAuto(); } }, wait);
 }
 
 function tally(state) {
