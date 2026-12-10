@@ -128,6 +128,96 @@ const riot = {
   },
 };
 
+// --- two more police looks (owner, 2026-12-10, with two reference pictures: "can we see a variety of cops like this too"). An officer
+// is one of three, by a hash of the unit (policeLook): the patrol officer above (half of them), a tactical officer (three in ten) or a
+// faceless officer (one in five).
+// The tactical officer: a low ballistic helmet with ear comms and the precinct's 4, clear goggles, a segmented respirator with a grey
+// snout, a plate carrier with a POLICE patch, a coiled radio lead up the neck guard, shoulder plates.
+const TAC = '#1c1f25';
+const tactical = {
+  face: (f) => ({ ...plain(f), mask: null, glasses: false, visor: false, chrome: 'none', halfFace: false, splitDye: null, facialHair: null }),
+  hairClip: 'M0 70 H1 V71 H0 Z',
+  body: (f, c, id) => `${torso(TAC, c, id)}
+    <path d="M12.4 52.6 Q12.8 46.6 19.8 45 L23.6 46.8 L22.2 52.8 Z" fill="#2b2f36"/><path d="M14 49 Q15.4 46.8 19.6 45.8" stroke="#4a505a" stroke-width="0.5" fill="none"/>
+    <path d="M51.6 52.6 Q51.2 46.6 44.2 45 L40.4 46.8 L41.8 52.8 Z" fill="${lit('#2b2f36', c, 0.35)}"/><path d="M50 49 Q48.6 46.8 44.4 45.8" stroke="${lit('#4a505a', c, 0.5)}" stroke-width="0.5" fill="none"/>
+    <path d="M23.4 48.4 H40.6 L40.2 53 H23.8 Z" fill="#202329"/><path d="M32 48.4 H40.6 L40.2 53 H32 Z" fill="${lit('#202329', c, 0.18)}"/>
+    <rect x="26.6" y="49.4" width="10.8" height="2.7" fill="#e9ecef"/>
+    <text x="32" y="51.45" font-size="2.15" font-weight="800" fill="#0b0d10" text-anchor="middle" font-family="Rajdhani, 'Arial Narrow', sans-serif" letter-spacing="0.1">POLICE</text>
+    <path d="M23.6 48.6 H40.4" stroke="#c9d63f" stroke-width="0.45"/>
+    <rect x="38.2" y="49.4" width="1.6" height="2.6" fill="#0b0d10"/><circle cx="39" cy="50.1" r="0.35" fill="${SIREN_R}"/>`,
+  // A grey neck guard, the coiled lead from the radio up to the ear.
+  collar: (f, c) => `<path d="M25.2 40.4 Q32 42.8 38.8 40.4 L39.8 48.4 Q32 51 24.2 48.4 Z" fill="#4e545d"/>
+    <path d="M32 42 Q36 41.9 38.8 40.4 L39.8 48.4 Q36 50 32 50.4 Z" fill="${lit('#4e545d', c, 0.3)}"/>
+    <path d="M25 44.2 Q32 46.4 39 44.2" stroke="#2a2e35" stroke-width="0.4" fill="none"/>
+    <path d="M38.6 49.4 ${Array.from({ length: 7 }, (_, i) => `q1 -0.5 0 -1`).join(' ')}" stroke="#0b0d10" stroke-width="0.9" fill="none"/>`,
+  head: (f, c, id, g, a) => {
+    const L = 32 - g.w, R = 32 + g.w, ey = a?.eyeY ?? 29;
+    const shell = `M${L - 2.2} 25 C${L - 3} 12 ${L + 2} 7.4 32 7.2 C${R - 2} 7.4 ${R + 3} 12 ${R + 2.2} 25 L${R} 25 L${R - 0.6} 20.6 Q32 18.6 ${L + 0.6} 20.6 L${L} 25 Z`;
+    const ear = (x, litSide) => `<rect x="${x}" y="22.6" width="4" height="9.6" rx="1" fill="${litSide ? lit('#262a31', c, 0.3) : '#1a1d22'}"/>
+      <text x="${x + 2}" y="28.2" font-size="2.6" font-weight="700" fill="#e9ecef" text-anchor="middle" font-family="Rajdhani, sans-serif">4</text>
+      <circle cx="${x + 2}" cy="30.6" r="0.4" fill="${litSide ? SIREN_B : SIREN_R}"/>`;
+    const goggles = `<path d="M${L - 2.4} ${ey - 1.2} H${L + 0.8} M${R - 0.8} ${ey - 1.2} H${R + 2.4}" stroke="#121418" stroke-width="1.6"/>
+      <path d="M${L + 0.4} ${ey - 3.2} Q32 ${ey - 4.4} ${R - 0.4} ${ey - 3.2} L${R - 0.8} ${ey + 2} Q34.6 ${ey + 3} 32 ${ey + 1.2} Q29.4 ${ey + 3} ${L + 0.8} ${ey + 2} Z" fill="${mix('#0d1a22', c.light, 0.35)}" opacity="0.5"/>
+      <path d="M${L + 0.4} ${ey - 3.2} Q32 ${ey - 4.4} ${R - 0.4} ${ey - 3.2} L${R - 0.8} ${ey + 2} Q34.6 ${ey + 3} 32 ${ey + 1.2} Q29.4 ${ey + 3} ${L + 0.8} ${ey + 2} Z" fill="none" stroke="#121418" stroke-width="0.9"/>
+      <path d="M${R - 5} ${ey - 2.4} Q${R - 2.6} ${ey - 2.6} ${R - 1.6} ${ey - 1}" stroke="#fff" stroke-width="0.5" fill="none" opacity="0.6"/>`;
+    const y0 = ey + 3.4, mid = (y0 + g.chin) / 2;
+    const mask = `<path d="M${L + 0.2} ${y0} Q32 ${ey + 1.8} ${R - 0.2} ${y0} L${32 + g.j + 1.2} 40.2 L${32 + g.c + 0.8} ${g.chin + 0.4} Q32 ${g.chin + 1.8} ${32 - g.c - 0.8} ${g.chin + 0.4} L${32 - g.j - 1.2} 40.2 Z" fill="#262a31"/>
+      <path d="M32 ${ey + 2.6} Q${R - 3} ${ey + 2.8} ${R - 0.2} ${y0} L${32 + g.j + 1.2} 40.2 L${32 + g.c + 0.8} ${g.chin + 0.4} Q34 ${g.chin + 1.4} 32 ${g.chin + 1.6} Z" fill="${lit('#262a31', c, 0.25)}"/>
+      <path d="M${L + 1.6} ${y0 + 2.4} L${L + 4} ${mid} M${R - 1.6} ${y0 + 2.4} L${R - 4} ${mid}" stroke="#121418" stroke-width="0.5"/>
+      <path d="M28.6 ${y0 + 1} H35.4 L36.6 ${mid} L34.6 ${g.chin - 0.4} H29.4 L27.4 ${mid} Z" fill="#9da4ad"/>
+      <path d="M32 ${y0 + 1} H35.4 L36.6 ${mid} L34.6 ${g.chin - 0.4} H32 Z" fill="${lit('#9da4ad', c, 0.3)}"/>
+      <path d="M29.4 ${y0 + 2.6} h5.2 M29 ${y0 + 3.8} h6" stroke="#2a2e35" stroke-width="0.45"/>
+      <circle cx="32" cy="${mid + 1.4}" r="1.6" fill="#2a2e35"/><circle cx="32" cy="${mid + 1.4}" r="0.8" fill="#121418"/>
+      <circle cx="${R - 2.6}" cy="${y0 + 2}" r="0.45" fill="${SIREN_R}"/>`;
+    return `<g class="cop-tactical">${ear(L - 3.4, false)}${ear(R - 0.6, true)}
+      <path d="${shell}" fill="${TAC}"/>
+      <path d="M32 7.2 C${R - 2} 7.4 ${R + 3} 12 ${R + 2.2} 25 L${R} 25 L${R - 0.6} 20.6 Q34 18.8 32 18.8 Z" fill="${lit(TAC, c, 0.28)}"/>
+      <path d="M${L - 1.6} 17 Q32 13.8 ${R + 1.6} 17" stroke="#2f343c" stroke-width="0.8" fill="none"/>
+      <path d="M${L + 2} 11 Q32 8.4 ${R - 2} 11" stroke="${lit('#2f343c', c, 0.4)}" stroke-width="0.4" fill="none"/>
+      <rect x="30.2" y="14.6" width="3.6" height="2.8" rx="0.3" fill="#121418" stroke="${lit('#3a3f48', c, 0.3)}" stroke-width="0.35"/>
+      ${goggles}${mask}</g>`;
+  },
+};
+
+// The faceless officer: a full black helmet over the whole head, a dark faceplate, the siren built in as two light bars (blue on the
+// left, red on the right), a serial in bars on the brow, cyan lights at the cheeks; segmented armour at the neck, a chest plate with 警.
+const SENT = '#0f1218';
+const sentinel = {
+  face: (f) => ({ ...plain(f), mask: null, glasses: false, visor: false, chrome: 'none', halfFace: false, splitDye: null, facialHair: null, earring: false }),
+  hairClip: 'M0 70 H1 V71 H0 Z',
+  body: (f, c, id) => `${torso('#111318', c, id)}
+    <path d="M13.4 52.4 Q14 47.2 21 45.6 L24.4 47.4 L23 52.8 Z" fill="#1d2128"/><path d="M50.6 52.4 Q50 47.2 43 45.6 L39.6 47.4 L41 52.8 Z" fill="${lit('#1d2128', c, 0.3)}"/>
+    <path d="M24 47.6 Q32 45.6 40 47.6 L39.2 53 H24.8 Z" fill="#262b33"/>
+    <path d="M25.6 50.4 L29.4 52.4 M38.4 50.4 L34.6 52.4 M27.4 49 L30.2 50.4 M36.6 49 L33.8 50.4" stroke="#8d949e" stroke-width="0.7"/>
+    <path d="M19.6 48.4 L24.2 47.6 L24.4 51.2 L20 52 Z" fill="#14171d" stroke="${lit('#3a404a', c, 0.3)}" stroke-width="0.35"/>
+    <text x="22.1" y="50.9" font-size="2.4" font-weight="700" fill="${LED}" text-anchor="middle" font-family="'Noto Sans TC','PingFang HK','Microsoft JhengHei',sans-serif">警</text>`,
+  collar: (f, c) => `<path d="M26.4 40.4 Q32 42.6 37.6 40.4 L38.8 49.4 Q32 52.4 25.2 49.4 Z" fill="#3a3f48"/>
+    <path d="M32 41.9 Q35.4 41.8 37.6 40.4 L38.8 49.4 Q35.4 51.4 32 51.8 Z" fill="${lit('#3a3f48', c, 0.3)}"/>
+    <path d="M26 42.8 Q32 44.8 38 42.8 M25.8 45 Q32 47 38.2 45 M25.6 47.2 Q32 49.4 38.4 47.2" stroke="#1a1d23" stroke-width="0.5" fill="none"/>`,
+  head: (f, c, id, g) => {
+    const L = 32 - g.w, R = 32 + g.w;
+    const shell = `M${L - 2.4} 26 C${L - 3.2} 11 ${L + 1.6} 6 32 5.8 C${R - 1.6} 6 ${R + 3.2} 11 ${R + 2.4} 26 L${R + 1.4} 34 L${32 + g.j + 1.8} 40.6 L${32 + g.c + 1} ${g.chin + 0.6} Q32 ${g.chin + 2.2} ${32 - g.c - 1} ${g.chin + 0.6} L${32 - g.j - 1.8} 40.6 L${L - 1.4} 34 Z`;
+    const plate = `M${L + 0.8} 18.4 Q32 16 ${R - 0.8} 18.4 L${R - 1} 30 L${32 + g.j - 0.4} 37 L32 39.6 L${32 - g.j + 0.4} 37 L${L + 1} 30 Z`;
+    const bars = Array.from({ length: 11 }, (_, i) => `<rect x="${(28.6 + i * 0.62).toFixed(2)}" y="12.2" width="${[0.3, 0.18, 0.4, 0.18, 0.3][i % 5]}" height="1.7"/>`).join('');
+    return `<g class="cop-faceless"><path d="${shell}" fill="${SENT}"/>
+      <path d="M32 5.8 C${R - 1.6} 6 ${R + 3.2} 11 ${R + 2.4} 26 L${R + 1.4} 34 L${32 + g.j + 1.8} 40.6 L${32 + g.c + 1} ${g.chin + 0.6} Q34 ${g.chin + 2} 32 ${g.chin + 2.2} Z" fill="${lit(SENT, c, 0.22)}"/>
+      <path d="M32 6.2 V16" stroke="${lit('#2a3140', c, 0.4)}" stroke-width="0.6"/>
+      <path d="${plate}" fill="#05070a" stroke="#2a3140" stroke-width="0.4"/>
+      <path d="M32 17.2 V39.2" stroke="#161b24" stroke-width="0.4"/>
+      <path d="M${R - 1.2} 21 L${R - 1.4} 29.6 L${32 + g.j - 0.8} 36" stroke="${c.light}" stroke-width="0.7" fill="none" opacity="0.45"/>
+      <path d="M${R - 4.6} 19.4 Q${R - 2} 20 ${R - 1.6} 24" stroke="#fff" stroke-width="0.5" fill="none" opacity="0.35"/>
+      ${glow(`M${L + 2.6} 10.6 L${L + 4} 18.6`, SIREN_B, 0.9)}${glow(`M${R - 2.6} 10.6 L${R - 4} 18.6`, SIREN_R, 0.9)}
+      <g fill="#c9d0da" opacity="0.8">${bars}</g>
+      <circle cx="${L + 2.4}" cy="30.4" r="0.5" fill="${LED}"/><circle cx="${L + 2.6}" cy="32" r="0.5" fill="${LED}"/>
+      <circle cx="${R - 2.4}" cy="30.4" r="0.5" fill="${LED}"/><circle cx="${R - 2.6}" cy="32" r="0.5" fill="${LED}"/>
+      <circle cx="${L + 2.5}" cy="31.2" r="1.8" fill="${LED}" opacity="0.18"/><circle cx="${R - 2.5}" cy="31.2" r="1.8" fill="${LED}" opacity="0.18"/></g>`;
+  },
+};
+/** Which of the three an officer wears: a hash of the unit, so each officer keeps theirs. */
+export const POLICE_LOOKS = ['patrol', 'tactical', 'faceless'];
+export const policeLook = (id) => { const h = hash(`${id}|police`) % 10; return h < 5 ? 'patrol' : h < 8 ? 'tactical' : 'faceless'; };
+const POLICE_OUTFITS = { patrol: police, tactical, faceless: sentinel };
+
 // --- corporate security (the standard force): a helmet with a dark visor, light plates over a dark suit, a high collar -----
 const SHELL = '#c4cad3';
 const secforce = {
@@ -243,7 +333,7 @@ const hired = (seed) => {
 /** The outfit a human enemy of this kind wears, or null (a kind with no uniform keeps the plain portrait). */
 export function foeOutfit(kind, id) {
   switch (kind) {
-    case 'police': return police;
+    case 'police': return POLICE_OUTFITS[policeLook(id)];
     case 'riotPolice': return riot;
     case 'secforce': return secforce;
     case 'corp': return corp;

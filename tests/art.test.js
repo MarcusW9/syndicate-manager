@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { faceOf, portrait, cultureOf, stateOf, jossIcon } from '../src/ui/art.js';
 import { foeFace } from '../src/ui/fightsides.js';
-import { UNIFORMED } from '../src/ui/foeart.js';
+import { UNIFORMED, POLICE_LOOKS, policeLook } from '../src/ui/foeart.js';
 
 const crew = () => createNewGame({ seed: 50, startCrew: 'fresh' }).crew;
 const withoutIds = (svg) => svg.replace(/pf\d+/g, 'pf');
@@ -47,13 +47,32 @@ test('human enemies wear their side\'s uniform over a face of their own, the sam
     looks.add(withoutIds(foeFace(9, { kind, n: 1 }, 34)));
   }
   assert.equal(looks.size, UNIFORMED.length, 'every side looks different');
-  assert.match(foeFace(4, { kind: 'police', n: 1 }, 34), /#7df9ff[\s\S]*#ff3d5f[\s\S]*#3d7bff/, 'the police cap\'s LED band and its siren end lights');
+
   assert.match(foeFace(4, { kind: 'riotPolice', n: 1 }, 34), /警察/, 'the riot shield says police');
-  // Lantern Bay's police are of the city (owner, 2026-12-10: "a bit too much like real ones"): an eyepiece or a jaw mic on every officer.
-  for (let n = 1; n <= 12; n++) assert.match(foeFace(4, { kind: 'police', n }, 34), /stroke="#7df9ff" stroke-width="0\.4"\/>|r="0\.4" fill="#7df9ff"/, `police ${n} wears an eyepiece or a jaw mic`);
   // A runner never wears one: the crew's portraits are untouched by the outfit hook.
   const [op] = crew();
   assert.equal(withoutIds(portrait(op, { size: 48 })), withoutIds(portrait(op, { size: 48, outfit: null })));
+});
+
+// Police variety in looks (owner, 2026-12-10: "a bit too much like real ones", then two reference pictures: "a variety of cops like this").
+test('police officers come as patrol, tactical or faceless, one per unit and kept, each with the city\'s kit', () => {
+  const seen = {};
+  for (let seed = 1; seed <= 20; seed++) for (let n = 1; n <= 6; n++) {
+    const look = policeLook(`foe-${seed}-${n}`);
+    assert.ok(POLICE_LOOKS.includes(look));
+    seen[look] = (seen[look] ?? 0) + 1;
+    const svg = foeFace(seed, { kind: 'police', n }, 34);
+    assert.equal(withoutIds(svg), withoutIds(foeFace(seed, { kind: 'police', n }, 34)), 'one look per officer, forever');
+    assert.match(svg, /#ff3d5f/, 'red light on every officer');
+    if (look === 'patrol') {
+      assert.match(svg, /#7df9ff[\s\S]*#3d7bff/, 'the cap\'s LED band and its blue end light');
+      assert.match(svg, /stroke="#7df9ff" stroke-width="0\.4"\/>|r="0\.4" fill="#7df9ff"/, 'an eyepiece or a jaw mic');
+    }
+    if (look === 'tactical') { assert.match(svg, /cop-tactical/, 'goggles and respirator'); assert.match(svg, />POLICE</, 'the POLICE patch'); }
+    if (look === 'faceless') assert.match(svg, /cop-faceless[\s\S]*#3d7bff[\s\S]*#ff3d5f/, 'the helmet\'s blue and red light bars');
+  }
+  for (const look of POLICE_LOOKS) assert.ok(seen[look] >= 10, `${look} turns up (${seen[look]} of 120)`);
+  assert.ok(seen.patrol > seen.faceless, 'the patrol officer is the common one');
 });
 
 test('the police spotter is a machine portrait in police livery, on the map too', () => {
