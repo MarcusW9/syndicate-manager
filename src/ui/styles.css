@@ -963,7 +963,9 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .board__group { display: grid; gap: 8px; }
 .board__label { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
 .board__label span { font-weight: 400; letter-spacing: 0; text-transform: none; text-align: right; }
-.pcols { display: grid; grid-template-columns: repeat(4, 104px); gap: 14px; }
+.pcols { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 104px)); gap: 14px; }
+/* --cols (board.js renderBoard): one column per inside slot from four up, so a fifth or sixth slot sits on the row instead of wrapping
+   under it with the row's end left empty (owner, 2026-12-10). The phone keeps its four (the container query below). */
 /* A runner's column: a lighter patch on the mat where they stand, the whole column one button. */
 .pcolwrap { position: relative; min-width: 0; isolation: isolate; }
 .pcolwrap::before { content: ""; position: absolute; inset: -6px -5px -4px; z-index: -1; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.05); }
@@ -1079,10 +1081,16 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .otile__link::before { content: ''; position: absolute; inset: 0; } /* the whole Overwatch tile is the link's 44px+ target */
 .otile.is-off { position: relative; }
 .otile:hover:not(.is-off), .otile:focus-visible { border-color: var(--accent-2); }
-/* Every slot the same size (owner, 2026-12-04): ui/board.js fitSlots sets --slot-h to the tallest card's height; empty slots and tiles
+/* Wider than a phone, on the board: the icon over the words, centred like "+ Extra", the role free to wrap. Beside the icon a 104px
+   column left about 52px for the words and cut "+ Overwatch" short (owner, 2026-12-10). The phone's own rules are above. */
+@container board (min-width: 470px) {
+  .board .otile { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 5px; }
+  .board .otile b { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+}
+/* Every slot in a row the same size (owner, 2026-12-04; by row since 2026-12-10): ui/board.js fitSlots sets --slot-h on each row to its tallest card; empty slots and tiles
    stretch to it, their words centred. Supersedes the short Outside tiles (2026-11-26) once anyone is on the board. */
-.board__mat[style*="--slot-h"] .pcols > * { min-height: var(--slot-h); }
-.board__mat[style*="--slot-h"] .pcols > .otile { align-content: center; }
+.pcols[style*="--slot-h"] > * { min-height: var(--slot-h); }
+.pcols[style*="--slot-h"] > .otile { align-content: center; }
 .slotchip.is-off b { color: var(--muted); }
 .slotchip.is-off small { grid-column: 1; }
 .slotchip__link { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent-2); font: 600 0.78rem system-ui, sans-serif; cursor: pointer; }
@@ -4593,6 +4601,9 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
     /* The squad column scrolls like the meet column, with the same thin teal bar, so the line under the fold (Joss's word) reads as
        more to scroll, not as text cut off (owner, 2026-12-04). */
     .psec--sq { padding-bottom: 20px; }
+    /* The panel's ruler is pinned to bottom: 0, which in a column that scrolls is the first screenful's foot: it scrolled with the
+       board and cut across the cards (owner, 2026-12-10). The fade (data-more) already marks the foot. */
+    .psec--sq::before, .psec--meet::before, .pcall::before { display: none; }
     .psec--sq[data-more], .psec--meet[data-more], .pcall[data-more] { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
     .pcall { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
     .psec--ap { align-self: start; }
