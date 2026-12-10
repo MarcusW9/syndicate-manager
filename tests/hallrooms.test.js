@@ -142,7 +142,7 @@ test('a dorm goes up a tier at a time, Bunks to Capsules to Pods, paid for; the 
   assert.equal(upgradeDorm(s, 'basin', dorm().id), s);
 });
 
-test('capsules rest a quarter faster and pods half again, with injuries a quarter faster: only for who sleeps there, only at home', () => {
+test('capsules rest a quarter faster and heal an eighth faster, pods half again and a quarter: only for who sleeps there, only at home', () => {
   let s = tong();
   const [here, away, elsewhere] = s.crew;
   here.hall = 'basin'; away.hall = 'basin'; elsewhere.hall = 'oldTown';
@@ -155,6 +155,12 @@ test('capsules rest a quarter faster and pods half again, with injuries a quarte
   assert.equal(fat(caps, here), 40 - 10, 'capsules: 8 x 1.25');
   assert.equal(fat(caps, away), 32, 'away: no bed of ours tonight');
   assert.equal(fat(caps, elsewhere), 32, 'another hall\'s bunks');
+  // capsules heal an eighth faster (owner, 2026-12-10): one extra day in eight, at home only
+  let c = s;
+  for (const o of c.crew.filter((x) => [here.id, away.id].includes(x.id))) { o.condition.injury = 'wounded'; o.condition.injuryDays = 20; }
+  for (let d = 0; d < 8; d++) c = advanceDay(c);
+  assert.equal(c.crew.find((x) => x.id === here.id).condition.injuryDays, 20 - 9, 'eight days and one more');
+  assert.equal(c.crew.find((x) => x.id === away.id).condition.injuryDays, 12, 'away: the usual');
   s = upgradeDorm(s, 'basin', id);
   // upgradeDorm hands back a copy: set the new state's crew
   for (const o of s.crew.filter((x) => [here.id, away.id, elsewhere.id].includes(x.id))) { o.condition.fatigue = 40; o.condition.injury = 'wounded'; o.condition.injuryDays = 20; }
