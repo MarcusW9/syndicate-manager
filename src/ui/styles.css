@@ -5242,16 +5242,18 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 /* The side column */
 .tx-side .infobtn { margin-left: 4px; }
 .tx-side .infotext { margin: 10px 16px 0; }
-.tx-ladder { list-style: none; margin: 0; padding: 12px 16px 6px; display: grid; gap: 3px; }
-.tx-ladder li { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 0 10px; background: #0f0e12; font: 600 0.66rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+.tx-rungs { padding: 14px 16px 4px; }
+.tx-rungs__g { display: flex; gap: 3px; } .tx-rungs__g i { flex: 1; height: 8px; background: #2c2a30; }
+.tx-rungs__g i.on { background: #5d6468; } .tx-rungs__g i.is-ours { background: var(--dsp-teal); box-shadow: 0 0 6px rgba(111, 184, 176, 0.5); }
+.tx-rungs__ends { display: flex; justify-content: space-between; margin: 6px 0 0; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   letter-spacing: 0.14em; text-transform: uppercase; color: #6a6470; }
-.tx-ladder li.is-ours { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.08); box-shadow: inset 3px 0 0 var(--dsp-teal); }
-.tx-ladder li.is-done { color: #9aa3a8; }
-.tx-ladder li small { margin-left: auto; color: #6a6470; letter-spacing: 0.08em; }
 .tx-next { margin: 4px 16px 14px; font-size: 0.84rem; color: var(--muted); }
 .tx-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px 16px 14px; }
 .tx-nums span { display: grid; gap: 3px; min-width: 0; } .tx-nums .tx-lbl { display: block; }
 .tx-nums b { font: 700 1.2rem var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tx-week .dsp-frame__card { padding: 12px 14px 4px; }
+.tx-week__h { margin: 0; font-size: 1.1rem; }
+.tx-week .tx-nums { padding: 10px 0 10px; }
 .tx-bedbar { padding: 0 16px 16px; }
 .tx-bedbar__g { display: flex; gap: 2px; } .tx-bedbar__g i { flex: 1; height: 10px; background: #2c2a30; } .tx-bedbar__g i.on { background: var(--dsp-teal); }
 .tx-bedbar p { margin: 6px 0 0; font-size: 0.78rem; color: var(--dsp-faint); }
