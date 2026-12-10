@@ -307,9 +307,9 @@ try {
   // The runner's stats (save v94, 2026-11-30): the glance, the Detail view, and the glance on a phone held sideways. Skipped by versions without it.
   // The filter shot above leaves the roster on Ready (often nobody); put it back to everyone first.
   if (await click('[data-action="nav"][data-id="crew"]') && (await click('[data-action="crew-filter-open"]') ? await click('.dropmenu [data-action="crew-filter"][data-id="all"]') : await click('[data-action="crew-filter"][data-id="all"]'), true)
-    && await openRunner() && await visible('.statshead').count()) {
+    && await openRunner() && await visible('section[aria-label="Stats"], .statshead').count()) { // the Stats panel since 2026-12-10
     const toStats = () => page.evaluate(() => { // the panel's head just under the sticky top bar
-      const el = document.querySelector('.statshead'); const bar = document.querySelector('.topbar, header')?.getBoundingClientRect().bottom ?? 0;
+      const el = document.querySelector('section[aria-label="Stats"]') ?? document.querySelector('.statshead'); const bar = document.querySelector('.topbar, header')?.getBoundingClientRect().bottom ?? 0;
       if (el) window.scrollBy(0, el.getBoundingClientRect().top - bar - 12);
     });
     await toStats(); await shot('operative-stats');

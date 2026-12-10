@@ -25,7 +25,7 @@ import { changesSince, primaryStat, progressShare, declineChance, ageRate, poten
 import { levelUpOpen } from '../core/levelup.js';
 import { leadNames, renderGoneElsewhere } from './tongs.js';
 import { renderSkills } from './skills.js';
-import { esc, statName, face, statusChip, daysLeft, subTabs, infoButton, infoText, cityName, gearUi } from './shared.js';
+import { esc, statName, face, statusChip, daysLeft, subTabs, infoButton, infoText, cityName, gearUi, jxPanel } from './shared.js';
 import { state, backLabel, V } from './view.js';
 import { STAT_INFO, STAT_GROUPS, STAT_LINE, statShort, statSoftLabel, judgementWord } from '../data/stats.js';
 
@@ -444,6 +444,13 @@ function renderFocus(op) {
         : `Pick up to ${FOCUS.max} stats for ${esc(op.handle)} to work on. ${share}% of the progress they make in their other stats goes into these instead.`}</p>`;
 }
 
+/** The growth rate in a word or two, for the Development panel's head. */
+function growthWord(age) {
+  if (declineChance(age)) return 'past 40, slipping';
+  const rate = ageRate(age);
+  return rate > 1 ? 'young, learns fast' : rate < 1 ? 'learns slowly now' : 'steady';
+}
+
 /** Plain-words growth rate for an age (see core/development.js). */
 function growthNote(age) {
   if (declineChance(age)) return 'Past 40, so their stats slip a little every season.';
@@ -532,47 +539,50 @@ const OP_TABS = [['overview', 'Overview'], ['skills', 'Skills'], ['gear', 'Gear'
 const opTabOf = () => (OP_TABS.some(([k]) => k === V.opTab) ? V.opTab : 'overview');
 const opTabs = (op) => subTabs(`${op.handle}'s page`, 'op-tab', OP_TABS, opTabOf());
 
+// Each tab as the Roster's instrument panels (owner, 2026-12-10: "rebuild the tabs as header panels like roster"): a head
+// "PRE // title" over each part. A part's own first heading is hidden under its panel head (styles.css, `.jx-pb`).
 function renderOpTab(op, nameOf) {
   const c = op.condition;
   const tab = opTabOf();
   if (tab === 'skills') return `<div class="optab optab--skills">${renderSkills(op)}</div>`;
-  if (tab === 'gear') return `<div class="optab optab--gear">${renderLoadout(gearUi, state, op, { picked: V.bagPick })}</div>`;
+  if (tab === 'gear') {
+    const g = op.gear ?? {};
+    const worn = [g.armour, ...(g.implants ?? [])].filter(Boolean).length;
+    return `<div class="optab optab--gear">${jxPanel('Gear', worn ? `${worn} worn` : 'nothing worn', renderLoadout(gearUi, state, op, { picked: V.bagPick }), { label: 'Gear' })}</div>`;
+  }
   if (tab === 'career') {
-    return `<div class="optab optab--career">
-      ${renderPath(op)}
-      ${renderRecord(op, { open: true }) || '<p class="muted">No jobs or fights yet: the record starts with the first.</p>'}
-      <h2>Trust</h2>
-      <ul class="list list--plain">
-        ${Object.entries(op.trust).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('') || '<li class="muted">No strong feelings yet.</li>'}
-      </ul>
-      ${op.history.length ? `<h2>History</h2><ul class="list list--plain ophistory">${[...op.history].reverse().map((h) => `<li class="muted">${esc(h)}</li>`).join('')}</ul>` : ''}
+    const r = recordOf(op);
+    const path = renderPath(op);
+    const trust = Object.entries(op.trust);
+    return `<div class="optab optab--career jx-cols">
+      <div class="jx-side">
+        ${jxPanel('Record', r.jobs || r.fights ? `${r.jobs} ${r.jobs === 1 ? 'job' : 'jobs'} · ${r.fights} ${r.fights === 1 ? 'fight' : 'fights'}` : 'nothing yet', renderRecord(op, { open: true }) || '<p class="muted">No jobs or fights yet: the record starts with the first.</p>', { label: 'Record' })}
+        ${op.history.length ? jxPanel('History', `${op.history.length} ${op.history.length === 1 ? 'entry' : 'entries'}`, `<ul class="list list--plain ophistory">${[...op.history].reverse().map((h) => `<li class="muted">${esc(h)}</li>`).join('')}</ul>`, { label: 'History' }) : ''}
+      </div>
+      <div class="jx-side">
+        ${path ? jxPanel('Path', esc(pathOf(op).name), path, { label: 'Path' }) : ''}
+        ${jxPanel('Trust', trust.length ? `${trust.length} on the crew` : 'no strong feelings', `<ul class="list list--plain">
+          ${trust.map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('') || '<li class="muted">No strong feelings yet.</li>'}
+        </ul>`, { label: 'Trust' })}
+      </div>
     </div>`;
   }
+  const traits = traitShelf(op, state.day).length;
   return `
-      <div class="opgrid">
-      <div class="opgrid__about">
-      <p class="body">${esc(op.bio)}</p>
-      <p class="body muted">${esc(op.origin)}</p>
-      ${op.freelance ? '' : renderHome(op)}
-      ${traitBadges(op)}
-      ${synergies(op)}
-      ${skillsLine(op)}
+      <div class="optab optab--overview jx-cols">
+      <div class="jx-side opx-main">
+        ${jxPanel('Stats', V.statDetail ? 'every stat' : 'at a glance', statsPanel(op, { growth: true }), { label: 'Stats', right: `<button class="statshead__btn" data-action="stat-detail" aria-pressed="${V.statDetail}">${V.statDetail ? 'Glance' : 'Detail'}</button>` })}
+        ${jxPanel('Development', growthWord(op.age), `<div class="riskcard">
+          <p>${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
+          <p class="muted small">${esc(growthNote(op.age))} Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. The thin bar under each stat fills towards the next point.</p>
+        </div>
+        ${op.freelance ? '' : renderFocus(op)}`, { label: 'Development' })}
       </div>
-
-      <div class="opgrid__stats">
-      ${statsPanel(op, { growth: true })}
-      </div>
-
-      <div class="opgrid__dev">
-      <h2>Development</h2>
-      <div class="riskcard">
-        <p>${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
-        <p class="muted small">${esc(growthNote(op.age))} Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. The thin bar under each stat fills towards the next point.</p>
-      </div>
-      ${op.freelance ? '' : renderFocus(op)}
-
-      <h2>Condition</h2>
-      ${bar('Fatigue', c.fatigue)}${bar('Morale', c.morale)}${bar('Neural load', c.neuralLoad)}${bar('Burnout', c.burnout)}
+      <div class="jx-side opx-aside">
+        ${jxPanel('File', 'who they are', `<p class="body">${esc(op.bio)}</p><p class="body muted">${esc(op.origin)}</p>`, { label: 'Who they are' })}
+        ${jxPanel('Traits', traits ? `${traits} ${traits === 1 ? 'trait' : 'traits'}` : 'none yet', `${traitBadges(op)}${synergies(op)}${skillsLine(op)}`, { label: 'What they\'ve become' })}
+        ${jxPanel('Condition', `fatigue ${c.fatigue} · morale ${c.morale}`, `${bar('Fatigue', c.fatigue)}${bar('Morale', c.morale)}${bar('Neural load', c.neuralLoad)}${bar('Burnout', c.burnout)}`, { label: 'Condition' })}
+        ${op.freelance ? '' : jxPanel('Home', esc(cityName(op.hall ?? HOME_HALL)), renderHome(op), { label: 'Home' })}
       </div>
       </div>`;
 }
@@ -580,25 +590,27 @@ function renderOpTab(op, nameOf) {
 export function renderOperative() {
   const op = state.crew.find((x) => x.id === V.openOperativeId);
   if (!op) return renderCrew();
-  const c = op.condition;
   const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? state.memorial.find((x) => x.id === id)?.handle ?? id;
+  const n = state.crew.indexOf(op) + 1;
   return `
-    <section class="panel oppage">
-      <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
-      <div class="ophead">
+    <div class="jx opx">
+      <div class="jx-head opx-head"><button class="jx-link opx-back" data-action="back">‹ ${esc(backLabel())}</button>${opTabs(op)}</div>
+      <section class="jx-panel opx-id" aria-label="${esc(op.handle)}">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Runner.${String(n).padStart(2, '0')} // </span>${esc(op.role)} // ${esc(op.freelance ? 'freelance' : cityName(op.hall ?? HOME_HALL))}</p><span class="jx-ph__r">${statusChip(availability(state, op))}</span></div>
+        <div class="jx-pb ophead">
         ${face(op, 'lg')}
         <div class="ophead__who">
           <h1>${esc(op.name)} <span class="muted">"${esc(op.handle)}"</span></h1>
           <p class="muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age} · ${money(op.wage)}/week</p>
-          <div class="ophead__line">${fameBadge(op)}<span class="ophead__status">${statusChip(availability(state, op))}</span></div>
+          ${fameBadge(op) ? `<div class="ophead__line">${fameBadge(op)}</div>` : ''}
           ${isSworn(op) ? '<p class="muted small"><strong>Sworn</strong> since day ' + op.sworn + '. A lasting place in the tong.</p>' : oathRead(state, op).ok ? `<button class="btn btn--primary ophead__oath" data-action="swear-in" data-id="${esc(op.id)}">Swear in · ${money(oathRead(state, op).cost)}</button><p class="muted small">Sworn in, they are part of the tong for good, and other tongs rarely try to lure them away.</p>` : oathEligible(op) ? `<p class="muted small">${esc(op.handle)} could be sworn into the tong. ${esc(oathRead(state, op).reason)}</p>` : ''}
           ${op.record?.highlights?.[0] ? `<p class="muted small ophead__hl">${esc(op.record.highlights[0].text)}</p>` : ''}
           ${marksText(op) ? `<p class="muted small">Marked: ${esc(marksText(op))}</p>` : ''}
         </div>
-      </div>
-      ${opTabs(op)}
+        </div>
+      </section>
       ${renderOpTab(op, nameOf)}
-    </section>
+    </div>
     ${V.gearSlot ? renderGearSheet(gearUi, state, op, V.gearSlot) : ''}`;
 }
 

@@ -306,10 +306,6 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
   .week__note { flex: 1 1 100%; }
   .topbar__stats { display: flex; gap: 14px; flex: 1 1 auto; }
   .stat--cash .stat__label, .tier__word { display: inline; }
-  .opgrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-items: start; grid-template-areas: "about stats" "about dev"; /* the past moved to the Career tab, 2026-11-21 */ }
-  .opgrid__about { grid-area: about; }
-  .opgrid__stats { grid-area: stats; }
-  .opgrid__dev { grid-area: dev; }
   /* Desktop: use the width. Lists of cards run two or three across; paired sections sit side by side. */
   .list--cols { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; }
   .cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
@@ -3190,10 +3186,6 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .skillslot small { color: var(--muted); letter-spacing: .1em; font-size: 10px; text-transform: uppercase; }
 .skillslot--empty span { color: var(--muted); }
 .skilllist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
-.skillgroup + .skillgroup { margin-top: 18px; }
-.skillgroup__h { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font: 700 0.78rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); } /* a kind's heading (2026-12-10): the section-title look, a hairline to the edge */
-.skillgroup__h span { color: var(--muted); font-weight: 600; }
-.skillgroup__h::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .skillrow { background: var(--panel-2); border: 1px solid var(--line); }
 .skillrow.is-open { border-color: var(--accent-2); }
 .skillrow__btn { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: start; width: 100%; min-height: 44px; padding: 8px; }
@@ -3214,10 +3206,11 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 /* A runner's (and a recruit's) page in the instrument palette (owner, 2026-12-10: "different from the others in terms of card
    background"): the Roster and the other instrument pages (.jx) sit on warm near-blacks with warm hairlines, this page on the
    old skin's blue-greys. Redefining the three tokens here carries every card on all four tabs over at once. */
-.oppage { --panel: #141317; --panel-2: #1a191e; --line: #34313a; background: linear-gradient(180deg, #1c1b20, #141317); border-color: #34313a; }
-.oppage .skillrow, .oppage .skillslot { background: #17161a; border-color: #2c2a30; }
-.oppage .skillrow__btn:hover { background: rgba(111, 184, 176, 0.06); }
-.oppage .skillrow.is-open { border-color: #6fb8b0; background: linear-gradient(180deg, rgba(111, 184, 176, 0.06), #17161a 60%); }
+.opx, .oppage { --panel: #141317; --panel-2: #1a191e; --line: #34313a; }
+.oppage { background: linear-gradient(180deg, #1c1b20, #141317); border-color: #34313a; }
+:is(.opx, .oppage) .skillrow, :is(.opx, .oppage) .skillslot { background: #17161a; border-color: #2c2a30; }
+:is(.opx, .oppage) .skillrow__btn:hover { background: rgba(111, 184, 176, 0.06); }
+:is(.opx, .oppage) .skillrow.is-open { border-color: #6fb8b0; background: linear-gradient(180deg, rgba(111, 184, 176, 0.06), #17161a 60%); }
 /* Wider than a phone (owner, 2026-12-10: "does everything need to be on one row"): the slots go flat (badge beside its name, about
    half the height) and the skills fill a grid of cards, two or three across. */
 @media (min-width: 640px) {
@@ -4253,6 +4246,33 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
   .jx-head { gap: 8px; } .jx-status { order: -1; margin: 0; padding: 0; font-size: 0.9rem; }
   .jx-head .subtabs { width: 100%; } .jx-head .subtab { min-width: 0; padding: 0 6px; font-size: 0.8rem; letter-spacing: 0.08em; }
 }
+
+/* A panel's body (jxPanel in ui/shared.js, 2026-12-10). The panel head names the part, so a part's own first heading is
+   hidden under it (a runner's page: Stats, Gear, Path, Home, What they've become, the Record's summary). */
+.jx-pb { padding: 14px 16px 16px; }
+.jx-pb > h2:first-child, .jx-pb > .h2row:first-child > h2, .jx-pb > .record > summary { display: none; }
+.jx-pb > .h2row:first-child { justify-content: flex-end; margin-bottom: 6px; }
+.jx-pb > .statshead { display: none; } /* its Glance / Detail button is in the panel head */
+.jx-ph .statshead__btn { min-height: 44px; margin-right: -8px; border: 0; }
+.jx-pb > .record { margin: 0; border: 0; }
+.jx-pb > :last-child { margin-bottom: 0; }
+
+/* A runner's page as instrument panels (owner, 2026-12-10, "rebuild the tabs as header panels like roster"): Back and the
+   four tabs in the head row, the runner's panel, then each tab's panels in the Roster's two columns. */
+.opx-head { align-items: stretch; flex-wrap: nowrap; }
+.opx-head .opx-back { flex: none; width: auto; min-height: 48px; padding: 0 16px; border: 0; }
+.opx-head .subtabs { flex: 1; }
+.opx-id .ophead { display: flex; align-items: center; gap: 16px; }
+.opx-id .jx-ph__r .chip, .opx-id .jx-ph__r > * { margin: 0; }
+.opx .optab { display: grid; gap: 14px; }
+.opx .jx-cols { gap: 14px; }
+.opx .skillslots { margin: 0; }
+.opx .skillgroup .skilllist { margin: 0; }
+.opx .skillfilter .subtabs { width: 100%; }
+.opx .skillfilter .subtab { flex: 1 1 0; min-width: 0; }
+.opx .levelup { margin: 0 0 10px; }
+@media (max-width: 899px) and (min-height: 521px), (max-width: 639px) { .opx-aside { order: -1; } } /* one column: who they are first */
+@media (max-width: 699px) { .opx-head { flex-wrap: wrap; } .opx-head .opx-back { min-height: 44px; } .opx-head .subtabs { flex-basis: 100%; } }
 
 /* The instrument panel (the board, street talk): two opposite corners cut, each cut drawn back as a hairline. */
 .jx-panel { position: relative; background: linear-gradient(180deg, #1c1b20, #141317); border: 1px solid var(--dsp-panel);

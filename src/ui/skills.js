@@ -8,7 +8,7 @@ import { levelUpOpen, jobsToLevelUp } from '../core/levelup.js';
 import { MOVES, PAYLOADS } from '../data/builds.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { skillIcon } from './skillicons.js';
-import { esc, statName, subTabs } from './shared.js';
+import { esc, statName, subTabs, jxPanel } from './shared.js';
 import { V } from './view.js';
 
 const SLOT_LABEL = { move: 'Move', payload: 'Payload', spec: 'Spec' };
@@ -78,13 +78,12 @@ export function renderSkills(op) {
           ${on ? `<div class="skillrow__more"><p>${esc(i.desc)}</p>${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
         </li>`;
   };
+  const learned = menu.held.filter((h) => h.id).length;
+  // As the Roster's instrument panels (2026-12-10): the places in one panel, the filter between, a panel per kind.
   return `
-      <h2>Skills</h2>
-      ${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
-      <div class="skillslots">${slots}</div>
-      ${subTabs('Skills filter', 'skill-tab', FILTERS.map(([k, name]) => [k, name, counts[k]]), tab)}
-      ${groups.map(([slot, items]) => `<section class="skillgroup" aria-label="${GROUP_LABEL[slot]}">
-        <h3 class="skillgroup__h">${GROUP_LABEL[slot]} <span>${items.length}</span></h3>
-        <ul class="skilllist">${items.map((i) => row(i)).join('')}</ul>
-      </section>`).join('') || '<p class="muted small">Nothing here.</p>'}`;
+      ${jxPanel('Places', `${learned} of ${menu.held.length} learned`, `
+        ${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
+        <div class="skillslots">${slots}</div>`, { label: 'Skills', right: levelUpOpen(op) ? '<span class="rx-lvl">▲ Level up</span>' : '' })}
+      <div class="jx-head skillfilter">${subTabs('Skills filter', 'skill-tab', FILTERS.map(([k, name]) => [k, name, counts[k]]), tab)}</div>
+      ${groups.map(([slot, items]) => jxPanel(GROUP_LABEL[slot], `${items.length} ${tab === 'all' ? 'in the game' : PILL[tab][1].toLowerCase()}`, `<ul class="skilllist">${items.map((i) => row(i)).join('')}</ul>`, { cls: 'skillgroup', label: GROUP_LABEL[slot] })).join('') || '<p class="muted small">Nothing here.</p>'}`;
 }

@@ -1,4 +1,4 @@
-// Capture (2026-12-10, the Skills tab's layout): a runner's Skills tab with a level-up waiting (slots, filter, the list) at a phone,
+// Capture (2026-12-10, the Skills tab's layout; Gear and Career since the page's panels the same day): a runner's Skills tab with a level-up waiting (slots, filter, the list) at a phone,
 // a phone on its side and a desktop, plus the Overview tab and the Roster at the desktop width to compare the page's outer gap.
 // Checks each for sideways overflow. Run: node scripts/capture-skills.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
@@ -47,6 +47,11 @@ try {
     await p.locator('.skillrow--ready .skillrow__btn').first().click(); await p.waitForTimeout(300);
     await p.screenshot({ path: `${out}/73-skills-open-${name}.png`, fullPage: true });
     await audit(p, `${name} skills open`);
+    for (const [n, t] of [['74', 'gear'], ['75', 'career']]) {
+      await tap(p, `[data-action="op-tab"][data-id="${t}"]`); await p.waitForTimeout(300);
+      await p.screenshot({ path: `${out}/${n}-${t}-${name}.png`, fullPage: true });
+      await audit(p, `${name} ${t}`);
+    }
     await p.close();
   }
   console.log(problems.length ? `PROBLEMS: ${problems.join('; ')}` : 'no overflow, no page errors');

@@ -47,6 +47,14 @@ export function subTabs(label, action, tabs, on) {
 
 // A small (i) that opens an explanation under its line on tap (no hover: iOS rules in CLAUDE.md).
 // The button stays put and the text appears below, so nothing jumps (owner's feedback, 2026-10-28).
+/**
+ * An instrument panel (the Roster's look, `.jx-panel`) with its head, "PRE // title", and an optional right side; the body in
+ * `.jx-pb`. `title` and `right` are HTML (escape them first). Used by a runner's page (2026-12-10) and its Skills tab.
+ */
+export const jxPanel = (pre, title, body, { right = '', cls = '', label = '' } = {}) => `<section class="jx-panel ${cls}" aria-label="${esc(label || pre)}">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">${esc(pre)} // </span>${title}</h2>${right ? `<span class="jx-ph__r">${right}</span>` : ''}</div>
+      <div class="jx-pb">${body}</div>
+    </section>`;
 export const infoButton = (id, label) => `<button class="infobtn ${openInfo.has(id) ? 'is-on' : ''}" data-action="info" data-id="${esc(id)}" aria-label="${esc(label)}" aria-expanded="${openInfo.has(id)}">i</button>`;
 export const infoText = (id, text) => (openInfo.has(id) ? `<p class="infotext small">${esc(text)}</p>` : '');
 /** The same, for an explanation that needs markup (icons); `html` must already be escaped. */
