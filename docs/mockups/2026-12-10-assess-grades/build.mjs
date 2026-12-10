@@ -462,6 +462,11 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="look ipop" id="I1p"><h3>Tapped: the popup (metal)</h3>${iStack('metal')}<div style="height:330px"></div>${sheet('metal')}</div>
 <div class="look ipop" id="I3p"><h3>Tapped: the popup (rank letter)</h3>${iStack('rank')}<div style="height:330px"></div>${sheet('rank')}</div>
 <div class="look" id="I3full"><h3>On the page (rank letter)</h3>${iPage('rank')}</div>
+</div>
+<div class="looks">
+<div class="look" id="I1full"><h3>On the page (metal plate)</h3>${r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)')) + iPage('metal')}</div>
+<div class="look" id="I2full"><h3>On the page (neon)</h3>${r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)')) + iPage('neon')}</div>
+<div class="look" id="I3page"><h3>On the page (rank letter)</h3>${r5name('A name to watch, one day.') + r5deal('about ¥400', sendBtns('Send someone for a second look (two days)')) + iPage('rank')}</div>
 </div></body></html>`;
 writeFileSync(here + 'index.html', page);
 
@@ -472,7 +477,7 @@ const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
 await p.goto('file://' + here + 'index.html');
 await p.waitForTimeout(1200);
-for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2', 'I1', 'I2', 'I3', 'I1p', 'I3p', 'I3full']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2', 'I1', 'I2', 'I3', 'I1p', 'I3p', 'I3full', 'I1full', 'I2full', 'I3page']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
 console.log('wrote index.html, phone-A/B/C.png, phone-A2/B2/C2.png, phone-B3/B3w/B4/B4w.png, phone-S0/S1/S3.png, phone-G0/G1/G3.png, phone-H1/H2.png, phone-I*.png, desktop.png');
