@@ -4,6 +4,8 @@
 import { hottest, HEAT_MAX } from '../core/heat.js';
 import { navGlyph } from './icons.js';
 import { whenScenesLoad } from './districtArt.js';
+import { whenRoomsLoad } from './roomArt.js';
+import { whenCompoundsLoad } from './compoundArt.js';
 import { hallIn } from '../core/halls.js';
 import { openRaids } from '../core/raids.js';
 import { billDue } from '../core/week.js';
@@ -17,14 +19,14 @@ import { runBattle } from '../core/mission.js';
 import { takeFightChange } from './fightscreen.js';
 import { autoStep } from '../core/autorun.js';
 import { fitGearArt, fitSlots } from './board.js';
-import { isWatching, syncWatch, justFinished, stopWatch, mountWatch } from './watch.js';
+import { isWatching, syncWatch, justFinished, stopWatch, mountWatch, leavingStop, fadeOutStop } from './watch.js';
 import { saveGame, unreadableSave, backupDue, saveTrouble, getPref } from '../save/save.js';
 import { renderLeadName, wordLines } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap } from './city.js';
 import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
-import { wideHall, hallArtOn, renderHallPage, renderTong, fitHall } from './hallscreens.js';
+import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
@@ -42,6 +44,8 @@ export function mountApp(el, initialState) {
   setGame(initialState);
   // A district picture that wasn't baked loads its drawing later (ui/districtArt.js): draw the page again when it lands.
   whenScenesLoad(() => render());
+  whenRoomsLoad(() => render());
+  whenCompoundsLoad(() => render());
   whenJossReads(() => render()); // a plan that was waiting on Joss's read fills in (ui/plan.js startPlan)
   root.addEventListener('click', onClick);
   // A sideways swipe on a report's pages turns to the other one (2026-11-29; the tabs do the same). Vertical scrolling is left alone.
@@ -71,6 +75,7 @@ export function mountApp(el, initialState) {
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.id === 'tongname' && V.tongNaming !== null) { e.preventDefault(); root.querySelector('[data-action="tong-name-save"]')?.click(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-action]')) { e.preventDefault(); onClick(e); }
+    if (e.key === 'Escape' && V.plan?.meetPop != null) { V.focusNext = { action: 'meet-pop', id: V.plan.meetPop }; V.plan.meetPop = null; render(); return; }
     if (e.key === 'Escape' && V.cashOpen) { V.cashOpen = false; V.focusNext = { action: 'cash-today' }; render(); return; }
     if (e.key === 'Escape' && V.pickSlot) { V.focusNext = { action: 'pick-slot', id: V.pickSlot }; V.pickSlot = null; render(); }
     else if (e.key === 'Escape' && V.screen === 'city' && V.cityTab === 'map' && V.cityDistrict && !state.activeMission) { V.cityDistrict = null; render(); }
@@ -146,6 +151,8 @@ export function render() {
   const am = state.activeMission;
   // ...unless saving has just started or stopped failing: then the whole page is drawn, so the banner shows or goes.
   if (am && isWatching(root, am) && troubleKey() === drawnTrouble) return syncWatch(state);
+  // The crew moves on to the next stop of a multi-map job: the map fades out to black, then the new stop is drawn (ui/watch.js).
+  if (am && leavingStop(root, am)) return fadeOutStop(am, render);
   drawnTrouble = troubleKey();
   const finishing = justFinished(am); // the job ended on this step: walk out, then the end card
   stopWatch();
@@ -170,7 +177,7 @@ export function render() {
   const dock = !state.activeMission && !planning && !state.founding; // the founder pick has its own bar
 
   // During a job the tabs can't take you anywhere, so they step aside and the job gets the room
-  // (owner, 2026-11-03). They come back with "Back to the safehouse".
+  // (owner, 2026-11-03). They come back with "Head home" (was "Back to the safehouse").
   root.classList.toggle('is-onjob', !!state.activeMission);
   // The dispatcher's open message scrolls inside its own box on wide screens (owner, 2026-11-30): keep its place across renders
   // (a report's tabs, Give to) while the same message stays open; another message starts at the top.
@@ -179,7 +186,7 @@ export function render() {
   root.innerHTML = `
     <header class="topbar ${cue ? 'is-new-day' : ''}">
       ${renderWhen()}
-      ${V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding ? topbarWeek() : ''}
+      ${topWeekOn() ? topbarWeek() : ''}
       <div class="topbar__stats">
         <span class="stat stat--cash"><span class="stat__label">Cash</span> ${money(state.cash)}${cashDelta()}</span>
         ${heatStat()}
@@ -250,22 +257,28 @@ function topbarDate(day) {
   return `${c.weekday} · Wk ${c.week}${day === seasonStartDay(day) ? ` · S${c.season}` : ''}`;
 }
 
+/** The week's days sit in the top bar on every tab (owner, 2026-12-10, mockup A of docs/mockups/2026-12-10-topbar/: "this header
+ *  is not there on the other tabs"), one bar the same shape everywhere; not on a job, at the founding, or on Today when it is the
+ *  desk or the classic inbox (those draw their own week). */
+function topWeekOn() {
+  return !state.activeMission && !state.founding && !(V.screen === 'inbox' && !dispatchOn());
+}
+
 function renderWhen() {
   const today = (state.day - 1) % 7; // 0 = Monday, 6 = Sunday (bills)
   const toBills = 6 - today;
   const due = money(billDue(state).total); // always in view: what Sunday will cost (core/week.js)
   const bills = toBills === 0 ? 'bills paid today' : `${due} due Sun`;
-  // On Today the dispatcher's week says the bills, with the amount, on Sunday (owner, 2026-11-30), red when short, and the line
-  // under the top bar says by how much; so the note goes there.
-  // The seven blocks go there too (owner, 2026-11-30): Today's own week row (or the top bar's, from 1100px) already shows the week.
-  const todayWeek = V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding && !V.openMessageId; // an open message hides the page's week on a phone
-  const onWeek = todayWeek && toBills > 0;
+  // With the week in the top bar (every tab since 2026-12-10) its Sunday cell says the bills with the amount, red when short,
+  // so the seven blocks and the note go; on Sunday itself the note stays ("bills paid today").
+  const topWeek = topWeekOn();
+  const note = !topWeek || toBills === 0;
   const cells = Array.from({ length: 7 }, (_, i) =>
     `<span class="week__day ${i < today ? 'is-done' : i === today ? 'is-today' : ''} ${i === 6 ? 'is-bills' : ''}"></span>`).join('');
   return `<div class="topbar__when">
       <div class="topbar__date">${esc(topbarDate(state.day))}</div>
-      ${todayWeek ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>`}
-      ${onWeek ? '' : `<div class="week__note">${bills}</div>`}
+      ${topWeek ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>`}
+      ${note ? `<div class="week__note">${bills}</div>` : ''}
     </div>`;
 }
 
@@ -394,7 +407,7 @@ function renderScreen() {
   if (V.screen === 'inbox') return rootBack() + (dispatchOn() ? renderDispatch() : deskOn() ? renderDesk() : renderInbox());
   // A hall's page and its build screen are on their home tab (ui/nav.js HOMES): Tong › Halls.
   if (V.screen === 'tong') {
-    if (V.buildView?.screen && hallIn(state, V.buildView.district) && !wideHall()) return renderHallBuild({ esc, money, cityName, backLabel: backLabel(), art: hallArtOn() }, state, V.buildView);
+    if (V.buildView?.screen && hallIn(state, V.buildView.district) && !wideHall()) return renderHallBuild({ esc, money, cityName, backLabel: backLabel() }, state, V.buildView);
     if (V.hallPage && hallIn(state, V.hallPage)) return renderHallPage(V.hallPage);
     return rootBack() + renderTong();
   }

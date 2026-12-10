@@ -100,3 +100,10 @@ test('"best for" names a runner who could take it now, and what it gives them', 
   s.sideOut = [{ crewIds: s.crew.map((o) => o.id) }];
   assert.equal(bestTaker(s, makeItem(s, 'pistol', 'verified')), null);
 });
+
+test('the job page\'s spoils read carries the second-piece chance, higher on harder work (2026-12-10)', async () => {
+  const { LOOT } = await import('../src/data/gear.js');
+  const s = createNewGame({ seed: 1, startCrew: 'fresh' });
+  assert.equal(spoilsFor(s, 3).second, LOOT.second[3]);
+  assert.ok(spoilsFor(s, 5).second > spoilsFor(s, 1).second);
+});

@@ -10,6 +10,18 @@
 import { portrait } from './art.js';
 import { INCIDENTS } from '../data/incidents.js';
 import { statLabel } from '../data/stats.js';
+import { rollNeed } from '../core/squad.js';
+
+/** What the die must show (2026-12-10): the plan's own number (core/squad.js rollNeed), so the plan's
+ *  "needs 7 or more on the die" and the live roll agree. need is the total the roll had to reach. */
+export const dieNeed = (value, need) => rollNeed(value, need - 10);
+const needWords = (n) => (n >= 20 ? 'a 20' : `${n} or more`);
+
+/** The dice behind a line, shown on tap: the die first, the sum after (feed, report). */
+export function rollDetailText(r) {
+  const stat = r.stat ? `${statLabel(r.stat).toLowerCase()} ` : '';
+  return `Rolled ${r.die}, and needed ${needWords(dieNeed(r.value, r.need))} on the die. (Die ${r.die} + ${stat}${r.value} = ${r.die + r.value}, against ${r.need}.)`;
+}
 
 // Who or what each incident puts in front of the crew. People get a face of their own (seeded by the
 // job, so the same guard looks the same if you watch again); things get a mark.
@@ -54,7 +66,7 @@ export function duelFor(item, ops, seed = '') {
     ? { ...f, op: { id: `foe-${seed}-${id}`, handle: f.name, name: NAMES[f.who][hash(`${seed}|${id}`) % NAMES[f.who].length], age: 28 + (hash(`${id}|${seed}`) % 25) } }
     : f;
   const { die, value, need, stat } = r.roll;
-  return { me, foe, stat, die, value, need, total: die + value, success: typeof item.cue?.success === 'boolean' ? item.cue.success : die + value >= need, headline: r.headline, danger: !!item.cue?.danger };
+  return { me, foe, stat, die, value, need, dieNeed: dieNeed(value, need), total: die + value, success: typeof item.cue?.success === 'boolean' ? item.cue.success : die + value >= need, headline: r.headline, danger: !!item.cue?.danger };
 }
 
 /** The face-off's markup (its parts animate by class; .is-win / .is-lose land the result). */
@@ -62,13 +74,13 @@ export function duelHtml(d, esc) {
   const foeArt = d.foe.op ? portrait(d.foe.op, { size: 64 }) : `<svg class="duel__glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">${GLYPH[d.foe.glyph] ?? GLYPH.crisis}</svg>`;
   const statName = d.stat ? statLabel(d.stat) : 'Roll';
   return `
-    <div class="duel ${d.danger ? 'duel--danger' : ''}" role="status" aria-label="${esc(`${d.me.handle} against ${d.foe.name}: ${statName} roll, ${d.total} against ${d.need}, ${d.success ? 'made it' : 'missed'}`)}">
+    <div class="duel ${d.danger ? 'duel--danger' : ''}" role="status" aria-label="${esc(`${d.me.handle} against ${d.foe.name}: ${statName} roll, needs ${needWords(d.dieNeed)} on the die, rolled ${d.die}, ${d.success ? 'made it' : 'missed'}`)}">
       <div class="duel__side duel__side--me"><span class="duel__face">${portrait(d.me, { size: 64 })}</span><b>${esc(d.me.handle)}</b></div>
       <div class="duel__mid">
         <span class="duel__stat">${esc(statName)} roll</span>
         <span class="duel__vs">VS</span>
         <span class="duel__die" aria-hidden="true"><i>?</i></span>
-        <span class="duel__sum"><b>${d.value}</b> + <b class="duel__d">d20</b> = <b class="duel__total">?</b> <span class="duel__need">need ${d.need}</span></span>
+        <span class="duel__sum">${d.dieNeed >= 20 ? 'Needs <b>a 20</b>' : `Needs <b>${d.dieNeed}+</b>`} on the die <span class="duel__need">${esc(statName.toLowerCase())} ${d.value} + <b class="duel__d">d20</b> = <b class="duel__total">?</b> against ${d.need}</span></span>
       </div>
       <div class="duel__side duel__side--foe ${d.foe.op ? '' : 'is-thing'}"><span class="duel__face">${foeArt}</span><b>${esc(d.foe.name)}</b></div>
       <span class="duel__stamp" aria-hidden="true">${d.success ? 'Made it' : 'Missed'}</span>

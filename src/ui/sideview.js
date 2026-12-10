@@ -1,24 +1,23 @@
-// A hall's building from the side, with the crew in it (2026-12-10; owner: "Add to game now I think settled ... then build it").
-// Opening a building on a hall's page shows it here: its floors as core/hallfloors.js has them (two rooms a floor, the ground floor
-// first, then the dorms, then rooms again), each room drawn by ui/sideart.js, and the people who live in the hall drawn as the cool,
-// taller chibi (ui/figure.js, build `sd`, style `cool`) doing what the game says: the badly hurt in the Clinic or their bunk, the
-// tired asleep, the rest in the rooms (the work board, the canteen, the den...). Away crews are not drawn. Since the same day
-// (owner: "building rooms in the side view itself") every room is a tap target: an empty one opens the rooms to build there, a
-// built one its card (Remove), a dorm its fit-out (Capsules, Pods); Add a floor is under the picture. On a raid's day the
-// building goes to alarm (owner's pick "Side view alarm"): a red wash and a banner, everyone able in armour with their own weapon,
-// heading out or up to their post, the badly hurt left in bed. UI only, as the rest: who stands where is read from state each
-// draw, and the walking about is motion only (ui/figrig.js), never saved.
+// A hall's building from the side, with the crew in it (2026-12-10; owner: "Add to game now I think settled ... then build it",
+// then, picking this over the room pictures: "You go with yours"). Opening a building on a hall's page shows it here: its floors
+// and rooms as core/hallrooms.js has them (two rooms a floor, the ground floor first; dorms are rooms too), each room drawn by
+// ui/sideart.js, and the people who live in the hall drawn as the cool, taller chibi (ui/figure.js, build `sd`, style `cool`)
+// doing what the game says: the badly hurt in the Clinic or their bunk, the tired asleep, the rest in the rooms (the work board,
+// the canteen, the den...). Away crews are not drawn. Every room is a tap target (`room-pick`, as on main's building board):
+// the side column says what it is and what can be done there (ui/hallinside.js buildingPanel); "+ Add a floor" is over the
+// picture. On a raid's day the building goes to alarm (owner's pick "Side view alarm"): a red wash and a banner, everyone able in
+// armour with their own weapon, heading out or up to their post, the badly hurt left in bed. UI only, as the rest: who stands
+// where is read from state each draw, and the walking about is motion only (ui/figrig.js), never saved.
 
-import { hallIn, residents } from '../core/halls.js';
-import { buildingOf, sleepersIn, canPlaceRoom, canUpgradeDorm, canAddFloor } from '../core/hallfloors.js';
-import { canRemove, refundOf } from '../core/hallbuild.js';
+import { hallIn, residents, sleepersOf } from '../core/halls.js';
+import { floorsOf, floorRange, roomAt } from '../core/hallrooms.js';
 import { raidOn, postAssignments } from '../core/raids.js';
 import { GEAR } from '../data/gear.js';
 import { isAway } from '../core/crew.js';
-import { PIECES, DORM_TIERS, ROOM_EFFECT, FLOORS } from '../data/hallBuild.js';
-import { buildingsOf, PIECE_ICON } from './hallbuild.js';
-
-const PIECE_TILE = (id) => `<svg class="btile__icon" viewBox="0 0 26 26" width="32" height="32" aria-hidden="true">${PIECE_ICON[id] ?? ''}</svg>`;
+import { PIECES, DORM_TIERS, ROOMS } from '../data/hallBuild.js';
+import { buildingsOf } from './hallbuild.js';
+import { floorName } from './hallinside.js';
+import { money } from '../core/money.js';
 import { sideScene, sideSpots, STAIR_TREADS } from './sideart.js';
 import { figure, buildGeo } from './figure.js';
 import { mountFig, setPose, figOf, stillMotion } from './figrig.js';
@@ -27,27 +26,31 @@ import { esc, face } from './shared.js';
 
 // ---- the layout: which room goes on which floor -------------------------------------------------------------------------
 
-/** A dorm sleeps four (two bunks of two). */
-export const DORM_BEDS = 4;
 const ROOM_NAME = { spare: 'Empty room' };
-const tierName = (n) => DORM_TIERS.find((t) => t.tier === n)?.name ?? 'Bunks';
+/** A slot's tier is drawn 1 Bunks, 2 Capsules, 3 Pods (ui/sideart.js); a dorm's `tier` in the rules is 0-2 (data/hallBuild.js DORM_TIERS). */
+const tierName = (n) => DORM_TIERS[n - 1]?.name ?? 'Bunks';
 export const slotName = (slot) => (slot.kind === 'dorm' ? `Dorm ${slot.n}${slot.tier > 1 ? ` · ${tierName(slot.tier)}` : ''}` : ROOM_NAME[slot.kind] ?? PIECES[slot.kind]?.name ?? slot.kind);
 
 /**
- * One building as the picture draws it: { floors (bottom first, each [left, right]), beds, dorms, building } from
- * core/hallfloors.js buildingOf. A slot is { kind (a room piece's id, 'dorm' or 'spare' for an empty room), bay, id (a built
- * room's), n and tier (a dorm's), beds (a dorm's made-up beds, or the Bunk room's two) }.
+ * One building as the picture draws it: { floors (bottom first, each [left, right]), beds, dorms } from core/hallrooms.js. A slot
+ * is { kind (a room's kind, 'dorm', or 'spare' for an empty one), bay (its slot), id (the room's), and a dorm's n (its number in
+ * the building), tier (1-3) and beds }.
  */
 export function sideLayout(state, district, partId) {
   const hall = hallIn(state, district);
-  const b = hall && buildingOf(hall, partId);
-  if (!b) return { floors: [[{ kind: 'spare', bay: 0 }, { kind: 'spare', bay: 1 }]], beds: 0, dorms: 0, building: null };
-  const slot = (r) => (r.kind === 'dorm' ? { kind: 'dorm', bay: r.bay, n: r.dorm + 1, beds: r.beds, tier: r.tier }
-    : r.built ? { kind: r.built.piece, bay: r.bay, id: r.built.id, ...(r.built.piece === 'bunks' ? { beds: ROOM_EFFECT.bunkBeds } : {}) }
-      : { kind: 'spare', bay: r.bay });
+  if (!hall) return { floors: [[{ kind: 'spare', bay: 0 }, { kind: 'spare', bay: 1 }]], beds: 0, dorms: 0 };
   const floors = [];
-  for (let k = 0; k < b.rooms.length; k += 2) floors.push([slot(b.rooms[k]), slot(b.rooms[k + 1])]);
-  return { floors, beds: b.beds, dorms: b.dorms, building: b };
+  let n = 0, beds = 0;
+  for (let f = 0; f < floorsOf(hall, partId); f++) {
+    floors.push([0, 1].map((side) => {
+      const bay = f * ROOMS.perFloor + side;
+      const r = roomAt(hall, partId, bay);
+      if (!r) return { kind: 'spare', bay };
+      if (r.kind === 'dorm') { beds += r.beds; return { kind: 'dorm', bay, id: r.id, n: ++n, beds: r.beds, tier: (r.tier ?? 0) + 1 }; }
+      return { kind: r.kind, bay, id: r.id };
+    }));
+  }
+  return { floors, beds, dorms: n };
 }
 
 /** A raid on this hall today, or being fought: the building's alarm (UI only). The raid, or null. */
@@ -86,18 +89,18 @@ export function hallLife(state, district) {
   const taken = new Set(), out0 = [], at = {};
   const take = (part, key) => { taken.add(`${part}|${key}`); };
   const free = (part, key) => !taken.has(`${part}|${key}`);
-  // each sleeper's berth, as core/hallfloors.js has it: a dorm's bed (dorm `n`, berth 0-3) or the Bunk room's
+  // each sleeper's berth: their dorm (core/halls.js sleepersOf) and their place in its list, the berth with that number
   const berth = {};
-  for (const [id, sl] of Object.entries(sleepersIn(state, district))) {
-    const L = lay[sl.part];
-    if (!L) continue;
-    const key = Object.keys(L.spots).find((k) => {
-      const sp = L.spots[k];
-      if (sp.bed !== sl.berth || !/:bed\d$/.test(k)) return false;
-      const room = slotAt(sl.part, sp.room);
-      return sl.bunks ? room.kind === 'bunks' : room.kind === 'dorm' && room.n === sl.dorm + 1;
+  const roomOfId = {};
+  for (const b of buildings) for (const fl of lay[b.id].floors) for (const sl of fl) if (sl.id) roomOfId[sl.id] = { part: b.id, sl };
+  for (const [roomId, ops] of sleepersOf(state, hallIn(state, district))) {
+    const where = roomOfId[roomId];
+    if (!where) continue;
+    const L = lay[where.part];
+    ops.forEach((op, k) => {
+      const key = Object.keys(L.spots).find((x) => L.spots[x].bed === k && /:bed\d$/.test(x) && slotAt(where.part, L.spots[x].room) === where.sl);
+      if (key) berth[op.id] = { part: where.part, key, floor: `${L.spots[key].room}:floor` };
     });
-    if (key) berth[id] = { part: sl.part, key, floor: `${L.spots[key].room}:floor` };
   }
   const place = (op, part, key, st, where) => {
     const sp = lay[part].spots[key];
@@ -184,8 +187,8 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
     const [x, y, w, h] = r.box, sl = r.slot, on = pick === sl.bay;
     const beds = sl.kind === 'dorm' || sl.kind === 'bunks' ? ` · ${sl.beds} ${sl.beds === 1 ? 'bed' : 'beds'}` : '';
     const word = sl.kind === 'spare' ? '+ Build a room' : `${slotName(sl)}${beds}`;
-    const said = sl.kind === 'spare' ? `Empty room, ${r.f === 0 ? 'ground floor' : `floor ${r.f}`}: build a room here` : `${slotName(sl)}${beds}: open`;
-    return `${on ? `<span class="sv-pick" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%;width:${pct(w, art.w)}%;height:${pct(h, art.h)}%" aria-hidden="true"></span>` : ''}<button class="sv-room ${sl.kind === 'spare' ? 'is-empty' : ''} ${on ? 'is-on' : ''}" data-action="side-room" data-id="${esc(`${partId}|${sl.bay}`)}" aria-pressed="${on}" aria-label="${esc(said)}" style="left:${pct(x + 10, art.w)}%;top:${pct(y + 28, art.h)}%">${esc(word)}${sl.kind === 'spare' ? '' : ' <span aria-hidden="true">›</span>'}</button>`;
+    const said = sl.kind === 'spare' ? `Empty room, ${floorName(r.f).toLowerCase()}: build a room here` : `${slotName(sl)}${beds}: open`;
+    return `${on ? `<span class="sv-pick" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%;width:${pct(w, art.w)}%;height:${pct(h, art.h)}%" aria-hidden="true"></span>` : ''}<button class="sv-room ${sl.kind === 'spare' ? 'is-empty' : ''} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|${sl.bay}`)}" aria-pressed="${on}" aria-label="${esc(said)}" style="left:${pct(x + 10, art.w)}%;top:${pct(y + 28, art.h)}%">${esc(word)}${sl.kind === 'spare' ? '' : ' <span aria-hidden="true">›</span>'}</button>`;
   }).join('');
   const nF = L.floors.length;
   const floorsTags = art.rooms.filter((r) => r.side === 'L').map((r) => `<span class="sv-fl" style="left:${pct(r.box[0] + 10, art.w)}%;top:${pct(r.box[1] + r.box[3] - 34, art.h)}%">${r.f === 0 ? 'GF' : `${r.f}F`}</span>`).join('');
@@ -212,59 +215,14 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
   return { scene, who, here: here.length, raid };
 }
 
-/**
- * What can be done with the room picked in the side view (`pick`: its bay), for the side column: an empty room lists the rooms to
- * build there (`piece` the one picked, with Build and why not); a built room its card and Remove; a dorm who sleeps in it, its
- * fit-out and the next one to buy. '' with nothing picked. ui: { esc, money }.
- */
-export function sideSheet(state, district, partId, { pick = null, piece = null } = {}, { esc: e = esc, money }) {
+/** "+ Add a floor" over the picture (a tap picks it; the side column has the price and the button), or how tall it is. */
+export function floorButton(state, district, partId, pick = null) {
   const hall = hallIn(state, district);
-  const b = hall && buildingOf(hall, partId);
-  const slot = b?.rooms[pick];
-  if (!slot) return '';
-  const where = slot.floor === 0 ? 'ground floor' : `floor ${slot.floor}`;
-  const head = (t, sub) => `<p class="bsheet__head"><strong>${e(t)}</strong> <span class="muted small">${e(sub)}</span></p>`;
-  const why = (c) => (c.ok ? '' : `<p class="small bsheet__why">${e(c.reason)}.</p>`);
-  if (slot.kind === 'dorm') {
-    const t = DORM_TIERS.find((x) => x.tier === slot.tier) ?? DORM_TIERS[0];
-    const sleepers = Object.entries(sleepersIn(state, district)).filter(([, x]) => x.part === partId && x.dorm === slot.dorm).map(([id]) => state.crew.find((o) => o.id === id)).filter(Boolean);
-    const up = canUpgradeDorm(state, district, partId, slot.dorm);
-    const help = (x) => [x.rest ? `sheds ${x.rest} more fatigue a day` : '', x.heal ? 'heals half a day faster' : ''].filter(Boolean).join(', ');
-    return `<div class="bsheet sv-sheet">${head(`Dorm ${slot.dorm + 1} · ${t.name}`, `${where} · ${slot.beds} of ${FLOORS.dormBeds} beds`)}
-      <p class="small">${e(t.about)}${help(t) ? ` Whoever sleeps here ${e(help(t))} at home.` : ''}</p>
-      <p class="small">${sleepers.length ? `Sleeps here: ${sleepers.map((o) => `<strong>${e(o.handle)}</strong>`).join(', ')}.` : 'Nobody sleeps here yet.'}${slot.beds < (slot.share ?? 0) ? ` ${slot.share - slot.beds} more ${slot.share - slot.beds === 1 ? 'bed comes' : 'beds come'} with Expand.` : ''}</p>
-      ${up.next ? `<p class="small"><strong>${e(up.next.name)}</strong>: ${e(up.next.about)}${up.next.needs ? ` Needs a level ${up.next.needs} hall.` : ''}</p>${why(up)}
-      <div class="bsheet__btns"><button class="btn btn--primary" data-action="side-dorm" data-id="${e(`${partId}|${slot.dorm}`)}" ${up.ok ? '' : 'disabled'}>Fit out: ${e(up.next.name)} · ${money(up.next.cost)}</button></div>` : '<p class="small muted">As good as a dorm gets.</p>'}</div>`;
-  }
-  if (slot.built) {
-    const p = PIECES[slot.built.piece];
-    const rm = canRemove(state, district, slot.built.id);
-    return `<div class="bsheet sv-sheet">${head(p.name, `${where} · built day ${slot.built.day}`)}<p class="small">${e(p.about)}</p>
-      <div class="bsheet__btns"><button class="btn" data-action="build-remove" data-id="${e(slot.built.id)}" ${rm.ok ? '' : 'disabled'}>Remove · ${money(refundOf(slot.built.piece))} back</button></div>${why(rm)}</div>`;
-  }
-  // an empty room: the rooms to build, one of each a hall; those that can't go here faded, with why when picked
-  const rooms = Object.entries(PIECES).filter(([, p]) => p.kind === 'room');
-  const tiles = rooms.map(([id, p]) => {
-    const c = canPlaceRoom(state, district, id, partId, pick);
-    const had = p.one && (hall.build ?? []).some((x) => x.piece === id);
-    return `<button class="btile ${piece === id ? 'is-on' : ''} ${c.ok ? '' : 'is-off'}" data-action="side-piece" data-id="${e(id)}" aria-pressed="${piece === id}" ${had ? 'disabled' : ''}>
-        ${PIECE_TILE(id)}<strong>${e(p.name)}</strong><span class="btile__what"><span class="btile__price">${money(p.cost)}</span> · ${e(had ? 'built' : p.what)}</span></button>`;
-  }).join('');
-  const p = PIECES[piece];
-  const can = p ? canPlaceRoom(state, district, piece, partId, pick) : null;
-  return `<div class="bsheet sv-sheet">${head('An empty room', `${where} · ${b.name}`)}
-    ${p ? `<p class="small"><strong>${e(p.name)}</strong>: ${e(p.about)}</p>${why(can)}<div class="bsheet__btns"><button class="btn btn--primary" data-action="side-place" ${can.ok ? '' : 'disabled'}>Build here · ${money(p.cost)}</button></div>` : '<p class="small muted">Pick a room to build here. One of each a hall; a room helps whoever lives in the hall.</p>'}
-    <div class="btiles">${tiles}</div></div>`;
-}
-
-/** Add a floor, under the picture: its price, or why not. */
-export function floorButton(state, district, partId, { esc: e = esc, money }) {
-  const hall = hallIn(state, district);
-  const b = hall && buildingOf(hall, partId);
-  if (!b) return '';
-  const can = canAddFloor(state, district, partId);
-  if (b.floors >= FLOORS.max) return `<p class="small muted sv-floor">${e(b.name)} has ${b.floors} floors, as tall as it goes.</p>`;
-  return `<div class="sv-floor"><button class="btn" data-action="side-floor" data-id="${e(partId)}" ${can.ok ? '' : 'disabled'}>Add a floor · two rooms · ${money(can.cost)}</button>${can.ok ? '' : `<span class="small bsheet__why">${e(can.reason)}</span>`}<span class="small muted">${b.floors} of ${FLOORS.max} floors</span></div>`;
+  if (!hall) return '';
+  const n = floorsOf(hall, partId), most = floorRange(partId)[1];
+  if (n >= most) return `<p class="small muted sv-floor">${n} ${n === 1 ? 'floor' : 'floors'}, as high as it goes.</p>`;
+  const on = pick === 'floor';
+  return `<div class="sv-floor"><button class="btn ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|floor`)}" aria-pressed="${on}">+ Add a floor · ${esc(floorName(n))} · two rooms · ${esc(money(ROOMS.floorCost))}</button><span class="small muted">${n} of ${most} floors</span></div>`;
 }
 
 // ---- in the page: the rig, taps, and walking about -----------------------------------------------------------------------

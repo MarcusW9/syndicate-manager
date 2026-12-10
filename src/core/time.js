@@ -28,15 +28,14 @@ import { weeklyRecord } from './record.js';
 import { weeklyLoyalty } from './loyalty.js';
 import { weeklyFame } from './fame.js';
 import { checkRetirement } from './retirement.js';
-import { dormFitOuts } from './hallfloors.js';
 import { weeklyPoach } from './mobility.js';
 import { weeklyOath } from './oath.js';
 import { weeklyRivals } from './rivals.js';
 import { neuralFloor } from './gear.js';
 import { checkLevelUps } from './levelup.js';
 import { refreshArmoury } from './looks.js';
-import { homeOf, hasRoom } from './halls.js';
-import { ROOM_EFFECT } from '../data/hallBuild.js';
+import { homeOf, hasRoom, sleepersOf } from './halls.js';
+import { ROOM_EFFECT, DORM_TIERS } from '../data/hallBuild.js';
 import { brokerWeek } from './broker.js';
 import { medicExtra, seatedOps } from './seats.js';
 import { isAway } from './crew.js';
@@ -66,6 +65,22 @@ export function isBlocked(state) {
   return Boolean(state.activeMission) || Boolean(state.founding) || state.inbox.some((m) => m.blocking && !m.resolved);
 }
 
+/** Each sleeper's dorm tier, by id (core/halls.js sleepersOf). */
+function bedTiers(state) {
+  const out = new Map();
+  for (const hall of state.halls ?? []) {
+    const tiers = new Map((hall.rooms ?? []).map((r) => [r.id, r.tier ?? 0]));
+    for (const [id, ops] of sleepersOf(state, hall)) for (const op of ops) out.set(op.id, tiers.get(id) ?? 0);
+  }
+  return out;
+}
+
+/**
+ * A fractional extra a day (Pods: a quarter more healing), paid in whole days on a fixed rhythm: on day d, the whole days
+ * of rate x d not yet paid by day d - 1. No randomness; at a rate of 0.25, one day in every four.
+ */
+export const podDays = (rate, day) => (rate > 0 ? Math.floor(day * rate) - Math.floor((day - 1) * rate) : 0);
+
 /** Advance one day. Returns a new state; never mutates the input. */
 export function advanceDay(prev) {
   const state = copyState(prev);
@@ -73,20 +88,20 @@ export function advanceDay(prev) {
   startCashDay(state); // the top bar shows today's change against this, and what made it up (cashToday)
 
   const medicDays = medicExtra(state);
-  const fitOut = dormFitOuts(state); // a Capsules or Pods dorm (core/hallfloors.js, 2026-12-10): { [opId]: tier }
+  const beds = bedTiers(state); // who sleeps in what (a dorm's tier: Bunks, Capsules, Pods)
   for (const op of state.crew) {
     expireStatuses(op, state.day);
     const c = op.condition;
     const home = homeOf(state, op); // their hall's rooms help while they're home (core/hallbuild.js)
-    const dorm = home ? fitOut[op.id] : null; // their dorm's fit-out helps while they're home
-    c.fatigue = Math.max(0, c.fatigue - (hasRoom(home, 'canteen') ? ROOM_EFFECT.canteenRest : 8) - (dorm?.rest ?? 0)); // resting recovers
+    // Resting recovers; a canteen at home more, and a better dorm more again for whoever is home to sleep in it.
+    const tier = isAway(state, op) ? DORM_TIERS[0] : DORM_TIERS[beds.get(op.id) ?? 0] ?? DORM_TIERS[0];
+    c.fatigue = Math.max(0, c.fatigue - Math.round((hasRoom(home, 'canteen') ? ROOM_EFFECT.canteenRest : 8) * tier.rest));
     c.neuralLoad = Math.max(neuralFloor(op), c.neuralLoad - 3); // implants keep a floor (core/gear.js)
     if (c.injuryDays > 0) {
       // The Elders' Table's Medic (core/seats.js): extra days off for anyone at home.
       const medic = isAway(state, op) ? 0 : medicDays;
-      // Pods heal half a day more a day: a whole day every other day, so the count stays whole.
-      const pod = dorm?.heal ? (state.day % Math.round(1 / dorm.heal) === 0 ? 1 : 0) : 0;
-      c.injuryDays = Math.max(0, c.injuryDays - (hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1) - medic - pod);
+      const heal = hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1;
+      c.injuryDays = Math.max(0, c.injuryDays - heal - medic - podDays(heal * tier.heal, state.day));
       if (c.injuryDays === 0 && c.injury !== 'dead') c.injury = 'healthy';
     }
   }

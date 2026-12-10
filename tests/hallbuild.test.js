@@ -8,22 +8,22 @@ import { syncHalls, hallIn } from '../src/core/halls.js';
 import { HALLS, pickSite } from '../src/data/sites.js';
 import { HALL_SITES } from '../src/data/halls.js';
 import { HALL_BUILD, PIECES } from '../src/data/hallBuild.js';
-import { bedCells, partAt, buildableCells, canPlace, placePiece, removePiece, turnPiece, canTurn, floorOf, floorUsed, hallSiteFor, pieceAt, refundOf } from '../src/core/hallbuild.js';
+import { partAt, buildableCells, canPlace, placePiece, removePiece, turnPiece, canTurn, floorOf, floorUsed, hallSiteFor, pieceAt, refundOf } from '../src/core/hallbuild.js';
 import { fightSpots, siteRects, spotsForJob } from '../src/core/fightspots.js';
+import { setBeds } from '../src/core/hallrooms.js';
 import { BATTLE } from '../src/data/battle.js';
 import * as Fight from '../src/core/fight.js';
 
 const C = HALL_BUILD.cell;
 const tong = (cash = 100000) => {
   const s = createNewGame({ seed: 4, startCrew: 'fresh' });
-  for (const d of Object.keys(HALL_SITES)) if (d !== 'oldTown') s.halls.push({ district: d, beds: 2, rent: 1000, level: 1, opened: 1, build: [] });
+  for (const d of Object.keys(HALL_SITES)) if (d !== 'oldTown') s.halls.push(setBeds({ district: d, rent: 1000, level: 1, opened: 1, build: [], rooms: [] }, 2));
   syncHalls(s);
   s.cash = cash;
   return s;
 };
-/** A hall's free floor: its cells, less the beds on it in a new tong (2026-11-07: beds are blocks on the floor). */
-/** A hall's free outside squares at a level, where defences go (2026-11-07: every hall a compound; rooms inside, defences outside). */
-const cellsOf = (d, level = 1) => { const site = HALLS[d]; const beds = bedCells(hallIn(tong(), d)); return [...buildableCells(site, level)].filter((k) => !beds.has(k) && !partAt(site, ...k.split(',').map(Number))?.inside).map((k) => k.split(',').map(Number)); };
+/** A hall's free outside squares at a level, where defences go (2026-11-07: every hall a compound; since save v117 rooms are slots inside). */
+const cellsOf = (d, level = 1) => { const site = HALLS[d]; return [...buildableCells(site, level)].filter((k) => !partAt(site, ...k.split(',').map(Number))?.inside).map((k) => k.split(',').map(Number)); };
 
 test('every hall has floor to build on, and none of it near the ways in and out or where either side starts', () => {
   for (const d of Object.keys(HALLS)) {
@@ -63,29 +63,25 @@ test('a compound has no floor allowance: every free square of the parts it holds
   let s = tong(1e6);
   const h = () => hallIn(s, 'docks');
   const f1 = floorOf(h());
-  // Since 2026-12-10 a compound's rooms are on its buildings' floors (core/hallfloors.js): its squares are the ground outside.
-  assert.equal(f1, [...buildableCells(HALLS.docks, 1)].filter((k) => !partAt(HALLS.docks, ...k.split(',').map(Number))?.inside).length);
+  assert.equal(f1, cellsOf('docks').length, 'the outside squares (rooms are slots inside since save v117)');
   const out = cellsOf('docks');
   for (const [x, y] of out) s = placePiece(s, 'docks', 'barricade', x, y);
   assert.equal(floorUsed(h()), out.length, 'every outside square takes a defence');
   s = expandHall(s, 'docks');
   assert.equal(h().level, 2);
-  assert.equal(floorOf(h()), f1, 'the flat is a building: its rooms are on its floors, not squares');
+  assert.equal(floorOf(h()), f1, 'a building brings rooms (slots), not ground');
   s = expandHall(s, 'docks');
-  assert.equal(h().level, 3);
   assert.ok(floorOf(h()) > f1, 'the yard brings its ground');
 });
 
-test('rooms go inside and defences outside, where a raid is fought (2026-11-07)', () => {
+test('rooms go inside and defences outside, where a raid is fought (2026-11-07; rooms are slots since save v117)', () => {
   const s = tong(1e6);
   hallIn(s, 'basin').level = 2;
   const site = HALLS.basin;
-  const beds = bedCells(hallIn(s, 'basin'));
-  const inside = [...buildableCells(site, 2)].filter((k) => !beds.has(k) && partAt(site, ...k.split(',').map(Number)).inside).map((k) => k.split(',').map(Number));
+  const inside = [...buildableCells(site, 2)].filter((k) => partAt(site, ...k.split(',').map(Number)).inside).map((k) => k.split(',').map(Number));
   const [ox, oy] = cellsOf('basin', 2)[0];
   assert.match(canPlace(s, 'basin', 'plate', ...inside[0]).reason, /Defences go outside/);
-  assert.match(canPlace(s, 'basin', 'stash', ox, oy).reason, /building's floors/, 'rooms go on a building\'s floors (2026-12-10)');
-  assert.match(canPlace(s, 'basin', 'stash', ...inside[0]).reason, /building's floors/);
+  assert.match(canPlace(s, 'basin', 'stash', ox, oy).reason, /Rooms go in a building/);
   assert.equal(canPlace(s, 'basin', 'plate', ox, oy).ok, true);
 });
 
@@ -147,8 +143,8 @@ test('a raid starts on the hall as built, and keeps that map while it\'s fought'
   s = placePiece(s, 'docks', 'plate', x, y);
   const st = structuredClone(s);
   startRaidFight(st, { id: 'raid-docks-1', district: 'docks', by: 'police', warnedDay: st.day, day: st.day, answer: null, outcome: null, done: false });
-  assert.deepEqual(st.activeMission.build.filter((b) => !['bed', 'way', 'part'].includes(b.piece)).map((b) => b.piece), ['plate']);
-  assert.equal(st.activeMission.build.filter((b) => b.piece === 'bed').length, hallIn(st, 'docks').beds, 'the hall\'s beds are on the raid\'s map too');
+  assert.deepEqual(st.activeMission.build.filter((b) => !['way', 'part'].includes(b.piece)).map((b) => b.piece), ['plate']);
+  assert.equal(st.activeMission.build.filter((b) => b.piece === 'bed').length, 0, 'beds are dorms inside (save v117), never on the raid\'s map');
 });
 
 test('old saves upgrade with nothing built', async () => {
@@ -229,26 +225,6 @@ test('every hall\'s floor is whole: each cell of its grid can take a piece (owne
   }
 });
 
-test('the beds are blocks on the floor: as many as the hall has, never built over, two more with Expand', async () => {
-  const { bedsOnFloor } = await import('../src/core/hallbuild.js');
-  const { expandHall } = await import('../src/core/halls.js');
-  let s = tong(1e6);
-  for (const h of s.halls) {
-    const beds = bedsOnFloor(h);
-    assert.equal(beds.length, h.beds, `${h.district}: a block for each bed`);
-    const free = buildableCells(HALLS[h.district]);
-    assert.ok(beds.every((b) => free.has(`${b.x},${b.y}`)), `${h.district}: on the floor`);
-    assert.match(canPlace(s, h.district, 'barricade', beds[0].x, beds[0].y).reason, /bed/);
-  }
-  const before = bedsOnFloor(hallIn(s, 'docks'));
-  s = expandHall(s, 'docks');
-  const after = bedsOnFloor(hallIn(s, 'docks'));
-  assert.equal(after.length, before.length + 2);
-  assert.deepEqual(after.slice(0, before.length), before, 'the beds already there stay put');
-  const site = hallSiteFor(s, 'docks');
-  assert.equal(site.shapes.filter((x) => x.cls === 'sp-cot').length, after.length, 'each bed is a cot on the raid\'s map');
-});
-
 test('every hall is a compound that grows with Expand: each part from its level, all its floor ours, only ways in kept clear', async () => {
   const { heldParts, partCells, waysIn, floorOf } = await import('../src/core/hallbuild.js');
   for (const [d, site] of Object.entries(HALLS)) {
@@ -270,14 +246,8 @@ test('every hall is a compound that grows with Expand: each part from its level,
   assert.deepEqual(waysIn(site, 2).map((w) => w.id), ['street']);
   assert.deepEqual(waysIn(site, 3).map((w) => w.id), ['street', 'gate'], `${d}: the yard brings its gate`);
   }
-  const site = HALLS.oldTown;
   const s = tong();
-  assert.equal(floorOf(hallIn(s, 'oldTown')), [...buildableCells(site, 1)].filter((k) => !partAt(site, ...k.split(',').map(Number))?.inside).length, 'no allowance: the ground held outside is all ours (rooms are on the floors since 2026-12-10)');
-  // Each inside part holds its own share of the beds: the room its eight, the flat the next ones.
-  const { bedsOnFloor } = await import('../src/core/hallbuild.js');
-  const h4 = { ...hallIn(s, 'oldTown'), level: 4, beds: 14 };
-  const inRoom = bedsOnFloor(h4).filter((b) => b.y >= 3 && b.x <= 4).length;
-  assert.equal(inRoom, 8, 'the room keeps its eight; the new beds go in the flat and the kitchen');
+  assert.equal(floorOf(hallIn(s, 'oldTown')), cellsOf('oldTown').length, 'no allowance: the ground held outside is all ours');
 });
 
 test('a raid on any hall is fought between the buildings, by either way in: cover on both sides, nobody inside a building', () => {

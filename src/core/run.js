@@ -10,7 +10,8 @@ import { statLabel } from '../data/stats.js';
 export const crewOf = (state, am) => am.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
 // Who can still act: the inside crew minus anyone an incident has put out of the job.
 export const actors = (state, am) => crewOf(state, am).filter((o) => !(am.out ?? []).includes(o.id) && o.condition.injury !== 'critical');
-export const overwatchOp = (state, am) => (am.overwatch ? state.crew.find((o) => o.id === am.overwatch.id) ?? null : null);
+// A sniper knocked off the perch (am.overwatch.off, core/runfight.js) is still on the job but takes no more shots or saves.
+export const overwatchOp = (state, am) => (am.overwatch && !am.overwatch.off ? state.crew.find((o) => o.id === am.overwatch.id) ?? null : null);
 // Wheels waits in the van and takes every piloting roll; standby waits at the van until called in (slice 3).
 export const wheelsOp = (state, am) => (am.wheels ? state.crew.find((o) => o.id === am.wheels) ?? null : null);
 export const standbyOp = (state, am) => (am.standby ? state.crew.find((o) => o.id === am.standby.id) ?? null : null);

@@ -1,8 +1,9 @@
 // Capture (2026-12-10, a hall's buildings from the side with their people, ui/sideview.js; building in it, dorm fit-outs and a raid's
-// alarm, core/hallfloors.js): a save with the Old Town hall at level 3 (the Room and the Flat), rooms built on their floors, a floor
+// alarm, on main's rooms, core/hallrooms.js): a save with the Old Town hall at level 3 (the Room and the Flat), rooms built on their floors, a floor
 // bought on the Room, its first dorm fitted out as Pods and the Flat's as Capsules, eleven people living there: one badly hurt (the
 // Clinic), one more hurt (their bunk), two worn out (asleep), two out on a job, one settling in, the rest about the rooms. Inside
-// the Room on a desktop, a person tapped (their card), the Flat, an empty room tapped (the rooms to build) and a dorm (its fit-out);
+// the Room on a desktop, a person tapped (their card), the Flat, an empty room tapped (the rooms to build, ui/hallinside.js
+// buildingPanel) and a dorm (its fit-out);
 // the Room on a phone (and scrolled to the fire escape) and on its side; then the raid's day: the alarm, on a desktop (after they
 // have walked out) and on a phone. Checks for page errors, unfilled text, short tap targets and sideways scroll of the page. A clip
 // of the walking about: <out>/side-walk.webm with --clip.
@@ -10,7 +11,7 @@
 import { createNewGame } from '../src/core/state.js';
 import { syncHalls } from '../src/core/halls.js';
 import { placePost } from '../src/core/hallbuild.js';
-import { placeRoom, addFloor, upgradeDorm } from '../src/core/hallfloors.js';
+import { putRoom } from '../src/core/hallrooms.js';
 import { makeItem, firstFit } from '../src/core/gear.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -24,17 +25,11 @@ mkdirSync(out, { recursive: true });
 let state = createNewGame({ seed: 11, startCrew: 'fresh' });
 state.cash = 600000;
 const home = state.halls[0];
-home.level = 3; home.beds = 12;
+home.level = 3; home.rooms = []; home.floors = { room: 3 }; // a floor bought on the Room
+// the rooms, each in a slot of its building (bottom first, left then right): the Room's dorms are Pods and Bunks, the Flat's Capsules
+for (const [kind, part, slot, extra] of [['workboard', 'room', 0], ['clinic', 'room', 1], ['dorm', 'room', 2, { beds: 4, tier: 2 }], ['dorm', 'room', 3, { beds: 4, tier: 0 }], ['lookout', 'room', 5],
+  ['canteen', 'flat', 0], ['den', 'flat', 1], ['dorm', 'flat', 2, { beds: 4, tier: 1 }]]) putRoom(home, kind, part, slot, { ...(extra ?? {}), day: 1 });
 syncHalls(state);
-// the rooms, each in a room of its building (bottom first, left then right; the Room's dorms are its rooms 2 and 3)
-for (const [piece, part, bay] of [['workboard', 'room', 0], ['clinic', 'room', 1], ['canteen', 'flat', 0], ['den', 'flat', 1], ['lookout', 'room', 5]]) {
-  if (piece === 'lookout') state = addFloor(state, 'oldTown', 'room');
-  const next = placeRoom(state, 'oldTown', piece, part, bay);
-  if (next === state) console.log(`could not build ${piece} in ${part} ${bay}`);
-  state = next;
-}
-state = upgradeDorm(upgradeDorm(state, 'oldTown', 'room', 0), 'oldTown', 'room', 0); // the Room's first dorm: Pods
-state = upgradeDorm(state, 'oldTown', 'flat', 0); // the Flat's: Capsules
 for (const [piece, slot] of [['nest', 'room-roof'], ['window', 'room-window'], ['gate', 'gate-left']]) state = placePost(state, 'oldTown', piece, slot);
 [['Ana Ruiz', 'Brass'], ['Kofi Mensah', 'Static'], ['Lin Yao', 'Thimble'], ['Dev Rao', 'Ledger'], ['Mei Ho', 'Kettle'], ['Sol Tan', 'Rivet'], ['Ari Wong', 'Sparrow'], ['Bo Lam', 'Wick']].forEach(([name, handle], i) => {
   const op = structuredClone(state.crew[i % state.crew.length]);
@@ -103,14 +98,14 @@ try {
   await shot(desk, '01-hall-side', async () => {}, { motion: true });
   await shot(desk, '02-card', async (p) => { await p.locator('.pf.is-idle .pf-hit').first().click(); });
   await shot(desk, '03-flat-side', async () => {}, { building: 'flat', motion: true });
-  await shot(desk, '04-empty-room', async (p) => { await vis(p, '.sv-room.is-empty').click(); await p.waitForTimeout(200); await vis(p, '[data-action="side-piece"][data-id="stash"]').click(); });
-  await shot(desk, '05-dorm', async (p) => { await vis(p, '[data-action="side-room"][data-id="room|3"]').click(); });
+  await shot(desk, '04-empty-room', async (p) => { await vis(p, '.sv-room.is-empty').click(); });
+  await shot(desk, '05-dorm', async (p) => { await vis(p, '[data-action="room-pick"][data-id="room|3"]').click(); });
   await shot(desk, '06-raid', async () => {}, { motion: true, save: raidDay, wait: 20000 });
   await shot(desk, '07-raid-still', async () => {}, { save: raidDay });
   await shot(phone, '08-phone', async (p) => { await p.evaluate(() => document.querySelector('.sv-wrap').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -60)); }, { motion: true });
   await shot(phone, '09-phone-escape', async (p) => { await p.evaluate(() => { const w = document.querySelector('.sv-wrap'); w.scrollLeft = w.scrollWidth; w.scrollIntoView({ block: 'start' }); scrollBy(0, -60); }); }, { motion: true });
   await shot(phone, '10-phone-full', async () => {}, { full: true });
-  await shot(phone, '11-phone-build', async (p) => { await vis(p, '[data-action="side-room"][data-id="room|4"]').click(); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('.sv-sheet').scrollIntoView({ block: 'start' })); });
+  await shot(phone, '11-phone-build', async (p) => { await vis(p, '[data-action="room-pick"][data-id="room|4"]').click(); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('.hallpage__side').scrollIntoView({ block: 'start' })); });
   await shot(phone, '12-phone-raid', async (p) => { await p.evaluate(() => document.querySelector('.sv-wrap').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -60)); }, { save: raidDay });
   await shot(land, '13-landscape', async () => {}, { motion: true });
   if (clip) {

@@ -15,37 +15,11 @@ export const HALL_BUILD = {
 export const ROOM_EFFECT = {
   clinicHeal: 2, // injury days healed a day at home with a clinic (1 without)
   canteenRest: 12, // fatigue shed a day at home with a canteen (8 without, core/time.js)
-  bunkBeds: 2, // beds a bunk room adds
   stashKeeps: 0.5, // walking out loses this share of what was kept there
   lookoutWarn: 4, // a raid is warned this many days ahead (3 without, data/raids.js)
   denJobs: 10, // a den counts as this many more jobs together for loyalty (core/loyalty.js): a raise about 10% smaller, still capped
   docShare: 0.75, // with a cyber doc in the tong, implants cost this share (core/gear.js)
 };
-
-/**
- * A building's floors (2026-12-10; owner's pick "Buy floors, beds as now"): each building of a compound is floors of two rooms,
- * seen from the side (ui/sideview.js). It starts with a ground floor of two rooms and enough floors above for its dorms; Add a
- * floor buys one more, two rooms. The price climbs with every floor the hall has bought, in any of its buildings. Rules in
- * core/hallfloors.js.
- */
-export const FLOORS = {
-  rooms: 2, // rooms a floor
-  max: 4, // floors a building can have, bought ones included
-  costs: [20000, 35000, 50000], // the hall's first floor bought, its second, then every one after
-  dormBeds: 4, // a dorm sleeps four (two bunks of two)
-};
-
-/**
- * A dorm's fit-out (2026-12-10; owner's pick "Rest, then rest + heal"): every dorm starts as Bunks; each step up is bought for
- * that dorm alone and helps whoever sleeps in it while they're home. `rest`: fatigue shed a day on top of the usual (and the
- * Canteen's); `heal`: injury days healed a day on top (and the Clinic's), as a whole day every `1 / heal` days so the count
- * stays whole. Still four beds a dorm. Wording is a placeholder (drafts/writing-tasks.md).
- */
-export const DORM_TIERS = [
-  { tier: 1, name: 'Bunks', cost: 0, rest: 0, heal: 0, about: 'Two bunks of two, a locker each. Where everyone starts.' },
-  { tier: 2, name: 'Capsules', cost: 12000, rest: 3, heal: 0, about: 'Sleeping capsules with a door that shuts and a fan that works. Whoever sleeps here sheds fatigue faster at home.' },
-  { tier: 3, name: 'Pods', cost: 30000, needs: 3, rest: 6, heal: 0.5, about: 'Med-pods with a monitor and a drip. Whoever sleeps here rests faster still, and heals a little faster, at home.' },
-];
 
 /**
  * The work board (owner, 2026-11-06: "middle man jobs ... these rookies and solo guys would be coming
@@ -59,6 +33,43 @@ export const BROKER = {
   wrongTrust: -2,
   lead: 0.15, // each week, the chance a freelancer who did well asks to join (a recruit lead)
 };
+
+/**
+ * Rooms as slots on floors (owner, 2026-12-09, docs/mockups/2026-12-09-hall-rooms/: "a building opens in the side view"):
+ * each of a hall's buildings (an inside part of its compound, data/sites.js `parts`) has floors, a floor two rooms side
+ * by side, and every room fills one slot, whatever it is. What's built inside is `hall.rooms`; the floors a building has
+ * are `hall.floors[part]` (its first number below until one is added). Sleeping is a room too: a dorm sleeps up to 4,
+ * and a hall's beds are its dorms' beds. Dorms come with the buildings (the first with the hall, one more with each
+ * Expand, as the beds did) and the one bought (`extraBeds`, the old bunk room); a dorm with 2 is made up to 4 by the next
+ * beds, so the bed count is what it always was. The rules are in core/hallrooms.js and core/hallbuild.js.
+ */
+export const ROOMS = {
+  perFloor: 2,
+  floors: { room: [2, 3], flat: [2, 3], kitchen: [1, 2] }, // a building's floors: [it comes with, the most]
+  floorCost: 20000, // another floor on a building: two more rooms, no more rent
+  dormBeds: 4, // the most a dorm sleeps
+  extraBeds: 2, extraCost: 15000, extraNeeds: 2, // the bunks bought once a hall (was the bunk room, a 3 × 2 piece)
+};
+
+/** A dorm: not built, it comes with a building (or the extra beds). */
+export const DORM = {
+  name: 'Dorm',
+  about: 'Where our people sleep. A dorm comes with each building we take; one with two beds is made up to four by the next two.',
+};
+
+/**
+ * A dorm's tiers (owner, 2026-12-09: "Can the bedrooms be upgraded? ... something maybe like a cyberpunk pod"; the numbers
+ * as proposed, checked with scripts/sim-dorms.mjs). A dorm's `tier` is an index here (none: 0). `rest`: the fatigue its
+ * sleepers shed a day at home is this many times the usual; `heal`: a share more injury days healed a day at home, paid in
+ * whole days on a fixed rhythm (core/time.js). `cost`: to go up to this tier from the one below. Beds stay the same.
+ * Capsules' healing share (an eighth: a day in eight) was added 2026-12-10 (owner: "Give capsules a small healing share")
+ * after scripts/sim-dorms.mjs found faster rest alone changed nothing a careful crew feels.
+ */
+export const DORM_TIERS = [
+  { name: 'Bunks', about: 'Steel bunks, a curtain each if you are lucky. Rest and healing as usual.', rest: 1, heal: 0 },
+  { name: 'Capsules', about: 'Plywood capsules fitted into the room, a blind and a reading light each. Whoever sleeps here rests a quarter faster, and heals a little faster.', rest: 1.25, heal: 0.125, cost: 3000 },
+  { name: 'Pods', about: 'Moulded sleep pods with frosted doors and their own air. Whoever sleeps here rests half again as fast, and injuries heal a quarter faster.', rest: 1.5, heal: 0.25, cost: 7500 },
+];
 
 /** The auto turret (slice 3, owner 2026-11-06: no crew, can't be knocked out): it fires each round of a raid on its own. */
 export const TURRET = { aim: 8, damage: 5, shots: 6 };
@@ -118,11 +129,6 @@ Object.assign(PIECES, {
     name: 'Clinic', kind: 'room', cost: 18000, size: [2, 2], turns: false, needs: 2, one: true, what: 'heals ×2',
     about: 'Two beds, a drug cabinet and a lamp. Injuries heal twice as fast for whoever lives here, while they\'re home.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + 6, ry + 6, 22, 8, '#8b9aab'), fit(rx + 6, ry + h - 14, 22, 8, '#8b9aab'), fit(rx + w - 12, ry + 6, 8, 16, '#d8e2ea'), fit(rx + w - 17, ry + h - 22, 12, 3, '#3de8d8'), fit(rx + w - 12.5, ry + h - 26.5, 3, 12, '#3de8d8')]),
-  },
-  bunks: {
-    name: 'Bunk room', kind: 'room', cost: 15000, size: [3, 2], turns: true, needs: 2, one: true, what: '+2 beds',
-    about: 'Bunks two high along the wall. Two more beds in this hall, with no more rent.',
-    shapes: (x, y, rot) => { const [w, h] = span([3, 2], rot); return room(x, y, w, h, (rx, ry, iw, ih) => bunkFits(rx, ry, iw, ih)); },
   },
   canteen: {
     name: 'Canteen', kind: 'room', cost: 10000, size: [3, 2], turns: true, needs: 2, one: true, what: 'rest faster',
@@ -190,24 +196,9 @@ Object.assign(PIECES, {
   },
 });
 
-/**
- * A bed (owner, 2026-11-07): not a piece you build but one of the hall's own, a block on its floor
- * (core/hallbuild.js bedsOnFloor). A cot is half cover in a raid, as the cots drawn on the hall maps
- * were before.
- */
-export const BED = {
-  name: 'Bed',
-  about: 'A cot, a blanket, a locker under it. Beds come with the hall: Expand for two more, or build a bunk room.',
-  shapes: (x, y) => [
-    { t: 'rect', cls: 'sp-cot', x: x + 3, y: y + 8, w: 22, h: 14, fill: '#3a4352' },
-    { t: 'rect', cls: 'sp-fit', x: x + 4.5, y: y + 9.5, w: 5, h: 11, fill: '#8b9aab' },
-    { t: 'rect', cls: 'sp-fit', x: x + 11, y: y + 9.5, w: 12.5, h: 11, fill: '#4a5566' },
-  ],
-};
-
-/** The site shapes for a hall's pieces and beds: [{ piece, x, y, rot }], x and y in cells. */
+/** The site shapes for a hall's pieces (defences and posts; rooms are inside, never on the raid's map): [{ piece, x, y, rot }], x and y in cells. */
 export function buildShapes(build = []) {
   const c = HALL_BUILD.cell;
   // A post stands in a slot, at the slot's own point on the plan (`px`, `py`), not on a square.
-  return build.flatMap((b) => (b.slot ? PIECES[b.piece]?.shapes(b.px, b.py) : (b.piece === 'bed' ? BED : PIECES[b.piece])?.shapes(b.x * c, b.y * c, b.rot ?? 0)) ?? []);
+  return build.flatMap((b) => (b.slot ? PIECES[b.piece]?.shapes(b.px, b.py) : PIECES[b.piece]?.shapes(b.x * c, b.y * c, b.rot ?? 0)) ?? []);
 }

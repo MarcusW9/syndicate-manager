@@ -8,8 +8,8 @@
 // Also here: `waysOverlay`, the raid's ways in (core/hallbuild.js waysIn), which draws on either look.
 
 import { HALL_BUILD, PIECES } from '../data/hallBuild.js';
-import { bedsOnFloor, hallMap, heldParts, waysIn } from '../core/hallbuild.js';
-import { hallIn, residents } from '../core/halls.js';
+import { hallMap, heldParts, waysIn } from '../core/hallbuild.js';
+import { hallIn } from '../core/halls.js';
 import { SPRITE_SHEET } from './hallsprites.js';
 import { siteHeight } from '../data/sites.js';
 
@@ -161,11 +161,9 @@ export function hallArtSvg(state, district, { inside = null } = {}) {
   const signsSvg = signs.map((s) => `<ellipse cx="${s.x + s.w / 2}" cy="${s.y + s.h + 12}" rx="${s.w * 1.2}" ry="16" fill="url(#hl-red)"/><rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${s.fill}"/><rect x="${s.x}" y="${s.y}" width="${s.w}" height="1.2" fill="#fff" opacity=".5"/>`).join('');
   const gate = yardWalls.find((s) => s.cls === 'sp-gate') ?? shapesOf('sp-gate')[0];
 
-  // From above, what stands outside is the defences; inside, it is the beds and the rooms.
+  // From above, what stands outside is the defences (rooms are slots on a building's floors since save v117, drawn in its side view).
   const isDefence = (b) => ['defence', 'post'].includes(PIECES[b.piece]?.kind);
-  const floorThings = inside ? [...bedsOnFloor(hall), ...(hall?.build ?? []).filter((b) => !isDefence(b) && b.bay == null)] : (hall?.build ?? []).filter(isDefence); // a room on a building's floors (2026-12-10) has no square
-  const sleepers = new Set(residents(state, district).map((_, i) => `bed-${i + 1}`));
-  const things = floorThings.map((b) => sprite(b.piece, b) + (b.piece === 'bed' && sleepers.has(b.id) ? `<rect class="ha-slept" x="${b.x * C + 2}" y="${b.y * C + 2}" width="${C - 4}" height="${C - 4}" rx="2"/>` : '')).join('');
+  const things = inside ? '' : (hall?.build ?? []).filter(isDefence).map((b) => sprite(b.piece, b)).join('');
 
   // Locked parts: dark, behind a shutter. The shutter is drawn over the building's walls too.
   const shutters = site.parts.filter((p) => !lit(p.id)).map((p) => {

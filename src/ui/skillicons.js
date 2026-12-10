@@ -17,7 +17,7 @@ export const SKILL_COLOURS = {
 
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
-  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock',
+  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock',
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
 };
 
@@ -47,6 +47,12 @@ function artD(id) {
     throughAndThrough: `<circle cx="17" cy="27" r="7.500" fill="${M}"/><circle cx="33" cy="21" r="7.500" fill="${M}"/>
       <path d="M4 32 42 17" stroke="${C}" stroke-width="3" stroke-linecap="round"/><path d="M44 16l-8 .500 2.600 6z" fill="${rim}"/>
       <path d="M4 32l-1-5 4 3.600M4 32l1.500 4.600-4.400-1.800" stroke="${C}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    // The Liner's Overcharge (2026-12-10): a blaster's emitter at the left, a fat beam out of it with a white core, a burst where it lands,
+    // and three vent lines rising off the emitter.
+    overcharge: `<path d="M4 20h10v10H4z" fill="${M}"/><path d="M4 20h10v1.600H4z" fill="${steelRim}"/>
+      <path d="M14 22h24v6H14z" fill="${C}"/><path d="M14 24.200h24v1.600H14z" fill="${rim}"/>
+      <path d="M42.0,15.0L43.4,21.0L48.0,19.6L44.8,25.0L48.0,30.4L43.4,29.0L42.0,35.0L40.6,29.0L36.0,30.4L39.2,25.0L36.0,19.6L40.6,21.0Z" fill="${rim}"/>
+      <path d="M6 16q2-3 0-6M10 16q2-3 0-6" stroke="${rim}" stroke-width="1.600" fill="none" stroke-linecap="round" opacity=".7"/>`,
     pinningShot: `<path d="M6 38h36v5H6z" fill="${M}"/><path d="M6 38h36v1.600H6z" fill="${steelRim}"/>
       <path d="M13 9l14 29" stroke="${C}" stroke-width="3.200" stroke-linecap="round"/><path d="M25 34l4.500 8 .800-9.200z" fill="${rim}"/>
       <path d="M13 9l-5.500 1.600M13 9l1.500-5.500M16 15l-5.500 1.600M16 15l1.500-5.500" stroke="${C}" stroke-width="2" stroke-linecap="round"/>

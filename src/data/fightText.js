@@ -45,6 +45,9 @@ export const FIGHT_TEXT = {
   'pace.resolve': 'Resolve',
   'pace.fastNote': 'Fast: the next round plays on these orders by itself. Change orders or pick Watch to stop and decide.',
   'stage.hit': 'Hit',
+  'stage.pinnedDown': 'Pinned down', // Suppress landed on this group (2026-12-10; the bow's pin is stage.pinned)
+  'stage.halfAim': 'Shots at half', // under Pinned down: what a landed Suppress does this round
+  'stage.inOpen': 'In the open', // over a runner who steps out of cover to suppress
   'stage.down': 'Down',
   'stage.killedBar': '{who} · KILLED', // the bar's line when a runner dies (ui/fightstage.js FALL, 2026-11-28)
   'stage.deathsDoor': "AT DEATH'S DOOR", // the tag on a runner who goes down at death's door
@@ -59,6 +62,10 @@ export const FIGHT_TEXT = {
   'stage.alarm': 'The alarm is up',
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
+  'stage.headshot': 'Headshot', // the sniper's strong hit (2026-12-09)
+  'stage.moving': 'Moving', // the sniper slips off a threatened perch
+  'stage.missed': 'Missed',
+  'stage.offPerch': 'Off the perch',
   'stage.patchStable': 'STABLE',
   'stage.patchHurt': 'STILL HURT',
   'stage.stabilised': 'STABILISED',
@@ -76,6 +83,10 @@ export const FIGHT_TEXT = {
   'stage.counter': 'COUNTER', // the word over the Counter's blow on the map (draft, 2026-12-01)
   'stage.special.ping': '{who} sends out a ping.',
   'stage.special.through': '{who} looks for the one behind.',
+  'stage.special.beam': '{who} holds the beam and banks it.', // Ricochet from a Liner (2026-12-10, draft)
+  'stage.special.overcharge': '{who} dumps the cell into one beam.', // draft, 2026-12-10
+  'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
+  'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',
   'pressure': '{kind} {n} joins the fight.',
@@ -125,6 +136,12 @@ export const FIGHT_TEXT = {
   'turretOut': 'The turret puts {enemy} out of the fight.',
   'turretDry': 'The turret clicks dry.',
   'overwatchOut': '{who} takes a covering shot and puts {enemy} out of the fight.',
+  // The sniper's perch (2026-12-09, FIGHT.sniper; Claude's drafts).
+  'sniperMoves': '{who} slips off the perch before {enemy} can fire, and loses the shot this round.',
+  'sniperRelocates': '{who} moves to a new spot on the ledge and loses the shot this round.',
+  'perchMiss': '{enemy} fires at the perch and misses {who}.',
+  'perchHit': '{enemy} fires at the perch and hits {who}.',
+  'perchDown': '{enemy} fires at the perch: {who} is hit and drops out of sight, badly hurt.',
   'attackHit': '{who} gets a hit in on {enemy}.',
   // Placeholder wording (owner writes the final): a shot that only cracks a plate, no pip lost yet.
   'attackCrack': "{who} cracks {enemy}'s armour.",
@@ -165,9 +182,26 @@ export const FIGHT_TEXT = {
   'firstCrack': "{who} looses before anyone sees them: the arrow cracks {enemy}'s armour.",
   'firstOut': '{who} looses before anyone sees them, and {enemy} drops without a sound.',
   'firstMiss': "{who} looses before anyone sees them, but the arrow misses {enemy}.",
+  // The Liner (the laser blaster, 2026-12-10; Claude's drafts, the owner's to rewrite). Bank: the held beam banks off the body it landed
+  // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge, and the round after it, when the Liner vents.
+  'bankHit': "{who}'s beam banks off and burns into {enemy}.",
+  'bankCrack': "{who}'s beam banks off and scores {enemy}'s armour.",
+  'bankOut': "{who}'s beam banks off and drops {enemy} too.",
+  'bankMiss': "{who}'s beam banks off and scorches the wall past {enemy}.",
+  'beamHit': "{who}'s beam banks across and burns into {enemy}.",
+  'beamCrack': "{who}'s beam banks across and scores {enemy}'s armour.",
+  'beamOut': "{who}'s beam banks across and drops {enemy}.",
+  'beamMiss': "{who}'s beam banks across, just wide of {enemy}.",
+  'overchargeHit': '{who} overcharges the Liner: a fat white beam burns into {enemy}.',
+  'overchargeCrack': "{who} overcharges the Liner: the beam melts through {enemy}'s armour.",
+  'overchargeOut': '{who} overcharges the Liner, and {enemy} goes down.',
+  'overchargeMiss': '{who} overcharges the Liner, but the beam carves the wall beside {enemy}.',
+  'linerVents': "{who}'s Liner vents, too hot to fire this round.",
   // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
   'jamOk': '{who} blocks the signal.',
+  'suppressOk': '{who} rakes their cover: heads down over there.', // Suppress, a trial (2026-12-10; off in the game)
+  'suppressMiss': '{who} sprays the wall and nobody ducks.',
   'jamFail': '{who} cannot block the signal.',
   'stabilise': '{who} steadies {target}, who is holding on.',
   'wayOutPatch': '{who} patches up the crew before they move out.',
@@ -198,11 +232,13 @@ export const FIGHT_TEXT = {
   // Threat wording (a shown threat)
   'threat.aim': '{enemy} aims at {who} ({chance}, {hp}).',
   'threat.flank': '{enemy} moves to flank {who}.',
+  'threat.perch': '{enemy} has spotted the perch and aims at {who} ({chance}, {hp}).',
   'threat.backup': '{enemy} prepares to call backup.',
   'threat.alarm': '{enemy} moves to raise the alarm.',
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
   'intent.attack': '{who} attacks {enemy} ({why}).',
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
+  'intent.overcharge': '{who} overcharges the Liner at {enemy} ({why}).', // draft, 2026-12-10
   'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
   'view.bareHands': 'bare hands', // ... and before (draft)
   'view.rifle': 'rifle', // a runner fighting inside with a rifle (Marksmanship), at full odds here (draft, 2026-12-02)
@@ -225,6 +261,20 @@ export const FIGHT_TEXT = {
   'view.lead.card.flank': 'try to flank',
   'view.lead.card.backup': 'call for backup',
   'view.lead.card.alarm': 'go for the alarm',
+  'view.scope': "{who} has the scope on {enemy}.", // the sniper on the perch: next round's shot (2026-12-09)
+  'view.scopeSpotted': "{who} has the scope on {enemy}. The perch has been spotted: after this shot, guards may fire at it.",
+  'view.sniperMoves': '{who} will slip off the perch this round: no shot, and the shot at the perch is wasted.',
+  'view.sniperStays': '{who} stays on the perch and takes the shot (committed): they could be hit.',
+  'view.sniperDown': '{who} is off the perch, hurt, and out of this fight.',
+  'view.sniperHolds': '{who} holds fire: no shot and no noise, and the perch stays hidden.',
+  'view.sniperRelocates': '{who} moves along the ledge this round: no shot, and the perch is hidden again.',
+  'view.scopeCover': '{who} covers {runner}: the scope is on {enemy}.',
+  'order.pickOff': 'Pick off',
+  'order.pickOff.any': 'Whoever threatens most',
+  'order.cover': 'Cover',
+  'order.holdFire': 'Hold fire',
+  'order.relocate': 'Relocate',
+  'order.sniperTag': '{who} · perch',
   'view.deck.drone': '{who} on the deck goes for {enemy}: disable it, or take it over on a strong roll.',
   'view.deck.jam': "{who} on the deck will jam {enemy}'s call.",
   'view.deck.blind': '{who} on the deck will loop the cameras on {enemy}: their shot is harder.',
@@ -237,6 +287,11 @@ export const FIGHT_TEXT = {
   'intent.carry': '{who} tries to carry {target} to the {ride} ({why}).',
   'intent.move': '{who} moves back into cover ({why}).',
   'intent.hunker': '{who} stays behind cover ({why}).',
+  'intent.suppress': '{who} lays down fire on {enemies}: their shots at half if it lands, and {who} is in the open this round{left} ({why}).', // 2026-12-10
+  'view.magazine': '; one magazine left after this',
+  'view.magazineLast': '; the last magazine',
+  'view.magazines': '; {n} magazines left after this',
+  'threat.suppressed': 'If {who}\'s suppression lands: {chance}.',
   'intent.withdraw': '{who} pulls out ({why}).',
   // "If nothing" (generated from the orders, never authored). Counts only what the orders leave open:
   // an attack on a caller is not counted as an answer (it can miss), only a jam is.
@@ -308,6 +363,7 @@ export const FIGHT_TEXT = {
   'build.threat.armoured': '{kinds} in armour',
   'build.threat.armoured.text': 'Cytotoxic infects even when a hit only cracks a plate. A Contagion hit must deal damage, but its jump bypasses armour.',
   'build.answer.move.fits': '{piece} can reach up to {reach} enemies. This fight has enough targets.',
+  'build.answer.move.ready': '{piece} is ready for this fight.', // a move with no reach of its own (Overcharge, 2026-12-10)
   'build.answer.move.few': '{piece} needs at least {need} enemies standing together. There may not be enough.',
   'build.answer.payload.works': '{piece} can affect the {kinds}.',
   'build.answer.payload.blocked': '{piece} cannot affect the {kinds}.',

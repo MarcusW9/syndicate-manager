@@ -90,17 +90,17 @@ function weekParts() {
     const first = on[0];
     const back = on.filter((i) => i.kind === 'back');
     let tone = '';
-    let word = today ? 'Today' : '';
+    let word = ''; // today is the teal mark; the word went with the one-line bar (2026-12-10)
     if (first?.kind === 'raid') { tone = 'danger'; word = 'Raid'; }
-    else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `Bills ${money(bill.total)}`; }
-    else if (first?.kind === 'lead-last') { tone = 'warn'; word = `Last day for ${first.name ?? 'a lead'}`; }
-    else if (first?.kind === 'season') { word = 'New season'; }
-    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${back[0].name} returns` : `${back.length} crews return`; }
+    else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `<span class="dsp-day__long">Bills </span>${esc(money(bill.total))}`; }
+    else if (first?.kind === 'lead-last') { tone = 'warn'; word = `${esc(first.name ?? 'a lead')}<span class="dsp-day__long"> walks</span>`; }
+    else if (first?.kind === 'season') { word = '<span class="dsp-day__long">New </span>season'; }
+    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${esc(back[0].name)}<span class="dsp-day__long"> returns</span>` : `${back.length} crews<span class="dsp-day__long"> return</span>`; }
     const mark = tone === 'warn' || tone === 'danger' ? '<span aria-hidden="true">◆ </span>' : '';
     const isBills = first?.kind === 'bills';
     const w = isBills
-      ? `<button class="dsp-day__w dsp-day__bills" data-action="week-bills" aria-expanded="${V.billsOpen}" aria-label="Bills ${esc(calendar(d).weekday)}: ${esc(money(bill.total))}${short ? ', short' : ''}. Show wages and rent">${mark}${esc(word)}</button>${V.billsOpen ? billsPop(bill, short) : ''}`
-      : `<span class="dsp-day__w">${mark}${esc(word)}</span>`;
+      ? `<button class="dsp-day__w dsp-day__bills" data-action="week-bills" aria-expanded="${V.billsOpen}" aria-label="Bills ${esc(calendar(d).weekday)}: ${esc(money(bill.total))}${short ? ', short' : ''}. Show wages and rent">${mark}${word}</button>${V.billsOpen ? billsPop(bill, short) : ''}`
+      : `<span class="dsp-day__w">${mark}${word}</span>`;
     return `<li class="dsp-day ${today ? 'is-today' : ''} ${tone ? `is-${tone}` : ''}" ${today ? 'aria-current="date"' : ''}>
         <span class="dsp-day__d">${esc(calendar(d).weekday)} <span class="dsp-day__n">${d}</span></span>
         ${w}
@@ -120,13 +120,9 @@ function billsPop(bill, short) {
     </div>`;
 }
 
-function weekRow() {
-  const { days, next } = weekParts();
-  return `<div class="dsp-week">${days}${next}</div>`;
-}
-
-/** The week in the top bar on Today, wide screens only (owner, 2026-11-28: "that top bar with the days might be able to fit into
- *  the header"); CSS shows it from 1100px and hides the page's own week row there. */
+/** The week in the top bar (owner, 2026-11-28: "that top bar with the days might be able to fit into the header"); on every tab
+ *  and at every width since 2026-12-10 (one line in the bar from 1100px, a thin second row of the bar below that), so Today no
+ *  longer draws a week row of its own. */
 export function topbarWeek() {
   return `<div class="topbar__dspweek">${weekParts().days}</div>`;
 }
@@ -155,13 +151,13 @@ function urgentCard(msg, alertList) {
   }
   const lead = alertList.find((a) => a.kind === 'lead-last');
   if (!lead) return '';
-  const r = (state.recruits ?? []).find((x) => x.name === lead.name || x.handle === lead.name);
-  return `<button class="dsp-urgent dsp-urgent--btn" data-action="nav" data-id="crew">
+  const r = (state.recruits ?? []).find((x) => x.id === lead.id) ?? (state.recruits ?? []).find((x) => x.name === lead.name || x.handle === lead.name);
+  return `<button class="dsp-urgent dsp-urgent--btn" ${r ? `data-action="open-recruit" data-id="${esc(r.id)}"` : 'data-action="nav" data-id="crew"'}>
       ${r ? `<span class="dsp-urgent__face dsp-urgent__face--frame">${face(r)}</span>` : ''}
       <span class="dsp-urgent__text">
         <span class="dsp-urgent__kick">${WARN_ICON}Urgent · Last day to sign</span>
         <span class="dsp-urgent__title">Sign ${esc(lead.name)}, ${esc(lead.role)}?</span>
-        <span class="dsp-urgent__line">They walk tomorrow. Their page is on Roster › Leads.</span>
+        <span class="dsp-urgent__line">They walk tomorrow. Tap to see their page.</span>
       </span>
       <span class="dsp-urgent__more" aria-hidden="true">Answer ›</span>
     </button>`;
@@ -349,7 +345,8 @@ function boardSlide() {
   };
 }
 
-/** The Updates filters (2026-11-30): each chip and the message types it holds; a type not listed shows under All only. */
+/** The Updates filters (2026-11-30): each chip and the message types it holds; a type not listed shows under All only. Unread is
+ *  not a chip but a toggle beside them that works with any chip (owner, 2026-12-09: "it can be a toggle"; `V.newsUnread`). */
 const NEWS_FILTERS = [['all', 'All', null], ['crew', 'Crew', ['crew', 'scout']], ['street', 'Street', ['rumour', 'warning']], ['money', 'Money', ['finance']], ['jobs', 'Jobs', ['job', 'report']]];
 /** A message's first sentence, for the line under its title. */
 const firstLine = (m) => String(m.body ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0];
@@ -362,17 +359,23 @@ const firstLine = (m) => String(m.body ?? '').replace(/\s+/g, ' ').trim().split(
 function updatesList() {
   const news = state.inbox.filter((m) => !isDecision(state, m));
   const all = V.deskAllNews;
-  const types = all ? NEWS_FILTERS.find(([id]) => id === V.newsFilter)?.[2] : null;
-  const keep = all ? news.filter((m) => !types || types.includes(m.type)) : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
+  const filter = V.newsFilter ?? 'all';
+  const types = all ? NEWS_FILTERS.find(([id]) => id === filter)?.[2] : null;
+  const unread = news.filter((m) => !m.read).length;
+  const onlyUnread = all && V.newsUnread;
+  const shown = (m) => (!types || types.includes(m.type)) && (!onlyUnread || !m.read);
+  const keep = all ? news.filter(shown) : news.filter((m) => m.day >= state.day - 2).slice(0, 8);
   const more = news.length > keep.length || news.length > 3; // wide screens show only three or four rows, so the button stays while any are tucked away
   const row = (m) => `<li><button class="dsp-row dsp-row--news ${m.read ? '' : 'is-new'}" data-action="open-message" data-id="${esc(m.id)}">
-        <span class="dsp-row__tag dsp-tag--${esc(m.type ?? '')}">${esc(m.type ?? '')}</span><span class="dsp-row__title">${esc(m.subject)}</span>${all ? `<span class="dsp-row__day">Day ${m.day}</span>` : ''}${firstLine(m) ? `<span class="dsp-row__prev">${esc(firstLine(m))}</span>` : ''}</button></li>`;
-  const chips = all ? `<div class="dsp-chips" role="group" aria-label="Show">${NEWS_FILTERS.map(([id, label]) => `<button class="dsp-chip ${(V.newsFilter ?? 'all') === id ? 'is-on' : ''}" data-action="news-filter" data-id="${id}" aria-pressed="${(V.newsFilter ?? 'all') === id}">${label}</button>`).join('')}</div>` : '';
+        <span class="dsp-row__tag dsp-tag--${esc(m.type ?? '')}">${esc(m.type ?? '')}</span>${m.read ? '' : '<span class="sr-only">Unread: </span>'}<span class="dsp-row__title">${esc(m.subject)}</span>${all ? `<span class="dsp-row__day">Day ${m.day}</span>` : ''}${firstLine(m) ? `<span class="dsp-row__prev">${esc(firstLine(m))}</span>` : ''}</button></li>`;
+  // Drawn twice, CSS showing one: at the heading's end on a wide screen, at the chip row's end on a phone (owner, 2026-12-09).
+  const toggle = (where) => (all ? `<button class="dsp-toggle dsp-toggle--${where} ${onlyUnread ? 'is-on' : ''}" role="switch" aria-checked="${!!onlyUnread}" data-action="news-unread"><span class="dsp-toggle__track" aria-hidden="true"></span>Unread only <span class="dsp-toggle__n">${unread}</span></button>` : '');
+  const chips = all ? `<div class="dsp-chips" role="group" aria-label="Show">${NEWS_FILTERS.map(([id, label]) => `<button class="dsp-chip ${filter === id ? 'is-on' : ''}" data-action="news-filter" data-id="${id}" aria-pressed="${filter === id}">${label}</button>`).join('')}${toggle('chips')}</div>` : '';
   return `<section class="dsp-list dsp-list--grow ${all ? 'is-all' : ''}" aria-label="Updates">
-      <h2 class="dsp-h">${all ? '<button class="dsp-back linkbtn" data-action="desk-news-all">‹ Back</button>' : ''}Updates <span class="dsp-h__n">${all ? `${keep.length} of ${news.length}` : 'Crew, street and board news'}</span></h2>
+      <h2 class="dsp-h">${all ? '<button class="dsp-back linkbtn" data-action="desk-news-all">‹ Back</button>' : ''}Updates <span class="dsp-h__n">${all ? `${keep.length} of ${news.length}` : 'Crew, street and board news'}</span>${toggle('head')}</h2>
       ${chips}
-      ${keep.length ? `<ul class="dsp-rows ${all ? 'scrollbox' : ''}">${keep.map(row).join('')}</ul>` : `<p class="muted small">${all ? 'Nothing of this kind.' : 'Nothing yet.'}</p>`}
-      ${more || all ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all" aria-expanded="${all}">${all ? 'Only the latest' : `All news (${news.length})`}</button>` : ''}
+      ${keep.length ? `<ul class="dsp-rows ${all ? 'scrollbox' : ''}">${keep.map(row).join('')}</ul>` : `<p class="muted small">${!all ? 'Nothing yet.' : onlyUnread ? 'All read. Nothing new waiting.' : 'Nothing of this kind.'}</p>`}
+      ${more || all ? `<button class="btn btn--ghost btn--block" data-action="desk-news-all" aria-expanded="${all}">${all ? 'Only the latest' : `All news (${news.length}${unread ? `, ${unread} unread` : ''})`}</button>` : ''}
     </section>`;
 }
 
@@ -420,7 +423,6 @@ export function renderDispatch() {
         ${statusLine()}
         <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
       </header>
-      ${weekRow()}
       <div class="dispatch__grid">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
         <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${renderOutLine({ crews: false })}${feed()}${updatesList()}`}</div>

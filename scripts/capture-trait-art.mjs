@@ -39,7 +39,7 @@ try {
     await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, stage());
     await p.reload(); await p.waitForTimeout(600);
     await p.locator('[data-action="nav"][data-id="crew"]').filter({ visible: true }).first().click(); await p.waitForTimeout(300);
-    await p.locator('[data-action="open-op"]').filter({ visible: true }).first().click(); await p.waitForTimeout(400);
+    await p.locator('[data-action="crew-pick"]').filter({ visible: true }).first().click(); await p.waitForTimeout(400); // the roster's rows (2026-12-09); a narrow screen opens the page
     const clip = async (name, from, to) => {
       const a = await p.locator(from).filter({ visible: true }).first().boundingBox(), z = await p.locator(to).filter({ visible: true }).first().boundingBox();
       await p.screenshot({ path: `${out}/${name}-${w}.png`, clip: { x: 0, y: Math.max(0, a.y - 12), width: w, height: z.y + z.height - a.y + 24 } });

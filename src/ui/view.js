@@ -44,8 +44,8 @@ export const V = {
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
   crewTab: 'roster', // Crew's sub-tab: 'roster' | 'leads' | 'wall'
   hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build' | 'grow'; kept across halls
-  sidePick: null, // inside a building (ui/sideview.js, 2026-12-10): the room picked { part, bay, piece } (piece: the room picked to build there)
   hallInside: null, // inside one building of the open hall (a part's id), or null for the compound (2026-11-09; UI only, never saved)
+  roomPick: null, // the slot picked in that building (ui/hallinside.js): { district, part, slot: number | 'floor' }, or null
   buildView: null, // the hall build screen, from a hall's page (ui/hallbuild.js): { district, cell, piece, rot, picked }
   bookFilter: 'all', // the Anchor's slate's filter: 'all' | 'ours' | 'free' | a tong id (ui/tongs.js)
   pyramidOpen: null, // City › Tongs: the division whose table shows (null: ours; ui/pyramid.js)
@@ -92,6 +92,7 @@ export const V = {
   feedSlide: null, feedPaused: false, // the dispatcher's feed: the slide showing, and whether a tap has held it (2026-11-28)
   deskAllNews: false, // the desk's news log shows every day, not the last three (2026-11-24)
   newsFilter: 'all', // the dispatcher's All news: the filter chip on (all, crew, street, money, jobs; 2026-11-30)
+  newsUnread: false, // ...and the Unread only toggle, which works with any chip (2026-12-09)
   jossFoldedDay: null, // Joss's line folded to one line for this day; a new day opens it again (owner, 2026-11-11)
   upcomingDue: false, // scroll to Coming up after the next render (Today's "next up" line on a phone)
   planBarHtml: '', // the plan bar as renderPlan last drew it; the jobs screen places it (under the list on wide screens)

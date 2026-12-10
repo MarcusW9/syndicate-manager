@@ -12,6 +12,7 @@ import { availability } from '../src/core/crew.js';
 import * as tongsUi from '../src/ui/tongs.js';
 import { renderTongs, renderLeadName, leadNames } from '../src/ui/tongs.js';
 import { POTENTIAL_TEXT, SIGN_REASON, SCOUT_LEVEL_TEXT } from '../src/data/rivals.js';
+import { setBeds } from '../src/core/hallrooms.js';
 
 const game = (seed = 42) => { const s = createNewGame({ seed, startCrew: 'fresh' }); s.cash = 60000; return s; };
 const weeks = (s, n) => { for (let w = 0; w < n; w++) { s.day = 7 * (w + 1); weeklyRivals(s); } return s; };
@@ -129,7 +130,7 @@ test('the name page offers Sign when it can be signed, the reason when it cannot
   const broke = structuredClone(s); broke.cash = 5;
   assert.match(renderLeadName(broke, id), new RegExp(SIGN_REASON.no_cash.slice(0, 20)));
   assert.doesNotMatch(renderLeadName(broke, id), /data-action="sign-name"/);
-  const full = structuredClone(s); full.halls[0].beds = full.crew.length;
+  const full = structuredClone(s); setBeds(full.halls[0], full.crew.length);
   assert.match(renderLeadName(full, id), new RegExp(SIGN_REASON.no_bed.slice(0, 15)));
   const done = signCard(rich, id);
   assert.match(renderLeadName(done, id), /Gone/, 'once signed, the page says they are gone');

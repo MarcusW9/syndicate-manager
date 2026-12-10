@@ -7,14 +7,16 @@ import { rankOf } from '../core/tong.js';
 import { pyramidOn, ourPlace, ordinal } from '../core/pyramid.js';
 import { TONG_RANKS, TONG_EXPLAINER } from '../data/tong.js';
 import { hallBuildLine, buildingsOf, planSvg, buildGrid, compoundOverlay, raidWaysFor, planKey, buildSheet, buildPalette, defenceLine } from './hallbuild.js';
-import { hasHallArt, insideBox, SPRITE_SHEET } from './hallart.js';
-import { hallMap, partAt, floorUsed, floorOf } from '../core/hallbuild.js';
+import { hallMap, partAt, floorUsed, floorOf, canAddBeds } from '../core/hallbuild.js';
+import { buildingPanel } from './hallinside.js';
+import { renderSideView, floorButton } from './sideview.js';
+import { hasCompoundArt } from './compoundArt.js';
+import { ROOMS } from '../data/hallBuild.js';
 import { siteHeight } from '../data/sites.js';
 import { PIECES } from '../data/hallBuild.js';
 import { availability } from '../core/crew.js';
 import { money } from '../core/money.js';
 import { renderArmoury } from './gear.js';
-import { getPref } from '../save/save.js';
 import { hallMark, raidWhen, hallRaid } from './raidcards.js';
 import { districtArt } from './districtArt.js';
 import { DISTRICT_CARDS } from '../data/city.js';
@@ -24,14 +26,11 @@ import { esc, cityName, face, statusChip, infoText, subTabs, gearUi, hallLabel }
 import { state, backLabel, openInfo, V } from './view.js';
 import { tongNameOf, TONG_NAME_MAX } from '../core/tongname.js';
 import { renderBackOffice } from './backoffice.js';
-import { renderSideView, sideSheet, floorButton } from './sideview.js';
 import { NAMES } from '../config/names.js';
 
 // --- the hall page's wide layout and art (2026-11-09) ---
 /** Is the screen wide enough for the hall page's two columns, with the build tools in the right one? */
 export const wideHall = () => typeof matchMedia === 'function' && !!matchMedia('(min-width: 1100px)').matches;
-/** Is the hall art layer on (Settings › Hall art)? A viewing preference, not part of a save. */
-export const hallArtOn = () => getPref('hallart');
 /** A build view scoped to the compound (defences, outside) or to one building (its rooms): `scope` 'compound' or a part id. */
 export const newBuildView = (district, scope = 'compound') => ({ district, cell: null, piece: null, rot: 0, picked: null, tab: scope === 'compound' ? 'post' : 'room', scope });
 
@@ -61,7 +60,7 @@ function renderHalls() {
   const lbl = (t) => `<small class="tx-lbl">${t}</small>`;
   return `
     <section class="jx-panel tx-halls" aria-label="Our halls">
-      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Halls // </span>${halls.length} of ${halls.length + sites.length} districts</h2><span class="jx-ph__r">${residentsTotal()}/${totalBeds()} beds</span></div>
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Halls // </span>${halls.length} of ${halls.length + sites.length} districts</h2></div>
       <div class="tx-th" aria-hidden="true"><span></span><span>Hall · built</span><span>Beds</span><span>Lv</span><span>Rent</span><span>Heat</span><span></span></div>
       <ul class="tx-tbl">${halls.map((h) => {
         const d = h.district;
@@ -73,7 +72,7 @@ function renderHalls() {
         return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
           ${hallMark(h.district, { raid: live })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span>
-            <span class="tx-sub">${esc(sideOf(d))} · ground ${floorUsed(h)}/${floorOf(h)}${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
+            <span class="tx-sub">${esc(sideOf(d))} · ${floorUsed(h)} of ${floorOf(h)} floor space used${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
             <span class="tx-chips">${builtChips(h, defenceCut(state, d))}</span></span>
           <span class="tx-rdline">
             <span class="tx-rd tx-rd--beds">${lbl('Beds')}<span class="tx-num">${who.length}/${bedsOf(h)}</span>${bedBar(who.length, bedsOf(h))}</span>
@@ -87,15 +86,15 @@ function renderHalls() {
     </section>
     ${sites.length ? `<section class="jx-panel tx-open" aria-label="Open a hall">
       <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Open a hall // </span>${sites.length} district${sites.length === 1 ? '' : 's'}</h2></div>
-      <p class="tx-intro">A hall in another district: people of ours living there, more rent, more to look after.</p>
-      <div class="tx-th tx-th--open" aria-hidden="true"><span></span><span>District</span><span>Down</span><span>Rent</span><span>Beds</span><span></span></div>
+      <p class="tx-intro">A hall in another district gives us beds and people there. It also means more rent and more to look after.</p>
+      <div class="tx-th tx-th--open" aria-hidden="true"><span></span><span>District</span><span>Upfront</span><span>Rent</span><span>Beds</span><span></span></div>
       <ul class="tx-tbl">${sites.map(([d, site]) => {
         const can = canOpenHall(state, d);
         return `<li class="tx-tr tx-tr--open">
           ${hallMark(d, { dim: true })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}</span><span class="tx-sub">${esc(site.place)}</span></span>
           <span class="tx-rdline">
-            <span class="tx-rd">${lbl('Down')}<span class="tx-num tx-amber">${money(site.deposit)}</span></span>
+            <span class="tx-rd">${lbl('Upfront')}<span class="tx-num tx-amber">${money(site.deposit)}</span></span>
             <span class="tx-rd"><span class="tx-num tx-amber">${money(site.rent)}<small class="tx-unit">/wk</small></span></span>
             <span class="tx-rd"><span class="tx-num">${site.beds}</span>${lbl('beds')}</span>
           </span>
@@ -120,8 +119,8 @@ export function renderHallPage(d) {
   const movers = state.crew.filter((o) => (o.hall ?? HOME_HALL) !== d && canMove(state, o.id, d).ok);
   const free = freeBeds(state, d);
   const wide = wideHall();
-  const art = hallArtOn() && hasHallArt(d);
   const ui = { esc, money, cityName };
+  const art = hasCompoundArt(d); // the compound's picture shades what isn't ours yet itself
   const site = hallMap(d);
   const buildings = buildingsOf(state, d);
   // The compound (default) or the inside of one of its buildings (2026-11-09).
@@ -131,16 +130,19 @@ export function renderHallPage(d) {
   // The plan's tap grid is live inside a building, and on the compound once Start building is pressed
   // (wide screens; a phone has its own Build screen).
   const mine = V.buildView && V.buildView.district === d && V.buildView.scope === scope;
-  const view = bld ? (mine ? V.buildView : newBuildView(d, scope)) : wide && mine && V.buildView.on ? V.buildView : null;
-  const vb = bld ? insideBox(site, bld.id) : `0 0 360 ${siteHeight(site)}`;
-  const planBox = bld ? '' : `<div class="bplan hallpage__plan ${bld ? 'is-inside' : ''}">${planSvg(state, d, art, bld ? { inside: bld.id } : { compound: true })}${view
+  // Inside a building (save v117): its floors and room slots (ui/hallinside.js), not the plan's squares.
+  const view = bld ? null : wide && mine && V.buildView.on ? V.buildView : null;
+  const pick = bld && V.roomPick?.district === d && V.roomPick.part === bld.id ? (V.roomPick.slot === 'floor' ? 'floor' : V.roomPick.slot == null ? null : { slot: V.roomPick.slot }) : null;
+  const vb = `0 0 360 ${siteHeight(site)}`;
+  // Inside a building (2026-12-10, owner: "You go with yours"): the building from the side with its people (ui/sideview.js); a
+  // tap on a room picks it as main's building board did, and the side column says what it is and what can be built.
+  const sv = bld ? renderSideView(state, d, bld.id, { pick: pick && pick !== 'floor' ? pick.slot : null }) : null;
+  const planBox = bld ? `${floorButton(state, d, bld.id, pick)}${sv.scene}<p class="sv-key small muted"><span>Every floor at once · the fire escape is the stair</span><span>Tap a room to build or fit it out · tap someone for their card</span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
     : view ? `<button class="btn btn--block hallpage__start" data-action="build-done">Done</button>`
     : `<button class="btn btn--primary btn--block hallpage__start" data-action="build-hall" data-id="${esc(d)}">Build defences ›</button><p class="small muted">Defences go on the compound outside. To build rooms, open a building.</p>`;
-  const facesOf = (list, total) => (list.length ? `<div class="hallfaces">${list.map((op) => `<button class="hallfaces__op" data-action="open-op" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${op.tier ?? ''} ${op.role}`)}">${face(op)}</button>`).join('')}${Array.from({ length: Math.max(0, total - list.length) }, () => '<span class="hallfaces__free" aria-hidden="true">+</span>').join('')}</div>
-      <ul class="list hallpage__names">${list.map((op) => `<li class="small"><strong>${esc(op.handle)}</strong> <span class="muted">${esc(op.tier ?? '')} ${esc(op.role)}</span> ${statusChip(availability(state, op))}</li>`).join('')}</ul>` : '<p class="muted small">Nobody sleeps here yet.</p>');
   const movein = free && movers.length ? `
       <details class="hallmove"><summary class="btn btn--ghost btn--block">Move someone in <span class="muted small">· ${free} free ${free === 1 ? 'bed' : 'beds'}</span></summary>
       <p class="muted small">They settle in today and are free tomorrow.</p>
@@ -162,8 +164,7 @@ export function renderHallPage(d) {
   }).join('');
   // Inside a building (on Build): back to the compound, the building's name and who sleeps there.
   const buildHead = bld ? `<button class="linkbtn" data-action="hall-compound">‹ The compound</button>
-        <div class="hallpage__head"><div><h2 class="btitle">${esc(bld.name)}</h2><p class="muted small">The ${esc(cityName(d).replace(/^The /, ''))} hall · ${bld.floors} floors · ${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in · ${bld.rooms.length ? esc(bld.rooms.join(', ')) : 'no rooms built'}</p></div></div>
-        <p class="small">${esc(bld.about)}</p>` : '';
+        <div class="hallpage__head"><div><h2 class="btitle">${esc(bld.name)} · building</h2><p class="muted small">The ${esc(cityName(d).replace(/^The /, ''))} hall · ${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in · tap a room to change it</p></div></div>` : '';
   // B of docs/mockups/2026-12-08-hall-page/ (owner, 2026-12-09: "Yes add the switcher and rename the tab, then build B"): Tong's
   // instrument look. The head: back, the switcher between our halls, the four tabs (Status, was Overview), a status line. On Status,
   // Crew and Grow the hall's file leads (its district's street, full width, and six readouts); Build keeps the plan and its tools.
@@ -184,7 +185,7 @@ export function renderHallPage(d) {
   const file = `<section class="jx-panel hx-file" aria-label="${esc(name)}">
       <div class="jx-ph"><p class="jx-ph__t"><i class="jx-light" aria-hidden="true"></i><span class="jx-ph__pre" aria-hidden="true">Hall // </span><b>${esc((card.side ?? '').split(',')[0])}</b></p><span class="jx-ph__r">${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span></div>
       <div class="cx-hero">${street ? `<div class="cx-hero__art" aria-hidden="true">${street}</div>` : ''}<h2 class="nomargin">${esc(name)} <span class="muted">${esc(card.chinese ?? '')}</span></h2>
-        <p class="muted small cx-hero__side">${esc(HALL_SITES[d]?.place ?? '')} · ground ${floorUsed(h)}/${floorOf(h)}</p></div>
+        <p class="muted small cx-hero__side">${esc(HALL_SITES[d]?.place ?? '')} · ${floorUsed(h)} of ${floorOf(h)} floor space used</p></div>
       <div class="cx-reads hx-reads">${read('Beds', `${who.length}/${bedsOf(h)} ${bedBar(who.length, bedsOf(h))}`)}${read('Home', home)}${read('Hurt', hurt, hurt ? 'is-bad' : '')}${read('Defences', nDef)}${read('Rent', h.owned ? 'none' : esc(money(h.rent)), 'is-amber')}${read('Heat', `${heat} ${heatSteps(heat)}`)}</div></section>`;
   const panel = (pre, t, body, r = '', cls = '') => `<section class="jx-panel ${cls}"><div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">${pre} // </span>${t}</h2>${r ? `<span class="jx-ph__r">${r}</span>` : ''}</div><div class="hx-body">${body}</div></section>`;
   const inside = (site.parts ?? []).filter((p) => p.inside);
@@ -219,28 +220,24 @@ export function renderHallPage(d) {
       <div class="hx-offer__act"><p>${note}</p>${short > 0 ? `<span class="tx-why">▲ ${esc(money(short))} short</span>` : button}</div>`, '', 'hx-offer');
   const growTab = `<div class="hx-offers">${x
     ? offer('Expand', x.partName ? `take ${x.partName.replace(/^The /, 'the ')}` : `+${x.beds} beds`, [['Beds', `+${x.beds}`, ''], ['Costs', money(x.cost), 'tx-amber'], ['Rent', x.rentIncrease ? `+${money(x.rentIncrease)}/wk` : 'no change', x.rentIncrease ? 'tx-amber' : '']],
-      esc(site.parts?.find((p) => p.id === x.part)?.about ?? ''), `<button class="tx-btn" data-action="expand-hall" data-id="${esc(d)}">Expand · ${esc(money(x.cost))}</button>`, x.cost - state.cash)
+      esc(site.parts?.find((p) => p.id === x.part)?.about ?? ''), x.full ? `<span class="tx-why">▲ ${esc(x.full)}</span>` : `<button class="tx-btn" data-action="expand-hall" data-id="${esc(d)}">Expand · ${esc(money(x.cost))}</button>`, x.full ? 0 : x.cost - state.cash)
     : panel('Expand', 'the whole block is ours', '<p class="tx-intro">Nothing left to take here.</p>')}
+    ${h.extraBeds ? '' : (() => { const c = canAddBeds(state, d); return offer('Bunks', 'two more beds', [['Beds', `+${ROOMS.extraBeds}`, ''], ['Costs', money(ROOMS.extraCost), 'tx-amber'], ['Rent', 'no change', '']],
+      'Bunks two high: a small dorm made up to four, or a new one in an empty room. Once a hall.', c.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(d)}">Bunks · ${esc(money(ROOMS.extraCost))}</button>` : `<span class="tx-why">▲ ${esc(c.reason)}</span>`, 0); })()}
     ${price == null ? '' : offer('Buy', 'the place', [['Costs', money(price), 'tx-amber'], ['Rent after', 'none', ''], ['Pays back', `${Math.ceil(price / Math.max(1, h.rent))} wks`, '']],
       'Ours for good: no more rent, and nobody can put us out.', `<button class="tx-btn" data-action="buy-hall" data-id="${esc(d)}">Buy · ${esc(money(price))}</button>`, price - state.cash)}</div>
     <p class="tx-intro">In hand: <b>${esc(money(state.cash))}</b></p>`;
-  // Inside a building (2026-12-10): the side view with its people, and building in it (tap a room; Add a floor under it). The
-  // grid inside a building is gone: rooms are on its floors (core/hallfloors.js).
-  const pick = bld && V.sidePick?.part === bld.id ? V.sidePick : null;
-  const sv = bld ? renderSideView(state, d, bld.id, { pick: pick?.bay ?? null }) : null;
-  const buildMap = bld ? `${floorButton(state, d, bld.id, ui)}${sv.scene}<p class="sv-key small muted"><span>Every floor at once · the fire escape is the stair</span><span>Tap a room to build or fit it out · tap someone for their card</span></p>`
-    : `${planBox}${planKey(state, d, { building: !!view, compound: true })}${buildNote}${cards}`;
-  const sheet = pick ? sideSheet(state, d, bld.id, { pick: pick.bay, piece: pick.piece }, ui) : '';
-  const buildSide = bld ? `${sheet}<h2>Who's where <span class="muted small">${sv.here} in this building</span></h2>${sv.who}${movein}` : `${postsPanel(d, raid)}
+  const buildMap = bld ? planBox : `${planBox}${planKey(state, d, { building: !!view, compound: true })}${buildNote}${cards}`;
+  const roomTitle = pick === 'floor' ? 'Add a floor' : pick ? 'This room' : 'The building';
+  const buildSide = `${bld ? `<h2>${roomTitle}</h2>${buildingPanel(state, d, bld.id, pick)}<h2>Who's where <span class="muted small">${sv.here} in this building · ${bld.who.length}/${bld.beds} beds</span></h2>${sv.who}${movein}` : postsPanel(d, raid)}
         ${view
-    ? `<h2>Build defences <span class="muted small">ground ${floorUsed(h)}/${floorOf(h)}</span></h2>${buildSheet(state, view, ui)}${buildPalette(state, view, ui)}`
-    : `${mine && V.buildView.part ? buildSheet(state, V.buildView, ui) : ''}`}
-        ${view ? '' : `<h2>Defences <span class="muted small">${nDef} ${nDef === 1 ? 'piece' : 'pieces'}</span></h2>
+    ? `<h2>Build defences <span class="muted small">floor ${floorUsed(h)}/${floorOf(h)}</span></h2>${buildSheet(state, view, ui)}${buildPalette(state, view, ui)}`
+    : `${!bld && mine && V.buildView.part ? buildSheet(state, V.buildView, ui) : ''}`}
+        ${bld || view ? '' : `<h2>Defences <span class="muted small">${nDef} ${nDef === 1 ? 'piece' : 'pieces'}</span></h2>
         <p class="small bdef">${defenceLine(state, d)}</p><h2>Outside</h2><ul class="secs">${outside}</ul>`}`;
   // Build: the plan and its tools as before (inside a building, or building defences in place, too).
   const buildTab = `<section class="jx-panel hallpage hx-build hx-fill ${wide ? 'is-wide' : ''} ${bld ? 'is-inside is-side' : ''} ${view && !bld ? 'is-building' : ''}">
-      ${art ? SPRITE_SHEET : ''}
-      ${bld ? `<div class="hx-build__head">${buildHead}</div>` : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">ground ${floorUsed(h)}/${floorOf(h)}</span></div>`}
+      ${bld ? `<div class="hx-build__head">${buildHead}</div>` : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">floor ${floorUsed(h)}/${floorOf(h)}</span></div>`}
       <div class="hallpage__cols is-build"><div class="hallpage__map">${buildMap}</div><div class="hallpage__side">${buildSide}</div></div></section>`;
   return `<div class="jx tx hx hx-hallpage">${head}<div class="hx-main">${tab === 'build' ? buildTab : `${file}${tab === 'crew' ? crewTab : tab === 'grow' ? growTab : statusTab}`}</div></div>`;
 }
@@ -294,12 +291,14 @@ export function renderTong() {
     </div>`;
 }
 
-/** Tong's side column: the rank (the division) as a ladder with our place on its table, the week's costs and beds, and Needs you. */
+/**
+ * Tong's side column: the rank (the division) as a ladder with our place on its table, the week's costs, and Needs you. Nothing here
+ * repeats the head or the halls (owner, 2026-12-10): beds are on the status line and each hall's row, cash in the top bar.
+ */
 function tongSide(rank, place) {
   const halls = state.halls ?? [];
   const ri = TONG_RANKS.findIndex((r) => r.id === rank.id);
   const next = TONG_RANKS[ri + 1];
-  const beds = totalBeds(); const living = residentsTotal();
   const rent = halls.reduce((n, h) => n + (h.owned ? 0 : h.rent), 0);
   const elders = backroomWages(state);
   const unseen = unseenGear(state).length;
@@ -310,21 +309,27 @@ function tongSide(rank, place) {
     ...raids.map((r) => [hallMark(r.district, { raid: true }), `A raid on ${hallLabel(r.district)}`, raidWhen(r), 'hall-page', r.district, 'Raid', 'is-red']),
     unseen ? [`<span class="tx-ic" aria-hidden="true">${unseen}</span>`, 'New in the stash', `${unseen} piece${unseen === 1 ? '' : 's'} nobody has looked at`, 'tong-tab', 'armoury', 'Armoury', ''] : null,
     ready.length && seats ? [face(ready[0], 'sm'), `${ready[0].handle} could take a seat`, `${seats} seat${seats === 1 ? '' : 's'} empty at the table`, 'tong-tab', 'office', 'Table', ''] : null,
-    ...halls.filter((h) => freeBeds(state, h.district) > 0).map((h) => [hallMark(h.district), `A bed free in ${cityName(h.district)}`, `${residents(state, h.district).length} of ${bedsOf(h)} filled`, 'hall-page', h.district, 'Hall', '']),
   ].filter(Boolean);
   return `<aside class="jx-side tx-side">
-      <section class="jx-panel" aria-label="The tong's rank">
-        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>${esc(tongNameOf(state))}</p>
+      <section class="dsp-needs tx-week" aria-label="What the tong costs a week">
+        <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>
+        <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
+        <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
+          <p class="dsp-needs__ch" aria-hidden="true">Week // Due Sunday</p>
+          <h2 class="dsp-needs__h tx-week__h">What the tong costs</h2>
+          <div class="tx-nums"><span><small class="tx-lbl">Rent / wk</small><b class="tx-amber">${esc(money(rent))}</b></span><span><small class="tx-lbl">${esc(NAMES.backOffice.replace(/^The /, '').replace(/' Table$/, ''))} / wk</small><b class="tx-amber">${esc(money(elders))}</b></span><span><small class="tx-lbl">Total / wk</small><b>${esc(money(rent + elders))}</b></span></div>
+        </div></div></div></div>
+      </section>
+      <section class="jx-panel" aria-label="Rankings">
+        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>Rankings</p>
           <span class="jx-ph__r">${esc(rank.name)} <button class="infobtn ${openInfo.has('tong') ? 'is-on' : ''}" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="What's a tong?">i</button></span></div>
         ${infoText('tong', TONG_EXPLAINER)}
-        <ol class="tx-ladder">${TONG_RANKS.map((r, i) => `<li class="${i === ri ? 'is-ours' : i < ri ? 'is-done' : ''}"><span aria-hidden="true">${i <= ri ? '■' : '□'}</span> ${esc(r.name)}${i === ri ? '<small>we are here</small>' : ''}</li>`).reverse().join('')}</ol>
+        <div class="tx-rungs" role="img" aria-label="${esc(rank.name)}, division ${ri + 1} of ${TONG_RANKS.length} from the bottom">
+          <div class="tx-rungs__g" aria-hidden="true">${TONG_RANKS.map((r, i) => `<i class="${i === ri ? 'is-ours' : i < ri ? 'on' : ''}"></i>`).join('')}</div>
+          <p class="tx-rungs__ends" aria-hidden="true"><span>${esc(TONG_RANKS[0].name)}</span><span>${esc(TONG_RANKS[TONG_RANKS.length - 1].name)}</span></p>
+        </div>
         <p class="tx-next">${place ? `<b>${ordinal(place.place)}</b> of ${place.of} in the ${esc(rank.name)}. ` : ''}${next ? `Finish high on the table to move up to the <b>${esc(next.name)}</b>.` : 'We are as high as a tong goes.'}</p>
-        ${place ? '<button class="jx-link" data-action="our-table">See the table ›</button>' : ''}
-      </section>
-      <section class="jx-panel" aria-label="What the tong costs a week">
-        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Week // </span>what the tong costs</p></div>
-        <div class="tx-nums"><span><small class="tx-lbl">Rent / wk</small><b class="tx-amber">${esc(money(rent))}</b></span><span><small class="tx-lbl">${esc(NAMES.backOffice.replace(/^The /, '').replace(/' Table$/, ''))} / wk</small><b class="tx-amber">${esc(money(elders))}</b></span><span><small class="tx-lbl">In hand</small><b>${esc(money(state.cash))}</b></span></div>
-        <div class="tx-bedbar"><span class="tx-bedbar__g" aria-hidden="true">${Array.from({ length: beds }, (_, i) => `<i class="${i < living ? 'on' : ''}"></i>`).join('')}</span><p>${living} of ${beds} beds filled across ${halls.length} hall${halls.length === 1 ? '' : 's'}</p></div>
+        ${place ? '<button class="jx-link" data-action="our-table">See the full rankings ›</button>' : ''}
       </section>
       ${needs.length ? `<section class="tx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span></h2>
         <ul class="dsp-rows">${needs.map(([pic, t, sub, action, id, tag, cls]) => `<li><button class="dsp-row" data-action="${action}" data-id="${esc(id)}">${pic}<span class="dsp-row__text"><span class="dsp-row__title">${esc(t)}</span><span class="dsp-row__sub">${esc(sub)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}

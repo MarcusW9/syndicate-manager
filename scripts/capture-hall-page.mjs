@@ -15,6 +15,7 @@ import { APEX_GEAR } from '../src/data/apexGear.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { putRoom, setBeds, dormsOf } from '../src/core/hallrooms.js';
 
 const [outArg] = process.argv.slice(2);
 const out = `${outArg ?? 'docs/screenshots/hall-page'}/`.replace(/\/+$/, '/');
@@ -31,15 +32,16 @@ state.tongName = 'Dark Legion';
 state.cash = Math.max(state.cash, 24000);
 const home = state.halls[0];
 home.rent = 1500;
-home.build = [...(home.build ?? []), { piece: 'workboard', x: 1, y: 1, rot: 0 }];
-state.halls.push({ district: 'nightMarket', beds: 4, rent: 1500, level: 2, opened: state.day - 9, owned: false,
-  build: [{ piece: 'bunks', x: 2, y: 2, rot: 0 }, { piece: 'window', x: 0, y: 0, rot: 0 }, { piece: 'gate', x: 4, y: 0, rot: 0 }] });
+putRoom(home, 'workboard', 'room', 2, { day: 1 }); // rooms are slots since save v117
+state.halls.push(setBeds({ district: 'nightMarket', rent: 1500, level: 2, opened: state.day - 9, owned: false, rooms: [], extraBeds: true,
+  build: [{ piece: 'window', x: 0, y: 0, rot: 0 }, { piece: 'gate', x: 4, y: 0, rot: 0 }] }, 6));
 [['Ana Ruiz', 'Brass', 0], ['Kofi Mensah', 'Static', 1], ['Lin Yao', 'Thimble', 2], ['Dev Rao', 'Ledger', 3], ['Mei Ho', 'Kettle', 4], ['Sol Tan', 'Rivet', 0], ['Ari Wong', 'Sparrow', 1]].forEach(([name, handle, i]) => {
   const op = structuredClone(state.crew[i % state.crew.length]);
   op.id = `mk-${handle.toLowerCase()}`; op.name = name; op.handle = handle; op.age = 22 + i * 4; op.gear = { ...op.gear };
   if (['Thimble', 'Ledger', 'Rivet', 'Sparrow'].includes(handle)) op.hall = 'nightMarket';
   state.crew.push(op);
 });
+dormsOf(state.halls[1]).forEach((d, i) => { d.tier = [2, 1][i] ?? 0; }); // the Night Market's dorms: pods and capsules (2026-12-10)
 state.crew.find((o) => o.id === 'mk-kettle').age = 41;
 state.crew.find((o) => o.id === 'mk-ledger').age = 39;
 syncHalls(state);
@@ -96,12 +98,18 @@ try {
   await shot(desk, '04-grow', [sw, tab('grow')]);
   await shot(desk, '05-build', [sw, tab('build')]);
   await shot(desk, '06-inside', [sw, '[data-action="hall-building"]']);
+  await shot(desk, '06b-inside-pick', [sw, '[data-action="hall-building"]', '.sv-room.is-empty']);
+  await shot(desk, '06c-inside-home', ['[data-action="hall-building"]']);
+  await shot({ width: 1280, height: 720 }, '06d-small-desk-inside', ['[data-action="hall-building"]']);
+  await shot(desk, '06e-inside-dorm', ['[data-action="hall-building"]', '.sv-room[aria-label^="Dorm"]']); // a dorm picked: its tier, the next one up
   await shot(desk, '07-crew-full', [tab('crew')]);
   await shot(desk, '08-grow-home', [tab('grow')]);
   await shot(desk, '09-build-home', [tab('build')]);
   await shot({ width: 1280, height: 720 }, '10-small-desk-status', []);
   await shot(phone, '11-phone-status', [], true);
   await shot(phone, '12-phone-crew', [sw, tab('crew')], true);
+  await shot(phone, '13-phone-inside', [sw, '[data-action="hall-building"]'], true);
   await shot(land, '21-landscape-status', [sw]);
+  await shot(land, '22-landscape-inside', [sw, '[data-action="hall-building"]']);
 } finally { await b.close(); process.kill(-srv.pid); }
 console.log(problems.length ? problems.join('\n') : 'no problems found');

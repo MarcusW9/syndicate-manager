@@ -7,7 +7,29 @@
 // (the incident difficulty); `base` below means that. Every number is a first value, to be tuned in
 // data once slice 3's sim runs on the real code.
 
+// The Liner, the laser blaster (2026-12-10; core/fight.js strike). Bank: every hit the beam lands (a kill or a cracked plate too) banks into
+// one more enemy for `bankLess` less damage, the same group first; a bank never banks again. Overcharge: one shot at `overMore` more
+// damage, then the Liner vents and its carrier sits the next round out. A fight where one fires adds GEAR.liner.heat once.
+export const LINER = { bankLess: 1, overMore: 2 };
+
 export const FIGHT = {
+  // The sniper's perch (2026-12-09, drafts/PROPOSAL-weapon-types.md 3; owner: "the perch getting shot and relocate"). After spotAfter shots in a
+  // fight the perch is spotted: each round the first enemy aiming at a runner turns the shot on the perch instead, at `turn` (a seeded roll,
+  // shown before it plays like any threat). The perch is high and in cover: a shot at it lands at `aim`, for the enemy's drawn hit. The sniper
+  // moves off a threatened perch (no shot that round, the threat wasted, unspotted again): always on cautious, once hurt on steady, never on
+  // their own on committed. At 0 HP they are knocked off the perch (out of the fight, a serious wound), never killed.
+  sniper: { spotAfter: 2, turn: 0.5, aim: 0.4 },
+  // Suppress (2026-12-10; drafts/PROPOSAL-weapon-types.md 4, scripts/sim-suppress.mjs, docs/sims/suppress-2026-12-10.md): the assault rifle's
+  // order to pin a group instead of shooting to kill. On in the game since the owner's "keep it as is" (2026-12-10, after three sim rounds): a
+  // player's order only (the crew's own orders and hands-off runs never pick it; `on: false` takes it away). A runner on `suppress`
+  // rolls their attack stat against an attack's difficulty without cover; on a success every aimed shot this round from the chosen group
+  // (the one whose shots threaten most, at least `minGroup` shooters, at most `cap` of them) is cut: `mode` 'halve' (chance x 0.5), 'cancel'
+  // (no shot), or 'minus' (`minus` off the chance, 0.1 = the −2 a roll step is worth). The round screen shows each shot it would cut, halved if it lands.
+  // `uses`: the owner's cost (2026-12-10, "halve with ammunition, two a fight"): each runner may suppress this many times a fight, landed or
+  // not (null: no limit, the first trial).
+  // `open`: the owner's second cost (2026-12-10, "open ground for the suppressor"): a runner suppressing stands in the open that round, so
+  // every shot at them that round is against open ground, whether the roll lands or not.
+  suppress: { on: true, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, open: true, onlyAssault: true },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,
   // HP (2026-11-18, the move from pips: one old pip is hpUnit HP, and every amount below is in HP). hpUnit is also the size of a
@@ -151,6 +173,7 @@ export const THREATS = {
   backup: { target: null, radio: true, answers: ['jam', 'attack'], needs: 'enemyReinforce' },
   alarm: { target: null, radio: true, answers: ['jam', 'attack'] },
   flank: { target: 'runner', answers: ['attack'] },
+  perch: { target: null, answers: ['relocate'] }, // the sniper's perch (FIGHT.sniper): never drawn from a deck, turned from an aim in telegraph
 };
 
 // Escalation clocks. alarm (holdHack): counts down 1 a round (and 1 more per alarm threat that gets

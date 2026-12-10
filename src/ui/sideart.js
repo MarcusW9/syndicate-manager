@@ -519,7 +519,7 @@ function pod(id, u, x, y, len, hgt, { glow = '#3de8d8', door = 0.5, num = 'A1', 
   return s;
 }
 
-/** A dorm at its fit-out (core/hallfloors.js, data/hallBuild.js DORM_TIERS): 2 Capsules, 3 Pods; 1 is drawDorm1 itself. */
+/** A dorm at its fit-out (data/hallBuild.js DORM_TIERS, tier 0-2 there, drawn 1-3 here): 2 Capsules, 3 Pods; 1 is drawDorm1 itself. */
 function drawDormTier(id, u, K3, rect, tier) {
   if (tier === 1) return drawDorm1(id, u, K3, rect, { made: true });
   const [x, y, w, h] = rect; const F = y + h - 12;

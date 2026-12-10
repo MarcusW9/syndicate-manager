@@ -62,7 +62,7 @@ function stripExplain(op, k, main) {
   return `<div class="statexplain" id="statexplain-${esc(op.id)}" role="status">
     <button class="statexplain__x" data-action="stat-tip" data-id="${esc(`${op.id}|${k}`)}" aria-label="Close ${esc(statName(k))}">✕</button>
     <p><strong>${esc(statName(k).toUpperCase())} ${v}</strong> · ${change}</p>
-    <p class="muted small">${what}${bonus ? ` Includes ${signed(bonus)} from traits.` : ''}${n < 0 ? ' Age takes a little each season past 40.' : ''} ${last ? ' A new season has just begun: until they change this season, the strip shows last season\'s, in grey.' : ''} Their page has every stat.</p>
+    <p class="muted small">${what}${bonus ? ` Includes ${signed(bonus)} from traits.` : ''}${n < 0 ? ' Age takes a little each season past 40.' : ''} ${last ? ' A new season has just begun. Until their stats change this season, the strip shows last season\'s changes in grey.' : ''} Their page has every stat.</p>
   </div>`;
 }
 
@@ -173,7 +173,7 @@ function statsPanel(op, opts = {}) {
  */
 function rosterStatus(op) {
   const a = availability(state, op);
-  if (a.ok) return a.reason === 'fatigued' ? ['worn', 'Tired'] : a.reason === 'light injury' ? ['worn', 'Hurt, can go'] : ['free', 'Free'];
+  if (a.ok) return a.reason === 'fatigued' ? ['worn', 'Tired'] : a.reason === 'light injury' ? ['worn', 'Hurt but can go'] : ['free', 'Free'];
   const back = /^away until day (\d+)$/.exec(a.reason);
   if (back) { const when = Number(back[1]) - state.day <= 1 ? 'tomorrow' : calendar(Number(back[1])).weekday; return ['out', `Out · back ${when}`, `Back ${when}`]; }
   const hurt = /^(serious|critical) injury, (\d+)d$/.exec(a.reason);
@@ -318,7 +318,7 @@ export function renderCrew() {
       <h2>The wall</h2>
       ${state.memorial.length ? `<ul class="list list--plain">
         ${state.memorial.map((m) => `<li class="fallen">${face(m, 'sm')}<span><strong>${esc(m.name)}</strong> "${esc(m.handle)}" <span class="muted">· ${esc(m.role)} · ${esc(m.cause)}, day ${m.day}${m.legend ? ' · a Legend' : ''}</span></span></li>`).join('')}
-      </ul>` : '<p class="muted small">Nobody on the wall.</p>'}
+      </ul>` : '<p class="muted small">Nobody has died. Anyone the crew loses gets their name here.</p>'}
       <h2>Hall of Legends</h2>
       ${(state.hall ?? []).length ? `<ul class="list list--plain">
         ${state.hall.map((m) => `<li class="fallen">${face(m, 'sm')}<span><strong>${esc(m.name)}</strong> "${esc(m.handle)}" <span class="muted">· ${esc(m.role)} · retired day ${m.day}${m.legend ? ' · a Legend' : ''}</span><br><span class="muted small">${esc(m.epitaph)}${m.record ? ` ${m.record.jobs} jobs, ${m.record.activeWeeks} active weeks.` : ''}</span>${(m.highlights ?? []).length ? `<br><span class="muted small">${esc(m.highlights[0])}</span>` : ''}</span></li>`).join('')}
@@ -383,7 +383,7 @@ export function renderRecruit() {
         ${face(r, 'lg')}
         <div>
           <h1>${esc(r.name)} <span class="muted">"${esc(r.handle)}"</span></h1>
-          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · lead goes cold: ${daysLeft(r.expiresDay)}</p>
+          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${coldIn(r.expiresDay)}</p>
         </div>
       </div>
       <div class="opgrid">
@@ -425,6 +425,9 @@ export function renderRecruit() {
     </section>`;
 }
 
+/** When a lead goes cold, as words for the recruit's header (2026-12-10: was "lead goes cold: 3 days left"). */
+const coldIn = (day) => { const n = day - state.day; return n <= 0 ? 'the lead goes cold today' : n === 1 ? 'the lead goes cold tomorrow' : `the lead goes cold in ${n} days`; };
+
 /**
  * Training focus (core/development.js FOCUS): tap up to two stats; a share of what the runner learns
  * elsewhere goes to them. Growth still comes from the work, and the hidden ceiling still holds.
@@ -443,7 +446,7 @@ function renderFocus(op) {
 
 /** Plain-words growth rate for an age (see core/development.js). */
 function growthNote(age) {
-  if (declineChance(age)) return 'Past 40: slipping a little every season.';
+  if (declineChance(age)) return 'Past 40, so their stats slip a little every season.';
   const rate = ageRate(age);
   return rate > 1 ? 'Young: learns fast.' : rate < 1 ? 'Experienced: learns slowly now.' : 'Still learning at a steady pace.';
 }
@@ -493,10 +496,10 @@ function renderPath(op) {
   const pct = (n) => Math.round(n * 100);
   const meter = (label, n) => `<div class="meter pathbar"><span class="meter__label">${label}</span><span class="meter__track"><span class="meter__fill" style="width:${pct(n)}%"></span></span><span class="meter__value">${pct(n)}%</span></div>`;
   const e = FAME_RULES.elite;
-  const numbers = p.conditions.map((c) => `${c.label}: ${c.value} (Renowned ${c.elite}, Legend ${c.legend})`).join('; ');
+  const numbers = p.conditions.map((c) => `${c.label}: ${c.value} so far. Renowned needs ${c.elite}, Legend ${c.legend}.`).join(' ');
   const todo = legend.checks.filter((x) => !x.met).map((x) => x.label);
-  const info = `Their path is the one their record is furthest along. ${p.name}: ${numbers}. `
-    + (elite ? '' : `Renowned also needs ${e.activeWeeks} active weeks, ${e.atLevel} jobs at their level and standing ${e.standing} (how the street rates them now: good work at their level raises it, the bench wears it down). `)
+  const info = `A runner's path is the one their record has gone furthest along, so ${op.handle}'s is ${p.name}. ${numbers} `
+    + (elite ? '' : `To be Renowned they also need ${e.activeWeeks} active weeks, ${e.atLevel} jobs at their level and a standing of ${e.standing}. Standing is how the street rates them now: good work at their level raises it, and time on the bench wears it down. `)
     + (legend.ready ? 'They meet every Legend condition.' : `Still to come for Legend: ${todo.join(', ')}.`)
     + ' Fame never changes a roll, pay or heat.';
   return `<h2>Path</h2>
@@ -564,7 +567,7 @@ function renderOpTab(op, nameOf) {
       <h2>Development</h2>
       <div class="riskcard">
         <p>${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
-        <p class="muted small">${esc(growthNote(op.age))} Green and red numbers are this season's change; "career" is since joining. The thin bar under each stat fills towards the next point.</p>
+        <p class="muted small">${esc(growthNote(op.age))} Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. The thin bar under each stat fills towards the next point.</p>
       </div>
       ${op.freelance ? '' : renderFocus(op)}
 
@@ -588,7 +591,7 @@ export function renderOperative() {
           <h1>${esc(op.name)} <span class="muted">"${esc(op.handle)}"</span></h1>
           <p class="muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age} · ${money(op.wage)}/week</p>
           <div class="ophead__line">${fameBadge(op)}<span class="ophead__status">${statusChip(availability(state, op))}</span></div>
-          ${isSworn(op) ? '<p class="muted small"><strong>Sworn</strong> since day ' + op.sworn + '. A lasting place in the tong.</p>' : oathRead(state, op).ok ? `<button class="btn btn--primary ophead__oath" data-action="swear-in" data-id="${esc(op.id)}">Hold the ceremony · ${money(oathRead(state, op).cost)}</button>` : oathEligible(op) ? `<p class="muted small">Could be sworn. ${esc(oathRead(state, op).reason)}</p>` : ''}
+          ${isSworn(op) ? '<p class="muted small"><strong>Sworn</strong> since day ' + op.sworn + '. A lasting place in the tong.</p>' : oathRead(state, op).ok ? `<button class="btn btn--primary ophead__oath" data-action="swear-in" data-id="${esc(op.id)}">Swear in · ${money(oathRead(state, op).cost)}</button><p class="muted small">Sworn in, they are part of the tong for good, and other tongs rarely try to lure them away.</p>` : oathEligible(op) ? `<p class="muted small">${esc(op.handle)} could be sworn into the tong. ${esc(oathRead(state, op).reason)}</p>` : ''}
           ${op.record?.highlights?.[0] ? `<p class="muted small ophead__hl">${esc(op.record.highlights[0].text)}</p>` : ''}
           ${marksText(op) ? `<p class="muted small">Marked: ${esc(marksText(op))}</p>` : ''}
         </div>

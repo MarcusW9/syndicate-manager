@@ -13,20 +13,42 @@ import { NAMES } from '../config/names.js';
 import { trustOf } from './clients.js';
 import { CLIENTS } from '../data/clients.js';
 import { moveCash, money } from './money.js';
-import { PIECES, ROOM_EFFECT } from '../data/hallBuild.js';
 import { HALLS } from '../data/sites.js';
+import { bedsIn, layBeds, roomOf, dormsOf } from './hallrooms.js';
 import { copyState } from './copy.js';
 
 const districtName = (d) => NAMES.districts?.[d] ?? d;
 const districtInText = (d) => NAMES.districtsInText?.[d] ?? districtName(d);
 const living = (state) => state.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead');
 
-/** Does a hall have this room built (data/hallBuild.js)? */
-export const hasRoom = (hall, id) => !!hall?.build?.some((b) => b.piece === id && PIECES[id]?.kind === 'room');
-/** A hall's beds: its own, and a bunk room's. */
-export const bedsOf = (hall) => (hall?.beds ?? 0) + (hasRoom(hall, 'bunks') ? ROOM_EFFECT.bunkBeds : 0);
+/** Does a hall have this room built (data/hallBuild.js; rooms are slots on its floors since save v117, core/hallrooms.js)? */
+export const hasRoom = (hall, id) => !!roomOf(hall, id);
+/** A hall's beds: its dorms' (core/hallrooms.js). */
+export const bedsOf = (hall) => bedsIn(hall);
 /** The hall someone lives in, while they're at home (not out on a job or freelance). */
 export const homeOf = (state, op) => (op.freelance || (op.condition?.awayUntil ?? 0) > state.day ? null : (state.halls ?? []).find((h) => h.district === (op.hall ?? HOME_HALL)) ?? null);
+
+/**
+ * Who sleeps in which dorm: the hall's residents (in the crew's order) fill its dorms, the best first (the highest tier,
+ * then the building and slot order), so an upgraded dorm is always slept in before an old one. Worked out, never stored.
+ * Map of dorm id -> [operative].
+ */
+export function sleepersOf(state, hall) {
+  const out = new Map();
+  if (!hall) return out;
+  const order = new Map((HALLS[hall.district]?.parts ?? []).map((p, i) => [p.id, i]));
+  const dorms = [...dormsOf(hall)].sort((a, b) => (b.tier ?? 0) - (a.tier ?? 0) || (order.get(a.part) ?? 0) - (order.get(b.part) ?? 0) || a.slot - b.slot);
+  const who = residents(state, hall.district);
+  let i = 0;
+  for (const d of dorms) { out.set(d.id, who.slice(i, i + d.beds)); i += d.beds; }
+  return out;
+}
+/** The dorm someone sleeps in, or null. */
+export const dormOf = (state, op) => {
+  const hall = (state.halls ?? []).find((h) => h.district === (op.hall ?? HOME_HALL));
+  for (const [id, who] of sleepersOf(state, hall)) if (who.some((o) => o.id === op.id)) return dormsOf(hall).find((d) => d.id === id) ?? null;
+  return null;
+};
 
 /** The tong's hall in a district, or null. */
 export const hallIn = (state, district) => (state.halls ?? []).find((h) => h.district === district) ?? null;
@@ -51,8 +73,15 @@ export function syncHalls(state) {
   return state;
 }
 
+/** A new hall: its rent, level 1, its beds laid as dorms in its first building. */
+const newHall = (district, beds, rent, day) => {
+  const hall = { district, rent, level: 1, opened: day, build: [], rooms: [], floors: {}, owned: false };
+  layBeds(hall, beds);
+  return hall;
+};
+
 /** The first hall, from a new game's safehouse: Old Town, with its beds and rent. */
-export const homeHall = (beds, rent) => ({ district: HOME_HALL, beds, rent, level: 1, opened: 1, build: [], floors: {}, dorms: {}, owned: false });
+export const homeHall = (beds, rent) => newHall(HOME_HALL, beds, rent, 1);
 
 /** Can the tong open a hall here now? { ok, reason, site }. */
 export function canOpenHall(state, district) {
@@ -60,7 +89,7 @@ export function canOpenHall(state, district) {
   if (!site || site.deposit == null) return { ok: false, reason: 'No hall to be had there', site };
   if (hallIn(state, district)) return { ok: false, reason: 'We already have a hall there', site };
   const contact = CLIENTS.find((c) => c.id === site.contact);
-  if ((state.reputation ?? 0) < site.rep) return { ok: false, reason: `Needs reputation ${site.rep}`, site };
+  if ((state.reputation ?? 0) < site.rep) return { ok: false, reason: `Needs ${site.rep} reputation`, site };
   if (!trusted(state, site)) return { ok: false, reason: `${contact?.name ?? 'The contact'} needs to trust us more (${site.trust})`, site };
   // An opening job first (2026-11-06): the contact asks a favour before offering the place.
   const opening = openingOf(state, district);
@@ -80,7 +109,7 @@ export function openHall(prev, district) {
   const state = copyState(prev);
   const site = HALL_SITES[district];
   moveCash(state, -site.deposit, `New hall: ${site.place ?? district}`);
-  state.halls = [...(state.halls ?? []), { district, beds: site.beds, rent: site.rent, level: 1, opened: state.day, build: [], floors: {}, dorms: {}, owned: false }];
+  state.halls = [...(state.halls ?? []), newHall(district, site.beds, site.rent, state.day)];
   syncHalls(state);
   state.inbox.unshift({
     id: `hall-${district}-${state.day}`, type: 'finance', day: state.day,
@@ -100,7 +129,10 @@ export function nextHallExpansion(state, district) {
   const site = HALLS[district];
   if (site?.parts) {
     const part = site.parts.find((p) => p.lvl === h.level + 1);
-    return part ? { cost: part.cost, beds: HALL_EXPANSION.beds, rentIncrease: h.owned ? 0 : HALL_EXPANSION.rent, level: h.level + 1, part: part.id, partName: part.name } : null;
+    if (!part) return null;
+    // An outside part (the yard) brings its beds into the buildings: a small dorm made up, or a new one in a free slot.
+    const fits = part.inside || layBeds(structuredClone({ ...h, level: h.level + 1 }), HALL_EXPANSION.beds) === 0;
+    return { cost: part.cost, beds: HALL_EXPANSION.beds, rentIncrease: h.owned ? 0 : HALL_EXPANSION.rent, level: h.level + 1, part: part.id, partName: part.name, ...(fits ? {} : { full: 'No room for its beds: add a floor to a building first' }) };
   }
   return { cost: HALL_EXPANSION.costPerLevel * h.level, beds: HALL_EXPANSION.beds, rentIncrease: h.owned ? 0 : HALL_EXPANSION.rent, level: h.level + 1 }; // a bought hall adds no rent
 }
@@ -132,17 +164,19 @@ export function buyHall(prev, district) {
 /** Expand a hall: more beds, more rent. Returns the new state, or prev. */
 export function expandHall(prev, district) {
   const x = nextHallExpansion(prev, district);
-  if (!x || prev.cash < x.cost) return prev;
+  if (!x || x.full || prev.cash < x.cost) return prev;
   const state = copyState(prev);
   const h = hallIn(state, district);
   moveCash(state, -x.cost, 'Made the hall bigger');
-  h.beds += x.beds;
   h.rent += x.rentIncrease;
   h.level = x.level;
+  // The building taken comes with a dorm (or the beds make up a small one, core/hallrooms.js layBeds).
+  const part = HALLS[district]?.parts?.find((p) => p.id === x.part);
+  layBeds(h, x.beds, part?.inside ? part.id : null);
   syncHalls(state);
   state.inbox.unshift({
     id: `hall-expand-${district}-${state.day}`, type: 'finance', day: state.day,
-    subject: `${districtName(district)} hall expanded: ${h.beds} beds`,
+    subject: `${districtName(district)} hall expanded: ${bedsOf(h)} beds`,
     body: `${x.partName ? `${x.partName} is ours now.` : 'We took over the rooms next door.'} Paid ${money(x.cost)}. Rent for the hall is now ${money(h.rent)} a week.`, blocking: false, read: false,
   });
   return state;

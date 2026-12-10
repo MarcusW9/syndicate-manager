@@ -86,14 +86,14 @@ export function planKit(plan, op) {
 function kitLine(op, kitId) {
   const k = overwatchKit(op, kitId);
   // The uses on a line of their own (owner, 2026-11-06: "combat 11 · 2 shots" wrapped mid-phrase on the card).
-  return `<span class="kitline">${statValue(k.stat, effectiveStat(op, k.stat).value + k.bonus)}<span class="kituses"><span class="kituses__sep"> · </span>${k.uses} ${kitId === 'rifle' ? 'shots' : 'actions'}</span></span>`;
+  return `<span class="kitline">${statValue(k.stat, effectiveStat(op, k.stat).value + k.bonus)}<span class="kituses"><span class="kituses__sep"> · </span>${k.everyRound ? 'every round' : `${k.uses} ${kitId === 'rifle' ? 'shots' : 'actions'}`}</span></span>`; // the sniper fires every round in a fight (2026-12-09)
 }
 
 // The squad as polaroids over an inventory (owner, 2026-11-08; mock-up drafts/prototypes/gear-grid.mjs,
 // M, and gear-mat.mjs, N3 without the fit glow): each runner a column, their photo on top and what
 // they carry on a straight grid of cells under it, two cells wide. Long things (rifle, drone, deck)
 // take 2×1, as wide as the photo; small things 1×1. Display only: the bag's own sizes are data/gear.js.
-const LONG = new Set(['rifle', 'drone', 'deck']);
+const LONG = new Set(['rifle', 'assault', 'drone', 'deck']);
 // The role as the stat it leans on, drawn before the handle.
 const ROLE_STAT = { tech: 'tech', face: 'social', muscle: 'combat', medic: 'medical', driver: 'piloting', infiltrator: 'stealth' };
 const PINS = ['#ff4f7b', '#36d6c3', '#f5b942', '#b48cff', '#5fe0a5', '#ff9a5a'];
@@ -223,7 +223,7 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
   const vanCard = column(ui, 'van', wh, { name: 'In the van', does: 'Optional: drives when they are the best driver, and comes in when it goes wrong.', line: wh ? `${statValue('piloting', effectiveStat(wh, 'piloting').value)} ${statValue('combat', effectiveStat(wh, 'combat').value)}` : '', note: wh ? vanNote(wh) : '', i: 2 });
   const count = plan.crew.length;
   return `
-      <div class="board ${flash ? 'is-flash' : ''}" style="--appr:${TINTS[plan.approach] ?? TINTS.stealth}"><div class="board__mat" data-approach="${esc(approachName)}">
+      <div class="board ${flash ? 'is-flash' : ''}" style="--appr:${TINTS[plan.approach] ?? TINTS.stealth};--cols:${Math.max(4, n)}"><div class="board__mat" data-approach="${esc(approachName)}">
         <div class="board__head">
           <p>${count ? `${count} inside · ${crewSize} recommended` : `${crewSize} recommended inside`}</p>
           ${plan.reading ? `<button class="btn btn--ghost board__joss is-reading" disabled aria-busy="true">${esc(NAMES.partner)} is calculating…</button>` : `<button class="btn btn--ghost board__joss" data-action="joss">Joss's picks</button>`}
@@ -440,7 +440,7 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
             const fight = r.fight && r.handler && r.fight.down >= 0.1 ? 'A fight here could put someone down.' : '';
             const head = `
             <p class="cover__name">${esc(r.name)}${r.danger ? ' <span class="cover__danger" role="img" aria-label="danger">⚠</span>' : ''}</p>
-            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)} rolls ${esc(statLabel(r.handler.stat).toLowerCase())} (${r.handler.value}) <span class="cover__vs">and needs ${r.need >= 20 ? 'a 20' : `${r.need} or more`} on the die</span>.` : 'Nobody on the team can do this.'}${fight ? ` ${esc(fight)}` : ''}</p>
+            <p class="cover__who">${r.handler ? `${esc(r.handler.op.handle)}'s ${esc(statLabel(r.handler.stat).toLowerCase())} is ${r.handler.value}, <span class="cover__vs">so they need ${r.need >= 20 ? 'a 20' : `${r.need} or more`} on the die</span>.` : 'Nobody on the team can do this.'}${fight ? ` ${esc(fight)}` : ''}</p>
             <span class="cover__risk">${r.effective === 'low' || r.effective === 'safe' ? '' : riskBadge(r.effective)}${wasTag}<span class="cover__cue" aria-hidden="true">why</span></span>
             ${rollLine}`;
             // Tap the row for the sum behind the badge (no hover: a native <details>).
@@ -465,15 +465,19 @@ export function renderCoverage(ui, cov, { overwatch, approachName, standby = nul
 }
 
 /**
- * Every slot on the squad board the same size (owner, 2026-12-04): runners' cards, "+ Extra" and the Outside tiles take the height of
- * the tallest filled card, inside and outside alike (two grids, so CSS alone can't match them). With no card on the board, the empty
- * slots keep their own size. Called after each draw and on resize; a no-op off the board.
+ * Every slot in a row of the squad board the same size (owner, 2026-12-04; by row since 2026-12-10): runners' cards, "+ Extra" and the
+ * Outside tiles take the height of the tallest filled card in their own row (a grid, `.pcols`), so an overwatch card's longer foot no
+ * longer pads the inside team's cards with empty space. A row with no card takes the board's tallest. With no card on the board, the
+ * empty slots keep their own size. Called after each draw and on resize; a no-op off the board.
  */
 export function fitSlots(rootEl) {
   for (const mat of rootEl?.querySelectorAll?.('.board__mat') ?? []) {
-    mat.style.removeProperty('--slot-h');
-    const cards = [...mat.querySelectorAll('.pcols > .pcolwrap, .pcols > .oslot')];
-    if (!cards.length) continue;
-    mat.style.setProperty('--slot-h', `${Math.ceil(Math.max(...cards.map((c) => c.getBoundingClientRect().height)))}px`);
+    const rows = [...mat.querySelectorAll('.pcols')];
+    rows.forEach((r) => r.style.removeProperty('--slot-h'));
+    const tallest = (els) => Math.ceil(Math.max(0, ...els.map((c) => c.getBoundingClientRect().height)));
+    const heights = rows.map((r) => tallest([...r.querySelectorAll(':scope > .pcolwrap, :scope > .oslot')]));
+    const most = Math.max(0, ...heights);
+    if (!most) continue;
+    rows.forEach((r, i) => r.style.setProperty('--slot-h', `${heights[i] || most}px`));
   }
 }

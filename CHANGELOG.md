@@ -4,9 +4,10 @@ What changed in each update, newest first. For *why* a decision was made, see th
 
 Live build: https://marcusw9.github.io/syndicate-manager/
 
-The entries are split by month into `docs/changelog/` (newest file first). **Add new entries at the top of the newest file**, `docs/changelog/2026-11.md`, under its intro line (start a new file when the month changes). To find when something shipped, grep `docs/changelog/` rather than reading a whole file.
+The entries are split by month into `docs/changelog/` (newest file first). **Add new entries at the top of the newest file**, `docs/changelog/2026-12.md`, under its intro line (start a new file when the month changes). To find when something shipped, grep `docs/changelog/` rather than reading a whole file.
 
 | File | Entries | Covers |
 | --- | --- | --- |
-| [`docs/changelog/2026-11.md`](docs/changelog/2026-11.md) | 175 | 2026-11-01 onwards: the tong (halls, raids, heists, the other tongs, retirement, the oath), the navigation rework, the battle rework (Engine 2) and live fights on the map, hard-light job maps |
+| [`docs/changelog/2026-12.md`](docs/changelog/2026-12.md) | 165 | 2026-12-01 onwards: the instrument look across Tong and the Roster, the city pyramid and divisions, plainer writing, new jobs and drone extractions, the folding bow, the Liner, guns built from parts, the sniper and the two rifles, Suppress |
+| [`docs/changelog/2026-11.md`](docs/changelog/2026-11.md) | 168 | 2026-11-01 to 2026-11-30: the tong (halls, raids, heists, the other tongs, retirement, the oath), the navigation rework, the battle rework (Engine 2) and live fights on the map, hard-light job maps |
 | [`docs/changelog/2026-10.md`](docs/changelog/2026-10.md) | 124 | 2026-10-23 to 2026-10-31: project start, development and renewals, the squad run (approaches, incidents, overwatch), traits, gear, district art, battles and command fights |

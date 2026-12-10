@@ -23,6 +23,10 @@ Short is good; clipped is not. The game's own voice (planning, call-ins, reports
 - **Lead with the effect, then the number.** "While Signal is on their feet, everyone gets +1 Nerve in fights", not "the crew +1 Nerve while Signal stands". Dice, targets and modifiers go in the details, not the headline.
 - **Don't drop the words that carry the meaning.** "Bigger jobs open at 10 rep", not "Bigger work at 10". "If it fails, Signal takes a light injury", not "If it fails: light injury to Signal".
 - **One idea per sentence, most important first.** Aim for sentences a phone shows on two or three lines. Break a long sentence in two rather than cutting words out of it.
+- **Don't leave out a verb because the first half of the sentence had it.** "Trouble on the way is 3 points harder, the job's own calls one point" makes the reader put the missing "are … harder" back in, and they can't unless they already know what it means. Write the verb again, or make it two sentences.
+- **Don't use the code's names in a sentence.** "What they'll meet" is a panel heading, with the panel underneath to explain it. As the subject of a sentence somewhere else it means nothing, and "the job's own calls" means nothing anywhere. If a phrase only makes sense once you have read `src/core/`, say what the player sees: "trouble on the way", "the choices you make during the job".
+- **Don't give a number without its scale.** "3 points harder" only helps if the player can see what the 3 is out of. If they can't, describe the effect in words and put the number in the details, or leave it out.
+- **Write changes as sentences, not as `stat +N`.** "Every shot adds 1 heat", not "every shot is heat +1"; "Heat went up by 2", not "Heat +2". A bare `+N` is fine in a stat block, a trait card or a chip.
 - **Name things the way the player sees them.** "Abandon the job and come home", not "pull out"; "success", not "clean roll"; a stat by its name on the screen.
 
 | Clipped (avoid) | Plain (use) |
@@ -32,6 +36,8 @@ Short is good; clipped is not. The game's own voice (planning, call-ins, reports
 | Never: Their orders decide everything. A critical wound: they pull out. | They never call. Their orders decide everything, and if someone is critically wounded they abandon the job and come home. |
 | Signal on cool (8, Hothead −2). If it fails: light injury to Signal | Signal rolls cool (8, Hothead −2). If it fails, Signal takes a light injury. |
 | Signal: Hacking, 4 clean rolls. | Signal pulled off 4 tricky moments, using Hacking. |
+| Hotter than usual: what they'll meet is 3 points harder, the job's own calls one point. | Hotter than usual. Trouble the crew runs into on the way will be tougher, and the choices you make during the job will be a little harder to pull off. |
+| Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. | On overwatch it uses Marksmanship. It covers open ground but can't see inside, and every shot adds 1 heat. |
 | Pick up to 2. 15% of what Drizzle learns in other stats would go to them instead. | Pick up to 2 stats for Drizzle to work on. 15% of the progress they make in their other stats goes into these instead. |
 
 The [December 2026 readability pass](docs/audits/2026-12-09-plain-reading.md) lists what was changed and what is still to do.

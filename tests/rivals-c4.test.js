@@ -10,6 +10,7 @@ import { signCard, approachFor, tierForRating } from '../src/core/dossier.js';
 import { importSave } from '../src/save/save.js';
 import { renderGoneElsewhere } from '../src/ui/tongs.js';
 import { RIVALS, WORD_TEXT, CLIENT_RIVAL_TEXT, CLIENT_RIVAL_MOOD_TEXT, clientRivalLine, THREAD_CONTINUES, FORMER_KINDS, wordLine } from '../src/data/rivals.js';
+import { setBeds } from '../src/core/hallrooms.js';
 
 const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
 const weeks = (s, n, from = 0) => { for (let w = from; w < from + n; w++) { s.day = 7 * (w + 1); weeklyRivals(s); } return s; };
@@ -207,7 +208,7 @@ test('formerOf survives save and load, shows only as a boolean, and clears when 
   assert.doesNotMatch(JSON.stringify(view), /formerOf|"player"/);
   s.cash = 500000; s.rivals.tongs.forEach((t) => { t.regard = 0; });
   const free = { ...card, tongId: null }; s.rivals.cards.splice(s.rivals.cards.indexOf(card), 1, free);
-  s.halls[0].beds = 20;
+  setBeds(s.halls[0], 20);
   const a = approachFor(s, free.id);
   if (!a.ok) return; // not signable in this fixture (no bed, or not yet): nothing to clear
   const back = signCard(s, free.id);

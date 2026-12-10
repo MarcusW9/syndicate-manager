@@ -180,7 +180,7 @@ function tongCard(state, t) {
       <span class="house__what"><span class="tongcard__name">${esc(t.name)}</span>
         <span class="small muted house__where">${esc(place(t.home))}${t.head ? ` · run by ${esc(t.head)}` : ''}</span></span>
       <span class="tongcard__go">Open ›</span></button>
-    <div class="chips house__tags"><span class="chip chip--style">${esc(STYLE_TEXT[t.style].label)}</span>${HABITS[t.habit] ? `<span class="chip chip--habit">${esc(HABITS[t.habit].label)}</span>` : ''}<span class="chip chip--state chip--${esc(t.state ?? 'unknown')}" aria-label="${t.state ? `Doing: ${esc(HOUSE_STATE[t.state])}` : 'Not watched yet'}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span></div>
+    <div class="chips house__tags"><span class="chip chip--style">${esc(STYLE_TEXT[t.style].label)}</span>${HABITS[t.habit] ? `<span class="chip chip--habit">${esc(HABITS[t.habit].label)}</span>` : ''}<span class="chip chip--state chip--${esc(t.state ?? 'unknown')}" aria-label="${t.state ? `Money: ${esc(HOUSE_STATE[t.state])}` : 'Not watched yet'}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span></div>
     ${faces.length ? `<div class="faces">${faces.map((n) => `<button class="facebtn" data-action="tong-name" data-id="${esc(n.id)}" aria-label="${esc(n.name)}">${faceOfCard(state, n.id, 36)}</button>`).join('')}</div>` : ''}
     ${t.said ? `<p class="small house__said">${esc(wordText(t.said))}</p>` : ''}
     ${t.story ? `<div class="story">${pips(t.story.beat)}<span class="story__word">${esc(storyWord(t.story))}</span></div>` : ''}
@@ -232,7 +232,7 @@ function tongPage(state, view, id, back) {
       <div class="cx-reads">
         ${readout('Style', esc(STYLE_TEXT[t.style].label))}
         ${readout('Habit', esc(HABITS[t.habit]?.label ?? '—'))}
-        ${readout('Doing', `<span class="cx-state cx-state--${esc(t.state ?? 'unknown')}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span>`)}
+        ${readout('Money', `<span class="cx-state cx-state--${esc(t.state ?? 'unknown')}">${esc(t.state ? HOUSE_STATE[t.state] : HOUSE_UNKNOWN)}</span>`)}
         ${readout('Table', `${t.table.length}${t.others ? '+' : ''}`)}
         ${pl ? readout(PYRAMID_TEXT.page.formLabel ?? 'Place', `${esc(ordinal(pl.place))} / ${pl.of}`) : ''}
         ${pl ? readout(PYRAMID_TEXT.stats.standing, String(pl.standing)) : ''}
@@ -316,7 +316,7 @@ const unknownSlot = (label) => `<div class="slot--unknown"><span class="small mu
 function knowParts(r, tile = statTile) {
   const known = r.stats ? STAT_ORDER.length : 0;
   const stats = `<h2>Stats</h2><dl class="stats">${STAT_ORDER.map((k) => tile(k, r.stats ? r.stats[k] : null)).join('')}</dl>
-    <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'Stats: a scouting trip shows them.'}</p>`;
+    <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'No stats seen yet. A scouting trip would show them.'}</p>`;
   const traits = `<h2>Traits</h2>${r.traits ? (r.traits.length ? `<ul class="tchips">${r.traits.map((t) => `<li><span class="tchip tchip--born">${traitGlyph(TRAITS[t]?.icon)}<span>${esc(TRAITS[t]?.name ?? t)}</span></span></li>`).join('')}</ul>` : '<p class="muted small">None.</p>') : `<ul class="tchips"><li><span class="tchip tchip--unknown">?</span></li><li><span class="tchip tchip--unknown">?</span></li></ul><p class="small muted">A second look shows their traits.</p>`}`;
   const potential = `<h2>Development</h2><p class="small">${r.potential ? esc(POTENTIAL_TEXT[r.potential]) : '?'}</p>`;
   const note = r.note ? `<p class="small">${esc(HABIT_NOTE[r.note])}</p>` : '';
@@ -346,7 +346,7 @@ function nameProfile(state, slugId, back) {
  * a lit portrait outline, a seal badge and a bar by the name, headings), the street's word, the slate link, four readouts, and
  * what the read says (development and its notes).
  */
-function namePanel(state, card, r, k, back) {
+function namePanel(state, card, r, k, back, readHere = true) {
   const where = r.tong ? `with ${r.tong}` : r.from ? `lately of ${r.from}` : 'between tongs';
   const slate = bookLine(state, card.runnerId ?? card.id);
   const word = fill(RATING_WORDS[r.word] ?? '', { role: r.role, home: inText(r.home) }).replace(/^./, (c) => c.toUpperCase());
@@ -360,13 +360,15 @@ function namePanel(state, card, r, k, back) {
     <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
       ${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}<p class="small">${esc(word)}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>
     <div class="cx-reads">${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
-    <div class="cx-file__body">${r.potential ? k.potential : '<h2>Development</h2><p class="small muted">Not seen yet.</p>'}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}</div>
+    ${readHere ? `<div class="cx-file__body">${readBody(r, k)}</div>` : ''}
   </section>`;
 }
+/** What the read says: development and its notes (on the name's panel in City, in What we know on Leads). */
+const readBody = (r, k) => `${r.potential ? k.potential : '<h2>Development</h2><p class="small muted">Not seen yet.</p>'}${k.note}${k.slate}${k.unsettled}${k.level}${k.old}`;
 /** What we know, as a file panel (stats as a spectrum with meters, traits, skills and gear); `foot` closes it. */
-const knowPanel = (r, k, foot = '') => `<section class="jx-panel tongs cx-file cx-know" aria-label="What we know">
+const knowPanel = (r, k, foot = '', read = '') => `<section class="jx-panel tongs cx-file cx-know" aria-label="What we know">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">File // </span>What we know', r.stats ? 'Scouted' : 'Street word only')}
-    <div class="cx-file__body nameknow">${k.stats}${k.traits}${k.gear}</div>${foot}
+    <div class="cx-file__body nameknow">${k.stats}${k.traits}${read}${k.gear}</div>${foot}
   </section>`;
 
 /**
@@ -379,7 +381,7 @@ export function renderLeadName(state, slugId, back = 'Leads') {
   const r = readFor(state, card);
   const a = approachFor(state, card.id);
   const out = (state.sideOut ?? []).some((x) => x.scout === card.id);
-  const premium = a.premium > 0 ? 'A bit more than their worth, to be convinced.' : "They'd come for the going rate.";
+  const premium = a.premium > 0 ? 'They would want a bit more than they are worth to be convinced.' : "They'd come for the going rate.";
   const helps = persuasionHelps(persuasion(state, card)).map((k) => PERSUADE_TEXT.parts[k]).filter(Boolean); // what drew them, in words (2026-12-09)
   const top = helps.slice(0, 3); // the three biggest
   const drew = top.length ? `${PERSUADE_TEXT.lead} ${top.length > 1 ? `${top.slice(0, -1).join(', ')} and ${top.at(-1)}` : top[0]}.` : PERSUADE_TEXT.none;
@@ -402,7 +404,9 @@ export function renderLeadName(state, slugId, back = 'Leads') {
     ${wageLine}
     <div class="cx-file__body">${a.reason === 'head' ? '' : `${r.head ? `<p class="small cx-deal__head">${esc(fill(HEAD_DEAL.line, { tong: r.tong ?? '' }))}</p>` : ''}<p class="small muted">${esc(premium)}</p><p class="small muted cx-deal__drew">${esc(drew)}</p>`}${sign}${scout}</div>
   </section>`;
-  return `<div class="jx cx cx-page cx-lead">${namePanel(state, card, r, k, back)}${deal}${knowPanel(r, k)}</div>`;
+  // The read (development and its notes) sits in What we know here, so the Deal and Sign fit the first screen (2026-12-10, owner:
+  // "bottom left doesn't fit in first viewport").
+  return `<div class="jx cx cx-page cx-lead">${namePanel(state, card, r, k, back, false)}${deal}${knowPanel(r, k, '', readBody(r, k))}</div>`;
 }
 
 /**
