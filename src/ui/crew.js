@@ -667,7 +667,7 @@ function carriedList(op) {
 
 // A born trait as a shelf item. A lead's page shows its traits as the same octagon badges as a runner's
 // page (owner, 2026-12-10; the chips it had since 2026-11-03 were the old look). Tap, not hover: iOS rule.
-const bornItem = (t) => ({ key: `t:${t}`, id: t, icon: TRAITS[t]?.icon, name: TRAITS[t]?.name ?? t, desc: TRAITS[t]?.desc ?? '', kind: 'born', when: 'Born with it', setback: false, isNew: false });
+const bornItem = (t) => ({ key: `t:${t}`, id: t, icon: TRAITS[t]?.icon, name: TRAITS[t]?.name ?? t, desc: TRAITS[t]?.desc ?? '', tip: TRAITS[t]?.tip ?? '', kind: 'born', when: 'Born with it', setback: false, isNew: false });
 
 /** Where a trait came from: "Back Rent, day 52" when it remembers its job (save v92), else "since day 52". */
 export function earnedWhere(e) {
@@ -687,12 +687,12 @@ export const NEW_DAYS = 7; // earned this recently: a yellow corner
 /**
  * A runner's traits in the order the page shows them: anything earned in the last week, then what's
  * "lately" (temporary), then the other lasting ones newest first, then what they were born with.
- * Partners are left out (their own row). Pure: [{ key, id, kind, icon, name, desc, when, setback, isNew }] (`id` picks the picture, ui/traitart.js).
+ * Partners are left out (their own row). Pure: [{ key, id, kind, icon, name, desc, tip, when, setback, isNew }] (`id` picks the picture, ui/traitart.js).
  */
 export function traitShelf(op, today) {
   const earned = (op.earned ?? []).map((e, i) => ({ e, i, def: EARNED_TRAITS[e.id] })).filter((x) => x.def && x.e.id !== 'crew_anchor');
   const item = ({ e, i, def }) => ({
-    key: `e:${i}`, id: e.id, kind: def.kind === 'temporary' ? 'lately' : 'earned', icon: def.icon, name: def.name, desc: earnedText(state, e),
+    key: `e:${i}`, id: e.id, kind: def.kind === 'temporary' ? 'lately' : 'earned', icon: def.icon, name: def.name, desc: earnedText(state, e), tip: def.tip ? earnedText(state, e, 'tip') : '',
     when: `${def.kind === 'temporary' ? 'For now' : 'For good'} · ${earnedWhere(e)}`,
     setback: !!def.setback, isNew: e.day >= today - NEW_DAYS, day: e.day,
   });
@@ -704,6 +704,9 @@ export function traitShelf(op, today) {
 }
 
 const traitBadges = (op, today = state.day) => badgeShelf(op.id, traitShelf(op, today), { title: 'What they\'ve become', empty: 'Nothing yet. The work will show.' });
+
+/** A trait card's second part (owner, 2026-12-11: "explain in plain English the effects and things to consider"): what to do with it, how it ends. */
+const considerLine = (tip) => (tip ? `<p class="tipcard__tip"><span class="tipcard__label">Things to consider</span>${esc(tip)}</p>` : '');
 
 /** Octagon trait badges for a page (a runner's, or a lead's born traits): at most TRAIT_SHELF, the rest behind All. */
 function badgeShelf(pageId, all, { title, empty = 'None.' }) {
@@ -722,7 +725,7 @@ function badgeShelf(pageId, all, { title, empty = 'None.' }) {
         return `<li><button class="tbadge tbadge--${it.kind}${it.setback ? ' tbadge--setback' : ''}${it.isNew ? ' is-new' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${pageId}|${it.key}`)}" aria-expanded="${on}">`
           + `<span class="tbadge__oct">${traitArt(it.id, it.setback ? 'setback' : it.kind, 36, it.icon)}</span>${gauge(it)}<span class="tbadge__name">${esc(it.name)}</span><span class="tbadge__sub">${sub}${it.isNew ? ' · new' : ''}</span></button></li>`;
       }).join('')}</ul>
-      ${open ? `<div class="tipcard tipcard--${open.kind}${open.setback ? ' tipcard--setback' : ''}" role="note"><strong>${esc(open.name)}</strong><p>${esc(open.desc)}</p><p class="muted small">${esc(open.when)}</p></div>` : ''}`;
+      ${open ? `<div class="tipcard tipcard--${open.kind}${open.setback ? ' tipcard--setback' : ''}" role="note"><strong>${esc(open.name)}</strong><p>${esc(open.desc)}</p>${considerLine(open.tip)}<p class="muted small">${esc(open.when)}</p></div>` : ''}`;
 }
 
 /** The skills they hold, as one line that opens the Skills tab (skills live there, not with traits). */
@@ -746,6 +749,6 @@ function synergies(op, skills = '') {
         const on = mate === open?.mate;
         return `<li><button class="synergy${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|s:${mate.id}`)}" aria-expanded="${on}" aria-label="Synergy with ${esc(mate.handle)}">${face(mate, 'sm')}<span>${esc(mate.handle)}</span></button></li>`;
       }).join('')}</ul>${skills}</div>
-      ${open ? `<div class="tipcard" role="note"><strong>Synergy with ${esc(open.mate.handle)}</strong><p>${esc(earnedText(state, open.e))}</p><p class="muted small">${open.mate.cause ? `${esc(open.mate.handle)} is gone. ` : ''}For good · since day ${open.e.day}</p><button class="btn btn--ghost" data-action="open-op" data-id="${esc(open.mate.id)}">${esc(open.mate.handle)}'s page →</button></div>` : ''}`;
+      ${open ? `<div class="tipcard" role="note"><strong>Synergy with ${esc(open.mate.handle)}</strong><p>${esc(earnedText(state, open.e))}</p>${considerLine(earnedText(state, open.e, 'tip'))}<p class="muted small">${open.mate.cause ? `${esc(open.mate.handle)} is gone. ` : ''}For good · since day ${open.e.day}</p><button class="btn btn--ghost" data-action="open-op" data-id="${esc(open.mate.id)}">${esc(open.mate.handle)}'s page →</button></div>` : ''}`;
 }
 
