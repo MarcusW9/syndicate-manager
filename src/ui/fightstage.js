@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520 }; // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -194,8 +194,15 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // Ice Rounds (2026-12-11, the owner's pick "Frost on the body", then "Second chill: frozen, then shattered"; docs/mockups/ability-lab/abilities/chill.js):
       // chill frosts the body; chillHeld turns its aim pale and still (SHOT HELD); neverFired breaks that held aim into shards; freeze closes the ice block
       // (FROZEN, BRITTLE); frozenRound says the frozen body lets its turn go. The resting looks are STATUS_LOOK chilled and frozen.
-      push({ do: 'cryo', to: enemyId(l.guard), key: l.key, dur: ms(MS.cryo) });
-      adv(MS.cryo);
+      const len = l.key === 'chillCloud' ? MS.cloudChill : MS.cryo; // the Frost Grenade's cloud has already frosted the body: a short beat
+      push({ do: 'cryo', to: enemyId(l.guard), key: l.key, dur: ms(len) });
+      adv(len);
+    } else if (rule === 'throw' && l.key === 'frostGrenade' && l.actor && units[l.actor]) {
+      // The Frost Grenade (2026-12-11, the owner's pick "Canister and cloud", billowing; frostgrenade.js): the canister lobbed into the
+      // group, a hiss, then a low cloud billowing out over every enemy it chills, frosting each as its edge arrives; it thins on its own after.
+      const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
+      push({ do: 'frostCloud', from: l.actor, targets: at, dur: ms(MS.grenade) });
+      adv(MS.grenade);
     } else if (rule === 'shatter' && l.guard != null && units[enemyId(l.guard)]) {
       // The brittle hit's shatter (after the hit's own line): the block bursts; on a kill the shards fly on into the next of the group (shardHit/shardOut).
       const to = enemyId(l.guard);
@@ -445,6 +452,10 @@ export function forceEffect(cue, kind) {
       L({ rule: 'shatter', key: 'shatterOut', guard: a, actor: crew[1] }),
       L({ rule: 'shatter', key: 'shardHit', guard: b, jumpFrom: a, actor: crew[1], success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, left: max - 1, max }),
     ];
+  } else if (kind === 'grenade') {
+    // The Frost Grenade (2026-12-11): the first runner throws at the whole of the foes (one group here), each chilled, each shot held.
+    for (const n of foes) { const g = guard(n); if (g) g.st = ['chilled']; }
+    c.lines = [L({ rule: 'throw', key: 'frostGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => L({ rule: 'chill', key: 'chillCloud', guard: n, actor: crew[0] })), ...foes.map((n) => L({ rule: 'chill', key: 'chillHeld', guard: n }))];
   } else if (kind === 'beam') {
     // The Liner (2026-12-10): a street beam that hits and banks into the next body, then a pro Overcharge on the second, which vents after.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3); if (g) { g.max = max; g.hp = max - 1; }
@@ -1068,6 +1079,63 @@ export function createStage(svg, deps) {
   function lean(g, a, b, dur) { if (!g) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(6, d / 3); put(g, [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k], MS.lean * 0.6); setTimeout(() => put(g, a, 260), Math.max(400, dur)); }
   function unrake(id, g) { if (!g) return; g.classList.remove('is-ducked'); g.querySelector(':scope > .fs-openring')?.remove(); }
 
+  // The Frost Grenade's cloud (2026-12-11; frostgrenade.js "Canister and cloud", billowing). The canister flies on an arc to the middle of
+  // the group, hisses, and a cloud of soft puffs rolls out low over every target, its edges churned by an animated turbulence filter; each
+  // target frosts as the edge reaches it. The cloud then drifts and thins on its own, over the next steps. Reduced motion: the frost only.
+  let cloudSeq = 0;
+  function frostCloud(s) {
+    const a = pos(s.from); const pts = s.targets.map((id) => [id, pos(id)]).filter(([, p]) => p);
+    const frostAll = () => s.targets.forEach((id) => addStatus(id, 'chilled'));
+    if (!pts.length) return;
+    const c = [pts.reduce((m, [, p]) => m + p[0], 0) / pts.length, pts.reduce((m, [, p]) => m + p[1], 0) / pts.length];
+    float(a ?? c, word('stage.frostGrenade'), 'is-cold');
+    if (deps.reduced() || s.dur <= 0 || !a) { frostAll(); return; }
+    const R = Math.max(16, ...pts.map(([, p]) => Math.hypot(p[0] - c[0], p[1] - c[1]) + 11));
+    const lob = s.dur * 0.32, roll = s.dur * 0.68, linger = s.dur * 1.1;
+    const ctrl = [(a[0] + c[0]) / 2, Math.min(a[1], c[1]) - Math.hypot(c[0] - a[0], c[1] - a[1]) * 0.3];
+    const can = node('rect', { class: 'fs-canister', x: -1.6, y: -1, width: 3.2, height: 2, rx: 0.6 }); fx.append(can);
+    const id = `fs-cloud-${++cloudSeq}`;
+    const defs = node('defs'); const f = node('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' });
+    const turb = node('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.07 0.11', numOctaves: 3, seed: cloudSeq % 9, result: 'n' });
+    const disp = node('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' });
+    f.append(turb, disp, node('feGaussianBlur', { in: 'd', stdDeviation: 1.4 })); defs.append(f); fx.append(defs);
+    const cloud = node('g', { class: 'fs-cloud', filter: `url(#${id})` }); fx.append(cloud);
+    const N = 22;
+    const puffs = Array.from({ length: N }, (_, i) => {
+      const heart = i < 5;
+      const ang = (i / N) * Math.PI * 2 + (hash01(i, c[0], 'ca') - 0.5) * 0.5;
+      const reach = heart ? R * (0.1 + 0.2 * hash01(i, 'cr')) : R * (0.5 + 0.5 * hash01(i, c[1], 'cr'));
+      const r1 = heart ? R * (0.34 + 0.1 * hash01(i, 'cs')) : R * (0.2 + 0.16 * hash01(i, 'cs2'));
+      const born = heart ? i * 0.03 : 0.1 + 0.45 * hash01(i, 'cb');
+      const el = node('circle', { class: heart || reach < R * 0.6 ? 'fs-cloud__core' : 'fs-cloud__rim', cx: c[0], cy: c[1], r: 0.5 });
+      el.style.opacity = 0; cloud.append(el);
+      return { el, ang, reach, r1, born, peak: heart ? 0.62 : 0.45, drift: 2 + 4 * hash01(i, 'cd') };
+    });
+    const reached = new Set();
+    const t0 = performance.now(); let landed = false;
+    const step = (now) => {
+      const ms = now - t0;
+      if (ms < lob) { const p = onArc(a, ctrl, c, ms / lob); can.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(ms / lob) * 540})`); requestAnimationFrame(step); return; }
+      if (!landed) { landed = true; can.setAttribute('transform', `translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})`); gone(node('circle', { class: 'fs-frost__ring', cx: c[0], cy: c[1], r: 9 }), 500); }
+      const u = ms - lob; const k0 = Math.min(1, u / roll); const wind = Math.max(0, (u - roll) / linger);
+      disp.setAttribute('scale', (2 + 3 * k0).toFixed(1));
+      turb.setAttribute('baseFrequency', `${(0.07 + 0.015 * Math.sin(u / 260)).toFixed(4)} ${(0.11 + 0.02 * Math.cos(u / 310)).toFixed(4)}`);
+      let edge = 0;
+      for (const q of puffs) {
+        const t = Math.max(0, Math.min(1, (k0 - q.born) / (1 - q.born))); const k = 1 - Math.pow(1 - t, 3);
+        const x = c[0] + Math.cos(q.ang) * q.reach * k + wind * q.drift, y = c[1] + Math.sin(q.ang) * q.reach * k * 0.72 - wind * 1.5;
+        const r = 0.5 + (q.r1 - 0.5) * k + wind * 2;
+        q.el.setAttribute('cx', x.toFixed(1)); q.el.setAttribute('cy', y.toFixed(1)); q.el.setAttribute('r', r.toFixed(1));
+        q.el.style.opacity = (q.peak * Math.min(1, t * 2.5) * (1 - wind)).toFixed(3);
+        edge = Math.max(edge, q.reach * k + r * 0.6);
+      }
+      for (const [tid, p] of pts) if (!reached.has(tid) && (Math.hypot(p[0] - c[0], (p[1] - c[1]) / 0.72) <= edge || k0 >= 1)) { reached.add(tid); addStatus(tid, 'chilled'); gone(node('circle', { class: 'fs-frost__ring', cx: p[0], cy: p[1], r: 13 }), 500); }
+      if (k0 >= 1 && can.parentNode) can.remove();
+      if (wind < 1) requestAnimationFrame(step); else { cloud.remove(); defs.remove(); can.remove(); frostAll(); }
+    };
+    requestAnimationFrame(step);
+  }
+
   // Ice shards off a point (2026-12-11, chill.js's shatter): small pale triangles thrown out and falling; with `toward`, four fly on to that point.
   function iceShards(at, n, toward) {
     for (let k = 0; k < n; k++) {
@@ -1416,12 +1484,15 @@ export function createStage(svg, deps) {
         setTimeout(land, dur * 0.7);
         break;
       }
+      case 'frostCloud': frostCloud(s); break;
       case 'cryo': {
         // Ice Rounds (2026-12-11; chill.js, the owner's pick). See the step's note in the builder.
         const b = pos(s.to);
         if (!b) break;
         const quiet = deps.reduced() || s.dur <= 0;
-        if (s.key === 'chill') {
+        if (s.key === 'chillCloud') {
+          addStatus(s.to, 'chilled'); // drawn by the cloud already; this only makes sure
+        } else if (s.key === 'chill') {
           addStatus(s.to, 'chilled');
           if (!quiet) { gone(node('circle', { class: 'fs-frost__ring', cx: b[0], cy: b[1], r: 16 }), 500); for (let k = 0; k < 6; k++) { const a = (Math.PI * 2 * k) / 6; gone(node('line', { class: 'fs-frost__burst', x1: b[0] + Math.cos(a) * 6, y1: b[1] + Math.sin(a) * 6, x2: b[0] + Math.cos(a) * 13, y2: b[1] + Math.sin(a) * 13 }), 360); } }
           float(b, word('stage.chilled'), 'is-cold');

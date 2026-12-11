@@ -2645,6 +2645,11 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-ice-shard.is-aimed { animation-duration: 0.52s; animation-timing-function: ease-in; }
 @keyframes fs-ice-shard { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(320deg); opacity: 0; } }
 .fs-float.is-cold { fill: #c4ecff; }
+/* The Frost Grenade (2026-12-11): the canister, then the cloud's puffs (blurred and churned by the step's own filter). */
+.fs-canister { fill: #e4f7ff; stroke: #8fdcff; stroke-width: 0.4; pointer-events: none; }
+.fs-cloud { pointer-events: none; }
+.fs-cloud__core { fill: #f4fbff; }
+.fs-cloud__rim { fill: #cdeeff; }
 .sp-flash--ice { fill: #e6f8ff; }
 @media (prefers-reduced-motion: reduce) { .fs-frost__ring, .fs-frost__burst, .fs-ice-shard, .fs-aimsnap--ice { animation: none; display: none; } .sp-token > .fs-st--frozen.is-closing, .sp-token > .fs-st--frozen.is-closing .fs-ice__crack { animation: none; } }
 .sp-token > .fs-st--pinned { stroke: #6ec8ff; fill: none; filter: drop-shadow(0 0 1.6px #6ec8ff); }

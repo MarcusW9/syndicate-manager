@@ -56,7 +56,7 @@ function whyOf(b, a, o) {
 function intentOf(b, r, a, o) {
   const slots = { who: r.handle, why: whyOf(b, a, o), ...(b.ride ? { ride: b.ride } : {}) };
   if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge') slots.enemy = nameOfEnemy(b, a.target);
-  if (a.kind === 'burst' || a.kind === 'suppress') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
+  if (a.kind === 'burst' || a.kind === 'suppress' || a.kind === 'throw') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
   if (a.kind === 'suppress') { const left = F.suppressLeft(r) - 1; slots.left = left === Infinity ? '' : lineText(left === 0 ? 'view.magazineLast' : left === 1 ? 'view.magazine' : 'view.magazines', { n: left }); }
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
   const key = `intent.${a.kind}`;
@@ -110,6 +110,13 @@ function threatOf(b, t, exp) {
   }
   const slots = { enemy, who: t.target ? handleOf(b, t.target) : '' };
   return { id: t.id, kind: t.kind, enemy: t.enemy, target: t.target, ...(t.late ? { late: true } : {}), text: lineText(`threat.${t.kind}`, slots) + late, e };
+}
+
+/** A shot a Frost Grenade thrown this round will hold (2026-12-11): the line says so; it comes next round instead. */
+function heldOf(b, exp, th) {
+  const x = exp.find((y) => y.id === th.id);
+  if (!x?.heldBy) return th;
+  return { ...th, heldBy: x.heldBy, text: `${th.text} ${lineText('threat.held', { who: handleOf(b, x.heldBy) })}` };
 }
 
 /** A shot a runner will try to suppress this round (2026-12-10): the line says what it is at if the suppression lands (half, FIGHT.suppress). */
@@ -169,7 +176,7 @@ export function roundView(b) {
   const exp = pv?.exposure ?? [];
   const enemies = b.enemies.map((e) => ({
     n: e.n, kind: e.kind, name: enemyName(e.kind, e.n), infected: !!e.infected && !e.out && !e.fled, pips: F.hpUnits(e.hp), max: F.hpUnits(e.max), hp: Math.max(0, e.hp), maxHp: e.max, out: !!(e.out || e.fled), fled: !!e.fled, cover: e.cover, approaching: !!e.approaching,
-    threats: (pv?.threats ?? []).filter((t) => t.enemy === e.n && !t.cancelled).map((t) => suppressedOf(b, pv, threatOf(b, t, exp))),
+    threats: (pv?.threats ?? []).filter((t) => t.enemy === e.n && !t.cancelled).map((t) => heldOf(b, exp, suppressedOf(b, pv, threatOf(b, t, exp)))),
     statuses: statusesView(e),
   }));
   const runners = b.runners.map((r) => {

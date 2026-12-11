@@ -33,7 +33,7 @@ const rounds = Number(flag('rounds', '3'));
 const wide = bool('wide');
 const reduced = bool('reduced');
 const special = flag('special');
-const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|beam|cryo|breach|patch|van|overwatch|perch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
+const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|beam|cryo|grenade|breach|patch|van|overwatch|perch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
 const aura = bool('aura'); // --aura: poll while a round plays and keep a frame for each stage of the medic's aura (glow, orb, landing)
 const knots = flag('knots');
 const foes = Number(flag('foes', '0'));
@@ -117,9 +117,9 @@ try {
       await next.click();
     }
     if (effect) {
-      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-scope, .fs-glint, .fs-laser, .fs-crack, .fs-perch', perch: '.fs-perch, .fs-tracer--perch, .fs-float.is-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', beam: '.fs-beam, .fs-scorch, .fs-float.is-vent', cryo: '.fs-frost__ring, .fs-st--frozen, .fs-ice-shard', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
+      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-scope, .fs-glint, .fs-laser, .fs-crack, .fs-perch', perch: '.fs-perch, .fs-tracer--perch, .fs-float.is-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', beam: '.fs-beam, .fs-scorch, .fs-float.is-vent', grenade: '.fs-cloud, .fs-canister', cryo: '.fs-frost__ring, .fs-st--frozen, .fs-ice-shard', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
       let k = 0;
-      for (let t = 0; t < 6000 && k < (effect === 'cryo' ? 16 : 8); t += 130) {
+      for (let t = 0; t < 6000 && k < (effect === 'cryo' || effect === 'grenade' ? 16 : 8); t += 130) {
         await page.waitForTimeout(130);
         if (await page.evaluate((q) => !!document.querySelector(q), sel)) { await shot(`round-${r}-${effect}-${++k}`); if (effect === 'perch') console.log('perch:', await page.evaluate(() => [...document.querySelectorAll('.fs-perch, .fs-float.is-perch, .fs-tracer--perch')].map((e) => { const r = e.getBoundingClientRect(); return `${e.getAttribute('class')} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)} ${e.getAttribute('transform') ?? ''}`; }).join(' | '))); if (effect === 'wayout' && k === 1) console.log('door:', await page.evaluate(() => [...document.querySelectorAll('.fs-alarm-ring')].map((e) => [e.getAttribute('cx'), e.getAttribute('cy')]))); }
       }

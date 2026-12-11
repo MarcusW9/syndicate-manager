@@ -260,6 +260,9 @@ export const FIGHT_TEXT = {
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
   'intent.attack': '{who} attacks {enemy} ({why}).',
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
+  'intent.throw': '{who} throws the Frost Grenade at {enemies}: their shots this round come next round instead ({why}).', // draft, 2026-12-11
+  'threat.held': '{who}\'s Frost Grenade holds this shot: it comes next round instead.', // draft, 2026-12-11
+  'stage.frostGrenade': 'Frost Grenade', // over the thrower as the canister flies (2026-12-11)
   'intent.overcharge': '{who} overcharges the Liner at {enemy} ({why}).', // draft, 2026-12-10
   'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
   'view.bareHands': 'bare hands', // ... and before (draft)
@@ -499,6 +502,17 @@ export const FIGHT_TEXT_VARIANTS = {
     '{who} nails {enemy} in place.',
   ],
   // Ice Rounds (2026-12-11, Claude's drafts).
+  // The Frost Grenade (2026-12-11, Claude's drafts): the throw, then each enemy the cloud chills ({word} is the move's word, Frost).
+  'frostGrenade': [
+    '{who} lobs a frost canister among {enemies}, and it bursts into a freezing cloud.',
+    '{who} rolls a frost canister in under {enemies}. White vapour pours out over them.',
+    'A frost canister from {who} lands among {enemies} and hisses open.',
+  ],
+  'chillCloud': [
+    'The cloud frosts {enemy} over. Their shot will come late.',
+    '{enemy} stiffens in the freezing cloud, their aim slowed.',
+    'Frost creeps over {enemy} in the cloud, and their shot is held.',
+  ],
   'chill': [
     '{who}\'s ice round frosts {enemy} over. Their next shot will come late.',
     'Frost spreads across {enemy} where {who}\'s round hit. They\'re slowed.',

@@ -1,4 +1,4 @@
-// Frost Grenade (2026-12-11; drafts/PROPOSAL-elements.md 4.4, the cryo grenade). Picture only: nothing is built.
+// Frost Grenade (2026-12-11; drafts/PROPOSAL-elements.md 4.4, the cryo grenade). Picture only; the picked look (Canister and cloud) is built.
 // The scene on every card: Guards A, B and C stand together (one group, a dashed ring round them); Guard D is another group.
 // Each guard aims at a runner with its chance shown. Mara throws the grenade at A, B and C instead of shooting: all three are
 // chilled, so their shots this round are held (SHOT HELD) and come a round late. D is not in the group and shoots as usual.
@@ -48,6 +48,7 @@
 
   Kit.ability({
     id: 'frostgrenade', name: 'Frost Grenade',
+    decided: 'Canister and cloud, billowing (owner, 2026-12-11: "more cloud like", then "yes build it"). Built the same day: ui/fightstage.js frostCloud (step frostCloud), the move in data/builds.js MOVES.frostGrenade.',
     rules: 'Proposal (drafts/PROPOSAL-elements.md 4.4, the cryo grenade): a move, once a fight, used instead of an attack. It chills every enemy in one group and does no damage: each one\'s shot this round is held and comes a round late (as Ice Rounds\' chill). Carried with Ice Rounds, the next Ice Rounds hit on any of them freezes it (a second chill), which today\'s fights almost never give.',
     variants: [
       { id: 'now', tag: 'Now', name: 'Not drawn yet (Ice Rounds\' frost on each)', note: 'Nothing like it is built. The least the stage could do with what exists: a plain throw line to the group, then Ice Rounds\' frost on A, B and C at once and SHOT HELD under each, D shooting as usual. Cheap (no new drawing), but nothing shows it was one throw that reached three bodies: it reads as three chills from nowhere.',

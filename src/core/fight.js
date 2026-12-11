@@ -580,8 +580,8 @@ function enemyOrder(b, list, priority) {
 export const VOCAB = {
   when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
   if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
-  who: ['target', 'nextInGroup', 'nearest', 'shooter'], // shooter: the enemy whose shot missed
-  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge'], // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group'], // shooter: the enemy whose shot missed; group: every enemy up in the target's group without the status (the Frost Grenade, 2026-12-11)
+  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw'], // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned', 'chilled', 'frozen'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -659,6 +659,22 @@ export function moveReady(b, r) {
 }
 
 /** Will the runner's Overcharge fire on this attack: they carry it, unspent, with a Liner, and a plain hit would not drop the target. */
+/**
+ * The enemies a thrown status would land on (the who word 'group', the Frost Grenade, 2026-12-11): every enemy up in e's group that has
+ * neither the status nor a stronger one (a frozen body for a chill) and is not out of the piece's reach.
+ */
+export const groupFor = (b, e, st, from) => enemiesUp(b).filter((x) => (x.group ?? 0) === (e.group ?? 0) && !x[st] && !(st === 'chilled' && x.frozen) && !untouched(x.kind, from.id) && canAct(x, st));
+/** The runner's throw if it is ready on this attack's target (a move whose onAttack piece throws; a use left; its `if` holds; at least
+ * CRYO.grenadeMin of the group to land on), as { mv, st, at }; else null. */
+export function throwReady(b, r, e) {
+  const mv = moveOf(r);
+  if (!mv || !e || (r.moved ? 1 : 0) >= (mv.uses ?? 1)) return null;
+  const on = piecesOn(r, 'onAttack').find((x) => x.from === mv && x.piece.what?.throw);
+  if (!on || !pieceHolds(b, on.piece.if, e)) return null;
+  const st = on.piece.what.throw; const at = groupFor(b, e, st, mv);
+  return at.length >= CRYO.grenadeMin ? { mv, st, at } : null;
+}
+
 const overchargeReady = (r, e) => !r.moved && !!r.overHit && !!moveOf(r)?.pieces?.some((p) => p.when === 'onAttack' && p.what === 'charge') && e.hp > (r.hit ?? FIGHT.hit);
 
 function tryDuty(b, r, duty, target, priority, res) {
@@ -690,6 +706,9 @@ function tryDuty(b, r, duty, target, priority, res) {
         (res.damage[e.n] ??= []).push({ ap: r.ap, hit: r.overHit });
         return { kind: 'overcharge', enemy: e.n };
       }
+      // A thrown move (the Frost Grenade, 2026-12-11) goes in place of the shot, at the chosen target's group: no roll, no damage planned.
+      const th = throwReady(b, r, e);
+      if (th) return { kind: 'throw', move: th.mv.id, enemy: e.n, enemies: th.at.map((x) => x.n) };
       const mv = moveReady(b, r);
       if (mv) {
         const up = enemyOrder(b, enemiesUp(b), priority);
@@ -812,7 +831,9 @@ export function exposures(b, actions) {
     const v = shield ? shield.r : runner(b, t.target);
     const k = kindOf.get(v?.id);
     const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && (k === 'board' || k === 'carry' || (k === 'suppress' && FIGHT.suppress.open)) }) : 0;
-    return { id: t.id, enemy: t.enemy, target: v?.id ?? null, shieldedBy: shield?.r.id ?? null, chance, hit: t.hit, lands: landsOn(v, t.hit) };
+    // A Frost Grenade thrown this round holds this shot (the crew acts first): it still shows, said held, and comes next round (2026-12-11).
+    const held = !t.late ? actions.find((a) => a.kind === 'throw' && (a.enemies ?? []).includes(t.enemy)) : null;
+    return { id: t.id, enemy: t.enemy, target: v?.id ?? null, shieldedBy: shield?.r.id ?? null, chance, hit: t.hit, lands: landsOn(v, t.hit), ...(held ? { heldBy: held.r.id } : {}) };
   });
 }
 
@@ -1129,7 +1150,7 @@ export function chairDirects(b, say = () => {}) {
   const { actions } = resolveOrders(b);
   const open = exposures(b, actions).filter((x) => !x.shieldedBy && x.target).sort((x, y) => y.chance * y.lands - x.chance * x.lands || x.enemy - y.enemy)[0];
   if (!open) return;
-  const free = actions.filter((a) => ['attack', 'burst', 'overcharge', 'closeIn', 'hunker', 'move'].includes(a.kind) && a.from !== 'safety' && a.r.id !== open.target && a.r.id !== b.goal.protect);
+  const free = actions.filter((a) => ['attack', 'burst', 'overcharge', 'throw', 'closeIn', 'hunker', 'move'].includes(a.kind) && a.from !== 'safety' && a.r.id !== open.target && a.r.id !== b.goal.protect);
   const mover = toughest(b, free.map((a) => a.r))[0];
   if (!mover) return;
   b.override ??= { prev: {} };
@@ -1482,6 +1503,16 @@ export function playRound(b, rng) {
     switch (a.kind) {
       case 'attack': strike(r, a.enemy, named); break;
       case 'overcharge': r.moved = true; r.vent = b.round + 1; strike(r, a.enemy, named, 'overcharge'); break; // the Liner's Overcharge: then it vents a round
+      case 'throw': {
+        // The Frost Grenade (2026-12-11; docs/BATTLES.md "The Frost Grenade"): spent for the fight; the status goes on each of the group
+        // still up and without it, each said with the move's own line (its `lines`). No roll, no damage: a plate does not stop it.
+        r.moved = true;
+        const mv = MOVES[a.move]; const st = mv.pieces.find((p) => p.what?.throw).what.throw;
+        const at = a.enemies.map((n) => b.enemies.find((x) => x.n === n)).filter((x) => x && !x.out && !x.fled && !x[st] && !(st === 'chilled' && x.frozen));
+        say('throw', 'frostGrenade', { who: r.handle, enemies: nameList(at.map((x) => E(x.n))) }, { ...named, enemy: a.enemy, targets: at.map((x) => x.n), move: mv.id });
+        for (const t of at) put(t, st, mv, r.id, r.handle, { ...named, thrown: true });
+        break;
+      }
       case 'closeIn': {
         // Closing in (2026-12-01): the round is spent getting in among the enemy's group; from next round they can strike it.
         const e = b.enemies.find((x) => x.n === a.enemy);

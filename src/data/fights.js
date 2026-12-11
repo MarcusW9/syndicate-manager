@@ -13,7 +13,8 @@
 export const LINER = { bankLess: 1, overMore: 2 };
 // Cryo (2026-12-11; drafts/PROPOSAL-elements.md 4.4, docs/BATTLES.md "Cryo: chilled and frozen"). shard: the HP a shatter kill throws into the next
 // enemy of its group, straight off the body (past any plate). noFreeze: enemy tags that chill but never freeze (no kind carries one yet).
-export const CRYO = { shard: 10, noFreeze: ['boss'] };
+// grenadeMin (2026-12-11): the Frost Grenade is thrown only at a group with at least this many enemies it would chill; else the runner shoots.
+export const CRYO = { shard: 10, noFreeze: ['boss'], grenadeMin: 2 };
 
 export const FIGHT = {
   // The sniper's perch (2026-12-09, drafts/PROPOSAL-weapon-types.md 3; owner: "the perch getting shot and relocate"). After spotAfter shots in a

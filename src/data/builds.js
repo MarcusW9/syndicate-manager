@@ -87,6 +87,18 @@ export const MOVES = {
     desc: 'Once per fight, with a Liner: one beam at +2 damage on a target a plain shot would not drop. Then the Liner vents and they sit out the next round.',
     offer: '{op} has worked out how to dump the whole cell into one beam. The Liner hates it.',
   },
+  // The Frost Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frostgrenade.js, "Canister and cloud",
+  // billowing). Once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it to chill): no roll,
+  // no damage, every enemy of the group up and not already chilled or frozen is chilled (its shot this round comes next round). Any weapon:
+  // it is thrown. With Ice Rounds the next hit on any of them freezes it. Draft name and wording (drafts/writing-tasks.md).
+  frostGrenade: {
+    id: 'frostGrenade', name: 'Frost Grenade', uses: 1, look: 'frostCloud', word: 'Frost',
+    pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }],
+    lines: { chilled: 'chillCloud' },
+    slot: 'move', needs: { combat: 8, tech: 8 },
+    desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more: every enemy in it is chilled, so their shots this round come a round late. With Ice Rounds, the next hit on any of them freezes it.',
+    offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',
+  },
   pinningShot: {
     id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],

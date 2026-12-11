@@ -18,7 +18,7 @@ export const SKILL_COLOURS = {
 
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
-  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled',
+  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled', frostGrenade: 'chilled',
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
 };
 
@@ -75,6 +75,10 @@ function artD(id) {
       <g stroke="${rim}" stroke-width="1.800" stroke-linecap="round" fill="none"><path d="M20 8l4 4 4-4M20 32l4-4 4 4M12 18l5.500-.500-1.500-5.300M36 22l-5.500.500 1.500 5.300M36 18l-5.500-.500 1.500-5.300M12 22l5.500.500-1.500 5.300"/></g>
       <circle cx="24" cy="20" r="3" fill="${rim}"/>
       <rect x="18" y="39" width="12" height="5" rx="1.200" fill="${M}"/><path d="M20 39v-2.500h8V39z" fill="#9fc9df"/>`,
+    // The Frost Grenade (2026-12-11): a canister with its pin, a cloud billowing off it.
+    frostGrenade: `<circle cx="29" cy="15" r="8" fill="${rim}" opacity=".45"/><circle cx="37" cy="21" r="6" fill="${rim}" opacity=".35"/><circle cx="21" cy="11" r="5.500" fill="${C}" opacity=".5"/>
+      <rect x="10" y="20" width="15" height="22" rx="3" fill="${M}"/><path d="M10 26h15M10 36h15" stroke="${C}" stroke-width="2"/>
+      <rect x="13" y="15.500" width="9" height="5" rx="1" fill="${C}"/><circle cx="27" cy="17" r="2.600" fill="none" stroke="${rim}" stroke-width="1.600"/>`,
     shortcircuit: `<path d="M27 4 12 27h10l-4 17 18-25H26z" fill="${C}"/><path d="M27 4 22 21h-4z" fill="${rim}" opacity=".6"/>
       <path d="M8 14l5 3M40 30l-5-2M38 12l-4 4" stroke="${rim}" stroke-width="2.200" stroke-linecap="round"/>`,
     spotter: `<path d="M5 24c4.500-8 11-12 19-12s14.500 4 19 12c-4.500 8-11 12-19 12S9.500 32 5 24z" fill="${M}"/>
