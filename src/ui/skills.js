@@ -15,7 +15,9 @@ const SLOT_LABEL = { move: 'Move', payload: 'Payload', spec: 'Spec' };
 const PILL = { held: ['held', 'Held'], ready: ['ready', 'Ready'], locked: ['locked', 'Locked'] };
 const FILTERS = [['all', 'All'], ['held', 'Held'], ['ready', 'Ready'], ['locked', 'Locked']];
 
-const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs', close: 'Close-fighting jobs', any: 'Overwatch jobs' };
+const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs', close: 'Close-fighting jobs', any: 'Overwatch jobs', charges: 'Loud jobs with charges', incendiary: 'Jobs fought with Incendiary' };
+// A locked specialisation's jobs gate in its own words, where "<kit jobs> inside" or "on overwatch" reads wrong (2026-12-10, 2026-12-11).
+const KIT_GAP = { any: 'jobs on overwatch', charges: 'loud jobs carrying charges', incendiary: 'jobs fought with Incendiary Rounds' };
 const SOURCES = { move: MOVES, payload: PAYLOADS, spec: SPECIALISATIONS };
 
 /** Each gate as a chip: green when met, red when short, with what they have beside what it takes. A specialisation's jobs on overwatch too. */
@@ -41,7 +43,7 @@ function readyMore(op, item) {
 /** Why a locked skill is locked, in one line: a place that is taken, or the stats (or overwatch jobs) still short. */
 function lockedWhy(item) {
   const gaps = item.missing.map((m) => `${statName(m.stat)} ${m.have} of ${m.need}`);
-  if (item.kit && item.kit.have < item.kit.need) gaps.push(item.kit.kit === 'any' ? `jobs on overwatch ${item.kit.have} of ${item.kit.need}` : `${(KIT_WORD[item.kit.kit] ?? 'overwatch jobs').toLowerCase()} ${item.kit.inside ? 'inside' : 'on overwatch'} ${item.kit.have} of ${item.kit.need}`);
+  if (item.kit && item.kit.have < item.kit.need) gaps.push(KIT_GAP[item.kit.kit] ? `${KIT_GAP[item.kit.kit]} ${item.kit.have} of ${item.kit.need}` : `${(KIT_WORD[item.kit.kit] ?? 'overwatch jobs').toLowerCase()} ${item.kit.inside ? 'inside' : 'on overwatch'} ${item.kit.have} of ${item.kit.need}`);
   const short = gaps.length ? `Still short: ${gaps.join(', ')}.` : '';
   const taken = item.full ? (item.slot === 'spec' ? 'They already have a specialisation, and it is for good.' : `Their ${item.slot} place is taken. Once learned, it is not replaced.`) : '';
   return [short, taken].filter(Boolean).join(' ');
