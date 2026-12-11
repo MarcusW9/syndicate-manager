@@ -34,8 +34,8 @@ try {
       await p.locator('[data-action="open-op"]').filter({ visible: true }).first().click(); await p.waitForTimeout(400);
       // The section alone (heading to the end of the list), on a tall viewport so the fixed bars sit below it.
       const sec = async (name) => {
-        const h = await p.locator('h2', { hasText: /^Skills$/ }).boundingBox();
-        const l = await p.locator('.skilllist').boundingBox();
+        const h = await p.locator('.skillcols').boundingBox();
+        const l = await p.locator('.skillcols').boundingBox();
         await p.screenshot({ path: `${out}/${name}-${w}.png`, clip: { x: 0, y: Math.max(0, h.y - 12), width: w, height: l.y + l.height - h.y + 24 } });
       };
       const tag = learned ? 'skills' : 'skills-none';
@@ -43,8 +43,6 @@ try {
       if (learned) {
         await p.locator('[data-action="skill-open"]').filter({ hasText: 'Breacher' }).click(); await p.waitForTimeout(200);
         await sec('skills-locked-open');
-        await p.locator('[data-action="skill-tab"][data-id="ready"]').click(); await p.waitForTimeout(200);
-        await sec('skills-ready-filter');
       }
       const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       if (overflow) console.error(`horizontal overflow at ${w}`);

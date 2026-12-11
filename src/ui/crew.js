@@ -464,26 +464,47 @@ function growthNote(age) {
   return rate > 1 ? 'Young: learns fast.' : rate < 1 ? 'Experienced: learns slowly now.' : 'Still learning at a steady pace.';
 }
 
-/** A runner's record (core/record.js): what they've done on the job, behind a tap. */
-function renderRecord(op, { open = false } = {}) {
+/**
+ * A runner's record (core/record.js) for the Career tab's columns: the numbers as readouts (with what they count behind an (i)),
+ * the highlights, and who they have worked with most. `grid` is '' before the first job or fight.
+ */
+function recordParts(op, nameOf, label = 'Record') {
   const r = recordOf(op);
-  if (!r.jobs && !r.fights) return '';
-  const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? state.memorial.find((x) => x.id === id)?.handle ?? null;
+  if (!r.jobs && !r.fights) return { grid: '', highs: '' };
   const top = Object.entries(r.with).filter(([id]) => nameOf(id)).sort((a, b) => b[1] - a[1])[0];
-  const stat = (label, n) => `<div class="recstat"><span class="recstat__n">${n}</span><span class="muted small">${esc(label)}</span></div>`;
-  return `<details class="flog record" ${open ? 'open' : ''}>
-    <summary><h2 class="record__title">Record</h2></summary>
+  const stat = (label, n) => `<div class="recstat"><span class="recstat__l">${esc(label)}</span><span class="recstat__n">${n}</span></div>`;
+  const info = `rec-${op.id}`;
+  return {
+    grid: `${opSub(label, infoButton(info, 'What the record counts'))}
+    ${infoText(info, 'Clean: no heat and nobody went loud. Flawless: nobody went critical. Carries: a hard crisis roll they made.')}
     <div class="recgrid">
       ${stat('jobs', r.jobs)}${stat('at their level', r.atLevel)}${stat('completed', r.wins)}
       ${stat('clean', r.clean)}${stat('flawless', r.flawless)}${stat('best clean streak', r.bestCleanStreak)}
       ${stat('carries', r.carries)}${stat('fights', r.fights)}${stat('fights won', r.fightsWon)}${stat('brought home', r.broughtHome)}
       ${stat('unscathed', r.unscathed)}${stat('big scores', r.bigScores)}${stat('active weeks', r.activeWeeks)}
     </div>
-    ${r.highlights?.length ? `<ul class="list list--plain highlights">${r.highlights.map((h) => `<li>${esc(h.text)}</li>`).join('')}</ul>` : ''}
-    ${top ? `<p class="muted small">Most jobs with ${esc(nameOf(top[0]))}: ${top[1]}.</p>` : ''}
-    ${r.estimated ? '<p class="muted small">Counts from before records began are estimates.</p>' : ''}
-    <p class="muted small">Clean: no heat and nobody went loud. Flawless: nobody went critical. Carries: a hard crisis roll they made.</p>
-  </details>`;
+    ${r.estimated ? '<p class="opnote">Counts from before records began are estimates.</p>' : ''}`,
+    highs: `${r.highlights?.length ? `<ul class="list list--plain highlights">${r.highlights.map((h) => `<li>${esc(h.text)}</li>`).join('')}</ul>` : ''}
+    ${top ? `<p class="opnote">Most jobs with ${esc(nameOf(top[0]))}: ${top[1]}.</p>` : ''}`,
+  };
+}
+
+// The Career tab in three columns (2026-12-11, the owner's pick C-A of docs/mockups/2026-12-11-person-tabs/): their path and the
+// record's numbers; highlights and trust; then history, the newest ten with All behind a tap. A fallen runner's page shares it.
+const HISTORY_SHOWN = 10;
+function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '' }) {
+  const rec = recordParts(op, nameOf, path ? 'Record' : 'Numbers');
+  const trust = Object.entries(op.trust ?? {}).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('');
+  const hist = [...(op.history ?? [])].reverse();
+  const all = V.historyAll === op.id;
+  const line = (h) => { const m = /^Day (\d+): (.*)$/s.exec(h); return m ? `<li><span class="ophistory__day">Day ${m[1]}</span><span>${esc(m[2])}</span></li>` : `<li><span></span><span>${esc(h)}</span></li>`; };
+  const more = hist.length > HISTORY_SHOWN ? `<button class="h2link ophistory__all" data-action="op-history" data-id="${esc(op.id)}" aria-expanded="${all}">${all ? `Newest ${HISTORY_SHOWN} ‹` : `All ${hist.length} ›`}</button>` : '';
+  return `<div class="opcols careercols">
+      ${opCol(path ? 'Path' : 'Record', `${path}${rec.grid}${rec.grid ? '' : fallback || `<p class="muted">${esc(none)}</p>`}`)}
+      ${opCol('Highlights', `${rec.highs.trim() || '<p class="muted small">Nothing yet.</p>'}
+      ${opSub('Trust')}<ul class="list list--plain optrust">${trust || `<li class="muted">${esc(noTrust)}</li>`}</ul>`)}
+      ${opCol('History', hist.length ? `<ul class="list list--plain ophistory">${(all ? hist : hist.slice(0, HISTORY_SHOWN)).map(line).join('')}</ul>${more}` : '<p class="muted small">Nothing yet.</p>')}
+    </div>`;
 }
 
 /** Fame on the runner page: "ELITE · pro", with how the street rates them now (Elite only). */
@@ -511,8 +532,7 @@ function renderPath(op) {
     + (elite ? '' : `To be Renowned they also need ${e.activeWeeks} active weeks, ${e.atLevel} jobs at their level and a standing of ${e.standing}. Standing is how the street rates them now: good work at their level raises it, and time on the bench wears it down. `)
     + (legend.ready ? 'They meet every Legend condition.' : `Still to come for Legend: ${todo.join(', ')}.`)
     + ' Fame never changes a roll, pay or heat.';
-  return `<h2>Path</h2>
-    <div class="riskcard pathcard">
+  return `<div class="riskcard pathcard">
       <div class="infoline"><p><strong class="pathcard__name">${esc(p.name)}</strong> <span class="muted small">${esc(p.line)}</span></p>${infoButton(`path-${op.id}`, `About ${op.handle}'s path`)}</div>
       ${infoText(`path-${op.id}`, info)}
       ${elite ? '' : meter('To Renowned', p.toElite)}
@@ -541,19 +561,9 @@ const opTabs = (op) => subTabs(`${op.handle}'s page`, 'op-tab', OP_TABS, opTabOf
 
 function renderOpTab(op, nameOf) {
   const tab = opTabOf();
-  if (tab === 'skills') return `<div class="opbody optab optab--skills">${renderSkills(op)}</div>`;
-  if (tab === 'gear') return `<div class="opbody optab optab--gear">${renderLoadout(gearUi, state, op, { picked: V.bagPick })}</div>`;
-  if (tab === 'career') {
-    return `<div class="opbody optab optab--career">
-      ${renderPath(op)}
-      ${renderRecord(op, { open: true }) || '<p class="muted">No jobs or fights yet: the record starts with the first.</p>'}
-      <h2>Trust</h2>
-      <ul class="list list--plain">
-        ${Object.entries(op.trust).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('') || '<li class="muted">No strong feelings yet.</li>'}
-      </ul>
-      ${op.history.length ? `<h2>History</h2><ul class="list list--plain ophistory">${[...op.history].reverse().map((h) => `<li class="muted">${esc(h)}</li>`).join('')}</ul>` : ''}
-    </div>`;
-  }
+  if (tab === 'skills') return renderSkills(op);
+  if (tab === 'gear') return renderLoadout(gearUi, state, op, { picked: V.bagPick });
+  if (tab === 'career') return careerCols(op, { nameOf, path: renderPath(op), none: 'No jobs or fights yet: the record starts with the first.', noTrust: 'No strong feelings yet.' });
   // The note on the green and red numbers explains the stats, so it sits under them (2026-12-11); condition is in the header.
   return `<div class="opcols">
       ${opCol('About', `<p class="body">${esc(op.bio)}</p>
@@ -588,7 +598,7 @@ export function renderOperative() {
     notes: `${opNote(op.record?.highlights?.[0]?.text)}${marksText(op) ? opNote(`Marked: ${marksText(op)}`) : ''}`,
     side: `<div class="ophd__cond">${rxGauges(op, { nums: true, all: true })}</div>${oathBlock(op)}`,
   });
-  return `${personPage({ light: `<i class="rx-light rx-light--${status[0]}" aria-hidden="true"></i>`, pre: 'Runner', title: op.freelance ? op.role : `${op.role} // ${cityName(home)}`, head, tabs: opTabs(op), body: renderOpTab(op, nameOf) })}
+  return `${personPage({ cls: opTabOf() === 'overview' ? '' : 'oppage--slim', light: `<i class="rx-light rx-light--${status[0]}" aria-hidden="true"></i>`, pre: 'Runner', title: op.freelance ? op.role : `${op.role} // ${cityName(home)}`, head, tabs: opTabs(op), body: renderOpTab(op, nameOf) })}
     ${V.gearSlot ? renderGearSheet(gearUi, state, op, V.gearSlot) : ''}`;
 }
 
@@ -616,15 +626,10 @@ export function renderFallen() {
     tags: `${m.legend ? '<span class="plaque__tag fallenhead__tag">Legend</span>' : ''}<span class="fallenhead__went">${esc(went)}</span>`,
     notes: `${m.epitaph ? `<p class="fallenhead__epitaph">${esc(m.epitaph)}</p>` : ''}${opNote(high)}${marksText(m) ? opNote(`Marked: ${marksText(m)}`) : ''}`,
   });
-  const page = (tabs, body) => personPage({ cls: `oppage--fallen ${dead ? 'is-fallen' : 'is-retired'}`, pre: dead ? 'Fallen' : 'Legend', title: m.role, head, tabs, body });
+  const page = (tabs, body) => personPage({ cls: `oppage--fallen ${dead ? 'is-fallen' : 'is-retired'}${op && tab !== 'overview' ? ' oppage--slim' : ''}`, pre: dead ? 'Fallen' : 'Legend', title: m.role, head, tabs, body });
   if (!op) return page('', `<div class="opbody">${shortRecord(m.record)}<p class="muted small">Only this much was kept.</p></div>`);
   const body = tab === 'gear' ? `<div class="opbody optab optab--gear">${carriedList(op)}</div>`
-    : tab === 'career' ? `<div class="opbody optab optab--career">
-      ${renderRecord(op, { open: true }) || shortRecord(m.record) || '<p class="muted">No jobs or fights on their record.</p>'}
-      <h2>Trust</h2>
-      <ul class="list list--plain">${Object.entries(op.trust ?? {}).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('') || '<li class="muted">No strong feelings.</li>'}</ul>
-      ${(op.history ?? []).length ? `<h2>History</h2><ul class="list list--plain ophistory">${[...op.history].reverse().map((h) => `<li class="muted">${esc(h)}</li>`).join('')}</ul>` : ''}
-    </div>`
+    : tab === 'career' ? careerCols(op, { nameOf, none: 'No jobs or fights on their record.', noTrust: 'No strong feelings.', fallback: shortRecord(m.record, { bare: true }) })
     : `<div class="opcols opcols--two">
       ${opCol('About', `<p class="body">${esc(op.bio ?? '')}</p>
       <p class="body muted">${esc(op.origin ?? '')}</p>
@@ -636,10 +641,10 @@ export function renderFallen() {
 }
 
 /** The short record a Wall entry always keeps (core/record.js recordSummary). */
-function shortRecord(r) {
+function shortRecord(r, { bare = false } = {}) {
   if (!r || (!r.jobs && !r.fightsWon)) return '';
-  const stat = (label, n) => `<div class="recstat"><span class="recstat__n">${n ?? 0}</span><span class="muted small">${esc(label)}</span></div>`;
-  return `<h2>Record</h2><div class="recgrid">${stat('jobs', r.jobs)}${stat('completed', r.wins)}${stat('clean', r.clean)}${stat('best clean streak', r.bestCleanStreak)}${stat('carries', r.carries)}${stat('fights won', r.fightsWon)}${stat('active weeks', r.activeWeeks)}</div>`;
+  const stat = (label, n) => `<div class="recstat"><span class="recstat__l">${esc(label)}</span><span class="recstat__n">${n ?? 0}</span></div>`;
+  return `${bare ? '' : '<h2>Record</h2>'}<div class="recgrid">${stat('jobs', r.jobs)}${stat('completed', r.wins)}${stat('clean', r.clean)}${stat('best clean streak', r.bestCleanStreak)}${stat('carries', r.carries)}${stat('fights won', r.fightsWon)}${stat('active weeks', r.activeWeeks)}</div>`;
 }
 
 /** The skills they held, as a line of icons and names (no buttons: nothing is learned here). */

@@ -1,10 +1,10 @@
-# A runner's Skills, Gear and Career tabs in the instrument look (2026-12-11, mockups, not decided)
+# A runner's Skills, Gear and Career tabs in the instrument look (2026-12-11, mockups; the owner picked S-A, G-A and C-A, built the same day)
 
 Owner: "mockup the skills gear and career tabs in the new look", after the runner page's Overview was built in look D
 (`docs/mockups/2026-12-11-runner-page/`). The real game on the day-41 save (seed 11), Spool's page. `capture.mjs` gives Spool a
 vest, an implant, a custom pistol, a trauma kit, a drone and a payload, so every tab has something on it. For each tab,
 `looks.mjs` moves the game's own pieces (slots, skill rows, the bag, the record, history) into hairline-ruled columns, as on
-Overview, so the words and numbers are the game's. Nothing here is in the game yet. Each shot is at 1440x900 (2x), at 1180x760
+Overview, so the words and numbers are the game's. The mockups themselves are not the game; the picked looks are built in `ui/skills.js`, `ui/gear.js` and `ui/crew.js`. Each shot is at 1440x900 (2x), at 1180x760
 and on a phone (390, full page).
 
 **One change shared by every look: a slim header on these three tabs.** Overview keeps the full header. On Skills, Gear and
