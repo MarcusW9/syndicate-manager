@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fight sound mockup</title>
+<meta name="claude:search" content="A listening lab for a phone crew-management game's fight sounds. Three sound palettes, all made in the browser, can be compared on a sound board or heard over a small fight stage that plays a scripted round, one shot at a time or overlapping. Dark street-terminal look with cyan and red accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own street-terminal skin; a working tool, not a poster.
+   IDEA: the fight's watch screen with a mixing desk under it.
+   PICTURE: the stage, playing a round with sound, at the top.
+   COLOUR and TYPE: --bg #0a0c0f, panels #12151b, cyan structure, signal red actions; Rajdhani caps for structure, system body.
+   LAYOUT: one 430px column on a phone (stage, controls, board, rules), two columns from 900px. */
+:root{color-scheme:dark;--bg:#0a0c0f;--panel:#12151b;--panel2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--red:#ff3d5f;--cyan:#3de8d8;--warn:#f2d541;--good:#5fe0a5;--d:'Rajdhani','Arial Narrow',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px) 0 0/32px 32px;color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+h1,h2,h3,.cap,button,.chip{font-family:var(--d);text-transform:uppercase;letter-spacing:.08em}
+h1{font-size:30px;line-height:1.05;margin:4px 0 6px;font-weight:700}
+h2{font-size:18px;margin:0 0 10px;color:var(--cyan);font-weight:700}
+h3{font-size:15px;margin:14px 0 6px;color:var(--muted);font-weight:600}
+p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:16px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.full{grid-column:1/-1}}
+.panel{background:linear-gradient(var(--panel2),var(--panel));border:1px solid var(--line);padding:14px;position:relative;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.panel::before{content:"";position:absolute;top:0;left:14px;width:36px;height:2px;background:var(--cyan)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line)}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg button{min-height:46px;background:transparent;border:0;border-right:1px solid var(--line);color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;padding:4px 6px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:rgba(61,232,216,.1);color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.btn{min-height:46px;padding:0 14px;background:transparent;border:1px solid var(--red);color:var(--red);font-weight:700;font-size:15px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.btn.solid{background:var(--red);color:#0a0c0f}
+.btn:focus-visible,.seg button:focus-visible,.sb button:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.lbl{font:600 13px var(--d);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stagebox{position:relative;background:#0d1015;border:1px solid var(--line);aspect-ratio:360/230;overflow:hidden}
+.stagebox svg{position:absolute;inset:0;width:100%;height:100%}
+.say{min-height:52px;border-left:3px solid var(--warn);background:#10131a;padding:8px 12px;margin-top:8px;font-size:15px}
+.clock{font:600 14px var(--d);letter-spacing:.08em;color:var(--muted)}
+.clock b{color:var(--text);font-size:17px}
+input[type=range]{width:100%;accent-color:var(--cyan);height:32px}
+.pal{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:8px 0}
+.pal b{font-family:var(--d);letter-spacing:.06em;text-transform:uppercase}
+.sb{display:grid;gap:4px}
+.sb .it{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,46px);gap:4px;align-items:center;border-bottom:1px solid #1c212a;padding:2px 0}
+.sb .nm{font-size:15px;line-height:1.25}.sb .nm small{display:block;color:var(--muted);font-size:13px}
+.sb button{height:44px;background:#10131a;border:1px solid var(--line);color:var(--cyan);font:700 16px var(--d);cursor:pointer}
+.sb button.on{background:var(--cyan);color:#0a0c0f}
+.hint{border:1px dashed var(--line);padding:8px 10px;font-size:14px;color:var(--muted);margin-top:10px}
+ol,ul{margin:4px 0 10px;padding-left:20px}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}th{font:600 13px var(--d);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.u text{font:700 11px var(--d);letter-spacing:.04em;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dmg{font:700 15px var(--d);text-anchor:middle}
+@media(prefers-reduced-motion:reduce){.u{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="full">
+    <div class="cap muted small">Mockup · 2026-12-11 · step 1 of the fight-feel plan</div>
+    <h1>Fight sound: three palettes</h1>
+    <p class="muted">Nothing here is in the game yet. Every sound is made live in the browser, so there are no audio files to license. Tap Play to hear a round. On an iPhone, turn the silent switch off first.</p>
+  </header>
+
+  <section class="panel">
+    <h2>Hear it in a round</h2>
+    <div class="stagebox"><svg id="stage" viewBox="0 0 360 230" aria-label="Fight stage"></svg></div>
+    <div class="say" id="say">Pick a palette and a round, then press Play.</div>
+    <div class="ctl">
+      <div><div class="lbl">Palette</div><div class="seg" id="palSeg"></div></div>
+      <div><div class="lbl">Round</div><div class="seg" id="roundSeg"></div></div>
+      <div><div class="lbl">Playback (step 2)</div><div class="seg two" id="modeSeg"></div></div>
+      <div class="row"><button class="btn solid" id="play">▶ Play</button><span class="clock" id="clock"></span></div>
+      <div><div class="lbl">Volume</div><input type="range" id="vol" min="0" max="1" step="0.05" value="0.7" aria-label="Volume"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>The three palettes</h2>
+    <div class="pal" style="border-color:var(--red)"><b>A · Street.</b> Grounded and physical: a crack and thump for every gun, a real twang for the bow, a thud when someone drops, the city's walls throwing back a bit of echo. The closest to Eslabong's "you feel the hit".</div>
+    <div class="pal" style="border-color:var(--cyan)"><b>B · Terminal.</b> The interface's own voice: clean synth zaps, digital ticks, a falling three-note figure for a kill. Reads clearly at low volume and matches the neon screens, but it sounds more like a game than a street.</div>
+    <div class="pal" style="border-color:var(--warn)"><b>C · On the radio.</b> A's sounds as the boss hears them over the crew's radio: thin, crackly, a little distant. Fits the fiction (you're not there, you're listening in) and stays easy on the ears in a long session. It loses some punch.</div>
+    <div class="hint">You could also mix them: A for the stage and B for the screens' taps and the round tick. That's question 2 below.</div>
+    <h3>Every sound, side by side</h3>
+    <p class="small muted">Tap A, B or C on a row. The stage plays the same sounds.</p>
+    <div class="sb" id="board"></div>
+  </section>
+
+  <section class="panel full">
+    <h2>How it would behave in the game</h2>
+    <table>
+      <tr><th>What</th><th>Proposal</th></tr>
+      <tr><td>Paces</td><td><b>Watch</b> plays everything. <b>Fast</b> plays only kills, critical hits, a runner going down and the end. <b>Resolve</b> plays only the end sting.</td></tr>
+      <tr><td>Busy rounds</td><td>No more than six sounds at once. A kill, a critical hit or a runner going down turns everything else down for half a second, so the big moments always cut through.</td></tr>
+      <tr><td>Where it comes from</td><td>Panned left or right by where the shooter stands on the map, as the stage here does. A sniper's shot comes from the perch's side.</td></tr>
+      <tr><td>Ours and theirs</td><td>A hit on one of ours is heavier and lower than a hit on an enemy, so you can tell a bad round with your eyes shut.</td></tr>
+      <tr><td>Settings</td><td>A new Sound row in Settings: On / Big moments only / Off, and a volume slider. On by default at 70%.</td></tr>
+      <tr><td>Phone</td><td>Follows the silent switch (nothing plays on silent) and never stops the player's own music. Haptics come with the iOS wrap: a tap on a critical hit, a double tap on a kill, a long buzz when one of ours goes down.</td></tr>
+      <tr><td>Rules</td><td>None change. Sound is the picture's partner: it plays the same cues as the stage (<code>ui/fightstage.js</code>), from a new <code>ui/sound.js</code>.</td></tr>
+    </table>
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Which palette, A, B or C?</li>
+      <li>One palette for everything, or the fight in one and the screens' taps in another (for example A on the stage, B for buttons)?</li>
+      <li>On by default, or off until the player turns it on?</li>
+      <li>Should Fast play the big moments, or be silent?</li>
+    </ol>
+    <p class="small muted">Overlapping shots (step 2) is the Playback switch above: the same round, the same rolls, shots 0.17 s apart instead of one after another. The headshot, a runner going down and the finish still play on their own.</p>
+  </section>
+</div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const S = { pal: 'A', round: 'good', mode: 'seq', vol: 0.7 };
+let ac = null, master = null, comp = null, dry = null, room = null, radio = null, noise = null, playing = [], token = 0;
+
+// ---------- audio engine ----------
+function audio() {
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    ac = new C();
+    comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = S.vol; master.connect(comp);
+    const len = ac.sampleRate * 2; noise = ac.createBuffer(1, len, ac.sampleRate);
+    const ch = noise.getChannelData(0); let seed = 7; for (let i = 0; i < len; i++) { seed = (seed * 16807) % 2147483647; ch[i] = (seed / 2147483647) * 2 - 1; }
+    // A: dry plus a short room off the walls
+    dry = ac.createGain(); dry.connect(master);
+    const ir = ac.createBuffer(2, ac.sampleRate * 0.7, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); }
+    room = ac.createConvolver(); room.buffer = ir; const rg = ac.createGain(); rg.gain.value = 0.22; room.connect(rg); rg.connect(master);
+    // C: the radio, a narrow band, a little drive, a hiss under it while sounds play
+    radio = ac.createBiquadFilter(); radio.type = 'highpass'; radio.frequency.value = 420;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 1.2;
+    const sh = ac.createWaveShaper(); const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(x * 3) * 0.8; } sh.curve = curve;
+    const rgn = ac.createGain(); rgn.gain.value = 0.9; radio.connect(lp); lp.connect(sh); sh.connect(rgn); rgn.connect(master);
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function out(pal, pan = 0) {
+  const p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+  if (p.pan) p.pan.value = Math.max(-1, Math.min(1, pan));
+  if (pal === 'C') { p.connect(radio); } else { p.connect(dry); if (pal === 'A') p.connect(room); }
+  return p;
+}
+function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+// N: filtered noise. T: a tone with a pitch glide. P: a plucked string.
+function N(d, t, dur, o = {}) {
+  const s = ac.createBufferSource(); s.buffer = noise; const f = ac.createBiquadFilter(); f.type = o.f || 'lowpass';
+  f.frequency.setValueAtTime(o.f0 || 1000, t); if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t + dur); f.Q.value = o.q || 0.7;
+  const g = ac.createGain(); env(g, t, o.a || 0.002, o.g || 0.5, dur); s.connect(f); f.connect(g); g.connect(d);
+  s.start(t, Math.random() * 1.5); s.stop(t + (o.a || 0) + dur + 0.05); playing.push(s);
+}
+function T(d, t, dur, o = {}) {
+  const s = ac.createOscillator(); s.type = o.type || 'sine'; s.frequency.setValueAtTime(o.f0 || 440, t);
+  if (o.f1) s.frequency.exponentialRampToValueAtTime(o.f1, t + dur);
+  const g = ac.createGain(); env(g, t, o.a || 0.003, o.g || 0.3, dur);
+  if (o.lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; s.connect(f); f.connect(g); } else s.connect(g);
+  g.connect(d); s.start(t); s.stop(t + (o.a || 0) + dur + 0.05); playing.push(s);
+}
+const plucks = {};
+function P(d, t, freq, dur, gain) {
+  const key = freq + ':' + dur;
+  if (!plucks[key]) {
+    const sr = ac.sampleRate, n = Math.floor(sr * dur), b = ac.createBuffer(1, n, sr), x = b.getChannelData(0), per = Math.round(sr / freq), buf = new Float32Array(per);
+    for (let i = 0; i < per; i++) buf[i] = Math.random() * 2 - 1;
+    for (let i = 0, j = 0; i < n; i++, j = (j + 1) % per) { const nx = (j + 1) % per; x[i] = buf[j]; buf[j] = 0.497 * (buf[j] + buf[nx]); }
+    plucks[key] = b;
+  }
+  const s = ac.createBufferSource(); s.buffer = plucks[key]; const g = ac.createGain(); g.gain.value = gain; s.connect(g); g.connect(d); s.start(t); playing.push(s);
+}
+const arp = (d, t, notes, step, o) => notes.forEach((f, i) => T(d, t + i * step, i === notes.length - 1 ? (o.last || step * 2) : step * 1.4, { ...o, f0: f }));
+const pick = (i, lo, hi) => lo + ((i * 7919) % 97) / 97 * (hi - lo);
+
+// ---------- the sounds: A (street), B (terminal); C plays A through the radio ----------
+const A = {
+  pistol: (d, t) => { N(d, t, 0.05, { f: 'highpass', f0: 1500, g: 0.8 }); N(d, t, 0.22, { f0: 1800, f1: 300, g: 0.45 }); T(d, t, 0.12, { f0: 160, f1: 45, g: 0.8 }); },
+  assault: (d, t) => { for (let i = 0; i < 3; i++) { const u = t + i * 0.075; N(d, u, 0.04, { f: 'highpass', f0: 1300 + i * 150, g: 0.6 }); N(d, u, 0.14, { f0: 1500, f1: 300, g: 0.35 }); T(d, u, 0.09, { f0: 140 + i * 8, f1: 45, g: 0.6 }); } },
+  sniper: (d, t) => { N(d, t, 0.025, { f: 'highpass', f0: 2500, g: 1 }); T(d, t, 0.42, { f0: 110, f1: 30, g: 1 }); N(d, t, 0.9, { f0: 1200, f1: 150, g: 0.4 }); N(d, t + 0.19, 0.5, { f0: 700, f1: 200, g: 0.16 }); N(d, t + 0.43, 0.6, { f0: 500, f1: 150, g: 0.09 }); },
+  glint: (d, t) => { T(d, t, 0.28, { f0: 4200, g: 0.1 }); T(d, t + 0.04, 0.22, { f0: 6300, g: 0.05 }); },
+  bowDraw: (d, t) => { N(d, t, 0.06, { f: 'bandpass', f0: 300, f1: 900, q: 9, g: 0.35, a: 0.28 }); },
+  bowLoose: (d, t) => { P(d, t, 146, 0.6, 0.7); N(d, t, 0.2, { f: 'bandpass', f0: 2600, f1: 600, q: 2, g: 0.3 }); },
+  arrowHit: (d, t) => { T(d, t, 0.07, { f0: 230, f1: 90, g: 0.6 }); N(d, t, 0.05, { f0: 2200, g: 0.45 }); },
+  beam: (d, t) => { T(d, t, 0.55, { type: 'sawtooth', f0: 110, f1: 104, g: 0.13, lp: 2400, a: 0.03 }); T(d, t, 0.55, { type: 'sawtooth', f0: 112.5, f1: 106, g: 0.13, lp: 2400, a: 0.03 }); N(d, t, 0.55, { f: 'highpass', f0: 5000, g: 0.1, a: 0.03 }); T(d, t + 0.5, 0.09, { type: 'square', f0: 1800, f1: 200, g: 0.12 }); },
+  bank: (d, t) => { T(d, t, 0.36, { f0: 2200, g: 0.2 }); T(d, t, 0.3, { f0: 3170, g: 0.12 }); T(d, t, 0.22, { f0: 5400, g: 0.05 }); },
+  step: (d, t) => { for (let i = 0; i < 3; i++) N(d, t + i * 0.15, 0.05, { f0: 700, g: 0.25 }); },
+  flurry: (d, t) => { for (let i = 0; i < 5; i++) { const u = t + i * 0.11; N(d, u, 0.03, { f: 'bandpass', f0: 600, f1: 2400, q: 1.4, g: 0.3, a: 0.05 }); N(d, u + 0.07, 0.04, { f0: 1500, g: 0.7 }); T(d, u + 0.07, 0.05, { f0: 200, f1: 90, g: 0.5 }); } },
+  hitThem: (d, t) => { N(d, t, 0.08, { f0: 900, g: 0.7 }); T(d, t, 0.1, { f0: 120, f1: 55, g: 0.6 }); },
+  hitUs: (d, t) => { N(d, t, 0.1, { f0: 700, g: 0.8 }); T(d, t, 0.2, { f0: 80, f1: 38, g: 0.9 }); T(d, t + 0.02, 0.5, { f0: 3100, g: 0.025, a: 0.05 }); },
+  crack: (d, t) => { for (let i = 0; i < 6; i++) N(d, t + i * 0.013, 0.015, { f: 'highpass', f0: 3000, g: 0.45 }); T(d, t, 0.09, { type: 'triangle', f0: 900, f1: 300, g: 0.18 }); },
+  crit: (d, t) => { A.hitThem(d, t); T(d, t, 0.6, { f0: 1320, g: 0.14 }); T(d, t, 0.6, { f0: 1980, g: 0.08 }); T(d, t, 0.3, { f0: 60, f1: 30, g: 0.8 }); },
+  miss: (d, t) => { N(d, t, 0.16, { f: 'bandpass', f0: 3500, f1: 1100, q: 6, g: 0.3 }); },
+  ricochet: (d, t) => { N(d, t, 0.03, { f: 'highpass', f0: 2000, g: 0.4 }); T(d, t + 0.02, 0.35, { f0: 2600, f1: 1100, g: 0.12 }); },
+  kill: (d, t) => { T(d, t, 0.25, { f0: 80, f1: 40, g: 0.9 }); N(d, t, 0.25, { f0: 500, g: 0.45 }); T(d, t + 0.15, 0.15, { f0: 65, f1: 35, g: 0.5 }); N(d, t + 0.15, 0.1, { f0: 400, g: 0.3 }); },
+  down: (d, t) => { [0, 0.18, 0.9, 1.08].forEach((o, i) => T(d, t + o, 0.13, { f0: i % 2 ? 48 : 56, f1: 38, g: i % 2 ? 0.7 : 1 })); T(d, t, 1.6, { f0: 4800, g: 0.03, a: 0.2 }); },
+  pin: (d, t) => { P(d, t, 330, 0.7, 0.55); N(d, t + 0.05, 0.4, { f: 'bandpass', f0: 220, q: 10, g: 0.25 }); },
+  shock: (d, t) => { for (let i = 0; i < 7; i++) T(d, t + i * 0.035, 0.025, { type: 'square', f0: pick(i, 300, 1600), g: 0.12 }); N(d, t, 0.25, { f: 'highpass', f0: 4000, g: 0.14 }); },
+  heal: (d, t) => { [523, 659, 784].forEach((f, i) => T(d, t + i * 0.05, 0.6, { f0: f, g: 0.08, a: 0.08 })); },
+  rake: (d, t) => { for (let i = 0; i < 8; i++) { const u = t + i * 0.055; N(d, u, 0.03, { f: 'highpass', f0: 1400 + pick(i, 0, 600), g: 0.4 }); T(d, u, 0.06, { f0: 130, f1: 50, g: 0.35 }); if (i % 3 === 1) N(d, u + 0.02, 0.1, { f: 'bandpass', f0: 3200, f1: 1200, q: 6, g: 0.12 }); } },
+  tick: (d, t) => { N(d, t, 0.02, { f: 'highpass', f0: 2500, g: 0.25 }); T(d, t + 0.02, 0.12, { f0: 520, g: 0.06 }); },
+  orders: (d, t) => { T(d, t, 0.06, { f0: 880, g: 0.07 }); T(d, t + 0.08, 0.08, { f0: 1320, g: 0.07 }); },
+  win: (d, t) => { T(d, t, 0.3, { f0: 60, f1: 40, g: 0.8 }); [110, 165, 220, 277].forEach((f) => T(d, t, 1.2, { type: 'sawtooth', f0: f, g: 0.06, lp: 1400, a: 0.02 })); },
+  lose: (d, t) => { T(d, t, 0.45, { type: 'sawtooth', f0: 220, f1: 207, g: 0.09, lp: 900 }); T(d, t + 0.45, 0.9, { type: 'sawtooth', f0: 165, f1: 150, g: 0.09, lp: 700 }); },
+  alarm: (d, t) => { for (let i = 0; i < 8; i++) T(d, t + i * 0.2, 0.19, { type: 'square', f0: i % 2 ? 850 : 650, g: 0.07, lp: 2000, a: 0.01 }); },
+};
+const B = {
+  pistol: (d, t) => { T(d, t, 0.09, { type: 'square', f0: 1100, f1: 180, g: 0.2 }); N(d, t, 0.03, { f: 'highpass', f0: 3000, g: 0.18 }); },
+  assault: (d, t) => { for (let i = 0; i < 3; i++) T(d, t + i * 0.075, 0.07, { type: 'square', f0: 1000 + i * 120, f1: 200, g: 0.18 }); },
+  sniper: (d, t) => { T(d, t, 0.45, { type: 'sawtooth', f0: 2400, f1: 60, g: 0.25 }); T(d, t, 0.35, { f0: 90, f1: 35, g: 0.8 }); T(d, t + 0.22, 0.2, { type: 'square', f0: 300, f1: 60, g: 0.06 }); },
+  glint: (d, t) => { T(d, t, 0.08, { type: 'square', f0: 2600, g: 0.06 }); T(d, t + 0.11, 0.08, { type: 'square', f0: 3900, g: 0.05 }); },
+  bowDraw: (d, t) => { T(d, t, 0.04, { type: 'triangle', f0: 200, f1: 600, g: 0.1, a: 0.27 }); },
+  bowLoose: (d, t) => { T(d, t, 0.25, { type: 'triangle', f0: 700, f1: 350, g: 0.28 }); T(d, t, 0.12, { type: 'square', f0: 1400, f1: 700, g: 0.05 }); },
+  arrowHit: (d, t) => { T(d, t, 0.04, { type: 'square', f0: 500, g: 0.18 }); },
+  beam: (d, t) => { const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 220; l.frequency.value = 30; lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency); const f = ac.createBiquadFilter(); f.frequency.value = 2500; o.connect(f); f.connect(g); env(g, t, 0.02, 0.12, 0.55); g.connect(d); o.start(t); l.start(t); o.stop(t + 0.65); l.stop(t + 0.65); playing.push(o, l); },
+  bank: (d, t) => { T(d, t, 0.2, { type: 'square', f0: 1760, g: 0.1 }); T(d, t + 0.06, 0.2, { type: 'square', f0: 2640, g: 0.08 }); },
+  step: (d, t) => { for (let i = 0; i < 3; i++) T(d, t + i * 0.15, 0.03, { type: 'square', f0: 180, g: 0.08 }); },
+  flurry: (d, t) => { for (let i = 0; i < 5; i++) { T(d, t + i * 0.11, 0.05, { type: 'square', f0: 400 + i * 120, g: 0.15 }); N(d, t + i * 0.11 + 0.05, 0.03, { f: 'bandpass', f0: 2000, g: 0.2 }); } },
+  hitThem: (d, t) => { T(d, t, 0.03, { type: 'square', f0: 1200, g: 0.18 }); N(d, t, 0.05, { f: 'bandpass', f0: 2000, g: 0.22 }); },
+  hitUs: (d, t) => { T(d, t, 0.14, { type: 'square', f0: 320, f1: 190, g: 0.2 }); T(d, t, 0.14, { type: 'square', f0: 327, f1: 196, g: 0.14 }); },
+  crack: (d, t) => { T(d, t, 0.05, { type: 'square', f0: 2400, f1: 800, g: 0.12 }); T(d, t + 0.05, 0.05, { type: 'square', f0: 2000, f1: 700, g: 0.1 }); },
+  crit: (d, t) => { arp(d, t, [880, 1320, 1760], 0.05, { type: 'square', g: 0.12, last: 0.25 }); T(d, t, 0.25, { f0: 70, f1: 35, g: 0.7 }); },
+  miss: (d, t) => { T(d, t, 0.07, { f0: 1800, f1: 2400, g: 0.07 }); },
+  ricochet: (d, t) => { T(d, t, 0.25, { type: 'triangle', f0: 3000, f1: 1500, g: 0.09 }); },
+  kill: (d, t) => { arp(d, t, [660, 440, 220], 0.07, { type: 'square', g: 0.14, last: 0.22 }); N(d, t, 0.08, { f0: 800, g: 0.3 }); },
+  down: (d, t) => { T(d, t, 0.5, { type: 'square', f0: 220, f1: 110, g: 0.15, lp: 1200 }); T(d, t + 0.5, 0.9, { type: 'square', f0: 110, f1: 55, g: 0.14, lp: 800 }); },
+  pin: (d, t) => { T(d, t, 0.45, { type: 'triangle', f0: 880, f1: 860, g: 0.18 }); T(d, t, 0.45, { type: 'triangle', f0: 885, f1: 866, g: 0.1 }); },
+  shock: (d, t) => { for (let i = 0; i < 7; i++) T(d, t + i * 0.035, 0.025, { type: 'square', f0: pick(i, 600, 2400), g: 0.1 }); },
+  heal: (d, t) => { arp(d, t, [660, 880, 1100], 0.08, { g: 0.08, last: 0.4 }); },
+  rake: (d, t) => { for (let i = 0; i < 8; i++) T(d, t + i * 0.055, 0.04, { type: 'square', f0: 900 + pick(i, 0, 400), f1: 200, g: 0.12 }); },
+  tick: (d, t) => { T(d, t, 0.04, { type: 'square', f0: 1500, g: 0.06 }); },
+  orders: (d, t) => { T(d, t, 0.05, { type: 'square', f0: 990, g: 0.06 }); T(d, t + 0.07, 0.05, { type: 'square', f0: 1480, g: 0.06 }); },
+  win: (d, t) => { arp(d, t, [523, 659, 784, 1046], 0.09, { type: 'square', g: 0.09, last: 0.6 }); },
+  lose: (d, t) => { arp(d, t, [440, 349, 294], 0.16, { type: 'square', g: 0.09, last: 0.6, lp: 1800 }); },
+  alarm: (d, t) => { for (let i = 0; i < 8; i++) T(d, t + i * 0.2, 0.18, { type: 'square', f0: i % 2 ? 800 : 1000, g: 0.06 }); },
+};
+function sfx(name, at = 0, pan = 0, pal = S.pal) {
+  audio(); const lib = pal === 'B' ? B : A; const fn = lib[name]; if (!fn) return;
+  const d = out(pal, pan); fn(d, ac.currentTime + 0.03 + at);
+  if (pal === 'C') N(d, ac.currentTime + 0.03 + at, 0.25, { f: 'bandpass', f0: 3000, q: 0.5, g: 0.05 });
+}
+
+// ---------- the sound board ----------
+const BOARD = [
+  ['Weapons', [['pistol', 'Sidearm'], ['assault', 'Assault rifle', 'a three-round burst'], ['sniper', 'Long rifle from the perch', 'the crack, the boom, the echo'], ['glint', 'The perch glints', 'the round before the shot'], ['bowDraw', 'Bow: the draw'], ['bowLoose', 'Bow: the loose'], ['beam', 'Liner beam'], ['bank', 'Liner bank shot', 'the beam turning off a wall'], ['step', 'Closing in'], ['flurry', 'Nunchaku flurry'], ['rake', 'Suppress', 'the assault rifle raking cover']]],
+  ['Hits', [['hitThem', 'We hit them'], ['hitUs', 'They hit one of ours', 'heavier and lower on purpose'], ['arrowHit', 'An arrow lands'], ['crack', 'Their plate cracks'], ['crit', 'Critical hit'], ['miss', 'A miss goes past'], ['ricochet', 'A ricochet']]],
+  ['Moments', [['kill', 'An enemy drops'], ['down', 'One of ours goes down', 'heartbeat and the ringing in the ears'], ['pin', 'Pinned'], ['shock', 'Shocked'], ['heal', 'Patched up'], ['alarm', 'The alarm, backup called']]],
+  ['The round', [['tick', 'A round starts'], ['orders', 'Orders open'], ['win', 'The fight is won'], ['lose', 'We pull out']]],
+];
+$('board').innerHTML = BOARD.map(([g, list]) => `<h3>${g}</h3>` + list.map(([id, nm, sub]) => `<div class="it"><div class="nm">${nm}${sub ? `<small>${sub}</small>` : ''}</div>${['A', 'B', 'C'].map((p) => `<button data-s="${id}" data-p="${p}" aria-label="${nm}, palette ${p}">${p}</button>`).join('')}</div>`).join('')).join('');
+$('board').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sfx(b.dataset.s, 0, 0, b.dataset.p); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 250); });
+
+// ---------- the stage ----------
+const SV = $('stage'), NS = 'http://www.w3.org/2000/svg';
+const el = (tag, at, parent = SV) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); parent.appendChild(n); return n; };
+const START = {
+  ours: { st: [34, 36, 'ST', 'Static', 30], ma: [70, 178, 'MA', 'Mantis', 30], sa: [128, 196, 'SA', 'Sampan', 25], bu: [40, 128, 'BU', 'Buffer', 28], gh: [150, 150, 'GH', 'Ghost', 30] },
+  them: { e1: [282, 128, '1', 'enforcer 1', 25], e2: [306, 58, '2', 'enforcer 2', 25], e3: [236, 74, '3', 'enforcer 3', 20], hg: [322, 184, 'H', 'hired gun', 20] },
+};
+let U = {};
+function drawStage(hp = {}) {
+  SV.innerHTML = '';
+  el('rect', { x: 0, y: 0, width: 360, height: 230, fill: '#0d1015' });
+  for (let i = 0; i < 5; i++) el('rect', { x: 196 + (i % 3) * 52, y: i < 3 ? 100 : 150, width: 40, height: 12, fill: ['#2e6f6a', '#6b6430', '#4f3f7a'][i % 3], opacity: 0.55 });
+  for (let i = 0; i < 4; i++) el('rect', { x: 20 + i * 44, y: 96 + (i % 2) * 70, width: 34, height: 10, fill: ['#6a2d3c', '#2e6f6a'][i % 2], opacity: 0.5 });
+  el('path', { d: 'M8 8 h52 v52 h-52z', fill: 'none', stroke: '#2a303b', 'stroke-dasharray': '3 3' });
+  el('text', { x: 34, y: 70, fill: '#8a93a6', 'font-size': 8, 'text-anchor': 'middle', 'font-family': 'Rajdhani', 'letter-spacing': 1 }).textContent = 'PERCH';
+  U = {};
+  for (const side of ['ours', 'them']) for (const [id, [x, y, short, name, max]] of Object.entries(START[side])) {
+    const g = el('g', { class: 'u', transform: `translate(${x} ${y})` }); g.style.transition = 'transform .45s ease, opacity .5s';
+    const c = side === 'ours' ? '#3de8d8' : '#ff3d5f';
+    el('circle', { r: 13, fill: '#161a21', stroke: c, 'stroke-width': 2.5 }, g);
+    el('text', { fill: '#e9ecf1' }, g).textContent = short;
+    el('rect', { x: -12, y: 16, width: 24, height: 3, fill: '#2a303b' }, g);
+    const bar = el('rect', { x: -12, y: 16, width: 24, height: 3, fill: '#5fe0a5' }, g);
+    const h = hp[id] ?? max; bar.setAttribute('width', 24 * h / max);
+    U[id] = { x, y, home: [x, y], g, bar, hp: h, max, name, side };
+  }
+}
+const tm = [];
+const later = (ms, fn) => { const my = token; tm.push(setTimeout(() => { if (my === token) fn(); }, ms)); };
+const fx = {
+  line(a, b, col, w = 1.6, ms = 260) { const n = el('line', { x1: U[a].x, y1: U[a].y, x2: U[b].x, y2: U[b].y, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }); n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards' }); later(ms + 30, () => n.remove()); },
+  arrow(a, b, ms) { const n = el('line', { x1: -6, y1: 0, x2: 6, y2: 0, stroke: '#f2d541', 'stroke-width': 2 }); const ang = Math.atan2(U[b].y - U[a].y, U[b].x - U[a].x) * 180 / Math.PI; n.animate([{ transform: `translate(${U[a].x}px,${U[a].y}px) rotate(${ang}deg)` }, { transform: `translate(${U[b].x}px,${U[b].y}px) rotate(${ang}deg)` }], { duration: ms, fill: 'forwards' }); later(ms + 20, () => n.remove()); },
+  dmg(id, txt, col = '#e9ecf1') { const u = U[id]; const n = el('text', { x: u.x, y: u.y - 18, fill: col, class: 'dmg' }); n.textContent = txt; n.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-16px)', opacity: 0 }], { duration: 900, fill: 'forwards' }); later(950, () => n.remove()); },
+  flash(id, col) { const c = U[id].g.querySelector('circle'); c.animate([{ fill: col }, { fill: '#161a21' }], { duration: 300 }); },
+  hp(id, dmg) { const u = U[id]; u.hp = Math.max(0, u.hp - dmg); u.bar.setAttribute('width', 24 * u.hp / u.max); u.bar.setAttribute('fill', u.hp / u.max < 0.4 ? '#ff4a4a' : '#5fe0a5'); },
+  kill(id) { const u = U[id]; u.g.style.opacity = 0.25; el('path', { d: 'M-8 -8 L8 8 M8 -8 L-8 8', stroke: '#ff4a4a', 'stroke-width': 2.5 }, u.g); },
+  move(id, to) { const u = U[id]; u.x = to[0]; u.y = to[1]; u.g.setAttribute('transform', `translate(${to[0]} ${to[1]})`); },
+  ring(id, col) { const u = U[id]; const n = el('circle', { cx: u.x, cy: u.y, r: 14, fill: 'none', stroke: col, 'stroke-width': 2 }); n.animate([{ r: 14, opacity: 1 }, { r: 26, opacity: 0 }], { duration: 500, fill: 'forwards' }); later(520, () => n.remove()); },
+  dim(on) { SV.style.transition = 'filter .4s'; SV.style.filter = on ? 'saturate(.3) brightness(.65)' : ''; },
+  say(txt) { $('say').textContent = txt; },
+};
+const pan = (id) => (U[id].x - 180) / 180 * 0.7;
+const res = (a, t, r) => { // a shot's result on its target at time t (s)
+  const s = r.us ? 'hitUs' : 'hitThem';
+  later(t * 1000, () => {
+    if (r.miss) { sfx(r.ric ? 'ricochet' : 'miss', 0, pan(a.target)); fx.dmg(a.target, 'miss', '#8a93a6'); return; }
+    if (r.crack) { sfx('crack', 0, pan(a.target)); fx.dmg(a.target, 'CRACK', '#f2d541'); return; }
+    if (r.supp) { fx.ring(a.target, '#b48cff'); return; }
+    sfx(r.crit ? 'crit' : r.arrow ? 'arrowHit' : s, 0, pan(a.target)); fx.flash(a.target, r.us ? '#ff4a4a' : '#ffffff');
+    fx.dmg(a.target, r.label || `−${r.dmg}`, r.crit ? '#f2d541' : '#e9ecf1'); fx.hp(a.target, r.dmg);
+    if (r.kill) later(90, () => { sfx('kill', 0, pan(a.target)); fx.kill(a.target); });
+    if (r.down) { sfx('down', 0.05, pan(a.target)); fx.kill(a.target); fx.dim(true); later(1400, () => fx.dim(false)); }
+  });
+};
+// Each kind: dur = how long the stage plays it today, in ms (ui/fightstage.js MS); play = its sound and picture from t (s).
+const KIND = {
+  sniper: { dur: 1600, play: (a, t) => { later(t * 1000, () => { sfx('glint', 0, -0.8); fx.ring('st', '#f2d541'); }); later((t + 0.45) * 1000, () => { sfx('sniper', 0, -0.8); fx.line('st', a.target, '#f2d541', 1.2, 500); }); res(a, t + 0.52, a.r); } },
+  bow: { dur: 560 + 300, play: (a, t) => { later(t * 1000, () => sfx('bowDraw', 0, pan(a.who))); later((t + 0.3) * 1000, () => { sfx('bowLoose', 0, pan(a.who)); fx.arrow(a.who, a.target, 220); }); res(a, t + 0.52, { ...a.r, arrow: !a.r.miss }); } },
+  pin: { dur: 760 + 300, play: (a, t) => { later(t * 1000, () => sfx('bowDraw', 0, pan(a.who))); later((t + 0.3) * 1000, () => { sfx('bowLoose', 0, pan(a.who)); fx.arrow(a.who, a.target, 220); }); later((t + 0.52) * 1000, () => { sfx('pin', 0, pan(a.target)); fx.dmg(a.target, 'PINNED', '#f2d541'); fx.ring(a.target, '#f2d541'); }); } },
+  beam: { dur: 620 + 520, play: (a, t) => { later(t * 1000, () => { sfx('beam', 0, pan(a.who)); fx.line(a.who, a.target, '#3de8d8', 3.2, 560); }); res(a, t + 0.12, a.r); if (a.bank) { later((t + 0.5) * 1000, () => { sfx('bank', 0, pan(a.target)); fx.line(a.target, a.bank, '#3de8d8', 2.4, 420); }); res({ target: a.bank }, t + 0.58, a.br); } } },
+  flurry: { dur: 600 + 550, play: (a, t) => { const tg = U[a.target]; later(t * 1000, () => { sfx('step', 0, pan(a.who)); fx.move(a.who, [tg.x - 20, tg.y + 10]); }); later((t + 0.55) * 1000, () => sfx('flurry', 0, pan(a.target))); for (let i = 0; i < 5; i++) later((t + 0.62 + i * 0.11) * 1000, () => fx.flash(a.target, '#ffffff')); res(a, t + 1.12, { ...a.r, quiet: true }); later((t + 1.5) * 1000, () => fx.move(a.who, U[a.who].home)); } },
+  assault: { dur: 240 + 150, play: (a, t) => { for (let i = 0; i < 3; i++) later((t + i * 0.075) * 1000, () => fx.line(a.who, a.target, '#ffd27a', 1.2, 160)); later(t * 1000, () => sfx('assault', 0, pan(a.who))); res(a, t + 0.2, a.r); } },
+  rake: { dur: 700, play: (a, t) => { later(t * 1000, () => sfx('rake', 0, pan(a.who))); a.targets.forEach((tg, i) => { for (let k = 0; k < 2; k++) later((t + (i * 2 + k) * 0.07) * 1000, () => fx.line(a.who, tg, '#ffd27a', 1, 140)); res({ target: tg }, t + 0.1 + i * 0.12, { supp: true }); }); } },
+  shoot: { dur: 240, play: (a, t) => { later(t * 1000, () => { sfx('pistol', 0, pan(a.who)); fx.line(a.who, a.target, '#ff8095', 1.4, 200); }); res(a, t + 0.07, { ...a.r, us: true }); } },
+  alarm: { dur: 1800, play: (a, t) => later(t * 1000, () => { sfx('alarm', 0, 0.6); fx.say('Enforcer 3 gets a call out. Backup is coming.'); }) },
+  win: { dur: 1300, play: (a, t) => later(t * 1000, () => { sfx('win'); fx.say('The yard is ours.'); }) },
+};
+const ROUNDS = {
+  good: { label: 'A good round', hp: {}, acts: [
+    { who: 'st', k: 'sniper', target: 'e2', r: { dmg: 25, crit: true, kill: true, label: 'HEADSHOT' }, solo: true, say: 'Static fires from the perch: a headshot.' },
+    { who: 'sa', k: 'bow', target: 'e1', r: { dmg: 12 }, say: 'Sampan looses an arrow into enforcer 1.' },
+    { who: 'bu', k: 'beam', target: 'hg', r: { dmg: 10 }, bank: 'e3', br: { dmg: 8 }, say: 'Buffer’s beam turns off the wall into enforcer 3.' },
+    { who: 'gh', k: 'flurry', target: 'e3', r: { dmg: 12, kill: true }, say: 'Ghost closes in and the rods do the rest.' },
+    { who: 'ma', k: 'assault', target: 'e1', r: { miss: true }, say: 'Mantis’s burst goes wide.' },
+    { who: 'e1', k: 'shoot', target: 'gh', r: { dmg: 9 }, enemy: true, say: 'Enforcer 1 hits Ghost.' },
+    { who: 'hg', k: 'shoot', target: 'sa', r: { miss: true, ric: true }, enemy: true, say: 'The hired gun’s shot sparks off the stall by Sampan.' },
+  ] },
+  bad: { label: 'A bad round', hp: {}, acts: [
+    { who: 'ma', k: 'rake', targets: ['e1', 'e3', 'hg'], say: 'Mantis rakes their cover: heads down over there.' },
+    { who: 'sa', k: 'bow', target: 'e3', r: { miss: true }, say: 'Sampan’s arrow misses.' },
+    { who: 'bu', k: 'beam', target: 'e2', r: { crack: true }, say: 'Buffer’s beam cracks enforcer 2’s plate.' },
+    { who: 'e1', k: 'shoot', target: 'gh', r: { dmg: 30, crit: true, down: true, label: 'DOWN' }, enemy: true, solo: true, dur: 240 + 1450, say: 'Enforcer 1 catches Ghost square. Ghost is down.' },
+    { who: 'hg', k: 'shoot', target: 'bu', r: { dmg: 8 }, enemy: true, say: 'The hired gun hits Buffer.' },
+    { who: 'e3', k: 'shoot', target: 'ma', r: { dmg: 5 }, enemy: true, say: 'Enforcer 3 clips Mantis, half aimed.' },
+    { who: 'e3', k: 'alarm', solo: true, enemy: true },
+  ] },
+  finish: { label: 'The finish', hp: { e1: 6, hg: 4, e2: 0, e3: 0 }, dead: ['e2', 'e3'], acts: [
+    { who: 'sa', k: 'pin', target: 'hg', say: 'Sampan pins the hired gun to the shutter.' },
+    { who: 'ma', k: 'assault', target: 'hg', r: { dmg: 8, kill: true }, say: 'Mantis finishes him.' },
+    { who: 'st', k: 'sniper', target: 'e1', r: { dmg: 25, crit: true, kill: true, label: 'HEADSHOT' }, solo: true, say: 'The last one runs for the gate. Static doesn’t let him.' },
+    { who: 'st', k: 'win', solo: true },
+  ] },
+};
+function schedule(acts, mode) { // start times in s
+  let end = 0, last = -1, out = [], seenEnemy = false, fresh = true; // fresh: the next shot starts a new volley, after whatever is playing
+  for (const a of acts) {
+    const dur = (a.dur || KIND[a.k].dur) / 1000;
+    let t;
+    if (mode === 'seq') t = end + (out.length ? 0.16 : 0);
+    else if (a.solo || fresh) { t = out.length ? end + 0.12 : 0; fresh = !!a.solo; }
+    else if (a.enemy && !seenEnemy) t = last + 0.35;
+    else t = last + 0.17;
+    if (a.enemy) seenEnemy = true;
+    out.push(t); last = t; end = Math.max(end, t + dur);
+  }
+  return { times: out, end };
+}
+function clockText() {
+  const r = ROUNDS[S.round]; const a = schedule(r.acts, 'seq').end, b = schedule(r.acts, 'lap').end;
+  $('clock').innerHTML = `This round: <b>${a.toFixed(1)} s</b> one at a time · <b>${b.toFixed(1)} s</b> overlapping`;
+}
+function reset() { token++; tm.forEach(clearTimeout); tm.length = 0; playing.forEach((n) => { try { n.stop(); } catch (e) {} }); playing = []; const r = ROUNDS[S.round]; drawStage(r.hp); (r.dead || []).forEach((id) => fx.kill(id)); fx.dim(false); }
+function play() {
+  audio(); reset(); const r = ROUNDS[S.round]; const { times, end } = schedule(r.acts, S.mode);
+  sfx('tick'); fx.say(`${r.label}: round 2.`);
+  r.acts.forEach((a, i) => { const t = times[i] + 0.35; KIND[a.k].play(a, t); if (a.say) later(t * 1000, () => fx.say(a.say)); });
+  later((end + 0.9) * 1000, () => { sfx('orders'); });
+}
+// ---------- controls ----------
+function seg(id, key, opts, after) {
+  const box = $(id); box.innerHTML = opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${S[key] === v}">${l}</button>`).join('');
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); after && after(); });
+}
+seg('palSeg', 'pal', [['A', 'A · Street'], ['B', 'B · Terminal'], ['C', 'C · Radio']]);
+seg('roundSeg', 'round', [['good', 'Good'], ['bad', 'Bad'], ['finish', 'Finish']], () => { reset(); clockText(); fx.say('Press Play.'); });
+seg('modeSeg', 'mode', [['seq', 'One at a time (today)'], ['lap', 'Overlapping']]);
+$('play').addEventListener('click', play);
+$('vol').addEventListener('input', (e) => { S.vol = +e.target.value; if (master) master.gain.value = S.vol; });
+drawStage(); clockText();
+}
+</script>
+</body>
+</html>
