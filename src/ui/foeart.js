@@ -209,15 +209,16 @@ const sentinel = {
   // An angular shell (owner, 2026-12-10: "less round and more robust shaped on the outline"): a flat crown with chamfered corners and a
   // centre fin, a raised brow ridge, cheek guards that flare past the ears with vents, a squared chin.
   head: (f, c, id, g) => {
-    const L = 32 - g.w, R = 32 + g.w, jx = g.j + 3, cx = g.c + 2.2, chin = g.chin;
-    const pts = (side) => [[32 + side * 4.4, 6.2], [32 + side * (g.w - 0.6), 8.6], [32 + side * (g.w + 3.8), 14.4], [32 + side * (g.w + 4.4), 25],
-      [32 + side * (g.w + 4.8), 33.4], [32 + side * jx, 41], [32 + side * cx, chin + 1.2]];
+    // The jaw kept inside the shoulders (owner, 2026-12-11: "jaw slightly narrower"): the guards flare at the ears, then taper.
+    const L = 32 - g.w, R = 32 + g.w, jx = g.j + 1.8, cx = g.c + 1.8, chin = g.chin, ear = g.w + 3.8, jaw = g.w + 2.8;
+    const pts = (side) => [[32 + side * 4.4, 6.2], [32 + side * (g.w - 0.6), 8.6], [32 + side * (g.w + 3.8), 14.4], [32 + side * ear, 25],
+      [32 + side * jaw, 33.4], [32 + side * jx, 41], [32 + side * cx, chin + 1.2]];
     const right = pts(1), left = pts(-1);
     const shell = `M${[...left, [32 - cx + 0.6, chin + 2.4], [32 + cx - 0.6, chin + 2.4], ...right.slice().reverse()].map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L')} Z`;
     const litSide = `M32 6.2 L${right.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L')} L${(32 + cx - 0.6).toFixed(2)} ${chin + 2.4} L32 ${chin + 2.4} Z`;
     // The cheek guards: a raised plate each side from the ear down to the jaw.
-    const guard = (side) => `M${32 + side * (g.w - 0.4)} 22 L${32 + side * (g.w + 4.4)} 25 L${32 + side * (g.w + 4.8)} 33.4 L${32 + side * jx} 41 L${32 + side * (g.j + 0.2)} 37.6 L${32 + side * (g.w - 0.8)} 30 Z`;
-    const vents = (side) => [0, 1, 2].map((i) => `<path d="M${32 + side * (g.w + 1.2)} ${30.6 + i * 1.5} l${side * 2.2} 0.6" stroke="#05070a" stroke-width="0.55"/>`).join('');
+    const guard = (side) => `M${32 + side * (g.w - 0.4)} 22 L${32 + side * ear} 25 L${32 + side * jaw} 33.4 L${32 + side * jx} 41 L${32 + side * (g.j + 0.2)} 37.6 L${32 + side * (g.w - 0.8)} 30 Z`;
+    const vents = (side) => [0, 1, 2].map((i) => `<path d="M${32 + side * (g.w + 1.2)} ${30.6 + i * 1.5} l${side * 1.6} 0.5" stroke="#05070a" stroke-width="0.55"/>`).join('');
     const plate = `M${L + 1} 19.6 L${R - 1} 19.6 L${R - 0.6} 29 L${32 + g.j - 0.6} 36.4 L32 39.4 L${32 - g.j + 0.6} 36.4 L${L + 0.6} 29 Z`;
     const bars = Array.from({ length: 11 }, (_, i) => `<rect x="${(28.6 + i * 0.62).toFixed(2)}" y="12.2" width="${[0.3, 0.18, 0.4, 0.18, 0.3][i % 5]}" height="1.7"/>`).join('');
     const bolt = (x, y) => `<circle cx="${x}" cy="${y}" r="0.5" fill="#05070a"/><circle cx="${x + 0.15}" cy="${y - 0.15}" r="0.2" fill="${lit('#3a4250', c, 0.4)}"/>`;
