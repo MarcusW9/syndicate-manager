@@ -238,6 +238,11 @@ export const FIGHT_TEXT = {
   // (their other wordings in FIGHT_TEXT_VARIANTS).
   'flankCalled': '{lookout} calls it from outside: {enemy} tries to get round {who}, and {who} turns in time.',
   'lookoutMark': '{who} calls it from outside: {enemy} is the one to watch.',
+  // The Sapper and the Firestarter (2026-12-11; data/specialisations.js): the charge at the start of a fight (Bare: nobody in the group wore a
+  // plate), and a burning body's fall shaking its group (their other wordings in FIGHT_TEXT_VARIANTS).
+  'sapperCharge': '{who} throws a breaching charge in among {them}. The blast cracks their armour and rattles them.',
+  'sapperChargeBare': '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
+  'fireShake': '{enemy} goes down burning, and {them} falter at the sight of it.',
   'backupCalled': '{enemy} gets the call for backup out.',
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
@@ -476,6 +481,21 @@ export const FIGHT_TEXT_VARIANTS = {
     '{lookout} calls it from outside: {enemy} tries to get round {who}, and {who} turns in time.',
     '{enemy} goes wide for {who}. {lookout} sees it first, and {who} stays in cover.',
     '{lookout} spots {enemy} circling for {who} and calls it, and {who} turns to face them.',
+  ],
+  'sapperCharge': [
+    '{who} throws a breaching charge in among {them}. The blast cracks their armour and rattles them.',
+    '{who} opens with a charge right in among {them}: plates split, and they flinch from the next one.',
+    'A breaching charge from {who} goes off among {them}, cracking armour and shaking them.',
+  ],
+  'sapperChargeBare': [
+    '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
+    '{who} opens with a charge right in among {them}: it hurts nobody, but they flinch from the next one.',
+    'A breaching charge from {who} goes off among {them}. It does no harm, but it shakes them.',
+  ],
+  'fireShake': [
+    '{enemy} goes down burning, and {them} falter at the sight of it.',
+    '{enemy} drops in flames, and {them} start looking for a way out.',
+    'The fire takes {enemy} down, and {them} lose their nerve watching it.',
   ],
   'lookoutMark': [
     '{who} calls it from outside: {enemy} is the one to watch.',

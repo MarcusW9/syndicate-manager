@@ -83,7 +83,10 @@ test('Wheels takes a piloting roll from the van when that beats the team, and th
       } else {
         // The team kept the roll: only because it beat the one in the van.
         const w = s.crew.find((x) => x.id === s.activeMission.wheels);
-        const alone = crewRoll([w], 'piloting', { wheel: true, approach: s.activeMission.approach }); // as mission.js rollerFor rolls the van (never Lone Wolf)
+        // As mission.js rollerFor rolls the van (never Lone Wolf), with the job's alert and its rolls so far: Redliner and Perfectionist
+        // (2026-12-10) read the alert, First Through the Door and Slow Starter (2026-12-11) which roll of the job this is for the driver.
+        const rolled = s.activeMission.events.filter((e) => e.kind === 'roll' && e.actor).map((e) => e.actor.id);
+        const alone = crewRoll([w], 'piloting', { wheel: true, approach: s.activeMission.approach, alert: s.activeMission.alert ?? 0, job: { rolled } });
         assert.ok(o.roller.value > alone.value, `seed ${seed}: the team (${o.roller.value}) out-drives the van (${alone.value})`);
         team++;
       }

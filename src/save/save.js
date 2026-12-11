@@ -1454,6 +1454,18 @@ function migrate(state) {
     // page shows the short record it kept.
     state.version = 122;
   }
+  if (state.version === 122) {
+    // v123 (v122 on its branch, renumbered as main took v122 first; 2026-12-11): the second born batch, the Sapper and the Firestarter
+    // (data/traits.js, data/specialisations.js). A fight runner carries `sapper` (a breaching charge to throw in round 1) and `fire` (the
+    // Firestarter's longer burning); a fight in progress was built
+    // without them and plays on as it began: null on everyone. `born` gains keys for Opener, Crowd Fighter and Plate Reader that read
+    // missing as 0, a burning status's `fire` reads missing as false, and `op.track.charges` / `op.track.incendiary` start at 0.
+    for (const b of [state.activeMission?.battle, ...(state.awayJobs ?? []).map((j) => j?.mission?.battle)]) {
+      if (b?.engine !== 2) continue;
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h.runner)]) if (r) { r.sapper ??= null; r.fire ??= null; }
+    }
+    state.version = 123;
+  }
   repairCrewsOut(state);
   return state;
 }
