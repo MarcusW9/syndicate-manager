@@ -38,3 +38,11 @@ Owner: "Can't we make it so clicking on the respective button plays the sound?",
 
 - **License corrected.** Rounds 2 and 2b called the recordings CC0. They are not: Meta's Open Sound repository is CC0 at the top, but the Oculus Audio Pack inside it has its own license, **CC BY 4.0**: free for a paid game, credit required. The credit line is in `sounds/LICENSE.md` and at the foot of the page; the game would need it on an About or Credits screen. No ElevenLabs sounds are used. The synth sounds are this project's own code.
 - **Instant play.** The recordings now load as the page opens, so the first tap plays at once (before, the first tap waited for all 46 to download); each option shows ▶ and lights while it plays.
+
+## Round 2d (2026-12-11): the owner's picks; more ricochets
+
+Owner: "stick with the free sounds for now", then a list of picks for all 28 sounds, then "Miss whiz please" and "Can I have more options for ricochet".
+
+- **The owner's picks are the page's defaults** (sidearm Street crack, assault rifle Street burst, long rifle Street boom, perch glint Sci-fi tick, bow draw Silent, bow loose Whoosh, arrow lands Punch thunk, Liner beam Round 1 hum, bank shot Deep ricochet zap, closing in Steps + gear, nunchaku Wood clacks, suppress Street rake, we hit Punch, they hit Heavy punch + grunt, plate cracks Metal hit, crit Slam, **miss Whiz**, ricochet Casing on concrete, enemy drops Body fall, ours down Grunt + fall, pinned Thunk + strain, shocked Crackle + buzz, patched up Spell, alarm Klaxon, round starts Switch, orders open Sci-fi confirm, won Electronic, pull out Electronic). Picks are kept under a new browser key, so everyone starts from these.
+- **Six more ricochets** (nine in all): Long whine, Steel ping + whine, Concrete chip, Double bounce, Anvil ping, Laser deflect. Casing on concrete stays the pick until the owner chooses again.
+- Free sounds only for now (the Oculus pack, credited, and synth); no ElevenLabs.

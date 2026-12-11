@@ -112,14 +112,14 @@ textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--l
       <h2>Your picks</h2>
       <p class="small muted">Copy this and paste it back to me in the chat. Picks are kept in this browser.</p>
       <textarea id="picks" readonly aria-label="Your picks"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn" id="copy">Copy picks</button><button class="btn ghost" id="resetPicks">Back to my suggestions</button><span class="small muted" id="copied"></span></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="copy">Copy picks</button><button class="btn ghost" id="resetPicks">Back to your saved picks</button><span class="small muted" id="copied"></span></div>
       <div class="note"><b>Where these come from.</b> The recordings are from the Oculus Audio Pack 01 by Oculus VR, LLC, under CC BY 4.0: free for a paid game, but the game must credit it (an About or Credits screen). No ElevenLabs sounds are used. Synth sounds are made in this page's own code: ours, nothing to credit. <b>plinkfx</b> (303 more free game sounds written as code, with gunshot, shotgun, railgun, blaster and plasma) wasn't included: installing it was blocked in this session. You can hear its sounds on its gallery page, <a href="https://maximilianfeix.github.io/plinkfx/" style="color:var(--cyan)">maximilianfeix.github.io/plinkfx</a>. <b>ElevenLabs</b> makes a sound from a description, but it can't be reached from here and needs your account; check its terms for a commercial game before using it.</div>
     </section>
   </div>
 
   <section class="panel">
     <h2>Every sound, with options</h2>
-    <p class="small muted">Each row: tap an option to hear it and pick it; ▶ Hear pick plays your pick again; Solo makes the round play only that sound; Mute leaves it out. The first option on each row is my suggestion. The bow has no plucked string any more; the blasters now have a low thump and a tail under them.</p>
+    <p class="small muted">Each row: tap an option to hear it and pick it; ▶ Hear pick plays your pick again; Solo makes the round play only that sound; Mute leaves it out. Your picks from 2026-12-11 are set (marked "your pick"), with A miss on Whiz; A ricochet has six new options. The bow has no plucked string any more; the blasters now have a low thump and a tail under them.</p>
     <div id="board"></div>
   </section>
 </div>
@@ -319,6 +319,12 @@ const SOUNDS = [
       o('Metal zing', 'mix', (d, t) => { R(d, t, 'metal2', 0.35, 2); T(d, t + 0.02, 0.35, { f0: 2600, f1: 1100, g: 0.1 }); }, 0.25),
       o('Zing', 'syn', (d, t) => { N(d, t, 0.03, { f: 'highpass', f0: 2000, g: 0.4 }); T(d, t + 0.02, 0.35, { f0: 2600, f1: 1100, g: 0.12 }); }, 0.2),
       o('Casing on concrete', 'rec', (d, t) => R(d, t, 'casing1', 0.6)),
+      o('Long whine', 'syn', (d, t) => { N(d, t, 0.02, { f: 'highpass', f0: 2500, g: 0.45 }); T(d, t + 0.02, 0.6, { f0: 4000, f1: 700, g: 0.11 }); T(d, t + 0.02, 0.6, { f0: 4060, f1: 720, g: 0.05 }); }, 0.35),
+      o('Steel ping + whine', 'mix', (d, t) => { R(d, t, 'metal1', 0.45, 1.9); T(d, t + 0.04, 0.45, { f0: 3200, f1: 900, g: 0.09 }); }, 0.3),
+      o('Concrete chip', 'mix', (d, t) => { N(d, t, 0.04, { f: 'highpass', f0: 1800, g: 0.6 }); N(d, t + 0.01, 0.12, { f: 'bandpass', f0: 2500, q: 1.5, g: 0.25 }); R(d, t + 0.08, 'casing1', 0.25, 1.4); }, 0.25),
+      o('Double bounce', 'syn', (d, t) => { N(d, t, 0.02, { f: 'highpass', f0: 2200, g: 0.4 }); T(d, t + 0.02, 0.22, { f0: 3000, f1: 1500, g: 0.1 }); N(d, t + 0.2, 0.02, { f: 'highpass', f0: 2200, g: 0.25 }); T(d, t + 0.22, 0.35, { f0: 2200, f1: 800, g: 0.07 }); }, 0.3),
+      o('Anvil ping', 'rec', (d, t) => R(d, t, 'anvil', 0.4, 2.2), 0.25),
+      o('Laser deflect', 'mix', (d, t) => { R(d, t, 'laser2', 0.5, 1.7); T(d, t + 0.03, 0.3, { f0: 2400, f1: 1200, g: 0.06 }); }, 0.25),
     ]],
   ]],
   ['Moments', [
@@ -378,9 +384,12 @@ const SOUNDS = [
   ]],
 ];
 const BY = {}; for (const [, list] of SOUNDS) for (const [id, label, sub, opts] of list) BY[id] = { label, sub, opts };
-const KEY = 'sm-fight-sound-picks-v1';
+const KEY = 'sm-fight-sound-picks-v2';
 let PICK = {}; try { PICK = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { PICK = {}; }
-const pickOf = (id) => { const i = PICK[id]; return BY[id].opts[Number.isInteger(i) && i < BY[id].opts.length ? i : 0]; };
+// The owner's picks (2026-12-11), the default for each sound; Miss changed to Whiz on request.
+const OWNER = { pistol: 'Street crack', assault: 'Street burst', sniper: 'Street boom', glint: 'Sci-fi tick', bowDraw: 'Silent', bowLoose: 'Whoosh', arrowHit: 'Punch thunk', beam: 'Round 1 hum', bank: 'Deep ricochet zap', step: 'Steps + gear', flurry: 'Wood clacks', rake: 'Street rake', hitThem: 'Punch', hitUs: 'Heavy punch + grunt', crack: 'Metal hit', crit: 'Slam', miss: 'Whiz', ricochet: 'Casing on concrete', kill: 'Body fall', down: 'Grunt + fall', pin: 'Thunk + strain', shock: 'Crackle + buzz', heal: 'Spell', alarm: 'Klaxon', tick: 'Switch', orders: 'Sci-fi confirm', win: 'Electronic', lose: 'Electronic' };
+const ownerIdx = (id) => Math.max(0, BY[id].opts.findIndex((x) => x.n === OWNER[id]));
+const pickOf = (id) => { const i = PICK[id]; return BY[id].opts[Number.isInteger(i) && i < BY[id].opts.length ? i : ownerIdx(id)]; };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(PICK)); } catch (e) {} showPicks(); }
 function showPicks() { $('picks').value = Object.entries(BY).map(([id, s]) => `${s.label}: ${pickOf(id).n}`).join('\n'); }
 // Play a sound: its pick, or a given option.
@@ -407,7 +416,7 @@ function callOut(name, op, heard) {
 function soloText() { $('soloing').textContent = SOLO ? `Solo: only "${BY[SOLO].label}" plays in the round.` : MUTE.size ? `Muted in the round: ${[...MUTE].map((m) => BY[m].label).join(', ')}.` : ''; }
 
 // ---------- the board ----------
-$('board').innerHTML = SOUNDS.map(([g, list]) => `<h3>${g}</h3>` + list.map(([id, label, sub, opts]) => `<div class="snd" data-s="${id}"><div class="nm"><b>${label}</b><span>${sub}</span></div><div class="opts">${opts.map((op, i) => `<button class="opt" data-s="${id}" data-i="${i}" data-src="${op.src}"><span class="pick">▶ ${op.n}</span><span class="tag">${{ rec: 'Rec', syn: 'Synth', mix: 'Mix' }[op.src]}${i === 0 ? ' · suggested' : ''}</span></button>`).join('')}</div><div class="tools"><button class="hear" data-hear="${id}">▶ Hear pick</button><button class="solo" data-solo="${id}" aria-pressed="false">Solo</button><button class="mute" data-mute="${id}" aria-pressed="false">Mute</button></div></div>`).join('')).join('');
+$('board').innerHTML = SOUNDS.map(([g, list]) => `<h3>${g}</h3>` + list.map(([id, label, sub, opts]) => `<div class="snd" data-s="${id}"><div class="nm"><b>${label}</b><span>${sub}</span></div><div class="opts">${opts.map((op, i) => `<button class="opt" data-s="${id}" data-i="${i}" data-src="${op.src}"><span class="pick">▶ ${op.n}</span><span class="tag">${{ rec: 'Rec', syn: 'Synth', mix: 'Mix' }[op.src]}${op.n === OWNER[id] ? ' · your pick' : ''}</span></button>`).join('')}</div><div class="tools"><button class="hear" data-hear="${id}">▶ Hear pick</button><button class="solo" data-solo="${id}" aria-pressed="false">Solo</button><button class="mute" data-mute="${id}" aria-pressed="false">Mute</button></div></div>`).join('')).join('');
 function markPicks() { document.querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', pickOf(b.dataset.s) === BY[b.dataset.s].opts[+b.dataset.i])); }
 function markTools() { document.querySelectorAll('[data-solo]').forEach((b) => b.setAttribute('aria-pressed', SOLO === b.dataset.solo)); document.querySelectorAll('[data-mute]').forEach((b) => b.setAttribute('aria-pressed', MUTE.has(b.dataset.mute))); soloText(); }
 $('log').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; audio(); await load(); sfx(b.dataset.s, 0, 0, pickOf(b.dataset.s)); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300); });
