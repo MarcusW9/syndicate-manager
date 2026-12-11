@@ -166,7 +166,7 @@ export function runnerOf(op, approach, seat = 0) {
     id: op.id, handle: op.handle, role: op.role, seat, hp: Math.max(FIGHT.hpUnit, max - hurt), max,
     absorb: 0, soak: soakOf(a.value), armourName: a.name, weapon: w.name, ap: (w.pierce ?? 0) > 0, strong: strongMargin(), hit: melee ? closeHit : hitOf(w.damage),
     melee, close: null, closeRoll: cb.roll, closeHit,
-    bow: !melee && !!w.bow, // a folding bow (2026-12-06): its own moves and payload work only with one (moveOf, payloadOf)
+    bow: !melee && !!w.bow, // a folding bow (2026-12-06): its arrows' own picture and words; its pieces work with any weapon since 2026-12-11 (moveOf, payloadOf)
     arrow: bowLook(op, !melee && !!w.bow), // the stage's bow shot (the string's glow); picture only, null for anything but a bow
     assault: !melee && !!w.assault, // an assault rifle in hand (2026-12-10): Suppress, a player order (FIGHT.suppress)
     // The Liner (the laser blaster, 2026-12-10): `liner` gates Bank and its own moves (moveOf); `bankHit` is a bank's hit (one damage
@@ -659,9 +659,9 @@ const canAct = (e, st) => (st === 'exposed' ? e.absorb > 0 : st === 'shaken' ? b
 const STATUS_LINE = { infected: 'infect', burning: 'burn', marked: 'mark', exposed: 'expose', shaken: 'shake', pinned: 'pin' };
 
 /** The runner's move as the fight plays it, or null: a gun move needs a gun (owner, 2026-12-01), a bow move a bow (2026-12-06). */
-export const moveOf = (r) => { const mv = MOVES[r.build?.move]; return !mv || (mv.gun && r.melee) || (mv.bow && !r.bow) || (mv.liner && !r.liner) ? null : mv; }; // a Liner move a Liner (2026-12-10)
+export const moveOf = (r) => { const mv = MOVES[r.build?.move]; return !mv || (mv.gun && r.melee) || (mv.liner && !r.liner) ? null : mv; }; // a Liner move a Liner (2026-12-10); the bow's pieces any weapon (2026-12-11)
 /** The runner's payload as the fight plays it, or null: a bow payload (Surge Arrow) needs a bow. */
-export const payloadOf = (r) => { const pay = PAYLOADS[r.build?.payload]; return !pay || (pay.bow && !r.bow) ? null : pay; };
+export const payloadOf = (r) => PAYLOADS[r.build?.payload] ?? null; // any weapon carries any payload, Surge Arrow included (2026-12-11)
 /** Is the body outside what the payload can touch: immune to it (said), or not of the kind it works on (`only`, said nothing)? */
 const untouched = (kind, id) => immuneTo(kind, id) || offTarget(kind, id);
 
@@ -1386,8 +1386,9 @@ export function playRound(b, rng) {
   };
   const strike = (r, n, named, mode = null) => {
     const e = b.enemies.find((x) => x.n === n);
-    const close = mode === 'counter' || (!!r.melee && mode !== 'bounce' && mode !== 'through' && mode !== 'first');
-    const said = mode === 'bounce' && r.liner ? 'beam' : mode;
+    const close = mode === 'counter' || (!!r.melee && mode !== 'bounce' && mode !== 'first'); // Through and Through from a close weapon: a blow (2026-12-11)
+    // Through and Through says it in the weapon's words (2026-12-11, any weapon): an arrow, a round, a beam, or a blow that carries on.
+    const said = mode === 'bounce' && r.liner ? 'beam' : mode === 'through' && !r.bow ? (close ? 'throughBlow' : r.liner ? 'throughBeam' : 'throughRound') : mode;
     const k = (key) => (said ? key.replace('attack', said) : close ? key.replace('attack', 'close') : key);
     const banks = !close && r.liner && (mode == null || mode === 'first' || mode === 'overcharge');
     const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
