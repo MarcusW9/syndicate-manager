@@ -165,3 +165,112 @@ The owner's picks the same day: **a building opens in the side view** (building 
 from above** is the hall's map; **dorms upgrade** Bunks → Capsules → Pods, with quicker healing as well as rest. Regenerate:
 `ONLY=compound node …/capture.mjs` and `node …/render-compound.mjs` (`compound.mjs`, `compoundart.mjs`).
 
+
+## F: the side view with people drawn in profile (owner: "yes build the option 1 mockup")
+
+S again, with the one thing the owner objected to changed: no face tokens on bodies. Each person is drawn whole, in profile, from
+the same face data as their portrait (`ui/art.js faceOf`, `lightOf`): skin, hair style and colour, a dyed streak, hat, mask,
+glasses or visor, chrome, facial hair, earring, monk robes, and their city light as the rim along the lit edge. One new pick, the
+clothes (a jacket colour and cut: bomber, hoodie, coat, vest, track top; trousers; one in four in white trainers), comes from a seed
+of its own (`id|name|outfit`) so nothing the portrait picks moves. Flat colour, hard light and shadow planes, no outlines (ART.md);
+the light stays on the world's right whichever way someone faces. About 188 units tall against a 340-unit storey.
+
+They are SVG with a jointed rig (hips, knees, shoulders, elbows, head) animated in the page (`figure.mjs PF_RIG`): standing and
+breathing, a walk whose stride matches its speed so the feet don't slide, a run with a forward lean, sitting at a seat's height,
+typing, eating, talking, pointing at the board, asleep in a bed under a blanket that rises and falls (eyes shut), hurt with a
+bandage. Poses come from where someone is and what state they're in, as the game would read them, never at random. The same
+building, people and moves as S, so the two clips compare.
+
+| Shot | What |
+| --- | --- |
+| `F-home` | Now, on a desktop: Brass eating at the Canteen table, Gale asleep in her bunk, Static at the terminal, Valve at the board, Mist hurt in the Clinic bed |
+| `F-home-phone` | The whole building on a phone: everyone about 45px tall, readable by hair, hat and jacket colour, with their name chip |
+| `F-home-phone-zoom` | Pinched in on the Work board with Static tapped: a ring at the feet and a card with the face, where they are, "Tap again to open" (nothing is shown only on hover) |
+| `F-clip.mp4` | 34 seconds, 1440x900: S's moves (Static to the Clinic, Valve to the terminal, Brass down the fire escape), then the raid: everyone looks up (a red "!"), Gale out of her bunk and running up the fire escape to the nest, the rest running out of the front door, then the compound |
+| `F-sheet` | The twelve runners of the save up close: portrait, standing, two walking frames, running, sitting, at a terminal, asleep, facing left |
+| `F-walk` | Static's walk and run cycles, eight frames each |
+
+What it shows: from a portrait you can pick out the figure (Valve's hat, Spool's dyed buzz, Thimble's cyan bob, Hex's long hair
+and glasses, Brass's curls and red bomber), and the side view's strengths from S stay. What it doesn't settle yet: the motion is
+done in code and is serviceable rather than lovely (Fallout Shelter's charm is mostly its animation), and two people with the same
+hair can be told apart only by their clothes. If the motion needs to be better, the parts and the face data carry over to a rig
+made in Rive. Regenerate: `ONLY=figures node …/capture.mjs` (`figures.mjs`, `figure.mjs`; needs ffmpeg) and `node …/figsheet.mjs`.
+
+
+## G: body shapes, armour and weapons (owner: "how a more artistic approach in body shape like the fallout shelter look like or chibi")
+
+F's people, rig and moves, in two more body shapes, then dressed for work. Nothing new is picked per person: the same face data,
+clothes and city light, with the proportions changed by a build (`figure.mjs BUILDS`): **real** (F, about seven heads tall),
+**stocky** (a head half again as big, short thick legs, wide hands and boots, a little neck: the Fallout Shelter direction) and
+**chibi** (a head twice as big, rounded, half-length legs, big eyes). All three stand at about the same height, so the building and
+its furniture don't change; the rig solves sitting, sleeping and the blanket from each shape.
+
+Most of the time they'll be seen kitted out, so each person also has an **armour** kit (from a seed of its own, `id|name|kit`): back
+and front plates, a cummerbund and pouches, a strip of LEDs in their own light, a pauldron and bracer, knee pads and shin guards,
+heavy boots with a neon sole, dark gloves and an earpiece with a mic. They carry the game's own weapons, drawn by the game's own gear
+art (`core/gear.js makeItem`, `ui/art.js gearArt`): a rifle slung on the back, a pistol in a thigh holster, the folding bow folded
+on the back, nunchaku in the belt; raised to aim, the hands are solved onto the grip and the barrel (two-joint reach), the bow held
+upright with the string drawn to the cheek. On the stocky and chibi heads that hold put the bow and string across the face
+(short arms can't reach past a big head), so there the bow drops below the chin, cants forward and is drawn to the chest; the
+nunchaku come down to the chest, the earpiece loses its mic boom (it read as a mouth) and the brow grows half as much as the eyes. Mist: custom rifle; Gale: bow; Valve: nunchaku; Static: verified pistol; Brass: rifle;
+Spool: pistol; Hex: premium rifle.
+
+| Shot | What |
+| --- | --- |
+| `G-lineup` | The seven with weapons: portrait, then real, stocky and chibi standing side by side in street clothes |
+| `G-armour-lineup` | The same in armour, weapons up, the three builds side by side |
+| `G-armour-real`, `G-armour-stocky`, `G-armour-chibi` | Each build in armour: standing (weapon at rest), walking, running, aiming, facing left |
+| `G-sheet-stocky`, `G-sheet-chibi` | F's sheet (every pose) in the other two shapes |
+| `G-walk` | The walk and run cycles in all three shapes |
+| `G-home-stocky`, `G-home-chibi` (and `-phone`, `-phone-zoom`) | F's home stills in each shape |
+| `G-raid-real`, `G-raid-stocky`, `G-raid-chibi` | A raid: the alarm on, Mist hurt in the Clinic bed, Gale aiming from the roof nest, Valve, Static and Brass in armour running for the door with their weapons |
+| `G-clip-stocky.mp4`, `G-clip-chibi.mp4` | F's 34-second clip in each shape |
+| `G-base-real.mp4`, `G-base-stocky.mp4`, `G-base-chibi.mp4` | The base close up (owner: "in the base definitely looks good can I see them animated"): the building alone, 1280 wide, so people are about 150px tall; everyone at rest for a few seconds, then the clip's moves (Static to Mist with noodles, Valve to the terminal, Brass down the fire escape), the raid called and everyone out |
+
+What it shows: the stocky and chibi shapes read better at phone size (the head carries the face data, and that is what tells people
+apart), and they suit a home that is mostly people eating, sleeping and lounging; real suits the fights and the armour best, where
+the kit and the weapon read at their true size. Chibi makes the guns toy-like, which cuts against the tone in a raid; stocky keeps
+some weight. Not decided: the owner is still exploring the art direction. Regenerate: `ONLY=builds node …/capture.mjs` (stocky
+and chibi homes, raids and clips), `ONLY=figures node …/capture.mjs` (F and `G-raid-real`) and `node …/figsheet.mjs` (every sheet
+and lineup); `ONLY=base node …/capture.mjs` for the three base close-ups. The owner's call after G: the figures are for the base,
+not for fights, for now (hard to read at fight scale).
+
+
+## H: the chibi with a cooler look (owner: "Can I see the chibi prototypes with a bit more cooler look")
+
+**In the game since 2026-12-10** (owner: "Add to game now I think settled"): the taller chibi (`sd`, `cool`) and the side view are ported to `src/ui/figure.js`, `src/ui/figrig.js`, `src/ui/sideart.js` and `src/ui/sideview.js`. The files here stay as they were, the record of the mockups.
+
+After G the owner set fights aside for these figures ("in the base definitely looks good") and asked for the chibi to look cooler.
+A style of its own (`figure.mjs`, `style: 'cool'`), over the same face data, so who's who doesn't move: sharper almond eyes with a
+catchlight in their own city light, a straight brow set low, a flat mouth instead of the smile, a jaw; techwear over the same
+clothes (a high collar edged in neon, neon piping down the jacket and round the hem in their light, a strap and tag on the chest,
+cargo pockets with a knee strap, cuff stripes, dark gloves, chunky boots with a glowing sole; the white trainers stay white); and
+a looser stance (feet apart, chin up, arms back). Shown on the chibi as it was and on a taller chibi, **sd**: the head a little
+smaller (1.8 against 2.1), the legs longer, the eyes a little smaller, so it reads less like a toddler.
+
+| Shot | What |
+| --- | --- |
+| `H-lineup` | The seven: portraits, then the chibi as in G, the cool chibi, and the cool taller chibi |
+| `H-sheet-cool`, `H-sheet-sd` | Every pose for all twelve runners, cool, in each shape |
+| `H-base-chibi.png`, `H-base-sd.png` | The base close up at rest, cool, in each shape |
+| `H-base-chibi.mp4`, `H-base-sd.mp4` | The base close up animated (as `G-base`): at rest, moving between rooms, the raid called and everyone out |
+| `H-moves-sd.mp4` (and `.gif`) | The owner's pick so far ("cool taller looks good") up close: seven of them side by side through every move the base uses (at rest, walking and running on a floor that moves at their pace, sitting, at a terminal, eating, talking, the alarm, asleep); `node …/hmoves.mjs` |
+
+**Motion, second pass** (owner: "make the animation smoother with more bounce can the stairs animation be slightly more
+careful ... right now it clearly looks like theyre sort of gliding up"). In the rig (`figure.mjs PF_RIG`): springs instead of plain
+easing (stiff and nearly critical while moving; softer with a little overshoot between poses, so sitting, standing and stopping
+settle), stepped implicitly so a slow frame can't throw them; a walk and a run with weight (the body drops onto each footfall and
+springs up as the legs pass, a little squash on contact, the head and elbows a beat behind, the shoulders rolling); breathing,
+a sway and a weight shift at rest. The stairs: each flight of the fire escape is now ten treads with a sawtooth stringer and a
+handrail (`roomhifi.mjs`, `STAIR_TREADS`), and a figure climbs them a tread a footstep (`figures.mjs walk`): the body moves tread
+to tread with an ease (the push, then the weight settling) while the legs step in time, a high knee and a lean in on the way up,
+a reaching leg and a bending knee on the way down, eyes on the steps. Earlier clips (F, G) keep the first motion; that's the
+history.
+
+| Shot | What |
+| --- | --- |
+| `H-stairs-sd.mp4` | The fire escape up close, the camera following: Brass down two floors, then Gale up to the roof when the alarm goes |
+| `H-moves-sd.mp4`, `H-base-sd.mp4`, `H-base-chibi.mp4` | Re-recorded with the new motion |
+
+Regenerate: `node …/hsheet.mjs` (the lineup and sheets), `ONLY=cool node …/capture.mjs` (the base stills and clips and the stairs
+close up; `ONLY=stairs` for that alone) and `node …/hmoves.mjs`.

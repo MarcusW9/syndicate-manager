@@ -19,7 +19,19 @@ export const TRAIT_TAGS = {
   chromed: ['chrome'],
   superstitious: ['superstitious'],
   lone_wolf: ['cold', 'wary'],
+  pack_animal: ['warm'],
+  redliner: ['hot'],
+  perfectionist: ['calm'],
+  quiet_company: ['calm', 'wary'],
+  wingman: ['warm', 'calm'],
+  ghost: ['cold', 'wary'],
+  machine_hater: ['hot'],
+  finisher: ['cold'],
+  storm_steady: ['calm'],
 };
+
+// Born traits that never come together on one recruit (2026-12-10): each pair pulls the opposite way.
+export const TRAIT_CLASHES = [['lone_wolf', 'pack_animal'], ['redliner', 'perfectionist']];
 
 export const ROLE_TAGS = {
   medic: ['calm'],

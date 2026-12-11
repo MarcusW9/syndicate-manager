@@ -73,7 +73,7 @@ test('skillMenu lists every skill once, held first, with the state of each', () 
 });
 
 test('skillMenu with nothing held: everything is ready or short, nothing is full', () => {
-  const m = skillMenu(runner({ stats: { combat: 20, cool: 20, tech: 20, medical: 20, piloting: 20, agility: 20, marksmanship: 20 }, track: { overwatch: { rifle: 9, drone: 9 }, bow: 9, liner: 9 } })); // liner: the Liner pieces' jobs (2026-12-10) // agility: the Counter's gate (2026-12-01); bow: the Stringer's and the bow pieces' jobs (2026-12-07)
+  const m = skillMenu(runner({ stats: { combat: 20, cool: 20, tech: 20, medical: 20, piloting: 20, agility: 20, marksmanship: 20, closeCombat: 20, awareness: 20 }, track: { overwatch: { rifle: 9, drone: 9 }, bow: 9, liner: 9, close: 9 } })); // agility: the Counter's gate (2026-12-01); bow: the Stringer's and the bow pieces' jobs (2026-12-07); liner: the Liner pieces' jobs (2026-12-10); closeCombat, awareness, close: the Duelist and the Lookout (2026-12-10)
   assert.ok(m.items.every((i) => i.state === 'ready' && !i.full));
 });
 test('skillMenu: a specialisation also needs its jobs on overwatch (a shown gate since the level-ups, 2026-11-20)', () => {

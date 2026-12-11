@@ -264,6 +264,8 @@ export const FIGHT_JOBS = {
   someone_to_cover: 'holdYard', whose_book: 'holdYard', leave_one_light: 'holdHack',
   vacant_possession: 'holdExtract', under_objection: 'holdHack',
   above_the_waterline: 'holdExtract', before_the_survey: 'holdHack', land_under_water: 'holdExtract',
+  // Pitches I and J of the top-tier handoff (2026-12-10, docs/sims/threat5-fight-jobs-2026-12-10.md).
+  a_clean_record: 'holdHack', last_manifest: 'holdExtract',
 };
 
 // The priority words an order's tie-breaks may use (spec 12; the grammar is core/fight.js enemyOrder).
@@ -320,7 +322,10 @@ export const FIGHT_RECIPES = {
   off_the_pace: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // Silver Fan runners come up from the Undercroft when the crew brings the evidence ashore
   before_the_fault: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // hired hands come up the lower stair when the pickup pulls in
   impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: ['police', 'policeDrone'] }] }, // the patrol launch sends its boarding pair (three on a full watch), or puts its spotters up (2026-12-10), when the pound reports a forced release
-  below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] },
+  below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
+  // Pitches I and J of the top-tier handoff (2026-12-10; docs/sims/threat5-fight-jobs-2026-12-10.md). Threat 5, so no backup calls (the 2026-11-20 rule).
+  a_clean_record: { maxExtraEnemies: 0, waves: [{ round: [3, 4], count: [2, 3], kind: ['drone', 'swarmDrone'] }] }, // the open archive launches the ward's security drones, or a swarm of them
+  last_manifest: { maxExtraEnemies: 0, waves: [{ round: [2, 4], count: 1, kind: 'hired' }] }, // the last of AHL's hired scuttling crew, left to watch the charges, comes up from the engine room (when depends on how loud the lashings went)
   // Police at the jobs whose stories already bring them (2026-12-11, owner: "Do all four"; docs/sims/police-waves-2026-12-11.md). Placeholders
   // the owner may reword; the numbers are measured.
   // Drones at the jobs whose stories already have them (2026-12-11, the same ask; docs/sims/drone-waves-2026-12-11.md).
@@ -328,5 +333,5 @@ export const FIGHT_RECIPES = {
   quiet_hours: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'drone' }] }, // the drone over the courtyard calls its pair, in place of the alarm's reinforcements
   kidnap: { waves: [{ round: [4, 6], count: 2, kind: 'police' }] }, // somebody called the police about the noise: a patrol pair comes up the street
   low_water: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the Wet Sleeve patrol on the service road comes over, or puts its spotters up
-  quarter_to_two: { waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the police boat's beam finds the pier: officers off the launch, or its spotters // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
+  quarter_to_two: { waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the police boat's beam finds the pier: officers off the launch, or its spotters
 };

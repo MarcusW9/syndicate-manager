@@ -225,6 +225,10 @@ export const FIGHT_TEXT = {
   'shotDown': '{enemy} hits {who}, who goes down.',
   'shotDead': '{enemy} hits {who} during the pull-out. {who} is dead.',
   'flanked': '{enemy} outflanks {who}.',
+  // The Lookout (2026-12-10; data/specialisations.js): a flank called in time from overwatch, and the mark at the start of the fight
+  // (their other wordings in FIGHT_TEXT_VARIANTS).
+  'flankCalled': '{lookout} calls it from outside: {enemy} tries to get round {who}, and {who} turns in time.',
+  'lookoutMark': '{who} calls it from outside: {enemy} is the one to watch.',
   'backupCalled': '{enemy} gets the call for backup out.',
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
@@ -458,6 +462,16 @@ export const FIGHT_TEXT_VARIANTS = {
     '{who}\'s round fries {enemy}.',
     '{enemy} shorts out and drops under {who}\'s fire.',
     '{enemy} goes dark in a shower of sparks from {who}\'s round.',
+  ],
+  'flankCalled': [
+    '{lookout} calls it from outside: {enemy} tries to get round {who}, and {who} turns in time.',
+    '{enemy} goes wide for {who}. {lookout} sees it first, and {who} stays in cover.',
+    '{lookout} spots {enemy} circling for {who} and calls it, and {who} turns to face them.',
+  ],
+  'lookoutMark': [
+    '{who} calls it from outside: {enemy} is the one to watch.',
+    '{who} picks out {enemy} for the crew before anyone moves.',
+    '{who} has {enemy} picked out from outside before the first shot.',
   ],
   'mark': [
     '{who} marks {enemy} for the crew.',

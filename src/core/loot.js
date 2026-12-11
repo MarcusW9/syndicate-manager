@@ -102,7 +102,8 @@ export function spoilsFor(state, threat, { heist = false } = {}) {
   const odds = tierOdds(threat);
   const named = (odds.apex ?? 0) > 0 && Object.keys(APEX_GEAR).some((id) => !(state?.apexFound ?? []).includes(id));
   const best = [...LADDER].reverse().find((t) => t !== 'apex' && (odds[t] ?? 0) > 0) ?? LADDER[0];
-  return { chance: heist ? 1 : LOOT.chance, best, named, floor: heist ? LOOT.heistFloor : null };
+  // second: the chance a job that leaves a piece leaves another (core/loot.js secondLootFor, 2026-12-10).
+  return { chance: heist ? 1 : LOOT.chance, best, named, floor: heist ? LOOT.heistFloor : null, second: LOOT.second?.[threat ?? 3] ?? LOOT.second?.[3] ?? 0 };
 }
 
 /**
@@ -121,13 +122,28 @@ export function lootFor(state, jobKey, { threat = null, heist = false } = {}) {
   }
   if (!drop) {
     moveCash(state, LOOT.scrap, 'Scrap fenced');
-    return { tone: 'plain', text: `No gear this time. The crew fenced scrap for ${money(LOOT.scrap)}.` };
+    return { tone: 'plain', text: `No gear this time. The crew fenced scrap for ${money(LOOT.scrap)}.`, scrap: LOOT.scrap }; // scrap: the report's spoils row says so (2026-12-09)
   }
   const item = stashIt(state, drop.apex ? makeApex(state, drop.apex) : makeItem(state, drop.type, drop.tier), 'job');
   const what = item.name ? `${item.name} (${itemName({ ...item, tier: null }).toLowerCase()})` : itemName({ ...item, tier: null });
   // An Apex piece's line names the piece (the report shows its history and its unique perk from data/apexGear.js).
   if (item.apex) return { tone: 'good', text: `Gear from the job: ${what}. A named piece.`, ...lineFor(item) };
   return { tone: 'good', text: `Gear from the job: ${what}.`, ...lineFor(item) };
+}
+
+/**
+ * A second piece from the same job (owner, 2026-12-10): only after the first left a piece (first: lootFor's line, with a uid), LOOT.second's
+ * chance by the job's threat, from its own hashRng (so no other roll moves); the tier by the threat's odds, at least Standard, an Apex
+ * only if one is still out there. Mutates state. Returns the line or null.
+ */
+export function secondLootFor(state, jobKey, first, { threat = null } = {}) {
+  if (!first?.uid) return null;
+  const rng = hashRng(state.seed, 'loot2', jobKey, state.day);
+  if (rng() >= (LOOT.second?.[threat ?? 3] ?? LOOT.second?.[3] ?? 0)) return null;
+  const drop = rollDrop(rng, state.apexFound ?? [], { threat, floor: 'standard' });
+  const item = stashIt(state, drop.apex ? makeApex(state, drop.apex) : makeItem(state, drop.type, drop.tier), 'job');
+  const what = item.name ? `${item.name} (${itemName({ ...item, tier: null }).toLowerCase()})` : itemName({ ...item, tier: null });
+  return { tone: 'good', text: `And a second piece: ${what}${item.apex ? '. A named piece' : ''}.`, ...lineFor(item), second: true };
 }
 
 /**

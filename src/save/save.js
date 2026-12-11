@@ -1439,9 +1439,19 @@ function migrate(state) {
     state.version = 120;
   }
   if (state.version === 120) {
-    // v121: a raid's raiders are fixed when its call is posted (2026-12-11, `raid.kinds`, core/raids.js raidKinds), so the call says who is on
-    // the stairs and the fight brings exactly them. A raid called before has none; its fight works them out from the threat, as it did.
+    // v121 (2026-12-10): the born traits after Lone Wolf and the Duelist (data/traits.js, data/specialisations.js). A fight runner carries
+    // `born` (Pack Animal, Machine Hater, Finisher: core/fight.js bornFight) and `duel` (the Duelist, fighting close). A fight in progress was
+    // built without them and plays on as it began: null on everyone. Overwatch's `lookout` reads missing as false; `op.track.close` starts at 0.
+    for (const b of [state.activeMission?.battle, ...(state.awayJobs ?? []).map((j) => j?.mission?.battle)]) {
+      if (b?.engine !== 2) continue;
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h.runner)]) if (r) { r.born ??= null; r.duel ??= null; }
+    }
     state.version = 121;
+  }
+  if (state.version === 121) {
+    // v122 (v121 on its branch): a raid's raiders are fixed when its call is posted (2026-12-11, `raid.kinds`, core/raids.js raidKinds), so the call says who is on
+    // the stairs and the fight brings exactly them. A raid called before has none; its fight works them out from the threat, as it did.
+    state.version = 122;
   }
   repairCrewsOut(state);
   return state;

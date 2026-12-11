@@ -6,7 +6,7 @@ import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave
 // The rows' display fields (2026-11-19: the plan's "why") come from the game's own helpers; they don't steer the search.
 import { rollNeed, nextBand } from '../src/core/squad.js';
 import { overwatchKit, kitsFor } from '../src/core/gear.js';
-import { crewRoll, effectiveStat, APPROACHES } from '../src/core/crew.js';
+import { crewRoll, effectiveStat, APPROACHES, spottedBodies } from '../src/core/crew.js';
 import { successChance, riskLabel, rollTarget, assessJob } from '../src/core/risk.js';
 import { availability, MAX_EXTRA_CREW, maxCrew } from '../src/core/crew.js';
 import { jobView } from '../src/core/jobs.js';
@@ -147,7 +147,9 @@ export function coverageRef(template, crew, approach, { threat = template.threat
       effective: riskLabel(eff), gap: riskLabel(eff) === 'extreme',
     };
   });
-  const spotted = APPROACHES[approach]?.detect && crew.length > template.crewSize ? crew.length - template.crewSize : 0;
+  // Quiet Company is never one too many (the born batch, 2026-12-10: the same rule as core/squad.js coverageOf).
+  const n = spottedBodies(crew);
+  const spotted = APPROACHES[approach]?.detect && n > template.crewSize ? n - template.crewSize : 0;
   const first = rows.find((r) => r.fight);
   const finale = template.finaleFight ? fightArgs(incidentDifficulty(template, am, template.finaleFight), 'target', true) : null;
   return { rows, spotted, toughest: worstRisk(rows.map((r) => r.effective)), fight2: crew.length ? finale ?? (FIGHT_JOBS[template.id] && first ? fightArgs(first.diff, first.zone) : null) : null };

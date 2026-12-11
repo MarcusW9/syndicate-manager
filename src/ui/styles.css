@@ -310,6 +310,8 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
   .opgrid__about { grid-area: about; }
   .opgrid__stats { grid-area: stats; }
   .opgrid__dev { grid-area: dev; }
+  .opgrid--lead { grid-template-areas: "about stats" "terms dev"; } /* a lead's page: Terms and Hire under the traits, last on a phone (2026-12-10) */
+  .opgrid__terms { grid-area: terms; }
   /* Desktop: use the width. Lists of cards run two or three across; paired sections sit side by side. */
   .list--cols { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; }
   .cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
@@ -928,6 +930,18 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .tbadge.is-open .tbadge__oct { background: color-mix(in srgb, var(--c) 30%, var(--panel)); }
 .tbadge.is-open .tbadge__name { color: var(--c); }
 .tbadge:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.tbadges--small { display: flex; flex-wrap: wrap; gap: 8px 4px; } /* a name's traits (ui/tongs.js nameBadge; A3 of docs/mockups/2026-12-10-name-badges/) */
+.tbadges--small li { width: 84px; }
+.tbadges--small .tbadge { cursor: default; }
+.tbadges--small .tbadge__oct { width: 40px; height: 40px; }
+.tbadges--small .tbadge__oct .traitart { width: 28px; height: 28px; }
+.tbadges--small .tbadge__name { font-size: 0.6rem; letter-spacing: 0.05em; }
+.tbadges--small .tbadge__sub { font-size: 0.52rem; }
+.tbadge--unseen { --c: var(--muted); }
+.tbadge--unseen .tbadge__oct { background: transparent; color: var(--muted); }
+.tbadge--unseen .tbadge__oct::before { opacity: 0.45; }
+.tbadge--unseen .tbadge__oct b { position: relative; font-family: var(--display, inherit); font-size: 1rem; }
+.tbadge--unseen .tbadge__name { color: var(--muted); }
 .tipcard--earned { border-left-color: #5fe0a5; }
 .tipcard--lately { border-left-color: #ff9a5a; }
 .tipcard--born { border-left-color: var(--muted); }
@@ -2293,7 +2307,8 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .finale__tag { font: 600 0.66rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .finale__tag.is-good { color: #5fe0a5; } .finale__tag.is-warn { color: var(--warn); } .finale__tag.is-bad { color: var(--danger); } .finale__tag.is-star { color: #f2d541; }
 .finale__line { margin: 0; color: var(--muted); font-size: 0.9rem; }
-.finale__btns { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 8px; }
+.finale__btns { width: 100%; display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.finale__btns .btn { flex: 0 0 auto; min-width: 120px; min-height: 44px; padding-left: 22px; padding-right: 22px; } /* sized to their words (owner, 2026-12-10: "the buttons can be shorter themselves") */
 .finale__btns .btn--ghost { border: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .finale, .finale__card, .finale--stamped .finale__card, .finale__stamp, .finale__title, .finale__op { animation: none; } .finale__stamp { opacity: 1; } }
 
@@ -3049,6 +3064,10 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .tiertag { white-space: nowrap; }
 /* The tier as the picture's outline (owner, 2026-11-14): a drawn item shows its tier in its frame, so its row needs no
    tag. Standard keeps the plain frame; the tier's name stays in the item's own text and its aria-label. */
+/* The rarity as the picture's background too (owner, 2026-12-10: "on the other pages where the loot is they can stay normal but give them the
+   background colour for rarity"): the drawing's own dark backdrop (.gearart__bg) is cleared and the frame is filled in the tier's colour. */
+.tierframe { --tc: var(--tier-grey); background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 42%, #0b0d12), color-mix(in srgb, var(--tc) 16%, #0b0d12)) !important; }
+.tierframe .gearart__bg { fill: transparent; }
 .tierframe--green { --tc: var(--tier-green); }
 .tierframe--blue { --tc: var(--tier-blue); }
 .tierframe--purple { --tc: var(--tier-purple); }
@@ -3288,19 +3307,29 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
   .founder__traits, .founder__wage { font-size: 0.7rem; }
 }
 
-/* The finale (the result and the team) on a phone on its side (landscape audit, 2026-11-19): one tall column ran past the 390px screen, the
-   stamp cut off at the top and the Continue button below the fold. Two columns instead: the stamp and the pay on the left, the team on the
-   right, the buttons across the bottom. */
+/* The finale (the result and the team) on a phone on its side (landscape audit, 2026-11-19, two columns; owner 2026-12-10: "instead of sitting
+   next to each other in a row it should be under one another, Job, people, loot"): one column as on an upright phone, made shorter to fit 390px:
+   the chop smaller, smaller faces, the spoils small; the buttons stay pinned to the card's foot if it ever has to scroll. */
 @media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
-  .finale { padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); }
-  .finale__card { width: min(720px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 16px; row-gap: 6px; padding: 12px 16px 12px; align-items: center; }
-  .finale__card > .finale__kicker, .finale__card > .finale__stamp, .finale__card > .finale__title, .finale__card > .finale__pay { grid-column: 1; }
-  .finale__card > .finale__team { grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: center; }
-  .finale__card > .finale__line { grid-column: 2; grid-row: 4; }
-  .finale__card > .finale__btns { grid-column: 1 / -1; margin-top: 4px; }
-  .finale__stamp { margin: 2px 0; }
-  .finale__title { margin: 4px 0; }
-  .finale__op { padding: 6px 4px 6px; }
+  .finale { padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
+  .finale__card { width: min(560px, 100%); gap: 4px; padding: 8px 16px 0; }
+  .finale__stamp { margin: 2px 0 0; padding: 3px 8px 2px; } /* the chop keeps its stacked shape (owner: "not elongated"), only smaller */
+  .finale__stamp .seal__line { font-size: 0.9rem; }
+  .finale__stamp .seal__zh { margin-top: 2px; padding-top: 2px; font-size: 0.62rem; }
+  .finale__title { margin: 2px 0; font-size: 1.2rem; }
+  .finale__pay { margin: 0; font-size: 1.2rem; }
+  .finale__team { margin: 2px 0 0; gap: 8px; }
+  /* Each person a slim tile, the face beside the name and what happened to them (so the stacked chop fits, 2026-12-10). */
+  .finale__op { width: auto; min-width: 128px; grid-template-columns: 36px auto; grid-auto-flow: row; justify-items: start; align-items: center; column-gap: 8px; row-gap: 0; padding: 4px 10px 4px 4px; text-align: left; }
+  .finale__op .face { grid-row: 1 / span 4; }
+  .finale__op > :not(.face) { grid-column: 2; }
+  .finale__op .face, .finale__op .face svg { width: 36px; height: 36px; }
+  .finale__op b { font-size: 0.85rem; }
+  .finale__card > .spoilrow { margin: 2px 0 0; gap: 3px; }
+  .finale__card > .spoilrow .spoilrow__item { --sq: 48px; width: 112px; }
+  .finale__card > .spoilrow .spoilrow__items { gap: 6px; } /* close together, as upright (owner, 2026-12-10) */
+  .finale__line { margin: 0; font-size: 0.85rem; }
+  .finale__btns { position: sticky; bottom: 0; width: calc(100% + 32px); margin: 4px -16px 0; padding: 6px 16px 8px; background: #12151c; }
   /* The face-off sits over a map only about 300px wide here, so it takes the same small size it has on a phone held upright. */
   .duel { gap: 4px; padding: 10px 8px 44px; }
   .duel__face { width: 52px; height: 52px; }
@@ -3624,6 +3653,31 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .spoils__go .btn { min-height: var(--tap, 44px); }
 .spoils__go .btn span { display: block; font: 600 0.72rem system-ui, sans-serif; letter-spacing: 0; text-transform: none; opacity: 0.85; }
 .spoils__who { margin: 8px 0 0; color: var(--muted); }
+/* Nothing dropped (2026-12-09): the same frame, grey and flat, one line, not tappable. */
+.spoils--none { display: grid; grid-template-columns: 1fr; gap: 2px; cursor: default; padding: 8px 12px; }
+.spoils--none .spoils__eff { color: var(--muted); }
+/* The report at the job's end (ui/messages.js renderDebrief, 2026-12-09): inside the result card, under its title and pay. The spoils there and on the end card: a row of pieces, no panel (ui/gear.js spoilsStrip, 2026-12-10). */
+.resultcard .report--debrief { margin: 10px 0 14px; text-align: left; }
+.spoilrow { display: grid; justify-items: center; gap: 8px; margin: 10px 0 14px; }
+.spoilrow__kick { display: flex; align-items: center; gap: 10px; width: 100%; color: var(--muted); font: 700 0.72rem var(--display); letter-spacing: 0.2em; text-transform: uppercase; }
+.spoilrow__kick::before, .spoilrow__kick::after { content: ''; flex: 1; height: 1px; background: color-mix(in srgb, var(--muted) 35%, transparent); }
+.report--debrief .spoilrow { justify-items: start; } .report--debrief .spoilrow__kick::before { display: none; }
+.spoilrow__none { color: var(--muted); }
+/* Destiny's reward squares (2026-12-10): one size for every piece, the rarity's colour as the fill, a long gun corner to corner. */
+.spoilrow__items { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.report--debrief .spoilrow__items { justify-content: flex-start; }
+.spoilrow__item { --tc: var(--tier-grey); --sq: 72px; display: grid; justify-items: center; align-content: start; gap: 2px; width: calc(var(--sq) + 28px); min-width: 0; text-align: center;
+  animation: spoil-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; animation-delay: calc(0.15s + var(--i, 0) * 0.2s); }
+.spoilrow__item--green { --tc: var(--tier-green); } .spoilrow__item--blue { --tc: var(--tier-blue); } .spoilrow__item--purple { --tc: var(--tier-purple); } .spoilrow__item--gold { --tc: var(--tier-gold); }
+.spoilrow__pic { position: relative; display: grid; place-items: center; width: var(--sq); height: var(--sq); margin-bottom: 4px; overflow: hidden; padding: 6px; border: 1px solid color-mix(in srgb, #fff 35%, var(--tc));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 55%, #0b0d12), color-mix(in srgb, var(--tc) 20%, #0b0d12)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 12px color-mix(in srgb, var(--tc) 22%, transparent); }
+.spoilrow__pic svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.spoilrow__pic--long { padding: 0; }
+.spoilrow__pic--long svg { width: 118%; max-width: none; height: auto; transform: rotate(-32deg); }
+.spoilrow__name { color: var(--tc); font: 700 0.85rem/1.15 var(--display); letter-spacing: 0.03em; overflow-wrap: anywhere; }
+.spoilrow__kind { color: var(--muted); font: 600 0.7rem/1.15 var(--display); letter-spacing: 0.04em; }
+@keyframes spoil-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .spoilrow__item { animation: none; } }
 /* The spoils bay (2026-12-03, owner: slots lined up like the inventory, and the loot drops in; the more it is worth, the bigger the landing).
    A row of BAG.cols cells; the piece takes as many as it does in the carry grid (--n). On a report's first open (.spoils--drop) it falls into
    its slot; Custom and up add rings and rays and shake the card; Premium more; Apex flashes the card and throws sparks. Display only. */
@@ -5579,3 +5633,73 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .siteplan--art .sp-label { fill: #b5bdc9; stroke: rgba(5, 6, 10, 0.9); stroke-width: 3px; stroke-linejoin: round; }
 .siteplan--art .sp-label--hi { fill: #e9eef2; }
 .hallpage__plan .siteplan--art ~ .bgrid .bpart__name, .bplan .siteplan--art ~ .bgrid .bpart__name { paint-order: stroke; stroke: rgba(5, 6, 10, 0.85); stroke-width: 3px; stroke-linejoin: round; }
+
+
+/* ---- A building from the side, with its people (2026-12-10; ui/sideview.js, ui/sideart.js, ui/figure.js, ui/figrig.js) ----
+   The picture is 1560 units wide; --u is one unit (the scene is a size container). A person is a 0×0 box at their feet (or, lying,
+   at their face on the pillow) with the figure's 120 × 210 drawing around it; .pf-hit is the tap target (44px at least). On a
+   phone the scene is drawn about twice the screen's width and scrolls sideways, so the people stay big enough to read. */
+.sv-wrap { position: relative; margin: 8px 0 6px; }
+.sv-wrap > .sv-scene { margin: 0 auto; }
+.sv-scene { position: relative; width: 100%; aspect-ratio: var(--ar); container-type: inline-size; --u: calc(100cqw / 1560); overflow: hidden; background: #07090d; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.sv-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sv-room { position: absolute; z-index: 1; min-height: 44px; margin: -12px 0 0 -6px; padding: 0 8px; border: 0; background: transparent; color: var(--accent-2); font: 700 max(9px, calc(17 * var(--u))) var(--display); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+/* Building in the side view (2026-12-10): each room's name is a button; the plate behind it shows where it is tapped */
+.sv-room::before { content: ''; position: absolute; inset: 12px 0; z-index: -1; background: rgba(9, 11, 15, 0.8); clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); }
+.sv-room.is-empty { color: #f2d541; }
+.sv-room.is-empty::before { background: rgba(9, 11, 15, 0.86); box-shadow: inset 0 0 0 1px rgba(242, 213, 65, 0.6); }
+.sv-room.is-on::before { background: #0b3a38; box-shadow: inset 0 0 0 1px var(--accent-2); }
+.sv-room:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -10px; }
+.sv-pick { position: absolute; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 3px var(--accent-2), inset 0 0 40px rgba(61, 232, 216, 0.25); }
+.sv-floor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+.sv-sheet .btiles { margin-top: 8px; }
+.sv-sheet .btile.is-off { opacity: 0.55; }
+/* A raid's day in the side view (2026-12-10, owner's pick "Side view alarm"): the red wash pulses, the banner says it, and
+   everyone kitted up wears a blinking mark */
+.sv-wash { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(120, 10, 30, 0.12); box-shadow: inset 0 0 calc(160 * var(--u)) calc(40 * var(--u)) rgba(255, 40, 70, 0.55); animation: sv-wash 1.1s ease-in-out infinite; }
+@keyframes sv-wash { 50% { opacity: 0.45; } }
+.sv-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 8px; padding: 8px 16px; background: linear-gradient(180deg, #3a0f18, #24080e); border: 1px solid #ff3d5f; box-shadow: 0 0 24px rgba(255, 61, 95, 0.45); color: #ffd0da; font: 700 0.95rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.sv-banner span { font: 500 0.85rem var(--body, sans-serif); letter-spacing: 0; text-transform: none; color: #f2b8c4; }
+.pf .pf-alert { display: none; position: absolute; left: 0; top: calc((var(--ft, -196) - 40) * var(--u)); transform: translateX(-50%); width: max(8px, calc(22 * var(--u))); height: max(11px, calc(30 * var(--u))); background: #ff3d5f; clip-path: polygon(30% 0, 70% 0, 62% 62%, 38% 62%, 38% 74%, 62% 74%, 62% 100%, 38% 100%); animation: pf-blink 0.5s steps(2) infinite; }
+.pf.is-raid .pf-alert { display: block; }
+@keyframes pf-blink { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .sv-wash, .pf .pf-alert { animation: none; } }
+.sv-fl { position: absolute; z-index: 1; transform: translateY(-100%); padding: 0 5px; background: rgba(9, 11, 15, 0.7); color: #c9d2da; font: 700 max(10px, calc(26 * var(--u))) var(--display); letter-spacing: 0.08em; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.sv-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0 0 8px; }
+.pf { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; transition: left var(--d, 1s) linear, top var(--d, 1s) linear; }
+.pf .pf-svg { display: block; position: absolute; left: calc(-60 * var(--u)); top: calc(-200 * var(--u)); width: calc(120 * var(--u)); height: calc(210 * var(--u)); overflow: visible; }
+.pf.is-left .pf-svg { transform: scaleX(-1); }
+.pf:not(.is-left) :is(.rb, .sf), .pf.is-left :is(.rf, .sb) { display: none; }
+.pf:not(.is-lie) .pf-blanket, .pf.is-lie .pf-shadow { display: none; }
+.pf:not(.is-aim) .pf-w-held, .pf.is-aim .pf-w-rest { display: none; }
+.pf .pf-face-shut, .pf.is-shut .pf-face { display: none; }
+.pf.is-shut .pf-face-shut { display: inline; }
+.pf.is-picked { z-index: 4; }
+.pf.is-picked .pf-svg { filter: drop-shadow(0 0 calc(6 * var(--u)) var(--accent-2)); }
+.pf-hit { position: absolute; left: 0; top: calc(var(--ft) * var(--u)); transform: translateX(-50%); width: max(44px, calc(70 * var(--u))); height: max(44px, calc(-1 * var(--ft) * var(--u))); padding: 0; border: 0; background: transparent; pointer-events: auto; cursor: pointer; }
+.pf.is-lie .pf-hit { top: calc(-50 * var(--u)); left: calc(-30 * var(--u)); transform: none; width: max(44px, calc(210 * var(--u))); height: max(44px, calc(70 * var(--u))); }
+.pf.is-lie.is-left .pf-hit { left: calc(-180 * var(--u)); }
+.pf-card { position: absolute; z-index: 5; left: 0; bottom: calc(-1 * var(--ft) * var(--u) + 10px); transform: translateX(var(--cx, -50%)); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px; background: rgba(9, 11, 15, 0.95); border: 1px solid var(--accent-2); pointer-events: auto; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.pf-card[hidden] { display: none; }
+.pf.is-lie .pf-card { bottom: calc(60 * var(--u) + 10px); }
+.pf-card__t { display: grid; line-height: 1.2; }
+.pf-card__t b { font: 700 0.9rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.pf-card__t small { color: var(--muted); font-size: 0.76rem; }
+.pf.is-hurt .pf-card__t small { color: #ff8aa0; }
+.pf-z { position: absolute; left: calc(14 * var(--u)); top: calc(-64 * var(--u)); color: #9fc3d6; font: 700 max(9px, calc(26 * var(--u))) var(--display); font-style: normal; animation: pf-z 3.2s ease-in-out infinite; pointer-events: none; }
+.pf-z + .pf-z { left: calc(34 * var(--u)); top: calc(-90 * var(--u)); font-size: max(7px, calc(18 * var(--u))); animation-delay: 1.6s; }
+.pf.is-left .pf-z { left: calc(-30 * var(--u)); }
+.pf.is-left .pf-z + .pf-z { left: calc(-50 * var(--u)); }
+@keyframes pf-z { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+@media (prefers-reduced-motion: reduce) { .pf-z { animation: none; } .pf { transition: none; } }
+.sv-who { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.sv-who__b { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 4px 8px; background: transparent; border: 1px solid var(--line); color: var(--text); text-align: left; cursor: pointer; }
+.sv-who__b > span { display: grid; line-height: 1.25; }
+.sv-who__b b { font: 700 0.86rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.sv-who__b small { color: var(--muted); }
+.sv-who .is-hurt small { color: #ff8aa0; }
+.sv-who .is-away { opacity: 0.6; }
+@media (max-width: 699px) {
+  .sv-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .sv-scene { width: 190%; }
+}

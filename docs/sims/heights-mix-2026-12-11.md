@@ -118,3 +118,5 @@ The full suite's fame sim (`tests/fame-sim.test.js`, 60 careful runs) checks the
 The waves and the raids move nothing here; the mix moves the median 5% but the mean 0.25%: 24 runs end with the same cash, 16 richer,
 20 poorer, and the median sits on a gap in the middle of the spread (sorted runs 30 and 31 by the old mix: 81,870 and 84,340; the next
 is 88,530). The baseline was re-set to the measured 88,530 (the test's own note, and the decision log).
+
+On merging main (2026-12-11), main's paired check (`tests/fame-sim.test.js`: the same seeds with and without fame's payoffs) replaced the fixed baseline, so the re-set above is not kept.

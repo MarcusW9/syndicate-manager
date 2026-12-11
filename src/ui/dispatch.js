@@ -151,13 +151,13 @@ function urgentCard(msg, alertList) {
   }
   const lead = alertList.find((a) => a.kind === 'lead-last');
   if (!lead) return '';
-  const r = (state.recruits ?? []).find((x) => x.name === lead.name || x.handle === lead.name);
-  return `<button class="dsp-urgent dsp-urgent--btn" data-action="nav" data-id="crew">
+  const r = (state.recruits ?? []).find((x) => x.id === lead.id) ?? (state.recruits ?? []).find((x) => x.name === lead.name || x.handle === lead.name);
+  return `<button class="dsp-urgent dsp-urgent--btn" ${r ? `data-action="open-recruit" data-id="${esc(r.id)}"` : 'data-action="nav" data-id="crew"'}>
       ${r ? `<span class="dsp-urgent__face dsp-urgent__face--frame">${face(r)}</span>` : ''}
       <span class="dsp-urgent__text">
         <span class="dsp-urgent__kick">${WARN_ICON}Urgent · Last day to sign</span>
         <span class="dsp-urgent__title">Sign ${esc(lead.name)}, ${esc(lead.role)}?</span>
-        <span class="dsp-urgent__line">They walk tomorrow. Their page is on Roster › Leads.</span>
+        <span class="dsp-urgent__line">They walk tomorrow. Tap to see their page.</span>
       </span>
       <span class="dsp-urgent__more" aria-hidden="true">Answer ›</span>
     </button>`;
