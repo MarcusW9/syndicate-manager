@@ -50,11 +50,11 @@ try {
     };
     for (let i = 0; i < PAIRS.length; i++) {
       await openRunner(i);
-      await clip(`traits-${i + 1}`, 'h2:has-text("What they\'ve become")', '.tbadges');
+      await clip(`traits-${i + 1}`, '.opsub:has-text("What they\'ve become")', '.tbadges');
       const open = i === 0 ? 'Pack Animal' : i === 3 ? 'Ghost' : null;
       if (open) {
         await p.locator('[data-action="trait-tip"]').filter({ hasText: open }).first().click(); await p.waitForTimeout(250);
-        await clip(`${open.toLowerCase().replace(' ', '-')}-open`, 'h2:has-text("What they\'ve become")', '.tipcard');
+        await clip(`${open.toLowerCase().replace(' ', '-')}-open`, '.opsub:has-text("What they\'ve become")', '.tipcard');
       }
     }
     // The first runner's skills list: Duelist opened (ready), then Lookout (locked).

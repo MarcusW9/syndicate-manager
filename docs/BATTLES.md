@@ -21,6 +21,16 @@ committed fights) and kept within about 10 points of the job as it was:
   from it too. Across the Heights jobs within half a point of before (`docs/sims/heights-mix-2026-12-11.md`, `scripts/sim-heights-mix.mjs`).
 Tests: `tests/forcewaves.test.js`, `tests/raidforce.test.js`.
 
+## The second born batch in a fight, the Sapper and the Firestarter (2026-12-11, save v123)
+
+The second born batch (`drafts/PROPOSAL-traits-and-archetypes.md` section 5). As with the first, every number is in `dodgeOf`, the attack value in `strike` or the hit `landHit` takes, which the planning odds and the real fight both use, and `r.born`, `r.sapper` and `r.fire` are in `oddsKey`.
+
+- **Born traits** (`fight.js bornFight`, keys only for a trait the runner holds; `bornHit`): Opener +2 to hit in round 1, −1 from round 3; Crowd Fighter +1 to hit with four enemies up and +2 with five or more (capped at +2), −1 against the last one standing (`crowdHit`, by `enemiesUp`); Plate Reader −1 to hit a body that came into the fight with no plate, and against one that came in behind a plate (`armoured`: its kind's plates or the job's toughness plate, cracked or not) their hit is a weapon damage point heavier (`bornDamage`, `FIGHT.hitPerDamage` HP added before `landHit`: 3 HP on a plain hit, which then gets through a plate it would only have cracked, and doubled with the rest of a strong hit).
+- **Sapper** (`data/specialisations.js sapper`: `kit: 'charges'`, inside, Demolitions 10, three loud jobs carrying breaching charges, counted in `op.track.charges` at the job's end for a survivor carrying them on a loud approach or a job gone loud). `r.sapper` is set only for a Sapper carrying charges (`gear.js carried`). At the start of round 1, after the Lookout's mark and before First arrow, each Sapper standing throws one charge into the enemy group with the most bodies up (then the lowest group number): every body in it with a plate loses one (no hit, so nothing a hit sets off), the ones of a kind that breaks and runs (`breaks`) are shaken (payload `sapper`; counted as gone in their group's flee check), the fight is no longer quiet (`b.quiet`) and draws 1 more heat (`b.heat`). Lines `sapperCharge`, or `sapperChargeBare` when nobody had a plate. Once a fight (`r.sapper.used`).
+- **Firestarter** (`firestarter`: `kit: 'incendiary'`, inside, Demolitions 8, Shooting 10, three jobs on which they fought with Incendiary Rounds, counted in `op.track.incendiary` as the job's first such fight starts, `runfight.js startFight`, once a job: `am.incendiaryFought`). `r.fire`: a burn they start (`put`) lasts one round more (three) and carries `fire`. When a body burning with their fire goes down (`fall`, a tick or a hit alike), every other body up in its group of a kind that breaks and runs is shaken (payload `firestarter`, line `fireShake`). The draft's "a burning enemy that breaks" is read as one that drops: bodies run as a group, so none is left to see one run.
+
+Tests: `tests/bornbatch2.test.js`, `tests/saves.test.js` (v122 to v123).
+
 ## Born traits in a fight, the Duelist and the Lookout (2026-12-10, save v121)
 
 The first born batch (`drafts/PROPOSAL-traits-and-archetypes.md` section 5). Every number is in `dodgeOf` or the attack value in `strike`, which the planning odds and the real fight both use, and `r.born`, `r.duel` and `b.overwatch.lookout` are in `oddsKey`.
@@ -127,7 +137,7 @@ and on the map (`ui/foeart.js`; ART.md "Faction portraits"). Tests: `tests/polic
 count is still `COUNT_BY_THREAT` by the raid's threat). A police raid sends patrol officers; from threat 3 (heat 9) a riot officer leads it,
 and half of those raids (a hash of the raid's id) put a police spotter up in place of an officer (`data/raids.js RAID_FORCE`). Glass Heights
 has no police: its raids are corporate security (`RAID_POLICE.heights.force`). A gang sends its enforcers as before. The raid call says who is
-on the stairs (`raidersLine`), and the call fixes them: `raid.kinds` is set when the call comes (save v123), so heat moving
+on the stairs (`raidersLine`), and the call fixes them: `raid.kinds` is set when the call comes (save v124), so heat moving
 before the crew answers cannot change who is on the map. In a fight that never takes reinforcements (`holdHall`), a backup card is played as an alarm, a dead radio call,
 instead of being skipped (`fight.js draw`): skipped, corporate security aimed every round where the police aim two in three. Measured in
 `docs/sims/raids-2026-12-11.md`: across raids the hall is kept within 7 points of before at every threat and crew size; for one defender a riot

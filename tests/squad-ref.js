@@ -114,7 +114,7 @@ export function coverageRef(template, crew, approach, { threat = template.threat
     const inc = incidentById(id);
     const diff = incidentDifficulty(template, am, inc);
     const base = { id, name: inc.name, zone, where: sometimes ? 'Sometimes, inside' : ZONE_NOTE[zone], danger: !!inc.danger, diff, parts: difficultyParts(template, am, inc, template.baseThreat ?? template.threat) };
-    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel }) : null;
+    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true }) : null;
     if (!h) return { ...base, handler: null, chance: 0, risk: 'extreme', withSave: null, effective: 'extreme', gap: true };
     const save = inc.danger ? bestSave({ victim: h.roll.op, able: crew, overwatch: ow, overwatchOp: ow ? overwatch.op : null, zone, diff }) : null;
     // Unsaved danger becomes a fight: a fight won with nobody at death's door counts as getting
@@ -162,7 +162,7 @@ function squadScore(template, crew, approach, overwatch, threat) {
   const odds = rows.map((r) => (r.handler ? 1 - (r.fight ? r.fight.chance * (1 - r.fight.win) : (1 - r.chance) * (1 - (r.withSave?.chance ?? 0))) : 0));
   const target = rollTarget({ ...template, threat });
   for (const stat of template.keyStats) {
-    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize });
+    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize, opening: true }); // the plan reads the job's opening (2026-12-11)
     odds.push(roll ? successChance(roll.value, target) : 0);
   }
   return odds.reduce((a, b) => a + b, 0) / odds.length;

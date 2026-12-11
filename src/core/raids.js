@@ -299,7 +299,7 @@ export function checkRaids(state) {
       continue;
     }
     raid.called = true;
-    raid.kinds = raidKinds(raid, raidThreat(state, raid.district, raid)); // who is on the stairs, fixed now: the call names them and the fight brings them (v123)
+    raid.kinds = raidKinds(raid, raidThreat(state, raid.district, raid)); // who is on the stairs, fixed now: the call names them and the fight brings them (v124)
     const call = callMessage(state, raid);
     state.inbox.unshift(call);
     // Not deciding is a decision (owner, 2026-11-09): the stated plan stands, and with none, whoever is home

@@ -48,6 +48,25 @@ export const SPECIALISATIONS = {
     desc: 'On overwatch with any kit: at the start of a fight they mark the enemy most likely to land a shot (a mark does nothing alone, but Breacher and Rout use it), and while they are up, a flank is called in time and leaves nobody in the open.',
     offer: '{op} watches the whole yard from up there, not just what\'s in front of the kit. Three jobs outside and they call things before the crew sees them. A bit more practice and they\'d be a Lookout.',
   },
+  // The second batch's archetypes (2026-12-11; the draft's section 3a). The Sapper: inside, carrying breaching charges (`kit: 'charges'`: the jobs
+  // it counts are loud jobs, a loud approach or gone loud, on the inside team carrying them: core/mission.js finish, op.track.charges). Read in a
+  // fight by core/fight.js runnerOf `sapper` (only while they carry charges): at the start of round 1, one charge into the enemy group with the most
+  // bodies up cracks a plate on each body in it that has one and shakes the ones that break and run; the fight draws `heat` more. Once a fight.
+  sapper: {
+    name: 'Sapper', kit: 'charges', inside: true, needs: { demolitions: 10 }, jobs: 3,
+    effect: { crack: 1, shake: true, heat: 1 },
+    desc: 'Inside, carrying breaching charges: at the start of a fight they throw one into the biggest group of enemies. It cracks a plate on every one of them wearing armour and shakes the ones who might run, so they give up sooner. The fight draws 1 more heat.',
+    offer: '{op} has carried charges on three loud jobs now and never once fumbled the det cord. An old demolitions hand at the shipyard could teach them to open a fight with one: they\'d come back a Sapper.',
+  },
+  // The Firestarter: inside, with the Incendiary Rounds payload (`kit: 'incendiary'`: the jobs gate counts jobs on which they fought carrying it,
+  // once a job however many fights it held: core/runfight.js startFight, am.incendiaryFought, op.track.incendiary). Read in a fight by core/fight.js runnerOf `fire`: a burn they start lasts `burnMore` rounds
+  // longer (`fire` on the status), and when a body burning from their fire drops, the rest of its group are shaken (playRound `fall`).
+  firestarter: {
+    name: 'Firestarter', kit: 'incendiary', inside: true, needs: { demolitions: 8, combat: 10 }, jobs: 3,
+    effect: { burnMore: 1, fireShake: true },
+    desc: 'With Incendiary Rounds: a fire they start burns one round longer. When an enemy burning from their fire goes down, the rest of its group are shaken, so the ones who might run give up sooner.',
+    offer: '{op} has fought on three jobs with incendiary rounds and knows what a fire does to people watching it. A bit more practice and they\'d be a Firestarter.',
+  },
   droneJockey: {
     name: 'Drone Jockey', kit: 'drone', needs: { piloting: 10 }, jobs: 3,
     effect: { uses: 1, bonus: 1, neural: 5 },

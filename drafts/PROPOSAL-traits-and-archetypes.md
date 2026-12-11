@@ -1,6 +1,6 @@
 # Proposal: traits and archetypes, the long list
 
-Written 2026-12-10 (owner: "come up with some interesting traits and archetypes like the lone wolf one I made earlier", then "build an exhaustive list"). **The first batch (section 5) is built** (owner: "build the first batch", 2026-12-10); everything else is still a menu to pick from. Names and numbers are first drafts for the owner to change.
+Written 2026-12-10 (owner: "come up with some interesting traits and archetypes like the lone wolf one I made earlier", then "build an exhaustive list"). **The first batch (section 5) is built** (owner: "build the first batch", 2026-12-10), **and a second batch** (section 5, 2026-12-11); everything else is still a menu to pick from. Names and numbers are first drafts for the owner to change.
 
 Lone Wolf (`data/traits.js`, 2026-12-09) is the model: a **born** trait that only works in **a situation the player sets up**, so it changes who gets sent and with whom. It gives a small, readable bonus (+2), works both on rolls and in fights, and its downside is the situation itself.
 
@@ -276,6 +276,19 @@ Combinations that make a crew feel like a plan (and their counters):
 - **Storm-Steady** was picked over Typhoon Legs.
 - **Ghost**'s alert save is the first failed Stealth roll on a job that would raise the alert; the plan's risk read leaves it out, so it errs on the cautious side.
 - Lone Wolf and Pack Animal, and Redliner and Perfectionist, never roll on the same recruit (`data/tags.js TRAIT_CLASHES`).
+
+**Second batch built 2026-12-11** (save v123; the design log row of that day has the numbers; `tests/bornbatch2.test.js`): First Through the Door, Slow Starter, Prima Donna, By the Book, Has a Sheet, Clean Record, Opener, Crowd Fighter, Plate Reader, the Sapper and the Firestarter. What changed from the entries above while building:
+
+- **First Through the Door** and **Slow Starter** count the runner's own crisis and incident rolls on a main job; the plan's read shows each runner's first roll (the roll the first incident makes).
+- **Prima Donna** needs someone else on the job to outshine (not alone) and a tie is not the best; the roll's notes name them when they would have backed up or helped.
+- **By the Book** counts the bodies still able, as the short-handed rule does, and never at the wheel.
+- **Has a Sheet**'s "street people" are a client loyal to small crews (`prefers: 'street'`; the client's page says so); its heat comes once a job, at the first crisis with the police in it, whatever the choice.
+- **Clean Record** reads `police` as well as `law` (five police crises have no `law` tag); the heat saved is 1 a police crisis that cost any; a loud job is a loud approach or one gone loud.
+- **Crowd Fighter** is capped at +2.
+- **Plate Reader**'s +1 damage is a weapon damage point (3 HP on a plain hit, enough to get through a plate; doubled on a strong one); "armoured" is a body that came in behind a plate.
+- **Sapper**: the charge goes in by itself at the start of round 1, into the group with the most bodies up; it also ends a quiet fight.
+- **Firestarter**: "a burning enemy that breaks" is read as one that drops (bodies run as a group); the gate counts jobs fought with Incendiary, once a job, not fights (a loud job can hold three).
+- First Through the Door and Slow Starter, Prima Donna and Wingman, Has a Sheet and Clean Record never roll on the same recruit.
 
 Picked because they make Lone Wolf a real choice, read state that already exists, and don't touch the death rule:
 
