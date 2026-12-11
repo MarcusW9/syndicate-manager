@@ -3,6 +3,24 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Police and drones where the story has them (2026-12-11)
+
+Owner: "Do all four" (after a search of which fights have police or droids; decision log). Four changes, each measured against
+the declared bars (best team at the job's gate: someone left behind in at most 15% of steady extractions, a death in at most 10% (8% until 2026-12-11) of
+committed fights) and kept within about 10 points of the job as it was:
+- **Hall raids** (`data/raids.js RAID_FORCE`, `core/raids.js raidKinds`): see "Police variety" below, "At the halls".
+- **Police waves** in `FIGHT_RECIPES`: Kidnap (two patrol officers, round 4-6: somebody called the police about the noise), Low
+  Water (two officers or two spotters, round 3-4, backup calls capped at one: the Wet Sleeve patrol on the service road) and Quarter
+  to Two (two officers or two spotters, round 3-4: the police boat's beam). `docs/sims/police-waves-2026-12-11.md`.
+- **Drone waves** in place of the alarm's reinforcements (`maxExtraEnemies: 0`): Data Scrub (two or three scouts, round 3-5: the
+  ceiling-track security drones) and Quiet Hours (two scouts, round 3-5: the drone over the courtyard). Added on top they broke both
+  hacks (the job done in 10% and 2% of steady fights). Penthouse has none: a wave there left someone behind in 20% of steady extractions. Its committed death rate, 11% before this work, is 8.5% with the new Heights mix, inside the death bar since it went to 10%.
+  `docs/sims/drone-waves-2026-12-11.md`.
+- **Glass Heights' own mix** (`SITE_ENEMIES.heights`): 3 corporate guards, 7 scouts, a hound and a gun platform in every 12 draws
+  (was guards and scouts, half and half); corp stays first, so the clocks still send guards. A corporate force there draws its leader
+  from it too. Across the Heights jobs within half a point of before (`docs/sims/heights-mix-2026-12-11.md`, `scripts/sim-heights-mix.mjs`).
+Tests: `tests/forcewaves.test.js`, `tests/raidforce.test.js`.
+
 ## The second born batch in a fight, the Sapper and the Firestarter (2026-12-11, save v123)
 
 The second born batch (`drafts/PROPOSAL-traits-and-archetypes.md` section 5). As with the first, every number is in `dodgeOf`, the attack value in `strike` or the hit `landHit` takes, which the planning odds and the real fight both use, and `r.born`, `r.sapper` and `r.fire` are in `oddsKey`.
@@ -102,6 +120,28 @@ and the offer's id like a wave's kind, so the plan and the run meet the same for
 Tether, then Still Connected and Below the Waterline; The Wrong Fare's checkpoint wave can send hounds and Last Tether's vault wave a swarm. The plan's "Likely enemies" now reads the
 fight this offer would meet (`likelyKinds`: the force and the waves), not the district alone. Names and numbers are first values
 (`docs/sims/drones-2026-12-06.md`); the new kinds are portrait tokens on the map until their looks are mocked up. Tests: `tests/drones.test.js`.
+
+## Police variety (2026-12-10)
+
+Owner: "more enemies and types like the droid ones … if we fight police their portraits look no different" (decision log). Two kinds in
+`data/fights.js ENEMIES`, beside the patrol officer (`police`, 10 HP behind one plate): the **riot officer** (`riotPolice`, 10 HP behind two
+plates, the shield; a deck of aim, flank, aim; a person, so they break with their group) and the **police spotter** (`policeDrone`, 10 HP
+behind one plate; a deck of alarm, aim, alarm, so it calls it in more than it shoots; a machine: never breaks, the cyberdeck can take it, the
+bio payloads can't touch it). A **riot squad** (`OPPOSITION.riot`) opens with a riot officer and fills the rest with patrol officers; its clocks
+send patrol officers. Impounded lists `['police', 'riot']` and draws one per offer (as the drone jobs do), and its launch wave sends patrol
+officers or spotters. Names and numbers are first values (`docs/sims/police-2026-12-10.md`: the riot offer starts with a quarter more enemy HP
+and wins within two points of the patrol's; nobody dies on cautious or steady). Every human enemy now wears their side's uniform in the strip
+and on the map (`ui/foeart.js`; ART.md "Faction portraits"). Tests: `tests/policevariety.test.js`.
+
+**At the halls (2026-12-11).** A raid's raiders are a list of kinds (`buildFight({ raid: { kinds } })`, from `core/raids.js raidKinds`; the
+count is still `COUNT_BY_THREAT` by the raid's threat). A police raid sends patrol officers; from threat 3 (heat 9) a riot officer leads it,
+and half of those raids (a hash of the raid's id) put a police spotter up in place of an officer (`data/raids.js RAID_FORCE`). Glass Heights
+has no police: its raids are corporate security (`RAID_POLICE.heights.force`). A gang sends its enforcers as before. The raid call says who is
+on the stairs (`raidersLine`), and the call fixes them: `raid.kinds` is set when the call comes (save v124), so heat moving
+before the crew answers cannot change who is on the map. In a fight that never takes reinforcements (`holdHall`), a backup card is played as an alarm, a dead radio call,
+instead of being skipped (`fight.js draw`): skipped, corporate security aimed every round where the police aim two in three. Measured in
+`docs/sims/raids-2026-12-11.md`: across raids the hall is kept within 7 points of before at every threat and crew size; for one defender a riot
+squad is about 15 points harder and a spotter's raid 15-25 easier; nobody dies. Tests: `tests/raidforce.test.js`.
 
 ## Wave ranges (2026-12-03)
 

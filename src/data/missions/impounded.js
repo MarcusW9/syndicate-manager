@@ -9,7 +9,7 @@ export const IMPOUNDED = {
   pay: 6800,
   days: 1,
   crewSize: 4,
-  opposition: 'police',
+  opposition: ['police', 'riot'], // an offer meets a patrol or a riot squad (2026-12-10, police variety)
   pickup: 'launch',
   keyStats: ['piloting', 'stealth', 'social'],
   brief: '{ferryman} reads the tow notice without taking it out of its sleeve. "Neural-load check. On a boat. The Silt needs those filters tonight. Cheuk can sell me a release, or you can find me one. I need the boat, not a row with the precinct."',

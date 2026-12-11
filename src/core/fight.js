@@ -375,7 +375,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
     // fight (chairDirects), unless the link is cut (`cut`: the round after an enemy radio call got through). null: nobody leads.
     lead: lead ? { inside: lead.inside ?? null, nerve: lead.nerve ?? 0, chair: lead.chair ? { ...lead.chair } : null, cut: null } : null,
   };
-  // A raid on a hall (holdHall): who comes and how many, the hall's turret, and the round the door holds at. raid: { kind, count, cap, turret, foe, foeOne }.
+  // A raid on a hall (holdHall): who comes and how many, the hall's turret, and the round the door holds at. raid: { kinds (or kind × count), cap, turret, foe, foeOne }.
   if (type === 'holdHall' && raid) {
     b.cap = raid.cap ?? null; b.foe = raid.foe ?? null; b.foeOne = raid.foeOne ?? null;
     b.turret = raid.turret ? { ...raid.turret } : null;
@@ -395,7 +395,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
     b.goal.protect = tech?.id ?? null;
   }
   if (type === 'holdHall' && raid) {
-    for (let i = 0; i < raid.count; i++) newEnemy(b, raid.kind, rng);
+    for (const kind of raid.kinds ?? Array(raid.count).fill(raid.kind)) newEnemy(b, kind, rng); // kinds (2026-12-11, core/raids.js raidKinds); kind × count before
     b.orders = defaultOrders(b);
     b.showcaseSeed = Math.floor(rng() * 2 ** 32);
     return b;
@@ -547,7 +547,11 @@ function draw(b, e, rng) {
   for (let tries = 0; tries < 8; tries++) {
     if (e.di >= e.deck.length) { shuffle(e.deck, rng); e.di = 0; }
     const kind = e.deck[e.di++];
-    if (kind === 'backup' && (!b.enemyReinforce || b.extras >= b.maxExtra)) continue; // nothing left to send
+    // A fight that never takes reinforcements (a raid, holdHall): a backup call goes nowhere, so it is played as an alarm, a radio call with
+    // nothing to feed, as a police raider's alarm already is (2026-12-11: corporate security raiding a Glass Heights hall shot every round
+    // with it skipped, a third more than the police; scripts/sim-raids.mjs). Elsewhere, with the backup used up, it is skipped as before.
+    if (kind === 'backup' && !b.enemyReinforce) return 'alarm';
+    if (kind === 'backup' && b.extras >= b.maxExtra) continue; // nothing left to send
     return kind;
   }
   return 'aim';

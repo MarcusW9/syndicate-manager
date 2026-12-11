@@ -18,12 +18,12 @@
 
 import { fixerPrice } from './seats.js';
 import { takenFor } from './loot.js';
-import { RAID, RAID_POLICE, raidTemplate } from '../data/raids.js';
+import { RAID, RAID_POLICE, RAID_FORCE, raidTemplate } from '../data/raids.js';
 import { HALL_BUILD, PIECES, ROOM_EFFECT, TURRET } from '../data/hallBuild.js';
 import { NAMES } from '../config/names.js';
 import { heatIn, setHeat } from './heat.js';
 import { hallIn, residents, hasRoom } from './halls.js';
-import { hashRng } from './rng.js';
+import { hashRng, hash01 } from './rng.js';
 import { nextRng } from './random.js';
 import { BATTLE } from './battle.js';
 import { stageSpots, stageNeed } from './fightmap.js';
@@ -58,7 +58,7 @@ export function raider(x) {
   const raid = typeof x === 'string' ? { district: x, by: 'police' } : x;
   if (isGangRaid(raid)) { const g = GANGS[raid.by]; return { who: g.who, one: g.one, gang: raid.by, buy: 'settle' }; }
   const p = police(raid.district);
-  return { who: p.who, one: 'officer', gang: null, buy: p.onTake ? 'bribe' : null };
+  return { who: p.who, one: p.force === 'security' ? 'guard' : 'officer', gang: null, buy: p.onTake ? 'bribe' : null };
 }
 /** Who comes, as written mid-line: "the Wet Sleeve", "Silver Fan collectors". */
 export const raidBy = (x) => raider(x).who;
@@ -182,6 +182,21 @@ export function hallTurret(state, district) {
   return t ? { at: [t.x * c + c / 2, t.y * c + c / 2], aim: TURRET.aim, damage: TURRET.damage, left: TURRET.shots } : null;
 }
 
+/**
+ * The raiders' kinds for a raid at this threat (2026-12-11; data/raids.js RAID_FORCE): a gang's enforcers, or the district's law, a
+ * riot officer leading the hotter police raids, with a spotter in place of an officer in half of them. How many is COUNT_BY_THREAT.
+ */
+export function raidKinds(raid, threat) {
+  const count = COUNT_BY_THREAT[Math.max(1, Math.min(5, Math.round(threat)))];
+  if (isGangRaid(raid)) return Array(count).fill('enforcer');
+  const f = RAID_FORCE[police(raid.district).force ?? 'police'];
+  const kinds = Array(count).fill(f.grunt);
+  if (f.leader && threat >= f.leaderAt) {
+    kinds[0] = f.leader;
+    if (f.spotter && hash01(raid.id ?? raid.district, 'spotter') < f.spotterShare) kinds[kinds.length - 1] = f.spotter;
+  }
+  return kinds;
+}
 /** A raid's threat: the heat or the grudge, less what the hall's defences take off, never below 1. */
 export const raidThreat = (state, district, raid = null) => Math.max(1, baseThreat(state, district, raid) + (raid?.followed === 'bad' ? FOLLOW.threat : 0) - defenceCut(state, district));
 
@@ -252,12 +267,21 @@ export function raidChoices(state, raid) {
   ];
 }
 
+/** Who is on the stairs, for the raid call (2026-12-11): how many, and a riot officer or a spotter when one is with them. */
+export function raidersLine(state, raid) {
+  const kinds = raid.kinds ?? raidKinds(raid, raidThreat(state, raid.district, raid));
+  const lead = kinds.includes('riotPolice') ? ', a riot officer at the front' : '';
+  const eye = kinds.includes('policeDrone') ? ', a police spotter over the street' : '';
+  const n = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][kinds.length] ?? String(kinds.length);
+  return `${n} of them${lead}${eye}.`;
+}
+
 function callMessage(state, raid) {
   const home = defenders(state, raid.district);
   return {
     id: `raid-call-${raid.id}`, type: 'warning', kind: 'raid', day: state.day,
     subject: `${raidWho(raid)} at the door: ${hallName(raid.district)}`,
-    body: `${raidWho(raid)} are on the stairs of ${hallName(raid.district)}. ${home.length ? `${andNames(home)} ${home.length > 1 ? 'are' : 'is'} home.` : 'Nobody of ours is home to hold it.'} They need your call now.`,
+    body: `${raidWho(raid)} are on the stairs of ${hallName(raid.district)}. ${raidersLine(state, raid)} ${home.length ? `${andNames(home)} ${home.length > 1 ? 'are' : 'is'} home.` : 'Nobody of ours is home to hold it.'} They need your call now.`,
     options: raidChoices(state, raid).map(({ id, label }) => ({ id, label })),
     payload: { raidId: raid.id, district: raid.district }, blocking: true, resolved: false, read: false,
   };
@@ -275,6 +299,7 @@ export function checkRaids(state) {
       continue;
     }
     raid.called = true;
+    raid.kinds = raidKinds(raid, raidThreat(state, raid.district, raid)); // who is on the stairs, fixed now: the call names them and the fight brings them (v124)
     const call = callMessage(state, raid);
     state.inbox.unshift(call);
     // Not deciding is a decision (owner, 2026-11-09): the stated plan stands, and with none, whoever is home
@@ -393,11 +418,10 @@ export function startRaidFight(state, raid) {
   }
   // The raid plays on engine 2 (core/fight.js, holdHall; 2026-11-17): the raiders come in at once, the hall's turret fires on its own,
   // and the door holds at the round cap. Fights saved on engine 1 before this finish there.
-  const gang = isGangRaid(raid);
   const rng = nextRng(state);
   const b = buildFight({
     type: 'holdHall', diff: fightDiff(diff), threat, site: tpl.district, job: tpl.id, crew, approach: 'loud', risk: 'steady', watched: true,
-    raid: { kind: gang ? 'enforcer' : 'police', count: COUNT_BY_THREAT[Math.max(1, Math.min(5, Math.round(threat)))], cap: BATTLE.rounds, turret: hallTurret(state, d), foe: raidBy(raid), foeOne: raider(raid).one },
+    raid: { kinds: raid.kinds ?? raidKinds(raid, threat), cap: BATTLE.rounds, turret: hallTurret(state, d), foe: raidBy(raid), foeOne: raider(raid).one },
   }, rng);
   b.auto = false;
   b.startLines = [];
