@@ -65,7 +65,24 @@ Moved to [`docs/UI-SKIN.md`](docs/UI-SKIN.md) (2026-11-13): tokens, type, panels
 
 ### Machine portraits in battle
 
-`src/ui/machineart.js` supplies the security droid, heavy gun drone, and Hound art to the battle map and enemy strip. The Hound uses its Patrol head in the strip and an inset four-legged silhouette on the map. The gun drone's portrait and ring are about a quarter larger than the standard token, with the armor arc and continuous health bar moved outward to match. Human portraits and the swarm's map knot keep their existing art. The [portrait study](docs/mockups/2026-12-06-machine-portraits.html) uses the same SVGs.
+`src/ui/machineart.js` supplies the security droid, heavy gun drone, and Hound art to the battle map and enemy strip. The Hound uses its Patrol head in the strip and an inset four-legged silhouette on the map. The gun drone's portrait and ring are about a quarter larger than the standard token, with the armor arc and continuous health bar moved outward to match. The police spotter (2026-12-10) is a quadcopter in police livery: a red and blue light bar, a chequered band, a camera ball underneath. The swarm's map knot keeps its own art. The [portrait study](docs/mockups/2026-12-06-machine-portraits.html) uses the same SVGs.
+
+### Faction portraits (since 2026-12-10)
+
+Human enemies are people, so each is the crew's portrait (same anatomy, skin, light and grid, from the unit's id) with their side's uniform on top (`src/ui/foeart.js`, through `portrait(op, { outfit })`). The crop ends at y 52, so what says who they are sits on the head and the collar line, and reads at 16px on the map:
+
+| Kind | Look |
+| --- | --- |
+| Police officer, patrol (`police`, half of them) | Navy and the peaked cap, so they still read as police, but of 2057 (owner, 2026-12-10): the cap's chequered band is an LED strip with a red and a blue end light, a hologram hex badge with 警, the peak edged in red light; an AR eyepiece over the lit eye (two in three) or a jaw mic; a comm rig with a lit screen, the precinct's 4 lit on the shoulder, a lit collar; the "Wet Sleeve" rain cape, clear plastic catching the neon |
+| Police officer, tactical (`police`, three in ten) | A low ballistic helmet with ear comms marked 4 and a small red and blue light, a brow guard down to the goggles (no forehead shows) with a camera pod in the middle (a lit lens) and a small red and a blue camera either side, clear goggles (the eyes show through), a segmented respirator with a grey snout and filter, a grey neck guard with a coiled radio lead, shoulder plates, a plate carrier with a white POLICE patch over a hi-vis edge |
+| Police officer, faceless (`police`, one in five) | A full black helmet over the whole head, angular and built up rather than round (a flat chamfered crown with a centre fin, a brow ridge, cheek guards that flare at the ears with vents and bolts, then taper so the jaw stays inside the shoulders, a squared chin), matte, and a dark hex faceplate glossy like smoked glass, with streaks of reflection across it and the city light along its edge with the city light in it, the siren built in as two light bars (blue left, red right), a serial in bars on the brow, cyan lights at the cheeks; segmented neck armour, a chest badge with 警 |
+| Riot officer (`riotPolice`) | Police navy; a domed helmet with red and blue light strips, a helmet camera and an aerial; the visor down, tinted, a HUD reticle on it; a jaw guard with two lit filters; the riot shield across the chest, a hex grid with a red-blue light bar along its top and 警察 in light |
+| Corporate security (`secforce`) | A white helmet with a dark visor and the city light as a HUD line, a hex emblem; white chest and shoulder plates over a dark suit, a high collar. No hair shows |
+| Security guard (`corp`) | A dark suit, white shirt and tie, a lapel ID; an earpiece with its coiled wire. Neat hair (long styles slicked back) |
+| Enforcer (`enforcer`) | Black leather with a popped collar, a red shirt, a gold chain, a red lantern pin; stubble, ink, and shades on half of them |
+| Hired gun (`hired`) | Drab street cloth: the hood up or a beanie, a rig strap, and on a third of them a gaiter over the mouth |
+
+Which of the three looks a police officer wears is a hash of the unit (`foeart.js policeLook`), so a squad mixes them and each officer keeps theirs. Gear may hide the eyes or mouth (the visor, shades, a gaiter, the faceless helmet), as rule 2 allows: an enemy's condition is always in the text. No conical hats, robes or full masks under a uniform; the rest of the face is the person's own.
 
 ### Lighting recipe (the core of the style)
 Every face is lit by **one city-light colour from the right**, chosen from the person's ID:

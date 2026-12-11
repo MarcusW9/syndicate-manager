@@ -185,9 +185,9 @@ export function onClick(e) {
     case 'piece-tip': V.pieceTip = V.pieceTip === id ? null : id; break;
     case 'focus': return setState(toggleFocus(state, V.openOperativeId, id));
     case 'learn': { const [slot, skill] = id.split('|'); V.skillOpen = null; return setState(learnSkill(state, V.openOperativeId, slot, skill)); }
-    case 'skill-tab': V.skillTab = id; V.skillOpen = null; break;
     case 'skill-open': V.skillOpen = V.skillOpen === id ? null : id; break;
     case 'trait-tip': V.traitTip = V.traitTip === id ? null : id; break;
+    case 'op-history': V.historyAll = V.historyAll === id ? null : id; break;
     case 'traits-all': V.traitsAll = V.traitsAll === id ? null : id; V.traitTip = null; break;
     // A runner's name or face anywhere (a message, a job board strip, a hall, a district card): their page, on Crew.
     case 'armoury-tab': V.armouryTab = id; V.stashOpen = null; V.sellPick = null; break;

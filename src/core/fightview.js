@@ -221,7 +221,7 @@ export function leadView(b) {
       const coming = [];
       if (b.arriving?.length) coming.push(part('view.lead.arriving', { n: b.arriving.length, round: b.round + 1 }));
       if ((b.type === 'holdExtract' || b.type === 'holdYard') && b.extras < b.maxExtra) coming.push(part('view.lead.pressure', { round: Math.max(b.round + 1, b.nextPressure) }));
-      for (const w of b.recipe?.waves ?? []) coming.push(part('view.lead.wave', { n: w.count, kind: w.kind ? kindPlural(w.kind) : part('view.lead.whoever'), round: w.round }));
+      for (const w of b.recipe?.waves ?? []) coming.push(part('view.lead.wave', { n: w.count, kind: w.kind ? (w.count === 1 ? kindWord(w.kind) : kindPlural(w.kind)) : part('view.lead.whoever'), round: w.round }));
       lines.push(coming.length ? lineText('view.lead.coming', { what: coming.join('; ') }) : lineText('view.lead.nothing'));
       if (ch.peek) {
         const e = F.enemiesUp(b).find((x) => x.di < x.deck.length);
@@ -317,7 +317,7 @@ export function buildRead(b) {
 
   let blocked = null; let used = false;
   const answers = built.map((r) => {
-    const m = F.moveOf(r); const pl = F.payloadOf(r); // a bow piece with no bow in hand does nothing this fight (2026-12-06)
+    const m = F.moveOf(r); const pl = F.payloadOf(r); // a gun move with only a close weapon, or a Liner move with no Liner, does nothing this fight
     const lines = [];
     if (m) {
       const ok = upAtOnce >= F.moveNeedsUp(m);
@@ -333,7 +333,7 @@ export function buildRead(b) {
     return { id: r.id, handle: r.handle, tags: [m?.name, pl?.name].filter(Boolean), text: lines.join(' ') };
   });
   const who = nameList(built.map((r) => r.handle));
-  const pieces = nameList(built.flatMap((r) => [MOVES[r.build.move]?.name, PAYLOADS[r.build.payload]?.name]).filter(Boolean)); // named even with no bow in hand: the advice says they have little to work with
+  const pieces = nameList(built.flatMap((r) => [MOVES[r.build.move]?.name, PAYLOADS[r.build.payload]?.name]).filter(Boolean)); // named even when the weapon in hand cannot fire it: the advice says they have little to work with
   let advice;
   if (blocked) {
     const tag = (ENEMIES[blocked.no[0]]?.foeTags ?? []).find((t) => PAYLOADS[blocked.pl.id].immune.includes(t));

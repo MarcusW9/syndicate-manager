@@ -62,7 +62,7 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
     const diff = incidentDifficulty(template, am, inc);
     const parts = difficultyParts(template, am, inc, template.baseThreat ?? template.threat);
     const base = { id, name: inc.name, zone, where: sometimes ? 'Sometimes, inside' : ZONE_NOTE[zone], danger: !!inc.danger, diff, parts };
-    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel }) : null;
+    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true }) : null;
     if (!h) return { base, zone, diff, h: null, fights: false };
     const save = inc.danger ? bestSave({ victim: h.roll.op, able: crew, overwatch: ow, overwatchOp: ow ? overwatch.op : null, zone, diff }) : null;
     // Unsaved danger becomes a fight: a fight won with nobody at death's door counts as getting
@@ -199,7 +199,7 @@ function squadScore(template, crew, approach, overwatch, threat) {
   const { rows } = coverRows(template, crew, approach, { threat, overwatch });
   const target = rollTarget({ ...template, threat });
   const keys = template.keyStats.map((stat) => {
-    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize });
+    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize, opening: true });
     return roll ? successChance(roll.value, target) : 0;
   });
   const mean = (win) => {

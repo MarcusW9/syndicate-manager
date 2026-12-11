@@ -7,12 +7,14 @@
 
 import { portrait } from './art.js';
 import { houndMapMarker, machinePortrait } from './machineart.js';
+import { foeOutfit } from './foeart.js';
 import { kindWord } from '../core/fighttext.js';
 
 const MACHINE_FINISH = {
   drone: { shell: 'corp white', light: '#3de8d8' },
   gunDrone: { shell: 'gunmetal', light: '#ff3d5f' },
   houndDrone: { shell: 'matte black', light: '#3de8d8' },
+  policeDrone: { shell: 'matte black', light: '#3de8d8' }, // police variety (2026-12-10): the spotter in its livery
 };
 
 export function foeFace(seed, u, size, { map = false } = {}) {
@@ -21,7 +23,8 @@ export function foeFace(seed, u, size, { map = false } = {}) {
   if (Object.hasOwn(MACHINE_FINISH, u.kind)) {
     return machinePortrait(id, u.kind, { ...MACHINE_FINISH[u.kind], size }).svg;
   }
-  return portrait({ id, name: `${u.kind ?? 'foe'} ${u.n}`, age: 26 + ((seed + u.n * 7) % 20) }, { size });
+  // A human enemy wears their side's uniform (ui/foeart.js, 2026-12-10); a kind without one keeps the plain face.
+  return portrait({ id, name: `${u.kind ?? 'foe'} ${u.n}`, age: 26 + ((seed + u.n * 7) % 20) }, { size, outfit: foeOutfit(u.kind, id) });
 }
 
 /**

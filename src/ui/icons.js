@@ -61,6 +61,16 @@ const PATHS = {
   wing: '<path d="M3 15c4 0 8-2 11-7l6-3c-1 5-4 9-9 11l-5 1z"/><path d="M8 14l4-3M11 15l4-3"/>', // a wing: Wingman
   ghost: '<path d="M6 20V11a6 6 0 0 1 12 0v9l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><path d="M10 11h.01M14 11h.01"/>', // a sheet ghost: Ghost
   storm: '<path d="M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 15z"/><path d="M12 13l-2 4h3l-2 4"/>', // a cloud with a bolt: Storm-Steady
+  // The second batch of born traits (2026-12-11)
+  door: '<path d="M5 21V4h10v17M15 5l4 1.5V21M3 21h18"/><path d="M12 12.5h.01"/>', // a door kicked open: First Through the Door
+  dawn: '<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7V5M5.6 10.6 4.2 9.2M18.4 10.6l1.4-1.4"/>', // the sun just up: Slow Starter
+  spotlight: '<path d="M12 3l4 9H8z"/><path d="M6 21a6 3 0 0 1 12 0z"/><path d="M3 6l3 2M21 6l-3 2"/>', // a figure in the spotlight: Prima Donna
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 10h5"/>', // a rule book: By the Book
+  sheet: '<rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h3M15 12h3M15 15h2"/>', // a booking sheet with a mugshot: Has a Sheet
+  clean: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 14l2 2 4-4"/>', // a blank record ticked clean: Clean Record
+  opener: '<path d="M4 20l7-7M11 13l3-3 4 4-3 3zM14 10l2-6M18 14l6-2"/><path d="M8 6l1 2M3 11l2 1"/>', // a starting shot: Opener
+  crowd: '<circle cx="12" cy="7" r="2.5"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7.5 20c0-4 2-6 4.5-6s4.5 2 4.5 6M1.5 19c0-3 1.5-5 3.5-5M22.5 19c0-3-1.5-5-3.5-5"/>', // a crowd closing in: Crowd Fighter
+  plate: '<path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6z"/><path d="M13 7l-3 5 3 1-2 5"/>', // an armour plate with its weak seam: Plate Reader
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/>',
   // The tab bar (2026-11-19): shown on their own in the narrow side rail of a phone on its side (styles.css `.nav__ico`).
   n_today: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray

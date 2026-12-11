@@ -36,7 +36,7 @@ import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
 import { XP, applyGrowth, primaryStat, promoteVeteran, MAX_STAT } from './development.js';
-import { recordJob, recordSummary } from './record.js';
+import { recordJob, recordSummary, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { afterJobFame } from './fame.js';
 import { freelancerAsCrew, freelanceCut, isFreelancer, MAX_FREELANCERS_PER_JOB } from './freelance.js';
@@ -52,7 +52,7 @@ import { afterJob, noteInjury, spendSecondWind, earnedOf } from './earned.js';
 import { overwatchKit, seriousGuard, patchBonus, carried } from './gear.js';
 import { TEAMWORK, CHARGES, AWARE, JUDGE } from '../data/jobStats.js';
 import { softerInjury, judgementHolds } from './judgement.js';
-import { loudFightDue } from './battle.js';
+import { loudFightDue, loudIncident } from './battle.js';
 import { playGetaway, getawayPilot, homeHallOf, FOLLOW } from './piloting.js';
 import { lineText } from './fighttext.js';
 import { HOME_HALL } from '../data/halls.js';
@@ -434,8 +434,15 @@ function incidentContext(state, am, inc, diff) {
     injured: events.filter((e) => e.injury).map((e) => e.injury.id),
     rolled: events.filter((e) => e.kind === 'roll' && e.actor).map((e) => e.actor.id),
     secondWindUsed: am.secondWind ?? [],
+    ...bornContext(am),
   };
 }
+
+/**
+ * What the second batch of born traits reads about the job (2026-12-11; core/crew.js): `loud`, gone loud (Clean Record), and `street`, a
+ * client loyal to small crews (data/clients.js prefers 'street'; Has a Sheet's "street people").
+ */
+const bornContext = (am) => ({ loud: !!am.wentLoud, street: clientById(am.clientId)?.prefers === 'street' });
 
 /** The report's pay line. When the job's costs or bonuses moved the pay off the card's price, it says how,
  *  so the number on the job card, the report and the cash in the header can be matched (first-run walkthrough, 2026-11-26).
@@ -484,8 +491,8 @@ export function runIncident(prev) {
     startFight(state, am, tpl, null, step.id, step.zone, incidentDifficulty(tpl, am, tpl.finaleFight), able);
     return state;
   }
-  // Once the crew has gone loud, what's left (short of the target) is a fight.
-  const id = am.wentLoud && step.zone !== 'target' && !incidentById(step.id).danger ? 'guard' : step.id;
+  // Once the crew has gone loud, what's left is a fight: a guard short of the target, the room to hold at it (core/battle.js).
+  const id = loudIncident(am, step.id, step.zone, { [step.id]: incidentById(step.id) });
   const inc = incidentIn(id, tpl.district); // the district's own lines where written (slice 4)
   const diff = incidentDifficulty(tpl, am, inc);
   // The heat penalty for letting it ride is on the first crisis roll (core/heat.js), so incidents leave it alone.
@@ -526,7 +533,7 @@ export function runIncident(prev) {
   event.alert = am.alert ?? 0; // the alert after this moment (the report's peak); updated below if it fails
   record(am, event);
   if (success) {
-    // On a loud run the first guard is a fight anyway; winning the roll means the crew gets the jump on them.
+    // On a loud run every guard is a fight anyway; winning the roll means the crew gets the jump on them.
     if (loudFightDue(am, inc)) { startBattle(state, am, tpl, inc, id, step.zone, diff, able, { ambush: true }); return state; }
     advance(state);
     return state;
@@ -769,6 +776,7 @@ function jobContext(am, choice, crew = []) {
     injured: events.filter((e) => e.injury).map((e) => e.injury.id),
     rolled: events.filter((e) => e.kind === 'roll' && e.actor).map((e) => e.actor.id),
     secondWindUsed: am.secondWind ?? [],
+    ...bornContext(am),
   };
 }
 
@@ -903,6 +911,28 @@ export function crisisOdds(state) {
   });
 }
 
+/**
+ * The police and a crew's records (born traits, 2026-12-11), at a crisis with the police in it (`police`), whatever the choice. Clean Record:
+ * the crisis costs 1 less heat when it cost any (`spent`), however many of them are in it. Has a Sheet: the job's first police crisis adds
+ * `sheetHeat` for each of them in it. Said on the choice's own report line (one line per choice taken: tests/handsoff.test.js), or as its
+ * line when it has none. `event.records`: { clean, sheets } (handles), for the record.
+ */
+function lawAndRecords(am, crisis, crew, spent, firstPolice, event) {
+  if (!(crisis.situations ?? []).includes('police')) return;
+  const clean = spent > 0 ? crew.find((o) => bornFx(o, 'clean_record')?.policeHeat) : null;
+  const sheets = firstPolice ? crew.filter((o) => bornFx(o, 'has_a_sheet')?.sheetHeat) : [];
+  if (!clean && !sheets.length) return;
+  const said = [];
+  if (clean) { am.extraHeat += bornFx(clean, 'clean_record').policeHeat; said.push(`${clean.handle} has never been booked, so it draws 1 less heat (Clean Record).`); }
+  for (const o of sheets) { am.extraHeat += bornFx(o, 'has_a_sheet').sheetHeat; said.push(`The police know ${o.handle}'s face, so heat goes up by 1 more (Has a Sheet).`); }
+  for (const text of said) am.log.push({ kind: clean && text.startsWith(clean.handle) ? 'good' : 'bad', text });
+  const line = said.join(' ');
+  const at = event.report ? (am.report ?? []).lastIndexOf(event.report) : -1;
+  event.report = event.report ? `${event.report} ${line}` : line;
+  am.report = at >= 0 ? am.report.map((r, i) => (i === at ? event.report : r)) : [...(am.report ?? []), event.report];
+  event.records = { clean: clean?.handle ?? null, sheets: sheets.map((o) => o.handle) };
+}
+
 export function chooseOption(prev, choiceId) {
   const state = copyStepState(prev);
   const am = state.activeMission;
@@ -919,6 +949,8 @@ export function chooseOption(prev, choiceId) {
   const voice = choiceVoice(am, crisis, rolls ? roller : null);
   am.log.push({ kind: 'crisis', text: fill(crisis.text, state, am) });
   am.log.push({ kind: 'choice', text: fill(choice.label, state, voice) });
+  const heatBefore = am.extraHeat; // what this choice costs in heat, for Clean Record (lawAndRecords)
+  const firstPolice = !(am.events ?? []).some((e) => !e.incident && (e.situations ?? []).includes('police')); // Has a Sheet: the job's first police crisis
   const cost = choice.cost ?? {};
   am.payCut += cost.payCut ?? 0;
   am.extraHeat += cost.heat ?? 0;
@@ -937,6 +969,7 @@ export function chooseOption(prev, choiceId) {
   if (EXIT_KINDS.has(choice.kind)) {
     am.log.push({ kind: 'good', text: fill(choice.success, state, am) });
     addReport(state, am, choice, true);
+    lawAndRecords(am, crisis, crew, am.extraHeat - heatBefore, firstPolice, event);
     record(am, event);
     am.aborted = true;
     if (step.twist) am.abortedOnTwist = true; // walking away from a job the client misrepresented isn't held against you
@@ -1039,6 +1072,7 @@ export function chooseOption(prev, choiceId) {
       }
     }
   }
+  lawAndRecords(am, crisis, crew, am.extraHeat - heatBefore, firstPolice, event);
   record(am, event);
   // A charge that sets the alarm off for good (slice 4): the alert call-in, as after an incident (after any bleeding out is dealt with).
   if (event.blast && am.alert >= ALERT_MAX && !am.wentLoud) {
@@ -1272,7 +1306,7 @@ function finish(state) {
   const fallen = fallenOf(am, deaths, how); // before they leave the crew: their record has this job in it now
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died of wounds after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died of wounds after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op), page: pageCopy(op) });
   }
 
   // Growth: crisis lessons already landed during the job; finishing it also teaches its key stats.
@@ -1341,6 +1375,8 @@ function finish(state) {
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'liner'))) noteBowJob(op, 'liner'); // the Liner pieces' gate (2026-12-10)
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && fightsClose(o))) noteBowJob(op, 'close'); // the Duelist's gate (2026-12-10): fighting close inside
+  // The Sapper's gate (2026-12-11): a loud job (a loud approach, or gone loud) on the inside team carrying breaching charges.
+  if (am.approach === 'loud' || am.wentLoud) for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'charges'))) noteBowJob(op, 'charges');
   const levelled = checkLevelUps(state) ?? [];
 
   // Clinic Hands (earned): once a job, gets a lightly hurt crewmate back a day sooner.

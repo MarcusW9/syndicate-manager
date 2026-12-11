@@ -437,7 +437,7 @@ export function leadNames(state) {
     <span class="tongcard__go">${sp ? `Day ${sp.day}/${sp.of}` : tail} ›</span></button></li>`; };
   const fresh = view.intake.filter((n) => n.fresh && n.id !== o?.id && !watching.some((w) => w.id === n.id)); // the intake's unsigned names (2026-12-06)
   const rows = [...(o ? [row(o, 'Free name')] : []), ...fresh.map((n) => row(n, n.talk ? INTAKE_TEXT.talk[n.talk] : 'New')), ...sale.map((n) => row(n, n.listed ? SCREEN_TEXT.saleListed : SCREEN_TEXT.sale)), ...watching.map((n) => row(n, 'Scouted'))];
-  return rows.length ? `<h2>Names</h2><p class="muted small">Free names, and anyone in another tong we have an eye on. A name from the street can be opened from City › Tongs.</p><ul class="list list--plain tongs__list">${rows.join('')}</ul>` : '';
+  return rows.length ? `<h2>Names</h2><p class="muted small">Free names, and anyone in another tong we have an eye on. A name from the street can be opened from City › Tongs.</p><ul class="list list--plain tongs__list rx-leadgrid">${rows.join('')}</ul>` : '';
 }
 
 /** The Book card: a large S, the title, one line. */

@@ -7,7 +7,7 @@
 
 import { RETIREMENT, RETIRE_TEXT, RETIRE_REPLY, HALL_EPITAPH, fill } from '../data/retirement.js';
 import { hashRng } from './rng.js';
-import { recordOf, recordSummary } from './record.js';
+import { recordOf, recordSummary, pageCopy } from './record.js';
 import { isFreelancer } from './freelance.js';
 import { round50 } from './pricing.js';
 import { carried } from './gear.js';
@@ -84,6 +84,7 @@ export function hallEntry(state, op) {
     id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [],
     day: state.day, fame: op.fame ?? 'unknown', legend: !!op.legend || op.fame === 'legend', path: pathOf(op)?.id ?? null,
     epitaph: HALL_EPITAPH[fame], record: recordSummary(op), highlights: (op.record?.highlights ?? []).map((h) => h.text),
+    page: pageCopy(op),
   };
 }
 
