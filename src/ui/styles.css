@@ -5703,3 +5703,6 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
   .sv-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
   .sv-scene { width: 190%; }
 }
+
+/* Save › Credits (2026-12-11): the credit's links in the skin's cyan, not the browser's blue and purple. */
+.credits a, .credits a:visited { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }

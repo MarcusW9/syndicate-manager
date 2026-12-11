@@ -46,3 +46,7 @@ Owner: "stick with the free sounds for now", then a list of picks for all 28 sou
 - **The owner's picks are the page's defaults** (sidearm Street crack, assault rifle Street burst, long rifle Street boom, perch glint Sci-fi tick, bow draw Silent, bow loose Whoosh, arrow lands Punch thunk, Liner beam Round 1 hum, bank shot Deep ricochet zap, closing in Steps + gear, nunchaku Wood clacks, suppress Street rake, we hit Punch, they hit Heavy punch + grunt, plate cracks Metal hit, crit Slam, **miss Whiz**, ricochet Casing on concrete, enemy drops Body fall, ours down Grunt + fall, pinned Thunk + strain, shocked Crackle + buzz, patched up Spell, alarm Klaxon, round starts Switch, orders open Sci-fi confirm, won Electronic, pull out Electronic). Picks are kept under a new browser key (v3 since the ricochet pick), so everyone starts from these.
 - **Six more ricochets** (nine in all): Long whine, Steel ping + whine, Concrete chip, Double bounce, Anvil ping, Laser deflect. Owner then: "Laser deflect I think"; it is now the ricochet pick.
 - Free sounds only for now (the Oculus pack, credited, and synth); no ElevenLabs.
+
+## Built (2026-12-11)
+
+Owner: "yes build it with the credits section". The picks (with Laser deflect for the ricochet) are in the game: `src/ui/sound.js`, the 19 recordings they use in `src/ui/sounds/` (with their license), the setting in Save › Look (On, Big moments only, Off) and the credit in Save › Credits. Steps 2 and 3 (overlapping shots, play on) are not built yet.

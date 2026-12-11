@@ -17,6 +17,7 @@ import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/mult
 import { feedItems } from '../core/feed.js';
 import { moodFor } from './sitemood.js';
 import { needsPlayer, dayDone } from '../core/autorun.js';
+import { playSound } from './sound.js';
 import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan } from './siteplan.js';
 import { templateById } from '../core/jobs.js';
@@ -380,6 +381,9 @@ function sync(state, { animate }) {
   el.style.setProperty('--live-h', `${el.querySelector('.watch__live')?.offsetHeight ?? 0}px`);
   const view = fightWaiting(state) && am.battle.engine !== 2 ? commandView(am) : null; // engine 2 is played on the map by the stage (ui/fightstage.js); its orders are the round screen
   live.chain = live.chain.then(() => live?.plan.command(view)).catch(() => {});
+  // Orders open (ui/sound.js, 2026-12-11): once the round's picture is done and the fight waits on the player, at Watch.
+  const ordersKey = fightWaiting(state) && am.battle.engine === 2 && fightPace(am) === 'watch' && !am.battle.end ? `${watchKey(am)}:${am.battle.round}` : null;
+  if (ordersKey && live.ordersKey !== ordersKey) { live.ordersKey = ordersKey; const me = live; live.chain = live.chain.then(() => { if (live === me) playSound('orders'); }).catch(() => {}); }
   live.state = state;
   fastFight(state);
   schedule(state, wait || PACE.result);
