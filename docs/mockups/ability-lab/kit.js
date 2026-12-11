@@ -142,7 +142,7 @@
   // by an animated turbulence filter, rolling out low from `at` to about R, then drifting and thinning over `linger`. onEdge(edge) is
   // called each frame while it rolls (edge: how far it reaches, in y-squashed units). Resolves when it has rolled out; it thins by itself.
   // { strength }: how hard the edges churn (1 = the grenade's). Returns { rolled, gone } promises.
-  function cloud(u, at, { R = 56, roll = 1100, linger = 1700, N = 26, strength = 1, peak = 1, onEdge = null } = {}) {
+  function cloud(u, at, { R = 56, roll = 1100, linger = 1700, N = 26, strength = 1, peak = 1, onEdge = null, rim = '#cdeeff', core = '#f4fbff' } = {}) { // rim/core: the puffs' colours (frost by default; smoke or dust for the frag, 2026-12-11)
     const fid = 'kc' + Math.floor(Math.random() * 1e9);
     const defs = el('defs', {}, u.fx0);
     const f = el('filter', { id: fid, x: '-40%', y: '-40%', width: '180%', height: '180%' }, defs);
@@ -157,7 +157,7 @@
       const reach = heart ? R * (0.1 + Math.random() * 0.18) : R * (0.46 + Math.random() * 0.54);
       const r1 = heart ? R * (0.25 + Math.random() * 0.09) : R * (0.16 + Math.random() * 0.14);
       const born = heart ? i * 0.04 : 0.13 + Math.random() * 0.47;
-      const c = el('circle', { cx: at[0], cy: at[1], r: 1, fill: reach > R * 0.55 ? '#cdeeff' : '#f4fbff', opacity: 0 }, g);
+      const c = el('circle', { cx: at[0], cy: at[1], r: 1, fill: reach > R * 0.55 ? rim : core, opacity: 0 }, g);
       puffs.push({ c, a, reach, r1, born, peak: (reach > R * 0.55 ? 0.55 : 0.75) * peak, drift: 4 + Math.random() * 6 });
     }
     let rolledRes; const rolled = new Promise((r) => { rolledRes = r; });
