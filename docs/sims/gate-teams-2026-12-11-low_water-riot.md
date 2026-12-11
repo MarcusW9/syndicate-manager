@@ -10,21 +10,21 @@
 | 15 | 5 | 4/4 | 8 | 4 / 8 / 11 | 6 / 9 / 10 | 5 / 6 / 8 |
 | 35 | 13 | 4/4 | 10 | 6 / 8 / 11 | 8 / 9 / 10 | 5 / 6 / 8 |
 | 60 | 37 | 4/4 | 14 | 6 / 8 / 11 | 8 / 10 / 11 | 5 / 7 / 8 |
-| 80 | 49 | 4/4 | 14 | 6 / 8 / 11 | 8 / 10 / 11 | 5 / 6 / 8 |
+| 80 | 49 | 4/4 | 14 | 6 / 8 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
 
 ## The fights
 
 | Job | Job difficulty | Risk | Team | Fights | Clean win | Job done | Pulled back | Someone left behind | People left | Downs | A death |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| low_water | 14 | steady | best of roster | 400 | 85% | 95% | 5% | 6% | 0.15 | 0.32 | 0.0% |
-| low_water | 14 | steady | first 3 | 400 | 43% | 77% | 24% | 22% | 0.54 | 1.00 | 0.0% |
-| low_water | 14 | committed | best of roster | 400 | 91% | 100% | 0% | 9% | 0.22 | 0.40 | 1.3% |
-| low_water | 14 | committed | first 3 | 400 | 61% | 100% | 0% | 37% | 0.92 | 1.42 | 15.8% |
+| low_water | 14 | steady | best of roster | 400 | 84% | 95% | 5% | 7% | 0.18 | 0.34 | 0.0% |
+| low_water | 14 | steady | first 3 | 400 | 39% | 77% | 24% | 26% | 0.66 | 1.11 | 0.0% |
+| low_water | 14 | committed | best of roster | 400 | 92% | 100% | 0% | 8% | 0.21 | 0.40 | 1.5% |
+| low_water | 14 | committed | first 3 | 400 | 57% | 100% | 0% | 40% | 0.99 | 1.49 | 17.3% |
 
 ## Against the declared targets (best team)
 
-- low_water: left behind 6% on steady (within 15%)
-- low_water: a death in 1.3% on committed (within 10%)
+- low_water: left behind 7% on steady (within 15%)
+- low_water: a death in 1.5% on committed (within 10%)
 
 ## Builds: the best team with and without the given build (Ricochet and the Cytotoxic Vector on the best combat runner)
 
@@ -32,16 +32,16 @@ Same teams, same seeds; each pair differs only by the build. "Fires" is the shar
 
 | Job | Risk | Team | Fights | Clean win | Someone left | Downs | A death | Fires (mean round) | Vector kills / defeats | Mean rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| low_water | steady | no build | 400 | 85% | 6% | 0.32 | 0.0% | - | - | 4.6 |
-| low_water | steady | **built** | 400 | 91% | 1% | 0.05 | 0.0% | 100% (1.0) | 0.55 / 3.27 | 4.4 |
-| low_water | committed | no build | 400 | 91% | 9% | 0.40 | 1.3% | - | - | 4.8 |
-| low_water | committed | **built** | 400 | 100% | 1% | 0.05 | 0.3% | 100% (1.0) | 0.55 / 3.27 | 4.5 |
+| low_water | steady | no build | 400 | 84% | 7% | 0.34 | 0.0% | - | - | 4.6 |
+| low_water | steady | **built** | 400 | 91% | 1% | 0.07 | 0.0% | 100% (1.0) | 0.55 / 3.27 | 4.5 |
+| low_water | committed | no build | 400 | 92% | 8% | 0.40 | 1.5% | - | - | 4.8 |
+| low_water | committed | **built** | 400 | 99% | 1% | 0.08 | 0.3% | 100% (1.0) | 0.56 / 3.27 | 4.6 |
 
 ## The counter: the same fights with every enemy a drone (at least 5), steady, best team
 
 | Job | Team | Fights | Clean win | Someone left | Downs | A death | Fires (mean round) | Vector kills / defeats | Mean rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| low_water | no build | 400 | 77% | 6% | 0.40 | 0.0% | - | - | 4.7 |
-| low_water | **built** | 400 | 86% | 3% | 0.31 | 0.0% | 100% (1.0) | - | 4.8 |
+| low_water | no build | 400 | 74% | 9% | 0.48 | 0.0% | - | - | 4.7 |
+| low_water | **built** | 400 | 85% | 5% | 0.36 | 0.0% | 100% (1.0) | 0.00 / 2.95 | 4.8 |
 
 Limits: the campaign player is the simple one of `sim-tong.mjs` (it does not train or pick for fights); one difficulty a job, the lower end of what its runs really start; hands-off defaults, so a player giving orders or bringing overwatch does better; the best team is the planning read's pick, which a player may not send.
