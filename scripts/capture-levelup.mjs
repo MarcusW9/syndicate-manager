@@ -34,17 +34,15 @@ try {
     if (w === 390) await p.screenshot({ path: `${out}/levelup-crew-${tag}.png`, clip: { x: 0, y: 0, width: w, height: 844 } });
     await p.locator('[data-action="open-op"]').filter({ visible: true }).first().click(); await p.waitForTimeout(400);
     const sec = async (name) => {
-      if (h < 1000) { await p.locator('h2', { hasText: /^Skills$/ }).evaluate((el) => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(150); await p.screenshot({ path: `${out}/${name}-${tag}.png` }); return; }
-      const hd = await p.locator('h2', { hasText: /^Skills$/ }).boundingBox();
-      const l = await p.locator('.skilllist').boundingBox();
+      if (h < 1000) { await p.locator('.skillcols').evaluate((el) => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(150); await p.screenshot({ path: `${out}/${name}-${tag}.png` }); return; }
+      const hd = await p.locator('.skillcols').boundingBox();
+      const l = await p.locator('.skillcols').boundingBox();
       await p.screenshot({ path: `${out}/${name}-${tag}.png`, clip: { x: 0, y: Math.max(0, hd.y - 12), width: w, height: Math.min(1400, l.y + l.height - hd.y + 24) } });
     };
     await sec('levelup-skills');
-    await p.locator('[data-action="skill-tab"][data-id="ready"]').click(); await p.waitForTimeout(200);
     await p.locator('[data-action="skill-open"]').filter({ hasText: 'Ricochet' }).click(); await p.waitForTimeout(200);
     await sec('levelup-ready-open');
     await p.locator('[data-action="learn"]').click(); await p.waitForTimeout(300);
-    await p.locator('[data-action="skill-tab"][data-id="all"]').click(); await p.waitForTimeout(200);
     await sec('levelup-learned');
     const banner = await p.locator('.levelup').count();
     const slot = await p.locator('.skillslot').first().innerText();

@@ -46,13 +46,13 @@ test('a v117 save mid-fight with a rifle on overwatch gets the sniper\'s HP on t
   assert.ok(ow, 'the fight survives the load'); assert.ok(ow.max > 0); assert.ok(ow.hp > 0 && ow.hp <= ow.max);
 });
 
-test('v122: a fight in progress loads with no Sapper or Firestarter on its runners (sapper, fire null) and plays on', async () => {
+test('v123: a fight in progress loads with no Sapper or Firestarter on its runners (sapper, fire null) and plays on', async () => {
   const { buildFight, playFight } = await import('../src/core/fight.js');
   const { makeRng } = await import('../src/core/rng.js');
   const old = createNewGame({ seed: 1 });
   const b = buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew: old.crew.slice(0, 2), approach: 'loud', risk: 'steady' }, makeRng(3));
   for (const r of b.runners) { delete r.sapper; delete r.fire; }
-  old.version = 121;
+  old.version = 122;
   old.activeMission = { battle: b };
   old.awayJobs = [{ id: 'away1', mission: { crewIds: old.crew.slice(0, 2).map((o) => o.id), battle: structuredClone(b) } }];
   const loaded = await S.importSave(asFile(old));

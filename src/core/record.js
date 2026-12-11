@@ -155,6 +155,17 @@ export function recordSummary(op) {
   return { jobs: r.jobs, wins: r.wins, clean: r.clean, bestCleanStreak: r.bestCleanStreak, carries: r.carries, activeWeeks: r.activeWeeks, fightsWon: r.fightsWon ?? 0 };
 }
 
+/**
+ * The whole runner as they were on the day they died or retired (save v122, owner 2026-12-11: "Can clicking on the fallen show
+ * their profile?"): kept on their Wall or Hall of Legends entry as `page`, read only by their page (ui/crew.js renderFallen).
+ * A plain copy, so nothing that happens later reaches it.
+ */
+export function pageCopy(op) {
+  const copy = JSON.parse(JSON.stringify(op));
+  delete copy.page;
+  return copy;
+}
+
 /** Save v30: give everyone who has worked a record, guessed from the jobs they've done. */
 export function seedRecord(op, { today }) {
   if (op.record || isFreelancer(op)) return;

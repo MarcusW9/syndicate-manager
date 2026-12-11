@@ -277,7 +277,7 @@ Combinations that make a crew feel like a plan (and their counters):
 - **Ghost**'s alert save is the first failed Stealth roll on a job that would raise the alert; the plan's risk read leaves it out, so it errs on the cautious side.
 - Lone Wolf and Pack Animal, and Redliner and Perfectionist, never roll on the same recruit (`data/tags.js TRAIT_CLASHES`).
 
-**Second batch built 2026-12-11** (save v122; the design log row of that day has the numbers; `tests/bornbatch2.test.js`): First Through the Door, Slow Starter, Prima Donna, By the Book, Has a Sheet, Clean Record, Opener, Crowd Fighter, Plate Reader, the Sapper and the Firestarter. What changed from the entries above while building:
+**Second batch built 2026-12-11** (save v123; the design log row of that day has the numbers; `tests/bornbatch2.test.js`): First Through the Door, Slow Starter, Prima Donna, By the Book, Has a Sheet, Clean Record, Opener, Crowd Fighter, Plate Reader, the Sapper and the Firestarter. What changed from the entries above while building:
 
 - **First Through the Door** and **Slow Starter** count the runner's own crisis and incident rolls on a main job; the plan's read shows each runner's first roll (the roll the first incident makes).
 - **Prima Donna** needs someone else on the job to outshine (not alone) and a tie is not the best; the roll's notes name them when they would have backed up or helped.

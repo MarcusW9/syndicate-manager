@@ -22,8 +22,8 @@
 //                 lone: { hit, nerve }|null (Lone Wolf: added while they are the only runner in the fight, aloneIn),
 //                 born: { packNerve, synthHit, wornHit, freshHit }|null (the born traits after Lone Wolf, 2026-12-10: bornFight; save v121),
 //                 duel: { hit, nerve }|null (the Duelist, fighting close: duelIn; save v121),
-//                 sapper: { heat, used }|null (the Sapper carrying charges: the charge in round 1; save v122),
-//                 fire: { more }|null (the Firestarter: a burn they start lasts `more` rounds longer and carries `fire`; save v122) }],
+//                 sapper: { heat, used }|null (the Sapper carrying charges: the charge in round 1; save v123),
+//                 fire: { more }|null (the Firestarter: a burn they start lasts `more` rounds longer and carries `fire`; save v123) }],
 //     threats: [{ id, kind, enemy, target, shown, hit, shieldedBy, cancelled }]  (this round's draw),
 //     orders: { [opId]: ORDER }, risk: { level }, vanHold: bool|null,
 //     overwatch, wheels, standby, standbyOut, heat, dilemmasFired }
@@ -149,7 +149,7 @@ export const fightsClose = (op) => !!fightWeapon(op).close;
  * Finisher's on a worn or a fresh body (bornHit). The second batch (2026-12-11), each key only when the runner has the trait: Opener's hit by
  * the round (openHit in round 1, lateHit from round lateFrom), Crowd Fighter's by the enemies up (crowdEach past crowdFrom, at most crowdMax;
  * lastHit against the last one), Plate Reader's (softHit on a body that came in with no plate; plateDmg, weapon damage points on one that did:
- * bornDamage). null when the runner has none of them. A fight saved at v121 has only the first four keys, and reads the rest as missing (0).
+ * bornDamage). null when the runner has none of them. A fight saved before v123 has only the first four keys, and reads the rest as missing (0).
  */
 export function bornFight(op) {
   const pack = bornFx(op, 'pack_animal'), hater = bornFx(op, 'machine_hater'), fin = bornFx(op, 'finisher');

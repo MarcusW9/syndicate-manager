@@ -50,11 +50,11 @@ try {
     };
     for (let i = 0; i < PAIRS.length; i++) {
       await openRunner(i);
-      await clip(`traits-${i + 1}`, 'h2:has-text("What they\'ve become")', '.tbadges');
+      await clip(`traits-${i + 1}`, '.opsub:has-text("What they\'ve become")', '.tbadges');
       const open = { 0: 'Prima Donna', 2: 'Has a Sheet', 4: 'Plate Reader' }[i];
       if (open) {
         await p.locator('[data-action="trait-tip"]').filter({ hasText: open }).first().click(); await p.waitForTimeout(250);
-        await clip(`${open.toLowerCase().replaceAll(' ', '-')}-open`, 'h2:has-text("What they\'ve become")', '.tipcard');
+        await clip(`${open.toLowerCase().replaceAll(' ', '-')}-open`, '.opsub:has-text("What they\'ve become")', '.tipcard');
       }
     }
     // The first runner's skills list: the Sapper opened (ready), then the Firestarter (locked).

@@ -1,7 +1,7 @@
 // The second born batch and two archetypes (2026-12-11; drafts/PROPOSAL-traits-and-archetypes.md section 5): First Through the Door,
 // Slow Starter, Prima Donna, By the Book, Has a Sheet, Clean Record, Opener, Crowd Fighter and Plate Reader (data/traits.js), the Sapper and
 // the Firestarter (data/specialisations.js). Each does what its card says, says so in the roll's notes or the fight's lines, and nothing
-// when the runner lacks it. The v122 save: tests/saves.test.js.
+// when the runner lacks it. The v123 save: tests/saves.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';

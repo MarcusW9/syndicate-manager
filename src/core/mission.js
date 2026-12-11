@@ -36,7 +36,7 @@ import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
 import { XP, applyGrowth, primaryStat, promoteVeteran, MAX_STAT } from './development.js';
-import { recordJob, recordSummary } from './record.js';
+import { recordJob, recordSummary, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { afterJobFame } from './fame.js';
 import { freelancerAsCrew, freelanceCut, isFreelancer, MAX_FREELANCERS_PER_JOB } from './freelance.js';
@@ -1306,7 +1306,7 @@ function finish(state) {
   const fallen = fallenOf(am, deaths, how); // before they leave the crew: their record has this job in it now
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died of wounds after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died of wounds after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op), page: pageCopy(op) });
   }
 
   // Growth: crisis lessons already landed during the job; finishing it also teaches its key stats.

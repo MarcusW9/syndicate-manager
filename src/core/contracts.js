@@ -35,7 +35,7 @@ import { nextRng } from './random.js';
 import { HOME_HALL } from '../data/halls.js';
 import { COUNT_BY_THREAT, FIGHT } from '../data/fights.js';
 import { INJURY_DAYS } from './crew.js';
-import { recordSummary, recordFight } from './record.js';
+import { recordSummary, recordFight, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { pickSite } from '../data/sites.js';
 import { stageSpots, stageNeed } from './fightmap.js';
@@ -401,7 +401,7 @@ export function finishPost(state) {
   recordFight(state, am, { deaths }); // the fight counters only: no fame, standing or active week (owner, 2026-11-21)
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died on a post for ${clientName(c?.clientId)}`, record: recordSummary(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died on a post for ${clientName(c?.clientId)}`, record: recordSummary(op), page: pageCopy(op) });
   }
   if (deaths.length) for (const op of state.crew) op.condition.morale = Math.max(0, op.condition.morale - 15);
   const survivors = crew.filter((o) => !deaths.includes(o));

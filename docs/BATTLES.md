@@ -3,7 +3,7 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
-## The second born batch in a fight, the Sapper and the Firestarter (2026-12-11, save v122)
+## The second born batch in a fight, the Sapper and the Firestarter (2026-12-11, save v123)
 
 The second born batch (`drafts/PROPOSAL-traits-and-archetypes.md` section 5). As with the first, every number is in `dodgeOf`, the attack value in `strike` or the hit `landHit` takes, which the planning odds and the real fight both use, and `r.born`, `r.sapper` and `r.fire` are in `oddsKey`.
 
@@ -11,7 +11,7 @@ The second born batch (`drafts/PROPOSAL-traits-and-archetypes.md` section 5). As
 - **Sapper** (`data/specialisations.js sapper`: `kit: 'charges'`, inside, Demolitions 10, three loud jobs carrying breaching charges, counted in `op.track.charges` at the job's end for a survivor carrying them on a loud approach or a job gone loud). `r.sapper` is set only for a Sapper carrying charges (`gear.js carried`). At the start of round 1, after the Lookout's mark and before First arrow, each Sapper standing throws one charge into the enemy group with the most bodies up (then the lowest group number): every body in it with a plate loses one (no hit, so nothing a hit sets off), the ones of a kind that breaks and runs (`breaks`) are shaken (payload `sapper`; counted as gone in their group's flee check), the fight is no longer quiet (`b.quiet`) and draws 1 more heat (`b.heat`). Lines `sapperCharge`, or `sapperChargeBare` when nobody had a plate. Once a fight (`r.sapper.used`).
 - **Firestarter** (`firestarter`: `kit: 'incendiary'`, inside, Demolitions 8, Shooting 10, three jobs on which they fought with Incendiary Rounds, counted in `op.track.incendiary` as the job's first such fight starts, `runfight.js startFight`, once a job: `am.incendiaryFought`). `r.fire`: a burn they start (`put`) lasts one round more (three) and carries `fire`. When a body burning with their fire goes down (`fall`, a tick or a hit alike), every other body up in its group of a kind that breaks and runs is shaken (payload `firestarter`, line `fireShake`). The draft's "a burning enemy that breaks" is read as one that drops: bodies run as a group, so none is left to see one run.
 
-Tests: `tests/bornbatch2.test.js`, `tests/saves.test.js` (v121 to v122).
+Tests: `tests/bornbatch2.test.js`, `tests/saves.test.js` (v122 to v123).
 
 ## Born traits in a fight, the Duelist and the Lookout (2026-12-10, save v121)
 
