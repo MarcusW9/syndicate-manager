@@ -302,7 +302,8 @@ export const FIGHT_RECIPES = {
   },
   // The Heights extracts (owner, 2026-11-20; docs/sims/heights-extracts-2026-11-20.md): corp backup calls left runners behind far past the
   // ~15% target on steady. One backup group at most on the two threat 3-4 jobs, none on penthouse (threat 5).
-  the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 }, penthouse: { maxExtraEnemies: 0 },
+  the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 },
+  penthouse: { maxExtraEnemies: 0, waves: [{ round: [4, 5], count: 2, kind: ['drone', 'gunDrone'] }] }, // the security drone at the window brings its pair, or the tower's gun platforms (2026-12-11)
   // The threat-5 Basin and Docks extracts (#299; docs/sims/threat5-extracts-2026-12-04.md): the same backup problem, the same cap as penthouse.
   first_across_the_line: { maxExtraEnemies: 0 }, double_entry: { maxExtraEnemies: 0 }, paid_at_the_gate: { maxExtraEnemies: 0 },
   // Ordinary Wear and Subject to Inventory (#300; docs/sims/threat5-company-jobs-2026-12-04.md): outside the bars with backup calls, inside with none.
@@ -311,5 +312,13 @@ export const FIGHT_RECIPES = {
   off_the_pace: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // Silver Fan runners come up from the Undercroft when the crew brings the evidence ashore
   before_the_fault: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // hired hands come up the lower stair when the pickup pulls in
   impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: ['police', 'policeDrone'] }] }, // the patrol launch sends its boarding pair (three on a full watch), or puts its spotters up (2026-12-10), when the pound reports a forced release
-  below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
+  below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] },
+  // Police at the jobs whose stories already bring them (2026-12-11, owner: "Do all four"; docs/sims/police-waves-2026-12-11.md). Placeholders
+  // the owner may reword; the numbers are measured.
+  // Drones at the jobs whose stories already have them (2026-12-11, the same ask; docs/sims/drone-waves-2026-12-11.md).
+  data_scrub: { waves: [{ round: [3, 5], count: 2, kind: 'drone' }] }, // the ceiling-track security drones come down off their rails
+  quiet_hours: { waves: [{ round: [3, 4], count: 2, kind: ['drone', 'houndDrone'] }] }, // the drone over the courtyard calls its pair, or the estate's hounds
+  kidnap: { waves: [{ round: [4, 6], count: 2, kind: 'police' }] }, // somebody called the police about the noise: a patrol pair comes up the street
+  low_water: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the Wet Sleeve patrol on the service road comes over, or puts its spotters up
+  quarter_to_two: { waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the police boat's beam finds the pier: officers off the launch, or its spotters // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
 };
