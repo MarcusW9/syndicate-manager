@@ -1448,6 +1448,12 @@ function migrate(state) {
     }
     state.version = 121;
   }
+  if (state.version === 121) {
+    // v122 (v121 on its branch): a Wall or Hall of Legends entry keeps `page`, a copy of the whole runner on the day they died or retired (core/record.js
+    // pageCopy), for their page (owner, 2026-12-11). What was thrown away before cannot come back: an older entry has none, and its
+    // page shows the short record it kept.
+    state.version = 122;
+  }
   repairCrewsOut(state);
   return state;
 }

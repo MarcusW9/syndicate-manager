@@ -8,12 +8,11 @@ import { levelUpOpen, jobsToLevelUp } from '../core/levelup.js';
 import { MOVES, PAYLOADS } from '../data/builds.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { skillIcon } from './skillicons.js';
-import { esc, statName, subTabs } from './shared.js';
+import { esc, statName } from './shared.js';
 import { V } from './view.js';
 
 const SLOT_LABEL = { move: 'Move', payload: 'Payload', spec: 'Spec' };
 const PILL = { held: ['held', 'Held'], ready: ['ready', 'Ready'], locked: ['locked', 'Locked'] };
-const FILTERS = [['all', 'All'], ['held', 'Held'], ['ready', 'Ready'], ['locked', 'Locked']];
 
 const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs', close: 'Close-fighting jobs', any: 'Overwatch jobs' };
 const SOURCES = { move: MOVES, payload: PAYLOADS, spec: SPECIALISATIONS };
@@ -47,36 +46,45 @@ function lockedWhy(item) {
   return [short, taken].filter(Boolean).join(' ');
 }
 
+// Since 2026-12-11 (the owner's pick S-A of docs/mockups/2026-12-11-person-tabs/): a column for each kind (Move, Payload,
+// Specialisation), its held slot on top and that kind's skills under it, held first; the head counts the Ready ones. The All /
+// Held / Ready / Locked filter went with it: a kind's column is short enough to read whole.
+const KINDS = [['move', 'Move'], ['payload', 'Payload'], ['spec', 'Specialisation']];
+const ORDER = { held: 0, ready: 1, locked: 2 };
+
 export function renderSkills(op) {
   const menu = skillMenu(op);
-  const counts = { all: menu.items.length, held: 0, ready: 0, locked: 0 };
-  for (const i of menu.items) counts[i.state]++;
-  const tab = counts[V.skillTab] !== undefined ? V.skillTab : 'all';
-  const shown = menu.items.filter((i) => tab === 'all' || i.state === tab);
   const nameOf = Object.fromEntries(menu.items.map((i) => [`${i.slot}:${i.id}`, i.name]));
-  const slots = menu.held.map(({ slot, id }) => `
-      <div class="skillslot${id ? '' : ' skillslot--empty'}">
-        <small>${SLOT_LABEL[slot]}</small>
-        ${id ? skillIcon(id, 56) : '<svg class="skillbadge skillbadge--empty" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" focusable="false"><path d="M3 3h33l9 9v33H3z"/><path d="M24 17v14M17 24h14"/></svg>'}
-        <span>${id ? esc(nameOf[`${slot}:${id}`]) : 'Empty'}</span>
-      </div>`).join('');
-  const open = shown.find((i) => V.skillOpen === `${op.id}|${i.id}`);
-  return `
-      <h2>Skills</h2>
-      ${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
-      <div class="skillslots">${slots}</div>
-      ${subTabs('Skills filter', 'skill-tab', FILTERS.map(([k, name]) => [k, name, counts[k]]), tab)}
-      <ul class="skilllist">${shown.map((i) => {
+  const open = menu.items.find((i) => V.skillOpen === `${op.id}|${i.id}`);
+  const slot = (kind) => {
+    const id = menu.held.find((h) => h.slot === kind)?.id ?? null;
+    return `<div class="skillslot${id ? '' : ' skillslot--empty'}">
+        <small>${SLOT_LABEL[kind]}</small>
+        ${id ? skillIcon(id, 40) : '<svg class="skillbadge skillbadge--empty" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><path d="M3 3h33l9 9v33H3z"/><path d="M24 17v14M17 24h14"/></svg>'}
+        <span>${id ? esc(nameOf[`${kind}:${id}`]) : 'Empty'}</span>
+      </div>`;
+  };
+  const row = (i) => {
     const on = i === open;
     const [cls, word] = i.full && !i.missing.length ? ['locked', 'Slot full'] : PILL[i.state];
     return `<li class="skillrow skillrow--${i.state}${on ? ' is-open' : ''}">
           <button class="skillrow__btn" data-action="skill-open" data-id="${esc(`${op.id}|${i.id}`)}" aria-expanded="${on}">
-            <span class="skillbadge-wrap">${skillIcon(i.id, 48)}</span>
-            <span class="skillrow__main"><strong>${esc(i.name)}</strong> <small>${SLOT_LABEL[i.slot]}</small>
+            <span class="skillbadge-wrap">${skillIcon(i.id, 32)}</span>
+            <span class="skillrow__main"><strong>${esc(i.name)}</strong>
               <span class="skillrow__gates">${gateChips(op, i)}</span></span>
             <span class="skillpill skillpill--${cls}">${word}</span>
           </button>
           ${on ? `<div class="skillrow__more"><p>${esc(i.desc)}</p>${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
         </li>`;
-  }).join('') || '<li class="muted small">Nothing here.</li>'}</ul>`;
+  };
+  const cols = KINDS.map(([kind, label]) => {
+    const list = menu.items.filter((i) => i.slot === kind).sort((a, b) => ORDER[a.state] - ORDER[b.state]);
+    const ready = list.filter((i) => i.state === 'ready').length;
+    return `<div class="opcol skillcol"><div class="opcol__h"><h2>${label}</h2><span class="opcol__count">${ready ? `<b>${ready} ready</b> · ` : ''}${list.length}</span></div>
+        ${slot(kind)}
+        <ul class="skilllist">${list.map(row).join('') || '<li class="muted small">Nothing here.</li>'}</ul>
+      </div>`;
+  }).join('');
+  return `${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
+      <div class="opcols skillcols">${cols}</div>`;
 }

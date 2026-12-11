@@ -368,21 +368,23 @@ export function renderLoadout(ui, state, op, { picked = null } = {}) {
     cells.push(`<button class="bag__cell ${held && ok ? 'is-free' : ''}" style="grid-column:${x + 1};grid-row:${y + 1}" data-action="bag-cell" data-id="${x},${y}" ${can.ok && ok ? '' : 'disabled'} aria-label="${held ? `Move ${esc(itemTitle(held))} here` : 'Empty space: put something here'}"></button>`);
   }
   const items = bag.map((b) => `<button class="bag__item ${tierFrame(b.item)} ${b.item.uid === picked ? 'is-picked' : ''}" style="grid-column:${b.x + 1} / span ${cellsOf(b.item.type)};grid-row:${b.y + 1}" data-action="${can.ok ? 'bag-pick' : 'gear-slot'}" data-id="${can.ok ? esc(b.item.uid) : `item:${esc(b.item.uid)}`}" aria-pressed="${b.item.uid === picked}" aria-label="${esc(TIERS[b.item.tier]?.name ?? TIERS[BASE_TIER].name)} ${esc(itemTitle(b.item))}: ${can.ok ? 'tap to move it or take it off' : 'tap to see it'}">${gearArt(b.item, { carrier: op, width: 96, folded: cellsOf(b.item.type) === 1 }) ?? `<span class="bag__icon">${glyphFor(b.item)}</span>`}</button>`).join('');
-  return `
-      <h2>Gear</h2>
-      <ul class="list list--plain loadout loadout--worn">
+  // Three columns as on the runner's Overview (2026-12-11, the owner's pick G-A of docs/mockups/2026-12-11-person-tabs/): what
+  // they wear, the bag, and what each carried thing does with the notes on why gear can't change.
+  const col = (label, inner, right = '') => `<div class="opcol"><div class="opcol__h"><h2>${label}</h2>${right}</div>${inner}</div>`;
+  return `<div class="opcols gearcols">
+      ${col('Worn', `<ul class="list list--plain loadout loadout--worn">
         ${wornTile(ui, op, { id: 'armour', label: 'Armour · worn', item: g.armour ?? null, can })}
         ${Array.from({ length: SOCKETS }, (_, i) => wornTile(ui, op, { id: `implant:${i}`, label: `Implant socket ${i + 1}`, item: (g.implants ?? [])[i] ?? null, can })).join('')}
       </ul>
-      ${(g.implants ?? []).length > 1 ? '<p class="muted small">Two implants: their neural load stays higher between jobs (both count).</p>' : ''}
-      <h3 class="gear__slot bag__head">Carried <span>${bagUsed(op)} of ${BAG.cols * BAG.rows} cells</span></h3>
-      <div class="bag" style="--cols:${BAG.cols};--rows:${BAG.rows}">${cells.join('')}${items}</div>
+      ${(g.implants ?? []).length > 1 ? '<p class="muted small">Two implants: their neural load stays higher between jobs (both count).</p>' : ''}`)}
+      ${col('Carried', `<div class="bag" style="--cols:${BAG.cols};--rows:${BAG.rows}">${cells.join('')}${items}</div>
       ${held ? `<div class="bag__bar"><span><strong>${esc(itemTitle(held))}</strong> · tap a free space to move it</span>
-        <button class="btn btn--ghost" data-action="bag-off">Take it off</button><button class="btn btn--ghost" data-action="bag-pick" data-id="${esc(held.uid)}">Done</button></div>` : ''}
-      ${bag.length ? `<ul class="list list--plain bag__list">${bag.map((b) => `<li><strong>${esc(itemTitle(b.item))}</strong> ${tierTag(b.item)} <span class="loadout__eff">${esc(itemEffect(b.item))}</span>${apexHistory(b.item) ? `<br>${apexHistory(b.item)}` : ''}${perkList(b.item)}</li>`).join('')}</ul>`
+        <button class="btn btn--ghost" data-action="bag-off">Take it off</button><button class="btn btn--ghost" data-action="bag-pick" data-id="${esc(held.uid)}">Done</button></div>` : ''}`, `<span class="opcol__count bag__head">${bagUsed(op)} of ${BAG.cols * BAG.rows} cells</span>`)}
+      ${col('What they carry', `${bag.length ? `<ul class="list list--plain bag__list">${bag.map((b) => `<li><strong>${esc(itemTitle(b.item))}</strong> ${tierTag(b.item)} <span class="loadout__eff">${esc(itemEffect(b.item))}</span>${apexHistory(b.item) ? `<br>${apexHistory(b.item)}` : ''}${perkList(b.item)}</li>`).join('')}</ul>`
         : '<p class="muted small">Nothing carried. Tap a space to pack a weapon or a tool.</p>'}
       ${can.ok ? '' : `<p class="muted small">Their gear can't change while they're ${esc(can.reason)}.</p>`}
-      ${kitsFor(op).length ? '' : '<p class="muted small">No rifle or drone: they can\'t take overwatch.</p>'}`;
+      ${kitsFor(op).length ? '' : '<p class="muted small">No rifle or drone: they can\'t take overwatch.</p>'}`)}
+    </div>`;
 }
 
 /** What a place on a runner takes, from the sheet's id: 'armour', 'implant:1' or 'bag:2,0'. */
