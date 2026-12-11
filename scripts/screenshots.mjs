@@ -313,7 +313,7 @@ try {
       if (el) window.scrollBy(0, el.getBoundingClientRect().top - bar - 12);
     });
     await toStats(); await shot('operative-stats');
-    if (await click('[data-action="stat-detail"]')) { await toStats(); await shot('operative-stat-detail'); await click('[data-action="stat-detail"]'); }
+    if (await click('[data-action="stat-detail"][aria-pressed="false"]')) { await toStats(); await shot('operative-stat-detail'); await click('[data-action="stat-detail"][aria-pressed="false"]'); } // the unlit half of the Glance · Detail toggle (2026-12-11)
     await page.setViewportSize({ width: 844, height: 390 });
     await toStats(); await shot('operative-stats-landscape');
     await page.setViewportSize({ width: 390, height: 844 });

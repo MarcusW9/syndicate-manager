@@ -219,7 +219,8 @@ export function onClick(e) {
     case 'crew-filter': V.crewFilter = id; V.focusNext = { action: 'crew-filter', id }; break;
     case 'cash-today': V.cashOpen = !V.cashOpen; if (!V.cashOpen) V.focusNext = { action: 'cash-today' }; break;
     case 'close-cash': V.cashOpen = false; V.focusNext = { action: 'cash-today' }; break;
-    case 'stat-detail': V.statDetail = !V.statDetail; V.focusNext = { action: 'stat-detail' }; break;
+    case 'stat-detail': V.statDetail = id ? id === 'detail' : !V.statDetail; V.focusNext = { action: 'stat-detail', id: V.statDetail ? 'detail' : 'glance' }; break; // the Glance · Detail toggle (2026-12-11)
+    case 'focus-open': V.focusOpen = V.focusOpen === id ? null : id; V.focusNext = { action: 'focus-open', id }; break; // a runner's Training focus, folded (2026-12-11)
     case 'stat-tip': V.statTip = V.statTip === id ? null : id; V.focusNext = { action: 'stat-tip', id }; break;
     // Shortcuts to a sub-tab's home from another page (a link, not a tab choice: Back returns).
     case 'halls-open': remember(action, id); goHome('hall'); V.hallPage = null; V.buildView = null; break;

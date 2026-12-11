@@ -49,10 +49,10 @@ export function subTabs(label, action, tabs, on) {
 // The button stays put and the text appears below, so nothing jumps (owner's feedback, 2026-10-28).
 /**
  * An instrument panel (the Roster's look, `.jx-panel`) with its head, "PRE // title", and an optional right side; the body in
- * `.jx-pb`. `title` and `right` are HTML (escape them first). Used by a runner's page (2026-12-10) and its Skills tab.
+ * `.jx-pb`. `title` and `right` are HTML (escape them first); an empty title leaves the head as the name alone. Used by a runner's page (2026-12-10) and its Skills tab.
  */
 export const jxPanel = (pre, title, body, { right = '', cls = '', label = '' } = {}) => `<section class="jx-panel ${cls}" aria-label="${esc(label || pre)}">
-      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">${esc(pre)} // </span>${title}</h2>${right ? `<span class="jx-ph__r">${right}</span>` : ''}</div>
+      <div class="jx-ph"><h2 class="jx-ph__t">${title ? `<span class="jx-ph__pre" aria-hidden="true">${esc(pre)} // </span>${title}` : esc(pre)}</h2>${right ? `<span class="jx-ph__r">${right}</span>` : ''}</div>
       <div class="jx-pb">${body}</div>
     </section>`;
 /**

@@ -50,6 +50,12 @@ try {
     await tap(p, '[data-action="op-tab"][data-id="overview"]'); await p.waitForTimeout(300);
     await audit(p, `${name} overview`);
     await p.screenshot({ path: `${out}/71-overview-${name}.png`, fullPage: true });
+    await tap(p, '[data-action="focus-open"]'); await p.waitForTimeout(300); // Training focus, unfolded (2026-12-11)
+    await audit(p, `${name} overview, focus open`);
+    await p.screenshot({ path: `${out}/71-overview-focus-open-${name}.png`, fullPage: true });
+    await tap(p, '[data-action="stat-detail"][data-id="detail"]'); await p.waitForTimeout(300);
+    await audit(p, `${name} overview, stat detail`);
+    await tap(p, '[data-action="stat-detail"][data-id="glance"]'); await p.waitForTimeout(300);
     await tap(p, '[data-action="op-tab"][data-id="skills"]'); await p.waitForTimeout(400);
     await p.screenshot({ path: `${out}/72-skills-${name}.png`, fullPage: true });
     await audit(p, `${name} skills`);

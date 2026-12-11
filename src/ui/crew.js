@@ -164,7 +164,7 @@ function statsPanel(op, opts = {}) {
       return keys.length ? `<details class="statgroup" open><summary>${esc(g.label)}</summary><dl class="stats">${keys.map((k) => statCell(op, k, opts)).join('')}</dl></details>` : '';
     }).join('')
     : statGlance(op);
-  return `<div class="statshead"><h2>Stats</h2><button class="statshead__btn" data-action="stat-detail" aria-pressed="${detail}">${detail ? 'Glance' : 'Detail'}</button></div>${body}`;
+  return body; // the head (Stats, Glance · Detail) is the panel's: statToggle, 2026-12-11
 }
 
 /**
@@ -373,8 +373,9 @@ function rosterSide(order, pick, cap, free) {
 }
 
 // A recruit's page as the Roster's instrument panels too (owner, 2026-12-10, after the runner's page): the recruit's panel,
-// then Stats and the scout's read beside the Terms (Hire, Haggle, Pass), who they are and their traits; on a phone the Terms come first.
-// The wage, the fee and when the lead goes cold are readout boxes under the name, so the panel heads stay short (2026-12-10).
+// The wage, the fee and when the lead goes cold are readout boxes under the name, so the panel heads stay short (2026-12-10), and Hire
+// sits under them (2026-12-11, Q2 C of docs/mockups/2026-12-11-runner-recruit-options/). Then who they are and their traits, Stats and
+// the scout's read, and Terms (Haggle, Pass) last: in that order on a phone; on a wide screen Stats and Scout on the left.
 export function renderRecruit() {
   const r = (state.recruits ?? []).find((x) => x.id === V.openRecruitId);
   if (!r) { V.openRecruitId = null; return renderCrew(); }
@@ -394,27 +395,31 @@ export function renderRecruit() {
         </div>
         </div>
         ${readouts([['Wage', `${money(r.wage)}/wk`], ['To sign', money(signingFee(r))], ['Goes cold', cold <= 0 ? 'Today' : cold === 1 ? 'Tomorrow' : `${cold} days`, cold <= 1]])}
+        <div class="opx-hire">
+          <button class="btn btn--primary btn--block" data-action="hire" data-id="${esc(r.id)}" ${can.ok ? '' : 'disabled'}>Hire for ${money(signingFee(r))}</button>
+          <p class="muted small">${can.ok ? 'Or haggle, or pass, in Terms.' : esc(can.reason)}</p>
+        </div>
         </div>
       </section>
-      <div class="jx-cols">
-      <div class="jx-side opx-main">
-        ${jxPanel('Stats', V.statDetail ? 'every stat' : 'at a glance', statsPanel(r), { label: 'Stats', right: `<button class="statshead__btn" data-action="stat-detail" aria-pressed="${V.statDetail}">${V.statDetail ? 'Glance' : 'Detail'}</button>` })}
+      <div class="jx-cols opx-rcols">
+      <div class="jx-side opx-rfile">
+        ${jxPanel('File', 'who they are', `<p class="body">${esc(r.origin)}</p><p class="body muted">${esc(r.bio)}</p>
+          ${r.brings?.length ? `<p class="body"><strong>Brings their own:</strong> ${esc(r.brings.map((type) => itemName({ type, tier: 'standard' }).toLowerCase()).join(', '))}.</p>` : ''}`, { label: 'Who they are' })}
+        ${jxPanel('Traits', `${r.traits.length} born with`, traitChips(r.id, r.traits.map(bornChip)), { label: 'Traits' })}
+      </div>
+      <div class="jx-side opx-rread">
+        ${jxPanel('Stats', '', statsPanel(r), { label: 'Stats', right: statToggle() })}
         ${jxPanel('Scout', r.scoutReport ? 'their read' : 'no read yet', `<div class="riskcard">
           <p>${esc(r.scoutReport ?? 'Nobody has a read on them yet.')}</p>
           <p class="muted small">${esc(growthNote(r.age))} Opinions, not facts: scouts get it wrong sometimes.</p>
         </div>`, { label: 'Scout\'s view' })}
       </div>
-      <div class="jx-side opx-aside">
-        ${jxPanel('Terms', r.haggled ? 'haggled' : 'hire or pass', `${r.haggleResult ? `<div class="riskcard"><p class="muted">${esc(r.haggleResult)}</p></div>` : ''}
+      <div class="jx-side opx-rterms">
+        ${jxPanel('Terms', r.haggled ? 'haggled' : 'haggle or pass', `${r.haggleResult ? `<div class="riskcard"><p class="muted">${esc(r.haggleResult)}</p></div>` : ''}
         <div class="stack">
-          <button class="btn btn--primary" data-action="hire" data-id="${esc(r.id)}" ${can.ok ? '' : 'disabled'}>Hire for ${money(signingFee(r))}</button>
-          ${can.ok ? '' : `<p class="muted small">${esc(can.reason)}</p>`}
           <button class="btn" data-action="haggle" data-id="${esc(r.id)}" ${r.haggled ? 'disabled' : ''}>${r.haggled ? 'Already haggled' : 'Haggle (your best talker rolls)'}</button>
           <button class="btn btn--ghost" data-action="pass" data-id="${esc(r.id)}">Pass on this one</button>
         </div>`, { label: 'Terms' })}
-        ${jxPanel('File', 'who they are', `<p class="body">${esc(r.origin)}</p><p class="body muted">${esc(r.bio)}</p>
-          ${r.brings?.length ? `<p class="body"><strong>Brings their own:</strong> ${esc(r.brings.map((type) => itemName({ type, tier: 'standard' }).toLowerCase()).join(', '))}.</p>` : ''}`, { label: 'Who they are' })}
-        ${jxPanel('Traits', `${r.traits.length} born with`, traitChips(r.id, r.traits.map(bornChip)), { label: 'Traits' })}
       </div>
       </div>
     </div>`;
@@ -425,17 +430,28 @@ export function renderRecruit() {
  * Training focus (core/development.js FOCUS): tap up to two stats; a share of what the runner learns
  * elsewhere goes to them. Growth still comes from the work, and the hidden ceiling still holds.
  */
+// Folded behind one row (2026-12-11, Q3 B of docs/mockups/2026-12-11-runner-recruit-options/): the row names the focus; a tap
+// (V.focusOpen) opens the buttons and the note under it.
 function renderFocus(op) {
   const on = focusOf(op);
   const share = Math.round(FOCUS.divert * 100);
-  return `<p class="focuspick__head">Training focus</p>
-      <div class="focuspick" role="group" aria-label="Training focus, up to ${FOCUS.max} stats">
+  const open = V.focusOpen === op.id;
+  return `<button class="skillsline focusline${open ? ' is-open' : ''}" data-action="focus-open" data-id="${esc(op.id)}" aria-expanded="${open}">`
+      + `<span class="skillsline__text">Training focus: ${on.length ? esc(on.map(statName).join(' · ')) : `none · pick up to ${FOCUS.max}`}</span><span class="skillsline__go" aria-hidden="true">›</span></button>
+      ${open ? `<div class="focuspick" role="group" aria-label="Training focus, up to ${FOCUS.max} stats">
         ${FOCUS_STATS.filter((k) => op.stats[k] !== undefined).map((k) => `<button class="seg ${on.includes(k) ? 'is-on' : ''}" data-action="focus" data-id="${esc(k)}" aria-pressed="${on.includes(k)}">${statGlyph(k)}<span>${esc(statName(k))}</span></button>`).join('')}
       </div>
       <p class="muted small">${on.length
         ? `${esc(on.map(statName).join(' and '))}: ${share}% of what ${esc(op.handle)} learns in other stats goes here. They still learn from the work, and nobody grows past what they have in them.`
-        : `Pick up to ${FOCUS.max} stats for ${esc(op.handle)} to work on. ${share}% of the progress they make in their other stats goes into these instead.`}</p>`;
+        : `Pick up to ${FOCUS.max} stats for ${esc(op.handle)} to work on. ${share}% of the progress they make in their other stats goes into these instead.`}</p>` : ''}`;
 }
+
+/** The Stats panel's Glance · Detail toggle for its head (2026-12-11, Q4 C of docs/mockups/2026-12-11-runner-recruit-options/): both
+ * views named, the one showing lit; each a 44px tap around a smaller box. */
+const statToggle = () => `<span class="stattog" role="group" aria-label="Stats view">${[['glance', 'Glance'], ['detail', 'Detail']].map(([k, w]) => {
+  const on = (k === 'detail') === !!V.statDetail;
+  return `<button class="stattog__b${on ? ' is-on' : ''}" data-action="stat-detail" data-id="${k}" aria-pressed="${on}"><span>${w}</span></button>`;
+}).join('')}</span>`;
 
 /** The growth rate in a word or two, for the Development panel's head. */
 function growthWord(age) {
@@ -564,7 +580,7 @@ function renderOpTab(op, nameOf) {
   return `
       <div class="optab optab--overview jx-cols">
       <div class="jx-side opx-main">
-        ${jxPanel('Stats', V.statDetail ? 'every stat' : 'at a glance', statsPanel(op, { growth: true }), { label: 'Stats', right: `<button class="statshead__btn" data-action="stat-detail" aria-pressed="${V.statDetail}">${V.statDetail ? 'Glance' : 'Detail'}</button>` })}
+        ${jxPanel('Stats', '', statsPanel(op, { growth: true }), { label: 'Stats', right: statToggle() })}
         ${jxPanel('Development', growthWord(op.age), `<div class="riskcard">
           <p>${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
           <p class="muted small">${esc(growthNote(op.age))} Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. The thin bar under each stat fills towards the next point.</p>

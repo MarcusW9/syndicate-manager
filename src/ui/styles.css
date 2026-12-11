@@ -2873,9 +2873,6 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 
 /* The stat line at a glance (layout B, 2026-11-30, owner): all 18 stats in two columns of one-line strips, short name,
    a 20-step bar and the number in its band colour. "Detail" swaps in the grouped tiles above. Fits 360px wide. */
-.statshead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.statshead__btn { min-height: 44px; padding: 0 14px; font: 700 0.75rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); background: transparent; border: 1px solid var(--line); cursor: pointer; }
-.statshead__btn[aria-pressed="true"] { border-color: var(--accent-2); }
 .glance { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
 .glance__h { margin: 8px 0 2px; padding-bottom: 2px; font: 700 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
 .glance__col > .glance__h:first-child { margin-top: 0; }
@@ -4251,8 +4248,14 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx-pb { padding: 14px 16px 16px; }
 .jx-pb > h2:first-child, .jx-pb > .h2row:first-child > h2, .jx-pb > .record > summary { display: none; }
 .jx-pb > .h2row:first-child { justify-content: flex-end; margin-bottom: 6px; }
-.jx-pb > .statshead { display: none; } /* its Glance / Detail button is in the panel head */
-.jx-ph .statshead__btn { min-height: 44px; padding: 0 4px; border: 0; }
+/* The Stats panel's Glance · Detail toggle (2026-12-11, Q4 C of docs/mockups/2026-12-11-runner-recruit-options/): two hairline
+   cells, the view showing lit like a tab; each button a 44px tap around a 30px box. */
+.stattog { display: inline-flex; }
+.stattog__b { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.stattog__b > span { display: block; padding: 7px 10px; border: 1px solid var(--dsp-panel); font: 600 0.68rem var(--display, inherit); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.stattog__b + .stattog__b > span { border-left: 0; }
+.stattog__b.is-on > span { color: var(--dsp-teal); background: rgba(111, 184, 176, 0.1); box-shadow: inset 0 2px 0 var(--dsp-teal); }
+.stattog__b:focus-visible { outline: 2px solid var(--dsp-teal); outline-offset: -6px; }
 .jx-pb > .record { margin: 0; border: 0; }
 .jx-pb > :last-child { margin-bottom: 0; }
 
@@ -4271,6 +4274,18 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .opx .skillfilter .subtabs { width: 100%; }
 .opx .skillfilter .subtab { flex: 1 1 0; min-width: 0; }
 .opx .levelup { margin: 0 0 10px; }
+/* Training focus folded into one row (2026-12-11, Q3 B): the chevron turns down when open. */
+.focusline { margin-top: 14px; }
+.focusline .skillsline__go { transition: transform 0.15s; } .focusline.is-open .skillsline__go { transform: rotate(90deg); }
+.focusline + .focuspick { margin-top: 10px; }
+/* A recruit (2026-12-11, Q2 C): Hire under the readout boxes; then who they are, Stats and the read, Terms last. On a wide
+   screen the read is the left column and who they are sits over Terms on the right. */
+.opx-hire { display: grid; gap: 6px; margin-top: 12px; } .opx-hire p { margin: 0; text-align: center; } .opx-hire .btn { margin: 0; }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  .opx-rcols { grid-template-areas: "read file" "read terms"; grid-template-rows: auto 1fr; }
+  .opx-rfile { grid-area: file; } .opx-rread { grid-area: read; } .opx-rterms { grid-area: terms; align-content: start; }
+  .opx-hire { grid-template-columns: minmax(260px, auto) 1fr; align-items: center; gap: 16px; } .opx-hire p { text-align: left; } /* a button, not a bar, on a wide screen */
+}
 .opx .jx-ph__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a long head is cut, never wider than its column */
 .opx .jx-ph__r { flex: none; }
 /* Readout boxes (shared.js readouts, 2026-12-10): the Roster card's stat boxes, label over value, side by side. Values wrap,
