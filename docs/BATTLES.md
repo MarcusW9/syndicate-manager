@@ -6,7 +6,7 @@ Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close c
 ## Police and drones where the story has them (2026-12-11)
 
 Owner: "Do all four" (after a search of which fights have police or droids; decision log). Four changes, each measured against
-the declared bars (best team at the job's gate: someone left behind in at most 15% of steady extractions, a death in at most 8% of
+the declared bars (best team at the job's gate: someone left behind in at most 15% of steady extractions, a death in at most 10% (8% until 2026-12-11) of
 committed fights) and kept within about 10 points of the job as it was:
 - **Hall raids** (`data/raids.js RAID_FORCE`, `core/raids.js raidKinds`): see "Police variety" below, "At the halls".
 - **Police waves** in `FIGHT_RECIPES`: Kidnap (two patrol officers, round 4-6: somebody called the police about the noise), Low
@@ -14,7 +14,7 @@ committed fights) and kept within about 10 points of the job as it was:
   to Two (two officers or two spotters, round 3-4: the police boat's beam). `docs/sims/police-waves-2026-12-11.md`.
 - **Drone waves** in place of the alarm's reinforcements (`maxExtraEnemies: 0`): Data Scrub (two or three scouts, round 3-5: the
   ceiling-track security drones) and Quiet Hours (two scouts, round 3-5: the drone over the courtyard). Added on top they broke both
-  hacks (the job done in 10% and 2% of steady fights). Penthouse has none: it is over the death bar on committed before any change.
+  hacks (the job done in 10% and 2% of steady fights). Penthouse has none: a wave there left someone behind in 20% of steady extractions. Its committed death rate, 11% before this work, is 8.5% with the new Heights mix, inside the death bar since it went to 10%.
   `docs/sims/drone-waves-2026-12-11.md`.
 - **Glass Heights' own mix** (`SITE_ENEMIES.heights`): 3 corporate guards, 7 scouts, a hound and a gun platform in every 12 draws
   (was guards and scouts, half and half); corp stays first, so the clocks still send guards. A corporate force there draws its leader

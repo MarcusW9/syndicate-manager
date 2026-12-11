@@ -23,8 +23,9 @@ export const RAID = {
 /**
  * Police on the take, by district. The Harbour Police's 4th Precinct, the Wet Sleeve, works the
  * Docks and the Night Market borders and wants steady protection money (WORLD.md): they can be
- * paid. Old Town's patrol pairs take small bribes but can't call off a raid; the Basin's police and
- * Glass Heights' Veridian-Apex guards can't be bought (WORLD.md, Power map: Police).
+ * paid. Old Town's patrol pairs take small bribes but can't call off a raid; the Basin's police can't be
+ * bought, and the Racing Association's security there never raids (owner, 2026-12-11); Glass Heights has no police,
+ * and its Veridian-Apex guards raid instead and can't be bought (WORLD.md, Power map: Police).
  */
 export const RAID_POLICE = {
   docks: { who: 'the Wet Sleeve', onTake: true },

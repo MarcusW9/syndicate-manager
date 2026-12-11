@@ -50,8 +50,9 @@ const JOB_DIFF = { data_scrub: 11, data_pull: 14, quiet_hours: 14, protection: 1
   kidnap: 16, casino: 11, clinic: 6, ledger: 6, container409: 6, chrome: 6, low_water: 14, mooring_watch: 11, count_against_paper: 11,
   quarter_to_two: 11, manual_handling: 11, favourite: 11, last_ticket: 11, wrong_horse: 14 };
 // Declared before the run (owner's targets, drafts/OWNER-ITEMS-battle.md): for the best team at the gate, someone
-// left behind in at most 15% of steady extractions, and a death in about 1 in 25 committed fights (at most 8%).
-const TARGET = { left: 0.15, dead: 0.08 };
+// left behind in at most 15% of steady extractions, and a death in at most 10% of committed fights
+// (8% until 2026-12-11, owner: "we can raise death limit to 10%").
+const TARGET = { left: 0.15, dead: 0.1 };
 const GATES = [...new Set(Object.keys(FIGHT_JOBS).map((j) => JOB_GATES[templateById(j).threat]))];
 
 /** The roster on the first day reputation reaches each gate. */
