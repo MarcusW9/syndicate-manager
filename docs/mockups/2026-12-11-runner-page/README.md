@@ -1,4 +1,4 @@
-# A runner's page in the instrument look (2026-12-11, mockup, not decided)
+# A runner's page in the instrument look (2026-12-11, mockups, not decided)
 
 Owner: "yes mockup the runner page in the new look", after noting that the runner, recruit and fallen pages still use the old plain
 panels (`.panel`, `.ophead`) while Roster's tabs and side card use the instrument look (`.jx-panel`, `.cx-read`, `.rx-g`). The real
@@ -18,3 +18,29 @@ condition) by dropping a panel; C if the page should feel more like a place (the
 screen); B reads well wide but stacks to A on a phone. Whichever is picked carries over to the recruit and fallen pages.
 
 Regenerate: `node docs/mockups/2026-12-11-runner-page/capture.mjs [prefix]`
+
+## Round two: the old layout, split only by meaning (D-G)
+
+Owner, after A-C: "I think the old layout together was better with the new ux and only split semantically different ones into
+different cards; remember to keep desktop in first viewport; more variations please". `looks2.mjs` keeps the old page's order: the
+header (face, NAME "HANDLE", tier role · age · wage · hall, fame and status, highlight and mark, Swear in), the tabs, then About |
+Stats | Development. What changed in all four, so the page fits the first screen:
+
+- **Condition** moves into the header as four gauges (it is today's state, like status), so the Development column is shorter.
+- **Home** becomes a few words on the header's line; its heading stays in About only when there is a hall to move to.
+- **Traits** are one row of five smaller badges; **Partners** and the **skills line** share a row.
+- The note on green and red numbers explains the **stats**, so it moves under them.
+- The Swear in note sits beside its button.
+
+`capture.mjs` prints how each fits: all four fit at 1440x900 (D 152px spare, E 134, F 151, G 92) and at 1180x760 (D 22, E 4, F 21, G 3).
+
+| Shot | What |
+| --- | --- |
+| `D-one-panel*` | **D, one panel** as the old page: the header, the tabs and three columns ruled by hairlines, all in one instrument panel |
+| `E-three-cards*` | **E, header card + three cards**: who they are (About), what they can do (Stats), how they grow (Growth), the tabs between |
+| `F-two-cards*` | **F, two cards**: the person (header with the tabs on its foot) and the page under the tab (three ruled columns) |
+| `G-who-up-top*` | **G, who they are in the header**: bio and hall go up with the name; cards for Traits, Stats and Growth. Highlight and mark sit under Swear in |
+
+Suggested: **F**. It keeps the old page in one piece, as asked, and its one split (the person against the tab's page) is the one
+that means something, since the header stays the same on every tab. D if even that split is too much; E if each column should
+read as its own thing.

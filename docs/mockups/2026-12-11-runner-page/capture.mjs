@@ -10,6 +10,7 @@ import { availability } from '../../../src/core/crew.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { LOOKS, BUILD } from './looks.mjs';
+import { LOOKS2, BUILD2 } from './looks2.mjs';
 
 const out = new URL('.', import.meta.url).pathname;
 const only = process.argv[2] ?? '';
@@ -29,7 +30,7 @@ await new Promise((r) => setTimeout(r, 4000));
 const b = await chromium.launch();
 const SIZES = [['', 1440, 900, 2], ['-1180', 1180, 760, 1], ['-phone', 390, 844, 1]];
 try {
-  for (const [name, css, variant, tab] of LOOKS) {
+  for (const [name, css, variant, tab] of [...LOOKS, ...LOOKS2]) {
     if (!name.startsWith(only)) continue;
     for (const [suffix, width, height, dpr] of SIZES) {
       const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
@@ -45,7 +46,12 @@ try {
       await p.waitForTimeout(400);
       if (tab) { await p.locator(`[data-action="op-tab"][data-id="${tab}"]`).filter({ visible: true }).first().click(); await p.waitForTimeout(300); }
       if (css) await p.addStyleTag({ content: css });
-      if (variant) { await p.evaluate(BUILD, variant); await p.waitForTimeout(300); }
+      if (variant) { await p.evaluate('DEFG'.includes(variant) ? BUILD2 : BUILD, variant); await p.waitForTimeout(300); }
+      if (variant && 'DEFG'.includes(variant) && suffix !== '-phone') {
+        const fit = await p.evaluate(() => Math.round(document.querySelector('.mk2wrap').getBoundingClientRect().bottom - innerHeight));
+        if (fit > 0) console.log('  tallest:', await p.evaluate(() => [...document.querySelectorAll('.mk2-head > *, .mk2-cols > * > :last-child')].map((e) => `${e.className.split(' ').pop()} ${Math.round(e.scrollHeight)}`).join(', ')));
+        console.log(`${name}${suffix}: ${fit <= 0 ? `fits, ${-fit}px spare` : `${fit}px below the first screen`}`);
+      }
       await p.mouse.move(1, 1); await p.waitForTimeout(200);
       if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) console.log(`${name}${suffix}: scrolls sideways`);
       await p.screenshot({ path: `${out}${name}${suffix}.png`, fullPage: suffix === '-phone' }); await p.close();
