@@ -126,6 +126,25 @@ function hatOf(f, c) {
   return s;
 }
 
+/**
+ * A cyber eye seen from the side (2026-12-11, owner: "Can his in game character eye be a bit more detailed instead of just glow"),
+ * after the portrait's lens (ui/art.js chromeMarks): a seam round the socket and a bracket back to the temple with a status light,
+ * a dark housing in a steel rim, the iris lit in their chrome colour round a dark aperture looking forward, a sheen on the rim and
+ * a catchlight on the glass. Asleep (`shut`) it is on standby: dimmed, no glow, no catchlight. Centred where the eye is (10.6, -20).
+ */
+function lensOfProfile(f, c, eyes) {
+  const col = f.chromeColor, on = eyes !== 'shut', steel = '#9aa3ad';
+  const seam = f.chrome === 'half' ? '' : `<path d="M8.1 -21.3Q10.4 -23.1 12.8 -21.9Q13.6 -20 12.7 -18.3Q10.4 -17.1 8.2 -18.6Q7.6 -20 8.1 -21.3Z" fill="${mix(c.skin, '#1a1d22', 0.22)}" stroke="${mix(c.skin, '#000', 0.45)}" stroke-width=".35"/>`;
+  return `${on ? `<circle cx="10.8" cy="-20" r="3.1" fill="${col}" opacity=".16"/>` : ''}${seam}
+    <path d="M8.7 -20.9L6.5 -21.4L6.5 -19.5L8.7 -19.2Z" fill="#23272e" stroke="${steel}" stroke-width=".3" stroke-linejoin="round"/><circle cx="7.3" cy="-20.45" r=".36" fill="${on ? col : mix(col, '#1a1d22', 0.6)}"/>
+    <ellipse cx="10.6" cy="-20" rx="1.85" ry="2.05" fill="#12151a" stroke="${steel}" stroke-width=".5"/>
+    <ellipse cx="10.75" cy="-20" rx="1.15" ry="1.3" fill="${on ? col : mix(col, '#12151a', 0.65)}"/>
+    <ellipse cx="10.75" cy="-20" rx=".8" ry=".92" fill="none" stroke="${mix(col, '#000', 0.4)}" stroke-width=".28"/>
+    <ellipse cx="11.05" cy="-19.95" rx=".42" ry=".5" fill="#0b0d10"/>
+    <path d="M10.2 -21.95A1.85 2.05 0 0 1 12.3 -20.6" stroke="#e6ecf2" stroke-width=".32" fill="none" stroke-linecap="round" opacity=".8"/>
+    ${on ? '<circle cx="10.15" cy="-20.65" r=".3" fill="#fff" opacity=".9"/>' : ''}`;
+}
+
 // The face and its gear. Eyes: open, tired (heavy lid) or shut.
 function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
   let s = '';
@@ -139,7 +158,7 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
   const bs = 1 + (B.eye - 1) * 0.5, brow = cool ? `<path d="M7.4 -24.6L13.6 -23" stroke="${c.brow}" stroke-width="1.25" fill="none" stroke-linecap="round"/>` : `<path d="M7.8 -23.7Q10.5 -24.8 13.3 -23.4" stroke="${c.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
   s += B.eye === 1 ? brow : `<g transform="translate(10.5 ${n(-20 - 1.6 * (B.eye - bs))}) scale(${n(bs)}) translate(-10.5 20)">${brow}</g>`;
   let e = '';
-  if (f.chrome === 'cybereye' || f.chrome === 'half') e += `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/><circle cx="10.6" cy="-20" r="3" fill="${f.chromeColor}" opacity=".25"/>`;
+  if (f.chrome === 'cybereye' || f.chrome === 'half') e += lensOfProfile(f, c, eyes);
   else if (eyes === 'shut') e += `<path d="M8.6 -19.8Q10.4 -18.6 12.1 -19.8" stroke="#120d0b" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
   // cool (H): a narrow almond eye, the top lid flat and heavy, a catchlight in their own city light
   else if (cool) e += `<path d="M8.7 -20.3L12.5 -21.1Q12.6 -20.1 11.7 -19.7Q10 -19.6 8.7 -20.3Z" fill="#120d0b"/><path d="M8.4 -20.5L12.8 -21.4" stroke="${c.brow}" stroke-width=".5" stroke-linecap="round"/>${eyes === 'tired' ? '' : `<rect x="11.1" y="-20.75" width=".7" height=".7" fill="${c.light}"/>`}`;
@@ -151,7 +170,7 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
   if (f.chrome === 'port') s += `<circle cx="${n(3.5 - 3.2 * (B.eye - 1))}" cy="${n(-21.5 - 2 * (B.eye - 1))}" r="1.1" fill="${f.chromeColor}"/>`;
   if (f.chrome === 'circuit') s += `<path d="${{ jaw: 'M1 -7.5L4.5 -7.5L5.5 -9.5', temple: 'M1 -24.5L5 -24.5L6 -22.5', nose: 'M14.8 -19.5L16.4 -16.6' }[f.circuit]}" stroke="${f.chromeColor}" stroke-width=".45" fill="none" opacity=".7"/>`;
   if (f.chrome === 'seam') s += `<path d="M6 -27L7.2 -15L5.4 -6" stroke="${mix(c.skin, '#000', 0.35)}" stroke-width=".6" fill="none"/>`;
-  if (f.chrome === 'half') s = P('M7 -29C10 -29 13.5 -28 14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 7 -3.5Z', '#8a929e') + s + `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/>`;
+  if (f.chrome === 'half') s = P('M7 -29C10 -29 13.5 -28 14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 7 -3.5Z', '#8a929e') + s;
   // facial hair
   const fh = { beard: P('M14.2 -9C14 -5 11 -2.2 6 -2.6C2 -3 -1 -6 -1.6 -10.5L2 -12.5C5 -8.4 9 -8.8 12.2 -11Z', c.hair),
     goatee: P('M12.6 -8.2C13.8 -6 13.2 -3.4 11 -3.1L10 -7.6Z', c.hair),
@@ -159,8 +178,8 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
     droop: `<path d="M12.4 -12.7C15 -13.6 16.6 -13 16.4 -11L15.8 -7.2" stroke="${c.hair}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`,
     soul: `<path d="M13.1 -9.6L13.9 -8.2" stroke="${c.hair}" stroke-width="1.1"/>` }[f.facialHair];
   if (fh) s += fh;
-  // glasses, visor, masks
-  if (f.glasses) s += `<rect x="8.8" y="-22.4" width="5.4" height="3.9" rx="1" fill="${c.light}" fill-opacity=".18" stroke="#0d0f13" stroke-width=".9"/><path d="M8.8 -20.6L-1 -19.4" stroke="#0d0f13" stroke-width=".8"/>`;
+  // glasses (not over a lens, as on the portrait), visor, masks
+  if (f.glasses && f.chrome !== 'cybereye') s += `<rect x="8.8" y="-22.4" width="5.4" height="3.9" rx="1" fill="${c.light}" fill-opacity=".18" stroke="#0d0f13" stroke-width=".9"/><path d="M8.8 -20.6L-1 -19.4" stroke="#0d0f13" stroke-width=".8"/>`;
   if (f.visor) s += P('M-3 -22.4L16 -23L16.6 -18.2L-3 -18.8Z', c.light, 'opacity=".9"') + P('M-3 -22.4L16 -23L16.2 -21.6L-3 -21.2Z', '#fff', 'opacity=".5"');
   const mask = { respirator: `<path d="M3 -12L11 -13" stroke="#20242b" stroke-width="1.2"/><rect x="10.8" y="-15.4" width="7.6" height="9.4" rx="2" fill="#3a3f48"/><circle cx="18.6" cy="-10.6" r="3.3" fill="#2a2e35"/><circle cx="18.6" cy="-10.6" r="1.5" fill="#5a606a"/>`,
     jawplate: P('M15.2 -13L15.2 -6.4C12 -3.4 6 -2.8 1 -3.8L-0.8 -10L6 -12.4Z', '#7a838f') + P('M15.2 -13L15.2 -6.4L13.6 -5.2L13.6 -12.2Z', '#a9b2bd', 'class="rf"') + '<circle cx="4" cy="-8" r=".7" fill="#4a515b"/><circle cx="10" cy="-7.6" r=".7" fill="#4a515b"/>',

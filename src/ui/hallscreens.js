@@ -137,7 +137,7 @@ export function renderHallPage(d) {
   // Inside a building (2026-12-10, owner: "You go with yours"): the building from the side with its people (ui/sideview.js); a
   // tap on a room picks it as main's building board did, and the side column says what it is and what can be built.
   const sv = bld ? renderSideView(state, d, bld.id, { pick: pick && pick !== 'floor' ? pick.slot : null }) : null;
-  const planBox = bld ? `${floorButton(state, d, bld.id, pick)}${sv.scene}<p class="sv-key small muted"><span>Every floor at once · the fire escape is the stair</span><span>Tap a room to build or fit it out · tap someone for their card</span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
+  const planBox = bld ? `${floorButton(state, d, bld.id)}${sv.scene}<p class="sv-key small muted"><span>Every floor at once · the fire escape is the stair</span><span>Tap a room to build or fit it out · tap someone for their card</span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''

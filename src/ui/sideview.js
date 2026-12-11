@@ -5,12 +5,13 @@
 // doing what the game says: the badly hurt in the Clinic or their bunk, the tired asleep, the rest in the rooms (the work board,
 // the canteen, the den...). Away crews are not drawn. Every room is a tap target (`room-pick`, as on main's building board):
 // the side column says what it is and what can be done there (ui/hallinside.js buildingPanel); "+ Add a floor" is over the
-// picture. On a raid's day the building goes to alarm (owner's pick "Side view alarm"): a red wash and a banner, everyone able in
+// picture and builds it (asked once). On a raid's day the building goes to alarm (owner's pick "Side view alarm"): a red wash and a banner, everyone able in
 // armour with their own weapon, heading out or up to their post, the badly hurt left in bed. UI only, as the rest: who stands
 // where is read from state each draw, and the walking about is motion only (ui/figrig.js), never saved.
 
 import { hallIn, residents, sleepersOf } from '../core/halls.js';
 import { floorsOf, floorRange, roomAt } from '../core/hallrooms.js';
+import { canAddFloor } from '../core/hallbuild.js';
 import { raidOn, postAssignments } from '../core/raids.js';
 import { GEAR } from '../data/gear.js';
 import { isAway } from '../core/crew.js';
@@ -215,14 +216,17 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
   return { scene, who, here: here.length, raid };
 }
 
-/** "+ Add a floor" over the picture (a tap picks it; the side column has the price and the button), or how tall it is. */
-export function floorButton(state, district, partId, pick = null) {
+/**
+ * "+ Add a floor" over the picture: it builds the floor (ui/actions.js floor-add asks once, as Expand does), the price on the button
+ * (2026-12-11; it used to pick the floor and the side column held a second button that built it). Can't be built now: the button is off and says why. As high as it goes: says so.
+ */
+export function floorButton(state, district, partId) {
   const hall = hallIn(state, district);
   if (!hall) return '';
   const n = floorsOf(hall, partId), most = floorRange(partId)[1];
   if (n >= most) return `<p class="small muted sv-floor">${n} ${n === 1 ? 'floor' : 'floors'}, as high as it goes.</p>`;
-  const on = pick === 'floor';
-  return `<div class="sv-floor"><button class="btn ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|floor`)}" aria-pressed="${on}">+ Add a floor · ${esc(floorName(n))} · two rooms · ${esc(money(ROOMS.floorCost))}</button><span class="small muted">${n} of ${most} floors</span></div>`;
+  const c = canAddFloor(state, district, partId);
+  return `<div class="sv-floor"><button class="btn" data-action="floor-add" data-id="${esc(partId)}"${c.ok ? '' : ' disabled'}>+ Add a floor · ${esc(floorName(n))} · two rooms · ${esc(money(ROOMS.floorCost))}</button>${c.ok ? '' : `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`}<span class="small muted">${n} of ${most} floors</span></div>`;
 }
 
 // ---- in the page: the rig, taps, and walking about -----------------------------------------------------------------------
