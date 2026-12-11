@@ -7,10 +7,11 @@ import { createNewGame } from '../src/core/state.js';
 import { makeRng } from '../src/core/rng.js';
 import * as F from '../src/core/fight.js';
 import { templateById } from '../src/core/jobs.js';
-import { FIGHT_RECIPES, FIGHT_JOBS, ENEMIES, SITE_ENEMIES } from '../src/data/fights.js';
+import { FIGHT_RECIPES, FIGHT_JOBS, ENEMIES, SITE_ENEMIES, OPPOSITION } from '../src/data/fights.js';
 
 const WAVES = {
-  kidnap: ['police'], low_water: ['police', 'policeDrone'], quarter_to_two: ['police', 'policeDrone'],
+  // `riot` is a squad (2026-12-11): a riot officer leading the rest of the count in patrol officers (core/fight.js resolveWaves).
+  kidnap: ['riot', 'police'], low_water: ['riot', 'police', 'policeDrone'], quarter_to_two: ['police', 'policeDrone'],
   data_scrub: ['drone'], quiet_hours: ['drone'],
 };
 
@@ -20,17 +21,22 @@ for (const [job, kinds] of Object.entries(WAVES)) {
     assert.ok(FIGHT_JOBS[job], 'a fight job');
     const w = FIGHT_RECIPES[job].waves.at(-1);
     assert.deepEqual([w.kind].flat(), kinds);
-    for (const k of kinds) assert.ok(ENEMIES[k], k);
+    for (const k of kinds) assert.ok(ENEMIES[k] || OPPOSITION[k]?.leader, k);
     const crew = createNewGame({ seed: 5, startCrew: 'fresh' }).crew.slice(0, tpl.crewSize);
     const seen = new Set();
     for (let i = 1; i <= 30; i++) {
       const args = { type: FIGHT_JOBS[job], diff: 12, threat: tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null, job, waveKey: `offer-${i}`, crew, approach: 'loud' };
       const b = F.buildFight(args, makeRng(i));
-      const drawn = b.recipe.waves.at(-1);
+      // The recipe's wave as it arrives: one plain wave, or a squad's leader and its grunts in the same round.
+      const last = b.recipe.waves.at(-1);
+      const round = b.recipe.waves.filter((x) => x.round === last.round);
+      const lead = Object.entries(OPPOSITION).find(([k, o]) => kinds.includes(k) && o.leader && round[0].kind === o.leader);
+      const drawn = lead ? { kind: lead[0], count: round.reduce((n, x) => n + x.count, 0) } : last;
+      if (lead) assert.deepEqual(round.map((x) => [x.kind, x.count]), [[lead[1].leader, 1], [lead[1].grunt, drawn.count - 1]], 'a squad: its leader, then its grunts');
       assert.ok(kinds.includes(drawn.kind), 'one kind per offer');
       assert.ok(drawn.count >= 2, 'a wave of one never runs');
-      assert.ok(F.likelyKinds(b).includes(drawn.kind), 'the plan\'s likely enemies name the wave');
-      assert.deepEqual(F.buildFight(args, makeRng(i + 100)).recipe.waves.at(-1), drawn, 'the same offer draws the same wave');
+      for (const x of round) assert.ok(F.likelyKinds(b).includes(x.kind), 'the plan\'s likely enemies name the wave');
+      assert.deepEqual(F.buildFight(args, makeRng(i + 100)).recipe.waves, b.recipe.waves, 'the same offer draws the same wave');
       seen.add(drawn.kind);
     }
     assert.deepEqual([...seen].sort(), [...kinds].sort(), 'over many offers each kind turns up');

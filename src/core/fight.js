@@ -323,11 +323,15 @@ export function resolveWaves(waves, job = null, waveKey = null) {
     return lo + Math.floor(rng() * (hi - lo + 1));
   };
   const kindOf = (k) => (!Array.isArray(k) ? k : end ? k[0] : k[Math.floor(rng() * k.length)]);
-  return waves.map((w) => {
+  return waves.flatMap((w) => {
     const out = { round: span(w.round, false), count: span(w.count, true) };
     const kind = kindOf(w.kind);
+    // A squad (2026-12-11, riot squads at Kidnap and Low Water): a kind that is a force with a leader (data/fights.js OPPOSITION, e.g. `riot`)
+    // arrives as its leader and the rest of the count in its grunts, the same round: two plain waves, so every reader stays as it was.
+    const squad = kind && !ENEMIES[kind] && OPPOSITION[kind]?.leader ? OPPOSITION[kind] : null;
+    if (squad) return [{ round: out.round, count: 1, kind: squad.leader }, ...(out.count > 1 ? [{ round: out.round, count: out.count - 1, kind: squad.grunt }] : [])];
     if (kind) out.kind = kind;
-    return out;
+    return [out];
   }).sort((a, b) => a.round - b.round);
 }
 /**

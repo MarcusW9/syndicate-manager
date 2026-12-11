@@ -221,7 +221,7 @@ export function leadView(b) {
       const coming = [];
       if (b.arriving?.length) coming.push(part('view.lead.arriving', { n: b.arriving.length, round: b.round + 1 }));
       if ((b.type === 'holdExtract' || b.type === 'holdYard') && b.extras < b.maxExtra) coming.push(part('view.lead.pressure', { round: Math.max(b.round + 1, b.nextPressure) }));
-      for (const w of b.recipe?.waves ?? []) coming.push(part('view.lead.wave', { n: w.count, kind: w.kind ? kindPlural(w.kind) : part('view.lead.whoever'), round: w.round }));
+      for (const w of b.recipe?.waves ?? []) coming.push(part('view.lead.wave', { n: w.count, kind: w.kind ? (w.count === 1 ? kindWord(w.kind) : kindPlural(w.kind)) : part('view.lead.whoever'), round: w.round }));
       lines.push(coming.length ? lineText('view.lead.coming', { what: coming.join('; ') }) : lineText('view.lead.nothing'));
       if (ch.peek) {
         const e = F.enemiesUp(b).find((x) => x.di < x.deck.length);
