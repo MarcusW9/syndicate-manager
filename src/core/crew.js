@@ -42,6 +42,9 @@ export function traitMods(op) {
 /** Lone Wolf's numbers (data/traits.js) when this runner has it, else null: loneRoll on a roll alone, loneHit and loneNerve in a fight alone. */
 export const loneWolf = (op) => ((op?.traits ?? []).includes('lone_wolf') ? TRAITS.lone_wolf.effects : null);
 
+/** Grenadier (a born trait, 2026-12-11): their Frost Grenade goes off twice, the second burst freezing what the first chilled (core/fight.js 'throw'). */
+export const grenadier = (op) => (op?.traits ?? []).includes('grenadier');
+
 /** Stat with trait bonuses, as shown on the stats panel (1-20). */
 export const ratedStat = (op, stat) => Math.max(1, Math.min(20, (op.stats[stat] ?? 0) + (traitMods(op)[stat] ?? 0)));
 

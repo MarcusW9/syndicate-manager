@@ -19,6 +19,7 @@ export const TRAIT_TAGS = {
   chromed: ['chrome'],
   superstitious: ['superstitious'],
   lone_wolf: ['cold', 'wary'],
+  grenadier: ['hot'],
 };
 
 export const ROLE_TAGS = {

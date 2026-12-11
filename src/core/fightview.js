@@ -59,7 +59,7 @@ function intentOf(b, r, a, o) {
   if (a.kind === 'burst' || a.kind === 'suppress' || a.kind === 'throw') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
   if (a.kind === 'suppress') { const left = F.suppressLeft(r) - 1; slots.left = left === Infinity ? '' : lineText(left === 0 ? 'view.magazineLast' : left === 1 ? 'view.magazine' : 'view.magazines', { n: left }); }
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
-  const key = `intent.${a.kind}`;
+  const key = a.kind === 'throw' && a.pop ? 'intent.throwTwice' : `intent.${a.kind}`; // a Grenadier's goes off twice (2026-12-11)
   return { kind: a.kind, from: a.from, text: lineText(key, slots) };
 }
 
@@ -112,9 +112,10 @@ function threatOf(b, t, exp) {
   return { id: t.id, kind: t.kind, enemy: t.enemy, target: t.target, ...(t.late ? { late: true } : {}), text: lineText(`threat.${t.kind}`, slots) + late, e };
 }
 
-/** A shot a Frost Grenade thrown this round will hold (2026-12-11): the line says so; it comes next round instead. */
+/** A shot a Frost Grenade thrown this round will hold (2026-12-11): the line says so; it comes next round instead. A Grenadier's freezes the body, and the shot is lost. */
 function heldOf(b, exp, th) {
   const x = exp.find((y) => y.id === th.id);
+  if (x?.frozenBy) return { ...th, frozenBy: x.frozenBy, text: `${th.text} ${lineText('threat.frozenBy', { who: handleOf(b, x.frozenBy) })}` }; // a Grenadier's: lost to the freeze
   if (!x?.heldBy) return th;
   return { ...th, heldBy: x.heldBy, text: `${th.text} ${lineText('threat.held', { who: handleOf(b, x.heldBy) })}` };
 }

@@ -13,5 +13,6 @@ export const TRAITS = {
   superstitious: { icon: 'moon', tier: 'common', name: 'Superstitious', desc: 'Won\'t start a job on any day number ending in 4.', effects: { unluckyDigit: 4 } },
   silver_tongue: { icon: 'social', tier: 'uncommon', name: 'Silver Tongue', desc: 'Unlocks talk-your-way-out options in crises.', effects: { unlocks: 'talk' } },
   lone_wolf: { icon: 'wolf', tier: 'uncommon', name: 'Lone Wolf', desc: 'Working alone, +2 on every roll. In a fight with nobody else in it, +2 to hit and +2 nerve against shots.', effects: { loneRoll: 2, loneHit: 2, loneNerve: 2 } },
+  grenadier: { icon: 'grenade', tier: 'rare', name: 'Grenadier', desc: 'Their Frost Grenade goes off twice: the second burst freezes the group it chilled (not a boss). Does nothing until they learn the Frost Grenade.', effects: { doubleBurst: true } },
   greedy: { icon: 'coin', tier: 'common', name: 'Greedy', desc: 'Morale tied to pay; buyout offers tempt them more.', effects: { buyoutChance: 1.5 } },
 };

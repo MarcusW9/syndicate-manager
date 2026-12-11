@@ -1443,6 +1443,15 @@ function migrate(state) {
     // may carry `late` or `held`; a fight saved before has none of them and the engine reads a missing one as none. Nothing to write.
     state.version = 121;
   }
+  if (state.version === 121) {
+    // v122 (2026-12-11): Grenadier, a born trait (data/traits.js). A fight runner carries `grenadier` (core/fight.js runnerOf; the 'throw'
+    // case reads it). A fight in progress was built without it and plays on as it began: nobody in it is a Grenadier yet.
+    const b = state.activeMission?.battle;
+    if (b?.engine === 2) {
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h.runner)]) if (r) r.grenadier ??= false;
+    }
+    state.version = 122;
+  }
   repairCrewsOut(state);
   return state;
 }

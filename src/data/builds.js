@@ -94,7 +94,7 @@ export const MOVES = {
   frostGrenade: {
     id: 'frostGrenade', name: 'Frost Grenade', uses: 1, look: 'frostCloud', word: 'Frost',
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }],
-    lines: { chilled: 'chillCloud' },
+    lines: { chilled: 'chillCloud', frozen: 'freezeCloud' },
     slot: 'move', needs: { combat: 8, tech: 8 },
     desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more: every enemy in it is chilled, so their shots this round come a round late. With Ice Rounds, the next hit on any of them freezes it.',
     offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',

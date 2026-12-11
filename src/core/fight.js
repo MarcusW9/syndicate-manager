@@ -34,7 +34,7 @@ import { buildOf, immuneTo, offTarget } from './builds.js';
 import { specEffect } from './specialisations.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { lineText, kindWord as kindWordOf, enemyName, nameList } from './fighttext.js';
-import { effectiveStat, loneWolf } from './crew.js';
+import { effectiveStat, loneWolf, grenadier } from './crew.js';
 import { earnedOf } from './earned.js';
 import { weaponOf, armourOf } from './battle.js';
 import { BATTLE } from '../data/battle.js';
@@ -155,6 +155,7 @@ export function runnerOf(op, approach, seat = 0) {
     aim: melee ? null : w.aim ?? null, closeRange: melee ? 0 : w.closeRange ?? 0, // a rifle inside (2026-12-02, save v100): Marksmanship, and its penalty at close range (atClose)
     fuse: earnedOf(op, 'short_fuse') ? 1 : 0, corner: earnedOf(op, 'corner_fighter') ? 1 : 0, // +1 to the attack roll, either weapon (owner, 2026-12-01)
     lone: loneWolf(op) ? { hit: loneWolf(op).loneHit, nerve: loneWolf(op).loneNerve } : null, // Lone Wolf (2026-12-09): read by aloneIn
+    grenadier: grenadier(op), // Grenadier (a born trait, 2026-12-11): their Frost Grenade goes off twice ('throw' in playRound)
     look: (!melee && w.liner && MOVES[build?.move]?.beamLook) || (MOVES[build?.move]?.look ?? specialLook(op)), // Ricochet from a Liner: the held beam banking // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
     blow: blowLook(op, melee), // a close weapon's own blow on the stage (the nunchaku's rods, 2026-12-02, save v100); picture only, null for the plain close blow
     build, moved: false, misses: 0, // slice 3-ii-a: { move, payload } from data/builds.js or null (op.build); `moved`: the move's use this fight is spent
@@ -659,6 +660,8 @@ export function moveReady(b, r) {
 }
 
 /** Will the runner's Overcharge fire on this attack: they carry it, unspent, with a Liner, and a plain hit would not drop the target. */
+/** Can this enemy freeze? Every kind but one tagged CRYO.noFreeze (a boss chills but never freezes). */
+export const canFreeze = (e) => !!e && !(ENEMIES[e.kind]?.foeTags ?? []).some((g) => CRYO.noFreeze.includes(g));
 /**
  * The enemies a thrown status would land on (the who word 'group', the Frost Grenade, 2026-12-11): every enemy up in e's group that has
  * neither the status nor a stronger one (a frozen body for a chill) and is not out of the piece's reach.
@@ -708,7 +711,7 @@ function tryDuty(b, r, duty, target, priority, res) {
       }
       // A thrown move (the Frost Grenade, 2026-12-11) goes in place of the shot, at the chosen target's group: no roll, no damage planned.
       const th = throwReady(b, r, e);
-      if (th) return { kind: 'throw', move: th.mv.id, enemy: e.n, enemies: th.at.map((x) => x.n) };
+      if (th) return { kind: 'throw', move: th.mv.id, enemy: e.n, enemies: th.at.map((x) => x.n), ...(r.grenadier ? { pop: true } : {}) };
       const mv = moveReady(b, r);
       if (mv) {
         const up = enemyOrder(b, enemiesUp(b), priority);
@@ -832,8 +835,10 @@ export function exposures(b, actions) {
     const k = kindOf.get(v?.id);
     const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && (k === 'board' || k === 'carry' || (k === 'suppress' && FIGHT.suppress.open)) }) : 0;
     // A Frost Grenade thrown this round holds this shot (the crew acts first): it still shows, said held, and comes next round (2026-12-11).
+    // A Grenadier's goes off twice (2026-12-11): the second burst freezes the body, and the shot is lost (`frozenBy`), unless it never freezes.
     const held = !t.late ? actions.find((a) => a.kind === 'throw' && (a.enemies ?? []).includes(t.enemy)) : null;
-    return { id: t.id, enemy: t.enemy, target: v?.id ?? null, shieldedBy: shield?.r.id ?? null, chance, hit: t.hit, lands: landsOn(v, t.hit), ...(held ? { heldBy: held.r.id } : {}) };
+    const lost = held?.pop && canFreeze(b.enemies.find((x) => x.n === t.enemy));
+    return { id: t.id, enemy: t.enemy, target: v?.id ?? null, shieldedBy: shield?.r.id ?? null, chance, hit: t.hit, lands: landsOn(v, t.hit), ...(held ? (lost ? { frozenBy: held.r.id } : { heldBy: held.r.id }) : {}) };
   });
 }
 
@@ -946,7 +951,7 @@ export function previewRound(b) {
     round: b.round, stage: b.stage,
     threats: b.threats.map((t) => ({ ...t, chance: exp.find((x) => x.id === t.id)?.chance ?? t.shown })),
     exposure: exp,
-    actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(['attack', 'burst', 'overcharge'].includes(a.kind) && payloadOf(a.r) ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null })),
+    actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(a.pop ? { pop: true } : {}), ...(['attack', 'burst', 'overcharge'].includes(a.kind) && payloadOf(a.r) ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null })),
     ticks: ticksDue(b).map(({ e, st }) => ({ enemy: e.n, status: st, word: PAYLOADS[e[st].payload]?.word ?? 'Vector', hp: e[st].tick, left: e.hp, rounds: e[st].left })),
     overwatch: ow ? { enemy: ow.n } : deck ? { enemy: deck.enemy, act: deck.act } : null,
     ifNothing: parts.map((p) => ({ ...p, text: lineText(p.key, { n: p.n }) })),
@@ -1249,10 +1254,10 @@ export function playRound(b, rng) {
     if (untouched(t.kind, from.id)) return;
     // A chill on a chilled body freezes it (2026-12-11); a frozen one, or a kind that never freezes, takes nothing more.
     if (st === 'chilled' && (t.chilled || t.frozen)) {
-      if (t.frozen || (ENEMIES[t.kind]?.foeTags ?? []).some((g) => CRYO.noFreeze.includes(g))) return;
+      if (t.frozen || !canFreeze(t)) return;
       t.chilled = null;
       t.frozen = STATUS.frozen(from, by, b.round);
-      say('freeze', 'freeze', { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: 'frozen' });
+      say('freeze', from.lines?.frozen ?? 'freeze', { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: 'frozen' });
       const lost = b.threats.filter((q) => q.enemy === t.n && !q.cancelled); // its shot this round, a late one included, is lost now
       if (lost.length) { for (const q of lost) q.cancelled = true; t.frozen.spent = b.round; }
       return;
@@ -1511,6 +1516,15 @@ export function playRound(b, rng) {
         const at = a.enemies.map((n) => b.enemies.find((x) => x.n === n)).filter((x) => x && !x.out && !x.fled && !x[st] && !(st === 'chilled' && x.frozen));
         say('throw', 'frostGrenade', { who: r.handle, enemies: nameList(at.map((x) => E(x.n))) }, { ...named, enemy: a.enemy, targets: at.map((x) => x.n), move: mv.id });
         for (const t of at) put(t, st, mv, r.id, r.handle, { ...named, thrown: true });
+        // A Grenadier's goes off twice (a born trait, 2026-12-11; docs/BATTLES.md "Grenadier"): the canister pops again inside the cloud, and
+        // the status goes on a second time on each still up; a second chill freezes (put), so the shot it held is lost. A boss stays chilled.
+        if (a.pop) {
+          const again = at.filter((x) => !x.out && !x.fled && x[st] && (st !== 'chilled' || canFreeze(x)));
+          if (again.length) {
+            say('throw', 'grenadierPop', { who: r.handle, enemies: nameList(again.map((x) => E(x.n))) }, { ...named, enemy: a.enemy, targets: again.map((x) => x.n), move: mv.id, pop: true });
+            for (const t of again) put(t, st, mv, r.id, r.handle, { ...named, thrown: true, pop: true });
+          }
+        }
         break;
       }
       case 'closeIn': {
@@ -1927,7 +1941,7 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0]),
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, runs]);

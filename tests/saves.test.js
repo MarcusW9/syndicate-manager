@@ -46,6 +46,20 @@ test('a v117 save mid-fight with a rifle on overwatch gets the sniper\'s HP on t
   assert.ok(ow, 'the fight survives the load'); assert.ok(ow.max > 0); assert.ok(ow.hp > 0 && ow.hp <= ow.max);
 });
 
+test('v122: a fight in progress loads with no Grenadier on its runners (grenadier false) and plays on', async () => {
+  const { buildFight, playFight } = await import('../src/core/fight.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const old = createNewGame({ seed: 1 });
+  const b = buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew: [old.crew[0]], approach: 'loud', risk: 'steady' }, makeRng(3));
+  for (const r of b.runners) delete r.grenadier;
+  old.version = 121;
+  old.activeMission = { battle: b };
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission.battle.runners[0].grenadier, false);
+  assert.ok(playFight(loaded.activeMission.battle, makeRng(5)).end);
+});
+
 test('v113: a fight in progress loads with no Lone Wolf on its runners (lone null) and plays on', async () => {
   const { buildFight, playFight } = await import('../src/core/fight.js');
   const { makeRng } = await import('../src/core/rng.js');

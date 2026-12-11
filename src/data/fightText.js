@@ -262,6 +262,9 @@ export const FIGHT_TEXT = {
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
   'intent.throw': '{who} throws the Frost Grenade at {enemies}: their shots this round come next round instead ({why}).', // draft, 2026-12-11
   'threat.held': '{who}\'s Frost Grenade holds this shot: it comes next round instead.', // draft, 2026-12-11
+  'intent.throwTwice': '{who} throws the Frost Grenade at {enemies}. As a Grenadier, it goes off twice and freezes them: their shots this round are lost ({why}).', // draft, 2026-12-11
+  'threat.frozenBy': '{who}\'s Frost Grenade goes off twice and freezes this enemy: the shot is lost.', // draft, 2026-12-11
+  'stage.grenadierPop': 'Second burst', // over the group as a Grenadier's canister pops again (2026-12-11)
   'stage.frostGrenade': 'Frost Grenade', // over the thrower as the canister flies (2026-12-11)
   'intent.overcharge': '{who} overcharges the Liner at {enemy} ({why}).', // draft, 2026-12-10
   'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
@@ -512,6 +515,17 @@ export const FIGHT_TEXT_VARIANTS = {
     'The cloud frosts {enemy} over. Their shot will come late.',
     '{enemy} stiffens in the freezing cloud, their aim slowed.',
     'Frost creeps over {enemy} in the cloud, and their shot is held.',
+  ],
+  // Grenadier (2026-12-11, Claude's drafts): the canister pops a second time inside the cloud, then each enemy it freezes.
+  'grenadierPop': [
+    '{who}\'s canister pops a second time inside the cloud, and the frost on {enemies} turns hard.',
+    'A second burst from {who}\'s canister churns the cloud over {enemies}, colder than the first.',
+    '{who}\'s canister goes off again in the middle of the cloud, right on top of {enemies}.',
+  ],
+  'freezeCloud': [
+    '{enemy} freezes solid in the second burst.',
+    'The second burst locks {enemy} in a shell of ice.',
+    '{enemy} is frozen where they stand as the cloud surges again.',
   ],
   'chill': [
     '{who}\'s ice round frosts {enemy} over. Their next shot will come late.',

@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -194,9 +194,15 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // Ice Rounds (2026-12-11, the owner's pick "Frost on the body", then "Second chill: frozen, then shattered"; docs/mockups/ability-lab/abilities/chill.js):
       // chill frosts the body; chillHeld turns its aim pale and still (SHOT HELD); neverFired breaks that held aim into shards; freeze closes the ice block
       // (FROZEN, BRITTLE); frozenRound says the frozen body lets its turn go. The resting looks are STATUS_LOOK chilled and frozen.
-      const len = l.key === 'chillCloud' ? MS.cloudChill : MS.cryo; // the Frost Grenade's cloud has already frosted the body: a short beat
+      const len = l.key === 'chillCloud' || l.key === 'freezeCloud' ? MS.cloudChill : MS.cryo; // the Frost Grenade's cloud has already frosted the body: a short beat
       push({ do: 'cryo', to: enemyId(l.guard), key: l.key, dur: ms(len) });
       adv(len);
+    } else if (rule === 'throw' && l.key === 'grenadierPop') {
+      // A Grenadier's second burst (2026-12-11, the owner's pick "Second pop in the cloud"; grenadier.js): the canister pops again inside the
+      // cloud, and a denser one surges over the group, freezing each as its edge arrives. The freezeCloud lines after only make sure.
+      const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
+      push({ do: 'frostCloud', pop: true, targets: at, dur: ms(MS.pop) });
+      adv(MS.pop);
     } else if (rule === 'throw' && l.key === 'frostGrenade' && l.actor && units[l.actor]) {
       // The Frost Grenade (2026-12-11, the owner's pick "Canister and cloud", billowing; frostgrenade.js): the canister lobbed into the
       // group, a hiss, then a low cloud billowing out over every enemy it chills, frosting each as its edge arrives; it thins on its own after.
@@ -456,6 +462,11 @@ export function forceEffect(cue, kind) {
     // The Frost Grenade (2026-12-11): the first runner throws at the whole of the foes (one group here), each chilled, each shot held.
     for (const n of foes) { const g = guard(n); if (g) g.st = ['chilled']; }
     c.lines = [L({ rule: 'throw', key: 'frostGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => L({ rule: 'chill', key: 'chillCloud', guard: n, actor: crew[0] })), ...foes.map((n) => L({ rule: 'chill', key: 'chillHeld', guard: n }))];
+  } else if (kind === 'grenadier') {
+    // Grenadier (2026-12-11): the first runner's grenade goes off twice; the first cloud chills the foes, the second pop freezes them.
+    for (const n of foes) { const g = guard(n); if (g) g.st = ['frozen']; }
+    c.lines = [L({ rule: 'throw', key: 'frostGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => L({ rule: 'chill', key: 'chillCloud', guard: n, actor: crew[0] })),
+      L({ rule: 'throw', key: 'grenadierPop', actor: crew[0], guard: a, targets: foes, pop: true }), ...foes.map((n) => L({ rule: 'freeze', key: 'freezeCloud', guard: n, actor: crew[0] }))];
   } else if (kind === 'beam') {
     // The Liner (2026-12-10): a street beam that hits and banks into the next body, then a pro Overcharge on the second, which vents after.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3); if (g) { g.max = max; g.hp = max - 1; }
@@ -1082,18 +1093,55 @@ export function createStage(svg, deps) {
   // The Frost Grenade's cloud (2026-12-11; frostgrenade.js "Canister and cloud", billowing). The canister flies on an arc to the middle of
   // the group, hisses, and a cloud of soft puffs rolls out low over every target, its edges churned by an animated turbulence filter; each
   // target frosts as the edge reaches it. The cloud then drifts and thins on its own, over the next steps. Reduced motion: the frost only.
+  // A Grenadier's second burst (`s.pop`, 2026-12-11; grenadier.js "Second pop in the cloud", the owner's pick): a beat, then the canister
+  // pops again inside the first cloud (a white flash and a wide ring), and a denser cloud surges out churning harder; as its edge reaches
+  // each target the frost hardens into the ice block and its held aim snaps; FROZEN · BRITTLE over the group. Reduced motion: the ice only.
   let cloudSeq = 0;
+  const centre = (pts) => [pts.reduce((m, [, p]) => m + p[0], 0) / pts.length, pts.reduce((m, [, p]) => m + p[1], 0) / pts.length];
   function frostCloud(s) {
     const a = pos(s.from); const pts = s.targets.map((id) => [id, pos(id)]).filter(([, p]) => p);
-    const frostAll = () => s.targets.forEach((id) => addStatus(id, 'chilled'));
     if (!pts.length) return;
-    const c = [pts.reduce((m, [, p]) => m + p[0], 0) / pts.length, pts.reduce((m, [, p]) => m + p[1], 0) / pts.length];
+    const c = centre(pts);
+    const R = Math.max(16, ...pts.map(([, p]) => Math.hypot(p[0] - c[0], p[1] - c[1]) + 11));
+    if (s.pop) { secondBurst(s, pts, c, R); return; }
+    const frostAll = () => s.targets.forEach((id) => addStatus(id, 'chilled'));
     float(a ?? c, word('stage.frostGrenade'), 'is-cold');
     if (deps.reduced() || s.dur <= 0 || !a) { frostAll(); return; }
-    const R = Math.max(16, ...pts.map(([, p]) => Math.hypot(p[0] - c[0], p[1] - c[1]) + 11));
-    const lob = s.dur * 0.32, roll = s.dur * 0.68, linger = s.dur * 1.1;
+    const lob = s.dur * 0.32;
     const ctrl = [(a[0] + c[0]) / 2, Math.min(a[1], c[1]) - Math.hypot(c[0] - a[0], c[1] - a[1]) * 0.3];
     const can = node('rect', { class: 'fs-canister', x: -1.6, y: -1, width: 3.2, height: 2, rx: 0.6 }); fx.append(can);
+    const t0 = performance.now();
+    const fly = (now) => {
+      const ms = now - t0;
+      if (ms < lob) { const p = onArc(a, ctrl, c, ms / lob); can.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(ms / lob) * 540})`); requestAnimationFrame(fly); return; }
+      can.setAttribute('transform', `translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})`); gone(node('circle', { class: 'fs-frost__ring', cx: c[0], cy: c[1], r: 9 }), 500);
+      rollCloud(c, pts, R, { roll: s.dur * 0.68, linger: s.dur * 1.1, onEdge: (tid, p) => { addStatus(tid, 'chilled'); gone(node('circle', { class: 'fs-frost__ring', cx: p[0], cy: p[1], r: 13 }), 500); }, rolled: () => can.remove(), done: frostAll });
+    };
+    requestAnimationFrame(fly);
+  }
+  // The hard freeze on one body as the second cloud's edge reaches it: the frost goes, the ice block closes, the held aim snaps.
+  function freezeIn(tid, p, quiet) {
+    host(tid)?.querySelector(':scope > .fs-st--chilled')?.remove();
+    addStatus(tid, 'frozen');
+    if (quiet || !p) return;
+    host(tid)?.querySelector(':scope > .fs-st--frozen')?.classList.add('is-closing');
+    for (const side of [-1, 1]) { const half = gone(node('line', { class: 'fs-aimsnap fs-aimsnap--ice', x1: p[0] + 8, y1: p[1] - 8, x2: p[0] + 20, y2: p[1] - 16 }), 620); half.style.setProperty('--dx', `${side * 3}px`); half.style.setProperty('--dy', `${side * -3}px`); }
+  }
+  function secondBurst(s, pts, c, R) {
+    const said = () => float([c[0], c[1] - R * 0.72 - 6], `${word('stage.frozen')} · ${word('stage.brittle')}`, 'is-cold');
+    if (deps.reduced() || s.dur <= 0) { for (const [tid] of pts) freezeIn(tid, null, true); said(); return; }
+    const beat = s.dur * 0.16;
+    setTimeout(() => {
+      flash(c, 'sp-flash--ice');
+      gone(node('circle', { class: 'fs-frost__ring is-wide', cx: c[0], cy: c[1], r: R * 0.9 }), 520);
+      for (let k = 0; k < 8; k++) { const t = (Math.PI * 2 * k) / 8 + 0.2; gone(node('line', { class: 'fs-frost__burst', x1: c[0] + Math.cos(t) * 3, y1: c[1] + Math.sin(t) * 3, x2: c[0] + Math.cos(t) * 11, y2: c[1] + Math.sin(t) * 11 }), 360); }
+      float([c[0], c[1] - 4], word('stage.grenadierPop'), 'is-cold');
+      rollCloud(c, pts, R * 1.12, { roll: s.dur * 0.42, linger: s.dur * 0.9, strength: 1.6, peak: 1.15, onEdge: (tid, p) => freezeIn(tid, p, false), rolled: said });
+    }, beat);
+  }
+  // A cloud of soft puffs rolling out from `c` over the targets (radius R; roll then linger, in ms), churned by its own turbulence filter;
+  // `onEdge(id, at)` as its edge reaches each target, `rolled()` once fully out, `done()` once thinned away. `strength`/`peak` scale the churn and the density.
+  function rollCloud(c, pts, R, { roll, linger, strength = 1, peak = 1, onEdge, rolled, done }) {
     const id = `fs-cloud-${++cloudSeq}`;
     const defs = node('defs'); const f = node('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' });
     const turb = node('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.07 0.11', numOctaves: 3, seed: cloudSeq % 9, result: 'n' });
@@ -1109,17 +1157,15 @@ export function createStage(svg, deps) {
       const born = heart ? i * 0.03 : 0.1 + 0.45 * hash01(i, 'cb');
       const el = node('circle', { class: heart || reach < R * 0.6 ? 'fs-cloud__core' : 'fs-cloud__rim', cx: c[0], cy: c[1], r: 0.5 });
       el.style.opacity = 0; cloud.append(el);
-      return { el, ang, reach, r1, born, peak: heart ? 0.62 : 0.45, drift: 2 + 4 * hash01(i, 'cd') };
+      return { el, ang, reach, r1, born, peak: Math.min(0.9, (heart ? 0.62 : 0.45) * peak), drift: 2 + 4 * hash01(i, 'cd') };
     });
     const reached = new Set();
-    const t0 = performance.now(); let landed = false;
+    const t0 = performance.now(); let out = false;
     const step = (now) => {
-      const ms = now - t0;
-      if (ms < lob) { const p = onArc(a, ctrl, c, ms / lob); can.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(ms / lob) * 540})`); requestAnimationFrame(step); return; }
-      if (!landed) { landed = true; can.setAttribute('transform', `translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})`); gone(node('circle', { class: 'fs-frost__ring', cx: c[0], cy: c[1], r: 9 }), 500); }
-      const u = ms - lob; const k0 = Math.min(1, u / roll); const wind = Math.max(0, (u - roll) / linger);
-      disp.setAttribute('scale', (2 + 3 * k0).toFixed(1));
-      turb.setAttribute('baseFrequency', `${(0.07 + 0.015 * Math.sin(u / 260)).toFixed(4)} ${(0.11 + 0.02 * Math.cos(u / 310)).toFixed(4)}`);
+      const u = now - t0; const k0 = Math.min(1, u / roll); const wind = Math.max(0, (u - roll) / linger);
+      disp.setAttribute('scale', ((2 + 3 * k0) * strength).toFixed(1));
+      const sp = strength > 1 ? 0.6 : 1; // the second burst churns faster
+      turb.setAttribute('baseFrequency', `${(0.07 + 0.015 * Math.sin(u / (260 * sp))).toFixed(4)} ${(0.11 + 0.02 * Math.cos(u / (310 * sp))).toFixed(4)}`);
       let edge = 0;
       for (const q of puffs) {
         const t = Math.max(0, Math.min(1, (k0 - q.born) / (1 - q.born))); const k = 1 - Math.pow(1 - t, 3);
@@ -1129,9 +1175,9 @@ export function createStage(svg, deps) {
         q.el.style.opacity = (q.peak * Math.min(1, t * 2.5) * (1 - wind)).toFixed(3);
         edge = Math.max(edge, q.reach * k + r * 0.6);
       }
-      for (const [tid, p] of pts) if (!reached.has(tid) && (Math.hypot(p[0] - c[0], (p[1] - c[1]) / 0.72) <= edge || k0 >= 1)) { reached.add(tid); addStatus(tid, 'chilled'); gone(node('circle', { class: 'fs-frost__ring', cx: p[0], cy: p[1], r: 13 }), 500); }
-      if (k0 >= 1 && can.parentNode) can.remove();
-      if (wind < 1) requestAnimationFrame(step); else { cloud.remove(); defs.remove(); can.remove(); frostAll(); }
+      for (const [tid, p] of pts) if (!reached.has(tid) && (Math.hypot(p[0] - c[0], (p[1] - c[1]) / 0.72) <= edge || k0 >= 1)) { reached.add(tid); onEdge?.(tid, p); }
+      if (k0 >= 1 && !out) { out = true; rolled?.(); }
+      if (wind < 1) requestAnimationFrame(step); else { cloud.remove(); defs.remove(); done?.(); }
     };
     requestAnimationFrame(step);
   }
@@ -1509,6 +1555,8 @@ export function createStage(svg, deps) {
           if (!quiet) { const ice = host(s.to)?.querySelector(':scope > .fs-st--frozen'); ice?.classList.add('is-closing'); for (const side of [-1, 1]) { const half = gone(node('line', { class: 'fs-aimsnap fs-aimsnap--ice', x1: b[0] + 8, y1: b[1] - 8, x2: b[0] + 20, y2: b[1] - 16 }), 620); half.style.setProperty('--dx', `${side * 3}px`); half.style.setProperty('--dy', `${side * -3}px`); } }
           float(b, word('stage.frozen'), 'is-cold');
           setTimeout(() => float([b[0], b[1] + 20], word('stage.brittle'), 'is-cold'), quiet ? 0 : s.dur * 0.5);
+        } else if (s.key === 'freezeCloud') {
+          host(s.to)?.querySelector(':scope > .fs-st--chilled')?.remove(); addStatus(s.to, 'frozen'); // drawn by the second cloud already; this only makes sure
         } else if (s.key === 'frozenRound') {
           addStatus(s.to, 'frozen');
           float(b, word('stage.frozen'), 'is-cold');

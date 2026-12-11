@@ -17,8 +17,8 @@ import { rollTarget } from '../src/core/risk.js';
 const N = Number(process.argv[2] ?? 300);
 const LINEUPS0 = { none: [null, 1], incendiary: ['incendiary', 1], 'surge rounds': ['shortcircuit', 1], 'ice rounds': ['iceRounds', 1], 'incendiary x3': ['incendiary', 3], 'ice rounds x3': ['iceRounds', 3] };
 // GRENADE=1 (2026-12-11): the Frost Grenade (a move) on the first carrier, alone and with Ice Rounds, beside the baselines; a third value
-// is the move the first carrier holds.
-const LINEUPS = process.env.GRENADE ? { none: [null, 1], 'ricochet': [null, 1, 'ricochet'], 'ricochet + ice rounds': ['iceRounds', 1, 'ricochet'], 'ice rounds': ['iceRounds', 1], 'frost grenade': [null, 1, 'frostGrenade'], 'grenade + ice rounds': ['iceRounds', 1, 'frostGrenade'], 'grenade + incendiary': ['incendiary', 1, 'frostGrenade'], 'grenade + ice rounds x3': ['iceRounds', 3, 'frostGrenade'] } : LINEUPS0;
+// is the move the first carrier holds; a fourth (2026-12-11, Grenadier) makes that carrier a Grenadier (the born trait: the grenade goes off twice).
+const LINEUPS = process.env.GRENADE ? { none: [null, 1], 'ricochet': [null, 1, 'ricochet'], 'ricochet + ice rounds': ['iceRounds', 1, 'ricochet'], 'ice rounds': ['iceRounds', 1], 'frost grenade': [null, 1, 'frostGrenade'], 'grenade + ice rounds': ['iceRounds', 1, 'frostGrenade'], 'grenade + incendiary': ['incendiary', 1, 'frostGrenade'], 'grenade + ice rounds x3': ['iceRounds', 3, 'frostGrenade'], 'grenadier': [null, 1, 'frostGrenade', true], 'grenadier + ice rounds': ['iceRounds', 1, 'frostGrenade', true], 'grenadier + incendiary': ['incendiary', 1, 'frostGrenade', true] } : LINEUPS0;
 const pct = (n, d) => `${d ? Math.round((n / d) * 100) : 0}%`;
 
 function crew(seed) {
@@ -31,9 +31,10 @@ function crew(seed) {
   return ops;
 }
 
-function fight(i, { threat, approach, risk }, [payload, carriers, move = null]) {
+function fight(i, { threat, approach, risk }, [payload, carriers, move = null, gren = false]) {
   const diff = F.fightDiff(Math.round(rollTarget({ threat })));
   const b = F.buildFight({ type: 'holdYard', diff, threat, site: 'docks', crew: crew(i), approach, risk }, makeRng(1000 + i));
+  if (gren) for (const r of b.runners) r.grenadier = true; // only the grenade's holder throws, so only theirs reads it
   // The carriers: runners whose opening order is to attack first (a protector's payload would rarely fly), then the rest.
   const opens = (r) => (b.orders[r.id]?.byStage?.[0] ?? b.orders[r.id])?.duty === 'attack';
   const by = [...b.runners.filter(opens), ...b.runners.filter((r) => !opens(r))];
@@ -49,7 +50,7 @@ function fight(i, { threat, approach, risk }, [payload, carriers, move = null]) 
       if (l.kind === 'chill' && (l.key === 'chill' || l.key === 'chillCloud')) t.chill++;
       if (l.kind === 'chill' && l.key === 'chillHeld') t.held++;
       if (l.kind === 'chill' && l.key === 'neverFired') t.never++;
-      if (l.kind === 'freeze' && l.key === 'freeze') t.freeze++;
+      if (l.kind === 'freeze' && (l.key === 'freeze' || l.key === 'freezeCloud')) t.freeze++;
       if (l.kind === 'shatter' && (l.key === 'shatter' || l.key === 'shatterOut')) t.shatter++;
     }
   }
