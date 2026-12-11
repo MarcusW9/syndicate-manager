@@ -17,7 +17,7 @@ import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/mult
 import { feedItems } from '../core/feed.js';
 import { moodFor } from './sitemood.js';
 import { needsPlayer, dayDone } from '../core/autorun.js';
-import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
+import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan } from './siteplan.js';
 import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
@@ -66,7 +66,7 @@ export function renderWatch(ui, state, end = '') {
         <div class="watch__tally"></div>
       </div>
       <div class="watch__side">
-        <details class="watch__key"><summary>What these mean</summary><p><b>Alert</b> is how much attention the crew has drawn. Each step makes the rest of the job harder, and at the top they have to go loud or get out. <b>Rescues</b> counts the times someone got a teammate out of trouble. <b>Hurt</b> is how many have been injured so far.</p></details>
+        <details class="watch__key"><summary>What these mean</summary><p><b>Alert</b> is how much attention the crew has drawn. Each step makes the rest of the job harder; from ${ALERT_FIGHT}, any guard they meet means a fight; and at the top they have to go loud or get out. <b>Rescues</b> counts the times someone got a teammate out of trouble. <b>Hurt</b> is how many have been injured so far.</p></details>
         <div class="watch__feed" aria-live="polite"></div>
         <div class="watch__callin"></div>
         ${end ? `<div class="watch__end">${end}</div>` : ''}
@@ -237,8 +237,10 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     (async () => {
       if (from !== am.zone && am.zone) await plan.enter(am.zone);
       if (live !== me || !ui.finale) return;
-      el.insertAdjacentHTML('beforeend', ui.finale(state));
-      const box = el.querySelector('.finale');
+      // Drawn on the app, not in the job's panel: the panel's cut corner (a clip-path) clipped this full-screen card to the panel, under the
+      // top bar (2026-12-10).
+      (el.closest('#app') ?? el).insertAdjacentHTML('beforeend', ui.finale(state));
+      const box = document.querySelector('.finale');
       box?.querySelector('.finale__go')?.focus({ preventScroll: true });
       countUp(box?.querySelector('[data-count]'));
     })().catch(() => {});
@@ -266,7 +268,7 @@ function countUp(node) {
 /** Close the end card and show the summary in the feed. */
 export function closeFinale() {
   const el = live?.el ?? document.querySelector('.watch');
-  el?.querySelector('.finale')?.remove();
+  document.querySelector('.finale')?.remove();
   autoScroll(el?.querySelector('.watch__end'), true);
 }
 

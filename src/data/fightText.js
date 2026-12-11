@@ -177,6 +177,19 @@ export const FIGHT_TEXT = {
   'throughCrack': "{who}'s arrow goes clean through and cracks {enemy}'s armour.",
   'throughOut': "{who}'s arrow goes clean through and drops {enemy} too.",
   'throughMiss': "{who}'s arrow goes clean through and past {enemy}.",
+  // From any other weapon (2026-12-11, the bow's pieces opened to every weapon; Claude's drafts): a round, a beam, a blow.
+  'throughRoundHit': "{who}'s round goes clean through and into {enemy}.",
+  'throughRoundCrack': "{who}'s round goes clean through and cracks {enemy}'s armour.",
+  'throughRoundOut': "{who}'s round goes clean through and drops {enemy} too.",
+  'throughRoundMiss': "{who}'s round goes clean through and past {enemy}.",
+  'throughBeamHit': "{who}'s beam burns clean through and into {enemy}.",
+  'throughBeamCrack': "{who}'s beam burns clean through and scores {enemy}'s armour.",
+  'throughBeamOut': "{who}'s beam burns clean through and drops {enemy} too.",
+  'throughBeamMiss': "{who}'s beam burns clean through and past {enemy}.",
+  'throughBlowHit': '{who} carries the blow on into {enemy}.',
+  'throughBlowCrack': "{who} carries the blow on and hammers {enemy}'s armour.",
+  'throughBlowOut': '{who} carries the blow on and drops {enemy} too.',
+  'throughBlowMiss': '{who} carries the blow on, but {enemy} slips it.',
   // The Stringer's First arrow (2026-12-07, Claude's drafts): on a stealth approach, one free arrow before the crew acts in round 1.
   'firstHit': '{who} looses before anyone sees them: the arrow takes {enemy}.',
   'firstCrack': "{who} looses before anyone sees them: the arrow cracks {enemy}'s armour.",
@@ -221,6 +234,10 @@ export const FIGHT_TEXT = {
   'shotDown': '{enemy} hits {who}, who goes down.',
   'shotDead': '{enemy} hits {who} during the pull-out. {who} is dead.',
   'flanked': '{enemy} outflanks {who}.',
+  // The Lookout (2026-12-10; data/specialisations.js): a flank called in time from overwatch, and the mark at the start of the fight
+  // (their other wordings in FIGHT_TEXT_VARIANTS).
+  'flankCalled': '{lookout} calls it from outside: {enemy} tries to get round {who}, and {who} turns in time.',
+  'lookoutMark': '{who} calls it from outside: {enemy} is the one to watch.',
   'backupCalled': '{enemy} gets the call for backup out.',
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
@@ -455,6 +472,16 @@ export const FIGHT_TEXT_VARIANTS = {
     '{enemy} shorts out and drops under {who}\'s fire.',
     '{enemy} goes dark in a shower of sparks from {who}\'s round.',
   ],
+  'flankCalled': [
+    '{lookout} calls it from outside: {enemy} tries to get round {who}, and {who} turns in time.',
+    '{enemy} goes wide for {who}. {lookout} sees it first, and {who} stays in cover.',
+    '{lookout} spots {enemy} circling for {who} and calls it, and {who} turns to face them.',
+  ],
+  'lookoutMark': [
+    '{who} calls it from outside: {enemy} is the one to watch.',
+    '{who} picks out {enemy} for the crew before anyone moves.',
+    '{who} has {enemy} picked out from outside before the first shot.',
+  ],
   'mark': [
     '{who} marks {enemy} for the crew.',
     '{who} calls out {enemy} for the crew.',
@@ -470,16 +497,17 @@ export const FIGHT_TEXT_VARIANTS = {
     '{enemy} recoils at the fall.',
     '{enemy} starts looking towards the exit.',
   ],
-  // The bow's pin (2026-12-06, Claude's drafts): {word} is the piece's log word, Pin (Pinning Shot) or Shock (Surge Arrow).
+  // The pin (2026-12-06, Claude's drafts): {word} is the piece's log word, Pin (Pinning Shot) or Shock (Surge Arrow). Any weapon's words
+  // since 2026-12-11 (the bow's pieces opened to every weapon): no arrow in them.
   'pin': [
     '{who} pins {enemy} where they stand.',
-    '{who}\'s arrow pins {enemy} down.',
+    '{who} stops {enemy} dead.',
     '{who} nails {enemy} in place.',
   ],
   'shortOut': [
-    '{who}\'s shock head shorts {enemy} out.',
-    '{enemy} sparks and stalls under {who}\'s arrow.',
-    '{who}\'s arrow fries {enemy}\'s wiring for a moment.',
+    '{who}\'s shock shorts {enemy} out.',
+    '{enemy} sparks and stalls under {who}\'s hit.',
+    '{who} fries {enemy}\'s wiring for a moment.',
   ],
   'immune': [
     '{enemy} is a machine; the {word} finds no living tissue.',

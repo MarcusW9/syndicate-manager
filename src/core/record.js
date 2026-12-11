@@ -156,7 +156,7 @@ export function recordSummary(op) {
 }
 
 /**
- * The whole runner as they were on the day they died or retired (save v121, owner 2026-12-11: "Can clicking on the fallen show
+ * The whole runner as they were on the day they died or retired (save v122, owner 2026-12-11: "Can clicking on the fallen show
  * their profile?"): kept on their Wall or Hall of Legends entry as `page`, read only by their page (ui/crew.js renderFallen).
  * A plain copy, so nothing that happens later reaches it.
  */

@@ -936,6 +936,8 @@ function drawDen3(id, u, K3, rect) {
   return s;
 }
 
+/** Steps in a flight of the fire escape (2026-12-10): the art draws them, a climbing figure lands on each. */
+export const STAIR_TREADS = 10;
 export function sectionLife(id = 'rl', o = {}) {
   const u = U(id);
   const rng = seeded(20261210);
@@ -992,8 +994,19 @@ export function sectionLife(id = 'rl', o = {}) {
     fe += R(FX0, ly - 4, FX1 - FX0, 6, steel) + R(FX0, ly - 4, FX1 - FX0, 1.5, '#9aa8c0') + P(`M${FX0} ${ly - 40}H${FX1}V${ly}`, 'none', `stroke="${steel}" stroke-width="2.5"`) + P(Array.from({ length: 8 }, (_, i) => `M${FX0 + 8 + i * 17} ${ly - 40}v36`).join(''), 'none', `stroke="${steel}" stroke-width="1.2"`);
     const ny = levels[k + 1]; const mid = (ly + ny) / 2;
     // up from this landing's right end to a half landing on the left, then up again to its right end
-    fe += R(FX0, mid - 3, 40, 5, steel) + P(`M${FX0 + 8} ${mid}L${FX1 - 8} ${ny - 2}M${FX0 + 8} ${mid}L${FX1 - 8} ${ly - 2}`, 'none', `stroke="${steel}" stroke-width="5"`);
-    fe += P(Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 10; return `M${n(FX0 + 8 + (FX1 - FX0 - 16) * t - 6)} ${n(mid + (ny - mid) * t)}h12M${n(FX0 + 8 + (FX1 - FX0 - 16) * t - 6)} ${n(mid + (ly - mid) * t)}h12`; }).join(''), 'none', `stroke="${steel}" stroke-width="2.5"`);
+    // (2026-12-10) a flight is STAIR_TREADS steps between the half landing and a landing, each tread a steel plate with a lit
+    // nosing, under it a sawtooth stringer; the treads sit exactly where a climbing figure's feet land (figures.mjs walk)
+    const flight = (ax, ay, bx, by) => {
+      const pts = Array.from({ length: STAIR_TREADS + 1 }, (_, j) => [ax + (bx - ax) * j / STAIR_TREADS, ay + (by - ay) * j / STAIR_TREADS]);
+      const dir = Math.sign(bx - ax);
+      let f = P(`M${n(ax)} ${n(ay + 10)}L${n(bx)} ${n(by + 10)}`, 'none', `stroke="#3a4150" stroke-width="5"`);
+      f += P(pts.slice(0, -1).map(([x, y], j) => `M${n(x)} ${n(y)}H${n(x + dir * 9)}V${n(pts[j + 1][1])}`).join(''), 'none', `stroke="${steel}" stroke-width="2"`);
+      pts.slice(1, -1).forEach(([x, y]) => { f += R(n(x - 9), n(y), 18, 3.4, steel) + R(n(x - 9), n(y), 18, 1.2, '#9aa8c0'); });
+      // a handrail along the flight, on two posts
+      f += P(`M${n(ax)} ${n(ay - 46)}L${n(bx)} ${n(by - 46)}M${n(ax + (bx - ax) * 0.1)} ${n(ay + (by - ay) * 0.1)}v-46M${n(ax + (bx - ax) * 0.9)} ${n(ay + (by - ay) * 0.9)}v-46`, 'none', `stroke="${steel}" stroke-width="2.4"`) + P(`M${n(ax)} ${n(ay - 47)}L${n(bx)} ${n(by - 47)}`, 'none', `stroke="#9aa8c0" stroke-width=".9"`);
+      return f;
+    };
+    fe += R(FX0, mid - 3, 40, 5, steel) + flight(FX0 + 20, mid - 2, FX1 - 14, ny - 4) + flight(FX0 + 20, mid - 2, FX1 - 14, ly - 4);
   });
   fe += R(FX0 - 2, ROOF - 44, 4, GROUND - ROOF + 44, '#3a4150') + R(FX1 - 2, ROOF - 44, 4, GROUND - ROOF + 44, '#3a4150');
   s += fe;

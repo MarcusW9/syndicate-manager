@@ -173,7 +173,7 @@
  * @property {number} rent             Weekly safehouse rent
  * @property {Operative[]} crew
  * @property {InboxMessage[]} inbox
- * @property {Object[]} memorial       Fallen operatives (each may keep `page`, the whole runner the day they died: save v121)
+ * @property {Object[]} memorial       Fallen operatives (each may keep `page`, the whole runner the day they died: save v122)
  * @property {string} difficulty       'story'|'standard'|'ironman'
  */
 

@@ -1,4 +1,4 @@
-// A fallen runner's page (owner, 2026-12-11: "Can clicking on the fallen show their profile?"; save v121): a death or a retirement
+// A fallen runner's page (owner, 2026-12-11: "Can clicking on the fallen show their profile?"; save v122): a death or a retirement
 // keeps a copy of the whole runner on their Wall or Hall of Legends entry (`page`, core/record.js pageCopy), and an older save's
 // entries load without one. Run with: npm test
 import { test } from 'node:test';

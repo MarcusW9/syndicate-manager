@@ -14,6 +14,7 @@ import { HAS_LOOKS, lookText } from '../core/looks.js';
 import { gearGlyph } from './icons.js';
 import { gearArt } from './art.js';
 import { statLabel } from '../data/stats.js';
+import { money } from '../core/money.js';
 
 /** What an item does, in a few words: "Combat +1", "On overwatch: 2 shots a job, using marksmanship". */
 export function itemEffect(item) {
@@ -513,7 +514,7 @@ export function renderGearSheet(ui, state, op, slot) {
  * better, as one short tappable row (2026-12-03): the piece in its slot, what it does and its perks; a tap opens it in the stash. It was Give to (core/loot.js bestTaker) or the
  * stash. Once given, it says who has it. line: the report's loot line ({ uid, tier }). Empty when the item is gone.
  */
-export function spoilsCard(ui, state, line, { reveal = false } = {}) {
+export function spoilsCard(ui, state, line, { reveal = false, still = false } = {}) {
   const { esc } = ui;
   const inStash = (state.stash ?? []).find((i) => i.uid === line?.uid);
   const holder = inStash ? null : state.crew.find((op) => carried(op).some((i) => i.uid === line?.uid));
@@ -528,8 +529,10 @@ export function spoilsCard(ui, state, line, { reveal = false } = {}) {
   const act = holder ? `data-action="open-armoury" data-tab="carried"` : `data-action="spoils-open" data-id="${esc(item.uid)}"`;
   // One short, tappable row (owner, 2026-12-03: "as short as possible so the main detail is the crew"): the piece in its slot and its words;
   // a tap opens it in the stash (or the Armoury when someone carries it). No Give to here: that is on its stash sheet.
+  // still: drawn where a tap could not open the stash (the end of a job, ui/jobscreen.js), so a plain block (2026-12-09).
+  const tag = still ? 'div' : 'button';
   return `
-    <button class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" ${act} aria-label="Spoils: ${esc(itemTitle(item))}. Opens it in the stash.">
+    <${tag} class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" ${still ? `aria-label="Spoils: ${esc(itemTitle(item))}."` : `${act} aria-label="Spoils: ${esc(itemTitle(item))}. Opens it in the stash."`}>
       <span class="spoils__slot ${tierFrame(item)}" style="--n:${cells}" aria-hidden="true">
         <span class="spoils__rays"></span><span class="spoils__ring"></span><span class="spoils__ring spoils__ring--b"></span>${sparks}
         <span class="spoils__item">${art ?? glyphFor(item)}</span>
@@ -537,8 +540,35 @@ export function spoilsCard(ui, state, line, { reveal = false } = {}) {
       <span class="spoils__text"><span class="spoils__kicker">Spoils ${tierTag(item)}${holder ? ` <span class="muted">· ${esc(holder.handle)} carries it</span>` : ''}</span>
         <strong class="spoils__name">${esc(itemTitle(item))}</strong>
         <span class="spoils__eff small">${esc(itemEffect(item))}${perks ? ` · ${esc(perks)}` : ''}</span>${apexHistory(item)}</span>
-      <span class="spoils__go" aria-hidden="true">›</span>
-    </button>`;
+      ${still ? '' : '<span class="spoils__go" aria-hidden="true">›</span>'}
+    </${tag}>`;
+}
+
+/**
+ * The spoils at the end of a job (owner, 2026-12-10: "on a row doesnt need to be showing all the details … the box around it isnt
+ * needed just the picture, the colour (rarity) and text"; "we could see if they get lucky multiple loot on a row"): no panel, each
+ * piece its picture in its tier's frame with its name and tier in the tier's colour, side by side, wrapping when there are many.
+ * lines: the report's loot lines ({ uid }); a line whose item is gone is left out. Not tappable (the job's page is drawn meanwhile).
+ * scrap: the no-drop line's amount, said in words when nothing came. Empty when there is neither.
+ */
+export function spoilsStrip(ui, state, lines = [], scrap = 0) {
+  const { esc } = ui;
+  const all = [...(state.stash ?? []), ...state.crew.flatMap((op) => carried(op))];
+  const items = lines.map((l) => all.find((i) => i.uid === l.uid)).filter(Boolean);
+  if (!items.length) return scrap ? `<div class="spoilrow"><span class="spoilrow__kick">Spoils</span><span class="spoilrow__none">No gear, scrap fenced for ${esc(money(scrap))}</span></div>` : '';
+  // Destiny's reward squares (owner, 2026-12-10: "Can they fit into the squares like destiny"): every piece in a square of the same size,
+  // filled with the rarity's colour (bare: no dark box of its own), a long gun laid corner to corner so it stays big; the name in that
+  // colour and the tier and kind under each; side by side, so a lucky haul is a row of squares. They rise in one after another.
+  const one = (item, i) => {
+    const t = TIERS[item.tier] ?? TIERS[BASE_TIER];
+    const kind = item.name ? `${t.name} · ${itemName({ ...item, tier: null })}` : t.name;
+    const art = gearArt(item, { width: 120, bare: true });
+    const long = !!art && art.includes('viewBox="0 0 96 32"');
+    return `<span class="spoilrow__item spoilrow__item--${t.colour}" style="--i:${i}">
+        <span class="spoilrow__pic${long ? ' spoilrow__pic--long' : ''}" aria-hidden="true">${art ?? glyphFor(item)}</span>
+        <strong class="spoilrow__name">${esc(itemTitle(item))}</strong><small class="spoilrow__kind">${esc(kind)}</small></span>`;
+  };
+  return `<div class="spoilrow" aria-label="Spoils: ${esc(items.map(itemTitle).join(', '))}"><span class="spoilrow__kick">Spoils${items.length > 1 ? ` · ${items.length}` : ''}</span><span class="spoilrow__items">${items.map(one).join('')}</span></div>`;
 }
 
 /**
