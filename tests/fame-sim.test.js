@@ -34,13 +34,14 @@
 // mostly unspent cash, and the owner expects more to spend on later.
 //
 // Paired since 2026-12-11 (docs/design/2026-11.md): the money check no longer compares against a fixed number
-// (CASH52_BEFORE_PAYOFFS: 82,800 from 2026-11-15, 71,730 from 11-17, 95,940 from 11-24, 79,930 from 12-04). It plays the same
+// (CASH52_BEFORE_PAYOFFS: 82,800 from 2026-11-15, 71,730 from 11-17, 95,940 from 11-24, 79,930 from 12-04, 92,960 and then 78,240 on 12-11 for the rising alert and main's new jobs and born traits). It plays the same
 // 60 seeds a second time to week 52 with fame's payoffs off (tests/fame-sim-worker.js, payoffs: false) and compares
 // the two medians. Why: over 1,200 seeds (20 disjoint sets of 60) the median at week 52 of a 60-seed set moved 7.9%
 // (one standard deviation; the worst set 14.9% from the 1,200-seed median), so a 10% band around a fixed number failed
 // about one time in five on seed noise alone, and any rule that changes a single roll re-draws every run after it.
 // The paired gap is steady: fame's payoffs add 1.3% (median and mean, 1,200 seeds), 0.0% to 2.2% per set of 60
-// (standard deviation 0.7%). The owner's band stays: within 10% either way.
+// (standard deviation 0.7%). Re-checked on main after the rising alert, new jobs and born traits (240 seeds): +1.7%,
+// 0.0% to 3.9% per set of 60, the arms still correlated at 1.00. The owner's band stays: within 10% either way.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
