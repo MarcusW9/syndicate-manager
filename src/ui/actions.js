@@ -43,6 +43,7 @@ import { state, nav, CONTINUE_REST_MS, remember, goHome, restoreView, toRoot, vi
 import { freshSeed } from './seed.js';
 import { toggleFocus } from '../core/development.js';
 import { learnSkill } from '../core/levelup.js';
+import { previewSound } from './sound.js';
 
 // --- events ------------------------------------------------------------
 export function onClick(e) {
@@ -83,6 +84,7 @@ export function onClick(e) {
     case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
+    case 'sound-mode': setPref('sound-off', id === 'off'); setPref('sound-big', id === 'big'); if (id !== 'off') previewSound(id === 'big' ? 'crit' : 'pistol'); break; // Save › Look: fight sound (2026-12-11, ui/sound.js)
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
     case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.pickSlot = null; break;
     case 'continue': {

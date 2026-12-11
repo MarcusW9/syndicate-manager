@@ -7,10 +7,16 @@ import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
 import { makeRng } from '../src/core/rng.js';
 import * as F from '../src/core/fight.js';
-import { FIGHT, ENEMIES, FIGHT_RECIPES, FIGHT_JOBS } from '../src/data/fights.js';
+import { FIGHT, ENEMIES, FIGHT_RECIPES, FIGHT_JOBS, OPPOSITION } from '../src/data/fights.js';
 
 const RANGED = [{ round: [3, 4], count: [2, 3], kind: ['hired', 'enforcer'] }, { round: 5, count: 2 }];
 const keys = Array.from({ length: 60 }, (_, i) => `offer-${i}`);
+
+test('a squad wave arrives as its leader and grunts, the same round (2026-12-11)', () => {
+  // The riot squad is three strong whatever the wave's count (OPPOSITION.riot.waveCount, owner 2026-12-11).
+  for (const count of [1, 2, 3]) assert.deepEqual(F.resolveWaves([{ round: 4, count, kind: 'riot' }], 'any', 'offer-1'), [{ round: 4, count: 1, kind: 'riotPolice' }, { round: 4, count: 2, kind: 'police' }], `count ${count}`);
+  assert.deepEqual(F.resolveWaves([{ round: 4, count: 2, kind: 'police' }], 'any', 'offer-1'), [{ round: 4, count: 2, kind: 'police' }], 'police is an enemy, not the force');
+});
 
 test('a fixed wave comes through as written', () => {
   assert.deepEqual(F.resolveWaves([{ round: 3, count: 2, kind: 'hired' }], 'any', 'offer-1'), [{ round: 3, count: 2, kind: 'hired' }]);
@@ -60,7 +66,8 @@ test('every recipe is well formed: ranges low to high, at least one enemy, known
       assert.ok(range(w.round), `${job}: round ${JSON.stringify(w.round)}`);
       assert.ok(range(w.count), `${job}: count ${JSON.stringify(w.count)}`);
       const kinds = w.kind == null ? [] : [w.kind].flat();
-      assert.ok(kinds.every((k) => ENEMIES[k]), `${job}: kind ${JSON.stringify(w.kind)}`);
+      // A kind is an enemy, or a squad (2026-12-11): a force with a leader (OPPOSITION.riot), which arrives as its leader and grunts.
+      assert.ok(kinds.every((k) => ENEMIES[k] || OPPOSITION[k]?.leader), `${job}: kind ${JSON.stringify(w.kind)}`);
       if (Array.isArray(w.kind)) assert.ok(w.kind.length >= 2, `${job}: a kind list needs two kinds or more`);
       const latest = Array.isArray(w.round) ? w.round[1] : w.round;
       if (FIGHT_JOBS[job] === 'holdHack') assert.ok(latest < FIGHT.deadline.holdHack, `${job}: a holdHack wave at round ${latest} never comes`);
@@ -70,7 +77,7 @@ test('every recipe is well formed: ranges low to high, at least one enemy, known
 
 test('every job with waves varies from offer to offer (all converted, 2026-12-03)', () => {
   const withWaves = Object.keys(FIGHT_RECIPES).filter((j) => FIGHT_RECIPES[j].waves?.length);
-  assert.equal(withWaves.length, 15); // grows on purpose: +4 threat-4 jobs (2026-12-04), +2 drone extractions (2026-12-06), +2 threat-5 jobs (2026-12-10)
+  assert.equal(withWaves.length, 20); // grows on purpose: +4 threat-4 jobs (2026-12-04), +2 drone extractions (2026-12-06), +2 threat-5 jobs (2026-12-10), +3 police and +2 drone waves (2026-12-11)
   for (const job of withWaves) {
     assert.ok(F.wavesVary(FIGHT_RECIPES[job].waves), job);
     const seen = new Set(keys.map((k) => JSON.stringify(F.resolveWaves(FIGHT_RECIPES[job].waves, job, k))));

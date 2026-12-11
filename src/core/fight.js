@@ -323,11 +323,17 @@ export function resolveWaves(waves, job = null, waveKey = null) {
     return lo + Math.floor(rng() * (hi - lo + 1));
   };
   const kindOf = (k) => (!Array.isArray(k) ? k : end ? k[0] : k[Math.floor(rng() * k.length)]);
-  return waves.map((w) => {
+  return waves.flatMap((w) => {
     const out = { round: span(w.round, false), count: span(w.count, true) };
     const kind = kindOf(w.kind);
+    // A squad (2026-12-11, riot squads at Kidnap and Low Water): a kind that is a force with a leader (data/fights.js OPPOSITION, e.g. `riot`)
+    // arrives as its leader and the rest of the count in its grunts, the same round: two plain waves, so every reader stays as it was.
+    const squad = kind && !ENEMIES[kind] && OPPOSITION[kind]?.leader ? OPPOSITION[kind] : null;
+    // A squad with its own size (`waveCount`: the riot squad is three strong, owner 2026-12-11) comes at that size, whatever the wave's count.
+    const n = squad?.waveCount ?? out.count;
+    if (squad) return [{ round: out.round, count: 1, kind: squad.leader }, ...(n > 1 ? [{ round: out.round, count: n - 1, kind: squad.grunt }] : [])];
     if (kind) out.kind = kind;
-    return out;
+    return [out];
   }).sort((a, b) => a.round - b.round);
 }
 /**
@@ -375,7 +381,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
     // fight (chairDirects), unless the link is cut (`cut`: the round after an enemy radio call got through). null: nobody leads.
     lead: lead ? { inside: lead.inside ?? null, nerve: lead.nerve ?? 0, chair: lead.chair ? { ...lead.chair } : null, cut: null } : null,
   };
-  // A raid on a hall (holdHall): who comes and how many, the hall's turret, and the round the door holds at. raid: { kind, count, cap, turret, foe, foeOne }.
+  // A raid on a hall (holdHall): who comes and how many, the hall's turret, and the round the door holds at. raid: { kinds (or kind × count), cap, turret, foe, foeOne }.
   if (type === 'holdHall' && raid) {
     b.cap = raid.cap ?? null; b.foe = raid.foe ?? null; b.foeOne = raid.foeOne ?? null;
     b.turret = raid.turret ? { ...raid.turret } : null;
@@ -395,7 +401,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
     b.goal.protect = tech?.id ?? null;
   }
   if (type === 'holdHall' && raid) {
-    for (let i = 0; i < raid.count; i++) newEnemy(b, raid.kind, rng);
+    for (const kind of raid.kinds ?? Array(raid.count).fill(raid.kind)) newEnemy(b, kind, rng); // kinds (2026-12-11, core/raids.js raidKinds); kind × count before
     b.orders = defaultOrders(b);
     b.showcaseSeed = Math.floor(rng() * 2 ** 32);
     return b;
@@ -547,7 +553,11 @@ function draw(b, e, rng) {
   for (let tries = 0; tries < 8; tries++) {
     if (e.di >= e.deck.length) { shuffle(e.deck, rng); e.di = 0; }
     const kind = e.deck[e.di++];
-    if (kind === 'backup' && (!b.enemyReinforce || b.extras >= b.maxExtra)) continue; // nothing left to send
+    // A fight that never takes reinforcements (a raid, holdHall): a backup call goes nowhere, so it is played as an alarm, a radio call with
+    // nothing to feed, as a police raider's alarm already is (2026-12-11: corporate security raiding a Glass Heights hall shot every round
+    // with it skipped, a third more than the police; scripts/sim-raids.mjs). Elsewhere, with the backup used up, it is skipped as before.
+    if (kind === 'backup' && !b.enemyReinforce) return 'alarm';
+    if (kind === 'backup' && b.extras >= b.maxExtra) continue; // nothing left to send
     return kind;
   }
   return 'aim';

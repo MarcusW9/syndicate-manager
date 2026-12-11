@@ -38,8 +38,10 @@ import { NAMES } from '../config/names.js';
 import { renderInbox, renderDesk, workWaiting } from './today.js';
 import { renderDispatch, mountFeed, fitReader, topbarWeek } from './dispatch.js';
 import { root, setRoot, state, setGame, backLabel, V } from './view.js';
+import { armSound } from './sound.js';
 
 export function mountApp(el, initialState) {
+  armSound(); // the first tap makes fight sound ready (ui/sound.js)
   setRoot(el);
   setGame(initialState);
   // A district picture that wasn't baked loads its drawing later (ui/districtArt.js): draw the page again when it lands.

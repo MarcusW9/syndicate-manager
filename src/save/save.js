@@ -1466,6 +1466,11 @@ function migrate(state) {
     }
     state.version = 123;
   }
+  if (state.version === 123) {
+    // v124 (v121 on its branch, then v122, v123): a raid's raiders are fixed when its call is posted (2026-12-11, `raid.kinds`, core/raids.js raidKinds), so the call says who is on
+    // the stairs and the fight brings exactly them. A raid called before has none; its fight works them out from the threat, as it did.
+    state.version = 124;
+  }
   repairCrewsOut(state);
   return state;
 }

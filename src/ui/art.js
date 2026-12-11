@@ -532,6 +532,7 @@ function chromeMarks(f, load, w, tired, eyeAt = [36.6, 29]) {
       return `<path d="M${R - 0.5} 23 L${R - 5.5} 24.5 L${R - 6} 31.5 L${R - 2.5} 35 L${R - 0.6} 33 Z" fill="${mix(f.skin, '#c9d2dc', 0.3)}" opacity="0.85"/>
         <path d="M${R - 0.5} 23 L${R - 5.5} 24.5 L${R - 6} 31.5 L${R - 2.5} 35" stroke="${mix(f.skin, '#000', 0.5)}" stroke-width="0.45" fill="none"/>
         ${halo(R - 5.5, 24.5)}<circle cx="${R - 5.5}" cy="24.5" r="0.65" fill="${col}" opacity="${glow}"/>`;
+    case 'none': return ''; // under a helmet (ui/foeart.js)
     default: {
       const x = R - 2.6;
       return `${halo(x, 23)}<path d="M${x} 19 V27" stroke="${col}" stroke-width="1.1" stroke-linecap="round" opacity="${glow}"/><circle cx="${x}" cy="27.5" r="0.9" fill="${col}" opacity="${glow}"/>`;
@@ -792,8 +793,11 @@ function injuryMarks(look, w, c, a) {
  * tiredness (heavy lids, shadowed eyes) and neural load (the implant glows). Fallen
  * operatives are greyed by the frame (CSS), not here.
  */
-export function portrait(op, { size = 44, anatomy = true, wound = null, ink = null } = {}) {
-  const f = faceOf(op);
+// outfit (2026-12-10, ui/foeart.js): an enemy's uniform. { face(f): the face's picks as the uniform allows them (no conical hat under a
+// cap, say), body(f, c, id): drawn in place of the shirt, collar(f, c, id): over the neck, head(f, c, id, g, a): headgear over the hair,
+// hairClip: a path the hair is clipped to (under a cap or helmet) }. Every part is optional; a runner never has one.
+export function portrait(op, { size = 44, anatomy = true, wound = null, ink = null, outfit = null } = {}) {
+  const f = outfit?.face ? outfit.face(faceOf(op), op) : faceOf(op);
   const st = stateOf(op);
   const severity = op.condition?.injury;
   const c = palette(f, op);
@@ -809,7 +813,7 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   const head = headPath(g);
   const hair = hairPaths(f.hair, w);
   const hat = f.headwear ? HAT_SHAPES[f.headwear] : null;
-  const hairClip = hat ? `clip-path="url(#${id}u)"` : '';
+  const hairClip = outfit?.hairClip ? `clip-path="url(#${id}o)"` : hat ? `clip-path="url(#${id}u)"` : '';
   const L = 32 - w, R = 32 + w;
   const gear = portraitGear(op, c, f); // the rifle on their back, if they carry one
 
@@ -830,6 +834,7 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
     ${hair.top ? `<clipPath id="${id}t"><path d="${hair.top}"/></clipPath>` : ''}
     ${hair.back ? `<clipPath id="${id}b"><path d="${hair.back}"/></clipPath>` : ''}
     ${hat ? `<clipPath id="${id}u"><path d="${underHat(hat)}"/></clipPath>` : ''}
+    ${outfit?.hairClip ? `<clipPath id="${id}o"><path d="${outfit.hairClip}"/></clipPath>` : ''}
   </defs>
   <rect x="0" y="0" width="64" height="64" fill="#0d1016"/><rect x="0" y="0" width="64" height="64" fill="url(#${id}bg)"/>
   ${gear.back}
@@ -839,11 +844,11 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   ${hair.curls ? `<g fill="${c.hair}">${curlBlobs}</g><path d="${hair.back}" fill="${c.hair}"/>` : ''}
   </g>
 
-  ${f.monk ? monkRobe(f, c, id) : `<path d="M6 64 C8 52 18 47 32 47 C46 47 56 52 58 64 Z" fill="${c.shirt}"/>
+  ${outfit?.body ? outfit.body(f, c, id) : f.monk ? monkRobe(f, c, id) : `<path d="M6 64 C8 52 18 47 32 47 C46 47 56 52 58 64 Z" fill="${c.shirt}"/>
   <g clip-path="url(#${id}s)"><path d="M64 44 L40 47 L46 64 L64 64 Z" fill="${c.shirtLit}"/><path d="M27 46 L32 54 L37 46 Z" fill="${mix(c.shirt, '#000', 0.35)}"/></g>`}
   ${gear.front}
   ${a ? `<path d="M${32 - nk} 37 L${32 - nk} 48 Q32 51 ${32 + nk} 48 L${32 + nk} 37 Z" fill="${c.shade}"/><path d="M${32 + nk - 1.8} 38 L${32 + nk} 37 L${32 + nk} 48 L${32 + nk - 1.8} 49 Z" fill="${c.lit}" opacity="0.8"/>` : `<path d="M27.6 37 L27.6 48 Q32 51 36.4 48 L36.4 37 Z" fill="${c.shade}"/><path d="M34.6 38 L36.4 37 L36.4 48 L34.6 49 Z" fill="${c.lit}" opacity="0.8"/>`}
-  ${f.monk ? monkCollar(f, c) : ''}
+  ${outfit?.collar ? outfit.collar(f, c, id) : f.monk ? monkCollar(f, c) : ''}
 
   ${a ? `<ellipse cx="${L + 0.3 - earOut}" cy="30" rx="${1.9 * ear}" ry="${3.4 * ear}" fill="${c.shade}"/>
   <ellipse cx="${R - 0.3 + earOut}" cy="30" rx="${1.9 * ear}" ry="${3.4 * ear}" fill="${c.skin}"/><path d="M${R + 0.6 + earOut} ${30 - 2.5 * ear} Q${R + 1.5 * ear + earOut} 30 ${R + 0.4 + earOut} ${30 + 3 * ear}" stroke="${c.lit}" stroke-width="0.9" fill="none"/>` : `<ellipse cx="${L + 0.3}" cy="30" rx="1.9" ry="3.4" fill="${c.shade}"/>
@@ -887,6 +892,7 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   ${!hair.top && !hair.curls ? `<path d="M${32 + w * 0.2} 12.5 Q${R - 1} 14 ${R - 0.6} 21" stroke="${c.lit}" stroke-width="1" fill="none" opacity="0.6"/>` : ''}
   </g>
   ${hat ? hatMarks(f, c, id) : ''}
+  ${outfit?.head ? outfit.head(f, c, id, g, a) : ''}
 
   ${f.visor ? `<path d="M${L - 1} 26.2 L${R + 1} 25.8 L${R + 0.6} 31.2 L${L - 0.6} 31.6 Z" fill="#0b0f14"/><path d="M${L - 0.4} 27.2 L${R + 0.4} 26.8" stroke="${c.light}" stroke-width="0.6" opacity="${st.tired ? 0.35 : 0.85}"/><path d="M${R - 7} 29.6 h2 M${R - 4.4} 29.6 h1" stroke="${c.light}" stroke-width="0.5" opacity="0.6"/>` : ''}
   ${f.mask === 'faceplate' ? '' : chromeMarks(f, st.load, w, st.tired, eyeAt)}
