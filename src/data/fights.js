@@ -153,7 +153,15 @@ export const ENEMIES = {
 // HP a shot of each kind takes (20 is the most any shot does).
 export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10 };
 // Who a site (a district id, data/incidents.js ZONES aside: names.js districts) sends, in rotation by slot.
-export const SITE_ENEMIES = { heights: ['corp', 'drone'], docks: ['hired', 'hired', 'enforcer'], silt: ['drone', 'corp'] };
+// Each body draws one entry. Glass Heights (2026-12-11, owner: "Do all four", the drone variety in the district's own mix): a quarter
+// corporate guards, the rest scouts, one in twelve a hound and one in twelve a gun platform; fewer guards pay for the heavy drones
+// (scripts/sim-heights-mix.mjs, docs/sims/heights-mix-2026-12-11.md: across the Heights jobs within half a point of the old corp/drone
+// halves). The first entry is who the clocks send, so corp stays first.
+export const SITE_ENEMIES = {
+  heights: ['corp', 'drone', 'drone', 'drone', 'corp', 'drone', 'drone', 'corp', 'houndDrone', 'gunDrone', 'drone', 'drone'],
+  docks: ['hired', 'hired', 'enforcer'],
+  silt: ['drone', 'corp'],
+};
 // How many enemies a fight starts with, by the job's threat 1-5: the difficulty dial.
 export const COUNT_BY_THREAT = [0, 1, 1, 3, 3, 4];
 // Enemy toughness (2026-11-18, drafts/PROPOSAL-enemy-toughness.md, step 1): by the job's threat 1-5, how many steps tougher every body
@@ -303,7 +311,7 @@ export const FIGHT_RECIPES = {
   // The Heights extracts (owner, 2026-11-20; docs/sims/heights-extracts-2026-11-20.md): corp backup calls left runners behind far past the
   // ~15% target on steady. One backup group at most on the two threat 3-4 jobs, none on penthouse (threat 5).
   the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 },
-  penthouse: { maxExtraEnemies: 0, waves: [{ round: [4, 5], count: 2, kind: ['drone', 'gunDrone'] }] }, // the security drone at the window brings its pair, or the tower's gun platforms (2026-12-11)
+  penthouse: { maxExtraEnemies: 0 }, // no drone wave (2026-12-11): over the death bar before any (docs/sims/drone-waves-2026-12-11.md)
   // The threat-5 Basin and Docks extracts (#299; docs/sims/threat5-extracts-2026-12-04.md): the same backup problem, the same cap as penthouse.
   first_across_the_line: { maxExtraEnemies: 0 }, double_entry: { maxExtraEnemies: 0 }, paid_at_the_gate: { maxExtraEnemies: 0 },
   // Ordinary Wear and Subject to Inventory (#300; docs/sims/threat5-company-jobs-2026-12-04.md): outside the bars with backup calls, inside with none.
@@ -316,8 +324,8 @@ export const FIGHT_RECIPES = {
   // Police at the jobs whose stories already bring them (2026-12-11, owner: "Do all four"; docs/sims/police-waves-2026-12-11.md). Placeholders
   // the owner may reword; the numbers are measured.
   // Drones at the jobs whose stories already have them (2026-12-11, the same ask; docs/sims/drone-waves-2026-12-11.md).
-  data_scrub: { waves: [{ round: [3, 5], count: 2, kind: 'drone' }] }, // the ceiling-track security drones come down off their rails
-  quiet_hours: { waves: [{ round: [3, 4], count: 2, kind: ['drone', 'houndDrone'] }] }, // the drone over the courtyard calls its pair, or the estate's hounds
+  data_scrub: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: [2, 3], kind: 'drone' }] }, // the ceiling-track security drones come down off their rails (two or three), in place of the alarm's reinforcements
+  quiet_hours: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'drone' }] }, // the drone over the courtyard calls its pair, in place of the alarm's reinforcements
   kidnap: { waves: [{ round: [4, 6], count: 2, kind: 'police' }] }, // somebody called the police about the noise: a patrol pair comes up the street
   low_water: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the Wet Sleeve patrol on the service road comes over, or puts its spotters up
   quarter_to_two: { waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the police boat's beam finds the pier: officers off the launch, or its spotters // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)

@@ -8,23 +8,23 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 10 | 5 | 4/4 | 8 | 6 / 8 / 10 | 6 / 9 / 10 | 5 / 6 / 8 |
 | 15 | 7 | 4/4 | 7 | 6 / 8 / 10 | 6 / 9 / 10 | 5 / 6 / 8 |
-| 35 | 14 | 4/4 | 10 | 5 / 8 / 10 | 7 / 9 / 11 | 6 / 6 / 8 |
-| 60 | 28 | 4/4 | 14 | 6 / 9 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
-| 80 | 39 | 4/4 | 14 | 6 / 9 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
+| 35 | 14 | 4/4 | 10 | 6 / 8 / 11 | 7 / 10 / 11 | 6 / 6 / 8 |
+| 60 | 26 | 4/4 | 14 | 6 / 9 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
+| 80 | 33 | 4/4 | 14 | 6 / 9 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
 
 ## The fights
 
 | Job | Job difficulty | Risk | Team | Fights | Clean win | Job done | Pulled back | Someone left behind | People left | Downs | A death |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| kidnap | 16 | steady | best of roster | 400 | 82% | 91% | 9% | 4% | 0.11 | 0.39 | 0.0% |
-| kidnap | 16 | steady | first 4 | 400 | 37% | 79% | 21% | 32% | 0.96 | 1.48 | 0.0% |
-| kidnap | 16 | committed | best of roster | 400 | 94% | 100% | 0% | 5% | 0.10 | 0.38 | 1.8% |
-| kidnap | 16 | committed | first 4 | 400 | 55% | 100% | 0% | 45% | 1.26 | 1.74 | 13.0% |
+| kidnap | 16 | steady | best of roster | 400 | 80% | 90% | 10% | 3% | 0.07 | 0.36 | 0.0% |
+| kidnap | 16 | steady | first 4 | 400 | 29% | 71% | 30% | 24% | 0.71 | 1.23 | 0.0% |
+| kidnap | 16 | committed | best of roster | 400 | 96% | 100% | 0% | 4% | 0.09 | 0.39 | 2.5% |
+| kidnap | 16 | committed | first 4 | 400 | 57% | 100% | 0% | 42% | 1.17 | 1.79 | 15.3% |
 
 ## Against the declared targets (best team)
 
-- kidnap: left behind 4% on steady (within 15%)
-- kidnap: a death in 1.8% on committed (within 8%)
+- kidnap: left behind 3% on steady (within 15%)
+- kidnap: a death in 2.5% on committed (within 8%)
 
 ## Builds: the best team with and without the given build (Ricochet and the Cytotoxic Vector on the best combat runner)
 
@@ -32,16 +32,16 @@ Same teams, same seeds; each pair differs only by the build. "Fires" is the shar
 
 | Job | Risk | Team | Fights | Clean win | Someone left | Downs | A death | Fires (mean round) | Vector kills / defeats | Mean rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| kidnap | steady | no build | 400 | 82% | 4% | 0.39 | 0.0% | - | - | 4.8 |
-| kidnap | steady | **built** | 400 | 86% | 1% | 0.17 | 0.0% | 75% (1.0) | 0.55 / 3.19 | 4.8 |
-| kidnap | committed | no build | 400 | 94% | 5% | 0.38 | 1.8% | - | - | 5.1 |
-| kidnap | committed | **built** | 400 | 99% | 1% | 0.14 | 0.3% | 75% (1.0) | 0.59 / 3.42 | 5.0 |
+| kidnap | steady | no build | 400 | 80% | 3% | 0.36 | 0.0% | - | - | 4.8 |
+| kidnap | steady | **built** | 400 | 84% | 0% | 0.13 | 0.0% | 75% (1.0) | 0.66 / 3.16 | 4.7 |
+| kidnap | committed | no build | 400 | 96% | 4% | 0.39 | 2.5% | - | - | 5.1 |
+| kidnap | committed | **built** | 400 | 98% | 2% | 0.20 | 0.8% | 75% (1.0) | 0.71 / 3.31 | 5.0 |
 
 ## The counter: the same fights with every enemy a drone (at least 5), steady, best team
 
 | Job | Team | Fights | Clean win | Someone left | Downs | A death | Fires (mean round) | Vector kills / defeats | Mean rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| kidnap | no build | 400 | 73% | 6% | 0.55 | 0.0% | - | - | 4.7 |
-| kidnap | **built** | 400 | 81% | 5% | 0.40 | 0.0% | 75% (1.0) | 0.03 / 3.51 | 4.9 |
+| kidnap | no build | 400 | 78% | 4% | 0.46 | 0.0% | - | - | 4.7 |
+| kidnap | **built** | 400 | 86% | 3% | 0.35 | 0.0% | 75% (1.0) | 0.07 / 3.33 | 4.9 |
 
 Limits: the campaign player is the simple one of `sim-tong.mjs` (it does not train or pick for fights); one difficulty a job, the lower end of what its runs really start; hands-off defaults, so a player giving orders or bringing overwatch does better; the best team is the planning read's pick, which a player may not send.

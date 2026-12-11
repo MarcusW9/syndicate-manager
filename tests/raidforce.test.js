@@ -77,3 +77,24 @@ test('the raid call says who is coming: how many, and the riot officer or the sp
   }
   assert.ok(eye > 5 && eye < 35, `some calls name a spotter (${eye} of 40)`);
 });
+
+test('who is on the stairs is fixed when the call is posted: the fight brings exactly them, whatever the heat does after', async () => {
+  const { advanceDay } = await import('../src/core/time.js');
+  const { openRaids } = await import('../src/core/raids.js');
+  const { resolveDecision } = await import('../src/core/decisions.js');
+  const { syncHalls } = await import('../src/core/halls.js');
+  let s = createNewGame({ seed: 3, startCrew: 'fresh' });
+  s.halls.push({ district: 'docks', beds: 3, rent: 1200, level: 1, opened: 1 }); syncHalls(s);
+  for (const i of [0, 1, 2]) s.crew[i].hall = 'docks';
+  for (let i = 0; i < 60 && !openRaids(s).length; i++) { setHeat(s, 'docks', 9); s = advanceDay(s); setHeat(s, 'docks', 9); for (const r of openRaids(s)) r.plan = 'ask'; }
+  for (let i = 0; i < 8 && !s.inbox.some((m) => m.kind === 'raid' && !m.resolved); i++) s = advanceDay(s);
+  const call = s.inbox.find((m) => m.kind === 'raid' && !m.resolved);
+  assert.ok(call, 'the call is posted');
+  const raid = s.raids.find((r) => r.id === call.payload.raidId);
+  assert.ok(Array.isArray(raid.kinds) && raid.kinds.length, 'the raiders are fixed with the call');
+  const n = ['', 'One', 'Two', 'Three', 'Four', 'Five'][raid.kinds.length];
+  assert.ok(call.body.includes(`${n} of them`), call.body);
+  setHeat(s, 'docks', raid.kinds.length > 1 ? 7 : 10); // the heat moves before the answer
+  s = resolveDecision(s, call.id, 'hold');
+  assert.deepEqual(s.activeMission.battle.enemies.map((e) => e.kind), raid.kinds, 'the fight brings who the call named');
+});

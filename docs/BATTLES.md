@@ -3,6 +3,24 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Police and drones where the story has them (2026-12-11)
+
+Owner: "Do all four" (after a search of which fights have police or droids; decision log). Four changes, each measured against
+the declared bars (best team at the job's gate: someone left behind in at most 15% of steady extractions, a death in at most 8% of
+committed fights) and kept within about 10 points of the job as it was:
+- **Hall raids** (`data/raids.js RAID_FORCE`, `core/raids.js raidKinds`): see "Police variety" below, "At the halls".
+- **Police waves** in `FIGHT_RECIPES`: Kidnap (two patrol officers, round 4-6: somebody called the police about the noise), Low
+  Water (two officers or two spotters, round 3-4, backup calls capped at one: the Wet Sleeve patrol on the service road) and Quarter
+  to Two (two officers or two spotters, round 3-4: the police boat's beam). `docs/sims/police-waves-2026-12-11.md`.
+- **Drone waves** in place of the alarm's reinforcements (`maxExtraEnemies: 0`): Data Scrub (two or three scouts, round 3-5: the
+  ceiling-track security drones) and Quiet Hours (two scouts, round 3-5: the drone over the courtyard). Added on top they broke both
+  hacks (the job done in 10% and 2% of steady fights). Penthouse has none: it is over the death bar on committed before any change.
+  `docs/sims/drone-waves-2026-12-11.md`.
+- **Glass Heights' own mix** (`SITE_ENEMIES.heights`): 3 corporate guards, 7 scouts, a hound and a gun platform in every 12 draws
+  (was guards and scouts, half and half); corp stays first, so the clocks still send guards. A corporate force there draws its leader
+  from it too. Across the Heights jobs within half a point of before (`docs/sims/heights-mix-2026-12-11.md`, `scripts/sim-heights-mix.mjs`).
+Tests: `tests/forcewaves.test.js`, `tests/raidforce.test.js`.
+
 ## Suppress (2026-12-10, save v120)
 
 The assault rifle's order (`drafts/PROPOSAL-weapon-types.md` 4; owner, "keep it as is" after three sim rounds, `docs/sims/suppress-2026-12-10.md`). Numbers in `data/fights.js FIGHT.suppress`. **A player order only**: the crew's default orders never pick it; it shows in the round screen's order panel as "Suppress (N left)" for a runner holding an assault rifle (`r.assault`, from `battle.js weaponOf`) with magazines left (`fight.js suppressLeft`; not with bare hands). **What it does** (`tryDuty` case `suppress`, then `playRound`): it picks the enemy group whose aimed shots this round threaten most (`shotValue`, at most `cap` shots, at least `minGroup` 2; one group per suppressor), rolls the attack stat against an attack's difficulty (no cover term), and on a landed roll that group's aimed shots this round are at **half** chance (`t.suppressed = 'halve'`). A miss changes nothing. Either way it spends a magazine (`r.suppressUsed`, two a fight, `uses`) and the suppressor is **in the open** that round (`r.suppressing`, `open`; reset in `startRound`), which `exposures` shows. With no group of two, or no magazines, the order falls back to attack (`editOrder`). The round screen says it (`fightview.js intentOf`: "lays down fire on …: their shots at half if it lands, and … is in the open this round (one magazine left)"; each threatened shot adds "If …'s suppression lands: N%", `suppressedOf`). On the stage, **Rake the line** (the owner's Ability Lab pick, `docs/mockups/ability-lab/abilities/suppress.js`; `fightstage.js` step `rake`): the suppressor leans out and wears a dashed amber ring for the round (IN THE OPEN), one burst sweeps the group in the line's order with short tracers into the cover beside each shooter (dust), each shooter ducks (dimmed and low, `.is-ducked`) until the round's end, then PINNED DOWN / SHOTS AT HALF over the first of them; a miss sweeps high and wide, nobody ducks, MISSED over the suppressor. Save v120: the two runner fields, read as 0 and false when missing. Tests `tests/suppress.test.js`. Sim (real job difficulty, threat 5 steady): the crew wins 84% with Suppress against 71% attacking; committed threat-5 deaths 11.2 → 3.5 in 100; no deaths on cautious or steady.
@@ -99,7 +117,8 @@ and on the map (`ui/foeart.js`; ART.md "Faction portraits"). Tests: `tests/polic
 count is still `COUNT_BY_THREAT` by the raid's threat). A police raid sends patrol officers; from threat 3 (heat 9) a riot officer leads it,
 and half of those raids (a hash of the raid's id) put a police spotter up in place of an officer (`data/raids.js RAID_FORCE`). Glass Heights
 has no police: its raids are corporate security (`RAID_POLICE.heights.force`). A gang sends its enforcers as before. The raid call says who is
-on the stairs (`raidersLine`). In a fight that never takes reinforcements (`holdHall`), a backup card is played as an alarm, a dead radio call,
+on the stairs (`raidersLine`), and the call fixes them: `raid.kinds` is set when the call comes (save v121), so heat moving
+before the crew answers cannot change who is on the map. In a fight that never takes reinforcements (`holdHall`), a backup card is played as an alarm, a dead radio call,
 instead of being skipped (`fight.js draw`): skipped, corporate security aimed every round where the police aim two in three. Measured in
 `docs/sims/raids-2026-12-11.md`: across raids the hall is kept within 7 points of before at every threat and crew size; for one defender a riot
 squad is about 15 points harder and a spotter's raid 15-25 easier; nobody dies. Tests: `tests/raidforce.test.js`.

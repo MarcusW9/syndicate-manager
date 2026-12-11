@@ -8,22 +8,22 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 10 | 5 | 4/4 | 8 | 6 / 8 / 10 | 6 / 9 / 10 | 5 / 6 / 8 |
 | 15 | 7 | 4/4 | 7 | 6 / 8 / 10 | 6 / 9 / 10 | 5 / 6 / 8 |
-| 35 | 14 | 4/4 | 10 | 5 / 8 / 10 | 7 / 9 / 11 | 6 / 6 / 8 |
-| 60 | 28 | 4/4 | 14 | 6 / 9 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
-| 80 | 39 | 4/4 | 14 | 6 / 9 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
+| 35 | 16 | 4/4 | 10 | 5 / 8 / 10 | 7 / 10 / 11 | 6 / 6 / 8 |
+| 60 | 24 | 4/4 | 14 | 6 / 9 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
+| 80 | 31 | 4/4 | 14 | 7 / 9 / 12 | 8 / 10 / 11 | 5 / 6 / 8 |
 
 ## The fights
 
 | Job | Job difficulty | Risk | Team | Fights | Clean win | Job done | Pulled back | Someone left behind | People left | Downs | A death |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| data_scrub | 11 | steady | best of roster | 400 | 13% | 13% | 87% | 0% | 0.00 | 0.87 | 0.0% |
-| data_scrub | 11 | steady | first 2 | 400 | 2% | 2% | 99% | 0% | 0.00 | 0.97 | 0.0% |
-| data_scrub | 11 | committed | best of roster | 400 | 20% | 20% | 80% | 0% | 0.00 | 1.65 | 2.0% |
-| data_scrub | 11 | committed | first 2 | 400 | 5% | 5% | 95% | 0% | 0.00 | 1.92 | 1.5% |
+| data_scrub | 11 | steady | best of roster | 400 | 48% | 48% | 53% | 0% | 0.00 | 0.48 | 0.0% |
+| data_scrub | 11 | steady | first 2 | 400 | 10% | 10% | 90% | 0% | 0.00 | 0.84 | 0.0% |
+| data_scrub | 11 | committed | best of roster | 400 | 69% | 69% | 31% | 0% | 0.00 | 0.85 | 5.0% |
+| data_scrub | 11 | committed | first 2 | 400 | 26% | 26% | 74% | 0% | 0.00 | 1.60 | 2.8% |
 
 ## Against the declared targets (best team)
 
-- data_scrub: a death in 2.0% on committed (within 8%)
+- data_scrub: a death in 5.0% on committed (within 8%)
 
 ## Builds: the best team with and without the given build (Ricochet and the Cytotoxic Vector on the best combat runner)
 
@@ -31,16 +31,16 @@ Same teams, same seeds; each pair differs only by the build. "Fires" is the shar
 
 | Job | Risk | Team | Fights | Clean win | Someone left | Downs | A death | Fires (mean round) | Vector kills / defeats | Mean rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| data_scrub | steady | no build | 400 | 13% | 0% | 0.87 | 0.0% | - | - | 7.6 |
-| data_scrub | steady | **built** | 400 | 22% | 0% | 0.76 | 0.0% | 90% (4.2) | 0.53 / 2.46 | 7.8 |
-| data_scrub | committed | no build | 400 | 20% | 0% | 1.65 | 2.0% | - | - | 9.6 |
-| data_scrub | committed | **built** | 400 | 35% | 0% | 1.39 | 3.0% | 96% (4.3) | 0.76 / 3.48 | 9.5 |
+| data_scrub | steady | no build | 400 | 48% | 0% | 0.48 | 0.0% | - | - | 8.5 |
+| data_scrub | steady | **built** | 400 | 64% | 0% | 0.33 | 0.0% | 90% (3.7) | 0.18 / 3.72 | 8.0 |
+| data_scrub | committed | no build | 400 | 69% | 0% | 0.85 | 5.0% | - | - | 10.0 |
+| data_scrub | committed | **built** | 400 | 79% | 0% | 0.57 | 2.3% | 93% (3.7) | 0.24 / 4.22 | 8.8 |
 
 ## The counter: the same fights with every enemy a drone (at least 5), steady, best team
 
 | Job | Team | Fights | Clean win | Someone left | Downs | A death | Fires (mean round) | Vector kills / defeats | Mean rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| data_scrub | no build | 400 | 0% | 0% | 0.80 | 0.0% | - | - | 4.0 |
-| data_scrub | **built** | 400 | 0% | 0% | 0.81 | 0.0% | 50% (3.5) | 0.05 / 0.34 | 4.2 |
+| data_scrub | no build | 400 | 1% | 0% | 0.69 | 0.0% | - | - | 4.1 |
+| data_scrub | **built** | 400 | 1% | 0% | 0.69 | 0.0% | 79% (2.6) | 0.00 / 0.96 | 4.2 |
 
 Limits: the campaign player is the simple one of `sim-tong.mjs` (it does not train or pick for fights); one difficulty a job, the lower end of what its runs really start; hands-off defaults, so a player giving orders or bringing overwatch does better; the best team is the planning read's pick, which a player may not send.

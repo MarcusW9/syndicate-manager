@@ -269,7 +269,7 @@ export function raidChoices(state, raid) {
 
 /** Who is on the stairs, for the raid call (2026-12-11): how many, and a riot officer or a spotter when one is with them. */
 export function raidersLine(state, raid) {
-  const kinds = raidKinds(raid, raidThreat(state, raid.district, raid));
+  const kinds = raid.kinds ?? raidKinds(raid, raidThreat(state, raid.district, raid));
   const lead = kinds.includes('riotPolice') ? ', a riot officer at the front' : '';
   const eye = kinds.includes('policeDrone') ? ', a police spotter over the street' : '';
   const n = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][kinds.length] ?? String(kinds.length);
@@ -299,6 +299,7 @@ export function checkRaids(state) {
       continue;
     }
     raid.called = true;
+    raid.kinds = raidKinds(raid, raidThreat(state, raid.district, raid)); // who is on the stairs, fixed now: the call names them and the fight brings them (v121)
     const call = callMessage(state, raid);
     state.inbox.unshift(call);
     // Not deciding is a decision (owner, 2026-11-09): the stated plan stands, and with none, whoever is home
@@ -420,7 +421,7 @@ export function startRaidFight(state, raid) {
   const rng = nextRng(state);
   const b = buildFight({
     type: 'holdHall', diff: fightDiff(diff), threat, site: tpl.district, job: tpl.id, crew, approach: 'loud', risk: 'steady', watched: true,
-    raid: { kinds: raidKinds(raid, threat), cap: BATTLE.rounds, turret: hallTurret(state, d), foe: raidBy(raid), foeOne: raider(raid).one },
+    raid: { kinds: raid.kinds ?? raidKinds(raid, threat), cap: BATTLE.rounds, turret: hallTurret(state, d), foe: raidBy(raid), foeOne: raider(raid).one },
   }, rng);
   b.auto = false;
   b.startLines = [];

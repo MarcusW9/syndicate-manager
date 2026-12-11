@@ -1438,6 +1438,11 @@ function migrate(state) {
     // spent this fight) and `suppressing` (in the open this round); a fight saved before reads both missing as 0 and false, so nothing to fill.
     state.version = 120;
   }
+  if (state.version === 120) {
+    // v121: a raid's raiders are fixed when its call is posted (2026-12-11, `raid.kinds`, core/raids.js raidKinds), so the call says who is on
+    // the stairs and the fight brings exactly them. A raid called before has none; its fight works them out from the threat, as it did.
+    state.version = 121;
+  }
   repairCrewsOut(state);
   return state;
 }
