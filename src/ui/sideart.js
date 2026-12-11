@@ -464,7 +464,8 @@ function drawSpare(id, u, K3, rect) {
   return s;
 }
 
-// The dorms' fit-outs (2026-12-10, from the mockup's roomhifi.mjs): Capsules (2) and Pods (3), four sleepers a dorm.
+// The dorms' fit-outs (2026-12-10, from the mockup's roomhifi.mjs; pods two high since 2026-12-11, as the room pictures):
+// Capsules (2) and Pods (3), four sleepers a dorm.
 const tierPatterns = (id) => `
   <pattern id="${id}-ply" width="60" height="18" patternUnits="userSpaceOnUse"><rect width="60" height="18" fill="#9a7448"/><path d="M0 5q15 -3 30 0t30 0M0 13q20 3 40 -1t20 1" stroke="#7e5c36" stroke-width="1" fill="none"/></pattern>
   <pattern id="${id}-panel" width="80" height="120" patternUnits="userSpaceOnUse"><rect width="80" height="120" fill="#1a1f2c"/><rect x="1" y="1" width="78" height="118" fill="#1e2433"/><path d="M0 60h80" stroke="#151a25" stroke-width="2"/><circle cx="6" cy="6" r="1.2" fill="#2c3446"/><circle cx="74" cy="114" r="1.2" fill="#2c3446"/></pattern>
@@ -519,9 +520,13 @@ function pod(id, u, x, y, len, hgt, { glow = '#3de8d8', door = 0.5, num = 'A1', 
   return s;
 }
 
-/** A dorm at its fit-out (data/hallBuild.js DORM_TIERS, tier 0-2 there, drawn 1-3 here): 2 Capsules, 3 Pods; 1 is drawDorm1 itself. */
-function drawDormTier(id, u, K3, rect, tier) {
-  if (tier === 1) return drawDorm1(id, u, K3, rect, { made: true });
+/**
+ * A dorm at its fit-out (data/hallBuild.js DORM_TIERS, tier 0-2 there, drawn 1-3 here): 2 Capsules, 3 Pods; 1 is drawDorm1 itself.
+ * Two capsules or pods a stack, a bed each (as ui/roomScenes.js, the room pictures); a dorm of two beds has its second stack still
+ * in boxes (`spare`), as ui/roomArt.js roomKey draws it.
+ */
+function drawDormTier(id, u, K3, rect, tier, beds = 4) {
+  if (tier === 1) return drawDorm1(id, u, K3, rect, { made: true, beds });
   const [x, y, w, h] = rect; const F = y + h - 12;
   let s = '';
   if (tier === 2) {
@@ -531,6 +536,7 @@ function drawDormTier(id, u, K3, rect, tier) {
     // a plinth of drawers under each stack, a step stool, a small table under the window with a kettle
     const len = 236, hgt = 118;
     for (const [sx, flip] of [[x + 14, false], [x + w - 14 - len, true]]) {
+      if (flip && beds <= 2) { s += spare(id, u, x + w - 258, F); continue; } // two beds: the second stack still to come
       s += R(sx, F - 34, len, 34, '#5a3e22') + R(sx, F - 34, len, 34, u('foldH'), 'opacity=".5"') + [0, 1, 2].map((k) => R(sx + 10 + k * 76, F - 28, 66, 22, '#6e4c2a', 'rx="2"') + R(sx + 36 + k * 76, F - 19, 14, 4, '#c9d2da', 'rx="2"')).join('');
       s += capsule(id, u, sx, F - 34 - hgt, len, hgt, { blind: flip ? '#7a3a4a' : '#2f5a8a', num: flip ? '03' : '01', down: 0.3, flip });
       s += capsule(id, u, sx, F - 34 - hgt * 2 - 4, len, hgt, { blind: flip ? '#6a5a2a' : '#2f6a50', num: flip ? '04' : '02', down: 0.55, flip });
@@ -543,7 +549,8 @@ function drawDormTier(id, u, K3, rect, tier) {
     s += P(`M${lx} ${y + 22}V${ly}`, 'none', 'stroke="#0b0d11" stroke-width="2"') + P(`M${lx - 22} ${ly + 18}h44l-10 -18h-24z`, '#2f5a4a') + C(lx, ly + 20, 7, '#fff4d6') + C(lx, ly + 20, 46, u('warmHot'), 'style="mix-blend-mode:screen"') + E(lx, F - 40, 300, 140, u('warm'), 'style="mix-blend-mode:screen" opacity=".7"');
     return s;
   }
-  // tier 3: the room stripped and panelled, LED strips, pods three high in two stacks, a lit ladder at each, a locker wall
+  // tier 3: the room stripped and panelled, LED strips, pods two high in two stacks (a bed each), a lit ladder at each, a
+  // locker wall
   s += R(x, y, w, h, u('panel')) + R(x, y, w, h, u('gloss'));
   s += R(x, y, w, 22, '#10141d') + R(x, y + 22, w, 3, '#ff5fae') + R(x, y + 20, w, 8, '#ff5fae', `opacity=".5" filter="url(#${id}-glowS)"`);
   s += R(x, F - 2, w, 14, '#0e121a') + R(x, F - 2, w, 2, '#3de8d8') + R(x, F - 6, w, 8, '#3de8d8', `opacity=".45" filter="url(#${id}-glowS)"`) + R(x, F + 12, w, h - (F + 12 - y), '#0b0e15');
@@ -552,19 +559,36 @@ function drawDormTier(id, u, K3, rect, tier) {
   s += P(`M${x + w / 2 - 50} ${y + 146}h100l90 ${F - y - 146}h-280z`, u('spillC'), 'style="mix-blend-mode:screen" opacity=".6"');
   // lockers under the window, numbered, a green light each
   s += Array.from({ length: 3 }, (_, k) => R(x + w / 2 - 51 + k * 34, F - 120, 32, 118, '#2a3142') + R(x + w / 2 - 51 + k * 34, F - 120, 32, 118, u('foldH'), 'opacity=".4"') + C(x + w / 2 - 35 + k * 34, F - 104, 2.5, '#5dff9b') + R(x + w / 2 - 41 + k * 34, F - 64, 12, 3, '#8a96a8')).join('');
-  const len = 238, hgt = 88, gap = 6;
-  const glows = [['#3de8d8', '#ff5fae'], ['#ff5fae', '#3de8d8'], ['#a98bff', '#f2d541']];
+  const len = 238, hgt = 112, gap = 8, high = 2;
+  const glows = [['#3de8d8', '#ff5fae'], ['#a98bff', '#f2d541']];
   for (const [sx, flip, side] of [[x + 12, false, 0], [x + w - 12 - len, true, 1]]) {
-    for (let k = 0; k < 3; k++) {
+    if (flip && beds <= 2) { s += spare(id, u, x + w - 258, F); continue; } // two beds: the second stack still to come
+    for (let k = 0; k < high; k++) {
       const py = F - 6 - (k + 1) * hgt - k * gap;
       s += R(sx + 30, py + hgt - 2, len - 60, gap + 4, '#3a4252');
-      s += pod(id, u, sx, py, len, hgt, { glow: glows[k][side], screen: glows[(k + 1) % 3][side], door: [0.35, 0.6, 0.48][k] + side * 0.1, num: `${'AB'[side]}${k + 1}`, flip, lit: !(side === 1 && k === 2) });
+      s += pod(id, u, sx, py, len, hgt, { glow: glows[k][side], screen: glows[(k + 1) % high][side], door: [0.35, 0.6][k] + side * 0.1, num: `${'AB'[side]}${k + 1}`, flip, lit: !(side === 1 && k === 1) });
     }
     const lx = flip ? sx - 26 : sx + len + 4;
-    s += R(lx + 4, F - 3 * (hgt + gap) - 4, 3, 3 * (hgt + gap), '#3a4252') + R(lx + 17, F - 3 * (hgt + gap) - 4, 3, 3 * (hgt + gap), '#3a4252') + Array.from({ length: 8 }, (_, i) => R(lx + 4, F - 30 - i * 34, 16, 3, '#3de8d8') + R(lx + 2, F - 32 - i * 34, 20, 7, '#3de8d8', `opacity=".35" filter="url(#${id}-glowS)"`)).join('');
+    const tall = high * (hgt + gap);
+    s += R(lx + 4, F - tall - 4, 3, tall, '#3a4252') + R(lx + 17, F - tall - 4, 3, tall, '#3a4252') + Array.from({ length: 7 }, (_, i) => R(lx + 4, F - 30 - i * 34, 16, 3, '#3de8d8') + R(lx + 2, F - 32 - i * 34, 20, 7, '#3de8d8', `opacity=".35" filter="url(#${id}-glowS)"`)).join('');
   }
   s += R(x, y + 24, w, 70, u('aoTop'), 'opacity=".6"') + R(x, y, 50, h, u('aoL'), 'opacity=".7"') + R(x + w - 50, y, 50, h, u('aoR'), 'opacity=".7"');
   s += E(x + w / 2, y + 30, 380, 60, u('pink'), 'style="mix-blend-mode:screen" opacity=".7"') + E(x + w / 2, F, 380, 70, u('cyan'), 'style="mix-blend-mode:screen" opacity=".7"');
+  return s;
+}
+
+/** Where a dorm's second bunk will go, while it sleeps two: boxes stacked, a rolled mattress, a frame leaning on the wall. */
+function spare(id, u, x, F) {
+  const bw = 246;
+  let s = R(x + 10, F - 8, bw, 10, '#000', `opacity=".45" filter="url(#${id}-soft)"`);
+  // the bunk's frame, flat-packed against the wall
+  s += `<g transform="rotate(-8 ${x + 200} ${F})">${R(x + 180, F - 286, 12, 286, u('metal'))}${R(x + 214, F - 286, 12, 286, u('metal'))}${P([40, 100, 160, 220].map((d) => `M${x + 186} ${F - d}h34`).join(''), 'none', 'stroke="#6a7888" stroke-width="4"')}</g>`;
+  // boxes, taped, one open with blankets in it
+  const box = (bx, by, bw2, bh, c, word) => R(bx, by, bw2, bh, c) + R(bx, by, bw2, bh, u('foldH'), 'opacity=".5"') + R(bx, by, bw2, 3, '#000', 'opacity=".2"') + R(bx + bw2 / 2 - 6, by, 12, bh, '#c9b48a', 'opacity=".55"') + (word ? T(bx + 8, by + bh - 10, word, 9, '#3a2f14') : '');
+  s += box(x + 10, F - 62, 96, 62, '#6b5a2a', 'BEDDING') + box(x + 110, F - 50, 70, 50, '#7a6430', '') + box(x + 22, F - 112, 72, 50, '#5e4e24', 'FRAGILE');
+  s += R(x + 26, F - 122, 64, 12, BLANKETS[6], 'rx="3"') + R(x + 26, F - 122, 64, 12, u('fold'), 'rx="3"');
+  // the mattress rolled and tied, on its end
+  s += R(x + 112, F - 140, 58, 90, u('ticking'), 'rx="24"') + R(x + 112, F - 140, 58, 90, u('foldH'), 'rx="24"') + P(`M${x + 112} ${F - 112}h58M${x + 112} ${F - 78}h58`, 'none', 'stroke="#7a5a2a" stroke-width="3"');
   return s;
 }
 
@@ -573,7 +597,8 @@ const DRAW = { workboard: drawWork, clinic: drawClinic3, canteen: drawCanteen3, 
 /**
  * Where people can be in a room, by its kind: [dx, dy from the floor line F, pose, { seat, left, lie, bed }]. Standing: the
  * feet; sitting: the feet under the seat (its height `seat`); lying: the middle of the face on the pillow. `left`: facing left.
- * A dorm's berths are `bed` 0-3 (ui/sideart.js berthOf), filled in that order.
+ * A dorm's berths are `bed` 0-3, filled in that order: bunks the two lower berths first (berthOf), capsules and pods the left
+ * stack first, since a dorm of two beds has only that stack (drawDormTier).
  */
 export const ROOM_SPOTS = {
   workboard: [['terminal', 148, 0, 'type', { seat: 52 }], ['board', 300, 0, 'point', { left: true }], ['files', 520, 0, 'stand', { left: true }]],
@@ -585,9 +610,9 @@ export const ROOM_SPOTS = {
   cyberdoc: [['chair', 290, 0, 'stand', { left: true }], ['case', 420, 0, 'point']],
   spare: [['middle', 300, 0, 'stand']],
   dorm: [['bed0', 69, -104, 'lie', { bed: 0 }], ['bed1', 567, -104, 'lie', { bed: 1, left: true }], ['bed2', 69, -234, 'lie', { bed: 2 }], ['bed3', 567, -234, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
-  // a Capsules dorm: two capsules a stack, on a plinth of drawers; a Pods dorm: the lower two pods of each stack of three
-  dorm2: [['bed0', 77, -84, 'lie', { bed: 0 }], ['bed1', 543, -84, 'lie', { bed: 1, left: true }], ['bed2', 77, -206, 'lie', { bed: 2 }], ['bed3', 543, -206, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
-  dorm3: [['bed0', 69, -40, 'lie', { bed: 0 }], ['bed1', 551, -40, 'lie', { bed: 1, left: true }], ['bed2', 69, -134, 'lie', { bed: 2 }], ['bed3', 551, -134, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
+  // a Capsules dorm: two capsules a stack, on a plinth of drawers; a Pods dorm: two pods a stack (the left stack first)
+  dorm2: [['bed0', 77, -84, 'lie', { bed: 0 }], ['bed1', 77, -206, 'lie', { bed: 1 }], ['bed2', 543, -84, 'lie', { bed: 2, left: true }], ['bed3', 543, -206, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
+  dorm3: [['bed0', 69, -40, 'lie', { bed: 0 }], ['bed1', 69, -160, 'lie', { bed: 1 }], ['bed2', 551, -40, 'lie', { bed: 2, left: true }], ['bed3', 551, -160, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
 };
 ROOM_SPOTS.bunks = ROOM_SPOTS.dorm; // the Bunk room: a dorm of two
 
@@ -665,7 +690,7 @@ export function sideScene(floors, id = 'sv') {
   s += R(L - 26, TOP, Rr - L + 52, GROUND - TOP + 10, '#14161c');
   const rooms = [];
   const drawSlot = (k, side, slot, rect) => {
-    if (slot.kind === 'dorm' && slot.tier > 1) return `<g clip-path="url(#${id}-c${side}${k})">${drawDormTier(id, u, K3, rect, slot.tier)}</g>`;
+    if (slot.kind === 'dorm' && slot.tier > 1) return `<g clip-path="url(#${id}-c${side}${k})">${drawDormTier(id, u, K3, rect, slot.tier, slot.beds ?? 4)}</g>`;
     const draw = slot.kind === 'dorm' ? (slot.n % 2 ? drawDorm1 : drawDorm2) : DRAW[slot.kind] ?? drawSpare;
     return `<g clip-path="url(#${id}-c${side}${k})">${draw(id, u, K3, rect, { beds: slot.beds })}</g>`;
   };

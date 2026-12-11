@@ -8,7 +8,7 @@ import { createNewGame } from '../src/core/state.js';
 import { syncHalls } from '../src/core/halls.js';
 import { putRoom } from '../src/core/hallrooms.js';
 import { sideLayout, hallLife, renderSideView, floorButton, slotName } from '../src/ui/sideview.js';
-import { sideSpots } from '../src/ui/sideart.js';
+import { sideSpots, sideScene } from '../src/ui/sideart.js';
 
 /** Old Town at level 2 (the Room and the Flat): a work board and a clinic on the Room's ground floor, two dorms of four above
  * them; a canteen on the Flat's ground floor and a dorm of four above it; 11 people. */
@@ -44,6 +44,24 @@ test('a building as floors of two, as core/hallrooms.js has them: its rooms and 
   assert.deepEqual(L.floors[1].map((d) => d.beds), [3, 4]);
   const sp = sideSpots(L.floors);
   assert.equal(Object.keys(sp).filter((k) => /:bed\d$/.test(k)).length, 7, 'a berth to lie on for each bed, no more');
+});
+
+test('a fitted-out dorm draws a capsule or pod a bed: four in a dorm of four, two and boxes in a dorm of two, berths only where drawn', () => {
+  // owner, 2026-12-11: "Apparently here its 4 beds but clearly shows 6" (the side view's pods were three a stack)
+  const count = (svg, fill) => (svg.match(new RegExp(`fill="url\\(#sv-${fill}\\)" rx=`, 'g')) ?? []).length;
+  for (const [tier, fill] of [[3, 'shell'], [2, 'ply']]) {
+    const four = sideScene([[{ kind: 'dorm', n: 1, beds: 4, tier }, { kind: 'spare', bay: 1 }]]);
+    assert.equal(count(four.svg, fill), 4, `tier ${tier}: four, a bed each`);
+    assert.doesNotMatch(four.svg, />BEDDING</, 'no boxes in a full dorm');
+    const two = sideScene([[{ kind: 'dorm', n: 1, beds: 2, tier }, { kind: 'spare', bay: 1 }]]);
+    assert.equal(count(two.svg, fill), 2, `tier ${tier}: two, and boxes where the next two go`);
+    assert.match(two.svg, />BEDDING</);
+    // the two who sleep there lie in the stack that is drawn (the left), one above the other
+    const berths = Object.entries(two.spots).filter(([k]) => /:bed\d$/.test(k)).map(([, sp]) => sp.at);
+    assert.equal(berths.length, 2);
+    assert.equal(berths[0][0], berths[1][0], 'one stack');
+    assert.ok(berths[0][0] < 750 / 2 + 110, 'the left stack');
+  }
 });
 
 test('who is where: the worst hurt in the Clinic, the next in their bunk, the worn out asleep, the away out, nobody on one spot twice', () => {
