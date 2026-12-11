@@ -75,7 +75,7 @@ export function feedItems(events = [], { kit = null } = {}) {
       // live battle view (ui/fightstage.js).
       const state = { guards: (e.guards ?? []).map((g) => ({ n: g.n, hp: g.hp, max: g.max, ...(g.hpExact != null ? { hpExact: g.hpExact, maxExact: g.maxExact } : {}), armour: g.armour, out: g.out, at: g.at ?? null, cover: g.cover ?? null, ...(g.plate ? { plate: g.plate } : {}), ...(g.infected ? { infected: true } : {}), ...(g.st ? { st: g.st } : {}) })), runners: (e.runners ?? []).map((r) => ({ id: r.id, handle: r.handle, hp: r.hp, max: r.max, ...(r.hpExact != null ? { hpExact: r.hpExact, maxExact: r.maxExact } : {}), armour: r.armour, down: r.down, at: r.at ?? null, cover: r.cover ?? null })) };
       if (e.phase === 'start' || e.phase === 'end') {
-        items.push({ type: 'note', text: e.phase === 'end' ? e.report ?? e.text : e.text, tone: e.phase === 'start' ? 'warn' : e.hurt?.length ? 'bad' : 'good', cue: { battle: { phase: e.phase, ...state, ...(e.stage ? { stage: e.stage } : {}) } } });
+        items.push({ type: 'note', text: e.phase === 'end' ? e.report ?? e.text : e.text, tone: e.phase === 'start' ? 'warn' : e.hurt?.length ? 'bad' : 'good', cue: { battle: { phase: e.phase, ...(e.how ? { how: e.how } : {}), ...state, ...(e.stage ? { stage: e.stage } : {}) } } });
         continue;
       }
       const up = state.guards.filter((g) => !g.out).length;
