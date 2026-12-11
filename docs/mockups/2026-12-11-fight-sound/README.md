@@ -23,3 +23,11 @@ Owner, on round 1: "Can we break it up sound by sound with options. I don't like
 - **Free recordings**: 46 recordings from Meta's Open Sound pack (CC0, `sounds/LICENSE.md`), converted to small mono MP3s (732 KB in all): punches, kicks, whooshes, bone cracks, metal hits, shell casings, footsteps, two male grunts, electronic and orchestral win and loss stings, sci-fi UI ticks. It has no gunshots, so guns are synth or a recording with synth under it (Mix).
 - **Not included**: plinkfx (303 CC0 game sounds as code, with gunshot, shotgun, railgun, blaster and plasma; its npm install was refused in this session; its gallery can be heard at maximilianfeix.github.io/plinkfx). ElevenLabs (sound from a description; not reachable from here, needs the owner's account; its terms for a commercial game to be checked).
 - **The radio** is now a switch (Off / On) over whatever is picked.
+
+## Round 2b (2026-12-11): each sound names itself
+
+Owner: "It's hard to decipher which sound is which. Can clicking on one sound make it sound off?"
+
+- In a round, each sound shows its name over the stage as it plays (ours in red), and its row on the board lights up.
+- Under the controls, the round's sounds are listed in order with the option picked; tap one to hear it alone.
+- Each row has ▶ Hear pick, **Solo** (the round plays only that sound) and **Mute** (the round leaves it out).

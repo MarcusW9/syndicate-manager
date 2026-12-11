@@ -46,6 +46,23 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:32px}
 .status{font-size:14px;color:var(--warn);min-height:20px}
 .snd{border-top:1px solid #1f242e;padding:10px 0 12px}
 .snd .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.nowp{position:absolute;top:6px;right:6px;display:grid;gap:4px;justify-items:end;pointer-events:none;max-width:70%}
+.nowp div{background:rgba(10,12,15,.88);border:1px solid var(--cyan);color:var(--cyan);font:700 13px var(--d);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;animation:np 1.6s forwards}
+.nowp div.us{border-color:var(--red);color:#ff8095}
+@keyframes np{0%{opacity:0;transform:translateY(-4px)}10%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+.log{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:20px}
+.log button{min-height:44px;padding:2px 10px;background:#10131a;border:1px solid var(--line);color:var(--text);font:600 14px var(--d);letter-spacing:.04em;text-transform:none;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.log button small{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.log button.on{background:rgba(61,232,216,.18)}
+.snd.lit{background:rgba(61,232,216,.08);box-shadow:inset 3px 0 0 var(--cyan)}
+.snd{transition:background .3s}
+.snd .tools{display:flex;gap:6px;margin-top:6px}
+.snd .tools button{min-height:40px;min-width:64px;padding:0 10px;background:transparent;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
+.snd .tools button[aria-pressed=true].solo{border-color:var(--warn);color:var(--warn);background:rgba(242,213,65,.08)}
+.snd .tools button[aria-pressed=true].mute{border-color:var(--red);color:var(--red);background:rgba(255,61,95,.08)}
+.snd .tools .hear{border-color:var(--cyan);color:var(--cyan)}
+.soloing{font-size:14px;color:var(--warn);min-height:0}
+@media(prefers-reduced-motion:reduce){.nowp div{animation:none}}
 .snd .nm b{font-size:16px}.snd .nm span{font-size:13px;color:var(--muted);text-align:right}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
 @media(min-width:520px){.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -77,7 +94,7 @@ textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--l
   <div class="sticky" style="display:grid;gap:16px">
     <section class="panel">
       <h2>Hear your picks in a round</h2>
-      <div class="stagebox"><svg id="stage" viewBox="0 0 360 230" aria-label="Fight stage"></svg></div>
+      <div class="stagebox"><svg id="stage" viewBox="0 0 360 230" aria-label="Fight stage"></svg><div class="nowp" id="nowp" aria-live="polite"></div></div>
       <div class="say" id="say">Press Play to hear a round with your picks.</div>
       <div class="ctl">
         <div><div class="lbl">Round</div><div class="seg" id="roundSeg"></div></div>
@@ -87,6 +104,9 @@ textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--l
         <div class="status" id="status"></div>
         <div><div class="lbl">Volume</div><input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume"></div>
       </div>
+      <div class="lbl" style="margin-top:10px">Sounds in this round, in order (tap one to hear it alone)</div>
+      <div class="log" id="log"><span class="small muted">Play a round to fill this in.</span></div>
+      <div class="soloing" id="soloing"></div>
     </section>
     <section class="panel">
       <h2>Your picks</h2>
@@ -99,7 +119,7 @@ textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--l
 
   <section class="panel">
     <h2>Every sound, with options</h2>
-    <p class="small muted">The first option on each row is my suggestion. The bow has no plucked string any more; the blasters now have a low thump and a tail under them.</p>
+    <p class="small muted">Each row: tap an option to hear it and pick it; ▶ Hear pick plays your pick again; Solo makes the round play only that sound; Mute leaves it out. The first option on each row is my suggestion. The bow has no plucked string any more; the blasters now have a low thump and a tail under them.</p>
     <div id="board"></div>
   </section>
 </div>
@@ -363,15 +383,41 @@ const pickOf = (id) => { const i = PICK[id]; return BY[id].opts[Number.isInteger
 function save() { try { localStorage.setItem(KEY, JSON.stringify(PICK)); } catch (e) {} showPicks(); }
 function showPicks() { $('picks').value = Object.entries(BY).map(([id, s]) => `${s.label}: ${pickOf(id).n}`).join('\n'); }
 // Play a sound: its pick, or a given option.
+let SOLO = null; const MUTE = new Set(); let logN = 0;
+const US = new Set(['hitUs', 'down', 'lose']);
 function sfx(name, at = 0, pan = 0, opt = null) {
   audio(); const s = BY[name]; if (!s) return; const op = opt || pickOf(name);
+  if (!opt) { // in a round: name it, list it, light its row; solo and mute apply
+    const heard = !MUTE.has(name) && (!SOLO || SOLO === name);
+    callOut(name, op, heard);
+    if (!heard) return;
+  }
   op.f(out(pan, op.wet), ac.currentTime + 0.03 + at);
 }
+function callOut(name, op, heard) {
+  const lbl = BY[name].label;
+  if (heard) { const c = document.createElement('div'); if (US.has(name)) c.className = 'us'; c.textContent = `♪ ${lbl}`; const box = $('nowp'); box.appendChild(c); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => c.remove(), 1700); }
+  const row = document.querySelector(`.snd[data-s="${name}"]`); if (row && heard) { row.classList.add('lit'); setTimeout(() => row.classList.remove('lit'), 900); }
+  const log = $('log'); if (!logN) log.innerHTML = ''; logN++;
+  const b = document.createElement('button'); b.dataset.s = name; b.innerHTML = `<span></span><small></small>`;
+  b.firstChild.textContent = `${logN}. ${lbl}`; b.lastChild.textContent = heard ? op.n : `${op.n} · muted`; if (!heard) b.style.opacity = 0.45;
+  log.appendChild(b);
+}
+function soloText() { $('soloing').textContent = SOLO ? `Solo: only "${BY[SOLO].label}" plays in the round.` : MUTE.size ? `Muted in the round: ${[...MUTE].map((m) => BY[m].label).join(', ')}.` : ''; }
 
 // ---------- the board ----------
-$('board').innerHTML = SOUNDS.map(([g, list]) => `<h3>${g}</h3>` + list.map(([id, label, sub, opts]) => `<div class="snd"><div class="nm"><b>${label}</b><span>${sub}</span></div><div class="opts">${opts.map((op, i) => `<button class="opt" data-s="${id}" data-i="${i}" data-src="${op.src}"><span class="pick">${op.n}</span><span class="tag">${{ rec: 'Rec', syn: 'Synth', mix: 'Mix' }[op.src]}${i === 0 ? ' · suggested' : ''}</span></button>`).join('')}</div></div>`).join('')).join('');
+$('board').innerHTML = SOUNDS.map(([g, list]) => `<h3>${g}</h3>` + list.map(([id, label, sub, opts]) => `<div class="snd" data-s="${id}"><div class="nm"><b>${label}</b><span>${sub}</span></div><div class="opts">${opts.map((op, i) => `<button class="opt" data-s="${id}" data-i="${i}" data-src="${op.src}"><span class="pick">${op.n}</span><span class="tag">${{ rec: 'Rec', syn: 'Synth', mix: 'Mix' }[op.src]}${i === 0 ? ' · suggested' : ''}</span></button>`).join('')}</div><div class="tools"><button class="hear" data-hear="${id}">▶ Hear pick</button><button class="solo" data-solo="${id}" aria-pressed="false">Solo</button><button class="mute" data-mute="${id}" aria-pressed="false">Mute</button></div></div>`).join('')).join('');
 function markPicks() { document.querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', pickOf(b.dataset.s) === BY[b.dataset.s].opts[+b.dataset.i])); }
+function markTools() { document.querySelectorAll('[data-solo]').forEach((b) => b.setAttribute('aria-pressed', SOLO === b.dataset.solo)); document.querySelectorAll('[data-mute]').forEach((b) => b.setAttribute('aria-pressed', MUTE.has(b.dataset.mute))); soloText(); }
+$('log').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; audio(); await load(); sfx(b.dataset.s, 0, 0, pickOf(b.dataset.s)); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300); });
 $('board').addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-hear],[data-solo],[data-mute]');
+  if (t) {
+    if (t.dataset.hear) { audio(); await load(); sfx(t.dataset.hear, 0, 0, pickOf(t.dataset.hear)); return; }
+    if (t.dataset.solo) { SOLO = SOLO === t.dataset.solo ? null : t.dataset.solo; if (SOLO) MUTE.delete(SOLO); }
+    if (t.dataset.mute) { const m = t.dataset.mute; MUTE.has(m) ? MUTE.delete(m) : MUTE.add(m); if (SOLO === m) SOLO = null; }
+    markTools(); return;
+  }
   const b = e.target.closest('.opt'); if (!b) return;
   const id = b.dataset.s, i = +b.dataset.i; PICK[id] = i; save(); markPicks();
   b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300);
@@ -490,7 +536,7 @@ function clockText() {
 }
 function reset() { token++; tm.forEach(clearTimeout); tm.length = 0; playing.forEach((n) => { try { n.stop(); } catch (e) {} }); playing = []; const r = ROUNDS[S.round]; drawStage(r.hp); (r.dead || []).forEach((id) => fx.kill(id)); fx.dim(false); }
 async function play() {
-  audio(); await load(); reset(); const r = ROUNDS[S.round]; const { times, end } = schedule(r.acts, S.mode);
+  audio(); await load(); reset(); logN = 0; $('log').innerHTML = ''; $('nowp').innerHTML = ''; const r = ROUNDS[S.round]; const { times, end } = schedule(r.acts, S.mode);
   sfx('tick'); fx.say(`${r.label}: round 2.`);
   r.acts.forEach((a, i) => { const t = times[i] + 0.35; KIND[a.k].play(a, t); if (a.say) later(t * 1000, () => fx.say(a.say)); });
   later((end + 0.9) * 1000, () => sfx('orders'));
@@ -510,7 +556,7 @@ $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Copied.'; } catch (e) { $('picks').select(); $('copied').textContent = 'Selected: copy it from the box.'; }
 });
 $('resetPicks').addEventListener('click', () => { PICK = {}; save(); markPicks(); });
-drawStage(); clockText(); markPicks(); showPicks();
+drawStage(); clockText(); markPicks(); showPicks(); markTools();
 }
 </script>
 </body>
