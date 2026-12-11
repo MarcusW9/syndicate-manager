@@ -2650,6 +2650,16 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-cloud { pointer-events: none; }
 .fs-cloud__core { fill: #f4fbff; }
 .fs-cloud__rim { fill: #cdeeff; }
+/* The Frag Grenade (2026-12-11): the grenade, the fireball, the ring, the dark smoke (the Frost Grenade's cloud with is-smoke). */
+.fs-frag ellipse { fill: #56603f; stroke: #c9d19a; stroke-width: 0.4; }
+.fs-frag__cap { fill: #c9d19a; }
+.fs-fireball { fill: #ffb347; pointer-events: none; }
+.fs-fireball__core { fill: #fff1c4; pointer-events: none; }
+.fs-blast__ring { fill: none; stroke: #ffb347; stroke-width: 1.8; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-frost-ring 0.46s ease-out forwards; }
+.sp-flash--blast { fill: #fff1c4; }
+.fs-cloud.is-smoke .fs-cloud__core { fill: #8a8f98; }
+.fs-cloud.is-smoke .fs-cloud__rim { fill: #5d626c; }
+.fs-float.is-blast { fill: #ffb347; }
 .sp-flash--ice { fill: #e6f8ff; }
 @media (prefers-reduced-motion: reduce) { .fs-frost__ring, .fs-frost__burst, .fs-ice-shard, .fs-aimsnap--ice { animation: none; display: none; } .sp-token > .fs-st--frozen.is-closing, .sp-token > .fs-st--frozen.is-closing .fs-ice__crack { animation: none; } }
 .sp-token > .fs-st--pinned { stroke: #6ec8ff; fill: none; filter: drop-shadow(0 0 1.6px #6ec8ff); }

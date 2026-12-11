@@ -264,6 +264,9 @@ export const FIGHT_TEXT = {
   'threat.held': '{who}\'s Frost Grenade holds this shot: it comes next round instead.', // draft, 2026-12-11
   'intent.throwTwice': '{who} throws the Frost Grenade at {enemies}. As a Grenadier, it goes off twice and freezes them: their shots this round are lost ({why}).', // draft, 2026-12-11
   'threat.frozenBy': '{who}\'s Frost Grenade goes off twice and freezes this enemy: the shot is lost.', // draft, 2026-12-11
+  'intent.frag': '{who} throws a Frag Grenade at {enemies}: every one of them takes the blast ({why}).', // draft, 2026-12-11
+  'intent.fragTwice': '{who} throws a Frag Grenade at {enemies}. As a Grenadier, it goes off twice: every one of them takes two blasts ({why}).', // draft, 2026-12-11
+  'stage.fragGrenade': 'Frag', // over the thrower as the grenade flies (2026-12-11)
   'stage.grenadierPop': 'Second burst', // over the group as a Grenadier's canister pops again (2026-12-11)
   'stage.frostGrenade': 'Frost Grenade', // over the thrower as the canister flies (2026-12-11)
   'intent.overcharge': '{who} overcharges the Liner at {enemy} ({why}).', // draft, 2026-12-10
@@ -515,6 +518,32 @@ export const FIGHT_TEXT_VARIANTS = {
     'The cloud frosts {enemy} over. Their shot will come late.',
     '{enemy} stiffens in the freezing cloud, their aim slowed.',
     'Frost creeps over {enemy} in the cloud, and their shot is held.',
+  ],
+  // The Frag Grenade (2026-12-11, Claude's drafts): the throw, a Grenadier's second blast, then each enemy it reaches.
+  'fragGrenade': [
+    '{who} bounces a frag grenade in among {enemies}, and it goes off.',
+    'A frag grenade from {who} skips across the floor into {enemies} and explodes.',
+    '{who} lobs a frag grenade short; it hops twice into {enemies} and bursts.',
+  ],
+  'fragAgain': [
+    'A second charge in {who}\'s grenade goes off in the smoke, right among {enemies}.',
+    '{who}\'s grenade blows a second time and catches {enemies} again.',
+    'Another blast from {who}\'s grenade rips through {enemies}.',
+  ],
+  'fragHit': [
+    'The blast tears into {enemy}.',
+    'Shrapnel catches {enemy}.',
+    '{enemy} is thrown back by the blast.',
+  ],
+  'fragCrack': [
+    'Shrapnel rattles off {enemy}\'s plate and cracks it.',
+    '{enemy}\'s armour takes the blast, and splits.',
+    'The blast cracks {enemy}\'s plate, and the body under it is untouched.',
+  ],
+  'fragOut': [
+    'The blast drops {enemy}.',
+    '{enemy} goes down in the blast.',
+    'The grenade puts {enemy} down for good.',
   ],
   // Grenadier (2026-12-11, Claude's drafts): the canister pops a second time inside the cloud, then each enemy it freezes.
   'grenadierPop': [

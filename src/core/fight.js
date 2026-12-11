@@ -582,7 +582,7 @@ export const VOCAB = {
   when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
   if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
   who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group'], // shooter: the enemy whose shot missed; group: every enemy up in the target's group without the status (the Frost Grenade, 2026-12-11)
-  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw'], // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw', 'blast'], // blast (the Frag Grenade, 2026-12-11): in place of the attack, no roll, { blast: HP } on each of the who, a plate taking its share as from a shot; // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned', 'chilled', 'frozen'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -661,20 +661,22 @@ export function moveReady(b, r) {
 
 /** Will the runner's Overcharge fire on this attack: they carry it, unspent, with a Liner, and a plain hit would not drop the target. */
 /** Can this enemy freeze? Every kind but one tagged CRYO.noFreeze (a boss chills but never freezes). */
+/** Does this move throw a status (the Frost Grenade) rather than a blast (the Frag Grenade)? */
+const throwsStatus = (id) => !!MOVES[id]?.pieces?.some((p) => p.what?.throw);
 export const canFreeze = (e) => !!e && !(ENEMIES[e.kind]?.foeTags ?? []).some((g) => CRYO.noFreeze.includes(g));
 /**
  * The enemies a thrown status would land on (the who word 'group', the Frost Grenade, 2026-12-11): every enemy up in e's group that has
  * neither the status nor a stronger one (a frozen body for a chill) and is not out of the piece's reach.
  */
-export const groupFor = (b, e, st, from) => enemiesUp(b).filter((x) => (x.group ?? 0) === (e.group ?? 0) && !x[st] && !(st === 'chilled' && x.frozen) && !untouched(x.kind, from.id) && canAct(x, st));
+export const groupFor = (b, e, st, from) => enemiesUp(b).filter((x) => (x.group ?? 0) === (e.group ?? 0) && (!st || !x[st]) && !(st === 'chilled' && x.frozen) && !untouched(x.kind, from.id) && canAct(x, st));
 /** The runner's throw if it is ready on this attack's target (a move whose onAttack piece throws; a use left; its `if` holds; at least
  * CRYO.grenadeMin of the group to land on), as { mv, st, at }; else null. */
 export function throwReady(b, r, e) {
   const mv = moveOf(r);
   if (!mv || !e || (r.moved ? 1 : 0) >= (mv.uses ?? 1)) return null;
-  const on = piecesOn(r, 'onAttack').find((x) => x.from === mv && x.piece.what?.throw);
+  const on = piecesOn(r, 'onAttack').find((x) => x.from === mv && (x.piece.what?.throw || x.piece.what?.blast));
   if (!on || !pieceHolds(b, on.piece.if, e)) return null;
-  const st = on.piece.what.throw; const at = groupFor(b, e, st, mv);
+  const st = on.piece.what.throw ?? null; const at = groupFor(b, e, st, mv); // a blast (the Frag Grenade) lands on every one of the group up
   return at.length >= CRYO.grenadeMin ? { mv, st, at } : null;
 }
 
@@ -836,7 +838,7 @@ export function exposures(b, actions) {
     const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && (k === 'board' || k === 'carry' || (k === 'suppress' && FIGHT.suppress.open)) }) : 0;
     // A Frost Grenade thrown this round holds this shot (the crew acts first): it still shows, said held, and comes next round (2026-12-11).
     // A Grenadier's goes off twice (2026-12-11): the second burst freezes the body, and the shot is lost (`frozenBy`), unless it never freezes.
-    const held = !t.late ? actions.find((a) => a.kind === 'throw' && (a.enemies ?? []).includes(t.enemy)) : null;
+    const held = !t.late ? actions.find((a) => a.kind === 'throw' && throwsStatus(a.move) && (a.enemies ?? []).includes(t.enemy)) : null; // a Frag's holds nothing
     const lost = held?.pop && canFreeze(b.enemies.find((x) => x.n === t.enemy));
     return { id: t.id, enemy: t.enemy, target: v?.id ?? null, shieldedBy: shield?.r.id ?? null, chance, hit: t.hit, lands: landsOn(v, t.hit), ...(held ? (lost ? { frozenBy: held.r.id } : { heldBy: held.r.id }) : {}) };
   });
@@ -951,7 +953,7 @@ export function previewRound(b) {
     round: b.round, stage: b.stage,
     threats: b.threats.map((t) => ({ ...t, chance: exp.find((x) => x.id === t.id)?.chance ?? t.shown })),
     exposure: exp,
-    actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(a.pop ? { pop: true } : {}), ...(['attack', 'burst', 'overcharge'].includes(a.kind) && payloadOf(a.r) ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null })),
+    actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(a.kind === 'throw' ? { move: a.move } : {}), ...(a.pop ? { pop: true } : {}), ...(['attack', 'burst', 'overcharge'].includes(a.kind) && payloadOf(a.r) ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null })),
     ticks: ticksDue(b).map(({ e, st }) => ({ enemy: e.n, status: st, word: PAYLOADS[e[st].payload]?.word ?? 'Vector', hp: e[st].tick, left: e.hp, rounds: e[st].left })),
     overwatch: ow ? { enemy: ow.n } : deck ? { enemy: deck.enemy, act: deck.act } : null,
     ifNothing: parts.map((p) => ({ ...p, text: lineText(p.key, { n: p.n }) })),
@@ -1427,6 +1429,28 @@ export function playRound(b, rng) {
       .sort((p, q) => ((p.group ?? 0) !== (e.group ?? 0)) - ((q.group ?? 0) !== (e.group ?? 0)) || p.n - q.n)[0];
     if (next) strike(r, next.n, { ...named, bankFrom: e.n }, 'bank');
   };
+  // The Frag Grenade (2026-12-11; docs/BATTLES.md "The Frag Grenade"): spent for the fight; no roll, the blast's HP on each of the group still
+  // up, a plate taking its share as from a shot (a plated body has it cracked, and usually takes nothing more). Exposed or frozen, it lands as
+  // any crew hit does (past the plate; doubled and shattered). Not the runner's gun: no payload rides it. A Grenadier's goes off twice.
+  const fragBlast = (r, a, mv, named) => {
+    const hp = mv.pieces.find((p) => p.what?.blast).what.blast;
+    const up = () => a.enemies.map((n) => b.enemies.find((x) => x.n === n)).filter((x) => x && !x.out && !x.fled);
+    const blast = (key, at, pop) => {
+      say('throw', key, { who: r.handle, enemies: nameList(at.map((x) => E(x.n))) }, { ...named, enemy: a.enemy, targets: at.map((x) => x.n), move: mv.id, ...(pop ? { pop: true } : {}) });
+      for (const e of at) {
+        const pz = pierce(e, false);
+        const lh = landHit(e, hp, false, pz.used, rng);
+        const dmg = extraOf(e, pz, lh.dmg);
+        const meta = { ...named, enemy: e.n, damage: dmg, max: e.max, cracked: lh.cracked, ...pz.line, move: mv.id, ...(pop ? { pop: true } : {}) };
+        if (e.hp <= 0) { e.out = true; defeated.push({ by: r.id, enemy: e.n, how: 'blast' }); say('blast', 'fragOut', { who: r.handle, enemy: E(e.n) }, { ...meta, dropped: true, left: 0 }); }
+        else say('blast', dmg === 0 ? 'fragCrack' : 'fragHit', { who: r.handle, enemy: E(e.n) }, { ...meta, left: e.hp });
+        if (e.out) fall(e, r);
+        if (pz.double) shatter(e, r.id, r.handle, r);
+      }
+    };
+    blast('fragGrenade', up(), false);
+    if (a.pop) { const again = up(); if (again.length) blast('fragAgain', again, true); }
+  };
   const strike = (r, n, named, mode = null) => {
     const e = b.enemies.find((x) => x.n === n);
     const close = mode === 'counter' || (!!r.melee && mode !== 'bounce' && mode !== 'through' && mode !== 'first');
@@ -1509,10 +1533,12 @@ export function playRound(b, rng) {
       case 'attack': strike(r, a.enemy, named); break;
       case 'overcharge': r.moved = true; r.vent = b.round + 1; strike(r, a.enemy, named, 'overcharge'); break; // the Liner's Overcharge: then it vents a round
       case 'throw': {
+        r.moved = true;
+        const mv = MOVES[a.move];
+        if (!throwsStatus(a.move)) { fragBlast(r, a, mv, named); break; }
         // The Frost Grenade (2026-12-11; docs/BATTLES.md "The Frost Grenade"): spent for the fight; the status goes on each of the group
         // still up and without it, each said with the move's own line (its `lines`). No roll, no damage: a plate does not stop it.
-        r.moved = true;
-        const mv = MOVES[a.move]; const st = mv.pieces.find((p) => p.what?.throw).what.throw;
+        const st = mv.pieces.find((p) => p.what?.throw).what.throw;
         const at = a.enemies.map((n) => b.enemies.find((x) => x.n === n)).filter((x) => x && !x.out && !x.fled && !x[st] && !(st === 'chilled' && x.frozen));
         say('throw', 'frostGrenade', { who: r.handle, enemies: nameList(at.map((x) => E(x.n))) }, { ...named, enemy: a.enemy, targets: at.map((x) => x.n), move: mv.id });
         for (const t of at) put(t, st, mv, r.id, r.handle, { ...named, thrown: true });

@@ -45,7 +45,8 @@
 
   Kit.ability({
     id: 'frag', name: 'Frag Grenade',
-    rules: 'Proposal (2026-12-11; the owner: "we can add a basic explosive/grenade ability?"): a move, learned at a level-up with a low bar (draft: combat 5), once a fight, in place of a shot, thrown at the chosen target\'s group when two or more of it are up. No roll: each of the group takes the blast (draft: 8 HP each, the plate taking its share as from a shot). Unlike the Frost Grenade it holds no shot: whoever it does not drop still shoots. It is the basic grenade: the Frost Grenade stays the cryo one. A Grenadier\'s goes off twice (a second blast, 8 more each), which gives a Grenadier recruit something before the Frost Grenade. Numbers are drafts until a sim.',
+    decided: 'Bounce, fireball, without the fuse wait (owner, 2026-12-11: "Can we have Bounce, fuse, fireball without the waiting time before", then "frags are the bonce fuse fire without the waiting time"). Built the same day: ui/fightstage.js fragBlast (steps fragBlast, blastHit), the move in data/builds.js MOVES.fragGrenade.',
+    rules: 'Built (2026-12-11; the owner: "we can add a basic explosive/grenade ability?"): a move, learned at a level-up with a low bar (draft: combat 5), once a fight, in place of a shot, thrown at the chosen target\'s group when two or more of it are up. No roll: each of the group takes the blast (draft: 8 HP each, the plate taking its share as from a shot). Unlike the Frost Grenade it holds no shot: whoever it does not drop still shoots. It is the basic grenade: the Frost Grenade stays the cryo one. A Grenadier\'s goes off twice (a second blast, 8 more each), which gives a Grenadier recruit something before the Frost Grenade. Numbers are drafts until a sim.',
     variants: [
       { id: 'now', tag: 'Now', name: 'Not drawn yet: today Mara shoots one guard', note: 'For comparison: what Mara does in that slot today, one shot at A. B and C shoot back.',
         async play(u) {

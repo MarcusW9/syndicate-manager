@@ -99,6 +99,17 @@ export const MOVES = {
     desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more: every enemy in it is chilled, so their shots this round come a round late. With Ice Rounds, the next hit on any of them freezes it.',
     offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',
   },
+  // The Frag Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frag.js, "Bounce, fireball (no fuse
+  // wait)"). The basic grenade: once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it up):
+  // no roll, FRAG.blast HP on each, a plate taking its share as from a shot (a plated body is cracked). Any weapon: it is thrown. The first
+  // step of a Grenadier's path (theirs goes off twice); the Frost Grenade is the later one. Draft name and wording (drafts/writing-tasks.md).
+  fragGrenade: {
+    id: 'fragGrenade', name: 'Frag Grenade', uses: 1, look: 'fragBlast', word: 'Frag',
+    pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { blast: 8 } }],
+    slot: 'move', needs: { combat: 5 },
+    desc: 'Once per fight, in place of a shot, they throw a frag grenade into a group of two or more: no roll, and every enemy in it takes 8 HP. Armour takes its share as from a shot, so a plated enemy usually just has its plate cracked.',
+    offer: '{op} has been carrying a frag grenade since the docks job. One throw, and a whole group gets hurt.',
+  },
   pinningShot: {
     id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],

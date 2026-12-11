@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -197,6 +197,18 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const len = l.key === 'chillCloud' || l.key === 'freezeCloud' ? MS.cloudChill : MS.cryo; // the Frost Grenade's cloud has already frosted the body: a short beat
       push({ do: 'cryo', to: enemyId(l.guard), key: l.key, dur: ms(len) });
       adv(len);
+    } else if (rule === 'throw' && (l.key === 'fragGrenade' || l.key === 'fragAgain')) {
+      // The Frag Grenade (2026-12-11, the owner's pick "Bounce, fireball", without the fuse wait; frag.js): lobbed short, it skips twice into
+      // the group and goes off as it stops: a fireball, a ring, dark smoke rolling out, each body thrown back a step. A Grenadier's second
+      // blast (fragAgain) is a second fireball in the smoke, a little off the first. The blast lines after carry the numbers.
+      const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
+      const again = l.key === 'fragAgain'; const len = again ? MS.fragAgain : MS.frag;
+      push({ do: 'fragBlast', from: l.actor, targets: at, again, dur: ms(len) });
+      adv(len);
+    } else if (rule === 'blast' && l.guard != null && units[enemyId(l.guard)]) {
+      const fell = l.key === 'fragOut';
+      push({ do: 'blastHit', to: enemyId(l.guard), fell, cracked: l.key === 'fragCrack', left: fell ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(MS.blastHit) });
+      adv(MS.blastHit);
     } else if (rule === 'throw' && l.key === 'grenadierPop') {
       // A Grenadier's second burst (2026-12-11, the owner's pick "Second pop in the cloud"; grenadier.js): the canister pops again inside the
       // cloud, and a denser one surges over the group, freezing each as its edge arrives. The freezeCloud lines after only make sure.
@@ -462,6 +474,14 @@ export function forceEffect(cue, kind) {
     // The Frost Grenade (2026-12-11): the first runner throws at the whole of the foes (one group here), each chilled, each shot held.
     for (const n of foes) { const g = guard(n); if (g) g.st = ['chilled']; }
     c.lines = [L({ rule: 'throw', key: 'frostGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => L({ rule: 'chill', key: 'chillCloud', guard: n, actor: crew[0] })), ...foes.map((n) => L({ rule: 'chill', key: 'chillHeld', guard: n }))];
+  } else if (kind === 'frag') {
+    // The Frag Grenade (2026-12-11): the first runner's, as a Grenadier's (two blasts): the first hurts each of the foes, the second drops the first.
+    const max = 3;
+    for (const n of foes) { const g = guard(n); if (g) { g.max = max; g.hp = max - 1; } }
+    const ga = guard(a); if (ga) { ga.out = true; ga.hp = 0; } units[`e:${a}`].stance = 'down';
+    const hitL = (n, key, left) => L({ rule: 'blast', key, guard: n, actor: crew[0], damage: 1, hpDamage: 8, hpLeft: left, left: Math.ceil(left / 10), max, dropped: key === 'fragOut' });
+    c.lines = [L({ rule: 'throw', key: 'fragGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => hitL(n, 'fragHit', 22)),
+      L({ rule: 'throw', key: 'fragAgain', actor: crew[0], guard: a, targets: foes }), ...foes.map((n, i) => hitL(n, i === 0 ? 'fragOut' : 'fragHit', i === 0 ? 0 : 14))];
   } else if (kind === 'grenadier') {
     // Grenadier (2026-12-11): the first runner's grenade goes off twice; the first cloud chills the foes, the second pop freezes them.
     for (const n of foes) { const g = guard(n); if (g) g.st = ['frozen']; }
@@ -910,7 +930,7 @@ export function createStage(svg, deps) {
   // rods whirl once round the runner, the token lunges in, two quick cracks land (one number), and back. A pair above Standard is lit in its
   // tier's colour and leaves a light trail where the rods swing (`s.blow.lit`, the --tier-<colour> token); a Standard pair is a faint steel blur.
   // A miss whirls and lunges and the rods whip past: no crack. All inside the step's `dur` (MS.flurry).
-  function crack(at, colour, tilt) {
+  function rodCrack(at, colour, tilt) { // renamed 2026-12-11: as `crack` it hid the plate's crack(g) above, so a cracked plate never broke on the stage
     const a = Math.PI / 4 + tilt;
     const l = node('line', { class: 'fs-crack', x1: at[0] - Math.cos(a) * 9, y1: at[1] - Math.sin(a) * 9, x2: at[0] + Math.cos(a) * 9, y2: at[1] + Math.sin(a) * 9 });
     if (colour) l.style.stroke = colour;
@@ -921,7 +941,7 @@ export function createStage(svg, deps) {
     const end = landing(b, s); const g = host(s.from);
     const lit = s.blow.lit ? `var(--tier-${s.blow.lit})` : null;
     const lands = s.hit || s.cracked || s.absorbed || s.fell;
-    const strike = (k) => crack(toward(end, a, 3), k === 1 && lit ? lit : null, k ? 0.5 : -0.5);
+    const strike = (k) => rodCrack(toward(end, a, 3), k === 1 && lit ? lit : null, k ? 0.5 : -0.5);
     if (!g || s.dur <= 0 || deps.reduced()) { setTimeout(() => { if (lands) { strike(0); strike(1); } }, Math.max(0, s.dur)); return; }
     const spin = s.dur * 0.4; const t0 = performance.now(); const near = toward(end, a, 9);
     const rod = node('line', { class: `fs-rod${lit ? ' is-lit' : ''}` }); if (lit) rod.style.stroke = lit; fx.append(rod);
@@ -1139,15 +1159,56 @@ export function createStage(svg, deps) {
       rollCloud(c, pts, R * 1.12, { roll: s.dur * 0.42, linger: s.dur * 0.9, strength: 1.6, peak: 1.15, onEdge: (tid, p) => freezeIn(tid, p, false), rolled: said });
     }, beat);
   }
+  // The Frag Grenade's blast (2026-12-11; frag.js "Bounce, fireball", no fuse wait). The grenade is lobbed short of the group, skips twice
+  // into its middle and goes off the moment it stops: a swelling fireball with a white-hot core, an orange ring, dark smoke rolling out (the
+  // Frost Grenade's cloud in smoke), each body thrown back a step as the smoke reaches it. `again`: a Grenadier's second blast, a second
+  // fireball in the smoke a little off the first. Reduced motion: nothing here; the blast lines' numbers and bars still show.
+  function fragBlast(s) {
+    const a = pos(s.from); const pts = s.targets.map((id) => [id, pos(id)]).filter(([, p]) => p);
+    if (!pts.length) return;
+    const c0 = centre(pts);
+    const c = s.again ? [c0[0] + 5, c0[1] + 3] : c0;
+    const R = Math.max(16, ...pts.map(([, p]) => Math.hypot(p[0] - c[0], p[1] - c[1]) + 11));
+    if (!s.again) float(a ?? c, word('stage.fragGrenade'), 'is-blast');
+    if (deps.reduced() || s.dur <= 0) return;
+    const shove = (tid, p) => { const g = host(tid); if (!g) return; const d = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1; put(g, [p[0] + ((p[0] - c[0]) / d) * 5, p[1] + ((p[1] - c[1]) / d) * 5], 90); setTimeout(() => put(g, p, 260), 160); };
+    const boom = () => {
+      const ball = node('circle', { class: 'fs-fireball', cx: c[0], cy: c[1], r: 3 }); const core = node('circle', { class: 'fs-fireball__core', cx: c[0], cy: c[1], r: 2 });
+      fx.append(ball, core);
+      const t0 = performance.now(); const len = 380; const big = R * (s.again ? 0.75 : 0.65);
+      const grow = (now) => { const k = Math.min(1, (now - t0) / len); const e = 1 - Math.pow(1 - k, 3);
+        ball.setAttribute('r', (3 + big * e).toFixed(1)); core.setAttribute('r', (2 + big * 0.5 * e).toFixed(1)); ball.style.opacity = (0.9 * (1 - k * 0.85)).toFixed(3); core.style.opacity = (1 - k).toFixed(3);
+        if (k < 1) requestAnimationFrame(grow); else { ball.remove(); core.remove(); } };
+      requestAnimationFrame(grow);
+      gone(node('circle', { class: 'fs-blast__ring', cx: c[0], cy: c[1], r: R * 0.95 }), 460);
+      flash(c, 'sp-flash--blast');
+      rollCloud(c, pts, R * (s.again ? 1.05 : 0.95), { roll: s.dur * (s.again ? 0.5 : 0.35), linger: 1600, strength: 1.2, peak: s.again ? 1.1 : 0.95, cls: 'is-smoke', onEdge: shove });
+    };
+    if (s.again || !a) { boom(); return; }
+    const short = [c[0] - (c[0] - a[0]) * 0.22, c[1] - (c[1] - a[1]) * 0.22 + 6];
+    const hop = [short[0] + (c[0] - short[0]) * 0.6, short[1] + (c[1] - short[1]) * 0.6];
+    const legs = [[a, short, 0.42, 0.3], [short, hop, 0.16, 0.18], [hop, c, 0.12, 0.12]]; // [from, to, share of dur, how high]
+    const nade = node('g', { class: 'fs-frag' }); nade.append(node('ellipse', { rx: 1.8, ry: 1.4 }), node('rect', { x: -0.6, y: -2.4, width: 1.2, height: 1, class: 'fs-frag__cap' })); fx.append(nade);
+    let leg = 0; let t0 = performance.now();
+    const fly = (now) => {
+      const [p0, p1, share, h] = legs[leg]; const len = s.dur * share; const k = Math.min(1, (now - t0) / len);
+      const ctrl = [(p0[0] + p1[0]) / 2, Math.min(p0[1], p1[1]) - Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * h];
+      const p = onArc(p0, ctrl, p1, k); nade.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${((leg + k) * 220).toFixed(0)})`);
+      if (k < 1) { requestAnimationFrame(fly); return; }
+      if (++leg < legs.length) { t0 = now; requestAnimationFrame(fly); return; }
+      nade.remove(); boom();
+    };
+    requestAnimationFrame(fly);
+  }
   // A cloud of soft puffs rolling out from `c` over the targets (radius R; roll then linger, in ms), churned by its own turbulence filter;
   // `onEdge(id, at)` as its edge reaches each target, `rolled()` once fully out, `done()` once thinned away. `strength`/`peak` scale the churn and the density.
-  function rollCloud(c, pts, R, { roll, linger, strength = 1, peak = 1, onEdge, rolled, done }) {
+  function rollCloud(c, pts, R, { roll, linger, strength = 1, peak = 1, onEdge, rolled, done, cls = '' }) { // cls: 'is-smoke' for the Frag's dark smoke
     const id = `fs-cloud-${++cloudSeq}`;
     const defs = node('defs'); const f = node('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' });
     const turb = node('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.07 0.11', numOctaves: 3, seed: cloudSeq % 9, result: 'n' });
     const disp = node('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' });
     f.append(turb, disp, node('feGaussianBlur', { in: 'd', stdDeviation: 1.4 })); defs.append(f); fx.append(defs);
-    const cloud = node('g', { class: 'fs-cloud', filter: `url(#${id})` }); fx.append(cloud);
+    const cloud = node('g', { class: `fs-cloud ${cls}`.trim(), filter: `url(#${id})` }); fx.append(cloud);
     const N = 22;
     const puffs = Array.from({ length: N }, (_, i) => {
       const heart = i < 5;
@@ -1531,6 +1592,18 @@ export function createStage(svg, deps) {
         break;
       }
       case 'frostCloud': frostCloud(s); break;
+      case 'fragBlast': fragBlast(s); break;
+      case 'blastHit': {
+        // One body's share of a Frag's blast (2026-12-11): the plate cracks, or the number comes off it and the bar drops; a body it drops goes down.
+        const b = pos(s.to);
+        if (!b) break;
+        const g = host(s.to);
+        if (s.cracked) { crack(g); flash(b, 'sp-flash--crack'); float(b, word('stage.cracked'), 'is-cracked'); }
+        else { struck(g); damageNumber(b, s.amount, false); }
+        if (s.left != null || s.max) tickLoss(s.to, s.left ?? 0, s.leftExact ? null : s.max);
+        if (s.fell) { knockout(b); setStance(s.to, 'down'); drawn[s.to] = { ...drawn[s.to], stance: 'down' }; body(b, s.to); statuses(s.to, []); float(b, word('stage.out'), 'is-down is-ko'); }
+        break;
+      }
       case 'cryo': {
         // Ice Rounds (2026-12-11; chill.js, the owner's pick). See the step's note in the builder.
         const b = pos(s.to);
