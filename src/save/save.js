@@ -1438,6 +1438,16 @@ function migrate(state) {
     // spent this fight) and `suppressing` (in the open this round); a fight saved before reads both missing as 0 and false, so nothing to fill.
     state.version = 120;
   }
+  if (state.version === 120) {
+    // v121 (2026-12-10): the born traits after Lone Wolf and the Duelist (data/traits.js, data/specialisations.js). A fight runner carries
+    // `born` (Pack Animal, Machine Hater, Finisher: core/fight.js bornFight) and `duel` (the Duelist, fighting close). A fight in progress was
+    // built without them and plays on as it began: null on everyone. Overwatch's `lookout` reads missing as false; `op.track.close` starts at 0.
+    for (const b of [state.activeMission?.battle, ...(state.awayJobs ?? []).map((j) => j?.mission?.battle)]) {
+      if (b?.engine !== 2) continue;
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h.runner)]) if (r) { r.born ??= null; r.duel ??= null; }
+    }
+    state.version = 121;
+  }
   repairCrewsOut(state);
   return state;
 }

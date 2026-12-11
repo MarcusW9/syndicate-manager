@@ -12,7 +12,7 @@ import { ORDERS } from '../core/autorun.js';
 import { ALERT_MAX, ALERT_FIGHT } from '../core/incidents.js';
 import { SPECIALISATIONS } from '../core/specialisations.js';
 import { pieceById } from '../core/builds.js';
-import { tierTag, perkList, apexHistory, spoilsCard } from './gear.js';
+import { tierTag, perkList, apexHistory, spoilsCard, spoilsStrip } from './gear.js';
 import { badgeGlyph, badgeName, badgeColour } from './badges.js';
 import { TIERS } from '../data/gear.js';
 import { raidWhere, raidFacts } from './raidcards.js';
@@ -292,8 +292,29 @@ function reportPages(people) {
 /** The spoils card at the top of a job's report (2026-11-24): its loot line's item when it is Verified or better. */
 const SPOILS_FROM = 0; // every dropped piece gets the card and the reel (2026-12-02; it was Verified and up)
 function reportSpoils(m, reveal = false) {
-  const line = (m.timeline?.outcome ?? []).find((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM);
-  return line ? spoilsCard({ esc }, state, line, { reveal }) : '';
+  const outcome = m.timeline?.outcome ?? [];
+  // Every piece the job left (a lucky haul has two, 2026-12-10), a card each.
+  const card = outcome.filter((o) => o.uid && (TIERS[o.tier]?.step ?? 0) >= SPOILS_FROM).map((line) => spoilsCard({ esc }, state, line, { reveal })).join('');
+  if (card) return card;
+  // Nothing dropped (owner, 2026-12-09: "no items that I could see"): say so up top, not only in the last lines.
+  const scrap = outcome.find((o) => o.scrap);
+  return scrap ? `<p class="spoils spoils--none"><span class="spoils__kicker">Spoils</span><span class="spoils__eff small">${esc(scrap.text)}</span></p>` : '';
+}
+
+/**
+ * The report at the end of the job itself (owner, 2026-12-09: "can this screen be on the mission end before it ends", with the
+ * loot there too): the spoils, the wall, the crew and numbers pages and the summary, as the report message draws them. Taps that
+ * would leave the job screen are taken off (the job's page is drawn while it is open); the report on Today keeps them.
+ */
+export function renderDebrief(m) {
+  if (!m || m.type !== 'report') return '';
+  const html = `<div class="report report--debrief">
+      ${spoilsStrip({ esc }, state, (m.timeline?.outcome ?? []).filter((o) => o.uid), (m.timeline?.outcome ?? []).find((o) => o.scrap)?.scrap ?? 0)}
+      ${reportWall(m)}
+      ${m.timeline?.people ? reportPages(m.timeline.people) : reportCrew(m)}
+      ${renderReportSummary(m.timeline)}
+    </div>`;
+  return html.replace(/<button class="namelink"[^>]*>(.*?)<\/button>/g, '$1').replace(/ data-action="(?:op-link|lead-name)"/g, ' tabindex="-1"');
 }
 
 /** The report's alert, said in plain words (first-run walkthrough, 2026-11-26): what it is and what it did. */

@@ -26,6 +26,7 @@ import { GEAR, TIERS } from '../data/gear.js';
 import { ZONES, INCIDENTS, ALERT_FIGHT } from '../data/incidents.js';
 import { carried, counted, itemName, itemTitle, overwatchKit, patchBonus, perkSum, perksOf, sidearmStats } from './gear.js';
 import { effectiveStat } from './crew.js';
+import { specEffect } from './specialisations.js';
 import { d20, makeRng } from './rng.js';
 import { copier } from './copy.js';
 
@@ -138,6 +139,7 @@ export function overwatchOf(op, ow, zone) {
     id: op.id, handle: op.handle, kit: ow.kit, name: kit.name, stat: kit.stat, value: s.value + kit.bonus,
     notes: [`${kit.name.toLowerCase()} from overwatch`, ...kit.notes, ...s.notes],
     damage: (GEAR[ow.kit].overwatch.damage ?? 0) + step(item), left: ow.left, heat: kit.heat, heatOnHit: kit.heatOnHit, neural: kit.neural,
+    ...(specEffect(op, 'lookout') ? { lookout: true } : {}), // a Lookout (2026-12-10): engine 2 reads it (core/fight.js lookoutWatching)
   };
 }
 

@@ -84,9 +84,12 @@ test('an empty squad is all gaps; extra bodies on a stealth run are flagged', ()
   const tpl = templateById('container409');
   const empty = coverage(tpl, [], 'stealth');
   assert.ok(empty.rows.every((r) => r.gap));
-  const crowd = coverage(tpl, s.crew.slice(0, tpl.crewSize + 1), 'stealth');
+  // Ordinary bodies: Quiet Company (the born batch, 2026-12-10) is never counted, so it is taken off this crowd; its own count is in
+  // tests/bornbatch.test.js.
+  const bodies = s.crew.slice(0, tpl.crewSize + 1).map((o) => ({ ...o, traits: (o.traits ?? []).filter((t) => t !== 'quiet_company') }));
+  const crowd = coverage(tpl, bodies, 'stealth');
   assert.equal(crowd.spotted, 1);
-  assert.equal(coverage(tpl, s.crew.slice(0, tpl.crewSize + 1), 'loud').spotted, 0, 'loud runs don\'t care');
+  assert.equal(coverage(tpl, bodies, 'loud').spotted, 0, 'loud runs don\'t care');
 });
 
 test('Joss picks a full inside team from free crew, never doubles anyone up, overwatch only if it helps, then one in the van', () => {

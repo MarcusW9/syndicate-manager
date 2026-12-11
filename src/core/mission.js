@@ -31,7 +31,8 @@ import { adjustTrust, clientById, completionTrust, ABORT_TRUST } from './clients
 import { nextRng } from './random.js';
 import { d20, hashRng } from './rng.js';
 import { checkRenewal } from './renewals.js';
-import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS } from './crew.js';
+import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS, bornFx } from './crew.js';
+import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
 import { XP, applyGrowth, primaryStat, promoteVeteran, MAX_STAT } from './development.js';
@@ -66,7 +67,7 @@ import { noteJobMarks } from './marks.js';
 import { planIncidents, weaveIncidents, incidentById, incidentIn, incidentDifficulty, handlerFor, bestSave, standbySave, decisionChoices, ALERT_MAX, SERIOUS_CHANCE, SERIOUS_PER_ALERT, PATCH_MIN_MEDICAL, ZONES } from './incidents.js';
 import { openingResult } from './halls.js';
 import { heistResult, heistFor } from './heists.js';
-import { lootFor } from './loot.js';
+import { lootFor, secondLootFor } from './loot.js';
 import { statLabel } from '../data/stats.js';
 import { markDays } from './advlog.js';
 import { notePyramidJob } from './pyramid.js';
@@ -517,6 +518,7 @@ export function runIncident(prev) {
   am.log.push({ kind: success ? 'good' : 'bad', text: event.report });
   grow(state, am, op, h.stat, XP.incident);
   // Teamwork is not learned on an incident (owner, 2026-10-27: nobody learns by watching an incident), though the hand is lent (slice 4).
+  const reportAt = (am.report ?? []).length; // where this roll's line sits in the report (a Ghost's alert save adds to it below)
   am.report = [...(am.report ?? []), event.report];
   // The tech approach's cost: every tech roll loads the hacker's implants.
   const load = APPROACHES[am.approach]?.neural ?? 0;
@@ -569,8 +571,18 @@ export function runIncident(prev) {
     }
   }
 
-  // Unsaved: the cost lands, the alert rises.
-  am.alert = Math.min(ALERT_MAX, (am.alert ?? 0) + (inc.fail.alert ?? 0));
+  // Unsaved: the cost lands, the alert rises. Not for a Ghost's first failed Stealth roll of the job (a born trait, 2026-12-10): nobody saw
+  // who it was. The rest of the cost lands as usual. `am.ghosted`: the Ghosts who have used it on this job.
+  const ghost = h.stat === 'stealth' && (inc.fail.alert ?? 0) > 0 && bornFx(op, 'ghost')?.ghostAlert && !(am.ghosted ?? []).includes(op.id);
+  if (ghost) {
+    // The line joins this roll's own report line, so the report keeps one line per choice taken (tests/handsoff.test.js).
+    am.ghosted = [...(am.ghosted ?? []), op.id];
+    event.ghost = true;
+    const line = `Nobody got a look at ${op.handle}, so the alert stays where it was.`;
+    am.log.push({ kind: 'good', text: line });
+    event.report = `${event.report} ${line}`;
+    am.report = am.report.map((r, i) => (i === reportAt ? event.report : r));
+  } else am.alert = Math.min(ALERT_MAX, (am.alert ?? 0) + (inc.fail.alert ?? 0));
   event.alert = am.alert;
   am.extraHeat += inc.fail.heat ?? 0;
   am.payCut += inc.fail.payCut ?? 0;
@@ -785,7 +797,8 @@ function stabiliser(state, am, patient) {
   const crew = actors(state, am);
   const medic = findRole(crew.filter((o) => o.id !== patient.id), 'medic');
   if (!medic) return null;
-  return crewRoll(crew, 'medical', { approach: am.approach, recommended: templateById(am.templateId).crewSize, lead: medicLead(medic, am, crew) });
+  // The job's alert too (2026-12-10): Redliner and Perfectionist read it, here as on every other roll of the job.
+  return crewRoll(crew, 'medical', { approach: am.approach, recommended: templateById(am.templateId).crewSize, lead: medicLead(medic, am, crew), alert: am.alert ?? 0 });
 }
 
 // Who gets hurt on a failure: the person the crisis is about (named in its text, or the focus
@@ -1327,6 +1340,7 @@ function finish(state) {
   // A job on the inside team carrying a folding bow counts towards the Stringer and the bow's own pieces (2026-12-07).
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'liner'))) noteBowJob(op, 'liner'); // the Liner pieces' gate (2026-12-10)
+  for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && fightsClose(o))) noteBowJob(op, 'close'); // the Duelist's gate (2026-12-10): fighting close inside
   const levelled = checkLevelUps(state) ?? [];
 
   // Clinic Hands (earned): once a job, gets a lightly hurt crewmate back a day sooner.
@@ -1384,6 +1398,7 @@ function finish(state) {
   const heistLines = heistResult(state, am.jobId, outcome); // a heist's prep or finale (core/heists.js)
   // A clean main job may leave gear in the stash, or scrap to fence (core/loot.js), better on harder work. Side tasks never reach finish().
   const loot = outcome === 'completed' ? lootFor(state, am.jobId, { threat: am.threat, heist: !!heistNow && !heistNow.step }) : null;
+  const loot2 = loot ? secondLootFor(state, am.jobId, loot, { threat: am.threat }) : null; // a lucky haul (2026-12-10)
   const client = clientById(am.clientId);
   am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), client: client?.name ?? null, trustChange };
   am.done = true;
@@ -1415,6 +1430,7 @@ function finish(state) {
     ...(opened ? [opened] : []),
     ...heistLines,
     ...(loot ? [loot] : []),
+    ...(loot2 ? [loot2] : []),
   ];
   const id = `report-${state.day}-${state.rngCounter}`;
   const events = am.events ?? [];

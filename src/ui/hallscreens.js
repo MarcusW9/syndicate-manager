@@ -8,8 +8,8 @@ import { pyramidOn, ourPlace, ordinal } from '../core/pyramid.js';
 import { TONG_RANKS, TONG_EXPLAINER } from '../data/tong.js';
 import { hallBuildLine, buildingsOf, planSvg, buildGrid, compoundOverlay, raidWaysFor, planKey, buildSheet, buildPalette, defenceLine } from './hallbuild.js';
 import { hallMap, partAt, floorUsed, floorOf, canAddBeds } from '../core/hallbuild.js';
-import { buildingBoard, buildingPanel } from './hallinside.js';
-import { roomArt } from './roomArt.js';
+import { buildingPanel } from './hallinside.js';
+import { renderSideView, floorButton } from './sideview.js';
 import { hasCompoundArt } from './compoundArt.js';
 import { ROOMS } from '../data/hallBuild.js';
 import { siteHeight } from '../data/sites.js';
@@ -134,14 +134,15 @@ export function renderHallPage(d) {
   const view = bld ? null : wide && mine && V.buildView.on ? V.buildView : null;
   const pick = bld && V.roomPick?.district === d && V.roomPick.part === bld.id ? (V.roomPick.slot === 'floor' ? 'floor' : V.roomPick.slot == null ? null : { slot: V.roomPick.slot }) : null;
   const vb = `0 0 360 ${siteHeight(site)}`;
-  const planBox = bld ? buildingBoard(state, d, bld.id, pick, { art: roomArt }) : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
+  // Inside a building (2026-12-10, owner: "You go with yours"): the building from the side with its people (ui/sideview.js); a
+  // tap on a room picks it as main's building board did, and the side column says what it is and what can be built.
+  const sv = bld ? renderSideView(state, d, bld.id, { pick: pick && pick !== 'floor' ? pick.slot : null }) : null;
+  const planBox = bld ? `${floorButton(state, d, bld.id, pick)}${sv.scene}<p class="sv-key small muted"><span>Every floor at once · the fire escape is the stair</span><span>Tap a room to build or fit it out · tap someone for their card</span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
     : view ? `<button class="btn btn--block hallpage__start" data-action="build-done">Done</button>`
     : `<button class="btn btn--primary btn--block hallpage__start" data-action="build-hall" data-id="${esc(d)}">Build defences ›</button><p class="small muted">Defences go on the compound outside. To build rooms, open a building.</p>`;
-  const facesOf = (list, total) => (list.length ? `<div class="hallfaces">${list.map((op) => `<button class="hallfaces__op" data-action="open-op" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${op.tier ?? ''} ${op.role}`)}">${face(op)}</button>`).join('')}${Array.from({ length: Math.max(0, total - list.length) }, () => '<span class="hallfaces__free" aria-hidden="true">+</span>').join('')}</div>
-      <ul class="list hallpage__names">${list.map((op) => `<li class="small"><strong>${esc(op.handle)}</strong> <span class="muted">${esc(op.tier ?? '')} ${esc(op.role)}</span> ${statusChip(availability(state, op))}</li>`).join('')}</ul>` : '<p class="muted small">Nobody sleeps here yet.</p>');
   const movein = free && movers.length ? `
       <details class="hallmove"><summary class="btn btn--ghost btn--block">Move someone in <span class="muted small">· ${free} free ${free === 1 ? 'bed' : 'beds'}</span></summary>
       <p class="muted small">They settle in today and are free tomorrow.</p>
@@ -228,14 +229,14 @@ export function renderHallPage(d) {
     <p class="tx-intro">In hand: <b>${esc(money(state.cash))}</b></p>`;
   const buildMap = bld ? planBox : `${planBox}${planKey(state, d, { building: !!view, compound: true })}${buildNote}${cards}`;
   const roomTitle = pick === 'floor' ? 'Add a floor' : pick ? 'This room' : 'The building';
-  const buildSide = `${bld ? `<h2>${roomTitle}</h2>${buildingPanel(state, d, bld.id, pick)}<h2>Sleeps in this building <span class="muted small">${bld.who.length}/${bld.beds} beds</span></h2>${facesOf(bld.who, bld.beds)}${movein}` : postsPanel(d, raid)}
+  const buildSide = `${bld ? `<h2>${roomTitle}</h2>${buildingPanel(state, d, bld.id, pick)}<h2>Who's where <span class="muted small">${sv.here} in this building · ${bld.who.length}/${bld.beds} beds</span></h2>${sv.who}${movein}` : postsPanel(d, raid)}
         ${view
     ? `<h2>Build defences <span class="muted small">floor ${floorUsed(h)}/${floorOf(h)}</span></h2>${buildSheet(state, view, ui)}${buildPalette(state, view, ui)}`
     : `${!bld && mine && V.buildView.part ? buildSheet(state, V.buildView, ui) : ''}`}
         ${bld || view ? '' : `<h2>Defences <span class="muted small">${nDef} ${nDef === 1 ? 'piece' : 'pieces'}</span></h2>
         <p class="small bdef">${defenceLine(state, d)}</p><h2>Outside</h2><ul class="secs">${outside}</ul>`}`;
   // Build: the plan and its tools as before (inside a building, or building defences in place, too).
-  const buildTab = `<section class="jx-panel hallpage hx-build hx-fill ${wide ? 'is-wide' : ''} ${bld ? 'is-inside' : ''} ${view && !bld ? 'is-building' : ''}">
+  const buildTab = `<section class="jx-panel hallpage hx-build hx-fill ${wide ? 'is-wide' : ''} ${bld ? 'is-inside is-side' : ''} ${view && !bld ? 'is-building' : ''}">
       ${bld ? `<div class="hx-build__head">${buildHead}</div>` : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">floor ${floorUsed(h)}/${floorOf(h)}</span></div>`}
       <div class="hallpage__cols is-build"><div class="hallpage__map">${buildMap}</div><div class="hallpage__side">${buildSide}</div></div></section>`;
   return `<div class="jx tx hx hx-hallpage">${head}<div class="hx-main">${tab === 'build' ? buildTab : `${file}${tab === 'crew' ? crewTab : tab === 'grow' ? growTab : statusTab}`}</div></div>`;
@@ -350,6 +351,15 @@ export function fitHall(rootEl) {
   const fits = window.innerWidth >= 1100 && window.innerHeight >= 600 && window.innerHeight - top >= window.innerHeight * 0.6;
   box.classList.toggle('is-fit', fits);
   box.style.setProperty('--hx-top', `${Math.max(84, Math.round(top))}px`);
+  // a building from the side (2026-12-10): as wide as the column lets the whole building show at once, never under 560px
+  const side = box.querySelector('.hx-build .sv-scene');
+  if (side) {
+    if (!fits) { side.style.maxWidth = ''; return; }
+    const col = side.closest('.hallpage__map'), ar = side.offsetWidth / Math.max(1, side.offsetHeight);
+    const room = col.clientHeight - (side.getBoundingClientRect().top - col.getBoundingClientRect().top + col.scrollTop) - (col.querySelector('.sv-key')?.offsetHeight ?? 0) - 16;
+    side.style.maxWidth = `${Math.max(560, Math.floor(room * ar))}px`;
+    return;
+  }
   const plan = box.querySelector('.hx-build .hallpage__plan');
   const vb = plan?.querySelector('svg.siteplan')?.viewBox?.baseVal;
   if (!plan || !vb?.height) return;

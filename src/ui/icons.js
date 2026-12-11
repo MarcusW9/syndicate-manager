@@ -54,6 +54,13 @@ const PATHS = {
   rise: '<path d="M4 18l6-6 4 4 6-8M15 8h5v5"/>', // riding high
   pin: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>', // a district
   wolf: '<path d="M6 4l4 6h5l3-6 1 8 2 3-3 2h-4l-2 4H8L5 14z"/><path d="M11 13h.01"/>', // a wolf's head: Lone Wolf (2026-12-09)
+  // The first batch of born traits after Lone Wolf (2026-12-10)
+  gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l5-5M16.5 9.5l1.5-1.5"/>', // a dial pushed into the red: Redliner
+  check: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/>', // a tick in a circle: Perfectionist
+  hush: '<circle cx="12" cy="11" r="7.5"/><path d="M9 13.5h6M12 6v12"/>', // a face with a finger to the lips: Quiet Company
+  wing: '<path d="M3 15c4 0 8-2 11-7l6-3c-1 5-4 9-9 11l-5 1z"/><path d="M8 14l4-3M11 15l4-3"/>', // a wing: Wingman
+  ghost: '<path d="M6 20V11a6 6 0 0 1 12 0v9l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><path d="M10 11h.01M14 11h.01"/>', // a sheet ghost: Ghost
+  storm: '<path d="M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 15z"/><path d="M12 13l-2 4h3l-2 4"/>', // a cloud with a bolt: Storm-Steady
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/>',
   // The tab bar (2026-11-19): shown on their own in the narrow side rail of a phone on its side (styles.css `.nav__ico`).
   n_today: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray
