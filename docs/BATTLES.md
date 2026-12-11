@@ -95,6 +95,15 @@ officers or spotters. Names and numbers are first values (`docs/sims/police-2026
 and wins within two points of the patrol's; nobody dies on cautious or steady). Every human enemy now wears their side's uniform in the strip
 and on the map (`ui/foeart.js`; ART.md "Faction portraits"). Tests: `tests/policevariety.test.js`.
 
+**At the halls (2026-12-11).** A raid's raiders are a list of kinds (`buildFight({ raid: { kinds } })`, from `core/raids.js raidKinds`; the
+count is still `COUNT_BY_THREAT` by the raid's threat). A police raid sends patrol officers; from threat 3 (heat 9) a riot officer leads it,
+and half of those raids (a hash of the raid's id) put a police spotter up in place of an officer (`data/raids.js RAID_FORCE`). Glass Heights
+has no police: its raids are corporate security (`RAID_POLICE.heights.force`). A gang sends its enforcers as before. The raid call says who is
+on the stairs (`raidersLine`). In a fight that never takes reinforcements (`holdHall`), a backup card is played as an alarm, a dead radio call,
+instead of being skipped (`fight.js draw`): skipped, corporate security aimed every round where the police aim two in three. Measured in
+`docs/sims/raids-2026-12-11.md`: across raids the hall is kept within 7 points of before at every threat and crew size; for one defender a riot
+squad is about 15 points harder and a spotter's raid 15-25 easier; nobody dies. Tests: `tests/raidforce.test.js`.
+
 ## Wave ranges (2026-12-03)
 
 A job's recipe (`data/fights.js FIGHT_RECIPES`) may give a wave's `round` and `count` as a range `[min, max]` and its `kind` as a
