@@ -13,8 +13,8 @@ const RANGED = [{ round: [3, 4], count: [2, 3], kind: ['hired', 'enforcer'] }, {
 const keys = Array.from({ length: 60 }, (_, i) => `offer-${i}`);
 
 test('a squad wave arrives as its leader and grunts, the same round (2026-12-11)', () => {
-  assert.deepEqual(F.resolveWaves([{ round: 4, count: 3, kind: 'riot' }], 'any', 'offer-1'), [{ round: 4, count: 1, kind: 'riotPolice' }, { round: 4, count: 2, kind: 'police' }]);
-  assert.deepEqual(F.resolveWaves([{ round: 4, count: 1, kind: 'riot' }], 'any', 'offer-1'), [{ round: 4, count: 1, kind: 'riotPolice' }], 'a squad of one is its leader');
+  // The riot squad is three strong whatever the wave's count (OPPOSITION.riot.waveCount, owner 2026-12-11).
+  for (const count of [1, 2, 3]) assert.deepEqual(F.resolveWaves([{ round: 4, count, kind: 'riot' }], 'any', 'offer-1'), [{ round: 4, count: 1, kind: 'riotPolice' }, { round: 4, count: 2, kind: 'police' }], `count ${count}`);
   assert.deepEqual(F.resolveWaves([{ round: 4, count: 2, kind: 'police' }], 'any', 'offer-1'), [{ round: 4, count: 2, kind: 'police' }], 'police is an enemy, not the force');
 });
 

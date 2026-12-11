@@ -329,7 +329,9 @@ export function resolveWaves(waves, job = null, waveKey = null) {
     // A squad (2026-12-11, riot squads at Kidnap and Low Water): a kind that is a force with a leader (data/fights.js OPPOSITION, e.g. `riot`)
     // arrives as its leader and the rest of the count in its grunts, the same round: two plain waves, so every reader stays as it was.
     const squad = kind && !ENEMIES[kind] && OPPOSITION[kind]?.leader ? OPPOSITION[kind] : null;
-    if (squad) return [{ round: out.round, count: 1, kind: squad.leader }, ...(out.count > 1 ? [{ round: out.round, count: out.count - 1, kind: squad.grunt }] : [])];
+    // A squad with its own size (`waveCount`: the riot squad is three strong, owner 2026-12-11) comes at that size, whatever the wave's count.
+    const n = squad?.waveCount ?? out.count;
+    if (squad) return [{ round: out.round, count: 1, kind: squad.leader }, ...(n > 1 ? [{ round: out.round, count: n - 1, kind: squad.grunt }] : [])];
     if (kind) out.kind = kind;
     return [out];
   }).sort((a, b) => a.round - b.round);

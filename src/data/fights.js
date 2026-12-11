@@ -180,7 +180,8 @@ export const OPPOSITION = {
   // A drone force (owner, 2026-12-06): a gun platform leads, scouts fill the rest; the clocks send scouts.
   drones: { grunt: 'drone', leader: 'gunDrone', extra: 0 },
   // A riot squad (police variety, 2026-12-10): a riot officer leads, patrol officers fill the rest; the clocks send patrol officers.
-  riot: { grunt: 'police', leader: 'riotPolice', extra: 0 },
+  // As a wave (2026-12-11, Kidnap and Low Water), always three strong: the riot officer and two patrol officers, whatever the wave's count.
+  riot: { grunt: 'police', leader: 'riotPolice', extra: 0, waveCount: 3 },
 };
 
 // The threats an enemy's deck can draw. `answers` are the responses that stop one; `radio` ones are
