@@ -1,6 +1,6 @@
 // Fame balance (renown slice 3, 2026-11-03): 60 careful 78-week runs from a fresh start, hiring
 // above ¥10,000 (tests/play.js playWeeks), split over worker threads (tests/fame-sim-worker.js).
-// Slow: about four minutes; npm run test:fast skips it.
+// Slow: about two minutes alone (both arms); npm run test:fast skips it.
 //
 // The Elite bands are the owner's target (2026-11-03): first Elite around week 20-30, one or two
 // by week 52. Measured with Elite at 60 jobs at their level: first Elite at a median week 26.5
@@ -32,6 +32,16 @@
 // the median at week 52 with the payoffs is now ¥84,040. The baseline is set to 82,800 (84,040 less the
 // payoffs' +1.5%); that is derived, not measured with the payoffs off. The sim buys nothing, so this is
 // mostly unspent cash, and the owner expects more to spend on later.
+//
+// Paired since 2026-12-11 (docs/design/2026-11.md): the money check no longer compares against a fixed number
+// (CASH52_BEFORE_PAYOFFS: 82,800 from 2026-11-15, 71,730 from 11-17, 95,940 from 11-24, 79,930 from 12-04, 92,960 and then 78,240 on 12-11 for the rising alert and main's new jobs and born traits). It plays the same
+// 60 seeds a second time to week 52 with fame's payoffs off (tests/fame-sim-worker.js, payoffs: false) and compares
+// the two medians. Why: over 1,200 seeds (20 disjoint sets of 60) the median at week 52 of a 60-seed set moved 7.9%
+// (one standard deviation; the worst set 14.9% from the 1,200-seed median), so a 10% band around a fixed number failed
+// about one time in five on seed noise alone, and any rule that changes a single roll re-draws every run after it.
+// The paired gap is steady: fame's payoffs add 1.3% (median and mean, 1,200 seeds), 0.0% to 2.2% per set of 60
+// (standard deviation 0.7%). Re-checked on main after the rising alert, new jobs and born traits (240 seeds): +1.7%,
+// 0.0% to 3.9% per set of 60, the arms still correlated at 1.00. The owner's band stays: within 10% either way.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,21 +50,23 @@ import { cpus } from 'node:os';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
 const WEEKS = 78;
-const CASH52_BEFORE_PAYOFFS = 78240; // re-baselined 2026-12-11 again, on main's new jobs and born traits merged with the rising alert (was 92960 that morning, on the branch alone): the same noise both ways. Before that, re-baselined 2026-12-11 to the measured median after a rising alert started bringing guards on quiet runs (owner's call, decision log; was 79930): the rule fires on about 1 job in 150 and made pay per job slightly lower in a 12-seed check, but any changed roll reroutes a whole year (one seed went from 298,460 to 169,000), so this median moves 10-15% on any change to a roll. Before that, re-baselined 2026-12-04 to the measured median after heist prep started running long like other jobs (owner's call, decision log; was 95940, measured 90250 just before): the sim's five-runner crew lets more prep expire untaken (18 of 48 steps failed on 16 seeds, was 6), so the finale pays less and the long prep ties runners up. Before that, re-baselined 2026-11-24 to the measured median after routine work stopped rolling twists (was 71730: careful crews walked away from routine twists and lost the pay; the owner accepts a richer year one, with more costs such as weapons to come). Before that, re-baselined 2026-11-17 to the measured median after fourteen more jobs moved to engine 2 and the miss bonus (was 82800: median 71730, 13% lower, mostly fights costing more on engine 2); before that, 2026-11-15 for The Wrong Fare (was 73900); derived, not measured: the with-payoffs median 84040 less the +1.5% the payoffs added in the last measured set. Earlier: median cash at week 52 without slice 4's payoffs, same 60 runs, with heists and Rao's own prep jobs (2026-11-07; 62820 with stand-in prep; was 43570 with the jobs added 2026-11-04, 39750 before them)
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 
-function playAll() {
+// payoffs: false plays the same seeds with fame's payoffs off, to week 52 only (all the cash check reads).
+function playAll({ weeks = WEEKS, payoffs = true } = {}) {
   const n = Math.max(1, Math.min(4, cpus().length));
   const parts = Array.from({ length: n }, (_, k) => SEEDS.filter((s) => s % n === k));
   return Promise.all(parts.map((seeds) => new Promise((ok, fail) => {
-    const w = new Worker(new URL('./fame-sim-worker.js', import.meta.url), { workerData: { seeds, weeks: WEEKS, lead: process.env.SIM_LEAD === '1' } });
+    const w = new Worker(new URL('./fame-sim-worker.js', import.meta.url), { workerData: { seeds, weeks, payoffs, lead: process.env.SIM_LEAD === '1' } });
     w.once('message', ok); w.once('error', fail);
   }))).then((r) => r.flat());
 }
 
 test('fame over 78 careful weeks: when Elite arrives, how common it is, deaths unchanged', { timeout: 30 * 60 * 1000 }, async () => {
   const runs = await playAll();
+  const without = await playAll({ weeks: 52, payoffs: false });
   assert.equal(runs.length, SEEDS.length);
+  assert.equal(without.length, SEEDS.length);
   const firsts = runs.map((r) => r.firstElite).filter((w) => w != null);
   const share = firsts.length / runs.length;
   const m = median(firsts);
@@ -63,8 +75,9 @@ test('fame over 78 careful weeks: when Elite arrives, how common it is, deaths u
   const vets = runs.map((r) => r.firstVeteran).filter((w) => w != null);
   const deathsPerRun = runs.reduce((n, r) => n + r.deaths, 0) / runs.length;
   const cash52 = median(runs.map((r) => r.cash52));
+  const cash52Without = median(without.map((r) => r.cash52));
   const named = median(runs.map((r) => r.namedOffers));
-  console.log({ share, medianFirstElite: m, earliest: Math.min(...firsts), latest: Math.max(...firsts), elitesBy52: by52, lapsed, veteranShare: vets.length / runs.length, medianFirstVeteran: median(vets), deathsPerRun, cash52, named });
+  console.log({ share, medianFirstElite: m, earliest: Math.min(...firsts), latest: Math.max(...firsts), elitesBy52: by52, lapsed, veteranShare: vets.length / runs.length, medianFirstVeteran: median(vets), deathsPerRun, cash52, cash52Without, named });
 
   // Elite: the owner's target, first around week 20-30, one or two by week 52.
   assert.ok(Math.min(...firsts) >= 12, 'Elite needs twelve active weeks');
@@ -77,8 +90,8 @@ test('fame over 78 careful weeks: when Elite arrives, how common it is, deaths u
   // Promotion: a veteran in most long runs, around the season's three-quarter mark.
   assert.ok(vets.length / runs.length >= 0.8, `runs with a promoted veteran: ${vets.length / runs.length}`);
   assert.ok(median(vets) >= 36 && median(vets) <= 56, `median first veteran week ${median(vets)}`);
-  // Money: fame's payoffs keep median cash at week 52 within 10% of where it was without them.
-  assert.ok(Math.abs(cash52 - CASH52_BEFORE_PAYOFFS) / CASH52_BEFORE_PAYOFFS <= 0.1, `median cash at week 52: ${cash52}`);
+  // Money: fame's payoffs keep median cash at week 52 within 10% of the same runs without them (paired, 2026-12-11).
+  assert.ok(Math.abs(cash52 - cash52Without) / cash52Without <= 0.1, `median cash at week 52: ${cash52} with fame's payoffs, ${cash52Without} without`);
   // Named offers: a handful a run once there's an Elite (about one week in five, from week ~26).
   assert.ok(named >= 3 && named <= 12, `median named offers a run: ${named}`);
   // Deaths: the rules test's band (under 0.1 a run); 0 on these runs before and after this slice.
