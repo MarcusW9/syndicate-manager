@@ -5633,3 +5633,73 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .siteplan--art .sp-label { fill: #b5bdc9; stroke: rgba(5, 6, 10, 0.9); stroke-width: 3px; stroke-linejoin: round; }
 .siteplan--art .sp-label--hi { fill: #e9eef2; }
 .hallpage__plan .siteplan--art ~ .bgrid .bpart__name, .bplan .siteplan--art ~ .bgrid .bpart__name { paint-order: stroke; stroke: rgba(5, 6, 10, 0.85); stroke-width: 3px; stroke-linejoin: round; }
+
+
+/* ---- A building from the side, with its people (2026-12-10; ui/sideview.js, ui/sideart.js, ui/figure.js, ui/figrig.js) ----
+   The picture is 1560 units wide; --u is one unit (the scene is a size container). A person is a 0×0 box at their feet (or, lying,
+   at their face on the pillow) with the figure's 120 × 210 drawing around it; .pf-hit is the tap target (44px at least). On a
+   phone the scene is drawn about twice the screen's width and scrolls sideways, so the people stay big enough to read. */
+.sv-wrap { position: relative; margin: 8px 0 6px; }
+.sv-wrap > .sv-scene { margin: 0 auto; }
+.sv-scene { position: relative; width: 100%; aspect-ratio: var(--ar); container-type: inline-size; --u: calc(100cqw / 1560); overflow: hidden; background: #07090d; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.sv-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sv-room { position: absolute; z-index: 1; min-height: 44px; margin: -12px 0 0 -6px; padding: 0 8px; border: 0; background: transparent; color: var(--accent-2); font: 700 max(9px, calc(17 * var(--u))) var(--display); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+/* Building in the side view (2026-12-10): each room's name is a button; the plate behind it shows where it is tapped */
+.sv-room::before { content: ''; position: absolute; inset: 12px 0; z-index: -1; background: rgba(9, 11, 15, 0.8); clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); }
+.sv-room.is-empty { color: #f2d541; }
+.sv-room.is-empty::before { background: rgba(9, 11, 15, 0.86); box-shadow: inset 0 0 0 1px rgba(242, 213, 65, 0.6); }
+.sv-room.is-on::before { background: #0b3a38; box-shadow: inset 0 0 0 1px var(--accent-2); }
+.sv-room:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -10px; }
+.sv-pick { position: absolute; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 3px var(--accent-2), inset 0 0 40px rgba(61, 232, 216, 0.25); }
+.sv-floor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+.sv-sheet .btiles { margin-top: 8px; }
+.sv-sheet .btile.is-off { opacity: 0.55; }
+/* A raid's day in the side view (2026-12-10, owner's pick "Side view alarm"): the red wash pulses, the banner says it, and
+   everyone kitted up wears a blinking mark */
+.sv-wash { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(120, 10, 30, 0.12); box-shadow: inset 0 0 calc(160 * var(--u)) calc(40 * var(--u)) rgba(255, 40, 70, 0.55); animation: sv-wash 1.1s ease-in-out infinite; }
+@keyframes sv-wash { 50% { opacity: 0.45; } }
+.sv-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 8px; padding: 8px 16px; background: linear-gradient(180deg, #3a0f18, #24080e); border: 1px solid #ff3d5f; box-shadow: 0 0 24px rgba(255, 61, 95, 0.45); color: #ffd0da; font: 700 0.95rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.sv-banner span { font: 500 0.85rem var(--body, sans-serif); letter-spacing: 0; text-transform: none; color: #f2b8c4; }
+.pf .pf-alert { display: none; position: absolute; left: 0; top: calc((var(--ft, -196) - 40) * var(--u)); transform: translateX(-50%); width: max(8px, calc(22 * var(--u))); height: max(11px, calc(30 * var(--u))); background: #ff3d5f; clip-path: polygon(30% 0, 70% 0, 62% 62%, 38% 62%, 38% 74%, 62% 74%, 62% 100%, 38% 100%); animation: pf-blink 0.5s steps(2) infinite; }
+.pf.is-raid .pf-alert { display: block; }
+@keyframes pf-blink { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .sv-wash, .pf .pf-alert { animation: none; } }
+.sv-fl { position: absolute; z-index: 1; transform: translateY(-100%); padding: 0 5px; background: rgba(9, 11, 15, 0.7); color: #c9d2da; font: 700 max(10px, calc(26 * var(--u))) var(--display); letter-spacing: 0.08em; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.sv-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0 0 8px; }
+.pf { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; transition: left var(--d, 1s) linear, top var(--d, 1s) linear; }
+.pf .pf-svg { display: block; position: absolute; left: calc(-60 * var(--u)); top: calc(-200 * var(--u)); width: calc(120 * var(--u)); height: calc(210 * var(--u)); overflow: visible; }
+.pf.is-left .pf-svg { transform: scaleX(-1); }
+.pf:not(.is-left) :is(.rb, .sf), .pf.is-left :is(.rf, .sb) { display: none; }
+.pf:not(.is-lie) .pf-blanket, .pf.is-lie .pf-shadow { display: none; }
+.pf:not(.is-aim) .pf-w-held, .pf.is-aim .pf-w-rest { display: none; }
+.pf .pf-face-shut, .pf.is-shut .pf-face { display: none; }
+.pf.is-shut .pf-face-shut { display: inline; }
+.pf.is-picked { z-index: 4; }
+.pf.is-picked .pf-svg { filter: drop-shadow(0 0 calc(6 * var(--u)) var(--accent-2)); }
+.pf-hit { position: absolute; left: 0; top: calc(var(--ft) * var(--u)); transform: translateX(-50%); width: max(44px, calc(70 * var(--u))); height: max(44px, calc(-1 * var(--ft) * var(--u))); padding: 0; border: 0; background: transparent; pointer-events: auto; cursor: pointer; }
+.pf.is-lie .pf-hit { top: calc(-50 * var(--u)); left: calc(-30 * var(--u)); transform: none; width: max(44px, calc(210 * var(--u))); height: max(44px, calc(70 * var(--u))); }
+.pf.is-lie.is-left .pf-hit { left: calc(-180 * var(--u)); }
+.pf-card { position: absolute; z-index: 5; left: 0; bottom: calc(-1 * var(--ft) * var(--u) + 10px); transform: translateX(var(--cx, -50%)); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px; background: rgba(9, 11, 15, 0.95); border: 1px solid var(--accent-2); pointer-events: auto; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.pf-card[hidden] { display: none; }
+.pf.is-lie .pf-card { bottom: calc(60 * var(--u) + 10px); }
+.pf-card__t { display: grid; line-height: 1.2; }
+.pf-card__t b { font: 700 0.9rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.pf-card__t small { color: var(--muted); font-size: 0.76rem; }
+.pf.is-hurt .pf-card__t small { color: #ff8aa0; }
+.pf-z { position: absolute; left: calc(14 * var(--u)); top: calc(-64 * var(--u)); color: #9fc3d6; font: 700 max(9px, calc(26 * var(--u))) var(--display); font-style: normal; animation: pf-z 3.2s ease-in-out infinite; pointer-events: none; }
+.pf-z + .pf-z { left: calc(34 * var(--u)); top: calc(-90 * var(--u)); font-size: max(7px, calc(18 * var(--u))); animation-delay: 1.6s; }
+.pf.is-left .pf-z { left: calc(-30 * var(--u)); }
+.pf.is-left .pf-z + .pf-z { left: calc(-50 * var(--u)); }
+@keyframes pf-z { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+@media (prefers-reduced-motion: reduce) { .pf-z { animation: none; } .pf { transition: none; } }
+.sv-who { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.sv-who__b { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 4px 8px; background: transparent; border: 1px solid var(--line); color: var(--text); text-align: left; cursor: pointer; }
+.sv-who__b > span { display: grid; line-height: 1.25; }
+.sv-who__b b { font: 700 0.86rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.sv-who__b small { color: var(--muted); }
+.sv-who .is-hurt small { color: #ff8aa0; }
+.sv-who .is-away { opacity: 0.6; }
+@media (max-width: 699px) {
+  .sv-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .sv-scene { width: 190%; }
+}

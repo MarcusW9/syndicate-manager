@@ -27,6 +27,7 @@ import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap } from './city.js';
 import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
+import { mountSideView } from './sideview.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
 import { renderPlan, fitPlan, whenJossReads } from './plan.js';
@@ -218,6 +219,7 @@ export function render() {
   fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
   fitRoster(root); // the roster is one screen on a desktop, its list and side column scrolling inside (ui/crew.js); a no-op elsewhere
+  mountSideView(root); // a building's side view: its people take their poses and walk about (ui/sideview.js); a no-op elsewhere
   fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
