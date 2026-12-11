@@ -136,7 +136,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
   }, rng);
-  // A passed roll on a loud run's first guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.
+  // A passed roll on a loud run's guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.
   if (ambush) { b.ambush = true; Fight.startClose(b); if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
   b.auto = false;
   b.startLines = [];

@@ -10,7 +10,7 @@ import { autoStep, autoRun } from '../src/core/autorun.js';
 import { coverage } from '../src/core/squad.js';
 import { buildBattle, playRound, battleOdds, hitFor, weaponOf, armourOf, maxHp, partingShots, guardPosts, guardsFor, BATTLE } from '../src/core/battle.js';
 import { ordersDecision, incidentDifficulty, incidentById } from '../src/core/incidents.js';
-import { INCIDENTS } from '../src/data/incidents.js';
+import { INCIDENTS, ALERT_FIGHT } from '../src/data/incidents.js';
 import { makeRng } from '../src/core/rng.js';
 import { feedItems } from '../src/core/feed.js';
 import { playMission, randomPolicy, arm } from './play.js';
@@ -83,13 +83,12 @@ test('gear in a fight: weapons do damage, armour soaks it flat, a hit that lands
 
 // --- when fights happen ------------------------------------------------------------------------
 
-test('a fight starts when a danger incident goes unsaved, or on a loud run for the first guard whatever the roll', () => {
+test('a fight starts when a danger incident goes unsaved, or whatever the roll on a loud run or at alert 2 (2026-12-10: every guard, not the first)', () => {
   let fights = 0;
   let loudWins = 0;
   for (let seed = 1; seed <= 400; seed++) {
     const am = autoRun(begin(seed, 'exit_interview', APPROACHES[seed % 4], { n: 2 + (seed % 2) }), 'steady').activeMission;
     const ev = am.events;
-    let first = true;
     ev.forEach((e, i) => {
       if (e.kind !== 'battle' || e.phase !== 'start') return;
       fights++;
@@ -100,11 +99,11 @@ test('a fight starts when a danger incident goes unsaved, or on a loud run for t
       assert.ok(incidentById(ev[j].incident).danger, `seed ${seed}: ${ev[j].incident} is danger`);
       const loud = am.approach === 'loud' || ev.slice(0, j).some((x) => x.kind === 'decision' && /loud/i.test(x.choice ?? ''));
       const unsaved = !ev[j].success && saved.every((x) => x === false);
+      const alertBefore = Number((ev[j].notes ?? []).map((n) => /^alert \+(\d+)/.exec(n)?.[1]).find(Boolean) ?? 0);
       if (!unsaved) {
-        assert.ok(loud && first, `seed ${seed}: only the first guard of a loud run fights when it wasn't lost`);
+        assert.ok(loud || alertBefore >= ALERT_FIGHT, `seed ${seed}: a guard that wasn't lost fights only on a loud run or at alert ${ALERT_FIGHT}`);
         if (ev[j].success) { loudWins++; assert.match(e.text, /jump/, 'a won roll gets the jump on them'); }
       }
-      first = false;
     });
   }
   assert.ok(fights > 30 && loudWins > 10, `saw ${fights} fights, ${loudWins} ambushes`);
@@ -405,4 +404,83 @@ test('a v25 or v26 save upgrades: jobs get no fight on, and know if they have fo
   assert.ok(back.activeMission.battle, 'the fight is still there');
   const done = autoRun(back, 'steady');
   assert.equal(done.activeMission.done, true);
+});
+
+test('going loud makes the rest of the job a fight: every guard after it, and the target, even after an earlier fight (2026-12-10)', () => {
+  // The report: a run fought on the way in, hit the alarm, went loud, and met no more fights on the way to the target.
+  // Each run here has guards still ahead; it is marked as having fought already, the alarm goes up, and the crew goes loud.
+  const fights = (x) => x.activeMission.events.filter((e) => e.kind === 'battle' && e.phase === 'start').length;
+  let checked = 0;
+  for (let seed = 1; seed <= 40 && checked < 8; seed++) {
+    const s = begin(seed, 'warehouse', APPROACHES[seed % 4], { n: 4 });
+    const am = s.activeMission;
+    const next = guardPosts(am)[0];
+    if (!next) continue;
+    am.fought = true;
+    am.pending = { kind: 'alert' };
+    let t = M.resolvePending(s, 'loud');
+    assert.equal(t.activeMission.wentLoud, true);
+    const posts = guardPosts(t.activeMission);
+    assert.ok(posts.some((p) => p.zone === 'target' && p.incident === 'hold'), `seed ${seed}: the target is a room to hold once loud`);
+    for (const q of t.activeMission.queue.slice(t.activeMission.step)) {
+      if (q.type === 'incident' && q.id !== 'finaleFight') assert.ok(posts.some((p) => p.step === t.activeMission.queue.indexOf(q)), `seed ${seed}: ${q.id} in ${q.zone} has guards once loud`);
+    }
+    const before = fights(t);
+    for (let g = 0; g < 300 && !t.activeMission.done && !t.activeMission.battle && t.activeMission.step <= next.step; g++) {
+      t = t.activeMission.pending ? M.resolvePending(t, M.describePending(t).choices.find((c) => !c.exit && c.id !== 'fight')?.id ?? M.describePending(t).choices.find((c) => c.exit).id) : autoStep(t, { force: true });
+    }
+    if (t.activeMission.done && fights(t) === before) continue; // a crisis took the crew out before the guards
+    assert.ok(fights(t) > before, `seed ${seed}: the guards after going loud were a fight`);
+    checked++;
+  }
+  assert.ok(checked >= 3, `checked ${checked} runs`);
+});
+
+test('a loud run fights every guard in its way, not only the first (2026-12-10)', () => {
+  let twice = 0; let runs = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    // A seasoned, armed crew (every stat +4, a sidearm and a vest), so the run lives past its first fight.
+    const g = createNewGame({ seed, startCrew: 'fresh' });
+    for (const op of g.crew) { for (const k of Object.keys(op.stats)) op.stats[k] = Math.min(20, op.stats[k] + 4); arm(g, op.id, 'pistol:verified', 'vest:verified'); }
+    g.jobs = [];
+    addOffer(g, 'exit_interview');
+    const s = M.startMission(g, g.jobs[0].id, g.crew.slice(0, 3).map((o) => o.id), 'loud');
+    const am = autoRun(s, 'committed').activeMission;
+    const starts = am.events.filter((e) => e.kind === 'battle' && e.phase === 'start').length;
+    // Every danger incident the run met with guards in it was a fight, whatever the roll.
+    const guarded = am.events.filter((e) => e.kind === 'roll' && e.incident && INCIDENTS[e.incident]?.danger && INCIDENTS[e.incident]?.guards).length;
+    assert.ok(starts >= guarded, `seed ${seed}: ${guarded} guards met, ${starts} fights`);
+    runs++;
+    if (starts >= 2) twice++;
+  }
+  assert.ok(twice / runs > 0.3, `loud runs with two fights or more: ${twice}/${runs}`);
+});
+
+test('a quiet run at alert 2 meets guards: what is left short of the target is a guard, and every guard a fight (2026-12-10)', () => {
+  let checked = 0;
+  for (let seed = 1; seed <= 40 && checked < 6; seed++) {
+    const s = begin(seed, 'exit_interview', APPROACHES[seed % 4] === 'loud' ? 'stealth' : APPROACHES[seed % 4], { n: 3 });
+    const am = s.activeMission;
+    am.alert = 1;
+    const quiet = guardPosts(am).map((p) => p.step);
+    am.alert = ALERT_FIGHT;
+    const posts = guardPosts(am);
+    am.queue.forEach((q, i) => {
+      if (q.type !== 'incident' || q.zone === 'target') return;
+      assert.ok(posts.some((p) => p.step === i), `seed ${seed}: ${q.id} in ${q.zone} is a guard at alert ${ALERT_FIGHT}`);
+    });
+    assert.ok(posts.every((p) => p.zone !== 'target' || quiet.includes(p.step)), `seed ${seed}: the target stays as it was`);
+    // The first guard is a fight whatever the roll.
+    let t = s;
+    for (let g = 0; g < 200 && !t.activeMission.done && !t.activeMission.battle && !t.activeMission.events.some((e) => e.kind === 'roll' && e.incident); g++) {
+      t = t.activeMission.pending ? M.resolvePending(t, M.describePending(t).choices.find((c) => c.exit).id) : autoStep(t, { force: true });
+      if (t.activeMission.alert < ALERT_FIGHT && !t.activeMission.done) t.activeMission.alert = ALERT_FIGHT;
+    }
+    const roll = t.activeMission.events.find((e) => e.kind === 'roll' && e.incident);
+    if (!roll) continue;
+    assert.ok(roll.incident === 'guard' || INCIDENTS[roll.incident].danger, `seed ${seed}: the first incident (${roll.incident}) had guards in it`);
+    assert.ok(t.activeMission.events.some((e) => e.kind === 'battle' && e.phase === 'start'), `seed ${seed}: it was a fight`);
+    checked++;
+  }
+  assert.ok(checked >= 3, `checked ${checked}`);
 });
