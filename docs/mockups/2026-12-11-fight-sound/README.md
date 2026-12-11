@@ -12,3 +12,14 @@ Open `index.html` in a browser (on an iPhone, silent switch off). Every sound is
 - **Playback**: one at a time (today's stage timings, `ui/fightstage.js MS`, 160 ms gaps) or overlapping (shots 0.17 s apart, return fire 0.35 s after the crew's first shot, the headshot, a runner going down and the alarm alone). The good round takes 6.6 s one at a time and 3.2 s overlapping.
 - **How it would behave**: paces (Watch everything, Fast only big moments, Resolve the end), at most six sounds at once with big moments ducking the rest, ours heavier than theirs, a Sound row in Settings (On / Big moments only / Off, volume, 70% default), the silent switch respected, haptics with the iOS wrap.
 - **Questions**: which palette; one palette or the fight in one and the taps in another; on by default; Fast with the big moments or silent.
+
+## Round 2 (2026-12-11): sound by sound
+
+Owner, on round 1: "Can we break it up sound by sound with options. I don't like the guitar sound really. The blaster sounds are OK but they lack depth", then "maybe refer to ElevenLabs free sounds or open-source free ones".
+
+- **Sound by sound**: the three palettes are gone; each of the 28 sounds has 3 to 5 options (97 in all). Tapping one plays it and makes it the pick; the stage plays a round with the picks; a Your picks box copies them as text to paste back. Picks are kept in the browser.
+- **The guitar is gone**: round 1's bow loose was a plucked string (it rang like a guitar). The bow's options are now a thwip, a recorded whoosh, a lit-string zap and a swish; the pin is a thunk and a strain, or an electric tether.
+- **Depth for the blasters**: each shot is now two detuned oscillators through a resonant filter that closes as the pitch falls, a low thump under it (140 Hz falling to 35), a click on top and a short tail into a room. Round 1's blaster stays as an option to compare.
+- **Free recordings**: 46 recordings from Meta's Open Sound pack (CC0, `sounds/LICENSE.md`), converted to small mono MP3s (732 KB in all): punches, kicks, whooshes, bone cracks, metal hits, shell casings, footsteps, two male grunts, electronic and orchestral win and loss stings, sci-fi UI ticks. It has no gunshots, so guns are synth or a recording with synth under it (Mix).
+- **Not included**: plinkfx (303 CC0 game sounds as code, with gunshot, shotgun, railgun, blaster and plasma; its npm install was refused in this session; its gallery can be heard at maximilianfeix.github.io/plinkfx). ElevenLabs (sound from a description; not reachable from here, needs the owner's account; its terms for a commercial game to be checked).
+- **The radio** is now a switch (Off / On) over whatever is picked.
