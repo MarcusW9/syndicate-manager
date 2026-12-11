@@ -26,7 +26,7 @@ export const FIGHT_RECIPES = {
 | `count` | How many enemies in the wave | 1 or more, or a range `[min, max]`. A wave of 1 never runs (a lone arrival). |
 | `kind` | Who they are | Optional. Left out, the wave sends who the clocks send (`reinforceKind`): the job's `opposition` grunt (police or corporate), else the district's first kind. Or name one: `hired`, `corp`, `drone`, `enforcer`, `police`, `secforce`, `riotPolice`, `policeDrone`, `gunDrone`, `houndDrone`, `swarmDrone` (`data/fights.js ENEMIES`). |
 | `kind` as a list | A choice of who comes | `['hired', 'enforcer']`: each offer draws one. |
-| `kind` as a squad | A leader and their people | A force with a leader in `OPPOSITION` (today `riot`): the wave comes as the leader and the rest of the count in its grunts, the same round (`resolveWaves`, 2026-12-11). `{ count: 2, kind: ['riot', 'police'] }` is a riot officer and a patrol officer, or two patrol officers. List the squad first: the sims' hard end takes the first kind. |
+| `kind` as a squad | A leader and their people | A force with a leader in `OPPOSITION` (today `riot`): the wave comes as the leader and the rest of the count in its grunts, the same round (`resolveWaves`, 2026-12-11). `{ count: 2, kind: ['riot', 'police'] }` is the riot squad, or two patrol officers; a force may give its own size (`waveCount`: the riot squad is three strong whatever the count). List the squad first: the sims' hard end takes the first kind. |
 | `maxExtraEnemies` | Cap on the *reactive* arrivals: backup calls, the alarm clock, the pressure clock | Optional; default `FIGHT.maxExtraEnemies` (2). Waves never count toward it. |
 
 ## Ranges: the same job, a different fight (2026-12-03)

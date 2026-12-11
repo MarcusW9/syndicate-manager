@@ -333,6 +333,6 @@ export const FIGHT_RECIPES = {
   data_scrub: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: [2, 3], kind: 'drone' }] }, // the ceiling-track security drones come down off their rails (two or three), in place of the alarm's reinforcements
   quiet_hours: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'drone' }] }, // the drone over the courtyard calls its pair, in place of the alarm's reinforcements
   kidnap: { waves: [{ round: [4, 6], count: 2, kind: ['riot', 'police'] }] }, // somebody called the police about the noise: a patrol pair comes up the street, or a riot officer leads one (2026-12-11)
-  low_water: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: 2, kind: ['riot', 'police', 'policeDrone'] }] }, // the Wet Sleeve patrol on the service road comes over, a riot officer at its head (2026-12-11), or puts its spotters up
+  low_water: { maxExtraEnemies: 0, waves: [{ round: [3, 4], count: 2, kind: ['riot', 'police', 'policeDrone'] }] }, // the Wet Sleeve patrol on the service road comes over, or its riot squad (three strong, 2026-12-11), or puts its spotters up, in place of the alarm's reinforcements
   quarter_to_two: { waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the police boat's beam finds the pier: officers off the launch, or its spotters
 };
