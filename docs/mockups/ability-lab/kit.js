@@ -138,5 +138,47 @@
     copy.onclick = () => { try { navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied'; } catch (e) { copy.textContent = 'Select the text above'; } };
     summary();
   }
-  window.Kit = { ang, bow, arrow, place, fly, lint, threat, spawn, moveTo, plate, el, st, wait, tapWait, ease, tween, lerp, arcPt, scene, P, setHp, dmg, heal, focus, use, float, label, ring, sparks, shake, bolt, grow, fade, orb, glow, bars, dim, gone, NAME, COL, ability, render, abilities, CREW, FOES };
+  // A billowing cloud (2026-12-11, the Frost Grenade's picked look; shared by frost pieces): soft puffs inside one group, blurred and churned
+  // by an animated turbulence filter, rolling out low from `at` to about R, then drifting and thinning over `linger`. onEdge(edge) is
+  // called each frame while it rolls (edge: how far it reaches, in y-squashed units). Resolves when it has rolled out; it thins by itself.
+  // { strength }: how hard the edges churn (1 = the grenade's). Returns { rolled, gone } promises.
+  function cloud(u, at, { R = 56, roll = 1100, linger = 1700, N = 26, strength = 1, peak = 1, onEdge = null } = {}) {
+    const fid = 'kc' + Math.floor(Math.random() * 1e9);
+    const defs = el('defs', {}, u.fx0);
+    const f = el('filter', { id: fid, x: '-40%', y: '-40%', width: '180%', height: '180%' }, defs);
+    const turb = el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.045 0.07', numOctaves: 3, seed: 1 + Math.floor(Math.random() * 9), result: 'n' }, f);
+    const disp = el('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }, f);
+    el('feGaussianBlur', { in: 'd', stdDeviation: 2.2 }, f);
+    const g = el('g', { filter: `url(#${fid})` }, u.fx);
+    const puffs = [];
+    for (let i = 0; i < N; i++) {
+      const heart = i < 6;
+      const a = (i / N) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+      const reach = heart ? R * (0.1 + Math.random() * 0.18) : R * (0.46 + Math.random() * 0.54);
+      const r1 = heart ? R * (0.25 + Math.random() * 0.09) : R * (0.16 + Math.random() * 0.14);
+      const born = heart ? i * 0.04 : 0.13 + Math.random() * 0.47;
+      const c = el('circle', { cx: at[0], cy: at[1], r: 1, fill: reach > R * 0.55 ? '#cdeeff' : '#f4fbff', opacity: 0 }, g);
+      puffs.push({ c, a, reach, r1, born, peak: (reach > R * 0.55 ? 0.55 : 0.75) * peak, drift: 4 + Math.random() * 6 });
+    }
+    let rolledRes; const rolled = new Promise((r) => { rolledRes = r; });
+    const gone = tween(roll + linger, (_, t) => {
+      const ms = t * (roll + linger); const k0 = Math.min(1, ms / roll); const wind = Math.max(0, (ms - roll) / linger);
+      disp.setAttribute('scale', ((6 + 6 * k0) * strength).toFixed(1));
+      turb.setAttribute('baseFrequency', `${(0.045 + 0.01 * Math.sin(ms / 260)).toFixed(4)} ${(0.07 + 0.012 * Math.cos(ms / 310)).toFixed(4)}`);
+      let edge = 0;
+      for (const p of puffs) {
+        const tt = Math.max(0, Math.min(1, (k0 - p.born) / (1 - p.born))); const k = ease.out(tt);
+        const x = at[0] + Math.cos(p.a) * p.reach * k + wind * p.drift, y = at[1] + Math.sin(p.a) * p.reach * k * 0.72 - wind * 3;
+        const r = 1 + (p.r1 - 1) * k + wind * 4;
+        p.c.setAttribute('cx', x.toFixed(1)); p.c.setAttribute('cy', y.toFixed(1)); p.c.setAttribute('r', r.toFixed(1));
+        p.c.style.opacity = (p.peak * Math.min(1, tt * 2.5) * (1 - wind)).toFixed(3);
+        edge = Math.max(edge, p.reach * k + r * 0.6);
+      }
+      if (onEdge && k0 < 1) onEdge(edge);
+      if (k0 >= 1 && rolledRes) { if (onEdge) onEdge(Infinity); rolledRes(); rolledRes = null; }
+    }).then(() => { g.remove(); defs.remove(); if (rolledRes) rolledRes(); });
+    return { rolled, gone };
+  }
+
+  window.Kit = { cloud, ang, bow, arrow, place, fly, lint, threat, spawn, moveTo, plate, el, st, wait, tapWait, ease, tween, lerp, arcPt, scene, P, setHp, dmg, heal, focus, use, float, label, ring, sparks, shake, bolt, grow, fade, orb, glow, bars, dim, gone, NAME, COL, ability, render, abilities, CREW, FOES };
 })();
