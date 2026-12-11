@@ -62,4 +62,20 @@ Per row, Grenadier alone and with Ice Rounds (freezes and shatters a fight):
 
 ## Enemies at twice their HP (`TOUGH=2`)
 
-To follow in the next commit.
+```
+| line-up | won | HP lost / runner | runners downed | deaths / 100 fights | rounds |
+| --- | --- | --- | --- | --- | --- |
+| none | 78% | 12.0 | 12% | 3.1 | 4.8 |
+| ricochet | 82% | 9.8 | 9% | 2.5 | 4.3 |
+| ricochet + ice rounds | 88% | 6.8 | 6% | 1.8 | 4.4 |
+| ice rounds | 81% | 10.2 | 10% | 2.3 | 4.9 |
+| frost grenade | 81% | 10.5 | 10% | 2.4 | 5.2 |
+| grenade + ice rounds | 85% | 8.4 | 8% | 2.0 | 5.2 |
+| grenade + incendiary | 84% | 9.4 | 9% | 2.1 | 5.0 |
+| grenade + ice rounds x3 | 90% | 6.2 | 5% | 1.3 | 5.3 |
+| grenadier | 88% | 6.9 | 6% | 1.9 | 4.3 |
+| grenadier + ice rounds | 90% | 5.9 | 5% | 1.5 | 4.4 |
+| grenadier + incendiary | 89% | 6.4 | 6% | 1.5 | 4.2 |
+```
+
+Where bodies last, Grenadier sits with Ricochet with Ice Rounds (6.9 against 6.8 HP lost per runner) and with Ice Rounds just ahead (5.9), a little ahead of three Ice Rounds carriers with the plain grenade (6.2). About 3 to 4 freezes and 1.5 to 1.8 shatters a fight from threat 3 up. No deaths on cautious or steady in any Grenadier row.
