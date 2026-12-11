@@ -5686,6 +5686,11 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .oppanel__ph { padding-left: 0; }
 .oppanel__ph .jx-ph__t { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .oppanel__ph .jx-ph__t .rx-light { vertical-align: 1px; }
+/* On a phone the strip wraps to a second line rather than cut "RUNNER // INFILTRATOR // GLASS HEIGHTS" short (2026-12-11, caught by
+   scripts/capture-person-check.mjs at 360 and 390). */
+@media (max-width: 560px) {
+  .oppanel__ph .jx-ph__t { white-space: normal; overflow: visible; text-overflow: clip; padding: 8px 0; line-height: 1.5; }
+}
 .oppanel__back { align-self: stretch; min-height: 44px; padding: 0 14px 0 16px; background: none; border: 0; border-right: 1px solid var(--dsp-hair); color: var(--dsp-teal); font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
 .oppanel__back:hover, .oppanel__back:focus-visible { background: rgba(111, 184, 176, 0.08); }
 .ophd { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 22px; align-items: start; padding: 14px 16px 12px; }
