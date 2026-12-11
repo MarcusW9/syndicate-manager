@@ -180,7 +180,8 @@ export const OPPOSITION = {
   // A drone force (owner, 2026-12-06): a gun platform leads, scouts fill the rest; the clocks send scouts.
   drones: { grunt: 'drone', leader: 'gunDrone', extra: 0 },
   // A riot squad (police variety, 2026-12-10): a riot officer leads, patrol officers fill the rest; the clocks send patrol officers.
-  riot: { grunt: 'police', leader: 'riotPolice', extra: 0 },
+  // As a wave (2026-12-11, Kidnap and Low Water), always three strong: the riot officer and two patrol officers, whatever the wave's count.
+  riot: { grunt: 'police', leader: 'riotPolice', extra: 0, waveCount: 3 },
 };
 
 // The threats an enemy's deck can draw. `answers` are the responses that stop one; `radio` ones are
@@ -331,7 +332,7 @@ export const FIGHT_RECIPES = {
   // Drones at the jobs whose stories already have them (2026-12-11, the same ask; docs/sims/drone-waves-2026-12-11.md).
   data_scrub: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: [2, 3], kind: 'drone' }] }, // the ceiling-track security drones come down off their rails (two or three), in place of the alarm's reinforcements
   quiet_hours: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'drone' }] }, // the drone over the courtyard calls its pair, in place of the alarm's reinforcements
-  kidnap: { waves: [{ round: [4, 6], count: 2, kind: 'police' }] }, // somebody called the police about the noise: a patrol pair comes up the street
-  low_water: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the Wet Sleeve patrol on the service road comes over, or puts its spotters up
+  kidnap: { waves: [{ round: [4, 6], count: 2, kind: ['riot', 'police'] }] }, // somebody called the police about the noise: a patrol pair comes up the street, or a riot officer leads one (2026-12-11)
+  low_water: { maxExtraEnemies: 0, waves: [{ round: [3, 4], count: 2, kind: ['riot', 'police', 'policeDrone'] }] }, // the Wet Sleeve patrol on the service road comes over, or its riot squad (three strong, 2026-12-11), or puts its spotters up, in place of the alarm's reinforcements
   quarter_to_two: { waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the police boat's beam finds the pier: officers off the launch, or its spotters
 };
