@@ -1449,9 +1449,15 @@ function migrate(state) {
     state.version = 121;
   }
   if (state.version === 121) {
-    // v122 (v121 on its branch): a raid's raiders are fixed when its call is posted (2026-12-11, `raid.kinds`, core/raids.js raidKinds), so the call says who is on
-    // the stairs and the fight brings exactly them. A raid called before has none; its fight works them out from the threat, as it did.
+    // v122 (v121 on its branch): a Wall or Hall of Legends entry keeps `page`, a copy of the whole runner on the day they died or retired (core/record.js
+    // pageCopy), for their page (owner, 2026-12-11). What was thrown away before cannot come back: an older entry has none, and its
+    // page shows the short record it kept.
     state.version = 122;
+  }
+  if (state.version === 122) {
+    // v123 (v121 on its branch, then v122): a raid's raiders are fixed when its call is posted (2026-12-11, `raid.kinds`, core/raids.js raidKinds), so the call says who is on
+    // the stairs and the fight brings exactly them. A raid called before has none; its fight works them out from the threat, as it did.
+    state.version = 123;
   }
   repairCrewsOut(state);
   return state;

@@ -35,7 +35,7 @@ import { floorPieces, hallMap, waysIn, postSlots } from './hallbuild.js';
 import { rollTarget } from './risk.js';
 import { FOLLOW } from './piloting.js';
 import { setInjury } from './crew.js';
-import { recordSummary } from './record.js';
+import { recordSummary, pageCopy } from './record.js';
 import { moveCash, money } from './money.js';
 import { GANGS, GRUDGE, grudgeOf, addGrudge, gangsOn } from './gangs.js';
 import { copyState } from './copy.js';
@@ -299,7 +299,7 @@ export function checkRaids(state) {
       continue;
     }
     raid.called = true;
-    raid.kinds = raidKinds(raid, raidThreat(state, raid.district, raid)); // who is on the stairs, fixed now: the call names them and the fight brings them (v122)
+    raid.kinds = raidKinds(raid, raidThreat(state, raid.district, raid)); // who is on the stairs, fixed now: the call names them and the fight brings them (v123)
     const call = callMessage(state, raid);
     state.inbox.unshift(call);
     // Not deciding is a decision (owner, 2026-11-09): the stated plan stands, and with none, whoever is home
@@ -473,7 +473,7 @@ export function finishRaid(state) {
   }
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died holding ${hallName(am.raid && raid?.district)}`, record: recordSummary(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died holding ${hallName(am.raid && raid?.district)}`, record: recordSummary(op), page: pageCopy(op) });
   }
   for (const op of state.crew) if (deaths.length) op.condition.morale = Math.max(0, op.condition.morale - 15);
   const survivors = crew.filter((o) => !deaths.includes(o));
