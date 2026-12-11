@@ -1260,7 +1260,7 @@ export function createStage(svg, deps) {
         else if (s.look === 'ricochet') ricochet(a, b, s);
         else if (s.look === 'slash') slash(a, b, s);
         else if (s.look === 'ping') bolt(a, b, s);
-        else if (s.look === 'through') throughShot(a, b, s);
+        else if (s.look === 'through' && s.arrow) throughShot(a, b, s); // the arrow's own picture; from any other weapon, its usual shot (2026-12-11)
         else if (s.beam) beamShot(a, b, s); // the Liner (2026-12-10), Ricochet from one included
         else if (s.slowmo && s.dur > 0 && !deps.reduced()) slowShot(a, b, s);
         else if (s.counter) counterBlow(a, b, s);

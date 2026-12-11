@@ -2,7 +2,7 @@
 // MEASURES ONLY: nothing in src/ changes and nothing is tuned here. Engine-2 fights (core/fight.js buildFight + playRound, hands-off on
 // the crew's default orders), a crew of three, Endurance 12, Agility 10, Speed 10, no armour, the same seeds for every row.
 //
-//   node scripts/sim-bow.mjs [fights a row=200] [parts=A,B,C]
+//   node scripts/sim-bow.mjs [fights a row=200] [parts=A,B,C,D]
 //
 // DECLARED BEFORE THE RUN.
 // Enemies, three mixes, each at threat 3, 4 and 5 (difficulty 10 + 2 x threat), holdYard:
@@ -25,6 +25,11 @@
 //   and two sidearms; three bows, the first a Stringer with Pinning Shot. Counted: First arrow's hits and drops, and ghost fights
 //   (no gun went off on our side, a bow dropped someone, a Stringer stood: core/runfight.js ghostOf, worth one heat off the job).
 //
+// D · (added 2026-12-11, when the owner opened the bow's pieces to every weapon: "less restrictive and more overlapping combinations")
+//   The bow's pieces on the other weapons, marksman profile (Close combat 12 for the nunchaku rows), the first two runners holding the
+//   build: assault rifle, Liner, sidearm and nunchaku, each with none, Through and Through, Pinning Shot, Surge Arrow and the best pair.
+//   Each piece on another weapon should be worth about what it is on a bow, and no pair far beyond Ricochet's best.
+//
 // Gates and heat are not fight numbers and are read, not simulated: BOW_JOBS 2, the Stringer's 3 bow jobs, Ghost kills' 1 heat.
 import { createNewGame } from '../src/core/state.js';
 import { makeRng } from '../src/core/rng.js';
@@ -32,13 +37,15 @@ import * as F from '../src/core/fight.js';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const N = Number(process.argv[2] ?? 200);
-const PARTS = (process.argv[3] ?? 'A,B,C').split(',');
+const PARTS = (process.argv[3] ?? 'A,B,C,D').split(',');
 const THREATS = [3, 4, 5];
 const RISKS = ['cautious', 'steady', 'committed'];
 const SHOWN = ['steady', 'committed'];
 const MIXES = { street: { site: 'docks' }, corporate: { site: 'heights', opposition: 'corporate' }, drones: { site: 'heights', opposition: 'drones' } };
 const PROFILES = { marksman: { combat: 9, marksmanship: 12 }, even: { combat: 11, marksmanship: 11 } };
 const KIT = { bow: 'bow', assault: 'assault', rifle: 'rifle', sidearm: 'pistol', liner: 'liner' };
+const KIT_D = { ...KIT, nunchaku: 'nunchaku' }; // part D only: part A's rows stay what they were
+PROFILES.brawler = { combat: 9, marksmanship: 12, closeCombat: 12 }; // part D's nunchaku rows
 const pct = (n, d) => `${d ? Math.round((n / d) * 100) : 0}%`.padStart(4);
 const deaths = [];
 
@@ -46,7 +53,7 @@ const deaths = [];
 function crew(seed, profile, kits, builds = [], specs = []) {
   return createNewGame({ seed }).crew.slice(0, 3).map((op, i) => {
     Object.assign(op.stats, { endurance: 12, agility: 10, speed: 10, closeCombat: 8, strength: 10, ...PROFILES[profile] });
-    op.gear = { weapon: { uid: `w-${op.id}`, type: KIT[kits[i]], tier: 'standard' }, armour: null, tool: null, implant: null };
+    op.gear = { weapon: { uid: `w-${op.id}`, type: KIT_D[kits[i]], tier: 'standard' }, armour: null, tool: null, implant: null };
     op.condition = { injury: null };
     op.build = builds[i] ?? null;
     op.spec = specs[i] ? { id: specs[i] } : null;
@@ -62,7 +69,7 @@ function fight({ mix, threat, approach, risk, ops }, i) {
   while (!b.end && b.round < 30) {
     for (const l of F.playRound(b, rng).lines) {
       if (l.status === 'pinned' && l.key !== 'tick') c.pins++;
-      if (/^through(Hit|Crack|Out|Miss)$/.test(l.key)) c.carries++;
+      if (/^through(Round|Beam|Blow)?(Hit|Crack|Out|Miss)$/.test(l.key)) c.carries++; // any weapon's words (2026-12-11)
       if (l.burst && l.key?.startsWith('bounce')) c.bounces++;
       if (/^first(Hit|Crack|Out|Miss)$/.test(l.key)) { c.first++; if (l.key !== 'firstMiss') c.firstHit++; if (l.key === 'firstOut') c.firstOut++; }
     }
@@ -141,6 +148,21 @@ if (PARTS.includes('C')) {
       rows.push(line(name, t, `  first arrow hit ${pct(t.firstHit, t.first)} drop ${pct(t.firstOut, t.first)}  ghost fights ${pct(t.ghost, t.n)}`));
     }
     if (SHOWN.includes(risk)) { say(`\n${mix} · threat ${threat} · stealth · ${risk}`); rows.forEach((r) => say(r)); }
+  }
+}
+
+if (PARTS.includes('D')) {
+  say('\n## D · the bow\'s pieces on every weapon (2026-12-11; marksman, nunchaku rows Close combat 12; the first two runners hold the build)');
+  const PIECES = [['none', null], ['Through', { move: 'throughAndThrough' }], ['Pinning', { move: 'pinningShot' }], ['Surge Arrow', { payload: 'surgeArrow' }], ['Pinning + Surge', { move: 'pinningShot', payload: 'surgeArrow' }], ['Ricochet', { move: 'ricochet' }], ['Ricochet + Surge', { move: 'ricochet', payload: 'surgeArrow' }]];
+  const D = [];
+  for (const kit of ['assault', 'liner', 'sidearm', 'nunchaku']) for (const [p, build] of PIECES) if (!(kit === 'nunchaku' && p.startsWith('Ricochet'))) D.push([`${kit} · ${p}`, kit, build]);
+  for (const mix of Object.keys(MIXES)) for (const threat of [4, 5]) for (const approach of ['loud', 'stealth']) for (const risk of RISKS) {
+    const rows = [];
+    for (const [name, kit, build] of D) {
+      const t = row({ mix, threat, approach, risk, make: (i) => crew(i, kit === 'nunchaku' ? 'brawler' : 'marksman', [kit, kit, kit], [build, build, null]) }, `D ${name}`);
+      rows.push(line(name, t, `  pins/fight ${(t.pins / t.n).toFixed(2)}  carries/fight ${(t.carries / t.n).toFixed(2)}  bounces/fight ${(t.bounces / t.n).toFixed(2)}`));
+    }
+    if (SHOWN.includes(risk)) { say(`\n${mix} · threat ${threat} · ${approach} · ${risk}`); rows.forEach((r) => say(r)); }
   }
 }
 
