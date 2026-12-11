@@ -35,7 +35,7 @@ import { floorPieces, hallMap, waysIn, postSlots } from './hallbuild.js';
 import { rollTarget } from './risk.js';
 import { FOLLOW } from './piloting.js';
 import { setInjury } from './crew.js';
-import { recordSummary } from './record.js';
+import { recordSummary, pageCopy } from './record.js';
 import { moveCash, money } from './money.js';
 import { GANGS, GRUDGE, grudgeOf, addGrudge, gangsOn } from './gangs.js';
 import { copyState } from './copy.js';
@@ -449,7 +449,7 @@ export function finishRaid(state) {
   }
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died holding ${hallName(am.raid && raid?.district)}`, record: recordSummary(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died holding ${hallName(am.raid && raid?.district)}`, record: recordSummary(op), page: pageCopy(op) });
   }
   for (const op of state.crew) if (deaths.length) op.condition.morale = Math.max(0, op.condition.morale - 15);
   const survivors = crew.filter((o) => !deaths.includes(o));

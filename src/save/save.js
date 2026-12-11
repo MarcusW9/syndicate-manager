@@ -1438,6 +1438,12 @@ function migrate(state) {
     // spent this fight) and `suppressing` (in the open this round); a fight saved before reads both missing as 0 and false, so nothing to fill.
     state.version = 120;
   }
+  if (state.version === 120) {
+    // v121: a Wall or Hall of Legends entry keeps `page`, a copy of the whole runner on the day they died or retired (core/record.js
+    // pageCopy), for their page (owner, 2026-12-11). What was thrown away before cannot come back: an older entry has none, and its
+    // page shows the short record it kept.
+    state.version = 121;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -14,7 +14,7 @@ import { ratedStat, traitMods, availability } from '../core/crew.js';
 import { isSworn, oathRead, oathEligible } from '../core/oath.js';
 import { money } from '../core/money.js';
 import { renderLoadout, renderGearSheet } from './gear.js';
-import { itemName } from '../core/gear.js';
+import { itemName, itemTitle } from '../core/gear.js';
 import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { earnedText } from '../core/earned.js';
 import { templateById } from '../core/jobs.js';
@@ -244,12 +244,13 @@ function rosterCard(op, n) {
 /**
  * A name on the Wall as a plaque (2026-12-10, owner's pick B of docs/mockups/2026-12-10-more-columns/): the face (greyed for the
  * fallen), the handle in display caps, name and role, the cause or the epitaph (and a highlight), the day on the foot; a Legend tag.
+ * A tap opens their page (renderFallen, 2026-12-11).
  */
 function plaque(m, line, high, when) {
-  return `<li class="plaque${m.legend ? ' is-legend' : ''}">${face(m, 'md')}
+  return `<li><button class="plaque${m.legend ? ' is-legend' : ''}" data-action="open-op" data-id="${esc(m.id)}" aria-label="${esc(`${m.name} "${m.handle}": ${when}. Open their page`)}">${face(m, 'md')}
     <span class="plaque__handle">${esc(m.handle)}</span><span class="plaque__name">${esc(m.name)} · ${esc(m.role)}</span>
     ${m.legend ? '<span class="plaque__tag">Legend</span>' : ''}
-    <p class="plaque__line">${esc(line)}</p>${high ? `<p class="plaque__high">${esc(high)}</p>` : ''}<p class="plaque__when">${esc(when)}</p></li>`;
+    <span class="plaque__line">${esc(line)}</span>${high ? `<span class="plaque__high">${esc(high)}</span>` : ''}<span class="plaque__when">${esc(when)}</span></button></li>`;
 }
 
 /**
@@ -590,7 +591,7 @@ function renderOpTab(op, nameOf) {
 
 export function renderOperative() {
   const op = state.crew.find((x) => x.id === V.openOperativeId);
-  if (!op) return renderCrew();
+  if (!op) return wallEntry(V.openOperativeId) ? renderFallen() : renderCrew();
   const c = op.condition;
   const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? state.memorial.find((x) => x.id === id)?.handle ?? id;
   return `
@@ -611,6 +612,95 @@ export function renderOperative() {
       ${renderOpTab(op, nameOf)}
     </section>
     ${V.gearSlot ? renderGearSheet(gearUi, state, op, V.gearSlot) : ''}`;
+}
+
+/** A Wall entry (the fallen) or a Hall of Legends one (retired) by id. */
+const wallEntry = (id) => (id ? state.memorial.find((x) => x.id === id) ?? (state.hall ?? []).find((x) => x.id === id) : null);
+
+// A fallen or retired runner's page (owner, 2026-12-11: "Can clicking on the fallen show their profile?"). Read only: the header
+// as a runner's, with how and when they went; then, from the copy kept on the day (`page`, save v121), Overview (bio, traits,
+// partners, skills held, stats), Gear (what they carried) and Career (record, trust, history). An entry from before v121 kept only
+// the short record, so its page shows that.
+const FALLEN_TABS = [['overview', 'Overview'], ['gear', 'Gear'], ['career', 'Career']];
+
+export function renderFallen() {
+  const m = wallEntry(V.openOperativeId);
+  if (!m) return renderCrew();
+  const op = m.page ?? null;
+  const dead = !!m.cause;
+  const tab = FALLEN_TABS.some(([k]) => k === V.opTab) ? V.opTab : 'overview';
+  const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? wallEntry(id)?.handle ?? id;
+  const went = dead ? `${m.cause}, day ${m.day}` : `Retired day ${m.day}`;
+  const high = m.highlights?.[0] ?? op?.record?.highlights?.[0]?.text ?? '';
+  const head = `
+      <div class="ophead fallenhead${dead ? ' fallenhead--dead' : ' fallenhead--retired'}">
+        ${face(m, 'lg')}
+        <div class="ophead__who">
+          <h1>${esc(m.name)} <span class="muted">"${esc(m.handle)}"</span></h1>
+          <p class="muted">${esc(op?.tier ?? '')} ${esc(m.role)}${m.age ? ` · ${m.age}` : ''}</p>
+          <p class="fallenhead__went">${m.legend ? '<span class="plaque__tag fallenhead__tag">Legend</span>' : ''}${esc(went)}</p>
+          ${m.epitaph ? `<p class="small fallenhead__epitaph">${esc(m.epitaph)}</p>` : ''}
+          ${high ? `<p class="muted small ophead__hl">${esc(high)}</p>` : ''}
+          ${marksText(m) ? `<p class="muted small">Marked: ${esc(marksText(m))}</p>` : ''}
+        </div>
+      </div>`;
+  if (!op) return `
+    <section class="panel fallenpage">
+      <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
+      ${head}
+      ${shortRecord(m.record)}
+      <p class="muted small">Only this much was kept.</p>
+    </section>`;
+  const body = tab === 'gear' ? `<div class="optab optab--gear">${carriedList(op)}</div>`
+    : tab === 'career' ? `<div class="optab optab--career">
+      ${renderRecord(op, { open: true }) || shortRecord(m.record) || '<p class="muted">No jobs or fights on their record.</p>'}
+      <h2>Trust</h2>
+      <ul class="list list--plain">${Object.entries(op.trust ?? {}).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('') || '<li class="muted">No strong feelings.</li>'}</ul>
+      ${(op.history ?? []).length ? `<h2>History</h2><ul class="list list--plain ophistory">${[...op.history].reverse().map((h) => `<li class="muted">${esc(h)}</li>`).join('')}</ul>` : ''}
+    </div>`
+    : `<div class="opgrid fallengrid">
+      <div class="opgrid__about">
+      <p class="body">${esc(op.bio ?? '')}</p>
+      <p class="body muted">${esc(op.origin ?? '')}</p>
+      ${traitBadges(op, m.day)}
+      ${synergies(op)}
+      ${heldSkills(op)}
+      </div>
+      <div class="opgrid__stats">${statsPanel(op)}</div>
+    </div>`;
+  return `
+    <section class="panel fallenpage">
+      <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
+      ${head}
+      ${subTabs(`${m.handle}'s page`, 'op-tab', FALLEN_TABS, tab)}
+      ${body}
+    </section>`;
+}
+
+/** The short record a Wall entry always keeps (core/record.js recordSummary). */
+function shortRecord(r) {
+  if (!r || (!r.jobs && !r.fightsWon)) return '';
+  const stat = (label, n) => `<div class="recstat"><span class="recstat__n">${n ?? 0}</span><span class="muted small">${esc(label)}</span></div>`;
+  return `<h2>Record</h2><div class="recgrid">${stat('jobs', r.jobs)}${stat('completed', r.wins)}${stat('clean', r.clean)}${stat('best clean streak', r.bestCleanStreak)}${stat('carries', r.carries)}${stat('fights won', r.fightsWon)}${stat('active weeks', r.activeWeeks)}</div>`;
+}
+
+/** The skills they held, as a line of icons and names (no buttons: nothing is learned here). */
+function heldSkills(op) {
+  if (op.freelance) return '';
+  const held = skillMenu(op).items.filter((i) => i.state === 'held');
+  return held.length ? `<p class="skillsline skillsline--still">${held.map((i) => skillIcon(i.id, 32)).join('')}<span class="skillsline__text">Skills: ${esc(held.map((i) => i.name).join(' · '))}</span></p>` : '';
+}
+
+/** What they carried on the day, as a list (no tapping: the gear sheet acts on it). */
+function carriedList(op) {
+  const g = op.gear ?? {};
+  const items = [
+    ...(g.armour ? [['Armour', g.armour]] : []),
+    ...(g.implants ?? []).filter(Boolean).map((it, i) => [`Implant ${i + 1}`, it]),
+    ...(g.bag ?? []).map((b) => ['Bag', b.item]),
+  ];
+  if (!items.length) return '<h2>Gear</h2><p class="muted small">They carried nothing of note.</p>';
+  return `<h2>What they carried</h2><ul class="list list--plain carried">${items.map(([where, it]) => `<li><strong>${esc(itemTitle(it))}</strong> <span class="muted small">· ${esc(where)}</span></li>`).join('')}</ul>`;
 }
 
 // Traits as chips (owner, 2026-11-03): an icon and a name in a wrapping row; tap one and its card
@@ -662,8 +752,8 @@ export function traitShelf(op, today) {
   return [...fresh, ...lately, ...lasting].map(item).concat(born);
 }
 
-function traitBadges(op) {
-  const all = traitShelf(op, state.day);
+function traitBadges(op, today = state.day) {
+  const all = traitShelf(op, today);
   if (!all.length) return '<h2>What they\'ve become</h2><p class="muted small">Nothing yet. The work will show.</p>';
   const showAll = V.traitsAll === op.id;
   const list = showAll ? all : all.slice(0, TRAIT_SHELF);
@@ -702,6 +792,6 @@ function synergies(op) {
         const on = mate === open?.mate;
         return `<li><button class="synergy${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|s:${mate.id}`)}" aria-expanded="${on}" aria-label="Synergy with ${esc(mate.handle)}">${face(mate, 'sm')}<span>${esc(mate.handle)}</span></button></li>`;
       }).join('')}</ul>
-      ${open ? `<div class="tipcard" role="note"><strong>Synergy with ${esc(open.mate.handle)}</strong><p>${esc(earnedText(state, open.e))}</p><p class="muted small">${open.mate.cause ? `${esc(open.mate.handle)} is gone. ` : ''}For good · since day ${open.e.day}</p>${open.mate.cause ? '' : `<button class="btn btn--ghost" data-action="open-op" data-id="${esc(open.mate.id)}">${esc(open.mate.handle)}'s page →</button>`}</div>` : ''}`;
+      ${open ? `<div class="tipcard" role="note"><strong>Synergy with ${esc(open.mate.handle)}</strong><p>${esc(earnedText(state, open.e))}</p><p class="muted small">${open.mate.cause ? `${esc(open.mate.handle)} is gone. ` : ''}For good · since day ${open.e.day}</p><button class="btn btn--ghost" data-action="open-op" data-id="${esc(open.mate.id)}">${esc(open.mate.handle)}'s page →</button></div>` : ''}`;
 }
 

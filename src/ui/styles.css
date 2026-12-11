@@ -5377,7 +5377,8 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
    (greyed for the fallen by .face.is-fallen), the handle in caps, the cause in italics, the day on a hairline foot; the Hall of
    Legends with an amber corner, edge and day; a Legend tag top right. */
 .wallgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 10px; }
-.plaque { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 12px 12px; text-align: center; background: linear-gradient(#1b1a1f, #141317); border: 1px solid var(--dsp-hair); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+.wallgrid > li { display: flex; min-width: 0; }
+.plaque { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 12px 12px; text-align: center; font: inherit; color: inherit; cursor: pointer; background: linear-gradient(#1b1a1f, #141317); border: 1px solid var(--dsp-hair); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
 .plaque::before { content: ''; position: absolute; left: -1px; top: -1px; width: 18px; height: 2px; background: #6d7787; }
 .wallgrid--hall .plaque { box-shadow: inset 0 0 0 1px rgba(226, 162, 63, 0.25); }
 .wallgrid--hall .plaque::before { background: var(--dsp-amber); }
@@ -5388,6 +5389,17 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .plaque__high { margin: 0; font-size: 0.8rem; line-height: 1.35; color: var(--muted); }
 .plaque__when { align-self: stretch; margin: auto 0 0; padding-top: 6px; border-top: 1px solid var(--dsp-hair); font: 600 0.66rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-faint); }
 .wallgrid--hall .plaque__when { color: var(--dsp-amber); }
+.plaque:hover, .plaque:focus-visible { border-color: #4a4650; }
+.plaque > span { display: block; }
+/* A fallen or retired runner's page (2026-12-11, renderFallen): the runner page's header, how and when they went under the role,
+   the epitaph for a legend; read only. */
+.fallenhead { margin-bottom: 16px; }
+.fallenhead__went { margin: 6px 0 0; font: 600 0.74rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa3a8; }
+.fallenhead--retired .fallenhead__went { color: var(--dsp-amber, #e2a23f); }
+.plaque__tag.fallenhead__tag { position: static; display: inline-block; margin-right: 8px; vertical-align: 1px; }
+.fallenhead__epitaph { margin: 6px 0 0; font-style: italic; color: #c9c3c8; }
+.skillsline--still { cursor: default; }
+.carried li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 /* the side column */
 .rx-card .rx-card__top { display: flex; align-items: center; gap: 14px; padding: 14px 16px 4px; }
 .rx-card__who { flex: 1; min-width: 0; display: grid; }
