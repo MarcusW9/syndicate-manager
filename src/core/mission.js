@@ -52,7 +52,7 @@ import { afterJob, noteInjury, spendSecondWind, earnedOf } from './earned.js';
 import { overwatchKit, seriousGuard, patchBonus, carried } from './gear.js';
 import { TEAMWORK, CHARGES, AWARE, JUDGE } from '../data/jobStats.js';
 import { softerInjury, judgementHolds } from './judgement.js';
-import { loudFightDue } from './battle.js';
+import { loudFightDue, loudIncident } from './battle.js';
 import { playGetaway, getawayPilot, homeHallOf, FOLLOW } from './piloting.js';
 import { lineText } from './fighttext.js';
 import { HOME_HALL } from '../data/halls.js';
@@ -484,8 +484,8 @@ export function runIncident(prev) {
     startFight(state, am, tpl, null, step.id, step.zone, incidentDifficulty(tpl, am, tpl.finaleFight), able);
     return state;
   }
-  // Once the crew has gone loud, what's left (short of the target) is a fight.
-  const id = am.wentLoud && step.zone !== 'target' && !incidentById(step.id).danger ? 'guard' : step.id;
+  // Once the crew has gone loud, what's left is a fight: a guard short of the target, the room to hold at it (core/battle.js).
+  const id = loudIncident(am, step.id, step.zone, { [step.id]: incidentById(step.id) });
   const inc = incidentIn(id, tpl.district); // the district's own lines where written (slice 4)
   const diff = incidentDifficulty(tpl, am, inc);
   // The heat penalty for letting it ride is on the first crisis roll (core/heat.js), so incidents leave it alone.
@@ -526,7 +526,7 @@ export function runIncident(prev) {
   event.alert = am.alert ?? 0; // the alert after this moment (the report's peak); updated below if it fails
   record(am, event);
   if (success) {
-    // On a loud run the first guard is a fight anyway; winning the roll means the crew gets the jump on them.
+    // On a loud run every guard is a fight anyway; winning the roll means the crew gets the jump on them.
     if (loudFightDue(am, inc)) { startBattle(state, am, tpl, inc, id, step.zone, diff, able, { ambush: true }); return state; }
     advance(state);
     return state;

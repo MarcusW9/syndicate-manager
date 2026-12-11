@@ -23,7 +23,7 @@
 
 import { BATTLE } from '../data/battle.js';
 import { GEAR, TIERS } from '../data/gear.js';
-import { ZONES, INCIDENTS } from '../data/incidents.js';
+import { ZONES, INCIDENTS, ALERT_FIGHT } from '../data/incidents.js';
 import { carried, counted, itemName, itemTitle, overwatchKit, patchBonus, perkSum, perksOf, sidearmStats } from './gear.js';
 import { effectiveStat } from './crew.js';
 import { specEffect } from './specialisations.js';
@@ -36,11 +36,24 @@ const FIGHT_STATS = ['combat', 'cool', 'medical', 'social', 'tech'];
 const step = (item) => TIERS[item?.tier]?.step ?? 0;
 
 /**
- * A loud run is a fight (owner, 2026-10-29: "every loud run pretty much"): on a loud approach, or
- * once the crew has gone loud, the first danger incident with guards in it always becomes a fight,
- * whatever the roll. After that the usual rule holds: only an unsaved failure starts one.
+ * A loud run is a fight (owner, 2026-10-29: "every loud run pretty much"; 2026-12-10: "when we choose to go loud the rest
+ * of it should go loud, and loud missions chosen should also have more fights"): on a loud approach, or once the crew has
+ * gone loud, every danger incident with guards in it becomes a fight, whatever the roll (winning it gets the jump).
+ * The planning read already counted every one (core/squad.js coverage, `forced`).
+ * A quiet run whose alert has reached ALERT_FIGHT (2) is the same: the guards are looking, so every one it meets is a
+ * fight (2026-12-10, "the rising alert one"). The alert read is the one before this incident's own roll.
  */
-export const loudFightDue = (am, inc) => Boolean((am.approach === 'loud' || am.wentLoud) && inc.danger && inc.guards && !am.fought);
+export const loudFightDue = (am, inc) => Boolean((am.approach === 'loud' || am.wentLoud || (am.alert ?? 0) >= ALERT_FIGHT) && inc.danger && inc.guards);
+
+/**
+ * What an incident becomes once the crew has gone loud (2026-12-10): short of the target, a guard; the target, the room to hold.
+ * On a quiet run at alert ALERT_FIGHT or more the guards are out looking: short of the target, a guard too; the target stays.
+ */
+export const loudIncident = (am, id, zone, INC) => {
+  if (INC[id]?.danger) return id;
+  if (am.wentLoud) return zone === 'target' ? 'hold' : 'guard';
+  return (am.alert ?? 0) >= ALERT_FIGHT && zone !== 'target' && zone !== 'out' ? 'guard' : id;
+};
 
 /**
  * The guards a run will meet, for the plan to show on their posts before they come into it (shown
@@ -53,7 +66,7 @@ export function guardPosts(am) {
   const out = [];
   (am.queue ?? []).forEach((q, i) => {
     if (i < am.step || q.type !== 'incident') return;
-    const id = am.wentLoud && q.zone !== 'target' && !INCIDENTS[q.id]?.danger ? 'guard' : q.id;
+    const id = loudIncident(am, q.id, q.zone, INCIDENTS);
     const inc = INCIDENTS[id];
     if (inc?.danger && inc.guards) out.push({ step: i, zone: q.zone, incident: id, guards: guardsFor(am.threat ?? 1, inc.guards).length });
   });
