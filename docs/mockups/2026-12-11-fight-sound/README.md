@@ -31,3 +31,10 @@ Owner: "It's hard to decipher which sound is which. Can clicking on one sound ma
 - In a round, each sound shows its name over the stage as it plays (ours in red), and its row on the board lights up.
 - Under the controls, the round's sounds are listed in order with the option picked; tap one to hear it alone.
 - Each row has ▶ Hear pick, **Solo** (the round plays only that sound) and **Mute** (the round leaves it out).
+
+## Round 2c (2026-12-11): the license corrected; instant play
+
+Owner: "Can't we make it so clicking on the respective button plays the sound?", "where were these sounds taken, were ElevenLabs ones also used?", "can you confirm the licensing, do I need to refer to them at all".
+
+- **License corrected.** Rounds 2 and 2b called the recordings CC0. They are not: Meta's Open Sound repository is CC0 at the top, but the Oculus Audio Pack inside it has its own license, **CC BY 4.0**: free for a paid game, credit required. The credit line is in `sounds/LICENSE.md` and at the foot of the page; the game would need it on an About or Credits screen. No ElevenLabs sounds are used. The synth sounds are this project's own code.
+- **Instant play.** The recordings now load as the page opens, so the first tap plays at once (before, the first tap waited for all 46 to download); each option shows ▶ and lights while it plays.

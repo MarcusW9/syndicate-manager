@@ -71,7 +71,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:32px}
 .opt[data-src=rec] .tag{color:var(--good)}.opt[data-src=syn] .tag{color:var(--cyan)}.opt[data-src=mix] .tag{color:var(--violet)}
 .opt[aria-pressed=true]{border-color:var(--warn);background:rgba(242,213,65,.09);box-shadow:inset 0 0 0 1px var(--warn)}
 .opt[aria-pressed=true] .pick::after{content:" ✓";color:var(--warn)}
-.opt.on{background:rgba(61,232,216,.18)}
+.opt.on{background:rgba(61,232,216,.28);border-color:var(--cyan)}
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 4px}
 .key i{font-style:normal;font:600 12px var(--d);letter-spacing:.12em}
 textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--line);color:var(--text);font:13px/1.45 ui-monospace,Menlo,monospace;padding:8px}
@@ -88,7 +88,7 @@ textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--l
     <div class="kick">Mockup · 2026-12-11 · round 2, sound by sound</div>
     <h1>Pick each fight sound</h1>
     <p class="muted">Tap an option to hear it. The last one you tap is your pick for that sound, and the stage plays a round with your picks. On an iPhone, turn the silent switch off first.</p>
-    <div class="key"><span><i style="color:var(--good)">REC</i> a real recording (Meta's free pack)</span><span><i style="color:var(--cyan)">SYNTH</i> made in code, rebuilt with more depth</span><span><i style="color:var(--violet)">MIX</i> a recording with synth layered under it</span></div>
+    <div class="key"><span><i style="color:var(--good)">REC</i> a real recording (Oculus Audio Pack, free with credit)</span><span><i style="color:var(--cyan)">SYNTH</i> made in code, rebuilt with more depth</span><span><i style="color:var(--violet)">MIX</i> a recording with synth layered under it</span></div>
   </header>
 
   <div class="sticky" style="display:grid;gap:16px">
@@ -113,7 +113,7 @@ textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--l
       <p class="small muted">Copy this and paste it back to me in the chat. Picks are kept in this browser.</p>
       <textarea id="picks" readonly aria-label="Your picks"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="copy">Copy picks</button><button class="btn ghost" id="resetPicks">Back to my suggestions</button><span class="small muted" id="copied"></span></div>
-      <div class="note"><b>Where these come from.</b> The recordings are from Meta's Open Sound pack, public domain (CC0): free for a paid game, no credit needed. <b>plinkfx</b> (303 more free game sounds written as code, with gunshot, shotgun, railgun, blaster and plasma) wasn't included: installing it was blocked in this session. You can hear its sounds on its gallery page, <a href="https://maximilianfeix.github.io/plinkfx/" style="color:var(--cyan)">maximilianfeix.github.io/plinkfx</a>. <b>ElevenLabs</b> makes a sound from a description, but it can't be reached from here and needs your account; check its terms for a commercial game before using it.</div>
+      <div class="note"><b>Where these come from.</b> The recordings are from the Oculus Audio Pack 01 by Oculus VR, LLC, under CC BY 4.0: free for a paid game, but the game must credit it (an About or Credits screen). No ElevenLabs sounds are used. Synth sounds are made in this page's own code: ours, nothing to credit. <b>plinkfx</b> (303 more free game sounds written as code, with gunshot, shotgun, railgun, blaster and plasma) wasn't included: installing it was blocked in this session. You can hear its sounds on its gallery page, <a href="https://maximilianfeix.github.io/plinkfx/" style="color:var(--cyan)">maximilianfeix.github.io/plinkfx</a>. <b>ElevenLabs</b> makes a sound from a description, but it can't be reached from here and needs your account; check its terms for a commercial game before using it.</div>
     </section>
   </div>
 
@@ -123,13 +123,14 @@ textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--l
     <div id="board"></div>
   </section>
 </div>
+<p class="small muted" style="max-width:1180px;margin:18px auto 0">Recordings: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0; converted to MP3, trimmed and renamed for this mockup.</p>
 
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const S = { round: 'good', mode: 'seq', radio: 'off', vol: 0.8 };
 let ac = null, master = null, dry = null, room = null, radio = null, noise = null, playing = [], token = 0;
-const BUF = {}; let loading = null;
+const BUF = {}; let loading = null, loadedAll = false;
 const FILES = ['punch1','punch2','punch3','harder1','harder2','hardest','kick1','kick2','bones','skull','metal1','metal2','anvil','casing1','casing2','laser1','laser2','deep1','deep2','glass','whs1','whs2','whm1','whm2','swoosh1','swoosh2','sword','step1','step2','gear','wooddrop','grunt1','grunt2','spell','powerup','bells','electric','winE','winO','loseE','loseO','snare','uiok','uiopen','uierr','switch'];
 
 // ---------- audio engine ----------
@@ -159,7 +160,7 @@ function load() {
     $('status').textContent = 'Loading the recordings…';
     let n = 0;
     loading = Promise.all(FILES.map((f) => fetch(`sounds/${f}.mp3`).then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej))).then((b) => { BUF[f] = b; n++; $('status').textContent = `Loading the recordings… ${n} of ${FILES.length}`; }).catch(() => {})))
-      .then(() => { const miss = FILES.filter((f) => !BUF[f]).length; $('status').textContent = miss ? `${miss} recordings didn't load; their options play the synth part only.` : ''; });
+      .then(() => { loadedAll = true; const miss = FILES.filter((f) => !BUF[f]).length; $('status').textContent = miss ? `${miss} recordings didn't load; their options play the synth part only.` : ''; });
   }
   return loading;
 }
@@ -406,7 +407,7 @@ function callOut(name, op, heard) {
 function soloText() { $('soloing').textContent = SOLO ? `Solo: only "${BY[SOLO].label}" plays in the round.` : MUTE.size ? `Muted in the round: ${[...MUTE].map((m) => BY[m].label).join(', ')}.` : ''; }
 
 // ---------- the board ----------
-$('board').innerHTML = SOUNDS.map(([g, list]) => `<h3>${g}</h3>` + list.map(([id, label, sub, opts]) => `<div class="snd" data-s="${id}"><div class="nm"><b>${label}</b><span>${sub}</span></div><div class="opts">${opts.map((op, i) => `<button class="opt" data-s="${id}" data-i="${i}" data-src="${op.src}"><span class="pick">${op.n}</span><span class="tag">${{ rec: 'Rec', syn: 'Synth', mix: 'Mix' }[op.src]}${i === 0 ? ' · suggested' : ''}</span></button>`).join('')}</div><div class="tools"><button class="hear" data-hear="${id}">▶ Hear pick</button><button class="solo" data-solo="${id}" aria-pressed="false">Solo</button><button class="mute" data-mute="${id}" aria-pressed="false">Mute</button></div></div>`).join('')).join('');
+$('board').innerHTML = SOUNDS.map(([g, list]) => `<h3>${g}</h3>` + list.map(([id, label, sub, opts]) => `<div class="snd" data-s="${id}"><div class="nm"><b>${label}</b><span>${sub}</span></div><div class="opts">${opts.map((op, i) => `<button class="opt" data-s="${id}" data-i="${i}" data-src="${op.src}"><span class="pick">▶ ${op.n}</span><span class="tag">${{ rec: 'Rec', syn: 'Synth', mix: 'Mix' }[op.src]}${i === 0 ? ' · suggested' : ''}</span></button>`).join('')}</div><div class="tools"><button class="hear" data-hear="${id}">▶ Hear pick</button><button class="solo" data-solo="${id}" aria-pressed="false">Solo</button><button class="mute" data-mute="${id}" aria-pressed="false">Mute</button></div></div>`).join('')).join('');
 function markPicks() { document.querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', pickOf(b.dataset.s) === BY[b.dataset.s].opts[+b.dataset.i])); }
 function markTools() { document.querySelectorAll('[data-solo]').forEach((b) => b.setAttribute('aria-pressed', SOLO === b.dataset.solo)); document.querySelectorAll('[data-mute]').forEach((b) => b.setAttribute('aria-pressed', MUTE.has(b.dataset.mute))); soloText(); }
 $('log').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; audio(); await load(); sfx(b.dataset.s, 0, 0, pickOf(b.dataset.s)); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300); });
@@ -420,8 +421,8 @@ $('board').addEventListener('click', async (e) => {
   }
   const b = e.target.closest('.opt'); if (!b) return;
   const id = b.dataset.s, i = +b.dataset.i; PICK[id] = i; save(); markPicks();
-  b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300);
-  audio(); await load(); sfx(id, 0, 0, BY[id].opts[i]);
+  audio(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 700);
+  if (!loadedAll) await load(); sfx(id, 0, 0, BY[id].opts[i]);
 });
 // ---------- the stage ----------
 const SV = $('stage'), NS = 'http://www.w3.org/2000/svg';
@@ -557,6 +558,7 @@ $('copy').addEventListener('click', async () => {
 });
 $('resetPicks').addEventListener('click', () => { PICK = {}; save(); markPicks(); });
 drawStage(); clockText(); markPicks(); showPicks(); markTools();
+try { load(); } catch (e) {} // fetch and decode the recordings as the page opens, so the first tap plays at once
 }
 </script>
 </body>

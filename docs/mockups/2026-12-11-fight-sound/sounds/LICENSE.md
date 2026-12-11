@@ -1,6 +1,12 @@
 # Sounds in this mockup
 
-Recordings from Meta's Open Sound pack (Oculus Audio Pack), https://github.com/facebookincubator/meta-open-sound, dedicated to the public domain under CC0 1.0: use in any project, commercial or not, no credit needed. Converted 2026-12-11 to mono MP3 (96 kbps), trimmed and faded out. Short name, then the original file:
+**License: CC BY 4.0 (credit required).** Recordings from the Oculus Audio Pack 01, found in Meta's Open Sound repository (https://github.com/facebookincubator/meta-open-sound, `corpora/oculus-audio-pack/`). The repository's top-level license is CC0, but this pack carries its own: Creative Commons Attribution 4.0 International. Free to use, change and ship in a paid game, as long as the credit below goes with it (for the game: an About or Credits screen).
+
+Credit line, as the pack's ATTRIBUTION.md gives it:
+
+> "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs.
+
+Changes made here (CC BY asks for them to be noted): converted 2026-12-11 from the OGG previews to mono MP3 (96 kbps), trimmed and faded out, renamed. Short name, then the original file:
 
 - `punch1.mp3`: `FGHTImpt_PunchRegular_OS_01.ogg`
 - `punch2.mp3`: `FGHTImpt_PunchRegular_OS_03.ogg`
