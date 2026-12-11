@@ -57,23 +57,62 @@
           for (const id of GROUP) { frost(u, id); hold(u, th, id); }
           await wait(800); await dShoots(u); await wait(1000);
         } },
-      { id: 'cloud', tag: 'Proposal', name: 'Canister and cloud', note: 'Mara lobs a canister into the middle of the group; it lands, hisses and a white cloud swells out over A, B and C. Each guard frosts as the cloud\'s edge reaches it (nearest first) and its aim line goes pale and still, SHOT HELD. The cloud thins and lingers a moment, then D, outside it, shoots as usual. Says "a gas that fills a space", so the group\'s edge is the cloud\'s. Cost: about 2.2 s (a move earns a beat); the cloud briefly covers the tokens on a phone.',
-        async play(u) {
+      { id: 'cloud', tag: 'Proposal', name: 'Canister and cloud (billowing, second draft)', note: 'The owner\'s pick, redrawn as a real cloud (owner, 2026-12-11: "more cloud like"). Mara lobs a canister into the middle of the group; it lands, spins and hisses a jet of vapour, then a soft white cloud billows out low along the ground: rounded puffs roll outward and swell, their edges ragged and churning, pale blue at the rim and white at the heart. Each guard frosts as the rolling edge reaches it (nearest first), its aim pale and still, SHOT HELD. The cloud then drifts a little and thins away over about two seconds while D, outside it, shoots as usual. Cost: about 2.8 s (a once-a-fight move earns the beat); the cloud covers the tokens for about a second on a phone, then thins so they show through.',
+        async play(u, svg) {
           const th = setup(u); await wait(600);
           const can = await lob(u, 'M', MID); ring(u, MID, FROST, 10, 260, 1.4);
+          // The cloud: soft circles inside one group, blurred and churned by an animated turbulence filter, so the edges billow.
+          const fid = 'fgc' + Math.floor(Math.random() * 1e9);
+          const defs = el('defs', {}, u.fx0);
+          const f = el('filter', { id: fid, x: '-40%', y: '-40%', width: '180%', height: '180%' }, defs);
+          const turb = el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.045 0.07', numOctaves: 3, seed: 4, result: 'n' }, f);
+          const disp = el('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }, f);
+          el('feGaussianBlur', { in: 'd', stdDeviation: 2.2 }, f);
+          const cloud = el('g', { filter: `url(#${fid})` }, u.fx);
+          const rim = el('g', {}, cloud), core = el('g', {}, cloud);
           const puffs = [];
-          for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; const off = i ? 14 + (i % 3) * 6 : 0; const c = el('circle', { cx: MID[0] + Math.cos(a) * off, cy: MID[1] + Math.sin(a) * off * 0.8, r: 2, fill: FROST, opacity: 0 }, u.fx); puffs.push([c, 20 + (i % 3) * 6]); }
-          const reach = GROUP.map((id) => [id, Math.hypot(P(u, id)[0] - MID[0], P(u, id)[1] - MID[1])]).sort((a, b) => a[1] - b[1]);
+          const N = 26;
+          for (let i = 0; i < N; i++) {
+            const a = (i / N) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+            const reach = i < 6 ? 6 + Math.random() * 10 : 26 + Math.random() * 30; // a dense heart, then the rolling edge
+            const r1 = i < 6 ? 14 + Math.random() * 5 : 9 + Math.random() * 8;
+            const born = i < 6 ? i * 40 : 140 + Math.random() * 520;
+            const outer = reach > 30;
+            const c = el('circle', { cx: MID[0], cy: MID[1], r: 1, fill: outer ? '#cdeeff' : '#f4fbff', opacity: 0 }, outer ? rim : core);
+            puffs.push({ c, a, reach, r1, born, peak: outer ? 0.55 : 0.75, drift: 4 + Math.random() * 6 });
+          }
+          // The hiss: a short jet of fast small puffs off the canister before the cloud.
+          for (let i = 0; i < 6; i++) setTimeout(() => {
+            const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4; const j = el('circle', { cx: MID[0], cy: MID[1], r: 1.2, fill: FROST, opacity: 0.8 }, u.fx);
+            tween(380, (e) => { j.setAttribute('cx', MID[0] + Math.cos(a) * 16 * e); j.setAttribute('cy', MID[1] + Math.sin(a) * 16 * e); j.setAttribute('r', 1.2 + 3 * e); j.style.opacity = 0.8 * (1 - e); }).then(() => j.remove());
+          }, i * 45 * Kit.st.S);
+          await wait(220);
+          const reachOf = GROUP.map((id) => [id, Math.hypot(P(u, id)[0] - MID[0], (P(u, id)[1] - MID[1]) / 0.72)]).sort((x, y) => x[1] - y[1]);
           const done = new Set();
-          await tween(900, (e) => {
-            for (const [c, r] of puffs) { c.setAttribute('r', 2 + r * e); c.style.opacity = 0.22 * Math.min(1, e * 3); }
-            const edge = 8 + 52 * e;
-            for (const [id, d] of reach) if (!done.has(id) && d <= edge) { done.add(id); frost(u, id, 350); hold(u, th, id); }
-          }, ease.out);
-          can.remove();
-          for (const [id] of reach) if (!done.has(id)) { frost(u, id, 350); hold(u, th, id); }
-          for (const [c] of puffs) tween(1400, (e) => { c.style.opacity = 0.22 * (1 - e); }).then(() => c.remove());
-          await wait(500); await dShoots(u); await wait(900);
+          const T = 2800, ROLL = 1100; // the cloud rolls out for ROLL ms, then drifts and thins to T
+          await tween(T, (e) => {
+            const ms = e * T;
+            disp.setAttribute('scale', (6 + 6 * Math.min(1, ms / ROLL)).toFixed(1));
+            turb.setAttribute('baseFrequency', `${(0.045 + 0.01 * Math.sin(ms / 260)).toFixed(4)} ${(0.07 + 0.012 * Math.cos(ms / 310)).toFixed(4)}`);
+            let edge = 0;
+            for (const p of puffs) {
+              const t = Math.max(0, Math.min(1, (ms - p.born) / (ROLL - p.born * 0.4)));
+              const k = ease.out(t);
+              const wind = Math.max(0, ms - ROLL) / (T - ROLL); // after the roll, a slow drift to the right and up
+              const x = MID[0] + Math.cos(p.a) * p.reach * k + wind * p.drift;
+              const y = MID[1] + Math.sin(p.a) * p.reach * k * 0.72 - wind * 3;
+              const r = 1 + (p.r1 - 1) * k + wind * 4;
+              p.c.setAttribute('cx', x.toFixed(1)); p.c.setAttribute('cy', y.toFixed(1)); p.c.setAttribute('r', r.toFixed(1));
+              p.c.style.opacity = (p.peak * Math.min(1, t * 2.5) * (1 - wind)).toFixed(3);
+              edge = Math.max(edge, p.reach * k + r * 0.6);
+            }
+            for (const [id, d] of reachOf) if (!done.has(id) && ms < ROLL * 1.2 && d <= edge) { done.add(id); frost(u, id, 350); hold(u, th, id); }
+            if (ms > ROLL && can.parentNode) can.remove();
+            if (ms > ROLL * 1.2) for (const [id] of reachOf) if (!done.has(id)) { done.add(id); frost(u, id, 350); hold(u, th, id); }
+            if (ms > ROLL + 300 && !u._dShot) { u._dShot = true; dShoots(u); }
+          }, ease.lin);
+          cloud.remove(); defs.remove();
+          await wait(700);
         } },
       { id: 'sheet', tag: 'Proposal', name: 'Frost runs along the ground', note: 'The canister skids in low and bursts on the floor; frost races out from it along the ground as branching crystal lines, one to each guard of the group. Each guard\'s feet ice over as its branch arrives (nearest first), a small crack and SHOT HELD. The frost lines stay on the floor, faint, for the round. Shows the group as joined by the cold, one throw reaching each body in turn; nothing covers the tokens. Cost: about 2 s and a drawing on the floor under the tokens.',
         async play(u) {
