@@ -59,6 +59,12 @@ export const FIGHT_TEXT = {
   'stage.firstArrow': 'First arrow', // over a Stringer as they loose before the fight starts (2026-12-07)
   'stage.pinned': 'Pinned', // where a pinned body's aim broke (Pinning Shot, 2026-12-07)
   'stage.shorted': 'Shorted', // a machine Surge Arrow put out for its next action (2026-12-07)
+  'stage.chilled': 'Chilled', // over a body Ice Rounds frosts (2026-12-11)
+  'stage.late': 'Shot held', // over an enemy Ice Rounds chilled: its shot comes a round late (2026-12-11)
+  'stage.frozen': 'Frozen', // where a frozen body's held aim snapped (Ice Rounds, a second chill)
+  'stage.brittle': 'Brittle', // under Frozen: the next hit lands double and shatters it
+  'stage.neverFired': 'Never fired', // a chilled enemy went down with its held shot still to come
+  'stage.shatter': 'Shatter', // a brittle body breaks under a hit
   'stage.alarm': 'The alarm is up',
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
@@ -114,6 +120,15 @@ export const FIGHT_TEXT = {
   'view.status.shaken.text': 'Counts as already gone when its group decides whether to run.',
   'view.status.pinned': 'Pinned',
   'view.status.pinned.text': 'Loses its next action: this round\'s if it has not acted yet, otherwise next round\'s.',
+  'view.status.chilled': 'Chilled',
+  'view.status.chilled.held': 'Chilled · shot held',
+  'view.status.chilled.late': 'Chilled · firing late',
+  'view.status.chilled.text': 'Its next shot comes a round late. Hit it again before then and it freezes.',
+  'view.status.chilled.textHeld': 'Its shot is held: it comes at the end of next round instead of a new one, unless this enemy goes down first. Hit it again and it freezes.',
+  'view.status.chilled.textLate': 'This round\'s shot is the one it held from last round. Hit it again before it lands and it freezes, losing the shot.',
+  'view.status.frozen': 'Frozen · brittle',
+  'view.status.frozen.text': 'It loses its next action. The next hit on it ignores its armour, lands double and shatters it. It thaws a round after the lost action.',
+  'view.threat.late': 'This is the shot it held from last round.',
   // The owner's wording (2026-11-19): a runner's hit, on the round screen and the weapon card (there with its first letter lower-cased).
   'view.hit': 'Deals {hit} HP ({strong} on a critical hit)',
   // The owner's wording (2026-11-19): a vest's soak, on the armour card (first letter lower-cased there when it follows another line).
@@ -199,6 +214,13 @@ export const FIGHT_TEXT = {
   'linerVents': "{who}'s Liner vents, too hot to fire this round.",
   // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
+  // Ice Rounds (2026-12-11, Claude's drafts): chilled holds a shot a round; a second chill freezes; a hit on a frozen body shatters it.
+  'chillHeld': '{enemy} is too numb to fire. The shot will come a round late.',
+  'frozenRound': '{enemy} is frozen solid and loses this round.',
+  'neverFired': '{enemy} goes down with the held shot never fired.',
+  'shatterOut': '{enemy} shatters.',
+  'shardHit': 'Shards from the shatter cut into {enemy}.',
+  'shardOut': 'Shards from the shatter cut {enemy} down.',
   'jamOk': '{who} blocks the signal.',
   'suppressOk': '{who} rakes their cover: heads down over there.', // Suppress, a trial (2026-12-10; off in the game)
   'suppressMiss': '{who} sprays the wall and nobody ducks.',
@@ -475,6 +497,22 @@ export const FIGHT_TEXT_VARIANTS = {
     '{who} pins {enemy} where they stand.',
     '{who}\'s arrow pins {enemy} down.',
     '{who} nails {enemy} in place.',
+  ],
+  // Ice Rounds (2026-12-11, Claude's drafts).
+  'chill': [
+    '{who}\'s ice round frosts {enemy} over. Their next shot will come late.',
+    'Frost spreads across {enemy} where {who}\'s round hit. They\'re slowed.',
+    '{who}\'s round bursts cold on {enemy}, and their aim stiffens.',
+  ],
+  'freeze': [
+    '{who}\'s second ice round freezes {enemy} solid.',
+    '{enemy} locks up in a shell of ice under {who}\'s second round.',
+    '{who}\'s round freezes {enemy} where they stand.',
+  ],
+  'shatter': [
+    '{enemy} cracks like glass under the hit.',
+    'The ice on {enemy} shatters with the blow.',
+    '{enemy}\'s frozen shell breaks apart.',
   ],
   'shortOut': [
     '{who}\'s shock head shorts {enemy} out.',

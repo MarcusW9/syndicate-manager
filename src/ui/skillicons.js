@@ -13,11 +13,12 @@ export const SKILL_COLOURS = {
   move: '#3de8d8', spec: '#f0bd3f',
   infected: '#8dff6a', burning: '#ff8a3d', marked: '#ff4d5e', exposed: '#ffd84d', shaken: '#b48cff', pinned: '#6ec8ff',
   shock: '#7fd8ff', // Surge Rounds (2026-12-06, as Short Circuit): the stage's shock blue
+  chilled: '#c4ecff', // Ice Rounds (2026-12-11): the stage's frost, paler than the pin's ice blue
 };
 
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
-  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock',
+  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled',
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
 };
 
@@ -69,6 +70,11 @@ function artD(id) {
       <path d="M24 5c1.500 7 10 10 10 20a10 10 0 0 1-4.500 8.300C33 24 28 14 24 5z" fill="${rim}" opacity=".5"/>
       <path d="M24 24c4 3 4.500 8 0 11.500-4.500-3.500-4-8.500 0-11.500z" fill="#ffe07a"/>
       <rect x="18" y="39" width="12" height="5" rx="1.200" fill="${M}"/><path d="M20 39v-2.500h8V39z" fill="#d6a050"/>`,
+    // Ice Rounds (2026-12-11): a six-armed frost crystal over a round's casing, as Incendiary's flame sits over its round.
+    iceRounds: `<g stroke="${C}" stroke-width="3" stroke-linecap="round"><path d="M24 5v30M11 12.500l26 15M37 12.500l-26 15"/></g>
+      <g stroke="${rim}" stroke-width="1.800" stroke-linecap="round" fill="none"><path d="M20 8l4 4 4-4M20 32l4-4 4 4M12 18l5.500-.500-1.500-5.300M36 22l-5.500.500 1.500 5.300M36 18l-5.500-.500 1.500-5.300M12 22l5.500.500-1.500 5.300"/></g>
+      <circle cx="24" cy="20" r="3" fill="${rim}"/>
+      <rect x="18" y="39" width="12" height="5" rx="1.200" fill="${M}"/><path d="M20 39v-2.500h8V39z" fill="#9fc9df"/>`,
     shortcircuit: `<path d="M27 4 12 27h10l-4 17 18-25H26z" fill="${C}"/><path d="M27 4 22 21h-4z" fill="${rim}" opacity=".6"/>
       <path d="M8 14l5 3M40 30l-5-2M38 12l-4 4" stroke="${rim}" stroke-width="2.200" stroke-linecap="round"/>`,
     spotter: `<path d="M5 24c4.500-8 11-12 19-12s14.500 4 19 12c-4.500 8-11 12-19 12S9.500 32 5 24z" fill="${M}"/>

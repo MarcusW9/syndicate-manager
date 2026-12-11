@@ -282,7 +282,7 @@ The Heat Sink shows the vocabulary working: it listens for a new trigger, `onVen
 **Cold's verb is tempo,** and in this engine that's unusually strong and unusually readable: every enemy's threat is shown before the round. **A `chilled` enemy acts after the crew.** If the crew kills it first, its shown shot never comes. The player sees the threat on the preview, chills it, and watches it go unanswered. Nothing else in the game does that.
 
 **The rule.**
-- **`chilled`** (one round): the body's threat resolves after the crew's attacks instead of before.
+- **`chilled`** (one round): the body's threat resolves after the crew's attacks instead of before. (Built differently, 2026-12-11: its shot comes a round late; see Look below.)
 - A second chill makes it **`frozen`**: it loses its action and is **`brittle`** (the next heavy hit shatters, section 3.2). Then it thaws.
 - `boss` bodies can be chilled but never frozen.
 - **Fire on a cold body** sets off Thermal shock (a burst, both cleared). A fire runner and a cold runner want each other.
@@ -304,7 +304,7 @@ The Stasis Medic fits the death rule exactly. It gives the player one more way t
 
 **Moves:** *Shatter* (any heavy weapon: a hit on a `brittle` body is doubled; a kill throws shrapnel into the next) · *Deep freeze* (`onKill` of a frozen enemy → `apply chilled` to its group: the cold spreads as it breaks) · *Coolant* (thermal crossover: an order to cool an ally's weapon, so it vents a round sooner).
 
-**Look:** white mist; a frost rim on the body; the frozen one grey and still with a crack line; shattering into glittering pieces. **Picked (owner, 2026-12-10, Ability Lab `chill.js`):** *Frost on the body* for `chilled` (frost crystals on the token, its aim line pale and still, ACTS LAST under it; when it falls first, the line shatters and NEVER FIRED shows) and *Second chill: frozen, then shattered* for `frozen` (an ice block, the aim line snaps, BRITTLE, a heavy hit ×2 bursts it and shards carry into the next body). No round-order strip.
+**Look:** white mist; a frost rim on the body; the frozen one grey and still with a crack line; shattering into glittering pieces. **Picked (owner, 2026-12-10, Ability Lab `chill.js`):** *Frost on the body* for `chilled` (frost crystals on the token, its aim line pale and still, ACTS LAST under it; when it falls first, the line shatters and NEVER FIRED shows) and *Second chill: frozen, then shattered* for `frozen` (an ice block, the aim line snaps, BRITTLE, a heavy hit ×2 bursts it and shards carry into the next body). No round-order strip. **Built (2026-12-11) as Ice Rounds, with one change:** in engine 2 the crew always acts before the enemies' shots resolve, so "acts after the crew" did nothing. The owner picked instead: **a chilled enemy's shot comes a round late** (held this round, fired next round instead of a new card; never fired if it falls first). Frozen, brittle and the shatter as proposed; the shard is 10 HP. See `docs/BATTLES.md` "Cryo: chilled and frozen" and `docs/sims/cryo-2026-12-11.md`.
 
 ### 4.5 Hacking
 

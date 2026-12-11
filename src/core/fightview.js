@@ -101,14 +101,15 @@ function threatOf(b, t, exp) {
     const who = b.overwatch?.handle ?? '';
     return { id: t.id, kind: 'perch', enemy: t.enemy, target: 'perch', chance: t.shown, hit: t.hit, text: lineText('threat.perch', { enemy, who, chance: chanceWord(t.shown), hp: hpWord(t.hit) }), e };
   }
+  const late = t.late ? ` ${lineText('view.threat.late')}` : ''; // a chilled enemy's held shot, now coming (2026-12-11)
   if (t.kind === 'aim') {
     const x = exp.find((y) => y.id === t.id); // a shielded shot is taken by its shield: their cover, their chance
     const who = handleOf(b, x?.target ?? t.target);
     const lands = x?.lands ?? t.hit; // what it takes off whoever faces it, after their armour's soak (the shot rule's own landsOn)
-    return { id: t.id, kind: 'aim', enemy: t.enemy, target: x?.target ?? t.target, shieldedBy: x?.shieldedBy ?? null, chance: t.chance, hit: lands, text: lineText('threat.aim', { enemy, who, chance: chanceWord(t.chance), hp: hpWord(lands) }), e };
+    return { id: t.id, kind: 'aim', enemy: t.enemy, target: x?.target ?? t.target, shieldedBy: x?.shieldedBy ?? null, chance: t.chance, hit: lands, ...(t.late ? { late: true } : {}), text: lineText('threat.aim', { enemy, who, chance: chanceWord(t.chance), hp: hpWord(lands) }) + late, e };
   }
   const slots = { enemy, who: t.target ? handleOf(b, t.target) : '' };
-  return { id: t.id, kind: t.kind, enemy: t.enemy, target: t.target, text: lineText(`threat.${t.kind}`, slots), e };
+  return { id: t.id, kind: t.kind, enemy: t.enemy, target: t.target, ...(t.late ? { late: true } : {}), text: lineText(`threat.${t.kind}`, slots) + late, e };
 }
 
 /** A shot a runner will try to suppress this round (2026-12-10): the line says what it is at if the suppression lands (half, FIGHT.suppress). */
@@ -156,8 +157,10 @@ export function statusesView(e) {
     const timed = s.left == null ? 'Fall' : s.left === 1 ? 'Last' : 'Rounds';
     const extra = st === 'exposed' && pay?.expose?.extra ? 'Extra' : '';
     const jumps = (pay?.pieces ?? []).some((p) => p.when === 'onKill' && p.what?.spread === st); // a strain that spreads says so (Contagion)
-    const text = lineText(`view.status.${st}.text${st === 'infected' || st === 'burning' ? timed : extra}`, slots) + (jumps ? ` ${lineText('view.status.jumps')}` : '');
-    return { st, label: lineText(`view.status.${st}`, slots), text };
+    // Chilled (2026-12-11) says where its shot is: held for next round, or this round's late one.
+    const chill = st === 'chilled' ? (s.held ? 'Held' : s.late != null ? 'Late' : '') : '';
+    const text = lineText(`view.status.${st}.text${st === 'infected' || st === 'burning' ? timed : chill || extra}`, slots) + (jumps ? ` ${lineText('view.status.jumps')}` : '');
+    return { st, label: lineText(`view.status.${st}${chill ? `.${chill.toLowerCase()}` : ''}`, slots), text };
   });
 }
 

@@ -202,6 +202,21 @@ Object.assign(PAYLOADS, {
   },
 });
 
+// Ice Rounds (2026-12-11; drafts/PROPOSAL-elements.md 4.4, the owner's go-ahead to build the cryo family; look: the Ability Lab's Frost on the
+// body, then Second chill: frozen, then shattered, docs/mockups/ability-lab/abilities/chill.js). A hit, or a shot that only cracks a plate,
+// chills the body: its shot is held a round (core/fight.js `chilled`). A second chill freezes it: it loses its next action and the next hit
+// on it lands double, past the plate, and shatters it (`frozen`). Machines chill and freeze too. Name, numbers and wording are first values
+// (Claude's drafts).
+Object.assign(PAYLOADS, {
+  iceRounds: {
+    id: 'iceRounds', name: 'Ice Rounds', family: 'cryo', word: 'Ice', immune: [],
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'chilled' } }, { when: 'onCrack', who: 'target', what: { apply: 'chilled' } }],
+    slot: 'payload', needs: { combat: 10 },
+    desc: 'Hits and armour cracks chill the target: its next shot comes a round late. Chill it again and it freezes: it loses its next action, and the next hit on it ignores armour, lands double and shatters it.',
+    offer: '{op} could load frangible ice rounds: whatever they hit fires late, and a second hit freezes it solid.',
+  },
+});
+
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4). They replaced Joss's offers (slice 3-ii-b, 2026-11-17,
 // `BUILD_OFFER`), keeping its rhythm so the pace holds: a runner levels up when a skill is ready for them (its stat gates met, its
 // place open, and for a specialisation its jobs on overwatch done) and they have `firstAtJobs` jobs with the crew, then `everyJobs`

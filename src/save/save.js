@@ -1438,6 +1438,11 @@ function migrate(state) {
     // spent this fight) and `suppressing` (in the open this round); a fight saved before reads both missing as 0 and false, so nothing to fill.
     state.version = 120;
   }
+  if (state.version === 120) {
+    // v121: Ice Rounds (2026-12-11; docs/BATTLES.md "Cryo: chilled and frozen"). A fight's enemies gain `chilled` and `frozen`, and a threat
+    // may carry `late` or `held`; a fight saved before has none of them and the engine reads a missing one as none. Nothing to write.
+    state.version = 121;
+  }
   repairCrewsOut(state);
   return state;
 }

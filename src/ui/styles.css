@@ -2623,6 +2623,30 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
    to the body, and the body lunging away from it twice a cycle: the tether stretches taut and flashes, dust kicks up at the arrow. The lunge (1.47, -1.03)
    runs along the tether, which stretches by the same 1.8 from its foot (scale 1.21 on a line 8.7 long). `translate`, not `transform`, so a body
    going down (its own rotate) is not fought; a hit (is-struck) pauses the lunge so its flash shows. */
+/* Ice Rounds (2026-12-11; the owner's pick "Frost on the body", then "Second chill: frozen, then shattered"; the Ability Lab's chill.js). */
+.sp-token > .fs-st--chilled { fill: none; stroke: #c4ecff; filter: drop-shadow(0 0 1.4px #8fdcff); }
+.sp-token > .fs-st--chilled .fs-frost__rim { fill: rgba(143, 220, 255, 0.16); stroke: #8fdcff; stroke-width: 1.1; }
+.sp-token > .fs-st--chilled .fs-frost__spike { stroke: #e6f8ff; stroke-width: 1; stroke-linecap: round; }
+.sp-token > .fs-st--chilled .fs-frost__aim { stroke: #8fdcff; stroke-width: 1; stroke-dasharray: 1.5 3; opacity: 0.8; } /* the held shot: pale and still */
+.sp-token > .fs-st--frozen .fs-ice { fill: rgba(143, 220, 255, 0.3); stroke: #e6f8ff; stroke-width: 1.2; filter: drop-shadow(0 0 1.8px #8fdcff); }
+.sp-token > .fs-st--frozen .fs-ice__crack { fill: none; stroke: #fff; stroke-width: 0.7; stroke-linecap: round; opacity: 0.9; }
+.sp-token > .fs-st--frozen.is-closing { transform-box: view-box; transform-origin: 0 0; animation: fs-ice-close 0.35s ease-out; }
+.sp-token > .fs-st--frozen.is-closing .fs-ice__crack { animation: fs-ice-crack 0.6s ease-out; }
+@keyframes fs-ice-close { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fs-ice-crack { 0%, 50% { opacity: 0; } 100% { opacity: 0.9; } }
+.fs-frost__ring { fill: none; stroke: #8fdcff; stroke-width: 1.4; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-frost-ring 0.5s ease-out forwards; }
+.fs-frost__ring.is-wide { stroke: #e6f8ff; stroke-width: 1.8; }
+@keyframes fs-frost-ring { from { transform: scale(0.45); opacity: 0.95; } to { transform: scale(1); opacity: 0; } }
+.fs-frost__burst { stroke: #e6f8ff; stroke-width: 1.1; stroke-linecap: round; pointer-events: none; animation: fs-frost-fade 0.36s ease-out forwards; }
+@keyframes fs-frost-fade { from { opacity: 1; } to { opacity: 0; } }
+.fs-aimsnap--ice { stroke: #8fdcff; }
+.fs-ice-shard { fill: #8fdcff; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-ice-shard 0.7s ease-out forwards; }
+.fs-ice-shard.is-pale { fill: #e6f8ff; }
+.fs-ice-shard.is-aimed { animation-duration: 0.52s; animation-timing-function: ease-in; }
+@keyframes fs-ice-shard { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(320deg); opacity: 0; } }
+.fs-float.is-cold { fill: #c4ecff; }
+.sp-flash--ice { fill: #e6f8ff; }
+@media (prefers-reduced-motion: reduce) { .fs-frost__ring, .fs-frost__burst, .fs-ice-shard, .fs-aimsnap--ice { animation: none; display: none; } .sp-token > .fs-st--frozen.is-closing, .sp-token > .fs-st--frozen.is-closing .fs-ice__crack { animation: none; } }
 .sp-token > .fs-st--pinned { stroke: #6ec8ff; fill: none; filter: drop-shadow(0 0 1.6px #6ec8ff); }
 .sp-token > .fs-st--pinned .fs-pin { fill: none; stroke: #9fdcff; stroke-width: 1.1; stroke-linecap: round; }
 .sp-token > .fs-st--pinned .fs-pin__tether { stroke-width: 0.8; stroke-linecap: round; opacity: 0.75; transform-box: view-box; transform-origin: -4.6px 11px; animation: fs-pin-taut 2.4s ease-in-out infinite; }

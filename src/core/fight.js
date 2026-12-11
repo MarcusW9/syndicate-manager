@@ -27,7 +27,7 @@
 // Ids: a runner's id is a string (the operative's), an enemy's n a number. "Lowest id" in a tie is the
 // lowest seat (crew order).
 
-import { FIGHT, LINER, ENEMIES, ENEMY_HIT, SITE_ENEMIES, COUNT_BY_THREAT, TOUGHNESS_BY_THREAT, TOUGHNESS, OPPOSITION, CLOCKS, FIGHTS, THREATS, FIGHT_RECIPES } from '../data/fights.js';
+import { FIGHT, LINER, CRYO, ENEMIES, ENEMY_HIT, SITE_ENEMIES, COUNT_BY_THREAT, TOUGHNESS_BY_THREAT, TOUGHNESS, OPPOSITION, CLOCKS, FIGHTS, THREATS, FIGHT_RECIPES } from '../data/fights.js';
 import { MOVES, PAYLOADS } from '../data/builds.js';
 import { GEAR } from '../data/gear.js';
 import { buildOf, immuneTo, offTarget } from './builds.js';
@@ -228,7 +228,7 @@ export function newEnemy(b, kind, rng, { arriving = false, group = 0 } = {}) {
   const def = ENEMIES[kind];
   const step = b.toughness ?? 0; // the job's threat made them tougher (2026-11-18): arrivals too
   const hp = def.hp + step * TOUGHNESS.hpStep;
-  const e = { n: b.enemies.length + 1, kind, hp, max: hp, absorb: (def.absorb ?? 0) + (step >= TOUGHNESS.plateAtStep ? 1 : 0), cover: def.cover, out: false, fled: false, deck: shuffle([...def.deck], rng), di: 0, approaching: arriving, group, infected: null, burning: null, marked: null, exposed: null, shaken: null, pinned: null };
+  const e = { n: b.enemies.length + 1, kind, hp, max: hp, absorb: (def.absorb ?? 0) + (step >= TOUGHNESS.plateAtStep ? 1 : 0), cover: def.cover, out: false, fled: false, deck: shuffle([...def.deck], rng), di: 0, approaching: arriving, group, infected: null, burning: null, marked: null, exposed: null, shaken: null, pinned: null, chilled: null, frozen: null };
   b.enemies.push(e);
   if (breaks(kind)) b.hiredTotal[group] = (b.hiredTotal[group] ?? 0) + 1;
   return e;
@@ -489,6 +489,21 @@ function draw(b, e, rng) {
 export function telegraph(b, rng) {
   b.threats = [];
   for (const e of enemiesUp(b)) {
+    // Chilled (2026-12-11): a shot held from an earlier round comes now, late, instead of a new card (no draw): at the same runner while they
+    // stand, else the lowest; a perch shot only while the sniper is still up there. It is the enemy's threat this round, shown and rolled as any.
+    if (e.chilled?.held && e.chilled.heldRound < b.round) {
+      const h = e.chilled.held; e.chilled.held = null; e.chilled.late = b.round;
+      const late = { id: `${b.round}.${e.n}`, kind: h.kind, enemy: e.n, target: null, shieldedBy: null, cancelled: false, shown: null, hit: h.hit, late: true };
+      if (THREATS[h.kind].target === 'runner') {
+        const up = standing(b);
+        late.target = up.some((r) => r.id === h.target) ? h.target : up.length ? lowestHp(up).id : null;
+        if (!late.target) continue;
+      }
+      if (h.kind === 'aim') late.shown = aimChance(b, runner(b, late.target));
+      if (h.kind === 'perch') { if (!b.overwatch || b.overwatch.down) continue; late.shown = FIGHT.sniper.aim; }
+      b.threats.push(late);
+      continue;
+    }
     const kind = draw(b, e, rng);
     // 3a: an enemy in its approach round draws as normal (its deck moves on), but a drawn aim or flank is spent unplayed:
     // no threat, and no target roll either (the target roll is never drawn for an approaching enemy, whatever the card).
@@ -496,6 +511,8 @@ export function telegraph(b, rng) {
     if (e.approaching && THREATS[kind].target === 'runner') continue;
     // Pinned (2026-12-06) with no action lost yet: the card is spent unplayed, whatever it is, and the pin is used up.
     if (e.pinned && !e.pinned.spent) { e.pinned.spent = b.round; continue; }
+    // Frozen (2026-12-11) with no action lost yet: the same, the card spent unplayed.
+    if (e.frozen && e.frozen.spent == null) { e.frozen.spent = b.round; continue; }
     let target = null;
     if (THREATS[kind].target === 'runner') {
       const up = standing(b);
@@ -508,6 +525,9 @@ export function telegraph(b, rng) {
     if (THREATS[kind].target === 'runner' && !target) continue;
     const t = { id: `${b.round}.${e.n}`, kind, enemy: e.n, target, shieldedBy: null, cancelled: false, shown: null, hit: 0 };
     if (kind === 'aim') { t.shown = aimChance(b, runner(b, target)); t.hit = ENEMY_HIT[e.kind] + spread(rng, ENEMY_HIT[e.kind]); }
+    // Chilled before its card came up: the card is held at the draw and comes next round, late. It is never this round's threat, so nothing
+    // shows it as incoming (what was shown is what is rolled); the round's line `chillHeld` and the enemy's card say it is held.
+    if (e.chilled && !e.chilled.held && e.chilled.late == null) { e.chilled.held = { kind, target, hit: t.hit }; e.chilled.heldRound = b.round; e.chilled.heldAtDraw = true; continue; }
     b.threats.push(t);
   }
   // The perch spotted (FIGHT.sniper): the first aim may turn on the sniper. Only a spotted perch draws this roll, so a fight without one draws as before.
@@ -562,7 +582,7 @@ export const VOCAB = {
   if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
   who: ['target', 'nextInGroup', 'nearest', 'shooter'], // shooter: the enemy whose shot missed
   what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge'], // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
-  status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned'],
+  status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned', 'chilled', 'frozen'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
 // name (e.infected, e.burning, ...) or null. What each does by itself, all here and in playRound:
@@ -574,6 +594,14 @@ export const VOCAB = {
 //   pinned    loses its next action (2026-12-06, the bow's Pinning Shot and Surge Arrow): put on before the threats resolve, it cancels
 //             the body's threat this round; on a body with none left this round, the card it draws next round is spent unplayed (telegraph).
 //             Used up then (`spent`), and cleared at that round's end, so a body loses at most one action a round to it.
+//   chilled   (2026-12-11, Ice Rounds; docs/BATTLES.md "Cryo: chilled and frozen") its shot is held a round: a shot still to come this round
+//             is held as the threats resolve (cancelled, `held`); a body chilled before its card is drawn has that card held at the draw.
+//             Next round the held shot comes instead of a new card (`late`), and the status is gone at that round's end. Falling while a
+//             held or late shot is still to come says so (`neverFired`).
+//   frozen    a second chill on a chilled body (never on a kind tagged CRYO.noFreeze): it loses its next action as `pinned` does, a held
+//             shot included, and is brittle while frozen: the next landed hit from the crew or the overwatch ignores its plate, lands
+//             double and shatters it (the status goes); a shatter that drops it throws CRYO.shard HP into the next of its group. It thaws
+//             at the end of the round after the one it lost its action in.
 // The guardrails are the engine's: a status never stacks or renews, an immune body shrugs it (once a body) and never passes it on.
 export const DOTS = ['infected', 'burning'];
 export const STATUSES = VOCAB.status;
@@ -604,12 +632,13 @@ export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != n
 /** A status as it sits on a body, made from the payload that carries it: `infected` takes the payload's `dot` (the first infection stands). */
 const dot = (pay, by, round) => ({ tick: pay.dot.tick, left: pay.dot.rounds, by, round, payload: pay.id });
 const mark = (pay, by, round) => ({ by, round, payload: pay.id });
-const STATUS = { infected: dot, burning: dot, marked: mark, exposed: mark, shaken: mark, pinned: mark };
+const chill = (pay, by, round) => ({ by, round, payload: pay.id, held: null, heldRound: null, late: null, fired: false });
+const STATUS = { infected: dot, burning: dot, marked: mark, exposed: mark, shaken: mark, pinned: mark, chilled: chill, frozen: mark };
 /** Whether a status would do anything on this body, so `nextInGroup` passes over one it would be wasted on (part B): an exposed body needs a
  * plate left to skip; a shaken one must be a kind that breaks and runs. The others always act. */
 const canAct = (e, st) => (st === 'exposed' ? e.absorb > 0 : st === 'shaken' ? breaks(e.kind) : true);
 /** Each status's log line key (data/fightText.js). */
-const STATUS_LINE = { infected: 'infect', burning: 'burn', marked: 'mark', exposed: 'expose', shaken: 'shake', pinned: 'pin' };
+const STATUS_LINE = { infected: 'infect', burning: 'burn', marked: 'mark', exposed: 'expose', shaken: 'shake', pinned: 'pin', chilled: 'chill', frozen: 'freeze' };
 
 /** The runner's move as the fight plays it, or null: a gun move needs a gun (owner, 2026-12-01), a bow move a bow (2026-12-06). */
 export const moveOf = (r) => { const mv = MOVES[r.build?.move]; return !mv || (mv.gun && r.melee) || (mv.bow && !r.bow) || (mv.liner && !r.liner) ? null : mv; }; // a Liner move a Liner (2026-12-10)
@@ -1076,6 +1105,8 @@ export function startRound(b, rng) {
   b.drawn = true;
   for (const r of b.runners) if (r.vent === b.round && present(r)) say('vent', 'linerVents', { who: r.handle }, { actor: r.id }); // an Overcharge last round
   for (const e of b.enemies) if (e.pinned?.spent === b.round && !e.out && !e.fled) say('pin', 'pinnedRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'pinned' }); // a pin from last round costs this one
+  for (const e of b.enemies) if (e.frozen?.spent === b.round && !e.out && !e.fled) say('freeze', 'frozenRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'frozen' });
+  for (const e of b.enemies) if (e.chilled?.heldAtDraw && e.chilled.heldRound === b.round && !e.out && !e.fled) say('chill', 'chillHeld', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'chilled', atDraw: true });
   chairDirects(b, say);
   // The van special: the driver brings the van a round early when someone is nearly down or two or more of them are up. +1 heat.
   if (b.type === 'holdExtract' && b.stage === 0 && b.wheels && !b.vanUsed && (standing(b).some((r) => r.hp <= FIGHT.hpUnit) || (b.round >= 2 && enemiesUp(b).length >= 2))) {
@@ -1151,6 +1182,8 @@ export function playRound(b, rng) {
   // a body that never lived to be infected (2026-11-17), and otherwise the host's own infection jumps. A spread is not a hit: a plate does not stop it,
   // and the new status starts in full (ticking from the next round).
   const fall = (e, killer, carried = STATUSES.map((st) => e[st])) => {
+    // Chilled (2026-12-11): it went down with its held or late shot still to come.
+    if (e.chilled && !e.chilled.fired && (e.chilled.held || e.chilled.late === b.round)) say('chill', 'neverFired', { enemy: E(e.n) }, { enemy: e.n, status: 'chilled' });
     const sources = [];
     if (killer) for (const { piece, from } of piecesOn(killer, 'onKill')) sources.push({ piece, from, by: killer.id });
     for (const inf of carried) {
@@ -1193,6 +1226,16 @@ export function playRound(b, rng) {
   // `dot.grow` ({ per, cap }): the tick grows `per` HP after each tick, to `cap`. Measurement only until the owner picks one.
   const put = (t, st, from, by, who, extra) => {
     if (untouched(t.kind, from.id)) return;
+    // A chill on a chilled body freezes it (2026-12-11); a frozen one, or a kind that never freezes, takes nothing more.
+    if (st === 'chilled' && (t.chilled || t.frozen)) {
+      if (t.frozen || (ENEMIES[t.kind]?.foeTags ?? []).some((g) => CRYO.noFreeze.includes(g))) return;
+      t.chilled = null;
+      t.frozen = STATUS.frozen(from, by, b.round);
+      say('freeze', 'freeze', { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: 'frozen' });
+      const lost = b.threats.filter((q) => q.enemy === t.n && !q.cancelled); // its shot this round, a late one included, is lost now
+      if (lost.length) { for (const q of lost) q.cancelled = true; t.frozen.spent = b.round; }
+      return;
+    }
     if (t[st]) {
       const cur = t[st]; const n = from.dot?.stack;
       if (!n || cur.payload !== from.id || (cur.stacks ?? 1) >= n) return;
@@ -1214,15 +1257,35 @@ export function playRound(b, rng) {
   const E = wordless ? silent : (n) => enemyName(b.enemies.find((x) => x.n === n).kind, n); // a name for a line's slots only
   // `exposed` (part B): the next landed hit on the body ignores its plate and deals the payload's `expose.extra` HP more (owner, 2026-11-19),
   // and uses the status up. `line` flags the hit's line when a plate was actually skipped (the stage and the log say so).
+  // A frozen body is brittle (2026-12-11): the same plate skip, and the hit lands double (`double`) and shatters it (the status goes).
   const pierce = (e, ap) => {
-    if (!e.exposed) return { used: false, extra: 0, line: {} };
+    if (!e.exposed && !e.frozen) return { used: false, extra: 0, line: {} };
     const skipped = e.absorb > 0 && !ap;
-    const extra = PAYLOADS[e.exposed.payload]?.expose?.extra ?? 0;
-    e.exposed = null;
-    return { used: true, extra, line: skipped ? { pierced: true } : {} };
+    const extra = e.exposed ? PAYLOADS[e.exposed.payload]?.expose?.extra ?? 0 : 0;
+    const double = !!e.frozen;
+    e.exposed = null; e.frozen = null;
+    return { used: true, extra, double, line: { ...(skipped ? { pierced: true } : {}), ...(double ? { shatter: true } : {}) } };
   };
-  /** The exposed hit's extra HP, on a hit that landed (after the plate rule and the wobble, so it is never wobbled away). */
-  const extraOf = (e, pz, dmg) => { if (!pz.used || !pz.extra || dmg <= 0) return dmg; e.hp -= pz.extra; return dmg + pz.extra; };
+  /** The exposed hit's extra HP, on a hit that landed (after the plate rule and the wobble, so it is never wobbled away); a brittle hit doubles. */
+  const extraOf = (e, pz, dmg) => {
+    if (!pz.used || dmg <= 0) return dmg;
+    let d = dmg;
+    if (pz.extra) { e.hp -= pz.extra; d += pz.extra; }
+    if (pz.double) { e.hp -= dmg; d += dmg; }
+    return d;
+  };
+  // The shatter (2026-12-11): said after the brittle hit's own line; one that dropped the body throws CRYO.shard HP into the next of its group,
+  // past any plate. A shard kill is the shatterer's (onKill pieces, the report's tally); it never shatters again.
+  const shatter = (e, actor, handle, killer) => {
+    say('shatter', e.out ? 'shatterOut' : 'shatter', { who: handle, enemy: E(e.n) }, { actor, enemy: e.n, status: 'frozen' });
+    if (!e.out) return;
+    const t = enemiesUp(b).find((x) => x.n !== e.n && (x.group ?? 0) === (e.group ?? 0));
+    if (!t) return;
+    t.hp = Math.max(0, t.hp - CRYO.shard);
+    const meta = { actor, enemy: t.n, jumpFrom: e.n, success: true, damage: CRYO.shard, max: t.max };
+    if (t.hp <= 0) { t.out = true; defeated.push({ by: actor, enemy: t.n, how: 'shatter' }); say('shatter', 'shardOut', { who: handle, enemy: E(t.n) }, { ...meta, dropped: true, left: 0 }); fall(t, killer); }
+    else say('shatter', 'shardHit', { who: handle, enemy: E(t.n) }, { ...meta, left: t.hp });
+  };
 
   const vl = vanDecision(b);
   if (vl) lines.push(vl);
@@ -1286,8 +1349,9 @@ export function playRound(b, rng) {
         const pz = pierce(e, false);
         const landedHit = landHit(e, hitOf(ow.damage), x.strong, pz.used, rng);
         const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }); fall(e, null); }
-        else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked });
+        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }); fall(e, null); }
+        else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked });
+        if (pz.double) shatter(e, ow.id, ow.handle, null);
       }
     }
   }
@@ -1365,8 +1429,9 @@ export function playRound(b, rng) {
     const base = mode === 'counter' ? (r.closeHit ?? FIGHT.hit) + bodyHp(sv(r, 'agility')) : mode === 'bank' ? r.bankHit ?? r.hit ?? FIGHT.hit : mode === 'overcharge' ? r.overHit ?? r.hit ?? FIGHT.hit : r.hit ?? FIGHT.hit;
     const landedHit = landHit(e, base, x.strong, r.ap || pz.used, rng); // a plate takes plateHp off the hit: a base plain hit only cracks it
     const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-    if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked }); fall(e, r); if (banks) bank(r, e, named); return; }
+    if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked }); fall(e, r); if (pz.double) shatter(e, r.id, r.handle, r); if (banks) bank(r, e, named); return; }
     say('attack', dmg === 0 ? k('attackCrack') : k('attackHit'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked, strong: x.strong }); // strong: the stage shows a critical hit's number bigger (2026-11-19)
+    if (pz.double) shatter(e, r.id, r.handle, r);
     landed(r, e, dmg, named, flag);
     if (cracked && dmg === 0) landed(r, e, dmg, named, flag, 'onCrack');
     if (banks) bank(r, e, named);
@@ -1496,6 +1561,14 @@ export function playRound(b, rng) {
     const e = b.enemies.find((x) => x.n === t.enemy);
     if (e.out || e.fled || t.cancelled) continue;
     if (b.ambush && b.round === 1 && t.kind === 'aim') continue; // the crew had the jump on them: no shot in round 1 (b.ambush is set by runfight.js startFight)
+    // Chilled this round (2026-12-11): its shot is held for next round, not fired. A late shot is never held again.
+    if (t.late && e.chilled) e.chilled.fired = true;
+    if (e.chilled && !t.late && !e.chilled.held && e.chilled.late == null) {
+      e.chilled.held = { kind: t.kind, target: t.covering ?? t.target, hit: t.hit }; e.chilled.heldRound = b.round; e.chilled.heldAtDraw = false;
+      t.cancelled = true; t.held = true;
+      say('chill', 'chillHeld', { enemy: E(e.n) }, { enemy: e.n, status: 'chilled' });
+      continue;
+    }
     if (t.kind === 'aim') {
       const v = runner(b, t.target);
       if (!v || v.down || v.dead || v.withdrawn || v.aboard) continue;
@@ -1536,6 +1609,10 @@ export function playRound(b, rng) {
     } else if (t.kind === 'alarm') { alarms += 1; if (b.lead?.chair) b.lead.cut = b.round + 1; }
   }
   for (const e of b.enemies) if (e.pinned?.spent != null) e.pinned = null; // a pin that cost its action this round is gone
+  for (const e of b.enemies) {
+    if (e.chilled?.late === b.round) e.chilled = null; // its late shot was this round's: the chill is spent
+    if (e.frozen?.spent != null && b.round > e.frozen.spent) e.frozen = null; // thawed, a round after it lost its action
+  }
   for (const r of b.runners) if (r.leaving && !r.dead && !r.down) { r.withdrawn = true; withdrawn.push(r.id); say('withdraw', 'withdrew', { who: r.handle }, { actor: r.id }); }
   for (const r of b.runners) { r.leaving = false; r.ordered = false; }
   // Slice 3-ii-a: the vector's tick, at the round's end and before the groups' flee checks, so a tick is a loss like any other. An enemy

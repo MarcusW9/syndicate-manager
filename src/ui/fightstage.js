@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220 };
+const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520 }; // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -190,6 +190,25 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // resting look is the status itself (STATUS_LOOK pinned and shorted), put on here and kept by the next snapshot.
       push({ do: 'pin', to: enemyId(l.guard), short: l.payload === 'surgeArrow', dur: ms(MS.pin) });
       adv(MS.pin);
+    } else if ((rule === 'chill' || rule === 'freeze') && l.guard != null && units[enemyId(l.guard)]) {
+      // Ice Rounds (2026-12-11, the owner's pick "Frost on the body", then "Second chill: frozen, then shattered"; docs/mockups/ability-lab/abilities/chill.js):
+      // chill frosts the body; chillHeld turns its aim pale and still (SHOT HELD); neverFired breaks that held aim into shards; freeze closes the ice block
+      // (FROZEN, BRITTLE); frozenRound says the frozen body lets its turn go. The resting looks are STATUS_LOOK chilled and frozen.
+      push({ do: 'cryo', to: enemyId(l.guard), key: l.key, dur: ms(MS.cryo) });
+      adv(MS.cryo);
+    } else if (rule === 'shatter' && l.guard != null && units[enemyId(l.guard)]) {
+      // The brittle hit's shatter (after the hit's own line): the block bursts; on a kill the shards fly on into the next of the group (shardHit/shardOut).
+      const to = enemyId(l.guard);
+      if (l.key === 'shardHit' || l.key === 'shardOut') {
+        const from = l.jumpFrom != null && units[enemyId(l.jumpFrom)] ? enemyId(l.jumpFrom) : to;
+        push({ do: 'shard', from, to, fell: l.key === 'shardOut', left: l.key === 'shardOut' ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(MS.shard) });
+        adv(MS.shard);
+      } else {
+        const next = lines[i + 1];
+        const toward = next?.rule === 'shatter' && next.jumpFrom === l.guard && units[enemyId(next.guard)] ? enemyId(next.guard) : null;
+        push({ do: 'shatter', to, fell: l.key === 'shatterOut', toward, dur: ms(MS.shatter) });
+        adv(MS.shatter * (toward ? 0.6 : 1));
+      }
     } else if (rule === 'overwatch' && (l.key === 'sniperMoves' || l.key === 'sniperRelocates')) {
       // The sniper slips off a threatened perch (2026-12-09, FIGHT.sniper; the Ability Lab's scope card): dust, a short slide along the ledge, MOVING.
       push({ do: 'camera', focus: ['perch', ...(l.guard != null ? [enemyId(l.guard)] : [])] });
@@ -412,6 +431,20 @@ export function forceEffect(cue, kind) {
     const [ga, gb] = [guard(a), guard(b)];
     if (ga) ga.st = ['pinned']; if (gb) gb.st = ['shorted'];
     c.lines = [L({ rule: 'pin', key: 'pin', guard: a, payload: 'pinningShot' }), L({ rule: 'pin', key: 'shortOut', guard: b, payload: 'surgeArrow' })];
+  } else if (kind === 'cryo') {
+    // Ice Rounds (2026-12-11): the last body frosted with its shot held, the first frozen by a second chill, then a brittle hit shatters it
+    // and a shard flies on into the second.
+    const z = foes[foes.length - 1]; const [ga, gb, gz] = [guard(a), guard(b), guard(z)];
+    if (gz && z !== a && z !== b) gz.st = ['chilled']; if (ga) { ga.out = true; ga.hp = 0; ga.st = undefined; } units[`e:${a}`].stance = 'down';
+    const max = Math.max(3, gb?.max ?? 3); if (gb) { gb.max = max; gb.hp = max - 1; }
+    c.lines = [
+      ...(z !== a && z !== b ? [L({ rule: 'chill', key: 'chill', guard: z, actor: crew[0] }), L({ rule: 'chill', key: 'chillHeld', guard: z })] : []),
+      L({ kind: 'crew', rule: 'attack', key: 'attackHit', actor: crew[0], guard: a, success: true, damage: 1, hpDamage: 10, hpLeft: 30 }),
+      L({ rule: 'freeze', key: 'freeze', guard: a, actor: crew[0] }),
+      L({ kind: 'crew', rule: 'attack', key: 'attackOut', actor: crew[1], guard: a, success: true, damage: 3, hpDamage: 30, hpLeft: 0, dropped: true, shatter: true }),
+      L({ rule: 'shatter', key: 'shatterOut', guard: a, actor: crew[1] }),
+      L({ rule: 'shatter', key: 'shardHit', guard: b, jumpFrom: a, actor: crew[1], success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, left: max - 1, max }),
+    ];
   } else if (kind === 'beam') {
     // The Liner (2026-12-10): a street beam that hits and banks into the next body, then a pro Overcharge on the second, which vents after.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3); if (g) { g.max = max; g.hp = max - 1; }
@@ -599,6 +632,17 @@ export function createStage(svg, deps) {
       const g = node('g', { class: 'fs-st fs-st--shorted' });
       // The rim going dark is the token's own ring, dimmed while this look is on it (styles.css, `:has(> .fs-st--shorted)`); the sparks crawl on it.
       g.append(node('path', { class: 'fs-short__spark', d: 'M-6 -3 L-3 -1 L-4.5 1 L-1 3' }), node('path', { class: 'fs-short__spark is-late', d: 'M5.5 -4 L2.5 -2 L4.5 0 L1 2' }));
+      return g;
+    },
+    chilled: () => { // "Frost on the body" (owner's pick, 2026-12-11; chill.js): a pale rim, six short crystals, and its aim gone pale and still
+      const g = node('g', { class: 'fs-st fs-st--chilled' });
+      g.append(node('circle', { class: 'fs-frost__rim', r: 11.5 }), ...Array.from({ length: 6 }, (_, i) => { const a = (Math.PI * 2 * i) / 6 + 0.3; return node('line', { class: 'fs-frost__spike', x1: Math.cos(a) * 11, y1: Math.sin(a) * 11, x2: Math.cos(a) * 15, y2: Math.sin(a) * 15 }); }),
+        node('line', { class: 'fs-frost__aim', x1: 8, y1: -8, x2: 19, y2: -15 }));
+      return g;
+    },
+    frozen: () => { // "Second chill: frozen, then shattered" (owner's pick, 2026-12-11): the ice block, cracked (brittle) until a hit shatters it
+      const g = node('g', { class: 'fs-st fs-st--frozen' });
+      g.append(node('path', { class: 'fs-ice', d: 'M0 -13L11.3 -6.5L11.3 6.5L0 13L-11.3 6.5L-11.3 -6.5Z' }), node('path', { class: 'fs-ice__crack', d: 'M-2.5 -11.5L1 -4L-3.3 1.6L1.6 7.4M1 -4L6.6 -1.6M-3.3 1.6L-9 4' }));
       return g;
     },
     shaken: () => { // trembling ring and a bang over the head (owner, 2026-11-20)
@@ -1024,6 +1068,19 @@ export function createStage(svg, deps) {
   function lean(g, a, b, dur) { if (!g) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(6, d / 3); put(g, [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k], MS.lean * 0.6); setTimeout(() => put(g, a, 260), Math.max(400, dur)); }
   function unrake(id, g) { if (!g) return; g.classList.remove('is-ducked'); g.querySelector(':scope > .fs-openring')?.remove(); }
 
+  // Ice shards off a point (2026-12-11, chill.js's shatter): small pale triangles thrown out and falling; with `toward`, four fly on to that point.
+  function iceShards(at, n, toward) {
+    for (let k = 0; k < n; k++) {
+      const aimed = toward && k < 4;
+      const a = aimed ? Math.atan2(toward[1] - at[1], toward[0] - at[0]) + (hash01(at[0], k, 'sa') - 0.5) * 0.3 : hash01(at[1], k, 'sb') * Math.PI * 2;
+      const d = aimed ? Math.hypot(toward[0] - at[0], toward[1] - at[1]) : 9 + hash01(k, at[0], 'sd') * 10;
+      const sh = node('path', { class: `fs-ice-shard${k % 2 ? ' is-pale' : ''}`, d: 'M0 -2L1.6 1.6L-1.6 1.2Z' });
+      const wrap = node('g', { transform: `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})` }); wrap.append(sh); gone(wrap, aimed ? 520 : 700); // the wrap places it; the shard's own CSS transform flies it
+      sh.style.setProperty('--dx', `${(Math.cos(a) * d).toFixed(1)}px`); sh.style.setProperty('--dy', `${(Math.sin(a) * d + (aimed ? 0 : 5)).toFixed(1)}px`);
+      if (aimed) sh.classList.add('is-aimed');
+    }
+  }
+
   // A pin spent ("Straining at the line", 2026-12-07): the tether breaks in two at its middle and the arrow falls to lint.
   function pinSpent(id) {
     const p = pos(id);
@@ -1357,6 +1414,56 @@ export function createStage(svg, deps) {
           else put(sp, tj, 0);
         }
         setTimeout(land, dur * 0.7);
+        break;
+      }
+      case 'cryo': {
+        // Ice Rounds (2026-12-11; chill.js, the owner's pick). See the step's note in the builder.
+        const b = pos(s.to);
+        if (!b) break;
+        const quiet = deps.reduced() || s.dur <= 0;
+        if (s.key === 'chill') {
+          addStatus(s.to, 'chilled');
+          if (!quiet) { gone(node('circle', { class: 'fs-frost__ring', cx: b[0], cy: b[1], r: 16 }), 500); for (let k = 0; k < 6; k++) { const a = (Math.PI * 2 * k) / 6; gone(node('line', { class: 'fs-frost__burst', x1: b[0] + Math.cos(a) * 6, y1: b[1] + Math.sin(a) * 6, x2: b[0] + Math.cos(a) * 13, y2: b[1] + Math.sin(a) * 13 }), 360); } }
+          float(b, word('stage.chilled'), 'is-cold');
+        } else if (s.key === 'chillHeld') {
+          addStatus(s.to, 'chilled');
+          float(b, word('stage.late'), 'is-cold');
+        } else if (s.key === 'neverFired') {
+          host(s.to)?.querySelector(':scope > .fs-st--chilled > .fs-frost__aim')?.remove();
+          if (!quiet) iceShards([b[0] + 13, b[1] - 11], 6, null);
+          float([b[0], b[1] - 6], word('stage.neverFired'), 'is-cold');
+        } else if (s.key === 'freeze') {
+          host(s.to)?.querySelector(':scope > .fs-st--chilled')?.remove();
+          addStatus(s.to, 'frozen');
+          if (!quiet) { const ice = host(s.to)?.querySelector(':scope > .fs-st--frozen'); ice?.classList.add('is-closing'); for (const side of [-1, 1]) { const half = gone(node('line', { class: 'fs-aimsnap fs-aimsnap--ice', x1: b[0] + 8, y1: b[1] - 8, x2: b[0] + 20, y2: b[1] - 16 }), 620); half.style.setProperty('--dx', `${side * 3}px`); half.style.setProperty('--dy', `${side * -3}px`); } }
+          float(b, word('stage.frozen'), 'is-cold');
+          setTimeout(() => float([b[0], b[1] + 20], word('stage.brittle'), 'is-cold'), quiet ? 0 : s.dur * 0.5);
+        } else if (s.key === 'frozenRound') {
+          addStatus(s.to, 'frozen');
+          float(b, word('stage.frozen'), 'is-cold');
+        }
+        break;
+      }
+      case 'shatter': {
+        // The block bursts: shards everywhere and a pale ring; on a kill, four of them go on toward the next body (the shard step that follows).
+        const b = pos(s.to);
+        if (!b) break;
+        host(s.to)?.querySelector(':scope > .fs-st--frozen')?.remove();
+        if (!(deps.reduced() || s.dur <= 0)) { iceShards(b, 14, s.toward ? pos(s.toward) : null); gone(node('circle', { class: 'fs-frost__ring is-wide', cx: b[0], cy: b[1], r: 22 }), 520); flash(b, 'sp-flash--ice'); }
+        float([b[0], b[1] - 6], word('stage.shatter'), 'is-cold');
+        break;
+      }
+      case 'shard': {
+        // A shard thrown on by a shatter that killed: it lands past the plate, its own number in frost.
+        const b = pos(s.to);
+        if (!b) break;
+        const apply = () => {
+          if (s.left != null || s.max) tickLoss(s.to, s.left ?? 0, s.leftExact ? null : s.max);
+          if (s.fell) { knockout(b); setStance(s.to, 'down'); drawn[s.to] = { ...drawn[s.to], stance: 'down' }; body(b, s.to); statuses(s.to, []); float(b, word('stage.out'), 'is-down is-ko'); }
+          else float(b, `\u2744 \u2212${s.amount}`, 'is-cold is-num');
+        };
+        if (deps.reduced() || s.dur <= 0) { apply(); break; }
+        setTimeout(() => { apply(); flash(b, 'sp-flash--ice'); }, s.dur * 0.5);
         break;
       }
       case 'shock': {
