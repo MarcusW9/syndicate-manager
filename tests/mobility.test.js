@@ -41,6 +41,18 @@ test('loyalty and standing make an offer rarer', () => {
   assert.ok(poachChance({ tier: 'rookie', loyalty: 0, legend: 'x' }) < poachChance({ tier: 'rookie', loyalty: 0, fame: 'elite' }));
 });
 
+test('Loyal: never approached at loyalty 50 or more, half as often below; Greedy: twice as often, and costs more to keep (2026-12-11)', () => {
+  const op = { tier: 'rookie', loyalty: 20, traits: [] };
+  assert.equal(poachChance({ ...op, traits: ['loyal'], loyalty: MOBILITY.loyalBar }), 0);
+  assert.equal(poachChance({ ...op, traits: ['loyal'] }), poachChance(op) * MOBILITY.loyalMult);
+  assert.equal(poachChance({ ...op, traits: ['greedy'] }), poachChance(op) * MOBILITY.greedyMult);
+  assert.ok(poachChance({ ...op, traits: ['greedy'], loyalty: 60 }) > 0); // greed has no loyalty bar
+  const s = street();
+  const [a] = s.crew;
+  a.traits = []; const plain = matchPay(a, s);
+  a.traits = ['greedy']; assert.ok(matchPay(a, s) > plain);
+});
+
 test('an offer is a decision with a week to answer; no roll in the game moves', () => {
   const s = street();
   const before = s.rngCounter;
