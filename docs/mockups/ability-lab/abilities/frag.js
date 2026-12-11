@@ -81,6 +81,24 @@
           for (const id of GROUP) { hit(u, id, MID, 7); }
           await wait(900); await dShoots(u); await wait(1400);
         } },
+      { id: 'cookFast', tag: 'Proposal', name: 'Bounce, fireball (no fuse wait)', note: 'Bounce, fuse, fireball without the wait (owner, 2026-12-11): the grenade lands short and skips twice into the middle of the group, quicker hops, and goes off the moment it stops; no fuse blinks. The same fireball, smoke and knockback. About 1.6 s.',
+        async play(u) {
+          setup(u); await wait(500);
+          const short = [MID[0] - 36, MID[1] + 22];
+          const can = await lob(u, short, 420);
+          const hops = [lerp(short, MID, 0.6), MID];
+          let from = short;
+          for (const [k, to] of hops.entries()) { const a = from; await tween(170 - k * 40, (e) => { const p = arcPt(a, to, 0.25, e); can.setAttribute('transform', `translate(${p[0]} ${p[1]}) rotate(${e * 180})`); }, ease.out); from = to; }
+          can.remove();
+          const ball = el('circle', { cx: MID[0], cy: MID[1], r: 4, fill: FIRE, opacity: 0.9 }, u.fx);
+          const core = el('circle', { cx: MID[0], cy: MID[1], r: 2, fill: HOT }, u.fx);
+          tween(420, (e) => { ball.setAttribute('r', 4 + 30 * ease.out(e)); core.setAttribute('r', 2 + 16 * ease.out(e)); ball.style.opacity = 0.9 * (1 - e * 0.8); core.style.opacity = 1 - e; }).then(() => { ball.remove(); core.remove(); });
+          ring(u, MID, FIRE, 52, 420, 2.4);
+          cloud(u, MID, { R: 50, roll: 700, linger: 1800, N: 22, strength: 1.2, peak: 0.85, rim: SMOKE[0], core: SMOKE[1] });
+          await wait(120);
+          for (const id of GROUP) hit(u, id, MID, 7);
+          await wait(900); await dShoots(u); await wait(1400);
+        } },
       { id: 'dust', tag: 'Proposal', name: 'Thump and dust', note: 'Low and heavy, a sibling of the Frost Grenade\'s cloud: a dull thump (a flat ring on the ground), then a wall of dust and grit rolls out over the group, and each guard is hit as the dust reaches them, grit spraying off them. About 1.6 s; the two grenades read as one family (a cloud each), told apart by colour and by the hits.',
         async play(u) {
           const th = setup(u); await wait(500);
