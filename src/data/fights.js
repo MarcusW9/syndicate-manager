@@ -139,14 +139,29 @@ export const ENEMIES = {
   // The swarm: one rules enemy drawn as a knot of small drones (owner, 2026-11-14; data/fightLooks.js ENEMY_LOOKS). No plate, so a plain
   // hit bites, but a lot of it to chew through.
   swarmDrone: { hp: 30, cover: 'open', deck: ['aim', 'aim', 'alarm'], jamTakesOut: true, foeTags: ['synthetic'] },
+  // Police variety (owner, 2026-12-10: "more enemies and types like the droid ones", police first; decision log). Names and numbers are
+  // first values (placeholders, not canon; scripts/sim-police.mjs measures them). The riot officer: the police's heavy, an officer behind a
+  // shield (a second plate) who pushes in on the flank; still a person, so they break with their group.
+  riotPolice: { hp: 10, cover: 'half', deck: ['aim', 'flank', 'aim'], absorb: 2, fleeBelow: 0.4, foeTags: ['armoured'] },
+  // The police spotter (canon: "police spotters", WORLD.md Weapons and drones): a drone in police livery that calls it in more than it
+  // shoots. A machine like the rest: never breaks, the cyberdeck can take it, the bio payloads can't touch it.
+  policeDrone: { hp: 10, cover: 'open', deck: ['alarm', 'aim', 'alarm'], absorb: 1, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
 };
 // Enemy tags (slice 3-ii-a, 2026-11-16): `foeTags` on a kind above. A payload that lists a tag in its `immune` (data/builds.js)
 // does nothing to a body that has it. 'synthetic' is the first: machines, which the Cytotoxic Vector cannot touch. 'armoured' (2026-11-19):
 // a kind that starts behind a plate; drones count too (owner, 2026-11-19). No piece lists it as immune yet; the build read names it.
 // HP a shot of each kind takes (20 is the most any shot does).
-export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10 };
+export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10 };
 // Who a site (a district id, data/incidents.js ZONES aside: names.js districts) sends, in rotation by slot.
-export const SITE_ENEMIES = { heights: ['corp', 'drone'], docks: ['hired', 'hired', 'enforcer'], silt: ['drone', 'corp'] };
+// Each body draws one entry. Glass Heights (2026-12-11, owner: "Do all four", the drone variety in the district's own mix): a quarter
+// corporate guards, the rest scouts, one in twelve a hound and one in twelve a gun platform; fewer guards pay for the heavy drones
+// (scripts/sim-heights-mix.mjs, docs/sims/heights-mix-2026-12-11.md: across the Heights jobs within half a point of the old corp/drone
+// halves). The first entry is who the clocks send, so corp stays first.
+export const SITE_ENEMIES = {
+  heights: ['corp', 'drone', 'drone', 'drone', 'corp', 'drone', 'drone', 'corp', 'houndDrone', 'gunDrone', 'drone', 'drone'],
+  docks: ['hired', 'hired', 'enforcer'],
+  silt: ['drone', 'corp'],
+};
 // How many enemies a fight starts with, by the job's threat 1-5: the difficulty dial.
 export const COUNT_BY_THREAT = [0, 1, 1, 3, 3, 4];
 // Enemy toughness (2026-11-18, drafts/PROPOSAL-enemy-toughness.md, step 1): by the job's threat 1-5, how many steps tougher every body
@@ -164,6 +179,8 @@ export const OPPOSITION = {
   corporate: { grunt: 'secforce', extra: 0 },
   // A drone force (owner, 2026-12-06): a gun platform leads, scouts fill the rest; the clocks send scouts.
   drones: { grunt: 'drone', leader: 'gunDrone', extra: 0 },
+  // A riot squad (police variety, 2026-12-10): a riot officer leads, patrol officers fill the rest; the clocks send patrol officers.
+  riot: { grunt: 'police', leader: 'riotPolice', extra: 0 },
 };
 
 // The threats an enemy's deck can draw. `answers` are the responses that stop one; `radio` ones are
@@ -247,6 +264,8 @@ export const FIGHT_JOBS = {
   someone_to_cover: 'holdYard', whose_book: 'holdYard', leave_one_light: 'holdHack',
   vacant_possession: 'holdExtract', under_objection: 'holdHack',
   above_the_waterline: 'holdExtract', before_the_survey: 'holdHack', land_under_water: 'holdExtract',
+  // Pitches I and J of the top-tier handoff (2026-12-10, docs/sims/threat5-fight-jobs-2026-12-10.md).
+  a_clean_record: 'holdHack', last_manifest: 'holdExtract',
 };
 
 // The priority words an order's tie-breaks may use (spec 12; the grammar is core/fight.js enemyOrder).
@@ -293,7 +312,8 @@ export const FIGHT_RECIPES = {
   },
   // The Heights extracts (owner, 2026-11-20; docs/sims/heights-extracts-2026-11-20.md): corp backup calls left runners behind far past the
   // ~15% target on steady. One backup group at most on the two threat 3-4 jobs, none on penthouse (threat 5).
-  the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 }, penthouse: { maxExtraEnemies: 0 },
+  the_current_copy: { maxExtraEnemies: 1 }, exit_interview: { maxExtraEnemies: 1 },
+  penthouse: { maxExtraEnemies: 0 }, // no drone wave (2026-12-11): over the death bar before any (docs/sims/drone-waves-2026-12-11.md)
   // The threat-5 Basin and Docks extracts (#299; docs/sims/threat5-extracts-2026-12-04.md): the same backup problem, the same cap as penthouse.
   first_across_the_line: { maxExtraEnemies: 0 }, double_entry: { maxExtraEnemies: 0 }, paid_at_the_gate: { maxExtraEnemies: 0 },
   // Ordinary Wear and Subject to Inventory (#300; docs/sims/threat5-company-jobs-2026-12-04.md): outside the bars with backup calls, inside with none.
@@ -301,6 +321,17 @@ export const FIGHT_RECIPES = {
   // The threat-4 drafts of 2026-12-04 (/add-job; docs/sims/top-tier-jobs-2026-12-04.md).
   off_the_pace: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // Silver Fan runners come up from the Undercroft when the crew brings the evidence ashore
   before_the_fault: { waves: [{ round: [3, 4], count: [2, 3], kind: 'hired' }] }, // hired hands come up the lower stair when the pickup pulls in
-  impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: 'police' }] }, // the patrol launch sends its boarding pair (three on a full watch) when the pound reports a forced release
+  impounded: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: [2, 3], kind: ['police', 'policeDrone'] }] }, // the patrol launch sends its boarding pair (three on a full watch), or puts its spotters up (2026-12-10), when the pound reports a forced release
   below_the_waterline: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'corp' }] }, // the open hatch brings Veridian-Apex's safety team down to recover the logger (how soon depends who is on shift)
+  // Pitches I and J of the top-tier handoff (2026-12-10; docs/sims/threat5-fight-jobs-2026-12-10.md). Threat 5, so no backup calls (the 2026-11-20 rule).
+  a_clean_record: { maxExtraEnemies: 0, waves: [{ round: [3, 4], count: [2, 3], kind: ['drone', 'swarmDrone'] }] }, // the open archive launches the ward's security drones, or a swarm of them
+  last_manifest: { maxExtraEnemies: 0, waves: [{ round: [2, 4], count: 1, kind: 'hired' }] }, // the last of AHL's hired scuttling crew, left to watch the charges, comes up from the engine room (when depends on how loud the lashings went)
+  // Police at the jobs whose stories already bring them (2026-12-11, owner: "Do all four"; docs/sims/police-waves-2026-12-11.md). Placeholders
+  // the owner may reword; the numbers are measured.
+  // Drones at the jobs whose stories already have them (2026-12-11, the same ask; docs/sims/drone-waves-2026-12-11.md).
+  data_scrub: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: [2, 3], kind: 'drone' }] }, // the ceiling-track security drones come down off their rails (two or three), in place of the alarm's reinforcements
+  quiet_hours: { maxExtraEnemies: 0, waves: [{ round: [3, 5], count: 2, kind: 'drone' }] }, // the drone over the courtyard calls its pair, in place of the alarm's reinforcements
+  kidnap: { waves: [{ round: [4, 6], count: 2, kind: 'police' }] }, // somebody called the police about the noise: a patrol pair comes up the street
+  low_water: { maxExtraEnemies: 1, waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the Wet Sleeve patrol on the service road comes over, or puts its spotters up
+  quarter_to_two: { waves: [{ round: [3, 4], count: 2, kind: ['police', 'policeDrone'] }] }, // the police boat's beam finds the pier: officers off the launch, or its spotters
 };

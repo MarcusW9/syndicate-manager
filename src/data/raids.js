@@ -23,15 +23,31 @@ export const RAID = {
 /**
  * Police on the take, by district. The Harbour Police's 4th Precinct, the Wet Sleeve, works the
  * Docks and the Night Market borders and wants steady protection money (WORLD.md): they can be
- * paid. Old Town's patrol pairs take small bribes but can't call off a raid; the Basin's police and
- * Glass Heights' Veridian-Apex guards can't be bought (WORLD.md, Power map: Police).
+ * paid. Old Town's patrol pairs take small bribes but can't call off a raid; the Basin's police can't be
+ * bought, and the Racing Association's security there never raids (owner, 2026-12-11); Glass Heights has no police,
+ * and its Veridian-Apex guards raid instead and can't be bought (WORLD.md, Power map: Police).
  */
 export const RAID_POLICE = {
   docks: { who: 'the Wet Sleeve', onTake: true },
   nightMarket: { who: 'the Wet Sleeve', onTake: true },
   oldTown: { who: 'the police', onTake: false },
   basin: { who: 'the police', onTake: false },
-  heights: { who: 'Veridian-Apex security', onTake: false }, // no police up there (WORLD.md)
+  heights: { who: 'Veridian-Apex security', onTake: false, force: 'security' }, // no police up there (WORLD.md): corporate security comes (2026-12-11)
+};
+
+/**
+ * Who comes through the door in a raid by the law (2026-12-11, owner: "do the hall raids" after the police variety; decision log). The count
+ * is still data/fights.js COUNT_BY_THREAT by the raid's threat; this says which kinds. `police`: patrol officers, a riot officer leading
+ * from threat `leaderAt` (heat 9), and in `spotterShare` of those raids (by the raid's id) a police spotter up in place of one officer. A
+ * raid has no clock for a spotter's alarm calls to feed, so it shoots less than an officer and the riot officer's plate more than an
+ * officer: measured, a riot squad is harder for one defender and a spotter's raid easier, about even across raids, and the same for two
+ * or more (`docs/sims/raids-2026-12-11.md`). The raid call says which is coming. `security` (Glass Heights):
+ * corporate security, the same body in a different uniform. A gang's raid is its enforcers (core/raids.js raidKinds).
+ * Names and numbers are first values, measured by scripts/sim-raids.mjs (docs/sims/raids-2026-12-11.md).
+ */
+export const RAID_FORCE = {
+  police: { grunt: 'police', leader: 'riotPolice', leaderAt: 3, spotter: 'policeDrone', spotterShare: 0.5 },
+  security: { grunt: 'secforce' },
 };
 
 /** A raid as a run: the fight on the hall's map (core/raids.js startRaidFight), never on the board. */

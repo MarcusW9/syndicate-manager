@@ -119,3 +119,6 @@ export const OFF_APPROACH = { chance: 0.25, incident: 'guard' };
 
 // Max alert (3) and a serious injury each stop the run for a decision. Every decision has an exit.
 export const ALERT_MAX = 3;
+// From this alert on, the guards are looking: any danger incident with guards in it is a fight, whatever the roll,
+// on a quiet run too (owner, 2026-12-10: "do the rising alert one"; core/battle.js loudFightDue).
+export const ALERT_FIGHT = 2;

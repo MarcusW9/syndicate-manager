@@ -6,7 +6,7 @@ import { fightLeadOf, pickLeaders } from './lead.js';
 import { ZONE_POOLS, OFF_APPROACH, ZONES } from '../data/incidents.js';
 import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave } from './incidents.js';
 import { overwatchKit, kitsFor } from './gear.js';
-import { crewRoll, effectiveStat, APPROACHES } from './crew.js';
+import { crewRoll, effectiveStat, APPROACHES, spottedBodies } from './crew.js';
 import { successChance, riskLabel, rollTarget, assessJob } from './risk.js';
 import { availability, MAX_EXTRA_CREW, maxCrew } from './crew.js';
 import { jobView } from './jobs.js';
@@ -62,7 +62,7 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
     const diff = incidentDifficulty(template, am, inc);
     const parts = difficultyParts(template, am, inc, template.baseThreat ?? template.threat);
     const base = { id, name: inc.name, zone, where: sometimes ? 'Sometimes, inside' : ZONE_NOTE[zone], danger: !!inc.danger, diff, parts };
-    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel }) : null;
+    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true }) : null;
     if (!h) return { base, zone, diff, h: null, fights: false };
     const save = inc.danger ? bestSave({ victim: h.roll.op, able: crew, overwatch: ow, overwatchOp: ow ? overwatch.op : null, zone, diff }) : null;
     // Unsaved danger becomes a fight: a fight won with nobody at death's door counts as getting
@@ -182,7 +182,7 @@ export function coverage(template, crew, approach, opts = {}) {
 /** coverage's answer from its rows (coverRows), every fight played. */
 function coverageOf(template, crew, approach, { rows: lazy, fightArgs, finaleArgs }) {
   const rows = lazy.map(fullRow);
-  const spotted = APPROACHES[approach]?.detect && crew.length > template.crewSize ? crew.length - template.crewSize : 0;
+  const spotted = APPROACHES[approach]?.detect && spottedBodies(crew) > template.crewSize ? spottedBodies(crew) - template.crewSize : 0; // Quiet Company never counts (core/crew.js)
   const first = rows.find((r) => r.fight);
   const fight2 = crew.length ? finaleArgs ?? (FIGHT_JOBS[template.id] && first ? fightArgs(first.diff, first.zone) : null) : null;
   return { rows, spotted, toughest: worstRisk(rows.map((r) => r.effective)), fight2 };
@@ -199,7 +199,7 @@ function squadScore(template, crew, approach, overwatch, threat) {
   const { rows } = coverRows(template, crew, approach, { threat, overwatch });
   const target = rollTarget({ ...template, threat });
   const keys = template.keyStats.map((stat) => {
-    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize });
+    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize, opening: true });
     return roll ? successChance(roll.value, target) : 0;
   });
   const mean = (win) => {

@@ -183,9 +183,9 @@ export function onClick(e) {
     case 'piece-tip': V.pieceTip = V.pieceTip === id ? null : id; break;
     case 'focus': return setState(toggleFocus(state, V.openOperativeId, id));
     case 'learn': { const [slot, skill] = id.split('|'); V.skillOpen = null; return setState(learnSkill(state, V.openOperativeId, slot, skill)); }
-    case 'skill-tab': V.skillTab = id; V.skillOpen = null; break;
     case 'skill-open': V.skillOpen = V.skillOpen === id ? null : id; break;
     case 'trait-tip': V.traitTip = V.traitTip === id ? null : id; break;
+    case 'op-history': V.historyAll = V.historyAll === id ? null : id; break;
     case 'traits-all': V.traitsAll = V.traitsAll === id ? null : id; V.traitTip = null; break;
     // A runner's name or face anywhere (a message, a job board strip, a hall, a district card): their page, on Crew.
     case 'armoury-tab': V.armouryTab = id; V.stashOpen = null; V.sellPick = null; break;
@@ -219,8 +219,7 @@ export function onClick(e) {
     case 'crew-filter': V.crewFilter = id; V.focusNext = { action: 'crew-filter', id }; break;
     case 'cash-today': V.cashOpen = !V.cashOpen; if (!V.cashOpen) V.focusNext = { action: 'cash-today' }; break;
     case 'close-cash': V.cashOpen = false; V.focusNext = { action: 'cash-today' }; break;
-    case 'stat-detail': V.statDetail = id ? id === 'detail' : !V.statDetail; V.focusNext = { action: 'stat-detail', id: V.statDetail ? 'detail' : 'glance' }; break; // the Glance · Detail toggle (2026-12-11)
-    case 'focus-open': V.focusOpen = V.focusOpen === id ? null : id; V.focusNext = { action: 'focus-open', id }; break; // a runner's Training focus, folded (2026-12-11)
+    case 'stat-detail': V.statDetail = !V.statDetail; V.focusNext = { action: 'stat-detail' }; break;
     case 'stat-tip': V.statTip = V.statTip === id ? null : id; V.focusNext = { action: 'stat-tip', id }; break;
     // Shortcuts to a sub-tab's home from another page (a link, not a tab choice: Back returns).
     case 'halls-open': remember(action, id); goHome('hall'); V.hallPage = null; V.buildView = null; break;

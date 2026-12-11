@@ -23,7 +23,7 @@ import { startCashDay } from './money.js';
 import { copyState } from './copy.js';
 import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 120;
+export const SAVE_VERSION = 124;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];

@@ -28,7 +28,7 @@ import { moveCash, money } from './money.js';
 import { noteInjury } from './earned.js';
 import { nextRng } from './random.js';
 import { COUNT_BY_THREAT, FIGHT } from '../data/fights.js';
-import { recordSummary, recordFight } from './record.js';
+import { recordSummary, recordFight, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { pickSite } from '../data/sites.js';
 import { stageSpots, stageNeed } from './fightmap.js';
@@ -350,7 +350,7 @@ export function finishExpeditionFight(state) {
   recordFight(state, am, { deaths }); // the fight counters only: no fame, standing or active week (as posts)
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died on an expedition in ${districtText(e?.district ?? 'docks')}`, record: recordSummary(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died on an expedition in ${districtText(e?.district ?? 'docks')}`, record: recordSummary(op), page: pageCopy(op) });
   }
   if (deaths.length) for (const op of state.crew) op.condition.morale = Math.max(0, op.condition.morale - 15);
   const survivors = crew.filter((o) => !deaths.includes(o));

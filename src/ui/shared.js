@@ -47,19 +47,6 @@ export function subTabs(label, action, tabs, on) {
 
 // A small (i) that opens an explanation under its line on tap (no hover: iOS rules in CLAUDE.md).
 // The button stays put and the text appears below, so nothing jumps (owner's feedback, 2026-10-28).
-/**
- * An instrument panel (the Roster's look, `.jx-panel`) with its head, "PRE // title", and an optional right side; the body in
- * `.jx-pb`. `title` and `right` are HTML (escape them first); an empty title leaves the head as the name alone. Used by a runner's page (2026-12-10) and its Skills tab.
- */
-export const jxPanel = (pre, title, body, { right = '', cls = '', label = '' } = {}) => `<section class="jx-panel ${cls}" aria-label="${esc(label || pre)}">
-      <div class="jx-ph"><h2 class="jx-ph__t">${title ? `<span class="jx-ph__pre" aria-hidden="true">${esc(pre)} // </span>${title}` : esc(pre)}</h2>${right ? `<span class="jx-ph__r">${right}</span>` : ''}</div>
-      <div class="jx-pb">${body}</div>
-    </section>`;
-/**
- * Readout boxes (2026-12-10, the Roster card's stat boxes): a short label over a value, side by side. A panel head stays short
- * and the numbers go here. `items`: [label, valueHtml, warn?]; a falsy item is left out. Values wrap rather than cut.
- */
-export const readouts = (items) => `<dl class="opx-reads" style="--n:${items.filter(Boolean).length}">${items.filter(Boolean).map(([l, v, warn]) => `<div class="opx-read${warn ? ' is-warn' : ''}"><dt class="opx-read__l">${esc(l)}</dt><dd class="opx-read__v">${v}</dd></div>`).join('')}</dl>`;
 export const infoButton = (id, label) => `<button class="infobtn ${openInfo.has(id) ? 'is-on' : ''}" data-action="info" data-id="${esc(id)}" aria-label="${esc(label)}" aria-expanded="${openInfo.has(id)}">i</button>`;
 export const infoText = (id, text) => (openInfo.has(id) ? `<p class="infotext small">${esc(text)}</p>` : '');
 /** The same, for an explanation that needs markup (icons); `html` must already be escaped. */

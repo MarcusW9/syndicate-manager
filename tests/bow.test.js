@@ -1,5 +1,6 @@
 // The folding bow (2026-12-06; docs/mockups/2026-12-06-cyber-bow): the item, its generated looks and drawings, which weapon fights,
-// and its three bow-only pieces in the fight engine (Through and Through, Pinning Shot, Surge Arrow) with the `pinned` status.
+// and its three pieces in the fight engine (Through and Through, Pinning Shot, Surge Arrow) with the `pinned` status. The pieces are learned
+// with a bow and, since 2026-12-11 (owner: "less restrictive and more overlapping combinations"), work with any weapon.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
@@ -21,6 +22,7 @@ import { noteBowJob, kitJobs } from '../src/core/specialisations.js';
 import { ghostOf } from '../src/core/runfight.js';
 import { SPECIALISATIONS } from '../src/data/specialisations.js';
 import { BOW_JOBS } from '../src/data/builds.js';
+import { FIGHT_TEXT, FIGHT_TEXT_VARIANTS } from '../src/data/fightText.js';
 
 const crewOf = () => createNewGame({ seed: 1 }).crew;
 const always = (v) => () => v;
@@ -117,7 +119,7 @@ test('every frame, finish, mod and charm draws open and folded', () => {
 
 // --- Through and Through ---------------------------------------------------------------------------------------------------------------
 
-test('Through and Through: a killing arrow carries on into the next enemy of the group, once a fight, only with a bow', () => {
+test('Through and Through: a killing arrow carries on into the next enemy of the group, once a fight', () => {
   assert.ok(MOVES.throughAndThrough.bow);
   const b = fixture({ build: { move: 'throughAndThrough', payload: null } });
   b.enemies = [foe(1, 'corp', { hp: 1, max: 1 }), foe(2, 'corp', { hp: 200, max: 200 }), foe(3, 'corp', { hp: 1, max: 1, group: 1 })];
@@ -135,11 +137,28 @@ test('Through and Through: a killing arrow carries on into the next enemy of the
   draw(b, []);
   assert.ok(!F.playRound(b, always(0.5)).lines.some((l) => /^through/.test(l.key)), 'once a fight');
 
+});
+
+test('Through and Through works with any weapon (2026-12-11): a round from a sidearm, a blow up close, each in its own words', () => {
   const gun = fixture({ build: { move: 'throughAndThrough', payload: null }, weapon: 'pistol', set: { combat: 30 } });
   gun.enemies = [foe(1, 'corp', { hp: 1, max: 1 }), foe(2, 'corp', { hp: 200, max: 200 })];
   draw(gun, []);
-  assert.ok(!F.playRound(gun, always(0.5)).lines.some((l) => /^through/.test(l.key)), 'no bow, no carry-on');
-  assert.equal(F.moveOf(R(gun, 'jax')), null);
+  assert.equal(F.moveOf(R(gun, 'jax'))?.id, 'throughAndThrough');
+  const g = F.playRound(gun, always(0.5)).lines.filter((l) => /^through/.test(l.key));
+  assert.equal(g.length, 1, 'the round carries on');
+  assert.match(g[0].key, /^throughRound/);
+  assert.equal(g[0].enemy, 2); assert.equal(g[0].burst, true);
+  assert.ok(gun.quiet === false, 'a gun is still heard');
+
+  const blade = fixture({ build: { move: 'throughAndThrough', payload: null }, weapon: 'nunchaku', set: { closeCombat: 30 } });
+  blade.enemies = [foe(1, 'corp', { hp: 1, max: 1 }), foe(2, 'corp', { hp: 200, max: 200 })];
+  R(blade, 'jax').close = 0;
+  draw(blade, []);
+  const c = F.playRound(blade, always(0.5)).lines.filter((l) => /^through/.test(l.key));
+  assert.equal(c.length, 1, 'the blow carries on');
+  assert.match(c[0].key, /^throughBlow/);
+  assert.equal(c[0].close, true, 'rolled up close');
+  assert.equal(c[0].stat, 'closeCombat');
 });
 
 // --- Pinning Shot and the pinned status ------------------------------------------------------------------------------------------------
@@ -169,12 +188,30 @@ test('a pin on a body with no shot left this round costs it the next round\'s ca
   assert.equal(b.enemies[0].pinned, null);
 });
 
-test('Pinning Shot needs a bow', () => {
+test('Pinning Shot works with any weapon (2026-12-11): a sidearm pins as an arrow does', () => {
   const gun = fixture({ build: { move: 'pinningShot', payload: null }, weapon: 'pistol', set: { combat: 30 } });
   gun.enemies = [foe(1, 'corp', { hp: 200, max: 200, absorb: 0 })];
   draw(gun, [{ enemy: 1, kind: 'aim', target: 'jax' }]);
-  F.playRound(gun, always(0.1));
-  assert.equal(gun.threats[0].cancelled, false, 'no bow, no pin');
+  const res = F.playRound(gun, always(0.1));
+  assert.ok(res.lines.some((l) => l.key === 'pin' && l.status === 'pinned'));
+  assert.equal(gun.threats[0].cancelled, true, 'its shot is lost');
+});
+
+test('Surge Arrow works with any weapon (2026-12-11): a sidearm shorts a drone out', () => {
+  const gun = fixture({ build: { move: null, payload: 'surgeArrow' }, weapon: 'pistol', set: { combat: 30 } });
+  gun.enemies = [foe(1, 'drone', { hp: 200, max: 200 })];
+  draw(gun, [{ enemy: 1, kind: 'aim', target: 'jax' }]);
+  const res = F.playRound(gun, always(0.5));
+  assert.ok(res.lines.some((l) => l.key === 'shortOut' && l.enemy === 1));
+  assert.equal(gun.threats[0].cancelled, true);
+});
+
+test('no pin or shock line names an arrow: any weapon says them (2026-12-11)', () => {
+  for (const k of ['pin', 'shortOut']) {
+    const all = [FIGHT_TEXT[k], FIGHT_TEXT_VARIANTS[k]].flat().filter(Boolean);
+    assert.ok(all.length, k);
+    for (const t of all) assert.doesNotMatch(t, /arrow/i, k);
+  }
 });
 
 // --- Surge Arrow -------------------------------------------------------------------------------------------------------------------
@@ -196,14 +233,14 @@ test('Surge Arrow: shorts out a machine even on a cracked plate, and says nothin
   assert.equal(b.enemies[1].pinned, null);
 });
 
-test('the planning read: Surge Arrow with no machines has nothing to work on; a bow piece with no bow counts for nothing', () => {
+test('the planning read: Surge Arrow with no machines has nothing to work on; a bow piece counts with any weapon', () => {
   const b = fixture({ build: { move: null, payload: 'surgeArrow' } });
   b.enemies = [foe(1, 'corp')];
   const read = buildRead(b);
   assert.match(read.answers[0].text, /nothing to work on/);
   const gun = fixture({ build: { move: 'throughAndThrough', payload: null }, weapon: 'pistol' });
   gun.enemies = [foe(1), foe(2)];
-  assert.equal(buildRead(gun).answers[0].text, '');
+  assert.match(buildRead(gun).answers[0].text, /Through and Through/);
 });
 
 test('every bow piece has a badge, a slot, needs and wording', () => {

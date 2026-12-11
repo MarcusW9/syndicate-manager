@@ -6,7 +6,7 @@ import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave
 // The rows' display fields (2026-11-19: the plan's "why") come from the game's own helpers; they don't steer the search.
 import { rollNeed, nextBand } from '../src/core/squad.js';
 import { overwatchKit, kitsFor } from '../src/core/gear.js';
-import { crewRoll, effectiveStat, APPROACHES } from '../src/core/crew.js';
+import { crewRoll, effectiveStat, APPROACHES, spottedBodies } from '../src/core/crew.js';
 import { successChance, riskLabel, rollTarget, assessJob } from '../src/core/risk.js';
 import { availability, MAX_EXTRA_CREW, maxCrew } from '../src/core/crew.js';
 import { jobView } from '../src/core/jobs.js';
@@ -107,12 +107,14 @@ export function coverageRef(template, crew, approach, { threat = template.threat
   const kit = overwatch?.op ? overwatchKit(overwatch.op, overwatch.kit) : null;
   const ow = kit ? { kit: overwatch.kit, left: kit.uses } : null;
   // The five jobs' fights (engine 2) are read from these arguments: the coverage rows and the plan screen's fight block (ui/fightscreen.js) share them.
-  const fightArgs = (diff, zone) => ({ type: FIGHT_JOBS[template.id], diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null, job: template.id, waveKey: jobId, crew, approach, lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
-  const rows = likelyIncidents(approach).map(({ id, zone, sometimes }) => {
+  // A job with a finale fight (2026-12-03, Last Tether and the like) fights its other rows as a yard hold and its target as the finale,
+  // as src/core/squad.js coverRows does (brought in step 2026-12-11, when the spread first drew such a job).
+  const fightArgs = (diff, zone, finale = false) => ({ type: template.finaleFight && !finale ? 'holdYard' : FIGHT_JOBS[template.id], diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null, job: template.finaleFight && !finale ? null : template.id, waveKey: jobId, crew, approach, ...(template.pickup ? { ride: template.pickup } : {}), lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null });
+  const rows = likelyIncidents(approach).filter(({ zone }) => !template.finaleFight || zone !== 'target').map(({ id, zone, sometimes }) => {
     const inc = incidentById(id);
     const diff = incidentDifficulty(template, am, inc);
     const base = { id, name: inc.name, zone, where: sometimes ? 'Sometimes, inside' : ZONE_NOTE[zone], danger: !!inc.danger, diff, parts: difficultyParts(template, am, inc, template.baseThreat ?? template.threat) };
-    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel }) : null;
+    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true }) : null;
     if (!h) return { ...base, handler: null, chance: 0, risk: 'extreme', withSave: null, effective: 'extreme', gap: true };
     const save = inc.danger ? bestSave({ victim: h.roll.op, able: crew, overwatch: ow, overwatchOp: ow ? overwatch.op : null, zone, diff }) : null;
     // Unsaved danger becomes a fight: a fight won with nobody at death's door counts as getting
@@ -145,9 +147,12 @@ export function coverageRef(template, crew, approach, { threat = template.threat
       effective: riskLabel(eff), gap: riskLabel(eff) === 'extreme',
     };
   });
-  const spotted = APPROACHES[approach]?.detect && crew.length > template.crewSize ? crew.length - template.crewSize : 0;
+  // Quiet Company is never one too many (the born batch, 2026-12-10: the same rule as core/squad.js coverageOf).
+  const n = spottedBodies(crew);
+  const spotted = APPROACHES[approach]?.detect && n > template.crewSize ? n - template.crewSize : 0;
   const first = rows.find((r) => r.fight);
-  return { rows, spotted, toughest: worstRisk(rows.map((r) => r.effective)), fight2: FIGHT_JOBS[template.id] && first && crew.length ? fightArgs(first.diff, first.zone) : null };
+  const finale = template.finaleFight ? fightArgs(incidentDifficulty(template, am, template.finaleFight), 'target', true) : null;
+  return { rows, spotted, toughest: worstRisk(rows.map((r) => r.effective)), fight2: crew.length ? finale ?? (FIGHT_JOBS[template.id] && first ? fightArgs(first.diff, first.zone) : null) : null };
 }
 
 /** How well a squad covers a job: the mean effective odds over the likely incidents and the job's key stats. */
@@ -157,7 +162,7 @@ function squadScore(template, crew, approach, overwatch, threat) {
   const odds = rows.map((r) => (r.handler ? 1 - (r.fight ? r.fight.chance * (1 - r.fight.win) : (1 - r.chance) * (1 - (r.withSave?.chance ?? 0))) : 0));
   const target = rollTarget({ ...template, threat });
   for (const stat of template.keyStats) {
-    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize });
+    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize, opening: true }); // the plan reads the job's opening (2026-12-11)
     odds.push(roll ? successChance(roll.value, target) : 0);
   }
   return odds.reduce((a, b) => a + b, 0) / odds.length;

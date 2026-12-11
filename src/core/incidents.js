@@ -6,7 +6,7 @@
 // critical (a serious injury at worst); every decision it raises has an exit; every modifier it
 // uses shows in the roll's notes, the same numbers the planning read uses.
 
-import { INCIDENTS, ZONES, ZONE_POOLS, OFF_APPROACH, ALERT_MAX } from '../data/incidents.js';
+import { INCIDENTS, ZONES, ZONE_POOLS, OFF_APPROACH, ALERT_MAX, ALERT_FIGHT } from '../data/incidents.js';
 import { DISTRICT_INCIDENTS } from '../data/districtIncidents.js';
 import { crewRoll, effectiveStat } from './crew.js';
 import { successChance, rollTarget } from './risk.js';
@@ -14,7 +14,7 @@ import { overwatchKit, baseKit } from './gear.js';
 import { BATTLE } from '../data/battle.js';
 import { FIGHT } from '../data/fights.js';
 
-export { ZONES, ALERT_MAX };
+export { ZONES, ALERT_MAX, ALERT_FIGHT };
 export const incidentById = (id) => INCIDENTS[id] ?? null;
 
 /** An incident with its district's own lines where written (data/districtIncidents.js), else the generic ones. */
@@ -147,7 +147,7 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
   if (pending.kind === 'alert') {
     return [
       ...(standby ? [{ id: 'standby', label: `Call ${standby.handle} in from standby`, cost: 'They join the team: one more to back up rolls and pull someone out of trouble. The alert stays up.' }] : []),
-      { id: 'loud', label: 'Go loud and finish it fast', cost: 'Heat goes up by 2, and the rest of the job becomes a fight.' },
+      { id: 'loud', label: 'Go loud and finish it fast', cost: 'Heat goes up by 2, and the rest of the job is a fight: every guard in the way, and the target.' },
       { id: 'out', label: 'Pull out', cost: 'Everyone comes home, but there is no pay.', exit: true },
     ];
   }

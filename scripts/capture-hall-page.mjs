@@ -98,10 +98,10 @@ try {
   await shot(desk, '04-grow', [sw, tab('grow')]);
   await shot(desk, '05-build', [sw, tab('build')]);
   await shot(desk, '06-inside', [sw, '[data-action="hall-building"]']);
-  await shot(desk, '06b-inside-pick', [sw, '[data-action="hall-building"]', '.hi-slot.is-empty']);
+  await shot(desk, '06b-inside-pick', [sw, '[data-action="hall-building"]', '.sv-room.is-empty']);
   await shot(desk, '06c-inside-home', ['[data-action="hall-building"]']);
   await shot({ width: 1280, height: 720 }, '06d-small-desk-inside', ['[data-action="hall-building"]']);
-  await shot(desk, '06e-inside-dorm', ['[data-action="hall-building"]', '.hi-slot.is-dorm']); // a dorm picked: its tier, the next one up
+  await shot(desk, '06e-inside-dorm', ['[data-action="hall-building"]', '.sv-room[aria-label^="Dorm"]']); // a dorm picked: its tier, the next one up
   await shot(desk, '07-crew-full', [tab('crew')]);
   await shot(desk, '08-grow-home', [tab('grow')]);
   await shot(desk, '09-build-home', [tab('build')]);

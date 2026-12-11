@@ -28,6 +28,7 @@ import { fightLeadOf } from './lead.js';
 import { FIGHT, FIGHT_JOBS } from '../data/fights.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
+import { noteBowJob } from './specialisations.js';
 import { ZONES } from '../data/incidents.js';
 import { lineText, nameList, chanceWord } from './fighttext.js';
 import * as Fight from './fight.js';
@@ -136,13 +137,19 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
   }, rng);
-  // A passed roll on a loud run's first guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.
+  // A passed roll on a loud run's guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.
   if (ambush) { b.ambush = true; Fight.startClose(b); if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
   b.auto = false;
   b.startLines = [];
   b.spots = fightStage(tpl.district, am, zone, able.length, tpl);
   am.battle = b;
   am.fought = true;
+  // The Firestarter's gate (2026-12-11): a job on which they fought carrying Incendiary Rounds (the payload as the fight plays it), counted as
+  // its first such fight starts: once a job however many fights it holds (`am.incendiaryFought`, the ids counted; missing reads as none).
+  for (const r of b.runners.filter((x) => Fight.payloadOf(x)?.id === 'incendiary' && !(am.incendiaryFought ?? []).includes(x.id))) {
+    const op = opById(state, r.id);
+    if (op) { noteBowJob(op, 'incendiary'); am.incendiaryFought = [...(am.incendiaryFought ?? []), r.id]; }
+  }
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;
   const objective = id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
     : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`

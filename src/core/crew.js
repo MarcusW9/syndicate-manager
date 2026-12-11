@@ -42,6 +42,65 @@ export function traitMods(op) {
 /** Lone Wolf's numbers (data/traits.js) when this runner has it, else null: loneRoll on a roll alone, loneHit and loneNerve in a fight alone. */
 export const loneWolf = (op) => ((op?.traits ?? []).includes('lone_wolf') ? TRAITS.lone_wolf.effects : null);
 
+/** A born trait's numbers (data/traits.js `effects`) when this runner was born with it, else null (2026-12-10: the batch after Lone Wolf). */
+export const bornFx = (op, id) => ((op?.traits ?? []).includes(id) ? TRAITS[id]?.effects ?? null : null);
+
+/**
+ * The bodies that count for the stealth and con penalty for too many inside (CREW_RULES `spotted`, core/squad.js coverage): everyone but
+ * Quiet Company (a born trait, 2026-12-10), who is never one too many.
+ */
+export const spottedBodies = (crew) => crew.filter((o) => !bornFx(o, 'quiet_company')?.quiet).length;
+
+/**
+ * Pack Animal (a born trait, 2026-12-10) on a roll: by the bodies on the work still able, the roller included. Alone, packAlone (−2);
+ * with two others along, packEach (+1) for each one past the first, at most packMax (+2). A pair gets nothing either way.
+ */
+export function packRoll(op, able) {
+  const fx = bornFx(op, 'pack_animal');
+  if (!fx) return 0;
+  return able.length <= 1 ? fx.packAlone : Math.min(fx.packMax, fx.packEach * (able.length - 2));
+}
+
+/** Redliner and Perfectionist (born traits, 2026-12-10): what the job's alert does to their roll. Main jobs only (side work has no alert). */
+export function alertRoll(op, alert = 0) {
+  const red = bornFx(op, 'redliner'), neat = bornFx(op, 'perfectionist');
+  return (red ? (alert > 0 ? red.redPerAlert * alert : red.redQuiet) : 0) + (neat ? (alert > 0 ? neat.perAlert * alert : neat.cleanRoll) : 0);
+}
+
+/** The Wingman backing this roller up or lending them Teamwork (a born trait, 2026-12-10), or null. */
+const wingmanFor = (op, { backup, helper }) => [backup?.op, helper?.lend > 0 ? helper.op : null].find((o) => o && o.id !== op.id && bornFx(o, 'wingman')) ?? null;
+
+/**
+ * First Through the Door and Slow Starter (born traits, 2026-12-11; `id` the one to read): by how many rolls the roller has made on this job (`job.rolled`,
+ * the actors of the job's rolls so far, crises and incidents both). Main jobs only, as Riding High: side work is one roll. The plan's read
+ * (`opening`, no `job`) is the job's opening, each runner's first roll: the roll the first incident makes (tests/squad.test.js, shown risk
+ * equals used risk). A roll of the run outside the crises and incidents (spotting a twist, stabilising) passes neither, and reads neither.
+ */
+export function pacedRoll(op, job, id, opening = false) {
+  const fx = bornFx(op, id);
+  if (!fx || job?.side || (!job && !opening)) return 0;
+  const n = (job?.rolled ?? []).filter((x) => x === op.id).length + 1; // this is their nth roll of the job
+  if (n === 1) return fx.firstRoll;
+  return id === 'first_through' ? (n >= fx.lateFrom ? fx.lateRoll : 0) : n >= fx.warmFrom ? fx.warmRoll : 0;
+}
+
+/** Never backs anyone up and never lends Teamwork: a Prima Donna (a born trait, 2026-12-11). findBackup and findHelper pass over them. */
+const aloof = (o) => !!bornFx(o, 'prima_donna')?.aloof;
+
+/**
+ * Prima Donna on a roll (2026-12-11): +topRoll when nobody else on the work still able is as good at the stat (a tie is not the best). Not
+ * alone: with nobody to outshine there is no stage (Lone Wolf is the trait for that).
+ */
+export function primaRoll(op, { stat, approach, crew, able, top }) {
+  const fx = bornFx(op, 'prima_donna');
+  const others = fx ? able.filter((o) => o.id !== op.id) : [];
+  if (!others.length) return 0;
+  return others.every((o) => effectiveStat(o, stat, { approach, crew }).value < top.value) ? fx.topRoll : 0;
+}
+
+/** A loud job, for Clean Record (2026-12-11): a loud approach, or a quiet one the crew has gone loud on (`job.loud`, the run's am.wentLoud). */
+const loudJob = ({ approach, job }) => !job?.side && (approach === 'loud' || !!job?.loud);
+
 /** Stat with trait bonuses, as shown on the stats panel (1-20). */
 export const ratedStat = (op, stat) => Math.max(1, Math.min(20, (op.stats[stat] ?? 0) + (traitMods(op)[stat] ?? 0)));
 
@@ -123,11 +182,14 @@ export function crewSizeRead(picked, recommended) {
  * Real rolls and the risk read both use this.
  * Returns { op, value, notes, backup, missing } or null if nobody can roll.
  */
-export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false } = {}) {
+export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false, opening = false } = {}) {
   const able = crew.filter((o) => o.condition.injury !== 'critical');
   const top = lead ?? bestFor(able, stat, { approach });
   if (!top) return null;
-  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, backup: findBackup(able, top, stat, { approach, crew }), helper: job?.side || (incident && !TEAMWORK.incidents) ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
+  const noHelp = job?.side || (incident && !TEAMWORK.incidents);
+  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, opening, backup: findBackup(able, top, stat, { approach, crew }), helper: noHelp ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
+  // A Prima Donna who would have backed the roller up or lent the most Teamwork, and won't (2026-12-11): said in the notes (`snub`).
+  if (able.some((o) => o.id !== top.op.id && aloof(o))) ctx.snub = snubOf(able, top, stat, { approach, crew }, ctx, noHelp);
   const notes = [...top.notes];
   const value = applyRules(CREW_RULES, top.op, ctx, top.value, notes);
   return { op: top.op, value, notes, backup: ctx.backup?.op ?? null, helper: ctx.helper?.lend ? ctx.helper.op : null, lend: ctx.helper?.lend ?? 0, mate: ctx.helper?.op ?? null, missing: ctx.missing };
@@ -140,10 +202,10 @@ export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched 
  * caller passes no helper there). crewRoll returns the crewmate as `mate` even when the pair lends nothing yet (both practise: core/mission.js
  * grows their Teamwork), and as `helper` when it does.
  */
-function findHelper(able, top, ctx) {
+function findHelper(able, top, ctx, divas = false) {
   let best = null;
   for (const o of able) {
-    if (o.id === top.op.id) continue;
+    if (o.id === top.op.id || (!divas && aloof(o))) continue; // a Prima Donna never lends (2026-12-11); `divas`: as if they would
     const v = effectiveStat(o, 'teamwork', ctx).value;
     if (!best || v > best.value) best = { op: o, value: v };
   }
@@ -152,15 +214,27 @@ function findHelper(able, top, ctx) {
   return { ...best, own, pair: own + best.value, lend: byTable(TEAMWORK.lend, own + best.value) };
 }
 
-/** Highest-rated other crew member within BACKUP_RANGE of the roller, or null. */
-function findBackup(able, top, stat, ctx) {
+/** Highest-rated other crew member within BACKUP_RANGE of the roller, or null. Never a Prima Donna (2026-12-11), unless `divas`. */
+function findBackup(able, top, stat, ctx, divas = false) {
   let backup = null;
   for (const o of able) {
-    if (o.id === top.op.id) continue;
+    if (o.id === top.op.id || (!divas && aloof(o))) continue;
     const v = effectiveStat(o, stat, ctx).value;
     if (v >= top.value - BACKUP_RANGE && (!backup || v > backup.value)) backup = { op: o, value: v };
   }
   return backup;
+}
+
+/**
+ * The Prima Donna who held back on this roll (2026-12-11), or null: the one who would have been the backup, or the crewmate lending the most
+ * Teamwork, had they been willing, where nobody else gives as much. Read only for the note: the roll already left them out.
+ */
+function snubOf(able, top, stat, c, { backup, helper }, noHelp) {
+  const wouldBack = findBackup(able, top, stat, c, true);
+  if (wouldBack && aloof(wouldBack.op) && !backup) return wouldBack.op;
+  const wouldHelp = noHelp ? null : findHelper(able, top, { ...c, stat }, true);
+  if (wouldHelp && aloof(wouldHelp.op) && wouldHelp.lend > (helper?.lend ?? 0)) return wouldHelp.op;
+  return null;
 }
 
 // Crew-level rules, applied to the roller after their own stat. ctx adds { able, top, backup, missing, recommended }.
@@ -171,12 +245,46 @@ export const CREW_RULES = [
   { id: 'teamwork', applies: (op, { helper }) => (helper?.lend ?? 0) > 0, value: (op, { helper }) => helper.lend, note: (op, { helper }) => `teamwork with ${helper.op.handle} +${helper.lend}` },
   // Stealth and con runs (data/approaches.js): every body past the job's recommended size is one more to spot.
   // Not once they've been spotted for good (max alert): there's nothing left to hide (slice 3).
-  { id: 'spotted', applies: (op, { stat, approach, able, recommended, alert }) => !!APPROACHES[approach]?.detect && ['stealth', 'social'].includes(stat) && recommended > 0 && able.length > recommended && (alert ?? 0) < ALERT_MAX,
-    value: (op, { able, recommended }) => -(able.length - recommended), note: (op, { able }, v) => `${able.length} inside −${-v}` },
+  // Quiet Company (a born trait, 2026-12-10) is never one too many: spottedBodies leaves them out of the count.
+  { id: 'spotted', applies: (op, { stat, approach, able, recommended, alert }) => !!APPROACHES[approach]?.detect && ['stealth', 'social'].includes(stat) && recommended > 0 && spottedBodies(able) > recommended && (alert ?? 0) < ALERT_MAX,
+    value: (op, { able, recommended }) => -(spottedBodies(able) - recommended),
+    note: (op, { able }, v) => `${able.length} inside${able.length > spottedBodies(able) ? ` (${able.length - spottedBodies(able)} not counted: Quiet Company)` : ''} −${-v}` },
   // Lone Wolf (a born trait, 2026-12-09): the only one on the work still able (inside a main job, or out alone on side work). Not
   // Wheels at the wheel (`wheel`): the van is a seat on a team, not going it alone.
   { id: 'lone-wolf', applies: (op, { able, wheel }) => !wheel && able.length === 1 && able[0].id === op.id && !!loneWolf(op), value: (op) => loneWolf(op).loneRoll,
     note: (op, ctx, v) => `Lone Wolf, alone +${v}` },
+  // The born traits after Lone Wolf (2026-12-10; data/traits.js). Pack Animal: by the bodies still able (packRoll); never Wheels at the wheel.
+  { id: 'pack-animal', applies: (op, { able, wheel }) => !wheel && packRoll(op, able) !== 0, value: (op, { able }) => packRoll(op, able),
+    note: (op, { able }, v) => (v < 0 ? `Pack Animal, alone −${-v}` : `Pack Animal, ${able.length} together +${v}`) },
+  // Redliner and Perfectionist: the job's alert (alertRoll). Not on side work, which has no alert.
+  { id: 'alert-born', applies: (op, { job, alert }) => !job?.side && alertRoll(op, alert ?? 0) !== 0, value: (op, { alert }) => alertRoll(op, alert ?? 0),
+    note: (op, { alert }, v) => `${bornFx(op, 'redliner') ? 'Redliner' : 'Perfectionist'}, ${alert ? `alert ${alert}` : 'all quiet'} ${v > 0 ? '+' : '−'}${Math.abs(v)}` },
+  // Wingman: the crewmate backing the roller up (backup) or lending Teamwork (helper) is a Wingman: one more. Rolling themselves: one less.
+  { id: 'wingman', applies: (op, ctx) => !!wingmanFor(op, ctx), value: (op, ctx) => bornFx(wingmanFor(op, ctx), 'wingman').wingLend,
+    note: (op, ctx, v) => `${wingmanFor(op, ctx).handle}, their Wingman +${v}` },
+  { id: 'wingman-self', applies: (op) => !!bornFx(op, 'wingman'), value: (op) => bornFx(op, 'wingman').wingSelf, note: (op, ctx, v) => `Wingman, rolling themselves −${-v}` },
+  // Storm-Steady: a crisis or incident with typhoon signals or a gale in it (data/situations.js `weather`).
+  { id: 'storm-steady', applies: (op, { job }) => !!bornFx(op, 'storm_steady') && (job?.situations ?? []).includes('weather'), value: (op) => bornFx(op, 'storm_steady').weatherRoll,
+    note: (op, ctx, v) => `Storm-Steady, in the weather +${v}` },
+  // The second batch (2026-12-11; data/traits.js). First Through the Door and Slow Starter: by the roller's own rolls so far on the job (pacedRoll).
+  { id: 'first-through', applies: (op, { job, opening }) => pacedRoll(op, job, 'first_through', opening) !== 0, value: (op, { job, opening }) => pacedRoll(op, job, 'first_through', opening),
+    note: (op, ctx, v) => (v > 0 ? `First Through the Door, first roll +${v}` : `First Through the Door, the rush gone −${-v}`) },
+  { id: 'slow-starter', applies: (op, { job, opening }) => pacedRoll(op, job, 'slow_starter', opening) !== 0, value: (op, { job, opening }) => pacedRoll(op, job, 'slow_starter', opening),
+    note: (op, ctx, v) => (v < 0 ? `Slow Starter, first roll −${-v}` : `Slow Starter, warmed up +${v}`) },
+  // Prima Donna: the best on the work at this stat (primaRoll). And the one who held back from backing the roller up or lending a hand (`snub`).
+  { id: 'prima-donna', applies: (op, ctx) => primaRoll(op, ctx) !== 0, value: (op, ctx) => primaRoll(op, ctx), note: (op, ctx, v) => `Prima Donna, the best here +${v}` },
+  { id: 'prima-donna-snub', applies: (op, { snub }) => !!snub, value: () => 0, note: (op, { snub }) => `${snub.handle} won't help (Prima Donna)` },
+  // By the Book: the bodies still able against the job's recommended size, the count short-handed reads. Not at the wheel (no size there).
+  { id: 'by-the-book', applies: (op, { recommended, wheel }) => !wheel && recommended > 0 && !!bornFx(op, 'by_the_book'),
+    value: (op, { able, recommended }) => (able.length === recommended ? bornFx(op, 'by_the_book').sizeRoll : bornFx(op, 'by_the_book').offSize),
+    note: (op, { able, recommended }, v) => (v > 0 ? `By the Book, ${recommended} as planned +${v}` : `By the Book, ${able.length} where ${recommended} were planned −${-v}`) },
+  // Has a Sheet: social on a job for a client loyal to small crews (`job.street`: data/clients.js prefers 'street'). The heat is core/mission.js lawAndRecords.
+  { id: 'has-a-sheet', applies: (op, { stat, job }) => stat === 'social' && !!job?.street && !!bornFx(op, 'has_a_sheet'), value: (op) => bornFx(op, 'has_a_sheet').streetSocial,
+    note: (op, ctx, v) => `Has a Sheet, the street's people +${v}` },
+  // Clean Record: the police or other officials in the trouble (a crisis's `law` or `police`; a few police crises carry no `law`), and a loud job.
+  { id: 'clean-law', applies: (op, { job }) => !!bornFx(op, 'clean_record') && (job?.situations ?? []).some((s) => s === 'law' || s === 'police'), value: (op) => bornFx(op, 'clean_record').lawRoll,
+    note: (op, ctx, v) => `Clean Record, the law +${v}` },
+  { id: 'clean-loud', applies: (op, ctx) => !!bornFx(op, 'clean_record') && loudJob(ctx), value: (op) => bornFx(op, 'clean_record').loudRoll, note: (op, ctx, v) => `Clean Record, a loud job −${-v}` },
   { id: 'short-handed', applies: (op, { missing }) => missing > 0, value: (op, { missing }) => -missing * SHORT_HANDED_PENALTY, note: (op, ctx, v) => `short-handed -${-v}` },
   // Letting high heat ride (core/heat.js): the next job's first crisis roll is made under watching eyes.
   { id: 'watched', applies: (op, { watched }) => watched > 0, value: (op, { watched }) => -watched, note: (op, ctx, v) => `watched -${-v}` },

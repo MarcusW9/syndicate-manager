@@ -44,10 +44,10 @@ try {
       const a = await p.locator(from).filter({ visible: true }).first().boundingBox(), z = await p.locator(to).filter({ visible: true }).first().boundingBox();
       await p.screenshot({ path: `${out}/${name}-${w}.png`, clip: { x: 0, y: Math.max(0, a.y - 12), width: w, height: z.y + z.height - a.y + 24 } });
     };
-    await clip('traits', 'h2:has-text("What they\'ve become")', '.tbadges');
+    await clip('traits', '.opsub:has-text("What they\'ve become")', '.tbadges');
     await p.locator('[data-action="traits-all"]').click(); await p.waitForTimeout(250);
     await p.locator('[data-action="trait-tip"]').filter({ hasText: 'Hothead' }).click(); await p.waitForTimeout(250);
-    await clip('traits-all-open', 'h2:has-text("What they\'ve become")', '.tipcard');
+    await clip('traits-all-open', '.opsub:has-text("What they\'ve become")', '.tipcard');
     await p.locator('[data-id="skills"]').filter({ visible: true }).first().click(); await p.waitForTimeout(400);
     await clip('skills-counter', 'h2:has-text("Skills")', '.skilllist');
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
