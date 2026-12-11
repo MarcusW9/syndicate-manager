@@ -5393,11 +5393,6 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .plaque > span { display: block; }
 /* A fallen or retired runner's page (2026-12-11, renderFallen): the runner page's header, how and when they went under the role,
    the epitaph for a legend; read only. */
-.fallenhead { margin-bottom: 16px; }
-.fallenhead__went { margin: 6px 0 0; font: 600 0.74rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa3a8; }
-.fallenhead--retired .fallenhead__went { color: var(--dsp-amber, #e2a23f); }
-.plaque__tag.fallenhead__tag { position: static; display: inline-block; margin-right: 8px; vertical-align: 1px; }
-.fallenhead__epitaph { margin: 6px 0 0; font-style: italic; color: #c9c3c8; }
 .skillsline--still { cursor: default; }
 .carried li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 /* the side column */
@@ -5618,3 +5613,102 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .siteplan--art .sp-label { fill: #b5bdc9; stroke: rgba(5, 6, 10, 0.9); stroke-width: 3px; stroke-linejoin: round; }
 .siteplan--art .sp-label--hi { fill: #e9eef2; }
 .hallpage__plan .siteplan--art ~ .bgrid .bpart__name, .bplan .siteplan--art ~ .bgrid .bpart__name { paint-order: stroke; stroke: rgba(5, 6, 10, 0.85); stroke-width: 3px; stroke-linejoin: round; }
+
+/* A person's page: runner, recruit, fallen (2026-12-11, the owner's pick D of docs/mockups/2026-12-11-runner-page/). One instrument
+   panel as the old page: the head strip (back, RUNNER // MEDIC // OLD TOWN), the header (face, name "handle", the line, tags, notes;
+   on the right condition and Swear in, or a recruit's terms), the tabs, then columns ruled by hairlines (About | Stats | Development).
+   Sized so a desktop (1180x760 and up) shows it all in the first screen. ui/crew.js personPage, personHead, opCol, statsCol. */
+.oppanel__ph { padding-left: 0; }
+.oppanel__ph .jx-ph__t { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.oppanel__ph .jx-ph__t .rx-light { vertical-align: 1px; }
+.oppanel__back { align-self: stretch; min-height: 44px; padding: 0 14px 0 16px; background: none; border: 0; border-right: 1px solid var(--dsp-hair); color: var(--dsp-teal); font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.oppanel__back:hover, .oppanel__back:focus-visible { background: rgba(111, 184, 176, 0.08); }
+.ophd { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 22px; align-items: start; padding: 14px 16px 12px; }
+.ophd > .face { width: 104px; height: 104px; }
+.ophd__who h1 { margin: 2px 0 0; font: 700 1.55rem/1.1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #e3eeec; overflow-wrap: anywhere; }
+.ophd__who h1 span { color: #8d969f; }
+.ophd__line { margin: 4px 0 0; color: var(--muted); font-size: 0.98rem; }
+.ophd__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.ophd__tags .famebadge { margin: 0; line-height: 1.6; }
+.ophd__tags .rx-st { display: inline-flex; align-items: center; font: 600 0.82rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; }
+.ophd__note { margin: 6px 0 0; font-size: 0.84rem; color: var(--muted); }
+.ophd__note + .ophd__note { margin-top: 2px; }
+.ophd__side { display: grid; gap: 10px; justify-items: end; width: 400px; }
+.ophd__cond { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; width: 100%; padding: 10px 12px; background: #0f0e12; border: 1px solid var(--dsp-hair); }
+.ophd__cond .jx-gauge i { width: 10px; height: 9px; }
+.ophd__oath { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; }
+.ophd__oath p, .ophd__oathnote { margin: 0; font-size: 0.74rem; line-height: 1.35; color: var(--muted); text-align: right; }
+.ophd__oathnote { width: 100%; }
+.ophd__terms { display: grid; gap: 8px; width: 100%; padding: 10px 12px; background: #0f0e12; border: 1px solid var(--dsp-hair); }
+.ophd__terms p { margin: 0; }
+.ophd__terms > p:first-child { font-size: 0.92rem; }
+.ophd__acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ophd__hire { grid-column: 1 / -1; }
+.ophd__acts .tx-btn:disabled { opacity: 0.45; cursor: default; }
+/* the fallen: the face greyed, how and when they went in caps under the line */
+.fallenhead--dead > .face { filter: grayscale(1); opacity: 0.75; }
+.fallenhead__went { font: 600 0.74rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #9aa3a8; }
+.fallenhead--retired .fallenhead__went { color: var(--dsp-amber, #e2a23f); }
+.plaque__tag.fallenhead__tag { position: static; display: inline-block; }
+.fallenhead__epitaph { margin: 6px 0 0; font-style: italic; color: #c9c3c8; }
+/* the tabs, then the columns */
+.oppanel__tabs { padding: 0 16px; border-top: 1px solid var(--dsp-hair); }
+.oppanel__tabs .subtabs { margin: 0; }
+.opcols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--dsp-hair); }
+.opcols--two { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.opcol { min-width: 0; padding: 10px 16px 18px; }
+.opcol + .opcol { border-left: 1px solid var(--dsp-hair); }
+.opcol__h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 0 0 8px; }
+.opcol__h h2 { margin: 0; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dsp-teal); }
+.opcol .statshead__btn { padding: 0 12px; border-color: var(--dsp-hair); font-size: 0.62rem; }
+.opbody { padding: 14px 16px 18px; border-top: 1px solid var(--dsp-hair); }
+.opsub { display: flex; align-items: center; gap: 10px; margin: 12px 0 6px; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dsp-faint); }
+.opsub::after { content: ''; flex: 1; height: 1px; background: var(--dsp-hair); }
+.opsub .h2link { order: 2; }
+.opcol .body { margin: 0 0 6px; font-size: 0.92rem; line-height: 1.45; }
+.opread { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.4; color: #dfe7e6; }
+.opnote { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--dsp-hair); font-size: 0.76rem; line-height: 1.4; color: var(--muted); }
+.opcol .tbadges { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 2px; }
+.opcol .tbadge { gap: 3px; padding: 2px 0; }
+.opcol .tbadge__oct { width: 42px; height: 42px; }
+.opcol .tbadge__oct .traitart { width: 28px; height: 28px; }
+.opcol .tbadge__gauge { width: 36px; height: 4px; }
+.opcol .tbadge__name { font-size: 0.58rem; letter-spacing: 0.04em; }
+.opcol .tbadge__sub { font-size: 0.52rem; }
+.oppair { display: flex; gap: 8px; align-items: stretch; }
+.oppair .synergies { flex: none; }
+.oppair .synergy { min-height: 44px; background: #0f0e12; }
+.oppair .skillsline { flex: 1; min-width: 0; min-height: 44px; margin-top: 0; background: #0f0e12; border-color: var(--dsp-hair); }
+.opcol .focuspick { gap: 4px; }
+.opcol .focuspick .seg { min-height: 44px; padding: 4px 2px; background: #0f0e12; border-color: var(--dsp-hair); border-radius: 0; }
+.opcol .focuspick .seg span { font-size: 0.6rem; }
+.opcol .focuspick + p { margin: 4px 0 0; font-size: 0.76rem; line-height: 1.4; }
+.opcol .glance { column-gap: 12px; }
+.opcol .glance__st { min-height: 21px; }
+.opcol .tipcard { background: #0f0e12; border-color: var(--dsp-hair); }
+@media (max-width: 1250px) {
+  .ophd__side { width: 370px; }
+  .ophd > .face { width: 88px; height: 88px; }
+  .ophd__who h1 { font-size: 1.35rem; }
+  .opcol .glance__st { min-height: 19px; }
+  .opcol { padding-bottom: 10px; }
+  .opnote { margin-top: 8px; }
+}
+@media (max-width: 900px) {
+  .opcols, .opcols--two { grid-template-columns: minmax(0, 1fr); }
+  .opcol + .opcol { border-left: 0; border-top: 1px solid var(--dsp-hair); }
+  .ophd { gap: 10px 14px; }
+  .ophd > .face { width: 72px; height: 72px; }
+  .ophd__who h1 { font-size: 1.2rem; }
+  .ophd__side { width: 300px; }
+  .ophd__oath { grid-template-columns: minmax(0, 1fr); }
+  .ophd__oath p, .ophd__oathnote { text-align: left; }
+  .ophd__oath .tx-btn { order: -1; }
+  .oppanel__tabs { padding: 0 8px; }
+  .opcol .tbadges { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+}
+/* a phone held upright: the header's right side goes under the name */
+@media (max-width: 760px) {
+  .ophd { grid-template-columns: auto minmax(0, 1fr); }
+  .ophd__side { grid-column: 1 / -1; width: auto; justify-items: stretch; }
+}

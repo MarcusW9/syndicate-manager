@@ -1,4 +1,4 @@
-# A runner's page in the instrument look (2026-12-11, mockups, not decided)
+# A runner's page in the instrument look (2026-12-11, mockups; the owner picked D of round two, built the same day)
 
 Owner: "yes mockup the runner page in the new look", after noting that the runner, recruit and fallen pages still use the old plain
 panels (`.panel`, `.ophead`) while Roster's tabs and side card use the instrument look (`.jx-panel`, `.cx-read`, `.rx-g`). The real
