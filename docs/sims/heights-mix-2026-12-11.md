@@ -103,3 +103,18 @@ Gate: every job within 10 points on steady, the jobs together within 5, nobody d
 | **3 corp, 7 drone, 1 hound, 1 gun platform in 12 (shipped)** | **89.8%** | **within 4** |
 
 A corporate guard (20 HP, hits for 20) is the heavy part of the old mix; fewer guards pay for the heavy drones.
+
+## The year's money (the fame sim, 2026-12-11)
+
+The full suite's fame sim (`tests/fame-sim.test.js`, 60 careful runs) checks the median cash at week 52 within 10% of a baseline
+(79,930, set 2026-12-04). Measured on the same runs:
+
+| Game | Median cash, week 52 | Mean |
+| --- | --- | --- |
+| Before this work (and with the raid change alone) | 84,340 | 90,647 (old mix) |
+| The old mix written as four entries (same odds, other draws) | 84,790 | |
+| With the new Heights mix | 88,530 | 90,878 |
+
+The waves and the raids move nothing here; the mix moves the median 5% but the mean 0.25%: 24 runs end with the same cash, 16 richer,
+20 poorer, and the median sits on a gap in the middle of the spread (sorted runs 30 and 31 by the old mix: 81,870 and 84,340; the next
+is 88,530). The baseline was re-set to the measured 88,530 (the test's own note, and the decision log).
