@@ -384,10 +384,10 @@ const SOUNDS = [
   ]],
 ];
 const BY = {}; for (const [, list] of SOUNDS) for (const [id, label, sub, opts] of list) BY[id] = { label, sub, opts };
-const KEY = 'sm-fight-sound-picks-v2';
+const KEY = 'sm-fight-sound-picks-v3';
 let PICK = {}; try { PICK = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { PICK = {}; }
 // The owner's picks (2026-12-11), the default for each sound; Miss changed to Whiz on request.
-const OWNER = { pistol: 'Street crack', assault: 'Street burst', sniper: 'Street boom', glint: 'Sci-fi tick', bowDraw: 'Silent', bowLoose: 'Whoosh', arrowHit: 'Punch thunk', beam: 'Round 1 hum', bank: 'Deep ricochet zap', step: 'Steps + gear', flurry: 'Wood clacks', rake: 'Street rake', hitThem: 'Punch', hitUs: 'Heavy punch + grunt', crack: 'Metal hit', crit: 'Slam', miss: 'Whiz', ricochet: 'Casing on concrete', kill: 'Body fall', down: 'Grunt + fall', pin: 'Thunk + strain', shock: 'Crackle + buzz', heal: 'Spell', alarm: 'Klaxon', tick: 'Switch', orders: 'Sci-fi confirm', win: 'Electronic', lose: 'Electronic' };
+const OWNER = { pistol: 'Street crack', assault: 'Street burst', sniper: 'Street boom', glint: 'Sci-fi tick', bowDraw: 'Silent', bowLoose: 'Whoosh', arrowHit: 'Punch thunk', beam: 'Round 1 hum', bank: 'Deep ricochet zap', step: 'Steps + gear', flurry: 'Wood clacks', rake: 'Street rake', hitThem: 'Punch', hitUs: 'Heavy punch + grunt', crack: 'Metal hit', crit: 'Slam', miss: 'Whiz', ricochet: 'Laser deflect', kill: 'Body fall', down: 'Grunt + fall', pin: 'Thunk + strain', shock: 'Crackle + buzz', heal: 'Spell', alarm: 'Klaxon', tick: 'Switch', orders: 'Sci-fi confirm', win: 'Electronic', lose: 'Electronic' };
 const ownerIdx = (id) => Math.max(0, BY[id].opts.findIndex((x) => x.n === OWNER[id]));
 const pickOf = (id) => { const i = PICK[id]; return BY[id].opts[Number.isInteger(i) && i < BY[id].opts.length ? i : ownerIdx(id)]; };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(PICK)); } catch (e) {} showPicks(); }
