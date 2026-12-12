@@ -10,8 +10,10 @@ import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, mov
 import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from '../core/raids.js';
 import { HALL_SITES } from '../data/halls.js';
 import { heistCard, buyStep } from '../core/heists.js';
-import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, addBeds, upgradeDorm } from '../core/hallbuild.js';
-import { PIECES } from '../data/hallBuild.js';
+import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, canAddFloor, hallMap, addBeds, upgradeDorm } from '../core/hallbuild.js';
+import { floorName } from './hallinside.js';
+import { PIECES, ROOMS } from '../data/hallBuild.js';
+import { floorsOf } from '../core/hallrooms.js';
 import { isBlocked, advanceDay } from '../core/time.js';
 import { chooseFounders, createNewGame } from '../core/state.js';
 import { tongNameOf, cleanTongName, tongNameProblem, setTongName } from '../core/tongname.js';
@@ -70,7 +72,17 @@ export function onClick(e) {
       if (!r || !canRemoveRoom(state, p.district, id).ok || !confirm(`Take out the ${PIECES[r.kind].name.toLowerCase()}? You get ${money(refundOf(r.kind))} back.`)) break;
       return setState(removeRoom(state, p.district, id));
     }
-    case 'floor-add': { const p = V.roomPick; if (!p) break; const next = addFloor(state, p.district, id); if (next !== state) V.roomPick = { ...p, slot: null }; return setState(next); }
+    // The button over the building does it, asked once as Expand is (2026-12-11, owner: "clicking add floor leads to another button
+    // for add floor"); the new floor's left room is then picked, so the side column goes straight on to what can be built there.
+    case 'floor-add': {
+      const d = V.hallPage, h = hallIn(state, d);
+      if (!h || !canAddFloor(state, d, id).ok) break;
+      const bld = hallMap(d).parts?.find((p) => p.id === id)?.name ?? 'the building';
+      if (!confirm(`Add a ${floorName(floorsOf(h, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
+      const next = addFloor(state, d, id);
+      if (next !== state) V.roomPick = { district: d, part: id, slot: (floorsOf(hallIn(next, d), id) - 1) * ROOMS.perFloor };
+      return setState(next);
+    }
     case 'beds-add': return setState(addBeds(state, id));
     case 'dorm-up': { const p = V.roomPick; if (!p) break; return setState(upgradeDorm(state, p.district, id)); } // Bunks > Capsules > Pods (2026-12-10)
     case 'build-done': V.buildView = null; break;

@@ -5,7 +5,8 @@
 // the Room on a desktop, a person tapped (their card), the Flat, an empty room tapped (the rooms to build, ui/hallinside.js
 // buildingPanel) and a dorm (its fit-out);
 // the Room on a phone (and scrolled to the fire escape) and on its side; then the raid's day: the alarm, on a desktop (after they
-// have walked out) and on a phone. Checks for page errors, unfilled text, short tap targets and sideways scroll of the page. A clip
+// have walked out) and on a phone; + Add a floor on the Flat (asked once, the new floor's left room then picked) and with too little money;
+// Wick's cyber eye, close (16-lens). Checks for page errors, unfilled text, short tap targets and sideways scroll of the page. A clip
 // of the walking about: <out>/side-walk.webm with --clip.
 // Run: node scripts/capture-side-view.mjs <out dir> [--clip]
 import { createNewGame } from '../src/core/state.js';
@@ -36,6 +37,8 @@ for (const [piece, slot] of [['nest', 'room-roof'], ['window', 'room-window'], [
   op.id = `mk-${handle.toLowerCase()}`; op.name = name; op.handle = handle; op.age = 22 + i * 3; op.gear = structuredClone(op.gear); op.condition = { ...op.condition };
   state.crew.push(op);
 });
+// Wick wears a cyber eye (this id draws one: ui/art.js faceOf), for the lens in the side view (2026-12-11, ui/figure.js lensOfProfile)
+state.crew.find((o) => o.handle === 'Wick').id = 'mk-wick-24';
 // a weapon each, for the raid (what they'd carry out: ui/sideview.js weaponToDraw)
 state.crew.forEach((op, i) => {
   const item = makeItem(state, ['rifle', 'pistol', 'bow', 'nunchaku'][i % 4], i % 3 ? 'standard' : 'verified');
@@ -108,6 +111,37 @@ try {
   await shot(phone, '11-phone-build', async (p) => { await vis(p, '[data-action="room-pick"][data-id="room|4"]').click(); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('.hallpage__side').scrollIntoView({ block: 'start' })); });
   await shot(phone, '12-phone-raid', async (p) => { await p.evaluate(() => document.querySelector('.sv-wrap').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -60)); }, { save: raidDay });
   await shot(land, '13-landscape', async () => {}, { motion: true });
+  // + Add a floor (2026-12-11): one button over the Flat (two of three floors), asked once as Expand is; the new floor's left room
+  // is then picked. Short of money: the button is off and says why. Then Wick's cyber eye, close.
+  await shot(desk, '14-add-floor', async (p) => {
+    p.once('dialog', (d) => { console.log(`asked: ${d.message()}`); d.accept(); });
+    const before = await p.evaluate(() => document.querySelector('.sv-scene').dataset.floors);
+    await vis(p, '[data-action="floor-add"]').click(); await p.waitForTimeout(400);
+    const after = await p.evaluate(() => ({ floors: document.querySelector('.sv-scene').dataset.floors, side: document.querySelector('.hallpage__side h2')?.textContent, two: document.querySelectorAll('[data-action="floor-add"]').length }));
+    if (+after.floors !== +before + 1) problems.push(`14-add-floor: floors ${before} > ${after.floors}`);
+    if (after.side !== 'This room') problems.push(`14-add-floor: the side column says ${after.side}, not the new room`);
+    if (after.two) problems.push('14-add-floor: an Add a floor button is still there at the top floor');
+  }, { building: 'flat' });
+  const broke = structuredClone(state); broke.cash = 5000;
+  await shot(desk, '15-floor-short', async (p) => {
+    if (!(await p.locator('[data-action="floor-add"][disabled]').count())) problems.push('15-floor-short: the button is not off');
+    if (await p.locator('[data-action="floor-add"][data-id="room"]').count()) problems.push('15-floor-short: the Room is as high as it goes, yet offers a floor');
+  }, { building: 'flat', save: broke });
+  {
+    const p = await b.newPage({ viewport: desk, deviceScaleFactor: 3 });
+    p.on('pageerror', (e) => problems.push(`16-lens: ${e.message}`));
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    let el = null;
+    for (const bld of ['room', 'flat']) { // wherever Wick is today
+      await open(p, bld); await p.waitForTimeout(300);
+      if (await p.locator('.pf[data-op="mk-wick-24"] > .pf-svg').count()) { el = p.locator('.pf[data-op="mk-wick-24"] > .pf-svg'); break; }
+    }
+    if (el) {
+      const r = await p.locator('.pf[data-op="mk-wick-24"] > .pf-svg .pf-face').boundingBox(); // the face, with some head round it
+      await p.screenshot({ path: `${out}16-lens.png`, clip: { x: r.x - r.width * 0.6, y: r.y - r.height * 0.5, width: r.width * 2.2, height: r.height * 2 } });
+    } else problems.push('16-lens: Wick is in neither building today');
+    await p.close();
+  }
   if (clip) {
     const vdir = `${out}.video/`; rmSync(vdir, { recursive: true, force: true }); mkdirSync(vdir, { recursive: true });
     const ctx = await b.newContext({ viewport: desk, recordVideo: { dir: vdir, size: desk } });

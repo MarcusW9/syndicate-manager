@@ -126,6 +126,25 @@ function hatOf(f, c) {
   return s;
 }
 
+/**
+ * A cyber eye seen from the side (2026-12-11, owner: "Can his in game character eye be a bit more detailed instead of just glow"),
+ * after the portrait's lens (ui/art.js chromeMarks): a seam round the socket and a bracket back to the temple with a status light,
+ * a dark housing in a steel rim, the iris lit in their chrome colour round a dark aperture looking forward, a sheen on the rim and
+ * a catchlight on the glass. Asleep (`shut`) it is on standby: dimmed, no glow, no catchlight. Centred where the eye is (10.6, -20).
+ */
+function lensOfProfile(f, c, eyes) {
+  const col = f.chromeColor, on = eyes !== 'shut', steel = '#9aa3ad';
+  const seam = f.chrome === 'half' ? '' : `<path d="M8.1 -21.3Q10.4 -23.1 12.8 -21.9Q13.6 -20 12.7 -18.3Q10.4 -17.1 8.2 -18.6Q7.6 -20 8.1 -21.3Z" fill="${mix(c.skin, '#1a1d22', 0.22)}" stroke="${mix(c.skin, '#000', 0.45)}" stroke-width=".35"/>`;
+  return `${on ? `<circle cx="10.8" cy="-20" r="3.1" fill="${col}" opacity=".16"/>` : ''}${seam}
+    <path d="M8.7 -20.9L6.5 -21.4L6.5 -19.5L8.7 -19.2Z" fill="#23272e" stroke="${steel}" stroke-width=".3" stroke-linejoin="round"/><circle cx="7.3" cy="-20.45" r=".36" fill="${on ? col : mix(col, '#1a1d22', 0.6)}"/>
+    <ellipse cx="10.6" cy="-20" rx="1.85" ry="2.05" fill="#12151a" stroke="${steel}" stroke-width=".5"/>
+    <ellipse cx="10.75" cy="-20" rx="1.15" ry="1.3" fill="${on ? col : mix(col, '#12151a', 0.65)}"/>
+    <ellipse cx="10.75" cy="-20" rx=".8" ry=".92" fill="none" stroke="${mix(col, '#000', 0.4)}" stroke-width=".28"/>
+    <ellipse cx="11.05" cy="-19.95" rx=".42" ry=".5" fill="#0b0d10"/>
+    <path d="M10.2 -21.95A1.85 2.05 0 0 1 12.3 -20.6" stroke="#e6ecf2" stroke-width=".32" fill="none" stroke-linecap="round" opacity=".8"/>
+    ${on ? '<circle cx="10.15" cy="-20.65" r=".3" fill="#fff" opacity=".9"/>' : ''}`;
+}
+
 // The face and its gear. Eyes: open, tired (heavy lid) or shut.
 function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
   let s = '';
@@ -139,7 +158,7 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
   const bs = 1 + (B.eye - 1) * 0.5, brow = cool ? `<path d="M7.4 -24.6L13.6 -23" stroke="${c.brow}" stroke-width="1.25" fill="none" stroke-linecap="round"/>` : `<path d="M7.8 -23.7Q10.5 -24.8 13.3 -23.4" stroke="${c.brow}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
   s += B.eye === 1 ? brow : `<g transform="translate(10.5 ${n(-20 - 1.6 * (B.eye - bs))}) scale(${n(bs)}) translate(-10.5 20)">${brow}</g>`;
   let e = '';
-  if (f.chrome === 'cybereye' || f.chrome === 'half') e += `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/><circle cx="10.6" cy="-20" r="3" fill="${f.chromeColor}" opacity=".25"/>`;
+  if (f.chrome === 'cybereye' || f.chrome === 'half') e += lensOfProfile(f, c, eyes);
   else if (eyes === 'shut') e += `<path d="M8.6 -19.8Q10.4 -18.6 12.1 -19.8" stroke="#120d0b" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
   // cool (H): a narrow almond eye, the top lid flat and heavy, a catchlight in their own city light
   else if (cool) e += `<path d="M8.7 -20.3L12.5 -21.1Q12.6 -20.1 11.7 -19.7Q10 -19.6 8.7 -20.3Z" fill="#120d0b"/><path d="M8.4 -20.5L12.8 -21.4" stroke="${c.brow}" stroke-width=".5" stroke-linecap="round"/>${eyes === 'tired' ? '' : `<rect x="11.1" y="-20.75" width=".7" height=".7" fill="${c.light}"/>`}`;
@@ -151,7 +170,7 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
   if (f.chrome === 'port') s += `<circle cx="${n(3.5 - 3.2 * (B.eye - 1))}" cy="${n(-21.5 - 2 * (B.eye - 1))}" r="1.1" fill="${f.chromeColor}"/>`;
   if (f.chrome === 'circuit') s += `<path d="${{ jaw: 'M1 -7.5L4.5 -7.5L5.5 -9.5', temple: 'M1 -24.5L5 -24.5L6 -22.5', nose: 'M14.8 -19.5L16.4 -16.6' }[f.circuit]}" stroke="${f.chromeColor}" stroke-width=".45" fill="none" opacity=".7"/>`;
   if (f.chrome === 'seam') s += `<path d="M6 -27L7.2 -15L5.4 -6" stroke="${mix(c.skin, '#000', 0.35)}" stroke-width=".6" fill="none"/>`;
-  if (f.chrome === 'half') s = P('M7 -29C10 -29 13.5 -28 14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 7 -3.5Z', '#8a929e') + s + `<circle cx="10.6" cy="-20" r="1.5" fill="${f.chromeColor}"/>`;
+  if (f.chrome === 'half') s = P('M7 -29C10 -29 13.5 -28 14 -24L14.5 -21L18.5 -15.5L14.5 -14L15 -11.5L13.5 -10.5L14 -8C13 -4.5 9 -3.5 7 -3.5Z', '#8a929e') + s;
   // facial hair
   const fh = { beard: P('M14.2 -9C14 -5 11 -2.2 6 -2.6C2 -3 -1 -6 -1.6 -10.5L2 -12.5C5 -8.4 9 -8.8 12.2 -11Z', c.hair),
     goatee: P('M12.6 -8.2C13.8 -6 13.2 -3.4 11 -3.1L10 -7.6Z', c.hair),
@@ -159,8 +178,8 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
     droop: `<path d="M12.4 -12.7C15 -13.6 16.6 -13 16.4 -11L15.8 -7.2" stroke="${c.hair}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`,
     soul: `<path d="M13.1 -9.6L13.9 -8.2" stroke="${c.hair}" stroke-width="1.1"/>` }[f.facialHair];
   if (fh) s += fh;
-  // glasses, visor, masks
-  if (f.glasses) s += `<rect x="8.8" y="-22.4" width="5.4" height="3.9" rx="1" fill="${c.light}" fill-opacity=".18" stroke="#0d0f13" stroke-width=".9"/><path d="M8.8 -20.6L-1 -19.4" stroke="#0d0f13" stroke-width=".8"/>`;
+  // glasses (not over a lens, as on the portrait), visor, masks
+  if (f.glasses && f.chrome !== 'cybereye') s += `<rect x="8.8" y="-22.4" width="5.4" height="3.9" rx="1" fill="${c.light}" fill-opacity=".18" stroke="#0d0f13" stroke-width=".9"/><path d="M8.8 -20.6L-1 -19.4" stroke="#0d0f13" stroke-width=".8"/>`;
   if (f.visor) s += P('M-3 -22.4L16 -23L16.6 -18.2L-3 -18.8Z', c.light, 'opacity=".9"') + P('M-3 -22.4L16 -23L16.2 -21.6L-3 -21.2Z', '#fff', 'opacity=".5"');
   const mask = { respirator: `<path d="M3 -12L11 -13" stroke="#20242b" stroke-width="1.2"/><rect x="10.8" y="-15.4" width="7.6" height="9.4" rx="2" fill="#3a3f48"/><circle cx="18.6" cy="-10.6" r="3.3" fill="#2a2e35"/><circle cx="18.6" cy="-10.6" r="1.5" fill="#5a606a"/>`,
     jawplate: P('M15.2 -13L15.2 -6.4C12 -3.4 6 -2.8 1 -3.8L-0.8 -10L6 -12.4Z', '#7a838f') + P('M15.2 -13L15.2 -6.4L13.6 -5.2L13.6 -12.2Z', '#a9b2bd', 'class="rf"') + '<circle cx="4" cy="-8" r=".7" fill="#4a515b"/><circle cx="10" cy="-7.6" r=".7" fill="#4a515b"/>',
@@ -196,7 +215,8 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   const A = tone(finishOf(op));
   const plateP = (d, far) => P(d, far ? A.far : A.base);
 
-  // a leg: thigh from the hip, the shin and shoe from the knee. far = the one behind.
+  // a leg: thigh from the hip, the shin from the knee, the shoe from the ankle (2026-12-12: its own joint, so the rig can keep it
+  // level; drawn where it always was). far = the one behind.
   const leg = (j, far) => {
     const p = far ? Pn.far : Pn.base, sh = far ? mix(Pn.shade, SHADOW, 0.3) : Pn.shade;
     const sk = far ? (o.sneakers ? mix(shoe, SHADOW, 0.35) : '#2a2e37') : shoe;
@@ -210,9 +230,9 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
         ${P('M-6.6 -3L7 -3L5.6 40L-5 40Z', p)}${P('M-6.6 -3L-1.5 -3L-1 40L-5 40Z', sh, 'class="sb"')}${P('M7 -3L1.5 -3L1 40L5.6 40Z', sh, 'class="sf"')}
         ${far ? '' : rim('rf', 'M6.9 0L5.6 38', Pn.lit) + rim('rb', 'M-6.5 0L-5 38', Pn.lit)}
         ${arm0 ? plateP('M-7.6 -6Q0 -10.5 8.8 -5L8.4 7L-6.6 7Z', far) + plateP('M2.4 9L7.3 9L6.3 28L2 28Z', far) + (far ? '' : rim('rf', 'M8.8 -5L8.4 7M7.3 9L6.3 28', A.lit, 1.2) + `<path d="M-5 2.5L7 2.5" stroke="${light}" stroke-width=".9" opacity=".85"/>`) : ''}</g>
-        <g transform="translate(0 ${n(40 * B.leg)}) scale(${B.shoe}) translate(0 -40)">
-        ${arm0 || cool ? P('M-7.2 27L6.8 27L6.9 36.5C14.5 37.6 21.8 40 22.3 46.2L-7.8 46.2Z', o.sneakers && !arm0 ? (far ? mix(shoe, SHADOW, 0.35) : shoe) : far ? '#262a31' : '#1c1f25') + P('M-8 45L22.6 45L22.6 48.2L-8 48.2Z', '#0b0d11') + (far ? '' : `<path d="M-7.6 46.6L22.2 46.6" stroke="${light}" stroke-width=".9"/>` + (cool && !arm0 ? `<path d="M-6.6 30.5L6.6 30.5" stroke="${light}" stroke-width=".8" opacity=".8"/>` : '') + rim('rf', 'M6.9 28L6.9 36.5C14.5 37.6 21.8 40 22.3 45.6', mix('#1c1f25', light, 0.45), 1.2))
-          : P('M-6.4 37.5L5.8 37.5C14 38.4 20.6 40.6 21.4 46.2L-7 46.2Q-7.6 41.4 -6.4 37.5Z', sk) + P('M-7.2 45L21.5 45L21.5 47.4L-7.2 47.4Z', sole) + (far ? '' : rim('rf', 'M6 37.8C14 38.6 20.4 40.8 21.2 45.6', mix(shoe, light, 0.45), 1.2))}</g>
+        <g data-j="${j}a" data-at="0,${n(40 * B.leg)}"><g transform="scale(${B.shoe}) translate(0 -40)">
+        ${arm0 || cool ? P('M-7.2 27L6.8 27L6.9 36.5C14.5 37.6 21.8 40 22.3 46.2L-7.8 46.2Z', o.sneakers && !arm0 ? (far ? mix(shoe, SHADOW, 0.35) : shoe) : far ? '#262a31' : '#1c1f25') + P('M-8 45L22.6 45L22.6 48.2L-8 48.2Z', '#0b0d11', 'data-sole="-8,22.6,48.2"') + (far ? '' : `<path d="M-7.6 46.6L22.2 46.6" stroke="${light}" stroke-width=".9"/>` + (cool && !arm0 ? `<path d="M-6.6 30.5L6.6 30.5" stroke="${light}" stroke-width=".8" opacity=".8"/>` : '') + rim('rf', 'M6.9 28L6.9 36.5C14.5 37.6 21.8 40 22.3 45.6', mix('#1c1f25', light, 0.45), 1.2))
+          : P('M-6.4 37.5L5.8 37.5C14 38.4 20.6 40.6 21.4 46.2L-7 46.2Q-7.6 41.4 -6.4 37.5Z', sk) + P('M-7.2 45L21.5 45L21.5 47.4L-7.2 47.4Z', sole, 'data-sole="-7.2,21.5,47.4"') + (far ? '' : rim('rf', 'M6 37.8C14 38.6 20.4 40.8 21.2 45.6', mix(shoe, light, 0.45), 1.2))}</g></g>
       </g></g>`;
   };
   // an arm: from the shoulder, the forearm and hand from the elbow
@@ -329,6 +349,6 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   }
   const rig = `<g transform="scale(${B.all})"><g data-j="root"><g class="pf-w-rest">${wBack}</g>${arm('armF', true)}${leg('legF', true)}${leg('legN', false)}${torso}${head}<g class="pf-w-held">${wHeld}</g>${arm('armN', false)}</g></g>`;
   // the rig reads: hip height and head middle (root units), the overall scale, how much higher a big head lies on the pillow
-  const data = `data-hip="${n(hipH)}" data-hx="${n(headC[0])}" data-hy="${n(headC[1])}" data-all="${B.all}" data-leg="${B.leg * B.all}" data-ly="${n(14 / B.all - 13 * B.torsoW - headC[0])}" data-hl="${n(0.6 * (16 * B.head * B.all - 16) / B.all)}"${cool ? ' data-cool="1"' : ''} ${aim}`;
+  const data = `data-hip="${n(hipH)}" data-hx="${n(headC[0])}" data-hy="${n(headC[1])}" data-all="${B.all}" data-leg="${B.leg * B.all}" data-shoe="${B.shoe}" data-ly="${n(14 / B.all - 13 * B.torsoW - headC[0])}" data-hl="${n(0.6 * (16 * B.head * B.all - 16) / B.all)}"${cool ? ' data-cool="1"' : ''} ${aim}`;
   return `<svg class="pf-svg" viewBox="-60 -200 120 210" ${data} aria-hidden="true" focusable="false">${defs}<ellipse class="pf-shadow" cx="2" cy="0" rx="${n(22 * B.torsoW)}" ry="3.2" fill="#000" opacity=".4"/>${rig}${bl}</svg>${label}`;
 }
