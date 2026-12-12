@@ -630,6 +630,8 @@ ROOM_SPOTS.bunks = ROOM_SPOTS.dorm; // the Bunk room: a dorm of two
 
 /** Steps in a flight of the fire escape: the art draws them, a climbing figure lands on each (ui/sideview.js). */
 export const STAIR_TREADS = 10;
+/** A doorway's height (2026-12-12): a head over the people (ui/figure.js 'sd' stands about 181 tall); it was 150, shorter than them. */
+const DOOR_H = 215;
 const W = 1560, L = 110, Rr = 1390, MID = 750, WT = 14, RH = 340, SLAB = 28, ROOF = 236, TOP = ROOF + 34;
 
 /** The building's measures: storeys (top first), the street, the picture's height, each side's room box, the fire escape. */
@@ -717,10 +719,10 @@ export function sideScene(floors, id = 'sv') {
   storeys.forEach((st, k) => { s += cut(L, st.floor, Rr - L, k === nF - 1 ? 22 : SLAB); });
   s += cut(L, TOP - 34, WT, GROUND - TOP + 34) + cut(Rr - WT, TOP - 34, WT, GROUND - TOP + 34) + cut(MID - 6, TOP, 12, GROUND - TOP - 22);
   storeys.forEach((st) => {
-    s += R(MID - 6, st.F - 150, 12, 150, '#0d1014') + R(Rr - WT, st.F - 150, WT, 150, '#120f0a') + R(Rr - WT, st.F - 150, WT, 150, '#ffd38a', `opacity=".25" filter="url(#${id}-glowS)"`);
+    s += R(MID - 6, st.F - DOOR_H, 12, DOOR_H, '#0d1014') + R(Rr - WT, st.F - DOOR_H, WT, DOOR_H, '#120f0a') + R(Rr - WT, st.F - DOOR_H, WT, DOOR_H, '#ffd38a', `opacity=".25" filter="url(#${id}-glowS)"`);
   });
   const g = storeys[nF - 1];
-  s += R(L, g.F - 150, WT, 150, '#120f0a') + R(L - 4, g.F - 150, WT + 8, 150, '#f2d541', `opacity=".22" filter="url(#${id}-glowS)"`); // the front door, onto the street
+  s += R(L, g.F - DOOR_H, WT, DOOR_H, '#120f0a') + R(L - 4, g.F - DOOR_H, WT + 8, DOOR_H, '#f2d541', `opacity=".22" filter="url(#${id}-glowS)"`); // the front door, onto the street
   // ---- the street, wet
   s += R(0, GROUND, W, H - GROUND, '#0b0d12') + R(0, GROUND + 18, W, 2, '#3a4252') + [[300, '#ffd38a'], [560, '#ff5fae'], [1100, '#3de8d8'], [1250, '#ffd38a']].map(([xx, c]) => R(xx - 6, GROUND + 24, 12, 24, c, `opacity=".3" filter="url(#${id}-glowS)"`)).join('');
   // ---- the fire escape: a landing at each floor and at the roof, two flights a storey, a rail. A flight is STAIR_TREADS steps
