@@ -536,7 +536,9 @@ test('the run starts a fight FIGHT.ease below the incident difficulty, and the p
     // Starting a fight can raise the alert one step afterwards, so the incident is read at this alert or one below; an ease of 2 cannot hide in that.
     const inc = start.from === 'finaleFight' ? templateById(id).finaleFight : incidentById(start.from); // a job's own finale fight stands in for the target incident
     const at = (alert) => incidentDifficulty(templateById(id), { ...am, alert }, inc) - FIGHT.ease;
-    assert.ok([at(am.alert ?? 0), at((am.alert ?? 0) - 1)].includes(am.battle.diff), `${id} seed ${seed}: ${am.battle.diff}`);
+    // A Curious runner's first failed Stealth roll raises the alert one more on the same roll (born trait, 2026-12-11): read one further back then.
+    const nosy = am.events.slice(0, am.events.indexOf(start)).some((e) => e.kind === 'roll' && e.curious && (e.incident ?? e.from ?? start.from) === start.from) ? 1 : 0;
+    assert.ok([at(am.alert ?? 0), at((am.alert ?? 0) - 1), ...(nosy ? [at((am.alert ?? 0) - 1 - nosy)] : [])].includes(am.battle.diff), `${id} seed ${seed}: ${am.battle.diff}`);
     seen++;
   }
   assert.ok(seen >= 5, 'fights were seen');

@@ -67,7 +67,7 @@ import { noteJobMarks } from './marks.js';
 import { planIncidents, weaveIncidents, incidentById, incidentIn, incidentDifficulty, handlerFor, bestSave, standbySave, decisionChoices, ALERT_MAX, SERIOUS_CHANCE, SERIOUS_PER_ALERT, PATCH_MIN_MEDICAL, ZONES } from './incidents.js';
 import { openingResult } from './halls.js';
 import { heistResult, heistFor } from './heists.js';
-import { lootFor, secondLootFor } from './loot.js';
+import { lootFor, secondLootFor, curiousFindFor } from './loot.js';
 import { statLabel } from '../data/stats.js';
 import { markDays } from './advlog.js';
 import { notePyramidJob } from './pyramid.js';
@@ -589,7 +589,19 @@ export function runIncident(prev) {
     am.log.push({ kind: 'good', text: line });
     event.report = `${event.report} ${line}`;
     am.report = am.report.map((r, i) => (i === reportAt ? event.report : r));
-  } else am.alert = Math.min(ALERT_MAX, (am.alert ?? 0) + (inc.fail.alert ?? 0));
+  } else {
+    // Curious (a born trait, 2026-12-11; the mirror of Ghost): their first failed Stealth roll of the job raises the alert 1 more.
+    const nosy = h.stat === 'stealth' && (inc.fail.alert ?? 0) > 0 && bornFx(op, 'curious')?.curiousAlert && !(am.nosed ?? []).includes(op.id) ? bornFx(op, 'curious').curiousAlert : 0;
+    if (nosy) {
+      am.nosed = [...(am.nosed ?? []), op.id];
+      event.curious = true;
+      const line = `${op.handle} lingered to look at something, and the alert went up further.`;
+      am.log.push({ kind: 'bad', text: line });
+      event.report = `${event.report} ${line}`;
+      am.report = am.report.map((r, i) => (i === reportAt ? event.report : r));
+    }
+    am.alert = Math.min(ALERT_MAX, (am.alert ?? 0) + (inc.fail.alert ?? 0) + nosy);
+  }
   event.alert = am.alert;
   am.extraHeat += inc.fail.heat ?? 0;
   am.payCut += inc.fail.payCut ?? 0;
@@ -1435,6 +1447,7 @@ function finish(state) {
   // A clean main job may leave gear in the stash, or scrap to fence (core/loot.js), better on harder work. Side tasks never reach finish().
   const loot = outcome === 'completed' ? lootFor(state, am.jobId, { threat: am.threat, heist: !!heistNow && !heistNow.step }) : null;
   const loot2 = loot ? secondLootFor(state, am.jobId, loot, { threat: am.threat }) : null; // a lucky haul (2026-12-10)
+  const found = outcome === 'completed' ? curiousFindFor(state, am.jobId, survivors.filter((o) => !isFreelancer(o)), { threat: am.threat }) : null; // Curious (2026-12-11)
   const client = clientById(am.clientId);
   am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), client: client?.name ?? null, trustChange };
   am.done = true;
@@ -1467,6 +1480,7 @@ function finish(state) {
     ...heistLines,
     ...(loot ? [loot] : []),
     ...(loot2 ? [loot2] : []),
+    ...(found ? [found] : []),
   ];
   const id = `report-${state.day}-${state.rngCounter}`;
   const events = am.events ?? [];

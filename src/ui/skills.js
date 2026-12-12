@@ -1,11 +1,12 @@
 // The skills list on a runner's page (2026-11-19; drafts/PROPOSAL-runner-shaping.md step 3, the list layout the owner picked from
-// three mock-ups). Three slots up top (move, payload, specialisation: what they hold), then every skill in the game with its stat
-// gates as chips, held first. A read of core/abilities.js `skillMenu`. Since 2026-11-20 it is also where a skill is learned: at a
+// three mock-ups). The five shared ability slots up top (save v127, 2026-12-12: moves and a payload, the moves numbered in the order
+// they fire), then a column for each kind with every skill in the game and its stat gates as chips, held first; the specialisation
+// keeps its own slot in its column. A read of core/abilities.js `skillMenu`. Since 2026-11-20 it is also where a skill is learned: at a
 // level-up (core/levelup.js) a banner says so and an opened Ready row has a Learn button. Tap a row to open its full text under it
 // (tap, not hover: iOS rule in CLAUDE.md).
 import { skillMenu } from '../core/abilities.js';
-import { levelUpOpen, jobsToLevelUp } from '../core/levelup.js';
-import { MOVES, PAYLOADS } from '../data/builds.js';
+import { levelUpOpen } from '../core/levelup.js';
+import { MOVES, PAYLOADS, ABILITY_SLOTS } from '../data/builds.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { skillIcon } from './skillicons.js';
 import { esc, statName } from './shared.js';
@@ -13,6 +14,9 @@ import { V } from './view.js';
 
 const SLOT_LABEL = { move: 'Move', payload: 'Payload', spec: 'Spec' };
 const PILL = { held: ['held', 'Held'], ready: ['ready', 'Ready'], locked: ['locked', 'Locked'] };
+/** A full skill's pill word, by what is full (core/abilities.js skillMenu `why`). */
+const FULL_WORD = { slots: 'Slots full', payload: 'Has payload', spec: 'Has spec' };
+const NTH = ['1st', '2nd', '3rd', '4th', '5th'];
 
 const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs', close: 'Close-fighting jobs', any: 'Overwatch jobs', charges: 'Loud jobs with charges', incendiary: 'Jobs fought with Incendiary' };
 // A locked specialisation's jobs gate in its own words, where "<kit jobs> inside" or "on overwatch" reads wrong (2026-12-10, 2026-12-11).
@@ -34,9 +38,8 @@ function gateChips(op, item) {
 function readyMore(op, item) {
   const joss = SOURCES[item.slot]?.[item.id]?.offer;
   const line = joss ? `<p class="muted small">Joss: "${esc(joss.replaceAll('{op}', op.handle))}"</p>` : '';
-  if (levelUpOpen(op)) return `${line}<button class="btn btn--primary btn--block skillrow__learn" data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}">Learn ${esc(item.name)}</button><p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot} is never replaced.</p>`;
-  const wait = jobsToLevelUp(op);
-  return `${line}<p class="muted small">${op.freelance ? 'Freelancers don\'t level up with us.' : wait ? `Ready. They can learn it at their next level-up, after ${wait} more job${wait > 1 ? 's' : ''} with the crew.` : 'Ready. Their level-up comes by tomorrow.'}</p>`;
+  if (op.freelance) return `${line}<button class="btn btn--primary btn--block skillrow__learn" disabled>Learn ${esc(item.name)}</button><p class="muted small">Freelancers don't learn from us. Swear them in first.</p>`;
+  return `${line}<button class="btn btn--primary btn--block skillrow__learn" data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}">Learn ${esc(item.name)}</button><p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot} is never replaced.</p>`;
 }
 
 /** Why a locked skill is locked, in one line: a place that is taken, or the stats (or overwatch jobs) still short. */
@@ -44,7 +47,9 @@ function lockedWhy(item) {
   const gaps = item.missing.map((m) => `${statName(m.stat)} ${m.have} of ${m.need}`);
   if (item.kit && item.kit.have < item.kit.need) gaps.push(KIT_GAP[item.kit.kit] ? `${KIT_GAP[item.kit.kit]} ${item.kit.have} of ${item.kit.need}` : `${(KIT_WORD[item.kit.kit] ?? 'overwatch jobs').toLowerCase()} ${item.kit.inside ? 'inside' : 'on overwatch'} ${item.kit.have} of ${item.kit.need}`);
   const short = gaps.length ? `Still short: ${gaps.join(', ')}.` : '';
-  const taken = item.full ? (item.slot === 'spec' ? 'They already have a specialisation, and it is for good.' : `Their ${item.slot} place is taken. Once learned, it is not replaced.`) : '';
+  const taken = !item.full ? '' : item.why === 'spec' ? 'They already have a specialisation, and it is for good.'
+    : item.why === 'payload' ? 'They already carry a payload, and a runner carries one at most. Once learned, it is not replaced.'
+      : `All ${ABILITY_SLOTS} of their ability slots are taken. Once learned, a skill is not replaced.`;
   return [short, taken].filter(Boolean).join(' ');
 }
 
@@ -58,7 +63,22 @@ export function renderSkills(op) {
   const menu = skillMenu(op);
   const nameOf = Object.fromEntries(menu.items.map((i) => [`${i.slot}:${i.id}`, i.name]));
   const open = menu.items.find((i) => V.skillOpen === `${op.id}|${i.id}`);
+  // A tile: one of the five ability slots (a held move numbered in the order it fires, the payload, or empty), or the specialisation's own.
+  const tile = ({ slot: kind, id }, label) => `<div class="skillslot${id ? '' : ' skillslot--empty'}">
+        <small>${label}</small>
+        ${id ? skillIcon(id, 40) : '<svg class="skillbadge skillbadge--empty" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><path d="M3 3h33l9 9v33H3z"/><path d="M24 17v14M17 24h14"/></svg>'}
+        <span>${id ? esc(nameOf[`${kind}:${id}`]) : 'Empty'}</span>
+      </div>`;
+  const five = menu.held.filter((h) => h.slot !== 'spec');
+  let nth = 0;
+  const used = five.filter((h) => h.id).length;
+  const strip = `<div class="opcol skillfive">
+        <div class="opcol__h"><h2>Ability slots</h2><span class="opcol__count"><b>${used} of ${ABILITY_SLOTS}</b> used</span></div>
+        <div class="skillslots skillslots--five">${five.map((h) => tile(h, h.slot === 'move' ? `${NTH[nth++]} move` : h.slot === 'payload' ? 'Payload' : 'Slot')).join('')}</div>
+        <p class="muted small skillfive__note">Moves and a payload share these ${ABILITY_SLOTS} slots (one payload at most). In a fight their moves fire in the order learned: each attack uses the first one that is ready. The specialisation has its own place.</p>
+      </div>`;
   const slot = (kind) => {
+    if (kind !== 'spec') return '';
     const id = menu.held.find((h) => h.slot === kind)?.id ?? null;
     return `<div class="skillslot${id ? '' : ' skillslot--empty'}">
         <small>${SLOT_LABEL[kind]}</small>
@@ -68,7 +88,7 @@ export function renderSkills(op) {
   };
   const row = (i) => {
     const on = i === open;
-    const [cls, word] = i.full && !i.missing.length ? ['locked', 'Slot full'] : PILL[i.state];
+    const [cls, word] = i.full && !i.missing.length ? ['locked', FULL_WORD[i.why] ?? 'Full'] : PILL[i.state];
     return `<li class="skillrow skillrow--${i.state}${on ? ' is-open' : ''}">
           <button class="skillrow__btn" data-action="skill-open" data-id="${esc(`${op.id}|${i.id}`)}" aria-expanded="${on}">
             <span class="skillbadge-wrap">${skillIcon(i.id, 32)}</span>
@@ -88,5 +108,6 @@ export function renderSkills(op) {
       </div>`;
   }).join('');
   return `${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
+      ${strip}
       <div class="opcols skillcols">${cols}</div>`;
 }

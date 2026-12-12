@@ -2,9 +2,12 @@
 // drafts/PROPOSAL-combat-builds.md). Content only: the rules that read these words are in core/fight.js, and the stage only draws
 // them. Every number is a first value, named and in one place, for the owner to tune by feel (2.6.5); nothing in core hard-codes one.
 //
-// A runner's build is { move, payload }, each an id below or null (`op.build`; no real operative has one yet: this slice gives it
-// in data, the next earns it by offer). The two are independent axes: a move is the DELIVERY (how it gets there), a payload is
-// what a hit CARRIES. They never name each other; the combination comes from the rules.
+// A runner's build is { moves, payload, passives } (`op.build`, save v127, 2026-12-12: five shared slots): `moves` the ids of the moves
+// they hold, in the order learned; `payload` one id or null (one payload at most); `passives` reserved for the always-on kind still to
+// come (empty). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v127 it was
+// { move, payload }, one of each; `buildMoves` still reads that older form (the tests' and sims' shorthand). The two axes stay
+// independent: a move is the DELIVERY (how it gets there), a payload is what a hit CARRIES. They never name each other; the
+// combination comes from the rules.
 //
 // Names are drafts, the owner's to write (drafts/writing-tasks.md): "Ricochet", "Cytotoxic Vector" and the short log word "Vector".
 //
@@ -86,6 +89,39 @@ export const MOVES = {
     slot: 'move', needs: { marksmanship: 9, tech: 7 },
     desc: 'Once per fight, with a Liner: one beam at +2 damage on a target a plain shot would not drop. Then the Liner vents and they sit out the next round.',
     offer: '{op} has worked out how to dump the whole cell into one beam. The Liner hates it.',
+  },
+  // The Frost Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frostgrenade.js, "Canister and cloud",
+  // billowing). Once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it to chill): no roll,
+  // no damage, every enemy of the group up and not already chilled or frozen is chilled (its shot this round comes next round). Any weapon:
+  // it is thrown. With Ice Rounds the next hit on any of them freezes it. Draft name and wording (drafts/writing-tasks.md).
+  frostGrenade: {
+    id: 'frostGrenade', name: 'Frost Grenade', uses: 1, look: 'frostCloud', word: 'Frost',
+    pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }],
+    lines: { chilled: 'chillCloud', frozen: 'freezeCloud' },
+    slot: 'move', needs: { combat: 8, tech: 8 },
+    desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more: every enemy in it is chilled, so their shots this round come a round late. With Ice Rounds, the next hit on any of them freezes it.',
+    offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',
+  },
+  // The Frag Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frag.js, "Bounce, fireball (no fuse
+  // wait)"). The basic grenade: once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it up):
+  // no roll, FRAG.blast HP on each, a plate taking its share as from a shot (a plated body is cracked). Any weapon: it is thrown. The first
+  // step of a Grenadier's path (theirs goes off twice); the Frost Grenade is the later one. Draft name and wording (drafts/writing-tasks.md).
+  fragGrenade: {
+    id: 'fragGrenade', name: 'Frag Grenade', uses: 1, look: 'fragBlast', word: 'Frag',
+    pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { blast: 8 } }],
+    slot: 'move', needs: { combat: 5 },
+    desc: 'Once per fight, in place of a shot, they throw a frag grenade into a group of two or more: no roll, and every enemy in it takes 8 HP. Armour takes its share as from a shot, so a plated enemy usually just has its plate cracked.',
+    offer: '{op} has been carrying a frag grenade since the docks job. One throw, and a whole group gets hurt.',
+  },
+  // Jump Start (2026-12-12; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/jumpstart.js, "Arc across the floor").
+  // The first move that protects the crew: once a fight, the moment a crewmate goes down, the runner jolts them back up with 10 HP. No roll,
+  // not their action, any weapon. Shock family (drafts/PROPOSAL-elements.md 4.2). Draft name and wording (drafts/writing-tasks.md).
+  jumpStart: {
+    id: 'jumpStart', name: 'Jump Start', uses: 1, word: 'Jolt',
+    pieces: [{ when: 'onDowned', who: 'downed', what: { revive: 10 } }],
+    slot: 'move', needs: { tech: 8, medical: 8 },
+    desc: 'Once per fight, the moment a crewmate goes down, they jolt them straight back to their feet with 10 HP. No roll, and it does not cost their own action. Not on themselves.',
+    offer: '{op} has rigged a shock glove off a defib pack. If someone drops, one jolt and they are back up.',
   },
   pinningShot: {
     id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
@@ -203,12 +239,37 @@ Object.assign(PAYLOADS, {
   },
 });
 
+// Ice Rounds (2026-12-11; drafts/PROPOSAL-elements.md 4.4, the owner's go-ahead to build the cryo family; look: the Ability Lab's Frost on the
+// body, then Second chill: frozen, then shattered, docs/mockups/ability-lab/abilities/chill.js). A hit, or a shot that only cracks a plate,
+// chills the body: its shot is held a round (core/fight.js `chilled`). A second chill freezes it: it loses its next action and the next hit
+// on it lands double, past the plate, and shatters it (`frozen`). Machines chill and freeze too. Name, numbers and wording are first values
+// (Claude's drafts).
+Object.assign(PAYLOADS, {
+  iceRounds: {
+    id: 'iceRounds', name: 'Ice Rounds', family: 'cryo', word: 'Ice', immune: [],
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'chilled' } }, { when: 'onCrack', who: 'target', what: { apply: 'chilled' } }],
+    slot: 'payload', needs: { combat: 10 },
+    desc: 'Hits and armour cracks chill the target: its next shot comes a round late. Chill it again and it freezes: it loses its next action, and the next hit on it ignores armour, lands double and shatters it.',
+    offer: '{op} could load frangible ice rounds: whatever they hit fires late, and a second hit freezes it solid.',
+  },
+});
+
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4). They replaced Joss's offers (slice 3-ii-b, 2026-11-17,
 // `BUILD_OFFER`), keeping its rhythm so the pace holds: a runner levels up when a skill is ready for them (its stat gates met, its
 // place open, and for a specialisation its jobs on overwatch done) and they have `firstAtJobs` jobs with the crew, then `everyJobs`
 // more after each pick. The player then picks any ready skill on their page (core/levelup.js).
 export const LEVEL_UP = { firstAtJobs: 4, everyJobs: 4 };
 
+// Five shared slots (owner, 2026-12-12; DESIGN.md 2026-12-12): moves, payloads and passives compete for the same ABILITY_SLOTS places, any
+// mix, with at most PAYLOAD_MAX payload (payloads ride every hit, so two would stack statuses on each shot). Learned one a level-up and
+// never replaced, so a full runner is about 20 jobs in. A specialisation is a career role, not an ability: it takes a level-up but no slot.
+export const ABILITY_SLOTS = 5;
+export const PAYLOAD_MAX = 1;
+/** The moves a build holds, as ids in the order learned. Reads the v127 form ({ moves }) and the older one ({ move }). */
+export const buildMoves = (b) => (Array.isArray(b?.moves) ? b.moves : b?.move ? [b.move] : []);
+/** How many of the shared slots a build fills: its moves, its payload and its passives. */
+export const slotsUsed = (b) => buildMoves(b).length + (b?.payload ? 1 : 0) + (b?.passives?.length ?? 0);
+
 // The build the sims and the tests give (drafts/HANDOFF-builds-3iia.md: "given, not earned"). core/builds.js `withBuild` puts it on
 // the best combat runner of a crew. Not read by the game itself.
-export const GIVEN_BUILD = { move: 'ricochet', payload: 'cytotoxic' };
+export const GIVEN_BUILD = { moves: ['ricochet'], payload: 'cytotoxic', passives: [] };

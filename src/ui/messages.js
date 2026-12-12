@@ -244,7 +244,8 @@ function crewPage(people) {
   const cards = rest.map((x) => `<button class="rcard rcard--${esc(x.word)}" data-action="op-link" data-id="${esc(x.id)}">
       <span class="rcard__who">${face(opFor(x.id), 'sm')}<span><strong>${esc(x.handle)}</strong><small>${esc(placeText(x))}</small></span></span>
       ${wordTag(x)}<span class="rcard__line">${esc(x.short)}</span>${grewList(x.grew)}${badgeFoot(x.badges)}</button>`).join('');
-  return `${star}${cards ? `<div class="rpeople">${cards}</div>` : ''}
+  // Side by side when there is room (owner, 2026-12-11: the sections needn't take the whole row): the standout, the rest beside it.
+  return `<div class="rcrewpage${star ? ' has-star' : ''}${cards ? ' has-cards' : ''}">${star}${cards ? `<div class="rpeople">${cards}</div>` : ''}</div>
     ${people.standby ? `<p class="rpeople__standby">${esc(people.standby.handle)} · ${esc(people.standby.line)}</p>` : ''}`;
 }
 

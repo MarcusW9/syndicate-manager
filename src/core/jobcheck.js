@@ -123,6 +123,8 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
     crisisIds.add(c.id);
     if (!c.text) errors.push(`${c.id}: no text`);
     for (const s of c.situations ?? []) if (!SITUATIONS[s]) errors.push(`${c.id}: unknown situation "${s}"`);
+    // Every police crisis is the law too (data/situations.js): the Con approach and other rules read `law` alone (2026-12-11).
+    if ((c.situations ?? []).includes('police') && !c.situations.includes('law')) errors.push(`${c.id}: situation "police" without "law" (every police crisis is law too)`);
     if (c.after == null && !c.stop) warnings.push(`${c.id}: no "after" (it can come up before the first beat)`);
     else if (!c.stop && !(c.after >= 0 && c.after <= job.beats.length - 2)) errors.push(`${c.id}: after ${c.after} must be 0-${job.beats.length - 2}`);
     if (c.focusRole && !ROLES.includes(c.focusRole)) errors.push(`${c.id}: focusRole "${c.focusRole}" isn't a role`);

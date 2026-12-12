@@ -232,7 +232,7 @@ export const QUARTER_TO_TWO = {
     },
     {
       id: 'launch',
-      situations: ['police'],
+      situations: ['police', 'law'],
       after: 2,
       order: 1,
       text: `A Wet Sleeve launch sweeps its searchlight along the breakwater. The beam passes your bow, pauses on a mooring buoy, then starts back.`,
