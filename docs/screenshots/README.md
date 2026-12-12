@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-12 | Fights bound between cover | (this change) | Design-session captures from `scripts/preview-livebattle.mjs --pace fast --rounds 4` (warehouse, seed 1, 390 wide): `before-*` with everyone on the same spot every round, `after-*` with the crew and enemies on new spots of the same cover each round. | [`2026-12-12-design-session-bounding/`](2026-12-12-design-session-bounding/) |
 | 2026-12-12 | Needs you pages by five | (this change) | Roster › Crew: Needs you shows five runners with ‹ 1/2 › arrows in its head, so Leads stays on the screen (`46-desktop-crew-filter`). Full `npm run screenshots` set. | [`2026-12-12-crew-needs-pager`](2026-12-12-crew-needs-pager/) |
 | 2026-12-12 | Crew without the side card | (this change) | The Crew screen's picked-runner card is gone; a row opens the runner's page, and the side column starts with the roster's numbers (`46-desktop-crew-filter`, `18-crew`). Full `npm run screenshots` set. | [`2026-12-12-crew-no-card`](2026-12-12-crew-no-card/) |
 | 2026-12-12 | City › Map on one screen | (this change) | Captures only, from `scripts/capture-city-instrument.mjs` at 1440×900: `desktop-1-map` (no Tonight panel; Out now and At home in the side column) and `desktop-2-map-picked` (Old Town picked: its Work panel first in the side column). | [2026-12-12-city-map-one-screen](2026-12-12-city-map-one-screen/) |
