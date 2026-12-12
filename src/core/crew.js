@@ -42,6 +42,14 @@ export function traitMods(op) {
 /** Lone Wolf's numbers (data/traits.js) when this runner has it, else null: loneRoll on a roll alone, loneHit and loneNerve in a fight alone. */
 export const loneWolf = (op) => ((op?.traits ?? []).includes('lone_wolf') ? TRAITS.lone_wolf.effects : null);
 
+/** Cautious's step on this roll: +1 on the safest option, −1 on a very hard roll, else 0 (2026-12-11). */
+export function cautiousRoll(op, job) {
+  const fx = bornFx(op, 'cautious');
+  if (!fx || !job) return 0;
+  if (job.safest) return fx.safeRoll;
+  return (job.difficulty ?? 0) >= fx.hardFrom ? fx.hardRoll : 0;
+}
+
 /** A born trait's numbers (data/traits.js `effects`) when this runner was born with it, else null (2026-12-10: the batch after Lone Wolf). */
 export const bornFx = (op, id) => ((op?.traits ?? []).includes(id) ? TRAITS[id]?.effects ?? null : null);
 
@@ -266,6 +274,9 @@ export const CREW_RULES = [
   // Storm-Steady: a crisis or incident with typhoon signals or a gale in it (data/situations.js `weather`).
   { id: 'storm-steady', applies: (op, { job }) => !!bornFx(op, 'storm_steady') && (job?.situations ?? []).includes('weather'), value: (op) => bornFx(op, 'storm_steady').weatherRoll,
     note: (op, ctx, v) => `Storm-Steady, in the weather +${v}` },
+  // Cautious (2026-12-11, the mirror of Overconfident): +1 on the safest option the crew can take, −1 on a very hard roll (difficulty 6+).
+  { id: 'cautious', applies: (op, { job }) => cautiousRoll(op, job) !== 0, value: (op, { job }) => cautiousRoll(op, job),
+    note: (op, ctx, v) => (v > 0 ? `Cautious, the safe option +${v}` : `Cautious, a long shot −${-v}`) },
   // The second batch (2026-12-11; data/traits.js). First Through the Door and Slow Starter: by the roller's own rolls so far on the job (pacedRoll).
   { id: 'first-through', applies: (op, { job, opening }) => pacedRoll(op, job, 'first_through', opening) !== 0, value: (op, { job, opening }) => pacedRoll(op, job, 'first_through', opening),
     note: (op, ctx, v) => (v > 0 ? `First Through the Door, first roll +${v}` : `First Through the Door, the rush gone −${-v}`) },

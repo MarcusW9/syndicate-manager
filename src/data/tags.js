@@ -37,6 +37,7 @@ export const TRAIT_TAGS = {
   opener: ['hot'],
   crowd_fighter: ['hot'],
   plate_reader: ['curious'],
+  learner: ['curious'],
 };
 
 // Born traits that never come together on one recruit (2026-12-10; the second batch's three pairs 2026-12-11): each pair pulls the opposite
