@@ -48,6 +48,15 @@ Three ways:
 - **Anime** (`compare-anime.png`): Gacha (a fat white-outlined letter with a sparkle), Burst (a slanted letter on a jagged shape), Shine (a rounded letter on rays).
 - **Chinese** (`compare-chinese.png`): Seal (a cinnabar chop, S in gold), Brush (an ink letter in a brush circle), 特甲乙丙丁 (the old Chinese grades, special, first to fourth, in a seal frame, in place of S to D).
 
+**Round 10: six more in the metal and neon line** (owner, with a picture of round 8's smaller letters: "can I see more variations along these lines"). The same slanted Rajdhani letter, cut corner and rank colours (S gold, A green, B silver, C orange, D red), at the smaller sizes (48 px overall, 24 px small, chips still 44 px tall to tap). No new font.
+- **1, dark metal** (`w-1-darkmetal.png`): a dark plate with a lit edge in the rank's colour and a metal-gradient letter.
+- **2, cut-out** (`w-2-cutout.png`): a solid gradient plate with a sheen stripe, the letter dark.
+- **3, split** (`w-3-split.png`): a two-tone plate cut on the diagonal, the letter white.
+- **4, tag** (`w-4-tag.png`): a dark tab with a coloured stripe down its left edge, the letter light.
+- **5, diamond** (`w-5-diamond.png`): the plate turned to a diamond, the letter dark.
+- **6, foil** (`w-6-foil.png`): a metal plate with a white sheen band; S in holo rainbow.
+- `compare-w-close.png` (the six grades boxes side by side), `compare-w-1.png` and `compare-w-2.png` (the six on the File panel).
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.

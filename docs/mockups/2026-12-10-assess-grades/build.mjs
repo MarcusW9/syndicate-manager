@@ -316,6 +316,21 @@ const FAMS = [
 ];
 const round9 = FAMS.map(([id, title, looks]) => `<div class="round"><h2 style="margin:0">${title}</h2></div><div class="looks" id="F-${id}">${looks.map(([st, nm, gl]) => `<div class="look">${gradesV(st, nm, gl)}</div>`).join('')}</div>`).join('');
 
+// ---- Round 10 (owner, on the smaller metal / neon / rank letter: "can I see more variations along these lines"): six more in
+// the same family (Rajdhani, slanted, cut corners, the rank colours), small, on the whole File panel.
+const wk = (g, big) => `<span class="wk wk--${g}${big ? ' wk--big' : ''}" style="--hi:var(--${g}hi);--mid:var(--${g}mid);--lo:var(--${g}lo)"><i></i><b data-l="${g}">${g}</b></span>`;
+const wchip = (x) => `<span class="ichip">${wk(x.g)}<span>${x.label}</span></span>`;
+const gradesW = (style) => `<div class="iwrap w-${style}"><div class="ihead"><h2>Scout's grades</h2><span class="iinfo">i</span></div>
+  <div class="iover">${wk(fitScore, true)}<div><span class="eyebrow">Infiltrator</span><p class="iover__w" style="font-size:1.1rem">The Street</p></div></div>
+  <div class="irow"><span class="eyebrow">Best at</span><div class="ichips">${sg.filter((x) => x.d >= 2).sort((a, b) => b.d - a.d).map(wchip).join('')}</div></div>
+  <div class="irow"><span class="eyebrow">Worst at</span><div class="ichips">${sg.filter((x) => x.d <= -2).sort((a, b) => a.d - b.d).map(wchip).join('')}</div></div>
+  <div class="vkey">${['S', 'A', 'B', 'C', 'D'].map((g) => wk(g)).join('')}</div></div>`;
+const W_LOOKS = [['darkmetal', 'Dark metal: a dark plate, a lit edge, a metal letter'], ['cutout', 'Cut-out: the letter cut through a solid plate'],
+  ['split', 'Split: a plate in two tones, a white letter'], ['tag', 'Tag: a dark tab with a coloured stripe'],
+  ['diamond', 'Diamond: a turned plate'], ['foil', 'Foil: the metal plate with a sheen, S in holo']];
+const wPage = (st, nm) => `<div class="look"><h3>${nm}</h3>${r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesW(st) + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'))}</div>`;
+const round10 = `<div class="looks" id="W-1">${W_LOOKS.slice(0, 3).map(([a, b]) => wPage(a, b)).join('')}</div><div class="looks" id="W-2">${W_LOOKS.slice(3).map(([a, b]) => wPage(a, b)).join('')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -473,6 +488,29 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 /* Chinese: 特甲乙丙丁 */
 .v-jia .vk{border:1.5px solid var(--mid);box-shadow:inset 0 0 0 2px #10141a,inset 0 0 0 3px color-mix(in srgb,var(--mid) 55%,transparent);background:color-mix(in srgb,var(--mid) 10%,#10141a)}
 .v-jia .vk b{font:900 .95rem 'Noto Serif TC',serif;color:var(--hi)}.v-jia .vk--big b{font-size:1.9rem}
+/* Round 10: six more plates. Shared: 24px small, 48px big, slanted Rajdhani. */
+.wk{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;flex:0 0 24px;transform:skewX(-10deg)}
+.wk--big{width:48px;height:48px;flex-basis:48px}.wk i{position:absolute;inset:0}.wk b{position:relative;transform:skewX(4deg);font:700 1.05rem/1 var(--display)}.wk--big b{font-size:2.15rem}
+.wk,.wk i{clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.wk--big,.wk--big i{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+/* Dark metal */
+.w-darkmetal .wk{background:var(--mid)}.w-darkmetal .wk i{inset:1.5px;background:linear-gradient(160deg,#252b36,#0d1015)}.w-darkmetal .wk--big i{inset:2px}
+.w-darkmetal .wk b{background:linear-gradient(180deg,var(--hi) 20%,var(--mid) 60%,var(--lo));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Cut-out */
+.w-cutout .wk{background:linear-gradient(160deg,var(--hi),var(--mid) 50%,var(--lo))}.w-cutout .wk b{color:#12151b}
+.w-cutout .wk i{background:linear-gradient(90deg,transparent 0 70%,rgba(255,255,255,.25) 70% 76%,transparent 76%)}
+/* Split */
+.w-split .wk{background:linear-gradient(135deg,var(--mid) 0 52%,var(--lo) 52%)}.w-split .wk b{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.45),0 0 1px rgba(0,0,0,.6)}
+/* Tag */
+.w-tag .wk{background:#1b2029;box-shadow:inset 0 0 0 1px #343b48;width:30px;flex-basis:30px}.w-tag .wk--big{width:58px;flex-basis:58px}
+.w-tag .wk i{right:auto;width:5px;background:var(--mid)}.w-tag .wk--big i{width:8px}.w-tag .wk b{color:var(--hi);margin-left:5px}.w-tag .wk--big b{margin-left:8px}
+/* Diamond */
+.w-diamond .wk{transform:none;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(160deg,var(--hi),var(--mid) 50%,var(--lo));width:30px;height:30px;flex-basis:30px}
+.w-diamond .wk--big{width:60px;height:60px;flex-basis:60px}.w-diamond .wk i{clip-path:none;inset:auto}.w-diamond .wk b{transform:none;color:#10141a;font-size:.95rem}.w-diamond .wk--big b{font-size:1.9rem}
+/* Foil */
+.w-foil .wk{background:linear-gradient(160deg,var(--hi),var(--mid) 45%,var(--lo))}.w-foil .wk b{color:#10141a;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.w-foil .wk i{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.65) 45%,transparent 55%)}
+.w-foil .wk--S{background:linear-gradient(135deg,#ffe58a,#ff9ad5 30%,#8fd6ff 55%,#b9ffb0 75%,#ffe58a)}
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -538,7 +576,9 @@ const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 ${['metal', 'neon', 'rank'].map((st, i) => `<div class="look" id="I${i + 1}sm"><h3>Smaller letters (${['metal plate', 'neon', 'rank letter'][i]})</h3>${iPage(st, ' iw--sm')}</div>`).join('')}
 </div>
 <div class="round"><h1 class="intro" style="padding:0">Round 9: nine badge looks</h1><p class="muted">Owner: "Can I see more variations, rather than just cyberpunk ... some more anime style ones and then also some Chinese style ones." The small grades box (overall rank, Best at, Worst at), with the five ranks in a row at the foot of each.</p></div>
-${round9}</body></html>`;
+${round9}
+<div class="round"><h1 class="intro" style="padding:0">Round 10: more along the metal / neon / rank lines</h1><p class="muted">Owner: "can I see more variations along these lines". Six more in the same family: the game's font slanted, cut corners, the rank colours (S gold, A green, B silver, C orange, D red), small.</p></div>
+${round10}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -550,6 +590,8 @@ await p.goto('file://' + here + 'index.html');
 await p.evaluate(() => document.fonts.ready);
 await p.waitForTimeout(2500);
 for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2', 'I1', 'I2', 'I3', 'I1p', 'I3p', 'I3full', 'I1full', 'I2full', 'I3page', 'I1sm', 'I2sm', 'I3sm']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
+for (const [i, st] of ['darkmetal', 'cutout', 'split', 'tag', 'diamond', 'foil'].entries()) await p.locator('.iwrap.w-' + st).screenshot({ path: `${here}w-${i + 1}-${st}.png` });
+for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
 await browser.close();
