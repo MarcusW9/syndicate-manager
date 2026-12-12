@@ -95,7 +95,7 @@ export function advanceDay(prev) {
     const home = homeOf(state, op); // their hall's rooms help while they're home (core/hallbuild.js)
     // Resting recovers; a canteen at home more, and a better dorm more again for whoever is home to sleep in it.
     const tier = isAway(state, op) ? DORM_TIERS[0] : DORM_TIERS[beds.get(op.id) ?? 0] ?? DORM_TIERS[0];
-    c.fatigue = Math.max(0, c.fatigue - Math.round((hasRoom(home, 'canteen') ? ROOM_EFFECT.canteenRest : 8) * tier.rest));
+    c.fatigue = Math.max(0, c.fatigue - Math.round((hasRoom(home, 'canteen') ? ROOM_EFFECT.canteenRest : ROOM_EFFECT.baseRest) * tier.rest));
     c.neuralLoad = Math.max(neuralFloor(op), c.neuralLoad - 3); // implants keep a floor (core/gear.js)
     if (c.injuryDays > 0) {
       // The Elders' Table's Medic (core/seats.js): extra days off for anyone at home.
