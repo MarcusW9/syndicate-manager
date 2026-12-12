@@ -163,7 +163,7 @@ export function renderHallPage(d) {
     return `<li class="sec ${held ? '' : 'is-locked'}"><strong>${esc(p.name)}</strong> <span class="muted small">${held ? `${n} ${n === 1 ? 'defence' : 'defences'}` : x?.part === p.id ? `next · ${money(p.cost)}` : `opens at level ${p.lvl}`}</span><br><span class="small ${held ? '' : 'muted'}">${esc(p.about)}</span></li>`;
   }).join('');
   // Inside a building (on Build): back to the compound, the building's name and who sleeps there.
-  const buildHead = bld ? `<div class="hx-bhead"><button class="linkbtn" data-action="hall-compound">‹ The compound</button><h2 class="btitle">${esc(bld.name)}</h2><span class="muted small">${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in</span><span class="hx-bhead__r">${floorButton(state, d, bld.id, pick)}</span></div>` : '';
+  const buildHead = bld ? `<div class="hx-bhead"><div class="hx-bhead__l"><button class="linkbtn" data-action="hall-compound">‹ The compound</button><h2 class="btitle">${esc(bld.name)}</h2><span class="muted small">${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in</span></div><div class="hx-bhead__r">${floorButton(state, d, bld.id, pick)}</div></div>` : '';
   // B of docs/mockups/2026-12-08-hall-page/ (owner, 2026-12-09: "Yes add the switcher and rename the tab, then build B"): Tong's
   // instrument look. The head: back, the switcher between our halls, the four tabs (Status, was Overview), a status line. On Status,
   // Crew and Grow the hall's file leads (its district's street, full width, and six readouts); Build keeps the plan and its tools.

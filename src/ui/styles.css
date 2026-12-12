@@ -5580,9 +5580,16 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .hx .hx-build__head { padding: 8px 16px 0; }
 /* inside a building: one row over the picture (2026-12-12, owner: the head's rows left the building small) */
 .hx-bhead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.hx-bhead__l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; }
 .hx-bhead .btitle { margin: 0; }
 .hx-bhead__r { margin-left: auto; }
 .hx-bhead .sv-floor { margin: 0; }
+/* on a desktop the head takes the page's two columns, so Add a floor sits over the side column and lines up with its heading */
+@media (min-width: 1100px) {
+  .hx .hx-build__head { padding: 8px 14px 12px; }
+  .hx-bhead { display: grid; grid-template-columns: minmax(0, 65fr) minmax(300px, 35fr); gap: 22px; }
+  .hx-bhead__r { margin-left: 0; }
+}
 @media (max-width: 699px) {
   .hx .jx-head { flex-wrap: wrap; }
   .hx-switch { order: 2; flex-basis: 100%; margin: 0; }
