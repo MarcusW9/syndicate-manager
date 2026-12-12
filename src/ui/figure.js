@@ -349,6 +349,6 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   }
   const rig = `<g transform="scale(${B.all})"><g data-j="root"><g class="pf-w-rest">${wBack}</g>${arm('armF', true)}${leg('legF', true)}${leg('legN', false)}${torso}${head}<g class="pf-w-held">${wHeld}</g>${arm('armN', false)}</g></g>`;
   // the rig reads: hip height and head middle (root units), the overall scale, how much higher a big head lies on the pillow
-  const data = `data-hip="${n(hipH)}" data-hx="${n(headC[0])}" data-hy="${n(headC[1])}" data-all="${B.all}" data-leg="${B.leg * B.all}" data-ly="${n(14 / B.all - 13 * B.torsoW - headC[0])}" data-hl="${n(0.6 * (16 * B.head * B.all - 16) / B.all)}"${cool ? ' data-cool="1"' : ''} ${aim}`;
+  const data = `data-hip="${n(hipH)}" data-hx="${n(headC[0])}" data-hy="${n(headC[1])}" data-all="${B.all}" data-leg="${B.leg * B.all}" data-shoe="${B.shoe}" data-ly="${n(14 / B.all - 13 * B.torsoW - headC[0])}" data-hl="${n(0.6 * (16 * B.head * B.all - 16) / B.all)}"${cool ? ' data-cool="1"' : ''} ${aim}`;
   return `<svg class="pf-svg" viewBox="-60 -200 120 210" ${data} aria-hidden="true" focusable="false">${defs}<ellipse class="pf-shadow" cx="2" cy="0" rx="${n(22 * B.torsoW)}" ry="3.2" fill="#000" opacity=".4"/>${rig}${bl}</svg>${label}`;
 }

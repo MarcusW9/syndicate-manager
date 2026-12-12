@@ -6,7 +6,7 @@
 
 const S = Math.sin;
 const figs = new Map();
-const NAMES = ['legN', 'legNk', 'legF', 'legFk', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'ry', 'rr', 'bl', 'hl', 'sq'];
+const NAMES = ['legN', 'legNk', 'legF', 'legFk', 'ftN', 'ftF', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'ry', 'rr', 'bl', 'hl', 'sq'];
 const zero = () => Object.fromEntries(NAMES.map((k) => [k, 0]));
 // A walk or run with weight (2026-12-10; owner: "make the animation smoother with more bounce"): the body drops onto each
 // footfall and springs up as the legs pass (the bob sharpened, a little squash on contact), the head and the elbows trail
@@ -28,6 +28,61 @@ function gait(t, ph, run, limp) {
   o.head = (run ? -4 : 1) + (run ? 3 : 2.4) * S(2 * ph - 1.1);
   return o;
 }
+// The walk, from where the feet go (2026-12-12, owner: "yes do the heel lift rework"). The old walk set joint angles on curves and
+// the feet went where they fell: the planted one slid as the weight passed between them. Here each foot's path comes first and
+// the hips and knees are solved to reach it (two bones, thigh 44 and shin 40 a unit of leg, ui/figure.js):
+//   - planted, for STANCE of the cycle, the foot is still on the ground while the body goes on over it, flat until the last part
+//     of the step, when the heel lifts and it rolls over the toe (the back leg reaches further, and the weight passes forward);
+//   - swinging, the rest of the cycle, it leaves on its toe, travels forward on an arc and lands flat at the front of the step;
+//   - the hips sit as high as both legs allow, so the body dips as the feet spread and rises as one passes under it: the bounce.
+// A cycle covers the ground setPose's rate gives it (165 a unit of leg a cycle), so a planted foot holds still while the page
+// moves the figure at the walk's speed. Near leg: the heel comes down at phase pi/2 (forward-most, as the old walk had it).
+const STANCE = 0.56, HEEL = 0.28, TOE_UP = 34, LIFT = 15;
+function stride(t, s) {
+  const o = gait(t, s.phase, false, false); // the arms, the head, the lean, the squash
+  o.sq *= 0.6;
+  const R = Math.PI / 180, all = s.all || 1, L = s.legK / all, Sh = 40 * L, T = 44 * L, reachMax = (T + Sh) * 0.985;
+  const S = s.shoe || 1, so = s.soles[0], toeX = so.x1 * S, drop = (so.y - 40) * S; // the toe's reach and the sole's depth from the ankle
+  const D = 165 * L; // the ground a cycle covers, in the body's own units
+  const sm = (x) => x * x * (3 - 2 * x);
+  // where one foot's ankle is (body frame: x from the body's centre, y up from the floor negative) and its tilt, by its own phase
+  const foot = (u, hx) => {
+    const front = hx + (STANCE * D) / 2;
+    const stanceAt = (v) => { // the ankle and tilt at stance fraction v of the stance (0 heel down, 1 toe off)
+      const ax = front - v * STANCE * D; // flat on the ground, the body going over it
+      const w = Math.max(0, (v - (1 - HEEL / STANCE)) / (HEEL / STANCE)), psi = TOE_UP * w * w; // the heel lifts, the toe holds
+      const tx = ax + toeX, c = Math.cos(psi * R), sn = Math.sin(psi * R);
+      return psi ? [tx - (toeX * c - drop * sn), -(toeX * sn + drop * c), psi] : [ax, -drop, 0];
+    };
+    if (u < STANCE) return stanceAt(u / STANCE);
+    const v = (u - STANCE) / (1 - STANCE), [x0, y0, p0] = stanceAt(1), e = sm(v);
+    const x = x0 + (front - x0) * e, y = y0 + (-drop - y0) * sm(Math.min(1, v * 1.6)) - LIFT * L / 0.6 * Math.sin(Math.PI * v) ** 1.3;
+    return [x, y, p0 * (1 - sm(Math.min(1, v * 2.2))) - 8 * Math.sin(Math.PI * v) * v]; // off the toe, a little toe-up before it lands
+  };
+  const cyc = (p) => (((p / (2 * Math.PI)) % 1) + 1) % 1;
+  const legs = [['N', cyc(s.phase - Math.PI / 2), s.j.legN?.x ?? 0], ['F', cyc(s.phase + Math.PI / 2), s.j.legF?.x ?? 0]].map(([k, u, hx]) => ({ k, u, hx, f: foot(u, hx) }));
+  // the hips as high as the planted feet allow (a touch of bend left in), no higher than standing
+  const hip = s.hip, rr = o.rr * R;
+  let ry = 0;
+  for (const g of legs) {
+    const dx = g.f[0] - g.hx, need = Math.sqrt(Math.max(0, reachMax * reachMax - dx * dx));
+    if (g.u < STANCE) ry = Math.max(ry, g.f[1] - need + hip); // the hip (y = ry - hip) no further above the ankle than the leg reaches
+  }
+  o.ry = ry;
+  // each leg: the ankle target into the body's own frame (the lean turns about the hips), then the two bones
+  for (const g of legs) {
+    let x = g.f[0], y = g.f[1] - ry + hip; // about the hip pivot (0, -hip)
+    const px = x * Math.cos(-rr) - y * Math.sin(-rr), py = x * Math.sin(-rr) + y * Math.cos(-rr);
+    const dx = px - g.hx, dy = py; // from the hip joint (at hip height, the pivot's)
+    const d = Math.min(T + Sh - 0.01, Math.max(Math.abs(T - Sh) + 0.01, Math.hypot(dx, dy)));
+    const phi = Math.atan2(dx, dy) / R; // the hip-to-ankle line, forward of straight down
+    const a = Math.acos(Math.max(-1, Math.min(1, (T * T + d * d - Sh * Sh) / (2 * T * d)))) / R;
+    const knee = 180 - Math.acos(Math.max(-1, Math.min(1, (T * T + Sh * Sh - d * d) / (2 * T * Sh)))) / R;
+    o[`leg${g.k}`] = phi + a; o[`leg${g.k}k`] = knee; o[`ft${g.k}`] = g.f[2] - o.rr; // the foot's tilt against the floor, not the lean
+  }
+  return o;
+}
+
 // Stairs (2026-12-10; owner: "the stairs animation be slightly more careful ... it clearly looks like theyre sort of gliding
 // up"): one tread a footstep, the phase set by the page at each tread. Up: the leading knee lifts high and plants on the next
 // tread, the other leg straightens and pushes, a lean in, eyes on the steps. Down: the leading leg reaches down straight,
@@ -56,7 +111,7 @@ const POSE = {
   },
   point: (t, s) => { const o = POSE.stand(t, s); return Object.assign(o, { armN: 72 + 6 * S(t * 0.9 + s.seed), armNe: 22 + 8 * S(t * 1.3), head: -6 + 3 * S(t * 0.5) }); },
   alert: (t, s) => { const o = POSE.stand(t, s); return Object.assign(o, { armN: 14, armNe: 70, armF: 10, armFe: 74, head: -5, legN: 8, legF: -8, legNk: 8, legFk: 6, ry: 3 }); },
-  walk: (t, s) => gait(t, s.phase, false, s.limp),
+  walk: (t, s) => (s.limp || !s.soles?.length ? gait(t, s.phase, false, s.limp) : stride(t, s)),
   run: (t, s) => gait(t, s.phase, true, false),
   climb: (t, s) => climb(t, s.phase, s.up !== false, s.runStairs),
   sit: (t, s) => { const o = zero(), b = S(t * 1.6 + s.seed); return Object.assign(o, { ry: s.hip - (s.seat || 48) / s.all - 0.5 * b, legN: 86, legNk: 84, legF: 80, legFk: 80, armN: 26 + b, armNe: 58, armF: 20, armFe: 62, head: 4 + 2 * S(t * 0.5 + s.seed) }); },
@@ -74,7 +129,7 @@ function apply(s, a, lift = 0) {
   T('legN', -a.legN); T('legNk', a.legNk); T('legF', -a.legF); T('legFk', a.legFk);
   // the ankles keep the shoes level (2026-12-12): with the knee bent to lift a foot, a shoe fixed to the shin tipped its long toe
   // down below the planted foot (it scraped the floor and lifted the body off it)
-  T('legNa', a.legN - a.legNk); T('legFa', a.legF - a.legFk);
+  T('legNa', a.legN - a.legNk + a.ftN); T('legFa', a.legF - a.legFk + a.ftF); // ft: the foot's own tilt, the walk's heel lift (0 = level)
   T('armN', -a.armN); T('armNe', -a.armNe); T('armF', -a.armF); T('armFe', -a.armFe);
   { const j = J.head; j.g.setAttribute('transform', 'translate(' + (j.x + a.hl).toFixed(2) + ',' + j.y + ') rotate(' + a.head.toFixed(2) + ')'); }
   if (s.bl) s.bl.setAttribute('transform', 'translate(0 18) scale(1 ' + (1 + 0.035 * a.bl).toFixed(3) + ') translate(0 -18)');
@@ -85,7 +140,7 @@ export const stillMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-mot
 
 /** A figure's <svg> into the rig: its joints, its build's numbers (the data-* figure.js writes). */
 export function mountFig(el, seed = 0) {
-  const d = el.dataset; const s = { el, j: {}, pose: 'stand', cur: null, phase: 0, rate: 0, seed, limp: false, frozen: null, hip: +d.hip || 92, hx: +d.hx || 1, hy: +d.hy || -168, all: +d.all || 1, legK: +d.leg || 1, ly: d.ly != null ? +d.ly : 0, hl: +d.hl || 0, aim: d.aim ? d.aim.split(',').map(Number) : null, cool: d.cool === '1', seat: 48 };
+  const d = el.dataset; const s = { el, j: {}, pose: 'stand', cur: null, phase: 0, rate: 0, seed, limp: false, frozen: null, hip: +d.hip || 92, hx: +d.hx || 1, hy: +d.hy || -168, all: +d.all || 1, legK: +d.leg || 1, shoe: +d.shoe || 1, ly: d.ly != null ? +d.ly : 0, hl: +d.hl || 0, aim: d.aim ? d.aim.split(',').map(Number) : null, cool: d.cool === '1', seat: 48 };
   el.querySelectorAll('[data-j]').forEach((g) => { const [x, y] = (g.dataset.at || '0,0').split(',').map(Number); s.j[g.dataset.j] = { g, x, y }; });
   s.bl = el.querySelector('[data-blanket]');
   // the soles (figure.js data-sole: heel x, toe x, bottom y), and where they rest with nothing bent: the floor
