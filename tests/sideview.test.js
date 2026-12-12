@@ -111,7 +111,7 @@ test('building in the side view: every room a room-pick button (the side column 
   assert.match(scene, /data-action="room-pick" data-id="flat\|1" aria-pressed="true"/);
   assert.match(scene, /class="sv-pick"/);
   assert.match(scene, /aria-pressed="true"[^>]*>\+ Build a room/);
-  assert.match(floorButton(s, 'oldTown', 'room'), /data-action="room-pick" data-id="room\|floor" aria-pressed="false">\+ Add a floor · Second floor · two rooms · ¥20,000/);
+  assert.match(floorButton(s, 'oldTown', 'room'), /data-action="room-pick" data-id="room\|floor" aria-pressed="false" aria-label="Add a floor: second floor, two rooms, ¥20,000">\+ Add a floor · ¥20,000</);
   assert.match(floorButton(s, 'oldTown', 'room', 'floor'), /aria-pressed="true"/);
   s.halls[0].floors = { room: 3 };
   assert.match(floorButton(s, 'oldTown', 'room'), /as high as it goes/);

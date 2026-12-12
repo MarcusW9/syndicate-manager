@@ -235,7 +235,7 @@ export function floorButton(state, district, partId, pick = null) {
   const n = floorsOf(hall, partId), most = floorRange(partId)[1];
   if (n >= most) return `<p class="small muted sv-floor">${n} ${n === 1 ? 'floor' : 'floors'}, as high as it goes.</p>`;
   const on = pick === 'floor';
-  return `<div class="sv-floor"><button class="btn ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|floor`)}" aria-pressed="${on}">+ Add a floor · ${esc(floorName(n))} · two rooms · ${esc(money(ROOMS.floorCost))}</button><span class="small muted">${n} of ${most} floors</span></div>`;
+  return `<div class="sv-floor"><button class="btn ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|floor`)}" aria-pressed="${on}" aria-label="${esc(`Add a floor: ${floorName(n).toLowerCase()}, two rooms, ${money(ROOMS.floorCost)}`)}">+ Add a floor · ${esc(money(ROOMS.floorCost))}</button><span class="small muted">${n} of ${most} floors</span></div>`;
 }
 
 // ---- in the page: the rig, taps, and walking about -----------------------------------------------------------------------
