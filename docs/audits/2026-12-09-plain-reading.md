@@ -75,7 +75,7 @@ The owner flagged the briefing's threat note ("Hotter than usual: what they'll m
 | Rifle (`data/gear.js`) | Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. Carried inside, a heavy gun on Marksmanship, −2 to hit at close range. | On overwatch it uses Marksmanship. It covers open ground but can't see inside, and every shot adds 1 heat. Carried inside, it is a heavy gun that uses Marksmanship, with −2 to hit at close range. |
 | Drone rig and deck (`data/gear.js`) | Every action is neural load +10 (for the pilot). | Every action adds 10 neural load to the pilot / to whoever is in the chair. |
 
-Left as they are: trait and earned-trait cards ("+1 nerve once someone else on the job has been hurt"). Each is one effect on a card, led by the number, and reads like a stat block. Mission prose ("Wing mirror folded in, two centimetres to spare.") uses the same shape on purpose, as description, not as a rule to understand.
+Left as they are: trait and earned-trait cards ("+1 nerve once someone else on the job has been hurt"). Each is one effect on a card, led by the number, and reads like a stat block. *(Superseded 2026-12-11, owner: "really hard to understand". Every trait card is now plain sentences with a "Things to consider" part; see the design log.)* Mission prose ("Wing mirror folded in, two centimetres to spare.") uses the same shape on purpose, as description, not as a rule to understand.
 
 ## Fourth pass (2026-12-10): the job screens
 

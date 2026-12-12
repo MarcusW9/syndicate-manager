@@ -114,7 +114,8 @@ export function coverageRef(template, crew, approach, { threat = template.threat
     const inc = incidentById(id);
     const diff = incidentDifficulty(template, am, inc);
     const base = { id, name: inc.name, zone, where: sometimes ? 'Sometimes, inside' : ZONE_NOTE[zone], danger: !!inc.danger, diff, parts: difficultyParts(template, am, inc, template.baseThreat ?? template.threat) };
-    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true }) : null;
+    const job = { situations: inc.situations ?? [], difficulty: diff, safest: false, district: template.district }; // as core/squad.js (2026-12-12)
+    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true, job }) : null;
     if (!h) return { ...base, handler: null, chance: 0, risk: 'extreme', withSave: null, effective: 'extreme', gap: true };
     const save = inc.danger ? bestSave({ victim: h.roll.op, able: crew, overwatch: ow, overwatchOp: ow ? overwatch.op : null, zone, diff }) : null;
     // Unsaved danger becomes a fight: a fight won with nobody at death's door counts as getting

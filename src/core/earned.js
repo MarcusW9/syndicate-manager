@@ -146,7 +146,7 @@ function becomeHothead(state, op) {
   state.inbox.unshift({
     id: `hothead-${op.id}-${state.day}`, type: 'crew', day: state.day,
     subject: `${op.handle}: Hothead`,
-    body: `Third time. It isn't a bad week any more; it's who they are now. (${op.handle}: +2 combat, −2 cool, for good.)`,
+    body: `Third time. It isn't a bad week any more; it's who they are now. ${op.handle} is a Hothead for good: +2 Shooting, but −2 Nerve, so they are worse at keeping calm under pressure.`,
     blocking: false, read: false,
   });
 }

@@ -945,6 +945,8 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .tipcard--earned { border-left-color: #5fe0a5; }
 .tipcard--lately { border-left-color: #ff9a5a; }
 .tipcard--born { border-left-color: var(--muted); }
+.tipcard p.tipcard__tip { margin-top: 8px; }
+.tipcard__label { display: block; font: 700 0.74rem/1.3 var(--display, inherit); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .skillsline { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 14px; padding: 4px 10px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .skillsline .skillbadge { flex: none; }
 .skillsline__text { flex: 1; font-family: var(--display, inherit); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; }
