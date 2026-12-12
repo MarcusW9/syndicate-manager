@@ -45,6 +45,24 @@ const mid = (a, b) => [Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) /
 const same = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
 const enemyId = (n) => `e:${n}`;
 
+const FALLEN = new Set(['down', 'dead']);
+/**
+ * The stage with every fallen unit kept where it is drawn (2026-12-12): standing units bound from spot to spot each round
+ * (core/fightmap.js layoutFight, `bound`), so a unit falls where it stood that round and its body stays there, wherever
+ * the layout would put it now. Pure; a unit not drawn yet (a page opened mid-fight) takes the layout's place.
+ */
+export function holdFallen(prev, stage) {
+  if (!stage?.units || !prev) return stage;
+  let units = null;
+  for (const [id, u] of Object.entries(stage.units)) {
+    const p = prev[id];
+    if (!FALLEN.has(u.stance) || !p || HIDDEN.has(p.stance) || same(p.at, u.at)) continue;
+    units ??= { ...stage.units };
+    units[id] = { ...u, at: p.at, mark: null };
+  }
+  return units ? { ...stage, units } : stage;
+}
+
 /** A unit's place for the exchange: where it is while the round's shots fly (before the round's ending moves). */
 function during(u, before, van) {
   if (u.stance === 'aboard') return before && before.stance !== 'aboard' ? mid(before.at, van) : van; // boarded this round: shot at in the open, on the way
@@ -59,7 +77,7 @@ function during(u, before, van) {
  * each { t, dur, do, ... }; final, everyone's place and stance when the round is over (the same at every pace).
  */
 export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0 } = {}) {
-  const stage = cue.stage;
+  const stage = holdFallen(prev, cue.stage);
   const units = stage.units;
   const K = PACE_K[pace] ?? 1;
   const tween = K > 0 && !reduced;
@@ -1505,6 +1523,7 @@ export function createStage(svg, deps) {
       if (preview()?.special && cue.phase === 'round') cue = forceSpecial(cue, preview().special);
       if (preview()?.effect && cue.phase === 'round') cue = forceEffect(cue, preview().effect);
       const me = ++playing;
+      cue = { ...cue, stage: holdFallen(drawn, cue.stage) }; // bodies stay where they fell
       const stage = cue.stage;
       points = stage;
       svg.classList.add('is-fight', 'is-staged');

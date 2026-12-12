@@ -91,13 +91,17 @@ test('pace never changes the picture: the same final places and stances at Watch
 
 test('the final picture is the rules\' picture: every unit where the stage puts it, with its stance', () => {
   for (const f of fights) {
-    play(f.cues, 'watch').forEach((sc, i) => {
+    const all = play(f.cues, 'watch');
+    all.forEach((sc, i) => {
       const { units, van } = f.cues[i].stage;
+      const prev = i ? all[i - 1].final : {};
       assert.deepEqual(Object.keys(sc.final).sort(), Object.keys(units).sort(), 'one picture unit per rules unit');
       for (const [id, u] of Object.entries(units)) {
         assert.equal(sc.final[id].stance, u.stance, `${f.id} ${id}`);
         const hidden = ['aboard', 'gone', 'fled'].includes(u.stance);
-        assert.deepEqual(sc.final[id].at, hidden ? (u.side === 'enemy' ? u.entrance ?? u.at : van) : u.at);
+        // A fallen unit stays where it was drawn (holdFallen): it fell where it stood, and its body does not move.
+        const held = ['down', 'dead'].includes(u.stance) && prev[id] && !prev[id].hidden;
+        assert.deepEqual(sc.final[id].at, hidden ? (u.side === 'enemy' ? u.entrance ?? u.at : van) : held ? prev[id].at : u.at);
       }
     });
   }
@@ -124,6 +128,28 @@ test('every shot the rules rolled is drawn once, in the order the rules resolved
     });
   }
   assert.ok(fires > 30, `${fires} shots drawn`);
+});
+
+test('standing units bound between rounds, and a unit falls where it stood and its body stays there', () => {
+  let standing = 0; let moved = 0; let bodies = 0;
+  for (const f of fights) {
+    const all = play(f.cues, 'watch');
+    all.forEach((sc, i) => {
+      if (!i) return;
+      const prev = all[i - 1].final;
+      for (const [id, x] of Object.entries(sc.final)) {
+        const p = prev[id];
+        if (!p || p.hidden || x.hidden) continue;
+        if (['down', 'dead'].includes(x.stance)) {
+          bodies += 1;
+          assert.deepEqual(x.at, p.at, `${f.id} ${id}: falls and lies where it was`);
+          assert.ok(!sc.steps.some((s) => s.do === 'move' && s.id === id), `${f.id} ${id}: a body never moves`);
+        } else if (p.stance === 'up' && x.stance === 'up') { standing += 1; if (p.at[0] !== x.at[0] || p.at[1] !== x.at[1]) moved += 1; }
+      }
+    });
+  }
+  assert.ok(bodies > 0, 'some bodies checked');
+  assert.ok(moved > standing * 0.4, `standing units move: ${moved} of ${standing}`);
 });
 
 test('Resolve cuts to the end and reduced motion never tweens', () => {
