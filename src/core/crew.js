@@ -109,6 +109,9 @@ export function primaRoll(op, { stat, approach, crew, able, top }) {
 /** A loud job, for Clean Record (2026-12-11): a loud approach, or a quiet one the crew has gone loud on (`job.loud`, the run's am.wentLoud). */
 const loudJob = ({ approach, job }) => !job?.side && (approach === 'loud' || !!job?.loud);
 
+/** Grenadier (a born trait, 2026-12-11): their grenades go off twice: a Frag blasts again, a Frost Grenade's second burst freezes (core/fight.js 'throw'). */
+export const grenadier = (op) => (op?.traits ?? []).includes('grenadier');
+
 /** Stat with trait bonuses, as shown on the stats panel (1-20). */
 export const ratedStat = (op, stat) => Math.max(1, Math.min(20, (op.stats[stat] ?? 0) + (traitMods(op)[stat] ?? 0)));
 

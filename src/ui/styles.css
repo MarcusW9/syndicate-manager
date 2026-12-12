@@ -2662,6 +2662,52 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
    to the body, and the body lunging away from it twice a cycle: the tether stretches taut and flashes, dust kicks up at the arrow. The lunge (1.47, -1.03)
    runs along the tether, which stretches by the same 1.8 from its foot (scale 1.21 on a line 8.7 long). `translate`, not `transform`, so a body
    going down (its own rotate) is not fought; a hit (is-struck) pauses the lunge so its flash shows. */
+/* Ice Rounds (2026-12-11; the owner's pick "Frost on the body", then "Second chill: frozen, then shattered"; the Ability Lab's chill.js). */
+.sp-token > .fs-st--chilled { fill: none; stroke: #c4ecff; filter: drop-shadow(0 0 1.4px #8fdcff); }
+.sp-token > .fs-st--chilled .fs-frost__rim { fill: rgba(143, 220, 255, 0.16); stroke: #8fdcff; stroke-width: 1.1; }
+.sp-token > .fs-st--chilled .fs-frost__spike { stroke: #e6f8ff; stroke-width: 1; stroke-linecap: round; }
+.sp-token > .fs-st--chilled .fs-frost__aim { stroke: #8fdcff; stroke-width: 1; stroke-dasharray: 1.5 3; opacity: 0.8; } /* the held shot: pale and still */
+.sp-token > .fs-st--frozen .fs-ice { fill: rgba(143, 220, 255, 0.3); stroke: #e6f8ff; stroke-width: 1.2; filter: drop-shadow(0 0 1.8px #8fdcff); }
+.sp-token > .fs-st--frozen .fs-ice__crack { fill: none; stroke: #fff; stroke-width: 0.7; stroke-linecap: round; opacity: 0.9; }
+.sp-token > .fs-st--frozen.is-closing { transform-box: view-box; transform-origin: 0 0; animation: fs-ice-close 0.35s ease-out; }
+.sp-token > .fs-st--frozen.is-closing .fs-ice__crack { animation: fs-ice-crack 0.6s ease-out; }
+@keyframes fs-ice-close { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fs-ice-crack { 0%, 50% { opacity: 0; } 100% { opacity: 0.9; } }
+.fs-frost__ring { fill: none; stroke: #8fdcff; stroke-width: 1.4; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-frost-ring 0.5s ease-out forwards; }
+.fs-frost__ring.is-wide { stroke: #e6f8ff; stroke-width: 1.8; }
+@keyframes fs-frost-ring { from { transform: scale(0.45); opacity: 0.95; } to { transform: scale(1); opacity: 0; } }
+.fs-frost__burst { stroke: #e6f8ff; stroke-width: 1.1; stroke-linecap: round; pointer-events: none; animation: fs-frost-fade 0.36s ease-out forwards; }
+@keyframes fs-frost-fade { from { opacity: 1; } to { opacity: 0; } }
+.fs-aimsnap--ice { stroke: #8fdcff; }
+.fs-ice-shard { fill: #8fdcff; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-ice-shard 0.7s ease-out forwards; }
+.fs-ice-shard.is-pale { fill: #e6f8ff; }
+.fs-ice-shard.is-aimed { animation-duration: 0.52s; animation-timing-function: ease-in; }
+@keyframes fs-ice-shard { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(320deg); opacity: 0; } }
+.fs-float.is-cold { fill: #c4ecff; }
+/* The Frost Grenade (2026-12-11): the canister, then the cloud's puffs (blurred and churned by the step's own filter). */
+.fs-canister { fill: #e4f7ff; stroke: #8fdcff; stroke-width: 0.4; pointer-events: none; }
+.fs-cloud { pointer-events: none; }
+.fs-cloud__core { fill: #f4fbff; }
+.fs-cloud__rim { fill: #cdeeff; }
+/* Jump Start (2026-12-12): the arc from the runner to the fallen crewmate, the ring and sparks as they snap upright. */
+.fs-jolt__arc { fill: none; stroke: #7fe9ff; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 2px #7fe9ff); }
+.fs-jolt__core { fill: none; stroke: #eaffff; stroke-width: 0.6; pointer-events: none; }
+.fs-jolt__ring { fill: none; stroke: #7fe9ff; stroke-width: 1.6; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-frost-ring 0.34s ease-out forwards; }
+.fs-jolt__ring.is-small { stroke-width: 1; }
+.fs-frost__burst.fs-jolt__spark { stroke: #eaffff; }
+.fs-float.is-jolt { fill: #7fe9ff; }
+/* The Frag Grenade (2026-12-11): the grenade, the fireball, the ring, the dark smoke (the Frost Grenade's cloud with is-smoke). */
+.fs-frag ellipse { fill: #56603f; stroke: #c9d19a; stroke-width: 0.4; }
+.fs-frag__cap { fill: #c9d19a; }
+.fs-fireball { fill: #ffb347; pointer-events: none; }
+.fs-fireball__core { fill: #fff1c4; pointer-events: none; }
+.fs-blast__ring { fill: none; stroke: #ffb347; stroke-width: 1.8; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-frost-ring 0.46s ease-out forwards; }
+.sp-flash--blast { fill: #fff1c4; }
+.fs-cloud.is-smoke .fs-cloud__core { fill: #8a8f98; }
+.fs-cloud.is-smoke .fs-cloud__rim { fill: #5d626c; }
+.fs-float.is-blast { fill: #ffb347; }
+.sp-flash--ice { fill: #e6f8ff; }
+@media (prefers-reduced-motion: reduce) { .fs-frost__ring, .fs-frost__burst, .fs-ice-shard, .fs-aimsnap--ice { animation: none; display: none; } .sp-token > .fs-st--frozen.is-closing, .sp-token > .fs-st--frozen.is-closing .fs-ice__crack { animation: none; } }
 .sp-token > .fs-st--pinned { stroke: #6ec8ff; fill: none; filter: drop-shadow(0 0 1.6px #6ec8ff); }
 .sp-token > .fs-st--pinned .fs-pin { fill: none; stroke: #9fdcff; stroke-width: 1.1; stroke-linecap: round; }
 .sp-token > .fs-st--pinned .fs-pin__tether { stroke-width: 0.8; stroke-linecap: round; opacity: 0.75; transform-box: view-box; transform-origin: -4.6px 11px; animation: fs-pin-taut 2.4s ease-in-out infinite; }
@@ -5820,6 +5866,14 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .opcol__count b { color: var(--warn, #f5c542); font-weight: 600; }
 /* Skills: a column per kind, its slot on top, compact rows */
 .oppanel > .levelup { display: flex; gap: 12px; align-items: baseline; margin: 0; padding: 8px 16px; border: 0; border-top: 1px solid var(--dsp-hair); clip-path: none; }
+.skillfive { margin: 0 0 12px; } /* the five shared ability slots above the kind columns (save v127, 2026-12-12) */
+.skillslots--five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 4px 0 6px; }
+.skillslots--five .skillslot { grid-template-rows: 12px 36px auto; padding: 6px 2px; gap: 3px; background: #0f0e12; border-color: var(--dsp-hair); }
+.skillslots--five .skillslot small { font: 600 0.5rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.08em; }
+.skillslots--five .skillslot svg { width: 36px; height: 36px; }
+.skillslots--five .skillslot span { font: 700 0.6rem var(--display); letter-spacing: 0; text-transform: uppercase; overflow-wrap: normal; }
+.skillslots--five .skillslot:not(.skillslot--empty) { border-color: color-mix(in srgb, var(--dsp-teal) 55%, transparent); }
+.skillfive__note { margin: 0; }
 .skillcol .skillslot { grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: 'i k' 'i n'; justify-items: start; align-items: center; text-align: left; gap: 0 10px; padding: 4px 8px; margin-bottom: 6px; background: #0f0e12; border: 1px solid var(--dsp-hair); }
 .skillcol .skillslot small { grid-area: k; font: 600 0.56rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; }
 .skillcol .skillslot svg { grid-area: i; width: 40px; height: 40px; }
