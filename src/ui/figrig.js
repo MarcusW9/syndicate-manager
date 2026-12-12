@@ -102,6 +102,34 @@ function climb(t, ph, up, run) {
   o.sq = 0.03 * Math.cos(2 * ph);
   return o;
 }
+// Idle gestures (2026-12-12, owner: "Add some more idle animations for when they are not moving directly"). Now and then someone
+// standing or sitting about breaks off from their pose for a few seconds, does one thing, and goes back: a stretch, a scratch of the
+// head, folded arms, a look at the wrist, a yawn, a shift of weight, a roll of the shoulders, hands on the hips; sitting, a stretch,
+// a look up, a slump, a rub of the eyes. A gesture gives some of the pose's channels a target and fades in and out over it, so the
+// springs below carry the rest. Chosen at random, one at a time a figure, never while walking or lying; the page's own pose (sofa,
+// terminal, bench) is what they go back to. Picture only: nothing here is saved.
+const GESTURES = {
+  stretch: { dur: 3.4, to: (t) => ({ armN: 166 + 4 * S(t * 2), armNe: 8, armF: 158 + 4 * S(t * 2 + 1), armFe: 12, rr: -5, head: -13, ry: -1.4 }) },
+  scratch: { dur: 2.8, to: (t) => ({ armN: 148, armNe: 116 + 9 * S(t * 10), head: 7 + 2 * S(t * 10), rr: 1.2 }) },
+  crossArms: { dur: 4.6, to: () => ({ armN: 40, armNe: 120, armF: 36, armFe: 124, head: 3, rr: 1.2 }) },
+  watch: { dur: 3.2, to: (t) => ({ armN: 54, armNe: 104 + 2 * S(t), head: 15, rr: 1 }) },
+  look: { dur: 3.6, to: (t) => ({ head: -4 + 11 * S(t * 1.7), rr: 1.5 * S(t * 0.9) }) },
+  yawn: { dur: 3.2, to: (t) => ({ armN: 136, armNe: 136, head: -15 + 3 * S(t * 3), rr: -3.5, ry: -0.8 }) },
+  shift: { dur: 3.4, to: (t) => ({ legN: 15, legNk: 5, legF: -13, legFk: 3, rr: 3 * S(t * 1.3), armN: -4, armF: 7 }) },
+  shoulders: { dur: 2.6, to: (t) => ({ armN: -22 + 24 * S(t * 3.2), armNe: 20, armF: 22 - 24 * S(t * 3.2), armFe: 22, head: 2 * S(t * 3.2), rr: 1.5 * S(t * 3.2) }) },
+  hips: { dur: 4.2, to: () => ({ armN: -12, armNe: 84, armF: -4, armFe: 86, head: -2 }) },
+  sitStretch: { dur: 3.4, to: (t) => ({ armN: 164 + 4 * S(t * 2), armNe: 10, armF: 156, armFe: 12, rr: -5, head: -12 }) },
+  lookUp: { dur: 2.8, to: (t) => ({ head: -15 + 3 * S(t * 1.3), rr: -1.5 }) },
+  slump: { dur: 3.6, to: (t) => ({ rr: 6, head: 17, armN: 14, armNe: 52, armF: 12, armFe: 54 }) },
+  rubEyes: { dur: 2.6, to: (t) => ({ armN: 98, armNe: 134 + 4 * S(t * 7), head: 11, rr: 1 }) },
+};
+const IDLE = { stand: ['stretch', 'scratch', 'crossArms', 'watch', 'look', 'yawn', 'shift', 'shoulders', 'hips'], sit: ['sitStretch', 'lookUp', 'slump', 'rubEyes'] };
+IDLE.type = IDLE.sit; IDLE.eat = ['lookUp', 'sitStretch']; IDLE.talk = ['lookUp', 'slump'];
+/** The pose's target with a gesture over it: each channel it names moves `w` (0 to 1) of the way to the gesture's value. */
+function withGesture(o, name, t, w) { const g = GESTURES[name].to(t); for (const k in g) o[k] += (g[k] - o[k]) * w; return o; }
+/** How far into its gesture a figure is (0 to 1 and back to 0: in over 0.45 s, out over 0.55 s). */
+const envelope = (t, dur) => { const e = (x) => x * x * (3 - 2 * x); return e(Math.min(1, t / 0.45)) * e(Math.min(1, (dur - t) / 0.55)); };
+
 const POSE = {
   stand: (t, s) => {
     const o = zero(), b = S(t * 1.6 + s.seed), w = Math.max(-1, Math.min(1, 2.2 * S(t * 0.23 + s.seed * 2))), sway = S(t * 0.7 + s.seed);
@@ -164,7 +192,8 @@ export function setPose(el, pose, o = {}) {
   if (o.up != null) s.up = o.up; if (o.runStairs != null) s.runStairs = o.runStairs; if (o.phase != null && o.frozen == null) s.phase = o.phase;
   el.closest('.pf')?.classList.toggle('is-lie', pose === 'lie'); el.closest('.pf')?.classList.toggle('is-aim', pose === 'aim');
   const still = o.frozen ?? (stillMotion() ? 0 : null);
-  if (still != null) { s.phase = o.phase ?? 0; const a = POSE[pose](still, s); s.cur = a; apply(s, a); s.frozen = true; return; }
+  s.gest = null; // a pose change ends any gesture
+  if (still != null) { s.phase = o.phase ?? 0; const a = POSE[pose](still, s); if (o.gesture) withGesture(a, o.gesture, o.at ?? 1, 1); s.cur = a; apply(s, a); s.frozen = true; return; }
   s.frozen = false;
   if (!s.cur) { s.cur = POSE[pose](0, s); apply(s, s.cur); }
   wake();
@@ -199,6 +228,16 @@ function frame(now) {
     const moving = s.pose === 'walk' || s.pose === 'run' || s.pose === 'climb';
     if (moving) s.phase += dt * s.rate * 2 * Math.PI;
     const tg = POSE[s.pose](t, s);
+    // an idle gesture over the pose: one now and then, a few seconds, then back
+    const kinds = IDLE[s.pose];
+    if (kinds && s.cur.rr > -5) {
+      if (s.nextGest == null) s.nextGest = t + 2 + Math.random() * 6;
+      if (!s.gest && t >= s.nextGest) { s.gest = { name: kinds[Math.floor(Math.random() * kinds.length)], t0: t }; }
+      if (s.gest) {
+        const lt = t - s.gest.t0, G = GESTURES[s.gest.name];
+        if (lt >= G.dur) { s.gest = null; s.nextGest = t + 6 + Math.random() * 9; } else withGesture(tg, s.gest.name, lt, envelope(lt, G.dur));
+      }
+    } else { s.gest = null; s.nextGest = null; }
     // a spring per channel: stiff and nearly critical while moving (the cycle is followed closely), softer and a little
     // under-damped between poses (sitting down, standing up, stopping: a small overshoot and settle); stepped implicitly, so a
     // slow frame can't make it overshoot wildly
