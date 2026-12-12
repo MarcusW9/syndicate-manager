@@ -19,6 +19,11 @@
   Kit.ability({
     id: 'slipscreen', name: 'Slip Screen', proposed: true,
     added: '2026-12-12', inGame: false,
+    // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
+    text: { slot: "Move", needs: "not set yet", word: "Screen",
+      desc: "Once per fight, when a shot misses them, they put up a screen for a teammate: the next shot at another runner this round does up to 8 HP less, after armour. The screen is used up even if that shot misses. If no shot comes that round, they keep the move.",
+      offer: "{op} could turn a near miss into cover for someone else.",
+      feed: ["The shot misses {who}, who throws a screen over {ally}.", "{who}’s screen takes the sting out of the shot at {ally}."] },
     rules: 'Move: once per fight, after a shot misses this runner, a screen protects the next eligible aimed shot at another standing inside-team runner that round, using the target after Protect redirection. It removes up to 8 HP of damage after armour and is spent even if that shot misses. Cancelled or invalid shots are skipped; if no eligible shot follows, the move remains available. It does not trigger during boarding or withdrawal.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'The shots resolve normally', note: 'Slip Screen is not in the game. A shot misses Vex, then Kade takes 12 HP after armour; no screen reduces it.',

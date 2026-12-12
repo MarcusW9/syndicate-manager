@@ -25,6 +25,11 @@
   Kit.ability({
     id: 'kite', name: 'Kite', proposed: true,
     added: '2026-12-12', inGame: false,
+    // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
+    text: { slot: "Payload", needs: "Hacking 10", word: "Kite",
+      desc: "Once per round, when they hit an enemy, crack its armour or drop it, a small drone flies out and marks another enemy in the same group. The drone does no damage. Marks do nothing alone, but Breacher and Rout use them.",
+      offer: "{op} flies a spotter drone that tags the next enemy while they deal with this one.",
+      feed: ["{who}’s drone lifts off and tags {target}.", "A drone from {who} settles over {target} and marks them."] },
     rules: 'Payload (Hacking 10): once per round, the first hit, armour-only crack or defeat with an eligible recipient sends an autonomous micro-drone to mark the first standing unmarked enemy in the same group, excluding the trigger. It deals no damage; if no recipient is eligible, the allowance is not spent.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'Spotter marks the target', note: 'Kite is not in the game yet. This is Spotter’s Eye: the target actually hit gets a mark. Kite instead sends its drone to another enemy in the same group.',

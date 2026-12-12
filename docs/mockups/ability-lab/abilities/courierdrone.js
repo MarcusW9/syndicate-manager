@@ -39,6 +39,11 @@
   Kit.ability({
     id: 'courierdrone', name: 'Courier Drone', proposed: true,
     added: '2026-12-12', inGame: false,
+    // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
+    text: { slot: "Move", needs: "Hacking 8, Piloting 8", word: "Drone",
+      desc: "Once per fight, after they hit an enemy or crack its armour and it is still standing, a small drone flies in and attacks it as well. The drone rolls on their Hacking and carries their payload, so it can mark, burn or expose the target as their own hits do.",
+      offer: "{op} keeps a microdrone in a jacket pocket. After a hit, it goes in for a second one.",
+      feed: ["A microdrone peels off {who}’s shoulder and dives at {target}.", "{who}’s drone follows the shot in and hits {target}.", "{who}’s drone buzzes past {target} and misses."] },
     rules: 'Move (Hacking 8, Piloting 8): once per fight, after an ordinary attack hits or cracks armour and leaves its target standing, a microdrone makes a separate Hacking attack on that target carrying the runner’s Payload. The primary hit’s payload resolves first; the drone is spent when it launches.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'The ordinary attack', note: 'Courier Drone is not in the game yet. This baseline is the ordinary attack; it has one roll and no autonomous follow-up.',

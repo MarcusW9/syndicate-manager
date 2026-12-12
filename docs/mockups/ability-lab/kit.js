@@ -129,6 +129,21 @@
   // Newest first (2026-12-12): each ability says when it was mocked up (added: 'YYYY-MM-DD') and whether its picked look is in the
   // game (inGame: true; false while it is a proposal or waits on a pick). The filter row shows all, in game, or not yet.
   const fmtDay = (d) => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  // The in-game wording (2026-12-12), for proposals: a.text = { slot, needs, word, desc, offer, feed: [...] }, laid out as the game would
+  // show it (the skill card, the offer line, the word over the token, the fight feed with the scene's names filled in), to check that the
+  // words say what the cards show.
+  const SAMPLE = { op: 'Vex', who: 'Kade', target: 'Guard B', fallen: 'Guard A', ally: 'Mara', enemies: 'Guards A, B and C' };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fill = (t) => esc(t).replace(/\{(\w+)\}/g, (m, k) => SAMPLE[k] ?? m);
+  function wording(a) {
+    const t = a.text; const box = h('div', 'card words');
+    box.append(h('span', 'tag', 'How the game will say it (draft)'));
+    box.append(h('div', 'skill', `<b>${esc(a.name)}</b> <span>${esc(t.slot)} · needs ${esc(t.needs)}</span><p>${esc(t.desc)}</p>`));
+    box.append(h('div', 'wl', `<i>When offered</i>${fill(t.offer)}`));
+    box.append(h('div', 'wl', `<i>Over the token</i><span class="word">${esc(t.word)}</span>`));
+    box.append(h('div', 'wl', `<i>Fight feed</i>${t.feed.map((l) => `<span class="feed">${fill(l)}</span>`).join('')}`));
+    return box;
+  }
   function render(root) {
     const order = abilities.map((a, i) => [a, i]).sort(([a, i], [b, j]) => (b.added || '').localeCompare(a.added || '') || j - i).map(([a]) => a);
     const nIn = abilities.filter((a) => a.inGame).length;
@@ -148,6 +163,7 @@
       if (a.added) head.append(h('span', 'when', fmtDay(a.added)));
       sec.append(head, h('p', 'rules', `<b>${a.proposed ? 'Proposal · not built or balance-tested:' : 'In the game:'}</b> ${a.rules}`));
       if (a.decided) sec.append(h('p', 'decided', `Decided: ${a.decided}`));
+      if (a.text) sec.append(wording(a));
       const playAll = h('button', '', 'Play all ' + a.name); sec.append(playAll);
       const plays = [];
       for (const v of a.variants) {

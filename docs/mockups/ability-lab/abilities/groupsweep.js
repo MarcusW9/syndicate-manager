@@ -20,6 +20,11 @@
   Kit.ability({
     id: 'groupsweep', name: 'Group Sweep', proposed: true,
     added: '2026-12-12', inGame: false,
+    // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
+    text: { slot: "Move", needs: "Shooting 10", word: "Sweep",
+      desc: "Once per fight, their attack becomes a sweep: they attack their target and then up to two more enemies standing in the same group, one after another. Each attack is rolled as normal, so some of them can miss. It needs at least two enemies standing in that group; if there is only one, they make a normal attack and keep the move.",
+      offer: "{op} could work along a whole group in one go, not just the one in front of them.",
+      feed: ["{who} sweeps along {enemies}, one after another.", "{who} turns from {target} straight onto the next one in the group."] },
     rules: 'Move (Shooting 10): once per fight, when the runner’s attack resolves, if its actual target and at least one other enemy are standing in that target’s group, attack the target and up to two other standing enemies there in normal target order. Each attack is rolled normally; the use is spent on the first attempt, no enemy is targeted twice, and the sweep never crosses groups. If fewer than two are standing, make a normal attack and save the move. Additional targets are automatic; it works with close or ranged weapons.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'One ordinary attack', note: 'Group Sweep is not in the game yet. This baseline is the ordinary single-target hit; no multi-target effect is implied.',

@@ -65,6 +65,11 @@
   Kit.ability({
     id: 'faultline', name: 'Faultline', proposed: true,
     added: '2026-12-12', inGame: false,
+    // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
+    text: { slot: "Payload", needs: "Demolitions 10", word: "Fault",
+      desc: "When they break an enemy’s armour plate, a crack runs through the floor and exposes another armoured enemy in the same group: the next hit on it ignores its plate and deals 10 HP extra. When they drop an enemy, the shock shakes another enemy in that group, and a shaken enemy counts as already gone when its side decides whether to fall back. Each of these happens at most once a round, and neither does damage by itself. Corp guards, enforcers and drones are not shaken.",
+      offer: "{op} knows where a building is weakest. Break one plate and the floor carries the damage on.",
+      feed: ["A crack runs from {fallen}’s broken plate to {target}, whose plate splits.", "The floor shudders as {fallen} drops, and {target} flinches back."] },
     rules: 'Payload (Demolitions 10): once per round each, removing a plate exposes another enemy with a plate in the same group; a defeat shakes another enemy in that group who can flee. Recipients are automatic. Neither effect deals damage. Each branch resets at the end of the round.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'The crack stays on its target', note: 'Faultline is not in the game yet. Today, a plain plate crack does not expose a different enemy or shake the group.',
