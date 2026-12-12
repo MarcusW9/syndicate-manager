@@ -358,7 +358,13 @@ function drawDen3(id, u, K3, rect) {
   // the sofa, long and low, cushions, a blanket over the back
   const sx = x + 30, sw = 250;
   s += R(sx + 8, F - 6, sw, 8, '#000', `opacity=".5" filter="url(#${id}-soft)"`) + R(sx, F - 100, sw, 50, '#4a2a3a', 'rx="12"') + R(sx, F - 60, sw, 52, '#5a3048', 'rx="10"') + R(sx - 14, F - 80, 30, 72, '#5a3048', 'rx="10"') + R(sx + sw - 16, F - 80, 30, 72, '#5a3048', 'rx="10"') + R(sx, F - 100, sw, 102, u('fold'), 'rx="12" opacity=".6"');
-  s += R(sx + 40, F - 82, 50, 26, '#c9a46a', 'rx="8"') + R(sx + 190, F - 84, 50, 28, '#3a6a8a', 'rx="8"') + P(`M${sx + 110} ${F - 102}h80l6 40h-92z`, '#2f6a50', 'opacity=".9"');
+  s += R(sx + 40, F - 82, 50, 26, '#c9a46a', 'rx="8"') + R(sx + 190, F - 84, 50, 28, '#3a6a8a', 'rx="8"');
+  // a throw over the sofa's left arm (2026-12-12, was a green panel on the back that read as a door): draped over the top,
+  // hanging down the front, three stripes and a fringe
+  { const tx = sx - 20, ty = F - 86, tw = 44, th = 58;
+    s += P(`M${tx} ${ty + 8}q${tw / 2} -16 ${tw} 0l2 ${th}h-${tw + 4}z`, '#2f6a50') + P(`M${tx} ${ty + 8}q${tw / 2} -16 ${tw} 0l2 ${th}h-${tw + 4}z`, u('fold'), 'opacity=".7"');
+    s += [18, 32, 46].map((d) => R(tx - 1, ty + d, tw + 3, 4, '#c9a46a', 'opacity=".75"')).join('');
+    s += P(Array.from({ length: 8 }, (_, k) => `M${tx + 1 + k * 6} ${ty + th + 8}v6`).join(''), 'none', 'stroke="#c9a46a" stroke-width="2" stroke-opacity=".8"'); }
   // the mahjong table: green baize, tiles standing, a lamp low over it
   const mx = x + 318;
   s += R(mx, F - 74, 150, 10, '#2f6a50') + R(mx, F - 76, 150, 3, '#5a9a7a') + R(mx + 10, F - 64, 8, 64, '#3a2a1e') + R(mx + 132, F - 64, 8, 64, '#3a2a1e');
