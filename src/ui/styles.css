@@ -5670,6 +5670,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .hi-opts { list-style: none; margin: 0 0 8px; padding: 0; display: grid; }
 .hi-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #22252b; }
 .hi-opt .tx-sub { display: block; font-size: 0.8rem; line-height: 1.35; }
+.hi-eff, .hi-opt .tx-sub.hi-eff { color: var(--accent-2); } /* what a room or a dorm tier does, in numbers (2026-12-12) */
 .hi-act { margin: 6px 0 10px; }
 .tx-btn--ghost { border-color: #3a4150; color: #b5bdc9; }
 

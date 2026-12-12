@@ -80,25 +80,26 @@ export function buildingPanel(state, district, part, pick) {
     const rows = ROOM_KINDS().map((k) => {
       const p = PIECES[k];
       const c = canBuildRoom(state, district, k, part, pick.slot);
-      return `<li class="hi-opt"><span><span class="tx-cap">${esc(p.name)}</span><span class="tx-sub">${esc(p.about)}</span></span>${c.ok ? `<button class="tx-btn" data-action="room-build" data-id="${esc(k)}" aria-label="${esc(`Build ${p.name}, ${money(p.cost)}`)}">${esc(money(p.cost))}</button>` : why(c)}</li>`;
+      return `<li class="hi-opt"><span><span class="tx-cap">${esc(p.name)}</span><span class="tx-sub hi-eff">${esc(p.effect ?? p.about)}</span></span>${c.ok ? `<button class="tx-btn" data-action="room-build" data-id="${esc(k)}" aria-label="${esc(`Build ${p.name}, ${money(p.cost)}`)}">${esc(money(p.cost))}</button>` : why(c)}</li>`;
     }).join('');
-    return `<p class="tx-intro">Empty · ${esc(where)}. Every room fills one; one of each a hall.</p><ul class="hi-opts">${rows}</ul>`;
+    return `<p class="tx-intro">Empty · ${esc(where)} · one of each room a hall.</p><ul class="hi-opts">${rows}</ul>`;
   }
   if (room.kind === 'dorm') {
     const who = sleepersOf(state, hall).get(room.id) ?? [];
     const extra = canAddBeds(state, district);
-    const bunks = !hall.extraBeds && room.beds < ROOMS.dormBeds ? `<div class="hi-act">${extra.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(district)}">Two more bunks · ${esc(money(ROOMS.extraCost))}</button>` : why(extra)}</div>` : '';
+    const bunks = !hall.extraBeds && room.beds < ROOMS.dormBeds ? `<div class="hi-act">${extra.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(district)}">+${ROOMS.extraBeds} beds · ${esc(money(ROOMS.extraCost))}</button>` : why(extra)}</div>` : '';
     // Its tier, and the next one up (Bunks, Capsules, Pods): what it does for whoever sleeps here, at home.
     const tier = DORM_TIERS[room.tier ?? 0];
     const up = canUpgradeDorm(state, district, room.id);
-    const next = up.next ? `<p class="tx-intro"><b>${esc(up.next.name)}</b>: ${esc(up.next.about)}</p>
+    const next = up.next ? `<p class="tx-intro"><b>${esc(up.next.name)}</b>: <span class="hi-eff">${esc(up.next.effect)}</span></p>
       <div class="hi-act">${up.ok ? `<button class="tx-btn" data-action="dorm-up" data-id="${esc(room.id)}">Fit ${esc(up.next.name.toLowerCase())} · ${esc(money(up.next.cost))}</button>` : why(up)}</div>` : '';
-    return `<p class="tx-intro"><b>${esc(DORM.name)} · ${esc(tier.name)}</b> · ${esc(where)} · ${room.beds} ${room.beds === 1 ? 'bed' : 'beds'}. ${esc(DORM.about)} ${esc(tier.about)}</p>
+    return `<p class="tx-intro"><b>${esc(DORM.name)} · ${esc(tier.name)}</b> · ${esc(where)} · ${room.beds} ${room.beds === 1 ? 'bed' : 'beds'}</p>
+      <p class="tx-intro hi-eff">${esc(tier.effect)}</p>
       <p class="tx-intro">${who.length ? `Sleeping here: ${who.map((o) => `<b>${esc(o.handle)}</b>`).join(', ')}.` : 'Nobody sleeps here yet.'}</p>${bunks}${next}`;
   }
   const p = PIECES[room.kind];
   const rm = canRemoveRoom(state, district, room.id);
-  return `<p class="tx-intro"><b>${esc(p.name)}</b> · ${esc(where)}${room.day ? ` · built day ${room.day}` : ''}</p><p class="tx-intro">${esc(p.about)}</p>
+  return `<p class="tx-intro"><b>${esc(p.name)}</b> · ${esc(where)}${room.day ? ` · built day ${room.day}` : ''}</p><p class="tx-intro hi-eff">${esc(p.effect ?? p.about)}</p>
     <div class="hi-act">${rm.ok ? `<button class="tx-btn tx-btn--ghost" data-action="room-remove" data-id="${esc(room.id)}">Take it out · ${esc(money(refundOf(room.kind)))} back</button>` : why(rm)}</div>`;
 }
 
