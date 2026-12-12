@@ -215,7 +215,8 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   const A = tone(finishOf(op));
   const plateP = (d, far) => P(d, far ? A.far : A.base);
 
-  // a leg: thigh from the hip, the shin and shoe from the knee. far = the one behind.
+  // a leg: thigh from the hip, the shin from the knee, the shoe from the ankle (2026-12-12: its own joint, so the rig can keep it
+  // level; drawn where it always was). far = the one behind.
   const leg = (j, far) => {
     const p = far ? Pn.far : Pn.base, sh = far ? mix(Pn.shade, SHADOW, 0.3) : Pn.shade;
     const sk = far ? (o.sneakers ? mix(shoe, SHADOW, 0.35) : '#2a2e37') : shoe;
@@ -229,9 +230,9 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
         ${P('M-6.6 -3L7 -3L5.6 40L-5 40Z', p)}${P('M-6.6 -3L-1.5 -3L-1 40L-5 40Z', sh, 'class="sb"')}${P('M7 -3L1.5 -3L1 40L5.6 40Z', sh, 'class="sf"')}
         ${far ? '' : rim('rf', 'M6.9 0L5.6 38', Pn.lit) + rim('rb', 'M-6.5 0L-5 38', Pn.lit)}
         ${arm0 ? plateP('M-7.6 -6Q0 -10.5 8.8 -5L8.4 7L-6.6 7Z', far) + plateP('M2.4 9L7.3 9L6.3 28L2 28Z', far) + (far ? '' : rim('rf', 'M8.8 -5L8.4 7M7.3 9L6.3 28', A.lit, 1.2) + `<path d="M-5 2.5L7 2.5" stroke="${light}" stroke-width=".9" opacity=".85"/>`) : ''}</g>
-        <g transform="translate(0 ${n(40 * B.leg)}) scale(${B.shoe}) translate(0 -40)">
-        ${arm0 || cool ? P('M-7.2 27L6.8 27L6.9 36.5C14.5 37.6 21.8 40 22.3 46.2L-7.8 46.2Z', o.sneakers && !arm0 ? (far ? mix(shoe, SHADOW, 0.35) : shoe) : far ? '#262a31' : '#1c1f25') + P('M-8 45L22.6 45L22.6 48.2L-8 48.2Z', '#0b0d11') + (far ? '' : `<path d="M-7.6 46.6L22.2 46.6" stroke="${light}" stroke-width=".9"/>` + (cool && !arm0 ? `<path d="M-6.6 30.5L6.6 30.5" stroke="${light}" stroke-width=".8" opacity=".8"/>` : '') + rim('rf', 'M6.9 28L6.9 36.5C14.5 37.6 21.8 40 22.3 45.6', mix('#1c1f25', light, 0.45), 1.2))
-          : P('M-6.4 37.5L5.8 37.5C14 38.4 20.6 40.6 21.4 46.2L-7 46.2Q-7.6 41.4 -6.4 37.5Z', sk) + P('M-7.2 45L21.5 45L21.5 47.4L-7.2 47.4Z', sole) + (far ? '' : rim('rf', 'M6 37.8C14 38.6 20.4 40.8 21.2 45.6', mix(shoe, light, 0.45), 1.2))}</g>
+        <g data-j="${j}a" data-at="0,${n(40 * B.leg)}"><g transform="scale(${B.shoe}) translate(0 -40)">
+        ${arm0 || cool ? P('M-7.2 27L6.8 27L6.9 36.5C14.5 37.6 21.8 40 22.3 46.2L-7.8 46.2Z', o.sneakers && !arm0 ? (far ? mix(shoe, SHADOW, 0.35) : shoe) : far ? '#262a31' : '#1c1f25') + P('M-8 45L22.6 45L22.6 48.2L-8 48.2Z', '#0b0d11', 'data-sole="-8,22.6,48.2"') + (far ? '' : `<path d="M-7.6 46.6L22.2 46.6" stroke="${light}" stroke-width=".9"/>` + (cool && !arm0 ? `<path d="M-6.6 30.5L6.6 30.5" stroke="${light}" stroke-width=".8" opacity=".8"/>` : '') + rim('rf', 'M6.9 28L6.9 36.5C14.5 37.6 21.8 40 22.3 45.6', mix('#1c1f25', light, 0.45), 1.2))
+          : P('M-6.4 37.5L5.8 37.5C14 38.4 20.6 40.6 21.4 46.2L-7 46.2Q-7.6 41.4 -6.4 37.5Z', sk) + P('M-7.2 45L21.5 45L21.5 47.4L-7.2 47.4Z', sole, 'data-sole="-7.2,21.5,47.4"') + (far ? '' : rim('rf', 'M6 37.8C14 38.6 20.4 40.8 21.2 45.6', mix(shoe, light, 0.45), 1.2))}</g></g>
       </g></g>`;
   };
   // an arm: from the shoulder, the forearm and hand from the elbow

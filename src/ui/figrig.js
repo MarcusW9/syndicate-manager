@@ -66,12 +66,15 @@ const POSE = {
   aim: (t, s) => { const o = POSE.stand(t, s), [aN, aNe, aF, aFe] = s.aim || [80, 10, 70, 30], w = 0.8 * S(t * 1.3 + s.seed); return Object.assign(o, { armN: aN + w, armNe: aNe, armF: aF + w, armFe: aFe, head: -2, legN: 10, legF: -12, legNk: 6, legFk: 10, ry: 2 }); },
   lie: (t, s) => { const o = zero(), b = S(t * 1.1 + s.seed); return Object.assign(o, { rx: -s.hy, ry: s.hx + s.ly, rr: -90, hl: s.hl, legN: 0, legNk: 2, legF: 0, legFk: 3, armN: -4, armNe: 4, armF: -2, armFe: 4, head: -4, bl: b }); },
 };
-function apply(s, a) {
+function apply(s, a, lift = 0) {
   const J = s.j, T = (k, r) => { const j = J[k]; if (j) j.g.setAttribute('transform', 'translate(' + j.x + ',' + j.y + ') rotate(' + r.toFixed(2) + ')'); };
   // the root turns about the hips when it leans, about its own origin when it lies down
   const sq = a.rr > -1 ? Math.max(-0.08, Math.min(0.08, a.sq)) : 0;
-  J.root.g.setAttribute('transform', 'translate(' + a.rx.toFixed(2) + ',' + a.ry.toFixed(2) + ') rotate(' + a.rr.toFixed(2) + (a.rr > -1 ? ' 0 ' + (-s.hip) : '') + ')' + (Math.abs(sq) > 0.0005 ? ' scale(' + (1 - sq * 0.6).toFixed(4) + ' ' + (1 + sq).toFixed(4) + ')' : ''));
+  J.root.g.setAttribute('transform', 'translate(' + a.rx.toFixed(2) + ',' + (a.ry + lift).toFixed(2) + ') rotate(' + a.rr.toFixed(2) + (a.rr > -1 ? ' 0 ' + (-s.hip) : '') + ')' + (Math.abs(sq) > 0.0005 ? ' scale(' + (1 - sq * 0.6).toFixed(4) + ' ' + (1 + sq).toFixed(4) + ')' : ''));
   T('legN', -a.legN); T('legNk', a.legNk); T('legF', -a.legF); T('legFk', a.legFk);
+  // the ankles keep the shoes level (2026-12-12): with the knee bent to lift a foot, a shoe fixed to the shin tipped its long toe
+  // down below the planted foot (it scraped the floor and lifted the body off it)
+  T('legNa', a.legN - a.legNk); T('legFa', a.legF - a.legFk);
   T('armN', -a.armN); T('armNe', -a.armNe); T('armF', -a.armF); T('armFe', -a.armFe);
   { const j = J.head; j.g.setAttribute('transform', 'translate(' + (j.x + a.hl).toFixed(2) + ',' + j.y + ') rotate(' + a.head.toFixed(2) + ')'); }
   if (s.bl) s.bl.setAttribute('transform', 'translate(0 18) scale(1 ' + (1 + 0.035 * a.bl).toFixed(3) + ') translate(0 -18)');
@@ -85,6 +88,10 @@ export function mountFig(el, seed = 0) {
   const d = el.dataset; const s = { el, j: {}, pose: 'stand', cur: null, phase: 0, rate: 0, seed, limp: false, frozen: null, hip: +d.hip || 92, hx: +d.hx || 1, hy: +d.hy || -168, all: +d.all || 1, legK: +d.leg || 1, ly: d.ly != null ? +d.ly : 0, hl: +d.hl || 0, aim: d.aim ? d.aim.split(',').map(Number) : null, cool: d.cool === '1', seat: 48 };
   el.querySelectorAll('[data-j]').forEach((g) => { const [x, y] = (g.dataset.at || '0,0').split(',').map(Number); s.j[g.dataset.j] = { g, x, y }; });
   s.bl = el.querySelector('[data-blanket]');
+  // the soles (figure.js data-sole: heel x, toe x, bottom y), and where they rest with nothing bent: the floor
+  s.soles = [...el.querySelectorAll('[data-sole]')].map((p) => { const [x0, x1, y] = p.dataset.sole.split(',').map(Number); return { p, x0, x1, y }; });
+  s.ground = null;
+  if (s.soles.length && el.isConnected && s.j.root) { apply(s, zero()); s.ground = lowestSole(s); } // the joints placed, nothing bent
   figs.set(el, s); return s;
 }
 /** The rig's state for a figure (its phase, its seat height), mounting it if need be. */
@@ -108,11 +115,28 @@ export function setPose(el, pose, o = {}) {
   wake();
 }
 
+// Feet on the floor (2026-12-12, owner: "Sometimes the character is hovering around or sliding around", then "retune if
+// possible"). Standing and walking, the body is set down so the lower sole rests on the floor (where the soles rest with nothing
+// bent): the gait's own bob had lifted both feet off it mid-step, 3 to 13 units. A walk's rise and fall now comes from the legs.
+const CONTACT = new Set(['walk', 'stand', 'point', 'alert', 'aim']);
+/** The lowest point of either sole, in the figure's own units (the svg's), as the joints have them now. */
+function lowestSole(s) {
+  const inv = s.el.getScreenCTM()?.inverse();
+  if (!inv) return null;
+  let low = -Infinity;
+  for (const o of s.soles) {
+    const m = inv.multiply(o.p.getScreenCTM());
+    low = Math.max(low, m.b * o.x0 + m.d * o.y + m.f, m.b * o.x1 + m.d * o.y + m.f);
+  }
+  return low;
+}
+
 let running = false, last = 0;
 function wake() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
   let live = 0;
+  const contact = [];
   for (const [el, s] of figs) {
     if (!el.isConnected) { figs.delete(el); continue; } // the page was redrawn: this figure is gone
     if (s.frozen || !s.cur) continue;
@@ -132,7 +156,10 @@ function frame(now) {
       s.vel[k] = (s.vel[k] + (tg[k] - s.cur[k]) * kk * dt) / (1 + cc * dt + kk * dt * dt); s.cur[k] += s.vel[k] * dt;
     }
     apply(s, s.cur);
+    if (CONTACT.has(s.pose) && s.ground != null && s.cur.rr > -5) contact.push(s);
   }
+  // all written first, then all read (one layout a frame), then the bodies set down onto the floor
+  for (const s of contact) { const y = lowestSole(s); if (y != null) apply(s, s.cur, (s.ground - y) / s.all); } // the root is inside the build's scale
   if (live && typeof document !== 'undefined' && !document.hidden) requestAnimationFrame(frame);
   else if (live) setTimeout(() => requestAnimationFrame(frame), 500); // a hidden tab: check back now and then
   else running = false;
