@@ -194,8 +194,10 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
   const floorsTags = art.rooms.filter((r) => r.side === 'L').map((r) => `<span class="sv-fl" style="left:${pct(r.box[0] + 10, art.w)}%;top:${pct(r.box[1] + r.box[3] - 34, art.h)}%">${r.f === 0 ? 'GF' : `${r.f}F`}</span>`).join('');
   const fig = ({ op, spot, from, pose, left, seat, state: st, where }, k) => {
     const [x, y] = L.spots[spot].at;
+    const inside = pose === 'lie' && L.spots[spot].inside ? ` style="${pocket(L.spots[spot].inside)}"` : '';
     const raid = st === 'raid';
-    const svg = figure(op, { id: `sv${k}`, hurt: st === 'hurt', blanket: st === 'hurt' && /^Clinic/.test(where) ? '#9fc3d6' : BLANKETS[hash(op.id) % BLANKETS.length], build: BUILD, style: 'cool', ...(raid ? { kit: 'armour', weapon: weaponToDraw(op) } : {}) });
+    const svg0 = figure(op, { id: `sv${k}`, hurt: st === 'hurt', blanket: st === 'hurt' && /^Clinic/.test(where) ? '#9fc3d6' : BLANKETS[hash(op.id) % BLANKETS.length], build: BUILD, style: 'cool', ...(raid ? { kit: 'armour', weapon: weaponToDraw(op) } : {}) });
+    const svg = inside ? svg0.replace(/^<svg /, `<svg${inside} `) : svg0;
     const lie = pose === 'lie';
     return `<span class="pf is-${st}${left ? ' is-left' : ''}${lie ? ' is-lie is-shut' : ''}" data-op="${esc(op.id)}" data-spot="${esc(spot)}"${from ? ` data-from="${esc(from)}"` : ''} data-pose="${esc(pose)}" data-seat="${seat ?? ''}" data-free="${st === 'idle' ? 1 : 0}" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%">${svg}${st === 'asleep' ? '<i class="pf-z">z</i><i class="pf-z">z</i>' : ''}${raid ? '<i class="pf-alert" aria-hidden="true"></i>' : ''}
       <button class="pf-hit" data-sv="pick" aria-label="${esc(`${op.handle}: ${where}`)}"></button>
@@ -213,6 +215,17 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
     ...life.out.map((o) => ({ op: o.op, where: o.where, out: true }))];
   const who = all.length ? `<ul class="sv-who">${all.map((w) => `<li class="${w.hurt ? 'is-hurt' : ''}${w.out || w.other ? ' is-away' : ''}"><button class="sv-who__b" data-action="open-op" data-id="${esc(w.op.id)}">${face(w.op, 'sm')}<span><b>${esc(w.op.handle)}</b><small>${esc(w.where)}</small></span></button></li>`).join('')}</ul>` : '<p class="tx-intro">Nobody lives in this hall yet.</p>';
   return { scene, who, here: here.length, raid };
+}
+
+/**
+ * A sleeper's figure clipped to the capsule or pod they lie in (ui/sideart.js ROOM_SPOTS `inside`): a polygon round the opening,
+ * in the figure's own box (120 × 210 picture units, its spot at 60, 200), so a left-facing figure's flip mirrors it too.
+ */
+function pocket([x0, y0, x1, y1, r]) {
+  const pts = []; const u = (n) => `calc(${Math.round(n * 10) / 10} * var(--u))`;
+  const arc = (cx, cy, from) => { for (let i = 0; i <= 6; i++) { const t = ((from + i * 15) * Math.PI) / 180; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } };
+  arc(x1 - r, y0 + r, -90); arc(x1 - r, y1 - r, 0); arc(x0 + r, y1 - r, 90); arc(x0 + r, y0 + r, 180);
+  return `clip-path:polygon(${pts.map(([px, py]) => `${u(px + 60)} ${u(py + 200)}`).join(',')})`;
 }
 
 /** "+ Add a floor" over the picture (a tap picks it; the side column has the price and the button), or how tall it is. */

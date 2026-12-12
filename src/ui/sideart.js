@@ -600,6 +600,10 @@ const DRAW = { workboard: drawWork, clinic: drawClinic3, canteen: drawCanteen3, 
  * A dorm's berths are `bed` 0-3, filled in that order: bunks the two lower berths first (berthOf), capsules and pods the left
  * stack first, since a dorm of two beds has only that stack (drawDormTier).
  */
+// a capsule's opening (capsule(): 192 × 88 from x + 22, y + 16, corners 12) and a pod's (pod(): 202 × 90 from x + 18, y + 12, round
+// ends), from the sleeper's spot on the pillow
+const CAPSULE_IN = [-41, -52, 151, 36, 12];
+const POD_IN = [-39, -66, 163, 24, 45];
 export const ROOM_SPOTS = {
   workboard: [['terminal', 148, 0, 'type', { seat: 52 }], ['board', 300, 0, 'point', { left: true }], ['files', 520, 0, 'stand', { left: true }]],
   clinic: [['bed', 87, -112, 'lie', { bed: 0 }], ['chair', 386, 0, 'talk', { seat: 54, left: true }], ['by', 470, 0, 'stand', { left: true }]],
@@ -611,8 +615,10 @@ export const ROOM_SPOTS = {
   spare: [['middle', 300, 0, 'stand']],
   dorm: [['bed0', 69, -104, 'lie', { bed: 0 }], ['bed1', 567, -104, 'lie', { bed: 1, left: true }], ['bed2', 69, -234, 'lie', { bed: 2 }], ['bed3', 567, -234, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
   // a Capsules dorm: two capsules a stack, on a plinth of drawers; a Pods dorm: two pods a stack (the left stack first)
-  dorm2: [['bed0', 77, -84, 'lie', { bed: 0 }], ['bed1', 77, -206, 'lie', { bed: 1 }], ['bed2', 543, -84, 'lie', { bed: 2, left: true }], ['bed3', 543, -206, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
-  dorm3: [['bed0', 69, -40, 'lie', { bed: 0 }], ['bed1', 69, -160, 'lie', { bed: 1 }], ['bed2', 551, -40, 'lie', { bed: 2, left: true }], ['bed3', 551, -160, 'lie', { bed: 3, left: true }], ['floor', 318, 0, 'stand']],
+  // `inside`: the capsule's or pod's opening from the sleeper's spot, [x0, y0, x1, y1, corner] facing right (mirrored with a
+  // left-facing figure); ui/sideview.js clips the figure to it, so the head, feet and blanket stay inside the frame
+  dorm2: [['bed0', 77, -84, 'lie', { bed: 0, inside: CAPSULE_IN }], ['bed1', 77, -206, 'lie', { bed: 1, inside: CAPSULE_IN }], ['bed2', 543, -84, 'lie', { bed: 2, left: true, inside: CAPSULE_IN }], ['bed3', 543, -206, 'lie', { bed: 3, left: true, inside: CAPSULE_IN }], ['floor', 318, 0, 'stand']],
+  dorm3: [['bed0', 69, -40, 'lie', { bed: 0, inside: POD_IN }], ['bed1', 69, -160, 'lie', { bed: 1, inside: POD_IN }], ['bed2', 551, -40, 'lie', { bed: 2, left: true, inside: POD_IN }], ['bed3', 551, -160, 'lie', { bed: 3, left: true, inside: POD_IN }], ['floor', 318, 0, 'stand']],
 };
 ROOM_SPOTS.bunks = ROOM_SPOTS.dorm; // the Bunk room: a dorm of two
 
