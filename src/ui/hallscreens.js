@@ -163,7 +163,7 @@ export function renderHallPage(d) {
     return `<li class="sec ${held ? '' : 'is-locked'}"><strong>${esc(p.name)}</strong> <span class="muted small">${held ? `${n} ${n === 1 ? 'defence' : 'defences'}` : x?.part === p.id ? `next · ${money(p.cost)}` : `opens at level ${p.lvl}`}</span><br><span class="small ${held ? '' : 'muted'}">${esc(p.about)}</span></li>`;
   }).join('');
   // Inside a building (on Build): back to the compound, the building's name and who sleeps there.
-  const buildHead = bld ? `<div class="hx-bhead"><div class="hx-bhead__l"><button class="linkbtn" data-action="hall-compound">‹ The compound</button><h2 class="btitle">${esc(bld.name)}</h2><span class="muted small">${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in</span></div><div class="hx-bhead__r">${floorButton(state, d, bld.id, pick)}</div></div>` : '';
+  const buildHead = bld ? `<div class="jx-ph hx-bph"><button class="hx-bph__back" data-action="hall-compound" aria-label="Back to the compound">‹ Compound</button><h2 class="jx-ph__t"><i class="jx-light jx-light--new" aria-hidden="true"></i><span class="jx-ph__pre" aria-hidden="true">Building // </span>${esc(bld.name)}</h2><span class="jx-ph__r"><span class="hx-bph__beds"><b>${bld.who.length}/${bld.beds}</b> ${bld.beds === 1 ? 'bed' : 'beds'}</span>${floorButton(state, d, bld.id, pick)}</span></div>` : '';
   // B of docs/mockups/2026-12-08-hall-page/ (owner, 2026-12-09: "Yes add the switcher and rename the tab, then build B"): Tong's
   // instrument look. The head: back, the switcher between our halls, the four tabs (Status, was Overview), a status line. On Status,
   // Crew and Grow the hall's file leads (its district's street, full width, and six readouts); Build keeps the plan and its tools.
@@ -236,7 +236,7 @@ export function renderHallPage(d) {
         <p class="small bdef">${defenceLine(state, d)}</p><h2>Outside</h2><ul class="secs">${outside}</ul>`}`;
   // Build: the plan and its tools as before (inside a building, or building defences in place, too).
   const buildTab = `<section class="jx-panel hallpage hx-build hx-fill ${wide ? 'is-wide' : ''} ${bld ? 'is-inside is-side' : ''} ${view && !bld ? 'is-building' : ''}">
-      ${bld ? `<div class="hx-build__head">${buildHead}</div>` : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">floor ${floorUsed(h)}/${floorOf(h)}</span></div>`}
+      ${bld ? buildHead : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">floor ${floorUsed(h)}/${floorOf(h)}</span></div>`}
       <div class="hallpage__cols is-build"><div class="hallpage__map">${buildMap}</div><div class="hallpage__side">${buildSide}</div></div></section>`;
   return `<div class="jx tx hx hx-hallpage">${head}<div class="hx-main">${tab === 'build' ? buildTab : `${file}${tab === 'crew' ? crewTab : tab === 'grow' ? growTab : statusTab}`}</div></div>`;
 }

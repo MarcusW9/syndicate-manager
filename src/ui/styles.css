@@ -5577,19 +5577,20 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 /* Build: the plan and its tools, as before, in a panel */
 .hx .hx-build { max-width: none; padding: 0 0 14px; }
 .hx .hx-build .hallpage__cols { padding: 0 14px; }
-.hx .hx-build__head { padding: 8px 16px 0; }
-/* inside a building: one row over the picture (2026-12-12, owner: the head's rows left the building small) */
-.hx-bhead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.hx-bhead__l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; }
-.hx-bhead .btitle { margin: 0; }
-.hx-bhead__r { margin-left: auto; }
-.hx-bhead .sv-floor { margin: 0; }
-/* on a desktop the head takes the page's two columns, so Add a floor sits over the side column and lines up with its heading */
-@media (min-width: 1100px) {
-  .hx .hx-build__head { padding: 8px 14px 12px; }
-  .hx-bhead { display: grid; grid-template-columns: minmax(0, 65fr) minmax(300px, 35fr); gap: 22px; }
-  .hx-bhead__r { margin-left: 0; }
+/* inside a building (2026-12-12): the panel head the compound has, Building // its name, with a way back on the left and its beds,
+   floors and Add a floor on the right; the picture takes the rest of the height */
+.hx-bph { flex-wrap: wrap; gap: 4px 12px; padding: 4px 16px 4px 0; margin-bottom: 12px; }
+.hx-bph__back { align-self: stretch; min-height: var(--tap); margin: -4px 0; padding: 0 14px; background: none; border: 0; border-right: 1px solid var(--dsp-hair); color: var(--dsp-teal); font: 600 0.72rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.hx-bph__back:hover, .hx-bph__back:focus-visible { background: rgba(111, 184, 176, 0.08); }
+.hx-bph .jx-ph__r { flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
+.hx-bph__beds b { color: var(--text); font: 600 0.9rem var(--display); }
+.hx-bph .sv-floor { color: var(--muted); }
+.hx-bph .sv-floor__b.is-on { background: rgba(61, 232, 216, 0.14); }
+@media (max-width: 699px) {
+  .hx-bph .jx-ph__r { flex: 1 1 100%; justify-content: flex-start; margin-left: 0; padding: 0 0 4px 14px; }
+  .hx-bph__back { margin: 0; align-self: center; }
 }
+
 @media (max-width: 699px) {
   .hx .jx-head { flex-wrap: wrap; }
   .hx-switch { order: 2; flex-basis: 100%; margin: 0; }
@@ -5902,7 +5903,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .sv-room.is-on::before { background: #0b3a38; box-shadow: inset 0 0 0 1px var(--accent-2); }
 .sv-room:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -10px; }
 .sv-pick { position: absolute; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 3px var(--accent-2), inset 0 0 40px rgba(61, 232, 216, 0.25); }
-.sv-floor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+.sv-floor { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
 .sv-sheet .btiles { margin-top: 8px; }
 .sv-sheet .btile.is-off { opacity: 0.55; }
 /* A raid's day in the side view (2026-12-10, owner's pick "Side view alarm"): the red wash pulses, the banner says it, and

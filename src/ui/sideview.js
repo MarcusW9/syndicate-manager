@@ -233,9 +233,9 @@ export function floorButton(state, district, partId, pick = null) {
   const hall = hallIn(state, district);
   if (!hall) return '';
   const n = floorsOf(hall, partId), most = floorRange(partId)[1];
-  if (n >= most) return `<p class="small muted sv-floor">${n} ${n === 1 ? 'floor' : 'floors'}, as high as it goes.</p>`;
+  if (n >= most) return `<span class="sv-floor">${n} ${n === 1 ? 'floor' : 'floors'} · as high as it goes</span>`;
   const on = pick === 'floor';
-  return `<div class="sv-floor"><button class="btn ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|floor`)}" aria-pressed="${on}" aria-label="${esc(`Add a floor: ${floorName(n).toLowerCase()}, two rooms, ${money(ROOMS.floorCost)}`)}">+ Add a floor · ${esc(money(ROOMS.floorCost))}</button><span class="small muted">${n} of ${most} floors</span></div>`;
+  return `<span class="sv-floor">${n} of ${most} floors</span><button class="tx-btn sv-floor__b ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|floor`)}" aria-pressed="${on}" aria-label="${esc(`Add a floor: ${floorName(n).toLowerCase()}, two rooms, ${money(ROOMS.floorCost)}`)}">+ Add a floor · ${esc(money(ROOMS.floorCost))}</button>`;
 }
 
 // ---- in the page: the rig, taps, and walking about -----------------------------------------------------------------------
