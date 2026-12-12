@@ -49,6 +49,7 @@
 
   Kit.ability({
     id: 'shotgun', name: 'Shotgun into a paper drone swarm',
+    added: '2026-12-09', inGame: false,
     decided: 'Run in, point-blank and From range: spread thin, with the pump card’s recoil and brass shell on every blast (owner, 2026-12-09). Damage falls off with distance; everyone in the cone is hit. Not built yet: waits for the shotgun item (/add-weapon) and the paper swarms.',
     rules: 'Proposal (drafts/PROPOSAL-weapon-types.md 5, 6): a spread; one shot hits 2-3 bodies of the same group, each hit smaller; plates stop most of it. The paper swarm: many small drones of 10 HP, no plate, a poor aim, down in one hit. Vex fires twice: the near group, then the far one (fewer reach at range).',
     variants: [

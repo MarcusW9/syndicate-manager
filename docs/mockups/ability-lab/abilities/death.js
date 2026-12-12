@@ -31,6 +31,7 @@
 
   Kit.ability({
     id: 'death', name: 'A runner falls (death)',
+    added: '2026-11-28', inGame: true,
     decided: 'Slow motion, camera pushes in (owner, 2026-11-28: "slowmo for now"), with KILLED in the bar instead of GONE. Built: ui/fightstage.js FALL.',
     rules: "A runner killed in a fight: bled out after \"keep fighting\", left behind, or on committed risk (core/runfight.js, the stage's fall with dead: true). Lighter: one going down at death's door, where the crew calls you in.",
     variants: [

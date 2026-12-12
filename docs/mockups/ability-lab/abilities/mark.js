@@ -3,6 +3,7 @@
   const { wait, tween, P, ring, sparks, float, el, grow, fade, bolt, ease } = Kit;
   Kit.ability({
     id: 'mark', name: 'Mark (Spotter’s Eye)',
+    added: '2026-11-19', inGame: true,
     rules: 'A hit marks the target (marked in core/fight.js); the crew’s next shots at it are easier/stronger until it clears.',
     decided: "Reticle lock (slams on, then a crosshair with a diamond tag). Built; the converging lines from shooters are not built yet.",
     variants: [

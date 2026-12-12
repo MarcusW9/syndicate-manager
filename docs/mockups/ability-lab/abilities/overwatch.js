@@ -7,6 +7,7 @@
   const hit = (u, id, n) => { const b = P(u, id); sparks(u, b, '#fff3b0', 8, 12); ring(u, b, '#ffd860', 20, 420, 2); dmg(u, id, n); float(u, b, '−' + n, '#ffb0b8'); shake(u, id, 260); };
   Kit.ability({
     id: 'overwatch', name: 'Overwatch (perch)',
+    added: '2026-11-20', inGame: true,
     rules: 'A runner off the map on a perch: one shot a round from a rifle (open ground only, 2 uses, heat +1) or one action from a drone (sees indoors, 3 uses, neural load). Fired from the perch point (fire step with from: perch).',
     decided: "Glint, laser, crack for the rifle and the drone strafe for the drone kit (owner, 2026-11-20). Built in fightstage.js overwatch().",
     variants: [

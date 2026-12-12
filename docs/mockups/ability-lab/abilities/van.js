@@ -12,6 +12,7 @@
   const vexRuns = (u, ms, stop = .6) => { const o = u.tok.V; const from = o.pos; const to = lerp(from, VAN, stop); return tween(ms, (t) => { const p = lerp(from, to, t); o.g.setAttribute('transform', `translate(${p[0]} ${p[1]})`); }, ease.io).then(() => { o.pos = to; }); };
   Kit.ability({
     id: 'van', name: 'Van call (extraction)', scene: { hurt: { J: .15 } },
+    added: '2026-11-20', inGame: true,
     rules: 'The van pulls in at round 3 and leaves 4 rounds later. Everyone makes for it; a downed runner is carried in. On its last round with someone outside the player leaves on time or holds it 2 more rounds for +1 heat; anyone not aboard is left behind (vanIn, vanHeld, vanCantWait; vanOdds).',
     decided: "Clock ring and the hold, drawn more cyberpunk than this mock (owner, 2026-11-20): a segmented HUD ring with targeting brackets, a scan ring, a glitching label and square boarding pips. Built in fightstage.js (vanRun, vanTick). The other looks stay here.",
     variants: [

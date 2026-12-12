@@ -6,6 +6,7 @@
   const shoot = async (u) => { const a = P(u, S), b = P(u, T); const bw = bow(u, S, b, COL); await tween(280, (t) => bw.draw(t), ease.out); bw.draw(0); const g = await fly(u, a, b, 260, { col: COL, streak: COL, e: ease.in }); dmg(u, T, 7); float(u, b, '−7'); shake(u, T, 220); setTimeout(() => fade(bw, 300), 300 * Kit.st.S); return g; };
   Kit.ability({
     id: 'pinned', name: 'Pinned (Pinning Shot)',
+    added: '2026-12-07', inGame: true,
     rules: "A bow hit past the plate pins the target: its shot this round is cancelled, or, if it has none left, next round's card is spent (core/fight.js put, telegraph). The same status as Short Circuit's.",
     decided: 'Pinned to the spot (owner, 2026-12-07). Built: ui/fightstage.js STATUS_LOOK.pinned (the arrow standing at the feet, tether, halo) and pinOn (the ring, the aim that snaps, PINNED). The stage has no aim lines, so the snap is a short red line off the body. Its resting look was then picked as Straining at the line (pinrest.js), which replaced the halo.',
     variants: [

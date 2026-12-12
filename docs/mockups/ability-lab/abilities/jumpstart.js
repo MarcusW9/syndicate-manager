@@ -1,4 +1,4 @@
-// Jump Start (2026-12-12; a proposal, nothing built). Picture only.
+// Jump Start (2026-12-12; picked and built the same day). Picture only.
 // The scene on every card: Guard D shoots Vex, and Vex goes down (tipped over, grey). Kade carries Jump Start: the moment a crewmate drops,
 // one jolt brings them back to their feet with a little HP (draft: 10). Once a fight, no roll, free (it is not Kade's action). The "Now" card
 // is what happens today: Vex stays down, and on committed risk would start to bleed.
@@ -41,6 +41,7 @@
 
   Kit.ability({
     id: 'jumpstart', name: 'Jump Start',
+    added: '2026-12-12', inGame: true,
     decided: 'Arc across the floor (owner, 2026-12-12: "arc across the floor, build it"). Built the same day: ui/fightstage.js step jumpStart, the move in data/builds.js MOVES.jumpStart (tech 8 and medical 8).',
     rules: 'Built (2026-12-12; the owner\'s pick from the next abilities): a shock move. Once a fight, the moment a crewmate goes down, the runner who carries it (standing, in the fight, not making for the van) jolts them back to their feet with a little HP (draft: 10). No roll, and it is not the runner\'s action: they still act that round. Not on themselves. It protects the crew: a down that would bleed on committed risk is undone once, so committed is a little safer without being free. Gate a draft (tech 8, suits a tech; a medic reads medical). Numbers are drafts until a sim.',
     variants: [

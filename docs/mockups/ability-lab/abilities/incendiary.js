@@ -4,6 +4,7 @@
   const flames = (u, p, n = 8, ms = 900) => { for (let i = 0; i < n; i++) setTimeout(() => { const c = el('circle', { cx: p[0] + (Math.random() - .5) * 14, cy: p[1] + 4, r: 2 + Math.random() * 2, fill: i % 2 ? '#ffb040' : '#ff6a2a' }, u.fx); tween(ms * .7, (e) => { c.setAttribute('cy', p[1] + 4 - e * 18); c.setAttribute('r', (2 + Math.random()) * (1 - e * .7)); c.style.opacity = 1 - e; }).then(() => c.remove()); }, i * (ms / n) * Kit.st.S); };
   Kit.ability({
     id: 'incendiary', name: 'Incendiary rounds',
+    added: '2026-11-20', inGame: true,
     rules: 'A hit that gets past the plate sets the target burning: −10 HP at the round’s end, for 2 rounds (burning in core/fight.js; tick step in fightstage.js).',
     decided: "Rising embers on the burning status and a burst at each tick. Built.",
     variants: [

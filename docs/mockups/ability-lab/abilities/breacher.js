@@ -6,6 +6,7 @@
   const fireAt = async (u, id, text) => { const b = P(u, id); await bolt(u, P(u, 'V'), b, '#fff3b0', 220, 1.6); sparks(u, b, Y, 8, 12); ring(u, b, Y, 22, 420, 2); dmg(u, id, 20); float(u, b, text, '#ffd84d'); shake(u, id, 260); };
   Kit.ability({
     id: 'breacher', name: 'Breacher',
+    added: '2026-11-19', inGame: true,
     rules: 'An armour crack (or a hit on a marked enemy) exposes the next armoured enemy in that group. Its next hit ignores the plate, deals 10 HP extra and uses the exposure up (exposed in core/fight.js).',
     decided: "Breaching charge. Built: a blinking charge on the exposed plate; the next hit sets it off (flash, plate halves fly, 'Pierced').",
     variants: [

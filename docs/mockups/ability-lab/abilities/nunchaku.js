@@ -54,6 +54,7 @@
 
   Kit.ability({
     id: 'nunchaku', name: 'Nunchaku',
+    added: '2026-12-02', inGame: true,
     decided: 'Spin and flurry (owner, 2026-12-02). Built: data/fightLooks.js CLOSE_WEAPON_LOOKS, core/fightmap.js blowLook (r.blow), ui/fightstage.js flurry() and crack(); a lit pair takes its tier colour.',
     rules: 'A close weapon (¥700, Close combat +1, damage 3): rolls Close combat, ignores cover, Strength adds HP to the hit; a round spent closing in, then the runner stands beside the group and strikes. A Verified pair has light running down both rods. Today it borrows bare hands\' look.',
     variants: [

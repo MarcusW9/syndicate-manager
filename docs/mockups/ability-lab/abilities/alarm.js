@@ -9,6 +9,7 @@
   const edgeFlash = (u, n = 3, ms = 380) => { const r = el('rect', { x: 1, y: 1, width: 358, height: 228, fill: 'none', stroke: '#ff3d5f', 'stroke-width': 5, opacity: 0 }, u.fx); return tween(n * ms, (t) => { r.style.opacity = .55 * Math.abs(Math.sin(t * Math.PI * n)); }).then(() => r.remove()); };
   Kit.ability({
     id: 'alarm', name: 'Hack alarm (the way out)',
+    added: '2026-11-20', inGame: true,
     rules: 'When the technician’s work is done the alarm brings in half the opening force again, as one group, and the fight changes from covering the hacker to a rout and a fighting retreat (b.wayOut, stage 0 to 1 in core/fight.js; alarm step in fightstage.js).',
     decided: "Siren and the surge, without the GET OUT message (owner, 2026-11-20). Built: longer siren pulse on the map edge, door rings, '+N arriving' at the door.",
     variants: [

@@ -1,4 +1,4 @@
-// Cryo: chilled and frozen (2026-12-10; drafts/PROPOSAL-elements.md 4.4). Picture only: nothing is built.
+// Cryo: chilled and frozen (2026-12-10; drafts/PROPOSAL-elements.md 4.4). Picture only; the picked looks were built 2026-12-11 with Ice Rounds.
 // The scene on every card: Guard A aims at Kade (60%), Guard C, the big threat, aims at Joss (75%). Today the guards' shots
 // land before the crew acts. Mara fires a cryo shot at C: C is chilled, so its shot now comes after the crew's. Kade and Vex
 // drop C first, and the threat that was shown never fires. Card C plays the second step: C already chilled, a second chill
@@ -78,6 +78,7 @@
 
   Kit.ability({
     id: 'chill', name: 'Cryo: chilled and frozen',
+    added: '2026-12-10', inGame: true,
     decided: 'Frost on the body for chilled, then Second chill: frozen, then shattered (owner, 2026-12-10). Built 2026-12-11 with Ice Rounds (ui/fightstage.js STATUS_LOOK chilled and frozen, steps cryo, shatter and shard). Chilled became "its shot comes a round late" (the crew already acts first), so the stage says SHOT HELD, not ACTS LAST.',
     rules: "Proposal (drafts/PROPOSAL-elements.md 4.4): a chilled enemy's shown threat resolves after the crew's attacks instead of before, so the crew can drop it before it fires. A second chill freezes it: it loses its action and is brittle (the next heavy hit is doubled and shatters). Bosses chill but never freeze.",
     variants: [

@@ -107,12 +107,27 @@
   const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const busy = new Set();
 
+  // Newest first (2026-12-12): each ability says when it was mocked up (added: 'YYYY-MM-DD') and whether its picked look is in the
+  // game (inGame: true; false while it is a proposal or waits on a pick). The filter row shows all, in game, or not yet.
+  const fmtDay = (d) => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   function render(root) {
+    const order = abilities.map((a, i) => [a, i]).sort(([a, i], [b, j]) => (b.added || '').localeCompare(a.added || '') || j - i).map(([a]) => a);
+    const nIn = abilities.filter((a) => a.inGame).length;
+    const filt = h('div', 'filt');
+    const ways = [['all', `All (${abilities.length})`], ['in', `In game (${nIn})`], ['not', `Not yet (${abilities.length - nIn})`]];
+    for (const [k, t] of ways) { const b = h('button', '', t); b.dataset.k = k; filt.append(b); }
+    root.append(h('p', 'count', 'Newest first. In game: the picked look is built in the fights. Not yet: a proposal, or waiting on a pick.'), filt);
     const index = h('div', 'chips'); root.append(index);
-    for (const a of abilities) {
-      const chip = h('a', 'chip-link', a.name); chip.href = '#' + a.id; index.append(chip);
+    const rows = [];
+    for (const a of order) {
+      const way = a.inGame ? 'in' : 'not';
+      const chip = h('a', 'chip-link' + (a.inGame ? '' : ' no'), a.name); chip.href = '#' + a.id; index.append(chip);
       const sec = h('section'); sec.id = a.id; root.append(sec);
-      sec.append(h('h2', '', a.name), h('p', 'rules', `<b>In the game:</b> ${a.rules}`));
+      rows.push([way, chip, sec]);
+      const head = h('h2', '', a.name);
+      head.append(h('span', 'badge ' + way, a.inGame ? 'In game' : 'Not yet'));
+      if (a.added) head.append(h('span', 'when', fmtDay(a.added)));
+      sec.append(head, h('p', 'rules', `<b>In the game:</b> ${a.rules}`));
       if (a.decided) sec.append(h('p', 'decided', `Decided: ${a.decided}`));
       const playAll = h('button', '', 'Play all ' + a.name); sec.append(playAll);
       const plays = [];
@@ -134,9 +149,15 @@
     }
     const sum = h('div', 'card'); sum.append(h('h3', '', 'Your picks'));
     const out = h('pre', 'picks'); const copy = h('button', '', 'Copy picks'); sum.append(out, copy); root.append(sum);
-    const summary = () => { out.textContent = abilities.map((a) => `${a.id}: ${picks[a.id] ?? '(none yet)'}`).join('\n'); };
+    const summary = () => { out.textContent = order.map((a) => `${a.id}: ${picks[a.id] ?? '(none yet)'}`).join('\n'); };
     copy.onclick = () => { try { navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied'; } catch (e) { copy.textContent = 'Select the text above'; } };
     summary();
+    const show = (k) => {
+      filt.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+      for (const [way, chip, sec] of rows) chip.hidden = sec.hidden = k !== 'all' && k !== way;
+    };
+    filt.onclick = (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.k); };
+    show('all');
   }
   // A billowing cloud (2026-12-11, the Frost Grenade's picked look; shared by frost pieces): soft puffs inside one group, blurred and churned
   // by an animated turbulence filter, rolling out low from `at` to about R, then drifting and thinning over `linger`. onEdge(edge) is

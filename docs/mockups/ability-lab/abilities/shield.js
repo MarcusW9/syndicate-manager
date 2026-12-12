@@ -3,6 +3,7 @@
   const { wait, tween, P, ring, sparks, float, shake, el, grow, fade, glow, bolt } = Kit;
   Kit.ability({
     id: 'shield', name: 'Shield (protect)',
+    added: '2026-11-20', inGame: true,
     rules: 'A protector covers an ally: a shot at the ally is taken by the protector’s plates (shieldedBy / dome in fightstage.js).',
     decided: "Step in front: the plate. Built in the dome step.",
     variants: [

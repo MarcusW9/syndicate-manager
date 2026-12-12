@@ -48,6 +48,7 @@
 
   Kit.ability({
     id: 'frostgrenade', name: 'Frost Grenade',
+    added: '2026-12-11', inGame: true,
     decided: 'Canister and cloud, billowing (owner, 2026-12-11: "more cloud like", then "yes build it"). Built the same day: ui/fightstage.js frostCloud (step frostCloud), the move in data/builds.js MOVES.frostGrenade.',
     rules: 'Proposal (drafts/PROPOSAL-elements.md 4.4, the cryo grenade): a move, once a fight, used instead of an attack. It chills every enemy in one group and does no damage: each one\'s shot this round is held and comes a round late (as Ice Rounds\' chill). Carried with Ice Rounds, the next Ice Rounds hit on any of them freezes it (a second chill), which today\'s fights almost never give.',
     variants: [

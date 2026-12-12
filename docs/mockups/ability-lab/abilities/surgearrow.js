@@ -11,6 +11,7 @@
   const person = async (u) => { await wait(500); const g = await shoot(u, H); const p = P(u, H); dmg(u, H, 7); float(u, p, '−7'); shake(u, H, 200); fade(g, 200); lint(u, p, 6); await wait(700); };
   Kit.ability({
     id: 'surgearrow', name: 'Surge Arrow (was the bow\'s Short Circuit)',
+    added: '2026-12-07', inGame: true,
     rules: 'A shock-headed arrow: a hit, or one that only cracks a plate, pins a machine (the same pinned status as Pinning Shot); people are untouched and nothing is said.',
     decided: 'Spark crawl and blackout (owner, 2026-12-07). Built: core/runfight.js statusesOf draws a Surge Arrow pin as `shorted`; ui/fightstage.js STATUS_LOOK.shorted (slow sparks; the token\'s ring dimmed in styles.css) and pinOn (the zaps, SHORTED).',
     variants: [

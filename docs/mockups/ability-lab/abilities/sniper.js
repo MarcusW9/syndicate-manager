@@ -31,6 +31,7 @@
 
   Kit.ability({
     id: 'sniper', name: 'Long rifle: the sniper, every round',
+    added: '2026-12-09', inGame: false,
     decided: 'Scope marks the next target; headshot gets a beat (owner, 2026-12-09). Not built yet: the look waits for the sniper every round to be built in the engine (drafts/PROPOSAL-weapon-types.md 3, with its sims).',
     rules: 'Proposal (drafts/PROPOSAL-weapon-types.md 3): the sniper on the perch fires once a round at a target in the open, before the crew; the first shot makes the fight loud (heat once); a strong hit is the headshot. After their second shot the perch can be spotted and shot at; Relocate skips a shot and wastes that threat (on cautious and steady they move by themselves once hurt).',
     variants: [
