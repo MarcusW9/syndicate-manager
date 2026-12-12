@@ -3129,7 +3129,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 /* The rarity as the picture's background too (owner, 2026-12-10: "on the other pages where the loot is they can stay normal but give them the
    background colour for rarity"): the drawing's own dark backdrop (.gearart__bg) is cleared and the frame is filled in the tier's colour. */
 .tierframe { --tc: var(--tier-grey); background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 42%, #0b0d12), color-mix(in srgb, var(--tc) 16%, #0b0d12)) !important; }
-.tierframe .gearart__bg { fill: transparent; }
+.tierframe .gearart__bg, .tierframe .gearart__tint { fill: transparent; } /* the drawing's own tint too: it sat offset from the frame in the spoils card (2026-12-12) */
 .tierframe--green { --tc: var(--tier-green); }
 .tierframe--blue { --tc: var(--tier-blue); }
 .tierframe--purple { --tc: var(--tier-purple); }
@@ -6028,3 +6028,6 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 
 /* Save › Credits (2026-12-11): the credit's links in the skin's cyan, not the browser's blue and purple. */
 .credits a, .credits a:visited { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Tap to skip (2026-12-12): a quiet hint in the face-off's corner; a tap on the map ends the face-off and the hold (ui/watch.js skipWait). */
+.duel__skip { position: absolute; right: 10px; bottom: 8px; color: var(--muted); font: 600 0.62rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; }
