@@ -47,6 +47,13 @@
 
   const float = (u, at, text, color = '#ff8a98') => { const t = el('text', { class: 'float', x: at[0], y: at[1] - 14, fill: color }, u.fx); t.textContent = text; tween(900, (e) => { t.setAttribute('y', at[1] - 14 - e * 10); t.style.opacity = 1 - Math.max(0, (e - 0.7) / 0.3); }).then(() => t.remove()); };
   const label = (u, at, text, color = '#f2d541') => { const t = el('text', { class: 'tag-svg', x: at[0], y: at[1] }, u.fx); t.style.fill = color; t.textContent = text; return t; };
+  const groupBox = (u, ids, name) => {
+    const pts = ids.map((id) => P(u, id)), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x = Math.min(...xs) - 18, y = Math.min(...ys) - 18;
+    const w = Math.max(...xs) - Math.min(...xs) + 36, h = Math.max(...ys) - Math.min(...ys) + 36;
+    el('rect', { x, y, width: w, height: h, fill: 'none', stroke: '#697787', 'stroke-width': 1, 'stroke-dasharray': '4 3' }, u.fx0);
+    label(u, [x + w / 2, y - 5], name, '#a8b4c3');
+  };
   const ring = (u, at, color, r1 = 16, ms = 420, w = 2) => { const c = el('circle', { cx: at[0], cy: at[1], r: 3, fill: 'none', stroke: color, 'stroke-width': w }, u.fx); tween(ms, (e) => { c.setAttribute('r', 3 + (r1 - 3) * e); c.style.opacity = 1 - e; }).then(() => c.remove()); };
   const sparks = (u, at, color, n = 6, len = 10, ms = 360) => { for (let i = 0; i < n; i++) { const a = (Math.PI * 2 * i) / n + Math.random() * 0.5; const l = el('line', { stroke: color, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, u.fx); tween(ms, (e) => { const r0 = 3 + len * e * 0.4, r1 = 3 + len * e; l.setAttribute('x1', at[0] + Math.cos(a) * r0); l.setAttribute('y1', at[1] + Math.sin(a) * r0); l.setAttribute('x2', at[0] + Math.cos(a) * r1); l.setAttribute('y2', at[1] + Math.sin(a) * r1); l.style.opacity = 1 - e; }, ease.out).then(() => l.remove()); } };
   const shake = (u, id, ms = 300) => { const o = u.tok[id]; const [x, y] = o.pos; return tween(ms, (e) => { o.g.setAttribute('transform', `translate(${x + (1 - e) * 3 * Math.sin(e * 40)} ${y})`); }).then(() => o.g.setAttribute('transform', `translate(${x} ${y})`)); };
@@ -64,6 +71,18 @@
   // An extra token (an arrival): Kit.spawn(u, 'E', [x, y], 'foe') adds it to the scene and returns { g, pos }, movable with Kit.moveTo.
   function spawn(u, label, at, cls = 'foe') { const g = el('g', { class: 'tok ' + cls, transform: `translate(${at[0]} ${at[1]})` }, u.fx0.parentNode.insertBefore(el('g', {}), u.fx)); el('circle', { class: 'b', r: 10 }, g); el('text', {}, g).textContent = label; return { g, pos: at }; }
   const moveTo = (o, to, ms, e = ease.io) => { const from = o.pos; o.pos = to; return tween(ms, (t) => { const p = lerp(from, to, t); o.g.setAttribute('transform', `translate(${p[0]} ${p[1]})`); }, e); };
+  function scoutDrone(u, at) {
+    const g = el('g', { transform: `translate(${at[0]} ${at[1]})` }, u.fx);
+    el('path', { d: 'M0 -5L5 0L0 5L-5 0Z', fill: '#3de8d8' }, g);
+    el('path', { d: 'M-4 -2L-9 -5M4 -2L9 -5M-4 2L-9 5M4 2L9 5', stroke: '#3de8d8', 'stroke-width': 1.3, fill: 'none' }, g);
+    for (const [x, y] of [[-10, -6], [10, -6], [-10, 6], [10, 6]]) el('circle', { cx: x, cy: y, r: 1.7, fill: '#ffd27a' }, g);
+    return g;
+  }
+  async function flyDrone(u, from, to, ms = 560) {
+    const a = P(u, from), b = P(u, to), g = scoutDrone(u, a);
+    await tween(ms, (t) => { const p = lerp(a, b, t); g.setAttribute('transform', `translate(${p[0]} ${p[1]})`); });
+    return g;
+  }
   // An armour plate on a foe: two arcs round the token (the same shape the game draws). Returns the group; plate.split() cracks it open.
   function plate(u, id, color = '#3de8d8') { const [x, y] = P(u, id); const g = el('g', { transform: `translate(${x} ${y})` }, u.fx); const top = el('path', { d: 'M-12 -4A12.5 12.5 0 0 1 12 -4', fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' }, g), bot = el('path', { d: 'M-12 4A12.5 12.5 0 0 0 12 4', fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' }, g); g.top = top; g.bot = bot; return g; }
 
@@ -112,7 +131,7 @@
     for (const a of abilities) {
       const chip = h('a', 'chip-link', a.name); chip.href = '#' + a.id; index.append(chip);
       const sec = h('section'); sec.id = a.id; root.append(sec);
-      sec.append(h('h2', '', a.name), h('p', 'rules', `<b>In the game:</b> ${a.rules}`));
+      sec.append(h('h2', '', a.name), h('p', 'rules', `<b>${a.proposed ? 'Proposal · not built or balance-tested:' : 'In the game:'}</b> ${a.rules}`));
       if (a.decided) sec.append(h('p', 'decided', `Decided: ${a.decided}`));
       const playAll = h('button', '', 'Play all ' + a.name); sec.append(playAll);
       const plays = [];
@@ -138,5 +157,5 @@
     copy.onclick = () => { try { navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied'; } catch (e) { copy.textContent = 'Select the text above'; } };
     summary();
   }
-  window.Kit = { ang, bow, arrow, place, fly, lint, threat, spawn, moveTo, plate, el, st, wait, tapWait, ease, tween, lerp, arcPt, scene, P, setHp, dmg, heal, focus, use, float, label, ring, sparks, shake, bolt, grow, fade, orb, glow, bars, dim, gone, NAME, COL, ability, render, abilities, CREW, FOES };
+  window.Kit = { ang, bow, arrow, place, fly, flyDrone, lint, threat, spawn, moveTo, plate, el, st, wait, tapWait, ease, tween, lerp, arcPt, scene, P, setHp, dmg, heal, focus, use, float, label, groupBox, ring, sparks, shake, bolt, grow, fade, orb, glow, bars, dim, gone, NAME, COL, ability, render, abilities, CREW, FOES };
 })();

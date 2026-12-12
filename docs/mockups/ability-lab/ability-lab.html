@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Ability Lab</title>
 <style>
 :root{--bg:#0a0c0f;--panel:#12151b;--line:#2a303b;--text:#e9ecf1;--mute:#8b93a3;--red:#ff3d5f;--cy:#3de8d8;--yel:#f2d541}
@@ -31,7 +32,7 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 .float{font:700 11px Rajdhani,system-ui;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:3px}
 </style></head><body>
 <h1>Ability Lab</h1>
-<p>Every special move and status, drawn three ways at phone width. Tap Play, tap Pick on the one you like, then Copy picks and paste them to Claude. Nothing here touches the game.</p>
+<p>Compare current fight looks and unbuilt skill proposals at phone width. Play each variant, tap Pick on the one you like, then Copy picks and paste them to Claude. Proposal cards are not game mechanics.</p>
 <div class="ctl row">
   <label>Slow-down <input id="slow" type="range" min="0.5" max="2.5" step="0.1" value="1" style="width:120px"> <span id="slowv">1.0×</span></label>
   <label><input id="tapstep" type="checkbox"> Tap map to step</label>
@@ -67,6 +68,11 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 <script src="abilities/sniper.js"></script>
 <script src="abilities/shotgun.js"></script>
 <script src="abilities/suppress.js"></script>
+<script src="abilities/groupsweep.js"></script>
+<script src="abilities/relaymark.js"></script>
+<script src="abilities/courierdrone.js"></script>
+<script src="abilities/kite.js"></script>
+<script src="abilities/faultline.js"></script>
 <!-- ABILITIES:END -->
 <script>
 document.getElementById('slow').oninput = (e) => { Kit.st.S = +e.target.value; document.getElementById('slowv').textContent = Kit.st.S.toFixed(1) + '×'; };
