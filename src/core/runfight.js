@@ -56,7 +56,7 @@ export const fightSnapshot = (b) => ({
  * the picture can show a protector leaning to who they cover. null when the fight has no spots. Staging only.
  */
 export function stageOf(b, actions = null) {
-  const lay = layoutFight(b);
+  const lay = layoutFight(b, b.spots, { bound: true });
   if (!lay) return null;
   const act = new Map((actions ?? []).map((a) => [a.opId, { kind: a.action, target: a.target ?? null }]));
   const trim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== false));

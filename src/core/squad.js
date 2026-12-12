@@ -62,7 +62,10 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
     const diff = incidentDifficulty(template, am, inc);
     const parts = difficultyParts(template, am, inc, template.baseThreat ?? template.threat);
     const base = { id, name: inc.name, zone, where: sometimes ? 'Sometimes, inside' : ZONE_NOTE[zone], danger: !!inc.danger, diff, parts };
-    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true }) : null;
+    // The job as the incident's roll sees it at the start (core/mission.js incidentContext): its difficulty and situations, so a trait that reads
+    // them (Cautious on a very hard roll, 2026-12-12; Overconfident) shows on the read as it will on the roll.
+    const job = { situations: inc.situations ?? [], difficulty: diff, safest: false, district: template.district };
+    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true, job }) : null;
     if (!h) return { base, zone, diff, h: null, fights: false };
     const save = inc.danger ? bestSave({ victim: h.roll.op, able: crew, overwatch: ow, overwatchOp: ow ? overwatch.op : null, zone, diff }) : null;
     // Unsaved danger becomes a fight: a fight won with nobody at death's door counts as getting

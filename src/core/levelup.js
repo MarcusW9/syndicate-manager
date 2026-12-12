@@ -53,12 +53,12 @@ export function checkLevelUps(state) {
 }
 
 /**
- * The player's pick: learn a ready skill at an open level-up. Returns new state (unchanged if the pick isn't allowed).
+ * The player's pick: learn a ready skill, any time it is Ready (2026-12-12; was only at an open level-up, which is now just the announcement). Returns new state (unchanged if the pick isn't allowed).
  * slot 'move' | 'payload' | 'spec'.
  */
 export function learnSkill(state, opId, slot, id) {
   const op = state.crew.find((o) => o.id === opId);
-  if (!op || !levelUpOpen(op) || !readySkills(op).some((i) => i.slot === slot && i.id === id)) return state;
+  if (!op || isFreelancer(op) || !readySkills(op).some((i) => i.slot === slot && i.id === id)) return state; // any time it is Ready (2026-12-12); the level-up is only the nudge
   const def = SOURCES[slot][id];
   const next = { ...op, history: [...(op.history ?? []), `Day ${state.day}: learned ${def.name}`], pickAt: op.jobsWithCrew ?? 0, levelUp: null };
   if (slot === 'spec') next.spec = { id, day: state.day };

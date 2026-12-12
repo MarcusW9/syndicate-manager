@@ -183,6 +183,7 @@ test('nobody dies without "push on", and every exit brings everyone home, with W
 test('the spotted penalty goes once the alert is maxed: nothing left to hide', () => {
   const s = createNewGame({ seed: 9, startCrew: 'fresh' });
   const crew = s.crew.slice(0, 4);
+  for (const op of crew) op.traits = []; // the spotted rule alone: a Quiet Company never counts, and born traits that read the alert would move both numbers
   const low = crewRoll(crew, 'stealth', { approach: 'stealth', recommended: 2, alert: 0 });
   const max = crewRoll(crew, 'stealth', { approach: 'stealth', recommended: 2, alert: ALERT_MAX });
   assert.ok(low.notes.some((n) => /inside −/.test(n)));

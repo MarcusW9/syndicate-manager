@@ -43,7 +43,9 @@ The agreed order (owner, 2026-11-16): **the save fix (done, #185), then builds, 
 
 ## Open branches
 
-No open PRs. The remote was cleared of squash-merged leftovers on 2026-11-18 (about 150 branches; GitHub's "automatically delete head branches" is on). Five older branches were kept because their work may not be in `main`: `claude/tongs-overreach-e2-v70` (E2, save v70), `claude/awesome-cerf-p09fsh` (handoffs, medical proposal), `claude/hopeful-noether-me42zb` (swarm proposal), `claude/vigilant-dijkstra-87smp8` (decision-log rows), `claude/brave-clarke-eux927` (hall bunk-room art). Check each before deleting.
+**Open PR: `live-view-bounding` (#370), fights on the map bound between cover each round (step 1 of the owner's plan; decision log row 2026-12-12).** The session that built it ran out of disk (os error 28) while it had uncommitted **step 3** work in its container, so that work may be lost: it is not on the remote. Steps 2 and 3 of the plan are not written down in the repo (only step 1 is, in the decision log row), so ask the owner what they were before building them. Check `git branch -r` for a pushed step 3 branch first. The conflict with `main` (#371) is resolved on the branch.
+
+Otherwise no open PRs. The remote was cleared of squash-merged leftovers on 2026-11-18 (about 150 branches; GitHub's "automatically delete head branches" is on). Five older branches were kept because their work may not be in `main`: `claude/tongs-overreach-e2-v70` (E2, save v70), `claude/awesome-cerf-p09fsh` (handoffs, medical proposal), `claude/hopeful-noether-me42zb` (swarm proposal), `claude/vigilant-dijkstra-87smp8` (decision-log rows), `claude/brave-clarke-eux927` (hall bunk-room art). Check each before deleting.
 
 ## Agreed rules still live
 

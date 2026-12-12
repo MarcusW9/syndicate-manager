@@ -103,7 +103,7 @@ export const INSPECTION_HOURS = {
     },
     {
       id: 'wet_sleeve_overlap',
-      situations: ['police', 'threat'],
+      situations: ['police', 'law', 'threat'],
       after: 1, order: 0,
       text: 'A Wet Sleeve patrol arrives while the inspectors are still at the counter. An officer asks whether the crew is collecting money for the Silver Fan Circle.',
       choices: [

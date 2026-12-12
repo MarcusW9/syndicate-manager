@@ -71,6 +71,7 @@ const PATHS = {
   opener: '<path d="M4 20l7-7M11 13l3-3 4 4-3 3zM14 10l2-6M18 14l6-2"/><path d="M8 6l1 2M3 11l2 1"/>', // a starting shot: Opener
   crowd: '<circle cx="12" cy="7" r="2.5"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7.5 20c0-4 2-6 4.5-6s4.5 2 4.5 6M1.5 19c0-3 1.5-5 3.5-5M22.5 19c0-3-1.5-5-3.5-5"/>', // a crowd closing in: Crowd Fighter
   plate: '<path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6z"/><path d="M13 7l-3 5 3 1-2 5"/>', // an armour plate with its weak seam: Plate Reader
+  learn: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M21 9v6"/>', // a mortarboard: Learner
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/>',
   // The tab bar (2026-11-19): shown on their own in the narrow side rail of a phone on its side (styles.css `.nav__ico`).
   n_today: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray
