@@ -1,25 +1,15 @@
-// Kite: proposed and unbuilt. Picture only.
+// Kite: proposed and unbuilt. Picture only. Looks redrawn 2026-12-12 with fx.js (camera, glow, impacts).
 (function () {
-  const { wait, tween, lerp, P, ring, sparks, bars, fade, bolt, label, groupBox, flyDrone, el } = Kit;
-  const cyan = '#3de8d8', red = '#ff8a98', gold = '#ffd27a';
-
-  function groups(u) {
-    groupBox(u, ['g1', 'g2', 'g3'], 'GROUP 1');
-    groupBox(u, ['g4'], 'GROUP 2');
-  }
-  function reticle(u, target) {
-    const p = P(u, target), g = el('g', { transform: `translate(${p[0]} ${p[1]})` }, u.fx);
-    el('path', { d: 'M0 -15V-10 M0 10V15 M-15 0H-10 M10 0H15 M0 -22L4 -18L0 -14L-4 -18Z', fill: 'none', stroke: red, 'stroke-width': 1.5 }, g);
-    ring(u, p, red, 19, 320, 1.3);
-    label(u, [p[0], p[1] - 27], 'MARKED', red);
-    return g;
-  }
-  async function hit(u) {
-    const p = P(u, 'g1');
-    await bolt(u, P(u, 'V'), p, gold, 220);
-    ring(u, p, '#ffb347', 16, 300, 1.5);
-    label(u, [p[0], p[1] - 15], 'PLATE CRACK', '#ffb347');
-    await wait(300);
+  const F = Kit.fx; const { wait, tween, P, el, bars, ease, lerp } = Kit;
+  const cyan = '#3de8d8', red = '#ff8a98', ice = '#8fd8ff';
+  function setup(u) { F.group(u, ['g1', 'g2', 'g3'], 'GROUP 1'); F.group(u, ['g4'], 'GROUP 2'); u.pl = F.plateOn(u, 'g1', ice); }
+  async function crack(u) { await F.shoot(u, 'V', 'g1'); await u.pl.crack('V'); F.callout(u, [P(u, 'g1')[0], P(u, 'g1')[1] - 22], 'PLATE CRACKED', ice, { hold: 450 }); }
+  const above = (u, id, dy = -26) => [P(u, id)[0], P(u, id)[1] + dy];
+  // A scan cone from the drone down onto a point, flickering.
+  function scan(u, from, to, ms = 360) {
+    const g = el('path', { fill: cyan, 'fill-opacity': 0.16, stroke: cyan, 'stroke-opacity': 0.5, 'stroke-width': 0.6 }, F.glow(u));
+    g.setAttribute('d', `M${from[0]} ${from[1]}L${to[0] - 12} ${to[1] + 4}L${to[0] + 12} ${to[1] + 4}Z`);
+    g.done = tween(ms, (t) => { g.style.opacity = 0.5 + 0.5 * Math.sin(t * 30); }).then(() => F.fadeOut(g, 160)); return g;
   }
 
   Kit.ability({
@@ -32,37 +22,36 @@
       feed: ["{who}’s drone lifts off and tags {target}.", "A drone from {who} settles over {target} and marks them."] },
     rules: 'Payload (Hacking 10): once per round, the first hit, armour-only crack or defeat with an eligible recipient sends an autonomous micro-drone to mark the first standing unmarked enemy in the same group, excluding the trigger. It deals no damage; if no recipient is eligible, the allowance is not spent.',
     variants: [
-      { id: 'now', tag: 'Now · comparison', name: 'Spotter marks the target', note: 'Kite is not in the game yet. This is Spotter’s Eye: the target actually hit gets a mark. Kite instead sends its drone to another enemy in the same group.',
-        async play(u) {
-          groups(u);
-          await bolt(u, P(u, 'V'), P(u, 'g1'), gold, 220);
-          reticle(u, 'g1');
-          await wait(650);
-        } },
-      { id: 'direct', tag: 'Proposal', name: 'Direct flight', note: 'The attack resolves first; once per round, a drone launches from the runner and marks the first eligible enemy in that group. It triggers on a damaging hit that leaves its target standing, a plate-only crack, or a defeat. No damage is implied. One direct flight keeps the ordinary hit quick and adds a short beat.',
+      { id: 'now', tag: 'Now · comparison', name: 'Spotter marks the target', note: 'Kite is not in the game yet. This is Spotter’s Eye: the target actually hit gets the mark. Kite instead sends its drone to another enemy in the same group.',
+        async play(u) { setup(u); await crack(u); F.lockOn(u, 'g1', red, 'MARKED'); await wait(1000); } },
+      { id: 'direct', tag: 'Proposal', name: 'Direct flight', note: 'The crack lands first. A drone lifts off Vex with a ring of air, swings over the cover on a curve with a cyan trail, stops above Guard B and bobs, a scan cone flickers down, and the brackets close: MARKED. The drone climbs away. One clean flight, about 1.3 s.',
         async play(u, svg) {
-          groups(u); bars(svg, true, 'VEX · KITE'); await wait(400);
-          await hit(u);
-          const d = await flyDrone(u, 'V', 'g2', 520);
-          reticle(u, 'g2');
-          await fade(d, 180);
-          label(u, [P(u, 'g2')[0], P(u, 'g2')[1] + 28], 'BREACHER CAN READ THIS', cyan);
-          await wait(650); bars(svg, false);
+          setup(u); bars(svg, true, 'VEX · KITE'); await crack(u);
+          const d = F.drone(u, [P(u, 'V')[0] + 6, P(u, 'V')[1] - 8]); await F.launch(u, d);
+          await F.droneTo(u, d, above(u, 'g2'), { ms: 640, bow: -0.3 }); await F.hover(d, 200);
+          await scan(u, d.pos, P(u, 'g2')).done; F.lockOn(u, 'g2', red, 'MARKED');
+          await F.droneTo(u, d, [d.pos[0] + 30, -20], { ms: 420, bow: 0.1, ease: ease.in }); d.g.remove(); await wait(600); bars(svg, false);
         } },
-      { id: 'search', tag: 'Proposal', name: 'Search, then lock', note: 'The drone briefly scans the triggering enemy’s group before locking onto the same first eligible recipient. The first qualifying trigger with a recipient uses this round’s allowance; follow-ups resolve in engine order. The extra scan costs a longer beat.',
+      { id: 'search', tag: 'Proposal', name: 'Search, then lock', note: 'The drone flies to the middle of the group and sweeps a beam across it: the guard just hit is ticked off (SOURCE, grey), and the beam settles on the first enemy who can take the mark. It shows why that one was chosen. About 1.8 s; a longer beat.',
         async play(u, svg) {
-          groups(u); bars(svg, true, 'VEX · KITE'); await wait(400);
-          await hit(u);
-          const a = P(u, 'g1'), c = P(u, 'g3');
-          const scan = el('path', { d: `M${a[0]} ${a[1]} Q${(a[0] + c[0]) / 2 + 20} ${(a[1] + c[1]) / 2} ${c[0]} ${c[1]}`, fill: 'none', stroke: cyan, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, u.fx);
-          const d = await flyDrone(u, 'V', 'g3', 360);
-          ring(u, c, cyan, 18, 320, 1.2);
-          const to = P(u, 'g2');
-          await tween(240, (t) => { const p = lerp(c, to, t); d.setAttribute('transform', `translate(${p[0]} ${p[1]})`); });
-          scan.remove();
-          reticle(u, 'g2'); await fade(d, 180);
-          label(u, [P(u, 'g2')[0], P(u, 'g2')[1] + 28], 'FIRST ELIGIBLE · G2', cyan);
-          await wait(650); bars(svg, false);
+          setup(u); bars(svg, true, 'VEX · KITE'); await crack(u);
+          const d = F.drone(u, [P(u, 'V')[0] + 6, P(u, 'V')[1] - 8]); await F.launch(u, d);
+          const mid = [278, 60]; await F.droneTo(u, d, mid, { ms: 560, bow: -0.25 });
+          const beam = el('line', { x1: mid[0], y1: mid[1], stroke: cyan, 'stroke-width': 1.2, 'stroke-opacity': 0.8 }, F.glow(u));
+          const pts = [P(u, 'g1'), P(u, 'g3'), P(u, 'g2')]; let k = 0;
+          await tween(700, (t) => { const s = t * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(s)), p = lerp(pts[i], pts[i + 1], s - i); beam.setAttribute('x2', p[0]); beam.setAttribute('y2', p[1]); if (k === 0 && t > 0.02) { k = 1; F.callout(u, [P(u, 'g1')[0], P(u, 'g1')[1] - 22], 'SOURCE', '#9aa1ad', { hold: 700, size: 7.5 }); } }, ease.io);
+          F.fadeOut(beam, 200); F.lockOn(u, 'g2', red, 'MARKED');
+          await F.droneTo(u, d, [mid[0] + 30, -20], { ms: 400, bow: 0.1, ease: ease.in }); d.g.remove(); await wait(600); bars(svg, false);
+        } },
+      { id: 'tether', tag: 'Proposal · new', name: 'Paint from the shoulder', note: 'The drone never leaves Vex: it rises off the shoulder and paints Guard B with a thin laser, a dot dancing on the target, until the brackets close. Quick (about 0.9 s) and it keeps the drone with the crew, but the laser line adds clutter across the map.',
+        async play(u, svg) {
+          setup(u); bars(svg, true, 'VEX · KITE'); await crack(u);
+          const d = F.drone(u, [P(u, 'V')[0] + 8, P(u, 'V')[1] - 8]); await F.launch(u, d); await F.droneTo(u, d, [P(u, 'V')[0] + 10, P(u, 'V')[1] - 22], { ms: 200, bow: 0 });
+          const b = P(u, 'g2'); const l = F.link(u, d.pos, b, '#ff3d5f', 180, { w: 0.8 }); await l.done;
+          const dot = el('circle', { r: 2, fill: '#ff3d5f' }, F.glow(u));
+          await tween(380, (t) => { const j = [b[0] + F.rnd(-2, 2), b[1] + F.rnd(-2, 2)]; dot.setAttribute('cx', j[0]); dot.setAttribute('cy', j[1]); l.setAttribute('x2', j[0]); l.setAttribute('y2', j[1]); });
+          F.lockOn(u, 'g2', red, 'MARKED'); dot.remove(); await wait(300); F.fadeOut(l, 260);
+          await F.droneTo(u, d, [P(u, 'V')[0] + 6, P(u, 'V')[1] - 8], { ms: 260, bow: 0 }); F.fadeOut(d.g, 200); await wait(600); bars(svg, false);
         } },
     ],
   });

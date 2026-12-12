@@ -1,40 +1,11 @@
-// Courier Drone: proposed and unbuilt. Picture only.
+// Courier Drone: proposed and unbuilt. Picture only. Looks redrawn 2026-12-12 with fx.js (camera, glow, impacts).
 (function () {
-  const { wait, P, ring, sparks, float, dmg, bars, fade, bolt, label, groupBox, flyDrone } = Kit;
-  const cyan = '#3de8d8', gold = '#ffd27a', red = '#ff8a98';
-
-  function groups(u) {
-    groupBox(u, ['g1', 'g2', 'g3'], 'GROUP 1');
-    groupBox(u, ['g4'], 'GROUP 2');
-  }
-  async function primary(u, target, result = 'crack') {
-    const p = P(u, target);
-    await bolt(u, P(u, 'V'), p, gold, 220);
-    if (result === 'crack') {
-      ring(u, p, '#ffb347', 16, 300, 1.5);
-      label(u, [p[0], p[1] - 16], 'PLATE CRACK', '#ffb347');
-    } else {
-      sparks(u, p, gold, 5, 8, 280);
-      dmg(u, target, 8);
-      float(u, p, '−8', red);
-    }
-    await wait(250);
-  }
-  async function droneStrike(u, target, result = 'hit') {
-    const p = P(u, target), d = await flyDrone(u, 'V', target, 560);
-    await wait(120);
-    if (result === 'hit') {
-      ring(u, p, cyan, 17, 320, 1.5);
-      sparks(u, p, cyan, 5, 8, 250);
-      dmg(u, target, 8);
-      float(u, p, 'DRONE −8', cyan);
-    } else {
-      bolt(u, p, [p[0] + 13, p[1] - 10], cyan, 170);
-      float(u, [p[0] + 14, p[1] - 13], 'DRONE MISS', '#a8b4c3');
-    }
-    await fade(d, 220);
-    await wait(250);
-  }
+  const F = Kit.fx; const { wait, tween, P, el, bars, ease, lerp } = Kit;
+  const cyan = '#3de8d8', gold = '#ffd27a';
+  function setup(u) { F.group(u, ['g1', 'g2', 'g3'], 'GROUP 1'); F.group(u, ['g4'], 'GROUP 2'); }
+  // The payload riding on a hit: a small glyph that sticks to the target for a moment.
+  function payload(u, id) { const p = P(u, id); F.callout(u, [p[0] + 2, p[1] + 30], 'PAYLOAD', cyan, { hold: 600, size: 7.5 }); F.wave(u, p, cyan, 14, 300, 1); }
+  async function primary(u, to = 'g1', o = {}) { await F.shoot(u, 'V', to); await F.impact(u, to, { from: 'V', hp: o.hp ?? 12, big: o.big }); if (o.drop) await F.down(u, to); else payload(u, to); }
 
   Kit.ability({
     id: 'courierdrone', name: 'Courier Drone', proposed: true,
@@ -46,28 +17,37 @@
       feed: ["A microdrone peels off {who}’s shoulder and dives at {target}.", "{who}’s drone follows the shot in and hits {target}.", "{who}’s drone buzzes past {target} and misses."] },
     rules: 'Move (Hacking 8, Piloting 8): once per fight, after an ordinary attack hits or cracks armour and leaves its target standing, a microdrone makes a separate Hacking attack on that target carrying the runner’s Payload. The primary hit’s payload resolves first; the drone is spent when it launches.',
     variants: [
-      { id: 'now', tag: 'Now · comparison', name: 'The ordinary attack', note: 'Courier Drone is not in the game yet. This baseline is the ordinary attack; it has one roll and no autonomous follow-up.',
-        async play(u) { groups(u); await wait(350); await primary(u, 'g1', 'hit'); await wait(650); } },
-      { id: 'follow', tag: 'Proposal', name: 'A second pass', note: 'The drone launches only after a hit or plate crack leaves its target standing, then makes its own Hacking roll. The sample hit is illustrative. The extra pass earns a short special beat and costs extra screen time.',
+      { id: 'now', tag: 'Now · comparison', name: 'The ordinary attack', note: 'Courier Drone is not in the game yet. This baseline is the ordinary attack: one roll, no follow-up.',
+        async play(u) { setup(u); await primary(u); await wait(600); } },
+      { id: 'follow', tag: 'Proposal', name: 'A second pass', note: 'The hit lands, then a microdrone pops off Vex’s shoulder with a ring of air, swings wide on a curve with a cyan trail, dives, and strikes with a crackle; the payload lands again, and the drone peels off and is gone (SPENT over Vex). A clear second attack with its own roll. About 1.4 s after the hit.',
         async play(u, svg) {
-          groups(u); bars(svg, true, 'VEX · COURIER DRONE'); await wait(400);
-          await primary(u, 'g1', 'crack');
-          await droneStrike(u, 'g1', 'hit');
-          label(u, [P(u, 'g1')[0], P(u, 'g1')[1] + 28], 'SEPARATE ROLL', cyan);
-          await wait(650); bars(svg, false);
+          setup(u); bars(svg, true, 'VEX · COURIER DRONE'); await primary(u);
+          const d = F.drone(u, [P(u, 'V')[0] + 6, P(u, 'V')[1] - 8]); await F.launch(u, d);
+          await F.droneTo(u, d, [P(u, 'g1')[0] - 34, P(u, 'g1')[1] + 26], { ms: 520, bow: -0.3 });
+          await F.droneTo(u, d, [P(u, 'g1')[0] - 14, P(u, 'g1')[1] + 10], { ms: 160, bow: 0, ease: ease.in });
+          await F.zap(u, d.pos, P(u, 'g1'), cyan, 200); await F.impact(u, 'g1', { from: d.pos, hp: 6, col: cyan, numCol: '#b6fbf4' }); payload(u, 'g1');
+          await F.droneTo(u, d, [P(u, 'g1')[0] - 70, -20], { ms: 420, bow: 0.2, ease: ease.in }); d.g.remove();
+          await F.callout(u, [P(u, 'V')[0], P(u, 'V')[1] - 22], 'DRONE SPENT', '#9aa1ad', { hold: 400, size: 7.5 }); bars(svg, false);
         } },
-      { id: 'redirect', tag: 'Rule change · compare', name: 'Redirect after a drop', note: 'This is a different rule, not just another look: if the primary attack drops Guard A, the autonomous drone retargets the first standing enemy in the same group. It shows a useful payoff after a kill, but needs extra targeting rules.',
+      { id: 'redirect', tag: 'Rule change · compare', name: 'Redirect after a drop', note: 'A different rule, not just a look: the drone is already in the air when Vex’s shot drops Guard A, so it banks hard (a sharp turn in its trail) onto the first standing enemy in the group. It shows a payoff after a kill, but needs extra targeting rules.',
         async play(u, svg) {
-          groups(u); bars(svg, true, 'VEX · COURIER DRONE'); await wait(400);
-          const a = P(u, 'g1');
-          await bolt(u, P(u, 'V'), a, gold, 220);
-          sparks(u, a, gold, 7, 10, 260); dmg(u, 'g1', 40);
-          float(u, a, 'DOWN', red); u.tok.g1.g.style.opacity = 0.35;
-          await wait(250);
-          const d = await flyDrone(u, 'V', 'g2', 560);
-          ring(u, P(u, 'g2'), cyan, 17, 320, 1.5); sparks(u, P(u, 'g2'), cyan, 5, 8, 250);
-          dmg(u, 'g2', 8); float(u, P(u, 'g2'), 'DRONE −8', cyan);
-          await fade(d, 220); await wait(650); bars(svg, false);
+          setup(u); bars(svg, true, 'VEX · COURIER DRONE'); Kit.setHp(u, 'g1', 0.3);
+          const d = F.drone(u, [P(u, 'V')[0] + 6, P(u, 'V')[1] - 8]); await F.launch(u, d);
+          const fly = F.droneTo(u, d, [P(u, 'g1')[0] - 40, P(u, 'g1')[1] + 20], { ms: 620, bow: -0.25 });
+          await wait(120); await primary(u, 'g1', { hp: 14, big: true, drop: true }); await fly;
+          F.callout(u, [d.pos[0], d.pos[1] - 12], 'RETARGET', gold, { hold: 400, size: 7.5 });
+          await F.droneTo(u, d, [P(u, 'g3')[0] - 16, P(u, 'g3')[1] + 6], { ms: 300, bow: 0.5, ease: ease.out });
+          await F.zap(u, d.pos, P(u, 'g3'), cyan, 200); await F.impact(u, 'g3', { from: d.pos, hp: 6, col: cyan, numCol: '#b6fbf4' }); payload(u, 'g3');
+          await F.droneTo(u, d, [P(u, 'g3')[0] - 60, -20], { ms: 380, bow: 0.2, ease: ease.in }); d.g.remove(); await wait(400); bars(svg, false);
+        } },
+      { id: 'dart', tag: 'Proposal · new', name: 'One-shot dart', note: 'The drone is a dart: it locks on (cyan brackets close on the target), streaks in straight and fast, and bursts on impact with a small blast and a jolt. Spent by its nature, so it needs no SPENT tag. About 0.9 s; punchy, but reads more like a grenade than a drone.',
+        async play(u, svg) {
+          setup(u); bars(svg, true, 'VEX · COURIER DRONE'); await primary(u);
+          const lk = F.lockOn(u, 'g1', cyan, null, { ms: 260 });
+          const d = F.drone(u, [P(u, 'V')[0] + 6, P(u, 'V')[1] - 8]); await F.launch(u, d); await lk.done;
+          await F.droneTo(u, d, P(u, 'g1'), { ms: 300, bow: -0.08, ease: ease.in }); d.g.remove(); F.fadeOut(lk, 100);
+          F.wave(u, P(u, 'g1'), cyan, 26, 380, 2); F.flash(u, '#b6fbf4', 0.15); await F.impact(u, 'g1', { from: 'V', hp: 6, col: cyan, numCol: '#b6fbf4', big: true }); payload(u, 'g1');
+          await wait(800); bars(svg, false);
         } },
     ],
   });

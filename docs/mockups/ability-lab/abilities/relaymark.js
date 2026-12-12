@@ -1,37 +1,12 @@
-// Relay Mark: proposed and unbuilt. Picture only.
+// Relay Mark: proposed and unbuilt. Picture only. Looks redrawn 2026-12-12 with fx.js (camera, glow, impacts).
 (function () {
-  const { wait, tween, P, ring, float, dmg, bars, grow, fade, bolt, label, groupBox, lerp, el } = Kit;
-  const red = '#ff8a98', cyan = '#3de8d8';
-
-  function groups(u) {
-    groupBox(u, ['g1', 'g2', 'g3'], 'GROUP 1');
-    groupBox(u, ['g4'], 'GROUP 2');
-  }
-  function mark(u, id) {
-    const p = P(u, id), g = el('g', { transform: `translate(${p[0]} ${p[1]})` }, u.fx);
-    el('path', { d: 'M0 -16V-11 M0 11V16 M-16 0H-11 M11 0H16 M0 -22L4 -18L0 -14L-4 -18Z', fill: 'none', stroke: red, 'stroke-width': 1.5 }, g);
-    return g;
-  }
-  async function setup(u) {
-    groups(u); await wait(350);
-    await bolt(u, P(u, 'V'), P(u, 'g1'), '#ffd27a', 220);
-    dmg(u, 'g1', 8); float(u, P(u, 'g1'), '−8', '#ffb0b8');
-    const m = mark(u, 'g1'); await wait(550);
-    await bolt(u, P(u, 'K'), P(u, 'g1'), '#ffd27a', 220);
-    dmg(u, 'g1', 32); float(u, P(u, 'g1'), 'DOWN', '#ffb0b8');
-    u.tok.g1.g.style.opacity = 0.35;
-    await wait(250); return m;
-  }
-  async function handoff(u, moving) {
-    const from = P(u, 'g1'), to = P(u, 'g2');
-    await fade(moving, 180);
-    const path = await grow(u, from, to, 360, { stroke: cyan, 'stroke-width': 1.4, 'stroke-dasharray': '3 3' });
-    const next = mark(u, 'g2');
-    ring(u, to, red, 18, 360, 1.5);
-    label(u, [to[0], to[1] - 29], 'MARKED', red);
-    await wait(700);
-    return { path, next };
-  }
+  const F = Kit.fx; const { wait, tween, P, el, bars, ease, lerp, arcPt } = Kit;
+  const red = '#ff8a98', gold = '#ffd27a';
+  // The sample: Guard A carries a Relay mark; Kade's shot drops A; the mark passes to the first standing, unmarked enemy in the group (B).
+  function setup(u) { F.group(u, ['g1', 'g2', 'g3'], 'GROUP 1'); F.group(u, ['g4'], 'GROUP 2'); return F.lockOn(u, 'g1', red, null, { ms: 1 }); }
+  async function kill(u) { await F.shoot(u, 'K', 'g1', { w: 2.6 }); await F.impact(u, 'g1', { from: 'K', hp: 24, big: true }); await F.down(u, 'g1'); }
+  // The mark folds into its diamond (the brackets close to a point), ready to travel.
+  async function fold(u, m) { await tween(220, (t) => m.setAttribute('transform', `translate(${P(u, 'g1')[0]} ${P(u, 'g1')[1]}) scale(${1 - 0.8 * t})`), ease.in); m.remove(); }
 
   Kit.ability({
     id: 'relaymark', name: 'Relay Mark', proposed: true,
@@ -43,19 +18,34 @@
       feed: ["As {fallen} goes down, {who}’s mark passes to {target}.", "{who}’s mark jumps from {fallen} to {target}."] },
     rules: 'Payload (Nerve 10): a hit or armour crack marks a surviving target. When an enemy carrying a Relay-sourced mark is defeated, after its other defeat effects resolve, the mark passes to the first standing, unmarked enemy in its group (enemy-number order). Only Relay-sourced marks pass; an existing mark is not replaced. The recipient can pass it on when defeated. A pass deals no damage and triggers no hit effects. Running away or temporary takeover is not a defeat. A mark alone does nothing, but Breacher and Rout can use it.',
     variants: [
-      { id: 'now', tag: 'Now · comparison', name: 'The current mark stays put', note: 'Relay Mark does not exist yet. This baseline shows Spotter’s Eye’s existing reticle on a target; when that enemy is defeated, the mark does not pass. Marks alone do nothing; Breacher and Rout read them.',
-        async play(u) { const m = await setup(u); await fade(m, 250); await wait(650); } },
-      { id: 'line', tag: 'Proposal', name: 'A line passes the mark', note: 'After the marked enemy is defeated, a fine line ends at one unmarked survivor in the same group and the reticle locks there. It is not a shot and causes no damage. A brief beat shows the actual recipient; with no eligible survivor, no line appears.',
-        async play(u) { const m = await setup(u); const { path, next } = await handoff(u, m); await fade(path, 280); await wait(450); } },
-      { id: 'tag', tag: 'Proposal', name: 'The tag changes hands', note: 'The marked diamond lifts from the defeated enemy, travels to one eligible survivor in its group, then reforms as the reticle. No damage is implied; the mark is not copied to the whole group. Costs a slightly longer, more explicit beat.',
-        async play(u) {
-          const m = await setup(u), from = P(u, 'g1'), to = P(u, 'g2');
-          await fade(m, 180);
-          const token = el('path', { d: 'M0 -5L5 0L0 5L-5 0Z', fill: red }, u.fx);
-          await tween(520, (t) => { const p = lerp([from[0], from[1] - 18], [to[0], to[1] - 18], t); token.setAttribute('transform', `translate(${p[0]} ${p[1]})`); });
-          token.remove(); const next = mark(u, 'g2');
-          ring(u, to, red, 18, 360, 1.5); label(u, [to[0], to[1] - 29], 'MARKED', red);
-          await wait(850); fade(next, 300);
+      { id: 'now', tag: 'Now · comparison', name: 'The current mark stays put', note: 'Relay Mark does not exist yet. This baseline is Spotter’s Eye’s reticle on Guard A: when A is defeated, the mark goes with them. Marks alone do nothing; Breacher and Rout read them.',
+        async play(u) { const m = setup(u); await wait(400); await kill(u); await F.fadeOut(m, 300); const p = P(u, 'g1'); await F.callout(u, [p[0], p[1] - 24], 'MARK LOST', '#9aa1ad'); } },
+      { id: 'line', tag: 'Proposal', name: 'A line passes the mark', note: 'As Guard A drops, the reticle folds to a point and a fine line of light runs from the body to the one survivor who takes it, packets racing down it; the brackets close on Guard B. It is plainly not a shot: no tracer, no number. About 0.9 s after the kill.',
+        async play(u, svg) {
+          const m = setup(u); bars(svg, true, 'KADE · RELAY MARK'); await wait(350); await kill(u); await fold(u, m);
+          const l = F.link(u, P(u, 'g1'), P(u, 'g2'), red, 280, { w: 1 }); await l.done; await F.packets(u, P(u, 'g1'), P(u, 'g2'), red, 4, 480);
+          F.lockOn(u, 'g2', red, 'MARK PASSED'); await wait(300); F.fadeOut(l, 300); await wait(900); bars(svg, false);
+        } },
+      { id: 'tag', tag: 'Proposal', name: 'The tag changes hands', note: 'The mark’s diamond lifts off the falling body, glows, spins across in an arc with a trail, and the brackets slam shut round Guard B. One object visibly moves, so nobody reads it as copied to the whole group. About 1.1 s; the most physical of the three.',
+        async play(u, svg) {
+          const m = setup(u); bars(svg, true, 'KADE · RELAY MARK'); await wait(350); await kill(u); await fold(u, m);
+          const a = [P(u, 'g1')[0], P(u, 'g1')[1] - 14], b = [P(u, 'g2')[0], P(u, 'g2')[1] - 14];
+          const d = el('path', { d: 'M0 -5L4.5 0L0 5L-4.5 0Z', fill: red }, F.glow(u)); let n = 0;
+          await tween(220, (t) => d.setAttribute('transform', `translate(${a[0]} ${a[1] - 10 * t}) scale(${1 + 0.6 * t}) rotate(${180 * t})`), ease.out);
+          const a2 = [a[0], a[1] - 10];
+          await tween(520, (t) => { const p = arcPt(a2, b, -0.35, t); d.setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(1.6) rotate(${180 + 540 * t})`); if (n++ % 2 === 0) { const c = el('circle', { cx: p[0], cy: p[1], r: 2, fill: red }, F.glow(u)); tween(300, (e) => { c.style.opacity = 1 - e; c.setAttribute('r', 2 * (1 - e)); }).then(() => c.remove()); } }, ease.io);
+          d.remove(); F.burst(u, P(u, 'g2'), red, 8, 12); F.lockOn(u, 'g2', red, 'MARKED', { ms: 220 }); await wait(1100); bars(svg, false);
+        } },
+      { id: 'queue', tag: 'Proposal · new', name: 'Show where it goes next', note: 'The mark shows its queue all along: faint numbered ghost brackets sit on the next in line (B, then C) with a dotted chain. When A drops, the chain snaps forward one link and B’s ghost turns solid. The player can plan around who carries the mark next; it costs a little clutter on the group for the whole fight.',
+        async play(u, svg) {
+          const m = setup(u);
+          const ghost = (id, n) => { const p = P(u, id); const g = el('g', { transform: `translate(${p[0]} ${p[1]})`, opacity: 0.45 }, F.glow(u)); el('rect', { x: -13, y: -13, width: 26, height: 26, fill: 'none', stroke: red, 'stroke-width': 0.9, 'stroke-dasharray': '3 3' }, g); const t = el('text', { x: 15, y: -13, fill: red, 'font-size': 7, 'font-family': 'Rajdhani,system-ui', 'font-weight': 700 }, g); t.textContent = n; return g; };
+          const c1 = F.link(u, P(u, 'g1'), P(u, 'g2'), red, 200, { w: 0.8, dash: '1 3' }); await c1.done; const gB = ghost('g2', '2');
+          const c2 = F.link(u, P(u, 'g2'), P(u, 'g3'), red, 200, { w: 0.8, dash: '1 3' }); await c2.done; const gC = ghost('g3', '3');
+          bars(svg, true, 'KADE · RELAY MARK'); await wait(500); await kill(u); await fold(u, m);
+          F.fadeOut(c1, 200); await F.packets(u, P(u, 'g1'), P(u, 'g2'), red, 2, 300);
+          gB.remove(); F.lockOn(u, 'g2', red, 'MARKED', { ms: 220 }); gC.querySelector('text').textContent = '2'; F.wave(u, P(u, 'g3'), red, 14, 300, 0.8);
+          await wait(1100); bars(svg, false);
         } },
     ],
   });

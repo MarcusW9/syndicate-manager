@@ -21,9 +21,10 @@
   function scene(svg, opts = {}) {
     svg.innerHTML = '';
     const u = { svg, tok: {} };
-    const back = el('g', {}, svg);
+    u.world = el('g', {}, svg); // everything on the map (2026-12-12): the camera in fx.js moves this layer; letterbox bars stay outside it
+    const back = el('g', {}, u.world);
     for (const c of COVER) el('rect', { class: 'cover', x: c[0], y: c[1], width: c[2], height: c[3] }, back);
-    u.fx0 = el('g', {}, svg); const toks = el('g', {}, svg); u.fx = el('g', {}, svg);
+    u.fx0 = el('g', {}, u.world); const toks = el('g', {}, u.world); u.fx = el('g', {}, u.world);
     const mk = (id, [x, y, l], cls) => {
       const g = el('g', { class: 'tok ' + cls, transform: `translate(${x} ${y})` }, toks);
       el('circle', { class: 'b', r: 10 }, g); el('text', {}, g).textContent = l[0];

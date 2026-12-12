@@ -1,66 +1,14 @@
-// Faultline: proposed and unbuilt. Picture only.
+// Faultline: proposed and unbuilt. Picture only. Looks redrawn 2026-12-12 with fx.js (camera, glow, impacts).
 (function () {
-  const { wait, P, ring, sparks, float, dmg, bars, grow, fade, bolt, label, groupBox, el } = Kit;
-  const gold = '#ffd27a', cyan = '#3de8d8', violet = '#bc88ff', red = '#ff8a98';
-
-  function groups(u) {
-    groupBox(u, ['g1', 'g2', 'g3'], 'GROUP 1');
-    groupBox(u, ['g4'], 'GROUP 2');
-  }
-  function plate(u, target) {
-    const p = P(u, target);
-    el('path', { d: `M${p[0] - 12} ${p[1] - 4}A12.5 12.5 0 0 1 ${p[0] + 12} ${p[1] - 4} M${p[0] - 12} ${p[1] + 4}A12.5 12.5 0 0 0 ${p[0] + 12} ${p[1] + 4}`, fill: 'none', stroke: cyan, 'stroke-width': 1.6 }, u.fx);
-  }
-  async function crack(u) {
-    plate(u, 'g1'); plate(u, 'g2');
-    await bolt(u, P(u, 'V'), P(u, 'g1'), gold, 220);
-    ring(u, P(u, 'g1'), '#ffb347', 16, 300, 1.5);
-    label(u, [P(u, 'g1')[0], P(u, 'g1')[1] - 17], 'PLATE CRACK', '#ffb347');
-    await wait(250);
-  }
-  async function hitExposed(u, target = 'g2') {
-    const p = P(u, target);
-    await bolt(u, P(u, 'K'), p, gold, 190);
-    sparks(u, p, gold, 5, 8, 230);
-    dmg(u, target, 18);
-    float(u, p, '−18 · +10', gold);
-    await wait(300);
-  }
-  async function defeatAndShake(u) {
-    const p = P(u, 'g2');
-    await bolt(u, P(u, 'M'), p, gold, 180);
-    dmg(u, 'g2', 40); float(u, p, 'DOWN', red); u.tok.g2.g.style.opacity = 0.35;
-    await wait(220);
-    const next = P(u, 'g3');
-    ring(u, next, violet, 22, 400, 1.8);
-    await Kit.shake(u, 'g3', 360);
-    label(u, [next[0], next[1] - 24], 'SHAKEN · FLEE CHECK', violet);
-  }
-
-  async function fractureRoute(u, svg) {
-    await crack(u);
-    const a = P(u, 'g1'), b = P(u, 'g2');
-    const line = await grow(u, a, b, 300, { stroke: cyan, 'stroke-width': 2, 'stroke-dasharray': '4 3' });
-    ring(u, b, gold, 18, 320, 1.6);
-    label(u, [b[0], b[1] - 18], 'EXPOSED · +10', gold);
-    await hitExposed(u);
-    fade(line, 240);
-    await defeatAndShake(u);
-    await wait(650); bars(svg, false);
-  }
-  async function gridPulse(u, svg) {
-    await crack(u);
-    const a = P(u, 'g1'), b = P(u, 'g2'), c = P(u, 'g3');
-    const grid = el('path', { d: `M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}`, fill: 'none', stroke: cyan, 'stroke-width': 1.1, 'stroke-dasharray': '2 3', opacity: 0.8 }, u.fx);
-    ring(u, b, cyan, 22, 520, 1.4);
-    await wait(250);
-    ring(u, b, gold, 18, 320, 1.6);
-    label(u, [b[0], b[1] - 18], 'EXPOSED · +10', gold);
-    await hitExposed(u);
-    await defeatAndShake(u);
-    fade(grid, 220);
-    await wait(650); bars(svg, false);
-  }
+  const F = Kit.fx; const { wait, tween, P, el, bars, ease, lerp } = Kit;
+  const amber = '#ffb347', ice = '#8fd8ff', violet = '#c08bff';
+  function setup(u) { F.group(u, ['g1', 'g2', 'g3'], 'GROUP 1'); F.group(u, ['g4'], 'GROUP 2'); u.pA = F.plateOn(u, 'g1', ice); u.pB = F.plateOn(u, 'g2', ice); }
+  async function crackA(u) { await F.shoot(u, 'K', 'g1', { w: 2.6 }); await u.pA.crack('K'); F.quake(u, 1.5, 200); F.callout(u, [P(u, 'g1')[0], P(u, 'g1')[1] - 22], 'PLATE OFF', ice, { hold: 400 }); }
+  async function exposedB(u) { u.pB.weak(); const p = P(u, 'g2'); F.wave(u, p, amber, 20, 360, 1.4); F.callout(u, [p[0], p[1] + 32], 'NEXT HIT +10', amber, { hold: 800, size: 7.5 }); await F.callout(u, [p[0], p[1] - 24], 'EXPOSED', amber, { hold: 800 }); }
+  // A token trembles (shaken) for ms.
+  function tremble(u, id, ms = 700) { const o = u.tok[id]; const [x, y] = o.pos; return tween(ms, (t) => o.g.setAttribute('transform', `translate(${x + Math.sin(t * 90) * 1.6 * (1 - t * 0.5)} ${y})`)).then(() => o.g.setAttribute('transform', `translate(${x} ${y})`)); }
+  async function shaken(u, id) { const p = P(u, id); F.wave(u, p, violet, 18, 360, 1.4); F.callout(u, [p[0], p[1] - 24], 'SHAKEN', violet, { hold: 700 }); await tremble(u, id); }
+  async function dropC(u) { await F.shoot(u, 'M', 'g3', { w: 2.4 }); await F.impact(u, 'g3', { from: 'M', hp: 30, big: true }); await F.down(u, 'g3'); }
 
   Kit.ability({
     id: 'faultline', name: 'Faultline', proposed: true,
@@ -72,18 +20,36 @@
       feed: ["A crack runs from {fallen}’s broken plate to {target}, whose plate splits.", "The floor shudders as {fallen} drops, and {target} flinches back."] },
     rules: 'Payload (Demolitions 10): once per round each, removing a plate exposes another enemy with a plate in the same group; a defeat shakes another enemy in that group who can flee. Recipients are automatic. Neither effect deals damage. Each branch resets at the end of the round.',
     variants: [
-      { id: 'now', tag: 'Now · comparison', name: 'The crack stays on its target', note: 'Faultline is not in the game yet. Today, a plain plate crack does not expose a different enemy or shake the group.',
-        async play(u) {
-          groups(u); plate(u, 'g1');
-          await bolt(u, P(u, 'V'), P(u, 'g1'), gold, 220);
-          ring(u, P(u, 'g1'), '#ffb347', 16, 300, 1.5);
-          label(u, [P(u, 'g1')[0], P(u, 'g1')[1] - 17], 'PLATE CRACK', '#ffb347');
-          await wait(850);
+      { id: 'now', tag: 'Now · comparison', name: 'The crack stays on its target', note: 'Faultline is not in the game yet. Today a plate taken off one enemy does nothing to the next, and a defeat shakes no one else.',
+        async play(u) { setup(u); await crackA(u); await wait(900); } },
+      { id: 'fracture', tag: 'Proposal', name: 'A fracture runs along the floor', note: 'Kade’s shot blows Guard A’s plate off; the camera dips, and a glowing crack races across the floor to Guard B, kicking up dust, and B’s plate starts to flicker: EXPOSED. Then Mara drops Guard C and a violet shock ripples out through the same floor: Guard A trembles, SHAKEN. Physical and readable; about 2.6 s for both halves.',
+        async play(u, svg) {
+          setup(u); bars(svg, true, 'KADE · FAULTLINE'); await crackA(u);
+          await F.cam(u, [292, 80], 1.3, 300); const fr = F.fracture(u, P(u, 'g1'), P(u, 'g2'), amber, 480); await fr.done; F.quake(u, 1.5, 180); await exposedB(u);
+          await F.cam(u, null, 1, 300); await dropC(u);
+          F.wave(u, P(u, 'g3'), violet, 40, 600, 1.6); const fr2 = F.fracture(u, P(u, 'g3'), P(u, 'g1'), violet, 360, { jag: 4, w: 1.2 }); await fr2.done; await shaken(u, 'g1');
+          F.fadeOut(fr, 400); F.fadeOut(fr2, 400); await wait(400); bars(svg, false);
         } },
-      { id: 'fracture', tag: 'Proposal', name: 'A fracture runs along the floor', note: 'After an attack removes a plate, with or without damaging the body, a narrow structural fracture reaches the next plated enemy and leaves Exposed. A later hit bypasses that plate and adds 10 HP. A defeat also shakes one eligible fleeing enemy; each branch can apply once per round. The floor route costs a short beat.',
-        async play(u, svg) { groups(u); bars(svg, true, 'FAULTLINE · LOCAL RESONANCE'); await wait(350); await fractureRoute(u, svg); } },
-      { id: 'grid', tag: 'Proposal', name: 'The structure rings', note: 'A brief local pulse exposes the next plated enemy after a plate is removed, then a later defeat sends the same vibration to one flee-capable target. The two effects each apply once per round and do not damage recipients. It costs more screen time, but makes the physical source visible without implying a supernatural earthquake.',
-        async play(u, svg) { groups(u); bars(svg, true, 'FAULTLINE · LOCAL RESONANCE'); await wait(350); await gridPulse(u, svg); } },
+      { id: 'grid', tag: 'Proposal', name: 'The structure rings', note: 'A faint grid of the building’s frame shows under the group. When the plate comes off, the grid lights in rings spreading from Guard A, and B’s plate rattles loose: EXPOSED. A defeat pulses the grid violet and shakes Guard A. It shows the building carrying it, not magic; it costs a busier frame.',
+        async play(u, svg) {
+          setup(u); bars(svg, true, 'KADE · FAULTLINE');
+          const g = el('g', { opacity: 0.25 }, u.fx0), lines = [];
+          for (let x = 226; x <= 338; x += 14) lines.push([el('line', { x1: x, y1: 30, x2: x, y2: 134, stroke: '#8b93a3', 'stroke-width': 0.6 }, g), x, 82]);
+          for (let y = 30; y <= 134; y += 13) lines.push([el('line', { x1: 226, y1: y, x2: 338, y2: y, stroke: '#8b93a3', 'stroke-width': 0.6 }, g), 282, y]);
+          const ringOut = (from, col, ms = 600) => tween(ms, (t) => { const r = 130 * t; for (const [l, x, y] of lines) { const d = Math.abs(Math.hypot(x - from[0], y - from[1]) - r); const on = Math.max(0, 1 - d / 16); l.setAttribute('stroke', on > 0.2 ? col : '#8b93a3'); l.setAttribute('stroke-width', 0.6 + on * 1.4); } g.setAttribute('opacity', 0.25 + 0.6 * Math.sin(t * Math.PI)); }).then(() => { for (const [l] of lines) { l.setAttribute('stroke', '#8b93a3'); l.setAttribute('stroke-width', 0.6); } g.setAttribute('opacity', 0.25); });
+          await crackA(u); const r1 = ringOut(P(u, 'g1'), amber); await wait(250);
+          const o = u.pB.g, b = P(u, 'g2'); await tween(320, (t) => o.setAttribute('transform', `translate(${b[0]} ${b[1]}) rotate(${Math.sin(t * 60) * 8 * (1 - t)})`)); await r1; await exposedB(u);
+          await dropC(u); await ringOut(P(u, 'g3'), violet, 520); await shaken(u, 'g1'); bars(svg, false);
+        } },
+      { id: 'rebar', tag: 'Proposal · new', name: 'Steel sings', note: 'A single wave of light travels along the steel between Guard A and Guard B, a fast sine that grows as it goes. When it arrives B’s plate buzzes and one half pops loose with a few shards: EXPOSED. A defeat sends a deeper, slower violet wave. Focused on the two enemies involved and quick (about 1.9 s), but less about the floor.',
+        async play(u, svg) {
+          setup(u); bars(svg, true, 'KADE · FAULTLINE'); await crackA(u);
+          const sine = (a, b, col, ms, amp, freq) => { const path = el('path', { fill: 'none', stroke: col, 'stroke-width': 1.4 }, F.glow(u)); const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+            return tween(ms, (t) => { let d = ''; const end = L * t; for (let s = 0; s <= end; s += 2) { const w = Math.sin(s / freq - t * 20) * amp * (s / L + 0.3); d += (s ? 'L' : 'M') + (a[0] + ux * s - uy * w).toFixed(1) + ' ' + (a[1] + uy * s + ux * w).toFixed(1); } path.setAttribute('d', d); }).then(() => F.fadeOut(path, 220)); };
+          await sine(P(u, 'g1'), P(u, 'g2'), amber, 520, 5, 3);
+          const b = P(u, 'g2'); await tween(260, (t) => u.pB.g.setAttribute('transform', `translate(${b[0] + Math.sin(t * 80) * 1.5} ${b[1]})`)); F.shards(u, [b[0], b[1] - 10], ice, P(u, 'g1'), 5); await exposedB(u);
+          await dropC(u); await sine(P(u, 'g3'), P(u, 'g1'), violet, 460, 7, 6); await shaken(u, 'g1'); bars(svg, false);
+        } },
     ],
   });
 })();
