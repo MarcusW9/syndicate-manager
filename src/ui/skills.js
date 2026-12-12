@@ -1,17 +1,20 @@
 // The skills list on a runner's page (2026-11-19; drafts/PROPOSAL-runner-shaping.md step 3, the list layout the owner picked from
-// three mock-ups). Three slots up top (move, payload, specialisation: what they hold), then every skill in the game with its stat
+// three mock-ups). The places up top (five shared ability slots for moves and a payload, save v123, then the specialisation's own),
+// then every skill in the game with its stat
 // gates as chips, held first. A read of core/abilities.js `skillMenu`. Since 2026-11-20 it is also where a skill is learned: at a
 // level-up (core/levelup.js) a banner says so and an opened Ready row has a Learn button. Tap a row to open its full text under it
 // (tap, not hover: iOS rule in CLAUDE.md).
 import { skillMenu } from '../core/abilities.js';
 import { levelUpOpen, jobsToLevelUp } from '../core/levelup.js';
-import { MOVES, PAYLOADS } from '../data/builds.js';
+import { MOVES, PAYLOADS, ABILITY_SLOTS } from '../data/builds.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { skillIcon } from './skillicons.js';
 import { esc, statName, subTabs } from './shared.js';
 import { V } from './view.js';
 
 const SLOT_LABEL = { move: 'Move', payload: 'Payload', spec: 'Spec' };
+/** A full skill's pill word, by what is full (core/abilities.js skillMenu `why`). */
+const FULL_WORD = { slots: 'Slots full', payload: 'Has payload', spec: 'Has spec' };
 const PILL = { held: ['held', 'Held'], ready: ['ready', 'Ready'], locked: ['locked', 'Locked'] };
 const FILTERS = [['all', 'All'], ['held', 'Held'], ['ready', 'Ready'], ['locked', 'Locked']];
 
@@ -43,7 +46,9 @@ function lockedWhy(item) {
   const gaps = item.missing.map((m) => `${statName(m.stat)} ${m.have} of ${m.need}`);
   if (item.kit && item.kit.have < item.kit.need) gaps.push(`${(KIT_WORD[item.kit.kit] ?? 'overwatch jobs').toLowerCase()} ${item.kit.inside ? 'inside' : 'on overwatch'} ${item.kit.have} of ${item.kit.need}`);
   const short = gaps.length ? `Still short: ${gaps.join(', ')}.` : '';
-  const taken = item.full ? (item.slot === 'spec' ? 'They already have a specialisation, and it is for good.' : `Their ${item.slot} place is taken. Once learned, it is not replaced.`) : '';
+  const taken = !item.full ? '' : item.why === 'spec' ? 'They already have a specialisation, and it is for good.'
+    : item.why === 'payload' ? 'They already carry a payload, and a runner carries one at most. Once learned, it is not replaced.'
+      : `All ${ABILITY_SLOTS} of their ability slots are taken. Once learned, a skill is not replaced.`;
   return [short, taken].filter(Boolean).join(' ');
 }
 
@@ -55,8 +60,8 @@ export function renderSkills(op) {
   const shown = menu.items.filter((i) => tab === 'all' || i.state === tab);
   const nameOf = Object.fromEntries(menu.items.map((i) => [`${i.slot}:${i.id}`, i.name]));
   const slots = menu.held.map(({ slot, id }) => `
-      <div class="skillslot${id ? '' : ' skillslot--empty'}">
-        <small>${SLOT_LABEL[slot]}</small>
+      <div class="skillslot${id ? '' : ' skillslot--empty'}${slot === 'spec' ? ' skillslot--spec' : ''}">
+        <small>${slot ? SLOT_LABEL[slot] : 'Slot'}</small>
         ${id ? skillIcon(id, 56) : '<svg class="skillbadge skillbadge--empty" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" focusable="false"><path d="M3 3h33l9 9v33H3z"/><path d="M24 17v14M17 24h14"/></svg>'}
         <span>${id ? esc(nameOf[`${slot}:${id}`]) : 'Empty'}</span>
       </div>`).join('');
@@ -65,10 +70,11 @@ export function renderSkills(op) {
       <h2>Skills</h2>
       ${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
       <div class="skillslots">${slots}</div>
+      <p class="muted small skillslots__note">${menu.held.filter((h) => h.slot && h.slot !== 'spec').length} of ${ABILITY_SLOTS} ability slots used. Moves and a payload share them (one payload at most); the specialisation has its own place.</p>
       ${subTabs('Skills filter', 'skill-tab', FILTERS.map(([k, name]) => [k, name, counts[k]]), tab)}
       <ul class="skilllist">${shown.map((i) => {
     const on = i === open;
-    const [cls, word] = i.full && !i.missing.length ? ['locked', 'Slot full'] : PILL[i.state];
+    const [cls, word] = i.full && !i.missing.length ? ['locked', FULL_WORD[i.why] ?? 'Full'] : PILL[i.state];
     return `<li class="skillrow skillrow--${i.state}${on ? ' is-open' : ''}">
           <button class="skillrow__btn" data-action="skill-open" data-id="${esc(`${op.id}|${i.id}`)}" aria-expanded="${on}">
             <span class="skillbadge-wrap">${skillIcon(i.id, 48)}</span>

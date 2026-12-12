@@ -129,7 +129,7 @@ test('Through and Through: a killing arrow carries on into the next enemy of the
   assert.equal(t[0].burst, true, 'drawn as the move');
   assert.equal(t[0].jumpFrom, 1, 'from the body that fell');
   assert.ok(b.enemies[1].hp < 200);
-  assert.equal(R(b, 'jax').moved, true);
+  assert.equal(R(b, 'jax').used.throughAndThrough, 1);
   b.enemies[1].hp = 1; b.enemies.push(foe(4, 'corp', { hp: 200, max: 200 }));
   b.orders.jax.target = 2;
   draw(b, []);

@@ -11,6 +11,7 @@ import { LEVEL_UP, MOVES, PAYLOADS } from '../src/data/builds.js';
 import { buildPieces, buildOf } from '../src/core/builds.js';
 import { checkLevelUps, learnSkill, levelUpDue, levelUpOpen, readySkills, jobsToLevelUp } from '../src/core/levelup.js';
 import { noteOverwatchJob } from '../src/core/specialisations.js';
+import { skillMenu } from '../src/core/abilities.js';
 
 const fresh = () => { const s = createNewGame({ seed: 1 }); s.day = 10; return s; };
 const jax = (s) => s.crew.find((o) => o.id === 'jax'); // muscle, combat 15
@@ -41,7 +42,7 @@ test('at the milestone with a skill ready: one level-up, one notice, not repeate
 test('no skill ready, no level-up, however many jobs', () => {
   const s = fresh(); const w = wing(s);
   w.jobsWithCrew = 50;
-  w.build = { move: 'ricochet', payload: 'cytotoxic' }; w.spec = { id: 'marksman', day: 1 }; // every place taken
+  w.build = { moves: ['ricochet', 'counter', 'fragGrenade', 'jumpStart'], payload: 'cytotoxic', passives: [] }; w.spec = { id: 'marksman', day: 1 }; // every place taken: the five shared slots (save v123) and the specialisation
   assert.deepEqual(readySkills(w), []);
   assert.equal(levelUpDue(w), false);
   assert.ok(!checkLevelUps(s).includes(w));
@@ -57,7 +58,7 @@ test('the gates decide what is ready: a tech with combat 4 can learn payloads on
 test('learning a skill fills its place for good, and the next level-up waits for the gap', () => {
   let s = fresh(); jax(s).jobsWithCrew = LEVEL_UP.firstAtJobs; checkLevelUps(s);
   s = learnSkill(s, 'jax', 'move', 'ricochet');
-  assert.deepEqual(jax(s).build, { move: 'ricochet', payload: null });
+  assert.deepEqual(jax(s).build, { moves: ['ricochet'], payload: null, passives: [] });
   assert.equal(jax(s).pickAt, LEVEL_UP.firstAtJobs);
   assert.equal(jax(s).levelUp, null);
   assert.ok(jax(s).history.some((h) => h.includes('Ricochet')));
@@ -68,9 +69,31 @@ test('learning a skill fills its place for good, and the next level-up waits for
   assert.equal(jobsToLevelUp(jax(s)), LEVEL_UP.everyJobs);
   jax(s).jobsWithCrew += LEVEL_UP.everyJobs; checkLevelUps(s);
   assert.ok(levelUpOpen(jax(s)));
-  assert.ok(!readySkills(jax(s)).some((i) => i.slot === 'move'), 'the move place is taken');
+  assert.ok(!readySkills(jax(s)).some((i) => i.id === 'ricochet'), 'Ricochet is theirs: never offered twice');
   s = learnSkill(s, 'jax', 'payload', 'cytotoxic');
-  assert.deepEqual(jax(s).build, { move: 'ricochet', payload: 'cytotoxic' });
+  assert.deepEqual(jax(s).build, { moves: ['ricochet'], payload: 'cytotoxic', passives: [] });
+  // Five shared slots (save v123, 2026-12-12): the next level-up can bring a second move, never a second payload.
+  jax(s).jobsWithCrew += LEVEL_UP.everyJobs; checkLevelUps(s);
+  assert.ok(levelUpOpen(jax(s)));
+  assert.ok(!readySkills(jax(s)).some((i) => i.slot === 'payload'), 'one payload at most');
+  assert.ok(readySkills(jax(s)).some((i) => i.id === 'fragGrenade'), 'a second move is ready');
+  s = learnSkill(s, 'jax', 'move', 'fragGrenade');
+  assert.deepEqual(jax(s).build, { moves: ['ricochet', 'fragGrenade'], payload: 'cytotoxic', passives: [] });
+  assert.equal(learnSkill(s, 'jax', 'payload', 'contagion'), s, 'a second payload is refused');
+});
+
+test('the five slots fill and then close: a sixth ability is refused, the specialisation still has its place', () => {
+  let s = fresh(); const op = jax(s);
+  Object.assign(op.stats, { combat: 20, tech: 20, medical: 20, agility: 20 });
+  op.build = { moves: ['ricochet', 'counter', 'fragGrenade'], payload: 'cytotoxic', passives: [] }; op.pickAt = 0; op.jobsWithCrew = 8;
+  checkLevelUps(s);
+  assert.ok(readySkills(jax(s)).every((i) => i.slot !== 'payload'));
+  s = learnSkill(s, 'jax', 'move', 'jumpStart');
+  assert.deepEqual(jax(s).build.moves, ['ricochet', 'counter', 'fragGrenade', 'jumpStart']);
+  assert.ok(skillMenu(jax(s)).items.filter((i) => i.slot !== 'spec' && i.state !== 'held').every((i) => i.full && i.why === 'slots'), 'every other ability: slots full');
+  jax(s).jobsWithCrew += 99;
+  assert.ok(readySkills(jax(s)).every((i) => i.slot === 'spec'), 'only a specialisation can still come');
+  assert.equal(learnSkill(s, 'jax', 'move', 'frostGrenade'), s, 'a sixth ability is refused');
 });
 
 test('a pick is refused without an open level-up, for a skill not ready, or for a taken place', () => {
@@ -79,7 +102,7 @@ test('a pick is refused without an open level-up, for a skill not ready, or for 
   checkLevelUps(s);
   assert.equal(learnSkill(s, 'jax', 'spec', 'droneJockey'), s, 'not ready (piloting, drone jobs)');
   assert.equal(learnSkill(s, 'jax', 'move', 'nonsense'), s);
-  jax(s).build = { move: 'ricochet', payload: null }; // already holds a move by another route
+  jax(s).build = { moves: ['ricochet'], payload: null, passives: [] }; // already holds a move by another route
   assert.equal(learnSkill(s, 'jax', 'move', 'ricochet'), s);
 });
 
@@ -91,7 +114,7 @@ test('freelancers never level up', () => {
 
 test('a specialisation is learned the same way, once its jobs on overwatch are done; the days check too', () => {
   let s = fresh(); const op = jax(s);
-  op.build = { move: 'ricochet', payload: 'cytotoxic' }; op.pickAt = 0; op.jobsWithCrew = 8;
+  op.build = { moves: ['ricochet', 'counter', 'fragGrenade', 'jumpStart'], payload: 'cytotoxic', passives: [] }; op.pickAt = 0; op.jobsWithCrew = 8; // the five slots full: only the specialisation can come
   Object.assign(op.stats, { combat: 12, marksmanship: 12, cool: 9 });
   assert.equal(levelUpDue(op), false, 'no rifle jobs yet');
   for (let i = 0; i < 3; i++) noteOverwatchJob(op, 'rifle');
@@ -101,7 +124,7 @@ test('a specialisation is learned the same way, once its jobs on overwatch are d
   s = learnSkill(s, 'jax', 'spec', 'marksman');
   assert.equal(jax(s).spec.id, 'marksman');
   jax(s).jobsWithCrew += 99;
-  assert.deepEqual(readySkills(jax(s)), [], 'all three places full: nothing left');
+  assert.deepEqual(readySkills(jax(s)), [], 'all six places full: nothing left');
   assert.equal(levelUpDue(jax(s)), false);
 });
 
@@ -111,9 +134,9 @@ test('a learned build is what the fight plays: the planning read and the round r
   jax(s).jobsWithCrew += LEVEL_UP.everyJobs; checkLevelUps(s);
   s = learnSkill(s, 'jax', 'payload', 'cytotoxic');
   const b = F.buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew: s.crew.slice(0, 4), approach: 'loud' }, makeRng(3));
-  assert.deepEqual(b.runners.find((r) => r.id === 'jax').build, { move: 'ricochet', payload: 'cytotoxic' });
+  assert.deepEqual(b.runners.find((r) => r.id === 'jax').build, { moves: ['ricochet'], payload: 'cytotoxic', passives: [] });
   assert.equal(b.runners.find((r) => r.id === 'wing').build, null);
-  assert.deepEqual(buildOf(jax(s)), { move: 'ricochet', payload: 'cytotoxic' });
+  assert.deepEqual(buildOf(jax(s)), { moves: ['ricochet'], payload: 'cytotoxic', passives: [] });
 });
 
 test('every piece has a slot, base-stat needs, a description and Joss\'s line', () => {

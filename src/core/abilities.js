@@ -1,5 +1,5 @@
 // The runner's abilities in one list (drafts/PROPOSAL-runner-shaping.md, step 1, 2026-11-18). A read only: it changes nothing and
-// rolls nothing. It gathers what today lives in four places (born traits, earned traits, a specialisation, a build's move and
+// rolls nothing. It gathers what today lives in four places (born traits, earned traits, a specialisation, a build's moves and
 // payload) and, for what is earned by stats, how far the runner is from each gate. The screen that shows it is not built yet.
 //
 // Earned traits arrive as a story and their progress stays hidden (HANDOFF.md, agreed rules), so they appear only once held.
@@ -7,7 +7,8 @@
 import { TRAITS } from '../data/traits.js';
 import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
-import { MOVES, PAYLOADS, pieceKit } from '../data/builds.js';
+import { MOVES, PAYLOADS, pieceKit, buildMoves, ABILITY_SLOTS } from '../data/builds.js';
+import { roomFor } from './builds.js';
 import { kitJobs } from './specialisations.js';
 
 /** Base stats short of a gate: [{ stat, need, have }], empty when met. Base stats only, before gear and traits, as the offers read them. */
@@ -21,7 +22,7 @@ export function missingFor(op, needs = {}) {
  * Everything a runner holds, and what is gated by stats: { held, reachable }.
  *   held       [{ kind: 'born'|'earned'|'spec'|'move'|'payload', id, name, desc }]
  *   reachable  [{ kind: 'spec'|'move'|'payload', id, name, desc, needs, missing, kit? }] for open places only: a specialisation while
- *              they have none, a piece while that slot is empty. `missing` is empty when the stats are met; a bow piece's `kit` is its
+ *              they have none, a piece while there is room for it (core/builds.js roomFor: a free slot of the five, one payload at most). `missing` is empty when the stats are met; a bow piece's `kit` is its
  *              jobs carrying a bow (2026-12-07).
  */
 export function abilitiesOf(op) {
@@ -32,8 +33,8 @@ export function abilitiesOf(op) {
   if (spec) held.push({ kind: 'spec', id: op.spec.id, name: spec.name, desc: spec.desc });
   const build = op?.build ?? {};
   const pieces = { move: MOVES, payload: PAYLOADS };
-  for (const slot of ['move', 'payload']) {
-    const p = pieces[slot][build[slot]];
+  for (const [slot, id] of [...buildMoves(build).map((m) => ['move', m]), ['payload', build.payload]]) {
+    const p = pieces[slot][id];
     if (p) held.push({ kind: slot, id: p.id, name: p.name, desc: p.desc });
   }
 
@@ -44,8 +45,7 @@ export function abilitiesOf(op) {
     ...(pieceKit(def) ? { kit: { ...pieceKit(def), inside: true, have: op?.track?.[pieceKit(def).kit] ?? 0 } } : {}) }); // a Liner piece's too (2026-12-10)
   if (!spec) for (const [id, def] of Object.entries(SPECIALISATIONS)) gate('spec', id, def);
   for (const slot of ['move', 'payload']) {
-    if (pieces[slot][build[slot]]) continue;
-    for (const [id, def] of Object.entries(pieces[slot])) if (!def.draft) gate(slot, id, def); // a draft piece (part B) is not reachable yet
+    for (const [id, def] of Object.entries(pieces[slot])) if (!def.draft && roomFor(op, def)) gate(slot, id, def); // a draft piece (part B) is not reachable yet
   }
   return { held, reachable };
 }
@@ -55,10 +55,13 @@ const STATE_ORDER = { held: 0, ready: 1, locked: 2 };
 /**
  * The skills menu (2026-11-19): every move, payload and specialisation in the game, whether the runner holds it or not, for the list
  * on their page. A read only, like abilitiesOf.
- *   held   [{ slot, id }] what they hold now: slot 'move', 'payload' or 'spec', id or null.
- *   items  [{ slot, id, name, desc, needs, missing, state, full }] held first, then ready, then locked (a stable order inside each).
- *          state 'held' (theirs), 'ready' (every gate met and the place open: they can learn it at a level-up, core/levelup.js),
- *          'locked' (a gate short, or `full`: the place is taken, and a move, payload or specialisation, once learned, is not replaced).
+ *   held   [{ slot, id }] the places, in order: the ABILITY_SLOTS shared slots (save v123, 2026-12-12), filled first with their moves in
+ *          the order learned and then their payload ({ slot: 'move'|'payload', id }), the rest { slot: null, id: null }; then the
+ *          specialisation's place ({ slot: 'spec', id or null }), outside the five.
+ *   items  [{ slot, id, name, desc, needs, missing, state, full, why }] held first, then ready, then locked (a stable order inside each).
+ *          state 'held' (theirs), 'ready' (every gate met and room for it: they can learn it at a level-up, core/levelup.js),
+ *          'locked' (a gate short, or `full`: no room, and an ability or specialisation, once learned, is not replaced). `why` says what
+ *          is full: 'slots' (all five taken), 'payload' (they carry one already) or 'spec' (they have one); null when not full.
  *          A specialisation also carries `kit` { kit, inside, need, have }: jobs on overwatch with its kit (or, `inside`, on the inside team
  *          carrying it: the Stringer's bow), a gate of its own (shown since the level-ups, 2026-11-20: a requirement, not a story; owner's
  *          call 3 of 2026-11-18). A bow piece carries the same, for jobs carrying a bow (data/builds.js BOW_JOBS, 2026-12-07).
@@ -66,7 +69,10 @@ const STATE_ORDER = { held: 0, ready: 1, locked: 2 };
  */
 export function skillMenu(op) {
   const build = op?.build ?? {};
-  const have = { move: build.move ?? null, payload: build.payload ?? null, spec: op?.spec?.id ?? null };
+  const moves = buildMoves(build).filter((id) => MOVES[id]);
+  const payload = PAYLOADS[build.payload] ? build.payload : null;
+  const spec = op?.spec?.id ?? null;
+  const filled = [...moves.map((id) => ({ slot: 'move', id })), ...(payload ? [{ slot: 'payload', id: payload }] : [])];
   const sources = { move: MOVES, payload: PAYLOADS, spec: SPECIALISATIONS };
   const items = [];
   for (const slot of ['move', 'payload', 'spec']) {
@@ -74,15 +80,17 @@ export function skillMenu(op) {
       if (def.draft) continue;
       const needs = { ...(def.needs ?? {}) };
       const missing = missingFor(op, needs);
-      const held = have[slot] === id;
-      const full = !held && have[slot] !== null;
+      const held = slot === 'spec' ? spec === id : slot === 'move' ? moves.includes(id) : payload === id;
+      const full = !held && (slot === 'spec' ? spec !== null : !roomFor(op, def));
+      const why = !full ? null : slot === 'spec' ? 'spec' : filled.length >= ABILITY_SLOTS ? 'slots' : 'payload';
       // The jobs gate: a specialisation's jobs with its kit (on overwatch, or inside carrying it: the Stringer), a bow piece's jobs carrying a bow.
       const kit = slot === 'spec' ? { kit: def.kit, ...(def.inside ? { inside: true } : {}), need: def.jobs ?? 0, have: kitJobs(op, def) }
         : pieceKit(def) ? { ...pieceKit(def), inside: true, have: op?.track?.[pieceKit(def).kit] ?? 0 } : null; // a bow or Liner piece
       const kitShort = kit ? kit.have < kit.need : false;
-      items.push({ slot, id, name: def.name, desc: def.desc, needs, missing, full, ...(kit ? { kit } : {}), state: held ? 'held' : !full && !missing.length && !kitShort ? 'ready' : 'locked' });
+      items.push({ slot, id, name: def.name, desc: def.desc, needs, missing, full, why, ...(kit ? { kit } : {}), state: held ? 'held' : !full && !missing.length && !kitShort ? 'ready' : 'locked' });
     }
   }
   items.sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]);
-  return { held: ['move', 'payload', 'spec'].map((slot) => ({ slot, id: have[slot] })), items };
+  const open = Array.from({ length: Math.max(0, ABILITY_SLOTS - filled.length) }, () => ({ slot: null, id: null }));
+  return { held: [...filled.slice(0, ABILITY_SLOTS), ...open, { slot: 'spec', id: spec }], items };
 }

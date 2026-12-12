@@ -3235,6 +3235,8 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .skillslot { display: grid; grid-template-rows: 14px 56px 2.4em; align-content: start; justify-items: center; gap: 4px; padding: 8px 4px; background: var(--panel-2); border: 1px solid var(--line); text-align: center; font-size: 13px; line-height: 1.15; }
 .skillslot small { color: var(--muted); letter-spacing: .1em; font-size: 10px; text-transform: uppercase; }
 .skillslot--empty span { color: var(--muted); }
+.skillslot--spec { border-color: rgba(240, 189, 63, .45); } /* the specialisation: a place of its own, outside the five ability slots (save v123) */
+.skillslots__note { margin: -4px 0 10px; }
 .skilllist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .skillrow { background: var(--panel-2); border: 1px solid var(--line); }
 .skillrow.is-open { border-color: var(--accent-2); }

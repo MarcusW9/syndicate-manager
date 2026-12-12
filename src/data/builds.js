@@ -2,9 +2,12 @@
 // drafts/PROPOSAL-combat-builds.md). Content only: the rules that read these words are in core/fight.js, and the stage only draws
 // them. Every number is a first value, named and in one place, for the owner to tune by feel (2.6.5); nothing in core hard-codes one.
 //
-// A runner's build is { move, payload }, each an id below or null (`op.build`; no real operative has one yet: this slice gives it
-// in data, the next earns it by offer). The two are independent axes: a move is the DELIVERY (how it gets there), a payload is
-// what a hit CARRIES. They never name each other; the combination comes from the rules.
+// A runner's build is { moves, payload, passives } (`op.build`, save v123, 2026-12-12: five shared slots): `moves` the ids of the moves
+// they hold, in the order learned; `payload` one id or null (one payload at most); `passives` reserved for the always-on kind still to
+// come (empty). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v123 it was
+// { move, payload }, one of each; `buildMoves` still reads that older form (the tests' and sims' shorthand). The two axes stay
+// independent: a move is the DELIVERY (how it gets there), a payload is what a hit CARRIES. They never name each other; the
+// combination comes from the rules.
 //
 // Names are drafts, the owner's to write (drafts/writing-tasks.md): "Ricochet", "Cytotoxic Vector" and the short log word "Vector".
 //
@@ -256,6 +259,16 @@ Object.assign(PAYLOADS, {
 // more after each pick. The player then picks any ready skill on their page (core/levelup.js).
 export const LEVEL_UP = { firstAtJobs: 4, everyJobs: 4 };
 
+// Five shared slots (owner, 2026-12-12; DESIGN.md 2026-12-12): moves, payloads and passives compete for the same ABILITY_SLOTS places, any
+// mix, with at most PAYLOAD_MAX payload (payloads ride every hit, so two would stack statuses on each shot). Learned one a level-up and
+// never replaced, so a full runner is about 20 jobs in. A specialisation is a career role, not an ability: it takes a level-up but no slot.
+export const ABILITY_SLOTS = 5;
+export const PAYLOAD_MAX = 1;
+/** The moves a build holds, as ids in the order learned. Reads the v123 form ({ moves }) and the older one ({ move }). */
+export const buildMoves = (b) => (Array.isArray(b?.moves) ? b.moves : b?.move ? [b.move] : []);
+/** How many of the shared slots a build fills: its moves, its payload and its passives. */
+export const slotsUsed = (b) => buildMoves(b).length + (b?.payload ? 1 : 0) + (b?.passives?.length ?? 0);
+
 // The build the sims and the tests give (drafts/HANDOFF-builds-3iia.md: "given, not earned"). core/builds.js `withBuild` puts it on
 // the best combat runner of a crew. Not read by the game itself.
-export const GIVEN_BUILD = { move: 'ricochet', payload: 'cytotoxic' };
+export const GIVEN_BUILD = { moves: ['ricochet'], payload: 'cytotoxic', passives: [] };

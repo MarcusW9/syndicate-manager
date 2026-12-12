@@ -58,7 +58,7 @@ test('thrown at the group: every one of it takes the blast, no roll; another gro
   assert.ok(b.enemies[0].hp < 40 && b.enemies[1].hp < 40 && b.enemies[2].hp === 40);
   assert.ok(!res.lines.some((l) => l.kind === 'attack'), 'no shot that round');
   assert.equal(res.lines.filter((l) => l.kind === 'shot').length, 3, 'it holds no shot');
-  assert.equal(R(b, 'jax').moved, true);
+  assert.equal(R(b, 'jax').used.fragGrenade, 1);
   assert.equal(b.enemies[0].chilled, null);
 });
 

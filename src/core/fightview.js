@@ -9,7 +9,7 @@ import * as F from './fight.js';
 import { makeRng } from './rng.js';
 import { FIGHT } from '../data/fights.js';
 import { ENEMIES } from '../data/fights.js';
-import { MOVES, PAYLOADS } from '../data/builds.js';
+import { MOVES, PAYLOADS, buildMoves } from '../data/builds.js';
 import { immuneTo, offTarget } from './builds.js';
 import { lineText, kindWord, kindPlural, enemyName, chanceWord, hpWord, nameList } from './fighttext.js';
 
@@ -310,7 +310,7 @@ export function planView(args, risk = 'steady') {
  * the squad carries a build: there is nothing to advise on.
  */
 export function buildRead(b) {
-  const built = b.runners.filter((r) => r.build && (r.build.move || r.build.payload));
+  const built = b.runners.filter((r) => r.build && (buildMoves(r.build).length || r.build.payload));
   if (!built.length) return null;
   const names = (ids) => nameList(ids);
   const kindCount = {};
@@ -329,9 +329,9 @@ export function buildRead(b) {
 
   let blocked = null; let used = false;
   const answers = built.map((r) => {
-    const m = F.moveOf(r); const pl = F.payloadOf(r); // a bow piece with no bow in hand does nothing this fight (2026-12-06)
+    const mvs = F.movesOf(r); const pl = F.payloadOf(r); // a bow piece with no bow in hand does nothing this fight (2026-12-06)
     const lines = [];
-    if (m) {
+    for (const m of mvs) { // each move they hold (five shared slots, save v123)
       const ok = upAtOnce >= F.moveNeedsUp(m);
       used = used || ok;
       lines.push(ok ? (m.reach ? lineText('build.answer.move.fits', { piece: m.name, reach: m.reach }) : lineText('build.answer.move.ready', { piece: m.name })) : lineText('build.answer.move.few', { piece: m.name, need: F.moveNeedsUp(m) }));
@@ -342,10 +342,10 @@ export function buildRead(b) {
       else if (!no.length) lines.push(lineText('build.answer.payload.idle', { piece: pl.name }));
       if (no.length) { lines.push(lineText('build.answer.payload.blocked', { piece: pl.name, kinds: plural(no) })); blocked = blocked ?? { r, pl, no }; }
     }
-    return { id: r.id, handle: r.handle, tags: [m?.name, pl?.name].filter(Boolean), text: lines.join(' ') };
+    return { id: r.id, handle: r.handle, tags: [...mvs.map((m) => m.name), pl?.name].filter(Boolean), text: lines.join(' ') };
   });
   const who = nameList(built.map((r) => r.handle));
-  const pieces = nameList(built.flatMap((r) => [MOVES[r.build.move]?.name, PAYLOADS[r.build.payload]?.name]).filter(Boolean)); // named even with no bow in hand: the advice says they have little to work with
+  const pieces = nameList(built.flatMap((r) => [...buildMoves(r.build).map((id) => MOVES[id]?.name), PAYLOADS[r.build.payload]?.name]).filter(Boolean)); // named even with no bow in hand: the advice says they have little to work with
   let advice;
   if (blocked) {
     const tag = (ENEMIES[blocked.no[0]]?.foeTags ?? []).find((t) => PAYLOADS[blocked.pl.id].immune.includes(t));

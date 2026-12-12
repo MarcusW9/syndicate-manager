@@ -3,6 +3,16 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Several moves: five shared slots (2026-12-12, save v123)
+
+A runner's build is `{ moves, payload, passives }` (`data/builds.js`): moves, payloads and passives share `ABILITY_SLOTS` (5) places, any mix, with at most `PAYLOAD_MAX` (1) payload, since payloads ride every hit and two would stack statuses on each shot. The specialisation is a career role outside the five. Each is learned at a level-up and never replaced (`core/levelup.js`), so a full runner has six level-ups behind them, about 20 jobs. `passives` is empty until the always-on kind is designed.
+
+- **In a fight** (`core/fight.js`): `movesOf(r)` is the held moves the runner's hand can play (a bow move waits without a bow, as before), in the order learned. Each keeps its own uses in `r.used` (`{ [moveId]: n }`, `spent`/`spend`; was the one flag `moved`).
+- **One action, one move.** On an attack the moves are tried **in the order learned** and the first that is ready fires (an Overcharge, a throw or a burst); the others wait for a later attack. Measured: Ricochet then the Frag beats Ricochet alone, the Frag first gives most of that back (`docs/sims/slots-2026-12-12.md`), so the order a player learns them in is a choice.
+- **Reactions fire beside it.** Counter (a missed shot) and Jump Start (a crewmate down) are not the runner's action, so either can fire in the same round as an attack move. Their own pieces (`piecesOn`) gather every held move's and the payload's.
+- **What the planning read says** (`fightview.js buildRead`): every move they hold, in order, then the payload.
+- Tests `tests/slots.test.js`. Sim: `SLOTS=1 node scripts/sim-cryo.mjs` (`docs/sims/slots-2026-12-12.md`; no deaths on cautious or steady).
+
 ## Jump Start (2026-12-12)
 
 The first move that protects the crew (`data/builds.js MOVES.jumpStart`, the shock family, needs tech 8 and medical 8, learned at a level-up; the owner's Ability Lab pick, `docs/mockups/ability-lab/abilities/jumpstart.js` "Arc across the floor"). One piece: `{ when: 'onDowned', who: 'downed', what: { revive: 10 } }`, three new words in `core/fight.js VOCAB` (the when `onDowned`, the who `downed`, the what `revive`). When a shot puts a runner down (`shotDown`), `jumpStart` runs at once: the first other runner standing in the fight (not making for the van or pulling out) with the move unspent jolts them back up with the piece's HP (line `jumpStart`, kind `revive`): `down` and `downRound` cleared, out of the round's `down`. No roll, and not that runner's action (they still act); once a fight (`moved`); never on themselves. A death (`shotDead`, a hand-ordered withdrawal) is not a down and is not undone. It makes committed safer without making it free: the second down stays down.

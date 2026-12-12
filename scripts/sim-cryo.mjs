@@ -19,7 +19,11 @@ const LINEUPS0 = { none: [null, 1], incendiary: ['incendiary', 1], 'surge rounds
 // GRENADE=1 (2026-12-11): the Frost Grenade (a move) on the first carrier, alone and with Ice Rounds, beside the baselines; a third value
 // is the move the first carrier holds (the Frost or the Frag Grenade, 2026-12-11); a fourth (2026-12-11, Grenadier) makes that carrier a Grenadier (the born trait: the grenade goes off twice).
 // JUMP=1 (2026-12-12): Jump Start (a move) on the first carrier beside none and Ricochet; read deaths and downs on committed.
-const LINEUPS = process.env.JUMP ? { none: [null, 1], ricochet: [null, 1, 'ricochet'], 'jump start': [null, 1, 'jumpStart'] } : process.env.GRENADE ? { none: [null, 1], 'ricochet': [null, 1, 'ricochet'], 'ricochet + ice rounds': ['iceRounds', 1, 'ricochet'], 'ice rounds': ['iceRounds', 1], 'frost grenade': [null, 1, 'frostGrenade'], 'grenade + ice rounds': ['iceRounds', 1, 'frostGrenade'], 'grenade + incendiary': ['incendiary', 1, 'frostGrenade'], 'grenade + ice rounds x3': ['iceRounds', 3, 'frostGrenade'], 'grenadier': [null, 1, 'frostGrenade', true], 'grenadier + ice rounds': ['iceRounds', 1, 'frostGrenade', true], 'grenadier + incendiary': ['incendiary', 1, 'frostGrenade', true] , 'frag grenade': [null, 1, 'fragGrenade'], 'frag + ice rounds': ['iceRounds', 1, 'fragGrenade'], 'frag, grenadier': [null, 1, 'fragGrenade', true] } : LINEUPS0;
+// SLOTS=1 (2026-12-12, five shared slots): the first carrier holds one, two or four moves (a list as the third value), and a full five
+// with Ice Rounds, beside none (moves fire in the order learned, so both orders of Ricochet and the Frag are run); read whether a runner with several moves runs away with fights, and deaths on cautious and steady.
+const LINEUPS = process.env.SLOTS ? { none: [null, 1], ricochet: [null, 1, 'ricochet'], frag: [null, 1, 'fragGrenade'], 'ricochet + frag': [null, 1, ['ricochet', 'fragGrenade']], 'frag + ricochet': [null, 1, ['fragGrenade', 'ricochet']],
+  'four moves': [null, 1, ['ricochet', 'fragGrenade', 'counter', 'jumpStart']], 'four moves + ice rounds (five slots)': ['iceRounds', 1, ['ricochet', 'fragGrenade', 'counter', 'jumpStart']] }
+  : process.env.JUMP ? { none: [null, 1], ricochet: [null, 1, 'ricochet'], 'jump start': [null, 1, 'jumpStart'] } : process.env.GRENADE ? { none: [null, 1], 'ricochet': [null, 1, 'ricochet'], 'ricochet + ice rounds': ['iceRounds', 1, 'ricochet'], 'ice rounds': ['iceRounds', 1], 'frost grenade': [null, 1, 'frostGrenade'], 'grenade + ice rounds': ['iceRounds', 1, 'frostGrenade'], 'grenade + incendiary': ['incendiary', 1, 'frostGrenade'], 'grenade + ice rounds x3': ['iceRounds', 3, 'frostGrenade'], 'grenadier': [null, 1, 'frostGrenade', true], 'grenadier + ice rounds': ['iceRounds', 1, 'frostGrenade', true], 'grenadier + incendiary': ['incendiary', 1, 'frostGrenade', true] , 'frag grenade': [null, 1, 'fragGrenade'], 'frag + ice rounds': ['iceRounds', 1, 'fragGrenade'], 'frag, grenadier': [null, 1, 'fragGrenade', true] } : LINEUPS0;
 const pct = (n, d) => `${d ? Math.round((n / d) * 100) : 0}%`;
 
 function crew(seed) {
@@ -39,7 +43,7 @@ function fight(i, { threat, approach, risk }, [payload, carriers, move = null, g
   // The carriers: runners whose opening order is to attack first (a protector's payload would rarely fly), then the rest.
   const opens = (r) => (b.orders[r.id]?.byStage?.[0] ?? b.orders[r.id])?.duty === 'attack';
   const by = [...b.runners.filter(opens), ...b.runners.filter((r) => !opens(r))];
-  for (const r of b.runners) r.build = { move: move && by.indexOf(r) === 0 ? move : null, payload: payload && by.indexOf(r) < carriers ? payload : null };
+  for (const r of b.runners) r.build = { moves: move && by.indexOf(r) === 0 ? [move].flat() : [], payload: payload && by.indexOf(r) < carriers ? payload : null, passives: [] }; // a list: several moves (SLOTS=1)
   // TOUGH=n (a second run): every enemy's HP times n, to see the freeze and the shatter where bodies last (heavier sites, later content).
   const tough = Number(process.env.TOUGH ?? 1);
   if (tough !== 1) for (const e of [...b.enemies, ...(b.arriving ?? [])]) { e.hp = Math.round(e.hp * tough); e.max = Math.round(e.max * tough); }

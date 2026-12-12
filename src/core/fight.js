@@ -16,7 +16,7 @@
 //     hiredTotal: { [group]: n } (bodies that can break, per group), nextGroup,
 //     enemies: [{ n, kind, hp, max, absorb, cover, out, fled, deck, di, approaching, group, infected: { tick, left|null, by, round, payload }|null }],
 //     runners: [{ id, handle, role, seat, hp, max, absorb (plates: fights saved before v80 only), soak (HP off every enemy shot), ap, strong, jammer, healer, medic, cover,
-//                 down, withdrawn, dead, aboard, stable, fightOn, downRound, left, stats, build: { move, payload }|null, moved,
+//                 down, withdrawn, dead, aboard, stable, fightOn, downRound, left, stats, build: { moves, payload, passives }|null (save v123), used: { [moveId]: uses spent },
 //                 melee (a close weapon: bare hands; save v95), close (the enemy group they are in among, or null), closeRoll, closeHit
 //                 (a close attack's roll bonus and base hit: closeBonus), fuse, corner (Short Fuse, Corner Fighter: +1 to the attack roll),
 //                 lone: { hit, nerve }|null (Lone Wolf: added while they are the only runner in the fight, aloneIn) }],
@@ -28,7 +28,7 @@
 // lowest seat (crew order).
 
 import { FIGHT, LINER, CRYO, ENEMIES, ENEMY_HIT, SITE_ENEMIES, COUNT_BY_THREAT, TOUGHNESS_BY_THREAT, TOUGHNESS, OPPOSITION, CLOCKS, FIGHTS, THREATS, FIGHT_RECIPES } from '../data/fights.js';
-import { MOVES, PAYLOADS } from '../data/builds.js';
+import { MOVES, PAYLOADS, buildMoves } from '../data/builds.js';
 import { GEAR } from '../data/gear.js';
 import { buildOf, immuneTo, offTarget } from './builds.js';
 import { specEffect } from './specialisations.js';
@@ -124,6 +124,10 @@ export function closeBonus(op, stats) {
   return { roll, hp, notes };
 }
 
+/** The move whose look the stage gives a runner's burst lines (Ricochet, Through and Through): the first held move with a burst, else the
+ * first held move. Picture only. */
+const drawnMove = (build) => { const mvs = buildMoves(build).map((id) => MOVES[id]).filter(Boolean); return mvs.find((m) => m.pieces?.some((p) => p.what === 'burst')) ?? mvs[0] ?? null; };
+
 /** A runner as they enter a fight: their numbers, read once (gear, traits and the approach included). */
 export function runnerOf(op, approach, seat = 0) {
   const max = maxHp(op);
@@ -156,9 +160,9 @@ export function runnerOf(op, approach, seat = 0) {
     fuse: earnedOf(op, 'short_fuse') ? 1 : 0, corner: earnedOf(op, 'corner_fighter') ? 1 : 0, // +1 to the attack roll, either weapon (owner, 2026-12-01)
     lone: loneWolf(op) ? { hit: loneWolf(op).loneHit, nerve: loneWolf(op).loneNerve } : null, // Lone Wolf (2026-12-09): read by aloneIn
     grenadier: grenadier(op), // Grenadier (a born trait, 2026-12-11): their Frost Grenade goes off twice ('throw' in playRound)
-    look: (!melee && w.liner && MOVES[build?.move]?.beamLook) || (MOVES[build?.move]?.look ?? specialLook(op)), // Ricochet from a Liner: the held beam banking // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
+    look: (!melee && w.liner && drawnMove(build)?.beamLook) || (drawnMove(build)?.look ?? specialLook(op)), // Ricochet from a Liner: the held beam banking // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
     blow: blowLook(op, melee), // a close weapon's own blow on the stage (the nunchaku's rods, 2026-12-02, save v100); picture only, null for the plain close blow
-    build, moved: false, misses: 0, // slice 3-ii-a: { move, payload } from data/builds.js or null (op.build); `moved`: the move's use this fight is spent
+    build, used: {}, misses: 0, // { moves, payload, passives } from data/builds.js or null (op.build, save v123); `used`: each move's uses spent this fight, by id
     jammer: canJam(op), healer: op.role === 'medic' || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk only helps one
     cover: FIGHT.startCover, down: false, withdrawn: false, dead: false, aboard: false, stable: false, fightOn: false, downRound: null, left: false,
     stats,
@@ -359,7 +363,7 @@ const capableSupport = (r) => r.medic || (r.jammer && sv(r, 'tech') >= sv(r, att
 // Only a move that fires on an attack (Ricochet, and the bow's: Through and Through on a kill, Pinning Shot on a hit): a Counter fires
 // when they are shot at, so its carrier may protect.
 const ATTACK_WHEN = ['onAttack', 'onHit', 'onKill'];
-const hasMove = (r) => !!moveOf(r)?.pieces?.some((p) => ATTACK_WHEN.includes(p.when)) && !r.moved;
+const hasMove = (r) => movesOf(r).some((mv) => !spent(r, mv) && mv.pieces?.some((p) => ATTACK_WHEN.includes(p.when)));
 // Armour counts as HP: a plate (fights saved before v80) as plateHp, a soak as what it takes off FIGHT.soakShots shots.
 const guard = (r) => r.max + r.absorb * FIGHT.plateHp + (r.soak ?? 0) * FIGHT.soakShots;
 const toughest = (b, list) => [...list].sort((x, y) => hasMove(x) - hasMove(y) || guard(y) - guard(x) || bySeat(x, y));
@@ -619,11 +623,14 @@ const listenersOf = (from, when) => {
 };
 const NONE = Object.freeze([]);
 export const piecesOn = (r, when) => {
-  const mv = moveOf(r); const pay = payloadOf(r);
-  if (!mv && !pay) return NONE;
-  if (!mv) return listenersOf(pay, when);
-  if (!pay) return listenersOf(mv, when);
-  return [...listenersOf(mv, when), ...listenersOf(pay, when)];
+  const mvs = movesOf(r); const pay = payloadOf(r);
+  if (!mvs.length && !pay) return NONE;
+  if (mvs.length === 1 && !pay) return listenersOf(mvs[0], when);
+  if (!mvs.length) return listenersOf(pay, when);
+  const out = [];
+  for (const mv of mvs) out.push(...listenersOf(mv, when));
+  if (pay) out.push(...listenersOf(pay, when));
+  return out;
 };
 
 /** Does a piece's `if` hold now? (No condition always holds.) */
@@ -641,8 +648,18 @@ const canAct = (e, st) => (st === 'exposed' ? e.absorb > 0 : st === 'shaken' ? b
 /** Each status's log line key (data/fightText.js). */
 const STATUS_LINE = { infected: 'infect', burning: 'burn', marked: 'mark', exposed: 'expose', shaken: 'shake', pinned: 'pin', chilled: 'chill', frozen: 'freeze' };
 
-/** The runner's move as the fight plays it, or null: a gun move needs a gun (owner, 2026-12-01), a bow move a bow (2026-12-06). */
-export const moveOf = (r) => { const mv = MOVES[r.build?.move]; return !mv || (mv.gun && r.melee) || (mv.bow && !r.bow) || (mv.liner && !r.liner) ? null : mv; }; // a Liner move a Liner (2026-12-10)
+/** Can the runner play this move with what is in their hand: a gun move needs a gun (owner, 2026-12-01), a bow move a bow (2026-12-06), a
+ * Liner move a Liner (2026-12-10)? */
+const playable = (r, mv) => !!mv && !(mv.gun && r.melee) && !(mv.bow && !r.bow) && !(mv.liner && !r.liner);
+/** The runner's moves as the fight plays them (five shared slots, save v123, 2026-12-12): the held moves their hand can play, in the
+ * order learned. Several may be held; each keeps its own uses (`spent`), and one action fires at most one of them. */
+export const movesOf = (r) => { const ids = buildMoves(r.build); if (!ids.length) return NONE; const out = ids.map((id) => MOVES[id]).filter((mv) => playable(r, mv)); return out.length ? out : NONE; };
+/** The runner's first playable move, or null (the planning advice and the stage name one). */
+export const moveOf = (r) => movesOf(r)[0] ?? null;
+/** Has the runner spent this move's uses this fight (`uses`, one when unset)? */
+export const spent = (r, mv) => (r.used?.[mv.id] ?? 0) >= (mv.uses ?? 1);
+/** Spend one use of the move. */
+const spend = (r, mv) => { r.used = { ...(r.used ?? {}), [mv.id]: (r.used?.[mv.id] ?? 0) + 1 }; };
 /** The runner's payload as the fight plays it, or null: a bow payload (Surge Arrow) needs a bow. */
 export const payloadOf = (r) => { const pay = PAYLOADS[r.build?.payload]; return !pay || (pay.bow && !r.bow) ? null : pay; };
 /** Is the body outside what the payload can touch: immune to it (said), or not of the kind it works on (`only`, said nothing)? */
@@ -652,11 +669,13 @@ const untouched = (kind, id) => immuneTo(kind, id) || offTarget(kind, id);
 export const moveNeedsUp = (mv) => (mv?.pieces ?? []).find((p) => p.when === 'onAttack')?.if?.enemiesUp ?? 1;
 
 /** The runner's move if it is ready to fire by itself now: they have one, a use left, and its onAttack piece's `if` holds. Else null. */
-export function moveReady(b, r) {
-  const mv = moveOf(r); // Ricochet needs a gun (owner, 2026-12-01)
-  if (!mv || (r.moved ? 1 : 0) >= (mv.uses ?? 1)) return null;
-  const on = piecesOn(r, 'onAttack').find((x) => x.from === mv && x.piece.what === 'burst');
-  return on && pieceHolds(b, on.piece.if) ? mv : null;
+export function moveReady(b, r, list = movesOf(r)) {
+  for (const mv of list) { // Ricochet needs a gun (owner, 2026-12-01)
+    if (spent(r, mv)) continue;
+    const on = listenersOf(mv, 'onAttack').find((x) => x.piece.what === 'burst');
+    if (on && pieceHolds(b, on.piece.if)) return mv;
+  }
+  return null;
 }
 
 /** Will the runner's Overcharge fire on this attack: they carry it, unspent, with a Liner, and a plain hit would not drop the target. */
@@ -671,16 +690,20 @@ export const canFreeze = (e) => !!e && !(ENEMIES[e.kind]?.foeTags ?? []).some((g
 export const groupFor = (b, e, st, from) => enemiesUp(b).filter((x) => (x.group ?? 0) === (e.group ?? 0) && (!st || !x[st]) && !(st === 'chilled' && x.frozen) && !untouched(x.kind, from.id) && canAct(x, st));
 /** The runner's throw if it is ready on this attack's target (a move whose onAttack piece throws; a use left; its `if` holds; at least
  * CRYO.grenadeMin of the group to land on), as { mv, st, at }; else null. */
-export function throwReady(b, r, e) {
-  const mv = moveOf(r);
-  if (!mv || !e || (r.moved ? 1 : 0) >= (mv.uses ?? 1)) return null;
-  const on = piecesOn(r, 'onAttack').find((x) => x.from === mv && (x.piece.what?.throw || x.piece.what?.blast));
-  if (!on || !pieceHolds(b, on.piece.if, e)) return null;
-  const st = on.piece.what.throw ?? null; const at = groupFor(b, e, st, mv); // a blast (the Frag Grenade) lands on every one of the group up
-  return at.length >= CRYO.grenadeMin ? { mv, st, at } : null;
+export function throwReady(b, r, e, list = movesOf(r)) {
+  if (!e) return null;
+  for (const mv of list) { // a runner holding both grenades throws the first learned that is ready (one action, one move)
+    if (spent(r, mv)) continue;
+    const on = listenersOf(mv, 'onAttack').find((x) => x.piece.what?.throw || x.piece.what?.blast);
+    if (!on || !pieceHolds(b, on.piece.if, e)) continue;
+    const st = on.piece.what.throw ?? null; const at = groupFor(b, e, st, mv); // a blast (the Frag Grenade) lands on every one of the group up
+    if (at.length >= CRYO.grenadeMin) return { mv, st, at };
+  }
+  return null;
 }
 
-const overchargeReady = (r, e) => !r.moved && !!r.overHit && !!moveOf(r)?.pieces?.some((p) => p.when === 'onAttack' && p.what === 'charge') && e.hp > (r.hit ?? FIGHT.hit);
+/** The runner's Overcharge if it fires on this attack (they carry it, unspent, with a Liner, and a plain hit would not drop the target), else null. */
+const overchargeReady = (r, e, list = movesOf(r)) => (r.overHit && e.hp > (r.hit ?? FIGHT.hit) && list.find((mv) => !spent(r, mv) && mv.pieces?.some((p) => p.when === 'onAttack' && p.what === 'charge'))) || null;
 
 function tryDuty(b, r, duty, target, priority, res) {
   switch (duty) {
@@ -707,20 +730,25 @@ function tryDuty(b, r, duty, target, priority, res) {
       // chosen one first. Ricochet is agnostic (owner, 2026-11-17): it knows nothing of what a teammate has planned, so a bounce may land
       // on an enemy another runner is already shooting. Its own bounces are planned damage, so the attackers after it still skip what it covers.
       // Overcharge (the Liner's, 2026-12-10): on the first attack whose target a plain hit would leave standing, once a fight.
-      if (overchargeReady(r, e)) {
-        (res.damage[e.n] ??= []).push({ ap: r.ap, hit: r.overHit });
-        return { kind: 'overcharge', enemy: e.n };
-      }
-      // A thrown move (the Frost Grenade, 2026-12-11) goes in place of the shot, at the chosen target's group: no roll, no damage planned.
-      const th = throwReady(b, r, e);
-      if (th) return { kind: 'throw', move: th.mv.id, enemy: e.n, enemies: th.at.map((x) => x.n), ...(r.grenadier ? { pop: true } : {}) };
-      const mv = moveReady(b, r);
-      if (mv) {
-        const up = enemyOrder(b, enemiesUp(b), priority);
-        const first = up.find((x) => x === e) ?? up[0];
-        const hit = [first, ...up.filter((x) => x !== first)].slice(0, mv.reach);
-        for (const x of hit) (res.damage[x.n] ??= []).push({ ap: r.ap, hit: r.hit ?? FIGHT.hit });
-        return { kind: 'burst', move: mv.id, enemy: first.n, enemies: hit.map((x) => x.n) };
+      // Several moves (five shared slots, save v123): they are tried in the order learned, and the first ready fires; one action, one move.
+      for (const m of movesOf(r)) {
+        if (spent(r, m)) continue;
+        const one = [m];
+        if (overchargeReady(r, e, one)) {
+          (res.damage[e.n] ??= []).push({ ap: r.ap, hit: r.overHit });
+          return { kind: 'overcharge', move: m.id, enemy: e.n };
+        }
+        // A thrown move (the Frost Grenade, 2026-12-11) goes in place of the shot, at the chosen target's group: no roll, no damage planned.
+        const th = throwReady(b, r, e, one);
+        if (th) return { kind: 'throw', move: th.mv.id, enemy: e.n, enemies: th.at.map((x) => x.n), ...(r.grenadier ? { pop: true } : {}) };
+        const mv = moveReady(b, r, one);
+        if (mv) {
+          const up = enemyOrder(b, enemiesUp(b), priority);
+          const first = up.find((x) => x === e) ?? up[0];
+          const hit = [first, ...up.filter((x) => x !== first)].slice(0, mv.reach);
+          for (const x of hit) (res.damage[x.n] ??= []).push({ ap: r.ap, hit: r.hit ?? FIGHT.hit });
+          return { kind: 'burst', move: mv.id, enemy: first.n, enemies: hit.map((x) => x.n) };
+        }
       }
       (res.damage[e.n] ??= []).push({ ap: r.ap, hit: r.hit ?? FIGHT.hit });
       return { kind: 'attack', enemy: e.n };
@@ -1235,10 +1263,10 @@ export function playRound(b, rng) {
       // An onKill 'burst' (a killer's move: the bow's Through and Through): the arrow carries on, one attack on each of the who, rolled as
       // any other and drawn as the move. Once a fight (the move's uses); its own kill carries no further.
       if (piece.what === 'burst') {
-        if (!killer || !present(killer) || (killer.moved ? 1 : 0) >= (from.uses ?? 1)) continue;
+        if (!killer || !present(killer) || spent(killer, from)) continue;
         const next = whoOf(piece.who, e, null, from);
         if (!next.length) continue;
-        killer.moved = true;
+        spend(killer, from);
         for (const t of next) strike(killer, t.n, { actor: killer.id, order: 'move', from: 'move', jumpFrom: e.n }, 'through');
         continue;
       }
@@ -1491,20 +1519,21 @@ export function playRound(b, rng) {
   // act this round), once a fight. Not on themselves. Their down is undone: no bleeding, nothing to stabilise. True when it fired.
   const jumpStart = (v) => {
     if (!v.down || v.dead) return false;
-    const by = b.runners.find((r) => r !== v && present(r) && !r.boarding && !r.leaving && !r.moved && piecesOn(r, 'onDowned').some((x) => x.from === moveOf(r) && x.piece.what?.revive));
+    const jolt = (r) => movesOf(r).find((mv) => !spent(r, mv) && mv.pieces?.some((p) => p.when === 'onDowned' && p.what?.revive));
+    const by = b.runners.find((r) => r !== v && present(r) && !r.boarding && !r.leaving && jolt(r));
     if (!by) return false;
-    const mv = moveOf(by); const hp = Math.min(v.max, mv.pieces.find((p) => p.what?.revive).what.revive);
-    by.moved = true; v.down = false; v.downRound = null; v.hp = hp;
+    const mv = jolt(by); const hp = Math.min(v.max, mv.pieces.find((p) => p.what?.revive).what.revive);
+    spend(by, mv); v.down = false; v.downRound = null; v.hp = hp;
     say('revive', 'jumpStart', { who: by.handle, target: v.handle }, { actor: by.id, order: 'jumpStart', from: 'move', target: v.id, targetId: v.id, success: true, heal: hp, left: hp, max: v.max, move: mv.id });
     return true;
   };
   // onMissed (the Counter, 2026-12-01): an enemy shot at `v` missed. A runner with the move unspent, standing their ground (not making for
   // the van or pulling out), closes on the shooter and strikes. Spent for the fight; they are close to the shooter's group after it.
   const counter = (v, e) => {
-    if (!present(v) || v.boarding || v.leaving || v.moved || e.out || e.fled) return;
-    const mv = MOVES[v.build?.move];
-    if (!mv || !piecesOn(v, 'onMissed').some((x) => x.from === mv && x.piece.what === 'strike')) return;
-    v.moved = true; v.close = e.group ?? 0;
+    if (!present(v) || v.boarding || v.leaving || e.out || e.fled) return;
+    const mv = buildMoves(v.build).map((id) => MOVES[id]).find((m) => m && !spent(v, m) && m.pieces?.some((p) => p.when === 'onMissed' && p.what === 'strike')); // any weapon: no hand gate
+    if (!mv) return;
+    spend(v, mv); v.close = e.group ?? 0;
     strike(v, e.n, { actor: v.id, order: 'counter', from: 'move' }, 'counter');
   };
 
@@ -1543,10 +1572,10 @@ export function playRound(b, rng) {
     const r = a.r; const named = { actor: r.id, order: a.order.duty, from: a.from };
     switch (a.kind) {
       case 'attack': strike(r, a.enemy, named); break;
-      case 'overcharge': r.moved = true; r.vent = b.round + 1; strike(r, a.enemy, named, 'overcharge'); break; // the Liner's Overcharge: then it vents a round
+      case 'overcharge': spend(r, MOVES[a.move]); r.vent = b.round + 1; strike(r, a.enemy, named, 'overcharge'); break; // the Liner's Overcharge: then it vents a round
       case 'throw': {
-        r.moved = true;
         const mv = MOVES[a.move];
+        spend(r, mv);
         if (!throwsStatus(a.move)) { fragBlast(r, a, mv, named); break; }
         // The Frost Grenade (2026-12-11; docs/BATTLES.md "The Frost Grenade"): spent for the fight; the status goes on each of the group
         // still up and without it, each said with the move's own line (its `lines`). No roll, no damage: a plate does not stop it.
@@ -1575,7 +1604,7 @@ export function playRound(b, rng) {
       case 'burst': {
         // The runner's move (Ricochet): one attack on each target in the rules' order, each from where the last landed. Spent for the fight.
         // Sequential retargeting: a planned target that has fallen since the plan (a teammate shot first) hands its bounce to the next enemy up.
-        r.moved = true;
+        spend(r, MOVES[a.move]);
         const struck = new Set();
         for (const n of a.enemies) {
           const gone = (x) => x.out || x.fled;
@@ -1978,7 +2007,7 @@ export function vanOdds(b0, runs = FIGHT.oddsRuns) {
 export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
-    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.misses ?? 0,
+    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.misses ?? 0,
       r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,

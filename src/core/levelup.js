@@ -1,13 +1,14 @@
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4; DESIGN.md 2026-11-20). They replace Joss's offers for
 // moves, payloads and specialisations: a runner levels up when a skill is ready for them (core/abilities.js skillMenu: stat gates
 // met, place open, a specialisation's jobs on overwatch done) and they have the jobs behind them (data/builds.js LEVEL_UP). The
-// player then picks any ready skill on their page; the pick waits as long as they like. Three places (move, payload,
-// specialisation), never replaced, so at most three level-ups in a career. Pure logic.
+// player then picks any ready skill on their page; the pick waits as long as they like. Since save v123 (2026-12-12) moves, payloads
+// and passives share five slots (data/builds.js ABILITY_SLOTS, at most one payload) and the specialisation sits outside them, all
+// never replaced: at most six level-ups in a career. Pure logic.
 //
 // op.pickAt   their jobsWithCrew at their last pick (null before the first)
 // op.levelUp  { day } while a level-up is waiting for the player's pick, else null
 import { LEVEL_UP } from '../data/builds.js';
-import { MOVES, PAYLOADS } from '../data/builds.js';
+import { MOVES, PAYLOADS, buildMoves } from '../data/builds.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { skillMenu } from './abilities.js';
 import { isFreelancer } from './freelance.js';
@@ -62,7 +63,11 @@ export function learnSkill(state, opId, slot, id) {
   const def = SOURCES[slot][id];
   const next = { ...op, history: [...(op.history ?? []), `Day ${state.day}: learned ${def.name}`], pickAt: op.jobsWithCrew ?? 0, levelUp: null };
   if (slot === 'spec') next.spec = { id, day: state.day };
-  else next.build = { move: null, payload: null, ...op.build, [slot]: id };
+  else {
+    const b = op.build ?? {};
+    next.build = { moves: [...buildMoves(b)], payload: b.payload ?? null, passives: [...(b.passives ?? [])] };
+    if (slot === 'move') next.build.moves.push(id); else next.build.payload = id; // a slot of the five (readySkills checked the room)
+  }
   const inbox = state.inbox.map((m) => (m.kind === 'levelup' && m.payload?.opId === opId && !m.resolved ? { ...m, resolved: true, read: true, payload: { ...m.payload, learned: def.name } } : m));
   return { ...state, crew: state.crew.map((o) => (o.id === opId ? next : o)), inbox };
 }

@@ -21,11 +21,14 @@ test('held gathers born traits, earned traits, the specialisation and the build'
   assert.deepEqual(kinds, ['born:hothead', 'earned:clinic_hands', 'spec:marksman', 'move:ricochet']);
 });
 
-test('reachable covers open places only: no specialisation once they have one, no piece for a filled slot', () => {
+test('reachable covers open places only: no specialisation once they have one, no second payload, nothing once the five slots are full', () => {
   const none = abilitiesOf(runner());
   assert.ok(none.reachable.some((r) => r.kind === 'spec'));
   assert.ok(none.reachable.some((r) => r.kind === 'move'));
-  const full = abilitiesOf(runner({ spec: { id: 'droneJockey', day: 1 }, build: { move: 'ricochet', payload: 'cytotoxic' } }));
+  // Five shared slots (save v123, 2026-12-12): a move and a payload held leave three slots, for moves only (one payload at most).
+  const two = abilitiesOf(runner({ spec: { id: 'droneJockey', day: 1 }, build: { moves: ['ricochet'], payload: 'cytotoxic', passives: [] } }));
+  assert.ok(two.reachable.length > 0 && two.reachable.every((r) => r.kind === 'move' && r.id !== 'ricochet'));
+  const full = abilitiesOf(runner({ spec: { id: 'droneJockey', day: 1 }, build: { moves: ['ricochet', 'counter', 'fragGrenade', 'jumpStart'], payload: 'cytotoxic', passives: [] } }));
   assert.deepEqual(full.reachable, []);
 });
 
@@ -59,12 +62,17 @@ test('the read changes nothing', () => {
 test('skillMenu lists every skill once, held first, with the state of each', () => {
   const op = runner({ stats: { combat: 12, marksmanship: 11, cool: 9, tech: 7, medical: 8, piloting: 4 }, build: { move: 'ricochet', payload: 'contagion' }, track: { overwatch: { rifle: 3 } } });
   const m = skillMenu(op);
-  assert.deepEqual(m.held, [{ slot: 'move', id: 'ricochet' }, { slot: 'payload', id: 'contagion' }, { slot: 'spec', id: null }]);
+  // The five shared slots, filled moves first then the payload, then the specialisation's own place (save v123).
+  const open = { slot: null, id: null };
+  assert.deepEqual(m.held, [{ slot: 'move', id: 'ricochet' }, { slot: 'payload', id: 'contagion' }, open, open, open, { slot: 'spec', id: null }]);
   const byId = Object.fromEntries(m.items.map((i) => [i.id, i]));
   assert.equal(byId.ricochet.state, 'held');
   assert.equal(byId.contagion.state, 'held');
-  assert.equal(byId.cytotoxic.state, 'locked'); // the payload place is taken
+  assert.equal(byId.cytotoxic.state, 'locked'); // one payload at most
   assert.equal(byId.cytotoxic.full, true);
+  assert.equal(byId.cytotoxic.why, 'payload');
+  assert.equal(byId.fragGrenade.state, 'ready'); // a second move: three slots are still free
+  assert.equal(byId.fragGrenade.full, false);
   assert.equal(byId.marksman.state, 'ready'); // Marksmanship 10 and cool 8 are met, three rifle jobs done, the specialisation place is open
   assert.deepEqual(byId.marksman.kit, { kit: 'rifle', need: 3, have: 3 });
   assert.equal(byId.droneJockey.state, 'locked');

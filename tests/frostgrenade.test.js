@@ -64,7 +64,7 @@ test('thrown at the target\'s group: every one of it chilled, no roll, no damage
   assert.ok(b.enemies[0].chilled && b.enemies[1].chilled && !b.enemies[2].chilled);
   assert.deepEqual(b.enemies.map((e) => e.hp), [200, 200, 200]);
   assert.deepEqual(res.lines.filter((l) => l.kind === 'shot').map((l) => l.enemy), [3], 'only the other group fires');
-  assert.equal(R(b, 'jax').moved, true);
+  assert.equal(R(b, 'jax').used.frostGrenade, 1);
 });
 
 test('the round screen says the throw and that each shot it reaches is held; what it shows is what happens', () => {
@@ -110,7 +110,7 @@ test('with Ice Rounds: the next hit on a body the cloud chilled freezes it', () 
 test('the planning odds see the throw spent', () => {
   const b = fixture();
   b.enemies = [foe(1), foe(2)];
-  const k0 = F.oddsKey(b); R(b, 'jax').moved = true;
+  const k0 = F.oddsKey(b); R(b, 'jax').used = { frostGrenade: 1 };
   assert.notEqual(F.oddsKey(b), k0);
 });
 

@@ -15,7 +15,7 @@ import { writeFileSync } from 'node:fs';
 import { createNewGame } from '../src/core/state.js';
 import * as Fight from '../src/core/fight.js';
 import { FIGHT_JOBS } from '../src/data/fights.js';
-import { MOVES, PAYLOADS } from '../src/data/builds.js';
+import { MOVES, PAYLOADS, buildMoves } from '../src/data/builds.js';
 import { makeRng } from '../src/core/rng.js';
 
 // Thresholds (named, in one place). Clean win = won and nobody down.
@@ -116,7 +116,7 @@ sweep: for (const risk of ALL_RISKS) for (const mix of Object.keys(MIXES)) for (
   const t = acc[`${risk}|${mix}|${combo.label}`] = { n: 0, won: 0, clean: 0, downs: 0, dead: 0, rounds: 0, hp: 0, ...COUNTED.map((k) => [k, 0]).reduce((o, [k, v]) => ({ ...o, [k]: v }), {}) };
   for (const job of JOBS) for (let c = 0; c < CREWS; c++) {
     const crew = given(crewOf(9000 + c, 4 + (c % 3)), combo);
-    const held = Object.fromEntries(crew.filter((o) => o.build).map((o) => [o.id, [o.build.move, o.build.payload].filter(Boolean)]));
+    const held = Object.fromEntries(crew.filter((o) => o.build).map((o) => [o.id, [...buildMoves(o.build), o.build.payload].filter(Boolean)]));
     for (let i = 0; i < FIGHTS; i++) {
       const r = play({ ...job.args, crew, risk }, mix, c * 1000 + i + 1, JOBS.indexOf(job) + 1, held);
       fightsPlayed++;

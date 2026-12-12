@@ -69,7 +69,7 @@ setState(next){ setGame(next); saveGame(state); render(); }
 //   milestones:[ids], highlights:[{id,day,text,weight}] (best 3), lowWeeks, wasElite, estimated},
 //   fame: 'unknown'|'known'|'respected'|'elite' (shown as Renowned since 2026-11-24), standing: 0-100. None of these touch a roll, pay, heat or the risk read.
 // added lazily: earned: [{id, day, job?, district?, client?, partner?, uses?}] (job: the template id it came from, v92), track: {hidden counters},
-//               spec: {id, day}, specSnooze, build {move, payload}|null, buildAt (jobsWithCrew at the last piece taken), buildSnooze, freelance (flag)
+//               spec: {id, day}, specSnooze, build {moves: [id], payload, passives: []}|null (five shared slots, v123; was {move, payload}), buildAt (jobsWithCrew at the last piece taken), buildSnooze, freelance (flag)
 ```
 Morale and burnout exist and are written (in `finish`, `settleWeek`) but nothing reads morale; STATE-OF-PLAY says the owner agreed to cut them, main still has them.
 
@@ -185,6 +185,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 - v120 (v113 on its branch, renumbered as main took v111-v117 first): Suppress (2026-12-10): a fight runner gains `suppressUsed` (magazines spent) and `suppressing` (in the open this round); missing reads as 0 and false, so the migration fills nothing.
 - v121: Ice Rounds (2026-12-11): a fight's enemies gain `chilled` (`{ by, round, payload, held, heldRound, heldAtDraw, late, fired }`) and `frozen` (`{ by, round, payload, spent }`), and a threat may carry `late` (a held shot, now coming) or `held` (held as the threats resolved); missing reads as none, so the migration fills nothing.
+- v123: five shared ability slots (2026-12-12): a build is `{ moves: [ids in the order learned], payload, passives: [] }` (`data/builds.js` `ABILITY_SLOTS` 5, `PAYLOAD_MAX` 1) in place of `{ move, payload }`, on every runner in the crew and the memorial; a fight runner's `moved` becomes `used` (`{ [moveId]: uses spent }`), so a move spent before the load stays spent. Fights in progress, active or away, are upgraded.
 - v122: Grenadier (2026-12-11): a born trait; a fight runner gains `grenadier` (true for a runner with the trait; their Frost Grenade goes off twice). A fight in progress gets `false` on each runner, standby and reinforcement.
 - v119 (v112 on its branch): the two rifles (2026-12-10): an owned rifle (stash, crew, free names) or an armoury offer on a carbine or bullpup frame becomes `assault` (the assault rifle), unless its carrier is on overwatch with a rifle on a job in progress; the rest stay `rifle` (the long rifle). Look, name, tier and perks kept.
 - v118 (v111 on its branch): the sniper's perch (2026-12-09): an engine-2 fight in progress whose overwatch is a rifle gets the sniper's HP (`b.overwatch.hp`/`max`); `shots`, `loud`, `down`, `order` and `am.overwatch.off` read as missing.

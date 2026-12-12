@@ -1452,6 +1452,25 @@ function migrate(state) {
     }
     state.version = 122;
   }
+  if (state.version === 122) {
+    // v123 (2026-12-12; DESIGN.md 2026-12-12 "Five shared ability slots"): a build is { moves, payload, passives } (data/builds.js), five
+    // shared slots, in place of { move, payload }; a held move becomes the first of `moves`. A fight runner's `moved` (its one move spent)
+    // becomes `used`, each move's uses spent by id: a fight in progress whose move was spent keeps it spent.
+    const slots = (bd) => (bd && typeof bd === 'object' && !Array.isArray(bd.moves) ? { moves: bd.move ? [bd.move] : [], payload: bd.payload ?? null, passives: [] } : bd);
+    for (const op of [...(state.crew ?? []), ...(state.memorial ?? [])]) if (op?.build) op.build = slots(op.build);
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)]) {
+      const b = am?.battle;
+      if (b?.engine !== 2) continue;
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h?.runner)]) {
+        if (!r) continue;
+        const was = r.build?.move;
+        r.build = slots(r.build ?? null);
+        r.used ??= r.moved && was ? { [was]: 1 } : {};
+        delete r.moved;
+      }
+    }
+    state.version = 123;
+  }
   repairCrewsOut(state);
   return state;
 }

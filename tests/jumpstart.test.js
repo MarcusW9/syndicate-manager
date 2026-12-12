@@ -47,7 +47,7 @@ test('a crewmate who goes down is jolted back up with its HP, said after the dow
   const t = R(b, v);
   assert.equal(t.down, false); assert.equal(t.downRound, null); assert.ok(t.hp >= Math.min(t.max, HP), 'back up with its HP (a medic\'s aura may add after)');
   assert.ok(!res.down.includes(v), 'not counted as down');
-  assert.equal(R(b, a.id).moved, true);
+  assert.equal(R(b, a.id).used.jumpStart, 1);
   // A second drop the same fight stays down.
   t.hp = 5; b.threats = [{ id: '2.1', kind: 'aim', enemy: 1, target: v, shieldedBy: null, cancelled: false, shown: 1, hit: 30 }]; b.round = 2; b.drawn = true;
   F.playRound(b, always(0.01));
