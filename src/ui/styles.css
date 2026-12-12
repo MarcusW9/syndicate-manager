@@ -3083,7 +3083,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 /* The rarity as the picture's background too (owner, 2026-12-10: "on the other pages where the loot is they can stay normal but give them the
    background colour for rarity"): the drawing's own dark backdrop (.gearart__bg) is cleared and the frame is filled in the tier's colour. */
 .tierframe { --tc: var(--tier-grey); background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 42%, #0b0d12), color-mix(in srgb, var(--tc) 16%, #0b0d12)) !important; }
-.tierframe .gearart__bg { fill: transparent; }
+.tierframe .gearart__bg, .tierframe .gearart__tint { fill: transparent; } /* the drawing's own tint too: it sat offset from the frame in the spoils card (2026-12-12) */
 .tierframe--green { --tc: var(--tier-green); }
 .tierframe--blue { --tc: var(--tier-blue); }
 .tierframe--purple { --tc: var(--tier-purple); }

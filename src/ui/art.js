@@ -2038,7 +2038,7 @@ function squareArt(item, shape, { carrier, width, bare = false }) {
   return `<svg class="art gearart gearart--square" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true" focusable="false">
   <defs><linearGradient id="${id}" x1="1" x2="0"><stop offset="0" stop-color="${light}" stop-opacity="0.22"/><stop offset="0.4" stop-color="${light}" stop-opacity="0.08"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient>
   <linearGradient id="${id}h" x1="0" x2="1"><stop offset="0" stop-color="#3de8d8" stop-opacity="0.7"/><stop offset="0.5" stop-color="#b48cff" stop-opacity="0.7"/><stop offset="1" stop-color="#ff5fae" stop-opacity="0.7"/></linearGradient></defs>
-  ${bare ? '' : `<rect class="gearart__bg" width="64" height="64" fill="#0d1016"/><rect width="64" height="64" fill="url(#${id})"/>`}
+  ${bare ? '' : `<rect class="gearart__bg" width="64" height="64" fill="#0d1016"/><rect class="gearart__tint" width="64" height="64" fill="url(#${id})"/>`}
   ${shape({ tier: item.tier ?? 'standard', light, neon, holo: `${id}h` })}</svg>`;
 }
 
@@ -2065,12 +2065,12 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
     const w = Math.round((width * 2) / 3);
     return `<svg class="art gearart gearart--half" viewBox="6 -5 88 44" width="${w}" height="${Math.round(w / 2)}" aria-hidden="true" focusable="false">
   <defs><linearGradient id="${id}" x1="1" x2="0"><stop offset="0" stop-color="${light}" stop-opacity="0.2"/><stop offset="0.35" stop-color="${light}" stop-opacity="0.09"/><stop offset="0.75" stop-color="${light}" stop-opacity="0.02"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient></defs>
-  ${bare ? '' : `<rect x="6" y="-5" width="88" height="44" fill="#0d1016"/><rect x="6" y="-5" width="88" height="44" fill="url(#${id})"/>`}
+  ${bare ? '' : `<rect class="gearart__bg" x="6" y="-5" width="88" height="44" fill="#0d1016"/><rect class="gearart__tint" x="6" y="-5" width="88" height="44" fill="url(#${id})"/>`}
   ${shapes({ tier: item.tier ?? 'standard', light, neon })}</svg>`;
   }
   return `<svg class="art gearart" viewBox="0 0 96 32" width="${width}" height="${Math.round((width * 32) / 96)}" aria-hidden="true" focusable="false">
   <defs><linearGradient id="${id}" x1="1" x2="0"><stop offset="0" stop-color="${light}" stop-opacity="0.2"/><stop offset="0.35" stop-color="${light}" stop-opacity="0.09"/><stop offset="0.75" stop-color="${light}" stop-opacity="0.02"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient></defs>
-  ${bare ? '' : `<rect class="gearart__bg" width="96" height="32" fill="#0d1016"/><rect width="96" height="32" fill="url(#${id})"/>`}
+  ${bare ? '' : `<rect class="gearart__bg" width="96" height="32" fill="#0d1016"/><rect class="gearart__tint" width="96" height="32" fill="url(#${id})"/>`}
   ${shapes({ tier: item.tier ?? 'standard', light, neon })}</svg>`;
 }
 
