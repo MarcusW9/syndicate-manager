@@ -216,6 +216,7 @@ export function onClick(e) {
     case 'spoils-open': remember(action, id); goHome('armoury'); V.armouryTab = 'stash'; V.hallPage = null; V.buildView = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.stashOpen = id; return setState(markSeen(state, [id])); // the report's loot, tapped: its stash sheet (2026-12-03)
     case 'tong-tab': V.tongTab = id; break;
     case 'crew-tab': V.crewTab = id; break;
+    case 'needs-page': V.needsPage = Math.max(0, (V.needsPage ?? 0) + Number(id)); V.focusNext = { action: 'needs-page', id }; break;
     case 'crew-filter': V.crewFilter = id; V.focusNext = { action: 'crew-filter', id }; break;
     case 'cash-today': V.cashOpen = !V.cashOpen; if (!V.cashOpen) V.focusNext = { action: 'cash-today' }; break;
     case 'close-cash': V.cashOpen = false; V.focusNext = { action: 'cash-today' }; break;

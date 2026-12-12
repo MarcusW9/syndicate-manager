@@ -351,6 +351,9 @@ export function renderCrew() {
     </div>`;
 }
 
+/** Needs you shows this many at a time (2026-12-12, owner), the rest a page away, so Leads stays on the same screen. */
+const NEEDS_PAGE = 5;
+
 /** The roster's side column: the numbers and beds, Needs you, and Leads. */
 function rosterSide(order, cap, free) {
   const tab = ['roster', 'leads', 'wall'].includes(V.crewTab) ? V.crewTab : 'roster';
@@ -365,14 +368,16 @@ function rosterSide(order, cap, free) {
     if (op.condition.morale < 45) bits.push(`Morale ${op.condition.morale}`);
     return bits.length ? [op, bits.join(' · '), lvl ? 'is-lvl' : rxOut(s) ? 'is-out' : 'is-low', lvl ? 'Level up' : rxOut(s) ? (s[0] === 'hurt' ? 'Hurt' : 'Out') : 'Low', lvl ? 'skills' : ''] : null;
   }).filter(Boolean);
+  const pages = Math.max(1, Math.ceil(needs.length / NEEDS_PAGE));
+  const page = Math.min(Math.max(0, V.needsPage ?? 0), pages - 1);
   return `<aside class="jx-side rx-side">
       <section class="jx-panel" aria-label="The roster in numbers">
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Roster // </span>${state.crew.length} of ${cap} beds</p></div>
         <div class="tx-nums"><span><small class="tx-lbl">Free today</small><b>${free}</b></span><span><small class="tx-lbl">Out or hurt</small><b>${state.crew.length - free}</b></span><span><small class="tx-lbl">Wages / wk</small><b class="tx-amber">${esc(money(wages))}</b></span></div>
         <div class="tx-bedbar"><span class="tx-bedbar__g" aria-hidden="true">${Array.from({ length: cap }, (_, i) => `<i class="${i < state.crew.length ? 'on' : ''}"></i>`).join('')}</span><p>${Math.max(0, cap - state.crew.length)} bed${cap - state.crew.length === 1 ? '' : 's'} free across your halls</p></div>
       </section>
-      ${needs.length ? `<section class="tx-need rx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span></h2>
-        <ul class="dsp-rows">${needs.map(([op, what, cls, tag, opTab]) => `<li><button class="dsp-row" data-action="open-op" data-id="${esc(op.id)}"${opTab ? ` data-tab="${opTab}"` : ''}>${face(op, 'sm')}<span class="dsp-row__text"><span class="dsp-row__title">${esc(op.handle)}</span><span class="dsp-row__sub">${esc(what)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
+      ${needs.length ? `<section class="tx-need rx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span>${pages > 1 ? `<span class="rx-pager"><button data-action="needs-page" data-id="-1" aria-label="Earlier ones"${page === 0 ? ' disabled' : ''}>‹</button><small aria-live="polite">${page + 1}/${pages}</small><button data-action="needs-page" data-id="1" aria-label="More"${page === pages - 1 ? ' disabled' : ''}>›</button></span>` : ''}</h2>
+        <ul class="dsp-rows">${needs.slice(page * NEEDS_PAGE, (page + 1) * NEEDS_PAGE).map(([op, what, cls, tag, opTab]) => `<li><button class="dsp-row" data-action="open-op" data-id="${esc(op.id)}"${opTab ? ` data-tab="${opTab}"` : ''}>${face(op, 'sm')}<span class="dsp-row__text"><span class="dsp-row__title">${esc(op.handle)}</span><span class="dsp-row__sub">${esc(what)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
       ${tab === 'leads' ? '' : `<section class="jx-panel" aria-label="Leads">
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Leads // </span>${recruits.length} to look at</p></div>
         <div class="rx-leads">${recruits.slice(0, 3).map((r) => face(r, 'sm')).join('')}<span>${recruits.length ? `<b>${recruits.length}</b> recruit${recruits.length === 1 ? '' : 's'} to look at` : 'Scouts report on Wednesday'}</span></div>
