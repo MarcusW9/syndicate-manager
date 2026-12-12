@@ -72,7 +72,7 @@
 
   Kit.ability({
     id: 'grenadier', name: 'Grenadier: the double burst',
-    added: '2026-12-11', inGame: true,
+    added: '2026-12-11', inGame: true, chosen: ['repop'],
     decided: 'Second pop in the cloud (owner, 2026-12-11: "second pop in the cloud, build it"). Built the same day as a born trait (data/traits.js grenadier, save v122): ui/fightstage.js frostCloud with pop (secondBurst, rollCloud), the second burst in core/fight.js playRound\'s throw case.',
     rules: 'A born passive trait (owner, 2026-12-11: "a passive on them … you would need to look for recruits with this effect"), like Lone Wolf: some recruits have it, and the player finds them by scouting. It does something only for a runner who carries the Frost Grenade. Their grenade goes off twice: the first burst chills the group (each shot held), the second chills them again, and a second chill freezes (bosses chill but never freeze). The frozen lose this round\'s shot outright and their next action, and are brittle: the next hit on each ignores armour, lands double and shatters it, and a shatter that kills throws a shard into the next of the group.',
     variants: [

@@ -6,7 +6,7 @@
   const bar = (u, id, n) => { heal(u, id, n); };
   Kit.ability({
     id: 'patch', name: 'Patch pulse (way out)', scene: { hurt: { K: .5, M: .35, V: .08 } },
-    added: '2026-11-21', inGame: true,
+    added: '2026-11-21', inGame: true, chosen: ['triage'],
     rules: 'When a hack’s way out ends, the healer still standing heals everyone hurt a fixed amount and rolls to stabilise each downed runner (treatWayOut in core/fight.js; patch step in fightstage.js).',
     decided: "Triage tags, made more cyberpunk (owner, 2026-11-21): cut-corner tags with an accent bar and a glitch-in, data links with packets running down them from the medic, and tags for the way-out stabilise. Built in fightstage.js (the patch step, tag()).",
     variants: [

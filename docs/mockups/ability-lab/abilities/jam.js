@@ -4,7 +4,7 @@
   const sig = (u, at, ok = true) => { const g = el('g', { transform: `translate(${at[0]} ${at[1] - 20})` }, u.fx); for (let i = 1; i <= 3; i++) el('path', { d: `M${-i * 4} ${-i * 3}Q0 ${-i * 5 - 3} ${i * 4} ${-i * 3}`, fill: 'none', stroke: '#ff8a98', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g); return g; };
   Kit.ability({
     id: 'jam', name: 'Jam',
-    added: '2026-11-20', inGame: true,
+    added: '2026-11-20', inGame: true, chosen: ['now'],
     rules: 'A tech who can jam cuts an enemy’s radio call so no reinforcements arrive (dilemma option; ping step with targets in fightstage.js).',
     decided: "Now is fine: no change.",
     variants: [

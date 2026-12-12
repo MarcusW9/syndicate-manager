@@ -78,7 +78,7 @@
 
   Kit.ability({
     id: 'chill', name: 'Cryo: chilled and frozen',
-    added: '2026-12-10', inGame: true,
+    added: '2026-12-10', inGame: true, chosen: ['frost', 'freeze'],
     decided: 'Frost on the body for chilled, then Second chill: frozen, then shattered (owner, 2026-12-10). Built 2026-12-11 with Ice Rounds (ui/fightstage.js STATUS_LOOK chilled and frozen, steps cryo, shatter and shard). Chilled became "its shot comes a round late" (the crew already acts first), so the stage says SHOT HELD, not ACTS LAST.',
     rules: "Proposal (drafts/PROPOSAL-elements.md 4.4): a chilled enemy's shown threat resolves after the crew's attacks instead of before, so the crew can drop it before it fires. A second chill freezes it: it loses its action and is brittle (the next heavy hit is doubled and shatters). Bosses chill but never freeze.",
     variants: [

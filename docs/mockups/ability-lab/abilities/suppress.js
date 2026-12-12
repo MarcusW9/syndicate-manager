@@ -47,7 +47,7 @@
 
   Kit.ability({
     id: 'suppress', name: 'Suppress',
-    added: '2026-12-10', inGame: true,
+    added: '2026-12-10', inGame: true, chosen: ['rake'],
     decided: 'Rake the line (owner, 2026-12-10). Built in ui/fightstage.js rake: the step out and the dashed ring for the round, the sweep in the rules\' order, dust on the cover, each shooter ducking until the round ends, then PINNED DOWN / shots at half (MISSED over the runner on a miss). The chances on the map are the round screen\'s, not the stage\'s.',
     rules: "The assault rifle's order (2026-12-10): lay fire on the group that threatens most; on a landed roll that group's aimed shots this round are at half chance, on a miss nothing. Two magazines a fight; the suppressor is in the open that round. A player order only.",
     variants: [

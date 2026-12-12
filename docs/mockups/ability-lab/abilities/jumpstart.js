@@ -41,7 +41,7 @@
 
   Kit.ability({
     id: 'jumpstart', name: 'Jump Start',
-    added: '2026-12-12', inGame: true,
+    added: '2026-12-12', inGame: true, chosen: ['arc'],
     decided: 'Arc across the floor (owner, 2026-12-12: "arc across the floor, build it"). Built the same day: ui/fightstage.js step jumpStart, the move in data/builds.js MOVES.jumpStart (tech 8 and medical 8).',
     rules: 'Built (2026-12-12; the owner\'s pick from the next abilities): a shock move. Once a fight, the moment a crewmate goes down, the runner who carries it (standing, in the fight, not making for the van) jolts them back to their feet with a little HP (draft: 10). No roll, and it is not the runner\'s action: they still act that round. Not on themselves. It protects the crew: a down that would bleed on committed risk is undone once, so committed is a little safer without being free. Gate a draft (tech 8, suits a tech; a medic reads medical). Numbers are drafts until a sim.',
     variants: [

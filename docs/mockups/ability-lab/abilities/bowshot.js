@@ -7,7 +7,7 @@
   const hit = (u, at, n = 7) => { dmg(u, T, n); float(u, at, '−' + n, '#ffb0b8'); shake(u, T, 220); };
   Kit.ability({
     id: 'bowshot', name: 'Bow shot',
-    added: '2026-12-07', inGame: true,
+    added: '2026-12-07', inGame: true, chosen: ['draw'],
     rules: "A folding bow's ordinary attack: rolled on Marksmanship, damage 4. Today the stage draws it as a gun's tracer.",
     decided: 'Draw, loose, lint (owner, 2026-12-07). Built: core/fightmap.js bowLook (r.arrow: the bow\'s glow), ui/fightstage.js arrowShot (bowAt, flyArrow, lint); MS.arrow, the hit at 0.84 of it; no flash on the hit. A Stringer\'s First arrow draws the same, with First arrow over them.',
     variants: [
