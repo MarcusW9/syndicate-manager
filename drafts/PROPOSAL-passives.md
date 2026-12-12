@@ -1,5 +1,7 @@
 # Proposal: the first passives (2026-12-12)
 
+**Measured (same day, `docs/sims/passives-2026-12-12.md`): Shoulder In and Deep Pockets are viable as drafted; Dug In, Field Medic, Slow Burn and Patient Shot do too little. Reworks to re-test are at the end of the sim note.**
+
 A draft for the owner to pick from. Nothing here is built. It follows the five shared slots (DESIGN.md 2026-12-12; save v123), whose `passives` list is still empty.
 
 ## What a passive is
