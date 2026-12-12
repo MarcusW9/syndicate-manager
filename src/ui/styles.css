@@ -2650,6 +2650,13 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-cloud { pointer-events: none; }
 .fs-cloud__core { fill: #f4fbff; }
 .fs-cloud__rim { fill: #cdeeff; }
+/* Jump Start (2026-12-12): the arc from the runner to the fallen crewmate, the ring and sparks as they snap upright. */
+.fs-jolt__arc { fill: none; stroke: #7fe9ff; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 2px #7fe9ff); }
+.fs-jolt__core { fill: none; stroke: #eaffff; stroke-width: 0.6; pointer-events: none; }
+.fs-jolt__ring { fill: none; stroke: #7fe9ff; stroke-width: 1.6; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-frost-ring 0.34s ease-out forwards; }
+.fs-jolt__ring.is-small { stroke-width: 1; }
+.fs-frost__burst.fs-jolt__spark { stroke: #eaffff; }
+.fs-float.is-jolt { fill: #7fe9ff; }
 /* The Frag Grenade (2026-12-11): the grenade, the fireball, the ring, the dark smoke (the Frost Grenade's cloud with is-smoke). */
 .fs-frag ellipse { fill: #56603f; stroke: #c9d19a; stroke-width: 0.4; }
 .fs-frag__cap { fill: #c9d19a; }

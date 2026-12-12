@@ -18,7 +18,7 @@ export const SKILL_COLOURS = {
 
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
-  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled', frostGrenade: 'chilled', fragGrenade: 'move',
+  ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled', frostGrenade: 'chilled', fragGrenade: 'move', jumpStart: 'shock',
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
 };
 
@@ -79,6 +79,9 @@ function artD(id) {
     frostGrenade: `<circle cx="29" cy="15" r="8" fill="${rim}" opacity=".45"/><circle cx="37" cy="21" r="6" fill="${rim}" opacity=".35"/><circle cx="21" cy="11" r="5.500" fill="${C}" opacity=".5"/>
       <rect x="10" y="20" width="15" height="22" rx="3" fill="${M}"/><path d="M10 26h15M10 36h15" stroke="${C}" stroke-width="2"/>
       <rect x="13" y="15.500" width="9" height="5" rx="1" fill="${C}"/><circle cx="27" cy="17" r="2.600" fill="none" stroke="${rim}" stroke-width="1.600"/>`,
+    // Jump Start (2026-12-12): a fallen figure's chest with a lightning arc striking into it, a heartbeat spike beside.
+    jumpStart: `<path d="M27 4 16 20h8l-5 13 14-17h-8z" fill="${C}"/><path d="M27 4l-6 12h-4z" fill="${rim}" opacity=".6"/>
+      <path d="M5 38h9l3-6 4 10 3-7 2 3h17" fill="none" stroke="${rim}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/>`,
     // The Frag Grenade (2026-12-11): a segmented frag body with its lever and ring, a burst of shrapnel lines off its top corner.
     fragGrenade: `<g stroke="${rim}" stroke-width="2" stroke-linecap="round"><path d="M33 6l3-4M38 11l5-2M37 17l5 1M29 5l-1-4"/></g>
       <ellipse cx="22" cy="29" rx="11" ry="13" fill="${M}"/><path d="M11.500 26h21M11.500 32h21M22 16v26" stroke="${C}" stroke-width="1.600" opacity=".7"/>

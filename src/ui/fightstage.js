@@ -27,7 +27,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -197,6 +197,11 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const len = l.key === 'chillCloud' || l.key === 'freezeCloud' ? MS.cloudChill : MS.cryo; // the Frost Grenade's cloud has already frosted the body: a short beat
       push({ do: 'cryo', to: enemyId(l.guard), key: l.key, dur: ms(len) });
       adv(len);
+    } else if (rule === 'revive' && l.key === 'jumpStart' && l.actor && units[l.actor] && l.targetId && units[l.targetId]) {
+      // Jump Start (2026-12-12, the owner's pick "Arc across the floor"; jumpstart.js): from where they stand, a crackling arc leaps from the
+      // runner to the crewmate who just fell; the body convulses in a cyan ring of sparks and snaps upright, the bar at the HP it came back with.
+      push({ do: 'jumpStart', from: l.actor, to: l.targetId, hp: l.hpLeft ?? null, heal: l.hpHeal ?? 0, dur: ms(MS.jump) });
+      adv(MS.jump);
     } else if (rule === 'throw' && (l.key === 'fragGrenade' || l.key === 'fragAgain')) {
       // The Frag Grenade (2026-12-11, the owner's pick "Bounce, fireball", without the fuse wait; frag.js): lobbed short, it skips twice into
       // the group and goes off as it stops: a fireball, a ring, dark smoke rolling out, each body thrown back a step. A Grenadier's second
@@ -261,7 +266,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       adv(MS.flank);
     } else if (rule === 'shot' && l.guard != null && l.targetId) {
       const fell = l.key === 'shotDown' || l.key === 'shotDead';
-      const fall = fell && units[l.targetId]?.side === 'crew' ? (l.key === 'shotDead' ? 'dead' : 'door') : null;
+      // Jump Start (2026-12-12): a runner jolted straight back up by the next line never holds at death's door: the shot plays, then the arc.
+      const saved = l.key === 'shotDown' && lines[i + 1]?.rule === 'revive' && lines[i + 1]?.targetId === l.targetId;
+      const fall = fell && !saved && units[l.targetId]?.side === 'crew' ? (l.key === 'shotDead' ? 'dead' : 'door') : null;
       const by = enemyId(l.guard);
       if (fall) fallIn(l.targetId, units[by] ? by : null, fall);
       const len = MS.fire * (fall ? FALL[fall].slow : 1);
@@ -474,6 +481,12 @@ export function forceEffect(cue, kind) {
     // The Frost Grenade (2026-12-11): the first runner throws at the whole of the foes (one group here), each chilled, each shot held.
     for (const n of foes) { const g = guard(n); if (g) g.st = ['chilled']; }
     c.lines = [L({ rule: 'throw', key: 'frostGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => L({ rule: 'chill', key: 'chillCloud', guard: n, actor: crew[0] })), ...foes.map((n) => L({ rule: 'chill', key: 'chillHeld', guard: n }))];
+  } else if (kind === 'jumpstart') {
+    // Jump Start (2026-12-12): the last runner is shot down, and the first jolts them back up with 10 HP.
+    const v = crew[crew.length - 1]; const ru = units[v];
+    c.lines = [L({ kind: 'guard', rule: 'shot', key: 'shotDown', guard: a, targetId: v, success: true, damage: 3, hpDamage: 30, down: true }),
+      L({ rule: 'revive', key: 'jumpStart', actor: crew[0], targetId: v, success: true, heal: 1, hpHeal: 10, hpLeft: 10 })];
+    if (ru) ru.stance = 'up';
   } else if (kind === 'frag') {
     // The Frag Grenade (2026-12-11): the first runner's, as a Grenadier's (two blasts): the first hurts each of the foes, the second drops the first.
     const max = 3;
@@ -1593,6 +1606,34 @@ export function createStage(svg, deps) {
       }
       case 'frostCloud': frostCloud(s); break;
       case 'fragBlast': fragBlast(s); break;
+      case 'jumpStart': {
+        const a = pos(s.from), b = pos(s.to);
+        if (!a || !b) break;
+        const up = () => {
+          setStance(s.to, 'up'); drawn[s.to] = { ...drawn[s.to], stance: 'up' };
+          let near = null; for (const e of ground.querySelectorAll('.fs-body')) if (Math.abs(+e.getAttribute('cx') - b[0]) < 2 && Math.abs(+e.getAttribute('cy') - b[1] - 2) < 2) near = e;
+          near?.remove(); // the fallen mark goes with them
+          if (s.hp != null) pips(s.to, s.hp, null);
+          float(b, s.heal ? `+${s.heal}` : word('stage.jumpStart'), s.heal ? 'is-num is-heal' : 'is-jolt');
+          setTimeout(() => float([b[0], b[1] - 7], word('stage.jumpStart'), 'is-jolt'), deps.reduced() ? 0 : 260);
+        };
+        if (deps.reduced() || s.dur <= 0) { up(); break; }
+        gone(node('circle', { class: 'fs-jolt__ring is-small', cx: a[0], cy: a[1], r: 9 }), 300);
+        const arcEl = node('polyline', { class: 'fs-jolt__arc' }); const core = node('polyline', { class: 'fs-jolt__core' }); fx.append(arcEl, core);
+        let flick = 0;
+        const zig = () => { const n = 7; flick += 1; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d; const pts = [];
+          for (let i = 0; i <= n; i++) { const t = i / n; const j = i === 0 || i === n ? 0 : (hash01(i, flick, a[0], 'jz') - 0.5) * 6; pts.push(`${(a[0] + (b[0] - a[0]) * t + nx * j).toFixed(1)},${(a[1] + (b[1] - a[1]) * t + ny * j).toFixed(1)}`); }
+          arcEl.setAttribute('points', pts.join(' ')); core.setAttribute('points', pts.join(' ')); };
+        zig(); const iv = setInterval(zig, 60);
+        setTimeout(() => {
+          clearInterval(iv); arcEl.remove(); core.remove();
+          gone(node('circle', { class: 'fs-jolt__ring', cx: b[0], cy: b[1], r: 14 }), 340);
+          for (let k = 0; k < 8; k++) { const t = (Math.PI * 2 * k) / 8 + 0.3; gone(node('line', { class: 'fs-frost__burst fs-jolt__spark', x1: b[0] + Math.cos(t) * 5, y1: b[1] + Math.sin(t) * 5, x2: b[0] + Math.cos(t) * 11, y2: b[1] + Math.sin(t) * 11 }), 300); }
+          struck(host(s.to));
+          setTimeout(up, s.dur * 0.18);
+        }, s.dur * 0.4);
+        break;
+      }
       case 'blastHit': {
         // One body's share of a Frag's blast (2026-12-11): the plate cracks, or the number comes off it and the bar drops; a body it drops goes down.
         const b = pos(s.to);

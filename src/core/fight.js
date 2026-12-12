@@ -579,10 +579,10 @@ function enemyOrder(b, list, priority) {
 // A piece (data/builds.js `pieces`) is { when, if?, who, what } in the words below and never names another piece; when a trigger fires,
 // every piece listening for it runs, in a fixed order (the move's, then the payload's). Adding a piece made of these words is data only.
 export const VOCAB = {
-  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
+  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onDowned'], // onDowned: a crewmate went down (Jump Start, 2026-12-12) // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
   if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
-  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group'], // shooter: the enemy whose shot missed; group: every enemy up in the target's group without the status (the Frost Grenade, 2026-12-11)
-  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw', 'blast'], // blast (the Frag Grenade, 2026-12-11): in place of the attack, no roll, { blast: HP } on each of the who, a plate taking its share as from a shot; // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'downed'], // downed: the crewmate who just went down (Jump Start) // shooter: the enemy whose shot missed; group: every enemy up in the target's group without the status (the Frost Grenade, 2026-12-11)
+  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw', 'blast', 'revive'], // revive (Jump Start, 2026-12-12): { revive: HP }, the downed crewmate back on their feet with that HP, no roll; // blast (the Frag Grenade, 2026-12-11): in place of the attack, no roll, { blast: HP } on each of the who, a plate taking its share as from a shot; // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned', 'chilled', 'frozen'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -1486,6 +1486,18 @@ export function playRound(b, rng) {
     if (cracked && dmg === 0) landed(r, e, dmg, named, flag, 'onCrack');
     if (banks) bank(r, e, named);
   };
+  // onDowned (Jump Start, 2026-12-12; docs/BATTLES.md "Jump Start"): a crewmate just went down. The first other runner standing in the fight
+  // (not making for the van or pulling out) with the move unspent jolts them back up with the piece's HP: no roll, not their action (they still
+  // act this round), once a fight. Not on themselves. Their down is undone: no bleeding, nothing to stabilise. True when it fired.
+  const jumpStart = (v) => {
+    if (!v.down || v.dead) return false;
+    const by = b.runners.find((r) => r !== v && present(r) && !r.boarding && !r.leaving && !r.moved && piecesOn(r, 'onDowned').some((x) => x.from === moveOf(r) && x.piece.what?.revive));
+    if (!by) return false;
+    const mv = moveOf(by); const hp = Math.min(v.max, mv.pieces.find((p) => p.what?.revive).what.revive);
+    by.moved = true; v.down = false; v.downRound = null; v.hp = hp;
+    say('revive', 'jumpStart', { who: by.handle, target: v.handle }, { actor: by.id, order: 'jumpStart', from: 'move', target: v.id, targetId: v.id, success: true, heal: hp, left: hp, max: v.max, move: mv.id });
+    return true;
+  };
   // onMissed (the Counter, 2026-12-01): an enemy shot at `v` missed. A runner with the move unspent, standing their ground (not making for
   // the van or pulling out), closes on the shooter and strikes. Spent for the fight; they are close to the shooter's group after it.
   const counter = (v, e) => {
@@ -1659,7 +1671,7 @@ export function playRound(b, rng) {
       if (v.hp <= 0) {
         // A runner pulling out alone dies only when the player ordered that withdrawal by hand; otherwise death's door like anyone else.
         if (v.leaving && v.ordered) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
-        else { v.down = true; v.downRound = b.round; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); }
+        else { v.down = true; v.downRound = b.round; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); if (jumpStart(v)) down.pop(); }
       } else say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp });
     } else if (t.kind === 'perch') {
       // A shot at the sniper's perch (FIGHT.sniper): at the shown chance, for the drawn hit. At 0 HP they are knocked off the perch, never killed.

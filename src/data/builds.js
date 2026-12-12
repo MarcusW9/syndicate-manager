@@ -110,6 +110,16 @@ export const MOVES = {
     desc: 'Once per fight, in place of a shot, they throw a frag grenade into a group of two or more: no roll, and every enemy in it takes 8 HP. Armour takes its share as from a shot, so a plated enemy usually just has its plate cracked.',
     offer: '{op} has been carrying a frag grenade since the docks job. One throw, and a whole group gets hurt.',
   },
+  // Jump Start (2026-12-12; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/jumpstart.js, "Arc across the floor").
+  // The first move that protects the crew: once a fight, the moment a crewmate goes down, the runner jolts them back up with 10 HP. No roll,
+  // not their action, any weapon. Shock family (drafts/PROPOSAL-elements.md 4.2). Draft name and wording (drafts/writing-tasks.md).
+  jumpStart: {
+    id: 'jumpStart', name: 'Jump Start', uses: 1, word: 'Jolt',
+    pieces: [{ when: 'onDowned', who: 'downed', what: { revive: 10 } }],
+    slot: 'move', needs: { tech: 8, medical: 8 },
+    desc: 'Once per fight, the moment a crewmate goes down, they jolt them straight back to their feet with 10 HP. No roll, and it does not cost their own action. Not on themselves.',
+    offer: '{op} has rigged a shock glove off a defib pack. If someone drops, one jolt and they are back up.',
+  },
   pinningShot: {
     id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],

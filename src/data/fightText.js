@@ -266,6 +266,7 @@ export const FIGHT_TEXT = {
   'threat.frozenBy': '{who}\'s Frost Grenade goes off twice and freezes this enemy: the shot is lost.', // draft, 2026-12-11
   'intent.frag': '{who} throws a Frag Grenade at {enemies}: every one of them takes the blast ({why}).', // draft, 2026-12-11
   'intent.fragTwice': '{who} throws a Frag Grenade at {enemies}. As a Grenadier, it goes off twice: every one of them takes two blasts ({why}).', // draft, 2026-12-11
+  'stage.jumpStart': 'Jump start', // over the crewmate as they come back up (2026-12-12)
   'stage.fragGrenade': 'Frag', // over the thrower as the grenade flies (2026-12-11)
   'stage.grenadierPop': 'Second burst', // over the group as a Grenadier's canister pops again (2026-12-11)
   'stage.frostGrenade': 'Frost Grenade', // over the thrower as the canister flies (2026-12-11)
@@ -518,6 +519,12 @@ export const FIGHT_TEXT_VARIANTS = {
     'The cloud frosts {enemy} over. Their shot will come late.',
     '{enemy} stiffens in the freezing cloud, their aim slowed.',
     'Frost creeps over {enemy} in the cloud, and their shot is held.',
+  ],
+  // Jump Start (2026-12-12, Claude's drafts): a crewmate who just went down is jolted back up.
+  'jumpStart': [
+    'An arc leaps from {who}\'s hand to {target}, who jolts back to their feet.',
+    '{who} sends a crackling jolt across the floor into {target}, who snaps upright.',
+    'A blue-white arc from {who} hits {target} where they fell, and they are back up.',
   ],
   // The Frag Grenade (2026-12-11, Claude's drafts): the throw, a Grenadier's second blast, then each enemy it reaches.
   'fragGrenade': [
