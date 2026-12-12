@@ -73,9 +73,15 @@ test('learning a skill fills its place for good, and the next level-up waits for
   assert.deepEqual(jax(s).build, { move: 'ricochet', payload: 'cytotoxic' });
 });
 
-test('a pick is refused without an open level-up, for a skill not ready, or for a taken place', () => {
+test('a Ready skill can be learned before any level-up is announced (2026-12-12)', () => {
+  let s = fresh();
+  assert.ok(!levelUpOpen(jax(s)) && jobsToLevelUp(jax(s)) > 0, 'no level-up yet');
+  s = learnSkill(s, 'jax', 'move', 'ricochet');
+  assert.equal(jax(s).build.move, 'ricochet');
+});
+
+test('a pick is refused for a skill not ready, or for a taken place', () => {
   const s = fresh(); jax(s).jobsWithCrew = LEVEL_UP.firstAtJobs;
-  assert.equal(learnSkill(s, 'jax', 'move', 'ricochet'), s, 'no level-up announced yet');
   checkLevelUps(s);
   assert.equal(learnSkill(s, 'jax', 'spec', 'droneJockey'), s, 'not ready (piloting, drone jobs)');
   assert.equal(learnSkill(s, 'jax', 'move', 'nonsense'), s);

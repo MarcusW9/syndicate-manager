@@ -106,6 +106,19 @@ export function refitCityMap(root) {
   g.innerHTML = cityMapTokens(mapDistricts(), portrait, w / cityMapView(V.cityDistrict)[2]);
 }
 
+/**
+ * City › Map is one screen on a desktop (owner, 2026-12-12; the rule of 2026-12-09, as ui/hallscreens.js fitHall): CSS makes the
+ * map and its side column as tall as the window under where they start, and the side column scrolls inside. A no-op elsewhere.
+ */
+export function fitCity(rootEl) {
+  const box = rootEl?.querySelector?.('.cx-cols');
+  if (!box || typeof window === 'undefined') return;
+  const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
+  const fits = window.innerWidth >= 1100 && window.innerHeight >= 600 && window.innerHeight - top >= window.innerHeight * 0.6;
+  box.classList.toggle('is-fit', fits);
+  box.style.setProperty('--cx-top', `${Math.max(84, Math.round(top))}px`);
+}
+
 function renderOps() {
   const f = V.cityDistrict;
   const jobs = crewsOut(state).filter((c) => !f || c.district === f).sort((a, b) => b.waiting - a.waiting);
@@ -126,30 +139,30 @@ function renderOps() {
 }
 
 /**
- * Tonight, beside the map on wide screens and under it on phones (2026-11-07; was "The city tonight",
- * a row per district that did what tapping the map does). Only districts with something worth a
- * tap, each going somewhere the map doesn't: work → the job (or the board), street talk → the
- * rumour. Crews out, calls and raids are in Out now above. Then who's home, and where it's warm.
+ * The picked district's work, on the map's side column (2026-12-12, owner: Tonight "represents jobs", so it belongs on the map).
+ * Nothing until a district is picked: the plates already count the jobs. Each job opens its plan; street talk about the
+ * district shows here too.
+ */
+function workHere(key) {
+  if (!key || !districtOpen(state, key)) return '';
+  const now = jobsIn(key);
+  const rumour = activeRumour(state);
+  const talk = rumour?.district === key ? `<p class="cx-note muted small">Street talk: ${esc(rumour.text)}</p>` : '';
+  return `<section class="jx-panel cx-work-here" aria-label="Work in ${esc(cityName(key))}">
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Work // </span>${now.length ? `${now.length} on the board` : 'None open'}</h2></div>
+      ${now.length ? `<ul class="dsp-rows">${now.map(({ j, v }) => `<li><button class="dsp-row cx-job" data-action="open-job" data-id="${esc(j.id)}"><span class="dsp-row__text"><span class="dsp-row__title">${esc(v.title)}</span><span class="dsp-row__sub">${esc(daysLeft(j.expiresDay))}</span></span><span class="cx-job__pay">${esc(money(v.pay))}</span></button></li>`).join('')}</ul>`
+        : '<p class="jx-empty muted small">No work on the board here right now. New work comes in through the week.</p>'}
+      ${talk}
+    </section>`;
+}
+
+/**
+ * At home, beside the map on wide screens and under it on phones: who's in each hall, who's hurt, where it's warm.
+ * (The old Tonight panel, a row per district with work, went 2026-12-12: the map's plates already count each
+ * district's jobs, and picking one shows its work: see `workHere`.) Crews out, calls and raids are in Out now.
  */
 function citySummary() {
-  const r = activeRumour(state);
-  const talkMsg = r ? state.inbox.find((m) => m.type === 'rumour' && m.id.startsWith('rumour-')) : null;
-  const open = MAP_DISTRICTS.filter((k) => districtOpen(state, k));
   const icon = (k) => `<svg class="tonight__icon" viewBox="0 0 48 44" aria-hidden="true">${landmark(k, { x: 24, y: 44, size: 48, light: turfHex(k) ?? '#3de8d8' })}</svg>`;
-  const rows = open.map((k) => {
-    const jobs = jobsIn(k);
-    const talk = r?.district === k;
-    if (!jobs.length && !talk) return '';
-    const heat = heatIn(state, k);
-    const what = [jobs.length ? `${jobs.length} job${jobs.length === 1 ? '' : 's'} on the board` : '', heat >= 3 ? `heat ${heat}` : '', talk ? `street talk: ${r.tag ?? 'word going round'}` : ''].filter(Boolean).join(' · ');
-    // One job opens its plan; several open the board (street talk shows there too); talk alone opens the rumour.
-    const [action, id, go] = jobs.length === 1 ? ['open-job', jobs[0].j.id, 'Plan'] : jobs.length ? ['nav', 'jobs', 'Jobs'] : talkMsg ? ['read-message', talkMsg.id, 'Talk'] : ['nav', 'jobs', 'Jobs'];
-    return `<li><button class="tonight__row" data-action="${action}" data-id="${esc(id)}" style="--turf:${turfHex(k) ?? 'var(--line)'}">
-      ${icon(k)}<span class="tonight__what"><span class="tonight__where">${esc(cityName(k).replace(/^The /, ''))}</span><span>${esc(what.charAt(0).toUpperCase() + what.slice(1))}</span></span>
-      <span class="tonight__go">${go} ›</span></button></li>`;
-  }).filter(Boolean);
-  const inText = (k) => NAMES.districtsInText?.[k] ?? cityName(k);
-  const noWork = open.filter((k) => !jobsIn(k).length && r?.district !== k).map(inText);
   // Your people at home, hall by hall: who's in, who's hurt (the ones out are in Out now).
   const outIds = new Set([...(state.awayJobs ?? []).flatMap((j) => j.mission.crewIds), ...sideTasksOut(state).flatMap((t) => t.crewIds), ...expeditionsOut(state).flatMap((x) => x.crewIds)]);
   const halls = (state.halls ?? []).map((h) => {
@@ -168,11 +181,6 @@ function citySummary() {
       <span class="dsp-row__stamp ${heat >= 6 ? 'is-hot' : heat >= 3 ? 'is-warm' : ''}">${heat ? `Heat ${heat}` : 'Quiet'}</span></button></li>`;
   });
   return `
-    <section class="jx-panel cx-tonight" aria-label="Tonight">
-      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tonight // </span>${rows.length ? `${rows.length} district${rows.length === 1 ? '' : 's'} with work` : 'Quiet'}</h2></div>
-      ${rows.length ? `<ul class="list list--plain tonight">${rows.join('')}</ul>` : '<p class="jx-empty muted small">Nothing on the board anywhere tonight. New work comes in through the week.</p>'}
-      ${noWork.length && rows.length ? `<p class="cx-note muted small">No work tonight in ${esc(noWork.length > 1 ? `${noWork.slice(0, -1).join(', ')} and ${noWork.at(-1)}` : noWork[0])}.</p>` : ''}
-    </section>
     <section class="cx-home" aria-label="At home">
       <h2 class="dsp-h">At home <span class="dsp-h__n">${esc(halls.join(' · '))}${outIds.size ? ` · ${outIds.size} out` : ''}.</span></h2>
       <ul class="dsp-rows">${halls2.join('')}</ul>
@@ -292,12 +300,12 @@ function renderCityMap() {
           <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
           <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
             <p class="dsp-needs__ch" aria-hidden="true">CH.03 // City grid // ${esc(alarm ?? `${NAMES.partner} watching`)}</p>
-            <div class="cx-map__head"><h2 class="cx-map__h">${esc(f ? cityName(f).replace(/^The /, '') : 'The map')} <small>${esc(f ? 'Picked on the map' : `${NAMES.city} tonight`)}</small></h2>
+            <div class="cx-map__head"><h2 class="cx-map__h">${esc(f ? cityName(f).replace(/^The /, '') : 'The map')} <small>${esc(f ? 'Picked on the map' : `${NAMES.city} tonight · tap a district`)}</small></h2>
               ${f ? `<span class="mappick"><button class="cx-filter" data-action="district-open" data-id="${esc(f)}">Open the district ›</button></span>` : ''}</div>
             <div class="cx-map__body">${cityMap()}</div>
           </div></div></div></div>
         </section>
-        <div class="jx-side">${renderOps()}${citySummary()}</div>
+        <div class="jx-side">${workHere(f)}${renderOps()}${citySummary()}</div>
       </div>`;
 }
 

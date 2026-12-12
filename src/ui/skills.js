@@ -4,7 +4,7 @@
 // level-up (core/levelup.js) a banner says so and an opened Ready row has a Learn button. Tap a row to open its full text under it
 // (tap, not hover: iOS rule in CLAUDE.md).
 import { skillMenu } from '../core/abilities.js';
-import { levelUpOpen, jobsToLevelUp } from '../core/levelup.js';
+import { levelUpOpen } from '../core/levelup.js';
 import { MOVES, PAYLOADS } from '../data/builds.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { skillIcon } from './skillicons.js';
@@ -34,9 +34,8 @@ function gateChips(op, item) {
 function readyMore(op, item) {
   const joss = SOURCES[item.slot]?.[item.id]?.offer;
   const line = joss ? `<p class="muted small">Joss: "${esc(joss.replaceAll('{op}', op.handle))}"</p>` : '';
-  if (levelUpOpen(op)) return `${line}<button class="btn btn--primary btn--block skillrow__learn" data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}">Learn ${esc(item.name)}</button><p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot} is never replaced.</p>`;
-  const wait = jobsToLevelUp(op);
-  return `${line}<p class="muted small">${op.freelance ? 'Freelancers don\'t level up with us.' : wait ? `Ready. They can learn it at their next level-up, after ${wait} more job${wait > 1 ? 's' : ''} with the crew.` : 'Ready. Their level-up comes by tomorrow.'}</p>`;
+  if (op.freelance) return `${line}<button class="btn btn--primary btn--block skillrow__learn" disabled>Learn ${esc(item.name)}</button><p class="muted small">Freelancers don't learn from us. Swear them in first.</p>`;
+  return `${line}<button class="btn btn--primary btn--block skillrow__learn" data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}">Learn ${esc(item.name)}</button><p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot} is never replaced.</p>`;
 }
 
 /** Why a locked skill is locked, in one line: a place that is taken, or the stats (or overwatch jobs) still short. */

@@ -4718,6 +4718,12 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 /* Map */
 .cx-cols { display: grid; margin: 0; gap: 14px 20px; align-items: start; }
 .cx-cols > * { min-width: 0; }
+/* City › Map is one screen on a desktop (2026-12-12; as .rx.is-fit): the columns are as tall as the window under where they start, the side column scrolls inside. */
+.cx-cols.is-fit { height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+.cx-cols.is-fit > .jx-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
+.cx-cols.is-fit > .cx-map { min-height: 0; overflow: hidden; }
+.cx-work-here { margin: 0; }
+.cx-work-here .dsp-rows { padding: 4px 8px 8px; }
 .cx-map .mappick { margin: 0; }
 .cx-map .mapframe { margin: 0; border-color: var(--dsp-hair); background: rgba(8, 7, 10, 0.6); }
 .cx-map .mapframe::before, .cx-map .mapframe::after, .cx-map .mapframe__corner { border-color: color-mix(in srgb, var(--dsp-teal) 70%, transparent); }
@@ -5371,7 +5377,6 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 /* the name and role wrap to a second line rather than cut the role (owner, 2026-12-09: "medi…") */
 .rx-row .rx-sub { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .rx-row:hover, .rx-row:focus-visible { background: rgba(111, 184, 176, 0.06); }
-.rx-row.is-on { background: rgba(111, 184, 176, 0.12); box-shadow: inset 3px 0 0 var(--dsp-teal); }
 .rx-row.is-out { color: #b9b3b8; }
 .rx-row.is-out .face { opacity: 0.7; }
 .rx-row .lvltab { right: -5px; bottom: -5px; }
@@ -5477,21 +5482,14 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .skillsline--still { cursor: default; }
 .carried li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 /* the side column */
-.rx-card .rx-card__top { display: flex; align-items: center; gap: 14px; padding: 14px 16px 4px; }
-.rx-card__who { flex: 1; min-width: 0; display: grid; }
-.rx-card .rx-name { font-size: 1.15rem; white-space: normal; }
-.rx-card .rx-sub { white-space: normal; }
-.rx-card__strip { padding: 8px 16px 0; }
-.rx-card__strip .statstrip { max-width: none; }
-.rx-card__mid { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 16px 0; padding-top: 10px; border-top: 1px solid #2a282e; }
-.rx-card__gs { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 16px 0; }
-.rx-card__gs .jx-gauge i { width: 9px; height: 11px; }
-.rx-card__btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 16px; }
+.rx-pager { display: inline-flex; align-items: center; gap: 2px; margin-left: 8px; }
+.rx-pager button { min-width: 44px; min-height: 44px; margin: -12px 0; border: 0; background: none; color: var(--dsp-teal); font-family: inherit; font-weight: 700; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.rx-pager button:disabled { color: var(--dsp-faint); cursor: default; }
+.rx-pager button:not(:disabled):hover, .rx-pager button:focus-visible { background: rgba(111, 184, 176, 0.1); }
+.rx-pager small { min-width: 3ch; text-align: center; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); }
 .rx-need .dsp-row__stamp.is-lvl { color: var(--dsp-teal); } .rx-need .dsp-row__stamp.is-out { color: #9aa3a8; } .rx-need .dsp-row__stamp.is-low { color: var(--dsp-amber); }
 .rx-leads { display: flex; align-items: center; gap: 10px; padding: 12px 16px 6px; font-size: 0.88rem; color: var(--muted); }
 .rx-leads b { color: var(--text); }
-/* the card goes with a narrow screen: a row opens the runner's page instead (ui/actions.js crew-pick) */
-@media (max-width: 1099px) { .rx-card { display: none; } .rx-row.is-on:not(:hover) { background: none; box-shadow: none; } }
 @media (max-width: 1099px) and (max-height: 520px) { .rx-cols { grid-template-columns: minmax(0, 1fr); } }
 /* a panel too narrow for the title and the filter on one line: the filter goes under it, the cells sharing the width */
 @container (max-width: 680px) {
@@ -5742,6 +5740,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .oppanel__tabs .subtabs { margin: 0; }
 .opcols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--dsp-hair); }
 .opcols--two { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+@media (min-width: 901px) { .opcols.skillcols { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* Move, Payload and Specialisation are equals: no wider first column (2026-12-12); phones stack below */
 .opcol { min-width: 0; padding: 10px 16px 18px; }
 .opcol + .opcol { border-left: 1px solid var(--dsp-hair); }
 .opcol__h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 0 0 8px; }
