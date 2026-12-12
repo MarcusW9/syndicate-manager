@@ -6,7 +6,7 @@
 
 const S = Math.sin;
 const figs = new Map();
-const NAMES = ['legN', 'legNk', 'legF', 'legFk', 'ftN', 'ftF', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'ry', 'rr', 'bl', 'hl', 'sq'];
+const NAMES = ['legN', 'legNk', 'legF', 'legFk', 'ftN', 'ftF', 'fl', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'ry', 'rr', 'bl', 'hl', 'sq'];
 const zero = () => Object.fromEntries(NAMES.map((k) => [k, 0]));
 // A walk or run with weight (2026-12-10; owner: "make the animation smoother with more bounce"): the body drops onto each
 // footfall and springs up as the legs pass (the bob sharpened, a little squash on contact), the head and the elbows trail
@@ -134,12 +134,13 @@ const GESTURES = {
   stir: { dur: 3.6, to: (t) => ({ head: 12 * S(t * 1.5), bl: 1.5 * S(t * 2.4) }) },
   armOver: { dur: 4.2, to: (t) => ({ armN: 150 + 4 * S(t * 0.9), armNe: 30, head: -6 }) },
   restless: { dur: 3.8, to: (t) => ({ head: 9 * S(t * 3.1), rr: -90 + 1.6 * S(t * 4.2), bl: 3 * S(t * 4.2), armN: 40 * Math.max(0, S(t * 1.1)) }) },
+  roll: { dur: 3.2, to: (t) => ({ head: 11 * S(t * 2.4) * (t < 1.3 ? 1 : 0.25), bl: 2.6 * S(t * 3.2) }) }, // turns over: see `flip`
   faceRub: { dur: 3.2, to: (t) => ({ armN: 96, armNe: 130 + 4 * S(t * 6), head: 6 }) },
 };
 const IDLE = { stand: ['stretch', 'scratch', 'crossArms', 'watch', 'look', 'yawn', 'shift', 'shoulders', 'hips'], sit: ['sitStretch', 'lookUp', 'slump', 'rubEyes'] };
 IDLE.sit.push('nodOff', 'fidget', 'legSwing', 'phone', 'chin', 'laugh');
 IDLE.type = ['sitStretch', 'lookUp', 'slump', 'rubEyes', 'nodOff', 'legSwing', 'chin']; IDLE.eat = ['lookUp', 'sitStretch', 'laugh', 'legSwing']; IDLE.talk = ['lookUp', 'slump', 'laugh', 'chin', 'fidget', 'legSwing'];
-IDLE.lie = ['sigh', 'stir', 'armOver', 'restless', 'faceRub'];
+IDLE.lie = ['sigh', 'stir', 'armOver', 'restless', 'faceRub', 'roll'];
 /** The pose's target with a gesture over it: each channel it names moves `w` (0 to 1) of the way to the gesture's value. */
 function withGesture(o, name, t, w) { const g = GESTURES[name].to(t); for (const k in g) o[k] += (g[k] - o[k]) * w; return o; }
 /** How far into its gesture a figure is (0 to 1 and back to 0: in over 0.45 s, out over 0.55 s). */
@@ -162,13 +163,14 @@ const POSE = {
   eat: (t, s) => { const o = POSE.sit(t, s); const up = Math.max(0, S(t * 1.9 + s.seed)) ** 3; return Object.assign(o, { armN: 30 + 22 * up, armNe: 70 + 60 * up, armF: 34, armFe: 80, head: 10 - 8 * up, rr: 5 }); },
   talk: (t, s) => { const o = POSE.sit(t, s); return Object.assign(o, { armN: 34 + 12 * Math.max(0, S(t * 2.2)), armNe: 70 + 20 * Math.max(0, S(t * 2.2 + 1)), head: -2 + 4 * S(t * 1.1) }); },
   aim: (t, s) => { const o = POSE.stand(t, s), [aN, aNe, aF, aFe] = s.aim || [80, 10, 70, 30], w = 0.8 * S(t * 1.3 + s.seed); return Object.assign(o, { armN: aN + w, armNe: aNe, armF: aF + w, armFe: aFe, head: -2, legN: 10, legF: -12, legNk: 6, legFk: 10, ry: 2 }); },
-  lie: (t, s) => { const o = zero(), b = S(t * 1.1 + s.seed); return Object.assign(o, { rx: -s.hy, ry: s.hx + s.ly, rr: -90, hl: s.hl, legN: 0, legNk: 2, legF: 0, legFk: 3, armN: -4, armNe: 4, armF: -2, armFe: 4, head: -4, bl: b }); },
+  lie: (t, s) => { const o = zero(), b = S(t * 1.1 + s.seed); return Object.assign(o, { fl: s.flip ? 1 : 0, rx: -s.hy, ry: s.hx + s.ly, rr: -90, hl: s.flip ? -(2 * (s.j.head?.x ?? 0) + s.hl) : s.hl, // turned over, the head's lean is mirrored too, so it stays on the pillow
+       legN: 0, legNk: 2, legF: 0, legFk: 3, armN: -4, armNe: 4, armF: -2, armFe: 4, head: -4, bl: b }); },
 };
 function apply(s, a, lift = 0) {
   const J = s.j, T = (k, r) => { const j = J[k]; if (j) j.g.setAttribute('transform', 'translate(' + j.x + ',' + j.y + ') rotate(' + r.toFixed(2) + ')'); };
   // the root turns about the hips when it leans, about its own origin when it lies down
   const sq = a.rr > -1 ? Math.max(-0.08, Math.min(0.08, a.sq)) : 0;
-  J.root.g.setAttribute('transform', 'translate(' + a.rx.toFixed(2) + ',' + (a.ry + lift).toFixed(2) + ') rotate(' + a.rr.toFixed(2) + (a.rr > -1 ? ' 0 ' + (-s.hip) : '') + ')' + (Math.abs(sq) > 0.0005 ? ' scale(' + (1 - sq * 0.6).toFixed(4) + ' ' + (1 + sq).toFixed(4) + ')' : ''));
+  J.root.g.setAttribute('transform', 'translate(' + a.rx.toFixed(2) + ',' + (a.ry + lift).toFixed(2) + ') rotate(' + a.rr.toFixed(2) + (a.rr > -1 ? ' 0 ' + (-s.hip) : '') + ')' + (Math.abs(sq) > 0.0005 ? ' scale(' + (1 - sq * 0.6).toFixed(4) + ' ' + (1 + sq).toFixed(4) + ')' : '') + (a.fl > 0.001 ? ' scale(' + (1 - 2 * a.fl).toFixed(3) + ' 1)' : ''));
   T('legN', -a.legN); T('legNk', a.legNk); T('legF', -a.legF); T('legFk', a.legFk);
   // the ankles keep the shoes level (2026-12-12): with the knee bent to lift a foot, a shoe fixed to the shin tipped its long toe
   // down below the planted foot (it scraped the floor and lifted the body off it)
@@ -208,6 +210,7 @@ export function setPose(el, pose, o = {}) {
   el.closest('.pf')?.classList.toggle('is-lie', pose === 'lie'); el.closest('.pf')?.classList.toggle('is-aim', pose === 'aim');
   const still = o.frozen ?? (stillMotion() ? 0 : null);
   s.gest = null; // a pose change ends any gesture
+  if (pose !== 'lie') { s.flip = false; if (s.cur) s.cur.fl = 0; if (s.vel) s.vel.fl = 0; } else if (o.flip != null) s.flip = !!o.flip;
   if (still != null) { s.phase = o.phase ?? 0; const a = POSE[pose](still, s); if (o.gesture) withGesture(a, o.gesture, o.at ?? 1, 1); s.cur = a; apply(s, a); s.frozen = true; return; }
   s.frozen = false;
   if (!s.cur) { s.cur = POSE[pose](0, s); apply(s, s.cur); }
@@ -247,7 +250,7 @@ function frame(now) {
     const kinds = IDLE[s.pose];
     if (kinds && (s.pose === 'lie' ? s.cur.rr < -80 : s.cur.rr > -5)) {
       if (s.nextGest == null) s.nextGest = t + 2 + Math.random() * 6;
-      if (!s.gest && t >= s.nextGest) { s.gest = { name: kinds[Math.floor(Math.random() * kinds.length)], t0: t }; }
+      if (!s.gest && t >= s.nextGest) { s.gest = { name: kinds[Math.floor(Math.random() * kinds.length)], t0: t }; if (s.gest.name === 'roll') s.flip = !s.flip; }
       if (s.gest) {
         const lt = t - s.gest.t0, G = GESTURES[s.gest.name];
         if (lt >= G.dur) { s.gest = null; s.nextGest = t + 6 + Math.random() * 9; } else withGesture(tg, s.gest.name, lt, envelope(lt, G.dur));
@@ -260,7 +263,7 @@ function frame(now) {
     if (!s.vel) s.vel = zero();
     const lying = s.pose === 'lie' || s.cur.rr < -5;
     for (const k of NAMES) {
-      const lie = lying && (k === 'rx' || k === 'ry' || k === 'rr' || k === 'hl');
+      const lie = lying && (k === 'rx' || k === 'ry' || k === 'rr' || k === 'hl' || k === 'fl');
       const kk = lie ? 60 : kS, cc = lie ? 2 * Math.sqrt(60) : c;
       s.vel[k] = (s.vel[k] + (tg[k] - s.cur[k]) * kk * dt) / (1 + cc * dt + kk * dt * dt); s.cur[k] += s.vel[k] * dt;
     }
