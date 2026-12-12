@@ -4718,6 +4718,12 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 /* Map */
 .cx-cols { display: grid; margin: 0; gap: 14px 20px; align-items: start; }
 .cx-cols > * { min-width: 0; }
+/* City › Map is one screen on a desktop (2026-12-12; as .rx.is-fit): the columns are as tall as the window under where they start, the side column scrolls inside. */
+.cx-cols.is-fit { height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+.cx-cols.is-fit > .jx-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
+.cx-cols.is-fit > .cx-map { min-height: 0; overflow: hidden; }
+.cx-work-here { margin: 0; }
+.cx-work-here .dsp-rows { padding: 4px 8px 8px; }
 .cx-map .mappick { margin: 0; }
 .cx-map .mapframe { margin: 0; border-color: var(--dsp-hair); background: rgba(8, 7, 10, 0.6); }
 .cx-map .mapframe::before, .cx-map .mapframe::after, .cx-map .mapframe__corner { border-color: color-mix(in srgb, var(--dsp-teal) 70%, transparent); }
