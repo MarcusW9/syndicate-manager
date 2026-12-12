@@ -137,7 +137,7 @@ export function renderHallPage(d) {
   // Inside a building (2026-12-10, owner: "You go with yours"): the building from the side with its people (ui/sideview.js); a
   // tap on a room picks it as main's building board did, and the side column says what it is and what can be built.
   const sv = bld ? renderSideView(state, d, bld.id, { pick: pick && pick !== 'floor' ? pick.slot : null }) : null;
-  const planBox = bld ? `${floorButton(state, d, bld.id, pick)}${sv.scene}<p class="sv-key small muted"><span>Every floor at once · the fire escape is the stair</span><span>Tap a room to build or fit it out · tap someone for their card</span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
+  const planBox = bld ? `${sv.scene}<p class="sv-key small muted"><span>Tap a room to build or fit it out · tap someone for their card</span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
@@ -163,8 +163,7 @@ export function renderHallPage(d) {
     return `<li class="sec ${held ? '' : 'is-locked'}"><strong>${esc(p.name)}</strong> <span class="muted small">${held ? `${n} ${n === 1 ? 'defence' : 'defences'}` : x?.part === p.id ? `next · ${money(p.cost)}` : `opens at level ${p.lvl}`}</span><br><span class="small ${held ? '' : 'muted'}">${esc(p.about)}</span></li>`;
   }).join('');
   // Inside a building (on Build): back to the compound, the building's name and who sleeps there.
-  const buildHead = bld ? `<button class="linkbtn" data-action="hall-compound">‹ The compound</button>
-        <div class="hallpage__head"><div><h2 class="btitle">${esc(bld.name)} · building</h2><p class="muted small">The ${esc(cityName(d).replace(/^The /, ''))} hall · ${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in · tap a room to change it</p></div></div>` : '';
+  const buildHead = bld ? `<div class="hx-bhead"><button class="linkbtn" data-action="hall-compound">‹ The compound</button><h2 class="btitle">${esc(bld.name)}</h2><span class="muted small">${bld.who.length} of ${bld.beds} ${bld.beds === 1 ? 'bed' : 'beds'} slept in</span><span class="hx-bhead__r">${floorButton(state, d, bld.id, pick)}</span></div>` : '';
   // B of docs/mockups/2026-12-08-hall-page/ (owner, 2026-12-09: "Yes add the switcher and rename the tab, then build B"): Tong's
   // instrument look. The head: back, the switcher between our halls, the four tabs (Status, was Overview), a status line. On Status,
   // Crew and Grow the hall's file leads (its district's street, full width, and six readouts); Build keeps the plan and its tools.

@@ -5577,7 +5577,12 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 /* Build: the plan and its tools, as before, in a panel */
 .hx .hx-build { max-width: none; padding: 0 0 14px; }
 .hx .hx-build .hallpage__cols { padding: 0 14px; }
-.hx .hx-build__head { padding: 12px 16px 0; }
+.hx .hx-build__head { padding: 8px 16px 0; }
+/* inside a building: one row over the picture (2026-12-12, owner: the head's rows left the building small) */
+.hx-bhead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.hx-bhead .btitle { margin: 0; }
+.hx-bhead__r { margin-left: auto; }
+.hx-bhead .sv-floor { margin: 0; }
 @media (max-width: 699px) {
   .hx .jx-head { flex-wrap: wrap; }
   .hx-switch { order: 2; flex-basis: 100%; margin: 0; }
