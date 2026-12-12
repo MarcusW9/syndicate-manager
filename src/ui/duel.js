@@ -57,6 +57,9 @@ const GLYPH = {
  */
 export function duelFor(item, ops, seed = '') {
   if (item?.type !== 'card' || !['incident', 'crisis'].includes(item.kind)) return null;
+  // A crisis the player chose (a call-in) has no crew reason on it: they picked it with the odds in front of them, so no face-off after it
+  // (owner, 2026-12-12: about five seconds of waiting after joining a call-in). The result card still plays.
+  if (item.kind === 'crisis' && !item.results?.[0]?.why) return null;
   const r = item.results?.[0];
   const me = ops(item.cue?.actor);
   if (!r?.roll || !me) return null;
@@ -83,6 +86,7 @@ export function duelHtml(d, esc) {
         <span class="duel__sum">${d.dieNeed >= 20 ? 'Needs <b>a 20</b>' : `Needs <b>${d.dieNeed}+</b>`} on the die <span class="duel__need">${esc(statName.toLowerCase())} ${d.value} + <b class="duel__d">d20</b> = <b class="duel__total">?</b> against ${d.need}</span></span>
       </div>
       <div class="duel__side duel__side--foe ${d.foe.op ? '' : 'is-thing'}"><span class="duel__face">${foeArt}</span><b>${esc(d.foe.name)}</b></div>
+      <span class="duel__skip" aria-hidden="true">Tap to skip</span>
       <span class="duel__stamp" aria-hidden="true">${d.success ? 'Made it' : 'Missed'}</span>
     </div>`;
 }
@@ -93,6 +97,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** How long a face-off holds the watch at normal speed (ms), so the next step waits for it. */
 export const DUEL_MS = 2100;
 
+/** Tap to skip: end the face-off on the map now (it lands, then leaves). True when there was one. */
+export function skipDuel(host) {
+  const el = host?.querySelector('.duel');
+  if (!el) return false;
+  el.dataset.skip = '1';
+  return true;
+}
+
 /**
  * Play a face-off in host (the map's box). speed(): the watch's pace (1 normal, lower faster).
  * Resolves when it's gone.
@@ -102,14 +114,15 @@ export async function playDuel(host, d, esc, speed = () => 1) {
   host.querySelector('.duel')?.remove();
   host.insertAdjacentHTML('beforeend', duelHtml(d, esc));
   const el = host.lastElementChild;
-  const t = (ms) => sleep(reduced() ? Math.min(ms, 200) : ms * speed());
+  // A tap on the map ends it early (skipDuel sets data-skip): waits run in short slices that check for it.
+  const t = async (ms) => { let left = reduced() ? Math.min(ms, 200) : ms * speed(); while (left > 0 && !el.dataset.skip) { const step = Math.min(40, left); await sleep(step); left -= step; } };
   const die = el.querySelector('.duel__die i');
   requestAnimationFrame(() => el.classList.add('is-in'));
   await t(380);
   // The die tumbles, then lands.
   el.classList.add('is-rolling');
   const spins = reduced() ? 0 : Math.max(3, Math.round(8 * speed()));
-  for (let i = 0; i < spins; i++) { die.textContent = String(1 + ((d.die * 7 + i * 13) % 20)); await sleep(55); }
+  for (let i = 0; i < spins && !el.dataset.skip; i++) { die.textContent = String(1 + ((d.die * 7 + i * 13) % 20)); await sleep(55); }
   die.textContent = String(d.die);
   el.querySelector('.duel__d').textContent = String(d.die);
   el.querySelector('.duel__total').textContent = String(d.total);
