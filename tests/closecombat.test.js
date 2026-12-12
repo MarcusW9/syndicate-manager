@@ -178,7 +178,7 @@ test('Counter: a shot that misses its carrier brings a close strike on the shoot
   assert.equal(c.counter, true, 'the stage draws it as the Counter (its own look, not a burst)');
   assert.ok(!c.burst);
   assert.equal(R(b, 'jax').close, 0, 'and leaves them close to the shooter');
-  assert.equal(R(b, 'jax').moved, true);
+  assert.equal(R(b, 'jax').used.counter, 1);
   const taken = 200 - b.enemies[0].hp;
   const size = F.hitOf(2) + F.bodyHp(18);
   assert.ok(Math.abs(taken - size) <= Math.round(size * FIGHT.hitSpreadShare), `about ${size} HP (${taken})`);

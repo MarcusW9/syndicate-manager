@@ -219,7 +219,7 @@ test('Overcharge: once a fight, a bigger beam on a target a plain hit would not 
   assert.equal(b.enemies[0].hp, 200 - r.overHit * (over.strong ? FIGHT.strongMult : 1));
   assert.ok(r.overHit > r.hit);
   assert.ok(res.lines.some((l) => /^bank/.test(l.key)), 'it banks like any Liner shot');
-  assert.equal(r.moved, true);
+  assert.equal(r.used.overcharge, 1);
   assert.equal(r.vent, b.round + 1);
   const start = F.startRound(b, makeRng(9)); b.threats = [];
   assert.equal(b.round, r.vent);
@@ -234,7 +234,7 @@ test('Overcharge holds on a target a plain hit drops, and needs a Liner in hand'
   b.enemies = [foe(1, 'corp', { hp: 1, max: 1 }), foe(2, 'corp', { hp: 200, max: 200 })];
   const res = round(b);
   assert.ok(!res.lines.some((l) => /^overcharge/.test(l.key)), 'not spent on a body a plain hit drops');
-  assert.equal(R(b, 'jax').moved, false);
+  assert.equal(R(b, 'jax').used.overcharge ?? 0, 0);
   const gun = fixture({ build: { move: 'overcharge', payload: null }, weapon: 'pistol' });
   assert.equal(F.moveOf(R(gun, 'jax')), null, 'no Liner, no Overcharge');
 });
