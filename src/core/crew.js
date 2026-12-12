@@ -281,7 +281,7 @@ export const CREW_RULES = [
   // Has a Sheet: social on a job for a client loyal to small crews (`job.street`: data/clients.js prefers 'street'). The heat is core/mission.js lawAndRecords.
   { id: 'has-a-sheet', applies: (op, { stat, job }) => stat === 'social' && !!job?.street && !!bornFx(op, 'has_a_sheet'), value: (op) => bornFx(op, 'has_a_sheet').streetSocial,
     note: (op, ctx, v) => `Has a Sheet, the street's people +${v}` },
-  // Clean Record: the police or other officials in the trouble (a crisis's `law` or `police`; a few police crises carry no `law`), and a loud job.
+  // Clean Record: the police or other officials in the trouble (a crisis's `law` or `police`: every police crisis carries `law` since 2026-12-11, and core/jobcheck.js holds jobs to it; reading both is belt and braces), and a loud job.
   { id: 'clean-law', applies: (op, { job }) => !!bornFx(op, 'clean_record') && (job?.situations ?? []).some((s) => s === 'law' || s === 'police'), value: (op) => bornFx(op, 'clean_record').lawRoll,
     note: (op, ctx, v) => `Clean Record, the law +${v}` },
   { id: 'clean-loud', applies: (op, ctx) => !!bornFx(op, 'clean_record') && loudJob(ctx), value: (op) => bornFx(op, 'clean_record').loudRoll, note: (op, ctx, v) => `Clean Record, a loud job −${-v}` },
