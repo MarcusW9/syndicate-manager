@@ -122,9 +122,24 @@ const GESTURES = {
   lookUp: { dur: 2.8, to: (t) => ({ head: -15 + 3 * S(t * 1.3), rr: -1.5 }) },
   slump: { dur: 3.6, to: (t) => ({ rr: 6, head: 17, armN: 14, armNe: 52, armF: 12, armFe: 54 }) },
   rubEyes: { dur: 2.6, to: (t) => ({ armN: 98, armNe: 134 + 4 * S(t * 7), head: 11, rr: 1 }) },
+  // sitting, more (2026-12-12, "add a few more sitting and lying idles")
+  nodOff: { dur: 4.4, to: (t) => ({ head: 6 + 17 * Math.min(1, t / 2.6) ** 2 * (t < 3.2 ? 1 : 0.15), rr: 3 + 3 * Math.min(1, t / 2.6), armN: 14, armNe: 50 }) }, // sinks, then a start
+  fidget: { dur: 3.4, to: (t) => ({ armN: 30, armNe: 72 + 12 * Math.max(0, S(t * 9)), armF: 22, armFe: 66 }) }, // a hand drumming on the knee
+  legSwing: { dur: 4, to: (t) => ({ legNk: 70 + 26 * S(t * 3.4), legFk: 70 - 26 * S(t * 3.4), rr: 0.8 * S(t * 1.7) }) },
+  phone: { dur: 4.6, to: (t) => ({ armN: 62, armNe: 100, armF: 56, armFe: 104, head: 21 + 2 * S(t * 0.8), rr: 3 }) },
+  chin: { dur: 4.2, to: (t) => ({ rr: 13, armN: 44, armNe: 124, head: 4 + 2 * S(t * 0.9), armF: 20, armFe: 60 }) }, // elbow on the knee, chin in hand
+  laugh: { dur: 2.6, to: (t) => ({ rr: -2 + 2.2 * S(t * 16), head: -8 + 3 * S(t * 16 + 1), armN: 26 + 8 * S(t * 16), armNe: 70 }) },
+  // lying down (a bed, or the Clinic's): under the blanket, so the head, the breath and an arm over it
+  sigh: { dur: 4, to: (t) => ({ bl: 3.4 * S(t * 1.6), head: -8 + 4 * S(t * 1.6) }) },
+  stir: { dur: 3.6, to: (t) => ({ head: 12 * S(t * 1.5), bl: 1.5 * S(t * 2.4) }) },
+  armOver: { dur: 4.2, to: (t) => ({ armN: 150 + 4 * S(t * 0.9), armNe: 30, head: -6 }) },
+  restless: { dur: 3.8, to: (t) => ({ head: 9 * S(t * 3.1), rr: -90 + 1.6 * S(t * 4.2), bl: 3 * S(t * 4.2), armN: 40 * Math.max(0, S(t * 1.1)) }) },
+  faceRub: { dur: 3.2, to: (t) => ({ armN: 96, armNe: 130 + 4 * S(t * 6), head: 6 }) },
 };
 const IDLE = { stand: ['stretch', 'scratch', 'crossArms', 'watch', 'look', 'yawn', 'shift', 'shoulders', 'hips'], sit: ['sitStretch', 'lookUp', 'slump', 'rubEyes'] };
-IDLE.type = IDLE.sit; IDLE.eat = ['lookUp', 'sitStretch']; IDLE.talk = ['lookUp', 'slump'];
+IDLE.sit.push('nodOff', 'fidget', 'legSwing', 'phone', 'chin', 'laugh');
+IDLE.type = ['sitStretch', 'lookUp', 'slump', 'rubEyes', 'nodOff', 'legSwing', 'chin']; IDLE.eat = ['lookUp', 'sitStretch', 'laugh', 'legSwing']; IDLE.talk = ['lookUp', 'slump', 'laugh', 'chin', 'fidget', 'legSwing'];
+IDLE.lie = ['sigh', 'stir', 'armOver', 'restless', 'faceRub'];
 /** The pose's target with a gesture over it: each channel it names moves `w` (0 to 1) of the way to the gesture's value. */
 function withGesture(o, name, t, w) { const g = GESTURES[name].to(t); for (const k in g) o[k] += (g[k] - o[k]) * w; return o; }
 /** How far into its gesture a figure is (0 to 1 and back to 0: in over 0.45 s, out over 0.55 s). */
@@ -230,7 +245,7 @@ function frame(now) {
     const tg = POSE[s.pose](t, s);
     // an idle gesture over the pose: one now and then, a few seconds, then back
     const kinds = IDLE[s.pose];
-    if (kinds && s.cur.rr > -5) {
+    if (kinds && (s.pose === 'lie' ? s.cur.rr < -80 : s.cur.rr > -5)) {
       if (s.nextGest == null) s.nextGest = t + 2 + Math.random() * 6;
       if (!s.gest && t >= s.nextGest) { s.gest = { name: kinds[Math.floor(Math.random() * kinds.length)], t0: t }; }
       if (s.gest) {
