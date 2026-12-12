@@ -31,9 +31,20 @@
 
   Kit.ability({
     id: 'sniper', name: 'Long rifle: the sniper, every round',
-    added: '2026-12-09', inGame: false, chosen: ['scope'],
-    decided: 'Scope marks the next target; headshot gets a beat (owner, 2026-12-09). Not built yet: the look waits for the sniper every round to be built in the engine (drafts/PROPOSAL-weapon-types.md 3, with its sims).',
-    rules: 'Proposal (drafts/PROPOSAL-weapon-types.md 3): the sniper on the perch fires once a round at a target in the open, before the crew; the first shot makes the fight loud (heat once); a strong hit is the headshot. After their second shot the perch can be spotted and shot at; Relocate skips a shot and wastes that threat (on cautious and steady they move by themselves once hurt).',
+    added: '2026-12-09', inGame: true, chosen: ['scope'],
+    // How the game words it today (2026-12-12), quoted from data/gear.js rifle, data/fightText.js (order.*, view.scope, view.sniper*, overwatch*, sniper*, stage.headshot, stage.moving).
+    text: {
+      live: true,
+      title: "Long rifle",
+      slot: "Weapon",
+      needs: "Marksmanship",
+      word: ["Headshot", "Moving"],
+      desc: "The sniper's gun. On overwatch it uses Marksmanship, covers open ground but can't see inside, and fires every round of a fight. Carried inside, it is a heavy gun that uses Marksmanship, with −3 to hit at close range.",
+      rows: [["Orders (the \"· perch\" chip)", ["Pick off (Whoever threatens most, or one enemy you pick)", "Cover", "Hold fire", "Relocate"]], ["Round screen", ["{who} has the scope on {enemy}.", "{who} holds fire: no shot and no noise, and the perch stays hidden.", "{who} moves along the ledge this round: no shot, and the perch is hidden again.", "{who} will slip off the perch this round: no shot, and the shot at the perch is wasted.", "{who} stays on the perch and takes the shot (committed): they could be hit."]]],
+      feed: ["{who} takes a covering shot and catches {enemy}.", "{who} takes a covering shot and misses {enemy}.", "{who} takes a covering shot and puts {enemy} out of the fight.", "{who} slips off the perch before {enemy} can fire, and loses the shot this round.", "{who} moves to a new spot on the ledge and loses the shot this round."],
+    },
+    decided: 'Scope marks the next target; headshot gets a beat (owner, 2026-12-09). Built the same day with the sniper every round (changelog 2026-12-09: the scope settles on the target before a quick shot; a strong hit is HEADSHOT with the letterbox bars).',
+    rules: 'Built 2026-12-09 (drafts/PROPOSAL-weapon-types.md 3): the sniper on the perch fires once a round at a target in the open, before the crew; the first shot makes the fight loud (heat once); a strong hit is the headshot. After their second shot the perch can be spotted and shot at; Relocate skips a shot and wastes that threat (on cautious and steady they move by themselves once hurt).',
     variants: [
       { id: 'now', tag: 'Now', name: 'Glint, laser, crack (2 shots a job)', note: 'Today’s built overwatch look on the perch marker: glint, a red laser, a fast tracer. Two shots for the whole job, so round 3 has nothing; the sniper has no HP and can’t be touched.',
         async play(u) {

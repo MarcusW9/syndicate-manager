@@ -50,6 +50,16 @@
   Kit.ability({
     id: 'shotgun', name: 'Shotgun into a paper drone swarm',
     added: '2026-12-09', inGame: false, chosen: ['close', 'far'],
+    // How the game would word it (draft, 2026-12-12): the shop card, the word over the token, the round screen, the fight feed. Not built: the stat it rolls on and the numbers wait for /add-weapon and the sims.
+    text: {
+      title: "Shotgun",
+      slot: "Weapon",
+      needs: "Shooting",
+      word: ["Point-blank", "Spread"],
+      desc: "A close weapon with a wide spread, on Shooting. Up close, in a room or in among a group, it hits its target hard and the spread catches up to two more enemies in that group. From range the spread still reaches the whole group, but every pellet does less: the nearest may drop and the rest stay up. Armour plates stop most of it. If the group is out of reach, they spend a round moving in first.",
+      rows: [["Round screen", ["{who} runs in among {enemies} this round and fires next round.", "{who} fires point-blank into {enemies}.", "{who} fires at {enemies} from range: the spread reaches them all, but thinly."]]],
+      feed: ["{who} fires point-blank into {enemies}, and the blast throws them back.", "{who}'s spread peppers {enemies} from range; {target} goes down and the rest stay up.", "The pellets glance off {target}'s plate."],
+    },
     decided: 'Run in, point-blank and From range: spread thin, with the pump card’s recoil and brass shell on every blast (owner, 2026-12-09). Damage falls off with distance; everyone in the cone is hit. Not built yet: waits for the shotgun item (/add-weapon) and the paper swarms.',
     rules: 'Proposal (drafts/PROPOSAL-weapon-types.md 5, 6): a spread; one shot hits 2-3 bodies of the same group, each hit smaller; plates stop most of it. The paper swarm: many small drones of 10 HP, no plate, a poor aim, down in one hit. Vex fires twice: the near group, then the far one (fewer reach at range).',
     variants: [

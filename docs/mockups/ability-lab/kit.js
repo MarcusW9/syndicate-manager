@@ -129,18 +129,21 @@
   // Newest first (2026-12-12): each ability says when it was mocked up (added: 'YYYY-MM-DD') and whether its picked look is in the
   // game (inGame: true; false while it is a proposal or waits on a pick). The filter row shows all, in game, or not yet.
   const fmtDay = (d) => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  // The in-game wording (2026-12-12), for proposals: a.text = { slot, needs, word, desc, offer, feed: [...] }, laid out as the game would
-  // show it (the skill card, the offer line, the word over the token, the fight feed with the scene's names filled in), to check that the
-  // words say what the cards show.
-  const SAMPLE = { op: 'Vex', who: 'Kade', target: 'Guard B', fallen: 'Guard A', ally: 'Mara', enemies: 'Guards A, B and C' };
+  // The in-game wording (2026-12-12): a.text = { slot, needs, word, desc, offer, feed: [...] } (a move or payload), laid out as the game
+  // shows it (the card, the offer line, the word(s) over the token, the fight feed with the scene's names filled in), to check that the
+  // words say what the cards show. A weapon adds { title, rows: [[label, [lines]]] } (its orders, the round screen) and may leave out offer;
+  // live: true when the text is the game's own today (quoted from data/gear.js and data/fightText.js), not a draft.
+  const SAMPLE = { op: 'Vex', who: 'Kade', target: 'Guard B', enemy: 'Guard B', fallen: 'Guard A', ally: 'Mara', enemies: 'Guards A, B and C' };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fill = (t) => esc(t).replace(/\{(\w+)\}/g, (m, k) => SAMPLE[k] ?? m);
   function wording(a) {
     const t = a.text; const box = h('div', 'card words');
-    box.append(h('span', 'tag', 'How the game will say it (draft)'));
-    box.append(h('div', 'skill', `<b>${esc(a.name)}</b> <span>${esc(t.slot)} · needs ${esc(t.needs)}</span><p>${esc(t.desc)}</p>`));
-    box.append(h('div', 'wl', `<i>When offered</i>${fill(t.offer)}`));
-    box.append(h('div', 'wl', `<i>Over the token</i><span class="word">${esc(t.word)}</span>`));
+    box.append(h('span', 'tag', t.live ? 'How the game says it now (quoted from the game)' : 'How the game will say it (draft)'));
+    box.append(h('div', 'skill', `<b>${esc(t.title || a.name)}</b> <span>${esc(t.slot)} · ${t.slot === 'Weapon' ? 'rolls on' : 'needs'} ${esc(t.needs)}</span><p>${esc(t.desc)}</p>`));
+    if (t.offer) box.append(h('div', 'wl', `<i>When offered</i>${fill(t.offer)}`));
+    const words = [].concat(t.word || []);
+    if (words.length) box.append(h('div', 'wl', `<i>Over the token</i>${words.map((w) => `<span class="word">${esc(w)}</span>`).join(' ')}`));
+    for (const [label, lines] of t.rows || []) box.append(h('div', 'wl', `<i>${esc(label)}</i>${lines.map((l) => `<span class="feed">${fill(l)}</span>`).join('')}`));
     box.append(h('div', 'wl', `<i>Fight feed</i>${t.feed.map((l) => `<span class="feed">${fill(l)}</span>`).join('')}`));
     return box;
   }
