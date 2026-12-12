@@ -12,6 +12,8 @@ Four pieces that cash in what the crew applies, built `draft: true` (never offer
 - **`onFall` + `group` + `splash`** (Chain Reaction, a move): at the end of `fall`, every present runner who dropped the body or put one of its statuses on (`by`) hears it, a tick's fall included (the tick passes the status it took off as `lost`, so the piece still sees it). `blast` spends the move, then lands `splash` x the carrier's hit on each other enemy up in the group through `landHit` (no roll; plates as any hit). Its kills are the carrier's (`fall(t, r)`). Lines `blast`, `blastHit`, `blastCrack`, `blastOut` (kind `blast`, a plain note on the stage until a look is picked).
 - **`self` + `refresh`** (Second Wind): an onKill piece in `fall`'s sources; `refresh` sets the killer's `moved` back to false, once a fight (`r.refreshed`, in `oddsKey`). Line `refresh`.
 
+- **`onAim` + `loaded` + `aim`** (Cash In's second piece, the uptime pass): `aimedAt` in `tryDuty`'s attack case, after a named target and a close fighter's reach: with no target named, the runner goes for the enemy carrying the most statuses (the rules' order on a tie; nobody loaded: no say). Sweep `docs/sims/payoffs-2026-12-12-uptime.md`: it fires about a fifth more (0.28 to 0.33 hits a fight with Incendiary) and clean wins do not move.
+
 Corrosive needs no new word (`onHit`/`onCrack` with `targetHas: 'dot'`, apply `exposed` on the target). Tests: `tests/combo-batch1.test.js`. Sweep: `scripts/sim-payoffs.mjs`, `docs/sims/payoffs-2026-12-12.md` (no deaths on cautious or steady; clean wins move 0 to 6 points: the payoffs fire 0.1 to 0.4 times a fight).
 
 ## Police and drones where the story has them (2026-12-11)

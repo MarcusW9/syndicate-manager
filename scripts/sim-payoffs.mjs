@@ -49,6 +49,10 @@ const MIXES = {
 const RISKS = ['cautious', 'steady', 'committed'];
 const SHOWN = ['steady', 'committed'];
 
+// The uptime pass (same day): Cash In now points a runner with no named target at the enemy carrying the most statuses (its onAim piece).
+// `cashInPlain` is Cash In without it, registered here only (never in the game's data), so the two are measured on the same seeds.
+PAYLOADS.cashInPlain = { ...PAYLOADS.cashIn, id: 'cashInPlain', name: 'Cash In (no aim)', pieces: PAYLOADS.cashIn.pieces.filter((p) => p.when !== 'onAim') };
+
 // The rows: [payoff, A, B]. The control is the same row with the payoff's own slot emptied where it sits.
 const B = (move = null, payload = null) => ({ move, payload });
 const ROWS = [
@@ -58,6 +62,11 @@ const ROWS = [
   ['cashIn', B(null, 'spotter'), B(null, 'cashIn')],
   ['cashIn', B('pinningShot'), B(null, 'cashIn')],
   ['cashIn', B('ricochet', 'incendiary'), B('pinningShot', 'cashIn')],
+  ['cashInPlain', B(null, 'incendiary'), B(null, 'cashInPlain')],
+  ['cashInPlain', B(null, 'contagion'), B(null, 'cashInPlain')],
+  ['cashInPlain', B(null, 'spotter'), B(null, 'cashInPlain')],
+  ['cashInPlain', B('pinningShot'), B(null, 'cashInPlain')],
+  ['cashInPlain', B('ricochet', 'incendiary'), B('pinningShot', 'cashInPlain')],
   ['corrosive', B(null, 'corrosive'), B()],
   ['corrosive', B(null, 'incendiary'), B(null, 'corrosive')],
   ['corrosive', B(null, 'contagion'), B(null, 'corrosive')],
@@ -83,10 +92,10 @@ function play(args, mix, seed, tag) {
   const b = Fight.buildFight({ ...args, watched: true }, makeRng(seed * 7 + tag));
   MIXES[mix](b, makeRng(seed * 13 + tag));
   const rng = makeRng(seed * 31 + tag);
-  const n = { cashIn: 0, corrosive: 0, secondWind: 0, chainReaction: 0, blastHits: 0, blastKills: 0 };
+  const n = { cashHits: 0, cashIn: 0, corrosive: 0, secondWind: 0, chainReaction: 0, blastHits: 0, blastKills: 0 };
   while (!b.end && b.round < 30) {
     for (const l of Fight.playRound(b, rng).lines) {
-      if (l.cashed) n.cashIn += l.cashed;
+      if (l.cashed) { n.cashIn += l.cashed; n.cashHits++; }
       else if (l.status === 'exposed' && l.payload === 'corrosive') n.corrosive++;
       else if (l.key === 'refresh') n.secondWind++;
       else if (l.key === 'blast') n.chainReaction++;
@@ -109,14 +118,14 @@ sweep: for (const risk of RISKS) for (const mix of Object.keys(MIXES)) for (cons
   const k = `${risk}|${mix}|${p.key}`;
   if (seen.has(k)) continue;
   seen.add(k);
-  const t = acc[k] = { n: 0, won: 0, clean: 0, downs: 0, dead: 0, rounds: 0, cashIn: 0, corrosive: 0, secondWind: 0, chainReaction: 0, blastHits: 0, blastKills: 0 };
+  const t = acc[k] = { n: 0, won: 0, clean: 0, downs: 0, dead: 0, rounds: 0, cashIn: 0, corrosive: 0, secondWind: 0, chainReaction: 0, blastHits: 0, blastKills: 0, cashHits: 0 };
   for (const job of JOBS) for (let c = 0; c < CREWS; c++) {
     const crew = given(crewOf(9000 + c, 4 + (c % 3)), p.a, p.b);
     for (let i = 0; i < FIGHTS; i++) {
       const r = play({ ...job.args, crew, risk }, mix, c * 1000 + i + 1, JOBS.indexOf(job) + 1);
       played++;
       t.n++; t.won += r.won; t.clean += r.clean; t.downs += r.downs; t.dead += r.dead.length > 0; t.rounds += r.rounds;
-      for (const x of ['cashIn', 'corrosive', 'secondWind', 'chainReaction', 'blastHits', 'blastKills']) t[x] += r[x];
+      for (const x of ['cashHits', 'cashIn', 'corrosive', 'secondWind', 'chainReaction', 'blastHits', 'blastKills']) t[x] += r[x];
       if (r.dead.length && risk !== 'committed') { deaths.push({ risk, mix, build: p.key, job: job.name, c, i, dead: r.dead }); break sweep; }
     }
   }
@@ -141,7 +150,7 @@ if (deaths.length) {
   writeFileSync(OUT, out.join('\n') + '\n'); console.log(out.join('\n')); process.exit(2);
 }
 const flags = [];
-const fires = (t, id) => (id === 'chainReaction' ? `${(t.chainReaction / t.n).toFixed(2)} (${(t.blastHits / t.n).toFixed(2)} reached, ${(t.blastKills / t.n).toFixed(2)} dropped)` : (t[id] / t.n).toFixed(2));
+const fires = (t, id) => (id === 'cashIn' || id === 'cashInPlain' ? `${(t.cashHits / t.n).toFixed(2)} hits, ${(t.cashIn / t.n).toFixed(2)} statuses` : id === 'chainReaction' ? `${(t.chainReaction / t.n).toFixed(2)} (${(t.blastHits / t.n).toFixed(2)} reached, ${(t.blastKills / t.n).toFixed(2)} dropped)` : (t[id] / t.n).toFixed(2));
 for (const risk of SHOWN) {
   L(`## ${risk}`);
   L();

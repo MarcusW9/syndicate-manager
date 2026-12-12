@@ -207,7 +207,8 @@ Object.assign(PAYLOADS, {
 // Payoffs: pieces that cash in what the rest of the crew applies, each reading a status family (core/fight.js HAS_GROUPS) so a future status
 // joins them for free. `draft: true`: neither offered nor reachable until the combo sweep has been read with the owner. Names, numbers, gates
 // and wording are Claude's first values (drafts/writing-tasks.md).
-//   Cash In: onLand `more`: 10 HP more a hit past the plate for each status the target carries, at most 3. Nothing on its own.
+//   Cash In: onLand `more`: 10 HP more a hit past the plate for each status the target carries, at most 3. Nothing on its own. Its onAim piece
+//   (the uptime pass, same day) points a runner with no named target at the enemy carrying the most statuses, so the pay-off meets the set-up.
 //   Corrosive: a hit, or a crack, on a burning or infected body exposes it (its next hit from the crew skips its plate, 10 HP more).
 //   Second Wind: once a fight, a kill on a body carrying any status gives the killer's spent move back its use.
 //   Chain Reaction (a move): once a fight, a burning or infected body the carrier dropped or put a status on bursts as it falls, a tick's fall
@@ -215,9 +216,9 @@ Object.assign(PAYLOADS, {
 Object.assign(PAYLOADS, {
   cashIn: {
     id: 'cashIn', name: 'Cash In', family: 'payoff', word: 'Cash', immune: [], draft: true,
-    pieces: [{ when: 'onLand', if: { targetHas: 'any' }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } }],
+    pieces: [{ when: 'onLand', if: { targetHas: 'any' }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } }, { when: 'onAim', who: 'loaded', what: 'aim' }],
     slot: 'payload', needs: { cool: 10 },
-    desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken or pinned), up to 30. Does nothing on a clean target.',
+    desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken or pinned), up to 30. Unless told who to shoot, they go for the enemy with the most. Does nothing on a clean target.',
     offer: '{op} knows how to hurt someone who is already in trouble.',
   },
   corrosive: {

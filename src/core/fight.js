@@ -639,13 +639,14 @@ function enemyOrder(b, list, priority) {
 // A piece (data/builds.js `pieces`) is { when, if?, who, what } in the words below and never names another piece; when a trigger fires,
 // every piece listening for it runs, in a fixed order (the move's, then the payload's). Adding a piece made of these words is data only.
 export const VOCAB = {
-  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onLand', 'onFall'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
+  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onLand', 'onFall', 'onAim'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
   // Combo batch 1 (2026-12-12, drafts/PROPOSAL-combo-batch-1.md): onLand, a runner's attack got past the plate, before the kill check (the one
   // trigger that changes the hit itself: `more`); onFall, an enemy the runner dropped or put a status on goes down to anything, a tick included.
   if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
   // targetHas: a status, or a family of them (HAS_GROUPS: 'dot', infected or burning; 'any', any status; 2026-12-12)
-  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'self'], // shooter: the enemy whose shot missed; group: every other enemy up in the body's group; self: the runner
-  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'more', 'splash', 'refresh'], // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+  // onAim (2026-12-12, the uptime pass): the runner has no named target and is choosing one; `loaded` is the enemy carrying the most statuses (none: no say).
+  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'self', 'loaded'], // shooter: the enemy whose shot missed; group: every other enemy up in the body's group; self: the runner
+  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'more', 'splash', 'refresh', 'aim'], // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -680,6 +681,17 @@ const listenersOf = (from, when) => {
   return list;
 };
 const NONE = Object.freeze([]);
+/** onAim (the uptime pass, 2026-12-12): with no target named, a runner whose pieces say `aim` at the `loaded` goes for the enemy carrying the most statuses
+ * (the first in the rules' order on a tie), if any carries one and the piece's `if` holds on it. null: no say, the rules' order stands. */
+const aimedAt = (b, r, list) => {
+  for (const { piece } of piecesOn(r, 'onAim')) {
+    if (piece.what !== 'aim' || piece.who !== 'loaded') continue;
+    let best = null; let most = 0;
+    for (const e of list) { const n = statusCount(e); if (n > most && pieceHolds(b, piece.if, e)) { best = e; most = n; } }
+    if (best) return best;
+  }
+  return null;
+};
 export const piecesOn = (r, when) => {
   const mv = moveOf(r); const pay = payloadOf(r);
   if (!mv && !pay) return NONE;
@@ -740,7 +752,7 @@ function tryDuty(b, r, duty, target, priority, res) {
       if (r.vent === b.round) return null; // the Liner is venting after an Overcharge: no shot this round
       const list = enemyOrder(b, enemiesUp(b).filter((e) => !covered(e, res)), priority);
       // A close fighter takes who is within reach first, unless told who to go for (2026-12-01).
-      const e = (typeof target === 'number' && list.find((x) => x.n === target)) || (r.melee && list.find((x) => inReach(r, x))) || list[0];
+      const e = (typeof target === 'number' && list.find((x) => x.n === target)) || (r.melee && list.find((x) => inReach(r, x))) || aimedAt(b, r, list) || list[0];
       if (!e) return null;
       // Out of reach: the round goes on closing in on that enemy's group (no roll, no damage planned).
       if (r.melee && !inReach(r, e)) return { kind: 'closeIn', enemy: e.n };

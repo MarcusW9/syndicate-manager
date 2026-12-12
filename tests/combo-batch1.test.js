@@ -131,3 +131,13 @@ test('Chain Reaction fires for the killer too: a shot that drops an infected bod
   assert.ok(r.lines.some((l) => l.key === 'blast' && l.actor === 'jax'));
   assert.ok(b.enemies[1].hp < 100);
 });
+
+test('Cash In aims: with no target named, a runner goes for the enemy carrying the most statuses; a named target stands', () => {
+  const foes = () => [foe(1), foe(2, { marked: {} }), foe(3, { marked: {}, shaken: {} })];
+  const target = (b) => F.previewRound((F.startRound(b, HIT), b)).actions.find((x) => x.who === 'jax')?.target;
+  const open = (b) => { F.setOrder(b, 'jax', { duty: 'attack', target: null, fallback: null }); return b; };
+  assert.equal(target(open(fight({ payload: 'cashIn' }, foes()))), 3, 'the one with two statuses');
+  assert.equal(target(fight({ payload: 'cashIn' }, foes())), 1, 'told who to shoot, they shoot them');
+  assert.equal(target(open(fight({ payload: 'cashIn' }, [foe(1), foe(2), foe(3)]))), 1, 'nobody carries one: the rules\' order');
+  assert.equal(target(open(fight({ payload: 'incendiary' }, foes()))), 1, 'no Cash In: the rules\' order');
+});
