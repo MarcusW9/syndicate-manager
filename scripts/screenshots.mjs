@@ -299,7 +299,6 @@ try {
     await top();
     // The roster's filter (2026-12-09: cells in the list's head, was a drop menu), then a second runner picked for the side card.
     if (await click('[data-action="crew-filter"][data-id="ready"]')) { await shot('desktop-crew-filter'); await click('[data-action="crew-filter"][data-id="all"]'); }
-    if (await click('[data-action="crew-pick"]:not(.is-on)')) await shot('desktop-roster-card');
     await page.setViewportSize({ width: 390, height: 844 });
     await top();
     if (await click('[data-action="crew-filter-open"]')) { await shot('crew-filter-sheet'); await page.keyboard.press('Escape'); }
