@@ -1,5 +1,5 @@
 // Crew: the roster, a runner's page (record, fame, path, traits, gear), and a lead's page.
-import { canMove, freeBeds, homeOf } from '../core/halls.js';
+import { canMove, freeBeds } from '../core/halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { TRAITS } from '../data/traits.js';
 import { statGlyph } from './icons.js';
@@ -242,31 +242,6 @@ export function fitRoster(rootEl) {
 }
 
 /**
- * The picked runner's card in the side column (wide screens; owner, 2026-12-09: C's card beside B's list): who they are,
- * their stat strip (tap a box to have it explained), status, fatigue and morale with figures, wage and fame, and the way to their page.
- */
-function rosterCard(op, n) {
-  const s = rosterStatus(op);
-  const home = homeOf(state, op);
-  const lvl = levelUpOpen(op);
-  return `<section class="jx-panel rx-card" aria-label="${esc(op.handle)}">
-      <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Runner.${String(n).padStart(2, '0')} // </span>${esc(op.role)} // ${esc(home ? cityName(home.district) : op.freelance ? 'freelance' : 'away')}</p></div>
-      <div class="rx-card__top">
-        ${rowFace(op)}
-        <span class="rx-card__who"><span class="rx-name">${esc(op.handle)}${lvl ? '<span class="rx-lvl">▲ Level up</span>' : ''}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.tier ? `${op.tier} ` : '')}${esc(op.role)} · ${op.age}</span></span>
-        ${rxFame(op)}
-      </div>
-      <div class="rx-card__strip">${statStrip(op)}</div>
-      <div class="rx-card__mid">${rxLight(s)}${rxWage(op)}</div>
-      <div class="rx-card__gs">${rxGauges(op, { nums: true })}</div>
-      <div class="rx-card__btns">
-        ${lvl ? `<button class="tx-btn" data-action="open-op" data-id="${esc(op.id)}" data-tab="skills">Pick a skill ›</button>` : ''}
-        <button class="tx-btn ${lvl ? 'tx-btn--ghost' : ''}" data-action="open-op" data-id="${esc(op.id)}">Open their page ›</button>
-      </div>
-    </section>`;
-}
-
-/**
  * A name on the Wall as a plaque (2026-12-10, owner's pick B of docs/mockups/2026-12-10-more-columns/): the face (greyed for the
  * fallen), the handle in display caps, name and role, the cause or the epitaph (and a highlight), the day on the foot; a Legend tag.
  * A tap opens their page (renderFallen, 2026-12-11).
@@ -281,9 +256,9 @@ function plaque(m, line, high, when) {
 /**
  * Crew: who we have and who we could get. Sub-tabs Crew · Leads · Wall (Halls and the Armoury moved to Tong in step 2).
  * In the instrument look since 2026-12-09 (owner's pick B, the squad list, in docs/mockups/2026-12-02-roster/): one panel with a
- * row per runner, Football Manager style, and a side column with the picked runner's card, the roster's numbers, Needs you and
- * Leads. On a desktop it is one screen, the list scrolling inside (fitRoster). A row picks its runner on a wide screen (tap
- * again for their page) and opens their page on a narrow one (ui/actions.js crew-pick).
+ * row per runner, Football Manager style, and a side column with the roster's numbers, Needs you and Leads. On a desktop it is
+ * one screen, the list scrolling inside (fitRoster). A row opens the runner's page (2026-12-12: the picked-runner card that
+ * repeated the row is gone; ui/actions.js crew-pick).
  */
 export function renderCrew() {
   const cap = state.rosterCap ?? STARTING_ROSTER_CAP;
@@ -305,7 +280,6 @@ export function renderCrew() {
   const shown = order.filter(FILTERS[filter]);
   const count = (id) => state.crew.filter(FILTERS[id]).length;
   const free = count('ready');
-  const pick = shown.find((op) => op.id === V.crewPick) ?? shown[0] ?? null;
   const cell = (id, label) => `<button class="${filter === id ? 'is-on' : ''}" data-action="crew-filter" data-id="${id}" aria-pressed="${filter === id}">${esc(label)}<small>${count(id)}</small></button>`;
   const body = {
     roster: () => `
@@ -317,8 +291,7 @@ export function renderCrew() {
           ${shown.length ? '' : '<p class="tx-intro">Nobody matches.</p>'}
           <ul class="rx-rows">${shown.map((op) => {
     const s = rosterStatus(op);
-    const on = pick?.id === op.id;
-    return `<li><button class="rx-row ${on ? 'is-on' : ''} ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}" aria-pressed="${on}" aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}`)}">
+    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}`)}">
             ${rowFace(op)}
             <span class="rx-who"><span class="rx-name">${esc(op.handle)}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.role)}</span></span>
             <span class="rx-stcell">${rxLight(s)}</span>
@@ -373,13 +346,16 @@ export function renderCrew() {
       </div>
       <div class="jx-cols rx-cols">
         <div class="rx-main">${body}</div>
-        ${rosterSide(order, pick, cap, free)}
+        ${rosterSide(order, cap, free)}
       </div>
     </div>`;
 }
 
-/** The roster's side column: the picked runner's card (Crew, wide screens), the numbers and beds, Needs you, and Leads. */
-function rosterSide(order, pick, cap, free) {
+/** Needs you shows this many at a time (2026-12-12, owner), the rest a page away, so Leads stays on the same screen. */
+const NEEDS_PAGE = 5;
+
+/** The roster's side column: the numbers and beds, Needs you, and Leads. */
+function rosterSide(order, cap, free) {
   const tab = ['roster', 'leads', 'wall'].includes(V.crewTab) ? V.crewTab : 'roster';
   const recruits = state.recruits ?? [];
   const wages = state.crew.reduce((n, o) => n + (o.wage ?? 0), 0);
@@ -392,15 +368,16 @@ function rosterSide(order, pick, cap, free) {
     if (op.condition.morale < 45) bits.push(`Morale ${op.condition.morale}`);
     return bits.length ? [op, bits.join(' · '), lvl ? 'is-lvl' : rxOut(s) ? 'is-out' : 'is-low', lvl ? 'Level up' : rxOut(s) ? (s[0] === 'hurt' ? 'Hurt' : 'Out') : 'Low', lvl ? 'skills' : ''] : null;
   }).filter(Boolean);
+  const pages = Math.max(1, Math.ceil(needs.length / NEEDS_PAGE));
+  const page = Math.min(Math.max(0, V.needsPage ?? 0), pages - 1);
   return `<aside class="jx-side rx-side">
-      ${tab === 'roster' && pick ? rosterCard(pick, order.indexOf(pick) + 1) : ''}
       <section class="jx-panel" aria-label="The roster in numbers">
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Roster // </span>${state.crew.length} of ${cap} beds</p></div>
         <div class="tx-nums"><span><small class="tx-lbl">Free today</small><b>${free}</b></span><span><small class="tx-lbl">Out or hurt</small><b>${state.crew.length - free}</b></span><span><small class="tx-lbl">Wages / wk</small><b class="tx-amber">${esc(money(wages))}</b></span></div>
         <div class="tx-bedbar"><span class="tx-bedbar__g" aria-hidden="true">${Array.from({ length: cap }, (_, i) => `<i class="${i < state.crew.length ? 'on' : ''}"></i>`).join('')}</span><p>${Math.max(0, cap - state.crew.length)} bed${cap - state.crew.length === 1 ? '' : 's'} free across your halls</p></div>
       </section>
-      ${needs.length ? `<section class="tx-need rx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span></h2>
-        <ul class="dsp-rows">${needs.map(([op, what, cls, tag, opTab]) => `<li><button class="dsp-row" data-action="open-op" data-id="${esc(op.id)}"${opTab ? ` data-tab="${opTab}"` : ''}>${face(op, 'sm')}<span class="dsp-row__text"><span class="dsp-row__title">${esc(op.handle)}</span><span class="dsp-row__sub">${esc(what)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
+      ${needs.length ? `<section class="tx-need rx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span>${pages > 1 ? `<span class="rx-pager"><button data-action="needs-page" data-id="-1" aria-label="Earlier ones"${page === 0 ? ' disabled' : ''}>‹</button><small aria-live="polite">${page + 1}/${pages}</small><button data-action="needs-page" data-id="1" aria-label="More"${page === pages - 1 ? ' disabled' : ''}>›</button></span>` : ''}</h2>
+        <ul class="dsp-rows">${needs.slice(page * NEEDS_PAGE, (page + 1) * NEEDS_PAGE).map(([op, what, cls, tag, opTab]) => `<li><button class="dsp-row" data-action="open-op" data-id="${esc(op.id)}"${opTab ? ` data-tab="${opTab}"` : ''}>${face(op, 'sm')}<span class="dsp-row__text"><span class="dsp-row__title">${esc(op.handle)}</span><span class="dsp-row__sub">${esc(what)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
       ${tab === 'leads' ? '' : `<section class="jx-panel" aria-label="Leads">
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Leads // </span>${recruits.length} to look at</p></div>
         <div class="rx-leads">${recruits.slice(0, 3).map((r) => face(r, 'sm')).join('')}<span>${recruits.length ? `<b>${recruits.length}</b> recruit${recruits.length === 1 ? '' : 's'} to look at` : 'Scouts report on Wednesday'}</span></div>

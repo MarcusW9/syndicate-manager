@@ -96,9 +96,15 @@ test('the five slots fill and then close: a sixth ability is refused, the specia
   assert.equal(learnSkill(s, 'jax', 'move', 'frostGrenade'), s, 'a sixth ability is refused');
 });
 
-test('a pick is refused without an open level-up, for a skill not ready, or for a taken place', () => {
+test('a Ready skill can be learned before any level-up is announced (2026-12-12)', () => {
+  let s = fresh();
+  assert.ok(!levelUpOpen(jax(s)) && jobsToLevelUp(jax(s)) > 0, 'no level-up yet');
+  s = learnSkill(s, 'jax', 'move', 'ricochet');
+  assert.deepEqual(jax(s).build.moves, ['ricochet']); // the five-slot shape (v127)
+});
+
+test('a pick is refused for a skill not ready, or for a taken place', () => {
   const s = fresh(); jax(s).jobsWithCrew = LEVEL_UP.firstAtJobs;
-  assert.equal(learnSkill(s, 'jax', 'move', 'ricochet'), s, 'no level-up announced yet');
   checkLevelUps(s);
   assert.equal(learnSkill(s, 'jax', 'spec', 'droneJockey'), s, 'not ready (piloting, drone jobs)');
   assert.equal(learnSkill(s, 'jax', 'move', 'nonsense'), s);
