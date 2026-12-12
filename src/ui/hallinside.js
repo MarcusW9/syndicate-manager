@@ -82,7 +82,7 @@ export function buildingPanel(state, district, part, pick) {
       const c = canBuildRoom(state, district, k, part, pick.slot);
       return `<li class="hi-opt"><span><span class="tx-cap">${esc(p.name)}</span><span class="tx-sub hi-eff">${esc(p.effect ?? p.about)}</span></span>${c.ok ? `<button class="tx-btn" data-action="room-build" data-id="${esc(k)}" aria-label="${esc(`Build ${p.name}, ${money(p.cost)}`)}">${esc(money(p.cost))}</button>` : why(c)}</li>`;
     }).join('');
-    return `<p class="tx-intro">Empty · ${esc(where)} · one of each room a hall.</p><ul class="hi-opts">${rows}</ul>`;
+    return `<p class="tx-intro">Empty · ${esc(where)}. One of each room a hall. A room helps whoever lives in this hall, on days they're home; the cyber doc helps the whole tong.</p><ul class="hi-opts">${rows}</ul>`;
   }
   if (room.kind === 'dorm') {
     const who = sleepersOf(state, hall).get(room.id) ?? [];
@@ -95,6 +95,7 @@ export function buildingPanel(state, district, part, pick) {
       <div class="hi-act">${up.ok ? `<button class="tx-btn" data-action="dorm-up" data-id="${esc(room.id)}">Fit ${esc(up.next.name.toLowerCase())} · ${esc(money(up.next.cost))}</button>` : why(up)}</div>` : '';
     return `<p class="tx-intro"><b>${esc(DORM.name)} · ${esc(tier.name)}</b> · ${esc(where)} · ${room.beds} ${room.beds === 1 ? 'bed' : 'beds'}</p>
       <p class="tx-intro hi-eff">${esc(tier.effect)}</p>
+      <p class="tx-intro">A dorm's fit-out helps whoever sleeps in it, on days they're home.</p>
       <p class="tx-intro">${who.length ? `Sleeping here: ${who.map((o) => `<b>${esc(o.handle)}</b>`).join(', ')}.` : 'Nobody sleeps here yet.'}</p>${bunks}${next}`;
   }
   const p = PIECES[room.kind];

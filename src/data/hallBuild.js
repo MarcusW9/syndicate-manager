@@ -69,8 +69,8 @@ export const DORM = {
  */
 export const DORM_TIERS = [
   { name: 'Bunks', about: 'Steel bunks, a curtain each if you are lucky. Rest and healing as usual.', rest: 1, heal: 0, effect: 'Rest and healing as usual' },
-  { name: 'Capsules', about: 'Plywood capsules fitted into the room, a blind and a reading light each. Whoever sleeps here rests a quarter faster, and heals a little faster.', rest: 1.25, heal: 0.125, cost: 3000, effect: 'Rest +25% · injuries heal +12.5% · its sleepers, at home' },
-  { name: 'Pods', about: 'Moulded sleep pods with frosted doors and their own air. Whoever sleeps here rests half again as fast, and injuries heal a quarter faster.', rest: 1.5, heal: 0.25, cost: 7500, effect: 'Rest +50% · injuries heal +25% · its sleepers, at home' },
+  { name: 'Capsules', about: 'Plywood capsules fitted into the room, a blind and a reading light each. Whoever sleeps here rests a quarter faster, and heals a little faster.', rest: 1.25, heal: 0.125, cost: 3000, effect: 'Rest +25% · injuries heal +12.5%' },
+  { name: 'Pods', about: 'Moulded sleep pods with frosted doors and their own air. Whoever sleeps here rests half again as fast, and injuries heal a quarter faster.', rest: 1.5, heal: 0.25, cost: 7500, effect: 'Rest +50% · injuries heal +25%' },
 ];
 
 /** The auto turret (slice 3, owner 2026-11-06: no crew, can't be knocked out): it fires each round of a raid on its own. */
@@ -128,13 +128,13 @@ const bunkFits = (rx, ry, iw, ih) => {
 
 Object.assign(PIECES, {
   clinic: {
-    effect: `Injuries heal ×${ROOM_EFFECT.clinicHeal} · this hall's crew, at home`,
+    effect: `Injuries heal ×${ROOM_EFFECT.clinicHeal}`,
     name: 'Clinic', kind: 'room', cost: 18000, size: [2, 2], turns: false, needs: 2, one: true, what: 'heals ×2',
     about: 'Two beds, a drug cabinet and a lamp. Injuries heal twice as fast for whoever lives here, while they\'re home.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + 6, ry + 6, 22, 8, '#8b9aab'), fit(rx + 6, ry + h - 14, 22, 8, '#8b9aab'), fit(rx + w - 12, ry + 6, 8, 16, '#d8e2ea'), fit(rx + w - 17, ry + h - 22, 12, 3, '#3de8d8'), fit(rx + w - 12.5, ry + h - 26.5, 3, 12, '#3de8d8')]),
   },
   canteen: {
-    effect: `Rest +${Math.round((ROOM_EFFECT.canteenRest / ROOM_EFFECT.baseRest - 1) * 100)}% · this hall's crew, at home`,
+    effect: `Rest +${Math.round((ROOM_EFFECT.canteenRest / ROOM_EFFECT.baseRest - 1) * 100)}%`,
     name: 'Canteen', kind: 'room', cost: 10000, size: [3, 2], turns: true, needs: 2, one: true, what: 'rest faster',
     about: 'A long table, a rice cooker that never goes off. Whoever lives here shakes off fatigue faster at home.',
     shapes: (x, y, rot) => { const [w, h] = span([3, 2], rot); return room(x, y, w, h, (rx, ry, iw, ih) => (iw > ih ? [fit(rx + 10, ry + ih / 2 - 5, iw - 20, 10, '#6b5a2a'), fit(rx + iw - 14, ry + 4, 10, 8, '#f2d541')] : [fit(rx + iw / 2 - 5, ry + 10, 10, ih - 20, '#6b5a2a'), fit(rx + 4, ry + ih - 14, 8, 10, '#f2d541')])); },
@@ -146,25 +146,25 @@ Object.assign(PIECES, {
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + w / 2 - 11, ry + h / 2 - 11, 22, 22, '#5d6b7a'), fit(rx + w / 2 - 3, ry + h / 2 - 3, 6, 6, '#f2d541')]),
   },
   lookout: {
-    effect: `Raid warning ${RAID.warnDays} → ${ROOM_EFFECT.lookoutWarn} days · this hall`,
+    effect: `Raid warning ${RAID.warnDays} → ${ROOM_EFFECT.lookoutWarn} days`,
     name: 'Lookout', kind: 'room', cost: 12000, size: [2, 2], turns: false, one: true, what: 'warned 4 days',
     about: 'A stool at a window that sees the street both ways. We hear of a raid on this hall a day sooner.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w) => [fit(rx + 4, ry + 2, w - 8, 4, '#3de8d8'), fit(rx + w / 2 - 5, ry + 14, 10, 10, '#6b5a2a')]),
   },
   workboard: {
-    effect: `Brokers 1 job a week per hall level · ${Math.round(BROKER.cut * 100)}% cut · ${Math.round(BROKER.lead * 100)}% a week, a recruit lead`,
+    effect: `Brokers 1 job a week per hall level · ${Math.round(BROKER.cut * 100)}% cut · ${Math.round(BROKER.lead * 100)}% weekly chance of a recruit lead`,
     name: 'Work board', kind: 'room', cost: 8000, size: [2, 2], turns: false, one: true, what: 'brokers work',
     about: 'A cork board, a kettle and a bench by the door. Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then one asks to join.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + 4, ry + 4, w - 8, 14, '#6b5a2a'), fit(rx + 8, ry + 7, 8, 6, '#e8e2d0'), fit(rx + 20, ry + 8, 8, 5, '#e8e2d0'), fit(rx + 32, ry + 6, 8, 7, '#e8e2d0'), fit(rx + 6, ry + h - 12, w - 12, 6, '#4a5566')]),
   },
   den: {
-    effect: "Pay rises asked about 10% smaller · this hall's crew",
+    effect: "Pay rises asked about 10% smaller",
     name: 'Den', kind: 'room', cost: 14000, size: [3, 2], turns: true, needs: 2, one: true, what: 'loyalty',
     about: 'A mahjong table and a karaoke screen. Whoever lives here sticks with us: they ask a little less when they want a new deal.',
     shapes: (x, y, rot) => { const [w, h] = span([3, 2], rot); return room(x, y, w, h, (rx, ry, iw, ih) => [fit(rx + iw / 2 - 9, ry + ih / 2 - 9, 18, 18, '#2a5a3a'), fit(rx + 4, ry + 4, iw > ih ? 20 : 4, iw > ih ? 4 : 20, '#ff5fae')]); },
   },
   cyberdoc: {
-    effect: `Implants −${Math.round((1 - ROOM_EFFECT.docShare) * 100)}% · the whole tong · one per tong`,
+    effect: `Implants −${Math.round((1 - ROOM_EFFECT.docShare) * 100)}% for the whole tong · one per tong`,
     name: 'Cyber doc', kind: 'room', cost: 25000, size: [2, 2], turns: false, needs: 3, one: true, tongOne: true, what: 'implants −25%',
     about: 'A chair, a lamp and a doc who doesn\'t ask. While the tong has one, implants cost a quarter less. One in the whole tong.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + w / 2 - 8, ry + h / 2 - 12, 16, 24, '#4a5566'), fit(rx + w / 2 - 3, ry + 6, 6, 6, '#b48cff'), fit(rx + w - 12, ry + h - 14, 8, 10, '#b48cff')]),
