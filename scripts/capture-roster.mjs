@@ -65,7 +65,6 @@ try {
   };
   const desk = { width: 1440, height: 900 };
   await shot(desk, '65-01-desktop-list');
-  await shot(desk, '65-02-desktop-pick', ['.rx-row:has-text("Static")', '.rx-card .statstrip__cell']);
   await shot(desk, '65-03-desktop-away-or-hurt', ['[data-action="crew-filter"][data-id="out"]']);
   await shot(desk, '65-04-desktop-leads', ['[data-action="crew-tab"][data-id="leads"]']);
   await shot(desk, '65-05-desktop-wall', ['[data-action="crew-tab"][data-id="wall"]']);
