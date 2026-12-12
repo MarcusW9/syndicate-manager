@@ -25,6 +25,7 @@ import { siteHeight } from '../data/sites.js';
 import { carried } from './gear.js';
 import { SPECIAL_LOOK_RULES, SPECIAL_LOOK_DEFAULT, CLOSE_WEAPON_LOOKS } from '../data/fightLooks.js';
 import { TIERS, BASE_TIER } from '../data/gear.js';
+import { hash01 } from './rng.js';
 
 /**
  * How the stage draws this runner's special move (data/fightLooks.js SPECIAL_LOOK_RULES: their gear's archetype first,
@@ -148,20 +149,26 @@ const ORDER = ['full', 'half', 'open'];
  * Where everyone stands now: a pure read of the fight. spots: b.spots (stageSpots). Runners by seat, then enemies by
  * number; each keeps the same spot while their cover holds (a fixed first choice per unit, so one change does not
  * shuffle the rest). Returns null when the fight has no spots.
+ *
+ * bound (the live battle view only, core/runfight.js stageOf; 2026-12-12): everyone standing bounds to another spot with
+ * the same cover each round, a pure roll of the fight's seed, the round and the unit (hash01), so the picture is a team
+ * moving, not portraits standing still. The cover stays the rules'. Bodies, the runner being protected, a hall's post and
+ * enemies still coming in keep their place and are placed first, so a body never moves. The rules (the turret's nearest
+ * raider) read the layout without it.
  */
-export function layoutFight(b, spots = b?.spots) {
+export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
   if (!spots) return null;
   const units = {};
   const taken = { crew: new Set(), guards: new Set() };
   const overflow = { crew: 0, guards: 0 };
   const points = { van: spots.van, perch: spots.perch, target: spots.target, entrances: spots.entrances, anchors: spots.anchors };
   // A unit's spot: the list's spots with this cover, starting from its own first choice; else open ground with a mark.
-  const place = (sideName, cover, pref) => {
+  const place = (sideName, cover, pref, shift = 0) => {
     const list = spots[sideName];
     const tryCover = (c) => {
       const idx = list.map((x, i) => i).filter((i) => list[i].cover === c);
       if (!idx.length) return null;
-      for (let k = 0; k < idx.length; k++) { const i = idx[(pref + k) % idx.length]; if (!taken[sideName].has(i)) return i; }
+      for (let k = 0; k < idx.length; k++) { const i = idx[(pref + shift + k) % idx.length]; if (!taken[sideName].has(i)) return i; }
       return null;
     };
     let i = tryCover(cover);
@@ -184,25 +191,29 @@ export function layoutFight(b, spots = b?.spots) {
   const lerp = (p, q, t) => round([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
 
   // The protected runner first (the tech holds the best spot for the work), then by seat.
-  const runners = [...b.runners].sort((x, y) => (y.id === b.goal?.protect) - (x.id === b.goal?.protect) || x.seat - y.seat);
+  // Bounding: who moves this round, and how far along their cover's spots.
+  const shiftOf = (id) => Math.floor(hash01(b.showcaseSeed ?? 0, 'bound', b.round ?? 0, id) * 1e6);
+  const boundsR = (r) => bound && !r.dead && !r.down && !r.boarding && !r.hunker && !r.aboard && !r.withdrawn && !r.post && r.id !== b.goal?.protect;
+  const runners = [...b.runners].sort((x, y) => boundsR(x) - boundsR(y) || (y.id === b.goal?.protect) - (x.id === b.goal?.protect) || x.seat - y.seat);
   for (const r of runners) {
     if (r.withdrawn && !r.dead) { units[r.id] = { at: spots.van, spot: null, side: null, cover: 'open', mark: null, derived: false, stance: 'gone' }; continue; }
     if (r.aboard) { units[r.id] = { at: spots.van, spot: null, side: null, cover: 'open', mark: null, derived: false, stance: 'aboard' }; continue; }
     // A runner on a hall's post (a raid, core/raids.js) holds that very spot while their cover is the post's.
     const post = r.post && r.spot != null && spots.crew[r.spot]?.cover === r.cover && !taken.crew.has(r.spot) ? r.spot : null;
     if (post != null) taken.crew.add(post);
-    const p = post != null ? { at: spots.crew[post].at, spot: post, side: 'crew', cover: r.cover, mark: null, derived: false } : place('crew', r.cover, r.seat);
+    const p = post != null ? { at: spots.crew[post].at, spot: post, side: 'crew', cover: r.cover, mark: null, derived: false } : place('crew', r.cover, r.seat, boundsR(r) ? shiftOf(r.id) : 0);
     const stance = r.dead ? 'dead' : r.down ? 'down' : r.boarding ? 'boarding' : r.hunker ? 'hunker' : 'up';
     // Running for the van: out in the open, between their cover and the van (the rules: board and carry are shot at in the open).
     if (stance === 'boarding') units[r.id] = { ...p, at: lerp(p.at, spots.van, 0.5), cover: 'open', mark: null, stance, from: p.at };
     else units[r.id] = { ...p, stance };
   }
   const ways = spots.entrances ?? [spots.anchors.guards];
-  for (const e of [...b.enemies].sort((x, y) => x.n - y.n)) {
+  const boundsE = (e) => bound && !e.out && !e.fled && !e.approaching;
+  for (const e of [...b.enemies].sort((x, y) => boundsE(x) - boundsE(y) || x.n - y.n)) {
     const entrance = ways[(e.n - 1) % ways.length];
     const id = enemyUnit(e.n);
     if (e.fled) { units[id] = { at: entrance, spot: null, side: null, cover: e.cover, mark: null, derived: false, stance: 'fled', entrance }; continue; }
-    const p = place('guards', e.cover, e.n - 1);
+    const p = place('guards', e.cover, e.n - 1, boundsE(e) ? shiftOf(enemyUnit(e.n)) : 0);
     units[id] = { ...p, stance: e.out ? 'down' : e.approaching ? 'approaching' : 'up', entrance };
   }
   // In close (2026-12-01, the owner's pick in the Ability Lab, "Step in and swing", docs/mockups/ability-lab/abilities/closeblow.js): a bare-handed

@@ -154,6 +154,47 @@ test('a unit keeps its spot while its cover holds', () => {
   }
 });
 
+test('bounding (the live battle view): the rules\' cover, one unit a spot, and standing units move between rounds', () => {
+  const B = { bound: true };
+  let checked = 0; let standing = 0; let moved = 0;
+  for (const { id, seed, s } of fights) {
+    let before = null;
+    for (const st of rounds(s)) {
+      const b = st.activeMission.battle;
+      const frozen = structuredClone(b);
+      const { units } = layoutFight(b, b.spots, B);
+      assert.deepEqual(b, frozen, 'b untouched');
+      assert.deepEqual(layoutFight(structuredClone(b), b.spots, B).units, units, 'same layout from a copy');
+      const onSpot = { crew: new Set(), guards: new Set() };
+      const check = (u, cover, side, what) => {
+        if (u.spot == null || ['aboard', 'gone', 'boarding', 'fled'].includes(u.stance)) return;
+        assert.equal(u.mark ?? b.spots[side][u.spot].cover, cover, `${id} ${seed} round ${b.round}: ${what} in the rules' cover`);
+        assert.ok(!onSpot[side].has(u.spot), `${id} ${seed} round ${b.round}: one unit a spot`); onSpot[side].add(u.spot);
+        checked += 1;
+      };
+      for (const r of b.runners) check(units[r.id], r.cover, 'crew', r.handle);
+      for (const e of b.enemies) check(units[enemyUnit(e.n)], e.cover, 'guards', `enemy ${e.n}`);
+      // Bodies are held where they fell by the stage (ui/fightstage.js holdFallen; tests/fightstage.test.js).
+      if (before) {
+        for (const [uid, u] of Object.entries(units)) {
+          const p = before[uid];
+          if (!p) continue;
+          if (p.stance === 'up' && u.stance === 'up' && !u.close && !p.close) { standing += 1; if (u.at[0] !== p.at[0] || u.at[1] !== p.at[1]) moved += 1; }
+        }
+      }
+      before = units;
+    }
+  }
+  assert.ok(checked > 200, `checked ${checked}`);
+  assert.ok(moved > standing * 0.4, `standing units move between rounds: ${moved} of ${standing}`);
+});
+
+test('the rules read the layout without bounding: it is the same with bound off', () => {
+  for (const { s } of fights.slice(0, 4)) {
+    for (const st of rounds(s)) { const b = st.activeMission.battle; assert.deepEqual(layoutFight(b, b.spots, { bound: false }), layoutFight(b)); }
+  }
+});
+
 test('a fight saved before v63 gets its staging on load, and nothing in the fight moves', async () => {
   const { s } = fights.find((f) => f.id === 'warehouse') ?? fights[0];
   const old = structuredClone(s);
