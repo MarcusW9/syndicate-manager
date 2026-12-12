@@ -87,14 +87,19 @@ test('the picture: a figure a person here, each a 44px tap target with a card th
   assert.equal((who.match(/class="sv-who__b"/g) ?? []).length, living, 'everyone who lives here is listed, in this building or not');
 });
 
-test('building in the side view: every room a room-pick button (the side column is ui/hallinside.js buildingPanel); Add a floor over it', () => {
+test('building in the side view: every room a room-pick button (the side column is ui/hallinside.js buildingPanel); Add a floor over it builds it', () => {
   const s = hall();
   const { scene } = renderSideView(s, 'oldTown', 'flat', { pick: 1 });
   assert.match(scene, /data-action="room-pick" data-id="flat\|1" aria-pressed="true"/);
   assert.match(scene, /class="sv-pick"/);
   assert.match(scene, /aria-pressed="true"[^>]*>\+ Build a room/);
-  assert.match(floorButton(s, 'oldTown', 'room'), /data-action="room-pick" data-id="room\|floor" aria-pressed="false">\+ Add a floor · Second floor · two rooms · ¥20,000/);
-  assert.match(floorButton(s, 'oldTown', 'room', 'floor'), /aria-pressed="true"/);
+  // the button builds it (2026-12-11: it used to pick the floor, and the side column had a second Add a floor button)
+  s.cash = 50000;
+  assert.match(floorButton(s, 'oldTown', 'room'), /<button class="btn" data-action="floor-add" data-id="room">\+ Add a floor · Second floor · two rooms · ¥20,000<\/button>/);
+  assert.doesNotMatch(floorButton(s, 'oldTown', 'room'), /room-pick|disabled|tx-why/);
+  // short of money: the button is off and says why
+  s.cash = 100;
+  assert.match(floorButton(s, 'oldTown', 'room'), /data-action="floor-add" data-id="room" disabled>.*tx-why.*Needs ¥20,000/);
   s.halls[0].floors = { room: 3 };
   assert.match(floorButton(s, 'oldTown', 'room'), /as high as it goes/);
 });
