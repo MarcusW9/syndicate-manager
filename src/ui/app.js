@@ -24,7 +24,7 @@ import { saveGame, unreadableSave, backupDue, saveTrouble, getPref } from '../sa
 import { renderLeadName, wordLines } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
-import { renderCity, renderLore, refitCityMap } from './city.js';
+import { renderCity, renderLore, refitCityMap, fitCity } from './city.js';
 import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
@@ -67,7 +67,7 @@ export function mountApp(el, initialState) {
   window.addEventListener?.('resize', () => {
     if (refitDue) return;
     refitDue = true;
-    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitSlots(root); fitHall(root); fitRoster(root); });
+    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitCity(root); fitSlots(root); fitHall(root); fitRoster(root); });
   });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
@@ -222,6 +222,7 @@ export function render() {
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
   fitRoster(root); // the roster is one screen on a desktop, its list and side column scrolling inside (ui/crew.js); a no-op elsewhere
   mountSideView(root); // a building's side view: its people take their poses and walk about (ui/sideview.js); a no-op elsewhere
+  fitCity(root); // City › Map is one screen on a desktop, its side column scrolling inside (ui/city.js); a no-op elsewhere
   fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
