@@ -3,7 +3,7 @@
 import { MOVES, PAYLOADS, GIVEN_BUILD, pieceKit, buildMoves, slotsUsed, ABILITY_SLOTS, PAYLOAD_MAX } from '../data/builds.js';
 import { ENEMIES } from '../data/fights.js';
 
-/** A runner's build as the fight reads it: { moves, payload, passives } with real ids (save v123), or null for no build. Unknown ids
+/** A runner's build as the fight reads it: { moves, payload, passives } with real ids (save v127), or null for no build. Unknown ids
  * and repeats are dropped; the older { move, payload } form is read too (data/builds.js buildMoves). */
 export function buildOf(op) {
   const b = op?.build;
@@ -30,7 +30,7 @@ export function withBuild(crew, build = GIVEN_BUILD) {
 }
 
 // --- the pieces a runner carries ------------------------------------------------------------------------------------------------------
-// op.build { moves, payload, passives }  what they carry (save v123): five shared slots, at most one payload, empty until learned
+// op.build { moves, payload, passives }  what they carry (save v127): five shared slots, at most one payload, empty until learned
 // (core/fight.js runnerOf reads it through buildOf). Learned at a level-up since 2026-11-20 (core/levelup.js); Joss's offers (slice 3-ii-b,
 // 2026-11-17) are gone, and with them op.buildAt and op.buildSnooze (save v83).
 const PIECES = { ...MOVES, ...PAYLOADS }; // a `draft` piece (data/builds.js, part B) is never learnable

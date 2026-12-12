@@ -24,8 +24,9 @@ export const FIGHT_RECIPES = {
 | --- | --- | --- |
 | `round` | The round the wave arrives at the start of | 1 or more, or a range `[min, max]`. Round 1 means it comes in with the fight's first round. |
 | `count` | How many enemies in the wave | 1 or more, or a range `[min, max]`. A wave of 1 never runs (a lone arrival). |
-| `kind` | Who they are | Optional. Left out, the wave sends who the clocks send (`reinforceKind`): the job's `opposition` grunt (police or corporate), else the district's first kind. Or name one: `hired`, `corp`, `drone`, `enforcer`, `police`, `secforce` (`data/fights.js ENEMIES`). |
+| `kind` | Who they are | Optional. Left out, the wave sends who the clocks send (`reinforceKind`): the job's `opposition` grunt (police or corporate), else the district's first kind. Or name one: `hired`, `corp`, `drone`, `enforcer`, `police`, `secforce`, `riotPolice`, `policeDrone`, `gunDrone`, `houndDrone`, `swarmDrone` (`data/fights.js ENEMIES`). |
 | `kind` as a list | A choice of who comes | `['hired', 'enforcer']`: each offer draws one. |
+| `kind` as a squad | A leader and their people | A force with a leader in `OPPOSITION` (today `riot`): the wave comes as the leader and the rest of the count in its grunts, the same round (`resolveWaves`, 2026-12-11). `{ count: 2, kind: ['riot', 'police'] }` is the riot squad, or two patrol officers; a force may give its own size (`waveCount`: the riot squad is three strong whatever the count). List the squad first: the sims' hard end takes the first kind. |
 | `maxExtraEnemies` | Cap on the *reactive* arrivals: backup calls, the alarm clock, the pressure clock | Optional; default `FIGHT.maxExtraEnemies` (2). Waves never count toward it. |
 
 ## Ranges: the same job, a different fight (2026-12-03)
@@ -49,7 +50,7 @@ enemies at the earliest round, the first kind listed). Both must hold the bars. 
 
 | Job id | Fight | How it ends | Starting enemies | Who the clocks send |
 | --- | --- | --- | --- | --- |
-| `data_pull` | holdHack: hold while the tech hacks | Work done, or the round 7 deadline | Threat 3: 3 | Heights: corp (district kinds corp, drone) |
+| `data_pull` | holdHack: hold while the tech hacks | Work done, or the round 7 deadline | Threat 3: 3 | Heights: corp (district kinds corp, drone; since 2026-12-11 now and then a hound or a gun platform) |
 | `quiet_hours` | holdHack | Same | Threat 3: 3 | Docks: hired (district kinds hired, hired, enforcer) |
 | `data_scrub` | holdHack | Same | Threat 2: a leader + `secforce` grunts (corporate) | `secforce` |
 | `warehouse` (Warehouse Lift) | holdExtract: hold for the van, then board | The van comes round 3 and leaves 4 rounds later (about round 7) | Threat 4: a leader + `police` grunts | `police` |
@@ -59,6 +60,9 @@ Check `FIGHT_JOBS`, `SITE_ENEMIES`, `COUNT_BY_THREAT` and `OPPOSITION` in `data/
 `opposition` in `data/missions/` for the numbers as they stand; this table is a snapshot.
 
 Practical limits:
+- **A wave on top of a thin fight** (2026-12-11): a threat 1-2 job opens with one enemy, so a wave of two triples it; on a hold-the-hack
+  job a wave on top of the alarm's reinforcements broke the hack (Data Scrub 54% to 10% job done). Put the wave **in place of** the
+  reactive arrivals (`maxExtraEnemies: 0` or 1) and measure (`docs/sims/drone-waves-2026-12-11.md`).
 - **holdHack jobs:** a wave at round 7 or later never arrives (the deadline).
 - **Warehouse:** a wave after about round 7 comes too late; rounds 4 to 6 hit while the crew is boarding, the hardest moment.
 - **Protection:** every wave makes the fight longer, because it has to be routed too.

@@ -1,4 +1,4 @@
-// Five shared ability slots (save v123, 2026-12-12; DESIGN.md 2026-12-12 "Five shared ability slots"; docs/BATTLES.md "Several moves").
+// Five shared ability slots (save v127, 2026-12-12; DESIGN.md 2026-12-12 "Five shared ability slots"; docs/BATTLES.md "Several moves").
 // Moves, payloads and passives share five places, any mix, one payload at most; the specialisation sits outside them. In a fight a runner
 // may hold several moves: each keeps its own uses, one action fires at most one of them, and a reaction (Counter, Jump Start) still fires
 // beside an attack move.
@@ -82,8 +82,8 @@ test('a reaction beside an attack move: Counter fires on a miss in the same roun
   assert.deepEqual(R(b, 'jax').used, { ricochet: 1, counter: 1 });
 });
 
-test('a move the hand cannot play waits while another fires: a bow move with a pistol, Ricochet still goes', () => {
-  const b = fixture(['throughAndThrough', 'ricochet']);
+test('a move the hand cannot play waits while another fires: a Liner move with a pistol, Ricochet still goes', () => {
+  const b = fixture(['overcharge', 'ricochet']);
   b.enemies = [foe(1), foe(2), foe(3)];
   assert.deepEqual(F.movesOf(R(b, 'jax')).map((m) => m.id), ['ricochet']);
   F.playRound(b, always(0.3));
@@ -110,14 +110,14 @@ test('the odds see which move is spent', () => {
   assert.ok(k0 !== k1 && k1 !== F.oddsKey(b));
 });
 
-test('v123: a runner\'s { move, payload } becomes { moves, payload, passives }; a fight in progress keeps its spent move spent', async () => {
+test('v127 (v123 on its branch): a runner\'s { move, payload } becomes { moves, payload, passives }; a fight in progress keeps its spent move spent', async () => {
   const old = createNewGame({ seed: 1 });
   old.crew[0].build = { move: 'ricochet', payload: 'cytotoxic' };
   old.crew[1].build = { move: null, payload: 'contagion' };
   old.crew[2].build = null;
   const b = F.buildFight({ type: 'holdYard', diff: 14, threat: 3, site: 'docks', crew: [old.crew[0], old.crew[1]], approach: 'loud', risk: 'steady' }, makeRng(3));
   for (const r of b.runners) { r.build = r.id === old.crew[0].id ? { move: 'ricochet', payload: 'cytotoxic' } : { move: null, payload: 'contagion' }; r.moved = r.id === old.crew[0].id; delete r.used; }
-  old.version = 122;
+  old.version = 126;
   old.activeMission = { battle: b };
   const loaded = await S.importSave(asFile(old));
   assert.equal(loaded.version, SAVE_VERSION);

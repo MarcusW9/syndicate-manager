@@ -2,9 +2,9 @@
 // drafts/PROPOSAL-combat-builds.md). Content only: the rules that read these words are in core/fight.js, and the stage only draws
 // them. Every number is a first value, named and in one place, for the owner to tune by feel (2.6.5); nothing in core hard-codes one.
 //
-// A runner's build is { moves, payload, passives } (`op.build`, save v123, 2026-12-12: five shared slots): `moves` the ids of the moves
+// A runner's build is { moves, payload, passives } (`op.build`, save v127, 2026-12-12: five shared slots): `moves` the ids of the moves
 // they hold, in the order learned; `payload` one id or null (one payload at most); `passives` reserved for the always-on kind still to
-// come (empty). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v123 it was
+// come (empty). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v127 it was
 // { move, payload }, one of each; `buildMoves` still reads that older form (the tests' and sims' shorthand). The two axes stay
 // independent: a move is the DELIVERY (how it gets there), a payload is what a hit CARRIES. They never name each other; the
 // combination comes from the rules.
@@ -37,13 +37,13 @@
 //   are draft wording, the owner's to write (drafts/writing-tasks.md).
 //   gun: the move fires only for a runner carrying a gun (a sidearm or a rifle); a bare-handed runner keeps it for when they pick one
 //   up (owner, 2026-12-01: "Ricochet needs a gun").
-//   bow: the move (or payload) works only for a runner whose weapon is a folding bow (data/gear.js GEAR.bow); without one they keep it
-//   for when they carry one (2026-12-06, the owner's bow-only abilities; core/fight.js moveOf and payloadOf). A bow piece is learned only
-//   after BOW_JOBS jobs on the inside team carrying a bow (op.track.bow; owner, 2026-12-07, "the bow abilities offered only after bow
-//   jobs"): a gate of its own, like a specialisation's overwatch jobs (core/abilities.js skillMenu).
+//   bow: a piece the bow teaches. It is learned only after BOW_JOBS jobs on the inside team carrying a bow (op.track.bow; owner,
+//   2026-12-07, "the bow abilities offered only after bow jobs"): a gate of its own, like a specialisation's overwatch jobs (core/abilities.js
+//   skillMenu). Once learned it works with any weapon (owner, 2026-12-11: "less restrictive and more overlapping combinations"; it was
+//   bow-only from 2026-12-06): a round, a beam or a blow carries on, pins and shocks as an arrow does (core/fight.js strike, moveOf, payloadOf).
 export const BOW_JOBS = 2;
-//   liner: the same for the Liner (data/gear.js GEAR.liner, 2026-12-10): a Liner piece works only with a Liner in hand and is learned only
-//   after LINER_JOBS jobs on the inside team carrying one (op.track.liner).
+//   liner: the Liner's (data/gear.js GEAR.liner, 2026-12-10): learned only after LINER_JOBS jobs on the inside team carrying one
+//   (op.track.liner). Overcharge still works only with a Liner in hand: it is the Liner's cell dumped into one beam, and the vent after it.
 export const LINER_JOBS = 2;
 /** A weapon-only piece's gate, or null: the kit it needs in hand, and the jobs carrying it before it is offered (op.track[kit]). */
 export const pieceKit = (def) => (def?.bow ? { kit: 'bow', need: BOW_JOBS } : def?.liner ? { kit: 'liner', need: LINER_JOBS } : null);
@@ -67,18 +67,18 @@ export const MOVES = {
     desc: 'Once per fight, when an enemy shot misses them, they close on the shooter and strike back with close combat. Agility adds to the blow, like Strength.',
     offer: '{op} is never where the shot lands. With Counter, they would be on the shooter before the next one.',
   },
-  // The bow's own moves (2026-12-06; docs/mockups/2026-12-06-cyber-bow, the owner's pick "Bow-only abilities"). Names and wording are
-  // drafts (drafts/writing-tasks.md); every number a first value.
+  // The bow's own moves (2026-12-06; docs/mockups/2026-12-06-cyber-bow, the owner's pick "Bow-only abilities"; any weapon once learned,
+  // 2026-12-11). Names and wording are drafts (drafts/writing-tasks.md); every number a first value.
   // Through and Through: a killing arrow carries on into the next enemy of the same group up (`onKill`, `nextInGroup`, 'burst': one
   // attack, rolled as any other). Once a fight. The stage draws the carry-on as the move's look.
   throughAndThrough: {
     id: 'throughAndThrough', name: 'Through and Through', uses: 1, look: 'through', bow: true,
     pieces: [{ when: 'onKill', who: 'nextInGroup', what: 'burst' }],
     slot: 'move', needs: { marksmanship: 10 },
-    desc: 'Once per fight, with a bow: an arrow that drops its target carries on into the next enemy of the same group, as a second shot.',
+    desc: 'Once per fight: a shot or blow that drops its target carries on into the next enemy of the same group, as a second attack. Learned with a bow; works with any weapon.',
     offer: '{op} could put an arrow through one of them and into the one behind.',
   },
-  // Pinning Shot: a bow hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
+  // Pinning Shot: a hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
   // a pinned body cannot be pinned again until the pin has cost it an action (core/fight.js put).
   // The Liner's own move (2026-12-10; the owner's pick of docs/mockups/2026-12-10-laser-blaster). Overcharge: once a fight, on the first
   // attack whose target a plain hit would leave standing, one shot at LINER.overMore more damage (data/fights.js); then the Liner vents and
@@ -127,7 +127,7 @@ export const MOVES = {
     id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],
     slot: 'move', needs: { marksmanship: 8, cool: 8 },
-    desc: 'With a bow, a hit that gets past the armour pins the target: it loses its next action (its shot this round, or the next one if it has already gone).',
+    desc: 'A hit that gets past the armour pins the target: it loses its next action (its shot this round, or the next one if it has already gone). Learned with a bow; works with any weapon.',
     offer: '{op} could pin a shooter where they stand, before they get their shot off.',
   },
 };
@@ -212,13 +212,14 @@ Object.assign(PAYLOADS, {
 // Surge Arrow (2026-12-06 as the bow's "Short Circuit"; renamed 2026-12-08, owner: "surge arrow", when the gun payload below took the
 // old name first). The bow's payload, the owner's bow-only abilities. `only`: enemy tags (ENEMIES `foeTags`) it works on; every other body
 // is untouched and says nothing (core/builds.js offTarget). A shock head: a hit, or a shot that only cracks the plate, shorts a machine
-// out for its next action (status `pinned`, as Pinning Shot). Bow only (`bow: true`).
+// out for its next action (status `pinned`, as Pinning Shot). Learned with a bow (`bow: true`); any weapon carries it once learned (2026-12-11).
+// Next to Surge Rounds below on a gun: the rounds take HP off a machine, the arrow's shock takes its action.
 Object.assign(PAYLOADS, {
   surgeArrow: {
     id: 'surgeArrow', name: 'Surge Arrow', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' },
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }],
     slot: 'payload', needs: { tech: 8 },
-    desc: 'With a bow, shock-headed arrows: a hit, or one that only cracks the armour, shorts out a machine so it loses its next action. Does nothing to people.',
+    desc: 'A shock head: a hit, or one that only cracks the armour, shorts out a machine so it loses its next action. Does nothing to people. Learned with a bow; works with any weapon.',
     offer: '{op} could tip their arrows with a shock head. Drones hate it.',
   },
 });
@@ -264,7 +265,7 @@ export const LEVEL_UP = { firstAtJobs: 4, everyJobs: 4 };
 // never replaced, so a full runner is about 20 jobs in. A specialisation is a career role, not an ability: it takes a level-up but no slot.
 export const ABILITY_SLOTS = 5;
 export const PAYLOAD_MAX = 1;
-/** The moves a build holds, as ids in the order learned. Reads the v123 form ({ moves }) and the older one ({ move }). */
+/** The moves a build holds, as ids in the order learned. Reads the v127 form ({ moves }) and the older one ({ move }). */
 export const buildMoves = (b) => (Array.isArray(b?.moves) ? b.moves : b?.move ? [b.move] : []);
 /** How many of the shared slots a build fills: its moves, its payload and its passives. */
 export const slotsUsed = (b) => buildMoves(b).length + (b?.payload ? 1 : 0) + (b?.passives?.length ?? 0);

@@ -55,7 +55,7 @@ const STATE_ORDER = { held: 0, ready: 1, locked: 2 };
 /**
  * The skills menu (2026-11-19): every move, payload and specialisation in the game, whether the runner holds it or not, for the list
  * on their page. A read only, like abilitiesOf.
- *   held   [{ slot, id }] the places, in order: the ABILITY_SLOTS shared slots (save v123, 2026-12-12), filled first with their moves in
+ *   held   [{ slot, id }] the places, in order: the ABILITY_SLOTS shared slots (save v127, 2026-12-12), filled first with their moves in
  *          the order learned and then their payload ({ slot: 'move'|'payload', id }), the rest { slot: null, id: null }; then the
  *          specialisation's place ({ slot: 'spec', id or null }), outside the five.
  *   items  [{ slot, id, name, desc, needs, missing, state, full, why }] held first, then ready, then locked (a stable order inside each).

@@ -12,6 +12,7 @@
 
 import { ROLE_PROFILES } from '../data/recruitPools.js';
 import { NAMES } from '../config/names.js';
+import { TRAITS } from '../data/traits.js';
 import { emptyLoadout } from './gear.js';
 import { statLabel, STAT_INFO, STAT_LINE, AGEING } from '../data/stats.js';
 
@@ -297,7 +298,7 @@ export function toggleFocus(state, opId, stat) {
  */
 export function gainXp(op, crew, stat, raw, day, trainer = 1) {
   prepareOperative(op);
-  const rate = ageRate(op.age) * (mentorsOf(op, crew).length ? MENTOR_RATE : 1);
+  const rate = ageRate(op.age) * (mentorsOf(op, crew).length ? MENTOR_RATE : 1) * ((op.traits ?? []).includes('learner') ? TRAITS.learner.effects.learnRate : 1); // Learner, a born trait (2026-12-11)
   const events = [];
   const focus = focusOf(op);
   for (const [s, points] of focusSplit(op, stat, raw * rate)) {

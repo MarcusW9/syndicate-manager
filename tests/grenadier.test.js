@@ -1,6 +1,6 @@
 // Grenadier (a born trait, 2026-12-11; docs/BATTLES.md "Grenadier"): a runner with it whose Frost Grenade is thrown has it go off twice. The
 // first burst chills the group as the plain grenade does; the second chills each again, and a second chill freezes (never a boss), so the
-// shot the first burst held is lost. The round screen says so before the round is played. The v122 save: tests/saves.test.js.
+// shot the first burst held is lost. The round screen says so before the round is played. The v126 save (v122 on its branch): tests/saves.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';

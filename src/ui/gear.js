@@ -14,6 +14,7 @@ import { HAS_LOOKS, lookText } from '../core/looks.js';
 import { gearGlyph } from './icons.js';
 import { gearArt } from './art.js';
 import { statLabel } from '../data/stats.js';
+import { money } from '../core/money.js';
 
 /** What an item does, in a few words: "Combat +1", "On overwatch: 2 shots a job, using marksmanship". */
 export function itemEffect(item) {
@@ -367,21 +368,23 @@ export function renderLoadout(ui, state, op, { picked = null } = {}) {
     cells.push(`<button class="bag__cell ${held && ok ? 'is-free' : ''}" style="grid-column:${x + 1};grid-row:${y + 1}" data-action="bag-cell" data-id="${x},${y}" ${can.ok && ok ? '' : 'disabled'} aria-label="${held ? `Move ${esc(itemTitle(held))} here` : 'Empty space: put something here'}"></button>`);
   }
   const items = bag.map((b) => `<button class="bag__item ${tierFrame(b.item)} ${b.item.uid === picked ? 'is-picked' : ''}" style="grid-column:${b.x + 1} / span ${cellsOf(b.item.type)};grid-row:${b.y + 1}" data-action="${can.ok ? 'bag-pick' : 'gear-slot'}" data-id="${can.ok ? esc(b.item.uid) : `item:${esc(b.item.uid)}`}" aria-pressed="${b.item.uid === picked}" aria-label="${esc(TIERS[b.item.tier]?.name ?? TIERS[BASE_TIER].name)} ${esc(itemTitle(b.item))}: ${can.ok ? 'tap to move it or take it off' : 'tap to see it'}">${gearArt(b.item, { carrier: op, width: 96, folded: cellsOf(b.item.type) === 1 }) ?? `<span class="bag__icon">${glyphFor(b.item)}</span>`}</button>`).join('');
-  return `
-      <h2>Gear</h2>
-      <ul class="list list--plain loadout loadout--worn">
+  // Three columns as on the runner's Overview (2026-12-11, the owner's pick G-A of docs/mockups/2026-12-11-person-tabs/): what
+  // they wear, the bag, and what each carried thing does with the notes on why gear can't change.
+  const col = (label, inner, right = '') => `<div class="opcol"><div class="opcol__h"><h2>${label}</h2>${right}</div>${inner}</div>`;
+  return `<div class="opcols gearcols">
+      ${col('Worn', `<ul class="list list--plain loadout loadout--worn">
         ${wornTile(ui, op, { id: 'armour', label: 'Armour · worn', item: g.armour ?? null, can })}
         ${Array.from({ length: SOCKETS }, (_, i) => wornTile(ui, op, { id: `implant:${i}`, label: `Implant socket ${i + 1}`, item: (g.implants ?? [])[i] ?? null, can })).join('')}
       </ul>
-      ${(g.implants ?? []).length > 1 ? '<p class="muted small">Two implants: their neural load stays higher between jobs (both count).</p>' : ''}
-      <h3 class="gear__slot bag__head">Carried <span>${bagUsed(op)} of ${BAG.cols * BAG.rows} cells</span></h3>
-      <div class="bag" style="--cols:${BAG.cols};--rows:${BAG.rows}">${cells.join('')}${items}</div>
+      ${(g.implants ?? []).length > 1 ? '<p class="muted small">Two implants: their neural load stays higher between jobs (both count).</p>' : ''}`)}
+      ${col('Carried', `<div class="bag" style="--cols:${BAG.cols};--rows:${BAG.rows}">${cells.join('')}${items}</div>
       ${held ? `<div class="bag__bar"><span><strong>${esc(itemTitle(held))}</strong> · tap a free space to move it</span>
-        <button class="btn btn--ghost" data-action="bag-off">Take it off</button><button class="btn btn--ghost" data-action="bag-pick" data-id="${esc(held.uid)}">Done</button></div>` : ''}
-      ${bag.length ? `<ul class="list list--plain bag__list">${bag.map((b) => `<li><strong>${esc(itemTitle(b.item))}</strong> ${tierTag(b.item)} <span class="loadout__eff">${esc(itemEffect(b.item))}</span>${apexHistory(b.item) ? `<br>${apexHistory(b.item)}` : ''}${perkList(b.item)}</li>`).join('')}</ul>`
+        <button class="btn btn--ghost" data-action="bag-off">Take it off</button><button class="btn btn--ghost" data-action="bag-pick" data-id="${esc(held.uid)}">Done</button></div>` : ''}`, `<span class="opcol__count bag__head">${bagUsed(op)} of ${BAG.cols * BAG.rows} cells</span>`)}
+      ${col('What they carry', `${bag.length ? `<ul class="list list--plain bag__list">${bag.map((b) => `<li><strong>${esc(itemTitle(b.item))}</strong> ${tierTag(b.item)} <span class="loadout__eff">${esc(itemEffect(b.item))}</span>${apexHistory(b.item) ? `<br>${apexHistory(b.item)}` : ''}${perkList(b.item)}</li>`).join('')}</ul>`
         : '<p class="muted small">Nothing carried. Tap a space to pack a weapon or a tool.</p>'}
       ${can.ok ? '' : `<p class="muted small">Their gear can't change while they're ${esc(can.reason)}.</p>`}
-      ${kitsFor(op).length ? '' : '<p class="muted small">No rifle or drone: they can\'t take overwatch.</p>'}`;
+      ${kitsFor(op).length ? '' : '<p class="muted small">No rifle or drone: they can\'t take overwatch.</p>'}`)}
+    </div>`;
 }
 
 /** What a place on a runner takes, from the sheet's id: 'armour', 'implant:1' or 'bag:2,0'. */
@@ -511,7 +514,7 @@ export function renderGearSheet(ui, state, op, slot) {
  * better, as one short tappable row (2026-12-03): the piece in its slot, what it does and its perks; a tap opens it in the stash. It was Give to (core/loot.js bestTaker) or the
  * stash. Once given, it says who has it. line: the report's loot line ({ uid, tier }). Empty when the item is gone.
  */
-export function spoilsCard(ui, state, line, { reveal = false } = {}) {
+export function spoilsCard(ui, state, line, { reveal = false, still = false } = {}) {
   const { esc } = ui;
   const inStash = (state.stash ?? []).find((i) => i.uid === line?.uid);
   const holder = inStash ? null : state.crew.find((op) => carried(op).some((i) => i.uid === line?.uid));
@@ -526,8 +529,10 @@ export function spoilsCard(ui, state, line, { reveal = false } = {}) {
   const act = holder ? `data-action="open-armoury" data-tab="carried"` : `data-action="spoils-open" data-id="${esc(item.uid)}"`;
   // One short, tappable row (owner, 2026-12-03: "as short as possible so the main detail is the crew"): the piece in its slot and its words;
   // a tap opens it in the stash (or the Armoury when someone carries it). No Give to here: that is on its stash sheet.
+  // still: drawn where a tap could not open the stash (the end of a job, ui/jobscreen.js), so a plain block (2026-12-09).
+  const tag = still ? 'div' : 'button';
   return `
-    <button class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" ${act} aria-label="Spoils: ${esc(itemTitle(item))}. Opens it in the stash.">
+    <${tag} class="spoils spoils--${colour} spoils--p${power}${reveal ? ' spoils--drop' : ''}" ${still ? `aria-label="Spoils: ${esc(itemTitle(item))}."` : `${act} aria-label="Spoils: ${esc(itemTitle(item))}. Opens it in the stash."`}>
       <span class="spoils__slot ${tierFrame(item)}" style="--n:${cells}" aria-hidden="true">
         <span class="spoils__rays"></span><span class="spoils__ring"></span><span class="spoils__ring spoils__ring--b"></span>${sparks}
         <span class="spoils__item">${art ?? glyphFor(item)}</span>
@@ -535,8 +540,35 @@ export function spoilsCard(ui, state, line, { reveal = false } = {}) {
       <span class="spoils__text"><span class="spoils__kicker">Spoils ${tierTag(item)}${holder ? ` <span class="muted">· ${esc(holder.handle)} carries it</span>` : ''}</span>
         <strong class="spoils__name">${esc(itemTitle(item))}</strong>
         <span class="spoils__eff small">${esc(itemEffect(item))}${perks ? ` · ${esc(perks)}` : ''}</span>${apexHistory(item)}</span>
-      <span class="spoils__go" aria-hidden="true">›</span>
-    </button>`;
+      ${still ? '' : '<span class="spoils__go" aria-hidden="true">›</span>'}
+    </${tag}>`;
+}
+
+/**
+ * The spoils at the end of a job (owner, 2026-12-10: "on a row doesnt need to be showing all the details … the box around it isnt
+ * needed just the picture, the colour (rarity) and text"; "we could see if they get lucky multiple loot on a row"): no panel, each
+ * piece its picture in its tier's frame with its name and tier in the tier's colour, side by side, wrapping when there are many.
+ * lines: the report's loot lines ({ uid }); a line whose item is gone is left out. Not tappable (the job's page is drawn meanwhile).
+ * scrap: the no-drop line's amount, said in words when nothing came. Empty when there is neither.
+ */
+export function spoilsStrip(ui, state, lines = [], scrap = 0) {
+  const { esc } = ui;
+  const all = [...(state.stash ?? []), ...state.crew.flatMap((op) => carried(op))];
+  const items = lines.map((l) => all.find((i) => i.uid === l.uid)).filter(Boolean);
+  if (!items.length) return scrap ? `<div class="spoilrow"><span class="spoilrow__kick">Spoils</span><span class="spoilrow__none">No gear, scrap fenced for ${esc(money(scrap))}</span></div>` : '';
+  // Destiny's reward squares (owner, 2026-12-10: "Can they fit into the squares like destiny"): every piece in a square of the same size,
+  // filled with the rarity's colour (bare: no dark box of its own), a long gun laid corner to corner so it stays big; the name in that
+  // colour and the tier and kind under each; side by side, so a lucky haul is a row of squares. They rise in one after another.
+  const one = (item, i) => {
+    const t = TIERS[item.tier] ?? TIERS[BASE_TIER];
+    const kind = item.name ? `${t.name} · ${itemName({ ...item, tier: null })}` : t.name;
+    const art = gearArt(item, { width: 120, bare: true });
+    const long = !!art && art.includes('viewBox="0 0 96 32"');
+    return `<span class="spoilrow__item spoilrow__item--${t.colour}" style="--i:${i}">
+        <span class="spoilrow__pic${long ? ' spoilrow__pic--long' : ''}" aria-hidden="true">${art ?? glyphFor(item)}</span>
+        <strong class="spoilrow__name">${esc(itemTitle(item))}</strong><small class="spoilrow__kind">${esc(kind)}</small></span>`;
+  };
+  return `<div class="spoilrow" aria-label="Spoils: ${esc(items.map(itemTitle).join(', '))}"><span class="spoilrow__kick">Spoils${items.length > 1 ? ` · ${items.length}` : ''}</span><span class="spoilrow__items">${items.map(one).join('')}</span></div>`;
 }
 
 /**

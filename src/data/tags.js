@@ -19,8 +19,31 @@ export const TRAIT_TAGS = {
   chromed: ['chrome'],
   superstitious: ['superstitious'],
   lone_wolf: ['cold', 'wary'],
+  pack_animal: ['warm'],
+  redliner: ['hot'],
+  perfectionist: ['calm'],
+  quiet_company: ['calm', 'wary'],
+  wingman: ['warm', 'calm'],
+  ghost: ['cold', 'wary'],
+  machine_hater: ['hot'],
+  finisher: ['cold'],
+  storm_steady: ['calm'],
+  first_through: ['hot'],
+  slow_starter: ['calm'],
+  prima_donna: ['hot', 'charming'],
+  by_the_book: ['calm'],
+  has_a_sheet: ['hot'],
+  clean_record: ['calm'],
+  opener: ['hot'],
+  crowd_fighter: ['hot'],
+  plate_reader: ['curious'],
+  learner: ['curious'],
   grenadier: ['hot'],
 };
+
+// Born traits that never come together on one recruit (2026-12-10; the second batch's three pairs 2026-12-11): each pair pulls the opposite
+// way, or one undoes the other (a Prima Donna never backs anyone up, which is all a Wingman does).
+export const TRAIT_CLASHES = [['lone_wolf', 'pack_animal'], ['redliner', 'perfectionist'], ['first_through', 'slow_starter'], ['prima_donna', 'wingman'], ['has_a_sheet', 'clean_record']];
 
 export const ROLE_TAGS = {
   medic: ['calm'],

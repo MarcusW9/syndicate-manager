@@ -19,7 +19,7 @@ export const SKILL_COLOURS = {
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
   ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled', frostGrenade: 'chilled', fragGrenade: 'move', jumpStart: 'shock',
-  marksman: 'spec', droneJockey: 'spec', stringer: 'spec',
+  marksman: 'spec', droneJockey: 'spec', stringer: 'spec', duelist: 'spec', lookout: 'spec', sapper: 'spec', firestarter: 'spec',
 };
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -105,6 +105,23 @@ function artD(id) {
       <path d="M17 6 8 24l9 18" fill="none" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M8 24h34" stroke="${C}" stroke-width="2.800" stroke-linecap="round"/><path d="M44 24l-7-3.600v7.200z" fill="${rim}"/>
       <path d="M8 24l-3.600-3.400M8 24l-3.600 3.400M12 24l-3.600-3.400M12 24l-3.600 3.400" stroke="${C}" stroke-width="1.800" stroke-linecap="round"/>`,
+    // The Duelist (2026-12-10): two blades of a fight pointed at each other, a spark where they meet: one on one.
+    duelist: `<path d="M3 13l18 11-18 11 5-11z" fill="${C}"/><path d="M45 13L27 24l18 11-5-11z" fill="${M}"/>
+      <path d="M24 15l2.600 9-2.600 9-2.600-9z" fill="${rim}"/><path d="M24 9v3M24 36v3M17 11l1.600 2.600M31 11l-1.600 2.600" stroke="${rim}" stroke-width="1.800" stroke-linecap="round"/>`,
+    // The Lookout (2026-12-10): an eye over the yard with calls going out from it: sees it coming.
+    lookout: `<path d="M4 28c6-9 13-13 20-13s14 4 20 13c-6 9-13 13-20 13S10 37 4 28z" fill="${M}"/><circle cx="24" cy="28" r="7.500" fill="${C}"/>
+      <circle cx="24" cy="28" r="3.200" fill="${K}"/><path d="M24 4v6M13 7l3.200 5M35 7l-3.200 5" stroke="${rim}" stroke-width="2.400" stroke-linecap="round"/>`,
+    // The Sapper (2026-12-11): a charge block with its det cord running off to a spark, a blast fanning out behind it: opens the fight.
+    sapper: `<path d="M24 6l4 9 9-5-3 10 10 2-9 6 5 9-10-3-3 10-4-9-8 6 1-10-10-2 9-5-5-8 10 2z" fill="${rim}" opacity=".35"/>
+      <rect x="8" y="24" width="22" height="15" rx="1.600" fill="${M}"/><rect x="8" y="24" width="22" height="2.400" fill="${steelRim}"/>
+      <rect x="12" y="29" width="14" height="5" fill="${C}"/><path d="M30 31c5 0 6-6 10-7" fill="none" stroke="${C}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M42.0,19.0L43.0,22.0L46.0,23.0L43.0,24.0L42.0,27.0L41.0,24.0L38.0,23.0L41.0,22.0Z" fill="${rim}"/>`,
+    // The Firestarter (2026-12-11): a flame standing over a fallen shape, with two figures beside it turning away: the fire, and what it does to the rest.
+    firestarter: `<path d="M24 4c1.500 6 9 9 9 17.500a9 9 0 0 1-18 0c0-4.500 2.200-6.500 4-8.800.500 2.600 1.800 4 3.200 4.400C21.500 13 22.500 9 24 4z" fill="${C}"/>
+      <path d="M24 4c1.500 6 9 9 9 17.500a9 9 0 0 1-4 7.500C31 21 27.500 12.500 24 4z" fill="${rim}" opacity=".5"/>
+      <path d="M24 20c3.500 2.600 4 7 0 10-4-3-3.500-7.400 0-10z" fill="#ffe07a"/><rect x="13" y="34" width="22" height="5" rx="2.500" fill="${M}"/>
+      <circle cx="6" cy="31" r="3" fill="${M}"/><path d="M3 44c.500-6 2-9 3-9s3 3 4 9z" fill="${M}"/><circle cx="42" cy="31" r="3" fill="${M}"/><path d="M38 44c1-6 3-9 4-9s2.500 3 3 9z" fill="${M}"/>
+      <path d="M10 27l-3-2M38 27l3-2" stroke="${rim}" stroke-width="1.600" stroke-linecap="round"/>`,
     droneJockey: `<path d="M13 13l22 22M35 13L13 35" stroke="${M}" stroke-width="3.400" stroke-linecap="round"/>
       <circle cx="11" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="11" cy="37" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="37" r="6.500" fill="${C}" opacity=".85"/>
       <rect x="17.500" y="17.500" width="13" height="13" rx="2.500" fill="${M}"/><rect x="21" y="21" width="6" height="6" rx="1.200" fill="${C}"/>`,

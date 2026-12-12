@@ -19,6 +19,10 @@ import { isClutch } from '../core/director.js';
 import { GLOW_COLOURS } from './art.js';
 import { foeFace } from './fightsides.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
+import { stepSounds } from './sound.js';
+
+/** A fight's end that plays the win sting (`how`, core/runfight.js b.end.result). */
+const WON = new Set(['won', 'held']);
 
 /** How long a step takes at each pace (Watch is 1). Resolve cuts to the end of the round. */
 export const PACE_K = { watch: 1, fast: 0.6, resolve: 0 };
@@ -1505,7 +1509,7 @@ export function createStage(svg, deps) {
         else if (s.look === 'ricochet') ricochet(a, b, s);
         else if (s.look === 'slash') slash(a, b, s);
         else if (s.look === 'ping') bolt(a, b, s);
-        else if (s.look === 'through') throughShot(a, b, s);
+        else if (s.look === 'through' && s.arrow) throughShot(a, b, s); // the arrow's own picture; from any other weapon, its usual shot (2026-12-11)
         else if (s.beam) beamShot(a, b, s); // the Liner (2026-12-10), Ricochet from one included
         else if (s.slowmo && s.dur > 0 && !deps.reduced()) slowShot(a, b, s);
         else if (s.counter) counterBlow(a, b, s);
@@ -1864,12 +1868,16 @@ export function createStage(svg, deps) {
       clock = script.clock;
       deps.frame([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]);
       marks(stage);
+      // A round starts with a switch; the fight's end with its sting (won or held: the win; anything else: the pull out).
+      if (cue.phase === 'round') deps.sound?.('tick');
+      if (cue.phase === 'end' || cue.phase === 'retreat') deps.sound?.(cue.phase === 'end' && WON.has(cue.how) ? 'win' : 'lose');
       const t0 = performance.now();
       for (const s of script.steps) {
         const wait = s.t * k - (performance.now() - t0);
         if (wait > 4) await sleep(wait);
         if (me !== playing) return;
         run(s, cue, stage);
+        if (deps.sound) for (const x of stepSounds(s, stage.units)) deps.sound(x.id, { delay: x.at, pan: x.pan, theirs: !!x.theirs }); // ui/sound.js (2026-12-11)
       }
       const rest = script.end * k - (performance.now() - t0);
       if (rest > 4) await sleep(rest);

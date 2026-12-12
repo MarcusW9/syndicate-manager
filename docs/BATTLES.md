@@ -3,7 +3,7 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
-## Several moves: five shared slots (2026-12-12, save v123)
+## Several moves: five shared slots (2026-12-12, save v127)
 
 A runner's build is `{ moves, payload, passives }` (`data/builds.js`): moves, payloads and passives share `ABILITY_SLOTS` (5) places, any mix, with at most `PAYLOAD_MAX` (1) payload, since payloads ride every hit and two would stack statuses on each shot. The specialisation is a career role outside the five. Each is learned at a level-up and never replaced (`core/levelup.js`), so a full runner has six level-ups behind them, about 20 jobs. `passives` is empty until the always-on kind is designed.
 
@@ -26,7 +26,7 @@ The basic grenade (`data/builds.js MOVES.fragGrenade`, needs combat 5, learned a
 - **The stage** (`ui/fightstage.js fragBlast`, step `fragBlast`; `blastHit` per body): lobbed short of the group, it skips twice into the middle and goes off as it stops: a fireball with a white-hot core, an orange ring, dark smoke rolling out (`rollCloud` with `is-smoke`), each body thrown back a step as the smoke reaches it; a Grenadier's second blast is a second fireball in the smoke. The numbers, a cracked plate and a knockout come with the `blast` lines. Reduced motion: only those. `forceEffect('frag')`.
 - Tests `tests/fraggrenade.test.js`. Sim: `docs/sims/fraggrenade-2026-12-11.md`.
 
-## Grenadier (2026-12-11, save v122)
+## Grenadier (2026-12-11, save v126, v122 on its branch)
 
 A born trait (`data/traits.js grenadier`, tier rare, tag `hot`; the owner: "a passive on them … you would need to look for recruits with this effect"), so it is found by scouting recruits, like Lone Wolf. It does something only for a runner who carries a grenade (the Frag Grenade blasts twice: see above). Their Frost Grenade **goes off twice**: the first burst chills the group as the plain grenade does; then (`playRound`'s `throw` case, `a.pop`, set in `tryDuty` from the runner's `grenadier`) the canister pops again (line `grenadierPop`) and each of the group still up and still chilled is chilled again, and a second chill freezes (`put`, said with the move's own `lines.frozen`, `freezeCloud`). So each frozen enemy loses the shot the first burst held (it never comes late) and is brittle until the end of the next round: the next hit ignores the plate, lands double and shatters it. A kind tagged `CRYO.noFreeze` (`boss`; `canFreeze`) stays chilled. No roll, no damage, once a fight, as the plain grenade.
 - **The round screen** says it first: the intent is `intent.throwTwice`, and each shot it will freeze reads `threat.frozenBy` (`exposures`' `frozenBy`; `heldBy` for one that cannot freeze).
@@ -37,7 +37,7 @@ A born trait (`data/traits.js grenadier`, tier rare, tag `hot`; the owner: "a pa
 
 The cryo family's first move (`data/builds.js MOVES.frostGrenade`, needs combat 8 and tech 8, learned at a level-up; the owner's Ability Lab pick, `docs/mockups/ability-lab/abilities/frostgrenade.js` "Canister and cloud", billowing). One piece: `{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }`, two new words in `core/fight.js VOCAB`: the who `group` (every enemy up in the target's group without the status and in the piece's reach, `groupFor`) and the what `throw` (in place of the attack: no roll, no damage). **Once a fight, by itself**: on the runner's attack, if at least `CRYO.grenadeMin` (2) of the chosen target's group would be chilled (`throwReady`), `tryDuty` returns a `throw` action instead of the shot; any weapon, it is thrown. In `playRound` the throw is said (`frostGrenade`), then each of the group still up is chilled through `put`, said with the move's own line (`lines: { chilled: 'chillCloud' }`); a body already chilled or frozen is left as it was. The crew acts before the threats resolve, so each chilled body's shot this round is held and comes next round (as Ice Rounds' chill). **What was shown is what is rolled:** `exposures` flags each shot a throw this round will hold (`heldBy`) and the round screen says so on the shot ("…'s Frost Grenade holds this shot: it comes next round instead", `fightview.js heldOf`) and in the thrower's intent (`intent.throw`). With Ice Rounds the next hit on any of them is a second chill and freezes it. The stage (`ui/fightstage.js frostCloud`, step `frostCloud`): the canister on an arc to the middle of the group, a frost ring where it lands, then a low cloud of soft puffs rolling out (an animated turbulence filter churns its edges), each enemy frosting as the edge reaches it; the cloud drifts and thins over the next steps. Reduced motion: the frost only. Preview: `node scripts/preview-livebattle.mjs <dir> --effect grenade`. No save change (`r.moved` already). Tests `tests/frostgrenade.test.js`. Sim (`docs/sims/frostgrenade-2026-12-11.md`): alone a little under Ricochet; with Ice Rounds well under Ricochet with Ice Rounds (2.8 HP lost per runner against 1.9), but it brings freezes, about 0.2 a fight where there were none; no deaths on cautious or steady.
 
-## Cryo: chilled and frozen (2026-12-11, save v121)
+## Cryo: chilled and frozen (2026-12-11, save v125, v121 on its branch)
 
 The cryo family's first payload, **Ice Rounds** (`data/builds.js PAYLOADS.iceRounds`, needs combat 10, learned at a level-up like the others; `drafts/PROPOSAL-elements.md` 4.4). Two pieces: `onHit` and `onCrack`, both `apply: 'chilled'` on the target. Two new statuses in `core/fight.js VOCAB.status`, numbers in `data/fights.js CRYO`.
 - **Chilled: the enemy's shot comes a round late** (the owner's call, 2026-12-11; "acts after the crew" would change nothing, since the crew always acts before the threats resolve). A chilled enemy's shot this round is held as the threats resolve (`t.cancelled`, `t.held`; line `chillHeld`). An enemy that is chilled before its card is drawn has the card held at the draw: it never enters `b.threats`, so what was shown is what is rolled (`chillHeld` with `atDraw`, said in `startRound`). Next round `telegraph` reissues the held shot as a **late** threat instead of a new card: the same target if still standing, else the lowest-HP runner standing; a perch shot only if the sniper is still up. The round screen marks it ("Chilled · shot held", then the late threat's own sentence, `fightview.js`). The chill clears at the end of the round the late shot was due. An enemy that falls with its shot still held or late says `neverFired`.
@@ -45,6 +45,48 @@ The cryo family's first payload, **Ice Rounds** (`data/builds.js PAYLOADS.iceRou
 - **Brittle and the shatter.** While frozen, the next landed crew or overwatch hit skips the plate (as exposed) and lands **double** (`pierce`, `extraOf`), then the body shatters (`shatter`/`shatterOut`) and the frozen status goes. A shatter that kills throws `CRYO.shard` (10 HP) past the plate into the next enemy up in the same group (`shardHit`/`shardOut`, with `jumpFrom`; a kill there is the shatterer's, `how: 'shatter'`, onKill pieces run).
 - **The stage** (`ui/fightstage.js`; the owner's Ability Lab picks, `docs/mockups/ability-lab/abilities/chill.js`): "Frost on the body", a pale rim with six crystals and the aim gone pale and still (`STATUS_LOOK.chilled`, step `cryo` with a frost ring, CHILLED, SHOT HELD, NEVER FIRED as its held aim breaks into shards), then "Second chill: frozen, then shattered", a cracked hexagon of ice (`STATUS_LOOK.frozen`, FROZEN, BRITTLE), bursting into shards on the brittle hit (step `shatter`) with four flying on to the next body (step `shard`). Preview: `node scripts/preview-livebattle.mjs <dir> --effect cryo`.
 Save v121: the two new enemy fields, read as null when missing. Tests `tests/cryo.test.js`. Sim (`docs/sims/cryo-2026-12-11.md`): one carrier sits with Incendiary (4.1 HP lost per runner against 4.4); three carriers are the strongest stack measured; in today's yard fights the second hit on a chilled guard usually kills it, so freezes are rare until bodies last longer; no deaths on cautious or steady.
+
+## Police and drones where the story has them (2026-12-11)
+
+Owner: "Do all four" (after a search of which fights have police or droids; decision log). Four changes, each measured against
+the declared bars (best team at the job's gate: someone left behind in at most 15% of steady extractions, a death in at most 10% (8% until 2026-12-11) of
+committed fights) and kept within about 10 points of the job as it was:
+- **Hall raids** (`data/raids.js RAID_FORCE`, `core/raids.js raidKinds`): see "Police variety" below, "At the halls".
+- **Police waves** in `FIGHT_RECIPES`: Kidnap (two patrol officers, or since the same day the riot squad:
+  a riot officer and two officers, round 4-6: somebody called the police about the noise), Low Water (two officers, two spotters or the
+  riot squad, round 3-4, no backup calls since the riot squad (capped at one before): the Wet Sleeve patrol on the service road) and Quarter
+  to Two (two officers or two spotters, round 3-4: the police boat's beam). `docs/sims/police-waves-2026-12-11.md`. The riot squads
+  (owner: "riot squads at Kidnap and Low Water") come as a wave whose kind names a force with a leader (`riot`): `resolveWaves` turns
+  it into the leader and the rest of the count in grunts, the same round; the riot squad is three strong whatever the count
+  (`OPPOSITION.riot.waveCount`). `docs/sims/riot-squads-2026-12-11.md`.
+- **Drone waves** in place of the alarm's reinforcements (`maxExtraEnemies: 0`): Data Scrub (two or three scouts, round 3-5: the
+  ceiling-track security drones) and Quiet Hours (two scouts, round 3-5: the drone over the courtyard). Added on top they broke both
+  hacks (the job done in 10% and 2% of steady fights). Penthouse has none: a wave there left someone behind in 20% of steady extractions. Its committed death rate, 11% before this work, is 8.5% with the new Heights mix, inside the death bar since it went to 10%.
+  `docs/sims/drone-waves-2026-12-11.md`.
+- **Glass Heights' own mix** (`SITE_ENEMIES.heights`): 3 corporate guards, 7 scouts, a hound and a gun platform in every 12 draws
+  (was guards and scouts, half and half); corp stays first, so the clocks still send guards. A corporate force there draws its leader
+  from it too. Across the Heights jobs within half a point of before (`docs/sims/heights-mix-2026-12-11.md`, `scripts/sim-heights-mix.mjs`).
+Tests: `tests/forcewaves.test.js`, `tests/raidforce.test.js`.
+
+## The second born batch in a fight, the Sapper and the Firestarter (2026-12-11, save v123)
+
+The second born batch (`drafts/PROPOSAL-traits-and-archetypes.md` section 5). As with the first, every number is in `dodgeOf`, the attack value in `strike` or the hit `landHit` takes, which the planning odds and the real fight both use, and `r.born`, `r.sapper` and `r.fire` are in `oddsKey`.
+
+- **Born traits** (`fight.js bornFight`, keys only for a trait the runner holds; `bornHit`): Opener +2 to hit in round 1, −1 from round 3; Crowd Fighter +1 to hit with four enemies up and +2 with five or more (capped at +2), −1 against the last one standing (`crowdHit`, by `enemiesUp`); Plate Reader −1 to hit a body that came into the fight with no plate, and against one that came in behind a plate (`armoured`: its kind's plates or the job's toughness plate, cracked or not) their hit is a weapon damage point heavier (`bornDamage`, `FIGHT.hitPerDamage` HP added before `landHit`: 3 HP on a plain hit, which then gets through a plate it would only have cracked, and doubled with the rest of a strong hit).
+- **Sapper** (`data/specialisations.js sapper`: `kit: 'charges'`, inside, Demolitions 10, three loud jobs carrying breaching charges, counted in `op.track.charges` at the job's end for a survivor carrying them on a loud approach or a job gone loud). `r.sapper` is set only for a Sapper carrying charges (`gear.js carried`). At the start of round 1, after the Lookout's mark and before First arrow, each Sapper standing throws one charge into the enemy group with the most bodies up (then the lowest group number): every body in it with a plate loses one (no hit, so nothing a hit sets off), the ones of a kind that breaks and runs (`breaks`) are shaken (payload `sapper`; counted as gone in their group's flee check), the fight is no longer quiet (`b.quiet`) and draws 1 more heat (`b.heat`). Lines `sapperCharge`, or `sapperChargeBare` when nobody had a plate. Once a fight (`r.sapper.used`).
+- **Firestarter** (`firestarter`: `kit: 'incendiary'`, inside, Demolitions 8, Shooting 10, three jobs on which they fought with Incendiary Rounds, counted in `op.track.incendiary` as the job's first such fight starts, `runfight.js startFight`, once a job: `am.incendiaryFought`). `r.fire`: a burn they start (`put`) lasts one round more (three) and carries `fire`. When a body burning with their fire goes down (`fall`, a tick or a hit alike), every other body up in its group of a kind that breaks and runs is shaken (payload `firestarter`, line `fireShake`). The draft's "a burning enemy that breaks" is read as one that drops: bodies run as a group, so none is left to see one run.
+
+Tests: `tests/bornbatch2.test.js`, `tests/saves.test.js` (v122 to v123).
+
+## Born traits in a fight, the Duelist and the Lookout (2026-12-10, save v121)
+
+The first born batch (`drafts/PROPOSAL-traits-and-archetypes.md` section 5). Every number is in `dodgeOf` or the attack value in `strike`, which the planning odds and the real fight both use, and `r.born`, `r.duel` and `b.overwatch.lookout` are in `oddsKey`.
+
+- **Born traits** (`fight.js bornFight`, the runner's `r.born`, numbers on `data/traits.js`): Pack Animal +1 nerve while two or more other runners are in the fight (`packIn`); Machine Hater +2 to hit an enemy with a machine `foeTag`; Finisher +2 to hit an enemy that has lost HP or a plate (`worn`, plates against the fight's start), −1 on a fresh one (`bornHit`).
+- **Duelist** (`data/specialisations.js duelist`: `kit: 'close'`, inside, Close combat 10, Agility 10, three jobs fighting close, counted in `op.track.close` at the job's end for a survivor whose weapon is a close one, `fight.js fightsClose`). `r.duel` is set only for a runner fighting close. When they are one on one (`duelIn`: the only enemy still up, or the only one up in the group they are in close with), +2 to hit and +2 nerve against shots.
+- **Lookout** (`lookout`: `kit: 'any'`, overwatch, Awareness 10, three jobs on overwatch with any kit). `battle.js overwatchOf` sets `b.overwatch.lookout`. While they are not down (`lookoutWatching`): in round 1, before the first arrow, they mark the enemy with the best aim chance (payload `lookout`, line `lookoutMark`; as with Spotter's Eye, a mark does nothing alone, and Breacher and Rout read it); and a flank is called in time (`flankCalled`): the flanker gets no open shot, where without a Lookout it would.
+
+Tests: `tests/bornbatch.test.js`, `tests/saves.test.js` (v120 to v121).
 
 ## Suppress (2026-12-10, save v120)
 
@@ -90,7 +132,7 @@ Tests: `tests/bow.test.js` (the gate, First arrow, Ghost kills, the odds key), `
 
 ## The folding bow (2026-12-06, save v108)
 
-A runner whose weapon is a folding bow (`data/gear.js GEAR.bow`: damage 4, `aim: 'marksmanship'`, `closeRange: 1`) shoots on Marksmanship with −1 at close range (the rifle's rule, `atClose`, at half the rifle's −2). `battle.js weaponOf` takes a sidearm first, then a rifle, then a bow, then a close weapon; `runnerOf` sets `r.bow`. Three pieces work only with a bow in hand (`bow: true` in `data/builds.js`, as Ricochet's `gun: true`; `fight.js moveOf`/`payloadOf` drop a piece whose weapon is missing, so `piecesOn` never lists it):
+A runner whose weapon is a folding bow (`data/gear.js GEAR.bow`: damage 4, `aim: 'marksmanship'`, `closeRange: 1`) shoots on Marksmanship with −1 at close range (the rifle's rule, `atClose`, at half the rifle's −2). `battle.js weaponOf` takes a sidearm first, then a rifle, then a bow, then a close weapon; `runnerOf` sets `r.bow`. Three pieces are the bow's (`bow: true` in `data/builds.js`): learned only after two jobs carrying a bow, and since 2026-12-11 working with **any weapon** once learned (owner: "less restrictive and more overlapping combinations"; they were bow-only before). From another weapon Through and Through is said as a round, a beam or a blow (`throughRound*`, `throughBeam*`, `throughBlow*`; from a close weapon it is rolled up close), the stage draws that weapon's usual shot instead of the arrow, and the pin and shock lines name no arrow. What a weapon still gates: Ricochet's `gun: true` (any ranged weapon, bow and Liner included, not a close one) and Overcharge's `liner: true` (`fight.js moveOf` drops such a piece, so `piecesOn` never lists it):
 
 | Piece | Slot, needs | What it does | Vocabulary |
 | --- | --- | --- | --- |
@@ -98,9 +140,9 @@ A runner whose weapon is a folding bow (`data/gear.js GEAR.bow`: damage 4, `aim:
 | **Pinning Shot** | move; Marksmanship 8, Nerve 8 | Every hit that gets past the plate pins the target. | `onHit`, `target`, `{ apply: 'pinned' }` |
 | **Surge Arrow** (`surgeArrow`; was Short Circuit until 2026-12-08) | payload; Hacking 8 | A hit, or a shot that only cracks a plate, pins a machine. People are untouched and nothing is said (not a shrug). | `onHit` and `onCrack`, `{ apply: 'pinned' }`; `only: ['synthetic']` (`core/builds.js offTarget`) |
 
-**`pinned`** (a status like the others: `VOCAB.status`, `STATUS`, in `oddsKey`; colour ice blue, `.fs-status--pinned`, `fs-st--pinned` on the map) costs the body its next action. The crew acts before the threats resolve, so a pin put on during the crew's actions cancels the body's threat this round at once (`put`), which can only lower the risk that was shown. A body with no threat left this round keeps the pin; the card it draws next round is spent unplayed (`telegraph`, the line `pinnedRound`). Either way the pin is `spent` and cleared at that round's end, so a body loses at most one action a round to it and is never re-pinned the round it lost one. The planning read (`fightview.js buildRead`) counts a bow piece only with a bow in hand, and says Surge Arrow "has nothing to work on" in a fight with no machines.
+**`pinned`** (a status like the others: `VOCAB.status`, `STATUS`, in `oddsKey`; colour ice blue, `.fs-status--pinned`, `fs-st--pinned` on the map) costs the body its next action. The crew acts before the threats resolve, so a pin put on during the crew's actions cancels the body's threat this round at once (`put`), which can only lower the risk that was shown. A body with no threat left this round keeps the pin; the card it draws next round is spent unplayed (`telegraph`, the line `pinnedRound`). Either way the pin is `spent` and cleared at that round's end, so a body loses at most one action a round to it and is never re-pinned the round it lost one. The planning read (`fightview.js buildRead`) counts a piece only when the weapon in hand can fire it (`moveOf`, `payloadOf`), and says Surge Arrow "has nothing to work on" in a fight with no machines.
 
-Every number is a first value; no sim has run on them. Tests: `tests/bow.test.js`. Not built (offered, not picked): bow overwatch with no heat, a bow over a sidearm on a stealth approach. A free first arrow came the next day as the Stringer's (above).
+Every number is a first value. Measured 2026-12-11, no change yet (`docs/sims/bow-2026-12-11.md`): in a fight the bow plays exactly as the assault rifle; Pinning Shot is the strongest bow piece; Surge Arrow's crack half never fires from a bow (a bow hit always gets past a plate); Ricochet fires from a bow too (`moveOf` bars only close weapons). Tests: `tests/bow.test.js`. Not built (offered, not picked): bow overwatch with no heat, a bow over a sidearm on a stealth approach. A free first arrow came the next day as the Stringer's (above).
 ## Surge Rounds (2026-12-06; Short Circuit until 2026-12-08)
 
 A payload (`data/builds.js PAYLOADS.shortcircuit`; the owner picked it from the bank's first batch, look: the Ability Lab's Crackle and
@@ -125,6 +167,28 @@ and the offer's id like a wave's kind, so the plan and the run meet the same for
 Tether, then Still Connected and Below the Waterline; The Wrong Fare's checkpoint wave can send hounds and Last Tether's vault wave a swarm. The plan's "Likely enemies" now reads the
 fight this offer would meet (`likelyKinds`: the force and the waves), not the district alone. Names and numbers are first values
 (`docs/sims/drones-2026-12-06.md`); the new kinds are portrait tokens on the map until their looks are mocked up. Tests: `tests/drones.test.js`.
+
+## Police variety (2026-12-10)
+
+Owner: "more enemies and types like the droid ones … if we fight police their portraits look no different" (decision log). Two kinds in
+`data/fights.js ENEMIES`, beside the patrol officer (`police`, 10 HP behind one plate): the **riot officer** (`riotPolice`, 10 HP behind two
+plates, the shield; a deck of aim, flank, aim; a person, so they break with their group) and the **police spotter** (`policeDrone`, 10 HP
+behind one plate; a deck of alarm, aim, alarm, so it calls it in more than it shoots; a machine: never breaks, the cyberdeck can take it, the
+bio payloads can't touch it). A **riot squad** (`OPPOSITION.riot`) opens with a riot officer and fills the rest with patrol officers; its clocks
+send patrol officers. Impounded lists `['police', 'riot']` and draws one per offer (as the drone jobs do), and its launch wave sends patrol
+officers or spotters. Names and numbers are first values (`docs/sims/police-2026-12-10.md`: the riot offer starts with a quarter more enemy HP
+and wins within two points of the patrol's; nobody dies on cautious or steady). Every human enemy now wears their side's uniform in the strip
+and on the map (`ui/foeart.js`; ART.md "Faction portraits"). Tests: `tests/policevariety.test.js`.
+
+**At the halls (2026-12-11).** A raid's raiders are a list of kinds (`buildFight({ raid: { kinds } })`, from `core/raids.js raidKinds`; the
+count is still `COUNT_BY_THREAT` by the raid's threat). A police raid sends patrol officers; from threat 3 (heat 9) a riot officer leads it,
+and half of those raids (a hash of the raid's id) put a police spotter up in place of an officer (`data/raids.js RAID_FORCE`). Glass Heights
+has no police: its raids are corporate security (`RAID_POLICE.heights.force`). A gang sends its enforcers as before. The raid call says who is
+on the stairs (`raidersLine`), and the call fixes them: `raid.kinds` is set when the call comes (save v124), so heat moving
+before the crew answers cannot change who is on the map. In a fight that never takes reinforcements (`holdHall`), a backup card is played as an alarm, a dead radio call,
+instead of being skipped (`fight.js draw`): skipped, corporate security aimed every round where the police aim two in three. Measured in
+`docs/sims/raids-2026-12-11.md`: across raids the hall is kept within 7 points of before at every threat and crew size; for one defender a riot
+squad is about 15 points harder and a spotter's raid 15-25 easier; nobody dies. Tests: `tests/raidforce.test.js`.
 
 ## Wave ranges (2026-12-03)
 

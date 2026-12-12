@@ -13,6 +13,10 @@ export const MOBILITY = {
   matchLoyalty: 5, // being fought for
   goLoyalty: -2, // the rest of the crew sees someone go
   cashCover: 4, // the buyer must hold the buyout plus this many weeks of the runner's wage
+  // Born traits (owner, 2026-12-11: "go with that"): Loyal is never approached while their loyalty is at loyalBar or more, and half as
+  // often below it; Greedy is approached greedyMult as often, and keeping them costs more (greedyRaise in place of raise).
+  loyalBar: 50, loyalMult: 0.5,
+  greedyMult: 2, greedyRaise: 1.25,
 };
 
 export const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);

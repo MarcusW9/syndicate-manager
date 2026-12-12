@@ -25,7 +25,7 @@ test('reachable covers open places only: no specialisation once they have one, n
   const none = abilitiesOf(runner());
   assert.ok(none.reachable.some((r) => r.kind === 'spec'));
   assert.ok(none.reachable.some((r) => r.kind === 'move'));
-  // Five shared slots (save v123, 2026-12-12): a move and a payload held leave three slots, for moves only (one payload at most).
+  // Five shared slots (save v127, 2026-12-12): a move and a payload held leave three slots, for moves only (one payload at most).
   const two = abilitiesOf(runner({ spec: { id: 'droneJockey', day: 1 }, build: { moves: ['ricochet'], payload: 'cytotoxic', passives: [] } }));
   assert.ok(two.reachable.length > 0 && two.reachable.every((r) => r.kind === 'move' && r.id !== 'ricochet'));
   const full = abilitiesOf(runner({ spec: { id: 'droneJockey', day: 1 }, build: { moves: ['ricochet', 'counter', 'fragGrenade', 'jumpStart'], payload: 'cytotoxic', passives: [] } }));
@@ -62,7 +62,7 @@ test('the read changes nothing', () => {
 test('skillMenu lists every skill once, held first, with the state of each', () => {
   const op = runner({ stats: { combat: 12, marksmanship: 11, cool: 9, tech: 7, medical: 8, piloting: 4 }, build: { move: 'ricochet', payload: 'contagion' }, track: { overwatch: { rifle: 3 } } });
   const m = skillMenu(op);
-  // The five shared slots, filled moves first then the payload, then the specialisation's own place (save v123).
+  // The five shared slots, filled moves first then the payload, then the specialisation's own place (save v127).
   const open = { slot: null, id: null };
   assert.deepEqual(m.held, [{ slot: 'move', id: 'ricochet' }, { slot: 'payload', id: 'contagion' }, open, open, open, { slot: 'spec', id: null }]);
   const byId = Object.fromEntries(m.items.map((i) => [i.id, i]));
@@ -81,7 +81,7 @@ test('skillMenu lists every skill once, held first, with the state of each', () 
 });
 
 test('skillMenu with nothing held: everything is ready or short, nothing is full', () => {
-  const m = skillMenu(runner({ stats: { combat: 20, cool: 20, tech: 20, medical: 20, piloting: 20, agility: 20, marksmanship: 20 }, track: { overwatch: { rifle: 9, drone: 9 }, bow: 9, liner: 9 } })); // liner: the Liner pieces' jobs (2026-12-10) // agility: the Counter's gate (2026-12-01); bow: the Stringer's and the bow pieces' jobs (2026-12-07)
+  const m = skillMenu(runner({ stats: { combat: 20, cool: 20, tech: 20, medical: 20, piloting: 20, agility: 20, marksmanship: 20, closeCombat: 20, awareness: 20, demolitions: 20 }, track: { overwatch: { rifle: 9, drone: 9 }, bow: 9, liner: 9, close: 9, charges: 9, incendiary: 9 } })); // agility: the Counter's gate (2026-12-01); bow: the Stringer's and the bow pieces' jobs (2026-12-07); liner: the Liner pieces' jobs (2026-12-10); closeCombat, awareness, close: the Duelist and the Lookout (2026-12-10); demolitions, charges, incendiary: the Sapper and the Firestarter (2026-12-11)
   assert.ok(m.items.every((i) => i.state === 'ready' && !i.full));
 });
 test('skillMenu: a specialisation also needs its jobs on overwatch (a shown gate since the level-ups, 2026-11-20)', () => {

@@ -8,7 +8,8 @@ import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, 
 import { availability } from '../core/crew.js';
 import { dossierOf } from '../core/dossier.js';
 import { portrait } from './art.js';
-import { statGlyph, traitGlyph } from './icons.js';
+import { statGlyph } from './icons.js';
+import { traitArt } from './traitart.js';
 import { TRAITS } from '../data/traits.js';
 import { money } from '../core/money.js';
 import { TONG_RANKS } from '../data/tong.js';
@@ -306,6 +307,13 @@ const STAT_HUE = { combat: '#ff3d5f', stealth: '#b48cff', tech: '#3de8d8', socia
 /** A stat tile with a meter under the number (out of 20), in the stat's hue; unknown is a dim `?` and an empty meter. */
 const meterTile = (k, v) => `<div class="${v == null ? 'stat--unknown' : ''}" style="--h:${STAT_HUE[k] ?? '#6fb8b0'}"><dt class="iconword">${statGlyph(k)}${esc(statLabel(k))}</dt><dd>${v == null ? '?' : v}<span class="cx-meter" aria-hidden="true"><i style="width:${v == null ? 0 : Math.min(100, v * 5)}%"></i></span></dd></div>`;
 
+/**
+ * A name's traits as small octagon badges (owner's pick A3 of docs/mockups/2026-12-10-name-badges/, 2026-12-10):
+ * the runner's badges at 40px, close together; unseen ones a dashed `?` octagon.
+ */
+const nameBadge = (t) => `<li><span class="tbadge tbadge--born"><span class="tbadge__oct">${traitArt(t, 'born', 28, TRAITS[t]?.icon)}</span><span class="tbadge__name">${esc(TRAITS[t]?.name ?? t)}</span><span class="tbadge__sub">Natural</span></span></li>`;
+const unseenBadge = '<li><span class="tbadge tbadge--unseen"><span class="tbadge__oct"><b>?</b></span><span class="tbadge__name">Unknown</span><span class="tbadge__sub">Not seen</span></span></li>';
+
 /** A slot (skill, gear) we can't see until they are ours: a dashed `?`. */
 const unknownSlot = (label) => `<div class="slot--unknown"><span class="small muted">${esc(label)}</span><b>?</b></div>`;
 
@@ -317,7 +325,7 @@ function knowParts(r, tile = statTile) {
   const known = r.stats ? STAT_ORDER.length : 0;
   const stats = `<h2>Stats</h2><dl class="stats">${STAT_ORDER.map((k) => tile(k, r.stats ? r.stats[k] : null)).join('')}</dl>
     <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'No stats seen yet. A scouting trip would show them.'}</p>`;
-  const traits = `<h2>Traits</h2>${r.traits ? (r.traits.length ? `<ul class="tchips">${r.traits.map((t) => `<li><span class="tchip tchip--born">${traitGlyph(TRAITS[t]?.icon)}<span>${esc(TRAITS[t]?.name ?? t)}</span></span></li>`).join('')}</ul>` : '<p class="muted small">None.</p>') : `<ul class="tchips"><li><span class="tchip tchip--unknown">?</span></li><li><span class="tchip tchip--unknown">?</span></li></ul><p class="small muted">A second look shows their traits.</p>`}`;
+  const traits = `<h2>Traits</h2>${r.traits ? (r.traits.length ? `<ul class="tbadges tbadges--small">${r.traits.map(nameBadge).join('')}</ul>` : '<p class="muted small">None.</p>') : `<ul class="tbadges tbadges--small">${unseenBadge}${unseenBadge}</ul><p class="small muted">A second look shows their traits.</p>`}`;
   const potential = `<h2>Development</h2><p class="small">${r.potential ? esc(POTENTIAL_TEXT[r.potential]) : '?'}</p>`;
   const note = r.note ? `<p class="small">${esc(HABIT_NOTE[r.note])}</p>` : '';
   const slate = r.slate ? `<p class="small slatemark slatemark--${esc(r.slate)}">${esc(SLATE_MARK[r.slate])}</p>` : '';
@@ -429,7 +437,7 @@ export function leadNames(state) {
     <span class="tongcard__go">${sp ? `Day ${sp.day}/${sp.of}` : tail} ›</span></button></li>`; };
   const fresh = view.intake.filter((n) => n.fresh && n.id !== o?.id && !watching.some((w) => w.id === n.id)); // the intake's unsigned names (2026-12-06)
   const rows = [...(o ? [row(o, 'Free name')] : []), ...fresh.map((n) => row(n, n.talk ? INTAKE_TEXT.talk[n.talk] : 'New')), ...sale.map((n) => row(n, n.listed ? SCREEN_TEXT.saleListed : SCREEN_TEXT.sale)), ...watching.map((n) => row(n, 'Scouted'))];
-  return rows.length ? `<h2>Names</h2><p class="muted small">Free names, and anyone in another tong we have an eye on. A name from the street can be opened from City › Tongs.</p><ul class="list list--plain tongs__list">${rows.join('')}</ul>` : '';
+  return rows.length ? `<h2>Names</h2><p class="muted small">Free names, and anyone in another tong we have an eye on. A name from the street can be opened from City › Tongs.</p><ul class="list list--plain tongs__list rx-leadgrid">${rows.join('')}</ul>` : '';
 }
 
 /** The Book card: a large S, the title, one line. */

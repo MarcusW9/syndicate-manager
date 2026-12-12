@@ -471,7 +471,10 @@ test('the twist names a real tong and runner in its text and report, and the sam
   const text = JSON.stringify(am.events) + JSON.stringify(am.report);
   assert.ok(text.includes(tong), 'the report and log name the tong');
   assert.doesNotMatch(text, /\{rival/, 'no loose token');
-  assert.match(JSON.stringify(b.end.activeMission.report), /Another crew|another crew|one of their people/, 'anonymous without rivals');
+  // Log and report together, as for the named tong above: some report lines name no crew at all (the race lost, 2026-12-12).
+  const anon = JSON.stringify(b.end.activeMission.events) + JSON.stringify(b.end.activeMission.report);
+  assert.match(anon, /Another crew|another crew|one of their people/, 'anonymous without rivals');
+  assert.doesNotMatch(anon, /\{rival/, 'no loose token without rivals either');
   // Names change words, never rolls, pay, heat or injuries.
   assert.equal(a.end.rngCounter, b.end.rngCounter);
   assert.equal(a.end.cash, b.end.cash);

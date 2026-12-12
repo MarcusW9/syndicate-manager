@@ -1,0 +1,123 @@
+// A hall's building from the side, with its people (ui/sideview.js, ui/sideart.js; 2026-12-10). The layout is the building's
+// floors and rooms as core/hallrooms.js has them (tests/hallrooms.test.js), who stands where read from each runner's state, and a
+// raid's day the alarm. Markup and pure helpers only.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createNewGame } from '../src/core/state.js';
+import { syncHalls } from '../src/core/halls.js';
+import { putRoom } from '../src/core/hallrooms.js';
+import { sideLayout, hallLife, renderSideView, floorButton, slotName } from '../src/ui/sideview.js';
+import { sideSpots } from '../src/ui/sideart.js';
+
+/** Old Town at level 2 (the Room and the Flat): a work board and a clinic on the Room's ground floor, two dorms of four above
+ * them; a canteen on the Flat's ground floor and a dorm of four above it; 11 people. */
+function hall({ beds = 4 } = {}) {
+  const s = createNewGame({ seed: 11, startCrew: 'fresh' });
+  s.cash = 400000;
+  const h = s.halls[0]; h.level = 2; h.rooms = []; h.floors = {}; h.build = (h.build ?? []).filter((b) => b.slot);
+  putRoom(h, 'workboard', 'room', 0); putRoom(h, 'clinic', 'room', 1);
+  putRoom(h, 'dorm', 'room', 2, { beds, tier: 0 }); putRoom(h, 'dorm', 'room', 3, { beds: 4, tier: 0 });
+  putRoom(h, 'canteen', 'flat', 0); putRoom(h, 'dorm', 'flat', 2, { beds: 4, tier: 0 });
+  for (let i = 0; i < 6; i++) { const op = structuredClone(s.crew[i % 5]); op.id = `x${i}`; op.handle = `X${i}`; op.condition = { ...op.condition }; s.crew.push(op); }
+  syncHalls(s);
+  return s;
+}
+
+test('a building as floors of two, as core/hallrooms.js has them: its rooms and dorms, an empty room where nothing is built', () => {
+  const s = hall();
+  const room = sideLayout(s, 'oldTown', 'room');
+  assert.deepEqual(room.floors.map((f) => f.map((x) => x.kind)), [['workboard', 'clinic'], ['dorm', 'dorm']]);
+  assert.deepEqual(room.floors[1].map((d) => d.beds), [4, 4]);
+  assert.equal(room.beds, 8);
+  const flat = sideLayout(s, 'oldTown', 'flat');
+  assert.deepEqual(flat.floors.map((f) => f.map((x) => x.kind)), [['canteen', 'spare'], ['dorm', 'spare']], 'the canteen on the ground floor, the dorm above with an empty room beside it');
+  assert.equal(slotName(flat.floors[1][0]), 'Dorm 1');
+  assert.equal(slotName(flat.floors[0][1]), 'Empty room');
+  // a dorm's tier in the rules is 0-2; drawn 1-3, so Pods are the third look
+  s.halls[0].rooms.find((r) => r.part === 'flat' && r.kind === 'dorm').tier = 2;
+  const pods = sideLayout(s, 'oldTown', 'flat').floors[1][0];
+  assert.equal(pods.tier, 3);
+  assert.equal(slotName(pods), 'Dorm 1 · Pods');
+  // a small dorm (three beds): a berth for each bed, no more
+  const L = sideLayout(hall({ beds: 3 }), 'oldTown', 'room');
+  assert.deepEqual(L.floors[1].map((d) => d.beds), [3, 4]);
+  const sp = sideSpots(L.floors);
+  assert.equal(Object.keys(sp).filter((k) => /:bed\d$/.test(k)).length, 7, 'a berth to lie on for each bed, no more');
+});
+
+test('who is where: the worst hurt in the Clinic, the next in their bunk, the worn out asleep, the away out, nobody on one spot twice', () => {
+  const s = hall();
+  const [a, b, c, d, e] = s.crew;
+  Object.assign(a.condition, { injury: 'serious', injuryDays: 2 });
+  Object.assign(b.condition, { injury: 'critical', injuryDays: 6 });
+  Object.assign(c.condition, { fatigue: 90 });
+  d.condition.awayUntil = s.day + 2;
+  e.settlingDay = s.day;
+  const life = hallLife(s, 'oldTown');
+  assert.equal(life.at[b.id].state, 'hurt');
+  assert.match(life.at[b.id].where, /^Clinic · critical injury · 6 days/, 'the worst takes the Clinic bed');
+  assert.match(life.at[a.id].where, /^In their bunk · serious injury/);
+  assert.equal(life.at[a.id].pose, 'lie');
+  assert.equal(life.at[c.id].state, 'asleep');
+  assert.ok(!life.at[d.id], 'away crews are not drawn');
+  assert.ok(life.out.some((o) => o.op.id === d.id && /back day/.test(o.where)));
+  assert.equal(life.at[e.id].state, 'settling');
+  const spots = Object.values(life.at).map((x) => `${x.part}|${x.spot}`);
+  assert.equal(new Set(spots).size, spots.length, 'one person a spot');
+  for (const x of Object.values(life.at)) assert.ok(life.lay[x.part].spots[x.spot], `${x.spot} is a real place`);
+  // the same day draws the same; it is read from state, never stored
+  assert.deepEqual(hallLife(s, 'oldTown').at, life.at);
+  assert.equal(JSON.stringify(s).includes('hallLife'), false);
+});
+
+test('the picture: a figure a person here, each a 44px tap target with a card that opens their page; the rest listed', () => {
+  const s = hall();
+  const { scene, who, here } = renderSideView(s, 'oldTown', 'room');
+  assert.ok(here > 0);
+  assert.equal((scene.match(/class="pf /g) ?? []).length, here);
+  assert.equal((scene.match(/data-sv="pick"/g) ?? []).length, here);
+  assert.equal((scene.match(/class="pf-card" hidden/g) ?? []).length, here, 'cards closed until tapped (no hover)');
+  assert.match(scene, /data-action="open-op"/);
+  assert.match(scene, /<svg class="sv-art" viewBox="0 0 1560 /);
+  assert.match(scene, /Work board/); assert.match(scene, /Clinic/); assert.match(scene, /Dorm 1 · 4 beds/);
+  assert.equal((scene.match(/data-action="room-pick"/g) ?? []).length, 4, 'every room a button: two rooms a floor, two floors');
+  assert.doesNotMatch(scene + who, /undefined|NaN|\[object/);
+  const living = s.crew.filter((o) => (o.hall ?? 'oldTown') === 'oldTown').length;
+  assert.equal((who.match(/class="sv-who__b"/g) ?? []).length, living, 'everyone who lives here is listed, in this building or not');
+});
+
+test('building in the side view: every room a room-pick button (the side column is ui/hallinside.js buildingPanel); Add a floor over it', () => {
+  const s = hall();
+  const { scene } = renderSideView(s, 'oldTown', 'flat', { pick: 1 });
+  assert.match(scene, /data-action="room-pick" data-id="flat\|1" aria-pressed="true"/);
+  assert.match(scene, /class="sv-pick"/);
+  assert.match(scene, /aria-pressed="true"[^>]*>\+ Build a room/);
+  assert.match(floorButton(s, 'oldTown', 'room'), /data-action="room-pick" data-id="room\|floor" aria-pressed="false">\+ Add a floor · Second floor · two rooms · ¥20,000/);
+  assert.match(floorButton(s, 'oldTown', 'room', 'floor'), /aria-pressed="true"/);
+  s.halls[0].floors = { room: 3 };
+  assert.match(floorButton(s, 'oldTown', 'room'), /as high as it goes/);
+});
+
+test('a raid today: the alarm, everyone able in armour with their weapon heading out or to their post, the badly hurt left in bed', () => {
+  const s = hall();
+  const [hurt, ...rest] = s.crew;
+  Object.assign(hurt.condition, { injury: 'critical', injuryDays: 5 });
+  assert.equal(renderSideView(s, 'oldTown', 'room').raid, null, 'no raid, no alarm');
+  s.raids = [{ id: 'raid-x', district: 'oldTown', by: 'police', warnedDay: s.day - 3, day: s.day + 1, answer: null, done: false, posts: {} }];
+  assert.equal(renderSideView(s, 'oldTown', 'room').raid, null, 'warned for tomorrow: not yet');
+  s.raids[0].day = s.day;
+  const life = hallLife(s, 'oldTown');
+  assert.ok(life.raid);
+  assert.equal(life.at[hurt.id].state, 'hurt', 'the badly hurt stay in bed');
+  const able = rest.filter((o) => (o.hall ?? 'oldTown') === 'oldTown' && !(o.condition.awayUntil > s.day));
+  for (const o of able) { assert.equal(life.at[o.id].state, 'raid'); assert.match(life.at[o.id].spot, /^(out\d+|roof|window)$/); }
+  const { scene, raid } = renderSideView(s, 'oldTown', 'room');
+  assert.ok(raid);
+  assert.match(scene, /sv-scene is-alarm/);
+  assert.match(scene, /class="sv-banner" role="status"><b>Raid today/);
+  assert.match(scene, /data-from="/, 'each sets off from their bunk');
+  assert.match(scene, /class="pf-alert"/);
+  s.raids[0].answer = 'paid';
+  assert.equal(renderSideView(s, 'oldTown', 'room').raid, null, 'paid off: no alarm');
+});

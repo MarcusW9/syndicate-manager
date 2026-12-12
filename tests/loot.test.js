@@ -109,20 +109,49 @@ test('a completed main job always reports one loot line: the item with its tier,
     const line = lootLine(report);
     assert.ok(line, `seed ${seed}: a loot line`);
     assert.equal(report.timeline.outcome.filter((o) => o === line).length, 1);
+    const second = report.timeline.outcome.filter((o) => o.second);
+    assert.ok(second.length <= 1, 'at most one second piece');
+    // A Curious runner's own find (a born trait, 2026-12-12) is a piece of its own, on its own line, whatever the loot did.
+    const found = report.timeline.outcome.filter((o) => o.curious);
+    assert.ok(found.length <= 1, 'at most one Curious find');
     if (line.tier) {
       items++;
-      assert.equal(done.stash.length, start.stash.length + 1, 'the item is in the stash');
-      const item = done.stash.at(-1);
+      // A lucky haul (owner, 2026-12-10): a second piece may follow the first, never a scrap line.
+      assert.equal(done.stash.length, start.stash.length + 1 + second.length + found.length, 'the item (and any second, and any Curious find) is in the stash');
+      const item = done.stash.find((i) => i.uid === line.uid);
       assert.equal(item.tier, line.tier);
       assert.ok(LIVE.includes(item.tier), 'a live tier');
       assert.ok(line.text.includes('Gear from the job'));
     } else {
       scrap++;
-      assert.equal(done.stash.length, start.stash.length, 'no item');
+      assert.equal(done.stash.length, start.stash.length + found.length, 'no item (but a Curious find)');
       assert.match(line.text, /fenced scrap/);
+      assert.ok(line.scrap > 0, 'a miss is marked scrap, for the spoils row at the end of the job (2026-12-09)');
+      assert.equal(second.length, 0, 'no second piece after a miss');
     }
   }
   assert.ok(items > 5 && scrap > 5, `a mix of drops (${items}) and scrap (${scrap})`);
+});
+
+test('a second piece: only after a first, by its own chance, its own item in the stash (2026-12-10)', async () => {
+  const { secondLootFor } = await import('../src/core/loot.js');
+  const { LOOT } = await import('../src/data/gear.js');
+  const { createNewGame } = await import('../src/core/state.js');
+  const s = createNewGame({ seed: 5, startCrew: 'fresh' });
+  assert.equal(secondLootFor(s, 'job-x', { tone: 'plain', text: 'scrap', scrap: 50 }, { threat: 5 }), null, 'never after scrap');
+  let hits = 0;
+  const N = 2000;
+  for (let i = 0; i < N; i++) {
+    s.day = i + 1;
+    const before = s.stash.length;
+    const l = secondLootFor(s, `job-${i}`, { uid: 'first' }, { threat: 3 });
+    if (!l) { assert.equal(s.stash.length, before); continue; }
+    hits++;
+    assert.ok(l.second && l.uid && l.tier, 'a line with its item');
+    assert.equal(s.stash.at(-1).uid, l.uid, 'the piece is in the stash');
+  }
+  const rate = hits / N;
+  assert.ok(Math.abs(rate - LOOT.second[3]) < 0.03, `about ${LOOT.second[3]} at threat 3 (${rate})`);
 });
 
 test('scrap is flat cash on a miss, and nothing drops on a job that was not completed', () => {

@@ -42,7 +42,7 @@ test('at the milestone with a skill ready: one level-up, one notice, not repeate
 test('no skill ready, no level-up, however many jobs', () => {
   const s = fresh(); const w = wing(s);
   w.jobsWithCrew = 50;
-  w.build = { moves: ['ricochet', 'counter', 'fragGrenade', 'jumpStart'], payload: 'cytotoxic', passives: [] }; w.spec = { id: 'marksman', day: 1 }; // every place taken: the five shared slots (save v123) and the specialisation
+  w.build = { moves: ['ricochet', 'counter', 'fragGrenade', 'jumpStart'], payload: 'cytotoxic', passives: [] }; w.spec = { id: 'marksman', day: 1 }; // every place taken: the five shared slots (save v127) and the specialisation
   assert.deepEqual(readySkills(w), []);
   assert.equal(levelUpDue(w), false);
   assert.ok(!checkLevelUps(s).includes(w));
@@ -72,7 +72,7 @@ test('learning a skill fills its place for good, and the next level-up waits for
   assert.ok(!readySkills(jax(s)).some((i) => i.id === 'ricochet'), 'Ricochet is theirs: never offered twice');
   s = learnSkill(s, 'jax', 'payload', 'cytotoxic');
   assert.deepEqual(jax(s).build, { moves: ['ricochet'], payload: 'cytotoxic', passives: [] });
-  // Five shared slots (save v123, 2026-12-12): the next level-up can bring a second move, never a second payload.
+  // Five shared slots (save v127, 2026-12-12): the next level-up can bring a second move, never a second payload.
   jax(s).jobsWithCrew += LEVEL_UP.everyJobs; checkLevelUps(s);
   assert.ok(levelUpOpen(jax(s)));
   assert.ok(!readySkills(jax(s)).some((i) => i.slot === 'payload'), 'one payload at most');

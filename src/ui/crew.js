@@ -2,7 +2,7 @@
 import { canMove, freeBeds, homeOf } from '../core/halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { TRAITS } from '../data/traits.js';
-import { statGlyph, traitGlyph } from './icons.js';
+import { statGlyph } from './icons.js';
 import { traitArt } from './traitart.js';
 import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
@@ -14,7 +14,7 @@ import { ratedStat, traitMods, availability } from '../core/crew.js';
 import { isSworn, oathRead, oathEligible } from '../core/oath.js';
 import { money } from '../core/money.js';
 import { renderLoadout, renderGearSheet } from './gear.js';
-import { itemName } from '../core/gear.js';
+import { itemName, itemTitle } from '../core/gear.js';
 import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { earnedText } from '../core/earned.js';
 import { templateById } from '../core/jobs.js';
@@ -25,7 +25,7 @@ import { changesSince, primaryStat, progressShare, declineChance, ageRate, poten
 import { levelUpOpen } from '../core/levelup.js';
 import { leadNames, renderGoneElsewhere } from './tongs.js';
 import { renderSkills } from './skills.js';
-import { esc, statName, face, statusChip, daysLeft, subTabs, infoButton, infoText, cityName, gearUi } from './shared.js';
+import { esc, statName, face, daysLeft, subTabs, infoButton, infoText, cityName, gearUi } from './shared.js';
 import { state, backLabel, V } from './view.js';
 import { STAT_INFO, STAT_GROUPS, STAT_LINE, statShort, statSoftLabel, judgementWord } from '../data/stats.js';
 
@@ -156,7 +156,8 @@ function statGlance(op) {
 }
 
 /** The Stats panel: the glance, or (tap "Detail") every stat in its group with trait notes, changes and the next-point bar. */
-function statsPanel(op, opts = {}) {
+/** The Stats column of a person's page: the glance or, by `stat-detail`, every stat in its group; `note` goes under them. */
+function statsCol(op, opts = {}, note = '') {
   const detail = V.statDetail;
   const body = detail
     ? STAT_GROUPS.map((g) => {
@@ -164,8 +165,30 @@ function statsPanel(op, opts = {}) {
       return keys.length ? `<details class="statgroup" open><summary>${esc(g.label)}</summary><dl class="stats">${keys.map((k) => statCell(op, k, opts)).join('')}</dl></details>` : '';
     }).join('')
     : statGlance(op);
-  return `<div class="statshead"><h2>Stats</h2><button class="statshead__btn" data-action="stat-detail" aria-pressed="${detail}">${detail ? 'Glance' : 'Detail'}</button></div>${body}`;
+  return `<div class="opcol opcol--stats"><div class="opcol__h statshead"><h2>Stats</h2><button class="statshead__btn" data-action="stat-detail" aria-pressed="${detail}">${detail ? 'Glance' : 'Detail'}</button></div>${body}${note ? `<p class="opnote">${esc(note)}</p>` : ''}</div>`;
 }
+
+// A person's page (runner, recruit, fallen) in the instrument look (2026-12-11, the owner's pick D of docs/mockups/2026-12-11-runner-page/):
+// one panel as the old page, the header (face, name "handle", the line, tags, notes, and on the right what they are now or what to do
+// about them), the tabs, then columns ruled by hairlines, split only by meaning (About, Stats, Development).
+function personPage({ cls = '', light = '', pre, title, head, tabs = '', body }) {
+  return `<div class="jx oppage ${cls}"><section class="jx-panel oppanel">
+    <div class="jx-ph oppanel__ph"><button class="oppanel__back" data-action="back">‹ ${esc(backLabel())}</button><p class="jx-ph__t">${light}<span class="jx-ph__pre">${esc(pre)} // </span>${esc(title)}</p></div>
+    ${head}
+    ${tabs ? `<div class="oppanel__tabs">${tabs}</div>` : ''}
+    ${body}
+  </section></div>`;
+}
+/** The header: `who` is the face's owner (name, handle); `side` sits on the right (condition and Swear in, or a recruit's terms). */
+const personHead = (who, { line, tags = '', notes = '', side = '', faceCls = '' }) => `<div class="ophd${faceCls ? ` ${faceCls}` : ''}">
+      ${face(who, 'lg')}
+      <div class="ophd__who"><h1>${esc(who.name)} <span>"${esc(who.handle)}"</span></h1><p class="ophd__line">${line}</p>${tags ? `<div class="ophd__tags">${tags}</div>` : ''}${notes}</div>
+      ${side ? `<div class="ophd__side">${side}</div>` : ''}
+    </div>`;
+const opCol = (label, inner, cls = '') => `<div class="opcol${cls ? ` ${cls}` : ''}"><div class="opcol__h"><h2>${esc(label)}</h2></div>${inner}</div>`;
+/** A small heading inside a column, ruled to its end; `more` (a button) sits after the rule. */
+const opSub = (label, more = '') => `<h3 class="opsub"><span>${esc(label)}</span>${more}</h3>`;
+const opNote = (text) => (text ? `<p class="ophd__note">${esc(text)}</p>` : '');
 
 /**
  * The roster's status in a word or two, with the colour of its light (Roster › Crew, 2026-12-09, owner's pick B in
@@ -186,9 +209,11 @@ function rosterStatus(op) {
 const rxLight = ([k, words, short]) => `<span class="rx-st rx-st--${k}"><i class="rx-light rx-light--${k}" aria-hidden="true"></i>${short ? `<span class="rx-st__long">${esc(words)}</span><span class="rx-st__short">${esc(short)}</span>` : esc(words)}</span>`;
 
 /** Fatigue and morale as two ten-step gauges; fatigue goes red from 60, morale under 45. `nums` adds the figure (the side card). */
-function rxGauges(op, { nums = false } = {}) {
+function rxGauges(op, { nums = false, all = false } = {}) {
   const g = (label, v, k, bad) => `<span class="rx-g rx-g--${k} ${bad ? 'is-bad' : ''}" role="img" aria-label="${label} ${v}"><span class="rx-g__l">${label}${nums ? ` <b>${v}</b>` : ''}</span><span class="jx-gauge" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.round(v / 10) ? 'on' : ''}"></i>`).join('')}</span></span>`;
-  return `${g('Fatigue', op.condition.fatigue, 'fatigue', op.condition.fatigue >= 60)}${g('Morale', op.condition.morale, 'morale', op.condition.morale < 45)}`;
+  const c = op.condition;
+  return `${g('Fatigue', c.fatigue, 'fatigue', c.fatigue >= 60)}${g('Morale', c.morale, 'morale', c.morale < 45)}`
+    + (all ? `${g('Neural load', c.neuralLoad ?? 0, 'fatigue', (c.neuralLoad ?? 0) >= 60)}${g('Burnout', c.burnout ?? 0, 'fatigue', (c.burnout ?? 0) >= 60)}` : '');
 }
 
 /** The three stats a row shows (the role's main one, then the two highest), as readouts: the main one in amber, the others in their band's colour. */
@@ -239,6 +264,18 @@ function rosterCard(op, n) {
         <button class="tx-btn ${lvl ? 'tx-btn--ghost' : ''}" data-action="open-op" data-id="${esc(op.id)}">Open their page ›</button>
       </div>
     </section>`;
+}
+
+/**
+ * A name on the Wall as a plaque (2026-12-10, owner's pick B of docs/mockups/2026-12-10-more-columns/): the face (greyed for the
+ * fallen), the handle in display caps, name and role, the cause or the epitaph (and a highlight), the day on the foot; a Legend tag.
+ * A tap opens their page (renderFallen, 2026-12-11).
+ */
+function plaque(m, line, high, when) {
+  return `<li><button class="plaque${m.legend ? ' is-legend' : ''}" data-action="open-op" data-id="${esc(m.id)}" aria-label="${esc(`${m.name} "${m.handle}": ${when}. Open their page`)}">${face(m, 'md')}
+    <span class="plaque__handle">${esc(m.handle)}</span><span class="plaque__name">${esc(m.name)} · ${esc(m.role)}</span>
+    ${m.legend ? '<span class="plaque__tag">Legend</span>' : ''}
+    <span class="plaque__line">${esc(line)}</span>${high ? `<span class="plaque__high">${esc(high)}</span>` : ''}<span class="plaque__when">${esc(when)}</span></button></li>`;
 }
 
 /**
@@ -297,13 +334,13 @@ export function renderCrew() {
       <section class="jx-panel rx-plain" aria-label="Leads">
         <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Leads // </span>${recruits.length} to look at</h2></div>
         <div class="rx-body">
-      ${recruits.length ? `<ul class="list">
+      ${recruits.length ? `<ul class="list rx-leadgrid">
         ${recruits.map((r) => `
           <li>
             <button class="row leadrow" data-action="open-recruit" data-id="${esc(r.id)}">
               ${face(r)}
               <span class="row__main"><strong>${esc(r.name)}</strong> "${esc(r.handle)}"<br><span class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age}</span></span>
-              <span class="row__meta"><strong>${money(r.wage)}</strong>/wk<br>${daysLeft(r.expiresDay)}</span>
+              <span class="row__meta"><strong>${money(r.wage)}</strong>/wk<br><span class="leadrow__days">${daysLeft(r.expiresDay)}</span></span>
               <span class="leadrow__strip">${leadStrip(r)}</span>
             </button>
           </li>`).join('')}
@@ -316,12 +353,12 @@ export function renderCrew() {
         <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Wall // </span>the fallen and the legends</h2></div>
         <div class="rx-body">
       <h2>The wall</h2>
-      ${state.memorial.length ? `<ul class="list list--plain">
-        ${state.memorial.map((m) => `<li class="fallen">${face(m, 'sm')}<span><strong>${esc(m.name)}</strong> "${esc(m.handle)}" <span class="muted">· ${esc(m.role)} · ${esc(m.cause)}, day ${m.day}${m.legend ? ' · a Legend' : ''}</span></span></li>`).join('')}
+      ${state.memorial.length ? `<ul class="list wallgrid" aria-label="The fallen">
+        ${state.memorial.map((m) => plaque(m, m.cause, '', `Day ${m.day}`)).join('')}
       </ul>` : '<p class="muted small">Nobody has died. Anyone the crew loses gets their name here.</p>'}
       <h2>Hall of Legends</h2>
-      ${(state.hall ?? []).length ? `<ul class="list list--plain">
-        ${state.hall.map((m) => `<li class="fallen">${face(m, 'sm')}<span><strong>${esc(m.name)}</strong> "${esc(m.handle)}" <span class="muted">· ${esc(m.role)} · retired day ${m.day}${m.legend ? ' · a Legend' : ''}</span><br><span class="muted small">${esc(m.epitaph)}${m.record ? ` ${m.record.jobs} jobs, ${m.record.activeWeeks} active weeks.` : ''}</span>${(m.highlights ?? []).length ? `<br><span class="muted small">${esc(m.highlights[0])}</span>` : ''}</span></li>`).join('')}
+      ${(state.hall ?? []).length ? `<ul class="list wallgrid wallgrid--hall" aria-label="Hall of Legends">
+        ${state.hall.map((m) => plaque(m, `${m.epitaph}${m.record ? ` ${m.record.jobs} jobs, ${m.record.activeWeeks} active weeks.` : ''}`, (m.highlights ?? [])[0] ?? '', `Retired day ${m.day}`)).join('')}
       </ul>` : '<p class="muted small">Nobody has retired yet.</p>'}
       ${renderGoneElsewhere(state)}
         </div>
@@ -376,53 +413,28 @@ export function renderRecruit() {
   const r = (state.recruits ?? []).find((x) => x.id === V.openRecruitId);
   if (!r) { V.openRecruitId = null; return renderCrew(); }
   const can = canHire(state, r);
-  return `
-    <section class="panel">
-      <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
-      <div class="ophead">
-        ${face(r, 'lg')}
-        <div>
-          <h1>${esc(r.name)} <span class="muted">"${esc(r.handle)}"</span></h1>
-          <p class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${coldIn(r.expiresDay)}</p>
-        </div>
-      </div>
-      <div class="opgrid">
-      <div class="opgrid__about">
-      <p class="body">${esc(r.origin)}</p>
-      <p class="body muted">${esc(r.bio)}</p>
-
-      ${r.brings?.length ? `<p class="body"><strong>Brings their own:</strong> ${esc(r.brings.map((type) => itemName({ type, tier: 'standard' }).toLowerCase()).join(', '))}.</p>` : ''}
-      <h2>Traits</h2>
-      ${traitChips(r.id, r.traits.map(bornChip))}
-      </div>
-
-      <div class="opgrid__stats">
-      ${statsPanel(r)}
-      </div>
-
-      <div class="opgrid__dev">
-      <h2>Scout's view</h2>
-      <div class="riskcard">
-        <p>${esc(r.scoutReport ?? 'Nobody has a read on them yet.')}</p>
-        <p class="muted small">${esc(growthNote(r.age))} Opinions, not facts: scouts get it wrong sometimes.</p>
-      </div>
-      </div>
-
-      <div class="opgrid__past">
-      <h2>Terms</h2>
-      <div class="riskcard">
+  // On the right, the terms and what to do about them (the page's actions, as Swear in on a runner's)
+  const side = `<div class="ophd__terms">
         <p>Wants <strong>${money(r.wage)}</strong> a week, plus a ${money(signingFee(r))} signing fee now.</p>
-        ${r.haggleResult ? `<p class="muted">${esc(r.haggleResult)}</p>` : ''}
-      </div>
-      <div class="stack">
-        <button class="btn btn--primary" data-action="hire" data-id="${esc(r.id)}" ${can.ok ? '' : 'disabled'}>Hire for ${money(signingFee(r))}</button>
-        ${can.ok ? '' : `<p class="muted small">${esc(can.reason)}</p>`}
-        <button class="btn" data-action="haggle" data-id="${esc(r.id)}" ${r.haggled ? 'disabled' : ''}>${r.haggled ? 'Already haggled' : 'Haggle (your best talker rolls)'}</button>
-        <button class="btn btn--ghost" data-action="pass" data-id="${esc(r.id)}">Pass on this one</button>
-      </div>
-      </div>
-      </div>
-    </section>`;
+        ${r.haggleResult ? `<p class="muted small">${esc(r.haggleResult)}</p>` : ''}
+        <div class="ophd__acts">
+          <button class="tx-btn tx-btn--red ophd__hire" data-action="hire" data-id="${esc(r.id)}" ${can.ok ? '' : 'disabled'}>Hire for ${money(signingFee(r))}</button>
+          <button class="tx-btn" data-action="haggle" data-id="${esc(r.id)}" ${r.haggled ? 'disabled' : ''}>${r.haggled ? 'Already haggled' : 'Haggle'}</button>
+          <button class="tx-btn tx-btn--ghost" data-action="pass" data-id="${esc(r.id)}">Pass</button>
+        </div>
+        ${can.ok ? (r.haggled ? '' : '<p class="muted small">Haggling: your best talker rolls.</p>') : `<p class="muted small">${esc(can.reason)}</p>`}
+      </div>`;
+  const head = personHead(r, { line: `${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${esc(coldIn(r.expiresDay))}`, side });
+  const body = `<div class="opcols">
+      ${opCol('About', `<p class="body">${esc(r.bio)}</p>
+      <p class="body muted">${esc(r.origin)}</p>
+      ${r.brings?.length ? `<p class="body"><strong>Brings their own:</strong> ${esc(r.brings.map((type) => itemName({ type, tier: 'standard' }).toLowerCase()).join(', '))}.</p>` : ''}
+      ${badgeShelf(r.id, r.traits.map(bornItem), { title: 'Traits' })}`, 'opcol--about')}
+      ${statsCol(r)}
+      ${opCol("Scout's view", `<p class="opread">${esc(r.scoutReport ?? 'Nobody has a read on them yet.')}</p>
+      <p class="muted small">${esc(growthNote(r.age))} Opinions, not facts: scouts get it wrong sometimes.</p>`)}
+    </div>`;
+  return personPage({ cls: 'oppage--recruit', pre: 'Recruit', title: `${r.role} // a lead`, head, body });
 }
 
 /** When a lead goes cold, as words for the recruit's header (2026-12-10: was "lead goes cold: 3 days left"). */
@@ -435,7 +447,7 @@ const coldIn = (day) => { const n = day - state.day; return n <= 0 ? 'the lead g
 function renderFocus(op) {
   const on = focusOf(op);
   const share = Math.round(FOCUS.divert * 100);
-  return `<p class="focuspick__head">Training focus</p>
+  return `${opSub('Training focus')}
       <div class="focuspick" role="group" aria-label="Training focus, up to ${FOCUS.max} stats">
         ${FOCUS_STATS.filter((k) => op.stats[k] !== undefined).map((k) => `<button class="seg ${on.includes(k) ? 'is-on' : ''}" data-action="focus" data-id="${esc(k)}" aria-pressed="${on.includes(k)}">${statGlyph(k)}<span>${esc(statName(k))}</span></button>`).join('')}
       </div>
@@ -451,30 +463,47 @@ function growthNote(age) {
   return rate > 1 ? 'Young: learns fast.' : rate < 1 ? 'Experienced: learns slowly now.' : 'Still learning at a steady pace.';
 }
 
-function bar(label, value) {
-  return `<div class="meter"><span class="meter__label">${label}</span><span class="meter__track"><span class="meter__fill ${value > 70 ? 'is-hot' : ''}" style="width:${value}%"></span></span><span class="meter__value">${value}</span></div>`;
-}
-
-/** A runner's record (core/record.js): what they've done on the job, behind a tap. */
-function renderRecord(op, { open = false } = {}) {
+/**
+ * A runner's record (core/record.js) for the Career tab's columns: the numbers as readouts (with what they count behind an (i)),
+ * the highlights, and who they have worked with most. `grid` is '' before the first job or fight.
+ */
+function recordParts(op, nameOf, label = 'Record') {
   const r = recordOf(op);
-  if (!r.jobs && !r.fights) return '';
-  const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? state.memorial.find((x) => x.id === id)?.handle ?? null;
+  if (!r.jobs && !r.fights) return { grid: '', highs: '' };
   const top = Object.entries(r.with).filter(([id]) => nameOf(id)).sort((a, b) => b[1] - a[1])[0];
-  const stat = (label, n) => `<div class="recstat"><span class="recstat__n">${n}</span><span class="muted small">${esc(label)}</span></div>`;
-  return `<details class="flog record" ${open ? 'open' : ''}>
-    <summary><h2 class="record__title">Record</h2></summary>
+  const stat = (label, n) => `<div class="recstat"><span class="recstat__l">${esc(label)}</span><span class="recstat__n">${n}</span></div>`;
+  const info = `rec-${op.id}`;
+  return {
+    grid: `${opSub(label, infoButton(info, 'What the record counts'))}
+    ${infoText(info, 'Clean: no heat and nobody went loud. Flawless: nobody went critical. Carries: a hard crisis roll they made.')}
     <div class="recgrid">
       ${stat('jobs', r.jobs)}${stat('at their level', r.atLevel)}${stat('completed', r.wins)}
       ${stat('clean', r.clean)}${stat('flawless', r.flawless)}${stat('best clean streak', r.bestCleanStreak)}
       ${stat('carries', r.carries)}${stat('fights', r.fights)}${stat('fights won', r.fightsWon)}${stat('brought home', r.broughtHome)}
       ${stat('unscathed', r.unscathed)}${stat('big scores', r.bigScores)}${stat('active weeks', r.activeWeeks)}
     </div>
-    ${r.highlights?.length ? `<ul class="list list--plain highlights">${r.highlights.map((h) => `<li>${esc(h.text)}</li>`).join('')}</ul>` : ''}
-    ${top ? `<p class="muted small">Most jobs with ${esc(nameOf(top[0]))}: ${top[1]}.</p>` : ''}
-    ${r.estimated ? '<p class="muted small">Counts from before records began are estimates.</p>' : ''}
-    <p class="muted small">Clean: no heat and nobody went loud. Flawless: nobody went critical. Carries: a hard crisis roll they made.</p>
-  </details>`;
+    ${r.estimated ? '<p class="opnote">Counts from before records began are estimates.</p>' : ''}`,
+    highs: `${r.highlights?.length ? `<ul class="list list--plain highlights">${r.highlights.map((h) => `<li>${esc(h.text)}</li>`).join('')}</ul>` : ''}
+    ${top ? `<p class="opnote">Most jobs with ${esc(nameOf(top[0]))}: ${top[1]}.</p>` : ''}`,
+  };
+}
+
+// The Career tab in three columns (2026-12-11, the owner's pick C-A of docs/mockups/2026-12-11-person-tabs/): their path and the
+// record's numbers; highlights and trust; then history, the newest ten with All behind a tap. A fallen runner's page shares it.
+const HISTORY_SHOWN = 10;
+function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '' }) {
+  const rec = recordParts(op, nameOf, path ? 'Record' : 'Numbers');
+  const trust = Object.entries(op.trust ?? {}).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('');
+  const hist = [...(op.history ?? [])].reverse();
+  const all = V.historyAll === op.id;
+  const line = (h) => { const m = /^Day (\d+): (.*)$/s.exec(h); return m ? `<li><span class="ophistory__day">Day ${m[1]}</span><span>${esc(m[2])}</span></li>` : `<li><span></span><span>${esc(h)}</span></li>`; };
+  const more = hist.length > HISTORY_SHOWN ? `<button class="h2link ophistory__all" data-action="op-history" data-id="${esc(op.id)}" aria-expanded="${all}">${all ? `Newest ${HISTORY_SHOWN} ‹` : `All ${hist.length} ›`}</button>` : '';
+  return `<div class="opcols careercols">
+      ${opCol(path ? 'Path' : 'Record', `${path}${rec.grid}${rec.grid ? '' : fallback || `<p class="muted">${esc(none)}</p>`}`)}
+      ${opCol('Highlights', `${rec.highs.trim() || '<p class="muted small">Nothing yet.</p>'}
+      ${opSub('Trust')}<ul class="list list--plain optrust">${trust || `<li class="muted">${esc(noTrust)}</li>`}</ul>`)}
+      ${opCol('History', hist.length ? `<ul class="list list--plain ophistory">${(all ? hist : hist.slice(0, HISTORY_SHOWN)).map(line).join('')}</ul>${more}` : '<p class="muted small">Nothing yet.</p>')}
+    </div>`;
 }
 
 /** Fame on the runner page: "ELITE · pro", with how the street rates them now (Elite only). */
@@ -502,8 +531,7 @@ function renderPath(op) {
     + (elite ? '' : `To be Renowned they also need ${e.activeWeeks} active weeks, ${e.atLevel} jobs at their level and a standing of ${e.standing}. Standing is how the street rates them now: good work at their level raises it, and time on the bench wears it down. `)
     + (legend.ready ? 'They meet every Legend condition.' : `Still to come for Legend: ${todo.join(', ')}.`)
     + ' Fame never changes a roll, pay or heat.';
-  return `<h2>Path</h2>
-    <div class="riskcard pathcard">
+  return `<div class="riskcard pathcard">
       <div class="infoline"><p><strong class="pathcard__name">${esc(p.name)}</strong> <span class="muted small">${esc(p.line)}</span></p>${infoButton(`path-${op.id}`, `About ${op.handle}'s path`)}</div>
       ${infoText(`path-${op.id}`, info)}
       ${elite ? '' : meter('To Renowned', p.toElite)}
@@ -513,17 +541,15 @@ function renderPath(op) {
     </div>`;
 }
 
-/** Where a runner lives (core/halls.js), and moving them into another hall. */
+/** Moving a runner into another hall (core/halls.js); where they live is on the header's line. Nothing when there is one hall. */
 function renderHome(op) {
   const home = op.hall ?? HOME_HALL;
   const others = (state.halls ?? []).filter((h) => h.district !== home);
-  return `
-      <h2>Home</h2>
-      <p class="small">Lives at the ${esc(cityName(home))} hall${op.settlingDay === state.day ? ': settling in today, free tomorrow' : ''}.</p>
-      ${others.length ? `<div class="stack">${others.map((h) => {
-        const can = canMove(state, op.id, h.district);
-        return `<button class="btn btn--ghost" data-action="move-hall" data-id="${esc(`${op.id}|${h.district}`)}" ${can.ok ? '' : 'disabled'}>Move to ${esc(cityName(h.district))} <span class="muted small">· ${can.ok ? `${freeBeds(state, h.district)} free ${freeBeds(state, h.district) === 1 ? 'bed' : 'beds'}; settles in today` : esc(can.reason.toLowerCase())}</span></button>`;
-      }).join('')}</div>` : ''}`;
+  if (!others.length) return '';
+  return `${opSub('Home')}<div class="stack">${others.map((h) => {
+    const can = canMove(state, op.id, h.district);
+    return `<button class="btn btn--ghost" data-action="move-hall" data-id="${esc(`${op.id}|${h.district}`)}" ${can.ok ? '' : 'disabled'}>Move to ${esc(cityName(h.district))} <span class="muted small">· ${can.ok ? `${freeBeds(state, h.district)} free ${freeBeds(state, h.district) === 1 ? 'bed' : 'beds'}; settles in today` : esc(can.reason.toLowerCase())}</span></button>`;
+  }).join('')}</div>`;
 }
 
 // A runner's page in four tabs (owner, 2026-11-21): the header stays above them. The tab is kept across
@@ -533,89 +559,115 @@ const opTabOf = () => (OP_TABS.some(([k]) => k === V.opTab) ? V.opTab : 'overvie
 const opTabs = (op) => subTabs(`${op.handle}'s page`, 'op-tab', OP_TABS, opTabOf());
 
 function renderOpTab(op, nameOf) {
-  const c = op.condition;
   const tab = opTabOf();
-  if (tab === 'skills') return `<div class="optab optab--skills">${renderSkills(op)}</div>`;
-  if (tab === 'gear') return `<div class="optab optab--gear">${renderLoadout(gearUi, state, op, { picked: V.bagPick })}</div>`;
-  if (tab === 'career') {
-    return `<div class="optab optab--career">
-      ${renderPath(op)}
-      ${renderRecord(op, { open: true }) || '<p class="muted">No jobs or fights yet: the record starts with the first.</p>'}
-      <h2>Trust</h2>
-      <ul class="list list--plain">
-        ${Object.entries(op.trust).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('') || '<li class="muted">No strong feelings yet.</li>'}
-      </ul>
-      ${op.history.length ? `<h2>History</h2><ul class="list list--plain ophistory">${[...op.history].reverse().map((h) => `<li class="muted">${esc(h)}</li>`).join('')}</ul>` : ''}
-    </div>`;
-  }
-  return `
-      <div class="opgrid">
-      <div class="opgrid__about">
-      <p class="body">${esc(op.bio)}</p>
+  if (tab === 'skills') return renderSkills(op);
+  if (tab === 'gear') return renderLoadout(gearUi, state, op, { picked: V.bagPick });
+  if (tab === 'career') return careerCols(op, { nameOf, path: renderPath(op), none: 'No jobs or fights yet: the record starts with the first.', noTrust: 'No strong feelings yet.' });
+  // The note on the green and red numbers explains the stats, so it sits under them (2026-12-11); condition is in the header.
+  return `<div class="opcols">
+      ${opCol('About', `<p class="body">${esc(op.bio)}</p>
       <p class="body muted">${esc(op.origin)}</p>
       ${op.freelance ? '' : renderHome(op)}
       ${traitBadges(op)}
-      ${synergies(op)}
-      ${skillsLine(op)}
-      </div>
+      ${synergies(op, skillsLine(op))}`, 'opcol--about')}
+      ${statsCol(op, { growth: true }, `${growthNote(op.age)} Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. The thin bar under each stat fills towards the next point.`)}
+      ${opCol('Development', `<p class="opread">${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
+      ${op.freelance ? '' : renderFocus(op)}`)}
+    </div>`;
+}
 
-      <div class="opgrid__stats">
-      ${statsPanel(op, { growth: true })}
-      </div>
-
-      <div class="opgrid__dev">
-      <h2>Development</h2>
-      <div class="riskcard">
-        <p>${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
-        <p class="muted small">${esc(growthNote(op.age))} Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. The thin bar under each stat fills towards the next point.</p>
-      </div>
-      ${op.freelance ? '' : renderFocus(op)}
-
-      <h2>Condition</h2>
-      ${bar('Fatigue', c.fatigue)}${bar('Morale', c.morale)}${bar('Neural load', c.neuralLoad)}${bar('Burnout', c.burnout)}
-      </div>
-      </div>`;
+/** Swear in (core/oath.js): the button with what it means beside it, the day they were sworn, or why not yet. */
+function oathBlock(op) {
+  if (isSworn(op)) return `<p class="ophd__oathnote"><strong>Sworn</strong> since day ${op.sworn}. A lasting place in the tong.</p>`;
+  const o = oathRead(state, op);
+  if (o.ok) return `<div class="ophd__oath"><p>Sworn in, they are part of the tong for good, and other tongs rarely try to lure them away.</p><button class="tx-btn ophead__oath" data-action="swear-in" data-id="${esc(op.id)}">Swear in · ${money(o.cost)}</button></div>`;
+  return oathEligible(op) ? `<p class="ophd__oathnote">${esc(op.handle)} could be sworn into the tong. ${esc(o.reason)}</p>` : '';
 }
 
 export function renderOperative() {
   const op = state.crew.find((x) => x.id === V.openOperativeId);
-  if (!op) return renderCrew();
-  const c = op.condition;
+  if (!op) return wallEntry(V.openOperativeId) ? renderFallen() : renderCrew();
   const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? state.memorial.find((x) => x.id === id)?.handle ?? id;
-  return `
-    <section class="panel">
-      <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
-      <div class="ophead">
-        ${face(op, 'lg')}
-        <div class="ophead__who">
-          <h1>${esc(op.name)} <span class="muted">"${esc(op.handle)}"</span></h1>
-          <p class="muted">${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age} · ${money(op.wage)}/week</p>
-          <div class="ophead__line">${fameBadge(op)}<span class="ophead__status">${statusChip(availability(state, op))}</span></div>
-          ${isSworn(op) ? '<p class="muted small"><strong>Sworn</strong> since day ' + op.sworn + '. A lasting place in the tong.</p>' : oathRead(state, op).ok ? `<button class="btn btn--primary ophead__oath" data-action="swear-in" data-id="${esc(op.id)}">Swear in · ${money(oathRead(state, op).cost)}</button><p class="muted small">Sworn in, they are part of the tong for good, and other tongs rarely try to lure them away.</p>` : oathEligible(op) ? `<p class="muted small">${esc(op.handle)} could be sworn into the tong. ${esc(oathRead(state, op).reason)}</p>` : ''}
-          ${op.record?.highlights?.[0] ? `<p class="muted small ophead__hl">${esc(op.record.highlights[0].text)}</p>` : ''}
-          ${marksText(op) ? `<p class="muted small">Marked: ${esc(marksText(op))}</p>` : ''}
-        </div>
-      </div>
-      ${opTabs(op)}
-      ${renderOpTab(op, nameOf)}
-    </section>
+  const status = rosterStatus(op);
+  const home = op.hall ?? HOME_HALL;
+  const where = op.freelance ? '' : ` · ${esc(cityName(home))} hall${op.settlingDay === state.day ? ', settling in today' : ''}`;
+  const head = personHead(op, {
+    line: `${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age} · ${money(op.wage)}/week${where}`,
+    tags: `${fameBadge(op)}${rxLight(status)}`,
+    notes: `${opNote(op.record?.highlights?.[0]?.text)}${marksText(op) ? opNote(`Marked: ${marksText(op)}`) : ''}`,
+    side: `<div class="ophd__cond">${rxGauges(op, { nums: true, all: true })}</div>${oathBlock(op)}`,
+  });
+  return `${personPage({ cls: opTabOf() === 'overview' ? '' : 'oppage--slim', light: `<i class="rx-light rx-light--${status[0]}" aria-hidden="true"></i>`, pre: 'Runner', title: op.freelance ? op.role : `${op.role} // ${cityName(home)}`, head, tabs: opTabs(op), body: renderOpTab(op, nameOf) })}
     ${V.gearSlot ? renderGearSheet(gearUi, state, op, V.gearSlot) : ''}`;
 }
 
-// Traits as chips (owner, 2026-11-03): an icon and a name in a wrapping row; tap one and its card
-// opens under the row (tap again, or another, to close). Tap, not hover: iOS rule in CLAUDE.md.
-const bornChip = (t) => ({ key: `t:${t}`, id: t, icon: TRAITS[t]?.icon, name: TRAITS[t]?.name ?? t, desc: TRAITS[t]?.desc ?? '', kind: 'born' });
+/** A Wall entry (the fallen) or a Hall of Legends one (retired) by id. */
+const wallEntry = (id) => (id ? state.memorial.find((x) => x.id === id) ?? (state.hall ?? []).find((x) => x.id === id) : null);
 
-/** One row of trait chips for a runner's (or a lead's) page, and the open chip's card. */
-function traitChips(pageId, items) {
-  if (!items.length) return '<p class="muted small">None.</p>';
-  const open = items.find((it) => V.traitTip === `${pageId}|${it.key}`);
-  return `<ul class="tchips">${items.map((it) => {
-    const on = it === open;
-    return `<li><button class="tchip tchip--${it.kind}${it.setback ? ' tchip--setback' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${pageId}|${it.key}`)}" aria-expanded="${on}">${traitGlyph(it.icon)}<span>${esc(it.name)}</span></button></li>`;
-  }).join('')}</ul>
-      ${open ? `<div class="tipcard${open.setback ? ' tipcard--setback' : ''}" role="note"><strong>${esc(open.name)}</strong><p>${esc(open.desc)}</p>${open.when ? `<p class="muted small">${esc(open.when)}</p>` : ''}</div>` : ''}`;
+// A fallen or retired runner's page (owner, 2026-12-11: "Can clicking on the fallen show their profile?"). Read only: the header
+// as a runner's, with how and when they went; then, from the copy kept on the day (`page`, save v122), Overview (bio, traits,
+// partners, skills held, stats), Gear (what they carried) and Career (record, trust, history). An entry from before v122 kept only
+// the short record, so its page shows that.
+const FALLEN_TABS = [['overview', 'Overview'], ['gear', 'Gear'], ['career', 'Career']];
+
+export function renderFallen() {
+  const m = wallEntry(V.openOperativeId);
+  if (!m) return renderCrew();
+  const op = m.page ?? null;
+  const dead = !!m.cause;
+  const tab = FALLEN_TABS.some(([k]) => k === V.opTab) ? V.opTab : 'overview';
+  const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? wallEntry(id)?.handle ?? id;
+  const went = dead ? `${m.cause}, day ${m.day}` : `Retired day ${m.day}`;
+  const high = m.highlights?.[0] ?? op?.record?.highlights?.[0]?.text ?? '';
+  const head = personHead(m, {
+    faceCls: dead ? 'fallenhead--dead' : 'fallenhead--retired',
+    line: `${esc(op?.tier ?? '')} ${esc(m.role)}${m.age ? ` · ${m.age}` : ''}`,
+    tags: `${m.legend ? '<span class="plaque__tag fallenhead__tag">Legend</span>' : ''}<span class="fallenhead__went">${esc(went)}</span>`,
+    notes: `${m.epitaph ? `<p class="fallenhead__epitaph">${esc(m.epitaph)}</p>` : ''}${opNote(high)}${marksText(m) ? opNote(`Marked: ${marksText(m)}`) : ''}`,
+  });
+  const page = (tabs, body) => personPage({ cls: `oppage--fallen ${dead ? 'is-fallen' : 'is-retired'}${op && tab !== 'overview' ? ' oppage--slim' : ''}`, pre: dead ? 'Fallen' : 'Legend', title: m.role, head, tabs, body });
+  if (!op) return page('', `<div class="opbody">${shortRecord(m.record)}<p class="muted small">Only this much was kept.</p></div>`);
+  const body = tab === 'gear' ? `<div class="opbody optab optab--gear">${carriedList(op)}</div>`
+    : tab === 'career' ? careerCols(op, { nameOf, none: 'No jobs or fights on their record.', noTrust: 'No strong feelings.', fallback: shortRecord(m.record, { bare: true }) })
+    : `<div class="opcols opcols--two">
+      ${opCol('About', `<p class="body">${esc(op.bio ?? '')}</p>
+      <p class="body muted">${esc(op.origin ?? '')}</p>
+      ${traitBadges(op, m.day)}
+      ${synergies(op, heldSkills(op))}`, 'opcol--about')}
+      ${statsCol(op)}
+    </div>`;
+  return page(subTabs(`${m.handle}'s page`, 'op-tab', FALLEN_TABS, tab), body);
 }
+
+/** The short record a Wall entry always keeps (core/record.js recordSummary). */
+function shortRecord(r, { bare = false } = {}) {
+  if (!r || (!r.jobs && !r.fightsWon)) return '';
+  const stat = (label, n) => `<div class="recstat"><span class="recstat__l">${esc(label)}</span><span class="recstat__n">${n ?? 0}</span></div>`;
+  return `${bare ? '' : '<h2>Record</h2>'}<div class="recgrid">${stat('jobs', r.jobs)}${stat('completed', r.wins)}${stat('clean', r.clean)}${stat('best clean streak', r.bestCleanStreak)}${stat('carries', r.carries)}${stat('fights won', r.fightsWon)}${stat('active weeks', r.activeWeeks)}</div>`;
+}
+
+/** The skills they held, as a line of icons and names (no buttons: nothing is learned here). */
+function heldSkills(op) {
+  if (op.freelance) return '';
+  const held = skillMenu(op).items.filter((i) => i.state === 'held');
+  return held.length ? `<p class="skillsline skillsline--still">${held.map((i) => skillIcon(i.id, 32)).join('')}<span class="skillsline__text">Skills: ${esc(held.map((i) => i.name).join(' · '))}</span></p>` : '';
+}
+
+/** What they carried on the day, as a list (no tapping: the gear sheet acts on it). */
+function carriedList(op) {
+  const g = op.gear ?? {};
+  const items = [
+    ...(g.armour ? [['Armour', g.armour]] : []),
+    ...(g.implants ?? []).filter(Boolean).map((it, i) => [`Implant ${i + 1}`, it]),
+    ...(g.bag ?? []).map((b) => ['Bag', b.item]),
+  ];
+  if (!items.length) return '<h2>Gear</h2><p class="muted small">They carried nothing of note.</p>';
+  return `<h2>What they carried</h2><ul class="list list--plain carried">${items.map(([where, it]) => `<li><strong>${esc(itemTitle(it))}</strong> <span class="muted small">· ${esc(where)}</span></li>`).join('')}</ul>`;
+}
+
+// A born trait as a shelf item. A lead's page shows its traits as the same octagon badges as a runner's
+// page (owner, 2026-12-10; the chips it had since 2026-11-03 were the old look). Tap, not hover: iOS rule.
+const bornItem = (t) => ({ key: `t:${t}`, id: t, icon: TRAITS[t]?.icon, name: TRAITS[t]?.name ?? t, desc: TRAITS[t]?.desc ?? '', tip: TRAITS[t]?.tip ?? '', kind: 'born', when: 'Born with it', setback: false, isNew: false });
 
 /** Where a trait came from: "Back Rent, day 52" when it remembers its job (save v92), else "since day 52". */
 export function earnedWhere(e) {
@@ -635,40 +687,45 @@ export const NEW_DAYS = 7; // earned this recently: a yellow corner
 /**
  * A runner's traits in the order the page shows them: anything earned in the last week, then what's
  * "lately" (temporary), then the other lasting ones newest first, then what they were born with.
- * Partners are left out (their own row). Pure: [{ key, id, kind, icon, name, desc, when, setback, isNew }] (`id` picks the picture, ui/traitart.js).
+ * Partners are left out (their own row). Pure: [{ key, id, kind, icon, name, desc, tip, when, setback, isNew }] (`id` picks the picture, ui/traitart.js).
  */
 export function traitShelf(op, today) {
   const earned = (op.earned ?? []).map((e, i) => ({ e, i, def: EARNED_TRAITS[e.id] })).filter((x) => x.def && x.e.id !== 'crew_anchor');
   const item = ({ e, i, def }) => ({
-    key: `e:${i}`, id: e.id, kind: def.kind === 'temporary' ? 'lately' : 'earned', icon: def.icon, name: def.name, desc: earnedText(state, e),
+    key: `e:${i}`, id: e.id, kind: def.kind === 'temporary' ? 'lately' : 'earned', icon: def.icon, name: def.name, desc: earnedText(state, e), tip: def.tip ? earnedText(state, e, 'tip') : '',
     when: `${def.kind === 'temporary' ? 'For now' : 'For good'} · ${earnedWhere(e)}`,
     setback: !!def.setback, isNew: e.day >= today - NEW_DAYS, day: e.day,
   });
   const fresh = earned.filter((x) => x.e.day >= today - NEW_DAYS).sort((a, b) => b.e.day - a.e.day);
   const lately = earned.filter((x) => !fresh.includes(x) && x.def.kind === 'temporary').sort((a, b) => b.e.day - a.e.day);
   const lasting = earned.filter((x) => !fresh.includes(x) && x.def.kind !== 'temporary').sort((a, b) => b.e.day - a.e.day);
-  const born = op.traits.map((t) => ({ ...bornChip(t), kind: 'born', when: 'Born with it', setback: false, isNew: false }));
+  const born = op.traits.map(bornItem);
   return [...fresh, ...lately, ...lasting].map(item).concat(born);
 }
 
-function traitBadges(op) {
-  const all = traitShelf(op, state.day);
-  if (!all.length) return '<h2>What they\'ve become</h2><p class="muted small">Nothing yet. The work will show.</p>';
-  const showAll = V.traitsAll === op.id;
+const traitBadges = (op, today = state.day) => badgeShelf(op.id, traitShelf(op, today), { title: 'What they\'ve become', empty: 'Nothing yet. The work will show.' });
+
+/** A trait card's second part (owner, 2026-12-11: "explain in plain English the effects and things to consider"): what to do with it, how it ends. */
+const considerLine = (tip) => (tip ? `<p class="tipcard__tip"><span class="tipcard__label">Things to consider</span>${esc(tip)}</p>` : '');
+
+/** Octagon trait badges for a page (a runner's, or a lead's born traits): at most TRAIT_SHELF, the rest behind All. */
+function badgeShelf(pageId, all, { title, empty = 'None.' }) {
+  if (!all.length) return `${opSub(title)}<p class="muted small">${esc(empty)}</p>`;
+  const showAll = V.traitsAll === pageId;
   const list = showAll ? all : all.slice(0, TRAIT_SHELF);
-  const open = all.find((it) => V.traitTip === `${op.id}|${it.key}`);
+  const open = all.find((it) => V.traitTip === `${pageId}|${it.key}`);
   const more = all.length > TRAIT_SHELF
-    ? `<button class="h2link" data-action="traits-all" data-id="${esc(op.id)}" aria-expanded="${showAll}">${showAll ? 'Fewer' : `All ${all.length} ›`}</button>` : '';
+    ? `<button class="h2link" data-action="traits-all" data-id="${esc(pageId)}" aria-expanded="${showAll}">${showAll ? 'Fewer' : `All ${all.length} ›`}</button>` : '';
   const gauge = (it) => (it.kind !== 'lately' ? ''
     : `<span class="tbadge__gauge" aria-hidden="true">${'<i class="on"></i>'.repeat(LATELY_SEGMENTS)}</span>`);
-  return `<div class="h2row"><h2>What they've become</h2>${more}</div>
+  return `${opSub(title, more)}
       <ul class="tbadges">${list.map((it) => {
         const on = it === open;
         const sub = it.kind === 'born' ? 'Natural' : it.kind === 'lately' ? 'For now' : 'Permanent';
-        return `<li><button class="tbadge tbadge--${it.kind}${it.setback ? ' tbadge--setback' : ''}${it.isNew ? ' is-new' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|${it.key}`)}" aria-expanded="${on}">`
+        return `<li><button class="tbadge tbadge--${it.kind}${it.setback ? ' tbadge--setback' : ''}${it.isNew ? ' is-new' : ''}${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${pageId}|${it.key}`)}" aria-expanded="${on}">`
           + `<span class="tbadge__oct">${traitArt(it.id, it.setback ? 'setback' : it.kind, 36, it.icon)}</span>${gauge(it)}<span class="tbadge__name">${esc(it.name)}</span><span class="tbadge__sub">${sub}${it.isNew ? ' · new' : ''}</span></button></li>`;
       }).join('')}</ul>
-      ${open ? `<div class="tipcard tipcard--${open.kind}${open.setback ? ' tipcard--setback' : ''}" role="note"><strong>${esc(open.name)}</strong><p>${esc(open.desc)}</p><p class="muted small">${esc(open.when)}</p></div>` : ''}`;
+      ${open ? `<div class="tipcard tipcard--${open.kind}${open.setback ? ' tipcard--setback' : ''}" role="note"><strong>${esc(open.name)}</strong><p>${esc(open.desc)}</p>${considerLine(open.tip)}<p class="muted small">${esc(open.when)}</p></div>` : ''}`;
 }
 
 /** The skills they hold, as one line that opens the Skills tab (skills live there, not with traits). */
@@ -680,17 +737,18 @@ function skillsLine(op) {
 }
 
 /** Synergies (crew_anchor, shown as Synergy since 2026-11-03): who they work best with, as portraits. */
-function synergies(op) {
+function synergies(op, skills = '') {
   const list = (op.earned ?? []).filter((e) => e.id === 'crew_anchor')
     .map((e) => ({ e, mate: state.crew.find((o) => o.id === e.partner) ?? state.memorial.find((o) => o.id === e.partner) }))
     .filter((x) => x.mate);
-  if (!list.length) return '';
+  if (!list.length) return skills ? `${opSub('Skills')}<div class="oppair">${skills}</div>` : '';
   const open = list.find((x) => V.traitTip === `${op.id}|s:${x.mate.id}`);
-  return `<h2>Partners</h2>
-      <ul class="synergies">${list.map(({ mate }) => {
+  // Partners and the skills line share a row (2026-12-11): one line each, so the page fits the first screen
+  return `${opSub(skills ? 'Partners · skills' : 'Partners')}
+      <div class="oppair"><ul class="synergies">${list.map(({ mate }) => {
         const on = mate === open?.mate;
         return `<li><button class="synergy${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|s:${mate.id}`)}" aria-expanded="${on}" aria-label="Synergy with ${esc(mate.handle)}">${face(mate, 'sm')}<span>${esc(mate.handle)}</span></button></li>`;
-      }).join('')}</ul>
-      ${open ? `<div class="tipcard" role="note"><strong>Synergy with ${esc(open.mate.handle)}</strong><p>${esc(earnedText(state, open.e))}</p><p class="muted small">${open.mate.cause ? `${esc(open.mate.handle)} is gone. ` : ''}For good · since day ${open.e.day}</p>${open.mate.cause ? '' : `<button class="btn btn--ghost" data-action="open-op" data-id="${esc(open.mate.id)}">${esc(open.mate.handle)}'s page →</button>`}</div>` : ''}`;
+      }).join('')}</ul>${skills}</div>
+      ${open ? `<div class="tipcard" role="note"><strong>Synergy with ${esc(open.mate.handle)}</strong><p>${esc(earnedText(state, open.e))}</p>${considerLine(earnedText(state, open.e, 'tip'))}<p class="muted small">${open.mate.cause ? `${esc(open.mate.handle)} is gone. ` : ''}For good · since day ${open.e.day}</p><button class="btn btn--ghost" data-action="open-op" data-id="${esc(open.mate.id)}">${esc(open.mate.handle)}'s page →</button></div>` : ''}`;
 }
 

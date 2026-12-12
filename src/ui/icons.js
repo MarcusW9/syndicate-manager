@@ -54,6 +54,24 @@ const PATHS = {
   rise: '<path d="M4 18l6-6 4 4 6-8M15 8h5v5"/>', // riding high
   pin: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>', // a district
   wolf: '<path d="M6 4l4 6h5l3-6 1 8 2 3-3 2h-4l-2 4H8L5 14z"/><path d="M11 13h.01"/>', // a wolf's head: Lone Wolf (2026-12-09)
+  // The first batch of born traits after Lone Wolf (2026-12-10)
+  gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l5-5M16.5 9.5l1.5-1.5"/>', // a dial pushed into the red: Redliner
+  check: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/>', // a tick in a circle: Perfectionist
+  hush: '<circle cx="12" cy="11" r="7.5"/><path d="M9 13.5h6M12 6v12"/>', // a face with a finger to the lips: Quiet Company
+  wing: '<path d="M3 15c4 0 8-2 11-7l6-3c-1 5-4 9-9 11l-5 1z"/><path d="M8 14l4-3M11 15l4-3"/>', // a wing: Wingman
+  ghost: '<path d="M6 20V11a6 6 0 0 1 12 0v9l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><path d="M10 11h.01M14 11h.01"/>', // a sheet ghost: Ghost
+  storm: '<path d="M7 15a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 15z"/><path d="M12 13l-2 4h3l-2 4"/>', // a cloud with a bolt: Storm-Steady
+  // The second batch of born traits (2026-12-11)
+  door: '<path d="M5 21V4h10v17M15 5l4 1.5V21M3 21h18"/><path d="M12 12.5h.01"/>', // a door kicked open: First Through the Door
+  dawn: '<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7V5M5.6 10.6 4.2 9.2M18.4 10.6l1.4-1.4"/>', // the sun just up: Slow Starter
+  spotlight: '<path d="M12 3l4 9H8z"/><path d="M6 21a6 3 0 0 1 12 0z"/><path d="M3 6l3 2M21 6l-3 2"/>', // a figure in the spotlight: Prima Donna
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 10h5"/>', // a rule book: By the Book
+  sheet: '<rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h3M15 12h3M15 15h2"/>', // a booking sheet with a mugshot: Has a Sheet
+  clean: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 14l2 2 4-4"/>', // a blank record ticked clean: Clean Record
+  opener: '<path d="M4 20l7-7M11 13l3-3 4 4-3 3zM14 10l2-6M18 14l6-2"/><path d="M8 6l1 2M3 11l2 1"/>', // a starting shot: Opener
+  crowd: '<circle cx="12" cy="7" r="2.5"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7.5 20c0-4 2-6 4.5-6s4.5 2 4.5 6M1.5 19c0-3 1.5-5 3.5-5M22.5 19c0-3-1.5-5-3.5-5"/>', // a crowd closing in: Crowd Fighter
+  plate: '<path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6z"/><path d="M13 7l-3 5 3 1-2 5"/>', // an armour plate with its weak seam: Plate Reader
+  learn: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M21 9v6"/>', // a mortarboard: Learner
   grenade: '<rect x="8" y="9" width="8" height="11" rx="1.5"/><path d="M10 9V6h4v3M14 6l3-2M9 13h6M9 16h6"/>', // a canister with its pin: Grenadier (2026-12-11)
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/>',
   // The tab bar (2026-11-19): shown on their own in the narrow side rail of a phone on its side (styles.css `.nav__ico`).

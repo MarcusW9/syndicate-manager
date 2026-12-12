@@ -1,0 +1,139 @@
+// The rig for the base's people (ui/figure.js), in the page (2026-12-10; ported from docs/mockups/2026-12-09-hall-rooms/figure.mjs
+// PF_RIG). Poses are joint angles over time, sprung from one pose into the next. Angles: hips and shoulders forward positive,
+// knees and elbows bent positive, the head nodding down positive. A walk's cycle runs at the speed it covers ground, so the feet
+// don't slide. UI only: what pose someone takes comes from the game's state (ui/sideview.js); nothing here is saved, and core
+// never sees it. One animation frame loop for every figure on screen; it stops when none is left in the page.
+
+const S = Math.sin;
+const figs = new Map();
+const NAMES = ['legN', 'legNk', 'legF', 'legFk', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'ry', 'rr', 'bl', 'hl', 'sq'];
+const zero = () => Object.fromEntries(NAMES.map((k) => [k, 0]));
+// A walk or run with weight (2026-12-10; owner: "make the animation smoother with more bounce"): the body drops onto each
+// footfall and springs up as the legs pass (the bob sharpened, a little squash on contact), the head and the elbows trail
+// the body by a beat, the shoulders roll with the stride.
+function gait(t, ph, run, limp) {
+  const a = run ? 38 : 27, kn = run ? 96 : 46, sw = run ? 38 : 20, elb = run ? 80 : 16;
+  const k = (p) => { const q = ((p % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return (q < Math.PI ? kn * Math.max(0, S(q * 1.18)) : 6 * S(q - Math.PI)) + 4; };
+  const o = zero();
+  const aN = limp ? a * 0.45 : a;
+  o.legN = aN * S(ph); o.legF = -a * S(ph);
+  o.legNk = k(ph + Math.PI / 2) * (limp ? 0.35 : 1); o.legFk = k(ph + Math.PI * 1.5);
+  o.armN = -sw * S(ph - 0.25); o.armF = sw * S(ph - 0.25);
+  o.armNe = elb + (run ? 10 * S(ph - 0.9) : 16 * Math.max(0, -S(ph - 0.7))); o.armFe = elb + (run ? -10 * S(ph - 0.9) : 16 * Math.max(0, S(ph - 0.7)));
+  // up as the legs pass (|sin| small), down on the footfall (|sin| at its peak); sharpened so it springs rather than rolls
+  const up = Math.pow(1 - Math.abs(S(ph)), 1.6);
+  o.ry = -(run ? 9 : 5.2) * up + (limp ? 3 * Math.max(0, S(ph)) : 0);
+  o.sq = (run ? 0.05 : 0.035) * (up - 0.45);
+  o.rr = (run ? 9 : 3) + (run ? 1.5 : 1.2) * S(2 * ph);
+  o.head = (run ? -4 : 1) + (run ? 3 : 2.4) * S(2 * ph - 1.1);
+  return o;
+}
+// Stairs (2026-12-10; owner: "the stairs animation be slightly more careful ... it clearly looks like theyre sort of gliding
+// up"): one tread a footstep, the phase set by the page at each tread. Up: the leading knee lifts high and plants on the next
+// tread, the other leg straightens and pushes, a lean in, eyes on the steps. Down: the leading leg reaches down straight,
+// the standing knee bends to lower the body, upright, eyes on the steps.
+function climb(t, ph, up, run) {
+  const o = zero(), e = (x) => x * x * (3 - 2 * x);
+  const leg = (p) => {
+    const q = ((p % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), u = q < Math.PI ? q / Math.PI : (q - Math.PI) / Math.PI;
+    if (up) return q < Math.PI ? [-12 + 50 * e(u), 5 + 55 * e(u) + 60 * S(Math.PI * u)] : [38 - 50 * e(u), 60 - 55 * e(u)];
+    return q < Math.PI ? [-4 + 30 * e(u), 22 - 17 * e(u) + 18 * S(Math.PI * u)] : [26 - 30 * e(u), 5 + 42 * S(Math.PI * u)];
+  };
+  const [lN, kN] = leg(ph), [lF, kF] = leg(ph + Math.PI);
+  Object.assign(o, { legN: lN, legNk: kN, legF: lF, legFk: kF });
+  const sw = run ? 22 : 10;
+  o.armN = (up ? 22 : 12) + sw * S(ph - 0.4); o.armNe = up ? 44 : 30; o.armF = (up ? 8 : 4) - sw * S(ph - 0.4); o.armFe = up ? 40 : 26;
+  o.rr = up ? (run ? 11 : 7) : -1.5; o.head = up ? 7 : 12;
+  o.sq = 0.03 * Math.cos(2 * ph);
+  return o;
+}
+const POSE = {
+  stand: (t, s) => {
+    const o = zero(), b = S(t * 1.6 + s.seed), w = Math.max(-1, Math.min(1, 2.2 * S(t * 0.23 + s.seed * 2))), sway = S(t * 0.7 + s.seed);
+    if (s.cool) Object.assign(o, { legN: 8 + 2 * w, legNk: 4 + 3 * Math.max(0, w), legF: -7 + 2 * w, legFk: 2 + 3 * Math.max(0, -w), armN: -9 + 0.8 * b, armNe: 26 + b, armF: 8, armFe: 30, ry: -0.6 * b, rr: -2 + 0.8 * sway, head: -4 + 1.5 * S(t * 0.4 + s.seed) });
+    else Object.assign(o, { legN: 2 + 2 * w, legNk: 2 + 3 * Math.max(0, w), legF: -3 + 2 * w, legFk: 3 + 3 * Math.max(0, -w), armN: -3 + b, armNe: 10 + b, armF: 4, armFe: 12, ry: -0.6 * b, rr: 0.8 * sway, head: 2 * S(t * 0.4 + s.seed) });
+    o.sq = 0.012 * b; return o;
+  },
+  point: (t, s) => { const o = POSE.stand(t, s); return Object.assign(o, { armN: 72 + 6 * S(t * 0.9 + s.seed), armNe: 22 + 8 * S(t * 1.3), head: -6 + 3 * S(t * 0.5) }); },
+  alert: (t, s) => { const o = POSE.stand(t, s); return Object.assign(o, { armN: 14, armNe: 70, armF: 10, armFe: 74, head: -5, legN: 8, legF: -8, legNk: 8, legFk: 6, ry: 3 }); },
+  walk: (t, s) => gait(t, s.phase, false, s.limp),
+  run: (t, s) => gait(t, s.phase, true, false),
+  climb: (t, s) => climb(t, s.phase, s.up !== false, s.runStairs),
+  sit: (t, s) => { const o = zero(), b = S(t * 1.6 + s.seed); return Object.assign(o, { ry: s.hip - (s.seat || 48) / s.all - 0.5 * b, legN: 86, legNk: 84, legF: 80, legFk: 80, armN: 26 + b, armNe: 58, armF: 20, armFe: 62, head: 4 + 2 * S(t * 0.5 + s.seed) }); },
+  type: (t, s) => { const o = POSE.sit(t, s); const k = S(t * 13), m = S(t * 11 + 2); return Object.assign(o, { armN: 42, armNe: 74 + 5 * k, armF: 38, armFe: 76 + 5 * m, head: 12 + 1.5 * S(t * 0.7), rr: 6 }); },
+  eat: (t, s) => { const o = POSE.sit(t, s); const up = Math.max(0, S(t * 1.9 + s.seed)) ** 3; return Object.assign(o, { armN: 30 + 22 * up, armNe: 70 + 60 * up, armF: 34, armFe: 80, head: 10 - 8 * up, rr: 5 }); },
+  talk: (t, s) => { const o = POSE.sit(t, s); return Object.assign(o, { armN: 34 + 12 * Math.max(0, S(t * 2.2)), armNe: 70 + 20 * Math.max(0, S(t * 2.2 + 1)), head: -2 + 4 * S(t * 1.1) }); },
+  aim: (t, s) => { const o = POSE.stand(t, s), [aN, aNe, aF, aFe] = s.aim || [80, 10, 70, 30], w = 0.8 * S(t * 1.3 + s.seed); return Object.assign(o, { armN: aN + w, armNe: aNe, armF: aF + w, armFe: aFe, head: -2, legN: 10, legF: -12, legNk: 6, legFk: 10, ry: 2 }); },
+  lie: (t, s) => { const o = zero(), b = S(t * 1.1 + s.seed); return Object.assign(o, { rx: -s.hy, ry: s.hx + s.ly, rr: -90, hl: s.hl, legN: 0, legNk: 2, legF: 0, legFk: 3, armN: -4, armNe: 4, armF: -2, armFe: 4, head: -4, bl: b }); },
+};
+function apply(s, a) {
+  const J = s.j, T = (k, r) => { const j = J[k]; if (j) j.g.setAttribute('transform', 'translate(' + j.x + ',' + j.y + ') rotate(' + r.toFixed(2) + ')'); };
+  // the root turns about the hips when it leans, about its own origin when it lies down
+  const sq = a.rr > -1 ? Math.max(-0.08, Math.min(0.08, a.sq)) : 0;
+  J.root.g.setAttribute('transform', 'translate(' + a.rx.toFixed(2) + ',' + a.ry.toFixed(2) + ') rotate(' + a.rr.toFixed(2) + (a.rr > -1 ? ' 0 ' + (-s.hip) : '') + ')' + (Math.abs(sq) > 0.0005 ? ' scale(' + (1 - sq * 0.6).toFixed(4) + ' ' + (1 + sq).toFixed(4) + ')' : ''));
+  T('legN', -a.legN); T('legNk', a.legNk); T('legF', -a.legF); T('legFk', a.legFk);
+  T('armN', -a.armN); T('armNe', -a.armNe); T('armF', -a.armF); T('armFe', -a.armFe);
+  { const j = J.head; j.g.setAttribute('transform', 'translate(' + (j.x + a.hl).toFixed(2) + ',' + j.y + ') rotate(' + a.head.toFixed(2) + ')'); }
+  if (s.bl) s.bl.setAttribute('transform', 'translate(0 18) scale(1 ' + (1 + 0.035 * a.bl).toFixed(3) + ') translate(0 -18)');
+}
+
+/** Is motion turned down on this device? Then everyone holds a still pose and nobody walks (ui/sideview.js reads it too). */
+export const stillMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** A figure's <svg> into the rig: its joints, its build's numbers (the data-* figure.js writes). */
+export function mountFig(el, seed = 0) {
+  const d = el.dataset; const s = { el, j: {}, pose: 'stand', cur: null, phase: 0, rate: 0, seed, limp: false, frozen: null, hip: +d.hip || 92, hx: +d.hx || 1, hy: +d.hy || -168, all: +d.all || 1, legK: +d.leg || 1, ly: d.ly != null ? +d.ly : 0, hl: +d.hl || 0, aim: d.aim ? d.aim.split(',').map(Number) : null, cool: d.cool === '1', seat: 48 };
+  el.querySelectorAll('[data-j]').forEach((g) => { const [x, y] = (g.dataset.at || '0,0').split(',').map(Number); s.j[g.dataset.j] = { g, x, y }; });
+  s.bl = el.querySelector('[data-blanket]');
+  figs.set(el, s); return s;
+}
+/** The rig's state for a figure (its phase, its seat height), mounting it if need be. */
+export const figOf = (el) => figs.get(el) || mountFig(el);
+
+/**
+ * Put a figure into a pose: stand, point, alert, walk, run, climb, sit, type, eat, talk, aim, lie. Options: `speed` (picture
+ * units a second, for walk and run), `rate` (cycles a second), `phase`, `up` and `runStairs` (climb), `limp`, `seat` (seat
+ * height), `frozen` (a time: hold that frame, no animation).
+ */
+export function setPose(el, pose, o = {}) {
+  const s = figOf(el);
+  if (o.seat) s.seat = o.seat;
+  s.pose = pose; if (o.rate != null) s.rate = o.rate; if (o.speed != null) s.rate = o.speed / ((pose === 'run' ? 250 : 165) * s.legK); if (o.limp != null) s.limp = o.limp;
+  if (o.up != null) s.up = o.up; if (o.runStairs != null) s.runStairs = o.runStairs; if (o.phase != null && o.frozen == null) s.phase = o.phase;
+  el.closest('.pf')?.classList.toggle('is-lie', pose === 'lie'); el.closest('.pf')?.classList.toggle('is-aim', pose === 'aim');
+  const still = o.frozen ?? (stillMotion() ? 0 : null);
+  if (still != null) { s.phase = o.phase ?? 0; const a = POSE[pose](still, s); s.cur = a; apply(s, a); s.frozen = true; return; }
+  s.frozen = false;
+  if (!s.cur) { s.cur = POSE[pose](0, s); apply(s, s.cur); }
+  wake();
+}
+
+let running = false, last = 0;
+function wake() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  let live = 0;
+  for (const [el, s] of figs) {
+    if (!el.isConnected) { figs.delete(el); continue; } // the page was redrawn: this figure is gone
+    if (s.frozen || !s.cur) continue;
+    live++;
+    const moving = s.pose === 'walk' || s.pose === 'run' || s.pose === 'climb';
+    if (moving) s.phase += dt * s.rate * 2 * Math.PI;
+    const tg = POSE[s.pose](t, s);
+    // a spring per channel: stiff and nearly critical while moving (the cycle is followed closely), softer and a little
+    // under-damped between poses (sitting down, standing up, stopping: a small overshoot and settle); stepped implicitly, so a
+    // slow frame can't make it overshoot wildly
+    const kS = moving ? 900 : 170, zeta = moving ? 0.95 : 0.62, c = 2 * zeta * Math.sqrt(kS);
+    if (!s.vel) s.vel = zero();
+    const lying = s.pose === 'lie' || s.cur.rr < -5;
+    for (const k of NAMES) {
+      const lie = lying && (k === 'rx' || k === 'ry' || k === 'rr' || k === 'hl');
+      const kk = lie ? 60 : kS, cc = lie ? 2 * Math.sqrt(60) : c;
+      s.vel[k] = (s.vel[k] + (tg[k] - s.cur[k]) * kk * dt) / (1 + cc * dt + kk * dt * dt); s.cur[k] += s.vel[k] * dt;
+    }
+    apply(s, s.cur);
+  }
+  if (live && typeof document !== 'undefined' && !document.hidden) requestAnimationFrame(frame);
+  else if (live) setTimeout(() => requestAnimationFrame(frame), 500); // a hidden tab: check back now and then
+  else running = false;
+}

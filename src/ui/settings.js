@@ -12,6 +12,7 @@ import { polaroid } from './board.js';
 import { TONG_NAME_MAX } from '../core/tongname.js';
 import { state, V } from './view.js';
 import { STATS } from '../core/development.js';
+import { soundMode } from './sound.js';
 
 // --- founders ------------------------------------------------------------
 const FOUNDER_TILTS = ['-1.2deg', '0.8deg', '-0.6deg', '1deg', '-0.9deg', '0.5deg'];
@@ -182,6 +183,18 @@ export function renderSettings() {
           <button class="seg ${!getPref('today-classic') && getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="desk" aria-pressed="${!getPref('today-classic') && getPref('today-desk')}"><strong>The desk</strong><span>Cards and a log</span></button>
           <button class="seg ${getPref('today-classic') ? 'is-on' : ''}" data-action="today-layout" data-id="classic" aria-pressed="${getPref('today-classic')}"><strong>Classic inbox</strong><span>Every message</span></button>
         </div>
+      </div>
+      <div class="riskcard">
+        <p>Fight sound: <strong>${{ on: 'on', big: 'big moments only', off: 'off' }[soundMode()]}</strong></p>
+        <p class="muted small">Shots, hits and falls as a fight plays on the map. Big moments only keeps the long rifle, critical hits, falls, the alarm and the fight's end. At Fast only the big moments play; at Resolve only the end. Kept on this device, not in the save.</p>
+        <div class="segmented segmented--grid">
+          ${[['on', 'On', 'Everything'], ['big', 'Big moments', 'Only the big ones'], ['off', 'Off', 'Silent']].map(([id, name, sub]) => `<button class="seg ${soundMode() === id ? 'is-on' : ''}" data-action="sound-mode" data-id="${id}" aria-pressed="${soundMode() === id}"><strong>${name}</strong><span>${sub}</span></button>`).join('')}
+        </div>
+      </div>
+
+      <h2>Credits</h2>
+      <div class="riskcard credits">
+        <p class="small">Sound effects: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">"Oculus Audio Pack 01"</a> by Oculus VR, LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Trimmed and converted for this game. The guns' sounds are made in the game.</p>
       </div>
 
       <p class="muted small">Playing: ${esc(DIFFICULTIES[state.difficulty]?.name ?? state.difficulty)} · Save format v${state.version} · ${SLOT_COUNT} slots</p>

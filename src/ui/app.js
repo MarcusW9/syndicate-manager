@@ -27,6 +27,7 @@ import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap } from './city.js';
 import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
+import { mountSideView } from './sideview.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
 import { renderPlan, fitPlan, whenJossReads } from './plan.js';
@@ -37,8 +38,10 @@ import { NAMES } from '../config/names.js';
 import { renderInbox, renderDesk, workWaiting } from './today.js';
 import { renderDispatch, mountFeed, fitReader, topbarWeek } from './dispatch.js';
 import { root, setRoot, state, setGame, backLabel, V } from './view.js';
+import { armSound } from './sound.js';
 
 export function mountApp(el, initialState) {
+  armSound(); // the first tap makes fight sound ready (ui/sound.js)
   setRoot(el);
   setGame(initialState);
   // A district picture that wasn't baked loads its drawing later (ui/districtArt.js): draw the page again when it lands.
@@ -176,7 +179,7 @@ export function render() {
   const dock = !state.activeMission && !planning && !state.founding; // the founder pick has its own bar
 
   // During a job the tabs can't take you anywhere, so they step aside and the job gets the room
-  // (owner, 2026-11-03). They come back with "Back to the safehouse".
+  // (owner, 2026-11-03). They come back with "Head home" (was "Back to the safehouse").
   root.classList.toggle('is-onjob', !!state.activeMission);
   // The dispatcher's open message scrolls inside its own box on wide screens (owner, 2026-11-30): keep its place across renders
   // (a report's tabs, Give to) while the same message stays open; another message starts at the top.
@@ -218,6 +221,7 @@ export function render() {
   fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
   fitRoster(root); // the roster is one screen on a desktop, its list and side column scrolling inside (ui/crew.js); a no-op elsewhere
+  mountSideView(root); // a building's side view: its people take their poses and walk about (ui/sideview.js); a no-op elsewhere
   fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
