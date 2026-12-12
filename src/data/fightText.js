@@ -247,6 +247,13 @@ export const FIGHT_TEXT = {
   'sapperCharge': '{who} throws a breaching charge in among {them}. The blast cracks their armour and rattles them.',
   'sapperChargeBare': '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
   'fireShake': '{enemy} goes down burning, and {them} falter at the sight of it.',
+  // Combo batch 1 (2026-12-12; draft pieces, Claude's DRAFT wording, drafts/writing-tasks.md): Chain Reaction's burst and Second Wind
+  // (their other wordings in FIGHT_TEXT_VARIANTS).
+  'blast': '{enemy} goes up as they fall, and it hits the ones beside them.',
+  'blastHit': 'The burst catches {enemy}.',
+  'blastCrack': 'The burst cracks {enemy}\'s armour.',
+  'blastOut': 'The burst takes {enemy} down too.',
+  'refresh': '{who} drops {enemy} and finds a second wind: {move} is ready again.',
   'backupCalled': '{enemy} gets the call for backup out.',
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
@@ -495,6 +502,31 @@ export const FIGHT_TEXT_VARIANTS = {
     '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
     '{who} opens with a charge right in among {them}: it hurts nobody, but they flinch from the next one.',
     'A breaching charge from {who} goes off among {them}. It does no harm, but it shakes them.',
+  ],
+  'blast': [
+    '{enemy} goes up as they fall, and it hits the ones beside them.',
+    '{enemy} bursts as they drop, and the rest of them are too close.',
+    'When {enemy} drops, it takes the ground around them with it.',
+  ],
+  'blastHit': [
+    'The burst catches {enemy}.',
+    '{enemy} takes the burst full on.',
+    'The blast throws {enemy} back.',
+  ],
+  'blastCrack': [
+    'The burst cracks {enemy}\'s armour.',
+    '{enemy}\'s plate takes the burst.',
+    'The burst rattles off {enemy}\'s plate and splits it.',
+  ],
+  'blastOut': [
+    'The burst takes {enemy} down too.',
+    '{enemy} is caught in it and goes down.',
+    'The blast is too much for {enemy}.',
+  ],
+  'refresh': [
+    '{who} drops {enemy} and finds a second wind: {move} is ready again.',
+    'Dropping {enemy} lifts {who}: {move} is back.',
+    '{enemy} goes down, and {who} has {move} in them again.',
   ],
   'fireShake': [
     '{enemy} goes down burning, and {them} falter at the sight of it.',

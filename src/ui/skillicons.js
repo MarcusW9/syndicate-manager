@@ -18,6 +18,7 @@ export const SKILL_COLOURS = {
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
   ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock',
+  cashIn: 'marked', corrosive: 'exposed', secondWind: 'move', chainReaction: 'burning', // combo batch 1 (2026-12-12, drafts): colours by what each reads
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec', duelist: 'spec', lookout: 'spec', sapper: 'spec', firestarter: 'spec',
 };
 

@@ -203,6 +203,46 @@ Object.assign(PAYLOADS, {
   },
 });
 
+// Combo batch 1 (2026-12-12; drafts/PROPOSAL-combo-batch-1.md; owner: "I want to start developing new combos and abilities", all four picked).
+// Payoffs: pieces that cash in what the rest of the crew applies, each reading a status family (core/fight.js HAS_GROUPS) so a future status
+// joins them for free. `draft: true`: neither offered nor reachable until the combo sweep has been read with the owner. Names, numbers, gates
+// and wording are Claude's first values (drafts/writing-tasks.md).
+//   Cash In: onLand `more`: 10 HP more a hit past the plate for each status the target carries, at most 3. Nothing on its own.
+//   Corrosive: a hit, or a crack, on a burning or infected body exposes it (its next hit from the crew skips its plate, 10 HP more).
+//   Second Wind: once a fight, a kill on a body carrying any status gives the killer's spent move back its use.
+//   Chain Reaction (a move): once a fight, a burning or infected body the carrier dropped or put a status on bursts as it falls, a tick's fall
+//   included: half the carrier's hit on every other enemy up in its group, no roll, plates as any hit (armour is its counter).
+Object.assign(PAYLOADS, {
+  cashIn: {
+    id: 'cashIn', name: 'Cash In', family: 'payoff', word: 'Cash', immune: [], draft: true,
+    pieces: [{ when: 'onLand', if: { targetHas: 'any' }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } }],
+    slot: 'payload', needs: { cool: 10 },
+    desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken or pinned), up to 30. Does nothing on a clean target.',
+    offer: '{op} knows how to hurt someone who is already in trouble.',
+  },
+  corrosive: {
+    id: 'corrosive', name: 'Corrosive', family: 'acid', word: 'Acid', immune: [], expose: { extra: 10 }, draft: true,
+    pieces: [{ when: 'onHit', if: { targetHas: 'dot' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'dot' }, who: 'target', what: { apply: 'exposed' } }],
+    slot: 'payload', needs: { tech: 10 },
+    desc: 'A hit, or one that only cracks the armour, on a target that is burning or infected exposes it: the next hit it takes ignores its armour plate and deals 10 HP extra.',
+    offer: '{op} could load rounds that eat through whatever is already burning.',
+  },
+  secondWind: {
+    id: 'secondWind', name: 'Second Wind', family: 'payoff', word: 'Wind', immune: [], draft: true,
+    pieces: [{ when: 'onKill', if: { targetHas: 'any' }, who: 'self', what: 'refresh' }],
+    slot: 'payload', needs: { cool: 11 },
+    desc: 'Once per fight, dropping a target that carries any status gives back their special move, if they have already used it.',
+    offer: '{op} gets a lift from a clean drop. Enough to do the big move twice.',
+  },
+});
+MOVES.chainReaction = {
+  id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast', draft: true,
+  pieces: [{ when: 'onFall', if: { targetHas: 'dot' }, who: 'group', what: { splash: 0.5 } }],
+  slot: 'move', needs: { tech: 10 },
+  desc: 'Once per fight, when a burning or infected enemy they dropped or put a status on goes down, it bursts: half their hit on every other enemy in its group. Armour takes its share.',
+  offer: '{op} has a way of making one body’s bad day everyone’s.',
+};
+
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4). They replaced Joss's offers (slice 3-ii-b, 2026-11-17,
 // `BUILD_OFFER`), keeping its rhythm so the pace holds: a runner levels up when a skill is ready for them (its stat gates met, its
 // place open, and for a specialisation its jobs on overwatch done) and they have `firstAtJobs` jobs with the crew, then `everyJobs`

@@ -3,6 +3,17 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Combo batch 1, the payoffs (2026-12-12, drafts; no save change)
+
+Four pieces that cash in what the crew applies, built `draft: true` (never offered) so the sims can be read with the owner first (`drafts/PROPOSAL-combo-batch-1.md`, decision log). New vocabulary words in `fight.js VOCAB`:
+
+- **`targetHas` families:** `HAS_GROUPS` `dot` (infected or burning) and `any` (any status), read by `carries(e, st)`; `statusCount(e)`.
+- **`onLand` + `more`** (Cash In): in `strike`, after the plate and the exposed extra and before the kill check, `moreOf` adds `hp` for each status the target carried as the shot was rolled (`had`), to `cap`; only on a hit past the plate. The line carries `cashed`.
+- **`onFall` + `group` + `splash`** (Chain Reaction, a move): at the end of `fall`, every present runner who dropped the body or put one of its statuses on (`by`) hears it, a tick's fall included (the tick passes the status it took off as `lost`, so the piece still sees it). `blast` spends the move, then lands `splash` x the carrier's hit on each other enemy up in the group through `landHit` (no roll; plates as any hit). Its kills are the carrier's (`fall(t, r)`). Lines `blast`, `blastHit`, `blastCrack`, `blastOut` (kind `blast`, a plain note on the stage until a look is picked).
+- **`self` + `refresh`** (Second Wind): an onKill piece in `fall`'s sources; `refresh` sets the killer's `moved` back to false, once a fight (`r.refreshed`, in `oddsKey`). Line `refresh`.
+
+Corrosive needs no new word (`onHit`/`onCrack` with `targetHas: 'dot'`, apply `exposed` on the target). Tests: `tests/combo-batch1.test.js`. Sweep: `scripts/sim-payoffs.mjs`, `docs/sims/payoffs-2026-12-12.md` (no deaths on cautious or steady; clean wins move 0 to 6 points: the payoffs fire 0.1 to 0.4 times a fight).
+
 ## Police and drones where the story has them (2026-12-11)
 
 Owner: "Do all four" (after a search of which fights have police or droids; decision log). Four changes, each measured against

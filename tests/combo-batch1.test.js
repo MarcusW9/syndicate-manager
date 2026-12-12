@@ -1,0 +1,133 @@
+// Combo batch 1 (2026-12-12; drafts/PROPOSAL-combo-batch-1.md): the payoffs and the words they need. Each piece reads a status family
+// (core/fight.js HAS_GROUPS), never another piece, and all four are drafts: never offered until the owner has read the combo sweep.
+//   Cash In        onLand `more`: 10 HP more a hit past the plate for each status the target carries, at most 3
+//   Corrosive      a hit on a burning or infected body exposes it
+//   Second Wind    once a fight, a kill on a body with any status gives the killer's spent move back
+//   Chain Reaction onFall `splash` on `group`: once a fight, a burning or infected body the carrier dropped or put a status on bursts as it falls
+// Run with: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createNewGame } from '../src/core/state.js';
+import { makeRng } from '../src/core/rng.js';
+import * as F from '../src/core/fight.js';
+import { MOVES, PAYLOADS } from '../src/data/builds.js';
+import { eligiblePieces } from '../src/core/builds.js';
+
+const NEW = ['cashIn', 'corrosive', 'secondWind', 'chainReaction'];
+const foe = (n, o = {}) => ({ n, kind: 'hired', hp: 100, max: 100, absorb: 0, cover: 'open', out: false, fled: false, deck: ['aim'], di: 0, approaching: false, group: 0, infected: null, burning: null, marked: null, exposed: null, shaken: null, pinned: null, ...o });
+const burn = (by = 'jax') => ({ tick: 10, left: 2, by, round: 0, payload: 'incendiary' });
+/** A small fixed fight: jax (combat 30, the build) attacks enemy 1, or hunkers. */
+function fight(build, foes, { hunker = false } = {}) {
+  const crew = createNewGame({ seed: 1 }).crew.filter((o) => o.id === 'jax');
+  crew[0].stats.combat = 30; crew[0].build = { move: null, payload: null, ...build };
+  const b = F.buildFight({ type: 'holdYard', diff: 10, threat: 3, site: 'docks', crew, approach: 'loud', risk: 'steady' }, makeRng(3));
+  for (const r of b.runners) Object.assign(r, { melee: false, hit: F.hitOf(2) });
+  b.enemies = foes;
+  b.hiredTotal = {};
+  F.setOrder(b, 'jax', hunker ? { duty: 'hunker', target: null, fallback: null } : { duty: 'attack', target: 1, fallback: null });
+  return b;
+}
+const HIT = () => 0.3; // a plain hit: lands, not strong, and the wobble's draw is the same every time
+const jax = (b) => b.runners.find((r) => r.id === 'jax');
+
+test('the new words: targetHas reads the families dot and any', () => {
+  for (const w of ['onLand', 'onFall']) assert.ok(F.VOCAB.when.includes(w), w);
+  for (const w of ['group', 'self']) assert.ok(F.VOCAB.who.includes(w), w);
+  for (const w of ['more', 'splash', 'refresh']) assert.ok(F.VOCAB.what.includes(w), w);
+  assert.equal(F.pieceHolds(null, { targetHas: 'dot' }, foe(1, { marked: {} })), false);
+  assert.equal(F.pieceHolds(null, { targetHas: 'dot' }, foe(1, { burning: {} })), true);
+  assert.equal(F.pieceHolds(null, { targetHas: 'dot' }, foe(1, { infected: {} })), true);
+  assert.equal(F.pieceHolds(null, { targetHas: 'any' }, foe(1)), false);
+  assert.equal(F.pieceHolds(null, { targetHas: 'any' }, foe(1, { pinned: {} })), true);
+  assert.equal(F.statusCount(foe(1, { marked: {}, burning: {}, shaken: {} })), 3);
+});
+
+test('the four are drafts: never offered, whatever the stats', () => {
+  const op = { id: 'x', stats: { combat: 30, cool: 30, tech: 30, medical: 30, agility: 30, marksmanship: 30 }, build: null };
+  const offered = eligiblePieces(op).map((p) => p.id);
+  for (const id of NEW) { assert.ok((MOVES[id] ?? PAYLOADS[id])?.draft, `${id} is a draft`); assert.ok(!offered.includes(id), id); }
+});
+
+test('Cash In: 10 HP more a status, at most 3, and nothing on a clean target', () => {
+  const plain = fight({ payload: 'cashIn' }, [foe(1), foe(2)]);
+  F.playRound(plain, HIT);
+  const base = 100 - plain.enemies[0].hp;
+  assert.ok(base > 0);
+  const two = fight({ payload: 'cashIn' }, [foe(1, { marked: { by: 'x', round: 0, payload: 'spotter' }, shaken: { by: 'x', round: 0, payload: 'rout' } }), foe(2)]);
+  const r2 = F.playRound(two, HIT);
+  assert.equal(100 - two.enemies[0].hp, base + 20);
+  assert.equal(r2.lines.find((l) => l.kind === 'attack' && l.enemy === 1)?.cashed, 2, 'the hit says what it cashed');
+  const all = { marked: {}, shaken: {}, pinned: {}, infected: null };
+  const four = fight({ payload: 'cashIn' }, [foe(1, { ...all, burning: { tick: 0, left: 9, by: 'x', round: 99, payload: 'incendiary' } }), foe(2)]);
+  F.playRound(four, HIT);
+  assert.equal(100 - four.enemies[0].hp, base + 30, 'capped at 3');
+});
+
+test('Cash In needs the hit past the plate: a crack cashes nothing', () => {
+  const b = fight({ payload: 'cashIn' }, [foe(1, { absorb: 1, marked: {}, shaken: {} }), foe(2)]);
+  const r = F.playRound(b, HIT);
+  const hit = r.lines.find((l) => l.kind === 'attack' && l.enemy === 1);
+  assert.equal(hit.key, 'attackCrack');
+  assert.equal(b.enemies[0].hp, 100);
+  assert.ok(!hit.cashed);
+});
+
+test('Corrosive: a hit on a burning or infected body exposes it; a clean one is not', () => {
+  const b = fight({ payload: 'corrosive' }, [foe(1, { burning: burn('x') }), foe(2)]);
+  F.playRound(b, HIT);
+  assert.equal(b.enemies[0].exposed?.payload, 'corrosive');
+  const c = fight({ payload: 'corrosive' }, [foe(1, { marked: {} }), foe(2)]);
+  F.playRound(c, HIT);
+  assert.equal(c.enemies[0].exposed, null);
+});
+
+test('Second Wind: a kill on a body with a status gives a spent move back, once a fight', () => {
+  const b = fight({ move: 'counter', payload: 'secondWind' }, [foe(1, { hp: 5, marked: {} }), foe(2, { hp: 5, marked: {} }), foe(3)]);
+  jax(b).moved = true;
+  const r = F.playRound(b, HIT);
+  assert.ok(b.enemies[0].out);
+  assert.equal(jax(b).moved, false, 'the Counter is back');
+  assert.ok(r.lines.some((l) => l.key === 'refresh' && l.actor === 'jax'));
+  jax(b).moved = true;
+  F.setOrder(b, 'jax', { duty: 'attack', target: 2, fallback: null });
+  F.playRound(b, HIT);
+  assert.ok(b.enemies[1].out);
+  assert.equal(jax(b).moved, true, 'only once a fight');
+  // A clean kill gives nothing back.
+  const c = fight({ move: 'counter', payload: 'secondWind' }, [foe(1, { hp: 5 }), foe(2)]);
+  jax(c).moved = true;
+  F.playRound(c, HIT);
+  assert.ok(c.enemies[0].out);
+  assert.equal(jax(c).moved, true);
+});
+
+test('Chain Reaction: a burning body its carrier lit bursts as a tick drops it, on its own group only, once a fight', () => {
+  const b = fight({ move: 'chainReaction' }, [foe(1, { hp: 5, burning: burn() }), foe(2), foe(3), foe(4, { group: 1 }), foe(5, { hp: 5, burning: burn() })], { hunker: true });
+  const r = F.playRound(b, HIT);
+  assert.ok(b.enemies[0].out, 'the tick dropped it');
+  assert.ok(r.lines.some((l) => l.key === 'blast' && l.enemy === 1));
+  for (const e of [b.enemies[1], b.enemies[2]]) assert.ok(e.hp < 100 && e.hp >= 93, `${e.n} took about half a hit (${e.hp})`);
+  assert.equal(b.enemies[3].hp, 100, 'another group is untouched');
+  assert.equal(jax(b).moved, true);
+  assert.equal(r.lines.filter((l) => l.key === 'blast').length, 1, 'enemy 5 fell too, but it is once a fight');
+});
+
+test('Chain Reaction: deaf to a fall it had no part in, and armour takes its share', () => {
+  const b = fight({ move: 'chainReaction' }, [foe(1, { hp: 5, burning: burn('someoneElse') }), foe(2)], { hunker: true });
+  const r = F.playRound(b, HIT);
+  assert.ok(b.enemies[0].out);
+  assert.ok(!r.lines.some((l) => l.key === 'blast'));
+  const c = fight({ move: 'chainReaction' }, [foe(1, { hp: 5, burning: burn() }), foe(2, { absorb: 1 })], { hunker: true });
+  const rc = F.playRound(c, HIT);
+  assert.ok(rc.lines.some((l) => l.key === 'blastCrack' && l.enemy === 2));
+  assert.equal(c.enemies[1].hp, 100);
+  assert.equal(c.enemies[1].absorb, 0);
+});
+
+test('Chain Reaction fires for the killer too: a shot that drops an infected body bursts it', () => {
+  const b = fight({ move: 'chainReaction' }, [foe(1, { hp: 5, infected: { tick: 10, left: 2, by: 'x', round: 0, payload: 'contagion' } }), foe(2)]);
+  const r = F.playRound(b, HIT);
+  assert.ok(b.enemies[0].out);
+  assert.ok(r.lines.some((l) => l.key === 'blast' && l.actor === 'jax'));
+  assert.ok(b.enemies[1].hp < 100);
+});
