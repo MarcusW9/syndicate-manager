@@ -396,6 +396,28 @@ const lcol5 = (st, nm) => `<div class="look lb ps1 lx l-${st}" id="X-${st}"><h3>
   <section class="panel">${head('Ranks', 'S to D')}<div class="pstrip">${['S', 'A', 'B', 'C', 'D'].map((g, i) => `<div class="lface"><img src="face-${(i % 3) + 1}.png" alt="">${wk(g, true)}</div>`).join('')}</div></section></div>`;
 const round15 = `<div class="looks" id="L-5a">${L5.slice(0, 3).map(([a, b]) => lcol5(a, b)).join('')}</div><div class="looks" id="L-5b">${L5.slice(3).map(([a, b]) => lcol5(a, b)).join('')}</div>`;
 
+// ---- Round 16 (owner: "Split through letter and diagonal gap, closer to the bottom right corner; will it appear in other
+// screens, if so please show. Can I also see the same variations with more tilted versions"). (a) Round 15's six, tighter in the
+// corner and slanted harder. (b) Split and cut on every screen that shows another tong's name with a face: a tong's table, New on
+// the street, the Anchor's slate (which already chalks its own S to D), and the Sign sheet. Names here are mockup placeholders.
+const round16a = `<div class="looks" id="L-6a">${L5.slice(0, 3).map(([a, b]) => lcol5(a, b + ', tilted').replace(`class="look lb ps1 lx l-${a}" id="X-${a}"`, `class="look lb ps1 lx tight tilt l-${a}" id="T-${a}"`)).join('')}</div>
+<div class="looks" id="L-6b">${L5.slice(3).map(([a, b]) => lcol5(a, b + ', tilted').replace(`class="look lb ps1 lx l-${a}" id="X-${a}"`, `class="look lb ps1 lx tight tilt l-${a}" id="T-${a}"`)).join('')}</div>`;
+const sface = (n, g, cls = 'lface--sm') => `<div class="lface ${cls}"><img src="face-${n}.png" alt="">${g ? wk(g, true) : ''}</div>`;
+const trow = (n, g, name, sub, read) => `<div class="trow">${sface(n, g)}<div class="trow__m"><p class="lname">${name}</p><p class="lsub" style="margin:0">${sub}</p></div><span class="trow__r${g ? '' : ' q'}">${read}</span></div>`;
+const btile = (n, g, name, anchor) => `<div class="btile">${sface(n, g, '')}<p class="lname" style="font-size:.9rem">${name}</p><p class="bchalk">Anchor: <b>${anchor}</b></p></div>`;
+const scr = (st, nm) => `<div class="look lb ps1 lx tight l-${st}" id="SC-${st}"><h3>${nm}</h3>
+  <section class="panel">${head('Jade Lotus', 'The table')}<div class="body">
+    ${trow(1, 'S', 'Lai Wing-yan "Hush"', 'infiltrator · 26', 'sure read')}${trow(2, 'A', 'Ah-fat Leung "Kettle"', 'muscle · 27', 'first look')}
+    ${trow(3, 'C', 'Tam Kwok "Fuse"', 'tech · 31', 'first look')}${trow(1, null, 'Bo Chen "Lull"', 'medic · 22', 'not seen')}</div></section>
+  <section class="panel">${head('City › Tongs', 'New on the street')}<div class="body">
+    ${trow(2, 'B', 'Kit Ho "Static"', 'driver · 19', 'first look')}${trow(3, 'D', 'Ping Yau "Brick"', 'muscle · 18', 'first look')}${trow(1, null, 'Ming Lo "Chalk"', 'tech · 20', 'not seen')}</div></section>
+  <section class="panel">${head('Book', "The Anchor's slate")}<div class="body"><div class="bgrid">
+    ${btile(1, 'A', 'Somchai', 'A')}${btile(2, 'B', 'Kettle', 'S')}${btile(3, 'S', 'Hush', 'A')}${btile(1, null, 'Lull', 'B')}</div>
+    <p class="small muted" style="margin:8px 0 0">The corner letter is our scout's; the chalk under it is the Anchor's. Kettle: chalked S, our scout says B.</p></div></section>
+  <section class="panel">${head('Sign', 'Somchai Suksawat')}<div class="body"><div class="who" style="padding:0">${sface(1, 'A', 'lface--big')}<div><p class="lname">Sign Somchai?</p><p class="lsub" style="margin:2px 0">About ¥400 a week · ¥3,400 today</p><p class="small" style="margin:0">Jax: better than most on The Street.</p></div></div>
+    <div class="r3traits" style="margin-top:10px"><span>Sign</span><span>Not now</span></div></div></section></div>`;
+const round16b = `<div class="looks" id="L-6c">${scr('xsplit', 'Split, on the other screens')}${scr('xcut', 'Cut, on the other screens')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -703,6 +725,15 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .l-xstripe .wk b{text-shadow:0 1px 2px #000!important}
 .l-xstripe .wk b::before{content:'';display:inline-block;width:3px;height:.72em;margin-right:3px;background:var(--mid);vertical-align:-.02em;box-shadow:0 1px 1px #000}
 
+/* Round 16: tighter in the corner, slanted harder, and the other screens. */
+.lx.tight .lface .wk{right:1px!important;bottom:-2px!important}
+.lx.tilt .wk b{transform:skewX(-18deg)!important}
+.lface--sm{flex:0 0 44px;width:44px;height:44px}.lface--sm img{width:44px;height:44px}.lx .lface--sm .wk--big b{font-size:1.1rem!important}
+.trow{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line)}.trow:last-child{border-bottom:0}
+.trow__m{flex:1;min-width:0}.trow__m .lname{font-size:.95rem}.trow__r{font:700 .78rem var(--display);letter-spacing:.06em;color:#5fe0a5}.trow__r.q{color:var(--muted)}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.btile{display:flex;flex-direction:column;gap:4px}.btile .lface{width:64px;height:64px}
+.bchalk{margin:0;font-size:.8rem;color:var(--muted)}.bchalk b{font:700 1rem var(--display);color:#f2d541}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -781,7 +812,9 @@ ${round13}
 <div class="round"><h1 class="intro" style="padding:0">Round 14: smaller, in the portrait's corner</h1><p class="muted">Owner: "could I see it smaller in the bottom right of the portrait, extrude and split".</p></div>
 ${round14}
 <div class="round"><h1 class="intro" style="padding:0">Round 15: flat cyberpunk letters in the corner</h1><p class="muted">Owner: "Are there other flat styles, cyberpunk-like, that might be good there, and the S should definitely be a different colour at least".</p></div>
-${round15}</body></html>`;
+${round15}
+<div class="round"><h1 class="intro" style="padding:0">Round 16: tilted, tighter in the corner, and the other screens</h1><p class="muted">Owner: "Split through letter and diagonal gap closer to bottom right corner, will it appear in other screens, if so please show. Can I also see the same variations with more tilted versions".</p></div>
+${round16a}${round16b}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -801,6 +834,8 @@ for (const [i, [st]] of L2.entries()) await p.locator('.l-' + st).first().screen
 for (const [i, [st]] of L3.entries()) await p.locator('.l-' + st).first().screenshot({ path: `${here}people-${i + 9}-${st}.png` });
 for (let i = 1; i <= 4; i++) await p.locator('#P4-' + i).screenshot({ path: `${here}portrait-${i}.png` });
 for (const [i, [st]] of L5.entries()) await p.locator('#X-' + st).screenshot({ path: `${here}flat-${i + 1}-${st}.png` });
+for (const [i, [st]] of L5.entries()) await p.locator('#T-' + st).screenshot({ path: `${here}tilt-${i + 1}-${st}.png` });
+for (const st of ['xsplit', 'xcut']) await p.locator('#SC-' + st).screenshot({ path: `${here}screens-${st}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
