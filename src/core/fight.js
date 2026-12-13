@@ -646,7 +646,7 @@ export const VOCAB = {
   if: ['enemiesUp', 'targetHas', 'targetTag', 'loaded', 'inBurst'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
   // targetHas: a status, or a family of them (HAS_GROUPS: 'dot', infected or burning; 'any', any status; 2026-12-12)
   // onAim (2026-12-12, the uptime pass): the runner has no named target and is choosing one; `loaded` is the enemy carrying the most statuses (none: no say).
-  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'self', 'loaded'], // shooter: the enemy whose shot missed; group: every other enemy up in the body's group; self: the runner
+  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'self', 'loaded', 'loadedFirst'], // shooter: the enemy whose shot missed; group: every other enemy up in the body's group; self: the runner
   what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'more', 'splash', 'refresh', 'aim'], // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned'],
 };
@@ -770,9 +770,12 @@ function tryDuty(b, r, duty, target, priority, res) {
         const up = enemyOrder(b, enemiesUp(b), priority);
         // A burst's targets: the nearest in the rules' order (Ricochet), or, for a piece that says `loaded`, the enemies carrying statuses, most first
         // (Cash In as a move, 2026-12-13); the rules' order breaks a tie.
-        const loaded = piecesOn(r, 'onAttack').find((x) => x.from === mv && x.piece.what === 'burst')?.piece.who === 'loaded';
-        const line = loaded ? up.filter((x) => statusCount(x) > 0).sort((x, y) => statusCount(y) - statusCount(x)) : up;
-        const first = loaded ? line[0] : up.find((x) => x === e) ?? up[0];
+        // `loadedFirst` (2026-12-13): the loaded most first, then the rest in the rules' order, so the burst always has `reach` bodies to go through.
+        const rule = piecesOn(r, 'onAttack').find((x) => x.from === mv && x.piece.what === 'burst')?.piece.who;
+        const byLoad = (x, y) => statusCount(y) - statusCount(x);
+        const line = rule === 'loaded' ? up.filter((x) => statusCount(x) > 0).sort(byLoad)
+          : rule === 'loadedFirst' ? [...up.filter((x) => statusCount(x) > 0).sort(byLoad), ...up.filter((x) => !statusCount(x))] : up;
+        const first = rule === 'loaded' || rule === 'loadedFirst' ? line[0] : up.find((x) => x === e) ?? up[0];
         const hit = [first, ...line.filter((x) => x !== first)].slice(0, mv.reach);
         for (const x of hit) (res.damage[x.n] ??= []).push({ ap: r.ap, hit: r.hit ?? FIGHT.hit });
         return { kind: 'burst', move: mv.id, enemy: first.n, enemies: hit.map((x) => x.n) };

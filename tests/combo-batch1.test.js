@@ -186,3 +186,15 @@ test('Cash In as a move needs a gun, like Ricochet', () => {
   jax(b).melee = true;
   assert.equal(F.moveReady(b, jax(b)), null);
 });
+
+test('a burst that says loadedFirst goes through the loaded most first, then fills out with the rest in the rules\' order', () => {
+  MOVES.testFill = { ...MOVES.cashInMove, id: 'testFill', draft: true, pieces: [{ when: 'onAttack', if: { loaded: 1 }, who: 'loadedFirst', what: 'burst' }, MOVES.cashInMove.pieces[1]] };
+  try {
+    const b = fight({ move: 'testFill' }, [foe(1), foe(2), foe(3, { marked: st() }), foe(4)]);
+    const a = F.previewRound((F.startRound(b, HIT), b)).actions.find((x) => x.who === 'jax');
+    assert.equal(a.kind, 'burst');
+    assert.deepEqual(a.targets, [3, 1, 2], 'the loaded one, then the others from the lowest number');
+    const clean = fight({ move: 'testFill' }, [foe(1), foe(2)]);
+    assert.notEqual(F.previewRound((F.startRound(clean, HIT), clean)).actions.find((x) => x.who === 'jax').kind, 'burst', 'nobody loaded: it holds back');
+  } finally { delete MOVES.testFill; }
+});
