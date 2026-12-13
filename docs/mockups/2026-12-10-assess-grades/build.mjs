@@ -447,6 +447,44 @@ const round18 = `<div class="looks" id="L-8">${V18.map(([a, b]) => scrV(a, b)).j
 const round19 = `<div class="looks" id="L-9">${vcard('combofix', 'Fixed combine, the S edged in purple').replace('id="V-combofix"', 'id="V9-card"').replace('vx v-combofix', 'vx v-combofix spurple')}</div><div class="looks">
 ${scrV('combofix', 'Fixed combine, the S edged in purple, at real size').replace('id="SV-combofix"', 'id="SV9"').replace('vx v-combofix', 'vx v-combofix spurple')}</div>`;
 
+// ---- Round 20 (owner: "could the slate use a different judgement system since it's more like form?" then "Ok mockup how it
+// looks with this"): the Anchor's slate drops its letters for chalk tallies of 正 (the street's talk, five strokes to one, each
+// with a word), so S to D belongs to our scout alone. The slate, a name's page, and the key. Names are mockup placeholders.
+const TALLY = ['M8 8H32', 'M20 8V32', 'M20 20H30', 'M11 20V32', 'M5 32H35'];
+const tally = (n, size = 34) => `<svg class="tally" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#chalk)">${TALLY.map((d, i) => `<path d="${d}" class="${i < n ? 'on' : 'off'}"/>`).join('')}</g></svg>`;
+const TALK = [[5, 'Talk of the city'], [4, 'Hot'], [3, 'Rising'], [2, 'Known'], [1, 'Whispered']];
+const seal20 = (t, c) => `<span class="sseal" style="background:${c}">${t}</span>`;
+const stile = (face, g, name, seal, move, tag) => `<div class="stile2"><div class="lface lface--sm"><img src="face-${face}.png" alt="">${g ? wk(g, true) : ''}</div>${seal}${move ? `<i class="mv2 mv2--${move === '▼' ? 'down' : 'up'}">${move}</i>` : ''}<span class="tname">${name}</span>${tag ? `<span class="ttag">${tag}</span>` : ''}</div>`;
+const JL = seal20('JL', '#2f8f6a'), KW = seal20('KW', '#8a5a2b'), RD = seal20('RD', '#7a2f4f'), OUR = seal20('◆', '#1f6f7a');
+const SLATE = [
+  [5, [[2, 'B', 'Kettle', JL, '▲', 'rated too high'], [3, null, 'Brass', RD, '', '']]],
+  [4, [[1, 'S', 'Hush', JL, '', ''], [2, null, 'Vine', KW, '▼', ''], [3, null, 'Drizzle', OUR, '▲', '']]],
+  [3, [[3, null, 'Fuse', JL, 'NEW', ''], [1, 'A', 'Tally', RD, '', '']]],
+  [2, [[1, 'A', 'Somchai', KW, '', 'rated too low'], [2, null, 'Lull', JL, '', ''], [3, 'C', 'Pick', KW, '▼', '']]],
+  [1, [[2, null, 'Static', RD, '', ''], [1, 'B', 'Ming', KW, 'NEW', '']]],
+];
+const slate20 = `<section class="panel">${head('‹ Tongs', "Book // The Anchor's slate", 'Chalked Monday')}<div class="body">
+  <div class="bk20"><div class="bk20__t">${tally(5, 44)}<div><h1 class="bk20__h">The Anchor's Book</h1><p class="small muted" style="margin:4px 0 0">Once a month the elders chalk who the street is talking about. Talk, not truth: it flatters some and misses others. Scouting is how you know.</p></div></div></div>
+  <div class="slate2">${SLATE.map(([n, tiles]) => `<div class="band2"><div class="band2__k">${tally(n)}<span>${TALK.find((t) => t[0] === n)[1]}</span></div><div class="band2__names">${tiles.map((t) => stile(...t)).join('')}</div></div>`).join('')}</div>
+  <div class="key20 key20--2"><span class="key20__i">${tally(3, 26)}</span><span>Chalk: what the street says.</span><span class="key20__i">${wk('A', true)}</span><span>A letter on a face: what our scout saw.</span></div></div></section>`;
+const name20 = `<section class="panel">${head('‹ Leads', 'Name // with K&amp;W Holdings')}
+  <div class="who lwho"><div class="lface lface--big"><img src="face-1.png" alt="">${wk('A', true)}</div><div><span class="badge">KW</span><h1>Somchai Suksawat</h1><p class="small" style="margin:2px 0 0">Infiltrator · 24</p></div></div>
+  <div class="body" style="padding-top:0"><div class="two20">
+    <div class="two20__c"><span class="eyebrow">Our scout</span><div class="two20__v">${wk('A', true)}<span>Better than most</span></div><p class="small muted" style="margin:4px 0 0">Jax, a first look.</p></div>
+    <div class="two20__c"><span class="eyebrow">The Anchor's slate</span><div class="two20__v">${tally(2, 34)}<span>Known</span></div><p class="small muted" style="margin:4px 0 0">Chalked this month.</p></div></div>
+    <p class="small" style="margin:12px 0 0">From what we have seen, the slate rates them too low.</p></div></section>`;
+const sheet20 = `<section class="panel">${head('Grades', 'What the marks mean')}<div class="body">
+  <p class="eyebrow" style="margin:0 0 6px">Our scout's letter, S to D</p>
+  <p class="small" style="margin:0 0 10px">How good they are now, against the whole city. Only for names we have scouted; a first look can be wrong.</p>
+  <div class="key20" style="margin:0 0 14px;border:0;padding:0">${['S', 'A', 'B', 'C', 'D'].map((g) => wk(g, true)).join('')}</div>
+  <p class="eyebrow" style="margin:0 0 6px">The Anchor's chalk</p>
+  <p class="small" style="margin:0 0 10px">How much the street talks about them this month. Fame, form and age, and the elders' own taste.</p>
+  ${TALK.map(([n, w]) => `<div class="talkrow">${tally(n, 28)}<span>${w}</span></div>`).join('')}</div></section>`;
+const round20 = `<svg width="0" height="0" style="position:absolute"><filter id="chalk"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
+<div class="looks" id="L-20"><div class="look lb ps1 lx tight vx v-combofix" id="R20-slate"><h3>The Anchor's slate, in chalk</h3>${slate20}</div>
+<div class="look lb ps1 lx tight vx v-combofix" id="R20-name"><h3>A name's page: both judges</h3>${name20}</div>
+<div class="look lb ps1 lx tight vx v-combofix" id="R20-key"><h3>The key (opens on a tap)</h3>${sheet20}</div></div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -788,6 +826,25 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .spurple .wk--S b{-webkit-text-stroke:1.1px #b56cff;paint-order:stroke fill}
 .spurple .wk--big.wk--S b{-webkit-text-stroke:1.3px #b56cff}.spurple .vspec .wk--S b{-webkit-text-stroke:2px #b56cff}
 
+/* Round 20: the slate in chalk tallies. */
+.tally path{fill:none;stroke-linecap:round;stroke-width:3.4}.tally .on{stroke:#ece6d3}.tally .off{stroke:#ece6d3;opacity:.07}.tally{flex:none}
+.bk20__t{display:flex;gap:14px;align-items:flex-start}.bk20__h{margin:0;font:700 1.35rem var(--display);letter-spacing:.06em;text-transform:uppercase}
+.slate2{margin:4px 12px 12px;padding:10px;background:#15191c;border:1px solid #2a3036;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.band2{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(236,230,211,.16)}.band2:last-child{border-bottom:0}
+.band2__k{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.band2__k span{font:600 .72rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:#d9d2bd;line-height:1.1}
+.band2__names{display:flex;flex-wrap:wrap;gap:10px}
+.stile2{position:relative;display:flex;flex-direction:column;align-items:center;width:58px;gap:2px}
+.sseal{position:absolute;top:-4px;left:2px;display:grid;place-items:center;width:18px;height:18px;font:700 .55rem var(--display);color:#fff;box-shadow:0 0 0 1px #0a0c0f}
+.mv2{position:absolute;top:-4px;right:2px;font:700 .6rem var(--display);font-style:normal;padding:1px 3px;background:#0a0c0f}.mv2--up{color:#5fe0a5}.mv2--down{color:#ff6b6b}
+.tname{font:600 .78rem var(--display);letter-spacing:.03em}.ttag{font-size:.62rem;line-height:1.1;text-align:center;color:#f2d541}
+.key20{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 12px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.key20__i{display:inline-flex;align-items:center;justify-content:center}.key20--2{display:grid;grid-template-columns:34px 1fr;row-gap:6px}.vx .key20--2 .wk--big b{font-size:1.5rem}.key20 .wk{position:relative}
+.two20{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two20__c{border:1px solid var(--line);padding:10px}
+.two20__v{display:flex;align-items:center;gap:10px;margin-top:6px;font:700 1rem var(--display);min-height:44px}
+.two20__v .wk{position:relative}.vx .two20__v .wk--big b{font-size:2.2rem}.vx .key20 .wk--big b{font-size:2rem}
+.talkrow{display:flex;align-items:center;gap:10px;min-height:34px;font:600 .9rem var(--display);letter-spacing:.04em}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -874,7 +931,9 @@ ${round17}
 <div class="round"><h1 class="intro" style="padding:0">Round 18: the combine at its real size</h1><p class="muted">Owner: "Well can I see it at the small view to check".</p></div>
 ${round18}
 <div class="round"><h1 class="intro" style="padding:0">Round 19: the S edged in purple</h1><p class="muted">Owner: "and can the S have a very thin purple outline".</p></div>
-${round19}</body></html>`;
+${round19}
+<div class="round"><h1 class="intro" style="padding:0">Round 20: the slate in chalk, the letter for our scout</h1><p class="muted">Owner: "could the slate use a different judgement system since it's more like form?" then "Ok mockup how it looks with this".</p></div>
+${round20}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -900,6 +959,7 @@ for (const [i, [st]] of V17.entries()) await p.locator('#V-' + st).screenshot({ 
 for (const [i, [v]] of V18.entries()) await p.locator('#SV-' + v).screenshot({ path: `${here}small-${i + 1}-${v}.png` });
 await p.locator('#V9-card').screenshot({ path: `${here}s-purple-card.png` });
 await p.locator('#SV9').screenshot({ path: `${here}s-purple-small.png` });
+for (const f of ['slate', 'name', 'key']) await p.locator('#R20-' + f).screenshot({ path: `${here}chalk-${f}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
