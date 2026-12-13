@@ -531,6 +531,12 @@ const round21 = `<div class="looks" id="L-21"><div class="look lb ps1 lx tight v
 <div class="look lb ps1 lx tight vx v-combofix" id="R21-name"><h3>A name's page: our scout and the list</h3>${name21}</div>
 <div class="look lb ps1 lx tight vx v-combofix" id="R21-key"><h3>The key (opens on a tap)</h3>${key21}</div></div>`;
 
+// ---- Round 22 (owner, on the list's row faces: "I'd just debate, the S looks easy to tell?"): at 44 px the cut runs along the
+// S's spine and it reads like a "$". Four fixes for the small faces only, each on a row of S to D.
+const F22 = [['', 'As now: 1.1rem, scanlines and a cut'], ['z1', 'Bigger: 1.4rem'], ['z1 z2', 'Bigger, scanlines only (no cut when small)'], ['z1 z3', 'Bigger and solid, with a dark edge (effects only on big portraits)']];
+const row22 = (cls, nm) => `<div class="r22 ${cls}"><p class="eyebrow" style="margin:0 0 6px">${nm}</p><div class="r22__f">${['S', 'A', 'B', 'C', 'D'].map((g, i) => `<div class="lface lface--sm"><img src="face-${(i % 3) + 1}.png" alt="">${wk(g, true)}</div>`).join('')}</div></div>`;
+const round22 = `<div class="looks"><div class="look lb ps1 lx tight vx v-combofix" id="R22"><h3>The letter on a 44 px face: four fixes</h3><section class="panel"><div class="body">${F22.map(([c, n]) => row22(c, n)).join('')}</div></section></div></div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -905,6 +911,12 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .rband--shut{display:flex;align-items:center;gap:10px;min-height:48px;padding:0}.rband--shut .rband__h{margin:0;flex:0 0 auto}.rband__n{flex:1;font-size:.82rem;color:var(--muted)}.rband__go{font:700 1.2rem var(--display);color:var(--a2)}
 .rbig{font:700 2.2rem/1 var(--display);color:#ece6d3}
 
+/* Round 22: the small faces. */
+.r22{padding:10px 0;border-bottom:1px solid var(--line)}.r22:last-child{border-bottom:0}.r22__f{display:flex;gap:14px}
+.vx .r22.z1 .lface--sm .wk--big b{font-size:1.4rem!important}
+.vx .r22.z2 .lface--sm .wk b{mask:repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 4.2px)}
+.vx .r22.z3 .lface--sm .wk b{mask:none}.vx .r22.z3 .lface--sm .wk{filter:drop-shadow(0 0 1px #000) drop-shadow(1px 1px 0 #000)}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -995,7 +1007,9 @@ ${round19}
 <div class="round"><h1 class="intro" style="padding:0">Round 20: the slate in chalk, the letter for our scout</h1><p class="muted">Owner: "could the slate use a different judgement system since it's more like form?" then "Ok mockup how it looks with this".</p></div>
 ${round20}
 <div class="round"><h1 class="intro" style="padding:0">Round 21: the Anchor's list, top 50</h1><p class="muted">Owner: "should they just have the rating as a top list, 1-10, 11-20 ... the clearest best should be in and around where they deserve".</p></div>
-${round21}</body></html>`;
+${round21}
+<div class="round"><h1 class="intro" style="padding:0">Round 22: the letter on a small face</h1><p class="muted">Owner: "I'd just debate, the S looks easy to tell?"</p></div>
+${round22}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -1023,6 +1037,7 @@ await p.locator('#V9-card').screenshot({ path: `${here}s-purple-card.png` });
 await p.locator('#SV9').screenshot({ path: `${here}s-purple-small.png` });
 for (const f of ['slate', 'name', 'key']) await p.locator('#R20-' + f).screenshot({ path: `${here}chalk-${f}.png` });
 for (const f of ['list', 'name', 'key']) await p.locator('#R21-' + f).screenshot({ path: `${here}top50-${f}.png` });
+await p.locator('#R22').screenshot({ path: `${here}small-face-fixes.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
