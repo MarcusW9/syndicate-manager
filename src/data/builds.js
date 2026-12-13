@@ -256,13 +256,13 @@ MOVES.cashInMove = {
 // it, with the cash bonus (10 HP more for each status it carries, at most 3). At most once a round and twice a fight; a close fighter needs it in reach.
 // Owner, 2026-12-13: this is the one called Cash In (the burst above is the shelved version). Id stays `rend`; draft numbers and wording; no look yet.
 MOVES.rend = {
-  id: 'rend', name: 'Cash In', uses: 2, look: 'slash', said: 'rend', draft: true,
+  id: 'rend', name: 'Cash In', uses: 3, look: 'slash', said: 'rend', draft: true,
   pieces: [
     { when: 'onApplied', who: 'target', what: 'attack' },
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
   ],
   slot: 'move', needs: { combat: 9, cool: 9 },
-  desc: 'Cash in on the crew\'s work: twice per fight, whenever anyone puts a status on an enemy, they take a free shot at it, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
+  desc: 'Cash in on the crew\'s work: three times per fight, whenever anyone puts a status on an enemy, they take a free shot at it, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
   offer: '{op} waits for the crew to put someone in trouble, then cashes in: a free shot that pays for every status.',
 };
 MOVES.chainReaction = {

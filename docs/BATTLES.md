@@ -5,7 +5,7 @@ Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close c
 
 ## Rend (2026-12-13, draft; no save change)
 
-`MOVES.rend` (`draft: true`, never offered): `{ when: 'onApplied', who: 'target', what: 'attack' }` plus the Cash In bonus (`onLand`, `inMove`). `onApplied` fires inside `put`, after a status is laid on a body by a hit or a crack (not by Contagion's jump, which skips `put`); `what: 'attack'` is a free `strike` (mode `'rend'`, lines `rend*`, flagged `rend`) through `rendOn`. Limits: `uses` a fight (2), once a round per carrier (`r.rendRound`), a close fighter only if the body is in reach, nothing while the carrier is down, fled or out. The bonus applies to the rend only. Sim: `docs/sims/rend-2026-12-13.md`. Tests: `tests/combo-batch1.test.js`.
+`MOVES.rend` (`draft: true`, never offered): `{ when: 'onApplied', who: 'target', what: 'attack' }` plus the Cash In bonus (`onLand`, `inMove`). `onApplied` fires inside `put`, after a status is laid on a body by a hit or a crack (not by Contagion's jump, which skips `put`); `what: 'attack'` is a free `strike` (mode `'rend'`, lines `rend*`, flagged `rend`) through `rendOn`. Limits: `uses` a fight (3 since the owner's pick, 2026-12-13), once a round per carrier (`r.rendRound`), a close fighter only if the body is in reach, nothing while the carrier is down, fled or out. The bonus applies to the rend only. Sim: `docs/sims/rend-2026-12-13.md`. Tests: `tests/combo-batch1.test.js`.
 
 ## Combo batch 1, the payoffs (2026-12-12, drafts; no save change)
 

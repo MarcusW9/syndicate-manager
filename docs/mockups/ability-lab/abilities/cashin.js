@@ -52,7 +52,7 @@
   Kit.ability({
     id: 'cashin', name: 'Cash In',
     decided: 'Shroud rising, blue, nothing flowing to the carrier (owner, 2026-12-13). Built in fightstage.js (the shroud step).',
-    rules: 'Twice a fight, when anyone on the crew puts a status on an enemy, the carrier takes a free shot at it, hitting 10 HP harder for each status it carries (up to 30).',
+    rules: 'Three times a fight, when anyone on the crew puts a status on an enemy, the carrier takes a free shot at it, hitting 10 HP harder for each status it carries (up to 30).',
     variants: [
       { id: 'now', tag: 'Now', name: 'A plain extra shot', note: 'Not drawn yet: an ordinary bolt a beat after the status lands. Free, but nothing says why it happened or what it is worth.',
         async play(u) { const t = P(u, 'g2'); await bolt(u, P(u, 'V'), t, COL.burn, 200); ring(u, t, COL.burn, 16, 400); dmg(u, 'g2', 4); await wait(350); await bolt(u, P(u, 'K'), t, '#ffd84a', 200); sparks(u, t, '#fff', 4, 6); dmg(u, 'g2', 12); float(u, t, '−12'); await wait(600); } },

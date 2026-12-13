@@ -247,8 +247,8 @@ test('Rend: once a round, twice a fight, and its own hit cannot answer itself', 
 
 test('Rend: a carrier who is down does not answer; a spent one does not either', () => {
   const b = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
-  by(b, 'jax').rends = 2;
-  assert.ok(!F.playRound(b, HIT).lines.some((l) => /^rend/.test(l.key)), 'spent: two a fight');
+  by(b, 'jax').rends = 3;
+  assert.ok(!F.playRound(b, HIT).lines.some((l) => /^rend/.test(l.key)), 'spent: three a fight');
   const c = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
   by(c, 'jax').down = true;
   assert.ok(!F.playRound(c, HIT).lines.some((l) => /^rend/.test(l.key)), 'down');
