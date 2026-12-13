@@ -1,6 +1,6 @@
 # Skill Text Reviewer: evals
 
-The agent is `.claude/agents/skill-text-reviewer.md`. It checks a skill's player-facing text for three things: correct against the code or rules, makes sense to a new player, not verbose. Run each prompt below as its own `skill-text-reviewer` agent, without giving it the expected answer. Re-run them all after any change to the agent's file.
+The agent is `.github/agents/skill-text-reviewer.agent.md` (Copilot's Skill Text Reviewer); `.claude/agents/skill-text-reviewer.md` runs the same profile from Claude Code. It checks a skill's player-facing text for three things: correct against the code or rules, makes sense to a new player, not verbose. Run each prompt below as its own `skill-text-reviewer` agent, without giving it the expected answer. Re-run them all after any change to the profile.
 
 The cases review old wording from git where we know what was wrong. The fight code they are checked against hasn't changed since. If a rule changes on purpose, update the expected result here.
 
