@@ -354,6 +354,22 @@ const round11 = `<div class="looks" id="N-1">${N_LOOKS.slice(0, 3).map(([a, b]) 
 <div class="looks"><div class="look" id="D1"><h3>Tracker style, the grades box</h3><div class="ipane">${gradesD()}</div></div>
 <div class="look" id="D1page"><h3>Tracker style, on the page</h3>${r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesD() + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'))}</div></div>`;
 
+// ---- Round 12 (owner: "Can I see this on the characters themselves"): the letters on the people. The Leads list as roster
+// cards (portraits cut from docs/screenshots/2026-12-10-suppress-rake/18-crew.png), the overall rank on the portrait's corner,
+// a small letter on each stat tile; and the name's page header with the rank beside the face. Three of round 11's bare letters.
+const LEADS = [
+  { face: 'face-1.png', name: 'Somchai Suksawat', nick: 'Ghost', sub: 'infiltrator · 24 · K&amp;W', tag: 'first look', g: fitScore, tiles: [['STL', 17, 'S'], ['AGI', 13, 'A'], ['HAK', 12, 'A']] },
+  { face: 'face-2.png', name: 'Ah-fat Leung', nick: 'Kettle', sub: 'muscle · 27 · Jade Lotus', tag: 'sure read', g: 'B', tiles: [['SHO', 13, 'A'], ['STR', 12, 'B'], ['NRV', 7, 'C']] },
+  { face: 'face-3.png', name: 'Mei Tsang', nick: 'Static', sub: 'tech · 20 · K&amp;W', tag: 'not seen', g: null, tiles: [['HAK', '?'], ['STL', '?'], ['NRV', '?']] },
+];
+const lcard = (l) => `<div class="lcard"><div class="lface"><img src="${l.face}" alt="">${l.g ? wk(l.g, true) : ''}</div><div class="lmain">
+  <p class="lname">${l.name} <q>"${l.nick}"</q></p><p class="lsub">${l.sub}</p><span class="ltag${l.g ? '' : ' ltag--q'}">${l.tag}</span>
+  <div class="ltiles">${l.tiles.map(([ab, v, g]) => `<div class="ltile"><i>${ab}</i><b>${v}</b>${g ? wk(g) : ''}</div>`).join('')}</div></div></div>`;
+const lhead = `<section class="panel">${head('‹ Leads', 'Name // with K&amp;W Holdings')}
+  <div class="who lwho"><div class="lface lface--big"><img src="face-1.png" alt="">${wk(fitScore, true)}</div><div><span class="badge">KW</span><h1>Somchai Suksawat</h1><p class="small">Infiltrator · <b>better than most</b> on The Street</p></div></div></section>`;
+const lcol = (st, nm) => `<div class="look l-${st}"><h3>${nm}</h3>${lhead}<section class="panel">${head('Roster', 'Leads (3)')}<div class="body">${LEADS.map(lcard).join('')}</div></section></div>`;
+const round12 = `<div class="looks" id="L-1">${lcol('extrude', 'Extrude')}${lcol('glow', 'Glow')}${lcol('chrome', 'Chrome')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -567,6 +583,31 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .dbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,color-mix(in srgb,var(--mid) 90%,#fff),var(--mid));opacity:.55}
 .dbar span,.dbar em{position:relative;font:400 .82rem 'Inter',sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 1px #000}
 
+/* Round 12: the letters on the people. The bare letter rules reach these through the l-<look> wrapper. */
+.l-extrude .wk,.l-glow .wk,.l-chrome .wk{clip-path:none;background:none;width:auto;min-width:16px;height:22px;flex-basis:auto;overflow:visible}
+.l-extrude .wk i,.l-glow .wk i,.l-chrome .wk i{display:none}
+.l-extrude .wk b,.l-glow .wk b,.l-chrome .wk b{font-size:1.2rem}
+.l-extrude .wk--big b,.l-glow .wk--big b,.l-chrome .wk--big b{font-size:2.3rem}
+.l-extrude .wk b{color:var(--mid);text-shadow:1px 1px 0 var(--lo),2px 2px 0 var(--lo),3px 3px 2px #000}
+.l-extrude .wk--big b{text-shadow:1px 1px 0 var(--lo),2px 2px 0 var(--lo),3px 3px 0 var(--lo),4px 4px 0 var(--lo),5px 5px 4px #000}
+.l-glow .wk b{color:var(--hi);text-shadow:0 0 3px var(--mid),0 0 8px var(--mid),0 0 14px var(--mid),1px 1px 0 #000}
+.l-chrome .wk b{background:linear-gradient(180deg,#fff 0,var(--hi) 30%,var(--mid) 50%,var(--lo) 51%,var(--mid) 80%,var(--hi));-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1px #07090c;filter:drop-shadow(1px 2px 0 #07090c) drop-shadow(0 0 6px color-mix(in srgb,var(--mid) 40%,transparent))}
+.l-chrome .wk--big b{-webkit-text-stroke:1.5px #07090c}
+.lcard{display:flex;gap:12px;padding:12px;margin:0 0 10px;border:1px solid var(--line);background:#11141a}
+.lface{position:relative;flex:0 0 64px;width:64px;height:64px;align-self:flex-start}
+.lface img{width:64px;height:64px;display:block;image-rendering:auto}
+.lface .wk{position:absolute;right:-8px;bottom:-10px}
+.lface--big{flex-basis:84px;width:84px;height:84px}.lface--big img{width:84px;height:84px}.lface--big .wk b{font-size:2.9rem!important}
+.lmain{flex:1;min-width:0}.lname{margin:0;font:600 1.02rem var(--body,system-ui)}.lname q{quotes:none;font-weight:400}
+.lsub{margin:2px 0 6px;color:var(--muted);font-size:.9rem}
+.ltag{display:inline-block;padding:3px 8px;font:700 .8rem var(--display);letter-spacing:.06em;background:#163126;color:#5fe0a5}.ltag--q{background:#20242c;color:var(--muted)}
+.ltiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.ltile{position:relative;padding:6px 8px;border:1px solid var(--line);min-height:44px}
+.ltile i{display:block;font:700 .72rem var(--display);letter-spacing:.1em;color:var(--muted);font-style:normal}.ltile b{font:700 1.15rem var(--display)}
+.ltile .wk{position:absolute;right:6px;bottom:6px}
+.lwho{align-items:center}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -636,7 +677,9 @@ ${round9}
 <div class="round"><h1 class="intro" style="padding:0">Round 10: more along the metal / neon / rank lines</h1><p class="muted">Owner: "can I see more variations along these lines". Six more in the same family: the game's font slanted, cut corners, the rank colours (S gold, A green, B silver, C orange, D red), small.</p></div>
 ${round10}
 <div class="round"><h1 class="intro" style="padding:0">Round 11: naked letters, and a tracker style</h1><p class="muted">Owner, on round 8's bare rank letter: "Can we try the naked letter variations and one in destiny style". Six letters with no plate, then one with square tiles and bars like a shooter's tracker.</p></div>
-${round11}</body></html>`;
+${round11}
+<div class="round"><h1 class="intro" style="padding:0">Round 12: the letters on the people</h1><p class="muted">Owner: "Can I see this on the characters themselves". The Leads list as roster cards, the overall rank on the portrait, a letter on each stat tile; the name's page with the rank by the face. Three bare letters: extrude, glow, chrome.</p></div>
+${round12}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -651,6 +694,8 @@ for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0
 for (const [i, st] of ['darkmetal', 'cutout', 'split', 'tag', 'diamond', 'foil'].entries()) await p.locator('.iwrap.w-' + st).screenshot({ path: `${here}w-${i + 1}-${st}.png` });
 for (const [i, [st]] of N_LOOKS.entries()) await p.locator('.vbox.n-' + st).screenshot({ path: `${here}n-${i + 1}-${st}.png` });
 for (const f of ['N-1', 'N-2', 'D1', 'D1page']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
+for (const [i, st] of ['extrude', 'glow', 'chrome'].entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 1}-${st}.png` });
+await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });
