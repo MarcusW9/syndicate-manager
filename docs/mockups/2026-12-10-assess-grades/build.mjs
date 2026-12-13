@@ -373,6 +373,14 @@ const round12 = `<div class="looks" id="L-1">${lcol('extrude', 'Extrude')}${lcol
 const L2 = [['hollow', 'Hollow'], ['slash', 'Slash'], ['speed', 'Speed'], ['rank', 'Rank letter (round 8)'], ['tracker', 'Tracker tile']];
 const round12b = `<div class="looks" id="L-2">${L2.map(([a, b]) => lcol(a, b)).join('')}</div>`;
 
+// ---- Round 13 (owner: "I think we have to rule out any with the background, for me extrude right now, but try more destiny type
+// and cyberpunk types"): bare letters only, on the people. Three after a sci-fi shooter's clean UI (thin sans, a diamond, a
+// rarity line), three after a cyberpunk RPG's (colour split, corner ticks, a sliced letter). Extrude beside them.
+const L3 = [['dpow', 'Power: a thin letter after a diamond'], ['dline', 'Rarity line: a white letter on a line of colour'], ['ddia', 'Emblem: a letter in a diamond outline'],
+  ['cgl', 'Split: a red and cyan split'], ['ccor', 'Corners: the letter in corner ticks'], ['csl', 'Slice: a glitch slice through it']];
+const lcol3 = (st, nm) => lcol(st, nm).replace('class="look l-', 'class="look lb l-');
+const round13 = `<div class="looks" id="L-3">${L3.map(([a, b]) => lcol3(a, b)).join('')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -632,6 +640,32 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .l-tracker .lface--big .wk{width:44px;height:44px}.l-tracker .lface--big .wk b{font-size:1.9rem!important}
 .l-tracker .lface .wk{right:-6px;bottom:-6px}.l-tracker .ltile .wk{right:5px;bottom:5px}
 
+/* Round 13: bare letters after a shooter's and a cyberpunk RPG's UI. */
+.lb .wk{clip-path:none;background:none;width:auto;min-width:18px;height:24px;flex-basis:auto;overflow:visible;transform:none}
+.lb .wk i{display:none;clip-path:none}.lb .wk b{transform:none;font-size:1.2rem}
+.lb .wk--big{height:46px;min-width:40px}.lb .wk--big b{font-size:2.3rem}
+.l-dpow .wk b{font:300 1.3rem/1 'Inter',sans-serif;color:var(--mid);text-shadow:0 0 8px color-mix(in srgb,var(--mid) 50%,transparent),0 1px 2px #000}
+.l-dpow .wk b::before{content:'◆';font-size:.42em;vertical-align:.95em;margin-right:2px}.l-dpow .wk--big b{font-size:2.5rem}
+.l-dline .wk b{font:500 1.15rem/1 'Inter',sans-serif;color:#fff;padding:0 2px 2px;border-bottom:2px solid var(--mid);text-shadow:0 1px 2px #000;box-shadow:0 6px 8px -6px var(--mid)}
+.l-dline .wk--big b{font-size:2.2rem;border-bottom-width:3px;padding-bottom:3px}
+.l-ddia .wk{width:28px;height:28px;min-width:28px}.l-ddia .wk--big{width:50px;height:50px}
+.l-ddia .wk i{display:block;position:absolute;inset:4px;border:1.5px solid var(--mid);transform:rotate(45deg);box-shadow:0 0 6px color-mix(in srgb,var(--mid) 50%,transparent)}
+.l-ddia .wk--big i{inset:7px;border-width:2px}
+.l-ddia .wk b{font:500 .95rem/1 'Inter',sans-serif;color:#fff;text-shadow:0 1px 2px #000}.l-ddia .wk--big b{font-size:1.7rem}
+.l-cgl .wk b{color:var(--hi);text-shadow:-2px 0 rgba(255,60,90,.9),2px 0 rgba(60,230,220,.9);transform:skewX(-8deg)}
+.l-cgl .wk--big b{text-shadow:-3px 0 rgba(255,60,90,.9),3px 0 rgba(60,230,220,.9)}
+.l-ccor .wk{padding:0 5px}.l-ccor .wk--big{padding:0 8px}
+.l-ccor .wk i{display:block;position:absolute;inset:-1px 0;--c:var(--mid);background:
+  linear-gradient(var(--c),var(--c)) top left/6px 1.5px no-repeat,linear-gradient(var(--c),var(--c)) top left/1.5px 6px no-repeat,
+  linear-gradient(var(--c),var(--c)) top right/6px 1.5px no-repeat,linear-gradient(var(--c),var(--c)) top right/1.5px 6px no-repeat,
+  linear-gradient(var(--c),var(--c)) bottom left/6px 1.5px no-repeat,linear-gradient(var(--c),var(--c)) bottom left/1.5px 6px no-repeat,
+  linear-gradient(var(--c),var(--c)) bottom right/6px 1.5px no-repeat,linear-gradient(var(--c),var(--c)) bottom right/1.5px 6px no-repeat}
+.l-ccor .wk--big i{background-size:10px 2px,2px 10px,10px 2px,2px 10px,10px 2px,2px 10px,10px 2px,2px 10px}
+.l-ccor .wk b{color:var(--hi);text-shadow:0 0 6px var(--mid),1px 1px 0 #000}
+.l-csl .wk b{color:var(--mid);transform:skewX(-8deg);text-shadow:0 0 6px color-mix(in srgb,var(--mid) 60%,transparent),1px 1px 0 #000}
+.l-csl .wk b::after{content:attr(data-l);position:absolute;left:0;top:0;color:var(--hi);clip-path:inset(40% 0 38% 0);transform:translateX(3px);text-shadow:none}
+.l-csl .wk--big b::after{transform:translateX(5px)}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -704,7 +738,9 @@ ${round10}
 ${round11}
 <div class="round"><h1 class="intro" style="padding:0">Round 12: the letters on the people</h1><p class="muted">Owner: "Can I see this on the characters themselves". The Leads list as roster cards, the overall rank on the portrait, a letter on each stat tile; the name's page with the rank by the face. Three bare letters: extrude, glow, chrome.</p></div>
 ${round12}
-${round12b}</body></html>`;
+${round12b}
+<div class="round"><h1 class="intro" style="padding:0">Round 13: bare letters, shooter and cyberpunk</h1><p class="muted">Owner: "rule out any with the background, for me extrude right now, but try more destiny type and cyberpunk types".</p></div>
+${round13}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -721,6 +757,7 @@ for (const [i, [st]] of N_LOOKS.entries()) await p.locator('.vbox.n-' + st).scre
 for (const f of ['N-1', 'N-2', 'D1', 'D1page']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const [i, st] of ['extrude', 'glow', 'chrome'].entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 1}-${st}.png` });
 for (const [i, [st]] of L2.entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 4}-${st}.png` });
+for (const [i, [st]] of L3.entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 9}-${st}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
