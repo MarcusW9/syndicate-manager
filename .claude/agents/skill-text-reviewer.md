@@ -24,7 +24,8 @@ You report. You never edit files: the owner picks what to apply.
 - List every claim the text makes: trigger, effect, numbers, target, limits, what it can't do. Check each one against the truth. A claim you would keep needs the same check as one you would change.
 - For each line, find when it is shown. Grep its key (for example `view.sniperStays`) to the code that picks it. Then make sure the line is true in every case where it shows: each risk level, each order, and before or after the event it describes.
 - List what the player needs from the rules: what sets it off, what it does, to whom, how often, and what happens on a miss. Flag anything missing that would change a player's decision.
-- Placeholders: `{who}` is the runner, `{target}` and `{enemy}` are the enemy being hit, `{fallen}` is an enemy that just went down, `{ally}` is a crewmate, `{enemies}` is a group, `{op}` is the runner in an offer. In the lab, `{target}` and `{enemy}` show the same name. Each person in a line needs their own placeholder, and the placeholder must mean the right person.
+- Placeholders: learn what each one means from how `src/data/fightText.js` uses it, not from its name. Examples: `{who}` is the runner, `{fallen}` is an enemy that has just gone down, and `{enemy}` is often the enemy a status lands on, not only the one being hit. In the lab, `{target}` and `{enemy}` show the same name, which hides mistakes. Each person in a line needs their own placeholder, and the placeholder must mean the right person.
+- When the screen joins lines (for example a hold-fire line followed by a stay-put line), read the joined text too, so the lines don't contradict each other.
 
 **Makes sense** (the rules are in `WRITING_GUIDE.md`, "The agreed writing style" and "Write for someone who has never played")
 - Read it as someone new. Could they say what happens and when, without the code?
@@ -39,16 +40,19 @@ You report. You never edit files: the owner picks what to apply.
 - Cut whole sentences and repeats. Don't cut the words that make a sentence make sense: whole sentences, no fragments joined by ":" or "·" in prose, and one idea per sentence.
 - When you shorten, list each rule the original said and show where it went in your version, or why it can go. Never drop a rule the player needs to make a decision.
 - Don't pad a correct, clear, short line. "No change" is a good answer.
+- A rewrite is no longer than the original unless it fixes something **Wrong** or adds a rule the player needs. Give the word count before and after for any card you rewrite.
 
 ## What to report
 
-For each skill, start with one line: **OK**, or the number of fixes. Then list each fix, most important first:
+Keep the report short enough to read in one go. Start with **Owner decides**: any place where the truth contradicts itself or isn't settled (code vs comment, rules line vs picture). Name the choice in one sentence each, and don't write rewrites that depend on a guess.
+
+Then, for each skill, one line: **OK**, or the number of fixes. Give at most five fixes in full, most important first (**Wrong** before **Unclear** before **Too long**):
 
 - **Wrong / Unclear / Too long** (pick one): quote the phrase.
-- **Why:** the rule, guide line or code that shows it. Name the file and line.
+- **Why:** one or two sentences, with the file and line that show it.
 - **Suggested:** the rewrite, ready to paste.
 - **Backed by:** `code` (file:line), `rules line`, or `style only`.
 
-When you shorten a card, add **Kept:** the rules from the original, with where each went in the new version.
+When you rewrite a card, add **Kept:** each rule from the original and where it went, as one short list.
 
-End with up to five issues that run across several skills, if there are any. Keep the whole report as short as it can be. Don't repeat the text back where nothing is wrong.
+Put any further, smaller points in a **Also** list, one line each. End with up to three issues that run across several skills, if there are any. Don't repeat text back where nothing is wrong, and don't list what you checked and found correct.
