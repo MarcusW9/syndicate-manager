@@ -239,17 +239,31 @@ Object.assign(PAYLOADS, {
 // Cash In as a move (2026-12-13; owner: "build Cash In as a move and sim it", after the sweeps found a payload on one runner's hits is capped by how
 // many hits that runner makes: about two shots a fight on an extraction, docs/sims/spotter-group-2026-12-12.md). A showcase like Ricochet's: once a
 // fight, the first time the carrier attacks with two or more enemies carrying statuses, one attack on each of up to `reach` of them, the most loaded first,
-// each dealing 10 HP more for each status it carries (at most 3). The bonus is the burst's only (`inBurst`). The payload above stays, for the sweep
+// each dealing 10 HP more for each status it carries (at most 3). The bonus is the burst's only (`inMove`). The payload above stays, for the sweep
 // to compare, until the owner picks. Draft name, numbers, gate and wording; `look` is Ricochet's as a placeholder (the Ability Lab's pick comes first).
 MOVES.cashInMove = {
   id: 'cashInMove', name: 'Cash In', reach: 3, uses: 1, look: 'ricochet', gun: true, said: 'cash', draft: true,
   pieces: [
     { when: 'onAttack', if: { loaded: 2 }, who: 'loaded', what: 'burst' },
-    { when: 'onLand', if: { targetHas: 'any', inBurst: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
+    { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
   ],
   slot: 'move', needs: { combat: 9, cool: 10 },
   desc: 'Once per fight, with a gun, the first time two or more enemies are carrying a status (burning, infected, marked, exposed, shaken or pinned), one round goes through up to three of them, the most loaded first, and each hit deals 10 HP more for each status the target carries, up to 30.',
   offer: '{op} can see who the crew has already put in trouble. One burst, and everything marked pays.',
+};
+// Rend (2026-12-13; owner: "a free extra hit ... waits for a status to be applied, then rends the status-affected"). A move, but not an action:
+// whenever someone on the crew puts a status on an enemy (a hit that infects, burns, marks, pins, exposes or shakes), the carrier takes one free attack on
+// it, with the cash bonus (10 HP more for each status it carries, at most 3). At most once a round and twice a fight; a close fighter needs it in reach.
+// Draft name, numbers and wording; no look yet (a plain attack line, `rend`).
+MOVES.rend = {
+  id: 'rend', name: 'Rend', uses: 2, look: 'slash', said: 'rend', draft: true,
+  pieces: [
+    { when: 'onApplied', who: 'target', what: 'attack' },
+    { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
+  ],
+  slot: 'move', needs: { combat: 9, cool: 9 },
+  desc: 'Twice per fight, whenever anyone on the crew puts a status on an enemy, they take a free shot at it, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
+  offer: '{op} watches for the moment the crew has someone in trouble, and takes the shot nobody else is free to take.',
 };
 MOVES.chainReaction = {
   id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast', draft: true,

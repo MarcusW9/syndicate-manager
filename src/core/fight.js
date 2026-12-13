@@ -639,15 +639,15 @@ function enemyOrder(b, list, priority) {
 // A piece (data/builds.js `pieces`) is { when, if?, who, what } in the words below and never names another piece; when a trigger fires,
 // every piece listening for it runs, in a fixed order (the move's, then the payload's). Adding a piece made of these words is data only.
 export const VOCAB = {
-  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onLand', 'onFall', 'onAim'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
+  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onLand', 'onFall', 'onAim', 'onApplied'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
   // Combo batch 1 (2026-12-12, drafts/PROPOSAL-combo-batch-1.md): onLand, a runner's attack got past the plate, before the kill check (the one
   // trigger that changes the hit itself: `more`); onFall, an enemy the runner dropped or put a status on goes down to anything, a tick included.
-  // Cash In as a move (2026-12-13): `loaded` n, at least n enemies carry a status; `inBurst`, the hit is one of the move's burst (a payoff meant for the showcase only).
-  if: ['enemiesUp', 'targetHas', 'targetTag', 'loaded', 'inBurst'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
+  // Cash In as a move (2026-12-13): `loaded` n, at least n enemies carry a status; `inMove`, the hit is one of the move's own (its burst, or Rend's free hit): a payoff meant for the showcase only. `onApplied` (Rend, 2026-12-13): a status was just put on a body; `attack` is one plain attack on the who.
+  if: ['enemiesUp', 'targetHas', 'targetTag', 'loaded', 'inMove'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
   // targetHas: a status, or a family of them (HAS_GROUPS: 'dot', infected or burning; 'any', any status; 2026-12-12)
   // onAim (2026-12-12, the uptime pass): the runner has no named target and is choosing one; `loaded` is the enemy carrying the most statuses (none: no say).
   who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'self', 'loaded', 'loadedFirst'], // shooter: the enemy whose shot missed; group: every other enemy up in the body's group; self: the runner
-  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'more', 'splash', 'refresh', 'aim'], // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'more', 'splash', 'refresh', 'aim', 'attack'], // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -1369,6 +1369,7 @@ export function playRound(b, rng) {
       const lost = b.threats.filter((q) => q.enemy === t.n && !q.cancelled);
       if (lost.length) { for (const q of lost) q.cancelled = true; t.pinned.spent = b.round; }
     }
+    rendOn(t, by); // Rend: someone on the crew just laid a status on it
   };
 
   const E = wordless ? silent : (n) => enemyName(b.enemies.find((x) => x.n === n).kind, n); // a name for a line's slots only
@@ -1388,7 +1389,7 @@ export function playRound(b, rng) {
     for (const { piece } of piecesOn(r, 'onLand')) {
       const m = piece.what?.more;
       if (!m || !pieceHolds(b, piece.if, e)) continue;
-      if (piece.if?.inBurst && mode !== 'bounce') continue; // only the move's own burst
+      if (piece.if?.inMove && mode !== 'bounce' && mode !== 'rend') continue; // only the move's own hits (its burst, or Rend's free one)
       const n = m.per === 'status' ? Math.min(m.cap ?? had, had) : 1;
       if (n <= 0) continue;
       e.hp -= m.hp * n; dmg += m.hp * n; cashed += n;
@@ -1518,7 +1519,7 @@ export function playRound(b, rng) {
     const said = word ?? (mode === 'bounce' && r.liner ? 'beam' : mode === 'through' && !r.bow ? (close ? 'throughBlow' : r.liner ? 'throughBeam' : 'throughRound') : mode);
     const k = (key) => (said ? key.replace('attack', said) : close ? key.replace('attack', 'close') : key);
     const banks = !close && r.liner && (mode == null || mode === 'first' || mode === 'overcharge');
-    const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
+    const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'rend' ? { rend: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
     if (e.out || e.fled) { if (!mode) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
     if (!close && !r.bow) b.quiet = false; // a gun went off (Ghost kills: a bow, a blade or fists are quiet)
     if (!close && r.liner && !b.linerSeen) { b.linerSeen = true; b.heat += GEAR.liner.heat ?? 0; } // the beam is seen: once a fight (2026-12-10)
@@ -1548,6 +1549,22 @@ export function playRound(b, rng) {
     landed(r, e, dmg, named, flag);
     if (cracked && dmg === 0) landed(r, e, dmg, named, flag, 'onCrack');
     if (banks) bank(r, e, named);
+  };
+  // onApplied (Rend, 2026-12-13): a status was just put on `t` by someone on the crew. Every runner standing whose move listens takes one free attack on
+  // it (a plain attack, rolled as any, with the move's own bonus), at most `perRound` (1) a round and `uses` times a fight, so a free hit that applies
+  // a status cannot answer itself. A close fighter needs the body within reach. Not a hit of the spread (a jump is not an application).
+  const rendOn = (t, by) => {
+    if (!by || t.out || t.fled || t.hacked) return;
+    for (const r of b.runners) {
+      if (!present(r)) continue;
+      const mv = moveOf(r);
+      const on = mv && piecesOn(r, 'onApplied').find((x) => x.from === mv && x.piece.what === 'attack');
+      if (!on || !pieceHolds(b, on.piece.if, t)) continue;
+      if ((r.rends ?? 0) >= (mv.uses ?? 1) || r.rendRound === b.round || (r.melee && !inReach(r, t))) continue;
+      r.rends = (r.rends ?? 0) + 1; r.rendRound = b.round;
+      strike(r, t.n, { actor: r.id, order: 'move', from: 'move' }, 'rend');
+      if (t.out || t.fled) return;
+    }
   };
   // onMissed (the Counter, 2026-12-01): an enemy shot at `v` missed. A runner with the move unspent, standing their ground (not making for
   // the van or pulling out), closes on the shooter and strikes. Spent for the fight; they are close to the shooter's group after it.
@@ -2020,7 +2037,7 @@ export function vanOdds(b0, runs = FIGHT.oddsRuns) {
 export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
-    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.refreshed ?? false, r.misses ?? 0,
+    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.moved ?? false, r.refreshed ?? false, r.rends ?? 0, r.rendRound ?? 0, r.misses ?? 0,
       r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.lookout ?? false, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,

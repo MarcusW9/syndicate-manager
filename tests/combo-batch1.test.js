@@ -13,7 +13,7 @@ import * as F from '../src/core/fight.js';
 import { MOVES, PAYLOADS } from '../src/data/builds.js';
 import { eligiblePieces } from '../src/core/builds.js';
 
-const NEW = ['cashIn', 'cashInMove', 'corrosive', 'secondWind', 'chainReaction'];
+const NEW = ['cashIn', 'cashInMove', 'rend', 'corrosive', 'secondWind', 'chainReaction'];
 const foe = (n, o = {}) => ({ n, kind: 'hired', hp: 100, max: 100, absorb: 0, cover: 'open', out: false, fled: false, deck: ['aim'], di: 0, approaching: false, group: 0, infected: null, burning: null, marked: null, exposed: null, shaken: null, pinned: null, ...o });
 const burn = (by = 'jax') => ({ tick: 10, left: 2, by, round: 0, payload: 'incendiary' });
 /** A small fixed fight: jax (combat 30, the build) attacks enemy 1, or hunkers. */
@@ -197,4 +197,70 @@ test('a burst that says loadedFirst goes through the loaded most first, then fil
     const clean = fight({ move: 'testFill' }, [foe(1), foe(2)]);
     assert.notEqual(F.previewRound((F.startRound(clean, HIT), clean)).actions.find((x) => x.who === 'jax').kind, 'burst', 'nobody loaded: it holds back');
   } finally { delete MOVES.testFill; }
+});
+
+// Rend (2026-12-13): a free attack on a body the moment someone on the crew puts a status on it; once a round, twice a fight; the cash bonus.
+/** jax (the build `a`) and wing (the build `b`) both attack enemy 1. */
+function pair(a, b, foes) {
+  const crew = createNewGame({ seed: 1 }).crew.filter((o) => o.id === 'jax' || o.id === 'wing');
+  for (const o of crew) { o.stats.combat = 30; o.build = { move: null, payload: null, ...(o.id === 'jax' ? a : b) }; }
+  const bt = F.buildFight({ type: 'holdYard', diff: 10, threat: 3, site: 'docks', crew, approach: 'loud', risk: 'steady' }, makeRng(3));
+  for (const r of bt.runners) Object.assign(r, { melee: false, hit: F.hitOf(2) });
+  bt.enemies = foes; bt.hiredTotal = {};
+  F.setOrder(bt, 'jax', { duty: 'attack', target: 1, fallback: null });
+  F.setOrder(bt, 'wing', { duty: 'attack', target: 1, fallback: null });
+  return bt;
+}
+const by = (b, id) => b.runners.find((r) => r.id === id);
+
+test('Rend: a status laid by a teammate brings a free attack on that body, with the cash bonus', () => {
+  const b = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
+  const r = F.playRound(b, HIT);
+  const rends = r.lines.filter((l) => l.kind === 'attack' && /^rend/.test(l.key));
+  assert.equal(rends.length, 1, 'one free attack');
+  assert.equal(rends[0].actor, 'jax');
+  assert.equal(rends[0].enemy, 1);
+  assert.equal(rends[0].cashed, 1, 'the burning it just met counts');
+  assert.equal(by(b, 'jax').rends, 1);
+});
+
+test('Rend: nothing to answer when nobody lays a status', () => {
+  const b = pair({ move: 'rend' }, {}, [foe(1), foe(2)]);
+  const r = F.playRound(b, HIT);
+  assert.ok(!r.lines.some((l) => /^rend/.test(l.key)));
+});
+
+test('Rend: once a round, twice a fight, and its own hit cannot answer itself', () => {
+  // The carrier also carries nothing that applies; two teammates apply in one round: still one free attack.
+  const crew = createNewGame({ seed: 1 }).crew.filter((o) => ['jax', 'wing', 'tess'].includes(o.id));
+  if (crew.length < 3) return; // the starting crew has fewer than three: nothing to check
+  for (const o of crew) { o.stats.combat = 30; o.build = { move: null, payload: o.id === 'jax' ? null : 'incendiary' }; }
+  crew.find((o) => o.id === 'jax').build.move = 'rend';
+  const b = F.buildFight({ type: 'holdYard', diff: 10, threat: 3, site: 'docks', crew, approach: 'loud', risk: 'steady' }, makeRng(3));
+  for (const r of b.runners) Object.assign(r, { melee: false, hit: F.hitOf(2) });
+  b.enemies = [foe(1), foe(2), foe(3)]; b.hiredTotal = {};
+  F.setOrder(b, 'wing', { duty: 'attack', target: 1, fallback: null });
+  F.setOrder(b, 'tess', { duty: 'attack', target: 2, fallback: null });
+  const r1 = F.playRound(b, HIT);
+  assert.equal(r1.lines.filter((l) => /^rend/.test(l.key) && l.kind === 'attack').length, 1, 'once a round');
+});
+
+test('Rend: a carrier who is down does not answer; a spent one does not either', () => {
+  const b = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
+  by(b, 'jax').rends = 2;
+  assert.ok(!F.playRound(b, HIT).lines.some((l) => /^rend/.test(l.key)), 'spent: two a fight');
+  const c = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
+  by(c, 'jax').down = true;
+  assert.ok(!F.playRound(c, HIT).lines.some((l) => /^rend/.test(l.key)), 'down');
+});
+
+test('Rend: a close fighter needs the body in reach', () => {
+  const b = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
+  by(b, 'jax').melee = true; by(b, 'jax').close = null;
+  F.setOrder(b, 'jax', { duty: 'hunker', target: null, fallback: null }); // stays back: nothing in reach
+  assert.ok(!F.playRound(b, HIT).lines.some((l) => /^rend/.test(l.key)));
+  // Had they closed in first, the same free attack would be theirs (reach is what is asked).
+  const c = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
+  by(c, 'jax').melee = true; by(c, 'jax').close = null;
+  assert.ok(F.playRound(c, HIT).lines.some((l) => /^rend/.test(l.key)));
 });

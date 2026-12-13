@@ -3,6 +3,10 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Rend (2026-12-13, draft; no save change)
+
+`MOVES.rend` (`draft: true`, never offered): `{ when: 'onApplied', who: 'target', what: 'attack' }` plus the Cash In bonus (`onLand`, `inMove`). `onApplied` fires inside `put`, after a status is laid on a body by a hit or a crack (not by Contagion's jump, which skips `put`); `what: 'attack'` is a free `strike` (mode `'rend'`, lines `rend*`, flagged `rend`) through `rendOn`. Limits: `uses` a fight (2), once a round per carrier (`r.rendRound`), a close fighter only if the body is in reach, nothing while the carrier is down, fled or out. The bonus applies to the rend only. Sim: `docs/sims/rend-2026-12-13.md`. Tests: `tests/combo-batch1.test.js`.
+
 ## Combo batch 1, the payoffs (2026-12-12, drafts; no save change)
 
 Four pieces that cash in what the crew applies, built `draft: true` (never offered) so the sims can be read with the owner first (`drafts/PROPOSAL-combo-batch-1.md`, decision log). New vocabulary words in `fight.js VOCAB`:
@@ -14,7 +18,7 @@ Four pieces that cash in what the crew applies, built `draft: true` (never offer
 
 - **`onAim` + `loaded` + `aim`** (Cash In's second piece, the uptime pass): `aimedAt` in `tryDuty`'s attack case, after a named target and a close fighter's reach: with no target named, the runner goes for the enemy carrying the most statuses (the rules' order on a tie; nobody loaded: no say). Sweep `docs/sims/payoffs-2026-12-12-uptime.md`: it fires about a fifth more (0.28 to 0.33 hits a fight with Incendiary) and clean wins do not move.
 
-- **Cash In as a move** (2026-12-13, draft `MOVES.cashInMove`): `pieceHolds` reads `loaded` n (at least n enemies carry a status); `tryDuty`'s burst takes its targets from the piece's `who`: `loaded` is the enemies carrying statuses, most first (the rules' order on a tie), where Ricochet's `nearest` is the rules' order; the burst's strikes take the move's `said` word for their lines (`strike`'s fifth argument: `cashHit`, `cashCrack`, `cashOut`, `cashMiss`), and `moreOf` skips a piece marked `inBurst` outside a bounce. Sweep: `docs/sims/cashin-move-2026-12-13.md`. `who: loadedFirst` (the loaded most first, then the rest in the rules' order) fills a burst to its reach; only the second sweep's variants use it (`docs/sims/cashin-fixes-2026-12-13.md`).
+- **Cash In as a move** (2026-12-13, draft `MOVES.cashInMove`): `pieceHolds` reads `loaded` n (at least n enemies carry a status); `tryDuty`'s burst takes its targets from the piece's `who`: `loaded` is the enemies carrying statuses, most first (the rules' order on a tie), where Ricochet's `nearest` is the rules' order; the burst's strikes take the move's `said` word for their lines (`strike`'s fifth argument: `cashHit`, `cashCrack`, `cashOut`, `cashMiss`), and `moreOf` skips a piece marked `inMove` outside a bounce. Sweep: `docs/sims/cashin-move-2026-12-13.md`. `who: loadedFirst` (the loaded most first, then the rest in the rules' order) fills a burst to its reach; only the second sweep's variants use it (`docs/sims/cashin-fixes-2026-12-13.md`).
 
 Corrosive needs no new word (`onHit`/`onCrack` with `targetHas: 'dot'`, apply `exposed` on the target). Tests: `tests/combo-batch1.test.js`. Sweep: `scripts/sim-payoffs.mjs`, `docs/sims/payoffs-2026-12-12.md` (no deaths on cautious or steady; clean wins move 0 to 6 points: the payoffs fire 0.1 to 0.4 times a fight).
 
