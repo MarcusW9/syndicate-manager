@@ -242,7 +242,7 @@ Object.assign(PAYLOADS, {
 // each dealing 10 HP more for each status it carries (at most 3). The bonus is the burst's only (`inMove`). The payload above stays, for the sweep
 // to compare, until the owner picks. Draft name, numbers, gate and wording; `look` is Ricochet's as a placeholder (the Ability Lab's pick comes first).
 MOVES.cashInMove = {
-  id: 'cashInMove', name: 'Cash In', reach: 3, uses: 1, look: 'ricochet', gun: true, said: 'cash', draft: true,
+  id: 'cashInMove', name: 'Cash In (burst)', reach: 3, uses: 1, look: 'ricochet', gun: true, said: 'cash', draft: true,
   pieces: [
     { when: 'onAttack', if: { loaded: 2 }, who: 'loaded', what: 'burst' },
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
@@ -254,16 +254,16 @@ MOVES.cashInMove = {
 // Rend (2026-12-13; owner: "a free extra hit ... waits for a status to be applied, then rends the status-affected"). A move, but not an action:
 // whenever someone on the crew puts a status on an enemy (a hit that infects, burns, marks, pins, exposes or shakes), the carrier takes one free attack on
 // it, with the cash bonus (10 HP more for each status it carries, at most 3). At most once a round and twice a fight; a close fighter needs it in reach.
-// Draft name, numbers and wording; no look yet (a plain attack line, `rend`).
+// Owner, 2026-12-13: this is the one called Cash In (the burst above is the shelved version). Id stays `rend`; draft numbers and wording; no look yet.
 MOVES.rend = {
-  id: 'rend', name: 'Rend', uses: 2, look: 'slash', said: 'rend', draft: true,
+  id: 'rend', name: 'Cash In', uses: 2, look: 'slash', said: 'rend', draft: true,
   pieces: [
     { when: 'onApplied', who: 'target', what: 'attack' },
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
   ],
   slot: 'move', needs: { combat: 9, cool: 9 },
-  desc: 'Twice per fight, whenever anyone on the crew puts a status on an enemy, they take a free shot at it, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
-  offer: '{op} watches for the moment the crew has someone in trouble, and takes the shot nobody else is free to take.',
+  desc: 'Cash in on the crew\'s work: twice per fight, whenever anyone puts a status on an enemy, they take a free shot at it, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
+  offer: '{op} waits for the crew to put someone in trouble, then cashes in: a free shot that pays for every status.',
 };
 MOVES.chainReaction = {
   id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast', draft: true,
