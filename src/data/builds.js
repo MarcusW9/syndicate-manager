@@ -261,9 +261,9 @@ MOVES.rend = {
     { when: 'onApplied', who: 'target', what: 'attack' },
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
   ],
-  slot: 'move', needs: { combat: 9, cool: 9 },
-  desc: 'Take the opening: three times per fight, whenever anyone puts a status on an enemy, they take a free shot at it, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
-  offer: '{op} watches for the moment someone is left open, and takes the shot while it lasts. The worse off they are, the harder it lands.',
+  slot: 'move', needs: { combat: 9, tech: 10 },
+  desc: 'Overload the opening: three times per fight, whenever anyone puts a status on an enemy, they spike its weakened load with a free shot, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
+  offer: '{op} carries an overload rig and waits for the moment someone is left weak. The worse off they are, the harder the spike lands.',
 };
 MOVES.chainReaction = {
   id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast', draft: true,

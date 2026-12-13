@@ -54,6 +54,10 @@ thermal and on cameras; never true invisibility.
 A runner "on the wire" works a site from outside through whatever is networked there
 (cameras, doors, lights, handsets, power; at the Docks, cranes, gantries and trucks)
 with a deck, at a neural-load cost; each district offers different things to ride.
+An **overload rig** (a tech runner's deck-linked emitter) sends a spike through whatever a
+target is wired into: implants, optics, a drone's board, the nerves behind them. It only
+lands properly on someone already in trouble (a burn, a dose, a pin or a scare has left
+their load weak); the discharge hangs over them as a blue haze.
 WEAPONS: guns and tech are standard kit for mercs and crews (cyberpunk setting); using
 one is what gets noticed, so gunfire brings police and heat. Drones are everywhere
 (corporate, police, patched street drones flown off an implant at a neural-load cost).
