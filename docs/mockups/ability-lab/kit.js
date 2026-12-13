@@ -108,10 +108,13 @@
   const busy = new Set();
 
   function render(root) {
-    const index = h('div', 'chips'); root.append(index);
+    const index = h('div', 'chips'); root.append(index); const shown = [];
+    const isPicked = (a) => !!(a.decided || picks[a.id]);
+    const applyFilter = () => { const only = document.getElementById('unpicked')?.checked; for (const x of shown) { const hide = only && isPicked(x.a); x.sec.hidden = hide; x.chip.hidden = hide; x.chip.classList.toggle('is-picked', isPicked(x.a)); } };
+    document.getElementById('unpicked')?.addEventListener('change', applyFilter);
     for (const a of abilities) {
       const chip = h('a', 'chip-link', a.name); chip.href = '#' + a.id; index.append(chip);
-      const sec = h('section'); sec.id = a.id; root.append(sec);
+      const sec = h('section'); sec.id = a.id; root.append(sec); shown.push({ a, chip, sec });
       sec.append(h('h2', '', a.name), h('p', 'rules', `<b>In the game:</b> ${a.rules}`));
       if (a.decided) sec.append(h('p', 'decided', `Decided: ${a.decided}`));
       const playAll = h('button', '', 'Play all ' + a.name); sec.append(playAll);
@@ -136,7 +139,7 @@
     const out = h('pre', 'picks'); const copy = h('button', '', 'Copy picks'); sum.append(out, copy); root.append(sum);
     const summary = () => { out.textContent = abilities.map((a) => `${a.id}: ${picks[a.id] ?? '(none yet)'}`).join('\n'); };
     copy.onclick = () => { try { navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied'; } catch (e) { copy.textContent = 'Select the text above'; } };
-    summary();
+    summary(); applyFilter();
   }
   window.Kit = { ang, bow, arrow, place, fly, lint, threat, spawn, moveTo, plate, el, st, wait, tapWait, ease, tween, lerp, arcPt, scene, P, setHp, dmg, heal, focus, use, float, label, ring, sparks, shake, bolt, grow, fade, orb, glow, bars, dim, gone, NAME, COL, ability, render, abilities, CREW, FOES };
 })();

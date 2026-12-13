@@ -574,8 +574,8 @@ export const FIGHT_TEXT_VARIANTS = {
   ],
   'refresh': [
     '{who} drops {enemy} and finds a second wind: {move} is ready again.',
-    'Dropping {enemy} lifts {who}: {move} is back.',
-    '{enemy} goes down, and {who} has {move} in them again.',
+    'Dropping {enemy} steadies {who}: {move} is back.',
+    '{enemy} goes down, and {who} can use {move} again.',
   ],
   'fireShake': [
     '{enemy} goes down burning, and {them} falter at the sight of it.',

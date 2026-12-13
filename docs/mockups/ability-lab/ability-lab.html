@@ -29,12 +29,15 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 .cover{fill:#242a35;stroke:#3a4252;stroke-width:1}
 .tag-svg{font:700 8.5px Rajdhani,system-ui;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:3px;letter-spacing:.04em}
 .float{font:700 11px Rajdhani,system-ui;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:3px}
+.chip-link.is-picked{opacity:.5}
+[hidden]{display:none!important}
 </style></head><body>
 <h1>Ability Lab</h1>
 <p>Every special move and status, drawn three ways at phone width. Tap Play, tap Pick on the one you like, then Copy picks and paste them to Claude. Nothing here touches the game.</p>
 <div class="ctl row">
   <label>Slow-down <input id="slow" type="range" min="0.5" max="2.5" step="0.1" value="1" style="width:120px"> <span id="slowv">1.0×</span></label>
   <label><input id="tapstep" type="checkbox"> Tap map to step</label>
+  <label><input id="unpicked" type="checkbox" checked> Show unpicked only</label>
 </div>
 <div id="root"></div>
 <script src="kit.js"></script>
@@ -70,6 +73,7 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 <script src="abilities/cashin.js"></script>
 <script src="abilities/secondwind.js"></script>
 <script src="abilities/chainreaction.js"></script>
+<script src="abilities/corrosive.js"></script>
 <!-- ABILITIES:END -->
 <script>
 document.getElementById('slow').oninput = (e) => { Kit.st.S = +e.target.value; document.getElementById('slowv').textContent = Kit.st.S.toFixed(1) + '×'; };

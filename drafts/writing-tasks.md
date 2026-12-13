@@ -66,7 +66,7 @@ experienced. Templates times packs gives variety without writing every combinati
 
 ## Combo batch 1, the payoffs (2026-12-12, drafts; `src/data/builds.js`, `src/data/fightText.js`)
 
-Claude's placeholders, none in play yet (`draft: true`): the names Cash In, Corrosive, Second Wind and Chain Reaction, their `desc` and `offer`,
+Claude's placeholders, none in play yet (`draft: true`): the names Spike (the free-shot move, was Cash In), Corrosive Rounds, Second Wind and Chain Reaction (wording redrafted 2026-12-13 to the writing guide), their `desc` and `offer`,
 the short words (`Cash`, `Acid`, `Wind`), and the fight lines `blast`, `blastHit`, `blastCrack`, `blastOut` (`{enemy}`, `{who}`) and `refresh`
 (`{who}`, `{enemy}`, `{move}`), three variants each; and the Cash In move's `cashHit`, `cashCrack`, `cashOut` and `cashMiss` (`{who}`, `{enemy}`), its name, `desc` and `offer`. Rend's `rendHit`, `rendCrack`, `rendOut` and `rendMiss` lines (`{who}`, `{enemy}`; the free shot after a status lands), and its name, `desc` and `offer`. `drafts/PROPOSAL-combo-batch-1.md` says what each does.
 
