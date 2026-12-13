@@ -222,10 +222,10 @@ Object.assign(PAYLOADS, {
     offer: '{op} knows how to hurt someone who is already in trouble.',
   },
   corrosive: {
-    id: 'corrosive', name: 'Corrosive', family: 'acid', word: 'Acid', immune: [], expose: { extra: 10 }, draft: true,
-    pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }],
+    id: 'corrosive', name: 'Corrosive', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 }, draft: true,
+    pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
     slot: 'payload', needs: { tech: 10 },
-    desc: 'A hit, or one that only cracks the armour, on a target that already carries any status (burning, infected, marked, shaken or pinned) exposes it: the next hit it takes ignores its armour plate and deals 10 HP extra.',
+    desc: 'A hit, or one that only cracks the armour, on a target that already carries any status (burning, infected, marked, shaken or pinned) exposes it, and the next armoured enemy in its group too: the next hit each takes ignores its armour plate and deals 20 HP extra.',
     offer: '{op} could load rounds that eat through anyone the crew has already put in trouble.',
   },
   secondWind: {
