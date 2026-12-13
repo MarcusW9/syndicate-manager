@@ -35,8 +35,9 @@
 //   look: how the stage draws it (data/fightLooks.js SPECIAL_MOVES).
 //   Earning (slice 3-ii-b): slot 'move'; needs: base stats (before gear and traits) a runner needs before Joss can offer it; desc and offer
 //   are draft wording, the owner's to write (drafts/writing-tasks.md).
-//   gun: the move fires only for a runner carrying a gun (a sidearm or a rifle); a bare-handed runner keeps it for when they pick one
-//   up (owner, 2026-12-01: "Ricochet needs a gun").
+//   gun: the move fires only for a runner carrying a weapon that isn't a close weapon (a sidearm, a rifle, the bow, the Liner as a beam);
+//   a runner with a close weapon or bare hands keeps it for when they pick one up (owner, 2026-12-01: "Ricochet needs a gun"; the card
+//   says "any weapon except a close weapon" since 2026-12-13, as the code always allowed the bow and the Liner).
 //   bow: a piece the bow teaches. It is learned only after BOW_JOBS jobs on the inside team carrying a bow (op.track.bow; owner,
 //   2026-12-07, "the bow abilities offered only after bow jobs"): a gate of its own, like a specialisation's overwatch jobs (core/abilities.js
 //   skillMenu). Once learned it works with any weapon (owner, 2026-12-11: "less restrictive and more overlapping combinations"; it was
@@ -53,7 +54,7 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'nearest', what: 'burst' }],
     slot: 'move', needs: { combat: 10 },
     beamLook: 'beam', // fired from a Liner (2026-12-10): the held beam banking through them (data/fightLooks.js SPECIAL_MOVES beam)
-    desc: 'Once per fight, with a gun, automatically fires when at least two enemies are standing: one shot ricochets through up to three targets.',
+    desc: 'Once per fight, when they shoot with at least two enemies standing, the shot ricochets by itself through up to three of them. Each hit is rolled as a normal shot. It works with any weapon except a close weapon.',
     offer: '{op} has the eye for Ricochet: one shot through several targets. We could make something of that.',
   },
   // Counter (2026-12-01, the stat line's slice 2; owner's call 4): Agility's move. When an enemy shot at its carrier misses (the trigger
