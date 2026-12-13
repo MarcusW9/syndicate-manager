@@ -418,6 +418,22 @@ const scr = (st, nm) => `<div class="look lb ps1 lx tight l-${st}" id="SC-${st}"
     <div class="r3traits" style="margin-top:10px"><span>Sign</span><span>Not now</span></div></div></section></div>`;
 const round16b = `<div class="looks" id="L-6c">${scr('xsplit', 'Split, on the other screens')}${scr('xcut', 'Cut, on the other screens')}</div>`;
 
+// ---- Round 17 (owner: "Can I see regular scanlines [and] diagonal as the two top choices. Can I see a combined version of these,
+// the originals and variations spinning off these choices"): straight (not tilted), tight in the corner. Scanline and cut
+// variants, then the two combined. Each: the name's page face, five faces S to D, and three stat tiles.
+const V17 = [
+  ['scan', 'Scanlines (round 15)'], ['scanfine', 'Scanlines, fine'], ['scanthick', 'Scanlines, thick'], ['scanhalf', 'Scanlines, lower half'], ['scandiag', 'Scanlines, on the slant'],
+  ['cut', 'Diagonal cut (round 15)'], ['cutrev', 'Cut, the other way'], ['cutdouble', 'Two cuts'], ['cutseam', 'Cut, a red seam'],
+  ['combo', 'Combined: scanlines and a cut'], ['combohalf', 'Combined: solid above the cut, scanlines below'], ['comboseam', 'Combined: scanlines and a red seam'],
+];
+const vcard = (st, nm) => `<div class="look lb ps1 lx tight vx v-${st}" id="V-${st}"><h3>${nm}</h3><section class="panel"><div class="body vbody">
+  <div class="vtop">${sface(1, 'A', 'lface--big')}<div class="ltiles" style="flex:1;margin:0">${[['STL', 17, 'S'], ['HAK', 12, 'A'], ['NRV', 7, 'C']].map(([ab, v, g]) => `<div class="ltile"><i>${ab}</i><b>${v}</b>${wk(g)}</div>`).join('')}</div></div>
+  <div class="pstrip vstrip">${['S', 'A', 'B', 'C', 'D'].map((g, i) => `<div class="lface"><img src="face-${(i % 3) + 1}.png" alt="">${wk(g, true)}</div>`).join('')}</div>
+  <div class="vspec">${['S', 'A', 'B', 'C', 'D'].map((g) => wk(g, true)).join('')}</div></div></section></div>`;
+const round17 = `<div class="looks" id="L-7a">${V17.slice(0, 5).map(([a, b]) => vcard(a, b)).join('')}</div>
+<div class="looks" id="L-7b">${V17.slice(5, 9).map(([a, b]) => vcard(a, b)).join('')}</div>
+<div class="looks" id="L-7c">${V17.slice(9).map(([a, b]) => vcard(a, b)).join('')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -734,6 +750,24 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.btile{display:flex;flex-direction:column;gap:4px}.btile .lface{width:64px;height:64px}
 .bchalk{margin:0;font-size:.8rem;color:var(--muted)}.bchalk b{font:700 1rem var(--display);color:#f2d541}
 
+/* Round 17: scanline and cut variants, and the two combined. */
+.vx{max-width:380px}.vstrip{padding:10px 0 0!important;gap:6px!important;flex-wrap:nowrap!important}
+.vspec{display:flex;gap:18px;padding:10px 4px 2px;border-top:1px solid var(--line);margin-top:10px}.vx .vspec .wk--big b{font-size:3rem}.vbody{padding:12px}.vtop{display:flex;gap:12px;align-items:center}
+.vx .wk b{color:var(--mid);text-shadow:none!important}
+.vx .wk{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--mid) 60%,transparent)) drop-shadow(1px 1px 0 #000)}
+.v-scan .wk b{mask:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px)}
+.v-scanfine .wk b{mask:repeating-linear-gradient(180deg,#000 0 1.2px,transparent 1.2px 2px)}
+.v-scanthick .wk b{mask:repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 4.5px)}
+.v-scanhalf .wk b{mask:linear-gradient(#000 0 52%,transparent 52%),repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px)}
+.v-scandiag .wk b{mask:repeating-linear-gradient(135deg,#000 0 2px,transparent 2px 3.2px)}
+.v-cut .wk b{mask:linear-gradient(115deg,#000 0 47%,transparent 47% 57%,#000 57%)}
+.v-cutrev .wk b{mask:linear-gradient(65deg,#000 0 47%,transparent 47% 57%,#000 57%)}
+.v-cutdouble .wk b{mask:linear-gradient(115deg,#000 0 36%,transparent 36% 43%,#000 43% 60%,transparent 60% 67%,#000 67%)}
+.v-cutseam .wk b{background:linear-gradient(115deg,var(--mid) 0 47%,#ff3d5f 47% 55%,var(--mid) 55%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v-combo .wk b{mask:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px),linear-gradient(115deg,#000 0 47%,transparent 47% 57%,#000 57%);mask-composite:intersect}
+.v-combohalf .wk b{mask:linear-gradient(115deg,#000 0 47%,transparent 47%),repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px),linear-gradient(115deg,transparent 0 57%,#000 57%);mask-composite:add,intersect,add}
+.v-comboseam .wk b{background:linear-gradient(115deg,var(--mid) 0 47%,#ff3d5f 47% 55%,var(--mid) 55%);-webkit-background-clip:text;background-clip:text;color:transparent;mask:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px)}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -814,7 +848,9 @@ ${round14}
 <div class="round"><h1 class="intro" style="padding:0">Round 15: flat cyberpunk letters in the corner</h1><p class="muted">Owner: "Are there other flat styles, cyberpunk-like, that might be good there, and the S should definitely be a different colour at least".</p></div>
 ${round15}
 <div class="round"><h1 class="intro" style="padding:0">Round 16: tilted, tighter in the corner, and the other screens</h1><p class="muted">Owner: "Split through letter and diagonal gap closer to bottom right corner, will it appear in other screens, if so please show. Can I also see the same variations with more tilted versions".</p></div>
-${round16a}${round16b}</body></html>`;
+${round16a}${round16b}
+<div class="round"><h1 class="intro" style="padding:0">Round 17: scanlines and the diagonal cut, combined and spun off</h1><p class="muted">Owner: "Can I see regular scanlines [and] diagonal as the two top choices. Can I see a combined version of these, the originals and variations spinning off these choices".</p></div>
+${round17}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -836,6 +872,7 @@ for (let i = 1; i <= 4; i++) await p.locator('#P4-' + i).screenshot({ path: `${h
 for (const [i, [st]] of L5.entries()) await p.locator('#X-' + st).screenshot({ path: `${here}flat-${i + 1}-${st}.png` });
 for (const [i, [st]] of L5.entries()) await p.locator('#T-' + st).screenshot({ path: `${here}tilt-${i + 1}-${st}.png` });
 for (const st of ['xsplit', 'xcut']) await p.locator('#SC-' + st).screenshot({ path: `${here}screens-${st}.png` });
+for (const [i, [st]] of V17.entries()) await p.locator('#V-' + st).screenshot({ path: `${here}v-${String(i + 1).padStart(2, '0')}-${st}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
