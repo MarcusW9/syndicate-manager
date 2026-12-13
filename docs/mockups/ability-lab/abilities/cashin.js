@@ -23,6 +23,17 @@
     await tween(ms, (t) => { const head = Math.min(1, t * 1.6), tail = Math.max(0, t * 1.25 - 0.25); for (const x of [outer, mid, core]) { x.setAttribute('stroke-dasharray', `${Math.max(0, head - tail)} 2`); x.setAttribute('stroke-dashoffset', -tail); } }, ease.io);
     outer.remove(); mid.remove(); core.remove();
   };
+  // rise: a tall curling red streak that whips up from a point and fades into the air, with a few drifting motes. `x` offsets it sideways, `h` is its height.
+  const rise = async (u, a, x, h, ms = 900, soft = false) => {
+    const sx = a[0] + x, sy = a[1] + 6, dir = x < 0 ? -1 : 1;
+    const d = `M${sx} ${sy} C${sx + dir * 14} ${sy - h * 0.35} ${sx - dir * 16} ${sy - h * 0.65} ${sx + dir * 6} ${sy - h}`;
+    const mk = (w, col, extra = {}) => el('path', { d, fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': '0 2', ...extra }, u.fx);
+    const outer = mk(5, '#7a0f1f', { opacity: soft ? 0.6 : 0.85, style: 'filter:drop-shadow(0 0 5px #e8283c)' }), mid = mk(2.6, RED), core = mk(1, '#ff9a8a');
+    const motes = Array.from({ length: 4 }, (_, i) => el('circle', { cx: sx + (i - 1.5) * 5, cy: sy - 4, r: 1.6, fill: RED, opacity: 0 }, u.fx));
+    await tween(ms, (t) => { const head = Math.min(1, t * 1.7), tail = Math.max(0, t * 1.3 - 0.3); for (const e of [outer, mid, core]) { e.setAttribute('stroke-dasharray', `${Math.max(0, head - tail)} 2`); e.setAttribute('stroke-dashoffset', -tail); e.style.opacity = t > 0.8 ? (1 - t) * 5 : 1; }
+      motes.forEach((m, i) => { const q = Math.min(1, t * (0.9 + i * 0.15)); m.setAttribute('cy', sy - 4 - q * (h + 8 + i * 4)); m.setAttribute('cx', sx + (i - 1.5) * 5 + Math.sin(q * 6 + i) * 4); m.style.opacity = q < 0.1 ? 0 : (1 - q) * 0.9; }); }, ease.out);
+    [outer, mid, core, ...motes].forEach((e) => e.remove());
+  };
   const crimson = async (u, id, ms = 450) => { const p = P(u, id); const k = el('circle', { cx: p[0], cy: p[1], r: 10, fill: RED, opacity: 0.5 }, u.fx); await tween(ms, (e) => { k.setAttribute('r', 10 + 9 * e); k.style.opacity = 0.5 * (1 - e); }); k.remove(); };
   const light = async (u, id, c, ms = 500) => { const p = P(u, id); const k = el('circle', { cx: p[0], cy: p[1], r: 10, fill: c, opacity: 0.45 }, u.fx); await tween(ms, (e) => { k.setAttribute('r', 10 + 8 * e); k.style.opacity = 0.45 * (1 - e); }); k.remove(); };
   const drainDim = (u, id, ms = 600) => tween(ms, (e) => { const o = u.tok[id].g; o.style.opacity = 1 - 0.45 * e; });
@@ -39,13 +50,21 @@
           await bolt(u, k, t, '#ffd84a', 170, 2); sparks(u, t, '#fff', 6, 10); shake(u, 'g2', 220); ds.forEach((d) => d.remove());
           drainDim(u, 'g2', 900); const run = [0, 1, 2].map(async (i) => { await wait(i * 140); await ribbon(u, t, k, (i - 1) * 1.1, 800); crimson(u, 'K'); float(u, [k[0] + 18, k[1] - 6 - i * 10], '+10', RED); });
           await Promise.all(run); ring(u, k, RED, 24, 450, 3); dmg(u, 'g2', 20); float(u, [t[0], t[1] + 16], '−20', RED); restore(u, ['g2']); await wait(700); } },
-      { id: 'ribbonsall', tag: 'Proposal', name: 'Blood ribbons, every afflicted body', note: 'Three enemies already carry a status; a fourth is hit. Ribbons whip out of every afflicted body at once, crossing the map into Kade, two ribbons from the body with two statuses. Kade swells with a red glow for each ribbon, then fires one heavy shot into the new target. Shows the whole battlefield feeding the shot. About 3s.',
+      { id: 'rise', tag: 'Proposal', name: 'Rising from the afflicted', note: 'The shot lands and red erupts out of the afflicted body upward: one tall curling streak for each status, whipping up and fading into the air, with drifting red motes behind them. The body dims as it is drained, then the damage lands. Everything stays on the target (nothing crosses the map), so it is the cheapest to stage and reads even when the carrier is off screen. About 2s.',
+        async play(u) { const t = P(u, 'g2');
+          await bolt(u, P(u, 'V'), t, COL.burn, 180); const ds = [tag(u, 'g2', COL.burn, 0), tag(u, 'g2', COL.mark, 1), tag(u, 'g2', COL.inf, 2)]; ring(u, t, COL.burn, 16, 380); float(u, t, 'BURNING', COL.burn); await wait(500);
+          await bolt(u, P(u, 'K'), t, '#ffd84a', 170, 2); sparks(u, t, '#fff', 6, 10); shake(u, 'g2', 220); ds.forEach((d) => d.remove());
+          drainDim(u, 'g2', 900); await Promise.all([0, 1, 2].map(async (i) => { await wait(i * 150); float(u, [t[0] + 16, t[1] - 4 - i * 10], '+10', RED); await rise(u, t, (i - 1) * 9, 38 + i * 8, 900); }));
+          dmg(u, 'g2', 20); float(u, [t[0], t[1] + 16], '−20', RED); restore(u, ['g2']); await wait(700); } },
+      { id: 'riseall', tag: 'Proposal', name: 'Rising, then it all pours into Kade', note: 'Red erupts upward out of every afflicted body at once (more bodies, more red). The streaks hang in the air, then sweep across to Kade and pour down into him in a crimson surge that climbs up around him, and his shot goes out heavy. The most dramatic and the most readable for "many are afflicted". About 3s.',
         async play(u) { const k = P(u, 'K'); const t = P(u, 'g2'); const src = [['g1', COL.mark, 1], ['g3', COL.inf, 1], ['g4', COL.burn, 2]];
           const ds = src.map(([id, c]) => tag(u, id, c)); await wait(500);
           await bolt(u, P(u, 'V'), t, COL.exp, 180); ds.push(tag(u, 'g2', COL.exp)); ring(u, t, COL.exp, 16, 380); float(u, t, 'EXPOSED', COL.exp); await wait(450);
-          let n = 0; const all = [...src, ['g2', COL.exp, 1]];
-          await Promise.all(all.map(async ([id, c, m], i) => { await wait(i * 180); u.tok[id].g.style.opacity = 0.6; await Promise.all(Array.from({ length: m }, (_, q) => ribbon(u, P(u, id), k, (q ? 1 : -1) * (0.8 + i * 0.15), 850))); n += m; crimson(u, 'K'); ring(u, k, RED, 12 + n * 3, 350, 2); }));
-          await wait(150); await bolt(u, k, t, RED, 200, 4); sparks(u, t, RED, 12, 16); ring(u, t, RED, 28, 500, 3); shake(u, 'g2', 300); dmg(u, 'g2', 24); float(u, t, '−24', RED); ds.forEach((d) => d.remove()); restore(u, ['g1', 'g2', 'g3', 'g4']); await wait(800); } },
+          const all = [...src, ['g2', COL.exp, 1]]; all.forEach(([id]) => { u.tok[id].g.style.opacity = 0.6; });
+          await Promise.all(all.map(async ([id, c, m], i) => { await wait(i * 150); await Promise.all(Array.from({ length: m }, (_, q) => rise(u, P(u, id), (q ? 1 : -1) * 7, 44, 800))); }));
+          await Promise.all(all.map(async ([id, c, m], i) => { await wait(i * 120); await ribbon(u, [P(u, id)[0], P(u, id)[1] - 40], [k[0], k[1] - 30], 0.5 + i * 0.1, 650); crimson(u, 'K'); }));
+          await rise(u, k, -8, 40, 500, true); rise(u, k, 8, 46, 500, true); ring(u, k, RED, 26, 450, 3); await wait(150);
+          await bolt(u, k, t, RED, 200, 4); sparks(u, t, RED, 12, 16); ring(u, t, RED, 28, 500, 3); shake(u, 'g2', 300); dmg(u, 'g2', 24); float(u, t, '−24', RED); ds.forEach((d) => d.remove()); restore(u, ['g1', 'g2', 'g3', 'g4']); await wait(800); } },
     ],
   });
 })();
