@@ -331,6 +331,29 @@ const W_LOOKS = [['darkmetal', 'Dark metal: a dark plate, a lit edge, a metal le
 const wPage = (st, nm) => `<div class="look"><h3>${nm}</h3>${r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesW(st) + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'))}</div>`;
 const round10 = `<div class="looks" id="W-1">${W_LOOKS.slice(0, 3).map(([a, b]) => wPage(a, b)).join('')}</div><div class="looks" id="W-2">${W_LOOKS.slice(3).map(([a, b]) => wPage(a, b)).join('')}</div>`;
 
+// ---- Round 11 (owner, on round 8's bare rank letter: "Can we try the naked letter variations and one in destiny style"): six
+// letters with no plate, the same small grades box; then one in the style of a sci-fi shooter's tracker (a square tile with a
+// thin frame, the stat's name, a bar with its fill and number), in a plain sans (Inter, mockup only).
+const N_LOOKS = [['chrome', 'Chrome: a hard horizon through the letter'], ['hollow', 'Hollow: the outline only, lit'],
+  ['extrude', 'Extrude: a solid letter with depth'], ['glow', 'Glow: a bare neon letter'],
+  ['slash', 'Slash: a stroke of colour behind it'], ['speed', 'Speed: a gradient letter with speed lines']];
+const gradesN = (style, name) => `<div class="vbox n-${style}"><p class="vname">${name}</p>
+  <div class="iover">${wk(fitScore, true)}<div><span class="eyebrow">Infiltrator</span><p class="iover__w" style="font-size:1.1rem">The Street</p></div></div>
+  <div class="irow"><span class="eyebrow">Best at</span><div class="ichips">${sg.filter((x) => x.d >= 2).sort((a, b) => b.d - a.d).map(wchip).join('')}</div></div>
+  <div class="irow"><span class="eyebrow">Worst at</span><div class="ichips">${sg.filter((x) => x.d <= -2).sort((a, b) => a.d - b.d).map(wchip).join('')}</div></div>
+  <div class="vkey">${['S', 'A', 'B', 'C', 'D'].map((g) => wk(g)).join('')}</div></div>`;
+const sv = Object.fromEntries(sflat.map(([ab, , v]) => [ab, v]));
+const dTile = (g, big) => `<span class="dt${big ? ' dt--big' : ''}" style="--hi:var(--${g}hi);--mid:var(--${g}mid);--lo:var(--${g}lo)"><b>${g}</b></span>`;
+const dRow = (x) => `<div class="drow">${dTile(x.g)}<div class="drow__m"><p>${x.label}</p><div class="dbar" style="--mid:var(--${x.g}mid)"><i style="width:${sv[x.ab] * 5}%"></i><span>${RANKW[x.g][0].toUpperCase() + RANKW[x.g].slice(1)}</span><em>${sv[x.ab]} / 20</em></div></div></div>`;
+const gradesD = () => `<div class="iwrap dstyle"><div class="ihead"><h2>Scout's grades</h2><span class="iinfo">i</span></div>
+  <div class="drow drow--big">${dTile(fitScore, true)}<div class="drow__m"><p>Infiltrator</p><div class="dbar" style="--mid:var(--${fitScore}mid)"><i style="width:75%"></i><span>The Street · ${RANKW[fitScore]}</span></div></div></div>
+  <p class="dhead">Best at</p>${sg.filter((x) => x.d >= 2).sort((a, b) => b.d - a.d).map(dRow).join('')}
+  <p class="dhead">Worst at</p>${sg.filter((x) => x.d <= -2).sort((a, b) => a.d - b.d).map(dRow).join('')}</div>`;
+const round11 = `<div class="looks" id="N-1">${N_LOOKS.slice(0, 3).map(([a, b]) => `<div class="look">${gradesN(a, b)}</div>`).join('')}</div>
+<div class="looks" id="N-2">${N_LOOKS.slice(3).map(([a, b]) => `<div class="look">${gradesN(a, b)}</div>`).join('')}</div>
+<div class="looks"><div class="look" id="D1"><h3>Tracker style, the grades box</h3><div class="ipane">${gradesD()}</div></div>
+<div class="look" id="D1page"><h3>Tracker style, on the page</h3>${r5know('seen', 'Jax watched them · fresh', gStats(true) + gradesD() + r5traits('seen') + gDev('Jax reckons Somchai could be top-tier, the kind a crew builds its biggest jobs around.', 'A first look. First looks can be wrong about how far they will go.'))}</div></div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -511,11 +534,44 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .w-foil .wk{background:linear-gradient(160deg,var(--hi),var(--mid) 45%,var(--lo))}.w-foil .wk b{color:#10141a;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .w-foil .wk i{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.65) 45%,transparent 55%)}
 .w-foil .wk--S{background:linear-gradient(135deg,#ffe58a,#ff9ad5 30%,#8fd6ff 55%,#b9ffb0 75%,#ffe58a)}
+/* Round 11: naked letters (no plate). */
+[class*="n-"] .wk{clip-path:none;background:none;width:auto;min-width:22px;height:30px;flex-basis:auto;overflow:visible}
+[class*="n-"] .wk--big{height:60px;min-width:44px}
+[class*="n-"] .wk i{clip-path:none}
+[class*="n-"] .wk b{font-size:1.55rem}[class*="n-"] .wk--big b{font-size:3.4rem}
+.n-chrome .wk b{background:linear-gradient(180deg,#fff 0,var(--hi) 30%,var(--mid) 50%,var(--lo) 51%,var(--mid) 80%,var(--hi));-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1px #07090c;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--mid) 40%,transparent))}
+.n-chrome .wk--big b{-webkit-text-stroke:2px #07090c}
+.n-hollow .wk b{color:transparent;-webkit-text-stroke:1.5px var(--mid);filter:drop-shadow(0 0 4px var(--mid))}.n-hollow .wk--big b{-webkit-text-stroke:2.5px var(--mid)}
+.n-extrude .wk b{color:var(--mid);text-shadow:1px 1px 0 var(--lo),2px 2px 0 var(--lo),3px 3px 0 var(--lo),4px 4px 2px #000}
+.n-extrude .wk--big b{text-shadow:1px 1px 0 var(--lo),2px 2px 0 var(--lo),3px 3px 0 var(--lo),4px 4px 0 var(--lo),5px 5px 0 var(--lo),7px 7px 4px #000}
+.n-glow .wk b{color:var(--hi);text-shadow:0 0 4px var(--mid),0 0 10px var(--mid),0 0 18px var(--mid)}
+.n-slash .wk{margin:0 6px}.n-slash .wk i{inset:auto;left:-4px;right:-4px;top:42%;height:36%;background:var(--mid);opacity:.55;transform:skewX(-35deg) rotate(-8deg)}
+.n-slash .wk b{color:#fff;text-shadow:1px 1px 0 #07090c,-1px -1px 0 #07090c,1px -1px 0 #07090c,-1px 1px 0 #07090c,2px 2px 0 #07090c}
+.n-speed .wk{padding-left:10px}.n-speed .wk--big{padding-left:18px}
+.n-speed .wk i{inset:22% auto 22% 0;width:14px;background:repeating-linear-gradient(180deg,var(--mid) 0 2px,transparent 2px 6px);opacity:.8;-webkit-mask:linear-gradient(90deg,transparent,#000)}
+.n-speed .wk--big i{width:26px;background:repeating-linear-gradient(180deg,var(--mid) 0 3px,transparent 3px 9px)}
+.n-speed .wk b{background:linear-gradient(180deg,var(--hi) 15%,var(--mid) 55%,var(--lo));-webkit-background-clip:text;background-clip:text;color:transparent;transform:skewX(-8deg)}
+/* Round 11: tracker style (a square tile in a thin light frame, the name, a dark bar with a fill and a number). */
+.dstyle{font-family:'Inter',system-ui,sans-serif}
+.dstyle .dhead{margin:16px 0 4px;font:600 .72rem 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#aab2c0}
+.drow{display:flex;align-items:center;gap:10px;min-height:52px;margin:4px 0}
+.dt{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;background:linear-gradient(180deg,color-mix(in srgb,var(--mid) 85%,#fff),color-mix(in srgb,var(--mid) 70%,#000));
+  outline:1.5px solid #d6dbe3;outline-offset:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 12px rgba(0,0,0,.35)}
+.dt b{font:300 1.7rem/1 'Inter',sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.dt::after{content:'';position:absolute;inset:4px;border:1px solid rgba(255,255,255,.35)}
+.dt--big{width:62px;height:62px;flex-basis:62px}.dt--big b{font-size:2.5rem}
+.drow__m{flex:1;min-width:0}.drow__m p{margin:0 0 3px;font:500 1rem 'Inter',sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.drow--big .drow__m p{font-size:1.15rem}
+.dbar{position:relative;display:flex;justify-content:space-between;align-items:center;height:24px;padding:0 8px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.dbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,color-mix(in srgb,var(--mid) 90%,#fff),var(--mid));opacity:.55}
+.dbar span,.dbar em{position:relative;font:400 .82rem 'Inter',sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 1px #000}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mockup: assess grades for scouting</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@800;900&family=Share+Tech+Mono&family=Bangers&family=Anton&family=M+PLUS+Rounded+1c:wght@900&family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@900&display=swap"><style>${css}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@800;900&family=Share+Tech+Mono&family=Bangers&family=Anton&family=M+PLUS+Rounded+1c:wght@900&family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@900&family=Inter:wght@300;400;500;600&display=swap"><style>${css}</style></head><body>
 <div class="intro"><h1>Assess grades: a scouted name</h1>
 <p>Mockup, not decided. After the Eslabong research (docs/research/eslabong.md 4b): their market's assess grades each stat against the class average, plus a growth letter. Here: a name's What we know after one scouting trip, each stat set against the average infiltrator in our division (The Street). Made-up name and numbers.</p></div>
 <div class="looks">
@@ -578,7 +634,9 @@ ${['metal', 'neon', 'rank'].map((st, i) => `<div class="look" id="I${i + 1}sm"><
 <div class="round"><h1 class="intro" style="padding:0">Round 9: nine badge looks</h1><p class="muted">Owner: "Can I see more variations, rather than just cyberpunk ... some more anime style ones and then also some Chinese style ones." The small grades box (overall rank, Best at, Worst at), with the five ranks in a row at the foot of each.</p></div>
 ${round9}
 <div class="round"><h1 class="intro" style="padding:0">Round 10: more along the metal / neon / rank lines</h1><p class="muted">Owner: "can I see more variations along these lines". Six more in the same family: the game's font slanted, cut corners, the rank colours (S gold, A green, B silver, C orange, D red), small.</p></div>
-${round10}</body></html>`;
+${round10}
+<div class="round"><h1 class="intro" style="padding:0">Round 11: naked letters, and a tracker style</h1><p class="muted">Owner, on round 8's bare rank letter: "Can we try the naked letter variations and one in destiny style". Six letters with no plate, then one with square tiles and bars like a shooter's tracker.</p></div>
+${round11}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -591,6 +649,8 @@ await p.evaluate(() => document.fonts.ready);
 await p.waitForTimeout(2500);
 for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0', 'S1', 'S3', 'G0', 'G1', 'G3', 'H1', 'H2', 'I1', 'I2', 'I3', 'I1p', 'I3p', 'I3full', 'I1full', 'I2full', 'I3page', 'I1sm', 'I2sm', 'I3sm']) await p.locator('#' + id).screenshot({ path: `${here}phone-${id}.png` });
 for (const [i, st] of ['darkmetal', 'cutout', 'split', 'tag', 'diamond', 'foil'].entries()) await p.locator('.iwrap.w-' + st).screenshot({ path: `${here}w-${i + 1}-${st}.png` });
+for (const [i, [st]] of N_LOOKS.entries()) await p.locator('.vbox.n-' + st).screenshot({ path: `${here}n-${i + 1}-${st}.png` });
+for (const f of ['N-1', 'N-2', 'D1', 'D1page']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
 await p.screenshot({ path: here + 'desktop.png', fullPage: true });

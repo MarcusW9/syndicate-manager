@@ -57,6 +57,16 @@ Three ways:
 - **6, foil** (`w-6-foil.png`): a metal plate with a white sheen band; S in holo rainbow.
 - `compare-w-close.png` (the six grades boxes side by side), `compare-w-1.png` and `compare-w-2.png` (the six on the File panel).
 
+**Round 11: naked letters, and a tracker style** (owner, on round 8's bare rank letter: "Can we try the naked letter variations and one in destiny style"). Six letters with no plate, in Rajdhani, on the small grades box:
+- **1, chrome** (`n-1-chrome.png`): a hard horizon through the letter, a thin dark edge.
+- **2, hollow** (`n-2-hollow.png`): the outline only, lit in the rank's colour.
+- **3, extrude** (`n-3-extrude.png`): a solid letter with stacked depth.
+- **4, glow** (`n-4-glow.png`): a bare neon letter.
+- **5, slash** (`n-5-slash.png`): a white edged letter on a stroke of the rank's colour.
+- **6, speed** (`n-6-speed.png`): a gradient letter with speed lines.
+- `compare-n-close.png` (the six side by side), `compare-n-1.png`, `compare-n-2.png`.
+- **Tracker style** (`compare-d1.png` the box, `compare-d1page.png` on the page): like a shooter's quest tracker. A square tile in a thin light frame with a thin white letter, the stat's name above a dark bar, the bar filled to the stat (out of 20) in the rank's colour, the rank in words on the bar and the number at its end. Inter, from Google Fonts for the mockup only. It puts the meaning back on the page (round 8 moved it to the popup), and it is long: a row per stat.
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.
