@@ -72,13 +72,16 @@ test('Cash In needs the hit past the plate: a crack cashes nothing', () => {
   assert.ok(!hit.cashed);
 });
 
-test('Corrosive: a hit on a burning or infected body exposes it; a clean one is not', () => {
+test('Corrosive: a hit on a body carrying any status exposes it (owner, 2026-12-13: widened from burning or infected); a clean one is not', () => {
   const b = fight({ payload: 'corrosive' }, [foe(1, { burning: burn('x') }), foe(2)]);
   F.playRound(b, HIT);
   assert.equal(b.enemies[0].exposed?.payload, 'corrosive');
   const c = fight({ payload: 'corrosive' }, [foe(1, { marked: {} }), foe(2)]);
   F.playRound(c, HIT);
-  assert.equal(c.enemies[0].exposed, null);
+  assert.equal(c.enemies[0].exposed?.payload, 'corrosive', 'marked counts now');
+  const d = fight({ payload: 'corrosive' }, [foe(1), foe(2)]);
+  F.playRound(d, HIT);
+  assert.equal(d.enemies[0].exposed, null, 'a clean body is not exposed');
 });
 
 test('Second Wind: a kill on a body with a status gives a spent move back, once a fight', () => {

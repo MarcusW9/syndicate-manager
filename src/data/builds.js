@@ -223,10 +223,10 @@ Object.assign(PAYLOADS, {
   },
   corrosive: {
     id: 'corrosive', name: 'Corrosive', family: 'acid', word: 'Acid', immune: [], expose: { extra: 10 }, draft: true,
-    pieces: [{ when: 'onHit', if: { targetHas: 'dot' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'dot' }, who: 'target', what: { apply: 'exposed' } }],
+    pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }],
     slot: 'payload', needs: { tech: 10 },
-    desc: 'A hit, or one that only cracks the armour, on a target that is burning or infected exposes it: the next hit it takes ignores its armour plate and deals 10 HP extra.',
-    offer: '{op} could load rounds that eat through whatever is already burning.',
+    desc: 'A hit, or one that only cracks the armour, on a target that already carries any status (burning, infected, marked, shaken or pinned) exposes it: the next hit it takes ignores its armour plate and deals 10 HP extra.',
+    offer: '{op} could load rounds that eat through anyone the crew has already put in trouble.',
   },
   secondWind: {
     id: 'secondWind', name: 'Second Wind', family: 'payoff', word: 'Wind', immune: [], draft: true,
@@ -254,15 +254,15 @@ MOVES.cashInMove = {
 // Rend (2026-12-13; owner: "a free extra hit ... waits for a status to be applied, then rends the status-affected"). A move, but not an action:
 // whenever someone on the crew puts a status on an enemy (a hit that infects, burns, marks, pins, exposes or shakes), the carrier takes one free attack on
 // it, with the cash bonus (10 HP more for each status it carries, at most 3). At most once a round and twice a fight; a close fighter needs it in reach.
-// Owner, 2026-12-13: this is the one called Cash In (the burst above is the shelved version). Id stays `rend`; draft numbers and wording; no look yet.
+// Owner, 2026-12-13: this is the one named Spike (was Cash In; the burst above, still named Cash In (burst), is the shelved version). Id stays `rend`; draft numbers and wording; no look yet.
 MOVES.rend = {
-  id: 'rend', name: 'Cash In', uses: 3, look: 'slash', said: 'rend', draft: true,
+  id: 'rend', name: 'Spike', uses: 3, look: 'slash', said: 'rend', draft: true,
   pieces: [
     { when: 'onApplied', who: 'target', what: 'attack' },
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
   ],
   slot: 'move', needs: { combat: 9, tech: 10 },
-  desc: 'Overload the opening: three times per fight, whenever anyone puts a status on an enemy, they spike its weakened load with a free shot, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
+  desc: 'Spike the opening: three times per fight, whenever anyone puts a status on an enemy, they spike its weakened load with a free shot, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
   offer: '{op} carries an overload rig and waits for the moment someone is left weak. The worse off they are, the harder the spike lands.',
 };
 MOVES.chainReaction = {

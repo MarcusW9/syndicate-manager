@@ -50,7 +50,7 @@
   const drainDim = (u, id, ms = 600) => tween(ms, (e) => { const o = u.tok[id].g; o.style.opacity = 1 - 0.45 * e; });
   const restore = (u, ids) => ids.forEach((id) => { u.tok[id].g.style.opacity = 1; });
   Kit.ability({
-    id: 'cashin', name: 'Cash In',
+    id: 'cashin', name: 'Spike (was Cash In)',
     decided: 'Shroud rising, blue, nothing flowing to the carrier (owner, 2026-12-13). Built in fightstage.js (the shroud step).',
     rules: 'Three times a fight, when anyone on the crew puts a status on an enemy, the carrier takes a free shot at it, hitting 10 HP harder for each status it carries (up to 30).',
     variants: [

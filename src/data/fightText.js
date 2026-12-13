@@ -250,10 +250,10 @@ export const FIGHT_TEXT = {
   // Combo batch 1 (2026-12-12; draft pieces, Claude's DRAFT wording, drafts/writing-tasks.md): Chain Reaction's burst and Second Wind
   // (their other wordings in FIGHT_TEXT_VARIANTS).
   // Cash In as a move (2026-12-13; Claude's DRAFT wording, drafts/writing-tasks.md): the burst's own lines.
-  'rendHit': "{who} cashes in on the crew's work and tears into {enemy}.",
-  'rendCrack': "{who} cashes in and splits {enemy}'s armour.",
-  'rendOut': "{who} cashes in and finishes {enemy}.",
-  'rendMiss': "{who} goes to cash in, but {enemy} twists clear.",
+  'rendHit': "{who} spikes {enemy} while their load is weak.",
+  'rendCrack': "{who} spikes {enemy} and splits their armour.",
+  'rendOut': "{who} spikes {enemy} and finishes them.",
+  'rendMiss': "{who} goes for the spike, but {enemy} twists clear.",
   'cashHit': "{who}'s round goes through {enemy}, already in trouble, and it tells.",
   'cashCrack': "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
   'cashOut': "{who}'s round finishes {enemy}, who was already in trouble.",
@@ -513,24 +513,24 @@ export const FIGHT_TEXT_VARIANTS = {
     'A breaching charge from {who} goes off among {them}. It does no harm, but it shakes them.',
   ],
   'rendHit': [
-    "{who} cashes in on the crew's work and tears into {enemy}.",
-    '{who} collects on {enemy}, already in trouble.',
-    '{who} takes the shot the crew set up, and it tells on {enemy}.',
+    "{who} spikes {enemy} while their load is weak.",
+    '{who} sends a spike through {enemy}, already in trouble.',
+    '{who} takes the opening the crew made, and the spike tells on {enemy}.',
   ],
   'rendCrack': [
-    "{who} cashes in and splits {enemy}'s armour.",
-    "{who} collects on the set-up and breaks a plate on {enemy}.",
-    "{who} takes the shot the crew set up and cracks {enemy}'s armour.",
+    "{who} spikes {enemy} and splits their armour.",
+    "{who} drives a spike into {enemy} and breaks a plate.",
+    "{who} takes the opening and cracks {enemy}'s armour with the spike.",
   ],
   'rendOut': [
-    '{who} cashes in and finishes {enemy}.',
-    '{who} collects on the set-up and puts {enemy} down.',
-    '{who} cashes in on {enemy} and it is over.',
+    '{who} spikes {enemy} and finishes them.',
+    '{who} drives a spike into {enemy} and puts them down.',
+    '{who} spikes {enemy} and it is over.',
   ],
   'rendMiss': [
-    '{who} goes to cash in, but {enemy} twists clear.',
-    '{who} takes the shot the crew set up, and {enemy} ducks it.',
-    '{who} goes to collect, and {enemy} slips it.',
+    '{who} goes for the spike, but {enemy} twists clear.',
+    '{who} takes the opening, and {enemy} ducks the spike.',
+    '{who} goes to spike {enemy}, and they slip it.',
   ],
   'cashHit': [
     "{who}'s round goes through {enemy}, already in trouble, and it tells.",
