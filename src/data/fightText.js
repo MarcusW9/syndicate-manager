@@ -320,7 +320,7 @@ export const FIGHT_TEXT = {
   'view.lead.card.backup': 'call for backup',
   'view.lead.card.alarm': 'go for the alarm',
   'view.scope': "{who} has the scope on {enemy}.", // the sniper on the perch: next round's shot (2026-12-09)
-  'view.scopeSpotted': "{who} has the scope on {enemy}. The perch has been spotted: after this shot, guards may fire at it.",
+  'view.scopeSpotted': "{who} has the scope on {enemy}. This shot will give the perch away: from next round, guards may fire at it.",
   'view.sniperMoves': '{who} will slip off the perch this round: no shot, and the shot at the perch is wasted.',
   'view.sniperStays': '{who} stays on the perch and takes the shot (committed): they could be hit.',
   'view.sniperDown': '{who} is off the perch, hurt, and out of this fight.',
