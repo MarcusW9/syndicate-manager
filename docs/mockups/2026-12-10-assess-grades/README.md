@@ -89,6 +89,8 @@ Three ways:
 
 **Round 22: the letter on a small face** (owner, on the list's 44 px row faces: "I'd just debate, the S looks easy to tell?"). At that size the cut runs along the S's spine and the lines break its curves, so it reads like a "$". Four fixes for the small faces only, each on a row of S to D (`small-face-fixes.png`): as now (1.1rem, lines and a cut); bigger (1.4rem); bigger with scanlines only; bigger and solid with a dark edge, keeping the effects for the big portraits.
 
+**Round 23: the S, more solid** (owner: "I like the look of it, can I just see the S a little more solid?"). The S alone changed, on a list row at its real size and large beside an A (`s-solid.png`): as now; thinner gaps between the lines; thinner gaps and a narrower cut; lines only, no cut; solid top half with lines below.
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.

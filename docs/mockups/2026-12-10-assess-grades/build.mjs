@@ -537,6 +537,12 @@ const F22 = [['', 'As now: 1.1rem, scanlines and a cut'], ['z1', 'Bigger: 1.4rem
 const row22 = (cls, nm) => `<div class="r22 ${cls}"><p class="eyebrow" style="margin:0 0 6px">${nm}</p><div class="r22__f">${['S', 'A', 'B', 'C', 'D'].map((g, i) => `<div class="lface lface--sm"><img src="face-${(i % 3) + 1}.png" alt="">${wk(g, true)}</div>`).join('')}</div></div>`;
 const round22 = `<div class="looks"><div class="look lb ps1 lx tight vx v-combofix" id="R22"><h3>The letter on a 44 px face: four fixes</h3><section class="panel"><div class="body">${F22.map(([c, n]) => row22(c, n)).join('')}</div></section></div></div>`;
 
+// ---- Round 23 (owner: "I like the look of it, can I just see the S a little more solid?"): the S alone made more solid, the
+// other letters as they are. Each on a list row at its real size, and large beside an A for comparison.
+const S23 = [['', 'As now'], ['s1', 'Thinner gaps between the lines'], ['s2', 'Thinner gaps, a narrower cut'], ['s3', 'Lines only, no cut'], ['s4', 'Solid top half, lines below']];
+const row23 = (cls, nm) => `<div class="r23 ${cls}"><p class="eyebrow" style="margin:0 0 4px">${nm}</p>${rrow(TOP[0])}<div class="vspec" style="border:0;margin:0;padding:4px 0 0">${wk('S', true)}${wk('A', true)}</div></div>`;
+const round23 = `<div class="looks"><div class="look lb ps1 lx tight vx v-combofix" id="R23"><h3>The S, more solid</h3><section class="panel"><div class="body">${S23.map(([c, n]) => row23(c, n)).join('')}</div></section></div></div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -917,6 +923,13 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .vx .r22.z2 .lface--sm .wk b{mask:repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 4.2px)}
 .vx .r22.z3 .lface--sm .wk b{mask:none}.vx .r22.z3 .lface--sm .wk{filter:drop-shadow(0 0 1px #000) drop-shadow(1px 1px 0 #000)}
 
+/* Round 23: a more solid S. */
+.r23{padding:8px 0;border-bottom:1px solid var(--line)}.r23:last-child{border-bottom:0}
+.vx .r23.s1 .wk--S b{mask:repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 3.7px),linear-gradient(65deg,#000 0 48%,transparent 48% 54%,#000 54%);mask-composite:intersect}
+.vx .r23.s2 .wk--S b{mask:repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 3.7px),linear-gradient(65deg,#000 0 49%,transparent 49% 52.5%,#000 52.5%);mask-composite:intersect}
+.vx .r23.s3 .wk--S b{mask:repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 3.9px)}
+.vx .r23.s4 .wk--S b{mask:linear-gradient(#000 0 50%,transparent 50%),repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 4.2px);mask-composite:add}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1009,7 +1022,9 @@ ${round20}
 <div class="round"><h1 class="intro" style="padding:0">Round 21: the Anchor's list, top 50</h1><p class="muted">Owner: "should they just have the rating as a top list, 1-10, 11-20 ... the clearest best should be in and around where they deserve".</p></div>
 ${round21}
 <div class="round"><h1 class="intro" style="padding:0">Round 22: the letter on a small face</h1><p class="muted">Owner: "I'd just debate, the S looks easy to tell?"</p></div>
-${round22}</body></html>`;
+${round22}
+<div class="round"><h1 class="intro" style="padding:0">Round 23: the S, more solid</h1><p class="muted">Owner: "I like the look of it, can I just see the S a little more solid?"</p></div>
+${round23}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -1038,6 +1053,7 @@ await p.locator('#SV9').screenshot({ path: `${here}s-purple-small.png` });
 for (const f of ['slate', 'name', 'key']) await p.locator('#R20-' + f).screenshot({ path: `${here}chalk-${f}.png` });
 for (const f of ['list', 'name', 'key']) await p.locator('#R21-' + f).screenshot({ path: `${here}top50-${f}.png` });
 await p.locator('#R22').screenshot({ path: `${here}small-face-fixes.png` });
+await p.locator('#R23').screenshot({ path: `${here}s-solid.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
