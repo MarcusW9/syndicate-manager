@@ -79,6 +79,8 @@ Three ways:
 
 **Round 17: scanlines and the diagonal cut, combined and spun off** (owner: "Can I see regular scanlines [and] diagonal as the two top choices. Can I see a combined version of these, the originals and variations spinning off these choices"). Straight (not tilted), tight in the portrait's corner. Each card: the name's page face, three stat tiles (S, A, C), five faces S to D, and the five letters large. Scanlines: round 15's, fine, thick, lower half only, on the slant. Cut: round 15's, the other way, two cuts, a red seam in place of the gap. Combined: scanlines and a cut, solid above the cut with scanlines below, scanlines and a red seam. `v-01..12-*.png`, side by side in `compare-scan-cut.png` (row 1 scanlines, row 2 cut, row 3 combined).
 
+**Round 18: the combine at its real size** (owner, on why not scanlines and a cut: "Well can I see it at the small view to check"). Four looks on the screens where the letter would be smallest (a list card's tiles, a tong's table, New on the street, the Anchor's slate, the Sign sheet): scanlines and a cut (round 17), the combine fixed (thick lines, a narrow cut the other way, across the strokes), the red seam, and scanlines with a red seam. `small-1..4-*.png`, side by side in `compare-small.png`. At tile and row size the red seam all but vanishes (the letter reads plain); the combine keeps its texture there, and the fixed one keeps more of the letter.
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.

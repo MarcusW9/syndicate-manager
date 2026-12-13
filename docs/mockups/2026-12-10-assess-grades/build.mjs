@@ -434,6 +434,14 @@ const round17 = `<div class="looks" id="L-7a">${V17.slice(0, 5).map(([a, b]) => 
 <div class="looks" id="L-7b">${V17.slice(5, 9).map(([a, b]) => vcard(a, b)).join('')}</div>
 <div class="looks" id="L-7c">${V17.slice(9).map(([a, b]) => vcard(a, b)).join('')}</div>`;
 
+// ---- Round 18 (owner, on why not scanlines and a cut: "Well can I see it at the small view to check"): the combined look at the
+// sizes it would really be used, on the other screens, beside a fixed combine (thick lines, a narrow cut the other way) and the
+// red seam, plain and with scanlines.
+const V18 = [['combo', 'Scanlines and a cut (round 17)'], ['combofix', 'Scanlines and a cut, fixed: thick lines, a narrow cut the other way'], ['cutseam', 'Red seam'], ['comboseam', 'Scanlines and a red seam']];
+const scrV = (v, nm) => scr('none', nm).replace('class="look lb ps1 lx tight l-none" id="SC-none"', `class="look lb ps1 lx tight vx v-${v}" id="SV-${v}"`)
+  .replace('<section class="panel">', `<section class="panel">${head('Roster', 'Leads')}<div class="body">${LEADS.slice(0, 2).map(lcard).join('')}</div></section><section class="panel">`);
+const round18 = `<div class="looks" id="L-8">${V18.map(([a, b]) => scrV(a, b)).join('')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -768,6 +776,9 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .v-combohalf .wk b{mask:linear-gradient(115deg,#000 0 47%,transparent 47%),repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px),linear-gradient(115deg,transparent 0 57%,#000 57%);mask-composite:add,intersect,add}
 .v-comboseam .wk b{background:linear-gradient(115deg,var(--mid) 0 47%,#ff3d5f 47% 55%,var(--mid) 55%);-webkit-background-clip:text;background-clip:text;color:transparent;mask:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px)}
 
+/* Round 18: the combine fixed: thick lines (less taken away), a narrow cut the other way (across the strokes, not along them). */
+.v-combofix .wk b{mask:repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 4.2px),linear-gradient(65deg,#000 0 48%,transparent 48% 54%,#000 54%);mask-composite:intersect}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -850,7 +861,9 @@ ${round15}
 <div class="round"><h1 class="intro" style="padding:0">Round 16: tilted, tighter in the corner, and the other screens</h1><p class="muted">Owner: "Split through letter and diagonal gap closer to bottom right corner, will it appear in other screens, if so please show. Can I also see the same variations with more tilted versions".</p></div>
 ${round16a}${round16b}
 <div class="round"><h1 class="intro" style="padding:0">Round 17: scanlines and the diagonal cut, combined and spun off</h1><p class="muted">Owner: "Can I see regular scanlines [and] diagonal as the two top choices. Can I see a combined version of these, the originals and variations spinning off these choices".</p></div>
-${round17}</body></html>`;
+${round17}
+<div class="round"><h1 class="intro" style="padding:0">Round 18: the combine at its real size</h1><p class="muted">Owner: "Well can I see it at the small view to check".</p></div>
+${round18}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -873,6 +886,7 @@ for (const [i, [st]] of L5.entries()) await p.locator('#X-' + st).screenshot({ p
 for (const [i, [st]] of L5.entries()) await p.locator('#T-' + st).screenshot({ path: `${here}tilt-${i + 1}-${st}.png` });
 for (const st of ['xsplit', 'xcut']) await p.locator('#SC-' + st).screenshot({ path: `${here}screens-${st}.png` });
 for (const [i, [st]] of V17.entries()) await p.locator('#V-' + st).screenshot({ path: `${here}v-${String(i + 1).padStart(2, '0')}-${st}.png` });
+for (const [i, [v]] of V18.entries()) await p.locator('#SV-' + v).screenshot({ path: `${here}small-${i + 1}-${v}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
