@@ -387,6 +387,15 @@ const round13 = `<div class="looks" id="L-3">${L3.map(([a, b]) => lcol3(a, b)).j
 const P4 = [['extrude', 'Extrude, small', 'ps1', lcol], ['extrude', 'Extrude, smaller', 'ps2', lcol], ['cgl', 'Split, small', 'ps1', lcol3], ['cgl', 'Split, smaller', 'ps2', lcol3]];
 const round14 = `<div class="looks" id="L-4">${P4.map(([st, nm, ps, f], i) => f(st, nm).replace('class="look ', `id="P4-${i + 1}" class="look ${ps} `)).join('')}</div>`;
 
+// ---- Round 15 (owner: "Are there other flat styles, cyberpunk-like, that might be good there, and the S should definitely be a
+// different colour at least"): flat letters only, small in the portrait's corner. Every letter in its rank's colour (round 14's
+// split drew them near-white, so S read like the rest); S a clear gold, C pushed toward red-orange so the two part.
+const L5 = [['xsplit', 'Split, in colour'], ['xoff', 'Offset: a flat red print behind'], ['xscan', 'Scanlines through the letter'],
+  ['xcut', 'Cut: a diagonal gap'], ['xcur', 'Cursor: a block after it'], ['xstripe', 'Stripe: a bar before it']];
+const lcol5 = (st, nm) => `<div class="look lb ps1 lx l-${st}" id="X-${st}"><h3>${nm}</h3><section class="panel">${head('Roster', 'Leads (3)')}<div class="body">${LEADS.slice(0, 2).map(lcard).join('')}</div></section>
+  <section class="panel">${head('Ranks', 'S to D')}<div class="pstrip">${['S', 'A', 'B', 'C', 'D'].map((g, i) => `<div class="lface"><img src="face-${(i % 3) + 1}.png" alt="">${wk(g, true)}</div>`).join('')}</div></section></div>`;
+const round15 = `<div class="looks" id="L-5a">${L5.slice(0, 3).map(([a, b]) => lcol5(a, b)).join('')}</div><div class="looks" id="L-5b">${L5.slice(3).map(([a, b]) => lcol5(a, b)).join('')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -679,6 +688,21 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .ps1.l-extrude .lface .wk--big b,.ps2.l-extrude .lface .wk--big b{text-shadow:1px 1px 0 var(--lo),2px 2px 0 var(--lo),3px 3px 2px #000}
 .ps1.l-cgl .lface .wk--big b,.ps2.l-cgl .lface .wk--big b{text-shadow:-2px 0 rgba(255,60,90,.9),2px 0 rgba(60,230,220,.9),0 2px 3px #000}
 
+/* Round 15: flat letters in the portrait's corner, each in its rank's colour. */
+.lx{--Smid:#ffd23f;--Slo:#b37a00;--Cmid:#ff7a3d}
+.pstrip{display:flex;gap:10px;padding:12px;flex-wrap:wrap}.pstrip .lface{flex:0 0 56px;width:56px;height:56px}.pstrip .lface img{width:56px;height:56px}
+.lx .wk b{color:var(--mid)}
+.l-xsplit .wk b{text-shadow:-1.5px 0 rgba(255,60,90,.9),1.5px 0 rgba(60,230,220,.9),0 2px 3px #000!important}
+.l-xoff .wk b{text-shadow:2px 2px 0 #ff3d5f,0 0 3px #000!important}
+.l-xscan .wk b{-webkit-mask:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px);mask:repeating-linear-gradient(180deg,#000 0 2px,transparent 2px 3px);text-shadow:none!important}
+.l-xscan .wk{filter:drop-shadow(0 0 3px var(--mid)) drop-shadow(0 1px 1px #000)}
+.l-xcut .wk b{-webkit-mask:linear-gradient(115deg,#000 0 47%,transparent 47% 57%,#000 57%);mask:linear-gradient(115deg,#000 0 47%,transparent 47% 57%,#000 57%);text-shadow:none!important}
+.l-xcut .wk{filter:drop-shadow(1px 1px 0 #000)}
+.l-xcur .wk b{text-shadow:0 1px 2px #000!important}
+.l-xcur .wk b::after{content:'';display:inline-block;width:.32em;height:.14em;margin-left:2px;background:var(--mid);vertical-align:baseline;box-shadow:0 1px 1px #000}
+.l-xstripe .wk b{text-shadow:0 1px 2px #000!important}
+.l-xstripe .wk b::before{content:'';display:inline-block;width:3px;height:.72em;margin-right:3px;background:var(--mid);vertical-align:-.02em;box-shadow:0 1px 1px #000}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -755,7 +779,9 @@ ${round12b}
 <div class="round"><h1 class="intro" style="padding:0">Round 13: bare letters, shooter and cyberpunk</h1><p class="muted">Owner: "rule out any with the background, for me extrude right now, but try more destiny type and cyberpunk types".</p></div>
 ${round13}
 <div class="round"><h1 class="intro" style="padding:0">Round 14: smaller, in the portrait's corner</h1><p class="muted">Owner: "could I see it smaller in the bottom right of the portrait, extrude and split".</p></div>
-${round14}</body></html>`;
+${round14}
+<div class="round"><h1 class="intro" style="padding:0">Round 15: flat cyberpunk letters in the corner</h1><p class="muted">Owner: "Are there other flat styles, cyberpunk-like, that might be good there, and the S should definitely be a different colour at least".</p></div>
+${round15}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -774,6 +800,7 @@ for (const [i, st] of ['extrude', 'glow', 'chrome'].entries()) await p.locator('
 for (const [i, [st]] of L2.entries()) await p.locator('.l-' + st).first().screenshot({ path: `${here}people-${i + 4}-${st}.png` });
 for (const [i, [st]] of L3.entries()) await p.locator('.l-' + st).first().screenshot({ path: `${here}people-${i + 9}-${st}.png` });
 for (let i = 1; i <= 4; i++) await p.locator('#P4-' + i).screenshot({ path: `${here}portrait-${i}.png` });
+for (const [i, [st]] of L5.entries()) await p.locator('#X-' + st).screenshot({ path: `${here}flat-${i + 1}-${st}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
