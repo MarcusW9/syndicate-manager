@@ -39,8 +39,25 @@ Short is good; clipped is not. The game's own voice (planning, call-ins, reports
 | Signal: Hacking, 4 clean rolls. | Signal pulled off 4 tricky moments, using Hacking. |
 | Hotter than usual: what they'll meet is 3 points harder, the job's own calls one point. | Hotter than usual. Trouble the crew runs into on the way will be tougher, and the choices you make during the job will be a little harder to pull off. |
 | Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. | On overwatch it uses Marksmanship. It covers open ground but can't see inside, and every shot adds 1 heat. |
-| It's their opinion, not the truth: it flatters some, misses others. Scouting is how you know. | The grades are the elders' own judgement, based on fame, recent form and age. Because of that, some runners are overrated and others are underrated. Scouting someone yourself is the only way to know how good they really are. |
+| It's their opinion, not the truth: it flatters some, misses others. Scouting is how you know. | Once a month, the Brass Anchor's elders chalk up the runners the street is talking about, judging by fame, recent form and age. Because it's their own judgement, some runners are overrated and others underrated. To know how good someone really is, scout them yourself. |
 | Pick up to 2. 15% of what Drizzle learns in other stats would go to them instead. | Pick up to 2 stats for Drizzle to work on. 15% of the progress they make in their other stats goes into these instead. |
+
+### How a line gets written (the method, 2026-12-13)
+
+This is how the Anchor's Book note was rewritten with the owner, and how any line that explains something should be written. The `writer-reviewer` agent (`.claude/agents/writer-reviewer.md`) follows it.
+
+1. **Say what the player must understand.** For the Book: what it is (the elders' monthly slate), what it's based on (fame, recent form, age), what that means (some runners are overrated, some underrated), and what to do about it (scout them yourself).
+2. **Write it out in full, plainly.** One idea a sentence, each with its subject, its verb and its reason. Don't polish yet. Length is fine at this stage.
+3. **Shorten it without losing anything from step 1.** Cut words that repeat (the "elders" named twice, "Because of that" after a sentence that already gave the cause), and join two short sentences where one carries the other ("chalk up the runners …, judging by fame …"). Never shorten by dropping a verb, a reason or the subject, and never by turning a sentence into a slogan.
+4. **Read it aloud to someone who has never played.** If they would ask "meaning what?", go back to step 2.
+
+The three versions of the Book note:
+
+| Step | Text |
+| --- | --- |
+| Before (a slogan) | The Anchor's elders chalk this once a month. It's their opinion, not the truth: it flatters some, misses others. Scouting is how you know. |
+| Step 2 (full and plain) | Once a month, the elders of the Brass Anchor chalk up the runners the street is talking about. The slate is their own judgement, based on fame, recent form and age. Because of that, some runners are overrated and others are underrated. Scouting someone yourself is the only way to know how good they really are. |
+| Step 3 (shortened) | Once a month, the Brass Anchor's elders chalk up the runners the street is talking about, judging by fame, recent form and age. Because it's their own judgement, some runners are overrated and others underrated. To know how good someone really is, scout them yourself. |
 
 The [December 2026 readability pass](docs/audits/2026-12-09-plain-reading.md) lists what was changed and what is still to do.
 

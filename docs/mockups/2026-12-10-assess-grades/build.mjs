@@ -464,7 +464,7 @@ const SLATE = [
   [1, [[2, null, 'Static', RD, '', ''], [1, 'B', 'Ming', KW, 'NEW', '']]],
 ];
 const slate20 = `<section class="panel">${head('‹ Tongs', "Book // The Anchor's slate", 'Chalked Monday')}<div class="body">
-  <div class="bk20"><div class="bk20__t">${tally(5, 44)}<div><h1 class="bk20__h">The Anchor's Book</h1><p class="small muted" style="margin:4px 0 0">Once a month, the elders of the Brass Anchor chalk up the runners the street is talking about. The slate is their own judgement, based on fame, recent form and age. Because of that, some runners are overrated and others are underrated. Scouting someone yourself is the only way to know how good they really are.</p></div></div></div>
+  <div class="bk20"><div class="bk20__t">${tally(5, 44)}<div><h1 class="bk20__h">The Anchor's Book</h1><p class="small muted" style="margin:4px 0 0">Once a month, the Brass Anchor's elders chalk up the runners the street is talking about, judging by fame, recent form and age. Because it's their own judgement, some runners are overrated and others underrated. To know how good someone really is, scout them yourself.</p></div></div></div>
   <div class="slate2">${SLATE.map(([n, tiles]) => `<div class="band2"><div class="band2__k">${tally(n)}<span>${TALK.find((t) => t[0] === n)[1]}</span></div><div class="band2__names">${tiles.map((t) => stile(...t)).join('')}</div></div>`).join('')}</div>
   <div class="key20 key20--2"><span class="key20__i">${tally(3, 26)}</span><span>Chalk: what the street is saying about them.</span><span class="key20__i">${wk('A', true)}</span><span>A letter on a face: what our scout saw for themselves.</span></div></div></section>`;
 const name20 = `<section class="panel">${head('‹ Leads', 'Name // with K&amp;W Holdings')}

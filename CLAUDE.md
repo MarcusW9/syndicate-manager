@@ -32,7 +32,7 @@ Read the smallest thing that answers the question: grep for a file name or topic
 | A new kind of weapon (item, looks, weapon-only abilities, an archetype) | `.claude/skills/add-weapon/SKILL.md` (`/add-weapon`: the folding bow's process, stage by stage) |
 | How an ability or status should look in a fight (mockups, comparing looks) | `docs/mockups/ABILITY-MOCKUPS.md` (the Ability Lab; `/mockup-ability`) |
 | Any screen or style | `docs/UI-SKIN.md` (the token table, then the bullet for that screen), the newest `docs/screenshots/` set, `CODEMAP.md` "UI files" for the function that draws it |
-| Writing in-game text, lore, names | `WRITING_GUIDE.md`, `src/config/names.js`, and from `WORLD.md` only the context block at its end plus the one `##` section the text is about (the whole file only when changing canon); any change to canon goes through the `add-lore` skill (`.claude/skills/add-lore/`), which reads all of it |
+| Writing in-game text, lore, names | `WRITING_GUIDE.md` (its method, "How a line gets written"; the `writer-reviewer` agent in `.claude/agents/` writes and reviews copy that way), `src/config/names.js`, and from `WORLD.md` only the context block at its end plus the one `##` section the text is about (the whole file only when changing canon); any change to canon goes through the `add-lore` skill (`.claude/skills/add-lore/`), which reads all of it |
 | How other games do it (stats vs traits, roguelite builds) | `docs/research/` (its README lists the topics) |
 | Why something was decided | Grep the topic in `docs/design/` (the decision log; index in `DESIGN.md`) |
 | What's next / what shipped | `HANDOFF.md` / grep `docs/changelog/` (never read a whole month) |
