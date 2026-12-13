@@ -28,14 +28,7 @@
     sparks(u, b, FROST, 8, 10, 420); ring(u, b, ICE, 20, 500, 2);
   }
   // Frost on a token: a pale rim with six short crystals growing outward. Stays until removed.
-  function frost(u, id) {
-    const [x, y] = P(u, id); const g = el('g', { transform: `translate(${x} ${y})` }, u.fx);
-    const rim = el('circle', { r: 11.5, fill: 'rgba(143,220,255,.18)', stroke: ICE, 'stroke-width': 1.4 }, g);
-    const spikes = [];
-    for (let i = 0; i < 6; i++) { const a = (Math.PI * 2 * i) / 6 + 0.3; spikes.push([el('line', { stroke: FROST, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, g), a]); }
-    tween(500, (e) => { for (const [l, a] of spikes) { l.setAttribute('x1', Math.cos(a) * 11); l.setAttribute('y1', Math.sin(a) * 11); l.setAttribute('x2', Math.cos(a) * (11 + 5 * e)); l.setAttribute('y2', Math.sin(a) * (11 + 5 * e)); } rim.style.opacity = e; }, ease.out);
-    return g;
-  }
+  const frost = (u, id) => Kit.fx.chill(u, id, 500); // the one chilled look, shared (fx.js chill)
   // An aim line going cold: it turns pale blue and its dashes stop.
   const coldLine = (o) => { const l = o.line.querySelector('line'); const c = o.line.querySelector('circle'); l.setAttribute('stroke', ICE); c.setAttribute('stroke', ICE); l.setAttribute('stroke-dasharray', '1.5 4'); o.n.style.fill = ICE; };
   // A body going down: its bar empties and the token dims.

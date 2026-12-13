@@ -9,13 +9,14 @@
 
   Kit.ability({
     id: 'courierdrone', name: 'Courier Drone', proposed: true,
-    added: '2026-12-12', inGame: false,
+    added: '2026-12-12', inGame: false, chosen: ['follow'],
     // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
     text: { slot: "Move", needs: "Hacking 8, Piloting 8", word: "Drone",
       desc: "Once per fight, after they hit an enemy or crack its armour and it is still standing, a small drone flies in and attacks it as well. The drone rolls on their Hacking and carries their payload, so it can mark, burn or expose the target as their own hits do.",
       offer: "{op} keeps a microdrone in a jacket pocket. After a hit, it goes in for a second one.",
       feed: ["A microdrone peels off {who}’s shoulder and dives at {target}.", "{who}’s drone follows the shot in and hits {target}.", "{who}’s drone buzzes past {target} and misses."] },
     rules: 'Move (Hacking 8, Piloting 8): once per fight, after an ordinary attack hits or cracks armour and leaves its target standing, a microdrone makes a separate Hacking attack on that target carrying the runner’s Payload. The primary hit’s payload resolves first; the drone is spent when it launches.',
+    decided: 'A second pass (owner, 2026-12-13). The owner also picked Redirect after a drop, as a separate ability: Seeker Drone (seekerdrone.js). Not built yet.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'The ordinary attack', note: 'Courier Drone is not in the game yet. This baseline is the ordinary attack: one roll, no follow-up.',
         async play(u) { setup(u); await primary(u); await wait(600); } },
@@ -28,17 +29,6 @@
           await F.zap(u, d.pos, P(u, 'g1'), cyan, 200); await F.impact(u, 'g1', { from: d.pos, hp: 6, col: cyan, numCol: '#b6fbf4' }); payload(u, 'g1');
           await F.droneTo(u, d, [P(u, 'g1')[0] - 70, -20], { ms: 420, bow: 0.2, ease: ease.in }); d.g.remove();
           await F.callout(u, [P(u, 'V')[0], P(u, 'V')[1] - 22], 'DRONE SPENT', '#9aa1ad', { hold: 400, size: 7.5 }); bars(svg, false);
-        } },
-      { id: 'redirect', tag: 'Rule change · compare', name: 'Redirect after a drop', note: 'A different rule, not just a look: the drone is already in the air when Vex’s shot drops Guard A, so it banks hard (a sharp turn in its trail) onto the first standing enemy in the group. It shows a payoff after a kill, but needs extra targeting rules.',
-        async play(u, svg) {
-          setup(u); bars(svg, true, 'VEX · COURIER DRONE'); Kit.setHp(u, 'g1', 0.3);
-          const d = F.drone(u, [P(u, 'V')[0] + 6, P(u, 'V')[1] - 8]); await F.launch(u, d);
-          const fly = F.droneTo(u, d, [P(u, 'g1')[0] - 40, P(u, 'g1')[1] + 20], { ms: 620, bow: -0.25 });
-          await wait(120); await primary(u, 'g1', { hp: 14, big: true, drop: true }); await fly;
-          F.callout(u, [d.pos[0], d.pos[1] - 12], 'RETARGET', gold, { hold: 400, size: 7.5 });
-          await F.droneTo(u, d, [P(u, 'g3')[0] - 16, P(u, 'g3')[1] + 6], { ms: 300, bow: 0.5, ease: ease.out });
-          await F.zap(u, d.pos, P(u, 'g3'), cyan, 200); await F.impact(u, 'g3', { from: d.pos, hp: 6, col: cyan, numCol: '#b6fbf4' }); payload(u, 'g3');
-          await F.droneTo(u, d, [P(u, 'g3')[0] - 60, -20], { ms: 380, bow: 0.2, ease: ease.in }); d.g.remove(); await wait(400); bars(svg, false);
         } },
       { id: 'dart', tag: 'Proposal · new', name: 'One-shot dart', note: 'The drone is a dart: it locks on (cyan brackets close on the target), streaks in straight and fast, and bursts on impact with a small blast and a jolt. Spent by its nature, so it needs no SPENT tag. About 0.9 s; punchy, but reads more like a grenade than a drone.',
         async play(u, svg) {

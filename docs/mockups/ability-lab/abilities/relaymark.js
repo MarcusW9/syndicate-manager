@@ -10,13 +10,14 @@
 
   Kit.ability({
     id: 'relaymark', name: 'Relay Mark', proposed: true,
-    added: '2026-12-12', inGame: false,
+    added: '2026-12-12', inGame: false, chosen: ['queue'],
     // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
     text: { slot: "Payload", needs: "Nerve 10", word: "Relay",
       desc: "Hits and armour cracks mark the target for the crew. When an enemy marked this way goes down, the mark passes to the next enemy in its group who is still standing and not already marked. Marks do nothing alone, but Breacher and Rout use them. A mark from Spotter’s Eye does not pass on.",
       offer: "{op} could keep a mark alive: when one marked enemy drops, the next one in the group carries it.",
       feed: ["As {fallen} goes down, {who}’s mark passes to {target}.", "{who}’s mark jumps from {fallen} to {target}."] },
     rules: 'Payload (Nerve 10): a hit or armour crack marks a surviving target. When an enemy carrying a Relay-sourced mark is defeated, after its other defeat effects resolve, the mark passes to the first standing, unmarked enemy in its group (enemy-number order). Only Relay-sourced marks pass; an existing mark is not replaced. The recipient can pass it on when defeated. A pass deals no damage and triggers no hit effects. Running away or temporary takeover is not a defeat. A mark alone does nothing, but Breacher and Rout can use it.',
+    decided: 'Show where it goes next (owner, 2026-12-13). Not built yet.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'The current mark stays put', note: 'Relay Mark does not exist yet. This baseline is Spotter’s Eye’s reticle on Guard A: when A is defeated, the mark goes with them. Marks alone do nothing; Breacher and Rout read them.',
         async play(u) { const m = setup(u); await wait(400); await kill(u); await F.fadeOut(m, 300); const p = P(u, 'g1'); await F.callout(u, [p[0], p[1] - 24], 'MARK LOST', '#9aa1ad'); } },

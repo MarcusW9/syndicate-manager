@@ -304,5 +304,18 @@
     return r;
   }
 
-  Kit.fx = { fit, glow, cam, quake, flash, stop, muzzle, tracer, shoot, puff, burst, wave, knock, pop, callout, impact, down, plateOn, shards, drone, droneTo, hover, launch, lockOn, fracture, zap, packets, link, hexScreen, clock, timeline, embers, aim, group, fadeOut, rnd };
+  // Chilled (2026-12-13): the one look for every chill, from Ice Rounds, the Frost Grenade or a Grenadier's burst, as the game's
+  // STATUS_LOOK.chilled ("Frost on the body", the owner's pick of 2026-12-11): a pale rim and six short crystals growing out. Owner:
+  // "The chill effect needs to look the same for any chill effect". chill.js, frostgrenade.js and grenadier.js all draw it from here.
+  function chill(u, id, ms = 450) {
+    const ICE = '#8fdcff', FROST = '#e4f7ff';
+    const [x, y] = P(u, id); const g = el('g', { transform: `translate(${x} ${y})` }, u.fx);
+    const rim = el('circle', { r: 11.5, fill: 'rgba(143,220,255,.18)', stroke: ICE, 'stroke-width': 1.4 }, g);
+    const spikes = [];
+    for (let i = 0; i < 6; i++) { const a = (Math.PI * 2 * i) / 6 + 0.3; spikes.push([el('line', { stroke: FROST, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, g), a]); }
+    tween(ms, (e) => { for (const [l, a] of spikes) { l.setAttribute('x1', Math.cos(a) * 11); l.setAttribute('y1', Math.sin(a) * 11); l.setAttribute('x2', Math.cos(a) * (11 + 5 * e)); l.setAttribute('y2', Math.sin(a) * (11 + 5 * e)); } rim.style.opacity = e; }, ease.out);
+    return g;
+  }
+
+  Kit.fx = { chill, fit, glow, cam, quake, flash, stop, muzzle, tracer, shoot, puff, burst, wave, knock, pop, callout, impact, down, plateOn, shards, drone, droneTo, hover, launch, lockOn, fracture, zap, packets, link, hexScreen, clock, timeline, embers, aim, group, fadeOut, rnd };
 })();

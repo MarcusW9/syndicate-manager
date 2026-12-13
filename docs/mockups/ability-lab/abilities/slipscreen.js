@@ -8,13 +8,14 @@
 
   Kit.ability({
     id: 'slipscreen', name: 'Slip Screen', proposed: true,
-    added: '2026-12-12', inGame: false,
+    added: '2026-12-12', inGame: false, chosen: ['panestitch'],
     // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
     text: { slot: "Move", needs: "not set yet", word: "Screen",
       desc: "Once per fight, when a shot misses them, they put up a screen for a teammate: the next shot at another runner this round does up to 8 HP less, after armour. The screen is used up even if that shot misses. If no shot comes that round, they keep the move.",
       offer: "{op} could turn a near miss into cover for someone else.",
       feed: ["The shot misses {who}, who throws a screen over {ally}.", "{who}’s screen takes the sting out of the shot at {ally}."] },
     rules: 'Move: once per fight, after a shot misses this runner, a screen protects the next eligible aimed shot at another standing inside-team runner that round, using the target after Protect redirection. It removes up to 8 HP of damage after armour and is spent even if that shot misses. Cancelled or invalid shots are skipped; if no eligible shot follows, the move remains available. It does not trigger during boarding or withdrawal.',
+    decided: 'Projected pane and signal stitch, together (owner, 2026-12-13). The owner asked for the pane and the stitch together ("Projected pane and signal stitch together?"), so this card combines them. Not built yet.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'The shots resolve normally', note: 'Slip Screen is not in the game. A shot misses Vex, then Kade takes 12 HP after armour; nothing reduces it.',
         async play(u) { setup(u); await wait(300); await miss(u); await F.shoot(u, 'g4', 'K', { col: red }); u.a2.remove(); await F.impact(u, 'K', { from: 'g4', hp: 12 }); await wait(500); } },
@@ -35,6 +36,16 @@
           const spin = tween(700, (t) => g.setAttribute('transform', `translate(${p[0]} ${p[1]}) rotate(${t * 120})`)); await pk; await spin;
           await F.shoot(u, 'g4', 'K', { col: red }); u.a2.remove(); F.wave(u, p, blue, 20, 300, 2); F.fadeOut(g, 220); F.fadeOut(l, 300);
           await F.impact(u, 'K', { from: 'g4', hp: 4 }); await F.callout(u, [p[0], p[1] + 32], 'SCREEN −8', blue, { hold: 600 }); bars(svg, false);
+        } },
+      { id: 'panestitch', tag: 'Proposal', name: 'Projected pane and signal stitch, together', note: 'The owner’s combination (2026-12-13). The miss sends a dashed stitch from Vex to Kade with packets running down it, and where it lands a hex pane unfolds in front of Kade, facing the next shot. The shot slams into the pane, which ripples and shatters along with the stitch; a sliver gets through: −4, SCREEN −8. It says both where the protection comes from and what it does. About 0.8 s more than the plain shot.',
+        async play(u, svg) {
+          setup(u); bars(svg, true, 'VEX · SLIP SCREEN'); await wait(300); await miss(u);
+          F.wave(u, P(u, 'V'), blue, 18, 320, 1.2);
+          const l = F.link(u, P(u, 'V'), P(u, 'K'), blue, 260, { w: 1, dash: '3 2' }); await l.done; await F.packets(u, P(u, 'V'), P(u, 'K'), blue, 3, 420);
+          const sc = F.hexScreen(u, 'K', 'g4', blue); await sc.open(); F.callout(u, [P(u, 'K')[0] + 4, P(u, 'K')[1] - 24], 'SCREEN UP', blue, { hold: 500, size: 7.5 });
+          const hitAt = lerp(P(u, 'K'), P(u, 'g4'), 0.075);
+          await F.shoot(u, 'g4', hitAt, { col: red }); u.a2.remove(); await sc.hit(hitAt); F.fadeOut(l, 200); await sc.shatter();
+          await F.impact(u, 'K', { from: 'g4', hp: 4 }); await F.callout(u, [P(u, 'K')[0], P(u, 'K')[1] + 32], 'SCREEN −8', blue, { hold: 600 }); bars(svg, false);
         } },
       { id: 'refract', tag: 'Proposal · new', name: 'Bent light', note: 'Kade’s outline starts to shimmer (a wobbling cyan halo). When Guard D fires, the tracer bends as it reaches the halo and most of it glances off to the side in a spray; a thin sliver gets through: −4, DEFLECTED −8. The coolest of the three; it reads as the shot being deflected, which the rule (damage removed after armour) does not quite say.',
         async play(u, svg) {

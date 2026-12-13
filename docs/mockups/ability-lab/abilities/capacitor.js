@@ -11,13 +11,14 @@
 
   Kit.ability({
     id: 'capacitor', name: 'Capacitor Rounds', proposed: true,
-    added: '2026-12-12', inGame: false,
+    added: '2026-12-12', inGame: false, chosen: ['coil'],
     // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
     text: { slot: "Payload", needs: "not set yet", word: "Charge",
       desc: "Once per round, their hits and armour cracks leave a charge in the target. The next time another runner hits it or cracks its armour, the charge goes off for 6 HP, straight through its armour. A charge lasts until the end of the next round, and it does not build up or start again.",
       offer: "{op} could leave a charge in a target for the rest of the crew to set off.",
       feed: ["{who}’s round leaves {target} charged.", "{who}’s hit sets off the charge in {target}."] },
     rules: 'Payload: once per round per carrier, a hit or armour-only crack on an uncharged survivor charges them. Another runner’s next hit or armour-only crack discharges it for 6 HP through armour. The charge expires at the end of the next round; it does not stack or refresh. Overwatch can discharge it.',
+    decided: 'Wind-up coil (owner, 2026-12-13). Not built yet.',
     variants: [
       { id: 'now', tag: 'Now · comparison', name: 'Two ordinary attacks', note: 'Without this unbuilt payload, Kade hits Guard B and Mara’s later hit deals its ordinary damage. No charge, no extra damage.',
         async play(u) { setup(u); await kadeHit(u); await wait(400); await maraHit(u); await wait(500); } },
