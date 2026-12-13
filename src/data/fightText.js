@@ -249,6 +249,11 @@ export const FIGHT_TEXT = {
   'fireShake': '{enemy} goes down burning, and {them} falter at the sight of it.',
   // Combo batch 1 (2026-12-12; draft pieces, Claude's DRAFT wording, drafts/writing-tasks.md): Chain Reaction's burst and Second Wind
   // (their other wordings in FIGHT_TEXT_VARIANTS).
+  // Cash In as a move (2026-12-13; Claude's DRAFT wording, drafts/writing-tasks.md): the burst's own lines.
+  'cashHit': "{who}'s round goes through {enemy}, already in trouble, and it tells.",
+  'cashCrack': "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
+  'cashOut': "{who}'s round finishes {enemy}, who was already in trouble.",
+  'cashMiss': "{who}'s round goes just wide of {enemy}.",
   'blast': '{enemy} goes up as they fall, and it hits the ones beside them.',
   'blastHit': 'The burst catches {enemy}.',
   'blastCrack': 'The burst cracks {enemy}\'s armour.',
@@ -502,6 +507,26 @@ export const FIGHT_TEXT_VARIANTS = {
     '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
     '{who} opens with a charge right in among {them}: it hurts nobody, but they flinch from the next one.',
     'A breaching charge from {who} goes off among {them}. It does no harm, but it shakes them.',
+  ],
+  'cashHit': [
+    "{who}'s round goes through {enemy}, already in trouble, and it tells.",
+    "{who}'s round finds {enemy} where the crew has already hurt them.",
+    "{who}'s round lands on {enemy}, and everything the crew did to them counts.",
+  ],
+  'cashCrack': [
+    "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
+    "{who}'s round splits {enemy}'s armour, and the crew's work on them tells.",
+    "{who}'s round breaks a plate on {enemy}, and the damage already done tells.",
+  ],
+  'cashOut': [
+    "{who}'s round finishes {enemy}, who was already in trouble.",
+    "{who}'s round puts down {enemy}, whom the crew had already marked.",
+    "{who}'s round ends {enemy}, and the crew's work on them is paid in full.",
+  ],
+  'cashMiss': [
+    "{who}'s round goes just wide of {enemy}.",
+    "{who}'s round misses {enemy}.",
+    "{who}'s round goes past {enemy} without connecting.",
   ],
   'blast': [
     '{enemy} goes up as they fall, and it hits the ones beside them.',

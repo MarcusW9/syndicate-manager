@@ -215,7 +215,7 @@ Object.assign(PAYLOADS, {
 //   included: half the carrier's hit on every other enemy up in its group, no roll, plates as any hit (armour is its counter).
 Object.assign(PAYLOADS, {
   cashIn: {
-    id: 'cashIn', name: 'Cash In', family: 'payoff', word: 'Cash', immune: [], draft: true,
+    id: 'cashIn', name: 'Cash In (rider)', family: 'payoff', word: 'Cash', immune: [], draft: true,
     pieces: [{ when: 'onLand', if: { targetHas: 'any' }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } }, { when: 'onAim', who: 'loaded', what: 'aim' }],
     slot: 'payload', needs: { cool: 10 },
     desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken or pinned), up to 30. Unless told who to shoot, they go for the enemy with the most. Does nothing on a clean target.',
@@ -236,6 +236,21 @@ Object.assign(PAYLOADS, {
     offer: '{op} gets a lift from a clean drop. Enough to do the big move twice.',
   },
 });
+// Cash In as a move (2026-12-13; owner: "build Cash In as a move and sim it", after the sweeps found a payload on one runner's hits is capped by how
+// many hits that runner makes: about two shots a fight on an extraction, docs/sims/spotter-group-2026-12-12.md). A showcase like Ricochet's: once a
+// fight, the first time the carrier attacks with two or more enemies carrying statuses, one attack on each of up to `reach` of them, the most loaded first,
+// each dealing 10 HP more for each status it carries (at most 3). The bonus is the burst's only (`inBurst`). The payload above stays, for the sweep
+// to compare, until the owner picks. Draft name, numbers, gate and wording; `look` is Ricochet's as a placeholder (the Ability Lab's pick comes first).
+MOVES.cashInMove = {
+  id: 'cashInMove', name: 'Cash In', reach: 3, uses: 1, look: 'ricochet', gun: true, said: 'cash', draft: true,
+  pieces: [
+    { when: 'onAttack', if: { loaded: 2 }, who: 'loaded', what: 'burst' },
+    { when: 'onLand', if: { targetHas: 'any', inBurst: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
+  ],
+  slot: 'move', needs: { combat: 9, cool: 10 },
+  desc: 'Once per fight, with a gun, the first time two or more enemies are carrying a status (burning, infected, marked, exposed, shaken or pinned), one round goes through up to three of them, the most loaded first, and each hit deals 10 HP more for each status the target carries, up to 30.',
+  offer: '{op} can see who the crew has already put in trouble. One burst, and everything marked pays.',
+};
 MOVES.chainReaction = {
   id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast', draft: true,
   pieces: [{ when: 'onFall', if: { targetHas: 'dot' }, who: 'group', what: { splash: 0.5 } }],

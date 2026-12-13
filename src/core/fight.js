@@ -642,7 +642,8 @@ export const VOCAB = {
   when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onLand', 'onFall', 'onAim'], // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
   // Combo batch 1 (2026-12-12, drafts/PROPOSAL-combo-batch-1.md): onLand, a runner's attack got past the plate, before the kill check (the one
   // trigger that changes the hit itself: `more`); onFall, an enemy the runner dropped or put a status on goes down to anything, a tick included.
-  if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
+  // Cash In as a move (2026-12-13): `loaded` n, at least n enemies carry a status; `inBurst`, the hit is one of the move's burst (a payoff meant for the showcase only).
+  if: ['enemiesUp', 'targetHas', 'targetTag', 'loaded', 'inBurst'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
   // targetHas: a status, or a family of them (HAS_GROUPS: 'dot', infected or burning; 'any', any status; 2026-12-12)
   // onAim (2026-12-12, the uptime pass): the runner has no named target and is choosing one; `loaded` is the enemy carrying the most statuses (none: no say).
   who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'self', 'loaded'], // shooter: the enemy whose shot missed; group: every other enemy up in the body's group; self: the runner
@@ -701,7 +702,7 @@ export const piecesOn = (r, when) => {
 };
 
 /** Does a piece's `if` hold now? (No condition always holds.) */
-export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.targetHas != null && !carries(e, cond.targetHas))
+export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.loaded != null && enemiesUp(b).filter((x) => statusCount(x) > 0).length < cond.loaded) || (cond.targetHas != null && !carries(e, cond.targetHas))
   || (cond.targetTag != null && !(ENEMIES[e?.kind]?.foeTags ?? []).includes(cond.targetTag)));
 
 /** A status as it sits on a body, made from the payload that carries it: `infected` takes the payload's `dot` (the first infection stands). */
@@ -767,8 +768,12 @@ function tryDuty(b, r, duty, target, priority, res) {
       const mv = moveReady(b, r);
       if (mv) {
         const up = enemyOrder(b, enemiesUp(b), priority);
-        const first = up.find((x) => x === e) ?? up[0];
-        const hit = [first, ...up.filter((x) => x !== first)].slice(0, mv.reach);
+        // A burst's targets: the nearest in the rules' order (Ricochet), or, for a piece that says `loaded`, the enemies carrying statuses, most first
+        // (Cash In as a move, 2026-12-13); the rules' order breaks a tie.
+        const loaded = piecesOn(r, 'onAttack').find((x) => x.from === mv && x.piece.what === 'burst')?.piece.who === 'loaded';
+        const line = loaded ? up.filter((x) => statusCount(x) > 0).sort((x, y) => statusCount(y) - statusCount(x)) : up;
+        const first = loaded ? line[0] : up.find((x) => x === e) ?? up[0];
+        const hit = [first, ...line.filter((x) => x !== first)].slice(0, mv.reach);
         for (const x of hit) (res.damage[x.n] ??= []).push({ ap: r.ap, hit: r.hit ?? FIGHT.hit });
         return { kind: 'burst', move: mv.id, enemy: first.n, enemies: hit.map((x) => x.n) };
       }
@@ -1375,11 +1380,12 @@ export function playRound(b, rng) {
   };
   // onLand `more` (Cash In, combo batch 1): HP more on a hit that got past the plate, `hp` a status the target carried as the shot was rolled
   // (`had`), at most `cap`; or `hp` once with no `per`. Before the kill check, so it can drop the body.
-  const moreOf = (r, e, had, dmg) => {
+  const moreOf = (r, e, had, dmg, mode = null) => {
     let cashed = 0;
     for (const { piece } of piecesOn(r, 'onLand')) {
       const m = piece.what?.more;
       if (!m || !pieceHolds(b, piece.if, e)) continue;
+      if (piece.if?.inBurst && mode !== 'bounce') continue; // only the move's own burst
       const n = m.per === 'status' ? Math.min(m.cap ?? had, had) : 1;
       if (n <= 0) continue;
       e.hp -= m.hp * n; dmg += m.hp * n; cashed += n;
@@ -1502,11 +1508,11 @@ export function playRound(b, rng) {
       .sort((p, q) => ((p.group ?? 0) !== (e.group ?? 0)) - ((q.group ?? 0) !== (e.group ?? 0)) || p.n - q.n)[0];
     if (next) strike(r, next.n, { ...named, bankFrom: e.n }, 'bank');
   };
-  const strike = (r, n, named, mode = null) => {
+  const strike = (r, n, named, mode = null, word = null) => { // `word`: a move's own line words (data/builds.js `said`: Cash In's 'cash')
     const e = b.enemies.find((x) => x.n === n);
     const close = mode === 'counter' || (!!r.melee && mode !== 'bounce' && mode !== 'first'); // Through and Through from a close weapon: a blow (2026-12-11)
     // Through and Through says it in the weapon's words (2026-12-11, any weapon): an arrow, a round, a beam, or a blow that carries on.
-    const said = mode === 'bounce' && r.liner ? 'beam' : mode === 'through' && !r.bow ? (close ? 'throughBlow' : r.liner ? 'throughBeam' : 'throughRound') : mode;
+    const said = word ?? (mode === 'bounce' && r.liner ? 'beam' : mode === 'through' && !r.bow ? (close ? 'throughBlow' : r.liner ? 'throughBeam' : 'throughRound') : mode);
     const k = (key) => (said ? key.replace('attack', said) : close ? key.replace('attack', 'close') : key);
     const banks = !close && r.liner && (mode == null || mode === 'first' || mode === 'overcharge');
     const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
@@ -1533,7 +1539,7 @@ export function playRound(b, rng) {
     const base = mode === 'counter' ? (r.closeHit ?? FIGHT.hit) + bodyHp(sv(r, 'agility')) : mode === 'bank' ? r.bankHit ?? r.hit ?? FIGHT.hit : mode === 'overcharge' ? r.overHit ?? r.hit ?? FIGHT.hit : r.hit ?? FIGHT.hit;
     const landedHit = landHit(e, base + bornDamage(b, r, e), x.strong, r.ap || pz.used, rng); // a plate takes plateHp off the hit: a base plain hit only cracks it (Plate Reader: bornDamage)
     const { cracked } = landedHit; const ex = extraOf(e, pz, landedHit.dmg);
-    const { dmg, cashed } = ex > 0 ? moreOf(r, e, had, ex) : { dmg: ex, cashed: 0 }; // onLand (combo batch 1): Cash In
+    const { dmg, cashed } = ex > 0 ? moreOf(r, e, had, ex, mode) : { dmg: ex, cashed: 0 }; // onLand (combo batch 1): Cash In
     if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked, ...(cashed ? { cashed } : {}) }); fall(e, r); if (banks) bank(r, e, named); return; }
     say('attack', dmg === 0 ? k('attackCrack') : k('attackHit'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked, strong: x.strong, ...(cashed ? { cashed } : {}) }); // strong: the stage shows a critical hit's number bigger (2026-11-19)
     landed(r, e, dmg, named, flag);
@@ -1625,7 +1631,7 @@ export function playRound(b, rng) {
           const gone = (x) => x.out || x.fled;
           const next = gone(b.enemies.find((x) => x.n === n)) ? enemiesUp(b).find((x) => !struck.has(x.n) && !a.enemies.includes(x.n))?.n : n;
           if (next == null) continue;
-          struck.add(next); strike(r, next, named, 'bounce');
+          struck.add(next); strike(r, next, named, 'bounce', MOVES[a.move]?.said);
         }
         break;
       }

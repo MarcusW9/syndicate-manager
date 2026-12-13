@@ -68,7 +68,7 @@ experienced. Templates times packs gives variety without writing every combinati
 
 Claude's placeholders, none in play yet (`draft: true`): the names Cash In, Corrosive, Second Wind and Chain Reaction, their `desc` and `offer`,
 the short words (`Cash`, `Acid`, `Wind`), and the fight lines `blast`, `blastHit`, `blastCrack`, `blastOut` (`{enemy}`, `{who}`) and `refresh`
-(`{who}`, `{enemy}`, `{move}`), three variants each. `drafts/PROPOSAL-combo-batch-1.md` says what each does.
+(`{who}`, `{enemy}`, `{move}`), three variants each; and the Cash In move's `cashHit`, `cashCrack`, `cashOut` and `cashMiss` (`{who}`, `{enemy}`), its name, `desc` and `offer`. `drafts/PROPOSAL-combo-batch-1.md` says what each does.
 
 ## A building from the side, and its raid alarm (2026-12-10, `src/ui/sideview.js` `floorButton`, `renderSideView`, `DOING`, `hallLife`, `mountSideView` `WORDS`)
 

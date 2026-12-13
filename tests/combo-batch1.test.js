@@ -13,7 +13,7 @@ import * as F from '../src/core/fight.js';
 import { MOVES, PAYLOADS } from '../src/data/builds.js';
 import { eligiblePieces } from '../src/core/builds.js';
 
-const NEW = ['cashIn', 'corrosive', 'secondWind', 'chainReaction'];
+const NEW = ['cashIn', 'cashInMove', 'corrosive', 'secondWind', 'chainReaction'];
 const foe = (n, o = {}) => ({ n, kind: 'hired', hp: 100, max: 100, absorb: 0, cover: 'open', out: false, fled: false, deck: ['aim'], di: 0, approaching: false, group: 0, infected: null, burning: null, marked: null, exposed: null, shaken: null, pinned: null, ...o });
 const burn = (by = 'jax') => ({ tick: 10, left: 2, by, round: 0, payload: 'incendiary' });
 /** A small fixed fight: jax (combat 30, the build) attacks enemy 1, or hunkers. */
@@ -140,4 +140,49 @@ test('Cash In aims: with no target named, a runner goes for the enemy carrying t
   assert.equal(target(fight({ payload: 'cashIn' }, foes())), 1, 'told who to shoot, they shoot them');
   assert.equal(target(open(fight({ payload: 'cashIn' }, [foe(1), foe(2), foe(3)]))), 1, 'nobody carries one: the rules\' order');
   assert.equal(target(open(fight({ payload: 'incendiary' }, foes()))), 1, 'no Cash In: the rules\' order');
+});
+
+// Cash In as a move (2026-12-13): once a fight, with two or more enemies carrying statuses, one attack on each of up to three of them, most loaded first,
+// each dealing 10 HP more for each status it carries; the bonus is the burst's only.
+const st = (payload = 'spotter') => ({ by: 'x', round: 0, payload });
+const two = () => [foe(1), foe(2, { marked: st() }), foe(3, { marked: st(), shaken: st('rout') }), foe(4, { marked: st() })];
+
+test('Cash In as a move: the burst goes through the loaded enemies, most loaded first', () => {
+  const b = fight({ move: 'cashInMove' }, two());
+  jax(b).hit = F.hitOf(2);
+  const pv = F.previewRound((F.startRound(b, HIT), b));
+  const a = pv.actions.find((x) => x.who === 'jax');
+  assert.equal(a.kind, 'burst');
+  assert.deepEqual(a.targets, [3, 2, 4], 'enemy 3 has two statuses, then the one-status bodies in the rules\' order; enemy 1 is clean');
+  const r = F.playRound(b, HIT);
+  const hits = r.lines.filter((l) => l.kind === 'attack' && l.burst);
+  assert.equal(hits.length, 3);
+  assert.ok(hits.every((l) => /^cash/.test(l.key)), 'its own lines');
+  assert.equal(hits.find((l) => l.enemy === 3).cashed, 2);
+  assert.equal(hits.find((l) => l.enemy === 2).cashed, 1);
+  assert.equal(b.enemies[0].hp, 100, 'the clean body is not hit');
+  assert.equal(jax(b).moved, true);
+});
+
+test('Cash In as a move: it holds back with fewer than two loaded enemies, and fires once a fight', () => {
+  const one = fight({ move: 'cashInMove' }, [foe(1), foe(2, { marked: st() }), foe(3)]);
+  assert.notEqual(F.previewRound((F.startRound(one, HIT), one)).actions.find((x) => x.who === 'jax').kind, 'burst');
+  const b = fight({ move: 'cashInMove' }, two());
+  F.playRound(b, HIT);
+  const again = F.previewRound((F.startRound(b, HIT), b)).actions.find((x) => x.who === 'jax');
+  assert.notEqual(again?.kind, 'burst', 'spent');
+});
+
+test('Cash In as a move: the bonus is the burst\'s own, not the carrier\'s plain shots', () => {
+  const b = fight({ move: 'cashInMove' }, [foe(1, { marked: st() }), foe(2)]);
+  jax(b).moved = true; // the burst is spent: a plain shot at a loaded body
+  const r = F.playRound(b, HIT);
+  const shot = r.lines.find((l) => l.kind === 'attack' && l.enemy === 1);
+  assert.ok(!shot.cashed, 'no bonus outside the burst');
+});
+
+test('Cash In as a move needs a gun, like Ricochet', () => {
+  const b = fight({ move: 'cashInMove' }, two());
+  jax(b).melee = true;
+  assert.equal(F.moveReady(b, jax(b)), null);
 });
