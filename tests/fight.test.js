@@ -677,6 +677,25 @@ test('the sniper\'s orders (2026-12-09): pick off a chosen enemy, cover a runner
   F.setSniperOrder(rel, { duty: 'nonsense' }); assert.equal(F.sniperOrder(rel).duty, 'pickOff', 'an unknown duty is ignored');
 });
 
+test('the shot that gives the perch away is warned of on every order that fires, Cover included (2026-12-13)', () => {
+  const mk = (duty, target, shots) => {
+    const b = fixture('holdExtract', [ids.jax, ids.velvet]);
+    b.overwatch = { id: 'x', handle: 'Hawk', kit: 'rifle', value: 30, damage: 5, left: 2, heat: 1, neural: 0, vanShots: 0, hp: 40, max: 40, shots };
+    b.enemies = [foe(1, 'enforcer'), foe(2, 'hired'), foe(3, 'hired')].map((e) => ({ ...e, hp: 999, max: 999 }));
+    draw(b, [{ enemy: 1, kind: 'aim', target: 'jax' }, { enemy: 3, kind: 'aim', target: 'cherry' }]);
+    for (const r of b.runners) F.setOrder(b, r.id, { duty: 'hold', target: null, fallback: null });
+    F.setSniperOrder(b, { duty, target });
+    return roundView(b).scopeLine;
+  };
+  const away = /give the perch away/;
+  const last = FIGHT.sniper.spotAfter - 1; // one more shot and the perch is spotted
+  assert.match(mk('pickOff', null, last), away, 'picking off');
+  assert.match(mk('cover', 'cherry', last), away, 'covering a runner');
+  assert.match(mk('cover', 'cherry', last), /Hawk covers/, 'still says whom they cover');
+  assert.doesNotMatch(mk('cover', 'cherry', 0), away, 'not before that shot');
+  assert.doesNotMatch(mk('pickOff', null, 0), away);
+});
+
 test('the odds key sees the sniper: their order, HP, the perch spotted or lost (2026-12-10)', () => {
   const b = perchFight('steady');
   const key = (f) => { const c = structuredClone(b); f(c); return F.oddsKey(c); };

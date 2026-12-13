@@ -53,8 +53,8 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'nearest', what: 'burst' }],
     slot: 'move', needs: { combat: 10 },
     beamLook: 'beam', // fired from a Liner (2026-12-10): the held beam banking through them (data/fightLooks.js SPECIAL_MOVES beam)
-    desc: 'Once per fight, with a gun, automatically fires when at least two enemies are standing: one round ricochets through up to three targets.',
-    offer: '{op} has the eye for Ricochet: one round through several targets. We could make something of that.',
+    desc: 'Once per fight, with a gun, automatically fires when at least two enemies are standing: one shot ricochets through up to three targets.',
+    offer: '{op} has the eye for Ricochet: one shot through several targets. We could make something of that.',
   },
   // Counter (2026-12-01, the stat line's slice 2; owner's call 4): Agility's move. When an enemy shot at its carrier misses (the trigger
   // `onMissed`), they close on the shooter and strike (`strike`): a close attack, rolled on Close combat, ignoring cover, with Strength
@@ -99,7 +99,7 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }],
     lines: { chilled: 'chillCloud', frozen: 'freezeCloud' },
     slot: 'move', needs: { combat: 8, tech: 8 },
-    desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more: every enemy in it is chilled, so their shots this round come a round late. With Ice Rounds, the next hit on any of them freezes it.',
+    desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more. Every enemy in it is chilled, so its shot this round comes next round instead of a new one. Until then, a hit from anyone\'s Ice Rounds freezes it, and the shot is lost.',
     offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',
   },
   // The Frag Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frag.js, "Bounce, fireball (no fuse

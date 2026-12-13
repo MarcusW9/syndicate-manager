@@ -14,7 +14,7 @@
     text: { slot: "Move", needs: "Hacking 8, Piloting 8", word: "Seeker",
       desc: "The first time in a fight their attack drops an enemy, a small drone that went in with the shot turns onto the next enemy standing in the same group and attacks it. The drone rolls on their Hacking and carries their payload. It is used up even if it misses.",
       offer: "{op} sends a seeker drone in behind every shot. If the target drops, it finds the next one.",
-      feed: ["{target} drops, and {who}’s drone banks hard onto the next in the group.", "{who}’s drone swings off the fallen guard and hits {target}.", "{who}’s drone turns onto {target} and misses."] },
+      feed: ["{enemy} drops, and {who}’s drone banks hard onto the next in the group.", "{who}’s drone turns onto {enemy} and hits.", "{who}’s drone turns onto {enemy} and misses."] },
     rules: 'Move (draft; Hacking 8, Piloting 8): once per fight, when the runner’s attack drops its target, a microdrone launched with the attack retargets the first standing enemy in the same group and makes a separate Hacking attack on it, carrying the runner’s Payload. Spent when it retargets, hit or miss. Split from Courier Drone (whose drone follows a hit that leaves the target standing); the two are separate moves.',
     decided: 'Redirect after a drop (owner, 2026-12-13, as an ability of its own). Not built yet.',
     variants: [

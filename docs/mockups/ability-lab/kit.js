@@ -134,18 +134,22 @@
   // shows it (the card, the offer line, the word(s) over the token, the fight feed with the scene's names filled in), to check that the
   // words say what the cards show. A weapon adds { title, rows: [[label, [lines]]] } (its orders, the round screen) and may leave out offer;
   // live: true when the text is the game's own today (quoted from data/gear.js and data/fightText.js), not a draft.
-  const SAMPLE = { op: 'Vex', who: 'Kade', target: 'Guard B', enemy: 'Guard B', fallen: 'Guard A', first: 'Guard A', ally: 'Mara', enemies: 'Guards A, B and C' };
+  // Placeholders are the game's own (data/fightText.js; owner, 2026-12-13): {who} the runner acting, {enemy} an enemy (the one hit, or the
+  // one a status lands on), {to} a second enemy (where something passes to), {enemies} a group, {target} a crewmate (never an enemy), and
+  // {op} the runner in an offer. Each has its own sample name, so a misused one reads wrong; text.names overrides them to match a scene.
+  // tests/abilitylab.test.js fails on any placeholder the game doesn't use.
+  const SAMPLE = { op: 'Vex', who: 'Kade', enemy: 'Guard B', to: 'Guard C', enemies: 'Guards A, B and C', target: 'Mara' };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fill = (t) => esc(t).replace(/\{(\w+)\}/g, (m, k) => SAMPLE[k] ?? m);
+  const fill = (t, names = {}) => esc(t).replace(/\{(\w+)\}/g, (m, k) => names[k] ?? SAMPLE[k] ?? m);
   function wording(a) {
     const t = a.text; const box = h('div', 'card words');
     box.append(h('span', 'tag', t.live ? 'How the game says it now (quoted from the game)' : 'How the game will say it (draft)'));
     box.append(h('div', 'skill', `<b>${esc(t.title || a.name)}</b> <span>${esc(t.slot)} · ${t.slot === 'Weapon' ? 'rolls on' : 'needs'} ${esc(t.needs)}</span><p>${esc(t.desc)}</p>`));
-    if (t.offer) box.append(h('div', 'wl', `<i>When offered</i>${fill(t.offer)}`));
+    if (t.offer) box.append(h('div', 'wl', `<i>When offered</i>${fill(t.offer, t.names)}`));
     const words = [].concat(t.word || []);
     if (words.length) box.append(h('div', 'wl', `<i>Over the token</i>${words.map((w) => `<span class="word">${esc(w)}</span>`).join(' ')}`));
-    for (const [label, lines] of t.rows || []) box.append(h('div', 'wl', `<i>${esc(label)}</i>${lines.map((l) => `<span class="feed">${fill(l)}</span>`).join('')}`));
-    box.append(h('div', 'wl', `<i>Fight feed</i>${t.feed.map((l) => `<span class="feed">${fill(l)}</span>`).join('')}`));
+    for (const [label, lines] of t.rows || []) box.append(h('div', 'wl', `<i>${esc(label)}</i>${lines.map((l) => `<span class="feed">${fill(l, t.names)}</span>`).join('')}`));
+    box.append(h('div', 'wl', `<i>Fight feed</i>${t.feed.map((l) => `<span class="feed">${fill(l, t.names)}</span>`).join('')}`));
     return box;
   }
   function render(root) {

@@ -33,7 +33,7 @@
     text: { slot: "Move", needs: "Shooting 10", word: "Sweep",
       desc: "The first time in a fight they attack an enemy with others standing in its group, they sweep: they attack that enemy, then up to two more in the same group, one after another. Each attack is rolled as normal, so some can miss. It works with a gun or a close weapon, and it is used up even if every attack misses.",
       offer: "{op} could work along a group, up to three enemies in one go.",
-      feed: ["{who} sweeps along {enemies}, one after another.", "{who} turns from {target} straight onto the next one in the group."] },
+      feed: ["{who} sweeps along {enemies}, one after another.", "{who} turns from {enemy} straight onto the next one in the group."] },
     rules: 'Move (Shooting 10): once per fight, when the runner’s attack resolves, if its actual target and at least one other enemy are standing in that target’s group, attack the target and up to two other standing enemies there in normal target order. Each attack is rolled normally; the use is spent on the first attempt, no enemy is targeted twice, and the sweep never crosses groups. If fewer than two are standing, make a normal attack and save the move. Additional targets are automatic; it works with close or ranged weapons.',
     decided: 'One target at a time (owner, 2026-12-13). Not built yet.',
     variants: [

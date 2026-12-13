@@ -16,7 +16,7 @@
     text: { slot: "Payload", needs: "not set yet", word: "Spark",
       desc: "Once per round, their hits and armour cracks leave a spark in the target. The next time another runner hits it or cracks its armour, the spark goes off for 6 HP, straight through its armour; a shot from overwatch sets it off too. A spark lasts until the end of the next round. Hitting a sparked enemy again does not add to the spark or make it last longer.",
       offer: "{op} could leave a spark in a target for the rest of the crew to set off.",
-      feed: ["{who}’s hit leaves a spark in {target}.", "{who}’s hit sets off the spark in {target}."] },
+      feed: ["{who}’s hit leaves a spark in {enemy}.", "{who}’s hit sets off the spark in {enemy}."] },
     rules: 'Payload: once per round per carrier, a hit or armour-only crack on an unsparked survivor sparks them (owner, 2026-12-13: “spark”, not “charge”, which is the Sapper’s breaching charge). Another runner’s next hit or armour-only crack sets it off for 6 HP through armour. The spark expires at the end of the next round; it does not stack or refresh. Overwatch can set it off.',
     decided: 'Wind-up coil (owner, 2026-12-13). The word is “spark”, not “charge” (owner, 2026-12-13). Not built yet.',
     variants: [

@@ -19,7 +19,7 @@
     text: { slot: "Payload", needs: "Hacking 10", word: "Mark",
       desc: "Once per round, when they hit an enemy, crack its armour or drop it, a small drone flies out and marks the next enemy in that group who is standing and not already marked. The drone does no damage. If there is no one to mark, it waits for their next hit that round. Marks do nothing alone, but Breacher and Rout use them.",
       offer: "{op} flies a little scout drone that marks the next enemy while they deal with this one.",
-      feed: ["{who}’s drone lifts off and marks {target}.", "A drone from {who} settles over {target} and marks them."] },
+      feed: ["{who}’s drone lifts off and marks {enemy}.", "A drone from {who} settles over {enemy} and marks it."] },
     rules: 'Payload (Hacking 10): once per round, the first hit, armour-only crack or defeat with an eligible recipient sends an autonomous micro-drone to mark the first standing unmarked enemy in the same group, excluding the trigger. It deals no damage; if no recipient is eligible, the allowance is not spent.',
     decided: 'Search, then lock (owner, 2026-12-13). Not built yet.',
     variants: [

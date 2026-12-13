@@ -14,10 +14,10 @@
     id: 'faultline', name: 'Faultline', proposed: true,
     added: '2026-12-12', inGame: false, chosen: ['fracture'],
     // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
-    text: { slot: "Payload", needs: "Demolitions 10", word: ["Exposed", "Shaken"],
+    text: { names: { enemy: "Guard A", to: "Guard B" }, slot: "Payload", needs: "Demolitions 10", word: ["Exposed", "Shaken"],
       desc: "When they break an enemy’s armour plate, a crack runs through the floor to another armoured enemy in that group and exposes it: the next hit on it ignores its plate and deals 10 HP extra. When they drop an enemy, another enemy in that group is shaken, so it counts as already gone when its group decides whether to run. Each happens at most once a round and does no damage. Corp guards, enforcers and drones are never shaken.",
       offer: "{op} knows where a building is weakest. Break one plate and the floor cracks the way open to the next.",
-      feed: ["A crack runs through the floor from {first}’s broken plate to {target}, and leaves them exposed.", "The floor shudders as {fallen} drops, and {target} flinches back."] },
+      feed: ["A crack runs through the floor from {enemy}’s broken plate to {to} and exposes it.", "One of the group goes down, and {enemy} flinches back."] },
     rules: 'Payload (Demolitions 10): once per round each, removing a plate exposes another enemy with a plate in the same group; a defeat shakes another enemy in that group who can flee. Recipients are automatic. Neither effect deals damage. Each branch resets at the end of the round.',
     decided: 'A fracture runs along the floor (owner, 2026-12-13). Not built yet.',
     variants: [

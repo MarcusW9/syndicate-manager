@@ -14,7 +14,7 @@
     text: { slot: "Move", needs: "Hacking 8, Piloting 8", word: "Drone strike",
       desc: "The first time in a fight their ordinary attack hits an enemy or cracks its armour and leaves it standing, a small drone flies in and attacks it too. The drone rolls on their Hacking and carries whatever their own hits carry, such as a mark, a burn or an infection. It is used up even if it misses.",
       offer: "{op} keeps a microdrone in a jacket pocket. After a hit, it goes in for a second one.",
-      feed: ["A microdrone darts out of {who}’s jacket and dives at {target}.", "{who}’s drone follows the shot in and hits {target}.", "{who}’s drone cracks {target}’s armour.", "{who}’s drone drops {target}.", "{who}’s drone buzzes past {target} and misses."] },
+      feed: ["A microdrone darts out of {who}’s jacket and dives at {enemy}.", "{who}’s drone follows the shot in and hits {enemy}.", "{who}’s drone cracks {enemy}’s armour.", "{who}’s drone drops {enemy}.", "{who}’s drone buzzes past {enemy} and misses."] },
     rules: 'Move (Hacking 8, Piloting 8): once per fight, after an ordinary attack hits or cracks armour and leaves its target standing, a microdrone makes a separate Hacking attack on that target carrying the runner’s Payload. The primary hit’s payload resolves first; the drone is spent when it launches.',
     decided: 'A second pass (owner, 2026-12-13). The owner also picked Redirect after a drop, as a separate ability: Seeker Drone (seekerdrone.js). Not built yet.',
     variants: [
