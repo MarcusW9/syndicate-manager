@@ -250,10 +250,10 @@ export const FIGHT_TEXT = {
   // Combo batch 1 (2026-12-12; draft pieces, Claude's DRAFT wording, drafts/writing-tasks.md): Chain Reaction's burst and Second Wind
   // (their other wordings in FIGHT_TEXT_VARIANTS).
   // Cash In as a move (2026-12-13; Claude's DRAFT wording, drafts/writing-tasks.md): the burst's own lines.
-  'rendHit': "{who} sees the opening and tears into {enemy}.",
-  'rendCrack': "{who} sees the opening and splits {enemy}'s armour.",
-  'rendOut': "{who} sees the opening and finishes {enemy}.",
-  'rendMiss': "{who} sees the opening, but {enemy} twists clear.",
+  'rendHit': "{who} cashes in on the crew's work and tears into {enemy}.",
+  'rendCrack': "{who} cashes in and splits {enemy}'s armour.",
+  'rendOut': "{who} cashes in and finishes {enemy}.",
+  'rendMiss': "{who} goes to cash in, but {enemy} twists clear.",
   'cashHit': "{who}'s round goes through {enemy}, already in trouble, and it tells.",
   'cashCrack': "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
   'cashOut': "{who}'s round finishes {enemy}, who was already in trouble.",
@@ -513,24 +513,24 @@ export const FIGHT_TEXT_VARIANTS = {
     'A breaching charge from {who} goes off among {them}. It does no harm, but it shakes them.',
   ],
   'rendHit': [
-    '{who} sees the opening and tears into {enemy}.',
-    '{who} rips into {enemy} while they are reeling.',
-    '{who} takes the free shot and it tells on {enemy}.',
+    "{who} cashes in on the crew's work and tears into {enemy}.",
+    '{who} collects on {enemy}, already in trouble.',
+    '{who} takes the shot the crew set up, and it tells on {enemy}.',
   ],
   'rendCrack': [
-    "{who} sees the opening and splits {enemy}'s armour.",
-    "{who} takes the free shot and breaks a plate on {enemy}.",
-    "{who} goes for the gap and cracks {enemy}'s armour.",
+    "{who} cashes in and splits {enemy}'s armour.",
+    "{who} collects on the set-up and breaks a plate on {enemy}.",
+    "{who} takes the shot the crew set up and cracks {enemy}'s armour.",
   ],
   'rendOut': [
-    '{who} sees the opening and finishes {enemy}.',
-    '{who} takes the free shot and puts {enemy} down.',
-    '{who} rips into {enemy} and it is over.',
+    '{who} cashes in and finishes {enemy}.',
+    '{who} collects on the set-up and puts {enemy} down.',
+    '{who} cashes in on {enemy} and it is over.',
   ],
   'rendMiss': [
-    '{who} sees the opening, but {enemy} twists clear.',
-    '{who} takes the free shot, and {enemy} ducks it.',
-    '{who} goes for the gap, and {enemy} slips it.',
+    '{who} goes to cash in, but {enemy} twists clear.',
+    '{who} takes the shot the crew set up, and {enemy} ducks it.',
+    '{who} goes to collect, and {enemy} slips it.',
   ],
   'cashHit': [
     "{who}'s round goes through {enemy}, already in trouble, and it tells.",
