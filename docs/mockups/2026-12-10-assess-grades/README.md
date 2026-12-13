@@ -71,6 +71,8 @@ Three ways:
 
 **Round 13: bare letters, shooter and cyberpunk** (owner: "I think we have to rule out any with the background, for me extrude right now, but try more destiny type and cyberpunk types"). No plates or tiles; on the people, like round 12. After a sci-fi shooter's clean UI: Power, a thin Inter letter after a small diamond (`people-9-dpow.png`); Rarity line, a white letter on a line of the rank's colour (`people-10-dline.png`); Emblem, a letter in a diamond outline (`people-11-ddia.png`). After a cyberpunk RPG's: Split, a red and cyan colour split (`people-12-cgl.png`); Corners, the letter in corner ticks (`people-13-ccor.png`); Slice, a glitch slice through it (`people-14-csl.png`). With extrude in `compare-people-3.png` (top row shooter, bottom row cyberpunk).
 
+**Round 14: smaller, inside the portrait's corner** (owner: "could I see it smaller in the bottom right of the portrait, extrude and split. The problem with the others is it can only be the letter or a small pattern next to it, because otherwise it takes up too much of the character portrait"). The portrait's letter moves inside the bottom-right corner, at two sizes: small (1.5rem on a list card, 1.9rem on the name's page) and smaller (1.2rem, 1.5rem). Extrude and split: `portrait-1.png` (extrude, small), `portrait-2.png` (extrude, smaller), `portrait-3.png` (split, small), `portrait-4.png` (split, smaller), side by side in `compare-portrait.png`.
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.

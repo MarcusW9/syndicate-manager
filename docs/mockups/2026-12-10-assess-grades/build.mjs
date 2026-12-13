@@ -381,6 +381,12 @@ const L3 = [['dpow', 'Power: a thin letter after a diamond'], ['dline', 'Rarity 
 const lcol3 = (st, nm) => lcol(st, nm).replace('class="look l-', 'class="look lb l-');
 const round13 = `<div class="looks" id="L-3">${L3.map(([a, b]) => lcol3(a, b)).join('')}</div>`;
 
+// ---- Round 14 (owner: "could I see it smaller in the bottom right of the portrait, extrude and split. The problem with the
+// others is it can only be the letter or a small pattern next to it, because otherwise it takes up too much of the portrait"):
+// the portrait's letter smaller and inside the portrait's bottom-right corner, at two sizes.
+const P4 = [['extrude', 'Extrude, small', 'ps1', lcol], ['extrude', 'Extrude, smaller', 'ps2', lcol], ['cgl', 'Split, small', 'ps1', lcol3], ['cgl', 'Split, smaller', 'ps2', lcol3]];
+const round14 = `<div class="looks" id="L-4">${P4.map(([st, nm, ps, f], i) => f(st, nm).replace('class="look ', `id="P4-${i + 1}" class="look ${ps} `)).join('')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -666,6 +672,13 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .l-csl .wk b::after{content:attr(data-l);position:absolute;left:0;top:0;color:var(--hi);clip-path:inset(40% 0 38% 0);transform:translateX(3px);text-shadow:none}
 .l-csl .wk--big b::after{transform:translateX(5px)}
 
+/* Round 14: the portrait's letter inside its bottom-right corner, smaller. */
+.ps1 .lface .wk,.ps2 .lface .wk{right:3px;bottom:2px;height:auto;min-width:0;padding:0}
+.ps1 .lface .wk--big b{font-size:1.5rem!important}.ps1 .lface--big .wk--big b{font-size:1.9rem!important}
+.ps2 .lface .wk--big b{font-size:1.2rem!important}.ps2 .lface--big .wk--big b{font-size:1.5rem!important}
+.ps1.l-extrude .lface .wk--big b,.ps2.l-extrude .lface .wk--big b{text-shadow:1px 1px 0 var(--lo),2px 2px 0 var(--lo),3px 3px 2px #000}
+.ps1.l-cgl .lface .wk--big b,.ps2.l-cgl .lface .wk--big b{text-shadow:-2px 0 rgba(255,60,90,.9),2px 0 rgba(60,230,220,.9),0 2px 3px #000}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -740,7 +753,9 @@ ${round11}
 ${round12}
 ${round12b}
 <div class="round"><h1 class="intro" style="padding:0">Round 13: bare letters, shooter and cyberpunk</h1><p class="muted">Owner: "rule out any with the background, for me extrude right now, but try more destiny type and cyberpunk types".</p></div>
-${round13}</body></html>`;
+${round13}
+<div class="round"><h1 class="intro" style="padding:0">Round 14: smaller, in the portrait's corner</h1><p class="muted">Owner: "could I see it smaller in the bottom right of the portrait, extrude and split".</p></div>
+${round14}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -755,9 +770,10 @@ for (const id of ['A', 'B', 'C', 'A2', 'B2', 'C2', 'B3', 'B3w', 'B4', 'B4w', 'S0
 for (const [i, st] of ['darkmetal', 'cutout', 'split', 'tag', 'diamond', 'foil'].entries()) await p.locator('.iwrap.w-' + st).screenshot({ path: `${here}w-${i + 1}-${st}.png` });
 for (const [i, [st]] of N_LOOKS.entries()) await p.locator('.vbox.n-' + st).screenshot({ path: `${here}n-${i + 1}-${st}.png` });
 for (const f of ['N-1', 'N-2', 'D1', 'D1page']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
-for (const [i, st] of ['extrude', 'glow', 'chrome'].entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 1}-${st}.png` });
-for (const [i, [st]] of L2.entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 4}-${st}.png` });
-for (const [i, [st]] of L3.entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 9}-${st}.png` });
+for (const [i, st] of ['extrude', 'glow', 'chrome'].entries()) await p.locator('.l-' + st).first().screenshot({ path: `${here}people-${i + 1}-${st}.png` });
+for (const [i, [st]] of L2.entries()) await p.locator('.l-' + st).first().screenshot({ path: `${here}people-${i + 4}-${st}.png` });
+for (const [i, [st]] of L3.entries()) await p.locator('.l-' + st).first().screenshot({ path: `${here}people-${i + 9}-${st}.png` });
+for (let i = 1; i <= 4; i++) await p.locator('#P4-' + i).screenshot({ path: `${here}portrait-${i}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
