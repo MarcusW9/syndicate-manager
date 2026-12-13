@@ -485,6 +485,52 @@ const round20 = `<svg width="0" height="0" style="position:absolute"><filter id=
 <div class="look lb ps1 lx tight vx v-combofix" id="R20-name"><h3>A name's page: both judges</h3>${name20}</div>
 <div class="look lb ps1 lx tight vx v-combofix" id="R20-key"><h3>The key (opens on a tap)</h3>${sheet20}</div></div>`;
 
+// ---- Round 21 (owner: "should they just have the rating as a top list, 1-10, 11-20 ... like the form list: the best are
+// always near the top depending on form ... the clearest best should be in and around where they deserve"; then "yes please"
+// to a top 50): the Anchor's list, fifty places in bands of ten, ranked mostly by true ability, moved by form and fame. Our
+// scout's letter stays on the faces of names we have scouted. Names are mockup placeholders.
+const R = (n, face, g, name, nick, role, tong, seal, move, tag = '') => ({ n, face, g, name, nick, role, tong, seal, move, tag });
+const TOP = [
+  R(1, 1, 'S', 'Lai Wing-yan', 'Hush', 'infiltrator', 'Jade Lotus', JL, '='), R(2, 3, null, 'Wong Tai', 'Brass', 'muscle', 'Red Door', RD, '▲1'),
+  R(3, 2, null, 'Cheung Lok', 'Vine', 'tech', 'K&amp;W', KW, '▼1'), R(4, 3, null, 'Ho Man-kit', 'Ash', 'driver', 'Red Door', RD, '='),
+  R(5, 1, 'S', 'Siu Pak', 'Lantern', 'leader', 'Jade Lotus', JL, '▲2'), R(6, 2, 'B', 'Ah-fat Leung', 'Kettle', 'muscle', 'Jade Lotus', JL, '▲4', 'From what we have seen, the list has them too high.'),
+  R(7, 3, null, 'Mok Yee', 'Pin', 'medic', 'K&amp;W', KW, '▼2'), R(8, 1, null, 'Tse Wai', 'Cinder', 'infiltrator', 'Red Door', RD, 'NEW'),
+  R(9, 2, null, 'Fung Sum', 'Reed', 'tech', 'K&amp;W', KW, '▼3'), R(10, 3, null, 'Kwan Ho', 'Gutter', 'muscle', 'Jade Lotus', JL, '='),
+];
+const NEXT = [
+  R(11, 1, null, 'Yip Chun', 'Mote', 'driver', 'K&amp;W', KW, '▲1'), R(12, 2, null, 'Man-wai Cheung', 'Drizzle', 'medic', 'ours', OUR, '▲5'),
+  R(13, 3, null, 'Lo Kin', 'Chalk', 'tech', 'Red Door', RD, '▼1'), R(14, 1, null, 'Poon Sze', 'Kite', 'infiltrator', 'Jade Lotus', JL, '='),
+  R(15, 2, null, 'Chan Mei', 'Spool', 'tech', 'K&amp;W', KW, '▲2'),
+];
+const rrow = (r) => `<div class="rrow${r.tong === 'ours' ? ' rrow--ours' : ''}"><span class="rnum">${r.n}</span><div class="lface lface--sm"><img src="face-${r.face}.png" alt="">${r.g ? wk(r.g, true) : ''}</div>
+  <div class="rmain"><p class="lname">${r.name} <q>"${r.nick}"</q></p><p class="lsub" style="margin:0">${r.seal} ${r.role} · ${r.tong === 'ours' ? 'one of ours' : r.tong}</p>${r.tag ? `<p class="rtag">${r.tag}</p>` : ''}</div>
+  <span class="rmove rmove--${r.move.startsWith('▲') ? 'up' : r.move.startsWith('▼') ? 'down' : r.move === 'NEW' ? 'new' : 'same'}">${r.move === '=' ? '–' : r.move}</span></div>`;
+const shut = (band, note) => `<div class="rband rband--shut"><span class="rband__h">${band}</span><span class="rband__n">${note}</span><span class="rband__go">›</span></div>`;
+const list21 = `<section class="panel">${head('‹ Tongs', "Book // The Anchor's list", 'Month 3')}<div class="body">
+  <h1 class="bk20__h">The Anchor's Book</h1>
+  <p class="small muted" style="margin:6px 0 12px">Once a month, the Brass Anchor's elders rank the city's fifty best runners. They go mostly by how good each runner is, then move them up or down for recent form and fame. Because it's their own judgement, some sit a few places too high and others a few too low. To see someone's stats, traits and how far they could grow, scout them yourself.</p>
+  <div class="filters2"><span class="on">All</span><span>Ours</span><span>Leads</span><span>Free</span></div>
+  <div class="rband"><span class="rband__h">1 to 10</span>${TOP.map(rrow).join('')}</div>
+  <div class="rband"><span class="rband__h">11 to 20</span>${NEXT.map(rrow).join('')}<p class="small muted" style="margin:8px 0 0">Five more. Tap to see them all.</p></div>
+  ${shut('21 to 30', '1 of ours')}${shut('31 to 40', '1 lead: Somchai')}${shut('41 to 50', '2 new this month')}
+  <p class="small muted" style="margin:12px 0 0">A letter on a face is what our scout saw. Only names we have scouted have one.</p></div></section>`;
+const name21 = `<section class="panel">${head('‹ Leads', 'Name // with K&amp;W Holdings')}
+  <div class="who lwho"><div class="lface lface--big"><img src="face-1.png" alt="">${wk('A', true)}</div><div><span class="badge">KW</span><h1>Somchai Suksawat</h1><p class="small" style="margin:2px 0 0">Infiltrator · 24</p></div></div>
+  <div class="body" style="padding-top:0"><div class="two20">
+    <div class="two20__c"><span class="eyebrow">Our scout</span><div class="two20__v">${wk('A', true)}<span>Better than most</span></div><p class="small muted" style="margin:4px 0 0">From Jax's first look.</p></div>
+    <div class="two20__c"><span class="eyebrow">The Anchor's list</span><div class="two20__v"><span class="rbig">34</span><span>in the city</span></div><p class="small muted" style="margin:4px 0 0">Up 3 places since last month.</p></div></div>
+    <p class="small" style="margin:12px 0 0">Our scout and the list roughly agree.</p></div></section>`;
+const key21 = `<section class="panel">${head('Grades', 'What the marks mean')}<div class="body">
+  <p class="eyebrow" style="margin:0 0 6px">Our scout's letter, S to D</p>
+  <p class="small" style="margin:0 0 10px">How good they are right now, compared with runners across the whole city. Only names we have scouted get a letter, and a first look can be wrong.</p>
+  <div class="key20" style="margin:0 0 14px;border:0;padding:0">${['S', 'A', 'B', 'C', 'D'].map((g) => wk(g, true)).join('')}</div>
+  <p class="eyebrow" style="margin:0 0 6px">The Anchor's list, 1 to 50</p>
+  <p class="small" style="margin:0 0 8px">Where the elders rank them among the city's fifty best this month. The best runners stay near the top; form and fame move them a few places either way.</p>
+  <p class="small" style="margin:0">Someone not on the list is outside the top fifty, not necessarily bad. Most runners never make it.</p></div></section>`;
+const round21 = `<div class="looks" id="L-21"><div class="look lb ps1 lx tight vx v-combofix" id="R21-list"><h3>The Anchor's list, top 50</h3>${list21}</div>
+<div class="look lb ps1 lx tight vx v-combofix" id="R21-name"><h3>A name's page: our scout and the list</h3>${name21}</div>
+<div class="look lb ps1 lx tight vx v-combofix" id="R21-key"><h3>The key (opens on a tap)</h3>${key21}</div></div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -845,6 +891,20 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .two20__v .wk{position:relative}.vx .two20__v .wk--big b{font-size:2.2rem}.vx .key20 .wk--big b{font-size:2rem}
 .talkrow{display:flex;align-items:center;gap:10px;min-height:34px;font:600 .9rem var(--display);letter-spacing:.04em}
 
+/* Round 21: the Anchor's list. */
+.filters2{display:flex;gap:6px;margin:0 0 12px}.filters2 span{display:grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);font:700 .8rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.filters2 .on{color:var(--a2);border-color:var(--a2)}
+.rband{margin:0 0 10px;padding:4px 0 6px;border-top:1px solid var(--line)}
+.rband__h{display:block;margin:8px 0 2px;font:700 .78rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:#d9d2bd}
+.rrow{display:flex;align-items:center;gap:10px;min-height:56px;padding:5px 0;border-bottom:1px solid rgba(42,48,59,.6)}.rrow:last-of-type{border-bottom:0}
+.rrow--ours{background:linear-gradient(90deg,rgba(61,232,216,.08),transparent)}
+.rnum{flex:0 0 26px;text-align:right;font:700 1.25rem var(--display);color:#ece6d3}
+.rmain{flex:1;min-width:0}.rmain .lname{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rmain .lsub{display:flex;align-items:center;gap:5px;font-size:.8rem}
+.rmain .sseal{position:static;width:15px;height:15px;font-size:.45rem;box-shadow:none}
+.rtag{margin:2px 0 0;font-size:.74rem;color:#f2d541;line-height:1.25}
+.rmove{flex:0 0 34px;text-align:right;font:700 .78rem var(--display)}.rmove--up{color:#5fe0a5}.rmove--down{color:#ff6b6b}.rmove--new{color:var(--a2)}.rmove--same{color:var(--muted)}
+.rband--shut{display:flex;align-items:center;gap:10px;min-height:48px;padding:0}.rband--shut .rband__h{margin:0;flex:0 0 auto}.rband__n{flex:1;font-size:.82rem;color:var(--muted)}.rband__go{font:700 1.2rem var(--display);color:var(--a2)}
+.rbig{font:700 2.2rem/1 var(--display);color:#ece6d3}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -933,7 +993,9 @@ ${round18}
 <div class="round"><h1 class="intro" style="padding:0">Round 19: the S edged in purple</h1><p class="muted">Owner: "and can the S have a very thin purple outline".</p></div>
 ${round19}
 <div class="round"><h1 class="intro" style="padding:0">Round 20: the slate in chalk, the letter for our scout</h1><p class="muted">Owner: "could the slate use a different judgement system since it's more like form?" then "Ok mockup how it looks with this".</p></div>
-${round20}</body></html>`;
+${round20}
+<div class="round"><h1 class="intro" style="padding:0">Round 21: the Anchor's list, top 50</h1><p class="muted">Owner: "should they just have the rating as a top list, 1-10, 11-20 ... the clearest best should be in and around where they deserve".</p></div>
+${round21}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -960,6 +1022,7 @@ for (const [i, [v]] of V18.entries()) await p.locator('#SV-' + v).screenshot({ p
 await p.locator('#V9-card').screenshot({ path: `${here}s-purple-card.png` });
 await p.locator('#SV9').screenshot({ path: `${here}s-purple-small.png` });
 for (const f of ['slate', 'name', 'key']) await p.locator('#R20-' + f).screenshot({ path: `${here}chalk-${f}.png` });
+for (const f of ['list', 'name', 'key']) await p.locator('#R21-' + f).screenshot({ path: `${here}top50-${f}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
