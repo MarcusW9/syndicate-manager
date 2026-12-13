@@ -31,7 +31,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220 };
+const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220 };
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -163,6 +163,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       if (mv.wave) { push({ do: 'wave', id: l.actor, targets, dur: ms(mv.wave * cut) }); adv(mv.wave, cut); }
     }
     if (rule === 'attack' && l.key !== 'attackGone' && l.key !== 'attackReaim' && l.guard != null) { // a re-aim (Judgement) is a thought, not a shot
+      // Cash In (owner's pick, 2026-12-13, the Ability Lab's "Shroud rising"): a blue shroud lifts off the afflicted body, a plume for each status
+      // it pays on, then the free shot lands. Nothing travels to the carrier.
+      if (l.rend && units[enemyId(l.guard)]) { push({ do: 'shroud', to: enemyId(l.guard), n: Math.min(3, Math.max(1, l.cashed ?? 1)), dur: ms(MS.shroud) }); adv(MS.shroud * 0.6); }
       const sp = l.burst ? special : null;
       // Ricochet and slash: each attack from where the last landed. Ping: every bolt from the star. A Liner's bank (2026-12-10): from the
       // body the beam banked off.
@@ -1308,6 +1311,16 @@ export function createStage(svg, deps) {
         break;
       }
       case 'pin': pinOn(s.to, s.short, s.dur); break;
+      case 'shroud': { // Cash In: layered blue puffs lift off the body and widen as they thin; a plume for each status paid on
+        const b = pos(s.to);
+        if (!b || deps.reduced() || s.dur <= 0) break;
+        for (let q = 0; q < s.n * 7; q++) {
+          const plume = q % s.n, h = hash01(b[0], b[1] + q, q, 'shroud');
+          const pf = gone(node('circle', { class: `fs-shroud ${q % 3 ? '' : 'is-deep'}`, cx: b[0] + (plume - (s.n - 1) / 2) * 5, cy: b[1] + 3, r: 2.6 + h * 2 }), s.dur + 200);
+          pf.style.setProperty('--dx', `${(h - 0.5) * 9}px`); pf.style.setProperty('--dy', `${-(18 + s.n * 3 + h * 8)}px`); pf.style.animationDuration = `${s.dur}ms`; pf.style.animationDelay = `${Math.round((q / (s.n * 7)) * s.dur * 0.35)}ms`;
+        }
+        break;
+      }
       case 'vent': { const a = pos(s.id); if (a) { float(a, word('stage.vent'), 'is-vent'); if (!deps.reduced()) for (let k = 0; k < 3; k++) { const w = gone(node('path', { class: 'fs-vent', d: `M${a[0] - 4 + k * 4} ${a[1] - 8} q2 -3 0 -6`, }), 900); w.style.animationDelay = `${k * 90}ms`; } } break; }
       case 'fallEnd': cinema(false); unspot(); svg.classList.remove('fs-falling'); break;
       case 'flank': { const b = pos(s.id); flash(b, 'sp-flash--miss'); float(b, word('stage.flanked'), 'is-hit'); break; }

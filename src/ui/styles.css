@@ -3149,6 +3149,9 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 @keyframes fs-hop-draw { 0% { stroke-dashoffset: 100; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 .fs-hopper { fill: #e8ffd6; pointer-events: none; filter: drop-shadow(0 0 3px #8dff6a) drop-shadow(0 0 7px #8dff6a); }
 .fs-spore { fill: #8dff6a; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-spore 0.7s ease-out forwards; }
+.fs-shroud { fill: #2f7bea; opacity: 0; pointer-events: none; filter: blur(2px); transform-box: fill-box; transform-origin: center; animation: fs-shroud 1.1s ease-out both; }
+.fs-shroud.is-deep { fill: #12306e; }
+@keyframes fs-shroud { 0% { transform: translate(0, 0) scale(0.7); opacity: 0; } 30% { opacity: 0.55; } 100% { transform: translate(var(--dx, 0px), var(--dy, -22px)) scale(2.2); opacity: 0; } }
 @keyframes fs-spore { from { transform: translate(0, 0) scale(1); opacity: 0.9; } to { transform: translate(var(--dx, 0px), var(--dy, -8px)) scale(0.3); opacity: 0; } }
 .sp-flash--spread { fill: #8dff6a; }
 .sp-token > circle.fs-infect.is-flare { animation: fs-infect-flare 0.7s ease-out 1, fs-infect-pulse 1.2s ease-in-out 0.7s infinite; }
@@ -3202,8 +3205,8 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 @keyframes fs-groupwave { from { transform: scale(0.08); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .fs-hop, .fs-spore, .fs-drip, .fs-pop, .fs-dome__field, .fs-dome__arc, .fs-jamarc, .fs-static, .fs-ping.is-fail, .fs-alarm-ring, .fs-alarm-core, .fs-groupwave, .fs-pips rect.is-tickloss, .sp-token > circle.fs-infect.is-flare { animation: none; }
-  .fs-hop, .fs-spore, .fs-drip, .fs-pop, .fs-jamarc, .fs-static, .fs-alarm-ring, .fs-alarm-core, .fs-groupwave { display: none; }
+  .fs-hop, .fs-spore, .fs-shroud, .fs-drip, .fs-pop, .fs-dome__field, .fs-dome__arc, .fs-jamarc, .fs-static, .fs-ping.is-fail, .fs-alarm-ring, .fs-alarm-core, .fs-groupwave, .fs-pips rect.is-tickloss, .sp-token > circle.fs-infect.is-flare { animation: none; }
+  .fs-hop, .fs-spore, .fs-shroud, .fs-drip, .fs-pop, .fs-jamarc, .fs-static, .fs-alarm-ring, .fs-alarm-core, .fs-groupwave { display: none; }
   .fs-dome__arc { stroke-dashoffset: 0; }
   .watch__map.fs-alarm { animation: none; outline-color: rgba(255, 77, 94, 0.6); }
   .fs-hopper { transition: none !important; }

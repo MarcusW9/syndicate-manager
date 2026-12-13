@@ -553,3 +553,20 @@ test('Suppress plays as "Rake the line": one sweep over the group the rules name
     assert.equal(stageScript(prev, c, { pace: 'resolve' }).steps.find((s) => s.do === 'rake').dur, 0, 'Resolve does not tween');
   }
 });
+
+test('Cash In is drawn: a shroud lifts off the body, a plume for each status paid on, then the free shot; nothing without the flag', () => {
+  const { cue, prev, ens, crew } = forged([]);
+  const [a] = ens;
+  const line = (extra) => ({ kind: 'attack', rule: 'attack', key: 'rendHit', actor: crew[0], guard: a, success: true, damage: 18, ...extra });
+  cue.lines = [line({ rend: true, cashed: 2 })];
+  for (const pace of ['watch', 'fast']) {
+    const st = stepsOf(cue, prev, pace);
+    const sh = st.filter((s) => s.do === 'shroud');
+    assert.equal(sh.length, 1, 'one shroud');
+    assert.deepEqual([sh[0].to, sh[0].n], [`e:${a}`, 2]);
+    const fire = st.find((s) => s.do === 'fire');
+    assert.ok(fire && sh[0].t <= fire.t, 'the shroud comes first, then the shot');
+  }
+  cue.lines = [line({})];
+  assert.equal(stepsOf(cue, prev).filter((s) => s.do === 'shroud').length, 0, 'a plain shot has no shroud');
+});
