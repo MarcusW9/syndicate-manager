@@ -134,7 +134,7 @@
   // shows it (the card, the offer line, the word(s) over the token, the fight feed with the scene's names filled in), to check that the
   // words say what the cards show. A weapon adds { title, rows: [[label, [lines]]] } (its orders, the round screen) and may leave out offer;
   // live: true when the text is the game's own today (quoted from data/gear.js and data/fightText.js), not a draft.
-  const SAMPLE = { op: 'Vex', who: 'Kade', target: 'Guard B', enemy: 'Guard B', fallen: 'Guard A', ally: 'Mara', enemies: 'Guards A, B and C' };
+  const SAMPLE = { op: 'Vex', who: 'Kade', target: 'Guard B', enemy: 'Guard B', fallen: 'Guard A', first: 'Guard A', ally: 'Mara', enemies: 'Guards A, B and C' };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fill = (t) => esc(t).replace(/\{(\w+)\}/g, (m, k) => SAMPLE[k] ?? m);
   function wording(a) {

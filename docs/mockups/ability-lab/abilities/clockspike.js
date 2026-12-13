@@ -12,10 +12,10 @@
     id: 'clockspike', name: 'Clock Spike', proposed: true,
     added: '2026-12-12', inGame: false, chosen: ['compress'],
     // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
-    text: { slot: "Move", needs: "not set yet", word: "Spike",
-      desc: "Once per fight, when they hit a burning or infected enemy, or crack its armour, and it is still standing, the damage it would take at the end of the round lands at once. That end-of-round damage is then spent, so it does not land twice. If the enemy is both burning and infected, the infection goes first.",
+    text: { slot: "Move", needs: "not set yet", word: "Early",
+      desc: "The first time in a fight they hit a burning or infected enemy (or crack its armour) and it stays standing, the damage it would take at the end of the round lands at once. It does no extra damage: the same damage lands sooner, which can drop an enemy before it fires. If it is both burning and infected, only the infection lands early; the burn still lands at the end of the round.",
       offer: "{op} could make a burn or an infection hurt at once, the moment they hit, instead of at the end of the round.",
-      feed: ["{who}’s hit makes {target}’s burns flare at once.", "{who} spikes {target}, and the infection takes hold right away."] },
+      feed: ["{who}’s hit makes {target}’s burns flare at once.", "{who}’s hit makes {target}’s infection bite now instead of at the round’s end."] },
     rules: 'Move: once per fight, a hit or armour-only crack on a surviving enemy immediately triggers one infection or burning tick already due this round. Infection goes first if both are due. The triggered tick will not repeat at round end.',
     decided: 'Compress the pulse (owner, 2026-12-13). Not built yet.',
     variants: [

@@ -97,7 +97,7 @@ export const GEAR = {
     // (overwatch kits, sites' sightlines, the Marksman specialisation and saves all name it) and the marksman, heavy and heritage frames;
     // inside it is a long gun in a corridor, `closeRange` 3 (was 2). The assault rifle below is the inside gun.
     name: 'Long rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 3,
-    desc: 'The sniper\'s gun. On overwatch it uses Marksmanship, covers open ground but can\'t see inside, and fires every round of a fight. Carried inside, it is a heavy gun that uses Marksmanship, with −3 to hit at close range.',
+    desc: 'The sniper\'s gun. On overwatch it uses Marksmanship, covers open ground but can\'t see inside, and fires every round it has a target. Its first shot in a fight adds 1 heat. After two shots the perch can be spotted, and guards may fire at the sniper. Carried inside, it is a heavy gun that uses Marksmanship, with −3 to hit at close range (in a room, or in among a group).',
     // everyRound (the sniper, owner 2026-12-09, drafts/PROPOSAL-weapon-types.md 3): in a fight it fires every round it has a target, spends no
     // uses and makes its heat once a fight; `uses` are now the crises' saves only (core/mission.js). false puts back the two shots a job.
     overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5, everyRound: true }, // Marksmanship since 2026-12-01 (was combat, Shooting)

@@ -11,9 +11,9 @@
     added: '2026-12-12', inGame: false, chosen: ['panestitch'],
     // How the game would word it (draft, 2026-12-12): the skill card, the offer, the word over the token, the fight feed.
     text: { slot: "Move", needs: "not set yet", word: "Screen",
-      desc: "Once per fight, when a shot misses them, they put up a screen for a teammate: the next shot at another runner this round does up to 8 HP less, after armour. The screen is used up even if that shot misses. If no shot comes that round, they keep the move.",
-      offer: "{op} could turn a near miss into cover for someone else.",
-      feed: ["The shot misses {who}, who throws a screen over {ally}.", "{who}’s screen takes the sting out of the shot at {ally}."] },
+      desc: "The first time in a fight a shot misses them, they put up a screen: the next shot this round at anyone else on the inside team does up to 8 HP less, after their armour takes its share. The screen is used up even if that shot misses. If no shot comes that round, they keep the move. It does not work while the crew is boarding or pulling out.",
+      offer: "{op} could turn a near miss into protection for someone else.",
+      feed: ["The shot misses {who}, who throws up a screen for the crew.", "{who}’s screen takes the sting out of the shot at {ally}."] },
     rules: 'Move: once per fight, after a shot misses this runner, a screen protects the next eligible aimed shot at another standing inside-team runner that round, using the target after Protect redirection. It removes up to 8 HP of damage after armour and is spent even if that shot misses. Cancelled or invalid shots are skipped; if no eligible shot follows, the move remains available. It does not trigger during boarding or withdrawal.',
     decided: 'Projected pane and signal stitch, together (owner, 2026-12-13). The owner asked for the pane and the stitch together ("Projected pane and signal stitch together?"), so this card combines them. Not built yet.',
     variants: [
