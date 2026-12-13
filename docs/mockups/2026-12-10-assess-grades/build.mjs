@@ -369,6 +369,9 @@ const lhead = `<section class="panel">${head('‹ Leads', 'Name // with K&amp;W 
   <div class="who lwho"><div class="lface lface--big"><img src="face-1.png" alt="">${wk(fitScore, true)}</div><div><span class="badge">KW</span><h1>Somchai Suksawat</h1><p class="small">Infiltrator · <b>better than most</b> on The Street</p></div></div></section>`;
 const lcol = (st, nm) => `<div class="look l-${st}"><h3>${nm}</h3>${lhead}<section class="panel">${head('Roster', 'Leads (3)')}<div class="body">${LEADS.map(lcard).join('')}</div></section></div>`;
 const round12 = `<div class="looks" id="L-1">${lcol('extrude', 'Extrude')}${lcol('glow', 'Glow')}${lcol('chrome', 'Chrome')}</div>`;
+// The rest (owner: "Please show the other variations"): hollow, slash, speed, round 8's rank letter, and the tracker tile.
+const L2 = [['hollow', 'Hollow'], ['slash', 'Slash'], ['speed', 'Speed'], ['rank', 'Rank letter (round 8)'], ['tracker', 'Tracker tile']];
+const round12b = `<div class="looks" id="L-2">${L2.map(([a, b]) => lcol(a, b)).join('')}</div>`;
 
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
@@ -608,6 +611,27 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 .ltile .wk{position:absolute;right:6px;bottom:6px}
 .lwho{align-items:center}
 
+/* Round 12, the rest: hollow, slash, speed, rank, tracker on the people. */
+.l-hollow .wk,.l-slash .wk,.l-speed .wk,.l-rank .wk,.l-tracker .wk{clip-path:none;background:none;width:auto;min-width:16px;height:22px;flex-basis:auto;overflow:visible}
+.l-hollow .wk i,.l-slash .wk i,.l-speed .wk i,.l-rank .wk i,.l-tracker .wk i{clip-path:none;display:none}
+.l-hollow .wk b,.l-slash .wk b,.l-speed .wk b,.l-rank .wk b{font-size:1.2rem}
+.l-hollow .wk--big b,.l-slash .wk--big b,.l-speed .wk--big b,.l-rank .wk--big b{font-size:2.3rem}
+.l-hollow .wk b{color:transparent;-webkit-text-stroke:1.2px var(--mid);filter:drop-shadow(0 0 3px var(--mid)) drop-shadow(1px 1px 0 #000)}.l-hollow .wk--big b{-webkit-text-stroke:2px var(--mid)}
+.l-slash .wk i{display:block;position:absolute;inset:auto;left:-4px;right:-4px;top:42%;height:36%;background:var(--mid);opacity:.7;transform:skewX(-35deg) rotate(-8deg)}
+.l-slash .wk b{color:#fff;text-shadow:1px 1px 0 #07090c,-1px -1px 0 #07090c,1px -1px 0 #07090c,-1px 1px 0 #07090c,2px 2px 0 #07090c}
+.l-speed .wk{padding-left:8px}.l-speed .wk--big{padding-left:14px}
+.l-speed .wk i{display:block;position:absolute;inset:22% auto 22% 0;width:10px;background:repeating-linear-gradient(180deg,var(--mid) 0 2px,transparent 2px 5px);-webkit-mask:linear-gradient(90deg,transparent,#000)}
+.l-speed .wk--big i{width:18px;background:repeating-linear-gradient(180deg,var(--mid) 0 3px,transparent 3px 8px)}
+.l-speed .wk b{background:linear-gradient(180deg,var(--hi) 15%,var(--mid) 55%,var(--lo));-webkit-background-clip:text;background-clip:text;color:transparent;transform:skewX(-8deg);filter:drop-shadow(1px 1px 0 #000)}
+.l-rank .wk b{background:linear-gradient(180deg,var(--hi) 15%,var(--mid) 55%,var(--lo));-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1.2px #07090c;filter:drop-shadow(1.5px 1.5px 0 #07090c) drop-shadow(0 0 6px color-mix(in srgb,var(--mid) 40%,transparent))}
+.l-rank .wk--big b{-webkit-text-stroke:2px #07090c;filter:drop-shadow(2.5px 2.5px 0 #07090c) drop-shadow(0 0 10px color-mix(in srgb,var(--mid) 45%,transparent))}
+.l-tracker .wk{transform:none;width:22px;height:22px;min-width:22px;background:linear-gradient(180deg,color-mix(in srgb,var(--mid) 85%,#fff),color-mix(in srgb,var(--mid) 70%,#000));outline:1px solid #d6dbe3;outline-offset:1.5px}
+.l-tracker .wk--big{width:34px;height:34px}
+.l-tracker .wk b{transform:none;font:300 .95rem/1 'Inter',sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}.l-tracker .wk--big b{font-size:1.45rem}
+.l-tracker .lface--big .wk{width:44px;height:44px}.l-tracker .lface--big .wk b{font-size:1.9rem!important}
+.l-tracker .lface .wk{right:-6px;bottom:-6px}.l-tracker .ltile .wk{right:5px;bottom:5px}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -679,7 +703,8 @@ ${round10}
 <div class="round"><h1 class="intro" style="padding:0">Round 11: naked letters, and a tracker style</h1><p class="muted">Owner, on round 8's bare rank letter: "Can we try the naked letter variations and one in destiny style". Six letters with no plate, then one with square tiles and bars like a shooter's tracker.</p></div>
 ${round11}
 <div class="round"><h1 class="intro" style="padding:0">Round 12: the letters on the people</h1><p class="muted">Owner: "Can I see this on the characters themselves". The Leads list as roster cards, the overall rank on the portrait, a letter on each stat tile; the name's page with the rank by the face. Three bare letters: extrude, glow, chrome.</p></div>
-${round12}</body></html>`;
+${round12}
+${round12b}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -695,6 +720,7 @@ for (const [i, st] of ['darkmetal', 'cutout', 'split', 'tag', 'diamond', 'foil']
 for (const [i, [st]] of N_LOOKS.entries()) await p.locator('.vbox.n-' + st).screenshot({ path: `${here}n-${i + 1}-${st}.png` });
 for (const f of ['N-1', 'N-2', 'D1', 'D1page']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const [i, st] of ['extrude', 'glow', 'chrome'].entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 1}-${st}.png` });
+for (const [i, [st]] of L2.entries()) await p.locator('.l-' + st).screenshot({ path: `${here}people-${i + 4}-${st}.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
