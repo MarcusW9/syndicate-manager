@@ -81,6 +81,8 @@ Three ways:
 
 **Round 18: the combine at its real size** (owner, on why not scanlines and a cut: "Well can I see it at the small view to check"). Four looks on the screens where the letter would be smallest (a list card's tiles, a tong's table, New on the street, the Anchor's slate, the Sign sheet): scanlines and a cut (round 17), the combine fixed (thick lines, a narrow cut the other way, across the strokes), the red seam, and scanlines with a red seam. `small-1..4-*.png`, side by side in `compare-small.png`. At tile and row size the red seam all but vanishes (the letter reads plain); the combine keeps its texture there, and the fixed one keeps more of the letter.
 
+**Round 19: the S edged in purple** (owner: "and can the S have a very thin purple outline"). Round 18's fixed combine, with S alone given a thin purple edge drawn under its fill (about half a pixel shows; the scanlines cut the edge with the letter, so it reads as a purple fringe on each line). On the small screens (`s-purple-small.png`) and large (`s-purple-card.png`), side by side in `compare-s-purple.png`.
+
 Open questions (rounds 1 to 5, now moot):
 - The letters S to D are the Anchor's Book's (the street's grades of names). On a name's page the two could be read as the same thing.
 - Eslabong's assess is instant and paid (250 gold). Ours is a two-day trip. A paid quick look (no traits, wider error) could sit beside the trip.

@@ -442,6 +442,11 @@ const scrV = (v, nm) => scr('none', nm).replace('class="look lb ps1 lx tight l-n
   .replace('<section class="panel">', `<section class="panel">${head('Roster', 'Leads')}<div class="body">${LEADS.slice(0, 2).map(lcard).join('')}</div></section><section class="panel">`);
 const round18 = `<div class="looks" id="L-8">${V18.map(([a, b]) => scrV(a, b)).join('')}</div>`;
 
+// ---- Round 19 (owner: "and can the S have a very thin purple outline"): round 18's fixed combine, S only with a thin purple
+// edge drawn under its fill (so about half a pixel shows), on the small screens and large.
+const round19 = `<div class="looks" id="L-9">${vcard('combofix', 'Fixed combine, the S edged in purple').replace('id="V-combofix"', 'id="V9-card"').replace('vx v-combofix', 'vx v-combofix spurple')}</div><div class="looks">
+${scrV('combofix', 'Fixed combine, the S edged in purple, at real size').replace('id="SV-combofix"', 'id="SV9"').replace('vx v-combofix', 'vx v-combofix spurple')}</div>`;
+
 const css = `
 :root{--bg:#0a0c0f;--panel:#12151b;--panel-2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--accent:#ff3d5f;--a2:#3de8d8;--warn:#f2d541;
 --display:'Rajdhani','Barlow Condensed','Arial Narrow',system-ui,sans-serif}
@@ -779,6 +784,10 @@ background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),line
 /* Round 18: the combine fixed: thick lines (less taken away), a narrow cut the other way (across the strokes, not along them). */
 .v-combofix .wk b{mask:repeating-linear-gradient(180deg,#000 0 3px,transparent 3px 4.2px),linear-gradient(65deg,#000 0 48%,transparent 48% 54%,#000 54%);mask-composite:intersect}
 
+/* Round 19: S with a thin purple edge, drawn under the fill. */
+.spurple .wk--S b{-webkit-text-stroke:1.1px #b56cff;paint-order:stroke fill}
+.spurple .wk--big.wk--S b{-webkit-text-stroke:1.3px #b56cff}.spurple .vspec .wk--S b{-webkit-text-stroke:2px #b56cff}
+
 `;
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -863,7 +872,9 @@ ${round16a}${round16b}
 <div class="round"><h1 class="intro" style="padding:0">Round 17: scanlines and the diagonal cut, combined and spun off</h1><p class="muted">Owner: "Can I see regular scanlines [and] diagonal as the two top choices. Can I see a combined version of these, the originals and variations spinning off these choices".</p></div>
 ${round17}
 <div class="round"><h1 class="intro" style="padding:0">Round 18: the combine at its real size</h1><p class="muted">Owner: "Well can I see it at the small view to check".</p></div>
-${round18}</body></html>`;
+${round18}
+<div class="round"><h1 class="intro" style="padding:0">Round 19: the S edged in purple</h1><p class="muted">Owner: "and can the S have a very thin purple outline".</p></div>
+${round19}</body></html>`;
 writeFileSync(here + 'index.html', page);
 
 // ---- Captures ----------------------------------------------------------------------------------------------------------------
@@ -887,6 +898,8 @@ for (const [i, [st]] of L5.entries()) await p.locator('#T-' + st).screenshot({ p
 for (const st of ['xsplit', 'xcut']) await p.locator('#SC-' + st).screenshot({ path: `${here}screens-${st}.png` });
 for (const [i, [st]] of V17.entries()) await p.locator('#V-' + st).screenshot({ path: `${here}v-${String(i + 1).padStart(2, '0')}-${st}.png` });
 for (const [i, [v]] of V18.entries()) await p.locator('#SV-' + v).screenshot({ path: `${here}small-${i + 1}-${v}.png` });
+await p.locator('#V9-card').screenshot({ path: `${here}s-purple-card.png` });
+await p.locator('#SV9').screenshot({ path: `${here}s-purple-small.png` });
 await p.locator('#L-1').screenshot({ path: `${here}compare-people.png` });
 for (const f of ['W-1', 'W-2']) await p.locator('#' + f).screenshot({ path: `${here}compare-${f.toLowerCase()}.png` });
 for (const f of ['cyber', 'anime', 'chinese']) await p.locator('#F-' + f).screenshot({ path: `${here}compare-${f}.png` });
