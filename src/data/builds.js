@@ -262,8 +262,8 @@ MOVES.rend = {
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
   ],
   slot: 'move', needs: { combat: 9, cool: 9 },
-  desc: 'Cash in on the crew\'s work: three times per fight, whenever anyone puts a status on an enemy, they take a free shot at it, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
-  offer: '{op} waits for the crew to put someone in trouble, then cashes in: a free shot that pays for every status.',
+  desc: 'Take the opening: three times per fight, whenever anyone puts a status on an enemy, they take a free shot at it, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
+  offer: '{op} watches for the moment someone is left open, and takes the shot while it lasts. The worse off they are, the harder it lands.',
 };
 MOVES.chainReaction = {
   id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast', draft: true,
