@@ -27,6 +27,7 @@ Short is good; clipped is not. The game's own voice (planning, call-ins, reports
 - **Don't use the code's names in a sentence.** "What they'll meet" is a panel heading, with the panel underneath to explain it. As the subject of a sentence somewhere else it means nothing, and "the job's own calls" means nothing anywhere. If a phrase only makes sense once you have read `src/core/`, say what the player sees: "trouble on the way", "the choices you make during the job".
 - **Don't give a number without its scale.** "3 points harder" only helps if the player can see what the 3 is out of. If they can't, describe the effect in words and put the number in the details, or leave it out.
 - **Write changes as sentences, not as `stat +N`.** "Every shot adds 1 heat", not "every shot is heat +1"; "Heat went up by 2", not "Heat +2". A bare `+N` is fine in a stat block, a trait card or a chip.
+- **Explain; don't write a slogan (2026-12-13).** Text that tells the player what something is (a screen's introduction, a help sheet, a key) describes it in plain, complete sentences: what it is, where it comes from, and what that means for the player. Avoid lines that sound good but leave the meaning to the reader: a contrast without a verb ("Talk, not truth"), a figure of speech in place of the plain word ("it flatters some" for "some are overrated"), and a closing punchline ("Scouting is how you know"). Say it outright, with the "because" in it: "Because it is their own judgement, some runners are overrated and others are underrated."
 - **Name things the way the player sees them.** "Abandon the job and come home", not "pull out"; "success", not "clean roll"; a stat by its name on the screen.
 
 | Clipped (avoid) | Plain (use) |
@@ -38,6 +39,7 @@ Short is good; clipped is not. The game's own voice (planning, call-ins, reports
 | Signal: Hacking, 4 clean rolls. | Signal pulled off 4 tricky moments, using Hacking. |
 | Hotter than usual: what they'll meet is 3 points harder, the job's own calls one point. | Hotter than usual. Trouble the crew runs into on the way will be tougher, and the choices you make during the job will be a little harder to pull off. |
 | Overwatch with Marksmanship: sees the open ground, not inside, and every shot is heat +1. | On overwatch it uses Marksmanship. It covers open ground but can't see inside, and every shot adds 1 heat. |
+| It's their opinion, not the truth: it flatters some, misses others. Scouting is how you know. | The grades are the elders' own judgement, based on fame, recent form and age. Because of that, some runners are overrated and others are underrated. Scouting someone yourself is the only way to know how good they really are. |
 | Pick up to 2. 15% of what Drizzle learns in other stats would go to them instead. | Pick up to 2 stats for Drizzle to work on. 15% of the progress they make in their other stats goes into these instead. |
 
 The [December 2026 readability pass](docs/audits/2026-12-09-plain-reading.md) lists what was changed and what is still to do.

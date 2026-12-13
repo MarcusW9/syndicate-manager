@@ -464,21 +464,21 @@ const SLATE = [
   [1, [[2, null, 'Static', RD, '', ''], [1, 'B', 'Ming', KW, 'NEW', '']]],
 ];
 const slate20 = `<section class="panel">${head('‹ Tongs', "Book // The Anchor's slate", 'Chalked Monday')}<div class="body">
-  <div class="bk20"><div class="bk20__t">${tally(5, 44)}<div><h1 class="bk20__h">The Anchor's Book</h1><p class="small muted" style="margin:4px 0 0">Once a month the elders chalk who the street is talking about. Talk, not truth: it flatters some and misses others. Scouting is how you know.</p></div></div></div>
+  <div class="bk20"><div class="bk20__t">${tally(5, 44)}<div><h1 class="bk20__h">The Anchor's Book</h1><p class="small muted" style="margin:4px 0 0">Once a month, the elders of the Brass Anchor chalk up the runners the street is talking about. The slate is their own judgement, based on fame, recent form and age. Because of that, some runners are overrated and others are underrated. Scouting someone yourself is the only way to know how good they really are.</p></div></div></div>
   <div class="slate2">${SLATE.map(([n, tiles]) => `<div class="band2"><div class="band2__k">${tally(n)}<span>${TALK.find((t) => t[0] === n)[1]}</span></div><div class="band2__names">${tiles.map((t) => stile(...t)).join('')}</div></div>`).join('')}</div>
-  <div class="key20 key20--2"><span class="key20__i">${tally(3, 26)}</span><span>Chalk: what the street says.</span><span class="key20__i">${wk('A', true)}</span><span>A letter on a face: what our scout saw.</span></div></div></section>`;
+  <div class="key20 key20--2"><span class="key20__i">${tally(3, 26)}</span><span>Chalk: what the street is saying about them.</span><span class="key20__i">${wk('A', true)}</span><span>A letter on a face: what our scout saw for themselves.</span></div></div></section>`;
 const name20 = `<section class="panel">${head('‹ Leads', 'Name // with K&amp;W Holdings')}
   <div class="who lwho"><div class="lface lface--big"><img src="face-1.png" alt="">${wk('A', true)}</div><div><span class="badge">KW</span><h1>Somchai Suksawat</h1><p class="small" style="margin:2px 0 0">Infiltrator · 24</p></div></div>
   <div class="body" style="padding-top:0"><div class="two20">
-    <div class="two20__c"><span class="eyebrow">Our scout</span><div class="two20__v">${wk('A', true)}<span>Better than most</span></div><p class="small muted" style="margin:4px 0 0">Jax, a first look.</p></div>
+    <div class="two20__c"><span class="eyebrow">Our scout</span><div class="two20__v">${wk('A', true)}<span>Better than most</span></div><p class="small muted" style="margin:4px 0 0">From Jax's first look.</p></div>
     <div class="two20__c"><span class="eyebrow">The Anchor's slate</span><div class="two20__v">${tally(2, 34)}<span>Known</span></div><p class="small muted" style="margin:4px 0 0">Chalked this month.</p></div></div>
     <p class="small" style="margin:12px 0 0">From what we have seen, the slate rates them too low.</p></div></section>`;
 const sheet20 = `<section class="panel">${head('Grades', 'What the marks mean')}<div class="body">
   <p class="eyebrow" style="margin:0 0 6px">Our scout's letter, S to D</p>
-  <p class="small" style="margin:0 0 10px">How good they are now, against the whole city. Only for names we have scouted; a first look can be wrong.</p>
+  <p class="small" style="margin:0 0 10px">How good they are right now, compared with runners across the whole city. Only names we have scouted get a letter, and a first look can be wrong.</p>
   <div class="key20" style="margin:0 0 14px;border:0;padding:0">${['S', 'A', 'B', 'C', 'D'].map((g) => wk(g, true)).join('')}</div>
   <p class="eyebrow" style="margin:0 0 6px">The Anchor's chalk</p>
-  <p class="small" style="margin:0 0 10px">How much the street talks about them this month. Fame, form and age, and the elders' own taste.</p>
+  <p class="small" style="margin:0 0 10px">How much the street is talking about them this month. The elders judge this from fame, recent form and age, and from their own taste.</p>
   ${TALK.map(([n, w]) => `<div class="talkrow">${tally(n, 28)}<span>${w}</span></div>`).join('')}</div></section>`;
 const round20 = `<svg width="0" height="0" style="position:absolute"><filter id="chalk"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
 <div class="looks" id="L-20"><div class="look lb ps1 lx tight vx v-combofix" id="R20-slate"><h3>The Anchor's slate, in chalk</h3>${slate20}</div>
