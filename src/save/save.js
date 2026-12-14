@@ -1438,6 +1438,19 @@ function migrate(state) {
     // spent this fight) and `suppressing` (in the open this round); a fight saved before reads both missing as 0 and false, so nothing to fill.
     state.version = 120;
   }
+  if (state.version === 120) {
+    // v121: the Anchor's Book becomes the city's top fifty (2026-12-13; DESIGN.md "the top fifty"). A stored list's entries carried a
+    // grade S to D in order (best grade first); each becomes a rank, its place in that order, with no move to show (`by` 0). The kept
+    // street scores (`base`) were on the old scale, so they are dropped and next month's Ones to watch start fresh.
+    const toRank = (list) => (list ?? []).map((e, i) => { const { grade, ...rest } = e; return { ...rest, rank: e.rank ?? i + 1, by: e.by ?? 0 }; });
+    const book = state.rivals?.book;
+    if (book) {
+      book.entries = toRank(book.entries).map((e) => ({ ...e, move: ['up', 'down'].includes(e.move) ? 'steady' : e.move }));
+      if (book.prev) book.prev.entries = toRank(book.prev.entries).map(({ by, ...e }) => e);
+      book.base = {};
+    }
+    state.version = 121;
+  }
   repairCrewsOut(state);
   return state;
 }

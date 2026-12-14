@@ -9,7 +9,7 @@ import { weeklyRivals, tongTier } from '../src/core/rivals.js';
 import { isQuiet, unsettledOf, rosterOf } from '../src/core/houses.js';
 import { levelInEffect, houseLevel, raisedRead, raisedHouseRead, slateMark } from '../src/core/reads.js';
 import { hashRng } from '../src/core/rng.js';
-import { bookGrade } from '../src/core/book.js';
+import { bookRank } from '../src/core/book.js';
 import { HABITS, HABIT_IDS } from '../src/data/rivals.js';
 import { TONG_RANKS } from '../src/data/tong.js';
 

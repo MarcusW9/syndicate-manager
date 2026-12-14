@@ -1,4 +1,5 @@
-// C5, the Anchor's Book (DESIGN.md 2026-11-09 "C5: the Anchor's Book"). Run with: npm test
+// C5, the Anchor's Book (DESIGN.md 2026-11-09 "C5: the Anchor's Book"; 2026-12-13 "the top fifty": ranks 1-50, mostly the
+// hidden rating, and our scout's letter on scouted faces). Run with: npm test
 
 import { test } from 'node:test';
 import { isFailing } from '../src/core/houses.js';
@@ -6,17 +7,19 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { weeklyRivals, mondayWord } from '../src/core/rivals.js';
-import { publishBook, slateLeads, bookView, bookGrade, bookDue, bookMonth, monthOfSeason, assignGrades, bookCandidates, baseScore } from '../src/core/book.js';
+import { slateLeads, bookView, bookRank, bookDue, bookMonth, monthOfSeason, assignRanks, bookCandidates, baseScore } from '../src/core/book.js';
+import { cityRanks, scoutGrade, slateMark } from '../src/core/reads.js';
+import { cardRating } from '../src/core/rating.js';
 import { ratingOf } from '../src/core/rating.js';
 import { fameOf } from '../src/core/fame.js';
 import { poachChance } from '../src/core/mobility.js';
 import { importSave } from '../src/save/save.js';
-import { BOOK, BOOK_TEXT, WORD_TEXT, RIVALS } from '../src/data/rivals.js';
+import { BOOK, BOOK_TEXT, WORD_TEXT, RIVALS, SCOUT_GRADE, WATCH } from '../src/data/rivals.js';
 import * as tongsUi from '../src/ui/tongs.js';
 
 const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
+const strong = (op) => { op.tier = 'veteran'; op.stats = Object.fromEntries(Object.keys(op.stats ?? {}).map((k) => [k, 20])); op.record = { ...(op.record ?? {}), jobs: 150, clean: 150 }; };
 const weeks = (s, n, from = 0) => { for (let w = from; w < from + n; w++) { s.day = 7 * (w + 1); weeklyRivals(s); } return s; };
-const GI = Object.fromEntries(BOOK.grades.map((g, i) => [g, i]));
 
 test('the Book goes up on the Sunday before each month, week 8 included; the season rolls over after 13 months', () => {
   const s = game(1);
@@ -39,44 +42,53 @@ test('the Book is fully determined by state and seed, and leaves rngCounter alon
   assert.equal(s.rngCounter, before);
 });
 
-test('caps are respected, D can be non-empty, grades sort S to D then by name, player runners can be on it', () => {
-  let sawD = false; let sawOurs = false;
+test('the list is fifty long, ranks 1 to 50 in order, in bands of ten, and our own runners can be on it', () => {
+  let sawOurs = false;
   for (let seed = 1; seed <= 12; seed++) {
     const s = game(seed);
-    for (const op of s.crew) { op.fame = 'elite'; op.record = { ...(op.record ?? {}), jobs: 60, cleanStreak: 5 }; }
+    for (const op of s.crew) { op.fame = 'elite'; op.record = { ...(op.record ?? {}), jobs: 60, cleanStreak: 5 }; strong(op); } // the list is mostly ability (2026-12-13)
     weeks(s, 28);
     const v = bookView(s);
     assert.ok(v.published);
-    const total = v.groups.reduce((n, g) => n + g.entries.length, 0);
-    assert.ok(total <= BOOK.listSize);
-    for (const g of v.groups) {
-      assert.ok(g.entries.length <= BOOK.caps[g.grade], `${g.grade} within its cap`);
-      assert.deepEqual(g.entries.map((e) => e.name), g.entries.map((e) => e.name).sort(), 'name order inside a grade');
-      if (g.grade === 'D') sawD = true;
-      if (g.entries.some((e) => e.yours)) sawOurs = true;
-    }
-    assert.deepEqual(v.groups.map((g) => GI[g.grade]), v.groups.map((g) => GI[g.grade]).sort((x, y) => x - y), 'S first');
+    const all = v.bands.flatMap((b) => b.entries);
+    assert.ok(all.length <= BOOK.listSize);
+    assert.deepEqual(all.map((e) => e.rank), all.map((_, i) => i + 1), 'ranks 1, 2, 3 ... with no gaps');
+    for (const b of v.bands) for (const e of b.entries) assert.ok(e.rank >= b.from && e.rank <= b.to && b.to - b.from + 1 === BOOK.bandSize, 'a band of ten');
+    for (const e of all) if (e.move === 'up' || e.move === 'down') assert.ok(e.by > 0, 'a move says how many places'); else assert.equal(e.by, 0);
+    if (all.some((e) => e.yours)) sawOurs = true;
   }
-  assert.ok(sawD, 'D is used');
-  assert.ok(sawOurs, 'our own runners are on the slate when the street knows them');
+  assert.ok(sawOurs, 'our own runners are on the list when they are good enough');
 });
 
-test('assignGrades: overflow drops a grade, nobody below D, never more than the list size', () => {
-  const many = Array.from({ length: 40 }, (_, i) => ({ runnerId: `r${String(i).padStart(2, '0')}`, name: `N${i}`, score: 80 - i }));
-  const g = assignGrades(many);
-  assert.equal(g.size, BOOK.listSize);
-  for (const grade of BOOK.grades) assert.equal([...g.values()].filter((x) => x === grade).length, BOOK.caps[grade]);
-  assert.equal(assignGrades([{ runnerId: 'a', name: 'A', score: 1 }]).size, 0, 'too little name to be chalked');
+test('assignRanks: best score first, never more than the list size, ties broken the same way every time', () => {
+  const many = Array.from({ length: 80 }, (_, i) => ({ runnerId: `r${String(i).padStart(2, '0')}`, score: 800 - i }));
+  const r = assignRanks(many);
+  assert.equal(r.size, BOOK.listSize);
+  assert.equal(r.get('r00'), 1); assert.equal(r.get('r49'), 50); assert.equal(r.get('r50'), undefined);
+  assert.deepEqual([...assignRanks([{ runnerId: 'b', score: 5 }, { runnerId: 'a', score: 5 }])], [['a', 1], ['b', 2]]);
 });
 
-test('bookView has no digits and no hidden fields; the ui reads it, never state.rivals', () => {
+// 2026-12-13 (owner): the clear best sit near where they deserve. The list is mostly the hidden rating, moved a few places.
+test('the list follows true ability: the top five sit near their true place, most names within a few places', () => {
+  for (const seed of [1, 7, 99, 1234]) {
+    const s = weeks(createNewGame({ seed }), 12);
+    const city = cityRanks(s);
+    const cards = new Map(s.rivals.cards.map((c) => [c.runnerId ?? c.id, c]));
+    const gaps = s.rivals.book.entries.filter((e) => cards.has(e.runnerId)).map((e) => ({ rank: e.rank, gap: Math.abs(e.rank - (city.above(cardRating(cards.get(e.runnerId))) + 1)) }));
+    for (const g of gaps.filter((x) => x.rank <= 5)) assert.ok(g.gap <= 5, `seed ${seed}: number ${g.rank} is within five places of their true place`);
+    const sorted = gaps.map((g) => g.gap).sort((a, b) => a - b);
+    assert.ok(sorted[Math.floor(sorted.length / 2)] <= 5, `seed ${seed}: the median name is within five places`);
+  }
+});
+
+test('bookView shows ranks and moves, never a score or a rating; the ui reads it, never state.rivals', () => {
   for (let seed = 1; seed <= 10; seed++) {
     const s = weeks(game(seed), 36);
-    const text = JSON.stringify(bookView(s));
-    assert.doesNotMatch(text, /\d/, 'no digits');
-    assert.doesNotMatch(text, /rating|score|base|wobble|bias|prestige|wealth|formerOf|runnerId|opId/i, 'nothing hidden leaks');
-    const walk = (v) => { if (v && typeof v === 'object') Object.values(v).forEach(walk); else assert.notEqual(typeof v, 'number'); };
-    walk(bookView(s));
+    const v = bookView(s);
+    const text = JSON.stringify(v);
+    assert.doesNotMatch(text, /rating|score|base|wobble|bias|prestige|wealth|formerOf|runnerId/i, 'nothing hidden leaks');
+    const walk = (x, k) => { if (x && typeof x === 'object') Object.entries(x).forEach(([kk, vv]) => walk(vv, kk)); else if (typeof x === 'number') assert.ok(['rank', 'by', 'from', 'to'].includes(k), `only ranks and places are numbers (${k})`); };
+    walk(v);
   }
   const dir = new URL('../src/ui/', import.meta.url);
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /\.rivals\b/, f);
@@ -103,7 +115,7 @@ test('returns and new are told apart, and gone quiet keeps a name after the card
   assert.ok(s.rivals.book.everBooked.includes(dropped.runnerId));
 });
 
-test('Ones to watch: young, never S or A, at most five', () => {
+test('Ones to watch: young, never in the top ten, at most five', () => {
   for (let seed = 1; seed <= 10; seed++) {
     const s = weeks(game(seed), 52);
     const v = bookView(s);
@@ -111,7 +123,7 @@ test('Ones to watch: young, never S or A, at most five', () => {
     const cands = new Map(bookCandidates(s).map((c) => [c.runnerId, c]));
     for (const id of s.rivals.book.watch) {
       assert.ok(cands.get(id).age <= BOOK.prospectAge);
-      assert.ok(!['S', 'A'].includes(bookGrade(s, id)));
+      assert.ok(!((bookRank(s, id) ?? Infinity) <= BOOK.watchBelow));
     }
   }
 });
@@ -131,11 +143,34 @@ test('the Book never changes fame, rating, loyalty or poach odds, and moves no c
   assert.ok(before);
 });
 
-test("the street's score does not read the hidden rating: change every rating, the slate stays", () => {
-  const a = weeks(game(6), 3); const b = weeks(game(6), 3);
-  for (const c of b.rivals.cards) c.rating = 5;
-  const sa = bookCandidates(a).map((c) => baseScore(a, c)); const sb = bookCandidates(b).map((c) => baseScore(b, c));
-  assert.deepEqual(sa, sb);
+// Superseded on purpose 2026-12-13 ("the top fifty"; was: the street's score never reads the hidden rating). The rating now leads.
+test('the score is mostly the hidden rating: a better runner scores higher, all else equal', () => {
+  const s = weeks(game(6), 3);
+  const c = bookCandidates(s)[0];
+  assert.ok(baseScore(s, { ...c, rating: c.rating + 10 }) - baseScore(s, c) >= 95, 'ten rating points are worth about ten points of score');
+  assert.ok(Math.abs(baseScore(s, { ...c, form: 5 }) - baseScore(s, { ...c, form: -5 })) <= 10 * 10 * BOOK.formWeight, 'form moves it a few points');
+});
+
+test("our scout's letter: only on a name we have scouted, by the share of the city above them, and the mark compares places", () => {
+  const s = weeks(createNewGame({ seed: 1234 }), 8);
+  const cards = [...s.rivals.cards].sort((a, b) => cardRating(b) - cardRating(a));
+  const best = cards[0]; const worst = cards.at(-1);
+  assert.equal(scoutGrade(s, best), null, 'not scouted: no letter');
+  s.rivals.scouted = { ...(s.rivals.scouted ?? {}), [best.id]: 1, [worst.id]: 1 };
+  assert.equal(scoutGrade(s, best), 'S');
+  assert.equal(scoutGrade(s, worst), 'D');
+  const city = cityRanks(s);
+  const counts = Object.fromEntries(SCOUT_GRADE.grades.map((g) => [g, 0]));
+  for (const c of cards) { s.rivals.scouted[c.id] = 1; counts[scoutGrade(s, c, city)]++; }
+  assert.ok(counts.S >= 1 && counts.S <= Math.ceil(cards.length * 0.08), `S is rare (${counts.S})`);
+  assert.ok(counts.D > counts.A, 'D is common');
+  const truly = city.above(cardRating(best)) + 1;
+  assert.equal(slateMark(s, best, truly + 20), null, 'level 1 is not enough to say the list is wrong');
+  s.rivals.scouted[best.id] = 2;
+  assert.equal(slateMark(s, best, truly + WATCH.markGap), 'sells_short');
+  assert.equal(slateMark(s, best, truly), null);
+  const html = tongsUi.renderTongs(s, 'book', 'City');
+  assert.match(html, /class="sgl sgl--/, 'the letter shows on scouted faces on the list');
 });
 
 test('Monday leads with the slate and still keeps to three lines; Joss writes once', () => {
@@ -150,12 +185,12 @@ test('Monday leads with the slate and still keeps to three lines; Joss writes on
 
 test('Joss writes once when one of ours is on the move, and a poach note appears when the runner is on the slate', () => {
   const s = weeks(game(8), 3);
-  const op = s.crew[0]; op.fame = 'elite'; op.record = { ...(op.record ?? {}), jobs: 80, cleanStreak: 6, activeWeeks: 40 };
+  const op = s.crew[0]; op.fame = 'elite'; op.record = { ...(op.record ?? {}), jobs: 80, cleanStreak: 6, activeWeeks: 40 }; strong(op);
   s.day = 28; weeklyRivals(s);
   const msgs = s.inbox.filter((m) => m.id === 'book-1');
   assert.ok(msgs.length <= 1);
-  assert.ok(bookGrade(s, op.runnerId ?? op.id), 'an Elite of ours is chalked');
-  for (const line of Object.values(BOOK_TEXT.joss)) assert.doesNotMatch(line, /\d/);
+  assert.ok(bookRank(s, op.runnerId ?? op.id), 'an Elite of ours is on the list');
+  for (const line of Object.values(BOOK_TEXT.joss)) assert.doesNotMatch(line, /\d/, 'numbers come from the list, not the wording');
 });
 
 // 2026-11-21: Joss's slate-day note names people we could get (DESIGN.md "the tongs' world, playable first").
@@ -179,7 +214,7 @@ test('slate leads: from the start (2026-12-09), behind a rung the playtest can r
       assert.ok(!heads.has(card.id), 'never a head');
       assert.ok(!ours.has(l.name), 'never ours');
       if (l.why === 'free') assert.equal(card.tongId ?? null, null);
-      if (l.why !== 'rising') assert.ok(l.grade, 'a slated name carries its grade');
+      if (l.why !== 'rising') assert.ok(l.rank >= 1 && l.rank <= BOOK.listSize, 'a listed name carries its rank');
     }
     named += leads.length;
     const small = weeks(game(seed), 12);
@@ -227,14 +262,31 @@ test('v59 saves upgrade to v60 with no Book yet', async () => {
   const up = await importSave({ text: async () => JSON.stringify(old) });
   assert.equal(up.version, SAVE_VERSION);
   assert.equal(up.rivals.book, null);
-  assert.deepEqual(bookView(up), { published: false, groups: [], watch: [], gone: [] });
+  assert.deepEqual(bookView(up), { published: false, bands: [], watch: [], gone: [] });
 });
 
-test('the Book page and a runner badge render without numbers', () => {
+test('v120 saves upgrade to v121: a graded slate becomes ranks, in its old order', async () => {
+  const s = weeks(game(9), 8);
+  const old = JSON.parse(JSON.stringify(s)); old.version = 120;
+  const grades = ['S', 'S', 'A', 'B'];
+  old.rivals.book.entries = old.rivals.book.entries.slice(0, 4).map(({ runnerId, name }, i) => ({ runnerId, name, grade: grades[i], move: i === 1 ? 'up' : 'new' }));
+  old.rivals.book.prev.entries = old.rivals.book.entries.map(({ runnerId, name, grade }) => ({ runnerId, name, grade }));
+  const up = await importSave({ text: async () => JSON.stringify(old) });
+  assert.equal(up.version, SAVE_VERSION);
+  assert.deepEqual(up.rivals.book.entries.map((e) => [e.rank, e.move, e.by, 'grade' in e]), [[1, 'new', 0, false], [2, 'steady', 0, false], [3, 'new', 0, false], [4, 'new', 0, false]]);
+  assert.deepEqual(up.rivals.book.prev.entries.map((e) => e.rank), [1, 2, 3, 4]);
+  assert.deepEqual(up.rivals.book.base, {});
+  assert.doesNotThrow(() => tongsUi.renderTongs(up, 'book', 'City'));
+});
+
+test('the Book page renders the bands, the first open, and the key link', () => {
   const s = weeks(game(10), 28);
   const html = tongsUi.renderTongs(s, 'book', 'City');
   assert.match(html, /The Anchor's Book/);
-  assert.doesNotMatch(html.replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, ''), /\d/);
-  assert.match(tongsUi.renderTongs(weeks(game(10), 1), 'book', 'City'), /chalked a slate yet/);
+  assert.match(html, /1 to 10/);
+  assert.match(html, /data-action="book-band" data-id="11" aria-expanded="false"/, 'the second band starts shut');
+  assert.match(html, /data-action="scout-key"/);
+  assert.doesNotMatch(html, /rating|score/i);
+  assert.match(tongsUi.renderTongs(weeks(game(10), 1), 'book', 'City'), /chalked a list yet/);
   assert.match(tongsUi.renderTongs(s, null, 'City'), /data-id="book"/);
 });

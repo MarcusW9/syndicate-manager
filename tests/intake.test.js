@@ -86,6 +86,9 @@ test('a house signs a new name only on its guess inside its band, at most one a 
         if (!fresh.has(c.id) || !c.tongId || c.path.length) continue;
         const t = r.tongs.find((y) => y.id === c.tongId);
         if (t.formedDay === s.day) continue; // a new upstart's founder
+        // 2026-12-14: on its last day a name is no longer new (isFresh), so a house short of names may take it by the ordinary
+        // refill rule, which says so in the talk; that signing is not the intake's (seen at seed 4, day 714, once the Book's ranks moved the divisions).
+        if (!isFresh(c, s.day) && r.word.some((e) => e.day === s.day && e.refs.includes(c.id) && (e.kind === 'name_travelling' || e.kind === 'landed'))) continue;
         signings++;
         assert.ok(s.day - c.debut >= INTAKE.holdWeeks * 7, 'the houses wait two weeks');
         assert.ok(houseGuess(s.seed, t, c) >= peakBand(s, t.division)[0] - PYRAMID.signBelow, 'only on a guess inside its band');

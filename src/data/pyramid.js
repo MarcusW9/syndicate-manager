@@ -23,14 +23,14 @@ export const PYRAMID = {
   up: 2, down: 2, // per division, each settle
   footFold: 4, foldChance: 0.5, // the Back Rooms' bottom four upstarts may fold at a settle (rivals only, never ours)
   lightRoster: [2, 3], // named people at an upstart tong
-  bookSkew: [-10, -6, -2, 1, 4, 7], // the Anchor's Book: street-score points by a name's division, bottom to top
+  bookSkew: [-1.5, -1, -0.5, 0, 0.5, 1], // the Anchor's Book: score points by a name's division, bottom to top (2026-12-13: the rating scale)
   form: 0.3, // a house's form for a half-season: its weekly work times 1 ± this (pyramid.js halfForm)
   signBelow: 6, // a house won't sign a name whose peak is this far or more under its division's band
   threatPoints: [0, 1, 2, 4, 7, 11], // a job done well, by threat (index = threat)
   belowBy: 2, // a job this many threats or more under the division's level counts half
   aborted: -1, // a job pulled out of
   hallPoint: 1, // each hall held, at each Book
-  bookPoints: { S: 3, A: 2, B: 1 }, // each name on the Book, at each Book
+  bookPoints: [[3, 3], [8, 2], [14, 1]], // each name on the Book, at each Book: [up to this rank, points] (2026-12-13; the old S, A and B lines' sizes)
   quality: [0.6, 1.5], // a rival's weekly standing scales with its names against its division's band, within this
   noise: 0.6, // a rival's week: expected x (1 - noise .. 1 + noise)
   pace: { near: 8, step: 2, cap: 8 }, // the top keeps pace: when our best is within `near` of the Great Houses' band top, it lifts by `step`, up to `cap`
@@ -54,7 +54,7 @@ export const PYRAMID_TEXT = {
   weeks: (n) => (n === 1 ? '1 wk' : `${n} wks`),
   rowOurs: 'You are {place}',
   rowOther: 'Threat {level}',
-  rowBest: 'Threat {level} · best {grade}',
+  rowBest: 'Threat {level} · best on the list #{rank}',
   tongs: 'Tongs', you: 'You',
   table: 'Table', oursTag: 'Ours · ', count: '{n} tongs',
   cols: { place: '#', tong: 'Tong', halls: 'Halls', form: 'Form', best: 'Best name', standing: 'Standing' },
@@ -76,7 +76,7 @@ export const PYRAMID_TEXT = {
     movers: 'Going up from the {from}: {up}. Going down: {down}.',
     moversTop: 'Going down from the {from}: {down}.',
     moversFoot: 'Going up from the {from}: {up}.',
-    book: 'Our names on the Book: {names}.',
+    book: "Our runners on the Anchor's list: {names}.",
     next: 'The table starts again from nought. Open City › Tongs for the new one.',
   },
 };

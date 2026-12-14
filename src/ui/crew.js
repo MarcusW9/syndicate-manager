@@ -7,7 +7,7 @@ import { traitArt } from './traitart.js';
 import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
 import { recordOf } from '../core/record.js';
-import { bookGrade } from '../core/book.js';
+import { bookRank } from '../core/book.js';
 import { fameOf, fameName, standingWord, pathOf, legendProgress, standingOf } from '../core/fame.js';
 import { FAME_RULES, FAME_TIERS } from '../data/fame.js';
 import { ratedStat, traitMods, availability } from '../core/crew.js';
@@ -483,8 +483,8 @@ function fameBadge(op) {
   const fame = fameOf(op);
   if (fame === 'unknown') return '';
   const word = fame === 'elite' ? ` · <span class="fame__standing">${esc(standingWord(op))}</span>` : '';
-  const slate = bookGrade(state, op.runnerId ?? op.id);
-  return `<p class="famebadge"><span class="fame fame--${esc(fame)}">${esc(fameName(fame))}</span> · ${esc(op.tier ?? '')}${word}${slate ? ` · <span class="muted">Anchor's slate ${esc(slate)}</span>` : ''}</p>`;
+  const slate = bookRank(state, op.runnerId ?? op.id);
+  return `<p class="famebadge"><span class="fame fame--${esc(fame)}">${esc(fameName(fame))}</span> · ${esc(op.tier ?? '')}${word}${slate ? ` · <span class="muted">#${slate} on the Anchor's list</span>` : ''}</p>`;
 }
 
 /** Their path (core/fame.js) and how far it is to Elite and Legend; the numbers behind a tap. */

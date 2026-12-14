@@ -91,7 +91,7 @@ Three ways:
 
 **Round 23: the S, more solid** (owner: "I like the look of it, can I just see the S a little more solid?"). The S alone changed, on a list row at its real size and large beside an A (`s-solid.png`): as now; thinner gaps between the lines; thinner gaps and a narrower cut; lines only, no cut; solid top half with lines below.
 
-**Where it landed (2026-12-13, owner's picks; not built yet).**
+**Where it landed (2026-12-13, owner's picks; built 2026-12-14: `core/book.js`, `core/reads.js scoutGrade`, `ui/tongs.js`; captures in `docs/screenshots/2026-12-14-top-fifty/`).**
 - **Our scout's letter, S to D:** how good a runner is now, against the whole city. Only on names from other tongs that we have scouted; none on our own runners.
 - **Its look:** the game's display font, straight (not tilted), each rank in its own colour (S gold, A green, B silver, C red-orange, D red), no outline. A to D: thick scanlines and a narrow diagonal cut across the strokes (round 18's fixed combine, `.v-combofix`). S: the scanlines only, no cut (round 23, option "Lines only, no cut", `.r23.s3`).
 - **Where:** small, tucked into the bottom-right corner of the face, on every screen with a scouted name's face: Crew › Leads, a name's page, a tong's table, New on the street, the Anchor's list and the Sign sheet. The meaning opens in a key on a tap.
