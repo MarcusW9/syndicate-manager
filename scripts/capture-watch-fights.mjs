@@ -51,6 +51,7 @@ try {
     // 02: Today with the crew calling about a fight.
     await load(p, calling);
     await p.screenshot({ path: `${out}/${tag}-02-today-fight-call.png` });
+    await p.locator('.dsp-urgent, .dsig').first().screenshot({ path: `${out}/${tag}-02b-the-call-card.png` }); // the whole card, however tall
     // 03: the fight on screen, watched.
     await load(p, watching); await p.waitForTimeout(1500);
     await p.screenshot({ path: `${out}/${tag}-03-watching.png` });

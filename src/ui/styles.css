@@ -4144,6 +4144,13 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-urgent__go { flex: none; display: flex; flex-direction: column; gap: 6px; }
 .dsp-urgent__go .btn { min-height: var(--tap); }
 .dsp-urgent__more { flex: none; font-family: var(--display, inherit); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; }
+/* A narrow card (a phone held sideways puts it in a ~350px column, 2026-12-14): the answers go under the text, as on a phone,
+   by the card's own width rather than the screen's. */
+.dsp-urgent { flex-wrap: wrap; container-type: inline-size; }
+@container (max-width: 560px) {
+  .dsp-urgent__go { flex-direction: row; flex-basis: 100%; }
+  .dsp-urgent__go .btn { flex: 1; }
+}
 @media (max-width: 639px) {
   .dsp-urgent { flex-wrap: wrap; }
   .dsp-urgent__go { flex-direction: row; width: 100%; }
