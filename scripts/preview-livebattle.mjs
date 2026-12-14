@@ -2,12 +2,15 @@
 // game at phone width and plays rounds on the site map, taking a picture mid-round and after each round.
 //
 //   node scripts/preview-livebattle.mjs <out-dir> [--job warehouse] [--seed 1] [--pace watch|fast] [--rounds 3] [--wide] [--reduced]
-//        [--aura] [--special ricochet|slash|ping|beam] [--knots hired,drone|none] [--foes 10] [--crew 6] [--throttle 4] [--scale 2]
+//        [--aura] [--sound] [--special ricochet|slash|ping|beam] [--knots hired,drone|none] [--foes 10] [--crew 6] [--throttle 4] [--scale 2]
 //
 // --special forces a special move on each round's attacks (the rules side is not built; ui/fightstage.js forceSpecial),
 // with frames taken while it plays. --knots draws those enemy kinds as swarm knots instead of data/fightLooks.js's
 // choice ('none': one token each). --foes and --crew pad the preview fight (more hired guns, more runners from the
 // roster) to measure a crowd; --throttle slows the CPU that many times (Chromium's CDP) for a phone-class frame rate.
+//
+// --sound (2026-12-11, ui/sound.js) counts the sounds started (recordings and synth voices) and the recordings loaded,
+// and prints them after each round.
 //
 // Pictures only; it changes nothing in the repo. Uses the pre-installed Playwright Chromium.
 
@@ -33,7 +36,7 @@ const rounds = Number(flag('rounds', '3'));
 const wide = bool('wide');
 const reduced = bool('reduced');
 const special = flag('special');
-const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|beam|breach|patch|van|overwatch|perch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
+const effect = flag('effect'); // --effect hp|ko|spread|tick|statuses|pin|beam|cryo|grenade|grenadier|frag|jumpstart|suppress|breach|patch|van|overwatch|perch|drone|shield|jam|wayout: forge that effect's lines onto each round (ui/fightstage.js forceEffect) and keep frames while it is on screen
 const aura = bool('aura'); // --aura: poll while a round plays and keep a frame for each stage of the medic's aura (glow, orb, landing)
 const knots = flag('knots');
 const foes = Number(flag('foes', '0'));
@@ -78,7 +81,8 @@ const port = 5900 + Math.floor(Math.random() * 90);
 const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['--port', String(port), '--strictPort'], { cwd: repo, stdio: 'pipe' });
 await new Promise((ok, fail) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) ok(); }); server.on('exit', (c) => fail(new Error(`vite exited ${c}`))); });
 
-const browser = await chromium.launch();
+const sound = bool('sound');
+const browser = await chromium.launch(sound ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
 const page = await browser.newPage({ viewport: wide ? { width: 1440, height: 900 } : { width: 390, height: 844 }, deviceScaleFactor: scale, reducedMotion: reduced ? 'reduce' : 'no-preference' });
 page.on('pageerror', (e) => console.error(`page error: ${e.message}`));
 await page.addInitScript(([state, watch]) => {
@@ -89,6 +93,12 @@ await page.addInitScript(([state, watch]) => {
   localStorage.setItem('syndicate-pref-fight-watch', watch ? '1' : '0');
 }, [JSON.stringify(save), pace === 'watch']);
 if (special || knots || effect) await page.addInitScript((p) => { window.__stagePreview = p; }, { ...(effect ? { effect } : {}), ...(special ? { special } : {}), ...(knots ? { knots: knots === 'none' ? [] : knots.split(',') } : {}) });
+if (sound) await page.addInitScript(() => {
+  window.__voices = { rec: 0, syn: 0, buffers: 0 };
+  const count = (P, key) => { const f = P.prototype.start; P.prototype.start = function (...a) { window.__voices[key === 'buf' ? (Math.abs((this.buffer?.duration ?? 0) - 2) < 0.001 ? 'syn' : 'rec') : key] += 1; return f.apply(this, a); }; };
+  count(AudioBufferSourceNode, 'buf'); count(OscillatorNode, 'syn');
+  const d = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (...a) { const r = d.apply(this, a); r?.then?.(() => { window.__voices.buffers += 1; }); return r; };
+});
 if (throttle > 1) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle }); }
 let n = 0;
 const shot = async (name) => { const f = join(out, `${String(++n).padStart(2, '0')}-${name}.png`); await page.screenshot({ path: f }); console.log(f); };
@@ -117,9 +127,9 @@ try {
       await next.click();
     }
     if (effect) {
-      const sel = { patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-scope, .fs-glint, .fs-laser, .fs-crack, .fs-perch', perch: '.fs-perch, .fs-tracer--perch, .fs-float.is-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', beam: '.fs-beam, .fs-scorch, .fs-float.is-vent', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
+      const sel = { suppress: '.fs-tracer--rake', patch: '.fs-tag', van: '.fs-van', overwatch: '.fs-scope, .fs-glint, .fs-laser, .fs-crack, .fs-perch', perch: '.fs-perch, .fs-tracer--perch, .fs-float.is-perch', drone: '.fs-drone', breach: '.fs-shard, .sp-flash--breach', hp: '.fs-float.is-num, .fs-dmg', ko: '.fs-ko-flash, .fs-ko-shardwrap, .fs-float.is-ko', spread: '.fs-hop, .fs-hopper, .sp-flash--spread', tick: '.fs-drip, .fs-pop, .is-tickloss, .sp-flash--tick', statuses: '.fs-st', pin: '.fs-st--pinned, .fs-st--shorted, .fs-float.is-pinned, .fs-zap', beam: '.fs-beam, .fs-scorch, .fs-float.is-vent', grenade: '.fs-cloud, .fs-canister', grenadier: '.fs-cloud, .fs-canister', frag: '.fs-cloud, .fs-frag, .fs-fireball', jumpstart: '.fs-jolt__arc, .fs-jolt__ring', cryo: '.fs-frost__ring, .fs-st--frozen, .fs-ice-shard', shield: '.fs-dome', jam: '.fs-jamarc, .fs-static, .fs-ping', wayout: '.fs-alarm-ring, .fs-groupwave, .fs-aura, .fs-tag' }[effect];
       let k = 0;
-      for (let t = 0; t < 6000 && k < 8; t += 130) {
+      for (let t = 0; t < 6000 && k < (effect === 'cryo' || effect === 'grenade' || effect === 'grenadier' || effect === 'frag' || effect === 'jumpstart' || effect === 'suppress' ? 24 : 8); t += 130) {
         await page.waitForTimeout(130);
         if (await page.evaluate((q) => !!document.querySelector(q), sel)) { await shot(`round-${r}-${effect}-${++k}`); if (effect === 'perch') console.log('perch:', await page.evaluate(() => [...document.querySelectorAll('.fs-perch, .fs-float.is-perch, .fs-tracer--perch')].map((e) => { const r = e.getBoundingClientRect(); return `${e.getAttribute('class')} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)} ${e.getAttribute('transform') ?? ''}`; }).join(' | '))); if (effect === 'wayout' && k === 1) console.log('door:', await page.evaluate(() => [...document.querySelectorAll('.fs-alarm-ring')].map((e) => [e.getAttribute('cx'), e.getAttribute('cy')]))); }
       }
@@ -139,6 +149,7 @@ try {
     await page.waitForTimeout(pace === 'watch' ? 4500 : 2600);
     const t1 = await now();
     await shot(`round-${r}-after`);
+    if (sound) console.log(`sound after round ${r}:`, JSON.stringify(await page.evaluate(() => window.__voices)));
     const fr = await rate(t0, t1);
     console.log(`round ${r}: ${fr.fps} frames a second while it played (95% of frames within ${fr.p95} ms, worst ${fr.worst} ms)`);
   }

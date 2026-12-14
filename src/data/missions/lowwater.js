@@ -235,7 +235,7 @@ export const LOW_WATER = {
     },
     {
       id: 'road_patrol',
-      situations: ['police', 'escape'],
+      situations: ['police', 'law', 'escape'],
       after: 3,
       order: 0,
       text: 'A Wet Sleeve patrol has stopped a delivery van across the service road. One officer is checking bags while the other eats the driver\'s dinner.',

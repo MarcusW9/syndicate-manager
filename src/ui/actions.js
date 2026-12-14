@@ -10,8 +10,10 @@ import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, mov
 import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from '../core/raids.js';
 import { HALL_SITES } from '../data/halls.js';
 import { heistCard, buyStep } from '../core/heists.js';
-import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, addBeds, upgradeDorm } from '../core/hallbuild.js';
-import { PIECES } from '../data/hallBuild.js';
+import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, canAddFloor, hallMap, addBeds, upgradeDorm } from '../core/hallbuild.js';
+import { floorName } from './hallinside.js';
+import { PIECES, ROOMS } from '../data/hallBuild.js';
+import { floorsOf } from '../core/hallrooms.js';
 import { isBlocked, advanceDay } from '../core/time.js';
 import { chooseFounders, createNewGame } from '../core/state.js';
 import { tongNameOf, cleanTongName, tongNameProblem, setTongName } from '../core/tongname.js';
@@ -43,6 +45,7 @@ import { state, nav, CONTINUE_REST_MS, remember, goHome, restoreView, toRoot, vi
 import { freshSeed } from './seed.js';
 import { toggleFocus } from '../core/development.js';
 import { learnSkill } from '../core/levelup.js';
+import { previewSound } from './sound.js';
 
 // --- events ------------------------------------------------------------
 export function onClick(e) {
@@ -69,7 +72,17 @@ export function onClick(e) {
       if (!r || !canRemoveRoom(state, p.district, id).ok || !confirm(`Take out the ${PIECES[r.kind].name.toLowerCase()}? You get ${money(refundOf(r.kind))} back.`)) break;
       return setState(removeRoom(state, p.district, id));
     }
-    case 'floor-add': { const p = V.roomPick; if (!p) break; const next = addFloor(state, p.district, id); if (next !== state) V.roomPick = { ...p, slot: null }; return setState(next); }
+    // The button over the building does it, asked once as Expand is (2026-12-11, owner: "clicking add floor leads to another button
+    // for add floor"); the new floor's left room is then picked, so the side column goes straight on to what can be built there.
+    case 'floor-add': {
+      const d = V.hallPage, h = hallIn(state, d);
+      if (!h || !canAddFloor(state, d, id).ok) break;
+      const bld = hallMap(d).parts?.find((p) => p.id === id)?.name ?? 'the building';
+      if (!confirm(`Add a ${floorName(floorsOf(h, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
+      const next = addFloor(state, d, id);
+      if (next !== state) V.roomPick = { district: d, part: id, slot: (floorsOf(hallIn(next, d), id) - 1) * ROOMS.perFloor };
+      return setState(next);
+    }
     case 'beds-add': return setState(addBeds(state, id));
     case 'dorm-up': { const p = V.roomPick; if (!p) break; return setState(upgradeDorm(state, p.district, id)); } // Bunks > Capsules > Pods (2026-12-10)
     case 'build-done': V.buildView = null; break;
@@ -83,6 +96,7 @@ export function onClick(e) {
     case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
+    case 'sound-mode': setPref('sound-off', id === 'off'); setPref('sound-big', id === 'big'); if (id !== 'off') previewSound(id === 'big' ? 'crit' : 'pistol'); break; // Save › Look: fight sound (2026-12-11, ui/sound.js)
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
     case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.pickSlot = null; break;
     case 'continue': {
@@ -184,9 +198,9 @@ export function onClick(e) {
     case 'piece-tip': V.pieceTip = V.pieceTip === id ? null : id; break;
     case 'focus': return setState(toggleFocus(state, V.openOperativeId, id));
     case 'learn': { const [slot, skill] = id.split('|'); V.skillOpen = null; return setState(learnSkill(state, V.openOperativeId, slot, skill)); }
-    case 'skill-tab': V.skillTab = id; V.skillOpen = null; break;
     case 'skill-open': V.skillOpen = V.skillOpen === id ? null : id; break;
     case 'trait-tip': V.traitTip = V.traitTip === id ? null : id; break;
+    case 'op-history': V.historyAll = V.historyAll === id ? null : id; break;
     case 'traits-all': V.traitsAll = V.traitsAll === id ? null : id; V.traitTip = null; break;
     // A runner's name or face anywhere (a message, a job board strip, a hall, a district card): their page, on Crew.
     case 'armoury-tab': V.armouryTab = id; V.stashOpen = null; V.sellPick = null; break;
@@ -207,16 +221,15 @@ export function onClick(e) {
     case 'stash-close': V.focusNext = { action: 'stash-open', id: V.stashOpen }; V.stashOpen = null; break;
     case 'stash-give': { const [uid, opId] = id.split('|'); V.stashOpen = null; return setState(equip(state, uid, opId, null)); }
     case 'op-tab': V.opTab = id; V.gearSlot = null; V.bagPick = null; break;
-    // A roster row (2026-12-09): on a wide screen it picks the runner for the side column's card, and a second tap opens their
-    // page; on a narrow one there is no card, so it opens their page at once.
-    case 'crew-pick': if (wideHall() && V.crewPick !== id) { V.crewPick = id; V.statTip = null; V.focusNext = { action: 'crew-pick', id }; break; } // falls through
-    case 'open-op': case 'op-link': remember(action, id); goHome('runner'); if (t.dataset.tab) V.opTab = t.dataset.tab; V.gearSlot = null; V.gearFor = null; V.openRecruitId = null; V.leadName = null; V.openOperativeId = id; V.bagPick = null; break;
+    // A roster row opens the runner's page (2026-12-12: the side card it used to pick first is gone).
+    case 'crew-pick': case 'open-op': case 'op-link': remember(action, id); goHome('runner'); if (t.dataset.tab) V.opTab = t.dataset.tab; V.gearSlot = null; V.gearFor = null; V.openRecruitId = null; V.leadName = null; V.openOperativeId = id; V.bagPick = null; break;
     // Gear (ui/gear.js, core/gear.js): the armoury, and a runner's slots.
     // The Armoury is a sub-tab of Tong; the squad board's link to it keeps the plan (Back returns to it).
     case 'open-armoury': remember(action, id); goHome('armoury'); if (t.dataset.tab) V.armouryTab = t.dataset.tab; V.hallPage = null; V.buildView = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; break;
     case 'spoils-open': remember(action, id); goHome('armoury'); V.armouryTab = 'stash'; V.hallPage = null; V.buildView = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.stashOpen = id; return setState(markSeen(state, [id])); // the report's loot, tapped: its stash sheet (2026-12-03)
     case 'tong-tab': V.tongTab = id; break;
     case 'crew-tab': V.crewTab = id; break;
+    case 'needs-page': V.needsPage = Math.max(0, (V.needsPage ?? 0) + Number(id)); V.focusNext = { action: 'needs-page', id }; break;
     case 'crew-filter': V.crewFilter = id; V.focusNext = { action: 'crew-filter', id }; break;
     case 'cash-today': V.cashOpen = !V.cashOpen; if (!V.cashOpen) V.focusNext = { action: 'cash-today' }; break;
     case 'scout-key': V.scoutKeyOpen = true; break;

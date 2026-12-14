@@ -18,7 +18,7 @@ examples: the bow (`docs/mockups/2026-12-06-cyber-bow/README.md`, the design log
 ## 2. The item (one commit, a save bump)
 - Data: `data/gear.js GEAR.<type>` (a flag like `bow: true` for weapon-only pieces; `CELLS` if it is not one cell), `data/gearLooks.js` (its look tables), `core/looks.js HAS_LOOKS`/`EXTRA`/the name, `data/gearPerks.js` (add the type to the perks it can roll), the shop shelf in `ui/gear.js` and the stash group.
 - Drawing: `ui/<weapon>art.js` from the mockup's drawings, wired through `ui/art.js`; an icon in `ui/icons.js`.
-- Fights: `core/battle.js weaponOf` (which weapon a runner fights with when they carry several; say the order in the design log), `core/fight.js` (range modifiers, the flag on the runner), `core/fightview.js buildRead` (a weapon-only piece with no such weapon in hand does nothing, and the read says so).
+- Fights: `core/battle.js weaponOf` (which weapon a runner fights with when they carry several; say the order in the design log), `core/fight.js` (range modifiers, the flag on the runner), `core/fightview.js buildRead` (a piece the weapon in hand cannot fire, such as Ricochet from a close weapon, does nothing, and the read says so).
 - Weapon-only pieces: `data/builds.js` (`<weapon>: true`, as Ricochet's `gun: true`), `core/builds.js`, a new status if one is needed (`VOCAB.status`, `STATUS`, `oddsKey`, `docs/BATTLES.md`), lines in `data/fightText.js`, `data/fightLooks.js`, a badge in `ui/skillicons.js`.
 - Canon through the `add-lore` skill (it keeps `WORLD.md`, `ART.md`, `docs/new-job-prompt.md` and `docs/log-lines-prompt.md` in step).
 - Save: bump `SAVE_VERSION` (`core/state.js`), a migration block in `save/save.js` (comment only if old saves need nothing), `docs/ARCHITECTURE.md` section 8, a saves test.
@@ -33,6 +33,7 @@ examples: the bow (`docs/mockups/2026-12-06-cyber-bow/README.md`, the design log
 ## 4. The archetype and the gate (optional; ask first)
 - Offer the shapes and let the owner choose. The bow's answer was an ordinary inside runner who earns it, not a slot you bring along: a specialisation in `data/specialisations.js` (`kit: '<weapon>'`, `inside: true`, `needs`, `jobs`, `effect`), jobs counted in `core/mission.js` finish (`noteBowJob`, `op.track.bow`; `core/specialisations.js kitJobs`, `specEffect`), and its effects in `core/fight.js` and `core/runfight.js`.
 - The weapon-only pieces can wait behind jobs carrying the weapon (`BOW_JOBS` in `data/builds.js`, read in `core/abilities.js` and `core/builds.js eligiblePieces`; the skills list shows "<Weapon> jobs n/2").
+- Once learned, a weapon's pieces work with any weapon unless the piece is the weapon's own mechanism (owner, 2026-12-11: "less restrictive and more overlapping combinations like ricochet for everything"; the bow's three opened, the Liner's Overcharge kept, since it is the Liner's cell and vent). So the weapon is where a piece is found, not a lock on it: write its lines and look so another weapon can say and draw it (`core/fight.js strike`'s `said`, the stage's fallback shot).
 - Then build the picked looks on the stage: `ui/fightstage.js` (steps, `MS` timings, `STATUS_LOOK`), CSS in `styles.css` (with a `prefers-reduced-motion` rule for each animation), a `forceEffect` cue and `scripts/preview-livebattle.mjs --effect <name>`, and set `decided:` on each lab card.
 
 ## Things that bit last time

@@ -11,6 +11,7 @@ import { propsSvg } from './siteprops.js';
 import { furnitureLayer } from './furniture.js';
 import { moodSvg } from './sitemood.js';
 import { createStage } from './fightstage.js';
+import { playSound } from './sound.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 360;
@@ -434,7 +435,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
     frame: (list, { tight = false } = {}) => { const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5; const box = frameFight(list, ar, H); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
     pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
-    speed, onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
+    speed, sound: (id, o) => playSound(id, { ...o, pace: pace() }), onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });
   async function stagedFight(c) {
     const st = staged();

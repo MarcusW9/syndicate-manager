@@ -2,9 +2,12 @@
 // drafts/PROPOSAL-combat-builds.md). Content only: the rules that read these words are in core/fight.js, and the stage only draws
 // them. Every number is a first value, named and in one place, for the owner to tune by feel (2.6.5); nothing in core hard-codes one.
 //
-// A runner's build is { move, payload }, each an id below or null (`op.build`; no real operative has one yet: this slice gives it
-// in data, the next earns it by offer). The two are independent axes: a move is the DELIVERY (how it gets there), a payload is
-// what a hit CARRIES. They never name each other; the combination comes from the rules.
+// A runner's build is { moves, payload, passives } (`op.build`, save v127, 2026-12-12: five shared slots): `moves` the ids of the moves
+// they hold, in the order learned; `payload` one id or null (one payload at most); `passives` reserved for the always-on kind still to
+// come (empty). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v127 it was
+// { move, payload }, one of each; `buildMoves` still reads that older form (the tests' and sims' shorthand). The two axes stay
+// independent: a move is the DELIVERY (how it gets there), a payload is what a hit CARRIES. They never name each other; the
+// combination comes from the rules.
 //
 // Names are drafts, the owner's to write (drafts/writing-tasks.md): "Ricochet", "Cytotoxic Vector" and the short log word "Vector".
 //
@@ -32,15 +35,16 @@
 //   look: how the stage draws it (data/fightLooks.js SPECIAL_MOVES).
 //   Earning (slice 3-ii-b): slot 'move'; needs: base stats (before gear and traits) a runner needs before Joss can offer it; desc and offer
 //   are draft wording, the owner's to write (drafts/writing-tasks.md).
-//   gun: the move fires only for a runner carrying a gun (a sidearm or a rifle); a bare-handed runner keeps it for when they pick one
-//   up (owner, 2026-12-01: "Ricochet needs a gun").
-//   bow: the move (or payload) works only for a runner whose weapon is a folding bow (data/gear.js GEAR.bow); without one they keep it
-//   for when they carry one (2026-12-06, the owner's bow-only abilities; core/fight.js moveOf and payloadOf). A bow piece is learned only
-//   after BOW_JOBS jobs on the inside team carrying a bow (op.track.bow; owner, 2026-12-07, "the bow abilities offered only after bow
-//   jobs"): a gate of its own, like a specialisation's overwatch jobs (core/abilities.js skillMenu).
+//   gun: the move fires only for a runner carrying a weapon that isn't a close weapon (a sidearm, a rifle, the bow, the Liner as a beam);
+//   a runner with a close weapon or bare hands keeps it for when they pick one up (owner, 2026-12-01: "Ricochet needs a gun"; the card
+//   says "any weapon except a close weapon" since 2026-12-13, as the code always allowed the bow and the Liner).
+//   bow: a piece the bow teaches. It is learned only after BOW_JOBS jobs on the inside team carrying a bow (op.track.bow; owner,
+//   2026-12-07, "the bow abilities offered only after bow jobs"): a gate of its own, like a specialisation's overwatch jobs (core/abilities.js
+//   skillMenu). Once learned it works with any weapon (owner, 2026-12-11: "less restrictive and more overlapping combinations"; it was
+//   bow-only from 2026-12-06): a round, a beam or a blow carries on, pins and shocks as an arrow does (core/fight.js strike, moveOf, payloadOf).
 export const BOW_JOBS = 2;
-//   liner: the same for the Liner (data/gear.js GEAR.liner, 2026-12-10): a Liner piece works only with a Liner in hand and is learned only
-//   after LINER_JOBS jobs on the inside team carrying one (op.track.liner).
+//   liner: the Liner's (data/gear.js GEAR.liner, 2026-12-10): learned only after LINER_JOBS jobs on the inside team carrying one
+//   (op.track.liner). Overcharge still works only with a Liner in hand: it is the Liner's cell dumped into one beam, and the vent after it.
 export const LINER_JOBS = 2;
 /** A weapon-only piece's gate, or null: the kit it needs in hand, and the jobs carrying it before it is offered (op.track[kit]). */
 export const pieceKit = (def) => (def?.bow ? { kit: 'bow', need: BOW_JOBS } : def?.liner ? { kit: 'liner', need: LINER_JOBS } : null);
@@ -50,8 +54,8 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'nearest', what: 'burst' }],
     slot: 'move', needs: { combat: 10 },
     beamLook: 'beam', // fired from a Liner (2026-12-10): the held beam banking through them (data/fightLooks.js SPECIAL_MOVES beam)
-    desc: 'Once per fight, with a gun, automatically fires when at least two enemies are standing: one round ricochets through up to three targets.',
-    offer: '{op} has the eye for Ricochet: one round through several targets. We could make something of that.',
+    desc: 'Once per fight, when they shoot with at least two enemies standing, the shot ricochets by itself through up to three of them. Each hit is rolled as a normal shot. It works with any weapon except a close weapon.',
+    offer: '{op} has the eye for Ricochet: one shot through several targets. We could make something of that.',
   },
   // Counter (2026-12-01, the stat line's slice 2; owner's call 4): Agility's move. When an enemy shot at its carrier misses (the trigger
   // `onMissed`), they close on the shooter and strike (`strike`): a close attack, rolled on Close combat, ignoring cover, with Strength
@@ -64,18 +68,18 @@ export const MOVES = {
     desc: 'Once per fight, when an enemy shot misses them, they close on the shooter and strike back with close combat. Agility adds to the blow, like Strength.',
     offer: '{op} is never where the shot lands. With Counter, they would be on the shooter before the next one.',
   },
-  // The bow's own moves (2026-12-06; docs/mockups/2026-12-06-cyber-bow, the owner's pick "Bow-only abilities"). Names and wording are
-  // drafts (drafts/writing-tasks.md); every number a first value.
+  // The bow's own moves (2026-12-06; docs/mockups/2026-12-06-cyber-bow, the owner's pick "Bow-only abilities"; any weapon once learned,
+  // 2026-12-11). Names and wording are drafts (drafts/writing-tasks.md); every number a first value.
   // Through and Through: a killing arrow carries on into the next enemy of the same group up (`onKill`, `nextInGroup`, 'burst': one
   // attack, rolled as any other). Once a fight. The stage draws the carry-on as the move's look.
   throughAndThrough: {
     id: 'throughAndThrough', name: 'Through and Through', uses: 1, look: 'through', bow: true,
     pieces: [{ when: 'onKill', who: 'nextInGroup', what: 'burst' }],
     slot: 'move', needs: { marksmanship: 10 },
-    desc: 'Once per fight, with a bow: an arrow that drops its target carries on into the next enemy of the same group, as a second shot.',
+    desc: 'Once per fight: a shot or blow that drops its target carries on into the next enemy of the same group, as a second attack. Learned with a bow; works with any weapon.',
     offer: '{op} could put an arrow through one of them and into the one behind.',
   },
-  // Pinning Shot: a bow hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
+  // Pinning Shot: a hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
   // a pinned body cannot be pinned again until the pin has cost it an action (core/fight.js put).
   // The Liner's own move (2026-12-10; the owner's pick of docs/mockups/2026-12-10-laser-blaster). Overcharge: once a fight, on the first
   // attack whose target a plain hit would leave standing, one shot at LINER.overMore more damage (data/fights.js); then the Liner vents and
@@ -87,11 +91,44 @@ export const MOVES = {
     desc: 'Once per fight, with a Liner: one beam at +2 damage on a target a plain shot would not drop. Then the Liner vents and they sit out the next round.',
     offer: '{op} has worked out how to dump the whole cell into one beam. The Liner hates it.',
   },
+  // The Frost Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frostgrenade.js, "Canister and cloud",
+  // billowing). Once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it to chill): no roll,
+  // no damage, every enemy of the group up and not already chilled or frozen is chilled (its shot this round comes next round). Any weapon:
+  // it is thrown. With Ice Rounds the next hit on any of them freezes it. Draft name and wording (drafts/writing-tasks.md).
+  frostGrenade: {
+    id: 'frostGrenade', name: 'Frost Grenade', uses: 1, look: 'frostCloud', word: 'Frost',
+    pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }],
+    lines: { chilled: 'chillCloud', frozen: 'freezeCloud' },
+    slot: 'move', needs: { combat: 8, tech: 8 },
+    desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more. Every enemy in it is chilled, so its shot this round comes next round instead of a new one. Until then, a hit from anyone\'s Ice Rounds freezes it, and the shot is lost.',
+    offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',
+  },
+  // The Frag Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frag.js, "Bounce, fireball (no fuse
+  // wait)"). The basic grenade: once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it up):
+  // no roll, FRAG.blast HP on each, a plate taking its share as from a shot (a plated body is cracked). Any weapon: it is thrown. The first
+  // step of a Grenadier's path (theirs goes off twice); the Frost Grenade is the later one. Draft name and wording (drafts/writing-tasks.md).
+  fragGrenade: {
+    id: 'fragGrenade', name: 'Frag Grenade', uses: 1, look: 'fragBlast', word: 'Frag',
+    pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { blast: 8 } }],
+    slot: 'move', needs: { combat: 5 },
+    desc: 'Once per fight, in place of a shot, they throw a frag grenade into a group of two or more: no roll, and every enemy in it takes 8 HP. Armour takes its share as from a shot, so a plated enemy usually just has its plate cracked.',
+    offer: '{op} has been carrying a frag grenade since the docks job. One throw, and a whole group gets hurt.',
+  },
+  // Jump Start (2026-12-12; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/jumpstart.js, "Arc across the floor").
+  // The first move that protects the crew: once a fight, the moment a crewmate goes down, the runner jolts them back up with 10 HP. No roll,
+  // not their action, any weapon. Shock family (drafts/PROPOSAL-elements.md 4.2). Draft name and wording (drafts/writing-tasks.md).
+  jumpStart: {
+    id: 'jumpStart', name: 'Jump Start', uses: 1, word: 'Jolt',
+    pieces: [{ when: 'onDowned', who: 'downed', what: { revive: 10 } }],
+    slot: 'move', needs: { tech: 8, medical: 8 },
+    desc: 'Once per fight, the moment a crewmate goes down, they jolt them straight back to their feet with 10 HP. No roll, and it does not cost their own action. Not on themselves.',
+    offer: '{op} has rigged a shock glove off a defib pack. If someone drops, one jolt and they are back up.',
+  },
   pinningShot: {
     id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],
     slot: 'move', needs: { marksmanship: 8, cool: 8 },
-    desc: 'With a bow, a hit that gets past the armour pins the target: it loses its next action (its shot this round, or the next one if it has already gone).',
+    desc: 'A hit that gets past the armour pins the target: it loses its next action (its shot this round, or the next one if it has already gone). Learned with a bow; works with any weapon.',
     offer: '{op} could pin a shooter where they stand, before they get their shot off.',
   },
 };
@@ -176,13 +213,14 @@ Object.assign(PAYLOADS, {
 // Surge Arrow (2026-12-06 as the bow's "Short Circuit"; renamed 2026-12-08, owner: "surge arrow", when the gun payload below took the
 // old name first). The bow's payload, the owner's bow-only abilities. `only`: enemy tags (ENEMIES `foeTags`) it works on; every other body
 // is untouched and says nothing (core/builds.js offTarget). A shock head: a hit, or a shot that only cracks the plate, shorts a machine
-// out for its next action (status `pinned`, as Pinning Shot). Bow only (`bow: true`).
+// out for its next action (status `pinned`, as Pinning Shot). Learned with a bow (`bow: true`); any weapon carries it once learned (2026-12-11).
+// Next to Surge Rounds below on a gun: the rounds take HP off a machine, the arrow's shock takes its action.
 Object.assign(PAYLOADS, {
   surgeArrow: {
     id: 'surgeArrow', name: 'Surge Arrow', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' },
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }],
     slot: 'payload', needs: { tech: 8 },
-    desc: 'With a bow, shock-headed arrows: a hit, or one that only cracks the armour, shorts out a machine so it loses its next action. Does nothing to people.',
+    desc: 'A shock head: a hit, or one that only cracks the armour, shorts out a machine so it loses its next action. Does nothing to people. Learned with a bow; works with any weapon.',
     offer: '{op} could tip their arrows with a shock head. Drones hate it.',
   },
 });
@@ -202,12 +240,37 @@ Object.assign(PAYLOADS, {
   },
 });
 
+// Ice Rounds (2026-12-11; drafts/PROPOSAL-elements.md 4.4, the owner's go-ahead to build the cryo family; look: the Ability Lab's Frost on the
+// body, then Second chill: frozen, then shattered, docs/mockups/ability-lab/abilities/chill.js). A hit, or a shot that only cracks a plate,
+// chills the body: its shot is held a round (core/fight.js `chilled`). A second chill freezes it: it loses its next action and the next hit
+// on it lands double, past the plate, and shatters it (`frozen`). Machines chill and freeze too. Name, numbers and wording are first values
+// (Claude's drafts).
+Object.assign(PAYLOADS, {
+  iceRounds: {
+    id: 'iceRounds', name: 'Ice Rounds', family: 'cryo', word: 'Ice', immune: [],
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'chilled' } }, { when: 'onCrack', who: 'target', what: { apply: 'chilled' } }],
+    slot: 'payload', needs: { combat: 10 },
+    desc: 'Hits and armour cracks chill the target: its next shot comes a round late. Chill it again and it freezes: it loses its next action, and the next hit on it ignores armour, lands double and shatters it.',
+    offer: '{op} could load frangible ice rounds: whatever they hit fires late, and a second hit freezes it solid.',
+  },
+});
+
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4). They replaced Joss's offers (slice 3-ii-b, 2026-11-17,
 // `BUILD_OFFER`), keeping its rhythm so the pace holds: a runner levels up when a skill is ready for them (its stat gates met, its
 // place open, and for a specialisation its jobs on overwatch done) and they have `firstAtJobs` jobs with the crew, then `everyJobs`
 // more after each pick. The player then picks any ready skill on their page (core/levelup.js).
 export const LEVEL_UP = { firstAtJobs: 4, everyJobs: 4 };
 
+// Five shared slots (owner, 2026-12-12; DESIGN.md 2026-12-12): moves, payloads and passives compete for the same ABILITY_SLOTS places, any
+// mix, with at most PAYLOAD_MAX payload (payloads ride every hit, so two would stack statuses on each shot). Learned one a level-up and
+// never replaced, so a full runner is about 20 jobs in. A specialisation is a career role, not an ability: it takes a level-up but no slot.
+export const ABILITY_SLOTS = 5;
+export const PAYLOAD_MAX = 1;
+/** The moves a build holds, as ids in the order learned. Reads the v127 form ({ moves }) and the older one ({ move }). */
+export const buildMoves = (b) => (Array.isArray(b?.moves) ? b.moves : b?.move ? [b.move] : []);
+/** How many of the shared slots a build fills: its moves, its payload and its passives. */
+export const slotsUsed = (b) => buildMoves(b).length + (b?.payload ? 1 : 0) + (b?.passives?.length ?? 0);
+
 // The build the sims and the tests give (drafts/HANDOFF-builds-3iia.md: "given, not earned"). core/builds.js `withBuild` puts it on
 // the best combat runner of a crew. Not read by the game itself.
-export const GIVEN_BUILD = { move: 'ricochet', payload: 'cytotoxic' };
+export const GIVEN_BUILD = { moves: ['ricochet'], payload: 'cytotoxic', passives: [] };

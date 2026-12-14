@@ -18,6 +18,8 @@ export const FIGHT_TEXT = {
   'kind.gunDrone': 'gun drone', // drone variety (2026-12-06): Claude's placeholders, the owner's to word
   'kind.houndDrone': 'hound drone',
   'kind.swarmDrone': 'drone swarm',
+  'kind.riotPolice': 'riot officer', // police variety (2026-12-10): Claude's placeholders, the owner's to word
+  'kind.policeDrone': 'police spotter',
   // The same, plural (the plan's "likely enemies" line)
   'kind.hired.plural': 'hired guns',
   'kind.corp.plural': 'security guards',
@@ -28,6 +30,8 @@ export const FIGHT_TEXT = {
   'kind.gunDrone.plural': 'gun drones',
   'kind.houndDrone.plural': 'hound drones',
   'kind.swarmDrone.plural': 'drone swarms',
+  'kind.riotPolice.plural': 'riot officers',
+  'kind.policeDrone.plural': 'police spotters',
   // The director's spotlights (DRAFT sentences so the keys read; the owner writes the wording, content question 1; Slice 1). Slots: {who}, {target}, {n}, {round}.
   'director.streak': '{who} drops {n} in two rounds.',
   'director.shieldWall': '{who} covers {target} again.',
@@ -59,6 +63,12 @@ export const FIGHT_TEXT = {
   'stage.firstArrow': 'First arrow', // over a Stringer as they loose before the fight starts (2026-12-07)
   'stage.pinned': 'Pinned', // where a pinned body's aim broke (Pinning Shot, 2026-12-07)
   'stage.shorted': 'Shorted', // a machine Surge Arrow put out for its next action (2026-12-07)
+  'stage.chilled': 'Chilled', // over a body Ice Rounds frosts (2026-12-11)
+  'stage.late': 'Shot held', // over an enemy Ice Rounds chilled: its shot comes a round late (2026-12-11)
+  'stage.frozen': 'Frozen', // where a frozen body's held aim snapped (Ice Rounds, a second chill)
+  'stage.brittle': 'Brittle', // under Frozen: the next hit lands double and shatters it
+  'stage.neverFired': 'Never fired', // a chilled enemy went down with its held shot still to come
+  'stage.shatter': 'Shatter', // a brittle body breaks under a hit
   'stage.alarm': 'The alarm is up',
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
@@ -114,6 +124,15 @@ export const FIGHT_TEXT = {
   'view.status.shaken.text': 'Counts as already gone when its group decides whether to run.',
   'view.status.pinned': 'Pinned',
   'view.status.pinned.text': 'Loses its next action: this round\'s if it has not acted yet, otherwise next round\'s.',
+  'view.status.chilled': 'Chilled',
+  'view.status.chilled.held': 'Chilled · shot held',
+  'view.status.chilled.late': 'Chilled · firing late',
+  'view.status.chilled.text': 'Its next shot comes a round late. Hit it again before then and it freezes.',
+  'view.status.chilled.textHeld': 'Its shot is held: it comes at the end of next round instead of a new one, unless this enemy goes down first. Hit it again and it freezes.',
+  'view.status.chilled.textLate': 'This round\'s shot is the one it held from last round. Hit it again before it lands and it freezes, losing the shot.',
+  'view.status.frozen': 'Frozen · brittle',
+  'view.status.frozen.text': 'It loses its next action. The next hit on it ignores its armour, lands double and shatters it. It thaws a round after the lost action.',
+  'view.threat.late': 'This is the shot it held from last round.',
   // The owner's wording (2026-11-19): a runner's hit, on the round screen and the weapon card (there with its first letter lower-cased).
   'view.hit': 'Deals {hit} HP ({strong} on a critical hit)',
   // The owner's wording (2026-11-19): a vest's soak, on the armour card (first letter lower-cased there when it follows another line).
@@ -177,6 +196,19 @@ export const FIGHT_TEXT = {
   'throughCrack': "{who}'s arrow goes clean through and cracks {enemy}'s armour.",
   'throughOut': "{who}'s arrow goes clean through and drops {enemy} too.",
   'throughMiss': "{who}'s arrow goes clean through and past {enemy}.",
+  // From any other weapon (2026-12-11, the bow's pieces opened to every weapon; Claude's drafts): a round, a beam, a blow.
+  'throughRoundHit': "{who}'s round goes clean through and into {enemy}.",
+  'throughRoundCrack': "{who}'s round goes clean through and cracks {enemy}'s armour.",
+  'throughRoundOut': "{who}'s round goes clean through and drops {enemy} too.",
+  'throughRoundMiss': "{who}'s round goes clean through and past {enemy}.",
+  'throughBeamHit': "{who}'s beam burns clean through and into {enemy}.",
+  'throughBeamCrack': "{who}'s beam burns clean through and scores {enemy}'s armour.",
+  'throughBeamOut': "{who}'s beam burns clean through and drops {enemy} too.",
+  'throughBeamMiss': "{who}'s beam burns clean through and past {enemy}.",
+  'throughBlowHit': '{who} carries the blow on into {enemy}.',
+  'throughBlowCrack': "{who} carries the blow on and hammers {enemy}'s armour.",
+  'throughBlowOut': '{who} carries the blow on and drops {enemy} too.',
+  'throughBlowMiss': '{who} carries the blow on, but {enemy} slips it.',
   // The Stringer's First arrow (2026-12-07, Claude's drafts): on a stealth approach, one free arrow before the crew acts in round 1.
   'firstHit': '{who} looses before anyone sees them: the arrow takes {enemy}.',
   'firstCrack': "{who} looses before anyone sees them: the arrow cracks {enemy}'s armour.",
@@ -199,6 +231,13 @@ export const FIGHT_TEXT = {
   'linerVents': "{who}'s Liner vents, too hot to fire this round.",
   // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
+  // Ice Rounds (2026-12-11, Claude's drafts): chilled holds a shot a round; a second chill freezes; a hit on a frozen body shatters it.
+  'chillHeld': '{enemy} is too numb to fire. The shot will come a round late.',
+  'frozenRound': '{enemy} is frozen solid and loses this round.',
+  'neverFired': '{enemy} goes down with the held shot never fired.',
+  'shatterOut': '{enemy} shatters.',
+  'shardHit': 'Shards from the shatter cut into {enemy}.',
+  'shardOut': 'Shards from the shatter cut {enemy} down.',
   'jamOk': '{who} blocks the signal.',
   'suppressOk': '{who} rakes their cover: heads down over there.', // Suppress, a trial (2026-12-10; off in the game)
   'suppressMiss': '{who} sprays the wall and nobody ducks.',
@@ -221,6 +260,15 @@ export const FIGHT_TEXT = {
   'shotDown': '{enemy} hits {who}, who goes down.',
   'shotDead': '{enemy} hits {who} during the pull-out. {who} is dead.',
   'flanked': '{enemy} outflanks {who}.',
+  // The Lookout (2026-12-10; data/specialisations.js): a flank called in time from overwatch, and the mark at the start of the fight
+  // (their other wordings in FIGHT_TEXT_VARIANTS).
+  'flankCalled': '{lookout} calls it from outside: {enemy} tries to get round {who}, and {who} turns in time.',
+  'lookoutMark': '{who} calls it from outside: {enemy} is the one to watch.',
+  // The Sapper and the Firestarter (2026-12-11; data/specialisations.js): the charge at the start of a fight (Bare: nobody in the group wore a
+  // plate), and a burning body's fall shaking its group (their other wordings in FIGHT_TEXT_VARIANTS).
+  'sapperCharge': '{who} throws a breaching charge in among {them}. The blast cracks their armour and rattles them.',
+  'sapperChargeBare': '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
+  'fireShake': '{enemy} goes down burning, and {them} falter at the sight of it.',
   'backupCalled': '{enemy} gets the call for backup out.',
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
@@ -238,6 +286,16 @@ export const FIGHT_TEXT = {
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
   'intent.attack': '{who} attacks {enemy} ({why}).',
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
+  'intent.throw': '{who} throws the Frost Grenade at {enemies}: their shots this round come next round instead ({why}).', // draft, 2026-12-11
+  'threat.held': '{who}\'s Frost Grenade holds this shot: it comes next round instead.', // draft, 2026-12-11
+  'intent.throwTwice': '{who} throws the Frost Grenade at {enemies}. As a Grenadier, it goes off twice and freezes them: their shots this round are lost ({why}).', // draft, 2026-12-11
+  'threat.frozenBy': '{who}\'s Frost Grenade goes off twice and freezes this enemy: the shot is lost.', // draft, 2026-12-11
+  'intent.frag': '{who} throws a Frag Grenade at {enemies}: every one of them takes the blast ({why}).', // draft, 2026-12-11
+  'intent.fragTwice': '{who} throws a Frag Grenade at {enemies}. As a Grenadier, it goes off twice: every one of them takes two blasts ({why}).', // draft, 2026-12-11
+  'stage.jumpStart': 'Jump start', // over the crewmate as they come back up (2026-12-12)
+  'stage.fragGrenade': 'Frag', // over the thrower as the grenade flies (2026-12-11)
+  'stage.grenadierPop': 'Second burst', // over the group as a Grenadier's canister pops again (2026-12-11)
+  'stage.frostGrenade': 'Frost Grenade', // over the thrower as the canister flies (2026-12-11)
   'intent.overcharge': '{who} overcharges the Liner at {enemy} ({why}).', // draft, 2026-12-10
   'view.inClose': 'in close', // a bare-handed runner's tag on the round screen, once in among an enemy group (draft, 2026-12-01)
   'view.bareHands': 'bare hands', // ... and before (draft)
@@ -262,16 +320,17 @@ export const FIGHT_TEXT = {
   'view.lead.card.backup': 'call for backup',
   'view.lead.card.alarm': 'go for the alarm',
   'view.scope': "{who} has the scope on {enemy}.", // the sniper on the perch: next round's shot (2026-12-09)
-  'view.scopeSpotted': "{who} has the scope on {enemy}. The perch has been spotted: after this shot, guards may fire at it.",
-  'view.sniperMoves': '{who} will slip off the perch this round: no shot, and the shot at the perch is wasted.',
-  'view.sniperStays': '{who} stays on the perch and takes the shot (committed): they could be hit.',
-  'view.sniperDown': '{who} is off the perch, hurt, and out of this fight.',
-  'view.sniperHolds': '{who} holds fire: no shot and no noise, and the perch stays hidden.',
-  'view.sniperRelocates': '{who} moves along the ledge this round: no shot, and the perch is hidden again.',
+  'view.scopeSpotted': "{who} has the scope on {enemy}. This shot will give the perch away. From next round, enemies may fire at it.",
+  'view.perchWarn': 'This shot will give the perch away. From next round, enemies may fire at it.', // added after a Cover line (2026-12-13)
+  'view.sniperMoves': "{who} will slip off the perch this round. They lose their shot, and the enemy's shot at the perch is wasted.",
+  'view.sniperStays': '{who} stays on the perch, so the shot at it could hit them.', // shown on committed, and on steady while unhurt (fight.js sniperMoves)
+  'view.sniperDown': '{who} is knocked off the perch, badly hurt, and out for the rest of the job.', // a serious wound, off the perch for the job (runfight.js)
+  'view.sniperHolds': '{who} holds fire this round. They take no shot and make no noise, so the perch stays hidden.',
+  'view.sniperRelocates': '{who} moves along the ledge this round. They lose their shot, and the perch is hidden again.',
   'view.scopeCover': '{who} covers {runner}: the scope is on {enemy}.',
   'order.pickOff': 'Pick off',
   'order.pickOff.any': 'Whoever threatens most',
-  'order.cover': 'Cover',
+  'order.cover': 'Cover a runner',
   'order.holdFire': 'Hold fire',
   'order.relocate': 'Relocate',
   'order.sniperTag': '{who} · perch',
@@ -389,24 +448,24 @@ export const FIGHT_TEXT = {
 // and its slots (never the fight's rng, so a replay reads the same); the first is the default in FIGHT_TEXT above. Every variant uses the same slots.
 export const FIGHT_TEXT_VARIANTS = {
   'bounceHit': [
-    "{who}'s round ricochets and rips into {enemy}.",
-    "{who}'s round ricochets and slams into {enemy}.",
-    "{who}'s round ricochets and hammers {enemy}.",
+    "{who}'s shot ricochets and rips into {enemy}.",
+    "{who}'s shot ricochets and slams into {enemy}.",
+    "{who}'s shot ricochets and hammers {enemy}.",
   ],
   'bounceCrack': [
-    "{who}'s round ricochets and splits {enemy}'s armour.",
-    "{who}'s round ricochets and buckles {enemy}'s armour.",
-    "{who}'s round ricochets and splinters a plate on {enemy}'s armour.",
+    "{who}'s shot ricochets and splits {enemy}'s armour.",
+    "{who}'s shot ricochets and buckles {enemy}'s armour.",
+    "{who}'s shot ricochets and splinters a plate on {enemy}'s armour.",
   ],
   'bounceOut': [
-    "{who}'s round ricochets and knocks {enemy} flat.",
-    "{who}'s round ricochets and sends {enemy} crashing down.",
-    "{who}'s round ricochets and drops {enemy} hard.",
+    "{who}'s shot ricochets and knocks {enemy} flat.",
+    "{who}'s shot ricochets and sends {enemy} crashing down.",
+    "{who}'s shot ricochets and drops {enemy} hard.",
   ],
   'bounceMiss': [
-    "{who}'s round ricochets just wide of {enemy}.",
-    "{who}'s round ricochets past {enemy} without connecting.",
-    "{who}'s round ricochets clear of {enemy}.",
+    "{who}'s shot ricochets just wide of {enemy}.",
+    "{who}'s shot ricochets past {enemy} without connecting.",
+    "{who}'s shot ricochets clear of {enemy}.",
   ],
   'infect': [
     'The {word} gets its hooks into {enemy}.',
@@ -455,6 +514,31 @@ export const FIGHT_TEXT_VARIANTS = {
     '{enemy} shorts out and drops under {who}\'s fire.',
     '{enemy} goes dark in a shower of sparks from {who}\'s round.',
   ],
+  'flankCalled': [
+    '{lookout} calls it from outside: {enemy} tries to get round {who}, and {who} turns in time.',
+    '{enemy} goes wide for {who}. {lookout} sees it first, and {who} stays in cover.',
+    '{lookout} spots {enemy} circling for {who} and calls it, and {who} turns to face them.',
+  ],
+  'sapperCharge': [
+    '{who} throws a breaching charge in among {them}. The blast cracks their armour and rattles them.',
+    '{who} opens with a charge right in among {them}: plates split, and they flinch from the next one.',
+    'A breaching charge from {who} goes off among {them}, cracking armour and shaking them.',
+  ],
+  'sapperChargeBare': [
+    '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
+    '{who} opens with a charge right in among {them}: it hurts nobody, but they flinch from the next one.',
+    'A breaching charge from {who} goes off among {them}. It does no harm, but it shakes them.',
+  ],
+  'fireShake': [
+    '{enemy} goes down burning, and {them} falter at the sight of it.',
+    '{enemy} drops in flames, and {them} start looking for a way out.',
+    'The fire takes {enemy} down, and {them} lose their nerve watching it.',
+  ],
+  'lookoutMark': [
+    '{who} calls it from outside: {enemy} is the one to watch.',
+    '{who} picks out {enemy} for the crew before anyone moves.',
+    '{who} has {enemy} picked out from outside before the first shot.',
+  ],
   'mark': [
     '{who} marks {enemy} for the crew.',
     '{who} calls out {enemy} for the crew.',
@@ -470,16 +554,87 @@ export const FIGHT_TEXT_VARIANTS = {
     '{enemy} recoils at the fall.',
     '{enemy} starts looking towards the exit.',
   ],
-  // The bow's pin (2026-12-06, Claude's drafts): {word} is the piece's log word, Pin (Pinning Shot) or Shock (Surge Arrow).
+  // The pin (2026-12-06, Claude's drafts): {word} is the piece's log word, Pin (Pinning Shot) or Shock (Surge Arrow). Any weapon's words
+  // since 2026-12-11 (the bow's pieces opened to every weapon): no arrow in them.
   'pin': [
     '{who} pins {enemy} where they stand.',
-    '{who}\'s arrow pins {enemy} down.',
+    '{who} stops {enemy} dead.',
     '{who} nails {enemy} in place.',
   ],
+  // Ice Rounds (2026-12-11, Claude's drafts).
+  // The Frost Grenade (2026-12-11, Claude's drafts): the throw, then each enemy the cloud chills ({word} is the move's word, Frost).
+  'frostGrenade': [
+    '{who} lobs a frost canister among {enemies}, and it bursts into a freezing cloud.',
+    '{who} rolls a frost canister in under {enemies}. White vapour pours out over them.',
+    'A frost canister from {who} lands among {enemies} and hisses open.',
+  ],
+  'chillCloud': [
+    'The cloud frosts {enemy} over. Their shot will come late.',
+    '{enemy} stiffens in the freezing cloud, their aim slowed.',
+    'Frost creeps over {enemy} in the cloud, and their shot is held.',
+  ],
+  // Jump Start (2026-12-12, Claude's drafts): a crewmate who just went down is jolted back up.
+  'jumpStart': [
+    'An arc leaps from {who}\'s hand to {target}, who jolts back to their feet.',
+    '{who} sends a crackling jolt across the floor into {target}, who snaps upright.',
+    'A blue-white arc from {who} hits {target} where they fell, and they are back up.',
+  ],
+  // The Frag Grenade (2026-12-11, Claude's drafts): the throw, a Grenadier's second blast, then each enemy it reaches.
+  'fragGrenade': [
+    '{who} bounces a frag grenade in among {enemies}, and it goes off.',
+    'A frag grenade from {who} skips across the floor into {enemies} and explodes.',
+    '{who} lobs a frag grenade short; it hops twice into {enemies} and bursts.',
+  ],
+  'fragAgain': [
+    'A second charge in {who}\'s grenade goes off in the smoke, right among {enemies}.',
+    '{who}\'s grenade blows a second time and catches {enemies} again.',
+    'Another blast from {who}\'s grenade rips through {enemies}.',
+  ],
+  'fragHit': [
+    'The blast tears into {enemy}.',
+    'Shrapnel catches {enemy}.',
+    '{enemy} is thrown back by the blast.',
+  ],
+  'fragCrack': [
+    'Shrapnel rattles off {enemy}\'s plate and cracks it.',
+    '{enemy}\'s armour takes the blast, and splits.',
+    'The blast cracks {enemy}\'s plate, and the body under it is untouched.',
+  ],
+  'fragOut': [
+    'The blast drops {enemy}.',
+    '{enemy} goes down in the blast.',
+    'The grenade puts {enemy} down for good.',
+  ],
+  // Grenadier (2026-12-11, Claude's drafts): the canister pops a second time inside the cloud, then each enemy it freezes.
+  'grenadierPop': [
+    '{who}\'s canister pops a second time inside the cloud, and the frost on {enemies} turns hard.',
+    'A second burst from {who}\'s canister churns the cloud over {enemies}, colder than the first.',
+    '{who}\'s canister goes off again in the middle of the cloud, right on top of {enemies}.',
+  ],
+  'freezeCloud': [
+    '{enemy} freezes solid in the second burst.',
+    'The second burst locks {enemy} in a shell of ice.',
+    '{enemy} is frozen where they stand as the cloud surges again.',
+  ],
+  'chill': [
+    '{who}\'s ice round frosts {enemy} over. Their next shot will come late.',
+    'Frost spreads across {enemy} where {who}\'s round hit. They\'re slowed.',
+    '{who}\'s round bursts cold on {enemy}, and their aim stiffens.',
+  ],
+  'freeze': [
+    '{who}\'s second ice round freezes {enemy} solid.',
+    '{enemy} locks up in a shell of ice under {who}\'s second round.',
+    '{who}\'s round freezes {enemy} where they stand.',
+  ],
+  'shatter': [
+    '{enemy} cracks like glass under the hit.',
+    'The ice on {enemy} shatters with the blow.',
+    '{enemy}\'s frozen shell breaks apart.',
+  ],
   'shortOut': [
-    '{who}\'s shock head shorts {enemy} out.',
-    '{enemy} sparks and stalls under {who}\'s arrow.',
-    '{who}\'s arrow fries {enemy}\'s wiring for a moment.',
+    '{who}\'s shock shorts {enemy} out.',
+    '{enemy} sparks and stalls under {who}\'s hit.',
+    '{who} fries {enemy}\'s wiring for a moment.',
   ],
   'immune': [
     '{enemy} is a machine; the {word} finds no living tissue.',

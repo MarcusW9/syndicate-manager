@@ -20,6 +20,7 @@
 
   Kit.ability({
     id: 'dronelooks', name: 'Gun drone and hound',
+    added: '2026-12-06', inGame: false,
     rules: 'Enemy looks (2026-12-06): the gun drone (20 HP behind two plates, a 20 HP shot, never runs) and the hound (30 HP behind one plate, goes for the crew\'s flank). In the game today both are portrait tokens like any guard (data/fights.js ENEMIES).',
     variants: [
       { id: 'now', tag: 'Now', name: 'Portrait tokens', note: 'What the game draws today: a round portrait token, the same as a guard. You only know which is the gun drone from the feed or by tapping it.',

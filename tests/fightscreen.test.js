@@ -158,7 +158,7 @@ test('the planning read\'s build advice: none without a build; Joss warns when a
   const at = (site) => planView({ ...cov.fight2, crew: built, site, threat: 5 }, 'steady').build;
   const drones = at('heights');
   assert.ok(drones, 'a squad with a build gets the read');
-  assert.match(drones.advice, /Cytotoxic Vector cannot hurt the drones: they are machines\. Bring a tech who can jam them\./, 'the Vector is blocked by the machines tag, and Joss says what counters it');
+  assert.match(drones.advice, /Cytotoxic Vector cannot hurt the drones( and [a-z ]+)?: they are machines\. Bring a tech who can jam them\./, 'the Vector is blocked by the machines tag, and Joss says what counters it (the drones, and since 2026-12-11 any heavier drones the Glass Heights mix brings)');
   assert.ok(drones.threats.some((t) => /drones/.test(t.title) && /machines/i.test(t.text)));
   assert.ok(drones.answers[0].tags.includes('Ricochet') && /cannot affect the drones/.test(drones.answers[0].text));
   const docks = at('docks');

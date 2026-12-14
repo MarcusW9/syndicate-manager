@@ -39,8 +39,8 @@ export const V = {
   tongTab: 'halls', // Tong's sub-tab: 'halls' | 'armoury' (ui/gear.js draws the Armoury) | 'office' (the Elders' Table, ui/backoffice.js)
   crewFilter: 'all', // the roster's filter: 'all' | 'ready' | 'out'
   statDetail: false, // the runner page's Stats panel: false = the glance (layout B), true = every stat with its notes (2026-11-30)
+  needsPage: 0, // Roster › Crew: which page of Needs you shows, five to a page (2026-12-12)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)
-  crewPick: null, // Roster › Crew: the runner whose card shows in the side column (wide screens; ui/crew.js)
   scoutKeyOpen: false, // the key to our scout's letters, opened by a tap on a letter or the Book's link (2026-12-13)
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
   crewTab: 'roster', // Crew's sub-tab: 'roster' | 'leads' | 'wall'
@@ -70,7 +70,7 @@ export const V = {
   stashOpen: null, // the stash item whose sheet is open on Tong › Armoury › Stash (2026-11-21)
   armouryTab: 'stash', // Tong › Armoury's sub-tab (2026-11-21): 'stash' | 'carried' | 'shop'
   opTab: 'overview', // a runner's page tab (2026-11-21): 'overview' | 'skills' | 'gear' | 'career'; kept across runners
-  skillTab: 'all', // the skills list's filter on a runner's page: 'all' | 'held' | 'ready' | 'locked'
+  historyAll: null, // a runner's id: their Career tab shows all their history, not just the newest ten (ui/crew.js careerCols)
   skillOpen: null, // 'opId|skillId': the skill row whose full text is open (one at a time)
   traitTip: null, // 'pageId|key': the trait chip or synergy whose card is open (one at a time)
   traitsAll: null, // a runner's id: their page shows every trait, not just the first six (ui/crew.js traitBadges)

@@ -3,12 +3,23 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { playWeeks, carefulPolicy } from './play.js';
 import { MOBILITY } from '../src/data/mobility.js';
+import { NAMED_OFFER, FAME_RAISE, ELITE_RECRUIT_WEIGHTS } from '../src/data/fame.js';
 
 // Fame on a crew no other house approaches, as every run here was measured before 2026-12-09, when offers for our runners
 // came only from Street rank (these runs keep one hall). From the start, matching every offer (tests/play.js keepPeople)
 // took the median cash at week 52 from 79,930 to 40,330: an economy question for the playtest (decision log 2026-12-09),
 // not fame's. Closed in this worker only.
 MOBILITY.minRung = Infinity;
+
+// The same runs without fame's payoffs (renown slice 4, data/fame.js), for the test's cash check (2026-12-11): no named
+// offers, no fame pay asks, and recruits weighted as for any crew (core/recruits.js falls back to QUALITY's weights).
+// Named offers are a hash roll that moves no other roll, so most runs track their twin closely: over 1,200 seeds the
+// cash at week 52 with and without correlated at 1.00, and 291 runs ended identical.
+if (workerData.payoffs === false) {
+  NAMED_OFFER.chance = 0;
+  FAME_RAISE.chance = 0;
+  for (const k of Object.keys(ELITE_RECRUIT_WEIGHTS)) delete ELITE_RECRUIT_WEIGHTS[k];
+}
 
 const weekOf = (day) => Math.ceil(day / 7);
 const dayIn = (line, what) => { const m = line.match(new RegExp(`^Day (\\d+): ${what}`)); return m ? +m[1] : null; };

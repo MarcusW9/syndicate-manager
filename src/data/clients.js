@@ -31,7 +31,7 @@ export const CLIENTS = [
     district: 'heights',
     affiliation: null,
     desc: 'Property developer in Glass Heights. Wants his rivals\' secrets and doesn\'t ask how you get them. Old tenements near his sites have a habit of catching fire.',
-    jobs: ['eviction', 'data_pull', 'penthouse', 'casino', 'borrowed_glory', 'access_window', 'relay_cover', 'half_a_repair', 'recall_notice'],
+    jobs: ['eviction', 'data_pull', 'penthouse', 'casino', 'borrowed_glory', 'access_window', 'relay_cover', 'half_a_repair', 'recall_notice', 'a_clean_record'],
   },
   {
     id: 'ferryman',
@@ -56,7 +56,7 @@ export const CLIENTS = [
     district: 'amberReach',
     affiliation: 'Aether-Harbour Logistics, off the books',
     desc: 'Broker for Aether-Harbour Logistics\' off-books arm, the part that officially doesn\'t exist. Pays the best and trusts nobody.',
-    jobs: ['data_scrub', 'data_pull', 'penthouse', 'warehouse', 'last_ticket', 'exit_interview', 'quiet_hours', 'clear_the_ramp', 'eyes_on_the_seal', 'count_against_paper', 'as_shipped', 'before_the_survey'],
+    jobs: ['data_scrub', 'data_pull', 'penthouse', 'warehouse', 'last_ticket', 'exit_interview', 'quiet_hours', 'clear_the_ramp', 'eyes_on_the_seal', 'count_against_paper', 'as_shipped', 'before_the_survey', 'last_manifest'],
   },
   // Promoted from the street cast (owner, 2026-11-07): smaller clients with modest work of their own,
   // and the clients who ask the Night Market's and Glass Heights' opening favours (data/halls.js).

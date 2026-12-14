@@ -266,9 +266,9 @@ test('v59 saves upgrade to v60 with no Book yet', async () => {
   assert.deepEqual(bookView(up), { published: false, bands: [], watch: [], gone: [] });
 });
 
-test('v120 saves upgrade to v121: a graded slate becomes ranks, in its old order', async () => {
+test('v127 saves upgrade to v128: a graded slate becomes ranks, in its old order', async () => {
   const s = weeks(game(9), 8);
-  const old = JSON.parse(JSON.stringify(s)); old.version = 120;
+  const old = JSON.parse(JSON.stringify(s)); old.version = 127;
   const grades = ['S', 'S', 'A', 'B'];
   old.rivals.book.entries = old.rivals.book.entries.slice(0, 4).map(({ runnerId, name }, i) => ({ runnerId, name, grade: grades[i], move: i === 1 ? 'up' : 'new' }));
   old.rivals.book.prev.entries = old.rivals.book.entries.map(({ runnerId, name, grade }) => ({ runnerId, name, grade }));

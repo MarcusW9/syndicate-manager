@@ -6,6 +6,9 @@
 // op.track.overwatch { rifle: n, drone: n }  jobs on overwatch with each kit (a gate, shown on the skills list)
 // op.track.bow       n                       jobs on the inside team carrying a folding bow (the Stringer's gate, and the bow pieces')
 // op.track.liner     n                       jobs on the inside team carrying a Liner (the Liner pieces' gate, 2026-12-10; noteBowJob(op, 'liner'))
+// op.track.close     n                       jobs on the inside team fighting close (the Duelist's gate, 2026-12-10; noteBowJob(op, 'close'))
+// op.track.charges   n                       loud jobs on the inside team carrying breaching charges (the Sapper's gate, 2026-12-11; mission.js finish)
+// op.track.incendiary n                      jobs on which they fought with Incendiary Rounds, once a job (the Firestarter's gate, 2026-12-11; runfight.js startFight)
 // What a specialisation does on overwatch is applied in core/gear.js overwatchKit.
 
 import { SPECIALISATIONS } from '../data/specialisations.js';
@@ -25,8 +28,12 @@ export function noteBowJob(op, kit = 'bow') {
   op.track[kit] = (op.track[kit] ?? 0) + 1;
 }
 
-/** Jobs done towards a specialisation's own gate: on overwatch with its kit, or (an inside one, the Stringer) on the inside team carrying it. */
-export const kitJobs = (op, def) => (def.inside ? op?.track?.[def.kit] ?? 0 : op?.track?.overwatch?.[def.kit] ?? 0);
+/**
+ * Jobs done towards a specialisation's own gate: on overwatch with its kit, or (an inside one: the Stringer, the Duelist, the Sapper, the
+ * Firestarter) on the inside team carrying it or fighting that way. `kit: 'any'` (the Lookout, 2026-12-10): every job on overwatch, whatever the kit.
+ */
+export const kitJobs = (op, def) => (def.inside ? op?.track?.[def.kit] ?? 0
+  : def.kit === 'any' ? Object.values(op?.track?.overwatch ?? {}).reduce((n, v) => n + (v ?? 0), 0) : op?.track?.overwatch?.[def.kit] ?? 0);
 
 /** Does this runner hold this specialisation's effect, as a fight reads it? The effect, or null. */
 export const specEffect = (op, id) => (op?.spec?.id === id ? SPECIALISATIONS[id]?.effect ?? null : null);

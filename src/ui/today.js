@@ -204,7 +204,7 @@ export function jossDay() {
       case 'bills-short': return [say('bills-short', { total: money(a.total), short: money(a.short) }), 'nav', 'jobs'];
       case 'job-last': return [say('job-last', { job: a.name }, a.jobId), 'open-job', a.jobId];
       case 'jobs-last': return [say('jobs-last', { count: a.names.length, jobs: andList(a.names) }), 'nav', 'jobs'];
-      case 'lead-last': return [say('lead-last', { name: a.name, role: a.role }, a.name), 'nav', 'crew'];
+      case 'lead-last': return [say('lead-last', { name: a.name, role: a.role }, a.name), ...(a.id ? ['open-recruit', a.id] : ['nav', 'crew'])];
       case 'crew-out': return [say('crew-out', { names: andList(a.why ?? a.names) }), 'nav', 'crew'];
       default: return null;
     }

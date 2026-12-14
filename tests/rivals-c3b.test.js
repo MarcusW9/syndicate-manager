@@ -111,7 +111,7 @@ test("a name's page shows no stats until they are scouted, and never more than t
     const t = structuredClone(s); t.rivals.scouted = { [card.id]: level };
     const html = renderLeadName(t, readFor(t, card).id);
     assert.doesNotMatch(html, /stat--unknown/, 'the stats are shown from the first trip');
-    assert.equal(level >= 2, !/tchip--unknown/.test(html), 'traits show from the second trip');
+    assert.equal(level >= 2, !/tbadge--unseen/.test(html), 'traits show from the second trip');
     const band = readFor(t, card).potential;
     const safe = POTENTIAL_TEXT[band].split("'").at(-1).slice(0, 14); // the page escapes apostrophes
     assert.ok(html.includes(safe), `${band}: ${POTENTIAL_TEXT[band]}`);

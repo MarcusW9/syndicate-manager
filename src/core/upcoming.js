@@ -40,7 +40,7 @@ export function alerts(state) {
     if (job.expiresDay === state.day) out.push({ kind: 'job-last', tone: 'warn', jobId: job.id, name: jobName(job) });
   }
   for (const r of state.recruits ?? []) {
-    if (r.expiresDay === state.day) out.push({ kind: 'lead-last', tone: 'warn', name: r.handle, role: r.role });
+    if (r.expiresDay === state.day) out.push({ kind: 'lead-last', tone: 'warn', name: r.handle, role: r.role, id: r.id });
   }
   const benched = state.crew.filter((op) => !isAway(state, op) && !availability(state, op).ok);
   // Each with their own reason, so Joss never guesses one (owner, 2026-10-28: "doctor's orders"
@@ -70,7 +70,7 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
     if (within(job.expiresDay)) items.push({ day: job.expiresDay, kind: 'job-last', jobId: job.id, name: jobName(job) });
   }
   for (const r of state.recruits ?? []) {
-    if (within(r.expiresDay)) items.push({ day: r.expiresDay, kind: 'lead-last', name: r.handle, role: r.role });
+    if (within(r.expiresDay)) items.push({ day: r.expiresDay, kind: 'lead-last', name: r.handle, role: r.role, id: r.id });
   }
 
   // A hands-off crew coming back is one line with its report, not one line per person.

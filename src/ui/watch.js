@@ -17,13 +17,14 @@ import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/mult
 import { feedItems } from '../core/feed.js';
 import { moodFor } from './sitemood.js';
 import { needsPlayer, dayDone } from '../core/autorun.js';
-import { ALERT_MAX, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
+import { playSound } from './sound.js';
+import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan } from './siteplan.js';
 import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
 import { currentStep } from '../core/mission.js';
 import { commandView } from './fightorders.js';
-import { duelFor, playDuel, DUEL_MS } from './duel.js';
+import { duelFor, playDuel, skipDuel, DUEL_MS } from './duel.js';
 import { fightView, enemiesLeft, stageOf } from '../core/runfight.js';
 import { editingOrders, fightPace } from './fightscreen.js';
 import { createSides } from './fightsides.js';
@@ -39,7 +40,7 @@ const FAST = 0.35;
 const SPEEDS = [['0.5×', 2], ['1×', 1], ['2×', 0.5], ['4×', 0.25]]; // label, the multiplier on every wait
 // How long each kind of moment stays before the next step (ms at normal speed): routine moments
 // pass quickly, failures and saves linger, call-ins wait for you.
-const PACE = { phase: 1000, beat: 2000, note: 1300, card: 1300, result: 1000, bad: 700 };
+const PACE = { quick: 150, phase: 1000, beat: 2000, note: 1300, card: 1300, result: 1000, bad: 700 };
 
 let lastKey = null; // the key of the watch before this one, so a new stop of the same job can fade in (mountWatch)
 let live = null; // { key, el, plan, shown, timer, chain, onAuto, ui, callKey, unseen }
@@ -66,7 +67,7 @@ export function renderWatch(ui, state, end = '') {
         <div class="watch__tally"></div>
       </div>
       <div class="watch__side">
-        <details class="watch__key"><summary>What these mean</summary><p><b>Alert</b> is how much attention the crew has drawn. Each step makes the rest of the job harder, and at the top they have to go loud or get out. <b>Rescues</b> counts the times someone got a teammate out of trouble. <b>Hurt</b> is how many have been injured so far.</p></details>
+        <details class="watch__key"><summary>What these mean</summary><p><b>Alert</b> is how much attention the crew has drawn. Each step makes the rest of the job harder; from ${ALERT_FIGHT}, any guard they meet means a fight; and at the top they have to go loud or get out. <b>Rescues</b> counts the times someone got a teammate out of trouble. <b>Hurt</b> is how many have been injured so far.</p></details>
         <div class="watch__feed" aria-live="polite"></div>
         <div class="watch__callin"></div>
         ${end ? `<div class="watch__end">${end}</div>` : ''}
@@ -201,6 +202,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
   // Following: pinned to the newest moment until the reader scrolls. Scroll events while our own
   // scroll is still moving don't count; a wheel, a touch or a key means the reader took over.
   const me = live;
+  el.querySelector('.watch__map')?.addEventListener('click', (e) => skipWait(me, e));
   const onScroll = () => {
     if (live !== me || performance.now() < me.autoUntil) return;
     me.pinned = atBottom(el);
@@ -237,8 +239,10 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     (async () => {
       if (from !== am.zone && am.zone) await plan.enter(am.zone);
       if (live !== me || !ui.finale) return;
-      el.insertAdjacentHTML('beforeend', ui.finale(state));
-      const box = el.querySelector('.finale');
+      // Drawn on the app, not in the job's panel: the panel's cut corner (a clip-path) clipped this full-screen card to the panel, under the
+      // top bar (2026-12-10).
+      (el.closest('#app') ?? el).insertAdjacentHTML('beforeend', ui.finale(state));
+      const box = document.querySelector('.finale');
       box?.querySelector('.finale__go')?.focus({ preventScroll: true });
       countUp(box?.querySelector('[data-count]'));
     })().catch(() => {});
@@ -266,7 +270,7 @@ function countUp(node) {
 /** Close the end card and show the summary in the feed. */
 export function closeFinale() {
   const el = live?.el ?? document.querySelector('.watch');
-  el?.querySelector('.finale')?.remove();
+  document.querySelector('.finale')?.remove();
   autoScroll(el?.querySelector('.watch__end'), true);
 }
 
@@ -378,9 +382,14 @@ function sync(state, { animate }) {
   el.style.setProperty('--live-h', `${el.querySelector('.watch__live')?.offsetHeight ?? 0}px`);
   const view = fightWaiting(state) && am.battle.engine !== 2 ? commandView(am) : null; // engine 2 is played on the map by the stage (ui/fightstage.js); its orders are the round screen
   live.chain = live.chain.then(() => live?.plan.command(view)).catch(() => {});
+  // Orders open (ui/sound.js, 2026-12-11): once the round's picture is done and the fight waits on the player, at Watch.
+  const ordersKey = fightWaiting(state) && am.battle.engine === 2 && fightPace(am) === 'watch' && !am.battle.end ? `${watchKey(am)}:${am.battle.round}` : null;
+  if (ordersKey && live.ordersKey !== ordersKey) { live.ordersKey = ordersKey; const me = live; live.chain = live.chain.then(() => { if (live === me) playSound('orders'); }).catch(() => {}); }
   live.state = state;
   fastFight(state);
-  schedule(state, wait || PACE.result);
+  // A step that shows nothing (a multi-map job's clue, which only picks the next stop) goes on almost at once, not a second of the old map
+  // standing still before the fade to the next stop.
+  schedule(state, wait || (currentStep(am)?.type === 'clue' ? PACE.quick : PACE.result));
 }
 
 /**
@@ -458,7 +467,20 @@ function schedule(state, ms) {
   const { onAuto } = live;
   // A new stop's map still fading in (travelCard): the next step waits until it shows, whatever the speed.
   const wait = Math.max(ms * speed, live.arriveUntil - performance.now());
-  live.timer = setTimeout(() => { if (live) { live.timer = null; onAuto(); } }, wait);
+  live.fire = () => { if (live) { live.timer = null; live.fire = null; onAuto(); } };
+  live.timer = setTimeout(live.fire, wait);
+}
+
+/** Tap to skip (owner, 2026-12-12): a tap on the map ends a face-off and the hold on a moment, and the next step comes now. The orders and
+ *  decisions are never skipped: when the run waits for the player there is no timer, and a tap on a spot keeps its own action. */
+function skipWait(me, e) {
+  if (live !== me || e.target.closest('[data-action], button, a')) return;
+  skipDuel(me.el.querySelector('.watch__map'));
+  if (!me.timer || !me.fire) return;
+  clearTimeout(me.timer);
+  me.timer = null;
+  me.arriveUntil = 0;
+  me.fire();
 }
 
 function tally(state) {

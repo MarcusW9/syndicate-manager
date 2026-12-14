@@ -39,9 +39,9 @@ try {
       const a = await p.locator(from).filter({ visible: true }).first().boundingBox(), z = await p.locator(to).filter({ visible: true }).first().boundingBox();
       await p.screenshot({ path: `${out}/${name}-${w}.png`, clip: { x: 0, y: Math.max(0, a.y - 12), width: w, height: z.y + z.height - a.y + 24 } });
     };
-    await clip('traits', 'h2:has-text("What they\'ve become")', '.tbadges');
+    await clip('traits', '.opsub:has-text("What they\'ve become")', '.tbadges');
     await p.locator('[data-action="trait-tip"]').filter({ hasText: 'Lone Wolf' }).first().click(); await p.waitForTimeout(250);
-    await clip('lone-wolf-open', 'h2:has-text("What they\'ve become")', '.tipcard');
+    await clip('lone-wolf-open', '.opsub:has-text("What they\'ve become")', '.tipcard');
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     if (overflow) problems.push(`horizontal overflow at ${w}`);
     await p.close();

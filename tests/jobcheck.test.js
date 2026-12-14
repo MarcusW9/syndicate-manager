@@ -49,6 +49,15 @@ test('the checker catches the usual mistakes', () => {
   has(warnings, 'difficulty 19 is outside');
 });
 
+test('a police crisis must carry law too (2026-12-11: five had only police)', () => {
+  const job = clone(WRONG_HORSE);
+  job.crises[0].situations = ['police', 'escape'];
+  const bare = checkJob(job, { others: ids }).errors;
+  assert.ok(bare.some((e) => e.includes(`${job.crises[0].id}: situation "police" without "law"`)), bare.join('\n'));
+  job.crises[0].situations = ['police', 'law', 'escape'];
+  assert.ok(!checkJob(job, { others: ids }).errors.some((e) => e.includes('without "law"')));
+});
+
 test('routine work is held to routine numbers: small, short, rookie or threat 2', () => {
   const big = { ...clone(WRONG_HORSE), id: 'routine_horse', routine: true };
   const { errors, warnings } = checkJob(big, { others: ids });

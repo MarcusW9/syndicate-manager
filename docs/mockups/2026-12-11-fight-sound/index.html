@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fight sound mockup</title>
+<meta name="claude:search" content="A listening lab for a phone crew-management game's fight sounds, sound by sound. Each sound (sidearm, sniper, bow, laser beam, punches, hits, kills, stings) has several options from free recordings and sounds made in code; tapping one plays it and picks it, and a small fight stage plays a round with the picks. Dark street-terminal look with cyan and red accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own street-terminal skin; a working tool, not a poster.
+   IDEA: the fight's watch screen with a mixing desk under it, one channel per sound.
+   PICTURE: the stage, playing a round with your picks, at the top.
+   COLOUR and TYPE: --bg #0a0c0f, panels #12151b, cyan structure, signal red actions; Rajdhani caps for structure, system body.
+   LAYOUT: one column on a phone (stage, picks, the sounds), two columns from 900px. */
+:root{color-scheme:dark;--bg:#0a0c0f;--panel:#12151b;--panel2:#161a21;--line:#2a303b;--text:#e9ecf1;--muted:#8a93a6;--red:#ff3d5f;--cyan:#3de8d8;--warn:#f2d541;--good:#5fe0a5;--violet:#b48cff;--d:'Rajdhani','Arial Narrow',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px) 0 0/32px 32px;color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+h1,h2,h3,button,.tag{font-family:var(--d);text-transform:uppercase;letter-spacing:.08em}
+h1{font-size:30px;line-height:1.05;margin:4px 0 6px;font-weight:700}
+h2{font-size:18px;margin:0 0 10px;color:var(--cyan);font-weight:700}
+h3{font-size:15px;margin:18px 0 8px;color:var(--muted);font-weight:600}
+p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:14px}
+.kick{font:600 13px var(--d);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:16px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.full{grid-column:1/-1}}
+.panel{background:linear-gradient(var(--panel2),var(--panel));border:1px solid var(--line);padding:14px;position:relative;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.panel::before{content:"";position:absolute;top:0;left:14px;width:36px;height:2px;background:var(--cyan)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg button{min-height:46px;background:transparent;border:0;border-right:1px solid var(--line);color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;padding:4px 6px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:rgba(61,232,216,.1);color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.btn{min-height:46px;padding:0 14px;background:transparent;border:1px solid var(--red);color:var(--red);font-weight:700;font-size:15px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.btn.solid{background:var(--red);color:#0a0c0f}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+button:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.lbl{font:600 13px var(--d);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stagebox{position:relative;background:#0d1015;border:1px solid var(--line);aspect-ratio:360/230;overflow:hidden}
+.stagebox svg{position:absolute;inset:0;width:100%;height:100%}
+.say{min-height:52px;border-left:3px solid var(--warn);background:#10131a;padding:8px 12px;margin-top:8px;font-size:15px}
+.clock{font:600 14px var(--d);letter-spacing:.08em;color:var(--muted)}.clock b{color:var(--text);font-size:17px}
+input[type=range]{width:100%;accent-color:var(--cyan);height:32px}
+.status{font-size:14px;color:var(--warn);min-height:20px}
+.snd{border-top:1px solid #1f242e;padding:10px 0 12px}
+.snd .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.nowp{position:absolute;top:6px;right:6px;display:grid;gap:4px;justify-items:end;pointer-events:none;max-width:70%}
+.nowp div{background:rgba(10,12,15,.88);border:1px solid var(--cyan);color:var(--cyan);font:700 13px var(--d);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;animation:np 1.6s forwards}
+.nowp div.us{border-color:var(--red);color:#ff8095}
+@keyframes np{0%{opacity:0;transform:translateY(-4px)}10%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+.log{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:20px}
+.log button{min-height:44px;padding:2px 10px;background:#10131a;border:1px solid var(--line);color:var(--text);font:600 14px var(--d);letter-spacing:.04em;text-transform:none;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.log button small{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.log button.on{background:rgba(61,232,216,.18)}
+.snd.lit{background:rgba(61,232,216,.08);box-shadow:inset 3px 0 0 var(--cyan)}
+.snd{transition:background .3s}
+.snd .tools{display:flex;gap:6px;margin-top:6px}
+.snd .tools button{min-height:40px;min-width:64px;padding:0 10px;background:transparent;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
+.snd .tools button[aria-pressed=true].solo{border-color:var(--warn);color:var(--warn);background:rgba(242,213,65,.08)}
+.snd .tools button[aria-pressed=true].mute{border-color:var(--red);color:var(--red);background:rgba(255,61,95,.08)}
+.snd .tools .hear{border-color:var(--cyan);color:var(--cyan)}
+.soloing{font-size:14px;color:var(--warn);min-height:0}
+@media(prefers-reduced-motion:reduce){.nowp div{animation:none}}
+.snd .nm b{font-size:16px}.snd .nm span{font-size:13px;color:var(--muted);text-align:right}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+@media(min-width:520px){.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opt{min-height:48px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:5px 9px;background:#10131a;border:1px solid var(--line);color:var(--text);cursor:pointer;text-align:left;font-size:15px;font-weight:700;letter-spacing:.04em;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
+.opt .tag{font-size:11px;font-weight:600;letter-spacing:.12em}
+.opt[data-src=rec] .tag{color:var(--good)}.opt[data-src=syn] .tag{color:var(--cyan)}.opt[data-src=mix] .tag{color:var(--violet)}
+.opt[aria-pressed=true]{border-color:var(--warn);background:rgba(242,213,65,.09);box-shadow:inset 0 0 0 1px var(--warn)}
+.opt[aria-pressed=true] .pick::after{content:" ✓";color:var(--warn)}
+.opt.on{background:rgba(61,232,216,.28);border-color:var(--cyan)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 4px}
+.key i{font-style:normal;font:600 12px var(--d);letter-spacing:.12em}
+textarea{width:100%;min-height:150px;background:#0d1015;border:1px solid var(--line);color:var(--text);font:13px/1.45 ui-monospace,Menlo,monospace;padding:8px}
+.note{border:1px dashed var(--line);padding:8px 10px;font-size:14px;color:var(--muted);margin-top:10px}
+.note b{color:var(--text)}
+.u text{font:700 11px var(--d);letter-spacing:.04em;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dmg{font:700 15px var(--d);text-anchor:middle}
+@media(prefers-reduced-motion:reduce){.u{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="full">
+    <div class="kick">Mockup · 2026-12-11 · round 2, sound by sound</div>
+    <h1>Pick each fight sound</h1>
+    <p class="muted">Tap an option to hear it. The last one you tap is your pick for that sound, and the stage plays a round with your picks. On an iPhone, turn the silent switch off first.</p>
+    <div class="key"><span><i style="color:var(--good)">REC</i> a real recording (Oculus Audio Pack, free with credit)</span><span><i style="color:var(--cyan)">SYNTH</i> made in code, rebuilt with more depth</span><span><i style="color:var(--violet)">MIX</i> a recording with synth layered under it</span></div>
+  </header>
+
+  <div class="sticky" style="display:grid;gap:16px">
+    <section class="panel">
+      <h2>Hear your picks in a round</h2>
+      <div class="stagebox"><svg id="stage" viewBox="0 0 360 230" aria-label="Fight stage"></svg><div class="nowp" id="nowp" aria-live="polite"></div></div>
+      <div class="say" id="say">Press Play to hear a round with your picks.</div>
+      <div class="ctl">
+        <div><div class="lbl">Round</div><div class="seg" id="roundSeg"></div></div>
+        <div><div class="lbl">Playback (step 2)</div><div class="seg two" id="modeSeg"></div></div>
+        <div><div class="lbl">Heard over the crew's radio</div><div class="seg two" id="radioSeg"></div></div>
+        <div class="row"><button class="btn solid" id="play">▶ Play</button><span class="clock" id="clock"></span></div>
+        <div class="status" id="status"></div>
+        <div><div class="lbl">Volume</div><input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume"></div>
+      </div>
+      <div class="lbl" style="margin-top:10px">Sounds in this round, in order (tap one to hear it alone)</div>
+      <div class="log" id="log"><span class="small muted">Play a round to fill this in.</span></div>
+      <div class="soloing" id="soloing"></div>
+    </section>
+    <section class="panel">
+      <h2>Your picks</h2>
+      <p class="small muted">Copy this and paste it back to me in the chat. Picks are kept in this browser.</p>
+      <textarea id="picks" readonly aria-label="Your picks"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="copy">Copy picks</button><button class="btn ghost" id="resetPicks">Back to your saved picks</button><span class="small muted" id="copied"></span></div>
+      <div class="note"><b>Where these come from.</b> The recordings are from the Oculus Audio Pack 01 by Oculus VR, LLC, under CC BY 4.0: free for a paid game, but the game must credit it (an About or Credits screen). No ElevenLabs sounds are used. Synth sounds are made in this page's own code: ours, nothing to credit. <b>plinkfx</b> (303 more free game sounds written as code, with gunshot, shotgun, railgun, blaster and plasma) wasn't included: installing it was blocked in this session. You can hear its sounds on its gallery page, <a href="https://maximilianfeix.github.io/plinkfx/" style="color:var(--cyan)">maximilianfeix.github.io/plinkfx</a>. <b>ElevenLabs</b> makes a sound from a description, but it can't be reached from here and needs your account; check its terms for a commercial game before using it.</div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Every sound, with options</h2>
+    <p class="small muted">Each row: tap an option to hear it and pick it; ▶ Hear pick plays your pick again; Solo makes the round play only that sound; Mute leaves it out. Your picks from 2026-12-11 are set (marked "your pick"), with A miss on Whiz; A ricochet has six new options. The bow has no plucked string any more; the blasters now have a low thump and a tail under them.</p>
+    <div id="board"></div>
+  </section>
+</div>
+<p class="small muted" style="max-width:1180px;margin:18px auto 0">Recordings: "Oculus Audio Pack 01" by Oculus VR, LLC (developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0; converted to MP3, trimmed and renamed for this mockup.</p>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const S = { round: 'good', mode: 'seq', radio: 'off', vol: 0.8 };
+let ac = null, master = null, dry = null, room = null, radio = null, noise = null, playing = [], token = 0;
+const BUF = {}; let loading = null, loadedAll = false;
+const FILES = ['punch1','punch2','punch3','harder1','harder2','hardest','kick1','kick2','bones','skull','metal1','metal2','anvil','casing1','casing2','laser1','laser2','deep1','deep2','glass','whs1','whs2','whm1','whm2','swoosh1','swoosh2','sword','step1','step2','gear','wooddrop','grunt1','grunt2','spell','powerup','bells','electric','winE','winO','loseE','loseO','snare','uiok','uiopen','uierr','switch'];
+
+// ---------- audio engine ----------
+function audio() {
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    ac = new C();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = S.vol; master.connect(comp);
+    const len = ac.sampleRate * 2; noise = ac.createBuffer(1, len, ac.sampleRate);
+    const ch = noise.getChannelData(0); let seed = 7; for (let i = 0; i < len; i++) { seed = (seed * 16807) % 2147483647; ch[i] = (seed / 2147483647) * 2 - 1; }
+    dry = ac.createGain(); dry.connect(master);
+    const ir = ac.createBuffer(2, ac.sampleRate * 1.1, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+    room = ac.createConvolver(); room.buffer = ir; const rg = ac.createGain(); rg.gain.value = 0.5; room.connect(rg); rg.connect(master);
+    radio = ac.createBiquadFilter(); radio.type = 'highpass'; radio.frequency.value = 420;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 1.2;
+    const sh = ac.createWaveShaper(); const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(x * 3) * 0.8; } sh.curve = curve;
+    radio.connect(lp); lp.connect(sh); sh.connect(master);
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function load() {
+  audio();
+  if (!loading) {
+    $('status').textContent = 'Loading the recordings…';
+    let n = 0;
+    loading = Promise.all(FILES.map((f) => fetch(`sounds/${f}.mp3`).then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej))).then((b) => { BUF[f] = b; n++; $('status').textContent = `Loading the recordings… ${n} of ${FILES.length}`; }).catch(() => {})))
+      .then(() => { loadedAll = true; const miss = FILES.filter((f) => !BUF[f]).length; $('status').textContent = miss ? `${miss} recordings didn't load; their options play the synth part only.` : ''; });
+  }
+  return loading;
+}
+// A sound's way out: panned, with some of it sent to the room (its depth); over the radio if that is on.
+function out(pan = 0, wet = 0.15) {
+  const p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+  if (p.pan) p.pan.value = Math.max(-1, Math.min(1, pan));
+  if (S.radio === 'on') { p.connect(radio); return p; }
+  p.connect(dry); const w = ac.createGain(); w.gain.value = wet; p.connect(w); w.connect(room);
+  return p;
+}
+function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function N(d, t, dur, o = {}) {
+  const s = ac.createBufferSource(); s.buffer = noise; const f = ac.createBiquadFilter(); f.type = o.f || 'lowpass';
+  f.frequency.setValueAtTime(o.f0 || 1000, t); if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t + dur); f.Q.value = o.q || 0.7;
+  const g = ac.createGain(); env(g, t, o.a || 0.002, o.g || 0.5, dur); s.connect(f); f.connect(g); g.connect(d);
+  s.start(t, Math.random() * 1.5); s.stop(t + (o.a || 0) + dur + 0.05); playing.push(s);
+}
+function T(d, t, dur, o = {}) {
+  const s = ac.createOscillator(); s.type = o.type || 'sine'; s.frequency.setValueAtTime(o.f0 || 440, t);
+  if (o.f1) s.frequency.exponentialRampToValueAtTime(o.f1, t + dur);
+  const g = ac.createGain(); env(g, t, o.a || 0.003, o.g || 0.3, dur);
+  if (o.lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; s.connect(f); f.connect(g); } else s.connect(g);
+  g.connect(d); s.start(t); s.stop(t + (o.a || 0) + dur + 0.05); playing.push(s);
+}
+// Z: a blaster's body, two detuned oscillators through a resonant filter that closes as the pitch falls.
+function Z(d, t, dur, o = {}) {
+  const g = ac.createGain(); env(g, t, o.a || 0.002, o.g || 0.2, dur);
+  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = o.q || 8; f.frequency.setValueAtTime(o.lp0 || 4000, t); f.frequency.exponentialRampToValueAtTime(o.lp1 || 250, t + dur);
+  f.connect(g); g.connect(d);
+  for (const det of [-(o.det || 9), o.det || 9]) { const s = ac.createOscillator(); s.type = o.type || 'sawtooth'; s.detune.value = det; s.frequency.setValueAtTime(o.f0 || 1400, t); s.frequency.exponentialRampToValueAtTime(o.f1 || 100, t + dur); s.connect(f); s.start(t); s.stop(t + dur + 0.05); playing.push(s); }
+}
+const SUB = (d, t, f0 = 120, f1 = 35, dur = 0.22, g = 1) => T(d, t, dur, { f0, f1, g });
+// R: a recording, at a gain and a playback rate (a higher rate is higher and shorter).
+function R(d, t, name, g = 1, rate = 1) {
+  const b = BUF[name]; if (!b) return; const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
+  const gn = ac.createGain(); gn.gain.value = g; s.connect(gn); gn.connect(d); s.start(t); playing.push(s);
+}
+const pick = (i, lo, hi) => lo + ((i * 7919) % 97) / 97 * (hi - lo);
+const arp = (d, t, notes, step, o) => notes.forEach((f, i) => T(d, t + i * step, i === notes.length - 1 ? (o.last || step * 2) : step * 1.4, { ...o, f0: f }));
+
+// ---------- the parts the options are built from ----------
+const deepShot = (d, t, k = 1, g = 1) => { Z(d, t, 0.13, { type: 'square', f0: 1500 * k, f1: 110, g: 0.2 * g, q: 8 }); Z(d, t, 0.18, { f0: 700 * k, f1: 60, g: 0.12 * g, q: 4, lp0: 2500 }); SUB(d, t, 140, 35, 0.22, 1 * g); N(d, t, 0.015, { f: 'highpass', f0: 3000, g: 0.5 * g }); N(d, t + 0.01, 0.35, { f0: 900, f1: 120, g: 0.12 * g }); };
+const streetShot = (d, t, k = 1, g = 1) => { N(d, t, 0.05, { f: 'highpass', f0: 1500 * k, g: 0.8 * g }); N(d, t, 0.22, { f0: 1800, f1: 300, g: 0.45 * g }); SUB(d, t, 160, 40, 0.16, 0.9 * g); };
+const oldZap = (d, t, k = 1, g = 1) => { T(d, t, 0.09, { type: 'square', f0: 1100 * k, f1: 180, g: 0.2 * g }); N(d, t, 0.03, { f: 'highpass', f0: 3000, g: 0.18 * g }); };
+const streetBoom = (d, t) => { N(d, t, 0.025, { f: 'highpass', f0: 2500, g: 1 }); SUB(d, t, 110, 28, 0.5, 1.1); N(d, t, 0.9, { f0: 1200, f1: 150, g: 0.4 }); N(d, t + 0.19, 0.5, { f0: 700, f1: 200, g: 0.16 }); N(d, t + 0.43, 0.6, { f0: 500, f1: 150, g: 0.09 }); };
+const rail = (d, t) => { T(d, t - 0.28, 0.28, { f0: 400, f1: 2600, g: 0.04, a: 0.25 }); Z(d, t, 0.55, { f0: 2600, f1: 45, g: 0.22, q: 10 }); SUB(d, t, 110, 25, 0.6, 1.1); N(d, t, 0.02, { f: 'highpass', f0: 2500, g: 0.8 }); N(d, t, 0.7, { f0: 900, f1: 120, g: 0.2 }); };
+const heart = (d, t) => [0, 0.18, 0.9, 1.08].forEach((o, i) => T(d, t + o, 0.13, { f0: i % 2 ? 48 : 56, f1: 38, g: i % 2 ? 0.7 : 1 }));
+const thwip = (d, t) => { N(d, t, 0.14, { f: 'bandpass', f0: 3500, f1: 700, q: 2, g: 0.5 }); SUB(d, t, 160, 70, 0.07, 0.5); };
+
+// ---------- every sound and its options (the first is the suggestion) ----------
+// o(name, src, fn, wet): src rec | syn | mix; wet: how much goes to the room.
+const o = (n, src, f, wet = 0.15) => ({ n, src, f, wet });
+const SOUNDS = [
+  ['Weapons', [
+    ['pistol', 'Sidearm', '', [
+      o('Deep blaster', 'syn', (d, t) => deepShot(d, t), 0.3),
+      o('Blaster + casing', 'mix', (d, t) => { deepShot(d, t); R(d, t + 0.22, 'casing2', 0.35); }, 0.3),
+      o('Street crack', 'syn', (d, t) => streetShot(d, t), 0.25),
+      o('Laser pistol', 'mix', (d, t) => { R(d, t, 'laser1', 0.9); SUB(d, t, 120, 40, 0.18, 0.7); }, 0.2),
+      o('Round 1 blaster', 'syn', (d, t) => oldZap(d, t), 0.05),
+    ]],
+    ['assault', 'Assault rifle', 'a three-round burst', [
+      o('Deep burst', 'syn', (d, t) => { for (let i = 0; i < 3; i++) deepShot(d, t + i * 0.075, 1 + i * 0.05, 0.75); }, 0.3),
+      o('Burst + casings', 'mix', (d, t) => { for (let i = 0; i < 3; i++) deepShot(d, t + i * 0.075, 1 + i * 0.05, 0.75); R(d, t + 0.3, 'casing1', 0.3); }, 0.3),
+      o('Street burst', 'syn', (d, t) => { for (let i = 0; i < 3; i++) streetShot(d, t + i * 0.075, 1 + i * 0.08, 0.7); }, 0.25),
+      o('Laser burst', 'mix', (d, t) => { for (let i = 0; i < 3; i++) { R(d, t + i * 0.085, 'laser2', 0.6, 1.25 + i * 0.05); SUB(d, t + i * 0.085, 110, 40, 0.12, 0.5); } }, 0.2),
+    ]],
+    ['sniper', 'Long rifle from the perch', 'the big shot', [
+      o('Rail shot', 'syn', rail, 0.45),
+      o('Street boom', 'syn', streetBoom, 0.35),
+      o('Boom + deep tail', 'mix', (d, t) => { streetBoom(d, t); R(d, t, 'deep1', 0.45); }, 0.3),
+      o('Rail + casing', 'mix', (d, t) => { rail(d, t); R(d, t + 0.5, 'casing2', 0.3); }, 0.45),
+    ]],
+    ['glint', 'The perch glints', 'the round before the shot', [
+      o('Lens shing', 'syn', (d, t) => { N(d, t, 0.3, { f: 'bandpass', f0: 3000, f1: 9000, q: 4, g: 0.12, a: 0.06 }); T(d, t + 0.05, 0.3, { f0: 5200, g: 0.05 }); }, 0.3),
+      o('Chime', 'syn', (d, t) => { T(d, t, 0.28, { f0: 4200, g: 0.1 }); T(d, t + 0.04, 0.22, { f0: 6300, g: 0.05 }); }, 0.3),
+      o('Sci-fi tick', 'rec', (d, t) => R(d, t, 'uiopen', 0.7)),
+    ]],
+    ['bowDraw', 'Bow: the draw', '', [
+      o('Lit string hum', 'syn', (d, t) => { T(d, t, 0.06, { type: 'sawtooth', f0: 70, f1: 140, g: 0.12, lp: 900, a: 0.26 }); N(d, t, 0.05, { f: 'highpass', f0: 6000, g: 0.05, a: 0.25 }); }),
+      o('Gear and cloth', 'rec', (d, t) => R(d, t, 'gear', 0.6, 1.2)),
+      o('Wood creak', 'syn', (d, t) => N(d, t, 0.06, { f: 'bandpass', f0: 300, f1: 900, q: 9, g: 0.3, a: 0.28 })),
+      o('Silent', 'syn', () => {}),
+    ]],
+    ['bowLoose', 'Bow: the loose', 'no string ringing', [
+      o('Thwip', 'syn', thwip, 0.15),
+      o('Whoosh', 'mix', (d, t) => { R(d, t, 'whs1', 0.9, 1.15); SUB(d, t, 150, 60, 0.08, 0.5); }),
+      o('Lit string zap', 'syn', (d, t) => { Z(d, t, 0.12, { type: 'square', f0: 1200, f1: 180, g: 0.14, q: 10 }); N(d, t, 0.15, { f: 'bandpass', f0: 2500, f1: 700, q: 2, g: 0.3 }); }, 0.15),
+      o('Swish', 'rec', (d, t) => R(d, t, 'swoosh1', 0.8, 1.35)),
+    ]],
+    ['arrowHit', 'An arrow lands', '', [
+      o('Punch thunk', 'rec', (d, t) => R(d, t, 'punch2', 0.85, 1.1)),
+      o('Thunk + bone', 'rec', (d, t) => { R(d, t, 'punch2', 0.8); R(d, t, 'bones', 0.35, 1.3); }),
+      o('Deep thunk', 'syn', (d, t) => { SUB(d, t, 200, 60, 0.1, 0.8); N(d, t, 0.06, { f0: 900, g: 0.6 }); }),
+    ]],
+    ['beam', 'Liner beam', 'the laser blaster', [
+      o('Deep laser', 'syn', (d, t) => { Z(d, t, 0.55, { f0: 110, f1: 104, g: 0.2, q: 6, lp0: 3000, lp1: 700, det: 12, a: 0.02 }); T(d, t, 0.55, { f0: 55, g: 0.35, a: 0.02 }); N(d, t, 0.55, { f: 'highpass', f0: 5000, g: 0.08, a: 0.03 }); Z(d, t + 0.5, 0.1, { type: 'square', f0: 1800, f1: 150, g: 0.12 }); }, 0.3),
+      o('Charge and fire', 'syn', (d, t) => { T(d, t, 0.2, { f0: 300, f1: 1800, g: 0.04, a: 0.18 }); Z(d, t + 0.2, 0.42, { f0: 700, f1: 70, g: 0.22, q: 8 }); SUB(d, t + 0.2, 100, 30, 0.4, 1); }, 0.35),
+      o('Laser + hum', 'mix', (d, t) => { R(d, t, 'laser1', 0.9, 0.85); T(d, t, 0.45, { f0: 60, g: 0.3, a: 0.02 }); }, 0.25),
+      o('Round 1 hum', 'syn', (d, t) => { T(d, t, 0.55, { type: 'sawtooth', f0: 110, f1: 104, g: 0.13, lp: 2400, a: 0.03 }); T(d, t, 0.55, { type: 'sawtooth', f0: 112.5, f1: 106, g: 0.13, lp: 2400, a: 0.03 }); }, 0.1),
+    ]],
+    ['bank', 'Liner bank shot', 'the beam turning off a wall', [
+      o('Deep ricochet zap', 'syn', (d, t) => { Z(d, t, 0.2, { type: 'square', f0: 2600, f1: 500, g: 0.14, q: 12 }); SUB(d, t, 120, 60, 0.1, 0.6); T(d, t, 0.25, { f0: 2200, g: 0.08 }); }, 0.35),
+      o('Metal ping', 'rec', (d, t) => R(d, t, 'metal2', 0.5, 1.5), 0.2),
+      o('Round 1 ping', 'syn', (d, t) => { T(d, t, 0.36, { f0: 2200, g: 0.2 }); T(d, t, 0.3, { f0: 3170, g: 0.12 }); }, 0.2),
+    ]],
+    ['step', 'Closing in', 'running into a group', [
+      o('Footsteps', 'rec', (d, t) => [0, 0.15, 0.3].forEach((x, i) => R(d, t + x, i % 2 ? 'step2' : 'step1', 0.9))),
+      o('Steps + gear', 'rec', (d, t) => { [0, 0.15, 0.3].forEach((x, i) => R(d, t + x, i % 2 ? 'step2' : 'step1', 0.8)); R(d, t, 'gear', 0.4, 1.4); }),
+      o('Synth', 'syn', (d, t) => { for (let i = 0; i < 3; i++) T(d, t + i * 0.15, 0.03, { type: 'square', f0: 180, g: 0.08 }); }),
+    ]],
+    ['flurry', 'Nunchaku flurry', 'five quick blows', [
+      o('Swish + punches', 'rec', (d, t) => { for (let i = 0; i < 5; i++) { R(d, t + i * 0.11, i % 2 ? 'whs2' : 'whs1', 0.5, 1.3); R(d, t + i * 0.11 + 0.06, ['punch1', 'punch2', 'punch3'][i % 3], 0.6, 1.1 + i * 0.03); } }),
+      o('Sword swish + kicks', 'rec', (d, t) => { R(d, t, 'swoosh2', 0.5, 1.6); for (let i = 0; i < 4; i++) R(d, t + 0.08 + i * 0.12, i % 2 ? 'kick2' : 'kick1', 0.55, 1.15); }),
+      o('Deep punches', 'mix', (d, t) => { for (let i = 0; i < 5; i++) { R(d, t + i * 0.11, 'whm1', 0.4, 1.4); R(d, t + i * 0.11 + 0.06, 'punch3', 0.55); SUB(d, t + i * 0.11 + 0.06, 110, 45, 0.07, 0.5); } }),
+      o('Wood clacks', 'syn', (d, t) => { for (let i = 0; i < 5; i++) { const u = t + i * 0.11; N(d, u, 0.03, { f: 'bandpass', f0: 600, f1: 2400, q: 1.4, g: 0.3, a: 0.05 }); N(d, u + 0.07, 0.03, { f: 'bandpass', f0: 1300, q: 5, g: 0.8 }); T(d, u + 0.07, 0.04, { f0: 420, g: 0.15 }); } }),
+    ]],
+    ['rake', 'Suppress', 'the assault rifle raking cover', [
+      o('Deep rake', 'syn', (d, t) => { for (let i = 0; i < 8; i++) deepShot(d, t + i * 0.055, 1 + pick(i, 0, 0.3), 0.45); }, 0.3),
+      o('Rake + casings', 'mix', (d, t) => { for (let i = 0; i < 8; i++) deepShot(d, t + i * 0.055, 1 + pick(i, 0, 0.3), 0.45); R(d, t + 0.35, 'casing1', 0.35); R(d, t + 0.5, 'casing2', 0.25); }, 0.3),
+      o('Street rake', 'syn', (d, t) => { for (let i = 0; i < 8; i++) streetShot(d, t + i * 0.055, 1 + pick(i, 0, 0.4), 0.45); }, 0.25),
+    ]],
+  ]],
+  ['Hits', [
+    ['hitThem', 'We hit them', '', [
+      o('Punch', 'rec', (d, t) => R(d, t, 'punch1', 0.9)),
+      o('Punch + low thump', 'mix', (d, t) => { R(d, t, 'punch3', 0.8); SUB(d, t, 100, 40, 0.15, 0.7); }),
+      o('Deep impact', 'syn', (d, t) => { SUB(d, t, 90, 35, 0.22, 1); N(d, t, 0.1, { f0: 1200, g: 0.6 }); N(d, t, 0.012, { f: 'highpass', f0: 3000, g: 0.4 }); }),
+      o('Round 1 tick', 'syn', (d, t) => { T(d, t, 0.03, { type: 'square', f0: 1200, g: 0.18 }); N(d, t, 0.05, { f: 'bandpass', f0: 2000, g: 0.22 }); }),
+    ]],
+    ['hitUs', 'They hit one of ours', 'should sound worse than ours hitting them', [
+      o('Heavy punch + grunt', 'rec', (d, t) => { R(d, t, 'harder1', 0.9); R(d, t + 0.04, 'grunt1', 0.7); }),
+      o('Heavy punch', 'mix', (d, t) => { R(d, t, 'hardest', 0.9); SUB(d, t, 70, 30, 0.25, 0.8); }),
+      o('Kick + ringing', 'mix', (d, t) => { R(d, t, 'kick1', 0.9); T(d, t + 0.02, 0.6, { f0: 3100, g: 0.025, a: 0.05 }); }),
+      o('Deep hit', 'syn', (d, t) => { N(d, t, 0.1, { f0: 700, g: 0.8 }); SUB(d, t, 80, 30, 0.3, 1); T(d, t + 0.02, 0.5, { f0: 3100, g: 0.025, a: 0.05 }); }),
+    ]],
+    ['crack', 'Their plate cracks', 'armour taking the hit', [
+      o('Metal hit', 'rec', (d, t) => R(d, t, 'metal1', 0.8), 0.2),
+      o('Anvil', 'rec', (d, t) => R(d, t, 'anvil', 0.55, 1.1), 0.2),
+      o('Glass plate', 'rec', (d, t) => R(d, t, 'glass', 0.7, 1.1)),
+      o('Crackle', 'syn', (d, t) => { for (let i = 0; i < 6; i++) N(d, t + i * 0.013, 0.015, { f: 'highpass', f0: 3000, g: 0.45 }); T(d, t, 0.09, { type: 'triangle', f0: 900, f1: 300, g: 0.18 }); }),
+    ]],
+    ['crit', 'Critical hit', 'and the headshot', [
+      o('Slam', 'mix', (d, t) => { R(d, t, 'hardest', 1); SUB(d, t, 55, 25, 0.45, 1); T(d, t, 0.7, { f0: 1320, g: 0.08 }); }, 0.3),
+      o('Bone crack', 'rec', (d, t) => { R(d, t, 'harder2', 0.8); R(d, t + 0.02, 'skull', 0.6); }),
+      o('Deep impact', 'rec', (d, t) => { R(d, t, 'deep2', 0.8); R(d, t, 'punch1', 0.6); }),
+      o('Round 1 arpeggio', 'syn', (d, t) => { arp(d, t, [880, 1320, 1760], 0.05, { type: 'square', g: 0.12, last: 0.25 }); SUB(d, t, 70, 35, 0.25, 0.7); }),
+    ]],
+    ['miss', 'A miss goes past', '', [
+      o('Whoosh past', 'rec', (d, t) => R(d, t, 'whm1', 0.6, 1.5)),
+      o('Whiz', 'syn', (d, t) => N(d, t, 0.16, { f: 'bandpass', f0: 3500, f1: 1100, q: 6, g: 0.3 })),
+      o('Low whoosh', 'syn', (d, t) => N(d, t, 0.3, { f: 'bandpass', f0: 1200, f1: 300, q: 3, g: 0.35, a: 0.08 })),
+    ]],
+    ['ricochet', 'A ricochet', 'the shot sparks off cover', [
+      o('Metal zing', 'mix', (d, t) => { R(d, t, 'metal2', 0.35, 2); T(d, t + 0.02, 0.35, { f0: 2600, f1: 1100, g: 0.1 }); }, 0.25),
+      o('Zing', 'syn', (d, t) => { N(d, t, 0.03, { f: 'highpass', f0: 2000, g: 0.4 }); T(d, t + 0.02, 0.35, { f0: 2600, f1: 1100, g: 0.12 }); }, 0.2),
+      o('Casing on concrete', 'rec', (d, t) => R(d, t, 'casing1', 0.6)),
+      o('Long whine', 'syn', (d, t) => { N(d, t, 0.02, { f: 'highpass', f0: 2500, g: 0.45 }); T(d, t + 0.02, 0.6, { f0: 4000, f1: 700, g: 0.11 }); T(d, t + 0.02, 0.6, { f0: 4060, f1: 720, g: 0.05 }); }, 0.35),
+      o('Steel ping + whine', 'mix', (d, t) => { R(d, t, 'metal1', 0.45, 1.9); T(d, t + 0.04, 0.45, { f0: 3200, f1: 900, g: 0.09 }); }, 0.3),
+      o('Concrete chip', 'mix', (d, t) => { N(d, t, 0.04, { f: 'highpass', f0: 1800, g: 0.6 }); N(d, t + 0.01, 0.12, { f: 'bandpass', f0: 2500, q: 1.5, g: 0.25 }); R(d, t + 0.08, 'casing1', 0.25, 1.4); }, 0.25),
+      o('Double bounce', 'syn', (d, t) => { N(d, t, 0.02, { f: 'highpass', f0: 2200, g: 0.4 }); T(d, t + 0.02, 0.22, { f0: 3000, f1: 1500, g: 0.1 }); N(d, t + 0.2, 0.02, { f: 'highpass', f0: 2200, g: 0.25 }); T(d, t + 0.22, 0.35, { f0: 2200, f1: 800, g: 0.07 }); }, 0.3),
+      o('Anvil ping', 'rec', (d, t) => R(d, t, 'anvil', 0.4, 2.2), 0.25),
+      o('Laser deflect', 'mix', (d, t) => { R(d, t, 'laser2', 0.5, 1.7); T(d, t + 0.03, 0.3, { f0: 2400, f1: 1200, g: 0.06 }); }, 0.25),
+    ]],
+  ]],
+  ['Moments', [
+    ['kill', 'An enemy drops', '', [
+      o('Body fall', 'rec', (d, t) => { R(d, t, 'wooddrop', 0.7, 0.9); R(d, t, 'gear', 0.4, 1.2); }),
+      o('Deep drop', 'syn', (d, t) => { SUB(d, t, 60, 25, 0.45, 1); N(d, t, 0.4, { f0: 300, g: 0.5 }); SUB(d, t + 0.15, 65, 35, 0.15, 0.5); }, 0.35),
+      o('Deep impact', 'rec', (d, t) => R(d, t, 'deep2', 0.8)),
+      o('Round 1 thud', 'syn', (d, t) => { T(d, t, 0.25, { f0: 80, f1: 40, g: 0.9 }); N(d, t, 0.25, { f0: 500, g: 0.45 }); }),
+    ]],
+    ['down', 'One of ours goes down', '', [
+      o('Deep hit + heartbeat', 'mix', (d, t) => { R(d, t, 'deep1', 0.8); heart(d, t + 0.4); }, 0.2),
+      o('Grunt + fall', 'rec', (d, t) => { R(d, t, 'grunt2', 0.7); R(d, t + 0.25, 'wooddrop', 0.6, 0.85); }),
+      o('Heartbeat + ringing', 'syn', (d, t) => { heart(d, t); T(d, t, 1.6, { f0: 4800, g: 0.03, a: 0.2 }); }),
+    ]],
+    ['pin', 'Pinned', 'the bow\'s pin', [
+      o('Thunk + strain', 'mix', (d, t) => { R(d, t, 'punch2', 0.7, 1.2); N(d, t + 0.05, 0.45, { f: 'bandpass', f0: 220, f1: 260, q: 10, g: 0.25 }); }),
+      o('Electric tether', 'syn', (d, t) => { Z(d, t, 0.5, { f0: 120, f1: 110, g: 0.14, q: 5, lp0: 1800, lp1: 900 }); Z(d, t, 0.08, { type: 'square', f0: 1600, f1: 300, g: 0.1 }); }),
+      o('Metal pin', 'rec', (d, t) => R(d, t, 'metal1', 0.5, 1.6)),
+    ]],
+    ['shock', 'Shocked', 'Surge Rounds', [
+      o('Electric box', 'rec', (d, t) => R(d, t, 'electric', 0.9, 1.1)),
+      o('Crackle + buzz', 'syn', (d, t) => { for (let i = 0; i < 7; i++) T(d, t + i * 0.035, 0.025, { type: 'square', f0: pick(i, 300, 1600), g: 0.12 }); T(d, t, 0.3, { type: 'square', f0: 50, g: 0.1, lp: 400 }); }),
+      o('Round 1 synth', 'syn', (d, t) => { for (let i = 0; i < 7; i++) T(d, t + i * 0.035, 0.025, { type: 'square', f0: pick(i, 600, 2400), g: 0.1 }); }),
+    ]],
+    ['heal', 'Patched up', '', [
+      o('Power-up', 'rec', (d, t) => R(d, t, 'powerup', 0.6)),
+      o('Spell', 'rec', (d, t) => R(d, t, 'spell', 0.5)),
+      o('Soft chord', 'syn', (d, t) => [523, 659, 784].forEach((f, i) => T(d, t + i * 0.05, 0.6, { f0: f, g: 0.08, a: 0.08 }))),
+    ]],
+    ['alarm', 'The alarm, backup called', '', [
+      o('Klaxon', 'syn', (d, t) => { for (let i = 0; i < 6; i++) { T(d, t + i * 0.27, 0.25, { type: 'sawtooth', f0: i % 2 ? 277 : 220, g: 0.12, lp: 1500, a: 0.02 }); SUB(d, t + i * 0.27, 70, 50, 0.2, 0.3); } }, 0.3),
+      o('Siren', 'syn', (d, t) => { for (let i = 0; i < 8; i++) T(d, t + i * 0.2, 0.19, { type: 'square', f0: i % 2 ? 850 : 650, g: 0.07, lp: 2000, a: 0.01 }); }, 0.25),
+      o('Sci-fi warning', 'rec', (d, t) => { for (let i = 0; i < 4; i++) R(d, t + i * 0.32, 'uierr', 0.7); }),
+    ]],
+  ]],
+  ['The round', [
+    ['tick', 'A round starts', '', [
+      o('Switch', 'rec', (d, t) => R(d, t, 'switch', 0.7)),
+      o('Sci-fi tick', 'rec', (d, t) => R(d, t, 'uiopen', 0.6)),
+      o('Click', 'syn', (d, t) => { N(d, t, 0.02, { f: 'highpass', f0: 2500, g: 0.25 }); T(d, t + 0.02, 0.12, { f0: 520, g: 0.06 }); }),
+    ]],
+    ['orders', 'Orders open', '', [
+      o('Sci-fi confirm', 'rec', (d, t) => R(d, t, 'uiok', 0.6)),
+      o('Two blips', 'syn', (d, t) => { T(d, t, 0.06, { f0: 880, g: 0.07 }); T(d, t + 0.08, 0.08, { f0: 1320, g: 0.07 }); }),
+    ]],
+    ['win', 'The fight is won', '', [
+      o('Electronic', 'rec', (d, t) => R(d, t, 'winE', 0.7)),
+      o('Snare crash', 'rec', (d, t) => R(d, t, 'snare', 0.7)),
+      o('Orchestral', 'rec', (d, t) => R(d, t, 'winO', 0.6)),
+      o('Synth chord', 'syn', (d, t) => { SUB(d, t, 60, 40, 0.3, 0.8); [110, 165, 220, 277].forEach((f) => T(d, t, 1.2, { type: 'sawtooth', f0: f, g: 0.06, lp: 1400, a: 0.02 })); }, 0.3),
+    ]],
+    ['lose', 'We pull out', '', [
+      o('Electronic', 'rec', (d, t) => R(d, t, 'loseE', 0.7)),
+      o('Orchestral', 'rec', (d, t) => R(d, t, 'loseO', 0.6)),
+      o('Synth fall', 'syn', (d, t) => { T(d, t, 0.45, { type: 'sawtooth', f0: 220, f1: 207, g: 0.09, lp: 900 }); T(d, t + 0.45, 0.9, { type: 'sawtooth', f0: 165, f1: 150, g: 0.09, lp: 700 }); }, 0.3),
+    ]],
+  ]],
+];
+const BY = {}; for (const [, list] of SOUNDS) for (const [id, label, sub, opts] of list) BY[id] = { label, sub, opts };
+const KEY = 'sm-fight-sound-picks-v3';
+let PICK = {}; try { PICK = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { PICK = {}; }
+// The owner's picks (2026-12-11), the default for each sound; Miss changed to Whiz on request.
+const OWNER = { pistol: 'Street crack', assault: 'Street burst', sniper: 'Street boom', glint: 'Sci-fi tick', bowDraw: 'Silent', bowLoose: 'Whoosh', arrowHit: 'Punch thunk', beam: 'Round 1 hum', bank: 'Deep ricochet zap', step: 'Steps + gear', flurry: 'Wood clacks', rake: 'Street rake', hitThem: 'Punch', hitUs: 'Heavy punch + grunt', crack: 'Metal hit', crit: 'Slam', miss: 'Whiz', ricochet: 'Laser deflect', kill: 'Body fall', down: 'Grunt + fall', pin: 'Thunk + strain', shock: 'Crackle + buzz', heal: 'Spell', alarm: 'Klaxon', tick: 'Switch', orders: 'Sci-fi confirm', win: 'Electronic', lose: 'Electronic' };
+const ownerIdx = (id) => Math.max(0, BY[id].opts.findIndex((x) => x.n === OWNER[id]));
+const pickOf = (id) => { const i = PICK[id]; return BY[id].opts[Number.isInteger(i) && i < BY[id].opts.length ? i : ownerIdx(id)]; };
+function save() { try { localStorage.setItem(KEY, JSON.stringify(PICK)); } catch (e) {} showPicks(); }
+function showPicks() { $('picks').value = Object.entries(BY).map(([id, s]) => `${s.label}: ${pickOf(id).n}`).join('\n'); }
+// Play a sound: its pick, or a given option.
+let SOLO = null; const MUTE = new Set(); let logN = 0;
+const US = new Set(['hitUs', 'down', 'lose']);
+function sfx(name, at = 0, pan = 0, opt = null) {
+  audio(); const s = BY[name]; if (!s) return; const op = opt || pickOf(name);
+  if (!opt) { // in a round: name it, list it, light its row; solo and mute apply
+    const heard = !MUTE.has(name) && (!SOLO || SOLO === name);
+    callOut(name, op, heard);
+    if (!heard) return;
+  }
+  op.f(out(pan, op.wet), ac.currentTime + 0.03 + at);
+}
+function callOut(name, op, heard) {
+  const lbl = BY[name].label;
+  if (heard) { const c = document.createElement('div'); if (US.has(name)) c.className = 'us'; c.textContent = `♪ ${lbl}`; const box = $('nowp'); box.appendChild(c); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => c.remove(), 1700); }
+  const row = document.querySelector(`.snd[data-s="${name}"]`); if (row && heard) { row.classList.add('lit'); setTimeout(() => row.classList.remove('lit'), 900); }
+  const log = $('log'); if (!logN) log.innerHTML = ''; logN++;
+  const b = document.createElement('button'); b.dataset.s = name; b.innerHTML = `<span></span><small></small>`;
+  b.firstChild.textContent = `${logN}. ${lbl}`; b.lastChild.textContent = heard ? op.n : `${op.n} · muted`; if (!heard) b.style.opacity = 0.45;
+  log.appendChild(b);
+}
+function soloText() { $('soloing').textContent = SOLO ? `Solo: only "${BY[SOLO].label}" plays in the round.` : MUTE.size ? `Muted in the round: ${[...MUTE].map((m) => BY[m].label).join(', ')}.` : ''; }
+
+// ---------- the board ----------
+$('board').innerHTML = SOUNDS.map(([g, list]) => `<h3>${g}</h3>` + list.map(([id, label, sub, opts]) => `<div class="snd" data-s="${id}"><div class="nm"><b>${label}</b><span>${sub}</span></div><div class="opts">${opts.map((op, i) => `<button class="opt" data-s="${id}" data-i="${i}" data-src="${op.src}"><span class="pick">▶ ${op.n}</span><span class="tag">${{ rec: 'Rec', syn: 'Synth', mix: 'Mix' }[op.src]}${op.n === OWNER[id] ? ' · your pick' : ''}</span></button>`).join('')}</div><div class="tools"><button class="hear" data-hear="${id}">▶ Hear pick</button><button class="solo" data-solo="${id}" aria-pressed="false">Solo</button><button class="mute" data-mute="${id}" aria-pressed="false">Mute</button></div></div>`).join('')).join('');
+function markPicks() { document.querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', pickOf(b.dataset.s) === BY[b.dataset.s].opts[+b.dataset.i])); }
+function markTools() { document.querySelectorAll('[data-solo]').forEach((b) => b.setAttribute('aria-pressed', SOLO === b.dataset.solo)); document.querySelectorAll('[data-mute]').forEach((b) => b.setAttribute('aria-pressed', MUTE.has(b.dataset.mute))); soloText(); }
+$('log').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; audio(); await load(); sfx(b.dataset.s, 0, 0, pickOf(b.dataset.s)); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300); });
+$('board').addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-hear],[data-solo],[data-mute]');
+  if (t) {
+    if (t.dataset.hear) { audio(); await load(); sfx(t.dataset.hear, 0, 0, pickOf(t.dataset.hear)); return; }
+    if (t.dataset.solo) { SOLO = SOLO === t.dataset.solo ? null : t.dataset.solo; if (SOLO) MUTE.delete(SOLO); }
+    if (t.dataset.mute) { const m = t.dataset.mute; MUTE.has(m) ? MUTE.delete(m) : MUTE.add(m); if (SOLO === m) SOLO = null; }
+    markTools(); return;
+  }
+  const b = e.target.closest('.opt'); if (!b) return;
+  const id = b.dataset.s, i = +b.dataset.i; PICK[id] = i; save(); markPicks();
+  audio(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 700);
+  if (!loadedAll) await load(); sfx(id, 0, 0, BY[id].opts[i]);
+});
+// ---------- the stage ----------
+const SV = $('stage'), NS = 'http://www.w3.org/2000/svg';
+const el = (tag, at, parent = SV) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); parent.appendChild(n); return n; };
+const START = {
+  ours: { st: [34, 36, 'ST', 'Static', 30], ma: [70, 178, 'MA', 'Mantis', 30], sa: [128, 196, 'SA', 'Sampan', 25], bu: [40, 128, 'BU', 'Buffer', 28], gh: [150, 150, 'GH', 'Ghost', 30] },
+  them: { e1: [282, 128, '1', 'enforcer 1', 25], e2: [306, 58, '2', 'enforcer 2', 25], e3: [236, 74, '3', 'enforcer 3', 20], hg: [322, 184, 'H', 'hired gun', 20] },
+};
+let U = {};
+function drawStage(hp = {}) {
+  SV.innerHTML = '';
+  el('rect', { x: 0, y: 0, width: 360, height: 230, fill: '#0d1015' });
+  for (let i = 0; i < 5; i++) el('rect', { x: 196 + (i % 3) * 52, y: i < 3 ? 100 : 150, width: 40, height: 12, fill: ['#2e6f6a', '#6b6430', '#4f3f7a'][i % 3], opacity: 0.55 });
+  for (let i = 0; i < 4; i++) el('rect', { x: 20 + i * 44, y: 96 + (i % 2) * 70, width: 34, height: 10, fill: ['#6a2d3c', '#2e6f6a'][i % 2], opacity: 0.5 });
+  el('path', { d: 'M8 8 h52 v52 h-52z', fill: 'none', stroke: '#2a303b', 'stroke-dasharray': '3 3' });
+  el('text', { x: 34, y: 70, fill: '#8a93a6', 'font-size': 8, 'text-anchor': 'middle', 'font-family': 'Rajdhani', 'letter-spacing': 1 }).textContent = 'PERCH';
+  U = {};
+  for (const side of ['ours', 'them']) for (const [id, [x, y, short, name, max]] of Object.entries(START[side])) {
+    const g = el('g', { class: 'u', transform: `translate(${x} ${y})` }); g.style.transition = 'transform .45s ease, opacity .5s';
+    const c = side === 'ours' ? '#3de8d8' : '#ff3d5f';
+    el('circle', { r: 13, fill: '#161a21', stroke: c, 'stroke-width': 2.5 }, g);
+    el('text', { fill: '#e9ecf1' }, g).textContent = short;
+    el('rect', { x: -12, y: 16, width: 24, height: 3, fill: '#2a303b' }, g);
+    const bar = el('rect', { x: -12, y: 16, width: 24, height: 3, fill: '#5fe0a5' }, g);
+    const h = hp[id] ?? max; bar.setAttribute('width', 24 * h / max);
+    U[id] = { x, y, home: [x, y], g, bar, hp: h, max, name, side };
+  }
+}
+const tm = [];
+const later = (ms, fn) => { const my = token; tm.push(setTimeout(() => { if (my === token) fn(); }, ms)); };
+const fx = {
+  line(a, b, col, w = 1.6, ms = 260) { const n = el('line', { x1: U[a].x, y1: U[a].y, x2: U[b].x, y2: U[b].y, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }); n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards' }); later(ms + 30, () => n.remove()); },
+  arrow(a, b, ms) { const n = el('line', { x1: -6, y1: 0, x2: 6, y2: 0, stroke: '#f2d541', 'stroke-width': 2 }); const ang = Math.atan2(U[b].y - U[a].y, U[b].x - U[a].x) * 180 / Math.PI; n.animate([{ transform: `translate(${U[a].x}px,${U[a].y}px) rotate(${ang}deg)` }, { transform: `translate(${U[b].x}px,${U[b].y}px) rotate(${ang}deg)` }], { duration: ms, fill: 'forwards' }); later(ms + 20, () => n.remove()); },
+  dmg(id, txt, col = '#e9ecf1') { const u = U[id]; const n = el('text', { x: u.x, y: u.y - 18, fill: col, class: 'dmg' }); n.textContent = txt; n.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-16px)', opacity: 0 }], { duration: 900, fill: 'forwards' }); later(950, () => n.remove()); },
+  flash(id, col) { const c = U[id].g.querySelector('circle'); c.animate([{ fill: col }, { fill: '#161a21' }], { duration: 300 }); },
+  hp(id, dmg) { const u = U[id]; u.hp = Math.max(0, u.hp - dmg); u.bar.setAttribute('width', 24 * u.hp / u.max); u.bar.setAttribute('fill', u.hp / u.max < 0.4 ? '#ff4a4a' : '#5fe0a5'); },
+  kill(id) { const u = U[id]; u.g.style.opacity = 0.25; el('path', { d: 'M-8 -8 L8 8 M8 -8 L-8 8', stroke: '#ff4a4a', 'stroke-width': 2.5 }, u.g); },
+  move(id, to) { const u = U[id]; u.x = to[0]; u.y = to[1]; u.g.setAttribute('transform', `translate(${to[0]} ${to[1]})`); },
+  ring(id, col) { const u = U[id]; const n = el('circle', { cx: u.x, cy: u.y, r: 14, fill: 'none', stroke: col, 'stroke-width': 2 }); n.animate([{ r: 14, opacity: 1 }, { r: 26, opacity: 0 }], { duration: 500, fill: 'forwards' }); later(520, () => n.remove()); },
+  dim(on) { SV.style.transition = 'filter .4s'; SV.style.filter = on ? 'saturate(.3) brightness(.65)' : ''; },
+  say(txt) { $('say').textContent = txt; },
+};
+const pan = (id) => (U[id].x - 180) / 180 * 0.7;
+const res = (a, t, r) => { // a shot's result on its target at time t (s)
+  const s = r.us ? 'hitUs' : 'hitThem';
+  later(t * 1000, () => {
+    if (r.miss) { sfx(r.ric ? 'ricochet' : 'miss', 0, pan(a.target)); fx.dmg(a.target, 'miss', '#8a93a6'); return; }
+    if (r.crack) { sfx('crack', 0, pan(a.target)); fx.dmg(a.target, 'CRACK', '#f2d541'); return; }
+    if (r.supp) { fx.ring(a.target, '#b48cff'); return; }
+    sfx(r.crit ? 'crit' : r.arrow ? 'arrowHit' : s, 0, pan(a.target)); fx.flash(a.target, r.us ? '#ff4a4a' : '#ffffff');
+    fx.dmg(a.target, r.label || `−${r.dmg}`, r.crit ? '#f2d541' : '#e9ecf1'); fx.hp(a.target, r.dmg);
+    if (r.kill) later(90, () => { sfx('kill', 0, pan(a.target)); fx.kill(a.target); });
+    if (r.down) { sfx('down', 0.05, pan(a.target)); fx.kill(a.target); fx.dim(true); later(1400, () => fx.dim(false)); }
+  });
+};
+// Each kind: dur = how long the stage plays it today, in ms (ui/fightstage.js MS); play = its sound and picture from t (s).
+const KIND = {
+  sniper: { dur: 1600, play: (a, t) => { later(t * 1000, () => { sfx('glint', 0, -0.8); fx.ring('st', '#f2d541'); }); later((t + 0.45) * 1000, () => { sfx('sniper', 0, -0.8); fx.line('st', a.target, '#f2d541', 1.2, 500); }); res(a, t + 0.52, a.r); } },
+  bow: { dur: 560 + 300, play: (a, t) => { later(t * 1000, () => sfx('bowDraw', 0, pan(a.who))); later((t + 0.3) * 1000, () => { sfx('bowLoose', 0, pan(a.who)); fx.arrow(a.who, a.target, 220); }); res(a, t + 0.52, { ...a.r, arrow: !a.r.miss }); } },
+  pin: { dur: 760 + 300, play: (a, t) => { later(t * 1000, () => sfx('bowDraw', 0, pan(a.who))); later((t + 0.3) * 1000, () => { sfx('bowLoose', 0, pan(a.who)); fx.arrow(a.who, a.target, 220); }); later((t + 0.52) * 1000, () => { sfx('pin', 0, pan(a.target)); fx.dmg(a.target, 'PINNED', '#f2d541'); fx.ring(a.target, '#f2d541'); }); } },
+  beam: { dur: 620 + 520, play: (a, t) => { later(t * 1000, () => { sfx('beam', 0, pan(a.who)); fx.line(a.who, a.target, '#3de8d8', 3.2, 560); }); res(a, t + 0.12, a.r); if (a.bank) { later((t + 0.5) * 1000, () => { sfx('bank', 0, pan(a.target)); fx.line(a.target, a.bank, '#3de8d8', 2.4, 420); }); res({ target: a.bank }, t + 0.58, a.br); } } },
+  flurry: { dur: 600 + 550, play: (a, t) => { const tg = U[a.target]; later(t * 1000, () => { sfx('step', 0, pan(a.who)); fx.move(a.who, [tg.x - 20, tg.y + 10]); }); later((t + 0.55) * 1000, () => sfx('flurry', 0, pan(a.target))); for (let i = 0; i < 5; i++) later((t + 0.62 + i * 0.11) * 1000, () => fx.flash(a.target, '#ffffff')); res(a, t + 1.12, { ...a.r, quiet: true }); later((t + 1.5) * 1000, () => fx.move(a.who, U[a.who].home)); } },
+  assault: { dur: 240 + 150, play: (a, t) => { for (let i = 0; i < 3; i++) later((t + i * 0.075) * 1000, () => fx.line(a.who, a.target, '#ffd27a', 1.2, 160)); later(t * 1000, () => sfx('assault', 0, pan(a.who))); res(a, t + 0.2, a.r); } },
+  rake: { dur: 700, play: (a, t) => { later(t * 1000, () => sfx('rake', 0, pan(a.who))); a.targets.forEach((tg, i) => { for (let k = 0; k < 2; k++) later((t + (i * 2 + k) * 0.07) * 1000, () => fx.line(a.who, tg, '#ffd27a', 1, 140)); res({ target: tg }, t + 0.1 + i * 0.12, { supp: true }); }); } },
+  shoot: { dur: 240, play: (a, t) => { later(t * 1000, () => { sfx('pistol', 0, pan(a.who)); fx.line(a.who, a.target, '#ff8095', 1.4, 200); }); res(a, t + 0.07, { ...a.r, us: true }); } },
+  alarm: { dur: 1800, play: (a, t) => later(t * 1000, () => { sfx('alarm', 0, 0.6); fx.say('Enforcer 3 gets a call out. Backup is coming.'); }) },
+  win: { dur: 1300, play: (a, t) => later(t * 1000, () => { sfx('win'); fx.say('The yard is ours.'); }) },
+};
+const ROUNDS = {
+  good: { label: 'A good round', hp: {}, acts: [
+    { who: 'st', k: 'sniper', target: 'e2', r: { dmg: 25, crit: true, kill: true, label: 'HEADSHOT' }, solo: true, say: 'Static fires from the perch: a headshot.' },
+    { who: 'sa', k: 'bow', target: 'e1', r: { dmg: 12 }, say: 'Sampan looses an arrow into enforcer 1.' },
+    { who: 'bu', k: 'beam', target: 'hg', r: { dmg: 10 }, bank: 'e3', br: { dmg: 8 }, say: 'Buffer’s beam turns off the wall into enforcer 3.' },
+    { who: 'gh', k: 'flurry', target: 'e3', r: { dmg: 12, kill: true }, say: 'Ghost closes in and the rods do the rest.' },
+    { who: 'ma', k: 'assault', target: 'e1', r: { miss: true }, say: 'Mantis’s burst goes wide.' },
+    { who: 'e1', k: 'shoot', target: 'gh', r: { dmg: 9 }, enemy: true, say: 'Enforcer 1 hits Ghost.' },
+    { who: 'hg', k: 'shoot', target: 'sa', r: { miss: true, ric: true }, enemy: true, say: 'The hired gun’s shot sparks off the stall by Sampan.' },
+  ] },
+  bad: { label: 'A bad round', hp: {}, acts: [
+    { who: 'ma', k: 'rake', targets: ['e1', 'e3', 'hg'], say: 'Mantis rakes their cover: heads down over there.' },
+    { who: 'sa', k: 'bow', target: 'e3', r: { miss: true }, say: 'Sampan’s arrow misses.' },
+    { who: 'bu', k: 'beam', target: 'e2', r: { crack: true }, say: 'Buffer’s beam cracks enforcer 2’s plate.' },
+    { who: 'e1', k: 'shoot', target: 'gh', r: { dmg: 30, crit: true, down: true, label: 'DOWN' }, enemy: true, solo: true, dur: 240 + 1450, say: 'Enforcer 1 catches Ghost square. Ghost is down.' },
+    { who: 'hg', k: 'shoot', target: 'bu', r: { dmg: 8 }, enemy: true, say: 'The hired gun hits Buffer.' },
+    { who: 'e3', k: 'shoot', target: 'ma', r: { dmg: 5 }, enemy: true, say: 'Enforcer 3 clips Mantis, half aimed.' },
+    { who: 'e3', k: 'alarm', solo: true, enemy: true },
+  ] },
+  finish: { label: 'The finish', hp: { e1: 6, hg: 4, e2: 0, e3: 0 }, dead: ['e2', 'e3'], acts: [
+    { who: 'sa', k: 'pin', target: 'hg', say: 'Sampan pins the hired gun to the shutter.' },
+    { who: 'ma', k: 'assault', target: 'hg', r: { dmg: 8, kill: true }, say: 'Mantis finishes him.' },
+    { who: 'st', k: 'sniper', target: 'e1', r: { dmg: 25, crit: true, kill: true, label: 'HEADSHOT' }, solo: true, say: 'The last one runs for the gate. Static doesn’t let him.' },
+    { who: 'st', k: 'win', solo: true },
+  ] },
+};
+function schedule(acts, mode) { // start times in s
+  let end = 0, last = -1, out = [], seenEnemy = false, fresh = true; // fresh: the next shot starts a new volley, after whatever is playing
+  for (const a of acts) {
+    const dur = (a.dur || KIND[a.k].dur) / 1000;
+    let t;
+    if (mode === 'seq') t = end + (out.length ? 0.16 : 0);
+    else if (a.solo || fresh) { t = out.length ? end + 0.12 : 0; fresh = !!a.solo; }
+    else if (a.enemy && !seenEnemy) t = last + 0.35;
+    else t = last + 0.17;
+    if (a.enemy) seenEnemy = true;
+    out.push(t); last = t; end = Math.max(end, t + dur);
+  }
+  return { times: out, end };
+}
+function clockText() {
+  const r = ROUNDS[S.round]; const a = schedule(r.acts, 'seq').end, b = schedule(r.acts, 'lap').end;
+  $('clock').innerHTML = `This round: <b>${a.toFixed(1)} s</b> one at a time · <b>${b.toFixed(1)} s</b> overlapping`;
+}
+function reset() { token++; tm.forEach(clearTimeout); tm.length = 0; playing.forEach((n) => { try { n.stop(); } catch (e) {} }); playing = []; const r = ROUNDS[S.round]; drawStage(r.hp); (r.dead || []).forEach((id) => fx.kill(id)); fx.dim(false); }
+async function play() {
+  audio(); await load(); reset(); logN = 0; $('log').innerHTML = ''; $('nowp').innerHTML = ''; const r = ROUNDS[S.round]; const { times, end } = schedule(r.acts, S.mode);
+  sfx('tick'); fx.say(`${r.label}: round 2.`);
+  r.acts.forEach((a, i) => { const t = times[i] + 0.35; KIND[a.k].play(a, t); if (a.say) later(t * 1000, () => fx.say(a.say)); });
+  later((end + 0.9) * 1000, () => sfx('orders'));
+}
+// ---------- controls ----------
+function seg(id, key, opts, after) {
+  const box = $(id); box.innerHTML = opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${S[key] === v}">${l}</button>`).join('');
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); after && after(); });
+}
+seg('roundSeg', 'round', [['good', 'Good'], ['bad', 'Bad'], ['finish', 'Finish']], () => { reset(); clockText(); fx.say('Press Play.'); });
+seg('modeSeg', 'mode', [['seq', 'One at a time (today)'], ['lap', 'Overlapping']]);
+seg('radioSeg', 'radio', [['off', 'Off'], ['on', 'On']]);
+$('play').addEventListener('click', play);
+$('vol').addEventListener('input', (e) => { S.vol = +e.target.value; if (master) master.gain.value = S.vol; });
+$('copy').addEventListener('click', async () => {
+  const txt = 'Fight sound picks\n' + $('picks').value;
+  try { await navigator.clipboard.writeText(txt); $('copied').textContent = 'Copied.'; } catch (e) { $('picks').select(); $('copied').textContent = 'Selected: copy it from the box.'; }
+});
+$('resetPicks').addEventListener('click', () => { PICK = {}; save(); markPicks(); });
+drawStage(); clockText(); markPicks(); showPicks(); markTools();
+try { load(); } catch (e) {} // fetch and decode the recordings as the page opens, so the first tap plays at once
+}
+</script>
+</body>
+</html>

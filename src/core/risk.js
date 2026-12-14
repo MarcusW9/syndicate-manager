@@ -40,8 +40,8 @@ export function assessJob(template, crew, approach, { watched = 0, intel = null,
   let weakest = null; // the key stat the crises are hardest on, with who rolls it (2026-11-05: the plan bar names it)
   for (const stat of template.keyStats) {
     // Wheels takes the piloting rolls alone from the van when that beats the team's roll (core/mission.js rollerFor).
-    const team = crewRoll(crew, stat, { approach, recommended: template.crewSize, watched, intel });
-    const atWheel = stat === 'piloting' && wheels ? crewRoll([wheels], stat, { wheel: true, approach, watched, intel }) : null;
+    const team = crewRoll(crew, stat, { approach, recommended: template.crewSize, watched, intel, opening: true }); // opening: the job's first rolls (core/crew.js pacedRoll)
+    const atWheel = stat === 'piloting' && wheels ? crewRoll([wheels], stat, { wheel: true, approach, watched, intel, opening: true }) : null;
     const best = atWheel && atWheel.value >= team.value ? atWheel : team;
     const chance = successChance(best.value, target);
     // need: the d20 a typical crisis roll on this stat needs (2026-12-05: shown as the crises' row in What they'll meet).

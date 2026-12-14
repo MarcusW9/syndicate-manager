@@ -147,6 +147,8 @@ test('an Apex drop moves no roll in the shared stream', () => {
     let s = createNewGame({ seed, startCrew: 'fresh' });
     s.jobs = [];
     addOffer(s, 'clinic');
+    // No Curious runner (a born trait, 2026-12-12): their own find draws a piece too, and the forced Apex would make that one Apex as well.
+    for (const op of s.crew) op.traits = op.traits.filter((t) => t !== 'curious');
     s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, templateById('clinic').crewSize).map((o) => o.id), 'stealth');
     return autoRun(s, 'steady');
   };

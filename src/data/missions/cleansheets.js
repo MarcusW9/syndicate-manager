@@ -76,7 +76,7 @@ export const CLEAN_SHEETS = {
     },
     {
       id: 'clinic_address',
-      situations: ['police'],
+      situations: ['police', 'law'],
       after: 1,
       order: 0,
       text: 'A Wet Sleeve officer taps the clinic address on a bundle. He wants to know why a basement needs so many clean sheets.',

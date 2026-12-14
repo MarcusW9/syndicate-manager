@@ -19,6 +19,10 @@ import { isClutch } from '../core/director.js';
 import { GLOW_COLOURS } from './art.js';
 import { foeFace } from './fightsides.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
+import { stepSounds } from './sound.js';
+
+/** A fight's end that plays the win sting (`how`, core/runfight.js b.end.result). */
+const WON = new Set(['won', 'held']);
 
 /** How long a step takes at each pace (Watch is 1). Resolve cuts to the end of the round. */
 export const PACE_K = { watch: 1, fast: 0.6, resolve: 0 };
@@ -27,7 +31,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220 };
+const MS = { suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -40,6 +44,24 @@ export const FALL = {
 const mid = (a, b) => [Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2)];
 const same = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
 const enemyId = (n) => `e:${n}`;
+
+const FALLEN = new Set(['down', 'dead']);
+/**
+ * The stage with every fallen unit kept where it is drawn (2026-12-12): standing units bound from spot to spot each round
+ * (core/fightmap.js layoutFight, `bound`), so a unit falls where it stood that round and its body stays there, wherever
+ * the layout would put it now. Pure; a unit not drawn yet (a page opened mid-fight) takes the layout's place.
+ */
+export function holdFallen(prev, stage) {
+  if (!stage?.units || !prev) return stage;
+  let units = null;
+  for (const [id, u] of Object.entries(stage.units)) {
+    const p = prev[id];
+    if (!FALLEN.has(u.stance) || !p || HIDDEN.has(p.stance) || same(p.at, u.at)) continue;
+    units ??= { ...stage.units };
+    units[id] = { ...u, at: p.at, mark: null };
+  }
+  return units ? { ...stage, units } : stage;
+}
 
 /** A unit's place for the exchange: where it is while the round's shots fly (before the round's ending moves). */
 function during(u, before, van) {
@@ -55,7 +77,7 @@ function during(u, before, van) {
  * each { t, dur, do, ... }; final, everyone's place and stance when the round is over (the same at every pace).
  */
 export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0 } = {}) {
-  const stage = cue.stage;
+  const stage = holdFallen(prev, cue.stage);
   const units = stage.units;
   const K = PACE_K[pace] ?? 1;
   const tween = K > 0 && !reduced;
@@ -190,6 +212,55 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // resting look is the status itself (STATUS_LOOK pinned and shorted), put on here and kept by the next snapshot.
       push({ do: 'pin', to: enemyId(l.guard), short: l.payload === 'surgeArrow', dur: ms(MS.pin) });
       adv(MS.pin);
+    } else if ((rule === 'chill' || rule === 'freeze') && l.guard != null && units[enemyId(l.guard)]) {
+      // Ice Rounds (2026-12-11, the owner's pick "Frost on the body", then "Second chill: frozen, then shattered"; docs/mockups/ability-lab/abilities/chill.js):
+      // chill frosts the body; chillHeld turns its aim pale and still (SHOT HELD); neverFired breaks that held aim into shards; freeze closes the ice block
+      // (FROZEN, BRITTLE); frozenRound says the frozen body lets its turn go. The resting looks are STATUS_LOOK chilled and frozen.
+      const len = l.key === 'chillCloud' || l.key === 'freezeCloud' ? MS.cloudChill : MS.cryo; // the Frost Grenade's cloud has already frosted the body: a short beat
+      push({ do: 'cryo', to: enemyId(l.guard), key: l.key, dur: ms(len) });
+      adv(len);
+    } else if (rule === 'revive' && l.key === 'jumpStart' && l.actor && units[l.actor] && l.targetId && units[l.targetId]) {
+      // Jump Start (2026-12-12, the owner's pick "Arc across the floor"; jumpstart.js): from where they stand, a crackling arc leaps from the
+      // runner to the crewmate who just fell; the body convulses in a cyan ring of sparks and snaps upright, the bar at the HP it came back with.
+      push({ do: 'jumpStart', from: l.actor, to: l.targetId, hp: l.hpLeft ?? null, heal: l.hpHeal ?? 0, dur: ms(MS.jump) });
+      adv(MS.jump);
+    } else if (rule === 'throw' && (l.key === 'fragGrenade' || l.key === 'fragAgain')) {
+      // The Frag Grenade (2026-12-11, the owner's pick "Bounce, fireball", without the fuse wait; frag.js): lobbed short, it skips twice into
+      // the group and goes off as it stops: a fireball, a ring, dark smoke rolling out, each body thrown back a step. A Grenadier's second
+      // blast (fragAgain) is a second fireball in the smoke, a little off the first. The blast lines after carry the numbers.
+      const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
+      const again = l.key === 'fragAgain'; const len = again ? MS.fragAgain : MS.frag;
+      push({ do: 'fragBlast', from: l.actor, targets: at, again, dur: ms(len) });
+      adv(len);
+    } else if (rule === 'blast' && l.guard != null && units[enemyId(l.guard)]) {
+      const fell = l.key === 'fragOut';
+      push({ do: 'blastHit', to: enemyId(l.guard), fell, cracked: l.key === 'fragCrack', left: fell ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(MS.blastHit) });
+      adv(MS.blastHit);
+    } else if (rule === 'throw' && l.key === 'grenadierPop') {
+      // A Grenadier's second burst (2026-12-11, the owner's pick "Second pop in the cloud"; grenadier.js): the canister pops again inside the
+      // cloud, and a denser one surges over the group, freezing each as its edge arrives. The freezeCloud lines after only make sure.
+      const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
+      push({ do: 'frostCloud', pop: true, targets: at, dur: ms(MS.pop) });
+      adv(MS.pop);
+    } else if (rule === 'throw' && l.key === 'frostGrenade' && l.actor && units[l.actor]) {
+      // The Frost Grenade (2026-12-11, the owner's pick "Canister and cloud", billowing; frostgrenade.js): the canister lobbed into the
+      // group, a hiss, then a low cloud billowing out over every enemy it chills, frosting each as its edge arrives; it thins on its own after.
+      const at = (l.targets ?? []).map(enemyId).filter((c) => units[c]);
+      push({ do: 'frostCloud', from: l.actor, targets: at, dur: ms(MS.grenade) });
+      adv(MS.grenade);
+    } else if (rule === 'shatter' && l.guard != null && units[enemyId(l.guard)]) {
+      // The brittle hit's shatter (after the hit's own line): the block bursts; on a kill the shards fly on into the next of the group (shardHit/shardOut).
+      const to = enemyId(l.guard);
+      if (l.key === 'shardHit' || l.key === 'shardOut') {
+        const from = l.jumpFrom != null && units[enemyId(l.jumpFrom)] ? enemyId(l.jumpFrom) : to;
+        push({ do: 'shard', from, to, fell: l.key === 'shardOut', left: l.key === 'shardOut' ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(MS.shard) });
+        adv(MS.shard);
+      } else {
+        const next = lines[i + 1];
+        const toward = next?.rule === 'shatter' && next.jumpFrom === l.guard && units[enemyId(next.guard)] ? enemyId(next.guard) : null;
+        push({ do: 'shatter', to, fell: l.key === 'shatterOut', toward, dur: ms(MS.shatter) });
+        adv(MS.shatter * (toward ? 0.6 : 1));
+      }
     } else if (rule === 'overwatch' && (l.key === 'sniperMoves' || l.key === 'sniperRelocates')) {
       // The sniper slips off a threatened perch (2026-12-09, FIGHT.sniper; the Ability Lab's scope card): dust, a short slide along the ledge, MOVING.
       push({ do: 'camera', focus: ['perch', ...(l.guard != null ? [enemyId(l.guard)] : [])] });
@@ -217,7 +288,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       adv(MS.flank);
     } else if (rule === 'shot' && l.guard != null && l.targetId) {
       const fell = l.key === 'shotDown' || l.key === 'shotDead';
-      const fall = fell && units[l.targetId]?.side === 'crew' ? (l.key === 'shotDead' ? 'dead' : 'door') : null;
+      // Jump Start (2026-12-12): a runner jolted straight back up by the next line never holds at death's door: the shot plays, then the arc.
+      const saved = l.key === 'shotDown' && lines[i + 1]?.rule === 'revive' && lines[i + 1]?.targetId === l.targetId;
+      const fall = fell && !saved && units[l.targetId]?.side === 'crew' ? (l.key === 'shotDead' ? 'dead' : 'door') : null;
       const by = enemyId(l.guard);
       if (fall) fallIn(l.targetId, units[by] ? by : null, fall);
       const len = MS.fire * (fall ? FALL[fall].slow : 1);
@@ -412,6 +485,51 @@ export function forceEffect(cue, kind) {
     const [ga, gb] = [guard(a), guard(b)];
     if (ga) ga.st = ['pinned']; if (gb) gb.st = ['shorted'];
     c.lines = [L({ rule: 'pin', key: 'pin', guard: a, payload: 'pinningShot' }), L({ rule: 'pin', key: 'shortOut', guard: b, payload: 'surgeArrow' })];
+  } else if (kind === 'cryo') {
+    // Ice Rounds (2026-12-11): the last body frosted with its shot held, the first frozen by a second chill, then a brittle hit shatters it
+    // and a shard flies on into the second.
+    const z = foes[foes.length - 1]; const [ga, gb, gz] = [guard(a), guard(b), guard(z)];
+    if (gz && z !== a && z !== b) gz.st = ['chilled']; if (ga) { ga.out = true; ga.hp = 0; ga.st = undefined; } units[`e:${a}`].stance = 'down';
+    const max = Math.max(3, gb?.max ?? 3); if (gb) { gb.max = max; gb.hp = max - 1; }
+    c.lines = [
+      ...(z !== a && z !== b ? [L({ rule: 'chill', key: 'chill', guard: z, actor: crew[0] }), L({ rule: 'chill', key: 'chillHeld', guard: z })] : []),
+      L({ kind: 'crew', rule: 'attack', key: 'attackHit', actor: crew[0], guard: a, success: true, damage: 1, hpDamage: 10, hpLeft: 30 }),
+      L({ rule: 'freeze', key: 'freeze', guard: a, actor: crew[0] }),
+      L({ kind: 'crew', rule: 'attack', key: 'attackOut', actor: crew[1], guard: a, success: true, damage: 3, hpDamage: 30, hpLeft: 0, dropped: true, shatter: true }),
+      L({ rule: 'shatter', key: 'shatterOut', guard: a, actor: crew[1] }),
+      L({ rule: 'shatter', key: 'shardHit', guard: b, jumpFrom: a, actor: crew[1], success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, left: max - 1, max }),
+    ];
+  } else if (kind === 'grenade') {
+    // The Frost Grenade (2026-12-11): the first runner throws at the whole of the foes (one group here), each chilled, each shot held.
+    for (const n of foes) { const g = guard(n); if (g) g.st = ['chilled']; }
+    c.lines = [L({ rule: 'throw', key: 'frostGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => L({ rule: 'chill', key: 'chillCloud', guard: n, actor: crew[0] })), ...foes.map((n) => L({ rule: 'chill', key: 'chillHeld', guard: n }))];
+  } else if (kind === 'jumpstart') {
+    // Jump Start (2026-12-12): the last runner is shot down, and the first jolts them back up with 10 HP.
+    const v = crew[crew.length - 1]; const ru = units[v];
+    c.lines = [L({ kind: 'guard', rule: 'shot', key: 'shotDown', guard: a, targetId: v, success: true, damage: 3, hpDamage: 30, down: true }),
+      L({ rule: 'revive', key: 'jumpStart', actor: crew[0], targetId: v, success: true, heal: 1, hpHeal: 10, hpLeft: 10 })];
+    if (ru) ru.stance = 'up';
+  } else if (kind === 'suppress') {
+    // Suppress (2026-12-13, Rake the line, and keep firing): the first runner rakes the enemies (landed), then the round's other shots
+    // play under the sustained fire: two shots at half go wide, one grazes, and a runner fires back.
+    const v = crew[crew.length - 1], w = crew[1] ?? crew[0];
+    c.lines = [L({ rule: 'suppress', key: 'suppressOk', actor: crew[0], targets: foes, success: true }),
+      L({ kind: 'guard', rule: 'shot', key: 'shotMiss', guard: a, targetId: v, success: false }),
+      L({ kind: 'guard', rule: 'shot', key: 'shotMiss', guard: foes[1], targetId: w, success: false }),
+      L({ kind: 'guard', rule: 'shot', key: 'shotHit', guard: foes[foes.length - 1], targetId: v, success: true, damage: 1, hpDamage: 6 })];
+  } else if (kind === 'frag') {
+    // The Frag Grenade (2026-12-11): the first runner's, as a Grenadier's (two blasts): the first hurts each of the foes, the second drops the first.
+    const max = 3;
+    for (const n of foes) { const g = guard(n); if (g) { g.max = max; g.hp = max - 1; } }
+    const ga = guard(a); if (ga) { ga.out = true; ga.hp = 0; } units[`e:${a}`].stance = 'down';
+    const hitL = (n, key, left) => L({ rule: 'blast', key, guard: n, actor: crew[0], damage: 1, hpDamage: 8, hpLeft: left, left: Math.ceil(left / 10), max, dropped: key === 'fragOut' });
+    c.lines = [L({ rule: 'throw', key: 'fragGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => hitL(n, 'fragHit', 22)),
+      L({ rule: 'throw', key: 'fragAgain', actor: crew[0], guard: a, targets: foes }), ...foes.map((n, i) => hitL(n, i === 0 ? 'fragOut' : 'fragHit', i === 0 ? 0 : 14))];
+  } else if (kind === 'grenadier') {
+    // Grenadier (2026-12-11): the first runner's grenade goes off twice; the first cloud chills the foes, the second pop freezes them.
+    for (const n of foes) { const g = guard(n); if (g) g.st = ['frozen']; }
+    c.lines = [L({ rule: 'throw', key: 'frostGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => L({ rule: 'chill', key: 'chillCloud', guard: n, actor: crew[0] })),
+      L({ rule: 'throw', key: 'grenadierPop', actor: crew[0], guard: a, targets: foes, pop: true }), ...foes.map((n) => L({ rule: 'freeze', key: 'freezeCloud', guard: n, actor: crew[0] }))];
   } else if (kind === 'beam') {
     // The Liner (2026-12-10): a street beam that hits and banks into the next body, then a pro Overcharge on the second, which vents after.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3); if (g) { g.max = max; g.hp = max - 1; }
@@ -599,6 +717,17 @@ export function createStage(svg, deps) {
       const g = node('g', { class: 'fs-st fs-st--shorted' });
       // The rim going dark is the token's own ring, dimmed while this look is on it (styles.css, `:has(> .fs-st--shorted)`); the sparks crawl on it.
       g.append(node('path', { class: 'fs-short__spark', d: 'M-6 -3 L-3 -1 L-4.5 1 L-1 3' }), node('path', { class: 'fs-short__spark is-late', d: 'M5.5 -4 L2.5 -2 L4.5 0 L1 2' }));
+      return g;
+    },
+    chilled: () => { // "Frost on the body" (owner's pick, 2026-12-11; chill.js): a pale rim, six short crystals, and its aim gone pale and still
+      const g = node('g', { class: 'fs-st fs-st--chilled' });
+      g.append(node('circle', { class: 'fs-frost__rim', r: 11.5 }), ...Array.from({ length: 6 }, (_, i) => { const a = (Math.PI * 2 * i) / 6 + 0.3; return node('line', { class: 'fs-frost__spike', x1: Math.cos(a) * 11, y1: Math.sin(a) * 11, x2: Math.cos(a) * 15, y2: Math.sin(a) * 15 }); }),
+        node('line', { class: 'fs-frost__aim', x1: 8, y1: -8, x2: 19, y2: -15 }));
+      return g;
+    },
+    frozen: () => { // "Second chill: frozen, then shattered" (owner's pick, 2026-12-11): the ice block, cracked (brittle) until a hit shatters it
+      const g = node('g', { class: 'fs-st fs-st--frozen' });
+      g.append(node('path', { class: 'fs-ice', d: 'M0 -13L11.3 -6.5L11.3 6.5L0 13L-11.3 6.5L-11.3 -6.5Z' }), node('path', { class: 'fs-ice__crack', d: 'M-2.5 -11.5L1 -4L-3.3 1.6L1.6 7.4M1 -4L6.6 -1.6M-3.3 1.6L-9 4' }));
       return g;
     },
     shaken: () => { // trembling ring and a bang over the head (owner, 2026-11-20)
@@ -844,7 +973,7 @@ export function createStage(svg, deps) {
   // rods whirl once round the runner, the token lunges in, two quick cracks land (one number), and back. A pair above Standard is lit in its
   // tier's colour and leaves a light trail where the rods swing (`s.blow.lit`, the --tier-<colour> token); a Standard pair is a faint steel blur.
   // A miss whirls and lunges and the rods whip past: no crack. All inside the step's `dur` (MS.flurry).
-  function crack(at, colour, tilt) {
+  function rodCrack(at, colour, tilt) { // renamed 2026-12-11: as `crack` it hid the plate's crack(g) above, so a cracked plate never broke on the stage
     const a = Math.PI / 4 + tilt;
     const l = node('line', { class: 'fs-crack', x1: at[0] - Math.cos(a) * 9, y1: at[1] - Math.sin(a) * 9, x2: at[0] + Math.cos(a) * 9, y2: at[1] + Math.sin(a) * 9 });
     if (colour) l.style.stroke = colour;
@@ -855,7 +984,7 @@ export function createStage(svg, deps) {
     const end = landing(b, s); const g = host(s.from);
     const lit = s.blow.lit ? `var(--tier-${s.blow.lit})` : null;
     const lands = s.hit || s.cracked || s.absorbed || s.fell;
-    const strike = (k) => crack(toward(end, a, 3), k === 1 && lit ? lit : null, k ? 0.5 : -0.5);
+    const strike = (k) => rodCrack(toward(end, a, 3), k === 1 && lit ? lit : null, k ? 0.5 : -0.5);
     if (!g || s.dur <= 0 || deps.reduced()) { setTimeout(() => { if (lands) { strike(0); strike(1); } }, Math.max(0, s.dur)); return; }
     const spin = s.dur * 0.4; const t0 = performance.now(); const near = toward(end, a, 9);
     const rod = node('line', { class: `fs-rod${lit ? ' is-lit' : ''}` }); if (lit) rod.style.stroke = lit; fx.append(rod);
@@ -1020,9 +1149,184 @@ export function createStage(svg, deps) {
       }, (s.each / 4) * i);
       setTimeout(() => duck(id), s.each * 0.8);
     }, MS.lean * 0.6 + s.each * k));
+    setTimeout(() => keepFiring(s), MS.lean * 0.6 + s.each * targets.length);
+  }
+  // Suppress keeps firing (2026-12-13; the owner: "Doesnt supress need to keep going in animation to make it clear theyre being supressed
+  // as in the bullets keep firing the duration"; the Ability Lab's suppress.js "Rake the line, and keep firing"). After a landed rake the
+  // runner puts a short burst into the cover of one suppressed shooter about every half second, taking them in turn, under the round's
+  // other steps. It stops when the round's last steps stand the shooters up (unrake), when the runner or every target is down or gone,
+  // on the next cue, or when the map is gone. Nothing under reduced motion or the resolve pace; it waits while the tab is hidden.
+  const suppressing = new Map(); // runner id -> interval
+  function stopSuppress(id) { const t = suppressing.get(id); if (t) { clearInterval(t); suppressing.delete(id); } }
+  const outOfFight = (id) => { const g = host(id); return !g || g.classList.contains('is-down') || g.classList.contains('fs-fled') || g.classList.contains('fs-hidden'); };
+  function keepFiring(s) {
+    stopSuppress(s.from);
+    if (!s.landed || deps.reduced() || deps.pace() === 'resolve') return;
+    const me = playing; let n = 0;
+    const t = setInterval(() => {
+      const live = s.targets.filter((id) => pos(id) && !outOfFight(id));
+      const from = pos(s.from);
+      if (me !== playing || !svg.isConnected || !from || outOfFight(s.from) || !live.length) { stopSuppress(s.from); return; }
+      if (typeof document !== 'undefined' && document.hidden) return;
+      const id = live[n % live.length], b = pos(id), k = n++;
+      flash(from, 'fs-muzzle');
+      for (let i = 0; i < 3; i++) setTimeout(() => {
+        const side = [b[0] - (b[0] - from[0]) * 0.12, b[1] - (b[1] - from[1]) * 0.12]; // short of the body: the cover in front of it, as the rake
+        const end = [side[0] + (hash01(b[0], i, k) - 0.5) * 10, side[1] + (hash01(b[1], i, k) - 0.5) * 14];
+        const l = node('line', { class: 'fs-tracer fs-tracer--rake', x1: from[0], y1: from[1], x2: end[0], y2: end[1] }); fx.append(l); setTimeout(() => l.remove(), 150);
+        setTimeout(() => gone(node('circle', { class: 'fs-dust', cx: end[0], cy: end[1], r: 1.6 }), 500), 90);
+      }, 70 * i);
+    }, MS.suppressBurst * (deps.pace() === 'fast' ? PACE_K.fast : 1));
+    suppressing.set(s.from, t);
   }
   function lean(g, a, b, dur) { if (!g) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(6, d / 3); put(g, [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k], MS.lean * 0.6); setTimeout(() => put(g, a, 260), Math.max(400, dur)); }
-  function unrake(id, g) { if (!g) return; g.classList.remove('is-ducked'); g.querySelector(':scope > .fs-openring')?.remove(); }
+  function unrake(id, g) { stopSuppress(id); if (!g) return; g.classList.remove('is-ducked'); g.querySelector(':scope > .fs-openring')?.remove(); }
+
+  // The Frost Grenade's cloud (2026-12-11; frostgrenade.js "Canister and cloud", billowing). The canister flies on an arc to the middle of
+  // the group, hisses, and a cloud of soft puffs rolls out low over every target, its edges churned by an animated turbulence filter; each
+  // target frosts as the edge reaches it. The cloud then drifts and thins on its own, over the next steps. Reduced motion: the frost only.
+  // A Grenadier's second burst (`s.pop`, 2026-12-11; grenadier.js "Second pop in the cloud", the owner's pick): a beat, then the canister
+  // pops again inside the first cloud (a white flash and a wide ring), and a denser cloud surges out churning harder; as its edge reaches
+  // each target the frost hardens into the ice block and its held aim snaps; FROZEN · BRITTLE over the group. Reduced motion: the ice only.
+  let cloudSeq = 0;
+  const centre = (pts) => [pts.reduce((m, [, p]) => m + p[0], 0) / pts.length, pts.reduce((m, [, p]) => m + p[1], 0) / pts.length];
+  function frostCloud(s) {
+    const a = pos(s.from); const pts = s.targets.map((id) => [id, pos(id)]).filter(([, p]) => p);
+    if (!pts.length) return;
+    const c = centre(pts);
+    const R = Math.max(16, ...pts.map(([, p]) => Math.hypot(p[0] - c[0], p[1] - c[1]) + 11));
+    if (s.pop) { secondBurst(s, pts, c, R); return; }
+    const frostAll = () => s.targets.forEach((id) => addStatus(id, 'chilled'));
+    float(a ?? c, word('stage.frostGrenade'), 'is-cold');
+    if (deps.reduced() || s.dur <= 0 || !a) { frostAll(); return; }
+    const lob = s.dur * 0.32;
+    const ctrl = [(a[0] + c[0]) / 2, Math.min(a[1], c[1]) - Math.hypot(c[0] - a[0], c[1] - a[1]) * 0.3];
+    const can = node('rect', { class: 'fs-canister', x: -1.6, y: -1, width: 3.2, height: 2, rx: 0.6 }); fx.append(can);
+    const t0 = performance.now();
+    const fly = (now) => {
+      const ms = now - t0;
+      if (ms < lob) { const p = onArc(a, ctrl, c, ms / lob); can.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(ms / lob) * 540})`); requestAnimationFrame(fly); return; }
+      can.setAttribute('transform', `translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})`); gone(node('circle', { class: 'fs-frost__ring', cx: c[0], cy: c[1], r: 9 }), 500);
+      rollCloud(c, pts, R, { roll: s.dur * 0.68, linger: s.dur * 1.1, onEdge: (tid, p) => { addStatus(tid, 'chilled'); gone(node('circle', { class: 'fs-frost__ring', cx: p[0], cy: p[1], r: 13 }), 500); }, rolled: () => can.remove(), done: frostAll });
+    };
+    requestAnimationFrame(fly);
+  }
+  // The hard freeze on one body as the second cloud's edge reaches it: the frost goes, the ice block closes, the held aim snaps.
+  function freezeIn(tid, p, quiet) {
+    host(tid)?.querySelector(':scope > .fs-st--chilled')?.remove();
+    addStatus(tid, 'frozen');
+    if (quiet || !p) return;
+    host(tid)?.querySelector(':scope > .fs-st--frozen')?.classList.add('is-closing');
+    for (const side of [-1, 1]) { const half = gone(node('line', { class: 'fs-aimsnap fs-aimsnap--ice', x1: p[0] + 8, y1: p[1] - 8, x2: p[0] + 20, y2: p[1] - 16 }), 620); half.style.setProperty('--dx', `${side * 3}px`); half.style.setProperty('--dy', `${side * -3}px`); }
+  }
+  function secondBurst(s, pts, c, R) {
+    const said = () => float([c[0], c[1] - R * 0.72 - 6], `${word('stage.frozen')} · ${word('stage.brittle')}`, 'is-cold');
+    if (deps.reduced() || s.dur <= 0) { for (const [tid] of pts) freezeIn(tid, null, true); said(); return; }
+    const beat = s.dur * 0.16;
+    setTimeout(() => {
+      flash(c, 'sp-flash--ice');
+      gone(node('circle', { class: 'fs-frost__ring is-wide', cx: c[0], cy: c[1], r: R * 0.9 }), 520);
+      for (let k = 0; k < 8; k++) { const t = (Math.PI * 2 * k) / 8 + 0.2; gone(node('line', { class: 'fs-frost__burst', x1: c[0] + Math.cos(t) * 3, y1: c[1] + Math.sin(t) * 3, x2: c[0] + Math.cos(t) * 11, y2: c[1] + Math.sin(t) * 11 }), 360); }
+      float([c[0], c[1] - 4], word('stage.grenadierPop'), 'is-cold');
+      rollCloud(c, pts, R * 1.12, { roll: s.dur * 0.42, linger: s.dur * 0.9, strength: 1.6, peak: 1.15, onEdge: (tid, p) => freezeIn(tid, p, false), rolled: said });
+    }, beat);
+  }
+  // The Frag Grenade's blast (2026-12-11; frag.js "Bounce, fireball", no fuse wait). The grenade is lobbed short of the group, skips twice
+  // into its middle and goes off the moment it stops: a swelling fireball with a white-hot core, an orange ring, dark smoke rolling out (the
+  // Frost Grenade's cloud in smoke), each body thrown back a step as the smoke reaches it. `again`: a Grenadier's second blast, a second
+  // fireball in the smoke a little off the first. Reduced motion: nothing here; the blast lines' numbers and bars still show.
+  function fragBlast(s) {
+    const a = pos(s.from); const pts = s.targets.map((id) => [id, pos(id)]).filter(([, p]) => p);
+    if (!pts.length) return;
+    const c0 = centre(pts);
+    const c = s.again ? [c0[0] + 5, c0[1] + 3] : c0;
+    const R = Math.max(16, ...pts.map(([, p]) => Math.hypot(p[0] - c[0], p[1] - c[1]) + 11));
+    if (!s.again) float(a ?? c, word('stage.fragGrenade'), 'is-blast');
+    if (deps.reduced() || s.dur <= 0) return;
+    const shove = (tid, p) => { const g = host(tid); if (!g) return; const d = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1; put(g, [p[0] + ((p[0] - c[0]) / d) * 5, p[1] + ((p[1] - c[1]) / d) * 5], 90); setTimeout(() => put(g, p, 260), 160); };
+    const boom = () => {
+      const ball = node('circle', { class: 'fs-fireball', cx: c[0], cy: c[1], r: 3 }); const core = node('circle', { class: 'fs-fireball__core', cx: c[0], cy: c[1], r: 2 });
+      fx.append(ball, core);
+      const t0 = performance.now(); const len = 380; const big = R * (s.again ? 0.75 : 0.65);
+      const grow = (now) => { const k = Math.min(1, (now - t0) / len); const e = 1 - Math.pow(1 - k, 3);
+        ball.setAttribute('r', (3 + big * e).toFixed(1)); core.setAttribute('r', (2 + big * 0.5 * e).toFixed(1)); ball.style.opacity = (0.9 * (1 - k * 0.85)).toFixed(3); core.style.opacity = (1 - k).toFixed(3);
+        if (k < 1) requestAnimationFrame(grow); else { ball.remove(); core.remove(); } };
+      requestAnimationFrame(grow);
+      gone(node('circle', { class: 'fs-blast__ring', cx: c[0], cy: c[1], r: R * 0.95 }), 460);
+      flash(c, 'sp-flash--blast');
+      rollCloud(c, pts, R * (s.again ? 1.05 : 0.95), { roll: s.dur * (s.again ? 0.5 : 0.35), linger: 1600, strength: 1.2, peak: s.again ? 1.1 : 0.95, cls: 'is-smoke', onEdge: shove });
+    };
+    if (s.again || !a) { boom(); return; }
+    const short = [c[0] - (c[0] - a[0]) * 0.22, c[1] - (c[1] - a[1]) * 0.22 + 6];
+    const hop = [short[0] + (c[0] - short[0]) * 0.6, short[1] + (c[1] - short[1]) * 0.6];
+    const legs = [[a, short, 0.42, 0.3], [short, hop, 0.16, 0.18], [hop, c, 0.12, 0.12]]; // [from, to, share of dur, how high]
+    const nade = node('g', { class: 'fs-frag' }); nade.append(node('ellipse', { rx: 1.8, ry: 1.4 }), node('rect', { x: -0.6, y: -2.4, width: 1.2, height: 1, class: 'fs-frag__cap' })); fx.append(nade);
+    let leg = 0; let t0 = performance.now();
+    const fly = (now) => {
+      const [p0, p1, share, h] = legs[leg]; const len = s.dur * share; const k = Math.min(1, (now - t0) / len);
+      const ctrl = [(p0[0] + p1[0]) / 2, Math.min(p0[1], p1[1]) - Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * h];
+      const p = onArc(p0, ctrl, p1, k); nade.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${((leg + k) * 220).toFixed(0)})`);
+      if (k < 1) { requestAnimationFrame(fly); return; }
+      if (++leg < legs.length) { t0 = now; requestAnimationFrame(fly); return; }
+      nade.remove(); boom();
+    };
+    requestAnimationFrame(fly);
+  }
+  // A cloud of soft puffs rolling out from `c` over the targets (radius R; roll then linger, in ms), churned by its own turbulence filter;
+  // `onEdge(id, at)` as its edge reaches each target, `rolled()` once fully out, `done()` once thinned away. `strength`/`peak` scale the churn and the density.
+  function rollCloud(c, pts, R, { roll, linger, strength = 1, peak = 1, onEdge, rolled, done, cls = '' }) { // cls: 'is-smoke' for the Frag's dark smoke
+    const id = `fs-cloud-${++cloudSeq}`;
+    const defs = node('defs'); const f = node('filter', { id, x: '-50%', y: '-50%', width: '200%', height: '200%' });
+    const turb = node('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.07 0.11', numOctaves: 3, seed: cloudSeq % 9, result: 'n' });
+    const disp = node('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' });
+    f.append(turb, disp, node('feGaussianBlur', { in: 'd', stdDeviation: 1.4 })); defs.append(f); fx.append(defs);
+    const cloud = node('g', { class: `fs-cloud ${cls}`.trim(), filter: `url(#${id})` }); fx.append(cloud);
+    const N = 22;
+    const puffs = Array.from({ length: N }, (_, i) => {
+      const heart = i < 5;
+      const ang = (i / N) * Math.PI * 2 + (hash01(i, c[0], 'ca') - 0.5) * 0.5;
+      const reach = heart ? R * (0.1 + 0.2 * hash01(i, 'cr')) : R * (0.5 + 0.5 * hash01(i, c[1], 'cr'));
+      const r1 = heart ? R * (0.34 + 0.1 * hash01(i, 'cs')) : R * (0.2 + 0.16 * hash01(i, 'cs2'));
+      const born = heart ? i * 0.03 : 0.1 + 0.45 * hash01(i, 'cb');
+      const el = node('circle', { class: heart || reach < R * 0.6 ? 'fs-cloud__core' : 'fs-cloud__rim', cx: c[0], cy: c[1], r: 0.5 });
+      el.style.opacity = 0; cloud.append(el);
+      return { el, ang, reach, r1, born, peak: Math.min(0.9, (heart ? 0.62 : 0.45) * peak), drift: 2 + 4 * hash01(i, 'cd') };
+    });
+    const reached = new Set();
+    const t0 = performance.now(); let out = false;
+    const step = (now) => {
+      const u = now - t0; const k0 = Math.min(1, u / roll); const wind = Math.max(0, (u - roll) / linger);
+      disp.setAttribute('scale', ((2 + 3 * k0) * strength).toFixed(1));
+      const sp = strength > 1 ? 0.6 : 1; // the second burst churns faster
+      turb.setAttribute('baseFrequency', `${(0.07 + 0.015 * Math.sin(u / (260 * sp))).toFixed(4)} ${(0.11 + 0.02 * Math.cos(u / (310 * sp))).toFixed(4)}`);
+      let edge = 0;
+      for (const q of puffs) {
+        const t = Math.max(0, Math.min(1, (k0 - q.born) / (1 - q.born))); const k = 1 - Math.pow(1 - t, 3);
+        const x = c[0] + Math.cos(q.ang) * q.reach * k + wind * q.drift, y = c[1] + Math.sin(q.ang) * q.reach * k * 0.72 - wind * 1.5;
+        const r = 0.5 + (q.r1 - 0.5) * k + wind * 2;
+        q.el.setAttribute('cx', x.toFixed(1)); q.el.setAttribute('cy', y.toFixed(1)); q.el.setAttribute('r', r.toFixed(1));
+        q.el.style.opacity = (q.peak * Math.min(1, t * 2.5) * (1 - wind)).toFixed(3);
+        edge = Math.max(edge, q.reach * k + r * 0.6);
+      }
+      for (const [tid, p] of pts) if (!reached.has(tid) && (Math.hypot(p[0] - c[0], (p[1] - c[1]) / 0.72) <= edge || k0 >= 1)) { reached.add(tid); onEdge?.(tid, p); }
+      if (k0 >= 1 && !out) { out = true; rolled?.(); }
+      if (wind < 1) requestAnimationFrame(step); else { cloud.remove(); defs.remove(); done?.(); }
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Ice shards off a point (2026-12-11, chill.js's shatter): small pale triangles thrown out and falling; with `toward`, four fly on to that point.
+  function iceShards(at, n, toward) {
+    for (let k = 0; k < n; k++) {
+      const aimed = toward && k < 4;
+      const a = aimed ? Math.atan2(toward[1] - at[1], toward[0] - at[0]) + (hash01(at[0], k, 'sa') - 0.5) * 0.3 : hash01(at[1], k, 'sb') * Math.PI * 2;
+      const d = aimed ? Math.hypot(toward[0] - at[0], toward[1] - at[1]) : 9 + hash01(k, at[0], 'sd') * 10;
+      const sh = node('path', { class: `fs-ice-shard${k % 2 ? ' is-pale' : ''}`, d: 'M0 -2L1.6 1.6L-1.6 1.2Z' });
+      const wrap = node('g', { transform: `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})` }); wrap.append(sh); gone(wrap, aimed ? 520 : 700); // the wrap places it; the shard's own CSS transform flies it
+      sh.style.setProperty('--dx', `${(Math.cos(a) * d).toFixed(1)}px`); sh.style.setProperty('--dy', `${(Math.sin(a) * d + (aimed ? 0 : 5)).toFixed(1)}px`);
+      if (aimed) sh.classList.add('is-aimed');
+    }
+  }
 
   // A pin spent ("Straining at the line", 2026-12-07): the tether breaks in two at its middle and the arrow falls to lint.
   function pinSpent(id) {
@@ -1260,7 +1564,7 @@ export function createStage(svg, deps) {
         else if (s.look === 'ricochet') ricochet(a, b, s);
         else if (s.look === 'slash') slash(a, b, s);
         else if (s.look === 'ping') bolt(a, b, s);
-        else if (s.look === 'through') throughShot(a, b, s);
+        else if (s.look === 'through' && s.arrow) throughShot(a, b, s); // the arrow's own picture; from any other weapon, its usual shot (2026-12-11)
         else if (s.beam) beamShot(a, b, s); // the Liner (2026-12-10), Ricochet from one included
         else if (s.slowmo && s.dur > 0 && !deps.reduced()) slowShot(a, b, s);
         else if (s.counter) counterBlow(a, b, s);
@@ -1357,6 +1661,101 @@ export function createStage(svg, deps) {
           else put(sp, tj, 0);
         }
         setTimeout(land, dur * 0.7);
+        break;
+      }
+      case 'frostCloud': frostCloud(s); break;
+      case 'fragBlast': fragBlast(s); break;
+      case 'jumpStart': {
+        const a = pos(s.from), b = pos(s.to);
+        if (!a || !b) break;
+        const up = () => {
+          setStance(s.to, 'up'); drawn[s.to] = { ...drawn[s.to], stance: 'up' };
+          let near = null; for (const e of ground.querySelectorAll('.fs-body')) if (Math.abs(+e.getAttribute('cx') - b[0]) < 2 && Math.abs(+e.getAttribute('cy') - b[1] - 2) < 2) near = e;
+          near?.remove(); // the fallen mark goes with them
+          if (s.hp != null) pips(s.to, s.hp, null);
+          float(b, s.heal ? `+${s.heal}` : word('stage.jumpStart'), s.heal ? 'is-num is-heal' : 'is-jolt');
+          setTimeout(() => float([b[0], b[1] - 7], word('stage.jumpStart'), 'is-jolt'), deps.reduced() ? 0 : 260);
+        };
+        if (deps.reduced() || s.dur <= 0) { up(); break; }
+        gone(node('circle', { class: 'fs-jolt__ring is-small', cx: a[0], cy: a[1], r: 9 }), 300);
+        const arcEl = node('polyline', { class: 'fs-jolt__arc' }); const core = node('polyline', { class: 'fs-jolt__core' }); fx.append(arcEl, core);
+        let flick = 0;
+        const zig = () => { const n = 7; flick += 1; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d; const pts = [];
+          for (let i = 0; i <= n; i++) { const t = i / n; const j = i === 0 || i === n ? 0 : (hash01(i, flick, a[0], 'jz') - 0.5) * 6; pts.push(`${(a[0] + (b[0] - a[0]) * t + nx * j).toFixed(1)},${(a[1] + (b[1] - a[1]) * t + ny * j).toFixed(1)}`); }
+          arcEl.setAttribute('points', pts.join(' ')); core.setAttribute('points', pts.join(' ')); };
+        zig(); const iv = setInterval(zig, 60);
+        setTimeout(() => {
+          clearInterval(iv); arcEl.remove(); core.remove();
+          gone(node('circle', { class: 'fs-jolt__ring', cx: b[0], cy: b[1], r: 14 }), 340);
+          for (let k = 0; k < 8; k++) { const t = (Math.PI * 2 * k) / 8 + 0.3; gone(node('line', { class: 'fs-frost__burst fs-jolt__spark', x1: b[0] + Math.cos(t) * 5, y1: b[1] + Math.sin(t) * 5, x2: b[0] + Math.cos(t) * 11, y2: b[1] + Math.sin(t) * 11 }), 300); }
+          struck(host(s.to));
+          setTimeout(up, s.dur * 0.18);
+        }, s.dur * 0.4);
+        break;
+      }
+      case 'blastHit': {
+        // One body's share of a Frag's blast (2026-12-11): the plate cracks, or the number comes off it and the bar drops; a body it drops goes down.
+        const b = pos(s.to);
+        if (!b) break;
+        const g = host(s.to);
+        if (s.cracked) { crack(g); flash(b, 'sp-flash--crack'); float(b, word('stage.cracked'), 'is-cracked'); }
+        else { struck(g); damageNumber(b, s.amount, false); }
+        if (s.left != null || s.max) tickLoss(s.to, s.left ?? 0, s.leftExact ? null : s.max);
+        if (s.fell) { knockout(b); setStance(s.to, 'down'); drawn[s.to] = { ...drawn[s.to], stance: 'down' }; body(b, s.to); statuses(s.to, []); float(b, word('stage.out'), 'is-down is-ko'); }
+        break;
+      }
+      case 'cryo': {
+        // Ice Rounds (2026-12-11; chill.js, the owner's pick). See the step's note in the builder.
+        const b = pos(s.to);
+        if (!b) break;
+        const quiet = deps.reduced() || s.dur <= 0;
+        if (s.key === 'chillCloud') {
+          addStatus(s.to, 'chilled'); // drawn by the cloud already; this only makes sure
+        } else if (s.key === 'chill') {
+          addStatus(s.to, 'chilled');
+          if (!quiet) { gone(node('circle', { class: 'fs-frost__ring', cx: b[0], cy: b[1], r: 16 }), 500); for (let k = 0; k < 6; k++) { const a = (Math.PI * 2 * k) / 6; gone(node('line', { class: 'fs-frost__burst', x1: b[0] + Math.cos(a) * 6, y1: b[1] + Math.sin(a) * 6, x2: b[0] + Math.cos(a) * 13, y2: b[1] + Math.sin(a) * 13 }), 360); } }
+          float(b, word('stage.chilled'), 'is-cold');
+        } else if (s.key === 'chillHeld') {
+          addStatus(s.to, 'chilled');
+          float(b, word('stage.late'), 'is-cold');
+        } else if (s.key === 'neverFired') {
+          host(s.to)?.querySelector(':scope > .fs-st--chilled > .fs-frost__aim')?.remove();
+          if (!quiet) iceShards([b[0] + 13, b[1] - 11], 6, null);
+          float([b[0], b[1] - 6], word('stage.neverFired'), 'is-cold');
+        } else if (s.key === 'freeze') {
+          host(s.to)?.querySelector(':scope > .fs-st--chilled')?.remove();
+          addStatus(s.to, 'frozen');
+          if (!quiet) { const ice = host(s.to)?.querySelector(':scope > .fs-st--frozen'); ice?.classList.add('is-closing'); for (const side of [-1, 1]) { const half = gone(node('line', { class: 'fs-aimsnap fs-aimsnap--ice', x1: b[0] + 8, y1: b[1] - 8, x2: b[0] + 20, y2: b[1] - 16 }), 620); half.style.setProperty('--dx', `${side * 3}px`); half.style.setProperty('--dy', `${side * -3}px`); } }
+          float(b, word('stage.frozen'), 'is-cold');
+          setTimeout(() => float([b[0], b[1] + 20], word('stage.brittle'), 'is-cold'), quiet ? 0 : s.dur * 0.5);
+        } else if (s.key === 'freezeCloud') {
+          host(s.to)?.querySelector(':scope > .fs-st--chilled')?.remove(); addStatus(s.to, 'frozen'); // drawn by the second cloud already; this only makes sure
+        } else if (s.key === 'frozenRound') {
+          addStatus(s.to, 'frozen');
+          float(b, word('stage.frozen'), 'is-cold');
+        }
+        break;
+      }
+      case 'shatter': {
+        // The block bursts: shards everywhere and a pale ring; on a kill, four of them go on toward the next body (the shard step that follows).
+        const b = pos(s.to);
+        if (!b) break;
+        host(s.to)?.querySelector(':scope > .fs-st--frozen')?.remove();
+        if (!(deps.reduced() || s.dur <= 0)) { iceShards(b, 14, s.toward ? pos(s.toward) : null); gone(node('circle', { class: 'fs-frost__ring is-wide', cx: b[0], cy: b[1], r: 22 }), 520); flash(b, 'sp-flash--ice'); }
+        float([b[0], b[1] - 6], word('stage.shatter'), 'is-cold');
+        break;
+      }
+      case 'shard': {
+        // A shard thrown on by a shatter that killed: it lands past the plate, its own number in frost.
+        const b = pos(s.to);
+        if (!b) break;
+        const apply = () => {
+          if (s.left != null || s.max) tickLoss(s.to, s.left ?? 0, s.leftExact ? null : s.max);
+          if (s.fell) { knockout(b); setStance(s.to, 'down'); drawn[s.to] = { ...drawn[s.to], stance: 'down' }; body(b, s.to); statuses(s.to, []); float(b, word('stage.out'), 'is-down is-ko'); }
+          else float(b, `\u2744 \u2212${s.amount}`, 'is-cold is-num');
+        };
+        if (deps.reduced() || s.dur <= 0) { apply(); break; }
+        setTimeout(() => { apply(); flash(b, 'sp-flash--ice'); }, s.dur * 0.5);
         break;
       }
       case 'shock': {
@@ -1501,6 +1900,7 @@ export function createStage(svg, deps) {
       if (preview()?.special && cue.phase === 'round') cue = forceSpecial(cue, preview().special);
       if (preview()?.effect && cue.phase === 'round') cue = forceEffect(cue, preview().effect);
       const me = ++playing;
+      cue = { ...cue, stage: holdFallen(drawn, cue.stage) }; // bodies stay where they fell
       const stage = cue.stage;
       points = stage;
       svg.classList.add('is-fight', 'is-staged');
@@ -1524,12 +1924,16 @@ export function createStage(svg, deps) {
       clock = script.clock;
       deps.frame([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]);
       marks(stage);
+      // A round starts with a switch; the fight's end with its sting (won or held: the win; anything else: the pull out).
+      if (cue.phase === 'round') deps.sound?.('tick');
+      if (cue.phase === 'end' || cue.phase === 'retreat') deps.sound?.(cue.phase === 'end' && WON.has(cue.how) ? 'win' : 'lose');
       const t0 = performance.now();
       for (const s of script.steps) {
         const wait = s.t * k - (performance.now() - t0);
         if (wait > 4) await sleep(wait);
         if (me !== playing) return;
         run(s, cue, stage);
+        if (deps.sound) for (const x of stepSounds(s, stage.units)) deps.sound(x.id, { delay: x.at, pan: x.pan, theirs: !!x.theirs }); // ui/sound.js (2026-12-11)
       }
       const rest = script.end * k - (performance.now() - t0);
       if (rest > 4) await sleep(rest);

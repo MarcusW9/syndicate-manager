@@ -1,5 +1,6 @@
 // Capture (2026-11-14, gear perks): stages what a normal scripted run might not drop. A stash holding one item of
-// each live tier with its perks, a perk's line opened by a tap, a runner wearing and carrying perked gear (and
+// each live tier with its perks (Tong › Armoury, the ledger since 2026-12-08: a row shows a perk count, and the
+// item's sheet, opened by a tap, lists the perks), a perk's line opened by a tap, a runner wearing and carrying perked gear (and
 // the sheet for a slot), and a real job report whose loot line is a Custom or Premium drop with its perks. Also
 // checks the screens at 360px wide for sideways overflow and prints the height of every perk row and button.
 // Run: node scripts/capture-gear-perks.mjs <out dir>
@@ -53,7 +54,7 @@ const problems = [];
 /** Sideways overflow, and the size of every tap target a perk or a gear row adds. */
 const audit = async (p, label, w) => {
   const r = await p.evaluate((vw) => {
-    const over = [...document.querySelectorAll('.gearrow *, .loadout *, .perks *, .timeline__results *, .bag__list *')].filter((e) => e.getBoundingClientRect().right > vw + 0.5 && e.getBoundingClientRect().width > 0).map((e) => `${e.tagName}.${e.className}`.slice(0, 60));
+    const over = [...document.querySelectorAll('.tx-arm *, .sheet *, .gearrow *, .loadout *, .perks *, .timeline__results *, .bag__list *')].filter((e) => e.getBoundingClientRect().right > vw + 0.5 && e.getBoundingClientRect().width > 0).map((e) => `${e.tagName}.${e.className}`.slice(0, 60));
     const rows = [...document.querySelectorAll('.perk summary')].map((e) => Math.round(e.getBoundingClientRect().height));
     return { scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...new Set(over)], rows };
   }, w);
@@ -67,21 +68,25 @@ try {
     await load(p, s);
     await tap(p, '[data-action="nav"][data-id="tong"]'); await p.waitForTimeout(300);
     await tap(p, '[data-action="tong-tab"][data-id="armoury"]'); await p.waitForTimeout(500);
-    await p.evaluate(() => document.querySelector('.gearlist')?.scrollIntoView({ block: 'start' }));
+    await p.locator('.tx-arm').first().waitFor({ state: 'visible' });
     const p0 = await b.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2 }); // a page of its own: the bars are hidden for this one
     await load(p0, s);
     await tap(p0, '[data-action="nav"][data-id="tong"]'); await p0.waitForTimeout(300);
     await tap(p0, '[data-action="tong-tab"][data-id="armoury"]'); await p0.waitForTimeout(500);
     await p0.evaluate(() => document.querySelectorAll('*').forEach((e) => { if (['fixed', 'sticky'].includes(getComputedStyle(e).position)) e.style.display = 'none'; })); // bars would be stitched into a tall shot
-    await p0.locator('.gearlist').first().screenshot({ path: `${out}/50-armoury-stash-tiers-${w}.png` }); // the whole stash list, one item of each live tier
+    await p0.locator('.tx-arm').first().screenshot({ path: `${out}/50-armoury-stash-tiers-${w}.png` }); // the whole stash list, one item of each live tier
     await p0.close();
     await audit(p, 'armoury stash', w);
-    await tap(p, '.gearrow .perk summary'); await p.waitForTimeout(200);
-    await p.evaluate(() => document.querySelector('.perk[open]')?.scrollIntoView({ block: 'center' }));
+    // A perked item's sheet (the first row with perks: the Premium rifle, rifles first and best first), then its first perk opened.
+    await p.locator('.tx-arm [data-action="stash-open"]:has(.stashrow__perksin)').filter({ visible: true }).first().click(); await p.waitForTimeout(400);
+    await tap(p, '.sheet .perk summary'); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('.sheet .perk[open]')?.scrollIntoView({ block: 'center' }));
     await p.screenshot({ path: `${out}/51-armoury-perk-opened-${w}.png` });
     await audit(p, 'armoury, a perk open', w);
-    await tap(p, '[data-action="nav"][data-id="crew"]'); await p.waitForTimeout(300);
-    await tap(p, `[data-action="open-op"][data-id="${op.id}"]`); await p.waitForTimeout(500);
+    await tap(p, '.sheet [data-action="stash-close"]'); await p.waitForTimeout(300);
+    // The runner's Gear tab, by Armoury › Carried (its row opens their page on Gear).
+    await tap(p, '[data-action="armoury-tab"][data-id="carried"]'); await p.waitForTimeout(300);
+    await tap(p, `.tx-arm [data-action="open-op"][data-id="${op.id}"]`); await p.waitForTimeout(500);
     await p.evaluate(() => [...document.querySelectorAll('h2')].find((x) => /Gear/i.test(x.textContent))?.scrollIntoView({ block: 'start' }));
     await p.screenshot({ path: `${out}/52-runner-gear-perks-${w}.png` });
     await audit(p, 'runner gear', w);

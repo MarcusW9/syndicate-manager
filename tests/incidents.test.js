@@ -91,7 +91,8 @@ test('every decision a run stops for has an exit, and taking it brings everyone 
   // (death's door, guards still standing) and a serious wound after one.
   let seen = { alert: 0, injury: 0, door: 0, standoff: 0 };
   const hurt = () => seen.injury + seen.door + seen.standoff;
-  for (let seed = 1; seed <= 600 && (seen.alert < 5 || hurt() < 5); seed++) {
+  // Searched up to 2000 seeds (was 600): since 2026-12-10 a quiet run at alert 2 meets guards, so fewer reach the alarm.
+  for (let seed = 1; seed <= 2000 && (seen.alert < 5 || hurt() < 5); seed++) {
     // Two inside on some runs: someone alone who goes down in a fight is dragged out without a call.
     let s = begin(seed, 'warehouse', APPROACH_IDS[seed % 4], { n: 1 + (seed % 2) });
     for (let g = 0; g < 160 && !s.activeMission.done && !s.activeMission.pending; g++) {

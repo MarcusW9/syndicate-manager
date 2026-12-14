@@ -7,7 +7,7 @@ const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - 
 const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 let uid = 0;
 // Decals: a unit number, and a stencilled word (Hong Kong signage: security, patrol, heavy).
-const WORDS = { drone: ['保安', '巡邏', '警戒'], gunDrone: ['重裝', '火力', '防衛'], houndDrone: ['巡', '追', '守'] };
+const WORDS = { drone: ['保安', '巡邏', '警戒'], gunDrone: ['重裝', '火力', '防衛'], houndDrone: ['巡', '追', '守'], policeDrone: ['警察', '巡邏', '監察'] };
 
 function paletteOf(id, kind, opts) {
   const h = hash(`${id}|${kind}`);
@@ -200,7 +200,39 @@ function hound(c, id, variant = 'patrol') {
   <g class="hound-head hound-head--${variant}">${heads[variant]}</g>`;
 }
 
-const DRAW = { drone: android, gunDrone, houndDrone: hound };
+// The police spotter (police variety, 2026-12-10): a quadcopter in police livery, straight on. A light bar on the roof (red and blue),
+// a chequered band round the hull, a camera ball slung underneath, four rotor discs.
+function spotter(c, id) {
+  const hull = '#1b2440', lit = mix(hull, c.light, 0.35), dark = mix(hull, '#05070a', 0.5);
+  const rotor = (x, y, rx, o) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.2}" fill="#9fb4c8" opacity="${o}"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.2}" fill="none" stroke="#dfe8f0" stroke-width=".35" opacity="${o + .15}"/>
+    <path d="M${x} ${y} v2.4" stroke="#0b0e14" stroke-width="1.3"/>`;
+  const checks = Array.from({ length: 12 }, (_, i) => `<rect x="${21.2 + i * 1.8}" y="${29.4 + (i % 2) * 1.3}" width="1.8" height="1.3" fill="#e8ebf0"/>`).join('');
+  return `<defs><linearGradient id="${id}hull" x1="0" x2="1"><stop stop-color="${dark}"/><stop offset=".55" stop-color="${hull}"/><stop offset="1" stop-color="${lit}"/></linearGradient>
+    <radialGradient id="${id}bar"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <g class="spotter-portrait" transform="translate(32 30) scale(1.16) translate(-32 -30)">
+    ${rotor(19, 15.4, 6.2, .22)}${rotor(45, 15.4, 6.2, .22)}
+    <path d="M22 22 L15 18.4 M42 22 L49 18.4" stroke="${dark}" stroke-width="1.6"/>
+    <path d="M23 27 L12.6 24.6 M41 27 L51.4 24.6" stroke="${hull}" stroke-width="2"/><path d="M41 26.4 L51.4 24" stroke="${lit}" stroke-width=".6"/>
+    ${rotor(12, 24, 7.6, .3)}${rotor(52, 24, 7.6, .3)}
+    <path d="M21 23 Q21.4 19.6 25 19.2 H39 Q42.6 19.6 43 23 L42.2 33.6 Q41.6 36 38.6 36.4 H25.4 Q22.4 36 21.8 33.6 Z" fill="url(#${id}hull)"/>
+    <path d="M21.2 29.4 H42.8 V32 H21.2 Z" fill="#14171d"/><g clip-path="url(#${id}band)">${checks}</g>
+    <clipPath id="${id}band"><path d="M21.4 29.4 H42.6 L42.4 32 H21.6 Z"/></clipPath>
+    <path d="M25.4 16.6 H38.6 L39.4 19.2 H24.6 Z" fill="#0b0e14"/>
+    <path d="M25.8 17 H31.8 V18.8 H25.4 Z" fill="#ff3d5f"/><path d="M32.2 17 H38.2 L38.6 18.8 H32.2 Z" fill="#3d7bff"/>
+    <ellipse cx="28.6" cy="17.6" rx="5" ry="2.2" fill="#ff3d5f" opacity=".3"/><ellipse cx="35.4" cy="17.6" rx="5" ry="2.2" fill="#3d7bff" opacity=".3"/>
+    <ellipse cx="28.6" cy="17.8" rx="2" ry=".6" fill="url(#${id}bar)"/><ellipse cx="35.4" cy="17.8" rx="2" ry=".6" fill="url(#${id}bar)"/>
+    <path d="M24 22.2 H40 L39.4 27.4 H24.6 Z" fill="#07090d"/>
+    <path d="M25 24.4 H39" stroke="${c.light}" stroke-width=".55" opacity=".8"/>
+    ${stencil(32, 35, c.unit, 1.7, '#c9d4de')}
+    ${stencil(26.6, 26.9, c.word, 1.9, '#e8ebf0')}
+    <path d="M29.4 36.2 H34.6 L34 38.4 H30 Z" fill="${dark}"/>
+    <circle cx="32" cy="41.6" r="4.6" fill="${hull}"/><path d="M32 37 A4.6 4.6 0 0 1 36.6 41.6 L32 41.6 Z" fill="${lit}"/>
+    <circle cx="32" cy="42" r="2.6" fill="#07090d"/><circle cx="32" cy="42" r="1.5" fill="${c.light}" opacity=".85"/><circle cx="32.7" cy="41.3" r=".5" fill="#fff"/>
+    <path d="M23.6 36.4 L22 46.6 H26 M40.4 36.4 L42 46.6 H38" stroke="${dark}" stroke-width="1" fill="none"/>
+  </g>`;
+}
+
+const DRAW = { drone: android, gunDrone, houndDrone: hound, policeDrone: spotter };
 export function machinePortrait(id, kind, opts = {}) {
   const c = paletteOf(id, kind, opts);
   const k = `mp${++uid}`;

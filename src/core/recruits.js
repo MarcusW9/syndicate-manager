@@ -17,7 +17,7 @@ import { marketWage, round50 } from './pricing.js';
 import { wageStep } from './stakes.js';
 import { ECONOMY } from '../data/economy.js';
 import { pickTiered } from './tiered.js';
-import { CLASHES, TRAIT_TAGS } from '../data/tags.js';
+import { CLASHES, TRAIT_TAGS, TRAIT_CLASHES } from '../data/tags.js';
 import { rollPotential, rollCeiling, rollScoutError, scoutFor, potentialRead, prepareOperative, ROLL_STATS, MAX_STAT } from './development.js';
 import { moveCash, money } from './money.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
@@ -33,7 +33,8 @@ const TRAIT_ITEMS = Object.entries(TRAITS).map(([id, t]) => ({ id, tier: t.tier,
 /** Two different trait ids, each tier first, then steered by the leanings (a backstory's tags). */
 export function pickTraits(rng, leanings = []) {
   const first = pickTiered(rng, TRAIT_ITEMS, leanings);
-  const second = pickTiered(rng, TRAIT_ITEMS.filter((t) => t.id !== first.id), leanings);
+  const apart = TRAIT_CLASHES.flatMap(([x, y]) => (first.id === x ? [y] : first.id === y ? [x] : [])); // never together (data/tags.js)
+  const second = pickTiered(rng, TRAIT_ITEMS.filter((t) => t.id !== first.id && !apart.includes(t.id)), leanings);
   return [first.id, second.id];
 }
 

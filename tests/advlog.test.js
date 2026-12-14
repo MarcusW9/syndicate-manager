@@ -97,7 +97,7 @@ test('a hands-off job writes a line every day out, shows it on its card and brin
     const days = report.timeline.days.map((d) => d.day);
     assert.deepEqual(days, days.map((_, i) => i + 1), 'a line for each day out, in order');
     assert.ok(report.timeline.days.every((d) => d.text && !d.text.includes('{')));
-    if (days.length === 3) full++;
+    if (days.length >= 3) full++; // a snag on the job adds a fourth day to the three
   }
   assert.ok(full >= 1, `a three-day log (${full} of 12 ran all three days)`);
 });
