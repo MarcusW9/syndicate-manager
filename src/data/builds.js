@@ -111,7 +111,7 @@ export const MOVES = {
     id: 'fragGrenade', name: 'Frag Grenade', uses: 1, look: 'fragBlast', word: 'Frag',
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { blast: 8 } }],
     slot: 'move', needs: { combat: 5 },
-    desc: 'Once per fight, in place of a shot, they throw a frag grenade into a group of two or more: no roll, and every enemy in it takes 8 HP. Armour takes its share as from a shot, so a plated enemy usually just has its plate cracked.',
+    desc: 'Once per fight, instead of a shot at a group of two or more, they throw a frag grenade. It needs no roll and hits every enemy in that group for about 8 HP. A plated enemy only has its plate cracked.',
     offer: '{op} has been carrying a frag grenade since the docks job. One throw, and a whole group gets hurt.',
   },
   // Jump Start (2026-12-12; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/jumpstart.js, "Arc across the floor").
