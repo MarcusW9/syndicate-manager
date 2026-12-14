@@ -5824,6 +5824,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .oppair { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
 .oppair .synergies { flex: 1 1 100%; min-width: 0; }
 .oppair .synergy { min-height: 44px; background: #0f0e12; }
+.oppair .synergy--more { padding: 0 14px; font-family: var(--display, inherit); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .oppair .skillsline { flex: 1 1 220px; min-width: 0; min-height: 44px; margin-top: 0; background: #0f0e12; border-color: var(--dsp-hair); }
 .opcol .focuspick { gap: 4px; }
 .opcol .focuspick .seg { min-height: 44px; padding: 4px 2px; background: #0f0e12; border-color: var(--dsp-hair); border-radius: 0; }

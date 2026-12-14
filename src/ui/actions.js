@@ -198,6 +198,7 @@ export function onClick(e) {
     case 'focus': return setState(toggleFocus(state, V.openOperativeId, id));
     case 'learn': { const [slot, skill] = id.split('|'); V.skillOpen = null; return setState(learnSkill(state, V.openOperativeId, slot, skill)); }
     case 'skill-open': V.skillOpen = V.skillOpen === id ? null : id; break;
+    case 'partners-all': V.partnersAll = V.partnersAll === id ? null : id; break;
     case 'trait-tip': V.traitTip = V.traitTip === id ? null : id; break;
     case 'op-history': V.historyAll = V.historyAll === id ? null : id; break;
     case 'traits-all': V.traitsAll = V.traitsAll === id ? null : id; V.traitTip = null; break;
