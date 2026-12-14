@@ -137,8 +137,9 @@ function crewTokens(x, portrait, pxPerUnit) {
     // Where the route leaves the label's rectangle, then out by the token's size.
     const edge = Math.min(Math.abs(ux) > 0.01 ? pw / 2 / Math.abs(ux) : Infinity, Math.abs(uy) > 0.01 ? ph / 2 / Math.abs(uy) : Infinity);
     const out = edge + r + 3 + k * (r * 2 + 4);
-    const bx = here ? x2 - pw / 2 + r + k * 30 : x2 + ux * out;
-    const by = here ? y2 + ph / 2 + r + 3 : y2 + uy * out;
+    // `under` (the look-back map, whose name is drawn in the SVG at y2 - 10): the crews sit in a row just under the name, centred on it.
+    const bx = c.under ? x2 + (k - (x.crews.length - 1) / 2) * 34 : here ? x2 - pw / 2 + r + k * 30 : x2 + ux * out;
+    const by = c.under ? y2 - 10 + r + 5 : here ? y2 + ph / 2 + r + 3 : y2 + uy * out;
     const route = here ? '' : `<path class="cm-route ${c.call ? 'is-call' : ''}" d="M${x1} ${y1 + 14}Q${f1((x1 + x2) / 2 - 30)} ${f1((y1 + y2) / 2)} ${x2} ${y2 - 14}" />`;
     const faces = c.ops.slice(0, 3);
     const more = c.ops.length - faces.length;

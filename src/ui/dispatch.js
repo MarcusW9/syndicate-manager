@@ -243,7 +243,7 @@ function feedSlides() {
       const ops = opsOf(m.back.crewIds);
       const res = m.timeline?.result ?? 'completed';
       // Where they worked, with no trip drawn (from: the district itself); the ring says how it went.
-      if (d && ops.length) d.crews.push({ ops, call: false, side: false, from: d.key, tone: res === 'completed' ? 'good' : res === 'aborted' ? '' : 'bad' });
+      if (d && ops.length) d.crews.push({ ops, call: false, side: false, from: d.key, under: true, tone: res === 'completed' ? 'good' : res === 'aborted' ? '' : 'bad' });
     }
     const rows = back.map((m) => {
       const tpl = templateById(m.back.templateId);
