@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
-import { generateRecruit, hire, haggle, canHire, signingFee, expandSafehouse, nextExpansion, STARTING_ROSTER_CAP } from '../src/core/recruits.js';
+import { generateRecruit, takenHandles, freeHandlesOf, handlePool, hire, haggle, canHire, signingFee, expandSafehouse, nextExpansion, STARTING_ROSTER_CAP } from '../src/core/recruits.js';
 import { validateRecruit } from '../src/core/validate.js';
+import { HANDLES } from '../src/data/recruitPools.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { importSave } = await import('../src/save/save.js');
@@ -137,4 +138,43 @@ test('a new recruit has all 18 stats, and the ten new ones leave the wage alone'
   for (const k of STAT_LINE) assert.ok(r.stats[k] >= 1 && r.stats[k] <= 20 && r.potential[k] >= r.stats[k], `${k} ${r.stats[k]}`);
   const maxed = { ...r, stats: { ...r.stats, closeCombat: 20, strength: 20, leadership: 20, judgement: 20 } };
   assert.equal(marketWage(maxed), marketWage(r));
+});
+
+test('the codename pool is big and has no repeats', () => {
+  assert.ok(HANDLES.length >= 300, `${HANDLES.length} codenames`);
+  assert.equal(new Set(HANDLES).size, HANDLES.length);
+});
+
+test('a codename stays taken once its runner has left: memorial, Hall of Legends and back-room seat', () => {
+  const s = createNewGame({ seed: 5 });
+  const [mem, hall, seat] = HANDLES.slice(0, 3);
+  s.memorial.push({ handle: mem });
+  s.hall = [...(s.hall ?? []), { handle: hall }];
+  s.backroom.seats.scout = { handle: seat };
+  const taken = takenHandles(s);
+  for (const h of [mem, hall, seat]) assert.ok(taken.has(h), `${h} counted as taken`);
+  const free = freeHandlesOf(s);
+  for (const h of [mem, hall, seat]) assert.ok(!free.includes(h), `${h} not offered again`);
+  for (const r of Array.from({ length: 500 }, () => generateRecruit(s))) {
+    assert.ok(![mem, hall, seat].includes(r.handle), `a new recruit reused ${r.handle}`);
+  }
+});
+
+test('when every codename has been held, a retired one is handed out again, never a live one', () => {
+  const s = createNewGame({ seed: 6 });
+  const [live, ...gone] = HANDLES;
+  s.crew[0].handle = live;
+  s.memorial.push(...gone.map((handle) => ({ handle })));
+  assert.equal(freeHandlesOf(s).length, 0);
+  for (let i = 0; i < 200; i++) {
+    const r = generateRecruit(s);
+    assert.ok(r.handle !== live && HANDLES.includes(r.handle), `reused a live or numbered handle: ${r.handle}`);
+  }
+});
+
+test('with every codename held by someone live, a recruit gets a numbered one', () => {
+  const s = createNewGame({ seed: 7 });
+  s.freelancers = HANDLES.map((handle) => ({ handle }));
+  assert.equal(handlePool(s), null);
+  assert.match(generateRecruit(s).handle, /^.+ [2-9]$/);
 });

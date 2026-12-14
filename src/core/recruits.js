@@ -31,6 +31,16 @@ export const takenHandles = (state) => new Set([
 ].map((o) => o.handle));
 /** The pool's handles nobody holds or has held. */
 export const freeHandlesOf = (state) => { const taken = takenHandles(state); return HANDLES.filter((h) => !taken.has(h)); };
+/** Handles held by people still around: the crew, the seats, and anyone on offer. A retired or fallen runner's is not in here (owner, 2026-12-14: theirs may be handed out again). */
+export const liveHandles = (state) => new Set([...state.crew, ...seatedOps(state), ...(state.recruits ?? []), ...(state.freelancers ?? []), ...(state.founding?.candidates ?? [])].map((o) => o.handle));
+/** Handles to pick a new name from: ones nobody has ever held; failing that, ones only the retired or fallen held; null when every one is held by someone live. */
+export const handlePool = (state) => {
+  const fresh = freeHandlesOf(state);
+  if (fresh.length) return fresh;
+  const live = liveHandles(state);
+  const reuse = HANDLES.filter((h) => !live.has(h));
+  return reuse.length ? reuse : null;
+};
 
 export const STARTING_ROSTER_CAP = 8;
 export const LEAD_DAYS = 7;
@@ -130,8 +140,8 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
   for (const s of ROLL_STATS) stats[s] = between(rng, band(s));
 
 
-  const freeHandles = freeHandlesOf(state);
-  const handle = freeHandles.length ? pick(rng, freeHandles) : `${pick(rng, HANDLES)} ${between(rng, [2, 9])}`;
+  const pool = handlePool(state);
+  const handle = pool ? pick(rng, pool) : `${pick(rng, HANDLES)} ${between(rng, [2, 9])}`;
 
   const district = NAMES.districtsInText[pick(rng, Object.keys(NAMES.districts).filter((d) => d !== 'silt'))]; // starting districts only
   // Rookies are 18-24, so their backstory comes from the lines written for someone young.

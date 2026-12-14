@@ -16,7 +16,7 @@ import { marketWage, round50 } from './pricing.js';
 import { persuadeStep, wageStep } from './stakes.js';
 import { ratingOf, cardRating, ratingWord, TIER_BONUS } from './rating.js';
 import { freshRecord } from './record.js';
-import { pickTraits, recruitToOperative, freeHandlesOf } from './recruits.js';
+import { pickTraits, recruitToOperative, handlePool } from './recruits.js';
 import { hallWithRoom, freeBeds } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { crewLead } from './lead.js';
@@ -147,8 +147,7 @@ export function dossierOf(state, card) {
   const career = careerOf(card);
   const tier = tierForRating(cardRating(card));
   const stats = statsFor(card, career, rng, state.seed);
-  const free = freeHandlesOf(state);
-  const handle = (free.length ? pick(rng, free) : pick(rng, HANDLES));
+  const handle = pick(rng, handlePool(state) ?? HANDLES);
   const district = NAMES.districtsInText?.[card.home] ?? NAMES.districtsInText?.oldTown;
   const tong = tongOf(state.rivals, card.tongId);
   const potential = rollPotential(hashRng(state.seed, 'dossier-pot', card.id), stats, tier, card.role);
