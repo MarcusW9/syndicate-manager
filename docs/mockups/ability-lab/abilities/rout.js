@@ -3,6 +3,7 @@
   const { wait, tween, P, ring, sparks, float, shake, el, fade, bolt, ease } = Kit;
   Kit.ability({
     id: 'rout', name: 'Rout (Fear)',
+    added: '2026-11-20', inGame: true, chosen: ['tremble'],
     rules: 'A hit shakes the target (shaken in core/fight.js); at the round’s end a shaken enemy may break and flee (the shaken flee check).',
     decided: "Tremble (violet ring with a bang over the head); the fled kick up dust on the run. Built.",
     variants: [

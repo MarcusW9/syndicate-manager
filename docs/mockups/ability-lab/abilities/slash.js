@@ -5,6 +5,7 @@
   const cut = (u, b, ang = -40, big = true) => { const g = el('g', { transform: `translate(${b[0]} ${b[1]}) rotate(${ang})` }, u.fx); el('line', { x1: -13, y1: 0, x2: 13, y2: 0, stroke: '#fff', 'stroke-width': big ? 2.4 : 1.6, 'stroke-linecap': 'round' }, g); fade(g, 380); };
   Kit.ability({
     id: 'slash', name: 'Slash',
+    added: '2026-11-20', inGame: true, chosen: ['now'],
     rules: 'A melee-style special: hits up to 3 enemies in the rules’ order, each its own attack roll. The star stays in cover; only the picture travels (data/fightLooks.js slash).',
     decided: "Ghost dash + arc, and the star's own token runs to each target and goes home (owner, 2026-11-20). Built in fightstage.js slash().",
     variants: [

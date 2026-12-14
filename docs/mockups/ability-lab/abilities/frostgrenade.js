@@ -22,14 +22,7 @@
     return out;
   }
   // Frost on a token (as Ice Rounds draws it in the game): a pale rim with six short crystals growing outward. Stays.
-  function frost(u, id, ms = 450) {
-    const [x, y] = P(u, id); const g = el('g', { transform: `translate(${x} ${y})` }, u.fx);
-    const rim = el('circle', { r: 11.5, fill: 'rgba(143,220,255,.18)', stroke: ICE, 'stroke-width': 1.4 }, g);
-    const spikes = [];
-    for (let i = 0; i < 6; i++) { const a = (Math.PI * 2 * i) / 6 + 0.3; spikes.push([el('line', { stroke: FROST, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, g), a]); }
-    tween(ms, (e) => { for (const [l, a] of spikes) { l.setAttribute('x1', Math.cos(a) * 11); l.setAttribute('y1', Math.sin(a) * 11); l.setAttribute('x2', Math.cos(a) * (11 + 5 * e)); l.setAttribute('y2', Math.sin(a) * (11 + 5 * e)); } rim.style.opacity = e; }, ease.out);
-    return g;
-  }
+  const frost = (u, id, ms = 450) => Kit.fx.chill(u, id, ms); // the one chilled look, shared (fx.js chill)
   // A guard's aim going cold: pale, its dashes still, its chance greyed; SHOT HELD under the token.
   function hold(u, th, id, tag = true) {
     const o = th[id]; const l = o.line.querySelector('line'); const c = o.line.querySelector('circle');
@@ -48,6 +41,7 @@
 
   Kit.ability({
     id: 'frostgrenade', name: 'Frost Grenade',
+    added: '2026-12-11', inGame: true, chosen: ['cloud'],
     decided: 'Canister and cloud, billowing (owner, 2026-12-11: "more cloud like", then "yes build it"). Built the same day: ui/fightstage.js frostCloud (step frostCloud), the move in data/builds.js MOVES.frostGrenade.',
     rules: 'Proposal (drafts/PROPOSAL-elements.md 4.4, the cryo grenade): a move, once a fight, used instead of an attack. It chills every enemy in one group and does no damage: each one\'s shot this round is held and comes a round late (as Ice Rounds\' chill). Carried with Ice Rounds, the next Ice Rounds hit on any of them freezes it (a second chill), which today\'s fights almost never give.',
     variants: [

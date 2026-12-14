@@ -49,8 +49,19 @@
 
   Kit.ability({
     id: 'shotgun', name: 'Shotgun into a paper drone swarm',
+    added: '2026-12-09', inGame: false, chosen: ['close', 'far'],
+    // How the game would word it (draft, 2026-12-12): the shop card, the word over the token, the round screen, the fight feed. Not built: the stat it rolls on and the numbers wait for /add-weapon and the sims.
+    text: {
+      title: "Shotgun",
+      slot: "Weapon",
+      needs: "Shooting",
+      word: ["Point-blank", "Spread"],
+      desc: "A gun with a wide spread, fired on Shooting. Point-blank (in a room, or in among a group) it hits its target hard and the spread hits up to two more in that group. From range the spread reaches the whole group but does less to each: the nearest may drop, and the rest usually stay up. Armour plates stop most of it. If the group is out of reach, they spend a round moving in first.",
+      rows: [["Round screen", ["{who} runs in among {enemies} this round and fires next round.", "{who} fires point-blank into {enemies}.", "{who} fires at {enemies} from range: the spread reaches them all, but thinly."]]],
+      feed: ["{who} fires point-blank into {enemies}.", "{who}’s spread peppers {enemies} from range; {enemy} goes down and the rest stay up.", "{who}’s spread peppers {enemies} from range, and they all stay up.", "The pellets crack {enemy}’s plate."],
+    },
     decided: 'Run in, point-blank and From range: spread thin, with the pump card’s recoil and brass shell on every blast (owner, 2026-12-09). Damage falls off with distance; everyone in the cone is hit. Not built yet: waits for the shotgun item (/add-weapon) and the paper swarms.',
-    rules: 'Proposal (drafts/PROPOSAL-weapon-types.md 5, 6): a spread; one shot hits 2-3 bodies of the same group, each hit smaller; plates stop most of it. The paper swarm: many small drones of 10 HP, no plate, a poor aim, down in one hit. Vex fires twice: the near group, then the far one (fewer reach at range).',
+    rules: 'Owner, 2026-12-13: the shot is a real cone, worked out on the fight map: every enemy inside it is hit, and one close by takes the full damage, less with distance (draft numbers to come; this replaces the group count below). Earlier proposal (drafts/PROPOSAL-weapon-types.md 5, 6): a spread; one shot hits 2-3 bodies of the same group, each hit smaller; plates stop most of it. The paper swarm: many small drones of 10 HP, no plate, a poor aim, down in one hit. Vex fires twice: the near group, then the far one (fewer reach at range).',
     variants: [
       { id: 'now', tag: 'Now', name: 'A gun’s tracer, one at a time', note: 'What the stage draws for any gun today: one tracer, one body down. Against ten bodies that is ten rounds of the same picture: the reason a paper swarm needs a weapon that hits a group.',
         async play(u) { const ds = swarm(u); await wait(400); for (const d of [ds[0], ds[5]]) { const a = P(u, S); sparks(u, a, '#fff3b0', 5, 6, 200); await bolt(u, a, d.pos, '#fff3b0', 240, 1.6); pop(u, d); float(u, d.pos, '−10', '#ffb0b8'); await wait(700); } await wait(500); } },

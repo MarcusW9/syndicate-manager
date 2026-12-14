@@ -1,4 +1,4 @@
-// Cryo: chilled and frozen (2026-12-10; drafts/PROPOSAL-elements.md 4.4). Picture only: nothing is built.
+// Cryo: chilled and frozen (2026-12-10; drafts/PROPOSAL-elements.md 4.4). Picture only; the picked looks were built 2026-12-11 with Ice Rounds.
 // The scene on every card: Guard A aims at Kade (60%), Guard C, the big threat, aims at Joss (75%). Today the guards' shots
 // land before the crew acts. Mara fires a cryo shot at C: C is chilled, so its shot now comes after the crew's. Kade and Vex
 // drop C first, and the threat that was shown never fires. Card C plays the second step: C already chilled, a second chill
@@ -28,14 +28,7 @@
     sparks(u, b, FROST, 8, 10, 420); ring(u, b, ICE, 20, 500, 2);
   }
   // Frost on a token: a pale rim with six short crystals growing outward. Stays until removed.
-  function frost(u, id) {
-    const [x, y] = P(u, id); const g = el('g', { transform: `translate(${x} ${y})` }, u.fx);
-    const rim = el('circle', { r: 11.5, fill: 'rgba(143,220,255,.18)', stroke: ICE, 'stroke-width': 1.4 }, g);
-    const spikes = [];
-    for (let i = 0; i < 6; i++) { const a = (Math.PI * 2 * i) / 6 + 0.3; spikes.push([el('line', { stroke: FROST, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, g), a]); }
-    tween(500, (e) => { for (const [l, a] of spikes) { l.setAttribute('x1', Math.cos(a) * 11); l.setAttribute('y1', Math.sin(a) * 11); l.setAttribute('x2', Math.cos(a) * (11 + 5 * e)); l.setAttribute('y2', Math.sin(a) * (11 + 5 * e)); } rim.style.opacity = e; }, ease.out);
-    return g;
-  }
+  const frost = (u, id) => Kit.fx.chill(u, id, 500); // the one chilled look, shared (fx.js chill)
   // An aim line going cold: it turns pale blue and its dashes stop.
   const coldLine = (o) => { const l = o.line.querySelector('line'); const c = o.line.querySelector('circle'); l.setAttribute('stroke', ICE); c.setAttribute('stroke', ICE); l.setAttribute('stroke-dasharray', '1.5 4'); o.n.style.fill = ICE; };
   // A body going down: its bar empties and the token dims.
@@ -78,6 +71,7 @@
 
   Kit.ability({
     id: 'chill', name: 'Cryo: chilled and frozen',
+    added: '2026-12-10', inGame: true, chosen: ['frost', 'freeze'],
     decided: 'Frost on the body for chilled, then Second chill: frozen, then shattered (owner, 2026-12-10). Built 2026-12-11 with Ice Rounds (ui/fightstage.js STATUS_LOOK chilled and frozen, steps cryo, shatter and shard). Chilled became "its shot comes a round late" (the crew already acts first), so the stage says SHOT HELD, not ACTS LAST.',
     rules: "Proposal (drafts/PROPOSAL-elements.md 4.4): a chilled enemy's shown threat resolves after the crew's attacks instead of before, so the crew can drop it before it fires. A second chill freezes it: it loses its action and is brittle (the next heavy hit is doubled and shatters). Bosses chill but never freeze.",
     variants: [

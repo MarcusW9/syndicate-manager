@@ -7,6 +7,7 @@
   const head = (u) => el('circle', { r: 2.8, fill: '#fff', style: 'filter:drop-shadow(0 0 4px #ffe680) drop-shadow(0 0 8px #ffb040)' }, u.fx);
   Kit.ability({
     id: 'ricochet', name: 'Ricochet',
+    added: '2026-11-20', inGame: true, chosen: ['comet'],
     rules: 'One shot that bounces to up to 3 enemies in the rules’ order; each bounce is its own attack roll (core/fight.js burst).',
     decided: 'Comet trail (shipped in src/ui/fightstage.js; spotlight on the star and targets).',
     variants: [

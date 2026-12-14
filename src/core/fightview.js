@@ -90,8 +90,10 @@ function scopeLineOf(b, pv) {
   if (F.sniperMoves(b)) return lineText('view.sniperMoves', { who });
   if (o.duty === 'holdFire') return [lineText('view.sniperHolds', { who }), F.perchThreat(b) ? lineText('view.sniperStays', { who }) : null].filter(Boolean).join(' ');
   const covering = o.duty === 'cover' && pv.overwatch && b.threats.some((t) => t.kind === 'aim' && !t.cancelled && t.target === o.target && t.enemy === pv.overwatch.enemy);
-  if (covering) return [lineText('view.scopeCover', { who, runner: handleOf(b, o.target), enemy: nameOfEnemy(b, pv.overwatch.enemy) }), F.perchThreat(b) ? lineText('view.sniperStays', { who }) : null].filter(Boolean).join(' ');
-  const shot = pv.overwatch && !pv.overwatch.act ? lineText((ow.shots ?? 0) + 1 >= FIGHT.sniper.spotAfter && !F.perchSpotted(b) ? 'view.scopeSpotted' : 'view.scope', { who, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null;
+  const givesAway = (ow.shots ?? 0) + 1 >= FIGHT.sniper.spotAfter && !F.perchSpotted(b); // this shot is the one that gets the perch spotted
+  // Covering warns as well (2026-12-13): it used to return before the warning, so the shot that gave the perch away under Cover had none.
+  if (covering) return [lineText('view.scopeCover', { who, runner: handleOf(b, o.target), enemy: nameOfEnemy(b, pv.overwatch.enemy) }), givesAway ? lineText('view.perchWarn') : null, F.perchThreat(b) ? lineText('view.sniperStays', { who }) : null].filter(Boolean).join(' ');
+  const shot = pv.overwatch && !pv.overwatch.act ? lineText(givesAway ? 'view.scopeSpotted' : 'view.scope', { who, enemy: nameOfEnemy(b, pv.overwatch.enemy) }) : null;
   return F.perchThreat(b) ? [shot, lineText('view.sniperStays', { who })].filter(Boolean).join(' ') : shot;
 }
 
