@@ -77,7 +77,7 @@ function row(r) {
       <li class="outrow is-${r.kind} ${r.waiting ? 'is-call' : ''} ${open ? 'is-open' : ''}">
         <details ${open ? 'open' : ''}>
           <summary class="outrow__row" data-action="out-open" data-id="${esc(r.key)}">
-            <span class="outrow__faces">${ops.map((op) => face(op, 'sm')).join('')}</span>
+            <span class="outrow__faces" style="--n:${Math.max(ops.length, 2)}">${ops.map((op) => face(op, 'sm')).join('')}</span>
             <span class="outrow__mid">
               <strong class="outrow__name">${esc(r.name)}</strong>
               <span class="outrow__sub">${KIND[r.kind]} · ${esc(when)}</span>
