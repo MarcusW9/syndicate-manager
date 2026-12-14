@@ -41,12 +41,14 @@ export const V = {
   statDetail: false, // the runner page's Stats panel: false = the glance (layout B), true = every stat with its notes (2026-11-30)
   needsPage: 0, // Roster › Crew: which page of Needs you shows, five to a page (2026-12-12)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)
+  scoutKeyOpen: false, // the key to our scout's letters, opened by a tap on a letter or the Book's link (2026-12-13)
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
   crewTab: 'roster', // Crew's sub-tab: 'roster' | 'leads' | 'wall'
   hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build' | 'grow'; kept across halls
   hallInside: null, // inside one building of the open hall (a part's id), or null for the compound (2026-11-09; UI only, never saved)
   roomPick: null, // the slot picked in that building (ui/hallinside.js): { district, part, slot: number | 'floor' }, or null
   buildView: null, // the hall build screen, from a hall's page (ui/hallbuild.js): { district, cell, piece, rot, picked }
+  bookBands: [1], // the Anchor's list: which bands of ten are open, by their first rank (2026-12-13)
   bookFilter: 'all', // the Anchor's slate's filter: 'all' | 'ours' | 'free' | a tong id (ui/tongs.js)
   pyramidOpen: null, // City › Tongs: the division whose table shows (null: ours; ui/pyramid.js)
   tongsView: null, // City › Tongs: null (the list), a tong's id or `name:<id>` (a name's profile) (ui/tongs.js)

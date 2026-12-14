@@ -194,9 +194,9 @@ OTHER TONGS (2026-11-08): peers, not gangs; registered associations that compete
 work and runners and never raid a hall. Styles: loud (animal or weapon + Hand/Fist), quiet
 (weather or hour + Society), corporate (initials + Holdings/Partners), street (a canon
 place + Lot/Row/Court). Invented names only, no digits, none based in the Silt. The Brass
-Anchor Society stands beside the ladder, not on it; its elders keep a book of runners' grades,
-chalked once a month on a slate at the Anchor's teahouse in Old Town (never the Silt): the
-elders' opinion, not the truth, and it grades people, never tongs. The Word is hedged street talk, never
+Anchor Society stands beside the ladder, not on it; on the first Monday of each month its
+elders rank the city's runners on ability, recent form and fame. It is only their opinion,
+so our own scouting may disagree. The Word is hedged street talk, never
 results or numbers; when the table settles, it says who went up and who went down.
 TONGS AS WORK (2026-11-22): running is a respectable career; a tong (elsewhere, a guild)
 is the alternative to a lifelong corporate post: less security, more independence and a

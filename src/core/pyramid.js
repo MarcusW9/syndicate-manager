@@ -118,7 +118,7 @@ function bookPoints(state) {
   const ours = new Set((state.crew ?? []).map((o) => o.runnerId ?? o.id));
   const cardTong = new Map(r.cards.map((c) => [c.runnerId ?? c.id, c.tongId]));
   for (const e of r.book.entries ?? []) {
-    const pts = PYRAMID.bookPoints[e.grade] ?? 0;
+    const pts = PYRAMID.bookPoints.find(([upTo]) => e.rank <= upTo)?.[1] ?? 0;
     if (!pts) continue;
     if (ours.has(e.runnerId)) add(state, YOU, pts);
     else { const tongId = cardTong.get(e.runnerId); if (tongId && r.tongs.some((t) => t.id === tongId && t.status === 'active')) add(state, tongId, pts); }
@@ -261,7 +261,7 @@ function seasonReview(state, day, before, moved, up, down, stakes = []) {
   else if (up.length) lines.push(fillT(T.moversFoot, { from: bare(before.division), up: list(up) }));
   else if (down.length) lines.push(fillT(T.moversTop, { from: bare(before.division), down: list(down) }));
   const ours = new Map((state.crew ?? []).map((o) => [o.runnerId ?? o.id, o]));
-  const graded = (r.book?.entries ?? []).filter((e) => ours.has(e.runnerId)).map((e) => `${ours.get(e.runnerId).handle ?? ours.get(e.runnerId).name} (${e.grade})`);
+  const graded = (r.book?.entries ?? []).filter((e) => ours.has(e.runnerId)).sort((a, b) => a.rank - b.rank).map((e) => `${ours.get(e.runnerId).handle ?? ours.get(e.runnerId).name} (number ${e.rank})`);
   lines.push(...stakes);
   if (graded.length) lines.push(fillT(T.book, { names: graded.join(', ') }));
   lines.push(T.next);
@@ -320,18 +320,17 @@ export function startDivisionFor(state, fameOf) {
 // --- The view (step 2): the only door the UI uses. Standing and places are shown (docs/RIVAL-TONGS.md rule 1 and 2,
 // changed on purpose 2026-12-05); a runner's rating never is. ---
 
-const GRADE_ORDER = ['S', 'A', 'B', 'C', 'D'];
-/** A tong's best name on the Book: { name, grade } or null. */
+/** A tong's best name on the Book: { name, rank } or null. */
 function bestOnBook(state, tongId) {
   const r = state.rivals; const entries = r.book?.entries ?? [];
   if (tongId === YOU) {
     const ours = new Map((state.crew ?? []).map((o) => [o.runnerId ?? o.id, o]));
-    const e = entries.filter((x) => ours.has(x.runnerId)).sort((a, b) => GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(b.grade))[0];
-    return e ? { name: ours.get(e.runnerId).handle ?? ours.get(e.runnerId).name, grade: e.grade } : null;
+    const e = entries.filter((x) => ours.has(x.runnerId)).sort((a, b) => a.rank - b.rank)[0];
+    return e ? { name: ours.get(e.runnerId).handle ?? ours.get(e.runnerId).name, rank: e.rank } : null;
   }
   const cards = new Map(r.cards.filter((c) => c.tongId === tongId).map((c) => [c.runnerId ?? c.id, c]));
-  const e = entries.filter((x) => cards.has(x.runnerId)).sort((a, b) => GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(b.grade))[0];
-  return e ? { name: cards.get(e.runnerId).name, grade: e.grade } : null;
+  const e = entries.filter((x) => cards.has(x.runnerId)).sort((a, b) => a.rank - b.rank)[0];
+  return e ? { name: cards.get(e.runnerId).name, rank: e.rank } : null;
 }
 
 /** The day of the next settle, and whole weeks to it. */
@@ -354,8 +353,8 @@ export function pyramidView(state, open = null) {
   const gap = us.place <= PYRAMID.up || p.division === TOP ? 0 : (line?.standing ?? 0) - (p.standing[YOU] ?? 0) + 1;
   const divisions = DIVISIONS.map((d, i) => {
     const rows = tableOf(state, i);
-    const grades = rows.map((x) => bestOnBook(state, x.id)?.grade).filter(Boolean).sort((a, b) => GRADE_ORDER.indexOf(a) - GRADE_ORDER.indexOf(b));
-    return { index: i, id: d.id, name: divName(i), level: d.level, count: rows.length, size: d.size, bestGrade: grades[0] ?? null, ours: i === p.division };
+    const ranks = rows.map((x) => bestOnBook(state, x.id)?.rank).filter(Boolean).sort((a, b) => a - b);
+    return { index: i, id: d.id, name: divName(i), level: d.level, count: rows.length, size: d.size, bestRank: ranks[0] ?? null, ours: i === p.division };
   });
   const o = open == null ? p.division : clamp(open, 0, TOP);
   const rows = tableOf(state, o).map((x, i, all) => {

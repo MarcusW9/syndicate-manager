@@ -19,6 +19,8 @@ function walk(v, path, visit) {
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, k, visit);
   else visit(v, path);
 }
+// 2026-12-13 ("the top fifty"): the Anchor's list shows ranks and places moved by design; everything else in its view stays words.
+const bookWords = (v) => JSON.parse(JSON.stringify(v, (k, x) => (['rank', 'by', 'from', 'to'].includes(k) ? undefined : x)));
 const noDigits = (obj, label) => walk(obj, '', (v, key) => {
   assert.notEqual(typeof v, 'number', `a number at ${label}.${key}`);
   if (typeof v === 'string' && !NAME_KEYS.has(key)) assert.doesNotMatch(v, /\d/, `digits at ${label}.${key}: ${v}`);
@@ -42,13 +44,13 @@ test('the ladder holds every active tong once, on the rung tongTier gives, ours 
   }
 });
 
-test('the view walk finds no digits in ladder, moves, story, track or table, and the slate view adds none', () => {
+test('the view walk finds no digits in ladder, moves, story, track or table, and the list view adds none beyond its ranks', () => {
   for (let seed = 1; seed <= 15; seed++) {
     const s = weeks(game(seed), 30);
     const v = rivalView(s);
     noDigits(v.ladder, 'ladder'); noDigits(v.moves, 'moves');
     for (const t of v.tiers.flatMap((x) => x.tongs)) { noDigits(t.story, 'story'); noDigits(t.track, 'track'); noDigits(t.table, 'table'); }
-    noDigits(bookView(s), 'book');
+    noDigits(bookWords(bookView(s)), 'book');
   }
 });
 
@@ -94,12 +96,14 @@ test('the screens render without error: the list, every tong\'s file, the slate 
     assert.match(page, /Their story|The table/);
     assert.doesNotMatch(page, /undefined|NaN|\[object|\{\w+\}/);
   }
-  const ids = ['all', 'ours', 'free', ...view.tiers.flatMap((x) => x.tongs.map((t) => t.id))];
-  for (const f of ids) {
+  for (const f of ['all', 'ours', 'scouted', 'free']) {
     const page = renderTongs(s, 'book', 'City', f);
-    assert.match(page, /band__letter|Nobody on the slate/);
+    assert.match(page, /class="rrow|Nobody in this band/);
     assert.doesNotMatch(page, /undefined|NaN|\[object|\{\w+\}/);
-    assert.doesNotMatch(page.replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, ''), /\d/, 'no digits on the slate');
+    // 2026-12-13: ranks, bands and moves are numbers by design; outside them (and proper names) the page has none.
+    const words = page.replace(/<span class="rrow__(n|mv)[^"]*"[^>]*>[^<]*<\/span>/g, ' ').replace(/(data-id|aria-label)="[^"]*"/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, '').replace(/\d+ to \d+/g, ' ').replace(/\d+ (of ours|scouted|new this month|names)/g, ' ');
+    let t = words; for (const c of s.rivals.cards) t = t.split(c.name).join(' '); for (const o of s.crew) t = t.split(o.name).join(' ').split(o.handle).join(' ');
+    assert.doesNotMatch(t, /\d/, 'no other digits on the list');
   }
   const bare = game(5); bare.rivals = null;
   assert.doesNotThrow(() => renderTongs(bare, null));
