@@ -18,6 +18,18 @@
         async play(u) { const k = P(u, 'K'); const ch = chip(u, k, true); await wait(400); await kill(u); await wait(150);
           const r = el('circle', { cx: k[0], cy: k[1], r: 30, fill: 'none', stroke: '#cfe6ff', 'stroke-width': 1.6, opacity: 0.8 }, u.fx); await tween(700, (e) => { r.setAttribute('r', 30 - 22 * e); r.style.opacity = 0.8 * (1 - e * 0.4); }, ease.out); r.remove();
           await tween(500, (e) => { ch.c.setAttribute('stroke', e > 0.5 ? GOLD : '#8a93a3'); ch.g.setAttribute('transform', `translate(${k[0] + 16} ${k[1] - 18 - Math.sin(e * Math.PI) * 4})`); }); float(u, [k[0], k[1] - 14], 'READY', '#cfe6ff'); await wait(700); ch.g.remove(); } },
+      { id: 'pulse', tag: 'Proposal', name: 'Adrenaline pulse', note: 'As the enemy drops, Kade\'s token beats twice like a heart, a warm red-gold ring thumping out on each beat, and the move icon refills in two steps, one per beat. Reads as the runner getting a rush, not a power. About 1.6s.',
+        async play(u) { const k = P(u, 'K'); const ch = chip(u, k, true); await wait(400); await kill(u);
+          const arc = el('circle', { cx: 0, cy: 0, r: 7, fill: 'none', stroke: GOLD, 'stroke-width': 2.4, pathLength: 1, 'stroke-dasharray': '0 1', transform: 'rotate(-90)' }, ch.g);
+          for (let b = 0; b < 2; b++) { const o = u.tok.K.g; tween(220, (e) => o.setAttribute('transform', `translate(${k[0]} ${k[1]}) scale(${1 + 0.22 * Math.sin(Math.PI * e)})`)).then(() => o.setAttribute('transform', `translate(${k[0]} ${k[1]})`)); ring(u, k, b ? GOLD : '#ff7a5a', 22 + b * 4, 380, 2.4); await tween(260, (e) => arc.setAttribute('stroke-dasharray', `${(b + e) / 2} 1`)); await wait(160); }
+          ch.c.setAttribute('stroke', GOLD); float(u, [k[0], k[1] - 14], 'READY', GOLD); await wait(700); ch.g.remove(); } },
+      { id: 'spark', tag: 'Proposal', name: 'Charge from the drop', note: 'A small bright spark leaps off the fallen body and arcs to Kade\'s move icon like a battery being topped up; the icon crackles, fills and lights. Shows cause and effect most directly (this drop gave the move back). About 1.4s.',
+        async play(u) { const k = P(u, 'K'); const ch = chip(u, k, true); await wait(400); const t = await kill(u); const ic = [k[0] + 16, k[1] - 18];
+          await Kit.orb(u, t, ic, 520, { fill: GOLD, r: 3, style: 'filter:drop-shadow(0 0 5px #ffd84a)' }, 0.35); sparks(u, ic, GOLD, 8, 9); ring(u, ic, GOLD, 12, 300, 2); ch.c.setAttribute('stroke', GOLD); ch.c.setAttribute('fill', '#2a2410'); float(u, [k[0], k[1] - 14], 'READY', GOLD); await wait(700); ch.g.remove(); } },
+      { id: 'echo', tag: 'Proposal', name: 'Echo of the move', note: 'A faint ghost of Kade\'s own move plays over him for a moment (here, a quick double ring of his Surge colour), as if he is already rehearsing it, then it snaps into the icon and the icon lights. Says "you can do that again" in the move\'s own language; needs each move\'s colour on the stage. About 1.8s.',
+        async play(u) { const k = P(u, 'K'); const ch = chip(u, k, true); await wait(400); await kill(u); const SURGE = '#3de8d8';
+          for (let r = 0; r < 2; r++) { const c = el('circle', { cx: k[0], cy: k[1], r: 12, fill: 'none', stroke: SURGE, 'stroke-width': 1.4, 'stroke-dasharray': '3 3', opacity: 0.5 }, u.fx); tween(500, (e) => { c.setAttribute('r', 12 + 14 * e); c.style.opacity = 0.5 * (1 - e); }).then(() => c.remove()); await wait(180); }
+          await wait(250); await Kit.orb(u, k, [k[0] + 16, k[1] - 18], 260, { fill: SURGE, r: 2.4 }, 0.2); ch.c.setAttribute('stroke', GOLD); ring(u, [k[0] + 16, k[1] - 18], GOLD, 11, 300, 2); float(u, [k[0], k[1] - 14], 'READY', GOLD); await wait(700); ch.g.remove(); } },
     ],
   });
 })();
