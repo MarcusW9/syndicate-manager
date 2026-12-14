@@ -381,9 +381,9 @@ test(`golden (${label}): a fixed seed gives the stored snapshot, after seeding a
   c4.inbox.unshift(msg);
   POACH_RESOLVER(c4, msg, 'go');
   weeks(c4, 12, 4);
-  // C5: the Anchor's Book at week 8 (two slates: weeks 4 and 8), as letters, moves and names.
+  // C5: the Anchor's Book at week 8 (two lists: weeks 4 and 8), as ranks, moves and names (ranks since 2026-12-13, "the top fifty").
   const c5 = weeks(game(1234), 8).rivals.book;
-  out.c5 = { month: c5.absMonth, entries: c5.entries.map((e) => `${e.grade}:${e.name}:${e.move}`), watch: c5.watch, gone: c5.gone.map((g) => g.name) };
+  out.c5 = { month: c5.absMonth, entries: c5.entries.map((e) => `${e.rank}:${e.name}:${e.move}${e.by ? e.by : ''}`), watch: c5.watch, gone: c5.gone.map((g) => g.name) };
   out.c4 = {
     threads: c4.rivals.threads.map((t) => ({ id: t.id, family: t.family, stage: t.stage, open: t.open })),
     formers: c4.rivals.cards.filter((c) => c.formerOf).map((c) => ({ id: c.id, runnerId: c.runnerId, tongId: c.tongId, formerOf: c.formerOf })),

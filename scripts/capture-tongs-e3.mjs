@@ -20,10 +20,9 @@ const one = act.find((t) => t !== big); r.houseRead[one.id] = { level: 1, day: s
 // A quiet name at the tong we watched.
 const q = rosterOf(r, big).find((c) => c.id !== big.headId); q.quiet = true; q.age = 22;
 // Names: one with a fresh full read the slate gets wrong, one with an old read, one that has moved since we looked.
-const slated = bookView(s).groups.flatMap((g) => g.entries.map((e) => ({ ...e, grade: g.grade }))).filter((e) => e.id && !e.yours);
+const slated = bookView(s).bands.flatMap((g) => g.entries).filter((e) => e.id && !e.yours); // ranks since 2026-12-13
 const cards = slated.map((e) => r.cards.find((c) => c.name === e.name));
-const gradeIx = (g) => 'SABCD'.indexOf(g);
-const marked = cards[0]; marked.rating = gradeIx(slated[0].grade) >= 2 ? 78 : 14; r.scouted[marked.id] = raisedRead(s, marked); r.scouted[marked.id].level = 3;
+const marked = cards[0]; marked.rating = slated[0].rank > 25 ? 95 : 5; r.scouted[marked.id] = raisedRead(s, marked); r.scouted[marked.id].level = 3;
 const old = r.cards.find((c) => c.tongId && c !== marked && c !== q); r.scouted[old.id] = { level: 3, day: s.day - 200, band: 'pro', tongId: old.tongId };
 const moved = r.cards.find((c) => c.tongId && ![marked, old, q].includes(c)); r.scouted[moved.id] = { level: 2, day: s.day - 20, band: 'rookie', tongId: 'elsewhere' };
 const out = process.argv[2];

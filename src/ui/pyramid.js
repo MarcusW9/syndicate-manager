@@ -71,10 +71,10 @@ function heroCard(state, v) {
   </div>`;
 }
 
-/** The six divisions, top first: a lantern each, the name, the threat (and the best grade), the count. Tap to open its table. */
+/** The six divisions, top first: a lantern each, the name, the threat (and their best place on the Anchor's list), the count. Tap to open its table. */
 function divisionList(v) {
   return `<ul class="py-list" aria-label="The divisions">${[...v.divisions].reverse().map((d) => {
-    const sub = d.ours ? fill(T.rowOurs, { place: ordinal(v.ours.place) }) : fill(d.bestGrade ? T.rowBest : T.rowOther, { level: d.level, grade: d.bestGrade });
+    const sub = d.ours ? fill(T.rowOurs, { place: ordinal(v.ours.place) }) : fill(d.bestRank ? T.rowBest : T.rowOther, { level: d.level, rank: d.bestRank });
     return `<li><button class="py-row${d.ours ? ' is-ours' : ''}${d.index === v.open ? ' is-open' : ''}" style="--c:${DIVISION_COLOUR[d.index]}" data-action="pyramid-open" data-id="${d.index}" aria-pressed="${d.index === v.open}">
       <span class="py-row__lan">${lantern(d.index, 30, NUMERAL[d.index])}</span>
       <span class="py-row__what"><b>${esc(bare(d.name))}</b><small>${esc(sub)}</small></span>
@@ -84,7 +84,7 @@ function divisionList(v) {
 }
 
 const formPips = (f) => `<span class="py-form" aria-label="${esc(T.cols.form)}: ${esc(f.join(', '))}">${f.map((k) => `<i class="${k}"></i>`).join('')}</span>`;
-const grade = (b) => (b ? `<span class="py-grade g-${esc(b.grade)}">${esc(b.grade)}</span> ${esc(b.name)}` : '');
+const grade = (b) => (b ? `<span class="py-grade${b.rank <= 10 ? ' g-top' : ''}">#${b.rank}</span> ${esc(b.name)}` : '');
 
 /** One division's table: place, seal, name, halls, form, best name, standing; the promotion line and the drop (or the foot's risk). */
 function tableBlock(state, v) {

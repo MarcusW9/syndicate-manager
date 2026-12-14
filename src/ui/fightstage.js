@@ -31,7 +31,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -509,6 +509,14 @@ export function forceEffect(cue, kind) {
     c.lines = [L({ kind: 'guard', rule: 'shot', key: 'shotDown', guard: a, targetId: v, success: true, damage: 3, hpDamage: 30, down: true }),
       L({ rule: 'revive', key: 'jumpStart', actor: crew[0], targetId: v, success: true, heal: 1, hpHeal: 10, hpLeft: 10 })];
     if (ru) ru.stance = 'up';
+  } else if (kind === 'suppress') {
+    // Suppress (2026-12-13, Rake the line, and keep firing): the first runner rakes the enemies (landed), then the round's other shots
+    // play under the sustained fire: two shots at half go wide, one grazes, and a runner fires back.
+    const v = crew[crew.length - 1], w = crew[1] ?? crew[0];
+    c.lines = [L({ rule: 'suppress', key: 'suppressOk', actor: crew[0], targets: foes, success: true }),
+      L({ kind: 'guard', rule: 'shot', key: 'shotMiss', guard: a, targetId: v, success: false }),
+      L({ kind: 'guard', rule: 'shot', key: 'shotMiss', guard: foes[1], targetId: w, success: false }),
+      L({ kind: 'guard', rule: 'shot', key: 'shotHit', guard: foes[foes.length - 1], targetId: v, success: true, damage: 1, hpDamage: 6 })];
   } else if (kind === 'frag') {
     // The Frag Grenade (2026-12-11): the first runner's, as a Grenadier's (two blasts): the first hurts each of the foes, the second drops the first.
     const max = 3;
@@ -1141,9 +1149,38 @@ export function createStage(svg, deps) {
       }, (s.each / 4) * i);
       setTimeout(() => duck(id), s.each * 0.8);
     }, MS.lean * 0.6 + s.each * k));
+    setTimeout(() => keepFiring(s), MS.lean * 0.6 + s.each * targets.length);
+  }
+  // Suppress keeps firing (2026-12-13; the owner: "Doesnt supress need to keep going in animation to make it clear theyre being supressed
+  // as in the bullets keep firing the duration"; the Ability Lab's suppress.js "Rake the line, and keep firing"). After a landed rake the
+  // runner puts a short burst into the cover of one suppressed shooter about every half second, taking them in turn, under the round's
+  // other steps. It stops when the round's last steps stand the shooters up (unrake), when the runner or every target is down or gone,
+  // on the next cue, or when the map is gone. Nothing under reduced motion or the resolve pace; it waits while the tab is hidden.
+  const suppressing = new Map(); // runner id -> interval
+  function stopSuppress(id) { const t = suppressing.get(id); if (t) { clearInterval(t); suppressing.delete(id); } }
+  const outOfFight = (id) => { const g = host(id); return !g || g.classList.contains('is-down') || g.classList.contains('fs-fled') || g.classList.contains('fs-hidden'); };
+  function keepFiring(s) {
+    stopSuppress(s.from);
+    if (!s.landed || deps.reduced() || deps.pace() === 'resolve') return;
+    const me = playing; let n = 0;
+    const t = setInterval(() => {
+      const live = s.targets.filter((id) => pos(id) && !outOfFight(id));
+      const from = pos(s.from);
+      if (me !== playing || !svg.isConnected || !from || outOfFight(s.from) || !live.length) { stopSuppress(s.from); return; }
+      if (typeof document !== 'undefined' && document.hidden) return;
+      const id = live[n % live.length], b = pos(id), k = n++;
+      flash(from, 'fs-muzzle');
+      for (let i = 0; i < 3; i++) setTimeout(() => {
+        const side = [b[0] - (b[0] - from[0]) * 0.12, b[1] - (b[1] - from[1]) * 0.12]; // short of the body: the cover in front of it, as the rake
+        const end = [side[0] + (hash01(b[0], i, k) - 0.5) * 10, side[1] + (hash01(b[1], i, k) - 0.5) * 14];
+        const l = node('line', { class: 'fs-tracer fs-tracer--rake', x1: from[0], y1: from[1], x2: end[0], y2: end[1] }); fx.append(l); setTimeout(() => l.remove(), 150);
+        setTimeout(() => gone(node('circle', { class: 'fs-dust', cx: end[0], cy: end[1], r: 1.6 }), 500), 90);
+      }, 70 * i);
+    }, MS.suppressBurst * (deps.pace() === 'fast' ? PACE_K.fast : 1));
+    suppressing.set(s.from, t);
   }
   function lean(g, a, b, dur) { if (!g) return; const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(6, d / 3); put(g, [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k], MS.lean * 0.6); setTimeout(() => put(g, a, 260), Math.max(400, dur)); }
-  function unrake(id, g) { if (!g) return; g.classList.remove('is-ducked'); g.querySelector(':scope > .fs-openring')?.remove(); }
+  function unrake(id, g) { stopSuppress(id); if (!g) return; g.classList.remove('is-ducked'); g.querySelector(':scope > .fs-openring')?.remove(); }
 
   // The Frost Grenade's cloud (2026-12-11; frostgrenade.js "Canister and cloud", billowing). The canister flies on an arc to the middle of
   // the group, hisses, and a cloud of soft puffs rolls out low over every target, its edges churned by an animated turbulence filter; each

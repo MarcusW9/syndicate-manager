@@ -320,16 +320,17 @@ export const FIGHT_TEXT = {
   'view.lead.card.backup': 'call for backup',
   'view.lead.card.alarm': 'go for the alarm',
   'view.scope': "{who} has the scope on {enemy}.", // the sniper on the perch: next round's shot (2026-12-09)
-  'view.scopeSpotted': "{who} has the scope on {enemy}. The perch has been spotted: after this shot, guards may fire at it.",
-  'view.sniperMoves': '{who} will slip off the perch this round: no shot, and the shot at the perch is wasted.',
-  'view.sniperStays': '{who} stays on the perch and takes the shot (committed): they could be hit.',
-  'view.sniperDown': '{who} is off the perch, hurt, and out of this fight.',
-  'view.sniperHolds': '{who} holds fire: no shot and no noise, and the perch stays hidden.',
-  'view.sniperRelocates': '{who} moves along the ledge this round: no shot, and the perch is hidden again.',
+  'view.scopeSpotted': "{who} has the scope on {enemy}. This shot will give the perch away. From next round, enemies may fire at it.",
+  'view.perchWarn': 'This shot will give the perch away. From next round, enemies may fire at it.', // added after a Cover line (2026-12-13)
+  'view.sniperMoves': "{who} will slip off the perch this round. They lose their shot, and the enemy's shot at the perch is wasted.",
+  'view.sniperStays': '{who} stays on the perch, so the shot at it could hit them.', // shown on committed, and on steady while unhurt (fight.js sniperMoves)
+  'view.sniperDown': '{who} is knocked off the perch, badly hurt, and out for the rest of the job.', // a serious wound, off the perch for the job (runfight.js)
+  'view.sniperHolds': '{who} holds fire this round. They take no shot and make no noise, so the perch stays hidden.',
+  'view.sniperRelocates': '{who} moves along the ledge this round. They lose their shot, and the perch is hidden again.',
   'view.scopeCover': '{who} covers {runner}: the scope is on {enemy}.',
   'order.pickOff': 'Pick off',
   'order.pickOff.any': 'Whoever threatens most',
-  'order.cover': 'Cover',
+  'order.cover': 'Cover a runner',
   'order.holdFire': 'Hold fire',
   'order.relocate': 'Relocate',
   'order.sniperTag': '{who} · perch',
@@ -447,24 +448,24 @@ export const FIGHT_TEXT = {
 // and its slots (never the fight's rng, so a replay reads the same); the first is the default in FIGHT_TEXT above. Every variant uses the same slots.
 export const FIGHT_TEXT_VARIANTS = {
   'bounceHit': [
-    "{who}'s round ricochets and rips into {enemy}.",
-    "{who}'s round ricochets and slams into {enemy}.",
-    "{who}'s round ricochets and hammers {enemy}.",
+    "{who}'s shot ricochets and rips into {enemy}.",
+    "{who}'s shot ricochets and slams into {enemy}.",
+    "{who}'s shot ricochets and hammers {enemy}.",
   ],
   'bounceCrack': [
-    "{who}'s round ricochets and splits {enemy}'s armour.",
-    "{who}'s round ricochets and buckles {enemy}'s armour.",
-    "{who}'s round ricochets and splinters a plate on {enemy}'s armour.",
+    "{who}'s shot ricochets and splits {enemy}'s armour.",
+    "{who}'s shot ricochets and buckles {enemy}'s armour.",
+    "{who}'s shot ricochets and splinters a plate on {enemy}'s armour.",
   ],
   'bounceOut': [
-    "{who}'s round ricochets and knocks {enemy} flat.",
-    "{who}'s round ricochets and sends {enemy} crashing down.",
-    "{who}'s round ricochets and drops {enemy} hard.",
+    "{who}'s shot ricochets and knocks {enemy} flat.",
+    "{who}'s shot ricochets and sends {enemy} crashing down.",
+    "{who}'s shot ricochets and drops {enemy} hard.",
   ],
   'bounceMiss': [
-    "{who}'s round ricochets just wide of {enemy}.",
-    "{who}'s round ricochets past {enemy} without connecting.",
-    "{who}'s round ricochets clear of {enemy}.",
+    "{who}'s shot ricochets just wide of {enemy}.",
+    "{who}'s shot ricochets past {enemy} without connecting.",
+    "{who}'s shot ricochets clear of {enemy}.",
   ],
   'infect': [
     'The {word} gets its hooks into {enemy}.',

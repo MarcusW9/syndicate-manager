@@ -4,6 +4,7 @@
   const inf = (u, id) => { const p = P(u, id); return el('circle', { cx: p[0], cy: p[1], r: 13, fill: 'rgba(74,222,128,.15)', stroke: '#4ade80', 'stroke-width': 1.4, 'stroke-dasharray': '3 2' }, u.fx); };
   Kit.ability({
     id: 'contagion', name: 'Contagion jump',
+    added: '2026-11-20', inGame: true, chosen: ['spores'],
     rules: 'When an infected enemy falls, the infection jumps to the first other enemy of its group that is up, not infected and not immune (spreadFrom in fight.js; spread step in fightstage.js).',
     decided: "Spore burst. Built in the spread step.",
     variants: [

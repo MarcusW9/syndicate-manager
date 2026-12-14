@@ -11,6 +11,10 @@ Read `CLAUDE.md` and `WRITING_GUIDE.md`. Use `CODEMAP.md` to find the relevant r
 - Separate unclear copy, confusing mechanics, and weak or dominant balance. Explain each finding in terms of what the player can see, choose, or expect to happen.
 - Write the effect, trigger, target, and any limit that changes a decision. Use the game's names and units. If two trigger cases make a sentence hard to follow, list them. Keep lore separate. Let players tap or click a shared status term for its explanation instead of repeating it on every card. Never rely on hover.
 - Say what the player controls and what happens automatically. For a status, check whether the player can see it where they make the relevant decision. Keep the main card short enough to scan on a phone.
+- Check every claim, including those you keep. Treat the text you are reviewing as unverified: a fact carried over from the old wording needs the same check as a new one. For each suggestion, say what backs it (a line of code, a rules line, or "style only").
+- Find when each line is shown. Grep its key (for example `view.sniperStays`) to the code that picks it, and make sure the wording is true in every case where it appears: each risk level, each order, before or after the event it describes.
+- A shorter rewrite keeps every rule the player needs. List the rules in the original and show where each went, or say why it can go.
+- Keep placeholders straight: one placeholder for each person in the line, never the same one for two people (`{target}` and `{enemy}` can be filled with the same name).
 - For reviews, give a before-and-after example and flag rule changes separately. Propose changes and wait for approval before editing files.
 
 ## Design or change a skill

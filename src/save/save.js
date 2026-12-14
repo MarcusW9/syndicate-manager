@@ -1506,6 +1506,19 @@ function migrate(state) {
     }
     state.version = 127;
   }
+  if (state.version === 127) {
+    // v128 (v121 on its branch, renumbered as main took v121-v127 first): the Anchor's Book becomes the city's top fifty (2026-12-13; DESIGN.md "the top fifty"). A stored list's entries carried a
+    // grade S to D in order (best grade first); each becomes a rank, its place in that order, with no move to show (`by` 0). The kept
+    // street scores (`base`) were on the old scale, so they are dropped and next month's Ones to watch start fresh.
+    const toRank = (list) => (list ?? []).map((e, i) => { const { grade, ...rest } = e; return { ...rest, rank: e.rank ?? i + 1, by: e.by ?? 0 }; });
+    const book = state.rivals?.book;
+    if (book) {
+      book.entries = toRank(book.entries).map((e) => ({ ...e, move: ['up', 'down'].includes(e.move) ? 'steady' : e.move }));
+      if (book.prev) book.prev.entries = toRank(book.prev.entries).map(({ by, ...e }) => e);
+      book.base = {};
+    }
+    state.version = 128;
+  }
   repairCrewsOut(state);
   return state;
 }
