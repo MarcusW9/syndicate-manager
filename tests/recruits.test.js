@@ -6,7 +6,7 @@ import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { generateRecruit, takenHandles, freeHandlesOf, handlePool, hire, haggle, canHire, signingFee, expandSafehouse, nextExpansion, STARTING_ROSTER_CAP } from '../src/core/recruits.js';
 import { validateRecruit } from '../src/core/validate.js';
-import { HANDLES } from '../src/data/recruitPools.js';
+import { HANDLES, HANDLE_PREFIXES } from '../src/data/recruitPools.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { importSave } = await import('../src/save/save.js');
@@ -141,7 +141,7 @@ test('a new recruit has all 18 stats, and the ten new ones leave the wage alone'
 });
 
 test('the codename pool is big and has no repeats', () => {
-  assert.ok(HANDLES.length >= 300, `${HANDLES.length} codenames`);
+  assert.ok(HANDLES.length >= 1000, `${HANDLES.length} codenames`);
   assert.equal(new Set(HANDLES).size, HANDLES.length);
 });
 
@@ -160,21 +160,33 @@ test('a codename stays taken once its runner has left: memorial, Hall of Legends
   }
 });
 
-test('when every codename has been held, a retired one is handed out again, never a live one', () => {
+const everyCombo = () => HANDLE_PREFIXES.flatMap((pre) => HANDLES.map((h) => `${pre} ${h}`));
+
+test('once every plain codename has been held, a new one is prefixed ("Night Ferry")', () => {
   const s = createNewGame({ seed: 6 });
+  s.memorial.push(...HANDLES.map((handle) => ({ handle })));
+  assert.equal(freeHandlesOf(s).length, 0);
+  for (let i = 0; i < 100; i++) {
+    const r = generateRecruit(s);
+    const [pre, ...rest] = r.handle.split(' ');
+    assert.ok(HANDLE_PREFIXES.includes(pre) && HANDLES.includes(rest.join(' ')), `not a prefixed codename: ${r.handle}`);
+  }
+});
+
+test('when every codename, prefixed too, has been held, a retired one is handed out again, never a live one', () => {
+  const s = createNewGame({ seed: 7 });
   const [live, ...gone] = HANDLES;
   s.crew[0].handle = live;
-  s.memorial.push(...gone.map((handle) => ({ handle })));
-  assert.equal(freeHandlesOf(s).length, 0);
-  for (let i = 0; i < 200; i++) {
+  s.memorial.push(...gone.concat(everyCombo()).map((handle) => ({ handle })));
+  for (let i = 0; i < 50; i++) {
     const r = generateRecruit(s);
     assert.ok(r.handle !== live && HANDLES.includes(r.handle), `reused a live or numbered handle: ${r.handle}`);
   }
 });
 
 test('with every codename held by someone live, a recruit gets a numbered one', () => {
-  const s = createNewGame({ seed: 7 });
-  s.freelancers = HANDLES.map((handle) => ({ handle }));
+  const s = createNewGame({ seed: 8 });
+  s.freelancers = HANDLES.concat(everyCombo()).map((handle) => ({ handle }));
   assert.equal(handlePool(s), null);
   assert.match(generateRecruit(s).handle, /^.+ [2-9]$/);
 });

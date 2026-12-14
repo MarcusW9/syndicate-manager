@@ -5,7 +5,7 @@ import { LEAD } from '../data/leadership.js';
 import { seated, seatedOps, scoutCut, shrinkError } from './seats.js';
 import { hallWithRoom, nextHallExpansion, expandHall } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
-import { CULTURES, HANDLES, ROLE_PROFILES, ORIGINS, TEMPERAMENTS, HABITS, BADGE_COLORS, BACKGROUNDS } from '../data/recruitPools.js';
+import { CULTURES, HANDLES, HANDLE_PREFIXES, ROLE_PROFILES, ORIGINS, TEMPERAMENTS, HABITS, BADGE_COLORS, BACKGROUNDS } from '../data/recruitPools.js';
 import { TRAITS } from '../data/traits.js';
 import { NAMES } from '../config/names.js';
 import { ELITE_RECRUIT_WEIGHTS } from '../data/fame.js';
@@ -33,10 +33,15 @@ export const takenHandles = (state) => new Set([
 export const freeHandlesOf = (state) => { const taken = takenHandles(state); return HANDLES.filter((h) => !taken.has(h)); };
 /** Handles held by people still around: the crew, the seats, and anyone on offer. A retired or fallen runner's is not in here (owner, 2026-12-14: theirs may be handed out again). */
 export const liveHandles = (state) => new Set([...state.crew, ...seatedOps(state), ...(state.recruits ?? []), ...(state.freelancers ?? []), ...(state.founding?.candidates ?? [])].map((o) => o.handle));
-/** Handles to pick a new name from: ones nobody has ever held; failing that, ones only the retired or fallen held; null when every one is held by someone live. */
+/** Handles to pick a new name from: a plain one nobody has ever held; failing that, a prefixed one ("Night Ferry") nobody has held; failing that,
+ *  a plain one only the retired or fallen held (owner, 2026-12-14); null when every one is held by someone live. */
 export const handlePool = (state) => {
   const fresh = freeHandlesOf(state);
   if (fresh.length) return fresh;
+  const taken = takenHandles(state);
+  const combos = [];
+  for (const pre of HANDLE_PREFIXES) for (const h of HANDLES) if (!taken.has(`${pre} ${h}`)) combos.push(`${pre} ${h}`);
+  if (combos.length) return combos;
   const live = liveHandles(state);
   const reuse = HANDLES.filter((h) => !live.has(h));
   return reuse.length ? reuse : null;
