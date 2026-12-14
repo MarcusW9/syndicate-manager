@@ -720,12 +720,18 @@ function synergies(op, skills = '') {
     .filter((x) => x.mate);
   if (!list.length) return skills ? `${opSub('Skills')}<div class="oppair">${skills}</div>` : '';
   const open = list.find((x) => V.traitTip === `${op.id}|s:${x.mate.id}`);
+  // Two faces and a "+N" chip keep the row to one line (the page fits the first screen); the chip shows the rest
+  const all = V.partnersAll === op.id || list.length <= 3 || open;
+  const shown = all ? list : list.slice(0, 2);
+  const more = list.length <= 3 ? '' : all
+    ? `<li><button class="synergy synergy--more" data-action="partners-all" data-id="${esc(op.id)}" aria-expanded="true">Less</button></li>`
+    : `<li><button class="synergy synergy--more" data-action="partners-all" data-id="${esc(op.id)}" aria-expanded="false" aria-label="Show all ${list.length} partners">+${list.length - 2}</button></li>`;
   // Partners and the skills line share a row (2026-12-11): one line each, so the page fits the first screen
   return `${opSub(skills ? 'Partners · skills' : 'Partners')}
-      <div class="oppair"><ul class="synergies">${list.map(({ mate }) => {
+      <div class="oppair"><ul class="synergies">${shown.map(({ mate }) => {
         const on = mate === open?.mate;
         return `<li><button class="synergy${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|s:${mate.id}`)}" aria-expanded="${on}" aria-label="Synergy with ${esc(mate.handle)}">${face(mate, 'sm')}<span>${esc(mate.handle)}</span></button></li>`;
-      }).join('')}</ul>${skills}</div>
+      }).join('')}${more}</ul>${skills}</div>
       ${open ? `<div class="tipcard" role="note"><strong>Synergy with ${esc(open.mate.handle)}</strong><p>${esc(earnedText(state, open.e))}</p>${considerLine(earnedText(state, open.e, 'tip'))}<p class="muted small">${open.mate.cause ? `${esc(open.mate.handle)} is gone. ` : ''}For good · since day ${open.e.day}</p><button class="btn btn--ghost" data-action="open-op" data-id="${esc(open.mate.id)}">${esc(open.mate.handle)}'s page →</button></div>` : ''}`;
 }
 

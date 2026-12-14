@@ -71,7 +71,9 @@ export const V = {
   armouryTab: 'stash', // Tong › Armoury's sub-tab (2026-11-21): 'stash' | 'carried' | 'shop'
   opTab: 'overview', // a runner's page tab (2026-11-21): 'overview' | 'skills' | 'gear' | 'career'; kept across runners
   historyAll: null, // a runner's id: their Career tab shows all their history, not just the newest ten (ui/crew.js careerCols)
+  skillTerm: null, // 'chilled' | 'frozen': the status word tapped in an opened skill's text, whose box is open
   skillOpen: null, // 'opId|skillId': the skill row whose full text is open (one at a time)
+  partnersAll: null, // id of the runner whose full partner list is shown (the row shows two and a +N chip)
   traitTip: null, // 'pageId|key': the trait chip or synergy whose card is open (one at a time)
   traitsAll: null, // a runner's id: their page shows every trait, not just the first six (ui/crew.js traitBadges)
   raidCardDue: null, // scroll to this district's raid card after the next render (heat chip, Today, the map)

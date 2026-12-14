@@ -100,7 +100,7 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }],
     lines: { chilled: 'chillCloud', frozen: 'freezeCloud' },
     slot: 'move', needs: { combat: 8, tech: 8 },
-    desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more. Every enemy in it is chilled, so its shot this round comes next round instead of a new one. Until then, a hit from anyone\'s Ice Rounds freezes it, and the shot is lost.',
+    desc: 'Once per fight, instead of shooting, the runner throws a frost canister at a group of two or more enemies. Each enemy in the group is chilled, delaying the enemy\'s turn by a round. A chilled enemy that is hit by another chilling attack, such as Ice Rounds, is frozen.',
     offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',
   },
   // The Frag Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frag.js, "Bounce, fireball (no fuse
@@ -250,7 +250,7 @@ Object.assign(PAYLOADS, {
     id: 'iceRounds', name: 'Ice Rounds', family: 'cryo', word: 'Ice', immune: [],
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'chilled' } }, { when: 'onCrack', who: 'target', what: { apply: 'chilled' } }],
     slot: 'payload', needs: { combat: 10 },
-    desc: 'Hits and armour cracks chill the target: its next shot comes a round late. Chill it again and it freezes: it loses its next action, and the next hit on it ignores armour, lands double and shatters it.',
+    desc: 'A hit or an armour crack chills the enemy, delaying the enemy\'s turn by a round. A chilled enemy that is hit again is frozen.',
     offer: '{op} could load frangible ice rounds: whatever they hit fires late, and a second hit freezes it solid.',
   },
 });
