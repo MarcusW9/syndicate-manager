@@ -100,7 +100,7 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }],
     lines: { chilled: 'chillCloud', frozen: 'freezeCloud' },
     slot: 'move', needs: { combat: 8, tech: 8 },
-    desc: 'Once per fight, in place of a shot, they throw a frost canister into a group of two or more. Every enemy in it is chilled, so its shot this round comes next round instead of a new one. Until then, a hit from anyone\'s Ice Rounds freezes it, and the shot is lost.',
+    desc: 'Once per fight, instead of shooting, the runner throws a frost canister at a group of two or more enemies. Each enemy in the group is chilled, which delays its next shot by one round. If a crewmate\'s Ice Rounds then hit a chilled enemy before it fires, the enemy is frozen and its delayed shot is cancelled.',
     offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',
   },
   // The Frag Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frag.js, "Bounce, fireball (no fuse
