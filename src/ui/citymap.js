@@ -143,7 +143,7 @@ function crewTokens(x, portrait, pxPerUnit) {
     const faces = c.ops.slice(0, 3);
     const more = c.ops.length - faces.length;
     const w0 = (faces.length - 1) * r * 1.25;
-    const token = faces.map((op, i) => `<g transform="translate(${f1(bx - w0 / 2 + i * r * 1.25)} ${f1(by)})"><circle class="cm-token__bg" r="${r + 1}" /><g clip-path="url(#cm-face-${c.side ? 's' : 'm'})">${portrait(op, { size: r * 2 }).replace('<svg ', `<svg x="${-r}" y="${-r}" `)}</g><circle class="cm-token__ring ${c.call ? 'is-call' : c.side ? 'is-side' : ''}" r="${r}" /></g>`).join('');
+    const token = faces.map((op, i) => `<g transform="translate(${f1(bx - w0 / 2 + i * r * 1.25)} ${f1(by)})"><circle class="cm-token__bg" r="${r + 1}" /><g clip-path="url(#cm-face-${c.side ? 's' : 'm'})">${portrait(op, { size: r * 2 }).replace('<svg ', `<svg x="${-r}" y="${-r}" `)}</g><circle class="cm-token__ring ${c.call ? 'is-call' : c.side ? 'is-side' : c.tone ? `is-${c.tone}` : ''}" r="${r}" /></g>`).join('');
     const plus = more > 0 ? `<text class="cm-token__more" x="${f1(bx + w0 / 2 + r + 2)}" y="${f1(by + 3)}">+${more}</text>` : '';
     const call = c.call ? `<circle class="cm-call" cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 / 2 + r + 4)}" /><circle class="cm-call cm-call--pulse" cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 / 2 + r + 4)}" />` : '';
     return `${route}<g class="cm-token">${call}${token}${plus}</g>`;
@@ -156,11 +156,11 @@ export const cityMapTokens = (districts, portrait, pxPerUnit) => districts.map((
 /**
  * The map's drawing. `districts` is a list of { key, name, label, locked, selected, turf (hex or
  * null), jobs, home, hall, based (residents), heat, raid, talk, crews: [{ ops, call, side, from }] }
- * from the UI, in MAP_DISTRICTS order; this file only draws. portrait: ui/art.js, for the faces.
+ * from the UI, in MAP_DISTRICTS order (a crew's `tone` 'good' or 'bad' colours its ring; `names` draws the name of each district with a crew in it, for Today's look-back); this file only draws. portrait: ui/art.js, for the faces.
  * view: the viewBox to draw at ([x, y, w, h]); pxPerUnit: screen px per map unit at the view the map
  * is heading for (for where the faces sit).
  */
-export function cityMapSvg(districts, esc, { portrait = null, view = FULL_VIEW, pxPerUnit = 1.1 } = {}) {
+export function cityMapSvg(districts, esc, { portrait = null, view = FULL_VIEW, pxPerUnit = 1.1, names = false } = {}) {
   const fill = (x) => (x.locked ? '' : `style="--turf:${x.turf ?? 'var(--accent-2)'}"`);
   const cls = (x) => [x.locked ? 'is-locked' : '', x.home || x.hall ? 'has-hall' : '', x.selected ? 'is-selected' : ''].filter(Boolean).join(' ');
   const picked = districts.find((x) => x.selected);
@@ -184,6 +184,7 @@ export function cityMapSvg(districts, esc, { portrait = null, view = FULL_VIEW, 
       ${mark}
       <g class="cm-heats">${districts.map(heatGlow).join('')}</g>
       <g class="cm-raids">${districts.map(raidRing).join('')}</g>
+      ${names ? `<g class="cm-names">${districts.filter((x) => x.crews?.length).map((x) => `<text class="cm-name" x="${DISTRICTS[x.key].plate[0]}" y="${DISTRICTS[x.key].plate[1] - 10}" text-anchor="middle">${esc(x.name)}</text>`).join('')}</g>` : ''}
       <g class="cm-tokens">${cityMapTokens(districts, portrait, pxPerUnit)}</g>
     </svg>`;
 }
