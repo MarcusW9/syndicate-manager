@@ -75,7 +75,7 @@ test('the round screen says the throw and that each shot it reaches is held; wha
   assert.equal(pv.actions.find((a) => a.who === 'jax').kind, 'throw');
   assert.ok(pv.exposure.every((x) => x.heldBy === 'jax'));
   const v = roundView(b);
-  for (const e of v.enemies) assert.match(e.threats[0].text, /Frost Grenade holds this shot/);
+  for (const e of v.enemies) assert.match(e.threats[0].text, /Frost Grenade delays this enemy's turn by a round/);
   const res = F.playRound(b, always(0.1));
   assert.equal(res.lines.filter((l) => l.kind === 'shot').length, 0);
 });

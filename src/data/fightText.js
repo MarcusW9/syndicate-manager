@@ -286,8 +286,8 @@ export const FIGHT_TEXT = {
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
   'intent.attack': '{who} attacks {enemy} ({why}).',
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
-  'intent.throw': '{who} throws the Frost Grenade at {enemies}: their shots this round come next round instead ({why}).', // draft, 2026-12-11
-  'threat.held': '{who}\'s Frost Grenade holds this shot: it comes next round instead.', // draft, 2026-12-11
+  'intent.throw': '{who} throws the Frost Grenade at {enemies}, delaying their turns by a round ({why}).', // draft, 2026-12-11
+  'threat.held': '{who}\'s Frost Grenade delays this enemy\'s turn by a round.', // draft, 2026-12-11
   'intent.throwTwice': '{who} throws the Frost Grenade at {enemies}. As a Grenadier, it goes off twice and freezes them: their shots this round are lost ({why}).', // draft, 2026-12-11
   'threat.frozenBy': '{who}\'s Frost Grenade goes off twice and freezes this enemy: the shot is lost.', // draft, 2026-12-11
   'intent.frag': '{who} throws a Frag Grenade at {enemies}: every one of them takes the blast ({why}).', // draft, 2026-12-11

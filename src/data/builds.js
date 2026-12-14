@@ -250,7 +250,7 @@ Object.assign(PAYLOADS, {
     id: 'iceRounds', name: 'Ice Rounds', family: 'cryo', word: 'Ice', immune: [],
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'chilled' } }, { when: 'onCrack', who: 'target', what: { apply: 'chilled' } }],
     slot: 'payload', needs: { combat: 10 },
-    desc: 'Hits and armour cracks chill the target: its next shot comes a round late. Chill it again and it freezes: it loses its next action, and the next hit on it ignores armour, lands double and shatters it.',
+    desc: 'A hit or an armour crack chills the enemy, delaying the enemy\'s turn by a round. A chilled enemy that is hit again is frozen.',
     offer: '{op} could load frangible ice rounds: whatever they hit fires late, and a second hit freezes it solid.',
   },
 });
