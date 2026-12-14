@@ -108,8 +108,12 @@ export const RISKY_BELOW = 0.5;
 
 const hash = (str) => { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 
+/** The stat a role leans on: with nobody in the role, the crew member best at it stands in for the name (`fill`). */
+const ROLE_STAT = { face: 'social', tech: 'tech', driver: 'piloting', muscle: 'combat', medic: 'medical' };
+const bestAt = (crew, stat) => (stat ? crew.reduce((best, o) => ((o.stats?.[stat] ?? 0) > (best?.stats?.[stat] ?? -1) ? o : best), null) : null);
+
 /**
- * Replace {driver}, {tech}, {face}, {muscle}, {medic}, {op} with crew handles; {district}
+ * Replace {driver}, {tech}, {face}, {muscle}, {medic}, {op} with crew handles (a role nobody holds: the crew member best at its stat, ROLE_STAT); {district}
  * and {faction} with the job's district; {siu} with a cast name and {siu:approve} with one
  * of their lines (data/cast.js), picked the same way every time for this job and step. A job's extras ({holder}, declared in
  * its `extras`) get this run's names (core/extras.js).
@@ -136,7 +140,7 @@ export function fill(text, state, am) {
       const who = GANGS[templateById(am.templateId)?.against]?.who ?? 'a few street toughs';
       return offset === 0 || /[.!?:]["']?\s+$/.test(whole.slice(0, offset)) ? who[0].toUpperCase() + who.slice(1) : who;
     }
-    const op = key === 'op' ? opById(state, am.focusOp) : crew.find((o) => o.role === key);
+    const op = key === 'op' ? opById(state, am.focusOp) : crew.find((o) => o.role === key) ?? bestAt(crew, ROLE_STAT[key]);
     if (op) return op.handle;
     const startsSentence = offset === 0 || /[.!?:]["']?\s+$/.test(whole.slice(0, offset));
     return startsSentence ? 'Someone' : 'someone';
