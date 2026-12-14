@@ -42,6 +42,24 @@ function readyMore(op, item) {
   return `${line}<button class="btn btn--primary btn--block skillrow__learn" data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}">Learn ${esc(item.name)}</button><p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot} is never replaced.</p>`;
 }
 
+// Status words in a skill's text open a small box saying what the status does (tap, not hover). The same rules as the fight screen's
+// status chips (`view.status.*` in data/fightText.js), written for a card: whole sentences, "the enemy" and no stray "it".
+const TERMS = {
+  chilled: ['Chilled', 'A chilled enemy\'s next shot comes one round late. If another chilling attack hits that enemy before the late shot is fired, the enemy freezes.'],
+  frozen: ['Frozen', 'A frozen enemy loses its next action. The next hit on that enemy ignores armour, lands double and shatters the enemy. The ice thaws a round after the lost action.'],
+};
+/** A skill's text with its status words as buttons, and the box for the one tapped. */
+function termText(desc) {
+  const used = [];
+  const html = esc(desc).replace(/\b(chilled|frozen)\b/gi, (w) => {
+    const k = w.toLowerCase(); if (!used.includes(k)) used.push(k);
+    return `<button class="term${V.skillTerm === k ? ' is-open' : ''}" data-action="skill-term" data-id="${k}" aria-expanded="${V.skillTerm === k}">${w}</button>`;
+  });
+  const t = TERMS[V.skillTerm];
+  const box = t && used.includes(V.skillTerm) ? `<div class="tipcard" role="note"><strong>${t[0]}</strong><p>${esc(t[1])}</p></div>` : '';
+  return `<p>${html}</p>${box}`;
+}
+
 /** Why a locked skill is locked, in one line: a place that is taken, or the stats (or overwatch jobs) still short. */
 function lockedWhy(item) {
   const gaps = item.missing.map((m) => `${statName(m.stat)} ${m.have} of ${m.need}`);
@@ -96,7 +114,7 @@ export function renderSkills(op) {
               <span class="skillrow__gates">${gateChips(op, i)}</span></span>
             <span class="skillpill skillpill--${cls}">${word}</span>
           </button>
-          ${on ? `<div class="skillrow__more"><p>${esc(i.desc)}</p>${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
+          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
         </li>`;
   };
   const cols = KINDS.map(([kind, label]) => {
