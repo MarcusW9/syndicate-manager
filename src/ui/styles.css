@@ -319,9 +319,9 @@ button.joss { width: 100%; min-height: var(--tap); padding: 0; border: 0; backgr
   /* Ops map: the map's column is only as wide as the map draws (its height cap × 330/290,
      see .citymap__view below, plus the frame's 18px), so the district card sits right beside it instead of across a gap.
      Bigger since Ops got its own tab (owner, 2026-11-06): up to 60% of the width, the card
-     column never under 340px. */
-  .cols2--map { grid-template-columns: min(60%, calc(max(400px, 100dvh - 290px) * 330 / 290 + 18px)) minmax(340px, 1fr); }
-  .cols2--map { grid-template-columns: min(60%, calc(max(400px, 100svh - 290px) * 330 / 290 + 18px)) minmax(340px, 1fr); }
+     column never under 340px; and since 2026-12-14 never over 440px (owner: the side panel was
+     too wide on a big screen), so the map's frame takes the spare width. */
+  .cols2--map { grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); }
   /* Planning a job: approach, squad and orders on the left; client and the reads beside them, so the risk updates in view as you pick. */
   .plangrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; column-gap: 28px; align-items: start;
     grid-template-areas: "approach client" "crew risk" "orders risk"; }
