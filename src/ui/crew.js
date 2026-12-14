@@ -7,7 +7,7 @@ import { traitArt } from './traitart.js';
 import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
 import { recordOf } from '../core/record.js';
-import { bookGrade } from '../core/book.js';
+import { bookRank } from '../core/book.js';
 import { fameOf, fameName, standingWord, pathOf, legendProgress, standingOf } from '../core/fame.js';
 import { FAME_RULES, FAME_TIERS } from '../data/fame.js';
 import { ratedStat, traitMods, availability } from '../core/crew.js';
@@ -489,8 +489,8 @@ function fameBadge(op) {
   const fame = fameOf(op);
   if (fame === 'unknown') return '';
   const word = fame === 'elite' ? ` · <span class="fame__standing">${esc(standingWord(op))}</span>` : '';
-  const slate = bookGrade(state, op.runnerId ?? op.id);
-  return `<p class="famebadge"><span class="fame fame--${esc(fame)}">${esc(fameName(fame))}</span> · ${esc(op.tier ?? '')}${word}${slate ? ` · <span class="muted">Anchor's slate ${esc(slate)}</span>` : ''}</p>`;
+  const slate = bookRank(state, op.runnerId ?? op.id);
+  return `<p class="famebadge"><span class="fame fame--${esc(fame)}">${esc(fameName(fame))}</span> · ${esc(op.tier ?? '')}${word}${slate ? ` · <span class="muted">#${slate} on the Anchor's list</span>` : ''}</p>`;
 }
 
 /** Their path (core/fame.js) and how far it is to Elite and Legend; the numbers behind a tap. */
@@ -720,12 +720,18 @@ function synergies(op, skills = '') {
     .filter((x) => x.mate);
   if (!list.length) return skills ? `${opSub('Skills')}<div class="oppair">${skills}</div>` : '';
   const open = list.find((x) => V.traitTip === `${op.id}|s:${x.mate.id}`);
+  // Two faces and a "+N" chip keep the row to one line (the page fits the first screen); the chip shows the rest
+  const all = V.partnersAll === op.id || list.length <= 3 || open;
+  const shown = all ? list : list.slice(0, 2);
+  const more = list.length <= 3 ? '' : all
+    ? `<li><button class="synergy synergy--more" data-action="partners-all" data-id="${esc(op.id)}" aria-expanded="true">Less</button></li>`
+    : `<li><button class="synergy synergy--more" data-action="partners-all" data-id="${esc(op.id)}" aria-expanded="false" aria-label="Show all ${list.length} partners">+${list.length - 2}</button></li>`;
   // Partners and the skills line share a row (2026-12-11): one line each, so the page fits the first screen
   return `${opSub(skills ? 'Partners · skills' : 'Partners')}
-      <div class="oppair"><ul class="synergies">${list.map(({ mate }) => {
+      <div class="oppair"><ul class="synergies">${shown.map(({ mate }) => {
         const on = mate === open?.mate;
         return `<li><button class="synergy${on ? ' is-open' : ''}" data-action="trait-tip" data-id="${esc(`${op.id}|s:${mate.id}`)}" aria-expanded="${on}" aria-label="Synergy with ${esc(mate.handle)}">${face(mate, 'sm')}<span>${esc(mate.handle)}</span></button></li>`;
-      }).join('')}</ul>${skills}</div>
+      }).join('')}${more}</ul>${skills}</div>
       ${open ? `<div class="tipcard" role="note"><strong>Synergy with ${esc(open.mate.handle)}</strong><p>${esc(earnedText(state, open.e))}</p>${considerLine(earnedText(state, open.e, 'tip'))}<p class="muted small">${open.mate.cause ? `${esc(open.mate.handle)} is gone. ` : ''}For good · since day ${open.e.day}</p><button class="btn btn--ghost" data-action="open-op" data-id="${esc(open.mate.id)}">${esc(open.mate.handle)}'s page →</button></div>` : ''}`;
 }
 

@@ -22,10 +22,10 @@ import { HOME_HALL } from '../data/halls.js';
 import { crewLead } from './lead.js';
 import { pyramidOn, ourPlace, formOf, YOU } from './pyramid.js';
 import { isSelling, isFailing } from './houses.js';
-import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark } from './reads.js';
+import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark, scoutGrade } from './reads.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
 import { scoutCut, fixerPrice } from './seats.js';
-import { bookGrade } from './book.js';
+import { bookRank } from './book.js';
 import { NAMES } from '../config/names.js';
 import { moveCash, money } from './money.js';
 import { copyState } from './copy.js';
@@ -278,7 +278,8 @@ export function readFor(state, card) {
   out.note = null;
   // E3: how old our read is (a word), whether they have changed since we looked, whether the house has told us they are unsettled, and the slate against what we saw.
   out.age = ageOf(state, read); out.changed = changedSince(card, read); out.unsettled = isUnsettled(state, card);
-  out.slate = slateMark(state, card, bookGrade(state, card.runnerId ?? card.id));
+  out.slate = slateMark(state, card, bookRank(state, card.runnerId ?? card.id));
+  out.scout = scoutGrade(state, card); // our scout's letter, S to D (2026-12-13), only once scouted
   if (level >= 1) {
     const house = tong ?? from;
     out.note = house?.habit === 'workshop' || house?.habit === 'oldhouse' ? house.habit : null; // E1: what a watched name's house says about them

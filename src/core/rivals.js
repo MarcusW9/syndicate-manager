@@ -15,7 +15,7 @@ import { rankOf } from './tong.js';
 import { publishBook } from './book.js';
 import { overreachStep, noteBooks, wageBill, upkeepOf, inSale, addToSale, salesInView } from './overreach.js';
 import { pickHabit, topTierFor, carryCap, floorOf, tierIndexOf, noteBest, releaseFor, placeFor, wants, pushPath, ceilingOf, rosterOf, seasonOf, stalled, isQuiet, quietStep, houseShape, lookingFor, unsettledOf } from './houses.js';
-import { houseLevel, houseReadOf, ageOf as readAge } from './reads.js';
+import { houseLevel, houseReadOf, ageOf as readAge, scoutGrade } from './reads.js';
 import { fameOf } from './fame.js';
 import { TONG_RANKS } from '../data/tong.js';
 import { NAMES } from '../config/names.js';
@@ -728,8 +728,7 @@ function fileOf(state, t, head, level) {
   const ids = new Set(cards.map((c) => c.id));
   const track = [...r.word].reverse().filter((w) => w.kind !== BOOK_LEAD && (w.refs.includes(t.id) || w.refs.some((x) => ids.has(x))))
     .map((w) => { const e = wordFor(state, w); return e ? { ...e, when: whenWord(state.day - w.day) } : null; }).filter(Boolean).slice(0, 6);
-  const grade = (c) => r.book?.entries.find((e) => e.runnerId === (c.runnerId ?? c.id))?.grade ?? null;
-  const table = [...cards].sort((a, b) => (a.name < b.name ? -1 : 1)).map((c) => ({ id: slug(c.name), name: c.name, role: c.role, head: c === head, grade: grade(c), former: !!c.formerOf, quiet: level >= 1 && isQuiet(c), unsettled: unsettled.has(c.id) }));
+    const table = [...cards].sort((a, b) => (a.name < b.name ? -1 : 1)).map((c) => ({ id: slug(c.name), name: c.name, role: c.role, head: c === head, scout: scoutGrade(state, c), former: !!c.formerOf, quiet: level >= 1 && isQuiet(c), unsettled: unsettled.has(c.id) }));
   return { track, table, others, cards };
 }
 

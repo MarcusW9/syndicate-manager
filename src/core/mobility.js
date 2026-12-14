@@ -19,7 +19,7 @@ import { carried } from './gear.js';
 import { moveCash, money } from './money.js';
 import { isSworn } from './oath.js';
 import { bornFx } from './crew.js';
-import { bookGrade } from './book.js';
+import { bookRank } from './book.js';
 import { OATH } from '../data/oath.js';
 import { BOOK_TEXT } from '../data/rivals.js';
 
@@ -103,7 +103,7 @@ export function weeklyPoach(state) {
   op.poachSnoozeUntil = state.day + MOBILITY.snoozeDays;
   state.inbox.unshift({
     id: `poach-${op.id}-${state.day}`, type: 'crew', day: state.day,
-    subject: fill(POACH_TEXT.subject, vars), body: fill(POACH_TEXT.body, vars) + (bookGrade(state, op.runnerId ?? op.id) ? ` ${BOOK_TEXT.poachNote}` : ''), kind: 'poach', // the slate is wording only: no odds read it
+    subject: fill(POACH_TEXT.subject, vars), body: fill(POACH_TEXT.body, vars) + (bookRank(state, op.runnerId ?? op.id) ? ` ${BOOK_TEXT.poachNote}` : ''), kind: 'poach', // the slate is wording only: no odds read it
     options: [{ id: 'match', label: `Match it (${money(matchPay(op, state))} a week)` }, { id: 'go', label: `Let them go (${money(buyout)} to us)` }],
     payload: { opId: op.id, tongId: tong.id, expiresDay: state.day + MOBILITY.expiryDays, pay: matchPay(op, state), buyout },
     blocking: false, resolved: false, read: false,
