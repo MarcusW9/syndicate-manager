@@ -93,7 +93,7 @@ export function renderSkills(op) {
   const strip = `<div class="opcol skillfive">
         <div class="opcol__h"><h2>Ability slots</h2><span class="opcol__count"><b>${used} of ${ABILITY_SLOTS}</b> used</span></div>
         <div class="skillslots skillslots--five">${five.map((h) => tile(h, h.slot === 'move' ? `${NTH[nth++]} move` : h.slot === 'payload' ? 'Payload' : 'Slot')).join('')}</div>
-        <p class="muted small skillfive__note">Moves and a payload share these ${ABILITY_SLOTS} slots (one payload at most). In a fight their moves fire in the order learned: each attack uses the first one that is ready. The specialisation has its own place.</p>
+        <p class="muted small skillfive__note">Moves and a payload share these ${ABILITY_SLOTS} slots (one payload at most). In a fight their moves go off by themselves, in the order learned. The specialisation has its own place.</p>
       </div>`;
   const slot = (kind) => {
     if (kind !== 'spec') return '';
@@ -114,7 +114,7 @@ export function renderSkills(op) {
               <span class="skillrow__gates">${gateChips(op, i)}</span></span>
             <span class="skillpill skillpill--${cls}">${word}</span>
           </button>
-          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
+          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.slot === 'move' ? '<p class="muted small">No button: it goes off by itself the first time its moment comes in a fight.</p>' : i.slot === 'payload' ? '<p class="muted small">No button: it rides every hit by itself.</p>' : ''}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
         </li>`;
   };
   const cols = KINDS.map(([kind, label]) => {
