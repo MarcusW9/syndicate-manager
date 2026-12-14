@@ -24,7 +24,7 @@ import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
 import { currentStep } from '../core/mission.js';
 import { commandView } from './fightorders.js';
-import { duelFor, playDuel, DUEL_MS } from './duel.js';
+import { duelFor, playDuel, skipDuel, DUEL_MS } from './duel.js';
 import { fightView, enemiesLeft, stageOf } from '../core/runfight.js';
 import { editingOrders, fightPace } from './fightscreen.js';
 import { createSides } from './fightsides.js';
@@ -40,7 +40,7 @@ const FAST = 0.35;
 const SPEEDS = [['0.5×', 2], ['1×', 1], ['2×', 0.5], ['4×', 0.25]]; // label, the multiplier on every wait
 // How long each kind of moment stays before the next step (ms at normal speed): routine moments
 // pass quickly, failures and saves linger, call-ins wait for you.
-const PACE = { phase: 1000, beat: 2000, note: 1300, card: 1300, result: 1000, bad: 700 };
+const PACE = { quick: 150, phase: 1000, beat: 2000, note: 1300, card: 1300, result: 1000, bad: 700 };
 
 let lastKey = null; // the key of the watch before this one, so a new stop of the same job can fade in (mountWatch)
 let live = null; // { key, el, plan, shown, timer, chain, onAuto, ui, callKey, unseen }
@@ -202,6 +202,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
   // Following: pinned to the newest moment until the reader scrolls. Scroll events while our own
   // scroll is still moving don't count; a wheel, a touch or a key means the reader took over.
   const me = live;
+  el.querySelector('.watch__map')?.addEventListener('click', (e) => skipWait(me, e));
   const onScroll = () => {
     if (live !== me || performance.now() < me.autoUntil) return;
     me.pinned = atBottom(el);
@@ -386,7 +387,9 @@ function sync(state, { animate }) {
   if (ordersKey && live.ordersKey !== ordersKey) { live.ordersKey = ordersKey; const me = live; live.chain = live.chain.then(() => { if (live === me) playSound('orders'); }).catch(() => {}); }
   live.state = state;
   fastFight(state);
-  schedule(state, wait || PACE.result);
+  // A step that shows nothing (a multi-map job's clue, which only picks the next stop) goes on almost at once, not a second of the old map
+  // standing still before the fade to the next stop.
+  schedule(state, wait || (currentStep(am)?.type === 'clue' ? PACE.quick : PACE.result));
 }
 
 /**
@@ -464,7 +467,20 @@ function schedule(state, ms) {
   const { onAuto } = live;
   // A new stop's map still fading in (travelCard): the next step waits until it shows, whatever the speed.
   const wait = Math.max(ms * speed, live.arriveUntil - performance.now());
-  live.timer = setTimeout(() => { if (live) { live.timer = null; onAuto(); } }, wait);
+  live.fire = () => { if (live) { live.timer = null; live.fire = null; onAuto(); } };
+  live.timer = setTimeout(live.fire, wait);
+}
+
+/** Tap to skip (owner, 2026-12-12): a tap on the map ends a face-off and the hold on a moment, and the next step comes now. The orders and
+ *  decisions are never skipped: when the run waits for the player there is no timer, and a tap on a spot keeps its own action. */
+function skipWait(me, e) {
+  if (live !== me || e.target.closest('[data-action], button, a')) return;
+  skipDuel(me.el.querySelector('.watch__map'));
+  if (!me.timer || !me.fire) return;
+  clearTimeout(me.timer);
+  me.timer = null;
+  me.arriveUntil = 0;
+  me.fire();
 }
 
 function tally(state) {
