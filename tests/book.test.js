@@ -254,7 +254,7 @@ test('slate leads touch only the message: cash, heat, halls, cards and regard ar
 test('the lore is in step: WORLD.md says the Anchor keeps a book, ranked on the first Monday of each month', () => {
   const world = readFileSync(new URL('../WORLD.md', import.meta.url), 'utf8');
   assert.match(world, /The Anchor's Book/);
-  assert.match(world, /On the first Monday of each month the elders rank runners/);
+  assert.match(world, /On the first Monday of each month, the Brass Anchor Society's elders rank the city's runners/);
 });
 
 test('v59 saves upgrade to v60 with no Book yet', async () => {
