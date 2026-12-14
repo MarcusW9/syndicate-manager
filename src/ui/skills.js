@@ -45,7 +45,7 @@ function readyMore(op, item) {
 // Status words in a skill's text open a small box saying what the status does (tap, not hover). The same rules as the fight screen's
 // status chips (`view.status.*` in data/fightText.js), written for a card: whole sentences, "the enemy" and no stray "it".
 const TERMS = {
-  chilled: ['Chilled', 'A chilled enemy\'s next shot comes one round late. If another chilling attack hits that enemy before the late shot is fired, the enemy freezes.'],
+  chilled: ['Chilled', 'A chilled enemy\'s turn is delayed by a round. If another chilling attack hits that enemy before the delayed turn, the enemy freezes.'],
   frozen: ['Frozen', 'A frozen enemy loses its next action. The next hit on that enemy ignores armour, lands double and shatters the enemy. The ice thaws a round after the lost action.'],
 };
 /** A skill's text with its status words as buttons, and the box for the one tapped. */
