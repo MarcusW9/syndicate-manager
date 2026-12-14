@@ -250,10 +250,11 @@ test('slate leads touch only the message: cash, heat, halls, cards and regard ar
   assert.deepEqual(a.rivals.tongs.map((t) => t.regard), b.rivals.tongs.map((t) => t.regard));
 });
 
-test('the lore is in step: the prompt copy and WORLD.md say the Anchor keeps a book, and not in the Silt', () => {
+// 2026-12-14 (owner's shorter wording): the teahouse, the chalk and the slate are no longer in canon, so the check is the Book and its day.
+test('the lore is in step: WORLD.md says the Anchor keeps a book, ranked on the first Monday of each month', () => {
   const world = readFileSync(new URL('../WORLD.md', import.meta.url), 'utf8');
   assert.match(world, /The Anchor's Book/);
-  assert.match(world, /teahouse in Old Town \(not in the Silt\)/);
+  assert.match(world, /On the first Monday of each month the elders rank runners/);
 });
 
 test('v59 saves upgrade to v60 with no Book yet', async () => {
