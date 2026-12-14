@@ -309,7 +309,7 @@ export const WORD_TEXT = {
   overreach_steadied: ['{tong} has stopped selling.', 'The bills at {tong} are being paid again. It has stopped letting names go.', '{tong} has found its feet, with fewer names than it wanted.'],
   bought: ['{tong} paid {from} for {name}. Nobody is saying how much.', '{name} left {from} with a price on them, and {tong} paid it.', '{tong} bought {name} out of {from}. People are counting what that left.'],
   // C5: the Monday lead when the Book is published (the Anchor's slate), counted in the three lines.
-  book_up: ["The Anchor's slate is up. Half the street read it before the tea was poured.", "The Anchor's slate is up in Old Town, and the elders are already arguing over it.", "The Anchor's slate is up. Somebody will not like what the chalk says."],
+  book_up: ["The Anchor's list of the city's fifty best runners is up in Old Town.", "The Anchor's elders have put up this month's list of the fifty best runners.", "This month's Anchor's list is up, and people are already arguing over who is placed too high."],
   // The city pyramid (step 2, 2026-12-05): the table moving around us, and the settle. {division} is a division's name.
   // The recruit intake (2026-12-06): new names on the street each month, and a talked-about one signing.
   intake_month: ['New names on the street this month. Nobody is talking about any of them yet.', 'A few new faces asking around for work this month.', 'Some new names on the street. Give it a few weeks.'],
