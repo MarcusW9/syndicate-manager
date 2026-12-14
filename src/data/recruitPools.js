@@ -36,6 +36,27 @@ export const HANDLES = [
   'Toad', 'Viper', 'Alleycat', 'Pylon', 'Manhole', 'Drain', 'Padlock', 'Hook', 'Chain', 'Valve',
   'Razor', 'Blade', 'Needle', 'Thimble', 'Zipper', 'Buckle', 'Stamp', 'Ticket', 'Token', 'Switch',
   'Plug', 'Meter', 'Cable', 'Cleaver', 'Stray', 'Gecko', 'Scalpel',
+  // More (2026-12-14): a long career used up the first 156.
+  'Dumpling', 'Congee', 'Chilli Oil', 'Tea Egg', 'Red Bean', 'Lap Cheong', 'Black Bean', 'Pomelo', 'Longan', 'Kumquat',
+  'Starfruit', 'Lime Soda', 'Sugarcane', 'Peanut', 'Chestnut', 'Tamarind', 'Plum', 'Persimmon', 'Lemongrass', 'Sesame',
+  'Sichuan', 'Wok', 'Ladle', 'Steamer', 'Chopstick', 'Teapot', 'Soy', 'Vinegar', 'Brine', 'Tapioca',
+  'Cassava', 'Mochi', 'Roast Duck', 'Claypot', 'Noodle', 'Turnip Cake', 'Star Ferry', 'Ding Ding', 'Escalator', 'Gondola',
+  'Flyover', 'Footbridge', 'Pier', 'Dockside', 'Gangway', 'Mooring', 'Bollard', 'Cargo', 'Container', 'Crate',
+  'Pallet', 'Forklift', 'Winch', 'Davit', 'Gantry', 'Tugboat', 'Junk', 'Sail', 'Anchor', 'Rudder',
+  'Keel', 'Bilge', 'Wharf', 'Typhoon Shelter', 'Rainstorm', 'Monsoon', 'Squall', 'Drizzle Cat', 'Humidity', 'Condensation',
+  'Puddle', 'Gutter', 'Awning', 'Neon Sign', 'Rooftop', 'Stairwell', 'Balcony', 'Skylight', 'Fire Escape', 'Dumbwaiter',
+  'Shutter', 'Latch', 'Hinge', 'Deadbolt', 'Skeleton Key', 'Lockpick', 'Crowbar', 'Pliers', 'Wrench', 'Spanner',
+  'Ratchet', 'Gasket', 'Sprocket', 'Piston', 'Capacitor', 'Transistor', 'Circuit', 'Fuse', 'Breaker', 'Relay Race',
+  'Ohm', 'Volt', 'Watt', 'Amp', 'Static Cling', 'Arc', 'Spark', 'Ember', 'Cinder', 'Ash',
+  'Soot', 'Flare', 'Strobe', 'Laser Pointer', 'Firewall', 'Packet', 'Ping', 'Latency', 'Cache', 'Kernel',
+  'Daemon', 'Root', 'Shell', 'Script', 'Cipher', 'Token Ring', 'Handshake', 'Backdoor', 'Exploit', 'Zero Day',
+  'Honeypot', 'Sandbox', 'Stack', 'Heap', 'Pager', 'Walkie', 'Antenna', 'Dish', 'Satellite', 'Transmitter',
+  'Receiver', 'Static Burst', 'Feedback', 'Echo', 'Reverb', 'Hum', 'Buzz', 'Whistle', 'Siren', 'Klaxon',
+  'Bell', 'Gong', 'Cymbal', 'Chime', 'Pangolin', 'Civet', 'Macaque', 'Egret', 'Heron', 'Kite',
+  'Kestrel', 'Osprey', 'Plover', 'Sandpiper', 'Pitta', 'Barbet', 'Bulbul', 'Shrike', 'Mynah', 'Dove',
+  'Loris', 'Tarsier', 'Mole Cricket', 'Firefly', 'Cicada', 'Dragonfly', 'Wasp', 'Moth Eater', 'Silverfish', 'Gecko Tail',
+  'Skink', 'Python', 'Cobra', 'Krait', 'Pit Viper', 'Eel', 'Grouper', 'Mudskipper', 'Pufferfish', 'Squid',
+  'Cuttlefish', 'Barnacle', 'Limpet', 'Crab',
 ];
 
 // Primary stat per role, plus what they're decent at.

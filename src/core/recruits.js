@@ -2,7 +2,7 @@
 // expansion. Pure logic. All randomness is seeded through nextRng(state).
 
 import { LEAD } from '../data/leadership.js';
-import { seated, scoutCut, shrinkError } from './seats.js';
+import { seated, seatedOps, scoutCut, shrinkError } from './seats.js';
 import { hallWithRoom, nextHallExpansion, expandHall } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { CULTURES, HANDLES, ROLE_PROFILES, ORIGINS, TEMPERAMENTS, HABITS, BADGE_COLORS, BACKGROUNDS } from '../data/recruitPools.js';
@@ -23,6 +23,14 @@ import { moveCash, money } from './money.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
 import { copyState } from './copy.js';
+
+/** Every handle in use or remembered: the crew, the memorial, the Hall of Legends, the back-room seats, and anyone on offer (recruits, freelancers, founders). */
+export const takenHandles = (state) => new Set([
+  ...state.crew, ...state.memorial, ...(state.hall ?? []), ...seatedOps(state),
+  ...(state.recruits ?? []), ...(state.freelancers ?? []), ...(state.founding?.candidates ?? []),
+].map((o) => o.handle));
+/** The pool's handles nobody holds or has held. */
+export const freeHandlesOf = (state) => { const taken = takenHandles(state); return HANDLES.filter((h) => !taken.has(h)); };
 
 export const STARTING_ROSTER_CAP = 8;
 export const LEAD_DAYS = 7;
@@ -122,8 +130,7 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
   for (const s of ROLL_STATS) stats[s] = between(rng, band(s));
 
 
-  const takenHandles = new Set([...state.crew, ...state.memorial, ...(state.recruits ?? []), ...(state.freelancers ?? []), ...(state.founding?.candidates ?? [])].map((o) => o.handle));
-  const freeHandles = HANDLES.filter((h) => !takenHandles.has(h));
+  const freeHandles = freeHandlesOf(state);
   const handle = freeHandles.length ? pick(rng, freeHandles) : `${pick(rng, HANDLES)} ${between(rng, [2, 9])}`;
 
   const district = NAMES.districtsInText[pick(rng, Object.keys(NAMES.districts).filter((d) => d !== 'silt'))]; // starting districts only
