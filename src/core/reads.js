@@ -4,8 +4,8 @@
 // instead of showing old figures. Pure functions over state; no roll here (the trips' rolls are in dossier.js).
 // Nothing in this file is shown as a number: the screen gets a level word, an age word and yes/no.
 
-import { RIVALS, WATCH } from '../data/rivals.js';
-import { cardRating } from './rating.js';
+import { RIVALS, WATCH, SCOUT_GRADE } from '../data/rivals.js';
+import { cardRating, ratingOf } from './rating.js';
 import { unsettledOf } from './houses.js';
 
 const DAYS_PER_WEEK = 7;
@@ -62,14 +62,41 @@ export function isUnsettled(state, card) {
   return unsettledOf(r, t, state.day).some((c) => c.id === card.id);
 }
 
-// --- The slate against what we know (rule 7) ---
+// --- Where a runner truly stands in the city (2026-12-13: the top fifty and our scout's letter) ---
 
-const GRADES = ['S', 'A', 'B', 'C', 'D'];
-const gradeOfRating = (x) => GRADES.findIndex((g) => x >= WATCH.seenGrade[g]);
-/** 'flatters' or 'sells_short' when the Anchor's grade and what we have seen differ by `markGap` grades or more, and our read is level 2 or more. Else null. */
-export function slateMark(state, card, grade) {
-  if (!grade || levelInEffect(state, card) < 2) return null;
-  const gap = GRADES.indexOf(grade) - gradeOfRating(cardRating(card)); // positive: the slate is lower than what we saw
+/**
+ * Every runner in the city as hidden ratings, best first: every rival card (quiet ones too) and our own living runners.
+ * Used only to place one runner we have scouted against the rest; never shown as a number. { ratings, above(x) }.
+ */
+export function cityRanks(state) {
+  const ratings = (state.rivals?.cards ?? []).map(cardRating);
+  for (const op of state.crew ?? []) if (!op.freelance && op.condition?.injury !== 'dead') ratings.push(ratingOf(op));
+  ratings.sort((a, b) => b - a);
+  return { ratings, above: (x) => { let n = 0; while (n < ratings.length && ratings[n] > x) n++; return n; } };
+}
+
+/**
+ * Our scout's letter for a name (S to D): how good they are right now against every runner in the city, by the share of the
+ * city above them (SCOUT_GRADE.cuts). Only for a name we have scouted (a read in effect at level 1 or more); the read shows
+ * true stats from level 1 (dossier.js readFor), so the letter is exact. null otherwise. Never for one of ours (they have no card).
+ */
+export function scoutGrade(state, card, city = null) {
+  if (!card || levelInEffect(state, card) < 1) return null;
+  const c = city ?? cityRanks(state);
+  const share = c.above(cardRating(card)) / Math.max(1, c.ratings.length);
+  return SCOUT_GRADE.grades.find((g) => SCOUT_GRADE.cuts[g] === undefined || share < SCOUT_GRADE.cuts[g]);
+}
+
+// --- The list against what we know (rule 7) ---
+
+/**
+ * 'flatters' or 'sells_short' when the Anchor's rank and where we have seen they truly stand in the city differ by
+ * WATCH.markGap places or more, and our read is level 2 or more. Else null.
+ */
+export function slateMark(state, card, rank, city = null) {
+  if (!rank || levelInEffect(state, card) < 2) return null;
+  const truly = (city ?? cityRanks(state)).above(cardRating(card)) + 1;
+  const gap = rank - truly; // positive: the list puts them lower than what we saw
   if (Math.abs(gap) < WATCH.markGap) return null;
   return gap > 0 ? 'sells_short' : 'flatters';
 }

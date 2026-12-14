@@ -143,7 +143,7 @@ test('the house rules: a short table asks more to let one go, an old house asks 
   assert.ok(!bare.gear?.armour && !(bare.gear?.implants ?? []).length && !(bare.gear?.bag ?? []).length, 'other houses bring none');
   // The slate flatters a workshop.
   const cand = { runnerId: 'x', fame: 'known', form: 0, age: 30, style: null, habit: null };
-  assert.equal(baseScore(s, { ...cand, habit: 'workshop' }) - baseScore(s, cand), BOOK.habitSkew.workshop);
+  assert.equal(baseScore(s, { ...cand, habit: 'workshop' }) - baseScore(s, cand), 10 * BOOK.habitSkew.workshop); // the score is in tenths since 2026-12-13
   assert.equal(HABIT.workshopKit, 6);
 });
 

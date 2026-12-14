@@ -139,9 +139,9 @@ export const WATCH = {
   unsettledMax: 2, unsettledBehind: 6, // at most two names; at a short table, the one this far behind its best
   unsettledBuyout: 0.85, unsettledPremium: 0.05, // an unsettled name's buyout, and the premium points they ask less
   flushAt: 2, // a tong is flush when its wealth is over this multiple of the next hall's mark and nothing is open
-  // What each grade is, as a rating, for our own read (E3 rule 7): the slate against what we have seen. Not the Book's own score.
-  seenGrade: { S: 58, A: 50, B: 43, C: 34, D: 0 },
-  markGap: 2, // the slate and our read must differ by this many grades or more
+  // Our own read against the Anchor's list (E3 rule 7; 2026-12-13 the top fifty): where we have seen they truly stand in the city,
+  // against where the list puts them. Marked when the two differ by this many places or more.
+  markGap: 8,
 };
 export const READ_AGE = {
   month: 'watched within the last month',
@@ -167,12 +167,12 @@ export const LOOKING = {
   full: 'No room for another runner.',
 };
 export const SLATE_TAG = {
-  flatters: 'Overrated',
-  sells_short: 'Underrated',
+  flatters: 'Ranked too high',
+  sells_short: 'Ranked too low',
 };
 export const SLATE_MARK = {
-  flatters: 'From what we have seen, the slate rates them too highly.',
-  sells_short: 'From what we have seen, the slate rates them too low.',
+  flatters: 'From what we have seen, the list ranks them too high.',
+  sells_short: 'From what we have seen, the list ranks them too low.',
 };
 // Persuasion's two parts in place of the old rank (owner, 2026-12-09; drafts/PROPOSAL-rank-from-division.md section 5.3;
 // core/dossier.js persuasion). Each is capped at `cap`. Numbers set by docs/sims/persuasion-2026-12-09.md.
@@ -309,7 +309,7 @@ export const WORD_TEXT = {
   overreach_steadied: ['{tong} has stopped selling.', 'The bills at {tong} are being paid again. It has stopped letting names go.', '{tong} has found its feet, with fewer names than it wanted.'],
   bought: ['{tong} paid {from} for {name}. Nobody is saying how much.', '{name} left {from} with a price on them, and {tong} paid it.', '{tong} bought {name} out of {from}. People are counting what that left.'],
   // C5: the Monday lead when the Book is published (the Anchor's slate), counted in the three lines.
-  book_up: ["The Anchor's slate is up. Half the street read it before the tea was poured.", "The Anchor's slate is up in Old Town, and the elders are already arguing over it.", "The Anchor's slate is up. Somebody will not like what the chalk says."],
+  book_up: ["The Anchor's list of the city's fifty best runners is up in Old Town.", "The Anchor's elders have put up this month's list of the fifty best runners.", "This month's Anchor's list is up, and people are already arguing over who is placed too high."],
   // The city pyramid (step 2, 2026-12-05): the table moving around us, and the settle. {division} is a division's name.
   // The recruit intake (2026-12-06): new names on the street each month, and a talked-about one signing.
   intake_month: ['New names on the street this month. Nobody is talking about any of them yet.', 'A few new faces asking around for work this month.', 'Some new names on the street. Give it a few weeks.'],
@@ -395,44 +395,61 @@ export const SIGN_REASON = {
   gone: 'Somebody else has signed them.',
 };
 
-// --- C5, the Anchor's Book (DESIGN.md 2026-11-09 "C5: the Anchor's Book"; WORLD.md "The Anchor's Book") ---
-// The street's opinion of the city's runners, chalked monthly: built from what is public (fame, form, age) plus
-// a lasting bias and a small monthly wobble, never from the hidden rating. Letters, no numbers. Numbers are tuning.
+// --- C5, the Anchor's Book (DESIGN.md 2026-11-09 "C5: the Anchor's Book", 2026-12-13 "the top fifty"; WORLD.md "The Anchor's Book") ---
+// The elders' monthly ranking of the city's fifty best runners. Mostly how good each runner truly is (the hidden rating), moved a
+// few places by recent form, fame, age, a lasting bias and a small monthly wobble. Ranks 1 to 50, in bands of ten. Numbers are tuning.
 export const BOOK = {
-  grades: ['S', 'A', 'B', 'C', 'D'],
-  caps: { S: 3, A: 5, B: 6, C: 6, D: 5 }, // 25 names at most
-  listSize: 25,
-  thresholds: { S: 43, A: 34, B: 25, C: 17, D: 10 }, // street score needed for a grade (caps then push the overflow down)
-  famePoints: { unknown: 0, known: 14, respected: 30, elite: 46, legend: 60 },
-  formWeight: 3,
-  ageTrend: [[24, 4], [34, 0], [44, -3], [99, -7]], // [up to this age, points]
-  biasSpread: 7, // a runner's lasting bias, from -spread to +spread (hashRng 'book-bias:' + runnerId)
-  habitSkew: { workshop: 3 }, // E1: the slate flatters a workshop's names (its kit makes them look better than they are)
-  styleSkew: { loud: 4, quiet: -4, corporate: 0, street: 0 }, // loud tongs are overrated, quiet ones underrated
-  fameSkew: { unknown: 0, known: 0, respected: 1, elite: 3, legend: 3 }, // and the better known, the more
-  wobble: 3, // a monthly +/- (hashRng 'book:' + absMonth + ':' + runnerId)
-  watchMax: 5, prospectAge: 24, goneMax: 3,
-  leadsMax: 3, leadsLooseMax: 2, leadsMinRung: 0, // Joss's slate-day note names up to three people we could get (2026-11-21), from this rung: from the start (2026-12-09; was Street rank)
+  listSize: 50, bandSize: 10,
+  ratingWeight: 1, // the score is mostly the rating (0-100)
+  formWeight: 0.8, // form -5..5, so up to 4 points either way
+  famePoints: { unknown: -1, known: 0, respected: 0.5, elite: 1, legend: 1.5 }, // the better known, a little higher
+  ageTrend: [[24, 0.5], [34, 0], [44, -0.5], [99, -1.5]], // [up to this age, points]: the elders like the young
+  biasSpread: 1.5, // a runner's lasting bias, from -spread to +spread (hashRng 'book-bias:' + runnerId)
+  habitSkew: { workshop: 1 }, // E1: the list flatters a workshop's names (its kit makes them look better than they are)
+  styleSkew: { loud: 1, quiet: -1, corporate: 0, street: 0 }, // loud tongs ranked a little high, quiet ones a little low
+  wobble: 1, // a monthly +/- (hashRng 'book:' + absMonth + ':' + runnerId)
+  watchMax: 5, prospectAge: 24, watchBelow: 10, goneMax: 3, // Ones to watch: this young, not in the top ten
+  topRank: 10, upBy: 3, // Joss mentions one of ours entering the top ten, or climbing this many places
+  leadsMax: 3, leadsLooseMax: 2, leadsMinRung: 0, // Joss's list-day note names up to three people we could get (2026-11-21), from this rung: from the start (2026-12-09; was Street rank)
 };
+// Our scout's letter on a scouted face (2026-12-13, mockup docs/mockups/2026-12-10-assess-grades): how good they are now against
+// every runner in the city, by share of the city above them. S the top 5 in 100, A to 20, B to 45, C to 75, D the rest.
+export const SCOUT_GRADE = { grades: ['S', 'A', 'B', 'C', 'D'], cuts: { S: 0.05, A: 0.2, B: 0.45, C: 0.75 } };
 
 export const BOOK_TEXT = {
-  moves: { up: 'Up', down: 'Down', new: 'New', returns: 'Back', steady: 'Steady' },
-  // Joss, once per Book, if one of ours went up, reached S, or is down as one to watch. First pass for the owner to rewrite.
+  moves: { up: 'Up {by}', down: 'Down {by}', new: 'New', returns: 'Back', steady: 'No change' },
+  movesLong: { up: 'Up {by} since last month', down: 'Down {by} since last month', new: 'New on the list this month', returns: 'Back on the list this month', steady: 'Same place as last month' },
+  // Joss, once per list, if one of ours climbed, reached the top ten, or is down as one to watch.
   joss: {
-    subject: "The Anchor's slate is up",
-    intro: "The Anchor elders chalked their slate this morning. It's their opinion, not the truth, but people read it.",
-    up: '{op} moved up.',
-    top: '{op} is chalked S. Expect people to start asking about them.',
+    subject: "The Anchor's list is up",
+    intro: "The Anchor's elders have chalked this month's list of the city's fifty best runners. It's their judgement, not the truth, but people read it.",
+    up: '{op} climbed {by} places, to number {rank}.',
+    top: '{op} is in the top ten now, at number {rank}. Expect other tongs to start asking about them.',
     watch: 'The elders have {op} down as one to watch.',
-    // 2026-11-21: names on the slate we could actually get (Claude's first pass, in drafts/writing-tasks.md for the owner).
-    free: '{name} is chalked {grade} and nobody holds their papers.',
-    sale: '{name} is chalked {grade}, and {tong} is letting names go.',
-    unsettled: "{name} is chalked {grade} and isn't happy at {tong}.",
+    // 2026-11-21: names on the list we could actually get.
+    free: '{name} is number {rank} on the list, and nobody holds their papers.',
+    sale: '{name} is number {rank} on the list, and {tong} is letting runners go.',
+    unsettled: "{name} is number {rank} on the list and isn't happy at {tong}.",
     rising: 'The elders have {name} at {tong} down as one to watch.',
     leadsOutro: 'Tap a name to see what we know of them.',
   },
-  // Added to a rival's offer when the runner was on the slate (wording only: the odds do not read the Book).
-  poachNote: 'The slate put a target on them.',
-  empty: "The Anchor hasn't chalked a slate yet. The elders do it on the first Monday of the month.",
-  note: "The Anchor's elders chalk this once a month. It's their opinion, not the truth: it flatters some, misses others. Scouting is how you know.",
+  // Added to a rival's offer when the runner is on the list (wording only: the odds do not read the Book).
+  poachNote: "Being on the Anchor's list made them a target.",
+  empty: "The elders haven't chalked a list yet. They do it on the first Monday of each month.",
+  note: "Once a month, the Brass Anchor's elders rank the city's fifty best runners. They go mostly by how good each runner is, then move them up or down for recent form and fame. Because it's their own judgement, some sit a few places too high and others a few too low. To see someone's stats, traits and how far they could grow, scout them yourself.",
+  band: '{from} to {to}',
+  none: 'Nobody in this band matches.',
+  line: "Number {rank} on the Anchor's list.",
+  off: "Not on the Anchor's list this month.",
+  short: '#{rank} on the list',
+  letterNote: 'A letter on a face is our scout\'s grade. Only runners we have scouted have one. Tap it to see what it means.',
+};
+// The key that opens when a scout's letter is tapped (2026-12-13).
+export const SCOUT_KEY = {
+  title: 'What the letter means',
+  intro: "A letter on a face is our scout's grade: how good that runner is right now, compared with every runner in the city.",
+  rows: { S: 'The top 5 in every 100', A: 'The next 15', B: 'The next 25', C: 'The next 30', D: 'The rest' },
+  only: 'Only runners we have scouted get a letter, and it is exact once we have looked. Our own runners never get one.',
+  list: "The Anchor's list is something else: the elders' ranking of the fifty best, which can put someone a few places too high or too low.",
+  close: 'Close',
 };
