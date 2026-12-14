@@ -10,7 +10,6 @@ import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, 
 import { availability } from '../core/crew.js';
 import { dossierOf } from '../core/dossier.js';
 import { portrait } from './art.js';
-import { statGlyph } from './icons.js';
 import { traitArt } from './traitart.js';
 import { TRAITS } from '../data/traits.js';
 import { money } from '../core/money.js';
@@ -25,7 +24,7 @@ import { PYRAMID_TEXT } from '../data/pyramid.js';
 import { INTAKE_TEXT } from '../data/intake.js';
 import { originLine } from '../core/intake.js';
 import { HEAD_DEAL, PERSUADE_TEXT, BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SCOUT_KEY, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
-import { statLabel } from '../data/stats.js';
+import { statLabel, statShort, STAT_INFO, STAT_GROUPS, STAT_LINE, judgementWord } from '../data/stats.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tierName = (id) => TONG_RANKS.find((r) => r.id === id)?.name ?? id;
@@ -300,7 +299,6 @@ function tongPage(state, view, id, back) {
   return '';
 }
 
-const STAT_ORDER = ['combat', 'stealth', 'tech', 'social', 'piloting', 'medical', 'cool', 'endurance'];
 
 /** One free name as a row that opens them in Leads. `tail` is the label on the right. */
 function freeRow(state, o, tail) {
@@ -337,7 +335,6 @@ function intakeBlock(state, view) {
 }
 
 /** A stat tile like our own crew's page (`.stats`); an unknown one is a dashed `?` until a scouting trip shows it. */
-const statTile = (k, v) => `<div${v == null ? ' class="stat--unknown"' : ''}><dt class="iconword">${statGlyph(k)}${esc(statLabel(k))}</dt><dd>${v == null ? '?' : v}</dd></div>`;
 /** A little bar for a scouting trip under way: "Day 1 of 2", filled as the days pass. */
 function scoutBar(state, ref) {
   const p = scoutProgress(state, ref);
@@ -345,10 +342,6 @@ function scoutBar(state, ref) {
   return `<div class="scoutbar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.of}" aria-valuenow="${p.day - 1}" aria-label="${esc(p.handle)} scouting: day ${p.day} of ${p.of}"><span class="small">${esc(p.handle)} is scouting · <strong>Day ${p.day} of ${p.of}</strong></span><span class="scoutbar__track">${Array.from({ length: p.of }, (_, i) => `<i class="${i < p.day - 1 ? 'is-done' : i === p.day - 1 ? 'is-now' : ''}"></i>`).join('')}</span></div>`;
 }
 
-/** Each stat's own hue on a name's profile (owner's pick F, 2026-12-04): the tile, its label and its meter take it. */
-const STAT_HUE = { combat: '#ff3d5f', stealth: '#b48cff', tech: '#3de8d8', social: '#f2d541', piloting: '#5aa7ff', medical: '#5fd38d', cool: '#e2a23f', endurance: '#ff7aa8' };
-/** A stat tile with a meter under the number (out of 20), in the stat's hue; unknown is a dim `?` and an empty meter. */
-const meterTile = (k, v) => `<div class="${v == null ? 'stat--unknown' : ''}" style="--h:${STAT_HUE[k] ?? '#6fb8b0'}"><dt class="iconword">${statGlyph(k)}${esc(statLabel(k))}</dt><dd>${v == null ? '?' : v}<span class="cx-meter" aria-hidden="true"><i style="width:${v == null ? 0 : Math.min(100, v * 5)}%"></i></span></dd></div>`;
 
 /**
  * A name's traits as small octagon badges (owner's pick A3 of docs/mockups/2026-12-10-name-badges/, 2026-12-10):
@@ -361,13 +354,32 @@ const unseenBadge = '<li><span class="tbadge tbadge--unseen"><span class="tbadge
 const unknownSlot = (label) => `<div class="slot--unknown"><span class="small muted">${esc(label)}</span><b>?</b></div>`;
 
 /**
+ * The whole stat line as our own runners' page draws it (ui/crew.js statGlance: five groups, a short name, a 20-step bar and the
+ * number in its band colour, Judgement a word), from what scouting has shown: `stats` null is every stat unseen, a dim `?`.
+ * Kept here, not imported, since crew.js already imports this file.
+ */
+function statGlance(stats) {
+  const band = (v) => (v >= 18 ? 'elite' : v >= 16 ? 'great' : v >= 10 ? 'good' : '');
+  const strip = (k) => {
+    const v = stats?.[k];
+    const name = statLabel(k);
+    if (v == null) return `<div class="glance__st stat--unknown" role="img" aria-label="${esc(name)}: not seen"><i>${statShort(k)}</i><span class="glance__seg">${'<s></s>'.repeat(20)}</span><b>?</b></div>`;
+    if (STAT_INFO[k].inWords) return `<div class="glance__st glance__st--word" role="img" aria-label="${esc(name)}: ${judgementWord(v)}"><i>${statShort(k)}</i><span>${judgementWord(v)}</span></div>`;
+    const b = band(v);
+    return `<div class="glance__st${b ? ` stat--${b}` : ''}" role="img" aria-label="${esc(name)} ${v}"><i>${statShort(k)}</i><span class="glance__seg">${Array.from({ length: 20 }, (_, i) => `<s${i < v ? ' class="on"' : ''}></s>`).join('')}</span><b>${v}</b></div>`;
+  };
+  const col = (groups) => `<div class="glance__col">${groups.map((g) => `<p class="glance__h">${esc(STAT_GROUPS.find((x) => x.id === g).label)}</p>${STAT_LINE.filter((k) => STAT_INFO[k].group === g).map(strip).join('')}`).join('')}</div>`;
+  return `<div class="glance">${col(['weapons', 'tech', 'support'])}${col(['physical', 'mental'])}</div>`;
+}
+
+/**
  * What scouting has shown so far, laid out like our own crew's page: stats, traits, development, skills and gear,
  * with a `?` wherever we have not seen it yet. A trip unlocks stats (a first look), then traits and a sharper read.
  */
-function knowParts(r, tile = statTile) {
-  const known = r.stats ? STAT_ORDER.length : 0;
-  const stats = `<h2>Stats</h2><dl class="stats">${STAT_ORDER.map((k) => tile(k, r.stats ? r.stats[k] : null)).join('')}</dl>
-    <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'No stats seen yet. A scouting trip would show them.'}</p>`;
+function knowParts(r) {
+  const known = r.stats ? STAT_LINE.filter((k) => r.stats[k] != null).length : 0;
+  const stats = `<h2>Stats</h2>${statGlance(r.stats)}
+    <p class="small muted">${known ? `${known} of ${STAT_LINE.length} stats seen.` : 'No stats seen yet. A scouting trip would show them.'}</p>`;
   const traits = `<h2>Traits</h2>${r.traits ? (r.traits.length ? `<ul class="tbadges tbadges--small">${r.traits.map(nameBadge).join('')}</ul>` : '<p class="muted small">None.</p>') : `<ul class="tbadges tbadges--small">${unseenBadge}${unseenBadge}</ul><p class="small muted">A second look shows their traits.</p>`}`;
   const potential = `<h2>Development</h2><p class="small">${r.potential ? esc(POTENTIAL_TEXT[r.potential]) : '?'}</p>`;
   const note = r.note ? `<p class="small">${esc(HABIT_NOTE[r.note])}</p>` : '';
@@ -388,7 +400,7 @@ function nameProfile(state, slugId, back) {
   const card = findCard(state, slugId);
   if (!card) return goneCard(back);
   const r = readFor(state, card);
-  const k = knowParts(r, meterTile);
+  const k = knowParts(r);
   return namePanel(state, card, r, k, back) + knowPanel(r, k, `<button class="jx-foot" data-action="lead-name" data-id="${esc(card.id)}">View in Leads ›<span>Price, scouting and Sign</span></button>`);
 }
 
@@ -448,7 +460,7 @@ export function renderLeadName(state, slugId, back = 'Leads') {
     : '<p class="small muted">Nobody is free to go and watch them.</p>';
   // In City's instrument look (2026-12-05, owner: "do the Leads page in the same style"): the name's panel and What we know as on
   // City's profile, with a Deal panel between them (on wide screens, under the name): the price as readouts, Sign, and scouting.
-  const k = knowParts(r, meterTile);
+  const k = knowParts(r);
   const sign = a.ok ? `<button class="btn btn--primary signbtn" data-action="sign-name" data-id="${esc(r.id)}">Sign ${esc(r.name)} · ${money(a.total)}</button>` : `<p class="small cx-deal__no">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`;
   const deal = `<section class="jx-panel tongs cx-file cx-deal" aria-label="What it would take">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Deal // </span>What it would take', a.ok ? 'Can sign today' : 'Not today', a.ok ? 'var(--dsp-teal)' : '#e2a23f')}
