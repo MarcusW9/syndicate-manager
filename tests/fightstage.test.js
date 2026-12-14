@@ -570,3 +570,33 @@ test('Cash In is drawn: a shroud lifts off the body, a plume for each status pai
   cue.lines = [line({})];
   assert.equal(stepsOf(cue, prev).filter((s) => s.do === 'shroud').length, 0, 'a plain shot has no shroud');
 });
+
+test('Adrenaline Rush, Chain Reaction and Corrosive Rounds are drawn: the rush on the runner, the shockwave from the fallen body to its group then each hit, the melt on an exposed body', () => {
+  const { cue, prev, ens, crew } = forged([]);
+  const [a, b] = ens;
+  cue.lines = [
+    { kind: 'note', rule: 'refresh', key: 'refresh', actor: crew[0], guard: a },
+    { kind: 'note', rule: 'blast', key: 'blast', actor: crew[0], guard: a, targets: [b] },
+    { kind: 'note', rule: 'blast', key: 'blastHit', actor: crew[0], guard: b, hpDamage: 9, hpLeft: 21, left: 2, max: 3 },
+    { kind: 'note', rule: 'expose', key: 'expose', guard: b, payload: 'corrosive' },
+    { kind: 'note', rule: 'expose', key: 'expose', guard: a, payload: 'breacher' },
+  ];
+  for (const pace of ['watch', 'fast']) {
+    const st = stepsOf(cue, prev, pace);
+    const of = (d) => st.filter((s) => s.do === d);
+    assert.deepEqual(of('rush').map((s) => s.id), [crew[0]]);
+    assert.equal(of('shockwave').length, 1);
+    assert.deepEqual([of('shockwave')[0].from, of('shockwave')[0].targets], [`e:${a}`, [`e:${b}`]]);
+    assert.deepEqual(of('blastHit').map((s) => [s.to, s.amount, s.fell]), [[`e:${b}`, 9, false]]);
+    assert.ok(of('shockwave')[0].t <= of('blastHit')[0].t, 'the wave, then the hit');
+    assert.deepEqual(of('melt').map((s) => s.to), [`e:${b}`], 'only Corrosive melts; Breacher keeps its own look');
+  }
+});
+
+test('the feed carries what the stage needs for the new abilities: Spike\'s flag and count, and Corrosive\'s payload on an expose', async () => {
+  const { feedLine } = await import('../src/core/runfight.js');
+  const spike = feedLine({ kind: 'attack', key: 'rendHit', enemy: 2, actor: 'jax', rend: true, cashed: 2, damage: 18, text: '' });
+  assert.equal(spike.rend, true); assert.equal(spike.cashed, 2);
+  const ex = feedLine({ kind: 'expose', key: 'expose', enemy: 2, payload: 'corrosive', text: '' });
+  assert.equal(ex.payload, 'corrosive');
+});

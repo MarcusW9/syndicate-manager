@@ -225,15 +225,15 @@ Object.assign(PAYLOADS, {
     id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 }, draft: true,
     pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
     slot: 'payload', needs: { tech: 10 },
-    desc: 'A hit on an enemy who already has a status exposes them, and the next armoured enemy in their group too. A shot that only cracks the armour counts. The next hit each of them takes goes straight through their armour plate and does 20 more damage. Burning, infected, marked, shaken and pinned all count as a status.',
+    desc: 'When this runner hits an enemy who already has a status, that enemy is exposed, and so is the next armoured enemy in their group. A shot that only cracks the armour counts too. An exposed enemy\'s next hit goes straight through their armour plate and deals 20 HP more. Burning, infected, marked, shaken and pinned all count as a status.',
     offer: '{op} could load rounds that eat through the armour of anyone the crew has already hurt.',
   },
   secondWind: {
-    id: 'secondWind', name: 'Second Wind', family: 'payoff', word: 'Wind', immune: [], draft: true,
+    id: 'secondWind', name: 'Adrenaline Rush', family: 'payoff', word: 'Rush', immune: [], draft: true,
     pieces: [{ when: 'onKill', if: { targetHas: 'any' }, who: 'self', what: 'refresh' }],
     slot: 'payload', needs: { cool: 11 },
-    desc: 'Once a fight, when they drop an enemy who has a status, their special move is ready to use again, if they have already used it.',
-    offer: '{op} steadies after a clean drop and can use their special move a second time.',
+    desc: 'Once a fight, when this runner drops an enemy who has a status, they can use their special move again. It only helps if they have already used it.',
+    offer: '{op} gets a rush from a clean drop and can use their special move a second time.',
   },
 });
 // Cash In as a move (2026-12-13; owner: "build Cash In as a move and sim it", after the sweeps found a payload on one runner's hits is capped by how
@@ -269,7 +269,7 @@ MOVES.chainReaction = {
   id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast', draft: true,
   pieces: [{ when: 'onFall', if: { targetHas: 'dot' }, who: 'group', what: { splash: 0.5 } }],
   slot: 'move', needs: { tech: 10 },
-  desc: 'Once a fight, when a burning or infected enemy they put a status on goes down, it bursts. Every other enemy in its group takes half of that hit, and armour still soaks up its share.',
+  desc: 'Once a fight, when a burning or infected enemy goes down and this runner either dropped it or gave it that status, it bursts. Every other enemy in its group takes half of the hit that dropped it, and armour still takes its share.',
   offer: '{op} knows how to make one enemy’s fall hurt the rest of their group.',
 };
 

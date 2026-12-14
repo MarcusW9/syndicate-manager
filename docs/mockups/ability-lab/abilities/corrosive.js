@@ -9,7 +9,7 @@
   const plates = (u) => ({ g2: plate(u, 'g2', ARM), g3: plate(u, 'g3', ARM) });
   const tagExposed = (u, id) => { const p = P(u, id); const t = Kit.label(u, [p[0], p[1] - 22], 'EXPOSED', ACID); setTimeout(() => t.remove(), 1500); };
   Kit.ability({
-    id: 'corrosive', name: 'Corrosive Rounds',
+    id: 'corrosive', name: 'Corrosive Rounds', decided: 'Melting plate (owner, 2026-12-14). Built in fightstage.js (the melt step).',
     rules: 'A hit on an enemy that already carries a status exposes it and the next armoured enemy in its group: the next hit each takes ignores its armour plate and deals 20 HP extra.',
     variants: [
       { id: 'now', tag: 'Now', name: 'The exposed marker', note: 'What the stage draws today for any exposed enemy: a status ring and a short tag. Says it is exposed but not why or how it opened.',

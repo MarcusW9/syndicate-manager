@@ -90,6 +90,7 @@ export const FIGHT_TEXT = {
   'stage.special.beam': '{who} holds the beam and banks it.', // Ricochet from a Liner (2026-12-10, draft)
   'stage.special.overcharge': '{who} dumps the cell into one beam.', // draft, 2026-12-10
   'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
+  'stage.ready': 'Ready', // over a runner whose special move came back (Adrenaline Rush, 2026-12-14)
   'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',
@@ -262,7 +263,7 @@ export const FIGHT_TEXT = {
   'blastHit': 'The burst catches {enemy}.',
   'blastCrack': 'The burst cracks {enemy}\'s armour.',
   'blastOut': 'The burst takes {enemy} down too.',
-  'refresh': '{who} drops {enemy} and finds a second wind: {move} is ready again.',
+  'refresh': '{who} drops {enemy} and the adrenaline hits: {move} is ready again.',
   'backupCalled': '{enemy} gets the call for backup out.',
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
@@ -573,8 +574,8 @@ export const FIGHT_TEXT_VARIANTS = {
     'The blast is too much for {enemy}.',
   ],
   'refresh': [
-    '{who} drops {enemy} and finds a second wind: {move} is ready again.',
-    'Dropping {enemy} steadies {who}: {move} is back.',
+    '{who} drops {enemy} and the adrenaline hits: {move} is ready again.',
+    'Dropping {enemy} sends a rush through {who}: {move} is back.',
     '{enemy} goes down, and {who} can use {move} again.',
   ],
   'fireShake': [
