@@ -1519,6 +1519,13 @@ function migrate(state) {
     }
     state.version = 128;
   }
+  if (state.version === 128) {
+    // v129 (2026-12-14; DESIGN.md "Call me to watch fights"): a crew sent away may call you to watch its fights (`watchFights`, core/autorun.js
+    // sendOff). Jobs already out were sent before the choice existed, so they keep fighting on their own: off, not the plan's default.
+    for (const j of state.awayJobs ?? []) if (j?.mission && j.mission.watchFights === undefined) j.mission.watchFights = false;
+    if (state.activeMission?.away && state.activeMission.watchFights === undefined) state.activeMission.watchFights = false;
+    state.version = 129;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -24,6 +24,11 @@ import { esc, riskBadge, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
 
 /** When the crew calls you in, and how they decide when they don't (core/autorun.js ORDERS). */
+/** Call me to watch fights (2026-12-14, core/away.js fight call): a crew sent away calls when a fight starts. On by default. */
+export const WATCH_FIGHTS = {
+  on: { name: 'Call me to watch', desc: 'When a fight starts, they call you. You can watch it and give the orders, or let them fight it. If you carry on without answering, they fight it on their own.' },
+  off: { name: 'They fight on their own', desc: 'They don\'t call you about fights. The report tells you how each one went.' },
+};
 /** The call-ins and orders as a sentence (2026-12-10: was "call me in: when it's risky · steady on their own"). */
 export const ordersLine = (callIn, orders) => callIn === 'every' ? 'They call you in for every crisis.'
   : callIn === 'never' ? `They never call you in. ${ORDERS[orders].name} orders decide everything.`
@@ -41,7 +46,8 @@ export function renderCallIns(t, days = t.days) {
   const modes = { away: ['Send them', `They do the job over ${days === 1 ? 'the day' : `${days} days`}, and Today shows you what happened. They call you only when something is beyond their orders.`],
     live: byDay ? ['Watch each stop', `They go over ${days} days. They call you to each stop and to the job itself on its day, and you watch it on the map.`] : ['Watch live', 'You watch the whole job now, on the map.'] };
   // Folded to one line until tapped (2026-11-05): most players set these once and leave them.
-  const summary = [canSend ? modes[mode][0] : 'Watch live (this one can\'t be sent off)', callIn === 'every' ? 'Call me in for every crisis' : `Call me in ${callIn === 'never' ? 'never' : CALL_IN[callIn].name.toLowerCase()}`, callIn === 'every' ? '' : `${ORDERS[orders].name} orders`].filter(Boolean).join(' · ');
+  const fights = V.plan.watchFights === false ? 'off' : 'on';
+  const summary = [canSend ? modes[mode][0] : 'Watch live (this one can\'t be sent off)', callIn === 'every' ? 'Call me in for every crisis' : `Call me in ${callIn === 'never' ? 'never' : CALL_IN[callIn].name.toLowerCase()}`, mode === 'away' ? (fights === 'on' ? 'Call me to watch fights' : 'Fights on their own') : '', callIn === 'every' ? '' : `${ORDERS[orders].name} orders`].filter(Boolean).join(' · ');
   const head = `<h2 class="foldh2"><button class="foldh2__btn" data-action="toggle-orders" aria-expanded="${V.ordersOpen}" aria-controls="plan-orders">
         <span>Orders</span><span class="foldh2__line" aria-hidden="true"></span><span class="foldh2__arrow" aria-hidden="true">▾</span></button></h2>`;
   if (!V.ordersOpen) {
@@ -62,6 +68,11 @@ export function renderCallIns(t, days = t.days) {
           <button class="seg ${callIn === k ? 'is-on' : ''}" data-action="callin" data-id="${k}" aria-pressed="${callIn === k}"><strong>${esc(c.name)}</strong><span>${esc(c.desc)}</span></button>`).join('')}
       </div>
       ${lead && callIn === 'risky' ? `<p class="lead small"><strong>${esc(lead.handle)} leads</strong>: they take ${lead.calls === 1 ? 'one risky call' : `${lead.calls} risky calls`} themselves before calling you (never a twist or a pull-out: those are yours).</p>` : ''}
+      ${mode === 'away' ? `<h3 class="orders__h">Fights</h3>
+      <div class="segmented">
+        ${Object.entries(WATCH_FIGHTS).map(([k, f]) => `
+          <button class="seg ${fights === k ? 'is-on' : ''}" data-action="watchfights" data-id="${k}" aria-pressed="${fights === k}"><strong>${esc(f.name)}</strong><span>${esc(f.desc)}</span></button>`).join('')}
+      </div>` : ''}
       ${callIn === 'every' ? '' : `
       <h3 class="orders__h">When they decide themselves</h3>
       <p class="muted small">Their orders decide each call they don't bring to you. They never push on with someone critically wounded. At worst, they abandon the job and come home.</p>

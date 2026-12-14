@@ -37,6 +37,8 @@ are only met in the report.
 
 ## Part 1: "Call me to watch fights"
 
+**Built 2026-12-14** (owner: "Default on, jobs first ... completely optional"): the call never blocks; unanswered, they fight it on their own the next day. See the design log row and `tests/watchfights.test.js`.
+
 **What.** A yes/no on the plan beside "Call me in": *Call me to watch fights*. When a fight starts on a crew that is out, the crew
 calls: **Watch the fight** (the fight screen, your orders, "Auto fight" still there) or **Let them fight it** (as now: their
 orders, a report line). The same two choices security posts already offer (`core/contracts.js callIn`: "Watch the fight" /
