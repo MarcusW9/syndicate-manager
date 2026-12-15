@@ -4488,6 +4488,11 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pread b { display: inline-flex; align-items: center; gap: 7px; font: 600 0.92rem var(--display, inherit); letter-spacing: 0.06em; white-space: nowrap; color: var(--text); }
 .pread.is-met b { color: #86c9a2; } .pread.is-short b { color: #e8766b; }
 .pread--threat .jx-gauge i { width: 5px; height: 11px; } .pread--threat .jx-gauge i.on { background: #d9b84a; }
+/* A hotter or quieter job: the Threat cell is a button with a tag, opening the effect in words under the reads (2026-12-15, owner). */
+.pread--tap { appearance: none; margin: 0; min-height: var(--tap, 44px); background: none; border: 0; border-right: 1px solid var(--dsp-hair); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pread--tap:hover b .jx-tag, .pread--tap[aria-expanded="true"] b .jx-tag { background: color-mix(in srgb, currentColor 14%, transparent); }
+.pread--tap .jx-tag { overflow: visible; }
+.pread .jx-tag--hot { color: #ff9a5a; } .pread .jx-tag--good { color: #5fe0a5; }
 .prisk { font-size: 0.85rem; } .prisk .jx-gauge i { width: 6px; height: 13px; }
 .jx-risk--safe { --rc: #86c9a2; }
 .pfx { display: flex; flex-wrap: wrap; gap: 4px; }
