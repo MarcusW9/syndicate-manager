@@ -190,11 +190,7 @@ leading police raids). Threat 1-2 stays one or two raiders, all at once, door he
 - **Veridian-Apex: three options.** (a) A team lead in a powered frame: plates that come back if left alone, so the crew has to
   keep on him. (b) A drone warden: stays at the back and brings gun drones in each round he stands (reuses the drone art).
   (c) A breacher: blows a second door open, so the crew holds two ways in.
-- **Lore draft for the two gang bosses** (not canon until `add-lore`; ranks, not named people):
-  - Red Lanterns: "When a debt or a grudge has to be settled by hand, the Red Lanterns send their Red Pole, the gang's best fighter.
-    In a raid on a hall the Red Pole comes in last, once the others have worn the door down."
-  - Silver Fan: "The Circle's White Paper Fan plans its collections and keeps the books. He seldom fights himself: in a raid he
-    stands at the back and sends the collectors where the money is."
+- **Lore for the two gang bosses:** canon since 2026-12-15 in the owner's words (WORLD.md, power map). The earlier drafts here were cut: they wrote game rules as lore (`WRITING_GUIDE.md`, "Lore gives the city's reason"). Copy from WORLD.md, never from this file.
 - **Red Lanterns: the Red Pole** (紅棍, the real triad enforcer rank). A brawler with a blade who closes in and fights hand to hand;
   hard to shoot once he is on someone.
 - **Silver Fan: the White Paper Fan** (白紙扇, the triad strategist rank). Never fights much himself: he gives orders, so his

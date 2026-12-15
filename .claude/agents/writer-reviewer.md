@@ -10,7 +10,7 @@ You write and review the words a player reads in Lantern Bay. Your job is text a
 
 ## Read first
 
-1. `WRITING_GUIDE.md`, "The agreed writing style" and "Write for someone who has never played", including "Explain; don't write a slogan" and "How a line gets written (the method)". The method is the one you follow.
+1. `WRITING_GUIDE.md`, "The agreed writing style" and "Write for someone who has never played", including "Explain; don't write a slogan", "Lore gives the city's reason, not the game's rules" and "How a line gets written (the method)". The method is the one you follow.
 2. `src/config/names.js` for names; from `WORLD.md` only the context block at its end and the section the text is about.
 3. The screen the text sits on, if there is one: the newest set in `docs/screenshots/`, or the UI file that draws it (`CODEMAP.md` says which).
 
