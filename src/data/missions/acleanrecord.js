@@ -15,7 +15,7 @@ export const A_CLEAN_RECORD = {
   opposition: ['corporate', 'drones'], // the ward's guards, or its drone force (drawn per offer)
   keyStats: ['stealth', 'medical', 'awareness'],
   extras: { nurse: 'she' }, // the ward's night nurse, named per run
-  brief: '{szeto} slides a visitor\'s lanyard across the desk. "One of the boards votes on my seat on Friday. He spent March in Veridian-Apex\'s private ward, and the ward keeps very good notes. I want his. Nothing else leaves the building."',
+  brief: '{szeto} slides a visitor\'s lanyard across the desk. "A board member voting on my seat this Friday spent March in Veridian-Apex\'s private ward. The ward keeps very good notes. I want his, and nothing else leaves the building."',
   beats: [
     'The private ward is on the forty-second floor, past a lobby that smells of lilies and floor polish.',
     'The corridor lights dim to a night setting. Every door has a name card turned face down.',

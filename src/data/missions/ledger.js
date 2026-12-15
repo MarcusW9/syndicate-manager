@@ -14,7 +14,7 @@ export const LEDGER = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool'],
-  brief: '{rao} doesn\'t look up from her mahjong tiles. "A runner called Ah-Wah thinks my money is his retirement fund. Bring me my ledger. Bring me my money. If you must bleed him, do it on the linoleum. Not my carpet."',
+  brief: '{rao} doesn\'t look up from her mahjong tiles. "A runner called Ah-Wah thinks my money is his retirement fund. Bring me my ledger. Bring me my money. If you must bleed him, do it on his linoleum, not my carpet."',
   beats: [
     'The back room of the Neon Dragon at two in the morning: clacking tiles, hissed bets and the spit of hot grease.',
     '{rao} slides an address across the felt with two cups of lukewarm bitter melon tea. "{rao:greet}"',

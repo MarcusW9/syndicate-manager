@@ -13,7 +13,7 @@ export const LOADING_SLOT = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'cool', 'stealth'],
-  brief: 'Kwan Yiu-kit taps a delivery note with his cheap calculator. "Tonight\'s haulier has walked. The slot, the booking and the lift list are in his firm\'s name." {poon} holds the loading slot until midnight. The crew arrive as the named relief and deliver what the booking says.',
+  brief: 'Kwan Yiu-kit taps a delivery note with his cheap calculator. "Tonight\'s haulier has walked, and the slot, the booking and the lift list are all in his firm\'s name. {poon} is holding the slot until midnight. Turn up as the named relief and deliver exactly what the booking says."',
   beats: [
     'In the Lower Arcade, {poon} hands over a booking sheet and a contractor\'s lanyard, then looks at his handset as if it owed him money.',
     'The loading bay behind the Service Steps smells of cardboard and floor polish. The night supervisor ticks the sheet against her clipboard.',

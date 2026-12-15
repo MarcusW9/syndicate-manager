@@ -4488,6 +4488,11 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pread b { display: inline-flex; align-items: center; gap: 7px; font: 600 0.92rem var(--display, inherit); letter-spacing: 0.06em; white-space: nowrap; color: var(--text); }
 .pread.is-met b { color: #86c9a2; } .pread.is-short b { color: #e8766b; }
 .pread--threat .jx-gauge i { width: 5px; height: 11px; } .pread--threat .jx-gauge i.on { background: #d9b84a; }
+/* A hotter or quieter job: the Threat cell is a button with a tag, opening the effect in words under the reads (2026-12-15, owner). */
+.pread--tap { appearance: none; margin: 0; min-height: var(--tap, 44px); background: none; border: 0; border-right: 1px solid var(--dsp-hair); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pread--tap:hover b .jx-tag, .pread--tap[aria-expanded="true"] b .jx-tag { background: color-mix(in srgb, currentColor 14%, transparent); }
+.pread--tap .jx-tag { overflow: visible; }
+.pread .jx-tag--hot { color: #ff9a5a; } .pread .jx-tag--good { color: #5fe0a5; }
 .prisk { font-size: 0.85rem; } .prisk .jx-gauge i { width: 6px; height: 13px; }
 .jx-risk--safe { --rc: #86c9a2; }
 .pfx { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -4784,6 +4789,16 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-cols.is-fit { height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); align-items: stretch; grid-template-rows: minmax(0, 1fr); }
 .cx-cols.is-fit > .jx-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
 .cx-cols.is-fit > .cx-map { min-height: 0; overflow: hidden; }
+/* ...and the map shrinks to the height it has (2026-12-15, owner: the map's foot was cut off at the bottom of a desktop window): the
+   frame's layers are a column down to the map's body, a size container; the drawing keeps its shape, as wide as that height allows,
+   and the legend stays at the frame's foot. 62px = the mapframe's top padding, border and 52px foot. */
+.cx-cols.is-fit > .cx-map { display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .dsp-frame, .cx-cols.is-fit > .cx-map .dsp-frame__in, .cx-cols.is-fit > .cx-map .dsp-frame__line, .cx-cols.is-fit > .cx-map .dsp-frame__card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .dsp-frame__card > * { flex: none; }
+.cx-cols.is-fit > .cx-map .cx-map__body { flex: 1 1 auto; min-height: 0; container-type: size; }
+.cx-cols.is-fit > .cx-map .mapframe { height: 100%; display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .citymap__view { flex: none; width: min(100%, calc((100cqh - 62px) * 330 / 290)); }
+.cx-cols.is-fit > .cx-map .mapframe__foot { margin-top: auto; }
 .cx-work-here { margin: 0; }
 .cx-work-here .dsp-rows { padding: 4px 8px 8px; }
 .cx-map .mappick { margin: 0; }

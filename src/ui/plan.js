@@ -391,7 +391,11 @@ export function renderPlan() {
   const payBox = (() => { const p = money(v.pay); return `<span class="jx-pay ppay"><span class="jx-pay__ghost" aria-hidden="true">${esc(p.replace(/\d/g, '8'))}</span><strong class="jobcard__pay">${esc(p)}</strong></span>`; })();
   const awayDays = Math.max(1, v.days + (APPROACHES[V.plan.approach]?.days ?? 0));
   const readout = (k, val, cls = '') => `<span class="pread ${cls}"><small>${esc(k)}</small><b>${val}</b></span>`;
-  const threatRead = readout('Threat', `${gauge(v.threat, 5)}${v.threat} of 5`, 'pread--threat');
+  // A hotter or quieter job says so as a tag on the Threat cell; the cell is a button that opens the effect in words (2026-12-15, owner).
+  const tilt = v.threatDelta > 0 ? 'hot' : v.threatDelta < 0 ? 'quiet' : null;
+  const threatRead = tilt
+    ? `<button class="pread pread--threat pread--tap" data-action="threat-note" aria-expanded="${V.threatNoteOpen}"><small>Threat</small><b>${gauge(v.threat, 5)}${v.threat} of 5<span class="jx-tag jx-tag--${tilt === 'hot' ? 'hot' : 'good'}">${tilt === 'hot' ? 'Hotter' : 'Quieter'}<span class="sr-only"> than usual</span> <span aria-hidden="true">${V.threatNoteOpen ? '×' : '▾'}</span></span></b></button>`
+    : readout('Threat', `${gauge(v.threat, 5)}${v.threat} of 5`, 'pread--threat');
   const awayRead = readout('Crew away', `${awayDays} ${awayDays === 1 ? 'day' : 'days'}`);
   const leftRead = readout('On the board', esc(daysLeft(job.expiresDay).replace(/^last day$/, 'Last day')));
   // Back to the board, as a cell at the left of each heading bar (narrower than 1400px; wider, the board is beside the briefing).
@@ -453,7 +457,7 @@ export function renderPlan() {
   const std = crewAgainstStandard(picked, v.threat);
   const sp = spoilsFor(state, v.threat, { heist: !!v.heist });
   const notesHtml = [
-    v.threatDelta ? (() => { // the effect in words (2026-12-09, supersedes the two numbers of 2026-11-19): trouble on the way moves
+    v.threatDelta && V.threatNoteOpen ? (() => { // the effect in words (2026-12-09, supersedes the two numbers of 2026-11-19): trouble on the way moves
       // with the threat (core/incidents.js), the job's own choices by the delta (core/mission.js rollDifficulty)
       const hot = v.threatDelta > 0;
       const bit = Math.abs(v.threatDelta) > 1 ? '' : 'a little ';
@@ -479,7 +483,6 @@ export function renderPlan() {
     picked.length && !std.met ? `<p class="standard is-short small"><strong>Crew standard: ${esc(std.std.label)}</strong> · ${esc(std.note)}</p>` : '',
     heistPlanLine(job),
     routePlan(job, v),
-    spoilsPlan(v), // the drop odds and the lucky second piece (2026-12-10; this line had lost its caller)
   ].filter(Boolean).join('');
   const levels = picked.length ? approachLevels(job, picked, owOp, wheelsOp, toughest, { leader: picked.find((o) => o.id === led.inside) ?? null, chair: led.chair ? owOp : null }) : null;
   // Each runner's line as the squad board shows it (core/squad.js bestLine: their best stat on this approach), so the two steps agree.
@@ -576,15 +579,6 @@ function routePlan(job, v) {
   const days = Math.max(1, v.days + (APPROACHES[V.plan.approach]?.days ?? 0));
   return `<div class="routeplan"><p class="routeplan__h small"><strong>The route</strong> takes ${days} days: one stop a day, then the job. Each stop can make the job easier, or tip off the people you're after.</p>
     <ol class="routeplan__list">${stops.map((p, i) => `<li><span class="routeplan__day">Day ${i + 1}</span><span>${esc(p.place.charAt(0).toUpperCase() + p.place.slice(1))}</span></li>`).join('')}<li class="is-job"><span class="routeplan__day">Day ${days}</span><span>The job itself</span></li></ol></div>`;
-}
-
-/** What the job may leave behind (2026-11-24, C1): the same odds the drop rolls (core/loot.js spoilsFor). */
-function spoilsPlan(v) {
-  const sp = spoilsFor(state, v.threat, { heist: !!v.heist });
-  const odds = sp.chance >= 1 ? `always leaves gear, ${TIERS[sp.floor].name} or better` : 'gear about one clean job in three';
-  // The lucky second piece (2026-12-10): said as "about 1 in N" of the jobs that leave gear; it grows with the threat.
-  const two = sp.second > 0 ? ` Now and then a second piece: about 1 in ${Math.round(1 / sp.second)} when gear drops, more on harder work.` : '';
-  return `<p class="spoilsline small"><strong>Spoils:</strong> ${esc(odds)}, up to ${esc(TIERS[sp.best].name)}${sp.named ? '. A named piece could turn up' : ''}.${esc(two)}</p>`;
 }
 
 const boardUi = { esc, face: (op, size) => face(op, size), riskBadge: (l) => riskBadge(l), riskWord, statusChip: (a) => statusChip(a), keyStats: (op, tpl, threat) => keyStatsFor(op, tpl, threat) };

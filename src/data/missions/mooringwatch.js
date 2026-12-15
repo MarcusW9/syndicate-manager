@@ -12,7 +12,7 @@ export const MOORING_WATCH = {
   days: 1,
   crewSize: 2,
   keyStats: ['cool', 'social', 'tech'],
-  brief: '{ferryman} needs a shore-side watch while his boat waits through a supply window. Keep the reserved landing clear, check authorised approaches and report trouble from dry ground. "If someone falls in, call the rescue crew; we are not adding you to the cargo."',
+  brief: '{ferryman}\'s boat is tied up at the landing until a supply drop comes in, and he wants eyes on the bank. Keep the slip clear and turn back anyone with no business on it, from dry land. "If someone ends up in the water, call the rescue crew. I am not adding you to the cargo."',
   beats: [
     'At the Docks landing, the crew checks the reservation, authorised visitors and shore-side emergency contact.',
     'The crew watches the marked approach while {ferryman} remains aboard his moored boat.',

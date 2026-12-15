@@ -13,7 +13,7 @@ export const TACK_LEDGER = {
   days: 1,
   crewSize: 2,
   keyStats: ['tech', 'social', 'cool'],
-  brief: 'A Lantern Course equipment supervisor needs an independent tack-room inventory between shifts. Match tags, photograph visible damage and record loans; stable staff decide what is fit to use. "Count the saddles, not the stories about who borrowed them."',
+  brief: 'A Lantern Course equipment supervisor wants an outsider to count the tack room between shifts. Match the tags to the ledger and note what is out on loan; whether anything is fit to use is the stable staff\'s call. "Count the saddles, not the stories about who borrowed them."',
   beats: [
     'At the Basin equipment office, the crew checks the inventory scope and authorised loan register.',
     'With the supervisor present, the crew matches equipment tags to the ledger without fitting or adjusting tack.',

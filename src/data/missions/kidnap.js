@@ -14,7 +14,7 @@ export const KIDNAP = {
   days: 2,
   crewSize: 4,
   keyStats: ['combat', 'stealth', 'medical'],
-  brief: 'A shipping heiress\'s accountant was snatched off a street in Old Town this morning. Nobody knows where they\'ve taken him. Start where he was taken, follow it, and bring him back breathing.',
+  brief: 'A shipping heiress\'s accountant was snatched off an Old Town street this morning, and nobody knows where he\'s being held. Start where he was grabbed and follow the trail. Bring him back breathing.',
   // The stops by day (core/multimap.js; Claude's draft for the owner to mark). Each stop: where, when, the line the
   // crew arrives on, its crisis (below, marked stop: true so the night's draw never takes it), and where it can lead.
   // skip: where a strong result leads instead (straight to the finale). wrong: dead ends a failure can send them to;

@@ -10,7 +10,7 @@ export const FIRST_ACROSS_THE_LINE = {
   days: 2,
   crewSize: 4,
   keyStats: ['tech', 'stealth', 'social'],
-  brief: '{yip} lays two finish prints beside each other. "The second one paid out. The first is going into storage tonight. Mak can tell you where it was sent. Bring me the original recording, not another print."',
+  brief: '{yip} lays two finish prints side by side. "The bets were paid on the second one. The original recording goes into storage tonight, and Mak knows where. Bring me the recording itself, not another print."',
   maps: {
     start: 'passes',
     heading: 'Tracing the original finish',

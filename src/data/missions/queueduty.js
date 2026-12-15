@@ -13,7 +13,7 @@ export const QUEUE_DUTY = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool', 'tech'],
-  brief: '{siu} needs someone on the waiting-room desk: check appointment slips, keep the stairs clear and call patients when the clinic asks. "If someone looks unwell, fetch me; do not develop a medical opinion."',
+  brief: '{siu} needs someone on the waiting-room desk under Tenement Block 9, checking slips and calling patients in when the clinic asks. "If someone looks unwell, fetch me. Please do not develop a medical opinion."',
   beats: [
     'Beneath Tenement Block 9, the crew takes the appointment list and checks the clinic\'s instructions for urgent concerns.',
     'The crew checks arrivals at the desk and keeps the stair landing clear.',

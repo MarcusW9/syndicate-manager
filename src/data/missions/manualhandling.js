@@ -13,7 +13,7 @@ export const MANUAL_HANDLING = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'social', 'cool'],
-  brief: '{rao} sends a consignment number and a subcontractor\'s name. "A replacement controller is stuck at a delivery depot. Recover it and our subcontractor can book the casino\'s overdue service for the big night. During replacement, staff handle alerts themselves. The lights, cameras and fire systems stay working."',
+  brief: '{rao} sends a consignment number and a subcontractor\'s name. "A replacement controller is stuck at a delivery depot. Get it out, and our subcontractor can book the casino\'s overdue service for the big night. While it is fitted, staff answer alerts by hand, and the lights, cameras and fire systems all stay on."',
   beats: [
     'The delivery depot faces a service road lined with idling vans; drivers eat breakfast from containers balanced on dashboards.',
     'Inside, disputed consignments sit behind mesh partitions beneath a sign promising rapid resolution.',

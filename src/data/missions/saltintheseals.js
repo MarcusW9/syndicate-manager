@@ -15,7 +15,7 @@ export const SALT_IN_THE_SEALS = {
   days: 2,
   crewSize: 3,
   keyStats: ['tech', 'social', 'cool'],
-  brief: 'Lau Ching-yee puts two photographs beside a rejected cargo claim. "The operator hid a refrigeration fault. The warehouse says that explains everything. These cartons were wet with seawater. Find where it entered before the goods are disposed of. Record what you can prove."',
+  brief: 'Lau Ching-yee puts two photographs beside a rejected cargo claim. "The operator hid a refrigeration fault, and the warehouse says that explains everything. It does not explain cartons wet with seawater. Find where the water got in before the goods are thrown out, and tell me only what you can prove."',
   maps: {
     start: 'lighter',
     heading: 'Tracing the damaged cargo',

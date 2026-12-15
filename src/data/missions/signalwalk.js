@@ -14,7 +14,7 @@ export const SIGNAL_WALK = {
   days: 1,
   crewSize: 2,
   keyStats: ['tech', 'social', 'cool'],
-  brief: 'An independent repair contractor needs a pair of walkers to photograph external indicator panels on Old Town cable cabinets. Follow the route, match the cabinet numbers and report faults; the booking does not cover opening anything.',
+  brief: 'A repair contractor wants two walkers to photograph the indicator lights on Old Town\'s cable cabinets. Follow the route sheet and make sure each photo matches its cabinet number. You are paid to look, not to open anything.',
   beats: [
     'At the contractor\'s desk, the crew takes a route sheet and checks the example photographs.',
     'The crew follows the listed Old Town cabinets, recording external lights and identification plates.',

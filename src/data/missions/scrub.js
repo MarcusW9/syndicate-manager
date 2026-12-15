@@ -16,7 +16,7 @@ export const SCRUB = {
   days: 1,
   crewSize: 2,
   keyStats: ['tech', 'stealth'],
-  brief: '{okonkwo} meets you on Level 3 of a car park where the cameras have been broken since spring. "A Veridian-Apex lab left a prototype diagnostic chip in an open terminal overnight. Take the chip, wipe the drive. Security walks past every twelve minutes. {okonkwo:greet}"',
+  brief: '{okonkwo} meets you on Level 3 of a car park where the cameras have been broken since spring. "A Veridian-Apex lab left a prototype chip in an open terminal overnight. Take the chip and wipe the drive; security walks past every twelve minutes. {okonkwo:greet}"',
   beats: [
     'Glass Heights at three in the morning: filtered air, sterile corridors, cold blue light.',
     'The lab door answers Okonkwo\'s borrowed key with a soft pneumatic hiss.',

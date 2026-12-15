@@ -12,7 +12,7 @@ export const CASINO = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'tech', 'cool'],
-  brief: 'The Hei Lok, the casino airship tethered above the Night Market, is taking a property developer for everything he has. Win it back from them, quietly.',
+  brief: 'The Hei Lok, the casino airship tethered above the Night Market, is taking a property developer for everything he has. Win his money back at their own tables, and do it quietly.',
   beats: [
     'Paper lanterns sway as the hull turns in the wind; cigarette smoke and the click of chips. {face} takes a seat at the high table.',
     '{tech} is in the back with a laptop, reading the shuffler\'s signals.',

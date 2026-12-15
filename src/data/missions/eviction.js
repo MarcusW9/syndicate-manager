@@ -14,7 +14,7 @@ export const EVICTION = {
   days: 1,
   crewSize: 2,
   keyStats: ['tech', 'social'],
-  brief: '{szeto} adjusts a silk cuff, looking down at the roofs of Old Town. "A tenant on top of Block 9 runs a radio relay and won\'t move out. I don\'t want him harmed. That creates paperwork. Take down his antenna, bring me his codes, and help him see the wisdom of relocating."',
+  brief: '{szeto} adjusts a silk cuff, looking down at the roofs of Old Town. "A tenant on top of Block 9 runs a radio relay and won\'t move out. Take down his antenna and bring me his codes, and he may see the wisdom of relocating. I don\'t want him harmed; that creates paperwork."',
   beats: [
     'The roof of Block 9 is a forest of rusted aerials and copper wire, all of it humming in the rain.',
     'A tin shack glows amber with valve light. Inside, an old man sits among decades of pirate radio tapes.',

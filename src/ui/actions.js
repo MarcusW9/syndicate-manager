@@ -385,7 +385,7 @@ export function onClick(e) {
       goHome('plan');
       const job = state.jobs.find((j) => j.id === id);
       // The brief folds to two lines so the briefing fits the first screen (2026-12-01; was in full the first time this session, 2026-11-05).
-      V.briefOpen = false; briefSeen.add(id);
+      V.briefOpen = false; V.threatNoteOpen = false; briefSeen.add(id);
       V.readMemo = null; V.readBefore = null; // a fresh plan: nothing to compare with yet
       V.whyOpen = false; // the bar starts with one line on every job
       V.jossSig = null;
@@ -407,6 +407,7 @@ export function onClick(e) {
     case 'client-info': V.clientOpen = !V.clientOpen; break;
     case 'plan-why': V.whyOpen = !V.whyOpen; break;
     case 'brief-more': V.briefOpen = !V.briefOpen; break;
+    case 'threat-note': V.threatNoteOpen = !V.threatNoteOpen; break;
     case 'toggle-orders': V.ordersOpen = !V.ordersOpen; break;
     // A contact's direct buzz for a heist (playtest, 2026-11-07): pick up, then in or later. Both mark it read.
     case 'buzz-pickup': V.buzzStage = 'open'; break;

@@ -8,7 +8,7 @@ export const SHORT_COUNT = {
   days: 1,
   crewSize: 4,
   keyStats: ['awareness', 'tech', 'medical'],
-  brief: 'Kwan Yiu-kit sets his calculator between two AHL receipts. "Same tug. Same delivery. The barge says full and the tug says short. My subcontract signed for full. Bring me a reading I can stand behind when the audit opens."',
+  brief: 'Kwan Yiu-kit sets his calculator between two AHL receipts. "Same tug. Same delivery. The barge says full and the tug says short. My subcontractor signed for full. Bring me a reading I can stand behind when the audit opens."',
   beats: [
     'The barge engineer eats beside the bunker meter because his relief hasn\'t come.',
     'Two signatures sit under each reading. Only one signer could see the dial.',

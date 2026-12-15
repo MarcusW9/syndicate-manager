@@ -16,7 +16,7 @@ export const DELIVERY = {
   keyStats: ['piloting', 'stealth'],
   brief: '{ip} runs the fish-ball stall at the Neon Dragon and never stops talking. "One crate, across the market, before the night rush. {ip:greet}"',
   beats: [
-    'The crate is heavier than it looks and smells faintly of ice. {ip} watches you lift it. "{ip:greet}"',
+    'The crate is heavier than it looks and smells faintly of ice. {ip} watches you lift it. "Flat, please. The ice melts faster than you walk."',
     'The night rush hits: dai pai dongs spill into the street, holo-ads flicker, and a thousand people want to be exactly where you are.',
     '{driver} noses the delivery trike through the crowd at walking pace, bell ringing, crate strapped down with bungee cord.',
     'The crate goes down in a back room behind a mahjong parlour. {ip} pays in cash and a bag of fish balls. "{ip:approve}"',

@@ -12,7 +12,7 @@ export const FITTING_ROOM = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool', 'tech'],
-  brief: '{rao} needs the shop floor covered during fittings: manage the waiting list, keep tagged garments together and refer alterations to the tailor. "A sleeve is not a loan, beta; do not negotiate its terms."',
+  brief: '{rao} needs the shop floor covered while the tailor does fittings. Keep the waiting list moving and send anything about alterations to the tailor. "A sleeve is not a loan, beta; do not negotiate its terms."',
   beats: [
     'At the silk and sari shop, the crew checks the fitting list and garment tags with the tailor.',
     'Customers wait at the front while the crew brings only the requested tagged orders to the fitting-room curtain.',

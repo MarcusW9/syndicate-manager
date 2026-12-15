@@ -12,7 +12,7 @@ export const RELAY_COVER = {
   days: 1,
   crewSize: 2,
   keyStats: ['tech', 'cool', 'social'],
-  brief: '{szeto} needs a temporary backup unit watched during a Glass Heights maintenance window. Record the external readings, keep the service space clear and call the building electrician for faults. "You are watching the supply, not becoming part of it."',
+  brief: '{szeto} has a backup power unit running during maintenance work at Glass Heights, and he wants it watched. Write down the readings and call the building electrician if anything looks wrong. "You are watching the supply, not becoming part of it."',
   beats: [
     'At the service reception, the crew checks the approved unit, operating limits and electrician contact.',
     'The electrician connects the backup unit, and the crew begins the external reading log.',
