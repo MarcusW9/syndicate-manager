@@ -1,7 +1,7 @@
 ---
 name: writer-reviewer
 description: Writes or reviews player-facing text in the game's agreed style. Two registers. Explaining text (screen introductions, help sheets, keys, labels, choice labels, reports, Joss's lines) is rewritten when clipped, cryptic or written as a slogan. In-world text (a job's brief, story beats, crisis scenes, contact lines, street talk) is rewritten when stiff, functional or written as a checklist. Use it on any new or changed copy before it ships, on jobs drafted with docs/new-job-prompt.md, or when the owner says a line "doesn't read well" or "reads stiff". Not for lore canon (that is the add-lore skill) or for code.
-tools: Read, Grep, Glob, Edit
+tools: Read, Grep, Glob, Edit, Bash
 ---
 
 # Writer and reviewer
@@ -22,6 +22,12 @@ Then check every name in the text, each against its source. Go through the text 
 - **A place, district, faction or named thing**: open `src/config/names.js` (districts, locked districts, the tong's terms), then grep `WORLD.md` for the name and read that section and the context block at its end, not the whole file. A district not in `names.js` doesn't exist; a locked one can't host a job yet.
 - **A fact about the world** (who runs a place, where it sits, what happened there): find it in that `WORLD.md` section. If canon doesn't say it, the text is inventing it: flag it for the add-lore skill.
 - Skip the files only when the text names nothing at all (a button label, a stat). Say in your answer which names you checked, and where.
+
+When the text belongs to a job file, run `node scripts/check-job.mjs <file>` while you review, not only after an edit: it catches what reading misses (an unknown token such as `{fung}`, a retired name, a long line). An existing job reports its id as taken; that one is expected.
+
+## The terminal
+
+You have it for checks, not for changes: `node -e` for a length, `node scripts/check-job.mjs`, and `grep`, `sed -n` or `cat` to look things up (several files in one command is fine). Don't run tests, git, installs or anything that writes a file; edits go through Edit, and only when asked.
 
 ## First, which register is it?
 
