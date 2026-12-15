@@ -3,17 +3,18 @@
 // the dice, and a key to the four levels. Mockup: docs/mockups/2026-12-09-risk-labels/why.html.
 import { statLabel } from '../data/stats.js';
 import { incidentById } from '../core/incidents.js';
+import { successChance, riskLabel } from '../core/risk.js';
 import { esc, riskWord } from './shared.js';
 
 export const RISK_STEPS = { low: 1, moderate: 2, high: 3, extreme: 4 };
 const LEVELS = ['low', 'moderate', 'high', 'extreme'];
 
-/** What a level means, as a sentence about the crew, and its short form for the key. */
+/** What a level means, for the key. */
 const MEANS = {
-  low: ['They get through it at least three times in four.', 'gets through at least 3 times in 4'],
-  moderate: ['They get through it more often than not.', 'gets through more often than not'],
-  high: ['They fail it more often than they get through.', 'fails more often than not'],
-  extreme: ['They fail it most of the time.', 'fails most of the time'],
+  low: 'gets through at least 3 times in 4',
+  moderate: 'gets through more often than not',
+  high: 'fails more often than not',
+  extreme: 'fails most of the time',
 };
 
 /** Four bars, lit to the level; the count reads without the colour. */
@@ -39,20 +40,47 @@ function failCost(r) {
   return `<p class="muted">${lead}, ${esc(list)}.${f.alert ? ' A higher alert makes the rest of the job harder.' : ''}</p>`;
 }
 
-/** The box's body for an encounter row (core/squad.js coverage row). */
+/** The lowest stat that makes this roll low risk (gets through at least 3 times in 4; core/risk.js). */
+export const lowNeeds = (diff) => {
+  let v = Math.floor(diff) - 10;
+  while (riskLabel(successChance(v, diff)) !== 'low') v++;
+  return v;
+};
+
+/** A note's label and its number ("Chromed +2" → ['Chromed', '+2']); a note with no number keeps it all as the label. */
+const splitNote = (note) => {
+  const m = /^(.*?)\s*([+−-]\d+)(.*)$/.exec(note);
+  return m ? [`${m[1]}${m[3]}`.trim(), m[2]] : [note, ''];
+};
+
+/** The best going's number, summed one line at a time: their own stat, then each thing that moves it (owner, 2026-12-15). */
+function sumList(h, stat) {
+  const own = h.op.stats?.[h.stat];
+  const lines = (h.notes ?? []).flatMap((n) => n.split(', ')).map(splitNote);
+  if (own == null || !lines.length) return `<p class="muted">${esc(h.op.handle)} handles it.</p>`;
+  const row = (label, n, cls = '') => `<li class="${cls}"><span>${esc(label)}</span><b>${esc(n)}</b></li>`;
+  return `<ul class="pmeetpop__sum">${row(`${h.op.handle}'s ${stat}`, String(own))}${lines.map(([l, n]) => row(l.charAt(0).toUpperCase() + l.slice(1), n)).join('')}${row('Total', String(h.value), 'is-total')}</ul>`;
+}
+
+/**
+ * The box's body for an encounter row (core/squad.js coverage row). It leads with the stat the roll wants against the best
+ * going (owner, 2026-12-15: the roll's own level beside the row's, which counts the fight after a failure, read as a contradiction).
+ */
 function rowBody(r) {
   if (!r.handler) return '<p>Nobody going has a stat this one takes. Bring someone who does.</p>';
   const h = r.handler;
   const stat = statLabel(h.stat);
-  const notes = h.notes?.length ? ` (${h.notes.map(esc).join(', ')})` : '';
-  const out = [`<p>${esc(h.op.handle)} handles it with ${esc(stat)} ${h.value}${notes}. ${esc(MEANS[r.risk][0])}</p>`];
+  const needs = lowNeeds(r.diff);
+  const out = [`<dl class="pmeetpop__stat"><div><dt>${esc(stat)} needed</dt><dd>${needs}</dd></div><div class="${h.value >= needs ? 'is-ok' : 'is-short'}"><dt>Best going</dt><dd>${h.value} <span>${esc(h.op.handle)}</span></dd></div></dl>`];
+  out.push(sumList(h, stat));
+  out.push(`<p class="muted">${esc(stat)} ${needs} gets through at least 3 times in 4.</p>`);
   if (r.fight?.forced) out.push('<p class="muted">On a loud run it is a fight either way. A good roll means the crew gets the jump.</p>');
   else {
     if (r.withSave) out.push(`<p class="muted">If it fails, ${esc(r.withSave.op.handle)} gets a try at saving it.</p>`);
     out.push(failCost(r));
   }
-  if (r.effective !== r.risk) out.push(`<p>Counting all that, it is ${esc(riskWord(r.effective))} risk.</p>`);
-  if (r.better && r.effective !== 'low') out.push(`<p class="pmeetpop__hint">${esc(stat)} ${r.better.value} would make the roll ${esc(riskWord(r.better.level))}.</p>`);
+  if (r.fight && !r.fight.forced) out.push(`<p>Counting the fight, it is ${esc(riskWord(r.effective))} risk.</p>`);
+  else if (r.effective !== r.risk) out.push(`<p>Counting all that, it is ${esc(riskWord(r.effective))} risk.</p>`);
   out.push(`<p class="pmeetpop__dice">${r.need >= 20 ? 'Only a 20 on a d20 does it.' : `Needs ${r.need} or more on a d20.`}</p>`);
   return out.join('');
 }
@@ -71,7 +99,7 @@ export function meetPop(key, cov, crises) {
   if (key === 'crises' ? !crises : !r) return '';
   const name = key === 'crises' ? crises.name : r.name;
   const level = key === 'crises' ? crises.level : r.effective;
-  const keyRows = LEVELS.map((l) => `<span class="jx-risk jx-risk--${l}">${gauge(l)}</span><b class="${l === level ? 'is-on' : ''}">${esc(riskWord(l))}</b><span class="${l === level ? 'is-on' : ''}">${esc(MEANS[l][1])}</span>`).join('');
+  const keyRows = LEVELS.map((l) => `<span class="jx-risk jx-risk--${l}">${gauge(l)}</span><b class="${l === level ? 'is-on' : ''}">${esc(riskWord(l))}</b><span class="${l === level ? 'is-on' : ''}">${esc(MEANS[l])}</span>`).join('');
   return `<div class="pmeetpop" role="dialog" aria-label="${esc(name)}: ${esc(riskWord(level))} risk">
       <div class="pmeetpop__h"><p class="pmeetpop__t">${esc(name)}${key !== 'crises' && r.danger ? ' <span class="cover__danger" aria-label="danger">⚠</span>' : ''} <span class="jx-risk jx-risk--${esc(level)}">${gauge(level)}<em>${esc(riskWord(level))}</em></span></p>
         <button class="pmeetpop__x" data-action="meet-pop" data-id="close" aria-label="Close">✕</button></div>
