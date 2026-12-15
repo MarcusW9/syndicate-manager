@@ -17,19 +17,17 @@ function paletteOf(id, kind, opts) {
 }
 // The finish (2026-12-15, owner: the machines "seem more blocky" than the riot officer and the patrol): every machine is lit the way a
 // person is (ART.md "Lighting recipe"), as one layer over its drawing, masked to it: the left in navy shadow, a rim of the city light
-// down the right, a soft sheen from the top right. The drawing itself is unchanged.
+// down the right, a soft sheen from the top right. The drawing itself is unchanged. The shadow multiplies and the light is soft light,
+// so blacks stay black (owner, 2026-12-15: a plain overlay greyed them).
 const lightPass = (c, id, inner) => `<defs>
     <filter id="${id}solid" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
     <mask id="${id}body" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><g filter="url(#${id}solid)">${inner}</g></mask>
-    <linearGradient id="${id}shade" x1="0" x2="1"><stop offset="0" stop-color="${NAVY}" stop-opacity=".55"/><stop offset=".55" stop-color="${NAVY}" stop-opacity="0"/></linearGradient>
-    <linearGradient id="${id}rim" x1="0" x2="1"><stop offset=".68" stop-color="${c.light}" stop-opacity="0"/><stop offset="1" stop-color="${c.light}" stop-opacity=".42"/></linearGradient>
-    <radialGradient id="${id}sheen" cx=".62" cy=".18" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}shade" x1="0" x2="1"><stop offset="0" stop-color="#5a6a9a" stop-opacity=".8"/><stop offset=".55" stop-color="${NAVY}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}rim" x1="0" x2="1"><stop offset=".68" stop-color="${c.light}" stop-opacity="0"/><stop offset="1" stop-color="${c.light}" stop-opacity=".75"/></linearGradient>
+    <radialGradient id="${id}sheen" cx=".62" cy=".18" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   </defs>${inner}
-  <g mask="url(#${id}body)" class="machine-light">
-    <rect width="64" height="64" fill="url(#${id}shade)"/>
-    <rect width="64" height="64" fill="url(#${id}rim)" style="mix-blend-mode:screen"/>
-    <rect width="64" height="64" fill="url(#${id}sheen)" style="mix-blend-mode:screen"/>
-  </g>`;
+  <g mask="url(#${id}body)" class="machine-shade" style="mix-blend-mode:multiply"><rect width="64" height="64" fill="url(#${id}shade)"/></g>
+  <g mask="url(#${id}body)" class="machine-light" style="mix-blend-mode:soft-light"><rect width="64" height="64" fill="url(#${id}rim)"/><rect width="64" height="64" fill="url(#${id}sheen)"/></g>`;
 const frame = (c, id, inner) => `<svg class="art portrait" viewBox="9 6 46 46" width="SIZE" height="SIZE" aria-hidden="true" focusable="false">
   <defs><linearGradient id="${id}bg" x1="1" x2="0"><stop offset="0" stop-color="${c.light}" stop-opacity="0.28"/><stop offset="0.65" stop-color="${c.light}" stop-opacity="0"/></linearGradient></defs>
   <rect x="0" y="0" width="64" height="64" fill="#0d1016"/><rect x="0" y="0" width="64" height="64" fill="url(#${id}bg)"/>${lightPass(c, id, inner)}</svg>`;
@@ -247,7 +245,7 @@ function spotter(c, id) {
     ${stencil(26.6, 26.9, c.word, 1.9, '#e8ebf0')}
     <path d="M29.4 36.2 H34.6 L34 38.4 H30 Z" fill="${dark}"/>
     <circle cx="32" cy="41.6" r="4.6" fill="${hull}"/><path d="M32 37 A4.6 4.6 0 0 1 36.6 41.6 L32 41.6 Z" fill="${lit}"/>
-    <circle cx="32" cy="42" r="2.6" fill="#07090d"/><circle cx="32" cy="42" r="2.6" fill="${c.light}" opacity=".2"/><circle cx="32" cy="42" r="1.5" fill="${c.light}" opacity=".85"/><circle cx="32.7" cy="41.3" r=".5" fill="#fff"/>
+    <circle cx="32" cy="42" r="2.6" fill="#07090d"/><circle cx="32" cy="42" r="1.5" fill="${c.light}" opacity=".85"/><circle cx="32.7" cy="41.3" r=".5" fill="#fff"/>
     <path d="M23.6 36.4 L22 46.6 H26 M40.4 36.4 L42 46.6 H38" stroke="${dark}" stroke-width="1" fill="none"/>
   </g>`;
 }
