@@ -49,7 +49,9 @@
       "text": "{siu} folds a clean cloth around a borrowed screwdriver. \"Instrument maker. Upstairs workshop. Her hand implant keeps locking, and she will not leave until everything is put away properly. Help her close, then bring her here. She is a patient, not a parcel.\"",
       "reference": "{siu} folds a clean cloth around a borrowed screwdriver. \"Instrument maker. Upstairs workshop. Her hand implant keeps locking, and she will not leave until everything is put away properly. Help her pack up, then bring her here. She is a patient, not a parcel.\"",
       "ask": "b11",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "unsure",
+      "checkNote": "can't see much difference"
     },
     {
       "id": "control-atthecontrols",
@@ -109,7 +111,8 @@
       "reference": "The Hei Lok, the casino airship tethered above the Night Market, is taking a property developer for everything he has. Win his money back at their own tables, and do it quietly.",
       "ask": "b02",
       "newIs": "A",
-      "checked": "flipped"
+      "checked": "unsure",
+      "checkNote": "both hard to follow"
     },
     {
       "id": "control-chrome",
@@ -304,7 +307,9 @@
       "text": "{rao} needs rented stall equipment collected from Night Market traders who have booked returns. Match serials, record condition and bring back only what is voluntarily handed over. \"A deposit dispute is my conversation, beta; do not turn it into yours.\"",
       "reference": "{rao} rents out stall equipment, and some Night Market traders have booked their returns. Take only what they hand over, check the serials and note the state it is in. \"A deposit dispute is my conversation, beta; do not turn it into yours.\"",
       "ask": "b12",
-      "newIs": "B"
+      "newIs": "B",
+      "checked": "flipped",
+      "checkNote": "A paints a better picture; both make sense"
     },
     {
       "id": "control-landinghands",
@@ -441,7 +446,9 @@
       "text": "{okonkwo} sends a photograph of a wall-mounted voice logger. \"Training room, second floor. Yesterday they used it for a real shift briefing. Today the file is labelled practice.\" She wants the original storage cartridge before the morning reset. \"Bring it sealed. Don't make the workers explain why we needed it.\"",
       "reference": "{okonkwo} sends a photograph of a voice logger on a training-room wall. \"Yesterday they used that room for a real shift briefing. Today the file is labelled practice.\" She wants the original cartridge before the morning reset, sealed, and no worker left explaining where it went.",
       "ask": "b14",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "unsure",
+      "checkNote": "both unclear: why is it labelled practice, is there a subplot?"
     },
     {
       "id": "control-quiettable",
@@ -536,7 +543,9 @@
       "text": "An independent repair contractor needs a pair of walkers to photograph external indicator panels on Old Town cable cabinets. Follow the route, match the cabinet numbers and report faults; the booking does not cover opening anything.",
       "reference": "A repair contractor wants two walkers to photograph the indicator lights on Old Town's cable cabinets. Follow the route sheet and make sure each photo matches its cabinet number. You are paid to look, not to open anything.",
       "ask": "b15",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "flipped",
+      "checkNote": "B better, but A's last line is better: \"You are paid to look, not to open anything.\""
     },
     {
       "id": "control-someonetocover",
@@ -613,8 +622,8 @@
       "reference": "Lau Ching-yee opens a loss file on a trawler reported sunk in open water in March. \"Morrow & Venn pays the owners on Monday. I think she is moored past the Stove Pier under a new name. Bring me her old hull number and who is living aboard.\"",
       "ask": "b06",
       "newIs": "A",
-      "checked": "flipped",
-      "checkNote": "\"who is living aboard\" sounds like a kidnap"
+      "checked": "unsure",
+      "checkNote": "toss-up; \"who is living aboard\" sounds like a kidnap"
     },
     {
       "id": "control-unclaimedfreight",
@@ -634,7 +643,9 @@
       "text": "{rao} lays two demands on the cutting table. Same stall, same week, same debt. \"The first one was paid, beta. Now the firm wants its receipt book back. Get it to the people whose names are in it. They can decide who keeps it.\"",
       "reference": "{rao} lays two demands on the cutting table. Same stall, same week, same debt. \"The first was paid, beta, and the firm's own receipt book says so. Now they want it back. Get the stallholders whose names are in it upstairs, and let them decide who keeps it.\"",
       "ask": "b13",
-      "newIs": "B"
+      "newIs": "B",
+      "checked": "unsure",
+      "checkNote": "both unclear: what are the two demands on the cutting table?"
     }
   ]
 }
