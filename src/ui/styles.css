@@ -3710,7 +3710,7 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .spoils { --tc: var(--tier-grey); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; margin: 8px 0 10px; padding: 8px 12px 8px 8px; text-align: left; color: inherit; font: inherit; cursor: pointer; border: 1px solid var(--tc); border-left-width: 3px;
   background: color-mix(in srgb, var(--tc) 8%, var(--panel)); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
 .spoils--green { --tc: var(--tier-green); } .spoils--blue { --tc: var(--tier-blue); } .spoils--purple { --tc: var(--tier-purple); } .spoils--gold { --tc: var(--tier-gold); }
-.spoils__kicker { margin: 0; display: flex; gap: 8px; align-items: center; color: var(--tc); font: 700 0.78rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
+.spoils__kicker { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; min-width: 0; color: var(--tc); font: 700 0.78rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
 .spoils__text { display: grid; gap: 3px; min-width: 0; }
 .spoils__name { font: 700 1.05rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
 .spoils__eff { color: var(--accent-2); }
