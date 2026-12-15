@@ -6,6 +6,9 @@
 //   node scripts/writer-evals.mjs grade <file>    grades the agent's JSON answers with code checks
 //   node scripts/writer-evals.mjs review [n]      writes a blind sheet of n old/new pairs (default 15) for a person to judge
 //   node scripts/writer-evals.mjs label <sheet>   reads the filled sheet back into the cases as checked labels
+//   node scripts/writer-evals.mjs judge [n]       writes a sheet of n current briefs (default 10) for a person to mark clear or unclear
+//   node scripts/writer-evals.mjs gold <sheet>    adds the marked briefs to the gold set, docs/evals/writer-reviewer-gold.json
+//   add --gold to prompt or grade to use the gold set instead of the PR #385 set
 //
 // The cases come from the brief rewrite of 2026-12-15 (commit c32a9745, PR #385): the owner
 // rewrote about 70 job briefs, so each old brief is a known-bad line and its new one is a
@@ -22,10 +25,14 @@
 // No game code runs here; nothing in npm test calls this.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 
 const REWRITE = 'c32a9745';
-const OUT = 'docs/evals/writer-reviewer-cases.json';
+const GOLD = 'docs/evals/writer-reviewer-gold.json';
+// Gold cases are the owner's own judgment, one current brief at a time ("is this clear?"),
+// not a comparison of two versions. An unclear brief is a catch case, a clear one a control.
+const GOLD_MODE = process.argv.includes('--gold');
+const OUT = GOLD_MODE ? GOLD : 'docs/evals/writer-reviewer-cases.json';
 const MAX_BRIEF = 320; // WRITING_GUIDE.md, "A job's brief"
 
 // Words the guide names as rulebook words (WRITING_GUIDE.md, "A job's brief", "Voice").
@@ -124,6 +131,45 @@ function label(file) {
   if (judged) console.log(`You agreed with the rewrite on ${tally.verified} of ${judged} (${Math.round((100 * tally.verified) / judged)}%). Around 90% or more: trust the unchecked labels. Much lower: check them all.`);
 }
 
+const readGold = () => { try { return JSON.parse(readFileSync(GOLD, 'utf8')); } catch { return { source: 'the owner, one brief at a time', cases: [] }; } };
+
+function judge(n, file) {
+  const done = new Set(readGold().cases.map((c) => c.job));
+  const jobs = readdirSync('src/data/missions').filter((f) => f.endsWith('.js')).sort()
+    .map((f) => ({ job: f.replace(/\.js$/, ''), text: briefOf(readFileSync(`src/data/missions/${f}`, 'utf8')) }))
+    .filter((j) => j.text && !done.has(j.job));
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let i = jobs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [jobs[i], jobs[j]] = [jobs[j], jobs[i]]; }
+  const sheet = {
+    how: 'For each brief, write yes or no in "clear": after one read, could a new player say what is going on and what the crew has to do? If no, say what confused you in "note". "tags" is optional, e.g. unclear-term, unclear-situation, unclear-task, stiff. Then run: node scripts/writer-evals.mjs gold <this file>.',
+    briefs: jobs.slice(0, n).map((j) => ({ job: j.job, text: j.text, clear: '', note: '', tags: '' })),
+  };
+  writeFileSync(file, JSON.stringify(sheet, null, 2) + '\n');
+  console.log(`${sheet.briefs.length} briefs -> ${file} (${jobs.length - sheet.briefs.length} not yet judged after these)`);
+}
+
+function addGold(file) {
+  const gold = readGold();
+  const { briefs } = JSON.parse(readFileSync(file, 'utf8'));
+  let added = 0;
+  for (const b of briefs) {
+    const v = String(b.clear || '').trim().toLowerCase();
+    if (v !== 'yes' && v !== 'no') continue;
+    gold.cases = gold.cases.filter((c) => c.job !== b.job);
+    const tags = String(b.tags || '').split(/[,\s]+/).filter(Boolean);
+    gold.cases.push({ id: `gold-${b.job}`, job: b.job, kind: v === 'no' ? 'catch' : 'control', register: 'in-world', text: b.text, note: b.note || '', tags });
+    added++;
+  }
+  gold.cases.sort((a, b) => a.job.localeCompare(b.job));
+  gold.cases.forEach((c, i) => { c.ask = `g${String(i + 1).padStart(2, '0')}`; });
+  // Neutral ids follow job names, not the verdict, so they give nothing away.
+  mkdirSync('docs/evals', { recursive: true });
+  writeFileSync(GOLD, JSON.stringify(gold, null, 2) + '\n');
+  const unclear = gold.cases.filter((c) => c.kind === 'catch').length;
+  console.log(`added ${added}; gold set now ${gold.cases.length} briefs (${unclear} unclear, ${gold.cases.length - unclear} clear)`);
+}
+
 function grade(file) {
   const { cases } = JSON.parse(readFileSync(OUT, 'utf8'));
   const byId = new Map(cases.map((c) => [c.ask, c]));
@@ -169,10 +215,12 @@ function grade(file) {
   console.log('\nCode checks only. Whether each rewrite fixed the real problem is graded by the rubric in docs/writer-reviewer-evals.md.');
 }
 
-const [cmd, arg] = process.argv.slice(2);
+const [cmd, arg] = process.argv.slice(2).filter((a) => a !== '--gold');
 if (cmd === 'cases') buildCases();
 else if (cmd === 'prompt') printPrompt(arg ? Number(arg) : 0);
 else if (cmd === 'grade' && arg) grade(arg);
 else if (cmd === 'review') review(Number(arg) || 15, process.argv[4] || 'writer-review-sheet.json');
 else if (cmd === 'label' && arg) label(arg);
-else console.log('usage: node scripts/writer-evals.mjs cases | prompt [n] | grade <answers.json> | review [n] [sheet] | label <sheet>');
+else if (cmd === 'judge') judge(Number(arg) || 10, process.argv.filter((a) => a !== '--gold')[4] || 'writer-judge-sheet.json');
+else if (cmd === 'gold' && arg) addGold(arg);
+else console.log('usage: node scripts/writer-evals.mjs cases | prompt [n] | grade <answers.json> | review [n] [sheet] | label <sheet> | judge [n] [sheet] | gold <sheet>; add --gold to prompt or grade');

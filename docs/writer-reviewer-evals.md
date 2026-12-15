@@ -45,6 +45,20 @@ Jobs alternate between the two halves, so no job is shown both ways. The agent s
 
 From then on, `grade` leaves flipped cases out and prints a "checked by hand only" line next to the full rates. That line is the number to trust. Labels survive `cases` being run again.
 
+**What the check found (2026-12-15):** the owner agreed with the rewrite on only 5 of 15 pairs (33%). In 6 of them both versions were unclear, so a choice between A and B couldn't capture that. The #385 labels aren't trusted as an answer key. They're kept for the hard-rule checks (tokens, length, rulebook words), which don't depend on taste.
+
+**The gold set: one brief at a time.** The owner judges current briefs on their own: "After one read, could a new player say what's going on and what the crew has to do?" They answer yes or no, add a note and optional tags (`unclear-term`, `unclear-situation`, `unclear-task`, `stiff`). That's the same question the agent faces, so it makes a better key.
+
+```bash
+node scripts/writer-evals.mjs judge 10
+```
+
+```bash
+node scripts/writer-evals.mjs gold writer-judge-sheet.json
+```
+
+The first writes a sheet of 10 briefs not yet judged; the second adds the marked ones to `docs/evals/writer-reviewer-gold.json`. An unclear brief is a catch case, a clear one a control. Run against the gold set with `prompt --gold` and `grade <answers.json> --gold`.
+
 Sixty-five machine-graded cases are worth more than twelve hand-picked ones: that's the guide's third principle. The hand cases in part 5 cover what code can't check.
 
 ## 3. Run it and grade the code checks (the guide: "automate when possible")
