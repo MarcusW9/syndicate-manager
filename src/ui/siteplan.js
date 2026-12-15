@@ -577,7 +577,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const me = cue.actor ? posOf(cue.actor) : here;
       const id = cue.incident;
       let foe = null; let npc = null; let torch = null;
-      if (['guard', 'backup', 'hold'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, 8, -5)); }
+      if (['guard', 'backup', 'hold', 'response', 'blown'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, 8, -5)); }
       else if (id === 'patrol') {
         const g = near(me, 30, -20);
         foe = spawn(g, 'sp-enemy sp-enemy--patrol', '•');

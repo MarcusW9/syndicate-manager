@@ -67,6 +67,8 @@ death on cautious or steady either way; a save from v128 loads.
 
 ## Part 2: more fights on loud runs
 
+**Built 2026-12-15** (lever A only: the loud way in is always a guard; the target wave is left for later with the raid waves). Measured in the design log row.
+
 **What.** Loud is the fighting approach: target about 3 fights a run (now 1.41), and no loud run without one.
 
 **How (two levers, measured before picking).**
@@ -89,6 +91,8 @@ twice for the alert rule, 2026-12-11), an owner call when it does. Committed roo
 ---
 
 ## Part 3: tech and con fight on trouble; stealth stays as is
+
+**Built 2026-12-15**: the two incidents can come up on the way in or inside (inside only left them well under stealth), and the response team is dodged on Stealth or Cool rather than hacked (on Tech a seasoned tech crew never failed it). Measured in the design log row.
 
 **Stealth: no change.** It already only fights on trouble: a failed Patrol roll, a failed roll on the off-approach guard, alert 2.
 A clean stealth run has no fight.
