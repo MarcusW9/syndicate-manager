@@ -17,7 +17,7 @@ export const BACK_RENT = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'tech', 'cool'],
-  brief: '{ip} holds an arrears notice flat with a clean bowl. "We paid. The new agent says the old account is not his problem." She slides over the association\'s rent book. "Find the payment and get this withdrawn, and I will introduce you to the people renting the rooms behind the court."',
+  brief: '{ip} holds an arrears notice flat with a clean bowl. "We paid. The new agent says the old account is not his problem. Find the payment and get this withdrawn, and I will introduce you to the people renting the rooms behind the court. The deposit is still the deposit."',
   beats: [
     'At Wok Court, lunch orders pass over the notice while {ip} gathers receipts from the neighbouring stalls.',
     'The association\'s rent book lists contributions beside stall numbers; one page smells strongly of spilled soup.',

@@ -15,7 +15,7 @@ export const STILL_CONNECTED = {
   days: 1,
   crewSize: 4,
   keyStats: ['tech', 'medical', 'combat'],
-  brief: 'The dockworkers have passed a hat round for the fee. One of them is still linked to a crane after a load spike, and Doc Siu says pulling the cable could hurt them. The fix is at the maintenance station, and the contractor\'s security already holds it.',
+  brief: 'The dockworkers have passed a hat round for the fee. One of them is still linked to a crane after a load spike, and Doc Siu says pulling the cable could hurt them. The session has to be closed from the maintenance station, and the contractor\'s security already holds it.',
   beats: [
     '{siu} kneels beside the dockworker, who is still holding an empty paper cup against a trembling knee.',
     'Above the lane, the crane hook shifts whenever the worker\'s fingers tighten.',

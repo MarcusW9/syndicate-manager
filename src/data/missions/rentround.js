@@ -13,7 +13,7 @@ export const RENT_ROUND = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool', 'tech'],
-  brief: 'An Old Town landlord wants his rent collected, because his tenants have stopped opening the door to him. Take what people choose to pay, give receipts and write down every dispute; nobody gets threatened. The fee is for an honest ledger, not a full bag.',
+  brief: 'An Old Town landlord wants his rent collected, because his tenants have stopped opening the door to him. Whatever they pay gets a receipt, whatever they dispute goes in the book, and nobody gets threatened. The fee is for an honest ledger, not a full bag.',
   beats: [
     'At the property office, the crew checks the authorised ledger, numbered receipts and sealed cash pouch.',
     'The crew visits the listed Old Town doorways, recording payments, refusals and requests for account checks.',

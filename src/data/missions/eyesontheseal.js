@@ -13,7 +13,7 @@ export const EYES_ON_THE_SEAL = {
   days: 1,
   crewSize: 2,
   keyStats: ['tech', 'social', 'cool'],
-  brief: '{okonkwo} wants a neutral witness at a cargo handover. Check the seal against the paperwork and get both sides to sign the same sheet. "You are witnessing what arrives, not promising what is inside."',
+  brief: '{okonkwo} wants a neutral witness at a cargo handover. Check the seal against the paperwork, note any damage you can see, and get both sides to sign the same sheet. "You are witnessing what arrives, not promising what is inside."',
   beats: [
     'At the Docks handover desk, the crew checks the expected seal number and the two authorised signatories.',
     'The sealed load is presented in the inspection bay for an external condition check.',

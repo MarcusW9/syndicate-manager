@@ -10,7 +10,7 @@ export const ONE_STOP_SHORT = {
   days: 1,
   crewSize: 3,
   keyStats: ['piloting', 'social', 'cool'],
-  brief: 'Tonight the last tram turns back at the Basin. The depot has a replacement van for the racecourse’s late shift but nobody to run it, so get them from the gates to their stop in Old Town. All of them, not just the front of the queue.',
+  brief: 'Tonight the last tram turns back at the Basin. The depot has sent a replacement van for the racecourse’s late shift but nobody to sort out who rides, so get them from the gates to their stop in Old Town. All of them, not just the front of the queue.',
   maps: {
     start: 'racecourse',
     heading: 'Getting the late shift home',

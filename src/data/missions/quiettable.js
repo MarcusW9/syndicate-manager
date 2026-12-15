@@ -13,7 +13,7 @@ export const QUIET_TABLE = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool', 'tech'],
-  brief: '{rao} has a private room behind the shop booked for a meeting, and she needs it set up and the door minded. Check guests against the list and keep everyone else outside. "We are renting them quiet, beta; we are not buying their conversation."',
+  brief: '{rao} has a private room behind the shop booked for a meeting, and she needs it set up and the door minded. Check guests and their devices at the door, and keep everyone else outside. "We are renting them quiet, beta; we are not buying their conversation."',
   beats: [
     'Behind the silk and sari shop, the crew checks the room, guest list and booking rules with the shop manager.',
     'The crew admits verified guests and records any devices left in the numbered storage sleeves.',
