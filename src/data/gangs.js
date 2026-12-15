@@ -6,8 +6,8 @@
 // guesses for the playtest. Content only; the rules are in core/gangs.js and core/raids.js.
 
 export const GANGS = {
-  redLanterns: { name: 'the Red Lanterns', short: 'Red Lanterns', faction: 'Red Lantern', turf: ['docks'], who: 'Red Lantern enforcers', one: 'enforcer' },
-  silverFan: { name: 'the Silver Fan Circle', short: 'Silver Fan', faction: 'Silver Fan', turf: ['nightMarket', 'basin'], who: 'Silver Fan collectors', one: 'collector' },
+  redLanterns: { name: 'the Red Lanterns', short: 'Red Lanterns', faction: 'Red Lantern', turf: ['docks'], who: 'Red Lantern enforcers', one: 'enforcer', kind: 'enforcer' },
+  silverFan: { name: 'the Silver Fan Circle', short: 'Silver Fan', faction: 'Silver Fan', turf: ['nightMarket', 'basin'], who: 'Silver Fan collectors', one: 'collector', kind: 'collector' },
 };
 
 export const GRUDGE = {

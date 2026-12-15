@@ -1526,6 +1526,12 @@ function migrate(state) {
     if (state.activeMission?.away && state.activeMission.watchFights === undefined) state.activeMission.watchFights = false;
     state.version = 129;
   }
+  if (state.version === 129) {
+    // v130 (2026-12-15; DESIGN.md "Raids in waves, built"): a raid called on the day keeps its waves (`raid.waves`, core/raids.js raidWaves) and a
+    // raid fight its wave state (`battle.waves`). Nothing to fill: a raid called before this has `kinds` and no `waves`, so it comes all at once
+    // as it was called (core/raids.js startRaidFight), and a raid fight in progress has no `waves` and ends the old way.
+    state.version = 130;
+  }
   repairCrewsOut(state);
   return state;
 }

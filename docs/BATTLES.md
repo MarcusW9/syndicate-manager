@@ -3,6 +3,17 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Raids in waves, with bosses (2026-12-15, save v130)
+
+A raid on a hall at threat `RAID_WAVES.bigAt` (3) or more comes in waves (`data/raids.js RAID_WAVES`); a smaller raid still comes all at once and ends after `BATTLE.rounds`. The waves are fixed at the call (`core/raids.js raidWaves`, stored on `raid.waves`; an older saved call has `kinds` and no waves, and comes all at once).
+
+- **Scaled to the tong.** The division's `level` (1-5, `raidLevel`) picks a row of `byLevel`: how many waves, raiders per wave (drawn per wave from the raid's id), a raider's HP, its plates (a riot officer gets one more), the most it hits for (`hit`, never above its kind's `ENEMY_HIT`), and the boss's HP and plates. Early on many raiders drop to one hit; from level 4 they carry plates. `core/fight.js raidBody` builds each one.
+- **Who comes.** A police raid's waves after the first are led by a riot officer, and a spotter may take a slot; Glass Heights sends corporate security; a gang sends its own (`GANGS[...].kind`: Red Lantern enforcers, Silver Fan collectors).
+- **When.** `raidWave` brings the next wave in `startRound` every `every` (3) rounds, or as soon as the field is clear. Once the last is in, the raiders back off `capAfter` (3) rounds later if the door holds. `checkEnd` never wins the hall while a wave or an arrival is still to come.
+- **The boss** comes at the front of the last wave (`RAID_WAVES.boss`): the police gun drone, the Juggernaut (security), the Red Pole, the White Paper Fan. A boss has `foeTags: ['boss']`, so it chills but never freezes (`CRYO.noFreeze`), and `heavy`, so it draws as the bigger token. The Juggernaut adds `bossExtra` on top of the level's boss. The Fan's `rally` adds its `hit` to a collector's shot while it stands (`rallyHit`, shown in the telegraphed number), and its alarm card calls in one more collector (`callsIn`, up to `maxExtra`).
+- **The rout.** When the boss is out or gone, every raider who is a person runs at once, whatever their group or nerve (a Red Lantern enforcer included); a drone fights on (line `bossDownFled`, `bossDownFledDrones` or `bossDown`).
+- **Measured** by `scripts/sim-raid-waves.mjs` (`docs/sims/raid-waves-2026-12-15.md`): with three or more home, the hall is kept within 15 points of the old raid at levels 1-3, over 7-12 rounds, and nobody dies. Two at home hold about half the raids from level 3.
+
 ## Several moves: five shared slots (2026-12-12, save v127)
 
 A runner's build is `{ moves, payload, passives }` (`data/builds.js`): moves, payloads and passives share `ABILITY_SLOTS` (5) places, any mix, with at most `PAYLOAD_MAX` (1) payload, since payloads ride every hit and two would stack statuses on each shot. The specialisation is a career role outside the five. Each is learned at a level-up and never replaced (`core/levelup.js`), so a full runner has six level-ups behind them, about 20 jobs. `passives` is empty until the always-on kind is designed.

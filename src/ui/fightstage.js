@@ -17,7 +17,7 @@ import { FIGHT } from '../data/fights.js';
 import { lineText } from '../core/fighttext.js';
 import { isClutch } from '../core/director.js';
 import { GLOW_COLOURS } from './art.js';
-import { foeFace } from './fightsides.js';
+import { foeFace, isHeavy } from './fightsides.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
 import { stepSounds } from './sound.js';
 
@@ -648,10 +648,10 @@ export function createStage(svg, deps) {
   function foeToken(id, u, seed) {
     const look = (preview()?.knots ? (preview().knots.includes(u.kind) ? { bodies: [4, 6], rotor: u.kind === 'drone' } : null) : ENEMY_LOOKS[u.kind]);
     if (look?.bodies) return knotToken(id, u, seed, look);
-    const heavy = u.kind === 'gunDrone';
+    const heavy = isHeavy(u.kind);
     const r = heavy ? 8 : 6.5;
     const clip = heavy ? 'url(#sp-heavy-face-clip)' : 'url(#sp-face-clip)';
-    const g = node('g', { class: `sp-token fs-foe${u.kind ? ` fs-foe--${u.kind}` : ''}`, 'data-unit': id });
+    const g = node('g', { class: `sp-token fs-foe${u.kind ? ` fs-foe--${u.kind}` : ''}${heavy ? ' fs-foe--heavy' : ''}`, 'data-unit': id });
     if (heavy) g.setAttribute('data-pip-y', '12');
     g.append(node('circle', { r, class: 'fs-foe__bg' }));
     const face = node('g', { class: 'sp-face', 'clip-path': clip });
@@ -668,7 +668,7 @@ export function createStage(svg, deps) {
     if (!g) return;
     const has = g.querySelector(':scope > .fs-plate');
     if (n > 0 && !has) {
-      const d = g.classList.contains('fs-foe--gunDrone')
+      const d = g.classList.contains('fs-foe--heavy')
         ? 'M-10.1 -3 A10.7 10.7 0 0 1 10.1 -3 M-10.1 3 A10.7 10.7 0 0 0 10.1 3'
         : 'M-8.6 -3 A9.2 9.2 0 0 1 8.6 -3 M-8.6 3 A9.2 9.2 0 0 0 8.6 3';
       g.append(node('path', { class: 'fs-plate', d }));
@@ -763,7 +763,7 @@ export function createStage(svg, deps) {
     let bar = g.querySelector(':scope > .fs-hpbar');
     if (!bar) {
       const y = Number(g.dataset?.pipY ?? g.getAttribute('data-pip-y') ?? 8.5);
-      const w = g.classList.contains('fs-knot') ? BAR_W + 4 : g.classList.contains('fs-foe--gunDrone') ? BAR_W + 3 : BAR_W;
+      const w = g.classList.contains('fs-knot') ? BAR_W + 4 : g.classList.contains('fs-foe--heavy') ? BAR_W + 3 : BAR_W;
       const r = (cls) => node('rect', { class: cls, x: -w / 2, y, width: w, height: BAR_H });
       bar = node('g', { class: 'fs-hpbar' });
       bar.append(r('fs-hpbar__bg'), r('fs-hpbar__ghost'), r('fs-hpbar__fill'));

@@ -9,12 +9,18 @@ import { portrait } from './art.js';
 import { houndMapMarker, machinePortrait } from './machineart.js';
 import { foeOutfit } from './foeart.js';
 import { kindWord } from '../core/fighttext.js';
+import { ENEMIES } from '../data/fights.js';
+
+/** A heavy enemy (the gun drone, a raid's boss) is drawn bigger, on the map and in the strip (data/fights.js `heavy`). */
+export const isHeavy = (kind) => !!ENEMIES[kind]?.heavy;
 
 const MACHINE_FINISH = {
   drone: { shell: 'corp white', light: '#3de8d8' },
   gunDrone: { shell: 'gunmetal', light: '#ff3d5f' },
   houndDrone: { shell: 'matte black', light: '#3de8d8' },
   policeDrone: { shell: 'matte black', light: '#3de8d8' }, // police variety (2026-12-10): the spotter in its livery
+  policeGunDrone: { shell: 'police navy', light: '#3d7bff' }, // a big police raid's boss (2026-12-15): the gun drone in police colours
+  juggernaut: { shell: 'corp white', light: '#3de8d8' }, // Veridian-Apex's (2026-12-15): their security's white
 };
 
 export function foeFace(seed, u, size, { map = false } = {}) {
@@ -62,7 +68,7 @@ export function createSides(box, { crew }) {
       const op = u.side === 'crew' ? crew(id) : null;
       const name = op?.handle ?? h.name ?? `${kindWord(u.kind ?? 'foe')} ${u.n ?? ''}`.trim();
       const face = op ? portrait(op, { size: 34 }) : u.side === 'crew' ? '' : foeFace(st.seed ?? 0, u, 34);
-      return { id, side: u.side === 'crew' ? 'ours' : 'them', name: name[0].toUpperCase() + name.slice(1), face, heavy: u.kind === 'gunDrone', ...h };
+      return { id, side: u.side === 'crew' ? 'ours' : 'them', name: name[0].toUpperCase() + name.slice(1), face, heavy: isHeavy(u.kind), ...h };
     });
     const k = list.map((u) => u.id).join(',');
     if (k !== key) {

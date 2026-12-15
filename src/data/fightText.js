@@ -20,6 +20,16 @@ export const FIGHT_TEXT = {
   'kind.swarmDrone': 'drone swarm',
   'kind.riotPolice': 'riot officer', // police variety (2026-12-10): Claude's placeholders, the owner's to word
   'kind.policeDrone': 'police spotter',
+  'kind.collector': 'collector', // raids in waves (2026-12-15)
+  'kind.redPole': 'Red Pole',
+  'kind.whiteFan': 'White Paper Fan',
+  'kind.policeGunDrone': 'police gun drone',
+  'kind.juggernaut': 'Juggernaut',
+  // A boss is one of a kind: the feed names it without a number (core/fighttext.js enemyName).
+  'kind.redPole.one': 'the Red Pole',
+  'kind.whiteFan.one': 'the White Paper Fan',
+  'kind.policeGunDrone.one': 'the police gun drone',
+  'kind.juggernaut.one': 'the Juggernaut',
   // The same, plural (the plan's "likely enemies" line)
   'kind.hired.plural': 'hired guns',
   'kind.corp.plural': 'security guards',
@@ -32,6 +42,9 @@ export const FIGHT_TEXT = {
   'kind.swarmDrone.plural': 'drone swarms',
   'kind.riotPolice.plural': 'riot officers',
   'kind.policeDrone.plural': 'police spotters',
+  'kind.collector.plural': 'collectors',
+  'kind.policeGunDrone.plural': 'police gun drones',
+  'kind.juggernaut.plural': 'Juggernauts',
   // The director's spotlights (DRAFT sentences so the keys read; the owner writes the wording, content question 1; Slice 1). Slots: {who}, {target}, {n}, {round}.
   'director.streak': '{who} drops {n} in two rounds.',
   'director.shieldWall': '{who} covers {target} again.',
@@ -102,6 +115,7 @@ export const FIGHT_TEXT = {
   'pressure': '{kind} {n} joins the fight.',
   // Slice 3 (draft text, the owner's to write): a wave arrives; an arrival spends its first round coming in (no shot); the round screen's tag for it.
   'wave': '{kind} {n} arrives with the wave.',
+  'raidBoss': '{enemy} arrives with the last wave.', // a big raid's boss (2026-12-15)
   'approach': '{enemy} is coming in and cannot shoot this round.',
   'view.approaching': 'Still coming in, so it cannot shoot this round',
   // An enemy card's statuses (2026-11-19, Claude's drafts, the owner's to rewrite; drafts/writing-tasks.md). The label is always shown, the text
@@ -270,9 +284,13 @@ export const FIGHT_TEXT = {
   'sapperChargeBare': '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
   'fireShake': '{enemy} goes down burning, and {them} falter at the sight of it.',
   'backupCalled': '{enemy} gets the call for backup out.',
+  'callsOne': '{enemy} makes a call, and one more {kind} is on the way.', // the White Paper Fan (2026-12-15)
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
   'enemyFled': 'The remaining hired guns break and run.',
+  'bossDownFled': '{enemy} is down, and the rest of them break and run.', // a big raid's boss (2026-12-15)
+  'bossDownFledDrones': '{enemy} is down, and the rest of them break and run. The drones fight on.',
+  'bossDown': '{enemy} is down.',
   'aura': '{who} keeps {target} steady enough to fight.',
   'aura.self': '{who} keeps themself steady enough to fight.', // Claude's draft, 2026-11-19 (the medic is the patient)
   'bleedOut': '{who} dies from their injuries.',

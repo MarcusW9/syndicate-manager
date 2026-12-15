@@ -116,6 +116,8 @@ This replaces "danger incidents in the tech and con pools (option 2, not chosen)
 
 ## Part 4: raids in waves, ending in a boss
 
+**Status: built 2026-12-15** (save v130; `docs/BATTLES.md` "Raids in waves, with bosses"; sim `docs/sims/raid-waves-2026-12-15.md`). Bosses: the police gun drone, the Juggernaut, the Red Pole, the White Paper Fan.
+
 **Now.** A raid (`core/raids.js startRaidFight`, fight type `holdHall`) comes in all at once, takes no reinforcements, and the
 door holds at round 3 (`data/battle.js BATTLE.rounds`). Who comes: `data/raids.js RAID_FORCE` (police: officers, a riot officer
 leading the hotter ones, spotters; security: secforce; gangs).

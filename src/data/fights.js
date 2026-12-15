@@ -12,7 +12,7 @@
 // damage, then the Liner vents and its carrier sits the next round out. A fight where one fires adds GEAR.liner.heat once.
 export const LINER = { bankLess: 1, overMore: 2 };
 // Cryo (2026-12-11; drafts/PROPOSAL-elements.md 4.4, docs/BATTLES.md "Cryo: chilled and frozen"). shard: the HP a shatter kill throws into the next
-// enemy of its group, straight off the body (past any plate). noFreeze: enemy tags that chill but never freeze (no kind carries one yet).
+// enemy of its group, straight off the body (past any plate). noFreeze: enemy tags that chill but never freeze (a raid's boss, since 2026-12-15).
 // grenadeMin (2026-12-11): the Frost Grenade is thrown only at a group with at least this many enemies it would chill; else the runner shoots.
 export const CRYO = { shard: 10, noFreeze: ['boss'], grenadeMin: 2 };
 
@@ -137,7 +137,7 @@ export const ENEMIES = {
   // scout. Machines never break (no fleeBelow), the cyberdeck can disable or take any of them over (jamTakesOut), and the bio payloads
   // can't touch them (synthetic). Names and numbers are first values (placeholders, not canon; scripts/sim-drones.mjs measures them).
   // The gun platform: a heavy, slow gun behind two plates; it has to be put down.
-  gunDrone: { hp: 20, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 2, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
+  gunDrone: { hp: 20, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 2, jamTakesOut: true, heavy: true, foeTags: ['synthetic', 'armoured'] }, // heavy: a bigger token (ui/fightsides.js isHeavy)
   // The hound: a fast ground drone that goes for the crew's flank (the flank threat), behind one plate.
   houndDrone: { hp: 30, cover: 'open', deck: ['flank', 'aim', 'flank'], absorb: 1, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
   // The swarm: one rules enemy drawn as a knot of small drones (owner, 2026-11-14; data/fightLooks.js ENEMY_LOOKS). No plate, so a plain
@@ -150,12 +150,27 @@ export const ENEMIES = {
   // The police spotter (canon: "police spotters", WORLD.md Weapons and drones): a drone in police livery that calls it in more than it
   // shoots. A machine like the rest: never breaks, the cyberdeck can take it, the bio payloads can't touch it.
   policeDrone: { hp: 10, cover: 'open', deck: ['alarm', 'aim', 'alarm'], absorb: 1, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
+  // Raids in waves (2026-12-15, owner; drafts/PROPOSAL-more-fights.md Part 4). A big raid's raiders take their HP and plates from the tong's
+  // division (data/raids.js RAID_WAVES), not from here; these are what a kind has anywhere else. Names and numbers are first values.
+  // The Silver Fan's collector (owner, 2026-12-15: "3 yes"): the Circle's own raider, a paid man who breaks when his group is thin.
+  collector: { hp: 20, cover: 'half', deck: ['aim', 'flank', 'alarm'], fleeBelow: 0.4 },
+  // The bosses: one comes with a big raid's last wave (WORLD.md, power map). `heavy` draws a bigger token. A boss chills but never freezes
+  // (CRYO.noFreeze), and no cyberdeck takes one over. When the boss goes down, every raider who can break runs (core/fight.js bossDown).
+  // The Red Pole (the Red Lanterns): closes in and fights hand to hand, so mostly flanks.
+  redPole: { hp: 40, cover: 'half', deck: ['flank', 'aim', 'flank'], heavy: true, foeTags: ['boss'] },
+  // The White Paper Fan (the Silver Fan Circle): stands in cover and calls; while the Fan stands, each collector's shot hits `rally.hit`
+  // harder, and a call that gets through brings the next wave a round sooner (or, with none left, one more collector).
+  whiteFan: { hp: 30, cover: 'full', deck: ['alarm', 'aim', 'alarm'], heavy: true, foeTags: ['boss'], rally: { kinds: ['collector'], hit: 3 }, callsIn: 'collector' },
+  // The police gun drone (owner: "give police their own version"): the gun drone in police colours, the police raids' boss.
+  policeGunDrone: { hp: 30, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 2, heavy: true, foeTags: ['synthetic', 'armoured', 'boss'] },
+  // The Juggernaut (Veridian-Apex security, Glass Heights): the heavier one, `bossExtra` over the division's boss.
+  juggernaut: { hp: 40, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 3, heavy: true, bossExtra: { hp: 10, absorb: 1 }, foeTags: ['synthetic', 'armoured', 'boss'] },
 };
 // Enemy tags (slice 3-ii-a, 2026-11-16): `foeTags` on a kind above. A payload that lists a tag in its `immune` (data/builds.js)
 // does nothing to a body that has it. 'synthetic' is the first: machines, which the Cytotoxic Vector cannot touch. 'armoured' (2026-11-19):
 // a kind that starts behind a plate; drones count too (owner, 2026-11-19). No piece lists it as immune yet; the build read names it.
 // HP a shot of each kind takes (20 is the most any shot does).
-export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10 };
+export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10, collector: 10, redPole: 20, whiteFan: 10, policeGunDrone: 20, juggernaut: 20 };
 // Who a site (a district id, data/incidents.js ZONES aside: names.js districts) sends, in rotation by slot.
 // Each body draws one entry. Glass Heights (2026-12-11, owner: "Do all four", the drone variety in the district's own mix): a quarter
 // corporate guards, the rest scouts, one in twelve a hound and one in twelve a gun platform; fewer guards pay for the heavy drones

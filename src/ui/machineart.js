@@ -9,12 +9,12 @@ const LIGHTS = ['#3de8d8', '#ff3d5f', '#f2b544', '#9b8cff'];
 const NAVY = '#1b2340';
 const GLASS = '#0a0d12';
 const AMBER = '#f2b544';
-const SHELLS = [['matte black', '#2b2e35'], ['gunmetal', '#4b5361'], ['corp white', '#c4c9d1'], ['lacquer red', '#5e1d22']];
+const SHELLS = [['matte black', '#2b2e35'], ['gunmetal', '#4b5361'], ['corp white', '#c4c9d1'], ['lacquer red', '#5e1d22'], ['police navy', '#26375f']];
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
 const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 let uid = 0;
-const WORDS = { drone: ['保安', '巡邏', '警戒'], gunDrone: ['重裝', '火力', '防衛'], houndDrone: ['巡', '追', '守'], policeDrone: ['警察', '巡邏', '監察'] };
+const WORDS = { drone: ['保安', '巡邏', '警戒'], gunDrone: ['重裝', '火力', '防衛'], houndDrone: ['巡', '追', '守'], policeDrone: ['警察', '巡邏', '監察'], policeGunDrone: ['警察', '警察', '警察'], juggernaut: ['重裝', '重裝', '重裝'] };
 
 function paletteOf(id, kind, opts) {
   const h = hash(`${id}|${kind}`);
@@ -215,7 +215,8 @@ function spotter(c, id) {
   </g>`;
 }
 
-const DRAW = { drone: android, gunDrone, houndDrone: hound, policeDrone: spotter };
+// A raid's machine bosses (2026-12-15) are the gun drone's drawing in their own colours (ui/fightsides.js MACHINE_FINISH) and stencil.
+const DRAW = { drone: android, gunDrone, houndDrone: hound, policeDrone: spotter, policeGunDrone: gunDrone, juggernaut: gunDrone };
 
 export function machinePortrait(id, kind, opts = {}) {
   const c = paletteOf(id, kind, opts);
