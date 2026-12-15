@@ -144,8 +144,32 @@ finishes the old way.
 **Tests and sims.** A raid sim (`scripts/sim-raids.mjs` already exists: extend it): rounds a raid, how often the hall holds, injuries
 by hall level and defences. Deaths: raids are fought on steady; the rule holds (no death without a call-in).
 
-**Open.** Should a raid ever be the old short one (a small police knock) and only the bigger raids come in waves? Is losing a
-long raid worse than losing a short one (more taken)?
+**Owner's answers (2026-12-15).** Only the bigger raids come in waves; a small knock stays the old short raid. The boss depends on
+the force; for the police it is "that big heavy gunner". Where no enemy fits, we ideate together.
+
+**Which raids are big.** Proposed: threat 3 and up (`COUNT_BY_THREAT` 3-4 raiders, the same line where the riot officer starts
+leading police raids). Threat 1-2 stays one or two raiders, all at once, door held at round 3.
+
+**Who raids, and what exists today** (`core/raids.js raidKinds`, `data/raids.js RAID_FORCE`, `data/gangs.js`):
+
+| Force | Where | Raiders today | A boss today? |
+| --- | --- | --- | --- |
+| Harbour Police (and Old Town, Basin police) | most districts | patrol officers (`police`), a riot officer leading at threat 3+, a spotter drone | No. The only heavy gun is the `gunDrone`, a machine. The heavy gunner is a new enemy. |
+| Veridian-Apex security | Glass Heights | security (`secforce`) only | No |
+| Red Lanterns | the Docks | `enforcer` | No |
+| Silver Fan Circle | Night Market, the Basin | `enforcer` too (no collector kind yet) | No |
+
+**Boss ideas** (to choose with the owner; names and lines through `writer-reviewer`, a new rank or person through `add-lore`):
+- **Police: the heavy gunner** (owner's pick). A big officer with a belt-fed gun behind a wheeled shield. Slow; behind plates;
+  sprays a group (pins everyone in it) instead of aiming at one runner. Down him and the rest break.
+- **Veridian-Apex: three options.** (a) A team lead in a powered frame: plates that come back if left alone, so the crew has to
+  keep on him. (b) A drone warden: stays at the back and brings gun drones in each round he stands (reuses the drone art).
+  (c) A breacher: blows a second door open, so the crew holds two ways in.
+- **Red Lanterns: the Red Pole** (紅棍, the real triad enforcer rank). A brawler with a blade who closes in and fights hand to hand;
+  hard to shoot once he is on someone.
+- **Silver Fan: the White Paper Fan** (白紙扇, the triad strategist rank). Never fights much himself: he gives orders, so his
+  collectors hit harder while he stands, and he calls more in. Pairs with the Red Pole: one is muscle, one is brains.
+  Also proposed: Silver Fan raids get collectors of their own instead of borrowing the Red Lanterns' enforcers.
 
 ---
 
@@ -163,4 +187,4 @@ Each part: design-log row, changelog entry, `npm run test:fast` then the full `n
 1. Part 1: watch-fights default on or off; jobs only, or side work and expeditions too.
 2. Part 2: how many fights a loud run should have (proposed about 3).
 3. Part 3: tech and con at about stealth's rate (proposed), or more.
-4. Part 4: every raid in waves, or only the bigger ones; who each force's boss is.
+4. Part 4: only the bigger raids in waves (answered 2026-12-15); the police boss is the heavy gunner; the other three bosses to choose (ideas in Part 4).
