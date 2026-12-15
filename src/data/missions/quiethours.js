@@ -12,7 +12,7 @@ export const QUIET_HOURS = {
   days: 1,
   crewSize: 3,
   keyStats: ['stealth', 'tech', 'social'],
-  brief: '{okonkwo} sends a photograph of a voice logger on a training-room wall. "Yesterday they used that room for a real shift briefing. Today the file is labelled practice." She wants the original cartridge before the morning reset, sealed, and no worker left explaining where it went.',
+  brief: '{okonkwo} sends a photograph of a voice logger on an AHL training-room wall. "Yesterday it recorded a real shift briefing. Today someone has labelled the recording practice to bury it, and the morning reset will wipe it. Bring me the original cartridge, sealed, and make sure no worker takes the blame for it."',
   beats: [
     'The AHL training annex smells of floor cleaner and reheated rice; a poster tells tired workers that attention prevents accidents.',
     'Upstairs, a classroom screen loops a cheerful demonstration of safe implant use.',
