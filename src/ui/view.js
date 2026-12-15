@@ -20,7 +20,7 @@ export const V = {
   mapView: FULL_VIEW, // where the City map was looking when last drawn ([x, y, w, h]); it eases from here to the next view
   mapTo: null, // the view the map is heading for, set while drawing it
   outOpen: null, // the crew-out row opened in place (ui/outrows.js), by its key
-  cityTab: 'map', // City's sub-tab: 'map' | 'districts' | 'tongs'
+  cityTab: 'map', // City's sub-tab: 'map' | 'districts' | 'tongs' | 'runners' (the Anchor's list)
   loreTab: 'factions', // which Book section is showing (LORE_TABS)
   jobsTab: 'board', // Jobs' sub-tab: 'board' | 'side' | 'expeditions' | 'clients'
   leadName: null, // a name opened in Crew › Leads (scouting, what it would take, Sign): a card id

@@ -228,10 +228,10 @@ function withOffer(seed = 4) {
   return s;
 }
 
-test('City has Map · Districts · Tongs, no Places buttons, and the Book link on each', async () => {
+test('City has Map · Districts · Tongs · Runners, no Places buttons, and the Book link on each', async () => {
   const app = await boot();
   app.click('nav', 'city');
-  for (const t of ['map', 'districts', 'tongs']) {
+  for (const t of ['map', 'districts', 'tongs', 'runners']) {
     app.click('city-tab', t);
     assert.match(app.html(), new RegExp(`data-action="city-tab" data-id="${t}" aria-pressed="true"`));
     assert.match(app.html(), /data-action="book"/, `Book from ${t}`);
@@ -350,6 +350,18 @@ test('a name in a tong: read-only profile on City › Tongs, View in Leads opens
   assert.equal(app.tab(), 'city');
   assert.doesNotMatch(app.html(), /What it would take/);
   assert.match(app.html(), /View in Leads/);
+});
+
+test('Runners is the Anchor\'s list as its own City tab; a link to the list from elsewhere lands on it', async () => {
+  const app = await boot();
+  app.click('nav', 'city');
+  app.click('city-tab', 'runners');
+  assert.match(app.html(), /The Anchor&#39;s Book|The Anchor's Book/);
+  assert.doesNotMatch(app.html(), /class="cx-back"/, 'a tab, not a page: no Back');
+  app.click('city-tab', 'tongs');
+  assert.doesNotMatch(app.html(), /data-action="tong-page" data-id="book"/, 'no Book card on Tongs any more');
+  app.click('tong-page', 'book');
+  assert.match(app.html(), /data-action="city-tab" data-id="runners" aria-pressed="true"/);
 });
 
 test('signing from Leads pays the usual price, and Back lands past the pages of the person who just joined', async () => {

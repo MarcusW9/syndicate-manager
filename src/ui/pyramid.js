@@ -113,17 +113,35 @@ function tableBlock(state, v) {
     <ul class="py-tbl">${body}</ul><p class="py-foot">${esc(foot)} ${esc(stakes)}</p></section>`;
 }
 
-/** City › Tongs' pyramid: '' without it. `open` is the division whose table shows (null: ours). */
-export function pyramidBlock(state, open = null) {
-  const v = pyramidView(state, open);
-  if (!v) return '';
+/**
+ * City › Tongs' pyramid: '' without it. `open` is the division whose table shows (null: ours). `more` (the rest of the Tongs
+ * list: Come and gone, the houses, the names) goes under the pyramid in its column on a wide screen, and after the table on a
+ * phone (`.py-side` is `display: contents` there). On a desktop the whole thing fits the window, each column scrolling inside
+ * (owner, 2026-12-15; ui/city.js fitCity).
+ */
+export function pyramidBlock(state, open = null, more = '') {
+  const parts = pyramidParts(state, open);
+  if (!parts) return '';
   return `<div class="py">${DEFS}
-    <section class="py-panel py-pyr" aria-label="${esc(T.head)}">
-      <div class="py-ph"><span>${esc(T.head)} // <b>${esc(T.city)}</b></span><i>H${v.half} · WK ${v.weekOfHalf}/${v.weeksOfHalf}</i></div>
-      ${heroCard(state, v)}${divisionList(v)}
-    </section>
-    ${tableBlock(state, v)}
+    <div class="py-side">
+      ${parts.pyramid}
+      ${more ? `<div class="py-more">${more}</div>` : ''}
+    </div>
+    ${parts.table}
   </div>`;
+}
+
+/** The pyramid's two panels (the card with the divisions, and the open division's table), null without the pyramid. The tests cut these out to check the rest of the page. */
+export function pyramidParts(state, open = null) {
+  const v = pyramidView(state, open);
+  if (!v) return null;
+  return {
+    pyramid: `<section class="py-panel py-pyr" aria-label="${esc(T.head)}">
+        <div class="py-ph"><span>${esc(T.head)} // <b>${esc(T.city)}</b></span><i>H${v.half} · WK ${v.weekOfHalf}/${v.weeksOfHalf}</i></div>
+        ${heroCard(state, v)}${divisionList(v)}
+      </section>`,
+    table: tableBlock(state, v),
+  };
 }
 
 /** The ids in the open division's table (City › Tongs shows only those house cards under it). */

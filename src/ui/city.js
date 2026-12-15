@@ -108,11 +108,14 @@ export function refitCityMap(root) {
 
 /**
  * City › Map is one screen on a desktop (owner, 2026-12-12; the rule of 2026-12-09, as ui/hallscreens.js fitHall): CSS makes the
- * map and its side column as tall as the window under where they start, and the side column scrolls inside. A no-op elsewhere.
+ * map and its side column as tall as the window under where they start, and the side column scrolls inside. City › Tongs (with
+ * the pyramid) and City › Runners the same since 2026-12-15: the pyramid's column and the table, the list and Ones to watch,
+ * each scroll inside. A no-op elsewhere.
  */
 export function fitCity(rootEl) {
-  const box = rootEl?.querySelector?.('.cx-cols');
+  const box = rootEl?.querySelector?.('.cx-cols, .cx-tongs, .cx-runners');
   if (!box || typeof window === 'undefined') return;
+  if (box.classList.contains('cx-tongs') && !box.querySelector('.py')) return; // the old ladder (no pyramid) scrolls with the page
   const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
   const fits = window.innerWidth >= 1100 && window.innerHeight >= 600 && window.innerHeight - top >= window.innerHeight * 0.6;
   box.classList.toggle('is-fit', fits);
@@ -262,22 +265,23 @@ function districtCard(key) {
  * Ops, the command centre (2026-11-05; its own tab 2026-11-06, owner: City "more seems like
  * lore"): the map, the picked district's card, everyone out, and the city tonight.
  */
-/** City: what's happening out there. Sub-tabs Map · Districts · Tongs (Places is gone); the Book is a link in the header. */
+/** City: what's happening out there. Sub-tabs Map · Districts · Tongs · Runners (the Anchor's list, its own tab since 2026-12-15); the Book is a link in the header. */
 export function renderCity() {
-  const tab = ['map', 'districts', 'tongs'].includes(V.cityTab) ? V.cityTab : 'map';
+  const tab = ['map', 'districts', 'tongs', 'runners'].includes(V.cityTab) ? V.cityTab : 'map';
   // A district's page, a tong's page and a name's profile each replace the sub-tab (and carry their own Back).
   if (tab === 'districts' && V.cityDistrict) return districtCard(V.cityDistrict);
   if (tab === 'tongs' && V.tongsView) return `<div class="jx cx cx-page">${renderTongs(state, V.tongsView, backLabel(), V.bookFilter)}</div>`;
   const body = { map: renderCityMap, districts: renderDistricts, tongs: () => `<section class="jx-panel cx-tongs" aria-label="The other tongs">
       <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tongs // </span>The other tongs</h2></div>
-      <div class="cx-tongs__body">${renderTongs(state, null, backLabel(), 'all', V.pyramidOpen)}</div></section>` }[tab]();
+      <div class="cx-tongs__body">${renderTongs(state, null, backLabel(), 'all', V.pyramidOpen)}</div></section>`,
+    runners: () => `<div class="cx-runners">${renderTongs(state, 'book', '', V.bookFilter)}</div>` }[tab]();
   const hot = HEAT_DISTRICTS.filter((d) => heatIn(state, d) > 0).length;
   const out = crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length;
   return `${rootBack()}
     <div class="jx cx">
       <div class="jx-head">
         <h1 class="sr-only">City</h1>
-        ${subTabs('City sections', 'city-tab', [['map', 'Map'], ['districts', 'Districts'], ['tongs', 'Tongs']], tab)}
+        ${subTabs('City sections', 'city-tab', [['map', 'Map'], ['districts', 'Districts'], ['tongs', 'Tongs'], ['runners', 'Runners']], tab)}
         <p class="jx-status">${esc(NAMES.city)} tonight · <b>${out || 'Nobody'}</b> out${hot ? ` · heat in <b>${hot}</b> district${hot === 1 ? '' : 's'}` : ''}</p>
         <button class="cx-booklink" data-action="book" aria-label="The Book: who's who and history">Book ›</button>
       </div>

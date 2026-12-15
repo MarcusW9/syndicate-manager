@@ -495,12 +495,7 @@ export function leadNames(state) {
   return rows.length ? `<h2>Names</h2><p class="muted small">Free names, and anyone in another tong we have an eye on. A name from the street can be opened from City › Tongs.</p><ul class="list list--plain tongs__list rx-leadgrid">${rows.join('')}</ul>` : '';
 }
 
-/** The Book card: a large S, the title, one line. */
-function bookCard(state) {
-  return `<button class="tongcard bookcard slatecard" data-action="tong-page" data-id="book" data-style="elder"><span class="slatecard__s" aria-hidden="true">#</span><span class="tongcard__what"><span class="tongcard__name">The Anchor's Book</span><span class="small muted">${esc(bookView(state).published ? 'The elders\' list of the city\'s fifty best, this month' : BOOK_TEXT.empty)}</span></span><span class="tongcard__go">Open ›</span></button>`;
-}
-
-/** City › Tongs: the Book, the ladder, come and gone, house cards by tier, then Names on the street. `openId` opens one tong's page, or `name:<id>` a name's profile. */
+/** City › Tongs: the ladder, come and gone, house cards by tier, then Names on the street. `openId` opens one tong's page, or `name:<id>` a name's profile. */
 export function renderTongs(state, openId = null, back = 'City', bookFilter = 'all', pyramidOpen = null) {
   const view = rivalView(state);
   assignSeals([tongNameOf(state), ...view.ladder.flatMap((r) => r.tongs.map((t) => t.name))]);
@@ -508,29 +503,28 @@ export function renderTongs(state, openId = null, back = 'City', bookFilter = 'a
   if (openId?.startsWith('name:')) return nameProfile(state, openId.slice(5), back);
   if (openId) { const page = tongPage(state, view, openId, back); if (page) return page; }
   // The city pyramid (step 2, 2026-12-05): the pyramid and one division's table replace the ladder, and only that division's houses follow.
-  const pyr = state.pyramid ? pyramidBlock(state, pyramidOpen) : ''; // empty without rivals (pyramidView is null)
-  if (pyr) {
+  // The rest of the list rides in the pyramid's column (pyramidBlock `more`), so a desktop shows it all in one screen (2026-12-15).
+  if (state.pyramid) {
     const ids = openTongIds(state, pyramidOpen);
     const open = view.tiers.flatMap(({ tongs }) => tongs).filter((t) => ids.has(t.id)).sort((a, b) => (a.name < b.name ? -1 : 1));
     const name = pyramidOpen == null ? state.pyramid.division : pyramidOpen;
-    return `<section class="tongs">
-    <h2 class="tongs__title">The other tongs</h2>
-    <p class="small muted">${esc(PYRAMID_TEXT.intro)}</p>
-    ${pyr}
-    ${bookCard(state)}
-    ${movesBlock(state, view)}
+    const more = `${movesBlock(state, view)}
     ${freeNamesBlock(state, view)}
     ${intakeBlock(state, view)}
     ${open.length ? `<h2 class="tongs__tier">${esc(fill(PYRAMID_TEXT.housesIn, { name: divName(name).replace(/^The /, '') }))}</h2><ul class="list list--plain tongs__list">${open.map((t) => tongCard(state, t)).join('')}</ul>` : ''}
     <h2>Names on the street</h2>
     ${namesList(state, view.names)}
-    <p class="small muted">${esc(ELDER_LINE)}</p>
+    <p class="small muted">${esc(ELDER_LINE)}</p>`;
+    const pyr = pyramidBlock(state, pyramidOpen, more); // empty without rivals (pyramidView is null)
+    if (pyr) return `<section class="tongs tongs--pyr">
+    <h2 class="tongs__title">The other tongs</h2>
+    <p class="small muted tongs__intro">${esc(PYRAMID_TEXT.intro)}</p>
+    ${pyr}
   </section>`;
   }
   return `<section class="tongs">
     <h2 class="tongs__title">The other tongs</h2>
     <p class="small muted">Peers, not gangs: they work, hire and rise like us, and the city talks about them. Nobody keeps a table; you hear where you stand.</p>
-    ${bookCard(state)}
     ${ladderBlock(state, view)}
     ${movesBlock(state, view)}
     ${freeNamesBlock(state, view)}
