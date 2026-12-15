@@ -21,9 +21,9 @@ function paletteOf(id, kind, opts) {
 const lightPass = (c, id, inner) => `<defs>
     <filter id="${id}solid" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
     <mask id="${id}body" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><g filter="url(#${id}solid)">${inner}</g></mask>
-    <linearGradient id="${id}shade" x1="0" x2="1"><stop offset="0" stop-color="${NAVY}" stop-opacity=".78"/><stop offset=".55" stop-color="${NAVY}" stop-opacity="0"/></linearGradient>
-    <linearGradient id="${id}rim" x1="0" x2="1"><stop offset=".6" stop-color="${c.light}" stop-opacity="0"/><stop offset="1" stop-color="${c.light}" stop-opacity=".9"/></linearGradient>
-    <radialGradient id="${id}sheen" cx=".62" cy=".18" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}shade" x1="0" x2="1"><stop offset="0" stop-color="${NAVY}" stop-opacity=".55"/><stop offset=".55" stop-color="${NAVY}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}rim" x1="0" x2="1"><stop offset=".68" stop-color="${c.light}" stop-opacity="0"/><stop offset="1" stop-color="${c.light}" stop-opacity=".42"/></linearGradient>
+    <radialGradient id="${id}sheen" cx=".62" cy=".18" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   </defs>${inner}
   <g mask="url(#${id}body)" class="machine-light">
     <rect width="64" height="64" fill="url(#${id}shade)"/>
@@ -91,7 +91,7 @@ function android(c, id) {
 
 function gunDrone(c, id) {
   const steel = mix(c.shell, '#a9b4bf', .64);
-  const rim = mix(mix(steel, '#e5d8bf', .5), c.light, .3); // the lit edge leans to the city light, as a person's rim does
+  const rim = mix(mix(steel, '#e5d8bf', .55), c.light, .12); // the lit edge leans to the city light, as a person's rim does
   const armor = `url(#${id}armor)`;
   const leg = `<path d="M16 27.5 21 28.6 21.5 32.7 17.7 37.6 18.2 42.2 17.1 44 12.6 43.5 13.3 39.5 11.7 36.4 12.8 30.5Z" fill="#526573"/>
     <path d="M20.8 28.8C18.5 27.6 15.6 27.4 13.2 30.4 11.8 32.4 11.6 35.4 13.55 39.1 15 39.6 16.6 38.6 17.5 37.5 19.6 35.4 21.6 33.2 20.8 28.8Z" fill="${armor}"/>
