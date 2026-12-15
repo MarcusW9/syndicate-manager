@@ -155,7 +155,8 @@ larger token). No human heavy gunner exists in the code, the mockups or any bran
 **Owner, the third round (2026-12-15).** Raids scale by the crew's division (yes). The police boss is the gun drone in a version of
 its own, its design unchanged (no siren or livery added: "just bring the current version in terms of stylistically up to par with the
 people"; the machines' finish is mocked up in `docs/mockups/2026-12-15-police-gun-drone/finish.html`). Veridian-Apex's boss is a
-stronger gun drone, renamed to something more robust. Names to pick (placeholders, through `writer-reviewer`).
+stronger gun drone named the **Juggernaut** (owner's pick). The Silver Fan get collectors of their own (yes). The machines' finish shipped
+(2026-12-15). The gang bosses (Red Pole, White Paper Fan) are being mocked up for the owner.
 
 **Scaling to the crew (agreed).** What makes a raid big stays the heat or the grudge (raid threat 3 and up: they mean it). How
 strong its bodies are follows the crew's power, read from the tong's division (`data/pyramid.js DIVISIONS level`, 1-5: the threat

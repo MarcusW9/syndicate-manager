@@ -1,6 +1,7 @@
 // Before and after (2026-12-15): the machines brought up to the people's finish, their designs unchanged (owner: "Dont change the actual
 // design ... just bring the current version in terms of stylistically up to par with the people"). Before is the game's ui/machineart.js;
-// after is machineart-finish.js beside this file (the proposed change, not in the game until the owner picks it).
+// after is machineart-finish.js beside this file. Shipped 2026-12-15: the game's file is now the after, so re-running this shows the
+// same on both sides; finish.png keeps the comparison as it was shown.
 //   node docs/mockups/2026-12-15-police-gun-drone/finish.mjs
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
