@@ -254,6 +254,76 @@ Object.assign(PAYLOADS, {
     offer: '{op} could load frangible ice rounds: whatever they hit fires late, and a second hit freezes it solid.',
   },
 });
+// Combo batch 1 (2026-12-12; drafts/PROPOSAL-combo-batch-1.md; owner: "I want to start developing new combos and abilities", all four picked).
+// Payoffs: pieces that cash in what the rest of the crew applies, each reading a status family (core/fight.js HAS_GROUPS) so a future status
+// joins them for free. `draft: true`: neither offered nor reachable until the combo sweep has been read with the owner. Names, numbers, gates
+// and wording are Claude's first values (drafts/writing-tasks.md).
+//   Cash In: onLand `more`: 10 HP more a hit past the plate for each status the target carries, at most 3. Nothing on its own. Its onAim piece
+//   (the uptime pass, same day) points a runner with no named target at the enemy carrying the most statuses, so the pay-off meets the set-up.
+//   Corrosive: a hit, or a crack, on a burning or infected body exposes it (its next hit from the crew skips its plate, 10 HP more).
+//   Second Wind: once a fight, a kill on a body carrying any status gives the killer's spent move back its use.
+//   Chain Reaction (a move): once a fight, a burning or infected body the carrier dropped or put a status on bursts as it falls, a tick's fall
+//   included: half the carrier's hit on every other enemy up in its group, no roll, plates as any hit (armour is its counter).
+Object.assign(PAYLOADS, {
+  cashIn: {
+    id: 'cashIn', name: 'Cash In (rider)', family: 'payoff', word: 'Cash', immune: [], draft: true,
+    pieces: [{ when: 'onLand', if: { targetHas: 'any' }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } }, { when: 'onAim', who: 'loaded', what: 'aim' }],
+    slot: 'payload', needs: { cool: 10 },
+    desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken, pinned, chilled or frozen), up to 30. Unless told who to shoot, they go for the enemy with the most. Does nothing on a clean target.',
+    offer: '{op} knows how to hurt someone who is already in trouble.',
+  },
+  corrosive: {
+    id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 }, lines: { exposed: 'corrode' }, linesNext: { exposed: 'corrodeNext' },
+    pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
+    slot: 'payload', needs: { tech: 10 },
+    desc: 'When this runner hits an enemy who already has a status, that enemy is exposed, and so is the next armoured enemy in their group. A shot that only cracks the armour counts too. An exposed enemy\'s next hit goes straight through their armour plate and deals 20 HP more. Burning, infected, marked, shaken, pinned, chilled and frozen all count as a status.',
+    offer: '{op} could load rounds that eat through the armour of anyone the crew has already hurt.',
+  },
+  secondWind: {
+    id: 'secondWind', name: 'Adrenaline Rush', family: 'payoff', word: 'Rush', immune: [],
+    pieces: [{ when: 'onKill', if: { targetHas: 'any' }, who: 'self', what: 'refresh' }],
+    slot: 'payload', needs: { cool: 11 },
+    desc: 'Once a fight, when this runner drops an enemy who has a status, they get back one use of a special move they have already used. It only helps if they have used one.',
+    offer: '{op} gets a rush from a clean drop and can use their special move a second time.',
+  },
+});
+// Cash In as a move (2026-12-13; owner: "build Cash In as a move and sim it", after the sweeps found a payload on one runner's hits is capped by how
+// many hits that runner makes: about two shots a fight on an extraction, docs/sims/spotter-group-2026-12-12.md). A showcase like Ricochet's: once a
+// fight, the first time the carrier attacks with two or more enemies carrying statuses, one attack on each of up to `reach` of them, the most loaded first,
+// each dealing 10 HP more for each status it carries (at most 3). The bonus is the burst's only (`inMove`). The payload above stays, for the sweep
+// to compare, until the owner picks. Draft name, numbers, gate and wording; `look` is Ricochet's as a placeholder (the Ability Lab's pick comes first).
+MOVES.cashInMove = {
+  id: 'cashInMove', name: 'Cash In (burst)', reach: 3, uses: 1, look: 'ricochet', gun: true, said: 'cash', draft: true,
+  pieces: [
+    { when: 'onAttack', if: { loaded: 2 }, who: 'loaded', what: 'burst' },
+    { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
+  ],
+  slot: 'move', needs: { combat: 9, cool: 10 },
+  desc: 'Once per fight, with a gun, the first time two or more enemies are carrying a status (burning, infected, marked, exposed, shaken, pinned, chilled or frozen), one round goes through up to three of them, the most loaded first, and each hit deals 10 HP more for each status the target carries, up to 30.',
+  offer: '{op} can see who the crew has already put in trouble. One burst, and everything marked pays.',
+};
+// Rend (2026-12-13; owner: "a free extra hit ... waits for a status to be applied, then rends the status-affected"). A move, but not an action:
+// whenever someone on the crew puts a status on an enemy (a hit that infects, burns, marks, pins, exposes or shakes), the carrier takes one free attack on
+// it, with the cash bonus (10 HP more for each status it carries, at most 3). At most once a round and twice a fight; a close fighter needs it in reach.
+// Learnable since 2026-12-14 (owner: "make them learnable"), with Adrenaline Rush, Chain Reaction and Corrosive Rounds.
+// Owner, 2026-12-13: this is the one named Spike (was Cash In; the burst above, still named Cash In (burst), is the shelved version). Id stays `rend`; draft numbers and wording; no look yet.
+MOVES.rend = {
+  id: 'rend', name: 'Spike', uses: 3, look: 'slash', said: 'rend',
+  pieces: [
+    { when: 'onApplied', who: 'target', what: 'attack' },
+    { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
+  ],
+  slot: 'move', needs: { combat: 9, tech: 10 },
+  desc: 'When anyone on the crew puts a status on an enemy (burning, infected, marked, exposed, shaken, pinned, chilled or frozen), this runner gets a free shot at them. The more statuses the enemy has, the harder it hits. Up to three times a fight, and at most once a round.',
+  offer: '{op} carries an overload rig and waits for the moment someone is left weak. The worse off they are, the harder the spike lands.',
+};
+MOVES.chainReaction = {
+  id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast',
+  pieces: [{ when: 'onFall', if: { targetHas: 'dot' }, who: 'group', what: { splash: 0.5 } }],
+  slot: 'move', needs: { combat: 9, tech: 10 },
+  desc: 'Once a fight, when a burning or infected enemy goes down and this runner either dropped it or gave it that status, it bursts. Every other enemy in its group takes half of the hit that dropped it, and armour still takes its share.',
+  offer: '{op} knows how to make one enemy’s fall hurt the rest of their group.',
+};
 
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4). They replaced Joss's offers (slice 3-ii-b, 2026-11-17,
 // `BUILD_OFFER`), keeping its rhythm so the pace holds: a runner levels up when a skill is ready for them (its stat gates met, its

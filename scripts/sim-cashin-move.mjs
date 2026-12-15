@@ -1,0 +1,145 @@
+// Cash In as a move (2026-12-13; drafts/PROPOSAL-combo-batch-1.md): the sweep. MEASURES ONLY. The move (`cashInMove`) is a draft piece in
+// data/builds.js, never offered; this plays it against the payload it would replace and against Ricochet, the move that already holds the slot.
+//
+//   node scripts/sim-cashin-move.mjs [crews=20] [fights a crew a job=30] [date]
+//
+// The third-best fighter carries one of: nothing; the old Cash In payload (+10 a status on every hit of theirs); the Cash In move (+10, and a +20
+// variant registered here only); or Ricochet. The best and second-best carry the appliers, as in scripts/sim-cashin-levers.mjs (same crews, jobs,
+// mixes and seeds). Two of the setups use a Spotter's Eye that marks the whole group (also registered here only), because the move wants two loaded
+// enemies, which a group mark gives at once. Reported: clean wins, how often the move fired (fights with a burst), strikes and statuses cashed a fight,
+// and the HP the burst's cash bonus added. Stops (exit 2) at a death on cautious or steady.
+import { writeFileSync } from 'node:fs';
+import { createNewGame } from '../src/core/state.js';
+import * as Fight from '../src/core/fight.js';
+import { FIGHT_JOBS } from '../src/data/fights.js';
+import { MOVES, PAYLOADS } from '../src/data/builds.js';
+import { makeRng } from '../src/core/rng.js';
+
+globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+const CREWS = Number(process.argv[2] ?? 20);
+const FIGHTS = Number(process.argv[3] ?? 30);
+const DATE = process.argv[4] ?? new Date().toISOString().slice(0, 10);
+const OUT = new URL(`../docs/sims/cashin-move-${DATE}.md`, import.meta.url);
+
+PAYLOADS.spotterGroup = { ...PAYLOADS.spotter, id: 'spotterGroup', name: 'Spotter’s Eye (group)', pieces: [...PAYLOADS.spotter.pieces, { when: 'onHit', who: 'group', what: { apply: 'marked' } }, { when: 'onCrack', who: 'group', what: { apply: 'marked' } }] };
+MOVES.cashInMove20 = { ...MOVES.cashInMove, id: 'cashInMove20', name: 'Cash In move +20', pieces: MOVES.cashInMove.pieces.map((p) => (p.what?.more ? { ...p, what: { more: { ...p.what.more, hp: 20 } } } : p)) };
+
+const base = createNewGame({ seed: 1 }).crew;
+function crewOf(seed, size) {
+  const r = makeRng(seed);
+  const span = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+  return Array.from({ length: size }, (_, i) => {
+    const op = structuredClone(base[i % base.length]);
+    op.id = `sim${seed}-${i}`; op.handle = `R${i}`;
+    op.role = i === 0 ? 'tech' : i === 1 ? 'medic' : 'fighter';
+    for (const [st, lo, hi] of [['combat', 11, 16], ['cool', 6, 14], ['tech', i === 0 ? 11 : 8, 14], ['medical', i === 1 ? 11 : 6, 14]]) op.stats[st] = span(lo, hi);
+    return op;
+  });
+}
+const bestN = (crew, n) => crew.map((op, i) => ({ i, c: op.stats.combat })).sort((a, b) => b.c - a.c || a.i - b.i).slice(0, n).map((x) => x.i);
+const JOBS = [
+  { name: 'warehouse (docks, threat 4)', args: { type: FIGHT_JOBS.warehouse, diff: 12, threat: 4, site: 'docks', approach: 'loud' } },
+  { name: 'data_pull (heights, threat 3)', args: { type: FIGHT_JOBS.data_pull, diff: 12, threat: 3, site: 'heights', approach: 'loud' } },
+];
+const swap = (kinds) => (b, rng) => { b.enemies.length = 0; b.hiredTotal = {}; for (const k of kinds) Fight.newEnemy(b, k, rng); };
+const MIXES = {
+  "the job's own": () => {},
+  armoured: swap(['police', 'police', 'secforce', 'secforce', 'drone', 'drone']),
+  swarm: swap(['hired', 'hired', 'hired', 'hired', 'hired', 'hired']),
+  synthetic: swap(['drone', 'drone', 'drone', 'drone', 'drone']),
+  mixed: (b, rng) => { for (const k of ['drone', 'drone', 'corp', 'corp']) Fight.newEnemy(b, k, rng); },
+};
+const RISKS = ['cautious', 'steady', 'committed'];
+const SHOWN = ['steady', 'committed'];
+const B = (move = null, payload = null) => ({ move, payload });
+const SETUPS = [
+  { name: 'Incendiary (one applier)', a: B(null, 'incendiary'), b: B() },
+  { name: 'Incendiary + Spotter’s Eye (two)', a: B(null, 'incendiary'), b: B(null, 'spotter') },
+  { name: 'Contagion + Incendiary (two)', a: B(null, 'contagion'), b: B(null, 'incendiary') },
+  { name: 'Incendiary + Spotter’s Eye, group (two)', a: B(null, 'incendiary'), b: B(null, 'spotterGroup') },
+  { name: 'Spotter’s Eye, group (one)', a: B(null, 'spotterGroup'), b: B() },
+];
+const THIRD = {
+  none: B(),
+  'payload +10': B(null, 'cashIn'),
+  'move +10': B('cashInMove'),
+  'move +20': B('cashInMove20'),
+  Ricochet: B('ricochet'),
+};
+const given = (crew, su, third) => {
+  const [f, s, t] = bestN(crew, 3);
+  return crew.map((op, i) => (i === f ? { ...op, build: { ...su.a } } : i === s && (su.b.move || su.b.payload) ? { ...op, build: { ...su.b } } : i === t && (third.move || third.payload) ? { ...op, build: { ...third } } : op));
+};
+
+function play(args, mix, seed, tag) {
+  const b = Fight.buildFight({ ...args, watched: true }, makeRng(seed * 7 + tag));
+  MIXES[mix](b, makeRng(seed * 13 + tag));
+  const rng = makeRng(seed * 31 + tag);
+  const n = { strikes: 0, sts: 0, fired: 0, rochet: 0 };
+  while (!b.end && b.round < 30) {
+    for (const l of Fight.playRound(b, rng).lines) {
+      if (l.burst && /^cash/.test(l.key)) n.strikes++;
+      if (l.burst && /^bounce/.test(l.key)) n.rochet++;
+      if (l.cashed) n.sts += l.cashed;
+    }
+  }
+  if (!b.end) Fight.playFight(b, rng);
+  const won = b.end?.result === 'won';
+  const downs = b.runners.filter((r) => r.down || r.dead).length;
+  return { won, clean: won && downs === 0, dead: b.runners.some((r) => r.dead), rounds: b.round, strikes: n.strikes, sts: n.sts, fired: n.strikes > 0 ? 1 : 0, rochet: n.rochet > 0 ? 1 : 0 };
+}
+
+const KEYS = ['clean', 'won', 'dead', 'rounds', 'strikes', 'sts', 'fired', 'rochet'];
+const acc = {};
+const deaths = [];
+let played = 0;
+sweep: for (const risk of RISKS) for (const mix of Object.keys(MIXES)) for (const su of SETUPS) for (const third of Object.keys(THIRD)) {
+  const t = acc[`${risk}|${mix}|${su.name}|${third}`] = { n: 0, ...Object.fromEntries(KEYS.map((k) => [k, 0])) };
+  for (const job of JOBS) for (let c = 0; c < CREWS; c++) {
+    const crew = given(crewOf(9000 + c, 4 + (c % 3)), su, THIRD[third]);
+    for (let i = 0; i < FIGHTS; i++) {
+      const r = play({ ...job.args, crew, risk }, mix, c * 1000 + i + 1, JOBS.indexOf(job) + 1);
+      played++; t.n++;
+      for (const k of KEYS) t[k] += +r[k];
+      if (r.dead && risk !== 'committed') { deaths.push({ risk, mix, setup: su.name, third, job: job.name, c, i }); break sweep; }
+    }
+  }
+}
+
+const out = [];
+const L = (s = '') => out.push(s);
+const P = (x) => `${Math.round(x * 100)}%`;
+L(`# Cash In as a move (${DATE})`);
+L();
+L(`\`node scripts/sim-cashin-move.mjs ${CREWS} ${FIGHTS} ${DATE}\`. Real fight code, hands-off. Measurement only. ${played} fights. Why: \`docs/sims/spotter-group-2026-12-12.md\` found a Cash In payload is capped by the carrier's two shots a fight.`);
+L();
+L('- **The move:** once a fight, the first time the carrier attacks with two or more enemies carrying a status, one round through up to three of them, the most loaded first, each dealing 10 HP more for each status it carries (at most 3). A gun, like Ricochet.');
+L(`- **The third piece**, on the third-best fighter: nothing; the old payload (+10 on every hit of theirs); the move at +10 and at +20 (a variant registered here only); Ricochet (the move that holds the slot today). ${CREWS} crews, ${FIGHTS} fights a crew a job, ${JOBS.length} jobs, ${Object.keys(MIXES).length} mixes. Group-marking Spotter's Eye is also registered here only.`);
+L();
+if (deaths.length) {
+  L('## STOPPED: a death on cautious or steady'); L();
+  for (const d of deaths) L(`- ${d.risk}, ${d.mix}, ${d.setup}, third ${d.third}, ${d.job}, crew ${d.c}, fight ${d.i}`);
+  writeFileSync(OUT, out.join('\n') + '\n'); console.log(out.join('\n')); process.exit(2);
+}
+const sum = (risk, su, third, mixes = Object.keys(MIXES)) => mixes.reduce((s, mix) => { const t = acc[`${risk}|${mix}|${su.name}|${third}`]; for (const k of Object.keys(t)) s[k] = (s[k] ?? 0) + t[k]; return s; }, {});
+for (const risk of SHOWN) {
+  L(`## ${risk}: clean wins by mix (${Object.keys(THIRD).join(' → ')})`);
+  L();
+  L(`| Crew | ${Object.keys(MIXES).join(' | ')} |`);
+  L(`| --- | ${Object.keys(MIXES).map(() => '---').join(' | ')} |`);
+  for (const su of SETUPS) L(`| ${su.name} | ${Object.keys(MIXES).map((mix) => Object.keys(THIRD).map((th) => { const t = acc[`${risk}|${mix}|${su.name}|${th}`]; return Math.round((t.clean / t.n) * 100); }).join(' → ')).join(' | ')} |`);
+  L();
+}
+L('## How often the move fires, and what it does (every mix)');
+L();
+L('| Risk | Crew | Third piece | Clean win | Fights where it fired | Strikes a fight | Statuses cashed a fight | A death in a fight |');
+L('| --- | --- | --- | --- | --- | --- | --- | --- |');
+for (const risk of SHOWN) for (const su of SETUPS) for (const th of Object.keys(THIRD)) {
+  const s = sum(risk, su, th);
+  const fired = th.startsWith('move') ? P(s.fired / s.n) : th === 'Ricochet' ? `${P(s.rochet / s.n)} (Ricochet)` : '-';
+  L(`| ${risk} | ${su.name} | ${th} | ${P(s.clean / s.n)} | ${fired} | ${th.startsWith('move') ? (s.strikes / s.n).toFixed(2) : '-'} | ${th === 'none' || th === 'Ricochet' ? '-' : (s.sts / s.n).toFixed(2)} | ${P(s.dead / s.n)} |`);
+}
+L();
+L('Deaths on cautious or steady: **none**.');
+writeFileSync(OUT, out.join('\n') + '\n');
+console.log(out.join('\n'));
