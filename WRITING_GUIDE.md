@@ -60,6 +60,8 @@ This is how the Anchor's Book note was rewritten with the owner, and how any lin
 3. **Shorten it without losing anything from step 1.** Cut words that repeat (the "elders" named twice, "Because of that" after a sentence that already gave the cause), and join two short sentences where one carries the other ("chalk up the runners …, judging by fame …"). Never shorten by dropping a verb, a reason or the subject, and never by turning a sentence into a slogan.
 4. **Read it aloud to someone who has never played.** If they would ask "meaning what?", go back to step 2.
 
+**In-world text (a brief, a beat, a contact's line) follows the same steps, then adds the voice last (2026-12-15).** Step 2 is the plain version, as if explaining the job to a friend: what it's for, the chain of cause and effect, who each person is to the crew. The voice (the speaker's words, a gesture, a dry line) goes on top of that, never in its place. When it has to be cut to fit (a brief's 320 characters), cut flavour first; the reason is the last thing to go, and it never goes. Say what a clue means ("the ledger went upstairs, out of the auditors' reach"), not only the clue. Don't invent what the job hasn't decided (who did it and why): flag it for the job to settle.
+
 The three versions of the Book note:
 
 | Step | Text |
