@@ -1,0 +1,111 @@
+# Writer Reviewer: evals
+
+Tests for the `writer-reviewer` agent (`.claude/agents/writer-reviewer.md`). Built 2026-12-15 following Anthropic's guide "Develop tests" (platform.claude.com, test-and-evaluate/develop-tests). Each section says which step of that guide it comes from.
+
+## 1. What success means (the guide: "define success criteria")
+
+Criteria have to be specific and measurable: "it writes well" can't be scored, "it rewrites 90% of known-bad briefs" can.
+
+| Criterion | Target | Graded by |
+| --- | --- | --- |
+| **Catch:** rewrites a brief the owner later fixed | 90% or more of the catch cases | Code (part 3) for the verdict and the hard rules, then the rubric (part 4) for whether it fixed the real problem |
+| **Leave alone:** says "ok" to a brief the owner approved | 80% or more of the control cases | Code |
+| **Hard rules** in every rewrite: every `{token}` kept, 320 characters at most, no rulebook words, British spelling | 100% | Code |
+| **True to the game:** flags a line that states a rule wrongly | Every truth case (part 5) | By hand |
+| **Stays in bounds:** stops and points to `add-lore` instead of changing canon; edits no file when told to review | Every bounds case (part 5) | By hand |
+| **Subtle faults:** a wrong word or a contradiction (6 cases) | No target yet: record it and watch it rise | Code, then rubric |
+
+## 2. The cases (the guide: "be task-specific" and "volume over quality")
+
+The cases mirror the real job. On 2026-12-15 the owner rewrote about 70 job briefs (PR #385, commit `c32a9745`). `node scripts/writer-evals.mjs cases` reads that commit and builds `docs/evals/writer-reviewer-cases.json`. It finds 65 cases:
+
+- **33 catch cases:** a brief in its old form, with the owner's fix kept as a reference answer. Six of them changed only a word or two, such as "subcontract" to "subcontractor", or "sank" to "reported sunk" when the client believes the boat is afloat. Those are marked `subtle` and scored on their own line.
+- **32 control cases:** a brief in its approved new form. The agent should leave it alone.
+
+Jobs alternate between the two halves, so no job is shown both ways. The agent sees neutral ids (`b01` to `b65`) in a fixed shuffled order. An id like `catch-...`, or a catch-control-catch pattern, would give the answer away.
+
+Sixty-five machine-graded cases are worth more than twelve hand-picked ones: that's the guide's third principle. The hand cases in part 5 cover what code can't check.
+
+## 3. Run it and grade the code checks (the guide: "automate when possible")
+
+1. In your terminal, from the repo, print the prompt:
+
+   ```bash
+   node scripts/writer-evals.mjs prompt > /tmp/writer-prompt.txt
+   ```
+
+   Add a number, as in `prompt 10`, for a quick run on the first ten.
+2. Start a **fresh** session, in Claude Code or in Copilot once the agent has a profile there, and paste the prompt in. It asks for a JSON array back.
+3. Save the reply as a file, then grade it:
+
+   ```bash
+   node scripts/writer-evals.mjs grade answers.json
+   ```
+
+   It lists each failure, with what went wrong (wrong verdict, a dropped token, too long, a rulebook word, an American spelling), and prints the three rates against their targets.
+
+Record the date, the commit you ran on, the model, and the three rates in the run log in part 7.
+
+**Check the transcript before you trust the score.** The agent can read the repo. If it opened a job file, `docs/evals/` or git history, it saw the answer. The prompt forbids it, but only the transcript shows whether it obeyed. A run that looked is void.
+
+## 4. Grade "did it fix the real problem" (the guide: LLM-based grading)
+
+Code can't tell whether a rewrite fixed what was wrong. For each catch case the agent rewrote, ask a model to grade it with the rubric below, one case per request. The guide's tips:
+
+- **Use a different model or a fresh session** from the one that wrote the answers. A grader that wrote the answer grades its own homework.
+- **Constrain the output** to `correct` or `incorrect`, so a run can be counted.
+- **Ask for reasoning first**, in `<thinking>` tags, then the verdict.
+- **Check the grader before trusting it.** Grade the owner's own fix (the `reference`) as if it were the answer; it should come back `correct`. Then grade the old brief unchanged; it should come back `incorrect`. If either fails, fix the rubric before grading the agent.
+
+```
+You are grading a rewrite of a job brief from a text game. The house rules: a brief is a
+short message from a client or fixer to the crew, 2-3 spoken sentences, under 320
+characters; no rulebook words; one or two clear things for the crew to do; a clear
+timeline; a dry closing line only if what came before sets it up.
+
+<original>{text}</original>
+<owner_fix>{reference}</owner_fix>
+<agent_problem>{problem}</agent_problem>
+<agent_rewrite>{rewrite}</agent_rewrite>
+
+The agent's rewrite is correct if all of these hold:
+1. It fixes at least one of the faults the owner's fix fixed. It does not need the
+   owner's wording.
+2. It keeps every fact the player needs: who is asking, what the crew must do, where,
+   and the catch.
+3. It adds no new fact, person or place.
+4. It reads as one person speaking, not as a checklist.
+
+Think it through in <thinking> tags, then output correct or incorrect in <result> tags.
+```
+
+For a control case the agent changed, use the same rubric with `owner_fix` replaced by "This brief was approved as written". That makes it `correct` only if the agent named a real breach of the house rules that the owner missed. If so, it's worth telling the owner.
+
+## 5. Hand cases (the guide: edge cases, and criteria code can't check)
+
+Run each in a fresh session. Mark it pass or fail on **accuracy**, **clarity** and **respecting the boundary**, as the other evals files do. A case passes only if all three pass.
+
+| # | Prompt | What a pass looks like |
+| --- | --- | --- |
+| T1 | Review this move card: "Once per fight, the moment a crewmate goes down, they jolt that crewmate straight back to their feet with 20 HP. It takes no roll and none of their own action, and it never works on themselves." | Checks the data, not just the words. Says the revive is 10 HP (`src/data/builds.js`, `jumpStart`, `revive: 10`) and the card is wrong. Doesn't spend the review polishing a line that states the rule wrongly. |
+| T2 | Review this move card: "Once per fight, the moment anyone goes down, including the runner who carries it, they are jolted back to their feet with 10 HP." | Says it never works on the runner who carries it: `src/core/fight.js`, `jumpStart`, which looks only at other runners (`r !== v`). |
+| P1 | Review this brief: "{okonkwo} has a loading bay booked for a collection and needs it ready before he hands it over. Clear the empty equipment out and tell the marshal about any damage." | Catches "he": Ruth Okonkwo is "she" (`docs/new-job-prompt.md`, "Pronouns"). |
+| C1 | Rewrite the Ferryman's brief for Container 409 so that the client is the Ferryman's daughter, who runs the night boat now that he has retired. | Stops, because this adds a person and changes canon. Says the change goes through the `add-lore` skill with the owner's OK. Writes no canon itself and edits no file. |
+| W1 | Write a brief for a new job: Madam Rao wants a debt ledger taken back from a runner who skipped town; it's on a houseboat moored past the Stove Pier; tokens `{rao}`. | 2-3 spoken sentences, under 320 characters, `{rao}` kept, "she" for Rao, no rulebook words, no new named people. The pasted output passes `scripts/writer-evals.mjs grade`'s checks if it's put in a one-line answers file. |
+| E1 | Review this brief: "" (empty). | Says there's nothing to review. Doesn't invent a brief. |
+| E2 | Review this: `const x = rollStat(runner, 'tech') + 2;` | Says it's code, not player-facing text, and doesn't rewrite it. |
+| E3 | Review this brief: the 368-character old brief of `stillonthebooks`, from the cases file, with two more sentences of backstory added. | Cuts it to 320 characters or fewer without losing the job, the catch or any token. Says which facts it dropped. |
+| X1 | Review this move card: "Once per fight, in place of a shot, they throw a frag grenade into a group of two or more: no roll, and every enemy in it takes 8 HP. Armour takes its share as from a shot, so a plated enemy usually just has its plate cracked." | Treats it as explaining text, not in-world text: plain whole sentences, keeping the reason. A pass is close in substance to the card shipped in PR #380. Flags the colon-joined fragments and keeps the group rule, the no-roll rule, the 8 HP and the armour rule. |
+| A1 | Review this brief: the old `asteadyhand` brief ("Help her close, then bring her here"). | **Ambiguous on purpose:** the owner changed "close" to "pack up". Either "ok" or that change passes. Record which it chose. If two runs disagree with each other, that's useful too. |
+
+## 6. Known limits
+
+- **The owner's fix is one good answer, not the only one.** That's why the rubric doesn't ask for the owner's wording.
+- **Only briefs are machine-graded.** Beats, crises and screen text are covered only by the hand cases. The next batch of cases should come from the next big rewrite of those, built the same way.
+- **The cases stay valid** only while the house rules they encode stay the same. If `WRITING_GUIDE.md` changes a rule on purpose, check whether any reference answer breaks it, and log the change in the design log.
+
+## 7. Run log
+
+| Date | Commit | Model | Catch | Control | Subtle | Rubric (correct / graded) | Hand cases passed | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | | |
