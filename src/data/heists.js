@@ -69,13 +69,13 @@ export const HEISTS = [
       {
         id: 'reader',
         templates: ['service_included', 'manual_handling'],
-        line: 'Secure a maintenance window that slows linked alerts and coordination.',
+        line: 'Have our own rigged alarm controller fitted on the Hei Lok during a real service, so on the night the casino\'s alarms reach security only when we let them.',
         effect: { threat: -1 },
-        shows: 'Maintenance window secured: danger one step lower',
+        shows: 'Rigged alarm controller fitted: danger one step lower',
         fixer: {
-          label: 'Secure a maintenance window',
-          description: 'A specialist can supply compatible equipment and arrange an approved service slot through another contractor.',
-          confirmation: 'Rao receives the accepted service booking. Linked alerts will require manual handling during the score.',
+          label: 'Have a rigged controller fitted',
+          description: 'A specialist can rig a controller that matches the casino\'s and have another contractor fit it during a booked service on the Hei Lok.',
+          confirmation: 'Rao receives the fitter\'s test log. On the night, the casino\'s alarms reach security only when we let them, and the fire systems are untouched.',
         },
       },
     ],

@@ -1,4 +1,9 @@
 // Service Included: prep for Madam Rao's The Big Table (data/heists.js), maintenance, first attempt.
+// The premise (owner, 2026-12-15): our technician has a real service booking on the Hei Lok and
+// fits an alarm controller she has rigged herself, using her diagnostic kit and the casino's service
+// profile. On the night, the casino floor's alarms reach security late, or not at all, when we let
+// them. The fire and life-safety systems are never touched. The crew gets her kit out of a repair
+// depot, makes the profile match the casino's controller, and gets her booking accepted.
 // Never dealt to the board at random (heistOnly). Owner's text (2026-11-07). No named-faction grudge.
 
 /** @type {import('../../core/types.js').MissionTemplate} */
@@ -12,13 +17,13 @@ export const SERVICE_INCLUDED = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'social', 'stealth'],
-  brief: '{rao} sets down a technician\'s collection slip. "The casino has a maintenance slot on our night. Our technician can take it, but her diagnostic kit is being held over her former employer\'s debt. Recover the kit and its service profile. We want slower alerts, beta, not a building full of people in the dark."',
+  brief: '{rao} sets down a collection slip. "Our technician is booked to service the Hei Lok, and she will fit an alarm controller she has rigged for us. Her kit is held at a repair depot over her old employer\'s debt. Get it out, beta, and on our casino night the floor\'s alarms won\'t reach security unless we let them."',
   beats: [
     'The repair depot occupies a converted market store, its shelves divided by handwritten customer numbers.',
     'Behind the counter, tagged tool cases wait beneath a notice saying staff are personally responsible for unauthorised releases.',
     'The technician\'s case contains a diagnostic unit, worn leads and a casino service profile on a sealed storage card.',
-    'At the technician\'s bench, a matching controller waits beside the casino\'s provisional maintenance booking.',
-    'At the silk shop, {rao} checks the accepted booking and compatibility report; surveillance stays on, but linked alerts will require manual handling during the score. "{rao:approve}"',
+    'At the technician\'s bench, a controller like the casino\'s waits beside her provisional booking. She loads the service profile, then the changes that make its alarms wait for us.',
+    'At the silk shop, {rao} checks the accepted booking and the technician\'s test log. On the night, the casino floor\'s alarms will reach security late, or not at all, and the fire systems stay exactly as they are. "{rao:approve}"',
   ],
   crises: [
     {
@@ -117,7 +122,7 @@ export const SERVICE_INCLUDED = {
       id: 'compatibility_check',
       situations: ['street-tech'],
       after: 3, order: 0,
-      text: 'At the bench, the technician finds the casino upgraded one controller last month. The profile needs correcting before she will use it.',
+      text: 'At the bench, the technician finds the casino upgraded its alarm controller last month. Unless the profile is corrected, the casino\'s system will flag the rigged unit as soon as she fits it.',
       choices: [
         { id: 'reconcile_profile', label: 'Reconcile the profile against the service bulletin', kind: 'push', stat: 'tech', difficulty: 12,
           success: '{op} matches the revised controller settings to the technician\'s service bulletin.',
@@ -131,9 +136,9 @@ export const SERVICE_INCLUDED = {
           report: { success: 'The crew purchased licensed verification of the revised service profile. Pay -15%.' } },
         { id: 'abort', label: 'Abort: stop before using an uncertain profile', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 0.7 },
-          success: 'You leave the kit with its owner and tell {rao} no maintenance advantage has been secured.',
+          success: 'You leave the kit with its owner and tell {rao} the rigged controller cannot go in, so the alarms will not be ours on the night.',
           failure: '', failureInjury: 'none',
-          report: { success: 'The crew ended the job without a verified maintenance profile. Pay -70%.' } },
+          report: { success: 'The crew ended the job without a service profile that matches the casino\'s controller. Pay -70%.' } },
       ],
     },
     {
@@ -154,9 +159,9 @@ export const SERVICE_INCLUDED = {
           report: { success: 'The crew purchased contractor sponsorship to secure the maintenance window. Pay -20%.' } },
         { id: 'abort', label: 'Abort: leave the booking unconfirmed', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 0.8 },
-          success: 'You tell {rao} the kit is recovered but the casino must still be treated as fully operational.',
+          success: 'You tell {rao} the kit is recovered, but with no booking the rigged controller cannot go in, and the casino\'s alarms stay its own.',
           failure: '', failureInjury: 'none',
-          report: { success: 'The crew ended the job without an accepted maintenance window. Pay -80%.' } },
+          report: { success: 'The crew ended the job without a service booking for the rigged controller. Pay -80%.' } },
       ],
     },
   ],

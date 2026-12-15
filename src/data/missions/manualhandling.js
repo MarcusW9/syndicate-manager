@@ -1,4 +1,9 @@
 // Manual Handling: prep for Madam Rao's The Big Table (data/heists.js), maintenance, the retry.
+// The premise (owner, 2026-12-15): our subcontractor rigs a new alarm controller on their own test
+// rack and fits it on the Hei Lok, booked as the casino's overdue service. On the night, the casino
+// floor's alarms reach security late, or not at all, when we let them. The fire and life-safety
+// systems are never touched. The crew gets the controller out of a delivery depot, gets it
+// accepted at the workshop, and gets the service booked before the big night.
 // Stands alone: needs nothing from a failed first attempt. Never dealt to the board at random
 // (heistOnly). Owner's text (2026-11-07). No named-faction grudge.
 
@@ -13,13 +18,13 @@ export const MANUAL_HANDLING = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'social', 'cool'],
-  brief: '{rao} sends a consignment number and a subcontractor\'s name. "A replacement controller is stuck at a delivery depot. Get it out, and our subcontractor can book the casino\'s overdue service for the big night. While it is fitted, staff answer alerts by hand, and the lights, cameras and fire systems all stay on."',
+  brief: '{rao} sends a consignment number. "Our subcontractor can book the Hei Lok\'s overdue service and fit an alarm controller rigged for us. The controller is stuck at a delivery depot. Get it out, and on our casino night the floor\'s alarms won\'t reach security unless we let them. Fire alarms stay untouched."',
   beats: [
     'The delivery depot faces a service road lined with idling vans; drivers eat breakfast from containers balanced on dashboards.',
     'Inside, disputed consignments sit behind mesh partitions beneath a sign promising rapid resolution.',
     'The controller crate rests on a trolley beside three nearly identical shipments.',
-    'At the subcontractor\'s workshop, a test rack waits beside the casino\'s overdue service order.',
-    'At the silk shop, {rao} checks the tested controller and confirmed service slot; the replacement will put linked alerts into manual operation during the score. "{rao:approve}"',
+    'At the subcontractor\'s workshop, the controller goes on a test rack beside the casino\'s overdue service order, and the subcontractor starts on the changes that make its alarms wait for us.',
+    'At the silk shop, {rao} checks the tested controller and the confirmed service slot. On the night, the casino floor\'s alarms will reach security late, or not at all, and the fire systems stay exactly as they are. "{rao:approve}"',
   ],
   crises: [
     {
@@ -118,7 +123,7 @@ export const MANUAL_HANDLING = {
       id: 'bench_acceptance',
       situations: ['street-tech'],
       after: 3, order: 0,
-      text: 'At the workshop, the controller passes its power check but reports an older software revision. The subcontractor will not install it unverified.',
+      text: 'At the workshop, the controller passes its power check but reports an older software revision. The subcontractor won\'t rig or fit it until the revision is confirmed, because a mismatched unit would show up on the casino\'s system.',
       choices: [
         { id: 'verify_revision', label: 'Verify the revision against the approved service package', kind: 'push', stat: 'tech', difficulty: 13,
           success: '{op} confirms the approved update path and the subcontractor signs the acceptance test.',
@@ -132,7 +137,7 @@ export const MANUAL_HANDLING = {
           report: { success: 'The crew purchased guaranteed supplier acceptance testing. Pay -15%.' } },
         { id: 'abort', label: 'Abort: leave the unverified controller uninstalled', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 0.7 },
-          success: 'You leave the unit at the workshop and tell {rao} the maintenance advantage is not secured.',
+          success: 'You leave the unit at the workshop and tell {rao} the rigged controller cannot go in, so the alarms will not be ours on the night.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew ended the job without an accepted controller. Pay -70%.' } },
       ],
@@ -145,17 +150,17 @@ export const MANUAL_HANDLING = {
       choices: [
         { id: 'confirm_window', label: 'Secure approval for the required service window', kind: 'push', stat: 'social', difficulty: 12,
           success: '{op} gets the duty manager to approve the replacement during the required window.',
-          failure: 'The manager approves it after the crew funds additional manual-monitoring staff.',
+          failure: 'The manager approves it after the crew pays the casino\'s charge for an early slot.',
           failureInjury: 'none', failureCost: { cash: -500 },
-          report: { success: '{op} secured the required controller-replacement window.', failure: '{op} funded additional monitoring staff to secure the service window. Cash -¥500.' } },
+          report: { success: '{op} secured the required controller-replacement window.', failure: '{op} paid the casino\'s early-slot charge to secure the service window. Cash -¥500.' } },
         { id: 'premium_service', label: 'Fund the premium in-service replacement package', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
           cost: { payCut: 0.2 },
-          success: 'The casino accepts the premium service package and confirms manual alert handling during the replacement.',
+          success: 'The casino accepts the premium service package and books the replacement before the big night.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew funded premium service to secure the maintenance window. Pay -20%.' } },
         { id: 'abort', label: 'Abort: decline the unusable service slot', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 0.8 },
-          success: 'You tell {rao} the controller arrived, but the casino will remain fully coordinated during the score.',
+          success: 'You tell {rao} the controller is ready, but it won\'t be fitted before the big night, so the casino\'s alarms stay its own.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew ended the job without securing the required maintenance window. Pay -80%.' } },
       ],
