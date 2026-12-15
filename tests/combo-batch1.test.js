@@ -1,5 +1,6 @@
 // Combo batch 1 (2026-12-12; drafts/PROPOSAL-combo-batch-1.md): the payoffs and the words they need. Each piece reads a status family
-// (core/fight.js HAS_GROUPS), never another piece, and all four are drafts: never offered until the owner has read the combo sweep.
+// (core/fight.js HAS_GROUPS), never another piece. Learnable since 2026-12-14 (Spike, Adrenaline Rush, Chain Reaction, Corrosive Rounds); the
+// two shelved Cash In versions (the rider payload and the burst move) stay drafts.
 //   Cash In        onLand `more`: 10 HP more a hit past the plate for each status the target carries, at most 3
 //   Corrosive      a hit on a burning or infected body exposes it
 //   Second Wind    once a fight, a kill on a body with any status gives the killer's spent move back
@@ -42,10 +43,14 @@ test('the new words: targetHas reads the families dot and any', () => {
   assert.equal(F.statusCount(foe(1, { marked: {}, burning: {}, shaken: {} })), 3);
 });
 
-test('the four are drafts: never offered, whatever the stats', () => {
+test('the four are learnable (owner, 2026-12-14); the two shelved Cash In versions stay drafts, never offered', () => {
   const op = { id: 'x', stats: { combat: 30, cool: 30, tech: 30, medical: 30, agility: 30, marksmanship: 30 }, build: null };
   const offered = eligiblePieces(op).map((p) => p.id);
-  for (const id of NEW) { assert.ok((MOVES[id] ?? PAYLOADS[id])?.draft, `${id} is a draft`); assert.ok(!offered.includes(id), id); }
+  for (const id of ['rend', 'corrosive', 'secondWind', 'chainReaction']) { assert.ok(!(MOVES[id] ?? PAYLOADS[id])?.draft, `${id} is learnable`); assert.ok(offered.includes(id), `${id} is offered`); }
+  for (const id of ['cashIn', 'cashInMove']) { assert.ok((MOVES[id] ?? PAYLOADS[id])?.draft, `${id} is shelved`); assert.ok(!offered.includes(id), id); }
+  const low = { id: 'y', stats: { combat: 8, cool: 8, tech: 8, medical: 8, agility: 8, marksmanship: 8 }, build: null };
+  const none = eligiblePieces(low).map((p) => p.id);
+  for (const id of ['rend', 'corrosive', 'secondWind', 'chainReaction']) assert.ok(!none.includes(id), `${id} needs its stats`);
 });
 
 test('Cash In: 10 HP more a status, at most 3, and nothing on a clean target', () => {

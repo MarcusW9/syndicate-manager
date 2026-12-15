@@ -222,14 +222,14 @@ Object.assign(PAYLOADS, {
     offer: '{op} knows how to hurt someone who is already in trouble.',
   },
   corrosive: {
-    id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 }, draft: true,
+    id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 },
     pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
     slot: 'payload', needs: { tech: 10 },
     desc: 'When this runner hits an enemy who already has a status, that enemy is exposed, and so is the next armoured enemy in their group. A shot that only cracks the armour counts too. An exposed enemy\'s next hit goes straight through their armour plate and deals 20 HP more. Burning, infected, marked, shaken and pinned all count as a status.',
     offer: '{op} could load rounds that eat through the armour of anyone the crew has already hurt.',
   },
   secondWind: {
-    id: 'secondWind', name: 'Adrenaline Rush', family: 'payoff', word: 'Rush', immune: [], draft: true,
+    id: 'secondWind', name: 'Adrenaline Rush', family: 'payoff', word: 'Rush', immune: [],
     pieces: [{ when: 'onKill', if: { targetHas: 'any' }, who: 'self', what: 'refresh' }],
     slot: 'payload', needs: { cool: 11 },
     desc: 'Once a fight, when this runner drops an enemy who has a status, they can use their special move again. It only helps if they have already used it.',
@@ -254,9 +254,10 @@ MOVES.cashInMove = {
 // Rend (2026-12-13; owner: "a free extra hit ... waits for a status to be applied, then rends the status-affected"). A move, but not an action:
 // whenever someone on the crew puts a status on an enemy (a hit that infects, burns, marks, pins, exposes or shakes), the carrier takes one free attack on
 // it, with the cash bonus (10 HP more for each status it carries, at most 3). At most once a round and twice a fight; a close fighter needs it in reach.
+// Learnable since 2026-12-14 (owner: "make them learnable"), with Adrenaline Rush, Chain Reaction and Corrosive Rounds.
 // Owner, 2026-12-13: this is the one named Spike (was Cash In; the burst above, still named Cash In (burst), is the shelved version). Id stays `rend`; draft numbers and wording; no look yet.
 MOVES.rend = {
-  id: 'rend', name: 'Spike', uses: 3, look: 'slash', said: 'rend', draft: true,
+  id: 'rend', name: 'Spike', uses: 3, look: 'slash', said: 'rend',
   pieces: [
     { when: 'onApplied', who: 'target', what: 'attack' },
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
@@ -266,9 +267,9 @@ MOVES.rend = {
   offer: '{op} carries an overload rig and waits for the moment someone is left weak. The worse off they are, the harder the spike lands.',
 };
 MOVES.chainReaction = {
-  id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast', draft: true,
+  id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast',
   pieces: [{ when: 'onFall', if: { targetHas: 'dot' }, who: 'group', what: { splash: 0.5 } }],
-  slot: 'move', needs: { tech: 10 },
+  slot: 'move', needs: { combat: 9, tech: 10 },
   desc: 'Once a fight, when a burning or infected enemy goes down and this runner either dropped it or gave it that status, it bursts. Every other enemy in its group takes half of the hit that dropped it, and armour still takes its share.',
   offer: '{op} knows how to make one enemy’s fall hurt the rest of their group.',
 };
