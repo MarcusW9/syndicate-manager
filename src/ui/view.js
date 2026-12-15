@@ -85,6 +85,7 @@ export const V = {
   fightAdviceOpen: false, // Joss's build advice on the plan screen, closed to start (2026-11-17)
   boardRulesOpen: false, // the squad board's rules line, behind an i
   briefOpen: true, // the open job's brief in full, or two lines and "Read more"
+  threatNoteOpen: false, // the open job's "Hotter/Quieter than usual" in words, under its Threat tag (2026-12-15)
   readMemo: null, // the plan read as last drawn: { jobId, sig, rows: Map(row key → effective risk), level }
   readBefore: null, // the read before the last change to the plan, for "was low" (2026-11-05)
   readFresh: false, // this draw is the first since the plan changed: flash what moved

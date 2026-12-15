@@ -13,7 +13,7 @@ export const THE_WRONG_HANDS = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'social', 'piloting'],
-  brief: 'Forewoman Tse: "An engineer lent her kit to the wrong man. It is hanging on a Night Market stall with her client\'s drawings still on it, and she starts her shift at six." {kwok} will pay for it back, whole, and will want to know nobody has read the drive.',
+  brief: 'Forewoman Tse calls on {kwok}\'s behalf. "She lent her kit to the wrong man. Now it hangs on a Night Market stall with her client\'s drawings still on it, and her shift starts at six." {kwok} will pay to have it back whole, as long as nobody has read the drive.',
   beats: [
     'At a noodle counter in Glass Heights, {kwok} sits with no kit on her shoulder and a face that says why.',
     'In the Night Market, repair stalls hang their wares from hooks. The kit sits between a radio and a baby monitor.',

@@ -9,7 +9,7 @@ export const KEEP_ONE_COPY = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'social', 'cool'],
-  brief: 'Forewoman Tse’s subcontractor can still open the records for an unsafe shift, but her pass expires tonight. Get the page that shows who approved the shift. The rest of the file names the workers who reported it: leave those names behind unless the workers agree.',
+  brief: 'Forewoman Tse’s subcontractor has a pass to the records office, but only until tonight. "Bring me the page that shows who approved the unsafe shift. The rest of the file names the workers who reported it, and those names stay put unless the workers say otherwise."',
   beats: [
     'The subcontractor lets the crew in at the service entrance. Her pass still opens both floors.',
     'In the break room, the workers explain which shift they reported. One asks whether his manager will see his name.',

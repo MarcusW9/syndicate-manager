@@ -25,6 +25,26 @@ A raid on a hall at threat `RAID_WAVES.bigAt` (3) or more comes in waves (`data/
 - **The rout.** When the boss is out or gone, every raider who is a person runs at once, whatever their group or nerve (a Red Lantern enforcer included); a drone fights on (line `bossDownFled`, `bossDownFledDrones` or `bossDown`).
 - **Measured** by `scripts/sim-raid-waves.mjs` (`docs/sims/raid-waves-2026-12-15.md`): with three or more home, the hall is kept within 15 points of the old raid at levels 1-3, over 7-12 rounds, and nobody dies. Two at home struggle but can hold (the owner): at least 85% at levels 1-2, 65% at level 3, 40% at levels 4-5, by a sim crew with no gear.
 
+## Rend (2026-12-13, draft; no save change)
+
+`MOVES.rend` (`draft: true`, never offered): `{ when: 'onApplied', who: 'target', what: 'attack' }` plus the Cash In bonus (`onLand`, `inMove`). `onApplied` fires inside `put`, after a status is laid on a body by a hit or a crack (not by Contagion's jump, which skips `put`); `what: 'attack'` is a free `strike` (mode `'rend'`, lines `rend*`, flagged `rend`) through `rendOn`. Limits: `uses` a fight (3 since the owner's pick, 2026-12-13), once a round per carrier (`r.rendRound`), a close fighter only if the body is in reach, nothing while the carrier is down, fled or out. The bonus applies to the rend only. Sim: `docs/sims/rend-2026-12-13.md`. Tests: `tests/combo-batch1.test.js`.
+
+On several moves (merged 2026-12-15): Spike's uses are its own in `r.used` (`spent`/`spend`), Chain Reaction's once-a-fight is its own `uses`, and Adrenaline Rush gives one use back to the first spent move in the order learned. Chilled and frozen count for `any`, and a freeze (put's freeze path) also wakes Spike.
+
+## Combo batch 1, the payoffs (2026-12-12, drafts; no save change)
+
+Four pieces that cash in what the crew applies, built `draft: true` (never offered) so the sims can be read with the owner first (`drafts/PROPOSAL-combo-batch-1.md`, decision log). New vocabulary words in `fight.js VOCAB`:
+
+- **`targetHas` families:** `HAS_GROUPS` `dot` (infected or burning) and `any` (any status), read by `carries(e, st)`; `statusCount(e)`.
+- **`onLand` + `more`** (Cash In): in `strike`, after the plate and the exposed extra and before the kill check, `moreOf` adds `hp` for each status the target carried as the shot was rolled (`had`), to `cap`; only on a hit past the plate. The line carries `cashed`.
+- **`onFall` + `group` + `splash`** (Chain Reaction, a move): at the end of `fall`, every present runner who dropped the body or put one of its statuses on (`by`) hears it, a tick's fall included (the tick passes the status it took off as `lost`, so the piece still sees it). `blast` spends the move, then lands `splash` x the carrier's hit on each other enemy up in the group through `landHit` (no roll; plates as any hit). Its kills are the carrier's (`fall(t, r)`). Lines `blast`, `blastHit`, `blastCrack`, `blastOut` (kind `blast`, a plain note on the stage until a look is picked).
+- **`self` + `refresh`** (Second Wind): an onKill piece in `fall`'s sources; `refresh` gives one use back to the killer's first spent move (`r.used`), once a fight (`r.refreshed`, in `oddsKey`). Line `refresh`.
+
+- **`onAim` + `loaded` + `aim`** (Cash In's second piece, the uptime pass): `aimedAt` in `tryDuty`'s attack case, after a named target and a close fighter's reach: with no target named, the runner goes for the enemy carrying the most statuses (the rules' order on a tie; nobody loaded: no say). Sweep `docs/sims/payoffs-2026-12-12-uptime.md`: it fires about a fifth more (0.28 to 0.33 hits a fight with Incendiary) and clean wins do not move.
+
+- **Cash In as a move** (2026-12-13, draft `MOVES.cashInMove`): `pieceHolds` reads `loaded` n (at least n enemies carry a status); `tryDuty`'s burst takes its targets from the piece's `who`: `loaded` is the enemies carrying statuses, most first (the rules' order on a tie), where Ricochet's `nearest` is the rules' order; the burst's strikes take the move's `said` word for their lines (`strike`'s fifth argument: `cashHit`, `cashCrack`, `cashOut`, `cashMiss`), and `moreOf` skips a piece marked `inMove` outside a bounce. Sweep: `docs/sims/cashin-move-2026-12-13.md`. `who: loadedFirst` (the loaded most first, then the rest in the rules' order) fills a burst to its reach; only the second sweep's variants use it (`docs/sims/cashin-fixes-2026-12-13.md`).
+
+Corrosive needs no new word (`onHit`/`onCrack` with `targetHas: 'dot'`, apply `exposed` on the target). Tests: `tests/combo-batch1.test.js`. Sweep: `scripts/sim-payoffs.mjs`, `docs/sims/payoffs-2026-12-12.md` (no deaths on cautious or steady; clean wins move 0 to 6 points: the payoffs fire 0.1 to 0.4 times a fight).
 ## Several moves: five shared slots (2026-12-12, save v127)
 
 A runner's build is `{ moves, payload, passives }` (`data/builds.js`): moves, payloads and passives share `ABILITY_SLOTS` (5) places, any mix, with at most `PAYLOAD_MAX` (1) payload, since payloads ride every hit and two would stack statuses on each shot. The specialisation is a career role outside the five. Each is learned at a level-up and never replaced (`core/levelup.js`), so a full runner has six level-ups behind them, about 20 jobs. `passives` is empty until the always-on kind is designed.

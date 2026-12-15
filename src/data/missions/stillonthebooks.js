@@ -17,7 +17,7 @@ export const STILL_ON_THE_BOOKS = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'tech', 'cool'],
-  brief: 'Forewoman Tse puts an old maintenance key beside a notice marked VACANT. "Thirty years we have paid the charges. New contractor arrives, now apparently nobody lives here." She hands you an archive reference. "Find our occupancy agreement and get it recognised. There are spare rooms if you need a place. Rent them afterwards. First, help us prove we are already here."',
+  brief: 'Forewoman Tse sets an old maintenance key beside a notice marked VACANT. "Thirty years we have paid the charges, and now the new contractor says nobody lives here. Our occupancy agreement is in the estate archive. Get it recognised, and then we can talk about renting you the spare rooms."',
   beats: [
     'Tse meets you at the Lower Approach, beneath terraces where gardeners are replacing plants that still look healthy.',
     'At the estate archive, contractor records wait in numbered boxes beside a scanner with a cracked lid.',

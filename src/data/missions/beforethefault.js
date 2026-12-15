@@ -10,7 +10,7 @@ export const BEFORE_THE_FAULT = {
   days: 1,
   crewSize: 4,
   keyStats: ['awareness', 'agility', 'medical'],
-  brief: 'Auntie Fung sets out three string bags. "Three flats on Mr. Szeto\'s buyout list. The wiring\'s been inspected twice this month. Get their papers and the things they ask for downstairs. Ask before you touch anything."',
+  brief: 'Auntie Fung sets out three string bags. "Three flats on Mr. Szeto\'s buyout list, and the wiring\'s been inspected twice this month by people nobody saw. Bring the tenants\' papers, and whatever else they ask for, down to me. Ask before you touch anything."',
   beats: [
     'Three tenants have set their shoes outside their doors. Only one pair is pointed down the stairs.',
     'The papers fit in one shopping bag. A tin of wedding photographs takes both hands.',

@@ -109,6 +109,7 @@ export const FIGHT_TEXT = {
   'stage.special.beam': '{who} holds the beam and banks it.', // Ricochet from a Liner (2026-12-10, draft)
   'stage.special.overcharge': '{who} dumps the cell into one beam.', // draft, 2026-12-10
   'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
+  'stage.ready': 'Ready', // over a runner whose special move came back (Adrenaline Rush, 2026-12-14)
   'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',
@@ -292,6 +293,24 @@ export const FIGHT_TEXT = {
   'sapperCharge': '{who} throws a breaching charge in among {them}. The blast cracks their armour and rattles them.',
   'sapperChargeBare': '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
   'fireShake': '{enemy} goes down burning, and {them} falter at the sight of it.',
+  // Combo batch 1 (2026-12-12; draft pieces, Claude's DRAFT wording, drafts/writing-tasks.md): Chain Reaction's burst and Second Wind
+  // (their other wordings in FIGHT_TEXT_VARIANTS).
+  // Cash In as a move (2026-12-13; Claude's DRAFT wording, drafts/writing-tasks.md): the burst's own lines.
+  'corrode': "{who}'s round eats into {enemy}'s armour.", // Corrosive Rounds exposes the body it hit (2026-12-15, owner-approved)
+  'corrodeNext': "The acid spreads to {enemy}'s armour.", // ... and the next armoured body in its group
+  'rendHit': "{who} spikes {enemy} while their load is weak.",
+  'rendCrack': "{who} spikes {enemy} and splits their armour.",
+  'rendOut': "{who} spikes {enemy} and finishes them.",
+  'rendMiss': "{who} goes for the spike, but {enemy} twists clear.",
+  'cashHit': "{who}'s round goes through {enemy}, already in trouble, and it tells.",
+  'cashCrack': "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
+  'cashOut': "{who}'s round finishes {enemy}, who was already in trouble.",
+  'cashMiss': "{who}'s round goes just wide of {enemy}.",
+  'blast': '{enemy} goes up as they fall, and it hits the ones beside them.',
+  'blastHit': 'The burst catches {enemy}.',
+  'blastCrack': 'The burst cracks {enemy}\'s armour.',
+  'blastOut': 'The burst takes {enemy} down too.',
+  'refresh': '{who} drops {enemy} and the adrenaline hits: {move} is ready again.',
   'backupCalled': '{enemy} gets the call for backup out.',
   'callsOne': '{enemy} makes a call, and one more {kind} is on the way.', // the White Paper Fan (2026-12-15)
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
@@ -555,6 +574,81 @@ export const FIGHT_TEXT_VARIANTS = {
     '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
     '{who} opens with a charge right in among {them}: it hurts nobody, but they flinch from the next one.',
     'A breaching charge from {who} goes off among {them}. It does no harm, but it shakes them.',
+  ],
+  'corrode': [
+    "{who}'s round eats into {enemy}'s armour.",
+    "The acid from {who}'s round gets into {enemy}'s plate and starts to bubble.",
+    "{enemy}'s armour hisses and softens where {who}'s acid takes hold.",
+  ],
+  'corrodeNext': [
+    "The acid spreads to {enemy}'s armour.",
+    "It runs on to {enemy}, and their plate starts to hiss.",
+    "Some of it splashes onto {enemy}'s armour and eats in.",
+  ],
+  'rendHit': [
+    "{who} spikes {enemy} while their load is weak.",
+    '{who} sends a spike through {enemy}, already in trouble.',
+    '{who} takes the opening the crew made, and the spike tells on {enemy}.',
+  ],
+  'rendCrack': [
+    "{who} spikes {enemy} and splits their armour.",
+    "{who} drives a spike into {enemy} and breaks a plate.",
+    "{who} takes the opening and cracks {enemy}'s armour with the spike.",
+  ],
+  'rendOut': [
+    '{who} spikes {enemy} and finishes them.',
+    '{who} drives a spike into {enemy} and puts them down.',
+    '{who} spikes {enemy} and it is over.',
+  ],
+  'rendMiss': [
+    '{who} goes for the spike, but {enemy} twists clear.',
+    '{who} takes the opening, and {enemy} ducks the spike.',
+    '{who} goes to spike {enemy}, and they slip it.',
+  ],
+  'cashHit': [
+    "{who}'s round goes through {enemy}, already in trouble, and it tells.",
+    "{who}'s round finds {enemy} where the crew has already hurt them.",
+    "{who}'s round lands on {enemy}, and everything the crew did to them counts.",
+  ],
+  'cashCrack': [
+    "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
+    "{who}'s round splits {enemy}'s armour, and the crew's work on them tells.",
+    "{who}'s round breaks a plate on {enemy}, and the damage already done tells.",
+  ],
+  'cashOut': [
+    "{who}'s round finishes {enemy}, who was already in trouble.",
+    "{who}'s round puts down {enemy}, whom the crew had already marked.",
+    "{who}'s round ends {enemy}, and the crew's work on them is paid in full.",
+  ],
+  'cashMiss': [
+    "{who}'s round goes just wide of {enemy}.",
+    "{who}'s round misses {enemy}.",
+    "{who}'s round goes past {enemy} without connecting.",
+  ],
+  'blast': [
+    '{enemy} goes up as they fall, and it hits the ones beside them.',
+    '{enemy} bursts as they drop, and the rest of them are too close.',
+    'When {enemy} drops, it takes the ground around them with it.',
+  ],
+  'blastHit': [
+    'The burst catches {enemy}.',
+    '{enemy} takes the burst full on.',
+    'The blast throws {enemy} back.',
+  ],
+  'blastCrack': [
+    'The burst cracks {enemy}\'s armour.',
+    '{enemy}\'s plate takes the burst.',
+    'The burst rattles off {enemy}\'s plate and splits it.',
+  ],
+  'blastOut': [
+    'The burst takes {enemy} down too.',
+    '{enemy} is caught in it and goes down.',
+    'The blast is too much for {enemy}.',
+  ],
+  'refresh': [
+    '{who} drops {enemy} and the adrenaline hits: {move} is ready again.',
+    'Dropping {enemy} sends a rush through {who}: {move} is back.',
+    '{enemy} goes down, and {who} can use {move} again.',
   ],
   'fireShake': [
     '{enemy} goes down burning, and {them} falter at the sight of it.',

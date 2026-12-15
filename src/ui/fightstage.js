@@ -31,7 +31,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -189,6 +189,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       if (mv.wave) { push({ do: 'wave', id: l.actor, targets, dur: ms(mv.wave * cut) }); adv(mv.wave, cut); }
     }
     if (rule === 'attack' && l.key !== 'attackGone' && l.key !== 'attackReaim' && l.guard != null) { // a re-aim (Judgement) is a thought, not a shot
+      // Cash In (owner's pick, 2026-12-13, the Ability Lab's "Shroud rising"): a blue shroud lifts off the afflicted body, a plume for each status
+      // it pays on, then the free shot lands. Nothing travels to the carrier.
+      if (l.rend && units[enemyId(l.guard)]) { push({ do: 'shroud', to: enemyId(l.guard), n: Math.min(3, Math.max(1, l.cashed ?? 1)), dur: ms(MS.shroud) }); adv(MS.shroud * 0.6); }
       const sp = l.burst ? special : null;
       // Ricochet and slash: each attack from where the last landed. Ping: every bolt from the star. A Liner's bank (2026-12-10): from the
       // body the beam banked off.
@@ -240,7 +243,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const again = l.key === 'fragAgain'; const len = again ? MS.fragAgain : MS.frag;
       push({ do: 'fragBlast', from: l.actor, targets: at, again, dur: ms(len) });
       adv(len);
-    } else if (rule === 'blast' && l.guard != null && units[enemyId(l.guard)]) {
+    } else if (rule === 'blast' && /^frag/.test(l.key) && l.guard != null && units[enemyId(l.guard)]) { // the Frag Grenade's; Chain Reaction's blast lines are drawn below
       const fell = l.key === 'fragOut';
       push({ do: 'blastHit', to: enemyId(l.guard), fell, cracked: l.key === 'fragCrack', left: fell ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(MS.blastHit) });
       adv(MS.blastHit);
@@ -349,6 +352,24 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const fell = l.key === 'shockOut';
       push({ do: 'shock', to: enemyId(l.guard), fell, left: fell ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(MS.shock) });
       adv(MS.shock);
+    } else if (rule === 'refresh' && l.actor && units[l.actor]) {
+      // Adrenaline Rush (owner's pick, 2026-12-14, the Ability Lab's "Adrenaline pulse"): the runner's token beats twice like a heart, a ring
+      // thumping out on each beat, and READY floats up: their special move is back.
+      push({ do: 'rush', id: l.actor, dur: ms(MS.rush) });
+      adv(MS.rush);
+    } else if (rule === 'blast' && l.key === 'blast' && l.guard != null && units[enemyId(l.guard)]) {
+      // Chain Reaction (owner's pick, 2026-12-14, "Shockwave (revised)"): the fallen body flashes white-hot, the map jolts, a thick ring tears
+      // out with a heat band behind it and grit flying, and each enemy in its group is knocked back a step as it reaches them.
+      push({ do: 'shockwave', from: enemyId(l.guard), targets: (l.targets ?? []).map(enemyId).filter((id) => units[id]), dur: ms(MS.shockwave) });
+      adv(MS.shockwave * 0.5);
+    } else if (rule === 'blast' && l.guard != null && units[enemyId(l.guard)]) {
+      const fell = l.key === 'blastOut'; // the burst's hit on one body: its number, its HP, a plate's clang, or its fall
+      push({ do: 'chainHit', to: enemyId(l.guard), fell, crack: l.key === 'blastCrack', left: fell ? 0 : l.hpLeft ?? l.left, leftExact: l.hpLeft != null, max: l.max, amount: l.hpDamage ?? 0, dur: ms(MS.chainHit) });
+      adv(MS.chainHit);
+    } else if (rule === 'expose' && l.payload === 'corrosive' && l.guard != null && units[enemyId(l.guard)]) {
+      // Corrosive Rounds (owner's pick, 2026-12-14, "Melting plate"): the body's armour turns acid-green and runs, drops sliding off it.
+      push({ do: 'melt', to: enemyId(l.guard), dur: ms(MS.melt) });
+      adv(MS.melt * 0.6);
     } else if (rule === 'van' && ['vanIn', 'vanHeld', 'vanCantWait', 'inVan', 'carriedInVan'].includes(l.key)) {
       // The van's clock ring (owner, 2026-11-20): it opens when the van pulls in, holds, says who is left, and counts who boards.
       const mode = { vanIn: 'in', vanHeld: 'held', vanCantWait: 'cant' }[l.key] ?? 'board';
@@ -544,6 +565,18 @@ export function forceEffect(cue, kind) {
     units[crew[0]].beam = { glow: 'red', street: true }; units[crew[1]].beam = { glow: 'cyan', street: false };
     const hit = (actor, n, key, extra = {}) => L({ kind: 'crew', rule: 'attack', key, actor, guard: n, success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, beam: true, ...extra });
     c.lines = [hit(crew[0], a, 'attackHit'), hit(crew[0], b, 'bankHit', { bank: true, bankFrom: a, hpDamage: 5 }), hit(crew[1], b, 'overchargeHit', { overcharge: true, hpDamage: 25 }), L({ rule: 'vent', key: 'linerVents', actor: crew[1] })];
+  } else if (kind === 'newabilities') {
+    // The four new abilities (2026-12-14, drafts): Spike's shroud and free shot, Corrosive's melt, Chain Reaction's shockwave, Adrenaline Rush.
+    const [ga, gb] = [guard(a), guard(b)]; const max = Math.max(4, ga?.max ?? 4);
+    if (ga) { ga.max = max; ga.hp = max - 1; ga.st = ['burning']; } if (gb) { gb.max = max; gb.hp = max - 1; gb.st = ['marked']; }
+    c.lines = [
+      L({ kind: 'crew', rule: 'attack', key: 'rendHit', actor: crew[0], guard: b, success: true, damage: 2, hpDamage: 20, hpLeft: (max - 2) * 10, rend: true, cashed: 1 }),
+      L({ rule: 'expose', key: 'expose', guard: b, payload: 'corrosive' }),
+      L({ kind: 'crew', rule: 'attack', key: 'attackOut', actor: crew[1], guard: a, success: true, damage: 3, hpDamage: 30, hpLeft: 0, dropped: true }),
+      L({ rule: 'blast', key: 'blast', actor: crew[1], guard: a, targets: [b] }),
+      L({ rule: 'blast', key: 'blastHit', actor: crew[1], guard: b, hpDamage: 10, hpLeft: (max - 3) * 10, left: max - 3, max }),
+      L({ rule: 'refresh', key: 'refresh', actor: crew[1], guard: a }),
+    ];
   } else if (kind === 'breach') {
     // The breaching charge (2026-11-20): one body exposed, then a crew shot that ignores its plate.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3);
@@ -1616,6 +1649,54 @@ export function createStage(svg, deps) {
         break;
       }
       case 'pin': pinOn(s.to, s.short, s.dur); break;
+      case 'rush': { // Adrenaline Rush: two heartbeats, a ring on each, then READY
+        const a = pos(s.id);
+        if (!a) break;
+        if (deps.reduced() || s.dur <= 0) { float(a, word('stage.ready'), 'is-ready'); break; }
+        for (let k = 0; k < 2; k++) setTimeout(() => { const c = gone(node('circle', { class: `fs-rush ${k ? 'is-second' : ''}`, cx: a[0], cy: a[1], r: 10 }), 600); c.style.animationDuration = `${Math.round(s.dur * 0.5)}ms`; }, k * s.dur * 0.32);
+        setTimeout(() => float(a, word('stage.ready'), 'is-ready'), s.dur * 0.6);
+        break;
+      }
+      case 'shockwave': { // Chain Reaction: a white-hot flash, the map jolts, a ring and a heat band tear out, grit flies, the group is knocked back
+        const a = pos(s.from);
+        if (!a || deps.reduced() || s.dur <= 0) break;
+        gone(node('circle', { class: 'fs-shockcore', cx: a[0], cy: a[1], r: 6 }), 400);
+        for (const cls of ['fs-shockring', 'fs-shockring is-haze', 'fs-shockring is-trail']) { const c = gone(node('circle', { class: cls, cx: a[0], cy: a[1], r: 8 }), s.dur); c.style.animationDuration = `${Math.round(s.dur * 0.55)}ms`; }
+        for (let k = 0; k < 14; k++) { const h = hash01(a[0], a[1], k, 'grit'); const ang = (Math.PI * 2 * k) / 14 + h; const len = 26 + h * 26; const g = gone(node('rect', { class: 'fs-grit', x: a[0], y: a[1], width: 2 + (k % 2), height: 2 }), 600); g.style.setProperty('--dx', `${(Math.cos(ang) * len).toFixed(1)}px`); g.style.setProperty('--dy', `${(Math.sin(ang) * len + 10).toFixed(1)}px`); }
+        svg.classList.add('fs-jolt'); setTimeout(() => svg.classList.remove('fs-jolt'), 320);
+        for (const id of s.targets ?? []) {
+          const b = pos(id); const g = host(id); if (!b || !g) continue;
+          const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+          setTimeout(() => { put(g, [b[0] + (dx / n) * 7, b[1] + (dy / n) * 7], 120); setTimeout(() => put(g, drawn[id]?.at ?? b, 260), 160); }, Math.min(s.dur * 0.45, n * 3));
+        }
+        break;
+      }
+      case 'chainHit': { // a body Chain Reaction's burst reached: a plate's clang, its number and HP, or its fall
+        const b = pos(s.to);
+        if (!b) break;
+        if (s.left != null || s.max) tickLoss(s.to, s.left ?? 0, s.leftExact ? null : s.max);
+        if (s.fell) { knockout(b); setStance(s.to, 'down'); drawn[s.to] = { ...drawn[s.to], stance: 'down' }; body(b, s.to); statuses(s.to, []); float(b, word('stage.out'), 'is-down is-ko'); break; }
+        flash(b, s.crack ? 'sp-flash--crack' : 'sp-flash--hit');
+        if (s.amount) float(b, `−${s.amount}`, 'is-hit is-num');
+        break;
+      }
+      case 'melt': { // Corrosive Rounds: the armour turns acid-green and runs off the body in drops
+        const b = pos(s.to);
+        if (!b || deps.reduced() || s.dur <= 0) break;
+        for (const d of ['M-8.6 -3A9.2 9.2 0 0 1 8.6 -3', 'M-8.6 3A9.2 9.2 0 0 0 8.6 3']) { const arc = gone(node('path', { class: 'fs-melt', d, transform: `translate(${b[0]} ${b[1]})` }), s.dur); arc.style.animationDuration = `${s.dur}ms`; }
+        for (let k = 0; k < 4; k++) { const dr = gone(node('ellipse', { class: 'fs-drip-acid', cx: b[0] - 6 + k * 4, cy: b[1] + 7, rx: 1.1, ry: 1.7 }), s.dur + 200); dr.style.animationDelay = `${Math.round(k * s.dur * 0.08)}ms`; dr.style.animationDuration = `${Math.round(s.dur * 0.7)}ms`; }
+        break;
+      }
+      case 'shroud': { // Cash In: layered blue puffs lift off the body and widen as they thin; a plume for each status paid on
+        const b = pos(s.to);
+        if (!b || deps.reduced() || s.dur <= 0) break;
+        for (let q = 0; q < s.n * 7; q++) {
+          const plume = q % s.n, h = hash01(b[0], b[1] + q, q, 'shroud');
+          const pf = gone(node('circle', { class: `fs-shroud ${q % 3 ? '' : 'is-deep'}`, cx: b[0] + (plume - (s.n - 1) / 2) * 6, cy: b[1] + 3, r: 3.2 + h * 2.5 }), s.dur + 200);
+          pf.style.setProperty('--dx', `${(h - 0.5) * 9}px`); pf.style.setProperty('--dy', `${-(18 + s.n * 3 + h * 8)}px`); pf.style.animationDuration = `${s.dur}ms`; pf.style.animationDelay = `${Math.round((q / (s.n * 7)) * s.dur * 0.35)}ms`;
+        }
+        break;
+      }
       case 'vent': { const a = pos(s.id); if (a) { float(a, word('stage.vent'), 'is-vent'); if (!deps.reduced()) for (let k = 0; k < 3; k++) { const w = gone(node('path', { class: 'fs-vent', d: `M${a[0] - 4 + k * 4} ${a[1] - 8} q2 -3 0 -6`, }), 900); w.style.animationDelay = `${k * 90}ms`; } } break; }
       case 'helpDoor': {
         if (!s.dur || deps.reduced() || !s.at) break;

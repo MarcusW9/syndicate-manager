@@ -13,7 +13,7 @@ export const SOMEONE_TO_COVER = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'tech', 'cool'],
-  brief: '{rao} shows you a relief supervisor\'s unanswered invoice. "The pit boss has an industry dinner on our night. He cannot go without cover. His replacement will not work until the casino pays what it already owes. Recover her timesheets, settle the account and get that shift accepted."',
+  brief: '{rao} shows you a relief supervisor\'s unpaid invoice. "The pit boss has an industry dinner on our night, but he cannot go unless someone covers his shift. She will, once the casino pays what it owes her. Find her timesheets, get her paid and get her on the rota."',
   beats: [
     'The relief supervisor meets you at a noodle counter with a work bag she has stopped unpacking.',
     'Her payroll contractor occupies a booth behind a busy repair arcade, its scanner balanced on a biscuit tin.',

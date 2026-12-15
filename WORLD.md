@@ -625,6 +625,8 @@ Getting past people is street kit too, and nothing in it makes anyone invisible:
 
 Nothing in Lantern Bay is offline. A runner **on the wire** sits in the van or a stairwell with a deck and rides whatever a place has: loops a camera, holds a door, kills the lights, listens in on a handset, takes a crane, a gantry or a parked car for a few seconds. It runs through the runner's implant, so every move costs neural load. What's there to ride depends on where you are: in Glass Heights, cameras, lifts and permissions, all of them watched; at the Docks, automated cranes, container gantries, trucks and Hang Yuen's half-tested fleet software; in Old Town, handsets, radios, Hoi-Sing meters and a block's streetlights, little security to beat but a crowd of other people's devices; in the Night Market, holo-ads, neon and clinic gear; in the Basin, race-night telemetry and the floodlights. The bypasses come from the Ghost Circuit, for a price.
 
+A crew's tech runner can also carry an **overload rig**, a deck-linked emitter that sends a spike through whatever a target is wired into: implants, optics, a drone's board, the nerves behind them. It only lands properly on someone already in trouble. A burn, a bad dose, a pin or a scare has already left their load weak, and the spike takes the rest. The discharge hangs over the target as a blue haze.
+
 ## Weapons and drones
 Guns are ordinary kit for anyone who works for money: second-hand pistols in waistbands at the Docks, smartlinked rifles in Glass Heights security lockers, printed receivers sold under the counter in the Night Market. Owning one isn't the crime; being noticed using one is. Shots fired bring the Harbour Police and the cameras, so pros prefer a quiet way in and save the gun for when it goes wrong. Drones are everywhere: corporate delivery swarms, police spotters, and patched-together street drones flown off a cheap implant, which costs the pilot neural load. When a police raid goes badly, the police call in a gun drone in police colours. Veridian-Apex's guards in Glass Heights field a heavier one, the Juggernaut. (Owner's lore, 2026-12-15.)
 
@@ -1165,6 +1167,10 @@ thermal and on cameras; never true invisibility.
 A runner "on the wire" works a site from outside through whatever is networked there
 (cameras, doors, lights, handsets, power; at the Docks, cranes, gantries and trucks)
 with a deck, at a neural-load cost; each district offers different things to ride.
+An **overload rig** (a tech runner's deck-linked emitter) sends a spike through whatever a
+target is wired into: implants, optics, a drone's board, the nerves behind them. It only
+lands properly on someone already in trouble (a burn, a dose, a pin or a scare has left
+their load weak); the discharge hangs over them as a blue haze.
 WEAPONS: guns and tech are standard kit for mercs and crews (cyberpunk setting); using
 one is what gets noticed, so gunfire brings police and heat. Drones are everywhere
 (corporate, police, patched street drones flown off an implant at a neural-load cost).

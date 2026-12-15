@@ -14,7 +14,7 @@ export const CONTAINER = {
   days: 1,
   crewSize: 2,
   keyStats: ['stealth', 'cool'],
-  brief: 'The Ferryman spits betel juice into the harbour, one bare foot on a tyre to hold the boat off. "Aether-Harbour dropped a crate on the gantry that isn\'t on their manifest. Container 409. Keep your eyes open, keep your mouths shut, and don\'t whistle."',
+  brief: '{ferryman} spits betel juice into the harbour, one bare foot on a tyre to hold the boat off. "Aether-Harbour dropped a crate on the gantry that isn\'t on their manifest. Container 409. Watch it from the stacks until it\'s gone, and don\'t whistle. The sui gwai listen for it."',
   beats: [
     'Pier 12 at midnight. Amber floodlights burn through the salt fog, turning the container stacks into canyons.',
     'Cranes screech overhead and diesel fumes roll across the wet tarmac. Nobody whistles. Nobody wants the sui gwai listening.',

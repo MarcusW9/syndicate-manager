@@ -701,10 +701,15 @@ function enemyOrder(b, list, priority) {
 // A piece (data/builds.js `pieces`) is { when, if?, who, what } in the words below and never names another piece; when a trigger fires,
 // every piece listening for it runs, in a fixed order (the move's, then the payload's). Adding a piece made of these words is data only.
 export const VOCAB = {
-  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onDowned'], // onDowned: a crewmate went down (Jump Start, 2026-12-12) // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
-  if: ['enemiesUp', 'targetHas', 'targetTag'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
-  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'downed'], // downed: the crewmate who just went down (Jump Start) // shooter: the enemy whose shot missed; group: every enemy up in the target's group without the status (the Frost Grenade, 2026-12-11)
-  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw', 'blast', 'revive'], // revive (Jump Start, 2026-12-12): { revive: HP }, the downed crewmate back on their feet with that HP, no roll; // blast (the Frag Grenade, 2026-12-11): in place of the attack, no roll, { blast: HP } on each of the who, a plate taking its share as from a shot; // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onDowned', 'onLand', 'onFall', 'onAim', 'onApplied'], // onDowned: a crewmate went down (Jump Start, 2026-12-12) // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
+  // Combo batch 1 (2026-12-12, drafts/PROPOSAL-combo-batch-1.md): onLand, a runner's attack got past the plate, before the kill check (the one
+  // trigger that changes the hit itself: `more`); onFall, an enemy the runner dropped or put a status on goes down to anything, a tick included.
+  // Cash In as a move (2026-12-13): `loaded` n, at least n enemies carry a status; `inMove`, the hit is one of the move's own (its burst, or Rend's free hit): a payoff meant for the showcase only. `onApplied` (Rend, 2026-12-13): a status was just put on a body; `attack` is one plain attack on the who.
+  if: ['enemiesUp', 'targetHas', 'targetTag', 'loaded', 'inMove'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
+  // targetHas: a status, or a family of them (HAS_GROUPS: 'dot', infected or burning; 'any', any status; 2026-12-12)
+  // onAim (2026-12-12, the uptime pass): the runner has no named target and is choosing one; `loaded` is the enemy carrying the most statuses (none: no say).
+  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'downed', 'self', 'loaded', 'loadedFirst'], // downed: the crewmate who just went down (Jump Start) // shooter: the enemy whose shot missed; group: every other enemy up in the target's group (the Frost Grenade: those without the status); self: the runner
+  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw', 'blast', 'revive', 'more', 'splash', 'refresh', 'aim', 'attack'], // revive (Jump Start, 2026-12-12): { revive: HP }, the downed crewmate back on their feet with that HP, no roll; // blast (the Frag Grenade, 2026-12-11): in place of the attack, no roll, { blast: HP } on each of the who, a plate taking its share as from a shot; // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned', 'chilled', 'frozen'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -728,6 +733,13 @@ export const VOCAB = {
 // The guardrails are the engine's: a status never stacks or renews, an immune body shrugs it (once a body) and never passes it on.
 export const DOTS = ['infected', 'burning'];
 export const STATUSES = VOCAB.status;
+// The families `targetHas` reads as well as a single status (combo batch 1, 2026-12-12): a payoff reads a family, so a new DoT or status joins
+// every payoff that reads it with no change to the payoff. `more`: Cash In's extra HP a hit, per status the target carries (statusCount).
+export const HAS_GROUPS = { dot: DOTS, any: STATUSES };
+/** Does the body carry the status, or any status of the family? */
+export const carries = (e, st) => !!e && (HAS_GROUPS[st] ? HAS_GROUPS[st].some((x) => e[x]) : !!e[st]);
+/** How many statuses the body carries. */
+export const statusCount = (e) => STATUSES.reduce((n, st) => n + (e?.[st] ? 1 : 0), 0);
 
 /** The pieces a runner carries that listen for `when`, in the fixed order (move, then payload): [{ piece, from }] (`from`: the move or payload). */
 // Each move's or payload's listeners for a trigger, read once (the data never changes in play; the planning odds replay many fights).
@@ -740,6 +752,17 @@ const listenersOf = (from, when) => {
   return list;
 };
 const NONE = Object.freeze([]);
+/** onAim (the uptime pass, 2026-12-12): with no target named, a runner whose pieces say `aim` at the `loaded` goes for the enemy carrying the most statuses
+ * (the first in the rules' order on a tie), if any carries one and the piece's `if` holds on it. null: no say, the rules' order stands. */
+const aimedAt = (b, r, list) => {
+  for (const { piece } of piecesOn(r, 'onAim')) {
+    if (piece.what !== 'aim' || piece.who !== 'loaded') continue;
+    let best = null; let most = 0;
+    for (const e of list) { const n = statusCount(e); if (n > most && pieceHolds(b, piece.if, e)) { best = e; most = n; } }
+    if (best) return best;
+  }
+  return null;
+};
 export const piecesOn = (r, when) => {
   const mvs = movesOf(r); const pay = payloadOf(r);
   if (!mvs.length && !pay) return NONE;
@@ -752,7 +775,7 @@ export const piecesOn = (r, when) => {
 };
 
 /** Does a piece's `if` hold now? (No condition always holds.) */
-export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.targetHas != null && !e?.[cond.targetHas])
+export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.loaded != null && enemiesUp(b).filter((x) => statusCount(x) > 0).length < cond.loaded) || (cond.targetHas != null && !carries(e, cond.targetHas))
   || (cond.targetTag != null && !(ENEMIES[e?.kind]?.foeTags ?? []).includes(cond.targetTag)));
 
 /** A status as it sits on a body, made from the payload that carries it: `infected` takes the payload's `dot` (the first infection stands). */
@@ -840,7 +863,7 @@ function tryDuty(b, r, duty, target, priority, res) {
       if (r.vent === b.round) return null; // the Liner is venting after an Overcharge: no shot this round
       const list = enemyOrder(b, enemiesUp(b).filter((e) => !covered(e, res)), priority);
       // A close fighter takes who is within reach first, unless told who to go for (2026-12-01).
-      const e = (typeof target === 'number' && list.find((x) => x.n === target)) || (r.melee && list.find((x) => inReach(r, x))) || list[0];
+      const e = (typeof target === 'number' && list.find((x) => x.n === target)) || (r.melee && list.find((x) => inReach(r, x))) || aimedAt(b, r, list) || list[0];
       if (!e) return null;
       // Out of reach: the round goes on closing in on that enemy's group (no roll, no damage planned).
       if (r.melee && !inReach(r, e)) return { kind: 'closeIn', enemy: e.n };
@@ -862,8 +885,15 @@ function tryDuty(b, r, duty, target, priority, res) {
         const mv = moveReady(b, r, one);
         if (mv) {
           const up = enemyOrder(b, enemiesUp(b), priority);
-          const first = up.find((x) => x === e) ?? up[0];
-          const hit = [first, ...up.filter((x) => x !== first)].slice(0, mv.reach);
+          // A burst's targets: the nearest in the rules' order (Ricochet), or, for a piece that says `loaded`, the enemies carrying statuses, most first
+          // (Cash In as a move, 2026-12-13); the rules' order breaks a tie.
+          // `loadedFirst` (2026-12-13): the loaded most first, then the rest in the rules' order, so the burst always has `reach` bodies to go through.
+          const rule = piecesOn(r, 'onAttack').find((x) => x.from === mv && x.piece.what === 'burst')?.piece.who;
+          const byLoad = (x, y) => statusCount(y) - statusCount(x);
+          const line = rule === 'loaded' ? up.filter((x) => statusCount(x) > 0).sort(byLoad)
+            : rule === 'loadedFirst' ? [...up.filter((x) => statusCount(x) > 0).sort(byLoad), ...up.filter((x) => !statusCount(x))] : up;
+          const first = rule === 'loaded' || rule === 'loadedFirst' ? line[0] : up.find((x) => x === e) ?? up[0];
+          const hit = [first, ...line.filter((x) => x !== first)].slice(0, mv.reach);
           for (const x of hit) (res.damage[x.n] ??= []).push({ ap: r.ap, hit: r.hit ?? FIGHT.hit });
           return { kind: 'burst', move: mv.id, enemy: first.n, enemies: hit.map((x) => x.n) };
         }
@@ -1390,6 +1420,7 @@ export function playRound(b, rng) {
   const whoOf = (rule, e, st, from) => {
     if (rule === 'target') return [e];
     if (rule === 'nextInGroup') return enemiesUp(b).filter((x) => x.n !== e.n && (x.group ?? 0) === (e.group ?? 0) && (!st || (!x[st] && !untouched(x.kind, from.id) && canAct(x, st)))).slice(0, 1);
+    if (rule === 'group') return enemiesUp(b).filter((x) => x.n !== e.n && (x.group ?? 0) === (e.group ?? 0)); // every other body up in its group (Chain Reaction)
     return [];
   };
   // onKill: an enemy went down (to `killer`'s attack or bounce, or to anything for a status it carried: the overwatch, a tick, another runner). The
@@ -1397,7 +1428,8 @@ export function playRound(b, rng) {
   // a status at most once, and an immune body never passes one on: so a Contagion carrier's killing hit makes the infection jump at once, even from
   // a body that never lived to be infected (2026-11-17), and otherwise the host's own infection jumps. A spread is not a hit: a plate does not stop it,
   // and the new status starts in full (ticking from the next round).
-  const fall = (e, killer, carried = STATUSES.map((st) => e[st])) => {
+  // `lost`: the status a tick just took off the body as it fell (it is in `carried`, first), so the onFall pieces still see it.
+  const fall = (e, killer, carried = STATUSES.map((st) => e[st]), lost = null) => {
     // Chilled (2026-12-11): it went down with its held or late shot still to come.
     if (e.chilled && !e.chilled.fired && (e.chilled.held || e.chilled.late === b.round)) say('chill', 'neverFired', { enemy: E(e.n) }, { enemy: e.n, status: 'chilled' });
     const sources = [];
@@ -1410,6 +1442,7 @@ export function playRound(b, rng) {
     const spread = new Set();
     for (const { piece, from, by } of sources) {
       if (!pieceHolds(b, piece.if, e)) continue;
+      if (piece.what === 'refresh') { refresh(killer, from, e); continue; } // Second Wind: the killer's spent move comes back
       const st = piece.what?.spread;
       if (st) {
         if (spread.has(st) || immuneTo(e.kind, from.id)) continue;
@@ -1442,6 +1475,41 @@ export function playRound(b, rng) {
       for (const t of near) t.shaken = { by: fire.by, round: b.round, payload: 'firestarter' };
       if (near.length) say('shake', 'fireShake', { enemy: E(e.n), them: nameList(near.map((x) => E(x.n))) }, { actor: fire.by, enemy: e.n, enemies: near.map((x) => x.n), status: 'shaken' });
     }
+    // onFall (combo batch 1, 2026-12-12): every runner who dropped the body or put a status on it hears its fall, a tick's included (no killer
+    // then). The pieces see the body as it went down, the status a tick took off it included. The killer first, then by the statuses' order.
+    const view = lost ? { ...e, [lost]: carried[0] } : e;
+    const heard = [...new Set([killer?.id, ...carried.filter(Boolean).map((x) => x.by)].filter(Boolean))];
+    for (const id of heard) {
+      const r = b.runners.find((x) => x.id === id);
+      if (!r || !present(r)) continue;
+      for (const { piece, from } of piecesOn(r, 'onFall')) if (piece.what?.splash && pieceHolds(b, piece.if, view)) blast(r, e, piece, from);
+    }
+  };
+  // Second Wind (combo batch 1): the runner's spent move gets its use back. Once a fight (`r.refreshed`); nothing is used up on a move not yet spent.
+  const refresh = (r, from, e) => {
+    if (!r || !present(r) || r.refreshed) return;
+    const mv = movesOf(r).find((m) => spent(r, m)); // the first spent, in the order learned (several moves, save v127)
+    if (!mv) return;
+    r.used = { ...r.used, [mv.id]: r.used[mv.id] - 1 }; r.refreshed = true;
+    say('refresh', 'refresh', { who: r.handle, move: mv.name, enemy: E(e.n) }, { actor: r.id, enemy: e.n, payload: from.id });
+  };
+  // Chain Reaction (combo batch 1): the fallen body bursts, the carrier's hit times `splash` on each of the who, no roll; a plate takes its share
+  // as from any hit (landHit). Once a fight (the move's uses). A body it drops is the carrier's kill, so their onKill pieces and the body's
+  // carried spreads fire from it; it cannot set itself off again (spent before the first splash lands).
+  const blast = (r, e, piece, from) => {
+    if (spent(r, from)) return;
+    const near = whoOf(piece.who, e, null, from);
+    if (!near.length) return;
+    spend(r, from);
+    const size = Math.max(1, Math.round((r.hit ?? FIGHT.hit) * piece.what.splash));
+    say('blast', 'blast', { who: r.handle, enemy: E(e.n) }, { actor: r.id, enemy: e.n, order: 'move', from: 'move', targets: near.map((t) => t.n) });
+    for (const t of near) {
+      if (t.out || t.fled) continue;
+      const { dmg, cracked } = landHit(t, size, false, r.ap, rng);
+      const meta = { actor: r.id, enemy: t.n, success: true, damage: dmg, cracked, max: t.max };
+      if (t.hp <= 0) { t.out = true; defeated.push({ by: r.id, enemy: t.n, how: 'blast' }); say('blast', 'blastOut', { who: r.handle, enemy: E(t.n) }, { ...meta, dropped: true, left: 0 }); fall(t, r); }
+      else say('blast', dmg === 0 ? 'blastCrack' : 'blastHit', { who: r.handle, enemy: E(t.n) }, { ...meta, left: t.hp });
+    }
   };
   // Put a status on a body: never on one that has it (no stacking, no renewing) or is immune to the payload; said with the status's own line.
   // Three switched-off dot hooks (2026-11-20, the Cytotoxic sweep, scripts/sim-cytotoxic.mjs): no payload in the game sets them, so play is as
@@ -1458,13 +1526,16 @@ export function playRound(b, rng) {
       say('freeze', from.lines?.frozen ?? 'freeze', { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: 'frozen' });
       const lost = b.threats.filter((q) => q.enemy === t.n && !q.cancelled); // its shot this round, a late one included, is lost now
       if (lost.length) { for (const q of lost) q.cancelled = true; t.frozen.spent = b.round; }
+      rendOn(t, by); // Spike: a freeze is a status put on it too
       return;
     }
+    // A piece may say it its own way (`lines`), and differently on a body it reached past the one struck (`linesNext`, Corrosive Rounds).
+    const key = (extra?.nextTo != null && from.linesNext?.[st]) || from.lines?.[st] || STATUS_LINE[st];
     if (t[st]) {
       const cur = t[st]; const n = from.dot?.stack;
       if (!n || cur.payload !== from.id || (cur.stacks ?? 1) >= n) return;
       cur.stacks = (cur.stacks ?? 1) + 1; cur.tick += from.dot.tick;
-      say(STATUS_LINE[st], from.lines?.[st] ?? STATUS_LINE[st], { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: st, stacked: cur.stacks });
+      say(STATUS_LINE[st], key, { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: st, stacked: cur.stacks });
       return;
     }
     t[st] = STATUS[st](from, by, b.round);
@@ -1473,12 +1544,13 @@ export function playRound(b, rng) {
     if (firer) { t.burning.left += firer.fire.more; t.burning.fire = true; }
     const sc = from.dot?.scale;
     if (sc) { const r = b.runners.find((x) => x.id === by); const v = r ? sv(r, sc.stat) : 0; t[st].tick = Math.min(sc.cap, from.dot.tick + Math.max(0, Math.floor((v - sc.from) / sc.step)) * sc.per); }
-    say(STATUS_LINE[st], from.lines?.[st] ?? STATUS_LINE[st], { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: st }); // a piece may say it its own way (`lines`)
+    say(STATUS_LINE[st], key, { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: st });
     // Pinned: the body's threat this round, if it is still to come, is lost now (the threats resolve after the crew), and the pin is used.
     if (st === 'pinned') {
       const lost = b.threats.filter((q) => q.enemy === t.n && !q.cancelled);
       if (lost.length) { for (const q of lost) q.cancelled = true; t.pinned.spent = b.round; }
     }
+    rendOn(t, by); // Rend: someone on the crew just laid a status on it
   };
 
   const E = wordless ? silent : (n) => enemyName(b.enemies.find((x) => x.n === n).kind, n); // a name for a line's slots only
@@ -1512,6 +1584,20 @@ export function playRound(b, rng) {
     const meta = { actor, enemy: t.n, jumpFrom: e.n, success: true, damage: CRYO.shard, max: t.max };
     if (t.hp <= 0) { t.out = true; defeated.push({ by: actor, enemy: t.n, how: 'shatter' }); say('shatter', 'shardOut', { who: handle, enemy: E(t.n) }, { ...meta, dropped: true, left: 0 }); fall(t, killer); }
     else say('shatter', 'shardHit', { who: handle, enemy: E(t.n) }, { ...meta, left: t.hp });
+  };
+  // onLand `more` (Cash In, combo batch 1): HP more on a hit that got past the plate, `hp` a status the target carried as the shot was rolled
+  // (`had`), at most `cap`; or `hp` once with no `per`. Before the kill check, so it can drop the body.
+  const moreOf = (r, e, had, dmg, mode = null) => {
+    let cashed = 0;
+    for (const { piece } of piecesOn(r, 'onLand')) {
+      const m = piece.what?.more;
+      if (!m || !pieceHolds(b, piece.if, e)) continue;
+      if (piece.if?.inMove && mode !== 'bounce' && mode !== 'rend') continue; // only the move's own hits (its burst, or Rend's free one)
+      const n = m.per === 'status' ? Math.min(m.cap ?? had, had) : 1;
+      if (n <= 0) continue;
+      e.hp -= m.hp * n; dmg += m.hp * n; cashed += n;
+    }
+    return { dmg, cashed };
   };
 
   const vl = vanDecision(b);
@@ -1605,7 +1691,7 @@ export function playRound(b, rng) {
       if (offTarget(e.kind, from.id)) continue; // not its kind of body (a payload's `only` tags): nothing to say
       if (immuneTo(e.kind, from.id)) { if (!e.shrugged) { e.shrugged = true; say('immune', 'immune', { who: r.handle, enemy: E(e.n), word: from.word }, { ...named, ...flag, enemy: e.n }); } continue; }
       if (when === 'onHit' && dmg <= 0) continue;
-      for (const t of whoOf(piece.who, e, st, from)) put(t, st, from, r.id, r.handle, { ...named, ...flag });
+      for (const t of whoOf(piece.who, e, st, from)) put(t, st, from, r.id, r.handle, { ...named, ...flag, ...(t !== e ? { nextTo: e.n } : {}) });
     }
   };
 
@@ -1650,14 +1736,14 @@ export function playRound(b, rng) {
     blast('fragGrenade', up(), false);
     if (a.pop) { const again = up(); if (again.length) blast('fragAgain', again, true); }
   };
-  const strike = (r, n, named, mode = null) => {
+  const strike = (r, n, named, mode = null, word = null) => { // `word`: a move's own line words (data/builds.js `said`: Cash In's 'cash')
     const e = b.enemies.find((x) => x.n === n);
     const close = mode === 'counter' || (!!r.melee && mode !== 'bounce' && mode !== 'first'); // Through and Through from a close weapon: a blow (2026-12-11)
     // Through and Through says it in the weapon's words (2026-12-11, any weapon): an arrow, a round, a beam, or a blow that carries on.
-    const said = mode === 'bounce' && r.liner ? 'beam' : mode === 'through' && !r.bow ? (close ? 'throughBlow' : r.liner ? 'throughBeam' : 'throughRound') : mode;
+    const said = word ?? (mode === 'bounce' && r.liner ? 'beam' : mode === 'through' && !r.bow ? (close ? 'throughBlow' : r.liner ? 'throughBeam' : 'throughRound') : mode);
     const k = (key) => (said ? key.replace('attack', said) : close ? key.replace('attack', 'close') : key);
     const banks = !close && r.liner && (mode == null || mode === 'first' || mode === 'overcharge');
-    const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
+    const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'rend' ? { rend: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
     if (e.out || e.fled) { if (!mode) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
     if (!close && !r.bow) b.quiet = false; // a gun went off (Ghost kills: a bow, a blade or fists are quiet)
     if (!close && r.liner && !b.linerSeen) { b.linerSeen = true; b.heat += GEAR.liner.heat ?? 0; } // the beam is seen: once a fight (2026-12-10)
@@ -1676,16 +1762,33 @@ export function playRound(b, rng) {
       }
     }
     if (!x.ok) { say('attack', k('attackMiss'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, enemy: e.n, success: false, damage: 0, roll: rollOf(x) }); return; }
+    const had = statusCount(e); // Cash In counts the statuses as the shot is rolled (an exposed the hit uses up still counts)
     const pz = pierce(e, r.ap);
     const base = mode === 'counter' ? (r.closeHit ?? FIGHT.hit) + bodyHp(sv(r, 'agility')) : mode === 'bank' ? r.bankHit ?? r.hit ?? FIGHT.hit : mode === 'overcharge' ? r.overHit ?? r.hit ?? FIGHT.hit : r.hit ?? FIGHT.hit;
     const landedHit = landHit(e, base + bornDamage(b, r, e), x.strong, r.ap || pz.used, rng); // a plate takes plateHp off the hit: a base plain hit only cracks it (Plate Reader: bornDamage)
-    const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-    if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked }); fall(e, r); if (pz.double) shatter(e, r.id, r.handle, r); if (banks) bank(r, e, named); return; }
-    say('attack', dmg === 0 ? k('attackCrack') : k('attackHit'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked, strong: x.strong }); // strong: the stage shows a critical hit's number bigger (2026-11-19)
+    const { cracked } = landedHit; const ex = extraOf(e, pz, landedHit.dmg);
+    const { dmg, cashed } = ex > 0 ? moreOf(r, e, had, ex, mode) : { dmg: ex, cashed: 0 }; // onLand (combo batch 1): Cash In
+    if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked, ...(cashed ? { cashed } : {}) }); fall(e, r); if (pz.double) shatter(e, r.id, r.handle, r); if (banks) bank(r, e, named); return; }
+    say('attack', dmg === 0 ? k('attackCrack') : k('attackHit'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked, strong: x.strong, ...(cashed ? { cashed } : {}) }); // strong: the stage shows a critical hit's number bigger (2026-11-19)
     if (pz.double) shatter(e, r.id, r.handle, r);
     landed(r, e, dmg, named, flag);
     if (cracked && dmg === 0) landed(r, e, dmg, named, flag, 'onCrack');
     if (banks) bank(r, e, named);
+  };
+  // onApplied (Rend, 2026-12-13): a status was just put on `t` by someone on the crew. Every runner standing whose move listens takes one free attack on
+  // it (a plain attack, rolled as any, with the move's own bonus), at most `perRound` (1) a round and `uses` times a fight, so a free hit that applies
+  // a status cannot answer itself. A close fighter needs the body within reach. Not a hit of the spread (a jump is not an application).
+  const rendOn = (t, by) => {
+    if (!by || t.out || t.fled || t.hacked) return;
+    for (const r of b.runners) {
+      if (!present(r)) continue;
+      const on = piecesOn(r, 'onApplied').find((x) => movesOf(r).includes(x.from) && x.piece.what === 'attack' && !spent(r, x.from));
+      if (!on || !pieceHolds(b, on.piece.if, t)) continue;
+      if (r.rendRound === b.round || (r.melee && !inReach(r, t))) continue;
+      spend(r, on.from); r.rendRound = b.round; // its uses are the move's own (several moves, save v127)
+      strike(r, t.n, { actor: r.id, order: 'move', from: 'move' }, 'rend');
+      if (t.out || t.fled) return;
+    }
   };
   // onDowned (Jump Start, 2026-12-12; docs/BATTLES.md "Jump Start"): a crewmate just went down. The first other runner standing in the fight
   // (not making for the van or pulling out) with the move unspent jolts them back up with the piece's HP: no roll, not their action (they still
@@ -1806,7 +1909,7 @@ export function playRound(b, rng) {
           const gone = (x) => x.out || x.fled;
           const next = gone(b.enemies.find((x) => x.n === n)) ? enemiesUp(b).find((x) => !struck.has(x.n) && !a.enemies.includes(x.n))?.n : n;
           if (next == null) continue;
-          struck.add(next); strike(r, next, named, 'bounce');
+          struck.add(next); strike(r, next, named, 'bounce', MOVES[a.move]?.said);
         }
         break;
       }
@@ -1940,7 +2043,7 @@ export function playRound(b, rng) {
     e.hp -= inf.tick;
     if (inf.left != null && (inf.left -= 1) <= 0) e[st] = null;
     const word = PAYLOADS[inf.payload]?.word ?? 'Vector';
-    if (e.hp <= 0) { e.out = true; e[st] = null; defeated.push({ by: inf.by, enemy: e.n, how }); say('tick', outKey, { enemy: E(e.n), word }, { enemy: e.n, damage: inf.tick, dropped: true, left: 0, max: e.max, status: st }); fall(e, null, [inf, ...STATUSES.map((x) => e[x])]); }
+    if (e.hp <= 0) { e.out = true; e[st] = null; defeated.push({ by: inf.by, enemy: e.n, how }); say('tick', outKey, { enemy: E(e.n), word }, { enemy: e.n, damage: inf.tick, dropped: true, left: 0, max: e.max, status: st }); fall(e, null, [inf, ...STATUSES.map((x) => e[x])], st); }
     else say('tick', onKey, { enemy: E(e.n), word }, { enemy: e.n, damage: inf.tick, left: e.hp, max: e.max, status: st });
     const gr = PAYLOADS[inf.payload]?.dot?.grow; if (gr) inf.tick = Math.min(gr.cap, inf.tick + gr.per); // switched off: see `put`
   }
@@ -2218,7 +2321,7 @@ export function vanOdds(b0, runs = FIGHT.oddsRuns) {
 export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
-    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.misses ?? 0,
+    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.refreshed ?? false, r.rendRound ?? 0, r.misses ?? 0,
       r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.lookout ?? false, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,

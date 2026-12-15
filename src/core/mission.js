@@ -173,7 +173,8 @@ function reportLine(state, am, choice, success) {
 
 /** A job's brief, filled before any crew is picked (planning screen): cast, {district}, {faction}. */
 export function fillBrief(tpl) {
-  return tpl.brief.replace(/\{(\w+)(?::(\w+))?\}/g, (_, key, sub) => {
+  // A brief that opens on a name ("{ferryman} needs...") starts with a capital (2026-12-15: it read "the Ferryman needs").
+  const text = tpl.brief.replace(/\{(\w+)(?::(\w+))?\}/g, (_, key, sub) => {
     if (CAST[key]) {
       const lines = sub ? CAST[key].lines?.[sub] : null;
       return lines?.length ? lines[hash(`${tpl.id}:brief:${key}:${sub}`) % lines.length] : CAST[key].name;
@@ -182,6 +183,7 @@ export function fillBrief(tpl) {
     if (key === 'faction') return DISTRICTS[tpl.district]?.faction ?? 'the local crew';
     return 'your crew';
   });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function currentStep(am) {

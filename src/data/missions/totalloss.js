@@ -13,7 +13,7 @@ export const TOTAL_LOSS = {
   crewSize: 4,
   keyStats: ['piloting', 'awareness', 'social'],
   extras: { skipper: 'she' },
-  brief: 'Lau Ching-yee opens a loss file on a trawler that sank in open water in March. "Morrow & Venn pays the owners on Monday. I think she is moored past the Stove Pier under a new name. Bring me her old hull number and who is living aboard."',
+  brief: 'Lau Ching-yee opens a loss file on a trawler reported sunk in open water in March. "Morrow & Venn pays the owners on Monday. I think she is moored past the Stove Pier under a new name. Bring me her old hull number and who is living aboard."',
   beats: [
     [
       'Slack water at dusk. Past the Stove Pier the live-aboard boats lie three deep, lines crossed, cooking smoke flat on the water.',

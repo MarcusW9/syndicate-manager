@@ -1,6 +1,6 @@
 // Capture (2026-12-09, Joss's plan's risk bars and the row's box): a fresh game's first job opened, What they'll meet with its
 // lit bars, then a row tapped and its box open, on a desktop (1440x900), a phone (390x844) and a phone in landscape (844x390).
-// Picks the riskiest row (a ⚠ row on a tie) so the box has the most to say.
+// Picks the riskiest encounter row (a ⚠ row on a tie; not the crises row, since 2026-12-15) so the box has the most to say.
 // Run: node scripts/capture-meet-pop.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { chromium } from 'playwright';
@@ -28,7 +28,7 @@ try {
     await p.screenshot({ path: `${out}/71-${tag}-rows.png` });
     const pick = await p.evaluate((rank) => {
       const rows = [...document.querySelectorAll('.pmeet__row')].map((el) => ({ id: el.dataset.id, lvl: rank.indexOf([...el.querySelector('.jx-risk').classList].find((c) => c.startsWith('jx-risk--')).slice(9)), danger: !!el.querySelector('.cover__danger') }));
-      return rows.sort((a, b) => b.lvl - a.lvl || b.danger - a.danger)[0].id;
+      return rows.filter((r) => r.id !== 'crises').sort((a, b) => b.lvl - a.lvl || b.danger - a.danger)[0].id;
     }, RANK);
     await p.locator(`.pmeet__row[data-id="${pick}"]`).click();
     await p.locator('.pmeetpop').waitFor();

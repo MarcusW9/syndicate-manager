@@ -2775,6 +2775,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-scorch { fill: #ff7a3d; pointer-events: none; animation: fs-scorch 1.4s ease-out forwards; }
 .fs-vent { stroke: #c9ced6; stroke-width: 0.8; fill: none; stroke-linecap: round; opacity: 0; animation: fs-vent 0.9s ease-out forwards; }
 .fs-float.is-over { fill: #fff3c4; } .fs-float.is-vent { fill: #c9ced6; }
+.fs-float.is-ready { fill: #ffd84a; }
 @keyframes fs-beam-reach { to { stroke-dashoffset: 0; } }
 @keyframes fs-beam-shimmer { 0% { stroke-width: var(--w); } 33% { stroke-width: calc(var(--w) * 1.45); } 66% { stroke-width: calc(var(--w) * 0.78); } }
 @keyframes fs-beam-crawl { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
@@ -3211,6 +3212,26 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 @keyframes fs-hop-draw { 0% { stroke-dashoffset: 100; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 .fs-hopper { fill: #e8ffd6; pointer-events: none; filter: drop-shadow(0 0 3px #8dff6a) drop-shadow(0 0 7px #8dff6a); }
 .fs-spore { fill: #8dff6a; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-spore 0.7s ease-out forwards; }
+.fs-shroud { fill: #2f7bea; opacity: 0; pointer-events: none; filter: blur(2px); transform-box: fill-box; transform-origin: center; animation: fs-shroud 1.1s ease-out both; }
+.fs-shroud.is-deep { fill: #12306e; }
+.fs-rush { fill: none; stroke: #ff7a5a; stroke-width: 2.4; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-rush 450ms ease-out both; }
+.fs-rush.is-second { stroke: #ffd84a; }
+@keyframes fs-rush { 0% { transform: scale(1); opacity: 0.95; } 100% { transform: scale(2.4); opacity: 0; } }
+.fs-shockcore { fill: #fff; pointer-events: none; filter: drop-shadow(0 0 8px #ffd28a); transform-box: fill-box; transform-origin: center; animation: fs-shockcore 0.3s ease-out both; }
+@keyframes fs-shockcore { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+.fs-shockring { fill: none; stroke: #fff3dc; stroke-width: 4; vector-effect: non-scaling-stroke; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-shockring 550ms cubic-bezier(.2,.8,.3,1) both; }
+.fs-shockring.is-haze { stroke: rgba(255, 200, 140, 0.16); stroke-width: 9; animation-delay: 40ms; }
+.fs-shockring.is-trail { stroke: #ff9a3c; stroke-width: 1.6; animation-delay: 90ms; }
+@keyframes fs-shockring { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(8); opacity: 0; } }
+.fs-grit { fill: #c9b394; pointer-events: none; animation: fs-grit 0.5s ease-out both; }
+@keyframes fs-grit { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx, 0px), var(--dy, 0px)); opacity: 0; } }
+svg.fs-jolt { animation: fs-jolt 0.3s linear; }
+@keyframes fs-jolt { 0%, 100% { transform: none; } 20% { transform: translate(3px, -2px); } 40% { transform: translate(-3px, 2px); } 60% { transform: translate(2px, 1px); } 80% { transform: translate(-1px, -1px); } }
+.fs-melt { fill: none; stroke: #c8e63a; stroke-width: 2.2; stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 2px #c8e63a); animation: fs-melt 1.1s ease-in both; }
+@keyframes fs-melt { 0% { opacity: 1; stroke-dasharray: 40 0; } 60% { stroke: #6f8a12; } 100% { opacity: 0; stroke-dasharray: 2 6; } }
+.fs-drip-acid { fill: #c8e63a; pointer-events: none; animation: fs-drip-acid 0.8s ease-in both; }
+@keyframes fs-drip-acid { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(0, 12px); opacity: 0; } }
+@keyframes fs-shroud { 0% { transform: translate(0, 0) scale(0.7); opacity: 0; } 30% { opacity: 0.55; } 100% { transform: translate(var(--dx, 0px), var(--dy, -22px)) scale(2.2); opacity: 0; } }
 @keyframes fs-spore { from { transform: translate(0, 0) scale(1); opacity: 0.9; } to { transform: translate(var(--dx, 0px), var(--dy, -8px)) scale(0.3); opacity: 0; } }
 .sp-flash--spread { fill: #8dff6a; }
 .sp-token > circle.fs-infect.is-flare { animation: fs-infect-flare 0.7s ease-out 1, fs-infect-pulse 1.2s ease-in-out 0.7s infinite; }
@@ -3264,8 +3285,8 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 @keyframes fs-groupwave { from { transform: scale(0.08); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .fs-hop, .fs-spore, .fs-drip, .fs-pop, .fs-dome__field, .fs-dome__arc, .fs-jamarc, .fs-static, .fs-ping.is-fail, .fs-alarm-ring, .fs-alarm-core, .fs-groupwave, .fs-pips rect.is-tickloss, .sp-token > circle.fs-infect.is-flare { animation: none; }
-  .fs-hop, .fs-spore, .fs-drip, .fs-pop, .fs-jamarc, .fs-static, .fs-alarm-ring, .fs-alarm-core, .fs-groupwave { display: none; }
+  .fs-hop, .fs-spore, .fs-shroud, .fs-rush, .fs-shockring, .fs-shockcore, .fs-grit, .fs-melt, .fs-drip-acid, .fs-drip, .fs-pop, .fs-dome__field, .fs-dome__arc, .fs-jamarc, .fs-static, .fs-ping.is-fail, .fs-alarm-ring, .fs-alarm-core, .fs-groupwave, .fs-pips rect.is-tickloss, .sp-token > circle.fs-infect.is-flare { animation: none; }
+  .fs-hop, .fs-spore, .fs-shroud, .fs-rush, .fs-shockring, .fs-shockcore, .fs-grit, .fs-melt, .fs-drip-acid, .fs-drip, .fs-pop, .fs-jamarc, .fs-static, .fs-alarm-ring, .fs-alarm-core, .fs-groupwave { display: none; }
   .fs-dome__arc { stroke-dashoffset: 0; }
   .watch__map.fs-alarm { animation: none; outline-color: rgba(255, 77, 94, 0.6); }
   .fs-hopper { transition: none !important; }
@@ -3721,7 +3742,7 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .spoils { --tc: var(--tier-grey); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; margin: 8px 0 10px; padding: 8px 12px 8px 8px; text-align: left; color: inherit; font: inherit; cursor: pointer; border: 1px solid var(--tc); border-left-width: 3px;
   background: color-mix(in srgb, var(--tc) 8%, var(--panel)); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
 .spoils--green { --tc: var(--tier-green); } .spoils--blue { --tc: var(--tier-blue); } .spoils--purple { --tc: var(--tier-purple); } .spoils--gold { --tc: var(--tier-gold); }
-.spoils__kicker { margin: 0; display: flex; gap: 8px; align-items: center; color: var(--tc); font: 700 0.78rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
+.spoils__kicker { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; min-width: 0; color: var(--tc); font: 700 0.78rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
 .spoils__text { display: grid; gap: 3px; min-width: 0; }
 .spoils__name { font: 700 1.05rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
 .spoils__eff { color: var(--accent-2); }
@@ -4506,6 +4527,11 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pread b { display: inline-flex; align-items: center; gap: 7px; font: 600 0.92rem var(--display, inherit); letter-spacing: 0.06em; white-space: nowrap; color: var(--text); }
 .pread.is-met b { color: #86c9a2; } .pread.is-short b { color: #e8766b; }
 .pread--threat .jx-gauge i { width: 5px; height: 11px; } .pread--threat .jx-gauge i.on { background: #d9b84a; }
+/* A hotter or quieter job: the Threat cell is a button with a tag, opening the effect in words under the reads (2026-12-15, owner). */
+.pread--tap { appearance: none; margin: 0; min-height: var(--tap, 44px); background: none; border: 0; border-right: 1px solid var(--dsp-hair); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pread--tap:hover b .jx-tag, .pread--tap[aria-expanded="true"] b .jx-tag { background: color-mix(in srgb, currentColor 14%, transparent); }
+.pread--tap .jx-tag { overflow: visible; }
+.pread .jx-tag--hot { color: #ff9a5a; } .pread .jx-tag--good { color: #5fe0a5; }
 .prisk { font-size: 0.85rem; } .prisk .jx-gauge i { width: 6px; height: 13px; }
 .jx-risk--safe { --rc: #86c9a2; }
 .pfx { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -4587,6 +4613,18 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pmeetpop .muted { color: #a9a3ac; }
 .pmeetpop__hint { color: var(--dsp-teal, #6fb8b0); }
 .pmeetpop__dice { font-size: 0.78rem; color: #8a828b; }
+.pmeetpop__stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 10px; }
+.pmeetpop__stat div { padding: 6px 8px; border: 1px solid var(--dsp-line, #403b41); }
+.pmeetpop__stat dt { font: 700 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: #8a828b; }
+.pmeetpop__stat dd { margin: 2px 0 0; font: 700 1.5rem var(--display, inherit); line-height: 1.1; color: #fff; }
+.pmeetpop__stat dd span { font: 500 0.82rem var(--display, inherit); letter-spacing: 0.06em; color: #a9a3ac; }
+.pmeetpop__stat .is-short dd { color: #ff7a1a; }
+.pmeetpop__stat .is-ok dd { color: #3dffa8; }
+.pmeetpop__sum { list-style: none; margin: 0 0 8px; padding: 0; font-size: 0.88rem; color: #a9a3ac; }
+.pmeetpop__sum li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.pmeetpop__sum li:first-child { color: var(--text); }
+.pmeetpop__sum b { font: 700 0.95rem var(--display, inherit); color: var(--text); font-variant-numeric: tabular-nums; }
+.pmeetpop__sum .is-total { margin-top: 2px; padding-top: 4px; border-top: 1px dashed var(--dsp-hair, #2c2a30); color: var(--text); }
 .pmeetpop__key { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--dsp-hair, #2c2a30); display: grid; grid-template-columns: auto auto 1fr; gap: 4px 8px; align-items: center; font-size: 0.76rem; color: #8a828b; }
 .pmeetpop__key .jx-gauge { gap: 2px; } .pmeetpop__key .jx-gauge i { width: 4px; height: 10px; }
 .pmeetpop__key b { font: 700 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: #c9c4cc; }
@@ -4790,6 +4828,16 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-cols.is-fit { height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); align-items: stretch; grid-template-rows: minmax(0, 1fr); }
 .cx-cols.is-fit > .jx-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
 .cx-cols.is-fit > .cx-map { min-height: 0; overflow: hidden; }
+/* ...and the map shrinks to the height it has (2026-12-15, owner: the map's foot was cut off at the bottom of a desktop window): the
+   frame's layers are a column down to the map's body, a size container; the drawing keeps its shape, as wide as that height allows,
+   and the legend stays at the frame's foot. 62px = the mapframe's top padding, border and 52px foot. */
+.cx-cols.is-fit > .cx-map { display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .dsp-frame, .cx-cols.is-fit > .cx-map .dsp-frame__in, .cx-cols.is-fit > .cx-map .dsp-frame__line, .cx-cols.is-fit > .cx-map .dsp-frame__card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .dsp-frame__card > * { flex: none; }
+.cx-cols.is-fit > .cx-map .cx-map__body { flex: 1 1 auto; min-height: 0; container-type: size; }
+.cx-cols.is-fit > .cx-map .mapframe { height: 100%; display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .citymap__view { flex: none; width: min(100%, calc((100cqh - 62px) * 330 / 290)); }
+.cx-cols.is-fit > .cx-map .mapframe__foot { margin-top: auto; }
 .cx-work-here { margin: 0; }
 .cx-work-here .dsp-rows { padding: 4px 8px 8px; }
 .cx-map .mappick { margin: 0; }

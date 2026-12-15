@@ -12,6 +12,7 @@ Add the job pasted below to the game. It was drafted outside the session with `d
    - **Errors (✗):** fix them in the file. Most are one line: an unknown token (`{fung}` → write "Auntie Fung"; a role token without `requires` → `{op}`), a missing `report.failure`, the way out not last, a retired name. Keep the writer's wording wherever you can.
    - **Warnings (!):** fix the easy ones (a role token without `requires` → `{op}`; difficulty a point or two outside the band). Leave taste calls (a long line, pay a little off) and list them for the owner.
    - Run the check again until it shows no errors.
+3a. **Read the brief and beats.** Run the `writer-reviewer` agent (`.claude/agents/`) on the job's `brief` and `beats` only, review mode, no edits: does the brief read as a fixer's message (`WRITING_GUIDE.md`, "A job's brief")? Don't apply its rewrites; list them in step 9 for the owner to accept or not.
 4. **Register it** in `src/data/missions.js`: one `import { NAME } from './missions/<shortname>.js';` after the last mission import (`grep -n "^import" src/data/missions.js`), and `NAME` at the end of the list in `export const MISSIONS = [...]` (`grep -n "export const MISSIONS" src/data/missions.js`).
 5. **Give it a client** in `src/data/clients.js`: add the job's `id` to the `jobs` list of the client the pitch named (`fung`, `szeto`, `ferryman`, `rao`, `okonkwo`, `ip`, `tse`, `lau`, `kwan`). Skip this if the job has `walkIn: true`. Doc Siu's and Mrs. Ip's jobs are rookie work: give them to `fung`, or make them `walkIn: true`.
 5a. **A multi-map job** (it has a `maps` block; the format is "MULTI-MAP JOBS" in `docs/new-job-prompt.md`, the engine `core/multimap.js`, the example `src/data/missions/kidnap.js`). Nothing extra to wire: the checker runs `validateMaps` on it. A file still written with `trail:` and `trail: true` (the name before 2026-11-23) is renamed to `maps:` and `stop: true`, and `'held'` to `'finale'`.
@@ -29,7 +30,7 @@ Add the job pasted below to the game. It was drafted outside the session with `d
 8. **Commit** as the owner, with no co-author or session lines:
    `git -c user.name=marcusw -c user.email=160358373+MarcusW9@users.noreply.github.com commit -m "New job: <Name> (<client>, <district>)"`
    Push to the session's branch. If the owner asked for a PR, open one.
-9. **Report back** in a few lines: the job's name, client and tier; anything you changed and why; any warnings left for the owner to judge.
+9. **Report back** in a few lines: the job's name, client and tier; anything you changed and why; any warnings left for the owner to judge; the writer-reviewer's suggested rewrites from step 3a, old and new, if it had any.
 
 No screenshots are needed: a new job doesn't change how the screens look.
 

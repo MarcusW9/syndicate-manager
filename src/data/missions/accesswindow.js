@@ -13,7 +13,7 @@ export const ACCESS_WINDOW = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'tech', 'cool'],
-  brief: '{szeto} needs a maintenance contractor accompanied through a booked Glass Heights service visit. Check the authorised rooms, log entry and departure, and leave the repair to the contractor. "Access is permission, not a suggestion."',
+  brief: '{szeto} has a maintenance contractor booked into Glass Heights and wants them escorted the whole visit. Keep them to the rooms on the booking, note when they come and go, and leave the repair to them. "The booking lists rooms. It is not a suggestion."',
   beats: [
     'At the Glass Heights service reception, the crew checks the contractor identity, booked rooms and visit window.',
     'The crew accompanies the contractor along the authorised service route.',

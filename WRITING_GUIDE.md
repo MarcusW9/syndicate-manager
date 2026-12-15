@@ -76,6 +76,22 @@ The [December 2026 readability pass](docs/audits/2026-12-09-plain-reading.md) li
 
 **Before shipping copy:** Read the final screen, not just each string on its own. Check for repeated information, vague buttons, missing consequences and text that gets awkward with one or several people, long names, or an unknown value. Check that the copy describes the actual rule, including exceptions. See the [November 2026 copy audit](docs/audits/2026-11-29-player-copy.md) for examples.
 
+### A job's brief: a fixer's message, not a checklist (2026-12-15)
+
+The brief is the first thing read on every job. Write it as the client or fixer sending a short message to a crew member's phone: grounded, direct, a little dry, spoken like a person. It is not a security manual or a dispatch checklist.
+
+- **Length:** 2-3 short sentences, under 320 characters (`docs/new-job-prompt.md` holds the same rule for drafting jobs).
+- **Voice:** no stiff or bureaucratic words ("authorised", "utilise", "approaches", "report trouble", "condition log"). Say it the way the person would say it to someone they trust a little.
+- **Pacing:** set up the job and the catch quickly. A dry line can close the brief, and it has to be set up by what came before: if the joke is about falling in, the crew has been put by the water.
+- **Grounding:** anchor it in a concrete place or thing (the slip, the boards, the shutter, the van), and make the crew's part clear with one or two things to do, not a stack of imperatives.
+- **The timeline is clear:** what is already happening, what the crew does and when.
+
+Before: "the Ferryman needs a shore-side watch while his boat waits through a supply window. Keep the reserved landing clear, check authorised approaches and report trouble from dry ground. 'If someone falls in, call the rescue crew; we are not adding you to the cargo.'"
+
+After: "The Ferryman's boat is tied up at the landing until a supply drop comes in, and he wants eyes on the bank. Keep the slip clear and turn back anyone with no business on it, from dry land. 'If someone ends up in the water, call the rescue crew. I am not adding you to the cargo.'"
+
+Story beats, crisis scenes and contact lines follow the same voice. Choice labels and report lines don't: they follow "Buttons..." and "Reports..." in the table above.
+
 ## Writing new jobs and crises
 
 You don't need to write code. Write ideas in plain English using the templates below, paste them into a chat, and they'll be converted into game data and checked by the tests. Rough notes are fine; anything you leave out gets filled in sensibly and flagged.

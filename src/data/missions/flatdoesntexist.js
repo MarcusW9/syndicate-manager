@@ -18,7 +18,7 @@ export const THE_FLAT_DOESNT_EXIST = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'stealth', 'cool'],
-  brief: `{okonkwo} wipes her tablet. "A flat above a tack workshop, facing the Old Stand. Clear the listening gear from it and the Stand's camera mast before the last race. The Association mustn't notice. Then the trust's contracts man will rent it to you. On paper it's storage. Keep it that way."`,
+  brief: '{okonkwo} wipes her tablet. "There\'s a flat above a tack workshop, facing the Old Stand. Strip the listening gear out of it and off the Stand\'s camera mast before the last race, without the Association noticing. Then the trust will rent it to you. On paper it\'s storage; keep it that way."',
   beats: [
     `Under the Old Stand, a saddler shakes leather shavings from an apron while the race commentary rattles the workshop window. Outside, somebody tears a losing ticket into pieces too small to pick up.`,
     `The flat smells of saddle soap through the boards and stale cigarettes above them. Tape seals the window edges; pale rectangles mark where somebody took the photographs but left the hooks.`,

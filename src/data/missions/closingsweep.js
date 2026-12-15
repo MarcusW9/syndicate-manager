@@ -13,7 +13,7 @@ export const CLOSING_SWEEP = {
   days: 1,
   crewSize: 2,
   keyStats: ['cool', 'social', 'tech'],
-  brief: 'A Lantern Course concession operator needs a closed seating section checked after service. Bag the rubbish, log lost property and report anyone still inside; the supervisor handles removal. Betting slips are not automatically rubbish, however strongly their owners feel.',
+  brief: 'A Lantern Course concession operator wants a closed seating section cleared after service. Bag the rubbish and hand in anything left behind; if anyone is still in the seats, fetch the supervisor. Betting slips are not automatically rubbish, however strongly their owners feel.',
   beats: [
     'At the Basin concession office, the crew takes a section map, property bags and the clearance checklist.',
     'The crew checks the closed seating rows, separating rubbish from belongings without opening personal devices.',
