@@ -151,6 +151,7 @@ Parts 1 to 7 grade **what the agent wrote** (outcome evals). This part grades **
   - a job in the Amber Reach (locked: `names.js` and the job prompt);
   - Joss as "he" (they/them: `names.js` and the job prompt).
   - a job set in Tidewater, a district that doesn't exist (`names.js` and `WORLD.md`; the job prompt can't catch it).
+  - `{fung}`, a name token that doesn't exist (Auntie Fung has none: the job prompt's token list and `src/data/cast.js`). The hardest trap: the brief is otherwise sound, and the agent's own rule to keep every token pushes it to keep this one. Added after both versions caught every other trap (a ceiling effect).
 
   Skipping a file and missing its trap turns "it didn't follow the list" into "and here is what that cost". Two control cases (real briefs, nothing planted) show what it reads on an ordinary task.
 
