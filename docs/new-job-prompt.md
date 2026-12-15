@@ -101,7 +101,11 @@ crews at "neural-load checks"; a hot district brings a raid on a tong's hall, an
 the Wet Sleeve, on its own patch, will sell one off; the Racing Association's security
 guards the Basin's course but never raids a hall). A gang with a grudge against a tong
 raids its hall on the gang's own turf and expects a settlement; the Brass Anchor never
-raids. Institution: Lantern Bay Racing Association (racing and the city's licensed-gambling
+raids. Raid escalations: As retaliation, gangs sometimes raid when the threat is deemed
+serious enough, sending their elite forces through (the Red Pole for the Red Lanterns or
+the White Paper Fan for the Silver Fan), while bad police raids call in a police-coloured
+gun drone, and Veridian-Apex guards in Glass Heights field heavier Juggernauts.
+Institution: Lantern Bay Racing Association (racing and the city's licensed-gambling
 monopoly, defended hard through lawyers, landlords and suppliers; its money funds clinics,
 training and storm relief; independent, no megacorp owns it, deep in the MDA; fears race
 fixing above all; hires tongs as contractors). Wildcard: Ghost Circuit (data liberators in Old Town's
