@@ -248,7 +248,23 @@ and combat across the job; keep social, cool and tech together to about half the
   costs next to the choice in the cost fields; don't make players infer them from the
   scene or repeat them in the label. success/failure lines are one sentence each.
 - Quality (lessons from the first batches of jobs; follow these as well):
-  - Brief: under 320 characters.
+  - Brief: under 320 characters, 2-3 short sentences sized for a phone screen.
+    - Voice: a grounded street fixer sending a short brief by phone: direct, slightly
+      wry, spoken like a person, not an SOP or a security manual. No stiff bureaucratic
+      words ("authorised", "utilise", "approaches", "report trouble").
+    - Pacing: set up the job and the catch quickly. Any dry humour lands at the end and
+      is set up by what came before (if the quip is about falling in, the brief has put
+      the crew by the water).
+    - Grounding: anchor the job in concrete dockside or street details (the slip, the
+      boards, the van, the shutter), and make the crew's part clear without a stack of
+      imperatives. One or two things to do, not a checklist.
+    - Not like this: "{ferryman} needs a shore-side watch while his boat waits through a
+      supply window. Keep the reserved landing clear, check authorised approaches and
+      report trouble from dry ground."
+    - Like this: "{ferryman}'s boat is tied up at the landing until a supply drop comes
+      in, and he wants eyes on the bank. Keep the slip clear and turn back anyone with no
+      business on it, from dry land. "If someone ends up in the water, call the rescue
+      crew. I am not adding you to the cargo.""
   - Pronouns: Joss is they. Doc Siu, Auntie Fung, Madam Rao, Ruth Okonkwo and Mrs. Ip are
     she. Mr. Szeto and the Ferryman are he. Check every "he", "his" and "him" in the job.
   - Failures: at most a third may cost only a fee, charge or deposit. Give the rest a

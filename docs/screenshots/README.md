@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-15 | Briefs start with a capital | (this change) | The usual set (`01`-`50`); a job brief that opens on a name ("The Ferryman...") now has its capital. Mooring Watch's new brief is not in the set (it is not offered in the scripted run). | `2026-12-15-brief-capital/` |
 | 2026-12-15 | Briefing: no spoils paragraph, Hotter as a tag | (this change) | The usual set (`01`-`50`; the briefings lose the Spoils paragraph). Plus `briefing-hot-desk-1`/`-2` and `briefing-hot-phone-1`/`-2` (1x, a hotter job's Threat cell with its HOTTER tag, closed then tapped open). | `2026-12-15-briefing-hot-tag/` |
 | 2026-12-15 | Owner capture: Mooring Watch's briefing | (this change) | `01-mooring-watch-briefing` (the briefing with its "Hotter than usual" sentence and Spoils paragraph). Shared asking for both to go; done in the same change. | `2026-12-15-owner-captures-mooring-watch-briefing/` |
 | 2026-12-15 | City › Map fits the window | (this change) | The usual set (`01`-`50`; phone width, so City looks as before). Plus `city-map-fit-1250x678`, `-1100x620` and `-1920x1080` (1x, City › Map on short desktop windows: the map shrinks to the height left and the legend stays at the frame's foot). | `2026-12-15-city-map-fits/` |
