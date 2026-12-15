@@ -265,8 +265,12 @@ and combat across the job; keep social, cool and tech together to about half the
       in, and he wants eyes on the bank. Keep the slip clear and turn back anyone with no
       business on it, from dry land. "If someone ends up in the water, call the rescue
       crew. I am not adding you to the cargo.""
-  - Pronouns: Joss is they. Doc Siu, Auntie Fung, Madam Rao, Ruth Okonkwo and Mrs. Ip are
-    she. Mr. Szeto and the Ferryman are he. Check every "he", "his" and "him" in the job.
+  - Pronouns: Joss is they. She: Doc Siu, Auntie Fung, Madam Rao, Ruth Okonkwo, Mrs. Ip,
+    Forewoman Tse, Meena D'Sa, Pang Man-ki, Chow Nga-man, Edith Pryce, Kwok Mei-yee,
+    Binta Sarr, Hui Lai-sum, Lau Ching-yee, Dr. Choi Pui-ling and Lui Shuk-ping. He: Mr.
+    Szeto, the Ferryman, Uncle Tariq, Tang Wai-chiu, Ho Sze-lam, Mak Chi-on, Poon Hok-yin,
+    Yip Ka-chun, Chan Wing-kei, Mok Wai-lun, Kwan Yiu-kit and Inspector Cheuk Tak-fai
+    (WORLD.md is the source). Check every "he", "his", "him", "she" and "her" in the job.
   - Failures: at most a third may cost only a fee, charge or deposit. Give the rest a
     different price: a client's trust, a named person's reaction, a lost item, a rumour,
     time, or an injury. Money and heat are not the only things that can go wrong.
