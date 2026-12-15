@@ -66,9 +66,9 @@ export const RAID_WAVES = {
   byLevel: [null,
     { waves: 3, perWave: [3, 4], hp: 5, absorb: 0, hit: 5, boss: { hp: 30, absorb: 1 } },
     { waves: 3, perWave: [3, 4], hp: 10, absorb: 0, hit: 5, boss: { hp: 40, absorb: 1 } },
-    { waves: 3, perWave: [4, 4], hp: 15, absorb: 0, hit: 5, boss: { hp: 50, absorb: 2 } },
-    { waves: 4, perWave: [4, 4], hp: 15, absorb: 1, hit: 5, boss: { hp: 60, absorb: 2 } },
-    { waves: 4, perWave: [4, 4], hp: 15, absorb: 1, hit: 5, boss: { hp: 70, absorb: 2 } },
+    { waves: 3, perWave: [3, 4], hp: 15, absorb: 0, hit: 5, boss: { hp: 50, absorb: 2 } },
+    { waves: 3, perWave: [4, 4], hp: 20, absorb: 0, hit: 5, boss: { hp: 60, absorb: 2 } },
+    { waves: 3, perWave: [4, 4], hp: 20, absorb: 1, hit: 5, boss: { hp: 70, absorb: 2 } },
   ],
   boss: { police: 'policeGunDrone', security: 'juggernaut', redLanterns: 'redPole', silverFan: 'whiteFan' },
 };

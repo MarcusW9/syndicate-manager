@@ -32,7 +32,8 @@ test('a raid scales to the tong\'s division: many weak raiders early, fewer toug
   assert.equal(raidLevel(game(3)), 3);
   assert.equal(later.left.length, 3);
   assert.deepEqual([later.body.hp, later.body.absorb], [15, 0], 'tougher raiders, still no plates (2026-12-15 sim)');
-  assert.ok(raidWaves(game(4), raid('docks'), 3).body.absorb >= 1, 'plates from level 4');
+  assert.deepEqual([raidWaves(game(4), raid('docks'), 3).body.hp, raidWaves(game(4), raid('docks'), 3).body.absorb], [20, 0], 'level 4: tougher, still no plates');
+  assert.ok(raidWaves(game(5), raid('docks'), 3).body.absorb >= 1, 'plates at level 5 (two at home can still hold, 2026-12-15)');
   assert.ok(later.body.boss.hp > early.body.boss.hp);
   const count = (w) => w.left.flatMap((x) => x.kinds).length;
   assert.ok(count(early) >= 10, `still a lot of them early on (${count(early)})`);

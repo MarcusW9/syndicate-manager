@@ -63,8 +63,10 @@ for (const [label, district, by] of FORCES) for (const level of [1, 2, 3, 4, 5])
   const o = got.old; const w = got.waves;
   if (w.dead) fails.push(`${label} level ${level}, ${size} home: ${w.dead} dead`);
   if (level <= 3 && size >= 3 && P(o, 'kept') - P(w, 'kept') > 15) fails.push(`${label} level ${level}, ${size} home: kept ${P(o, 'kept').toFixed(0)}% → ${P(w, 'kept').toFixed(0)}%`);
+  const twoFloor = level <= 2 ? 85 : level === 3 ? 65 : 40; // two at home struggle, but can do it (the owner, 2026-12-15)
+  if (size === 2 && P(w, 'kept') < twoFloor) fails.push(`${label} level ${level}, 2 home: kept ${P(w, 'kept').toFixed(0)}% (floor ${twoFloor}%)`);
   rows.push(`| ${label} | ${level} | ${size} | ${(w.raiders / w.n).toFixed(1)} | ${(o.rounds / o.n).toFixed(1)} → ${(w.rounds / w.n).toFixed(1)} | ${P(o, 'kept').toFixed(0)}% → ${P(w, 'kept').toFixed(0)}% | ${P(w, 'boss').toFixed(0)}% / ${w.boss ? (100 * w.bossDown / w.boss).toFixed(0) : '-'}% | ${P(o, 'down').toFixed(0)}% → ${P(w, 'down').toFixed(0)}% | ${w.dead} |`);
 }
 console.log('| force | level | home | raiders | rounds (old → waves) | hall kept | boss reached / downed | someone down | dead |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 console.log(rows.join('\n'));
-console.log(fails.length ? `\nTARGETS MISSED:\n${fails.join('\n')}` : '\nTargets met: nobody dead, the hall kept within 15 points at levels 1-3 with three or more home.');
+console.log(fails.length ? `\nTARGETS MISSED:\n${fails.join('\n')}` : '\nTargets met: nobody dead, the hall kept within 15 points at levels 1-3 with three or more home; two home kept 85% at levels 1-2, 65% at 3, 40% at 4-5.');
