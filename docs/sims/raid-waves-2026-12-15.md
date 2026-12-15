@@ -15,7 +15,7 @@ enforcer has no nerve to lose on their own, so before this the enforcers fought 
 
 **Two at home.** At level 3 and up, two people hold a big raid about half the time, against nearly always for three. Nobody dies (the
 crew pulls back and the hall shuts for a while, as a lost raid always did), and a real crew at that level carries gear the sim crew
-lacks. A big raid is the tong's rivals answering a real threat, so it should ask for a full house. The raid call still offers settling
+lacks. A big raid is the tong's rivals answering a real threat, so it should ask for a full house (the owner, after seeing this: "Keep it as is, two at home should struggle"). The raid call still offers settling
 at the door or walking out the back.
 
 Columns: raiders (in all, boss included); rounds; hall kept (won or held to the end); boss reached (the last wave came in) / boss downed;
