@@ -4,7 +4,7 @@
 // rule, the report's cause line) are in tests/runfight-sims.test.js (2026-12-09), outside the fast set. Run with: npm test
 
 import { test } from 'node:test';
-import { incidentById } from '../src/core/incidents.js';
+import { incidentById, ordersDecision } from '../src/core/incidents.js';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
 import * as M from '../src/core/mission.js';
@@ -13,6 +13,7 @@ import { autoStep, autoRun, needsPlayer } from '../src/core/autorun.js';
 import { advanceDay } from '../src/core/time.js';
 import { sendOff } from '../src/core/autorun.js';
 import { coverage } from '../src/core/squad.js';
+import { opById } from '../src/core/run.js';
 import { fightOddsFor, optionAvailable, startRound, resolveWaves, resolveOpposition } from '../src/core/fight.js';
 import { makeRng } from '../src/core/rng.js';
 import { DILEMMAS } from '../src/data/dilemmas.js';
@@ -209,13 +210,23 @@ test('hands-off, the risk level answers the van that cannot wait: cautious and s
   assert.equal(fightAnswer(am).id, 'carryOn');
 });
 
-test('death\'s door: a watched crew is asked (pull back or keep fighting; no standby rescue); a hands-off crew pulls back on its own', () => {
+test('death\'s door: a watched crew is asked (pull back, get them clear and fight on, or keep fighting; no standby rescue); a hands-off crew follows its orders', () => {
   const s = findCall('warehouse', 'door', { orders: 'steady', to: 400 });
   assert.ok(s, 'someone goes down in some fight');
   const v = M.describePending(s);
   assert.equal(v.kind, 'door');
-  assert.deepEqual(v.choices.map((c) => c.id), ['out', 'fight'], 'no standby rescue: standby rides with the van');
+  assert.deepEqual(v.choices.map((c) => c.id), ['out', 'clear', 'fight'], 'no standby rescue: standby rides with the van');
   assert.ok(v.choices.find((c) => c.id === 'fight').push);
+  assert.ok(!v.choices.find((c) => c.id === 'clear').push, 'getting them clear is not a push: nobody can die of it');
+  // Get them clear (2026-12-15): out of danger with a serious wound, off the job, and the fight goes on.
+  const cleared = M.resolvePending(s, 'clear');
+  const cx = cleared.activeMission.battle.runners.find((r) => r.id === s.activeMission.pending.opId);
+  assert.ok(cx.stable && cx.fightOn, 'dragged clear: they do not bleed and do not pull the crew back again');
+  assert.ok(!(cleared.activeMission.untreated ?? []).includes(cx.id), 'not the push-on rule');
+  assert.equal(cleared.activeMission.pending, null);
+  assert.ok(!cleared.activeMission.aborted, 'the job goes on');
+  assert.equal(opById(cleared, cx.id).condition.injury, 'serious');
+  assert.ok(opById(cleared, cx.id).condition.injuryDays >= 21);
   const id = s.activeMission.pending.opId;
   const pushed = M.resolvePending(s, 'fight');
   assert.equal(pushed.activeMission.battle.runners.find((r) => r.id === id).fightOn, true);
@@ -224,13 +235,26 @@ test('death\'s door: a watched crew is asked (pull back or keep fighting; no sta
   const out = M.resolvePending(s, 'out');
   assert.equal(out.activeMission.aborted, true);
   assert.deepEqual(out.activeMission.result.deaths, [], 'an exit saves everyone');
-  // The same fights hands-off never ask.
-  for (let seed = 1; seed <= 40; seed++) {
-    const h = begin(seed, 'warehouse', 'loud', { opts: { callIn: 'never', orders: 'steady' } });
-    h.activeMission.orders = 'steady';
-    const done = autoRun(h, 'steady');
-    assert.deepEqual(done.activeMission.result.deaths, []);
+  // The same fights hands-off never ask: Steady drags them clear and fights on, Cautious pulls back. Nobody dies either way.
+  const how = { steady: { clear: 0, back: 0 }, cautious: { clear: 0, back: 0 } };
+  for (const orders of ['steady', 'cautious']) for (let seed = 1; seed <= 40; seed++) {
+    const h = begin(seed, 'warehouse', 'loud', { opts: { callIn: 'never', orders } });
+    h.activeMission.orders = orders;
+    const done = autoRun(h, orders);
+    assert.deepEqual(done.activeMission.result.deaths, [], `${orders} seed ${seed}`);
+    for (const e of done.activeMission.events) {
+      if (e.kind === 'decision' && /clear and fight on/.test(e.choice ?? '')) how[orders].clear += 1;
+      if (e.kind === 'exit' || (e.kind === 'decision' && e.choice === 'They pull back')) how[orders].back += 1;
+    }
   }
+  assert.ok(how.steady.clear > 0, `steady got someone clear and fought on (${JSON.stringify(how)})`);
+  // Steady gets one clear a fight and pulls back on the second; committed gets every one clear.
+  assert.equal(ordersDecision('door', 'steady', { canClear: true, cleared: 0 }).id, 'clear');
+  assert.equal(ordersDecision('door', 'steady', { canClear: true, cleared: 1 }).id, 'out');
+  assert.equal(ordersDecision('door', 'committed', { canClear: true, cleared: 2 }).id, 'clear');
+  assert.equal(ordersDecision('door', 'cautious', { canClear: true }).id, 'out');
+  assert.equal(ordersDecision('door', 'steady', { canClear: false }).id, 'out', 'nobody left standing to drag them: pull back');
+  assert.equal(how.cautious.clear, 0, 'cautious never fights on one short');
 });
 
 test('commanded: Take Command changes the risk and a runner\'s orders at the round boundary; pulling back is always there', () => {

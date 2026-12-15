@@ -17,7 +17,7 @@ import { expeditionsOut } from '../core/expeditions.js';
 import { postsOut } from '../core/contracts.js';
 import { renderWord } from './tongs.js';
 import { backupBanner } from './app.js';
-import { renderMessage, crewLinks } from './messages.js';
+import { renderMessage, crewLinks, callButtons, isFightCall } from './messages.js';
 import { renderThreatLines, calls, raidCalls } from './raidcards.js';
 import { esc, pickLine, face, cityName, fillLine, andList, hallLabel, gearUi } from './shared.js';
 import { newGearLine } from './gear.js';
@@ -340,7 +340,7 @@ export const wantYou = (n) => (n ? `${NUMBER_WORDS[n] ?? `${n} things`} ${n === 
 export function answerLabel(m) {
   if (m.type === 'report') return 'Read the report';
   switch (m.kind) {
-    case 'callin': return 'Take the call';
+    case 'callin': return isFightCall(m) ? 'Watch the fight' : 'Take the call';
     case 'contract': return 'Answer the post';
     case 'expedition': return 'Answer them';
     case 'renewal': return 'Talk terms';
@@ -385,10 +385,9 @@ function deskCard(m) {
       <p class="dsig__kick"><span class="led led--danger" aria-hidden="true"></span>${esc(call ? 'Call-in' : m.kind === 'raid-warning' ? 'Raid' : 'Decision')}${job ? ` · ${esc(job)}` : ''}</p>
       <p class="dsig__title">${esc(m.subject)}</p>
       <div class="dsig__wave" aria-hidden="true">${waveBars(m.id)}</div>
-      ${call ? callProgress(m) : m.body ? `<p class="dcard__line">${esc(m.body)}</p>` : ''}
+      ${call ? `${callProgress(m)}${isFightCall(m) ? `<p class="dcard__line">${esc(m.body)}</p>` : ''}` : m.body ? `<p class="dcard__line">${esc(m.body)}</p>` : ''}
       <div class="dcard__answers">
-        ${call ? `<button class="btn btn--primary" data-action="take-call" data-id="${esc(m.payload.jobId)}">Take the call</button>
-        <button class="btn btn--ghost" data-action="open-message" data-id="${esc(m.id)}">Read it</button>`
+        ${call ? callButtons(m, { read: true })
     : `<button class="btn btn--primary" data-action="open-message" data-id="${esc(m.id)}">${esc(answerLabel(m))}</button>`}
       </div>
     </li>`;

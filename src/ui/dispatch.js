@@ -21,7 +21,7 @@ import { SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { activeRumour } from '../core/rumours.js';
 import { wordLines } from './tongs.js';
 import { backupBanner } from './app.js';
-import { renderMessage } from './messages.js';
+import { renderMessage, callButtons, isFightCall } from './messages.js';
 import { renderThreatLines, raidsNow } from './raidcards.js';
 import { districtArt } from './districtArt.js';
 import { cityMapSvg, FULL_VIEW } from './citymap.js';
@@ -133,18 +133,17 @@ function urgentCard(msg, alertList) {
   if (msg) {
     const call = msg.kind === 'callin' && msg.resolved === false && msg.payload?.jobId;
     const out = call ? crewsOut(state).find((c) => c.jobId === msg.payload.jobId) : null;
-    const kick = call ? `Call-in${out ? ` · ${out.name}` : ''}` : msg.kind === 'raid-warning' ? 'Raid warning' : 'Decision';
+    const kick = call ? `${isFightCall(msg) ? 'Fight' : 'Call-in'}${out ? ` · ${out.name}` : ''}` : msg.kind === 'raid-warning' ? 'Raid warning' : 'Decision';
     return `<div class="dsp-urgent">
         ${out ? `<span class="dsp-urgent__face">${faces(opsOf(out.crewIds), 'sm')}</span>` : ''}
         <div class="dsp-urgent__text">
           <p class="dsp-urgent__kick">${WARN_ICON}Urgent · ${esc(kick)}</p>
           <p class="dsp-urgent__title">${esc(msg.subject)}</p>
-          ${call ? callProgress(msg) : msg.kind === 'raid-warning' ? raidsNow().map((r) => `<p class="dsp-urgent__line">${esc(r.status)}</p>`).join('')
+          ${call ? `${callProgress(msg)}${isFightCall(msg) ? `<p class="dsp-urgent__line">${esc(msg.body)}</p>` : ''}` : msg.kind === 'raid-warning' ? raidsNow().map((r) => `<p class="dsp-urgent__line">${esc(r.status)}</p>`).join('')
     : msg.body ? `<p class="dsp-urgent__line">${esc(msg.body)}</p>` : ''}
         </div>
         <div class="dsp-urgent__go">
-          ${call ? `<button class="btn btn--primary" data-action="take-call" data-id="${esc(msg.payload.jobId)}">Take the call</button>
-          <button class="btn btn--ghost" data-action="open-message" data-id="${esc(msg.id)}">Read it</button>`
+          ${call ? callButtons(msg, { read: true })
     : `<button class="btn" data-action="open-message" data-id="${esc(msg.id)}">${esc(answerLabel(msg))} ›</button>`}
         </div>
       </div>`;

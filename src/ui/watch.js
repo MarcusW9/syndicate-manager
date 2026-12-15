@@ -181,7 +181,9 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
   const am = state.activeMission;
   const from = finishing?.zone ?? null;
   const out = am.out ?? [];
-  const team = opsOf(state, am.crewIds.filter((id) => !out.includes(id)));
+  // A big raid's help on its way is on the job but not here yet: no token until they come in (fightstage's enter draws it).
+  const coming = new Set((am.battle?.reinforce ?? []).filter((h) => h.help && !am.battle.runners.some((r) => r.id === h.runner.id)).map((h) => h.runner.id));
+  const team = opsOf(state, am.crewIds.filter((id) => !out.includes(id) && !coming.has(id)));
   const ow = am.overwatch ? { op: state.crew.find((o) => o.id === am.overwatch.id), kit: am.overwatch.kit } : null;
   const plan = bindSitePlan(el.querySelector('.siteplan'), {
     // a finished job stays where the crew ended up (am.zone)
@@ -194,6 +196,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     pace: () => fightPace(live?.state?.activeMission ?? state.activeMission),
     caption: (text, tier) => showCaption(el, text, tier),
     say: (entry) => commentary(el, entry),
+    crew: (id) => opsOf(live?.state ?? state, [id])[0] ?? null,
     sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
   });
   live?.unlisten?.();

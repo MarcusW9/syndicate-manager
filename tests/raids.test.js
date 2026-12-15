@@ -131,6 +131,7 @@ test('walking out: nobody hurt, the hall loses what was kept there, pays repairs
 test('holding: a fight on the hall map, whoever is home against the raiders; nobody dies unless you keep fighting with them down', () => {
   let held = 0;
   let walked = 0;
+  let big = 0;
   for (let seed = 1; seed <= 40; seed++) {
     let s = untilCall(untilWarned(withDocksHall(seed), 'docks', 9), 'docks', 9);
     const crew = s.crew.length;
@@ -139,7 +140,10 @@ test('holding: a fight on the hall map, whoever is home against the raiders; nob
     assert.equal(s.activeMission.battle.foe, 'the Wet Sleeve');
     assert.equal(s.activeMission.battle.engine, 2, 'a raid plays on the new engine (core/fight.js holdHall)');
     assert.equal(s.activeMission.battle.type, 'holdHall');
-    assert.equal(s.activeMission.battle.cap, 3, 'the door holds at the round cap');
+    // A big raid (threat 3 and up, 2026-12-15) comes in waves, and the door can only hold once the last wave is in; a smaller one holds at the round cap.
+    const b = s.activeMission.battle;
+    if (b.waves) big += 1;
+    assert.equal(b.cap, b.waves ? null : 3, 'the door holds at the round cap, or after the last wave');
     assert.ok(s.activeMission.battle.spots?.crew?.length, 'they stand on the hall map\'s spots');
     s = fight(s, { door: 'out', standoff: seed % 2 ? 'press' : 'out' });
     assert.ok(s.activeMission.done);
@@ -153,6 +157,7 @@ test('holding: a fight on the hall map, whoever is home against the raiders; nob
     if (raid.outcome === 'withdrew') { walked += 1; assert.ok(hallShut(s, 'docks')); }
   }
   assert.ok(held > 0 && walked > 0, `both ways happen (held ${held}, walked out ${walked})`);
+  assert.ok(big > 0, 'some of them are big raids');
 });
 
 test('keeping on fighting with someone down is the only way a raid can cost a life', () => {

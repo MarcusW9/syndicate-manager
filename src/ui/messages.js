@@ -28,6 +28,22 @@ import { rollDetailText } from './duel.js';
  * recruitment page (owner, 2026-11-18: a scout's report names who they looked at). The fallen and
  * freelancers stay plain text; a crew name wins over a card with the same name.
  */
+
+/** A fight call (2026-12-14, core/away.js): a crew about to fight, asking whether you want to watch. Never blocking. */
+export const isFightCall = (m) => m.kind === 'callin' && !!m.payload?.fight;
+
+/**
+ * A crew's call as buttons: a fight call offers Watch the fight and Let them fight it (watching is optional: core/away.js
+ * letThemFight plays it on their orders); any other call, Take the call (and Read it, where the card is short).
+ */
+export function callButtons(m, { read = false } = {}) {
+  const id = esc(m.payload.jobId);
+  if (isFightCall(m)) return `<button class="btn btn--primary" data-action="take-call" data-id="${id}">Watch the fight</button>
+        <button class="btn btn--ghost" data-action="let-fight" data-id="${id}">Let them fight it</button>`;
+  return `<button class="btn btn--primary" data-action="take-call" data-id="${id}">Take the call</button>${read ? `
+        <button class="btn btn--ghost" data-action="open-message" data-id="${esc(m.id)}">Read it</button>` : ''}`;
+}
+
 export function crewLinks(text) {
   const cards = cardNames(state).map((c) => [c.name, { action: 'lead-name', id: c.id }]);
   const crew = state.crew.flatMap((op) => [[op.name, op.id], [op.handle, op.id]]).filter(([n]) => n).map(([n, id]) => [n, { action: 'op-link', id }]);
@@ -63,7 +79,7 @@ export function renderMessage(m) {
       ${m.kind === 'expedition' ? renderExpeditionCall(m) : ''}
       ${m.kind === 'poach' ? renderPoach(m) : ''}
       ${m.kind === 'hall-offer' && !hallIn(state, m.payload.district) ? (canOpenHall(state, m.payload.district).ok ? `<button class="btn btn--primary" data-action="open-hall" data-id="${esc(m.payload.district)}">Open the hall · ${money(HALL_SITES[m.payload.district].deposit)}</button>` : `<p class="muted small">${esc(canOpenHall(state, m.payload.district).reason)}.</p>`) : ''}
-      ${m.kind === 'callin' && !m.resolved ? `<button class="btn btn--primary" data-action="take-call" data-id="${esc(m.payload.jobId)}">Take the call</button>` : ''}
+      ${m.kind === 'callin' && !m.resolved ? callButtons(m) : ''}
       ${m.kind === 'raid' ? renderRaidCall(m) : ''}
       ${m.kind === 'raid-warning' ? renderRaidWarning(m) : ''}
       ${jobLink}`;

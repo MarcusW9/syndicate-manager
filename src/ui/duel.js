@@ -30,6 +30,8 @@ const FOES = {
   guard: { kind: 'person', name: 'Guard', who: 'guard' },
   backup: { kind: 'person', name: 'Backup', who: 'guard' },
   hold: { kind: 'person', name: 'Holdout', who: 'guard' },
+  response: { kind: 'person', name: 'Response team', who: 'guard' }, // tech's trouble (2026-12-15)
+  blown: { kind: 'person', name: 'The muscle', who: 'guard' }, // con's trouble (2026-12-15)
   checkpoint: { kind: 'person', name: 'Checkpoint', who: 'clerk' },
   staff: { kind: 'person', name: 'Staff', who: 'clerk' },
   mark: { kind: 'person', name: 'The mark', who: 'mark' },

@@ -655,7 +655,9 @@ function planOrdersQuick(t) {
   const callIn = CALL_IN[V.plan.callIn] ? V.plan.callIn : 'risky';
   const row = (label, list, on, action) => `<div class="qorders__row"><span>${esc(label)}</span><div class="qorders__chips">${Object.entries(list).map(([k, o]) =>
     `<button class="qchip ${on === k ? 'is-on' : ''}" data-action="${action}" data-id="${k}" aria-pressed="${on === k}">${esc(o.name.replace("When it's risky", 'When risky'))}</button>`).join('')}</div></div>`;
-  return `<div class="qorders">${row('Call me in', CALL_IN, callIn, 'callin')}${callIn === 'every' ? '' : row('On their own', ORDERS, orders, 'orders')}</div>`;
+  const fights = { on: { name: 'Call me' }, off: { name: 'Their own' } }; // the short words of jobscreen.js WATCH_FIGHTS
+  const away = handsOffAllowed(t) && V.plan.mode !== 'live';
+  return `<div class="qorders">${row('Call me in', CALL_IN, callIn, 'callin')}${away ? row('Fights', fights, V.plan.watchFights === false ? 'off' : 'on', 'watchfights') : ''}${callIn === 'every' ? '' : row('On their own', ORDERS, orders, 'orders')}</div>`;
 }
 
 /** On a heist job's plan: what this prep gives the finale, or what the finale has from its prep, and a link to the

@@ -2580,6 +2580,9 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-bar .btn--ghost { border: 1px solid var(--line); background: var(--panel-2); padding: 4px 6px; text-align: center; font: 700 0.78rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.15; }
 .fs-next { font: 700 0.95rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; } .fs-next small { opacity: 0.8; }
 .fs-confirm p { margin: 0 0 6px; font-size: 0.86rem; }
+/* A big raid's help (2026-12-15): Send for help in the warm light of the door it comes through; who is on the way under the round. */
+.fs-bar .fs-helpbtn { border-color: #ffd98a; color: #ffe2a8; } .fs-helpbtn small { display: block; font: 500 0.72rem var(--body, inherit); letter-spacing: 0; text-transform: none; opacity: 0.85; }
+.fs-helpline { margin: 0; color: #ffe2a8; font-size: 0.86rem; }
 .fs-changed { margin: 0; font-size: 0.95rem; line-height: 1.4; }
 .fs-outside { margin: 0; color: var(--warn); font-size: 0.86rem; }
 .fs-mini { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; }
@@ -2910,6 +2913,14 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
    it lands, and a dying runner's face tips over slowly. Reduced motion: no slug, no slow topple (the class lands at once). */
 .fs-falling .sp-token:not(.is-lit) { filter: grayscale(1) brightness(0.4); transition: filter 0.4s; }
 .fs-falling .sp-token.is-lit { filter: drop-shadow(0 0 3px var(--accent)); }
+/* Help through the door (2026-12-15, the owner's pick "The door bursts open"): a shaft of warm light from the door, then the raiders who falter shudder. */
+.fs-doorlight { fill: #ffe2a8; opacity: 0; pointer-events: none; animation: fs-doorlight 1.9s ease-out forwards; }
+@keyframes fs-doorlight { 0% { opacity: 0; } 15% { opacity: 0.34; } 60% { opacity: 0.26; } 100% { opacity: 0; } }
+.fs-doorflash { fill: #ffe2a8; pointer-events: none; animation: fs-doorflash 0.35s ease-out forwards; }
+@keyframes fs-doorflash { from { opacity: 0.5; } to { opacity: 0; } }
+.sp-token.fs-falter { animation: fs-falter 0.45s ease-in-out 2; }
+@keyframes fs-falter { 0%, 100% { translate: 0 0; } 25% { translate: -2px 0; } 75% { translate: 2px 0; } }
+@media (prefers-reduced-motion: reduce) { .fs-doorlight, .fs-doorflash, .sp-token.fs-falter { animation: none; } }
 .fs-falling .sp-token .sp-face { transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.3, 1), filter 1.4s; }
 .sp-token.fs-dying:not(.fs-foe) .sp-face { transform-box: view-box; transform-origin: 0 0; transform: rotate(80deg) translate(1.2px, -1.4px) scale(0.92); }
 .fs-slug { stroke: #fff; stroke-width: 1.4; stroke-linecap: round; filter: drop-shadow(0 0 2px var(--accent)); }
@@ -4165,6 +4176,13 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-urgent__go { flex: none; display: flex; flex-direction: column; gap: 6px; }
 .dsp-urgent__go .btn { min-height: var(--tap); }
 .dsp-urgent__more { flex: none; font-family: var(--display, inherit); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; }
+/* A narrow card (a phone held sideways puts it in a ~350px column, 2026-12-14): the answers go under the text, as on a phone,
+   by the card's own width rather than the screen's. */
+.dsp-urgent { flex-wrap: wrap; container-type: inline-size; }
+@container (max-width: 560px) {
+  .dsp-urgent__go { flex-direction: row; flex-basis: 100%; }
+  .dsp-urgent__go .btn { flex: 1; }
+}
 @media (max-width: 639px) {
   .dsp-urgent { flex-wrap: wrap; }
   .dsp-urgent__go { flex-direction: row; width: 100%; }

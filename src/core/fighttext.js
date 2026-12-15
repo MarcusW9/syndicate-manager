@@ -35,8 +35,8 @@ export const kindWord = (kind) => FIGHT_TEXT[`kind.${kind}`] ?? kind;
 /** An enemy kind as a plural word, for a list in a sentence ("security guards"). */
 export const kindPlural = (kind) => FIGHT_TEXT[`kind.${kind}.plural`] ?? `${kindWord(kind)}s`;
 
-/** One enemy as the feed names it: the kind word and its number ("security guard 2"). */
-export const enemyName = (kind, n) => `${kindWord(kind)} ${n}`;
+/** One enemy as the feed names it: the kind word and its number ("security guard 2"); a one-of-a-kind boss by its name ("the Red Pole"). */
+export const enemyName = (kind, n) => FIGHT_TEXT[`kind.${kind}.one`] ?? `${kindWord(kind)} ${n}`;
 
 /** Names as a list in a sentence: "Jax", "Jax and Velvet", "Jax, Velvet and Static". */
 export const nameList = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);

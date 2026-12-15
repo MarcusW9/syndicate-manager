@@ -29,6 +29,7 @@ Rumours are street talk: the game never confirms them (no supernatural, and no p
 
 **Triads and gangs**
 - **A gang remembers a tong that hurts its business.** With a big enough grudge it sends its people through the door of that tong's hall on its own turf: Red Lantern enforcers in the Docks, Silver Fan collectors in the Night Market and the Basin's Undercroft. Gangs expect settlements; tribute calls it off and eases the grudge. The Brass Anchor Society never raids a tong's hall.
+- **A gang runs on favours and debt… …and holds its turf through old ranks, grudges, and who pays on time.** As retaliation, some gangs will sometimes raid when the threat is deemed serious enough, sending their elite forces through: the Red Lanterns send their **Red Pole** (hung gwan, 紅棍) with steel and bare knuckles, while the Silver Fan Circle sends their **White Paper Fan** (baak ji sin, 白紙扇) to pull strings from behind charcoal-suited collectors carrying fan lapel pins and balance readers. (Owner's lore, 2026-12-15.)
 - **The Red Lanterns, the Docks.** Want every land cargo route and protection fee on the southern waterfront. Earn from road tolls on container trucks, dockside rackets and counterfeit hardware. Small crews are junior licensees: pay the toll on time, respect the incense, and they share dock gossip. *Rumour:* their dragon head consults a blind fortune-teller in the container yards before every big hijacking.
 - **The Silver Fan Circle, Night Market.** Wants the underground credit economy and the counterfeit luxury trade. Earns from high-interest street loans, gambling parlours and fake designer implants. Small crews are walk-in debtors or runners who clear their tabs with messy collection work. *Rumour:* lose at mahjong to the elders on the third floor and you pay with your biometric keys.
 - **The Brass Anchor Society, Old Town.** Wants Old Town left to itself and its businesses safe from corporate buyouts. Earns from dai pai dong protection fees, herbal-shop levies and old-school mediation; Auntie Fung is a senior elder, and her tea shops are its front room. Small crews get warm, suspicious paternalism: prove yourself over a bowl of beef chow fun and they'll back you in a brawl. *Rumour:* they hold handwritten debt ledgers from the 2052 blackout that could ruin any developer trying to buy out Old Town.
@@ -627,7 +628,7 @@ Nothing in Lantern Bay is offline. A runner **on the wire** sits in the van or a
 A crew's tech runner can also carry an **overload rig**, a deck-linked emitter that sends a spike through whatever a target is wired into: implants, optics, a drone's board, the nerves behind them. It only lands properly on someone already in trouble. A burn, a bad dose, a pin or a scare has already left their load weak, and the spike takes the rest. The discharge hangs over the target as a blue haze.
 
 ## Weapons and drones
-Guns are ordinary kit for anyone who works for money: second-hand pistols in waistbands at the Docks, smartlinked rifles in Glass Heights security lockers, printed receivers sold under the counter in the Night Market. Owning one isn't the crime; being noticed using one is. Shots fired bring the Harbour Police and the cameras, so pros prefer a quiet way in and save the gun for when it goes wrong. Drones are everywhere: corporate delivery swarms, police spotters, and patched-together street drones flown off a cheap implant, which costs the pilot neural load.
+Guns are ordinary kit for anyone who works for money: second-hand pistols in waistbands at the Docks, smartlinked rifles in Glass Heights security lockers, printed receivers sold under the counter in the Night Market. Owning one isn't the crime; being noticed using one is. Shots fired bring the Harbour Police and the cameras, so pros prefer a quiet way in and save the gun for when it goes wrong. Drones are everywhere: corporate delivery swarms, police spotters, and patched-together street drones flown off a cheap implant, which costs the pilot neural load. When a police raid goes badly, the police call in a gun drone in police colours. Veridian-Apex's guards in Glass Heights field a heavier one, the Juggernaut. (Owner's lore, 2026-12-15.)
 
 Close weapons come from the same stalls. Night Market workshops wire light channels into second-hand training rods and link them with braided cable. A plain pair is steel and tape; a checked one glows when it moves. Some former Cloud Stair lay students carry a pair; the monks teach open hands and would rather not know. (Owner, 2026-12-02: the nunchaku.)
 
@@ -1217,7 +1218,11 @@ crews at "neural-load checks"; a hot district brings a raid on a tong's hall, an
 the Wet Sleeve, on its own patch, will sell one off; the Racing Association's security
 guards the Basin's course but never raids a hall). A gang with a grudge against a tong
 raids its hall on the gang's own turf and expects a settlement; the Brass Anchor never
-raids. Institution: Lantern Bay Racing Association (racing and the city's licensed-gambling
+raids. Raid escalations: As retaliation, gangs sometimes raid when the threat is deemed
+serious enough, sending their elite forces through (the Red Pole for the Red Lanterns or
+the White Paper Fan for the Silver Fan), while bad police raids call in a police-coloured
+gun drone, and Veridian-Apex guards in Glass Heights field heavier Juggernauts.
+Institution: Lantern Bay Racing Association (racing and the city's licensed-gambling
 monopoly, defended hard through lawyers, landlords and suppliers; its money funds clinics,
 training and storm relief; independent, no megacorp owns it, deep in the MDA; fears race
 fixing above all; hires tongs as contractors). Wildcard: Ghost Circuit (data liberators in Old Town's

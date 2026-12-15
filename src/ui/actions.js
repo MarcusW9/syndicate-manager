@@ -21,11 +21,11 @@ import { templateById } from '../core/jobs.js';
 import { resolveDecision } from '../core/decisions.js';
 import { swearIn } from '../core/oath.js';
 import { money } from '../core/money.js';
-import { startMission, resolvePending, runBattle, handOffFight, pullBack, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
+import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
 import { fightTap, takeOrders } from './fightorders.js';
 import { fightScreenTap, takeFightChange } from './fightscreen.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
-import { takeCall, letThemRun, takeCommand } from '../core/away.js';
+import { takeCall, letThemRun, takeCommand, letThemFight } from '../core/away.js';
 import { assignSlot, planKit, planLeaders } from './board.js';
 import { startPlan, jossPicks } from './plan.js';
 import { gearPlace } from './gear.js';
@@ -389,7 +389,7 @@ export function onClick(e) {
       V.readMemo = null; V.readBefore = null; // a fresh plan: nothing to compare with yet
       V.whyOpen = false; // the bar starts with one line on every job
       V.jossSig = null;
-      V.plan = { jobId: id, crew: [], approach: 'stealth', orders: 'steady', callIn: 'risky', mode: 'away',
+      V.plan = { jobId: id, crew: [], approach: 'stealth', orders: 'steady', callIn: 'risky', mode: 'away', watchFights: true, // call me to watch fights: on by default (owner, 2026-12-14)
         overwatch: null, kit: null, wheels: null, standby: null, leader: null, chairLeads: false, reading: null };
       if (job) startPlan(job);
       break;
@@ -457,6 +457,7 @@ export function onClick(e) {
     }
     case 'orders': V.plan.orders = id; break;
     case 'callin': V.plan.callIn = id; break;
+    case 'watchfights': V.plan.watchFights = id === 'on'; break;
     case 'mode': V.plan.mode = id; break; // send them away, or watch live (DESIGN.md 2026-11-04)
     case 'kit': V.plan.kit = id; break;
     case 'open-side': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { taskId: id, crew: [] }; break;
@@ -556,6 +557,7 @@ export function onClick(e) {
     case 'fs-next': return setState(runBattle(state, takeFightChange(state.activeMission)));
     case 'fs-handoff': return setState(runBattle(handOffFight(state), takeFightChange(state.activeMission)));
     case 'fs-pull': takeFightChange(state.activeMission); return setState(pullBack(state));
+    case 'fs-help': return setState(sendHelp(state)); // a big raid's Send for help (2026-12-15); the draft orders stay for Next round
     case 'fight-go': return setState(runBattle(state, takeOrders()));
     case 'fight-auto': takeOrders(); return setState(runBattle(state, {}));
     case 'fight-hand-off': takeOrders(); return setState(runBattle(handOffFight(state), {}));
@@ -566,6 +568,7 @@ export function onClick(e) {
     case 'finale-close': closeFinale(); return;
     // Away crews calling in (core/away.js): take the call, then hand it back or take command.
     case 'take-call': V.openMessageId = null; return setState(takeCall(state, id));
+    case 'let-fight': V.openMessageId = null; return setState(letThemFight(state, id)); // a fight call let go (2026-12-14): they fight it on their orders
     // A warned raid's plan, set from its card or the one-off fixer call (the call is still made at the door).
     case 'raid-post': { const [rid, slot] = id.split('|'); return setState(cycleRaidPost(state, rid, slot)); }
     case 'raid-plan': { const [rid, plan] = id.split('|'); return setState(setRaidPlan(state, rid, plan)); }
@@ -647,7 +650,7 @@ export function onClick(e) {
 }
 
 /** The planning screen's squad options for startMission / sendOff. */
-const planOpts = () => ({ overwatch: V.plan.overwatch ? { id: V.plan.overwatch, kit: planKit(V.plan, state.crew.find((o) => o.id === V.plan.overwatch)) } : null, van: V.plan.wheels ?? null, callIn: V.plan.callIn ?? 'risky', orders: V.plan.orders ?? 'steady',
+const planOpts = () => ({ overwatch: V.plan.overwatch ? { id: V.plan.overwatch, kit: planKit(V.plan, state.crew.find((o) => o.id === V.plan.overwatch)) } : null, van: V.plan.wheels ?? null, callIn: V.plan.callIn ?? 'risky', orders: V.plan.orders ?? 'steady', watchFights: V.plan.watchFights !== false,
   ...(() => { const l = planLeaders(V.plan, state.crew); return { leader: l.inside, chair: l.chair }; })() }); // the Command strip (slice 3)
 
 export function onImportFile() {

@@ -293,6 +293,8 @@ export function likelyKinds(b) {
 
 /** Does this kind break and run when too few of its sort are left? (hired guns and the standard force; `hiredTotal` counts them per group, the name kept for saved fights.) */
 export const breaks = (kind) => ENEMIES[kind]?.fleeBelow != null;
+/** A machine (a drone, the gun drones): it never breaks and runs, even when a raid's boss is down. */
+const isSynthetic = (kind) => (ENEMIES[kind]?.foeTags ?? []).includes('synthetic');
 
 /**
  * A new enemy. arriving: it came in during the fight (a backup call, the alarm or pressure clock, a wave) and spends
@@ -300,16 +302,42 @@ export const breaks = (kind) => ENEMIES[kind]?.fleeBelow != null;
  * and it cannot flee that round. group: who it breaks with (3c): 0 for the starting enemies, a new number for each
  * round's batch of arrivals, each pressure arrival and each wave (b.nextGroup).
  */
-export function newEnemy(b, kind, rng, { arriving = false, group = 0 } = {}) {
+export function newEnemy(b, kind, rng, { arriving = false, group = 0, body = null } = {}) {
   const def = ENEMIES[kind];
   const step = b.toughness ?? 0; // the job's threat made them tougher (2026-11-18): arrivals too
-  const hp = def.hp + step * TOUGHNESS.hpStep;
-  const e = { n: b.enemies.length + 1, kind, hp, max: hp, absorb: (def.absorb ?? 0) + (step >= TOUGHNESS.plateAtStep ? 1 : 0), cover: def.cover, out: false, fled: false, deck: shuffle([...def.deck], rng), di: 0, approaching: arriving, group, infected: null, burning: null, marked: null, exposed: null, shaken: null, pinned: null, chilled: null, frozen: null };
+  // body: { hp, absorb } a raid in waves sets from the tong's division (raidBody), in place of the kind's own and the threat's step.
+  const hp = body?.hp ?? def.hp + step * TOUGHNESS.hpStep;
+  const e = { n: b.enemies.length + 1, kind, hp, max: hp, absorb: body?.absorb ?? (def.absorb ?? 0) + (step >= TOUGHNESS.plateAtStep ? 1 : 0), ...(body?.hit != null ? { hit: body.hit } : {}), ...(def.foeTags?.includes('boss') ? { boss: true } : {}), cover: def.cover, out: false, fled: false, deck: shuffle([...def.deck], rng), di: 0, approaching: arriving, group, infected: null, burning: null, marked: null, exposed: null, shaken: null, pinned: null, chilled: null, frozen: null };
   b.enemies.push(e);
   if (breaks(kind)) b.hiredTotal[group] = (b.hiredTotal[group] ?? 0) + 1;
   return e;
 }
 const newGroup = (b) => { b.nextGroup = (b.nextGroup ?? 1) + 1; return b.nextGroup - 1; };
+
+/**
+ * A big raid's waves (2026-12-15; data/raids.js RAID_WAVES, built by core/raids.js raidWaves). b.waves: { left: [{ kinds }], every, next,
+ * capAfter, body: { hp, absorb, hit, boss } }. `hit`: what a raider's shot takes at most (never more than its kind's own). A raider's body comes from the tong's division: the boss its own (plus its kind's `bossExtra`),
+ * a kind behind more plates than a plain officer (the riot officer) one plate more than the rest. Spawns one wave as a new group.
+ */
+const raidBody = (w, kind) => {
+  const def = ENEMIES[kind];
+  if (def.foeTags?.includes('boss')) return { hp: w.body.boss.hp + (def.bossExtra?.hp ?? 0), absorb: w.body.boss.absorb + (def.bossExtra?.absorb ?? 0) };
+  return { hp: w.body.hp, absorb: w.body.absorb + ((def.absorb ?? 0) >= 2 ? 1 : 0), ...(w.body.hit != null ? { hit: Math.min(w.body.hit, ENEMY_HIT[kind]) } : {}) };
+};
+function raidWave(b, rng, arriving, say = silent, kindWord = (k) => k) {
+  const w = b.waves;
+  const { kinds } = w.left.shift();
+  const group = arriving ? newGroup(b) : 0;
+  for (const kind of kinds) {
+    const e = newEnemy(b, kind, rng, { arriving, group, body: raidBody(w, kind) });
+    if (arriving) say('arrive', e.boss ? 'raidBoss' : 'wave', { kind: kindWord(e.kind), n: e.n, enemy: enemyName(e.kind, e.n) }, e.boss ? { enemy: e.n } : {});
+  }
+  w.wave = (w.wave ?? 0) + 1;
+  w.next = b.round + w.every;
+  if (!w.left.length) b.cap = b.round + w.capAfter; // the last wave is in: they back off this many rounds later if the door holds
+}
+/** The White Paper Fan's rally: the extra HP a shot from this kind hits for while a raider with `rally` for it stands (ENEMIES.whiteFan). */
+const rallyHit = (b, e) => b.enemies.reduce((n, x) => n + (!x.out && !x.fled && ENEMIES[x.kind]?.rally?.kinds.includes(e.kind) ? ENEMIES[x.kind].rally.hit : 0), 0);
 
 /**
  * A recipe's waves as one fight meets them (wave ranges, 2026-12-03). In data/fights.js FIGHT_RECIPES a wave's `count` and `round` may be
@@ -363,7 +391,7 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null }, rng) {
   const def = FIGHTS[type];
   const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
@@ -401,12 +429,19 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
   if (standbyOp) b.standby = runnerOf(standbyOp, approach, b.runners.length);
   // Help sent to a hit post (core/contracts.js, 2026-11-21): each joins at the start of their round.
   if (reinforce?.length) b.reinforce = reinforce.map(({ op, round }, i) => ({ runner: runnerOf(op, approach, b.runners.length + i), round }));
+  // Help a big raid can send for (2026-12-15): who could come from another hall, and how many rounds after the call (sendForHelp).
+  if (help?.length) b.help = { offer: help.map(({ op, delay }, i) => ({ runner: runnerOf(op, approach, b.runners.length + (b.reinforce?.length ?? 0) + i), delay })), sent: null };
   if (type === 'holdHack') {
     const tech = [...b.runners].sort((x, y) => (y.role === 'tech') - (x.role === 'tech') || sv(y, 'tech') - sv(x, 'tech') || bySeat(x, y))[0];
     b.goal.protect = tech?.id ?? null;
   }
   if (type === 'holdHall' && raid) {
-    for (const kind of raid.kinds ?? Array(raid.count).fill(raid.kind)) newEnemy(b, kind, rng); // kinds (2026-12-11, core/raids.js raidKinds); kind × count before
+    if (raid.waves) {
+      // A big raid comes in waves (2026-12-15): the first is at the door, the rest follow (startRound); the door holds only after the last.
+      b.waves = { left: raid.waves.left.map((x) => ({ kinds: [...x.kinds] })), every: raid.waves.every, capAfter: raid.waves.capAfter, body: raid.waves.body, next: 0, wave: 0 };
+      b.cap = null;
+      raidWave(b, rng, false);
+    } else for (const kind of raid.kinds ?? Array(raid.count).fill(raid.kind)) newEnemy(b, kind, rng); // kinds (2026-12-11, core/raids.js raidKinds); kind × count before
     b.orders = defaultOrders(b);
     b.showcaseSeed = Math.floor(rng() * 2 ** 32);
     return b;
@@ -595,6 +630,8 @@ export function telegraph(b, rng) {
     // no threat, and no target roll either (the target roll is never drawn for an approaching enemy, whatever the card).
     // Radio cards (backup, alarm) are played as normal.
     if (e.approaching && THREATS[kind].target === 'runner') continue;
+    // Faltered (2026-12-15): help came through the door this round, and this raider's card is spent unplayed.
+    if (e.faltered === b.round) continue;
     // Pinned (2026-12-06) with no action lost yet: the card is spent unplayed, whatever it is, and the pin is used up.
     if (e.pinned && !e.pinned.spent) { e.pinned.spent = b.round; continue; }
     // Frozen (2026-12-11) with no action lost yet: the same, the card spent unplayed.
@@ -610,7 +647,7 @@ export function telegraph(b, rng) {
     }
     if (THREATS[kind].target === 'runner' && !target) continue;
     const t = { id: `${b.round}.${e.n}`, kind, enemy: e.n, target, shieldedBy: null, cancelled: false, shown: null, hit: 0 };
-    if (kind === 'aim') { t.shown = aimChance(b, runner(b, target)); t.hit = ENEMY_HIT[e.kind] + spread(rng, ENEMY_HIT[e.kind]); }
+    if (kind === 'aim') { t.shown = aimChance(b, runner(b, target)); t.hit = (e.hit ?? ENEMY_HIT[e.kind]) + spread(rng, e.hit ?? ENEMY_HIT[e.kind]) + rallyHit(b, e); } // e.hit: a big raid's raider (raidBody)
     // Chilled before its card came up: the card is held at the draw and comes next round, late. It is never this round's threat, so nothing
     // shows it as incoming (what was shown is what is rolled); the round's line `chillHeld` and the enemy's card say it is held.
     if (e.chilled && !e.chilled.held && e.chilled.late == null) { e.chilled.held = { kind, target, hit: t.hit }; e.chilled.heldRound = b.round; e.chilled.heldAtDraw = true; continue; }
@@ -1224,6 +1261,43 @@ const wordOf = (key, slots) => (wordless ? '' : lineText(key, slots));
 /** A line's slots with the fight's pickup word, only where it isn't the van (so the van's lines, and their variant picks, stay as they were). */
 const withRide = (b, slots) => (b.ride ? { ...slots, ride: b.ride } : slots);
 
+/** Can this fight still send for help? (a big raid's offer, not yet sent, the fight not over) */
+export const canSendHelp = (b) => !!b?.help?.offer?.length && b.help.sent == null && !b.end;
+
+/**
+ * Send for help (2026-12-15; the owner: "you can send reinforcements, from another hall"): everyone in the raid's offer sets out now
+ * and comes in at the start of the round `delay` rounds on (startRound, through b.reinforce). Once a fight. Returns the lines to show.
+ */
+export function sendForHelp(b) {
+  if (!canSendHelp(b)) return [];
+  b.help.sent = b.round;
+  b.reinforce = [...(b.reinforce ?? []), ...b.help.offer.map((o) => ({ runner: o.runner, round: b.round + o.delay, help: true }))];
+  const byDelay = new Map();
+  for (const o of b.help.offer) byDelay.set(o.delay, [...(byDelay.get(o.delay) ?? []), o.runner.handle]);
+  return [...byDelay].sort((x, y) => x[0] - y[0]).map(([n, who], i) => {
+    const slots = { who: nameList(who), n };
+    const key = (n === 1 ? 'helpCalledOne' : 'helpCalled') + (i ? 'Also' : ''); // "Help is on the way" said once
+    return { kind: 'standby', key, slots, help: true, text: wordless ? '' : lineText(key, slots) };
+  });
+}
+
+/**
+ * Help comes through the door (2026-12-15): the first in drags anyone down and not yet safe clear (stable: no bleeding), and the
+ * biggest group of raiders who are people (not a boss, not a machine) falters: their cards this round are spent unplayed (telegraph).
+ */
+function helpArrives(b, came, say) {
+  for (const t of b.runners.filter((x) => x.down && !x.stable && !x.dead && !x.withdrawn)) {
+    t.stable = true;
+    say('standby', 'helpClears', { who: came[0].handle, target: t.handle }, { actor: came[0].id, target: t.id, help: true });
+  }
+  const groups = new Map();
+  for (const e of enemiesUp(b)) if (!e.boss && !(ENEMIES[e.kind]?.foeTags ?? []).includes('synthetic')) groups.set(e.group ?? 0, [...(groups.get(e.group ?? 0) ?? []), e]);
+  const pick = [...groups].sort((x, y) => y[1].length - x[1].length || y[0] - x[0])[0]?.[1];
+  if (!pick) return;
+  for (const e of pick) e.faltered = b.round;
+  say('standby', 'helpFalter', { enemies: nameList(pick.map((e) => enemyName(e.kind, e.n))), who: came[0].handle }, { enemies: pick.map((e) => e.n), help: true });
+}
+
 /**
  * Begin the next round: arrivals, the standby going out, someone climbing back out of the van, the van
  * special, then the telegraph (draws from rng). After this the previews and the call-in checks work.
@@ -1252,11 +1326,16 @@ export function startRound(b, rng) {
     b.recipe.waves = b.recipe.waves.filter((x) => x.round > b.round);
     if (!b.recipe.waves.length) b.recipe = null;
   }
+  // A big raid's next wave: when it is due, or at once when every raider already in is down or gone.
+  if (b.waves?.left.length && (b.round >= b.waves.next || !enemiesUp(b).length)) raidWave(b, rng, true, say, kindWord);
   for (const e of b.enemies) if (e.approaching && !e.out && !e.fled) say('approach', 'approach', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n });
+  const helpIn = [];
   for (const h of (b.reinforce ?? []).filter((x) => x.round <= b.round && !x.in)) {
     h.in = true; b.runners.push(h.runner);
-    say('standby', 'reinforceIn', { who: h.runner.handle });
+    if (h.help) helpIn.push(h.runner);
+    say('standby', h.help ? 'helpIn' : 'reinforceIn', { who: h.runner.handle }, h.help ? { actor: h.runner.id, help: true } : {});
   }
+  if (helpIn.length) helpArrives(b, helpIn, say);
   if (b.standby && !b.standbyOut && boardingStage(b) && outsideDown(b).length) {
     b.standbyOut = true; b.runners.push(b.standby);
     say('standby', 'standbyOut', { who: b.standby.handle });
@@ -1939,7 +2018,12 @@ export function playRound(b, rng) {
     } else if (t.kind === 'backup') {
       if (b.lead?.chair) b.lead.cut = b.round + 1; // a radio call got through: the chair's link is down next round (slice 3)
       if (b.extras < b.maxExtra) { b.extras += 1; b.arriving.push(e.kind); say('radio', 'backupCalled', { enemy: E(e.n) }, { enemy: e.n }); }
-    } else if (t.kind === 'alarm') { alarms += 1; if (b.lead?.chair) b.lead.cut = b.round + 1; }
+    } else if (t.kind === 'alarm') {
+      alarms += 1; if (b.lead?.chair) b.lead.cut = b.round + 1;
+      // A raider who calls more in (the White Paper Fan, who comes with the last wave): one more of its kind is on the way.
+      const calls = ENEMIES[e.kind]?.callsIn;
+      if (calls && b.extras < b.maxExtra) { b.extras += 1; b.arriving.push(calls); say('radio', 'callsOne', { enemy: E(e.n), kind: wordless ? null : kindWordOf(calls) }, { enemy: e.n }); }
+    }
   }
   for (const e of b.enemies) if (e.pinned?.spent != null) e.pinned = null; // a pin that cost its action this round is gone
   for (const e of b.enemies) {
@@ -1976,6 +2060,15 @@ export function playRound(b, rng) {
   }
   // 3c: the hired and the standard force break and run per group, when too few of that group are left (hired's threshold).
   // An enemy in its approach round never runs (this check comes before `approaching` is cleared below). A lone arrival never runs.
+  // A big raid's boss is down (2026-12-15): every raider who is a person runs, whatever their group or nerve (a Red Lantern enforcer
+  // too); a machine fights on, and the line says so.
+  if (b.waves && !b.waves.broke && b.enemies.some((e) => e.boss && (e.out || e.fled))) {
+    b.waves.broke = true;
+    const going = enemiesUp(b).filter((e) => !isSynthetic(e.kind));
+    for (const e of going) { e.fled = true; fled.push(e.n); }
+    const key = !going.length ? 'bossDown' : enemiesUp(b).length ? 'bossDownFledDrones' : 'bossDownFled';
+    say('flee', key, { enemy: E(b.enemies.find((e) => e.boss).n) });
+  }
   for (const [g, total] of Object.entries(b.hiredTotal)) {
     const up = enemiesUp(b).filter((e) => breaks(e.kind) && (e.group ?? 0) === Number(g));
     const going = up.filter((e) => !e.approaching);
@@ -2064,7 +2157,7 @@ function checkEnd(b, rng, say) {
   // The yard: won by rout, every enemy out or fled and none on the way (the pressure clock may still bring more before then).
   if (b.type === 'holdYard' && !enemiesUp(b).length && !b.arriving.length) return finish(b, 'won', 'end.routed');
   // The hall: won by rout, or held when the raiders back off at the round cap with the door still ours.
-  if (b.type === 'holdHall' && !enemiesUp(b).length) return finish(b, 'won', 'end.routed');
+  if (b.type === 'holdHall' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.routed');
   if (b.type === 'holdHall' && b.cap && b.round >= b.cap && standing(b).length) return finish(b, 'held', 'end.held');
   if (boardingStage(b) && !standing(b).length && !outsideDown(b).length) {
     const lost = b.runners.filter((r) => r.dead || r.withdrawn);

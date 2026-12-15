@@ -22,7 +22,7 @@ import { BATTLE } from '../data/battle.js';
 import { setInjury, worsenInjury, effectiveStat } from './crew.js';
 import { XP } from './development.js';
 import { noteInjury } from './earned.js';
-import { ALERT_MAX } from './incidents.js';
+import { ALERT_MAX, ordersDecision } from './incidents.js';
 import { overwatchOf } from './battle.js';
 import { fightLeadOf } from './lead.js';
 import { FIGHT, FIGHT_JOBS } from '../data/fights.js';
@@ -64,7 +64,22 @@ export function stageOf(b, actions = null) {
   for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : null }); } // gun: which gun sound (ui/sound.js); picture only
   for (const e of b.enemies) { const u = lay.units[enemyUnit(e.n)]; units[enemyUnit(e.n)] = trim({ side: 'enemy', n: e.n, kind: e.kind, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, entrance: u.entrance }); }
   const p = lay.points;
-  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, units };
+  // A big raid's help comes in through the back door (2026-12-15, the owner's pick "The door bursts open"): a point behind where the
+  // helpers stand, on the far side from the raiders, so their light and their run-in come from behind the crew. Picture only.
+  let door = null;
+  if (b.help) {
+    const mid = (us) => (us.length ? [us.reduce((n, u) => n + u.at[0], 0) / us.length, us.reduce((n, u) => n + u.at[1], 0) / us.length] : null);
+    const helpIds = new Set((b.reinforce ?? []).filter((h) => h.help).map((h) => h.runner.id));
+    const all = Object.entries(units).filter(([, u]) => u.at);
+    const foe = mid(all.filter(([, u]) => u.side === 'enemy').map(([, u]) => u));
+    const ours = all.filter(([id, u]) => u.side === 'crew' && helpIds.has(id)).map(([, u]) => u);
+    const near = mid(ours.length ? ours : all.filter(([, u]) => u.side === 'crew').map(([, u]) => u));
+    if (near && foe) {
+      const dx = near[0] - foe[0], dy = near[1] - foe[1], L = Math.hypot(dx, dy) || 1;
+      door = [Math.round(near[0] + (dx / L) * 40), Math.round(near[1] + (dy / L) * 40)];
+    } else door = p.van;
+  }
+  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), units };
 }
 
 /** The screens' view of any fight: engine 2 as the snapshot, engine 1 as it is. */
@@ -202,7 +217,31 @@ export function runFight(prev, change = {}) {
     am.pending = { kind: 'dilemma', id: due.id, key: due.key, day: state.day, slots: slotsFor(b, due), subjects: due.subjects };
     return state;
   }
+  // Hands-off (2026-12-15): a crew left to fight a big raid sends for help itself as soon as anyone is hit. Any later and it comes too late:
+  // one round can take someone from half to down, and a steady crew pulls out that round (docs/sims/raid-help-2026-12-15.md).
+  // Hit means hit in this fight: someone who came in carrying an old wound has not been hit yet (b.help.hp0, their HP when first asked).
+  if (b.auto && b.help && !b.help.hp0) b.help.hp0 = Object.fromEntries(b.runners.map((r) => [r.id, r.hp]));
+  const hurt = b.auto && Fight.canSendHelp(b) && b.runners.find((r) => !r.dead && !r.withdrawn && (r.down || r.hp < (b.help.hp0[r.id] ?? r.max)));
+  if (hurt) { b.startLines.push({ kind: 'standby', key: 'helpCalledAuto', slots: { target: hurt.handle }, help: true, text: lineText('helpCalledAuto', { target: hurt.handle }) }); callHelp(state, am); }
   return playOn(state, am, rng);
+}
+
+/** Send for help in a big raid (2026-12-15): Fight.sendForHelp, and the helpers join the job (its crew, out for the day). Mutates state. */
+function callHelp(state, am) {
+  const b = am.battle;
+  const offer = b.help.offer.map((o) => o.runner.id);
+  b.startLines.push(...Fight.sendForHelp(b));
+  am.crewIds = [...am.crewIds, ...offer.filter((id) => !am.crewIds.includes(id))];
+  for (const id of offer) { const op = opById(state, id); if (op) op.condition.awayUntil = Math.max(op.condition.awayUntil ?? 0, state.day + 1); }
+}
+
+/** The player sends for help between rounds of a big raid (the fight screen's Send for help). Returns a new state. */
+export function sendHelp(prev) {
+  const am0 = prev.activeMission;
+  if (!am0?.battle || am0.battle.engine !== 2 || am0.pending || !Fight.canSendHelp(am0.battle)) return prev;
+  const state = copyStepState(prev);
+  callHelp(state, state.activeMission);
+  return state;
 }
 
 /** The round itself, once nothing is waiting on a call: play it, record it, and see whether the fight is over. */
@@ -245,14 +284,42 @@ function afterRound(state, am) {
   if (!end) { drawAhead(state, am); return state; }
   // Death's door: someone went down and the crew would pull back. A watched crew asks first (the player's call;
   // the death rule); a hands-off one pulls back on its own, as hands-off crews always have.
-  if (end.result === 'extracted' && am.callIn !== 'never') {
+  // A hands-off crew decides on its orders: Steady drags them clear and fights on, Cautious pulls back (2026-12-15).
+  if (end.result === 'extracted') {
     const downed = b.runners.find((x) => x.down && !x.dead && !x.fightOn && !(x.stable && b.type === 'holdHack' && b.stage === 1)); // on the way out a runner the medic has steadied is not at death's door
-    if (downed) { b.end = null; am.pending = { kind: 'door', opId: downed.id, day: state.day }; return state; }
+    if (downed && am.callIn !== 'never') { b.end = null; am.pending = { kind: 'door', opId: downed.id, day: state.day }; return state; }
+    if (downed && ordersDecision('door', am.orders ?? 'steady', { canClear: canClear(b, downed.id), cleared: clearedIn(b) }).id === 'clear') {
+      b.end = null;
+      clearDowned(state, am, downed, { why: 'Someone went down, so they dragged them into cover and fought on one short.' });
+      return afterRound(state, am); // anyone else down is the orders' call too
+    }
   }
   // On the way out the hack is already done: breaking off keeps the objective (and the pay), at the cost of whoever is down.
   if (GOES_ON.has(end.result) || (end.result === 'extracted' && b.type === 'holdHack' && b.stage === 1)) return endFight(state, am);
   // The fight card already says why (the retreat's text); the exit card adds only the call and the cost, never the same sentence again (2026-11-19).
   return retreatFight(state, am, { text: end.text, choice: 'They pull back', why: null });
+}
+
+/** Can the crew drag this downed runner clear and fight on? Only with someone else still standing in the fight. */
+/** How many are already out of it, dragged clear (or pushed on for and then steadied: orders never push, so for a hands-off crew these are its clears). */
+export const clearedIn = (b) => (b?.runners ?? []).filter((r) => r.down && r.fightOn && r.stable && !r.dead).length;
+export const canClear = (b, id) => !!b && b.runners.some((r) => r.id !== id && !r.down && !r.dead && !r.withdrawn && !r.aboard);
+
+/**
+ * Get them clear and fight on (2026-12-15): the downed runner is dragged into cover, out of danger (stable: they do not
+ * bleed, and nobody fights over them) with a serious wound, and sits out the rest of the job; the crew fights on one short.
+ * fightOn keeps them from pulling the crew back again. fightInjuries notes the wound and takes them off the job.
+ */
+function clearDowned(state, am, x, { text = null, choice = null, why = null } = {}) {
+  const op = opById(state, x.id);
+  x.fightOn = true;
+  x.stable = true;
+  setInjury(op, 'serious');
+  op.condition.injuryDays = Math.max(op.condition.injuryDays, 21);
+  const report = `The crew dragged ${op.handle} into cover and kept fighting one short.`;
+  record(am, { kind: 'decision', text: text ?? lineText('callin.deathsDoor', { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
+  am.log.push({ kind: 'bad', text: report });
+  am.report = [...(am.report ?? []), report];
 }
 
 // --- the end ---------------------------------------------------------------------------------------
@@ -450,6 +517,12 @@ export function resolveFightDecision(state, am, choice, view) {
     return endFight(state, am);
   }
   if (choice.exit) return retreatFight(state, am, { text: view.text, choice: choice.label, why, cause: lineText(am.pending.kind === 'door' ? 'end.extracted' : 'end.pulledBack') });
+  if (am.pending.kind === 'door' && choice.id === 'clear') {
+    clearDowned(state, am, b.runners.find((r) => r.id === am.pending.opId), { text: view.text, choice: choice.label, why });
+    am.pending = null;
+    drawAhead(state, am);
+    return state; // the next round is the run's next step
+  }
   if (am.pending.kind === 'door') {
     // Keep fighting with them down: the push-on rule (they could die, am.untreated), and they bleed in the fight.
     const x = b.runners.find((r) => r.id === am.pending.opId);

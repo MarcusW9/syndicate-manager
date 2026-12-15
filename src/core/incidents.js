@@ -123,7 +123,7 @@ export function bestSave({ victim, able, overwatch, overwatchOp, zone, diff }) {
  * (slice 3): at max alert they can join the inside team (the alert stays up); for someone badly
  * hurt they can go in, get them out and take their place.
  */
-export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false } = {}) {
+export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false, canClear = false } = {}) {
   // A fight's call-ins (slice 6; core/battle.js). At death's door the safe way is listed first.
   // In a raid on a hall (core/raids.js) pulling back is walking out the back: the hall's costs.
   const pullBack = raid ? 'Everyone gets out the back stairs (a parting shot can hurt, never kill). We lose what was kept there, pay for repairs, and the hall is shut for a week.'
@@ -134,6 +134,8 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
     return [
       { id: 'out', label: raid ? `Get ${who} out the back` : `Pull back and get ${who} out`, cost: pullBack, exit: true },
       ...(standby ? [{ id: 'rescue', label: `Send ${standby.handle} in to get ${who} out`, cost: `${standby.handle} drags ${who} clear and takes their place in the fight.` }] : []),
+      // The middle way (2026-12-15, owner: "not guaranteed to pull back"): a fight-2 crew with someone still standing drags them into cover and fights on one short.
+      ...(engine2 && canClear ? [{ id: 'clear', label: `Get ${who} clear and fight on`, cost: `${who} is dragged into cover, out of danger with a serious wound, and sits out the rest of the job. The rest fight on one short.` }] : []),
       { id: 'fight', label: `Keep fighting with ${who} down`, cost: `${who} could die unless someone stabilises them in time.`, push: true },
     ];
   }
@@ -162,11 +164,15 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
  * What standing orders do at a decision when the crew doesn't call you (core/autorun.js ORDERS).
  * Steady and Committed crews use standby when they have one; Cautious crews pull out (owner, 2026-10-27).
  */
-export function ordersDecision(kind, ordersId, { standby = false } = {}) {
+export function ordersDecision(kind, ordersId, { standby = false, canClear = false, cleared = 0 } = {}) {
   const cautious = ordersId === 'cautious';
-  // Nobody's orders leave someone on the floor: only the player can choose to keep fighting.
+  // Nobody's orders leave someone on the floor: only the player can choose to keep fighting over them. In a fight-2 fight
+  // (canClear, 2026-12-15) Steady crews drag the first one down into cover and fight on one short, and pull back if a second
+  // goes down (cleared: how many are already out of it); Committed crews drag every one clear; Cautious go home.
   if (kind === 'door') {
     if (standby && !cautious) return { id: 'rescue', why: 'Someone went down, so they sent standby in to drag them clear.' };
+    if (canClear && (ordersId === 'committed' || (!cautious && !cleared))) return { id: 'clear', why: 'Someone went down, so they dragged them into cover and fought on one short.' };
+    if (canClear && !cautious) return { id: 'out', why: 'A second runner went down, and steady orders don\'t fight on two short.' };
     return { id: 'out', why: 'Someone went down, and nobody\'s orders leave a friend on the floor.' };
   }
   if (kind === 'standoff') return BATTLE.orders[ordersId]?.press ? { id: 'press', why: 'Committed orders: they pushed past the guards still standing.' } : { id: 'out', why: 'The guards were still standing, and the orders said not to force it.' };

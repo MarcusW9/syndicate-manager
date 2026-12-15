@@ -17,7 +17,7 @@ import { FIGHT } from '../data/fights.js';
 import { lineText } from '../core/fighttext.js';
 import { isClutch } from '../core/director.js';
 import { GLOW_COLOURS } from './art.js';
-import { foeFace } from './fightsides.js';
+import { foeFace, isHeavy } from './fightsides.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
 import { stepSounds } from './sound.js';
 
@@ -31,7 +31,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -97,6 +97,11 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     return { steps, end: 0, final, spent, clock };
   }
 
+  // Help through the door (2026-12-15, the owner's pick "The door bursts open"; no word over them): the bars, a flash and a shaft of
+  // warm light from the way in, held a moment before they run in (below, from the van point, the hall's back way).
+  const helping = (cue.lines ?? []).some((l) => l.key === 'helpIn');
+  const helpers = new Set((cue.lines ?? []).filter((l) => l.key === 'helpIn').map((l) => l.actor));
+  if (helping) { push({ do: 'helpDoor', at: stage.door ?? stage.van, dur: ms(MS.helpDoor) }); adv(MS.helpDoor); }
   // 1. Re-stance: arrivals run in from their door (enemies) or the van (the standby); everyone else takes the round's place.
   let moved = 0;
   for (const [id, u] of Object.entries(units)) {
@@ -105,7 +110,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     if (!before && starting) { push({ do: 'place', id, at, stance: u.stance, hidden: HIDDEN.has(u.stance) }); continue; }
     if (!before) {
       if (u.stance === 'fled') { push({ do: 'place', id, at: final[id].at, stance: u.stance, hidden: true }); continue; }
-      push({ do: 'enter', id, fromAt: u.side === 'enemy' ? u.entrance ?? at : stage.van, at, stance: 'up', dur: ms(MS.enter) });
+      push({ do: 'enter', id, fromAt: u.side === 'enemy' ? u.entrance ?? at : helpers.has(id) ? stage.door ?? stage.van : stage.van, at, stance: 'up', dur: ms(MS.enter) });
       moved = Math.max(moved, MS.enter);
     } else if (!same(before.at, at) && !(before.stance === 'aboard' && u.stance === 'aboard')) {
       push({ do: 'move', id, at, stance: u.stance === 'hunker' ? 'hunker' : 'up', dur: ms(MS.move) });
@@ -113,6 +118,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     } else if (u.stance === 'hunker' && before.stance !== 'hunker') push({ do: 'stance', id, stance: 'hunker' });
   }
   adv(moved);
+  // The raiders nearest the help falter as it comes in: a shudder, no word (their card is spent, so no threat line points from them).
+  for (const l of (cue.lines ?? []).filter((x) => x.key === 'helpFalter')) push({ do: 'falter', ids: (l.enemies ?? []).map(enemyId).filter((id) => units[id]) });
+  if (helping) push({ do: 'helpDone', dur: 0 });
   // Orders in motion: a protector leans towards who they cover, a medic towards the patient (a gesture, not a new spot).
   let leant = false;
   let domes = false; // a shield's dome stands over the exchange and goes at its end
@@ -681,10 +689,10 @@ export function createStage(svg, deps) {
   function foeToken(id, u, seed) {
     const look = (preview()?.knots ? (preview().knots.includes(u.kind) ? { bodies: [4, 6], rotor: u.kind === 'drone' } : null) : ENEMY_LOOKS[u.kind]);
     if (look?.bodies) return knotToken(id, u, seed, look);
-    const heavy = u.kind === 'gunDrone';
+    const heavy = isHeavy(u.kind);
     const r = heavy ? 8 : 6.5;
     const clip = heavy ? 'url(#sp-heavy-face-clip)' : 'url(#sp-face-clip)';
-    const g = node('g', { class: `sp-token fs-foe${u.kind ? ` fs-foe--${u.kind}` : ''}`, 'data-unit': id });
+    const g = node('g', { class: `sp-token fs-foe${u.kind ? ` fs-foe--${u.kind}` : ''}${heavy ? ' fs-foe--heavy' : ''}`, 'data-unit': id });
     if (heavy) g.setAttribute('data-pip-y', '12');
     g.append(node('circle', { r, class: 'fs-foe__bg' }));
     const face = node('g', { class: 'sp-face', 'clip-path': clip });
@@ -701,7 +709,7 @@ export function createStage(svg, deps) {
     if (!g) return;
     const has = g.querySelector(':scope > .fs-plate');
     if (n > 0 && !has) {
-      const d = g.classList.contains('fs-foe--gunDrone')
+      const d = g.classList.contains('fs-foe--heavy')
         ? 'M-10.1 -3 A10.7 10.7 0 0 1 10.1 -3 M-10.1 3 A10.7 10.7 0 0 0 10.1 3'
         : 'M-8.6 -3 A9.2 9.2 0 0 1 8.6 -3 M-8.6 3 A9.2 9.2 0 0 0 8.6 3';
       g.append(node('path', { class: 'fs-plate', d }));
@@ -796,7 +804,7 @@ export function createStage(svg, deps) {
     let bar = g.querySelector(':scope > .fs-hpbar');
     if (!bar) {
       const y = Number(g.dataset?.pipY ?? g.getAttribute('data-pip-y') ?? 8.5);
-      const w = g.classList.contains('fs-knot') ? BAR_W + 4 : g.classList.contains('fs-foe--gunDrone') ? BAR_W + 3 : BAR_W;
+      const w = g.classList.contains('fs-knot') ? BAR_W + 4 : g.classList.contains('fs-foe--heavy') ? BAR_W + 3 : BAR_W;
       const r = (cls) => node('rect', { class: cls, x: -w / 2, y, width: w, height: BAR_H });
       bar = node('g', { class: 'fs-hpbar' });
       bar.append(r('fs-hpbar__bg'), r('fs-hpbar__ghost'), r('fs-hpbar__fill'));
@@ -1690,6 +1698,19 @@ export function createStage(svg, deps) {
         break;
       }
       case 'vent': { const a = pos(s.id); if (a) { float(a, word('stage.vent'), 'is-vent'); if (!deps.reduced()) for (let k = 0; k < 3; k++) { const w = gone(node('path', { class: 'fs-vent', d: `M${a[0] - 4 + k * 4} ${a[1] - 8} q2 -3 0 -6`, }), 900); w.style.animationDelay = `${k * 90}ms`; } } break; }
+      case 'helpDoor': {
+        if (!s.dur || deps.reduced() || !s.at) break;
+        cinema(true);
+        const at = s.at; const pts = Object.values(drawn).map((d) => d.at).filter(Boolean);
+        const c = pts.length ? [pts.reduce((n, p) => n + p[0], 0) / pts.length, pts.reduce((n, p) => n + p[1], 0) / pts.length] : [at[0] + 40, at[1]];
+        const dx = c[0] - at[0], dy = c[1] - at[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = -uy, py = ux, far = L * 1.15;
+        const q = (a, k) => `${(at[0] + ux * a + px * k).toFixed(1)},${(at[1] + uy * a + py * k).toFixed(1)}`;
+        gone(node('polygon', { class: 'fs-doorlight', points: `${q(0, -5)} ${q(far, -far * 0.32)} ${q(far, far * 0.32)} ${q(0, 5)}` }), 2000);
+        gone(node('circle', { class: 'fs-doorflash', cx: at[0], cy: at[1], r: 22 }), 400);
+        break;
+      }
+      case 'falter': for (const id of s.ids ?? []) { const g = host(id); if (g) { g.classList.add('fs-falter'); setTimeout(() => g.classList.remove('fs-falter'), 950); } } break;
+      case 'helpDone': setTimeout(() => cinema(false), 900); break;
       case 'fallEnd': cinema(false); unspot(); svg.classList.remove('fs-falling'); break;
       case 'flank': { const b = pos(s.id); flash(b, 'sp-flash--miss'); float(b, word('stage.flanked'), 'is-hit'); break; }
       case 'heal': { const b = pos(s.id); if (b) { const c = node('circle', { class: `sp-ring ${s.ok ? 'sp-ring--ok' : 'sp-ring--bad'}`, cx: b[0], cy: b[1], r: 9 }); fx.append(c); setTimeout(() => c.remove(), Math.max(400, s.dur)); } break; }

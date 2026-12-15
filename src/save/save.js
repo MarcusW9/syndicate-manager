@@ -1519,6 +1519,24 @@ function migrate(state) {
     }
     state.version = 128;
   }
+  if (state.version === 128) {
+    // v129 (2026-12-14; DESIGN.md "Call me to watch fights"): a crew sent away may call you to watch its fights (`watchFights`, core/autorun.js
+    // sendOff). Jobs already out were sent before the choice existed, so they keep fighting on their own: off, not the plan's default.
+    for (const j of state.awayJobs ?? []) if (j?.mission && j.mission.watchFights === undefined) j.mission.watchFights = false;
+    if (state.activeMission?.away && state.activeMission.watchFights === undefined) state.activeMission.watchFights = false;
+    state.version = 129;
+  }
+  if (state.version === 129) {
+    // v130 (2026-12-15; DESIGN.md "Raids in waves, built"): a raid called on the day keeps its waves (`raid.waves`, core/raids.js raidWaves) and a
+    // raid fight its wave state (`battle.waves`). Nothing to fill: a raid called before this has `kinds` and no `waves`, so it comes all at once
+    // as it was called (core/raids.js startRaidFight), and a raid fight in progress has no `waves` and ends the old way.
+    state.version = 130;
+  }
+  if (state.version === 130) {
+    // v131 (2026-12-15; DESIGN.md "Help arrives in a raid"): a big raid's fight may hold `battle.help` (who could be sent for, and when they
+    // were) and help in `battle.reinforce` marked `help`. Nothing to fill: a fight saved before this has no `help`, so it offers none.
+    state.version = 131;
+  }
   repairCrewsOut(state);
   return state;
 }

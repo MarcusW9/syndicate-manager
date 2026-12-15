@@ -10,7 +10,7 @@ You write and review the words a player reads in Lantern Bay. Your job is text a
 
 ## Read first
 
-1. `WRITING_GUIDE.md`: "The agreed writing style" (its table says which register a piece of text is in), "Write for someone who has never played", "How a line gets written (the method)", and for job text "A job's brief: a fixer's message, not a checklist". The method is the one you follow.
+1. `WRITING_GUIDE.md`: "The agreed writing style" (its table says which register a piece of text is in), "Write for someone who has never played" (including "Lore gives the city's reason, not the game's rules"), "How a line gets written (the method)", and for job text "A job's brief: a fixer's message, not a checklist". The method is the one you follow.
 2. `src/config/names.js` for names; from `WORLD.md` only the context block at its end and the section the text is about. For a job, the cast's pronouns in `docs/new-job-prompt.md` ("Pronouns").
 3. The screen the text sits on, if there is one: the newest set in `docs/screenshots/`, or the UI file that draws it (`CODEMAP.md` says which).
 

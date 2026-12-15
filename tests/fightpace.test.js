@@ -8,8 +8,9 @@ import { createNewGame } from '../src/core/state.js';
 import * as M from '../src/core/mission.js';
 import { addOffer, templateById } from '../src/core/jobs.js';
 import { autoStep } from '../src/core/autorun.js';
-import { runFight, fightAnswer } from '../src/core/runfight.js';
+import { runFight, fightAnswer, clearedIn } from '../src/core/runfight.js';
 import { resolvePending } from '../src/core/mission.js';
+import { ordersDecision } from '../src/core/incidents.js';
 import { handOffFight } from '../src/core/runbattle.js';
 import * as Fight from '../src/core/fight.js';
 
@@ -30,11 +31,11 @@ function atFight(seed, templateId) {
   return null; // this seed never reached a fight
 }
 
-/** Play the fight to its end, answering call-ins as an unwatched crew would (dilemmas by the risk level, death's door: pull back). */
+/** Play the fight to its end, answering call-ins as an unwatched crew would (dilemmas by the risk level, death's door by the orders: steady gets them clear, 2026-12-15). */
 function playOut(s) {
   for (let g = 0; g < 80 && s.activeMission.battle && !s.activeMission.battle.end && M.currentStep(s.activeMission)?.type === 'battle'; g++) {
     const am = s.activeMission;
-    if (am.pending) s = resolvePending(s, am.pending.kind === 'dilemma' ? fightAnswer(am).id : 'out');
+    if (am.pending) s = resolvePending(s, am.pending.kind === 'dilemma' ? fightAnswer(am).id : ordersDecision('door', am.orders, { canClear: M.describePending(s).choices.some((c) => c.id === 'clear'), cleared: clearedIn(am.battle) }).id);
     else s = runFight(s);
   }
   return s;

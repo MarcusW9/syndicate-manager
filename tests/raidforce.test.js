@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
-import { raidKinds, raidersLine } from '../src/core/raids.js';
+import { raidKinds, raidersLine, raidWaves } from '../src/core/raids.js';
 import { COUNT_BY_THREAT, ENEMIES } from '../src/data/fights.js';
 import { buildFight, startRound } from '../src/core/fight.js';
 import { makeRng } from '../src/core/rng.js';
@@ -64,18 +64,19 @@ test('in a raid, a backup call with nobody to bring is a dead radio call, as a p
 
 test('the raid call says who is coming: how many, and the riot officer or the spotter', () => {
   const s = createNewGame({ seed: 1, startCrew: 'fresh' });
-  let eye = 0;
+  let eye = 0; let all = 0;
   for (let i = 0; i < 40; i++) {
     const raid = police(`raid-docks-${i}`);
     const cool = structuredClone(s); setHeat(cool, 'docks', 7); // threat 1: one patrol officer
     assert.equal(raidersLine(cool, raid), 'One of them.');
-    const hot = structuredClone(s); setHeat(hot, 'docks', 9); // threat 3: a riot officer at the front
-    const line = raidersLine(hot, raid);
-    assert.match(line, /^Three of them, a riot officer at the front/);
-    assert.equal(line.includes('spotter'), raidKinds(raid, 3).includes('policeDrone'));
-    if (line.includes('spotter')) eye += 1;
+    // Threat 3 is a big raid (2026-12-15): it comes in waves, and the call says how many and who comes with the last.
+    const hot = structuredClone(s); setHeat(hot, 'docks', 9);
+    assert.match(raidersLine(hot, raid), /^They are coming in (three|four) waves, \d+ of them in all, and the police gun drone comes with the last wave\. If the police gun drone goes down, the people with it will run\.$/);
+    const waves = raidWaves(hot, raid, 3);
+    assert.ok(waves.left.slice(1).every((w) => w.kinds.includes('riotPolice')), 'a riot officer leads every wave after the first');
+    for (const w of waves.left) { all += 1; if (w.kinds.includes('policeDrone')) eye += 1; }
   }
-  assert.ok(eye > 5 && eye < 35, `some calls name a spotter (${eye} of 40)`);
+  assert.ok(eye / all > 0.25 && eye / all < 0.75, `about half the waves put a spotter up (${eye} of ${all})`);
 });
 
 test('who is on the stairs is fixed when the call is posted: the fight brings exactly them, whatever the heat does after', async () => {

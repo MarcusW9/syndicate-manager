@@ -178,7 +178,7 @@ const later = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
  * out: people already back at the van hurt. speed: a function giving the current pace (1 normal, lower faster).
  * site: the district's site plan (data/sites.js).
  */
-export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null, sides = null }) {
+export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null, sides = null, crew = null }) {
   const site = gridSite(given); // walk the line as drawn
   const team = [...inside];
   const P = site.points;
@@ -428,8 +428,10 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   // An engine-2 event carries its stage (everyone's place on the fight spots); the stage plays it. Engine 1 keeps the
   // moments above.
   let stage = null;
+  // Someone who joins mid-fight and was not on the job when the map was drawn (a big raid's help, 2026-12-15) gets a token as they come in.
+  const late = (id) => { const op = crew?.(id); if (!op) return null; addToken(op, P.van); return tok(id); };
   const staged = () => stage ??= createStage(svg, {
-    tok,
+    tok: (id) => tok(id) ?? (id.startsWith('e:') ? null : late(id)),
     at: (id) => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(tok(id)?.style.transform ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; },
     pin: (id, at) => { if (at) fightAt.set(id, at); else fightAt.delete(id); },
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
@@ -577,7 +579,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const me = cue.actor ? posOf(cue.actor) : here;
       const id = cue.incident;
       let foe = null; let npc = null; let torch = null;
-      if (['guard', 'backup', 'hold'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, 8, -5)); }
+      if (['guard', 'backup', 'hold', 'response', 'blown'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, 8, -5)); }
       else if (id === 'patrol') {
         const g = near(me, 30, -20);
         foe = spawn(g, 'sp-enemy sp-enemy--patrol', '•');
