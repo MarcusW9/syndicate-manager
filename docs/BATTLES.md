@@ -3,6 +3,17 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Sending for help in a big raid (2026-12-15, save v131)
+
+The owner's "Rohan moment": in a raid that comes in waves, the player can send for help once, between rounds.
+
+- **Who can come** (`core/raids.js raidHelpers`): up to `HELP.max` (2) people who are not in the fight, not freelance and free that day (`crew.js availability`), the quickest first, then the best fighter. Each comes in after `helpArrival` rounds (`core/contracts.js`, the hit posts' timings: 2 from the same district, 3 across town, 4 from or to Glass Heights). Small raids (all at once, three rounds) offer no help. Their spots on the hall map are kept when the fight is built (`stageNeed` counts them).
+- **Sending** (`core/runfight.js sendHelp`, the fight screen's **Send for help** button, `ui/fightscreen.js`): `fight.js sendForHelp` puts them on `b.reinforce` (flagged `help`) for the round they arrive and says when (`helpCalled`, or `helpCalledOne` for next round). They join the job (`am.crewIds`, so wounds and growth count) and are out for the rest of the day (`awayUntil`). Once a fight: `canSendHelp`.
+- **Arriving** (`startRound`, then `helpArrives`): the line `helpIn`; anyone down who is not yet stable is dragged clear (`stable`: no death roll; `helpClears`); and the biggest group of raiders who are people falters (`helpFalter`): their card that round is spent unplayed (`telegraph` skips anyone with `faltered` set to this round). A boss and machines don't falter.
+- **Hands-off** (`runFight`): a crew left to fight sends for help itself as soon as anyone is hit in this fight (`helpCalledAuto`; an old wound brought in doesn't count: `b.help.hp0`). Any later and help comes too late: one round can take someone from half health to down, and a steady crew pulls out that round.
+- **The stage** (`ui/fightstage.js`, step `helpDoor`; the owner's Ability Lab pick "The door bursts open", with no word over them): letterbox bars, a flash and a shaft of warm light from `stage.door` (`runfight.js stageOf`: a point behind the helpers' spots, away from the raiders), the helpers run in from there, and the raiders who falter shudder (`falter`). A helper who was not on the job when the map was drawn gets a token as they come in (`siteplan.js`, the stage's `tok`), and help on the way has no token until then (`watch.js`).
+- **Measured** by `scripts/sim-raid-waves.mjs` (`docs/sims/raid-help-2026-12-15.md`): two at home with help sent at first blood hold 94-100% at every level (48-100% without); nobody dies, helpers included. Tests `tests/raidhelp.test.js`.
+
 ## Raids in waves, with bosses (2026-12-15, save v130)
 
 A raid on a hall at threat `RAID_WAVES.bigAt` (3) or more comes in waves (`data/raids.js RAID_WAVES`); a smaller raid still comes all at once and ends after `BATTLE.rounds`. The waves are fixed at the call (`core/raids.js raidWaves`, stored on `raid.waves`; an older saved call has `kinds` and no waves, and comes all at once).

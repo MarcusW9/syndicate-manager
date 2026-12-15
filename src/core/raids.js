@@ -37,7 +37,8 @@ import { enemyName } from './fighttext.js';
 import { floorPieces, hallMap, waysIn, postSlots } from './hallbuild.js';
 import { rollTarget } from './risk.js';
 import { FOLLOW } from './piloting.js';
-import { setInjury } from './crew.js';
+import { setInjury, availability } from './crew.js';
+import { helpArrival, HELP } from './contracts.js';
 import { recordSummary, pageCopy } from './record.js';
 import { moveCash, money } from './money.js';
 import { GANGS, GRUDGE, grudgeOf, addGrudge, gangsOn } from './gangs.js';
@@ -227,6 +228,18 @@ export function raidWaves(state, raid, threat) {
     left.push({ kinds });
   }
   return { left, every: RAID_WAVES.every, capAfter: RAID_WAVES.capAfter, body: { hp: lv.hp, absorb: lv.absorb, hit: lv.hit, boss: lv.boss } };
+}
+
+/**
+ * Who a big raid can send for (2026-12-15; the owner: "you can send reinforcements, from another hall"): anyone free who is not in the
+ * fight (not away, not hurt badly), the first to get there first, then the best shot; at most HELP.max (2), each with the rounds it
+ * takes them (contracts.js helpArrival: 2 from the same district, 3 across town, 4 to or from the Heights). Only for a raid in waves.
+ */
+export function raidHelpers(state, raid, inFight = []) {
+  return state.crew.filter((op) => !op.freelance && !inFight.includes(op.id) && availability(state, op).ok)
+    .map((op) => ({ op, delay: helpArrival(op, raid.district) }))
+    .sort((a, b) => a.delay - b.delay || (b.op.stats.combat ?? 0) - (a.op.stats.combat ?? 0))
+    .slice(0, HELP.max);
 }
 
 /** A raid's threat: the heat or the grudge, less what the hall's defences take off, never below 1. */
@@ -454,7 +467,10 @@ export function startRaidFight(state, raid) {
   // By the front gate (2026-11-12) our people stand on the hall's posts, then wherever there's cover.
   const posted = way.id === 'street' ? postAssignments(state, d, raid, ops).filter((a) => a.op) : [];
   const crew = [...posted.map((a) => a.op), ...ops.filter((o) => !posted.some((a) => a.op.id === o.id))];
-  let spots = stageSpots(pickSite(d, raid.id, tpl.id, floor), 'inside', stageNeed(crew.length));
+  // A big raid's help (2026-12-15): who could be sent for, and a spot on the hall map kept for each.
+  const waves = raid.waves ?? (raid.kinds ? null : raidWaves(state, raid, threat));
+  const help = waves ? raidHelpers(state, raid, crew.map((o) => o.id)) : null;
+  let spots = stageSpots(pickSite(d, raid.id, tpl.id, floor), 'inside', stageNeed(crew.length + (help?.length ?? 0)));
   if (spots && posted.length) {
     const at = posted.map((a) => ({ at: a.at, cover: a.cover, ...(a.high ? { high: true } : {}), post: a.slot }));
     spots = { ...spots, crew: [...at, ...spots.crew.filter((x) => at.every((p) => Math.hypot(p.at[0] - x.at[0], p.at[1] - x.at[1]) >= 16))] };
@@ -463,8 +479,9 @@ export function startRaidFight(state, raid) {
   // and the door holds at the round cap. Fights saved on engine 1 before this finish there.
   const rng = nextRng(state);
   const b = buildFight({
+    help,
     type: 'holdHall', diff: fightDiff(diff), threat, site: tpl.district, job: tpl.id, crew, approach: 'loud', risk: 'steady', watched: true,
-    raid: { kinds: raid.kinds ?? raidKinds(raid, threat), waves: raid.waves ?? (raid.kinds ? null : raidWaves(state, raid, threat)), cap: BATTLE.rounds, turret: hallTurret(state, d), foe: raidBy(raid), foeOne: raider(raid).one },
+    raid: { kinds: raid.kinds ?? raidKinds(raid, threat), waves, cap: BATTLE.rounds, turret: hallTurret(state, d), foe: raidBy(raid), foeOne: raider(raid).one },
   }, rng);
   b.auto = false;
   b.startLines = [];

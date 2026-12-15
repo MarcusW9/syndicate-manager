@@ -391,7 +391,7 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, lead = null, closed = false, ride = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null }, rng) {
   const def = FIGHTS[type];
   const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
@@ -429,6 +429,8 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
   if (standbyOp) b.standby = runnerOf(standbyOp, approach, b.runners.length);
   // Help sent to a hit post (core/contracts.js, 2026-11-21): each joins at the start of their round.
   if (reinforce?.length) b.reinforce = reinforce.map(({ op, round }, i) => ({ runner: runnerOf(op, approach, b.runners.length + i), round }));
+  // Help a big raid can send for (2026-12-15): who could come from another hall, and how many rounds after the call (sendForHelp).
+  if (help?.length) b.help = { offer: help.map(({ op, delay }, i) => ({ runner: runnerOf(op, approach, b.runners.length + (b.reinforce?.length ?? 0) + i), delay })), sent: null };
   if (type === 'holdHack') {
     const tech = [...b.runners].sort((x, y) => (y.role === 'tech') - (x.role === 'tech') || sv(y, 'tech') - sv(x, 'tech') || bySeat(x, y))[0];
     b.goal.protect = tech?.id ?? null;
@@ -628,6 +630,8 @@ export function telegraph(b, rng) {
     // no threat, and no target roll either (the target roll is never drawn for an approaching enemy, whatever the card).
     // Radio cards (backup, alarm) are played as normal.
     if (e.approaching && THREATS[kind].target === 'runner') continue;
+    // Faltered (2026-12-15): help came through the door this round, and this raider's card is spent unplayed.
+    if (e.faltered === b.round) continue;
     // Pinned (2026-12-06) with no action lost yet: the card is spent unplayed, whatever it is, and the pin is used up.
     if (e.pinned && !e.pinned.spent) { e.pinned.spent = b.round; continue; }
     // Frozen (2026-12-11) with no action lost yet: the same, the card spent unplayed.
@@ -1227,6 +1231,43 @@ const wordOf = (key, slots) => (wordless ? '' : lineText(key, slots));
 /** A line's slots with the fight's pickup word, only where it isn't the van (so the van's lines, and their variant picks, stay as they were). */
 const withRide = (b, slots) => (b.ride ? { ...slots, ride: b.ride } : slots);
 
+/** Can this fight still send for help? (a big raid's offer, not yet sent, the fight not over) */
+export const canSendHelp = (b) => !!b?.help?.offer?.length && b.help.sent == null && !b.end;
+
+/**
+ * Send for help (2026-12-15; the owner: "you can send reinforcements, from another hall"): everyone in the raid's offer sets out now
+ * and comes in at the start of the round `delay` rounds on (startRound, through b.reinforce). Once a fight. Returns the lines to show.
+ */
+export function sendForHelp(b) {
+  if (!canSendHelp(b)) return [];
+  b.help.sent = b.round;
+  b.reinforce = [...(b.reinforce ?? []), ...b.help.offer.map((o) => ({ runner: o.runner, round: b.round + o.delay, help: true }))];
+  const byDelay = new Map();
+  for (const o of b.help.offer) byDelay.set(o.delay, [...(byDelay.get(o.delay) ?? []), o.runner.handle]);
+  return [...byDelay].sort((x, y) => x[0] - y[0]).map(([n, who], i) => {
+    const slots = { who: nameList(who), n };
+    const key = (n === 1 ? 'helpCalledOne' : 'helpCalled') + (i ? 'Also' : ''); // "Help is on the way" said once
+    return { kind: 'standby', key, slots, help: true, text: wordless ? '' : lineText(key, slots) };
+  });
+}
+
+/**
+ * Help comes through the door (2026-12-15): the first in drags anyone down and not yet safe clear (stable: no bleeding), and the
+ * biggest group of raiders who are people (not a boss, not a machine) falters: their cards this round are spent unplayed (telegraph).
+ */
+function helpArrives(b, came, say) {
+  for (const t of b.runners.filter((x) => x.down && !x.stable && !x.dead && !x.withdrawn)) {
+    t.stable = true;
+    say('standby', 'helpClears', { who: came[0].handle, target: t.handle }, { actor: came[0].id, target: t.id, help: true });
+  }
+  const groups = new Map();
+  for (const e of enemiesUp(b)) if (!e.boss && !(ENEMIES[e.kind]?.foeTags ?? []).includes('synthetic')) groups.set(e.group ?? 0, [...(groups.get(e.group ?? 0) ?? []), e]);
+  const pick = [...groups].sort((x, y) => y[1].length - x[1].length || y[0] - x[0])[0]?.[1];
+  if (!pick) return;
+  for (const e of pick) e.faltered = b.round;
+  say('standby', 'helpFalter', { enemies: nameList(pick.map((e) => enemyName(e.kind, e.n))), who: came[0].handle }, { enemies: pick.map((e) => e.n), help: true });
+}
+
 /**
  * Begin the next round: arrivals, the standby going out, someone climbing back out of the van, the van
  * special, then the telegraph (draws from rng). After this the previews and the call-in checks work.
@@ -1258,10 +1299,13 @@ export function startRound(b, rng) {
   // A big raid's next wave: when it is due, or at once when every raider already in is down or gone.
   if (b.waves?.left.length && (b.round >= b.waves.next || !enemiesUp(b).length)) raidWave(b, rng, true, say, kindWord);
   for (const e of b.enemies) if (e.approaching && !e.out && !e.fled) say('approach', 'approach', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n });
+  const helpIn = [];
   for (const h of (b.reinforce ?? []).filter((x) => x.round <= b.round && !x.in)) {
     h.in = true; b.runners.push(h.runner);
-    say('standby', 'reinforceIn', { who: h.runner.handle });
+    if (h.help) helpIn.push(h.runner);
+    say('standby', h.help ? 'helpIn' : 'reinforceIn', { who: h.runner.handle }, h.help ? { actor: h.runner.id, help: true } : {});
   }
+  if (helpIn.length) helpArrives(b, helpIn, say);
   if (b.standby && !b.standbyOut && boardingStage(b) && outsideDown(b).length) {
     b.standbyOut = true; b.runners.push(b.standby);
     say('standby', 'standbyOut', { who: b.standby.handle });

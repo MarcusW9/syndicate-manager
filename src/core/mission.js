@@ -61,6 +61,7 @@ import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
 import { describeFightPending, fightChoices, fightSnapshot, startFight, canClear } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
+export { sendHelp } from './runfight.js';
 import { noteOverwatchJob, noteBowJob } from './specialisations.js';
 import { checkLevelUps } from './levelup.js';
 import { noteJobMarks } from './marks.js';

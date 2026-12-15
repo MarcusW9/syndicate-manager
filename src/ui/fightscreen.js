@@ -7,7 +7,7 @@
 
 import * as F from '../core/fight.js';
 import { roundView, planView, orderChoices, sniperChoices, RISK_ORDER, riskWords } from '../core/fightview.js';
-import { lineText } from '../core/fighttext.js';
+import { lineText, nameList } from '../core/fighttext.js';
 import { describePending, dyingLine } from '../core/mission.js';
 import { FIGHT } from '../data/fights.js';
 import { getPref } from '../save/save.js';
@@ -180,6 +180,16 @@ export function renderFightRound(state, esc, face = () => '') {
     return `${dutyWord}${t}`;
   };
   const yours = Object.keys(d.orders).length;
+  // A big raid's help (2026-12-15): Send for help while it can, then who is on the way and when.
+  const inRounds = (n) => (n <= 1 ? 'next round' : `in ${n} rounds`);
+  const offer = F.canSendHelp(b) ? b.help.offer : null;
+  // Who, grouped by when: "Roadblock and Five Spice, in 3 rounds".
+  // Who comes when, grouped by round: "Rook comes in 2 rounds, Tam in 3 rounds" (verb: 'comes' on the button, 'will be here' on the line).
+  const byWhen = (list, verb) => { const m = new Map(); for (const [who, n] of list) m.set(n, [...(m.get(n) ?? []), who]); return [...m].sort((x, y) => x[0] - y[0]).map(([n, who], i) => `${nameList(who)}${i ? '' : ` ${verb(who.length)}`} ${inRounds(n)}`).join(', '); };
+  const comes = (k) => (k > 1 ? 'come' : 'comes');
+  const helpBtn = offer ? `<button class="btn btn--ghost fs-helpbtn" data-action="fs-help">Send for help <small>Once a fight. ${esc(byWhen(offer.map((o) => [o.runner.handle, o.delay]), comes))}. They're busy for the rest of the day.</small></button>` : '';
+  const coming = (b.reinforce ?? []).filter((h) => h.help && !h.in);
+  const helpLine = coming.length ? `<p class="fs-helpline">Help is coming. ${esc(byWhen(coming.map((h) => [h.runner.handle, h.round - b.round]), () => 'will be here'))}.</p>` : '';
   const bar = d.pullAsk
     ? `<div class="fs-confirm" role="alertdialog" aria-label="${esc(word('button.pullBack'))}?">
         <p><strong>${esc(word('button.pullBack'))}?</strong> The job ends and everyone comes home. ${esc(pullCost())}</p>
@@ -187,6 +197,7 @@ export function renderFightRound(state, esc, face = () => '') {
       </div>`
     : `<div class="fs-bar">
         <button class="btn btn--primary fs-next" data-action="fs-next">${esc(word('button.nextRound'))}${yours || d.risk ? ` <small>· ${yours ? `${yours} changed` : 'risk changed'}</small>` : ''}</button>
+        ${helpBtn}
         <div class="fs-bar__more">
           <button class="btn btn--ghost" data-action="fs-panel" aria-expanded="${d.panel}">${esc(word('button.changeOrders'))}</button>
           <button class="btn btn--ghost" data-action="fs-handoff">${esc(word('button.autoFight'))}</button>
@@ -197,6 +208,7 @@ export function renderFightRound(state, esc, face = () => '') {
     <div class="fs" data-callin="fs:${esc(d.key)}">
       ${paceChips(esc, am)}
       <p class="fs-title">Round ${v.round}</p>
+      ${helpLine}
       ${goalLine(esc, v.goal)}
       <h4 class="fs-h">Enemies</h4>
       <ul class="fs-list">${v.enemies.map((e) => enemyCard(esc, e)).join('')}</ul>

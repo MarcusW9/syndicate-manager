@@ -37,16 +37,19 @@ const rows = [];
 const fails = [];
 for (const [label, district, by] of FORCES) for (const level of [1, 2, 3, 4, 5]) for (const size of [2, 3, 4]) {
   const got = {};
-  for (const side of ['old', 'waves']) {
+  for (const side of ['old', 'waves', ...(size === 2 ? ['help'] : [])]) {
     const acc = { n: 0, kept: 0, down: 0, dead: 0, rounds: 0, boss: 0, bossDown: 0, raiders: 0 };
     for (let c = 0; c < CREWS; c++) {
       const crew = crewOf(9000 + c, size, level);
+      const helpers = side === 'help' ? crewOf(7000 + c, 2, level).map((op, k) => ({ op: { ...op, id: `help${c}-${k}`, handle: `H${k}` }, delay: 3 })) : null; // two from across town (2026-12-15)
       for (let i = 0; i < RUNS; i++) {
         const r = { id: `raid-${district}-${c}-${i}`, district, by };
-        const waves = side === 'waves' ? raidWaves(game(level), r, threat) : null;
+        const waves = side !== 'old' ? raidWaves(game(level), r, threat) : null;
         const raid = { kinds: raidKinds(r, threat), waves, cap: BATTLE.rounds, turret: null, foe: label, foeOne: 'raider' };
-        const b0 = Fight.buildFight({ type: 'holdHall', diff: Fight.fightDiff(Math.round(rollTarget({ threat }))), threat, site: district, job: `raid:${district}`, crew, approach: 'loud', risk: 'steady', raid }, makeRng(0xabc + c * 131 + i));
-        const b = Fight.playFight(structuredClone(b0), makeRng(0x5eed + i * 7919), 60);
+        const b0 = Fight.buildFight({ type: 'holdHall', diff: Fight.fightDiff(Math.round(rollTarget({ threat }))), threat, site: district, job: `raid:${district}`, crew, approach: 'loud', risk: 'steady', raid, help: helpers }, makeRng(0xabc + c * 131 + i));
+        // With help: sent at first blood, the round anyone is hurt (from below half it is too late: one round can take a runner from half to
+        // down, and a steady crew pulls out then). playFight's crew stands in for the orders.
+        const b = side === 'help' ? (() => { const x = structuredClone(b0); const rng = makeRng(0x5eed + i * 7919); while (!x.end && x.round < 60) { if (Fight.canSendHelp(x) && x.runners.some((q) => q.down || q.hp < q.max)) Fight.sendForHelp(x); Fight.playRound(x, rng); } return x; })() : Fight.playFight(structuredClone(b0), makeRng(0x5eed + i * 7919), 60);
         acc.n += 1;
         acc.raiders += waves ? waves.left.flatMap((w) => w.kinds).length : raid.kinds.length;
         if (['won', 'held'].includes(b.end?.result)) acc.kept += 1;
@@ -60,12 +63,13 @@ for (const [label, district, by] of FORCES) for (const level of [1, 2, 3, 4, 5])
     got[side] = acc;
   }
   const P = (a, x) => (100 * a[x] / a.n);
-  const o = got.old; const w = got.waves;
+  const o = got.old; const w = got.waves; const hp = got.help;
+  if (hp?.dead) fails.push(`${label} level ${level}, 2 home with help: ${hp.dead} dead`);
   if (w.dead) fails.push(`${label} level ${level}, ${size} home: ${w.dead} dead`);
   if (level <= 3 && size >= 3 && P(o, 'kept') - P(w, 'kept') > 15) fails.push(`${label} level ${level}, ${size} home: kept ${P(o, 'kept').toFixed(0)}% → ${P(w, 'kept').toFixed(0)}%`);
   const twoFloor = level <= 2 ? 85 : level === 3 ? 65 : 40; // two at home struggle, but can do it (the owner, 2026-12-15)
   if (size === 2 && P(w, 'kept') < twoFloor) fails.push(`${label} level ${level}, 2 home: kept ${P(w, 'kept').toFixed(0)}% (floor ${twoFloor}%)`);
-  rows.push(`| ${label} | ${level} | ${size} | ${(w.raiders / w.n).toFixed(1)} | ${(o.rounds / o.n).toFixed(1)} → ${(w.rounds / w.n).toFixed(1)} | ${P(o, 'kept').toFixed(0)}% → ${P(w, 'kept').toFixed(0)}% | ${P(w, 'boss').toFixed(0)}% / ${w.boss ? (100 * w.bossDown / w.boss).toFixed(0) : '-'}% | ${P(o, 'down').toFixed(0)}% → ${P(w, 'down').toFixed(0)}% | ${w.dead} |`);
+  rows.push(`| ${label} | ${level} | ${size} | ${(w.raiders / w.n).toFixed(1)} | ${(o.rounds / o.n).toFixed(1)} → ${(w.rounds / w.n).toFixed(1)} | ${P(o, 'kept').toFixed(0)}% → ${P(w, 'kept').toFixed(0)}%${hp ? ` (help: ${P(hp, 'kept').toFixed(0)}%)` : ''} | ${P(w, 'boss').toFixed(0)}% / ${w.boss ? (100 * w.bossDown / w.boss).toFixed(0) : '-'}% | ${P(o, 'down').toFixed(0)}% → ${P(w, 'down').toFixed(0)}% | ${w.dead} |`);
 }
 console.log('| force | level | home | raiders | rounds (old → waves) | hall kept | boss reached / downed | someone down | dead |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 console.log(rows.join('\n'));

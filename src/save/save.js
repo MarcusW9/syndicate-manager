@@ -1532,6 +1532,11 @@ function migrate(state) {
     // as it was called (core/raids.js startRaidFight), and a raid fight in progress has no `waves` and ends the old way.
     state.version = 130;
   }
+  if (state.version === 130) {
+    // v131 (2026-12-15; DESIGN.md "Help arrives in a raid"): a big raid's fight may hold `battle.help` (who could be sent for, and when they
+    // were) and help in `battle.reinforce` marked `help`. Nothing to fill: a fight saved before this has no `help`, so it offers none.
+    state.version = 131;
+  }
   repairCrewsOut(state);
   return state;
 }

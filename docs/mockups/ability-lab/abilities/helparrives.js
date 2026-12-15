@@ -38,16 +38,16 @@
 
   Kit.ability({
     id: 'helparrives', name: 'Help arrives (a raid)',
-    added: '2026-12-15', inGame: false,
-    rules: 'Proposed (2026-12-15, the owner\'s ask): in a big raid the player can send for help mid-fight. Up to two runners free in other halls, or crew coming back that day, come in at a set round (2 rounds from the same district, 3 across town, 4 from or to Glass Heights; the hit posts\' timings). As they come in, the nearest raider group is shaken for a round (the game\'s shaken: they count as gone when their group decides whether to run; raiders who never run, and machines, shrug it off). A runner at death\'s door is pulled clear by the first to arrive. Hands-off, a steady crew sends for help itself once someone is down. Numbers are drafts until a sim.',
+    added: '2026-12-15', inGame: true, chosen: ['door'],
+    rules: 'Built (2026-12-15, the owner\'s ask): in a big raid the player can send for help once, between rounds. Up to two people who are free and not in the hall come in at a set round (2 rounds from the same district, 3 across town, 4 from or to Glass Heights; the hit posts\' timings). As they come in, anyone down is dragged clear (stable: no death roll), and the biggest group of raiders who are people falters: their turn that round is lost (a boss and machines shrug it off). Hands-off, a crew sends for help itself as soon as anyone is hit; any later and it comes too late (docs/sims/raid-help-2026-12-15.md).',
+    decided: "The door bursts open, with no word over the helpers (owner, 2026-12-15). Built in ui/fightstage.js (the helpDoor step): letterbox bars, a flash and a shaft of warm light from behind the crew's side, the helpers run in through it, and the raiders who falter shudder.",
     text: {
-      word: 'HELP\'S HERE',
       feed: [
-        'With {target} down, the crew sends for help.',
-        'Help is on the way: {who} will be here in 2 rounds.',
+        'With {target} hit, the crew sends for help.',
+        'Help is on the way: {who} will be here in 3 rounds.',
         '{who} comes through the back door and joins the fight.',
-        '{who} drags {target} clear.',
-        '{enemies} falter as {who} comes in.',
+        '{who} drags {target} clear. They are stable and out of danger.',
+        'Help coming through the door throws off {enemies}. They lose their turn this round.',
       ],
       names: { who: 'Rook', target: 'Vex', enemies: 'The raiders by the stairs' },
     },
@@ -74,7 +74,6 @@
           await wait(500); sil.forEach((s) => s.g.remove());
           await FX().cam(u, null, 1, 380);
           await Promise.all([arrive(u, 'R', 'Rook', 380), arrive(u, 'T', 'Tam', 460)]);
-          FX().callout(u, [80, 120], 'HELP\'S HERE', GOLD, { size: 11 });
           await FX().shoot(u, 'R', 'g3'); FX().impact(u, 'g3', { from: 'R', hp: 6 });
           await falter(u);
           tween(600, (e) => { shaft.style.opacity = 0.28 * (1 - e); }).then(() => shaft.remove()); tween(300, (e) => { bars[0].setAttribute('height', 22 * (1 - e)); bars[1].setAttribute('y', 230 - 22 * (1 - e)); bars[1].setAttribute('height', 22 * (1 - e)); }).then(() => bars.forEach((b) => b.remove()));

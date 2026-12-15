@@ -21,7 +21,7 @@ import { templateById } from '../core/jobs.js';
 import { resolveDecision } from '../core/decisions.js';
 import { swearIn } from '../core/oath.js';
 import { money } from '../core/money.js';
-import { startMission, resolvePending, runBattle, handOffFight, pullBack, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
+import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
 import { fightTap, takeOrders } from './fightorders.js';
 import { fightScreenTap, takeFightChange } from './fightscreen.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
@@ -556,6 +556,7 @@ export function onClick(e) {
     case 'fs-next': return setState(runBattle(state, takeFightChange(state.activeMission)));
     case 'fs-handoff': return setState(runBattle(handOffFight(state), takeFightChange(state.activeMission)));
     case 'fs-pull': takeFightChange(state.activeMission); return setState(pullBack(state));
+    case 'fs-help': return setState(sendHelp(state)); // a big raid's Send for help (2026-12-15); the draft orders stay for Next round
     case 'fight-go': return setState(runBattle(state, takeOrders()));
     case 'fight-auto': takeOrders(); return setState(runBattle(state, {}));
     case 'fight-hand-off': takeOrders(); return setState(runBattle(handOffFight(state), {}));
