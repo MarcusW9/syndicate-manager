@@ -152,7 +152,12 @@ ones: it should still feel like a lot of enemies. The police boss is "the big en
 game is the gun drone (`gunDrone`, `ui/machineart.js`, the 2026-12-06 "bulky ones" row: a heavy, slow gun behind two plates, a
 larger token). No human heavy gunner exists in the code, the mockups or any branch; to confirm with the owner.
 
-**Scaling to the crew (proposal).** What makes a raid big stays the heat or the grudge (raid threat 3 and up: they mean it). How
+**Owner, the third round (2026-12-15).** Raids scale by the crew's division (yes). The police boss is the gun drone in a version of
+its own, its design unchanged (no siren or livery added: "just bring the current version in terms of stylistically up to par with the
+people"; the machines' finish is mocked up in `docs/mockups/2026-12-15-police-gun-drone/finish.html`). Veridian-Apex's boss is a
+stronger gun drone, renamed to something more robust. Names to pick (placeholders, through `writer-reviewer`).
+
+**Scaling to the crew (agreed).** What makes a raid big stays the heat or the grudge (raid threat 3 and up: they mean it). How
 strong its bodies are follows the crew's power, read from the tong's division (`data/pyramid.js DIVISIONS level`, 1-5: the threat
 the division works at, so it already says how strong the crew is expected to be). The number of raiders stays high at every level:
 
