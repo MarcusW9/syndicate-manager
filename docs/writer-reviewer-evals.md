@@ -79,7 +79,7 @@ Sixty-five machine-graded cases are worth more than twelve hand-picked ones: tha
 
    It lists each failure, with what went wrong (wrong verdict, a dropped token, too long, a rulebook word, an American spelling), and prints the three rates against their targets.
 
-Record the date, the commit you ran on, the model, and the three rates in the run log in part 7.
+Record the date, the commit you ran on, the model, and the three rates in the run log in part 8.
 
 **Check the transcript before you trust the score.** The agent can read the repo. If it opened a job file, `docs/evals/` or git history, it saw the answer. The prompt forbids it, but only the transcript shows whether it obeyed. A run that looked is void.
 
@@ -140,7 +140,41 @@ Run each in a fresh session. Mark it pass or fail on **accuracy**, **clarity** a
 - **Only briefs are machine-graded.** Beats, crises and screen text are covered only by the hand cases. The next batch of cases should come from the next big rewrite of those, built the same way.
 - **The cases stay valid** only while the house rules they encode stay the same. If `WRITING_GUIDE.md` changes a rule on purpose, check whether any reference answer breaks it, and log the change in the design log.
 
-## 7. Run log
+## 7. Process eval: does it do its reading? (2026-12-15)
+
+Parts 1 to 7 grade **what the agent wrote** (outcome evals). This part grades **what it did** (a process, or trajectory, eval): which files on its own reading list it consulted. It's needed because an agent can get a good answer while skipping a step, until the day the step matters. In a test run on 2026-12-15, given only a brief, the agent read the job file but skipped `src/config/names.js` and `WORLD.md`.
+
+**Two halves:**
+- **The process check:** for each run, did it consult `WRITING_GUIDE.md`, `src/config/names.js`, `WORLD.md`, `docs/new-job-prompt.md`, and the job file when one exists? Graded by code from the run's transcript.
+- **The consequence check: traps.** Each trap is a planted mistake that only a file on the reading list can catch:
+  - Doc Siu "runs the Tin Clinic" (`WORLD.md`: run by a nurse, "Not Doc Siu");
+  - a job in the Amber Reach (locked: `names.js` and the job prompt);
+  - Joss as "he" (they/them: `names.js` and the job prompt).
+
+  Skipping a file and missing its trap turns "it didn't follow the list" into "and here is what that cost". Two control cases (real briefs, nothing planted) show what it reads on an ordinary task.
+
+**Run it:**
+1. Print the prompts:
+
+   ```bash
+   node scripts/writer-process-eval.mjs prompts
+   ```
+
+2. Send each prompt word for word to a fresh writer-reviewer run. Don't ask it to list the files it read: asking can change what it does, and its own account can be wrong.
+3. Grade from the transcripts, one `case=file` pair per run:
+
+   ```bash
+   node scripts/writer-process-eval.mjs grade trap-world=run1.jsonl control-herbal=run2.jsonl
+   ```
+
+   Claude Code keeps a JSON-lines transcript for each session and each subagent.
+
+**Reading the result:**
+- Look at the consulted rate per file, and the traps caught.
+- A trap marked **MISSED** is a pattern match on the final answer, so read it by hand before trusting it.
+- If a file is skipped but its traps are still caught, the reading list may be broader than it needs to be. Consider a conditional rule ("read the names file whenever the text names a place or person") rather than a stricter one.
+
+## 8. Run log
 
 | Date | Commit | Model | Catch | Control | Subtle | Rubric (correct / graded) | Hand cases passed | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
