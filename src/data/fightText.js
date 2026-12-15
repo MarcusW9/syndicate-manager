@@ -392,7 +392,7 @@ export const FIGHT_TEXT = {
   'dilemma.vanCantWait.goNow.tradeoff': 'The round still plays, so runners can board before the {ride} goes. Anyone not aboard by the end of it is left behind.',
   'dilemma.vanCantWait.hold': 'Hold the {ride}',
   'dilemma.vanCantWait.hold.tradeoff': 'The {ride} waits {rounds} more rounds. Anyone still outside can board in that time.',
-  'callin.deathsDoor': "{who} is at death's door. Fighting on could cost their life.",
+  'callin.deathsDoor': "{who} is at death's door. Fighting on with them still on the floor could cost their life.",
   'callin.pullBack': 'Pull back',
   'callin.intentLead': 'The crew is set to:',
   'callin.outside': 'Still outside: {outside}.',

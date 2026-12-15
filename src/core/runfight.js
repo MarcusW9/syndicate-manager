@@ -22,7 +22,7 @@ import { BATTLE } from '../data/battle.js';
 import { setInjury, worsenInjury, effectiveStat } from './crew.js';
 import { XP } from './development.js';
 import { noteInjury } from './earned.js';
-import { ALERT_MAX } from './incidents.js';
+import { ALERT_MAX, ordersDecision } from './incidents.js';
 import { overwatchOf } from './battle.js';
 import { fightLeadOf } from './lead.js';
 import { FIGHT, FIGHT_JOBS } from '../data/fights.js';
@@ -245,14 +245,42 @@ function afterRound(state, am) {
   if (!end) { drawAhead(state, am); return state; }
   // Death's door: someone went down and the crew would pull back. A watched crew asks first (the player's call;
   // the death rule); a hands-off one pulls back on its own, as hands-off crews always have.
-  if (end.result === 'extracted' && am.callIn !== 'never') {
+  // A hands-off crew decides on its orders: Steady drags them clear and fights on, Cautious pulls back (2026-12-15).
+  if (end.result === 'extracted') {
     const downed = b.runners.find((x) => x.down && !x.dead && !x.fightOn && !(x.stable && b.type === 'holdHack' && b.stage === 1)); // on the way out a runner the medic has steadied is not at death's door
-    if (downed) { b.end = null; am.pending = { kind: 'door', opId: downed.id, day: state.day }; return state; }
+    if (downed && am.callIn !== 'never') { b.end = null; am.pending = { kind: 'door', opId: downed.id, day: state.day }; return state; }
+    if (downed && ordersDecision('door', am.orders ?? 'steady', { canClear: canClear(b, downed.id), cleared: clearedIn(b) }).id === 'clear') {
+      b.end = null;
+      clearDowned(state, am, downed, { why: 'Someone went down, so they dragged them into cover and fought on one short.' });
+      return afterRound(state, am); // anyone else down is the orders' call too
+    }
   }
   // On the way out the hack is already done: breaking off keeps the objective (and the pay), at the cost of whoever is down.
   if (GOES_ON.has(end.result) || (end.result === 'extracted' && b.type === 'holdHack' && b.stage === 1)) return endFight(state, am);
   // The fight card already says why (the retreat's text); the exit card adds only the call and the cost, never the same sentence again (2026-11-19).
   return retreatFight(state, am, { text: end.text, choice: 'They pull back', why: null });
+}
+
+/** Can the crew drag this downed runner clear and fight on? Only with someone else still standing in the fight. */
+/** How many are already out of it, dragged clear (or pushed on for and then steadied: orders never push, so for a hands-off crew these are its clears). */
+export const clearedIn = (b) => (b?.runners ?? []).filter((r) => r.down && r.fightOn && r.stable && !r.dead).length;
+export const canClear = (b, id) => !!b && b.runners.some((r) => r.id !== id && !r.down && !r.dead && !r.withdrawn && !r.aboard);
+
+/**
+ * Get them clear and fight on (2026-12-15): the downed runner is dragged into cover, out of danger (stable: they do not
+ * bleed, and nobody fights over them) with a serious wound, and sits out the rest of the job; the crew fights on one short.
+ * fightOn keeps them from pulling the crew back again. fightInjuries notes the wound and takes them off the job.
+ */
+function clearDowned(state, am, x, { text = null, choice = null, why = null } = {}) {
+  const op = opById(state, x.id);
+  x.fightOn = true;
+  x.stable = true;
+  setInjury(op, 'serious');
+  op.condition.injuryDays = Math.max(op.condition.injuryDays, 21);
+  const report = `The crew dragged ${op.handle} into cover and kept fighting one short.`;
+  record(am, { kind: 'decision', text: text ?? lineText('callin.deathsDoor', { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
+  am.log.push({ kind: 'bad', text: report });
+  am.report = [...(am.report ?? []), report];
 }
 
 // --- the end ---------------------------------------------------------------------------------------
@@ -450,6 +478,12 @@ export function resolveFightDecision(state, am, choice, view) {
     return endFight(state, am);
   }
   if (choice.exit) return retreatFight(state, am, { text: view.text, choice: choice.label, why, cause: lineText(am.pending.kind === 'door' ? 'end.extracted' : 'end.pulledBack') });
+  if (am.pending.kind === 'door' && choice.id === 'clear') {
+    clearDowned(state, am, b.runners.find((r) => r.id === am.pending.opId), { text: view.text, choice: choice.label, why });
+    am.pending = null;
+    drawAhead(state, am);
+    return state; // the next round is the run's next step
+  }
   if (am.pending.kind === 'door') {
     // Keep fighting with them down: the push-on rule (they could die, am.untreated), and they bleed in the fight.
     const x = b.runners.find((r) => r.id === am.pending.opId);

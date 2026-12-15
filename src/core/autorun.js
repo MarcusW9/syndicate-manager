@@ -3,7 +3,8 @@
 // played job (mission.js); the orders only decide which choice to take.
 //
 // Death rule: a hands-off crew never pushes on. At any critical state it extracts, and at death's
-// door in a fight it pulls back, so a hands-off job can't kill anyone (DESIGN.md, 2026-10-26).
+// door in a fight it pulls back, or (steady once a fight, committed every time; 2026-12-15) drags the
+// runner into cover, stable, and fights on one short, so a hands-off job can't kill anyone (DESIGN.md, 2026-10-26).
 // A crew out that calls you in (callIn 'risky' or 'every') brings a critical to you instead.
 //
 // Timing: sendOff starts the job and sets it aside (state.awayJobs, save v17) with the crew
@@ -14,7 +15,7 @@
 // on its own; needsPlayer says when the run waits for the player (a call-in).
 
 import { templateById } from './jobs.js';
-import { fightAnswer } from './runfight.js';
+import { fightAnswer, clearedIn } from './runfight.js';
 import { crisisOdds, chooseOption, revealBeat, resolveCritical, currentStep, startMission, enterZone, runIncident, runBattle, followStops, resolvePending, describePending, RISKY_BELOW, dyingIds } from './mission.js';
 import { ordersDecision } from './incidents.js';
 import { statLabel, judgementWord } from '../data/stats.js';
@@ -228,7 +229,7 @@ function takeStep(s) {
     return resolveCritical(s, 'extract');
   }
   if (am.pending) {
-    const { id, why } = am.pending.kind === 'dilemma' ? fightAnswer(am) : ordersDecision(am.pending.kind, orders, { standby: !!describePending(s).standby });
+    const { id, why } = am.pending.kind === 'dilemma' ? fightAnswer(am) : ordersDecision(am.pending.kind, orders, { standby: !!describePending(s).standby, canClear: describePending(s).choices.some((c) => c.id === 'clear'), cleared: clearedIn(am.battle) });
     am.nextWhy = why;
     return resolvePending(s, id);
   }
