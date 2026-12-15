@@ -262,7 +262,7 @@ MOVES.rend = {
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
   ],
   slot: 'move', needs: { combat: 9, tech: 10 },
-  desc: 'Spike the opening: three times per fight, whenever anyone puts a status on an enemy, they spike its weakened load with a free shot, and it hits 10 HP harder for each status the enemy carries, up to 30. Once a round at most.',
+  desc: 'When anyone on the crew puts a status on an enemy (burning, infected, marked, exposed, shaken or pinned), this runner gets a free shot at them. The more statuses the enemy has, the harder it hits. Up to three times a fight, and at most once a round.',
   offer: '{op} carries an overload rig and waits for the moment someone is left weak. The worse off they are, the harder the spike lands.',
 };
 MOVES.chainReaction = {
