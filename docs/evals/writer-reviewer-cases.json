@@ -38,7 +38,8 @@
       "text": "{rao} taps an address above a closed shop. \"The pit boss lost a deposit when a partnership folded. The mediator pays out once the original agreement turns up, and it is still in the partnership's old office. Bring it to the mediator, and the pit boss takes our casino night off to collect.\"",
       "old": "{rao} taps an address above a closed shop. \"The pit boss lost a deposit in a business partnership. The settlement money is ready, but the original agreement is still in their old office. Bring it to the mediator. If he can collect on our casino night, he has already agreed to take the evening off.\"",
       "ask": "b04",
-      "newIs": "B"
+      "newIs": "B",
+      "checked": "flipped"
     },
     {
       "id": "catch-asteadyhand",
@@ -57,7 +58,9 @@
       "text": "{szeto} keeps his eyes on the street. \"There is a supply changeover on our night. If nobody is minding the switches, it closes our route. Find someone who can mind them. {poon} has the keys; the plant room itself is the contractors' business, not ours.\"",
       "old": "{szeto} keeps his eyes on the street. \"A supply change must not close the route. Find someone who can keep it open. {poon} has the keys. The plant room is the contractors’ business, not ours.\"",
       "ask": "b08",
-      "newIs": "B"
+      "newIs": "B",
+      "checked": "verified",
+      "checkNote": "\"minding the switches\" not clear"
     },
     {
       "id": "catch-backrent",
@@ -105,7 +108,8 @@
       "text": "The Hei Lok, the casino airship tethered above the Night Market, is taking a property developer for everything he has. Win it back from them, quietly.",
       "reference": "The Hei Lok, the casino airship tethered above the Night Market, is taking a property developer for everything he has. Win his money back at their own tables, and do it quietly.",
       "ask": "b02",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "flipped"
     },
     {
       "id": "control-chrome",
@@ -143,7 +147,8 @@
       "text": "The Ferryman spits betel juice into the harbour, one bare foot on a tyre to hold the boat off. \"Aether-Harbour dropped a crate on the gantry that isn't on their manifest. Container 409. Keep your eyes open, keep your mouths shut, and don't whistle.\"",
       "reference": "{ferryman} spits betel juice into the harbour, one bare foot on a tyre to hold the boat off. \"Aether-Harbour dropped a crate on the gantry that isn't on their manifest. Container 409. Watch it from the stacks until it's gone, and don't whistle. The sui gwai listen for it.\"",
       "ask": "b05",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "flipped"
     },
     {
       "id": "control-countagainstpaper",
@@ -238,7 +243,9 @@
       "text": "{yip} lays two finish prints beside each other. \"The second one paid out. The first is going into storage tonight. Mak can tell you where it was sent. Bring me the original recording, not another print.\"",
       "reference": "{yip} lays two finish prints side by side. \"The bets were paid on the second one. The original recording goes into storage tonight, and Mak knows where. Bring me the recording itself, not another print.\"",
       "ask": "b01",
-      "newIs": "B"
+      "newIs": "B",
+      "checked": "verified",
+      "checkNote": "could still be improved"
     },
     {
       "id": "control-fittingroom",
@@ -257,7 +264,9 @@
       "text": "{rao} places three losing accounts beside a mahjong tile. \"Bad luck is common. The same bad luck, sold by the hour, deserves a look.\" She wants the concealed reader from a private parlour table, with its settings intact. \"Do not give them the names of the people who noticed, beta.\"",
       "reference": "{rao} lays three losing accounts beside a mahjong tile. \"Bad luck is common. The same bad luck at the same rented table is not.\" Table six in a private parlour has a reader hidden under its rim, and she wants it with its settings intact. \"And the parlour never learns who noticed, beta.\"",
       "ask": "b03",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "unsure",
+      "checkNote": "both too hard to understand"
     },
     {
       "id": "control-inspectionhours",
@@ -304,7 +313,9 @@
       "text": "{ferryman} is bringing the boat in for supplies and needs shore hands. Take the empty containers off him and pass the sealed provisions aboard. \"Count from the labels; nobody needs to open a sack of rice beside the harbour.\"",
       "old": "{ferryman} needs shore hands for a supply pickup: clear the landing, receive the empty containers and pass the sealed provisions aboard. \"Count from the labels; nobody needs to open a sack of rice beside the harbour.\"",
       "ask": "b10",
-      "newIs": "B"
+      "newIs": "B",
+      "checked": "verified",
+      "checkNote": "both similar, leans B; could be improved"
     },
     {
       "id": "catch-landunderwater",
@@ -361,7 +372,9 @@
       "text": "{rao} sends a consignment number and a subcontractor's name. \"A replacement controller is stuck at a delivery depot. Get it out, and our subcontractor can book the casino's overdue service for the big night. While it is fitted, staff answer alerts by hand, and the lights, cameras and fire systems all stay on.\"",
       "old": "{rao} sends a consignment number and a subcontractor's name. \"A replacement controller is stuck at a delivery depot. Recover it and our subcontractor can book the casino's overdue service for the big night. During replacement, staff handle alerts themselves. The lights, cameras and fire systems stay working.\"",
       "ask": "b09",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "verified",
+      "checkNote": "\"the casino's overdue service\" not clear; B clearer in its second half"
     },
     {
       "id": "catch-mooringwatch",
@@ -599,7 +612,9 @@
       "text": "Lau Ching-yee opens a loss file on a trawler that sank in open water in March. \"Morrow & Venn pays the owners on Monday. I think she is moored past the Stove Pier under a new name. Bring me her old hull number and who is living aboard.\"",
       "reference": "Lau Ching-yee opens a loss file on a trawler reported sunk in open water in March. \"Morrow & Venn pays the owners on Monday. I think she is moored past the Stove Pier under a new name. Bring me her old hull number and who is living aboard.\"",
       "ask": "b06",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "flipped",
+      "checkNote": "\"who is living aboard\" sounds like a kidnap"
     },
     {
       "id": "control-unclaimedfreight",
@@ -608,7 +623,8 @@
       "text": "{ferryman} holds a pay packet up to the cabin light. \"Empty. The last shift clocked in on a timeclock they're shipping out tonight. Bring me its brass data cassette. If the workers have it by morning, they can prove what they're owed.\"",
       "old": "{ferryman} holds a pay packet up to the cabin light. \"Empty. They paid the last shift through a timeclock they're shipping out tonight. Bring me its brass data cassette. The workers can prove what they're owed if they have it by morning.\"",
       "ask": "b07",
-      "newIs": "A"
+      "newIs": "A",
+      "checked": "verified"
     },
     {
       "id": "catch-whosebook",
