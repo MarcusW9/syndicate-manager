@@ -68,7 +68,7 @@ experienced. Templates times packs gives variety without writing every combinati
 
 Claude's placeholders, none in play yet (`draft: true`): the names Spike (the free-shot move, was Cash In), Corrosive Rounds, Second Wind and Chain Reaction (wording redrafted 2026-12-13 to the writing guide), their `desc` and `offer`,
 the short words (`Cash`, `Acid`, `Wind`), and the fight lines `blast`, `blastHit`, `blastCrack`, `blastOut` (`{enemy}`, `{who}`) and `refresh`
-(`{who}`, `{enemy}`, `{move}`), three variants each; and the Cash In move's `cashHit`, `cashCrack`, `cashOut` and `cashMiss` (`{who}`, `{enemy}`), its name, `desc` and `offer`. Rend's `rendHit`, `rendCrack`, `rendOut` and `rendMiss` lines (`{who}`, `{enemy}`; the free shot after a status lands), and its name, `desc` and `offer`. `drafts/PROPOSAL-combo-batch-1.md` says what each does.
+(`{who}`, `{enemy}`, `{move}`), three variants each; and the Cash In move's `cashHit`, `cashCrack`, `cashOut` and `cashMiss` (`{who}`, `{enemy}`), its name, `desc` and `offer`. Corrosive Rounds' own expose lines (2026-12-15, the owner approved the first set): `corrode` on the enemy it hit and `corrodeNext` on the next armoured one (`{who}`, `{enemy}`; the second set is Claude's). Rend's `rendHit`, `rendCrack`, `rendOut` and `rendMiss` lines (`{who}`, `{enemy}`; the free shot after a status lands), and its name, `desc` and `offer`. `drafts/PROPOSAL-combo-batch-1.md` says what each does.
 
 ## A building from the side, and its raid alarm (2026-12-10, `src/ui/sideview.js` `floorButton`, `renderSideView`, `DOING`, `hallLife`, `mountSideView` `WORDS`)
 

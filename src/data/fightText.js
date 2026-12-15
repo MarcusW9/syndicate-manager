@@ -251,6 +251,8 @@ export const FIGHT_TEXT = {
   // Combo batch 1 (2026-12-12; draft pieces, Claude's DRAFT wording, drafts/writing-tasks.md): Chain Reaction's burst and Second Wind
   // (their other wordings in FIGHT_TEXT_VARIANTS).
   // Cash In as a move (2026-12-13; Claude's DRAFT wording, drafts/writing-tasks.md): the burst's own lines.
+  'corrode': "{who}'s round eats into {enemy}'s armour.", // Corrosive Rounds exposes the body it hit (2026-12-15, owner-approved)
+  'corrodeNext': "The acid spreads to {enemy}'s armour.", // ... and the next armoured body in its group
   'rendHit': "{who} spikes {enemy} while their load is weak.",
   'rendCrack': "{who} spikes {enemy} and splits their armour.",
   'rendOut': "{who} spikes {enemy} and finishes them.",
@@ -512,6 +514,16 @@ export const FIGHT_TEXT_VARIANTS = {
     '{who} throws a breaching charge in among {them}. Nobody is hurt, but it rattles them.',
     '{who} opens with a charge right in among {them}: it hurts nobody, but they flinch from the next one.',
     'A breaching charge from {who} goes off among {them}. It does no harm, but it shakes them.',
+  ],
+  'corrode': [
+    "{who}'s round eats into {enemy}'s armour.",
+    "The acid from {who}'s round gets into {enemy}'s plate and starts to bubble.",
+    "{enemy}'s armour hisses and softens where {who}'s acid takes hold.",
+  ],
+  'corrodeNext': [
+    "The acid spreads to {enemy}'s armour.",
+    "It runs on to {enemy}, and their plate starts to hiss.",
+    "Some of it splashes onto {enemy}'s armour and eats in.",
   ],
   'rendHit': [
     "{who} spikes {enemy} while their load is weak.",

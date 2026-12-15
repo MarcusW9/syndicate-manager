@@ -1350,11 +1350,13 @@ export function playRound(b, rng) {
   // `dot.grow` ({ per, cap }): the tick grows `per` HP after each tick, to `cap`. Measurement only until the owner picks one.
   const put = (t, st, from, by, who, extra) => {
     if (untouched(t.kind, from.id)) return;
+    // A piece may say it its own way (`lines`), and differently on a body it reached past the one struck (`linesNext`, Corrosive Rounds).
+    const key = (extra?.nextTo != null && from.linesNext?.[st]) || from.lines?.[st] || STATUS_LINE[st];
     if (t[st]) {
       const cur = t[st]; const n = from.dot?.stack;
       if (!n || cur.payload !== from.id || (cur.stacks ?? 1) >= n) return;
       cur.stacks = (cur.stacks ?? 1) + 1; cur.tick += from.dot.tick;
-      say(STATUS_LINE[st], from.lines?.[st] ?? STATUS_LINE[st], { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: st, stacked: cur.stacks });
+      say(STATUS_LINE[st], key, { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: st, stacked: cur.stacks });
       return;
     }
     t[st] = STATUS[st](from, by, b.round);
@@ -1363,7 +1365,7 @@ export function playRound(b, rng) {
     if (firer) { t.burning.left += firer.fire.more; t.burning.fire = true; }
     const sc = from.dot?.scale;
     if (sc) { const r = b.runners.find((x) => x.id === by); const v = r ? sv(r, sc.stat) : 0; t[st].tick = Math.min(sc.cap, from.dot.tick + Math.max(0, Math.floor((v - sc.from) / sc.step)) * sc.per); }
-    say(STATUS_LINE[st], from.lines?.[st] ?? STATUS_LINE[st], { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: st }); // a piece may say it its own way (`lines`)
+    say(STATUS_LINE[st], key, { who, enemy: E(t.n), word: from.word }, { ...extra, enemy: t.n, payload: from.id, status: st });
     // Pinned: the body's threat this round, if it is still to come, is lost now (the threats resolve after the crew), and the pin is used.
     if (st === 'pinned') {
       const lost = b.threats.filter((q) => q.enemy === t.n && !q.cancelled);
@@ -1489,7 +1491,7 @@ export function playRound(b, rng) {
       if (offTarget(e.kind, from.id)) continue; // not its kind of body (a payload's `only` tags): nothing to say
       if (immuneTo(e.kind, from.id)) { if (!e.shrugged) { e.shrugged = true; say('immune', 'immune', { who: r.handle, enemy: E(e.n), word: from.word }, { ...named, ...flag, enemy: e.n }); } continue; }
       if (when === 'onHit' && dmg <= 0) continue;
-      for (const t of whoOf(piece.who, e, st, from)) put(t, st, from, r.id, r.handle, { ...named, ...flag });
+      for (const t of whoOf(piece.who, e, st, from)) put(t, st, from, r.id, r.handle, { ...named, ...flag, ...(t !== e ? { nextTo: e.n } : {}) });
     }
   };
 

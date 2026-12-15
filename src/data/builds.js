@@ -222,7 +222,7 @@ Object.assign(PAYLOADS, {
     offer: '{op} knows how to hurt someone who is already in trouble.',
   },
   corrosive: {
-    id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 },
+    id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 }, lines: { exposed: 'corrode' }, linesNext: { exposed: 'corrodeNext' },
     pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
     slot: 'payload', needs: { tech: 10 },
     desc: 'When this runner hits an enemy who already has a status, that enemy is exposed, and so is the next armoured enemy in their group. A shot that only cracks the armour counts too. An exposed enemy\'s next hit goes straight through their armour plate and deals 20 HP more. Burning, infected, marked, shaken and pinned all count as a status.',

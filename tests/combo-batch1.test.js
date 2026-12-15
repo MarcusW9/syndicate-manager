@@ -89,6 +89,19 @@ test('Corrosive: a hit on a body carrying any status exposes it (owner, 2026-12-
   assert.equal(d.enemies[0].exposed, null, 'a clean body is not exposed');
 });
 
+test('Corrosive Rounds says its own lines: corrode on the body it hit, corrodeNext on the next armoured one (owner, 2026-12-15); Breacher still says expose', () => {
+  const b = fight({ payload: 'corrosive' }, [foe(1, { burning: burn('x') }), foe(2, { absorb: 1 })]);
+  const r = F.playRound(b, HIT);
+  const said = (n) => r.lines.find((l) => l.kind === 'expose' && l.enemy === n);
+  assert.equal(said(1)?.key, 'corrode', 'the hit body');
+  assert.equal(said(2)?.key, 'corrodeNext', 'the neighbour');
+  assert.equal(said(2)?.payload, 'corrosive', 'the stage still draws the melt');
+  const c = fight({ payload: 'breacher' }, [foe(1, { absorb: 1 }), foe(2, { absorb: 1 })]);
+  const rc = F.playRound(c, HIT);
+  const ex = rc.lines.find((l) => l.kind === 'expose');
+  assert.ok(ex, 'Breacher exposes'); assert.equal(ex.key, 'expose');
+});
+
 test('Second Wind: a kill on a body with a status gives a spent move back, once a fight', () => {
   const b = fight({ move: 'counter', payload: 'secondWind' }, [foe(1, { hp: 5, marked: {} }), foe(2, { hp: 5, marked: {} }), foe(3)]);
   jax(b).moved = true;
