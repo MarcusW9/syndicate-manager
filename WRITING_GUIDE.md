@@ -81,6 +81,7 @@ The brief is the first thing read on every job. Write it as the client or fixer 
 - **Pacing:** set up the job and the catch quickly. A dry line can close the brief, and it has to be set up by what came before: if the joke is about falling in, the crew has been put by the water.
 - **Grounding:** anchor it in a concrete place or thing (the slip, the boards, the shutter, the van), and make the crew's part clear with one or two things to do, not a stack of imperatives.
 - **The timeline is clear:** what is already happening, what the crew does and when.
+- **Who, what and why (2026-12-15):** after one read, a new player can answer three questions. Who wants this? What does the crew do? Why does it matter: what the client gets, or what it sets up? A prep job names the big job it serves ("so the night guard is short a man when we go for the vault"). Say who the other people are to the crew (in the way, owed a favour, on our side). A detail the player can't connect to those three answers (a form's name, a department, a code) is explained in a few words or cut. Write from the whole job, not from the brief alone: the job file's header says what the job is really about, and the brief has to carry that.
 
 Before: "the Ferryman needs a shore-side watch while his boat waits through a supply window. Keep the reserved landing clear, check authorised approaches and report trouble from dry ground. 'If someone falls in, call the rescue crew; we are not adding you to the cargo.'"
 
