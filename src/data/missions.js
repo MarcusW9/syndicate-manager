@@ -256,7 +256,7 @@ const BASE_MISSIONS = [
     days: 2,
     crewSize: 3,
     keyStats: ['tech', 'stealth', 'social'],
-    brief: 'A mid-tier firm in Glass Heights keeps its payroll offline. Get it, copy it, leave no trace.',
+    brief: 'A mid-tier firm in Glass Heights keeps its payroll on a server that isn\'t on any network. Copy it and get out without leaving a trace.',
     beats: [
       'You go in as night cleaners. {face} handles the front desk.',
       '{tech} finds the server room behind a door that is not on the floor plan.',

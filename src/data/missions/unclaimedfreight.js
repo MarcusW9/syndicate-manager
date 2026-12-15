@@ -9,7 +9,7 @@ export const UNCLAIMED_FREIGHT = {
   days: 2,
   crewSize: 4,
   keyStats: ['stealth', 'tech', 'cool'],
-  brief: '{ferryman} holds a pay packet up to the cabin light. "Empty. They paid the last shift through a timeclock they\'re shipping out tonight. Bring me its brass data cassette. The workers can prove what they\'re owed if they have it by morning."',
+  brief: '{ferryman} holds a pay packet up to the cabin light. "Empty. The last shift clocked in on a timeclock they\'re shipping out tonight. Bring me its brass data cassette. If the workers have it by morning, they can prove what they\'re owed."',
   beats: [
     'A tally clerk waits by the empty punch-card rack with a flask and the names of three people who worked both shifts.',
     'The timeclock is strapped down in a crate marked UNCLAIMED. The clerk recognises the dent where her ring used to catch.',

@@ -13,7 +13,7 @@ export const DEAD_AIR = {
   days: 1,
   crewSize: 4,
   keyStats: ['tech', 'combat', 'social'],
-  brief: '{ferryman} turns a handset face down. "Someone is matching my night passengers to cameras and handsets. Patched drones, portable relay, men paid not to ask. Bring the relay away. I want people taking a boat, not leaving a trail home."',
+  brief: '{ferryman} turns a handset face down. "Someone is matching my night passengers to cameras and handsets. Patched drones, a portable relay, men paid not to ask. Bring me the relay, switched off. I want people taking a boat, not leaving a trail home."',
   beats: [
     'From his boat, {ferryman} points out a drone hanging above the landing with a mismatched rotor guard.',
     'The relay sits in a rented work bay, surrounded by charging leads and screens showing routes through the Docks.',

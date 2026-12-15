@@ -12,7 +12,7 @@ export const LOW_WATER = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'social', 'stealth'],
-  brief: '{ferryman} holds up a photograph of a yellow channel marker on a scrap trolley. "Someone cut it loose. Last month\'s soundings are inside, and the bottom has moved since the charts were made. Bring back the logger. Leave the scrap dealer breathing; he probably bought it by weight."',
+  brief: '{ferryman} holds up a photograph of a yellow channel marker on a scrap trolley. "Someone cut it loose. The logger inside has last month\'s soundings, and the bottom has moved since the charts were made. Bring me the logger, and leave the scrap dealer breathing; he probably bought it by weight."',
   beats: [
     'The scrap yard sits between stacked containers, its fence patched with old shipping signs.',
     'Inside, workers strip copper beneath a radio wrapped in a plastic bag.',

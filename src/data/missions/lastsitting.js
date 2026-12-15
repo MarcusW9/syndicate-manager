@@ -12,7 +12,7 @@ export const LAST_SITTING = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'piloting', 'cool'],
-  brief: 'Auntie Fung sets two room keys beside your tea. "The parlour has somewhere to go. Four tables, the kettle, the cupboard and anyone pretending they are not upset. Move them before the locks change. Nobody rides in the back with the furniture."',
+  brief: 'Auntie Fung sets two room keys beside your tea. "The parlour loses its room at six, and the new one is three streets away. Move the four tables, the kettle, the cupboard and anyone pretending they are not upset. Nobody rides in the back with the furniture."',
   beats: [
     'Rain ticks against the parlour awning; upstairs, mahjong tiles knock together beneath a notice giving vacant possession by six.',
     'The hired van waits below while regulars wrap table legs in old racing pages.',

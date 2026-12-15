@@ -14,7 +14,7 @@ export const HOUSE_ADVANTAGE = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'tech', 'stealth'],
-  brief: '{rao} places three losing accounts beside a mahjong tile. "Bad luck is common. The same bad luck, sold by the hour, deserves a look." She wants the concealed reader from a private parlour table, with its settings intact. "Do not give them the names of the people who noticed, beta."',
+  brief: '{rao} lays three losing accounts beside a mahjong tile. "Bad luck is common. The same bad luck at the same rented table is not." Table six in a private parlour has a reader hidden under its rim, and she wants it with its settings intact. "And the parlour never learns who noticed, beta."',
   beats: [
     'The parlour entrance hides behind a curtain of plastic beads; upstairs, tiles clack beneath the hum of an overworked extractor.',
     'Table six has new felt, old chairs and a power cable thicker than the neighbouring tables need.',

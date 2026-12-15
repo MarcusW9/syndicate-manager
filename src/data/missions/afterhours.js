@@ -13,7 +13,7 @@ export const AFTER_HOURS = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'stealth', 'tech'],
-  brief: 'A junior executive needs a sealed document case moved between two Glass Heights service receptions after office hours. The booking includes collection codes and a named recipient, but no permission to open it. "Please get a receipt; I cannot afford another conversation about where things went."',
+  brief: 'A junior executive needs a sealed document case carried between two Glass Heights towers after office hours. You get the collection codes and the recipient\'s name, and you do not open it. "Please get a receipt; I cannot afford another conversation about where things went."',
   beats: [
     'At the collection tower, the crew checks the booking reference and the document case seal.',
     'The route crosses Glass Heights through the booked service entrances and pedestrian links.',

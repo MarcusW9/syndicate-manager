@@ -13,7 +13,7 @@ export const RELAY_COURIER = {
   days: 1,
   crewSize: 3,
   keyStats: ['piloting', 'cool', 'social'],
-  brief: 'Forewoman Tse: "A building impounded a courier\'s trolley over a parking line. If her collection run is missed tonight, she loses the contract, and the building keeps the trolley anyway." {binta}\'s overnight run still has to be done. The crew cover it as her named relief. She will read them the terms first.',
+  brief: 'Forewoman Tse calls about {binta}. "A building impounded her trolley over a parking line. If tonight\'s collection run is missed, she loses the contract and they keep the trolley anyway." Cover the run as {binta}\'s named relief; she will read you the terms first.',
   beats: [
     'By the Lower Arcade lockers, {binta} reads the collection terms aloud, every clause, and makes each of you say you heard it.',
     'At a Glass Heights tower\'s reception desk, a clerk with a courier list and a stiff pen adds one name under hers.',

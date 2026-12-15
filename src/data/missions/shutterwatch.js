@@ -12,7 +12,7 @@ export const SHUTTER_WATCH = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool', 'tech'],
-  brief: 'Auntie Fung needs a tea shop watched while its staff deposit the takings. Keep the front closed, accept only listed deliveries and hand the keys back to the named worker. "A familiar face is not a receipt."',
+  brief: 'Auntie Fung\'s tea-shop staff are out depositing the takings, and the shop needs minding until they are back. Keep the front shut, take in only the deliveries on her list, and give the keys to nobody but the worker who left them. "A familiar face is not a receipt."',
   beats: [
     'The crew checks the shop with the departing worker and takes the key, delivery list and return contact.',
     'The front stays closed while the crew watches the entrance and checks authorised arrivals.',

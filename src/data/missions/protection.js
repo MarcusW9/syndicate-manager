@@ -11,7 +11,7 @@ export const PROTECTION = {
   days: 1,
   crewSize: 3,
   keyStats: ['combat', 'piloting', 'cool'],
-  brief: 'A herbalist is moving a van of rare dried goods from the Docks to her shop, straight through Red Lantern streets. She wants it to arrive, and so does she.',
+  brief: 'A herbalist is moving a van of rare dried goods from the Docks to her shop, straight through Red Lantern streets. She\'s riding with it, and she\'d like both of them to arrive.',
   beats: [
     'The herbalist climbs into the passenger seat with a thermos of chrysanthemum tea. {driver} pulls out.',
     'The Docks give way to narrow streets. Every corner has someone watching.',

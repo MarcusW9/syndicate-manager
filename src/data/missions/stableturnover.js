@@ -14,7 +14,7 @@ export const STABLE_TURNOVER = {
   days: 1,
   crewSize: 2,
   keyStats: ['cool', 'tech', 'social'],
-  brief: 'A Lantern Course stable supervisor needs an empty stall turned over: remove used bedding, lay fresh straw, check the drinker and return the tools. Horses stay with the stable hands; the crew gets the shovel end of racing.',
+  brief: 'A Lantern Course stable supervisor needs an empty stall mucked out and laid with fresh straw before its horse comes back. The stable hands keep the horses; the crew gets the shovel end of racing.',
   beats: [
     'At the Basin stable office, the supervisor confirms the stall is empty and issues the cleaning checklist.',
     'The crew removes used bedding and cleans the empty stall with the supplied tools.',

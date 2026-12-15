@@ -13,7 +13,7 @@ export const A_STEADY_HAND = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'medical', 'tech'],
-  brief: '{siu} folds a clean cloth around a borrowed screwdriver. "Instrument maker. Upstairs workshop. Her hand implant keeps locking, and she will not leave until everything is put away properly. Help her close, then bring her here. She is a patient, not a parcel."',
+  brief: '{siu} folds a clean cloth around a borrowed screwdriver. "Instrument maker. Upstairs workshop. Her hand implant keeps locking, and she will not leave until everything is put away properly. Help her pack up, then bring her here. She is a patient, not a parcel."',
   beats: [
     'The workshop occupies a narrow floor above a tea wholesaler; tiny brass fittings glitter in saucers beside the windows.',
     'The instrument maker has written a closing checklist on the back of an old calendar.',

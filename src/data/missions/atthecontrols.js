@@ -16,7 +16,7 @@ export const SOMEONE_AT_THE_CONTROLS = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'combat', 'cool'],
-  brief: '{szeto} keeps his eyes on the street. "A supply change must not close the route. Find someone who can keep it open. {poon} has the keys. The plant room is the contractors’ business, not ours."',
+  brief: '{szeto} keeps his eyes on the street. "There is a supply changeover on our night. If nobody is minding the switches, it closes our route. Find someone who can mind them. {poon} has the keys; the plant room itself is the contractors\' business, not ours."',
   beats: [
     'The plant room is below the loading deck, warm and loud, with a handwritten rota taped over a laminated one.',
     'A maintenance worker stands beside a half-finished repair with a tape strip full of corrections.',

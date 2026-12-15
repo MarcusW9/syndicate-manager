@@ -12,7 +12,7 @@ export const WHOSE_BOOK = {
   crewSize: 4,
   keyStats: ['awareness', 'social', 'combat'],
   extras: { slip: 'she', offered: 'she', numb: 'she' }, // three stallholders, named per run (core/extras.js)
-  brief: '{rao} lays two demands on the cutting table. Same stall, same week, same debt. "The first one was paid, beta. Now the firm wants its receipt book back. Get it to the people whose names are in it. They can decide who keeps it."',
+  brief: '{rao} lays two demands on the cutting table. Same stall, same week, same debt. "The first was paid, beta, and the firm\'s own receipt book says so. Now they want it back. Bring up the stallholders whose names are in it, and let them decide who keeps it."',
   beats: [
     '{meena} clears a space on the cutting table. The receipt book has a thumbprint in fish oil where most books have a title.',
     'The stallholders come upstairs one at a time, carrying their own pink slips in tea tins and apron pockets.',

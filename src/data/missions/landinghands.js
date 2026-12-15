@@ -13,7 +13,7 @@ export const LANDING_HANDS = {
   days: 1,
   crewSize: 2,
   keyStats: ['cool', 'social', 'tech'],
-  brief: '{ferryman} needs shore hands for a supply pickup: clear the landing, receive the empty containers and pass the sealed provisions aboard. "Count from the labels; nobody needs to open a sack of rice beside the harbour."',
+  brief: '{ferryman} is bringing the boat in for supplies and needs shore hands. Take the empty containers off him and pass the sealed provisions aboard. "Count from the labels; nobody needs to open a sack of rice beside the harbour."',
   beats: [
     'At the Docks landing, the crew checks the supply tally and clears a working space beside the mooring bollard.',
     '{ferryman} brings the boat alongside and passes up the empty containers.',

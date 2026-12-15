@@ -12,7 +12,7 @@ export const AN_OLD_ACCOUNT = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'stealth', 'cool'],
-  brief: '{rao} taps an address above a closed shop. "The pit boss lost a deposit in a business partnership. The settlement money is ready, but the original agreement is still in their old office. Bring it to the mediator. If he can collect on our casino night, he has already agreed to take the evening off."',
+  brief: '{rao} taps an address above a closed shop. "The pit boss lost a deposit when a partnership folded. The settlement is ready, but the mediator needs the original agreement, which is still in the partnership\'s old office. Bring it to him. Once the pit boss is paid, he takes our casino night off."',
   beats: [
     'The partnership office sits above a shuttered appliance shop; faded sale signs still promise a prosperous new year.',
     'Inside, unsold desk lamps stand in rows around a cabinet marked ACCOUNTS.',

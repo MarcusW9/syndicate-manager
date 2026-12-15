@@ -1,11 +1,10 @@
 # Job briefs reviewed against the brief rule (2026-12-15)
 
-The `writer-reviewer` agent read every job brief except Mooring Watch (already rewritten) against `WRITING_GUIDE.md`, "A job's brief: a fixer's message, not a checklist". Review only: **nothing here is applied yet.**
+The `writer-reviewer` agent read every job brief except Mooring Watch (already rewritten) against `WRITING_GUIDE.md`, "A job's brief: a fixer's message, not a checklist". **All 66 rewrites were applied the same day (owner: "apply all of them").**
 
 - **66 rewrites suggested**, 49 briefs kept as they are (listed at the end).
 - Every rewrite is checked by script: under 320 characters as the player reads it, and no unknown name tokens. The number after Now and New is the length in characters.
 - The rewrites draw only on what each job already says in its brief, beats and crises, but check that the facts still match the job before you accept one.
-- To apply: reply with the numbers to take ("all", "all but 4, 17", or "only 1-10"), and any you want reworded.
 
 ## Suggested rewrites
 

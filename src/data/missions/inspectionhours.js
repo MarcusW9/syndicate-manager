@@ -13,7 +13,7 @@ export const INSPECTION_HOURS = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool', 'tech'],
-  brief: '{ip} needs two people watching the Neon Dragon during the Silver Fan Circle\'s regular inspection round. Keep customers moving, guard the stock and record every demand; only the agreed stall payment is authorised. "They inspect the cash drawer very thoroughly; the fridge never interests them."',
+  brief: 'The Silver Fan Circle\'s inspectors are due at the Neon Dragon on their regular round, and {ip} wants two people there. Keep customers moving, write down every demand and pay nothing beyond the agreed stall money. "They inspect the cash drawer very thoroughly; the fridge never interests them."',
   beats: [
     'At the Neon Dragon, the crew checks the stock count, agreed payment and stall boundaries with {ip}.',
     'The crew watches the counter and keeps a clear customer lane while the inspection round reaches the stall.',

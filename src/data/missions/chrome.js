@@ -16,7 +16,7 @@ export const CHROME = {
   days: 1,
   crewSize: 2,
   keyStats: ['cool', 'tech'],
-  brief: '{rao} fans herself in a velvet armchair above the Glow Street arcade. "Dr. Lim is selling Silver Fan fake eyes to people who owe me money. Three of them have gone blind this week, and blind people don\'t pay. My money built his clinic. Take his stock, break his rig, and make sure he remembers that."',
+  brief: '{rao} fans herself in a velvet armchair above the Glow Street arcade. "Dr. Lim is selling Silver Fan fake eyes to people who owe me money, and three of them have gone blind this week. Blind people don\'t pay. Take his stock, break his rig, and remind him whose money built his clinic."',
   beats: [
     'Below the flickering neon dragons of Glow Street, steam rises from the basement operating rooms.',
     'Dr. Lim\'s clinic smells of surgical spirit, burnt copper and cold dumplings.',

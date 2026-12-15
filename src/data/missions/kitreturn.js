@@ -12,7 +12,7 @@ export const KIT_RETURN = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'tech', 'cool'],
-  brief: '{rao} needs rented stall equipment collected from Night Market traders who have booked returns. Match serials, record condition and bring back only what is voluntarily handed over. "A deposit dispute is my conversation, beta; do not turn it into yours."',
+  brief: '{rao} rents out stall equipment, and some Night Market traders have booked their returns. Take only what they hand over, check the serials and note the state it is in. "A deposit dispute is my conversation, beta; do not turn it into yours."',
   beats: [
     'At the silk and sari shop, the crew checks the booked returns, equipment references and handling instructions.',
     'The crew visits the listed stalls and inspects equipment presented for voluntary return.',
