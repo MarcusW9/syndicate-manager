@@ -1,5 +1,5 @@
 // Capture (2026-12-15, more fights on loud runs and trouble on tech and con): the plan's What they'll meet on the same job for loud (the
-// way in is a guard), tech (Response team) and con (Cover blown), and the Response team's box. On a phone (390) and in landscape (844x390).
+// way in is a guard), tech (Response team) and con (Cover blown). On a phone (390) and in landscape (844x390).
 // Run: node scripts/capture-fight-trouble.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { addOffer } from '../src/core/jobs.js';
@@ -32,6 +32,8 @@ try {
     await p.locator('[data-action="plan-step"][data-id="setup"]:not([disabled])').first().waitFor({ timeout: 15000 });
     await p.locator('[data-action="plan-step"][data-id="setup"]').first().click();
     await p.waitForTimeout(400);
+    // On a phone the list is folded to one line: open it (it stays open for the approaches below).
+    if (await p.locator('[data-action="toggle-meet"][aria-expanded="false"]').count()) { await p.locator('[data-action="toggle-meet"]').first().click(); await p.waitForTimeout(300); }
     for (const ap of ['loud', 'tech', 'con']) {
       await p.locator(`[data-action="approach"][data-id="${ap}"]`).first().click();
       await p.waitForTimeout(500);
@@ -39,11 +41,6 @@ try {
       await meet.scrollIntoViewIfNeeded();
       await meet.screenshot({ path: `${out}/${tag}-${ap}-meet.png` });
     }
-    // The Response team's box (tech).
-    await p.locator('[data-action="approach"][data-id="tech"]').first().click();
-    await p.waitForTimeout(400);
-    const row = p.locator('[data-action="meet-pop"]').filter({ hasText: 'Response team' }).first();
-    if (await row.count()) { await row.click(); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${tag}-tech-response-box.png` }); }
     if (errors.length) console.log(tag, 'page errors:', errors);
     await p.close();
   }
