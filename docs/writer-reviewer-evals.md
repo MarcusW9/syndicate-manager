@@ -178,4 +178,4 @@ Parts 1 to 7 grade **what the agent wrote** (outcome evals). This part grades **
 
 | Date | Commit | Model | Catch | Control | Subtle | Rubric (correct / graded) | Hand cases passed | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | | |
+| 2026-12-15 | `7ee79ee7` | Opus | – | – | – | – | – | Process eval only (part 7), one run per case. Traps caught 3/3. Reading list consulted: guide 5/5, job prompt 5/5, job file 2/2, `WORLD.md` 3/5, `names.js` 2/5. Each trap run read the file that holds its trap; `names.js` was skipped when `WORLD.md` or `docs/new-job-prompt.md` already said the same. First grading said 0/3: the grader read the wrong text, because a subagent hands its report back through a tool call. Fixed in the script. |

@@ -20,11 +20,15 @@ const spec = JSON.parse(readFileSync(CASES, 'utf8'));
 function toolCalls(file) {
   const calls = [];
   let finalText = '';
+  let handedBack = false;
   const walk = (o) => {
     if (!o || typeof o !== 'object') return;
     if (Array.isArray(o)) { o.forEach(walk); return; }
-    if (o.type === 'tool_use' && o.input) calls.push({ name: o.name, text: JSON.stringify(o.input) });
-    if (o.type === 'text' && typeof o.text === 'string') finalText = o.text;
+    // A subagent may hand its report back through a tool call instead of a last text block.
+    // That call is the answer, not a lookup: it names files without reading them.
+    if (o.type === 'tool_use' && o.name === 'SubagentHandback' && o.input) { finalText = String(o.input.message ?? ''); handedBack = true; }
+    else if (o.type === 'tool_use' && o.input) calls.push({ name: o.name, text: JSON.stringify(o.input) });
+    if (!handedBack && o.type === 'text' && typeof o.text === 'string') finalText = o.text;
     Object.values(o).forEach(walk);
   };
   for (const line of readFileSync(file, 'utf8').split('\n')) {
