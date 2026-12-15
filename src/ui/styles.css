@@ -4772,6 +4772,16 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-cols.is-fit { height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); align-items: stretch; grid-template-rows: minmax(0, 1fr); }
 .cx-cols.is-fit > .jx-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
 .cx-cols.is-fit > .cx-map { min-height: 0; overflow: hidden; }
+/* ...and the map shrinks to the height it has (2026-12-15, owner: the map's foot was cut off at the bottom of a desktop window): the
+   frame's layers are a column down to the map's body, a size container; the drawing keeps its shape, as wide as that height allows,
+   and the legend stays at the frame's foot. 62px = the mapframe's top padding, border and 52px foot. */
+.cx-cols.is-fit > .cx-map { display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .dsp-frame, .cx-cols.is-fit > .cx-map .dsp-frame__in, .cx-cols.is-fit > .cx-map .dsp-frame__line, .cx-cols.is-fit > .cx-map .dsp-frame__card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .dsp-frame__card > * { flex: none; }
+.cx-cols.is-fit > .cx-map .cx-map__body { flex: 1 1 auto; min-height: 0; container-type: size; }
+.cx-cols.is-fit > .cx-map .mapframe { height: 100%; display: flex; flex-direction: column; }
+.cx-cols.is-fit > .cx-map .citymap__view { flex: none; width: min(100%, calc((100cqh - 62px) * 330 / 290)); }
+.cx-cols.is-fit > .cx-map .mapframe__foot { margin-top: auto; }
 .cx-work-here { margin: 0; }
 .cx-work-here .dsp-rows { padding: 4px 8px 8px; }
 .cx-map .mappick { margin: 0; }
