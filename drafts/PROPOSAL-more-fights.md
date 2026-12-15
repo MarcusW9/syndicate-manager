@@ -147,7 +147,26 @@ by hall level and defences. Deaths: raids are fought on steady; the rule holds (
 **Owner's answers (2026-12-15).** Only the bigger raids come in waves; a small knock stays the old short raid. The boss depends on
 the force; for the police it is "that big heavy gunner". Where no enemy fits, we ideate together.
 
-**Which raids are big.** Proposed: threat 3 and up (`COUNT_BY_THREAT` 3-4 raiders, the same line where the riot officer starts
+**Owner, the second round (2026-12-15).** A big raid scales to the crew's current power. Early on it brings more raiders, but weaker
+ones: it should still feel like a lot of enemies. The police boss is "the big enemy I already designed": the closest match in the
+game is the gun drone (`gunDrone`, `ui/machineart.js`, the 2026-12-06 "bulky ones" row: a heavy, slow gun behind two plates, a
+larger token). No human heavy gunner exists in the code, the mockups or any branch; to confirm with the owner.
+
+**Scaling to the crew (proposal).** What makes a raid big stays the heat or the grudge (raid threat 3 and up: they mean it). How
+strong its bodies are follows the crew's power, read from the tong's division (`data/pyramid.js DIVISIONS level`, 1-5: the threat
+the division works at, so it already says how strong the crew is expected to be). The number of raiders stays high at every level:
+
+| Division level | Waves | Raiders a wave | A raider | The boss |
+| --- | --- | --- | --- | --- |
+| 1 (Back Rooms, Stairwells) | 3 | 3-4 | 5 HP, no plate: one hit drops them | 30 HP, one plate |
+| 2 (Street) | 3 | 3-4 | 10 HP | 40 HP, one plate |
+| 3 (Districts) | 4 | 3-4 | 10 HP, one plate | 50 HP, two plates |
+| 4-5 (Harbour, Great) | 4 | 4 | 15 HP, one plate | 60-70 HP, two plates |
+
+Placeholders, set by the raid sim. Alternative: read the defenders at home (their HP, weapons and armour), which follows the people
+holding the door but swings with who happens to be in.
+
+**Which raids are big (first proposal, superseded above).** Proposed: threat 3 and up (`COUNT_BY_THREAT` 3-4 raiders, the same line where the riot officer starts
 leading police raids). Threat 1-2 stays one or two raiders, all at once, door held at round 3.
 
 **Who raids, and what exists today** (`core/raids.js raidKinds`, `data/raids.js RAID_FORCE`, `data/gangs.js`):
@@ -165,6 +184,11 @@ leading police raids). Threat 1-2 stays one or two raiders, all at once, door he
 - **Veridian-Apex: three options.** (a) A team lead in a powered frame: plates that come back if left alone, so the crew has to
   keep on him. (b) A drone warden: stays at the back and brings gun drones in each round he stands (reuses the drone art).
   (c) A breacher: blows a second door open, so the crew holds two ways in.
+- **Lore draft for the two gang bosses** (not canon until `add-lore`; ranks, not named people):
+  - Red Lanterns: "When a debt or a grudge has to be settled by hand, the Red Lanterns send their Red Pole, the gang's best fighter.
+    In a raid on a hall the Red Pole comes in last, once the others have worn the door down."
+  - Silver Fan: "The Circle's White Paper Fan plans its collections and keeps the books. He seldom fights himself: in a raid he
+    stands at the back and sends the collectors where the money is."
 - **Red Lanterns: the Red Pole** (紅棍, the real triad enforcer rank). A brawler with a blade who closes in and fights hand to hand;
   hard to shoot once he is on someone.
 - **Silver Fan: the White Paper Fan** (白紙扇, the triad strategist rank). Never fights much himself: he gives orders, so his
