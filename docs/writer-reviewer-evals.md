@@ -24,6 +24,27 @@ The cases mirror the real job. On 2026-12-15 the owner rewrote about 70 job brie
 
 Jobs alternate between the two halves, so no job is shown both ways. The agent sees neutral ids (`b01` to `b65`) in a fixed shuffled order. An id like `catch-...`, or a catch-control-catch pattern, would give the answer away.
 
+**The labels are unchecked.** The rewrite they come from was made by an AI session and approved by the owner, not checked line by line. So "old = bad, new = good" is a cheap ("silver") label, not a checked ("gold") one. Check a sample by hand before trusting the scores:
+
+1. Write a blind sheet of 15 pairs you haven't checked yet:
+
+   ```bash
+   node scripts/writer-evals.mjs review 15
+   ```
+
+   It writes `writer-review-sheet.json`. Each pair shows the old and the new brief as A and B in a hidden order, so you can't tell which is the fix.
+2. For each pair, write `A`, `B` or `same` in `better`, plus a note if you like. Don't open the cases file while you judge, because it records which is new.
+3. Read your verdicts back into the cases:
+
+   ```bash
+   node scripts/writer-evals.mjs label writer-review-sheet.json
+   ```
+
+   Each case becomes **verified** (you picked the new one), **flipped** (the old one) or **unsure** (`same`). The script prints how often you agreed with the rewrite.
+4. If you agreed about 90% of the time or more, trust the unchecked labels. If much less, check them all, and consider adding what you disagreed on to `WRITING_GUIDE.md`.
+
+From then on, `grade` leaves flipped cases out and prints a "checked by hand only" line next to the full rates. That line is the number to trust. Labels survive `cases` being run again.
+
 Sixty-five machine-graded cases are worth more than twelve hand-picked ones: that's the guide's third principle. The hand cases in part 5 cover what code can't check.
 
 ## 3. Run it and grade the code checks (the guide: "automate when possible")
@@ -100,6 +121,7 @@ Run each in a fresh session. Mark it pass or fail on **accuracy**, **clarity** a
 
 ## 6. Known limits
 
+- **Until a sample is checked (part 2), the labels are only as good as the AI rewrite they came from.**
 - **The owner's fix is one good answer, not the only one.** That's why the rubric doesn't ask for the owner's wording.
 - **Only briefs are machine-graded.** Beats, crises and screen text are covered only by the hand cases. The next batch of cases should come from the next big rewrite of those, built the same way.
 - **The cases stay valid** only while the house rules they encode stay the same. If `WRITING_GUIDE.md` changes a rule on purpose, check whether any reference answer breaks it, and log the change in the design log.
