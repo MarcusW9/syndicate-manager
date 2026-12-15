@@ -11,7 +11,7 @@ export const BELOW_THE_WATERLINE = {
   crewSize: 4,
   opposition: ['corporate', 'drones'], // an offer meets corporate security or a drone force (2026-12-06, drone variety)
   keyStats: ['agility', 'medical', 'tech'],
-  brief: 'Forewoman Tse puts a sealed-shaft notice on the table. Veridian-Apex says her cooperative stopped the air. "Their sensor signed off on a dead fan. The logger downstairs saw both. Get me its record before they take it away."',
+  brief: 'Forewoman Tse puts a sealed-shaft notice on the table: Veridian-Apex says her cooperative stopped the air. "Their sensor said the air was fine while the fan was dead. The logger downstairs printed both. Get me its record before they take it away."',
   beats: [
     'The service court is dry for once. On the closure notice, the field for affected workers has been left blank.',
     'The dry riser takes the sound of the Lower Arcade and turns it into a low hum.',

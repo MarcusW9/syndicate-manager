@@ -104,22 +104,22 @@ test('Corrosive Rounds says its own lines: corrode on the body it hit, corrodeNe
 
 test('Second Wind: a kill on a body with a status gives a spent move back, once a fight', () => {
   const b = fight({ move: 'counter', payload: 'secondWind' }, [foe(1, { hp: 5, marked: {} }), foe(2, { hp: 5, marked: {} }), foe(3)]);
-  jax(b).moved = true;
+  jax(b).used = { counter: 1 };
   const r = F.playRound(b, HIT);
   assert.ok(b.enemies[0].out);
-  assert.equal(jax(b).moved, false, 'the Counter is back');
+  assert.equal(jax(b).used.counter, 0, 'the Counter is back');
   assert.ok(r.lines.some((l) => l.key === 'refresh' && l.actor === 'jax'));
-  jax(b).moved = true;
+  jax(b).used = { counter: 1 };
   F.setOrder(b, 'jax', { duty: 'attack', target: 2, fallback: null });
   F.playRound(b, HIT);
   assert.ok(b.enemies[1].out);
-  assert.equal(jax(b).moved, true, 'only once a fight');
+  assert.equal(jax(b).used.counter, 1, 'only once a fight');
   // A clean kill gives nothing back.
   const c = fight({ move: 'counter', payload: 'secondWind' }, [foe(1, { hp: 5 }), foe(2)]);
-  jax(c).moved = true;
+  jax(c).used = { counter: 1 };
   F.playRound(c, HIT);
   assert.ok(c.enemies[0].out);
-  assert.equal(jax(c).moved, true);
+  assert.equal(jax(c).used.counter, 1);
 });
 
 test('Chain Reaction: a burning body its carrier lit bursts as a tick drops it, on its own group only, once a fight', () => {
@@ -129,7 +129,7 @@ test('Chain Reaction: a burning body its carrier lit bursts as a tick drops it, 
   assert.ok(r.lines.some((l) => l.key === 'blast' && l.enemy === 1));
   for (const e of [b.enemies[1], b.enemies[2]]) assert.ok(e.hp < 100 && e.hp >= 93, `${e.n} took about half a hit (${e.hp})`);
   assert.equal(b.enemies[3].hp, 100, 'another group is untouched');
-  assert.equal(jax(b).moved, true);
+  assert.equal(jax(b).used.chainReaction, 1);
   assert.equal(r.lines.filter((l) => l.key === 'blast').length, 1, 'enemy 5 fell too, but it is once a fight');
 });
 
@@ -182,7 +182,7 @@ test('Cash In as a move: the burst goes through the loaded enemies, most loaded 
   assert.equal(hits.find((l) => l.enemy === 3).cashed, 2);
   assert.equal(hits.find((l) => l.enemy === 2).cashed, 1);
   assert.equal(b.enemies[0].hp, 100, 'the clean body is not hit');
-  assert.equal(jax(b).moved, true);
+  assert.equal(jax(b).used.cashInMove, 1);
 });
 
 test('Cash In as a move: it holds back with fewer than two loaded enemies, and fires once a fight', () => {
@@ -196,7 +196,7 @@ test('Cash In as a move: it holds back with fewer than two loaded enemies, and f
 
 test('Cash In as a move: the bonus is the burst\'s own, not the carrier\'s plain shots', () => {
   const b = fight({ move: 'cashInMove' }, [foe(1, { marked: st() }), foe(2)]);
-  jax(b).moved = true; // the burst is spent: a plain shot at a loaded body
+  jax(b).used = { cashInMove: 1 }; // the burst is spent: a plain shot at a loaded body
   const r = F.playRound(b, HIT);
   const shot = r.lines.find((l) => l.kind === 'attack' && l.enemy === 1);
   assert.ok(!shot.cashed, 'no bonus outside the burst');
@@ -242,7 +242,7 @@ test('Rend: a status laid by a teammate brings a free attack on that body, with 
   assert.equal(rends[0].actor, 'jax');
   assert.equal(rends[0].enemy, 1);
   assert.equal(rends[0].cashed, 1, 'the burning it just met counts');
-  assert.equal(by(b, 'jax').rends, 1);
+  assert.equal(by(b, 'jax').used.rend, 1);
 });
 
 test('Rend: nothing to answer when nobody lays a status', () => {
@@ -268,7 +268,7 @@ test('Rend: once a round, twice a fight, and its own hit cannot answer itself', 
 
 test('Rend: a carrier who is down does not answer; a spent one does not either', () => {
   const b = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
-  by(b, 'jax').rends = 3;
+  by(b, 'jax').used = { rend: 3 };
   assert.ok(!F.playRound(b, HIT).lines.some((l) => /^rend/.test(l.key)), 'spent: three a fight');
   const c = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
   by(c, 'jax').down = true;
@@ -284,4 +284,20 @@ test('Rend: a close fighter needs the body in reach', () => {
   const c = pair({ move: 'rend' }, { payload: 'incendiary' }, [foe(1), foe(2)]);
   by(c, 'jax').melee = true; by(c, 'jax').close = null;
   assert.ok(F.playRound(c, HIT).lines.some((l) => /^rend/.test(l.key)));
+});
+
+// Merged onto several moves (main's five shared slots, save v127; 2026-12-15).
+test('Adrenaline Rush with two moves: one use back to the first spent move in the order learned, the other left alone', () => {
+  const b = fight({ moves: ['ricochet', 'counter'], payload: 'secondWind' }, [foe(1, { hp: 5, marked: {} }), foe(2), foe(3)]);
+  jax(b).used = { ricochet: 1, counter: 1 };
+  F.playRound(b, HIT);
+  assert.ok(b.enemies[0].out);
+  assert.deepEqual(jax(b).used, { ricochet: 0, counter: 1 });
+});
+
+test('Spike answers a freeze too: chilled and frozen are statuses like the rest', () => {
+  const b = pair({ move: 'rend' }, { payload: 'iceRounds' }, [foe(1, { chilled: { by: 'x', round: 0, payload: 'iceRounds' } }), foe(2)]);
+  const r = F.playRound(b, HIT);
+  assert.ok(r.lines.some((l) => l.key === 'freeze' && l.enemy === 1), 'frozen');
+  assert.ok(r.lines.some((l) => l.kind === 'attack' && /^rend/.test(l.key) && l.enemy === 1), 'the free shot');
 });

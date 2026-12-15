@@ -11,7 +11,7 @@ export const DOUBLE_ENTRY = {
   days: 1,
   crewSize: 4,
   keyStats: ['social', 'stealth', 'tech'],
-  brief: '{tang} opens his folding stool outside the Undercroft. "Half these people already paid me. The office put their names back on the collection sheet after the disputed race. Get it off tonight\'s round. Leave me something I can show them tomorrow."',
+  brief: '{tang} opens his folding stool outside the Undercroft. "Half these people already paid me. After the disputed race, the office put their names back on the collection sheet. Pull tonight\'s sheet before the collectors go round, and bring it to me. I\'ll need it when the office asks tomorrow."',
   beats: [
     'Punters are still comparing slips from the disputed finish. Behind the odds boards, the collectors divide up the streets.',
     '{tang} has receipts for most of the names. The ones he covered himself are marked with a dot.',

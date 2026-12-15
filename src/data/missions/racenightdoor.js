@@ -13,7 +13,7 @@ export const RACE_NIGHT_DOOR = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool', 'tech'],
-  brief: 'A Lantern Course hospitality operator needs a two-person door team for a race-night booking. Check passes, hold the room limit and call racecourse security for removals. "Owners, bookmakers, cousins; everybody still needs a pass."',
+  brief: 'A Lantern Course hospitality room needs two people on the door for a race-night booking. Check passes and keep the count under the limit; if someone has to go, racecourse security does the removing. "Owners, bookmakers, cousins; everybody still needs a pass."',
   beats: [
     'At the Basin hospitality desk, the crew checks the guest list, room limit and security contact.',
     'The crew checks arrivals at the marked entrance while keeping the public passage clear.',

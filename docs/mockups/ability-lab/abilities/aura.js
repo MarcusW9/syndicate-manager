@@ -3,6 +3,7 @@
   const { wait, tween, P, ring, sparks, float, el, grow, fade, glow, orb, heal, ease } = Kit;
   Kit.ability({
     id: 'aura', name: 'Aura / heal', scene: { hurt: { V: 0.35, M: 0.55 } },
+    added: '2026-11-20', inGame: true, chosen: ['pulse'],
     rules: 'A medic’s help that lands: the patient’s HP rises; a miss is a red ring (aura step in fightstage.js).',
     decided: "Healing pulse. Built in the aura step.",
     variants: [

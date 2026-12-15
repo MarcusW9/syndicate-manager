@@ -2,10 +2,10 @@
 // expansion. Pure logic. All randomness is seeded through nextRng(state).
 
 import { LEAD } from '../data/leadership.js';
-import { seated, scoutCut, shrinkError } from './seats.js';
+import { seated, seatedOps, scoutCut, shrinkError } from './seats.js';
 import { hallWithRoom, nextHallExpansion, expandHall } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
-import { CULTURES, HANDLES, ROLE_PROFILES, ORIGINS, TEMPERAMENTS, HABITS, BADGE_COLORS, BACKGROUNDS } from '../data/recruitPools.js';
+import { CULTURES, HANDLES, HANDLE_PREFIXES, ROLE_PROFILES, ORIGINS, TEMPERAMENTS, HABITS, BADGE_COLORS, BACKGROUNDS } from '../data/recruitPools.js';
 import { TRAITS } from '../data/traits.js';
 import { NAMES } from '../config/names.js';
 import { ELITE_RECRUIT_WEIGHTS } from '../data/fame.js';
@@ -23,6 +23,29 @@ import { moveCash, money } from './money.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
 import { copyState } from './copy.js';
+
+/** Every handle in use or remembered: the crew, the memorial, the Hall of Legends, the back-room seats, and anyone on offer (recruits, freelancers, founders). */
+export const takenHandles = (state) => new Set([
+  ...state.crew, ...state.memorial, ...(state.hall ?? []), ...seatedOps(state),
+  ...(state.recruits ?? []), ...(state.freelancers ?? []), ...(state.founding?.candidates ?? []),
+].map((o) => o.handle));
+/** The pool's handles nobody holds or has held. */
+export const freeHandlesOf = (state) => { const taken = takenHandles(state); return HANDLES.filter((h) => !taken.has(h)); };
+/** Handles held by people still around: the crew, the seats, and anyone on offer. A retired or fallen runner's is not in here (owner, 2026-12-14: theirs may be handed out again). */
+export const liveHandles = (state) => new Set([...state.crew, ...seatedOps(state), ...(state.recruits ?? []), ...(state.freelancers ?? []), ...(state.founding?.candidates ?? [])].map((o) => o.handle));
+/** Handles to pick a new name from: a plain one nobody has ever held; failing that, a prefixed one ("Night Ferry") nobody has held; failing that,
+ *  a plain one only the retired or fallen held (owner, 2026-12-14); null when every one is held by someone live. */
+export const handlePool = (state) => {
+  const fresh = freeHandlesOf(state);
+  if (fresh.length) return fresh;
+  const taken = takenHandles(state);
+  const combos = [];
+  for (const pre of HANDLE_PREFIXES) for (const h of HANDLES) if (!taken.has(`${pre} ${h}`)) combos.push(`${pre} ${h}`);
+  if (combos.length) return combos;
+  const live = liveHandles(state);
+  const reuse = HANDLES.filter((h) => !live.has(h));
+  return reuse.length ? reuse : null;
+};
 
 export const STARTING_ROSTER_CAP = 8;
 export const LEAD_DAYS = 7;
@@ -122,9 +145,8 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
   for (const s of ROLL_STATS) stats[s] = between(rng, band(s));
 
 
-  const takenHandles = new Set([...state.crew, ...state.memorial, ...(state.recruits ?? []), ...(state.freelancers ?? []), ...(state.founding?.candidates ?? [])].map((o) => o.handle));
-  const freeHandles = HANDLES.filter((h) => !takenHandles.has(h));
-  const handle = freeHandles.length ? pick(rng, freeHandles) : `${pick(rng, HANDLES)} ${between(rng, [2, 9])}`;
+  const pool = handlePool(state);
+  const handle = pool ? pick(rng, pool) : `${pick(rng, HANDLES)} ${between(rng, [2, 9])}`;
 
   const district = NAMES.districtsInText[pick(rng, Object.keys(NAMES.districts).filter((d) => d !== 'silt'))]; // starting districts only
   // Rookies are 18-24, so their backstory comes from the lines written for someone young.

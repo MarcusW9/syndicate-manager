@@ -45,7 +45,7 @@ export const SPECIALISATIONS = {
   lookout: {
     name: 'Lookout', kit: 'any', needs: { awareness: 10 }, jobs: 3,
     effect: { mark: true, callFlanks: true },
-    desc: 'On overwatch with any kit: at the start of a fight they mark the enemy most likely to land a shot (a mark does nothing alone, but Breacher and Rout use it), and while they are up, a flank is called in time and leaves nobody in the open.',
+    desc: 'On overwatch with any kit: at the start of a fight they mark the enemy most likely to land a shot (a mark does nothing alone, but a crewmate\'s Breacher or Rout can use it), and while they are up, a flank is called in time and leaves nobody in the open.',
     offer: '{op} watches the whole yard from up there, not just what\'s in front of the kit. Three jobs outside and they call things before the crew sees them. A bit more practice and they\'d be a Lookout.',
   },
   // The second batch's archetypes (2026-12-11; the draft's section 3a). The Sapper: inside, carrying breaching charges (`kit: 'charges'`: the jobs

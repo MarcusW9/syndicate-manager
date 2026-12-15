@@ -5,6 +5,7 @@
   const hurt = (u, i) => { const b = P(u, T[i]); sparks(u, b, '#b8fff6', 6, 9); dmg(u, T[i], D[i]); float(u, b, '−' + D[i], '#b8fff6'); shake(u, T[i], 220); };
   Kit.ability({
     id: 'ping', name: 'Ping',
+    added: '2026-11-20', inGame: true, chosen: ['now'],
     rules: 'A tech’s special: hits up to 3 enemies in the rules’ order, each its own attack roll, all from the star (data/fightLooks.js ping).',
     decided: "Shockwave, then jagged lightning bolts (fs-lightning) instead of straight lines. Built.",
     variants: [

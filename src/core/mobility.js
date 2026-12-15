@@ -19,13 +19,23 @@ import { carried } from './gear.js';
 import { moveCash, money } from './money.js';
 import { isSworn } from './oath.js';
 import { bornFx } from './crew.js';
-import { bookGrade } from './book.js';
+import { bookRank } from './book.js';
 import { OATH } from '../data/oath.js';
 import { BOOK_TEXT } from '../data/rivals.js';
 
-/** A week's chance this runner is approached. Never a Ghost (a born trait, 2026-12-10): nobody outside the crew knows their name. */
+/**
+ * A week's chance this runner is approached. Never a Ghost (a born trait, 2026-12-10): nobody outside the crew knows their name.
+ * Loyal (2026-12-11): never while their loyalty is MOBILITY.loyalBar or more, half as often below it. Greedy: twice as often.
+ */
 export function poachChance(op) {
   if (bornFx(op, 'ghost')?.unseen) return 0;
+  const loyal = (op.traits ?? []).includes('loyal');
+  if (loyal && loyaltyPoints(op) >= MOBILITY.loyalBar) return 0;
+  const trait = (loyal ? MOBILITY.loyalMult : 1) * ((op.traits ?? []).includes('greedy') ? MOBILITY.greedyMult : 1);
+  return Math.min(1, trait * poachBase(op));
+}
+
+function poachBase(op) {
   const base = MOBILITY.base[op.tier] ?? MOBILITY.base.rookie;
   const mult = op.legend || op.fame === 'legend' ? MOBILITY.legendMult : op.fame === 'elite' ? MOBILITY.eliteMult : 1;
   return base * mult * (op.founder ? MOBILITY.founderMult : 1) * (isSworn(op) ? OATH.approachMult : 1) * Math.pow(1 - loyaltyPoints(op) / 100, MOBILITY.loyaltyPower);
@@ -40,8 +50,8 @@ const busyIds = (state) => new Set([
 const open = (state, op) => state.inbox.some((m) => m.kind === 'poach' && !m.resolved && m.payload?.opId === op.id);
 const free = (state, op, busy) => !op.freelance && !busy.has(op.id) && (op.condition.injury === 'healthy' || op.condition.injury === 'light');
 
-/** What matching costs: their new pay. */
-export const matchPay = (op, state = null) => round50(Math.max(op.wage, askOf(state, op)) * MOBILITY.raise); // the city pyramid: our division's ask
+/** What matching costs: their new pay. A Greedy runner wants more to stay (2026-12-11). */
+export const matchPay = (op, state = null) => round50(Math.max(op.wage, askOf(state, op)) * ((op.traits ?? []).includes('greedy') ? MOBILITY.greedyRaise : MOBILITY.raise)); // the city pyramid: our division's ask
 
 /** A tong that could pay for them: active, holding the buyout and some weeks' wage. Hash-picked among those. */
 function buyerFor(state, op, week) {
@@ -93,7 +103,7 @@ export function weeklyPoach(state) {
   op.poachSnoozeUntil = state.day + MOBILITY.snoozeDays;
   state.inbox.unshift({
     id: `poach-${op.id}-${state.day}`, type: 'crew', day: state.day,
-    subject: fill(POACH_TEXT.subject, vars), body: fill(POACH_TEXT.body, vars) + (bookGrade(state, op.runnerId ?? op.id) ? ` ${BOOK_TEXT.poachNote}` : ''), kind: 'poach', // the slate is wording only: no odds read it
+    subject: fill(POACH_TEXT.subject, vars), body: fill(POACH_TEXT.body, vars) + (bookRank(state, op.runnerId ?? op.id) ? ` ${BOOK_TEXT.poachNote}` : ''), kind: 'poach', // the slate is wording only: no odds read it
     options: [{ id: 'match', label: `Match it (${money(matchPay(op, state))} a week)` }, { id: 'go', label: `Let them go (${money(buyout)} to us)` }],
     payload: { opId: op.id, tongId: tong.id, expiresDay: state.day + MOBILITY.expiryDays, pay: matchPay(op, state), buyout },
     blocking: false, resolved: false, read: false,

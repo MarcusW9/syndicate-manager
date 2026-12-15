@@ -10,7 +10,7 @@ export const ESSENTIAL_LOAD = {
   days: 1,
   crewSize: 4,
   keyStats: ['tech', 'medical', 'cool'],
-  brief: '{mok} taps a bill against his dispatch screen. "Hoi-Sing listed the warming room as an empty unit. They’re taking back its battery tonight. Get their field team inside, show them who’s using the room and keep it open until they can sign for an extension."',
+  brief: '{mok} taps a bill against his dispatch screen. "Billing has the warming room down as an empty unit, so a truck comes for its battery tonight. Get our field team in to see who’s using it, and keep the room open until they sign an extension."',
   beats: [
     'The front room is warm enough to fog the glass. Somebody has written the last kettle time on the window.',
     'Auntie Fung counts the people still coming in and asks the caretaker to put out more chairs.',

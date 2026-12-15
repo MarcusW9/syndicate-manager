@@ -13,6 +13,7 @@ import * as tongsUi from '../src/ui/tongs.js';
 import { renderTongs, renderLeadName, leadNames } from '../src/ui/tongs.js';
 import { POTENTIAL_TEXT, SIGN_REASON, SCOUT_LEVEL_TEXT } from '../src/data/rivals.js';
 import { setBeds } from '../src/core/hallrooms.js';
+import { STAT_LINE } from '../src/data/stats.js';
 
 const game = (seed = 42) => { const s = createNewGame({ seed, startCrew: 'fresh' }); s.cash = 60000; return s; };
 const weeks = (s, n) => { for (let w = 0; w < n; w++) { s.day = 7 * (w + 1); weeklyRivals(s); } return s; };
@@ -104,7 +105,7 @@ test("a name's page shows no stats until they are scouted, and never more than t
   const s = withOffer(5);
   const card = findCard(s, s.rivals.offer.cardId);
   const cold = renderLeadName(s, readFor(s, card).id);
-  assert.equal((cold.match(/stat--unknown/g) ?? []).length, 8, 'every stat is a ? before a trip');
+  assert.equal((cold.match(/stat--unknown/g) ?? []).length, STAT_LINE.length, 'every stat of the whole line is a ? before a trip');
   assert.match(cold, new RegExp(SCOUT_LEVEL_TEXT.none.slice(0, 20)));
   assert.match(cold, /about ¥/, 'the wage is a guess before a trip');
   for (const level of [1, 2, 3]) {

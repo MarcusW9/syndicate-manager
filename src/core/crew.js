@@ -3,7 +3,8 @@
 import { HOME_HALL } from '../data/halls.js';
 import { TRAITS } from '../data/traits.js';
 import { statusRollMods } from './statuses.js';
-import { ownMods, jobMods } from './earned.js';
+import { ownMods, jobMods, HURT_NOTE } from './earned.js';
+export { HURT_NOTE };
 import { APPROACHES } from '../data/approaches.js';
 import { ALERT_MAX } from '../data/incidents.js';
 import { gearMods } from './gear.js';
@@ -41,6 +42,14 @@ export function traitMods(op) {
 
 /** Lone Wolf's numbers (data/traits.js) when this runner has it, else null: loneRoll on a roll alone, loneHit and loneNerve in a fight alone. */
 export const loneWolf = (op) => ((op?.traits ?? []).includes('lone_wolf') ? TRAITS.lone_wolf.effects : null);
+
+/** Cautious's step on this roll: +1 on the safest option, −1 on a very hard roll, else 0 (2026-12-11). */
+export function cautiousRoll(op, job) {
+  const fx = bornFx(op, 'cautious');
+  if (!fx || !job) return 0;
+  if (job.safest) return fx.safeRoll;
+  return (job.difficulty ?? 0) >= fx.hardFrom ? fx.hardRoll : 0;
+}
 
 /** A born trait's numbers (data/traits.js `effects`) when this runner was born with it, else null (2026-12-10: the batch after Lone Wolf). */
 export const bornFx = (op, id) => ((op?.traits ?? []).includes(id) ? TRAITS[id]?.effects ?? null : null);
@@ -101,6 +110,9 @@ export function primaRoll(op, { stat, approach, crew, able, top }) {
 /** A loud job, for Clean Record (2026-12-11): a loud approach, or a quiet one the crew has gone loud on (`job.loud`, the run's am.wentLoud). */
 const loudJob = ({ approach, job }) => !job?.side && (approach === 'loud' || !!job?.loud);
 
+/** Grenadier (a born trait, 2026-12-11): their grenades go off twice: a Frag blasts again, a Frost Grenade's second burst freezes (core/fight.js 'throw'). */
+export const grenadier = (op) => (op?.traits ?? []).includes('grenadier');
+
 /** Stat with trait bonuses, as shown on the stats panel (1-20). */
 export const ratedStat = (op, stat) => Math.max(1, Math.min(20, (op.stats[stat] ?? 0) + (traitMods(op)[stat] ?? 0)));
 
@@ -121,8 +133,8 @@ export const OPERATIVE_RULES = [
     note: (op, { approach }, v) => `${APPROACHES[approach].name.toLowerCase()} approach ${v > 0 ? '+' : '−'}${Math.abs(v)}` },
   // Gear they carry (core/gear.js, slice 5): a sidearm, a deck, an implant.
   { id: 'gear', applies: (op, { stat }) => gearMods(op, stat).length > 0, value: (op, { stat }) => gearMods(op, stat).reduce((n, m) => n + m.value, 0), note: (op, { stat }) => gearMods(op, stat).map((m) => m.note).join(', ') },
-  { id: 'fatigue', applies: (op) => op.condition.fatigue > 60, value: () => -2, note: 'fatigued' },
-  { id: 'injury', applies: (op) => op.condition.injury === 'light', value: () => -2, note: 'hurt' },
+  { id: 'fatigue', applies: (op) => op.condition.fatigue > 60, value: () => -2, note: 'fatigued −2' },
+  { id: 'injury', applies: (op) => op.condition.injury === 'light', value: () => -2, note: HURT_NOTE },
   // Earned traits that are about the person alone (core/earned.js): Ghost Driver, Shaky, Scarred, Synergy.
   { id: 'earned', applies: (op, ctx) => ownMods(op, ctx).length > 0, value: (op, ctx) => ownMods(op, ctx).reduce((n, m) => n + m.value, 0), note: (op, ctx) => ownMods(op, ctx).map((m) => m.note).join(', ') },
   { id: 'status', applies: (op) => statusRollMods(op).length > 0, value: (op) => statusRollMods(op).reduce((n, d) => n + d.rollMod, 0), note: (op) => statusRollMods(op).map((d) => d.note).join(', ') },
@@ -266,6 +278,9 @@ export const CREW_RULES = [
   // Storm-Steady: a crisis or incident with typhoon signals or a gale in it (data/situations.js `weather`).
   { id: 'storm-steady', applies: (op, { job }) => !!bornFx(op, 'storm_steady') && (job?.situations ?? []).includes('weather'), value: (op) => bornFx(op, 'storm_steady').weatherRoll,
     note: (op, ctx, v) => `Storm-Steady, in the weather +${v}` },
+  // Cautious (2026-12-11, the mirror of Overconfident): +1 on the safest option the crew can take, −1 on a very hard roll (difficulty 6+).
+  { id: 'cautious', applies: (op, { job }) => cautiousRoll(op, job) !== 0, value: (op, { job }) => cautiousRoll(op, job),
+    note: (op, ctx, v) => (v > 0 ? `Cautious, the safe option +${v}` : `Cautious, a long shot −${-v}`) },
   // The second batch (2026-12-11; data/traits.js). First Through the Door and Slow Starter: by the roller's own rolls so far on the job (pacedRoll).
   { id: 'first-through', applies: (op, { job, opening }) => pacedRoll(op, job, 'first_through', opening) !== 0, value: (op, { job, opening }) => pacedRoll(op, job, 'first_through', opening),
     note: (op, ctx, v) => (v > 0 ? `First Through the Door, first roll +${v}` : `First Through the Door, the rush gone −${-v}`) },

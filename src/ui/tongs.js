@@ -3,12 +3,13 @@
 // (scouting, what it would take, Sign) is on Crew › Leads (renderLeadName, leadNames; navigation rework 2026-11-09). Reads `rivalView`
 // only: word keys in, wording from data/rivals.js out. No numbers, no order beyond tier.
 import { rivalView } from '../core/rivals.js';
-import { bookView, bookGrade } from '../core/book.js';
+import { bookView, bookEntry } from '../core/book.js';
+import { scoutGrade } from '../core/reads.js';
+import { V } from './view.js';
 import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, persuasionHelps } from '../core/dossier.js';
 import { availability } from '../core/crew.js';
 import { dossierOf } from '../core/dossier.js';
 import { portrait } from './art.js';
-import { statGlyph } from './icons.js';
 import { traitArt } from './traitart.js';
 import { TRAITS } from '../data/traits.js';
 import { money } from '../core/money.js';
@@ -22,8 +23,8 @@ import { tongPlace, ordinal, divName } from '../core/pyramid.js';
 import { PYRAMID_TEXT } from '../data/pyramid.js';
 import { INTAKE_TEXT } from '../data/intake.js';
 import { originLine } from '../core/intake.js';
-import { HEAD_DEAL, PERSUADE_TEXT, BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SLATE_TAG, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
-import { statLabel } from '../data/stats.js';
+import { HEAD_DEAL, PERSUADE_TEXT, BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SCOUT_KEY, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
+import { statLabel, statShort, STAT_INFO, STAT_GROUPS, STAT_LINE, judgementWord } from '../data/stats.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tierName = (id) => TONG_RANKS.find((r) => r.id === id)?.name ?? id;
@@ -59,75 +60,116 @@ export function renderGoneElsewhere(state) {
     }).join('')}</ul>`;
 }
 
-const MOVE_MARK = { up: ['▲', 'up'], down: ['▼', 'down'], new: ['NEW', 'new'], returns: ['BACK', 'new'] };
+const moveMark = (move, by) => (move === 'up' ? ['▲' + by, 'up'] : move === 'down' ? ['▼' + by, 'down'] : move === 'new' ? ['NEW', 'new'] : move === 'returns' ? ['BACK', 'new'] : ['–', 'same']);
 const firstName = (name) => String(name).split(' ')[0];
 const cap = (w) => String(w ?? '').replace(/^./, (c) => c.toUpperCase());
 /** City's instrument look (2026-12-04): a panel head with Back, a monospace label and a note on the right; a readout. */
 const panelHead = (back, label, right = '', light = '') => `<div class="jx-ph">${back ? `<button class="cx-back" data-action="back">‹ ${esc(back)}</button>` : ''}<p class="jx-ph__t">${light ? `<i class="jx-light" style="background:${light}" aria-hidden="true"></i>` : ''}${label}</p>${right ? `<span class="jx-ph__r">${right}</span>` : ''}</div>`;
 const readout = (label, value) => `<div class="cx-read"><span class="cx-read__l">${esc(label)}</span><span class="cx-read__v">${value}</span></div>`;
-/** A tile for a slate name: portrait, first name, the tong's seal in the corner and the move mark. */
-function slateTile(state, n, opId) {
-  const corner = n.yours ? seal({ ours: true, name: tongNameOf(state) }, 20) : n.free ? seal('free', 20) : n.tong ? seal({ name: n.tong, style: n.style }, 20) : '';
-  const mark = MOVE_MARK[n.move];
+/** One row of the Anchor's list (2026-12-13, mockup round 21): the rank, the face (our scout's letter on it, if scouted), name, seal, role and tong, our read's mark, the move. */
+function rankRow(state, n) {
+  const sealOf = n.yours ? seal({ ours: true, name: tongNameOf(state) }, 18) : n.free ? seal('free', 18) : n.tong ? seal({ name: n.tong, style: n.style }, 18) : '';
+  const [mark, cls] = moveMark(n.move, n.by);
+  const moveWord = fill(BOOK_TEXT.moves[n.move] ?? '', { by: n.by });
   const face = n.yours ? faceOfOurs(state, n.name, 44) : n.id ? faceOfCard(state, n.id, 44) : '';
-  const body = `${face}<span class="stile__corner">${corner}</span>${mark ? `<i class="mv mv--${mark[1]}" title="${esc(BOOK_TEXT.moves[n.move])}">${mark[0]}</i>` : ''}<span class="tile__name">${esc(firstName(n.name))}</span>${n.mark ? `<span class="tile__tag tile__tag--${esc(n.mark)}">${esc(SLATE_TAG[n.mark])}</span>` : ''}`;
-  const cls = `stile${n.yours ? ' stile--ours' : ''}`;
-  const label = `${n.name}${n.move && BOOK_TEXT.moves[n.move] ? `, ${BOOK_TEXT.moves[n.move]}` : ''}${n.mark ? `, ${SLATE_MARK[n.mark]}` : ''}`;
-  if (n.yours && opId) return `<button class="${cls}" data-action="open-op" data-id="${esc(opId)}" aria-label="${esc(label)}">${body}</button>`;
-  if (n.id) return `<button class="${cls}" data-action="tong-name" data-id="${esc(n.id)}" aria-label="${esc(label)}">${body}</button>`;
-  return `<span class="${cls}">${body}</span>`;
+  const op = n.yours ? state.crew.find((o) => o.id === n.opId) : null;
+  const name = op ? `${esc(op.name)} <q>"${esc(op.handle)}"</q>` : esc(n.name);
+  const where = n.yours ? 'one of ours' : n.tong ?? (n.free ? 'between tongs' : '');
+  const body = `<span class="rrow__n">${n.rank}</span>${face}<span class="rrow__m"><span class="rrow__name">${name}</span><span class="rrow__sub">${sealOf}<span>${esc([n.role, where].filter(Boolean).join(' · '))}</span></span>${n.mark ? `<span class="rrow__tag rrow__tag--${esc(n.mark)}">${esc(SLATE_MARK[n.mark])}</span>` : ''}</span><span class="rrow__mv rrow__mv--${cls}" aria-hidden="true">${esc(mark)}</span>`;
+  const label = `Number ${n.rank}, ${n.name}${moveWord ? `, ${moveWord}` : ''}${n.mark ? `, ${SLATE_MARK[n.mark]}` : ''}`;
+  const c = `rrow${n.yours ? ' rrow--ours' : ''}`;
+  if (op) return `<li><button class="${c}" data-action="open-op" data-id="${esc(op.id)}" aria-label="${esc(label)}">${body}</button></li>`;
+  if (n.id) return `<li><button class="${c}" data-action="tong-name" data-id="${esc(n.id)}" aria-label="${esc(label)}">${body}</button></li>`;
+  return `<li><span class="${c}">${body}</span></li>`;
 }
 
-/** The Anchor's Book (C5, E0 screens): a chalk slate, S to D, each grade a band of face tiles, names in order inside a grade. Letters and words, never a number. */
+/** What a closed band holds, in a few words: ours, scouted, new. */
+function bandNote(entries) {
+  const n = (f) => entries.filter(f).length;
+  const parts = [];
+  const ours = n((e) => e.yours); const scouted = n((e) => e.scouted); const fresh = n((e) => e.move === 'new' || e.move === 'returns');
+  if (ours) parts.push(`${ours} of ours`);
+  if (scouted) parts.push(`${scouted} scouted`);
+  if (fresh) parts.push(`${fresh} new this month`);
+  return parts.join(' · ') || `${entries.length} names`;
+}
+
+/**
+ * The Anchor's Book (C5; 2026-12-13 the top fifty): the elders' list of the city's fifty best, in bands of ten. The first band is
+ * open; the others open on a tap. A filter (all, ours, scouted, free) shows every match, all bands open.
+ */
 function bookPage(state, back, filter = 'all') {
   const v = bookView(state);
   const where = (n) => (n.yours ? tongNameOf(state) : n.tong ?? (n.free ? 'Between tongs' : ''));
-  const opIdOf = (n) => state.crew.find((o) => o.name === n.name)?.id;
-  const nameBtn = (n) => (n.yours && opIdOf(n) ? `<button class="namebtn" data-action="open-op" data-id="${esc(opIdOf(n))}">${esc(n.name)}</button>`
+  const nameBtn = (n) => (n.yours && n.opId ? `<button class="namebtn" data-action="open-op" data-id="${esc(n.opId)}">${esc(n.name)}</button>`
     : n.id ? `<button class="namebtn" data-action="tong-name" data-id="${esc(n.id)}">${esc(n.name)}</button>` : `<span class="namebtn">${esc(n.name)}</span>`);
-  const chipsOf = new Map();
-  for (const g of v.groups) for (const e of g.entries) if (e.tongId) chipsOf.set(e.tongId, { id: e.tongId, name: e.tong, style: e.style });
-  const tongChips = [...chipsOf.values()].sort((a, b) => (a.name < b.name ? -1 : 1));
-  const keep = (n) => filter === 'all' || (filter === 'ours' && n.yours) || (filter === 'free' && n.free) || n.tongId === filter;
+  const keep = (n) => filter === 'all' || (filter === 'ours' && n.yours) || (filter === 'scouted' && n.scouted) || (filter === 'free' && n.free);
   const chip = (id, label) => `<button class="fchip${filter === id ? ' on' : ''}" data-action="book-filter" data-id="${esc(id)}" aria-pressed="${filter === id}">${label}</button>`;
-  const filters = `<div class="filters" role="group" aria-label="Show">${chip('all', 'All')}${chip('ours', 'Ours')}${chip('free', 'Free')}${tongChips.map((t) => chip(t.id, `${seal(t, 24)}<span class="sr">${esc(t.name)}</span>`)).join('')}</div>`;
-  const bands = v.groups.map((g) => ({ grade: g.grade, entries: g.entries.filter(keep) })).filter((g) => g.entries.length);
-  const slate = `<div class="slate">${bands.map((g) => `<div class="band band--${esc(g.grade)}" aria-label="Grade ${esc(g.grade)}"><span class="band__letter">${esc(g.grade)}</span>
-      <div class="band__names">${g.entries.map((n) => slateTile(state, n, opIdOf(n))).join('')}</div></div>`).join('') || '<p class="small muted slate__none">Nobody on the slate matches.</p>'}</div>`;
-  const watch = v.watch.length ? `<h2>Ones to watch</h2>
+  const filters = `<div class="filters" role="group" aria-label="Show">${chip('all', 'All')}${chip('ours', 'Ours')}${chip('scouted', 'Scouted')}${chip('free', 'Free')}</div>`;
+  const open = V.bookBands ?? [1];
+  const bands = v.bands.map((b) => ({ ...b, entries: b.entries.filter(keep) })).filter((b) => b.entries.length);
+  const head = (b) => fill(BOOK_TEXT.band, { from: b.from, to: b.to });
+  const list = bands.map((b) => (filter !== 'all' || open.includes(b.from)
+    ? `<div class="rband"><button class="rband__h" data-action="book-band" data-id="${b.from}" aria-expanded="true"${filter !== 'all' ? ' disabled' : ''}>${esc(head(b))}</button><ul class="list list--plain rrows">${b.entries.map((n) => rankRow(state, n)).join('')}</ul></div>`
+    : `<button class="rband rband--shut" data-action="book-band" data-id="${b.from}" aria-expanded="false"><span class="rband__h">${esc(head(b))}</span><span class="rband__note">${esc(bandNote(b.entries))}</span><span class="rband__go" aria-hidden="true">›</span></button>`)).join('')
+    || `<p class="small muted">${esc(BOOK_TEXT.none)}</p>`;
+  const key = `<button class="linkbtn rkey" data-action="scout-key">${esc(BOOK_TEXT.letterNote)} ›</button>`;
+  const watch = v.watch.length ? `
     <ul class="list list--plain watchrows" aria-label="Ones to watch">${v.watch.map((n) => `
       <li class="watchrow ${n.yours ? 'is-own' : ''}">
         ${n.yours ? faceOfOurs(state, n.name, 44) : n.id ? faceOfCard(state, n.id, 44) : ''}
         <span class="watchrow__who">${nameBtn(n)}<span class="small muted">${esc(where(n))}</span></span>
         ${n.id && !n.yours ? `<button class="btn" data-action="lead-name" data-id="${esc(n.id)}">Scout ›</button>` : ''}
       </li>`).join('')}</ul>` : '';
-  const quiet = v.gone.length ? `<p class="small muted">Gone quiet this month: ${esc(v.gone.map((g) => g.name).join(', '))}.</p>` : '';
+  const quiet = v.gone.length ? `<p class="small muted">Off the list this month: ${esc(v.gone.map((g) => g.name).join(', '))}.</p>` : '';
   return `<section class="jx-panel tongs bookpage cx-bookpanel" aria-label="The Anchor's Book">
-    ${panelHead(back, `<span aria-hidden="true">Book // </span><b>The Anchor's slate</b>`, v.published ? 'Chalked this month' : 'Not chalked yet', '#f2d541')}
+    ${panelHead(back, `<span aria-hidden="true">Book // </span><b>The Anchor's list</b>`, v.published ? 'Chalked this month' : 'Not chalked yet', '#f2d541')}
     <div class="cx-bookpanel__body">
-      <div class="cx-bookhead"><span class="slatecard__s" aria-hidden="true">S</span><div><h1 class="cityhead">The Anchor's Book</h1>
+      <div class="cx-bookhead"><div><h1 class="cityhead">The Anchor's Book</h1>
         <p class="small muted">${esc(BOOK_TEXT.note)}</p></div></div>
-      ${v.published ? filters + slate : `<p class="small">${esc(BOOK_TEXT.empty)}</p>`}
+      ${v.published ? filters + list + key : `<p class="small">${esc(BOOK_TEXT.empty)}</p>`}
     </div>
   </section>
   ${v.published && (watch || quiet) ? `<section class="jx-panel tongs cx-file" aria-label="Ones to watch">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Watch // </span>Ones to watch')}
-    <div class="cx-file__body">${watch.replace('<h2>Ones to watch</h2>', '')}${quiet}</div>
+    <div class="cx-file__body">${watch}${quiet}</div>
   </section>` : ''}`;
 }
 
-/** Where a runner stands on the slate, as a line ('' when they are not on it). */
+/** Where a runner stands on the Anchor's list, as a line, with how they moved ('' when they are not on it). */
 export function bookLine(state, runnerId) {
-  const g = bookGrade(state, runnerId);
-  return g ? `On the Anchor's slate: ${g}.` : '';
+  const e = bookEntry(state, runnerId);
+  return e ? `${fill(BOOK_TEXT.line, { rank: e.rank })} ${fill(BOOK_TEXT.movesLong[e.move] ?? '', { by: e.by === 1 ? '1 place' : `${e.by} places` })}.` : '';
+}
+
+/** Our scout's letter in a face's bottom-right corner (2026-12-13): a bare letter in its grade's colour. `tap` makes it open the key. */
+export function scoutLetter(g, size = 44, tap = false) {
+  const cls = `sgl sgl--${g}${g === 'S' ? '' : ' sgl--cut'}${size >= 100 ? ' sgl--lg' : size <= 36 ? ' sgl--sm' : ''}`;
+  return tap ? `<button class="${cls} sgl--tap" data-action="scout-key" aria-label="Our scout's grade: ${g}. What it means"><b>${g}</b></button>`
+    : `<span class="${cls}" aria-hidden="true"><b>${g}</b></span>`;
+}
+
+/** The key to our scout's letters, opened by a tap (iOS: nothing on hover). '' when shut. */
+export function scoutKeySheet(open) {
+  if (!open) return '';
+  const K = SCOUT_KEY;
+  return `<div class="scrim" data-action="close-scout-key"></div>
+    <div class="sheet scoutkey" role="dialog" aria-modal="true" aria-label="${esc(K.title)}">
+      <div class="sheet__head"><h2 class="sheet__title">${esc(K.title)}</h2><button class="btn btn--ghost sheet__x" data-action="close-scout-key" aria-label="${esc(K.close)}">✕</button></div>
+      <p class="small">${esc(K.intro)}</p>
+      <ul class="list list--plain scoutkey__rows">${Object.entries(K.rows).map(([g, t]) => `<li><span class="scoutkey__g">${scoutLetter(g, 44)}</span><span>${esc(t)}</span></li>`).join('')}</ul>
+      <p class="small muted">${esc(K.only)}</p>
+      <p class="small muted">${esc(K.list)}</p>
+    </div>`;
 }
 
 /** A name's portrait, drawn from the runner they would be (the same hash as when signed, so the face doesn't change). */
-function faceOfCard(state, ref, size = 48) {
+function faceOfCard(state, ref, size = 48, tap = false) {
   const card = findCard(state, ref);
   if (!card) return '';
   const cls = size >= 100 ? ' face--lg' : size <= 32 ? ' face--sm' : '';
-  return `<span class="face${cls}">${portrait(dossierOf(state, card), { size })}</span>`;
+  const g = scoutGrade(state, card); // our scout's letter, only on a name we have scouted (never one of ours)
+  return `<span class="face${cls}${g ? ' face--graded' : ''}">${portrait(dossierOf(state, card), { size })}${g ? scoutLetter(g, size, tap) : ''}</span>`;
 }
 /** Someone of ours in Names on the street: their own face. */
 function faceOfOurs(state, name, size = 48) {
@@ -188,10 +230,10 @@ function tongCard(state, t) {
   </li>`;
 }
 
-/** A face tile for a table: portrait, first name, role, and the Anchor's grade when on the slate. Opens the name's profile. */
+/** A face tile for a table: portrait (our scout's letter on it, if scouted), first name, role. Opens the name's profile. */
 function tableTile(state, n) {
   const note = n.quiet ? QUIET_LINE : n.unsettled ? UNSETTLED_LINE : '';
-  return `<button class="tile${n.unsettled ? ' tile--unsettled' : ''}${n.quiet ? ' tile--quiet' : ''}" aria-label="${esc(n.name)}${note ? `, ${esc(note)}` : ''}" data-action="tong-name" data-id="${esc(n.id)}">${n.grade ? `<span class="grade grade--${esc(n.grade)}">${esc(n.grade)}</span>` : ''}${faceOfCard(state, n.id, 44)}
+  return `<button class="tile${n.unsettled ? ' tile--unsettled' : ''}${n.quiet ? ' tile--quiet' : ''}" aria-label="${esc(n.name)}${note ? `, ${esc(note)}` : ''}" data-action="tong-name" data-id="${esc(n.id)}">${faceOfCard(state, n.id, 44)}
     <span class="tile__name">${esc(firstName(n.name))}</span><span class="tile__role">${esc(n.head ? `Head · ${n.role}` : n.role)}</span>${n.quiet ? `<span class="tile__tag">${esc(QUIET_LINE)}</span>` : n.unsettled ? `<span class="tile__tag">Unsettled</span>` : ''}</button>`;
 }
 
@@ -257,7 +299,6 @@ function tongPage(state, view, id, back) {
   return '';
 }
 
-const STAT_ORDER = ['combat', 'stealth', 'tech', 'social', 'piloting', 'medical', 'cool', 'endurance'];
 
 /** One free name as a row that opens them in Leads. `tail` is the label on the right. */
 function freeRow(state, o, tail) {
@@ -294,7 +335,6 @@ function intakeBlock(state, view) {
 }
 
 /** A stat tile like our own crew's page (`.stats`); an unknown one is a dashed `?` until a scouting trip shows it. */
-const statTile = (k, v) => `<div${v == null ? ' class="stat--unknown"' : ''}><dt class="iconword">${statGlyph(k)}${esc(statLabel(k))}</dt><dd>${v == null ? '?' : v}</dd></div>`;
 /** A little bar for a scouting trip under way: "Day 1 of 2", filled as the days pass. */
 function scoutBar(state, ref) {
   const p = scoutProgress(state, ref);
@@ -302,10 +342,6 @@ function scoutBar(state, ref) {
   return `<div class="scoutbar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.of}" aria-valuenow="${p.day - 1}" aria-label="${esc(p.handle)} scouting: day ${p.day} of ${p.of}"><span class="small">${esc(p.handle)} is scouting · <strong>Day ${p.day} of ${p.of}</strong></span><span class="scoutbar__track">${Array.from({ length: p.of }, (_, i) => `<i class="${i < p.day - 1 ? 'is-done' : i === p.day - 1 ? 'is-now' : ''}"></i>`).join('')}</span></div>`;
 }
 
-/** Each stat's own hue on a name's profile (owner's pick F, 2026-12-04): the tile, its label and its meter take it. */
-const STAT_HUE = { combat: '#ff3d5f', stealth: '#b48cff', tech: '#3de8d8', social: '#f2d541', piloting: '#5aa7ff', medical: '#5fd38d', cool: '#e2a23f', endurance: '#ff7aa8' };
-/** A stat tile with a meter under the number (out of 20), in the stat's hue; unknown is a dim `?` and an empty meter. */
-const meterTile = (k, v) => `<div class="${v == null ? 'stat--unknown' : ''}" style="--h:${STAT_HUE[k] ?? '#6fb8b0'}"><dt class="iconword">${statGlyph(k)}${esc(statLabel(k))}</dt><dd>${v == null ? '?' : v}<span class="cx-meter" aria-hidden="true"><i style="width:${v == null ? 0 : Math.min(100, v * 5)}%"></i></span></dd></div>`;
 
 /**
  * A name's traits as small octagon badges (owner's pick A3 of docs/mockups/2026-12-10-name-badges/, 2026-12-10):
@@ -318,13 +354,32 @@ const unseenBadge = '<li><span class="tbadge tbadge--unseen"><span class="tbadge
 const unknownSlot = (label) => `<div class="slot--unknown"><span class="small muted">${esc(label)}</span><b>?</b></div>`;
 
 /**
+ * The whole stat line as our own runners' page draws it (ui/crew.js statGlance: five groups, a short name, a 20-step bar and the
+ * number in its band colour, Judgement a word), from what scouting has shown: `stats` null is every stat unseen, a dim `?`.
+ * Kept here, not imported, since crew.js already imports this file.
+ */
+function statGlance(stats) {
+  const band = (v) => (v >= 18 ? 'elite' : v >= 16 ? 'great' : v >= 10 ? 'good' : '');
+  const strip = (k) => {
+    const v = stats?.[k];
+    const name = statLabel(k);
+    if (v == null) return `<div class="glance__st stat--unknown" role="img" aria-label="${esc(name)}: not seen"><i>${statShort(k)}</i><span class="glance__seg">${'<s></s>'.repeat(20)}</span><b>?</b></div>`;
+    if (STAT_INFO[k].inWords) return `<div class="glance__st glance__st--word" role="img" aria-label="${esc(name)}: ${judgementWord(v)}"><i>${statShort(k)}</i><span>${judgementWord(v)}</span></div>`;
+    const b = band(v);
+    return `<div class="glance__st${b ? ` stat--${b}` : ''}" role="img" aria-label="${esc(name)} ${v}"><i>${statShort(k)}</i><span class="glance__seg">${Array.from({ length: 20 }, (_, i) => `<s${i < v ? ' class="on"' : ''}></s>`).join('')}</span><b>${v}</b></div>`;
+  };
+  const col = (groups) => `<div class="glance__col">${groups.map((g) => `<p class="glance__h">${esc(STAT_GROUPS.find((x) => x.id === g).label)}</p>${STAT_LINE.filter((k) => STAT_INFO[k].group === g).map(strip).join('')}`).join('')}</div>`;
+  return `<div class="glance">${col(['weapons', 'tech', 'support'])}${col(['physical', 'mental'])}</div>`;
+}
+
+/**
  * What scouting has shown so far, laid out like our own crew's page: stats, traits, development, skills and gear,
  * with a `?` wherever we have not seen it yet. A trip unlocks stats (a first look), then traits and a sharper read.
  */
-function knowParts(r, tile = statTile) {
-  const known = r.stats ? STAT_ORDER.length : 0;
-  const stats = `<h2>Stats</h2><dl class="stats">${STAT_ORDER.map((k) => tile(k, r.stats ? r.stats[k] : null)).join('')}</dl>
-    <p class="small muted">${known ? `${known} of ${STAT_ORDER.length} stats seen.` : 'No stats seen yet. A scouting trip would show them.'}</p>`;
+function knowParts(r) {
+  const known = r.stats ? STAT_LINE.filter((k) => r.stats[k] != null).length : 0;
+  const stats = `<h2>Stats</h2>${statGlance(r.stats)}
+    <p class="small muted">${known ? `${known} of ${STAT_LINE.length} stats seen.` : 'No stats seen yet. A scouting trip would show them.'}</p>`;
   const traits = `<h2>Traits</h2>${r.traits ? (r.traits.length ? `<ul class="tbadges tbadges--small">${r.traits.map(nameBadge).join('')}</ul>` : '<p class="muted small">None.</p>') : `<ul class="tbadges tbadges--small">${unseenBadge}${unseenBadge}</ul><p class="small muted">A second look shows their traits.</p>`}`;
   const potential = `<h2>Development</h2><p class="small">${r.potential ? esc(POTENTIAL_TEXT[r.potential]) : '?'}</p>`;
   const note = r.note ? `<p class="small">${esc(HABIT_NOTE[r.note])}</p>` : '';
@@ -345,7 +400,7 @@ function nameProfile(state, slugId, back) {
   const card = findCard(state, slugId);
   if (!card) return goneCard(back);
   const r = readFor(state, card);
-  const k = knowParts(r, meterTile);
+  const k = knowParts(r);
   return namePanel(state, card, r, k, back) + knowPanel(r, k, `<button class="jx-foot" data-action="lead-name" data-id="${esc(card.id)}">View in Leads ›<span>Price, scouting and Sign</span></button>`);
 }
 
@@ -365,7 +420,7 @@ function namePanel(state, card, r, k, back, readHere = true) {
   const from = originLine(card); // the intake (2026-12-06): where a new name comes from
   return `<section class="jx-panel tongs namepage cx-name" style="--t:${colour}" aria-label="${esc(r.name)}">
     ${panelHead(back, `<span aria-hidden="true">Name // </span><b>${esc(where)}</b>`)}
-    <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104)}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
+    <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104, true)}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
       ${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}<p class="small">${esc(word)}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>
     <div class="cx-reads">${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
     ${readHere ? `<div class="cx-file__body">${readBody(r, k)}</div>` : ''}
@@ -405,7 +460,7 @@ export function renderLeadName(state, slugId, back = 'Leads') {
     : '<p class="small muted">Nobody is free to go and watch them.</p>';
   // In City's instrument look (2026-12-05, owner: "do the Leads page in the same style"): the name's panel and What we know as on
   // City's profile, with a Deal panel between them (on wide screens, under the name): the price as readouts, Sign, and scouting.
-  const k = knowParts(r, meterTile);
+  const k = knowParts(r);
   const sign = a.ok ? `<button class="btn btn--primary signbtn" data-action="sign-name" data-id="${esc(r.id)}">Sign ${esc(r.name)} · ${money(a.total)}</button>` : `<p class="small cx-deal__no">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`;
   const deal = `<section class="jx-panel tongs cx-file cx-deal" aria-label="What it would take">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Deal // </span>What it would take', a.ok ? 'Can sign today' : 'Not today', a.ok ? 'var(--dsp-teal)' : '#e2a23f')}
@@ -442,7 +497,7 @@ export function leadNames(state) {
 
 /** The Book card: a large S, the title, one line. */
 function bookCard(state) {
-  return `<button class="tongcard bookcard slatecard" data-action="tong-page" data-id="book" data-style="elder"><span class="slatecard__s">S</span><span class="tongcard__what"><span class="tongcard__name">The Anchor's Book</span><span class="small muted">${esc(bookView(state).published ? 'The elders\' slate for this month' : BOOK_TEXT.empty)}</span></span><span class="tongcard__go">Open ›</span></button>`;
+  return `<button class="tongcard bookcard slatecard" data-action="tong-page" data-id="book" data-style="elder"><span class="slatecard__s" aria-hidden="true">#</span><span class="tongcard__what"><span class="tongcard__name">The Anchor's Book</span><span class="small muted">${esc(bookView(state).published ? 'The elders\' list of the city\'s fifty best, this month' : BOOK_TEXT.empty)}</span></span><span class="tongcard__go">Open ›</span></button>`;
 }
 
 /** City › Tongs: the Book, the ladder, come and gone, house cards by tier, then Names on the street. `openId` opens one tong's page, or `name:<id>` a name's profile. */

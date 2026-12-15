@@ -13,7 +13,7 @@ export const CLEAR_THE_RAMP = {
   days: 1,
   crewSize: 2,
   keyStats: ['cool', 'social', 'tech'],
-  brief: '{okonkwo} needs a booked loading bay ready before collection: clear empty equipment, check the markings and report damage. "You are preparing the space, not waving lorries into it; leave that to the marshal."',
+  brief: '{okonkwo} has a loading bay booked for a collection and needs it ready first. Clear the empty equipment out and tell the marshal about any damage. "You are getting the space ready, not waving lorries into it. That is the marshal\'s job."',
   beats: [
     'At the Docks service office, the crew checks the bay booking and takes the preparation checklist.',
     'With the bay closed to vehicles, the crew moves empty equipment into its marked storage spaces.',

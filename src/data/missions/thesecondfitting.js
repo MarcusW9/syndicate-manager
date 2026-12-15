@@ -9,7 +9,7 @@ export const THE_SECOND_FITTING = {
   days: 1,
   crewSize: 2,
   keyStats: ['social', 'cool', 'tech'],
-  brief: 'Two families paid different shops for the same wedding outfit. Both are coming to collect it from Madam Rao. Compare their receipts and find a way to get both orders filled before the shops shut.',
+  brief: 'Madam Rao has one wedding outfit and two families coming to collect it. "Each paid a different shop for it, beta. Work out who ordered what, and find the second family something to wear before the shops shut."',
   beats: [
     'The tailor sets one garment bag on the counter. Two collection slips hang from the same hook.',
     'A customer comes through the front door carrying shoes she bought to match the outfit.',

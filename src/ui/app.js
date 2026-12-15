@@ -21,10 +21,10 @@ import { autoStep } from '../core/autorun.js';
 import { fitGearArt, fitSlots } from './board.js';
 import { isWatching, syncWatch, justFinished, stopWatch, mountWatch, leavingStop, fadeOutStop } from './watch.js';
 import { saveGame, unreadableSave, backupDue, saveTrouble, getPref } from '../save/save.js';
-import { renderLeadName, wordLines } from './tongs.js';
+import { renderLeadName, wordLines, scoutKeySheet } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
-import { renderCity, renderLore, refitCityMap } from './city.js';
+import { renderCity, renderLore, refitCityMap, fitCity } from './city.js';
 import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
@@ -67,7 +67,7 @@ export function mountApp(el, initialState) {
   window.addEventListener?.('resize', () => {
     if (refitDue) return;
     refitDue = true;
-    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitSlots(root); fitHall(root); fitRoster(root); });
+    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitCity(root); fitSlots(root); fitHall(root); fitRoster(root); });
   });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
@@ -78,6 +78,7 @@ export function mountApp(el, initialState) {
     if (e.key === 'Enter' && e.target.id === 'tongname' && V.tongNaming !== null) { e.preventDefault(); root.querySelector('[data-action="tong-name-save"]')?.click(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-action]')) { e.preventDefault(); onClick(e); }
     if (e.key === 'Escape' && V.plan?.meetPop != null) { V.focusNext = { action: 'meet-pop', id: V.plan.meetPop }; V.plan.meetPop = null; render(); return; }
+    if (e.key === 'Escape' && V.scoutKeyOpen) { V.scoutKeyOpen = false; render(); return; }
     if (e.key === 'Escape' && V.cashOpen) { V.cashOpen = false; V.focusNext = { action: 'cash-today' }; render(); return; }
     if (e.key === 'Escape' && V.pickSlot) { V.focusNext = { action: 'pick-slot', id: V.pickSlot }; V.pickSlot = null; render(); }
     else if (e.key === 'Escape' && V.screen === 'city' && V.cityTab === 'map' && V.cityDistrict && !state.activeMission) { V.cityDistrict = null; render(); }
@@ -214,6 +215,7 @@ export function render() {
     ${renderBuzz()}
     ${renderRaidCallSheet()}
     ${cashSheet()}
+    ${scoutKeySheet(V.scoutKeyOpen)}
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
@@ -222,6 +224,7 @@ export function render() {
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
   fitRoster(root); // the roster is one screen on a desktop, its list and side column scrolling inside (ui/crew.js); a no-op elsewhere
   mountSideView(root); // a building's side view: its people take their poses and walk about (ui/sideview.js); a no-op elsewhere
+  fitCity(root); // City › Map is one screen on a desktop, its side column scrolling inside (ui/city.js); a no-op elsewhere
   fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast

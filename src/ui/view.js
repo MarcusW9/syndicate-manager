@@ -39,14 +39,16 @@ export const V = {
   tongTab: 'halls', // Tong's sub-tab: 'halls' | 'armoury' (ui/gear.js draws the Armoury) | 'office' (the Elders' Table, ui/backoffice.js)
   crewFilter: 'all', // the roster's filter: 'all' | 'ready' | 'out'
   statDetail: false, // the runner page's Stats panel: false = the glance (layout B), true = every stat with its notes (2026-11-30)
+  needsPage: 0, // Roster › Crew: which page of Needs you shows, five to a page (2026-12-12)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)
-  crewPick: null, // Roster › Crew: the runner whose card shows in the side column (wide screens; ui/crew.js)
+  scoutKeyOpen: false, // the key to our scout's letters, opened by a tap on a letter or the Book's link (2026-12-13)
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
   crewTab: 'roster', // Crew's sub-tab: 'roster' | 'leads' | 'wall'
   hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build' | 'grow'; kept across halls
   hallInside: null, // inside one building of the open hall (a part's id), or null for the compound (2026-11-09; UI only, never saved)
   roomPick: null, // the slot picked in that building (ui/hallinside.js): { district, part, slot: number | 'floor' }, or null
   buildView: null, // the hall build screen, from a hall's page (ui/hallbuild.js): { district, cell, piece, rot, picked }
+  bookBands: [1], // the Anchor's list: which bands of ten are open, by their first rank (2026-12-13)
   bookFilter: 'all', // the Anchor's slate's filter: 'all' | 'ours' | 'free' | a tong id (ui/tongs.js)
   pyramidOpen: null, // City › Tongs: the division whose table shows (null: ours; ui/pyramid.js)
   tongsView: null, // City › Tongs: null (the list), a tong's id or `name:<id>` (a name's profile) (ui/tongs.js)
@@ -69,7 +71,9 @@ export const V = {
   armouryTab: 'stash', // Tong › Armoury's sub-tab (2026-11-21): 'stash' | 'carried' | 'shop'
   opTab: 'overview', // a runner's page tab (2026-11-21): 'overview' | 'skills' | 'gear' | 'career'; kept across runners
   historyAll: null, // a runner's id: their Career tab shows all their history, not just the newest ten (ui/crew.js careerCols)
+  skillTerm: null, // 'chilled' | 'frozen': the status word tapped in an opened skill's text, whose box is open
   skillOpen: null, // 'opId|skillId': the skill row whose full text is open (one at a time)
+  partnersAll: null, // id of the runner whose full partner list is shown (the row shows two and a +N chip)
   traitTip: null, // 'pageId|key': the trait chip or synergy whose card is open (one at a time)
   traitsAll: null, // a runner's id: their page shows every trait, not just the first six (ui/crew.js traitBadges)
   raidCardDue: null, // scroll to this district's raid card after the next render (heat chip, Today, the map)
@@ -81,6 +85,7 @@ export const V = {
   fightAdviceOpen: false, // Joss's build advice on the plan screen, closed to start (2026-11-17)
   boardRulesOpen: false, // the squad board's rules line, behind an i
   briefOpen: true, // the open job's brief in full, or two lines and "Read more"
+  threatNoteOpen: false, // the open job's "Hotter/Quieter than usual" in words, under its Threat tag (2026-12-15)
   readMemo: null, // the plan read as last drawn: { jobId, sig, rows: Map(row key → effective risk), level }
   readBefore: null, // the read before the last change to the plan, for "was low" (2026-11-05)
   readFresh: false, // this draw is the first since the plan changed: flash what moved

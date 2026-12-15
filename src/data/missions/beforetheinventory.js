@@ -13,7 +13,7 @@ export const BEFORE_THE_INVENTORY = {
   days: 1,
   crewSize: 3,
   keyStats: ['stealth', 'social', 'cool'],
-  brief: 'Lau Ching-yee keeps her voice level. "A sealed case at Venn House holds the valuation I was refused for a claim." {edith} needs that case collected from a closed office before the inventory starts, and pays for the seals to arrive intact. What the crew read on the way is Lau\'s business.',
+  brief: 'Lau Ching-yee keeps her voice level. "There is a sealed case at Venn House with the valuation I was refused for a claim." {edith} is paying to have it brought out of a closed office, seals intact, before the inventory starts. What the crew read on the way is Lau\'s business.',
   beats: [
     'Venn House keeps its closed offices on the fourth floor, behind numbered doors and a clock that is always four minutes slow.',
     'The office is a former lending room: empty desks, a dust-sheeted table, and a sealed case in a drawer someone has labelled "to be inventoried".',

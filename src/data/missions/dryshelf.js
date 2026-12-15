@@ -12,7 +12,7 @@ export const DRY_SHELF = {
   days: 1,
   crewSize: 2,
   keyStats: ['tech', 'cool', 'social'],
-  brief: 'Auntie Fung needs a tea-shop records room checked and its sealed boxes moved onto the assigned dry shelves. Match labels, log damage and keep the access list short. "You may learn that I keep too much paper; you may not learn anything from opening it."',
+  brief: 'Auntie Fung\'s tea shop has a records room full of sealed boxes, and she wants them moved onto the dry shelves, labels matched, with nobody else let in. "You may learn that I keep too much paper; you may not learn anything from opening it."',
   beats: [
     'At the Old Town tea shop, the crew checks the room plan, sealed-box list and authorised access names.',
     'The crew inspects the assigned shelves and moves only the listed sealed boxes into approved positions.',

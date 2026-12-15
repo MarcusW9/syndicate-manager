@@ -12,7 +12,7 @@ export const PAID_IN_FULL = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'tech', 'stealth'],
-  brief: '{rao} lays a pawn ticket beside the silk she is measuring. "My collector pawned his recorder to cover a family bill. It holds repayment receipts from before the flooding. Collect it before the shop wipes it, beta. People should not have to pay twice for getting wet."',
+  brief: '{rao} lays a pawn ticket beside the silk she is measuring. "My collector pawned his recorder to cover a family bill. It holds the receipts of everyone who repaid me before the flooding. Collect it before the shop wipes it, beta. People should not have to pay twice for getting wet."',
   beats: [
     'The pawnshop window holds rice cookers, replacement knees and a wedding necklace on a chipped porcelain hand.',
     'Behind the counter, a wiping cradle blinks beside a mug full of loose screws.',

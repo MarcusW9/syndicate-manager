@@ -5,12 +5,13 @@
 // doing what the game says: the badly hurt in the Clinic or their bunk, the tired asleep, the rest in the rooms (the work board,
 // the canteen, the den...). Away crews are not drawn. Every room is a tap target (`room-pick`, as on main's building board):
 // the side column says what it is and what can be done there (ui/hallinside.js buildingPanel); "+ Add a floor" is over the
-// picture. On a raid's day the building goes to alarm (owner's pick "Side view alarm"): a red wash and a banner, everyone able in
+// picture and builds it (asked once). On a raid's day the building goes to alarm (owner's pick "Side view alarm"): a red wash and a banner, everyone able in
 // armour with their own weapon, heading out or up to their post, the badly hurt left in bed. UI only, as the rest: who stands
 // where is read from state each draw, and the walking about is motion only (ui/figrig.js), never saved.
 
 import { hallIn, residents, sleepersOf } from '../core/halls.js';
 import { floorsOf, floorRange, roomAt } from '../core/hallrooms.js';
+import { canAddFloor } from '../core/hallbuild.js';
 import { raidOn, postAssignments } from '../core/raids.js';
 import { GEAR } from '../data/gear.js';
 import { isAway } from '../core/crew.js';
@@ -194,8 +195,10 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
   const floorsTags = art.rooms.filter((r) => r.side === 'L').map((r) => `<span class="sv-fl" style="left:${pct(r.box[0] + 10, art.w)}%;top:${pct(r.box[1] + r.box[3] - 34, art.h)}%">${r.f === 0 ? 'GF' : `${r.f}F`}</span>`).join('');
   const fig = ({ op, spot, from, pose, left, seat, state: st, where }, k) => {
     const [x, y] = L.spots[spot].at;
+    const inside = pose === 'lie' && L.spots[spot].inside ? ` style="${pocket(L.spots[spot].inside)}"` : '';
     const raid = st === 'raid';
-    const svg = figure(op, { id: `sv${k}`, hurt: st === 'hurt', blanket: st === 'hurt' && /^Clinic/.test(where) ? '#9fc3d6' : BLANKETS[hash(op.id) % BLANKETS.length], build: BUILD, style: 'cool', ...(raid ? { kit: 'armour', weapon: weaponToDraw(op) } : {}) });
+    const svg0 = figure(op, { id: `sv${k}`, hurt: st === 'hurt', blanket: st === 'hurt' && /^Clinic/.test(where) ? '#9fc3d6' : BLANKETS[hash(op.id) % BLANKETS.length], build: BUILD, style: 'cool', ...(raid ? { kit: 'armour', weapon: weaponToDraw(op) } : {}) });
+    const svg = inside ? svg0.replace(/^<svg /, `<svg${inside} `) : svg0;
     const lie = pose === 'lie';
     return `<span class="pf is-${st}${left ? ' is-left' : ''}${lie ? ' is-lie is-shut' : ''}" data-op="${esc(op.id)}" data-spot="${esc(spot)}"${from ? ` data-from="${esc(from)}"` : ''} data-pose="${esc(pose)}" data-seat="${seat ?? ''}" data-free="${st === 'idle' ? 1 : 0}" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%">${svg}${st === 'asleep' ? '<i class="pf-z">z</i><i class="pf-z">z</i>' : ''}${raid ? '<i class="pf-alert" aria-hidden="true"></i>' : ''}
       <button class="pf-hit" data-sv="pick" aria-label="${esc(`${op.handle}: ${where}`)}"></button>
@@ -215,14 +218,29 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
   return { scene, who, here: here.length, raid };
 }
 
-/** "+ Add a floor" over the picture (a tap picks it; the side column has the price and the button), or how tall it is. */
-export function floorButton(state, district, partId, pick = null) {
+/**
+ * A sleeper's figure clipped to the capsule or pod they lie in (ui/sideart.js ROOM_SPOTS `inside`): a polygon round the opening,
+ * in the figure's own box (120 × 210 picture units, its spot at 60, 200), so a left-facing figure's flip mirrors it too.
+ */
+function pocket([x0, y0, x1, y1, r]) {
+  const pts = []; const u = (n) => `calc(${Math.round(n * 10) / 10} * var(--u))`;
+  const arc = (cx, cy, from) => { for (let i = 0; i <= 6; i++) { const t = ((from + i * 15) * Math.PI) / 180; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } };
+  arc(x1 - r, y0 + r, -90); arc(x1 - r, y1 - r, 0); arc(x0 + r, y1 - r, 90); arc(x0 + r, y0 + r, 180);
+  return `clip-path:polygon(${pts.map(([px, py]) => `${u(px + 60)} ${u(py + 200)}`).join(',')})`;
+}
+
+/**
+ * "+ Add a floor" in the building's head: it builds the floor (ui/actions.js floor-add asks once, as Expand does), the price on the
+ * button (2026-12-11; it used to pick the floor and the side column held a second button that built it), with how many floors there
+ * are. Can't be built now: the button is off and says why. As high as it goes: says so.
+ */
+export function floorButton(state, district, partId) {
   const hall = hallIn(state, district);
   if (!hall) return '';
   const n = floorsOf(hall, partId), most = floorRange(partId)[1];
-  if (n >= most) return `<p class="small muted sv-floor">${n} ${n === 1 ? 'floor' : 'floors'}, as high as it goes.</p>`;
-  const on = pick === 'floor';
-  return `<div class="sv-floor"><button class="btn ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|floor`)}" aria-pressed="${on}">+ Add a floor · ${esc(floorName(n))} · two rooms · ${esc(money(ROOMS.floorCost))}</button><span class="small muted">${n} of ${most} floors</span></div>`;
+  if (n >= most) return `<span class="sv-floor">${n} ${n === 1 ? 'floor' : 'floors'} · as high as it goes</span>`;
+  const c = canAddFloor(state, district, partId);
+  return `<span class="sv-floor">${n} of ${most} floors</span><button class="tx-btn sv-floor__b" data-action="floor-add" data-id="${esc(partId)}" aria-label="${esc(`Add a floor: ${floorName(n).toLowerCase()}, two rooms, ${money(ROOMS.floorCost)}`)}"${c.ok ? '' : ' disabled'}>+ Add a floor · ${esc(money(ROOMS.floorCost))}</button>${c.ok ? '' : `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`}`;
 }
 
 // ---- in the page: the rig, taps, and walking about -----------------------------------------------------------------------
@@ -254,7 +272,21 @@ export function mountSideView(root) {
   if (stillMotion()) return;
   // ---- walking about (UI only)
   const svgOf = (el) => el.querySelector('svg');
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // A tab out of sight (2026-12-12, owner: "it happens when i am on a tab then i move off and come back ... he slides to where he
+  // went"): the browser slows its timers and stops drawing, so a walk would finish as a glide when the tab came back. Out of
+  // sight, every wait ends at once and anyone walking is put where they were going; nobody sets off until the tab is back.
+  const waits = new Set();
+  const sleep = (ms) => new Promise((r) => { const done = () => { clearTimeout(id); waits.delete(done); r(); }; const id = setTimeout(done, ms); waits.add(done); });
+  const hidden = () => typeof document !== 'undefined' && document.hidden;
+  const onHide = () => { if (!sc.isConnected) { document.removeEventListener('visibilitychange', onHide); return; } if (hidden()) [...waits].forEach((w) => w()); };
+  document.addEventListener('visibilitychange', onHide);
+  const shown = () => new Promise((r) => { const on = () => { if (!hidden() || !sc.isConnected) { document.removeEventListener('visibilitychange', on); r(); } }; document.addEventListener('visibilitychange', on); on(); });
+  const snap = (el, keys) => { // straight to the end of the walk, no transition
+    el.style.setProperty('--d', '0s'); el.style.transitionTimingFunction = '';
+    const a = SP[keys[keys.length - 2]]?.at, b = SP[keys[keys.length - 1]].at;
+    if (a && Math.abs(b[0] - a[0]) > 2) el.classList.toggle('is-left', b[0] < a[0]);
+    Object.assign(el.style, pos(b));
+  };
   const pos = ([x, y]) => ({ left: `${x / W * 100}%`, top: `${y / H * 100}%` });
   const flight = (a, b) => (/^half\d/.test(a) && /^land\d/.test(b)) || (/^land\d/.test(a) && /^half\d/.test(b));
   const lvl = (f) => nF - f; // floor f's landing on the fire escape, counted from the roof
@@ -270,6 +302,7 @@ export function mountSideView(root) {
     setPose(svg, 'walk', { speed });
     for (let k = 1; k < keys.length; k++) {
       if (!sc.isConnected) return;
+      if (hidden()) return snap(el, keys);
       const a = SP[keys[k - 1]].at, b = SP[keys[k]].at;
       if (Math.abs(b[0] - a[0]) > 2) el.classList.toggle('is-left', b[0] < a[0]);
       if (flight(keys[k - 1], keys[k])) {
@@ -282,6 +315,7 @@ export function mountSideView(root) {
           figOf(svg).phase = (j - 1) * Math.PI;
           Object.assign(el.style, pos([a[0] + (b[0] - a[0]) * j / TREADS, a[1] + (b[1] - a[1]) * j / TREADS]));
           await sleep(step * 1000);
+          if (hidden()) return snap(el, keys);
         }
         el.style.transitionTimingFunction = '';
         if (!(keys[k + 1] && flight(keys[k], keys[k + 1]))) setPose(svg, 'walk', { speed });
@@ -289,7 +323,7 @@ export function mountSideView(root) {
       }
       const s = Math.max(0.25, Math.hypot(b[0] - a[0], b[1] - a[1]) / speed);
       el.style.setProperty('--d', `${s}s`); Object.assign(el.style, pos(b));
-      await sleep(s * 1000);
+      await sleep(s * 1000 + (k === keys.length - 1 ? 80 : 0)); // the last leg lands before they sit or stand (no glide into the pose)
     }
   };
   // a raid's day: each one kitted up sets off from their bunk, a moment apart, down the fire escape and out the front door, or up
@@ -315,6 +349,7 @@ export function mountSideView(root) {
   const loop = async () => {
     await sleep(4000 + Math.random() * 4000);
     while (sc.isConnected) {
+      if (hidden()) { await shown(); await sleep(2500); continue; }
       const idle = els.filter((el) => el.dataset.free === '1' && !el.classList.contains('is-picked'));
       const open = Object.keys(SP).filter((k) => SP[k].room && !taken.has(k));
       if (idle.length && open.length) {

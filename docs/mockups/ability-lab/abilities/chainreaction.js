@@ -7,7 +7,7 @@
   const setup = async (u) => { const t = P(u, 'g2'); const d = flame(u, 'g2'); await bolt(u, P(u, 'K'), t, '#fff', 170, 2); sparks(u, t, '#fff', 8, 12); shake(u, 'g2', 220); down(u, 'g2'); float(u, t, 'DOWN', '#fff'); await wait(300); return { t, d }; };
   const hit = (u, id, v, plated) => { const p = P(u, id); dmg(u, id, v); shake(u, id, 240); float(u, p, plated ? `−${v} (plate)` : `−${v}`, FIRE); sparks(u, p, FIRE, 6, 9); };
   Kit.ability({
-    id: 'chainreaction', name: 'Chain Reaction', decided: 'Shockwave (revised) (owner, 2026-12-14). Built in fightstage.js (the shockwave and blastHit steps).',
+    id: 'chainreaction', name: 'Chain Reaction', added: '2026-12-14', inGame: true, chosen: ['blast'], decided: 'Shockwave (revised) (owner, 2026-12-14). Built in fightstage.js (the shockwave and blastHit steps).',
     rules: 'Once per fight, when a burning or infected enemy they dropped or put a status on goes down, it bursts: half their hit on every other enemy in its group. Armour takes its share.',
     variants: [
       { id: 'now', tag: 'Now', name: 'Two numbers', note: 'Not drawn: the log gives the splash as a line and the numbers just drop. Nothing tells the player the burst came from the body that fell.',

@@ -6,7 +6,7 @@
   const kill = async (u) => { const t = P(u, 'g2'); const d = el('circle', { cx: P(u, 'V')[0], cy: P(u, 'V')[1], r: 0 }, u.fx); d.remove(); await bolt(u, P(u, 'K'), t, '#fff', 170, 2); sparks(u, t, '#fff', 8, 12); shake(u, 'g2', 220); drop(u, 'g2'); float(u, t, 'DOWN', '#fff'); await wait(300); return t; };
   const chip = (u, at, spent) => { const g = el('g', { transform: `translate(${at[0] + 16} ${at[1] - 18})` }, u.fx); const c = el('circle', { r: 7, fill: '#10141c', stroke: spent ? '#5b6270' : GOLD, 'stroke-width': 1.6 }, g); el('path', { d: 'M-2.5 -4L2.5 -1L-1 1L3 5', fill: 'none', stroke: spent ? '#5b6270' : GOLD, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g); return { g, c }; };
   Kit.ability({
-    id: 'secondwind', name: 'Adrenaline Rush (was Second Wind)', decided: 'Adrenaline pulse (owner, 2026-12-14). Built in fightstage.js (the rush step).',
+    id: 'secondwind', name: 'Adrenaline Rush (was Second Wind)', added: '2026-12-14', inGame: true, chosen: ['pulse'], decided: 'Adrenaline pulse (owner, 2026-12-14). Built in fightstage.js (the rush step).',
     rules: 'Once per fight, dropping an enemy that carries a status gives the runner their spent special move back.',
     variants: [
       { id: 'now', tag: 'Now', name: 'A line of text', note: 'Not drawn: the move icon is simply ready again, and the log says so. The player has to notice.',

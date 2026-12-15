@@ -55,7 +55,7 @@ test('Ricochet fires by itself with 2 or more enemies up: up to 3 bounces, each 
   assert.equal(bounces.length, 3);
   assert.equal(new Set(bounces.map((l) => l.enemy)).size, 3);
   assert.ok(bounces.every((l) => l.burst && l.kind === 'attack' && l.actor === 'jax'));
-  assert.equal(b.runners[0].moved, true);
+  assert.equal(b.runners[0].used.ricochet, 1);
   // The others' ordinary attacks are not bursts, and the star's next round is an ordinary attack.
   assert.ok(r1.lines.filter((l) => l.key?.startsWith('attack') && l.actor !== 'jax').every((l) => !l.burst));
   const b2 = fixture(['jax', 'mei', 'wing'], ['corp', 'corp', 'corp', 'corp', 'corp']);
@@ -68,7 +68,7 @@ test('it waits for 2 free enemies: one enemy up is an ordinary attack, and the m
   const b = fixture(['jax', 'mei', 'wing'], ['corp']);
   const r1 = F.playRound(b, mid);
   assert.ok(!r1.lines.some((l) => l.burst));
-  assert.equal(b.runners[0].moved, false);
+  assert.equal(b.runners[0].used.ricochet ?? 0, 0);
 });
 
 test('Ricochet is agnostic of the crew (owner, 2026-11-17): it plans on an enemy a teammate is attacking, and a bounce on one already down retargets', () => {
@@ -141,7 +141,7 @@ test('a tick counts toward the group flee check like any other loss', () => {
   // Four of six are infected and one pip from going; the group breaks when fewer than 40% are up (two of six is a third).
   b.round = 3; b.drawn = false;
   for (const e of b.enemies.slice(0, 4)) e.infected = { tick: 10, left: null, by: 'jax', round: 1, payload: 'cytotoxic' };
-  b.runners[0].moved = true; // no burst: the vector alone does it
+  b.runners[0].used = { ricochet: 1 }; // no burst: the vector alone does it
   butts(b);
   const r = F.playRound(b, mid);
   assert.equal(r.defeated.filter((d) => d.how === 'vector').length, 4);
@@ -199,14 +199,14 @@ test('the save: a v73 fight in progress upgrades with no infection and no builds
   assert.deepEqual(JSON.parse(JSON.stringify(b)), b, 'infection and the spent move are plain data');
   const old = JSON.parse(JSON.stringify(b));
   for (const e of old.enemies) delete e.infected;
-  for (const r of old.runners) { delete r.build; delete r.moved; }
+  for (const r of old.runners) { delete r.build; delete r.moved; delete r.used; }
   const s = createNewGame({ seed: 5 });
   s.activeMission = { jobId: 'x', templateId: 'warehouse', battle: old, events: [], queue: [], step: 0, log: [] };
   s.version = 73;
   const loaded = await S.importSave({ text: async () => JSON.stringify(s) });
   assert.equal(loaded.version, SAVE_VERSION);
   assert.ok(loaded.activeMission.battle.enemies.every((e) => e.infected === null));
-  assert.ok(loaded.activeMission.battle.runners.every((r) => r.build === null && r.moved === false));
+  assert.ok(loaded.activeMission.battle.runners.every((r) => r.build === null && r.moved === undefined && JSON.stringify(r.used) === "{}"));
 });
 
 test('the owner\'s variants: each key has three, all the same slots, and the pick is stable and never the fight\'s rng', () => {

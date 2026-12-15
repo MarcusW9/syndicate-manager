@@ -7,6 +7,7 @@ import { join } from 'node:path';
 
 const [id, name, rules = 'TODO: one line on what the rules do (copy it from CODEMAP.md / docs/BATTLES.md).'] = process.argv.slice(2);
 if (!id || !name || !/^[a-z][a-z0-9]*$/i.test(id)) { console.error('usage: node scripts/new-ability-mockup.mjs <id> "<Name>" ["<rules line>"]'); process.exit(1); }
+const d = new Date(); const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const lab = join(import.meta.dirname, '..', 'docs', 'mockups', 'ability-lab');
 const file = join(lab, 'abilities', `${id}.js`);
 if (existsSync(file)) { console.error(`${file} already exists`); process.exit(1); }
@@ -16,6 +17,7 @@ writeFileSync(file, `// ${name}. Picture only. Helpers: see kit.js (tween, ring,
   const { wait, tween, P, ring, sparks, float, shake, dmg, bars, grow, fade, glow, bolt, orb, ease } = Kit;
   Kit.ability({
     id: ${JSON.stringify(id)}, name: ${JSON.stringify(name)},
+    added: '${today}', inGame: false, // inGame: true once the picked look is built in the fights
     rules: ${JSON.stringify(rules)},
     variants: [
       { id: 'now', tag: 'Now', name: 'Current look', note: 'What the stage draws today (or "not drawn yet").',

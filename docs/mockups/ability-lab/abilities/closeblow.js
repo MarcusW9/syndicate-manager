@@ -24,6 +24,7 @@
 
   Kit.ability({
     id: 'closeblow', name: 'Close blow',
+    added: '2026-12-01', inGame: true, chosen: ['step'],
     decided: 'Step in and swing (owner, 2026-12-01). Built: core/fightmap.js layoutFight stands a runner in close beside their group; fightstage.js lunge() and counterBlow() (sidestep, dash, the hit-stop, COUNTER), knuckles() for the burst.',
     rules: 'A bare-handed runner (Close combat above Shooting) spends a round closing in on an enemy group (no roll), then strikes anyone of that group on Close combat, ignoring cover, Strength adding HP. The Counter (Agility): when a shot misses its carrier, they close on the shooter and strike, once a fight.',
     variants: [

@@ -11,7 +11,7 @@ export const LAND_UNDER_WATER = {
   crewSize: 3,
   heat: 0,
   keyStats: ['awareness', 'social', 'stealth'],
-  brief: 'Auntie Fung lays the new fence line over an old chart. "They wrote ‘no prior claim’. Venn House still keeps paying to store the old pier papers." Bring back the deeds and any map that came with them before the survey goes to the district.',
+  brief: 'Auntie Fung lays the new fence line over an old chart. "The survey says ‘no prior claim’, but Venn House still pays to store the old pier papers." Bring back the deeds and any map filed with them before the survey goes to the district.',
   beats: [
     'The rain has dried off the brass plate at Venn House. Under it, someone has set a bucket for the drip.',
     'In the archives, piers that no longer exist take up nearly a whole drawer.',

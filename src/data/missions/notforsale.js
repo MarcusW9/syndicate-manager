@@ -12,7 +12,7 @@ export const NOT_FOR_SALE = {
   days: 1,
   crewSize: 4,
   keyStats: ['medical', 'social', 'combat'],
-  brief: '{ferryman} passes over a retirement receipt with a thumbprint in feed dust. "Stable worker paid to put a horse out to grass. Someone sold it for a private race instead. Mak has transport. Make sure it reaches him."',
+  brief: '{ferryman} passes over a retirement receipt with a thumbprint in feed dust. "A stable worker paid to have a horse put out to grass. Someone sold it to a private race instead. Mak has transport. Make sure it reaches him."',
   beats: [
     '{mak} waits beside an empty horse trailer with the retirement receipt folded into its booking papers.',
     'The horse stands under a yard lamp, wearing a new sale tag over an old rubbed patch on its halter.',

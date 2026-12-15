@@ -533,8 +533,8 @@ Owner's lore, 2026-11-08. Lantern Bay has other tongs: peers, not gangs. Each is
   - *Corporate:* initials + Holdings or Partners (K&W Partners, MT Holdings), never the initials of a canon firm.
   - *Street:* a canon place + Lot, Row or Court (Basin Lot, Gantry Gate Row, Lower Arcade Court). Places come from this file only.
 - **Where they sit.** Each is based in one of the five open districts. None is based in the Silt, and no name uses a Silt place.
-- **Not a rival: the Brass Anchor Society.** The oldest name anyone measures against. It sits beside the ladder, not on it; no tong ranks above it and none is ever compared with it. The Word mentions it rarely and respectfully, except once a month, when the slate goes up (below).
-- **The Anchor's Book (owner's lore, 2026-11-09).** The Brass Anchor Society keeps a book of the city's runners. On the first Monday of each month the elders chalk grades for them on a slate at the Anchor's teahouse in Old Town (not in the Silt), and the street comes to read it. It grades people, never tongs, and it is the elders' opinion, not the truth: it flatters a show-off, misses a quiet one, and the elders argue over it over their tea. Being on the slate gets you noticed. Nobody keeps the figures; the slate is wiped and chalked again next month.
+- **Not a rival: the Brass Anchor Society.** The oldest name anyone measures against. It sits beside the ladder, not on it; no tong ranks above it and none is ever compared with it. The Word mentions it rarely and respectfully, except once a month, when the list goes up (below).
+- **The Anchor's Book (owner's lore, 2026-11-09; owner's wording 2026-12-14).** On the first Monday of each month, the Brass Anchor Society's elders rank the city's runners on ability, recent form and fame. It is only their opinion, so our own scouting may disagree.
 - **The Word.** The street's talk, never a scoreboard: unsigned, hedged ("word is", "they're saying"), never confirmed. It tells you who took what work, whose name is travelling and who has gone quiet, and when the table settles, who went up and who went down; it never gives results or numbers. Joss reads it out on Mondays, in short plain lines.
 
 ## Tongs: work, ambition and institutions
@@ -1282,9 +1282,9 @@ OTHER TONGS (2026-11-08): peers, not gangs; registered associations that compete
 work and runners and never raid a hall. Styles: loud (animal or weapon + Hand/Fist), quiet
 (weather or hour + Society), corporate (initials + Holdings/Partners), street (a canon
 place + Lot/Row/Court). Invented names only, no digits, none based in the Silt. The Brass
-Anchor Society stands beside the ladder, not on it; its elders keep a book of runners' grades,
-chalked once a month on a slate at the Anchor's teahouse in Old Town (never the Silt): the
-elders' opinion, not the truth, and it grades people, never tongs. The Word is hedged street talk, never
+Anchor Society stands beside the ladder, not on it; on the first Monday of each month its
+elders rank the city's runners on ability, recent form and fame. It is only their opinion,
+so our own scouting may disagree. The Word is hedged street talk, never
 results or numbers; when the table settles, it says who went up and who went down.
 TONGS AS WORK (2026-11-22): running is a respectable career; a tong (elsewhere, a guild)
 is the alternative to a lifelong corporate post: less security, more independence and a

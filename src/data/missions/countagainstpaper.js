@@ -12,7 +12,7 @@ export const COUNT_AGAINST_PAPER = {
   days: 1,
   crewSize: 2,
   keyStats: ['tech', 'cool', 'social'],
-  brief: '{okonkwo} wants a container row checked against its manifest before the next shift takes custody. Record exterior numbers, seals and positions; do not open anything or climb the stacks. "The paper says they are all there; the paper has never walked a yard."',
+  brief: '{okonkwo} wants a row of containers checked against the manifest before the next shift takes it over. Note the numbers, seals and where each one sits, from the ground and without opening anything. "The paper says they are all there; the paper has never walked a yard."',
   beats: [
     'At the Docks yard office, the crew takes the manifest and confirms a marshal-controlled inspection window.',
     'Within the closed inspection area, the crew records ground-visible identifiers, seals and container positions.',

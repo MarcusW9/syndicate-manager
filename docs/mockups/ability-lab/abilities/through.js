@@ -9,6 +9,7 @@
   const exit = (u) => lerp(P(u, A), P(u, B), 0.28);
   Kit.ability({
     id: 'through', name: 'Through and Through',
+    added: '2026-12-07', inGame: true, chosen: ['pierce'],
     rules: "Once a fight, with a bow: an arrow that drops its target carries on into the next enemy of the same group, as a second attack (core/fight.js fall, strike mode 'through').",
     decided: 'Straight through (owner, 2026-12-07). Built: ui/fightstage.js throughShot (the shards at the exit, the slowed arrow, the lit line archer to both bodies, lint); data/fightLooks.js SPECIAL_MOVES.through no longer drawn as the ricochet.',
     variants: [

@@ -1471,6 +1471,54 @@ function migrate(state) {
     // the stairs and the fight brings exactly them. A raid called before has none; its fight works them out from the threat, as it did.
     state.version = 124;
   }
+  if (state.version === 124) {
+    // v125 (v121 on its branch, renumbered as main took v121-v124 first): Ice Rounds (2026-12-11; docs/BATTLES.md "Cryo: chilled and frozen").
+    // A fight's enemies gain `chilled` and `frozen`, and a threat may carry `late` or `held`; a fight saved before has none of them and the
+    // engine reads a missing one as none. Nothing to write.
+    state.version = 125;
+  }
+  if (state.version === 125) {
+    // v126 (v122 on its branch; 2026-12-11): Grenadier, a born trait (data/traits.js). A fight runner carries `grenadier` (core/fight.js
+    // runnerOf; the 'throw' case reads it). A fight in progress was built without it and plays on as it began: nobody in it is a Grenadier yet.
+    for (const b of [state.activeMission?.battle, ...(state.awayJobs ?? []).map((j) => j?.mission?.battle)]) {
+      if (b?.engine !== 2) continue;
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h?.runner)]) if (r) r.grenadier ??= false;
+    }
+    state.version = 126;
+  }
+  if (state.version === 126) {
+    // v127 (v123 on its branch; 2026-12-12; DESIGN.md 2026-12-12 "Five shared ability slots"): a build is { moves, payload, passives }
+    // (data/builds.js), five shared slots, in place of { move, payload }; a held move becomes the first of `moves`. A fight runner's `moved`
+    // (its one move spent) becomes `used`, each move's uses spent by id: a fight in progress whose move was spent keeps it spent.
+    const slots = (bd) => (bd && typeof bd === 'object' && !Array.isArray(bd.moves) ? { moves: bd.move ? [bd.move] : [], payload: bd.payload ?? null, passives: [] } : bd);
+    for (const op of [...(state.crew ?? []), ...(state.memorial ?? [])]) if (op?.build) op.build = slots(op.build);
+    for (const e of [...(state.memorial ?? []), ...(state.hall ?? [])]) if (e?.page?.build) e.page.build = slots(e.page.build); // the page a Wall or Hall entry keeps (v122)
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)]) {
+      const b = am?.battle;
+      if (b?.engine !== 2) continue;
+      for (const r of [...(b.runners ?? []), ...(b.standby ? [b.standby] : []), ...(b.reinforce ?? []).map((h) => h?.runner)]) {
+        if (!r) continue;
+        const was = r.build?.move;
+        r.build = slots(r.build ?? null);
+        r.used ??= r.moved && was ? { [was]: 1 } : {};
+        delete r.moved;
+      }
+    }
+    state.version = 127;
+  }
+  if (state.version === 127) {
+    // v128 (v121 on its branch, renumbered as main took v121-v127 first): the Anchor's Book becomes the city's top fifty (2026-12-13; DESIGN.md "the top fifty"). A stored list's entries carried a
+    // grade S to D in order (best grade first); each becomes a rank, its place in that order, with no move to show (`by` 0). The kept
+    // street scores (`base`) were on the old scale, so they are dropped and next month's Ones to watch start fresh.
+    const toRank = (list) => (list ?? []).map((e, i) => { const { grade, ...rest } = e; return { ...rest, rank: e.rank ?? i + 1, by: e.by ?? 0 }; });
+    const book = state.rivals?.book;
+    if (book) {
+      book.entries = toRank(book.entries).map((e) => ({ ...e, move: ['up', 'down'].includes(e.move) ? 'steady' : e.move }));
+      if (book.prev) book.prev.entries = toRank(book.prev.entries).map(({ by, ...e }) => e);
+      book.base = {};
+    }
+    state.version = 128;
+  }
   repairCrewsOut(state);
   return state;
 }

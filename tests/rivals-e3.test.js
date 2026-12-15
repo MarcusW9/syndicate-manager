@@ -32,6 +32,8 @@ function walk(v, path, visit) {
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, k, visit);
   else visit(v, path);
 }
+// 2026-12-13 ("the top fifty"): the Anchor's list shows ranks and places moved by design; everything else in its view stays words.
+const bookWords = (v) => JSON.parse(JSON.stringify(v, (k, x) => (['rank', 'by', 'from', 'to'].includes(k) ? undefined : x)));
 const noDigits = (obj, label) => walk(obj, '', (v, key) => {
   assert.notEqual(typeof v, 'number', `a number at ${label}.${key}`);
   if (typeof v === 'string' && !NAME_KEYS.has(key)) assert.doesNotMatch(v, /\d/, `digits at ${label}.${key}: ${v}`);
@@ -171,7 +173,7 @@ test('a quiet name is off the street, off the slate and off the file until a rul
     assert.ok(!namesOnTheStreet(s).some((n) => n.name === pick.name), 'not on the street');
     assert.ok(!bookCandidates(s).some((c) => c.name === pick.name), 'not a candidate');
     s.day = 28; weeklyRivals(s);
-    assert.ok(!bookView(s).groups.some((g) => g.entries.some((e) => e.name === pick.name)), 'not chalked');
+    assert.ok(!bookView(s).bands.some((g) => g.entries.some((e) => e.name === pick.name)), 'not on the list');
     const entry = () => rivalView(s).tiers.flatMap((x) => x.tongs).find((x) => x.id === t.id).table.find((n) => n.name === pick.name);
     assert.equal(entry(), undefined, 'not on the file before we watch');
     watched(s, t, 1);
@@ -199,27 +201,30 @@ test('quiet names are rare, only at a quiet-style or short-table house, only you
   assert.ok(quiet > 0, 'the rule fires');
 });
 
-test("the Book's street score still ignores the hidden rating, and a slate mark comes only from our own read at level 2 or more", () => {
+// Superseded on purpose 2026-12-13 ("the top fifty"; was: the street score ignores the hidden rating). The mark rule stands:
+// only our own read at level 2 or more can say the list is wrong, now by places against where they truly stand in the city.
+test("the Book's score now reads the hidden rating, and a list mark comes only from our own read at level 2 or more", () => {
   const s = weeks(game(11), 30);
   const cands = bookCandidates(s);
   const before = cands.map((c) => baseScore(s, c));
   for (const c of s.rivals.cards) c.rating = 95 - c.rating;
-  assert.deepEqual(bookCandidates(s).map((c) => baseScore(s, c)), before);
+  assert.notDeepEqual(bookCandidates(s).map((c) => baseScore(s, c)), before, 'the rating moves the score');
+  for (const c of s.rivals.cards) c.rating = 95 - c.rating;
   const v = bookView(s);
-  assert.ok(v.groups.flatMap((g) => g.entries).every((e) => e.mark === null), 'no mark without a read');
-  // Our read: a name the slate puts at C that we have seen is far better (or worse) is marked, at level 2 and not before.
-  const e = v.groups.flatMap((g) => g.entries).find((x) => x.id && !x.yours);
+  const all = () => bookView(s).bands.flatMap((g) => g.entries);
+  assert.ok(v.bands.flatMap((g) => g.entries).every((e) => e.mark === null), 'no mark without a read');
+  // Our read: a name the list puts in the bottom half that we have seen is far better (or one in the top half far worse) is marked.
+  const e = v.bands.flatMap((g) => g.entries).find((x) => x.id && !x.yours);
   const card = findCard(s, e.id);
-  const grades = ['S', 'A', 'B', 'C', 'D'];
-  const g = grades.indexOf(v.groups.find((x) => x.entries.includes(e)).grade);
-  card.rating = g >= 2 ? 90 : 12; // far from the grade the slate gave
+  const low = e.rank > 25;
+  card.rating = low ? 99 : 1; // far from where the list put them
   asRead(s, card, 1);
-  assert.equal(bookView(s).groups.flatMap((x) => x.entries).find((x) => x.id === e.id).mark, null, 'level 1 is not enough');
+  assert.equal(all().find((x) => x.id === e.id).mark, null, 'level 1 is not enough');
   asRead(s, card, 2);
-  const m = bookView(s).groups.flatMap((x) => x.entries).find((x) => x.id === e.id).mark;
-  assert.equal(m, g >= 2 ? 'sells_short' : 'flatters');
+  const m = all().find((x) => x.id === e.id).mark;
+  assert.equal(m, low ? 'sells_short' : 'flatters');
   assert.equal(readFor(s, card).slate, m);
-  noDigits(bookView(s), 'book');
+  noDigits(bookWords(bookView(s)), 'book');
 });
 
 test('an unsettled name costs x0.85 in buyout and asks 5 points less premium, only at level 2, and only for us', () => {
@@ -281,7 +286,7 @@ test('the view walk finds no digits or numbers in a read, a chip, the file or th
       for (const t of active(s)) if (level) watched(s, t, level); else delete s.rivals.houseRead[t.id];
       const v = rivalView(s);
       for (const t of v.tiers.flatMap((x) => x.tongs)) { noDigits(t.read, 'read'); noDigits(t.table, 'table'); noDigits({ s: t.state, l: t.looking, o: t.others }, 'chip'); }
-      noDigits(bookView(s), 'book');
+      noDigits(bookWords(bookView(s)), 'book');
     }
     // The city pyramid (2026-12-05) counts places and standing by design: the rest of the page stays without digits.
     const html = renderTongs(s).replace(pyramidBlock(s), ' ').replace(/<[^>]+>/g, ' ');

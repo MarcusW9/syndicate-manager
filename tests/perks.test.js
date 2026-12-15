@@ -216,7 +216,7 @@ test('a drop of a Custom or Premium item lands in the stash with its perks, and 
     const { start, done, report } = run(seed, 'data_pull'); // threat 3: about the old odds (odds by threat, 2026-11-24)
     const line = report?.timeline?.outcome.find((o) => /^Gear from the job/.test(o.text));
     if (!line || !['custom', 'premium'].includes(line.tier)) continue;
-    if (report.timeline.outcome.some((o) => /^And a second piece/.test(o.text))) continue;
+    if (report.timeline.outcome.some((o) => /^And a second piece/.test(o.text) || o.curious)) continue; // nor a Curious runner's own find (2026-12-12)
     const item = done.stash.at(-1);
     assert.equal(item.tier, line.tier);
     assert.equal(item.perks.length, line.tier === 'custom' ? 1 : 2);

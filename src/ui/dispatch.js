@@ -220,7 +220,7 @@ function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
 // --- The feed: The Word, the crews out on the map, where today's crews went ------------------------------------------------
 
 /** The map drawing for the feed, without City's taps (the feed is a glance; "Open the map" goes to City). */
-const feedMap = (districts) => cityMapSvg(districts, esc, { portrait, view: FULL_VIEW, pxPerUnit: 1.6 })
+const feedMap = (districts, names = false) => cityMapSvg(districts, esc, { portrait, view: FULL_VIEW, pxPerUnit: 1.6, names })
   .replace(/ (data-action|data-id|tabindex|role|aria-pressed)="[^"]*"/g, '').replace('class="citymap ', 'class="citymap citymap--feed ');
 
 function feedSlides() {
@@ -241,14 +241,16 @@ function feedSlides() {
       const tpl = templateById(m.back.templateId);
       const d = districts.find((x) => x.key === tpl?.district);
       const ops = opsOf(m.back.crewIds);
-      if (d && ops.length) d.crews.push({ ops, call: false, side: false, from: ops[0].hall ?? SAFEHOUSE_DISTRICT });
+      const res = m.timeline?.result ?? 'completed';
+      // Where they worked, with no trip drawn (from: the district itself); the ring says how it went.
+      if (d && ops.length) d.crews.push({ ops, call: false, side: false, from: d.key, under: true, tone: res === 'completed' ? 'good' : res === 'aborted' ? '' : 'bad' });
     }
     const rows = back.map((m) => {
       const tpl = templateById(m.back.templateId);
       const r = m.timeline?.result ?? 'completed';
       return `<li>${faces(opsOf(m.back.crewIds))}<span class="dsp-row__text"><span class="dsp-row__title">${esc(tpl?.name ?? 'Job')}</span><span class="dsp-row__sub">${esc(tpl?.district ? cityName(tpl.district) : '')}</span></span><span class="dfeed__when ${r === 'loss' || r === 'setback' ? 'is-bad' : r === 'completed' ? 'is-good' : ''}">${esc(r === 'loss' ? '✕ Lost' : r === 'aborted' ? 'Walked away' : r === 'setback' ? 'Setback' : `+ ${money(m.back.pay)}`)}</span></li>`;
     }).slice(0, 4).join('');
-    slides.push({ title: 'Where they went today', html: `<div class="dfeed__mapwrap"><div class="dfeed__map">${feedMap(districts)}</div><ul class="dfeed__list">${rows}</ul></div>` });
+    slides.push({ title: 'Where they went today', html: `<div class="dfeed__mapwrap"><div class="dfeed__map">${feedMap(districts, true)}</div><ul class="dfeed__list">${rows}</ul></div>` });
   }
   return slides;
 }

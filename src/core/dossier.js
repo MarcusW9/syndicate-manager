@@ -16,16 +16,16 @@ import { marketWage, round50 } from './pricing.js';
 import { persuadeStep, wageStep } from './stakes.js';
 import { ratingOf, cardRating, ratingWord, TIER_BONUS } from './rating.js';
 import { freshRecord } from './record.js';
-import { pickTraits, recruitToOperative } from './recruits.js';
+import { pickTraits, recruitToOperative, handlePool } from './recruits.js';
 import { hallWithRoom, freeBeds } from './halls.js';
 import { HOME_HALL } from '../data/halls.js';
 import { crewLead } from './lead.js';
 import { pyramidOn, ourPlace, formOf, YOU } from './pyramid.js';
 import { isSelling, isFailing } from './houses.js';
-import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark } from './reads.js';
+import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark, scoutGrade } from './reads.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
 import { scoutCut, fixerPrice } from './seats.js';
-import { bookGrade } from './book.js';
+import { bookRank } from './book.js';
 import { NAMES } from '../config/names.js';
 import { moveCash, money } from './money.js';
 import { copyState } from './copy.js';
@@ -147,9 +147,7 @@ export function dossierOf(state, card) {
   const career = careerOf(card);
   const tier = tierForRating(cardRating(card));
   const stats = statsFor(card, career, rng, state.seed);
-  const taken = new Set([...state.crew, ...state.memorial].map((o) => o.handle));
-  const free = HANDLES.filter((h) => !taken.has(h));
-  const handle = (free.length ? pick(rng, free) : pick(rng, HANDLES));
+  const handle = pick(rng, handlePool(state) ?? HANDLES);
   const district = NAMES.districtsInText?.[card.home] ?? NAMES.districtsInText?.oldTown;
   const tong = tongOf(state.rivals, card.tongId);
   const potential = rollPotential(hashRng(state.seed, 'dossier-pot', card.id), stats, tier, card.role);
@@ -280,7 +278,8 @@ export function readFor(state, card) {
   out.note = null;
   // E3: how old our read is (a word), whether they have changed since we looked, whether the house has told us they are unsettled, and the slate against what we saw.
   out.age = ageOf(state, read); out.changed = changedSince(card, read); out.unsettled = isUnsettled(state, card);
-  out.slate = slateMark(state, card, bookGrade(state, card.runnerId ?? card.id));
+  out.slate = slateMark(state, card, bookRank(state, card.runnerId ?? card.id));
+  out.scout = scoutGrade(state, card); // our scout's letter, S to D (2026-12-13), only once scouted
   if (level >= 1) {
     const house = tong ?? from;
     out.note = house?.habit === 'workshop' || house?.habit === 'oldhouse' ? house.habit : null; // E1: what a watched name's house says about them

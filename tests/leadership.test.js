@@ -134,7 +134,9 @@ test('the deck on overwatch: a strong hit takes a drone over (it fights for the 
 test('Leadership and Judgement grow from leading, and a steadied roll says who steadied it', () => {
   assert.deepEqual(LEADER_GROWN, ['leadership', 'judgement']);
   let steadied = 0;
-  for (let seed = 1; seed <= 80 && !steadied; seed++) {
+  // A search, not a rate: a near miss the leader steadies is rare (one in some tens of runs), and which seed shows it moves whenever
+  // recruits' rolls change (the trait pool grew on 2026-12-12: first seen at seed 111, was 43). 200 seeds; the first one found ends it.
+  for (let seed = 1; seed <= 200 && !steadied; seed++) {
     let s = createNewGame({ seed, startCrew: 'fresh' });
     s.crew[0].stats.leadership = 16;
     s.jobs = []; addOffer(s, 'warehouse');
@@ -149,7 +151,7 @@ test('Leadership and Judgement grow from leading, and a steadied roll says who s
       s = next;
     }
   }
-  assert.ok(steadied > 0, 'the steady hand holds a near miss somewhere in 80 runs');
+  assert.ok(steadied > 0, 'the steady hand holds a near miss somewhere in 200 runs');
 });
 
 test('morale holds under a leader who came home: crew who worked under them lose half and gain half again; the leader takes the plain change', () => {

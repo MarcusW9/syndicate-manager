@@ -47,7 +47,7 @@ export const LEAVE_ONE_LIGHT = {
     'The deck opens a maintenance screen while the crew holds the yard. A Hoi-Sing notice on the shutter asks customers not to report the same outage twice.',
     'The street lights go. Up at the tenement, someone puts a handlamp in the lift lobby window.',
     'The node shows the clinic and lift separately. {ho} puts the approval slip on the dry side of the cabinet and reads it again.',
-    'When the signal comes down, Auntie Fung asks what {ho} put their name to. She tips out the cold tea before she pours the next round.',
+    'When the signal comes down, Auntie Fung asks what {ho} put his name to. She tips out the cold tea before she pours the next round.',
   ],
   crises: [
     {
@@ -174,12 +174,12 @@ export const LEAVE_ONE_LIGHT = {
           report: { success: '{op} showed {ho} separate readings for the clinic and lift.', failure: '{ho} cancelled the next lift test after losing the reading. Pay -20%.' } },
         { id: 'check_the_marks', label: 'Match the cabinet marks to the work sheet', kind: 'adapt', stat: 'awareness', difficulty: 11,
           success: '{op} finds the newer lift mark under a folded inspection tag.',
-          failure: 'The tag tears in {op}\'s hand, and {ho} sets aside a page they can no longer verify.',
+          failure: 'The tag tears in {op}\'s hand, and {ho} sets aside a page he can no longer verify.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{op} found the current lift mark for {ho}.', failure: '{ho} set aside an unverified page after the tag tore. Pay -15%.' } },
         { id: 'abort', label: 'Abort: Leave the controls with Ho', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 1, clientTrust: -5 },
-          success: '{ho} closes the cabinet and calls the clinic with the time they think it has left.',
+          success: '{ho} closes the cabinet and calls the clinic with the time he thinks it has left.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew stopped work and left the controls with {ho}. Pay -100%, Client trust -5.' } },
       ],

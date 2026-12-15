@@ -47,7 +47,8 @@
 
   Kit.ability({
     id: 'suppress', name: 'Suppress',
-    decided: 'Rake the line (owner, 2026-12-10). Built in ui/fightstage.js rake: the step out and the dashed ring for the round, the sweep in the rules\' order, dust on the cover, each shooter ducking until the round ends, then PINNED DOWN / shots at half (MISSED over the runner on a miss). The chances on the map are the round screen\'s, not the stage\'s.',
+    added: '2026-12-10', inGame: true, chosen: ['rake', 'sustain'],
+    decided: 'Rake the line (owner, 2026-12-10). Built in ui/fightstage.js rake: the step out and the dashed ring for the round, the sweep in the rules\' order, dust on the cover, each shooter ducking until the round ends, then PINNED DOWN / shots at half (MISSED over the runner on a miss). The chances on the map are the round screen\'s, not the stage\'s. Then Rake the line, and keep firing (owner, 2026-12-13: "yes build the keep firing suppress into the game"): built the same day, ui/fightstage.js keepFiring.',
     rules: "The assault rifle's order (2026-12-10): lay fire on the group that threatens most; on a landed roll that group's aimed shots this round are at half chance, on a miss nothing. Two magazines a fight; the suppressor is in the open that round. A player order only.",
     variants: [
       { id: 'now', tag: 'Now', name: 'Tracers, then PINNED DOWN', note: 'What the stage draws today (built 2026-12-10, a first look): a quick tracer at each shooter, then a PINNED tag over each one. A miss is MISSED over Vex. Fast (about 600 ms), but the tracers look like ordinary missed shots, the tag hides what pinned means (half chance), and nothing shows Vex leaving cover.',
@@ -74,6 +75,28 @@
           }
           await wait(900);
           await shots(u);
+        } },
+      { id: 'sustain', tag: 'Proposal · new', name: 'Rake the line, and keep firing', note: 'The owner, 2026-12-13: "Doesnt supress need to keep going in animation to make it clear theyre being supressed as in the bullets keep firing the dureation". The same opening rake as the built look, then Vex keeps up short bursts into the group’s cover for the rest of the round (a muzzle flash and two or three tracers every half second, dust off the cover), while the round’s other shots play. The guards stay ducked under it; the fire stops at ROUND END. Costs no time (it runs under the other steps), but adds a lot of motion to a busy round.',
+        async play(u) {
+          const F = Kit.fx; const th = aims(u); await wait(500);
+          await stepOut(u);
+          halve(th.g4, OPEN_ON_D[1], '#ffb347');
+          const a = () => P(u, S);
+          for (const [i, [g, , c]] of GROUP.entries()) {
+            const p = P(u, g);
+            for (let k = 0; k < 4; k++) { const end = [p[0] - 12 + Math.random() * 5, p[1] - 10 + Math.random() * 20]; bolt(u, a(), end, TRACER, 160, 1); setTimeout(() => chips(u, end), 140); await wait(55); }
+            duck(u, g); halve(th[g], c / 2);
+            if (i < GROUP.length - 1) await wait(40);
+          }
+          let firing = true;
+          (async () => { let n = 0; while (firing && u.svg.isConnected) {
+            const [g] = GROUP[n++ % GROUP.length], p = P(u, g);
+            F.muzzle(u, a(), p, '#ffe7a3', 6);
+            for (let k = 0; k < 3; k++) { const end = [p[0] - 12 + Math.random() * 6, p[1] - 10 + Math.random() * 20]; F.tracer(u, a(), end, TRACER, 120, 1.4); setTimeout(() => chips(u, end), 120); await wait(70); }
+            await wait(300);
+          } })();
+          await wait(400); await shots(u);
+          firing = false; await F.callout(u, [180, 220], 'ROUND END', '#9aa1ad', { hold: 500 });
         } },
       { id: 'zone', tag: 'Proposal', name: 'A zone of fire', note: 'Suppression as a place: Vex steps out and a striped orange band settles over the group and stays for the round, with tracers flicking through it now and then. Every aim line leaving the band thins (half chance), and the numbers drop. Reads as "that corner is under fire" and holds on a paused frame, which the others do not. Costs a lasting overlay on a busy map, and the band has to follow the rules\' group exactly, not whoever stands nearby.',
         async play(u) {

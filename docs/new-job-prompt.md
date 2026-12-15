@@ -170,9 +170,9 @@ OTHER TONGS (2026-11-08): peers, not gangs; registered associations that compete
 work and runners and never raid a hall. Styles: loud (animal or weapon + Hand/Fist), quiet
 (weather or hour + Society), corporate (initials + Holdings/Partners), street (a canon
 place + Lot/Row/Court). Invented names only, no digits, none based in the Silt. The Brass
-Anchor Society stands beside the ladder, not on it; its elders keep a book of runners' grades,
-chalked once a month on a slate at the Anchor's teahouse in Old Town (never the Silt): the
-elders' opinion, not the truth, and it grades people, never tongs. The Word is hedged street talk, never
+Anchor Society stands beside the ladder, not on it; on the first Monday of each month its
+elders rank the city's runners on ability, recent form and fame. It is only their opinion,
+so our own scouting may disagree. The Word is hedged street talk, never
 results or numbers; when the table settles, it says who went up and who went down.
 TONGS AS WORK (2026-11-22): running is a respectable career; a tong (elsewhere, a guild)
 is the alternative to a lifelong corporate post: less security, more independence and a
@@ -252,9 +252,29 @@ and combat across the job; keep social, cool and tech together to about half the
   costs next to the choice in the cost fields; don't make players infer them from the
   scene or repeat them in the label. success/failure lines are one sentence each.
 - Quality (lessons from the first batches of jobs; follow these as well):
-  - Brief: under 320 characters.
-  - Pronouns: Joss is they. Doc Siu, Auntie Fung, Madam Rao, Ruth Okonkwo and Mrs. Ip are
-    she. Mr. Szeto and the Ferryman are he. Check every "he", "his" and "him" in the job.
+  - Brief: under 320 characters, 2-3 short sentences sized for a phone screen.
+    - Voice: a grounded street fixer sending a short brief by phone: direct, slightly
+      wry, spoken like a person, not an SOP or a security manual. No stiff bureaucratic
+      words ("authorised", "utilise", "approaches", "report trouble").
+    - Pacing: set up the job and the catch quickly. Any dry humour lands at the end and
+      is set up by what came before (if the quip is about falling in, the brief has put
+      the crew by the water).
+    - Grounding: anchor the job in concrete dockside or street details (the slip, the
+      boards, the van, the shutter), and make the crew's part clear without a stack of
+      imperatives. One or two things to do, not a checklist.
+    - Not like this: "{ferryman} needs a shore-side watch while his boat waits through a
+      supply window. Keep the reserved landing clear, check authorised approaches and
+      report trouble from dry ground."
+    - Like this: "{ferryman}'s boat is tied up at the landing until a supply drop comes
+      in, and he wants eyes on the bank. Keep the slip clear and turn back anyone with no
+      business on it, from dry land. "If someone ends up in the water, call the rescue
+      crew. I am not adding you to the cargo.""
+  - Pronouns: Joss is they. She: Doc Siu, Auntie Fung, Madam Rao, Ruth Okonkwo, Mrs. Ip,
+    Forewoman Tse, Meena D'Sa, Pang Man-ki, Chow Nga-man, Edith Pryce, Kwok Mei-yee,
+    Binta Sarr, Hui Lai-sum, Lau Ching-yee, Dr. Choi Pui-ling and Lui Shuk-ping. He: Mr.
+    Szeto, the Ferryman, Uncle Tariq, Tang Wai-chiu, Ho Sze-lam, Mak Chi-on, Poon Hok-yin,
+    Yip Ka-chun, Chan Wing-kei, Mok Wai-lun, Kwan Yiu-kit and Inspector Cheuk Tak-fai
+    (WORLD.md is the source). Check every "he", "his", "him", "she" and "her" in the job.
   - Failures: at most a third may cost only a fee, charge or deposit. Give the rest a
     different price: a client's trust, a named person's reaction, a lost item, a rumour,
     time, or an injury. Money and heat are not the only things that can go wrong.
