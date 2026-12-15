@@ -15,6 +15,9 @@ import { CLIENTS } from '../data/clients.js';
 import { NAMES } from '../config/names.js';
 import { noteScar } from './marks.js';
 
+/** A light wound's note on a roll (core/crew.js; 2026-12-15: with its −2, as every other note carries its number; was 'hurt'). */
+export const HURT_NOTE = 'hurt −2';
+
 export const MAX_TEMPORARY = 2;
 export const NEEDS = {
   steadyUnderFire: 3, // cool or combat rolls passed after a crewmate is hurt on the job
@@ -390,7 +393,7 @@ export function afterJob(state, { events, district, clientId, outcome, crewIds, 
 
     // Second Wind: made the last roll of the job count while hurt.
     const last = rolls.filter((e) => e.kind === 'roll').at(-1);
-    if (last && last.actor.id === op.id && last.success && (last.notes ?? []).includes('hurt')) {
+    if (last && last.actor.id === op.id && last.success && (last.notes ?? []).some((n) => n === HURT_NOTE || n === 'hurt')) {
       t.secondWind = (t.secondWind ?? 0) + 1;
       if (t.secondWind >= NEEDS.secondWind) earnHere(op, 'second_wind', { uses: 0 });
     }

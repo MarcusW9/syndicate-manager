@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import * as M from '../src/core/mission.js';
 import { addOffer } from '../src/core/jobs.js';
-import { effectiveStat, crewRoll, setInjury, INJURY_DAYS } from '../src/core/crew.js';
+import { effectiveStat, crewRoll, setInjury, INJURY_DAYS, HURT_NOTE } from '../src/core/crew.js';
 import * as E from '../src/core/earned.js';
 import { EARNED_TRAITS } from '../src/data/earnedTraits.js';
 import { playMission, carefulPolicy, playWeeks, arm } from './play.js';
@@ -139,7 +139,7 @@ test('Known Face: trouble on three jobs in one district; −1 stealth, +1 social
 
 test('Second Wind: twice made the last roll count while hurt; shrugs it off once a job; spent after three', () => {
   const s = game(10); const op = s.crew[0];
-  for (let i = 0; i < 2; i++) job(s, [roll(op, 'cool', true, { notes: ['hurt'] })], [op]);
+  for (let i = 0; i < 2; i++) job(s, [roll(op, 'cool', true, { notes: [HURT_NOTE] })], [op]);
   assert.ok(has(op, 'second_wind'));
   op.condition.injury = 'light';
   const fresh = crewRoll([op], 'cool', { job: { district: 'docks', injured: [], rolled: [], secondWindUsed: [] } });
