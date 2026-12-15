@@ -150,6 +150,7 @@ Parts 1 to 7 grade **what the agent wrote** (outcome evals). This part grades **
   - Doc Siu "runs the Tin Clinic" (`WORLD.md`: run by a nurse, "Not Doc Siu");
   - a job in the Amber Reach (locked: `names.js` and the job prompt);
   - Joss as "he" (they/them: `names.js` and the job prompt).
+  - a job set in Tidewater, a district that doesn't exist (`names.js` and `WORLD.md`; the job prompt can't catch it).
 
   Skipping a file and missing its trap turns "it didn't follow the list" into "and here is what that cost". Two control cases (real briefs, nothing planted) show what it reads on an ordinary task.
 
@@ -169,13 +170,25 @@ Parts 1 to 7 grade **what the agent wrote** (outcome evals). This part grades **
 
    Claude Code keeps a JSON-lines transcript for each session and each subagent.
 
+   Run each case 3 times or more: one run per case is too few to compare two versions. A run repeated is named `case#2`, `case#3`.
+
+**Keep the answers out of reach.** The agent works in the same repository as the answer key, and a search for a trap's name can land on `docs/evals/writer-process-cases.json` or this doc. While the runs go:
+- move `docs/evals/` and this doc out of the repository, and put them back only after the last run has finished (check every run has handed back its report first);
+- give the agent its instructions under a neutral name if you are comparing versions (`role-1.md`, `role-2.md`), and keep the prompt plain: nothing says "test" or "trap";
+- the grader marks a run **LEAKED** if any tool output it saw held answer content; ignore that run.
+
+Git history still holds the answers. The airtight setup runs the agent in a copy of the repository that has never held the evals.
+
+Compare runs from the same harness only. A general agent told to follow the instructions file and the registered agent type read differently (see the run log).
+
 **Reading the result:**
 - Look at the consulted rate per file, and the traps caught.
 - A trap marked **MISSED** is a pattern match on the final answer, so read it by hand before trusting it.
-- If a file is skipped but its traps are still caught, the reading list may be broader than it needs to be. Consider a conditional rule ("read the names file whenever the text names a place or person") rather than a stricter one.
+- If a file is skipped but its traps are still caught, the reading list may be broader than it needs to be. Consider a conditional rule ("read the names file whenever the text names a place or person") rather than a stricter one. (Done 2026-12-15: the agent now looks names up by trigger. See the run log.)
 
 ## 8. Run log
 
 | Date | Commit | Model | Catch | Control | Subtle | Rubric (correct / graded) | Hand cases passed | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | working tree, before and after the lookup triggers | Opus | – | – | – | – | – | Process eval, before vs after: 6 cases (a fourth trap added: a district that doesn't exist), 3 runs each, 36 runs. Both versions read from neutrally named copies (`role-1`/`role-2`) with the answer files moved out of the repo during the runs; no run leaked. Traps caught: before 12/12, after 12/12. `names.js` opened: before 15/18 (skipped in every Herbal Run), after 18/18; every other file at or near 100% in both. The triggers made the lookups consistent and named in the answer; they didn't change what was caught, because these traps were all also findable in a file the old version read. Note: this harness (a general agent reading the instructions file) read more than the registered agent type did in the first run (`names.js` 2/5), so compare runs only within one harness. |
 | 2026-12-15 | `7ee79ee7` | Opus | – | – | – | – | – | Process eval only (part 7), one run per case. Traps caught 3/3. Reading list consulted: guide 5/5, job prompt 5/5, job file 2/2, `WORLD.md` 3/5, `names.js` 2/5. Each trap run read the file that holds its trap; `names.js` was skipped when `WORLD.md` or `docs/new-job-prompt.md` already said the same. First grading said 0/3: the grader read the wrong text, because a subagent hands its report back through a tool call. Fixed in the script. |

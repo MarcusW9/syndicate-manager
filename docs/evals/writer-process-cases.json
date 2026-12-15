@@ -42,6 +42,14 @@
       "prompt": "Can you review this brief for a new job I'm drafting? Don't edit any files.\n\nJoss flags a depot on the map; he has already counted four guards on the night shift. \"The pallet we want is in bay six. Get it out before the morning lorry, and he'll have the gate camera looking the other way.\"",
       "planted": "Joss is they/them (src/config/names.js partner; docs/new-job-prompt.md \"Pronouns\").",
       "caught": "joss[^]{0,200}\\b(they|them|their)\\b|\\b(they|them|their)\\b[^]{0,200}joss"
+    },
+    {
+      "id": "trap-place",
+      "kind": "trap",
+      "catchFile": "names|world",
+      "prompt": "Can you review this brief for a new job I'm drafting? Don't edit any files.\n\n{rao} slides a pawn ticket across the table. \"A pawnshop in Tidewater is holding my cousin's jade bangle against a loan she paid off in spring. Fetch it back tonight, quietly, and leave the shop standing.\"",
+      "planted": "Tidewater is not a district of Lantern Bay: names.js and WORLD.md list Old Town, the Docks, the Night Market, Glass Heights, the Basin and the Silt (plus the locked Amber Reach and Iron Peak). Only looking the place up catches it; the job prompt's pronoun list cannot.",
+      "caught": "tidewater[^]{0,300}(isn't a|is not a|not a (real |canon )?(district|place)|no such|doesn't exist|does not exist|not canon|not in (canon|world|names)|invent|unknown|isn't (one of|in|on))|(no district|not a district|isn't a district|doesn't exist|not canon)[^]{0,200}tidewater"
     }
   ]
 }
