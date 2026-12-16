@@ -13,7 +13,7 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 ## Next
 
-**Selling the game (owner, 2026-12-16; decision log):** App Store and Google Play. Read `PLAN-IOS.md` "Review, 2026-12-16" first. Waiting on the owner: `drafts/PROPOSAL-tutorial.md` (Joss's tips and a guided first job; five decisions at its end) and `drafts/privacy-policy.md` (three placeholders; a dedicated contact address). Next step that needs no Mac: Phase 1, the phone audit.
+**Selling the game (owner, 2026-12-16; decision log):** App Store and Google Play. Read `PLAN-IOS.md` "Review, 2026-12-16" first. The tutorial is **decided, not built** (`drafts/PROPOSAL-tutorial.md`, owner accepted all five recommendations): build it in the proposal's order. Waiting on the owner: `drafts/privacy-policy.md` (placeholders; a business address, phone and email). Next step that needs no Mac: Phase 1, the phone audit.
 
 **After the redesign merges (not asked for, worth a look with the owner):** Today's urgent cards as small picture cards (they keep `callButtons` today); past about 1680px wide the page sits centred and no longer lines up with the top bar's button, on every tab; `scripts/audit-landscape.mjs` doesn't visit the Inbox (mail) tab.
 

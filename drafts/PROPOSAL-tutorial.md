@@ -1,6 +1,6 @@
 # Proposal: teaching the game (Joss's tips and a guided first job)
 
-Proposed 2026-12-16. **Not decided and not built.** The owner's ask: "When new concepts are introduced in the game they should be highlighted and there should be a bit of an explanation, at least at the start of the game or optionally if the user opts into some sort of tutorial."
+Proposed 2026-12-16. **Decided 2026-12-16 (owner accepted the five recommendations below); not built.** The owner's ask: "When new concepts are introduced in the game they should be highlighted and there should be a bit of an explanation, at least at the start of the game or optionally if the user opts into some sort of tutorial."
 
 ## What exists today
 
@@ -85,10 +85,10 @@ A free-standing "tutorial agent" would drift and overlap the `writer-reviewer` a
 
 ## Decisions for the owner
 
-| # | Decision | Recommendation |
-| --- | --- | --- |
-| 1 | Default for a new game | "Show me the ropes" on |
-| 2 | Guided first job, or only first-time tips | Both: a short walkthrough, then tips |
-| 3 | Seen tips per device or per save | Per device (no save change) |
-| 4 | Gradual unlocks | Decide after the playtest |
-| 5 | Is the tip list above right | Confirm after the first `new-player-reviewer` run |
+| # | Decision | Recommendation | Status |
+| --- | --- | --- | --- |
+| 1 | Default for a new game | "Show me the ropes" on | **decided** (owner, 2026-12-16) |
+| 2 | Guided first job, or only first-time tips | Both: a short walkthrough, then tips | **decided** |
+| 3 | Seen tips per device or per save | Per device (no save change) | **decided** |
+| 4 | Gradual unlocks | Decide after the playtest | **decided: deferred to the playtest** |
+| 5 | Is the tip list above right | Confirm after the first `new-player-reviewer` run | **decided: confirm then** |
