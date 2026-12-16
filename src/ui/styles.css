@@ -3524,6 +3524,12 @@ svg.fs-jolt { animation: fs-jolt 0.3s linear; }
 /* Suppress, "Rake the line" (2026-12-10, ui/fightstage.js rake): the sweep's short amber tracers, the runner's dashed ring while they
    stand in the open, and a pinned shooter ducking low (the token's own parts shrink toward its feet; its position is the group's transform). */
 .fs-tracer--rake { stroke: #ffd27a; stroke-width: 0.8; opacity: 0.9; }
+/* The shotgun's blast (2026-12-16): the cone's wedge of light, fading, and the brass shell kicked out. */
+.fs-cone { fill: #ffb347; pointer-events: none; animation: fs-cone 0.42s ease-out forwards; }
+@keyframes fs-cone { from { opacity: 0.38; } to { opacity: 0; } }
+.fs-shell { fill: #d9b350; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-shell 0.9s ease-out forwards; }
+@keyframes fs-shell { 0% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(-6px, -8px) rotate(220deg); } 100% { transform: translate(-10px, 4px) rotate(400deg); opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .fs-cone { animation: none; opacity: 0.25; } .fs-shell { display: none; } }
 .sp-token > circle.fs-openring { fill: none; stroke: #ffb347; stroke-width: 0.7; stroke-dasharray: 1.6 1.8; opacity: 0.9; pointer-events: none; }
 .fs-float.is-open { fill: #ffb347; }
 .siteplan.is-fight .sp-token.is-ducked > * { transform: translateY(2px) scale(1.16, 1.02); transition: transform 0.2s ease-out; }

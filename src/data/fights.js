@@ -33,6 +33,14 @@ export const FIGHT = {
   // not (null: no limit, the first trial).
   // `open`: the owner's second cost (2026-12-10, "open ground for the suppressor"): a runner suppressing stands in the open that round, so
   // every shot at them that round is against open ground, whether the roll lands or not.
+  // The shotgun's cone (2026-12-16; docs/BATTLES.md "The shotgun's cone"; owner's picks, design log 2026-12-13 and 2026-12-16). From cover:
+  // `half` degrees either side of the line to the target, out to `reach` map units (the map is 360 wide); every enemy up inside is rolled
+  // as a shot; the hit is whole within `full`, falling in a straight line to `edge` of it at `reach`. A target past the reach is fired at
+  // anyway, at `edge`. Stepping out (the runner's call): from `outShort` short of the group's middle, aimed at it, `outHalf` either side.
+  // `steady`/`committed`: the share of their HP a runner must be above to step out on their own; `steadyGroup`: the group size steady wants.
+  // Two switches the sims try (scripts/sim-shotgun.mjs), off as the owner confirmed the rule: `committedGroup`, the group size committed wants
+  // too (0: any); `moveAndFire`, the step out and the shot in one round (false: a round moving up, then the shot).
+  shotgun: { half: 25, reach: 160, full: 60, edge: 0.25, outShort: 50, outHalf: 30, steady: 0.5, committed: 0.25, steadyGroup: 3, committedGroup: 0, moveAndFire: false },
   suppress: { on: true, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, open: true, onlyAssault: true },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,

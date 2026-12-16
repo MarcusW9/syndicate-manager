@@ -589,3 +589,14 @@ test('a v131 save: the armoury gains a shelf of shotguns and keeps its guns', as
   for (const o of shotguns) assert.ok(o.name && o.look?.frame && o.look.parts);
   assert.deepEqual(loaded.armoury.offers.filter((o) => o.type !== 'shotgun'), guns);
 });
+
+// 2026-12-16: the shotgun's cone (v133). A fight saved before has no stance fields: it loads as it was, everyone in cover, on their own call.
+test('a v132 save upgrades to the cone with its fight untouched', async () => {
+  const s = createNewGame({ seed: 4 });
+  s.version = 132;
+  const before = structuredClone(s);
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission?.battle?.stepCall, before.activeMission?.battle?.stepCall);
+  assert.deepEqual(loaded.crew.map((o) => o.id), before.crew.map((o) => o.id));
+});

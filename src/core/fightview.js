@@ -55,13 +55,17 @@ function whyOf(b, a, o) {
 /** The intent line for one previewed action: the key and its slots filled, in the owner's wording. */
 function intentOf(b, r, a, o) {
   const slots = { who: r.handle, why: whyOf(b, a, o), ...(b.ride ? { ride: b.ride } : {}) };
-  if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge') slots.enemy = nameOfEnemy(b, a.target);
+  if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge' || a.kind === 'stepOut') slots.enemy = nameOfEnemy(b, a.target);
+  // The shotgun (2026-12-16): the cone's bodies, as the round will read them (previewRound), and the call on stepping out.
+  const cone = a.cone && (a.kind === 'attack' || a.kind === 'stepOut');
+  if (cone) slots.enemies = nameList(a.cone.targets.map((n) => nameOfEnemy(b, n)));
+  if (a.call) slots.call = lineText(`view.step.${a.call}`);
   if (a.kind === 'burst' || a.kind === 'suppress' || a.kind === 'throw') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
   if (a.kind === 'suppress') { const left = F.suppressLeft(r) - 1; slots.left = left === Infinity ? '' : lineText(left === 0 ? 'view.magazineLast' : left === 1 ? 'view.magazine' : 'view.magazines', { n: left }); }
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
   const frag = a.kind === 'throw' && a.move === 'fragGrenade'; // the Frag Grenade's own words (2026-12-11)
-  const key = frag ? (a.pop ? 'intent.fragTwice' : 'intent.frag') : a.kind === 'throw' && a.pop ? 'intent.throwTwice' : `intent.${a.kind}`; // a Grenadier's goes off twice (2026-12-11)
-  return { kind: a.kind, from: a.from, text: lineText(key, slots) };
+  const key = frag ? (a.pop ? 'intent.fragTwice' : 'intent.frag') : a.kind === 'throw' && a.pop ? 'intent.throwTwice' : cone ? (a.out ? 'intent.coneOut' : 'intent.cone') : `intent.${a.kind}`; // a Grenadier's goes off twice (2026-12-11)
+  return { kind: a.kind, from: a.from, text: lineText(key, slots).trim(), ...(cone ? { cone: a.cone.targets, out: !!a.out } : {}) };
 }
 
 /** A threat as the screen shows it, with the chance and its damage in HP after the target's soak (the line adds neither). */
@@ -197,6 +201,7 @@ export function roundView(b) {
       intent: a && F.standing(b).some((x) => x.id === r.id) ? intentOf(b, r, a, o) : null,
       shots: shots.map((x) => ({ enemy: nameOfEnemy(b, x.enemy), chance: x.chance, text: chanceWord(x.chance), pips: F.hpUnits(x.lands), hp: x.lands, shielded: !!x.shieldedBy })),
       threshold: F.hpUnits(pv?.thresholds[r.id] ?? F.riskThreshold(b, r)), thresholdHp: pv?.thresholds[r.id] ?? F.riskThreshold(b, r),
+      ...(r.shotgun ? { shotgun: { said: b.stepCall?.[r.id] ?? null, out: r.stepOut != null } } : {}), // the shotgun's stance (2026-12-16): the player's word, if any
     };
   });
   return {

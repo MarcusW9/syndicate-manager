@@ -108,6 +108,7 @@ export const feedLine = (l) => ({
   ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.first ? { first: true } : {}), ...(l.beam ? { beam: true } : {}), ...(l.bank ? { bank: true, bankFrom: l.bankFrom } : {}), ...(l.overcharge ? { overcharge: true } : {}), ...((l.kind === 'pin' || l.kind === 'expose') && l.payload ? { payload: l.payload } : {}), ...(l.rend ? { rend: true } : {}), ...(l.cashed ? { cashed: l.cashed } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.shatter ? { shatter: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.sniper ? { sniper: true } : {}), ...(l.at ? { at: l.at } : {}),
   success: l.success ?? null, damage: Fight.hpUnits(l.damage ?? 0), heal: Fight.hpUnits(l.heal ?? 0), ...(l.damage > 0 ? { hpDamage: l.damage } : {}), ...(l.heal > 0 ? { hpHeal: l.heal } : {}), ...(l.left != null ? { hpLeft: Math.max(0, l.left) } : {}), ...(l.strong ? { strong: true } : {}), kit: l.kit ?? null, dropped: !!l.dropped, ...(l.left != null && l.max ? { left: Fight.hpUnits(l.left), max: Fight.hpUnits(l.max) } : {}), ...(l.roll ? { die: l.roll.die, need: l.roll.need, value: l.roll.value } : {}),
   ...(l.order ? { order: l.order, from: l.from } : {}), ...(l.reaim ? { reaim: l.reaim } : {}),
+  ...(l.cone != null ? { cone: l.cone } : {}), ...(l.kind === 'cone' ? { aim: l.aim, half: l.half, reach: l.reach, ...(l.out ? { out: true } : {}) } : {}), // the shotgun's cone (2026-12-16)
 });
 
 const names = (b, ids) => nameList(ids.map((id) => b.runners.find((r) => r.id === id)?.handle ?? id));
@@ -207,6 +208,7 @@ export function runFight(prev, change = {}) {
   if (change.risk) Fight.setRisk(b, change.risk);
   for (const [id, o] of Object.entries(change.orders ?? {})) Fight.setOrder(b, id, o);
   if (change.sniper) Fight.setSniperOrder(b, change.sniper); // the sniper's order (2026-12-09)
+  for (const [id, s] of Object.entries(change.stepCall ?? {})) Fight.setStepCall(b, id, s === 'call' ? null : s); // the shotgun's stance (2026-12-16)
   const rng = nextRng(state);
   if (!b.drawn) b.startLines.push(...Fight.startRound(b, rng));
   // A dilemma situation that has passed can come up again; one that still holds does not repeat.

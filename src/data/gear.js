@@ -142,13 +142,13 @@ export const GEAR = {
   shotgun: {
     // The shotgun (owner, 2026-12-09 to 12-16; docs/mockups/2026-12-16-shotgun/, the cone docs/mockups/2026-12-16-shotgun-cone/). Rolled
     // on Shooting (no `aim`: it is pointed, not aimed), no close-range penalty (close is where it is best). Its shot is a cone on the
-    // fight map: everyone inside is hit, the nearest hardest; from cover by default, stepping out the runner's own call (not built yet:
-    // until then it fires as an ordinary gun).
+    // fight map: everyone inside is hit, the nearest hardest; from cover by default, stepping out the runner's own call (core/fight.js cone,
+    // core/fightmap.js shotgunCone; built 2026-12-16).
     // `heat`: a fight where one fires adds this once (it is loud). `shotgun` marks it for the weapon order (core/battle.js weaponOf: a
     // shotgun first, even beside a sidearm) and its own pieces. Looks built from parts (data/gearLooks.js SHOTGUN_LOOKS, SHOTGUN_PARTS),
     // from the weekly shelf. Not in the loot pools. No overwatch. Two bag cells.
     name: 'Shotgun', slot: 'weapon', price: 1200, damage: 5, closeRange: 0, heat: 1, shotgun: true,
-    desc: 'A loud gun on Shooting, at its best up close. A fight where it fires adds 1 heat.', // the cone joins this line when it is built in the fights
+    desc: 'A loud gun on Shooting that sprays a cone of shot: everyone in it can be hit, and the nearer they are, the harder. Its holder may leave cover to fire up close, out in the open. A fight where it fires adds 1 heat.',
   },
   vest: {
     name: 'Armoured vest', slot: 'armour', price: 1200, serious: 0.1, armour: 1,

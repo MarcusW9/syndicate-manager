@@ -1544,6 +1544,12 @@ function migrate(state) {
     if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'shotgun')) (state.armoury.offers ??= []).push(...stockShelf(state, 'shotgun'));
     state.version = 132;
   }
+  if (state.version === 132) {
+    // v133 (2026-12-16; DESIGN.md "The shotgun's cone, built"): a fight may hold `battle.stepCall` (the player's word on a shotgun's stance) and a
+    // runner `stepOut` (the group they stepped out to) and `inOpen` (in the open this round). Nothing to fill: missing reads as none, so a
+    // fight saved before this has everyone in cover and every shotgun on its own call.
+    state.version = 133;
+  }
   repairCrewsOut(state);
   return state;
 }

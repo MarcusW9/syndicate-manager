@@ -31,7 +31,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { cone: 420, pellet: 150, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -213,8 +213,16 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : blow ? MS.flurry : arrow ? MS.arrow : beamed ? (l.bank ? MS.bank : MS.beam) : MS.fire;
       const shocks = (lines[i + 1]?.rule ?? lines[i + 1]?.kind) === 'shock' && lines[i + 1]?.guard === l.guard; // Surge Rounds: the round that shocks flies blue
       push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(beamed ? { beam: beamed, hitAt: ms(MS.beamReach), hold: ms(banks ? MS.beam + MS.bank : sp ? MS.fire * sp.mv.slow * 2.2 : MS.beam), ...(l.bank ? { thin: true } : {}), ...(l.overcharge ? { over: true } : {}) } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
-      if (banks) adv(MS.beamReach + 110); else adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1); // a bank starts while this beam is still held
+      if (banks) adv(MS.beamReach + 110); else if (l.cone != null && !sp) adv(MS.pellet); // the shotgun's spread lands as one blast, a beat apart
+      else adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1); // a bank starts while this beam is still held
       if (sp) sp.from = to;
+    } else if (rule === 'cone' && l.actor && units[l.actor] && l.aim) {
+      // The shotgun's blast (2026-12-16; the owner's picks in the Ability Lab's shotgun.js, "Run in, point-blank" and "From range: spread thin"):
+      // a wedge of light the cone's own size and angle, the recoil and the brass shell; the bodies it takes play next, a beat apart.
+      push({ do: 'coneBlast', id: l.actor, aim: l.aim, half: l.half ?? 25, reach: l.reach ?? 160, dur: ms(MS.cone) });
+      adv(MS.cone * 0.5);
+    } else if (rule === 'stepOut' && l.actor && units[l.actor]) {
+      push({ do: 'tag', to: l.actor, big: word('stage.inOpen'), small: null, tone: 'bad', dur: 0 }); // the move up itself is the next snapshot's place
     } else if (rule === 'vent' && units[l.actor]) {
       push({ do: 'vent', id: l.actor, dur: ms(MS.pin) }); // the Liner sits a round out after an Overcharge (2026-12-10)
       adv(MS.pin);
@@ -538,6 +546,11 @@ export function forceEffect(cue, kind) {
     c.lines = [L({ kind: 'guard', rule: 'shot', key: 'shotDown', guard: a, targetId: v, success: true, damage: 3, hpDamage: 30, down: true }),
       L({ rule: 'revive', key: 'jumpStart', actor: crew[0], targetId: v, success: true, heal: 1, hpHeal: 10, hpLeft: 10 })];
     if (ru) ru.stance = 'up';
+  } else if (kind === 'cone') {
+    // The shotgun's cone (2026-12-16): the first runner's blast at the first foe, the cone taking up to three; the nearest hit hardest, the last a miss.
+    const at = foes.slice(0, 3);
+    c.lines = [L({ rule: 'cone', key: 'coneBlast', actor: crew[0], aim: units[`e:${a}`].at, half: 25, reach: 160, targets: at }),
+      ...at.map((n, k) => L({ kind: 'shoot', rule: 'attack', key: k === 0 ? 'attackHit' : k < at.length - 1 ? 'coneHit' : 'coneMiss', actor: crew[0], guard: n, success: k < at.length - 1 || at.length === 1, damage: 1, hpDamage: [21, 12, 0][k], cone: a }))];
   } else if (kind === 'suppress') {
     // Suppress (2026-12-13, Rake the line, and keep firing): the first runner rakes the enemies (landed), then the round's other shots
     // play under the sustained fire: two shots at half go wide, one grazes, and a runner fires back.
@@ -1169,6 +1182,19 @@ export function createStage(svg, deps) {
   // Suppress, "Rake the line" (2026-12-10; docs/mockups/ability-lab/abilities/suppress.js). The runner steps a little toward the group
   // and back, and wears a dashed ring until the round's end (in the open); the burst sweeps the shooters in turn: four short tracers to the
   // cover beside each (dust where they land), then the shooter ducks (.is-ducked, low until the round's end). A miss sweeps high and wide.
+  // The shotgun's blast (2026-12-16): the wedge (the rules' own angle and reach), a muzzle flash, a kick back and a brass shell by their feet.
+  function coneBlast(s) {
+    const a = pos(s.id); if (!a) return;
+    const base = Math.atan2(s.aim[1] - a[1], s.aim[0] - a[0]), h = (s.half * Math.PI) / 180, len = s.reach;
+    const p1 = [a[0] + Math.cos(base - h) * len, a[1] + Math.sin(base - h) * len], p2 = [a[0] + Math.cos(base + h) * len, a[1] + Math.sin(base + h) * len];
+    const w = node('path', { class: 'fs-cone', d: `M${a[0]} ${a[1]}L${p1[0]} ${p1[1]}A${len} ${len} 0 0 1 ${p2[0]} ${p2[1]}Z` });
+    fx.append(w); setTimeout(() => w.remove(), deps.reduced() ? 300 : Math.max(300, s.dur));
+    flash(a, 'fs-muzzle');
+    if (deps.reduced() || s.dur <= 0) return;
+    const me = host(s.id);
+    if (me) lean(me, a, [a[0] - Math.cos(base) * 12, a[1] - Math.sin(base) * 12], 120);
+    gone(node('rect', { class: 'fs-shell', x: a[0] - Math.cos(base) * 6, y: a[1] + 3, width: 2.4, height: 1.2 }), 900);
+  }
   function rake(s) {
     const a = pos(s.from), me = host(s.from);
     const targets = s.targets.filter((id) => pos(id));
@@ -1952,6 +1978,7 @@ export function createStage(svg, deps) {
       }
       case 'tag': { const t = pos(s.to); if (t) tag(t, s.big, s.small, s.tone); break; }
       case 'rake': rake(s); break;
+      case 'coneBlast': coneBlast(s); break;
       case 'perchMove': { const a = perchAt(); if (a && !deps.reduced() && s.dur > 0) perchMove(a, s); else if (a) float(a, word('stage.moving'), 'is-perch'); break; }
       case 'perchShot': { const a = pos(s.from), p = perchAt(); if (a && p) perchShot(a, p, s); break; }
       case 'fall': { const b = pos(s.id); if (s.id.startsWith('e:')) knockout(b); setStance(s.id, s.dead ? 'dead' : 'down'); if (drawn[s.id]) drawn[s.id] = { ...drawn[s.id], stance: s.dead ? 'dead' : 'down' }; if (b) body(b, s.id); break; }
