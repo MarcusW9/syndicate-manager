@@ -6150,3 +6150,12 @@ button.rband__h:disabled { cursor: default; }
 .mail .mail__reader { display: flex; flex-direction: column; position: sticky; top: 84px; max-height: calc(100dvh - 108px); }
 .mail .mail__reader .reader__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .mail .inbox__back { display: none; } /* the list is the way round; messages.js draws a Back for a phone's single-message page */
+/* A phone on its side (2026-12-16): six tabs and Save in a 390px-tall rail, so each button is the 44px minimum (was 46), and the
+   Inbox list takes about a third of the width so the reader keeps room to read. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
+  .nav .nav__btn { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
+  .mail { grid-template-columns: minmax(240px, 36%) minmax(0, 1fr); gap: 12px; }
+  .mail__list .dsp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 0; }
+  .mail__list .dsp-chip { flex: none; }
+  .mail__rows { max-height: calc(100dvh - 160px); }
+}
