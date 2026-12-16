@@ -16,6 +16,9 @@ they run now and before; thin today: their record shows once they are ours).
 | B | `B-*-desktop.png` | At the head of the right-hand panel; the name card unchanged. |
 | C | `C-*-desktop.png`, `C-*-phone.png` | As B, plus a short price box under the name card (what they want, all in, Sign or why not), as FM shows value and wage under the player. On a phone the tabs would move up under the name card (the mock leaves them under the price). |
 
+| A2 | `A2-*` | Round 2 (owner: "the other screens use this", City's head): A with City's own boxed sub-tabs at the top left and a status line on the right (their tong · can we sign today). |
+| A2-price | `A2-price-*` | A2 plus C's price box under the name card. Built, the price box would hide on the Deal tab, where it repeats the full deal. |
+
 `now-leads-desktop.png` is today's Leads page for the same name. Phone shots are whole-page captures, so the pinned bottom bar
 shows partway down.
 
