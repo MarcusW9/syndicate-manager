@@ -48,3 +48,21 @@ Three things follow:
 
 The three rules from 2026-12-13 stand: the cone reads the positions the player sees, fixed when the round is planned; the round screen
 shows the cone and who is in it before Go; no friendly fire.
+
+## Round 2: the owner's pick (2026-12-16)
+
+> "From cover, the draft cone. It should be up to the character whether they step out and expose or take it from cover i guess it would
+> also depend on his health etc"
+
+Settled: the draft cone from cover (25° either side, reach 160, full damage within 60, a quarter at 160). Stepping out to close in is the
+runner's own call. Claude's proposal for that call, to confirm, follows the sniper's (`core/fight.js sniperMoves`):
+
+| Risk level | Steps out on their own when |
+| --- | --- |
+| Cautious | never |
+| Steady | above half their HP, and three or more of one group are up |
+| Committed | above a quarter of their HP |
+
+Stepping out: a round moving up in the open, then the shot from about 50 short of the group's middle, aimed at it, 30° either side; the
+runner stays in the open while there. The player can override it on the round screen (Fire from cover / Step out), and the round screen
+says the runner's call and why.
