@@ -23,6 +23,9 @@ const LINKCSS = `
   .mx-l1 { margin-top: 22px; min-height: 44px; padding: 0 18px 0 20px; gap: 12px; display: inline-flex; align-items: center; background: rgba(111,184,176,.08); color: var(--dsp-teal); border: 1px solid rgba(111,184,176,.55); border-radius: 0;
     font: 600 0.8rem Rajdhani, sans-serif; letter-spacing: .12em; text-transform: uppercase; clip-path: polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%); }
   .mx-l1::after { content: '›'; font-size: 1rem; }
+  .mx-l3 { margin-top: 22px; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; min-width: 160px; padding: 0 22px 0 30px; font: 600 0.85rem Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #fff4f0; border: 0; border-radius: 0;
+    background-color: var(--dsp-red); background-image: repeating-linear-gradient(135deg, #1a1408 0 3px, transparent 3px 7px); background-size: 9px 100%; background-repeat: no-repeat; }
+  .mx-l3::after { content: '›'; font-size: 1rem; }
   .mx-l2.jx-foot { margin: 22px -18px -22px; width: calc(100% + 36px); padding: 0 18px 4px; }
   .mx-l2.jx-foot::after { content: '›'; margin-left: auto; font-size: 1rem; }
 `;
@@ -72,7 +75,7 @@ await new Promise((ok, fail) => { srv.stdout.on('data', (x) => { if (String(x).i
 const br = await chromium.launch();
 try {
   for (const [w, h, where] of [[1280, 1300, 'wide'], [390, 844, 'phone']]) {
-    for (const [name, id] of SCEN) for (const v of ['l1', 'l2']) {
+    for (const [name, id] of SCEN) for (const v of (process.env.ONLY ? process.env.ONLY.split(',') : ['l1', 'l2'])) {
       const p = await br.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
       p.on('pageerror', (x) => console.error('PAGEERR', x.message));
       await p.goto(`http://localhost:${port}/`);
@@ -91,6 +94,7 @@ try {
         const btn = r.querySelector('.reader__body > .btn[data-action="nav"][data-id="jobs"]'); if (!btn) return;
         const waits = !!r.querySelector('.chc');
         if (mode === 'l1') { btn.className = 'mx-l1'; return; }
+        if (mode === 'l3') { if (waits) btn.remove(); else btn.className = 'mx-l3'; return; }
         if (waits) { btn.remove(); return; }
         btn.className = 'jx-foot mx-l2';
       }, v);
