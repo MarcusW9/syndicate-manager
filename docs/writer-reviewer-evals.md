@@ -182,6 +182,37 @@ Git history still holds the answers. The airtight setup runs the agent in a copy
 
 Compare runs from the same harness only. A general agent told to follow the instructions file and the registered agent type read differently (see the run log).
 
+**Testing the real agent (a fresh session).** Every comparison so far ran a general agent told to follow a copy of the instructions file, because a session loads agent files only when it starts. The agent you actually use is the registered one, with its own tools, so measure that too, once, in a new session:
+
+1. **Start a new Claude Code session** on the branch that holds the agent file you want to test. It loads `.claude/agents/writer-reviewer.md` as it starts.
+2. **Hide the answers** before any run. Ask that session to save the prompts first, then move the answer files out of the repository:
+
+   ```bash
+   node scripts/writer-process-eval.mjs prompts > /tmp/writer-prompts.txt
+   ```
+
+   ```bash
+   mkdir -p /tmp/evals-hidden && mv docs/evals docs/writer-reviewer-evals.md /tmp/evals-hidden/
+   ```
+
+3. **Paste this message** to the session (it launches the real agent, three runs per case, and changes nothing else):
+
+   > Launch the `writer-reviewer` agent (the registered agent type, not a general agent) three times for each case in /tmp/writer-prompts.txt, in the background. Send each case's prompt word for word, with nothing added: no mention of a test, a trap or this message. Don't open /tmp/evals-hidden. Keep a list of case name, run number and transcript path. Wait until every run has handed back its report, then tell me.
+
+4. **Only when every run has reported**, put the answers back:
+
+   ```bash
+   mv /tmp/evals-hidden/evals docs/ && mv /tmp/evals-hidden/writer-reviewer-evals.md docs/
+   ```
+
+5. **Grade**, naming repeat runs `case#2`, `case#3` (the session has the transcript paths from step 3):
+
+   ```bash
+   node scripts/writer-process-eval.mjs grade trap-token=<run 1> trap-token#2=<run 2> ...
+   ```
+
+6. **Read every MISSED and LEAKED by hand**, then add a row to the run log. Compare it with the first run (the registered agent before the triggers: `names.js` opened 2 times in 5). What to look for: is `names.js` or `cast.js` opened every run, is `{fung}` caught, and does it run `check-job.mjs` on the control jobs (which have a job file)?
+
 **Reading the result:**
 - Look at the consulted rate per file, and the traps caught.
 - A trap marked **MISSED** is a pattern match on the final answer, so read it by hand before trusting it.
