@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Navigation (ui/nav.js, DESIGN.md 2026-11 "One home per page"): every page opens on its home tab, and Back
 // puts the view you came from back without ever touching the game.
 import test from 'node:test';
@@ -152,11 +153,13 @@ test('Back puts the scroll position back; a new page starts at the top', async (
   assert.equal(app.win.scrollY, 640);
 });
 
-test('five tabs: Today, City, Tong, Crew, Jobs; Save is the ☰ in the top bar and Lore is behind Book', async () => {
+test('five tabs on a phone (Today, City, Tong, Crew, Jobs) and a sixth, Inbox, that only a wide screen shows; Save is the ☰ in the top bar and Lore is behind Book', async () => {
   const app = await boot();
   // The sidebar's own Save button (wide screens only, hidden on a phone: changelog 2026-11-13) is not a tab.
   const tabs = [...app.html().matchAll(/class="nav__btn(?! nav__btn--save)[^"]*" data-action="nav" data-id="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(tabs, ['inbox', 'city', 'tong', 'crew', 'jobs']);
+  // Inbox (2026-12-16) is in the nav on every width; styles.css hides its button below 900px, so a phone keeps five.
+  assert.deepEqual(tabs, ['inbox', 'mail', 'city', 'tong', 'crew', 'jobs']);
+  assert.match(readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8'), /@media \(max-width: 899px\) and \(min-height: 520\.1px\), \(max-width: 639px\) \{ \.nav__btn\[data-id="mail"\] \{ display: none; \} \}/, 'a phone hides the Inbox button');
   assert.match(app.html(), /class="nav__btn nav__btn--save[^"]*" data-action="nav" data-id="settings"/, 'Save at the foot of the sidebar on wide screens');
   assert.match(app.html(), /class="savebtn[^"]*" data-action="nav" data-id="settings"/);
   app.click('nav', 'city');
@@ -196,7 +199,8 @@ test('the badge rule: attention counts once on Today; Ops and Tong show nothing;
   ], halls: [] };
   assert.equal(attentionCount(state), 3);
   const b = tabBadges(state);
-  assert.deepEqual(Object.keys(b).sort(), ['crew', 'inbox', 'jobs']);
+  assert.deepEqual(Object.keys(b).sort(), ['crew', 'inbox', 'jobs', 'mail']);
+  assert.equal(b.mail.count, b.inbox.count, 'the same count: CSS shows it on Inbox on a wide screen and on Today on a phone, never both');
   assert.equal(b.jobs.count, 2);
   assert.equal(b.crew.count, 0);
   // Crew counts runners with a level-up waiting (2026-11-20; was open offers, owner 2026-11-17): announced and something still ready;

@@ -96,6 +96,7 @@ export const V = {
   deskWeekDay: null, // the desk's week track: the day tapped open (2026-11-24)
   feedSlide: null, feedPaused: false, // the dispatcher's feed: the slide showing, and whether a tap has held it (2026-11-28)
   deskAllNews: false, // the desk's news log shows every day, not the last three (2026-11-24)
+  mailFilter: 'all', // the Inbox tab's chip on (all, todo, crew, street, money, jobs; 2026-12-16)
   newsFilter: 'all', // the dispatcher's All news: the filter chip on (all, crew, street, money, jobs; 2026-11-30)
   newsUnread: false, // ...and the Unread only toggle, which works with any chip (2026-12-09)
   jossFoldedDay: null, // Joss's line folded to one line for this day; a new day opens it again (owner, 2026-11-11)

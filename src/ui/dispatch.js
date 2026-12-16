@@ -120,13 +120,6 @@ function billsPop(bill, short) {
     </div>`;
 }
 
-/** The week in the top bar (owner, 2026-11-28: "that top bar with the days might be able to fit into the header"); on every tab
- *  and at every width since 2026-12-10 (one line in the bar from 1100px, a thin second row of the bar below that), so Today no
- *  longer draws a week row of its own. */
-export function topbarWeek() {
-  return `<div class="topbar__dspweek">${weekParts().days}</div>`;
-}
-
 /** The one that can't wait, as a card that says so: a call-in (Take the call on the card), a blocking choice, a raid warning;
  *  with none of those, a lead's last day from Joss's alerts. */
 function urgentCard(msg, alertList) {
@@ -424,6 +417,7 @@ export function renderDispatch() {
         ${statusLine()}
         <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
       </header>
+      <div class="dsp-week">${weekParts().days}</div>
       <div class="dispatch__grid">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
         <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${renderOutLine({ crews: false })}${feed()}${updatesList()}`}</div>

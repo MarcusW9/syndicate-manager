@@ -4032,34 +4032,8 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-day.is-home .dsp-day__w { color: var(--muted); }
 .dsp-day__bills { display: block; width: 100%; min-height: 44px; margin: -10px 0 -12px; padding: 10px 2px 12px; background: none; border: 0; font: inherit; font-size: 0.74rem; cursor: pointer; }
 .dsp-day__bills { text-decoration: underline dotted; text-underline-offset: 3px; }
-.topbar__dspweek .dsp-day__bills { margin: -8px 0; padding: 8px 2px; }
-/* The week in the top bar on every tab (owner, 2026-12-10, mockup A of docs/mockups/2026-12-10-topbar/): one bar, the same shape
-   everywhere. Below 1100px it is a thin second row of the bar, short words only (the amount, the name); from 1100px it sits on
-   the bar's one line, full words, and the bar's padding shrinks so the page starts higher. Today's own week row went with it. */
-.topbar:has(> .topbar__dspweek) { flex-wrap: wrap; row-gap: 2px; padding-top: 6px; padding-bottom: 6px; }
-.topbar__dspweek { order: 9; flex: 1 0 100%; min-width: 0; margin: 0 0 -6px; }
-.topbar__dspweek .dsp-days { border: 0; border-top: 1px solid var(--dsp-hair, var(--line)); }
-.topbar__dspweek .dsp-day { padding: 6px 0 2px; }
-.topbar__dspweek .dsp-day__long { display: none; }
-.topbar__dspweek .dsp-day__w { min-height: 1.15em; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar__dspweek .dsp-day__bills { overflow: visible; }
-@media (min-width: 1100px) {
-  .topbar:has(> .topbar__dspweek) { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
-  .topbar__dspweek { order: 0; flex: 1 1 560px; max-width: 760px; margin: 0; }
-  .topbar__dspweek .dsp-days { border-top: 0; }
-  .topbar__dspweek .dsp-day { padding: 5px 0 1px; }
-  .topbar__dspweek .dsp-day__long { display: inline; }
-  .topbar__dspweek .dsp-day__w { font-size: 0.74rem; }
-}
-/* A phone on its side (2026-12-10): height is what's short, so the week sits on the bar's one line too, short words only. */
-@media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
-  .topbar:has(> .topbar__dspweek) { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
-  .topbar__dspweek { order: 0; flex: 1 1 auto; margin: 0; }
-  .topbar__dspweek .dsp-days { border-top: 0; }
-  .topbar__dspweek .dsp-day { padding: 5px 0 1px; }
-  .topbar__dspweek .dsp-day__n { display: none; }
-  .topbar:has(> .topbar__dspweek) .stat--cash .stat__label { display: none; }
-}
+/* The week's days are Today's row again (owner, 2026-12-16; they were in the top bar on every tab from 2026-12-10 to 2026-12-16). */
+.dsp-week .dsp-days { flex: none; }
 .dsp-billpop { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; min-width: 200px; padding: 10px 12px; text-align: left; background: #14171c; border: 1px solid var(--dsp-amber); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 0.86rem; color: var(--text); }
 .dsp-billpop p { margin: 0; display: flex; justify-content: space-between; gap: 16px; }
 .dsp-billpop__h { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dsp-amber); margin-bottom: 4px !important; }
@@ -6152,3 +6126,27 @@ button.rband__h:disabled { cursor: default; }
 .term { font: inherit; color: var(--accent-2); background: none; border: 0; border-bottom: 1px dashed currentColor; padding: 0; cursor: pointer; min-height: 0; }
 .term.is-open { color: var(--text); }
 .skillrow__more .tipcard { margin: 6px 0; }
+
+/* The Inbox tab (owner, 2026-12-16; ui/mail.js): wide screens only. The sidebar has Today (the dispatcher) and Inbox (every message,
+   a list beside the reader); a phone keeps five tabs, so the Inbox button is hidden there and Today's own list does the job.
+   The attention pill moves to Inbox on a wide screen, so one event is never counted on two tabs. */
+@media (max-width: 899px) and (min-height: 520.1px), (max-width: 639px) { .nav__btn[data-id="mail"] { display: none; } }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .nav__btn[data-id="inbox"] .pill { display: none; } }
+.mail__list .dsp-chip { padding-left: 9px; padding-right: 9px; letter-spacing: 0.08em; }
+.mail { display: grid; grid-template-columns: minmax(300px, 430px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.mail__list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mail__list .dsp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mail__count { margin: 0; }
+.mail__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: calc(100dvh - 190px); overflow-y: auto; overscroll-behavior: contain; }
+.mail__row { display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 9px 12px; text-align: left; font: inherit; color: var(--text); background: var(--dsp-card, var(--panel)); border: 1px solid var(--dsp-hair, var(--line)); border-left: 3px solid transparent; cursor: pointer; }
+.mail__row.is-new { border-left-color: var(--dsp-teal, var(--accent-2)); }
+.mail__row.is-ask { border-left-color: var(--dsp-red, var(--accent)); }
+.mail__row.is-open { border-color: var(--dsp-red, var(--accent)); }
+.mail__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mail__day { color: var(--dsp-faint, var(--muted)); font: 600 0.72rem Rajdhani, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+.mail__subject { font-weight: 600; }
+.mail__row:not(.is-new):not(.is-ask) .mail__subject { font-weight: 500; color: var(--muted); }
+.mail__first { color: var(--muted); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail .mail__reader { display: flex; flex-direction: column; position: sticky; top: 84px; max-height: calc(100dvh - 108px); }
+.mail .mail__reader .reader__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.mail .inbox__back { display: none; } /* the list is the way round; messages.js draws a Back for a phone's single-message page */

@@ -84,7 +84,7 @@ test('the week marks only what costs you if ignored: the bills with their amount
   if (toSun > 0) {
     const { total, wages, rent } = billDue(s);
     assert.match(week, new RegExp(`data-action="week-bills"[^>]*>[^<]*<span aria-hidden="true">◆ </span><span class="dsp-day__long">Bills </span>${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the bills cell carries the amount');
-    assert.doesNotMatch(html, /class="week__note/, 'the top bar does not repeat the bills while they are covered');
+    assert.match(html, /class="week__note">[^<]*due Sun/, 'the top bar says what Sunday costs (the days are Today\'s row, not the bar\'s)');
     app.click('week-bills');
     html = app.html();
     assert.match(html, /class="dsp-billpop"/);
@@ -130,31 +130,29 @@ test('Save › Look › Today switches between the dispatcher, the desk and the 
 
 // Owner, 2026-11-28: Today on a desktop should fit one screen. The week's days are drawn in the top bar too (CSS shows them there
 // from 1100px), and On the board is a slide in the feed, a departure board of up to four jobs, each a tap to plan, not its own list.
-test('the board is a slide in the feed with up to four jobs, and the top bar carries the week on Today', async () => {
+test('the board is a slide in the feed with up to four jobs, and the week is a row on Today only', async () => {
   const s = quiet();
   s.jobs = [];
   for (const t of ['clinic', 'warehouse', 'quiet_hours', 'protection', 'data_pull']) addOffer(s, t);
   const app = await boot({ state: s });
   app.click('nav', 'inbox');
   const html = app.html();
-  assert.match(html, /class="topbar__dspweek"[\s\S]*?class="dsp-days"/, 'the week in the top bar');
+  assert.match(html, /class="dsp-week"[\s\S]*?class="dsp-days"/, 'the week is a row on Today');
+  assert.doesNotMatch(html, /topbar__dspweek/, 'and not in the top bar');
   assert.match(html, /class="dfeed__title[^"]*">On the board</, 'On the board is a feed slide');
   const rows = html.match(/class="dboard__row[^"]*" data-action="open-job"/g) ?? [];
   assert.equal(rows.length, 4, 'four jobs on the board slide');
   assert.match(html, /1 more on the board · All jobs ›/, 'the rest behind All jobs');
   assert.doesNotMatch(html, /class="dsp-list" aria-label="On the board"/, 'no separate On the board list');
-  // Owner, 2026-12-10 ("this header is not there on the other tabs"): the week is in the top bar on every tab, one bar everywhere,
-  // in place of the seven week blocks; Today draws no week row of its own.
-  assert.equal((html.match(/class="dsp-days"/g) ?? []).length, 1, 'one week on Today, the top bar\'s');
+  // Owner, 2026-12-16 ("takes up visual attention but I don't use it often"): the days left the top bar (it had them on every tab
+  // since 2026-12-10); Today draws them as a row, and every other tab's bar has the seven blocks and the bills note.
+  assert.equal((html.match(/class="dsp-days"/g) ?? []).length, 1, 'one week on Today');
   for (const tab of ['crew', 'city', 'tong', 'jobs']) {
     app.click('nav', tab);
     const h = app.html();
-    assert.match(h, /class="topbar__dspweek"[\s\S]*?class="dsp-days"/, `the week in the top bar on ${tab}`);
-    assert.doesNotMatch(h, /class="week" role="img"/, `no week blocks beside it on ${tab}`);
+    assert.doesNotMatch(h, /topbar__dspweek|class="dsp-days"/, `no days in the top bar or the page on ${tab}`);
+    assert.match(h, /class="week" role="img"/, `the bar's week blocks on ${tab}`);
   }
-  app.click('today-layout', 'desk');
-  app.click('nav', 'inbox');
-  assert.doesNotMatch(app.html(), /topbar__dspweek/, 'the desk draws its own week, so the top bar keeps its blocks there');
 });
 
 // Owner, 2026-11-29/30: Older news did nothing on wide screens, and the rows said too little. Each update row carries its first
@@ -230,4 +228,42 @@ test('the rail folds to icons and back, kept on the device', async () => {
   assert.match(app.html(), /aria-label="Widen the sidebar"/);
   app.click('nav-fold');
   assert.match(app.html(), /aria-label="Narrow the sidebar to icons"/, 'and back');
+});
+
+// Owner, 2026-12-16: Today and Inbox split on wide screens. The Inbox tab (screen 'mail') is every message beside a reader; a phone has
+// no such tab, so its Today still does the job. The attention pill sits on Inbox on a wide screen (CSS shows one of the two).
+test('the Inbox tab lists every message beside a reader, filters them, and reads one in place', async () => {
+  const s = callWaiting();
+  const app = await boot({ state: s });
+  globalThis.matchMedia = () => ({ matches: true }); // a wide screen
+  app.click('nav', 'mail');
+  assert.equal(app.tab(), 'mail', 'the Inbox tab is lit');
+  let html = app.html();
+  assert.match(html, /<div class="mail">/, 'the Inbox page');
+  assert.equal((html.match(/class="mail__row[ "]/g) ?? []).length, s.inbox.length, 'every message is a row');
+  assert.match(html, /data-id="mail" /, 'the Inbox button is in the nav');
+  assert.match(html, /Pick a message to read it here/, 'nothing open until one is picked');
+  const first = s.inbox[0];
+  app.click('open-message', first.id);
+  html = app.html();
+  assert.equal(app.tab(), 'mail', 'reading a message stays on the Inbox tab');
+  assert.doesNotMatch(html.slice(html.indexOf('<div class="mail">')), /data-action="msg-close"/, 'a selection, not a page: no close button');
+  assert.match(html, new RegExp(`data-msg="${first.id}"`), 'the message is in the reader');
+  app.click('mail-filter', 'todo');
+  html = app.html();
+  const todo = s.inbox.filter((m) => m.id === first.id || !m.read || m.resolved === false).length;
+  assert.ok((html.match(/class="mail__row[ "]/g) ?? []).length <= todo + 1, 'the To do chip narrows the list');
+  assert.match(html, /aria-pressed="true"[^>]*>To do/, 'the chip is on');
+  // Today is unchanged: its own reader opens in place, and the sidebar has both buttons.
+  app.click('nav', 'inbox');
+  assert.equal(app.tab(), 'inbox');
+  assert.match(app.html(), /class="dispatch[ "]/, 'Today is still the dispatcher');
+  globalThis.matchMedia = () => ({ matches: false });
+});
+
+test('a phone has no Inbox tab: the page falls back to Today', async () => {
+  const app = await boot({ state: callWaiting() });
+  app.click('nav', 'mail'); // matchMedia is false: narrow
+  assert.match(app.html(), /class="dispatch[ "]/, 'Today draws instead');
+  assert.doesNotMatch(app.html(), /<div class="mail">/);
 });
