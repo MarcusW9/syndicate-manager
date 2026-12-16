@@ -71,46 +71,56 @@ test('a name that was signed away before the scout got there says so, and nothin
   assert.match(m.subject, /moved on/);
 });
 
-test('City › Tongs shows this month\'s free name and sends it to Crew › Leads, where its page is', () => {
+test('City › Tongs shows this month\'s free name and opens their page in place, on its Deal (2026-12-16)', () => {
   const s = withOffer(4);
   const view = rivalView(s);
   const html = renderTongs(s, null);
   assert.match(html, /Free names/);
-  assert.match(html, new RegExp(`data-action="lead-name" data-id="${view.offer.id}"`), 'the free name opens straight in Leads');
-  assert.doesNotMatch(html, /data-action="tong-name" data-id="[^"]*" data-style="free"/);
+  assert.match(html, new RegExp(`data-action="tong-name" data-id="${view.offer.id}" data-tab="deal"`), 'the free name opens here, on the Deal');
+  assert.doesNotMatch(html, /data-action="lead-name"/, 'nothing on City jumps to Crew › Leads any more');
   assert.ok(html.includes(view.offer.name));
   assert.doesNotMatch(html, /undefined|NaN|\[object/);
   const page = renderLeadName(s, view.offer.id);
   assert.ok(page.includes(view.offer.name));
-  assert.match(page, /What we know/);
   assert.match(page, /What it would take/);
   assert.match(page, /Signing fee/);
+  assert.match(renderLeadName(s, view.offer.id, 'Leads', 'overview'), /What we know/);
   assert.doesNotMatch(page, /undefined|NaN|\[object/);
 });
 
-test('a name\'s profile on City › Tongs is read-only: who they are with and what we know, a View in Leads button, no price, scouting or Sign', () => {
+test('a name\'s page is the same in City and Leads (2026-12-16): Overview · Deal · Career, the price box with Sign on Overview, the whole deal on Deal, no View in Leads', () => {
   const s = withOffer(4);
   const tong = rivalView(s).tiers[0].tongs[0];
   const name = tong.names[0];
-  const profile = renderTongs(Object.assign(structuredClone(s), { cash: 200000 }), `name:${name.id}`);
+  const rich = Object.assign(structuredClone(s), { cash: 200000 });
+  const profile = renderTongs(rich, `name:${name.id}`);
   assert.ok(profile.includes(name.name));
   assert.match(profile, /with /, 'the tong they are with');
-  assert.match(profile, /What we know/);
-  assert.match(profile, new RegExp(`data-action="lead-name" data-id="${findCard(s, name.id).id}"`));
-  assert.doesNotMatch(profile, /What it would take|Signing fee|Buyout|sign-name|scout-send/);
-  assert.doesNotMatch(renderLeadName(s, name.id), /View in Leads/, 'the Leads page is not a second profile');
+  assert.match(profile, /What we know/, 'City opens on Overview');
+  for (const t of ['overview', 'deal', 'career']) assert.match(profile, new RegExp(`data-action="name-tab" data-id="${t}"`));
+  assert.match(profile, /Price \/\/ /, 'the price box under the name card');
+  assert.match(profile, /All in, today/);
+  assert.doesNotMatch(profile, /View in Leads|data-action="lead-name"/, 'no jump to another tab');
+  assert.doesNotMatch(profile, /scout-send/, 'scouting is on the Deal tab');
+  const deal = renderLeadName(rich, name.id);
+  assert.match(deal, /What it would take/);
+  assert.match(deal, /Buyout to /, 'the existing buyout to their tong');
+  assert.doesNotMatch(deal, /Price \/\/ /, 'the Deal tab has the whole deal, not the price box');
+  const career = renderLeadName(rich, name.id, 'Leads', 'career');
+  assert.match(career, /What the street remembers/);
+  assert.match(career, /record show once they are ours/);
 });
 
 test("a name's page shows no stats until they are scouted, and never more than the level allows", () => {
   const s = withOffer(5);
   const card = findCard(s, s.rivals.offer.cardId);
-  const cold = renderLeadName(s, readFor(s, card).id);
+  const cold = renderLeadName(s, readFor(s, card).id, 'Leads', 'overview'); // stats are on Overview; the wage is in the price box there
   assert.equal((cold.match(/stat--unknown/g) ?? []).length, STAT_LINE.length, 'every stat of the whole line is a ? before a trip');
   assert.match(cold, new RegExp(SCOUT_LEVEL_TEXT.none.slice(0, 20)));
   assert.match(cold, /about ¥/, 'the wage is a guess before a trip');
   for (const level of [1, 2, 3]) {
     const t = structuredClone(s); t.rivals.scouted = { [card.id]: level };
-    const html = renderLeadName(t, readFor(t, card).id);
+    const html = renderLeadName(t, readFor(t, card).id, 'Leads', 'overview');
     assert.doesNotMatch(html, /stat--unknown/, 'the stats are shown from the first trip');
     assert.equal(level >= 2, !/tbadge--unseen/.test(html), 'traits show from the second trip');
     const band = readFor(t, card).potential;

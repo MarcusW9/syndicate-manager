@@ -22,4 +22,4 @@ they run now and before; thin today: their record shows once they are ours).
 `now-leads-desktop.png` is today's Leads page for the same name. Phone shots are whole-page captures, so the pinned bottom bar
 shows partway down.
 
-Not built yet: waiting on the owner's pick.
+Built 2026-12-16: the owner picked A2 with the price box (`ui/tongs.js namePage`).

@@ -6199,3 +6199,18 @@ button.rband__h:disabled { cursor: default; }
 .py-foot__line { display: flex; align-items: center; gap: 10px; margin: 0; }
 .py-foot .infobtn { width: 22px; height: 22px; border-radius: 0; border-color: var(--py-teal); color: var(--py-teal); font: 600 0.72rem ui-monospace, Menlo, monospace; font-style: normal; }
 .py-foot .infotext { margin: 8px 0 0; color: #8a93a6; line-height: 1.4; }
+
+/* A name's page (2026-12-16, owner's pick A2 with the price box in docs/mockups/2026-12-16-name-tabs): City's boxed sub-tabs with a
+   status line across the top, the name card with the price box under it on the left, the open tab on the right. */
+.cx-namepage { align-items: start; }
+.cx-namepage__head { min-width: 0; }
+.cx-namepage__head .subtabs { margin: 0; }
+.cx-namepage__side, .cx-namepage__main { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@media (min-width: 900px) { .cx-namepage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } .cx-namepage__head { grid-column: 1 / -1; } }
+.main--wide:has(.cx-namepage) { max-width: 1440px; }
+.cx-price__reads { grid-template-columns: 1fr 1fr !important; }
+.cx-price__reads .cx-read__v { white-space: normal; }
+.cx-price .cx-file__body { display: grid; gap: 10px; }
+.cx-price .signbtn { width: 100%; }
+.cx-price__more { justify-self: center; min-height: 44px; }
+.cx-career__reads { grid-template-columns: 1fr 1fr !important; margin: -14px -16px 6px; }
