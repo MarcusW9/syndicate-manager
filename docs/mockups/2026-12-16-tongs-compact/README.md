@@ -10,4 +10,4 @@ adding CSS to the real screen (nothing in `src/` changed). `*-card.png` is the d
 | B-shorter | 296px | 11 | Stats cells padded on the left (the "1" clears the border). The card loses its bottom band: the stats strip sits over the rooftops, which show through it. Table rows 52px → 42px. |
 | C-shortest | 266px | 14 | B, plus a smaller "20th" and badge, rows 38px, division rows 60px → 52px, and the table's four-line explanation folded behind an (i) to a one-line summary. |
 
-Not built yet: waiting on the owner's pick.
+Built 2026-12-16: the owner picked C. Table rows stay 44px on touch screens (the tap-target rule); 38px only with a mouse.

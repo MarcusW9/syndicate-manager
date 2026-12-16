@@ -6183,3 +6183,19 @@ button.rband__h:disabled { cursor: default; }
 .cx-runners.is-fit > .cx-file { align-self: start; max-height: 100%; }
 .cx-runners.is-fit > section > .jx-ph { flex: none; }
 .cx-runners.is-fit .cx-bookpanel__body, .cx-runners.is-fit .cx-file__body { flex: 1 1 auto; }
+
+/* City › Tongs, more compact (2026-12-16, owner's pick C of docs/mockups/2026-12-16-tongs-compact): the division card loses its
+   bottom band (the stats strip sits over the rooftops, which show through it), the stat cells have room on the left, a smaller
+   place, tighter rows, and the table's foot is one line with the rest behind an (i). */
+.py-hero { padding: 84px 20px 16px; }
+.py-badge { top: 66px; } .py-badge svg { width: 34px; height: 44px; }
+.py-big b { font-size: 2.8rem; } .py-hero h3 { font-size: 1.35rem; }
+.py-stats { margin-top: 10px; background: linear-gradient(90deg, rgba(7,6,13,0.72), rgba(7,6,13,0.3)); }
+.py-stats div, .py-stats div + div { padding: 8px 12px 6px; }
+.py-stats span { display: block; line-height: 1.35; }
+.py-row { min-height: 52px; }
+.py-t { min-height: 44px; padding-top: 2px; padding-bottom: 2px; } .py-t__s { font-size: 1.05rem; }
+@media (min-width: 900px) and (pointer: fine) { .py-t { min-height: 38px; } }
+.py-foot__line { display: flex; align-items: center; gap: 10px; margin: 0; }
+.py-foot .infobtn { width: 22px; height: 22px; border-radius: 0; border-color: var(--py-teal); color: var(--py-teal); font: 600 0.72rem ui-monospace, Menlo, monospace; font-style: normal; }
+.py-foot .infotext { margin: 8px 0 0; color: #8a93a6; line-height: 1.4; }

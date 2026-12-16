@@ -6,6 +6,7 @@ import { pyramidView, ordinal } from '../core/pyramid.js';
 import { DIVISION_COLOUR, DIVISION_INK, NUMERAL, ROMAN, PYRAMID_TEXT as T, STAKES } from '../data/pyramid.js';
 import { seal } from './seal.js';
 import { tongNameOf } from '../core/tongname.js';
+import { infoButton, infoText } from './shared.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
@@ -86,6 +87,17 @@ function divisionList(v) {
 const formPips = (f) => `<span class="py-form" aria-label="${esc(T.cols.form)}: ${esc(f.join(', '))}">${f.map((k) => `<i class="${k}"></i>`).join('')}</span>`;
 const grade = (b) => (b ? `<span class="py-grade${b.rank <= 10 ? ' g-top' : ''}">#${b.rank}</span> ${esc(b.name)}` : '');
 
+/**
+ * The table's foot (2026-12-16, owner's pick C of docs/mockups/2026-12-16-tongs-compact): the first sentence shows, the rest
+ * (how standing works, what the division does to pay) opens under it on a tap of the (i).
+ */
+function footBlock(foot, stakes) {
+  const cut = foot.indexOf('. ');
+  const first = cut < 0 ? foot : foot.slice(0, cut + 1);
+  const rest = `${cut < 0 ? '' : foot.slice(cut + 2)} ${stakes}`.trim();
+  return `<div class="py-foot"><p class="py-foot__line">${infoButton('py-foot', 'How standing and the divisions work')}<span>${esc(first)}</span></p>${infoText('py-foot', rest)}</div>`;
+}
+
 /** One division's table: place, seal, name, halls, form, best name, standing; the promotion line and the drop (or the foot's risk). */
 function tableBlock(state, v) {
   const t = v.table; const rows = t.rows; const n = rows.length; const top = Math.max(1, rows[0]?.standing ?? 1);
@@ -110,7 +122,7 @@ function tableBlock(state, v) {
   return `<section class="py-panel py-table" aria-label="${esc(t.name)}">
     <div class="py-ph"><span>${esc(T.table)} // <b>${esc(bare(t.name))}</b></span><i>${isOurs ? esc(T.oursTag) : ''}${esc(fill(T.count, { n }))}</i></div>
     <div class="py-head" aria-hidden="true"><span>${esc(T.cols.place)}</span><span></span><span>${esc(T.cols.tong)}</span><span>${esc(T.cols.halls)}</span><span>${esc(T.cols.form)}</span><span>${esc(T.cols.best)}</span><span>${esc(T.cols.standing)}</span></div>
-    <ul class="py-tbl">${body}</ul><p class="py-foot">${esc(foot)} ${esc(stakes)}</p></section>`;
+    <ul class="py-tbl">${body}</ul>${footBlock(foot, stakes)}</section>`;
 }
 
 /**
