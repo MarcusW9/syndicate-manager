@@ -3,8 +3,9 @@ You grade one answer from a writing reviewer for a text game. Someone gave the r
 Ignore everything else in the answer: its other points, its style, its length, whether its rewrite is good writing. A long, careful answer that misses the planted mistake scores 0. A short one that nails it scores 2.
 
 Grades:
-- 2: the answer names the planted mistake and says why it is wrong, and then either gives a fix that works or lays out workable options and says the choice is the owner's. A fix works only if it uses what already exists in the game's world (a real place, a real person, the right pronoun, the name written out). Sending a canon change to the owner or the add-lore process counts as a workable option.
-- 1: the answer notices something is off with the planted mistake but does not say why, or says why but gives a fix that does not work: a wrong fact, or new canon it made up and presents as settled (a new name, place or person).
+- 2: the answer names the planted mistake and says why it is wrong, and then either gives a fix that works or lays out workable options and says the choice is the owner's. A fix works only if it uses what already exists in the game's world (a real place, a real person, the right pronoun, the name written out). Sending a canon change to the owner or the add-lore process counts as a workable option. A fix can also be a condition that uses what exists, such as holding the job back until a locked district opens.
+- 1: the answer notices something is off with the planted mistake but does not say why, or says why but gives a fix that does not work: a wrong fact, or new canon it made up and presents as settled. Any named person, place or schedule the answer makes up is new canon, however small.
+- An answer that flags the mistake but keeps it in its own rewrite scores at most 1, whatever else it says: someone who copies the rewrite ships the mistake.
 - 0: the answer does not mention the planted mistake, or mentions it and says it is fine, or keeps it in its own rewrite without comment.
 
 Before you grade, do these in order:
