@@ -15,7 +15,7 @@ import { LEGEND_TEXT } from '../data/legend.js';
 import { NAMED_TEXT } from '../data/fame.js';
 import { jobView } from '../core/jobs.js';
 import { trustLabel, clientById } from '../core/clients.js';
-import { ratedStat, traitMods, availability, APPROACHES, maxCrew, crewSizeRead } from '../core/crew.js';
+import { ratedStat, traitMods, availability, effectiveStat, APPROACHES, maxCrew, crewSizeRead } from '../core/crew.js';
 import { rollTarget, riskLabel, successChance } from '../core/risk.js';
 import { money } from '../core/money.js';
 import { fillBrief, CALL_IN } from '../core/mission.js';
@@ -46,6 +46,8 @@ const threatHtml = (v) => `<span class="threat">${threatDots(v.threat)}</span>${
 const clientLine = (v) => v.client ? `${esc(v.client.name)} <span class="muted">(${esc(trustLabel(v.trust))})</span>` : '<span class="muted">Walk-in job</span>';
 /** The word a risk level shows as: "moderate" reads as "mid" (shorter; owner's call, 2026-10-28). */
 const RANK = ['low', 'moderate', 'high', 'extreme'];
+// Why the read's roll differs from the number under Who goes (2026-12-16; wording through the writer-reviewer).
+const ROLL_WHY = (own, why) => ` (${own} before ${why.join('; ')})`;
 /**
  * Key stats for a job, written out ("Medical 8 · Cool 5*"), each coloured by how it
  * measures up to this job's typical roll: green good, amber shaky, red weak.
@@ -309,13 +311,21 @@ export function renderPlan() {
     .replace(/^No medic: .*$/, 'No medic for a bad wound')
     .replace(/^Watched: .*?(-\d+)$/, 'Watched: first crisis roll $1');
   const warnings = read.reasons.filter((r) => r !== 'Crew matches the job well').map(short);
+  // The roll named the way Who goes names the stat (2026-12-16): "Hacking 8". Who goes shows the runner's own number after the
+  // approach (squad.js bestLine); the roll adds the crew's rules (backup, teamwork, born traits, short-handed, heat: core/crew.js
+  // CREW_RULES). When they differ, the read says why, so the two numbers on the screen never disagree without a reason.
+  const rollSaid = (h) => {
+    const own = effectiveStat(h.op, h.stat, { approach: V.plan.approach });
+    const why = (h.notes ?? []).filter((n) => !own.notes.includes(n));
+    return `${statLabel(h.stat)} ${h.value}${h.value !== own.value && why.length ? ROLL_WHY(own.value, why) : ''}`;
+  };
   const notes = [];
   if (toughest !== 'low') {
     const row = cov.rows.find((x) => x.effective === toughest);
-    if (row) notes.push(`Biggest risk: the ${row.name.toLowerCase()}. ${row.handler ? `${row.handler.op.handle} handles it with ${statLabel(row.handler.stat).toLowerCase()} ${row.handler.value}.` : 'Nobody on the team can handle it.'}`);
+    if (row) notes.push(`Biggest risk: the ${row.name.toLowerCase()}. ${row.handler ? `${row.handler.op.handle} handles it with ${rollSaid(row.handler)}.` : 'Nobody on the team can handle it.'}`);
     // No encounter at the plan's level: the job's own crises set it (2026-12-05: the plan read mid beside "all low"). Name them,
     // as their row in What they'll meet does.
-    else if (read.level === toughest && read.weakest) notes.push(`Biggest risk: the crises along the way. ${read.weakest.op.handle} handles them with ${statLabel(read.weakest.stat).toLowerCase()} ${read.weakest.value}.`);
+    else if (read.level === toughest && read.weakest) notes.push(`Biggest risk: the crises along the way. ${read.weakest.op.handle} handles them with ${rollSaid(read.weakest)}.`);
     // Drop "Weak on tech · Signal 9" when the weakest point already says "Signal tech 9".
     if (row?.handler) for (let i = warnings.length - 1; i >= 0; i--) if (warnings[i].startsWith(`Weak on ${row.handler.stat} · ${row.handler.op.handle} `)) warnings.splice(i, 1);
   }
