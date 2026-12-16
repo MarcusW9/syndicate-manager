@@ -97,6 +97,20 @@ h2{font:600 13px Rajdhani,'Arial Narrow',sans-serif;letter-spacing:.18em;text-tr
 .upd{display:grid;grid-template-columns:62px 1fr;gap:6px;padding:7px 0;border-top:1px solid var(--hair);font-size:13px}.upd small{font:600 10px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);padding-top:3px}
 .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
 .weekline{display:flex;gap:14px;align-items:center;margin-bottom:12px}.weekline .week{flex:1;margin:0}.weekline .m{font-size:12px;white-space:nowrap}
+
+/* v2 quiet */
+.q .main{padding:22px 28px}
+.q .wk{display:flex;gap:30px;margin-bottom:22px;font:600 14px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.q .wk span small{font:400 12px system-ui;letter-spacing:0;text-transform:none;margin-left:6px}
+.q .wk .now{color:var(--text);border-bottom:2px solid var(--teal);padding-bottom:4px}.q .wk .am{color:var(--amber)}
+.q .cols{grid-template-columns:1fr 1fr;gap:36px}
+.q .sh{font:600 13px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between;margin:26px 0 6px}
+.q .sh:first-child{margin-top:0}.q .sh a{color:var(--teal);letter-spacing:.1em}
+.q .map{height:210px;border:0;background:#0a0c0f}.q .map svg{height:210px}
+.q .li{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #1c1b20;font-size:14px}
+.q .li b{font:600 15px Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.q .li .m{font-size:13px}
+.q .need2 .rr{border-top-color:#2a2326}
 </style></head><body>
 
 <div class="note"><h2>Nav mockup · 2026-12-16</h2>Same skin as the 12-14 desktop capture (<code>docs/screenshots/2026-12-14-move-card-text/25-desktop.png</code>). Changes: (1) the week's days leave the top bar; (2) wide screens get Today as a dashboard and Inbox as its own tab; (3) phone stays at five tabs, Inbox is a switch inside Today. Placeholder content only.</div>
@@ -146,6 +160,52 @@ h2{font:600 13px Rajdhani,'Arial Narrow',sans-serif;letter-spacing:.18em;text-tr
  <div class="upd"><small>Job</small><span>New job: Penthouse Heist</span></div>
  <div class="upd"><small>Crew</small><span>Crew updates (3)</span></div></div></div></div>
  </div></div>
+
+<div><h2>1b · Wide · Today, quiet version (one framed thing, the rest on the ground)</h2>
+<div class="frame wide q">
+ <div class="top">
+  <div class="day">WED · WK 6 · S1</div>
+  <div class="stat"><i>Cash</i><b>¥9,800</b><span class="up">▲¥1,800</span></div>
+  <div class="stat heat"><i>Heat</i><b>2</b></div>
+  <div class="stat"><i>Rank</i><b>Street</b></div>
+  <div class="stat"><i>Bills</i><b class="amb">Sun ¥2,250</b></div>
+  <div class="search">⌕ Search crew, jobs, names</div>
+  <div class="cont">ADVANCE TO THU</div>
+ </div>
+ <div class="side">
+  <a class="on">Today</a><a>Inbox <span class="pill r">3</span></a><a>City</a><a>Tong</a><a>Roster <span class="pill">1</span></a><a>Jobs <span class="pill">2</span></a>
+  <div class="sp"></div><a>☰ Save</a>
+ </div>
+ <div class="main">
+  <div class="wk"><span class="now">Wed<small>today</small></span><span>Thu<small>crew back</small></span><span>Fri</span><span>Sat</span><span class="am">Sun<small>◆ Bills</small></span><span>Mon<small>new jobs</small></span><span class="am">Tue<small>◆ Ghost leaves</small></span></div>
+  <div class="cols">
+   <div class="need2"><div class="stripe"></div><div class="k">JOSS ON THE LINE</div><h4>Needs you</h4>
+    <div class="joss"><i></i><span>Hotwire's offer ends today, so start there.</span></div>
+    <div class="urgent"><div class="face"></div><div><div class="amb d" style="font-size:11px">Ends tonight</div><div style="font:700 19px Rajdhani,sans-serif;letter-spacing:.06em">Sign Hotwire, a medic?</div><div class="m" style="font-size:12px">Rookie medic · 24 · Old Town</div></div><span class="d" style="margin-left:auto;font-size:12px">Answer ›</span></div>
+    <div class="sub"><span>Decisions</span><span>2</span></div>
+    <div class="rr"><b style="font-weight:600">Rooms in the Docks, the Basin, Glass Heights</b><span class="r m">›</span></div>
+    <div class="sub"><span>Reports</span><span>3 unread</span></div>
+    <div class="rr"><span class="f"><i></i><i></i><i></i></span><div><b>Low Water is back</b></div><span class="r red">Someone lost</span></div>
+    <div class="rr"><span class="f"><i></i><i></i></span><div><b>Penthouse Heist aborted</b></div><span class="r m">Called off</span></div>
+    <div class="rr"><span class="f"><i></i><i></i></span><div><b>Clear the Ramp is back</b></div><span class="r" style="color:#5fe0a5">+¥1,350</span></div>
+   </div>
+   <div>
+    <div class="sh"><span>Where they went today</span><a>Open the map ›</a></div>
+    <div class="map"><svg viewBox="0 0 400 230"><g fill="#16181d" stroke="#2c3138"><path d="M20 160l50-40 70 10 30 50-30 40H30z"/><path d="M150 60l60-30 70 15 20 50-50 30-80-10z"/><path d="M230 130l80-20 60 30-10 60-100 10z"/></g>
+<g fill="#e2a23f" opacity=".12"><circle cx="230" cy="70" r="46"/></g><g fill="none" stroke="#6fb8b0" stroke-dasharray="3 4" opacity=".6"><path d="M60 180C90 120 160 100 230 70"/><path d="M60 180C150 190 250 170 300 150"/></g>
+<g fill="#6fb8b0" stroke="#0a0c0f"><circle cx="230" cy="70" r="8"/><circle cx="242" cy="70" r="8"/><circle cx="60" cy="180" r="8"/><circle cx="72" cy="180" r="8"/><circle cx="300" cy="150" r="8"/></g>
+<g font="600 9px Rajdhani" fill="#e9ecf1"><rect x="210" y="86" width="62" height="14" fill="#0a0c0f" stroke="#2c3138"/><text x="216" y="96">PENTHOUSE</text><rect x="26" y="196" width="58" height="14" fill="#0a0c0f" stroke="#cf5450"/><text x="32" y="206" fill="#cf5450">LOW WATER</text><rect x="270" y="164" width="70" height="14" fill="#0a0c0f" stroke="#2c3138"/><text x="276" y="174">CLEAR THE RAMP</text></g></svg></div>
+    <div class="sh"><span>On the board</span><a>All jobs ›</a></div>
+    <div class="li"><b>Back Rent</b><span class="m">Night Market</span><span class="amb">¥3,400</span></div>
+    <div class="li"><b>Dry Shelf</b><span class="m">Old Town</span><span class="amb">¥3,000</span></div>
+    <div class="li"><b>Cold Chain</b><span class="m">Night Market</span><span class="amb">¥1,700</span></div>
+    <div class="sh"><span>Updates</span><a>All news ›</a></div>
+    <div class="li"><span>An infiltrator wants in: "Ghost"</span><span class="m">till Tue</span></div>
+    <div class="li"><span>New job: Penthouse Heist</span></div>
+   </div>
+  </div>
+ </div>
+</div></div>
 
 <!-- 2. WIDE INBOX -->
 <div><h2>2 · Wide · Inbox as its own tab (FM's two-pane)</h2>
