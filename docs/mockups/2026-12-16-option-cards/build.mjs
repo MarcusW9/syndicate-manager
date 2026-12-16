@@ -58,6 +58,33 @@ h2.lab{font:600 13px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:upp
 .phone .opt .pic .ghost,.phone .opt .pic .arrow{display:none}
 .phone .seal{width:60px;height:60px;font-size:24px}
 .phone .go .long{display:none}
+
+/* B: one picture card, the options as rows inside it */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;background:#121115;border:1px solid var(--line);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);margin-top:18px}
+.hero .art{position:relative;min-height:250px;background:#0c0d10;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;border-right:1px solid var(--hair)}
+.hero .art .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .art svg.portrait{width:150px;height:150px}
+.hero .art.faces svg.portrait{width:92px;height:92px}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;background:linear-gradient(transparent,#0a0c0fee);font:600 12px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--text)}
+.hero .cap small{display:block;color:var(--faint);font:400 12px system-ui;letter-spacing:0;text-transform:none}
+.hero .choices{display:flex;flex-direction:column;padding:10px}
+.hero .choices .hd{display:flex;justify-content:space-between;padding:4px 6px 8px;font:600 12px Rajdhani,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.hero .choices .hd span:last-child{color:var(--amber);letter-spacing:.06em;text-transform:none;font:13px system-ui}
+.ch{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 12px;border-top:1px solid var(--hair);min-height:44px;cursor:pointer}
+.ch:first-of-type{border-top:0}
+.ch b{font:700 16px Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.ch .m{grid-column:1;color:var(--muted);font-size:13px}
+.ch .c{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font:600 14px Rajdhani,sans-serif;letter-spacing:.05em;white-space:nowrap}
+.ch .tag{white-space:nowrap;display:inline-block;font:600 10px Rajdhani,sans-serif;letter-spacing:.16em;color:var(--teal);border:1px solid var(--teal);padding:0 5px;margin-left:8px;vertical-align:2px}
+.ch .go{grid-column:1/3;display:none;margin-top:8px;background:var(--red);color:#1a0b0b;text-align:center;font:700 14px Rajdhani,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:11px;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.ch.on{background:#1c1617;box-shadow:inset 3px 0 0 var(--red)}
+.ch.on .go{display:block}
+.choices.picked .ch:not(.on){opacity:.55}
+.phone .hero{grid-template-columns:1fr}
+.phone .hero .art{min-height:170px;border-right:0;border-bottom:1px solid var(--hair)}
+.phone .hero .art svg.portrait{width:120px;height:120px}
+.phone .hero .art.faces svg.portrait{width:72px;height:72px}
+.phone .ch .c{grid-row:auto;grid-column:1;text-align:left}
 `;
 
 const reader = (kick, title, body, ask, cards, cls, foot = '') => `<div class="reader"><div class="kick">${kick}</div><h3>${title}</h3><p>${body}</p>
@@ -87,6 +114,31 @@ const fight = reader('Fight · Container 409 · The Docks', 'They walked into a 
   + card({ pic: `<span class="d" style="color:var(--faint);font-size:13px">Van › home</span>`, t: 'Pull out', m: 'Everyone comes home. The job is lost.', cost: 'No pay · no one hurt', costCls: 'risk', go: 'Pull out and come home' }),
   'three picked');
 
+
+const readerB = (kick, title, body, art, artCls, cap, when, rows, picked, foot = '') => `<div class="reader"><div class="kick">${kick}</div><h3>${title}</h3><p>${body}</p>
+<div class="hero"><div class="art ${artCls}">${art}<div class="cap">${cap}</div></div><div class="choices ${picked ? 'picked' : ''}"><div class="hd"><span>Your call</span><span>${when}</span></div>${rows}</div></div>${foot ? `<p class="foot">${foot}</p>` : ''}</div>`;
+const row = ({ t, m, c, cCls = '', go, on = false, pick = false }) => `<div class="ch ${on ? 'on' : ''}"><b>${t}${pick ? '<span class="tag">Joss would</span>' : ''}</b><span class="c cost ${cCls}">${c}</span><span class="m">${m}</span><span class="go">${go}</span></div>`;
+
+const hallB = readerB('Crew · Hall offer · Day 38', 'A contact has a place for us in the Docks',
+  'They can put us in the old net loft over Pier 4: 4 beds, ¥900 a week, ¥2,500 down. A hall there means people of ours living in the Docks, more rent, and somewhere else to look after.',
+  docks, '', 'The net loft over Pier 4<small>The Docks · 4 beds</small>', 'No deadline',
+  row({ t: 'Open the hall', m: 'People of ours living in the Docks.', c: '¥2,500 down<br>¥900 a week', cCls: 'out', go: 'Open the hall · ¥2,500', on: true, pick: true })
+  + row({ t: 'Not now', m: 'The offer stays in Tong › Halls.', c: 'Nothing spent', go: 'Not now' }), true);
+
+const poachB = readerB('Crew · Poach · Day 38', 'The Lantern Mob wants Stitch',
+  `Joss: "The Lantern Mob has made Stitch an offer: ¥1,150 a week, and ¥6,000 to us for letting them go. Stitch told us first, which counts for something. We've got a week."`,
+  P(stitch, 150), '', 'Stitch · medic<small>With us since day 1 · on ¥700 a week</small>', 'Answer by Wed 45',
+  row({ t: 'Match it', m: 'Stitch stays. The crew notices we fought for them.', c: '¥1,150 a week', cCls: 'out', go: 'Match it · ¥1,150 a week', pick: true })
+  + row({ t: 'Let them go', m: 'Stitch goes to the Lantern Mob.', c: '+ ¥6,000', cCls: 'in', go: 'Let Stitch go · + ¥6,000' }), false,
+  'Unanswered by Wed 45, they go and the buyout is paid to us.');
+
+const fightB = readerB('Fight · Container 409 · The Docks', 'They walked into a crew at the gate',
+  'Jax: "Six of them at the gate, two with guns. Static is on the fence, Wheels has the van running. Your call, boss."',
+  P(jax, 92) + P(stat, 92) + P(wheels, 92), 'faces', 'Jax, Static and Wheels<small>Six at the gate · two with guns</small>', 'They wait for you',
+  row({ t: 'Watch the fight', m: 'You see it live and call the moves.', c: 'Your orders', pick: true })
+  + row({ t: 'Let them fight it', m: 'A report when it is over.', c: 'Steady orders', go: 'Let them fight it', on: true })
+  + row({ t: 'Pull out', m: 'Everyone comes home. The job is lost.', c: 'No pay', cCls: 'risk', go: 'Pull out and come home' }), true);
+
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Option cards mockup</title><style>${css}</style></head><body>
 <div><h2 class="lab">Option cards · 2026-12-16</h2><p class="note">Decisions in the reader as cards with the game's own pictures, after Football Manager's kit choice. Tap a card to light it (a red edge) and show its one solid button; a second tap on that button confirms. Nothing happens on hover (iOS). The other cards dim but stay tappable. "Joss would" marks Joss's pick where the game has one. Real portraits and the Docks scene; the poach and hall-offer text follows the game's own templates. The rival tong (\"the Lantern Mob\"), the loft and the fight lines are placeholders.</p></div>
 <div><h2 class="lab">1 · A rival offer, nothing picked yet</h2>${poach(false)}</div>
@@ -94,6 +146,10 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>
 <div><h2 class="lab">3 · A hall offer, with the district's picture</h2>${hall}</div>
 <div><h2 class="lab">4 · A fight call, three ways</h2>${fight}</div>
 <div><h2 class="lab">5 · Phone: the same cards as rows, picture on the left</h2><div class="phone">${poach(true)}</div></div>
+<div><h2 class="lab">B1 · One picture card: a hall offer, Open the hall tapped</h2>${hallB}</div>
+<div><h2 class="lab">B2 · One picture card: a rival offer, nothing tapped</h2>${poachB}</div>
+<div><h2 class="lab">B3 · One picture card: a fight call, three rows</h2>${fightB}</div>
+<div><h2 class="lab">B4 · Phone: the picture on top, the rows under it</h2><div class="phone">${hallB}</div></div>
 </body></html>`;
 writeFileSync(new URL('./option-cards.html', import.meta.url), html);
 console.log('ok', html.length);
