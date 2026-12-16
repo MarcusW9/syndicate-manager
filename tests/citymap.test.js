@@ -4,7 +4,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cityMap, cityMapSvg, cityMapLabels, cityMapLegend, cityMapView, fullView, labelSub, FULL_VIEW, MAP_DISTRICTS } from '../src/ui/citymap.js';
+import { cityMap, cityMapSvg, cityMapLabels, cityMapLegend, cityMapView, fullView, stretchOf, MAX_STRETCH, labelSub, FULL_VIEW, MAP_DISTRICTS } from '../src/ui/citymap.js';
 import { readFileSync } from 'node:fs';
 import { districtArt, bakedArt, loadScenes, ART_KEYS } from '../src/ui/districtArt.js';
 import { docksScene, SCENES } from '../src/ui/districtScenes.js';
@@ -95,6 +95,20 @@ test('a wider frame (desktop, 2026-12-16): the view takes its shape, so the city
     }
   }
   assert.deepEqual(cityMapView(null, 330 / 290), FULL_VIEW);
+});
+
+test('a wider frame draws the city wider (2026-12-16): the ground stretches up to MAX_STRETCH, the faces and rings keep their shape', () => {
+  assert.equal(stretchOf(330 / 290), 1);
+  assert.equal(stretchOf(0.8), 1, 'never squeezed');
+  assert.ok(Math.abs(stretchOf(1.6) - 1.6 / (330 / 290)) < 0.01);
+  assert.equal(stretchOf(5), MAX_STRETCH);
+  const d = MAP_DISTRICTS.map((key) => ({ key, name: key, label: key, locked: false, jobs: 0, raid: key === 'docks' ? 'FRI' : null, crews: [] }));
+  const narrow = cityMapSvg(d, (t) => t), wide = cityMapSvg(d, (t) => t, { aspect: 1.6 });
+  const docks = (svg) => svg.match(/data-id="docks"[^>]*><path class="cm-d__area" d="([^"]+)"/)[1];
+  const span = (path) => { const xs = [...path.matchAll(/(-?\d+(?:\.\d+)?) \d/g)].map((m) => +m[1]); return Math.max(...xs) - Math.min(...xs); };
+  assert.ok(Math.abs(span(docks(wide)) / span(docks(narrow)) - stretchOf(1.6)) < 0.02, 'the Docks drawn wider by the stretch');
+  assert.equal(wide.match(/class="cm-raid" [^>]*r="(\d+)"/)[1], narrow.match(/class="cm-raid" [^>]*r="(\d+)"/)[1], 'a raid ring stays round, the same size');
+  assert.doesNotMatch(wide, /scale\(/, 'nothing is drawn through a stretching transform');
 });
 
 test('the framed map: zoomed in, "× Whole city" takes the legend\'s place; the harbour zooms out too', () => {
