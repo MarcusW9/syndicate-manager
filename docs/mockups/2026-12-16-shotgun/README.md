@@ -33,3 +33,8 @@ type's price times the tier's (`data/gear.js TIERS`), so ¥1,200 is a Standard s
 ¥6,000, Apex ¥9,600; only sidearms also price their frame's numbers. The page's item card now says so. Asked whether the frames
 should get numbers of their own (Two Doors wide and short, Typhoon narrow and longer), the owner took Claude's view: **looks only for
 now**, revisited once the sims have set the base shotgun.
+
+## The owner's picks (same day)
+
+All four frames; **Shotgun** with **sweeper** as the street word; the pieces **Slug**, **Knocked Back** and **Both Barrels** (not Door
+Breaker); the rules and the lore as proposed. Next: stage 2, the item (`.claude/skills/add-weapon/SKILL.md`).
