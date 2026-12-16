@@ -150,6 +150,14 @@ export function onClick(e) {
     case 'open-message': {
       // Wide screens show the list beside the message, so reading the next one must not jump to the top
       // (playtest, 2026-11-09). Narrow ones swap the list for the message, which does start at the top.
+      if (V.screen === 'mail') { // read in the Inbox tab: a selection, no Back stack (the list is the way round)
+        V.openMessageId = id; V.reportPage = 0;
+        const m = state.inbox.find((x) => x.id === id);
+        if (m?.type === 'report' && !m.read && m.timeline?.orders) V.playReportId = id;
+        if (m?.type === 'report' && !m.read) V.lootRevealId = id;
+        if (m && !m.read) return setState(markRead(state, id));
+        break;
+      }
       const sideBySide = V.screen === homeOf('message') && !!window.matchMedia?.(WIDE_QUERY).matches;
       // Another message while one is already open beside the list replaces it: Back and ✕ go to where you were before the
       // first, not through every message read (owner, 2026-11-28: "after clicking on many of them in a row it doesn't close").
@@ -417,6 +425,8 @@ export function onClick(e) {
       nav.clear(); if (action === 'buzz-in') { V.screen = 'jobs'; V.plan = null; V.sidePlan = null; } else { V.screen = 'inbox'; V.openMessageId = id; }
       return setState(markRead(state, id));
     }
+    case 'choice-pick': V.choicePick = V.choicePick === id ? `${id.split('|')[0]}|` : id; break; // light a decision's row; its button does the choice (ui/choicecard.js)
+    case 'mail-filter': V.mailFilter = id; break; // the Inbox tab's chip (2026-12-16)
     case 'inbox-filter': V.inboxUnread = id === 'unread'; break;
     case 'joss-fold': V.jossFoldedDay = V.jossFoldedDay === state.day ? null : state.day; break;
     case 'next-up': V.upcomingDue = true; break;
