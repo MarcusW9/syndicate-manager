@@ -61,10 +61,12 @@ h2.lab{font:600 13px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:upp
 
 /* B: one picture card, the options as rows inside it */
 .hero{display:grid;grid-template-columns:1.15fr 1fr;background:#121115;border:1px solid var(--line);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);margin-top:18px}
-.hero .art{position:relative;min-height:250px;background:#0c0d10;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;border-right:1px solid var(--hair)}
-.hero .art .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero .art svg.portrait{width:150px;height:150px}
-.hero .art.faces svg.portrait{width:92px;height:92px}
+.hero .heroart{position:relative;min-height:250px;background:#0c0d10;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;border-right:1px solid var(--hair)}
+.hero .heroart .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .heroart svg.portrait{width:150px;height:150px}
+.hero .heroart.faces svg.portrait{width:124px;height:124px}
+.hero .heroart svg.portrait,.opt .pic svg.portrait{overflow:hidden}
+.hero .heroart.faces{gap:8px}
 .hero .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;background:linear-gradient(transparent,#0a0c0fee);font:600 12px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--text)}
 .hero .cap small{display:block;color:var(--faint);font:400 12px system-ui;letter-spacing:0;text-transform:none}
 .hero .choices{display:flex;flex-direction:column;padding:10px}
@@ -81,9 +83,9 @@ h2.lab{font:600 13px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:upp
 .ch.on .go{display:block}
 .choices.picked .ch:not(.on){opacity:.55}
 .phone .hero{grid-template-columns:1fr}
-.phone .hero .art{min-height:170px;border-right:0;border-bottom:1px solid var(--hair)}
-.phone .hero .art svg.portrait{width:120px;height:120px}
-.phone .hero .art.faces svg.portrait{width:72px;height:72px}
+.phone .hero .heroart{min-height:170px;border-right:0;border-bottom:1px solid var(--hair)}
+.phone .hero .heroart svg.portrait{width:120px;height:120px}
+.phone .hero .heroart.faces svg.portrait{width:72px;height:72px}
 .phone .ch .c{grid-row:auto;grid-column:1;text-align:left}
 `;
 
@@ -116,7 +118,7 @@ const fight = reader('Fight · Container 409 · The Docks', 'They walked into a 
 
 
 const readerB = (kick, title, body, art, artCls, cap, when, rows, picked, foot = '') => `<div class="reader"><div class="kick">${kick}</div><h3>${title}</h3><p>${body}</p>
-<div class="hero"><div class="art ${artCls}">${art}<div class="cap">${cap}</div></div><div class="choices ${picked ? 'picked' : ''}"><div class="hd"><span>Your call</span><span>${when}</span></div>${rows}</div></div>${foot ? `<p class="foot">${foot}</p>` : ''}</div>`;
+<div class="hero"><div class="heroart ${artCls}">${art}<div class="cap">${cap}</div></div><div class="choices ${picked ? 'picked' : ''}"><div class="hd"><span>Your call</span><span>${when}</span></div>${rows}</div></div>${foot ? `<p class="foot">${foot}</p>` : ''}</div>`;
 const row = ({ t, m, c, cCls = '', go, on = false, pick = false }) => `<div class="ch ${on ? 'on' : ''}"><b>${t}${pick ? '<span class="tag">Joss would</span>' : ''}</b><span class="c cost ${cCls}">${c}</span><span class="m">${m}</span><span class="go">${go}</span></div>`;
 
 const hallB = readerB('Crew · Hall offer · Day 38', 'A contact has a place for us in the Docks',
