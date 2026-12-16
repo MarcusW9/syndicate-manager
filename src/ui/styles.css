@@ -4285,6 +4285,12 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 html.dispatch .continue--dispatch.btn--primary { background: var(--dsp-red); border-color: var(--dsp-red); color: #fff4f0; letter-spacing: 0.1em; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
 html.dispatch .continue--dispatch .continue__label { text-transform: uppercase; }
 html.dispatch .continue--quiet.continue--dispatch { border-color: var(--dsp-red); color: var(--dsp-red); }
+/* Review decisions (owner, 2026-12-16; C of docs/mockups/2026-12-16-review-button/): the red outline with a faint red fill, so the
+   reader's red key (Confirm) is the only solid red on the screen. The cut corner gets its hairline back. */
+html.dispatch .continue--dispatch.continue--review.btn--primary { position: relative; background: rgba(207, 84, 80, 0.12); border: 1px solid var(--dsp-red); color: #ffb3ac; }
+html.dispatch .continue--dispatch.continue--review.btn--primary:hover { background: rgba(207, 84, 80, 0.2); }
+html.dispatch .continue--dispatch.continue--review::after { content: ''; position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; pointer-events: none;
+  background: linear-gradient(to top left, transparent calc(50% - 0.7px), var(--dsp-red) 50%, transparent calc(50% + 0.7px)); }
 
 /* Restyled tab icons: the game's own shapes (ui/icons.js navGlyph) with square-cut strokes; the selected tab in the frame's red. */
 html.dispatch .nav { --accent: var(--dsp-red); z-index: 2; } /* the frame and the feed map are their own layers (clip-path); the tab bar stays above them as the top bar and dock do */

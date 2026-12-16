@@ -55,6 +55,7 @@ test('the dispatcher is the default Today: framed Needs you, the urgent card say
   assert.match(html, /class="dsp-day is-today[^"]*" aria-current="date"/, 'today is marked');
   const { answers } = dispatchPrimary(s);
   assert.match(html, new RegExp(`data-action="open-message" data-id="${call.id}" aria-describedby="dispatch-caption">\\s*<span class="continue__label">Review decisions \\(${answers}\\)`), 'the main button reviews decisions, the urgent one first');
+  assert.match(html, /class="btn btn--primary continue continue--dispatch continue--review /, 'Review decisions is the red outline (the red key in the reader is the solid one)');
   assert.match(html, /id="dispatch-caption">Opens /, 'and the line under the day says what it will do');
   assert.equal(Number(html.match(/aria-label="(\d+) waiting on you"/)[1]), decisionCount(s), "Today's badge counts as the desk does");
   assert.doesNotMatch(html, /class="ticker"/, 'The Word is in the feed, not a ticker');

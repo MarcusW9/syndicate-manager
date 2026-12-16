@@ -322,7 +322,9 @@ function renderContinue(blocked, resting, unread, where) {
     const hint = answers ? '' : raidUnplanned();
     const quiet = !answers && !resting && workWaiting();
     const act = answers ? `data-action="open-message" data-id="${esc(first.id)}"` : `data-action="continue" ${blocked || resting ? 'disabled' : ''}`;
-    return `<button class="btn ${quiet ? 'continue--quiet' : 'btn--primary'} continue continue--dispatch ${where} ${resting && !answers ? 'is-resting' : ''}" ${act} aria-describedby="dispatch-caption">
+    // Review decisions is the red outline (C of docs/mockups/2026-12-16-review-button/): it leads to the decisions; the red key in
+    // the reader commits one, and is the only solid red on the screen.
+    return `<button class="btn ${quiet ? 'continue--quiet' : 'btn--primary'} continue continue--dispatch ${answers ? 'continue--review' : ''} ${where} ${resting && !answers ? 'is-resting' : ''}" ${act} aria-describedby="dispatch-caption">
       <span class="continue__label">${esc(label)}</span>${hint ? `<span class="continue__hint is-warn">${esc(hint)}</span>` : ''}
     </button>`;
   }
