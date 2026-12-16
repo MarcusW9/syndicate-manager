@@ -25,3 +25,11 @@ wide) and `phone.png` (390 wide). Run: `node docs/mockups/2026-12-16-shotgun/bui
   and Liners, not drawn yet.
 
 This is proposed lore: if the owner keeps it, it goes into `WORLD.md` through the `add-lore` skill.
+
+## Round 2 (same day): price by rarity, frames looks only
+
+Owner: "Shouldnt the price be more for higher rarity / better stats? Doesnt that go for all guns". It does, for every item: the
+type's price times the tier's (`data/gear.js TIERS`), so ¥1,200 is a Standard shotgun, Verified ¥3,000, Custom ¥4,200, Premium
+¥6,000, Apex ¥9,600; only sidearms also price their frame's numbers. The page's item card now says so. Asked whether the frames
+should get numbers of their own (Two Doors wide and short, Typhoon narrow and longer), the owner took Claude's view: **looks only for
+now**, revisited once the sims have set the base shotgun.
