@@ -53,6 +53,26 @@ const V = {
     .chc .chc__row.is-on { background: rgba(236,228,232,0.055); box-shadow: inset 2px 0 0 #d9d2d6; }
     .chc .chc__row.is-on .chc__t { color: #fff; }
     .chc .chc__row.is-on .chc__go { color: #1a1408; border: 0; background-color: var(--dsp-amber); background-image: repeating-linear-gradient(135deg,#1a1408 0 3px,transparent 3px 7px); background-size: 9px 100%; background-repeat: no-repeat; padding-left: 26px; }`],
+  "q5-k-red": ["Neutral row · K in red: red key, dark hazard stripe, light words", `
+    .chc__row.is-on { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    .chc__row.is-on .chc__go { margin: 0 14px 0 0; min-height: 44px; min-width: 160px; padding: 0 22px; font-size: 0; clip-path: none; border-radius: 0; }
+    .chc__row.is-on .chc__go::before { content: 'Confirm'; font-size: 0.85rem; white-space: nowrap; }
+    .chc__row.is-on .chc__go::after { content: '›'; font-size: 1rem; margin-left: 12px; }
+    @media (max-width: 600px) { .chc__row.is-on .chc__go { min-width: 124px; padding: 0 16px; } }
+    .chc .chc__row.is-on { background: rgba(236,228,232,0.055); box-shadow: inset 2px 0 0 #d9d2d6; }
+    .chc .chc__row.is-on .chc__t { color: #fff; }
+    
+    .chc .chc__row.is-on .chc__go { color: #fff4f0; border: 0; background-color: var(--dsp-red); background-image: repeating-linear-gradient(135deg,#1a1408 0 3px,transparent 3px 7px); background-size: 9px 100%; background-repeat: no-repeat; padding-left: 26px; }`],
+  "q6-k-red-dark": ["Neutral row · K in red: red key, dark hazard stripe, dark words", `
+    .chc__row.is-on { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    .chc__row.is-on .chc__go { margin: 0 14px 0 0; min-height: 44px; min-width: 160px; padding: 0 22px; font-size: 0; clip-path: none; border-radius: 0; }
+    .chc__row.is-on .chc__go::before { content: 'Confirm'; font-size: 0.85rem; white-space: nowrap; }
+    .chc__row.is-on .chc__go::after { content: '›'; font-size: 1rem; margin-left: 12px; }
+    @media (max-width: 600px) { .chc__row.is-on .chc__go { min-width: 124px; padding: 0 16px; } }
+    .chc .chc__row.is-on { background: rgba(236,228,232,0.055); box-shadow: inset 2px 0 0 #d9d2d6; }
+    .chc .chc__row.is-on .chc__t { color: #fff; }
+    
+    .chc .chc__row.is-on .chc__go { color: #1a0d0c; border: 0; background-color: var(--dsp-red); background-image: repeating-linear-gradient(135deg,#1a0d0c 0 3px,transparent 3px 7px); background-size: 9px 100%; background-repeat: no-repeat; padding-left: 26px; }`],
 };
 const port = 5930 + Math.floor(Math.random() * 30);
 const srv = spawn(`${repo}/node_modules/.bin/vite`, ['--port', String(port), '--strictPort'], { cwd: repo, stdio: 'pipe' });
