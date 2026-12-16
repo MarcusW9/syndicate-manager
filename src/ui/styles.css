@@ -1463,6 +1463,10 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
 .gearrow__art svg { display: block; width: 100%; height: 100%; }
 .gearrow__art svg.gearart--square { width: var(--cell); height: var(--cell); }
 .gearrow__art:has(svg.gearart--half) { width: calc(var(--cell) * 2); } /* a sidearm's two-cell frame (2026-12-10) */
+/* A kit (trauma, ghost) takes one bag space, so a one-cell frame (owner, 2026-12-16: "ghost kit is too big, trauma kit too");
+   every frame sits centred in the 3-cell column ("gun should be centered in the container"). :where keeps the stash's own sizes winning. */
+.gearrow__art:where(:has(svg.gearart--square)) { width: var(--cell); }
+.gearrow > .gearrow__art { justify-self: center; align-self: center; }
 .loadout__pic:has(svg.gearart--half) svg { width: auto; aspect-ratio: 2 / 1; }
 .gearrow:has(.gearrow__art) { grid-template-columns: calc(var(--cell) * 3) minmax(0, 1fr) auto; }
 /* The armoury's rows are list items: keep their own padding over the plain list's (owner's capture, 2026-10-28). */
@@ -4032,34 +4036,8 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-day.is-home .dsp-day__w { color: var(--muted); }
 .dsp-day__bills { display: block; width: 100%; min-height: 44px; margin: -10px 0 -12px; padding: 10px 2px 12px; background: none; border: 0; font: inherit; font-size: 0.74rem; cursor: pointer; }
 .dsp-day__bills { text-decoration: underline dotted; text-underline-offset: 3px; }
-.topbar__dspweek .dsp-day__bills { margin: -8px 0; padding: 8px 2px; }
-/* The week in the top bar on every tab (owner, 2026-12-10, mockup A of docs/mockups/2026-12-10-topbar/): one bar, the same shape
-   everywhere. Below 1100px it is a thin second row of the bar, short words only (the amount, the name); from 1100px it sits on
-   the bar's one line, full words, and the bar's padding shrinks so the page starts higher. Today's own week row went with it. */
-.topbar:has(> .topbar__dspweek) { flex-wrap: wrap; row-gap: 2px; padding-top: 6px; padding-bottom: 6px; }
-.topbar__dspweek { order: 9; flex: 1 0 100%; min-width: 0; margin: 0 0 -6px; }
-.topbar__dspweek .dsp-days { border: 0; border-top: 1px solid var(--dsp-hair, var(--line)); }
-.topbar__dspweek .dsp-day { padding: 6px 0 2px; }
-.topbar__dspweek .dsp-day__long { display: none; }
-.topbar__dspweek .dsp-day__w { min-height: 1.15em; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar__dspweek .dsp-day__bills { overflow: visible; }
-@media (min-width: 1100px) {
-  .topbar:has(> .topbar__dspweek) { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
-  .topbar__dspweek { order: 0; flex: 1 1 560px; max-width: 760px; margin: 0; }
-  .topbar__dspweek .dsp-days { border-top: 0; }
-  .topbar__dspweek .dsp-day { padding: 5px 0 1px; }
-  .topbar__dspweek .dsp-day__long { display: inline; }
-  .topbar__dspweek .dsp-day__w { font-size: 0.74rem; }
-}
-/* A phone on its side (2026-12-10): height is what's short, so the week sits on the bar's one line too, short words only. */
-@media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
-  .topbar:has(> .topbar__dspweek) { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
-  .topbar__dspweek { order: 0; flex: 1 1 auto; margin: 0; }
-  .topbar__dspweek .dsp-days { border-top: 0; }
-  .topbar__dspweek .dsp-day { padding: 5px 0 1px; }
-  .topbar__dspweek .dsp-day__n { display: none; }
-  .topbar:has(> .topbar__dspweek) .stat--cash .stat__label { display: none; }
-}
+/* The week's days are Today's row again (owner, 2026-12-16; they were in the top bar on every tab from 2026-12-10 to 2026-12-16). */
+.dsp-week .dsp-days { flex: none; }
 .dsp-billpop { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; min-width: 200px; padding: 10px 12px; text-align: left; background: #14171c; border: 1px solid var(--dsp-amber); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 0.86rem; color: var(--text); }
 .dsp-billpop p { margin: 0; display: flex; justify-content: space-between; gap: 16px; }
 .dsp-billpop__h { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dsp-amber); margin-bottom: 4px !important; }
@@ -4311,6 +4289,12 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 html.dispatch .continue--dispatch.btn--primary { background: var(--dsp-red); border-color: var(--dsp-red); color: #fff4f0; letter-spacing: 0.1em; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
 html.dispatch .continue--dispatch .continue__label { text-transform: uppercase; }
 html.dispatch .continue--quiet.continue--dispatch { border-color: var(--dsp-red); color: var(--dsp-red); }
+/* Review decisions (owner, 2026-12-16; C of docs/mockups/2026-12-16-review-button/): the red outline with a faint red fill, so the
+   reader's red key (Confirm) is the only solid red on the screen. The cut corner gets its hairline back. */
+html.dispatch .continue--dispatch.continue--review.btn--primary { position: relative; background: rgba(207, 84, 80, 0.12); border: 1px solid var(--dsp-red); color: #ffb3ac; }
+html.dispatch .continue--dispatch.continue--review.btn--primary:hover { background: rgba(207, 84, 80, 0.2); }
+html.dispatch .continue--dispatch.continue--review::after { content: ''; position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; pointer-events: none;
+  background: linear-gradient(to top left, transparent calc(50% - 0.7px), var(--dsp-red) 50%, transparent calc(50% + 0.7px)); }
 
 /* Restyled tab icons: the game's own shapes (ui/icons.js navGlyph) with square-cut strokes; the selected tab in the frame's red. */
 html.dispatch .nav { --accent: var(--dsp-red); z-index: 2; } /* the frame and the feed map are their own layers (clip-path); the tab bar stays above them as the top bar and dock do */
@@ -4323,7 +4307,10 @@ html.dispatch .nav__btn.is-active .nav__ico { color: var(--dsp-red); }
    small monospace channel labels, scanlines over The Word's picture only (never over text), the feed and the crews-out line
    cut at two opposite corners with the cut's own hairline. Today's page is as wide as job planning (1440px).
    --------------------------------------------------------------------------------------------------------- */
-@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.dispatch) { max-width: 1440px; } }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.dispatch), .main--wide:has(.mail) { max-width: 1440px; } }
+/* The top bar's right edge lines up with the page's (owner, 2026-12-16: "should the edge of that outer card be aligned with the side
+   of the button on top?"): from 1200px the page has a 24px gutter, so the bar does too; below it (the icon rail) both are 16px. */
+@media (min-width: 1200px) and (min-height: 520.1px) { .topbar { padding-right: 24px; } }
 html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; }
 .dsp-frame__line { background: color-mix(in srgb, var(--dsp-red) 30%, var(--dsp-card)); }
 .dsp-frame__card { position: relative; background:
@@ -4829,14 +4816,16 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-cols.is-fit > .jx-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
 .cx-cols.is-fit > .cx-map { min-height: 0; overflow: hidden; }
 /* ...and the map shrinks to the height it has (2026-12-15, owner: the map's foot was cut off at the bottom of a desktop window): the
-   frame's layers are a column down to the map's body, a size container; the drawing keeps its shape, as wide as that height allows,
-   and the legend stays at the frame's foot. 62px = the mapframe's top padding, border and 52px foot. */
+   frame's layers are a column down to the map's body, a size container; the drawing fills what is left (see below),
+   and the legend stays at the frame's foot. */
 .cx-cols.is-fit > .cx-map { display: flex; flex-direction: column; }
 .cx-cols.is-fit > .cx-map .dsp-frame, .cx-cols.is-fit > .cx-map .dsp-frame__in, .cx-cols.is-fit > .cx-map .dsp-frame__line, .cx-cols.is-fit > .cx-map .dsp-frame__card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .cx-cols.is-fit > .cx-map .dsp-frame__card > * { flex: none; }
 .cx-cols.is-fit > .cx-map .cx-map__body { flex: 1 1 auto; min-height: 0; container-type: size; }
 .cx-cols.is-fit > .cx-map .mapframe { height: 100%; display: flex; flex-direction: column; }
-.cx-cols.is-fit > .cx-map .citymap__view { flex: none; width: min(100%, calc((100cqh - 62px) * 330 / 290)); }
+.cx-cols.is-fit > .cx-map .citymap__view { flex: 1 1 auto; width: 100%; max-width: none; min-height: 0; aspect-ratio: auto; }
+/* ...and fills the frame (owner, 2026-12-16: "black bars" either side): the view takes the frame's own shape, and city.js
+   refitCityMap widens what the map looks at to match (citymap.js fullView), so the city runs on to the frame's edges. */
 .cx-cols.is-fit > .cx-map .mapframe__foot { margin-top: auto; }
 .cx-work-here { margin: 0; }
 .cx-work-here .dsp-rows { padding: 4px 8px 8px; }
@@ -6214,3 +6203,112 @@ button.rband__h:disabled { cursor: default; }
 .cx-price .signbtn { width: 100%; }
 .cx-price__more { justify-self: center; min-height: 44px; }
 .cx-career__reads { grid-template-columns: 1fr 1fr !important; margin: -14px -16px 6px; }
+/* The Inbox tab (owner, 2026-12-16; ui/mail.js): wide screens only. The sidebar has Today (the dispatcher) and Inbox (every message,
+   a list beside the reader); a phone keeps five tabs, so the Inbox button is hidden there and Today's own list does the job.
+   The attention pill moves to Inbox on a wide screen, so one event is never counted on two tabs. */
+@media (max-width: 899px) and (min-height: 520.1px), (max-width: 639px) { .nav__btn[data-id="mail"] { display: none; } }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .nav__btn[data-id="inbox"] .pill { display: none; } }
+.mail__list .dsp-chip { padding-left: 9px; padding-right: 9px; letter-spacing: 0.08em; }
+.mail { display: grid; grid-template-columns: minmax(300px, 430px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.mail__list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mail__list .dsp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mail__count { margin: 0; }
+.mail__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: calc(100dvh - 190px); overflow-y: auto; overscroll-behavior: contain; }
+.mail__row { display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 9px 12px; text-align: left; font: inherit; color: var(--text); background: var(--dsp-card, var(--panel)); border: 1px solid var(--dsp-hair, var(--line)); border-left: 3px solid transparent; cursor: pointer; }
+.mail__row.is-new { border-left-color: var(--dsp-teal, var(--accent-2)); }
+.mail__row.is-ask { border-left-color: var(--dsp-red, var(--accent)); }
+.mail__row.is-open { border-color: var(--dsp-red, var(--accent)); }
+.mail__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mail__day { color: var(--dsp-faint, var(--muted)); font: 600 0.72rem Rajdhani, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+.mail__subject { font-weight: 600; }
+.mail__row:not(.is-new):not(.is-ask) .mail__subject { font-weight: 500; color: var(--muted); }
+.mail__first { color: var(--muted); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail .mail__reader { display: flex; flex-direction: column; position: sticky; top: 84px; max-height: calc(100dvh - 108px); }
+.mail .mail__reader .reader__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.mail .inbox__back { display: none; } /* the list is the way round; messages.js draws a Back for a phone's single-message page */
+/* A phone on its side (2026-12-16): six tabs and Save in a 390px-tall rail, so each button is the 44px minimum (was 46), and the
+   Inbox list takes about a third of the width so the reader keeps room to read. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
+  .nav .nav__btn { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
+  .mail { grid-template-columns: minmax(240px, 36%) minmax(0, 1fr); gap: 12px; }
+  .mail__list .dsp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 0; }
+  .mail__list .dsp-chip { flex: none; }
+  .mail__rows { max-height: calc(100dvh - 160px); }
+}
+
+/* A decision as one picture card (owner, 2026-12-16; ui/choicecard.js; mockup B of docs/mockups/2026-12-16-option-cards/): the
+   picture of what is decided with a caption, the choices as rows beside it (under it on a phone). A tap lights a row (a red edge)
+   and shows its one solid button; the others dim but stay tappable. Money out amber, in green, a cost in risk red. */
+.chc { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-line: #403b41; --dsp-panel: #34313a; --dsp-teal: #6fb8b0; --dsp-amber: #e2a23f; --dsp-faint: #8a828b; --dsp-red: #cf5450; margin: 16px 0 6px; padding-bottom: 6px; }
+.chc__when { color: var(--dsp-amber); }
+.chc .chc__ph { padding-right: 24px; } /* clear the cut top-right corner */
+.chc__body { display: grid; grid-template-columns: 1fr; }
+.chc__art { position: relative; min-height: 170px; display: flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden; background: #0c0d10; border-bottom: 1px solid var(--dsp-hair); }
+.chc__art > .scene, .chc__art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.chc__art > svg.portrait { width: 120px; height: 120px; }
+.chc__art--faces > svg.portrait { width: 76px; height: 76px; }
+.chc__cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 14px 10px; background: linear-gradient(transparent, rgba(10, 12, 15, 0.93)); font: 600 0.78rem Rajdhani, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); }
+.chc__cap small { display: block; font: 400 0.78rem system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--dsp-faint); }
+.chc__side { padding: 4px 6px 4px; min-width: 0; }
+.chc__rows { list-style: none; margin: 0; padding: 0; }
+.chc__row { border-top: 1px dashed var(--dsp-hair); }
+.chc__row:first-child { border-top: 0; }
+.chc__pick { display: grid; grid-template-columns: 1fr; gap: 2px; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; font: inherit; color: var(--text); background: none; border: 0; cursor: pointer; }
+.chc__t { font: 700 1rem Rajdhani, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.chc__cost { font: 600 0.9rem Rajdhani, sans-serif; letter-spacing: 0.05em; color: var(--muted); }
+.chc__cost.is-out { color: var(--dsp-amber); }
+.chc__cost.is-in { color: #5fe0a5; }
+.chc__cost.is-risk { color: var(--dsp-red); }
+.chc__line { color: var(--muted); font-size: 0.85rem; }
+/* The game's own red button, as wide as its words (owner, 2026-12-16: "stretch components to the width ... a blocky look"). */
+/* The lit row is neutral (a lighter panel, a pale edge) so its button is the only red on the card; the button is the red hazard
+   key (owner's pick from docs/mockups/2026-12-16-choice-buttons/, K in red with light words): red, a dark striped left edge,
+   "Confirm ›", as wide as its words and sat at the row's right. */
+.chc .chc__row .chc__go { display: none; margin: 0 14px 0 0; }
+.chc__row.is-on { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: rgba(236, 228, 232, 0.055); box-shadow: inset 2px 0 0 #d9d2d6; }
+.chc__row.is-on .chc__t { color: #fff; }
+.chc__row.is-on .chc__go { display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 400px) { .chc .chc__row .chc__go { margin-right: 10px; } }
+.chc.is-picked .chc__row:not(.is-on) { opacity: 0.55; }
+.chc__row.is-off .chc__line { color: var(--dsp-amber); }
+.chc__foot { margin: 4px 0 0; }
+/* With room (the card's own width, not the screen's: the reader can be narrow on a wide screen): the picture on the left, the rows
+   beside it, the cost on the right of the title. */
+.chcq { container-type: inline-size; }
+/* A narrow phone: drop "Decision // " so the deadline on the right is not cut. */
+@container (max-width: 340px) { .chc__ph .jx-ph__pre { display: none; } }
+@container (min-width: 620px) {
+  .chc__body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .chc__art { min-height: 230px; border-bottom: 0; border-right: 1px solid var(--dsp-hair); }
+  .chc__art > svg.portrait { width: 150px; height: 150px; }
+  .chc__art--faces > svg.portrait { width: 104px; height: 104px; }
+  .chc__pick { grid-template-columns: 1fr auto; column-gap: 12px; }
+  .chc__cost { grid-row: 1 / 3; grid-column: 2; align-self: center; text-align: right; max-width: 14ch; }
+  .chc__line { grid-column: 1; }
+}
+
+/* The red key (owner, 2026-12-16; the pick of docs/mockups/2026-12-16-choice-buttons/, K in red with light words): a screen's one
+   main action. Red, a dark striped left edge, light words and "›", as wide as its words, 44px tall. Used by the decision card's
+   Confirm and by a message's own action ("Open the job board"); a message that waits for an answer shows only its Confirm. */
+.btn.btn--key { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 12px; width: auto; min-width: 160px; min-height: 44px; padding: 0 22px 0 30px;
+  font: 600 0.85rem Rajdhani, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: #fff4f0; border: 0; border-radius: 0; clip-path: none;
+  background-color: var(--dsp-red, #cf5450); background-image: repeating-linear-gradient(135deg, #1a1408 0 3px, transparent 3px 7px); background-size: 9px 100%; background-repeat: no-repeat; }
+.btn.btn--key:hover:not(:disabled) { background-color: #db625e; }
+.btn.btn--key:disabled { background-color: #3a2a33; color: var(--dsp-faint, #8a828b); opacity: 0.8; cursor: not-allowed; }
+.btn__arr { font-size: 1rem; line-height: 1; }
+@media (max-width: 400px) { .btn.btn--key { min-width: 118px; padding: 0 14px 0 24px; gap: 8px; } }
+.reader__key { margin-top: 22px; }
+
+/* The message reader as an instrument panel (owner, 2026-12-16; version 2 of docs/mockups/2026-12-16-reader-panel/): a header
+   strip "Crew // Day 3" with the reader's ‹ › ✕ on its right, in place of the old kicker; corner ticks and the ticked foot. The
+   decision card inside keeps its own frame. .panel's own corner hairline and cyan tab give way to the instrument panel's. */
+.dsp-reader.jx-panel { padding: 0; border-radius: 0; }
+.dsp-reader.jx-panel::before { top: auto; width: auto; height: 4px; }
+.dsp-reader.jx-panel::after { width: auto; height: auto; opacity: 1; }
+.dsp-reader > .jx-ph.reader__head { gap: 6px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--dsp-hair); background: #0f0e12; }
+.dsp-reader > .jx-ph.reader__head .jx-ph__r { gap: 6px; }
+.dsp-reader .reader__btn { border-color: var(--dsp-line); }
+.dsp-reader.jx-panel .reader__body { padding: 16px 18px 22px; }
+.dsp-reader.jx-panel .rhead__kick { display: none; }
+.dsp-reader.jx-panel .rhead h1 { margin-top: 0; }
+.dsp-reader.jx-panel .chc__foot { margin-top: 10px; }

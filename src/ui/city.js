@@ -9,7 +9,7 @@ import { DISTRICTS, SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { DISTRICT_CARDS, FACTIONS, STREET_FACTS, HISTORY } from '../data/city.js';
 import { MISSIONS } from '../data/missions.js';
 import { portrait } from './art.js';
-import { MAP_DISTRICTS, cityMapView, cityMapTokens, cityMap as drawCityMap } from './citymap.js';
+import { MAP_DISTRICTS, cityMapView, cityMapTokens, cityMapInner, cityMap as drawCityMap } from './citymap.js';
 import { districtArt } from './districtArt.js';
 import { landmark } from './landmarks.js';
 import { calendar } from '../core/time.js';
@@ -87,9 +87,9 @@ export function mapDistricts(picked = V.cityDistrict) {
 function cityMap() {
   const districts = mapDistricts();
   // Drawn where it was last looking, then eased to the picked district or the whole city after render().
-  V.mapTo = cityMapView(V.cityDistrict);
+  V.mapTo = cityMapView(V.cityDistrict, V.mapAspect);
   const mapPx = root.querySelector('.citymap__view')?.clientWidth || Math.min(window.innerWidth - 40, 720);
-  return drawCityMap(districts, esc, { portrait, view: V.mapView, mapPx });
+  return drawCityMap(districts, esc, { portrait, view: V.mapView, mapPx, aspect: V.mapAspect });
 }
 
 /**
@@ -100,10 +100,22 @@ function cityMap() {
 export function refitCityMap(root) {
   const el = root.querySelector('.citymap__view[data-px]');
   const g = el?.querySelector('svg.citymap .cm-tokens');
-  const w = el?.clientWidth;
-  if (!g || !w || Math.abs(w - +el.dataset.px) < 1) return;
+  const w = el?.clientWidth, h = el?.clientHeight;
+  if (!g || !w || !h) return;
+  // The box's shape: the map's own off a desktop, the frame's on one (.cx-cols.is-fit, 2026-12-16). When it changes, the
+  // city is drawn again for the new shape (wider ground, citymap.js stretchOf) and looked at the same way at once.
+  const aspect = Math.round((w / h) * 1000) / 1000;
+  if (Math.abs(aspect - (V.mapAspect ?? 330 / 290)) > 0.005) {
+    V.mapAspect = aspect;
+    V.mapView = cityMapView(V.cityDistrict, aspect);
+    V.mapTo = null;
+    el.dataset.px = String(w);
+    el.innerHTML = cityMapInner(mapDistricts(), esc, { portrait, view: V.mapView, pxPerUnit: w / V.mapView[2], aspect });
+    return;
+  }
+  if (Math.abs(w - +el.dataset.px) < 1) return;
   el.dataset.px = String(w);
-  g.innerHTML = cityMapTokens(mapDistricts(), portrait, w / cityMapView(V.cityDistrict)[2]);
+  g.innerHTML = cityMapTokens(mapDistricts(), portrait, w / cityMapView(V.cityDistrict, V.mapAspect)[2], V.mapAspect);
 }
 
 /**

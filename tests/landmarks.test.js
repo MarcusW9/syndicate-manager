@@ -27,9 +27,11 @@ test('the halls and the raid screens show the hall\'s landmark, and so does the 
   assert.match(body('renderHalls'), /hallMark\(d, \{ dim: true \}\)/, 'a hall not yet opened, dim');
   assert.match(body('threatItem'), /hallMark\(r\.district/, 'the raid card in Threats');
   // Since 2026-12-03 the warning's facts are a readout strip (raidFacts), which draws the hall's landmark itself.
-  assert.match(body('renderRaidWarning'), /raidFacts\(raid\)/, 'the warning');
+  assert.match(body('renderRaidWarning'), /pay \? '' : raidFacts\(raid\)/, 'the warning (its pay-off card shows the district instead)');
   assert.match(app, /raidFacts = \(r\) => `<div class="rfacts">\$\{hallMark\(r\.district/, 'the warning\'s readout strip carries the landmark');
-  assert.match(body('renderRaidCall'), /raidWhere\(raid\)/, 'the call at the door');
+  // Since 2026-12-16 (owner: every decision a picture card) the call at the door is a picture card: its picture is the hall's
+  // district scene, which stands in for the landmark there; the warning keeps the landmark wherever it has no card.
+  assert.match(body('renderRaidCall'), /districtArt\(raid\.district\)/, 'the call at the door: the district\'s scene');
   // Since 2026-11-07 (owner) the map uses them too: on a label for a hall of ours or the picked
   // district, and on the map once zoomed in (tests/citymap.test.js).
   const map = readFileSync(new URL('../src/ui/citymap.js', import.meta.url), 'utf8');

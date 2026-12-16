@@ -19,6 +19,7 @@ export const V = {
   cityDistrict: null, // the district picked on the City map (the map zooms onto it), or the district page open on City › Districts
   mapView: FULL_VIEW, // where the City map was looking when last drawn ([x, y, w, h]); it eases from here to the next view
   mapTo: null, // the view the map is heading for, set while drawing it
+  mapAspect: null, // the map box's width / height when last measured (ui/city.js refitCityMap); null = the map's own shape
   outOpen: null, // the crew-out row opened in place (ui/outrows.js), by its key
   cityTab: 'map', // City's sub-tab: 'map' | 'districts' | 'tongs' | 'runners' (the Anchor's list)
   loreTab: 'factions', // which Book section is showing (LORE_TABS)
@@ -66,6 +67,7 @@ export const V = {
   sendOffCue: null, // the crew that just left (the send-off card); shown once, on the next render
   importInput: null, // the hidden save-file picker (see mountApp)
   focusNext: null, // { action, id }: the control to focus after the next render (going back to a list)
+  choicePick: null, // 'messageId|optionId': the lit row of a decision's picture card (ui/choicecard.js; 2026-12-16)
   pieceTip: null, // 'messageId|pieceId': the build piece whose explanation is open in an offer
   sellPick: null, // the armoury's sell mode (2026-11-22): null, or the uids ticked to sell
   stashOpen: null, // the stash item whose sheet is open on Tong › Armoury › Stash (2026-11-21)
@@ -97,6 +99,7 @@ export const V = {
   deskWeekDay: null, // the desk's week track: the day tapped open (2026-11-24)
   feedSlide: null, feedPaused: false, // the dispatcher's feed: the slide showing, and whether a tap has held it (2026-11-28)
   deskAllNews: false, // the desk's news log shows every day, not the last three (2026-11-24)
+  mailFilter: 'all', // the Inbox tab's chip on (all, todo, crew, street, money, jobs; 2026-12-16)
   newsFilter: 'all', // the dispatcher's All news: the filter chip on (all, crew, street, money, jobs; 2026-11-30)
   newsUnread: false, // ...and the Unread only toggle, which works with any chip (2026-12-09)
   jossFoldedDay: null, // Joss's line folded to one line for this day; a new day opens it again (owner, 2026-11-11)

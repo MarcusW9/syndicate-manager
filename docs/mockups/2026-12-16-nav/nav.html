@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nav mockup: calm top bar, Today + Inbox split</title>
+<style>
+:root{--bg:#0a0c0f;--card:#17161a;--card2:#201e23;--hair:#2c2a30;--line:#403b41;--teal:#6fb8b0;--amber:#e2a23f;--faint:#8a828b;--red:#cf5450;--text:#e9ecf1;--muted:#8a93a6}
+*{box-sizing:border-box;margin:0}
+body{background:#050607;color:var(--text);font:14px/1.4 system-ui,sans-serif;padding:24px;display:flex;flex-direction:column;gap:32px;align-items:flex-start}
+h2{font:600 13px Rajdhani,'Arial Narrow',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.d{font-family:Rajdhani,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.frame{background:var(--bg);background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(61,232,216,.025) 1px,transparent 1px);background-size:32px 32px;position:relative;overflow:hidden;border:1px solid var(--hair)}
+.wide{width:1280px;height:800px;display:grid;grid-template-columns:170px 1fr;grid-template-rows:56px 1fr}
+.phone{width:390px;height:844px;display:flex;flex-direction:column}
+.top *{white-space:nowrap}.top{grid-column:1/3;display:flex;align-items:center;gap:22px;padding:0 16px;border-bottom:1px solid var(--hair);background:#0c0d10}
+.top .day{font:700 15px Rajdhani,sans-serif;letter-spacing:.14em}
+.top .day small{color:var(--faint);font-weight:500;margin-left:8px}
+.stat{display:flex;gap:8px;align-items:baseline}.stat b{font:600 17px Rajdhani,sans-serif;letter-spacing:.05em}.stat i{font:600 11px Rajdhani,sans-serif;letter-spacing:.16em;color:var(--faint);font-style:normal;text-transform:uppercase}
+.up{color:#5fe0a5;font-size:12px}.heat b{color:var(--amber)}
+.search{margin-left:auto;width:230px;height:34px;border:1px solid var(--hair);background:var(--card);color:var(--faint);padding:7px 12px;font-size:13px}
+.cont{background:var(--red);color:#1a0b0b;font:700 14px Rajdhani,sans-serif;letter-spacing:.2em;padding:10px 22px;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%)}
+.side{border-right:1px solid var(--hair);padding:14px 0;display:flex;flex-direction:column;background:#0b0c0f}
+.side a{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;font:600 14px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-left:3px solid transparent}
+.side a.on{color:var(--text);border-left-color:var(--red)}
+.side a.on:before{content:"";width:7px;height:7px;background:var(--red);margin-right:10px}
+.side a.on{justify-content:flex-start;gap:10px}
+.pill{background:var(--hair);color:var(--text);font-size:12px;padding:1px 7px;letter-spacing:0}
+.pill.r{background:var(--red);color:#1a0b0b}
+.side .sp{flex:1}
+.main{padding:18px 20px;overflow:hidden}
+.panel{background:var(--card);border:1px solid var(--hair);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);padding:14px 16px;position:relative}
+.panel:before{content:"";position:absolute;top:0;left:14px;width:36px;height:2px;background:var(--teal)}
+.panel h3{font:600 12px Rajdhani,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.week div{border:1px solid var(--hair);background:var(--card);padding:8px 6px;text-align:center;font:600 13px Rajdhani,sans-serif;letter-spacing:.08em}
+.week div small{display:block;color:var(--faint);font-weight:500;font-size:11px;letter-spacing:0;font-family:system-ui}
+.week .now{border-top:2px solid var(--teal)}.week .bills{color:var(--amber)}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:1.4fr 1fr 1fr}
+.need{border:1px solid var(--red);background:#1c1617}
+.need .k{font:600 11px Rajdhani,sans-serif;letter-spacing:.2em;color:var(--red)}
+.need h4{font:700 22px Rajdhani,sans-serif;letter-spacing:.14em;margin:4px 0 8px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--hair);font-size:13px}
+.row:first-of-type{border-top:0}.row b{font:600 14px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.m{color:var(--muted)}.amb{color:var(--amber)}.red{color:var(--red)}.tl{color:var(--teal)}
+.bar{display:flex;gap:1px;margin-top:6px}.bar i{width:6px;height:9px;background:var(--amber)}.bar i.o{background:var(--hair)}
+.big{font:700 26px Rajdhani,sans-serif;letter-spacing:.05em}
+.link{font:600 12px Rajdhani,sans-serif;letter-spacing:.18em;color:var(--teal);text-transform:uppercase;margin-top:8px;display:block}
+/* inbox */
+.inbox{display:grid;grid-template-columns:360px 1fr;gap:14px;height:100%}
+.list{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.filters{display:flex;gap:6px;margin-bottom:4px}
+.chip{border:1px solid var(--hair);padding:5px 11px;font:600 12px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.chip.on{color:var(--teal);border-color:var(--teal)}
+.msg{background:var(--card);border:1px solid var(--hair);border-left:3px solid transparent;padding:10px 12px}
+.msg.un{border-left-color:var(--teal);background:#1a1d1f}
+.msg.sel{border-color:var(--red);border-left-color:var(--red)}
+.msg .t{display:flex;justify-content:space-between;font:600 11px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.msg .s{font-weight:600;margin:3px 0 1px}.msg .p{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader h4{font:700 24px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:6px 0 10px}
+.reader p{color:#cfd3dc;max-width:62ch;margin-bottom:10px;font-size:15px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{background:var(--card2);border:1px solid var(--line);padding:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.opt b{display:block;font:700 15px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.opt.pick{border-color:var(--red)}
+/* phone */
+.ph-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--hair);background:#0c0d10}
+.ph-main{flex:1;padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.dock{padding:8px 12px;background:#0c0d10}
+.dock .cont{text-align:center;padding:13px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--hair);background:#0b0c0f;padding-bottom:14px}
+.tabs a{text-align:center;padding:12px 0;font:600 11px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);position:relative}
+.tabs a.on{color:var(--text);box-shadow:inset 0 2px 0 var(--red)}
+.tabs .pill{position:absolute;top:5px;margin-left:2px;font-size:10px;padding:0 5px}
+.seg{display:flex;border:1px solid var(--hair)}.seg div{flex:1;text-align:center;padding:9px 0;font:600 12px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.seg div.on{color:var(--teal);box-shadow:inset 0 -2px 0 var(--teal)}
+.note{max-width:1280px;color:var(--muted);font-size:13px}
+
+/* faithful bits */
+.need2{position:relative;border:1px solid var(--red);background:#1b1819;padding:16px 18px 14px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.need2:before{content:"";position:absolute;top:-1px;left:34px;width:70px;height:3px;background:var(--red)}
+.need2 .stripe{position:absolute;left:-1px;top:60px;width:8px;height:90px;background:repeating-linear-gradient(135deg,var(--red) 0 2px,transparent 2px 6px)}
+.need2 .k{font:500 11px/1 ui-monospace,monospace;letter-spacing:.16em;color:var(--red)}
+.need2 h4{font:700 24px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:6px 0 8px}
+.joss{display:flex;gap:12px;color:#cfd3dc;margin-bottom:12px}.joss i{width:30px;height:30px;flex:none;border:1px solid var(--red);background:#2a1d1e;border-radius:50%}
+.urgent{border-left:3px solid var(--amber);background:#201d1a;padding:10px 12px;display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.face{width:44px;height:44px;flex:none;background:#3a2b3a;border:1px solid var(--line)}
+.sub{display:flex;justify-content:space-between;font:600 11px Rajdhani,sans-serif;letter-spacing:.2em;color:var(--faint);text-transform:uppercase;margin:12px 0 4px}
+.rr{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--hair);font-size:13px}
+.rr .f{display:flex}.rr .f i{width:24px;height:24px;border:1px solid var(--line);margin-right:-4px;background:#3a3040}.rr .f i:nth-child(2){background:#2f4040}.rr .f i:nth-child(3){background:#40362a}
+.rr b{display:block;font-weight:600;font-size:14px}.rr .r{margin-left:auto;text-align:right}
+.feed{border:1px solid var(--hair);background:#101114;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.feed .hd{font:500 11px ui-monospace,monospace;letter-spacing:.16em;color:var(--teal);padding:8px 12px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;text-transform:uppercase}
+.feed .body{display:grid;grid-template-columns:1.25fr 1fr;height:230px}
+.feed svg{width:100%;height:100%;display:block;background:#0a0c0f}
+.crews{padding:6px 10px;overflow:hidden}.crews .rr:first-child{border-top:0}
+.cap{padding:8px 12px;border-top:1px solid var(--hair);color:var(--muted);font-size:12.5px}
+.sec{font:600 11px Rajdhani,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between;margin:14px 0 2px}.sec span:last-child{color:var(--teal)}
+.rowb{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--hair);font-size:13px}.rowb b{font:600 14px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.upd{display:grid;grid-template-columns:62px 1fr;gap:6px;padding:7px 0;border-top:1px solid var(--hair);font-size:13px}.upd small{font:600 10px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);padding-top:3px}
+.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+.weekline{display:flex;gap:14px;align-items:center;margin-bottom:12px}.weekline .week{flex:1;margin:0}.weekline .m{font-size:12px;white-space:nowrap}
+
+/* v2 quiet */
+.q .main{padding:22px 28px}
+.q .wk{display:flex;gap:30px;margin-bottom:22px;font:600 14px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.q .wk span small{font:400 12px system-ui;letter-spacing:0;text-transform:none;margin-left:6px}
+.q .wk .now{color:var(--text);border-bottom:2px solid var(--teal);padding-bottom:4px}.q .wk .am{color:var(--amber)}
+.q .cols{grid-template-columns:1fr 1fr;gap:36px}
+.q .sh{font:600 13px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between;margin:26px 0 6px}
+.q .sh:first-child{margin-top:0}.q .sh a{color:var(--teal);letter-spacing:.1em}
+.q .map{height:210px;border:0;background:#0a0c0f}.q .map svg{height:210px}
+.q .li{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #1c1b20;font-size:14px}
+.q .li b{font:600 15px Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.q .li .m{font-size:13px}
+.q .need2 .rr{border-top-color:#2a2326}
+</style></head><body>
+
+<div class="note"><h2>Nav mockup · 2026-12-16</h2>Same skin as the 12-14 desktop capture (<code>docs/screenshots/2026-12-14-move-card-text/25-desktop.png</code>). Changes: (1) the week's days leave the top bar; (2) wide screens get Today as a dashboard and Inbox as its own tab; (3) phone stays at five tabs, Inbox is a switch inside Today. Placeholder content only.</div>
+
+<!-- 1. WIDE TODAY -->
+<div><h2>1 · Wide · Today as the dashboard (top bar without the days)</h2>
+<div class="frame wide" id="f1">
+ <div class="top">
+  <div class="day">WED · WK 6 · S1</div>
+  <div class="stat"><i>Cash</i><b>¥9,800</b><span class="up">▲¥1,800</span></div>
+  <div class="stat heat"><i>Heat</i><b>2</b></div>
+  <div class="stat"><i>Rank</i><b>Street</b></div>
+  <div class="stat"><i>Bills</i><b class="amb">Sun ¥2,250</b></div>
+  <div class="search">⌕ Search crew, jobs, names</div>
+  <div class="cont">ADVANCE TO THU</div>
+ </div>
+ <div class="side">
+  <a class="on">Today</a>
+  <a>Inbox <span class="pill r">3</span></a>
+  <a>City</a><a>Tong</a><a>Roster <span class="pill">1</span></a><a>Jobs <span class="pill">2</span></a>
+  <div class="sp"></div><a>☰ Save</a>
+ </div>
+ <div class="main"><div class="weekline"><div class="week"><div class="now">Wed<small>today</small></div><div>Thu<small>crew back</small></div><div>Fri<small>&nbsp;</small></div><div>Sat<small>&nbsp;</small></div><div class="bills">Sun<small>◆ Bills</small></div><div>Mon<small>new jobs</small></div><div class="amb">Tue<small>◆ Ghost leaves</small></div></div></div><div class="cols"><div class="need2"><div class="stripe"></div><div class="k">CH.01 // DISPATCH // JOSS ON THE LINE</div><h4>Needs you</h4>
+ <div class="joss"><i></i><span>Joss: Hotwire's offer ends today, so start there.</span></div>
+ <div class="urgent"><div class="face"></div><div><div class="amb d" style="font-size:11px">⚠ Urgent · Ends tonight</div><div style="font:700 19px Rajdhani,sans-serif;letter-spacing:.06em">Sign Hotwire, a medic?</div><div class="m" style="font-size:12px">Rookie medic · 24 · lives in Old Town</div></div><span class="d" style="margin-left:auto;font-size:12px">Answer ›</span></div>
+ <div class="sub"><span>Decisions</span><span>2 to answer</span></div>
+ <div class="rr"><b style="font-weight:600">Rooms in the Docks, the Basin, Glass Heights</b><span class="r m">No deadline ›</span></div>
+ <div class="sub"><span>Reports</span><span>3 unread</span></div>
+ <div class="rr"><span class="f"><i></i><i></i><i></i></span><div><b>Low Water is back</b><span class="m">Cortex, Grid and Dim Sum</span></div><span class="r red">✕ Someone lost</span></div>
+ <div class="rr"><span class="f"><i></i><i></i></span><div><b>Penthouse Heist aborted</b><span class="m">Pylon and Fog</span></div><span class="r m">Called off</span></div>
+ <div class="rr"><span class="f"><i></i><i></i></span><div><b>Clear the Ramp is back</b><span class="m">Vector and Crow</span></div><span class="r" style="color:#5fe0a5">+ ¥1,350</span></div>
+</div><div><div class="feed"><div class="hd"><span>Feed // Where they went today</span><span>❚❚</span></div>
+ <div class="body"><svg viewBox="0 0 400 230"><g fill="#16181d" stroke="#2c3138"><path d="M20 160l50-40 70 10 30 50-30 40H30z"/><path d="M150 60l60-30 70 15 20 50-50 30-80-10z"/><path d="M230 130l80-20 60 30-10 60-100 10z"/></g>
+<g fill="#e2a23f" opacity=".12"><circle cx="230" cy="70" r="46"/></g><g fill="none" stroke="#6fb8b0" stroke-dasharray="3 4" opacity=".6"><path d="M60 180C90 120 160 100 230 70"/><path d="M60 180C150 190 250 170 300 150"/></g>
+<g fill="#6fb8b0" stroke="#0a0c0f"><circle cx="230" cy="70" r="8"/><circle cx="242" cy="70" r="8"/><circle cx="60" cy="180" r="8"/><circle cx="72" cy="180" r="8"/><circle cx="300" cy="150" r="8"/></g>
+<g font="600 9px Rajdhani" fill="#e9ecf1"><rect x="210" y="86" width="62" height="14" fill="#0a0c0f" stroke="#2c3138"/><text x="216" y="96">PENTHOUSE</text><rect x="26" y="196" width="58" height="14" fill="#0a0c0f" stroke="#cf5450"/><text x="32" y="206" fill="#cf5450">LOW WATER</text><rect x="270" y="164" width="70" height="14" fill="#0a0c0f" stroke="#2c3138"/><text x="276" y="174">CLEAR THE RAMP</text></g></svg><div class="crews">
+  <div class="rr"><span class="f"><i></i><i></i></span><div><b>Low Water</b><span class="m">the Docks</span></div><span class="r red">✕ Lost</span></div>
+  <div class="rr"><span class="f"><i></i></span><div><b>Penthouse…</b><span class="m">Glass Heights</span></div><span class="r m">Called off</span></div>
+  <div class="rr"><span class="f"><i></i><i></i></span><div><b>Clear the Ramp</b><span class="m">Night Market</span></div><span class="r" style="color:#5fe0a5">+¥1,350</span></div></div></div>
+ <div class="cap">Three crews reported today. Their reports are in Needs you.</div></div>
+ <div class="sec"><span>On the board</span><span>All jobs ›</span></div>
+ <div class="rowb"><b>Back Rent</b><span class="m">Night Market · 1 day</span><span class="amb">¥3,400</span></div>
+ <div class="rowb"><b>Dry Shelf</b><span class="m">Old Town · 1 day</span><span class="amb">¥3,000</span></div>
+ <div class="rowb"><b>Cold Chain</b><span class="m">Night Market · 1 day</span><span class="amb">¥1,700</span></div>
+ <div class="sec"><span>Updates</span><span class="m">Crew, street and board news</span></div>
+ <div class="upd"><small>Scout</small><span>An infiltrator wants in: "Ghost" · till Tue</span></div>
+ <div class="upd"><small>Job</small><span>New job: Penthouse Heist</span></div>
+ <div class="upd"><small>Crew</small><span>Crew updates (3)</span></div></div></div></div>
+ </div></div>
+
+<div><h2>1b · Wide · Today, quiet version (one framed thing, the rest on the ground)</h2>
+<div class="frame wide q">
+ <div class="top">
+  <div class="day">WED · WK 6 · S1</div>
+  <div class="stat"><i>Cash</i><b>¥9,800</b><span class="up">▲¥1,800</span></div>
+  <div class="stat heat"><i>Heat</i><b>2</b></div>
+  <div class="stat"><i>Rank</i><b>Street</b></div>
+  <div class="stat"><i>Bills</i><b class="amb">Sun ¥2,250</b></div>
+  <div class="search">⌕ Search crew, jobs, names</div>
+  <div class="cont">ADVANCE TO THU</div>
+ </div>
+ <div class="side">
+  <a class="on">Today</a><a>Inbox <span class="pill r">3</span></a><a>City</a><a>Tong</a><a>Roster <span class="pill">1</span></a><a>Jobs <span class="pill">2</span></a>
+  <div class="sp"></div><a>☰ Save</a>
+ </div>
+ <div class="main">
+  <div class="wk"><span class="now">Wed<small>today</small></span><span>Thu<small>crew back</small></span><span>Fri</span><span>Sat</span><span class="am">Sun<small>◆ Bills</small></span><span>Mon<small>new jobs</small></span><span class="am">Tue<small>◆ Ghost leaves</small></span></div>
+  <div class="cols">
+   <div class="need2"><div class="stripe"></div><div class="k">JOSS ON THE LINE</div><h4>Needs you</h4>
+    <div class="joss"><i></i><span>Hotwire's offer ends today, so start there.</span></div>
+    <div class="urgent"><div class="face"></div><div><div class="amb d" style="font-size:11px">Ends tonight</div><div style="font:700 19px Rajdhani,sans-serif;letter-spacing:.06em">Sign Hotwire, a medic?</div><div class="m" style="font-size:12px">Rookie medic · 24 · Old Town</div></div><span class="d" style="margin-left:auto;font-size:12px">Answer ›</span></div>
+    <div class="sub"><span>Decisions</span><span>2</span></div>
+    <div class="rr"><b style="font-weight:600">Rooms in the Docks, the Basin, Glass Heights</b><span class="r m">›</span></div>
+    <div class="sub"><span>Reports</span><span>3 unread</span></div>
+    <div class="rr"><span class="f"><i></i><i></i><i></i></span><div><b>Low Water is back</b></div><span class="r red">Someone lost</span></div>
+    <div class="rr"><span class="f"><i></i><i></i></span><div><b>Penthouse Heist aborted</b></div><span class="r m">Called off</span></div>
+    <div class="rr"><span class="f"><i></i><i></i></span><div><b>Clear the Ramp is back</b></div><span class="r" style="color:#5fe0a5">+¥1,350</span></div>
+   </div>
+   <div>
+    <div class="sh"><span>Where they went today</span><a>Open the map ›</a></div>
+    <div class="map"><svg viewBox="0 0 400 230"><g fill="#16181d" stroke="#2c3138"><path d="M20 160l50-40 70 10 30 50-30 40H30z"/><path d="M150 60l60-30 70 15 20 50-50 30-80-10z"/><path d="M230 130l80-20 60 30-10 60-100 10z"/></g>
+<g fill="#e2a23f" opacity=".12"><circle cx="230" cy="70" r="46"/></g><g fill="none" stroke="#6fb8b0" stroke-dasharray="3 4" opacity=".6"><path d="M60 180C90 120 160 100 230 70"/><path d="M60 180C150 190 250 170 300 150"/></g>
+<g fill="#6fb8b0" stroke="#0a0c0f"><circle cx="230" cy="70" r="8"/><circle cx="242" cy="70" r="8"/><circle cx="60" cy="180" r="8"/><circle cx="72" cy="180" r="8"/><circle cx="300" cy="150" r="8"/></g>
+<g font="600 9px Rajdhani" fill="#e9ecf1"><rect x="210" y="86" width="62" height="14" fill="#0a0c0f" stroke="#2c3138"/><text x="216" y="96">PENTHOUSE</text><rect x="26" y="196" width="58" height="14" fill="#0a0c0f" stroke="#cf5450"/><text x="32" y="206" fill="#cf5450">LOW WATER</text><rect x="270" y="164" width="70" height="14" fill="#0a0c0f" stroke="#2c3138"/><text x="276" y="174">CLEAR THE RAMP</text></g></svg></div>
+    <div class="sh"><span>On the board</span><a>All jobs ›</a></div>
+    <div class="li"><b>Back Rent</b><span class="m">Night Market</span><span class="amb">¥3,400</span></div>
+    <div class="li"><b>Dry Shelf</b><span class="m">Old Town</span><span class="amb">¥3,000</span></div>
+    <div class="li"><b>Cold Chain</b><span class="m">Night Market</span><span class="amb">¥1,700</span></div>
+    <div class="sh"><span>Updates</span><a>All news ›</a></div>
+    <div class="li"><span>An infiltrator wants in: "Ghost"</span><span class="m">till Tue</span></div>
+    <div class="li"><span>New job: Penthouse Heist</span></div>
+   </div>
+  </div>
+ </div>
+</div></div>
+
+<!-- 2. WIDE INBOX -->
+<div><h2>2 · Wide · Inbox as its own tab (FM's two-pane)</h2>
+<div class="frame wide">
+ <div class="top">
+  <div class="day">WED · WK 6 · S1</div>
+  <div class="stat"><i>Cash</i><b>¥9,800</b><span class="up">▲¥1,800</span></div>
+  <div class="stat heat"><i>Heat</i><b>2</b></div>
+  <div class="stat"><i>Rank</i><b>Street</b></div>
+  <div class="stat"><i>Bills</i><b class="amb">Sun ¥2,250</b></div>
+  <div class="search">⌕ Search crew, jobs, names</div>
+  <div class="cont">ADVANCE TO THU</div>
+ </div>
+ <div class="side">
+  <a>Today</a><a class="on">Inbox <span class="pill r">3</span></a>
+  <a>City</a><a>Tong</a><a>Roster <span class="pill">1</span></a><a>Jobs <span class="pill">2</span></a>
+  <div class="sp"></div><a>☰ Save</a>
+ </div>
+ <div class="main"><div class="inbox">
+  <div class="list">
+   <div class="filters"><span class="chip on">All</span><span class="chip">Decisions</span><span class="chip">Crew</span><span class="chip">Street</span></div>
+   <div class="m d" style="font-size:12px;margin:2px 0">Wednesday · Day 38 <span class="tl" style="float:right">3 unread</span></div>
+   <div class="msg un sel"><div class="t"><span class="red">Joss · Decision</span><span class="m">16:37</span></div><div class="s">Sign Hotwire, a medic?</div><div class="p">Rookie medic · 24 · lives in Old Town. Ends tonight.</div></div>
+   <div class="msg un"><div class="t"><span class="red">Report</span><span class="m">16:37</span></div><div class="s">Low Water is back</div><div class="p">Cortex, Grid and Dim Sum · someone lost.</div></div>
+   <div class="msg un"><div class="t"><span class="tl">Crew</span><span class="m">15:22</span></div><div class="s">The founders could write their names in the ledger</div><div class="p">Drizzle, Synapse and Signal were here before the sign went up…</div></div>
+   <div class="msg"><div class="t"><span class="m">Report</span><span class="m">12:20</span></div><div class="s">Penthouse Heist aborted</div><div class="p">Pylon and Fog called it off.</div></div>
+   <div class="msg"><div class="t"><span class="tl">Crew</span><span class="m">11:05</span></div><div class="s">An infiltrator wants in: "Ghost"</div><div class="p">Till Tue.</div></div>
+  </div>
+  <div class="panel reader"><h3>Joss on the line</h3><h4>Sign Hotwire, a medic?</h4>
+   <p>Hotwire's offer ends today, so start there. A rookie medic, 24, lives in Old Town. The crew is thin after Low Water and a medic would help.</p>
+   <div class="opts">
+    <div class="opt pick"><b>Sign Hotwire</b><span class="m">Joins the roster today.</span></div>
+    <div class="opt"><b>Let the offer go</b><span class="m">Offer ends tonight.</span></div>
+   </div>
+  </div>
+ </div></div>
+</div></div>
+
+<!-- 3. PHONE -->
+<div><h2>3 · Phone · five tabs, the week strip lives on Today</h2>
+<div style="display:flex;gap:24px">
+<div class="frame phone">
+ <div class="ph-top"><span class="day d" style="font-weight:700">Mon · Wk 1</span><span class="stat"><b>¥9,800</b><span class="up">▲1,800</span></span><span class="stat heat"><i>Heat</i><b>2</b></span><span class="d m" style="font-size:18px">☰</span></div>
+ <div class="ph-main">
+  <div class="seg"><div class="on">Today</div><div>Inbox · 3</div></div>
+  <div class="week" style="margin:0;gap:3px"><div class="now" style="padding:6px 0">M</div><div style="padding:6px 0">T</div><div style="padding:6px 0">W</div><div style="padding:6px 0">T</div><div style="padding:6px 0">F</div><div style="padding:6px 0">S</div><div class="bills" style="padding:6px 0">S</div></div>
+  <div class="panel need"><div class="k">NEEDS YOU</div><h4 style="font-size:19px">Cyberdeck found</h4><div class="m" style="font-size:13px;margin-bottom:8px">Best for Signal, can take overwatch.</div><span class="cont" style="padding:8px 14px;font-size:12px;display:inline-block">Give to Signal</span></div>
+  <div class="panel"><h3>Crew · 1 of 3 free</h3><div class="row"><b>Synapse</b><span class="tl">Free</span></div><div class="row"><b>Drizzle</b><span class="m">Back Wed</span></div></div>
+  <div class="panel"><h3>On the board</h3><div class="row"><b>Clinic Night</b><span class="amb">¥1,500</span></div></div>
+ </div>
+ <div class="dock"><div class="cont">ADVANCE TO THU</div></div>
+ <div class="tabs"><a class="on">Today<span class="pill r">3</span></a><a>City</a><a>Tong</a><a>Roster</a><a>Jobs<span class="pill">2</span></a></div>
+</div>
+<div class="note" style="width:340px;padding-top:30px">Phone keeps the five-tab rule. Today and Inbox share a tab with a two-way switch at the top; the Today badge is still the attention count. The week's days are a thin strip (initials, today lit, Sunday amber for bills), only on Today.</div>
+</div></div>
+</body></html>

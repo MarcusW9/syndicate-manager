@@ -4,7 +4,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cityMap, cityMapSvg, cityMapLabels, cityMapLegend, cityMapView, labelSub, FULL_VIEW, MAP_DISTRICTS } from '../src/ui/citymap.js';
+import { cityMap, cityMapSvg, cityMapLabels, cityMapLegend, cityMapView, fullView, stretchOf, MAX_STRETCH, labelSub, FULL_VIEW, MAP_DISTRICTS } from '../src/ui/citymap.js';
 import { readFileSync } from 'node:fs';
 import { districtArt, bakedArt, loadScenes, ART_KEYS } from '../src/ui/districtArt.js';
 import { docksScene, SCENES } from '../src/ui/districtScenes.js';
@@ -80,6 +80,35 @@ test('zoom: the whole city by default; a picked district fills the view at the m
     assert.ok(w >= 175 - 0.1 && w < FULL_VIEW[2], `${k}: zoomed in, but no more than about 1.9×`);
     assert.ok(x >= FULL_VIEW[0] && y >= FULL_VIEW[1] && x + w <= FULL_VIEW[0] + FULL_VIEW[2] + 0.1 && y + h <= FULL_VIEW[1] + FULL_VIEW[3] + 0.1, `${k}: never past the city's edge`);
   }
+});
+
+test('a wider frame (desktop, 2026-12-16): the view takes its shape, so the city runs to the frame\'s edges, with no bars', () => {
+  for (const ar of [1.6, 2.2, 0.9]) {
+    const all = fullView(ar);
+    assert.ok(Math.abs(all[2] / all[3] - ar) < 0.01, `whole city at ${ar}`);
+    assert.ok(all[0] <= FULL_VIEW[0] && all[1] <= FULL_VIEW[1] && all[0] + all[2] >= FULL_VIEW[0] + FULL_VIEW[2] - 0.1 && all[1] + all[3] >= FULL_VIEW[1] + FULL_VIEW[3] - 0.1, 'still the whole city');
+    for (const k of MAP_DISTRICTS) {
+      const [x, y, w, h] = cityMapView(k, ar);
+      assert.ok(Math.abs(w / h - ar) < 0.01, `${k} at ${ar}: the frame's shape`);
+      assert.ok(x >= all[0] - 0.1 && y >= all[1] - 0.1 && x + w <= all[0] + all[2] + 0.1 && y + h <= all[1] + all[3] + 0.1, `${k} at ${ar}: inside the whole view`);
+      assert.ok(w < all[2] && h < all[3], `${k} at ${ar}: zoomed in`);
+    }
+  }
+  assert.deepEqual(cityMapView(null, 330 / 290), FULL_VIEW);
+});
+
+test('a wider frame draws the city wider (2026-12-16): the ground stretches up to MAX_STRETCH, the faces and rings keep their shape', () => {
+  assert.equal(stretchOf(330 / 290), 1);
+  assert.equal(stretchOf(0.8), 1, 'never squeezed');
+  assert.ok(Math.abs(stretchOf(1.6) - 1.6 / (330 / 290)) < 0.01);
+  assert.equal(stretchOf(5), MAX_STRETCH);
+  const d = MAP_DISTRICTS.map((key) => ({ key, name: key, label: key, locked: false, jobs: 0, raid: key === 'docks' ? 'FRI' : null, crews: [] }));
+  const narrow = cityMapSvg(d, (t) => t), wide = cityMapSvg(d, (t) => t, { aspect: 1.6 });
+  const docks = (svg) => svg.match(/data-id="docks"[^>]*><path class="cm-d__area" d="([^"]+)"/)[1];
+  const span = (path) => { const xs = [...path.matchAll(/(-?\d+(?:\.\d+)?) \d/g)].map((m) => +m[1]); return Math.max(...xs) - Math.min(...xs); };
+  assert.ok(Math.abs(span(docks(wide)) / span(docks(narrow)) - stretchOf(1.6)) < 0.02, 'the Docks drawn wider by the stretch');
+  assert.equal(wide.match(/class="cm-raid" [^>]*r="(\d+)"/)[1], narrow.match(/class="cm-raid" [^>]*r="(\d+)"/)[1], 'a raid ring stays round, the same size');
+  assert.doesNotMatch(wide, /scale\(/, 'nothing is drawn through a stretching transform');
 });
 
 test('the framed map: zoomed in, "× Whole city" takes the legend\'s place; the harbour zooms out too', () => {
