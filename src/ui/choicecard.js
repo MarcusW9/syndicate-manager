@@ -31,7 +31,7 @@ export function choiceCard({ key, art = '', faces = false, cap = '', sub = '', w
           ${r.cost ? `<span class="chc__cost ${r.tone ? `is-${r.tone}` : ''}">${esc(r.cost)}</span>` : ''}
           ${r.line || r.reason ? `<span class="chc__line">${esc(r.disabled && r.reason ? r.reason : r.line)}</span>` : ''}
         </button>
-        <button class="btn btn--primary chc__go" ${r.go} ${r.disabled ? 'disabled' : ''} aria-label="${esc(r.goLabel ?? (r.cost ? `${r.title} · ${r.cost}` : r.title))}">Confirm<span class="chc__arr" aria-hidden="true">›</span></button>
+        <button class="btn btn--key chc__go" ${r.go} ${r.disabled ? 'disabled' : ''} aria-label="${esc(r.goLabel ?? (r.cost ? `${r.title} · ${r.cost}` : r.title))}">Confirm<span class="btn__arr" aria-hidden="true">›</span></button>
       </li>`;
   };
   return `<div class="chcq"><section class="jx-panel chc ${lit ? 'is-picked' : ''}" aria-label="Your call">

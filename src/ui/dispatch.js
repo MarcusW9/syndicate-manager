@@ -21,7 +21,7 @@ import { SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { activeRumour } from '../core/rumours.js';
 import { wordLines } from './tongs.js';
 import { backupBanner } from './app.js';
-import { renderMessage, callButtons, isFightCall } from './messages.js';
+import { renderMessage, readerHead, callButtons, isFightCall } from './messages.js';
 import { renderThreatLines, raidsNow } from './raidcards.js';
 import { districtArt } from './districtArt.js';
 import { cityMapSvg, FULL_VIEW } from './citymap.js';
@@ -400,13 +400,11 @@ export function renderDispatch() {
   const notes = list.filter((a) => !['decision', 'crew-out', 'job-last', 'jobs-last'].includes(a.kind));
   const at = open ? shown.indexOf(open) : -1;
   const reader = open ? `
-      <section class="panel inbox__detail dsp-reader">
-        <div class="reader__head">
-          <span class="reader__where">${esc(open.type ?? 'Message')}</span>
+      <section class="panel jx-panel inbox__detail dsp-reader">
+        ${readerHead(open, `
           <button class="reader__btn" data-action="msg-step" data-id="-1" aria-label="Newer message" ${at <= 0 ? 'disabled' : ''}>‹</button>
           <button class="reader__btn" data-action="msg-step" data-id="1" aria-label="Older message" ${at < 0 || at >= shown.length - 1 ? 'disabled' : ''}>›</button>
-          <button class="reader__btn" data-action="msg-close" aria-label="Close message">✕</button>
-        </div>
+          <button class="reader__btn" data-action="msg-close" aria-label="Close message">✕</button>`)}
         <div class="reader__body" data-msg="${esc(open.id)}">${renderMessage(open)}</div>
       </section>` : '';
   return `

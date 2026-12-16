@@ -4,7 +4,7 @@
 import { state, V } from './view.js';
 import { calendar } from '../core/time.js';
 import { needsYou, needsAnswer, freshReport } from './nav.js';
-import { renderMessage } from './messages.js';
+import { renderMessage, readerHead } from './messages.js';
 import { backupBanner } from './app.js';
 import { esc } from './shared.js';
 
@@ -48,7 +48,7 @@ export function renderMail() {
     ? `<ul class="mail__rows scrollbox">${shown.map((m) => mailRow(m, open)).join('')}</ul>`
     : `<p class="muted small">${state.inbox.length ? 'Nothing of this kind.' : 'Nothing yet.'}</p>`;
   const reader = open
-    ? `<div class="reader__body" data-msg="${esc(open.id)}">${renderMessage(open)}</div>`
+    ? `${readerHead(open)}<div class="reader__body" data-msg="${esc(open.id)}">${renderMessage(open)}</div>`
     : '<div class="reader__body"><p class="muted inbox__empty">Pick a message to read it here.</p></div>';
   return `
     ${backupBanner()}
@@ -58,6 +58,6 @@ export function renderMail() {
         <p class="mail__count muted small">${shown.length} ${shown.length === 1 ? 'message' : 'messages'}${todo ? `, ${todo} to do` : ''}</p>
         ${list}
       </section>
-      <section class="panel inbox__detail dsp-reader mail__reader" aria-label="Message">${reader}</section>
+      <section class="panel jx-panel inbox__detail dsp-reader mail__reader" aria-label="Message">${reader}</section>
     </div>`;
 }

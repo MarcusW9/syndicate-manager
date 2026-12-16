@@ -18,6 +18,7 @@ import { TIERS } from '../data/gear.js';
 import { raidWhere, raidFacts } from './raidcards.js';
 import { esc, face, districtName, andList } from './shared.js';
 import { choiceCard, splitLabel, faceArt } from './choicecard.js';
+import { needsAnswer } from './nav.js';
 import { districtArt } from './districtArt.js';
 import { portrait } from './art.js';
 import { cardNames } from '../core/rivals.js';
@@ -64,10 +65,20 @@ export function crewLinks(text) {
   return out + esc(text.slice(last));
 }
 
+/**
+ * The reader's header strip (owner, 2026-12-16; version 2 of docs/mockups/2026-12-16-reader-panel/): the reader is an instrument
+ * panel, its header "Crew // Day 3" in place of the old kicker, with the reader's own controls (‹ › ✕) on the right.
+ */
+export const readerHead = (m, controls = '') => `<div class="jx-ph reader__head"><h3 class="jx-ph__t"><span class="jx-ph__pre">${esc((m.type ?? 'Message').charAt(0).toUpperCase() + (m.type ?? 'message').slice(1))} // </span>Day ${m.day}</h3>${controls ? `<span class="jx-ph__r">${controls}</span>` : ''}</div>`;
+
 export function renderMessage(m) {
-  // The welcome message points a new player at their first job.
-  const jobLink = (m.type === 'job' || m.id === 'welcome') && m.kind !== 'contract' && state.jobs.length ? `<button class="btn" data-action="nav" data-id="jobs">Open the job board</button>`
-    : m.type === 'scout' && (state.recruits ?? []).length ? `<button class="btn" data-action="leads-open">See the leads</button>` : '';
+  // The welcome message points a new player at their first job. The red key is a message's one main action (owner, 2026-12-16):
+  // on a message that still waits for an answer the answer is, so the link stays off it.
+  const waits = needsAnswer(state, m);
+  const key = (attrs, label) => `<button class="btn btn--key reader__key" ${attrs}>${label}<span class="btn__arr" aria-hidden="true">›</span></button>`;
+  const jobLink = waits ? ''
+    : (m.type === 'job' || m.id === 'welcome') && m.kind !== 'contract' && state.jobs.length ? key('data-action="nav" data-id="jobs"', 'Open the job board')
+    : m.type === 'scout' && (state.recruits ?? []).length ? key('data-action="leads-open"', 'See the leads') : '';
   return `
       <button class="btn btn--ghost inbox__back" data-action="back">← ${esc(backLabel())}</button>
       ${m.type === 'report' && m.timeline?.people ? reportHead(m) : `<div class="rhead"><div><p class="rhead__kick">${esc(m.type.charAt(0).toUpperCase() + m.type.slice(1))} · Day ${m.day}</p><h1>${crewLinks(m.subject)}</h1></div></div>`}

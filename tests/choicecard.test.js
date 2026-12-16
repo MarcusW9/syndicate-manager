@@ -33,7 +33,7 @@ test('a rival offer is one picture card: the runner, then a row per choice; a ta
   html = app.html();
   assert.deepEqual(rows(html).map((r) => r.includes('is-on')), [true, false], 'the tapped row is lit');
   assert.match(html, /class="jx-panel chc is-picked"/, 'the others dim');
-  assert.match(html, /<button class="btn btn--primary chc__go" data-action="decide" data-id="m-poach" data-option="match"  aria-label="Match it · ¥700 a week">Confirm<span class="chc__arr" aria-hidden="true">›<\/span><\/button>/, 'its button does the choice');
+  assert.match(html, /<button class="btn btn--key chc__go" data-action="decide" data-id="m-poach" data-option="match"  aria-label="Match it · ¥700 a week">Confirm<span class="btn__arr" aria-hidden="true">›<\/span><\/button>/, 'its button does the choice');
   app.click('choice-pick', 'm-poach|match');
   assert.deepEqual(rows(app.html()).map((r) => r.includes('is-on')), [false, false], 'a second tap on the row puts it out');
 });
@@ -46,5 +46,5 @@ test('a hall offer is the district\'s picture with one row, lit from the start; 
   assert.deepEqual(rows(html).map((r) => r.includes('is-on')), [true], 'one row, already lit');
   assert.match(html, /data-action="open-hall" data-id="docks"/, 'Open the hall is its button');
   assert.match(html, /The offer stays open on Tong › Halls\./);
-  if (/class="btn btn--primary chc__go" data-action="open-hall"[^>]*disabled/.test(html)) assert.match(html, /<li class="chc__row is-on is-off">/, 'not yet: the row says why');
+  if (/class="btn btn--key chc__go" data-action="open-hall"[^>]*disabled/.test(html)) assert.match(html, /<li class="chc__row is-on is-off">/, 'not yet: the row says why');
 });
