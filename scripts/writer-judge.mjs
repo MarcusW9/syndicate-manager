@@ -117,10 +117,11 @@ function label(pairs) {
 function ask(model, system, user, cwd) {
   return new Promise((resolve) => {
     const p = spawn('claude', ['-p', '--model', model, '--tools', '', '--no-session-persistence', '--system-prompt', system], { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
-    let out = '';
+    let out = '', err = '';
     p.stdout.on('data', (d) => { out += d; });
+    p.stderr.on('data', (d) => { err += d; });
     const timer = setTimeout(() => p.kill(), 240000);
-    p.on('close', () => { clearTimeout(timer); resolve(out); });
+    p.on('close', (code) => { clearTimeout(timer); resolve({ out, err, code }); });
     p.stdin.end(user);
   });
 }
@@ -153,13 +154,16 @@ async function run(set, model, force, checklist) {
       const c = caseOf(a.case);
       const user = `The draft the reviewer was given:\n${draftOf(c)}\n\nThe planted mistake:\n${c.planted}\n\nThe reviewer's answer:\n<answer>\n${a.text}\n</answer>`;
       let verdict = null;
-      for (let tries = 0; tries < 2 && !verdict; tries++) {
-        const out = await ask(model, rubric, user, cwd);
+      const failures = [];
+      for (let tries = 0; tries < 3 && !verdict; tries++) {
+        const { out, err, code } = await ask(model, rubric, user, cwd);
         try { verdict = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch { /* try again */ }
         if (verdict && checklist) verdict = CHECKS.every((c) => c in verdict) ? { ...verdict, grade: gradeFromChecks(verdict) } : null;
         if (verdict && ![0, 1, 2].includes(verdict.grade)) verdict = null;
+        // Keep what came back when it can't be read, so a failure can be looked at afterwards.
+        if (!verdict) failures.push({ exit: code, stderr: err.slice(-300), output: out.slice(0, 2000) });
       }
-      results[a.id] = verdict ?? { grade: null, reason: 'no valid JSON after two tries' };
+      results[a.id] = verdict ?? { grade: null, reason: 'no readable answer after three tries', failures };
       process.stdout.write('.');
     }
   };
