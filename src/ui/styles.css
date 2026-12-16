@@ -4297,7 +4297,10 @@ html.dispatch .nav__btn.is-active .nav__ico { color: var(--dsp-red); }
    small monospace channel labels, scanlines over The Word's picture only (never over text), the feed and the crews-out line
    cut at two opposite corners with the cut's own hairline. Today's page is as wide as job planning (1440px).
    --------------------------------------------------------------------------------------------------------- */
-@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.dispatch) { max-width: 1440px; } }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.dispatch), .main--wide:has(.mail) { max-width: 1440px; } }
+/* The top bar's right edge lines up with the page's (owner, 2026-12-16: "should the edge of that outer card be aligned with the side
+   of the button on top?"): from 1200px the page has a 24px gutter, so the bar does too; below it (the icon rail) both are 16px. */
+@media (min-width: 1200px) and (min-height: 520.1px) { .topbar { padding-right: 24px; } }
 html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; }
 .dsp-frame__line { background: color-mix(in srgb, var(--dsp-red) 30%, var(--dsp-card)); }
 .dsp-frame__card { position: relative; background:
