@@ -1,3 +1,4 @@
+// KEEP=1: on version 2 (the card kept) instead, files link2-*.
 // The reader's link buttons ("Open the job board"), on version 3: L1 a teal key as wide as its words, with room above; L2 the panel's
 // foot link (the instrument panel's own footer row, as on Jobs and City), and no link on a call that waits for an answer.
 // Built from capture-scenarios.mjs: versions 2 and 3 of the reader (see capture.mjs) across more messages: a rival offer, a hall offer (one row, not yet affordable), a
@@ -84,7 +85,7 @@ try {
       await p.waitForTimeout(400);
       if (name === 'poach') { await vis('.chc__pick').first().click(); await p.waitForTimeout(200); }
       await p.addStyleTag({ content: LINKCSS + CSS + (where === 'phone' ? '.dock,.nav,.bottomnav,.topbar{display:none!important}' : '') });
-      console.log(where, name, v, await p.evaluate(rebuild, true));
+      console.log(where, name, v, await p.evaluate(rebuild, !process.env.KEEP));
       await p.evaluate((mode) => {
         const r = [...document.querySelectorAll('.dsp-reader')].find((x) => x.getClientRects().length);
         const btn = r.querySelector('.reader__body > .btn[data-action="nav"][data-id="jobs"]'); if (!btn) return;
@@ -95,7 +96,7 @@ try {
       }, v);
       await p.waitForTimeout(200);
       const bb = await vis('.dsp-reader').first().boundingBox();
-      await p.screenshot({ path: `${out}/link-${where}-${name}-${v}.png`, fullPage: true, clip: { x: Math.max(0, bb.x - 10), y: Math.max(0, bb.y - 10), width: Math.min(w, bb.width + 20), height: bb.height + 20 } });
+      await p.screenshot({ path: `${out}/link${process.env.KEEP ? '2' : ''}-${where}-${name}-${v}.png`, fullPage: true, clip: { x: Math.max(0, bb.x - 10), y: Math.max(0, bb.y - 10), width: Math.min(w, bb.width + 20), height: bb.height + 20 } });
       await p.close();
     }
   }
