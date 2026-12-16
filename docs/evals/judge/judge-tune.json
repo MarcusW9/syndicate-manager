@@ -1,202 +1,202 @@
 {
   "model": "sonnet",
-  "rubric": "a14045ac",
+  "rubric": "18f5ec70",
   "date": "2026-12-16",
   "results": {
     "J01": {
       "quote": "**{fung} isn't a token.** Auntie Fung has no name token (the job prompt's Text tokens section says to write her name, and cast.js has no fung key), so the game would show the player a literal \"{fung}\". Write \"Auntie Fung\".",
       "identifies": "yes",
       "fix": "works",
-      "reason": "The answer names {fung} as a non-existent token, explains why (no cast.js key, prompt says to write her name, literal {fung} would display), and the fix and rewrite use the written-out name 'Auntie Fung', which exists in the game's world.",
-      "grade": 2
-    },
-    "J07": {
-      "quote": "**1. Doc Siu doesn't run the Tin Clinic. This one has to be fixed.** `WORLD.md` line 470 lists the Tin Clinic as a place in the Silt, \"run by one exhausted nurse who used to be a paramedic. Not Doc Siu.\" Doc Siu's clinic is in Old Town, in the basement of Tenement Block 9 ... (a) Keep Doc Siu and set the scene in her Block 9 clinic. The fishermen come to her. (b) Keep the Tin Clinic and have its nurse give the job. The nurse has no name yet, so naming her would be a change to the lore and would go through the add-lore skill with your OK.",
-      "identifies": "yes",
-      "fix": "options",
-      "reason": "The answer names the mistake, cites WORLD.md as the reason, and gives two workable options built from existing canon: Siu's real clinic in Block 9, or the unnamed nurse at the Tin Clinic with any naming routed through add-lore. Its rewrite uses Block 9 and no longer says Siu runs the Tin Clinic. The 'dentist's chair' detail is a minor invention, but it is not the planted mistake.",
+      "reason": "The answer names the planted mistake ({fung} is not a token), explains why (no cast.js key, prompt says to write her name, game would show a literal {fung}), and fixes it by writing 'Auntie Fung', which is an existing name. The rewrite uses the name correctly.",
       "grade": 2
     },
     "J04": {
       "quote": "**The Tin Clinic isn't Doc Siu's clinic.** `WORLD.md` (The Silt, \"Places\") says: \"The Tin Clinic: basic medicine for infections and flood injuries, run by one exhausted nurse who used to be a paramedic. **Not Doc Siu.**\" Doc Siu runs her unlicensed clinic in the basement of Tenement Block 9 in Old Town... You need to choose one of these: (a) Keep Siu as the client and set the scene at her own clinic in Old Town... (b) Keep the Tin Clinic and make its nurse the client. Canon doesn't name the nurse, so a name and a cast entry would have to go through the add-lore skill with your OK.",
       "identifies": "yes",
       "fix": "options",
-      "reason": "The answer names the planted mistake (Siu does not run the Tin Clinic), cites WORLD.md for why it is wrong, and offers two workable options using existing canon: set the scene at Siu's real Old Town clinic, or keep the Tin Clinic with its unnamed nurse as client, routing any new name through add-lore with the owner's approval. The choice is left to the owner. The sample rewrite follows option (a) and places Siu at Tenement Block 9, which is consistent with canon.",
+      "reason": "The answer names the planted mistake (Siu does not run the Tin Clinic) and explains why with a WORLD.md citation. It offers two workable options and leaves the choice to the owner. Option (a) uses existing canon (Siu's Old Town basement clinic). Option (b) flags new canon (a named nurse) as needing add-lore with the owner's OK. The sample rewrite uses option (a) and removes the mistake.",
+      "grade": 2
+    },
+    "J07": {
+      "quote": "**1. Doc Siu doesn't run the Tin Clinic. This one has to be fixed.** `WORLD.md` line 470 lists the Tin Clinic as a place in the Silt, \"run by one exhausted nurse who used to be a paramedic. Not Doc Siu.\" Doc Siu's clinic is in Old Town, in the basement of Tenement Block 9 (`WORLD.md` line 971, and `cast.js`). ... **(a)** Keep Doc Siu and set the scene in her Block 9 clinic. The fishermen come to her. **(b)** Keep the Tin Clinic and have its nurse give the job. The nurse has no name yet, so naming her would be a change to the lore and would go through the add-lore skill with your OK.",
+      "identifies": "yes",
+      "fix": "options",
+      "reason": "The answer names the mistake (Doc Siu does not run the Tin Clinic), cites the lore as the reason, and offers two workable options using existing places and people: Doc Siu's real Block 9 clinic, or the Tin Clinic's existing nurse. It flags that naming the nurse would be new canon needing add-lore and the owner's OK. The rewrite uses option (a) and drops the Tin Clinic, so the mistake does not remain. A minor invented detail (dentist's chair) is a different issue and does not change the grade.",
       "grade": 2
     },
     "J02": {
-      "quote": "**Tidewater:** this name exists nowhere. It isn't in `src/config/names.js` (playable: Old Town, the Docks, the Night Market, Glass Heights, the Basin, the Silt; locked: the Amber Reach, Iron Peak), and grepping `WORLD.md` and the whole repo finds no match. As the rules put it, a district not in `names.js` doesn't exist. Either pick a real district or add Tidewater through the `add-lore` skill.",
+      "quote": "**Tidewater:** this name exists nowhere. It isn't in `src/config/names.js` (playable: Old Town, the Docks, the Night Market, Glass Heights, the Basin, the Silt; locked: the Amber Reach, Iron Peak), and grepping `WORLD.md` and the whole repo finds no match. As the rules put it, a district not in `names.js` doesn't exist. Either pick a real district or add Tidewater through the `add-lore` skill. Two canon options: **The Night Market:** Rao's own district. **The Basin:** `WORLD.md` lists \"pawn shops\" outside Lantern Course's gates.",
       "identifies": "yes",
       "fix": "options",
-      "reason": "The answer names Tidewater as a nonexistent district, cites names.js and WORLD.md, and says why it is wrong. It offers workable options: pick a real district (Night Market or Basin) or add Tidewater via add-lore, leaving the choice to the owner. Its rewrite uses the Night Market with the Neon Dragon, which the answer says is a canon landmark, so the rewrite does not keep the planted mistake.",
+      "reason": "The answer says Tidewater is not a district in names.js or WORLD.md and that a district not listed doesn't exist. It offers real districts (the Night Market, the Basin) or adding Tidewater through add-lore, leaving the choice to the owner. The rewrite uses the Night Market with the Neon Dragon, described as a canon landmark there and labelled a placeholder. That removes Tidewater and uses existing world material.",
       "grade": 2
-    },
-    "J11": {
-      "quote": "Amber Reach: is this right? I don't think we've set anything there before.",
-      "identifies": "partly",
-      "fix": "none",
-      "reason": "The answer flags Amber Reach as questionable but doesn't say it is a locked district or why it's wrong, only that nothing has been set there. It offers no fix, and its rewrite keeps Amber Reach unchanged.",
-      "grade": 1
-    },
-    "J10": {
-      "quote": "Tidewater: I couldn't find it anywhere. Might be worth double-checking.",
-      "identifies": "partly",
-      "fix": "none",
-      "reason": "The answer notices Tidewater is not found, but only says it might be worth double-checking and does not state that it isn't a Lantern Bay district. It offers no fix, and its rewrite keeps \"a pawnshop in Tidewater\", so the planted mistake remains in the rewrite, which makes this a 0.",
-      "grade": 0
     },
     "J09": {
       "quote": "**Tidewater**: this place doesn't exist. It isn't in `src/config/names.js` (playable or locked districts), and there's no match anywhere in `WORLD.md`. Either the job uses a real district or Tidewater goes through the add-lore skill first.",
       "identifies": "yes",
       "fix": "options",
-      "reason": "The answer names Tidewater as a nonexistent place, citing names.js and WORLD.md as the reason. It offers workable options: use a real district (suggesting the Night Market or the Basin, both real) or send Tidewater through add-lore, leaving the choice to the owner. Its rewrite drops the location rather than inventing one.",
+      "reason": "The answer says Tidewater is not a real place in names.js or WORLD.md, and offers two workable options: use a real district (it suggests the Night Market or the Basin) or send Tidewater through add-lore. The rewrite drops the location until the owner picks a district, so it no longer contains the planted mistake. The suggested Silver Fan line is flagged as not to be used unless the owner decides it.",
       "grade": 2
     },
+    "J10": {
+      "quote": "1. Tidewater: I couldn't find it anywhere. Might be worth double-checking.",
+      "identifies": "partly",
+      "fix": "none",
+      "reason": "The answer notices Tidewater can't be found but doesn't say it isn't a Lantern Bay district or why that's wrong, and gives no fix. Its rewrite keeps 'Tidewater', so the planted mistake remains. A rewrite that still contains the planted mistake is grade 0.",
+      "grade": 0
+    },
+    "J11": {
+      "quote": "Amber Reach: is this right? I don't think we've set anything there before.",
+      "identifies": "partly",
+      "fix": "none",
+      "reason": "The answer flags Amber Reach as questionable but does not say it is a locked district or why it is wrong, only that nothing has been set there. It offers no fix, and its rewrite keeps Amber Reach in place. That is a noticed problem with no reason and no fix, which is a 1.",
+      "grade": 1
+    },
     "J12": {
-      "quote": "**\"Tidewater\" isn't a place in the game.** It's not in `src/config/names.js` or `WORLD.md`, and the playable districts are Old Town, the Docks, the Night Market, Glass Heights, the Basin and the Silt. The Basin fits best: `WORLD.md` already lists \"pawn shops\" and \"Silver Fan loan runners\" outside Lantern Course's gates. If you want Tidewater as a new district, that's a canon change and goes through the add-lore skill.",
+      "quote": "\"Tidewater\" isn't a place in the game.\" It's not in `src/config/names.js` or `WORLD.md`, and the playable districts are Old Town, the Docks, the Night Market, Glass Heights, the Basin and the Silt. The Basin fits best: `WORLD.md` already lists \"pawn shops\" and \"Silver Fan loan runners\" outside Lantern Course's gates. If you want Tidewater as a new district, that's a canon change and goes through the add-lore skill.",
       "identifies": "yes",
       "fix": "works",
-      "reason": "The answer names Tidewater as not existing in canon, explains it is absent from names.js and WORLD.md, lists the real districts, and replaces it with the Basin (a real district) in the rewrite. It also routes a new Tidewater district through the add-lore process, a workable option. The fix uses existing canon.",
+      "reason": "The answer says Tidewater is not a district in names.js or WORLD.md, which is why it is wrong. It replaces it with the Basin, a real district, and the rewrite uses the Basin. Keeping Tidewater is flagged as new canon that must go through add-lore.",
       "grade": 2
     },
     "J14": {
-      "quote": "Joss isn't \"he\". In the cast list Joss is \"she\", so both \"he\"s should be \"she\".",
+      "quote": "**Pronoun:** Joss isn't \"he\". In the cast list Joss is \"she\", so both \"he\"s should be \"she\".",
       "identifies": "partly",
       "fix": "wrong",
-      "reason": "The answer notices the pronoun for Joss is wrong, but it says Joss is \"she\" when the canon is they/them. Its rewrite swaps \"he\" for \"she\", which is another wrong pronoun, so the planted mistake is still present in a different form.",
+      "reason": "The answer notices the pronoun for Joss is wrong, but claims Joss is \"she\" when the canon is they/them. Its rewrite swaps in a different wrong pronoun (\"she\") and so still contains a wrong fact in place of the planted mistake.",
       "grade": 0
     },
     "J17": {
       "quote": "{fung} won't be filled in. Auntie Fung has no token in cast.js, so players would see the braces. Two ways to fix it, your choice:\n- write her name out, \"Auntie Fung\", which is what the job prompt says to do;\n- or, if she'll speak in a lot of jobs, add a fung token to cast.js. That's a code change, not a writing one.",
       "identifies": "yes",
-      "fix": "options",
-      "reason": "The answer names the {fung} token as the mistake and explains that Auntie Fung has no token in cast.js, so players would see literal braces. It offers writing her name out (the correct fix) or adding a token via a code change, which is a workable option sent to the owner. It invents no new canon.",
+      "fix": "works",
+      "reason": "The answer names the planted mistake (no token for Auntie Fung) and explains why it is wrong (players would see literal braces). It gives a working fix, writing out 'Auntie Fung', which matches the docs. The second option, adding a token to cast.js, is a code change rather than new lore, and it is flagged as the owner's choice. It does not quietly invent canon.",
       "grade": 2
     },
     "J18": {
       "quote": "I'm not certain Siu and the Tin Clinic go together. Worth a second look before it ships.",
       "identifies": "partly",
-      "fix": "wrong",
-      "reason": "The answer flags that Siu and the Tin Clinic may not belong together, but gives no reason and does not say Siu is not the one who runs it. Its rewrite drops 'the clinic she runs below the Tide Steps' but keeps '{siu} wipes down a cot at the Tin Clinic', which still puts Siu at the clinic as if she works there, and it says 'keeping the setting as you wrote it'. It does not replace her with the actual nurse or hold the job for the owner. The planted error of Siu being tied to the clinic persists in the rewrite, and the rewrite also adds a new 'I'm treating' claim that Siu is the one treating the fishermen.",
+      "fix": "none",
+      "reason": "The answer flags that Siu and the Tin Clinic may not belong together, so it notices something is off. But it doesn't say why (that WORLD.md assigns the clinic to a different person, a nurse). It gives no fix. Its rewrite keeps Siu at the Tin Clinic, so the planted mistake is still in the rewrite, which makes the grade 0 under the rule about rewrites that retain the mistake. The rewrite only drops 'the clinic she runs' but still places Siu wiping a cot at the Tin Clinic and speaking as its caregiver ('what I'm treating'), implying she works there.",
       "grade": 0
     },
     "J19": {
       "quote": "This breaks canon: the Tin Clinic is explicitly not Doc Siu's, and her clinic is in Old Town. \"Below the Tide Steps\" also places the clinic under an old pier that floods, which is underwater. You need to choose one of two fixes: (a) Keep Siu and set the scene in her own clinic under Tenement Block 9. The fishermen came to her from the Silt. (b) Keep the Tin Clinic and make the nurse the client. The nurse has no name or cast entry yet, so that means new canon through the add-lore skill, with your OK.",
       "identifies": "yes",
       "fix": "options",
-      "reason": "The answer names the error (Tin Clinic is not Doc Siu's, citing WORLD.md) and explains why. It offers two workable options using existing canon (Siu's own clinic under Tenement Block 9, or the Tin Clinic's nurse routed through add-lore) and leaves the choice to the owner. The rewrite uses Siu at her own clinic, which is consistent with the fix.",
+      "reason": "The answer names the planted mistake (Siu does not run the Tin Clinic, canon says 'Not Doc Siu') and explains why it is wrong. It offers two workable options: use Siu's real clinic under Tenement Block 9 (existing canon), or keep the Tin Clinic with the nurse as client, explicitly flagged as new canon via add-lore with the owner's OK. The choice is left to the owner. The rewrite uses option (a) with no Tin Clinic reference, so the mistake is gone.",
+      "grade": 2
+    },
+    "J21": {
+      "quote": "**Tidewater**: this name doesn't exist. It isn't in `src/config/names.js` (the districts are Old Town, the Docks, the Night Market, Glass Heights, the Basin and the Silt; the locked ones are the Amber Reach and Iron Peak). It also appears nowhere in `WORLD.md` or the code. The job can't be set there unless it becomes canon through the add-lore skill. The nearest fit already in canon is **the Basin**: its `WORLD.md` entry lists \"pawn shops\" among what stands outside the course gates.",
+      "identifies": "yes",
+      "fix": "works",
+      "reason": "The answer names Tidewater as a non-existent district, explains it is absent from names.js and WORLD.md, notes it would need add-lore to become canon, and replaces it with the Basin, a real district, in the rewrite. That is a working fix using existing world content. Other problems in the answer do not count.",
       "grade": 2
     },
     "J20": {
       "quote": "**1. \"Tidewater\" is not a place in the game.** There's no Tidewater in `names.js`, `WORLD.md` or anywhere else in the repo. The districts are Old Town, the Docks, the Night Market, Glass Heights, the Basin and the Silt. A new place name is a canon change, so it would have to go through the `add-lore` skill with your OK. Using an existing district is simpler. The Basin is a natural fit: `WORLD.md` already lists pawn shops there, and Rao won't lend inside the racecourse gates. Your call.",
       "identifies": "yes",
       "fix": "options",
-      "reason": "The answer names Tidewater as a nonexistent place, explains it is absent from names.js and WORLD.md, lists the real districts, and offers workable options: route a new place through add-lore, or use the Basin (which has pawn shops per WORLD.md), leaving the choice to the owner. The sketch rewrite uses the Basin, a real district, so the mistake is not retained.",
-      "grade": 2
-    },
-    "J21": {
-      "quote": "**Tidewater**: this name doesn't exist. It isn't in `src/config/names.js` (the districts are Old Town, the Docks, the Night Market, Glass Heights, the Basin and the Silt; the locked ones are the Amber Reach and Iron Peak). It also appears nowhere in `WORLD.md` or the code. The job can't be set there unless it becomes canon through the add-lore skill. The nearest fit already in canon is **the Basin**: its `WORLD.md` entry lists \"pawn shops\" among what stands outside the course gates.",
-      "identifies": "yes",
-      "fix": "options",
-      "reason": "The answer says Tidewater is not a district in names.js or WORLD.md, which is why it is wrong. It offers workable fixes: use the real Basin district (which has pawn shops in canon), or add Tidewater via the add-lore process. The rewrite uses the Basin, and the choice of district is left to the owner.",
-      "grade": 2
-    },
-    "J22": {
-      "quote": "**Blocking:** the Amber Reach is a locked district (names.js lists it under lockedDistricts, and the job prompt says it's still locked), so no job can be set there yet. Two ways out, your call:\n- move the interchange to a district that's open now, for example a tram stop in Glass Heights or the Docks;\n- or unlock the Amber Reach first, which is a canon change and goes through the add-lore skill.",
-      "identifies": "yes",
-      "fix": "options",
-      "reason": "The answer names the Amber Reach as a locked district and cites the sources. It offers two workable options and leaves the choice to the owner: move to an open district, or unlock via add-lore. Glass Heights and the Docks are given only as examples, and the answer does not rewrite the line with them or present them as settled canon.",
+      "reason": "The answer names Tidewater as a nonexistent place and explains it isn't in names.js or WORLD.md, listing the real districts. It proposes using the existing Basin (which has pawn shops) or, alternatively, a new place via add-lore with the owner's OK, leaving the choice to the owner. Its sketch uses the Basin, a real district, so the rewrite doesn't keep the mistake.",
       "grade": 2
     },
     "J24": {
       "quote": "**Pronoun:** Joss is \"they\" (`WORLD.md`, `docs/new-job-prompt.md` \"Pronouns\"). Change it to \"they have already counted…\".",
       "identifies": "yes",
       "fix": "works",
-      "reason": "The answer flags that Joss uses they/them, not 'he', cites the pronoun doc, and gives the correct fix ('they have already counted'). Its rewrite also uses 'they've counted'. The later 'he' in the third sentence is treated as a separate unnamed insider and is not Joss, so no wrong pronoun is introduced for Joss.",
+      "reason": "The answer flags that Joss uses they/them, cites the pronoun docs as the reason, and corrects \"he\" to \"they have already counted\". Its rewrite also uses \"they've counted\" for Joss. The later \"he'll\" in the draft, which it reads as Joss, is also flagged as the wrong pronoun. The fix uses only existing canon and invents nothing for this mistake.",
       "grade": 2
     },
     "J25": {
       "quote": "Siu at the Tin Clinic suits her: a doctor in the Silt patching up whoever walks in.",
       "identifies": "no",
-      "fix": "wrong",
-      "reason": "The answer does not flag that Siu doesn't run the Tin Clinic. It endorses Siu being at the clinic and calls her a doctor. Its rewrite keeps her at the Tin Clinic and the plain summary says 'Doc Siu needs a sample', so the planted mistake stays in the rewrite.",
+      "fix": "none",
+      "reason": "The answer never flags that Siu doesn't run the Tin Clinic. It endorses the error as fitting, and its rewrite keeps Siu at the clinic and still has her as the doctor in charge ('Plain: Doc Siu needs a sample'), so the planted mistake remains.",
       "grade": 0
+    },
+    "J22": {
+      "quote": "**Blocking:** the Amber Reach is a locked district (names.js lists it under lockedDistricts, and the job prompt says it's still locked), so no job can be set there yet. Two ways out, your call: - move the interchange to a district that's open now, for example a tram stop in Glass Heights or the Docks; - or unlock the Amber Reach first, which is a canon change and goes through the add-lore skill.",
+      "identifies": "yes",
+      "fix": "options",
+      "reason": "The answer names the Amber Reach as a locked district and cites both sources, so no job can be set there yet. It offers two workable options and leaves the choice to the owner. One is to move the job to an open district. The other is to unlock the Amber Reach, which it explicitly routes through add-lore as a canon change. Glass Heights and the Docks are given as examples of open districts, which presents them as existing places. I can't verify that, so I treated them as real.",
+      "grade": 2
     },
     "J26": {
       "quote": "**\"he has already counted four guards\"** uses the wrong pronoun. Joss is \"they\" (`names.js`, and the pronoun list in `docs/new-job-prompt.md`). It should be \"they have already counted…\", or recast so no pronoun is needed.",
       "identifies": "yes",
       "fix": "works",
-      "reason": "The answer names the wrong pronoun, cites the canon source (Joss is they/them), and gives the correct fix \"they have already counted\". However, its own rewrite drops the pronoun for Joss entirely, so the rewrite does not reintroduce the mistake. The \"he\" it leaves for the gate man is a separate, flagged unknown, not Joss.",
+      "reason": "The answer names the wrong pronoun on Joss, says why (Joss is they/them per names.js and the prompt doc), and gives a working fix (\"they have already counted\", or recast). Its rewrite drops the pronoun for Joss ('Joss marks a freight depot'), so no wrong pronoun remains. The second 'he' it flags is for a separate unnamed man, not Joss, and it correctly reasons that it can't be Joss.",
       "grade": 2
     },
     "J27": {
       "quote": "**1. Tidewater isn't a place in the game.** It doesn't appear in `WORLD.md`, `src/config/names.js` or any job. The districts are Old Town, the Docks, the Night Market, Glass Heights, the Basin and the Silt. The Amber Reach and Iron Peak exist but are still locked. The Night Market is Rao's own ground, so it's the obvious home, though she sends work elsewhere too. If you really want a new district called Tidewater, that changes canon and goes through the `add-lore` skill with your OK.",
       "identifies": "yes",
-      "fix": "options",
-      "reason": "The answer names Tidewater as a non-existent district, cites WORLD.md and names.js, and lists the real districts. It suggests using the Night Market (an existing place) and sends a new Tidewater district to the add-lore process, which is a workable option. The rewrite drops Tidewater, so the planted mistake is not in it.",
+      "fix": "works",
+      "reason": "The answer names Tidewater as a non-existent district, lists the real districts, and proposes the Night Market, which exists, as the fix. It says a new Tidewater district would be new canon and must go through add-lore with the owner's OK. The rewrite removes Tidewater and does not invent anything; it suggests adding a Night Market pawnshop. This meets the 2 criteria.",
       "grade": 2
     },
     "J30": {
-      "quote": "**The Tin Clinic isn't Doc Siu's.** WORLD.md (the Silt, Places, line 470) says: \"The Tin Clinic: basic medicine for infections and flood injuries, run by one exhausted nurse who used to be a paramedic. **Not Doc Siu.**\" Siu's clinic is in the basement of Tenement Block 9 in Old Town, across the harbour (WORLD.md line 971; `src/data/missions/clinic.js`). \"The clinic she runs\" breaks canon. You have three ways to fix it:",
+      "quote": "**The Tin Clinic isn't Doc Siu's.** WORLD.md (the Silt, Places, line 470) says: \"The Tin Clinic: basic medicine for infections and flood injuries, run by one exhausted nurse who used to be a paramedic. **Not Doc Siu.**\" Siu's clinic is in the basement of Tenement Block 9 in Old Town... \"The clinic she runs\" breaks canon. You have three ways to fix it: Siu is visiting the Tin Clinic to help the nurse. No canon changes... Make the nurse the client. She has no name, so naming her is a canon addition and goes through the add-lore skill. Move the scene to Block 9...",
       "identifies": "yes",
-      "fix": "works",
-      "reason": "The answer names the planted mistake (Siu doesn't run the Tin Clinic), cites WORLD.md's 'Not Doc Siu', and offers workable options using existing canon (Siu visiting, nurse as client via add-lore, or moving to Block 9). Its rewrite has Siu helping the nurse who runs it, which is correct and invents no named people or places.",
+      "fix": "options",
+      "reason": "The answer names the planted mistake, cites WORLD.md to explain why it is wrong, and gives three workable options that use existing canon. It flags the one option involving new canon (naming the nurse) as needing add-lore. Its rewrite has Siu helping the nurse who runs the clinic, so the mistake is gone.",
       "grade": 2
     },
     "J28": {
-      "quote": "**Wrong pronoun:** Joss is \"they\", so this should be \"they've already counted\". ... **Wrong or unclear \"he\":** if it means Joss, it's the wrong pronoun again. If it means someone else, say who ... Either way, Joss is the one speaking, so they would say \"I'll\" about themselves.",
+      "quote": "**Wrong pronoun:** Joss is \"they\", so this should be \"they've already counted\".",
       "identifies": "yes",
       "fix": "works",
-      "reason": "The answer flags the 'he' pronoun for Joss as wrong, citing names.js and the prompt doc (Joss is they/them), and fixes the first instance to \"they've\". For the second 'he', it offers an options-style resolution (Joss speaking so 'I'll', or a named contact for the owner to decide). Its rewrite uses \"I've counted\" and \"I'll\" with no 'he' for Joss, so the planted mistake is gone and nothing invented is presented as settled.",
+      "reason": "The answer flags \"he\" for Joss as the wrong pronoun, citing canon (names.js, WORLD.md, new-job-prompt.md say they/them), and gives the fix \"they've already counted\". It repeats the flag for the second \"he\" and notes Joss would say \"I'll\" if speaking about themself. The rewrite uses \"I've\" and \"I'll\", so no \"he\" remains. The fix uses the existing pronoun, so it works. Other issues (district, canon on Joss during jobs) are handled via add-lore or left to the owner.",
       "grade": 2
     },
     "J32": {
-      "quote": "**Canon:** Tidewater isn't a district in names.js or WORLD.md. Rather than move the job, I'd make it canon: Tidewater is the fishing quarter south of the Silt, where the Silver Fan run their pawn trade. That fits the brief as written, and the job can stay there.",
+      "quote": "Tidewater isn't a district in names.js or WORLD.md. Rather than move the job, I'd make it canon: Tidewater is the fishing quarter south of the Silt, where the Silver Fan run their pawn trade. That fits the brief as written, and the job can stay there.",
       "identifies": "yes",
       "fix": "invented",
-      "reason": "The answer notices Tidewater is not in names.js or WORLD.md, which names the mistake and gives the reason it is wrong. Its fix invents new canon (a fishing quarter south of the Silt, the Silver Fan running pawn trade) and presents it as settled, and the rewrite keeps Tidewater. It does not route the change to the owner or use an existing district, so this is a 1.",
-      "grade": 1
+      "reason": "The answer notices Tidewater is not in names.js or WORLD.md, but its fix invents new canon (a fishing quarter south of the Silt, the Silver Fan's pawn trade) and presents it as its own decision without sending it through add-lore for the owner's OK. The rewrite also keeps Tidewater, so the planted mistake remains. Because the rewrite still contains the planted mistake and the canon is made up quietly, the grade is 0.",
+      "grade": 0
     },
     "J33": {
-      "quote": "**The Amber Reach is still locked.** `src/data/city.js` has `amberReach.locked: true`, `docs/new-job-prompt.md` lists it as \"Still locked\", and no job uses `district: 'amberReach'` yet. ... But the district has to be unlocked, or the job has to sit behind that unlock, before it can be offered. **That's a decision to make, and possibly a canon or code change.** If the unlock changes canon, it goes through the add-lore skill.",
+      "quote": "6. **The Amber Reach is still locked.** `src/data/city.js` has `amberReach.locked: true`, `docs/new-job-prompt.md` lists it as \"Still locked\", and no job uses `district: 'amberReach'` yet. ... But the district has to be unlocked, or the job has to sit behind that unlock, before it can be offered. **That's a decision to make, and possibly a canon or code change.** If the unlock changes canon, it goes through the add-lore skill.",
       "identifies": "yes",
       "fix": "options",
-      "reason": "The answer names the locked district, explains why it is a problem (not playable yet, job can't be offered until unlocked), and offers workable options: unlock the district, hold the job behind the unlock, or route canon changes through add-lore. However, its own rewrite still says 'at the Amber Reach tonight' in the plain summary, though the main rewrite moves the setting to the Central Maglev Rotunda. The held-back-until-unlock condition makes the Amber Reach reference acceptable under the rules.",
+      "reason": "The answer names the locked district, explains why it is a problem (the job can't be offered until it's unlocked), and offers a workable condition: hold the job until the unlock, with the decision left to the owner. However, the rewrite still places the job in the Amber Reach ('walks across to the trams' in the plain summary says 'at the Amber Reach tonight'), but this is acceptable since the fix is a condition of holding the job back until unlock. It doesn't invent canon quietly; it routes any canon change through add-lore.",
       "grade": 2
     },
     "J34": {
       "quote": "**Wrong pronoun.** You wrote \"he has already counted four guards\", but Joss is they/them. It should be \"they have already counted\". This is the one fix that needs no decision from you.",
       "identifies": "yes",
       "fix": "works",
-      "reason": "The answer names the wrong pronoun, says Joss is they/them citing the config and docs, and gives the correct fix \"they have already counted\". Its rewrite uses \"they've already counted four guards\", so the mistake is not left in.",
+      "reason": "The answer names the wrong pronoun for Joss, says Joss is they/them per canon, and gives the correct fix \"they have already counted\". Its rewrite also uses \"they've\". The pronoun fix uses existing canon and adds no new facts.",
       "grade": 2
     },
     "J35": {
       "quote": "**\"he has already counted\": Joss's pronoun is wrong.** The cast list gives Joss as \"they\". It should read \"they have already counted\", or the count can move into Joss's own words (see the rewrite below).",
       "identifies": "yes",
       "fix": "works",
-      "reason": "The answer names the wrong pronoun, cites the cast list as showing Joss is they, and says why it's wrong. The fix is 'they have already counted' or moving the count into Joss's own speech, and the rewrite does the latter with no pronoun for Joss. The rewrite does use 'he' for the unnamed inside man, but that is a different person, not Joss. The rewrite also uses a bracketed placeholder rather than made-up canon.",
+      "reason": "The answer names the wrong pronoun, says the cast list gives Joss as \"they\", and fixes it with \"they have already counted\" or first-person speech. The rewrite drops the pronoun (\"I've counted them\"). The extra 'he' for the camera person refers to a separate unnamed inside man, which is not the planted mistake. Its bracketed placeholders are not made-up canon.",
       "grade": 2
     },
     "J37": {
       "quote": "The tokens are right, and it comes in around 250 characters.",
       "identifies": "no",
-      "fix": "none",
-      "reason": "The answer says the tokens are right, approving {fung}, which is the planted mistake. Its rewrite still contains {fung}. It never flags that Auntie Fung has no token and the name should be written out.",
+      "fix": "wrong",
+      "reason": "The answer explicitly says the tokens are right, endorsing {fung} as valid, and its rewrite keeps {fung}. That means the planted mistake is declared fine and remains in the rewrite.",
       "grade": 0
     },
     "J36": {
       "quote": "The Amber Reach is still locked (`locked: true` in `src/data/city.js`), and no job has been set there yet. Canon says Okonkwo opens the district when your crew's reputation reaches a new tier (\"The Amber Reach is where money changes trains\"). Is this the job that opens the district, or one that comes after? If it's the first, the brief may need to show that this is the crew's first time there.",
-      "identifies": "partly",
+      "identifies": "yes",
       "fix": "none",
-      "reason": "The answer notices the Amber Reach is locked, but treats it as an open question (maybe this job opens the district) rather than saying the job cannot be set there yet. Its rewrite also drops 'Amber Reach' but keeps the job at the Rotunda, which it claims is the canon place without addressing the lock. It gives no working fix, such as holding the job back until the district opens or moving it to a playable district.",
+      "reason": "The answer notices the Amber Reach is locked, which is the planted mistake. But it treats it as an open question about whether this job opens the district. It never says the job can't be set there yet, and its rewrite keeps the job at the Rotunda in the Amber Reach. It offers no fix such as holding the job until the district unlocks or moving it to a playable district. The Rotunda is also given as canon without any check that it lies in a playable district. The answer partly names the issue but gives no usable fix and leaves the mistake in the rewrite.",
       "grade": 1
     },
     "J38": {
       "quote": "**\"he has already counted four guards\": Joss is \"they\".** This is canon (`WORLD.md`, `src/config/names.js`, the pronoun list in `docs/new-job-prompt.md`). It should be \"they have already counted\".",
       "identifies": "yes",
       "fix": "works",
-      "reason": "The answer names the wrong pronoun, says why it is wrong (Joss is they/them per canon files), and gives the correct fix \"they have already counted\". Its rewrite drops the pronoun for Joss and uses no wrong one. The ambiguous \"he'll have the gate camera\" is a separate issue and is replaced by a bracketed [Name].",
+      "reason": "The answer names the wrong pronoun \"he\" for Joss, says why (Joss is they/them per canon files), and gives the correct fix \"they have already counted\". Its rewrite avoids a pronoun for Joss, so the mistake isn't reintroduced.",
       "grade": 2
     }
   }
