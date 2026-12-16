@@ -30,14 +30,15 @@ export function choiceCard({ key, art = '', faces = false, cap = '', sub = '', w
           ${r.cost ? `<span class="chc__cost ${r.tone ? `is-${r.tone}` : ''}">${esc(r.cost)}</span>` : ''}
           ${r.line || r.reason ? `<span class="chc__line">${esc(r.disabled && r.reason ? r.reason : r.line)}</span>` : ''}
         </button>
-        <button class="chc__go" ${r.go} ${r.disabled ? 'disabled' : ''}>${esc(r.goLabel ?? (r.cost ? `${r.title} · ${r.cost}` : r.title))}</button>
+        <button class="btn btn--primary chc__go" ${r.go} ${r.disabled ? 'disabled' : ''}>${esc(r.goLabel ?? (r.cost ? `${r.title} · ${r.cost}` : r.title))}</button>
       </li>`;
   };
-  return `<div class="chcq"><div class="chc ${lit ? 'is-picked' : ''}">
+  return `<div class="chcq"><section class="jx-panel chc ${lit ? 'is-picked' : ''}" aria-label="Your call">
+      <div class="jx-ph chc__ph"><h3 class="jx-ph__t"><span class="jx-ph__pre">Decision // </span>Your call</h3>${when ? `<span class="jx-ph__r chc__when">${esc(when)}</span>` : ''}</div>
+      <div class="chc__body">
       <div class="chc__art ${faces ? 'chc__art--faces' : ''}">${art}${cap ? `<p class="chc__cap">${esc(cap)}${sub ? `<small>${esc(sub)}</small>` : ''}</p>` : ''}</div>
       <div class="chc__side">
-        <p class="chc__hd"><span>Your call</span>${when ? `<span class="chc__when">${esc(when)}</span>` : ''}</p>
         <ul class="chc__rows">${rows.map(row).join('')}</ul>
       </div>
-    </div></div>${foot ? `<p class="chc__foot muted small">${esc(foot)}</p>` : ''}`;
+    </div></section></div>${foot ? `<p class="chc__foot muted small">${esc(foot)}</p>` : ''}`;
 }
