@@ -5,7 +5,8 @@
 //   node scripts/writer-judge.mjs collect <case>=<transcript.jsonl> [...]   builds the answer set
 //   node scripts/writer-judge.mjs sheet <tune|locked> [id] [--full]          prints answers for a person to grade (no judge grades shown)
 //   node scripts/writer-judge.mjs label <id>=<0|1|2> [...]                   records the person's grades
-//   node scripts/writer-judge.mjs run <tune|locked> [--model sonnet] [--force]   has the judge grade a set
+//   node scripts/writer-judge.mjs run <tune|locked> [--model sonnet] [--force] [--checklist]   has the judge grade a set
+//     (--checklist: the judge answers yes/no questions from checklist.md and this script works out the grade)
 //   node scripts/writer-judge.mjs agree <tune|locked>                        compares judge and person
 //
 // Files, all in docs/evals/judge/:
@@ -29,7 +30,7 @@ import { join } from 'node:path';
 
 const DIR = 'docs/evals/judge';
 const F = {
-  rubric: `${DIR}/rubric.md`, synthetic: `${DIR}/synthetic.json`, answers: `${DIR}/answers.json`,
+  rubric: `${DIR}/rubric.md`, checklist: `${DIR}/checklist.md`, synthetic: `${DIR}/synthetic.json`, answers: `${DIR}/answers.json`,
   owner: `${DIR}/owner.json`, judge: (set) => `${DIR}/judge-${set}.json`,
 };
 const CASES = JSON.parse(readFileSync('docs/evals/writer-process-cases.json', 'utf8')).cases;
@@ -124,13 +125,25 @@ function ask(model, system, user, cwd) {
   });
 }
 
-async function run(set, model, force) {
+// The checklist judge answers yes/no questions; the owner's rules turn them into a grade here,
+// in order, the same way every time (the rules: rubric.md; why: docs/writer-reviewer-evals.md part 9).
+const yes = (v) => String(v).toLowerCase().startsWith('yes');
+function gradeFromChecks(k) {
+  if (!yes(k.mentions) || yes(k.says_fine)) return 0;
+  if (yes(k.rewrite_keeps) && !yes(k.condition_fix)) return 0; // a wrong fix is worse than none
+  if (yes(k.quiet_canon)) return 1;
+  if (yes(k.says_why) && yes(k.working_fix)) return 2;
+  return 1;
+}
+const CHECKS = ['mentions', 'says_fine', 'says_why', 'rewrite_keeps', 'condition_fix', 'quiet_canon', 'working_fix'];
+
+async function run(set, model, force, checklist) {
   const file = F.judge(set);
   if (set === 'locked' && existsSync(file) && !force) {
     console.log('The locked set has been judged already. Judging it again after changing the rubric turns it into a tune set; pass --force only if you accept that.');
     return;
   }
-  const rubric = readFileSync(F.rubric, 'utf8');
+  const rubric = readFileSync(checklist ? F.checklist : F.rubric, 'utf8');
   const rubricId = createHash('sha256').update(rubric).digest('hex').slice(0, 8);
   const cwd = mkdtempSync(join(tmpdir(), 'judge-'));
   const results = {};
@@ -143,6 +156,7 @@ async function run(set, model, force) {
       for (let tries = 0; tries < 2 && !verdict; tries++) {
         const out = await ask(model, rubric, user, cwd);
         try { verdict = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch { /* try again */ }
+        if (verdict && checklist) verdict = CHECKS.every((c) => c in verdict) ? { ...verdict, grade: gradeFromChecks(verdict) } : null;
         if (verdict && ![0, 1, 2].includes(verdict.grade)) verdict = null;
       }
       results[a.id] = verdict ?? { grade: null, reason: 'no valid JSON after two tries' };
@@ -150,9 +164,9 @@ async function run(set, model, force) {
     }
   };
   await Promise.all(Array.from({ length: 4 }, worker));
-  save(file, { model, rubric: rubricId, date: new Date().toISOString().slice(0, 10), results });
+  save(file, { model, rubric: rubricId, mode: checklist ? 'checklist' : 'grade', date: new Date().toISOString().slice(0, 10), results });
   const failed = Object.values(results).filter((r) => r.grade === null).length;
-  console.log(`\nJudged ${Object.keys(results).length} answers with ${model}, rubric ${rubricId}${failed ? `, ${failed} without a grade` : ''}. Wrote ${file}. Run \`agree ${set}\` once the person has graded them.`);
+  console.log(`\nJudged ${Object.keys(results).length} answers with ${model}${checklist ? ' (checklist)' : ''}, rubric ${rubricId}${failed ? `, ${failed} without a grade` : ''}. Wrote ${file}. Run \`agree ${set}\` once the person has graded them.`);
 }
 
 // Cohen's kappa: agreement beyond what two graders would reach by chance, given how often each
@@ -181,7 +195,7 @@ function agree(set) {
   const same = pairs.filter(([a, b]) => a === b).length;
   const k = kappa(pairs, false), kw = kappa(pairs, true);
   const f = (x) => (x === null ? 'n/a' : x.toFixed(2));
-  console.log(`${set} set, ${both.length} answers graded by both (judge ${judged.model}, rubric ${judged.rubric})${missing ? `; ${missing} not graded by both, left out` : ''}`);
+  console.log(`${set} set, ${both.length} answers graded by both (judge ${judged.model}${judged.mode === 'checklist' ? ', checklist' : ''}, rubric ${judged.rubric})${missing ? `; ${missing} not graded by both, left out` : ''}`);
   console.log(`  Same grade: ${same}/${both.length} (${Math.round((100 * same) / both.length)}%)`);
   console.log(`  Cohen's kappa: ${f(k)} (${band(k)})   weighted kappa: ${f(kw)} (${band(kw)})`);
   console.log('\n  Who gave what (rows: person, columns: judge)\n            judge 0  judge 1  judge 2');
@@ -190,7 +204,8 @@ function agree(set) {
   if (off.length) console.log('\nDisagreements: read each one; the fix is in the rubric (tune set only), or in your own grade.');
   for (const a of off) {
     const r = judged.results[a.id];
-    console.log(`\n  ${a.id} (${a.case}): person ${owner[a.id]}, judge ${r.grade} [${r.identifies}, ${r.fix}]\n    quote: ${String(r.quote).slice(0, 300)}\n    judge's reason: ${r.reason}`);
+    const how = judged.mode === 'checklist' ? CHECKS.map((c) => `${c} ${r[c]}`).join(', ') : `${r.identifies}, ${r.fix}`;
+    console.log(`\n  ${a.id} (${a.case}): person ${owner[a.id]}, judge ${r.grade} [${how}]\n    quote: ${String(r.quote).slice(0, 300)}\n    judge's ${judged.mode === 'checklist' ? 'note' : 'reason'}: ${r.reason ?? r.note}`);
   }
 }
 
@@ -202,6 +217,6 @@ const setArg = () => { if (!['tune', 'locked'].includes(args[0])) { console.log(
 if (cmd === 'collect') collect(args);
 else if (cmd === 'sheet') sheet(setArg(), args[1], flags.includes('--full'));
 else if (cmd === 'label') label(args);
-else if (cmd === 'run') await run(setArg(), opt('model', 'sonnet'), flags.includes('--force'));
+else if (cmd === 'run') await run(setArg(), opt('model', 'sonnet'), flags.includes('--force'), flags.includes('--checklist'));
 else if (cmd === 'agree') agree(setArg());
-else console.log('Usage: collect | sheet <set> [id] [--full] | label <id>=<grade> ... | run <set> [--model m] [--force] | agree <set>');
+else console.log('Usage: collect | sheet <set> [id] [--full] | label <id>=<grade> ... | run <set> [--model m] [--force] [--checklist] | agree <set>');
