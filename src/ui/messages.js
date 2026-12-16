@@ -4,7 +4,8 @@ import { contractsOf, helpers, HELP, CONTRACT } from '../core/contracts.js';
 import { expeditionById } from '../core/expeditions.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
-import { raidChoices, raidPrice, canBuyOff, isGangRaid } from '../core/raids.js';
+import { raidChoices, raidPrice, canBuyOff, isGangRaid, raidWho } from '../core/raids.js';
+import { crewsOut } from '../core/away.js';
 import { HALL_SITES } from '../data/halls.js';
 import { NAMES } from '../config/names.js';
 import { money } from '../core/money.js';
@@ -15,8 +16,8 @@ import { pieceById } from '../core/builds.js';
 import { tierTag, perkList, apexHistory, spoilsCard, spoilsStrip } from './gear.js';
 import { badgeGlyph, badgeName, badgeColour } from './badges.js';
 import { TIERS } from '../data/gear.js';
-import { raidWhere, raidFacts } from './raidcards.js';
-import { esc, face, districtName, andList } from './shared.js';
+import { raidFacts, raidWhen } from './raidcards.js';
+import { esc, face, districtName, andList, hallLabel } from './shared.js';
 import { choiceCard, splitLabel, faceArt } from './choicecard.js';
 import { needsAnswer } from './nav.js';
 import { districtArt } from './districtArt.js';
@@ -93,7 +94,7 @@ export function renderMessage(m) {
       ${m.kind === 'expedition' ? renderExpeditionCall(m) : ''}
       ${m.kind === 'poach' ? renderPoach(m) : ''}
       ${m.kind === 'hall-offer' ? renderHallOffer(m) : ''}
-      ${m.kind === 'callin' && !m.resolved ? callButtons(m) : ''}
+      ${m.kind === 'callin' && !m.resolved ? renderCallIn(m) : ''}
       ${m.kind === 'raid' ? renderRaidCall(m) : ''}
       ${m.kind === 'raid-warning' ? renderRaidWarning(m) : ''}
       ${jobLink}`;
@@ -447,25 +448,26 @@ function renderFullLog(t) {
 }
 
 /** Renewal notice: the numbers, then Accept / Haggle / Refuse (or the outcome once decided). */
+/** A pay rise asked for (core/renewals.js): accept, haggle once, or refuse; the runner's face and what they are on now. */
 function renderRenewal(m) {
   const p = m.payload;
+  const op = state.crew.find((o) => o.id === p.opId);
+  const outcome = [p.haggleResult, p.outcome].filter(Boolean).map((t) => `<p>${p.outcome === t ? `<strong>${esc(t)}</strong>` : esc(t)}</p>`).join('');
+  if (m.resolved) return outcome;
   const pct = Math.round(p.discount * 100);
-  return `
-      <div class="riskcard">
-        <dl class="stats stats--deal">
-          <div><dt>Current wage</dt><dd>${money(p.current)}</dd></div>
-          <div><dt>Asking</dt><dd>${money(p.ask)}</dd></div>
-          <div><dt>Market value</dt><dd>${money(p.market)}</dd></div>
-        </dl>
-        ${p.reason === 'fame' ? '<p class="muted small">They became Renowned: the street knows the name. Loyal runners ask less often; greedy ones more.</p>'
-          : `<p class="muted small">Loyalty ${Math.round(p.loyalty * 100)}/100 (${p.jobs} job${p.jobs === 1 ? '' : 's'} with the crew), ${pct}% off the raise${pct >= 25 ? ' (the most loyalty buys)' : ''}.</p>`}
-        ${p.haggleResult ? `<p class="muted">${esc(p.haggleResult)}</p>` : ''}
-        ${p.outcome ? `<p><strong>${esc(p.outcome)}</strong></p>` : ''}
-      </div>
-      ${m.resolved ? '' : `<div class="stack">
-        ${m.options.map((o) => `<button class="btn ${o.id === 'accept' ? 'btn--primary' : o.id === 'refuse' ? 'btn--ghost' : ''}" data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}" ${o.disabled ? 'disabled' : ''}>${esc(o.id === 'accept' ? `Accept ${money(p.ask)} a week` : o.label)}</button>`).join('')}
-        <p class="muted small">Refusing: they stay, but their head isn't in it for four weeks (−1 on their rolls), then they ask again.</p>
-      </div>`}`;
+  const go = (id) => `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(id)}"`;
+  const line = {
+    accept: `Up from ${money(p.current)}. The market pays ${money(p.market)}.`,
+    haggle: 'Your best talker rolls to bring it down. Once only.',
+    refuse: 'They stay, but their head isn\'t in it for four weeks, then they ask again.',
+  };
+  const rows = m.options.map((o) => ({ id: o.id, title: o.id === 'accept' ? 'Accept' : o.id === 'haggle' ? 'Haggle' : splitLabel(o.label)[0],
+    cost: o.id === 'accept' ? `${money(p.ask)} a week` : o.id === 'refuse' ? '−1 on their rolls' : '', tone: o.id === 'accept' ? 'out' : o.id === 'refuse' ? 'risk' : '',
+    line: line[o.id] ?? '', go: go(o.id), disabled: !!o.disabled, reason: o.id === 'haggle' ? 'Already haggled.' : '' }));
+  return `${outcome}${choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(p.current)} a week` : '',
+    when: 'Before the day moves on', rows,
+    foot: p.reason === 'fame' ? 'They became Renowned: the street knows the name. Loyal runners ask less often; greedy ones more.'
+      : `Loyalty ${Math.round(p.loyalty * 100)}/100 (${p.jobs} job${p.jobs === 1 ? '' : 's'} with the crew), ${pct}% off the raise${pct >= 25 ? ' (the most loyalty buys)' : ''}.` })}`;
 }
 
 /** Joss's specialisation offer (core/specialisations.js): what each one does, then take it or not yet. */
@@ -503,6 +505,22 @@ function fightRows(m, give) {
     { id: 'auto', title: 'Let them fight it', line: 'Steady orders, a report back.', go: go('auto'), disabled: busy, reason: 'A job is on: finish it first.' },
     { id: 'give', title: give.title, line: give.line, cost: give.cost ?? '', tone: 'risk', go: go('give'), goLabel: give.label },
   ];
+}
+
+/**
+ * A crew's call from a job out (core/away.js) as a picture card (2026-12-16): the crew's faces; a fight call offers Watch the fight
+ * and Let them fight it, any other call Take the call. Today's cards keep callButtons.
+ */
+function renderCallIn(m) {
+  const out = crewsOut(state).find((c) => c.jobId === m.payload?.jobId);
+  const ops = (out?.crewIds ?? []).map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
+  const id = esc(m.payload.jobId);
+  const rows = isFightCall(m)
+    ? [{ id: 'watch', title: 'Watch the fight', line: 'You see it live and give the orders.', go: `data-action="take-call" data-id="${id}"` },
+      { id: 'let', title: 'Let them fight it', line: 'On their orders, a report back.', go: `data-action="let-fight" data-id="${id}"` }]
+    : [{ id: 'take', title: 'Take the call', line: 'You hear what came up and make the call.', go: `data-action="take-call" data-id="${id}"` }];
+  return choiceCard({ key: m.id, art: faceArt(ops), faces: true, cap: out?.name ?? '', sub: out?.crew ?? '',
+    when: isFightCall(m) ? 'Until you carry on' : 'They hold until we answer', rows });
 }
 
 /** A long-serving runner asks to retire (core/retirement.js): stay one more season, or let them go. */
@@ -567,27 +585,22 @@ function renderRetirement(m) {
 
 function renderBuildOffer(m) {
   const p = m.payload;
-  return `
-      <div class="riskcard">
-        ${p.ids.map((id) => `<p><button class="termlink" data-action="piece-tip" data-id="${esc(m.id)}|${esc(id)}" aria-expanded="${V.pieceTip === `${m.id}|${id}`}">${esc(pieceById(id).name)}</button></p>
-        ${V.pieceTip === `${m.id}|${id}` ? `<div class="tipcard" role="note"><strong>${esc(pieceById(id).name)}</strong><p>${esc(pieceById(id).desc)}</p></div>` : ''}`).join('')}
-        ${p.outcome ? `<p><strong>${esc(p.outcome)}</strong></p>` : '<p class="muted small">Tap a name for details. Each runner can choose one move and one payload; neither choice can be changed. Choose "Not yet" and Joss asks again in two weeks.</p>'}
-      </div>
-      ${m.resolved ? '' : `<div class="stack">
-        ${m.options.map((o) => `<button class="btn ${o.id === 'later' ? 'btn--ghost' : 'btn--primary'}" data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}">${esc(o.label)}</button>`).join('')}
-      </div>`}`;
+  if (m.resolved) return p.outcome ? `<p><strong>${esc(p.outcome)}</strong></p>` : '';
+  const op = state.crew.find((o) => o.id === p.opId);
+  const rows = m.options.map((o) => ({ id: o.id, title: o.label, line: o.id === 'later' ? 'Joss asks again in two weeks.' : pieceById(o.id)?.desc ?? '',
+    go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"` }));
+  return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op?.role ?? '', when: 'No deadline', rows,
+    foot: 'Each runner can choose one move and one payload; neither choice can be changed.' });
 }
 
 function renderSpecOffer(m) {
   const p = m.payload;
-  return `
-      <div class="riskcard">
-        ${p.ids.map((id) => `<p><strong>${esc(SPECIALISATIONS[id].name)}</strong> · ${esc(SPECIALISATIONS[id].desc)}</p>`).join('')}
-        ${p.outcome ? `<p><strong>${esc(p.outcome)}</strong></p>` : '<p class="muted small">One specialisation each, for good. "Not yet" and Joss asks again in two weeks.</p>'}
-      </div>
-      ${m.resolved ? '' : `<div class="stack">
-        ${m.options.map((o) => `<button class="btn ${o.id === 'later' ? 'btn--ghost' : 'btn--primary'}" data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}">${esc(o.label)}</button>`).join('')}
-      </div>`}`;
+  if (m.resolved) return p.outcome ? `<p><strong>${esc(p.outcome)}</strong></p>` : '';
+  const op = state.crew.find((o) => o.id === p.opId);
+  const rows = m.options.map((o) => ({ id: o.id, title: SPECIALISATIONS[o.id]?.name ?? o.label, line: o.id === 'later' ? 'Joss asks again in two weeks.' : SPECIALISATIONS[o.id]?.desc ?? '',
+    go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"` }));
+  return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op?.role ?? '', when: 'No deadline', rows,
+    foot: 'One specialisation each, for good.' });
 }
 
 /** The police at a hall's door (core/raids.js): hold it, walk out the back, or pay where they take it. */
@@ -595,14 +608,14 @@ function renderRaidCall(m) {
   const raid = (state.raids ?? []).find((r) => r.id === m.payload.raidId);
   if (!raid) return '';
   if (m.resolved) return m.payload.outcome ? `<p><strong>${esc(m.payload.outcome)}</strong></p>` : '';
-  return `
-      <div class="stack raidcall">
-        ${raidWhere(raid)}
-        ${raidChoices(state, raid).map((c) => `
-        <button class="choice ${c.exit ? 'choice--exit' : ''} ${(raid.plan === 'hold' && c.id === 'hold') || (raid.plan === 'clear' && c.id === 'withdraw') ? 'is-plan' : ''}" data-action="decide" data-id="${esc(m.id)}" data-option="${esc(c.id)}" ${c.disabled ? 'disabled' : ''}>
-          <strong>${esc(c.label)}${(raid.plan === 'hold' && c.id === 'hold') || (raid.plan === 'clear' && c.id === 'withdraw') ? ' · your plan' : ''}</strong><span>${esc(c.disabled && c.reason ? `${c.reason}. ${c.cost}` : c.cost)}</span>
-        </button>`).join('')}
-      </div>`;
+  const planned = raid.plan === 'hold' ? 'hold' : raid.plan === 'clear' ? 'withdraw' : null;
+  const rows = raidChoices(state, raid).map((c) => {
+    const [title, cost] = splitLabel(c.label);
+    return { id: c.id, title: c.id === planned ? `${title} · your plan` : title, cost, tone: c.id === 'pay' ? 'out' : '', line: c.cost,
+      go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(c.id)}"`, disabled: c.disabled, reason: c.reason ? `${c.reason}. ${c.cost}` : '' };
+  });
+  return choiceCard({ key: m.id, art: districtArt(raid.district) ?? '', cap: hallLabel(raid.district).replace(/^the /, ''), sub: `${raidWho(raid)} · ${districtName(raid.district)}`,
+    when: 'They need your call now', rows, start: planned });
 }
 
 /** A raid warning: what's coming, and where the police take money, the price to call it off. */
@@ -611,11 +624,16 @@ function renderRaidWarning(m) {
   const words = `<p class="body">${crewLinks(m.body)}</p>`; // the facts come first, then the words (a short screen shows the useful part, 2026-12-03)
   if (!raid || raid.done) return words + (raid?.outcome ? `<p class="muted small">It's over: ${esc({ paid: 'paid off', held: 'we held the hall', withdrew: 'we walked out' }[raid.outcome] ?? raid.outcome)}.</p>` : '');
   const price = raidPrice(state, raid);
+  // Where they take money, the answer is a picture card (2026-12-16): the hall, and one row to pay them off before they come.
+  const pay = canBuyOff(state, raid) && !raid.answer && !raid.called;
   return `
-      ${raidFacts(raid)}
+      ${pay ? '' : raidFacts(raid)}
       ${words}
+      ${pay ? choiceCard({ key: m.id, art: districtArt(raid.district) ?? '', cap: hallLabel(raid.district).replace(/^the /, ''), sub: `${raidWho(raid)} · ${raidWhen(raid)}`,
+        when: `They come ${raidWhen(raid)}`,
+        rows: [{ id: 'pay', title: isGangRaid(raid) ? 'Settle' : 'Pay them off', cost: money(price), tone: 'out', line: 'Nobody will come.',
+          go: `data-action="raid-pay" data-id="${esc(raid.id)}"`, disabled: state.cash < price, reason: 'Not enough cash.' }] }) : ''}
       <div class="stack">
-        ${canBuyOff(state, raid) && !raid.answer && !raid.called ? `<button class="btn btn--primary" data-action="raid-pay" data-id="${esc(raid.id)}" ${state.cash < price ? 'disabled' : ''}>${isGangRaid(raid) ? 'Settle' : 'Pay them off'} · ${money(price)}</button>` : ''}
         ${raid.answer === 'paid' ? `<p class="small"><strong>${isGangRaid(raid) ? 'Settled' : 'Paid off'} (${money(raid.paid)}).</strong> Nobody will come.</p>` : ''}
         <button class="btn rbtn" data-action="goto" data-id="city:map">See it on the City map</button>
       </div>
@@ -630,19 +648,13 @@ function renderRaidWarning(m) {
 /** Fixer notice at high heat: pay to cool it, or let it ride (the next job's first crisis roll is −1). */
 function renderHeatNotice(m) {
   const p = m.payload;
-  const short = heatChoices(state, m)[0].disabled;
-  return `
-      <div class="riskcard">
-        <dl class="stats">
-          <div><dt>Heat${p.district ? ` · ${esc(districtName(p.district))}` : ''}</dt><dd>${p.district ? heatIn(state, p.district) : state.heat}/10</dd></div>
-          <div><dt>Fixer</dt><dd>${money(p.cost)}</dd></div>
-          <div><dt>Cash</dt><dd>${money(state.cash)}</dd></div>
-        </dl>
-        ${p.outcome ? `<p><strong>${esc(p.outcome)}</strong></p>` : ''}
-      </div>
-      ${m.resolved ? '' : `<div class="stack">
-        <button class="btn btn--primary" data-action="decide" data-id="${esc(m.id)}" data-option="pay" ${short ? 'disabled' : ''}>${esc(short ? `Pay the fixer (${money(p.cost)}: not enough cash)` : `Pay the fixer ${money(p.cost)} · heat −${p.cools}`)}</button>
-        <button class="btn btn--ghost" data-action="decide" data-id="${esc(m.id)}" data-option="ride">Let it ride</button>
-        <p class="muted small">Letting it ride costs nothing now. The next job you start is watched: −${WATCHED_PENALTY} on its first crisis roll, then it's gone. Jobs stay open either way.</p>
-      </div>`}`;
+  if (m.resolved) return p.outcome ? `<p><strong>${esc(p.outcome)}</strong></p>` : '';
+  const [pay] = heatChoices(state, m);
+  const go = (id) => `data-action="decide" data-id="${esc(m.id)}" data-option="${id}"`;
+  return choiceCard({ key: m.id, art: (p.district && districtArt(p.district)) || '', cap: p.district ? `Heat in ${districtName(p.district)}` : 'Heat',
+    sub: `${p.district ? heatIn(state, p.district) : state.heat}/10 · cash ${money(state.cash)}`, when: 'Before the day moves on',
+    rows: [
+      { id: 'pay', title: 'Pay the fixer', cost: money(p.cost), tone: 'out', line: `The questions stop. Heat there −${p.cools}.`, go: go('pay'), disabled: pay.disabled, reason: 'Not enough cash.' },
+      { id: 'ride', title: 'Let it ride', cost: `−${WATCHED_PENALTY} on the next job's first crisis roll`, tone: 'risk', line: 'Costs nothing now. The next job you start is watched, then it\'s gone.', go: go('ride') },
+    ], foot: 'Jobs stay open either way.' });
 }

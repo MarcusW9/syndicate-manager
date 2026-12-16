@@ -20,9 +20,11 @@ export const faceArt = (ops, size = 124) => ops.map((o) => portrait(o, { size })
  * key: what the lit row is remembered by (the message id). art: an <svg>/<img> string. faces: true when art is a row of portraits.
  * cap, sub: the caption over the picture's foot. when: the deadline on the right of "Your call". rows: [{ id, title, line, cost,
  * tone ('out' | 'in' | 'risk' | ''), go: the button's attributes (data-action ...), goLabel, disabled, reason }]. foot: a muted line.
+ * start: the row lit until the player taps one (a raid's planned answer); one row is always lit.
  */
-export function choiceCard({ key, art = '', faces = false, cap = '', sub = '', when = '', rows, foot = '' }) {
-  const lit = rows.length === 1 ? rows[0].id : (V.choicePick?.startsWith(`${key}|`) ? V.choicePick.slice(key.length + 1) : null);
+export function choiceCard({ key, art = '', faces = false, cap = '', sub = '', when = '', rows, foot = '', start = null }) {
+  const picked = V.choicePick?.startsWith(`${key}|`) ? V.choicePick.slice(key.length + 1) : null;
+  const lit = rows.length === 1 ? rows[0].id : picked ?? start; // picked is '' once a lit row is tapped out
   const row = (r) => {
     const on = r.id === lit;
     return `<li class="chc__row ${on ? 'is-on' : ''} ${r.disabled ? 'is-off' : ''}">
