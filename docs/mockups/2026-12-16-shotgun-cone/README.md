@@ -55,7 +55,7 @@ shows the cone and who is in it before Go; no friendly fire.
 > also depend on his health etc"
 
 Settled: the draft cone from cover (25° either side, reach 160, full damage within 60, a quarter at 160). Stepping out to close in is the
-runner's own call. Claude's proposal for that call, to confirm, follows the sniper's (`core/fight.js sniperMoves`):
+runner's own call. The rule for that call (Claude's proposal; owner: "Use this rule") follows the sniper's (`core/fight.js sniperMoves`):
 
 | Risk level | Steps out on their own when |
 | --- | --- |
