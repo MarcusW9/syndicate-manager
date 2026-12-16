@@ -15,6 +15,26 @@ What the repo already has going for it (checked 2026-11-13):
 
 **Read with this:** `drafts/REVIEW-2026-11-13.md`, the code review for the phone made the same day. It measured several things this plan depends on; its item numbers are cited below as (review N).
 
+## Review, 2026-12-16 (Android added, the game to be sold)
+
+The owner now wants to sell the game on the App Store **and Google Play**. Changes to the plan below, from a review that day:
+
+1. **The repo is public and the web build is the whole game.** No licence file, so copyright is the owner's, but anyone can play it free or rebuild it. Before launch: make the repo private (GitHub Pages from a private repo needs a paid plan), and make the web build a demo (where it stops is a design decision for the log).
+2. **Android is in scope** (decision 5, now yes): handle the hardware back button (Capacitor's App plugin; by default it closes the app), Google's 12-tester, 14-day closed test for a new personal account, Google's yearly target-version rule, the IARC age questionnaire, the Data safety form, and a cheap Android phone for testing.
+3. **Landscape, not a portrait lock.** Phase 2's "lock to portrait" predates the 2026-11-19 rule that landscape on a phone matters; support both.
+4. **Built since the plan, to check in the app:** fight sound (`ui/sound.js`: audio starts only after a tap; the silent switch must mute it), the board's Web Worker (`ui/boardwork.js`, loaded from inside the app), and the baked art shipped in the bundle.
+5. **Heat and battery** on long hands-off runs and fights: add a real older phone to the Phase 1 long-run check.
+6. **Native feel:** light haptics on key moments, no text selection or long-press menu on controls, no rubber-band scroll on the main view.
+7. **Price model (decision 2), recommended:** a one-off paid app (about £4.99-6.99), the web build as the demo. That needs no purchase code; a free download with an unlock would add in-app purchase and a restore button.
+8. **Store checklist additions:** the EU trader details (address, phone and email shown on the store page; use a business address, not a home one), and a privacy policy (draft: `drafts/privacy-policy.md`).
+9. **Teaching the game** before release: `drafts/PROPOSAL-tutorial.md`.
+
+**Where saves live (owner's question, 2026-12-16).** On the web, saves are in the browser's storage for the site. Safari can delete a site's storage after about a week without a visit, unless the site is added to the Home Screen, which is one more reason export matters on the web. In the app they become ordinary files in the app's private folder on the phone, as native games do (games also use a small settings store or a database, and some add iCloud or Google sync; not at launch here, decision 6).
+
+- **iOS:** keep saves in `Library/Application Support` (hidden from the player, included in iCloud and computer backups) rather than `Documents`, so a player can't delete or move a live save by accident from the Files app. Exports go through the share sheet (Save to Files, AirDrop, Mail). Optionally, an `Exports` folder in `Documents` shown in the Files app (`UIFileSharingEnabled`, `LSSupportsOpeningDocumentsInPlace`), so exported saves appear under On My iPhone.
+- **Android:** the app's internal storage, included in Google's automatic app backup (up to 25 MB; keep `allowBackup` on). Exports through the share sheet or the system file picker.
+- **Export and import stay** exactly as today's file (the same `migrate` reads it), so a save moves between web, iPhone and Android.
+
 ## Decisions for the owner
 
 | # | Decision | Recommendation | Status |
@@ -23,7 +43,7 @@ What the repo already has going for it (checked 2026-11-13):
 | 2 | Price model: paid app, free, or free with a paid unlock | Decide before Phase 2. A paid app needs no purchase code. Anything bought inside the app must use Apple's in-app purchase. (`DESIGN.md` open question "Monetisation".) | open |
 | 3 | Does the web version stay live after the app ships? | Yes, as the free demo and the route for existing saves. Needs the release rule in Phase 3. | open |
 | 4 | Analytics | Start with Apple's own (no code, no privacy cost). Build the event layer with nothing attached. Add a service only when a question needs it (see Analytics). | open |
-| 5 | Android later? | If yes, Capacitor covers it with the same code. | open |
+| 5 | Android later? | If yes, Capacitor covers it with the same code. | **yes** (owner, 2026-12-16) |
 | 6 | iCloud sync between a player's devices | Not at launch. Device backups already protect saves; sync adds conflict bugs. | open |
 | 7 | Final names (title, city, districts in `src/config/names.js`) | Must be final and checked for trademark clashes before submission. | open |
 
@@ -56,7 +76,7 @@ Cheap, needs no Mac, and everything it fixes also improves the web game.
 - Fix the app's WebView address (scheme and hostname) on day one and never change it. Anything stored by the WebView is tied to it.
 - Plugins expected: Filesystem (saves), Share (export a save), App (pause and resume events), Status Bar, Splash Screen. Haptics is optional.
 - Oldest iOS supported: **16**, set by the CSS and JavaScript already in use (review 9). State it in the Xcode project and the store listing.
-- Lock to portrait unless the phone audit shows landscape works.
+- Support portrait and landscape (review 2026-12-16, item 3; was: lock to portrait).
 - Things to test only on a device: the keyboard pushing the layout, rubber-band scrolling, the notch and home bar, the swipe-back gesture, text selection and the long-press menu on buttons.
 
 ### Phase 3 · Saves (the part that must not go wrong)
@@ -66,7 +86,7 @@ Two separate problems.
 **A. Where saves live in the app.**
 
 - Not in the WebView's `localStorage`: iOS can clear it when the phone is short on space.
-- Store each key as a file in the app's Documents folder. That folder is included in the phone's iCloud and computer backups, so a new phone restores the saves with no code from us.
+- Store each key as a file in the app's private folder (`Library/Application Support` on iOS, internal storage on Android; review 2026-12-16). Both are included in the phone's backups, so a new phone restores the saves with no code from us.
 - The three storage functions are synchronous and native storage is not, so this is more than swapping three functions: `main.js` loads and mounts at once, and prefs are read while screens draw (review 2). Keep the rest of `save.js` untouched by: reading every save key into memory at start, before the first screen is drawn; serving reads from memory; writing through to disk in the background.
 - Write safely: write to a temporary file, then rename over the old one, so a crash mid-write cannot leave half a save. The per-slot backup stays as the second line of defence.
 - Flush pending writes when the app goes to the background (the App plugin's pause event). iOS may kill a backgrounded app at any time.
