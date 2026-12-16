@@ -232,10 +232,10 @@ function withOffer(seed = 4) {
   return s;
 }
 
-test('City has Map · Districts · Tongs, no Places buttons, and the Book link on each', async () => {
+test('City has Map · Districts · Tongs · Runners, no Places buttons, and the Book link on each', async () => {
   const app = await boot();
   app.click('nav', 'city');
-  for (const t of ['map', 'districts', 'tongs']) {
+  for (const t of ['map', 'districts', 'tongs', 'runners']) {
     app.click('city-tab', t);
     assert.match(app.html(), new RegExp(`data-action="city-tab" data-id="${t}" aria-pressed="true"`));
     assert.match(app.html(), /data-action="book"/, `Book from ${t}`);
@@ -334,26 +334,38 @@ test('a free name opens in Crew › Leads from City › Tongs, and Back returns 
   assert.equal(app.win.scrollY, 300);
 });
 
-test('a name in a tong: read-only profile on City › Tongs, View in Leads opens their recruitment page, Back returns to the profile with current state', async () => {
+test('a name in a tong opens in place on City with its tabs; the Deal has the buyout; Back keeps the tab and returns to the tong (2026-12-16)', async () => {
   const state = withOffer();
   const app = await boot({ state });
   const tong = rivalView(state).tiers[0].tongs[0];
   const name = tong.names[0];
-  const cardId = findCard(state, name.id).id;
   app.click('nav', 'city');
   app.click('city-tab', 'tongs');
   app.click('tong-page', tong.id);
   app.click('tong-name', name.id);
-  assert.doesNotMatch(app.html(), /What it would take|sign-name|scout-send/);
-  assert.match(app.html(), new RegExp(`data-action="lead-name" data-id="${cardId}"`));
-  app.click('lead-name', cardId);
-  assert.equal(app.tab(), 'crew');
-  assert.match(app.html(), /Buyout to /, 'the existing buyout to their tong');
-  assert.match(app.html(), /data-action="back">‹ Back to the tongs/);
-  app.click('back');
+  assert.equal(app.tab(), 'city', 'the page opens where it was tapped');
+  assert.match(app.html(), /data-action="name-tab" data-id="overview" aria-pressed="true"/);
+  assert.doesNotMatch(app.html(), /View in Leads|data-action="lead-name"/);
+  app.click('name-tab', 'deal');
   assert.equal(app.tab(), 'city');
-  assert.doesNotMatch(app.html(), /What it would take/);
-  assert.match(app.html(), /View in Leads/);
+  assert.match(app.html(), /Buyout to /, 'the existing buyout to their tong');
+  assert.match(app.html(), /data-action="scout-send"|Nobody is free|full picture/);
+  app.click('back');
+  assert.match(app.html(), /data-action="tong-name"/, 'back on the tong page');
+  app.click('tong-name', name.id);
+  assert.match(app.html(), /data-action="name-tab" data-id="overview" aria-pressed="true"/, 'a name opened afresh starts on Overview');
+});
+
+test('Runners is the Anchor\'s list as its own City tab; a link to the list from elsewhere lands on it', async () => {
+  const app = await boot();
+  app.click('nav', 'city');
+  app.click('city-tab', 'runners');
+  assert.match(app.html(), /The Anchor&#39;s Book|The Anchor's Book/);
+  assert.doesNotMatch(app.html(), /class="cx-back"/, 'a tab, not a page: no Back');
+  app.click('city-tab', 'tongs');
+  assert.doesNotMatch(app.html(), /data-action="tong-page" data-id="book"/, 'no Book card on Tongs any more');
+  app.click('tong-page', 'book');
+  assert.match(app.html(), /data-action="city-tab" data-id="runners" aria-pressed="true"/);
 });
 
 test('signing from Leads pays the usual price, and Back lands past the pages of the person who just joined', async () => {

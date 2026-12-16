@@ -158,7 +158,7 @@ export function placeLabel(ui) {
   const kind = pageKind(ui);
   if (!kind) {
     const sub = ui[SUB_KEY[ui.screen]];
-    return { city: { map: 'City', districts: 'Districts', tongs: 'Tongs' }, tong: { halls: 'Halls', armoury: 'the Armoury' }, crew: { roster: 'Roster', leads: 'Leads', wall: 'the Wall' }, jobs: { board: 'Jobs', heists: 'Heists', side: 'Side work', clients: 'Clients' } }[ui.screen]?.[sub] ?? TAB_NAMES[ui.screen] ?? 'back';
+    return { city: { map: 'City', districts: 'Districts', tongs: 'Tongs', runners: 'Runners' }, tong: { halls: 'Halls', armoury: 'the Armoury' }, crew: { roster: 'Roster', leads: 'Leads', wall: 'the Wall' }, jobs: { board: 'Jobs', heists: 'Heists', side: 'Side work', clients: 'Clients' } }[ui.screen]?.[sub] ?? TAB_NAMES[ui.screen] ?? 'back';
   }
   if (kind === 'tong' || kind === 'name') return 'the tongs';
   return { message: 'the message', plan: 'the job', sidePlan: 'the side job', client: 'the client', runner: 'the runner', recruit: 'the lead', leadName: 'the lead', book: 'the Book', hall: 'the hall', hallBuild: 'the build', district: 'the district' }[kind];

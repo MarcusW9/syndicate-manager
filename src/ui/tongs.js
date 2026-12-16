@@ -1,11 +1,12 @@
 // The other tongs on screen (C1b; DESIGN.md 2026-11-08 "No league"): City › Tongs, a tong's page, a name's
-// read-only profile and Names on the street, plus The Word's lines for Monday's briefing. Recruiting a name
-// (scouting, what it would take, Sign) is on Crew › Leads (renderLeadName, leadNames; navigation rework 2026-11-09). Reads `rivalView`
+// page (Overview · Deal · Career) and Names on the street, plus The Word's lines for Monday's briefing. Recruiting a name
+// (scouting, what it would take, Sign) is the Deal tab of a name's page, the same page in City and Crew › Leads (namePage, 2026-12-16; leadNames). Reads `rivalView`
 // only: word keys in, wording from data/rivals.js out. No numbers, no order beyond tier.
 import { rivalView } from '../core/rivals.js';
 import { bookView, bookEntry } from '../core/book.js';
 import { scoutGrade } from '../core/reads.js';
 import { V } from './view.js';
+import { subTabs } from './shared.js';
 import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, persuasionHelps } from '../core/dossier.js';
 import { availability } from '../core/crew.js';
 import { dossierOf } from '../core/dossier.js';
@@ -119,7 +120,7 @@ function bookPage(state, back, filter = 'all') {
       <li class="watchrow ${n.yours ? 'is-own' : ''}">
         ${n.yours ? faceOfOurs(state, n.name, 44) : n.id ? faceOfCard(state, n.id, 44) : ''}
         <span class="watchrow__who">${nameBtn(n)}<span class="small muted">${esc(where(n))}</span></span>
-        ${n.id && !n.yours ? `<button class="btn" data-action="lead-name" data-id="${esc(n.id)}">Scout ›</button>` : ''}
+        ${n.id && !n.yours ? `<button class="btn" data-action="tong-name" data-id="${esc(n.id)}" data-tab="deal">Scout ›</button>` : ''}
       </li>`).join('')}</ul>` : '';
   const quiet = v.gone.length ? `<p class="small muted">Off the list this month: ${esc(v.gone.map((g) => g.name).join(', '))}.</p>` : '';
   return `<section class="jx-panel tongs bookpage cx-bookpanel" aria-label="The Anchor's Book">
@@ -300,9 +301,9 @@ function tongPage(state, view, id, back) {
 }
 
 
-/** One free name as a row that opens them in Leads. `tail` is the label on the right. */
+/** One free name as a row that opens their page in place, on its Deal (2026-12-16; it opened Crew › Leads before). `tail` is the label on the right. */
 function freeRow(state, o, tail) {
-  return `<li><button class="tongcard" data-action="lead-name" data-id="${esc(o.id)}" data-style="free">
+  return `<li><button class="tongcard" data-action="tong-name" data-id="${esc(o.id)}" data-tab="deal" data-style="free">
     ${faceOfCard(state, o.id)}
     <span class="tongcard__what"><span class="tongcard__name">${esc(o.name)}</span>
       <span class="small muted">${esc([o.role, FAME_LINE[o.fame], o.tong ?? (o.from ? `lately of ${o.from}` : 'between tongs')].join(' · '))}</span>
@@ -310,16 +311,16 @@ function freeRow(state, o, tail) {
     <span class="tongcard__go">${tail} ›</span></button></li>`;
 }
 
-/** This month's free name, and (E2) the names a house in trouble has let go, all open in Leads. */
+/** This month's free name, and (E2) the names a house in trouble has let go: each opens their page here (and they are listed in Leads too). */
 function freeNamesBlock(state, view) {
-  const rows = [...(view.offer ? [freeRow(state, view.offer, 'In Leads')] : []), ...view.sale.map((n) => freeRow(state, n, n.listed ? SCREEN_TEXT.saleListed : SCREEN_TEXT.sale))];
+  const rows = [...(view.offer ? [freeRow(state, view.offer, 'Free name')] : []), ...view.sale.map((n) => freeRow(state, n, n.listed ? SCREEN_TEXT.saleListed : SCREEN_TEXT.sale))];
   return rows.length ? `<h2>Free names</h2><ul class="list list--plain tongs__list">${rows.join('')}</ul>` : '';
 }
 
 /** One new name (the intake, 2026-12-06): who, how old in words, where from; on the right the street's talk, or who signed them. */
 function intakeRow(state, n) {
   const line = n.tong ? fill(INTAKE_TEXT.signed, { tong: n.tong }) : n.talk ? INTAKE_TEXT.talk[n.talk] : INTAKE_TEXT.open;
-  return `<li><button class="tongcard${n.talk && !n.tong ? ' tongcard--talk' : ''}" data-action="lead-name" data-id="${esc(n.id)}" data-style="${n.tong ? 'tong' : 'free'}">
+  return `<li><button class="tongcard${n.talk && !n.tong ? ' tongcard--talk' : ''}" data-action="tong-name" data-id="${esc(n.id)}"${n.tong ? '' : ' data-tab="deal"'} data-style="${n.tong ? 'tong' : 'free'}">
     ${faceOfCard(state, n.id)}
     <span class="tongcard__what"><span class="tongcard__name">${esc(n.name)}</span>
       <span class="small muted">${esc([n.role, n.age].join(' · '))}</span>
@@ -392,16 +393,9 @@ function knowParts(r) {
 }
 const goneCard = (back) => `<section class="panel tongs"><button class="linkbtn" data-action="back">‹ ${esc(back)}</button><h1 class="cityhead">Gone</h1><p class="small muted">${esc(SIGN_REASON.gone)}</p></section>`;
 
-/**
- * City › Tongs: a name's read-only profile (navigation rework, 2026-11-09): who they are, who they are with,
- * what we know. No price, no scouting, no Sign: those are on Crew › Leads, one tap away.
- */
+/** City › Tongs (or Runners): a name's page, opened in place (2026-12-16: the same page as on Leads, Overview first). */
 function nameProfile(state, slugId, back) {
-  const card = findCard(state, slugId);
-  if (!card) return goneCard(back);
-  const r = readFor(state, card);
-  const k = knowParts(r);
-  return namePanel(state, card, r, k, back) + knowPanel(r, k, `<button class="jx-foot" data-action="lead-name" data-id="${esc(card.id)}">View in Leads ›<span>Price, scouting and Sign</span></button>`);
+  return namePage(state, slugId, back, 'overview');
 }
 
 /**
@@ -435,46 +429,101 @@ const knowPanel = (r, k, foot = '', read = '') => `<section class="jx-panel tong
   </section>`;
 
 /**
- * Crew › Leads: recruiting a name, free or in another tong: what we know, what it would take, who could go and
- * watch them, and Sign (core/dossier.js: the rules are unchanged, only the place moved).
+ * What it would take to sign a name (core/dossier.js approachFor: the rules are unchanged): the readouts, the lines, Sign or why
+ * not, and who could go and watch them. Shared by the Deal tab and the price box.
  */
-export function renderLeadName(state, slugId, back = 'Leads') {
-  const card = findCard(state, slugId);
-  if (!card) return goneCard(back);
-  const r = readFor(state, card);
+function dealParts(state, card, r) {
   const a = approachFor(state, card.id);
   const out = (state.sideOut ?? []).some((x) => x.scout === card.id);
   const premium = a.premium > 0 ? 'They would want a bit more than they are worth to be convinced.' : "They'd come for the going rate.";
   const helps = persuasionHelps(persuasion(state, card)).map((k) => PERSUADE_TEXT.parts[k]).filter(Boolean); // what drew them, in words (2026-12-09)
   const top = helps.slice(0, 3); // the three biggest
   const drew = top.length ? `${PERSUADE_TEXT.lead} ${top.length > 1 ? `${top.slice(0, -1).join(', ')} and ${top.at(-1)}` : top[0]}.` : PERSUADE_TEXT.none;
-  const wageLine = a.reason === 'head' ? '' : `<div class="cx-reads cx-deal__reads">
-      ${readout('They want', `${r.level === 'sharper' || r.level === 'full' ? money(a.wage) : `about ${money(a.shown)}`} a week`)}
-      ${readout('Signing fee', money(a.fee))}
-      ${a.buyout ? readout(`Buyout to ${r.tong}`, money(a.buyout)) : ''}
-      ${readout('All in, today', `<b class="cx-deal__total">${money(a.total)}</b>`)}</div>`;
+  const want = `${r.level === 'sharper' || r.level === 'full' ? money(a.wage) : `about ${money(a.shown)}`} a week`;
   const free = state.crew.filter((o) => !o.freelance && o.condition?.injury !== 'dead' && availability(state, o).ok);
   const scout = a.reason === 'head' ? '' : r.level === 'full' ? '<p class="small muted">We have the full picture.</p>'
     : out ? scoutBar(state, card.id)
     : free.length ? `<h2>Send someone to watch them (two days)</h2><div class="namebtns">${free.map((o) => `<button class="btn" data-action="scout-send" data-id="${esc(`${r.id}|${o.id}`)}">${esc(o.handle)}</button>`).join('')}</div>`
     : '<p class="small muted">Nobody is free to go and watch them.</p>';
-  // In City's instrument look (2026-12-05, owner: "do the Leads page in the same style"): the name's panel and What we know as on
-  // City's profile, with a Deal panel between them (on wide screens, under the name): the price as readouts, Sign, and scouting.
-  const k = knowParts(r);
   const sign = a.ok ? `<button class="btn btn--primary signbtn" data-action="sign-name" data-id="${esc(r.id)}">Sign ${esc(r.name)} · ${money(a.total)}</button>` : `<p class="small cx-deal__no">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`;
-  const deal = `<section class="jx-panel tongs cx-file cx-deal" aria-label="What it would take">
-    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Deal // </span>What it would take', a.ok ? 'Can sign today' : 'Not today', a.ok ? 'var(--dsp-teal)' : '#e2a23f')}
-    ${wageLine}
-    <div class="cx-file__body">${a.reason === 'head' ? '' : `${r.head ? `<p class="small cx-deal__head">${esc(fill(HEAD_DEAL.line, { tong: r.tong ?? '' }))}</p>` : ''}<p class="small muted">${esc(premium)}</p><p class="small muted cx-deal__drew">${esc(drew)}</p>`}${sign}${scout}</div>
+  const headLine = r.head ? `<p class="small cx-deal__head">${esc(fill(HEAD_DEAL.line, { tong: r.tong ?? '' }))}</p>` : '';
+  return { a, premium, drew, want, scout, sign, headLine, status: a.ok ? 'Can sign today' : 'Not today', light: a.ok ? 'var(--dsp-teal)' : '#e2a23f' };
+}
+
+/** The Deal tab: the price as readouts, the lines, Sign, and scouting. */
+function dealPanel(r, d) {
+  const { a } = d;
+  const reads = a.reason === 'head' ? '' : `<div class="cx-reads cx-deal__reads">
+      ${readout('They want', d.want)}
+      ${readout('Signing fee', money(a.fee))}
+      ${a.buyout ? readout(`Buyout to ${r.tong}`, money(a.buyout)) : ''}
+      ${readout('All in, today', `<b class="cx-deal__total">${money(a.total)}</b>`)}</div>`;
+  return `<section class="jx-panel tongs cx-file cx-deal" aria-label="What it would take">
+    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Deal // </span>What it would take', d.status, d.light)}
+    ${reads}
+    <div class="cx-file__body">${a.reason === 'head' ? '' : `${d.headLine}<p class="small muted">${esc(d.premium)}</p><p class="small muted cx-deal__drew">${esc(d.drew)}</p>`}${d.sign}${d.scout}</div>
   </section>`;
-  // The read (development and its notes) sits in What we know here, so the Deal and Sign fit the first screen (2026-12-10, owner:
-  // "bottom left doesn't fit in first viewport").
-  return `<div class="jx cx cx-page cx-lead">${namePanel(state, card, r, k, back, false)}${deal}${knowPanel(r, k, '', readBody(r, k))}</div>`;
+}
+
+/** The price box under the name card (owner's pick, docs/mockups/2026-12-16-name-tabs A2 with the price): on Overview and Career, as FM shows value and wage under a player. */
+function priceBox(r, d) {
+  const { a } = d;
+  const reads = a.reason === 'head' ? '' : `<div class="cx-reads cx-price__reads">${readout('They want', d.want)}${readout('All in, today', `<b class="cx-deal__total">${money(a.total)}</b>`)}</div>`;
+  return `<section class="jx-panel tongs cx-file cx-price" aria-label="The price">
+    ${panelHead('', `<span class="jx-ph__pre" aria-hidden="true">Price // </span>${esc(d.status)}`, '', d.light)}
+    ${reads}
+    <div class="cx-file__body">${a.reason === 'head' ? d.headLine : ''}${d.sign}<button class="linkbtn cx-price__more" data-action="name-tab" data-id="deal">The whole deal and scouting ›</button></div>
+  </section>`;
+}
+
+/** The Career tab: what the street remembers. Thin until they are ours (their record shows then). */
+function careerPanel(state, card, r) {
+  const slate = bookLine(state, card.runnerId ?? card.id);
+  const from = originLine(card);
+  const before = r.from && r.tong !== r.from ? `Lately of ${r.from}.` : from ? `${from.replace(/^./, (c) => c.toUpperCase())}.` : 'Not known yet.';
+  return `<section class="jx-panel tongs cx-file cx-career" aria-label="Career">
+    ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Career // </span>What the street remembers', r.stats ? 'Scouted' : 'Street word only')}
+    <div class="cx-file__body">
+      <div class="cx-reads cx-career__reads">${readout('Standing', esc(String(FAME_LINE[r.fame] ?? '?').replace(/^./, (c) => c.toUpperCase())))}${readout('Running with', esc(r.tong ?? 'Between tongs'))}</div>
+      <h2>The Anchor's Book</h2><p class="small">${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : 'Not on the list this month.'}</p>
+      <h2>Before</h2><p class="small">${esc(before)}</p>
+      <p class="small muted">Their jobs, wins and the rest of their record show once they are ours.</p>
+    </div>
+  </section>`;
+}
+
+const NAME_TABS = [['overview', 'Overview'], ['deal', 'Deal'], ['career', 'Career']];
+
+/**
+ * A name's page, the same wherever it opens (2026-12-16, owner: "View in Leads" went to another tab for the same page plus a deal;
+ * pick A2 with the price box in docs/mockups/2026-12-16-name-tabs): City's boxed sub-tabs Overview · Deal · Career with a status
+ * line, the name card with the price box under it (not on Deal, which has the whole deal), and the tab on the right. It opens
+ * on `first` (Overview from City, Deal from Leads) unless a tab was picked (V.nameTab, kept by Back).
+ */
+function namePage(state, slugId, back, first) {
+  const card = findCard(state, slugId);
+  if (!card) return goneCard(back);
+  const r = readFor(state, card);
+  const k = knowParts(r);
+  const d = dealParts(state, card, r);
+  const tab = NAME_TABS.some(([t]) => t === V.nameTab) ? V.nameTab : first;
+  const know = { ...k, gear: '<h2>Skills and gear</h2><p class="small muted">We see their skills and gear once they are ours.</p>' };
+  const right = tab === 'deal' ? dealPanel(r, d) : tab === 'career' ? careerPanel(state, card, r) : knowPanel(r, know, '', readBody(r, k));
+  return `<div class="jx cx cx-namepage">
+    <div class="jx-head cx-namepage__head">${subTabs(`${r.name}'s page`, 'name-tab', NAME_TABS, tab)}<p class="jx-status">${esc(r.tong ?? 'Between tongs')} · ${esc(d.status)}</p></div>
+    <div class="cx-namepage__side">${namePanel(state, card, r, k, back, false)}${tab === 'deal' ? '' : priceBox(r, d)}</div>
+    <div class="cx-namepage__main">${right}</div>
+  </div>`;
+}
+
+/** Crew › Leads: a name's page (the same as City's), opened on the Deal (scouting, what it would take, Sign) unless `first` says otherwise. */
+export function renderLeadName(state, slugId, back = 'Leads', first = 'deal') {
+  return namePage(state, slugId, back, first);
 }
 
 /**
  * Crew › Leads' names: this month's free name, and anyone in a tong we are watching or have sent someone to
- * watch. A name reached from a City profile is opened directly (lead-name), so the list stays short.
+ * watch. A name reached from City opens there in place, so the list stays short.
  */
 export function leadNames(state) {
   const view = rivalView(state);
@@ -492,15 +541,10 @@ export function leadNames(state) {
     <span class="tongcard__go">${sp ? `Day ${sp.day}/${sp.of}` : tail} ›</span></button></li>`; };
   const fresh = view.intake.filter((n) => n.fresh && n.id !== o?.id && !watching.some((w) => w.id === n.id)); // the intake's unsigned names (2026-12-06)
   const rows = [...(o ? [row(o, 'Free name')] : []), ...fresh.map((n) => row(n, n.talk ? INTAKE_TEXT.talk[n.talk] : 'New')), ...sale.map((n) => row(n, n.listed ? SCREEN_TEXT.saleListed : SCREEN_TEXT.sale)), ...watching.map((n) => row(n, 'Scouted'))];
-  return rows.length ? `<h2>Names</h2><p class="muted small">Free names, and anyone in another tong we have an eye on. A name from the street can be opened from City › Tongs.</p><ul class="list list--plain tongs__list rx-leadgrid">${rows.join('')}</ul>` : '';
+  return rows.length ? `<h2>Names</h2><p class="muted small">Free names, and anyone in another tong we have an eye on. Any name can also be opened from City › Tongs or the Book.</p><ul class="list list--plain tongs__list rx-leadgrid">${rows.join('')}</ul>` : '';
 }
 
-/** The Book card: a large S, the title, one line. */
-function bookCard(state) {
-  return `<button class="tongcard bookcard slatecard" data-action="tong-page" data-id="book" data-style="elder"><span class="slatecard__s" aria-hidden="true">#</span><span class="tongcard__what"><span class="tongcard__name">The Anchor's Book</span><span class="small muted">${esc(bookView(state).published ? 'The elders\' list of the city\'s fifty best, this month' : BOOK_TEXT.empty)}</span></span><span class="tongcard__go">Open ›</span></button>`;
-}
-
-/** City › Tongs: the Book, the ladder, come and gone, house cards by tier, then Names on the street. `openId` opens one tong's page, or `name:<id>` a name's profile. */
+/** City › Tongs: the ladder, come and gone, house cards by tier, then Names on the street. `openId` opens one tong's page, or `name:<id>` a name's profile. */
 export function renderTongs(state, openId = null, back = 'City', bookFilter = 'all', pyramidOpen = null) {
   const view = rivalView(state);
   assignSeals([tongNameOf(state), ...view.ladder.flatMap((r) => r.tongs.map((t) => t.name))]);
@@ -508,29 +552,28 @@ export function renderTongs(state, openId = null, back = 'City', bookFilter = 'a
   if (openId?.startsWith('name:')) return nameProfile(state, openId.slice(5), back);
   if (openId) { const page = tongPage(state, view, openId, back); if (page) return page; }
   // The city pyramid (step 2, 2026-12-05): the pyramid and one division's table replace the ladder, and only that division's houses follow.
-  const pyr = state.pyramid ? pyramidBlock(state, pyramidOpen) : ''; // empty without rivals (pyramidView is null)
-  if (pyr) {
+  // The rest of the list rides in the pyramid's column (pyramidBlock `more`), so a desktop shows it all in one screen (2026-12-15).
+  if (state.pyramid) {
     const ids = openTongIds(state, pyramidOpen);
     const open = view.tiers.flatMap(({ tongs }) => tongs).filter((t) => ids.has(t.id)).sort((a, b) => (a.name < b.name ? -1 : 1));
     const name = pyramidOpen == null ? state.pyramid.division : pyramidOpen;
-    return `<section class="tongs">
-    <h2 class="tongs__title">The other tongs</h2>
-    <p class="small muted">${esc(PYRAMID_TEXT.intro)}</p>
-    ${pyr}
-    ${bookCard(state)}
-    ${movesBlock(state, view)}
+    const more = `${movesBlock(state, view)}
     ${freeNamesBlock(state, view)}
     ${intakeBlock(state, view)}
     ${open.length ? `<h2 class="tongs__tier">${esc(fill(PYRAMID_TEXT.housesIn, { name: divName(name).replace(/^The /, '') }))}</h2><ul class="list list--plain tongs__list">${open.map((t) => tongCard(state, t)).join('')}</ul>` : ''}
     <h2>Names on the street</h2>
     ${namesList(state, view.names)}
-    <p class="small muted">${esc(ELDER_LINE)}</p>
+    <p class="small muted">${esc(ELDER_LINE)}</p>`;
+    const pyr = pyramidBlock(state, pyramidOpen, more); // empty without rivals (pyramidView is null)
+    if (pyr) return `<section class="tongs tongs--pyr">
+    <h2 class="tongs__title">The other tongs</h2>
+    <p class="small muted tongs__intro">${esc(PYRAMID_TEXT.intro)}</p>
+    ${pyr}
   </section>`;
   }
   return `<section class="tongs">
     <h2 class="tongs__title">The other tongs</h2>
     <p class="small muted">Peers, not gangs: they work, hire and rise like us, and the city talks about them. Nobody keeps a table; you hear where you stand.</p>
-    ${bookCard(state)}
     ${ladderBlock(state, view)}
     ${movesBlock(state, view)}
     ${freeNamesBlock(state, view)}
