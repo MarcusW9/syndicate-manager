@@ -1,7 +1,8 @@
 // A decision as one picture card (owner, 2026-12-16; mockup B of docs/mockups/2026-12-16-option-cards/, after Football Manager's kit
 // choice): the picture of what is being decided on the left (on top on a phone) with a caption, and the choices as rows beside it.
 // A row is tapped to light it and show its one solid button; the button does the choice (tap, never hover: iOS). With one row it
-// starts lit. Each row's button is always in the page, hidden until its row is lit, so its action and wording stay one place.
+// starts lit. Each row's button is always in the page, hidden until its row is lit, so its action and wording stay one place. The
+// button says "Confirm ›" (the row already names the choice); its aria-label names the choice in full.
 import { V } from './view.js';
 import { portrait } from './art.js';
 import { esc } from './shared.js';
@@ -30,7 +31,7 @@ export function choiceCard({ key, art = '', faces = false, cap = '', sub = '', w
           ${r.cost ? `<span class="chc__cost ${r.tone ? `is-${r.tone}` : ''}">${esc(r.cost)}</span>` : ''}
           ${r.line || r.reason ? `<span class="chc__line">${esc(r.disabled && r.reason ? r.reason : r.line)}</span>` : ''}
         </button>
-        <button class="btn btn--primary chc__go" ${r.go} ${r.disabled ? 'disabled' : ''}>${esc(r.goLabel ?? (r.cost ? `${r.title} · ${r.cost}` : r.title))}</button>
+        <button class="btn btn--primary chc__go" ${r.go} ${r.disabled ? 'disabled' : ''} aria-label="${esc(r.goLabel ?? (r.cost ? `${r.title} · ${r.cost}` : r.title))}">Confirm<span class="chc__arr" aria-hidden="true">›</span></button>
       </li>`;
   };
   return `<div class="chcq"><section class="jx-panel chc ${lit ? 'is-picked' : ''}" aria-label="Your call">
