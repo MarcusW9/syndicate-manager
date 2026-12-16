@@ -7,7 +7,7 @@ runner's call, and the look (the pump's recoil and a brass shell on every blast,
 
 `shotguns.js` holds the drawings (pure SVG strings, drawn like `ui/art.js`'s gear: flat planes, hard light from the right, no outlines;
 the 96×32 frame, muzzle right; shells in the 64×64 square); `build.mjs` writes the static `index.html` and takes `desktop.png` (1440
-wide) and `phone.png` (390 wide). Run: `node docs/mockups/2026-12-16-shotgun/build.mjs`.
+wide) and `phone.png` (390 wide). Run: `node docs/mockups/2026-12-16-shotgun/build.mjs`. Shown to the owner as the artifact "Shotgun: frames, shells, rules" (https://claude.ai/artifact/RqS67y1MsgPpNNw8Sx53U2).
 
 ## Round 1 (2026-12-16)
 
