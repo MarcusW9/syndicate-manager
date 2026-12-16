@@ -38,3 +38,11 @@ now**, revisited once the sims have set the base shotgun.
 
 All four frames; **Shotgun** with **sweeper** as the street word; the pieces **Slug**, **Knocked Back** and **Both Barrels** (not Door
 Breaker); the rules and the lore as proposed. Next: stage 2, the item (`.claude/skills/add-weapon/SKILL.md`).
+
+## Round 3 (2026-12-16): built from parts, in the game
+
+The owner sent four reference pictures and asked: "More design variations. Make shotguns somewhat component based so there can be various combinations. Then start building". The item is now built (`GEAR.shotgun`, save v132), and its looks are rolled from parts the way the Liner's are: stock, action, barrel, magazine, shroud, muzzle, sight and side panel (`SHOTGUN_PARTS` in `src/data/gearLooks.js`, `core/looks.js shotgunParts`, drawn by `src/ui/shotgunart.js`).
+
+- Two frames come from the pictures: the **Pug** (the stubby twin-bore pistol) and the **Crane** (the long slug gun with the looping skeleton rail). The energy gun's glowing ring and the ornate pump's lattice panel and perforated shroud are parts any frame can roll.
+- Round 1's Ferryman is now the **Gangway** (the Ferryman is a canon client, Leung Ka-wai); `shotguns.js` was renamed to match. Rounds 1 and 2 are otherwise kept as they were.
+- The top of `index.html` now shows six rolls a frame, drawn by the game's own code (`build.mjs` imports it). The game's gallery is `docs/screenshots/2026-12-16-shotgun/75-shotgun-gallery.png`.

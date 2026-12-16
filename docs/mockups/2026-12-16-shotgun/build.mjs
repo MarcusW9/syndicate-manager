@@ -3,6 +3,9 @@
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { FRAMES, shells, spentShell } from './shotguns.js';
+import { createNewGame } from '../../../src/core/state.js';
+import { rollLook } from '../../../src/core/looks.js';
+import { shotgunBuild } from '../../../src/ui/shotgunart.js';
 
 const out = new URL('.', import.meta.url).pathname;
 const STASH = { light: '#f2b544', neon: '#3de8d8' }; // the safehouse's sodium lamp; the stash's default chrome
@@ -16,6 +19,14 @@ const ground = (w, h, light) => {
 const wide = (shape, o) => `<svg viewBox="0 0 96 32" aria-hidden="true">${ground(96, 32, o.light)}${shape(o)}</svg>`;
 const square = (shape, o) => `<svg viewBox="0 0 64 64" aria-hidden="true">${ground(64, 64, o.light)}${shape(o)}</svg>`;
 const tierName = { standard: 'Street · Standard', verified: 'Verified', white: 'Clinic white', black: 'Black' };
+
+const S = createNewGame({ seed: 7, startCrew: 'fresh' });
+const ROUNDS = ['gangway', 'twodoors', 'typhoon', 'duckbill', 'pug', 'crane'].map((fr) => {
+  const got = [];
+  for (let i = 0; got.length < 6 && i < 4000; i++) { const tier = got.length % 2 ? 'verified' : 'standard'; const r = rollLook(S, `r3-${fr}-${i}`, tier, 'shotgun'); if (r.look.frame === fr) got.push({ ...r, tier }); }
+  const tiles = got.map((r) => `<figure><svg viewBox="0 0 96 32" aria-hidden="true">${ground(96, 32, STASH.light)}${shotgunBuild({ ...STASH, look: r.look })}</svg><figcaption><b>${r.name}</b> <span>${r.tier}</span></figcaption></figure>`).join('');
+  return `<section class="card"><header><h2>${fr === 'twodoors' ? 'Two Doors' : fr[0].toUpperCase() + fr.slice(1)}</h2><span class="kick">${got.length} rolls</span></header><div class="ws">${tiles}</div></section>`;
+}).join('');
 
 const frameCard = (f) => {
   const [a, b] = f.tiers;
@@ -67,9 +78,13 @@ const html = `<!doctype html>
 </style>
 <style>.ws { display: grid; gap: 8px; margin-top: 10px; } .ws svg { display: block; width: 100%; height: auto; } .ss { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 8px; margin-top: 10px; } .ss svg { display: block; width: 100%; height: auto; } @media (min-width: 720px) { .ws { grid-template-columns: 1fr 1fr 1fr; } }</style>
 </head><body><main>
-<div><h1><small>Mockup · 2026-12-16 · not in the game</small>The shotgun</h1>
+<div><h1><small>Mockup · 2026-12-16 · round 3: built in the game</small>The shotgun</h1>
 <p class="lede">A new weapon archetype for close rooms and crowds: a real cone of shot, everyone in it hit, the nearest hardest. Four frames drawn like the game's guns (flat planes, hard light from the right, no outlines; the 96×32 gear frame, muzzle right), each street and pro, in the stash under sodium light and on a runner under magenta. Then the shells, why a shotgun in Lantern Bay, names, and the item's rules for you to pick from.</p></div>
 
+<h3>Round 3: built from parts (the game's own drawings)</h3>
+<p class="lede">The owner's pictures asked for combinations, so every shotgun is now rolled from parts on a frame: stock, action, barrel, magazine, shroud, muzzle, sight and side panel. Two frames came from the pictures: the <b>Pug</b> (the stubby twin-bore pistol) and the <b>Crane</b> (the long slug gun with the looping rail and skeleton stock). The glowing ring muzzle and the lattice panel are parts any frame can roll. The pump frame is now the <b>Gangway</b> (the Ferryman is a canon client). Every gun below is drawn by <code>src/ui/shotgunart.js</code> from a roll by <code>core/looks.js</code>, street and verified by turns.</p>
+${ROUNDS}
+<h3>Rounds 1 and 2 (kept as they were)</h3>
 <h3>Already decided</h3>
 <div class="cols">
 <section class="card"><header><h2>The cone</h2><span class="kick">owner, 2026-12-13 and 12-16</span></header><ul>
@@ -100,7 +115,7 @@ const html = `<!doctype html>
 <section class="card"><header><h2>The reason</h2><span class="kick">proposed lore, not canon yet</span></header><ul>
   <li>The city's rule (WORLD.md, Weapons and drones): <i>"Owning one isn't the crime; being noticed using one is."</i> A shotgun is the loudest thing in a crew's bag, so it is the gun for <b>when being noticed has already happened</b>: the stairwell, the container corridor, the back room of a noodle shop, where a rifle is too long and a sidearm too little.</li>
   <li><b>Nothing to match:</b> a smooth barrel leaves no rifling on its shot, so forensics can tie a bullet to a gun but not a handful of pellets. The Harbour Police know the sound; they rarely get the gun.</li>
-  <li><b>Boarding guns:</b> the ferries and lighters out of the Docks kept a pump gun by the gangway for anyone who came aboard uninvited. The Ferryman is the one they kept.</li>
+  <li><b>Boarding guns:</b> the ferries and lighters out of the Docks kept a pump gun by the gangway for anyone who came aboard uninvited. The Gangway is the one they kept.</li>
 </ul></section>
 <section class="card"><header><h2>What's in one</h2><span class="kick">pro frames</span></header><ul>
   <li><b>Choke ring:</b> a magnetic collar at the muzzle that shapes the spread, and draws the cone in the shooter's optic. That is why the round screen can show the cone before Go: the gun shows its shooter the same thing.</li>
@@ -114,7 +129,7 @@ const html = `<!doctype html>
   <li><span class="tag tag--rec">Pick</span><b>Shotgun</b> for the item, plain like Sidearm and Rifle, with <b>sweeper</b> as the street word in lines ("bring the sweeper"): it clears a room.</li>
   <li><b>Scattergun</b>: older, a little cowboy.</li>
   <li><b>Sweeper</b> as the item name itself, as the Liner was.</li>
-  <li>Each gun also gets a two-word name like the rifles and bows: finish word + frame noun. <i>Harbour Ferryman, Rust Two Doors, Hazard Typhoon, Ice Duckbill.</i></li>
+  <li>Each gun also gets a two-word name like the rifles and bows: finish word + frame noun. <i>Harbour Gangway, Rust Two Doors, Hazard Typhoon, Ice Duckbill.</i></li>
 </ul></section>
 <section class="card"><header><h2>The item</h2></header><ul>
   <li><b>¥1,200</b> for a Standard one, weapon slot: between a sidearm (¥600) and the assault rifle (¥1,800). The rarity multiplies it, as for every item (<code>data/gear.js TIERS</code>): Verified ¥3,000 (the shelf's better one, +1 damage), and from jobs only, Custom ¥4,200, Premium ¥6,000, Apex ¥9,600. From the weekly shelf like the bow and the Liner; not in the loot pools, so no drop odds move.</li>
@@ -133,7 +148,7 @@ const html = `<!doctype html>
   <li><span class="tag tag--new">Later</span><b>Door Breaker</b>: a crisis choice for a crew with a shotgun carrier, through a locked door, loud. Job rules, not fight rules.</li>
 </ul></section>
 <section class="card"><header><h2>Built from parts</h2><span class="kick">as the rifles, sidearms and Liners</span></header><ul>
-  <li>Proposed for the build, not drawn yet: each frame stays recognisable and the parts vary round it, looks only, owned guns keep their look.</li>
+  <li>Built in round 3 (above): each frame stays recognisable and the parts vary round it, looks only, owned guns keep their look.</li>
   <li><b>Stock</b>: full, folding, sawn to a grip, skeleton. <b>Magazine</b>: tube, box, drum, shell carrier on the stock. <b>Muzzle</b>: plain, choke ring, duckbill, brake, hacksawed. <b>Top</b>: bead, red dot, readout, heat shield.</li>
   <li>The dress is the Liners': a decal, a readout, tape on street ones.</li>
 </ul></section>

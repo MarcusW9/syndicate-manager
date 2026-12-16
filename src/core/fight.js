@@ -186,6 +186,7 @@ export function runnerOf(op, approach, seat = 0) {
     assault: !melee && !!w.assault, // an assault rifle in hand (2026-12-10): Suppress, a player order (FIGHT.suppress)
     // The Liner (the laser blaster, 2026-12-10): `liner` gates Bank and its own moves (moveOf); `bankHit` is a bank's hit (one damage
     // less), `overHit` Overcharge's (two more); `beam` is the stage's look (the beam's colour; picture only).
+    shotgun: !melee && !!w.shotgun, // the shotgun (2026-12-16): loud, heat once a fight
     liner: !melee && !!w.liner, beam: beamLook(op, !melee && !!w.liner),
     bankHit: !melee && w.liner ? hitOf(Math.max(1, w.damage - LINER.bankLess)) : null, overHit: !melee && w.liner ? hitOf(w.damage + LINER.overMore) : null,
     stringer: !melee && !!w.bow && !!specEffect(op, 'stringer'), // a Stringer with a bow in hand (2026-12-07): First arrow and Ghost kills read it
@@ -1746,6 +1747,7 @@ export function playRound(b, rng) {
     const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'rend' ? { rend: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
     if (e.out || e.fled) { if (!mode) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
     if (!close && !r.bow) b.quiet = false; // a gun went off (Ghost kills: a bow, a blade or fists are quiet)
+    if (!close && r.shotgun && !b.shotgunHeard) { b.shotgunHeard = true; b.heat += GEAR.shotgun.heat ?? 0; } // the blast is heard: once a fight (2026-12-16)
     if (!close && r.liner && !b.linerSeen) { b.linerSeen = true; b.heat += GEAR.liner.heat ?? 0; } // the beam is seen: once a fight (2026-12-10)
     const value = sv(r, close ? 'closeCombat' : r.aim ?? 'combat') + (close ? r.closeRoll ?? 0 : -atClose(b, r, e)) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0) + (aloneIn(b, r) ? r.lone.hit : 0)
       + bornHit(b, r, e) + (close && duelIn(b, r) ? r.duel.hit : 0); // the born traits after Lone Wolf and the Duelist (2026-12-10)

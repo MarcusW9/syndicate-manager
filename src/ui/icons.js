@@ -34,6 +34,7 @@ const PATHS = {
   nunchaku: '<path d="M3 15l8 0M15 9l6-5"/><path d="M11 15q2 0 2-2t2-4"/>', // two rods on a chain (2026-12-02)
   bow: '<path d="M7 3q9 9 0 18"/><path d="M7 3v18"/><path d="M4 12h17l-3-2.5M21 12l-3 2.5"/>', // a strung bow and an arrow (2026-12-07)
   liner: '<path d="M3 9h11v5H3z"/><path d="M6 14l-1 5h3l1-5M14 11.5h7"/><path d="M17 9.5l1.5 2-1.5 2"/>', // a blaster and its beam (2026-12-10)
+  shotgun: '<path d="M2 11h4l1-1h14v3H9l-1 1H6l-1.5 5h-3L3 13H2z"/><path d="M11 13v2h6v-2"/>', // a pump gun: stock, barrel, the pump under it (2026-12-16)
   vest: '<path d="M8 3L4 6v14h16V6l-4-3-4 3z"/><path d="M12 6v14M7 11h3M14 11h3"/>', // plates on a vest
   drone: '<rect x="9" y="10" width="6" height="4" rx="1"/><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 7.5l2 2.5M17 7.5l-2 2.5M12 14v3"/>', // a quadcopter
   deck: '<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18M8 9h4M8 12h6"/>', // a deck

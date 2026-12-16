@@ -38,10 +38,10 @@ function choke(x, y, h, light, c) {
 /** A barrel: a long tube with a lit top line, ending at x + w. */
 const barrel = (x, y, w, h, fill, light) => block(x, y, w, h, fill, light, h / 2);
 
-// --- 1. Ferryman: the pump gun, a full stock and a tube magazine under the barrel. The ferries out of the Docks kept one by the gangway
+// --- 1. Gangway (round 1's Ferryman, renamed 2026-12-16: the Ferryman is a canon client): the pump gun, a full stock and a tube magazine under the barrel. The ferries out of the Docks kept one by the gangway
 // for boarders; the name stuck. Street: dark wood gone grey at the edges, a taped stock, a bare grey receiver, a wooden pump. Verified:
 // black polymer, a ribbed pump, the shell readout on the receiver and a choke ring at the muzzle in the carrier's chrome colour.
-export function ferryman({ tier, light, neon }) {
+export function gangway({ tier, light, neon }) {
   const p = pro(tier);
   const wood = p ? '#24282f' : '#5a3a26';
   const metal = p ? '#2b3038' : '#7c838d';
@@ -182,7 +182,7 @@ export function spentShell({ light }) {
 }
 
 export const FRAMES = [
-  { id: 'ferryman', name: 'Ferryman', kind: 'pump gun', draw: ferryman, tiers: ['standard', 'verified'],
+  { id: 'gangway', name: 'Gangway', kind: 'pump gun', draw: gangway, tiers: ['standard', 'verified'],
     line: 'The common one. The ferries out of the Docks kept a pump gun by the gangway for boarders, and the name stuck. Street: dark wood gone grey, a taped stock, a wooden pump. Verified: black polymer, a ribbed pump, the shell readout on the receiver, a choke ring at the muzzle.' },
   { id: 'twoDoors', name: 'Two Doors', kind: 'sawn-off double', draw: twoDoors, tiers: ['standard', 'verified'],
     line: 'Both barrels cut short and the stock cut to a grip: it goes under a coat. Two doors for the two shells, and for what it does to one. Street: blued steel gone brown, a hacksaw-ragged muzzle, wire round the grip. Verified: black lacquer, gold scroll, a red cord and a jade bead on the lever.' },

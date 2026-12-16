@@ -574,3 +574,18 @@ test('a v115 save: the shelf\'s rifles and sidearms gain parts, owned guns keep 
   for (const o of a.armoury.offers.filter((x) => x.type === 'rifle' || x.type === 'pistol')) assert.ok(o.look.parts?.dress, `${o.type} on the shelf has parts`);
   assert.deepEqual(a.stash.at(-1), before, 'an owned rifle is untouched');
 });
+
+// 2026-12-16: the shotgun (v132). An old save's armoury gets this week's shotguns at once, built from parts; its other shelves stay as they were.
+test('a v131 save: the armoury gains a shelf of shotguns and keeps its guns', async () => {
+  const { ARMOURY_STOCK } = await import('../src/data/gearLooks.js');
+  const s = createNewGame({ seed: 4 });
+  s.armoury.offers = s.armoury.offers.filter((o) => o.type !== 'shotgun');
+  const guns = structuredClone(s.armoury.offers);
+  s.version = 131;
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  const shotguns = loaded.armoury.offers.filter((o) => o.type === 'shotgun');
+  assert.equal(shotguns.length, ARMOURY_STOCK.shotgun.standard + ARMOURY_STOCK.shotgun.verified);
+  for (const o of shotguns) assert.ok(o.name && o.look?.frame && o.look.parts);
+  assert.deepEqual(loaded.armoury.offers.filter((o) => o.type !== 'shotgun'), guns);
+});
