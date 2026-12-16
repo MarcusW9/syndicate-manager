@@ -1463,6 +1463,10 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
 .gearrow__art svg { display: block; width: 100%; height: 100%; }
 .gearrow__art svg.gearart--square { width: var(--cell); height: var(--cell); }
 .gearrow__art:has(svg.gearart--half) { width: calc(var(--cell) * 2); } /* a sidearm's two-cell frame (2026-12-10) */
+/* A kit (trauma, ghost) takes one bag space, so a one-cell frame (owner, 2026-12-16: "ghost kit is too big, trauma kit too");
+   every frame sits centred in the 3-cell column ("gun should be centered in the container"). :where keeps the stash's own sizes winning. */
+.gearrow__art:where(:has(svg.gearart--square)) { width: var(--cell); }
+.gearrow > .gearrow__art { justify-self: center; align-self: center; }
 .loadout__pic:has(svg.gearart--half) svg { width: auto; aspect-ratio: 2 / 1; }
 .gearrow:has(.gearrow__art) { grid-template-columns: calc(var(--cell) * 3) minmax(0, 1fr) auto; }
 /* The armoury's rows are list items: keep their own padding over the plain list's (owner's capture, 2026-10-28). */
