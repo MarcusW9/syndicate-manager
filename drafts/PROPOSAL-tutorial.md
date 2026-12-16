@@ -14,17 +14,32 @@ On a paid phone app the first 30 minutes decide refunds and reviews, so this bel
 
 ### 1. A choice at new game
 
-After the difficulty and the starting crew: **"Show me the ropes"** (Joss teaches as you go) or **"I know the game"** (no tips). Settings has the same switch, plus **"Show all tips again"**.
+Under the tong's name, headed "Tips from Joss": **"Teach me as I play"** (Joss walks you through your first job, then explains each new thing the first time you meet it) or **"I know the game"** (no walkthrough and no tips). Renamed from "Show me the ropes" by the `writer-reviewer` agent, 2026-12-16: an idiom repeated three times became a name to decode. Settings has the same switch, plus **"Show all tips again"**.
 
 ### 2. A guided first job (skippable)
 
 Five or six steps, Joss speaking, each pointing at one thing on screen: the welcome → the job board (what pay, risk and days mean) → the plan (who goes, the approach, the risk level, Joss's read) → Go → the report (pay, heat, injuries) → the week's end (rent and wages). "Skip the walkthrough" on every step. No step blocks play: tapping elsewhere ends the walkthrough rather than trapping the player.
 
+**The six steps' text** (drafted by the `writer-reviewer` agent, 2026-12-16, facts checked against the code; mocked in `docs/mockups/2026-12-16-tutorial/`). Card header "Joss // First job" with "n / 6"; buttons Next ›, Skip the walkthrough.
+
+| Step | Points at | Title | Text |
+| --- | --- | --- | --- |
+| 1 | The Jobs tab | Welcome | I'm Joss, and I'll help you run the crew. We make our money by taking jobs, and I'll walk you through the first one. Tap Jobs at the bottom to see what's on offer. |
+| 2 | The first job card | The job board | The faces are who I'd send. "Rookie work" means the job is meant for new runners like ours. The bars show how risky I think it is with that crew. Next opens my plan for it. |
+| 3 | The plan's read | My read of the risk | The bars show how likely the hardest part is to go wrong, and the line under them says who handles it. Change who goes or the approach, and the read changes too. |
+| 4 | Send them and Watch live | Sending the crew | Send them, and the crew does the job on their own while the days go by. They'll call us if it gets risky. Watch live lets you follow the job as it happens instead. |
+| 5 | The job's report | The report | When the crew is back, the report says what we earned, who got hurt and how much heat we picked up. Heat is how closely the police are watching that district, and it cools a little each week. (37 words: the heat sentence can become its own tip.) |
+| 6 | The week's summary | The week's end | On Sunday the rent and wages come out, and this message shows how the week went. That's the walkthrough done. From now on, I'll explain new things the first time we meet them. |
+
+**The week's bill** as a first-time tip (header "Joss // Tip", buttons Got it, Turn tips off): "Every Sunday we pay rent and the crew's wages. If we can't cover it, our cash goes below zero, and the crew's morale drops each Sunday until we're back above zero." (What `settleWeek` in `core/time.js` does.) It overlaps step 6, so a player on the walkthrough doesn't get it; step 6 covers the bill for them.
+
+On the slim strip (look C) the links shorten to "Skip all" (not "Skip", which beside Next reads as "skip this step") and "Tips off".
+
 ### 3. Tips the first time something happens
 
 After the first job, one Joss card the first time each concept appears, pointing at it:
 
-- **The card:** a title, 2-3 sentences in Joss's voice (written and reviewed by the `writer-reviewer` agent), "Got it", and a small "Turn tips off".
+- **The card:** header "Joss // Tip", a title, at most about 30 words in Joss's voice (written and reviewed by the `writer-reviewer` agent), "Got it", and a small "Turn tips off".
 - **The pointer:** a glow ring on the thing it's about, scrolled into view. On a phone the card is a bottom sheet so it never covers the thing it points at.
 - **Phone rules:** tap only, never hover; buttons at least 44px; safe areas respected; works in landscape.
 - **Pacing:** at most one tip per screen visit, never during a fight's live moments or a call-in's choice (it waits for the next quiet screen), queued in order.
@@ -87,7 +102,7 @@ A free-standing "tutorial agent" would drift and overlap the `writer-reviewer` a
 
 | # | Decision | Recommendation | Status |
 | --- | --- | --- | --- |
-| 1 | Default for a new game | "Show me the ropes" on | **decided** (owner, 2026-12-16) |
+| 1 | Default for a new game | "Teach me as I play" on | **decided** (owner, 2026-12-16) |
 | 2 | Guided first job, or only first-time tips | Both: a short walkthrough, then tips | **decided** |
 | 3 | Seen tips per device or per save | Per device (no save change) | **decided** |
 | 4 | Gradual unlocks | Decide after the playtest | **decided: deferred to the playtest** |

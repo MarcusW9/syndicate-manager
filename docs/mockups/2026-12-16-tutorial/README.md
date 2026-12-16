@@ -1,8 +1,8 @@
 # Mockup: the tutorial, step 1 (2026-12-16)
 
-For `drafts/PROPOSAL-tutorial.md` (decided 2026-12-16), step 1: the new-game choice, the guided first job and a first-time tip. Drawn on the live game (seed 21) by `capture.mjs`; nothing in `src/` changed. Copy is placeholder in Joss's voice; the build sends it through the `writer-reviewer` agent.
+For `drafts/PROPOSAL-tutorial.md` (decided 2026-12-16), step 1: the new-game choice, the guided first job and a first-time tip. Drawn on the live game (seed 21) by `capture.mjs`; nothing in `src/` changed. The copy was rewritten by the `writer-reviewer` agent the same day (the owner found the first draft hard to follow) and its facts checked against the code; the steps' text is in `drafts/PROPOSAL-tutorial.md`.
 
-**The new-game choice:** `ropes-phone.png`, `ropes-wide.png`. "Learning the ropes" under the tong's name: Show me the ropes (lit, the default) or I know the game.
+**The new-game choice:** `ropes-phone.png`, `ropes-wide.png`. "Tips from Joss" under the tong's name: Teach me as I play (lit, the default) or I know the game.
 
 **Three looks for Joss's card**, each on three moments: the board (walkthrough 2 of 6, `board-*`), the plan's read (3 of 6, `plan-*`) and the week's bill on Today (a first-time tip, `bill-*`); at 390x844 (`-phone`), 1280x800 (`-wide`) and 844x390 (`-landscape`).
 

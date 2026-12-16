@@ -1,5 +1,5 @@
 // Step 1 of the tutorial (drafts/PROPOSAL-tutorial.md): how Joss teaches, mocked on the live game.
-// 1. The new-game choice "Show me the ropes / I know the game" on the founders screen.
+// 1. The new-game choice "Teach me as I play / I know the game" on the founders screen.
 // 2. Three looks for a Joss card that points at something, each on three moments:
 //    a walkthrough step on the job board (2 of 6), one on the plan (3 of 6), and a first-time tip (the week's bill) on Today.
 //    A · the sheet: the page dimmed, the thing lit in a cyan ring, Joss's card docked at the bottom (on the right in landscape).
@@ -12,14 +12,14 @@ import { spawn } from 'node:child_process';
 const repo = new URL('../../..', import.meta.url).pathname.replace(/\/$/, '');
 const out = new URL('.', import.meta.url).pathname;
 
-// Placeholder copy in Joss's voice; the build sends every line through the writer-reviewer agent.
+// Copy reviewed by the writer-reviewer agent (2026-12-16); facts checked against the code.
 const STEPS = {
-  board: { kind: 'walk', step: 2, of: 6, target: '.jobcard', title: 'The board',
-    text: "Work comes in here. Pay on the right; the bars at the bottom are my guess at the risk. Rookie work means our three can handle it. Tap a job and I'll show you how I'd run it." },
-  plan: { kind: 'walk', step: 3, of: 6, target: '.pplan__read', title: 'My read',
-    text: "Who goes, the way in, and how likely it is to go wrong. Change anything you like and the read changes with it. When it looks right, send them." },
+  board: { kind: 'walk', step: 2, of: 6, target: '.jobcard', title: 'The job board',
+    text: 'The faces are who I\'d send. "Rookie work" means the job is meant for new runners like ours. The bars show how risky I think it is with that crew. Next opens my plan for it.' },
+  plan: { kind: 'walk', step: 3, of: 6, target: '.pplan__read', title: 'My read of the risk',
+    text: 'The bars show how likely the hardest part is to go wrong, and the line under them says who handles it. Change who goes or the approach, and the read changes too.' },
   bill: { kind: 'tip', target: '.topbar__when', title: "The week's bill",
-    text: 'Sunday we pay rent and wages. The safe jobs alone won\'t cover it, so now and then we\'ll have to take a riskier one.' },
+    text: 'Every Sunday we pay rent and the crew\'s wages. If we can\'t cover it, our cash goes below zero, and the crew\'s morale drops each Sunday until we\'re back above zero.' },
 };
 
 const CSS = `
@@ -86,14 +86,14 @@ async function overlay(p, look, s, label) {
     const add = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); const n = d.firstChild; n.classList.add('tt-x'); document.body.append(n); return n; };
     const pad = 6;
     add(`<div class="tt-ring ${look === 'A' ? 'tt-ring--dim' : ''} ${look === 'C' ? 'tt-ring--breathe' : ''}" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${Math.min(r.height, innerHeight) + pad * 2}px"></div>`);
-    const head = s.kind === 'walk' ? `Joss <b>//</b> The ropes<span>${s.step} / ${s.of}</span>` : `Joss <b>//</b> New<span>Tip</span>`;
+    const head = s.kind === 'walk' ? `Joss <b>//</b> First job<span>${s.step} / ${s.of}</span>` : `Joss <b>//</b> Tip`;
     const steps = s.kind === 'walk' ? `<div class="tt-steps">${Array.from({ length: s.of }, (_, i) => `<i class="${i < s.step ? 'on' : ''}"></i>`).join('')}</div>` : '';
     const skip = s.kind === 'walk' ? 'Skip the walkthrough' : 'Turn tips off';
     const card = (extra = '') => `<div class="tt-card" style="${extra}">
       <div class="tt-ph">${head}</div>
       <div class="tt-body">${jossIcon({ mood: 'happy', size: 40 })}<div><p class="tt-title">${s.title}</p><p class="tt-text">${s.text}</p></div></div>
       ${steps}
-      <div class="tt-foot"><span class="tt-skip">${skip}</span><span class="tt-ok">${s.kind === 'walk' ? 'Next ›' : 'Got it ›'}</span></div></div>`;
+      <div class="tt-foot"><span class="tt-skip">${skip}</span><span class="tt-ok">${s.kind === 'walk' ? 'Next ›' : 'Got it'}</span></div></div>`;
     if (look === 'A') {
       if (land) add(card(`top:8px;bottom:8px;right:8px;width:340px;overflow:auto`));
       else if (wide) add(card(`right:24px;bottom:24px;width:440px`));
@@ -114,7 +114,7 @@ async function overlay(p, look, s, label) {
       const bottom = land ? 0 : innerHeight - barTop;
       add(`<div class="tt-wire" style="bottom:${bottom}px">${jossIcon({ mood: 'happy', size: 30 })}
         <div class="tt-wire__t"><b>${s.title}<em>${s.kind === 'walk' ? `${s.step} / ${s.of}` : 'tip'}</em></b>${s.text}</div>
-        <span class="tt-wire__a"><span class="tt-ok">${s.kind === 'walk' ? 'Next ›' : 'Got it'}</span><span class="tt-skip">${s.kind === 'walk' ? 'Skip' : 'Tips off'}</span></span></div>`);
+        <span class="tt-wire__a"><span class="tt-ok">${s.kind === 'walk' ? 'Next ›' : 'Got it'}</span><span class="tt-skip">${s.kind === 'walk' ? 'Skip all' : 'Tips off'}</span></span></div>`);
     }
     if (label) add(`<div class="tt-label">${label}</div>`);
   }, { look, s, label });
@@ -144,9 +144,9 @@ try {
         const at = document.querySelector('.tongname');
         const d = document.createElement('div');
         d.className = 'tt-ropes';
-        d.innerHTML = `<span class="tt-ropes__l">Learning the ropes</span><div class="tt-ropes__row">
-          <button class="tt-ropes__c on"><strong>Show me the ropes</strong><span>Joss walks you through the first job, then explains each new thing the first time it comes up.</span></button>
-          <button class="tt-ropes__c"><strong>I know the game</strong><span>No tips. Switch them on any time in Settings.</span></button></div>`;
+        d.innerHTML = `<span class="tt-ropes__l">Tips from Joss</span><div class="tt-ropes__row">
+          <button class="tt-ropes__c on"><strong>Teach me as I play</strong><span>Joss walks you through your first job, then explains each new thing the first time you meet it.</span></button>
+          <button class="tt-ropes__c"><strong>I know the game</strong><span>No walkthrough and no tips. You can turn tips on at any time in Settings.</span></button></div>`;
         at.after(d);
         d.scrollIntoView({ block: 'center' });
       });
