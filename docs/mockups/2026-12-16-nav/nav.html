@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nav mockup: calm top bar, Today + Inbox split</title>
+<style>
+:root{--bg:#0a0c0f;--card:#17161a;--card2:#201e23;--hair:#2c2a30;--line:#403b41;--teal:#6fb8b0;--amber:#e2a23f;--faint:#8a828b;--red:#cf5450;--text:#e9ecf1;--muted:#8a93a6}
+*{box-sizing:border-box;margin:0}
+body{background:#050607;color:var(--text);font:14px/1.4 system-ui,sans-serif;padding:24px;display:flex;flex-direction:column;gap:32px;align-items:flex-start}
+h2{font:600 13px Rajdhani,'Arial Narrow',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.d{font-family:Rajdhani,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.frame{background:var(--bg);background-image:linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(61,232,216,.025) 1px,transparent 1px);background-size:32px 32px;position:relative;overflow:hidden;border:1px solid var(--hair)}
+.wide{width:1280px;height:800px;display:grid;grid-template-columns:170px 1fr;grid-template-rows:56px 1fr}
+.phone{width:390px;height:844px;display:flex;flex-direction:column}
+.top{grid-column:1/3;display:flex;align-items:center;gap:22px;padding:0 16px;border-bottom:1px solid var(--hair);background:#0c0d10}
+.top .day{font:700 15px Rajdhani,sans-serif;letter-spacing:.14em}
+.top .day small{color:var(--faint);font-weight:500;margin-left:8px}
+.stat{display:flex;gap:8px;align-items:baseline}.stat b{font:600 17px Rajdhani,sans-serif;letter-spacing:.05em}.stat i{font:600 11px Rajdhani,sans-serif;letter-spacing:.16em;color:var(--faint);font-style:normal;text-transform:uppercase}
+.up{color:#5fe0a5;font-size:12px}.heat b{color:var(--amber)}
+.search{margin-left:auto;width:230px;height:34px;border:1px solid var(--hair);background:var(--card);color:var(--faint);padding:7px 12px;font-size:13px}
+.cont{background:var(--red);color:#1a0b0b;font:700 14px Rajdhani,sans-serif;letter-spacing:.2em;padding:10px 22px;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%)}
+.side{border-right:1px solid var(--hair);padding:14px 0;display:flex;flex-direction:column;background:#0b0c0f}
+.side a{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;font:600 14px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-left:3px solid transparent}
+.side a.on{color:var(--text);border-left-color:var(--red)}
+.side a.on:before{content:"";width:7px;height:7px;background:var(--red);margin-right:10px}
+.side a.on{justify-content:flex-start;gap:10px}
+.pill{background:var(--hair);color:var(--text);font-size:12px;padding:1px 7px;letter-spacing:0}
+.pill.r{background:var(--red);color:#1a0b0b}
+.side .sp{flex:1}
+.main{padding:18px 20px;overflow:hidden}
+.panel{background:var(--card);border:1px solid var(--hair);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);padding:14px 16px;position:relative}
+.panel:before{content:"";position:absolute;top:0;left:14px;width:36px;height:2px;background:var(--teal)}
+.panel h3{font:600 12px Rajdhani,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.week div{border:1px solid var(--hair);background:var(--card);padding:8px 6px;text-align:center;font:600 13px Rajdhani,sans-serif;letter-spacing:.08em}
+.week div small{display:block;color:var(--faint);font-weight:500;font-size:11px;letter-spacing:0;font-family:system-ui}
+.week .now{border-top:2px solid var(--teal)}.week .bills{color:var(--amber)}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:1.4fr 1fr 1fr}
+.need{border:1px solid var(--red);background:#1c1617}
+.need .k{font:600 11px Rajdhani,sans-serif;letter-spacing:.2em;color:var(--red)}
+.need h4{font:700 22px Rajdhani,sans-serif;letter-spacing:.14em;margin:4px 0 8px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--hair);font-size:13px}
+.row:first-of-type{border-top:0}.row b{font:600 14px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.m{color:var(--muted)}.amb{color:var(--amber)}.red{color:var(--red)}.tl{color:var(--teal)}
+.bar{display:flex;gap:1px;margin-top:6px}.bar i{width:6px;height:9px;background:var(--amber)}.bar i.o{background:var(--hair)}
+.big{font:700 26px Rajdhani,sans-serif;letter-spacing:.05em}
+.link{font:600 12px Rajdhani,sans-serif;letter-spacing:.18em;color:var(--teal);text-transform:uppercase;margin-top:8px;display:block}
+/* inbox */
+.inbox{display:grid;grid-template-columns:360px 1fr;gap:14px;height:100%}
+.list{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.filters{display:flex;gap:6px;margin-bottom:4px}
+.chip{border:1px solid var(--hair);padding:5px 11px;font:600 12px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.chip.on{color:var(--teal);border-color:var(--teal)}
+.msg{background:var(--card);border:1px solid var(--hair);border-left:3px solid transparent;padding:10px 12px}
+.msg.un{border-left-color:var(--teal);background:#1a1d1f}
+.msg.sel{border-color:var(--red);border-left-color:var(--red)}
+.msg .t{display:flex;justify-content:space-between;font:600 11px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.msg .s{font-weight:600;margin:3px 0 1px}.msg .p{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader h4{font:700 24px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:6px 0 10px}
+.reader p{color:#cfd3dc;max-width:62ch;margin-bottom:10px;font-size:15px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{background:var(--card2);border:1px solid var(--line);padding:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.opt b{display:block;font:700 15px Rajdhani,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.opt.pick{border-color:var(--red)}
+/* phone */
+.ph-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--hair);background:#0c0d10}
+.ph-main{flex:1;padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.dock{padding:8px 12px;background:#0c0d10}
+.dock .cont{text-align:center;padding:13px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--hair);background:#0b0c0f;padding-bottom:14px}
+.tabs a{text-align:center;padding:12px 0;font:600 11px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);position:relative}
+.tabs a.on{color:var(--text);box-shadow:inset 0 2px 0 var(--red)}
+.tabs .pill{position:absolute;top:5px;margin-left:2px;font-size:10px;padding:0 5px}
+.seg{display:flex;border:1px solid var(--hair)}.seg div{flex:1;text-align:center;padding:9px 0;font:600 12px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.seg div.on{color:var(--teal);box-shadow:inset 0 -2px 0 var(--teal)}
+.note{max-width:1280px;color:var(--muted);font-size:13px}
+</style></head><body>
+
+<div class="note"><h2>Nav mockup · 2026-12-16</h2>Same skin as the 12-14 desktop capture (<code>docs/screenshots/2026-12-14-move-card-text/25-desktop.png</code>). Changes: (1) the week's days leave the top bar; (2) wide screens get Today as a dashboard and Inbox as its own tab; (3) phone stays at five tabs, Inbox is a switch inside Today. Placeholder content only.</div>
+
+<!-- 1. WIDE TODAY -->
+<div><h2>1 · Wide · Today as the dashboard (top bar without the days)</h2>
+<div class="frame wide" id="f1">
+ <div class="top">
+  <div class="day">MON · WK 1 · S1<small>Day 1</small></div>
+  <div class="stat"><i>Cash</i><b>¥9,800</b><span class="up">▲¥1,800</span></div>
+  <div class="stat heat"><i>Heat</i><b>2</b></div>
+  <div class="stat"><i>Rank</i><b>Street</b></div>
+  <div class="stat"><i>Bills</i><b class="amb">Sun · ¥2,250</b></div>
+  <div class="search">⌕ Search crew, jobs, names</div>
+  <div class="cont">ADVANCE TO TUE</div>
+ </div>
+ <div class="side">
+  <a class="on">Today</a>
+  <a>Inbox <span class="pill r">3</span></a>
+  <a>City</a><a>Tong</a><a>Roster <span class="pill">1</span></a><a>Jobs <span class="pill">2</span></a>
+  <div class="sp"></div><a>☰ Save</a>
+ </div>
+ <div class="main">
+  <div class="week">
+   <div class="now">Mon<small>today</small></div><div>Tue<small>&nbsp;</small></div><div>Wed<small>2 crews return</small></div><div>Thu<small>&nbsp;</small></div><div>Fri<small>&nbsp;</small></div><div>Sat<small>&nbsp;</small></div><div class="bills">Sun<small>Bills ¥2,250</small></div>
+  </div>
+  <div class="grid g3">
+   <div class="panel need"><div class="k">NEEDS YOU · JOSS ON THE LINE</div><h4>Cyberdeck found</h4>
+    <p class="m" style="font-size:14px;margin-bottom:10px">Not equipped yet. Best for Signal, who can take overwatch.</p>
+    <div style="display:flex;gap:14px;align-items:center"><span class="cont" style="padding:8px 16px;font-size:12px">Give to Signal</span><span class="tl d" style="font-size:12px">Armoury</span></div></div>
+   <div class="panel"><h3>Crew · 1 of 3 free</h3>
+    <div class="row"><b>Synapse</b><span class="tl">Free</span></div>
+    <div class="row"><b>Drizzle</b><span class="m">Out · back Wed</span></div>
+    <div class="row"><b>Signal</b><span class="m">Out · back Wed</span></div>
+    <span class="link">Crews out on City ›</span></div>
+   <div class="panel"><h3>Money</h3>
+    <div class="big">¥9,800</div><div class="m">Bills Sun ¥2,250 · <span class="tl">covered</span></div>
+    <div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i></div>
+    <div class="m" style="margin-top:8px;font-size:12px">Heat 2 · steady this week</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-top:14px">
+   <div class="panel"><h3>On the board</h3>
+    <div class="row"><b>Clinic Night</b><span class="m">Old Town</span><span class="m">Needs 2</span><span class="amb">¥1,500</span></div>
+    <div class="row"><b>Container 409</b><span class="m">The Docks</span><span class="m">Needs 2</span><span class="amb">¥1,600</span></div>
+    <span class="link">All jobs ›</span></div>
+   <div class="panel"><h3>Latest from Inbox</h3>
+    <div class="row"><span><b style="color:var(--amber);font-size:11px">RUMOUR</b> A clean job</span><span class="m">new</span></div>
+    <div class="row"><span><b style="font-size:11px" class="m">REPORT</b> Mahjong Ledger completed</span></div>
+    <span class="link">Open Inbox (3 unread) ›</span></div>
+  </div>
+ </div>
+</div></div>
+
+<!-- 2. WIDE INBOX -->
+<div><h2>2 · Wide · Inbox as its own tab (FM's two-pane)</h2>
+<div class="frame wide">
+ <div class="top">
+  <div class="day">MON · WK 1 · S1<small>Day 1</small></div>
+  <div class="stat"><i>Cash</i><b>¥9,800</b><span class="up">▲¥1,800</span></div>
+  <div class="stat heat"><i>Heat</i><b>2</b></div>
+  <div class="stat"><i>Rank</i><b>Street</b></div>
+  <div class="stat"><i>Bills</i><b class="amb">Sun · ¥2,250</b></div>
+  <div class="search">⌕ Search crew, jobs, names</div>
+  <div class="cont">ADVANCE TO TUE</div>
+ </div>
+ <div class="side">
+  <a>Today</a><a class="on">Inbox <span class="pill r">3</span></a>
+  <a>City</a><a>Tong</a><a>Roster <span class="pill">1</span></a><a>Jobs <span class="pill">2</span></a>
+  <div class="sp"></div><a>☰ Save</a>
+ </div>
+ <div class="main"><div class="inbox">
+  <div class="list">
+   <div class="filters"><span class="chip on">All</span><span class="chip">Decisions</span><span class="chip">Crew</span><span class="chip">Street</span></div>
+   <div class="m d" style="font-size:12px;margin:2px 0">Monday · Day 1 <span class="tl" style="float:right">3 unread</span></div>
+   <div class="msg un sel"><div class="t"><span class="red">Joss</span><span class="m">16:37</span></div><div class="s">Cyberdeck: who carries it?</div><div class="p">Not equipped yet. Best for Signal, can take overwatch.</div></div>
+   <div class="msg un"><div class="t"><span class="amb">Rumour</span><span class="m">16:37</span></div><div class="s">A clean job</div><div class="p">Street talk: whoever did the Mahjong Ledger run was a ghost.</div></div>
+   <div class="msg un"><div class="t"><span class="tl">Crew</span><span class="m">15:22</span></div><div class="s">The founders could write their names in the ledger</div><div class="p">Drizzle, Synapse and Signal were here before the sign went up…</div></div>
+   <div class="msg"><div class="t"><span class="m">Report</span><span class="m">12:20</span></div><div class="s">Mahjong Ledger completed</div><div class="p">Signal releases the lock without rattling the gate…</div></div>
+   <div class="msg"><div class="t"><span class="tl">Crew</span><span class="m">11:05</span></div><div class="s">Welcome to Lantern Bay</div><div class="p">Drizzle, Synapse and Signal.</div></div>
+  </div>
+  <div class="panel reader"><h3>Joss on the line</h3><h4>Cyberdeck: who carries it?</h4>
+   <p>Our first day. There's a note from me, then the board. Found a cyberdeck in the Ledger job's haul. Signal can run overwatch with it, but Synapse is the one free today.</p>
+   <div class="opts">
+    <div class="opt pick"><b>Give to Signal</b><span class="m">Overwatch from the next job. Signal is out until Wed.</span></div>
+    <div class="opt"><b>Hold in the armoury</b><span class="m">Decide when the crew is back.</span></div>
+   </div>
+  </div>
+ </div></div>
+</div></div>
+
+<!-- 3. PHONE -->
+<div><h2>3 · Phone · five tabs, the week strip lives on Today</h2>
+<div style="display:flex;gap:24px">
+<div class="frame phone">
+ <div class="ph-top"><span class="day d" style="font-weight:700">Mon · Wk 1</span><span class="stat"><b>¥9,800</b><span class="up">▲1,800</span></span><span class="stat heat"><i>Heat</i><b>2</b></span><span class="d m" style="font-size:18px">☰</span></div>
+ <div class="ph-main">
+  <div class="seg"><div class="on">Today</div><div>Inbox · 3</div></div>
+  <div class="week" style="margin:0;gap:3px"><div class="now" style="padding:6px 0">M</div><div style="padding:6px 0">T</div><div style="padding:6px 0">W</div><div style="padding:6px 0">T</div><div style="padding:6px 0">F</div><div style="padding:6px 0">S</div><div class="bills" style="padding:6px 0">S</div></div>
+  <div class="panel need"><div class="k">NEEDS YOU</div><h4 style="font-size:19px">Cyberdeck found</h4><div class="m" style="font-size:13px;margin-bottom:8px">Best for Signal, can take overwatch.</div><span class="cont" style="padding:8px 14px;font-size:12px;display:inline-block">Give to Signal</span></div>
+  <div class="panel"><h3>Crew · 1 of 3 free</h3><div class="row"><b>Synapse</b><span class="tl">Free</span></div><div class="row"><b>Drizzle</b><span class="m">Back Wed</span></div></div>
+  <div class="panel"><h3>On the board</h3><div class="row"><b>Clinic Night</b><span class="amb">¥1,500</span></div></div>
+ </div>
+ <div class="dock"><div class="cont">ADVANCE TO TUE</div></div>
+ <div class="tabs"><a class="on">Today<span class="pill r">3</span></a><a>City</a><a>Tong</a><a>Roster</a><a>Jobs<span class="pill">2</span></a></div>
+</div>
+<div class="note" style="width:340px;padding-top:30px">Phone keeps the five-tab rule. Today and Inbox share a tab with a two-way switch at the top; the Today badge is still the attention count. The week's days are a thin strip (initials, today lit, Sunday amber for bills), only on Today.</div>
+</div></div>
+</body></html>
