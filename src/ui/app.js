@@ -36,8 +36,9 @@ import { renderFounding, renderSettings } from './settings.js';
 import { esc, districtName, hallLabel, fillLine, pickLine, face, rootBack, cityName } from './shared.js';
 import { NAMES } from '../config/names.js';
 import { renderInbox, renderDesk, workWaiting } from './today.js';
-import { renderDispatch, mountFeed, fitReader, topbarWeek } from './dispatch.js';
-import { root, setRoot, state, setGame, backLabel, V } from './view.js';
+import { renderDispatch, mountFeed, fitReader } from './dispatch.js';
+import { renderMail } from './mail.js';
+import { root, setRoot, state, setGame, backLabel, V, WIDE_QUERY } from './view.js';
 import { armSound } from './sound.js';
 
 export function mountApp(el, initialState) {
@@ -189,7 +190,6 @@ export function render() {
   root.innerHTML = `
     <header class="topbar ${cue ? 'is-new-day' : ''}">
       ${renderWhen()}
-      ${topWeekOn() ? topbarWeek() : ''}
       <div class="topbar__stats">
         <span class="stat stat--cash"><span class="stat__label">Cash</span> ${money(state.cash)}${cashDelta()}</span>
         ${heatStat()}
@@ -201,6 +201,7 @@ export function render() {
     <nav class="nav" aria-label="Main">
       <button class="nav__fold" data-action="nav-fold" aria-pressed="${!!getPref('nav-slim')}" aria-label="${getPref('nav-slim') ? 'Widen the sidebar' : 'Narrow the sidebar to icons'}"><span aria-hidden="true">${getPref('nav-slim') ? '»' : '«'}</span></button>
       ${navButton('inbox', 'Today', badges.inbox)}
+      ${navButton('mail', 'Inbox', badges.mail)}
       ${navButton('city', 'City')}
       ${navButton('tong', 'Tong')}
       ${navButton('crew', 'Roster', badges.crew)}
@@ -262,27 +263,19 @@ function topbarDate(day) {
   return `${c.weekday} · Wk ${c.week}${day === seasonStartDay(day) ? ` · S${c.season}` : ''}`;
 }
 
-/** The week's days sit in the top bar on every tab (owner, 2026-12-10, mockup A of docs/mockups/2026-12-10-topbar/: "this header
- *  is not there on the other tabs"), one bar the same shape everywhere; not on a job, at the founding, or on Today when it is the
- *  desk or the classic inbox (those draw their own week). */
-function topWeekOn() {
-  return !state.activeMission && !state.founding && !(V.screen === 'inbox' && !dispatchOn());
-}
-
 function renderWhen() {
   const today = (state.day - 1) % 7; // 0 = Monday, 6 = Sunday (bills)
   const toBills = 6 - today;
   const due = money(billDue(state).total); // always in view: what Sunday will cost (core/week.js)
   const bills = toBills === 0 ? 'bills paid today' : `${due} due Sun`;
-  // With the week in the top bar (every tab since 2026-12-10) its Sunday cell says the bills with the amount, red when short,
-  // so the seven blocks and the note go; on Sunday itself the note stays ("bills paid today").
-  const topWeek = topWeekOn();
-  const note = !topWeek || toBills === 0;
+  // The week's days left the top bar (owner, 2026-12-16: "takes up visual attention but I don't use it often"); they are a row on
+  // Today only. The bar keeps the seven blocks and the bills note (what Sunday will cost) on every tab.
+  const note = true;
   const cells = Array.from({ length: 7 }, (_, i) =>
     `<span class="week__day ${i < today ? 'is-done' : i === today ? 'is-today' : ''} ${i === 6 ? 'is-bills' : ''}"></span>`).join('');
   return `<div class="topbar__when">
       <div class="topbar__date">${esc(topbarDate(state.day))}</div>
-      ${topWeek ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>`}
+      <div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>
       ${note ? `<div class="week__note">${bills}</div>` : ''}
     </div>`;
 }
@@ -329,7 +322,9 @@ function renderContinue(blocked, resting, unread, where) {
     const hint = answers ? '' : raidUnplanned();
     const quiet = !answers && !resting && workWaiting();
     const act = answers ? `data-action="open-message" data-id="${esc(first.id)}"` : `data-action="continue" ${blocked || resting ? 'disabled' : ''}`;
-    return `<button class="btn ${quiet ? 'continue--quiet' : 'btn--primary'} continue continue--dispatch ${where} ${resting && !answers ? 'is-resting' : ''}" ${act} aria-describedby="dispatch-caption">
+    // Review decisions is the red outline (C of docs/mockups/2026-12-16-review-button/): it leads to the decisions; the red key in
+    // the reader commits one, and is the only solid red on the screen.
+    return `<button class="btn ${quiet ? 'continue--quiet' : 'btn--primary'} continue continue--dispatch ${answers ? 'continue--review' : ''} ${where} ${resting && !answers ? 'is-resting' : ''}" ${act} aria-describedby="dispatch-caption">
       <span class="continue__label">${esc(label)}</span>${hint ? `<span class="continue__hint is-warn">${esc(hint)}</span>` : ''}
     </button>`;
   }
@@ -407,9 +402,13 @@ function navButton(id, label, badge = null) {
   return `<button class="nav__btn ${on ? 'is-active' : ''}" data-action="nav" data-id="${id}" ${off ? 'disabled' : ''}><span class="nav__ico">${navGlyph(id)}</span><span class="nav__lbl">${esc(label)}</span>${pill}</button>`;
 }
 
+/** The Inbox tab exists from the sidebar's width up; below it Today's own list and reader are the inbox. */
+const mailTab = () => typeof matchMedia === 'function' && !!matchMedia(WIDE_QUERY).matches;
+
 function renderScreen() {
   if (state.founding && V.screen !== 'settings') return renderFounding(); // nothing else until the founders are picked
-  if (V.screen === 'inbox') return rootBack() + (dispatchOn() ? renderDispatch() : deskOn() ? renderDesk() : renderInbox());
+  if (V.screen === 'mail' && mailTab()) return renderMail(); // wide screens only: a phone has no Inbox tab (Today's list does it)
+  if (V.screen === 'inbox' || V.screen === 'mail') return rootBack() + (dispatchOn() ? renderDispatch() : deskOn() ? renderDesk() : renderInbox());
   // A hall's page and its build screen are on their home tab (ui/nav.js HOMES): Tong › Halls.
   if (V.screen === 'tong') {
     if (V.buildView?.screen && hallIn(state, V.buildView.district) && !wideHall()) return renderHallBuild({ esc, money, cityName, backLabel: backLabel() }, state, V.buildView);

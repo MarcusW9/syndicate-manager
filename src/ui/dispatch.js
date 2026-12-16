@@ -21,7 +21,7 @@ import { SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { activeRumour } from '../core/rumours.js';
 import { wordLines } from './tongs.js';
 import { backupBanner } from './app.js';
-import { renderMessage, callButtons, isFightCall } from './messages.js';
+import { renderMessage, readerHead, callButtons, isFightCall } from './messages.js';
 import { renderThreatLines, raidsNow } from './raidcards.js';
 import { districtArt } from './districtArt.js';
 import { cityMapSvg, FULL_VIEW } from './citymap.js';
@@ -118,13 +118,6 @@ function billsPop(bill, short) {
       <p class="dsp-billpop__sum"><span>Total</span><span>${esc(money(bill.total))}</span></p>
       <p class="dsp-billpop__note ${short ? 'is-short' : ''}">${short ? `${esc(money(bill.total - state.cash))} short.` : 'Covered by the cash on hand.'}</p>
     </div>`;
-}
-
-/** The week in the top bar (owner, 2026-11-28: "that top bar with the days might be able to fit into the header"); on every tab
- *  and at every width since 2026-12-10 (one line in the bar from 1100px, a thin second row of the bar below that), so Today no
- *  longer draws a week row of its own. */
-export function topbarWeek() {
-  return `<div class="topbar__dspweek">${weekParts().days}</div>`;
 }
 
 /** The one that can't wait, as a card that says so: a call-in (Take the call on the card), a blocking choice, a raid warning;
@@ -407,13 +400,11 @@ export function renderDispatch() {
   const notes = list.filter((a) => !['decision', 'crew-out', 'job-last', 'jobs-last'].includes(a.kind));
   const at = open ? shown.indexOf(open) : -1;
   const reader = open ? `
-      <section class="panel inbox__detail dsp-reader">
-        <div class="reader__head">
-          <span class="reader__where">${esc(open.type ?? 'Message')}</span>
+      <section class="panel jx-panel inbox__detail dsp-reader">
+        ${readerHead(open, `
           <button class="reader__btn" data-action="msg-step" data-id="-1" aria-label="Newer message" ${at <= 0 ? 'disabled' : ''}>‹</button>
           <button class="reader__btn" data-action="msg-step" data-id="1" aria-label="Older message" ${at < 0 || at >= shown.length - 1 ? 'disabled' : ''}>›</button>
-          <button class="reader__btn" data-action="msg-close" aria-label="Close message">✕</button>
-        </div>
+          <button class="reader__btn" data-action="msg-close" aria-label="Close message">✕</button>`)}
         <div class="reader__body" data-msg="${esc(open.id)}">${renderMessage(open)}</div>
       </section>` : '';
   return `
@@ -424,6 +415,7 @@ export function renderDispatch() {
         ${statusLine()}
         <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
       </header>
+      <div class="dsp-week">${weekParts().days}</div>
       <div class="dispatch__grid">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
         <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${renderOutLine({ crews: false })}${feed()}${updatesList()}`}</div>
