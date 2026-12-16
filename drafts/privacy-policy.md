@@ -1,8 +1,8 @@
 # Draft: privacy policy (for the App Store, Google Play and the website)
 
-Drafted 2026-12-16 for `PLAN-IOS.md` (Privacy and data). **A draft, not legal advice:** have someone qualified read it before the game is sold. Before publishing, fill in the three placeholders in square brackets and check every statement is still true (no analytics, no crash reporter, no purchases, no network calls in `src/`). It will be served as a page on the website so both stores can link to it, and linked from the game's Settings.
+Drafted 2026-12-16 for `PLAN-IOS.md` (Privacy and data). **A draft, not legal advice:** have someone qualified read it before the game is sold. Before publishing, fill in the placeholders in square brackets and check every statement is still true (no analytics, no crash reporter, no purchases, no network calls in `src/`). It will be served as a page on the website so both stores can link to it, and linked from the game's Settings.
 
-Contact address: use a dedicated address for the game, never a personal one (the policy is public).
+Contact details: use a dedicated email, phone number and a business address (a registered office or address service), never a home address or personal email; the policy is public. The same name and address go on the store pages (the EU trader details) and in a custom licence if there is one (`PLAN-IOS.md`, item 10), so all three must match.
 
 ---
 
@@ -11,6 +11,10 @@ Contact address: use a dedicated address for the game, never a personal one (the
 Last updated: [DATE]
 
 This policy covers the [GAME TITLE] app for iPhone, iPad and Android, and the game's website.
+
+## Who we are
+
+[GAME TITLE] is made by [DEVELOPER NAME], [BUSINESS ADDRESS]. Contact: [CONTACT EMAIL].
 
 ## The short version
 
