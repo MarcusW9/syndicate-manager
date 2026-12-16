@@ -16,7 +16,10 @@ import { tierTag, perkList, apexHistory, spoilsCard, spoilsStrip } from './gear.
 import { badgeGlyph, badgeName, badgeColour } from './badges.js';
 import { TIERS } from '../data/gear.js';
 import { raidWhere, raidFacts } from './raidcards.js';
-import { esc, face, districtName, riskBadge } from './shared.js';
+import { esc, face, districtName, andList } from './shared.js';
+import { choiceCard, splitLabel, faceArt } from './choicecard.js';
+import { districtArt } from './districtArt.js';
+import { portrait } from './art.js';
 import { cardNames } from '../core/rivals.js';
 import { state, backLabel, V } from './view.js';
 import { statLabel } from '../data/stats.js';
@@ -78,7 +81,7 @@ export function renderMessage(m) {
       ${m.kind === 'contract' ? renderContractCall(m) : ''}
       ${m.kind === 'expedition' ? renderExpeditionCall(m) : ''}
       ${m.kind === 'poach' ? renderPoach(m) : ''}
-      ${m.kind === 'hall-offer' && !hallIn(state, m.payload.district) ? (canOpenHall(state, m.payload.district).ok ? `<button class="btn btn--primary" data-action="open-hall" data-id="${esc(m.payload.district)}">Open the hall · ${money(HALL_SITES[m.payload.district].deposit)}</button>` : `<p class="muted small">${esc(canOpenHall(state, m.payload.district).reason)}.</p>`) : ''}
+      ${m.kind === 'hall-offer' ? renderHallOffer(m) : ''}
       ${m.kind === 'callin' && !m.resolved ? callButtons(m) : ''}
       ${m.kind === 'raid' ? renderRaidCall(m) : ''}
       ${m.kind === 'raid-warning' ? renderRaidWarning(m) : ''}
@@ -458,11 +461,37 @@ function renderRenewal(m) {
 /** A rival tong has made an offer for one of ours (core/mobility.js): match it or take the buyout. */
 function renderPoach(m) {
   if (m.resolved) return m.payload.outcome ? `<p><strong>${esc(m.payload.outcome)}</strong></p>` : '';
-  return `
-      <div class="stack">
-        ${m.options.map((o) => `<button class="btn ${o.id === 'match' ? 'btn--primary' : 'btn--ghost'}" data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}">${esc(o.label)}</button>`).join('')}
-      </div>
-      <p class="muted small">Unanswered by day ${m.payload.expiresDay}, they go and the buyout is paid to us.</p>`;
+  const op = state.crew.find((o) => o.id === m.payload.opId);
+  const rows = m.options.map((o) => {
+    const [title, cost] = splitLabel(o.label);
+    return { id: o.id, title, cost, tone: o.id === 'match' ? 'out' : 'in', line: o.id === 'match' ? 'They stay, on the new pay.' : 'They leave, and the buyout is paid to us.',
+      go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"` };
+  });
+  return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(op.wage)} a week` : '',
+    when: `Answer by day ${m.payload.expiresDay}`, rows, foot: `Unanswered by day ${m.payload.expiresDay}, they go and the buyout is paid to us.` });
+}
+
+/** A contact's place in a district (core/halls.js): the district's picture, and Open the hall (or why not yet). The offer stays on Tong › Halls. */
+function renderHallOffer(m) {
+  const d = m.payload.district;
+  if (hallIn(state, d)) return '';
+  const site = HALL_SITES[d];
+  const can = canOpenHall(state, d);
+  return choiceCard({ key: m.id, art: districtArt(d) ?? '', cap: site.place ?? districtName(d), sub: `${districtName(d)} · ${site.beds} beds`, when: 'No deadline',
+    rows: [{ id: 'open', title: 'Open the hall', line: `People of ours living in ${districtName(d)}.`, cost: `${money(site.deposit)} down · ${money(site.rent)} a week`, tone: 'out',
+      go: `data-action="open-hall" data-id="${esc(d)}"`, goLabel: `Open the hall · ${money(site.deposit)}`, disabled: !can.ok, reason: can.ok ? '' : `${can.reason}.` }],
+    foot: 'The offer stays open on Tong › Halls.' });
+}
+
+/** A fight call's three ways (a post that is hit, an expedition's deal gone wrong): watch it, let them fight it, or come home. */
+function fightRows(m, give) {
+  const busy = !!state.activeMission;
+  const go = (opt) => `data-action="decide" data-id="${esc(m.id)}" data-option="${opt}"`;
+  return [
+    { id: 'fight', title: 'Watch the fight', line: 'You see it live and call the moves.', go: go('fight'), disabled: busy, reason: 'A job is on: finish it first.' },
+    { id: 'auto', title: 'Let them fight it', line: 'Steady orders, a report back.', go: go('auto'), disabled: busy, reason: 'A job is on: finish it first.' },
+    { id: 'give', title: give.title, line: give.line, cost: give.cost ?? '', tone: 'risk', go: go('give'), goLabel: give.label },
+  ];
 }
 
 /** A long-serving runner asks to retire (core/retirement.js): stay one more season, or let them go. */
@@ -480,11 +509,8 @@ function renderContractCall(m) {
   const n = ours.length + help.length;
   const risk = n > them ? 'low' : n === them ? 'moderate' : n === them - 1 ? 'high' : 'extreme';
   const free = helpers(state, c);
-  const word = (k) => ['nobody', 'one', 'two', 'three', 'four', 'five'][k] ?? String(k);
   return `
       <div class="postcall">
-        <p class="postcall__vs">${ours.map((o) => face(o, 'sm')).join('')}${help.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean).map((o) => `<span class="postcall__help">${face(o, 'sm')}</span>`).join('')}<span class="muted small">against</span><span class="postcall__them">${them}</span></p>
-        <p class="small">${riskBadge(risk)} ${esc(`${word(ours.length)[0].toUpperCase()}${word(ours.length).slice(1)} of ours on the post${help.length ? `, ${word(help.length)} on the way` : ''}, against ${word(them)}.`)}</p>
         <h3 class="sheet__group">Send help <span>up to ${HELP.max}, anyone free</span></h3>
         ${free.length ? `<ul class="list postcall__list">${free.map(({ op, round }) => {
           const on = help.includes(op.id);
@@ -494,12 +520,10 @@ function renderContractCall(m) {
             <span class="row__meta small">${on ? 'Sending · ' : ''}round ${round}</span></button></li>`;
         }).join('')}</ul><p class="muted small">Whoever goes is out today: no job for them. They go home after the fight.</p>` : '<p class="muted small">Nobody free to send.</p>'}
       </div>
-      <div class="stack">
-        <button class="btn btn--primary" data-action="decide" data-id="${esc(m.id)}" data-option="fight" ${state.activeMission ? 'disabled' : ''}>Watch the fight</button>
-        <button class="btn" data-action="decide" data-id="${esc(m.id)}" data-option="auto" ${state.activeMission ? 'disabled' : ''}>Let them fight it <span class="muted small">(steady orders, a report back)</span></button>
-        <button class="btn btn--ghost" data-action="decide" data-id="${esc(m.id)}" data-option="give">Give it up and come home</button>
-        <p class="muted small">Give it up: everyone home unhurt, the pay so far kept, trust ${CONTRACT.trust.gaveUp}. In the fight, cautious and steady never lose anyone without asking you.</p>
-      </div>`;
+      ${choiceCard({ key: m.id, art: faceArt([...ours, ...help.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean)]), faces: true,
+        cap: andList(ours.map((o) => o.handle)), sub: `${ours.length + help.length} of ours against ${them} · ${risk} risk`, when: 'They wait for you',
+        rows: fightRows(m, { title: 'Give it up', line: 'Everyone home unhurt, the pay so far kept.', cost: `Trust ${CONTRACT.trust.gaveUp}`, label: 'Give it up and come home' }),
+        foot: 'In the fight, cautious and steady never lose anyone without asking you.' })}`;
 }
 
 /** An expedition's deal gone wrong (core/expeditions.js): ours against theirs, then watch it, let them fight it, or pull out. */
@@ -510,27 +534,24 @@ function renderExpeditionCall(m) {
   const ours = e.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
   const them = m.payload.enemies ?? 3;
   const risk = ours.length > them ? 'low' : ours.length === them ? 'moderate' : ours.length === them - 1 ? 'high' : 'extreme';
-  return `
-      <div class="postcall">
-        <p class="postcall__vs">${ours.map((o) => face(o, 'sm')).join('')}<span class="muted small">against</span><span class="postcall__them">${them}</span></p>
-        <p class="small">${riskBadge(risk)} ${esc(`${ours.length} of ours against ${them}.`)}</p>
-      </div>
-      <div class="stack">
-        <button class="btn btn--primary" data-action="decide" data-id="${esc(m.id)}" data-option="fight" ${state.activeMission ? 'disabled' : ''}>Watch the fight</button>
-        <button class="btn" data-action="decide" data-id="${esc(m.id)}" data-option="auto" ${state.activeMission ? 'disabled' : ''}>Let them fight it <span class="muted small">(steady orders, a report back)</span></button>
-        <button class="btn btn--ghost" data-action="decide" data-id="${esc(m.id)}" data-option="give">Pull out and come home</button>
-        <p class="muted small">Pull out: everyone home unhurt with what they found; the goal partly met at best. Win the fight and the deal goes through. Cautious and steady never lose anyone without asking you.</p>
-      </div>`;
+  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length} of ours against ${them} · ${risk} risk`,
+    when: 'They wait for you',
+    rows: fightRows(m, { title: 'Pull out', line: 'Everyone home unhurt with what they found.', cost: 'The goal partly met at best', label: 'Pull out and come home' }),
+    foot: 'Win the fight and the deal goes through. Cautious and steady never lose anyone without asking you.' });
 }
 
 function renderRetirement(m) {
   if (m.resolved) return m.payload.outcome ? `<p><strong>${esc(m.payload.outcome)}</strong></p>` : '';
-  const lapsed = state.day > m.payload.expiresDay;
-  return lapsed ? '<p class="muted small">This has passed; they are staying on.</p>' : `
-      <div class="stack">
-        ${m.options.map((o) => `<button class="btn ${o.id === 'stay' ? 'btn--primary' : 'btn--ghost'}" data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}">${esc(o.label)}</button>`).join('')}
-      </div>
-      <p class="muted small">No answer within a week and they stay on at the current wage.</p>`;
+  if (state.day > m.payload.expiresDay) return '<p class="muted small">This has passed; they are staying on.</p>';
+  const op = state.crew.find((o) => o.id === m.payload.opId);
+  const LINE = { stay: 'One more season in the field.', go: 'They leave the crew for good.' };
+  const rows = m.options.map((o) => {
+    const [title, cost] = splitLabel(o.label);
+    return { id: o.id, title, cost, tone: o.id === 'stay' ? 'out' : '', line: LINE[o.id] ?? 'Out of the field, kept on in the back room.',
+      go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"` };
+  });
+  return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(op.wage)} a week` : '',
+    when: `Answer by day ${m.payload.expiresDay}`, rows, foot: 'No answer within a week and they stay on at the current wage.' });
 }
 
 function renderBuildOffer(m) {

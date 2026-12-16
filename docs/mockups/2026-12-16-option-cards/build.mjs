@@ -97,7 +97,7 @@ const card = ({ pic, picCls = '', t, m, cost, costCls = '', go, on = false, pick
 const poach = (picked) => reader('Crew · Poach · Day 38', 'The Lantern Mob wants Stitch',
   `Joss: "The Lantern Mob has made Stitch an offer: ¥1,150 a week, and ¥6,000 to us for letting them go. Stitch told us first, which counts for something. We've got a week. Match it and they stay, or take the money and wish them well."`,
   'Answer by Wed 45',
-  card({ pic: P(stitch), t: 'Match it', m: 'Stitch stays, on the new pay. The crew notices we fought for them.', cost: '¥1,150 a week · was ¥700', costCls: 'out', go: 'Match it<span class="long"> · ¥1,150 a week</span>', on: picked, pick: true })
+  card({ pic: P(stitch), t: 'Match it', m: 'Stitch stays, on the new pay. The crew notices we fought for them.', cost: '¥1,150 a week · was ¥700', costCls: 'out', go: 'Match it<span class="long"> · ¥1,150 a week</span>', on: picked })
   + card({ pic: `${P(stitch, 70).replace('class="art portrait"', 'class="art portrait ghost"')}<span class="arrow">›</span><span class="seal">LM</span>`, t: 'Let them go', m: 'Stitch goes to the Lantern Mob. The buyout is paid to us.', cost: '+ ¥6,000 to us', costCls: 'in', go: 'Let Stitch go<span class="long"> · + ¥6,000</span>' }),
   `two ${picked ? 'picked' : ''}`, 'Unanswered by Wed 45, they go and the buyout is paid to us.');
 
@@ -111,7 +111,7 @@ const hall = reader('Crew · Hall offer · Day 38', 'A contact has a place for u
 const fight = reader('Fight · Container 409 · The Docks', 'They walked into a crew at the gate',
   'Jax: "Six of them at the gate, two with guns. Static is on the fence, Wheels has the van running. Your call, boss."',
   'They wait for you',
-  card({ pic: P(jax, 76) + P(stat, 76) + P(wheels, 76), picCls: 'faces', t: 'Watch the fight', m: 'You see it live and call the moves.', cost: 'Your orders, your risk', go: 'Watch the fight', pick: true })
+  card({ pic: P(jax, 76) + P(stat, 76) + P(wheels, 76), picCls: 'faces', t: 'Watch the fight', m: 'You see it live and call the moves.', cost: 'Your orders, your risk', go: 'Watch the fight' })
   + card({ pic: P(jax, 76) + P(stat, 76) + P(wheels, 76), picCls: 'faces', t: 'Let them fight it', m: 'Steady orders. A report when it is over.', cost: 'Steady orders · a report after', costCls: '', go: 'Let them fight it', on: true })
   + card({ pic: `<span class="d" style="color:var(--faint);font-size:13px">Van › home</span>`, t: 'Pull out', m: 'Everyone comes home. The job is lost.', cost: 'No pay · no one hurt', costCls: 'risk', go: 'Pull out and come home' }),
   'three picked');
@@ -124,20 +124,20 @@ const row = ({ t, m, c, cCls = '', go, on = false, pick = false }) => `<div clas
 const hallB = readerB('Crew · Hall offer · Day 38', 'A contact has a place for us in the Docks',
   'They can put us in the old net loft over Pier 4: 4 beds, ¥900 a week, ¥2,500 down. A hall there means people of ours living in the Docks, more rent, and somewhere else to look after.',
   docks, '', 'The net loft over Pier 4<small>The Docks · 4 beds</small>', 'No deadline',
-  row({ t: 'Open the hall', m: 'People of ours living in the Docks.', c: '¥2,500 down<br>¥900 a week', cCls: 'out', go: 'Open the hall · ¥2,500', on: true, pick: true })
+  row({ t: 'Open the hall', m: 'People of ours living in the Docks.', c: '¥2,500 down<br>¥900 a week', cCls: 'out', go: 'Open the hall · ¥2,500', on: true })
   + row({ t: 'Not now', m: 'The offer stays in Tong › Halls.', c: 'Nothing spent', go: 'Not now' }), true);
 
 const poachB = readerB('Crew · Poach · Day 38', 'The Lantern Mob wants Stitch',
   `Joss: "The Lantern Mob has made Stitch an offer: ¥1,150 a week, and ¥6,000 to us for letting them go. Stitch told us first, which counts for something. We've got a week."`,
   P(stitch, 150), '', 'Stitch · medic<small>With us since day 1 · on ¥700 a week</small>', 'Answer by Wed 45',
-  row({ t: 'Match it', m: 'Stitch stays. The crew notices we fought for them.', c: '¥1,150 a week', cCls: 'out', go: 'Match it · ¥1,150 a week', pick: true })
+  row({ t: 'Match it', m: 'Stitch stays. The crew notices we fought for them.', c: '¥1,150 a week', cCls: 'out', go: 'Match it · ¥1,150 a week' })
   + row({ t: 'Let them go', m: 'Stitch goes to the Lantern Mob.', c: '+ ¥6,000', cCls: 'in', go: 'Let Stitch go · + ¥6,000' }), false,
   'Unanswered by Wed 45, they go and the buyout is paid to us.');
 
 const fightB = readerB('Fight · Container 409 · The Docks', 'They walked into a crew at the gate',
   'Jax: "Six of them at the gate, two with guns. Static is on the fence, Wheels has the van running. Your call, boss."',
   P(jax, 92) + P(stat, 92) + P(wheels, 92), 'faces', 'Jax, Static and Wheels<small>Six at the gate · two with guns</small>', 'They wait for you',
-  row({ t: 'Watch the fight', m: 'You see it live and call the moves.', c: 'Your orders', pick: true })
+  row({ t: 'Watch the fight', m: 'You see it live and call the moves.', c: 'Your orders' })
   + row({ t: 'Let them fight it', m: 'A report when it is over.', c: 'Steady orders', go: 'Let them fight it', on: true })
   + row({ t: 'Pull out', m: 'Everyone comes home. The job is lost.', c: 'No pay', cCls: 'risk', go: 'Pull out and come home' }), true);
 

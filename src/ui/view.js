@@ -65,6 +65,7 @@ export const V = {
   sendOffCue: null, // the crew that just left (the send-off card); shown once, on the next render
   importInput: null, // the hidden save-file picker (see mountApp)
   focusNext: null, // { action, id }: the control to focus after the next render (going back to a list)
+  choicePick: null, // 'messageId|optionId': the lit row of a decision's picture card (ui/choicecard.js; 2026-12-16)
   pieceTip: null, // 'messageId|pieceId': the build piece whose explanation is open in an offer
   sellPick: null, // the armoury's sell mode (2026-11-22): null, or the uids ticked to sell
   stashOpen: null, // the stash item whose sheet is open on Tong › Armoury › Stash (2026-11-21)

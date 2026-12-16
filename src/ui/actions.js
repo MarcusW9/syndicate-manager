@@ -425,6 +425,7 @@ export function onClick(e) {
       nav.clear(); if (action === 'buzz-in') { V.screen = 'jobs'; V.plan = null; V.sidePlan = null; } else { V.screen = 'inbox'; V.openMessageId = id; }
       return setState(markRead(state, id));
     }
+    case 'choice-pick': V.choicePick = V.choicePick === id ? null : id; break; // light a decision's row; its button does the choice (ui/choicecard.js)
     case 'mail-filter': V.mailFilter = id; break; // the Inbox tab's chip (2026-12-16)
     case 'inbox-filter': V.inboxUnread = id === 'unread'; break;
     case 'joss-fold': V.jossFoldedDay = V.jossFoldedDay === state.day ? null : state.day; break;

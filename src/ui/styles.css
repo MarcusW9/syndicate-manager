@@ -6159,3 +6159,46 @@ button.rband__h:disabled { cursor: default; }
   .mail__list .dsp-chip { flex: none; }
   .mail__rows { max-height: calc(100dvh - 160px); }
 }
+
+/* A decision as one picture card (owner, 2026-12-16; ui/choicecard.js; mockup B of docs/mockups/2026-12-16-option-cards/): the
+   picture of what is decided with a caption, the choices as rows beside it (under it on a phone). A tap lights a row (a red edge)
+   and shows its one solid button; the others dim but stay tappable. Money out amber, in green, a cost in risk red. */
+.chc { display: grid; grid-template-columns: 1fr; margin: 16px 0 6px; background: #121115; border: 1px solid var(--dsp-line, var(--line)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+.chc__art { position: relative; min-height: 170px; display: flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden; background: #0c0d10; border-bottom: 1px solid var(--dsp-hair, var(--line)); }
+.chc__art > .scene, .chc__art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.chc__art > svg.portrait { width: 120px; height: 120px; }
+.chc__art--faces > svg.portrait { width: 76px; height: 76px; }
+.chc__cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 14px 10px; background: linear-gradient(transparent, rgba(10, 12, 15, 0.93)); font: 600 0.78rem Rajdhani, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); }
+.chc__cap small { display: block; font: 400 0.78rem system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--dsp-faint, var(--muted)); }
+.chc__side { padding: 8px 10px 10px; min-width: 0; }
+.chc__hd { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 6px 8px; font: 600 0.75rem Rajdhani, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dsp-faint, var(--muted)); }
+.chc__when { font: 0.82rem system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--dsp-amber, var(--warn)); }
+.chc__rows { list-style: none; margin: 0; padding: 0; }
+.chc__row { border-top: 1px solid var(--dsp-hair, var(--line)); }
+.chc__row:first-child { border-top: 0; }
+.chc__pick { display: grid; grid-template-columns: 1fr; gap: 2px; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; font: inherit; color: var(--text); background: none; border: 0; cursor: pointer; }
+.chc__t { font: 700 1rem Rajdhani, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.chc__cost { font: 600 0.9rem Rajdhani, sans-serif; letter-spacing: 0.05em; color: var(--muted); }
+.chc__cost.is-out { color: var(--dsp-amber, var(--warn)); }
+.chc__cost.is-in { color: #5fe0a5; }
+.chc__cost.is-risk { color: var(--dsp-red, var(--danger)); }
+.chc__line { color: var(--muted); font-size: 0.85rem; }
+.chc__go { display: none; width: calc(100% - 24px); min-height: 44px; margin: 0 12px 12px; padding: 10px; font: 700 0.88rem Rajdhani, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: #1a0b0b; background: var(--dsp-red, var(--accent)); border: 0; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+.chc__go:disabled { opacity: 0.45; cursor: default; }
+.chc__row.is-on { background: #1c1617; box-shadow: inset 3px 0 0 var(--dsp-red, var(--accent)); }
+.chc__row.is-on .chc__go { display: block; }
+.chc.is-picked .chc__row:not(.is-on) { opacity: 0.55; }
+.chc__row.is-off .chc__line { color: var(--dsp-amber, var(--warn)); }
+.chc__foot { margin: 4px 0 0; }
+/* With room (the card's own width, not the screen's: the reader can be narrow on a wide screen): the picture on the left, the rows
+   beside it, the cost on the right of the title. */
+.chcq { container-type: inline-size; }
+@container (min-width: 620px) {
+  .chc { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .chc__art { min-height: 230px; border-bottom: 0; border-right: 1px solid var(--dsp-hair, var(--line)); }
+  .chc__art > svg.portrait { width: 150px; height: 150px; }
+  .chc__art--faces > svg.portrait { width: 104px; height: 104px; }
+  .chc__pick { grid-template-columns: 1fr auto; column-gap: 12px; }
+  .chc__cost { grid-row: 1 / 3; grid-column: 2; align-self: center; text-align: right; max-width: 14ch; }
+  .chc__line { grid-column: 1; }
+}
