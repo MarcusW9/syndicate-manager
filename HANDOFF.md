@@ -1,4 +1,4 @@
-# Handoff · 2026-12-14
+# Handoff · 2026-12-16
 
 Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated here. The why for anything below is in the decision log (`docs/design/2026-11.md`, grep the topic); what shipped is in `docs/changelog/`. Older session histories, build-order notes and backlog detail: `docs/handoff-archive.md` (grep it, don't read it).
 
@@ -6,11 +6,14 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 ## State
 
+- **The screen redesign (2026-12-16, branch `claude/peaceful-gauss-j3t6vh`, one pull request; UI only, no save change):** the days off the top bar and Inbox as its own tab on wide screens; every decision as one picture card (`ui/choicecard.js`: the picture, a row a choice, a red "Confirm ›" key on the lit row); the message reader as an instrument panel (`messages.js readerHead`), the red key as a message's one main action; Review decisions as a red outline; the top bar's edge lined up with the page. Look: `docs/UI-SKIN.md`, newest set `docs/screenshots/2026-12-16-all-decisions/`. Today's urgent cards keep their quick buttons on purpose.
 - **`main`:** everything up to #376 (save v127, 2026-12-12). Latest: #376 and #375 the building view (four pods, room effects in numbers, Add a floor in one button, new walk and idles), #374 a spoils picture that sits square in its frame, a shorter wait after a call-in (no face-off after the player's own pick) and **tap the map to skip a wait** (`watch.js skipWait`), #373 five shared ability slots, new grenades and payloads, the Grenadier, #370 fights on the map bound between cover each round, #369 City › Map on one screen, #367 trait cards in plain English (Cautious, Curious, Learner), #364 fights have sound (Save › Credits). Older history: `docs/handoff-archive.md` and `docs/changelog/`. PRs are squash-merged, one per feature.
 - **Built and in the game:** the tong (halls with compounds, posts and forecourts, heat per district, police and gang raids, heists slice A1, the other tongs C0-C5 with the Anchor's Book, retirement, loyalty, rival offers, the oath); the navigation rework (`docs/SCREENS.md`); the battle rework slices 1-3 (Engine 2, `core/fight.js`, on five jobs; raids and every other fight stay on Engine 1, `docs/BATTLES.md`); watchable combat slices 0-1 and the live battle view steps 1-3 (fights play on the job's own map); job maps in hard light; security posts, the adventure log, expeditions, multi-map jobs (`core/multimap.js`; three so far); loot on a clean main job (`core/loot.js`).
 - **Tests:** 2213 passing in the full `npm test` (2026-12-12). `npm run test:fast` (about 2.5 minutes, 2086 tests) while working and before every push; the full `npm test` (about 9 minutes on 4 cores; CI runs it on every PR) by hand when risk, fights, death, growth, heat or saves change (CLAUDE.md "Tests"). `npm run monkey` taps the built game at random at phone sizes (CI runs it).
 
 ## Next
+
+**After the redesign merges (not asked for, worth a look with the owner):** Today's urgent cards as small picture cards (they keep `callButtons` today); past about 1680px wide the page sits centred and no longer lines up with the top bar's button, on every tab; `scripts/audit-landscape.mjs` doesn't visit the Inbox (mail) tab.
 
 **The shotgun as a cone (owner, 2026-12-13; next weapon session; decision log "The shotgun fires a real cone"):** the owner's rule: the shot is a cone worked out on the fight map, every enemy inside is hit, and one close by takes the full damage, less with distance. Claude's proposal, still the owner's to confirm: the cone runs from the shooter to the target (draft 25° either side, reach about 160 of the map's 360 units); full damage within about 60 units, falling to about a quarter at the edge; each enemy rolls Shooting as normal, cover counts, plates take their share; **Close in** as an order (a round moving up, as close fighters do, then point-blank). Three rules to keep the game's promises: the cone reads the positions the player sees, fixed when the round is planned (the live view moves everyone each round, `layoutFight(..., { bound: true })`, while the turret's rule reads the unmoved layout, so they can disagree today); the round screen shows the cone and who is in it before Go (tap, not hover; shown equals used); no friendly fire (death rule). Open: the numbers (sims against a paper swarm and ordinary groups) and a target out of reach (fire anyway, proposed). Build with `/add-weapon`, starting with an Ability Lab card that draws the cone on a real map (`docs/mockups/ability-lab/abilities/shotgun.js`; its `rules:` line has the ruling). Also open from the 2026-12-13 wording work: **Faultline** (unbuilt), whether only the carrier's kill shakes an enemy or any crewmate's (Claude: only the carrier's); and, in the game, once the perch is spotted no round-screen line says so until a shot at it is drawn. Reviews of skill text go to the `skill-text-reviewer` agent (`.github/agents/skill-text-reviewer.agent.md`, its tests in `docs/skill-text-reviewer-evals.md`).
 
@@ -47,7 +50,7 @@ The agreed order (owner, 2026-11-16): **the save fix (done, #185), then builds, 
 
 ## Open branches
 
-No open PRs and no leftover branches on the remote (checked 2026-12-13; GitHub deletes merged head branches). **Fights on the map (#370, merged 2026-12-12)** was step 1 of the owner's plan; steps 2 and 3 are not written down in the repo (only step 1 is, in the decision log row), so ask the owner what they were before building them.
+`claude/peaceful-gauss-j3t6vh`: the screen redesign (State), its pull request open 2026-12-16. Otherwise no open PRs (checked 2026-12-16). **Fights on the map (#370, merged 2026-12-12)** was step 1 of the owner's plan; steps 2 and 3 are not written down in the repo (only step 1 is, in the decision log row), so ask the owner what they were before building them.
 
 ## Agreed rules still live
 
