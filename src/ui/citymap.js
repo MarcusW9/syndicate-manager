@@ -51,22 +51,34 @@ const heatRgb = { low: '242,213,65', warm: '255,154,61', hot: '255,74,74' };
 /** A district's corners, from its shape. */
 const points = (key) => [...DISTRICTS[key].shape.matchAll(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g)].map((m) => [+m[1], +m[2]]);
 
+/** The whole city at a box of `aspect` (width / height): FULL_VIEW widened (or heightened) round its middle, so the city
+ *  carries on to the frame's edges instead of stopping at a box of its own shape (owner, 2026-12-16: "black bars" either side). */
+export function fullView(aspect = MAP_W / MAP_H) {
+  const [x, y, w, h] = FULL_VIEW;
+  if (!(aspect > 0) || Math.abs(aspect - w / h) < 0.001) return FULL_VIEW.slice();
+  if (aspect > w / h) { const nw = h * aspect; return [x - (nw - w) / 2, y, nw, h].map((n) => Math.round(n * 10) / 10); }
+  const nh = w / aspect; return [x, y - (nh - h) / 2, w, nh].map((n) => Math.round(n * 10) / 10);
+}
+
 /**
  * Where the map looks: the whole city, or (a district picked) that district with a margin, at the
- * map's own shape and never past the city's edge. At least 175 units wide (about 1.9×), so a small
- * district doesn't blow its faces up. Returns [x, y, width, height].
+ * map box's shape (`aspect`, width / height; the map's own shape unless the box is another) and never
+ * past the whole view's edge. At least 175 units wide (about 1.9×), so a small district doesn't blow
+ * its faces up. Returns [x, y, width, height].
  */
-export function cityMapView(picked) {
-  if (!picked || !DISTRICTS[picked]) return FULL_VIEW.slice();
+export function cityMapView(picked, aspect = MAP_W / MAP_H) {
+  const all = fullView(aspect);
+  if (!picked || !DISTRICTS[picked]) return all;
   const pts = points(picked);
   const pad = 18;
   let x = Math.min(...pts.map((p) => p[0])) - pad, y = Math.min(...pts.map((p) => p[1])) - pad;
   let w = Math.max(...pts.map((p) => p[0])) + pad - x, h = Math.max(...pts.map((p) => p[1])) + pad - y;
-  const ar = FULL_VIEW[2] / FULL_VIEW[3];
+  const ar = all[2] / all[3];
   if (w / h < ar) { const nw = h * ar; x -= (nw - w) / 2; w = nw; } else { const nh = w / ar; y -= (nh - h) / 2; h = nh; }
-  if (w < 175) { const k = 175 / w; x -= (w * k - w) / 2; y -= (h * k - h) / 2; w *= k; h *= k; }
-  x = Math.max(FULL_VIEW[0], Math.min(x, FULL_VIEW[0] + FULL_VIEW[2] - w));
-  y = Math.max(FULL_VIEW[1], Math.min(y, FULL_VIEW[1] + FULL_VIEW[3] - h));
+  const min = 175 * Math.max(1, ar / (MAP_W / MAP_H)); // as wide a zoom on a wider box, so it is no closer than on the map's own shape
+  if (w < min) { const k = min / w; x -= (w * k - w) / 2; y -= (h * k - h) / 2; w *= k; h *= k; }
+  x = Math.max(all[0], Math.min(x, all[0] + all[2] - w));
+  y = Math.max(all[1], Math.min(y, all[1] + all[3] - h));
   return [x, y, w, h].map((n) => Math.round(n * 10) / 10);
 }
 
@@ -175,7 +187,7 @@ export function cityMapSvg(districts, esc, { portrait = null, view = FULL_VIEW, 
         <clipPath id="cm-face-m"><circle r="7" /></clipPath>
         <clipPath id="cm-face-s"><circle r="5.5" /></clipPath>
       </defs>
-      <rect class="cm-sea" x="0" y="0" width="360" height="320" data-action="city-whole" />
+      <rect class="cm-sea" x="-400" y="-200" width="1160" height="720" data-action="city-whole" />
       <text x="236" y="236" class="map-label">HARBOUR</text>
       ${districts.map((x) => `<g class="cm-d ${cls(x)}" data-action="city-district" data-id="${x.key}" role="button" tabindex="0" aria-pressed="${!!x.selected}" aria-label="${esc(x.label)}"><path class="cm-d__area" d="${DISTRICTS[x.key].shape}" ${fill(x)} /></g>`).join('')}
       <rect class="cm-streets" x="0" y="0" width="360" height="310" fill="url(#cm-blocks)" clip-path="url(#cm-land)" />
@@ -197,9 +209,9 @@ export const cityMapLegend = () => `<div class="citymap__legend" aria-hidden="tr
  * The whole map: the frame, the drawing and its labels at `view`, and under them the legend, or
  * (a district picked) the way back out. mapPx: the map's width on screen, for the faces' spacing.
  */
-export function cityMap(districts, esc, { portrait = null, view = FULL_VIEW, mapPx = 360 } = {}) {
+export function cityMap(districts, esc, { portrait = null, view = FULL_VIEW, mapPx = 360, aspect } = {}) {
   const picked = districts.find((x) => x.selected);
-  const target = cityMapView(picked?.key);
+  const target = cityMapView(picked?.key, aspect);
   return `
     <div class="mapframe ${picked ? 'is-zoomed' : ''}">
       <span class="mapframe__corner mapframe__corner--bl" aria-hidden="true"></span><span class="mapframe__corner mapframe__corner--br" aria-hidden="true"></span>
@@ -213,6 +225,24 @@ export function cityMap(districts, esc, { portrait = null, view = FULL_VIEW, map
     </div>`;
 }
 
+/** Point the drawing and its labels at view `v` ([x, y, w, h]). */
+function drawView(svg, labels, v) {
+  svg.setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' '));
+  for (const l of labels) {
+    const [x, y] = pct(v, +l.dataset.x, +l.dataset.y);
+    l.style.left = `${x.toFixed(2)}%`;
+    l.style.top = `${y.toFixed(2)}%`;
+  }
+}
+
+/** Show view `v` at once on the .citymap__view `el`, stopping any ease (the box changed shape: ui/city.js refitCityMap). */
+export function setMapView(el, v) {
+  const svg = el?.querySelector('svg.citymap');
+  if (!svg) return;
+  svg.__mapRun = (svg.__mapRun ?? 0) + 1;
+  drawView(svg, [...el.querySelectorAll('.cm-label')], v);
+}
+
 /**
  * Ease the map from one view to another (0.45s; at once with reduced motion), moving the labels
  * with it. `el` is the .citymap__view drawn at `from`. Returns nothing; safe to call when equal.
@@ -220,21 +250,15 @@ export function cityMap(districts, esc, { portrait = null, view = FULL_VIEW, map
 export function animateMap(el, from, to) {
   const svg = el?.querySelector('svg.citymap');
   if (!svg || from.every((n, i) => n === to[i])) return;
+  const run = (svg.__mapRun = (svg.__mapRun ?? 0) + 1); // a newer ease or setMapView stops this one
   const labels = [...el.querySelectorAll('.cm-label')];
-  const set = (v) => {
-    svg.setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' '));
-    for (const l of labels) {
-      const [x, y] = pct(v, +l.dataset.x, +l.dataset.y);
-      l.style.left = `${x.toFixed(2)}%`;
-      l.style.top = `${y.toFixed(2)}%`;
-    }
-  };
+  const set = (v) => drawView(svg, labels, v);
   const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (still || !globalThis.requestAnimationFrame) return set(to);
   const t0 = performance.now(), dur = 450;
   const ease = (t) => 1 - (1 - t) ** 3;
   const step = (now) => {
-    if (!svg.isConnected) return;
+    if (!svg.isConnected || svg.__mapRun !== run) return;
     // A frame's time can be a little before t0 (requestAnimationFrame hands the frame's start): clamp, or the eased
     // view overshoots and a zoom out sets a negative viewBox (a console error, found 2026-12-09).
     const t = Math.min(1, Math.max(0, (now - t0) / dur));
