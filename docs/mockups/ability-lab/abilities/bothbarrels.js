@@ -7,12 +7,13 @@
 
   Kit.ability({
     id: 'bothbarrels', name: 'Both Barrels',
-    added: '2026-12-17', inGame: false, proposed: true,
+    added: '2026-12-17', inGame: true, chosen: ['double'],
+    decided: 'Double tap, the same target (Claude’s pick on the owner’s “go with your picks”, 2026-12-17). Fires by itself the first time they fire at a group of three or more up; the name stays on every frame, as a figure of speech. Built 2026-12-17 (core/fight.js, two cones in one round).',
     rules: 'The shotgun’s piece (owner’s pick, 2026-12-16): a move, once a fight. The holder fires the shotgun twice in one round, each shot a full cone with its own shares. The Two Doors frame’s look made into a rule any frame can learn (the frames are looks only). Open question for the owner, shown by the two cards: the second shot at the same target (the same cone twice), or at a second target of their choosing (two cones). Draft: the same target, so the round screen shows one cone marked ×2. When it fires: draft, by itself the first round the spread can catch three or more, the player able to hold it back. The name on a pump or single-barrel look: draft, a figure of speech (the frames are looks only).',
     text: {
       names: { who: 'Vex', enemy: 'Guard C', enemies: 'Guards A, B and C' },
       title: 'Both Barrels', slot: 'Move', needs: 'Shooting, a shotgun', word: 'Both barrels',
-      desc: 'Once per fight, they fire the shotgun twice in one round at the same target. Each blast can hit everyone in the spread, as a normal blast does. Needs a shotgun.',
+      desc: 'Once per fight, the first time they fire at a group with three or more enemies still standing, they fire the shotgun twice that round at that group. Each blast can hit everyone in the spread, as a normal blast does. Needs a shotgun.',
       offer: '{op} never fires one barrel when two will do. We could make something of that.',
       rows: [['Round screen', ['{who} fires both barrels at {enemy}. The spread can hit {enemies}, twice.']]],
       feed: ['{who} fires both barrels into {enemies}.', '{who} fires the second barrel and {enemy} goes down.'],

@@ -55,7 +55,7 @@ function whyOf(b, a, o) {
 /** The intent line for one previewed action: the key and its slots filled, in the owner's wording. */
 function intentOf(b, r, a, o) {
   const slots = { who: r.handle, why: whyOf(b, a, o), ...(b.ride ? { ride: b.ride } : {}) };
-  if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge' || a.kind === 'stepOut') slots.enemy = nameOfEnemy(b, a.target);
+  if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge' || a.kind === 'stepOut' || a.kind === 'slug') slots.enemy = nameOfEnemy(b, a.target);
   // The shotgun (2026-12-16): the cone's bodies, as the round will read them (previewRound), and the call on stepping out.
   const cone = a.cone && (a.kind === 'attack' || a.kind === 'stepOut');
   if (cone) slots.enemies = nameList(a.cone.targets.map((n) => nameOfEnemy(b, n)));
@@ -65,7 +65,7 @@ function intentOf(b, r, a, o) {
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
   const frag = a.kind === 'throw' && a.move === 'fragGrenade'; // the Frag Grenade's own words (2026-12-11)
   const key = frag ? (a.pop ? 'intent.fragTwice' : 'intent.frag') : a.kind === 'throw' && a.pop ? 'intent.throwTwice' : cone ? (a.stepping ? 'intent.coneStep' : a.out ? 'intent.coneOut' : 'intent.cone') : `intent.${a.kind}`; // a Grenadier's goes off twice (2026-12-11)
-  return { kind: a.kind, from: a.from, text: lineText(key, slots).trim(), ...(cone ? { cone: a.cone.targets, out: !!a.out } : {}) };
+  return { kind: a.kind, from: a.from, text: (lineText(key, slots).trim() + (a.barrels ? ' ' + lineText('view.barrels') : '')).trim(), ...(a.barrels ? { barrels: true } : {}), ...(cone ? { cone: a.cone.targets, out: !!a.out } : {}) };
 }
 
 /** A threat as the screen shows it, with the chance and its damage in HP after the target's soak (the line adds neither). */
@@ -176,7 +176,7 @@ export function statusesView(e) {
     const chill = st === 'chilled' ? (s.held ? 'Held' : s.late != null ? 'Late' : '') : '';
     const text = lineText(`view.status.${st}.text${st === 'infected' || st === 'burning' ? timed : chill || extra}`, slots) + (jumps ? ` ${lineText('view.status.jumps')}` : '');
     return { st, label: lineText(`view.status.${st}${chill ? `.${chill.toLowerCase()}` : ''}`, slots), text };
-  });
+  }).concat(e.knocked != null && e.cover !== 'open' ? [{ st: 'knocked', label: lineText('view.status.knocked'), text: lineText('view.status.knocked.text') }] : []); // Knocked Back (2026-12-17): not a status to the rules, a row on the card
 }
 
 export function roundView(b) {

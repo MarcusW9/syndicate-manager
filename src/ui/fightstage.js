@@ -31,7 +31,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { cone: 420, pellet: 150, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -212,7 +212,8 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const banks = !!beamed && !sp && lines[i + 1]?.bank && lines[i + 1]?.actor === l.actor;
       const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : blow ? MS.flurry : arrow ? MS.arrow : beamed ? (l.bank ? MS.bank : MS.beam) : MS.fire;
       const shocks = (lines[i + 1]?.rule ?? lines[i + 1]?.kind) === 'shock' && lines[i + 1]?.guard === l.guard; // Surge Rounds: the round that shocks flies blue
-      push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(beamed ? { beam: beamed, hitAt: ms(MS.beamReach), hold: ms(banks ? MS.beam + MS.bank : sp ? MS.fire * sp.mv.slow * 2.2 : MS.beam), ...(l.bank ? { thin: true } : {}), ...(l.overcharge ? { over: true } : {}) } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
+      push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(beamed ? { beam: beamed, hitAt: ms(MS.beamReach), hold: ms(banks ? MS.beam + MS.bank : sp ? MS.fire * sp.mv.slow * 2.2 : MS.beam), ...(l.bank ? { thin: true } : {}), ...(l.overcharge ? { over: true } : {}) } : {}), ...(l.slug ? { slug: true } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
+      if (l.slug) adv(MS.slug); // the slug's hit-stop (2026-12-17)
       if (banks) adv(MS.beamReach + 110); else if (l.cone != null && !sp) adv(MS.pellet); // the shotgun's spread lands as one blast, a beat apart
       else adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1); // a bank starts while this beam is still held
       if (sp) sp.from = to;
@@ -221,6 +222,13 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // a wedge of light the cone's own size and angle, the recoil and the brass shell; the bodies it takes play next, a beat apart.
       push({ do: 'coneBlast', id: l.actor, aim: l.aim, half: l.half ?? 25, reach: l.reach ?? 160, dur: ms(MS.cone) });
       adv(MS.cone * 0.5);
+    } else if (rule === 'barrels' && l.actor && units[l.actor]) {
+      // Both Barrels (2026-12-17; the owner's go-ahead on Claude's pick, the Ability Lab's "Double tap"): the word over the runner, then the two blasts.
+      push({ do: 'tag', to: l.actor, big: word('stage.barrels'), small: '×2', tone: 'warn', dur: 0 });
+    } else if (rule === 'knock' && l.key === 'knockedBack' && l.guard != null && units[enemyId(l.guard)]) {
+      // Knocked Back (2026-12-17; the Ability Lab's "The cover badge drops a step"): the badge goes on with a jolt; it rests while it lasts.
+      push({ do: 'knock', to: enemyId(l.guard), dur: ms(MS.knock) });
+      adv(MS.knock * 0.5);
     } else if (rule === 'stepOut' && l.actor && units[l.actor]) {
       push({ do: 'tag', to: l.actor, big: word('stage.inOpen'), small: null, tone: 'bad', dur: 0 }); // the move up itself is the next snapshot's place
     } else if (rule === 'vent' && units[l.actor]) {
@@ -551,6 +559,18 @@ export function forceEffect(cue, kind) {
     const at = foes.slice(0, 3);
     c.lines = [L({ rule: 'cone', key: 'coneBlast', actor: crew[0], aim: units[`e:${a}`].at, half: 25, reach: 160, targets: at }),
       ...at.map((n, k) => L({ kind: 'shoot', rule: 'attack', key: k === 0 ? 'attackHit' : k < at.length - 1 ? 'coneHit' : 'coneMiss', actor: crew[0], guard: n, success: k < at.length - 1 || at.length === 1, damage: 1, hpDamage: [21, 12, 0][k], cone: a }))];
+  } else if (kind === 'slug') {
+    // The shotgun's Slug (2026-12-17): one heavy round at the first foe, through its plate; then Knocked Back on the second.
+    c.lines = [L({ kind: 'shoot', rule: 'attack', key: 'slugHit', actor: crew[0], guard: a, success: true, damage: 1, hpDamage: 18, cracked: true, slug: true })];
+  } else if (kind === 'knock') {
+    const g = guard(b); if (g) g.st = ['knocked'];
+    c.lines = [L({ rule: 'cone', key: 'coneBlastOut', actor: crew[0], aim: units[`e:${b}`].at, half: 30, reach: 160, targets: [b] }),
+      L({ kind: 'shoot', rule: 'attack', key: 'attackHit', actor: crew[0], guard: b, success: true, damage: 1, hpDamage: 20, cone: b }), L({ rule: 'knock', key: 'knockedBack', actor: crew[0], guard: b })];
+  } else if (kind === 'barrels') {
+    // Both Barrels (2026-12-17): the word, then the blast twice.
+    const at = foes.slice(0, 3); const blast = () => [L({ rule: 'cone', key: 'coneBlast', actor: crew[0], aim: units[`e:${a}`].at, half: 25, reach: 160, targets: at }),
+      ...at.map((n, k) => L({ kind: 'shoot', rule: 'attack', key: k === 0 ? 'attackHit' : 'coneHit', actor: crew[0], guard: n, success: true, damage: 1, hpDamage: [14, 8, 5][k], cone: a }))];
+    c.lines = [L({ rule: 'barrels', key: 'bothBarrels', actor: crew[0], guard: a }), ...blast(), ...blast()];
   } else if (kind === 'suppress') {
     // Suppress (2026-12-13, Rake the line, and keep firing): the first runner rakes the enemies (landed), then the round's other shots
     // play under the sustained fire: two shots at half go wide, one grazes, and a runner fires back.
@@ -784,6 +804,11 @@ export function createStage(svg, deps) {
       g.append(node('path', { class: 'fs-ice', d: 'M0 -13L11.3 -6.5L11.3 6.5L0 13L-11.3 6.5L-11.3 -6.5Z' }), node('path', { class: 'fs-ice__crack', d: 'M-2.5 -11.5L1 -4L-3.3 1.6L1.6 7.4M1 -4L6.6 -1.6M-3.3 1.6L-9 4' }));
       return g;
     },
+    knocked: () => { // Knocked Back (2026-12-17; the Ability Lab's "The cover badge drops a step"): an emptied shield by the body, an open chevron under it
+      const g = node('g', { class: 'fs-st fs-st--knocked' });
+      g.append(node('path', { class: 'fs-knock__shield', d: 'M11 4L15 5.6V8.8C15 11.2 13 12.4 11 13.2C9 12.4 7 11.2 7 8.8V5.6Z' }), node('path', { class: 'fs-knock__chev', d: 'M-6 14L0 17.5L6 14' }));
+      return g;
+    },
     shaken: () => { // trembling ring and a bang over the head (owner, 2026-11-20)
       const g = node('g', { class: 'fs-st fs-st--shaken' });
       g.append(node('circle', { r: 13.2 }), node('text', { class: 'fs-bang', x: 0, y: -15 }, '!'));
@@ -912,9 +937,10 @@ export function createStage(svg, deps) {
   function struck(g) { if (!g) return; g.classList.remove('is-struck'); void g.getBoundingClientRect(); g.classList.add('is-struck'); setTimeout(() => g.classList.remove('is-struck'), 420); }
   function tracer(a, b, s) {
     const end = s.hit || s.absorbed || s.cracked ? b : [b[0] + s.wide[0] * 22, b[1] + s.wide[1] * 22];
-    const l = node('line', { class: `fs-tracer ${s.foe ? 'is-foe' : ''} ${s.burst ? 'is-burst' : ''} ${s.shock ? 'is-shock' : ''}`, x1: a[0], y1: a[1], x2: end[0], y2: end[1] });
+    const l = node('line', { class: `fs-tracer ${s.foe ? 'is-foe' : ''} ${s.burst ? 'is-burst' : ''} ${s.shock ? 'is-shock' : ''} ${s.slug ? 'is-slug' : ''}`, x1: a[0], y1: a[1], x2: end[0], y2: end[1] });
     fx.append(l);
     flash(a, 'fs-muzzle');
+    if (s.slug) { flash(a, 'fs-muzzle is-slug'); float(a, word('stage.slug'), 'is-over'); } // Slug (2026-12-17, the Lab's "One heavy round"): one thick round, a bigger flash
     setTimeout(() => l.remove(), Math.max(120, s.dur + 140));
     return end;
   }
@@ -1572,7 +1598,8 @@ export function createStage(svg, deps) {
   // holds and fades. tone: good (green), warn (amber), bad (red).
   function tag(at, big, small, tone = 'good', lift = 0) {
     const len = Math.max(String(big).length * 4.4, String(small ?? '').length * 3.3); const w = Math.max(24, 12 + len); const h = small ? 15 : 10;
-    const spot = gone(node('g', { transform: `translate(${at[0] - w / 2} ${at[1] - 24 - h - lift})` }), PACE_K.watch * MS.patchTag + 900); // the glitch animates the inner group, so the position survives
+    const x = Math.max(2, Math.min(358 - w, at[0] - w / 2)); // kept inside the map's 360 (2026-12-17: a runner by the edge clipped its tag)
+    const spot = gone(node('g', { transform: `translate(${x} ${at[1] - 24 - h - lift})` }), PACE_K.watch * MS.patchTag + 900); // the glitch animates the inner group, so the position survives
     const g = node('g', { class: `fs-tag fs-tag--${tone}` }); spot.append(g);
     g.append(node('path', { class: 'fs-tag__plate', d: `M0 0H${w - 4}L${w} 4V${h}H4L0 ${h - 4}Z` }), node('path', { class: 'fs-tag__bar', d: `M0 0V${h - 4}` }), node('path', { class: 'fs-tag__lead', d: `M${w / 2 - 2} ${h}L${w / 2} ${h + 3}L${w / 2 + 2} ${h}` }));
     g.append(node('text', { class: 'fs-tag__big', x: w / 2 + 1, y: small ? 6.6 : 7.4 }, String(big)));
@@ -1675,6 +1702,7 @@ export function createStage(svg, deps) {
         break;
       }
       case 'pin': pinOn(s.to, s.short, s.dur); break;
+      case 'knock': { const p = pos(s.to); addStatus(s.to, 'knocked'); if (p) { flash(p, 'sp-flash--crack'); tag(p, word('stage.knocked'), word('stage.coverDown'), 'good'); } break; }
       case 'rush': { // Adrenaline Rush: two heartbeats, a ring on each, then READY
         const a = pos(s.id);
         if (!a) break;

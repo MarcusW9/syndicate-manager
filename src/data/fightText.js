@@ -108,6 +108,10 @@ export const FIGHT_TEXT = {
   'stage.special.through': '{who} looks for the one behind.',
   'stage.special.beam': '{who} holds the beam and banks it.', // Ricochet from a Liner (2026-12-10, draft)
   'stage.special.overcharge': '{who} dumps the cell into one beam.', // draft, 2026-12-10
+  'stage.slug': 'Slug', // over the shotgun as its Slug fires (2026-12-17)
+  'stage.barrels': 'Both barrels', // over the shotgun as Both Barrels fires (2026-12-17)
+  'stage.knocked': 'Knocked back', // on an enemy the shotgun knocked back (2026-12-17)
+  'stage.coverDown': 'Cover down',
   'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
   'stage.ready': 'Ready', // over a runner whose special move came back (Adrenaline Rush, 2026-12-14)
   'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
@@ -137,6 +141,8 @@ export const FIGHT_TEXT = {
   'view.status.exposed.textExtra': 'The next hit ignores its armour plate, deals {extra} more and uses up Exposed.',
   'view.status.shaken': 'Shaken',
   'view.status.shaken.text': 'Counts as already gone when its group decides whether to run.',
+  'view.status.knocked': 'Knocked back', // Knocked Back, the shotgun's (2026-12-17)
+  'view.status.knocked.text': 'A shotgun blast drove them from their spot. For one round their cover counts a step worse.',
   'view.status.pinned': 'Pinned',
   'view.status.pinned.text': 'Loses its next action: this round\'s if it has not acted yet, otherwise next round\'s.',
   'view.status.chilled': 'Chilled',
@@ -247,6 +253,15 @@ export const FIGHT_TEXT = {
   'coneOut': 'The same blast drops {enemy}.',
   'coneMiss': 'The spread goes wide of {enemy}.',
   'stepOut': '{who} breaks cover and moves up on {enemy} with the shotgun.',
+  // The shotgun's pieces (2026-12-17; the skill-text-reviewer's wording of the Ability Lab's drafts). Slug: one shot past the plate in place of
+  // the spread. Knocked Back: the body the blast was aimed at, hit up close, has worse cover next round. Both Barrels: two blasts in one round.
+  'slugHit': '{who} fires a slug into {enemy}.',
+  'slugCrack': "{who}'s slug cracks {enemy}'s plate.",
+  'slugOut': "{who}'s slug drops {enemy}.",
+  'slugMiss': '{who} fires a slug, and it misses {enemy}.',
+  'knockedBack': "{who}'s blast knocks {enemy} back from their cover.",
+  'knockedRound': '{enemy} was knocked back, so their cover is a step worse this round.',
+  'bothBarrels': '{who} fires both barrels at {enemy}.',
   // The Liner (the laser blaster, 2026-12-10; Claude's drafts, the owner's to rewrite). Bank: the held beam banks off the body it landed
   // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge, and the round after it, when the Liner vents.
   'bankHit': "{who}'s beam banks off and burns into {enemy}.",
@@ -345,6 +360,8 @@ export const FIGHT_TEXT = {
   'intent.cone': '{who} fires the shotgun at {enemy} from cover ({why}). The spread can hit {enemies}. {call}',
   'intent.coneStep': '{who} leaves cover, moves up on {enemy} and fires from up close, standing in the open ({why}). The spread can hit {enemies}. {call}',
   'intent.coneOut': '{who} fires the shotgun at {enemy} from up close, standing in the open ({why}). The spread can hit {enemies}. {call}',
+  'intent.slug': '{who} fires a slug at {enemy} ({why}). Range won’t weaken it, and armour plate won’t stop it.', // Slug (2026-12-17)
+  'view.barrels': 'With Both Barrels, the shotgun fires twice this round.', // Both Barrels (2026-12-17), after the cone's line
   'intent.stepOut': '{who} leaves cover and moves up on {enemy} ({why}); they are in the open this round and fire next round. {call}',
   'view.step.call': 'Their own call: the risk level and their health allow it.',
   'order.step.call': 'Shotgun: their call',

@@ -28,12 +28,13 @@
 
   Kit.ability({
     id: 'knockedback', name: 'Knocked Back',
-    added: '2026-12-17', inGame: false, proposed: true,
+    added: '2026-12-17', inGame: true, chosen: ['badge'],
+    decided: 'The cover badge drops a step (Claude’s pick on the owner’s “go with your picks”, 2026-12-17). Every body an up-close blast (stepped out) hits and leaves standing, not only the aimed one (the sim had the aimed body alone knocked back in 4 of 100 up-close blasts: up close it is mostly dropped or missed); a second one restarts it; not a status to the rules (the status-reading pieces never count it). Built 2026-12-17 (core/fight.js coverOf, ui/fightstage.js STATUS_LOOK knocked).',
     rules: 'The shotgun’s piece (owner’s pick, 2026-12-16): a move that leaves a new status. When their shotgun lands a point-blank hit (a full share: within the cone’s full-damage reach), the target is Knocked Back: next round their cover counts one step worse (full to half, half to open), for everyone shooting at them. It wears off at that round’s end. Only the aimed body, not the rest of the cone. Questions for the owner: every point-blank hit, or once a fight? Draft: every one, since it needs the runner up close (in the open) to land. A second up-close hit while knocked back only restarts it (no second step). It fires by itself; nothing to order. Already in the open: no change, and the round screen says nothing.',
     text: {
       names: { who: 'Vex', enemy: 'Guard C' },
       title: 'Knocked Back', slot: 'Move', needs: 'Shooting, a shotgun', word: 'Knocked back',
-      desc: 'Each time their shotgun hits the enemy they aimed at from up close, where the blast hits hardest, that enemy is knocked back. For the next round their cover is a step worse (full to half, half to the open), so every shot at them lands more easily. Needs a shotgun.',
+      desc: 'When they fire their shotgun from up close, out of cover, everyone in cover the blast hurts and leaves standing is knocked back. For the next round their cover is a step worse (full to half, half to the open), so every shot at them lands more easily. Needs a shotgun.',
       offer: '{op} doesn’t just hit people up close: they move them. We could make something of that.',
       rows: [['Round screen', ['{enemy} was knocked back, so their cover is a step worse this round.']]],
       feed: ['{who}’s blast knocks {enemy} back from their cover.', '{enemy} settles back into their cover.'],

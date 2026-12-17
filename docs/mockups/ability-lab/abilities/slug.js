@@ -17,12 +17,13 @@
 
   Kit.ability({
     id: 'slug', name: 'Slug',
-    added: '2026-12-17', inGame: false, proposed: true,
+    added: '2026-12-17', inGame: true, chosen: ['heavy'],
+    decided: 'One heavy round (Claude’s pick on the owner’s “go with your picks”, 2026-12-17). Fires by itself on the first shotgun attack from cover at an enemy with a plate (from cover only: fired whatever the stance, it cost the stepped-out blasts in the sim); the plate cracks as the slug goes through. Built 2026-12-17 (core/fight.js strike mode slug, ui/fightstage.js tracer is-slug).',
     rules: 'The shotgun’s piece (owner’s pick, 2026-12-16): a move, once a fight. Instead of the spread, one heavy shot at one target: a full hit at any range (no falloff with distance), and it goes through an armour plate (the gun’s hit ignores the plate, as armour-piercing does). Nobody else in the cone is hit. The answer to a brute or a gun drone the spread only scratches. Shotgun only: nothing else fires a slug. Draft numbers, for the sims: a full shotgun hit, armour-piercing, still rolled like any shot. Open for the owner: (1) the pictures crack the plate as the slug goes through, which armour-piercing does not do today (it leaves the plate whole); (2) when it fires: draft, by itself (as Ricochet does) the first time they shoot at a plated enemy, with the player able to hold it back or call it on the round screen.',
     text: {
       names: { who: 'Vex', enemy: 'Guard B' },
       title: 'Slug', slot: 'Move', needs: 'Shooting, a shotgun', word: 'Slug',
-      desc: 'Once per fight, they fire one slug at one enemy instead of the spread. If it lands, it hits as hard as up close at any range, and goes straight through armour plate. Needs a shotgun.',
+      desc: 'Once per fight, the first time they fire from cover at an enemy with armour plate, they fire one slug at that enemy instead of the spread. If it lands, it hits as hard as up close at any range, and goes straight through the plate, cracking it. Needs a shotgun.',
       offer: '{op} keeps one slug back for whatever the spread won’t stop. We could make something of that.',
       rows: [['Round screen', ['{who} fires a slug at {enemy}. Range won’t weaken it, and armour plate won’t stop it.']]],
       feed: ['{who} fires a slug into {enemy}.', 'The slug cracks {enemy}’s plate and goes through.', '{who}’s slug drops {enemy}.'],

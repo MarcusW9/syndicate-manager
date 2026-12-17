@@ -600,3 +600,14 @@ test('a v132 save upgrades to the cone with its fight untouched', async () => {
   assert.equal(loaded.activeMission?.battle?.stepCall, before.activeMission?.battle?.stepCall);
   assert.deepEqual(loaded.crew.map((o) => o.id), before.crew.map((o) => o.id));
 });
+
+// 2026-12-17: the shotgun's pieces (v134). A runner saved before has no shotgun jobs counted: it loads with none, the pieces not yet offered.
+test('a v133 save upgrades to the shotgun pieces with its crew untouched', async () => {
+  const s = createNewGame({ seed: 5 });
+  s.version = 133;
+  const before = structuredClone(s);
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.deepEqual(loaded.crew.map((o) => o.track?.shotgun ?? 0), before.crew.map(() => 0));
+  assert.deepEqual(loaded.crew.map((o) => o.id), before.crew.map((o) => o.id));
+});

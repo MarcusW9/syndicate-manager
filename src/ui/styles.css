@@ -2807,12 +2807,20 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 /* Surge Rounds (2026-12-06, as Short Circuit; the Ability Lab's Crackle and flicker): the round that shocks flies electric blue; arcs crawl over the machine
    and it flickers; the shock's number floats in the same blue. Reduced motion: no flicker (the number and the HP loss still show). */
 .fs-tracer.is-shock { stroke: #7fd8ff; stroke-width: 1.4; filter: drop-shadow(0 0 2px #7fd8ff); }
+/* The shotgun's Slug (2026-12-17): one thick hot round, not the spread. */
+.fs-tracer.is-slug { stroke: #ffd9a0; stroke-width: 2.6; filter: drop-shadow(0 0 3px #ffb347); }
+/* Knocked Back (2026-12-17): an emptied cover badge by the body and an open chevron under it, while its cover is a step worse. */
+.fs-st--knocked .fs-knock__shield { fill: #0e1218; stroke: #8fd8ff; stroke-width: 1; }
+.fs-st--knocked .fs-knock__chev { fill: none; stroke: #ffb347; stroke-width: 1.6; stroke-linecap: round; animation: fs-knock-bob 1.2s ease-in-out infinite; }
+@keyframes fs-knock-bob { 50% { transform: translateY(1.5px); } }
+@media (prefers-reduced-motion: reduce) { .fs-st--knocked .fs-knock__chev { animation: none; } }
 .fs-arc { fill: none; stroke: #7fd8ff; stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 2px #7fd8ff); }
 .fs-flicker { animation: fs-flicker 0.34s steps(6, end); }
 @keyframes fs-flicker { 0%, 33%, 67% { opacity: 0.35; } 17%, 50%, 83%, 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fs-flicker { animation: none; } }
 .fs-float.is-shock { fill: #7fd8ff; }
 .fs-muzzle { fill: #fff3b0; }
+.fs-muzzle.is-slug { fill: #fff; transform-box: fill-box; transform-origin: center; transform: scale(1.8); } /* Slug: a bigger bloom (2026-12-17) */
 .fs-link { stroke-width: 0.9; stroke-dasharray: 2 1.5; fill: none; }
 .fs-link--shield { stroke: var(--accent-2); } .fs-link--heal { stroke: #7be38b; }
 .fs-ping { fill: none; stroke: #6b7385; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: fs-ping 0.5s ease-out forwards; }

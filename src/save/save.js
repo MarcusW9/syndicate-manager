@@ -1550,6 +1550,12 @@ function migrate(state) {
     // fight saved before this has everyone in cover and every shotgun on its own call.
     state.version = 133;
   }
+  if (state.version === 133) {
+    // v134 (2026-12-17; DESIGN.md "The shotgun's pieces, built"): a runner's `track.shotgun` counts jobs on the inside team carrying a shotgun
+    // (the gate for Slug, Knocked Back and Both Barrels), and an enemy in a fight may hold `knocked` (the round its cover is a step worse).
+    // Nothing to fill: a missing count reads as 0 and a missing `knocked` as not knocked back.
+    state.version = 134;
+  }
   repairCrewsOut(state);
   return state;
 }
