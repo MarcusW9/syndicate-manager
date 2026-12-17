@@ -28,6 +28,7 @@ export const V = {
   leadName: null, // a name opened in Crew › Leads (scouting, what it would take, Sign): a card id
   clientPage: null, // a client's page on Jobs › Clients: a client id
   cityMapDue: false, // scroll the map into view after drawing (a crew's district picked in the list)
+  pyramidTableDue: false, // under 900px the divisions sit under the table: a division picked there scrolls up to its table (2026-12-17)
   openMessageId: null,
   sidePlan: null, // { taskId, crew: [] } while planning a side task (Jobs tab)
   billsOpen: false, // Today's week: the bills cell opened to wages and rent (2026-11-30)

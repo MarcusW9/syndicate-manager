@@ -567,7 +567,6 @@ export function renderTongs(state, openId = null, back = 'City', bookFilter = 'a
     const pyr = pyramidBlock(state, pyramidOpen, more); // empty without rivals (pyramidView is null)
     if (pyr) return `<section class="tongs tongs--pyr">
     <h2 class="tongs__title">The other tongs</h2>
-    <p class="small muted tongs__intro">${esc(PYRAMID_TEXT.intro)}</p>
     ${pyr}
   </section>`;
   }

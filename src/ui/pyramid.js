@@ -59,7 +59,7 @@ function rooftops(W = 420, H = 96) {
 /** The night behind the card: magenta and cyan haze. */
 const sky = '<svg class="py-sky" viewBox="0 0 420 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><ellipse cx="90" cy="330" rx="160" ry="60" fill="#ff2f8f" opacity="0.24" filter="url(#py-haze)"/><ellipse cx="340" cy="260" rx="120" ry="50" fill="#18d6e8" opacity="0.18" filter="url(#py-haze)"/></svg>';
 
-/** Our division's card: the kicker, its name, our place large, and three stats. */
+/** Our division's card: the kicker, its name, our place large, and three stats. From 900px only (a phone has `placeStrip`). */
 function heroCard(state, v) {
   const o = v.ours; const i = o.division;
   const line = o.top ? [String(o.place === 1 ? '—' : o.place - 1), T.stats.top] : [o.gap > 0 ? String(o.gap) : '0', T.stats.line];
@@ -94,8 +94,19 @@ const grade = (b) => (b ? `<span class="py-grade${b.rank <= 10 ? ' g-top' : ''}"
 function footBlock(foot, stakes) {
   const cut = foot.indexOf('. ');
   const first = cut < 0 ? foot : foot.slice(0, cut + 1);
-  const rest = `${cut < 0 ? '' : foot.slice(cut + 2)} ${stakes}`.trim();
-  return `<div class="py-foot"><p class="py-foot__line">${infoButton('py-foot', 'How standing and the divisions work')}<span>${esc(first)}</span></p>${infoText('py-foot', rest)}</div>`;
+  const rest = `${T.intro} ${cut < 0 ? '' : foot.slice(cut + 2)} ${stakes}`.trim();
+  return `<div class="py-foot"><p class="py-foot__line">${infoButton('py-foot', 'How standing and the divisions work')}<span>${esc(first)} <span class="py-foot__rule">${esc(T.rule)}</span></span></p>${infoText('py-foot', rest)}</div>`;
+}
+
+/**
+ * Our place as one strip at the top of the table (2026-12-17, the owner's pick of docs/mockups/2026-12-17-tongs-head): shown
+ * only under 900px, where the night-sky card is left out so the table comes first. Our division, whichever table is open.
+ */
+function placeStrip(v, isOurs) {
+  const o = v.ours;
+  const line = o.top ? [String(o.place === 1 ? '—' : o.place - 1), T.stats.top] : [o.gap > 0 ? String(o.gap) : '0', T.stats.line];
+  const of = isOurs ? fill(T.strip.of, { of: o.of }) : fill(T.strip.ofIn, { of: o.of, name: bare(o.name) });
+  return `<div class="py-sum"><span class="py-sum__place"><b>${esc(ordinal(o.place))}</b>${esc(of)}</span><span><em>${o.standing}</em>${esc(T.stats.standing)}</span><span><em>${esc(line[0])}</em>${esc(line[1])}</span><span><em>${esc(T.weeks(v.settleWeeks))}</em>${esc(T.stats.settle)}</span></div>`;
 }
 
 /** One division's table: place, seal, name, halls, form, best name, standing; the promotion line and the drop (or the foot's risk). */
@@ -121,6 +132,7 @@ function tableBlock(state, v) {
   const stakes = t.stakes.pay ? fill(T.stakes, t.stakes) : fill(T.stakesFoot, { pay: Math.round(STAKES.pay * 100), wage: Math.round(STAKES.wage * 100) }); // step 3
   return `<section class="py-panel py-table" aria-label="${esc(t.name)}">
     <div class="py-ph"><span>${esc(T.table)} // <b>${esc(bare(t.name))}</b></span><i>${isOurs ? esc(T.oursTag) : ''}${esc(fill(T.count, { n }))}</i></div>
+    ${placeStrip(v, isOurs)}
     <div class="py-head" aria-hidden="true"><span>${esc(T.cols.place)}</span><span></span><span>${esc(T.cols.tong)}</span><span>${esc(T.cols.halls)}</span><span>${esc(T.cols.form)}</span><span>${esc(T.cols.best)}</span><span>${esc(T.cols.standing)}</span></div>
     <ul class="py-tbl">${body}</ul>${footBlock(foot, stakes)}</section>`;
 }

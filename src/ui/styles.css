@@ -6178,7 +6178,6 @@ button.rband__h:disabled { cursor: default; }
 .cx-tongs.is-fit > .jx-ph { flex: none; }
 .cx-tongs.is-fit .cx-tongs__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 14px; }
 .cx-tongs.is-fit .tongs--pyr { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.cx-tongs.is-fit .tongs__intro { flex: none; }
 .cx-tongs.is-fit .py { flex: 1 1 auto; min-height: 0; margin-bottom: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
 .cx-tongs.is-fit .py-side, .cx-runners.is-fit .cx-bookpanel__body, .cx-runners.is-fit .cx-file__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .cx-tongs.is-fit .py-side { padding-right: 4px; overflow-x: hidden; }
@@ -6206,6 +6205,29 @@ button.rband__h:disabled { cursor: default; }
 .py-foot__line { display: flex; align-items: center; gap: 10px; margin: 0; }
 .py-foot .infobtn { width: 22px; height: 22px; border-radius: 0; border-color: var(--py-teal); color: var(--py-teal); font: 600 0.72rem ui-monospace, Menlo, monospace; font-style: normal; }
 .py-foot .infotext { margin: 8px 0 0; color: #8a93a6; line-height: 1.4; }
+
+/* City › Tongs, a shorter head (2026-12-17, the owner's pick of docs/mockups/2026-12-17-tongs-head): no panel title or intro
+   line (the rule is in the table's foot, muted after the first sentence). Under 900px the night-sky card is left out: our place is
+   a strip at the top of the table (.py-sum), the table comes first and the divisions' lanterns after it, and the Book link
+   stays beside the sub-tabs with the status line left out on this tab (crews out show on Today and the Map). */
+.py-foot__rule { color: #6b7280; }
+.py-sum { display: none; }
+@media (max-width: 899px) {
+  .py-hero { display: none; }
+  .py-pyr { order: 1; } .py-table { order: 0; } .py-more { order: 2; }
+  .py-sum { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; padding: 10px 14px; background: linear-gradient(90deg, rgba(41,230,240,0.08), transparent 60%); border-bottom: 1px solid var(--py-hair);
+    font: 600 0.62rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #a78bc0; }
+  .py-sum b { margin-right: 6px; font: 700 1.5rem var(--display); letter-spacing: 0.04em; color: #7ff3ff; text-shadow: 0 0 6px rgba(41,230,240,0.6); }
+  .py-sum em { margin-right: 5px; font: 700 1.05rem var(--display); font-style: normal; letter-spacing: 0.04em; color: #fff; }
+  .py-table { scroll-margin-top: 88px; } /* under the sticky top bar */
+}
+@media (max-width: 899px) {
+  .cx--tongs > .jx-head { flex-wrap: nowrap; align-items: stretch; }
+  .cx--tongs > .jx-head .jx-status { display: none; }
+  .cx--tongs > .jx-head .subtabs { flex: 1 1 auto; width: auto; min-width: 0; }
+  .cx--tongs > .jx-head .subtab { min-width: 0; padding: 0 6px; }
+  .cx--tongs > .jx-head .cx-booklink { order: 0; align-self: stretch; padding: 0 10px; }
+}
 
 /* A name's page (2026-12-16, owner's pick A2 with the price box in docs/mockups/2026-12-16-name-tabs): City's boxed sub-tabs with a
    status line across the top, the name card with the price box under it on the left, the open tab on the right. */
