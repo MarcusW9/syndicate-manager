@@ -113,7 +113,7 @@ function bookPage(state, back, filter = 'all') {
   const list = bands.map((b) => (filter !== 'all' || open.includes(b.from)
     ? `<div class="rband"><button class="rband__h" data-action="book-band" data-id="${b.from}" aria-expanded="true"${filter !== 'all' ? ' disabled' : ''}>${esc(head(b))}</button><ul class="list list--plain rrows">${b.entries.map((n) => rankRow(state, n)).join('')}</ul></div>`
     : `<button class="rband rband--shut" data-action="book-band" data-id="${b.from}" aria-expanded="false"><span class="rband__h">${esc(head(b))}</span><span class="rband__note">${esc(bandNote(b.entries))}</span><span class="rband__go" aria-hidden="true">›</span></button>`)).join('')
-    || `<p class="small muted">${esc(BOOK_TEXT.none)}</p>`;
+    || `<p class="small muted">${esc(BOOK_TEXT.none[filter] ?? BOOK_TEXT.none.all)}</p>`;
   const key = `<button class="linkbtn rkey" data-action="scout-key">${esc(BOOK_TEXT.letterNote)} ›</button>`;
   const watch = v.watch.length ? `
     <ul class="list list--plain watchrows" aria-label="Ones to watch">${v.watch.map((n) => `

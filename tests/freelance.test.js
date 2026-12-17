@@ -72,7 +72,7 @@ test('a freelancer counts toward crew size (no short-handed penalty for their sl
   if (!view) return;
   const tpl = templateById(s.activeMission.templateId);
   const c = view.choices.find((x) => x.riskReason && !['abort', 'extract'].includes(x.kind) && x.risk !== 'certain');
-  if (c && tpl.crewSize > 2) assert.match(c.riskReason, new RegExp(`short-handed -${tpl.crewSize - 2}\\b`));
+  if (c && tpl.crewSize > 2) assert.match(c.riskReason, new RegExp(`short-handed −${tpl.crewSize - 2}\\b`));
 });
 
 test('one freelancer per job; unknown ids are refused', () => {

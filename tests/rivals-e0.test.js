@@ -7,6 +7,7 @@ import { createNewGame } from '../src/core/state.js';
 import { weeklyRivals, rivalView, tongTier } from '../src/core/rivals.js';
 import { rankOf } from '../src/core/tong.js';
 import { bookView } from '../src/core/book.js';
+import { BOOK_TEXT } from '../src/data/rivals.js';
 import { renderTongs } from '../src/ui/tongs.js';
 import { seal, letters, assignSeals } from '../src/ui/seal.js';
 import { pyramidParts } from '../src/ui/pyramid.js';
@@ -100,7 +101,7 @@ test('the screens render without error: the list, every tong\'s file, the slate 
   }
   for (const f of ['all', 'ours', 'scouted', 'free']) {
     const page = renderTongs(s, 'book', 'City', f);
-    assert.match(page, /class="rrow|Nobody in this band/);
+    assert.ok(page.includes('class="rrow') || page.replace(/&#39;/g, "'").includes(BOOK_TEXT.none[f]), `${f}: rows or its own empty line`);
     assert.doesNotMatch(page, /undefined|NaN|\[object|\{\w+\}/);
     // 2026-12-13: ranks, bands and moves are numbers by design; outside them (and proper names) the page has none.
     const words = page.replace(/<span class="rrow__(n|mv)[^"]*"[^>]*>[^<]*<\/span>/g, ' ').replace(/(data-id|aria-label)="[^"]*"/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, '').replace(/\d+ to \d+/g, ' ').replace(/\d+ (of ours|scouted|new this month|names)/g, ' ');

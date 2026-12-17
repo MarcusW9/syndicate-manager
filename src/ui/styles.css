@@ -5077,7 +5077,11 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx .tile__role { font: 600 0.56rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8d8794; }
 .cx .grade--S { color: #f2d541; } .cx .grade--A { color: var(--dsp-teal); }
 /* The Book */
-.cx-bookpanel__body { padding: 14px 16px 18px; display: grid; gap: 12px; }
+.cx-bookpanel__body { padding: 14px 16px 18px; display: grid; gap: 12px; align-content: start; }
+/* The Book's filter (2026-12-17): four even segments, so a short label doesn't make a narrow tab; full width on a phone. */
+.cx .bookpage .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 700px) { .cx .bookpage .filters { grid-template-columns: repeat(4, 120px); } }
+.cx .bookpage .fchip { min-width: 0; padding: 0 6px; }
 .cx-bookhead { display: flex; align-items: center; gap: 16px; }
 .cx-bookhead .slatecard__s { width: 48px; font-size: 2.6rem; color: #f2d541; }
 .cx-bookhead .cityhead { margin: 0 0 4px; font: 700 1.5rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
