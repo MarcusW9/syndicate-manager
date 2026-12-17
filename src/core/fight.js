@@ -43,7 +43,7 @@ import { earnedOf } from './earned.js';
 import { weaponOf, armourOf } from './battle.js';
 import { BATTLE } from '../data/battle.js';
 import { patchBonus, counted, carried as carriedOf } from './gear.js';
-import { specialLook, blowLook, bowLook, beamLook, layoutFight, enemyUnit } from './fightmap.js';
+import { specialLook, blowLook, bowLook, beamLook, layoutFight, enemyUnit, shotgunCone } from './fightmap.js';
 import { d20, makeRng, hash, hashRng } from './rng.js';
 import { copier } from './copy.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
@@ -186,6 +186,7 @@ export function runnerOf(op, approach, seat = 0) {
     assault: !melee && !!w.assault, // an assault rifle in hand (2026-12-10): Suppress, a player order (FIGHT.suppress)
     // The Liner (the laser blaster, 2026-12-10): `liner` gates Bank and its own moves (moveOf); `bankHit` is a bank's hit (one damage
     // less), `overHit` Overcharge's (two more); `beam` is the stage's look (the beam's colour; picture only).
+    shotgun: !melee && !!w.shotgun, // the shotgun (2026-12-16): loud, heat once a fight
     liner: !melee && !!w.liner, beam: beamLook(op, !melee && !!w.liner),
     bankHit: !melee && w.liner ? hitOf(Math.max(1, w.damage - LINER.bankLess)) : null, overHit: !melee && w.liner ? hitOf(w.damage + LINER.overMore) : null,
     stringer: !melee && !!w.bow && !!specEffect(op, 'stringer'), // a Stringer with a bow in hand (2026-12-07): First arrow and Ghost kills read it
@@ -391,7 +392,7 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null }, rng) {
   const def = FIGHTS[type];
   const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
@@ -444,6 +445,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
     } else for (const kind of raid.kinds ?? Array(raid.count).fill(raid.kind)) newEnemy(b, kind, rng); // kinds (2026-12-11, core/raids.js raidKinds); kind × count before
     b.orders = defaultOrders(b);
     b.showcaseSeed = Math.floor(rng() * 2 ** 32);
+    if (spots) b.spots = spots;
     return b;
   }
   const kinds = SITE_ENEMIES[site] ?? SITE_ENEMIES.docks;
@@ -461,6 +463,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
   b.orders = defaultOrders(b);
   // The showcase seed (0b): the build's last draw, so it moves no other roll. Showcase rolls are a pure hash of it.
   b.showcaseSeed = Math.floor(rng() * 2 ** 32);
+  if (spots) b.spots = spots; // the planning read's map, for the shotgun's cone (core/squad.js; a run sets its own, runfight.js startFight)
   return b;
 }
 
@@ -705,11 +708,11 @@ export const VOCAB = {
   // Combo batch 1 (2026-12-12, drafts/PROPOSAL-combo-batch-1.md): onLand, a runner's attack got past the plate, before the kill check (the one
   // trigger that changes the hit itself: `more`); onFall, an enemy the runner dropped or put a status on goes down to anything, a tick included.
   // Cash In as a move (2026-12-13): `loaded` n, at least n enemies carry a status; `inMove`, the hit is one of the move's own (its burst, or Rend's free hit): a payoff meant for the showcase only. `onApplied` (Rend, 2026-12-13): a status was just put on a body; `attack` is one plain attack on the who.
-  if: ['enemiesUp', 'targetHas', 'targetTag', 'loaded', 'inMove'], // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
+  if: ['enemiesUp', 'targetHas', 'targetTag', 'loaded', 'inMove', 'groupUp'], // groupUp n: at least n enemies up in the target's group (Both Barrels, 2026-12-17) // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
   // targetHas: a status, or a family of them (HAS_GROUPS: 'dot', infected or burning; 'any', any status; 2026-12-12)
   // onAim (2026-12-12, the uptime pass): the runner has no named target and is choosing one; `loaded` is the enemy carrying the most statuses (none: no say).
   who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'downed', 'self', 'loaded', 'loadedFirst'], // downed: the crewmate who just went down (Jump Start) // shooter: the enemy whose shot missed; group: every other enemy up in the target's group (the Frost Grenade: those without the status); self: the runner
-  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw', 'blast', 'revive', 'more', 'splash', 'refresh', 'aim', 'attack'], // revive (Jump Start, 2026-12-12): { revive: HP }, the downed crewmate back on their feet with that HP, no roll; // blast (the Frag Grenade, 2026-12-11): in place of the attack, no roll, { blast: HP } on each of the who, a plate taking its share as from a shot; // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+  what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw', 'blast', 'revive', 'more', 'splash', 'refresh', 'aim', 'attack', 'heavy', 'knock', 'barrels'], // heavy (Slug), knock, barrels: the shotgun's pieces (2026-12-17; data/builds.js) // revive (Jump Start, 2026-12-12): { revive: HP }, the downed crewmate back on their feet with that HP, no roll; // blast (the Frag Grenade, 2026-12-11): in place of the attack, no roll, { blast: HP } on each of the who, a plate taking its share as from a shot; // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned', 'chilled', 'frozen'],
 };
 // The statuses (part B, 2026-11-19, the owner's first set; drafts/HANDOFF-build-vocab-next.md). Each sits on an enemy as a field of its
@@ -774,9 +777,12 @@ export const piecesOn = (r, when) => {
   return out;
 };
 
+/** An enemy's cover as a shot at it faces it: a step worse in the round it is knocked back (Knocked Back, the shotgun's, 2026-12-17). */
+export const coverOf = (b, e) => (e.knocked === b.round ? COVERS[Math.max(0, COVERS.indexOf(e.cover) - 1)] : e.cover);
 /** Does a piece's `if` hold now? (No condition always holds.) */
 export const pieceHolds = (b, cond, e = null) => !cond || !((cond.enemiesUp != null && enemiesUp(b).length < cond.enemiesUp) || (cond.loaded != null && enemiesUp(b).filter((x) => statusCount(x) > 0).length < cond.loaded) || (cond.targetHas != null && !carries(e, cond.targetHas))
-  || (cond.targetTag != null && !(ENEMIES[e?.kind]?.foeTags ?? []).includes(cond.targetTag)));
+  || (cond.targetTag != null && !(ENEMIES[e?.kind]?.foeTags ?? []).includes(cond.targetTag))
+  || (cond.groupUp != null && enemiesUp(b).filter((x) => (x.group ?? 0) === (e?.group ?? 0)).length < cond.groupUp));
 
 /** A status as it sits on a body, made from the payload that carries it: `infected` takes the payload's `dot` (the first infection stands). */
 const dot = (pay, by, round) => ({ tick: pay.dot.tick, left: pay.dot.rounds, by, round, payload: pay.id });
@@ -791,7 +797,7 @@ const STATUS_LINE = { infected: 'infect', burning: 'burn', marked: 'mark', expos
 
 /** Can the runner play this move with what is in their hand: a gun move needs a gun (owner, 2026-12-01), a Liner move a Liner
  * (2026-12-10); the bow's pieces work with any weapon once learned (2026-12-11)? */
-const playable = (r, mv) => !!mv && !(mv.gun && r.melee) && !(mv.liner && !r.liner);
+const playable = (r, mv) => !!mv && !(mv.gun && r.melee) && !(mv.liner && !r.liner) && !(mv.shotgun && !r.shotgun); // the shotgun's pieces: a shotgun in hand (2026-12-17)
 /** The runner's moves as the fight plays them (five shared slots, save v127, 2026-12-12): the held moves their hand can play, in the
  * order learned. Several may be held; each keeps its own uses (`spent`), and one action fires at most one of them. */
 export const movesOf = (r) => { const ids = buildMoves(r.build); if (!ids.length) return NONE; const out = ids.map((id) => MOVES[id]).filter((mv) => playable(r, mv)); return out.length ? out : NONE; };
@@ -875,6 +881,17 @@ function tryDuty(b, r, duty, target, priority, res) {
       for (const m of movesOf(r)) {
         if (spent(r, m)) continue;
         const one = [m];
+        // The shotgun's (2026-12-17): Slug, on the first attack from cover at a plated enemy, one shot past the plate in place of the spread; Both
+        // Barrels, the first attack at a group of three or more up, the spread twice (shotgunAct keeps `barrels`).
+        const sh = r.shotgun ? listenersOf(m, 'onAttack')[0]?.piece : null;
+        if (sh?.what === 'heavy' && e.absorb > 0 && !(r.stepOut != null || stepCall(b, r, e).out)) {
+          (res.damage[e.n] ??= []).push({ ap: true, hit: r.hit ?? FIGHT.hit });
+          return { kind: 'slug', move: m.id, enemy: e.n };
+        }
+        if (sh?.what === 'barrels' && pieceHolds(b, sh.if, e)) {
+          for (let i = 0; i < 2; i++) (res.damage[e.n] ??= []).push({ ap: r.ap, hit: r.hit ?? FIGHT.hit });
+          return { kind: 'attack', enemy: e.n, barrels: m.id };
+        }
         if (overchargeReady(r, e, one)) {
           (res.damage[e.n] ??= []).push({ ap: r.ap, hit: r.overHit });
           return { kind: 'overcharge', move: m.id, enemy: e.n };
@@ -956,6 +973,72 @@ function tryDuty(b, r, duty, target, priority, res) {
   }
 }
 
+// --- the shotgun (2026-12-16; docs/BATTLES.md "The shotgun's cone") ----------------------------------------------------------------
+
+/** The round's layout the shotgun's cone reads: what the live view draws this round (layoutFight, bound). null without spots or a shotgun. Pure. */
+export const coneLayout = (b, actions = []) => {
+  if (!b.spots || !b.runners.some((r) => r.shotgun)) return null;
+  const step = new Map(actions.filter((a) => a.stepping != null).map((a) => [a.r.id, a.stepping])); // moveAndFire: where they will stand when they fire
+  return layoutFight(step.size ? { ...b, runners: b.runners.map((x) => (step.has(x.id) ? { ...x, stepOut: step.get(x.id) } : x)) } : b, b.spots, { bound: true });
+};
+/** The player's word on a runner's shotgun stance (the round screen): 'cover', 'out', or null for the runner's own call. In b.stepCall. */
+export function setStepCall(b, id, call) {
+  b.stepCall = { ...(b.stepCall ?? {}) };
+  if (call === 'cover' || call === 'out') b.stepCall[id] = call; else delete b.stepCall[id];
+}
+/**
+ * Whether runner r, firing their shotgun at enemy e, steps out to fire close (the owner's rule, 2026-12-16): { out, why }. The player's word
+ * first (why 'ordered'); with no map there is nowhere to step to ('nomap'); else the runner's call by the risk level and their HP: never on
+ * cautious ('cautious'); on steady above FIGHT.shotgun.steady of their HP with steadyGroup or more of e's group up ('hurt', 'few'); on committed
+ * above `committed` of their HP ('hurt'). why 'call' when they go. Pure: the preview and the round read the same answer.
+ */
+export function stepCall(b, r, e) {
+  const said = b.stepCall?.[r.id];
+  if (said) return { out: said === 'out', why: 'ordered' };
+  if (!b.spots) return { out: false, why: 'nomap' };
+  const S = FIGHT.shotgun; const level = b.risk?.level ?? 'steady';
+  if (level === 'cautious') return { out: false, why: 'cautious' };
+  if (level === 'steady') {
+    if (!(r.hp > r.max * S.steady)) return { out: false, why: 'hurt' };
+    if (enemiesUp(b).filter((x) => (x.group ?? 0) === (e.group ?? 0) && !x.approaching).length < S.steadyGroup) return { out: false, why: 'few' };
+    return { out: true, why: 'call' };
+  }
+  if (!(r.hp > r.max * S.committed)) return { out: false, why: 'hurt' };
+  if (S.committedGroup && enemiesUp(b).filter((x) => (x.group ?? 0) === (e.group ?? 0) && !x.approaching).length < S.committedGroup) return { out: false, why: 'few' };
+  return { out: true, why: 'call' };
+}
+/** The bodies of the group a runner stepped out to that are still up and in the fight. */
+const outGroup = (b, r) => enemiesUp(b).filter((x) => (x.group ?? 0) === r.stepOut && !x.approaching);
+/** Whether a runner who stepped out is still out there this round: their group has someone up and their call (or the player's word) still
+ * holds for it. Out there they stand in the open whatever they do (shielding, patching), until the call turns. Pure. */
+export function stillOut(b, r) {
+  if (!r.shotgun || r.stepOut == null || r.down || r.dead) return false;
+  const g = outGroup(b, r);
+  return g.length > 0 && stepCall(b, r, g[0]).out;
+}
+/** A shotgun's attack as the call makes it: stepping out to the target's group and firing from the stand in the same round (`stepping`; with
+ * FIGHT.shotgun.moveAndFire off, a round stepping out, 'stepOut', no shot), or the attack, from the stand
+ * (`out`) or from cover. Out there with no target given, they fire into the group they stepped out to (the first in the rules' order).
+ * `call` carries the why for the round screen. A step-out round's planned damage is given back. */
+function shotgunAct(b, r, act, res, ord) {
+  let e = b.enemies.find((x) => x.n === act.enemy);
+  const told = typeof ord?.target === 'number';
+  if (stillOut(b, r) && (e.group ?? 0) !== r.stepOut && !told) {
+    const near = enemyOrder(b, outGroup(b, r), ord?.priority)[0];
+    if (near) { res.damage[e.n]?.pop(); (res.damage[near.n] ??= []).push({ ap: r.ap, hit: r.hit ?? FIGHT.hit }); e = near; act = { ...act, enemy: near.n }; }
+  }
+  const call = stepCall(b, r, e);
+  const g = e.group ?? 0;
+  if (call.out && r.stepOut !== g && !e.approaching) {
+    if (FIGHT.shotgun.moveAndFire) return { ...act, out: true, stepping: g, call: call.why }; // up and firing in the one round (owner, 2026-12-17)
+    res.damage[e.n]?.pop();
+    return { kind: 'stepOut', enemy: e.n, group: g, call: call.why };
+  }
+  return { ...act, out: call.out && r.stepOut === g, call: call.why };
+}
+/** In the open this round: making for the van, suppressing in the open, a shotgun stepping out, or anyone still out at the stand. */
+const openBy = (b, a) => !!a && (a.kind === 'board' || a.kind === 'carry' || (a.kind === 'suppress' && FIGHT.suppress.open) || a.kind === 'stepOut' || (a.kind === 'attack' && a.out) || stillOut(b, a.r));
+
 /**
  * Turn the orders into this round's actions, one per standing runner, in the fixed order (spec 13-14).
  * Pure: it reads the fight (threats drawn) and returns { actions, res } without changing it or drawing.
@@ -995,6 +1078,7 @@ export function resolveOrders(b) {
     if (!act) { act = tryDuty(b, r, ord.duty, ord.target, ord.priority, res); from = 'duty'; }
     if (!act && ord.fallback) { act = tryDuty(b, r, ord.fallback.duty, ord.fallback.target, ord.priority, res); from = 'fallback'; }
     if (!act) { act = { kind: 'hunker' }; from = 'last'; }
+    if (act.kind === 'attack' && r.shotgun) act = shotgunAct(b, r, act, res, ord);
     actions.push({ r, ...act, from, order: ord });
   }
   return { actions, res };
@@ -1006,12 +1090,12 @@ export function resolveOrders(b) {
  * [{ id, enemy, target, shieldedBy, chance, hit, lands }] (lands: what it takes off whoever faces it, after their soak). Pure; the round and previewRound both read it.
  */
 export function exposures(b, actions) {
-  const kindOf = new Map(actions.map((a) => [a.r.id, a.kind]));
+  const actOf = new Map(actions.map((a) => [a.r.id, a]));
   return b.threats.filter((t) => t.kind === 'aim' && !t.cancelled).map((t) => {
     const shield = actions.find((a) => a.kind === 'shield' && a.threat === t.id);
     const v = shield ? shield.r : runner(b, t.target);
-    const k = kindOf.get(v?.id);
-    const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && (k === 'board' || k === 'carry' || (k === 'suppress' && FIGHT.suppress.open)) }) : 0;
+    const k = actOf.get(v?.id)?.kind;
+    const chance = v ? aimChance(b, v, { hunker: !shield && k === 'hunker', open: !shield && openBy(b, actOf.get(v?.id)) }) : 0;
     // A Frost Grenade thrown this round holds this shot (the crew acts first): it still shows, said held, and comes next round (2026-12-11).
     // A Grenadier's goes off twice (2026-12-11): the second burst freezes the body, and the shot is lost (`frozenBy`), unless it never freezes.
     const held = !t.late ? actions.find((a) => a.kind === 'throw' && throwsStatus(a.move) && (a.enemies ?? []).includes(t.enemy)) : null; // a Frag's holds nothing
@@ -1125,11 +1209,18 @@ export function previewRound(b) {
   if (radio > 0) parts.push({ key: 'ifNothing.radio', n: radio });
   if (openShots) parts.push({ key: 'ifNothing.shots', n: openShots });
   if (!parts.length) parts.push({ key: 'ifNothing.clear', n: 0 });
+  // The shotgun (2026-12-16): who its cone takes, as the round will read it (shown = used), and the runner's call on stepping out.
+  const lay = coneLayout(b, actions);
+  const coneOf = (a) => {
+    if (!a.r.shotgun || !['attack', 'stepOut'].includes(a.kind)) return {};
+    const c = a.kind === 'attack' ? shotgunCone(b, lay, a.stepping != null ? { ...a.r, stepOut: a.stepping } : a.r, a.enemy) : null;
+    return { call: a.call, ...(a.kind === 'attack' ? { out: !!a.out, ...(a.stepping != null ? { stepping: true } : {}) } : {}), ...(c ? { cone: { targets: c.bodies.map((x) => x.n), shares: c.bodies.map((x) => x.share), from: c.from, aim: c.aim, half: c.half, reach: c.reach } } : {}) };
+  };
   return {
     round: b.round, stage: b.stage,
     threats: b.threats.map((t) => ({ ...t, chance: exp.find((x) => x.id === t.id)?.chance ?? t.shown })),
     exposure: exp,
-    actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(a.kind === 'throw' ? { move: a.move } : {}), ...(a.pop ? { pop: true } : {}), ...(['attack', 'burst', 'overcharge'].includes(a.kind) && payloadOf(a.r) ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null })),
+    actions: actions.map((a) => ({ who: a.r.id, kind: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, ...(a.enemies ? { targets: a.enemies } : {}), ...(a.kind === 'throw' ? { move: a.move } : {}), ...(a.pop ? { pop: true } : {}), ...(a.barrels ? { barrels: true } : {}), ...(a.kind === 'slug' ? { move: a.move } : {}), ...(['attack', 'burst', 'overcharge', 'slug'].includes(a.kind) && payloadOf(a.r) ? { carries: a.r.build.payload } : {}), from: a.from, duty: a.order.duty, fallback: a.order.fallback?.duty ?? null, ...coneOf(a) })),
     ticks: ticksDue(b).map(({ e, st }) => ({ enemy: e.n, status: st, word: PAYLOADS[e[st].payload]?.word ?? 'Vector', hp: e[st].tick, left: e.hp, rounds: e[st].left })),
     overwatch: ow ? { enemy: ow.n } : deck ? { enemy: deck.enemy, act: deck.act } : null,
     ifNothing: parts.map((p) => ({ ...p, text: lineText(p.key, { n: p.n }) })),
@@ -1346,10 +1437,11 @@ export function startRound(b, rng) {
     const inVan = b.runners.filter((r) => r.aboard && !r.down && !r.dead).sort(fastFirst);
     for (const d of outsideDown(b)) { const back = inVan.shift(); if (back) { back.aboard = false; say('climb', 'climbBack', { who: back.handle, target: d.handle }); } }
   }
-  for (const r of b.runners) { r.hunker = false; r.boarding = false; r.suppressing = false; }
+  for (const r of b.runners) { r.hunker = false; r.boarding = false; r.suppressing = false; r.inOpen = false; }
   telegraph(b, rng);
   b.drawn = true;
   for (const r of b.runners) if (r.vent === b.round && present(r)) say('vent', 'linerVents', { who: r.handle }, { actor: r.id }); // an Overcharge last round
+  for (const e of b.enemies) if (e.knocked === b.round && !e.out && !e.fled && e.cover !== 'open') say('knock', 'knockedRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, knocked: true }); // Knocked Back: its cover is a step worse this round
   for (const e of b.enemies) if (e.pinned?.spent === b.round && !e.out && !e.fled) say('pin', 'pinnedRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'pinned' }); // a pin from last round costs this one
   for (const e of b.enemies) if (e.frozen?.spent === b.round && !e.out && !e.fled) say('freeze', 'frozenRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'frozen' });
   for (const e of b.enemies) if (e.chilled?.heldAtDraw && e.chilled.heldRound === b.round && !e.out && !e.fled) say('chill', 'chillHeld', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'chilled', atDraw: true });
@@ -1604,13 +1696,15 @@ export function playRound(b, rng) {
   if (vl) lines.push(vl);
 
   const { actions, res } = resolveOrders(b);
-  result.actions = actions.map((a) => ({ opId: a.r.id, action: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, from: a.from }));
+  result.actions = actions.map((a) => ({ opId: a.r.id, action: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, from: a.from, ...(a.kind === 'stepOut' || a.out ? { out: true } : {}) }));
+  const coneLay = coneLayout(b, actions); // the round's places for the shotgun's cone, fixed before anyone acts (the preview reads the same)
   // The round's stances: who runs for the van, who hunkers, who pulls out.
   for (const a of actions) {
     if (a.kind === 'board' || a.kind === 'carry') a.r.boarding = true;
     if (a.kind === 'hunker') a.r.hunker = true;
     if (a.kind === 'move') a.r.cover = 'half';
     if (a.kind === 'withdraw') { a.r.leaving = true; a.r.ordered = a.from === 'duty'; } // a hand-ordered withdrawal can cost a life
+    if (a.kind === 'stepOut' || (a.kind === 'attack' && a.out) || stillOut(b, a.r)) a.r.inOpen = true; // a shotgun stepping out, or out at the stand: in the open
   }
   // What was shown is what is rolled: refresh each shot's shown chance with the round's stances (previewRound reads the same).
   for (const x of exposures(b, actions)) { const t = b.threats.find((y) => y.id === x.id); if (t) t.shown = x.chance; }
@@ -1656,7 +1750,7 @@ export function playRound(b, rng) {
       if (!sniper || !ow.loud) b.heat += ow.heat ?? 0; // a sniper's heat comes once a fight, on the first shot
       if (sniper) ow.shots = (ow.shots ?? 0) + 1; // toward the perch being spotted (FIGHT.sniper.spotAfter)
       ow.loud = true; result.neural += ow.neural ?? 0; b.quiet = false; // a gun from overwatch (rifle or drone): not a ghost fight
-      const x = roll(ow.value, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.overwatchStep + FIGHT.cover[e.cover], strongMargin());
+      const x = roll(ow.value, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.overwatchStep + FIGHT.cover[coverOf(b, e)], strongMargin());
       if (!x.ok) say('overwatch', 'overwatchMiss', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: false, damage: 0, roll: rollOf(x) });
       else {
         const pz = pierce(e, false);
@@ -1736,6 +1830,15 @@ export function playRound(b, rng) {
     blast('fragGrenade', up(), false);
     if (a.pop) { const again = up(); if (again.length) blast('fragAgain', again, true); }
   };
+  // The shotgun's cone (2026-12-16; docs/BATTLES.md "The shotgun's cone"): one blast, a roll for each body in it, nearest first. The aimed body is a
+  // plain attack (Judgement may re-aim it; its payload rides it); the rest are 'cone' shots, no re-aim and no payload. Each takes its share of the
+  // hit by distance (core/fightmap.js coneShare), at least 1. With no map the shot is a plain attack.
+  const cone = (r, n, named) => {
+    const c = shotgunCone(b, coneLay, r, n);
+    if (!c) { strike(r, n, named); return; }
+    say('cone', c.out ? 'coneBlastOut' : 'coneBlast', { who: r.handle, enemies: nameList(c.bodies.map((x) => E(x.n))) }, { ...named, enemy: n, targets: c.bodies.map((x) => x.n), origin: c.from, aim: c.aim, half: c.half, reach: c.reach, out: c.out });
+    for (const x of c.bodies) strike(r, x.n, { ...named, share: x.share, coneOf: n, ...(c.out ? { coneOut: true } : {}) }, x.aimed ? null : 'cone');
+  };
   const strike = (r, n, named, mode = null, word = null) => { // `word`: a move's own line words (data/builds.js `said`: Cash In's 'cash')
     const e = b.enemies.find((x) => x.n === n);
     const close = mode === 'counter' || (!!r.melee && mode !== 'bounce' && mode !== 'first'); // Through and Through from a close weapon: a blow (2026-12-11)
@@ -1743,14 +1846,15 @@ export function playRound(b, rng) {
     const said = word ?? (mode === 'bounce' && r.liner ? 'beam' : mode === 'through' && !r.bow ? (close ? 'throughBlow' : r.liner ? 'throughBeam' : 'throughRound') : mode);
     const k = (key) => (said ? key.replace('attack', said) : close ? key.replace('attack', 'close') : key);
     const banks = !close && r.liner && (mode == null || mode === 'first' || mode === 'overcharge');
-    const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'rend' ? { rend: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
+    const flag = { ...(mode === 'bounce' || mode === 'through' ? { burst: true } : {}), ...(r.liner && !close ? { beam: true } : {}), ...(mode === 'bank' ? { bank: true, bankFrom: named.bankFrom } : {}), ...(mode === 'overcharge' ? { overcharge: true } : {}), ...(mode === 'slug' ? { slug: true } : {}), ...(mode === 'counter' ? { counter: true } : {}), ...(mode === 'rend' ? { rend: true } : {}), ...(mode === 'first' ? { first: true } : {}), ...(named.coneOf != null ? { cone: named.coneOf, share: named.share } : {}), ...(close ? { close: true } : {}), stat: close ? 'closeCombat' : r.aim ?? 'combat', ...(!close && atClose(b, r, e) ? { closeRange: atClose(b, r, e) } : {}) };
     if (e.out || e.fled) { if (!mode) say('attack', 'attackGone', { who: r.handle }, { ...named, enemy: e.n, success: false, damage: 0 }); return; }
     if (!close && !r.bow) b.quiet = false; // a gun went off (Ghost kills: a bow, a blade or fists are quiet)
+    if (!close && r.shotgun && !b.shotgunHeard) { b.shotgunHeard = true; b.heat += GEAR.shotgun.heat ?? 0; } // the blast is heard: once a fight (2026-12-16)
     if (!close && r.liner && !b.linerSeen) { b.linerSeen = true; b.heat += GEAR.liner.heat ?? 0; } // the beam is seen: once a fight (2026-12-10)
     const value = sv(r, close ? 'closeCombat' : r.aim ?? 'combat') + (close ? r.closeRoll ?? 0 : -atClose(b, r, e)) + (r.fuse ?? 0) + (r.corner && crewHurt() ? r.corner : 0) + (aloneIn(b, r) ? r.lone.hit : 0)
       + bornHit(b, r, e) + (close && duelIn(b, r) ? r.duel.hit : 0); // the born traits after Lone Wolf and the Duelist (2026-12-10)
-    const x = roll(value + Math.min(FIGHT.missBonusCap, (r.misses ?? 0) * FIGHT.missBonus), attackDiff(b.diff) + FIGHT.attackStep + (close ? 0 : FIGHT.cover[e.cover]), r.strong);
-    r.misses = x.ok ? 0 : (r.misses ?? 0) + 1;
+    const x = roll(value + Math.min(FIGHT.missBonusCap, (r.misses ?? 0) * FIGHT.missBonus), attackDiff(b.diff) + FIGHT.attackStep + (close ? 0 : FIGHT.cover[coverOf(b, e)]), r.strong);
+    if (mode !== 'cone') r.misses = x.ok ? 0 : (r.misses ?? 0) + 1; // the cone's other bodies are not the aimed shot
     if (!x.ok && !mode && !named.reaimed) {
       // Judgement (2026-12-02): a plain attack that would miss may be read in time; the runner turns to another enemy and rolls at that one,
       // at its own odds (data/jobStats.js JUDGE.reaim). The new shot is the attack: the miss never happens.
@@ -1764,16 +1868,29 @@ export function playRound(b, rng) {
     if (!x.ok) { say('attack', k('attackMiss'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, enemy: e.n, success: false, damage: 0, roll: rollOf(x) }); return; }
     const had = statusCount(e); // Cash In counts the statuses as the shot is rolled (an exposed the hit uses up still counts)
     const pz = pierce(e, r.ap);
+    const slugPlate = mode === 'slug' && e.absorb > 0; // the slug goes through the plate, cracking it (Slug, 2026-12-17)
     const base = mode === 'counter' ? (r.closeHit ?? FIGHT.hit) + bodyHp(sv(r, 'agility')) : mode === 'bank' ? r.bankHit ?? r.hit ?? FIGHT.hit : mode === 'overcharge' ? r.overHit ?? r.hit ?? FIGHT.hit : r.hit ?? FIGHT.hit;
-    const landedHit = landHit(e, base + bornDamage(b, r, e), x.strong, r.ap || pz.used, rng); // a plate takes plateHp off the hit: a base plain hit only cracks it (Plate Reader: bornDamage)
+    const landedHit = landHit(e, named.share != null ? Math.max(1, Math.round((base + bornDamage(b, r, e)) * named.share)) : base + bornDamage(b, r, e), x.strong, r.ap || pz.used || mode === 'slug', rng); // share: the shotgun's falloff // a plate takes plateHp off the hit: a base plain hit only cracks it (Plate Reader: bornDamage)
+    if (slugPlate) { e.absorb -= 1; landedHit.cracked = true; }
     const { cracked } = landedHit; const ex = extraOf(e, pz, landedHit.dmg);
     const { dmg, cashed } = ex > 0 ? moreOf(r, e, had, ex, mode) : { dmg: ex, cashed: 0 }; // onLand (combo batch 1): Cash In
     if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked, ...(cashed ? { cashed } : {}) }); fall(e, r); if (pz.double) shatter(e, r.id, r.handle, r); if (banks) bank(r, e, named); return; }
     say('attack', dmg === 0 ? k('attackCrack') : k('attackHit'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked, strong: x.strong, ...(cashed ? { cashed } : {}) }); // strong: the stage shows a critical hit's number bigger (2026-11-19)
     if (pz.double) shatter(e, r.id, r.handle, r);
+    knockBack(r, e, dmg, named, flag);
+    if (mode === 'cone') return; // the cone's other bodies: no payload rides them
     landed(r, e, dmg, named, flag);
     if (cracked && dmg === 0) landed(r, e, dmg, named, flag, 'onCrack');
     if (banks) bank(r, e, named);
+  };
+  // Knocked Back (the shotgun's, 2026-12-17; piece `knock`): every body a blast fired up close (stepped out of cover, as the round screen says
+  // it: `coneOut`) hits past the plate and leaves standing is knocked back: next round its cover is a step worse (coverOf). A second one
+  // restarts it. From cover, with no map (no cone), or on a body already in the open (nothing to lose), nothing. First built on the aimed body at the cone's full share; the sim (docs/sims/
+  // shotgun-2026-12-16.md) had it 2-10 times in 100 fights, as an aimed body up close is mostly dropped or missed.
+  const knockBack = (r, e, dmg, named, flag) => {
+    if (!named.coneOut || dmg <= 0 || e.out || e.fled || e.cover === 'open' || !piecesOn(r, 'onHit').some((x) => x.piece.what === 'knock')) return;
+    e.knocked = b.round + 1;
+    say('knock', 'knockedBack', { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, enemy: e.n, knocked: true });
   };
   // onApplied (Rend, 2026-12-13): a status was just put on `t` by someone on the crew. Every runner standing whose move listens takes one free attack on
   // it (a plain attack, rolled as any, with the move's own bonus), at most `perRound` (1) a round and `uses` times a fight, so a free hit that applies
@@ -1855,7 +1972,7 @@ export function playRound(b, rng) {
     const near = (e) => (tu.at && pos(e) ? Math.hypot(pos(e)[0] - tu.at[0], pos(e)[1] - tu.at[1]) : 0);
     const e = [...enemiesUp(b)].sort((p, q) => near(p) - near(q) || p.n - q.n)[0];
     tu.left -= 1; b.quiet = false;
-    const x = roll(tu.aim, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.cover[e.cover], strongMargin());
+    const x = roll(tu.aim, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.cover[coverOf(b, e)], strongMargin());
     const meta = { actor: null, at: tu.at ?? null, enemy: e.n, left: tu.left };
     if (!x.ok) say('turret', 'turretMiss', { enemy: E(e.n) }, { ...meta, success: false, damage: 0, roll: rollOf(x) });
     else {
@@ -1870,7 +1987,25 @@ export function playRound(b, rng) {
   for (const a of actions) {
     const r = a.r; const named = { actor: r.id, order: a.order.duty, from: a.from };
     switch (a.kind) {
-      case 'attack': strike(r, a.enemy, named); break;
+      case 'attack': if (r.shotgun) {
+        if (a.barrels) { spend(r, MOVES[a.barrels]); say('barrels', 'bothBarrels', { who: r.handle, enemy: E(a.enemy) }, { ...named, enemy: a.enemy, barrels: true }); }
+        if (a.stepping != null) { r.stepOut = a.stepping; say('stepOut', 'stepOut', { who: r.handle, enemy: E(a.enemy) }, { ...named, enemy: a.enemy, group: a.stepping }); } // up and firing, one round
+        else if (!a.out) r.stepOut = null;
+        cone(r, a.enemy, named);
+        if (a.barrels) { // the second barrel: the same target, or the next of its group up if the first blast dropped it
+          const t = b.enemies.find((x) => x.n === a.enemy);
+          const next = t.out || t.fled ? enemiesUp(b).find((x) => (x.group ?? 0) === (t.group ?? 0)) : t;
+          if (next) cone(r, next.n, { ...named, second: true });
+        }
+      } else strike(r, a.enemy, named); break;
+      case 'stepOut': {
+        // The shotgun's step out (2026-12-16, the owner's rule): the round goes on moving up in the open to the group; the shot comes next round.
+        const e = b.enemies.find((x) => x.n === a.enemy);
+        r.stepOut = a.group;
+        say('stepOut', 'stepOut', { who: r.handle, enemy: E(e.n) }, { ...named, enemy: e.n, group: a.group });
+        break;
+      }
+      case 'slug': spend(r, MOVES[a.move]); strike(r, a.enemy, named, 'slug'); break; // the shotgun's Slug: one shot, past the plate, no spread
       case 'overcharge': spend(r, MOVES[a.move]); r.vent = b.round + 1; strike(r, a.enemy, named, 'overcharge'); break; // the Liner's Overcharge: then it vents a round
       case 'throw': {
         const mv = MOVES[a.move];
@@ -1986,7 +2121,7 @@ export function playRound(b, rng) {
       // Switched off (2026-11-20, the Cytotoxic sweep): a payload's `dot.weaken` ({ aim, hitShare }) takes `aim` off an infected shooter's chance
       // and scales its hit. No payload in the game sets it; if one ever does, the telegraph and the preview must show it too (shown risk = used risk).
       const wk = e.infected && PAYLOADS[e.infected.payload]?.dot?.weaken;
-      const c0 = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding || v.suppressing }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
+      const c0 = Math.max(0, aimChance(b, v, { hunker: v.hunker, open: v.boarding || v.suppressing || v.inOpen }) - (wk?.aim ?? 0) - (t.blind ?? 0)); // t.blind: the cyberdeck blinded the shooter (slice 3)
       const c = t.suppressed === 'halve' ? c0 / 2 : t.suppressed === 'minus' ? Math.max(0, c0 - FIGHT.suppress.minus) : c0; // a landed Suppress (FIGHT.suppress)
       const hit = rng() < c;
       const slots = { enemy: E(e.n), who: v.handle };
@@ -2026,12 +2161,13 @@ export function playRound(b, rng) {
     }
   }
   for (const e of b.enemies) if (e.pinned?.spent != null) e.pinned = null; // a pin that cost its action this round is gone
+  for (const e of b.enemies) if (e.knocked != null && e.knocked <= b.round) e.knocked = null; // Knocked Back: its round is over
   for (const e of b.enemies) {
     if (e.chilled?.late === b.round) e.chilled = null; // its late shot was this round's: the chill is spent
     if (e.frozen?.spent != null && b.round > e.frozen.spent) e.frozen = null; // thawed, a round after it lost its action
   }
   for (const r of b.runners) if (r.leaving && !r.dead && !r.down) { r.withdrawn = true; withdrawn.push(r.id); say('withdraw', 'withdrew', { who: r.handle }, { actor: r.id }); }
-  for (const r of b.runners) { r.leaving = false; r.ordered = false; }
+  for (const r of b.runners) { r.leaving = false; r.ordered = false; if (!stillOut(b, r)) r.stepOut = null; } // back in cover once the call turns or their group is gone
   // Slice 3-ii-a: the vector's tick, at the round's end and before the groups' flee checks, so a tick is a loss like any other. An enemy
   // infected this round starts losing HP next round (ticksDue). Past the payload's last round the infection ends.
   // Part B: `burning` ticks the same way after the infection (its own line keys); a body the first tick dropped takes no second.
@@ -2279,6 +2415,7 @@ export const copierFor = (b) => copier(b, KEPT(b));
 export const KEPT = (b) => [
   ...(b.orders && typeof b.orders === 'object' ? Object.values(b.orders) : []),
   ...(Array.isArray(b.runners) ? b.runners.flatMap((r) => (r && typeof r === 'object' ? [r.stats, r.build] : [])) : []),
+  ...(b.spots && typeof b.spots === 'object' ? [b.spots] : []), // the map: no round writes into it
 ];
 
 /** Play a whole fight on its orders, round by round, until it ends (hands-off: the risk level answers the van). */
@@ -2322,10 +2459,10 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.refreshed ?? false, r.rendRound ?? 0, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0]),
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0, r.shotgun ?? false, r.stepOut ?? null]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.lookout ?? false, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
-    b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, runs]);
+    b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null, runs]); // the shotgun's cone reads the map (2026-12-16)
 }
 
 const oddsCache = new Map();

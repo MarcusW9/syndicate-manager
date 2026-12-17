@@ -26,6 +26,7 @@ import { carried } from './gear.js';
 import { SPECIAL_LOOK_RULES, SPECIAL_LOOK_DEFAULT, CLOSE_WEAPON_LOOKS } from '../data/fightLooks.js';
 import { TIERS, BASE_TIER } from '../data/gear.js';
 import { hash01 } from './rng.js';
+import { FIGHT } from '../data/fights.js';
 
 /**
  * How the stage draws this runner's special move (data/fightLooks.js SPECIAL_LOOK_RULES: their gear's archetype first,
@@ -234,7 +235,70 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     const at = round([c[0] + dir[0] * CLOSE_STAND - dir[1] * side, c[1] + dir[1] * CLOSE_STAND + dir[0] * side]);
     units[r.id] = { ...u, at, mark: null, close: true, from: u.at };
   }
+  // Stepped out with a shotgun (2026-12-16, the owner's rule; core/fight.js r.stepOut): FIGHT.shotgun.outShort short of the group's middle on
+  // the side they came from, in the open, the next one CLOSE_FAN to either side. Unlike close, this is the rules' place too: the cone is fired
+  // from it (shotgunCone). Already nearer than that: they stay where they are. Nobody of the group up: back on their spot.
+  const outFan = {};
+  for (const r of runners) {
+    const u = units[r.id];
+    if (!r.shotgun || r.stepOut == null || !u || !['up', 'hunker'].includes(u.stance)) continue;
+    const c = groupMiddle(b, units, r.stepOut);
+    if (!c) continue;
+    const d = Math.hypot(u.at[0] - c[0], u.at[1] - c[1]);
+    const S = FIGHT.shotgun.outShort;
+    if (d <= S) { units[r.id] = { ...u, cover: 'open', mark: null, out: true, from: u.at }; continue; }
+    const dir = [(u.at[0] - c[0]) / d, (u.at[1] - c[1]) / d];
+    const k = (outFan[r.stepOut] = (outFan[r.stepOut] ?? -1) + 1);
+    const side = k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * CLOSE_FAN;
+    units[r.id] = { ...u, at: round([c[0] + dir[0] * S - dir[1] * side, c[1] + dir[1] * S + dir[0] * side]), cover: 'open', mark: null, out: true, from: u.at };
+  }
   return { units, points };
+}
+
+/** The middle of an enemy group's bodies still up and in the fight (not coming in), on a layout; null when none. */
+function groupMiddle(b, units, group) {
+  const at = b.enemies.filter((e) => (e.group ?? 0) === group && !e.out && !e.fled && !e.approaching).map((e) => units[enemyUnit(e.n)]?.at).filter(Boolean);
+  if (!at.length) return null;
+  return [at.reduce((n, q) => n + q[0], 0) / at.length, at.reduce((n, q) => n + q[1], 0) / at.length];
+}
+
+/** The share of a shotgun's hit at distance d (FIGHT.shotgun): whole within `full`, down in a straight line to `edge` at `reach`, 0 past it. */
+export function coneShare(d, S = FIGHT.shotgun) {
+  if (d <= S.full) return 1;
+  if (d > S.reach) return 0;
+  return 1 - (1 - S.edge) * ((d - S.full) / (S.reach - S.full));
+}
+
+/**
+ * A shotgun's cone (2026-12-16; docs/BATTLES.md "The shotgun's cone"): where runner r fires at enemy n from, on the layout `lay` (the round's,
+ * layoutFight with bound: what the live view draws). From cover: aimed at the target, FIGHT.shotgun.half either side. Stepped out at the target's
+ * group (r.stepOut, the layout stands them there): aimed at the group's middle, outHalf either side. Every enemy up and in the fight inside the
+ * reach and angle is in it, nearest first, with its distance and share of the hit; the target is always in it (past the reach: fired at anyway,
+ * at the edge share; outside the angle when stepped out: the share at its distance). Pure. null when r or the target has no place on the map.
+ * { from, aim, half, reach, out, bodies: [{ n, d, share }] }
+ */
+export function shotgunCone(b, lay, r, n, S = FIGHT.shotgun) {
+  const me = lay?.units?.[r.id]; const t = b.enemies.find((e) => e.n === n); const tu = t && lay?.units?.[enemyUnit(n)];
+  if (!me || !tu) return null;
+  const out = !!me.out && r.stepOut === (t.group ?? 0);
+  const aim = (out && groupMiddle(b, lay.units, r.stepOut)) || tu.at;
+  const half = out ? S.outHalf : S.half;
+  const from = me.at;
+  const ax = Math.atan2(aim[1] - from[1], aim[0] - from[0]);
+  const bodies = [];
+  for (const e of b.enemies) {
+    if (e.out || e.fled || (e.approaching && e.n !== n)) continue;
+    const at = lay.units[enemyUnit(e.n)]?.at;
+    if (!at) continue;
+    const d = Math.hypot(at[0] - from[0], at[1] - from[1]);
+    let off = Math.abs(Math.atan2(at[1] - from[1], at[0] - from[0]) - ax) * 180 / Math.PI;
+    if (off > 180) off = 360 - off;
+    const inside = d <= S.reach && (d < 1 || off <= half);
+    if (e.n === n) bodies.push({ n: e.n, d: Math.round(d), share: Math.max(S.edge, coneShare(d, S)), aimed: true });
+    else if (inside) bodies.push({ n: e.n, d: Math.round(d), share: coneShare(d, S) });
+  }
+  bodies.sort((x, y) => x.d - y.d || x.n - y.n);
+  return { from, aim: round(aim), half, reach: S.reach, out, bodies };
 }
 export const CLOSE_STAND = 26; // how far short of its group's middle a runner in close stands (map units)
 export const CLOSE_FAN = 30; // how far apart two runners in close with one group stand (wider than two tokens, 2026-12-01)

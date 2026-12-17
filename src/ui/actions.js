@@ -561,7 +561,7 @@ export function onClick(e) {
       fightTap(state.activeMission, action, { id, kind: t.dataset.kind, target: t.dataset.target });
       break;
     // Engine 2's screen (ui/fightscreen.js): the draft is an order or two and a risk level; Next round plays on them.
-    case 'fs-panel': case 'fs-sel': case 'fs-order': case 'fs-clear': case 'fs-risk': case 'fs-pull-ask': case 'fs-pull-no':
+    case 'fs-panel': case 'fs-sel': case 'fs-order': case 'fs-clear': case 'fs-step': case 'fs-risk': case 'fs-pull-ask': case 'fs-pull-no':
       fightScreenTap(state.activeMission, action, { id, duty: t.dataset.duty, target: t.dataset.target });
       break;
     // The live battle view's pace (ui/fightscreen.js fightPace): Fast or Watch, a viewing preference; Resolve is fs-handoff.

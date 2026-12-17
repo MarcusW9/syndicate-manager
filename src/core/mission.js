@@ -1393,6 +1393,7 @@ function finish(state) {
   // A job on the inside team carrying a folding bow counts towards the Stringer and the bow's own pieces (2026-12-07).
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'liner'))) noteBowJob(op, 'liner'); // the Liner pieces' gate (2026-12-10)
+  for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'shotgun'))) noteBowJob(op, 'shotgun'); // the shotgun pieces' gate (2026-12-17)
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && fightsClose(o))) noteBowJob(op, 'close'); // the Duelist's gate (2026-12-10): fighting close inside
   // The Sapper's gate (2026-12-11): a loud job (a loud approach, or gone loud) on the inside team carrying breaching charges.
   if (am.approach === 'loud' || am.wentLoud) for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'charges'))) noteBowJob(op, 'charges');

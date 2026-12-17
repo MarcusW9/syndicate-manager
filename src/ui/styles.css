@@ -2811,12 +2811,20 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 /* Surge Rounds (2026-12-06, as Short Circuit; the Ability Lab's Crackle and flicker): the round that shocks flies electric blue; arcs crawl over the machine
    and it flickers; the shock's number floats in the same blue. Reduced motion: no flicker (the number and the HP loss still show). */
 .fs-tracer.is-shock { stroke: #7fd8ff; stroke-width: 1.4; filter: drop-shadow(0 0 2px #7fd8ff); }
+/* The shotgun's Slug (2026-12-17): one thick hot round, not the spread. */
+.fs-tracer.is-slug { stroke: #ffd9a0; stroke-width: 2.6; filter: drop-shadow(0 0 3px #ffb347); }
+/* Knocked Back (2026-12-17): an emptied cover badge by the body and an open chevron under it, while its cover is a step worse. */
+.fs-st--knocked .fs-knock__shield { fill: #0e1218; stroke: #8fd8ff; stroke-width: 1; }
+.fs-st--knocked .fs-knock__chev { fill: none; stroke: #ffb347; stroke-width: 1.6; stroke-linecap: round; animation: fs-knock-bob 1.2s ease-in-out infinite; }
+@keyframes fs-knock-bob { 50% { transform: translateY(1.5px); } }
+@media (prefers-reduced-motion: reduce) { .fs-st--knocked .fs-knock__chev { animation: none; } }
 .fs-arc { fill: none; stroke: #7fd8ff; stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 2px #7fd8ff); }
 .fs-flicker { animation: fs-flicker 0.34s steps(6, end); }
 @keyframes fs-flicker { 0%, 33%, 67% { opacity: 0.35; } 17%, 50%, 83%, 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fs-flicker { animation: none; } }
 .fs-float.is-shock { fill: #7fd8ff; }
 .fs-muzzle { fill: #fff3b0; }
+.fs-muzzle.is-slug { fill: #fff; transform-box: fill-box; transform-origin: center; transform: scale(1.8); } /* Slug: a bigger bloom (2026-12-17) */
 .fs-link { stroke-width: 0.9; stroke-dasharray: 2 1.5; fill: none; }
 .fs-link--shield { stroke: var(--accent-2); } .fs-link--heal { stroke: #7be38b; }
 .fs-ping { fill: none; stroke: #6b7385; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: fs-ping 0.5s ease-out forwards; }
@@ -3528,6 +3536,12 @@ svg.fs-jolt { animation: fs-jolt 0.3s linear; }
 /* Suppress, "Rake the line" (2026-12-10, ui/fightstage.js rake): the sweep's short amber tracers, the runner's dashed ring while they
    stand in the open, and a pinned shooter ducking low (the token's own parts shrink toward its feet; its position is the group's transform). */
 .fs-tracer--rake { stroke: #ffd27a; stroke-width: 0.8; opacity: 0.9; }
+/* The shotgun's blast (2026-12-16): the cone's wedge of light, fading, and the brass shell kicked out. */
+.fs-cone { fill: #ffb347; pointer-events: none; animation: fs-cone 0.42s ease-out forwards; }
+@keyframes fs-cone { from { opacity: 0.38; } to { opacity: 0; } }
+.fs-shell { fill: #d9b350; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-shell 0.9s ease-out forwards; }
+@keyframes fs-shell { 0% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(-6px, -8px) rotate(220deg); } 100% { transform: translate(-10px, 4px) rotate(400deg); opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .fs-cone { animation: none; opacity: 0.25; } .fs-shell { display: none; } }
 .sp-token > circle.fs-openring { fill: none; stroke: #ffb347; stroke-width: 0.7; stroke-dasharray: 1.6 1.8; opacity: 0.9; pointer-events: none; }
 .fs-float.is-open { fill: #ffb347; }
 .siteplan.is-fight .sp-token.is-ducked > * { transform: translateY(2px) scale(1.16, 1.02); transition: transform 0.2s ease-out; }

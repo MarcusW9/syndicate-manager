@@ -18,7 +18,7 @@ const PILL = { held: ['held', 'Held'], ready: ['ready', 'Ready'], locked: ['lock
 const FULL_WORD = { slots: 'Slots full', payload: 'Has payload', spec: 'Has spec' };
 const NTH = ['1st', '2nd', '3rd', '4th', '5th'];
 
-const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs', close: 'Close-fighting jobs', any: 'Overwatch jobs', charges: 'Loud jobs with charges', incendiary: 'Jobs fought with Incendiary' };
+const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs', shotgun: 'Shotgun jobs', close: 'Close-fighting jobs', any: 'Overwatch jobs', charges: 'Loud jobs with charges', incendiary: 'Jobs fought with Incendiary' };
 // A locked specialisation's jobs gate in its own words, where "<kit jobs> inside" or "on overwatch" reads wrong (2026-12-10, 2026-12-11).
 const KIT_GAP = { any: 'jobs on overwatch', charges: 'loud jobs carrying charges', incendiary: 'jobs fought with Incendiary Rounds' };
 const SOURCES = { move: MOVES, payload: PAYLOADS, spec: SPECIALISATIONS };

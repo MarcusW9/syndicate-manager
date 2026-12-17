@@ -254,6 +254,92 @@ export const LINER_PARTS = {
   },
 };
 
+// Shotgun looks (2026-12-16; docs/mockups/2026-12-16-shotgun/: the owner's four frames, then two more from their reference pictures:
+// the Pug, a stubby twin-bore hand shotgun, and the Crane, a white slug gun with a rail looping over it). A shotgun's look is
+// { frame, finish, mod, charm, glow, parts }: built from parts from the start (owner: "Make shotguns somewhat component based so there
+// can be various combinations"). Every frame `glows`: the glow is its choke ring, readout and lights. The Duckbill is pro only. Looks
+// only (owner, 2026-12-16: "Looks only for now"): no frame or part changes a number in a fight. Names: "Harbour Gangway", "Ice Duckbill".
+export const SHOTGUN_LOOKS = {
+  frames: {
+    gangway: { name: 'pump gun', glows: true, nouns: ['Gangway', 'Boarder', 'Deckhand', 'Lighter', 'Bosun'] },
+    twodoors: { name: 'sawn-off double', glows: true, nouns: ['Two Doors', 'Pair', 'Brothers', 'Twin Gates', 'Coat Pocket'] },
+    typhoon: { name: 'drum-fed auto', glows: true, nouns: ['Typhoon', 'Signal Eight', 'Monsoon', 'Squall', 'Downpour'] },
+    duckbill: { name: 'clinic fan gun', tier: 'verified', glows: true, nouns: ['Duckbill', 'Paper Fan', 'Spoonbill', 'Fan Dance', 'Wide Mouth'] },
+    pug: { name: 'hand shotgun', glows: true, nouns: ['Pug', 'Lion Dog', 'Fist', 'Snub', 'Knuckle'] },
+    crane: { name: 'slug gun', glows: true, nouns: ['Crane', 'Egret', 'Heron', 'Long Neck', 'Rigger'] },
+  },
+  finishes: {
+    gunmetal: { name: 'gunmetal', tier: 'standard', words: ['Gunmetal', 'Grey', 'Workshop'] },
+    ferry: { name: 'grey wood and steel', tier: 'standard', words: ['Harbour', 'Ferry', 'Salt'] },
+    walnut: { name: 'walnut and blued steel', tier: 'standard', words: ['Walnut', 'Old', 'Uncle'] },
+    rust: { name: 'brown steel', tier: 'standard', words: ['Rust', 'Scrap', 'Dockside'] },
+    polymer: { name: 'printed grey polymer', tier: 'standard', words: ['Printed', 'Counter', 'Night Market'] },
+    hazard: { name: 'hazard yellow', tier: 'standard', words: ['Hazard', 'Caution', 'Taped'] },
+    anodised: { name: 'anodised black', tier: 'verified', words: ['Black', 'Shadow', 'Service'] },
+    ceramic: { name: 'clinic white', tier: 'verified', words: ['Ice', 'Clinic', 'Porcelain'] },
+    blackgold: { name: 'black lacquer and gold', tier: 'verified', words: ['Golden', 'Triad', 'Gilded'] },
+    giltwood: { name: 'wood, chrome and gold', tier: 'verified', words: ['Heirloom', 'Gilt', 'Chairman'] },
+    cinnabar: { name: 'cinnabar lacquer', tier: 'verified', words: ['Vermilion', 'Cinnabar', 'Red'] },
+    jade: { name: 'jade and gold', tier: 'verified', words: ['Jade', 'Emperor', 'Golden'] },
+    holo: { name: 'holo chrome', tier: 'verified', words: ['Chrome', 'Mirror', 'Arcade'] },
+  },
+  mods: {
+    stripes: { name: 'racing stripes', words: ['Striped', 'Fast'] },
+    tape: { name: 'grip tape', words: ['Taped', 'Patched'] },
+    circuit: { name: 'a neon circuit', glows: true, words: ['Wired', 'Neon'] },
+    clouds: { name: 'gold clouds', words: ['Cloud', 'Auspicious'] },
+  },
+  charms: {
+    tassel: { name: 'a red silk tassel', words: ['Silk', 'Red Thread'] },
+    talisman: { name: 'a paper talisman', words: ['Spirit', 'Paper'] },
+    coin: { name: 'a lucky coin', words: ['Lucky', 'Copper'] },
+    sticker: { name: 'a lucky sticker', words: ['Happy', 'Sticker'] },
+    cube: { name: 'a neon keychain', glows: true, words: ['Keychain', 'Pixel'] },
+    cat: { name: 'a hologram lucky cat', words: ['Lucky Cat', 'Waving'] },
+    bell: { name: 'a brass temple bell', words: ['Bell', 'Temple Bell'] },
+  },
+  odds: {
+    standard: { mod: 0.4, charm: 0.5, mods: ['stripes', 'tape', 'circuit'], charms: ['talisman', 'sticker', 'coin', 'cube', 'bell'] },
+    verified: { mod: 0.6, charm: 0.5, mods: ['stripes', 'circuit', 'clouds'], charms: ['tassel', 'coin', 'cat', 'bell'] },
+  },
+};
+
+// A shotgun built from parts (2026-12-16). Eight slots back to front (stock, action, barrel, mag, shroud, muzzle, top, panel), the dress
+// and numbers of its own, rolled from its own seed (core/looks.js shotgunParts). A frame is a family: odds over each slot and the body
+// and barrel lengths, so a Gangway still reads as a pump gun. From the owner's pictures (2026-12-16): the stubby twin-bore housing
+// (`stub`, the Pug), a fin on top, the perforated heat shield and the lattice panel of an heirloom pump, the rail looping over a white
+// slug gun (`rail`, the Crane), the skeleton stock, and a big lit ring at the muzzle (`halo`). Looks only. Drawn by ui/shotgunart.js.
+export const SHOTGUN_PARTS = {
+  names: {
+    stock: { none: '', full: 'a full stock', folding: 'a folding stock', skeleton: 'a skeleton stock', sawn: 'a stock sawn to a grip' },
+    action: { pump: '', break: '', box: '', shell: '', block: '' }, // the frame's own body: says nothing
+    barrel: { single: '', twin: 'two barrels', stub: 'twin bores' },
+    mag: { none: '', tube: '', drum: 'a drum', box: 'a box magazine', carrier: 'a shell carrier' },
+    shroud: { none: '', perforated: 'a perforated heat shield', vented: 'a vented shroud', rail: 'a looping rail', chokes: 'three choke rings' },
+    muzzle: { plain: '', choke: 'a choke ring', duckbill: 'a duckbill mouth', halo: 'a lit ring muzzle', ragged: 'a hacksawed muzzle', brake: 'a muzzle brake' },
+    top: { none: '', bead: '', dot: 'a red-dot sight', scope: 'a short scope', fin: 'a fin' },
+    panel: { none: '', lattice: 'a lattice panel', readout: 'a shell readout' },
+  },
+  // The parts that give a name a word ("Lattice Gangway", "Haloed Typhoon").
+  standout: { lattice: 'Lattice', halo: 'Haloed', rail: 'Railed', drum: 'Drum', ragged: 'Sawn', skeleton: 'Bare', perforated: 'Vented', fin: 'Finned' },
+  // The street layer: up to two on a street shotgun, one or two on a pro one; a street shotgun also wears tape (half the time).
+  dress: ['hanzi', 'chevrons', 'barcode'],
+  families: {
+    gangway: { stock: { full: 4, folding: 1, skeleton: 1 }, action: { pump: 1 }, barrel: { single: 1 }, mag: { tube: 4, carrier: 1 }, shroud: { none: 3, perforated: 2, vented: 1 },
+      muzzle: { plain: 2, choke: 2, brake: 1 }, top: { bead: 3, dot: 1 }, panel: { none: 3, lattice: 1, readout: 1 }, bodyLen: [15, 18], barrelLen: [34, 42] },
+    twodoors: { stock: { sawn: 4, full: 1 }, action: { break: 1 }, barrel: { twin: 1 }, mag: { none: 4, carrier: 1 }, shroud: { none: 4, perforated: 1 },
+      muzzle: { ragged: 3, plain: 2, choke: 1 }, top: { none: 3, bead: 1 }, panel: { none: 3, lattice: 1 }, bodyLen: [9, 11], barrelLen: [22, 30] },
+    typhoon: { stock: { none: 3, folding: 1 }, action: { box: 1 }, barrel: { single: 1 }, mag: { drum: 4, box: 2 }, shroud: { vented: 4, perforated: 1 },
+      muzzle: { plain: 2, brake: 2, halo: 1 }, top: { dot: 2, scope: 1, none: 1 }, panel: { none: 2, readout: 1 }, bodyLen: [30, 36], barrelLen: [8, 14] },
+    duckbill: { stock: { none: 1 }, action: { shell: 1 }, barrel: { single: 1 }, mag: { none: 1 }, shroud: { chokes: 4, rail: 1 },
+      muzzle: { duckbill: 4, halo: 1 }, top: { none: 2, scope: 1 }, panel: { readout: 1 }, bodyLen: [24, 28], barrelLen: [26, 32] },
+    pug: { stock: { none: 1 }, action: { block: 1 }, barrel: { stub: 1 }, mag: { none: 1 }, shroud: { vented: 2, rail: 1, none: 1 },
+      muzzle: { plain: 3, halo: 1 }, top: { fin: 2, none: 2, dot: 1 }, panel: { none: 2, readout: 1 }, bodyLen: [10, 12], barrelLen: [16, 22] },
+    crane: { stock: { skeleton: 4, full: 1 }, action: { pump: 1 }, barrel: { single: 1 }, mag: { tube: 1 }, shroud: { rail: 4, perforated: 1 },
+      muzzle: { choke: 2, plain: 1, halo: 1 }, top: { none: 2, dot: 1, scope: 1 }, panel: { readout: 2, none: 1 }, bodyLen: [15, 18], barrelLen: [36, 42] },
+  },
+};
+
 // Rifles and sidearms built from parts too (2026-12-10; owner: "Do the same parts idea for rifles and sidearms"). The frame stays (a
 // sidearm's frame carries its numbers, data/gear.js SIDEARM_FRAMES) and the parts vary round it: each slot is the frame's own piece
 // ('own', the likeliest, so the classic looks stay common) or another. Looks only. A gun with no `parts` (one owned before this) draws
@@ -296,7 +382,7 @@ export const SIDEARM_PARTS = {
 // The assault rifle's frames (2026-12-10): the short ones. A long rifle rolls the others (core/looks.js rollLook).
 export const ASSAULT_FRAMES = ['carbine', 'bullpup'];
 
-export const ARMOURY_STOCK = { rifle: { standard: 1, verified: 1 }, assault: { standard: 1, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 }, liner: { standard: 1, verified: 1 } }; // rifle 2 + 1 on main before the split (2026-12-10): the long and assault rifles now share four places
+export const ARMOURY_STOCK = { rifle: { standard: 1, verified: 1 }, assault: { standard: 1, verified: 1 }, pistol: { standard: 1, verified: 1 }, bow: { standard: 1, verified: 1 }, liner: { standard: 1, verified: 1 }, shotgun: { standard: 1, verified: 1 } }; // rifle 2 + 1 on main before the split (2026-12-10): the long and assault rifles now share four places
 
 // Item frames (2026-11-06; first the tools, then the rest of the armoury). The drone "quad A ... the others can be rarer instances"; the
 // decks "all are fine and can be varied"): the drone and the cyberdeck come in more than one build.

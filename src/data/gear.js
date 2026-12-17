@@ -22,7 +22,7 @@
 export const BAG = { cols: 4, rows: 2 };
 export const SOCKETS = 2;
 /** How many bag cells an item takes (a 3×1 strip, or one cell). Only weapons and tools go in the bag. */
-export const CELLS = { rifle: 3, assault: 2, pistol: 2, drone: 3, deck: 3, nunchaku: 2, liner: 3 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1; a sidearm two (2026-12-10, owner: "pistol like weapons on a frame half the size"); the assault rifle two (2026-12-10)
+export const CELLS = { rifle: 3, assault: 2, pistol: 2, drone: 3, deck: 3, nunchaku: 2, liner: 3, shotgun: 2 }; // a folding bow folds to one cell (2026-12-07): it takes the default, 1; a sidearm two (2026-12-10, owner: "pistol like weapons on a frame half the size"); the assault rifle two (2026-12-10)
 
 export const SLOTS = {
   weapon: { name: 'Weapon' },
@@ -138,6 +138,17 @@ export const GEAR = {
     // seen). Looks rolled like the bows' (data/gearLooks.js LINER_LOOKS), from the weekly shelf. Not in the loot pools. No overwatch.
     name: 'Liner', slot: 'weapon', price: 1800, damage: 3, aim: 'marksmanship', closeRange: 0, pierce: 1, heat: 1, liner: true,
     desc: 'A laser blaster on Marksmanship: a thin beam held on the target that burns through armour and banks off into one more enemy for less. No bang, but the beam is seen: a fight where it fires adds 1 heat.',
+  },
+  shotgun: {
+    // The shotgun (owner, 2026-12-09 to 12-16; docs/mockups/2026-12-16-shotgun/, the cone docs/mockups/2026-12-16-shotgun-cone/). Rolled
+    // on Shooting (no `aim`: it is pointed, not aimed), no close-range penalty (close is where it is best). Its shot is a cone on the
+    // fight map: everyone inside is hit, the nearest hardest; from cover by default, stepping out the runner's own call (core/fight.js cone,
+    // core/fightmap.js shotgunCone; built 2026-12-16).
+    // `heat`: a fight where one fires adds this once (it is loud). `shotgun` marks it for the weapon order (core/battle.js weaponOf: a
+    // shotgun first, even beside a sidearm) and its own pieces. Looks built from parts (data/gearLooks.js SHOTGUN_LOOKS, SHOTGUN_PARTS),
+    // from the weekly shelf. Not in the loot pools. No overwatch. Two bag cells.
+    name: 'Shotgun', slot: 'weapon', price: 1200, damage: 5, closeRange: 0, heat: 1, shotgun: true,
+    desc: 'A loud gun on Shooting that sprays a cone of shot: everyone in it can be hit, and the nearer they are, the harder. Its holder may leave cover to fire up close, out in the open. A fight where it fires adds 1 heat.',
   },
   vest: {
     name: 'Armoured vest', slot: 'armour', price: 1200, serious: 0.1, armour: 1,
