@@ -309,7 +309,7 @@ export function renderPlan() {
     .replace(/^(\d+) extra on the crew: .*$/, '$1 extra: more backup, more at risk')
     .replace(/^Short-handed: (\d+) of (\d+), (.*)$/, 'Short-handed ($1 of $2): $3')
     .replace(/^No medic: .*$/, 'No medic for a bad wound')
-    .replace(/^Watched: .*?(-\d+)$/, 'Watched: first crisis roll $1');
+    .replace(/^Watched: .*?([-−]\d+)$/, 'Watched: first crisis roll $1');
   const warnings = read.reasons.filter((r) => r !== 'Crew matches the job well').map(short);
   // The roll named the way Who goes names the stat (2026-12-16): "Hacking 8". Who goes shows the runner's own number after the
   // approach (squad.js bestLine); the roll adds the crew's rules (backup, teamwork, born traits, short-handed, heat: core/crew.js

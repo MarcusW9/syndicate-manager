@@ -58,9 +58,9 @@ export function assessJob(template, crew, approach, { watched = 0, intel = null,
   if (!crew.some((o) => o.role === 'medic') && template.threat >= 3) reasons.push('No medic: nobody can stabilise a critical wound');
   // Short-handed is already in every roll above (same rule as the real thing), not a separate fudge.
   const missing = template.crewSize - crew.length;
-  if (missing > 0) reasons.unshift(`Short-handed: ${crew.length} of ${template.crewSize}, -${missing} on every roll`);
+  if (missing > 0) reasons.unshift(`Short-handed: ${crew.length} of ${template.crewSize}, −${missing} on every roll`);
   if (missing < 0) reasons.push(`${-missing} extra on the crew: more backup, more people away and at risk`);
-  if (watched) reasons.unshift(`Watched: you let the heat ride, so the first crisis roll is -${watched}`);
+  if (watched) reasons.unshift(`Watched: you let the heat ride, so the first crisis roll is −${watched}`);
   const level = riskLabel(worst);
   if (!reasons.length) reasons.push('Crew matches the job well');
   return { level, reasons: reasons.slice(0, 4), weakest };
