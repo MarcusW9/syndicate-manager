@@ -124,13 +124,15 @@ export function onClick(e) {
     case 'book-band': { const n = Number(id); V.bookBands = (V.bookBands ?? [1]).includes(n) ? V.bookBands.filter((x) => x !== n) : [...(V.bookBands ?? [1]), n]; break; }
     case 'pyramid-open': V.pyramidOpen = Number(id); break; // the city pyramid: open a division's table (ui/pyramid.js)
     case 'our-table': nav.clear(); goHome('tong'); V.tongsView = null; V.cityDistrict = null; V.pyramidOpen = null; break; // the Tong screen's rank: our division's table on City › Tongs (2026-12-09)
-    case 'tong-page': remember(action, id); goHome('tong'); V.tongsView = id; break;
+    // The Anchor's list is City's Runners tab (2026-12-15): a link to it ('book', from a name's page) changes tab, not a page.
+    case 'tong-page': if (id === 'book') { nav.clear(); V.screen = 'city'; V.cityTab = 'runners'; V.tongsView = null; V.cityDistrict = null; break; } remember(action, id); goHome('tong'); V.tongsView = id; break;
     // A free name or a name in a tong: its page, a scout trip (two days away), and signing (core/dossier.js).
-    case 'tong-name': remember(action, id); goHome('name'); V.tongsView = `name:${findCard(state, id)?.id ?? id}`; break;
+    case 'tong-name': remember(action, id); goHome('name'); V.tongsView = `name:${findCard(state, id)?.id ?? id}`; V.nameTab = t.dataset?.tab ?? null; break;
     case 'watch-send': { const [tongId, opId] = id.split('|'); return setState(sendWatch(state, tongId, opId)); } // E3: three days away, a read of a tong
     case 'scout-send': { const [name, opId] = id.split('|'); return setState(sendScout(state, name, opId)); }
-    // A name in Crew › Leads (also the "View in Leads" shortcut on a City profile): scouting, what it would take, Sign.
-    case 'lead-name': remember(action, id); goHome('leadName'); V.leadName = findCard(state, id)?.id ?? id; V.openRecruitId = null; V.openOperativeId = null; break;
+    // A name in Crew › Leads (and from a message's name link): the name's page, opened on its Deal (ui/tongs.js namePage).
+    case 'lead-name': remember(action, id); goHome('leadName'); V.leadName = findCard(state, id)?.id ?? id; V.nameTab = t.dataset?.tab ?? null; V.openRecruitId = null; V.openOperativeId = null; break;
+    case 'name-tab': V.nameTab = id; break; // a name's page: Overview · Deal · Career (2026-12-16)
     case 'sign-name': { // signed: their page is gone, so go back to where it was opened from (past any page of theirs)
       const next = signCard(state, id);
       if (next !== state) {
@@ -150,6 +152,14 @@ export function onClick(e) {
     case 'open-message': {
       // Wide screens show the list beside the message, so reading the next one must not jump to the top
       // (playtest, 2026-11-09). Narrow ones swap the list for the message, which does start at the top.
+      if (V.screen === 'mail') { // read in the Inbox tab: a selection, no Back stack (the list is the way round)
+        V.openMessageId = id; V.reportPage = 0;
+        const m = state.inbox.find((x) => x.id === id);
+        if (m?.type === 'report' && !m.read && m.timeline?.orders) V.playReportId = id;
+        if (m?.type === 'report' && !m.read) V.lootRevealId = id;
+        if (m && !m.read) return setState(markRead(state, id));
+        break;
+      }
       const sideBySide = V.screen === homeOf('message') && !!window.matchMedia?.(WIDE_QUERY).matches;
       // Another message while one is already open beside the list replaces it: Back and ✕ go to where you were before the
       // first, not through every message read (owner, 2026-11-28: "after clicking on many of them in a row it doesn't close").
@@ -417,6 +427,8 @@ export function onClick(e) {
       nav.clear(); if (action === 'buzz-in') { V.screen = 'jobs'; V.plan = null; V.sidePlan = null; } else { V.screen = 'inbox'; V.openMessageId = id; }
       return setState(markRead(state, id));
     }
+    case 'choice-pick': V.choicePick = V.choicePick === id ? `${id.split('|')[0]}|` : id; break; // light a decision's row; its button does the choice (ui/choicecard.js)
+    case 'mail-filter': V.mailFilter = id; break; // the Inbox tab's chip (2026-12-16)
     case 'inbox-filter': V.inboxUnread = id === 'unread'; break;
     case 'joss-fold': V.jossFoldedDay = V.jossFoldedDay === state.day ? null : state.day; break;
     case 'next-up': V.upcomingDue = true; break;

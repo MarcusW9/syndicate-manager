@@ -76,7 +76,8 @@ const PATHS = {
   grenade: '<rect x="8" y="9" width="8" height="11" rx="1.5"/><path d="M10 9V6h4v3M14 6l3-2M9 13h6M9 16h6"/>', // a canister with its pin: Grenadier (2026-12-11)
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/>',
   // The tab bar (2026-11-19): shown on their own in the narrow side rail of a phone on its side (styles.css `.nav__ico`).
-  n_today: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray
+  n_today: '<path d="M4 5h7v6H4zM13 5h7v3h-7zM13 10h7v9h-7zM4 13h7v6H4z"/>', // four panels: the dashboard
+  n_mail: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray
   n_city: '<path d="M3 20h18M5 20V9h4.500v11M9.500 20V4h5v16M14.500 20v-8H19v8"/>', // a skyline
   n_tong: '<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>', // a flag
   n_crew: '<circle cx="9" cy="8" r="3"/><path d="M3 20c.6-3.4 3-5 6-5s5.400 1.600 6 5"/><circle cx="17" cy="9" r="2.400"/><path d="M16 14.500c2.600 0 4.400 1.400 5 4.500"/>', // two people
@@ -94,7 +95,7 @@ export const gearGlyph = (type, slot) => svg(PATHS[type] ? type : slot === 'impl
 export const traitGlyph = (key) => svg(PATHS[key] ? key : 'star');
 
 /** A tab's icon (id: inbox, city, tong, crew, jobs or settings), drawn larger than the others for the tab rail. */
-const NAV = { inbox: 'n_today', city: 'n_city', tong: 'n_tong', crew: 'n_crew', jobs: 'n_jobs', settings: 'n_save' };
+const NAV = { inbox: 'n_today', mail: 'n_mail', city: 'n_city', tong: 'n_tong', crew: 'n_crew', jobs: 'n_jobs', settings: 'n_save' };
 export const navGlyph = (id) => svg(NAV[id] ?? 'star').replace('width="16" height="16"', 'width="24" height="24"');
 
 /** A stat's icon alone, to sit right before its word (the word carries the meaning). */

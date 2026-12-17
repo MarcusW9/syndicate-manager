@@ -2050,6 +2050,9 @@ function squareArt(item, shape, { carrier, width, bare = false }) {
  * it (their light and chrome colour); without one it sits under the safehouse's sodium lamp.
  * bare: the item alone, without its dark ground and the light across it (to lay on a tile of the UI's own).
  */
+/** How far each open bow frame moves down to sit centred in 96×32 (its drawn bounds, measured 2026-12-16: y 6.4–22.5, 5.6–20, 8–28.4, 6.4–19, 5.4–18.9). */
+const BOW_CENTRE_DY = { jackknife: 1.5, kingfisher: 3.2, cricket: -2.2, railwire: 3.3, oldmoon: 3.8 };
+
 export function gearArt(item, { carrier = null, width = 96, bare = false, folded = false } = {}) {
   // folded: a folding bow as it sits in the bag's one cell (2026-12-07), in the square frame.
   if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
@@ -2057,7 +2060,11 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
   if (squareShape) return squareArt(item, squareShape, { carrier, width, bare });
   const build = item.look && { rifle: rifleBuild, assault: rifleBuild, pistol: sidearmBuild, bow: bowBuild, liner: linerBuild, shotgun: shotgunBuild }[item.type];
   const tool = TOOL_SHAPES[item.type]?.[toolFrameOf(item)];
-  const shapes = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
+  const drawn = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
+  // An open bow drawn high in its 96×32 frame (owner, 2026-12-16: "could be centered on y axis as topheavy"): each frame moved so its
+  // measured bounds, shadow included, sit on the frame's middle line.
+  const bowDy = item.type === 'bow' ? BOW_CENTRE_DY[item.look?.frame ?? 'jackknife'] ?? 0 : 0;
+  const shapes = bowDy ? (o) => `<g transform="translate(0 ${bowDy})">${drawn(o)}</g>` : drawn;
   if (!shapes) return null;
   const light = carrier ? lightOf(carrier) : STASH_LIGHT;
   const neon = carrier ? faceOf(carrier).chromeColor : '#3de8d8';

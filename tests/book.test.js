@@ -289,5 +289,5 @@ test('the Book page renders the bands, the first open, and the key link', () => 
   assert.match(html, /data-action="scout-key"/);
   assert.doesNotMatch(html, /rating|score/i);
   assert.match(tongsUi.renderTongs(weeks(game(10), 1), 'book', 'City'), /chalked a list yet/);
-  assert.match(tongsUi.renderTongs(s, null, 'City'), /data-id="book"/);
+  assert.doesNotMatch(tongsUi.renderTongs(s, null, 'City'), /data-id="book"/, 'the list is City › Runners now, not a card on Tongs');
 });
