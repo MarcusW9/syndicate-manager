@@ -64,7 +64,7 @@ function intentOf(b, r, a, o) {
   if (a.kind === 'suppress') { const left = F.suppressLeft(r) - 1; slots.left = left === Infinity ? '' : lineText(left === 0 ? 'view.magazineLast' : left === 1 ? 'view.magazine' : 'view.magazines', { n: left }); }
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
   const frag = a.kind === 'throw' && a.move === 'fragGrenade'; // the Frag Grenade's own words (2026-12-11)
-  const key = frag ? (a.pop ? 'intent.fragTwice' : 'intent.frag') : a.kind === 'throw' && a.pop ? 'intent.throwTwice' : cone ? (a.out ? 'intent.coneOut' : 'intent.cone') : `intent.${a.kind}`; // a Grenadier's goes off twice (2026-12-11)
+  const key = frag ? (a.pop ? 'intent.fragTwice' : 'intent.frag') : a.kind === 'throw' && a.pop ? 'intent.throwTwice' : cone ? (a.stepping ? 'intent.coneStep' : a.out ? 'intent.coneOut' : 'intent.cone') : `intent.${a.kind}`; // a Grenadier's goes off twice (2026-12-11)
   return { kind: a.kind, from: a.from, text: lineText(key, slots).trim(), ...(cone ? { cone: a.cone.targets, out: !!a.out } : {}) };
 }
 

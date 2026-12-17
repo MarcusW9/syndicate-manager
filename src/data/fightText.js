@@ -343,6 +343,7 @@ export const FIGHT_TEXT = {
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
   // The shotgun (2026-12-16, drafts): the blast and who its cone takes, from cover or stepped out; the round moving up; and the call behind it.
   'intent.cone': '{who} fires the shotgun at {enemy} from cover ({why}). The spread can hit {enemies}. {call}',
+  'intent.coneStep': '{who} leaves cover, moves up on {enemy} and fires from up close, standing in the open ({why}). The spread can hit {enemies}. {call}',
   'intent.coneOut': '{who} fires the shotgun at {enemy} from up close, standing in the open ({why}). The spread can hit {enemies}. {call}',
   'intent.stepOut': '{who} leaves cover and moves up on {enemy} ({why}); they are in the open this round and fire next round. {call}',
   'view.step.call': 'Their own call: the risk level and their health allow it.',

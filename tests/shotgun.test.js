@@ -194,7 +194,8 @@ test('stepping out is the runner\'s call: never on cautious; on steady above hal
   b.spots = null; assert.deepEqual(call('committed', 1), { out: false, why: 'nomap' }, 'no map: nowhere to step to');
 });
 
-test('a step out is a round moving up in the open with no shot; then the blast from 50 short of the group\'s middle, 30° either side, still in the open', () => {
+test('with move and fire off: a step out is a round moving up in the open with no shot; then the blast from 50 short of the group\'s middle, 30° either side, still in the open', (t) => {
+  const sw = S.moveAndFire; S.moveAndFire = false; t.after(() => { S.moveAndFire = sw; });
   const guards = [{ at: [250, 100], cover: 'full' }, { at: [260, 140], cover: 'half' }, { at: [240, 120], cover: 'open' }];
   const b = mapped(fixture(), guards, [foe(1, 'corp', { hp: 900, max: 900, cover: 'full' }), foe(2, 'corp', { hp: 900, max: 900, cover: 'half' }), foe(3, 'corp', { hp: 900, max: 900, cover: 'open' })]);
   b.risk = { ...b.risk, level: 'steady' };
@@ -222,7 +223,8 @@ test('a step out is a round moving up in the open with no shot; then the blast f
   assert.equal(r.stepOut, 0, 'still out');
 });
 
-test('back in cover: once the call turns (hurt on steady) they fire from cover again, and a new step out costs a round again', () => {
+test('back in cover (move and fire off): once the call turns (hurt on steady) they fire from cover again, and a new step out costs a round again', (t) => {
+  const sw = S.moveAndFire; S.moveAndFire = false; t.after(() => { S.moveAndFire = sw; });
   const guards = [{ at: [250, 100], cover: 'full' }, { at: [260, 140], cover: 'half' }, { at: [240, 120], cover: 'open' }];
   const b = mapped(fixture(), guards, [foe(1, 'corp', { hp: 900, max: 900, cover: 'full' }), foe(2, 'corp', { hp: 900, max: 900, cover: 'half' }), foe(3, 'corp', { hp: 900, max: 900, cover: 'open' })]);
   b.risk = { ...b.risk, level: 'steady' };
@@ -255,4 +257,25 @@ test('the odds key reads the shotgun\'s stance and the map', () => {
   R(b, 'jax').stepOut = 0; const k1 = F.oddsKey(b); assert.notEqual(k1, k0);
   F.setStepCall(b, 'jax', 'cover'); assert.notEqual(F.oddsKey(b), k1);
   b.spots = SPOTS([{ at: [120, 120], cover: 'open' }]); assert.notEqual(F.oddsKey(b), k1);
+});
+
+test('move and fire (owner, 2026-12-17): the step out and the blast in one round, from the stand, in the open; the preview says so', () => {
+  assert.equal(S.moveAndFire, true, 'on in the game');
+  const guards = [{ at: [250, 100], cover: 'full' }, { at: [260, 140], cover: 'half' }, { at: [240, 120], cover: 'open' }];
+  const b = mapped(fixture(), guards, [foe(1, 'corp', { hp: 900, max: 900, cover: 'full' }), foe(2, 'corp', { hp: 900, max: 900, cover: 'half' }), foe(3, 'corp', { hp: 900, max: 900, cover: 'open' })]);
+  b.risk = { ...b.risk, level: 'steady' };
+  const r = R(b, 'jax');
+  b.round = 1; b.drawn = true; b.threats = [{ id: 't1', kind: 'aim', enemy: 1, target: 'jax', hit: 10, shown: 0.5 }];
+  const p = F.previewRound(b);
+  const a = p.actions.find((x) => x.who === 'jax');
+  assert.equal(a.kind, 'attack'); assert.equal(a.out, true); assert.equal(a.stepping, true); assert.equal(a.cone.half, S.outHalf);
+  assert.equal(p.exposure[0].chance, F.aimChance(b, r, { open: true }), 'in the open, shown');
+  const res = F.playRound(b, always(0.99));
+  assert.ok(res.lines.some((l) => l.key === 'stepOut'), 'they move up');
+  const blast = res.lines.find((l) => l.kind === 'cone');
+  assert.equal(blast.key, 'coneBlastOut');
+  assert.deepEqual(blast.targets, a.cone.targets, 'shown = used');
+  const mid = [250, 120];
+  assert.ok(Math.abs(Math.hypot(blast.origin[0] - mid[0], blast.origin[1] - mid[1]) - S.outShort) <= 1, 'fired from 50 short of the middle');
+  assert.equal(r.stepOut, 0);
 });

@@ -6,7 +6,7 @@
 //   sidearm           the first runner with a sidearm too: the baseline
 //   assault           an assault rifle (shooting only; Suppress off)
 //   shotgun, cover    the shotgun, told to fire from cover every round (setStepCall 'cover')
-//   shotgun           the shotgun on the runner's own call (the owner's rule)
+//   shotgun           the shotgun on the runner's own call, a round moving up before the shot (the rule as first confirmed; moveAndFire off)
 // Measures per line-up: fights won, rounds, HP lost per runner, runners downed, deaths per 100 fights, the first runner's damage dealt per
 // fight, bodies a blast takes, and the share of their shotgun rounds spent stepping out or fired from the stand.
 // The cone is about right if a shotgun beats a sidearm and the assault rifle on damage up close without making deaths rarer than the
@@ -20,9 +20,9 @@ import { stageSpots, stageNeed } from '../src/core/fightmap.js';
 import { pickSite } from '../src/data/sites.js';
 
 const N = Number(process.argv[2] ?? 200);
-const LINEUPS = { sidearm: { weapon: 'pistol' }, assault: { weapon: 'assault' }, 'shotgun, cover': { weapon: 'shotgun', call: 'cover' }, shotgun: { weapon: 'shotgun' },
+const LINEUPS = { sidearm: { weapon: 'pistol' }, assault: { weapon: 'assault' }, 'shotgun, cover': { weapon: 'shotgun', call: 'cover' }, shotgun: { weapon: 'shotgun', set: { moveAndFire: false } },
   // The two switches (FIGHT.shotgun), each alone and together: committed wants a group of three too; moving up and firing in one round.
-  'shotgun, group 3': { weapon: 'shotgun', set: { committedGroup: 3 } }, 'shotgun, move+fire': { weapon: 'shotgun', set: { moveAndFire: true } },
+  'shotgun, group 3': { weapon: 'shotgun', set: { committedGroup: 3, moveAndFire: false } }, 'shotgun, move+fire (the game)': { weapon: 'shotgun', set: { moveAndFire: true } },
   'shotgun, both': { weapon: 'shotgun', set: { committedGroup: 3, moveAndFire: true } } };
 const sgWas = { ...FIGHT.shotgun };
 const was = { ...FIGHT.suppress };

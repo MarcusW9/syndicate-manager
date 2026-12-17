@@ -1002,7 +1002,8 @@ export function stillOut(b, r) {
   const g = outGroup(b, r);
   return g.length > 0 && stepCall(b, r, g[0]).out;
 }
-/** A shotgun's attack as the call makes it: a round stepping out to the target's group ('stepOut', no shot), or the attack, from the stand
+/** A shotgun's attack as the call makes it: stepping out to the target's group and firing from the stand in the same round (`stepping`; with
+ * FIGHT.shotgun.moveAndFire off, a round stepping out, 'stepOut', no shot), or the attack, from the stand
  * (`out`) or from cover. Out there with no target given, they fire into the group they stepped out to (the first in the rules' order).
  * `call` carries the why for the round screen. A step-out round's planned damage is given back. */
 function shotgunAct(b, r, act, res, ord) {
@@ -1015,7 +1016,7 @@ function shotgunAct(b, r, act, res, ord) {
   const call = stepCall(b, r, e);
   const g = e.group ?? 0;
   if (call.out && r.stepOut !== g && !e.approaching) {
-    if (FIGHT.shotgun.moveAndFire) return { ...act, out: true, stepping: g, call: call.why }; // up and firing in the one round (a switch, off)
+    if (FIGHT.shotgun.moveAndFire) return { ...act, out: true, stepping: g, call: call.why }; // up and firing in the one round (owner, 2026-12-17)
     res.damage[e.n]?.pop();
     return { kind: 'stepOut', enemy: e.n, group: g, call: call.why };
   }
@@ -1199,7 +1200,7 @@ export function previewRound(b) {
   const coneOf = (a) => {
     if (!a.r.shotgun || !['attack', 'stepOut'].includes(a.kind)) return {};
     const c = a.kind === 'attack' ? shotgunCone(b, lay, a.stepping != null ? { ...a.r, stepOut: a.stepping } : a.r, a.enemy) : null;
-    return { call: a.call, ...(a.kind === 'attack' ? { out: !!a.out } : {}), ...(c ? { cone: { targets: c.bodies.map((x) => x.n), shares: c.bodies.map((x) => x.share), from: c.from, aim: c.aim, half: c.half, reach: c.reach } } : {}) };
+    return { call: a.call, ...(a.kind === 'attack' ? { out: !!a.out, ...(a.stepping != null ? { stepping: true } : {}) } : {}), ...(c ? { cone: { targets: c.bodies.map((x) => x.n), shares: c.bodies.map((x) => x.share), from: c.from, aim: c.aim, half: c.half, reach: c.reach } } : {}) };
   };
   return {
     round: b.round, stage: b.stage,
@@ -1959,7 +1960,11 @@ export function playRound(b, rng) {
   for (const a of actions) {
     const r = a.r; const named = { actor: r.id, order: a.order.duty, from: a.from };
     switch (a.kind) {
-      case 'attack': if (r.shotgun) { if (a.stepping != null) r.stepOut = a.stepping; else if (!a.out) r.stepOut = null; cone(r, a.enemy, named); } else strike(r, a.enemy, named); break;
+      case 'attack': if (r.shotgun) {
+        if (a.stepping != null) { r.stepOut = a.stepping; say('stepOut', 'stepOut', { who: r.handle, enemy: E(a.enemy) }, { ...named, enemy: a.enemy, group: a.stepping }); } // up and firing, one round
+        else if (!a.out) r.stepOut = null;
+        cone(r, a.enemy, named);
+      } else strike(r, a.enemy, named); break;
       case 'stepOut': {
         // The shotgun's step out (2026-12-16, the owner's rule): the round goes on moving up in the open to the group; the shot comes next round.
         const e = b.enemies.find((x) => x.n === a.enemy);

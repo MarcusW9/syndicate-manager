@@ -38,9 +38,9 @@ export const FIGHT = {
   // as a shot; the hit is whole within `full`, falling in a straight line to `edge` of it at `reach`. A target past the reach is fired at
   // anyway, at `edge`. Stepping out (the runner's call): from `outShort` short of the group's middle, aimed at it, `outHalf` either side.
   // `steady`/`committed`: the share of their HP a runner must be above to step out on their own; `steadyGroup`: the group size steady wants.
-  // Two switches the sims try (scripts/sim-shotgun.mjs), off as the owner confirmed the rule: `committedGroup`, the group size committed wants
-  // too (0: any); `moveAndFire`, the step out and the shot in one round (false: a round moving up, then the shot).
-  shotgun: { half: 25, reach: 160, full: 60, edge: 0.25, outShort: 50, outHalf: 30, steady: 0.5, committed: 0.25, steadyGroup: 3, committedGroup: 0, moveAndFire: false },
+  // Two switches the sims tried (scripts/sim-shotgun.mjs): `committedGroup`, the group size committed wants too (0: any; little change, left
+  // off); `moveAndFire`, the step out and the shot in one round (owner, 2026-12-17: "Move and fire"; false: a round moving up, then the shot).
+  shotgun: { half: 25, reach: 160, full: 60, edge: 0.25, outShort: 50, outHalf: 30, steady: 0.5, committed: 0.25, steadyGroup: 3, committedGroup: 0, moveAndFire: true },
   suppress: { on: true, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, open: true, onlyAssault: true },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,
