@@ -122,7 +122,7 @@ export function onClick(e) {
     case 'lore-tab': V.loreTab = id; break;
     case 'book-filter': V.bookFilter = id; break;
     case 'book-band': { const n = Number(id); V.bookBands = (V.bookBands ?? [1]).includes(n) ? V.bookBands.filter((x) => x !== n) : [...(V.bookBands ?? [1]), n]; break; }
-    case 'pyramid-open': V.pyramidOpen = Number(id); break; // the city pyramid: open a division's table (ui/pyramid.js)
+    case 'pyramid-open': V.pyramidOpen = Number(id); V.pyramidTableDue = true; break; // the city pyramid: open a division's table (ui/pyramid.js)
     case 'our-table': nav.clear(); goHome('tong'); V.tongsView = null; V.cityDistrict = null; V.pyramidOpen = null; break; // the Tong screen's rank: our division's table on City › Tongs (2026-12-09)
     // The Anchor's list is City's Runners tab (2026-12-15): a link to it ('book', from a name's page) changes tab, not a page.
     case 'tong-page': if (id === 'book') { nav.clear(); V.screen = 'city'; V.cityTab = 'runners'; V.tongsView = null; V.cityDistrict = null; break; } remember(action, id); goHome('tong'); V.tongsView = id; break;

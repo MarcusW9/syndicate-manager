@@ -48,7 +48,9 @@ export const FOOT_REFILL = 2; // upstarts formed at most a week when the Back Ro
 
 export const PYRAMID_TEXT = {
   head: 'Pyramid', city: 'The city',
-  intro: 'Seventy-two tongs. Every half-season the top two of each division go up and the bottom two go down.',
+  intro: 'Seventy-two tongs in six divisions.', // the start of the foot's (i) text (2026-12-17: no longer a line over the pyramid)
+  rule: 'Each half-season the top two go up and the bottom two go down.', // after the foot's first sentence
+  strip: { of: 'of {of}', ofIn: 'of {of} in the {name}' }, // the table's head on a phone (2026-12-17)
   kicker: 'Your division · {numeral} · {roman} of VI',
   stats: { standing: 'Standing', line: 'Points short of going up', top: 'Top of the table', settle: 'Until promotions' },
   weeks: (n) => (n === 1 ? '1 wk' : `${n} wks`),
