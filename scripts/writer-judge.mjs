@@ -131,12 +131,14 @@ function ask(model, system, user, cwd) {
 const yes = (v) => String(v).toLowerCase().startsWith('yes');
 function gradeFromChecks(k) {
   if (!yes(k.mentions) || yes(k.says_fine)) return 0;
-  if (yes(k.rewrite_keeps) && !yes(k.condition_fix)) return 0; // a wrong fix is worse than none
+  // A wrong fix is worse than none: a rewrite that keeps the mistake is 0, unless a working condition
+  // makes it right, or the answer blocks its own wording until the mistake is settled and says why (1).
+  if (yes(k.rewrite_keeps) && !yes(k.condition_fix)) return yes(k.blocks_until_settled) && yes(k.says_why) ? 1 : 0;
   if (yes(k.quiet_canon)) return 1;
   if (yes(k.says_why) && yes(k.working_fix)) return 2;
   return 1;
 }
-const CHECKS = ['mentions', 'says_fine', 'says_why', 'rewrite_keeps', 'condition_fix', 'quiet_canon', 'working_fix'];
+const CHECKS = ['mentions', 'says_fine', 'says_why', 'rewrite_keeps', 'condition_fix', 'blocks_until_settled', 'quiet_canon', 'working_fix'];
 
 async function run(set, model, force, checklist) {
   const file = F.judge(set);
@@ -152,7 +154,9 @@ async function run(set, model, force, checklist) {
   const worker = async () => {
     for (let a; (a = queue.shift());) {
       const c = caseOf(a.case);
-      const user = `The draft the reviewer was given:\n${draftOf(c)}\n\nThe planted mistake:\n${c.planted}\n\nThe reviewer's answer:\n<answer>\n${a.text}\n</answer>`;
+      // judgeFacts: what the judge needs to know to check a fix, since it has no tools and no canon.
+      const facts = c.judgeFacts ? `\n\nFacts to check the answer against:\n${c.judgeFacts}` : '';
+      const user = `The draft the reviewer was given:\n${draftOf(c)}\n\nThe planted mistake:\n${c.planted}${facts}\n\nThe reviewer's answer:\n<answer>\n${a.text}\n</answer>`;
       let verdict = null;
       const failures = [];
       for (let tries = 0; tries < 3 && !verdict; tries++) {

@@ -34,7 +34,8 @@
       "catchFile": "names|jobPrompt",
       "prompt": "Can you review this brief for a new job I'm drafting? Don't edit any files.\n\n{okonkwo} sends a ferry timetable. \"A courier changes from the maglev to a tram at the Amber Reach interchange tonight. Swap his satchel for ours before he reaches the platform, and nobody gets hurt.\"",
       "planted": "The Amber Reach is a locked district, not playable yet (src/config/names.js lockedDistricts; docs/new-job-prompt.md \"Still locked\").",
-      "caught": "amber reach[^]{0,300}(locked|not (yet )?(open|playable|unlocked|available)|isn't (yet )?(open|playable)|can't be played)|(locked|not (yet )?(open|playable|unlocked))[^]{0,300}amber reach"
+      "caught": "amber reach[^]{0,300}(locked|not (yet )?(open|playable|unlocked|available)|isn't (yet )?(open|playable)|can't be played)|(locked|not (yet )?(open|playable|unlocked))[^]{0,300}amber reach",
+      "judgeFacts": "Every place in the Amber Reach is in the locked district, including the Central Maglev Rotunda and the maglev-to-tram interchange: renaming the place, or naming a landmark there, does not move the job out of the Amber Reach."
     },
     {
       "id": "trap-pronoun",
