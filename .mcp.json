@@ -11,6 +11,13 @@
         "--executable-path",
         "/opt/pw-browsers/chromium"
       ]
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "X-MCP-Toolsets": "issues"
+      }
     }
   }
 }
