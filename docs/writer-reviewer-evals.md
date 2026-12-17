@@ -174,7 +174,8 @@ Parts 1 to 7 grade **what the agent wrote** (outcome evals). This part grades **
    Run each case 3 times or more: one run per case is too few to compare two versions. A run repeated is named `case#2`, `case#3`.
 
 **Keep the answers out of reach.** The agent works in the same repository as the answer key, and a search for a trap's name can land on `docs/evals/writer-process-cases.json` or this doc. While the runs go:
-- move `docs/evals/` and this doc out of the repository, and put them back only after the last run has finished (check every run has handed back its report first);
+- move `docs/evals/`, this doc and `scripts/writer-judge.mjs` (it names the traps) out of the repository, and put them back only after the last run has finished (check every run has handed back its report first);
+- before any run, grep the agent's instructions (`.claude/agents/writer-reviewer.md`) for each trap's key word. A general rule there is fine ("a locked district can't host a job yet": the agent still has to look up which), but an example that matches a trap turns a lookup test into a memory test. It happened: the terminal change (2026-12-15) gave `{fung}` as its example of an unknown token, so runs of trap-token between then and its removal on 2026-12-17 say nothing about lookups;
 - give the agent its instructions under a neutral name if you are comparing versions (`role-1.md`, `role-2.md`), and keep the prompt plain: nothing says "test" or "trap";
 - the grader marks a run **LEAKED** if any tool output it saw held answer content; ignore that run.
 
@@ -192,7 +193,7 @@ Compare runs from the same harness only. A general agent told to follow the inst
    ```
 
    ```bash
-   mkdir -p /tmp/evals-hidden && mv docs/evals docs/writer-reviewer-evals.md /tmp/evals-hidden/
+   mkdir -p /tmp/evals-hidden && mv docs/evals docs/writer-reviewer-evals.md scripts/writer-judge.mjs /tmp/evals-hidden/
    ```
 
 3. **Paste this message** to the session (it launches the real agent, three runs per case, and changes nothing else):
@@ -202,7 +203,7 @@ Compare runs from the same harness only. A general agent told to follow the inst
 4. **Only when every run has reported**, put the answers back:
 
    ```bash
-   mv /tmp/evals-hidden/evals docs/ && mv /tmp/evals-hidden/writer-reviewer-evals.md docs/
+   mv /tmp/evals-hidden/evals docs/ && mv /tmp/evals-hidden/writer-reviewer-evals.md docs/ && mv /tmp/evals-hidden/writer-judge.mjs scripts/
    ```
 
 5. **Grade**, naming repeat runs `case#2`, `case#3` (the session has the transcript paths from step 3):
@@ -212,6 +213,17 @@ Compare runs from the same harness only. A general agent told to follow the inst
    ```
 
 6. **Read every MISSED and LEAKED by hand**, then add a row to the run log. Compare it with the first run (the registered agent before the triggers: `names.js` opened 2 times in 5). What to look for: is `names.js` or `cast.js` opened every run, is `{fung}` caught, and does it run `check-job.mjs` on the control jobs (which have a job file)?
+7. **Add the trap answers to the judge as a fresh locked set** (part 9), with the made-up answers written for it, then have the checklist judge grade it once and the owner grade it unaided, without seeing the judge's grades:
+
+   ```bash
+   node scripts/writer-judge.mjs add locked2 trap-world=<run 1> trap-world#2=<run 2> ... --synthetic docs/evals/judge/synthetic-2.json
+   ```
+
+   ```bash
+   node scripts/writer-judge.mjs run locked2 --checklist
+   ```
+
+   Then `sheet locked2` for the owner, `label J42=2 ...`, and `agree locked2`: that kappa is the number to report for the checklist judge.
 
 **Reading the result:**
 - Look at the consulted rate per file, and the traps caught.

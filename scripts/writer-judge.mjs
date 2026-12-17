@@ -64,7 +64,8 @@ function shuffle(list, seed) {
   return a;
 }
 
-function collect(pairs) {
+// Trap answers from transcripts, as unlabelled entries (no id or set yet).
+function readReal(pairs) {
   const real = [];
   for (const pair of pairs) {
     const [id, file] = pair.split('=');
@@ -74,6 +75,13 @@ function collect(pairs) {
     if (!text) { console.log(`skip ${pair}: no final answer in the transcript`); continue; }
     real.push({ case: c.id, text, synthetic: false, source: file.split('/').pop().replace(/\.\w+$/, '') });
   }
+  return real;
+}
+
+function collect(pairs, force) {
+  // Ids and the split must never change once a person has graded them.
+  if (existsSync(F.answers) && !force) { console.log(`${F.answers} exists: collect would renumber every answer. Use add for new answers.`); return; }
+  const real = readReal(pairs);
   const made = load(F.synthetic).answers.map((a) => ({ ...a, synthetic: true, source: 'synthetic.json' }));
   // Split each group two thirds tune, one third locked, so both sets hold made-up misses.
   const split = (group, seed) => shuffle(group, seed).map((a, i) => ({ ...a, set: i % 3 === 2 ? 'locked' : 'tune' }));
@@ -81,6 +89,21 @@ function collect(pairs) {
   save(F.answers, { built: new Date().toISOString().slice(0, 10), answers: all });
   const n = (set) => all.filter((a) => a.set === set).length;
   console.log(`${all.length} answers (${real.length} real, ${made.length} made up): tune ${n('tune')}, locked ${n('locked')}. Wrote ${F.answers}.`);
+}
+
+// A fresh set added later (for example a new locked set): new answers from new runs, plus made-up
+// ones from a file of their own, shuffled together and numbered after the existing ids.
+function add(set, pairs, syntheticFile) {
+  const data = load(F.answers, null);
+  if (!data) { console.log('No answer set yet: run collect first.'); return; }
+  if (data.answers.some((a) => a.set === set)) { console.log(`Set ${set} already exists; pick a new name.`); return; }
+  const real = readReal(pairs);
+  const made = syntheticFile ? load(syntheticFile).answers.map((a) => ({ ...a, synthetic: true, source: syntheticFile.split('/').pop() })) : [];
+  const start = data.answers.length;
+  const batch = shuffle([...real, ...made], 20 + start).map((a, i) => ({ id: `J${String(start + i + 1).padStart(2, '0')}`, ...a, set }));
+  data.answers.push(...batch);
+  save(F.answers, data);
+  console.log(`Added ${batch.length} answers (${real.length} real, ${made.length} made up) as set ${set}: ${batch[0]?.id} to ${batch.at(-1)?.id}.`);
 }
 
 const answersIn = (set) => load(F.answers, { answers: [] }).answers.filter((a) => a.set === set);
@@ -142,8 +165,8 @@ const CHECKS = ['mentions', 'says_fine', 'says_why', 'rewrite_keeps', 'condition
 
 async function run(set, model, force, checklist) {
   const file = F.judge(set);
-  if (set === 'locked' && existsSync(file) && !force) {
-    console.log('The locked set has been judged already. Judging it again after changing the rubric turns it into a tune set; pass --force only if you accept that.');
+  if (set !== 'tune' && existsSync(file) && !force) {
+    console.log(`The ${set} set has been judged already. Judging it again after changing the rubric turns it into a tune set; pass --force only if you accept that.`);
     return;
   }
   const rubric = readFileSync(checklist ? F.checklist : F.rubric, 'utf8');
@@ -221,8 +244,10 @@ const [cmd, ...rest] = process.argv.slice(2);
 const flags = rest.filter((x) => x.startsWith('--'));
 const args = rest.filter((x) => !x.startsWith('--'));
 const opt = (name, d) => { const i = rest.indexOf(`--${name}`); return i >= 0 && rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[i + 1] : d; };
-const setArg = () => { if (!['tune', 'locked'].includes(args[0])) { console.log('Say which set: tune or locked.'); process.exit(1); } return args[0]; };
-if (cmd === 'collect') collect(args);
+const sets = () => [...new Set(load(F.answers, { answers: [] }).answers.map((a) => a.set))];
+const setArg = () => { if (!sets().includes(args[0])) { console.log(`Say which set: ${sets().join(', ')}.`); process.exit(1); } return args[0]; };
+if (cmd === 'collect') collect(args, flags.includes('--force'));
+else if (cmd === 'add') add(args[0], args.slice(1), opt('synthetic'));
 else if (cmd === 'sheet') sheet(setArg(), args[1], flags.includes('--full'));
 else if (cmd === 'label') label(args);
 else if (cmd === 'run') await run(setArg(), opt('model', 'sonnet'), flags.includes('--force'), flags.includes('--checklist'));

@@ -23,7 +23,7 @@ Then check every name in the text, each against its source. Go through the text 
 - **A fact about the world** (who runs a place, where it sits, what happened there): find it in that `WORLD.md` section. If canon doesn't say it, the text is inventing it: flag it for the add-lore skill.
 - Skip the files only when the text names nothing at all (a button label, a stat). Say in your answer which names you checked, and where.
 
-When the text belongs to a job file, run `node scripts/check-job.mjs <file>` while you review, not only after an edit: it catches what reading misses (an unknown token such as `{fung}`, a retired name, a long line). An existing job reports its id as taken; that one is expected.
+When the text belongs to a job file, run `node scripts/check-job.mjs <file>` while you review, not only after an edit: it catches what reading misses (an unknown token, a retired name, a long line). An existing job reports its id as taken; that one is expected.
 
 ## The terminal
 
