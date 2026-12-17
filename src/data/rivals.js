@@ -438,7 +438,13 @@ export const BOOK_TEXT = {
   empty: "The elders haven't chalked a list yet. They do it on the first Monday of each month.",
   note: "Once a month, the Brass Anchor's elders rank the city's fifty best runners. They go mostly by how good each runner is, then move them up or down for recent form and fame. Because it's their own judgement, some sit a few places too high and others a few too low. To see someone's stats, traits and how far they could grow, scout them yourself.",
   band: '{from} to {to}',
-  none: 'Nobody in this band matches.',
+  // What a filter shows when nobody on the list fits it (2026-12-17).
+  none: {
+    all: 'Nobody is on the list yet.',
+    ours: 'None of our runners made the list this month.',
+    scouted: "We haven't scouted anyone on the list yet.",
+    free: 'Nobody on the list is free this month. Every one of them is signed to a tong.',
+  },
   line: "Number {rank} on the Anchor's list.",
   off: "Not on the Anchor's list this month.",
   short: '#{rank} on the list',
