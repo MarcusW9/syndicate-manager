@@ -8,7 +8,7 @@
 | --- | --- |
 | Buttons, alerts, tutorials, planning and call-ins | Lead with what happened or what the player can do. Put the deadline, cost, risk or reason a choice is blocked beside that choice. Name the person affected when known. A short label is fine; a cryptic label with no explanation is not. |
 | Reports and stats | Say what happened, who it affected and what it cost, if known. Distinguish a choice the player paid for from something that went wrong. Keep useful game terms and numbers, but lead with what they mean in play; leave dice and breakdowns in the details. |
-| Joss | A warm, practical partner who says “we”, with the odd dry aside when there's room for it. They get plainer when things go wrong. Let Joss add something the screen doesn't already say. Don't follow a fact with a sentence that just explains it back to the player. Don't let them guess about facts they don't have. |
+| Joss | **When Joss explains or teaches** (tutorials, tips, the plan's read, help, reports): plain and direct, like a good game guide speaking in the first person. Say what the thing on screen is and what the player can do next, addressing the player as "you", never "we" or "our" ("my plan", "my risk read" are fine). No slang, idioms, street talk, crew banter ("runners like ours", "if we can't cover it") or dry asides (owner, 2026-12-17: "trying too hard to be street"; see "Tutorials and Joss's explaining lines" below). In story moments (the welcome note, a day's log line, the races) Joss can still sound like a partner, plainer when things go wrong. Don't follow a fact with a sentence that just explains it back to the player. Don't let them guess about facts they don't have. |
 | Job pitches, scenes, crew logs and street talk | Use a telling detail, a reaction or distinct dialogue instead of explaining the mood or telling the player what everyone knows. Keep the action and stakes clear even if motives stay uncertain. Let characters sound different from one another. |
 
 Use *Cyberpunk 2077* and *Shadowrun: Hong Kong* as references for human stories about work, loyalty and power, not as sources of names, lore, dialogue or slang. Use Lantern Bay's own places, people and habits. A damp room above a noodle shop can do more than a paragraph of backstory. Keep British spelling. Not every line needs a joke or a flourish.
@@ -54,6 +54,21 @@ Short is good; clipped is not. The game's own voice (planning, call-ins, reports
 | A big raid ends with the gang's own boss coming through the door: the Red Lanterns send their Red Pole (紅棍, Hung Gwan), their best fighter, a blade and bare hands; the Silver Fan send their White Paper Fan (白紙扇, Baak Ji Sin), who keeps the Circle's books and plans its collections, seldom fights, and stands at the back sending collectors where the money is. | A gang runs on favours and debt… …and holds its turf through old ranks, grudges, and who pays on time. As retaliation, some gangs will sometimes raid when the threat is deemed serious enough, sending their elite forces through: the Red Lanterns send their Red Pole (hung gwan, 紅棍) with steel and bare knuckles, while the Silver Fan Circle sends their White Paper Fan (baak ji sin, 白紙扇) to pull strings from behind charcoal-suited collectors carrying fan lapel pins and balance readers. *(Owner, 2026-12-15. The first is game rules written as lore, with a name buried under a pile of descriptions; the second starts from what a gang is and gives the reason before the people.)* |
 | In a raid on a hall the Red Pole comes in last, once the others have worn the door down. | *(Cut: it describes the fight's order, which is a game rule, not canon.)* |
 | A police raid that goes badly calls in a gun drone in police colours, a walking cannon on four legs. | When a police raid goes badly, the police call in a gun drone in police colours. *(A figure of speech in place of the plain thing; the portrait already shows the legs.)* |
+
+### Tutorials and Joss's explaining lines: plain, not street (owner, 2026-12-17)
+
+The owner, on the tutorial's cards: "Trying too hard to be street. I don't like that writing style anymore, especially in the tutorial." A line that teaches is read once, by someone who doesn't know the game yet, so it says what the thing on screen is for and what to do next, and nothing else.
+
+- **Say what it is, what it shows, and what to do next.** Usually three short sentences. Don't add facts the card isn't pointing at.
+- **Talk to the player as "you".** Joss may say "my plan", "my crew suggestion", "my risk read" for what Joss made. Not "we", "our crew", "runners like ours" in teaching text.
+- **Plain words only.** No slang, no idioms ("the ropes", "find our feet"), no street flavour, no jokes or dry asides, no quoted game words explained in passing ("\"Rookie work\" means…"): name what the card shows in plain words.
+- **Use the screen's own words for buttons** ("Hit Next", "Tap Send them").
+- **A game word on the highlighted thing may get one plain sentence** saying what it means ("Heat is how closely the police are watching that district"). That isn't an extra fact; anything about other screens or later systems is.
+
+| Too street (avoid) | Plain (use) |
+| --- | --- |
+| The faces are who I'd send. "Rookie work" means the job is meant for new runners like ours. The bars show how risky I think it is with that crew. Next opens my plan for it. | This is where you pick jobs. Each card shows my crew suggestion and my risk read. Hit Next to see my plan for this one. *(The owner's line.)* |
+| Work comes in here. Pay on the right; the bars at the bottom are my guess at the risk. Rookie work means our three can handle it. Tap a job and I'll show you how I'd run it. | *(As above.)* |
 
 ### How a line gets written (the method, 2026-12-13)
 
