@@ -283,14 +283,14 @@ export function renderCity() {
   // A district's page, a tong's page and a name's profile each replace the sub-tab (and carry their own Back).
   if (tab === 'districts' && V.cityDistrict) return districtCard(V.cityDistrict);
   if (tab === 'tongs' && V.tongsView) return `<div class="jx cx cx-page">${renderTongs(state, V.tongsView, backLabel(), V.bookFilter)}</div>`;
+  // Tongs has no panel title (2026-12-17): the lit sub-tab names it, and the table starts higher.
   const body = { map: renderCityMap, districts: renderDistricts, tongs: () => `<section class="jx-panel cx-tongs" aria-label="The other tongs">
-      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tongs // </span>The other tongs</h2></div>
       <div class="cx-tongs__body">${renderTongs(state, null, backLabel(), 'all', V.pyramidOpen)}</div></section>`,
     runners: () => `<div class="cx-runners">${renderTongs(state, 'book', '', V.bookFilter)}</div>` }[tab]();
   const hot = HEAT_DISTRICTS.filter((d) => heatIn(state, d) > 0).length;
   const out = crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length;
   return `${rootBack()}
-    <div class="jx cx">
+    <div class="jx cx cx--${tab}">
       <div class="jx-head">
         <h1 class="sr-only">City</h1>
         ${subTabs('City sections', 'city-tab', [['map', 'Map'], ['districts', 'Districts'], ['tongs', 'Tongs'], ['runners', 'Runners']], tab)}
