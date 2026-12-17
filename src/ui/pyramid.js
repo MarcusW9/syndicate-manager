@@ -6,6 +6,7 @@ import { pyramidView, ordinal } from '../core/pyramid.js';
 import { DIVISION_COLOUR, DIVISION_INK, NUMERAL, ROMAN, PYRAMID_TEXT as T, STAKES } from '../data/pyramid.js';
 import { seal } from './seal.js';
 import { tongNameOf } from '../core/tongname.js';
+import { infoButton, infoText } from './shared.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
@@ -86,6 +87,17 @@ function divisionList(v) {
 const formPips = (f) => `<span class="py-form" aria-label="${esc(T.cols.form)}: ${esc(f.join(', '))}">${f.map((k) => `<i class="${k}"></i>`).join('')}</span>`;
 const grade = (b) => (b ? `<span class="py-grade${b.rank <= 10 ? ' g-top' : ''}">#${b.rank}</span> ${esc(b.name)}` : '');
 
+/**
+ * The table's foot (2026-12-16, owner's pick C of docs/mockups/2026-12-16-tongs-compact): the first sentence shows, the rest
+ * (how standing works, what the division does to pay) opens under it on a tap of the (i).
+ */
+function footBlock(foot, stakes) {
+  const cut = foot.indexOf('. ');
+  const first = cut < 0 ? foot : foot.slice(0, cut + 1);
+  const rest = `${cut < 0 ? '' : foot.slice(cut + 2)} ${stakes}`.trim();
+  return `<div class="py-foot"><p class="py-foot__line">${infoButton('py-foot', 'How standing and the divisions work')}<span>${esc(first)}</span></p>${infoText('py-foot', rest)}</div>`;
+}
+
 /** One division's table: place, seal, name, halls, form, best name, standing; the promotion line and the drop (or the foot's risk). */
 function tableBlock(state, v) {
   const t = v.table; const rows = t.rows; const n = rows.length; const top = Math.max(1, rows[0]?.standing ?? 1);
@@ -110,20 +122,38 @@ function tableBlock(state, v) {
   return `<section class="py-panel py-table" aria-label="${esc(t.name)}">
     <div class="py-ph"><span>${esc(T.table)} // <b>${esc(bare(t.name))}</b></span><i>${isOurs ? esc(T.oursTag) : ''}${esc(fill(T.count, { n }))}</i></div>
     <div class="py-head" aria-hidden="true"><span>${esc(T.cols.place)}</span><span></span><span>${esc(T.cols.tong)}</span><span>${esc(T.cols.halls)}</span><span>${esc(T.cols.form)}</span><span>${esc(T.cols.best)}</span><span>${esc(T.cols.standing)}</span></div>
-    <ul class="py-tbl">${body}</ul><p class="py-foot">${esc(foot)} ${esc(stakes)}</p></section>`;
+    <ul class="py-tbl">${body}</ul>${footBlock(foot, stakes)}</section>`;
 }
 
-/** City › Tongs' pyramid: '' without it. `open` is the division whose table shows (null: ours). */
-export function pyramidBlock(state, open = null) {
-  const v = pyramidView(state, open);
-  if (!v) return '';
+/**
+ * City › Tongs' pyramid: '' without it. `open` is the division whose table shows (null: ours). `more` (the rest of the Tongs
+ * list: Come and gone, the houses, the names) goes under the pyramid in its column on a wide screen, and after the table on a
+ * phone (`.py-side` is `display: contents` there). On a desktop the whole thing fits the window, each column scrolling inside
+ * (owner, 2026-12-15; ui/city.js fitCity).
+ */
+export function pyramidBlock(state, open = null, more = '') {
+  const parts = pyramidParts(state, open);
+  if (!parts) return '';
   return `<div class="py">${DEFS}
-    <section class="py-panel py-pyr" aria-label="${esc(T.head)}">
-      <div class="py-ph"><span>${esc(T.head)} // <b>${esc(T.city)}</b></span><i>H${v.half} · WK ${v.weekOfHalf}/${v.weeksOfHalf}</i></div>
-      ${heroCard(state, v)}${divisionList(v)}
-    </section>
-    ${tableBlock(state, v)}
+    <div class="py-side">
+      ${parts.pyramid}
+      ${more ? `<div class="py-more">${more}</div>` : ''}
+    </div>
+    ${parts.table}
   </div>`;
+}
+
+/** The pyramid's two panels (the card with the divisions, and the open division's table), null without the pyramid. The tests cut these out to check the rest of the page. */
+export function pyramidParts(state, open = null) {
+  const v = pyramidView(state, open);
+  if (!v) return null;
+  return {
+    pyramid: `<section class="py-panel py-pyr" aria-label="${esc(T.head)}">
+        <div class="py-ph"><span>${esc(T.head)} // <b>${esc(T.city)}</b></span><i>H${v.half} · WK ${v.weekOfHalf}/${v.weeksOfHalf}</i></div>
+        ${heroCard(state, v)}${divisionList(v)}
+      </section>`,
+    table: tableBlock(state, v),
+  };
 }
 
 /** The ids in the open division's table (City › Tongs shows only those house cards under it). */

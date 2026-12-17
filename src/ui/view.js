@@ -21,9 +21,10 @@ export const V = {
   mapTo: null, // the view the map is heading for, set while drawing it
   mapAspect: null, // the map box's width / height when last measured (ui/city.js refitCityMap); null = the map's own shape
   outOpen: null, // the crew-out row opened in place (ui/outrows.js), by its key
-  cityTab: 'map', // City's sub-tab: 'map' | 'districts' | 'tongs'
+  cityTab: 'map', // City's sub-tab: 'map' | 'districts' | 'tongs' | 'runners' (the Anchor's list)
   loreTab: 'factions', // which Book section is showing (LORE_TABS)
   jobsTab: 'board', // Jobs' sub-tab: 'board' | 'side' | 'expeditions' | 'clients'
+  nameTab: null, // a name's page tab: null (the page's first: Overview from City, Deal from Leads) | 'overview' | 'deal' | 'career' (2026-12-16)
   leadName: null, // a name opened in Crew › Leads (scouting, what it would take, Sign): a card id
   clientPage: null, // a client's page on Jobs › Clients: a client id
   cityMapDue: false, // scroll the map into view after drawing (a crew's district picked in the list)
@@ -117,7 +118,7 @@ export const buzzLater = new Set(); // calls let ring out this session: they rin
 // --- navigation (ui/nav.js) --------------------------------------------
 /** The view as it is now: everything Back has to put back. Plan objects are kept by reference (the plan is UI, not game state). */
 export function viewNow() {
-  return { armouryTab: V.armouryTab, opTab: V.opTab, hallTab: V.hallTab, screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan };
+  return { armouryTab: V.armouryTab, opTab: V.opTab, hallTab: V.hallTab, screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, nameTab: V.nameTab, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan };
 }
 
 /** A link to a page: remember this view (and the control that was tapped) so Back can return to it. */
@@ -128,7 +129,7 @@ export function remember(action, id) {
 
 /** Put a remembered view back. Pages that have gone since (a lead hired, a job taken) fall back to their list. */
 export function restoreView(v) {
-  ({ armouryTab: V.armouryTab = 'stash', opTab: V.opTab = 'overview', hallTab: V.hallTab = 'overview', screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan } = v);
+  ({ armouryTab: V.armouryTab = 'stash', opTab: V.opTab = 'overview', hallTab: V.hallTab = 'overview', screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, nameTab: V.nameTab, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan } = v);
   if (V.openMessageId && !state.inbox.some((m) => m.id === V.openMessageId)) V.openMessageId = null;
   if (V.openOperativeId && ![...state.crew, ...state.memorial].some((o) => o.id === V.openOperativeId)) V.openOperativeId = null;
   if (V.openRecruitId && !(state.recruits ?? []).some((r) => r.id === V.openRecruitId)) V.openRecruitId = null;

@@ -5077,7 +5077,11 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx .tile__role { font: 600 0.56rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8d8794; }
 .cx .grade--S { color: #f2d541; } .cx .grade--A { color: var(--dsp-teal); }
 /* The Book */
-.cx-bookpanel__body { padding: 14px 16px 18px; display: grid; gap: 12px; }
+.cx-bookpanel__body { padding: 14px 16px 18px; display: grid; gap: 12px; align-content: start; }
+/* The Book's filter (2026-12-17): four even segments, so a short label doesn't make a narrow tab; full width on a phone. */
+.cx .bookpage .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 700px) { .cx .bookpage .filters { grid-template-columns: repeat(4, 120px); } }
+.cx .bookpage .fchip { min-width: 0; padding: 0 6px; }
 .cx-bookhead { display: flex; align-items: center; gap: 16px; }
 .cx-bookhead .slatecard__s { width: 48px; font-size: 2.6rem; color: #f2d541; }
 .cx-bookhead .cityhead { margin: 0 0 4px; font: 700 1.5rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
@@ -6142,6 +6146,67 @@ button.rband__h:disabled { cursor: default; }
 .term.is-open { color: var(--text); }
 .skillrow__more .tipcard { margin: 6px 0; }
 
+/* City › Runners (2026-12-15): the Anchor's list on its own tab, with Ones to watch beside it on a wide screen. */
+.cx-runners { display: grid; gap: 14px; align-items: start; }
+.cx-runners > * { min-width: 0; }
+@media (min-width: 900px) { .cx-runners:has(> .cx-file) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+
+/* City › Tongs' pyramid column (2026-12-15): the rest of the list (Come and gone, houses, names) sits under the pyramid on a wide
+   screen; on a phone the column dissolves and the table comes straight after the pyramid, the rest after it. */
+.py-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
+.py-side > * { min-width: 0; }
+.py-more > :first-child { margin-top: 0; }
+@media (max-width: 899px) { .py-side { display: contents; } .py-pyr { order: 0; } .py-table { order: 1; } .py-more { order: 2; } }
+
+/* City › Tongs and City › Runners are one screen on a desktop (owner, 2026-12-15; as .cx-cols.is-fit; ui/city.js fitCity): the panel
+   is as tall as the window under where it starts, and each column scrolls inside, the table under its pinned column heads. */
+.cx-tongs.is-fit { display: flex; flex-direction: column; height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); }
+.cx-tongs.is-fit > .jx-ph { flex: none; }
+.cx-tongs.is-fit .cx-tongs__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 14px; }
+.cx-tongs.is-fit .tongs--pyr { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.cx-tongs.is-fit .tongs__intro { flex: none; }
+.cx-tongs.is-fit .py { flex: 1 1 auto; min-height: 0; margin-bottom: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.cx-tongs.is-fit .py-side, .cx-runners.is-fit .cx-bookpanel__body, .cx-runners.is-fit .cx-file__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.cx-tongs.is-fit .py-side { padding-right: 4px; overflow-x: hidden; }
+.cx-tongs.is-fit .py-table { min-height: 0; display: flex; flex-direction: column; }
+.cx-tongs.is-fit .py-table > * { flex: none; }
+.cx-tongs.is-fit .py-table > .py-tbl { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.cx-runners.is-fit { height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.cx-runners.is-fit > section { min-height: 0; display: flex; flex-direction: column; align-self: stretch; }
+.cx-runners.is-fit > .cx-file { align-self: start; max-height: 100%; }
+.cx-runners.is-fit > section > .jx-ph { flex: none; }
+.cx-runners.is-fit .cx-bookpanel__body, .cx-runners.is-fit .cx-file__body { flex: 1 1 auto; }
+
+/* City › Tongs, more compact (2026-12-16, owner's pick C of docs/mockups/2026-12-16-tongs-compact): the division card loses its
+   bottom band (the stats strip sits over the rooftops, which show through it), the stat cells have room on the left, a smaller
+   place, tighter rows, and the table's foot is one line with the rest behind an (i). */
+.py-hero { padding: 84px 20px 16px; }
+.py-badge { top: 66px; } .py-badge svg { width: 34px; height: 44px; }
+.py-big b { font-size: 2.8rem; } .py-hero h3 { font-size: 1.35rem; }
+.py-stats { margin-top: 10px; background: linear-gradient(90deg, rgba(7,6,13,0.72), rgba(7,6,13,0.3)); }
+.py-stats div, .py-stats div + div { padding: 8px 12px 6px; }
+.py-stats span { display: block; line-height: 1.35; }
+.py-row { min-height: 52px; }
+.py-t { min-height: 44px; padding-top: 2px; padding-bottom: 2px; } .py-t__s { font-size: 1.05rem; }
+@media (min-width: 900px) and (pointer: fine) { .py-t { min-height: 38px; } }
+.py-foot__line { display: flex; align-items: center; gap: 10px; margin: 0; }
+.py-foot .infobtn { width: 22px; height: 22px; border-radius: 0; border-color: var(--py-teal); color: var(--py-teal); font: 600 0.72rem ui-monospace, Menlo, monospace; font-style: normal; }
+.py-foot .infotext { margin: 8px 0 0; color: #8a93a6; line-height: 1.4; }
+
+/* A name's page (2026-12-16, owner's pick A2 with the price box in docs/mockups/2026-12-16-name-tabs): City's boxed sub-tabs with a
+   status line across the top, the name card with the price box under it on the left, the open tab on the right. */
+.cx-namepage { align-items: start; }
+.cx-namepage__head { min-width: 0; }
+.cx-namepage__head .subtabs { margin: 0; }
+.cx-namepage__side, .cx-namepage__main { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@media (min-width: 900px) { .cx-namepage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } .cx-namepage__head { grid-column: 1 / -1; } }
+.main--wide:has(.cx-namepage) { max-width: 1440px; }
+.cx-price__reads { grid-template-columns: 1fr 1fr !important; }
+.cx-price__reads .cx-read__v { white-space: normal; }
+.cx-price .cx-file__body { display: grid; gap: 10px; }
+.cx-price .signbtn { width: 100%; }
+.cx-price__more { justify-self: center; min-height: 44px; }
+.cx-career__reads { grid-template-columns: 1fr 1fr !important; margin: -14px -16px 6px; }
 /* The Inbox tab (owner, 2026-12-16; ui/mail.js): wide screens only. The sidebar has Today (the dispatcher) and Inbox (every message,
    a list beside the reader); a phone keeps five tabs, so the Inbox button is hidden there and Today's own list does the job.
    The attention pill moves to Inbox on a wide screen, so one event is never counted on two tabs. */
