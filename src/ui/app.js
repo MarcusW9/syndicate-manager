@@ -410,11 +410,13 @@ function navButton(id, label, badge = null) {
  * is capped (1440px on most tabs, 1200px on some) and centred right of the rail, while the bar runs the whole window, so past about
  * 1680px Review decisions sat far right of the page. From 1200px wide the bar's right padding is the space from the page's content
  * edge to the window's edge; measured, so it follows each tab's cap and the folded rail. Below the cap it stays at the CSS 24px.
+ * Also sets --bar-h, the bar's height, where the rail sticks (2026-12-18: a taller bar had the rail over its foot).
  */
 export function fitTopbar(root) {
   const bar = root.querySelector('.topbar');
   const main = root.querySelector('main.main');
   if (!bar || !main) return;
+  root.style.setProperty('--bar-h', `${bar.offsetHeight}px`); // the rail sticks just under the bar, however tall the bar is (styles.css .nav)
   bar.style.removeProperty('padding-right');
   if (typeof matchMedia !== 'function' || !matchMedia('(min-width: 1200px) and (min-height: 520.1px)').matches) return;
   const edge = main.getBoundingClientRect().right - (parseFloat(getComputedStyle(main).paddingRight) || 0);
