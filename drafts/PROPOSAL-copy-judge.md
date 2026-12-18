@@ -1,6 +1,6 @@
 # Proposal: a copy judge, an automatic tip check, and calibrating the judge
 
-Proposed 2026-12-18. **Not decided and not built.** The owner: "Banter and jokes are not must-not-haves, but the importance is that it's clear, understandable, not jargon, and understood by a new player." Today the `writer-reviewer` agent both writes and reviews, so it grades its own work; only skill text (`skill-text-reviewer`) and job files (`scripts/check-job.mjs`) have an independent check.
+Proposed 2026-12-18. **Decided and built the same day (owner: "Build judge and sheet")**: the rubric `docs/copy-judge/RUBRIC.md`, the agent `.claude/agents/copy-judge.md`, round 1's sheet `docs/audits/2026-12-18-copy-judge/`, and `scripts/kappa.mjs`. The automatic tip check waits for the tip system. The owner: "Banter and jokes are not must-not-haves, but the importance is that it's clear, understandable, not jargon, and understood by a new player." Today the `writer-reviewer` agent both writes and reviews, so it grades its own work; only skill text (`skill-text-reviewer`) and job files (`scripts/check-job.mjs`) have an independent check.
 
 Three parts:
 
