@@ -4334,7 +4334,10 @@ html.dispatch .nav__btn.is-active .nav__ico { color: var(--dsp-red); }
    small monospace channel labels, scanlines over The Word's picture only (never over text), the feed and the crews-out line
    cut at two opposite corners with the cut's own hairline. Today's page is as wide as job planning (1440px).
    --------------------------------------------------------------------------------------------------------- */
-@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.dispatch), .main--wide:has(.mail) { max-width: 1440px; } }
+/* The tabs are capped at 1920px, was 1440px (C of docs/mockups/2026-12-18-redesign-leftovers/ sheet-caps.png, owner 2026-12-18): a
+   screen up to about 1970px is filled with the usual 24px gutter; past that the page stays centred. The live job, the planning
+   board and Save keep their own caps. */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.dispatch), .main--wide:has(.mail) { max-width: 1920px; } }
 /* The top bar's right edge lines up with the page's (owner, 2026-12-16: "should the edge of that outer card be aligned with the side
    of the button on top?"): from 1200px the page has a 24px gutter, so the bar does too; below it (the icon rail) both are 16px. */
 @media (min-width: 1200px) and (min-height: 520.1px) { .topbar { padding-right: 24px; } }
@@ -4393,7 +4396,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-line: #403b41; --dsp-panel: #34313a; --dsp-teal: #6fb8b0; --dsp-amber: #e2a23f; --dsp-faint: #8a828b;
   display: grid; gap: 14px; }
 .jx > *, .jx-cols > * { min-width: 0; }
-@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.jx) { max-width: 1440px; } }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.jx) { max-width: 1920px; } }
 .jx-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; }
 .jx-head .subtabs { display: flex; margin: 0; border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
 .jx-head .subtab { position: relative; flex: 1 0 auto; min-width: 104px; min-height: 48px; padding: 0 16px; border-right: 1px solid var(--dsp-hair);
@@ -4927,7 +4930,7 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 /* A district's page */
 .cx-page { align-items: start; }
 @media (min-width: 900px) { .cx-page:has(> .citylore), .cx-page:has(> .cx-file) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
-.main--wide:has(.cx-page) { max-width: 1440px; }
+.main--wide:has(.cx-page) { max-width: 1920px; }
 .cx .citycard { margin: 0; padding: 0 0 14px; }
 .cx .citycard::before { top: auto; left: 14px; right: 14px; bottom: 0; width: auto; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.4) 0 1px, transparent 1px 8px); }
 .cx .citycard .jx-ph { padding-left: 8px; }
@@ -6249,7 +6252,7 @@ button.rband__h:disabled { cursor: default; }
 .cx-namepage__head .subtabs { margin: 0; }
 .cx-namepage__side, .cx-namepage__main { display: grid; gap: 14px; align-content: start; min-width: 0; }
 @media (min-width: 900px) { .cx-namepage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } .cx-namepage__head { grid-column: 1 / -1; } }
-.main--wide:has(.cx-namepage) { max-width: 1440px; }
+.main--wide:has(.cx-namepage) { max-width: 1920px; }
 .cx-price__reads { grid-template-columns: 1fr 1fr !important; }
 .cx-price__reads .cx-read__v { white-space: normal; }
 .cx-price .cx-file__body { display: grid; gap: 10px; }

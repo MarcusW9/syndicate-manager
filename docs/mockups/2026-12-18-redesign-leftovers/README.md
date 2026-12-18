@@ -45,3 +45,5 @@ The owner, after W1: the gaps either side of the page are big on a ~2000px scree
 | C · 1920 | 24px / 1752 (fills) | 244px / 1872 |
 | D · no cap | 24px / 1752 (fills) | 24px / 2312 |
 | E · pinned left, 1440 | 24 left, 384 right | 24 left, 944 right |
+
+**Built 2026-12-18:** C (owner: "Agreed"), on the tabs; the live job, the planning board and Save keep their caps.
