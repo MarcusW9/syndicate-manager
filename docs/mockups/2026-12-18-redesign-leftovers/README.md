@@ -1,0 +1,32 @@
+# Redesign leftovers (2026-12-18)
+
+Three things the screen redesign (#389) left open. Two are drawn here by adding markup and CSS to the real game, a crew calling in
+on Warehouse Lift (nothing in `src/` changed). `build.mjs` makes the shots, `sheet.mjs` the two sheets.
+
+## 1. Today's urgent card as a picture card (`sheet-urgent.png`)
+
+All three keep the one-tap Take the call (HANDOFF: the quick buttons stay on purpose). Card height, phone 390 / desktop 1280:
+
+| Version | What it is | 390 | 1280 |
+| --- | --- | --- | --- |
+| Now | Small faces, title, two buttons on the amber strip | 184px | 146px |
+| U1 · Faces strip | The crew as the picture (a band across the top on a phone, a column on a desktop); the red key `.btn--key` | 224px | 168px |
+| U2 · The district behind them | The job's district art (`districtArt`) with the crew standing in it, as the hall offer card | 298px | 192px |
+| U3 · The decision card itself | `choiceCard` as it is, Take the call lit from the start | 419px | 387px |
+
+## 2. Past 1680px wide (`sheet-wide.png`)
+
+`.main--wide` is capped at 1440px and centred right of the rail; the top bar runs the whole window, so Review decisions ends
+116px right of the page at 1920 and 436px at 2560.
+
+| Version | What changes | 1920 | 2560 |
+| --- | --- | --- | --- |
+| Now | | off by 116px | off by 436px |
+| W1 · The bar follows the page | The top bar's right padding grows so its end meets the page's right edge | lines up | lines up |
+| W2 · Page pinned left | The page starts beside the rail; all the spare width goes to the right | lines up | lines up |
+| W3 · The page grows | The cap rises to 1920px; past that, as W1 | lines up | lines up |
+
+## 3. The landscape audit skips the Inbox
+
+No mockup: `scripts/audit-landscape.mjs` visits `['inbox', 'city', 'tong', 'crew', 'jobs', 'settings']`; the Inbox tab (`mail`)
+shows at 844x390 (`WIDE_QUERY` matches a landscape phone), so `'mail'` belongs in that list.
