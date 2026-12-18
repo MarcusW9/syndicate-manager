@@ -102,3 +102,54 @@ At a milestone (pro, veteran, a trait earned) a runner brings their own job: a d
 - A and B are the same idea at two scales: A decides how a moment goes, B decides who carries a whole stage.
 - C and D are about seeing growth; A, B, E and F are about growth mattering. One from each pair answers the whole problem.
 - Cheapest pair to test in a playtest: A (on five jobs) with D or C.
+
+## Loop-level options (2026-12-18, later the same day)
+
+A to F are fixes inside the loop. These are about the loop itself.
+
+### The loop now, at each time scale
+
+| Time scale | What happens | Working? |
+| --- | --- | --- |
+| Moment (a fight, a crisis) | Orders, rolls, a fight to watch | Getting good: the fights satisfy |
+| Job | Pick, accept or adjust Joss's plan, send or watch, read the report | Works; the main decision is often "is Joss's plan fine?" |
+| Week | Wages and rent on Sunday, posts pay, new offers | Tense early, flat late (the late-game cash pile, decision log) |
+| Long term | Tong ranks, rivals, halls | A direction, but far off |
+
+The weak link: a job's payoff goes into numbers (cash, reputation, a stat point that happens on its own), not into something the player chooses to invest in their people. Growth is noticed, never chosen.
+
+### Loop models from other games
+
+1. **Blades in the Dark: job, fallout, downtime.** After each job, fallout (heat, injuries, a grudge), then each crew member gets an action or two: train, heal, lie low, a side hustle, a personal project. Growth is chosen. Fits well: training focus, healing and side tasks exist but are passive and spread out.
+2. **Football Manager's season.** A season with a goal set by the elders and a review at its end (each runner's season, who's leaving, who wants a raise). The yardstick and the ceremony. Fits: the runner page already shows this season's changes.
+3. **XCOM and Battle Brothers: the city pushes back.** A clock always running (a rival spreading, a crackdown building); each job is a move in a bigger fight. Fits the long term; adds pressure, so watch overload.
+4. **Darkest Dungeon: success costs something.** Wear and recovery force a wider roster. Partly fits (injuries and rest exist).
+5. **Fallout Shelter: send, wait, collect.** Calm and shallow; real-time timers already rejected. Background work only.
+
+First recommendation: job, fallout, downtime inside a season (1 with 2).
+
+### G. Start day: the day as a match, played on a hub
+
+Owner: "you click start day (like start match)", "it takes you to a hub and then you see all the missions playing out for the day, or whatever stages they're at, then call-ins coming, and decisions you make. Also sometimes your guys are pinned down or in trouble and you gotta move people over. The raid is also starting, let's see that."
+
+Continue ("Advance to Tuesday") already moves the day, but the day passes at once and results come as messages. Start day makes the day something you watch, as Football Manager does with a match.
+
+1. **Morning: plan.** Every runner gets something for the day: a job or a stage of one, training, rest, a post, a contact. Downtime folded into the morning; Joss fills in defaults.
+2. **Start day: the hub.** A clock runs from morning to night over the city map. Every job, stage, post and trip plays out on it at once, with times: "14:20, Mei's past the guard post." **Calls stop the clock** (real time with pause, so the player always has time to think).
+3. **Moving people.** A crew pinned down calls for help; the player sends someone over from another job, a post or the safehouse. They take time to cross the city (district to district), and taking them off their own work costs that work. This is where the crew being shared becomes the decision.
+4. **Raids live on the same map.** A raid on a hall starts at its hour; the player can pull people home from jobs in time, or let whoever's home hold. (Sending for help in a big raid is already built: `docs/BATTLES.md`, 2026-12-15.)
+5. **Night: the review.** Who did what, a rating per runner, who grew, cash in and out. Sunday is the bigger review; a season the biggest.
+
+What it pulls together: A (options inside a call), B (stages as parts of the day), C (ratings at night), downtime (the morning), urgency (calls while the day is live), overload (one clock, calls one at a time).
+
+Comparable games: **Dispatch** (2025; already in `management-games-comparators.md` as closest in tone: assign people to incidents across a city, they call back, you reassign), **This Is the Police** (a day of incidents on a city map, officers sent and called back, backup sent, a review at the day's end). Worth a research pass on what players loved and what wore thin (repetition, a day becoming busywork) before committing.
+
+What exists: Today is already a dispatcher (`ui/dispatch.js`, crews out as rows over a map); away jobs already step to their beat for the day and wait on a call (`core/away.js`); calls already pause a job; help can already be sent in a big raid.
+
+What's new and hard:
+- **A clock inside the day.** Core now resolves a day in one tick. Events need hours, runners need a place on the map and travel time, and a reinforcement has to join a job or a fight already running. A core change, not only presentation.
+- **Not every day is a match day.** In FM most days are training. Quiet days should play in a second or two and go to the review; only days with work out run the full clock.
+- **Skippable.** Tap to jump to the next call or to night.
+- **Phone width.** Several crews moving, a timeline and a call on 390px (and 844x390 landscape) needs a mockup first.
+- **Overload is now the feature, so it needs a ceiling.** Crew size limits how much runs at once; the pause means nothing is ever lost to reaction speed; measure calls per day by sim (target: two or three for a crew of eight).
+- **The death rule.** Moving someone away from a crew must never put the crew left behind at a risk they weren't shown: the call says what leaving costs.
