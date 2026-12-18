@@ -128,7 +128,8 @@ function urgentCard(msg, alertList) {
   if (msg) {
     const call = msg.kind === 'callin' && msg.resolved === false && msg.payload?.jobId;
     const out = call ? crewsOut(state).find((c) => c.jobId === msg.payload.jobId) : null;
-    const art = out ? districtArt(out.district) : null;
+    // The picture fills the card and is cropped (an SVG keeps its whole 2:1 picture inside the box unless told to slice).
+    const art = out ? districtArt(out.district)?.replace(/^<svg(?![^>]*preserveAspectRatio)/, '<svg preserveAspectRatio="xMidYMid slice"') : null;
     const kick = call ? (isFightCall(msg) ? 'Fight' : 'Call-in') : msg.kind === 'raid-warning' ? 'Raid warning' : 'Decision';
     return `<div class="dsp-urgent ${out ? 'dsp-urgent--art' : ''}">
         ${art ? `<span class="dsp-urgent__bg" aria-hidden="true">${art}</span>` : ''}
