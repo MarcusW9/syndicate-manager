@@ -1,6 +1,6 @@
 # The copy judge's rubric
 
-The one source for scoring player-facing text, used by the `copy-judge` agent (`.claude/agents/copy-judge.md`) and by the owner when blind-scoring. Agreed 2026-12-18 (`drafts/PROPOSAL-copy-judge.md`; decision log). The owner's rule: **clear, understandable, no jargon, understood by a new player. Banter and jokes are allowed when they cost no clarity.**
+The one source for scoring player-facing text, used by the `copy-judge` agent (`.claude/agents/copy-judge.md`) and by the owner when blind-scoring. Agreed 2026-12-18 (`drafts/PROPOSAL-copy-judge.md`; decision log); the house voice and its three rules were added the same day, before the owner's round 1 scoring. The owner's rule: **clear, understandable, no jargon, understood by a new player. Banter and jokes are allowed when they cost no clarity.**
 
 Score each line on its own: imagine it on its screen, read by someone on their first hour with the game.
 
@@ -26,6 +26,13 @@ A criterion that doesn't apply is left blank (`-`).
 | **P** | **Does its job here.** For teaching: what it is, what it shows, what to do next. | Everything needed, nothing distracting | One needed thing missing, or one thing that doesn't belong | The player still doesn't know what this is or what to do |
 | **L** | **Fits a phone** (about 40 words at most for a tip or card, one idea a sentence) | Short enough, one idea a sentence | A little long, or one sentence doing two jobs | A wall of text, or a chain of fragments |
 | **F** | **Flavour pays its way** (voice, jokes, banter, idioms) | No flavour, or flavour that costs no clarity and suits the speaker | Flavour slows the reading a little | Flavour hides the meaning: an idiom in place of the plain word, slang, a joke the line hasn't set up |
+
+**The house voice (owner, 2026-12-18).** Teaching text should sound like a friendly tip in a modern mobile or indie game: "you" and "your crew", the exact button to tap, flowing sentences, casual words when the meaning stays exact. A plain, flat line can still score 2 on every criterion; the voice raises F only in that **casual words that keep the meaning exact score F = 2**, and street slang a new player must decode scores F = 0.
+
+Three house rules, scored where they fall:
+- **An em dash (—) in a sentence** scores L = 1.
+- **A vague "one", "it" or "they"** (not clear what it points at) scores U = 1. Score U = 0 if the reader can't tell at all.
+- **"X lets you…" in place of "tap X to…"** scores P = 1 when the line is meant to tell the player what to do.
 
 **Score what is there, not what you'd write.** A line can be dull and still score 2 everywhere. A joke that lands and costs nothing scores F = 2.
 

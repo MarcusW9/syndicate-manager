@@ -154,7 +154,7 @@ Object.assign(PIECES, {
   workboard: {
     effect: `Brokers 1 job a week per hall level · ${Math.round(BROKER.cut * 100)}% cut · ${Math.round(BROKER.lead * 100)}% weekly chance of a recruit lead`,
     name: 'Work board', kind: 'room', cost: 8000, size: [2, 2], turns: false, one: true, what: 'brokers work',
-    about: 'A cork board, a kettle and a bench by the door. Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then one asks to join.',
+    about: 'A cork board, a kettle and a bench by the door. Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then runners may ask to join.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + 4, ry + 4, w - 8, 14, '#6b5a2a'), fit(rx + 8, ry + 7, 8, 6, '#e8e2d0'), fit(rx + 20, ry + 8, 8, 5, '#e8e2d0'), fit(rx + 32, ry + 6, 8, 7, '#e8e2d0'), fit(rx + 6, ry + h - 12, w - 12, 6, '#4a5566')]),
   },
   den: {
@@ -195,7 +195,7 @@ Object.assign(PIECES, {
   },
   nest: {
     name: 'Rooftop nest', kind: 'post', cost: 6000, size: [0, 0], turns: false, where: 'roof', needs: 2, cover: 'full', high: true, what: 'full cover, from above',
-    about: 'A sandbagged corner on a roof, looking down on the forecourt. Whoever stands here fights from full cover and from height: shoots a little easier, is a little harder to hit.',
+    about: 'A sandbagged corner overlooking the forecourt. Park someone here for full cover and the high ground, so their shots land easier and they\'re harder to hit.',
     shapes: (x, y) => [post(x, y, 16, 16)],
   },
   gate: {

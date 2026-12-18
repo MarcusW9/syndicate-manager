@@ -14,26 +14,28 @@ On a paid phone app the first 30 minutes decide refunds and reviews, so this bel
 
 ### 1. A choice at new game
 
-Under the tong's name, headed "Tips from Joss": **"Teach me as I play"** (Joss walks you through your first job, then explains each new thing the first time you meet it) or **"I know the game"** (no walkthrough and no tips). Renamed from "Show me the ropes" by the `writer-reviewer` agent, 2026-12-16: an idiom repeated three times became a name to decode. Settings has the same switch, plus **"Show all tips again"**.
+Under the tong's name, headed "Tips from Joss": **"Teach me as I play"** (Joss walks you through your first job, then explains each new thing the first time you meet it) or **"I know the game"** (no walkthrough and no tips). Renamed from "Show me the ropes" by the `writer-reviewer` agent, 2026-12-16: an idiom repeated three times became a name to decode. The Save screen has the same switch, plus **"Show all tips again"**.
 
 ### 2. A guided first job (skippable)
 
 Five or six steps, Joss speaking, each pointing at one thing on screen: the welcome → the job board (what pay, risk and days mean) → the plan (who goes, the approach, the risk level, Joss's read) → Go → the report (pay, heat, injuries) → the week's end (rent and wages). "Skip the walkthrough" on every step. No step blocks play: tapping elsewhere ends the walkthrough rather than trapping the player.
 
-**The six steps' text** (2026-12-17, in the owner's plain style: their board line is the model, the rest by the `writer-reviewer` agent under `WRITING_GUIDE.md` "Tutorials and Joss's explaining lines: plain, not street"; facts checked against the code; mocked in `docs/mockups/2026-12-16-tutorial/`). Card header "Joss // First job" with "n / 6"; buttons Next ›, Skip the walkthrough.
+**The six steps' text** (2026-12-18, in the house voice for teaching text, `WRITING_GUIDE.md`: steps 2 and 4 are the owner's own lines, the rest by the `writer-reviewer` agent; facts checked against the code; mocked in `docs/mockups/2026-12-16-tutorial/`). Card header "Joss // First job" with "n / 6"; buttons Next ›, Skip the walkthrough.
 
 | Step | Points at | Title | Text |
 | --- | --- | --- | --- |
-| 1 | The Jobs tab | Welcome | I'm Joss, and I'll help you run your crew. I'll walk you through your first job. Tap Jobs at the bottom to see the work on offer. |
-| 2 | The first job card | The job board | This is where you pick jobs. Each card shows my crew suggestion and my risk read. Hit Next to see my plan for this one. *(The owner's line.)* |
-| 3 | The plan's read | My risk read | This is how risky I think the job is with this crew. The gauge shows the risk of the hardest part, and the line under it says who handles it. Change Who goes or the Approach, and the read changes with it. |
-| 4 | Send them and Watch live | Starting the job | These two buttons start the job. Send them lets the crew do it on their own over the coming days, and they only call you if something goes beyond their orders. Watch live lets you follow the whole job now, on the map. (Only right if the first job's plan shows Send them and Watch live; `plan.js` can show other labels.) |
-| 5 | The job's report | The job report | When the crew is back, this report shows what you earned, who got hurt and how much heat you picked up. Heat is how closely the police are watching that district, and it goes down a little each week. |
-| 6 | The week's summary | The week's summary | On Sunday, rent and wages are paid, and this message sums up your week. That's the end of the walkthrough. From now on, I'll explain each new thing the first time you see it. |
+| 1 | The Jobs tab | Welcome | Hi, I'm Joss, and I'll help you run your crew, starting with your first job. Tap Jobs at the bottom to see what work is on offer. |
+| 2 | The first job card | The job board | This is where you pick jobs. Each card shows my crew suggestion and my risk read. Hit Next to see my plan for this one. *(The owner's.)* |
+| 3 | The plan's read | My risk read | This gauge shows how risky I think the hardest part of the job is with this crew, and the line under it tells you why. Change Who goes or the Approach, and the read updates to match. |
+| 4 | Send them and Watch live | Starting the job | Send them out and let your crew handle things while the days roll by. They'll ping you if trouble pops up, or tap Watch live to follow along as it happens! *(The owner's. Only right if the first job's plan shows Send them and Watch live; `plan.js` can show "Go live" or "Watch each stop".)* |
+| 5 | The job's report | The job report | When your crew is back, this report shows what you earned, who got hurt and how much heat you picked up. Heat is how much attention your crew has drawn in the district where the job was, and it cools every Sunday. |
+| 6 | The week's summary | The week's summary | Every Sunday you pay rent and your crew's wages, and this message sums up your week. That wraps up the walkthrough, so from here I'll explain each new thing the first time you meet it. |
 
-**The weekly bill** as a first-time tip (header "Joss // Tip", buttons Got it, Turn tips off): "This is what you owe on Sunday for rent and the crew's wages. If you can't pay it, your cash goes below zero, and the crew's morale drops every Sunday until you're back above zero." (What `settleWeek` in `core/time.js` does.) It overlaps step 6, so a player on the walkthrough doesn't get it.
+**Copy judge, 2026-12-18:** S1, S2, S3, S6, the bill tip and "Teach me as I play" score Ship. Two Fix notes were applied: step 5 said "that district" with no district on screen and called heat police attention, while the code treats it as attention drawn; "I know the game" pointed to a Save tab that doesn't exist (Save is ☰ in the top bar). Step 4 (the owner's line) scored Fix and is kept as written for the owner to decide. The judge's notes: "They'll ping you … or tap Watch live" switches from the crew to you mid-sentence, and days only pass when you tap Continue, which "while the days roll by" doesn't say.
 
-The new-game choice, headed "Tips from Joss": **Teach me as I play** ("Joss walks you through your first job, then explains each new thing the first time you see it.") or **I know the game** ("No walkthrough and no tips. You can turn tips on at any time in Settings."). On the slim strip (look C) the links shorten to "Skip all" and "Tips off".
+**The weekly bill** as a first-time tip (header "Joss // Tip", buttons Got it, Turn tips off): "This is what you'll pay on Sunday for rent and your crew's wages. If you can't cover it, your cash goes below zero and your crew's morale drops every Sunday until your cash is back above zero." (`settleWeek` in `core/time.js`.) It overlaps step 6, so a player on the walkthrough doesn't get it.
+
+The new-game choice, headed "Tips from Joss": **Teach me as I play** ("Joss walks you through your first job, then pops up to explain each new thing the first time you see it.") or **I know the game** ("Jump straight in with no walkthrough and no tips, and switch tips on any time from ☰ Save in the top bar."). **The tips switch goes on the Save screen** (the game has no screen called Settings). On the slim strip (look C) the links shorten to "Skip all" and "Tips off".
 
 ### 3. Tips the first time something happens
 

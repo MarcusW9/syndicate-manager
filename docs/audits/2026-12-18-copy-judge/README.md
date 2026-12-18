@@ -56,4 +56,14 @@ Target 0.8. If the judge can't agree with itself, it can't agree with the owner.
 3. **An untranslated word in a story line** (U).
 4. **C when the rule can't be checked** in the code yet (for example, a setting not built). The runs scored 2 and noted the gap.
 
+**Round 1 redone on the updated rubric (2026-12-18, `judge-v2-1.b64`, `judge-v2-2.b64`).** The owner's feedback on lines L01 to L04 set the house voice for teaching text (WRITING_GUIDE.md). RUBRIC.md gained four scoring rules from it: casual words that keep the meaning exact score F = 2; an em dash in a sentence scores L = 1; a vague pronoun scores U = 1, or U = 0 when the reader can't tell at all; "X lets you…" scores P = 1. Both judge runs were redone blind on that rubric, this time with the registered `copy-judge` agent. The first-rubric runs stay as the record. Score `owner.csv` against the updated rubric, so that the owner and the judge use the same standard.
+
+| U | J | C | P | L | F | verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.96 | 0.93 | 0.91 | 0.95 | 0.88 | 0.91 | 0.97 |
+
+- Every criterion now meets the 0.8 target. F rose from 0.72 to 0.91.
+- Both runs again caught 19 of 19 planted faults.
+- Still hard to apply: one fault (slang) losing points on U, J and F together; the "about 40 words" limit for L on teaching lines of 44 to 48 words that keep to one idea a sentence; C on rules the code doesn't have yet.
+
 **The owner against the judge:** waiting for `owner.csv`.

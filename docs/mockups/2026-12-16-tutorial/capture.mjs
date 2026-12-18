@@ -12,14 +12,14 @@ import { spawn } from 'node:child_process';
 const repo = new URL('../../..', import.meta.url).pathname.replace(/\/$/, '');
 const out = new URL('.', import.meta.url).pathname;
 
-// Copy: the owner's plain style (2026-12-17; the board line is theirs), the rest by the writer-reviewer agent under the new rules.
+// Copy: the house voice for teaching text (WRITING_GUIDE.md, 2026-12-18); the board line is the owner's, the rest by the writer-reviewer agent.
 const STEPS = {
   board: { kind: 'walk', step: 2, of: 6, target: '.jobcard', title: 'The job board',
     text: 'This is where you pick jobs. Each card shows my crew suggestion and my risk read. Hit Next to see my plan for this one.' },
   plan: { kind: 'walk', step: 3, of: 6, target: '.pplan__read', title: 'My risk read',
-    text: 'This is how risky I think the job is with this crew. The gauge shows the risk of the hardest part, and the line under it says who handles it. Change Who goes or the Approach, and the read changes with it.' },
+    text: 'This gauge shows how risky I think the hardest part of the job is with this crew, and the line under it tells you why. Change Who goes or the Approach, and the read updates to match.' },
   bill: { kind: 'tip', target: '.topbar__when', title: 'The weekly bill',
-    text: 'This is what you owe on Sunday for rent and the crew\'s wages. If you can\'t pay it, your cash goes below zero, and the crew\'s morale drops every Sunday until you\'re back above zero.' },
+    text: 'This is what you\'ll pay on Sunday for rent and your crew\'s wages. If you can\'t cover it, your cash goes below zero and your crew\'s morale drops every Sunday until your cash is back above zero.' },
 };
 
 const CSS = `
@@ -145,8 +145,8 @@ try {
         const d = document.createElement('div');
         d.className = 'tt-ropes';
         d.innerHTML = `<span class="tt-ropes__l">Tips from Joss</span><div class="tt-ropes__row">
-          <button class="tt-ropes__c on"><strong>Teach me as I play</strong><span>Joss walks you through your first job, then explains each new thing the first time you see it.</span></button>
-          <button class="tt-ropes__c"><strong>I know the game</strong><span>No walkthrough and no tips. You can turn tips on at any time in Settings.</span></button></div>`;
+          <button class="tt-ropes__c on"><strong>Teach me as I play</strong><span>Joss walks you through your first job, then pops up to explain each new thing the first time you see it.</span></button>
+          <button class="tt-ropes__c"><strong>I know the game</strong><span>Jump straight in with no walkthrough and no tips, and switch tips on any time from ☰ Save in the top bar.</span></button></div>`;
         at.after(d);
         d.scrollIntoView({ block: 'center' });
       });

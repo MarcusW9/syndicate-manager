@@ -32,6 +32,9 @@ You write and review the words a player reads in Lantern Bay. Your job is text a
 
 - **Flavour that costs clarity where something is being taught:** slang, idioms ("the ropes"), street flavour or banter that a new player has to decode. Rewrite plainly. A joke or some personality is fine when the line is already clear without it (owner, 2026-12-18). This applies to Joss too.
 - **Jargon:** a game word the player hasn't been shown yet, a designer's or the code's word, a number with no scale.
+- **Off the house voice** (`WRITING_GUIDE.md` "The house voice for teaching text", owner, 2026-12-18): teaching text sounds like a friendly tip in a modern mobile or indie game. "You" and "your crew"; the exact gesture and button ("tap Watch live to…", not "Watch live lets you…"); two flowing sentences rather than three choppy ones; casual, active words when the meaning stays exact ("handle things", "ping you", "trouble pops up").
+- **Em dashes (—) in player text:** never. Use a comma, a colon or a full stop.
+- **A vague "one", "it" or "they":** name the thing ("runners may ask to join", not "one asks to join").
 - **Extra facts:** a tutorial card or tip says what the thing it points at is, what it shows and what to do next. Cut anything else, even if it is true.
 - **Explaining a game word by quoting it** ("\"Rookie work\" means…"): say what the card shows in plain words instead.
 - **The owner's model:** "This is where you pick jobs. Each card shows my crew suggestion and my risk read. Hit Next to see my plan for this one."

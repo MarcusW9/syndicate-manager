@@ -68,7 +68,8 @@ Built with the tip system (`src/data/tips.js`, step 1 of `drafts/PROPOSAL-tutori
 | Every tip has an id, title, text, screen and anchor; ids are unique; no two tips share text | Fail |
 | Title at most 4 words; text at most 40 words and 4 sentences; no sentence over 25 words | Fail |
 | **Game words are taught before they're used.** Each tip lists the game words it `teaches`, and the test holds a list of game words (heat, standing, division, rep, the stat names, and so on). A game word in a tip's text must be taught by that tip or an earlier one in the walkthrough, or be in the tip's `assumes` list. This is the machine part of "no jargon". | Fail |
-| No "·" joining phrases in prose, no bare `+N` or `stat +N`, no brackets holding numbers, no "e.g.", "i.e." or "etc." | Fail |
+| No "·" joining phrases in prose, no em dash (—), no bare `+N` or `stat +N`, no brackets holding numbers, no "e.g.", "i.e." or "etc." | Fail |
+| More than one "!" in a tip | Fail |
 | A button named in the text ("Hit Next", "Tap Send them") is one the game shows: a list of real button labels kept beside the tips | Fail |
 | Each tip's anchor exists on its screen. A Playwright check, beside the smoke test. | Fail |
 | Reading ease (Flesch) under 60 | Warn |
