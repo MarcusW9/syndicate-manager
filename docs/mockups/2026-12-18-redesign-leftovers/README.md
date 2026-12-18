@@ -33,3 +33,15 @@ No mockup: `scripts/audit-landscape.mjs` visits `['inbox', 'city', 'tong', 'crew
 shows at 844x390 (`WIDE_QUERY` matches a landscape phone), so `'mail'` belongs in that list.
 
 **Built 2026-12-18:** U4, with the red key stopping at 280px and a 16px gap before the second answer (owner). A fight call's two longer answers wrap onto two lines on a phone. W1 built the same day (`ui/app.js fitTopbar`, measured rather than this mockup's CSS calc, so it holds on every tab and with the rail folded), and the audit visits the Inbox.
+
+## 4. The page's width cap (`sheet-caps.png`, `capture-caps.mjs`)
+
+The owner, after W1: the gaps either side of the page are big on a ~2000px screen. Gap each side / page width:
+
+| Version | 2000 wide | 2560 wide |
+| --- | --- | --- |
+| A · now, 1440 | 204px / 1392 | 484px / 1392 |
+| B · 1680 | 84px / 1632 | 364px / 1632 |
+| C · 1920 | 24px / 1752 (fills) | 244px / 1872 |
+| D · no cap | 24px / 1752 (fills) | 24px / 2312 |
+| E · pinned left, 1440 | 24 left, 384 right | 24 left, 944 right |
