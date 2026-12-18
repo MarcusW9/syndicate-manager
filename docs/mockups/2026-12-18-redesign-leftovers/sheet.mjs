@@ -14,10 +14,11 @@ const U = [
   ['U1 · Faces strip', 'The crew as a picture: on a phone a band of faces with the job beside them; the red key under the words.'],
   ['U2 · The district behind them', 'The job\'s district picture with the crew standing in it, as the hall offer card. The most picture; 114px taller on a phone.'],
   ['U3 · The decision card itself', 'ui/choicecard.js as it is, Take the call lit from the start. Same card as every other decision, but over twice as tall.'],
+  ['U4 · The picture behind', 'The job\'s district art fills the card behind the words. The kicker drops the job name (the title has it). 26px shorter than now on a phone.'],
 ];
 const urgent = `<h1>Today's urgent card as a picture card</h1>
-<div class="row">${U.map(([t, n], i) => col(t, n, `urgent-${['now', 'U1', 'U2', 'U3'][i]}-390.png`)).join('')}</div>
-<div class="row" style="flex-wrap:wrap">${U.map(([t], i) => col(t + ' · 1280 wide', '', `urgent-${['now', 'U1', 'U2', 'U3'][i]}-1280.png`, true)).join('')}</div>`;
+<div class="row">${U.map(([t, n], i) => col(t, n, `urgent-${['now', 'U1', 'U2', 'U3', 'U4'][i]}-390.png`)).join('')}</div>
+<div class="row" style="flex-wrap:wrap">${U.map(([t], i) => col(t + ' · 1280 wide', '', `urgent-${['now', 'U1', 'U2', 'U3', 'U4'][i]}-1280.png`, true)).join('')}</div>`;
 const W = [
   ['Now', 'Page capped at 1440 and centred; Review decisions sits at the window\'s edge. 116px off at 1920, 436px at 2560.'],
   ['W1 · The bar follows the page', 'The page stays as it is; the top bar\'s right end lines up with the page\'s right edge at every width.'],

@@ -13,6 +13,7 @@ All three keep the one-tap Take the call (HANDOFF: the quick buttons stay on pur
 | U1 · Faces strip | The crew as the picture (a band across the top on a phone, a column on a desktop); the red key `.btn--key` | 224px | 168px |
 | U2 · The district behind them | The job's district art (`districtArt`) with the crew standing in it, as the hall offer card | 298px | 192px |
 | U3 · The decision card itself | `choiceCard` as it is, Take the call lit from the start | 419px | 387px |
+| U4 · The picture behind | The job's district art fills the card behind the words, darkened on the left; the kicker drops the job's name (the title has it) so it keeps to one line. Added after the owner noted U1-U3 all take more room on a phone. | 158px | 139px |
 
 ## 2. Past 1680px wide (`sheet-wide.png`)
 

@@ -1,5 +1,5 @@
 // Mockup (2026-12-18): two leftovers from the screen redesign, drawn by adding markup and CSS to the real game (nothing in src/ changes).
-//   1. Today's urgent card as a picture card (U1-U3), at 390x844 and 1280x800.
+//   1. Today's urgent card as a picture card (U1-U4), at 390x844 and 1280x800.
 //   2. Past about 1680px wide the page sits centred and stops lining up with the top bar (W1-W3), at 1920x1080 and 2560x1440.
 //   node docs/mockups/2026-12-18-redesign-leftovers/build.mjs
 import { createNewGame } from '../../../src/core/state.js';
@@ -57,6 +57,18 @@ const URGENT_CSS = `
   .uq--strip .uq__cap { position: static; background: none; padding: 0; }
 }
 
+/* U4 · the picture behind: the job's district art fills the card behind the words, darkened; the layout stays as now, so the
+   card is no taller (the kicker drops the job's name, which the title already says, so it keeps to one line) */
+.uq--back { grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; padding: 12px 14px 12px 16px; isolation: isolate; }
+.uq--back .uq__bg { position: absolute; inset: 0; z-index: -1; line-height: 0; }
+.uq--back .uq__bg > * { width: 100%; height: 100%; object-fit: cover; }
+.uq--back .uq__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0a0c0fe6 0%, #0a0c0fb3 50%, #0a0c0f33 100%); }
+.uq--back .uq__faces svg.portrait { width: 40px; height: 40px; }
+.uq--back .uq__side { padding: 0; gap: 4px; }
+.uq--back .uq__go { grid-column: 1 / -1; padding-top: 10px; }
+.uq--back .uq__title { font-size: 17px; }
+
+
 /* U2 · the district behind the crew: the job's district art as the picture, the crew's faces standing in it */
 .uq--scene { grid-template-columns: 1.1fr 1fr; }
 .uq--scene .uq__art { min-height: 190px; border-right: 1px solid #2c2a30; }
@@ -93,6 +105,10 @@ const urgentMarkup = async (version) => {
       ${keys}</div>`;
   if (version === 'U1') return `<div class="uq uq--strip"><div class="uq__art">${faces(58)}<p class="uq__cap">${out.name}<small>${out.crew}</small></p></div>${side}</div>`;
   if (version === 'U2') return `<div class="uq uq--scene"><div class="uq__art">${districtArt(out.district) ?? ''}${faces(78)}<p class="uq__cap">${out.name}<small>${where} · ${out.crew}</small></p></div>${side}</div>`;
+  if (version === 'U4') return `<div class="uq uq--back"><div class="uq__bg">${districtArt(out.district) ?? ''}</div>${faces(40)}<div class="uq__side">
+      <p class="uq__kick">${warn}Urgent · Call-in</p>
+      <p class="uq__title">${msg.subject}</p>
+      ${callProgress(msg)}</div>${keys}</div>`;
   // U3: the decision card itself (ui/choicecard.js), its rows the call's two answers, Take the call lit from the start: one tap still
   // takes the call; Read it is a tap to light it and one on Confirm.
   return choiceCard({ key: msg.id, art: faceArt(ops), faces: true, cap: out.name, sub: out.crew, when: 'Day 2 of 5',
@@ -131,7 +147,7 @@ const open = async (w, h) => {
 try {
   // 1. The urgent card.
   for (const [w, h] of [[390, 844], [1280, 800]]) {
-    for (const v of (process.env.ONLY ? process.env.ONLY.split(',') : ['now', 'U1', 'U2', 'U3'])) {
+    for (const v of (process.env.ONLY ? process.env.ONLY.split(',') : ['now', 'U1', 'U2', 'U3', 'U4'])) {
       const p = await open(w, h);
       if (v !== 'now') {
         await p.addStyleTag({ content: URGENT_CSS });
