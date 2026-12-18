@@ -32,4 +32,4 @@ All three keep the one-tap Take the call (HANDOFF: the quick buttons stay on pur
 No mockup: `scripts/audit-landscape.mjs` visits `['inbox', 'city', 'tong', 'crew', 'jobs', 'settings']`; the Inbox tab (`mail`)
 shows at 844x390 (`WIDE_QUERY` matches a landscape phone), so `'mail'` belongs in that list.
 
-**Built 2026-12-18:** U4, with the red key stopping at 280px and a 16px gap before the second answer (owner). A fight call's two longer answers wrap onto two lines on a phone. The wide page (W1-W3) and the audit fix are not built.
+**Built 2026-12-18:** U4, with the red key stopping at 280px and a 16px gap before the second answer (owner). A fight call's two longer answers wrap onto two lines on a phone. W1 built the same day (`ui/app.js fitTopbar`, measured rather than this mockup's CSS calc, so it holds on every tab and with the rail folded), and the audit visits the Inbox.
