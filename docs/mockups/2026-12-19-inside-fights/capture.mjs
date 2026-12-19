@@ -14,6 +14,7 @@
 // Run from the repository root (needs `npm ci` once): node docs/mockups/2026-12-19-inside-fights/capture.mjs
 import { dugIn, onFloor } from './stage.mjs';
 import { handFloor, genFloor, shellFloor } from './floors.mjs';
+import { towerFloor } from './towers.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -24,11 +25,12 @@ const tmp = `${out}raw/`;
 mkdirSync(tmp, { recursive: true });
 const only = process.argv[2] ?? null; // a look's letter, to redo one
 
-const looks = [
-  ['a', handFloor()],
-  ['b', genFloor('floor31')],
-  ['c', shellFloor('floor31')],
-].filter(([k]) => !only || k === only);
+// ROUND=2: the two towers' four fight floors (towers.mjs, build-towers.mjs FIGHT_FLOORS) instead of the three looks.
+const ROUND2 = process.env.ROUND === '2';
+const looks = (ROUND2
+  ? [['t1-24', towerFloor('core', 24)], ['t1-34', towerFloor('core', 34)], ['t2-10', towerFloor('slab', 10)], ['t2-15', towerFloor('slab', 15)]]
+  : [['a', handFloor()], ['b', genFloor('floor31')], ['c', shellFloor('floor31')]]
+).filter(([k]) => !only || k === only);
 
 const base = dugIn();
 const b0 = base.activeMission.battle;
@@ -147,7 +149,7 @@ async function play(tag, f, st, { dark = false, landscape = false } = {}) {
 try {
   for (const [k, f] of looks) {
     const st = onFloor(base, f);
-    for (const [suffix, opts] of (process.env.DEBUG ? [['', {}]] : [['', {}], ['-land', { landscape: true }], ['-dark', { dark: true }], ['-dark-land', { dark: true, landscape: true }]]).filter(([x]) => !process.env.LAND || (process.env.LAND === 'dark' ? x.includes('dark') : x))) {
+    for (const [suffix, opts] of (process.env.DEBUG ? [['', {}]] : ROUND2 ? [['', {}], ['-dark', { dark: true }], ['-dark-land', { dark: true, landscape: true }]] : [['', {}], ['-land', { landscape: true }], ['-dark', { dark: true }], ['-dark-land', { dark: true, landscape: true }]]).filter(([x]) => !process.env.LAND || (process.env.LAND === 'dark' ? x.includes('dark') : x))) {
       const shots = await play(`${k}${suffix}`, f, st, opts);
       console.log(k + suffix, shots.map((x) => x.split('/').pop()).join(' '));
     }
@@ -167,5 +169,11 @@ const KEEP = {
   '23-c-dark': 'c-dark-start', '24-c-dark-help-in': 'c-dark-in',
   '25-a-dark-land': 'a-dark-land-start', '26-b-dark-land': 'b-dark-land-start', '27-c-dark-land': 'c-dark-land-start', '28-c-dark-land-help-in': 'c-dark-land-in',
 };
+// Round 2's frames: each floor lit, then in the dark (the fight and the help coming in), then the dark at 844x390.
+const KEEP2 = {};
+let at = 33;
+for (const k of ['t1-24', 't1-34', 't2-10', 't2-15']) {
+  for (const [name, from] of [['fight', `${k}-start`], ['dark', `${k}-dark-start`], ['dark-help-shot', `${k}-dark-door-1`], ['dark-help-in', `${k}-dark-in`], ['dark-land', `${k}-dark-land-start`]]) KEEP2[`${at++}-${k}-${name}`] = from;
+}
 const { existsSync, copyFileSync } = await import('node:fs');
-for (const [to, from] of Object.entries(KEEP)) if (existsSync(`${tmp}${from}.png`)) copyFileSync(`${tmp}${from}.png`, `${out}${to}.png`);
+for (const [to, from] of Object.entries(ROUND2 ? KEEP2 : KEEP)) if (existsSync(`${tmp}${from}.png`)) copyFileSync(`${tmp}${from}.png`, `${out}${to}.png`);

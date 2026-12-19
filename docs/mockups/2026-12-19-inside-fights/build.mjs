@@ -27,7 +27,7 @@ const arrow = ([x1, y1], [x2, y2], cls) => {
   return `<g class="${cls}"><line x1="${x1}" y1="${y1}" x2="${hx}" y2="${hy}"/><polygon points="${x2},${y2} ${hx - uy * 3.5},${hy + ux * 3.5} ${hx + uy * 3.5},${hy - ux * 3.5}"/></g>`;
 };
 const toward = (a, b, k) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [Math.round(a[0] + (b[0] - a[0]) / d * k), Math.round(a[1] + (b[1] - a[1]) / d * k)]; };
-const tag = ([x, y], text, cls) => `<g class="lk-tag ${cls}"><rect x="${x}" y="${y - 7}" width="${text.length * 4.3 + 6}" height="9.5"/><text x="${x + 3}" y="${y}">${text}</text></g>`;
+const tag = ([x0, y], text, cls) => { const x = Math.max(4, Math.min(x0, 354 - (text.length * 4.3 + 6))); return `<g class="lk-tag ${cls}"><rect x="${x}" y="${y - 7}" width="${text.length * 4.3 + 6}" height="9.5"/><text x="${x + 3}" y="${y}">${text}</text></g>`; };
 
 /** One look's plan: the floor, its cover outlined by grade, everyone where the engine stands them, the ways in and the help's door. */
 function plan(f) {
@@ -123,6 +123,9 @@ const page = (cls) => `<!DOCTYPE html>
 <!-- Built by build.mjs; do not edit by hand. Mockup only. -->
 <link rel="stylesheet" href="../../../src/ui/styles.css"><style>${css}</style></head>
 <body class="${cls}"><div class="jx">${LOOKS.map(card).join('')}</div></body></html>`;
+// The plan and its stylesheet are also used by build-towers.mjs (round 2); the sheet below only builds when this file is run.
+export { plan, css };
+if (process.argv[1]?.endsWith('build.mjs')) {
 writeFileSync(`${dir}looks.html`, page(''));
 writeFileSync(`${dir}looks-land.html`, page('land'));
 console.log('wrote looks.html, looks-land.html; helpers', helpers.map((o) => o.handle).join(', '));
@@ -137,3 +140,4 @@ try {
     await p.close();
   }
 } finally { await b.close(); }
+}

@@ -6,7 +6,9 @@ Phase 5 of `drafts/PLAN-map-variety.md` ("fully-inside floors, the dark and the 
 
 **How the frames are made.** `floors.mjs` builds the three floors as ordinary sites (the shape `data/sites.js` uses: shapes, furniture, paths, posts, labels), so the game's own site plan draws them with the furniture pack (`ui/furniture.js`) under Glass Heights' night mood. `stage.mjs` stages the fight in node. `capture.mjs` loads it into the game served by Vite and plays it with Next round; three modules are patched in memory as they load, never on disk: `core/multimap.js runSite` returns the floor, `core/runfight.js stageOf` takes the help's door from the floor (`b.spots.helpDoor`), and, for the dark frames only, `ui/siteplan.js frameFight` frames the fight's room. `build.mjs` draws the annotated look sheets from the same parts: the site plan, the staged fight's layout (`core/fightmap.js layoutFight`), the runners' portraits (`ui/art.js`), the drones' (`ui/machineart.js`) and security's (`ui/foeart.js`), and the game's stylesheet. New site classes (curtain glass, glass partitions, lifts, stair doors, pillars, the dark, the floor tag) are in `inside.css`.
 
-Regenerate from the repository root (needs `npm ci` once): `node docs/mockups/2026-12-19-inside-fights/build.mjs` for 01–06, then `node docs/mockups/2026-12-19-inside-fights/capture.mjs` for 07–28 (about 15 minutes; it writes scratch frames to `raw/`, which is not kept (delete it after)).
+**Round 2 (at the end, frames 29–52)** follows the owner's direction after round 1: every building its own layout, every floor in it different, the stairs and lifts in the same place on each floor of one building. Two towers, two generated floors each, as real fights.
+
+Regenerate from the repository root (needs `npm ci` once): `node docs/mockups/2026-12-19-inside-fights/build.mjs` for 01–06, then `node docs/mockups/2026-12-19-inside-fights/capture.mjs` for 07–28 (about 15 minutes; it writes scratch frames to `raw/`, which is not kept (delete it after)). Round 2: `node docs/mockups/2026-12-19-inside-fights/build-towers.mjs` for 29–32, then `ROUND=2 node docs/mockups/2026-12-19-inside-fights/capture.mjs` for 33–52.
 
 ## The three looks
 
@@ -103,3 +105,77 @@ C gives the fights A gives without drawing every floor. The open bays leave room
 - **Tokens overlapping** in B's small room.
 - **The route's numbered stops** (1 to 4) still show during the fight, as on every map today; inside, with the camera on one room, they may be better hidden in a fight.
 - **One tower shell or several.** C uses one; Glass Heights would want two or three.
+
+## Round 2: two towers, a new floor every time
+
+After round 1 the owner liked A's hand-made look best and set the rule (2026-12-19): buildings differ a lot; every floor inside one differs too; within one building the stairs (the core) stay in about the same place on every floor, as in a real tower. So each building gets its own shell drawn by hand, and a generator lays out every floor inside it, aiming at A's look: rooms against the glass, desks in clusters with aisles, the server room behind a solid wall.
+
+**How it's made** (`towers.mjs`). A shell is drawn once per building: its outline, the core (lifts, service lift, stairs), the pillars, and which stretches of outside wall rooms may be built against. A floor comes from the building and the floor number, so floor 24 is the same floor every time:
+
+1. Rooms along the glass, a wall at a time: a room (62–132 long, 46–80 deep), or a stretch left open, until the wall is used up. Never in front of a lift or stair door, never on the core.
+2. The target: first a wall, then a room on it deep and long enough, so the server room moves round the floor. The rest become meeting rooms and offices (glass) or a pantry or store room (solid).
+3. A door on each room's inner face, clear of the pillars.
+4. The runners' way in: off the passenger lift, across the floor to the server room's door. It stays clear of desks.
+5. Desks back to back in clusters of four (or two where four won't fit), packed row by row with an aisle between, facing north–south or east–west for the whole floor; now and then a sofa and a plant instead. Rooms get their own pieces (racks in rows in the server room, a holo table in a meeting room, the pack's kits for the rest).
+6. The fight's ground: the server room and the open floor in front of its door. The enemies come up the service lift and the stair nearer the fight; the runner sent for comes in by the nearest way they don't use (the passenger lift on most floors, a stair on some).
+7. A bar the floor must meet: at least 3 covered spots for the runners, 2 for the enemies, and the two sides 70 apart. Otherwise the generator tries the floor again with the next roll (up to 12 times) and keeps the best.
+
+**What it means for `core/fightmap.js`.** `stageSpots` as today, on the generated floor, plus what round 1 already found: the floor names its ways in and the help's door (`entrances`, `helpDoor`), and spots must stay in the fight's ground. Here that is done with hidden blocked rects: everything outside the fight's ground and every other room is blocked, and the server room's wall either side of its door counts as full cover, so the runners dig in round the door. A build would make walls block in `fightspots.js` instead. The generator is pure and seeded (`hashRng` on building and floor), so it can live in `core/` beside `data/places.js`'s floor plans.
+
+**The numbers** (`node docs/mockups/2026-12-19-inside-fights/towers.mjs`, 200 floors of each):
+
+| | Tower 1 (centre core) | Tower 2 (long slab) |
+| --- | --- | --- |
+| Floors that meet the bar | 198 of 200 | 156 of 200 (the rest keep their best try) |
+| Rooms a floor | 4.4 | 2.9 |
+| Runners' spots in cover | 8.3 | 7.3 |
+| Enemies' spots in cover | 4.2 | 3.1 |
+| Server room against | north 72, south 62, east 40, west 26 | north 121, south 72 |
+| The runner sent for comes by | the lifts 189, a stair 11 | the lifts 193 |
+
+### The towers
+
+| File | What it shows |
+| --- | --- |
+| `29-tower-1.png` | **Tower 1, a square tower round a central core.** The core: two passenger lifts facing north, the service lift south, a stair each side; four pillars. Floors 24 and 34 with the fight staged (the real layout, portraits and drones), then six more floors of the same tower, small: the core stays put, the rooms and desks move every time. |
+| `30-tower-2.png` | **Tower 2, a long thin slab.** The lifts in the middle of the north wall, a stair in each end, the service lift in the north-east corner, a row of pillars. Floors 10 and 15 staged, six more small. |
+| `31-tower-1-land.png`, `32-tower-2-land.png` | The same at 844×390: the two fight floors side by side, the six more in a row. |
+
+On the sheets, amber is the enemies' way in (the service lift), the dashed white arrow the runner's (the lifts), violet dashes the fight's ground. The tags on the plans are mockup notes, not game text.
+
+### Real fights on the four floors
+
+The same fight as round 1 (Relay Courier dug in, two runners on the way, arriving in round 4), on each floor. The dark and the room camera as round 1 (`capture.mjs` with `ROUND=2`).
+
+| File | What it shows |
+| --- | --- |
+| `33-t1-24-fight.png` | Tower 1, floor 24, round 1, lit. The server room in the north-west corner; the runners round its door and among the desks in front; the enemies come round the core from the service lift. |
+| `34`–`36-t1-24-dark*.png` | The same in the dark: the north-west quarter lit, the camera on it; the close-up as help comes; the two runners in from the lifts. |
+| `37-t1-24-dark-land.png` | Landscape, in the dark, with the floor tag. |
+| `38-t1-34-fight.png` | Tower 1, floor 34: the server room on the east wall, the fight in the east half. The same core, a different floor. |
+| `39`–`42-t1-34-*.png` | Floor 34 in the dark, the help coming, landscape. |
+| `43-t2-10-fight.png` | Tower 2, floor 10: the server room on the north wall beside the service lift, the fight across the slab's east half. |
+| `44`–`47-t2-10-*.png` | Floor 10 in the dark, the help coming, landscape. |
+| `48-t2-15-fight.png` | Tower 2, floor 15: the server room on the south wall at the west end; the enemies come in by the west stair and gather among the desks in the north-west. |
+| `49`–`52-t2-15-*.png` | Floor 15 in the dark, the help coming, landscape. |
+
+**What the frames show.**
+- The floors read as office floors, and each one differs: the four fights stand in four different places, with the core where you expect it.
+- The generated floors are a little sparser than A: fewer pieces, more open carpet. Denser desk packing is a dial.
+- At 390 wide the fight's ground is about half a floor, so the room camera (the dark frames) holds tokens at a readable size. A whole floor at once (the lit frames on tower 1) is small.
+- Floor 15: the runners sent for come up the lifts, next to where the enemies stand. The rule picks the nearest way the enemies don't use; it should also keep away from the enemies' side, or use the far stair.
+- Tokens bunch up where the enemies' post sits among a desk cluster (floor 15), as B did in round 1.
+- The enemy list on the round screen still says Security guard 1: the engine's name for corporate security, unchanged here.
+
+**The words.** The new map labels went through the writer-reviewer: OFFICE, PANTRY, STORE ROOM kept; both core stairwells are STAIRS (which one the enemies use changes floor to floor, so naming one SERVICE and the other FIRE would promise a role neither has; both fit at 24 wide). The floor tag keeps round 1's pattern (FLOOR 24 · SERVER ROOM). On the sheets, the tags were reworded to say who comes in where (ENEMIES · SERVICE LIFT, RUNNER · LIFTS).
+
+### Recommendation for round 2
+
+Build it this way: a shell per building by hand, every floor generated in it. It keeps A's look closely enough (rooms on the glass, desk clusters, a server room behind a wall) and gives what the owner asked for: buildings that differ, floors that differ, a core that stays put. The work is one shell an afternoon (a district wants two or three), then the generator once: about 4–6 sessions as estimated (walls that block in `fightspots.js`, ways in and the help's door on the site, the generator in `core/` with tests for the bar above, the dark and room camera, the save bump for `b.spots.helpDoor`).
+
+Not settled by round 2:
+- **The slab passes less often** (156 of 200): it is shallow, so the fight's ground is the whole depth and the enemies' side has fewer desks. More pieces near the service lift, or a lower bar for a slab.
+- **The help's way** should keep away from the enemies' side (floor 15), not only be the nearest unused way.
+- **More shells.** Two here; Glass Heights wants a few more (an L-shaped tower, a podium floor with an atrium).
+- **Which floor a job fights on** (the floor number from the job, or rolled each run).
+
