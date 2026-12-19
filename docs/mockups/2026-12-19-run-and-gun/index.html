@@ -43,6 +43,8 @@ label{font-size:13px;color:var(--mute)}
 .hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
 .chip{font:700 11px Rajdhani,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--cy);border:1px solid rgba(61,232,216,.5);background:rgba(10,12,15,.8);padding:3px 7px}
 .chip.alert{color:var(--text);border-color:var(--line)}
+.chip.clock{color:var(--yel);border-color:rgba(242,213,65,.5)}
+.chip.clock.hot{color:#0a0c0f;background:var(--yel)}
 .chip.alert i{display:inline-block;width:8px;height:8px;margin-left:3px;background:var(--red)}
 .say{position:absolute;left:0;right:0;bottom:0;z-index:4;transition:bottom .5s;padding:8px 10px;font-size:13px;min-height:44px;background:linear-gradient(transparent,rgba(0,0,0,.85) 35%);color:var(--text);pointer-events:none}
 .say b{font:700 12px Rajdhani,system-ui;letter-spacing:.1em;color:var(--cy);text-transform:uppercase;margin-right:6px}
@@ -62,7 +64,7 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 </style></head><body>
 
 <h1>Run and gun out</h1>
-<p>Option A from the go-loud choice: the crew pushes cover to cover to the van and you watch it play. Three takes on how it could play, each with a different rhythm. Play each one, tap Pick under the one you like, then Copy picks and paste them to Claude. Nothing here is in the game yet.</p>
+<p>Option A from the go-loud choice: the crew pushes cover to cover to the van and you watch it play. Three takes on how it could play, each with a different rhythm. Play each one, tap Pick under the one you like, then Copy picks and paste them to Claude. Nothing here is in the game yet. Picked so far: Take 1 · Bounding for the run (Take 2 looked like they were flying over the crates).</p>
 
 <div class="ctl row">
   <label>Slow-down <input id="slow" type="range" min="0.5" max="2.5" step="0.1" value="1" style="width:120px"> <span id="slowv">1.0×</span></label>
@@ -78,7 +80,7 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
   <div class="opt"><b>Dig in and send for backup</b><span>They hold the exit while runners from home come to help. You give orders as in any fight.</span><i>Safer once help arrives. The runners you send share the danger.</i></div>
 </div>
 
-<h2>Take 1 · Bounding</h2>
+<h2>Take 1 · Bounding <span class="tag">Picked</span></h2>
 <p>Leg by leg: two hold and fire while two run to the next cover, then they swap. Three legs, then the van.</p>
 <div class="stage bars" id="s1"></div>
 <div class="row"><button class="key" data-play="1">▶ Play</button><button data-pick="1">Pick this</button></div>
@@ -95,6 +97,27 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 <div class="stage bars" id="s3"></div>
 <div class="row"><button class="key" data-play="3">▶ Play</button><button data-pick="3">Pick this</button></div>
 <div class="note"><b>About 11 seconds,</b> most of it the three slow beats. The beats can change from job to job (who fires, who is carried), so it stays fresh. The fast parts in between are only glimpsed.</div>
+
+<h2>Dig in and send for backup</h2>
+<p>Option B: they hold the containers while runners from home come. Each take plays the same first two rounds (Kato goes down in the second), then the arrival differs. The help is Mei and Tam, green-ringed.</p>
+
+<h2>Backup 1 · As raids do it now</h2>
+<p>Today's raid arrival, unchanged: the gate flashes and throws a cone of light, the picture letterboxes, help walks in, and the two nearest of theirs falter.</p>
+<div class="stage bars" id="s4"></div>
+<div class="row"><button class="key" data-play="4">▶ Play</button><button data-pick="4">Pick this</button></div>
+<div class="note"><b>Already built</b> for raids, so it costs nothing. It's a nice moment, but it doesn't feel like a rescue: help arrives on a timer, not when it's needed.</div>
+
+<h2>Backup 2 · Headlights</h2>
+<p>An engine, headlights flood the yard from behind theirs, everyone of theirs turns to look, a title card names the help, then a crossfire, and the last two run.</p>
+<div class="stage bars" id="s5"></div>
+<div class="row"><button class="key" data-play="5">▶ Play</button><button data-pick="5">Pick this</button></div>
+<div class="note"><b>The big arrival.</b> It shows "caught between two fires" plainly. A rule could back it up: on the round help arrives, theirs all lose their turn, not just the two nearest.</div>
+
+<h2>Backup 3 · The shot from the dark</h2>
+<p>The last stand: one of theirs steps out to finish the downed runner. The camera pushes in, a shot comes from off the map and drops him, then the camera finds who fired it.</p>
+<div class="stage bars" id="s6"></div>
+<div class="row"><button class="key" data-play="6">▶ Play</button><button data-pick="6">Pick this</button></div>
+<div class="note"><b>The most dramatic,</b> but it needs a moment to save: it would play only when someone is down as help arrives, with Backup 2 as the plain arrival otherwise. It needs a rule too: the helper's first shot goes to whoever threatens the downed runner.</div>
 
 <h2>The end card</h2>
 <p>After any take, the job's result card says how the run out went in one line.</p>
@@ -141,7 +164,13 @@ const SPOTS = { // where the crew stands at the end of each leg
   3: [[128, 556], [160, 566], [196, 566], [234, 556]],
 };
 
-function build(host) {
+// Dug in (option B): the crew holds the second row of containers; theirs are between them and the gate; help comes in through the gate behind them.
+const HOLD = {
+  crew: [[96, 352], [146, 360], [214, 360], [262, 352]],
+  foes: [{ id: 1, x: 70, y: 450 }, { id: 2, x: 182, y: 432 }, { id: 3, x: 300, y: 452 }, { id: 4, x: 118, y: 520 }, { id: 5, x: 246, y: 522 }],
+  help: [{ id: 'M', name: 'Mei', x: 168, y: 640 }, { id: 'T', name: 'Tam', x: 196, y: 640 }],
+};
+function build(host, mode = 'run') {
   host.innerHTML = '';
   const svg = el('svg', { viewBox: '0 0 360 440' }, host);
   const cam = el('g', {}, svg);
@@ -184,25 +213,30 @@ function build(host) {
   const toks = el('g', {}, cam);
   const unit = (u, side) => {
     const g = el('g', { class: 'tok', transform: `translate(${u.x} ${u.y})` }, toks);
-    el('circle', { r: 10.5, fill: side === 'crew' ? '#143a3a' : '#3a1420', stroke: side === 'crew' ? '#3de8d8' : '#ff3d5f', 'stroke-width': 1.6 }, g);
-    el('text', {}, g).textContent = side === 'crew' ? u.id : '';
-    if (side !== 'crew') { el('circle', { r: 4, cy: -2, fill: '#ff3d5f', opacity: .5 }, g); el('rect', { x: -5, y: 3, width: 10, height: 3, fill: '#ff3d5f', opacity: .5 }, g); }
+    const ours = side !== 'foe';
+    el('circle', { r: 10.5, fill: ours ? '#143a3a' : '#3a1420', stroke: side === 'help' ? '#5fe0a5' : ours ? '#3de8d8' : '#ff3d5f', 'stroke-width': 1.6 }, g);
+    el('text', {}, g).textContent = ours ? u.id : '';
+    if (!ours) { el('circle', { r: 4, cy: -2, fill: '#ff3d5f', opacity: .5 }, g); el('rect', { x: -5, y: 3, width: 10, height: 3, fill: '#ff3d5f', opacity: .5 }, g); }
     const bg = el('rect', { x: -7, y: 13, width: 14, height: 2, fill: '#000' }, g);
-    const bar = el('rect', { x: -7, y: 13, width: 14, height: 2, fill: side === 'crew' ? '#5fe08a' : '#ff4a4a' }, g);
+    const bar = el('rect', { x: -7, y: 13, width: 14, height: 2, fill: ours ? '#5fe08a' : '#ff4a4a' }, g);
     return { ...u, side, g, bar, hp: 1, down: false, bg };
   };
-  const crew = CREW.map((u) => unit({ ...u }, 'crew'));
-  const foes = FOES.map((u) => unit({ ...u }, 'foe'));
-  foes.forEach((f) => f.g.setAttribute('opacity', 0));
+  const hold = mode === 'hold';
+  const crew = CREW.map((u, i) => unit(hold ? { ...u, x: HOLD.crew[i][0], y: HOLD.crew[i][1] } : { ...u }, 'crew'));
+  const foes = (hold ? HOLD.foes : FOES).map((u) => unit({ ...u }, 'foe'));
+  if (!hold) foes.forEach((f) => f.g.setAttribute('opacity', 0));
+  const help = hold ? HOLD.help.map((u) => unit({ ...u }, 'help')) : [];
+  help.forEach((h) => h.g.setAttribute('opacity', 0));
+  if (hold) crew.forEach((u) => { const sh = el('path', { d: 'M11 -12 l5 2 v4 c0 3 -2 5 -5 6 c-3 -1 -5 -3 -5 -6 v-4 z', fill: 'rgba(61,232,216,.35)', stroke: '#3de8d8', 'stroke-width': .8 }, u.g); u.shield = sh; });
   // HUD
   const hud = document.createElement('div'); hud.className = 'hud';
-  hud.innerHTML = '<span class="chip">The way out</span><span class="chip alert">Alert <i></i><i></i><i></i></span>';
+  hud.innerHTML = hold ? '<span class="chip">Dug in</span><span class="chip clock">Help in 2 rounds</span>' : '<span class="chip">The way out</span><span class="chip alert">Alert <i></i><i></i><i></i></span>';
   host.appendChild(hud);
   for (const k of ['t', 'b']) { const d = document.createElement('div'); d.className = 'lb ' + k; host.appendChild(d); }
   const say = document.createElement('div'); say.className = 'say'; host.appendChild(say);
   const title = document.createElement('div'); title.className = 'title'; title.innerHTML = '<div></div>'; host.appendChild(title);
-  const S = { svg, cam, fx, toks, van, crew, foes, say, title, host, camY: 0, zoom: 1, zx: 180, zy: 220 };
-  setCam(S, 0);
+  const S = { svg, cam, fx, toks, van, crew, foes, help, say, title, host, hud, camY: 0, zoom: 1, zx: 180, zy: 220 };
+  setCam(S, hold ? 210 : 0);
   return S;
 }
 
@@ -285,6 +319,36 @@ async function board(S, order) {
 }
 async function vanOut(S) { await tween(900, (t) => S.van.setAttribute('transform', `translate(${144 - 400 * t * t} 640)`)); }
 const bars = (S, on) => S.host.classList.toggle('on', on);
+const clock = (S, text, hot) => { const c = S.hud.querySelector('.clock'); c.textContent = text; c.classList.toggle('hot', !!hot); };
+function downed(S, u) { // a runner at death's door: grey, a red cross, a slow pulse
+  u.down = true; const c = u.g.querySelector('circle'); c.setAttribute('fill', '#3a3a3a'); c.setAttribute('stroke', '#ff4a4a');
+  u.g.setAttribute('opacity', .75); if (u.shield) u.shield.remove();
+  el('path', { d: 'M-3 0 H3 M0 -3 V3', stroke: '#ff4a4a', 'stroke-width': 2 }, u.g).setAttribute('transform', 'translate(8 -9)');
+}
+async function volley(S, pairs, gap = 140) { for (const [a, b, o] of pairs) { await shot(S, a, b, o ?? {}); await wait(gap); } }
+async function doorLight(S, x, y, toward) { // today's raid look: a light cone from the door toward the fight, and a flash
+  const [tx, ty] = toward; const dx = tx - x; const dy = ty - y; const L = Math.hypot(dx, dy); const ux = dx / L; const uy = dy / L; const px = -uy; const py = ux; const far = L * 1.1;
+  const q = (a, k) => `${x + ux * a + px * k},${y + uy * a + py * k}`;
+  const cone = el('polygon', { points: `${q(0, -5)} ${q(far, -far * .32)} ${q(far, far * .32)} ${q(0, 5)}`, fill: 'rgba(242,213,65,.16)' }, S.fx);
+  const fl = el('circle', { cx: x, cy: y, r: 22, fill: 'rgba(255,255,255,.6)' }, S.fx);
+  tween(400, (t) => fl.setAttribute('opacity', 1 - t)); setTimeout(() => fl.remove(), 420 * SLOW);
+  setTimeout(() => tween(500, (t) => cone.setAttribute('opacity', 1 - t)).then(() => cone.remove()), 1500 * SLOW);
+}
+async function headlights(S) { // a car through the gate, its beams sweeping up the yard
+  const car = el('g', { transform: 'translate(180 700)' }, S.fx);
+  const beam = el('polygon', { points: '-14,-14 -70,-200 70,-200 14,-14', fill: 'rgba(255,236,170,.0)' }, car);
+  el('rect', { x: -13, y: -16, width: 26, height: 40, fill: '#2a303b' }, car);
+  el('rect', { x: -11, y: -14, width: 6, height: 3, fill: '#fff2b0' }, car); el('rect', { x: 5, y: -14, width: 6, height: 3, fill: '#fff2b0' }, car);
+  await tween(500, (t) => car.setAttribute('transform', `translate(180 ${700 - 80 * t})`), (t) => 1 - Math.pow(1 - t, 3));
+  shake(S);
+  await tween(350, (t) => beam.setAttribute('fill', `rgba(255,236,170,${.22 * t})`));
+  return car;
+}
+function turn(S, foes, to) { // enemies swing round: a short aim line toward what surprised them
+  for (const f of foes) { if (f.down) continue; const l = el('line', { x1: f.x, y1: f.y, x2: f.x + (to[0] - f.x) * .18, y2: f.y + (to[1] - f.y) * .18, stroke: '#ff3d5f', 'stroke-width': 1.2, 'stroke-dasharray': '3 2' }, S.fx); setTimeout(() => l.remove(), 1200 * SLOW); }
+}
+function falter(S, f) { const x0 = f.x; tween(500, (t) => place(f, x0 + Math.sin(t * 25) * 2.5 * (1 - t), f.y)); }
+async function flee(S, f, to) { f.down = true; f.g.querySelector('circle').setAttribute('stroke', '#8a93a6'); const p = el('text', { x: f.x, y: f.y - 16, class: 'pop', fill: '#8a93a6' }, S.fx); p.textContent = 'RUNS'; setTimeout(() => p.remove(), 700 * SLOW); await move(f, to[0], to[1], 700); f.g.setAttribute('opacity', 0); }
 
 // --- Take 1: bounding --------------------------------------------------------------------------------
 async function take1(S) {
@@ -437,21 +501,126 @@ async function take3(S) {
   line(S, 'Out in under a minute. Kato is badly hurt.', 'Done');
 }
 
-const TAKES = { 1: take1, 2: take2, 3: take3 };
+
+// --- Dig in and send for backup (option B) ------------------------------------------------------------
+async function holdOpen(S) {
+  const [W, K, B, I] = S.crew; const F = S.foes;
+  line(S, 'They dig in behind the containers. Mei and Tam are on their way from the hall.', 'Dug in');
+  await wait(1100);
+  clock(S, 'Help in 2 rounds');
+  line(S, 'Round 1. Five of theirs between them and the gate.', 'Dug in');
+  await volley(S, [[W, F[0], { dmg: .4 }], [F[1], B, { foe: true, hit: false }], [I, F[2], { dmg: .5 }], [F[3], W, { foe: true, dmg: .2 }], [B, F[1], { dmg: .3 }]]);
+  await wait(400);
+  clock(S, 'Help in 1 round');
+  line(S, 'Round 2. They press in, and Kato takes one through the gap.', 'Dug in');
+  await volley(S, [[F[1], K, { foe: true, dmg: .6 }], [K, F[1], { dmg: .2 }], [F[4], I, { foe: true, dmg: .3 }], [F[1], K, { foe: true, dmg: .4 }]]);
+  downed(S, K); shake(S);
+  line(S, 'Kato is down behind the container. Nobody can reach him without stepping into the open.', 'Man down');
+  await wait(1200);
+}
+async function holdClose(S, extra = '') {
+  const [W, K, B, I] = S.crew;
+  bars(S, false);
+  clock(S, 'Clear');
+  line(S, 'The yard goes quiet. Bao gets Kato over his shoulder, and everyone heads for the gate.', 'Clear');
+  carry(S, B, K); follow(S, B, K);
+  await Promise.all([pan(S, 260, 900), move(W, 150, 580, 1100), move(I, 214, 580, 1100), tween(1100, (t) => { place(B, 146 + (182 - 146) * t, 360 + (590 - 360) * t); follow(S, B, K); })]);
+  await vanIn(S);
+  await board(S, [2, 0, 3]);
+  for (const h of S.help) { await move(h, 180, 628, 240); h.g.setAttribute('opacity', 0); }
+  await vanOut(S);
+  line(S, `Held until help came. Kato is badly hurt.${extra}`, 'Done');
+}
+
+// Take B1: today's raid look, as it is
+async function take4(S) {
+  const F = S.foes; const [M, T] = S.help; const [W, , B, I] = S.crew;
+  await holdOpen(S);
+  clock(S, 'Help is here', true);
+  bars(S, true);
+  await doorLight(S, 182, 600, [182, 400]);
+  M.x = 168; M.y = 604; T.x = 196; T.y = 604; place(M, 168, 604); place(T, 196, 604);
+  await Promise.all([show(M, 300), show(T, 300), move(M, 120, 578, 900), move(T, 250, 580, 900)]);
+  line(S, 'Mei and Tam come through the gate and join the fight.', 'Help');
+  falter(S, F[3]); falter(S, F[4]);
+  await wait(700);
+  line(S, 'Help coming through the gate throws off two of them. They lose their turn this round.', 'Help');
+  await wait(900);
+  bars(S, false);
+  await volley(S, [[M, F[3], { dmg: 1 }], [T, F[4], { dmg: 1 }], [W, F[0], { dmg: .7 }], [I, F[2], { dmg: .6 }], [B, F[1], { dmg: .8 }], [T, F[2], { dmg: .5 }]], 110);
+  await holdClose(S);
+}
+
+// Take B2: headlights at the gate
+async function take5(S) {
+  const F = S.foes; const [M, T] = S.help; const [W, , B, I] = S.crew;
+  await holdOpen(S);
+  clock(S, 'Help: now', true);
+  line(S, 'Then: an engine, and headlights at the gate.', '');
+  bars(S, true);
+  const car = await headlights(S);
+  turn(S, F, [180, 620]);
+  for (const f of F) falter(S, f);
+  await titleCard(S, 'Mei and Tam', 'Help is here', 1200);
+  M.x = 164; M.y = 600; T.x = 200; T.y = 600; place(M, 164, 600); place(T, 200, 600);
+  await Promise.all([show(M, 200), show(T, 200)]);
+  line(S, 'Caught between two fires. Theirs don\'t know which way to face.', 'Help');
+  await Promise.all([
+    volley(S, [[M, F[3], { dmg: 1, crit: true }], [T, F[4], { dmg: 1 }], [M, F[0], { dmg: .6 }]], 120),
+    (async () => { await wait(150); await volley(S, [[W, F[0], { dmg: .6 }], [I, F[2], { dmg: .6 }], [B, F[1], { dmg: 1 }]], 120); })(),
+  ]);
+  line(S, 'The last two break and run.', 'Help');
+  await Promise.all([flee(S, F[2], [380, 470]), flee(S, F[0], [-20, 470])]);
+  for (const u of S.crew) if (u.shield) u.shield.remove();
+  const beam = car.firstChild; tween(600, (t) => beam.setAttribute('opacity', 1 - t));
+  await holdClose(S);
+}
+
+// Take B3: the shot from the dark
+async function take6(S) {
+  const F = S.foes; const [M, T] = S.help; const [W, K, B, I] = S.crew;
+  await holdOpen(S);
+  clock(S, 'Help: next round', true);
+  line(S, 'One of them steps out from the stack to finish Kato.', 'Man down');
+  bars(S, true);
+  await move(F[1], 160, 392, 1200);
+  await zoomTo(S, 1.7, K.x, K.y - S.camY + 20, 380);
+  await wait(700);
+  // the shot from off the map, a long sodium line from the gate
+  const from = { x: 186, y: 690 };
+  await shot(S, from, F[1], { dmg: 1, crit: true });
+  await wait(600);
+  await zoomTo(S, 1, 180, 220, 350);
+  line(S, 'A shot from somewhere behind them.', '');
+  T.x = 186; T.y = 612; place(T, 186, 612); await show(T, 250);
+  await titleCard(S, 'Tam', 'From the gate', 1100);
+  line(S, 'Tam is at the gate with a rifle, and Mei is coming over the fence.', 'Help');
+  M.x = 92; M.y = 604; place(M, 92, 604); await show(M, 250);
+  await move(M, 104, 574, 400);
+  turn(S, [F[0], F[2], F[3], F[4]], [186, 612]);
+  bars(S, false);
+  await Promise.all([
+    volley(S, [[T, F[4], { dmg: 1 }], [M, F[3], { dmg: 1 }], [T, F[2], { dmg: .5 }]], 140),
+    volley(S, [[W, F[0], { dmg: 1 }], [I, F[2], { dmg: .6 }]], 160),
+  ]);
+  await holdClose(S, ' Tam\'s first shot saved him.');
+}
+
+const TAKES = { 1: take1, 2: take2, 3: take3, 4: take4, 5: take5, 6: take6 };
 const running = {};
-for (const n of [1, 2, 3]) build(document.getElementById('s' + n));
+for (const n of [1, 2, 3, 4, 5, 6]) build(document.getElementById('s' + n), n > 3 ? 'hold' : 'run');
 document.querySelectorAll('[data-play]').forEach((b) => {
   b.onclick = async () => {
     const n = b.dataset.play; if (running[n]) return;
     running[n] = true; b.textContent = 'Playing…';
-    const S = build(document.getElementById('s' + n));
+    const S = build(document.getElementById('s' + n), n > 3 ? 'hold' : 'run');
     try { await TAKES[n](S); } catch (e) { console.error(e); }
     running[n] = false; b.textContent = '↻ Replay';
   };
 });
 const picks = new Set();
-const NAMES = { 1: 'Take 1 · Bounding', 2: 'Take 2 · The sprint', 3: 'Take 3 · Highlight reel' };
-const showPicks = () => { document.getElementById('picks').textContent = picks.size ? `Run and gun out, picked: ${[...picks].map((n) => NAMES[n]).join('; ')}` : 'Nothing picked yet.'; };
+const NAMES = { 1: 'Run and gun, take 1 · Bounding', 2: 'Run and gun, take 2 · The sprint', 3: 'Run and gun, take 3 · Highlight reel', 4: 'Backup, take 1 · As raids do it now', 5: 'Backup, take 2 · Headlights', 6: 'Backup, take 3 · The shot from the dark' };
+const showPicks = () => { document.getElementById('picks').textContent = picks.size ? `Picked: ${[...picks].map((n) => NAMES[n]).join('; ')}` : 'Nothing picked yet.'; };
 document.querySelectorAll('[data-pick]').forEach((b) => {
   b.onclick = () => { const n = b.dataset.pick; picks.has(n) ? picks.delete(n) : picks.add(n); b.classList.toggle('on', picks.has(n)); b.textContent = picks.has(n) ? '✓ Picked' : 'Pick this'; showPicks(); };
 });
