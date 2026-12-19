@@ -339,7 +339,7 @@ function boardSlide() {
   }).join('');
   return {
     title: 'On the board',
-    html: `<div class="dboard"><div class="dboard__head"><span>Job</span><span>Where</span><span>Status</span><span>Pay</span></div><ul class="dboard__rows">${rows}</ul>${shortHandedLine(jobs)}</div>`,
+    html: `<div class="dboard"><div class="dboard__grid"><div class="dboard__head"><span>Job</span><span>Where</span><span>Status</span><span>Pay</span></div><ul class="dboard__rows">${rows}</ul></div>${shortHandedLine(jobs)}</div>`,
     open: `<button class="dfeed__open linkbtn" data-action="goto" data-id="jobs:board">${more > 0 ? `${more} more on the board · ` : ''}All jobs ›</button>`,
   };
 }
