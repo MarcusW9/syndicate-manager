@@ -55,3 +55,12 @@ The owner: "Can I see high fidelity version of B and D I think the containers co
 | `14-hifi-d-map-send-jax.png` | D, Send Jax picked: the map changes with the pick. The cameras are live again (red), Jax's route comes in from the Stove Pier with "35 min", and the tags carry the cost elsewhere ("Stove Pier short at 19:00" in red). |
 
 Regenerate: `node docs/mockups/2026-12-19-day-hub/build-hifi.mjs` from the repository root, then open the page (needs `npm ci` once for the font).
+
+## D revised: calm frame, faces in the chips (same day, later)
+
+The owner: "No red outer outline, the attention should be on the main info and choices"; D "looks more compact". So D keeps the game's ordinary panel edge (the instrument panel's grey with its cuts and ticked foot), the header in its usual teal, and the title in white; the only strong colours left are the map's marks, the picked choice and the red key. B's strength is brought into D's chips: each chip leads with the doer's portrait in a cell lit in the kind's colour, then the action, the stat with its icon and the risk word. The sentence for the pick, its tags and Confirm share one block under the chips.
+
+| File | What it shows |
+| --- | --- |
+| `15-hifi-d2-loop.png` | Revised D, Loop cameras picked. |
+| `16-hifi-d2-send-jax.png` | Revised D, Send Jax picked: the map and the block below change with the pick. |

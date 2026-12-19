@@ -116,6 +116,34 @@ const D = (id, pick, overlay, extra, line, marks) => `
 const D1 = D('hd', 0, overlayTech, '', '<b>Static</b> (Tech 16) blinds the corridor from the van.', '<span class="hm">No travel</span><span class="hm">If it fails: Velvet\'s spotted</span>');
 const D2 = D('hd2', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> (Combat 15) drives over and goes up to 31.', '<span class="hm">35 min</span><span class="hm">A fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Stove Pier short at 19:00</span>');
 
+// --- D, revised (owner: no red outline, attention on the info and the choices; B's faces brought into D's chips) ---
+const chip2 = ({ op, k, kind, t, stat: n, word, tone, on, note }) => `
+  <button class="hc2 hc--${kind} ${on ? 'is-on' : ''}" aria-pressed="${on}">
+    <span class="hc2__pic">${op ? P(op, 44) : `<span class="hc2__exit">${exit}</span>`}</span>
+    <span class="hc2__t">${t}<small><span class="hc2__k">${k ? ic(k) : ''}${n ?? note}</span> · <em class="is-${tone}">${word}</em></small></span></button>`;
+const chips2 = (pick) => [
+  { op: stat, k: 'tech', kind: 'tech', t: 'Loop cameras', stat: stat.stats.tech, word: 'Low', tone: 'low' },
+  { op: velvet, k: 'stealth', kind: 'stealth', t: 'Wait it out', stat: velvet.stats.stealth, word: 'Even', tone: 'even' },
+  { op: jax, k: 'combat', kind: 'force', t: 'Send Jax', stat: jax.stats.combat, word: 'High', tone: 'high' },
+  { op: null, k: null, kind: 'out', t: 'Walk out', note: 'No roll', word: 'Safe', tone: 'safe' },
+].map((c, i) => chip2({ ...c, on: i === pick })).join('');
+const Dr = (id, pick, overlay, extra, line, marks, kind) => `
+<section class="hphone" id="${id}">
+  ${top}
+  <div class="hbody jx">
+    <section class="jx-panel hcall hcall--calm">
+      ${head('Two guards, door by door. "Four doors away," she whispers. "Three."')}
+      ${mapD(overlay, extra)}
+      <div class="hchips">${chips2(pick)}</div>
+      <div class="hsum hsum--${kind}"><div><div class="hpick__line">${line}</div><div class="hpick__marks">${marks}</div></div>
+        <button class="btn btn--key hgo">Confirm<span class="btn__arr" aria-hidden="true">›</span></button></div>
+    </section>
+  </div>
+  ${tabs}
+</section>`;
+const D3 = Dr('hd3', 0, overlayTech, '', '<b>Static</b> blinds the corridor from the van.', '<span class="hm">No travel</span><span class="hm">Fail: Velvet\'s spotted</span>', 'tech');
+const D4 = Dr('hd4', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over and goes up to 31.', '<span class="hm">35 min</span><span class="hm">Fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier short at 19:00</span>', 'force');
+
 const css = `
 @font-face { font-family: 'Rajdhani'; font-weight: 500; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Rajdhani'; font-weight: 600; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-600-normal.woff2') format('woff2'); }
@@ -204,6 +232,26 @@ body { background: #050607 !important; padding: 24px !important; margin: 0; disp
 .hfoot { display: flex; justify-content: flex-end; padding: 10px 12px 16px; }
 .htabs { margin-top: auto; display: flex; justify-content: space-around; padding: 12px 6px 14px; border-top: 1px solid #2a303b; font: 600 14px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8a828b; }
 .htabs .on { color: #e9ecf1; } .htabs .on::before { content: '■ '; color: #cf5450; font-size: 10px; vertical-align: 2px; }
+
+/* D revised: a calm panel, faces in the chips */
+.hcall--calm { border-color: var(--dsp-panel); }
+.hcall--calm .jx-ph__t { color: var(--dsp-teal); }
+.hcall--calm .hhead h2 { color: #e9ecf1; }
+.hc2 { --k: var(--k-tech); display: flex; align-items: center; gap: 9px; min-height: 56px; padding: 0 8px 0 0; text-align: left; color: inherit; cursor: pointer; overflow: hidden;
+  background: #141317; border: 1px solid #34313a; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.hc2.hc--stealth { --k: var(--k-stealth); } .hc2.hc--force { --k: var(--k-force); } .hc2.hc--out { --k: var(--k-out); }
+.hc2__pic { width: 54px; align-self: stretch; flex: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-right: 2px solid color-mix(in srgb, var(--k) 70%, transparent);
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--k) 25%, transparent), transparent 65%), #0d0c10; }
+.hc2__pic svg.portrait { width: 54px; height: 54px; display: block; }
+.hc2__exit { width: 54px; height: 54px; display: grid; place-items: center; color: var(--k); } .hc2__exit svg { width: 24px; height: 24px; }
+.hc2__t { font: 700 14px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; }
+.hc2__t small { display: flex; align-items: center; gap: 4px; font-size: 12px; letter-spacing: .08em; color: #8a828b; margin-top: 2px; } .hc2__t em { font-style: normal; }
+.hc2__k { display: inline-flex; align-items: center; gap: 3px; color: var(--k); } .hc2__k .icon { width: 13px; height: 13px; }
+.hc2.is-on { border-color: var(--k); background: color-mix(in srgb, var(--k) 11%, #141317); box-shadow: inset 0 0 0 1px var(--k), 0 0 16px color-mix(in srgb, var(--k) 18%, transparent); }
+.hchips:has(.is-on) .hc2:not(.is-on) { opacity: .75; }
+.hsum { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin: 10px 12px 16px; padding: 10px 12px; background: #0f0e12; border: 1px solid #2c2a30; border-left: 3px solid var(--k-tech); }
+.hsum--force { border-left-color: var(--k-force); } .hsum--force .hpick__line b { color: var(--k-force); }
+.hsum .hpick__marks { margin-top: 6px; } .hsum .hgo { min-width: 112px; padding: 0 14px; }
 `;
 
 writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html>
@@ -212,5 +260,5 @@ writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html
 <!-- Built by build-hifi.mjs; do not edit by hand. Mockup only. -->
 <link rel="stylesheet" href="../../../src/ui/styles.css">
 <style>${css}</style></head>
-<body>${B}${D1}${D2}</body></html>`);
+<body>${B}${D1}${D2}${D3}${D4}</body></html>`);
 console.log('wrote callcards-hifi.html');
