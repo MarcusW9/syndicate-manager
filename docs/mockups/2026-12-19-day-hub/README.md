@@ -108,3 +108,19 @@ The owner asked how the game picks who can help, and whether people nearby or do
 | `23-swap-after.png` | The call after picking Wheels: the chip reads "Send Wheels" and has a ⇄ badge on the face (it can be changed), the map route comes from the hideout, and the tags say "Jax stays at the pier". |
 
 The sheet's copy went through the `writer-reviewer`. The risk words are placeholders: the real ones would come from the roll's odds and would allow for travel time (a longer trip gives the guards more time). The earlier screens' "Even" is an older placeholder for Moderate.
+
+## Send help as a real fight (same day, later)
+
+The owner: "there is no actual fight involved right its just a roll?" and "What happens to this runner after the roll". So "Send help" becomes a real engine-2 fight that starts at once. Velvet fights alone until help comes in, and travel is counted in rounds, the way a big raid's "Send for help" already works (`docs/BATTLES.md`, 2026-12-15).
+
+| File | What it shows |
+| --- | --- |
+| `24-fight-call.png` | The call with "Send help" (Wheels) picked. The summary says the fight starts now, Velvet holds alone for a round, Wheels comes in round 2, and "Steady: they pull out before anyone dies" (the death rule, shown before Confirm). |
+| `25-fight-swap.png` | The swap list in rounds: Static round 1 (cameras unwatched), Wheels and Stitch round 2, Jax round 4 (pier raid short-handed). |
+| `26`–`30-fight-*.png` | **The real game**, not drawn. A Glass Heights job (Access Window) with Velvet alone, staged Inside, a second enemy added, Wheels offered with a one-round delay through the fight's own help offer (`b.help`, `sendHelp`). The frames show: "Help is on the way: Wheels will be here next round"; Velvet alone; the door beat; Wheels coming through the back door; both of them fighting. Built by a scratch script, not in the repo. |
+
+What the real run showed:
+- **The enemies.** Glass Heights' jobs field security drones (hound drones, drones, gun drones), not guards, so the call's "two guards" should read drones there.
+- **The map.** The fight map is the site's ground plan (rooftop, security queue, service road). Nothing shows a floor 31 corridor, so "a fight on floor 31" would play on the tower's footprint unless an interior map is drawn.
+- **Distances.** Today's help timing (`contracts.js helpArrival`: 2 rounds from the same district, 3 across town, 4 to or from Glass Heights) would bring Wheels and Jax in on the same round here. The rounds in 25 assume finer distances.
+- **The helper afterwards.** Under the raid rule a helper joins the job (`crewIds`: wounds and growth count) and is out for the rest of the day (`awayUntil`).

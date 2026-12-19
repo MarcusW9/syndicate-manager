@@ -186,6 +186,19 @@ const SW2 = Dr('hsw2', 2, overlayWheels, token(wheels, 18, 130, 'tok--run'),
   '<span class="hm">20 min</span><span class="hm">Heat +1</span><span class="hm">Jax stays at the pier</span>', 'force', true,
   { op: wheels, t: 'Send Wheels', stat: wheels.stats.combat, word: 'High', tone: 'high', swap: true });
 
+
+// --- the fight version: Send help starts a real fight now (engine 2), Velvet alone until help comes in, travel counted in rounds ---
+const SWF = SW.replace('id="hsw"', 'id="hswf"')
+  .replace('<span class="jx-ph__pre">Send help // </span>Fight up to floor 31', '<span class="jx-ph__pre">Send help // </span>A fight on floor 31')
+  .replace('<span class="jx-ph__r">Combat roll</span>', '<span class="jx-ph__r">Fight</span>')
+  .replace('Velvet has to stay hidden until help arrives. The longer help takes, the more time the guards have to find her.', 'The fight starts now. Velvet fights alone until help comes in.')
+  .replace(">Now<small class=\"is-bad\">Cameras unwatched", ">Round 1<small class=\"is-bad\">Cameras unwatched")
+  .replaceAll('>20 min<', '>Round 2<').replace('>35 min<', '>Round 4<');
+const SWF2 = Dr('hswf2', 2, overlayWheels.replace('From the hideout · 20 min', 'From the hideout · round 2'), token(wheels, 18, 130, 'tok--run'),
+  'The fight starts now. <b>Velvet</b> holds the cupboard alone for a round, then <b>Wheels</b> comes through the door. Steady: they pull out before anyone dies.',
+  '<span class="hm">Wheels in round 2</span><span class="hm">Heat +1</span>', 'force', true,
+  { op: wheels, t: 'Send help', stat: wheels.stats.combat, word: 'High', tone: 'high', swap: true });
+
 // --- the same call on a desktop, 1440 x 900: the game's top bar and sidebar, the map large on the left with the day's lanes, the call on the right ---
 const lane = (op, place, note, segs, tone = '') => `
   <div class="dl"><span class="dl__face">${op ? P(op, 30) : ''}</span><span class="dl__t">${place}<small class="${tone}">${note}</small></span>
@@ -389,5 +402,5 @@ writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html
 <!-- Built by build-hifi.mjs; do not edit by hand. Mockup only. -->
 <link rel="stylesheet" href="../../../src/ui/styles.css">
 <style>${css}</style></head>
-<body>${B}${D1}${D2}${D3}${D4}${D5}${SW}${SW2}${DK}</body></html>`);
+<body>${B}${D1}${D2}${D3}${D4}${D5}${SW}${SW2}${SWF}${SWF2}${DK}</body></html>`);
 console.log('wrote callcards-hifi.html');
