@@ -138,9 +138,9 @@ test('dig in: help from home is sent at once, comes in on time, and its first sh
     t = autoRun(t, 'steady');
     const lines = t.activeMission.events.flatMap((e) => e.lines ?? []);
     if (!lines.some((l) => l.key === 'helpIn')) continue; // over before help came
-    const shot = lines.find((l) => l.key === 'helpShot' || l.key === 'helpShotSaves');
+    const shot = lines.find((l) => l.helpShot);
     assert.ok(shot, `seed ${seed}: help fires as it arrives`);
-    assert.equal(lines.filter((l) => l.key === 'helpShot' || l.key === 'helpShotSaves').length, 1, 'once a fight');
+    assert.equal(lines.filter((l) => l.helpShot).length, 1, 'once a fight');
     assert.ok(shot.helpShot && shot.guard != null, 'the feed keeps who it hit, for the stage');
     assert.ok(shot.dropped || shot.hpDamage > 0, `seed ${seed}: the shot lands`);
     assert.equal((t.activeMission.fightDead ?? []).length, 0, `seed ${seed}: steady orders lose nobody`);

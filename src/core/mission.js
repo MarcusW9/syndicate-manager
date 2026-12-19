@@ -720,10 +720,10 @@ function resolveWayOut(prev, optionId) {
   const tpl = templateById(am.templateId);
   const why = takeWhy(am);
   if (choice.exit) {
-    exitRun(state, am, { text: view.text, choice: choice.label, why, report: 'They left the goods behind and slipped out before the fight found them.' });
+    exitRun(state, am, { text: view.text, choice: choice.label, why, report: 'They gave up the job and slipped out quietly before the fighting started.' });
     return state;
   }
-  const report = choice.id === 'run' ? 'They ran and gunned their way out.' : `They dug in and sent for ${view.helpers.map((h) => h.handle).join(' and ')}.`;
+  const report = choice.id === 'run' ? 'They made a run for it, from cover to cover.' : `They dug in and sent for ${view.helpers.map((h) => h.handle).join(' and ')}.`;
   record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: {} });
   am.report = [...(am.report ?? []), report];
   am.log.push({ kind: 'choice', text: choice.label });

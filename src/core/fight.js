@@ -1394,7 +1394,7 @@ function helpArrives(b, came, say) {
       const dmg = e.boss ? Math.min(e.hp, FIGHT.run.helpShotBoss) : e.hp;
       e.hp -= dmg; b.quiet = false;
       if (e.hp <= 0) { e.hp = 0; e.out = true; for (const t of b.threats) if (t.enemy === e.n) t.cancelled = true; }
-      say('standby', downed ? 'helpShotSaves' : 'helpShot', { who: came[0].handle, enemy: enemyName(e.kind, e.n), target: downed?.handle ?? '' },
+      say('standby', `${downed ? 'helpShotSaves' : 'helpShot'}${e.out ? '' : 'Hit'}`, { who: came[0].handle, enemy: enemyName(e.kind, e.n), target: downed?.handle ?? '' },
         { actor: came[0].id, guard: e.n, enemy: e.n, help: true, helpShot: true, damage: dmg, dropped: !!e.out, ...(downed ? { saved: downed.id } : {}) });
     }
   }

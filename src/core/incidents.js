@@ -153,8 +153,8 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
     const who = names.length === 2 ? `${names[0]} and ${names[1]}` : names[0];
     const soonest = Math.min(...helpers.map((h) => h.delay));
     return [
-      { id: 'run', label: 'Run and gun', cost: `They push for the ${ride} now, cover to cover, and you watch. Anyone who goes down is carried, and nobody is left behind. More of them get hurt on the way.` },
-      ...(helpers.length ? [{ id: 'hold', label: 'Dig in and send for backup', cost: `They hold here while ${who} come${names.length === 1 ? 's' : ''} from home (${soonest === 1 ? 'next round' : `in ${soonest} rounds`}). You give the orders, and ${names.length === 1 ? 'they share' : 'the two of them share'} the danger.` }] : []),
+      { id: 'run', label: 'Run and gun', cost: `They make for the ${ride} now, cover to cover, and you watch without giving orders. Anyone who goes down is carried, and nobody is left behind. Whoever is running is out in the open, so expect wounds.` },
+      ...(helpers.length ? [{ id: 'hold', label: 'Dig in and send for backup', cost: `They hold their ground and you give the orders while ${who} come${names.length === 1 ? 's' : ''} from home. Help arrives ${soonest === 1 ? 'next round' : `in ${soonest} rounds`}, and once there ${names.length === 1 ? `${who} is` : 'both of them are'} in as much danger as the rest of the crew.` }] : []),
       { id: 'out', label: 'Drop it and slip out', cost: 'They leave what they came for and get out quietly. Everyone comes home, but there is no pay.', exit: true },
     ];
   }

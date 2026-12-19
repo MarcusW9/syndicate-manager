@@ -241,14 +241,14 @@ function renderRun(esc, face, am, b, d, v) {
   const ride = b.ride ?? 'van';
   const leg = Math.min(b.goal.vanRound, Math.max(1, b.round + 1));
   const goal = b.stage === 0
-    ? `<p class="fs-goal"><b>Leg ${leg} of ${b.goal.vanRound}</b> <span>the ${esc(ride)} comes in at the end of round ${b.goal.vanRound}</span></p>`
-    : `<p class="fs-goal"><b>${esc(ride.charAt(0).toUpperCase() + ride.slice(1))} here</b> <span>everyone aboard, the wounded carried</span></p>`;
+    ? `<p class="fs-goal"><b>Round ${leg} of ${b.goal.vanRound}</b> <span>the ${esc(ride)} pulls in at the end of round ${b.goal.vanRound}</span></p>`
+    : `<p class="fs-goal"><b>${esc(ride.charAt(0).toUpperCase() + ride.slice(1))} here</b> <span>everyone piles in, the downed carried</span></p>`;
   const carried = b.runners.filter((r) => r.carriedBy && !r.dead).map((r) => `${b.runners.find((x) => x.id === r.carriedBy)?.handle ?? 'Someone'} is carrying ${r.handle}.`);
   return `
     <div class="fs fs--run" data-callin="fs:${esc(d.key)}">
       <p class="fs-title">Run and gun</p>
       ${goal}
-      <p class="fs-runnote">You're watching: they bound cover to cover, half of them running while the rest cover. No orders. Anyone who goes down is carried.</p>
+      <p class="fs-runnote">You're watching, not giving orders. Each round, half the crew runs for the next cover while the other half covers them. Anyone who goes down is carried.</p>
       ${carried.length ? `<p class="fs-helpline">${esc(carried.join(' '))}</p>` : ''}
       <h4 class="fs-h">Crew</h4>
       <ul class="fs-list">${v.runners.map((r) => runnerRow(esc, face, r, { edited: '', sel: false, panel: false })).join('')}</ul>
