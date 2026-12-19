@@ -3,7 +3,7 @@
 //   npm run screenshots -- <slug>                       this working tree
 //   npm run screenshots -- <slug> --commit <sha>        an older version (git worktree)
 //   options: --date YYYY-MM-DD (default: today, or the commit's date), --browser-channel chrome,
-//            --kidnap (add a live generated stop)
+//            --kidnap (add a live generated stop), --inside (add a fight on a tower floor: Relay Courier dug in)
 //
 // Plays a fresh game at phone width (390x844, 2x), saves one PNG per
 // screen, then one desktop view (1440x900), into docs/screenshots/<date>-<slug>/. Drives the UI through the
@@ -25,11 +25,12 @@ const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? ar
 const commit = flag('commit');
 const channel = flag('browser-channel');
 const kidnap = args.includes('--kidnap');
+const inside = args.includes('--inside');
 let date = flag('date');
 const SEED = Number(flag('seed') ?? 21); // the new game's seed: the same game every run unless --seed says otherwise
 const slug = args[0];
 if (!slug) { console.error('Usage: npm run screenshots -- <slug> [--commit <sha>] [--date YYYY-MM-DD] [--seed <n>]'); process.exit(1); }
-if (kidnap && commit) throw new Error('--kidnap is only available for the working tree');
+if ((kidnap || inside) && commit) throw new Error('--kidnap and --inside are only available for the working tree');
 
 const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8' }).trim();
 if (!date) date = commit ? git('show', '-s', '--format=%ad', '--date=short', commit) : new Date().toISOString().slice(0, 10);
@@ -345,6 +346,47 @@ try {
     await page.setViewportSize({ width: 844, height: 390 });
     await top();
     await shot('kidnap-lockup-landscape');
+  }
+  if (inside) {
+    // A fight on a tower floor (phase 5 slice 2, 2026-12-19): Relay Courier stepped to its target, gone loud, then Dig in and send for
+    // backup tapped on the way-out call, so the watch moves onto the floor (core/towerfloor.js) with the fight. Watched, round 1.
+    globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    const { createNewGame } = await import('../src/core/state.js');
+    const { addOffer } = await import('../src/core/jobs.js');
+    const M = await import('../src/core/mission.js');
+    const { autoStep } = await import('../src/core/autorun.js');
+    let s = createNewGame({ seed: 3, startCrew: 'fresh' });
+    s.inbox = s.inbox.filter((m) => m.id !== 'welcome');
+    s.jobs = [];
+    addOffer(s, 'relay_courier');
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth');
+    const target = s.activeMission.queue.findIndex((q) => q.type === 'incident' && q.zone === 'target');
+    for (let g = 0; g < 300 && !s.activeMission.done && s.activeMission.step <= target; g++) s = autoStep(s, { force: true });
+    s.activeMission.pending = { kind: 'alert' };
+    s = M.resolvePending(s, 'loud');
+    for (let g = 0; g < 60 && !s.activeMission.pending && !s.activeMission.done; g++) s = autoStep(s, { force: true });
+    if (s.activeMission.pending?.kind !== 'wayout') throw new Error('Relay Courier did not reach the way-out call');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate((state) => {
+      localStorage.clear();
+      localStorage.setItem('syndicate-active-slot', '1');
+      localStorage.setItem('syndicate-slot-1', state);
+      localStorage.setItem('syndicate-pref-fight-watch', '1');
+    }, JSON.stringify(s));
+    await page.reload();
+    await visible('[data-action="pending"][data-id="hold"]').first().waitFor({ timeout: 20000 });
+    await click('[data-action="pending"][data-id="hold"]');
+    const floor = page.getByRole('img', { name: /^Site plan of a Glass Heights tower, floor \d+$/ });
+    await floor.waitFor({ state: 'visible' });
+    if (!(await floor.locator('.sp-core').count()) || !(await floor.locator('.sp-curtain').count())) throw new Error('the tower floor did not draw its core and glass');
+    await click('[data-action="fs-pace"][data-id="watch"]');
+    await page.waitForTimeout(1500);
+    const toMap = () => page.evaluate(() => { const el = document.querySelector('.watch__map'); const bar = document.querySelector('.topbar, header')?.getBoundingClientRect().bottom ?? 0; if (el) window.scrollBy(0, el.getBoundingClientRect().top - bar - 6); });
+    await toMap(); await shot('inside-floor-fight');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(600);
+    await toMap(); await shot('inside-floor-fight-landscape');
+    await page.setViewportSize({ width: 390, height: 844 });
   }
 } finally {
   await browser.close();

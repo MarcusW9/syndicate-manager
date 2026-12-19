@@ -1563,6 +1563,12 @@ function migrate(state) {
     // queued after the way-out marker still runs it there.
     state.version = 135;
   }
+  if (state.version === 135) {
+    // v136 (2026-12-19; DESIGN.md "Inside floors, slice 2"): a job may hold `insideFloor` ({ tower, floor }: its fight is on a tower floor,
+    // core/towerfloor.js), and a fight's `spots` may hold `helpDoor` (the way the runner sent for comes in). Nothing to fill: a fight saved
+    // before this has no helpDoor, so its help still comes in from behind the crew, and a job without insideFloor stays on its own map.
+    state.version = 136;
+  }
   repairCrewsOut(state);
   return state;
 }
