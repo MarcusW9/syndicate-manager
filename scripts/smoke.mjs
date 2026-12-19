@@ -28,6 +28,34 @@ try {
   await page.waitForFunction(() => document.querySelector('#app')?.children.length > 0, null, { timeout: 15000 })
     .catch(() => problems.push('#app is still empty after 15 s: the game did not draw.'));
   await page.waitForTimeout(500); // let a late error surface
+
+  // A new screen starts at the top (MarcusW9/syndicate-manager#400): after Start with these three and after Send them,
+  // Today used to keep the last page's scroll, hiding Needs you and any urgent call in it.
+  const scrollAfter = async (what) => {
+    await page.waitForTimeout(200);
+    const y = await page.evaluate(() => window.scrollY);
+    if (y !== 0) problems.push(`Today opened scrolled ${y}px down after ${what} (a new screen should start at the top).`);
+  };
+  // Each step is named, so a failure says where it stopped instead of crashing with a bare stack.
+  let step = 'finding the founder pick';
+  try {
+    const founders = page.locator('[data-action="founder-toggle"]');
+    if (await founders.count() >= 3) {
+      for (let i = 0; i < 3; i++) { step = `picking founder ${i + 1}`; await founders.nth(i).click({ timeout: 10000 }); }
+      step = 'pressing Start with these three';
+      await page.locator('[data-action="found-crew"]').click({ timeout: 10000 }); // scrolls the long candidate list down to reach it
+      await scrollAfter('Start with these three');
+      step = 'opening the Jobs tab';
+      await page.locator('[data-action="nav"][data-id="jobs"]').filter({ visible: true }).first().click({ timeout: 10000 });
+      step = 'opening a job from the board';
+      await page.locator('.jobcard[data-action="open-job"]').filter({ visible: true }).first().click({ timeout: 15000 });
+      step = 'pressing Send them';
+      await page.locator('[data-action="send-job"]').filter({ visible: true }).first().click({ timeout: 15000 });
+      await scrollAfter('Send them');
+    } else problems.push('No founder pick on a fresh load: the scroll check (#400) could not run.');
+  } catch (e) {
+    problems.push(`scroll check (#400) stopped while ${step}: ${e.message.split('\n')[0]}`);
+  }
 } finally {
   await browser.close();
   server.kill();
