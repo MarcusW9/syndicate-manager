@@ -436,6 +436,37 @@ test('going loud makes the rest of the job a fight: every guard after it, and th
   assert.ok(checked >= 3, `checked ${checked} runs`);
 });
 
+test('going loud at the target still ends in a fight: the crew fights its way out to the van (2026-12-18)', () => {
+  // The report: the alarm went up at the target, the crew went loud, and the job just ended with no fight.
+  // Each run is stepped past its target incident; then the alarm goes up and the crew goes loud.
+  let checked = 0;
+  for (let seed = 1; seed <= 40 && checked < 6; seed++) {
+    let s = begin(seed, ['relay_courier', 'data_pull', 'protection'][seed % 3], ['stealth', 'tech', 'con'][seed % 3], { n: 4 });
+    const target = s.activeMission.queue.findIndex((q) => q.type === 'incident' && q.zone === 'target');
+    for (let g = 0; g < 300 && !s.activeMission.done && s.activeMission.step <= target; g++) {
+      if (s.activeMission.pending || s.activeMission.battle) { s = null; break; }
+      s = autoStep(s, { force: true });
+    }
+    if (!s || s.activeMission.done || s.activeMission.critical) continue;
+    s.activeMission.pending = { kind: 'alert' };
+    let t = M.resolvePending(s, 'loud');
+    const q = t.activeMission.queue.slice(t.activeMission.step);
+    assert.ok(q.some((x) => x.type === 'incident' && x.id === 'breakout' && x.zone === 'out'), `seed ${seed}: a fight out is queued`);
+    assert.ok(guardPosts(t.activeMission).some((p) => p.incident === 'breakout'), `seed ${seed}: its guards show on the plan`);
+    for (let g = 0; g < 300 && !t.activeMission.done && !t.activeMission.battle; g++) {
+      t = t.activeMission.pending ? M.resolvePending(t, M.describePending(t).choices.find((c) => c.exit)?.id ?? M.describePending(t).choices[0].id) : autoStep(t, { force: true });
+    }
+    if (t.activeMission.done) continue; // a crisis on the way out ended it first
+    const start = t.activeMission.events.filter((e) => e.kind === 'battle' && e.phase === 'start').at(-1);
+    assert.equal(start.from, 'breakout', `seed ${seed}: the fight is the way out`);
+    assert.equal(start.zone, 'out');
+    assert.equal(t.activeMission.battle.type, 'holdExtract', `seed ${seed}: hold until the van comes, then board`);
+    assert.equal(M.resolvePending(t, 'loud'), t, 'no second breakout from a stale answer');
+    checked++;
+  }
+  assert.ok(checked >= 3, `checked ${checked} runs`);
+});
+
 test('a loud run fights every guard in its way, not only the first (2026-12-10)', () => {
   let twice = 0; let runs = 0;
   for (let seed = 1; seed <= 60; seed++) {

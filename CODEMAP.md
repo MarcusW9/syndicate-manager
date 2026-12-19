@@ -36,7 +36,7 @@ How battles work (both engines, every number, the death rule): `docs/BATTLES.md`
 | stop, clue | a multi-map job's stops (`{ type: 'stop' }` then its crisis and a `{ type: 'clue' }`, the finale's queue spliced in at `finale`): `followStops` | `core/mission.js`, `core/multimap.js` |
 | crisis | `describeCrisis` / `chooseOption` (the player's or the orders' choice) | `core/mission.js` |
 | critical | `describeCritical` / `resolveCritical` (stabilise, extract, push on) | `core/mission.js` |
-| call-in | `describePending` / `resolvePending` (`am.pending`: `alert`, `injury`, `door`, `standoff`) | `core/mission.js` |
+| call-in | `describePending` / `resolvePending` (`am.pending`: `alert`, `injury`, `door`, `standoff`; Go loud queues a fight out, `queueBreakout`, 2026-12-18) | `core/mission.js` |
 | end | `finish` (pay, heat, reputation, growth, report), then `closeMission` | `core/mission.js` |
 
 `core/autorun.js` `autoStep` takes the next step the crew can take on its own; `needsPlayer` says when to stop for a call-in (a twist, a pull-out, or anyone bleeding out (`am.untreated`) always stops under "when it's risky", 2026-11-21, 2026-11-28 `pullsOut`; the call-in cards say so with `mission.js dyingLine`); `autoRun` plays a whole hands-off job. `core/mission.js` sections are marked `// --- name ---`; `grep -n "^// ---"` finds them.

@@ -498,6 +498,12 @@ export function runIncident(prev) {
     startFight(state, am, tpl, null, step.id, step.zone, incidentDifficulty(tpl, am, tpl.finaleFight), able);
     return state;
   }
+  // Gone loud: the way out is a fight, no roll (2026-12-18; queued by resolvePending, `queueBreakout`).
+  if (step.id === 'breakout') {
+    const inc = incidentById('breakout');
+    startBattle(state, am, tpl, inc, step.id, step.zone, incidentDifficulty(tpl, am, inc), able);
+    return state;
+  }
   // Once the crew has gone loud, what's left is a fight: a guard short of the target, the room to hold at it (core/battle.js).
   const id = loudIncident(am, step.id, step.zone, { [step.id]: incidentById(step.id) });
   const inc = incidentIn(id, tpl.district); // the district's own lines where written (slice 4)
@@ -683,6 +689,18 @@ export function describePending(state) {
   return { kind: am.pending.kind, text, choices, standby: engine2 ? null : standbyReady(state, am)?.handle ?? null, fight };
 }
 
+/**
+ * Once the crew goes loud, the way out is a fight (owner, 2026-12-18: "Go loud should definitely lead to a fight and sort of run and gun
+ * your way out"): a `breakout` step just past the way-out marker still ahead, or next if the crew is already past it. Not where an authored
+ * finale fight (already the way out) or a breakout is still to come.
+ */
+export function queueBreakout(am) {
+  const ahead = am.queue.slice(am.step);
+  if (ahead.some((q) => q.type === 'incident' && (q.id === 'finaleFight' || q.id === 'breakout'))) return;
+  const marker = am.queue.findIndex((q, i) => i >= am.step && q.type === 'zone' && q.zone === 'out');
+  am.queue.splice(marker >= 0 ? marker + 1 : am.step, 0, { type: 'incident', id: 'breakout', zone: 'out' });
+}
+
 /** Answer the decision: go loud or keep going, or take the exit (everyone comes home). */
 export function resolvePending(prev, optionId) {
   const am0 = prev.activeMission;
@@ -703,7 +721,8 @@ export function resolvePending(prev, optionId) {
     am.wentLoud = true;
     am.extraHeat += 2;
     am.alert = ALERT_MAX - 1;
-    const report = 'The crew went loud to finish it. Heat went up by 2.';
+    queueBreakout(am);
+    const report = 'The crew went loud to finish it. Heat went up by 2, and they will have to fight their way out.';
     record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: { heat: 2 } });
     am.report = [...(am.report ?? []), report];
   } else if (choice.id === 'standby' || choice.id === 'rescue') {

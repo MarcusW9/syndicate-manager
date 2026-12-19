@@ -139,8 +139,10 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   // The pickup is the way out: the authored finale, or a fight with nothing but the walk out queued afterwards.
   // A fight earlier in the run is a rout like the yard's: put them down, then carry on.
   const later = am.queue.slice(am.step + 1).some((q) => q.type !== 'zone' || q.zone !== 'out');
-  const wayOut = fightTypeOf(am.templateId) === 'holdExtract' && (id === 'finaleFight' || !later);
-  const type = fightTypeOf(am.templateId) === 'holdExtract' && !wayOut ? 'holdYard' : fightTypeOf(am.templateId);
+  // A loud run's breakout (mission.js queueBreakout, 2026-12-18) is always the way out: hold until the van comes, then board.
+  const breakout = id === 'breakout';
+  const wayOut = breakout || (fightTypeOf(am.templateId) === 'holdExtract' && (id === 'finaleFight' || !later));
+  const type = breakout ? 'holdExtract' : fightTypeOf(am.templateId) === 'holdExtract' && !wayOut ? 'holdYard' : fightTypeOf(am.templateId);
   const wheels = driver(state, am);
   const sb = type === 'holdExtract' ? standbyReady(state, am) : null; // standby rides with the van
   const ow = overwatchOf(overwatchOp(state, am), am.overwatch, zone);
@@ -150,7 +152,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   const rng = nextRng(state);
   const b = Fight.buildFight({
     type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
-    job: tpl.finaleFight && id !== 'finaleFight' ? null : tpl.id, waveKey: am.jobId, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
+    job: breakout || (tpl.finaleFight && id !== 'finaleFight') ? null : tpl.id, waveKey: am.jobId, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
@@ -169,7 +171,8 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
     if (op) { noteBowJob(op, 'incendiary'); am.incendiaryFought = [...(am.incendiaryFought ?? []), r.id]; }
   }
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;
-  const objective = id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
+  const objective = breakout ? `You went loud, so you fight your way out. Hold them off until the ${b.ride ?? 'van'} pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`
+    : id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
     : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`
     : type === 'holdYard' ? 'Put them down or break them: more keep coming.'
     : `The way out: this is the last stand before the ${b.ride ?? 'van'}. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`;
