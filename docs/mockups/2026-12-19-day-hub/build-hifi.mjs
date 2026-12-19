@@ -117,24 +117,24 @@ const D1 = D('hd', 0, overlayTech, '', '<b>Static</b> (Tech 16) blinds the corri
 const D2 = D('hd2', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> (Combat 15) drives over and goes up to 31.', '<span class="hm">35 min</span><span class="hm">A fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier raid one short</span>');
 
 // --- D, revised (owner: no red outline, attention on the info and the choices; B's faces brought into D's chips) ---
-const chip2 = ({ op, k, kind, t, stat: n, word, tone, on, note }) => `
+const chip2 = ({ op, k, kind, t, stat: n, word, tone, on, note, swap }) => `
   <button class="hc2 hc--${kind} ${on ? 'is-on' : ''}" aria-pressed="${on}">
-    <span class="hc2__pic">${op ? P(op, 44) : `<span class="hc2__exit">${exit}</span>`}</span>
+    <span class="hc2__pic">${op ? P(op, 44) : `<span class="hc2__exit">${exit}</span>`}${swap ? '<span class="hc2__swap" aria-label="Change who">⇄</span>' : ''}</span>
     <span class="hc2__t">${t}<small><span class="hc2__k">${k ? ic(k) : ''}${n ?? note}</span> · <em class="is-${tone}">${word}</em></small></span></button>`;
-const chips2 = (pick) => [
+const chips2 = (pick, force) => [
   { op: stat, k: 'tech', kind: 'tech', t: 'Loop cameras', stat: stat.stats.tech, word: 'Low', tone: 'low' },
   { op: velvet, k: 'stealth', kind: 'stealth', t: 'Wait it out', stat: velvet.stats.stealth, word: 'Even', tone: 'even' },
   { op: jax, k: 'combat', kind: 'force', t: 'Send Jax', stat: jax.stats.combat, word: 'High', tone: 'high' },
   { op: null, k: null, kind: 'out', t: 'Abandon job', note: 'No roll', word: 'Safe', tone: 'safe' },
-].map((c, i) => chip2({ ...c, on: i === pick })).join('');
-const Dr = (id, pick, overlay, extra, line, marks, kind, plain = false) => `
+].map((c, i) => chip2({ ...c, ...(i === 2 && force ? force : {}), on: i === pick })).join('');
+const Dr = (id, pick, overlay, extra, line, marks, kind, plain = false, force = null) => `
 <section class="hphone" id="${id}">
   ${top}
   <div class="hbody jx">
     <section class="jx-panel hcall hcall--calm">
       ${head('Velvet\'s hiding in a supply cupboard with the keycard. Two guards are checking the corridor door by door. "Four doors away," she whispers. "Three."')}
       ${mapD(overlay, extra)}
-      <div class="hchips">${chips2(pick)}</div>
+      <div class="hchips">${chips2(pick, force)}</div>
       <div class="hsum hsum--${kind} ${plain ? 'hsum--plain' : ''}"><div><div class="hpick__line">${line}</div><div class="hpick__marks">${marks}</div></div>
         <button class="btn btn--key hgo">Confirm<span class="btn__arr" aria-hidden="true">›</span></button></div>
     </section>
@@ -145,6 +145,46 @@ const D3 = Dr('hd3', 0, overlayTech, '', '<b>Static</b> loops the corridor camer
 const D4 = Dr('hd4', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over from the Stove Pier and fights up to floor 31. Velvet has to stay hidden until Jax gets there.', '<span class="hm">35 min</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier raid one short</span>', 'force');
 
 const D5 = Dr('hd5', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over from the Stove Pier and fights up to floor 31. Velvet has to stay hidden until Jax gets there.', '<span class="hm">35 min</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier raid one short</span>', 'force', true);
+
+
+// --- the swap list: tap a chip's face to change who does it. Three pools, each with its own price ---
+const wheels = by('Wheels'), stitch = by('Stitch');
+const RISK = { low: 'Low', moderate: 'Moderate', high: 'High', extreme: 'Extreme' };
+const row = ({ op, place, n, risk, time, cost, on, bad }) => `
+  <button class="sw ${on ? 'is-on' : ''}" aria-pressed="${on}">
+    <span class="sw__pic">${P(op, 44)}</span>
+    <span class="sw__t">${op.handle}<small>${place}</small></span>
+    <span class="sw__n"><span class="hc2__k">${ic('combat')}${n}</span><em class="is-${risk}">${RISK[risk]}</em></span>
+    <span class="sw__time">${time}<small class="${bad ? 'is-bad' : ''}">${cost}</small></span>
+  </button>`;
+const SW = `
+<section class="hphone hphone--sheet" id="hsw">
+  ${top}
+  <div class="hbody jx hdim">
+    <section class="jx-panel hcall hcall--calm">
+      ${head('Velvet\'s hiding in a supply cupboard with the keycard. Two guards are checking the corridor door by door. "Four doors away," she whispers. "Three."')}
+      ${mapD(overlayForce, token(jax, 18, 130, 'tok--run'))}
+    </section>
+  </div>
+  <div class="hsheet jx">
+    <div class="hsheet__grip"></div>
+    <div class="jx-ph"><h3 class="jx-ph__t"><span class="jx-ph__pre">Send help // </span>Fight up to floor 31</h3><span class="jx-ph__r">Combat roll</span></div>
+    <p class="hsheet__lead">Velvet has to stay hidden until help arrives. The longer help takes, the more time the guards have to find her.</p>
+    <div class="swg">On the job</div>
+    ${row({ op: stat, place: 'The van, outside', n: stat.stats.combat, risk: 'extreme', time: 'Now', cost: 'Cameras unwatched', bad: true })}
+    <div class="swg">Free today</div>
+    ${row({ op: wheels, place: 'The hideout', n: wheels.stats.combat, risk: 'high', time: '20 min', cost: 'No other cost' , on: true })}
+    ${row({ op: stitch, place: 'The hideout', n: stitch.stats.combat, risk: 'extreme', time: '20 min', cost: 'No other cost' })}
+    <div class="swg">On other work</div>
+    ${row({ op: jax, place: 'The Stove Pier', n: jax.stats.combat, risk: 'moderate', time: '35 min', cost: 'Pier raid short-handed', bad: true })}
+    <div class="hsheet__foot"><button class="btn hback">Cancel</button><button class="btn btn--key hgo">Send Wheels<span class="btn__arr" aria-hidden="true">›</span></button></div>
+  </div>
+</section>`;
+const overlayWheels = overlayForce.replace('From the Stove Pier · 35 min', 'From the hideout · 20 min');
+const SW2 = Dr('hsw2', 2, overlayWheels, token(wheels, 18, 130, 'tok--run'),
+  '<b>Wheels</b> drives over from the hideout and fights up to floor 31. Velvet has to stay hidden until Wheels gets there.',
+  '<span class="hm">20 min</span><span class="hm">Heat +1</span><span class="hm">Jax stays at the pier</span>', 'force', true,
+  { op: wheels, t: 'Send Wheels', stat: wheels.stats.combat, word: 'High', tone: 'high', swap: true });
 
 // --- the same call on a desktop, 1440 x 900: the game's top bar and sidebar, the map large on the left with the day's lanes, the call on the right ---
 const lane = (op, place, note, segs, tone = '') => `
@@ -292,6 +332,27 @@ body { background: #050607 !important; padding: 24px !important; margin: 0; disp
 .hsum .hpick__marks { margin-top: 6px; } .hsum .hgo { min-width: 112px; padding: 0 14px; }
 
 .hsum--plain { border-left: 1px solid #2c2a30; }
+.hc2__pic { position: relative; }
+.hc2__swap { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; display: grid; place-items: center; font: 700 12px system-ui; color: #0a0c0f; background: var(--k); }
+.hphone--sheet { position: relative; }
+.hdim { filter: brightness(.45) saturate(.7); pointer-events: none; }
+.hsheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 78%; overflow: auto; background: #111015; border-top: 1px solid #403b41; padding: 0 0 calc(12px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 40px rgba(0,0,0,.6); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
+.hsheet__grip { width: 40px; height: 4px; background: #403b41; margin: 8px auto 2px; }
+.hsheet .jx-ph__t { color: var(--dsp-teal); }
+.hsheet__lead { margin: 8px 14px 4px; font-size: 14px; color: #b9b3bb; }
+.swg { margin: 12px 14px 4px; font: 600 12px Rajdhani, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #8a828b; }
+.sw { --k: var(--k-force); width: calc(100% - 20px); margin: 0 10px 6px; display: grid; grid-template-columns: 50px 1fr auto 96px; gap: 10px; align-items: center; min-height: 56px; padding: 0 10px 0 0; text-align: left; color: inherit;
+  background: #17161b; border: 1px solid #2c2a30; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.sw__pic { align-self: stretch; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #0d0c10; border-right: 1px solid #2c2a30; }
+.sw__pic svg.portrait { width: 50px; height: 50px; display: block; }
+.sw__t { font: 700 16px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; line-height: 1.1; } .sw__t small { display: block; font: 500 12px system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #8a828b; margin-top: 2px; }
+.sw__n { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font: 700 13px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; } .sw__n em { font-style: normal; }
+.sw__time { font: 700 16px Rajdhani, sans-serif; letter-spacing: .06em; text-align: right; line-height: 1.1; } .sw__time small { display: block; font: 500 11px system-ui, sans-serif; color: #8a828b; margin-top: 2px; } .sw__time small.is-bad { color: #ff8f86; }
+.is-moderate { color: #e2a23f; } .is-extreme { color: #ff5a50; }
+.sw.is-on { border-color: var(--k); background: color-mix(in srgb, var(--k) 10%, #17161b); box-shadow: inset 0 0 0 1px var(--k); }
+.hsheet__foot { display: flex; gap: 10px; justify-content: flex-end; padding: 10px 12px 4px; } .hsheet__foot .btn { min-height: 44px; } .hback { padding: 0 16px; }
+
 .hdesk { width: 1440px; height: 900px; display: flex; flex-direction: column; overflow: hidden; color: var(--text);
   --k-tech: #3de8d8; --k-stealth: #a9b6ff; --k-force: #ff7a70; --k-out: #8a828b;
   background: #0a0c0f linear-gradient(rgba(61,232,216,.025) 1px, transparent 1px) 0 0 / 32px 32px; font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
@@ -328,5 +389,5 @@ writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html
 <!-- Built by build-hifi.mjs; do not edit by hand. Mockup only. -->
 <link rel="stylesheet" href="../../../src/ui/styles.css">
 <style>${css}</style></head>
-<body>${B}${D1}${D2}${D3}${D4}${D5}${DK}</body></html>`);
+<body>${B}${D1}${D2}${D3}${D4}${D5}${SW}${SW2}${DK}</body></html>`);
 console.log('wrote callcards-hifi.html');

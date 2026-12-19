@@ -97,3 +97,14 @@ Open, and not wording, so they belong to the designer:
 - The map labels Velvet's spot "Server room" while the scene says a cupboard.
 - "Apex Tower" isn't canon (it goes through add-lore before it ships).
 - No option uses Velvet's best stat, Social 16 (a "Talk her way out" option?).
+
+## Swapping the helper (same day, later)
+
+The owner asked how the game picks who can help, and whether people nearby or doing nothing could be offered too. Today a crisis only uses the job's own crew: the best on it for the choice's stat (`bestFor` in `core/mission.js`). This round mocks up the alternative: tap the face on a chip to change who does it.
+
+| File | What it shows |
+| --- | --- |
+| `22-swap-list.png` | A sheet over the dimmed call, listing everyone who could fight up to floor 31, grouped by what pulling them costs. **On the job:** Static, now, but the cameras go unwatched. **Free today:** Wheels and Stitch at the hideout, 20 min, no other cost. **On other work:** Jax at the Stove Pier, 35 min, and the pier raid goes short-handed. Each row has the stat and the risk word (the game's own words: Low, Moderate, High, Extreme). |
+| `23-swap-after.png` | The call after picking Wheels: the chip reads "Send Wheels" and has a ⇄ badge on the face (it can be changed), the map route comes from the hideout, and the tags say "Jax stays at the pier". |
+
+The sheet's copy went through the `writer-reviewer`. The risk words are placeholders: the real ones would come from the roll's odds and would allow for travel time (a longer trip gives the guards more time). The earlier screens' "Even" is an older placeholder for Moderate.
