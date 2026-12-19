@@ -69,4 +69,19 @@ Target 0.8. If the judge can't agree with itself, it can't agree with the owner.
 - Both runs again caught 19 of 19 planted faults.
 - Still hard to apply: one fault (slang) losing points on U, J and F together; the "about 40 words" limit for L on teaching lines of 44 to 48 words that keep to one idea a sentence; C on rules the code doesn't have yet.
 
-**The owner against the judge:** waiting for `owner.csv`.
+**The owner against the judge (2026-12-19).** The owner scored all 60: L42 to L60 as criteria, the rest as a verdict and a note ("The quick way"). Run against the updated-rubric judge runs:
+
+| | U | J | C | P | L | F | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| owner vs judge-v2-1 | 0.61 | 0.61 | 1.00 (6 lines) | 0.63 | 0.30 | 0.40 | **0.31** |
+| owner vs judge-v2-2 | 0.56 | 0.79 | 1.00 (6 lines) | 0.26 | 0.53 | 0.27 | **0.30** |
+
+The verdict's kappa is 0.30 to 0.31 ("fair"), short of the 0.7 target. The per-criterion numbers rest on few lines (the owner named a criterion on 19 to 29). The disagreements split three ways:
+
+1. **The owner is stricter on how a line reads (about 21 lines: owner Fix, judge Ship).** These are game lines and session drafts that are clear and correct but stop-start, oddly worded or off the house voice: "the room only sleeps three", "starting out", "a letter on a face", "the read", "Nobody is carrying these", "Watch live lets you", "12.5% faster or what?". The rubric lets a clear, correct line ship however it reads. This is the main gap.
+2. **The judge catches what reading alone can't (5 planted lines: owner Ship, judge Rewrite).** Wrong facts (L12 capsules "twice as fast", L53 the Elders' Table wage): only the code can tell. The owner doubted four other lines and three of them were planted wrong (L15, L31, L32); L57 is right.
+3. **Real differences of taste (to settle in the rubric):** a warm line that says nothing about the button it points at (L38: owner "Great", judge Rewrite); long but followable sentences (L35, L58: owner fine or L 1, judge Rewrite at L 0); a bare number readout (L55: owner "fine maybe", judge Rewrite).
+
+**A judge miss:** both runs scored L16 and L43 ("switch tips on in Settings") C = 2, but the game has no Settings screen. The rubric's "C when the rule isn't built yet" gap.
+
+
