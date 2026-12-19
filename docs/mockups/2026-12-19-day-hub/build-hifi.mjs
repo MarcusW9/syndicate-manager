@@ -23,8 +23,8 @@ const top = `
   <header class="hbar"><div class="hclock"><span class="hdot"></span><b>16:05</b><span>Paused</span></div>
     <div class="hspeed"><span class="on">❚❚</span><span>1×</span><span>3×</span><span>Next ⏭</span></div></header>`;
 const head = (scene) => `
-  <div class="jx-ph"><h3 class="jx-ph__t"><span class="jx-ph__pre">Call // </span>Apex Tower, floor 31</h3><span class="jx-ph__r hwhen">Your call</span></div>
-  <div class="hhead"><h2>Velvet's pinned down</h2><p>${scene}</p></div>`;
+  <div class="jx-ph"><h3 class="jx-ph__t"><span class="jx-ph__pre">Call-in // </span>Apex Tower, floor 31</h3><span class="jx-ph__r hwhen">Your call</span></div>
+  <div class="hhead"><h2>Guards closing on Velvet</h2><p>${scene}</p></div>`;
 const tabs = `<nav class="htabs"><span class="on">Today</span><span>City</span><span>Tong</span><span>Roster</span><span>Jobs</span></nav>`;
 const scene = 'Velvet\'s in a supply cupboard with the keycard. Two guards, door by door. "Four doors away," she whispers. "Three."';
 
@@ -101,7 +101,7 @@ const D = (id, pick, overlay, extra, line, marks) => `
   ${top}
   <div class="hbody jx">
     <section class="jx-panel hcall">
-      ${head('Two guards, door by door. "Four doors away," she whispers. "Three."')}
+      ${head('Velvet\'s hiding in a supply cupboard with the keycard. Two guards are checking the corridor door by door. "Four doors away," she whispers. "Three."')}
       ${mapD(overlay, extra)}
       <div class="hchips">${chips(pick)}</div>
       <div class="hpick hpick--d">
@@ -114,7 +114,7 @@ const D = (id, pick, overlay, extra, line, marks) => `
   ${tabs}
 </section>`;
 const D1 = D('hd', 0, overlayTech, '', '<b>Static</b> (Tech 16) blinds the corridor from the van.', '<span class="hm">No travel</span><span class="hm">If it fails: Velvet\'s spotted</span>');
-const D2 = D('hd2', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> (Combat 15) drives over and goes up to 31.', '<span class="hm">35 min</span><span class="hm">A fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Stove Pier short at 19:00</span>');
+const D2 = D('hd2', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> (Combat 15) drives over and goes up to 31.', '<span class="hm">35 min</span><span class="hm">A fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier raid one short</span>');
 
 // --- D, revised (owner: no red outline, attention on the info and the choices; B's faces brought into D's chips) ---
 const chip2 = ({ op, k, kind, t, stat: n, word, tone, on, note }) => `
@@ -125,14 +125,14 @@ const chips2 = (pick) => [
   { op: stat, k: 'tech', kind: 'tech', t: 'Loop cameras', stat: stat.stats.tech, word: 'Low', tone: 'low' },
   { op: velvet, k: 'stealth', kind: 'stealth', t: 'Wait it out', stat: velvet.stats.stealth, word: 'Even', tone: 'even' },
   { op: jax, k: 'combat', kind: 'force', t: 'Send Jax', stat: jax.stats.combat, word: 'High', tone: 'high' },
-  { op: null, k: null, kind: 'out', t: 'Walk out', note: 'No roll', word: 'Safe', tone: 'safe' },
+  { op: null, k: null, kind: 'out', t: 'Abandon job', note: 'No roll', word: 'Safe', tone: 'safe' },
 ].map((c, i) => chip2({ ...c, on: i === pick })).join('');
 const Dr = (id, pick, overlay, extra, line, marks, kind, plain = false) => `
 <section class="hphone" id="${id}">
   ${top}
   <div class="hbody jx">
     <section class="jx-panel hcall hcall--calm">
-      ${head('Two guards, door by door. "Four doors away," she whispers. "Three."')}
+      ${head('Velvet\'s hiding in a supply cupboard with the keycard. Two guards are checking the corridor door by door. "Four doors away," she whispers. "Three."')}
       ${mapD(overlay, extra)}
       <div class="hchips">${chips2(pick)}</div>
       <div class="hsum hsum--${kind} ${plain ? 'hsum--plain' : ''}"><div><div class="hpick__line">${line}</div><div class="hpick__marks">${marks}</div></div>
@@ -141,10 +141,10 @@ const Dr = (id, pick, overlay, extra, line, marks, kind, plain = false) => `
   </div>
   ${tabs}
 </section>`;
-const D3 = Dr('hd3', 0, overlayTech, '', '<b>Static</b> loops the corridor cameras from the van.', '<span class="hm">No travel</span><span class="hm">Fail: Velvet\'s spotted</span>', 'tech');
-const D4 = Dr('hd4', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over and fights up to Velvet on floor 31.', '<span class="hm">35 min</span><span class="hm">Fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier short at 19:00</span>', 'force');
+const D3 = Dr('hd3', 0, overlayTech, '', '<b>Static</b> loops the corridor cameras from the van, so Velvet can slip out behind the guards unseen. If it fails, the cameras catch her leaving.', '<span class="hm">Starts now</span>', 'tech');
+const D4 = Dr('hd4', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over from the Stove Pier and fights up to floor 31. Velvet has to stay hidden until Jax gets there.', '<span class="hm">35 min</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier raid one short</span>', 'force');
 
-const D5 = Dr('hd5', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over and fights up to Velvet on floor 31.', '<span class="hm">35 min</span><span class="hm">Fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier short at 19:00</span>', 'force', true);
+const D5 = Dr('hd5', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over from the Stove Pier and fights up to floor 31. Velvet has to stay hidden until Jax gets there.', '<span class="hm">35 min</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier raid one short</span>', 'force', true);
 
 // --- the same call on a desktop, 1440 x 900: the game's top bar and sidebar, the map large on the left with the day's lanes, the call on the right ---
 const lane = (op, place, note, segs, tone = '') => `
@@ -167,15 +167,15 @@ const DK = `
         <div class="dkmap__plan">${mapD(overlayForce, token(jax, 18, 130, 'tok--run')).replace('class="hmap"', 'class="hmap hmap--big"')}</div>
         <div class="dklanes">
           <div class="dkticks"><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span></div>
-          ${lane(velvet, 'Apex Tower 2/4', 'Pinned on 31', seg(12.5, 6, 'trav') + seg(18.5, 32, 'redw'), 'is-call')}
+          ${lane(velvet, 'Apex Tower 2/4', 'Hiding on 31', seg(12.5, 6, 'trav') + seg(18.5, 32, 'redw'), 'is-call')}
           ${lane(stat, 'The van', 'Glass Heights', seg(12.5, 6, 'trav') + seg(18.5, 32, 'tealw'))}
           ${lane(jax, 'The Stove Pier', 'Raid 19:00', seg(0, 100, 'ambw') + seg(68.75, 10, 'redw'), 'is-raid')}
         </div>
       </section>
       <section class="jx-panel hcall hcall--calm dkcall">
-        ${head('Security doubled back. Velvet\'s in a supply cupboard with the keycard; two guards are working down the corridor, door by door. "Four doors away," she whispers. "Three."')}
+        ${head('Security came back for a second sweep. Velvet\'s hiding in a supply cupboard with the keycard, and two guards are checking the corridor door by door. "Four doors away," she whispers. "Three."')}
         <div class="hchips">${chips2(2)}</div>
-        <div class="hsum hsum--force hsum--plain"><div><div class="hpick__line"><b>Jax</b> drives over and fights up to Velvet on floor 31.</div><div class="hpick__marks"><span class="hm">35 min</span><span class="hm">Fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Stove Pier short at 19:00</span></div></div>
+        <div class="hsum hsum--force hsum--plain"><div><div class="hpick__line"><b>Jax</b> drives over from the Stove Pier and fights up to floor 31. Velvet has to stay hidden until Jax gets there.</div><div class="hpick__marks"><span class="hm">35 min</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier raid one short</span></div></div>
           <button class="btn btn--key hgo">Confirm<span class="btn__arr" aria-hidden="true">›</span></button></div>
       </section>
     </div>

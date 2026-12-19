@@ -73,3 +73,27 @@ The owner: "What does goes up to 31 mean", "can the Jax drives over container lo
 | --- | --- |
 | `17-hifi-d2-plain-block.png` | Revised D with the pick's block on a plain hairline, no coloured left edge: the picked chip alone carries the colour. |
 | `18-hifi-desktop.png` | 1440×900 in the game's desktop frame (top bar, the sidebar of tabs). The top bar holds the clock and its controls. On the left the day: the site plan large, with the day's lanes under it (who's where, 08 to 24, now marked). On the right the call: title and scene, the four chips with larger portraits, the pick's block (plain) and Confirm. On a desktop the map and the call sit side by side, so the map never has to give way to the choices. |
+
+## The copy, through the writer-reviewer (same day, later)
+
+The owner: "Is that going to be real copy, have the copy judgers check against it as the flow isnt great". It was placeholder. The `writer-reviewer` agent's main points:
+- The phone scene never said where Velvet was or that she had the keycard.
+- "Pinned down" means under fire, and nobody is shooting.
+- "Walk out" read as walking into the guards.
+- The summaries only repeated the chip; they should say why the option works and what a failure means.
+
+Applied: "Call-in //" header, the title "Guards closing on Velvet", the full scene on the phone, the chip "Abandon job", and summaries that say how the option works and what failure means. The tags now carry time and cost ("Starts now", "35 min", "Heat +1", "Pier raid one short"). 15–18 keep the earlier wording for comparison.
+
+| File | What it shows |
+| --- | --- |
+| `19-copy-loop.png` | Loop cameras picked, new copy. |
+| `20-copy-send-jax.png` | Send Jax picked, new copy, the plain block. |
+| `21-copy-desktop.png` | The desktop with the new copy. |
+
+Open, and not wording, so they belong to the designer:
+- What each failure actually does.
+- Whether Velvet rolls to stay hidden during Jax's 35 minutes.
+- Whether abandoning costs heat.
+- The map labels Velvet's spot "Server room" while the scene says a cupboard.
+- "Apex Tower" isn't canon (it goes through add-lore before it ships).
+- No option uses Velvet's best stat, Social 16 (a "Talk her way out" option?).
