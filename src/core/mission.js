@@ -59,7 +59,7 @@ import { HOME_HALL } from '../data/halls.js';
 import { crewOf, actors, overwatchOp, standbyOp, standbyReady, driver, onJob, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
-import { describeFightPending, fightChoices, fightSnapshot, startFight, canClear } from './runfight.js';
+import { describeFightPending, fightChoices, fightSnapshot, startFight, canClear, fightTypeOf, wayOutHelpers } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
 export { sendHelp } from './runfight.js';
 import { noteOverwatchJob, noteBowJob } from './specialisations.js';
@@ -498,9 +498,11 @@ export function runIncident(prev) {
     startFight(state, am, tpl, null, step.id, step.zone, incidentDifficulty(tpl, am, tpl.finaleFight), able);
     return state;
   }
-  // Gone loud: the way out is a fight, no roll (2026-12-18; queued by resolvePending, `queueBreakout`).
+  // Gone loud: the way out is a fight, no roll (2026-12-18; queued by resolvePending, `queueBreakout`). On the new engine the player first
+  // picks how (2026-12-19): the 'wayout' call-in (run and gun, dig in for backup, or slip out); resolvePending starts the fight.
   if (step.id === 'breakout') {
     const inc = incidentById('breakout');
+    if (fightTypeOf(am.templateId) && !am.raid) { am.pending = { kind: 'wayout' }; return state; }
     startBattle(state, am, tpl, inc, step.id, step.zone, incidentDifficulty(tpl, am, inc), able);
     return state;
   }
@@ -676,6 +678,12 @@ export function describePending(state) {
   if (am.pending.kind === 'dilemma') return describeFightPending(state); // engine 2's authored call-ins (core/runfight.js)
   const patient = am.pending.opId ? opById(state, am.pending.opId) : null;
   const engine2 = am.battle?.engine === 2; // its standby rides with the van, so no "send standby in"
+  if (am.pending.kind === 'wayout') {
+    const tpl = templateById(am.templateId);
+    const helpers = wayOutHelpers(state, am, tpl).map(({ op, delay }) => ({ handle: op.handle, delay }));
+    const choices = decisionChoices(am.pending, { helpers, ride: tpl.pickup ?? 'van' }).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : null }));
+    return { kind: 'wayout', text: fill(incidentIn('breakout', tpl.district).text, state, am), choices, standby: null, fight: null, helpers };
+  }
   const text = am.pending.kind === 'alert'
     ? 'They know you\'re here. Lights are coming on and someone is shouting into a radio.'
     : am.pending.kind === 'door' ? (engine2 ? lineText('callin.deathsDoor', { who: patient?.handle ?? 'Someone' }) : `${patient?.handle ?? 'Someone'} is down and bleeding. They'll live if you get them out now.`)
@@ -691,20 +699,47 @@ export function describePending(state) {
 
 /**
  * Once the crew goes loud, the way out is a fight (owner, 2026-12-18: "Go loud should definitely lead to a fight and sort of run and gun
- * your way out"): a `breakout` step just past the way-out marker still ahead, or next if the crew is already past it. Not where an authored
+ * your way out"): a `breakout` step just before the way-out marker still ahead, or next if the crew is already past it. Not where an authored
  * finale fight (already the way out) or a breakout is still to come.
  */
 export function queueBreakout(am) {
   const ahead = am.queue.slice(am.step);
   if (ahead.some((q) => q.type === 'incident' && (q.id === 'finaleFight' || q.id === 'breakout'))) return;
   const marker = am.queue.findIndex((q, i) => i >= am.step && q.type === 'zone' && q.zone === 'out');
-  am.queue.splice(marker >= 0 ? marker + 1 : am.step, 0, { type: 'incident', id: 'breakout', zone: 'out' });
+  // Before the marker (2026-12-19): the fight starts where they went loud and the map walks them out after it, not to the van first and back.
+  am.queue.splice(marker >= 0 ? marker : am.step, 0, { type: 'incident', id: 'breakout', zone: 'out' });
+}
+
+/** Answer the way-out call-in (2026-12-19): start the fight the way the player picked, or slip out (an exit: no pay, everyone home). */
+function resolveWayOut(prev, optionId) {
+  const view = describePending(prev);
+  const choice = view?.choices.find((c) => c.id === optionId);
+  if (!choice) return prev;
+  const state = copyStepState(prev);
+  const am = state.activeMission;
+  const tpl = templateById(am.templateId);
+  const why = takeWhy(am);
+  if (choice.exit) {
+    exitRun(state, am, { text: view.text, choice: choice.label, why, report: 'They left the goods behind and slipped out before the fight found them.' });
+    return state;
+  }
+  const report = choice.id === 'run' ? 'They ran and gunned their way out.' : `They dug in and sent for ${view.helpers.map((h) => h.handle).join(' and ')}.`;
+  record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: {} });
+  am.report = [...(am.report ?? []), report];
+  am.log.push({ kind: 'choice', text: choice.label });
+  am.pending = null;
+  const able = actors(state, am);
+  if (!able.length) { exitRun(state, am, { text: 'Nobody left who can carry on.', choice: 'The crew pull out', report: 'With nobody left standing to finish it, the crew pulled out.' }); return state; }
+  const inc = incidentById('breakout');
+  startFight(state, am, tpl, inc, 'breakout', 'out', incidentDifficulty(tpl, am, inc), able, { mode: choice.id });
+  return state;
 }
 
 /** Answer the decision: go loud or keep going, or take the exit (everyone comes home). */
 export function resolvePending(prev, optionId) {
   const am0 = prev.activeMission;
   if (!am0?.pending) return prev;
+  if (am0.pending.kind === 'wayout') return resolveWayOut(prev, optionId);
   const choices = am0.pending.kind === 'dilemma' ? fightChoices(am0.pending, am0.battle) : decisionChoices(am0.pending, { patient: am0.pending.opId ? opById(prev, am0.pending.opId) : null, standby: am0.battle?.engine === 2 ? null : standbyReady(prev, am0), raid: !!am0.raid, engine2: am0.battle?.engine === 2, canClear: am0.battle?.engine === 2 && canClear(am0.battle, am0.pending.opId) });
   const choice = choices.find((c) => c.id === optionId);
   if (!choice) return prev;

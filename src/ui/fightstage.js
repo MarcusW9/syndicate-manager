@@ -31,7 +31,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -101,7 +101,21 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   // warm light from the way in, held a moment before they run in (below, from the van point, the hall's back way).
   const helping = (cue.lines ?? []).some((l) => l.key === 'helpIn');
   const helpers = new Set((cue.lines ?? []).filter((l) => l.key === 'helpIn').map((l) => l.actor));
-  if (helping) { push({ do: 'helpDoor', at: stage.door ?? stage.van, dur: ms(MS.helpDoor) }); adv(MS.helpDoor); }
+  // Dig in's arrival (2026-12-19, the owner's pick: "a zoom in on an enemy, then them getting shot out of camera, then us seeing our guys come
+  // in"): no door light. The camera closes on the one help will drop, the shot comes in from beyond the map's edge, then the helpers run in
+  // (below) and the camera finds them.
+  const helpShot = helping ? (cue.lines ?? []).find((l) => (l.helpShot || l.key === 'helpShot' || l.key === 'helpShotSaves') && l.guard != null && units[enemyId(l.guard)]) : null;
+  if (helpShot) {
+    const to = enemyId(helpShot.guard);
+    const door = stage.door ?? stage.van; const at = units[to].at;
+    const d = Math.hypot(door[0] - at[0], door[1] - at[1]) || 1;
+    const from = [door[0] + ((door[0] - at[0]) / d) * 140, door[1] + ((door[1] - at[1]) / d) * 140]; // beyond the way in: out of frame
+    push({ do: 'helpAim', dur: ms(MS.helpAim) });
+    push({ do: 'camera', focus: [to], close: true });
+    adv(MS.helpAim);
+    push({ do: 'helpShot', from, to, fell: !!helpShot.dropped, amount: helpShot.hpDamage ?? 0, dur: ms(MS.helpShot) });
+    adv(MS.helpShot);
+  } else if (helping) { push({ do: 'helpDoor', at: stage.door ?? stage.van, dur: ms(MS.helpDoor) }); adv(MS.helpDoor); }
   // 1. Re-stance: arrivals run in from their door (enemies) or the van (the standby); everyone else takes the round's place.
   let moved = 0;
   for (const [id, u] of Object.entries(units)) {
@@ -120,6 +134,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   adv(moved);
   // The raiders nearest the help falter as it comes in: a shudder, no word (their card is spent, so no threat line points from them).
   for (const l of (cue.lines ?? []).filter((x) => x.key === 'helpFalter')) push({ do: 'falter', ids: (l.enemies ?? []).map(enemyId).filter((id) => units[id]) });
+  if (helpShot) { push({ do: 'camera', focus: [...helpers].filter((id) => units[id]) }); adv(MS.helpReveal); push({ do: 'camera', focus: null }); }
   if (helping) push({ do: 'helpDone', dur: 0 });
   // Orders in motion: a protector leans towards who they cover, a medic towards the patient (a gesture, not a new spot).
   let leant = false;
@@ -679,14 +694,14 @@ export function createStage(svg, deps) {
     }, AMBIENT_MS * (deps.pace() === 'fast' ? PACE_K.fast : 1));
   }
   // The camera: the whole fight, or pushed in on a few (a spotlight, a special move).
-  function look(ids) {
+  function look(ids, { close = false } = {}) {
     const list = ids ? ids.map((id) => pos(id)).filter(Boolean) : Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at);
     // Under the letterbox bars, leave room above and below so nobody the camera is about sits behind a bar.
     if (list.length && mapBox?.classList.contains('fs-letterbox')) {
       const ys = list.map((p) => p[1]); const x = list[0][0];
       list.push([x, Math.min(...ys) - 24], [x, Math.max(...ys) + 24]);
     }
-    if (list.length) deps.frame(list, { tight: !!ids });
+    if (list.length) deps.frame(list, { tight: !!ids, close });
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1763,6 +1778,19 @@ export function createStage(svg, deps) {
         gone(node('circle', { class: 'fs-doorflash', cx: at[0], cy: at[1], r: 22 }), 400);
         break;
       }
+      case 'helpAim': if (s.dur && !deps.reduced()) cinema(true); break;
+      case 'helpShot': {
+        const b = pos(s.to);
+        if (!b) break;
+        tracer(s.from, b, { hit: true, dur: 140, wide: [0, 0] });
+        setTimeout(() => {
+          const g = host(s.to);
+          struck(g); flash(b, 'sp-flash--hit');
+          if (s.amount) damageNumber(b, s.amount, true);
+          if (s.fell) { knockout(b); setStance(s.to, 'down'); drawn[s.to] = { ...drawn[s.to], stance: 'down' }; body(b, s.to); pips(s.to, 0, null); setTimeout(() => float(b, word('stage.out'), 'is-down is-ko'), 220); }
+        }, deps.reduced() ? 0 : 140);
+        break;
+      }
       case 'falter': for (const id of s.ids ?? []) { const g = host(id); if (g) { g.classList.add('fs-falter'); setTimeout(() => g.classList.remove('fs-falter'), 950); } } break;
       case 'helpDone': setTimeout(() => cinema(false), 900); break;
       case 'fallEnd': cinema(false); unspot(); svg.classList.remove('fs-falling'); break;
@@ -2039,7 +2067,7 @@ export function createStage(svg, deps) {
         break;
       }
       case 'say': deps.say?.({ when: clockText(s.round, s.clock), tier: s.tier, text: s.key ? `${word(s.key, s.slots)} ${s.texts.join(' ')}` : s.texts.join(' ') }); break;
-      case 'camera': if (!deps.reduced() && deps.pace() !== 'resolve') look(s.focus); break;
+      case 'camera': if (!deps.reduced() && deps.pace() !== 'resolve') look(s.focus, { close: !!s.close }); break;
       default: break;
     }
   }

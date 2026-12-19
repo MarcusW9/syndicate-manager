@@ -123,7 +123,7 @@ export function bestSave({ victim, able, overwatch, overwatchOp, zone, diff }) {
  * (slice 3): at max alert they can join the inside team (the alert stays up); for someone badly
  * hurt they can go in, get them out and take their place.
  */
-export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false, canClear = false } = {}) {
+export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false, canClear = false, helpers = [], ride = 'van' } = {}) {
   // A fight's call-ins (slice 6; core/battle.js). At death's door the safe way is listed first.
   // In a raid on a hall (core/raids.js) pulling back is walking out the back: the hall's costs.
   const pullBack = raid ? 'Everyone gets out the back stairs (a parting shot can hurt, never kill). We lose what was kept there, pay for repairs, and the hall is shut for a week.'
@@ -146,6 +146,18 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
       { id: 'out', label: raid ? 'Walk out the back' : 'Pull back', cost: pullBack, exit: true },
     ];
   }
+  // The way out after going loud (2026-12-19, the owner's picks; docs/mockups/2026-12-19-run-and-gun): run for it and watch, or dig in while
+  // runners come from home (offered only with someone free to send), or leave the goods and slip out.
+  if (pending.kind === 'wayout') {
+    const names = helpers.map((h) => h.handle);
+    const who = names.length === 2 ? `${names[0]} and ${names[1]}` : names[0];
+    const soonest = Math.min(...helpers.map((h) => h.delay));
+    return [
+      { id: 'run', label: 'Run and gun', cost: `They push for the ${ride} now, cover to cover, and you watch. Anyone who goes down is carried, and nobody is left behind. More of them get hurt on the way.` },
+      ...(helpers.length ? [{ id: 'hold', label: 'Dig in and send for backup', cost: `They hold here while ${who} come${names.length === 1 ? 's' : ''} from home (${soonest === 1 ? 'next round' : `in ${soonest} rounds`}). You give the orders, and ${names.length === 1 ? 'they share' : 'the two of them share'} the danger.` }] : []),
+      { id: 'out', label: 'Drop it and slip out', cost: 'They leave what they came for and get out quietly. Everyone comes home, but there is no pay.', exit: true },
+    ];
+  }
   if (pending.kind === 'alert') {
     return [
       ...(standby ? [{ id: 'standby', label: `Call ${standby.handle} in from standby`, cost: 'They join the team: one more to back up rolls and pull someone out of trouble. The alert stays up.' }] : []),
@@ -164,7 +176,7 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
  * What standing orders do at a decision when the crew doesn't call you (core/autorun.js ORDERS).
  * Steady and Committed crews use standby when they have one; Cautious crews pull out (owner, 2026-10-27).
  */
-export function ordersDecision(kind, ordersId, { standby = false, canClear = false, cleared = 0 } = {}) {
+export function ordersDecision(kind, ordersId, { standby = false, canClear = false, cleared = 0, helpers = false } = {}) {
   const cautious = ordersId === 'cautious';
   // Nobody's orders leave someone on the floor: only the player can choose to keep fighting over them. In a fight-2 fight
   // (canClear, 2026-12-15) Steady crews drag the first one down into cover and fight on one short, and pull back if a second
@@ -176,6 +188,11 @@ export function ordersDecision(kind, ordersId, { standby = false, canClear = fal
     return { id: 'out', why: 'Someone went down, and nobody\'s orders leave a friend on the floor.' };
   }
   if (kind === 'standoff') return BATTLE.orders[ordersId]?.press ? { id: 'press', why: 'Committed orders: they pushed past the guards still standing.' } : { id: 'out', why: 'The guards were still standing, and the orders said not to force it.' };
+  // The way out (2026-12-19): Committed crews run for it; the others dig in when someone can come, and run when nobody can.
+  if (kind === 'wayout') {
+    if (ordersId !== 'committed' && helpers) return { id: 'hold', why: 'They dug in and sent for help from home.' };
+    return { id: 'run', why: ordersId === 'committed' ? 'Committed orders: they ran for it.' : 'Nobody was free to come, so they ran for it.' };
+  }
   if (kind === 'alert') {
     if (standby && !cautious) return { id: 'standby', why: 'They were blown, so they called standby in from the van.' };
     return ordersId === 'committed' ? { id: 'loud', why: 'Committed orders: they went loud to finish it.' } : { id: 'out', why: 'They were blown, and the orders said not to force it.' };

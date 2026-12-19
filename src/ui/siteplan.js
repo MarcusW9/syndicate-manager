@@ -23,17 +23,20 @@ const pts = (list) => list.map((p) => p.join(',')).join(' ');
 export const TOKEN_REACH = 16;
 /** How far past the site's edge a fight camera may look (the map's dark ground goes on). */
 export const EDGE_PAD = 16;
+const CLOSE_MIN = 84; // a close-up's narrower side, in site units
+const CLOSE_PAST = 60; // how far a close-up may run past the site's edge to keep its subject centred
 
 /**
  * The fight camera: a box round every spot in the fight, as wide as the map is drawn (ar, width
  * over height), at least 150 x 100, with room for the tokens. It may run up to EDGE_PAD past the
  * site's edge so a token standing near it is never cut in half (owner's capture, 2026-11-03).
  */
-export function frameFight(pts, ar = 1.5, H = 240) {
+export function frameFight(pts, ar = 1.5, H = 240, { close = false } = {}) {
   if (!pts.length) return null;
   const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
   let [x0, y0, x1, y1] = [Math.min(...xs) - 22, Math.min(...ys) - 24, Math.max(...xs) + 22, Math.max(...ys) + 22];
-  let w = Math.max(x1 - x0, 150); let h = Math.max(y1 - y0, 100);
+  // A close-up (the help's shot, 2026-12-19): a smaller box, centred on its subject even at the site's edge.
+  let w = Math.max(x1 - x0, close ? CLOSE_MIN : 150); let h = Math.max(y1 - y0, close ? CLOSE_MIN * 2 / 3 : 100);
   if (w / h > ar) h = w / ar; else w = h * ar;
   w = Math.min(w, W + 2 * EDGE_PAD); h = Math.min(h, H + 2 * EDGE_PAD);
   const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
@@ -45,6 +48,7 @@ export function frameFight(pts, ar = 1.5, H = 240) {
     v = clamp(v, hi + TOKEN_REACH - size, lo - TOKEN_REACH);
     return clamp(v, -EDGE_PAD, span + EDGE_PAD - size);
   };
+  if (close) { const c = (v, size, span) => Math.max(-CLOSE_PAST, Math.min(span + CLOSE_PAST - size, v - size / 2)); return [c(cx, w, W), c(cy, h, H), w, h]; }
   x0 = place(cx, w, W, Math.min(...xs), Math.max(...xs));
   y0 = place(cy, h, H, Math.min(...ys), Math.max(...ys));
   return [x0, y0, w, h];
@@ -435,7 +439,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     at: (id) => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(tok(id)?.style.transform ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; },
     pin: (id, at) => { if (at) fightAt.set(id, at); else fightAt.delete(id); },
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
-    frame: (list, { tight = false } = {}) => { const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5; const box = frameFight(list, ar, H); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
+    frame: (list, { tight = false, close = false } = {}) => { const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5; const box = frameFight(list, ar, H, { close }); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
     pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
     speed, sound: (id, o) => playSound(id, { ...o, pace: pace() }), onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });

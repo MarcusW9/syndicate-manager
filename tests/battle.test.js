@@ -453,7 +453,9 @@ test('going loud at the target still ends in a fight: the crew fights its way ou
     const q = t.activeMission.queue.slice(t.activeMission.step);
     assert.ok(q.some((x) => x.type === 'incident' && x.id === 'breakout' && x.zone === 'out'), `seed ${seed}: a fight out is queued`);
     assert.ok(guardPosts(t.activeMission).some((p) => p.incident === 'breakout'), `seed ${seed}: its guards show on the plan`);
+    // Since 2026-12-19 the way out asks first (run and gun, dig in, slip out); this takes Run and gun.
     for (let g = 0; g < 300 && !t.activeMission.done && !t.activeMission.battle; g++) {
+      if (t.activeMission.pending?.kind === 'wayout') { t = M.resolvePending(t, 'run'); continue; }
       t = t.activeMission.pending ? M.resolvePending(t, M.describePending(t).choices.find((c) => c.exit)?.id ?? M.describePending(t).choices[0].id) : autoStep(t, { force: true });
     }
     if (t.activeMission.done) continue; // a crisis on the way out ended it first

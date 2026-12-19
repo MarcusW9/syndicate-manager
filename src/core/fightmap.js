@@ -217,6 +217,10 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     const p = place('guards', e.cover, e.n - 1, boundsE(e) ? shiftOf(enemyUnit(e.n)) : 0);
     units[id] = { ...p, stance: e.out ? 'down' : e.approaching ? 'approaching' : 'up', entrance };
   }
+  // Run and gun (2026-12-19, the owner's pick "Bounding" in docs/mockups/2026-12-19-run-and-gun): each leg a runner has run takes them a
+  // step nearer the van, onto a real spot (either side's, not one an enemy still up stands on), so nobody crosses a container; the
+  // carried ride beside whoever has them. Picture only: the rules' cover is unchanged.
+  if (b.run && spots.van) runLayout(b, spots, units);
   // In close (2026-12-01, the owner's pick in the Ability Lab, "Step in and swing", docs/mockups/ability-lab/abilities/closeblow.js): a bare-handed
   // runner in among an enemy group (core/fight.js r.close) stands beside it, CLOSE_STAND short of the group's middle on the side they came from,
   // the next one CLOSE_FAN to either side. The rules still give them their cover: this is the picture only (`close: true`, `from`: their spot).
@@ -253,6 +257,35 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     units[r.id] = { ...u, at: round([c[0] + dir[0] * S - dir[1] * side, c[1] + dir[1] * S + dir[0] * side]), cover: 'open', mark: null, out: true, from: u.at };
   }
   return { units, points };
+}
+
+const RUN_SNAP = 0.5; // how much a spot's distance from the straight line to the van counts against it, beside its distance from the leg's mark
+
+function runLayout(b, spots, units) {
+  const van = spots.van;
+  const dv = (p) => len(sub(p, van));
+  const legs = Math.ceil((b.goal?.vanRound ?? 3) / 2) + 1;
+  const held = Object.entries(units).filter(([id, u]) => id.startsWith('e:') && u.stance === 'up').map(([, u]) => u.at);
+  const free = [...spots.crew, ...spots.guards].map((x) => x.at).filter((p) => held.every((q) => len(sub(p, q)) >= NEAR));
+  const used = [];
+  for (const r of [...b.runners].sort((x, y) => x.seat - y.seat)) {
+    const u = units[r.id];
+    if (!u || !r.runSteps || !['up', 'hunker', 'boarding', 'down'].includes(u.stance)) continue; // the downed lie where they fell
+    const start = u.from ?? u.at;
+    const p = Math.min(0.9, r.runSteps / legs);
+    const mark = [start[0] + (van[0] - start[0]) * p, start[1] + (van[1] - start[1]) * p];
+    const want = dv(start) * (1 - p);
+    const pick = free.filter((q) => used.every((w) => len(sub(q, w)) >= NEAR))
+      .map((q) => ({ q, cost: Math.abs(dv(q) - want) + RUN_SNAP * len(sub(q, mark)) }))
+      .sort((x, y) => x.cost - y.cost)[0]?.q;
+    if (!pick) continue;
+    used.push(pick);
+    units[r.id] = u.stance === 'boarding' ? { ...u, at: round([pick[0] + (van[0] - pick[0]) * 0.5, pick[1] + (van[1] - pick[1]) * 0.5]), from: pick } : { ...u, at: pick, mark: u.cover, run: true };
+  }
+  for (const r of b.runners.filter((x) => x.carriedBy && !x.dead && !x.aboard)) {
+    const c = units[r.carriedBy];
+    if (c && units[r.id]) units[r.id] = { ...units[r.id], at: round([c.at[0] + 7, c.at[1] + 6]), run: false, carried: r.carriedBy };
+  }
 }
 
 /** The middle of an enemy group's bodies still up and in the fight (not coming in), on a layout; null when none. */

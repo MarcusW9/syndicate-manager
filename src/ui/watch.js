@@ -343,6 +343,8 @@ function sync(state, { animate }) {
   // Follow unless they scrolled away from the newest moment (always on the first draw).
   const follow = !animate || live.pinned;
   el.style.setProperty('--speed', speed);
+  // Run and gun (2026-12-19): the run plays under letterbox bars, watched, not ordered.
+  el.querySelector('.watch__map')?.classList.toggle('fs-run', !!(am.battle?.run && !am.battle.end && !am.battle.auto && currentStep(am)?.type === 'battle'));
   const items = feedItems(am.events ?? [], { kit: am.overwatch?.kit ?? null });
   const fresh = items.slice(live.shown);
   live.shown = items.length;
@@ -438,7 +440,8 @@ function fastFight(state) {
   if (me.fastTimer) { clearTimeout(me.fastTimer); me.fastTimer = null; }
   const ready = (s) => {
     const am = s.activeMission;
-    return !paused && me.onFightNext && am?.battle?.engine === 2 && fightPace(am) === 'fast' && fightWaiting(s) && !editingOrders(am);
+    // Fast pace, or a run (Run and gun, 2026-12-19: no orders, so it plays on at Watch speed by itself).
+    return !paused && me.onFightNext && am?.battle?.engine === 2 && (fightPace(am) === 'fast' || am.battle.run) && fightWaiting(s) && !editingOrders(am);
   };
   if (!ready(state)) return;
   const round = state.activeMission.battle.round;
