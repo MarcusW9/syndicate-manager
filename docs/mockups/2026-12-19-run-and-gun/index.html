@@ -64,7 +64,7 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 </style></head><body>
 
 <h1>Run and gun out</h1>
-<p>Option A from the go-loud choice: the crew pushes cover to cover to the van and you watch it play. Three takes on how it could play, each with a different rhythm. Play each one, tap Pick under the one you like, then Copy picks and paste them to Claude. Nothing here is in the game yet. Picked so far: Take 1 · Bounding for the run (Take 2 looked like they were flying over the crates).</p>
+<p>Option A from the go-loud choice: the crew pushes cover to cover to the van and you watch it play. Three takes on how it could play, each with a different rhythm. Play each one, tap Pick under the one you like, then Copy picks and paste them to Claude. Nothing here is in the game yet. Picked so far: Take 1 · Bounding for the run (Take 2 looked like they were flying over the crates); for backup, Backup 1 slowed as the usual arrival and Backup 3 when someone is down as help comes.</p>
 
 <div class="ctl row">
   <label>Slow-down <input id="slow" type="range" min="0.5" max="2.5" step="0.1" value="1" style="width:120px"> <span id="slowv">1.0×</span></label>
@@ -101,11 +101,11 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 <h2>Dig in and send for backup</h2>
 <p>Option B: they hold the containers while runners from home come. Each take plays the same first two rounds (Kato goes down in the second), then the arrival differs. The help is Mei and Tam, green-ringed.</p>
 
-<h2>Backup 1 · As raids do it now</h2>
-<p>Today's raid arrival, unchanged: the gate flashes and throws a cone of light, the picture letterboxes, help walks in, and the two nearest of theirs falter.</p>
+<h2>Backup 1 · The raids' arrival, slowed <span class="tag">Picked</span></h2>
+<p>Today's raid arrival, slowed and framed: a held beat, the camera pushes in on the gate as it lights up, help walks in with their names over them, then the camera pulls back and the crossfire plays in slow motion, the last hit held.</p>
 <div class="stage bars" id="s4"></div>
 <div class="row"><button class="key" data-play="4">▶ Play</button><button data-pick="4">Pick this</button></div>
-<div class="note"><b>Already built</b> for raids, so it costs nothing. It's a nice moment, but it doesn't feel like a rescue: help arrives on a timer, not when it's needed.</div>
+<div class="note"><b>The usual arrival.</b> Built on what raids already draw (the door light, the falter); the push-in on the gate, the name tags and the slow crossfire are new.</div>
 
 <h2>Backup 2 · Headlights</h2>
 <p>An engine, headlights flood the yard from behind theirs, everyone of theirs turns to look, a title card names the help, then a crossfire, and the last two run.</p>
@@ -113,11 +113,11 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 <div class="row"><button class="key" data-play="5">▶ Play</button><button data-pick="5">Pick this</button></div>
 <div class="note"><b>The big arrival.</b> It shows "caught between two fires" plainly. A rule could back it up: on the round help arrives, theirs all lose their turn, not just the two nearest.</div>
 
-<h2>Backup 3 · The shot from the dark</h2>
+<h2>Backup 3 · The shot from the dark <span class="tag">Picked</span></h2>
 <p>The last stand: one of theirs steps out to finish the downed runner. The camera pushes in, a shot comes from off the map and drops him, then the camera finds who fired it.</p>
 <div class="stage bars" id="s6"></div>
 <div class="row"><button class="key" data-play="6">▶ Play</button><button data-pick="6">Pick this</button></div>
-<div class="note"><b>The most dramatic,</b> but it needs a moment to save: it would play only when someone is down as help arrives, with Backup 2 as the plain arrival otherwise. It needs a rule too: the helper's first shot goes to whoever threatens the downed runner.</div>
+<div class="note"><b>When someone is down as help arrives,</b> this plays in place of Backup 1. It needs a rule too: the helper's first shot goes to whoever threatens the downed runner.</div>
 
 <h2>The end card</h2>
 <p>After any take, the job's result card says how the run out went in one line.</p>
@@ -246,7 +246,12 @@ function setCam(S, y, zoom = S.zoom, zx = S.zx, zy = S.zy) {
   S.cam.setAttribute('transform', `translate(${zx} ${zy}) scale(${zoom}) translate(${-zx} ${-zy}) translate(0 ${-y})`);
 }
 const pan = (S, y, ms = 900) => { const y0 = S.camY; return tween(ms, (t) => setCam(S, y0 + (y - y0) * t)); };
-const zoomTo = (S, z, zx, zy, ms = 400) => { const z0 = S.zoom; return tween(ms, (t) => setCam(S, S.camY, z0 + (z - z0) * t, zx, zy)); };
+const zoomTo = (S, z, zx, zy, ms = 400) => {
+  // glide both the zoom and its centre, so a pull-back never jumps sideways
+  const z0 = S.zoom; const x0 = S.zx; const y0 = S.zy;
+  if (z0 === 1) return tween(ms, (t) => setCam(S, S.camY, 1 + (z - 1) * t, zx, zy));
+  return tween(ms, (t) => setCam(S, S.camY, z0 + (z - z0) * t, x0 + (zx - x0) * t, y0 + (zy - y0) * t));
+};
 const place = (u, x, y) => { u.x = x; u.y = y; u.g.setAttribute('transform', `translate(${x} ${y})${u.scale ? ` scale(${u.scale})` : ''}`); };
 const move = (u, x, y, ms = 700) => { const x0 = u.x; const y0 = u.y; return tween(ms, (t) => place(u, x0 + (x - x0) * t, y0 + (y - y0) * t)); };
 const show = (u, ms = 250) => tween(ms, (t) => u.g.setAttribute('opacity', t));
@@ -532,22 +537,42 @@ async function holdClose(S, extra = '') {
   line(S, `Held until help came. Kato is badly hurt.${extra}`, 'Done');
 }
 
-// Take B1: today's raid look, as it is
+// Take B1: the raids' arrival, slowed and framed (owner, 2026-12-19: "a bit slower and cinematic")
+function nameTag(S, u, text) { const t = el('text', { class: 'pop', fill: '#5fe0a5', y: -17 }, u.g); t.textContent = text; t.style.fontSize = '9px'; return t; }
 async function take4(S) {
   const F = S.foes; const [M, T] = S.help; const [W, , B, I] = S.crew;
   await holdOpen(S);
+  // a held beat: nothing moves, the clock turns
   clock(S, 'Help is here', true);
   bars(S, true);
+  line(S, 'Then the shooting stops for a breath.', '');
+  await wait(1100);
+  // the camera finds the gate
+  await zoomTo(S, 1.6, 182, 600 - S.camY, 1100);
+  line(S, 'The gate behind them swings open.', '');
+  await wait(400);
   await doorLight(S, 182, 600, [182, 400]);
-  M.x = 168; M.y = 604; T.x = 196; T.y = 604; place(M, 168, 604); place(T, 196, 604);
-  await Promise.all([show(M, 300), show(T, 300), move(M, 120, 578, 900), move(T, 250, 580, 900)]);
+  M.x = 172; M.y = 606; T.x = 192; T.y = 606; place(M, 172, 606); place(T, 192, 606);
+  await Promise.all([show(M, 700), show(T, 700)]);
+  nameTag(S, M, 'MEI'); nameTag(S, T, 'TAM');
   line(S, 'Mei and Tam come through the gate and join the fight.', 'Help');
+  await Promise.all([move(M, 128, 580, 1800), move(T, 240, 582, 1800)]);
+  // pull back to the whole yard, slowly: theirs falter
+  await zoomTo(S, 1, 180, 220, 1200);
   falter(S, F[3]); falter(S, F[4]);
-  await wait(700);
   line(S, 'Help coming through the gate throws off two of them. They lose their turn this round.', 'Help');
-  await wait(900);
-  bars(S, false);
-  await volley(S, [[M, F[3], { dmg: 1 }], [T, F[4], { dmg: 1 }], [W, F[0], { dmg: .7 }], [I, F[2], { dmg: .6 }], [B, F[1], { dmg: .8 }], [T, F[2], { dmg: .5 }]], 110);
+  await wait(1500);
+  // the crossfire in slow motion, the last hit held
+  const s0 = SLOW; SLOW = s0 * 1.8;
+  try {
+    await volley(S, [[M, F[3], { dmg: 1 }], [T, F[4], { dmg: 1 }], [W, F[0], { dmg: .7 }], [I, F[2], { dmg: .6 }]], 160);
+    line(S, 'Caught between them, the rest have nowhere to go.', 'Help');
+    await volley(S, [[T, F[2], { dmg: .5 }], [W, F[0], { dmg: .4 }]], 160);
+    await zoomTo(S, 1.5, F[1].x, F[1].y - S.camY, 500);
+    await shot(S, B, F[1], { dmg: 1, crit: true });
+    await wait(700);
+    await zoomTo(S, 1, 180, 220, 500);
+  } finally { SLOW = s0; }
   await holdClose(S);
 }
 
@@ -619,7 +644,7 @@ document.querySelectorAll('[data-play]').forEach((b) => {
   };
 });
 const picks = new Set();
-const NAMES = { 1: 'Run and gun, take 1 · Bounding', 2: 'Run and gun, take 2 · The sprint', 3: 'Run and gun, take 3 · Highlight reel', 4: 'Backup, take 1 · As raids do it now', 5: 'Backup, take 2 · Headlights', 6: 'Backup, take 3 · The shot from the dark' };
+const NAMES = { 1: 'Run and gun, take 1 · Bounding', 2: 'Run and gun, take 2 · The sprint', 3: 'Run and gun, take 3 · Highlight reel', 4: 'Backup, take 1 · The raids\' arrival, slowed', 5: 'Backup, take 2 · Headlights', 6: 'Backup, take 3 · The shot from the dark' };
 const showPicks = () => { document.getElementById('picks').textContent = picks.size ? `Picked: ${[...picks].map((n) => NAMES[n]).join('; ')}` : 'Nothing picked yet.'; };
 document.querySelectorAll('[data-pick]').forEach((b) => {
   b.onclick = () => { const n = b.dataset.pick; picks.has(n) ? picks.delete(n) : picks.add(n); b.classList.toggle('on', picks.has(n)); b.textContent = picks.has(n) ? '✓ Picked' : 'Pick this'; showPicks(); };
