@@ -7,9 +7,12 @@ import { createNewGame } from '../src/core/state.js';
 import { weeklyRivals, rivalView, tongTier } from '../src/core/rivals.js';
 import { rankOf } from '../src/core/tong.js';
 import { bookView } from '../src/core/book.js';
+import { BOOK_TEXT } from '../src/data/rivals.js';
 import { renderTongs } from '../src/ui/tongs.js';
 import { seal, letters, assignSeals } from '../src/ui/seal.js';
-import { pyramidBlock } from '../src/ui/pyramid.js';
+import { pyramidParts } from '../src/ui/pyramid.js';
+// The page without the pyramid's two panels (they show places and standing by design; the rest of the list sits in their column since 2026-12-15).
+const withoutPyramid = (st, html) => Object.values(pyramidParts(st) ?? {}).reduce((h, part) => h.replace(part, ' '), html);
 
 const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
 const weeks = (s, n) => { for (let w = 0; w < n; w++) { s.day = 7 * (w + 1); weeklyRivals(s); } return s; };
@@ -98,7 +101,7 @@ test('the screens render without error: the list, every tong\'s file, the slate 
   }
   for (const f of ['all', 'ours', 'scouted', 'free']) {
     const page = renderTongs(s, 'book', 'City', f);
-    assert.match(page, /class="rrow|Nobody in this band/);
+    assert.ok(page.includes('class="rrow') || page.replace(/&#39;/g, "'").includes(BOOK_TEXT.none[f]), `${f}: rows or its own empty line`);
     assert.doesNotMatch(page, /undefined|NaN|\[object|\{\w+\}/);
     // 2026-12-13: ranks, bands and moves are numbers by design; outside them (and proper names) the page has none.
     const words = page.replace(/<span class="rrow__(n|mv)[^"]*"[^>]*>[^<]*<\/span>/g, ' ').replace(/(data-id|aria-label)="[^"]*"/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, '').replace(/\d+ to \d+/g, ' ').replace(/\d+ (of ours|scouted|new this month|names)/g, ' ');
@@ -114,7 +117,7 @@ test('the screens render without error: the list, every tong\'s file, the slate 
 test('the list shows no digits about rivals, outside the city pyramid\'s table (standing and places shown since 2026-12-05)', () => {
   for (let seed = 1; seed <= 8; seed++) {
     const g = weeks(game(seed), 30);
-    const text = renderTongs(g, null).replace(pyramidBlock(g), ' ').replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, '');
+    const text = withoutPyramid(g, renderTongs(g, null)).replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, '');
     // proper names may carry a digit; strip them via the view, then nothing else may
     let t = text; const v = rivalView(weeks(game(seed), 30));
     for (const n of [...v.tiers.flatMap((x) => x.tongs.flatMap((g) => [g.name, g.head, ...g.names.map((x) => x.name)])), ...v.names.map((n) => n.name)]) if (n) t = t.split(n).join(' ');

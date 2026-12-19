@@ -14,12 +14,12 @@ import { getPref } from '../save/save.js';
 import { jossIcon } from './art.js';
 import { NAMES } from '../config/names.js';
 
-let draft = { key: null, sel: null, orders: {}, risk: null, panel: false, pullAsk: false };
+let draft = { key: null, sel: null, orders: {}, step: {}, risk: null, panel: false, pullAsk: false };
 
 const keyOf = (am) => `${am.jobId}:${am.battle.round}:${am.battle.runners.map((r) => r.id).join()}`;
 function current(am) {
   const key = keyOf(am);
-  if (draft.key !== key) draft = { key, sel: null, orders: {}, risk: null, panel: false, pullAsk: false };
+  if (draft.key !== key) draft = { key, sel: null, orders: {}, step: {}, risk: null, panel: false, pullAsk: false };
   return draft;
 }
 
@@ -52,7 +52,8 @@ export function fightScreenTap(am, action, { id, duty, target } = {}) {
     d.orders[d.sel] = { duty, target: t };
     return;
   }
-  if (action === 'fs-clear') { delete d.orders[id ?? d.sel]; return; }
+  if (action === 'fs-clear') { delete d.orders[id ?? d.sel]; delete d.step[id ?? d.sel]; return; }
+  if (action === 'fs-step') { const was = am.battle.stepCall?.[d.sel] ?? 'call'; if (id === was) delete d.step[d.sel]; else d.step[d.sel] = id; return; } // the shotgun's stance
   if (action === 'fs-risk') { d.risk = id === am.battle.risk.level ? null : id; return; }
   if (action === 'fs-pull-ask') { d.pullAsk = true; return; }
   if (action === 'fs-pull-no') { d.pullAsk = false; }
@@ -70,7 +71,8 @@ export function takeFightChange(am) {
     else orders[id] = F.editOrder(b, id, o);
   }
   if (Object.keys(orders).length) change.orders = orders;
-  draft = { key: null, sel: null, orders: {}, risk: null, panel: false, pullAsk: false };
+  if (Object.keys(d.step ?? {}).length) change.stepCall = { ...d.step }; // the shotgun's stance (2026-12-16): 'cover', 'out' or 'call'
+  draft = { key: null, sel: null, orders: {}, step: {}, risk: null, panel: false, pullAsk: false };
   return change;
 }
 
@@ -151,7 +153,14 @@ function orderPanel(esc, b, v, d) {
     <div class="fs-chips">${rows.map((x) => `<button class="fs-chip ${x.id === d.sel ? 'is-on' : ''} ${d.orders[x.id] ? 'is-set' : ''}" data-action="fs-sel" data-id="${esc(x.id)}" aria-pressed="${x.id === d.sel}">${esc(x.handle)}${d.orders[x.id] ? ' ✓' : ''}</button>`).join('')}</div>
     ${r ? `<div class="fs-duties">${choices.map((x) => `<button class="fs-duty ${dutyOn(x) ? 'is-on' : ''}" data-action="fs-order" data-duty="${x.duty}" data-target="" aria-pressed="${dutyOn(x)}">${esc(x.label)}</button>`).join('')}</div>
     ${(() => { const sel = choices.find((x) => dutyOn(x) && x.targets.length); return sel ? `<div class="fs-targets" role="group" aria-label="Who">${sel.targets.map((t) => `<button class="fs-chip ${targetOn(sel, t.id) ? 'is-on' : ''}" data-action="fs-order" data-duty="${sel.duty}" data-target="${esc(t.id ?? '')}" aria-pressed="${targetOn(sel, t.id)}">${esc(t.label)}</button>`).join('')}</div>` : ''; })()}
-    ${cur ? `<button class="fs-link" data-action="fs-clear" data-id="${esc(d.sel)}">Hand ${esc(r.handle)} back to the crew's plan</button>` : ''}` : ''}
+    ${(() => { // the shotgun's stance (2026-12-16): the runner's own call, or the player's word for the rounds after
+      const sg = !onSniper && v.runners.find((x) => x.id === d.sel)?.shotgun;
+      if (!sg) return '';
+      const on = d.step[d.sel] ?? sg.said ?? 'call';
+      const chip = (k, label) => `<button class="fs-chip ${on === k ? 'is-on' : ''}" data-action="fs-step" data-id="${k}" aria-pressed="${on === k}">${esc(label)}</button>`;
+      return `<div class="fs-targets" role="group" aria-label="Shotgun">${chip('call', word('order.step.call'))}${chip('cover', word('order.step.cover'))}${chip('out', word('order.step.out'))}</div>`;
+    })()}
+    ${cur || d.step[d.sel] ? `<button class="fs-link" data-action="fs-clear" data-id="${esc(d.sel)}">Hand ${esc(r.handle)} back to the crew's plan</button>` : ''}` : ''}
   </div>`;
 }
 
@@ -179,7 +188,7 @@ export function renderFightRound(state, esc, face = () => '') {
     const t = o.target == null ? '' : typeof o.target === 'number' ? ` ${v.enemies.find((e) => e.n === o.target)?.name ?? ''}` : ` ${b.runners.find((r) => r.id === o.target)?.handle ?? ''}`;
     return `${dutyWord}${t}`;
   };
-  const yours = Object.keys(d.orders).length;
+  const yours = new Set([...Object.keys(d.orders), ...Object.keys(d.step ?? {})]).size;
   // A big raid's help (2026-12-15): Send for help while it can, then who is on the way and when.
   const inRounds = (n) => (n <= 1 ? 'next round' : `in ${n} rounds`);
   const offer = F.canSendHelp(b) ? b.help.offer : null;

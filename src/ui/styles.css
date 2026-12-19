@@ -36,7 +36,7 @@ h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; colo
 #app { display: grid; grid-template-rows: auto 1fr auto auto; min-height: 100dvh; }
 
 /* Top bar */
-.topbar { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+.topbar { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 6; } /* 6: above the rail (2) and the panels' frames (3-5), below the sheets (20+) */
 .topbar__when { flex: 1 1 auto; display: grid; gap: 4px; justify-items: start; }
 .topbar__date { font-weight: 600; border-radius: 6px; }
 /* Phones: cash on one line, heat and tier under it, right-aligned beside the date. */
@@ -1463,6 +1463,10 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
 .gearrow__art svg { display: block; width: 100%; height: 100%; }
 .gearrow__art svg.gearart--square { width: var(--cell); height: var(--cell); }
 .gearrow__art:has(svg.gearart--half) { width: calc(var(--cell) * 2); } /* a sidearm's two-cell frame (2026-12-10) */
+/* A kit (trauma, ghost) takes one bag space, so a one-cell frame (owner, 2026-12-16: "ghost kit is too big, trauma kit too");
+   every frame sits centred in the 3-cell column ("gun should be centered in the container"). :where keeps the stash's own sizes winning. */
+.gearrow__art:where(:has(svg.gearart--square)) { width: var(--cell); }
+.gearrow > .gearrow__art { justify-self: center; align-self: center; }
 .loadout__pic:has(svg.gearart--half) svg { width: auto; aspect-ratio: 2 / 1; }
 .gearrow:has(.gearrow__art) { grid-template-columns: calc(var(--cell) * 3) minmax(0, 1fr) auto; }
 /* The armoury's rows are list items: keep their own padding over the plain list's (owner's capture, 2026-10-28). */
@@ -1824,7 +1828,8 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .nav__btn--save { display: none; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
   .topbar .savebtn { display: none; }
-  .nav { display: flex; flex-direction: column; position: sticky; top: 72px; align-self: start; height: calc(100dvh - 72px); height: calc(100svh - 72px); }
+  /* --bar-h: the top bar's height, measured (ui/app.js fitTopbar, 2026-12-18): a bar taller than 72px (a line under it) put the rail over its foot. */
+  .nav { display: flex; flex-direction: column; position: sticky; top: var(--bar-h, 72px); align-self: start; height: calc(100dvh - var(--bar-h, 72px)); height: calc(100svh - var(--bar-h, 72px)); }
   .nav__btn { flex: 0 0 auto; }
   .nav__btn--save { display: block; margin-top: auto; border-top: 1px solid var(--line); font-size: 0.85rem; }
 }
@@ -2807,12 +2812,20 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 /* Surge Rounds (2026-12-06, as Short Circuit; the Ability Lab's Crackle and flicker): the round that shocks flies electric blue; arcs crawl over the machine
    and it flickers; the shock's number floats in the same blue. Reduced motion: no flicker (the number and the HP loss still show). */
 .fs-tracer.is-shock { stroke: #7fd8ff; stroke-width: 1.4; filter: drop-shadow(0 0 2px #7fd8ff); }
+/* The shotgun's Slug (2026-12-17): one thick hot round, not the spread. */
+.fs-tracer.is-slug { stroke: #ffd9a0; stroke-width: 2.6; filter: drop-shadow(0 0 3px #ffb347); }
+/* Knocked Back (2026-12-17): an emptied cover badge by the body and an open chevron under it, while its cover is a step worse. */
+.fs-st--knocked .fs-knock__shield { fill: #0e1218; stroke: #8fd8ff; stroke-width: 1; }
+.fs-st--knocked .fs-knock__chev { fill: none; stroke: #ffb347; stroke-width: 1.6; stroke-linecap: round; animation: fs-knock-bob 1.2s ease-in-out infinite; }
+@keyframes fs-knock-bob { 50% { transform: translateY(1.5px); } }
+@media (prefers-reduced-motion: reduce) { .fs-st--knocked .fs-knock__chev { animation: none; } }
 .fs-arc { fill: none; stroke: #7fd8ff; stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 2px #7fd8ff); }
 .fs-flicker { animation: fs-flicker 0.34s steps(6, end); }
 @keyframes fs-flicker { 0%, 33%, 67% { opacity: 0.35; } 17%, 50%, 83%, 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fs-flicker { animation: none; } }
 .fs-float.is-shock { fill: #7fd8ff; }
 .fs-muzzle { fill: #fff3b0; }
+.fs-muzzle.is-slug { fill: #fff; transform-box: fill-box; transform-origin: center; transform: scale(1.8); } /* Slug: a bigger bloom (2026-12-17) */
 .fs-link { stroke-width: 0.9; stroke-dasharray: 2 1.5; fill: none; }
 .fs-link--shield { stroke: var(--accent-2); } .fs-link--heal { stroke: #7be38b; }
 .fs-ping { fill: none; stroke: #6b7385; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: fs-ping 0.5s ease-out forwards; }
@@ -3524,6 +3537,12 @@ svg.fs-jolt { animation: fs-jolt 0.3s linear; }
 /* Suppress, "Rake the line" (2026-12-10, ui/fightstage.js rake): the sweep's short amber tracers, the runner's dashed ring while they
    stand in the open, and a pinned shooter ducking low (the token's own parts shrink toward its feet; its position is the group's transform). */
 .fs-tracer--rake { stroke: #ffd27a; stroke-width: 0.8; opacity: 0.9; }
+/* The shotgun's blast (2026-12-16): the cone's wedge of light, fading, and the brass shell kicked out. */
+.fs-cone { fill: #ffb347; pointer-events: none; animation: fs-cone 0.42s ease-out forwards; }
+@keyframes fs-cone { from { opacity: 0.38; } to { opacity: 0; } }
+.fs-shell { fill: #d9b350; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-shell 0.9s ease-out forwards; }
+@keyframes fs-shell { 0% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(-6px, -8px) rotate(220deg); } 100% { transform: translate(-10px, 4px) rotate(400deg); opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .fs-cone { animation: none; opacity: 0.25; } .fs-shell { display: none; } }
 .sp-token > circle.fs-openring { fill: none; stroke: #ffb347; stroke-width: 0.7; stroke-dasharray: 1.6 1.8; opacity: 0.9; pointer-events: none; }
 .fs-float.is-open { fill: #ffb347; }
 .siteplan.is-fight .sp-token.is-ducked > * { transform: translateY(2px) scale(1.16, 1.02); transition: transform 0.2s ease-out; }
@@ -4163,6 +4182,18 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
   .dsp-urgent__go .btn { flex: 1; }
   .dsp-urgent__more { font-size: 1.2rem; }
 }
+/* A crew's call: the district's picture behind the card (U4 of docs/mockups/2026-12-18-redesign-leftovers/, owner 2026-12-18),
+   darkened where the words are; the faces, then the words, then the answers on a row of their own at every width. The red key
+   stops at 280px with a gap before Read it (owner: "max width on the primary CTA and a slight gap"). */
+.dsp-urgent--art { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; padding: 12px 14px 12px 16px; background: #121115; }
+.dsp-urgent__bg { position: absolute; inset: 0; z-index: -1; line-height: 0; }
+.dsp-urgent__bg > svg, .dsp-urgent__bg > img { width: 100%; height: 100%; object-fit: cover; }
+.dsp-urgent__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0a0c0fe6 0%, #0a0c0fb3 50%, #0a0c0f33 100%); }
+.dsp-urgent__crew { display: flex; gap: 4px; }
+.dsp-urgent--art .dsp-urgent__title { margin-top: 4px; font-family: var(--display, inherit); font-size: 1.06rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.15; }
+.dsp-urgent--art .dsp-urgent__go { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 16px; width: auto; padding-top: 10px; }
+.dsp-urgent--art .dsp-urgent__go .btn { flex: 0 0 auto; white-space: nowrap; }
+.dsp-urgent--art .dsp-urgent__go .btn--key { flex: 1 1 auto; max-width: 280px; }
 
 /* The feed: one slide at a time (ui/dispatch.js mountFeed turns it); The Word's district picture, City's own map. */
 .dfeed { border: 1px solid var(--dsp-line); background: var(--dsp-card2); }
@@ -4303,7 +4334,10 @@ html.dispatch .nav__btn.is-active .nav__ico { color: var(--dsp-red); }
    small monospace channel labels, scanlines over The Word's picture only (never over text), the feed and the crews-out line
    cut at two opposite corners with the cut's own hairline. Today's page is as wide as job planning (1440px).
    --------------------------------------------------------------------------------------------------------- */
-@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.dispatch), .main--wide:has(.mail) { max-width: 1440px; } }
+/* The tabs are capped at 1920px, was 1440px (C of docs/mockups/2026-12-18-redesign-leftovers/ sheet-caps.png, owner 2026-12-18): a
+   screen up to about 1970px is filled with the usual 24px gutter; past that the page stays centred. The live job, the planning
+   board and Save keep their own caps. */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.dispatch), .main--wide:has(.mail) { max-width: 1920px; } }
 /* The top bar's right edge lines up with the page's (owner, 2026-12-16: "should the edge of that outer card be aligned with the side
    of the button on top?"): from 1200px the page has a 24px gutter, so the bar does too; below it (the icon rail) both are 16px. */
 @media (min-width: 1200px) and (min-height: 520.1px) { .topbar { padding-right: 24px; } }
@@ -4362,7 +4396,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .jx { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-line: #403b41; --dsp-panel: #34313a; --dsp-teal: #6fb8b0; --dsp-amber: #e2a23f; --dsp-faint: #8a828b;
   display: grid; gap: 14px; }
 .jx > *, .jx-cols > * { min-width: 0; }
-@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.jx) { max-width: 1440px; } }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .main--wide:has(.jx) { max-width: 1920px; } }
 .jx-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px; }
 .jx-head .subtabs { display: flex; margin: 0; border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
 .jx-head .subtab { position: relative; flex: 1 0 auto; min-width: 104px; min-height: 48px; padding: 0 16px; border-right: 1px solid var(--dsp-hair);
@@ -4896,7 +4930,7 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 /* A district's page */
 .cx-page { align-items: start; }
 @media (min-width: 900px) { .cx-page:has(> .citylore), .cx-page:has(> .cx-file) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
-.main--wide:has(.cx-page) { max-width: 1440px; }
+.main--wide:has(.cx-page) { max-width: 1920px; }
 .cx .citycard { margin: 0; padding: 0 0 14px; }
 .cx .citycard::before { top: auto; left: 14px; right: 14px; bottom: 0; width: auto; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.4) 0 1px, transparent 1px 8px); }
 .cx .citycard .jx-ph { padding-left: 8px; }
@@ -5073,7 +5107,11 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx .tile__role { font: 600 0.56rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8d8794; }
 .cx .grade--S { color: #f2d541; } .cx .grade--A { color: var(--dsp-teal); }
 /* The Book */
-.cx-bookpanel__body { padding: 14px 16px 18px; display: grid; gap: 12px; }
+.cx-bookpanel__body { padding: 14px 16px 18px; display: grid; gap: 12px; align-content: start; }
+/* The Book's filter (2026-12-17): four even segments, so a short label doesn't make a narrow tab; full width on a phone. */
+.cx .bookpage .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 700px) { .cx .bookpage .filters { grid-template-columns: repeat(4, 120px); } }
+.cx .bookpage .fchip { min-width: 0; padding: 0 6px; }
 .cx-bookhead { display: flex; align-items: center; gap: 16px; }
 .cx-bookhead .slatecard__s { width: 48px; font-size: 2.6rem; color: #f2d541; }
 .cx-bookhead .cityhead { margin: 0 0 4px; font: 700 1.5rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #f4fbfa; }
@@ -6138,6 +6176,89 @@ button.rband__h:disabled { cursor: default; }
 .term.is-open { color: var(--text); }
 .skillrow__more .tipcard { margin: 6px 0; }
 
+/* City › Runners (2026-12-15): the Anchor's list on its own tab, with Ones to watch beside it on a wide screen. */
+.cx-runners { display: grid; gap: 14px; align-items: start; }
+.cx-runners > * { min-width: 0; }
+@media (min-width: 900px) { .cx-runners:has(> .cx-file) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+
+/* City › Tongs' pyramid column (2026-12-15): the rest of the list (Come and gone, houses, names) sits under the pyramid on a wide
+   screen; on a phone the column dissolves and the table comes straight after the pyramid, the rest after it. */
+.py-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
+.py-side > * { min-width: 0; }
+.py-more > :first-child { margin-top: 0; }
+@media (max-width: 899px) { .py-side { display: contents; } .py-pyr { order: 0; } .py-table { order: 1; } .py-more { order: 2; } }
+
+/* City › Tongs and City › Runners are one screen on a desktop (owner, 2026-12-15; as .cx-cols.is-fit; ui/city.js fitCity): the panel
+   is as tall as the window under where it starts, and each column scrolls inside, the table under its pinned column heads. */
+.cx-tongs.is-fit { display: flex; flex-direction: column; height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); }
+.cx-tongs.is-fit > .jx-ph { flex: none; }
+.cx-tongs.is-fit .cx-tongs__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 14px; }
+.cx-tongs.is-fit .tongs--pyr { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.cx-tongs.is-fit .py { flex: 1 1 auto; min-height: 0; margin-bottom: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.cx-tongs.is-fit .py-side, .cx-runners.is-fit .cx-bookpanel__body, .cx-runners.is-fit .cx-file__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.cx-tongs.is-fit .py-side { padding-right: 4px; overflow-x: hidden; }
+.cx-tongs.is-fit .py-table { min-height: 0; display: flex; flex-direction: column; }
+.cx-tongs.is-fit .py-table > * { flex: none; }
+.cx-tongs.is-fit .py-table > .py-tbl { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.cx-runners.is-fit { height: calc(100dvh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-top, 84px) - 24px - env(safe-area-inset-bottom)); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.cx-runners.is-fit > section { min-height: 0; display: flex; flex-direction: column; align-self: stretch; }
+.cx-runners.is-fit > .cx-file { align-self: start; max-height: 100%; }
+.cx-runners.is-fit > section > .jx-ph { flex: none; }
+.cx-runners.is-fit .cx-bookpanel__body, .cx-runners.is-fit .cx-file__body { flex: 1 1 auto; }
+
+/* City › Tongs, more compact (2026-12-16, owner's pick C of docs/mockups/2026-12-16-tongs-compact): the division card loses its
+   bottom band (the stats strip sits over the rooftops, which show through it), the stat cells have room on the left, a smaller
+   place, tighter rows, and the table's foot is one line with the rest behind an (i). */
+.py-hero { padding: 84px 20px 16px; }
+.py-badge { top: 66px; } .py-badge svg { width: 34px; height: 44px; }
+.py-big b { font-size: 2.8rem; } .py-hero h3 { font-size: 1.35rem; }
+.py-stats { margin-top: 10px; background: linear-gradient(90deg, rgba(7,6,13,0.72), rgba(7,6,13,0.3)); }
+.py-stats div, .py-stats div + div { padding: 8px 12px 6px; }
+.py-stats span { display: block; line-height: 1.35; }
+.py-row { min-height: 52px; }
+.py-t { min-height: 44px; padding-top: 2px; padding-bottom: 2px; } .py-t__s { font-size: 1.05rem; }
+@media (min-width: 900px) and (pointer: fine) { .py-t { min-height: 38px; } }
+.py-foot__line { display: flex; align-items: center; gap: 10px; margin: 0; }
+.py-foot .infobtn { width: 22px; height: 22px; border-radius: 0; border-color: var(--py-teal); color: var(--py-teal); font: 600 0.72rem ui-monospace, Menlo, monospace; font-style: normal; }
+.py-foot .infotext { margin: 8px 0 0; color: #8a93a6; line-height: 1.4; }
+
+/* City › Tongs, a shorter head (2026-12-17, the owner's pick of docs/mockups/2026-12-17-tongs-head): no panel title or intro
+   line (the rule is in the table's foot, muted after the first sentence). Under 900px the night-sky card is left out: our place is
+   a strip at the top of the table (.py-sum), the table comes first and the divisions' lanterns after it, and the Book link
+   stays beside the sub-tabs with the status line left out on this tab (crews out show on Today and the Map). */
+.py-foot__rule { color: #6b7280; }
+.py-sum { display: none; }
+@media (max-width: 899px) {
+  .py-hero { display: none; }
+  .py-pyr { order: 1; } .py-table { order: 0; } .py-more { order: 2; }
+  .py-sum { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; padding: 10px 14px; background: linear-gradient(90deg, rgba(41,230,240,0.08), transparent 60%); border-bottom: 1px solid var(--py-hair);
+    font: 600 0.62rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #a78bc0; }
+  .py-sum b { margin-right: 6px; font: 700 1.5rem var(--display); letter-spacing: 0.04em; color: #7ff3ff; text-shadow: 0 0 6px rgba(41,230,240,0.6); }
+  .py-sum em { margin-right: 5px; font: 700 1.05rem var(--display); font-style: normal; letter-spacing: 0.04em; color: #fff; }
+  .py-table { scroll-margin-top: 88px; } /* under the sticky top bar */
+}
+@media (max-width: 899px) {
+  .cx--tongs > .jx-head { flex-wrap: nowrap; align-items: stretch; }
+  .cx--tongs > .jx-head .jx-status { display: none; }
+  .cx--tongs > .jx-head .subtabs { flex: 1 1 auto; width: auto; min-width: 0; }
+  .cx--tongs > .jx-head .subtab { min-width: 0; padding: 0 6px; }
+  .cx--tongs > .jx-head .cx-booklink { order: 0; align-self: stretch; padding: 0 10px; }
+}
+
+/* A name's page (2026-12-16, owner's pick A2 with the price box in docs/mockups/2026-12-16-name-tabs): City's boxed sub-tabs with a
+   status line across the top, the name card with the price box under it on the left, the open tab on the right. */
+.cx-namepage { align-items: start; }
+.cx-namepage__head { min-width: 0; }
+.cx-namepage__head .subtabs { margin: 0; }
+.cx-namepage__side, .cx-namepage__main { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@media (min-width: 900px) { .cx-namepage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } .cx-namepage__head { grid-column: 1 / -1; } }
+.main--wide:has(.cx-namepage) { max-width: 1920px; }
+.cx-price__reads { grid-template-columns: 1fr 1fr !important; }
+.cx-price__reads .cx-read__v { white-space: normal; }
+.cx-price .cx-file__body { display: grid; gap: 10px; }
+.cx-price .signbtn { width: 100%; }
+.cx-price__more { justify-self: center; min-height: 44px; }
+.cx-career__reads { grid-template-columns: 1fr 1fr !important; margin: -14px -16px 6px; }
 /* The Inbox tab (owner, 2026-12-16; ui/mail.js): wide screens only. The sidebar has Today (the dispatcher) and Inbox (every message,
    a list beside the reader); a phone keeps five tabs, so the Inbox button is hidden there and Today's own list does the job.
    The attention pill moves to Inbox on a wide screen, so one event is never counted on two tabs. */

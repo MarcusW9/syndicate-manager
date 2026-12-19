@@ -93,6 +93,9 @@ BOWS: folding bows ("snapbows") from Night Market workshops are the quiet choice
 no casing, a string that glows as it's drawn, mayfly-fibre arrows that crumble to lint.
 LINERS: laser blasters ("liners") are quiet to the ear and loud to the eye: no bang or
 casing, but the beam shows in the rain and haze, and banks off glass and wet ground.
+SHOTGUNS: the loud gun ("sweeper") for when the crew has already been noticed, in rooms
+too small for a rifle; smooth barrels leave no rifling to match. Docks ferries kept pump
+guns ("gangways") for boarders; good ones carry a choke ring that shows the spread.
 MONKS: the Cloud Stair, a small monastery on Old Town's top terrace, keeps stair boxing
 (open-hand, close) as a discipline; former lay students who join a tong fight with their
 hands. Training, never powers.

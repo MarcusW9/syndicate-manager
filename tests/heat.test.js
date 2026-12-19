@@ -160,7 +160,7 @@ test('letting it ride: the next job is -1 on its first crisis roll only, and the
   assert.ok(watchedRead.length);
   watchedRead.forEach((c, i) => {
     assert.equal(value(c), value(plainRead[i]) - WATCHED_PENALTY, c.label);
-    assert.match(c.riskReason, /watched -1/);
+    assert.match(c.riskReason, /watched −1/);
   });
 
   // After the first roll it's gone for the rest of the job.

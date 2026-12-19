@@ -68,7 +68,7 @@ export function mountApp(el, initialState) {
   window.addEventListener?.('resize', () => {
     if (refitDue) return;
     refitDue = true;
-    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitCity(root); fitSlots(root); fitHall(root); fitRoster(root); });
+    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitCity(root); fitSlots(root); fitHall(root); fitRoster(root); fitTopbar(root); });
   });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
@@ -221,6 +221,7 @@ export function render() {
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
+  fitTopbar(root); // the top bar's right end lines up with the page's, however wide the window
   fitReader(root); // the open message fits the window from where it starts
   fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
@@ -245,6 +246,7 @@ export function render() {
   refitCityMap(root); // the faces placed for the map's real width (ui/city.js); a no-op elsewhere
   if (V.raidCardDue) { const d = V.raidCardDue; V.raidCardDue = null; root.querySelector(`#threat-${d}`)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   if (V.upcomingDue) { V.upcomingDue = false; root.querySelector('.upcoming--strip')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  if (V.pyramidTableDue) { V.pyramidTableDue = false; if (window.innerWidth < 900) root.querySelector('.py-table')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   if (V.cityMapDue) { V.cityMapDue = false; root.querySelector('.mapframe')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   if (V.tongNaming !== null) { const f = root.querySelector('#tongname'); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); }
   const want = V.focusNext ?? refocus;
@@ -410,6 +412,25 @@ function navButton(id, label, badge = null) {
 }
 
 /** The Inbox tab exists from the sidebar's width up; below it Today's own list and reader are the inbox. */
+/**
+ * The top bar's right end lines up with the page's (W1 of docs/mockups/2026-12-18-redesign-leftovers/, owner 2026-12-18). The page
+ * is capped (1440px on most tabs, 1200px on some) and centred right of the rail, while the bar runs the whole window, so past about
+ * 1680px Review decisions sat far right of the page. From 1200px wide the bar's right padding is the space from the page's content
+ * edge to the window's edge; measured, so it follows each tab's cap and the folded rail. Below the cap it stays at the CSS 24px.
+ * Also sets --bar-h, the bar's height, where the rail sticks (2026-12-18: a taller bar had the rail over its foot).
+ */
+export function fitTopbar(root) {
+  const bar = root.querySelector('.topbar');
+  const main = root.querySelector('main.main');
+  if (!bar || !main) return;
+  root.style.setProperty('--bar-h', `${bar.offsetHeight}px`); // the rail sticks just under the bar, however tall the bar is (styles.css .nav)
+  bar.style.removeProperty('padding-right');
+  if (typeof matchMedia !== 'function' || !matchMedia('(min-width: 1200px) and (min-height: 520.1px)').matches) return;
+  const edge = main.getBoundingClientRect().right - (parseFloat(getComputedStyle(main).paddingRight) || 0);
+  const gap = Math.round(document.documentElement.clientWidth - edge);
+  if (gap > 24) bar.style.paddingRight = `${gap}px`;
+}
+
 const mailTab = () => typeof matchMedia === 'function' && !!matchMedia(WIDE_QUERY).matches;
 
 function renderScreen() {

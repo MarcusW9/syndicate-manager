@@ -121,14 +121,19 @@ function billsPop(bill, short) {
 }
 
 /** The one that can't wait, as a card that says so: a call-in (Take the call on the card), a blocking choice, a raid warning;
- *  with none of those, a lead's last day from Joss's alerts. */
+ *  with none of those, a lead's last day from Joss's alerts. A crew's call has its district's picture behind it (U4 of
+ *  docs/mockups/2026-12-18-redesign-leftovers/, owner 2026-12-18: a picture card that takes less room on a phone than the old
+ *  one); its kicker leaves out the job's name, which the title already says, so it keeps to one line. */
 function urgentCard(msg, alertList) {
   if (msg) {
     const call = msg.kind === 'callin' && msg.resolved === false && msg.payload?.jobId;
     const out = call ? crewsOut(state).find((c) => c.jobId === msg.payload.jobId) : null;
-    const kick = call ? `${isFightCall(msg) ? 'Fight' : 'Call-in'}${out ? ` · ${out.name}` : ''}` : msg.kind === 'raid-warning' ? 'Raid warning' : 'Decision';
-    return `<div class="dsp-urgent">
-        ${out ? `<span class="dsp-urgent__face">${faces(opsOf(out.crewIds), 'sm')}</span>` : ''}
+    // The picture fills the card and is cropped (an SVG keeps its whole 2:1 picture inside the box unless told to slice).
+    const art = out ? districtArt(out.district)?.replace(/^<svg(?![^>]*preserveAspectRatio)/, '<svg preserveAspectRatio="xMidYMid slice"') : null;
+    const kick = call ? (isFightCall(msg) ? 'Fight' : 'Call-in') : msg.kind === 'raid-warning' ? 'Raid warning' : 'Decision';
+    return `<div class="dsp-urgent ${out ? 'dsp-urgent--art' : ''}">
+        ${art ? `<span class="dsp-urgent__bg" aria-hidden="true">${art}</span>` : ''}
+        ${out ? `<span class="dsp-urgent__face dsp-urgent__crew">${opsOf(out.crewIds).slice(0, 3).map((op) => portrait(op, { size: 40 })).join('')}</span>` : ''}
         <div class="dsp-urgent__text">
           <p class="dsp-urgent__kick">${WARN_ICON}Urgent · ${esc(kick)}</p>
           <p class="dsp-urgent__title">${esc(msg.subject)}</p>
@@ -136,7 +141,7 @@ function urgentCard(msg, alertList) {
     : msg.body ? `<p class="dsp-urgent__line">${esc(msg.body)}</p>` : ''}
         </div>
         <div class="dsp-urgent__go">
-          ${call ? callButtons(msg, { read: true })
+          ${call ? callButtons(msg, { read: true, key: true })
     : `<button class="btn" data-action="open-message" data-id="${esc(msg.id)}">${esc(answerLabel(msg))} ›</button>`}
         </div>
       </div>`;

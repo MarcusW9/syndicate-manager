@@ -1537,6 +1537,25 @@ function migrate(state) {
     // were) and help in `battle.reinforce` marked `help`. Nothing to fill: a fight saved before this has no `help`, so it offers none.
     state.version = 131;
   }
+  if (state.version === 131) {
+    // v132 (2026-12-16; DESIGN.md "The shotgun's picks"): the shotgun (data/gear.js GEAR.shotgun, data/gearLooks.js SHOTGUN_LOOKS,
+    // built from parts). The armoury's shelf gains this week's shotguns at once, as the Liners came in at v114. A fight saved mid-round
+    // has no shotgun on it: its runners' missing `shotgun` and the fight's missing `shotgunHeard` read as none.
+    if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'shotgun')) (state.armoury.offers ??= []).push(...stockShelf(state, 'shotgun'));
+    state.version = 132;
+  }
+  if (state.version === 132) {
+    // v133 (2026-12-16; DESIGN.md "The shotgun's cone, built"): a fight may hold `battle.stepCall` (the player's word on a shotgun's stance) and a
+    // runner `stepOut` (the group they stepped out to) and `inOpen` (in the open this round). Nothing to fill: missing reads as none, so a
+    // fight saved before this has everyone in cover and every shotgun on its own call.
+    state.version = 133;
+  }
+  if (state.version === 133) {
+    // v134 (2026-12-17; DESIGN.md "The shotgun's pieces, built"): a runner's `track.shotgun` counts jobs on the inside team carrying a shotgun
+    // (the gate for Slug, Knocked Back and Both Barrels), and an enemy in a fight may hold `knocked` (the round its cover is a step worse).
+    // Nothing to fill: a missing count reads as 0 and a missing `knocked` as not knocked back.
+    state.version = 134;
+  }
   repairCrewsOut(state);
   return state;
 }
