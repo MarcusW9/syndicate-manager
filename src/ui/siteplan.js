@@ -12,6 +12,7 @@ import { furnitureLayer } from './furniture.js';
 import { moodSvg } from './sitemood.js';
 import { createStage } from './fightstage.js';
 import { playSound } from './sound.js';
+import { TOWER_ROOMS } from '../data/towers.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 360;
@@ -30,9 +31,19 @@ const CLOSE_PAST = 60; // how far a close-up may run past the site's edge to kee
  * The fight camera: a box round every spot in the fight, as wide as the map is drawn (ar, width
  * over height), at least 150 x 100, with room for the tokens. It may run up to EDGE_PAD past the
  * site's edge so a token standing near it is never cut in half (owner's capture, 2026-11-03).
+ * On an inside floor (phase 5 slice 3, 2026-12-19): ground, the fight's span (site.fight.ground), is framed whole with the tokens,
+ * never the whole floor; top, the share of the map's height the pills over it cover (ui/watch.js: the status, the alert, the
+ * floor tag), is kept clear: the fight is framed in the rest, and the band under the pills may look past the floor's edge.
+ * The close-up (the help's shot) takes neither.
  */
-export function frameFight(pts, ar = 1.5, H = 240, { close = false } = {}) {
+export function frameFight(pts, ar = 1.5, H = 240, { close = false, ground = null, top = 0 } = {}) {
   if (!pts.length) return null;
+  if (!close && ground) pts = [...pts, [ground.x + 22, ground.y + 24], [ground.x + ground.w - 22, ground.y + ground.h - 22]]; // the box's own margins put back the ground's edge
+  if (!close && top > 0) {
+    const [x, y, w, h] = frameFight(pts, ar / (1 - top), H);
+    const all = h / (1 - top);
+    return [x, y - (all - h), w, all];
+  }
   const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
   let [x0, y0, x1, y1] = [Math.min(...xs) - 22, Math.min(...ys) - 24, Math.max(...xs) + 22, Math.max(...ys) + 22];
   // A close-up (the help's shot, 2026-12-19): a smaller box, centred on its subject even at the site's edge.
@@ -95,9 +106,10 @@ export const labelBox = (l) => [l.x, l.y - 6.5, labelWidth(l.text), 8.5];
  * Map labels moved clear of the numbered stops and the perch, and kept on the map (owner, 2026-12-05:
  * a label "shouldn't sit on" a stop). Each label tries its own place, then along its line, then down,
  * then up, and takes the first that touches no stop and no label already placed. Picture only.
- * marks: [x, y, r] circles to keep clear of.
+ * marks: [x, y, r] circles to keep clear of. view: [x, y, w, h], the part of the map in frame (a fight on an inside floor, 2026-12-19):
+ * a label half or more in it slides fully in, and a label in it stays in it as it steps aside; null for the whole map.
  */
-export function placeLabels(labels, marks, H = 240) {
+export function placeLabels(labels, marks, H = 240, view = null) {
   const hits = ([x, y, w, h], [cx, cy, r]) => {
     const dx = Math.max(x - cx, 0, cx - (x + w)); const dy = Math.max(y - cy, 0, cy - (y + h));
     return dx * dx + dy * dy < (r + 1.5) ** 2;
@@ -106,7 +118,21 @@ export function placeLabels(labels, marks, H = 240) {
   const clampX = (x, text) => Math.max(3, Math.min(W - 3 - labelWidth(text), x));
   const clampY = (y) => Math.max(8, Math.min(H - 2, y));
   const placed = [];
-  return labels.map((l) => {
+  const inView = (b) => !view || (b[0] >= view[0] && b[1] >= view[1] && b[0] + b[2] <= view[0] + view[2] && b[1] + b[3] <= view[1] + view[3]);
+  // A label cut by the frame's edge with at least half of it in frame (across and down) slides fully in, along its line or up or down.
+  const slide = (l) => {
+    if (!view) return l;
+    const [x, y, w, h] = labelBox(l);
+    const [vx, vy, vw, vh] = view;
+    const outX = Math.max(0, vx - x) + Math.max(0, x + w - vx - vw); const outY = Math.max(0, vy - y) + Math.max(0, y + h - vy - vh);
+    if (outX > w / 2 || outY > h / 2) return l;
+    const dx = x < vx + 3 ? vx + 3 - x : x + w > vx + vw - 3 ? vx + vw - 3 - (x + w) : 0;
+    const dy = y < vy + 2 ? vy + 2 - y : y + h > vy + vh - 2 ? vy + vh - 2 - (y + h) : 0;
+    return { ...l, x: l.x + dx, y: l.y + dy };
+  };
+  return labels.map((given) => {
+    const l = slide(given);
+    const keep = view && inView(labelBox(l)); // in frame: every try must stay in frame
     const w = labelWidth(l.text);
     const side = w / 2 + 10;
     // along its own line first, then down: a room's name sits at its top, so this keeps it in its room
@@ -115,13 +141,38 @@ export function placeLabels(labels, marks, H = 240) {
     for (const [dx, dy] of tries) {
       const c = { ...l, x: clampX(l.x + dx, l.text), y: clampY(l.y + dy) };
       const b = labelBox(c);
-      if (marks.some((m) => hits(b, m)) || placed.some((p) => over(b, p))) continue;
+      if (marks.some((m) => hits(b, m)) || placed.some((p) => over(b, p)) || (keep && !inView(b))) continue;
       best = c; break;
     }
     best ??= { ...l, x: clampX(l.x, l.text), y: clampY(l.y) };
     placed.push(labelBox(best));
     return best;
   });
+}
+
+/** The floor tag (phase 5 slice 3): which floor the fight is on and the room it is round, "FLOOR 24 · SERVER ROOM" (worded in the
+ *  inside-fights mockup, writer-reviewed). Null off a tower floor. */
+export function floorTag(site) {
+  if (!site?.inside || site.floor == null) return null;
+  const room = TOWER_ROOMS[site.rooms?.find((q) => q.id === site.fight?.target)?.kind]?.label;
+  return room ? `FLOOR ${site.floor} · ${room}` : `FLOOR ${site.floor}`;
+}
+
+/**
+ * The dark on an inside floor (phase 5 slice 3; the inside-fights mockup's darkSvg): the floor beyond the fight's ground black, with a
+ * soft edge, and a little light leaking from each way in and the help's door. Drawn under the tokens, so everyone in the fight is
+ * seen wherever they stand. Picture only: no rule reads it, nothing is stored; it is part of the map's markup, so a redraw keeps it.
+ */
+export function darkSvg(site, H = 240) {
+  const g = site?.inside ? site.fight?.ground : null;
+  if (!g) return '';
+  const id = `sp-lit-${site.tower ?? 'floor'}-${site.floor ?? 0}`;
+  const doors = [...(site.fight.entrances ?? []), ...(site.fight.helpDoor ? [site.fight.helpDoor] : [])];
+  const [x, y, w, h] = [-120, -120, W + 240, H + 240]; // past the edge, as far as any camera looks
+  return `<g class="sp-darkwrap" aria-hidden="true"><defs><filter id="${id}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <mask id="${id}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>
+    <g filter="url(#${id}-soft)" fill="#000"><rect x="${g.x + 2}" y="${g.y + 2}" width="${g.w - 4}" height="${g.h - 4}"/>${doors.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="13" opacity="0.7"/>`).join('')}</g></mask></defs>
+    <rect class="sp-dark" x="${x}" y="${y}" width="${w}" height="${h}" mask="url(#${id})"/></g>`;
 }
 
 /**
@@ -137,6 +188,8 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
   const P = site.points;
   // The route as its stops, numbered in order (owner, 2026-12-05, look B of docs/mockups/2026-12-05-route-stops/):
   // the van, the way in, the middle, the target in red. No line between them; the crew still walk it.
+  // None on a tower floor (phase 5 slice 3): the crew never walk its route, they are there for the fight, and the camera is on it.
+  const marked = !clean && !site.inside;
   const stops = [P.van, site.paths.in.at(-1), site.paths.inside.at(-1), P.target];
   const light = site.light ?? SITE_LIGHT;
   const sight = !kit ? '' : `<polygon class="sp-sight ${kit === 'drone' ? 'sp-sight--drone' : ''}" points="${pts(site.sight[kit === 'drone' ? 'drone' : 'rifle'])}"/>`;
@@ -153,12 +206,13 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
     ${propsSvg(site)}
     ${sight}
     ${moodSvg(site, mood, district, H)}
-    ${clean ? '' : `<g class="sp-stops">${stops.map(([x, y], i) => {
+    ${!marked ? '' : `<g class="sp-stops">${stops.map(([x, y], i) => {
       const last = i === stops.length - 1;
       return `<g class="sp-stop${last ? ' sp-stop--target' : ''}"><circle cx="${x}" cy="${y}" r="${last ? 6.5 : 5.5}"/><text x="${x}" y="${y + 2.3}">${i + 1}</text></g>`;
     }).join('')}</g>
     <circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}
-    ${placeLabels(site.labels, clean ? [] : [...stops.map(([x, y], i) => [x, y, i === stops.length - 1 ? 6.5 : 5.5]), [P.perch[0], P.perch[1], 4]], H).map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
+    ${placeLabels(site.labels, !marked ? [] : [...stops.map(([x, y], i) => [x, y, i === stops.length - 1 ? 6.5 : 5.5]), [P.perch[0], P.perch[1], 4]], H).map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
+    ${darkSvg(site, H)}
     <circle class="sp-alarm" cx="0" cy="0" r="6"/>
     <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath><clipPath id="sp-heavy-face-clip"><circle r="8"/></clipPath></defs>
     <g class="sp-fx"></g><g class="sp-cmd"></g><g class="sp-tokens"></g>
@@ -317,14 +371,55 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   const foes = new Map();
   const hpNow = new Map();
   const foePos = (n) => fightAt.get(`g${n}`) ?? [here[0] + 28 + ((n - 1) % 2) * 8, here[1] - 14 + (n - 1) * 12];
+  // On an inside floor (phase 5 slice 3, 2026-12-19): the camera holds the fight's ground and the tokens, clear of the pills over the
+  // map's top, and the labels step off whoever stands on them (placeLabels with the tokens as marks). Every other site as before.
+  const ground = site.inside ? site.fight?.ground ?? null : null;
+  const labelNodes = ground ? [...svg.querySelectorAll('.sp-label')] : [];
+  const labelsAt = ground ? placeLabels(site.labels, [], H) : [];
+  /** The share of the map's height the pills over its top cover (ui/watch.js: the status, the alert, the floor tag). */
+  function hudTop() {
+    const map = svg.closest('.watch__map');
+    const r = svg.getBoundingClientRect();
+    if (!ground || !map || !(r.height > 0)) return 0;
+    const low = Math.max(0, ...[...map.querySelectorAll('.watch__phase, .watch__alert, .watch__floortag')].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0 && b.width > 0).map((b) => b.bottom - r.top));
+    return low > 0 ? Math.min(0.4, (low + 4) / r.height) : 0;
+  }
+  /** The labels off the tokens (a token's face and its bar under it) and inside the frame, below the pills (view). */
+  function relabel(list, view) {
+    const placed = placeLabels(site.labels, list.map(([x, y]) => [x, y + 2, 11]), H, view);
+    placed.forEach((l, i) => {
+      const n = labelNodes[i];
+      if (!n) return;
+      const dx = l.x - labelsAt[i].x; const dy = l.y - labelsAt[i].y;
+      n.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : '';
+    });
+  }
+  // The newest fight frame, so a map that changes size mid-fight (taller while fighting, shorter while a call-in waits: styles.css
+  // .watch.is-fighting) is framed again at once, in its new shape, instead of showing the old box letterboxed (2026-12-19).
+  let framed = null;
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => {
+      if (!framed || !svg.classList.contains('is-fight')) return;
+      const box = frameOn(framed.list, { close: framed.close });
+      if (box) panTo(box, 0);
+    }).observe(svg);
+  }
+  /** The fight camera's box for these points (frameFight), as the map is drawn. */
+  function frameOn(list, { close = false } = {}) {
+    const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5;
+    framed = { list, close };
+    const top = close ? 0 : hudTop();
+    const box = frameFight(list, ar, H, { close, ground, top });
+    if (box && ground && !close) relabel(list, [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top)]);
+    return box;
+  }
   /** A camera box round every spot in the fight, with room for the tokens (frameFight). */
   function fightBox() {
-    const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5;
     // Everyone where they're drawn: the crew (someone without a fight spot stays where the walk
     // ended) and the guards still standing.
     const at = (node) => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(node?.style.transform ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; };
     const drawn = [...tokens.querySelectorAll('[data-op]'), ...foes.values()].filter((n) => !n.classList.contains('is-dead')).map(at).filter(Boolean);
-    return frameFight([...fightAt.values(), ...drawn], ar, H);
+    return frameOn([...fightAt.values(), ...drawn]);
   }
   const hostOf = (key) => (key.startsWith('g') ? foes.get(Number(key.slice(1))) : tok(key));
   function setHp(key, hp, max) {
@@ -370,6 +465,8 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     hpNow.clear();
     tokens.querySelectorAll('.sp-hp').forEach((b) => b.remove());
     command(null);
+    framed = null;
+    for (const n of labelNodes) n.style.transform = ''; // the labels back where they were drawn
     if (fightAt.size || svg.classList.contains('is-fight')) { fightAt.clear(); svg.classList.remove('is-fight'); moveGroup(here); panTo(zoneNow); }
   }
   async function bolt(from, to, hit, victim = null) {
@@ -439,7 +536,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     at: (id) => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(tok(id)?.style.transform ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; },
     pin: (id, at) => { if (at) fightAt.set(id, at); else fightAt.delete(id); },
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
-    frame: (list, { tight = false, close = false } = {}) => { const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5; const box = frameFight(list, ar, H, { close }); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
+    frame: (list, { tight = false, close = false } = {}) => { const box = frameOn(list, { close }); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
     pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
     speed, sound: (id, o) => playSound(id, { ...o, pace: pace() }), onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });
