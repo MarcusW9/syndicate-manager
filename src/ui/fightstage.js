@@ -14,6 +14,7 @@
 
 import { hash01 } from '../core/rng.js';
 import { FIGHT } from '../data/fights.js';
+import { CARRY_AT } from '../core/fightmap.js';
 import { lineText } from '../core/fighttext.js';
 import { isClutch } from '../core/director.js';
 import { GLOW_COLOURS } from './art.js';
@@ -31,7 +32,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -56,9 +57,14 @@ export function holdFallen(prev, stage) {
   let units = null;
   for (const [id, u] of Object.entries(stage.units)) {
     const p = prev[id];
-    if (!FALLEN.has(u.stance) || !p || HIDDEN.has(p.stance) || same(p.at, u.at)) continue;
+    if (!FALLEN.has(u.stance) || u.carried || !p || HIDDEN.has(p.stance) || same(p.at, u.at)) continue; // a carried runner goes with whoever has them (Run and gun)
     units ??= { ...stage.units };
     units[id] = { ...u, at: p.at, mark: null };
+  }
+  // A carried runner (Run and gun) stays at the side of whoever has them, wherever that body is kept.
+  if (units) for (const [id, u] of Object.entries(stage.units)) {
+    const by = u.carried && units[u.carried]; const was = u.carried && stage.units[u.carried];
+    if (by && was && !same(by.at, was.at)) units[id] = { ...units[id], at: [u.at[0] + by.at[0] - was.at[0], u.at[1] + by.at[1] - was.at[1]] };
   }
   return units ? { ...stage, units } : stage;
 }
@@ -101,25 +107,46 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   // warm light from the way in, held a moment before they run in (below, from the van point, the hall's back way).
   const helping = (cue.lines ?? []).some((l) => l.key === 'helpIn');
   const helpers = new Set((cue.lines ?? []).filter((l) => l.key === 'helpIn').map((l) => l.actor));
-  if (helping) { push({ do: 'helpDoor', at: stage.door ?? stage.van, dur: ms(MS.helpDoor) }); adv(MS.helpDoor); }
+  // Dig in's arrival (2026-12-19, the owner's pick: "a zoom in on an enemy, then them getting shot out of camera, then us seeing our guys come
+  // in"): no door light. The camera closes on the one help will drop, the shot comes in from beyond the map's edge, then the helpers run in
+  // (below) and the camera finds them.
+  const helpShot = helping ? (cue.lines ?? []).find((l) => (l.helpShot || l.key === 'helpShot' || l.key === 'helpShotSaves') && l.guard != null && units[enemyId(l.guard)]) : null;
+  if (helpShot) {
+    const to = enemyId(helpShot.guard);
+    const door = stage.door ?? stage.van; const at = units[to].at;
+    const d = Math.hypot(door[0] - at[0], door[1] - at[1]) || 1;
+    const from = [door[0] + ((door[0] - at[0]) / d) * 140, door[1] + ((door[1] - at[1]) / d) * 140]; // beyond the way in: out of frame
+    push({ do: 'helpAim', dur: ms(MS.helpAim) });
+    push({ do: 'camera', focus: [to], close: true });
+    adv(MS.helpAim);
+    push({ do: 'helpShot', from, to, fell: !!helpShot.dropped, amount: helpShot.hpDamage ?? 0, dur: ms(MS.helpShot) });
+    adv(MS.helpShot);
+  } else if (helping) { push({ do: 'helpDoor', at: stage.door ?? stage.van, dur: ms(MS.helpDoor) }); adv(MS.helpDoor); }
+  // Carried aboard this round (Run and gun): on the way to the van at their carrier's side (theirs, if carried too), not making their own way.
+  const boardAt = (id, depth = 0) => {
+    const u = units[id]; const c = u.carried && u.stance === 'aboard' && units[u.carried] && depth < 4 ? boardAt(u.carried, depth + 1) : null;
+    return c ? [c[0] + CARRY_AT[0], c[1] + CARRY_AT[1]] : during(u, prev[id], stage.van);
+  };
   // 1. Re-stance: arrivals run in from their door (enemies) or the van (the standby); everyone else takes the round's place.
   let moved = 0;
   for (const [id, u] of Object.entries(units)) {
     const before = prev[id];
-    const at = during(u, before, stage.van);
+    // Carried aboard this round (Run and gun): on the way to the van at their carrier's side, not making their own way there.
+    const at = boardAt(id);
     if (!before && starting) { push({ do: 'place', id, at, stance: u.stance, hidden: HIDDEN.has(u.stance) }); continue; }
     if (!before) {
       if (u.stance === 'fled') { push({ do: 'place', id, at: final[id].at, stance: u.stance, hidden: true }); continue; }
       push({ do: 'enter', id, fromAt: u.side === 'enemy' ? u.entrance ?? at : helpers.has(id) ? stage.door ?? stage.van : stage.van, at, stance: 'up', dur: ms(MS.enter) });
       moved = Math.max(moved, MS.enter);
     } else if (!same(before.at, at) && !(before.stance === 'aboard' && u.stance === 'aboard')) {
-      push({ do: 'move', id, at, stance: u.stance === 'hunker' ? 'hunker' : 'up', dur: ms(MS.move) });
+      push({ do: 'move', id, at, stance: u.carried ? u.stance : u.stance === 'hunker' ? 'hunker' : 'up', dur: ms(MS.move) }); // the carried stay down, over a shoulder
       moved = Math.max(moved, MS.move);
     } else if (u.stance === 'hunker' && before.stance !== 'hunker') push({ do: 'stance', id, stance: 'hunker' });
   }
   adv(moved);
   // The raiders nearest the help falter as it comes in: a shudder, no word (their card is spent, so no threat line points from them).
   for (const l of (cue.lines ?? []).filter((x) => x.key === 'helpFalter')) push({ do: 'falter', ids: (l.enemies ?? []).map(enemyId).filter((id) => units[id]) });
+  if (helpShot) { push({ do: 'camera', focus: [...helpers].filter((id) => units[id]) }); adv(MS.helpReveal); push({ do: 'camera', focus: null }); }
   if (helping) push({ do: 'helpDone', dur: 0 });
   // Orders in motion: a protector leans towards who they cover, a medic towards the patient (a gesture, not a new spot).
   let leant = false;
@@ -386,9 +413,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // Corrosive Rounds (owner's pick, 2026-12-14, "Melting plate"): the body's armour turns acid-green and runs, drops sliding off it.
       push({ do: 'melt', to: enemyId(l.guard), dur: ms(MS.melt) });
       adv(MS.melt * 0.6);
-    } else if (rule === 'van' && ['vanIn', 'vanHeld', 'vanCantWait', 'inVan', 'carriedInVan'].includes(l.key)) {
+    } else if (rule === 'van' && ['vanIn', 'vanHeld', 'runHeld', 'vanCantWait', 'inVan', 'carriedInVan'].includes(l.key)) {
       // The van's clock ring (owner, 2026-11-20): it opens when the van pulls in, holds, says who is left, and counts who boards.
-      const mode = { vanIn: 'in', vanHeld: 'held', vanCantWait: 'cant' }[l.key] ?? 'board';
+      const mode = { vanIn: 'in', vanHeld: 'held', runHeld: 'held', vanCantWait: 'cant' }[l.key] ?? 'board';
       const round = cue.round ?? stage.round;
       push({ do: 'van', mode, round, ride: l.slots?.ride ?? 'van', leaves: l.slots?.leaves ?? null, rounds: l.slots?.rounds ?? null, outside: l.slots?.outside ?? null, crew: Object.values(units).filter((u) => u.side === 'crew').length, dur: ms(mode === 'board' ? 0 : MS.van) });
       if (mode !== 'board') adv(MS.van);
@@ -679,14 +706,16 @@ export function createStage(svg, deps) {
     }, AMBIENT_MS * (deps.pace() === 'fast' ? PACE_K.fast : 1));
   }
   // The camera: the whole fight, or pushed in on a few (a spotlight, a special move).
-  function look(ids) {
+  function look(ids, { close = false } = {}) {
     const list = ids ? ids.map((id) => pos(id)).filter(Boolean) : Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at);
     // Under the letterbox bars, leave room above and below so nobody the camera is about sits behind a bar.
-    if (list.length && mapBox?.classList.contains('fs-letterbox')) {
-      const ys = list.map((p) => p[1]); const x = list[0][0];
-      list.push([x, Math.min(...ys) - 24], [x, Math.max(...ys) + 24]);
-    }
-    if (list.length) deps.frame(list, { tight: !!ids });
+    if (list.length) deps.frame(barred(list), { tight: !!ids, close });
+  }
+  /** Under letterbox bars (a spotlight's, or a whole run's), room above and below so nobody the camera is about sits behind a bar. */
+  function barred(list) {
+    if (!list.length || !(mapBox?.classList.contains('fs-letterbox') || mapBox?.classList.contains('fs-run'))) return list;
+    const ys = list.map((p) => p[1]); const x = list[0][0];
+    return [...list, [x, Math.min(...ys) - 24], [x, Math.max(...ys) + 24]];
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1763,6 +1792,19 @@ export function createStage(svg, deps) {
         gone(node('circle', { class: 'fs-doorflash', cx: at[0], cy: at[1], r: 22 }), 400);
         break;
       }
+      case 'helpAim': if (s.dur && !deps.reduced()) cinema(true); break;
+      case 'helpShot': {
+        const b = pos(s.to);
+        if (!b) break;
+        tracer(s.from, b, { hit: true, dur: 140, wide: [0, 0] });
+        setTimeout(() => {
+          const g = host(s.to);
+          struck(g); flash(b, 'sp-flash--hit');
+          if (s.amount) damageNumber(b, s.amount, true);
+          if (s.fell) { knockout(b); setStance(s.to, 'down'); drawn[s.to] = { ...drawn[s.to], stance: 'down' }; body(b, s.to); pips(s.to, 0, null); setTimeout(() => float(b, word('stage.out'), 'is-down is-ko'), 220); }
+        }, deps.reduced() ? 0 : 140);
+        break;
+      }
       case 'falter': for (const id of s.ids ?? []) { const g = host(id); if (g) { g.classList.add('fs-falter'); setTimeout(() => g.classList.remove('fs-falter'), 950); } } break;
       case 'helpDone': setTimeout(() => cinema(false), 900); break;
       case 'fallEnd': cinema(false); unspot(); svg.classList.remove('fs-falling'); break;
@@ -2039,7 +2081,7 @@ export function createStage(svg, deps) {
         break;
       }
       case 'say': deps.say?.({ when: clockText(s.round, s.clock), tier: s.tier, text: s.key ? `${word(s.key, s.slots)} ${s.texts.join(' ')}` : s.texts.join(' ') }); break;
-      case 'camera': if (!deps.reduced() && deps.pace() !== 'resolve') look(s.focus); break;
+      case 'camera': if (!deps.reduced() && deps.pace() !== 'resolve') look(s.focus, { close: !!s.close }); break;
       default: break;
     }
   }
@@ -2079,7 +2121,7 @@ export function createStage(svg, deps) {
       spent = script.spent;
       spentWatch = script.spentWatch;
       clock = script.clock;
-      deps.frame([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]);
+      deps.frame(barred([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]));
       marks(stage);
       // A round starts with a switch; the fight's end with its sting (won or held: the win; anything else: the pull out).
       if (cue.phase === 'round') deps.sound?.('tick');

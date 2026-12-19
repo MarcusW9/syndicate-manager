@@ -19,7 +19,9 @@ import { direct } from './director.js';
 import { stageSpots, stageNeed, layoutFight, enemyUnit } from './fightmap.js';
 import { runPlace, runSite } from './multimap.js';
 import { BATTLE } from '../data/battle.js';
-import { setInjury, worsenInjury, effectiveStat } from './crew.js';
+import { setInjury, worsenInjury, effectiveStat, availability } from './crew.js';
+import { helpArrival, HELP } from './contracts.js';
+import { templateById } from './jobs.js';
 import { XP } from './development.js';
 import { noteInjury } from './earned.js';
 import { ALERT_MAX, ordersDecision } from './incidents.js';
@@ -62,7 +64,7 @@ export function stageOf(b, actions = null) {
   const act = new Map((actions ?? []).map((a) => [a.opId, { kind: a.action, target: a.target ?? null }]));
   const trim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== false));
   const units = {};
-  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : null }); } // gun: which gun sound (ui/sound.js); picture only
+  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, carried: u.carried, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : null }); } // gun: which gun sound (ui/sound.js); picture only
   for (const e of b.enemies) { const u = lay.units[enemyUnit(e.n)]; units[enemyUnit(e.n)] = trim({ side: 'enemy', n: e.n, kind: e.kind, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, entrance: u.entrance }); }
   const p = lay.points;
   // A big raid's help comes in through the back door (2026-12-15, the owner's pick "The door bursts open"): a point behind where the
@@ -80,7 +82,7 @@ export function stageOf(b, actions = null) {
       door = [Math.round(near[0] + (dx / L) * 40), Math.round(near[1] + (dy / L) * 40)];
     } else door = p.van;
   }
-  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), units };
+  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), ...(b.run ? { run: true } : {}), units }; // run: the map's letterbox while it plays (ui/siteplan.js)
 }
 
 /** The screens' view of any fight: engine 2 as the snapshot, engine 1 as it is. */
@@ -110,6 +112,7 @@ export const feedLine = (l) => ({
   success: l.success ?? null, damage: Fight.hpUnits(l.damage ?? 0), heal: Fight.hpUnits(l.heal ?? 0), ...(l.damage > 0 ? { hpDamage: l.damage } : {}), ...(l.heal > 0 ? { hpHeal: l.heal } : {}), ...(l.left != null ? { hpLeft: Math.max(0, l.left) } : {}), ...(l.strong ? { strong: true } : {}), kit: l.kit ?? null, dropped: !!l.dropped, ...(l.left != null && l.max ? { left: Fight.hpUnits(l.left), max: Fight.hpUnits(l.max) } : {}), ...(l.roll ? { die: l.roll.die, need: l.roll.need, value: l.roll.value } : {}),
   ...(l.order ? { order: l.order, from: l.from } : {}), ...(l.reaim ? { reaim: l.reaim } : {}),
   ...(l.slug ? { slug: true } : {}), // the shotgun's Slug (2026-12-17)
+  ...(l.helpShot ? { helpShot: true, ...(l.saved ? { saved: l.saved } : {}) } : {}), // Dig in's arrival shot (2026-12-19)
   ...(l.cone != null ? { cone: l.cone } : {}), ...(l.kind === 'cone' ? { aim: l.aim, half: l.half, reach: l.reach, ...(l.out ? { out: true } : {}) } : {}), // the shotgun's cone (2026-12-16)
 });
 
@@ -135,12 +138,16 @@ export function fightStage(district, am, zone, crew, tpl = { district }) {
 export const fightLead = (state, am, able) => fightLeadOf(am.leaders?.inside ? opById(state, am.leaders.inside) : null, am.leaders?.chair ? opById(state, am.leaders.chair) : null, able);
 
 /** An unsaved danger incident on one of the five jobs turns into an engine-2 fight (core/runbattle.js startBattle hands it here). */
-export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush = false } = {}) {
+export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush = false, mode = null } = {}) {
+  // The way out after going loud (2026-12-19, mission.js resolvePending 'wayout'): mode 'run' (Run and gun) or 'hold' (Dig in and send for backup).
   // The pickup is the way out: the authored finale, or a fight with nothing but the walk out queued afterwards.
   // A fight earlier in the run is a rout like the yard's: put them down, then carry on.
   const later = am.queue.slice(am.step + 1).some((q) => q.type !== 'zone' || q.zone !== 'out');
-  const wayOut = fightTypeOf(am.templateId) === 'holdExtract' && (id === 'finaleFight' || !later);
-  const type = fightTypeOf(am.templateId) === 'holdExtract' && !wayOut ? 'holdYard' : fightTypeOf(am.templateId);
+  // A loud run's breakout (mission.js queueBreakout, 2026-12-18) is always the way out: hold until the van comes, then board.
+  const breakout = id === 'breakout';
+  const wayOut = (breakout && mode !== 'hold') || (fightTypeOf(am.templateId) === 'holdExtract' && (id === 'finaleFight' || !later));
+  const type = breakout ? (mode === 'hold' ? 'holdYard' : 'holdExtract') : fightTypeOf(am.templateId) === 'holdExtract' && !wayOut ? 'holdYard' : fightTypeOf(am.templateId);
+  const help = mode === 'hold' ? wayOutHelpers(state, am, tpl) : null;
   const wheels = driver(state, am);
   const sb = type === 'holdExtract' ? standbyReady(state, am) : null; // standby rides with the van
   const ow = overwatchOf(overwatchOp(state, am), am.overwatch, zone);
@@ -150,18 +157,21 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   const rng = nextRng(state);
   const b = Fight.buildFight({
     type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
-    job: tpl.finaleFight && id !== 'finaleFight' ? null : tpl.id, waveKey: am.jobId, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
+    job: breakout || (tpl.finaleFight && id !== 'finaleFight') ? null : tpl.id, waveKey: am.jobId, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
+    run: mode === 'run', helpShot: mode === 'hold', help,
   }, rng);
   // A passed roll on a loud run's guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.
   if (ambush) { b.ambush = true; Fight.startClose(b); if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
   b.auto = false;
   b.startLines = [];
-  b.spots = fightStage(tpl.district, am, zone, able.length, tpl);
+  // The way out has no fight spots of its own: it is fought across the inside ground, on the way back to the van (2026-12-19).
+  b.spots = fightStage(tpl.district, am, zone === 'out' ? 'inside' : zone, able.length, tpl);
   am.battle = b;
   am.fought = true;
+  if (mode === 'hold' && Fight.canSendHelp(b)) callHelp(state, am); // Dig in: the help is sent for as the choice is made
   // The Firestarter's gate (2026-12-11): a job on which they fought carrying Incendiary Rounds (the payload as the fight plays it), counted as
   // its first such fight starts: once a job however many fights it holds (`am.incendiaryFought`, the ids counted; missing reads as none).
   for (const r of b.runners.filter((x) => Fight.payloadOf(x)?.id === 'incendiary' && !(am.incendiaryFought ?? []).includes(x.id))) {
@@ -169,7 +179,10 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
     if (op) { noteBowJob(op, 'incendiary'); am.incendiaryFought = [...(am.incendiaryFought ?? []), r.id]; }
   }
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;
-  const objective = id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
+  const objective = breakout && mode === 'run' ? `Run and gun: they push for the ${b.ride ?? 'van'} cover to cover, and you watch. Anyone who goes down is carried, and nobody is left behind.`
+    : breakout && mode === 'hold' ? `Dig in: hold them off until ${nameList(b.help?.offer.map((o) => o.runner.handle) ?? []) || 'help'} get${(b.help?.offer.length ?? 0) === 1 ? 's' : ''} here, then make for the ${b.ride ?? 'van'}.`
+    : breakout ? `You went loud, so you fight your way out. Hold them off until the ${b.ride ?? 'van'} pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`
+    : id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
     : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`
     : type === 'holdYard' ? 'Put them down or break them: more keep coming.'
     : `The way out: this is the last stand before the ${b.ride ?? 'van'}. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`;
@@ -215,7 +228,7 @@ export function runFight(prev, change = {}) {
   if (!b.drawn) b.startLines.push(...Fight.startRound(b, rng));
   // A dilemma situation that has passed can come up again; one that still holds does not repeat.
   for (const key of Object.keys(b.dilemmasFired)) if (!Fight.dilemmaHolds(b, key.split(':')[0])) delete b.dilemmasFired[key];
-  const due = Fight.dueDilemmas(b)[0];
+  const due = b.run ? null : Fight.dueDilemmas(b)[0]; // a run is watched, not ordered: no call-ins inside it
   if (due) {
     b.dilemmasFired[due.key] = true;
     am.pending = { kind: 'dilemma', id: due.id, key: due.key, day: state.day, slots: slotsFor(b, due), subjects: due.subjects };
@@ -285,6 +298,16 @@ const GOES_ON = new Set(['won', 'lostRunner', 'leftBehind', 'held']);
 function afterRound(state, am) {
   const b = am.battle;
   const end = b.end;
+  // Run and gun (2026-12-19): whoever goes down is carried from the round they fall, whatever the orders and with the van in or not, as long as
+  // someone is standing to carry them (else the usual rules below: the crew pulls back or the player is asked).
+  if (b.run && (!end || end.result === 'extracted')) {
+    const downed = b.runners.filter((x) => x.down && !x.dead && !x.fightOn && !x.aboard);
+    if (downed.length && downed.every((x) => canClear(b, x.id))) {
+      b.end = null;
+      for (const x of downed) carryDowned(state, am, b, x);
+      return afterRound(state, am);
+    }
+  }
   if (!end) { drawAhead(state, am); return state; }
   // Death's door: someone went down and the crew would pull back. A watched crew asks first (the player's call;
   // the death rule); a hands-off one pulls back on its own, as hands-off crews always have.
@@ -324,6 +347,33 @@ function clearDowned(state, am, x, { text = null, choice = null, why = null } = 
   record(am, { kind: 'decision', text: text ?? lineText('callin.deathsDoor', { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
   am.log.push({ kind: 'bad', text: report });
   am.report = [...(am.report ?? []), report];
+}
+
+/** Run and gun: the nearest of the crew still standing gets a downed runner over their shoulder (stable, as clearDowned) and keeps going. */
+function carryDowned(state, am, b, x) {
+  const by = b.runners.filter((r) => r.id !== x.id && !r.down && !r.dead && !r.withdrawn && !r.aboard).sort((p, q) => (q.carrying ? 0 : 1) - (p.carrying ? 0 : 1) || p.seat - q.seat)[0];
+  const op = opById(state, x.id);
+  x.fightOn = true; x.stable = true; x.carriedBy = by?.id ?? null;
+  if (by) by.carrying = x.id;
+  if (by) for (const y of b.runners) if (y.carriedBy === x.id) y.carriedBy = by.id; // a carrier who falls: whoever picks them up takes theirs too
+  setInjury(op, 'serious');
+  op.condition.injuryDays = Math.max(op.condition.injuryDays, 21);
+  const report = `${by?.handle ?? 'The crew'} got ${op.handle} over their shoulder and kept going.`;
+  b.startLines.push({ kind: 'standby', key: 'runCarry', slots: { who: by?.handle ?? '', target: op.handle }, actor: by?.id ?? null, target: x.id, text: lineText('runCarry', { who: by?.handle ?? '', target: op.handle }) });
+  am.log.push({ kind: 'bad', text: report });
+  am.report = [...(am.report ?? []), report];
+}
+
+/**
+ * Who can come from home for Dig in (2026-12-19): anyone free who is not on this job (the raids' rule, core/raids.js raidHelpers), the first
+ * to get there first, then the best shot; at most HELP.max, each with the rounds it takes (contracts.js helpArrival). Not for an away crew.
+ */
+export function wayOutHelpers(state, am, tpl = templateById(am.templateId)) {
+  if (am.away || am.raid) return [];
+  return state.crew.filter((op) => !op.freelance && !am.crewIds.includes(op.id) && op.id !== am.standby?.id && op.id !== am.overwatch?.id && availability(state, op).ok)
+    .map((op) => ({ op, delay: helpArrival(op, tpl.district) }))
+    .sort((a, b) => a.delay - b.delay || (b.op.stats.combat ?? 0) - (a.op.stats.combat ?? 0))
+    .slice(0, HELP.max);
 }
 
 // --- the end ---------------------------------------------------------------------------------------

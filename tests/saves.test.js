@@ -611,3 +611,15 @@ test('a v133 save upgrades to the shotgun pieces with its crew untouched', async
   assert.deepEqual(loaded.crew.map((o) => o.track?.shotgun ?? 0), before.crew.map(() => 0));
   assert.deepEqual(loaded.crew.map((o) => o.id), before.crew.map((o) => o.id));
 });
+
+// 2026-12-19: the way out (v135). A save mid-fight from before has no run or arrival shot: it loads as it was, the fight unchanged.
+test('a v134 save upgrades to the way out with its fight untouched', async () => {
+  const s = createNewGame({ seed: 5 });
+  s.version = 134;
+  const before = structuredClone(s);
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission?.battle?.run, before.activeMission?.battle?.run);
+  assert.equal(loaded.activeMission?.pending?.kind, before.activeMission?.pending?.kind);
+  assert.deepEqual(loaded.crew.map((o) => o.id), before.crew.map((o) => o.id));
+});

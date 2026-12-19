@@ -89,6 +89,15 @@ export const INCIDENTS = {
     hBad: 'Someone makes a move', bad: 'Someone goes for {op}.', comp: '{op} has a fight on their hands.',
     fail: { alert: 1, injury: true, payCut: 0.15 },
   },
+  // The way out once the crew has gone loud (owner, 2026-12-18: "Go loud should definitely lead to a fight and sort of run and gun your way
+  // out"): queued on the way out by mission.js resolvePending, it is always a fight (no roll), the hold-and-board kind (core/runfight.js startFight).
+  breakout: {
+    name: 'Fighting out', situations: ['fight', 'threat'], stats: ['combat', 'cool'], diff: 0, danger: true, guards: 2,
+    text: 'The alarm is still going, and everyone they have is between the crew and the van.',
+    hOk: '{op} clears the way out', ok: '{op} leads the push to the van.',
+    hBad: 'The way out is held', bad: 'They are waiting at the exit for {op}.', comp: '{op} is pinned at the exit.',
+    fail: { alert: 1, injury: true },
+  },
   // Trouble on the quiet approaches that aren't stealth (owner, 2026-12-14: "tech and con jobs should have more fights too ... stealth
   // missions should trigger fights only when there's trouble"; DESIGN.md 2026-12-15). Each is a fight only when its roll fails and
   // nobody saves it, as the stealth Patrol is.

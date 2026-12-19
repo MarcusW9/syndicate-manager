@@ -68,7 +68,7 @@ export function mountApp(el, initialState) {
   window.addEventListener?.('resize', () => {
     if (refitDue) return;
     refitDue = true;
-    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitCity(root); fitSlots(root); fitHall(root); fitRoster(root); });
+    requestAnimationFrame(() => { refitDue = false; refitCityMap(root); fitCity(root); fitSlots(root); fitHall(root); fitRoster(root); fitTopbar(root); });
   });
   // Map districts are SVG groups, not buttons: let Enter and Space open them too.
   // Typing in a name field keeps the draft without drawing again (a redraw would drop focus).
@@ -143,6 +143,7 @@ function renderTicker() {
 }
 
 // --- rendering ---------------------------------------------------------
+let shownScreen = null; // the screen the last render drew (V.screen, and the founder pick apart), to start a new one at the top
 export function render() {
   // The colour theme (Save › Look, 2026-11-19): a device preference, drawn as a class on <html> (styles.css "Theme: red channel").
   document.documentElement?.classList.toggle('theme-red', getPref('theme-red'));
@@ -220,6 +221,7 @@ export function render() {
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
+  fitTopbar(root); // the top bar's right end lines up with the page's, however wide the window
   fitReader(root); // the open message fits the window from where it starts
   fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere
   fitBoard(root); // the job board fits the window too, its cards scrolling inside (ui/jobs.js); a no-op elsewhere
@@ -233,6 +235,12 @@ export function render() {
   fitSlots(root); // every slot on the squad board the height of its tallest card (ui/board.js)
   root.querySelector('.buzz__pick, .buzz [data-action="buzz-in"]')?.focus({ preventScroll: true }); // the call has the floor
   if (V.pickSlot) (root.querySelector('.sheet .cand.is-on') ?? root.querySelector('.sheet .cand:not([disabled])'))?.focus({ preventScroll: true });
+  // A new screen starts at the top whichever action led there (Start with these three, Send them, closing a job...), unless
+  // Back asked for its old place (MarcusW9/syndicate-manager#400: Today kept the last page's scroll and hid an urgent call).
+  // The founder pick counts as its own screen: it shares 'inbox' with Today.
+  const screenNow = `${V.screen}|${state.founding ? 'founding' : ''}`;
+  if (screenNow !== shownScreen && V.scrollDue === null) V.scrollDue = 0;
+  shownScreen = screenNow;
   if (V.scrollDue !== null) { window.scrollTo?.(0, V.scrollDue); V.scrollDue = null; } // Back puts the scroll back; a new page starts at the top
   if (V.mapTo) { animateMap(root.querySelector('.citymap__view'), V.mapView, V.mapTo); V.mapView = V.mapTo; V.mapTo = null; }
   refitCityMap(root); // the faces placed for the map's real width (ui/city.js); a no-op elsewhere
@@ -404,6 +412,25 @@ function navButton(id, label, badge = null) {
 }
 
 /** The Inbox tab exists from the sidebar's width up; below it Today's own list and reader are the inbox. */
+/**
+ * The top bar's right end lines up with the page's (W1 of docs/mockups/2026-12-18-redesign-leftovers/, owner 2026-12-18). The page
+ * is capped (1440px on most tabs, 1200px on some) and centred right of the rail, while the bar runs the whole window, so past about
+ * 1680px Review decisions sat far right of the page. From 1200px wide the bar's right padding is the space from the page's content
+ * edge to the window's edge; measured, so it follows each tab's cap and the folded rail. Below the cap it stays at the CSS 24px.
+ * Also sets --bar-h, the bar's height, where the rail sticks (2026-12-18: a taller bar had the rail over its foot).
+ */
+export function fitTopbar(root) {
+  const bar = root.querySelector('.topbar');
+  const main = root.querySelector('main.main');
+  if (!bar || !main) return;
+  root.style.setProperty('--bar-h', `${bar.offsetHeight}px`); // the rail sticks just under the bar, however tall the bar is (styles.css .nav)
+  bar.style.removeProperty('padding-right');
+  if (typeof matchMedia !== 'function' || !matchMedia('(min-width: 1200px) and (min-height: 520.1px)').matches) return;
+  const edge = main.getBoundingClientRect().right - (parseFloat(getComputedStyle(main).paddingRight) || 0);
+  const gap = Math.round(document.documentElement.clientWidth - edge);
+  if (gap > 24) bar.style.paddingRight = `${gap}px`;
+}
+
 const mailTab = () => typeof matchMedia === 'function' && !!matchMedia(WIDE_QUERY).matches;
 
 function renderScreen() {

@@ -41,11 +41,14 @@ export const isFightCall = (m) => m.kind === 'callin' && !!m.payload?.fight;
  * A crew's call as buttons: a fight call offers Watch the fight and Let them fight it (watching is optional: core/away.js
  * letThemFight plays it on their orders); any other call, Take the call (and Read it, where the card is short).
  */
-export function callButtons(m, { read = false } = {}) {
+export function callButtons(m, { read = false, key = false } = {}) {
   const id = esc(m.payload.jobId);
-  if (isFightCall(m)) return `<button class="btn btn--primary" data-action="take-call" data-id="${id}">Watch the fight</button>
+  // key: the main answer as the red key (styles.css "The red key"), as on Today's urgent card (2026-12-18).
+  const main = (label) => key ? `<button class="btn btn--key" data-action="take-call" data-id="${id}">${label}<span class="btn__arr" aria-hidden="true">›</span></button>`
+    : `<button class="btn btn--primary" data-action="take-call" data-id="${id}">${label}</button>`;
+  if (isFightCall(m)) return `${main('Watch the fight')}
         <button class="btn btn--ghost" data-action="let-fight" data-id="${id}">Let them fight it</button>`;
-  return `<button class="btn btn--primary" data-action="take-call" data-id="${id}">Take the call</button>${read ? `
+  return `${main('Take the call')}${read ? `
         <button class="btn btn--ghost" data-action="open-message" data-id="${esc(m.id)}">Read it</button>` : ''}`;
 }
 

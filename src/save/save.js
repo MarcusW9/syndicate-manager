@@ -1556,6 +1556,13 @@ function migrate(state) {
     // Nothing to fill: a missing count reads as 0 and a missing `knocked` as not knocked back.
     state.version = 134;
   }
+  if (state.version === 134) {
+    // v135 (2026-12-19; DESIGN.md "The way out, built"): a job may wait on `pending.kind: 'wayout'` (how to fight out after going loud); a fight
+    // may hold `run` (Run and gun), `helpShot`/`helpShotDone` (Dig in's arrival shot), and a runner `runSteps`, `downBy`, `carriedBy` and
+    // `carrying`. Nothing to fill: missing reads as none, so a fight saved before this plays as it did. A loud job saved with its breakout
+    // queued after the way-out marker still runs it there.
+    state.version = 135;
+  }
   repairCrewsOut(state);
   return state;
 }
