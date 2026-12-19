@@ -1437,6 +1437,19 @@ line.sp-glass { stroke: #7fe9ff; stroke-width: 1; opacity: 0.55; }
 .sp-liftdoor { fill: #3de8d8; opacity: 0.75; }
 .sp-stairdoor { fill: #f2d541; opacity: 0.75; }
 .sp-pillar { fill: #2a303b; stroke: #3a4254; stroke-width: 0.6; }
+/* Slice 3 (2026-12-19): the dark beyond the fight's ground (siteplan.js darkSvg), under the tokens; a label steps off a token
+   standing on it (siteplan.js relabel), at once under reduced motion. The floor tag (watch.js) sits under the status pill, top left,
+   where the camera keeps the fight clear of it (frameFight's top). Sharp, as the mockup's .ff-floortag. */
+.sp-dark { fill: #030405; opacity: 0.86; pointer-events: none; }
+.sp-darkwrap { pointer-events: none; }
+.siteplan .sp-label { transition: transform 0.3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .siteplan .sp-label { transition: none; } }
+.watch__floortag { position: absolute; left: 8px; top: 36px; z-index: 1; padding: 2px 7px; border: 1px solid #3de8d8; background: rgba(5, 6, 8, 0.82);
+  font: 700 11px var(--display); letter-spacing: 0.16em; color: #3de8d8; pointer-events: none; white-space: nowrap; }
+/* A phone on its side (844x390): the map is short and the tag sat on the crew in the mockup (README round 1, point 76), and under the
+   pills it would take a quarter of the map's height from the fight; the server room is named on the map itself. */
+@media (orientation: landscape) and (max-height: 500px) { .watch__floortag { display: none; } }
+.watch__map.fs-letterbox .watch__floortag, .watch__map.fs-run .watch__floortag { visibility: hidden; } /* under the close-up's bars, as the pills are */
 
 /* Gear (ui/gear.js, slice 5): the armoury's rows and a runner's four slots. Sharp, bottom-right cut. */
 .gearlist { display: grid; gap: 6px; }

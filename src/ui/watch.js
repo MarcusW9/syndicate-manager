@@ -19,7 +19,7 @@ import { moodFor } from './sitemood.js';
 import { needsPlayer, dayDone } from '../core/autorun.js';
 import { playSound } from './sound.js';
 import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
-import { sitePlanSvg, bindSitePlan } from './siteplan.js';
+import { sitePlanSvg, bindSitePlan, floorTag } from './siteplan.js';
 import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
 import { currentStep } from '../core/mission.js';
@@ -60,6 +60,7 @@ export function renderWatch(ui, state, end = '') {
           <span class="watch__phase" aria-live="polite"></span>
           <span class="watch__caption" aria-live="polite" hidden></span>
           <span class="watch__alert" role="img"></span>
+          ${(() => { const tag = floorTag(placeSite(am)); return tag ? `<span class="watch__floortag">${ui.esc(tag)}</span>` : ''; })()}
         </div>
         <p class="watch__strip" aria-live="polite" hidden></p>
         <div class="watch__sides fsd" hidden></div>
