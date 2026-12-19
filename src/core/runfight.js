@@ -18,6 +18,7 @@ import { nextRng } from './random.js';
 import { direct } from './director.js';
 import { stageSpots, stageNeed, layoutFight, enemyUnit } from './fightmap.js';
 import { runPlace, runSite } from './multimap.js';
+import { insideFloorFor } from './towerfloor.js';
 import { BATTLE } from '../data/battle.js';
 import { setInjury, worsenInjury, effectiveStat, availability } from './crew.js';
 import { helpArrival, HELP } from './contracts.js';
@@ -69,8 +70,10 @@ export function stageOf(b, actions = null) {
   const p = lay.points;
   // A big raid's help comes in through the back door (2026-12-15, the owner's pick "The door bursts open"): a point behind where the
   // helpers stand, on the far side from the raiders, so their light and their run-in come from behind the crew. Picture only.
+  // On a tower floor (phase 5) the help comes in by the floor's own way, one the enemies don't use (b.spots.helpDoor, core/fightmap.js).
   let door = null;
-  if (b.help) {
+  if (b.help && b.spots?.helpDoor) door = b.spots.helpDoor;
+  else if (b.help) {
     const mid = (us) => (us.length ? [us.reduce((n, u) => n + u.at[0], 0) / us.length, us.reduce((n, u) => n + u.at[1], 0) / us.length] : null);
     const helpIds = new Set((b.reinforce ?? []).filter((h) => h.help).map((h) => h.runner.id));
     const all = Object.entries(units).filter(([, u]) => u.at);
@@ -127,6 +130,7 @@ const names = (b, ids) => nameList(ids.map((id) => b.runners.find((r) => r.id ==
  */
 export function fightStage(district, am, zone, crew, tpl = { district }) {
   const p = runPlace(am, tpl);
+  if (p.inside) return stageSpots(runSite(am, tpl), 'target', stageNeed(crew)); // a tower floor's fight is staged at its target's door
   if (!p.kind && !BATTLE.spotsIn.includes(p.district)) return null;
   return stageSpots(runSite(am, tpl), zone, stageNeed(crew));
 }
@@ -167,6 +171,10 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   if (ambush) { b.ambush = true; Fight.startClose(b); if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
   b.auto = false;
   b.startLines = [];
+  // A fight that goes inside (data/towers.js INSIDE_FIGHTS; phase 5 slice 2: Relay Courier's dig-in) is fought on a tower floor: the
+  // run's map is the floor from here on (core/multimap.js runSite), and b.spots carry the floor's ways in and the help's door.
+  const inside = insideFloorFor(am.templateId, am.jobId, mode);
+  if (inside) am.insideFloor = inside;
   // The way out has no fight spots of its own: it is fought across the inside ground, on the way back to the van (2026-12-19).
   b.spots = fightStage(tpl.district, am, zone === 'out' ? 'inside' : zone, able.length, tpl);
   am.battle = b;

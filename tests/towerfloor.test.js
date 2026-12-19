@@ -1,11 +1,12 @@
 // Floors of Glass Heights towers to fight on (core/towerfloor.js, data/towers.js; design log "Inside floors to fight on",
-// 2026-12-19). Slice 1: the generator alone, not yet played.
+// 2026-12-19). Slice 1: the generator; slice 2: its walls block spots and its ways in stage the fight.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { towerFloor, meetsBar, overlap, outOf } from '../src/core/towerfloor.js';
 import { TOWERS, TOWER_ROOMS } from '../src/data/towers.js';
 import { stageSpots, stageNeed } from '../src/core/fightmap.js';
+import { siteWalls, doorways, wallsAllow } from '../src/core/fightspots.js';
 import { FURNITURE } from '../src/data/furniture.js';
 
 const FLOORS = Array.from({ length: 120 }, (_, i) => i + 1);
@@ -91,11 +92,22 @@ test("the fight stays in its ground: everyone's spots, the ways in and the help'
       const where = `${id} floor ${f}`;
       const spots = stageSpots(s, 'target', stageNeed(4));
       const G = s.fight.ground;
-      const others = s.rooms.filter((q) => q.id !== s.fight.target);
-      for (const x of [...spots.crew, ...spots.guards]) {
-        assert.ok(inBox(x.at, G), `${where}: a spot at ${x.at} in the fight's ground`);
-        for (const q of [...others, ...T.solid]) assert.ok(!inBox(x.at, q, -1), `${where}: a spot at ${x.at} outside the rooms and the core`);
+      // Slice 2 (2026-12-19): the rooms' walls keep spots out, not hidden blocks. A spot is on its side's side of every wall
+      // (in sight of its anchor, or round a doorway near it); one in another room came in by that room's door.
+      const walls = siteWalls(s);
+      const doors = doorways(walls);
+      for (const [side, list] of [['crew', spots.crew], ['guards', spots.guards]]) {
+        for (const x of list) {
+          assert.ok(inBox(x.at, G), `${where}: a spot at ${x.at} in the fight's ground`);
+          for (const q of T.solid) assert.ok(!inBox(x.at, q, -1), `${where}: a spot at ${x.at} off the core`);
+          assert.ok(wallsAllow(walls, spots.anchors[side], x.at, doors), `${where}: ${side} spot at ${x.at} on its side of the walls`);
+          const room = s.rooms.find((q) => q.id !== s.fight.target && inBox(x.at, q, -1));
+          if (room) assert.ok(Math.hypot(x.at[0] - room.door[0], x.at[1] - room.door[1]) <= 72, `${where}: ${side} spot at ${x.at} in the ${room.kind} is by its door`);
+        }
       }
+      // The ways in and the help's door are the floor's own (core/fightmap.js stageSpots reads site.fight).
+      assert.deepEqual(spots.entrances, s.fight.entrances, `${where}: the enemies' ways in`);
+      assert.deepEqual(spots.helpDoor, s.fight.helpDoor, `${where}: the help's door`);
       assert.ok(inBox(s.posts.target, G), `${where}: the enemies' post in the ground`);
       // The enemies come up the service lift and a stair; the runner sent for by a way they don't use.
       const wayAt = (p) => T.ways.find((w) => same(outOf(w.at, w.face, 4), p));
@@ -118,7 +130,7 @@ test("the fight stays in its ground: everyone's spots, the ways in and the help'
 test('nearly every floor gives both sides cover and room (the bar)', () => {
   for (const id of IDS) {
     const met = FLOORS.filter((f) => meetsBar(stageSpots(towerFloor(id, f), 'target', stageNeed(4)))).length;
-    assert.ok(met >= FLOORS.length * 0.9, `${id}: ${met} of ${FLOORS.length} floors meet the bar`);
+    assert.ok(met >= FLOORS.length * 0.95, `${id}: ${met} of ${FLOORS.length} floors meet the bar`);
   }
 });
 

@@ -19,6 +19,12 @@ const MAP = { x0: 6, y0: 6, x1: 354, y1: 232 }; // where anyone can stand (the r
 // stalls, planters, cots, stable blocks. Cover and water are solid (nobody stands in them).
 export const COVER = new Set(['sp-cover', 'sp-desk', 'sp-stall', 'sp-planter', 'sp-cot', 'sp-stable']);
 export const BLOCK = new Set([...COVER, 'sp-water', 'sp-jetty', 'sp-block', 'sp-house']); // sp-house: a compound's buildings, fought round, not in (2026-11-07)
+// Walls drawn as lines (2026-12-19, phase 5 slice 2: an inside floor's partitions and glass walls; a hall's rooms): nobody stands
+// on one, and a side's spot is never on the far side of one from where that side stands, unless the straight way runs through a
+// gap in it (a doorway). Only on an inside floor (site.inside, core/towerfloor.js): every other site (the district plots, the
+// halls, data/places.js stops) keeps its spots as they were, its walls drawn only (tests/fightspots.test.js proves it).
+export const WALLS = new Set(['sp-wall', 'sp-glass']);
+const WALL_CLEAR = 4; // a spot stands at least this far off a wall
 const FULL_AT = 24; // a piece of cover this long or longer (a container) is full cover; smaller is half
 const GAP = 6; // how far behind the cover a spot is
 const APART = 16; // spots at least this far apart
@@ -44,6 +50,49 @@ export function siteRects(site) {
   }
   return out;
 }
+
+/** The wall lines that block spots on this site: [{ x1, y1, x2, y2 }]; none but on an inside floor. */
+export const siteWalls = (site) => (site.inside === true ? (site.shapes ?? []).filter((s) => s.t === 'line' && WALLS.has(s.cls)) : []);
+
+const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+/** Whether the straight way from a to p cuts through wall w (touching an end counts). */
+function cuts(a, p, w) {
+  const q1 = [w.x1, w.y1], q2 = [w.x2, w.y2];
+  const d1 = cross(q1, q2, a), d2 = cross(q1, q2, p), d3 = cross(a, p, q1), d4 = cross(a, p, q2);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 >= 0 && d4 <= 0) || (d3 <= 0 && d4 >= 0));
+}
+/** How far p is from wall w. */
+function offWall(p, w) {
+  const v = [w.x2 - w.x1, w.y2 - w.y1];
+  const L = v[0] * v[0] + v[1] * v[1] || 1;
+  const t = Math.max(0, Math.min(1, ((p[0] - w.x1) * v[0] + (p[1] - w.y1) * v[1]) / L));
+  return Math.hypot(p[0] - w.x1 - v[0] * t, p[1] - w.y1 - v[1] * t);
+}
+const DOOR = [8, 30]; // a gap this wide between two lengths of the same wall is a doorway
+const DOOR_NEAR = 40; // a side reaches round a doorway only this near where it stands (the runners at the server room's door)
+/** The doorways in a site's walls: the middle of each gap between two lengths of one straight wall. */
+export function doorways(walls) {
+  const out = [];
+  for (const a of walls) {
+    for (const b of walls) {
+      if (a === b) continue;
+      const v = a.x1 === a.x2 && b.x1 === b.x2 && a.x1 === b.x1, h = a.y1 === a.y2 && b.y1 === b.y2 && a.y1 === b.y1;
+      if (!v && !h) continue;
+      const i = v ? 1 : 0;
+      const aHi = Math.max(a[`${'xy'[i]}1`], a[`${'xy'[i]}2`]), bLo = Math.min(b[`${'xy'[i]}1`], b[`${'xy'[i]}2`]);
+      const gap = bLo - aHi;
+      if (gap >= DOOR[0] && gap <= DOOR[1]) out.push(v ? [a.x1, (aHi + bLo) / 2] : [(aHi + bLo) / 2, a.y1]);
+    }
+  }
+  return out;
+}
+const clearWay = (walls, a, p) => walls.every((w) => !cuts(a, p, w));
+/**
+ * A spot p is on its side's side of the walls: not on a wall, and either in plain sight of the side's anchor or one doorway away
+ * near it (straight to a doorway, then straight on to p). doors: doorways(walls).
+ */
+export const wallsAllow = (walls, anchor, p, doors = doorways(walls)) => walls.every((w) => offWall(p, w) >= WALL_CLEAR)
+  && (clearWay(walls, anchor, p) || doors.some((d) => len(sub(d, anchor)) <= DOOR_NEAR && clearWay(walls, anchor, d) && clearWay(walls, d, p)));
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
@@ -110,6 +159,8 @@ export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
   d = [(E[0] - C[0]) / dist, (E[1] - C[1]) / dist];
   const rects = siteRects(site);
   const blocks = rects.filter((r) => BLOCK.has(r.cls));
+  const walls = siteWalls(site);
+  const doors = doorways(walls);
   const taken = [];
   const free = (p) => p[0] >= MAP.x0 && p[0] <= MAP.x1 && p[1] >= MAP.y0 && p[1] <= MAP.y1
     && !blocks.some((r) => p[0] > r.x - 4 && p[0] < r.x + r.w + 4 && p[1] > r.y - 4 && p[1] < r.y + r.h + 4)
@@ -124,7 +175,8 @@ export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
 
   // A side's spots: behind each piece of cover near its anchor, on the far side from the other
   // lot's anchor and in its own half; the best cover first, then open ground round the anchor.
-  function side(anchor, foe, n, mine, best) {
+  function side(anchor, foe, n, half, best) {
+    const mine = walls.length ? (p) => half(p) && wallsAllow(walls, anchor, p, doors) : half;
     const spots = [];
     // The guards: whoever is on the post stands on it, in the open.
     if (!best && free(anchor) && mine(anchor)) { spots.push({ at: anchor, cover: 'open' }); taken.push(anchor); }

@@ -85,3 +85,12 @@ export const TOWER_ROOMS = {
 };
 /** What fills the rooms that aren't the target (a pick from this list per room). */
 export const TOWER_OTHER_ROOMS = ['meeting', 'office', 'meeting', 'pantry', 'store', 'office'];
+
+/**
+ * The fights fought on a tower floor (phase 5 slice 2, 2026-12-19): one job for now, the pilot. Which jobs fight inside, and when,
+ * is slice 4. { [templateId]: { tower, mode, floors: [lowest, highest] } }: the fight that the way-out call's `mode` starts ('hold':
+ * Dig in and send for backup) is fought on a floor of `tower`, picked from the job's id (core/towerfloor.js insideFloorFor).
+ */
+export const INSIDE_FIGHTS = {
+  relay_courier: { tower: 'core', mode: 'hold', floors: [8, 60] },
+};

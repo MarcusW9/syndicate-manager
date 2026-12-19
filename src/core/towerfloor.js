@@ -16,13 +16,15 @@
 // towerFloor(towerId, floor) returns a site in data/sites.js's shape (shapes, labels, furniture, paths, points, posts) with
 //   inside: true, tower, floor, rooms [{ id, kind, x, y, w, h, side, door }], and
 //   fight: { ground (the fight's box), entrances (the enemies' ways in), helpDoor, helpWay ('lift' | 'stair'), target (room id) }.
-// Not played yet (slice 1): fights still use the district maps. Until walls block spots (slice 2), the fight geometry keeps
-// spots in the fight's ground with hidden blocks, as data/places.js keeps its covers hidden.
-import { hashRng, pick } from './rng.js';
+// Slice 2 (2026-12-19): the rooms' walls block spots (core/fightspots.js reads wall lines on a site with inside: true), so hidden
+// blocks are kept only where no wall stands (the open floor beyond the fight's ground, the core, the city below); stageSpots
+// takes the ways in and the help's door from site.fight. Played by one job for now: Relay Courier's dig-in (core/multimap.js
+// runSite, insideFloor).
+import { hashRng, hash01, pick } from './rng.js';
 import { FURNITURE } from '../data/furniture.js';
 import { furnishRoom } from './furnish.js';
 import { stageSpots, stageNeed } from './fightmap.js';
-import { TOWERS, TOWER_W as W, TOWER_H as H, TOWER_ROOMS, TOWER_OTHER_ROOMS } from '../data/towers.js';
+import { TOWERS, TOWER_W as W, TOWER_H as H, TOWER_ROOMS, TOWER_OTHER_ROOMS, INSIDE_FIGHTS } from '../data/towers.js';
 
 const LIGHT = '#3de8d8';
 const CARPET = '#151a22', SERVER = '#101820', GLASSROOM = '#141c24', SOLIDROOM = '#13161c', OUTSIDE = '#06080b';
@@ -72,6 +74,23 @@ function roomOn(F, side, pos, L, D) {
 const onFace = (q, t) => (q.inner === 's' ? [q.x + t, q.y + q.h] : q.inner === 'n' ? [q.x + t, q.y] : q.inner === 'e' ? [q.x + q.w, q.y + t] : [q.x, q.y + t]);
 const faceLen = (q) => (across(q) ? q.w : q.h);
 const depthOf = (q) => (across(q) ? q.h : q.w);
+
+/** A room's walls: its inner face with a gap for the door, and its ends where they stand out on the floor (glass for a meeting
+ *  room or an office, solid for the rest). Lines (sp-wall, sp-glass): core/fightspots.js keeps spots on their side of them. */
+function roomWalls(F, q) {
+  const cls = TOWER_ROOMS[q.kind].glass ? 'sp-glass' : 'sp-wall';
+  const [a, b] = [onFace(q, 0), onFace(q, faceLen(q))];
+  const at = across(q) ? q.door[0] : q.door[1];
+  const out = wallWithGaps(a[0], a[1], b[0], b[1], [[at - 8, at + 8]], cls);
+  if (across(q)) {
+    if (q.x > F.x) out.push(wall(q.x, q.y, q.x, q.y + q.h, cls));
+    if (q.x + q.w < F.x + F.w) out.push(wall(q.x + q.w, q.y, q.x + q.w, q.y + q.h, cls));
+  } else {
+    if (q.y > F.y) out.push(wall(q.x, q.y, q.x + q.w, q.y, cls));
+    if (q.y + q.h < F.y + F.h) out.push(wall(q.x, q.y + q.h, q.x + q.w, q.y + q.h, cls));
+  }
+  return out;
+}
 
 /** A room's pieces by kind: racks in rows in the server room, a holo table in a meeting room, the pack's kits for the rest. */
 function fitRoom(r, q, kind, door, keepOut) {
@@ -187,6 +206,7 @@ function layFloor(T0, key) {
       if (!pills.some((z) => overlap(front, z)) && ![...rooms, ...solid].some((z) => z !== q && overlap(front, z))) { q.door = d; q.t = t; }
     }
     if (!q.door) { if (q === T) return null; q.t = Math.round(len / 2); q.door = onFace(q, q.t); }
+    q.walls = roomWalls(F, q);
   }
   // 4. The runners' way, off the lift to the target's door.
   const start = outOf(liftWay.at, liftWay.face, 16);
@@ -251,11 +271,13 @@ function layFloor(T0, key) {
   const free = T0.ways.filter((w) => !enemyWays.includes(w));
   const ours = free.filter((w) => dist(w.at, end) <= dist(w.at, post)).sort((a, b) => dist(a.at, end) - dist(b.at, end));
   const helpWay = ours[0] ?? [...free].sort((a, b) => dist(b.at, post) - dist(a.at, post))[0];
-  // Fight geometry, hidden: outside the ground, the other rooms and the shell blocked; the target's wall either side of its door
-  // full cover, so the runners dig in round the door.
+  // Fight geometry, hidden. The rooms' walls are drawn lines that block spots (core/fightspots.js, site.inside: a spot on the far
+  // side of a wall is out unless a doorway lets it through), so the other rooms need no blocks. Blocked still: the open floor
+  // beyond the fight's ground (no wall stands there), the core and the city beyond the glass. The target's wall either side of
+  // its door is full cover, so the runners dig in round the door.
   const block = [
     box(0, 0, W, ground.y), box(0, ground.y + ground.h, W, H - ground.y - ground.h), box(0, ground.y, ground.x, ground.h), box(ground.x + ground.w, ground.y, W - ground.x - ground.w, ground.h),
-    ...rooms.filter((q) => q !== T), ...T0.solid, ...T0.outside,
+    ...T0.solid, ...T0.outside,
   ].filter((q) => q.w > 0 && q.h > 0);
   const strip = (t0, t1) => { const [a, b] = [onFace(T, t0), onFace(T, t1)]; return box(Math.min(a[0], b[0]) - 1.5, Math.min(a[1], b[1]) - 1.5, Math.abs(a[0] - b[0]) + 3, Math.abs(a[1] - b[1]) + 3); };
   const faceWalls = [T.t - 10 > 6 && strip(0, T.t - 10), faceLen(T) - T.t - 10 > 6 && strip(T.t + 10, faceLen(T))].filter(Boolean);
@@ -269,7 +291,7 @@ function layFloor(T0, key) {
 
 /** The fight's spots on one roll (core/fightmap.js stageSpots on the roll's fight geometry). */
 const stage = (lay) => stageSpots({
-  shapes: lay.geo, paths: { in: [lay.route[0], lay.route[0]], inside: lay.route.slice(0, -1), target: [lay.end, centre(lay.T)] },
+  inside: true, furniture: lay.furniture, shapes: [...lay.rooms.flatMap((q) => q.walls), ...lay.geo], paths: { in: [lay.route[0], lay.route[0]], inside: lay.route.slice(0, -1), target: [lay.end, centre(lay.T)] },
   posts: { target: lay.post }, points: { van: lay.route[0], target: centre(lay.T) },
 }, 'target', stageNeed(4));
 
@@ -278,8 +300,26 @@ const covered = (xs) => xs.filter((x) => x.cover !== 'open').length;
 export const barScore = (s) => Math.min(covered(s.crew), BAR.crew + 1) + Math.min(covered(s.guards), BAR.guards + 1) * 2 + (dist(s.anchors.crew, s.anchors.guards) >= BAR.apart ? 2 : 0);
 export const meetsBar = (s) => covered(s.crew) >= BAR.crew && covered(s.guards) >= BAR.guards && dist(s.anchors.crew, s.anchors.guards) >= BAR.apart;
 
-/** A floor of a tower to fight on (see the top of this file). Throws for an unknown tower. */
+/**
+ * The floor a run's fight is fought on (data/towers.js INSIDE_FIGHTS): { tower, floor } when this job's fight started by the
+ * way-out call `mode` goes inside, else null. The floor is a hash of the job's id, so the same job is always on the same floor.
+ */
+export function insideFloorFor(templateId, jobId, mode) {
+  const x = INSIDE_FIGHTS[templateId];
+  if (!x || x.mode !== mode || !TOWERS[x.tower]) return null;
+  const [lo, hi] = x.floors;
+  return { tower: x.tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)) };
+}
+
+const made = new Map(); // floors already laid out: the same tower and floor always give the same site, and the watch asks often
+/** A floor of a tower to fight on (see the top of this file). Throws for an unknown tower. The site is shared: never write to it. */
 export function towerFloor(towerId, floor) {
+  const k = `${towerId}#${floor}`;
+  if (!made.has(k)) { if (made.size > 64) made.clear(); made.set(k, layOut(towerId, floor)); }
+  return made.get(k);
+}
+
+function layOut(towerId, floor) {
   const T0 = TOWERS[towerId];
   if (!T0) throw new Error(`no tower ${towerId}`);
   let best = null;
@@ -300,17 +340,7 @@ export function towerFloor(towerId, floor) {
   for (const q of rooms) {
     const kind = TOWER_ROOMS[q.kind];
     shapes.push(rect('sp-floor', q.x, q.y, q.w, q.h, q.kind === 'server' ? SERVER : kind.glass ? GLASSROOM : SOLIDROOM));
-    const cls = kind.glass ? 'sp-glass' : 'sp-wall';
-    const [a, b] = [onFace(q, 0), onFace(q, faceLen(q))];
-    const at = across(q) ? q.door[0] : q.door[1];
-    shapes.push(...wallWithGaps(a[0], a[1], b[0], b[1], [[at - 8, at + 8]], cls));
-    if (across(q)) {
-      if (q.x > F.x) shapes.push(wall(q.x, q.y, q.x, q.y + q.h, cls));
-      if (q.x + q.w < F.x + F.w) shapes.push(wall(q.x + q.w, q.y, q.x + q.w, q.y + q.h, cls));
-    } else {
-      if (q.y > F.y) shapes.push(wall(q.x, q.y, q.x + q.w, q.y, cls));
-      if (q.y + q.h < F.y + F.h) shapes.push(wall(q.x, q.y + q.h, q.x + q.w, q.y + q.h, cls));
-    }
+    shapes.push(...q.walls);
     shapes.push(across(q) ? rect('sp-indoor', q.door[0] - 8, q.door[1] - 1, 16, 2, '#6a7389') : rect('sp-indoor', q.door[0] - 1, q.door[1] - 8, 2, 16, '#6a7389'));
     if (q.w >= kind.label.length * 5.6 + 10) labels.push({ x: q.x + 5, y: q.y + 11, text: kind.label, hi: q === T });
   }

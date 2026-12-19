@@ -20,7 +20,7 @@
 //         'up' | 'approaching' | 'down' | 'fled' (enemies).
 // Unit ids: a runner's own id; an enemy's is enemyUnit(n), 'e:<n>'.
 
-import { fightSpots, siteRects, BLOCK } from './fightspots.js';
+import { fightSpots, siteRects, siteWalls, wallsAllow, doorways, BLOCK } from './fightspots.js';
 import { siteHeight } from '../data/sites.js';
 import { carried } from './gear.js';
 import { SPECIAL_LOOK_RULES, SPECIAL_LOOK_DEFAULT, CLOSE_WEAPON_LOOKS } from '../data/fightLooks.js';
@@ -107,6 +107,8 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
   const W = 360;
   const H = siteHeight(site);
   const blocks = siteRects(site).filter((r) => BLOCK.has(r.cls));
+  const walls = siteWalls(site); // an inside floor's walls (core/fightspots.js): a derived spot stays on its side of them
+  const doors = doorways(walls);
   const C = s.anchors.crew;
   const E = s.anchors.guards;
   const d = unit(sub(E, C));
@@ -116,12 +118,12 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
     && !blocks.some((r) => p[0] > r.x - 4 && p[0] < r.x + r.w + 4 && p[1] > r.y - 4 && p[1] < r.y + r.h + 4)
     && all().every((q) => len(sub(p, q)) >= NEAR);
   // A container's end: from each full spot, a step further along the cover. Standing there, half of you shows.
-  const derive = (list) => {
+  const derive = (list, anchor) => {
     const out = [];
     for (const x of list.filter((y) => y.cover === 'full')) {
       for (const k of [1, -1]) {
         const p = round([x.at[0] + across[0] * END * k, x.at[1] + across[1] * END * k]);
-        if (free(p)) { const spot = { at: p, cover: 'half', derived: true }; out.push(spot); list.push(spot); }
+        if (free(p) && wallsAllow(walls, anchor, p, doors)) { const spot = { at: p, cover: 'half', derived: true }; out.push(spot); list.push(spot); }
       }
     }
     return out;
@@ -129,15 +131,19 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
   const crew = s.crew.map((x) => ({ ...x }));
   const guards = s.guards.map((x) => ({ ...x }));
   s.crew = crew; s.guards = guards; // free() reads the lists as they grow
-  derive(crew);
-  derive(guards);
-  // The enemies come in from beyond their post (straight on from the line of fire) and from the nearer side.
+  derive(crew, C);
+  derive(guards, E);
+  // The enemies come in from beyond their post (straight on from the line of fire) and from the nearer side. On an inside floor
+  // (core/towerfloor.js, site.fight) they come by the floor's own ways in (the service lift and a stair), and the runner sent for
+  // comes by the floor's help door (core/runfight.js stageOf), not from the map's edge.
   const side = across[0] * (E[0] - W / 2) + across[1] * (E[1] - H / 2) >= 0 ? across : [-across[0], -across[1]];
-  const entrances = [edgeFrom(E, d, W, H), edgeFrom(E, side, W, H)];
+  const F = site.fight;
+  const entrances = F?.entrances?.length ? F.entrances.map((p) => [...p]) : [edgeFrom(E, d, W, H), edgeFrom(E, side, W, H)];
   const pts = site.points ?? {};
   return {
     zone, crew, guards, anchors: s.anchors, entrances,
     van: pts.van ?? site.paths?.in?.[0] ?? C, perch: pts.perch ?? null, target: pts.target ?? null,
+    ...(F?.helpDoor ? { helpDoor: [...F.helpDoor] } : {}),
   };
 }
 

@@ -1426,6 +1426,17 @@ p > .infobtn { display: inline-grid; vertical-align: 2px; margin-left: 4px; }
 .sp-pole { stroke: #4a5266; stroke-width: 2; }
 .sp-stand { fill: #1a1d24; stroke: #3a4152; stroke-width: 1; }
 .sp-lamp { fill: #f7efc8; opacity: 0.9; }
+/* A Glass Heights tower floor (phase 5 slice 2, 2026-12-19; core/towerfloor.js, data/towers.js): the curtain glass round the floor and
+   its mullions, glass partitions (line.sp-glass: the district plots' glass rows keep .sp-glass above), the core, its lifts and their
+   doors, the stair doors and the pillars. Colours from docs/mockups/2026-12-19-inside-fights/inside.css (ff-*). */
+.sp-curtain { fill: none; stroke: #3de8d8; stroke-width: 1.2; opacity: 0.45; }
+.sp-mullion { fill: #3de8d8; opacity: 0.55; }
+line.sp-glass { stroke: #7fe9ff; stroke-width: 1; opacity: 0.55; }
+.sp-core { fill: #0e1116; stroke: #4a5266; stroke-width: 1.5; }
+.sp-lift { fill: #1b2029; stroke: #4a5266; stroke-width: 1; }
+.sp-liftdoor { fill: #3de8d8; opacity: 0.75; }
+.sp-stairdoor { fill: #f2d541; opacity: 0.75; }
+.sp-pillar { fill: #2a303b; stroke: #3a4254; stroke-width: 0.6; }
 
 /* Gear (ui/gear.js, slice 5): the armoury's rows and a runner's four slots. Sharp, bottom-right cut. */
 .gearlist { display: grid; gap: 6px; }

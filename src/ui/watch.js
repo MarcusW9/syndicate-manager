@@ -84,9 +84,11 @@ export function renderWatch(ui, state, end = '') {
 
 /** Is this page already showing this job's watch? Then app.js syncs instead of re-rendering. */
 // A multi-map job (core/multimap.js) changes map at each stop: the stop is part of the key, so a new stop mounts the watch afresh on its map.
-const watchKey = (am) => `${am.jobId}|${am.maps?.at ?? ''}`;
-/** The map's lighting mood (ui/sitemood.js): from the place's key, so a job (or a stop) always looks the same. Picture only. */
-const placeMood = (am) => { const p = runPlace(am, templateById(am.templateId)); return { mood: moodFor(p.key), district: p.district }; };
+// A fight that goes inside a tower (core/runfight.js startFight, am.insideFloor) mounts the watch afresh on the floor.
+const watchKey = (am) => `${am.jobId}|${am.maps?.at ?? ''}${am.insideFloor ? `|floor${am.insideFloor.floor}` : ''}`;
+/** The map's lighting mood (ui/sitemood.js): from the place's key, so a job (or a stop) always looks the same; never rain on a tower
+ *  floor (it's indoors). Picture only. */
+const placeMood = (am) => { const p = runPlace(am, templateById(am.templateId)); return { mood: p.inside ? 'plain' : moodFor(p.key), district: p.district }; };
 const placeSite = (am) => runSite(am, templateById(am.templateId));
 export const isWatching = (root, am) => !!live && !am.done && live.key === watchKey(am) && root.contains(live.el);
 

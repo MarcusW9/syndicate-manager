@@ -623,3 +623,16 @@ test('a v134 save upgrades to the way out with its fight untouched', async () =>
   assert.equal(loaded.activeMission?.pending?.kind, before.activeMission?.pending?.kind);
   assert.deepEqual(loaded.crew.map((o) => o.id), before.crew.map((o) => o.id));
 });
+
+// 2026-12-19: inside floors, slice 2 (v136). A fight saved before has no help door on its spots: it loads as it was, the help still
+// coming in from behind the crew, and the job stays on its own map.
+test('a v135 save upgrades to inside floors with its fight untouched', async () => {
+  const s = createNewGame({ seed: 5 });
+  s.version = 135;
+  const before = structuredClone(s);
+  const loaded = await S.importSave(asFile(s));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission?.insideFloor, before.activeMission?.insideFloor);
+  assert.equal(loaded.activeMission?.battle?.spots?.helpDoor, before.activeMission?.battle?.spots?.helpDoor);
+  assert.deepEqual(loaded.crew.map((o) => o.id), before.crew.map((o) => o.id));
+});
