@@ -43,3 +43,15 @@ The force icon here is a stand-in; the game's own line icons (`ui/icons.js`: com
 ## Ratings and the report
 
 The night screen (05) gives each runner a number. The job report already names a **standout** with a line on what they did (`docs/screenshots/2026-12-17-tongs-head/17-report.png`, The crew), and already lists who grew. So the night review should gather the day's reports (each job's standout and its growth lines, the posts, the raid) rather than add a second scoring system; the numbers on screen 05 are not proposed.
+
+## B and D in high fidelity (same day, later)
+
+The owner: "Can I see high fidelity version of B and D I think the containers could look better". Built by `build-hifi.mjs` into `callcards-hifi.html` from the game's own parts, so nothing is drawn by hand: the seed-7 crew's portraits and real stats (Velvet, Stealth 12, pinned down; Static, Tech 16, in the van; Jax, Combat 15, at the Stove Pier), the game's stat icons, the Glass Heights site plan at night, and the game's stylesheet (the `.jx-panel` instrument panel with both cuts and the ticked foot, the `.jx-ph` header strip, the red key `.btn--key`).
+
+| File | What it shows |
+| --- | --- |
+| `12-hifi-b-faces.png` | B: four tiles, each a framed portrait lit from the right in its kind's colour (tech cyan, stealth violet, force red, walking out grey), a kind tag with its icon, the name and stat as a large number, the action, a segmented gauge and the risk word. The picked tile glows with a corner bracket; the rest dim. Under them the picked choice in a sentence with its consequences as tags, and Confirm. |
+| `13-hifi-d-map.png` | D, Loop cameras picked: the real floor plan with Velvet's portrait in the server room, the guards and their path, the cameras' sight drawn looped in cyan, Static in the van with the link to them. Four chips with each kind's coloured edge; the pick's doer, a sentence and its tags, Confirm. |
+| `14-hifi-d-map-send-jax.png` | D, Send Jax picked: the map changes with the pick. The cameras are live again (red), Jax's route comes in from the Stove Pier with "35 min", and the tags carry the cost elsewhere ("Stove Pier short at 19:00" in red). |
+
+Regenerate: `node docs/mockups/2026-12-19-day-hub/build-hifi.mjs` from the repository root, then open the page (needs `npm ci` once for the font).

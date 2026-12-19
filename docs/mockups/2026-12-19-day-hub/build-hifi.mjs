@@ -1,0 +1,216 @@
+// Builds callcards-hifi.html: options B (faces) and D (on the map) of the call, in high fidelity, from the game's real parts:
+// the seed-7 crew's portraits and stats (src/ui/art.js), the stat icons (src/ui/icons.js), the Glass Heights site plan at night
+// (src/ui/siteplan.js) and the game's own stylesheet (.jx-panel, .jx-ph, .btn--key). Mockup only.
+// Run from the repository root: node docs/mockups/2026-12-19-day-hub/build-hifi.mjs
+import { writeFileSync } from 'node:fs';
+import { createNewGame } from '../../../src/core/state.js';
+import { portrait } from '../../../src/ui/art.js';
+import { statGlyph } from '../../../src/ui/icons.js';
+import { sitePlanSvg } from '../../../src/ui/siteplan.js';
+import { SITES } from '../../../src/data/sites.js';
+
+const s = createNewGame({ seed: 7 });
+const by = (h) => s.crew.find((o) => o.handle === h);
+const velvet = by('Velvet'), stat = by('Static'), jax = by('Jax');
+const P = (op, n) => portrait(op, { size: n });
+const ic = (k) => statGlyph(k).replace('width="16" height="16"', 'width="18" height="18"');
+const exit = '<svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></g></svg>';
+const gauge = (n, tone) => `<span class="hg hg--${tone}" role="img" aria-label="${n} in 10">${Array.from({ length: 10 }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+const plan = sitePlanSvg({ site: SITES.heights, district: 'heights', mood: 'night' });
+
+// --- the shared top: clock and the call's head ---
+const top = `
+  <header class="hbar"><div class="hclock"><span class="hdot"></span><b>16:05</b><span>Paused</span></div>
+    <div class="hspeed"><span class="on">❚❚</span><span>1×</span><span>3×</span><span>Next ⏭</span></div></header>`;
+const head = (scene) => `
+  <div class="jx-ph"><h3 class="jx-ph__t"><span class="jx-ph__pre">Call // </span>Apex Tower, floor 31</h3><span class="jx-ph__r hwhen">Your call</span></div>
+  <div class="hhead"><h2>Velvet's pinned down</h2><p>${scene}</p></div>`;
+const tabs = `<nav class="htabs"><span class="on">Today</span><span>City</span><span>Tong</span><span>Roster</span><span>Jobs</span></nav>`;
+const scene = 'Velvet\'s in a supply cupboard with the keycard. Two guards, door by door. "Four doors away," she whispers. "Three."';
+
+// --- B: who does it, by face ---
+const tile = ({ op, k, kind, n, act, g, tone, word, on }) => `
+  <button class="ht ht--${kind} ${on ? 'is-on' : ''}" aria-pressed="${on}">
+    <span class="ht__tab"></span>
+    <span class="ht__pic">${op ? P(op, 88) : `<span class="ht__exit">${exit}</span>`}<span class="ht__kind">${op ? ic(k) : ''}${kind === 'out' ? 'Walk out' : kind}</span></span>
+    <span class="ht__who"><b>${op ? op.handle : 'Everyone'}</b><span class="ht__stat">${n ?? '—'}<small>${op ? k : 'no roll'}</small></span></span>
+    <span class="ht__act">${act}</span>
+    <span class="ht__odds">${gauge(g, tone)}<span class="ht__word is-${tone}">${word}</span></span>
+  </button>`;
+const B = `
+<section class="hphone" id="hb">
+  ${top}
+  <div class="hbody jx">
+    <section class="jx-panel hcall">
+      ${head(scene)}
+      <div class="hgrid">
+        ${tile({ op: stat, k: 'tech', kind: 'tech', n: stat.stats.tech, act: 'Loops the corridor cameras from the van', g: 8, tone: 'low', word: 'Low risk', on: true })}
+        ${tile({ op: velvet, k: 'stealth', kind: 'stealth', n: velvet.stats.stealth, act: 'Waits it out in the dark', g: 5, tone: 'even', word: 'Even' })}
+        ${tile({ op: jax, k: 'combat', kind: 'force', n: jax.stats.combat, act: 'Comes over from the Stove Pier', g: 3, tone: 'high', word: 'High' })}
+        ${tile({ op: null, kind: 'out', act: 'Velvet leaves the card and walks out', g: 10, tone: 'safe', word: 'Safe' })}
+      </div>
+      <div class="hpick">
+        <div class="hpick__line"><b>Static</b> blinds the corridor from the van. The guards lose her trail.</div>
+        <div class="hpick__marks"><span class="hm">No travel</span><span class="hm">If it fails: Velvet's spotted</span></div>
+        <button class="btn btn--key hgo">Confirm<span class="btn__arr" aria-hidden="true">›</span></button>
+      </div>
+    </section>
+  </div>
+  ${tabs}
+</section>`;
+
+// --- D: the map carries it ---
+// Map points are in the site plan's 360 x 240 units (SITES.heights: van 52,224; target 310,56), placed as percentages.
+const at = (x, y) => `left:${(x / 360) * 100}%;top:${(y / 240) * 100}%`;
+const token = (op, x, y, cls = '') => `<span class="tok ${cls}" style="${at(x, y)}">${P(op, 40)}</span>`;
+const chip = ({ k, kind, t, who, word, tone, on }) => `
+  <button class="hc hc--${kind} ${on ? 'is-on' : ''}" aria-pressed="${on}"><span class="hc__i">${k ? ic(k) : exit}</span><span class="hc__t">${t}<small>${who} · <em class="is-${tone}">${word}</em></small></span></button>`;
+const chips = (pick) => [
+  { k: 'tech', kind: 'tech', t: 'Loop cameras', who: `Static ${stat.stats.tech}`, word: 'Low', tone: 'low' },
+  { k: 'stealth', kind: 'stealth', t: 'Wait it out', who: `Velvet ${velvet.stats.stealth}`, word: 'Even', tone: 'even' },
+  { k: 'combat', kind: 'force', t: 'Send Jax', who: '35 min', word: 'High', tone: 'high' },
+  { k: null, kind: 'out', t: 'Walk out', who: 'Stage fails', word: 'Safe', tone: 'safe' },
+].map((c, i) => chip({ ...c, on: i === pick })).join('');
+const overlayTech = `
+  <svg class="hov" viewBox="0 0 360 240" aria-hidden="true">
+    <g class="cone is-dead"><path d="M268 96 L238 60 L292 52 Z"/><path d="M218 132 L184 104 L236 98 Z"/></g>
+    <g class="cam"><rect x="264" y="93" width="8" height="6"/><rect x="214" y="129" width="8" height="6"/></g>
+    <path class="link" d="M60 218 C130 200 210 150 266 98"/>
+    <path class="guards" d="M180 150 L232 118 L262 92"/>
+    <circle class="guard" cx="196" cy="140" r="5"/><circle class="guard" cx="214" cy="129" r="5"/>
+  </svg>
+  <span class="mtag mtag--teal" style="${at(140, 160)}">Cameras looped</span>
+  <span class="mtag mtag--red" style="${at(150, 128)}">Guards</span>`;
+const overlayForce = `
+  <svg class="hov" viewBox="0 0 360 240" aria-hidden="true">
+    <g class="cone"><path d="M268 96 L238 60 L292 52 Z"/><path d="M218 132 L184 104 L236 98 Z"/></g>
+    <g class="cam"><rect x="264" y="93" width="8" height="6"/><rect x="214" y="129" width="8" height="6"/></g>
+    <path class="route" d="M0 130 C70 132 150 140 220 112 C260 96 286 78 300 64"/>
+    <path class="guards" d="M180 150 L232 118 L262 92"/>
+    <circle class="guard" cx="196" cy="140" r="5"/><circle class="guard" cx="214" cy="129" r="5"/>
+  </svg>
+  <span class="mtag mtag--red" style="${at(36, 148)}">From the Stove Pier · 35 min</span>
+  <span class="mtag mtag--red" style="${at(150, 128)}">Guards</span>`;
+const mapD = (overlay, extra) => `
+  <div class="hmap">${plan}${overlay}
+    <span class="van" style="${at(52, 224)}">Van</span>
+    ${token(velvet, 310, 56, 'tok--her')}${token(stat, 52, 212, 'tok--van')}${extra}
+  </div>`;
+const D = (id, pick, overlay, extra, line, marks) => `
+<section class="hphone" id="${id}">
+  ${top}
+  <div class="hbody jx">
+    <section class="jx-panel hcall">
+      ${head('Two guards, door by door. "Four doors away," she whispers. "Three."')}
+      ${mapD(overlay, extra)}
+      <div class="hchips">${chips(pick)}</div>
+      <div class="hpick hpick--d">
+        <div class="hpick__who">${P(pick === 2 ? jax : stat, 44)}</div>
+        <div><div class="hpick__line">${line}</div><div class="hpick__marks">${marks}</div></div>
+      </div>
+      <div class="hfoot"><button class="btn btn--key hgo">Confirm<span class="btn__arr" aria-hidden="true">›</span></button></div>
+    </section>
+  </div>
+  ${tabs}
+</section>`;
+const D1 = D('hd', 0, overlayTech, '', '<b>Static</b> (Tech 16) blinds the corridor from the van.', '<span class="hm">No travel</span><span class="hm">If it fails: Velvet\'s spotted</span>');
+const D2 = D('hd2', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> (Combat 15) drives over and goes up to 31.', '<span class="hm">35 min</span><span class="hm">A fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Stove Pier short at 19:00</span>');
+
+const css = `
+@font-face { font-family: 'Rajdhani'; font-weight: 500; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 600; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 700; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2') format('woff2'); }
+body { background: #050607 !important; padding: 24px !important; margin: 0; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; min-height: 0 !important; }
+.hphone { --k-tech: #3de8d8; --k-stealth: #a9b6ff; --k-force: #ff7a70; --k-out: #8a828b;
+  width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; color: var(--text);
+  background: #0a0c0f linear-gradient(rgba(61,232,216,.025) 1px, transparent 1px) 0 0 / 32px 32px; font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.hbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 10px; border-bottom: 1px solid #2a303b; position: relative; }
+.hbar::after { content: ''; position: absolute; left: 14px; bottom: -1px; width: 48px; height: 2px; background: #cf5450; }
+.hclock { display: flex; align-items: center; gap: 8px; } .hclock b { font: 700 26px Rajdhani, sans-serif; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.hclock span:last-child { font: 600 12px Rajdhani, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #e2a23f; }
+.hdot { width: 8px; height: 8px; border-radius: 50%; background: #e2a23f; box-shadow: 0 0 8px #e2a23f; }
+.hspeed { display: flex; border: 1px solid #403b41; } .hspeed span { height: 44px; min-width: 44px; padding: 0 9px; display: grid; place-items: center; font: 600 13px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8a828b; border-left: 1px solid #403b41; }
+.hspeed span:first-child { border-left: 0; } .hspeed .on { color: #e9ecf1; background: #34313a; }
+.hbody { flex: 1; padding: 10px 10px 0; min-height: 0; }
+.hcall { border-color: rgba(207,84,80,.75); }
+.hcall .jx-ph__t { color: #ff8f86; }
+.hwhen { color: #e2a23f; font: 600 .72rem ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.hhead { padding: 10px 16px 10px; } .hhead h2 { margin: 0 0 6px; font: 700 22px/1.1 Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.hhead p { margin: 0; color: #cfd3dc; font-size: 14px; }
+
+/* B: tiles */
+.hgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
+.ht { --k: var(--k-tech); position: relative; display: flex; flex-direction: column; gap: 6px; padding: 0 0 10px; text-align: left; color: inherit; font: inherit; cursor: pointer;
+  background: linear-gradient(180deg, #1a191e, #131216); border: 1px solid #34313a; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.ht--stealth { --k: var(--k-stealth); } .ht--force { --k: var(--k-force); } .ht--out { --k: var(--k-out); }
+.ht__tab { position: absolute; top: 0; left: 10px; width: 30px; height: 2px; background: var(--k); z-index: 2; }
+.ht__pic { position: relative; height: 84px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-bottom: 1px solid #2c2a30;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--k) 22%, transparent), transparent 60%), #0d0c10; }
+.ht__pic svg.portrait { width: 84px; height: 84px; display: block; }
+.ht__exit { width: 88px; height: 88px; display: grid; place-items: center; color: var(--k);
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(138,130,139,.12) 6px 7px); }
+.ht__exit svg { width: 34px; height: 34px; }
+.ht__kind { position: absolute; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 4px; background: rgba(10,12,15,.86);
+  border: 1px solid color-mix(in srgb, var(--k) 55%, transparent); color: var(--k); font: 700 10px Rajdhani, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.ht__kind .icon { width: 12px; height: 12px; }
+.ht__who { display: flex; justify-content: space-between; align-items: baseline; padding: 0 10px; }
+.ht__who b { font: 700 15px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.ht__stat { font: 700 28px/1 Rajdhani, sans-serif; color: var(--k); text-align: right; } .ht__stat small { display: block; font-size: 9px; letter-spacing: .16em; color: #8a828b; text-transform: uppercase; }
+.ht__act { padding: 0 10px; font-size: 13px; color: #d6d9df; flex: 1; min-height: 36px; }
+.ht__odds { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
+.ht__word { font: 700 11px Rajdhani, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.is-low { color: #5fe0a5; } .is-even { color: #e2a23f; } .is-high { color: #ff9a5a; } .is-safe { color: #6fb8b0; }
+.hg { display: flex; gap: 1px; } .hg i { width: 6px; height: 7px; background: #2a2830; }
+.hg--low i.on { background: #5fe0a5; } .hg--even i.on { background: #e2a23f; } .hg--high i.on { background: #ff9a5a; } .hg--safe i { background: none; box-shadow: inset 0 0 0 1px rgba(111,184,176,.55); }
+.ht.is-on { border-color: var(--k); box-shadow: inset 0 0 0 1px var(--k), 0 0 18px color-mix(in srgb, var(--k) 22%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--k) 10%, #1a191e), #131216); }
+.ht.is-on::after { content: ''; position: absolute; right: 4px; top: 4px; width: 14px; height: 14px; border-top: 1.5px solid var(--k); border-right: 1.5px solid var(--k); }
+.hgrid:has(.is-on) .ht:not(.is-on) { opacity: .72; }
+.hpick { display: grid; grid-template-columns: 1fr; gap: 6px 12px; align-items: center; margin: 0 12px 6px; padding: 8px 12px; background: #0f0e12; border: 1px solid #2c2a30; border-left: 3px solid var(--k-tech); }
+.hpick__line { font-size: 13.5px; color: #d6d9df; } .hpick__line b { font-family: Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--k-tech); }
+.hpick__marks { display: flex; flex-wrap: wrap; gap: 4px; grid-column: 1; }
+.hm { font: 600 11px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #a7a1aa; border: 1px solid #34313a; padding: 1px 6px; }
+.hm.is-bad { color: #ff8f86; border-color: rgba(255,143,134,.45); }
+.hpick .hgo { justify-self: end; margin-top: 4px; }
+
+/* D: the map */
+.hmap { position: relative; margin: 0 12px; border: 1px solid #2c2a30; aspect-ratio: 360 / 240; overflow: hidden; }
+.hmap > svg.siteplan { display: block; width: 100%; height: 100%; }
+.hov { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hov .cone path { fill: rgba(255,74,74,.16); stroke: rgba(255,74,74,.5); stroke-width: .8; }
+.hov .cone.is-dead path { fill: rgba(61,232,216,.12); stroke: #3de8d8; stroke-width: 1; stroke-dasharray: 2 2; }
+.hov .cam rect { fill: #0b0d11; stroke: #e9ecf1; stroke-width: .8; }
+.hov .link { fill: none; stroke: #3de8d8; stroke-width: 1.4; stroke-dasharray: 2 3; }
+.hov .route { fill: none; stroke: #ff7a70; stroke-width: 1.8; stroke-dasharray: 5 3; }
+.hov .guards { fill: none; stroke: rgba(255,74,74,.7); stroke-width: 1; stroke-dasharray: 3 2; }
+.hov .guard { fill: #ff4a4a; stroke: #0b0d11; stroke-width: 1.5; }
+.tok { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; overflow: hidden; background: #0d0c10; box-shadow: 0 0 0 2px #0b0d11, 0 0 0 3.5px var(--k-tech); }
+.tok svg.portrait { width: 30px; height: 30px; display: block; }
+.tok--her { box-shadow: 0 0 0 2px #0b0d11, 0 0 0 3.5px var(--k-stealth), 0 0 14px rgba(169,182,255,.6); }
+.tok--run { box-shadow: 0 0 0 2px #0b0d11, 0 0 0 3.5px var(--k-force), 0 0 12px rgba(255,122,112,.55); }
+.van { position: absolute; transform: translate(-50%, -50%); font: 700 9px Rajdhani, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #9ec3d8; display: none; }
+.mtag { position: absolute; transform: translateY(-50%); padding: 1px 6px; font: 700 10px Rajdhani, sans-serif; letter-spacing: .12em; text-transform: uppercase; background: rgba(10,12,15,.88); white-space: nowrap; }
+.mtag--teal { color: #3de8d8; border: 1px solid rgba(61,232,216,.5); } .mtag--red { color: #ff8f86; border: 1px solid rgba(255,122,112,.5); }
+.hchips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px 0; }
+.hc { --k: var(--k-tech); display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 6px 10px; text-align: left; color: inherit; cursor: pointer;
+  background: #141317; border: 1px solid #34313a; border-left: 3px solid color-mix(in srgb, var(--k) 70%, transparent); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.hc--stealth { --k: var(--k-stealth); } .hc--force { --k: var(--k-force); } .hc--out { --k: var(--k-out); }
+.hc__i { color: var(--k); display: grid; } .hc__i .icon { width: 20px; height: 20px; }
+.hc__t { font: 700 14px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; line-height: 1.15; }
+.hc__t small { display: block; font-size: 11px; letter-spacing: .1em; color: #8a828b; } .hc__t em { font-style: normal; }
+.hc.is-on { border-color: var(--k); border-left-width: 3px; background: color-mix(in srgb, var(--k) 12%, #141317); box-shadow: inset 0 0 0 1px var(--k); }
+.hpick--d { grid-template-columns: auto 1fr; margin-top: 10px; margin-bottom: 0; }
+.hpick__who { width: 44px; height: 44px; overflow: hidden; background: #0d0c10; } .hpick__who svg { display: block; }
+#hd2 .hpick { border-left-color: var(--k-force); } #hd2 .hpick__line b { color: var(--k-force); }
+.hfoot { display: flex; justify-content: flex-end; padding: 10px 12px 16px; }
+.htabs { margin-top: auto; display: flex; justify-content: space-around; padding: 12px 6px 14px; border-top: 1px solid #2a303b; font: 600 14px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8a828b; }
+.htabs .on { color: #e9ecf1; } .htabs .on::before { content: '■ '; color: #cf5450; font-size: 10px; vertical-align: 2px; }
+`;
+
+writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html>
+<html lang="en" class="dispatch">
+<head><meta charset="utf-8"><title>Mockup: the call, B and D in high fidelity</title>
+<!-- Built by build-hifi.mjs; do not edit by hand. Mockup only. -->
+<link rel="stylesheet" href="../../../src/ui/styles.css">
+<style>${css}</style></head>
+<body>${B}${D1}${D2}</body></html>`);
+console.log('wrote callcards-hifi.html');
