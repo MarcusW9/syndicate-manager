@@ -3,7 +3,7 @@
 // tokens; the floor tag names the floor and the room; the route's numbered stops are not drawn. Picture only (ui/siteplan.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { frameFight, darkSvg, floorTag, sitePlanSvg, placeLabels, labelBox, TOKEN_REACH } from '../src/ui/siteplan.js';
+import { frameFight, fightSpan, darkSvg, floorTag, sitePlanSvg, placeLabels, labelBox, TOKEN_REACH } from '../src/ui/siteplan.js';
 import { towerFloor } from '../src/core/towerfloor.js';
 import { fightSpots } from '../src/core/fightspots.js';
 import { TOWERS, TOWER_W, TOWER_H } from '../src/data/towers.js';
@@ -107,4 +107,22 @@ test('in a fight on a floor the labels step off the tokens and stay whole in the
     }
   }
   assert.ok(moved > 0, 'some labels step aside');
+});
+
+test('a tall map holds the whole ground; a wide one (a phone on its side, a tablet, a desktop) only the server room, and every token', () => {
+  let closer = 0;
+  for (const site of floors) {
+    const room = site.rooms.find((q) => q.id === site.fight.target);
+    assert.deepEqual(fightSpan(site, 0.76), site.fight.ground, 'upright: the whole ground');
+    assert.deepEqual(fightSpan(site, 1.85), { x: room.x, y: room.y, w: room.w, h: room.h }, 'wide: the server room');
+    const pts = spotsOf(site);
+    for (const ar of [1.2, 1.5, 1.85, 2.1]) {
+      const box = frameFight(pts, ar, TOWER_H, { ground: fightSpan(site, ar), top: 0.15 });
+      for (const c of [[room.x, room.y], [room.x + room.w, room.y + room.h]]) assert.ok(holds(box, c), `${site.tower} ${site.floor} ar ${ar}: the server room in frame`);
+      for (const p of pts) assert.ok(holds(box, p, TOKEN_REACH), `${site.tower} ${site.floor} ar ${ar}: ${p} framed whole`);
+      if (box[2] < frameFight(pts, ar, TOWER_H, { ground: site.fight.ground, top: 0.15 })[2] - 1) closer++;
+    }
+  }
+  assert.ok(closer > 0, 'closer than the whole ground on some floors');
+  assert.equal(fightSpan(SITES.generic, 1.5), null);
 });

@@ -150,6 +150,19 @@ export function placeLabels(labels, marks, H = 240, view = null) {
   });
 }
 
+/**
+ * What the fight camera holds on an inside floor besides the tokens (frameFight's ground), for a map drawn ar wide (width over height).
+ * A tall map (a phone upright) holds the fight's whole ground, which fits at a good size there. A wide map (a phone on its side, a
+ * tablet, a desktop) holds only the target room (owner, 2026-12-19, on the landscape comparison): the whole ground left the faces
+ * small. Everyone in the fight is framed either way. Null off a floor.
+ */
+export function fightSpan(site, ar) {
+  const ground = site?.inside ? site.fight?.ground ?? null : null;
+  if (!ground || !(ar > 1)) return ground;
+  const room = site.rooms?.find((q) => q.id === site.fight.target);
+  return room ? { x: room.x, y: room.y, w: room.w, h: room.h } : ground;
+}
+
 /** The floor tag (phase 5 slice 3): which floor the fight is on and the room it is round, "FLOOR 24 · SERVER ROOM" (worded in the
  *  inside-fights mockup, writer-reviewed). Null off a tower floor. */
 export function floorTag(site) {
@@ -409,7 +422,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5;
     framed = { list, close };
     const top = close ? 0 : hudTop();
-    const box = frameFight(list, ar, H, { close, ground, top });
+    const box = frameFight(list, ar, H, { close, ground: fightSpan(site, ar), top });
     if (box && ground && !close) relabel(list, [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top)]);
     return box;
   }
