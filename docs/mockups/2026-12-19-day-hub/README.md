@@ -124,3 +124,13 @@ What the real run showed:
 - **The map.** The fight map is the site's ground plan (rooftop, security queue, service road). Nothing shows a floor 31 corridor, so "a fight on floor 31" would play on the tower's footprint unless an interior map is drawn.
 - **Distances.** Today's help timing (`contracts.js helpArrival`: 2 rounds from the same district, 3 across town, 4 to or from Glass Heights) would bring Wheels and Jax in on the same round here. The rounds in 25 assume finer distances.
 - **The helper afterwards.** Under the raid rule a helper joins the job (`crewIds`: wounds and growth count) and is out for the rest of the day (`awayUntil`).
+
+## The swap sheet, cleaner (same day, later)
+
+The owner: "Can you mockup alternative clean looks" for 25. Three looks with the same people and data, each with a plain title ("Who goes in?") and one line ("The fight starts now. Velvet holds alone until help arrives.").
+
+| File | Look |
+| --- | --- |
+| `31-clean-a-timeline.png` | **A, timeline.** Four columns for rounds 1 to 4, with faces placed in the round they arrive, and a red bar showing how long Velvet is alone. The picked person's stat, risk and cost sit in one strip below. Reads "who's fastest" at a glance; costs only show for the one picked. |
+| `32-clean-b-list.png` | **B, minimal list.** One row each: face, name, where they are, then the risk with a dot and the arrival round in large type. A cost shows in red under the name only where there is one. No group headings. Sorted by arrival. |
+| `33-clean-c-cards.png` | **C, cards.** A 2×2 grid led by large faces, with a round badge on each, the stat and risk, then the cost or place. The most visual of the three, but it holds four people at most. |

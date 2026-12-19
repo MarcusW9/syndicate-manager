@@ -199,6 +199,56 @@ const SWF2 = Dr('hswf2', 2, overlayWheels.replace('From the hideout · 20 min', 
   '<span class="hm">Wheels in round 2</span><span class="hm">Heat +1</span>', 'force', true,
   { op: wheels, t: 'Send help', stat: wheels.stats.combat, word: 'High', tone: 'high', swap: true });
 
+
+// --- clean alternatives for the swap sheet (owner: "mockup alternative clean looks") ---
+const H = [
+  { op: stat, where: 'Van, outside', n: stat.stats.combat, r: 1, risk: 'extreme', cost: 'Cameras unwatched' },
+  { op: wheels, where: 'Hideout', n: wheels.stats.combat, r: 2, risk: 'high', cost: null, on: true },
+  { op: stitch, where: 'Hideout', n: stitch.stats.combat, r: 2, risk: 'extreme', cost: null },
+  { op: jax, where: 'Stove Pier', n: jax.stats.combat, r: 4, risk: 'moderate', cost: 'Pier raid short-handed' },
+];
+const sheet = (id, body, title = 'Who goes in?') => `
+<section class="hphone hphone--sheet" id="${id}">
+  ${top}
+  <div class="hbody jx hdim">
+    <section class="jx-panel hcall hcall--calm">
+      ${head('Velvet\'s hiding in a supply cupboard with the keycard. Two guards are checking the corridor door by door. "Four doors away," she whispers. "Three."')}
+      ${mapD(overlayForce, '')}
+    </section>
+  </div>
+  <div class="hsheet hsheet--clean jx">
+    <div class="hsheet__grip"></div>
+    <div class="cl-head"><h3>${title}</h3><p>The fight starts now. Velvet holds alone until help arrives.</p></div>
+    ${body}
+    <div class="hsheet__foot"><button class="btn hback">Cancel</button><button class="btn btn--key hgo">Send Wheels<span class="btn__arr" aria-hidden="true">›</span></button></div>
+  </div>
+</section>`;
+// A: a timeline of rounds, faces where they come in
+const AA = sheet('cla', `
+  <div class="tl">
+    <div class="tl__cols">${[1, 2, 3, 4].map((r) => `<div class="tl__col"><span class="tl__r">R${r}</span>
+      <div class="tl__faces">${H.filter((h) => h.r === r).map((h) => `<button class="tl__f ${h.on ? 'is-on' : ''}" aria-pressed="${!!h.on}">${P(h.op, 48)}<small>${h.op.handle}</small></button>`).join('')}</div></div>`).join('')}</div>
+    <div class="tl__alone" style="width:25%"><span>Velvet alone</span></div>
+  </div>
+  <div class="tl__pick"><span class="tl__pic">${P(wheels, 44)}</span><div><b>Wheels</b> <span class="muted">from the hideout</span>
+    <div class="tl__meta"><span class="hc2__k">${ic('combat')}${wheels.stats.combat}</span><em class="is-high">High risk</em><span>No other cost</span></div></div></div>`);
+// B: a minimal list, sorted by when they arrive; a cost line only where there is one
+const BB = sheet('clb', `<div class="ml">${H.map((h) => `
+  <button class="ml__row ${h.on ? 'is-on' : ''}" aria-pressed="${!!h.on}">
+    <span class="ml__pic">${P(h.op, 44)}</span>
+    <span class="ml__t">${h.op.handle}<small>${h.where}${h.cost ? ` · <b>${h.cost}</b>` : ''}</small></span>
+    <span class="ml__risk is-${h.risk}"><i></i>${RISK[h.risk]}</span>
+    <span class="ml__r">R${h.r}</span>
+  </button>`).join('')}</div>`);
+// C: a grid of cards, the face first
+const CC = sheet('clc', `<div class="cg">${H.map((h) => `
+  <button class="cg__card ${h.on ? 'is-on' : ''}" aria-pressed="${!!h.on}">
+    <span class="cg__pic">${P(h.op, 72)}<span class="cg__r">R${h.r}</span></span>
+    <span class="cg__t">${h.op.handle}</span>
+    <span class="cg__m"><span class="hc2__k">${ic('combat')}${h.n}</span><em class="is-${h.risk}">${RISK[h.risk]}</em></span>
+    <span class="cg__c ${h.cost ? 'is-bad' : ''}">${h.cost ?? h.where}</span>
+  </button>`).join('')}</div>`);
+
 // --- the same call on a desktop, 1440 x 900: the game's top bar and sidebar, the map large on the left with the day's lanes, the call on the right ---
 const lane = (op, place, note, segs, tone = '') => `
   <div class="dl"><span class="dl__face">${op ? P(op, 30) : ''}</span><span class="dl__t">${place}<small class="${tone}">${note}</small></span>
@@ -345,6 +395,43 @@ body { background: #050607 !important; padding: 24px !important; margin: 0; disp
 .hsum .hpick__marks { margin-top: 6px; } .hsum .hgo { min-width: 112px; padding: 0 14px; }
 
 .hsum--plain { border-left: 1px solid #2c2a30; }
+.hsheet--clean { max-height: 74%; }
+.cl-head { padding: 4px 16px 6px; } .cl-head h3 { margin: 0; font: 700 20px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e9ecf1; }
+.cl-head p { margin: 2px 0 0; font-size: 14px; color: #8a93a6; }
+.muted { color: #8a93a6; font-size: 13px; }
+/* A: timeline */
+.tl { position: relative; margin: 10px 14px 0; }
+.tl__cols { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #34313a; }
+.tl__col { border-left: 1px solid #23222a; min-height: 170px; padding: 6px 0 0; display: flex; flex-direction: column; align-items: center; gap: 4px; } .tl__col:first-child { border-left: 0; }
+.tl__r { font: 700 12px Rajdhani, sans-serif; letter-spacing: .14em; color: #8a828b; }
+.tl__faces { display: flex; flex-direction: column; gap: 6px; padding-top: 30px; }
+.tl__f { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 0; color: #b9b3bb; cursor: pointer; min-height: 44px; }
+.tl__f svg.portrait { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #34313a; background: #0d0c10; display: block; }
+.tl__f small { font: 600 12px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.tl__f.is-on svg.portrait { border-color: var(--k-force); box-shadow: 0 0 0 3px rgba(255,122,112,.25); } .tl__f.is-on small { color: #e9ecf1; }
+.tl__alone { position: absolute; left: 0; top: 24px; height: 6px; background: #cf5450; } .tl__alone span { position: absolute; left: 0; top: 8px; white-space: nowrap; font: 600 11px Rajdhani, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #ff8f86; }
+.tl__pick { display: flex; gap: 12px; align-items: center; margin: 8px 14px 0; padding: 10px 12px; background: #17161b; border: 1px solid #2c2a30; }
+.tl__pic svg.portrait { width: 44px; height: 44px; display: block; } .tl__pick b { font: 700 17px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.tl__meta { display: flex; gap: 12px; align-items: center; margin-top: 3px; font: 600 13px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a93a6; } .tl__meta em { font-style: normal; }
+/* B: minimal list */
+.ml { margin: 8px 0 0; border-top: 1px solid #23222a; }
+.ml__row { width: 100%; display: grid; grid-template-columns: 44px 1fr auto 44px; gap: 12px; align-items: center; min-height: 64px; padding: 0 16px; background: none; border: 0; border-bottom: 1px solid #23222a; color: inherit; text-align: left; cursor: pointer; }
+.ml__pic svg.portrait { width: 44px; height: 44px; border-radius: 50%; display: block; background: #0d0c10; }
+.ml__t { font: 700 17px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; line-height: 1.15; } .ml__t small { display: block; font: 400 13px system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #8a93a6; } .ml__t small b { font-weight: 500; color: #ff8f86; }
+.ml__risk { display: flex; align-items: center; gap: 6px; font: 600 13px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; } .ml__risk i { width: 8px; height: 8px; background: currentColor; border-radius: 50%; }
+.ml__r { font: 700 20px Rajdhani, sans-serif; letter-spacing: .04em; text-align: right; color: #e9ecf1; }
+.ml__row.is-on { background: rgba(255,122,112,.08); box-shadow: inset 3px 0 0 var(--k-force); }
+/* C: grid of cards */
+.cg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 12px 0; }
+.cg__card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px 10px; background: #17161b; border: 1px solid #2c2a30; color: inherit; cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+.cg__pic { position: relative; } .cg__pic svg.portrait { width: 72px; height: 72px; border-radius: 50%; display: block; background: #0d0c10; }
+.cg__r { position: absolute; right: -10px; top: -2px; min-width: 30px; padding: 1px 4px; font: 700 14px Rajdhani, sans-serif; letter-spacing: .04em; text-align: center; color: #0a0c0f; background: #e9ecf1; }
+.cg__t { font: 700 17px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; margin-top: 2px; }
+.cg__m { display: flex; gap: 8px; align-items: center; font: 600 13px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; } .cg__m em { font-style: normal; }
+.cg__c { font-size: 12px; color: #8a93a6; } .cg__c.is-bad { color: #ff8f86; }
+.cg__card.is-on { border-color: var(--k-force); background: color-mix(in srgb, var(--k-force) 9%, #17161b); box-shadow: inset 0 0 0 1px var(--k-force); } .cg__card.is-on .cg__r { background: var(--k-force); }
+
 .hc2__pic { position: relative; }
 .hc2__swap { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; display: grid; place-items: center; font: 700 12px system-ui; color: #0a0c0f; background: var(--k); }
 .hphone--sheet { position: relative; }
@@ -402,5 +489,5 @@ writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html
 <!-- Built by build-hifi.mjs; do not edit by hand. Mockup only. -->
 <link rel="stylesheet" href="../../../src/ui/styles.css">
 <style>${css}</style></head>
-<body>${B}${D1}${D2}${D3}${D4}${D5}${SW}${SW2}${SWF}${SWF2}${DK}</body></html>`);
+<body>${B}${D1}${D2}${D3}${D4}${D5}${SW}${SW2}${SWF}${SWF2}${AA}${BB}${CC}${DK}</body></html>`);
 console.log('wrote callcards-hifi.html');
