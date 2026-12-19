@@ -26,3 +26,20 @@ A mockup of option G in `drafts/OPTIONS-core-loop.md`: the owner's "you click st
 - What a quiet day looks like (a couple of seconds and straight to night, per the options file).
 - More than five runners: the lanes need a cap or grouping by job.
 - How often the hub runs at all, against the research's main warning (repetition).
+
+## The call, four cleaner looks (same day, later)
+
+The owner, on screen 3: "Can we mockup clean UX visuals for this as alternatives to choose from". The same call (Mei pinned down, four ways out), drawn four ways in `callcards.html`. All keep the rule that the risk is shown where it is picked; what changes is how much shows before a tap. The game's own call-in today (`docs/screenshots/2026-12-17-tongs-head/15-crisis.png`) is cards with a sentence, a risk badge and the roll in a long line; the decision card the owner picked on 2026-12-16 (`docs/mockups/2026-12-16-option-cards/`, B) puts the red key inside the chosen row.
+
+| File | Look | What it does |
+| --- | --- | --- |
+| `08-call-a-lines.png` | A · Lines | One line per choice: the kind's icon, "TECH · KIT 13" over a short action, the risk as a word. The picked one opens: one sentence on what happens, travel and the cost of failing as marks, and its own red key ("Loop the cameras ›"), as the picked decision card does. Least text until you tap. |
+| `09-call-b-faces.png` | B · Faces | Two by two tiles led by who does it: their face and the stat in large numbers (Kit 13 Tech), the action, a segmented gauge and the risk word. One line under the grid for the picked tile, then Confirm. Puts the runner's strength first, the owner's original problem. |
+| `10-call-c-gauges.png` | C · Gauges | A row each: the action, who and their stat in the kind's colour, consequences as icons with words (35 min, Heat +1, Pier short at 19:00), and the odds as a segmented gauge over the word. Everything visible, nothing to open. |
+| `11-call-d-map.png` | D · On the map | The floor plan carries it: Mei's cupboard, the guards and their path, what the picked choice does drawn on it (Kit's cameras looped). Four chips two by two, then one sentence for the picked one and Confirm. Most visual; needs a drawing per kind of place. |
+
+The force icon here is a stand-in; the game's own line icons (`ui/icons.js`: combat a blade, stealth an eye struck through, tech a chip) would be used.
+
+## Ratings and the report
+
+The night screen (05) gives each runner a number. The job report already names a **standout** with a line on what they did (`docs/screenshots/2026-12-17-tongs-head/17-report.png`, The crew), and already lists who grew. So the night review should gather the day's reports (each job's standout and its growth lines, the posts, the raid) rather than add a second scoring system; the numbers on screen 05 are not proposed.
