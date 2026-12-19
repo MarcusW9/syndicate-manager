@@ -22,3 +22,11 @@ node scripts/kappa.mjs docs/audits/2026-12-19-copy-judge-r2/owner.csv docs/audit
 ```
 
 Target: a verdict kappa of at least 0.7, owner against judge.
+
+## Results so far
+
+**The judge against itself (2026-12-19), tuned rubric:** verdict kappa 0.83 (87% the same verdict). Both runs scored every planted line's criterion below 2 (12 of 12). One run passed two planted lines as Ship anyway (a single 1 on J or P is allowed to ship).
+
+What the runs found hard: whether a line that never says what its button does is P = 0 or P = 1 when it is also nearly empty; P for a line in code words that is neither empty nor misleading; L = 0 or L = 1 for a 60-word run-on sentence against a 120-word wall. To settle after the owner's scores, not before, so this round stays one rubric.
+
+**The owner against the judge:** waiting for `owner.csv`.
