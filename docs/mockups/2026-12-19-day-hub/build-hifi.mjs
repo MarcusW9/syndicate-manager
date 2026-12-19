@@ -8,6 +8,7 @@ import { portrait } from '../../../src/ui/art.js';
 import { statGlyph } from '../../../src/ui/icons.js';
 import { sitePlanSvg } from '../../../src/ui/siteplan.js';
 import { SITES } from '../../../src/data/sites.js';
+import { generateRecruit, recruitToOperative } from '../../../src/core/recruits.js';
 
 const s = createNewGame({ seed: 7 });
 const by = (h) => s.crew.find((o) => o.handle === h);
@@ -249,6 +250,57 @@ const CC = sheet('clc', `<div class="cg">${H.map((h) => `
     <span class="cg__c ${h.cost ? 'is-bad' : ''}">${h.cost ?? h.where}</span>
   </button>`).join('')}</div>`);
 
+
+// --- backup or not (owner: "can he handle it himself?"), and runners from the tong who turn up uncalled ---
+// The two passers-by are hired the same way the scratch fight run hired them (seed 7, two muscle recruits), so the faces match its frames.
+const s2 = createNewGame({ seed: 7 });
+const [lurker, outlet] = [0, 1].map(() => { const op = recruitToOperative(generateRecruit(s2, { role: 'muscle' }), { condition: structuredClone({ ...s2.crew[0].condition, injury: null }), history: structuredClone(s2.crew[0].history) }); s2.crew.push(op); return op; });
+const BK_ROWS = [
+  { op: stat, where: 'Van, outside', r: 1, w: 'high', cost: 'Leaves the cameras unwatched' },
+  { op: wheels, where: 'Hideout', r: 2, w: 'moderate', cost: null },
+  { op: stitch, where: 'Hideout', r: 2, w: 'high', cost: null },
+  { op: jax, where: 'Stove Pier', r: 4, w: 'moderate', cost: 'Leaves the pier raid short' },
+];
+const BK = `
+<section class="hphone hphone--sheet" id="bk">
+  ${top}
+  <div class="hbody jx hdim">
+    <section class="jx-panel hcall hcall--calm">
+      ${head('Velvet\'s hiding in a supply cupboard with the keycard. Two guards are checking the corridor door by door. "Four doors away," she whispers. "Three."')}
+      ${mapD(overlayForce, '')}
+    </section>
+  </div>
+  <div class="hsheet hsheet--clean jx">
+    <div class="hsheet__grip"></div>
+    <div class="cl-head"><h3>Back Velvet up?</h3></div>
+    <div class="bk-me"><span class="bk-me__pic">${P(velvet, 52)}</span>
+      <div class="bk-me__t">Velvet<small>Combat ${velvet.stats.combat} · in a fight on floor 31</small></div>
+      <div class="bk-me__r"><small>Risk alone</small><em class="is-high">High</em></div></div>
+    <div class="ml ml--bk">
+      <button class="ml__row is-on" aria-pressed="true"><span class="ml__pic ml__pic--none">—</span>
+        <span class="ml__t">She handles it<small>Nobody leaves their own job</small></span><span class="ml__risk is-high"><i></i>High</span><span class="ml__r"></span></button>
+      <div class="ml__sub"><span>Or send a runner from your tong</span><span class="ml__heads"><span>Risk</span><span>Arrives</span></span></div>
+      ${BK_ROWS.map((h) => `<button class="ml__row" aria-pressed="false"><span class="ml__pic">${P(h.op, 44)}</span>
+        <span class="ml__t">${h.op.handle}<small>Combat ${h.op.stats.combat} · ${h.where}${h.cost ? `<br><b>${h.cost}</b>` : ''}</small></span>
+        <span class="ml__risk is-${h.w}"><i></i>${RISK[h.w]}</span><span class="ml__r">Rd ${h.r}</span></button>`).join('')}
+    </div>
+    <div class="hsheet__foot"><button class="btn hback">Back</button><button class="btn btn--key hgo">Let her handle it<span class="btn__arr" aria-hidden="true">›</span></button></div>
+  </div>
+</section>`;
+// The uncalled arrival, laid over real frames from the fight engine (which today only says "<name> gets there and joins the fight").
+const uncalled = (id, src, faces, eyebrow, line, quote) => `
+<section class="hphone hshot" id="${id}">
+  <img src="${src}" alt="">
+  <div class="unc"><span class="unc__eye">${eyebrow}</span>
+    <div class="unc__faces">${faces.map((o) => `<span class="unc__f">${P(o, 52)}<small>${o.handle}</small></span>`).join('')}</div>
+    <p class="unc__q">${quote}</p></div>
+  <div class="unc-feed">${line}</div>
+</section>`;
+const UN1 = uncalled('un1', 'src-uncalled-solo.png', [stitch], 'A runner from your tong was close by',
+  'Stitch was two streets over and heard the noise.', '"Thought you could use a hand."');
+const UN2 = uncalled('un2', 'src-uncalled-squad.png', [lurker, outlet], 'Two runners from your tong were passing',
+  `${lurker.handle} and ${outlet.handle} were cutting through the yard on the way home.`, '"You started without us, then."');
+
 // --- the same call on a desktop, 1440 x 900: the game's top bar and sidebar, the map large on the left with the day's lanes, the call on the right ---
 const lane = (op, place, note, segs, tone = '') => `
   <div class="dl"><span class="dl__face">${op ? P(op, 30) : ''}</span><span class="dl__t">${place}<small class="${tone}">${note}</small></span>
@@ -395,6 +447,26 @@ body { background: #050607 !important; padding: 24px !important; margin: 0; disp
 .hsum .hpick__marks { margin-top: 6px; } .hsum .hgo { min-width: 112px; padding: 0 14px; }
 
 .hsum--plain { border-left: 1px solid #2c2a30; }
+.bk-me { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; margin: 8px 14px 4px; padding: 10px 12px; background: #17161b; border: 1px solid #2c2a30; border-left: 3px solid var(--k-stealth); }
+.bk-me__pic svg.portrait { width: 52px; height: 52px; border-radius: 50%; display: block; background: #0d0c10; }
+.bk-me__t { font: 700 18px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; } .bk-me__t .hc2__k { --k: var(--k-force); font-size: 14px; margin-left: 6px; }
+.bk-me__t small { display: block; font: 400 13px system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #8a93a6; }
+.bk-me__r { text-align: right; } .bk-me__r small { display: block; font: 600 11px Rajdhani, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8a828b; }
+.bk-me__r em { font: 700 18px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
+.ml--bk .ml__row { min-height: 58px; grid-template-columns: 44px 1fr auto 52px; }
+.ml__heads { display: flex; gap: 22px; } .ml__r:empty { visibility: hidden; } .ml--bk .ml__r { font-size: 17px; }
+.ml__pic--none { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px dashed #4a4650; color: #8a828b; font: 700 18px Rajdhani, sans-serif; }
+.ml__sub { display: flex; justify-content: space-between; padding: 10px 16px 4px; font: 600 12px Rajdhani, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8a828b; border-bottom: 1px solid #23222a; }
+.hshot { position: relative; } .hshot > img { width: 390px; height: 844px; display: block; }
+.unc { position: absolute; left: 34px; right: 34px; top: 150px; padding: 12px 14px 12px; text-align: center; background: rgba(10,12,15,.88); border: 1px solid #e2a23f; box-shadow: 0 0 0 1px rgba(226,162,63,.25), 0 0 40px rgba(226,162,63,.25);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.unc__eye { font: 700 11px Rajdhani, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #e2a23f; }
+.unc__faces { display: flex; justify-content: center; gap: 14px; margin-top: 8px; }
+.unc__f { display: flex; flex-direction: column; align-items: center; gap: 3px; } .unc__f svg.portrait { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #e2a23f; background: #0d0c10; display: block; }
+.unc__f small { font: 700 14px Rajdhani, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #e9ecf1; }
+.unc__q { margin: 8px 0 0; font: italic 15px system-ui, sans-serif; color: #e9ecf1; }
+.unc-feed { position: absolute; left: 34px; right: 34px; top: 512px; min-height: 42px; padding: 8px 12px; background: #15171c; border-left: 3px solid #e2a23f; font: 15px/1.35 system-ui, sans-serif; color: #e9ecf1; }
+
 .hsheet--clean { max-height: 74%; }
 .cl-head { padding: 4px 16px 6px; } .cl-head h3 { margin: 0; font: 700 20px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e9ecf1; }
 .cl-head p { margin: 2px 0 0; font-size: 14px; color: #8a93a6; }
@@ -489,5 +561,5 @@ writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html
 <!-- Built by build-hifi.mjs; do not edit by hand. Mockup only. -->
 <link rel="stylesheet" href="../../../src/ui/styles.css">
 <style>${css}</style></head>
-<body>${B}${D1}${D2}${D3}${D4}${D5}${SW}${SW2}${SWF}${SWF2}${AA}${BB}${CC}${DK}</body></html>`);
+<body>${B}${D1}${D2}${D3}${D4}${D5}${SW}${SW2}${SWF}${SWF2}${AA}${BB}${CC}${BK}${UN1}${UN2}${DK}</body></html>`);
 console.log('wrote callcards-hifi.html');

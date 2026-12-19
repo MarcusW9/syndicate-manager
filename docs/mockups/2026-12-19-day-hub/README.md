@@ -134,3 +134,20 @@ The owner: "Can you mockup alternative clean looks" for 25. Three looks with the
 | `31-clean-a-timeline.png` | **A, timeline.** Four columns for rounds 1 to 4, with faces placed in the round they arrive, and a red bar showing how long Velvet is alone. The picked person's stat, risk and cost sit in one strip below. Reads "who's fastest" at a glance; costs only show for the one picked. |
 | `32-clean-b-list.png` | **B, minimal list.** One row each: face, name, where they are, then the risk with a dot and the arrival round in large type. A cost shows in red under the name only where there is one. No group headings. Sorted by arrival. |
 | `33-clean-c-cards.png` | **C, cards.** A 2×2 grid led by large faces, with a round badge on each, the stat and risk, then the cost or place. The most visual of the three, but it holds four people at most. |
+
+## Backup or not, and runners nobody sent for (same day, later)
+
+The owner reframed the call: the runner is in a fight, and the main choice is whether to back them up at all ("can he handle it himself?"). Then: "a degree of luck… a shadow or mordor moment where one of your guys might randomly show up… or a squad even", even when you send nobody, or on top of who you sent. Player-facing text says "runner" and "tong".
+
+| File | What it shows |
+| --- | --- |
+| `34-backup-or-not.png` | **Back Velvet up?** Velvet's card at the top: combat 7, and her risk alone, High. The first option, picked by default, is **She handles it** (nobody leaves their own job). Then "Or send a runner from your tong", with the **risk with that runner** and the round they arrive. The cost shows in red where there is one. The button follows the pick: "Let her handle it". The risk words are placeholders; the real ones would come from running the fight ahead with each runner arriving in their round. |
+| `35-uncalled-runner.png` | **A runner nobody sent for**, laid over a real fight frame (Stitch put on the fight's `b.reinforce` with no call). A gold banner "A runner from your tong was close by" with Stitch's face and a line, and the feed reads "Stitch was two streets over and heard the noise." |
+| `36-uncalled-squad.png` | **A squad nobody sent for, on top of called help**: Wheels was sent for; Lurker and Outlet (two runners hired for the test) come in a round later on their own. The banner reads "Two runners from your tong were passing", with "You started without us, then." The source frames are `src-uncalled-*.png`. |
+
+Today's engine brings such runners in with only "<name> gets there and joins the fight." The banner and the "why they were there" line are the new beat. Rules proposed in chat:
+- Luck only adds, and the odds shown never count on it.
+- It is rarer than called help, and more likely with runners free nearby, bonds and the tong's standing in that district.
+- It never comes in round 1.
+- Runners passing by are not out for the rest of the day, but their wounds and growth count.
+The copy went through the `writer-reviewer`.
