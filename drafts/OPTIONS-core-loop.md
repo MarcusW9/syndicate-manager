@@ -142,7 +142,7 @@ Continue ("Advance to Tuesday") already moves the day, but the day passes at onc
 
 What it pulls together: A (options inside a call), B (stages as parts of the day), C (ratings at night), downtime (the morning), urgency (calls while the day is live), overload (one clock, calls one at a time).
 
-Comparable games: **Dispatch** (2025; already in `management-games-comparators.md` as closest in tone: assign people to incidents across a city, they call back, you reassign), **This Is the Police** (a day of incidents on a city map, officers sent and called back, backup sent, a review at the day's end). Worth a research pass on what players loved and what wore thin (repetition, a day becoming busywork) before committing.
+Comparable games: **Dispatch** (2025; already in `management-games-comparators.md` as closest in tone: assign people to incidents across a city, they call back, you reassign), **This Is the Police** (a day of incidents on a city map, officers sent and called back, backup sent, a review at the day's end). Researched 2026-12-19: `docs/research/dispatch-games.md` (players love the dispatching itself; every one is called repetitive; failure you can't plan around and days with more calls than people are the other complaints; nine lessons, section 4).
 
 What exists: Today is already a dispatcher (`ui/dispatch.js`, crews out as rows over a map); away jobs already step to their beat for the day and wait on a call (`core/away.js`); calls already pause a job; help can already be sent in a big raid.
 
