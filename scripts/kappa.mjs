@@ -4,7 +4,8 @@
 //
 //   node scripts/kappa.mjs <a.csv|a.b64> <b.csv|b.b64> [--key key.b64]
 //
-// Each file has an `id` column and U,J,C,P,L,F columns holding 0, 1, 2 or '-' (does not apply). A .b64 file is a CSV
+// Each file has an `id` column and U,J,C,P,L,F columns holding 0, 1, 2 or '-' (does not apply), and may have a
+// `verdict` column (Ship/Fix/Rewrite or S/F/R): a line with only a verdict counts towards the verdict's kappa alone. A .b64 file is a CSV
 // stored base64 so it can't be read at a glance during a blind round. With --key, the planted lines are also reported:
 // how often each rater scored the criterion a line was planted to break below 2.
 import { readFileSync } from 'node:fs';
@@ -36,12 +37,19 @@ function parseCsv(text) {
 
 const score = (v) => (v === '0' || v === '1' || v === '2' ? Number(v) : null);
 
-/** The rubric's verdict: 0 Rewrite (any 0), 2 Ship (U and C at 2, no 0), else 1 Fix. */
+const VERDICT = { S: 2, SHIP: 2, F: 1, FIX: 1, R: 0, REWRITE: 0 };
+
+/** The verdict: a `verdict` column (Ship/Fix/Rewrite, or S/F/R) when the rater gave one; otherwise worked out from the
+ *  scores by the rubric's rules: 0 Rewrite (any 0), 2 Ship (U and C at 2, no 0, at most one 1), else 1 Fix. A blank C
+ *  (the rater couldn't check it) doesn't block Ship. */
 function verdict(row) {
+  const given = VERDICT[(row.verdict ?? '').toUpperCase()];
+  if (given !== undefined) return given;
   const s = CRIT.map((c) => score(row[c])).filter((x) => x !== null);
   if (!s.length) return null;
   if (s.includes(0)) return 0;
-  if (score(row.U) === 2 && score(row.C) === 2) return s.filter((x) => x === 1).length >= 2 ? 1 : 2;
+  const cOk = score(row.C) === 2 || row.C === '';
+  if (score(row.U) === 2 && cOk) return s.filter((x) => x === 1).length >= 2 ? 1 : 2;
   return 1;
 }
 

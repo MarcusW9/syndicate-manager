@@ -23,10 +23,13 @@ The lines are a mix of what the game says today, versions written in the 2026-12
 
 About an hour for all 60. It can be done in sittings.
 
+**The quick way (owner, 2026-12-19: the full scheme is cumbersome by hand).** Give each line a verdict, Ship, Fix or Rewrite (S, F or R in the `verdict` column), and a few words on what's wrong when it isn't Ship. Claude turns the words into criteria where they name one ("unclear", "jargon", "too long", "bad rhythm"). A line with only a verdict counts towards the verdict's kappa, which is the number that decides whether the judge can be trusted. The per-criterion kappas then come from the lines where a note names a criterion. Leave C blank unless you know the rule: it is about what the code does, and a blank C doesn't count against Ship.
+
+
 ## Then
 
 ```bash
-node scripts/kappa.mjs docs/audits/2026-12-18-copy-judge/owner.csv docs/audits/2026-12-18-copy-judge/judge-1.b64 --key docs/audits/2026-12-18-copy-judge/key.b64
+node scripts/kappa.mjs docs/audits/2026-12-18-copy-judge/owner.csv docs/audits/2026-12-18-copy-judge/judge-v2-1.b64 --key docs/audits/2026-12-18-copy-judge/key.b64
 ```
 
 Targets: weighted kappa of at least 0.6 on every criterion, and at least 0.7 on U, C and the verdict. Where they disagree, the owner and Claude read the lines and sharpen the rubric. Then a fresh, held-out set of 30 lines (round 2) checks that the rubric learned the standard, not these 60.
