@@ -40,16 +40,17 @@ const score = (v) => (v === '0' || v === '1' || v === '2' ? Number(v) : null);
 const VERDICT = { S: 2, SHIP: 2, F: 1, FIX: 1, R: 0, REWRITE: 0 };
 
 /** The verdict: a `verdict` column (Ship/Fix/Rewrite, or S/F/R) when the rater gave one; otherwise worked out from the
- *  scores by the rubric's rules: 0 Rewrite (any 0), 2 Ship (U and C at 2, no 0, at most one 1), else 1 Fix. A blank C
- *  (the rater couldn't check it) doesn't block Ship. */
+ *  scores by the rubric's rules: 0 Rewrite (any 0); 2 Ship (no 0, U C L F at 2 where scored, at most one 1, on J
+ *  or P); else 1 Fix. A blank C (the rater couldn't check it) doesn't block Ship. */
 function verdict(row) {
   const given = VERDICT[(row.verdict ?? '').toUpperCase()];
   if (given !== undefined) return given;
   const s = CRIT.map((c) => score(row[c])).filter((x) => x !== null);
   if (!s.length) return null;
   if (s.includes(0)) return 0;
-  const cOk = score(row.C) === 2 || row.C === '';
-  if (score(row.U) === 2 && cOk) return s.filter((x) => x === 1).length >= 2 ? 1 : 2;
+  // Ship: U, C, L and F at 2 where scored (a blank C doesn't block), and at most one 1, on J or P (RUBRIC.md, 2026-12-19).
+  const atTwo = (c) => row[c] === '' || row[c] === '-' || score(row[c]) === 2 || score(row[c]) === null;
+  if (['U', 'C', 'L', 'F'].every(atTwo) && s.filter((x) => x === 1).length <= 1) return 2;
   return 1;
 }
 

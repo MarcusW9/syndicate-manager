@@ -1,6 +1,6 @@
 # The copy judge's rubric
 
-The one source for scoring player-facing text, used by the `copy-judge` agent (`.claude/agents/copy-judge.md`) and by the owner when blind-scoring. Agreed 2026-12-18 (`drafts/PROPOSAL-copy-judge.md`; decision log); the house voice and its three rules were added the same day, before the owner's round 1 scoring. The owner's rule: **clear, understandable, no jargon, understood by a new player. Banter and jokes are allowed when they cost no clarity.**
+The one source for scoring player-facing text, used by the `copy-judge` agent (`.claude/agents/copy-judge.md`) and by the owner when blind-scoring. Agreed 2026-12-18 (`drafts/PROPOSAL-copy-judge.md`; decision log); the house voice and its three rules were added the same day, before the owner's round 1 scoring. Tuned 2026-12-19 from the owner's round 1 (`docs/audits/2026-12-18-copy-judge/README.md`): a line must read naturally to ship, long-but-followable is Fix, a line that leaves out what its button does is Fix, numbers must say what they count, and a named screen must exist. The owner's rule: **clear, understandable, no jargon, understood by a new player. Banter and jokes are allowed when they cost no clarity.**
 
 Score each line on its own: imagine it on its screen, read by someone on their first hour with the game.
 
@@ -21,11 +21,11 @@ A criterion that doesn't apply is left blank (`-`).
 | # | Criterion | 2 | 1 | 0 |
 | --- | --- | --- | --- | --- |
 | **U** | **Understood on first reading** by a new player | They get it first time | They get it, but reread a part or guess at one bit | They'd ask "meaning what?" |
-| **J** | **No jargon** | Plain words, or game words that are on screen and obvious there | One game word the player would have to look up nearby | Designer or code words, terms that aren't explained, numbers with no scale |
-| **C** | **Correct** against the game (check the code if a rule is stated) | True, and nothing a player would trip on is left out | True, but leaves out something that will surprise the player | Wrong or misleading |
-| **P** | **Does its job here.** For teaching: what it is, what it shows, what to do next. | Everything needed, nothing distracting | One needed thing missing, or one thing that doesn't belong | The player still doesn't know what this is or what to do |
-| **L** | **Fits a phone** (about 40 words at most for a tip or card, one idea a sentence) | Short enough, one idea a sentence | A little long, or one sentence doing two jobs | A wall of text, or a chain of fragments |
-| **F** | **Flavour pays its way** (voice, jokes, banter, idioms) | No flavour, or flavour that costs no clarity and suits the speaker | Flavour slows the reading a little | Flavour hides the meaning: an idiom in place of the plain word, slang, a joke the line hasn't set up |
+| **J** | **No jargon** | Plain words, or game words that are on screen and obvious there; every number says what it counts ("heals 12.5% faster") | One game word the player would have to look up nearby, or a bare number on a stat card ("+12.5%", "×1.25") | Designer or code words, terms that aren't explained |
+| **C** | **Correct** against the game (check the code if a rule is stated; a screen, tab, button or setting it names must exist, or for a feature not built yet, be the one its plan names) | True, and nothing a player would trip on is left out | True, but leaves out something that will surprise the player | Wrong or misleading, or it sends the player to a screen that doesn't exist ("in Settings") |
+| **P** | **Does its job here.** For teaching: what it is, what it shows, what to do next. | Everything needed, nothing distracting | One needed thing missing, or one thing that doesn't belong. A line that is true and in place but never says what the thing it points at does is P = 1 ("The crew have been through a lot together, and they trust you to make the right call" on the Send them button) | The line is empty ("Gear matters more than you think") or sends the player the wrong way |
+| **L** | **Fits a phone** (about 40 words at most for a tip or card, one idea a sentence) | Short enough, one idea a sentence | Long but followable on one reading: past about 40 words, or one sentence doing two jobs or chaining several clauses | Can't be followed on one reading: a wall of text that loses the reader, or a chain of fragments that hides the meaning |
+| **F** | **Reads naturally, and flavour pays its way** (rhythm, word choice, voice, jokes, idioms) | Reads smoothly aloud; flavour, if any, costs no clarity and suits the speaker | Clear but reads badly: stop-start rhythm (a run of short clipped sentences), an odd word for a plain thing, a stiff or passive turn, or flavour that slows the reading a little | Flavour hides the meaning: an idiom in place of the plain word, slang, a joke the line hasn't set up |
 
 **The house voice (owner, 2026-12-18).** Teaching text should sound like a friendly tip in a modern mobile or indie game: "you" and "your crew", the exact button to tap, flowing sentences, casual words when the meaning stays exact. A plain, flat line can still score 2 on every criterion; the voice raises F only in that **casual words that keep the meaning exact score F = 2**, and street slang a new player must decode scores F = 0.
 
@@ -34,7 +34,9 @@ Three house rules, scored where they fall:
 - **A vague "one", "it" or "they"** (not clear what it points at) scores U = 1. Score U = 0 if the reader can't tell at all.
 - **"X lets you…" in place of "tap X to…"** scores P = 1 when the line is meant to tell the player what to do.
 
-**Score what is there, not what you'd write.** A line can be dull and still score 2 everywhere. A joke that lands and costs nothing scores F = 2.
+**Reads naturally (owner, 2026-12-19).** A clear, correct line that reads badly is Fix, not Ship. The owner's round 1 flags, each F = 1: "the room only sleeps three" (an odd way to say it has three beds), "names starting out this month" (for new runners), "a letter on a face" (for the grade on a portrait), "the read" (for the risk), "Nobody is carrying these" (for gear nobody has equipped), "The stash is empty. What you buy, find or take off someone waits here." (stop-start), "It's their judgement, not the truth, but people read it" ("people read it" for "it carries weight").
+
+**Score what is there, not what you'd write.** A line can be plain and still score 2 everywhere, as long as it reads smoothly. A joke that lands and costs nothing scores F = 2.
 
 **Every score below 2 quotes the words at fault and says why in one line.**
 
@@ -42,11 +44,13 @@ Three house rules, scored where they fall:
 
 | Verdict | When |
 | --- | --- |
-| **Ship** | U = 2 and C = 2, and no 0 |
-| **Fix** | No 0, but U or C is 1, or two or more criteria are at 1 |
+| **Ship** | No 0; U, C, L and F at 2 where scored; at most one 1, on J or P |
+| **Fix** | No 0, but not Ship |
 | **Rewrite** | Any 0 |
 
-`scripts/kappa.mjs` works the verdict out from the scores, so the owner's sheet doesn't ask for it.
+A C the rater couldn't check (left blank) doesn't block Ship. (Until 2026-12-19, Ship was U = 2 and C = 2 with no 0, which let a clear line that read badly or ran long ship.)
+
+`scripts/kappa.mjs` works the verdict out from the scores. The owner may give the verdict instead (Ship, Fix or Rewrite, with a few words), which is how the owner scores since 2026-12-19.
 
 ## Anchors
 

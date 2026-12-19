@@ -39,6 +39,8 @@ Each gets 0, 1 or 2, and **every score below 2 quotes the words at fault and say
 | **Fix** | No 0, but U or C is 1, or two or more criteria are at 1 |
 | **Rewrite** | Any 0 |
 
+Tuned 2026-12-19 after the owner's round 1: Ship now also needs L and F at 2 (F now covers reading naturally), with at most one 1, on J or P. `docs/copy-judge/RUBRIC.md` is the source.
+
 ### Anchors: real lines from 2026-12-16/17
 
 Anchors make 0, 1 and 2 mean the same thing to the judge and the owner. Each criterion keeps 1-2 examples per score in the judge's instructions, taken from this session.
