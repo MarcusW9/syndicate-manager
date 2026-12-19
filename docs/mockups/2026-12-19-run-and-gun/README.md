@@ -9,6 +9,6 @@ to the van** (watch only) and **digging in and sending for backup** (runners fro
   - Take 3 · Highlight reel: the run plays fast, and three beats stop on a title card in slow motion.
 - Option B, dig in and send for backup (added the same day, the owner: "a Rohan moment, like the raids"): Backup 1 as raids do it now, Backup 2 headlights at the gate, Backup 3 the shot from the dark.
 - The owner picked Take 1 · Bounding for the run (Take 2 "looks like they're just flying over the crates").
-- Backup picks (2026-12-19): Backup 1 slowed and framed as the usual arrival ("a bit slower and cinematic"), Backup 3 when someone is down as help arrives ("3 is awesome").
+- Backup picks (2026-12-19): Backup 1 slowed and framed as the usual arrival ("a bit slower and cinematic"), then without the door light: a zoom on one of theirs, shot from out of frame, then the reveal of ours coming in ("no flashlight"), Backup 3 when someone is down as help arrives ("3 is awesome").
 - Pictures only; nothing in `src/` until the owner picks. Proposed rules from the call-in (not built): nobody is left behind (the downed are
   carried), more wounds than holding, no orders.

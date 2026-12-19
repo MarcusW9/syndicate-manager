@@ -64,7 +64,7 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 </style></head><body>
 
 <h1>Run and gun out</h1>
-<p>Option A from the go-loud choice: the crew pushes cover to cover to the van and you watch it play. Three takes on how it could play, each with a different rhythm. Play each one, tap Pick under the one you like, then Copy picks and paste them to Claude. Nothing here is in the game yet. Picked so far: Take 1 · Bounding for the run (Take 2 looked like they were flying over the crates); for backup, Backup 1 slowed as the usual arrival and Backup 3 when someone is down as help comes.</p>
+<p>Option A from the go-loud choice: the crew pushes cover to cover to the van and you watch it play. Three takes on how it could play, each with a different rhythm. Play each one, tap Pick under the one you like, then Copy picks and paste them to Claude. Nothing here is in the game yet. Picked so far: Take 1 · Bounding for the run (Take 2 looked like they were flying over the crates); for backup, Backup 1 (shot from out of frame) as the usual arrival and Backup 3 when someone is down as help comes.</p>
 
 <div class="ctl row">
   <label>Slow-down <input id="slow" type="range" min="0.5" max="2.5" step="0.1" value="1" style="width:120px"> <span id="slowv">1.0×</span></label>
@@ -101,11 +101,11 @@ pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-spac
 <h2>Dig in and send for backup</h2>
 <p>Option B: they hold the containers while runners from home come. Each take plays the same first two rounds (Kato goes down in the second), then the arrival differs. The help is Mei and Tam, green-ringed.</p>
 
-<h2>Backup 1 · The raids' arrival, slowed <span class="tag">Picked</span></h2>
-<p>Today's raid arrival, slowed and framed: a held beat, the camera pushes in on the gate as it lights up, help walks in with their names over them, then the camera pulls back and the crossfire plays in slow motion, the last hit held.</p>
+<h2>Backup 1 · Shot from out of frame <span class="tag">Picked</span></h2>
+<p>A held beat, then the camera closes on one of theirs by the last stack. A shot from out of frame drops him, and only then does the camera turn to find who fired: Mei and Tam, walking in through the gate. Then it pulls back, and the crossfire plays in slow motion, the last hit held.</p>
 <div class="stage bars" id="s4"></div>
 <div class="row"><button class="key" data-play="4">▶ Play</button><button data-pick="4">Pick this</button></div>
-<div class="note"><b>The usual arrival.</b> Built on what raids already draw (the door light, the falter); the push-in on the gate, the name tags and the slow crossfire are new.</div>
+<div class="note"><b>The usual arrival.</b> No door light. The falter is what raids already draw; the shot from out of frame, the reveal, the name tags and the slow crossfire are new. It needs one rule: help's first shot, as it arrives, goes to the enemy nearest it.</div>
 
 <h2>Backup 2 · Headlights</h2>
 <p>An engine, headlights flood the yard from behind theirs, everyone of theirs turns to look, a title card names the help, then a crossfire, and the last two run.</p>
@@ -240,17 +240,18 @@ function build(host, mode = 'run') {
   return S;
 }
 
-function setCam(S, y, zoom = S.zoom, zx = S.zx, zy = S.zy) {
-  S.camY = y; S.zoom = zoom; S.zx = zx; S.zy = zy;
-  // zoom about (zx, zy) in screen space
-  S.cam.setAttribute('transform', `translate(${zx} ${zy}) scale(${zoom}) translate(${-zx} ${-zy}) translate(0 ${-y})`);
+function setCam(S, y, zoom = S.zoom, zx = S.zx, zy = S.zy, cx = S.cx ?? zx, cy = S.cy ?? zy) {
+  S.camY = y; S.zoom = zoom; S.zx = zx; S.zy = zy; S.cx = cx; S.cy = cy;
+  // the screen point (zx, zy) is drawn at (cx, cy), scaled by zoom: cx = zx zooms in place, cx = the middle centres it
+  S.cam.setAttribute('transform', `translate(${cx} ${cy}) scale(${zoom}) translate(${-zx} ${-zy}) translate(0 ${-y})`);
 }
 const pan = (S, y, ms = 900) => { const y0 = S.camY; return tween(ms, (t) => setCam(S, y0 + (y - y0) * t)); };
-const zoomTo = (S, z, zx, zy, ms = 400) => {
-  // glide both the zoom and its centre, so a pull-back never jumps sideways
-  const z0 = S.zoom; const x0 = S.zx; const y0 = S.zy;
-  if (z0 === 1) return tween(ms, (t) => setCam(S, S.camY, 1 + (z - 1) * t, zx, zy));
-  return tween(ms, (t) => setCam(S, S.camY, z0 + (z - z0) * t, x0 + (zx - x0) * t, y0 + (zy - y0) * t));
+const zoomTo = (S, z, zx, zy, ms = 400, { centre = false } = {}) => {
+  // glide the zoom, its focus and where the focus sits on screen, so nothing jumps; centre: bring the focus to the middle
+  const z0 = S.zoom; const fx0 = z0 === 1 ? zx : S.zx; const fy0 = z0 === 1 ? zy : S.zy;
+  const cx0 = z0 === 1 ? zx : S.cx; const cy0 = z0 === 1 ? zy : S.cy;
+  const [cx1, cy1] = z === 1 ? [zx, zy] : centre ? [180, 200] : [zx, zy];
+  return tween(ms, (t) => setCam(S, S.camY, z0 + (z - z0) * t, fx0 + (zx - fx0) * t, fy0 + (zy - fy0) * t, cx0 + (cx1 - cx0) * t, cy0 + (cy1 - cy0) * t));
 };
 const place = (u, x, y) => { u.x = x; u.y = y; u.g.setAttribute('transform', `translate(${x} ${y})${u.scale ? ` scale(${u.scale})` : ''}`); };
 const move = (u, x, y, ms = 700) => { const x0 = u.x; const y0 = u.y; return tween(ms, (t) => place(u, x0 + (x - x0) * t, y0 + (y - y0) * t)); };
@@ -547,25 +548,32 @@ async function take4(S) {
   bars(S, true);
   line(S, 'Then the shooting stops for a breath.', '');
   await wait(1100);
-  // the camera finds the gate
-  await zoomTo(S, 1.6, 182, 600 - S.camY, 1100);
-  line(S, 'The gate behind them swings open.', '');
-  await wait(400);
-  await doorLight(S, 182, 600, [182, 400]);
+  // close on one of theirs, the one nearest the gate: he doesn't know what's behind him
+  const mark = F[4];
+  await zoomTo(S, 2, mark.x, mark.y - S.camY, 1300, { centre: true });
+  line(S, 'One of theirs reloads behind the last stack.', '');
+  await wait(1000);
+  // shot from out of frame: the tracer comes in from below the picture
+  await shot(S, { x: mark.x - 40, y: mark.y + 140 }, mark, { dmg: 1, crit: true });
+  shake(S);
+  await wait(900);
+  // then the camera finds who fired: ours, walking in from the gate
   M.x = 172; M.y = 606; T.x = 192; T.y = 606; place(M, 172, 606); place(T, 192, 606);
-  await Promise.all([show(M, 700), show(T, 700)]);
+  show(M, 300); show(T, 300);
+  await zoomTo(S, 1.6, 190, 596 - S.camY, 1200, { centre: true });
   nameTag(S, M, 'MEI'); nameTag(S, T, 'TAM');
   line(S, 'Mei and Tam come through the gate and join the fight.', 'Help');
-  await Promise.all([move(M, 128, 580, 1800), move(T, 240, 582, 1800)]);
+  await Promise.all([move(M, 128, 580, 1800), move(T, 214, 584, 1800)]);
   // pull back to the whole yard, slowly: theirs falter
   await zoomTo(S, 1, 180, 220, 1200);
-  falter(S, F[3]); falter(S, F[4]);
+  setCam(S, S.camY, 1, 180, 220, 180, 220);
+  falter(S, F[3]); falter(S, F[2]);
   line(S, 'Help coming through the gate throws off two of them. They lose their turn this round.', 'Help');
   await wait(1500);
   // the crossfire in slow motion, the last hit held
   const s0 = SLOW; SLOW = s0 * 1.8;
   try {
-    await volley(S, [[M, F[3], { dmg: 1 }], [T, F[4], { dmg: 1 }], [W, F[0], { dmg: .7 }], [I, F[2], { dmg: .6 }]], 160);
+    await volley(S, [[M, F[3], { dmg: 1 }], [T, F[2], { dmg: .6 }], [W, F[0], { dmg: .7 }], [I, F[2], { dmg: .6 }]], 160);
     line(S, 'Caught between them, the rest have nowhere to go.', 'Help');
     await volley(S, [[T, F[2], { dmg: .5 }], [W, F[0], { dmg: .4 }]], 160);
     await zoomTo(S, 1.5, F[1].x, F[1].y - S.camY, 500);
@@ -644,7 +652,7 @@ document.querySelectorAll('[data-play]').forEach((b) => {
   };
 });
 const picks = new Set();
-const NAMES = { 1: 'Run and gun, take 1 · Bounding', 2: 'Run and gun, take 2 · The sprint', 3: 'Run and gun, take 3 · Highlight reel', 4: 'Backup, take 1 · The raids\' arrival, slowed', 5: 'Backup, take 2 · Headlights', 6: 'Backup, take 3 · The shot from the dark' };
+const NAMES = { 1: 'Run and gun, take 1 · Bounding', 2: 'Run and gun, take 2 · The sprint', 3: 'Run and gun, take 3 · Highlight reel', 4: 'Backup, take 1 · Shot from out of frame', 5: 'Backup, take 2 · Headlights', 6: 'Backup, take 3 · The shot from the dark' };
 const showPicks = () => { document.getElementById('picks').textContent = picks.size ? `Picked: ${[...picks].map((n) => NAMES[n]).join('; ')}` : 'Nothing picked yet.'; };
 document.querySelectorAll('[data-pick]').forEach((b) => {
   b.onclick = () => { const n = b.dataset.pick; picks.has(n) ? picks.delete(n) : picks.add(n); b.classList.toggle('on', picks.has(n)); b.textContent = picks.has(n) ? '✓ Picked' : 'Pick this'; showPicks(); };
