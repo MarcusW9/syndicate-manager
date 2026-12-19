@@ -25,6 +25,16 @@ The owner's rule (design log 2026-12-13, "The shotgun fires a real cone") with t
 
 Tests: `tests/shotgun.test.js`, `tests/saves.test.js` (v132 to v133).
 
+## The way out after going loud (2026-12-19, save v135)
+
+Go loud queues a breakout (2026-12-18), which asks how the crew gets out (`pending.kind: 'wayout'`; not on a raid, not where the job has no fight engine):
+
+- **Run and gun** (`b.run`, a `holdExtract`): watched, not ordered. No call-ins inside it (`runFight` skips `dueDilemmas`); it plays on by itself (`watch.js fastFight`). The van comes in at the end of round `FIGHT.run.vanRound` (3) and leaves the round after. Each round half the crew is in the open (`startRound`, `inOpen`, `runSteps`), and the map moves each runner a step nearer the van per leg run, onto a free spot of the crew's own (`fightmap.js runLayout`). A bare-handed runner out of reach hunkers rather than closing in, and `close` clears each round. Whoever goes down is carried from that round (`runfight.js carryDowned`: stable, serious wound, 21 days; a carrier who falls passes their burden on), drawn at `CARRY_AT` from the carrier and into the van at their side; someone down and not yet picked up holds the leaving van a round (`runHeld`); when the van goes, everyone outside is hauled aboard (`leave`, `end.runOut`). A run never leaves anyone. Only with the whole crew down at once do the usual rules take over (death's door asks a watched crew; hands-off follows its orders).
+- **Dig in and send for backup** (a `holdYard` with `b.help` sent at round 0; offered only when `wayOutHelpers` finds someone free at home): the usual orders and death rules. As the help comes in (`helpArrives`), one shot from out of frame drops the enemy who put a runner down (`r.downBy`; `helpShotSaves`) or else the toughest non-boss (`helpShot`); a boss takes `FIGHT.run.helpShotBoss`. On the map: a close-up on that enemy (`frameFight` `close`), a tracer from beyond the way in, the fall, then the camera on the helpers.
+- **Drop it and slip out**: the exit; everyone home, no pay.
+
+Hands-off: committed runs; anything else digs in when help is free (`ordersDecision('wayout')`). Tests: `tests/wayout.test.js`.
+
 ## Sending for help in a big raid (2026-12-15, save v131)
 
 The owner's "Rohan moment": in a raid that comes in waves, the player can send for help once, between rounds.

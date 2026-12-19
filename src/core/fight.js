@@ -392,7 +392,7 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null, run = false, helpShot = false }, rng) {
   const def = FIGHTS[type];
   const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
@@ -432,6 +432,11 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
   if (reinforce?.length) b.reinforce = reinforce.map(({ op, round }, i) => ({ runner: runnerOf(op, approach, b.runners.length + i), round }));
   // Help a big raid can send for (2026-12-15): who could come from another hall, and how many rounds after the call (sendForHelp).
   if (help?.length) b.help = { offer: help.map(({ op, delay }, i) => ({ runner: runnerOf(op, approach, b.runners.length + (b.reinforce?.length ?? 0) + i), delay })), sent: null };
+  // The way out after going loud (2026-12-19, the owner's picks in docs/mockups/2026-12-19-run-and-gun): `run`, Run and gun, a van fight
+  // played without orders, the van in at FIGHT.run.vanRound, half the crew in the open each round while it bounds, the downed carried and nobody
+  // left behind (core/runfight.js carries them; leave below); `helpShot`, Dig in, help's first shot as it arrives (helpArrives).
+  if (run) { b.run = true; b.goal.vanRound = FIGHT.run.vanRound; }
+  if (helpShot) b.helpShot = true;
   if (type === 'holdHack') {
     const tech = [...b.runners].sort((x, y) => (y.role === 'tech') - (x.role === 'tech') || sv(y, 'tech') - sv(x, 'tech') || bySeat(x, y))[0];
     b.goal.protect = tech?.id ?? null;
@@ -872,7 +877,8 @@ function tryDuty(b, r, duty, target, priority, res) {
       const e = (typeof target === 'number' && list.find((x) => x.n === target)) || (r.melee && list.find((x) => inReach(r, x))) || aimedAt(b, r, list) || list[0];
       if (!e) return null;
       // Out of reach: the round goes on closing in on that enemy's group (no roll, no damage planned).
-      if (r.melee && !inReach(r, e)) return { kind: 'closeIn', enemy: e.n };
+      // On a run (2026-12-19) nobody stops to wade in: out of reach, a bare-handed runner keeps their head down and moves with the crew.
+      if (r.melee && !inReach(r, e)) return b.run ? { kind: 'hunker' } : { kind: 'closeIn', enemy: e.n };
       // Slice 3-ii-a: a move that is ready fires by itself (2.2): one attack on each of the first `reach` enemies up, in the rules' order, the
       // chosen one first. Ricochet is agnostic (owner, 2026-11-17): it knows nothing of what a teammate has planned, so a bounce may land
       // on an enemy another runner is already shooting. Its own bounces are planned damage, so the attackers after it still skip what it covers.
@@ -1377,6 +1383,21 @@ export function sendForHelp(b) {
  * biggest group of raiders who are people (not a boss, not a machine) falters: their cards this round are spent unplayed (telegraph).
  */
 function helpArrives(b, came, say) {
+  // Dig in's arrival (2026-12-19): the first one in fires before anyone sees them. The shot goes to whoever put a runner down, if they are
+  // still up (the shot from the dark), else the toughest of theirs who is a person; it puts a person down outright, a boss takes a hit.
+  if (b.helpShot && !b.helpShotDone) {
+    b.helpShotDone = true;
+    const up = enemiesUp(b).filter((e) => !e.approaching);
+    const downed = b.runners.find((r) => r.down && !r.dead && !r.withdrawn && r.downBy != null && up.some((e) => e.n === r.downBy));
+    const e = downed ? up.find((x) => x.n === downed.downBy) : [...up].filter((x) => !x.boss).sort((x, y) => y.hp - x.hp || x.n - y.n)[0] ?? up[0];
+    if (e) {
+      const dmg = e.boss ? Math.min(e.hp, FIGHT.run.helpShotBoss) : e.hp;
+      e.hp -= dmg; b.quiet = false;
+      if (e.hp <= 0) { e.hp = 0; e.out = true; for (const t of b.threats) if (t.enemy === e.n) t.cancelled = true; }
+      say('standby', `${downed ? 'helpShotSaves' : 'helpShot'}${e.out ? '' : 'Hit'}`, { who: came[0].handle, enemy: enemyName(e.kind, e.n), target: downed?.handle ?? '' },
+        { actor: came[0].id, guard: e.n, enemy: e.n, help: true, helpShot: true, damage: dmg, dropped: !!e.out, ...(downed ? { saved: downed.id } : {}) });
+    }
+  }
   for (const t of b.runners.filter((x) => x.down && !x.stable && !x.dead && !x.withdrawn)) {
     t.stable = true;
     say('standby', 'helpClears', { who: came[0].handle, target: t.handle }, { actor: came[0].id, target: t.id, help: true });
@@ -1438,6 +1459,10 @@ export function startRound(b, rng) {
     for (const d of outsideDown(b)) { const back = inVan.shift(); if (back) { back.aboard = false; say('climb', 'climbBack', { who: back.handle, target: d.handle }); } }
   }
   for (const r of b.runners) { r.hunker = false; r.boarding = false; r.suppressing = false; r.inOpen = false; }
+  // Run and gun (2026-12-19): until the van is in, the crew bounds, half of them running in the open while the other half covers, the halves
+  // taking turns round by round (FIGHT.run). That is where the extra wounds come from.
+  if (b.run) for (const r of b.runners) r.close = null; // a run moves on each round: whoever was in close (a counter) comes away with the crew
+  if (b.run && b.stage === 0) standing(b).forEach((r, i) => { if ((i + b.round) % 2 === 0) { r.inOpen = true; r.runSteps = (r.runSteps ?? 0) + 1; } }); // runSteps: the legs they have run (the map's bounding, fightmap.js)
   telegraph(b, rng);
   b.drawn = true;
   for (const r of b.runners) if (r.vent === b.round && present(r)) say('vent', 'linerVents', { who: r.handle }, { actor: r.id }); // an Overcharge last round
@@ -2134,7 +2159,7 @@ export function playRound(b, rng) {
       if (v.hp <= 0) {
         // A runner pulling out alone dies only when the player ordered that withdrawal by hand; otherwise death's door like anyone else.
         if (v.leaving && v.ordered) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
-        else { v.down = true; v.downRound = b.round; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); if (jumpStart(v)) down.pop(); }
+        else { v.down = true; v.downRound = b.round; v.downBy = e.n; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); if (jumpStart(v)) down.pop(); }
       } else say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp });
     } else if (t.kind === 'perch') {
       // A shot at the sniper's perch (FIGHT.sniper): at the shown chance, for the drawn hit. At 0 HP they are knocked off the perch, never killed.
@@ -2245,7 +2270,7 @@ export function playRound(b, rng) {
     if (b.clock <= 0) { if (b.extras < b.maxExtra) { b.extras += 1; b.arriving.push(reinforceKind(b)); say('clock', 'alarmClock'); } b.clock = CLOCKS.alarm.resetTo; }
   } else {
     b.nextPressure -= alarms * CLOCKS.pressure.alarmBringsForward;
-    if (b.type === 'holdExtract' && b.stage === 0 && b.round >= b.goal.vanRound) { b.stage = 1; b.goal.vanLeaves = b.round + FIGHT.vanWait; say('van', 'vanIn', { leaves: b.goal.vanLeaves }); }
+    if (b.type === 'holdExtract' && b.stage === 0 && b.round >= b.goal.vanRound) { b.stage = 1; b.goal.vanLeaves = b.round + (b.run ? 1 : FIGHT.vanWait); /* a run piles in and goes */ say('van', 'vanIn', { leaves: b.goal.vanLeaves }); }
   }
 
   // Unanswered threats (for the report): shots not shielded, radio calls not jammed.
@@ -2309,6 +2334,8 @@ function checkEnd(b, rng, say) {
     return finish(b, 'extracted', 'end.extracted');
   }
   const leave = (who) => {
+    // Run and gun: nobody is left behind. Whoever is still outside is hauled aboard as the van goes, the downed carried (2026-12-19).
+    if (b.run) { for (const r of who) r.aboard = true; return finish(b, 'won', 'end.runOut'); }
     // Left behind: standing or down, they are missing (spec 8). On committed a runner left down may not make it.
     for (const r of who) { r.left = true; b.left.push(r.id); }
     if (committed(b)) for (const r of who) if (r.down && !r.dead && rng() < FIGHT.leftDownDeath) { r.dead = true; say('death', 'leftDead', { who: r.handle }, { target: r.id, dead: true }); }
@@ -2318,6 +2345,13 @@ function checkEnd(b, rng, say) {
   if (boardingStage(b) && !standing(b).length && outside.length && !b.runners.some((r) => r.aboard && !r.down && !r.dead)) return leave(outside);
   const someoneCanGoBack = boardingStage(b) && outside.length && b.runners.some((r) => r.aboard && !r.down && !r.dead);
   if (!standing(b).length && !someoneCanGoBack) return finish(b, 'gone', 'end.gone');
+  // Run and gun: someone who fell this round, with nobody yet over their shoulder, is got aboard first; the van waits the one round it takes
+  // (runfight.js carryDowned picks them up after this round), so the carry is seen, not a body sliding into the van.
+  if (b.run && boardingStage(b) && b.round >= b.goal.vanLeaves && outside.some((r) => !r.fightOn) && standing(b).length) {
+    b.goal.vanLeaves = b.round + 1;
+    say('van', 'runHeld', { rounds: 1, outside: nameList(outside.filter((r) => !r.fightOn).map((r) => r.handle)) }, { run: true });
+    return null;
+  }
   if (boardingStage(b) && b.round >= b.goal.vanLeaves) return leave([...standing(b), ...outside]);
   if (b.deadline && b.round >= b.deadline && b.type === 'holdHack' && b.stage === 0) return finish(b, 'deadline', 'end.deadline');
   return null;

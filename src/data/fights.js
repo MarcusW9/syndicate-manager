@@ -95,6 +95,8 @@ export const FIGHT = {
   // going down, at wayOutBleed.chance a round; everywhere else as above.
   wayOutBleed: { grace: 3, chance: 0.05 },
   // The van (spec 8).
+  // Run and gun (2026-12-19): the van comes in at the end of the third leg; help's first shot on a boss takes this much (a person goes down).
+  run: { vanRound: 3, helpShotBoss: 25 },
   vanRound: 3, vanEarlyHeat: 1, doorSlots: 3, vanWait: 4, holdRounds: 2, holdHeat: 1, overwatchUsesAtVan: 1,
   // Left behind (spec 8; the owner's numbers). Slice 4 builds the rescue, the ransom and the waiting.
   missingDays: 7, ransomWeeks: 3, missingDeath: 0.1,

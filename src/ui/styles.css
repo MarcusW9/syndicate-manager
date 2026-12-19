@@ -2913,6 +2913,9 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .watch__map::before, .watch__map::after { content: ""; position: absolute; left: 0; right: 0; height: 0; background: #000; z-index: 2; pointer-events: none; transition: height 0.35s ease-out; }
 .watch__map::before { top: 0; } .watch__map::after { bottom: 0; }
 .watch__map.fs-letterbox::before, .watch__map.fs-letterbox::after { height: 40px; }
+/* Run and gun (2026-12-19): the whole run under thinner bars; a special move's bars still open wider over it. */
+.watch__map.fs-run::before, .watch__map.fs-run::after { height: 26px; }
+.fs--run .fs-runnote { margin: 4px 0 8px; color: var(--muted); font-size: 13px; }
 .watch__map.fs-letterbox .watch__caption[data-tier="special"] { top: 5px; bottom: auto; z-index: 3; width: max-content; }
 .watch__map.fs-letterbox .watch__caption[data-tier="killed"] { top: 5px; bottom: auto; z-index: 3; width: max-content; }
 .watch__caption[data-tier="killed"] { color: #ffd0d6; border-color: var(--accent); border-left-color: var(--accent); background: rgba(20, 0, 4, 0.94); letter-spacing: 0.16em; box-shadow: 0 0 16px rgba(255, 61, 95, 0.35); text-shadow: 0 0 6px rgba(255, 61, 95, 0.6); }

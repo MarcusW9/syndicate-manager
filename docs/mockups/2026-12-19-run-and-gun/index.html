@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Mockup: run and gun out</title>
+<meta name="claude:search" content="A mockup page for a text-first crew game: after the crew goes loud, a watch-only cinematic of them fighting their way out to the van, in three takes to compare (bounding cover to cover, one sprint, a highlight reel), with the call-in that offers the choice and the end card. Dark street-terminal look at phone width.">
+<style>
+:root{--bg:#0a0c0f;--panel:#12151b;--panel2:#161a21;--line:#2a303b;--text:#e9ecf1;--mute:#8a93a6;--red:#ff3d5f;--cy:#3de8d8;--yel:#f2d541;--dng:#ff4a4a}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg) linear-gradient(rgba(61,232,216,.025) 1px,transparent 1px) 0 0/32px 32px;color:var(--text);font:14px/1.45 system-ui,sans-serif;padding:12px;max-width:460px}
+h1{font:700 21px Rajdhani,system-ui;letter-spacing:.06em;text-transform:uppercase;margin:6px 0}
+h2{font:700 16px Rajdhani,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--cy);margin:26px 0 6px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+p{color:var(--mute);margin:4px 0 8px}
+.panel{background:linear-gradient(var(--panel2),var(--panel));border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);padding:12px;margin:10px 0;position:relative}
+.panel::before{content:"";position:absolute;top:0;left:14px;width:36px;height:2px;background:var(--cy)}
+.cap{font:700 12px Rajdhani,system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.ttl{font:700 17px Rajdhani,system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--cy);margin:2px 0 6px}
+.opt{border:1px solid var(--line);background:#0f1217;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);padding:10px 12px;margin:8px 0;min-height:44px}
+.opt b{font:700 16px Rajdhani,system-ui;letter-spacing:.05em;display:block}
+.opt span{display:block;color:var(--text);font-size:13px}
+.opt i{display:block;font-style:normal;color:var(--yel);font-size:12.5px;margin-top:3px}
+.opt.pick{border-color:var(--cy)}
+.opt.muted b{color:var(--mute)}
+.tag{font:700 11px Rajdhani,system-ui;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--yel);color:var(--yel);padding:1px 6px;margin-left:6px;vertical-align:2px}
+button{min-height:44px;padding:0 14px;background:#1b2029;color:var(--text);border:1px solid var(--cy);font:600 14px Rajdhani,system-ui;letter-spacing:.08em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%);cursor:pointer}
+button.key{background:var(--red);border-color:var(--red);color:#fff}
+button.on{border-color:var(--yel);color:var(--yel);background:#2a2610}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.row button{flex:1 1 0}
+.ctl{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5;border-bottom:1px solid var(--line)}
+label{font-size:13px;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:8px;margin-top:8px}
+.note b{color:var(--text);font-weight:600}
+/* the stage */
+.stage{position:relative;overflow:hidden;border:1px solid var(--line);background:#0b0e13;aspect-ratio:360/440;touch-action:manipulation}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lb{position:absolute;left:0;right:0;height:0;background:#000;z-index:3;transition:height .5s;pointer-events:none}
+.lb.t{top:0}.lb.b{bottom:0}
+.stage.on .lb{height:9%}
+.stage.on .hud{top:calc(9% + 8px)}
+.stage.on .say{background:none}
+.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
+.chip{font:700 11px Rajdhani,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--cy);border:1px solid rgba(61,232,216,.5);background:rgba(10,12,15,.8);padding:3px 7px}
+.chip.alert{color:var(--text);border-color:var(--line)}
+.chip.clock{color:var(--yel);border-color:rgba(242,213,65,.5)}
+.chip.clock.hot{color:#0a0c0f;background:var(--yel)}
+.chip.alert i{display:inline-block;width:8px;height:8px;margin-left:3px;background:var(--red)}
+.say{position:absolute;left:0;right:0;bottom:0;z-index:4;transition:bottom .5s;padding:8px 10px;font-size:13px;min-height:44px;background:linear-gradient(transparent,rgba(0,0,0,.85) 35%);color:var(--text);pointer-events:none}
+.say b{font:700 12px Rajdhani,system-ui;letter-spacing:.1em;color:var(--cy);text-transform:uppercase;margin-right:6px}
+.title{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s}
+.title.on{opacity:1}
+.title div{font:700 22px Rajdhani,system-ui;letter-spacing:.22em;text-transform:uppercase;color:#fff;background:rgba(10,12,15,.78);border-top:2px solid var(--red);border-bottom:2px solid var(--red);padding:6px 18px;text-align:center}
+.title small{display:block;font:600 11px Rajdhani,system-ui;letter-spacing:.14em;color:var(--yel)}
+.tok text{font:700 8px Rajdhani,system-ui;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pop{font:700 11px Rajdhani,system-ui;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:3px}
+.lbl{font:700 9px Rajdhani,system-ui;letter-spacing:.14em;fill:#8a93a6;text-anchor:middle}
+.endcard{display:none}
+.endcard.on{display:block}
+.seal{font:700 13px Rajdhani,system-ui;letter-spacing:.2em;text-transform:uppercase;color:var(--text);display:flex;gap:10px;align-items:center}
+.seal::after{content:"";flex:1;height:1px;background:var(--line)}
+pre.picks{background:#0e1218;border:1px solid var(--line);padding:8px;white-space:pre-wrap;font-size:12px;min-height:44px}
+@media (prefers-reduced-motion:reduce){.lb{transition:none}}
+</style></head><body>
+
+<h1>Run and gun out</h1>
+<p>Option A from the go-loud choice: the crew pushes cover to cover to the van and you watch it play. Three takes on how it could play, each with a different rhythm. Play each one, tap Pick under the one you like, then Copy picks and paste them to Claude. Nothing here is in the game yet. Picked so far: Take 1 · Bounding for the run (Take 2 looked like they were flying over the crates); for backup, Backup 1 (shot from out of frame) as the usual arrival and Backup 3 when someone is down as help comes.</p>
+
+<div class="ctl row">
+  <label>Slow-down <input id="slow" type="range" min="0.5" max="2.5" step="0.1" value="1" style="width:120px"> <span id="slowv">1.0×</span></label>
+</div>
+
+<h2>The call-in</h2>
+<p>Where the choice is offered: the crew has gone loud and reached the way out. The wording is a draft.</p>
+<div class="panel">
+  <div class="cap">Call-in · the way out</div>
+  <div class="ttl">They're between you and the van</div>
+  <p style="color:var(--text)">The alarm is still going. Four of theirs are in the container rows, and more are on the way.</p>
+  <div class="opt pick"><b>Run and gun</b><span>They push for the van now, cover to cover, and you watch it play out. Anyone who goes down is carried.</span><i>Quicker, and nobody is left behind. More wounds on the way, and you give no orders.</i></div>
+  <div class="opt"><b>Dig in and send for backup</b><span>They hold the exit while runners from home come to help. You give orders as in any fight.</span><i>Safer once help arrives. The runners you send share the danger.</i></div>
+</div>
+
+<h2>Take 1 · Bounding <span class="tag">Picked</span></h2>
+<p>Leg by leg: two hold and fire while two run to the next cover, then they swap. Three legs, then the van.</p>
+<div class="stage bars" id="s1"></div>
+<div class="row"><button class="key" data-play="1">▶ Play</button><button data-pick="1">Pick this</button></div>
+<div class="note"><b>About 14 seconds.</b> Reads as a real fight: you can see who covered whom. The longest of the three, and the one that would feel samey soonest after many jobs.</div>
+
+<h2>Take 2 · The sprint</h2>
+<p>One continuous run. The camera rides with the crew; enemies pop out of cover as they pass and are shot on the move. Someone goes down and is carried the rest of the way.</p>
+<div class="stage bars" id="s2"></div>
+<div class="row"><button class="key" data-play="2">▶ Play</button><button data-pick="2">Pick this</button></div>
+<div class="note"><b>About 11 seconds.</b> The most "action film" of the three. Harder to read who did what. The camera push-in on the big moment needs a zoom the live view doesn't have yet.</div>
+
+<h2>Take 3 · Highlight reel</h2>
+<p>The run plays fast, and three moments stop on a title card in slow motion: the rows, a runner down and carried, the van.</p>
+<div class="stage bars" id="s3"></div>
+<div class="row"><button class="key" data-play="3">▶ Play</button><button data-pick="3">Pick this</button></div>
+<div class="note"><b>About 11 seconds,</b> most of it the three slow beats. The beats can change from job to job (who fires, who is carried), so it stays fresh. The fast parts in between are only glimpsed.</div>
+
+<h2>Dig in and send for backup</h2>
+<p>Option B: they hold the containers while runners from home come. Each take plays the same first two rounds (Kato goes down in the second), then the arrival differs. The help is Mei and Tam, green-ringed.</p>
+
+<h2>Backup 1 · Shot from out of frame <span class="tag">Picked</span></h2>
+<p>A held beat, then the camera closes on one of theirs by the last stack. A shot from out of frame drops him, and only then does the camera turn to find who fired: Mei and Tam, walking in through the gate. Then it pulls back, and the crossfire plays in slow motion, the last hit held.</p>
+<div class="stage bars" id="s4"></div>
+<div class="row"><button class="key" data-play="4">▶ Play</button><button data-pick="4">Pick this</button></div>
+<div class="note"><b>The usual arrival.</b> No door light. The falter is what raids already draw; the shot from out of frame, the reveal, the name tags and the slow crossfire are new. It needs one rule: help's first shot, as it arrives, goes to the enemy nearest it.</div>
+
+<h2>Backup 2 · Headlights</h2>
+<p>An engine, headlights flood the yard from behind theirs, everyone of theirs turns to look, a title card names the help, then a crossfire, and the last two run.</p>
+<div class="stage bars" id="s5"></div>
+<div class="row"><button class="key" data-play="5">▶ Play</button><button data-pick="5">Pick this</button></div>
+<div class="note"><b>The big arrival.</b> It shows "caught between two fires" plainly. A rule could back it up: on the round help arrives, theirs all lose their turn, not just the two nearest.</div>
+
+<h2>Backup 3 · The shot from the dark <span class="tag">Picked</span></h2>
+<p>The last stand: one of theirs steps out to finish the downed runner. The camera pushes in, a shot comes from off the map and drops him, then the camera finds who fired it.</p>
+<div class="stage bars" id="s6"></div>
+<div class="row"><button class="key" data-play="6">▶ Play</button><button data-pick="6">Pick this</button></div>
+<div class="note"><b>When someone is down as help arrives,</b> this plays in place of Backup 1. It needs a rule too: the helper's first shot goes to whoever threatens the downed runner.</div>
+
+<h2>The end card</h2>
+<p>After any take, the job's result card says how the run out went in one line.</p>
+<div class="panel">
+  <div class="seal">Job done</div>
+  <p style="color:var(--text);font-size:17px;margin:10px 0 4px">Paid ¥4,000 · Heat +2</p>
+  <p style="color:var(--text)">They fought their way out to the van in three legs. Kato took a round in the rows, and Bao carried him the rest of the way.</p>
+</div>
+
+<h2>Your pick</h2>
+<pre class="picks" id="picks">Nothing picked yet.</pre>
+<div class="row"><button id="copy">Copy picks</button></div>
+
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+let SLOW = 1;
+const slowEl = document.getElementById('slow');
+slowEl.oninput = () => { SLOW = +slowEl.value; document.getElementById('slowv').textContent = SLOW.toFixed(1) + '×'; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms * SLOW));
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+function tween(ms, fn, e = ease) {
+  return new Promise((res) => {
+    const t0 = performance.now(); const dur = ms * SLOW;
+    const tick = (now) => { const t = Math.min(1, (now - t0) / dur); fn(e(t)); if (t < 1) requestAnimationFrame(tick); else res(); };
+    requestAnimationFrame(tick);
+  });
+}
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+
+// The yard: a world 360 wide and 700 tall, seen through a 360x440 window that pans down.
+const CREW = [
+  { id: 'W', name: 'Wren', x: 140, y: 118 }, { id: 'K', name: 'Kato', x: 165, y: 122 },
+  { id: 'B', name: 'Bao', x: 195, y: 122 }, { id: 'I', name: 'Ines', x: 220, y: 118 },
+];
+const FOES = [
+  { id: 1, x: 70, y: 262 }, { id: 2, x: 292, y: 270 },
+  { id: 3, x: 180, y: 410 }, { id: 4, x: 52, y: 448 }, { id: 5, x: 312, y: 440 },
+];
+const SPOTS = { // where the crew stands at the end of each leg
+  0: [[140, 118], [165, 122], [195, 122], [220, 118]],
+  1: [[96, 214], [146, 220], [214, 220], [262, 214]],
+  2: [[88, 360], [140, 366], [226, 366], [276, 360]],
+  3: [[128, 556], [160, 566], [196, 566], [234, 556]],
+};
+
+// Dug in (option B): the crew holds the second row of containers; theirs are between them and the gate; help comes in through the gate behind them.
+const HOLD = {
+  crew: [[96, 352], [146, 360], [214, 360], [262, 352]],
+  foes: [{ id: 1, x: 70, y: 450 }, { id: 2, x: 182, y: 432 }, { id: 3, x: 300, y: 452 }, { id: 4, x: 118, y: 520 }, { id: 5, x: 246, y: 522 }],
+  help: [{ id: 'M', name: 'Mei', x: 168, y: 640 }, { id: 'T', name: 'Tam', x: 196, y: 640 }],
+};
+function build(host, mode = 'run') {
+  host.innerHTML = '';
+  const svg = el('svg', { viewBox: '0 0 360 440' }, host);
+  const cam = el('g', {}, svg);
+  // ground
+  el('rect', { x: 0, y: 0, width: 360, height: 700, fill: '#0d1117' }, cam);
+  for (let y = 0; y < 700; y += 40) el('line', { x1: 0, y1: y, x2: 360, y2: y, stroke: '#121822', 'stroke-width': 1 }, cam);
+  // the office (the target) at the top
+  el('rect', { x: 60, y: 14, width: 240, height: 92, fill: '#171b24', stroke: '#ff3d5f', 'stroke-dasharray': '5 4', 'stroke-width': 1.2 }, cam);
+  el('text', { x: 180, y: 58, class: 'lbl', fill: '#e9ecf1' }, cam).textContent = 'THE OFFICE';
+  // containers: rust and teal, with a navy shadow left and a lit right edge
+  const box = (x, y, w, h, c) => {
+    el('rect', { x: x - 6, y: y + 4, width: w, height: h, fill: '#1b2340' }, cam);
+    el('rect', { x, y, width: w, height: h, fill: c }, cam);
+    el('rect', { x: x + w - 3, y, width: 3, height: h, fill: 'rgba(255,200,120,.35)' }, cam);
+    for (let i = x + 6; i < x + w - 4; i += 7) el('line', { x1: i, y1: y + 2, x2: i, y2: y + h - 2, stroke: 'rgba(0,0,0,.25)' }, cam);
+  };
+  box(30, 160, 90, 34, '#5a2f2a'); box(150, 168, 64, 30, '#24484a'); box(244, 160, 90, 34, '#4b3a26');
+  box(36, 228, 58, 26, '#24484a'); box(274, 236, 56, 26, '#5a2f2a');
+  box(40, 310, 86, 32, '#2c3a52'); box(154, 316, 56, 28, '#5a2f2a'); box(240, 310, 86, 32, '#24484a');
+  box(150, 380, 60, 22, '#4b3a26'); box(22, 420, 50, 20, '#5a2f2a'); box(292, 412, 48, 20, '#2c3a52');
+  box(40, 480, 80, 30, '#4b3a26'); box(244, 482, 86, 30, '#5a2f2a');
+  el('text', { x: 180, y: 268, class: 'lbl' }, cam).textContent = 'THE ROWS';
+  // the fence and gate
+  el('line', { x1: 0, y1: 600, x2: 130, y2: 600, stroke: '#3a4252', 'stroke-width': 2, 'stroke-dasharray': '2 3' }, cam);
+  el('line', { x1: 230, y1: 600, x2: 360, y2: 600, stroke: '#3a4252', 'stroke-width': 2, 'stroke-dasharray': '2 3' }, cam);
+  el('text', { x: 300, y: 594, class: 'lbl' }, cam).textContent = 'THE GATE';
+  // route stops
+  [[180, 140, 1], [180, 290, 2], [180, 470, 3]].forEach(([x, y, n]) => {
+    el('circle', { cx: x, cy: y, r: 7, fill: 'none', stroke: '#3de8d8', 'stroke-width': 1, opacity: .45 }, cam);
+    el('text', { x, y: y + 0.5, class: 'lbl', fill: '#3de8d8', 'dominant-baseline': 'central', opacity: .6 }, cam).textContent = n;
+  });
+  // the van (off to the right until it pulls in)
+  const van = el('g', { transform: 'translate(420 640)' }, cam);
+  el('rect', { x: -6, y: -12, width: 74, height: 30, fill: '#1b2340' }, van);
+  el('rect', { x: 0, y: -16, width: 72, height: 30, fill: '#2a303b' }, van);
+  el('rect', { x: 52, y: -13, width: 16, height: 24, fill: '#3de8d8', opacity: .35 }, van);
+  el('polygon', { points: '72,-10 110,-24 110,8 72,8', fill: 'rgba(242,213,65,.12)' }, van);
+  el('text', { x: 28, y: 0, class: 'lbl', fill: '#e9ecf1', 'dominant-baseline': 'central' }, van).textContent = 'VAN';
+  const fx = el('g', {}, cam);
+  const toks = el('g', {}, cam);
+  const unit = (u, side) => {
+    const g = el('g', { class: 'tok', transform: `translate(${u.x} ${u.y})` }, toks);
+    const ours = side !== 'foe';
+    el('circle', { r: 10.5, fill: ours ? '#143a3a' : '#3a1420', stroke: side === 'help' ? '#5fe0a5' : ours ? '#3de8d8' : '#ff3d5f', 'stroke-width': 1.6 }, g);
+    el('text', {}, g).textContent = ours ? u.id : '';
+    if (!ours) { el('circle', { r: 4, cy: -2, fill: '#ff3d5f', opacity: .5 }, g); el('rect', { x: -5, y: 3, width: 10, height: 3, fill: '#ff3d5f', opacity: .5 }, g); }
+    const bg = el('rect', { x: -7, y: 13, width: 14, height: 2, fill: '#000' }, g);
+    const bar = el('rect', { x: -7, y: 13, width: 14, height: 2, fill: ours ? '#5fe08a' : '#ff4a4a' }, g);
+    return { ...u, side, g, bar, hp: 1, down: false, bg };
+  };
+  const hold = mode === 'hold';
+  const crew = CREW.map((u, i) => unit(hold ? { ...u, x: HOLD.crew[i][0], y: HOLD.crew[i][1] } : { ...u }, 'crew'));
+  const foes = (hold ? HOLD.foes : FOES).map((u) => unit({ ...u }, 'foe'));
+  if (!hold) foes.forEach((f) => f.g.setAttribute('opacity', 0));
+  const help = hold ? HOLD.help.map((u) => unit({ ...u }, 'help')) : [];
+  help.forEach((h) => h.g.setAttribute('opacity', 0));
+  if (hold) crew.forEach((u) => { const sh = el('path', { d: 'M11 -12 l5 2 v4 c0 3 -2 5 -5 6 c-3 -1 -5 -3 -5 -6 v-4 z', fill: 'rgba(61,232,216,.35)', stroke: '#3de8d8', 'stroke-width': .8 }, u.g); u.shield = sh; });
+  // HUD
+  const hud = document.createElement('div'); hud.className = 'hud';
+  hud.innerHTML = hold ? '<span class="chip">Dug in</span><span class="chip clock">Help in 2 rounds</span>' : '<span class="chip">The way out</span><span class="chip alert">Alert <i></i><i></i><i></i></span>';
+  host.appendChild(hud);
+  for (const k of ['t', 'b']) { const d = document.createElement('div'); d.className = 'lb ' + k; host.appendChild(d); }
+  const say = document.createElement('div'); say.className = 'say'; host.appendChild(say);
+  const title = document.createElement('div'); title.className = 'title'; title.innerHTML = '<div></div>'; host.appendChild(title);
+  const S = { svg, cam, fx, toks, van, crew, foes, help, say, title, host, hud, camY: 0, zoom: 1, zx: 180, zy: 220 };
+  setCam(S, hold ? 210 : 0);
+  return S;
+}
+
+function setCam(S, y, zoom = S.zoom, zx = S.zx, zy = S.zy, cx = S.cx ?? zx, cy = S.cy ?? zy) {
+  S.camY = y; S.zoom = zoom; S.zx = zx; S.zy = zy; S.cx = cx; S.cy = cy;
+  // the screen point (zx, zy) is drawn at (cx, cy), scaled by zoom: cx = zx zooms in place, cx = the middle centres it
+  S.cam.setAttribute('transform', `translate(${cx} ${cy}) scale(${zoom}) translate(${-zx} ${-zy}) translate(0 ${-y})`);
+}
+const pan = (S, y, ms = 900) => { const y0 = S.camY; return tween(ms, (t) => setCam(S, y0 + (y - y0) * t)); };
+const zoomTo = (S, z, zx, zy, ms = 400, { centre = false } = {}) => {
+  // glide the zoom, its focus and where the focus sits on screen, so nothing jumps; centre: bring the focus to the middle
+  const z0 = S.zoom; const fx0 = z0 === 1 ? zx : S.zx; const fy0 = z0 === 1 ? zy : S.zy;
+  const cx0 = z0 === 1 ? zx : S.cx; const cy0 = z0 === 1 ? zy : S.cy;
+  const [cx1, cy1] = z === 1 ? [zx, zy] : centre ? [180, 200] : [zx, zy];
+  return tween(ms, (t) => setCam(S, S.camY, z0 + (z - z0) * t, fx0 + (zx - fx0) * t, fy0 + (zy - fy0) * t, cx0 + (cx1 - cx0) * t, cy0 + (cy1 - cy0) * t));
+};
+const place = (u, x, y) => { u.x = x; u.y = y; u.g.setAttribute('transform', `translate(${x} ${y})${u.scale ? ` scale(${u.scale})` : ''}`); };
+const move = (u, x, y, ms = 700) => { const x0 = u.x; const y0 = u.y; return tween(ms, (t) => place(u, x0 + (x - x0) * t, y0 + (y - y0) * t)); };
+const show = (u, ms = 250) => tween(ms, (t) => u.g.setAttribute('opacity', t));
+const line = (S, text, who) => { S.say.innerHTML = (who ? `<b>${who}</b>` : '') + text; };
+async function titleCard(S, big, small, ms = 1100) {
+  S.title.firstChild.innerHTML = big + (small ? `<small>${small}</small>` : '');
+  S.title.classList.add('on'); await wait(ms); S.title.classList.remove('on');
+}
+async function shot(S, from, to, { hit = true, dmg = 0, crit = false, foe = false } = {}) {
+  const col = foe ? '#ff3d5f' : '#f2d541';
+  const fl = el('circle', { cx: from.x, cy: from.y, r: 5, fill: col, opacity: .9 }, S.fx);
+  const tx = hit ? to.x : to.x + 14; const ty = hit ? to.y : to.y - 10;
+  const tr = el('line', { x1: from.x, y1: from.y, x2: from.x, y2: from.y, stroke: col, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, S.fx);
+  await tween(110, (t) => { tr.setAttribute('x2', from.x + (tx - from.x) * t); tr.setAttribute('y2', from.y + (ty - from.y) * t); }, (t) => t);
+  fl.remove();
+  tween(260, (t) => tr.setAttribute('opacity', 1 - t));
+  setTimeout(() => tr.remove(), 300 * SLOW);
+  if (!hit) return;
+  if (dmg) {
+    to.hp = Math.max(0, to.hp - dmg);
+    to.bar.setAttribute('width', 14 * to.hp);
+    if (to.side === 'crew' && to.hp < 0.5) to.bar.setAttribute('fill', '#f2a541');
+    const p = el('text', { x: to.x, y: to.y - 16, class: 'pop', fill: crit ? '#f2d541' : '#fff' }, S.fx);
+    p.textContent = `−${Math.round(dmg * 25)}${crit ? '!' : ''}`;
+    tween(600, (t) => { p.setAttribute('y', to.y - 16 - 12 * t); p.setAttribute('opacity', 1 - t * t); });
+    setTimeout(() => p.remove(), 650 * SLOW);
+  }
+  // the struck flash
+  const ring = to.g.querySelector('circle');
+  ring.setAttribute('stroke', '#fff'); setTimeout(() => ring.setAttribute('stroke', to.side === 'crew' ? '#3de8d8' : '#ff3d5f'), 120 * SLOW);
+  if (to.hp <= 0 && to.side === 'foe') drop(S, to);
+}
+function drop(S, u) {
+  u.down = true;
+  const ring = u.g.querySelector('circle');
+  ring.setAttribute('fill', '#2a2a2a'); ring.setAttribute('stroke', '#666');
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2; const s = el('rect', { x: u.x, y: u.y, width: 2.5, height: 2.5, fill: '#fff' }, S.fx);
+    tween(380, (t) => { s.setAttribute('x', u.x + Math.cos(a) * 18 * t); s.setAttribute('y', u.y + Math.sin(a) * 18 * t); s.setAttribute('opacity', 1 - t); });
+    setTimeout(() => s.remove(), 420 * SLOW);
+  }
+  const x = el('path', { d: 'M-7 -7 L7 7 M7 -7 L-7 7', stroke: '#ff3d5f', 'stroke-width': 1.7 }, u.g);
+  x.setAttribute('opacity', 0.9);
+  const lbl = el('text', { x: u.x, y: u.y - 16, class: 'pop', fill: '#ff3d5f' }, S.fx); lbl.textContent = 'OUT';
+  tween(700, (t) => lbl.setAttribute('opacity', 1 - t * t)); setTimeout(() => lbl.remove(), 750 * SLOW);
+}
+const shake = (S) => { const y = S.camY; return tween(220, (t) => setCam(S, y + Math.sin(t * 30) * 3 * (1 - t))); };
+const legTo = (S, leg, who, ms) => Promise.all(who.map((i) => move(S.crew[i], ...SPOTS[leg][i], ms)));
+function carry(S, carrier, hurt) {
+  // the hurt runner rides on the carrier's shoulder: their token tucked against the carrier's, a small tag
+  hurt.carried = carrier; hurt.scale = 0.7;
+  hurt.g.parentNode.insertBefore(hurt.g, carrier.g); // under the carrier
+  const tag = el('text', { class: 'pop', fill: '#f2d541', y: -17 }, carrier.g); tag.textContent = `+ ${hurt.name.toUpperCase()}`;
+  tag.style.fontSize = '9px';
+  hurt.g.querySelector('circle').setAttribute('stroke', '#f2a541');
+}
+const follow = (S, carrier, hurt) => place(hurt, carrier.x + 8, carrier.y + 7);
+async function vanIn(S, x = 144) {
+  const v = S.van; let vx = 420;
+  await tween(1000, (t) => { vx = 420 + (x - 420) * t; v.setAttribute('transform', `translate(${vx} 640)`); }, (t) => 1 - Math.pow(1 - t, 3));
+}
+async function board(S, order) {
+  for (const i of order) {
+    const u = S.crew[i];
+    const rider = S.crew.find((h) => h.carried === u);
+    const x0 = u.x; const y0 = u.y;
+    await tween(260, (t) => { place(u, x0 + (180 - x0) * t, y0 + (628 - y0) * t); if (rider) follow(S, u, rider); });
+    await tween(160, (t) => { u.g.setAttribute('opacity', 1 - t); if (rider) rider.g.setAttribute('opacity', 1 - t); });
+  }
+}
+async function vanOut(S) { await tween(900, (t) => S.van.setAttribute('transform', `translate(${144 - 400 * t * t} 640)`)); }
+const bars = (S, on) => S.host.classList.toggle('on', on);
+const clock = (S, text, hot) => { const c = S.hud.querySelector('.clock'); c.textContent = text; c.classList.toggle('hot', !!hot); };
+function downed(S, u) { // a runner at death's door: grey, a red cross, a slow pulse
+  u.down = true; const c = u.g.querySelector('circle'); c.setAttribute('fill', '#3a3a3a'); c.setAttribute('stroke', '#ff4a4a');
+  u.g.setAttribute('opacity', .75); if (u.shield) u.shield.remove();
+  el('path', { d: 'M-3 0 H3 M0 -3 V3', stroke: '#ff4a4a', 'stroke-width': 2 }, u.g).setAttribute('transform', 'translate(8 -9)');
+}
+async function volley(S, pairs, gap = 140) { for (const [a, b, o] of pairs) { await shot(S, a, b, o ?? {}); await wait(gap); } }
+async function doorLight(S, x, y, toward) { // today's raid look: a light cone from the door toward the fight, and a flash
+  const [tx, ty] = toward; const dx = tx - x; const dy = ty - y; const L = Math.hypot(dx, dy); const ux = dx / L; const uy = dy / L; const px = -uy; const py = ux; const far = L * 1.1;
+  const q = (a, k) => `${x + ux * a + px * k},${y + uy * a + py * k}`;
+  const cone = el('polygon', { points: `${q(0, -5)} ${q(far, -far * .32)} ${q(far, far * .32)} ${q(0, 5)}`, fill: 'rgba(242,213,65,.16)' }, S.fx);
+  const fl = el('circle', { cx: x, cy: y, r: 22, fill: 'rgba(255,255,255,.6)' }, S.fx);
+  tween(400, (t) => fl.setAttribute('opacity', 1 - t)); setTimeout(() => fl.remove(), 420 * SLOW);
+  setTimeout(() => tween(500, (t) => cone.setAttribute('opacity', 1 - t)).then(() => cone.remove()), 1500 * SLOW);
+}
+async function headlights(S) { // a car through the gate, its beams sweeping up the yard
+  const car = el('g', { transform: 'translate(180 700)' }, S.fx);
+  const beam = el('polygon', { points: '-14,-14 -70,-200 70,-200 14,-14', fill: 'rgba(255,236,170,.0)' }, car);
+  el('rect', { x: -13, y: -16, width: 26, height: 40, fill: '#2a303b' }, car);
+  el('rect', { x: -11, y: -14, width: 6, height: 3, fill: '#fff2b0' }, car); el('rect', { x: 5, y: -14, width: 6, height: 3, fill: '#fff2b0' }, car);
+  await tween(500, (t) => car.setAttribute('transform', `translate(180 ${700 - 80 * t})`), (t) => 1 - Math.pow(1 - t, 3));
+  shake(S);
+  await tween(350, (t) => beam.setAttribute('fill', `rgba(255,236,170,${.22 * t})`));
+  return car;
+}
+function turn(S, foes, to) { // enemies swing round: a short aim line toward what surprised them
+  for (const f of foes) { if (f.down) continue; const l = el('line', { x1: f.x, y1: f.y, x2: f.x + (to[0] - f.x) * .18, y2: f.y + (to[1] - f.y) * .18, stroke: '#ff3d5f', 'stroke-width': 1.2, 'stroke-dasharray': '3 2' }, S.fx); setTimeout(() => l.remove(), 1200 * SLOW); }
+}
+function falter(S, f) { const x0 = f.x; tween(500, (t) => place(f, x0 + Math.sin(t * 25) * 2.5 * (1 - t), f.y)); }
+async function flee(S, f, to) { f.down = true; f.g.querySelector('circle').setAttribute('stroke', '#8a93a6'); const p = el('text', { x: f.x, y: f.y - 16, class: 'pop', fill: '#8a93a6' }, S.fx); p.textContent = 'RUNS'; setTimeout(() => p.remove(), 700 * SLOW); await move(f, to[0], to[1], 700); f.g.setAttribute('opacity', 0); }
+
+// --- Take 1: bounding --------------------------------------------------------------------------------
+async function take1(S) {
+  bars(S, true);
+  line(S, 'The office door bangs open. Four of theirs in the rows, and more coming.', 'The way out');
+  await wait(900);
+  await Promise.all([show(S.foes[0]), show(S.foes[1])]);
+  // leg 1: Wren and Ines cover, Kato and Bao run
+  line(S, 'Wren and Ines put fire on the rows while Kato and Bao run for the first containers.', 'Leg 1 of 3');
+  await Promise.all([
+    legTo(S, 1, [1, 2], 900),
+    (async () => { await shot(S, S.crew[0], S.foes[0], { hit: false }); await wait(150); await shot(S, S.crew[3], S.foes[1], { dmg: .4 }); })(),
+  ]);
+  line(S, 'Now Kato and Bao cover. Wren and Ines come up.', 'Leg 1 of 3');
+  await Promise.all([
+    legTo(S, 1, [0, 3], 900),
+    (async () => { await shot(S, S.crew[1], S.foes[0], { dmg: .6 }); await shot(S, S.foes[1], S.crew[3], { foe: true, hit: false }); await shot(S, S.crew[2], S.foes[1], { dmg: .6 }); })(),
+  ]);
+  await shot(S, S.crew[1], S.foes[0], { dmg: .5 });
+  await wait(300);
+  await pan(S, 150, 1000);
+  // leg 2
+  await Promise.all([show(S.foes[2]), show(S.foes[3]), show(S.foes[4])]);
+  line(S, 'Three more behind the far stacks. Kato covers, and takes a round for it.', 'Leg 2 of 3');
+  await shot(S, S.foes[2], S.crew[1], { foe: true, dmg: .45 }); shake(S);
+  await Promise.all([
+    legTo(S, 2, [0, 3], 1000),
+    (async () => { await shot(S, S.crew[1], S.foes[2], { dmg: .5 }); await shot(S, S.crew[2], S.foes[3], { dmg: .5 }); await shot(S, S.foes[4], S.crew[3], { foe: true, hit: false }); })(),
+  ]);
+  line(S, 'Wren drops the one in the middle. Kato and Bao come up behind them.', 'Leg 2 of 3');
+  await Promise.all([
+    legTo(S, 2, [1, 2], 1000),
+    (async () => { await shot(S, S.crew[0], S.foes[2], { dmg: .6, crit: true }); await shot(S, S.crew[3], S.foes[4], { dmg: .7 }); await shot(S, S.crew[3], S.foes[3], { dmg: .6 }); })(),
+  ]);
+  await shot(S, S.crew[0], S.foes[4], { dmg: .4 });
+  await wait(300);
+  await pan(S, 260, 1000);
+  // leg 3: the van
+  line(S, 'The gate. Ines waves the van in.', 'Leg 3 of 3');
+  await Promise.all([legTo(S, 3, [0, 1, 2, 3], 1300), vanIn(S)]);
+  line(S, 'Everyone aboard. The van pulls out.', 'Out');
+  await board(S, [1, 2, 0, 3]);
+  await vanOut(S);
+  await wait(500);
+  bars(S, false);
+  line(S, 'Out in three legs. Kato is hurt, not badly.', 'Done');
+}
+
+// --- Take 2: the sprint --------------------------------------------------------------------------------
+async function take2(S) {
+  bars(S, true);
+  line(S, 'They don\'t stop. Out the door and down the rows at a run.', 'The way out');
+  await wait(600);
+  const [W, K, B, I] = S.crew;
+  const path = [[180, 140], [180, 300], [118, 470], [160, 560]];
+  // the crew runs in a file along the route; the camera rides with the lead
+  const run = (pts, ms) => {
+    const starts = S.crew.map((u) => [u.x, u.y]);
+    const y0 = S.camY;
+    return tween(ms, (t) => {
+      S.crew.forEach((u, i) => {
+        if (u.carried) return;
+        const [sx, sy] = starts[i]; const off = i * 16;
+        const tx = pts[0] + (i % 2 ? 12 : -12); const ty = pts[1] - off;
+        place(u, sx + (tx - sx) * t, sy + (ty - sy) * t);
+      });
+      S.crew.filter((u) => u.carried).forEach((u) => follow(S, u.carried, u));
+      setCam(S, Math.max(0, Math.min(260, y0 + ((pts[1] - 220) - y0) * t)));
+    }, (t) => t);
+  };
+  await Promise.all([run(path[1], 1500), (async () => {
+    await wait(400); await show(S.foes[0], 120);
+    await shot(S, W, S.foes[0], { dmg: 1 });
+    await wait(200); await show(S.foes[1], 120);
+    await shot(S, S.foes[1], I, { foe: true, hit: false });
+    await shot(S, I, S.foes[1], { dmg: 1 });
+  })()]);
+  line(S, 'They take the rows on the move.', 'The rows');
+  await Promise.all([show(S.foes[2], 150), show(S.foes[3], 150), show(S.foes[4], 150)]);
+  // the big moment: a push-in and a hit-stop as Kato goes down
+  await shot(S, S.foes[2], K, { foe: true, dmg: 1 });
+  await zoomTo(S, 1.6, K.x, K.y - S.camY, 220);
+  line(S, 'Kato goes down in the middle of the rows.', 'Man down');
+  await wait(650);
+  line(S, 'Bao doesn\'t slow down. He hauls Kato over his shoulder and keeps running.', 'Man down');
+  carry(S, B, K); follow(S, B, K);
+  await wait(500);
+  await zoomTo(S, 1, 180, 220, 300);
+  await Promise.all([run(path[2], 1600), (async () => {
+    await shot(S, W, S.foes[2], { dmg: 1, crit: true });
+    await wait(200); await shot(S, I, S.foes[4], { dmg: .6 });
+    await shot(S, S.foes[3], B, { foe: true, hit: false });
+    await shot(S, W, S.foes[3], { dmg: 1 });
+    await shot(S, I, S.foes[4], { dmg: .5 });
+  })()]);
+  line(S, 'The van swings in at the gate.', 'The gate');
+  await Promise.all([run(path[3], 1000), vanIn(S)]);
+  await board(S, [2, 0, 3]);
+  await vanOut(S);
+  await wait(400);
+  bars(S, false);
+  line(S, 'Out in one run. Kato is badly hurt; Bao carried him all the way.', 'Done');
+}
+
+// --- Take 3: the highlight reel ----------------------------------------------------------------------
+async function take3(S) {
+  const [W, K, B, I] = S.crew;
+  const fast = async (fn) => { const s = SLOW; SLOW = s * 0.35; try { await fn(); } finally { SLOW = s; } };
+  bars(S, false);
+  line(S, 'They go for the van.', 'The way out');
+  await fast(async () => {
+    await Promise.all([show(S.foes[0]), show(S.foes[1])]);
+    await Promise.all([legTo(S, 1, [0, 1, 2, 3], 900), shot(S, W, S.foes[0], { dmg: .6 }), shot(S, I, S.foes[1], { dmg: .5 })]);
+  });
+  // beat 1
+  bars(S, true);
+  await titleCard(S, 'Through the rows', 'Beat 1');
+  line(S, 'Ines puts the second one down from behind the container.', 'Through the rows');
+  await shot(S, I, S.foes[1], { dmg: 1, crit: true }); await wait(200);
+  await shot(S, W, S.foes[0], { dmg: 1 });
+  await wait(500);
+  bars(S, false);
+  await fast(async () => {
+    await pan(S, 150, 900);
+    await Promise.all([show(S.foes[2]), show(S.foes[3]), show(S.foes[4])]);
+    await legTo(S, 2, [0, 1, 2, 3], 900);
+  });
+  // beat 2
+  bars(S, true);
+  await titleCard(S, 'Man down', 'Beat 2');
+  await shot(S, S.foes[2], K, { foe: true, dmg: 1 }); shake(S);
+  line(S, 'Kato goes down. Bao gets him over his shoulder.', 'Man down');
+  carry(S, B, K); follow(S, B, K);
+  await wait(900);
+  bars(S, false);
+  await fast(async () => {
+    await Promise.all([shot(S, W, S.foes[2], { dmg: 1 }), shot(S, I, S.foes[4], { dmg: 1 })]);
+    await shot(S, W, S.foes[3], { dmg: 1 });
+    await pan(S, 260, 800);
+    await Promise.all([move(W, ...SPOTS[3][0], 900), move(B, ...SPOTS[3][2], 900).then(() => follow(S, B, K)), move(I, ...SPOTS[3][3], 900)]);
+  });
+  // beat 3
+  bars(S, true);
+  await titleCard(S, 'The van', 'Beat 3');
+  line(S, 'The van swings in. Everyone aboard.', 'The van');
+  await vanIn(S);
+  await board(S, [2, 0, 3]);
+  await vanOut(S);
+  bars(S, false);
+  line(S, 'Out in under a minute. Kato is badly hurt.', 'Done');
+}
+
+
+// --- Dig in and send for backup (option B) ------------------------------------------------------------
+async function holdOpen(S) {
+  const [W, K, B, I] = S.crew; const F = S.foes;
+  line(S, 'They dig in behind the containers. Mei and Tam are on their way from the hall.', 'Dug in');
+  await wait(1100);
+  clock(S, 'Help in 2 rounds');
+  line(S, 'Round 1. Five of theirs between them and the gate.', 'Dug in');
+  await volley(S, [[W, F[0], { dmg: .4 }], [F[1], B, { foe: true, hit: false }], [I, F[2], { dmg: .5 }], [F[3], W, { foe: true, dmg: .2 }], [B, F[1], { dmg: .3 }]]);
+  await wait(400);
+  clock(S, 'Help in 1 round');
+  line(S, 'Round 2. They press in, and Kato takes one through the gap.', 'Dug in');
+  await volley(S, [[F[1], K, { foe: true, dmg: .6 }], [K, F[1], { dmg: .2 }], [F[4], I, { foe: true, dmg: .3 }], [F[1], K, { foe: true, dmg: .4 }]]);
+  downed(S, K); shake(S);
+  line(S, 'Kato is down behind the container. Nobody can reach him without stepping into the open.', 'Man down');
+  await wait(1200);
+}
+async function holdClose(S, extra = '') {
+  const [W, K, B, I] = S.crew;
+  bars(S, false);
+  clock(S, 'Clear');
+  line(S, 'The yard goes quiet. Bao gets Kato over his shoulder, and everyone heads for the gate.', 'Clear');
+  carry(S, B, K); follow(S, B, K);
+  await Promise.all([pan(S, 260, 900), move(W, 150, 580, 1100), move(I, 214, 580, 1100), tween(1100, (t) => { place(B, 146 + (182 - 146) * t, 360 + (590 - 360) * t); follow(S, B, K); })]);
+  await vanIn(S);
+  await board(S, [2, 0, 3]);
+  for (const h of S.help) { await move(h, 180, 628, 240); h.g.setAttribute('opacity', 0); }
+  await vanOut(S);
+  line(S, `Held until help came. Kato is badly hurt.${extra}`, 'Done');
+}
+
+// Take B1: the raids' arrival, slowed and framed (owner, 2026-12-19: "a bit slower and cinematic")
+function nameTag(S, u, text) { const t = el('text', { class: 'pop', fill: '#5fe0a5', y: -17 }, u.g); t.textContent = text; t.style.fontSize = '9px'; return t; }
+async function take4(S) {
+  const F = S.foes; const [M, T] = S.help; const [W, , B, I] = S.crew;
+  await holdOpen(S);
+  // a held beat: nothing moves, the clock turns
+  clock(S, 'Help is here', true);
+  bars(S, true);
+  line(S, 'Then the shooting stops for a breath.', '');
+  await wait(1100);
+  // close on one of theirs, the one nearest the gate: he doesn't know what's behind him
+  const mark = F[4];
+  await zoomTo(S, 2, mark.x, mark.y - S.camY, 1300, { centre: true });
+  line(S, 'One of theirs reloads behind the last stack.', '');
+  await wait(1000);
+  // shot from out of frame: the tracer comes in from below the picture
+  await shot(S, { x: mark.x - 40, y: mark.y + 140 }, mark, { dmg: 1, crit: true });
+  shake(S);
+  await wait(900);
+  // then the camera finds who fired: ours, walking in from the gate
+  M.x = 172; M.y = 606; T.x = 192; T.y = 606; place(M, 172, 606); place(T, 192, 606);
+  show(M, 300); show(T, 300);
+  await zoomTo(S, 1.6, 190, 596 - S.camY, 1200, { centre: true });
+  nameTag(S, M, 'MEI'); nameTag(S, T, 'TAM');
+  line(S, 'Mei and Tam come through the gate and join the fight.', 'Help');
+  await Promise.all([move(M, 128, 580, 1800), move(T, 214, 584, 1800)]);
+  // pull back to the whole yard, slowly: theirs falter
+  await zoomTo(S, 1, 180, 220, 1200);
+  setCam(S, S.camY, 1, 180, 220, 180, 220);
+  falter(S, F[3]); falter(S, F[2]);
+  line(S, 'Help coming through the gate throws off two of them. They lose their turn this round.', 'Help');
+  await wait(1500);
+  // the crossfire in slow motion, the last hit held
+  const s0 = SLOW; SLOW = s0 * 1.8;
+  try {
+    await volley(S, [[M, F[3], { dmg: 1 }], [T, F[2], { dmg: .6 }], [W, F[0], { dmg: .7 }], [I, F[2], { dmg: .6 }]], 160);
+    line(S, 'Caught between them, the rest have nowhere to go.', 'Help');
+    await volley(S, [[T, F[2], { dmg: .5 }], [W, F[0], { dmg: .4 }]], 160);
+    await zoomTo(S, 1.5, F[1].x, F[1].y - S.camY, 500);
+    await shot(S, B, F[1], { dmg: 1, crit: true });
+    await wait(700);
+    await zoomTo(S, 1, 180, 220, 500);
+  } finally { SLOW = s0; }
+  await holdClose(S);
+}
+
+// Take B2: headlights at the gate
+async function take5(S) {
+  const F = S.foes; const [M, T] = S.help; const [W, , B, I] = S.crew;
+  await holdOpen(S);
+  clock(S, 'Help: now', true);
+  line(S, 'Then: an engine, and headlights at the gate.', '');
+  bars(S, true);
+  const car = await headlights(S);
+  turn(S, F, [180, 620]);
+  for (const f of F) falter(S, f);
+  await titleCard(S, 'Mei and Tam', 'Help is here', 1200);
+  M.x = 164; M.y = 600; T.x = 200; T.y = 600; place(M, 164, 600); place(T, 200, 600);
+  await Promise.all([show(M, 200), show(T, 200)]);
+  line(S, 'Caught between two fires. Theirs don\'t know which way to face.', 'Help');
+  await Promise.all([
+    volley(S, [[M, F[3], { dmg: 1, crit: true }], [T, F[4], { dmg: 1 }], [M, F[0], { dmg: .6 }]], 120),
+    (async () => { await wait(150); await volley(S, [[W, F[0], { dmg: .6 }], [I, F[2], { dmg: .6 }], [B, F[1], { dmg: 1 }]], 120); })(),
+  ]);
+  line(S, 'The last two break and run.', 'Help');
+  await Promise.all([flee(S, F[2], [380, 470]), flee(S, F[0], [-20, 470])]);
+  for (const u of S.crew) if (u.shield) u.shield.remove();
+  const beam = car.firstChild; tween(600, (t) => beam.setAttribute('opacity', 1 - t));
+  await holdClose(S);
+}
+
+// Take B3: the shot from the dark
+async function take6(S) {
+  const F = S.foes; const [M, T] = S.help; const [W, K, B, I] = S.crew;
+  await holdOpen(S);
+  clock(S, 'Help: next round', true);
+  line(S, 'One of them steps out from the stack to finish Kato.', 'Man down');
+  bars(S, true);
+  await move(F[1], 160, 392, 1200);
+  await zoomTo(S, 1.7, K.x, K.y - S.camY + 20, 380);
+  await wait(700);
+  // the shot from off the map, a long sodium line from the gate
+  const from = { x: 186, y: 690 };
+  await shot(S, from, F[1], { dmg: 1, crit: true });
+  await wait(600);
+  await zoomTo(S, 1, 180, 220, 350);
+  line(S, 'A shot from somewhere behind them.', '');
+  T.x = 186; T.y = 612; place(T, 186, 612); await show(T, 250);
+  await titleCard(S, 'Tam', 'From the gate', 1100);
+  line(S, 'Tam is at the gate with a rifle, and Mei is coming over the fence.', 'Help');
+  M.x = 92; M.y = 604; place(M, 92, 604); await show(M, 250);
+  await move(M, 104, 574, 400);
+  turn(S, [F[0], F[2], F[3], F[4]], [186, 612]);
+  bars(S, false);
+  await Promise.all([
+    volley(S, [[T, F[4], { dmg: 1 }], [M, F[3], { dmg: 1 }], [T, F[2], { dmg: .5 }]], 140),
+    volley(S, [[W, F[0], { dmg: 1 }], [I, F[2], { dmg: .6 }]], 160),
+  ]);
+  await holdClose(S, ' Tam\'s first shot saved him.');
+}
+
+const TAKES = { 1: take1, 2: take2, 3: take3, 4: take4, 5: take5, 6: take6 };
+const running = {};
+for (const n of [1, 2, 3, 4, 5, 6]) build(document.getElementById('s' + n), n > 3 ? 'hold' : 'run');
+document.querySelectorAll('[data-play]').forEach((b) => {
+  b.onclick = async () => {
+    const n = b.dataset.play; if (running[n]) return;
+    running[n] = true; b.textContent = 'Playing…';
+    const S = build(document.getElementById('s' + n), n > 3 ? 'hold' : 'run');
+    try { await TAKES[n](S); } catch (e) { console.error(e); }
+    running[n] = false; b.textContent = '↻ Replay';
+  };
+});
+const picks = new Set();
+const NAMES = { 1: 'Run and gun, take 1 · Bounding', 2: 'Run and gun, take 2 · The sprint', 3: 'Run and gun, take 3 · Highlight reel', 4: 'Backup, take 1 · Shot from out of frame', 5: 'Backup, take 2 · Headlights', 6: 'Backup, take 3 · The shot from the dark' };
+const showPicks = () => { document.getElementById('picks').textContent = picks.size ? `Picked: ${[...picks].map((n) => NAMES[n]).join('; ')}` : 'Nothing picked yet.'; };
+document.querySelectorAll('[data-pick]').forEach((b) => {
+  b.onclick = () => { const n = b.dataset.pick; picks.has(n) ? picks.delete(n) : picks.add(n); b.classList.toggle('on', picks.has(n)); b.textContent = picks.has(n) ? '✓ Picked' : 'Pick this'; showPicks(); };
+});
+document.getElementById('copy').onclick = () => { navigator.clipboard?.writeText(document.getElementById('picks').textContent); };
+window.__takes = TAKES; window.__build = build;
+})();
+</script>
+</body></html>
