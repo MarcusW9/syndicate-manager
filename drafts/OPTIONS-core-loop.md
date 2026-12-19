@@ -153,3 +153,30 @@ What's new and hard:
 - **Phone width.** Several crews moving, a timeline and a call on 390px (and 844x390 landscape) needs a mockup first.
 - **Overload is now the feature, so it needs a ceiling.** Crew size limits how much runs at once; the pause means nothing is ever lost to reaction speed; measure calls per day by sim (target: two or three for a crew of eight).
 - **The death rule.** Moving someone away from a crew must never put the crew left behind at a risk they weren't shown: the call says what leaving costs.
+
+#### G1. A call in a fight: back them up or not (2026-12-19, later)
+
+The owner: "our runner (or team) is caught in a fight and this function is to see if we want to back them up… you might also decide that you don't need to send anyone in. I think that's the main choice." Mocked up in `docs/mockups/2026-12-19-day-hub/` (24–36; that folder's README has each round).
+
+- **Sending help starts a real fight, not a roll.** "Send help" in a call starts an engine-2 fight at once. The runner in trouble fights alone until help comes in, and travel counts in rounds. This is the big raid's Send for help (`docs/BATTLES.md`, 2026-12-15) used inside a job. Tried in the real engine: a Glass Heights job, Velvet alone, Wheels sent for, the door beat, the two fighting together (frames 26–30).
+- **The sheet asks "can they handle it?" first.** The runner's own card leads: their fight stat and their **risk alone**. The first option, picked by default, is **they handle it**: nobody leaves their own job. Below it, every runner in the tong who could come, sorted by arrival. Each row shows the **risk with that runner** (not that runner's own risk), the round they arrive, and what leaving costs (the post or raid they leave short), shown only where there is a cost. The button follows the pick ("Let her handle it" / "Send Wheels"). A strong runner reads "Risk alone: Low" and gets left to it, which is the growth the problem asks to feel.
+- **Who can come.** Runners on the job (now, but their own task drops), runners free today (no other cost), and runners on other work (it runs short). The same three pools as the raid's help, plus distance.
+- **Afterwards.** Under the raid rule, a helper joins the job, so their wounds and growth count, and is out for the rest of the day.
+
+New and needed:
+- **A risk with each helper.** Run the fight ahead with that runner arriving in their round (the help sim, `scripts/sim-raid-waves.mjs`, already measures fights with help sent).
+- **Finer distances.** `contracts.js helpArrival` gives 2 rounds within a district, 3 across town and 4 to or from Glass Heights, so a hideout runner and a pier runner would arrive together there.
+- **Fights inside buildings.** The fight map is the site's ground plan. "A fight on floor 31" has no interior to play on.
+- **Copy that fits the site.** Glass Heights fields security drones, so a call there should say drones, not guards.
+
+#### G2. Runners nobody sent for (2026-12-19, later)
+
+The owner: "a degree of luck… a Shadow of Mordor moment where one of your guys might randomly show up… or a squad even", even when nobody was sent, or on top of who was. "More for the feeling of having an awesome squad", and no waiting time after.
+
+- **Luck only adds.** The risk shown never counts on it: a runner left at "Risk alone: High" faced High. That keeps the death rule whole and stops players gambling on it.
+- **Who can turn up.** A runner from the tong who is free and near the job (idle in that district, back from a side task, on their way home), or a whole crew whose job just ended and whose way home passes by. Only runners near the job, never one across town. Later, perhaps, an allied tong or a contact who owes a favour.
+- **How often.** Rare, well under one fight in five. More likely with more runners free in that district, with bonds between runners, and with the tong's standing there, so a growing tong sees it more often.
+- **When.** Never in round 1, so the call the player made plays out first. Unannounced; the hint is a free runner standing nearby on the hub's map.
+- **The beat.** Its own entrance, apart from called help's door: a gold banner ("A runner from your tong was close by" / "Two runners from your tong were passing") with their faces and a line, and the feed says why they were there ("Stitch was two streets over and heard the noise."). The job report keeps that line. Mocked up over real fight frames (35, 36). Today the engine brings them in through `b.reinforce` with only "<name> gets there and joins the fight."
+- **Afterwards.** Not out for the rest of the day, but their wounds and growth count, because they fought.
+- **A called version, maybe.** "Put word out" as a cheap row on the backup sheet: it commits nobody and raises the chance a little, for a small cost (Heat +1, say).
