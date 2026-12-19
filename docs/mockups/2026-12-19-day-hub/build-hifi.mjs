@@ -127,7 +127,7 @@ const chips2 = (pick) => [
   { op: jax, k: 'combat', kind: 'force', t: 'Send Jax', stat: jax.stats.combat, word: 'High', tone: 'high' },
   { op: null, k: null, kind: 'out', t: 'Walk out', note: 'No roll', word: 'Safe', tone: 'safe' },
 ].map((c, i) => chip2({ ...c, on: i === pick })).join('');
-const Dr = (id, pick, overlay, extra, line, marks, kind) => `
+const Dr = (id, pick, overlay, extra, line, marks, kind, plain = false) => `
 <section class="hphone" id="${id}">
   ${top}
   <div class="hbody jx">
@@ -135,14 +135,52 @@ const Dr = (id, pick, overlay, extra, line, marks, kind) => `
       ${head('Two guards, door by door. "Four doors away," she whispers. "Three."')}
       ${mapD(overlay, extra)}
       <div class="hchips">${chips2(pick)}</div>
-      <div class="hsum hsum--${kind}"><div><div class="hpick__line">${line}</div><div class="hpick__marks">${marks}</div></div>
+      <div class="hsum hsum--${kind} ${plain ? 'hsum--plain' : ''}"><div><div class="hpick__line">${line}</div><div class="hpick__marks">${marks}</div></div>
         <button class="btn btn--key hgo">Confirm<span class="btn__arr" aria-hidden="true">›</span></button></div>
     </section>
   </div>
   ${tabs}
 </section>`;
-const D3 = Dr('hd3', 0, overlayTech, '', '<b>Static</b> blinds the corridor from the van.', '<span class="hm">No travel</span><span class="hm">Fail: Velvet\'s spotted</span>', 'tech');
-const D4 = Dr('hd4', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over and goes up to 31.', '<span class="hm">35 min</span><span class="hm">Fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier short at 19:00</span>', 'force');
+const D3 = Dr('hd3', 0, overlayTech, '', '<b>Static</b> loops the corridor cameras from the van.', '<span class="hm">No travel</span><span class="hm">Fail: Velvet\'s spotted</span>', 'tech');
+const D4 = Dr('hd4', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over and fights up to Velvet on floor 31.', '<span class="hm">35 min</span><span class="hm">Fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier short at 19:00</span>', 'force');
+
+const D5 = Dr('hd5', 2, overlayForce, token(jax, 18, 130, 'tok--run'), '<b>Jax</b> drives over and fights up to Velvet on floor 31.', '<span class="hm">35 min</span><span class="hm">Fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Pier short at 19:00</span>', 'force', true);
+
+// --- the same call on a desktop, 1440 x 900: the game's top bar and sidebar, the map large on the left with the day's lanes, the call on the right ---
+const lane = (op, place, note, segs, tone = '') => `
+  <div class="dl"><span class="dl__face">${op ? P(op, 30) : ''}</span><span class="dl__t">${place}<small class="${tone}">${note}</small></span>
+    <span class="dl__track">${segs}<i class="dl__now" style="left:50.6%"></i></span></div>`;
+const seg = (l, w, c) => `<i class="${c}" style="left:${l}%;width:${w}%"></i>`;
+const DK = `
+<section class="hdesk" id="dk">
+  <header class="dkbar">
+    <div class="hclock"><span class="hdot"></span><b>16:05</b><span>Paused</span></div>
+    <div class="dkdate">Tue · wk 9 · S1</div>
+    <div class="dkcash"><span>Cash</span> ¥24,300</div>
+    <div class="hspeed"><span class="on">❚❚</span><span>1×</span><span>3×</span><span>Next call ⏭</span></div>
+  </header>
+  <div class="dkmain">
+    <nav class="dkside"><span class="on">Today</span><span>Inbox</span><span>City</span><span>Tong</span><span>Roster</span><span>Jobs</span><span class="dkside__save">Save</span></nav>
+    <div class="dkcols jx">
+      <section class="jx-panel dkmap">
+        <div class="jx-ph"><h3 class="jx-ph__t"><span class="jx-ph__pre">The day // </span>Apex Tower, floor 31</h3><span class="jx-ph__r">3 out · 2 home</span></div>
+        <div class="dkmap__plan">${mapD(overlayForce, token(jax, 18, 130, 'tok--run')).replace('class="hmap"', 'class="hmap hmap--big"')}</div>
+        <div class="dklanes">
+          <div class="dkticks"><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span></div>
+          ${lane(velvet, 'Apex Tower 2/4', 'Pinned on 31', seg(12.5, 6, 'trav') + seg(18.5, 32, 'redw'), 'is-call')}
+          ${lane(stat, 'The van', 'Glass Heights', seg(12.5, 6, 'trav') + seg(18.5, 32, 'tealw'))}
+          ${lane(jax, 'The Stove Pier', 'Raid 19:00', seg(0, 100, 'ambw') + seg(68.75, 10, 'redw'), 'is-raid')}
+        </div>
+      </section>
+      <section class="jx-panel hcall hcall--calm dkcall">
+        ${head('Security doubled back. Velvet\'s in a supply cupboard with the keycard; two guards are working down the corridor, door by door. "Four doors away," she whispers. "Three."')}
+        <div class="hchips">${chips2(2)}</div>
+        <div class="hsum hsum--force hsum--plain"><div><div class="hpick__line"><b>Jax</b> drives over and fights up to Velvet on floor 31.</div><div class="hpick__marks"><span class="hm">35 min</span><span class="hm">Fight on 31</span><span class="hm">Heat +1</span><span class="hm is-bad">Stove Pier short at 19:00</span></div></div>
+          <button class="btn btn--key hgo">Confirm<span class="btn__arr" aria-hidden="true">›</span></button></div>
+      </section>
+    </div>
+  </div>
+</section>`;
 
 const css = `
 @font-face { font-family: 'Rajdhani'; font-weight: 500; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-500-normal.woff2') format('woff2'); }
@@ -252,6 +290,36 @@ body { background: #050607 !important; padding: 24px !important; margin: 0; disp
 .hsum { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin: 10px 12px 16px; padding: 10px 12px; background: #0f0e12; border: 1px solid #2c2a30; border-left: 3px solid var(--k-tech); }
 .hsum--force { border-left-color: var(--k-force); } .hsum--force .hpick__line b { color: var(--k-force); }
 .hsum .hpick__marks { margin-top: 6px; } .hsum .hgo { min-width: 112px; padding: 0 14px; }
+
+.hsum--plain { border-left: 1px solid #2c2a30; }
+.hdesk { width: 1440px; height: 900px; display: flex; flex-direction: column; overflow: hidden; color: var(--text);
+  --k-tech: #3de8d8; --k-stealth: #a9b6ff; --k-force: #ff7a70; --k-out: #8a828b;
+  background: #0a0c0f linear-gradient(rgba(61,232,216,.025) 1px, transparent 1px) 0 0 / 32px 32px; font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.dkbar { display: flex; align-items: center; gap: 28px; padding: 14px 24px; border-bottom: 1px solid #2a303b; position: relative; }
+.dkbar::after { content: ''; position: absolute; left: 24px; bottom: -1px; width: 48px; height: 2px; background: #cf5450; }
+.dkdate { font: 700 18px Rajdhani, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.dkcash { font: 700 18px Rajdhani, sans-serif; letter-spacing: .06em; } .dkcash span { font-size: 12px; letter-spacing: .16em; color: #8a93a6; text-transform: uppercase; margin-right: 6px; }
+.dkbar .hspeed { margin-left: auto; }
+.dkmain { flex: 1; display: flex; min-height: 0; }
+.dkside { width: 200px; flex: none; border-right: 1px solid #2a303b; display: flex; flex-direction: column; padding-top: 24px; font: 600 16px Rajdhani, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8a93a6; }
+.dkside span { padding: 14px 22px; } .dkside .on { color: #e9ecf1; box-shadow: inset 3px 0 0 #cf5450; } .dkside .on::before { content: '■ '; color: #cf5450; font-size: 11px; vertical-align: 2px; }
+.dkside__save { margin-top: auto; border-top: 1px solid #2a303b; }
+.dkcols { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; padding: 18px 22px 18px; min-height: 0; align-items: start; }
+.dkmap { padding-bottom: 12px; } .dkmap__plan { padding-top: 12px; }
+.hmap--big { margin: 0 14px; }
+.hmap--big .tok { width: 40px; height: 40px; margin: -20px 0 0 -20px; } .hmap--big .tok svg.portrait { width: 40px; height: 40px; }
+.hmap--big .mtag { font-size: 12px; }
+.dklanes { margin: 12px 14px 0; }
+.dkticks { display: flex; justify-content: space-between; padding: 0 0 4px 210px; font: 600 11px Rajdhani, sans-serif; letter-spacing: .08em; color: #5d5a62; }
+.dl { display: grid; grid-template-columns: 30px 170px 1fr; gap: 10px; align-items: center; min-height: 44px; border-top: 1px solid #2c2a30; }
+.dl__face { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: #0d0c10; } .dl__face svg { width: 30px; height: 30px; display: block; }
+.dl__t { font: 700 14px Rajdhani, sans-serif; letter-spacing: .08em; text-transform: uppercase; line-height: 1.1; } .dl__t small { display: block; font-size: 11px; letter-spacing: .12em; color: #8a828b; }
+.dl__t small.is-call { color: #e2a23f; } .dl__t small.is-raid { color: #ff8f86; }
+.dl__track { position: relative; height: 8px; background: #222127; } .dl__track i { position: absolute; top: 0; bottom: 0; }
+.dl__track .trav { background: repeating-linear-gradient(90deg, #5c6a7a 0 3px, transparent 3px 5px); } .dl__track .redw { background: #cf5450; } .dl__track .tealw { background: #6fb8b0; } .dl__track .ambw { background: rgba(226,162,63,.35); }
+.dl__now { top: -5px !important; bottom: -5px !important; width: 2px; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.6); }
+.dkcall .hchips { padding-top: 4px; } .dkcall .hc2 { min-height: 64px; } .dkcall .hc2__pic { width: 64px; } .dkcall .hc2__pic svg.portrait { width: 64px; height: 64px; }
+.dkcall .hc2__exit { width: 64px; height: 64px; } .dkcall .hc2__t { font-size: 16px; } .dkcall .hhead h2 { font-size: 26px; } .dkcall .hhead p { font-size: 15px; }
 `;
 
 writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html>
@@ -260,5 +328,5 @@ writeFileSync(new URL('./callcards-hifi.html', import.meta.url), `<!DOCTYPE html
 <!-- Built by build-hifi.mjs; do not edit by hand. Mockup only. -->
 <link rel="stylesheet" href="../../../src/ui/styles.css">
 <style>${css}</style></head>
-<body>${B}${D1}${D2}${D3}${D4}</body></html>`);
+<body>${B}${D1}${D2}${D3}${D4}${D5}${DK}</body></html>`);
 console.log('wrote callcards-hifi.html');

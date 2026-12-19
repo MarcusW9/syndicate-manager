@@ -64,3 +64,12 @@ The owner: "No red outer outline, the attention should be on the main info and c
 | --- | --- |
 | `15-hifi-d2-loop.png` | Revised D, Loop cameras picked. |
 | `16-hifi-d2-send-jax.png` | Revised D, Send Jax picked: the map and the block below change with the pick. |
+
+## Clearer wording, a plain block, and the desktop (same day, later)
+
+The owner: "What does goes up to 31 mean", "can the Jax drives over container lose the left hand side red too just to see and how does it look on the desktop". The pick's sentence now says what happens in full ("Jax drives over and fights up to Velvet on floor 31"; "Static loops the corridor cameras from the van").
+
+| File | What it shows |
+| --- | --- |
+| `17-hifi-d2-plain-block.png` | Revised D with the pick's block on a plain hairline, no coloured left edge: the picked chip alone carries the colour. |
+| `18-hifi-desktop.png` | 1440×900 in the game's desktop frame (top bar, the sidebar of tabs). The top bar holds the clock and its controls. On the left the day: the site plan large, with the day's lanes under it (who's where, 08 to 24, now marked). On the right the call: title and scene, the four chips with larger portraits, the pick's block (plain) and Confirm. On a desktop the map and the call sit side by side, so the map never has to give way to the choices. |
