@@ -877,7 +877,8 @@ function tryDuty(b, r, duty, target, priority, res) {
       const e = (typeof target === 'number' && list.find((x) => x.n === target)) || (r.melee && list.find((x) => inReach(r, x))) || aimedAt(b, r, list) || list[0];
       if (!e) return null;
       // Out of reach: the round goes on closing in on that enemy's group (no roll, no damage planned).
-      if (r.melee && !inReach(r, e)) return { kind: 'closeIn', enemy: e.n };
+      // On a run (2026-12-19) nobody stops to wade in: out of reach, a bare-handed runner keeps their head down and moves with the crew.
+      if (r.melee && !inReach(r, e)) return b.run ? { kind: 'hunker' } : { kind: 'closeIn', enemy: e.n };
       // Slice 3-ii-a: a move that is ready fires by itself (2.2): one attack on each of the first `reach` enemies up, in the rules' order, the
       // chosen one first. Ricochet is agnostic (owner, 2026-11-17): it knows nothing of what a teammate has planned, so a bounce may land
       // on an enemy another runner is already shooting. Its own bounces are planned damage, so the attackers after it still skip what it covers.
@@ -1460,6 +1461,7 @@ export function startRound(b, rng) {
   for (const r of b.runners) { r.hunker = false; r.boarding = false; r.suppressing = false; r.inOpen = false; }
   // Run and gun (2026-12-19): until the van is in, the crew bounds, half of them running in the open while the other half covers, the halves
   // taking turns round by round (FIGHT.run). That is where the extra wounds come from.
+  if (b.run) for (const r of b.runners) r.close = null; // a run moves on each round: whoever was in close (a counter) comes away with the crew
   if (b.run && b.stage === 0) standing(b).forEach((r, i) => { if ((i + b.round) % 2 === 0) { r.inOpen = true; r.runSteps = (r.runSteps ?? 0) + 1; } }); // runSteps: the legs they have run (the map's bounding, fightmap.js)
   telegraph(b, rng);
   b.drawn = true;
@@ -2343,6 +2345,13 @@ function checkEnd(b, rng, say) {
   if (boardingStage(b) && !standing(b).length && outside.length && !b.runners.some((r) => r.aboard && !r.down && !r.dead)) return leave(outside);
   const someoneCanGoBack = boardingStage(b) && outside.length && b.runners.some((r) => r.aboard && !r.down && !r.dead);
   if (!standing(b).length && !someoneCanGoBack) return finish(b, 'gone', 'end.gone');
+  // Run and gun: someone who fell this round, with nobody yet over their shoulder, is got aboard first; the van waits the one round it takes
+  // (runfight.js carryDowned picks them up after this round), so the carry is seen, not a body sliding into the van.
+  if (b.run && boardingStage(b) && b.round >= b.goal.vanLeaves && outside.some((r) => !r.fightOn) && standing(b).length) {
+    b.goal.vanLeaves = b.round + 1;
+    say('van', 'runHeld', { rounds: 1, outside: nameList(outside.filter((r) => !r.fightOn).map((r) => r.handle)) }, { run: true });
+    return null;
+  }
   if (boardingStage(b) && b.round >= b.goal.vanLeaves) return leave([...standing(b), ...outside]);
   if (b.deadline && b.round >= b.deadline && b.type === 'holdHack' && b.stage === 0) return finish(b, 'deadline', 'end.deadline');
   return null;

@@ -75,7 +75,9 @@ try {
       await vis('[data-action="pending"][data-id="run"]').click();
       await p.waitForTimeout(1500);
       await p.locator('.fs').filter({ visible: true }).first().screenshot({ path: `${out}/${String(n++).padStart(2, '0')}-run-card.png` }).catch(() => {});
-      for (let i = 0; i < 24 && !(await has('[data-action="close-mission"]')); i++) { await shoot('run'); await p.waitForTimeout(1300); }
+      // The run, until the job asks or ends; then a few seconds more, since the picture plays behind the rules (the last round and the van).
+      for (let i = 0; i < 30 && !(await has('[data-action="close-mission"]')) && !(await has('[data-action="pending"]')); i++) { await shoot('run'); await p.waitForTimeout(1000); }
+      for (let i = 0; i < 10; i++) { await shoot('run-end'); await p.waitForTimeout(1000); }
     } else {
       await vis('[data-action="pending"][data-id="hold"]').click();
       await p.waitForTimeout(2000);

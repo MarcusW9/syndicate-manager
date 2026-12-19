@@ -443,7 +443,11 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
     speed, sound: (id, o) => playSound(id, { ...o, pace: pace() }), onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });
+  // Run and gun (2026-12-19): letterbox bars over the map from the run's first picture to its last, as the stage plays it (not as the rules
+  // finish, which is rounds ahead of the picture).
+  const runBars = (c) => svg.closest('.watch__map')?.classList.toggle('fs-run', !!c?.stage?.run && c.phase !== 'end' && c.phase !== 'retreat' && pace() !== 'resolve');
   async function stagedFight(c) {
+    runBars(c);
     const st = staged();
     await st.play(c);
     if (c.phase === 'end' || c.phase === 'retreat') {
@@ -451,6 +455,10 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       st.reset();
       sides?.hide();
       clearFight();
+      // Everyone aboard (a fight out to the van: Run and gun, 2026-12-19, or any boarding fight that ends with all in): they are at the van, so
+      // the map leaves them there and the walk out after it (enter 'out') has nothing left to walk, not a jump back to where they went in.
+      const crew = Object.entries(c.stage?.units ?? {}).filter(([id]) => !id.startsWith('e:'));
+      if (crew.length && crew.every(([, u]) => u.stance === 'aboard' || u.stance === 'gone')) { moveGroup(ZONE_END.out); panTo('out'); }
     }
   }
 
@@ -564,13 +572,14 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     /** The orders overlay while a fight waits for the player (ui/fightorders.js commandView), or null to clear it. */
     command: (v) => command(v),
     /** The fight as it stands, drawn at once (a page that mounts mid-fight). */
-    syncFight: (c) => (c?.stage ? staged().snap(c) : c ? showFight(c) : (stage?.reset(), clearFight())),
+    syncFight: (c) => (c?.stage ? (runBars(c), staged().snap(c)) : c ? showFight(c) : (stage?.reset(), clearFight())),
     /** Walk the group into a zone and pan the camera there. */
     async enter(zone) {
       zoneNow = zone;
       panTo(zone);
       const path = PATHS[zone];
       if (!path) return;
+      if (here === ZONE_END[zone]) return; // already there (all aboard after a fight out to the van)
       for (const pt of path.slice(1)) { moveGroup(pt); await wait(420); }
     },
     /** Play one feed card's moment (core/feed.js cue). */

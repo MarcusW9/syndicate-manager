@@ -9,6 +9,7 @@ import { addOffer } from '../src/core/jobs.js';
 import { autoStep, autoRun } from '../src/core/autorun.js';
 import { ordersDecision } from '../src/core/incidents.js';
 import { layoutFight } from '../src/core/fightmap.js';
+import { stageScript } from '../src/ui/fightstage.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 
@@ -87,7 +88,13 @@ test('run and gun: a van fight played without orders; nobody dies or is left beh
       assert.equal((am.fightDead ?? []).length, 0, `seed ${seed} ${orders}: nobody dies on a run`);
       assert.equal((am.missing ?? []).length, 0, `seed ${seed} ${orders}: nobody is left behind`);
       assert.ok(!am.events.some((e) => e.kind === 'decision' && /death's door|van that can't wait/i.test(e.text ?? '')), 'no call-ins inside a run');
-      carried += am.events.flatMap((e) => e.lines ?? []).filter((l) => l.key === 'runCarry').length;
+      const lines = am.events.flatMap((e) => (e.kind === 'battle' ? e.lines ?? [] : []));
+      carried += lines.filter((l) => l.key === 'runCarry').length;
+      // Nobody wades in on a run, and everyone who fell was seen carried (the van waits a round for one who falls as it goes), not slid aboard.
+      assert.ok(!lines.some((l) => l.key === 'closeIn'), `seed ${seed} ${orders}: nobody closes in on a run`);
+      const fell = new Set(am.events.filter((e) => e.kind === 'battle' && e.stage?.units).flatMap((e) => Object.entries(e.stage.units).filter(([id, u]) => !id.startsWith('e:') && u.stance === 'down').map(([id]) => id)));
+      const lifted = new Set(lines.filter((l) => l.key === 'runCarry').map((l) => l.targetId));
+      for (const id of fell) assert.ok(lifted.has(id), `seed ${seed} ${orders}: ${id} went down and was carried`);
       fights++;
     }
   }
@@ -152,4 +159,59 @@ test('standing orders at the way out: committed runs; the others dig in when som
     const t = autoStep(s, { force: true });
     assert.equal(t.activeMission.battle?.type, 'holdYard', `seed ${seed}: a steady crew digs in`);
   }
+});
+
+test('run and gun: someone down as the van goes is carried aboard first, the van waiting the round it takes', () => {
+  let n = 0;
+  for (const { seed, s } of wayOuts(8)) {
+    let t = M.resolvePending(s, 'run');
+    // Play on until the van is in and leaving at the end of the next round.
+    for (let r = 0; r < 8 && t.activeMission.battle && !t.activeMission.battle.end && !(t.activeMission.battle.stage === 1 && t.activeMission.battle.round + 1 >= t.activeMission.battle.goal.vanLeaves); r++) t = M.runBattle(t);
+    const b0 = t.activeMission.battle;
+    if (!b0 || b0.end || b0.stage !== 1) continue;
+    const up = b0.runners.filter((r) => !r.down && !r.dead && !r.withdrawn && !r.aboard);
+    if (up.length < 2) continue;
+    // One of them is down, nobody yet over their shoulder: the leaving round holds for them.
+    const v = up[0]; v.hp = 0; v.down = true;
+    t = M.runBattle(t);
+    const am = t.activeMission;
+    const lines = am.events.flatMap((e) => (e.kind === 'battle' ? e.lines ?? [] : []));
+    // The van holds (the boarding fight's own hold, or the run's) and someone is seen carrying them: over a shoulder, or back out of the van.
+    assert.ok(lines.some((l) => l.key === 'runHeld' || l.key === 'vanHeld'), `seed ${seed}: the van waits`);
+    for (let r = 0; r < 4 && t.activeMission.battle && !t.activeMission.battle.end && !t.activeMission.done && !t.activeMission.pending; r++) t = M.runBattle(t);
+    t = autoRun(t, 'steady');
+    const all = t.activeMission.events.flatMap((e) => (e.kind === 'battle' ? e.lines ?? [] : []));
+    assert.ok(all.some((l) => (l.key === 'runCarry' || l.key === 'carry' || l.key === 'carriedInVan') && (l.targetId === v.id || l.slots?.target === v.handle || l.slots?.who === v.handle)), `seed ${seed}: ${v.handle} is carried`);
+    assert.equal((t.activeMission.missing ?? []).length, 0, `seed ${seed}: nobody left`);
+    assert.equal((t.activeMission.fightDead ?? []).length, 0, `seed ${seed}: nobody dies`);
+    n++;
+  }
+  assert.ok(n >= 2, `checked ${n}`);
+});
+
+test('run and gun draws whoever is carried at the side of whoever carries them, as the page plays it', () => {
+  let n = 0;
+  for (const orders of ['steady', 'committed']) {
+    for (const { seed, s } of wayOuts(12)) {
+      const t = autoRun(M.resolvePending(s, 'run'), orders);
+      let drawn = {};
+      for (const e of t.activeMission.events.filter((x) => x.kind === 'battle' && x.stage)) {
+        const sc = stageScript(drawn, e);
+        for (const [id, u] of Object.entries(e.stage.units)) {
+          if (u.carried && u.stance === 'aboard' && drawn[id] && drawn[id].stance !== 'aboard' && drawn[u.carried]) {
+            // Carried aboard this round: their way to the van is at the carrier's side.
+            const mine = sc.steps.find((st) => st.do === 'move' && st.id === id); const theirs = sc.steps.find((st) => st.do === 'move' && st.id === u.carried);
+            if (mine && theirs) { assert.ok(Math.hypot(mine.at[0] - theirs.at[0], mine.at[1] - theirs.at[1]) < 20, `seed ${seed}: ${id} carried aboard beside ${u.carried}`); n++; }
+          }
+          if (!u.carried || u.stance === 'aboard') continue; // aboard: in the van with everyone
+          const by = sc.final[u.carried]; const me = sc.final[id];
+          assert.ok(by && me && Math.hypot(me.at[0] - by.at[0], me.at[1] - by.at[1]) < 20, `seed ${seed} ${orders} round ${e.round}: ${id} beside ${u.carried}`);
+          assert.ok(me.stance === 'down', `seed ${seed}: carried, not standing`);
+          n++;
+        }
+        drawn = Object.fromEntries(Object.entries(sc.final).map(([id, f]) => [id, { at: f.at, stance: f.stance }]));
+      }
+    }
+  }
+  assert.ok(n >= 1, `checked ${n}`);
 });

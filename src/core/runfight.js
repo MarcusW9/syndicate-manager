@@ -64,7 +64,7 @@ export function stageOf(b, actions = null) {
   const act = new Map((actions ?? []).map((a) => [a.opId, { kind: a.action, target: a.target ?? null }]));
   const trim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== false));
   const units = {};
-  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : null }); } // gun: which gun sound (ui/sound.js); picture only
+  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, carried: u.carried, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : null }); } // gun: which gun sound (ui/sound.js); picture only
   for (const e of b.enemies) { const u = lay.units[enemyUnit(e.n)]; units[enemyUnit(e.n)] = trim({ side: 'enemy', n: e.n, kind: e.kind, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, entrance: u.entrance }); }
   const p = lay.points;
   // A big raid's help comes in through the back door (2026-12-15, the owner's pick "The door bursts open"): a point behind where the
@@ -82,7 +82,7 @@ export function stageOf(b, actions = null) {
       door = [Math.round(near[0] + (dx / L) * 40), Math.round(near[1] + (dy / L) * 40)];
     } else door = p.van;
   }
-  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), units };
+  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), ...(b.run ? { run: true } : {}), units }; // run: the map's letterbox while it plays (ui/siteplan.js)
 }
 
 /** The screens' view of any fight: engine 2 as the snapshot, engine 1 as it is. */
@@ -355,6 +355,7 @@ function carryDowned(state, am, b, x) {
   const op = opById(state, x.id);
   x.fightOn = true; x.stable = true; x.carriedBy = by?.id ?? null;
   if (by) by.carrying = x.id;
+  if (by) for (const y of b.runners) if (y.carriedBy === x.id) y.carriedBy = by.id; // a carrier who falls: whoever picks them up takes theirs too
   setInjury(op, 'serious');
   op.condition.injuryDays = Math.max(op.condition.injuryDays, 21);
   const report = `${by?.handle ?? 'The crew'} got ${op.handle} over their shoulder and kept going.`;

@@ -343,8 +343,8 @@ function sync(state, { animate }) {
   // Follow unless they scrolled away from the newest moment (always on the first draw).
   const follow = !animate || live.pinned;
   el.style.setProperty('--speed', speed);
-  // Run and gun (2026-12-19): the run plays under letterbox bars, watched, not ordered.
-  el.querySelector('.watch__map')?.classList.toggle('fs-run', !!(am.battle?.run && !am.battle.end && !am.battle.auto && currentStep(am)?.type === 'battle'));
+  // Run and gun (2026-12-19): the letterbox bars follow the picture (ui/siteplan.js runBars); a run handed off or skipped drops them here.
+  if (am.battle?.auto) el.querySelector('.watch__map')?.classList.remove('fs-run');
   const items = feedItems(am.events ?? [], { kit: am.overwatch?.kit ?? null });
   const fresh = items.slice(live.shown);
   live.shown = items.length;

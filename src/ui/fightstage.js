@@ -14,6 +14,7 @@
 
 import { hash01 } from '../core/rng.js';
 import { FIGHT } from '../data/fights.js';
+import { CARRY_AT } from '../core/fightmap.js';
 import { lineText } from '../core/fighttext.js';
 import { isClutch } from '../core/director.js';
 import { GLOW_COLOURS } from './art.js';
@@ -56,9 +57,14 @@ export function holdFallen(prev, stage) {
   let units = null;
   for (const [id, u] of Object.entries(stage.units)) {
     const p = prev[id];
-    if (!FALLEN.has(u.stance) || !p || HIDDEN.has(p.stance) || same(p.at, u.at)) continue;
+    if (!FALLEN.has(u.stance) || u.carried || !p || HIDDEN.has(p.stance) || same(p.at, u.at)) continue; // a carried runner goes with whoever has them (Run and gun)
     units ??= { ...stage.units };
     units[id] = { ...u, at: p.at, mark: null };
+  }
+  // A carried runner (Run and gun) stays at the side of whoever has them, wherever that body is kept.
+  if (units) for (const [id, u] of Object.entries(stage.units)) {
+    const by = u.carried && units[u.carried]; const was = u.carried && stage.units[u.carried];
+    if (by && was && !same(by.at, was.at)) units[id] = { ...units[id], at: [u.at[0] + by.at[0] - was.at[0], u.at[1] + by.at[1] - was.at[1]] };
   }
   return units ? { ...stage, units } : stage;
 }
@@ -116,18 +122,24 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     push({ do: 'helpShot', from, to, fell: !!helpShot.dropped, amount: helpShot.hpDamage ?? 0, dur: ms(MS.helpShot) });
     adv(MS.helpShot);
   } else if (helping) { push({ do: 'helpDoor', at: stage.door ?? stage.van, dur: ms(MS.helpDoor) }); adv(MS.helpDoor); }
+  // Carried aboard this round (Run and gun): on the way to the van at their carrier's side (theirs, if carried too), not making their own way.
+  const boardAt = (id, depth = 0) => {
+    const u = units[id]; const c = u.carried && u.stance === 'aboard' && units[u.carried] && depth < 4 ? boardAt(u.carried, depth + 1) : null;
+    return c ? [c[0] + CARRY_AT[0], c[1] + CARRY_AT[1]] : during(u, prev[id], stage.van);
+  };
   // 1. Re-stance: arrivals run in from their door (enemies) or the van (the standby); everyone else takes the round's place.
   let moved = 0;
   for (const [id, u] of Object.entries(units)) {
     const before = prev[id];
-    const at = during(u, before, stage.van);
+    // Carried aboard this round (Run and gun): on the way to the van at their carrier's side, not making their own way there.
+    const at = boardAt(id);
     if (!before && starting) { push({ do: 'place', id, at, stance: u.stance, hidden: HIDDEN.has(u.stance) }); continue; }
     if (!before) {
       if (u.stance === 'fled') { push({ do: 'place', id, at: final[id].at, stance: u.stance, hidden: true }); continue; }
       push({ do: 'enter', id, fromAt: u.side === 'enemy' ? u.entrance ?? at : helpers.has(id) ? stage.door ?? stage.van : stage.van, at, stance: 'up', dur: ms(MS.enter) });
       moved = Math.max(moved, MS.enter);
     } else if (!same(before.at, at) && !(before.stance === 'aboard' && u.stance === 'aboard')) {
-      push({ do: 'move', id, at, stance: u.stance === 'hunker' ? 'hunker' : 'up', dur: ms(MS.move) });
+      push({ do: 'move', id, at, stance: u.carried ? u.stance : u.stance === 'hunker' ? 'hunker' : 'up', dur: ms(MS.move) }); // the carried stay down, over a shoulder
       moved = Math.max(moved, MS.move);
     } else if (u.stance === 'hunker' && before.stance !== 'hunker') push({ do: 'stance', id, stance: 'hunker' });
   }
@@ -401,9 +413,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // Corrosive Rounds (owner's pick, 2026-12-14, "Melting plate"): the body's armour turns acid-green and runs, drops sliding off it.
       push({ do: 'melt', to: enemyId(l.guard), dur: ms(MS.melt) });
       adv(MS.melt * 0.6);
-    } else if (rule === 'van' && ['vanIn', 'vanHeld', 'vanCantWait', 'inVan', 'carriedInVan'].includes(l.key)) {
+    } else if (rule === 'van' && ['vanIn', 'vanHeld', 'runHeld', 'vanCantWait', 'inVan', 'carriedInVan'].includes(l.key)) {
       // The van's clock ring (owner, 2026-11-20): it opens when the van pulls in, holds, says who is left, and counts who boards.
-      const mode = { vanIn: 'in', vanHeld: 'held', vanCantWait: 'cant' }[l.key] ?? 'board';
+      const mode = { vanIn: 'in', vanHeld: 'held', runHeld: 'held', vanCantWait: 'cant' }[l.key] ?? 'board';
       const round = cue.round ?? stage.round;
       push({ do: 'van', mode, round, ride: l.slots?.ride ?? 'van', leaves: l.slots?.leaves ?? null, rounds: l.slots?.rounds ?? null, outside: l.slots?.outside ?? null, crew: Object.values(units).filter((u) => u.side === 'crew').length, dur: ms(mode === 'board' ? 0 : MS.van) });
       if (mode !== 'board') adv(MS.van);
@@ -697,11 +709,13 @@ export function createStage(svg, deps) {
   function look(ids, { close = false } = {}) {
     const list = ids ? ids.map((id) => pos(id)).filter(Boolean) : Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at);
     // Under the letterbox bars, leave room above and below so nobody the camera is about sits behind a bar.
-    if (list.length && mapBox?.classList.contains('fs-letterbox')) {
-      const ys = list.map((p) => p[1]); const x = list[0][0];
-      list.push([x, Math.min(...ys) - 24], [x, Math.max(...ys) + 24]);
-    }
-    if (list.length) deps.frame(list, { tight: !!ids, close });
+    if (list.length) deps.frame(barred(list), { tight: !!ids, close });
+  }
+  /** Under letterbox bars (a spotlight's, or a whole run's), room above and below so nobody the camera is about sits behind a bar. */
+  function barred(list) {
+    if (!list.length || !(mapBox?.classList.contains('fs-letterbox') || mapBox?.classList.contains('fs-run'))) return list;
+    const ys = list.map((p) => p[1]); const x = list[0][0];
+    return [...list, [x, Math.min(...ys) - 24], [x, Math.max(...ys) + 24]];
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -2107,7 +2121,7 @@ export function createStage(svg, deps) {
       spent = script.spent;
       spentWatch = script.spentWatch;
       clock = script.clock;
-      deps.frame([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]);
+      deps.frame(barred([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]));
       marks(stage);
       // A round starts with a switch; the fight's end with its sting (won or held: the win; anything else: the pull out).
       if (cue.phase === 'round') deps.sound?.('tick');

@@ -178,6 +178,7 @@ export const FIGHT_TEXT = {
   'vanIn': 'The getaway {ride} pulls in: the planned way out. Everyone makes for it, and it leaves at the end of round {leaves}.',
   'vanCantWait': 'The driver cannot wait any longer. Still outside: {outside}.',
   'vanHeld': 'The {ride} holds for {rounds} more rounds.',
+  'runHeld': 'The {ride} waits while they get {outside} aboard.',
   'overwatchCrack': "{who} takes a covering shot and cracks {enemy}'s armour.",
   'overwatchHit': '{who} takes a covering shot and catches {enemy}.',
   'overwatchMiss': '{who} takes a covering shot and misses {enemy}.',

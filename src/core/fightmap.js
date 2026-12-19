@@ -259,6 +259,7 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
   return { units, points };
 }
 
+export const CARRY_AT = [12, 7]; // where a carried runner is drawn from whoever carries them: slung at their side, half behind them, both faces seen
 const RUN_SNAP = 0.5; // how much a spot's distance from the straight line to the van counts against it, beside its distance from the leg's mark
 
 function runLayout(b, spots, units) {
@@ -266,7 +267,7 @@ function runLayout(b, spots, units) {
   const dv = (p) => len(sub(p, van));
   const legs = Math.ceil((b.goal?.vanRound ?? 3) / 2) + 1;
   const held = Object.entries(units).filter(([id, u]) => id.startsWith('e:') && u.stance === 'up').map(([, u]) => u.at);
-  const free = [...spots.crew, ...spots.guards].map((x) => x.at).filter((p) => held.every((q) => len(sub(p, q)) >= NEAR));
+  const free = spots.crew.map((x) => x.at).filter((p) => held.every((q) => len(sub(p, q)) >= NEAR)); // their own side's cover: the guards' spots are in among them
   const used = [];
   for (const r of [...b.runners].sort((x, y) => x.seat - y.seat)) {
     const u = units[r.id];
@@ -282,9 +283,11 @@ function runLayout(b, spots, units) {
     used.push(pick);
     units[r.id] = u.stance === 'boarding' ? { ...u, at: round([pick[0] + (van[0] - pick[0]) * 0.5, pick[1] + (van[1] - pick[1]) * 0.5]), from: pick } : { ...u, at: pick, mark: u.cover, run: true };
   }
-  for (const r of b.runners.filter((x) => x.carriedBy && !x.dead && !x.aboard)) {
+  for (const r of b.runners.filter((x) => x.carriedBy && !x.dead)) {
     const c = units[r.carriedBy];
-    if (c && units[r.id]) units[r.id] = { ...units[r.id], at: round([c.at[0] + 7, c.at[1] + 6]), run: false, carried: r.carriedBy };
+    if (!c || !units[r.id]) continue;
+    // Aboard: in the van with everyone (the stage carries them in at their carrier's side, ui/fightstage.js); else slung at the carrier's side.
+    units[r.id] = r.aboard ? { ...units[r.id], carried: r.carriedBy } : { ...units[r.id], at: round([c.at[0] + CARRY_AT[0], c.at[1] + CARRY_AT[1]]), run: false, carried: r.carriedBy };
   }
 }
 
