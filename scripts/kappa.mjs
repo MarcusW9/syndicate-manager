@@ -102,6 +102,7 @@ if (keyPath) {
   console.log(`\n  planted lines (${planted.length}): was the criterion each was planted to break scored below 2?`);
   for (const [name, R] of [[pa, A], [pb, B]]) {
     const hit = planted.filter((id) => score(R.get(id)[key[id].origin]) !== null && score(R.get(id)[key[id].origin]) < 2);
-    console.log(`    ${name}: ${hit.length} of ${planted.length}${hit.length < planted.length ? `; missed ${planted.filter((id) => !hit.includes(id)).map((id) => `${id} (${key[id].origin})`).join(', ')}` : ''}`);
+    const flagged = planted.filter((id) => verdict(R.get(id)) !== null && verdict(R.get(id)) < 2);
+    console.log(`    ${name}: ${hit.length} of ${planted.length} on the criterion${hit.length < planted.length ? ` (missed ${planted.filter((id) => !hit.includes(id)).map((id) => `${id} ${key[id].origin}`).join(', ')})` : ''}; ${flagged.length} of ${planted.length} not passed as Ship`);
   }
 }
