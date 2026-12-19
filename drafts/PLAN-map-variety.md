@@ -50,6 +50,13 @@ As built: `ui/sitemood.js`. The lights are read from what each site draws (targe
 - Where's the target: nothing on screen; Joss or the feed gives the direction. (An arrow at the screen's edge is the alternative if playtests get lost.)
 - Later, if the owner wants it to matter: guards in unseen rooms hidden until the door opens; the drone reveals rooms ahead; crises triggered on entering a room. Each of these changes play and gets its own decision row.
 
+### Phase 5's floors, decided 2026-12-19 (design log "Inside floors to fight on")
+Mockups: `docs/mockups/2026-12-19-inside-fights/` (round 2 is the pick). A shell per building by hand (`data/towers.js`), every floor generated in it (`core/towerfloor.js`); the fight's camera holds only the span the fight is in, dark beyond. Slices:
+1. The shells and the generator, pure and seeded, with tests (every floor: rooms clear of the core and each other, doors on their faces, spots in the fight's ground, the help's way not the enemies', the cover bar). Not played yet. **Done 2026-12-19.**
+2. Fights on a generated floor: walls that block in `fightspots.js` (in place of the generator's hidden blocks), the ways in and the help's door on the site (`stageSpots` takes `site.fight`), `b.spots.helpDoor` read by `runfight.js stageOf`, a `SAVE_VERSION` bump. The new site classes drawn (`styles.css`: curtain glass, partitions, lifts, stair doors, pillars).
+3. The dark and the camera on the fight's span (`ui/siteplan.js frameFight`: the fight's ground and the tokens, never the whole floor), the floor tag, checked at 390 and 844x390.
+4. Which jobs fight inside, on which floor; the arrival lines (worded in the mockup's README); more shells for Glass Heights.
+
 ## Phase 6: polish
 - More pieces in the pack per district (Docks: forklifts, cable reels; Heights: glass desks, server walls; Basin: tack, feed bins; Night Market: stalls' stock).
 - Screenshot sets and audits after each phase (`npm run screenshots`, `scripts/audit-landscape.mjs`, the fight landscape audit).
