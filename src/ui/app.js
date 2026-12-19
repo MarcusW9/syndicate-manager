@@ -143,6 +143,7 @@ function renderTicker() {
 }
 
 // --- rendering ---------------------------------------------------------
+let shownScreen = null; // the screen the last render drew (V.screen, and the founder pick apart), to start a new one at the top
 export function render() {
   // The colour theme (Save › Look, 2026-11-19): a device preference, drawn as a class on <html> (styles.css "Theme: red channel").
   document.documentElement?.classList.toggle('theme-red', getPref('theme-red'));
@@ -233,6 +234,12 @@ export function render() {
   fitSlots(root); // every slot on the squad board the height of its tallest card (ui/board.js)
   root.querySelector('.buzz__pick, .buzz [data-action="buzz-in"]')?.focus({ preventScroll: true }); // the call has the floor
   if (V.pickSlot) (root.querySelector('.sheet .cand.is-on') ?? root.querySelector('.sheet .cand:not([disabled])'))?.focus({ preventScroll: true });
+  // A new screen starts at the top whichever action led there (Start with these three, Send them, closing a job...), unless
+  // Back asked for its old place (MarcusW9/syndicate-manager#400: Today kept the last page's scroll and hid an urgent call).
+  // The founder pick counts as its own screen: it shares 'inbox' with Today.
+  const screenNow = `${V.screen}|${state.founding ? 'founding' : ''}`;
+  if (screenNow !== shownScreen && V.scrollDue === null) V.scrollDue = 0;
+  shownScreen = screenNow;
   if (V.scrollDue !== null) { window.scrollTo?.(0, V.scrollDue); V.scrollDue = null; } // Back puts the scroll back; a new page starts at the top
   if (V.mapTo) { animateMap(root.querySelector('.citymap__view'), V.mapView, V.mapTo); V.mapView = V.mapTo; V.mapTo = null; }
   refitCityMap(root); // the faces placed for the map's real width (ui/city.js); a no-op elsewhere

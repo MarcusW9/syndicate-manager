@@ -28,6 +28,27 @@ try {
   await page.waitForFunction(() => document.querySelector('#app')?.children.length > 0, null, { timeout: 15000 })
     .catch(() => problems.push('#app is still empty after 15 s: the game did not draw.'));
   await page.waitForTimeout(500); // let a late error surface
+
+  // A new screen starts at the top (MarcusW9/syndicate-manager#400): after Start with these three and after Send them,
+  // Today used to keep the last page's scroll, hiding Needs you and any urgent call in it.
+  const scrollAfter = async (what) => {
+    await page.waitForTimeout(200);
+    const y = await page.evaluate(() => window.scrollY);
+    if (y !== 0) problems.push(`Today opened scrolled ${y}px down after ${what} (a new screen should start at the top).`);
+  };
+  const founders = page.locator('[data-action="founder-toggle"]');
+  if (await founders.count() >= 3) {
+    for (let i = 0; i < 3; i++) await founders.nth(i).click();
+    await page.locator('[data-action="found-crew"]').click(); // scrolls the long candidate list down to reach the button
+    await scrollAfter('Start with these three');
+    await page.locator('[data-action="nav"][data-id="jobs"]').first().click();
+    await page.locator('.jobcard[data-action="open-job"]').first().click();
+    const send = page.locator('[data-action="send-job"]');
+    await send.waitFor({ timeout: 15000 });
+    await send.scrollIntoViewIfNeeded();
+    await send.click();
+    await scrollAfter('Send them');
+  } else problems.push('No founder pick on a fresh load: the scroll check (#400) could not run.');
 } finally {
   await browser.close();
   server.kill();
