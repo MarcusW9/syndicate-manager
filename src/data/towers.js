@@ -150,25 +150,44 @@ export const TOWER_ROOMS = {
   // never one of the other rooms. The fight's goal names them ('inside.room.*' in data/fightText.js).
   study: { label: 'STUDY', glass: false }, // Penthouse Heist: the vault behind the scroll painting in the study
   records: { label: 'RECORDS ROOM', glass: false }, // A Clean Record: the records room behind the nurses' station
+  // A penthouse's rooms (2026-12-20, Penthouse Heist's floor 71: a home, not an office; INSIDE_FIGHTS `home`).
+  bedroom: { label: 'BEDROOM', glass: false },
+  dining: { label: 'DINING ROOM', glass: true },
+  kitchen: { label: 'KITCHEN', glass: false },
 };
 /** What fills the rooms that aren't the target (a pick from this list per room). */
 export const TOWER_OTHER_ROOMS = ['meeting', 'office', 'meeting', 'pantry', 'store', 'office'];
+/** What fills the rooms of a penthouse (a home floor) that aren't the target; it always has a bedroom. */
+export const TOWER_HOME_ROOMS = ['bedroom', 'dining', 'bedroom', 'kitchen', 'bedroom'];
 
 /**
- * The fights fought on a tower floor. The fight that the way-out call's `mode` starts ('hold': Dig in and send for backup) is fought on
- * a floor of a tower (core/towerfloor.js insideFloorFor). { [templateId]: { mode, tower | towers, floors: [lowest, highest] | floor } }:
+ * The jobs played on a tower floor (core/towerfloor.js insideFloorFor). { [templateId]: { tower | towers, floors: [lowest, highest] | floor } }:
  * `tower` names the building; without it, one of `towers` (default: every tower) is picked from the job's id. `floors` is a range picked
- * from the job's id; `floor` a floor the brief names. `room`: the target's kind in TOWER_ROOMS (default the server room; 2026-12-20).
+ * from the job's id; `floor` a floor the brief names. `room`: the target's kind in TOWER_ROOMS (default the server room; 2026-12-20). `home`: the
+ * floor is a home (a penthouse: sofas, rugs, a dining table, bedrooms; no desks), not an office (2026-12-20).
  * Slice 2 (2026-12-19): Relay Courier, the pilot, in the core tower. Slice 4 (2026-12-19, the owner's list): Glass Heights jobs whose
  * target is plausibly a server room up a tower. Run and gun stays outside (its van would be a lift: unsettled). 2026-12-20: Penthouse Heist and
- * A Clean Record name their own room.
+ * A Clean Record name their own room. 2026-12-20 (the owner's picks from the mockup's parts b and c): the floor is the job's, shown from
+ * the walk inside on; every fight from there on is fought on it, Run and gun to the lift included (`mode` is gone).
  */
 export const INSIDE_FIGHTS = {
-  relay_courier: { tower: 'core', mode: 'hold', floors: [8, 60] }, // the pilot: its floors stay where slice 2 put them
-  data_pull: { mode: 'hold', floors: [8, 60] }, // a firm's payroll on a server that isn't on any network
-  data_scrub: { mode: 'hold', floors: [8, 60] }, // a Veridian-Apex lab's open terminal among the racks
-  keep_one_copy: { mode: 'hold', floors: [8, 60] }, // the records office ("her pass still opens both floors")
-  still_clocked_in: { mode: 'hold', floors: [8, 60] }, // the access records ("the records room is two floors above")
-  a_clean_record: { mode: 'hold', floor: 42, room: 'records' }, // the private ward "on the forty-second floor", its records room
-  penthouse: { mode: 'hold', floor: 71, room: 'study' }, // the vault "71 floors up", behind the scroll painting in the study
+  relay_courier: { tower: 'core', floors: [8, 60] }, // the pilot: its floors stay where slice 2 put them
+  data_pull: { floors: [8, 60] }, // a firm's payroll on a server that isn't on any network
+  data_scrub: { floors: [8, 60] }, // a Veridian-Apex lab's open terminal among the racks
+  keep_one_copy: { floors: [8, 60] }, // the records office ("her pass still opens both floors")
+  still_clocked_in: { floors: [8, 60] }, // the access records ("the records room is two floors above")
+  a_clean_record: { floor: 42, room: 'records' }, // the private ward "on the forty-second floor", its records room
+  penthouse: { floor: 71, room: 'study', home: true }, // the vault "71 floors up", behind the scroll painting in the study; a home, not an office
+};
+
+/**
+ * The words of a job's floor (2026-12-20, the inside-next mockup's part c; writer-reviewed): the stamp over the map as the watch moves onto
+ * the floor and back to the street (ui/watch.js), and the feed's heading and line as the crew reaches the zone inside (core/mission.js
+ * enterZone; the heading is a multi-map stop's, `wf-stop`).
+ */
+export const FLOOR_WORDS = {
+  up: 'UP TO FLOOR {floor}',
+  down: 'DOWN TO THE STREET',
+  heading: 'Floor {floor}',
+  arrive: 'The passenger lift opens and the crew steps out.',
 };

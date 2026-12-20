@@ -26,7 +26,8 @@ import { hashRng, hash01, pick } from './rng.js';
 import { FURNITURE } from '../data/furniture.js';
 import { furnishRoom } from './furnish.js';
 import { stageSpots, stageNeed } from './fightmap.js';
-import { TOWERS, TOWER_W as W, TOWER_H as H, TOWER_ROOMS, TOWER_OTHER_ROOMS, INSIDE_FIGHTS } from '../data/towers.js';
+import { siteRects, BLOCK, COVER } from './fightspots.js';
+import { TOWERS, TOWER_W as W, TOWER_H as H, TOWER_ROOMS, TOWER_OTHER_ROOMS, TOWER_HOME_ROOMS, INSIDE_FIGHTS } from '../data/towers.js';
 
 const LIGHT = '#3de8d8';
 const CARPET = '#151a22', SERVER = '#101820', GLASSROOM = '#141c24', SOLIDROOM = '#13161c', OUTSIDE = '#06080b';
@@ -107,13 +108,13 @@ function roomWalls(F, q) {
 }
 
 /** A piece in a room against the glass, in the room's own frame: `u` along the door's face (from its start; negative from its end),
- *  `v` in from that face ('back': against the glass), turned with the room. */
-function inRoom(q, id, u, v) {
+ *  `v` in from that face ('back': against the glass), turned with the room; `turn` runs it the other way (along a side wall). */
+function inRoom(q, id, u, v, turn = false) {
   const f = FURNITURE[id];
-  const [w, h] = across(q) ? [f.w, f.h] : [f.h, f.w];
+  const [w, h] = across(q) !== turn ? [f.w, f.h] : [f.h, f.w]; // turn: the piece runs across the room, along a side wall
   const len = faceLen(q), deep = depthOf(q);
-  const uu = u < 0 ? len + u - (across(q) ? w : h) : u;
-  const vv = v === 'back' ? deep - (across(q) ? h : w) - 4 : v;
+  const uu = u === 0.5 ? Math.round((len - (across(q) ? w : h)) / 2) : u < 0 ? len + u - (across(q) ? w : h) : u; // 0.5: centred along the face
+  const vv = v === 'back' ? deep - (across(q) ? h : w) - 4 : v === 'mid' ? Math.round((deep - (across(q) ? h : w)) / 2) : v;
   if (q.inner === 'n') return { id, w, h, x: q.x + uu, y: q.y + vv }; // a room on the south glass opens north
   if (q.inner === 's') return { id, w, h, x: q.x + uu, y: q.y + q.h - vv - h };
   if (q.inner === 'w') return { id, w, h, x: q.x + vv, y: q.y + uu };
@@ -128,6 +129,22 @@ const TARGET_FIT = {
     [['shelving', 6, 'back']], [['shelving', -6, 'back']], [['rug', 24, 18], ['rug', -24, 18]], [['desk', 30, 20], ['desk', -30, 20]],
     [['safe', -8, 12], ['safe', 8, 12], ['safe', -8, 26], ['safe', 8, 26]], [['gunLocker', -8, 28], ['gunLocker', 8, 28], ['gunLocker', -22, 12], ['gunLocker', 22, 12]],
   ],
+  // Penthouse Heist's study on its job's floor (lay 2, 2026-12-20; the vault door and the scroll painting drawn at last): the bookcases, the
+  // desk on its rug, and the vault door set in a side wall with the scroll painting hung beside it.
+  studyVault: [ // the vault and its painting first: they are the job
+    [['vaultDoor', -4, 12, true], ['vaultDoor', 4, 12, true], ['vaultDoor', -4, 8, true], ['vaultDoor', 4, 8, true], ['vaultDoor', -4, 28, true], ['vaultDoor', 4, 28, true], ['vaultDoor', 0.5, 'back'], ['vaultDoor', -14, 'back'], ['vaultDoor', 14, 'back']],
+    [['scrollPainting', -4, 42, true], ['scrollPainting', 4, 42, true], ['scrollPainting', -4, 38, true], ['scrollPainting', 4, 38, true], ['scrollPainting', -16, 'back'], ['scrollPainting', 16, 'back'], ['scrollPainting', -26, 'back'], ['scrollPainting', 26, 'back'], ['scrollPainting', -8, 2], ['scrollPainting', 8, 2]],
+    [['shelving', 6, 'back'], ['shelving', 30, 'back']], [['shelving', -6, 'back'], ['shelving', -30, 'back']], [['rug', 24, 18], ['rug', -24, 18]], [['desk', 30, 20], ['desk', -30, 20]],
+  ],
+
+  // A penthouse's other rooms (2026-12-20): a bedroom (the bed against the glass, a rug, a sofa, a plant), a dining room (the table, a fish
+  // tank, a plant).
+  bedroom: [
+    [['bed', 0.5, 'back'], ['bed', 8, 'back'], ['bed', -8, 'back']], [['rug', 8, 6], ['rug', -8, 6]], [['sofa', -6, 4], ['sofa', 6, 4]], [['plant', 4, 4], ['plant', -4, 4]],
+  ],
+  dining: [
+    [['diningTable', 0.5, 'mid'], ['diningTable', 10, 12], ['diningTable', -10, 12]], [['aquarium', 6, 'back'], ['aquarium', -6, 'back']], [['plant', 4, 4], ['plant', -4, 4]],
+  ],
   // A Clean Record's records room: the terminal and a filing wall at the back, the nurses' station counter by the door.
   records: [
     [['terminal', 10, 'back'], ['terminal', -10, 'back']], [['shelving', -6, 'back'], ['shelving', 6, 'back']],
@@ -136,17 +153,19 @@ const TARGET_FIT = {
 };
 
 /** A room's pieces by kind: racks in rows in the server room, a holo table in a meeting room, the pack's kits for the rest. */
-function fitRoom(r, q, kind, door, keepOut) {
+function fitRoom(r, q, kind, door, keepOut, lay = 1) {
   const keep = [box(door[0] - 14, door[1] - 14, 28, 28), ...keepOut];
-  if (TARGET_FIT[kind]) {
+  const fit = kind === 'study' && lay >= 2 ? TARGET_FIT.studyVault : TARGET_FIT[kind];
+  if (kind === 'kitchen') kind = 'pantry'; // a penthouse's kitchen has a pantry's pieces
+  if (fit) {
     const out = [];
     const fits = (b) => {
       const inside = b.x >= q.x + 3 && b.y >= q.y + 3 && b.x + b.w <= q.x + q.w - 3 && b.y + b.h <= q.y + q.h - 3;
-      const under = b.id === 'desk' ? out.filter((z) => z.id !== 'rug') : out; // the desk stands on the rug
+      const under = ['desk', 'sofa', 'bed', 'diningTable'].includes(b.id) ? out.filter((z) => z.id !== 'rug') : out; // these stand on the rug
       return inside && !keep.some((z) => overlap(b, z)) && !under.some((z) => overlap(b, z, 2));
     };
-    for (const places of TARGET_FIT[kind]) {
-      const b = places.map(([id, u, v]) => inRoom(q, id, u, v)).find(fits);
+    for (const places of fit) {
+      const b = places.map(([id, u, v, turn]) => inRoom(q, id, u, v, turn)).find(fits);
       if (b) out.push(b);
     }
     return out;
@@ -217,8 +236,45 @@ function openFloor(r, F, blocked) {
   return out.filter((p) => p.id !== 'gap');
 }
 
-/** One roll at a floor: its layout and fight ground, or null if this roll can't hold a fight. */
-function layFloor(T0, key, target = 'server') {
+/** The lift's lobby (lay 2): the floor just off the passenger lift's doors, LOBBY wide and deep. */
+const LOBBY = [64, 34];
+function lobby(w) {
+  const [x, y] = w.at; const [L, D] = LOBBY;
+  return { n: box(x - L / 2, y - D, L, D), s: box(x - L / 2, y, L, D), e: box(x, y - L / 2, D, L), w: box(x - D, y - L / 2, D, L) }[w.face];
+}
+
+/** How far the target room's middle stands from the passenger lift's doors on a floor laid out for the whole job (lay 2, 2026-12-20). */
+export const RUN_APART = 120;
+const OFF_RUN = 75; // how far the enemies' post stands off the line from the target's door to the lift, when it is nearer the lift
+
+/** A penthouse's open floor (2026-12-20, Penthouse Heist): no desks. A dining table, then lounges (a rug between two sofas) packed with room
+ *  to walk round them, a fish tank now and then, and plants against the glass. Clear of everything in `blocked`. */
+function homeFloor(r, F, blocked) {
+  const out = [];
+  const clear = (b, pad = 14) => !blocked.some((z) => overlap(b, z)) && !out.some((z) => overlap(b, z, pad)) && b.x >= F.x + 6 && b.y >= F.y + 6 && b.x + b.w <= F.x + F.w - 6 && b.y + b.h <= F.y + F.h - 6;
+  const put = (set, x, y) => { const bs = set.map(([dx, dy, id]) => ({ id, x: x + dx, y: y + dy, w: FURNITURE[id].w, h: FURNITURE[id].h })); if (!bs.every((b) => clear(b))) return false; out.push(...bs); return true; };
+  // The dining table: the first clear place, scanning from a hashed corner.
+  const ox = between(r, 0, 5), oy = between(r, 0, 5);
+  const xs = []; for (let x = F.x + 10 + ox; x < F.x + F.w - 40; x += 6) xs.push(x);
+  const ys = []; for (let y = F.y + 10 + oy; y < F.y + F.h - 22; y += 6) ys.push(y);
+  if (r() < 0.5) xs.reverse();
+  if (r() < 0.5) ys.reverse();
+  done: for (const y of ys) for (const x of xs) if (put([[0, 0, 'diningTable']], x, y)) break done;
+  // Lounges: a sofa, a rug, a sofa, facing each other.
+  const lounge = [[0, 0, 'sofa'], [0, 16, 'rug'], [0, 38, 'sofa']];
+  for (const y of [...ys].reverse()) for (const x of xs) if (r() < 0.5) put(lounge, x, y);
+  if (!out.some((p) => p.id === 'sofa')) sofa: for (const y of ys) for (const x of xs) if (put([[0, 0, 'sofa']], x, y)) break sofa; // a home has somewhere to sit
+  fish: for (const y of ys) for (const x of xs) if (r() < 0.02 && put([[0, 0, 'aquarium']], x, y)) break fish; // one fish tank at most
+  for (let k = 0; k < 6; k++) { // plants against the glass
+    const b = { id: 'plant', w: 9, h: 9, x: k % 2 ? F.x + 4 : F.x + F.w - 13, y: between(r, F.y + 8, F.y + F.h - 17) };
+    if (r() < 0.6 && !blocked.some((z) => overlap(b, z, 2)) && !out.some((z) => overlap(b, z, 4))) out.push(b);
+  }
+  return out;
+}
+
+/** One roll at a floor: its layout and fight ground, or null if this roll can't hold a fight. lay 2 (the floor is the job's, from the walk
+ *  inside; the run to the lift): the target stands RUN_APART or more from the lift, and the fight's ground reaches the lift's doors. */
+function layFloor(T0, key, target = 'server', lay = 1, home = false) {
   const r = hashRng('tower', T0.id, key);
   const { F } = T0;
   const liftWay = T0.ways.find((w) => w.kind === 'lift');
@@ -246,11 +302,12 @@ function layFloor(T0, key, target = 'server') {
     }
   }
   // 2. The target: a wall first, then a room on it deep, long and wide enough for its label.
-  const cands = rooms.filter((q) => faceLen(q) >= 70 && depthOf(q) >= 54 && q.w >= 72);
+  const cands = rooms.filter((q) => faceLen(q) >= 70 && depthOf(q) >= 54 && q.w >= 72 && (lay < 2 || dist(centre(q), liftWay.at) >= RUN_APART));
   if (!cands.length || rooms.length < 2) return null;
   const wallOf = pick(r, [...new Set(cands.map((c) => c.side))]);
   const T = pick(r, cands.filter((q) => q.side === wallOf));
-  rooms.forEach((q, i) => { q.kind = q === T ? target : pick(r, TOWER_OTHER_ROOMS); q.id = `r${i}`; });
+  rooms.forEach((q, i) => { q.kind = q === T ? target : pick(r, home ? TOWER_HOME_ROOMS : TOWER_OTHER_ROOMS); q.id = `r${i}`; });
+  if (home && !rooms.some((q) => q.kind === 'bedroom')) { const q = rooms.find((x) => x !== T); if (q) q.kind = 'bedroom'; } // a home has a bedroom
   // 3. Doors.
   for (const q of rooms) {
     const len = faceLen(q);
@@ -280,9 +337,9 @@ function layFloor(T0, key, target = 'server') {
     ...rooms.map((q) => { const [x, y] = outOf(q.door, q.inner, 12); return box(x - 16, y - 16, 32, 32); }),
     ...solid.map((q) => box(q.x - 8, q.y - 8, q.w + 16, q.h + 16)), ...keep, ...pills.map((q) => box(q.x - 2, q.y - 2, q.w + 4, q.h + 4)), ...lanes, ...T0.outside,
   ];
-  const desks = openFloor(r, F, blocked);
+  const desks = home ? homeFloor(r, F, blocked) : openFloor(r, F, blocked);
   const furniture = [...desks];
-  for (const q of rooms) furniture.push(...fitRoom(r, q, q.kind, q.door, pills));
+  for (const q of rooms) furniture.push(...fitRoom(r, q, q.kind, q.door, pills, lay));
   // 6. The fight's ground: the target and the open floor in front of its door.
   const deep = 150, wide = 70;
   const front = across(T)
@@ -291,7 +348,16 @@ function layFloor(T0, key, target = 'server') {
   const clip = (q) => { const x = Math.max(F.x, q.x), y = Math.max(F.y, q.y); return box(x, y, Math.min(F.x + F.w, q.x + q.w) - x, Math.min(F.y + F.h, q.y + q.h) - y); };
   const fb = clip(front);
   const x0 = Math.min(fb.x, T.x), y0 = Math.min(fb.y, T.y);
-  const ground = clip(box(x0, y0, Math.max(fb.x + fb.w, T.x + T.w) - x0, Math.max(fb.y + fb.h, T.y + T.h) - y0));
+  const hold = clip(box(x0, y0, Math.max(fb.x + fb.w, T.x + T.w) - x0, Math.max(fb.y + fb.h, T.y + T.h) - y0));
+  // lay 2: the ground stretches on to the lift's doors (the runners' way off the lift, and room either side of it), so the walk, a run to the
+  // lift and the light all cover it. The enemies' post stays out in front of the target's door (`hold`).
+  const reach = (() => {
+    if (lay < 2) return hold;
+    const xs = [...route.map((p) => p[0]), hold.x, hold.x + hold.w], ys = [...route.map((p) => p[1]), hold.y, hold.y + hold.h];
+    const [a, b2] = [Math.min(...xs) - 24, Math.min(...ys) - 24];
+    return clip(box(a, b2, Math.max(...xs) + 24 - a, Math.max(...ys) + 24 - b2));
+  })();
+  const ground = hold; // where the enemies' post is looked for (below); the blocks and the dark go by `reach`
   const svc = T0.ways.find((w) => w.kind === 'service');
   const stairs = T0.ways.filter((w) => w.kind === 'stair').sort((a, b) => dist(a.at, end) - dist(b.at, end));
   const enemyWays = [svc, stairs[0]];
@@ -300,6 +366,16 @@ function layFloor(T0, key, target = 'server') {
   const dir = OUT[T.inner];
   const solidAll = [...rooms.filter((q) => q !== T), ...solid, ...pills, ...desks, ...T0.outside];
   let post = null;
+  // lay 2: the lift is the crew's way out, behind them, so the enemies' post stands off their run to it: no nearer the lift than the target's
+  // door, or else at least OFF_RUN from the straight line between the door and the lift's doors (a run crosses the floor past them, not
+  // through them).
+  const offRun = (p) => {
+    const [ax, ay] = end, [bx, by] = start;
+    const L = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+    const t = Math.max(0, Math.min(1, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / L));
+    return Math.hypot(p[0] - (ax + t * (bx - ax)), p[1] - (ay + t * (by - ay)));
+  };
+  const awayFromLift = (p) => lay < 2 || dist(p, start) >= dist(end, start) || offRun(p) >= OFF_RUN;
   for (const d of [130, 115, 100, 145, 85]) {
     for (const s of [0, 0.3, -0.3, 0.6, -0.6]) {
       const v = [toward[0] - end[0], toward[1] - end[1]];
@@ -307,7 +383,7 @@ function layFloor(T0, key, target = 'server') {
       const u = [v[0] / n + dir[0] * 1.2 - (v[1] / n) * s, v[1] / n + dir[1] * 1.2 + (v[0] / n) * s];
       const m = Math.hypot(...u);
       const p = [Math.round(end[0] + (u[0] / m) * d), Math.round(end[1] + (u[1] / m) * d)];
-      if (inBox(p, ground, 12) && !inBox(p, T) && !solidAll.some((z) => inBox(p, box(z.x - 6, z.y - 6, z.w + 12, z.h + 12)))) { post = p; break; }
+      if (inBox(p, ground, 12) && !inBox(p, T) && awayFromLift(p) && !solidAll.some((z) => inBox(p, box(z.x - 6, z.y - 6, z.w + 12, z.h + 12)))) { post = p; break; }
     }
     if (post) break;
   }
@@ -317,7 +393,7 @@ function layFloor(T0, key, target = 'server') {
     for (let y = ground.y + 12; y <= ground.y + ground.h - 12; y += 8) {
       for (let x = ground.x + 12; x <= ground.x + ground.w - 12; x += 8) {
         const p = [x, y];
-        if (dist(p, end) >= 80 && clearAt(p) && (!post || dist(p, toward) < dist(post, toward))) post = p;
+        if (dist(p, end) >= 80 && clearAt(p) && awayFromLift(p) && (!post || dist(p, toward) < dist(post, toward))) post = p;
       }
     }
   }
@@ -332,8 +408,10 @@ function layFloor(T0, key, target = 'server') {
   // beyond the fight's ground (no wall stands there), the core and the city beyond the glass. The target's wall either side of
   // its door is full cover, so the runners dig in round the door.
   const block = [
-    box(0, 0, W, ground.y), box(0, ground.y + ground.h, W, H - ground.y - ground.h), box(0, ground.y, ground.x, ground.h), box(ground.x + ground.w, ground.y, W - ground.x - ground.w, ground.h),
+    box(0, 0, W, reach.y), box(0, reach.y + reach.h, W, H - reach.y - reach.h), box(0, reach.y, reach.x, reach.h), box(reach.x + reach.w, reach.y, W - reach.x - reach.w, reach.h),
     ...T0.solid, ...T0.outside,
+    // lay 2: nobody takes a spot in the lift's lobby, just off its doors: it is where a run ends, so nobody stands there to fight.
+    ...(lay >= 2 ? [lobby(liftWay)] : []),
   ].filter((q) => q.w > 0 && q.h > 0);
   const strip = (t0, t1) => { const [a, b] = [onFace(T, t0), onFace(T, t1)]; return box(Math.min(a[0], b[0]) - 1.5, Math.min(a[1], b[1]) - 1.5, Math.abs(a[0] - b[0]) + 3, Math.abs(a[1] - b[1]) + 3); };
   const faceWalls = [T.t - 10 > 6 && strip(0, T.t - 10), faceLen(T) - T.t - 10 > 6 && strip(T.t + 10, faceLen(T))].filter(Boolean);
@@ -342,7 +420,7 @@ function layFloor(T0, key, target = 'server') {
     ...furniture.filter(({ id }) => FURNITURE[id].cover).map((q) => hidden('sp-cover', q)),
     ...T0.pillars.map(([x, y]) => ({ ...hidden('sp-cover', box(x - 6, y - 6, 12, 12)), grade: 'full' })),
   ];
-  return { T, rooms, route, end, furniture, ground, post, enemyWays, helpWay, geo };
+  return { T, rooms, route, end, furniture, ground: reach, hold, post, enemyWays, helpWay, geo };
 }
 
 /** The fight's spots on one roll (core/fightmap.js stageSpots on the roll's fight geometry). */
@@ -361,38 +439,90 @@ export const barScore = (s) => Math.min(covered(s.crew), BAR.crew + 1) + Math.mi
 export const meetsBar = (s) => covered(s.crew) >= BAR.crew && covered(s.guards) >= BAR.guards && dist(s.anchors.crew, s.anchors.guards) >= BAR.apart;
 
 /**
- * The floor a run's fight is fought on (data/towers.js INSIDE_FIGHTS): { tower, floor } when this job's fight started by the
- * way-out call `mode` goes inside, else null. The tower (unless the job names one) and the floor (unless its brief does) are hashes of
- * the job's id, so the same job is always in the same building, on the same floor.
+ * The floor of a tower an inside job is played on (data/towers.js INSIDE_FIGHTS): { tower, floor, lay, room? } for a job on that list, else
+ * null. The tower (unless the job names one) and the floor (unless its brief does) are hashes of the job's id, so the same job is always in
+ * the same building, on the same floor. 2026-12-20 (the floor is the job's, from the walk inside): every fight from the zone inside on is
+ * fought on it, Run and gun included, and the floor is laid out for that (`lay: 2`: core/towerfloor.js layFloor). `mode` is kept for old
+ * callers and no longer matters.
  */
-export function insideFloorFor(templateId, jobId, mode) {
+export function insideFloorFor(templateId, jobId, mode = null) { // eslint-disable-line no-unused-vars
   const x = INSIDE_FIGHTS[templateId];
-  if (!x || x.mode !== mode) return null;
+  if (!x) return null;
   const towers = x.tower ? [x.tower] : (x.towers ?? Object.keys(TOWERS)).filter((id) => TOWERS[id]);
   if (!towers.length || !TOWERS[towers[0]]) return null;
   const tower = towers.length === 1 ? towers[0] : towers[Math.floor(hashRng('tower', templateId, jobId ?? '')() * towers.length)];
-  const room = x.room && x.room !== 'server' ? { room: x.room } : {}; // the target, when the job names one other than the server room
-  if (x.floor != null) return { tower, floor: x.floor, ...room };
+  const room = { ...(x.room && x.room !== 'server' ? { room: x.room } : {}), ...(x.home ? { home: true } : {}) }; // the target, when the job names one other than the server room; a home
+  if (x.floor != null) return { tower, floor: x.floor, lay: 2, ...room };
   const [lo, hi] = x.floors;
-  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)), ...room };
+  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)), lay: 2, ...room };
+}
+
+/**
+ * A run to the lift on a job's floor (lay 2, 2026-12-20): spots for the runners along their way from the target's door to the lift, a stop
+ * every RUN_STEP, beside cover where there is some (half) and in the open where there is none, clear of every spot already taken and of the
+ * lift's lobby. The fight's own spots are round the target's door, on the runners' side of it, and none lie towards the lift (the enemies'
+ * side is across it): without these the bounding (core/fightmap.js runLayout) had nowhere to go but the door. Picture only: a run's cover is the
+ * rules' (core/fight.js startRound, `inOpen`). [] off a lay-2 floor.
+ */
+const RUN_STEP = 26;
+export function runSpots(site, spots) {
+  if (!site?.inside || (site.fight?.lay ?? 1) < 2) return [];
+  const route = [...site.paths.inside].reverse(); // the target's door to the lift's doors
+  const rects = siteRects(site);
+  const blocks = rects.filter((r) => BLOCK.has(r.cls) && !COVER.has(r.cls));
+  const covers = rects.filter((r) => COVER.has(r.cls));
+  const taken = [...spots.crew, ...spots.guards].map((x) => x.at);
+  const gap = (p, r) => Math.hypot(Math.max(r.x - p[0], 0, p[0] - r.x - r.w), Math.max(r.y - p[1], 0, p[1] - r.y - r.h));
+  const free = (p) => !blocks.some((r) => gap(p, r) < 4) && !covers.some((r) => gap(p, r) < 3) && taken.every((q) => dist(p, q) >= 14);
+  const legs = route.slice(1).map((p, i) => [route[i], p]);
+  const total = legs.reduce((n, [a, b]) => n + dist(a, b), 0);
+  const out = [];
+  for (let d = 30; d < total - 30; d += RUN_STEP) {
+    let left = d;
+    const [a, b] = legs.find(([x, y]) => { const L = dist(x, y); if (left <= L) return true; left -= L; return false; }) ?? legs.at(-1);
+    const L = dist(a, b) || 1;
+    const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+    const p0 = [a[0] + u[0] * left, a[1] + u[1] * left];
+    const at = [0, 12, -12, 22, -22].map((k) => [Math.round(p0[0] - u[1] * k), Math.round(p0[1] + u[0] * k)]).find(free);
+    if (!at) continue;
+    taken.push(at);
+    out.push({ at, cover: covers.some((r) => gap(at, r) <= 10) ? 'half' : 'open', run: true });
+  }
+  return out;
+}
+
+/** The site of a job's floor as `am.insideFloor` holds it (a floor saved before lay 2 is laid out as it was then). */
+export const floorSite = (f) => towerFloor(f.tower, f.floor, f.room, f.lay ?? 1, !!f.home);
+
+/** The point halfway along a route, by its length. */
+function midRoute(route) {
+  const legs = route.slice(1).map((p, i) => dist(route[i], p));
+  let left = legs.reduce((a, b) => a + b, 0) / 2;
+  for (let i = 0; i < legs.length; i++) {
+    if (left <= legs[i]) { const k = legs[i] ? left / legs[i] : 0; return [Math.round(route[i][0] + (route[i + 1][0] - route[i][0]) * k), Math.round(route[i][1] + (route[i + 1][1] - route[i][1]) * k)]; }
+    left -= legs[i];
+  }
+  return route.at(-1);
 }
 
 const made = new Map(); // floors already laid out: the same tower and floor always give the same site, and the watch asks often
 /** A floor of a tower to fight on (see the top of this file). Throws for an unknown tower. The site is shared: never write to it.
- *  `room`: the target's kind (data/towers.js TOWER_ROOMS; the server room unless the job names another, 2026-12-20). */
-export function towerFloor(towerId, floor, room = 'server') {
+ *  `room`: the target's kind (data/towers.js TOWER_ROOMS; the server room unless the job names another, 2026-12-20). `lay`: 1, the
+ *  dig-in's floor (slices 1–4); 2, the job's floor (2026-12-20: the target away from the lift, the ground reaching it). `home`: a penthouse,
+ *  no desks (homeFloor; Penthouse Heist, 2026-12-20). */
+export function towerFloor(towerId, floor, room = 'server', lay = 1, home = false) {
   room ??= 'server';
-  const k = `${towerId}#${floor}#${room}`;
-  if (!made.has(k)) { if (made.size > 64) made.clear(); made.set(k, layOut(towerId, floor, room)); }
+  const k = `${towerId}#${floor}#${room}#${lay}#${home ? 'home' : 'office'}`;
+  if (!made.has(k)) { if (made.size > 64) made.clear(); made.set(k, layOut(towerId, floor, room, lay, home)); }
   return made.get(k);
 }
 
-function layOut(towerId, floor, room) {
+function layOut(towerId, floor, room, layN, home) {
   const T0 = TOWERS[towerId];
   if (!T0) throw new Error(`no tower ${towerId}`);
   let best = null;
-  for (let n = 0; n < TRIES; n++) {
-    const lay = layFloor(T0, `${floor}#${n}`, room);
+  for (let n = 0; n < (layN >= 2 ? TRIES * 4 : TRIES); n++) { // a job's floor (lay 2) has fewer rooms the target can be, so it gets more rolls
+    const lay = layFloor(T0, `${floor}#${n}`, room, layN, home);
     const spots = lay && stage(lay);
     if (!spots || wanders(lay, spots)) continue;
     const score = barScore(spots);
@@ -417,16 +547,18 @@ function layOut(towerId, floor, room) {
   const view = [0, 0, W, H];
   return {
     name: T0.name, aria: `Site plan of ${T0.name}, floor ${floor}`, look: 'heights', light: LIGHT,
-    paths: { in: [route[0], route[0]], inside: route.slice(0, -1), target: [end, tgt], out: [tgt, ...[...route].reverse()] },
+    // lay 2 (the walk is played on the floor): the walk inside goes all the way to the target's door, round the corner, not through a wall.
+    paths: { in: [route[0], route[0]], inside: layN >= 2 ? route : route.slice(0, -1), target: [end, tgt], out: [tgt, ...[...route].reverse()] },
     points: { van: route[0], perch: route[0], target: tgt },
-    posts: { in: route[0], inside: route.at(-2), target: lay.post },
+    // lay 2: whoever waits on the walk inside stands halfway along it, ahead of the crew (the walk now ends at the target's door).
+    posts: { in: route[0], inside: layN >= 2 ? midRoute(route) : route.at(-2), target: lay.post },
     views: { in: view, inside: view, target: view },
     sight: { rifle: [[0, 0], [1, 0], [1, 1]], drone: [[0, 0], [W, 0], [W, H], [0, H]] },
     shapes, labels: [...labels, ...T0.labels], furniture,
-    inside: true, tower: towerId, floor,
+    inside: true, tower: towerId, floor, ...(home ? { home: true } : {}),
     rooms: rooms.map(({ id, kind, x, y, w, h, side, door }) => ({ id, kind, x, y, w, h, side, door })),
     fight: {
-      ground: lay.ground, target: T.id,
+      ground: lay.ground, target: T.id, ...(layN >= 2 ? { hold: lay.hold, lay: layN } : {}),
       entrances: lay.enemyWays.map((w) => outOf(w.at, w.face, 4)),
       helpDoor: outOf(lay.helpWay.at, lay.helpWay.face, 4), helpWay: lay.helpWay.kind,
     },

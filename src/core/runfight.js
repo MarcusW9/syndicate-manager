@@ -18,7 +18,7 @@ import { nextRng } from './random.js';
 import { direct } from './director.js';
 import { stageSpots, stageNeed, layoutFight, enemyUnit } from './fightmap.js';
 import { runPlace, runSite } from './multimap.js';
-import { insideFloorFor, towerFloor } from './towerfloor.js';
+import { insideFloorFor, floorSite, runSpots } from './towerfloor.js';
 import { BATTLE } from '../data/battle.js';
 import { setInjury, worsenInjury, effectiveStat, availability } from './crew.js';
 import { helpArrival, HELP } from './contracts.js';
@@ -176,14 +176,20 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   // Slice 4 (2026-12-19, save v137): the fight knows its floor (b.inside: the floor's number and the way the help comes in, the lift or
   // a stair), so it says the floor's own words (core/fight.js: the goal, corporate security's names, the arrivals), and the first fight
   // inside that the player watches says once how the dark works (state.insideSeen).
-  const inside = insideFloorFor(am.templateId, am.jobId, mode);
+  // 2026-12-20 (the floor is the job's): the floor is set as the crew reaches the zone inside (core/mission.js enterZone), so every fight
+  // from there on is on it, a run to the lift included (the ride is the lift: b.ride). A way-out fight on a run saved before that, still
+  // on the street past the way in, goes up to the floor here as slice 4 had it.
+  if (!am.insideFloor && mode && am.zone !== 'in') { const f = insideFloorFor(am.templateId, am.jobId); if (f) am.insideFloor = f; }
+  const inside = am.insideFloor ?? null;
   if (inside) {
-    am.insideFloor = inside;
-    b.inside = { floor: inside.floor, way: towerFloor(inside.tower, inside.floor, inside.room).fight.helpWay, ...(inside.room ? { room: inside.room } : {}) };
+    b.inside = { floor: inside.floor, way: floorSite(inside).fight.helpWay, ...(inside.room ? { room: inside.room } : {}) };
+    b.ride = 'lift'; // on a floor the way out is the passenger lift the crew came up in (the van's rules: core/fight.js; 2026-12-20)
     if (b.watched && !state.insideSeen) { state.insideSeen = true; b.startLines.push({ kind: 'note', key: 'inside.first', slots: {}, text: lineText('inside.first') }); }
   }
   // The way out has no fight spots of its own: it is fought across the inside ground, on the way back to the van (2026-12-19).
   b.spots = fightStage(tpl.district, am, zone === 'out' ? 'inside' : zone, able.length, tpl);
+  // A run to the lift on a job's floor (2026-12-20): stops along the way to it for the bounding (core/towerfloor.js runSpots; picture only).
+  if (b.run && inside && b.spots) b.spots.crew.push(...runSpots(floorSite(inside), b.spots));
   am.battle = b;
   am.fought = true;
   if (mode === 'hold' && Fight.canSendHelp(b)) callHelp(state, am); // Dig in: the help is sent for as the choice is made
@@ -200,6 +206,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
     : id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
     : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`
     : type === 'holdYard' ? 'Put them down or break them: more keep coming.'
+    : b.inside ? 'The way out: this is the last stand before the lift. Hold the line until it reaches the floor, then everyone gets in. Anyone not in when its doors close is left behind.'
     : `The way out: this is the last stand before the ${b.ride ?? 'van'}. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`;
   const text = `It's a fight: ${b.enemies.length} against ${b.runners.map((r) => r.handle).join(', ')}.${ambush ? ' You have the jump on them: they get no shot in round one.' : ''} ${objective}`;
   record(am, { kind: 'battle', phase: 'start', from: id, zone, text, report: text, ...fightSnapshot(b), stage: stageOf(b) });

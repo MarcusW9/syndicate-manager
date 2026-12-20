@@ -204,6 +204,11 @@ export const FIGHT_TEXT = {
   'inside.helpShotSaves.stairs': '{who} fires from the doorway and drops {enemy}, the one who put {target} down.',
   'inside.helpShotHit.stairs': '{who} fires from the doorway and hits {enemy} hard before the door stops swinging.',
   'inside.helpShotSavesHit.stairs': '{who} fires from the doorway and hits {enemy} hard, the one who put {target} down.',
+  // The lift is the van on a floor (2026-12-20, the inside-next mockup's part b; core/fight.js liftKey): the line keeps the van's key.
+  'inside.vanIn': 'The passenger lift reaches the floor: the planned way out. Everyone makes for it, and its doors close at the end of round {leaves}.',
+  'inside.vanEarly': 'The lift comes up early: it reaches the floor at the end of round {round}. This is the planned way out, not a new threat.',
+  'inside.runHeld': 'The lift doors stay open while they get {outside} in.',
+  'inside.end.runOut': 'Everyone made it into the lift, and anyone who went down was carried in.',
   'inside.helpFalter.lift': 'Help coming out of the lift throws off {enemies}. They lose their turn this round.',
   'climbBack': '{who} climbs back out to reach {target}.',
   'vanEarly': 'The driver brings the {ride} in early: it arrives at the end of round {round}. This is the planned way out, not a new threat.',

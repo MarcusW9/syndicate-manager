@@ -20,6 +20,7 @@ import { needsPlayer, dayDone } from '../core/autorun.js';
 import { playSound } from './sound.js';
 import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan, floorTag } from './siteplan.js';
+import { FLOOR_WORDS } from '../data/towers.js';
 import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
 import { currentStep } from '../core/mission.js';
@@ -91,6 +92,30 @@ const watchKey = (am) => `${am.jobId}|${am.maps?.at ?? ''}${am.insideFloor ? `|f
  *  floor (it's indoors). Picture only. */
 const placeMood = (am) => { const p = runPlace(am, templateById(am.templateId)); return { mood: p.inside ? 'plain' : moodFor(p.key), district: p.district }; };
 const placeSite = (am) => runSite(am, templateById(am.templateId));
+/** The street an inside job came up from (its own map, as before the floor): where the walk out ends (2026-12-20). */
+const streetOf = (am) => ({ ...am, insideFloor: null });
+
+const STAMP_MS = 1800; // styles.css .watch__stamp
+/**
+ * The floor's stamp over the map (2026-12-20, the inside-next mockup's part c): UP TO FLOOR 42 as the watch moves onto an inside job's floor,
+ * DOWN TO THE STREET as it leaves. Gone after about a second and a half, or on a tap. Returns when it will be gone (performance.now() ms).
+ */
+function floorStamp(el, text) {
+  const map = el.querySelector('.watch__map');
+  if (!map) return 0;
+  map.querySelector('.watch__stamp')?.remove();
+  const card = document.createElement('div');
+  card.className = 'watch__stamp';
+  card.setAttribute('role', 'status');
+  card.textContent = text;
+  card.addEventListener('click', (e) => { e.stopPropagation(); card.remove(); });
+  card.addEventListener('animationend', () => card.remove(), { once: true });
+  setTimeout(() => card.remove(), STAMP_MS + 400); // no animation: never leave it up
+  map.append(card);
+  return performance.now() + STAMP_MS;
+}
+/** Is this watch the one moving onto an inside job's floor from the same job's street (the watch before it)? */
+const arrivingOnFloor = (am, before) => !!am.insideFloor && !am.done && !!before && before === watchKey(streetOf(am));
 export const isWatching = (root, am) => !!live && !am.done && live.key === watchKey(am) && root.contains(live.el);
 
 /**
@@ -184,13 +209,15 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
   const am = state.activeMission;
   const from = finishing?.zone ?? null;
   const out = am.out ?? [];
+  // Up to an inside job's floor (2026-12-20): the crew steps out of the lift, under the stamp, and walks on from there (not mid-fight).
+  const arriving = !finishing && arrivingOnFloor(am, lastKey) && !am.battle;
   // A big raid's help on its way is on the job but not here yet: no token until they come in (fightstage's enter draws it).
   const coming = new Set((am.battle?.reinforce ?? []).filter((h) => h.help && !am.battle.runners.some((r) => r.id === h.runner.id)).map((h) => h.runner.id));
   const team = opsOf(state, am.crewIds.filter((id) => !out.includes(id) && !coming.has(id)));
   const ow = am.overwatch ? { op: state.crew.find((o) => o.id === am.overwatch.id), kit: am.overwatch.kit } : null;
   const plan = bindSitePlan(el.querySelector('.siteplan'), {
     // a finished job stays where the crew ended up (am.zone)
-    team, overwatch: ow?.op ? ow : null, zone: from ?? am.zone ?? 'start',
+    team, overwatch: ow?.op ? ow : null, zone: arriving ? 'in' : from ?? am.zone ?? 'start',
     speed: () => speed, site: placeSite(am),
     wheels: am.wheels ? opsOf(state, [am.wheels])[0] : null,
     // One token at the van when the same person drives and stands by (the In the van seat, 2026-12-04).
@@ -203,7 +230,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
   });
   live?.unlisten?.();
-  const arriveUntil = travelCard(el, am, lastKey) ?? 0; // the clock waits for the new stop's map to fade in (schedule)
+  const arriveUntil = (arriving ? floorStamp(el, FLOOR_WORDS.up.replace('{floor}', am.insideFloor.floor)) : travelCard(el, am, lastKey)) ?? 0; // the clock waits for the new stop's map to fade in (schedule), or the floor's stamp
   live = { key: watchKey(am), el, plan, arriveUntil, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null };
   // Following: pinned to the newest moment until the reader scrolls. Scroll events while our own
   // scroll is still moving don't count; a wheel, a touch or a key means the reader took over.
@@ -236,6 +263,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
   }
   if (am.battle) plan.syncFight({ ...fightView(am.battle), ...(am.battle.engine === 2 && am.battle.spots ? { stage: stageOf(am.battle) } : {}) }); // a page opened mid-fight draws it as it stands
   sync(state, { animate: false });
+  if (arriving && am.zone && am.zone !== 'in') live.chain = live.chain.then(() => plan.enter(am.zone)).catch(() => {}); // off the lift, on to where they are
   // A job just finished: the page redraws in the same layout, with the summary at the end of the
   // feed (owner, 2026-11-03: "it can stay in the same view with the summary there"). Show it.
   // Just finished here (playtest, 2026-11-07): walk out from where they were, then the end of the
@@ -244,6 +272,8 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     const me = live;
     (async () => {
       if (from !== am.zone && am.zone) await plan.enter(am.zone);
+      // An inside job (2026-12-20): the walk out ends at the lift's doors on the floor; then the map goes back down to the street.
+      if (live === me && am.insideFloor) await downToStreet(el, state, me);
       if (live !== me || !ui.finale) return;
       // Drawn on the app, not in the job's panel: the panel's cut corner (a clip-path) clipped this full-screen card to the panel, under the
       // top bar (2026-12-10).
@@ -255,6 +285,29 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     return;
   }
   if (am.done) autoScroll(el.querySelector('.watch__end'), false);
+}
+
+/**
+ * Down to the street at the end of an inside job (2026-12-20): the floor's map gives way to the job's own street map, the crew at the van,
+ * under DOWN TO THE STREET. Picture only: the job is already done. The redraw keeps the watch's other parts (the feed, the end).
+ */
+async function downToStreet(el, state, me) {
+  const am = state.activeMission;
+  const map = el.querySelector('.watch__map');
+  const old = map?.querySelector('.siteplan');
+  if (!old) return;
+  const street = streetOf(am);
+  const tpl = templateById(am.templateId);
+  const p = runPlace(street, tpl);
+  old.outerHTML = sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: runSite(street, tpl), mood: moodFor(p.key), district: p.district });
+  map.querySelector('.watch__floortag')?.remove();
+  const out = am.out ?? [];
+  me.plan = bindSitePlan(map.querySelector('.siteplan'), {
+    team: opsOf(state, am.crewIds.filter((id) => !out.includes(id))), zone: 'out', speed: () => speed, site: runSite(street, tpl),
+    wheels: am.wheels ? opsOf(state, [am.wheels])[0] : null, out: opsOf(state, out),
+  });
+  const until = floorStamp(el, FLOOR_WORDS.down);
+  await new Promise((r) => setTimeout(r, Math.max(0, until - performance.now())));
 }
 
 /** The pay on the end card counts up from nothing. */

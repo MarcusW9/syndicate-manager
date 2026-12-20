@@ -93,7 +93,7 @@ function goalLine(esc, g) {
   if (g.type === 'wayOut') return `<p class="fs-goal"><b>Fighting out</b> <span>${g.up} still standing${g.coming ? `, ${g.coming} on the way` : ''}</span></p>`;
   if (g.type === 'hall') return `<p class="fs-goal"><b>Holding the hall</b> <span>${g.up} still at the door</span>${g.cap ? ` <span>they back off after round ${g.cap}</span>` : ''}${g.turret != null ? ` <span>turret ${g.turret} left</span>` : ''}</p>`;
   if (g.type === 'yard') return `<p class="fs-goal"><b>${esc(g.label ?? 'Hold the yard')}</b> <span>${g.up} still standing</span></p>`;
-  return `<p class="fs-goal">${g.stage === 0 ? `<b>Hold</b> <span>${g.ride} arrives end of round ${g.vanRound}</span>` : `<b>${g.ride.charAt(0).toUpperCase()}${g.ride.slice(1)} here</b> <span>leaves end of round ${g.vanLeaves}</span>${g.held ? ' <span>held</span>' : ''}`}</p>`;
+  return `<p class="fs-goal">${g.stage === 0 ? `<b>Hold</b> <span>${g.ride} arrives end of round ${g.vanRound}</span>` : `<b>${g.ride.charAt(0).toUpperCase()}${g.ride.slice(1)} here</b> <span>${g.ride === 'lift' ? 'doors close' : 'leaves'} end of round ${g.vanLeaves}</span>${g.held ? ' <span>held</span>' : ''}`}</p>`;
 }
 
 const STATE_WORD = { down: 'down', stable: 'down, stable', dead: 'dead', out: 'pulled out', aboard: 'aboard' };
@@ -242,7 +242,7 @@ function renderRun(esc, face, am, b, d, v) {
   const ride = b.ride ?? 'van';
   const leg = Math.min(b.goal.vanRound, Math.max(1, b.round + 1));
   const goal = b.stage === 0
-    ? `<p class="fs-goal"><b>Round ${leg} of ${b.goal.vanRound}</b> <span>the ${esc(ride)} pulls in at the end of round ${b.goal.vanRound}</span></p>`
+    ? `<p class="fs-goal"><b>Round ${leg} of ${b.goal.vanRound}</b> <span>${ride === 'lift' ? `the lift reaches the floor at the end of round ${b.goal.vanRound}` /* on a tower floor (2026-12-20) */ : `the ${esc(ride)} pulls in at the end of round ${b.goal.vanRound}`}</span></p>`
     : `<p class="fs-goal"><b>${esc(ride.charAt(0).toUpperCase() + ride.slice(1))} here</b> <span>everyone piles in, the downed carried</span></p>`;
   const carried = b.runners.filter((r) => r.carriedBy && !r.dead).map((r) => `${b.runners.find((x) => x.id === r.carriedBy)?.handle ?? 'Someone'} is carrying ${r.handle}.`);
   return `

@@ -14,7 +14,7 @@
 
 import { hashRng } from './rng.js';
 import { pickSite } from '../data/sites.js';
-import { towerFloor } from './towerfloor.js';
+import { floorSite } from './towerfloor.js';
 
 export const MULTI_MAP = {
   skipMargin: 8, // a crisis won by this much or more takes the stop's shortcut (stop.skip), if it has one
@@ -41,7 +41,8 @@ export const stopOf = (tpl, id, am) => {
 
 /** The map a run is on now: a stop's district (and its own site key), else the job's. */
 export function runPlace(am, tpl) {
-  // A fight on a tower floor (phase 5, core/towerfloor.js; am.insideFloor set as it starts, core/runfight.js startFight): the floor.
+  // A job on a tower floor (phase 5, core/towerfloor.js; am.insideFloor set as the crew reaches the zone inside, core/mission.js enterZone,
+  // 2026-12-20; before that as its way-out fight started): the floor.
   if (am?.insideFloor) return { district: tpl?.district, key: `${am.jobId}:floor`, inside: true };
   const at = am?.maps?.at;
   const maps = mapsOf(tpl, am);
@@ -53,7 +54,7 @@ export function runPlace(am, tpl) {
 
 /** The same stop geometry serves the watch and both fight engines; a fight on a tower floor is on the floor. */
 export function runSite(am, tpl) {
-  if (am?.insideFloor) return towerFloor(am.insideFloor.tower, am.insideFloor.floor, am.insideFloor.room);
+  if (am?.insideFloor) return floorSite(am.insideFloor);
   const { district, key, kind } = runPlace(am, tpl);
   return pickSite(district, key, am.templateId, am.build, kind);
 }

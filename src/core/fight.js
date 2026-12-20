@@ -1422,6 +1422,9 @@ function helpArrives(b, came, say) {
 /** A help line's text on a tower floor (2026-12-20): the key's inside wording for the way the help came in (`inside.helpShot.lift`,
  *  `inside.helpShotSaves.stairs` …), else none. The line keeps its own key (ui/fightstage.js finds the shot and the falter by it). */
 const insideKey = (b, key) => (b.inside ? `inside.${key}.${b.inside.way === 'stair' ? 'stairs' : 'lift'}` : null);
+/** The van's line on a tower floor, where the ride is the passenger lift (2026-12-20, the inside-next mockup's part b): `inside.vanIn`,
+ *  `inside.runHeld`, `inside.end.runOut`, `inside.vanEarly`; the line keeps its key, so the stage still finds it. Null off a floor. */
+const liftKey = (b, key) => (b.inside && b.ride === 'lift' ? `inside.${key}` : null);
 
 /**
  * Begin the next round: arrivals, the standby going out, someone climbing back out of the van, the van
@@ -1495,7 +1498,7 @@ export function startRound(b, rng) {
   // The van special: the driver brings the van a round early when someone is nearly down or two or more of them are up. +1 heat.
   if (b.type === 'holdExtract' && b.stage === 0 && b.wheels && !b.vanUsed && (standing(b).some((r) => r.hp <= FIGHT.hpUnit) || (b.round >= 2 && enemiesUp(b).length >= 2))) {
     b.vanUsed = true; b.heat += FIGHT.vanEarlyHeat; b.goal.vanRound = Math.max(b.round, b.goal.vanRound - 1);
-    say('special', 'vanEarly', { round: b.goal.vanRound }, { heat: FIGHT.vanEarlyHeat });
+    say('special', 'vanEarly', { round: b.goal.vanRound }, { heat: FIGHT.vanEarlyHeat }, liftKey(b, 'vanEarly'));
   }
   return lines;
 }
@@ -1536,6 +1539,9 @@ function vanDecision(b) {
     b.vanHeld = true; b.goal.vanLeaves += FIGHT.holdRounds; b.heat += FIGHT.holdHeat;
     return { kind: 'van', key: 'vanHeld', heat: FIGHT.holdHeat, text: wordOf('vanHeld', withRide(b, { rounds: FIGHT.holdRounds, outside })) };
   }
+  // A run never leaves anyone (checkEnd's `leave` hauls everyone aboard): it says nothing here. Its "can't wait" line put LEFT BEHIND on the
+  // van's ring at the end of every run with someone still running (2026-12-20, seen in the inside-next mockup's frames; outdoors too).
+  if (b.run) return null;
   return { kind: 'van', key: 'vanCantWait', text: wordOf('vanCantWait', withRide(b, { outside })) };
 }
 
@@ -1552,7 +1558,7 @@ export function playRound(b, rng) {
   const defeated = []; const down = []; const fled = []; const withdrawn = [];
   const result = { lines, actions: [], unanswered: [], defeated, goalDelta: 0, down, fled, withdrawn, heat: 0, neural: 0, ended: null };
   if (!b.drawn) lines.push(...startRound(b, rng));
-  const say = wordless ? silent : (kind, key, slots = {}, extra = {}) => { slots = withRide(b, slots); const l = { kind, key, slots, ...extra, text: lineText(key, slots) }; lines.push(l); return l; };
+  const say = wordless ? silent : (kind, key, slots = {}, extra = {}, textKey = null) => { slots = withRide(b, slots); const l = { kind, key, slots, ...extra, text: lineText(textKey ?? key, slots) }; lines.push(l); return l; };
   // The trigger step's target rules (`who`): the bodies a piece acts on. `st`: the status the piece carries, `from`: its payload.
   // nextInGroup is Contagion's rule (slice 3-iii, 2026-11-17): the first other enemy of the group that is up, without the status and not immune.
   const whoOf = (rule, e, st, from) => {
@@ -2291,7 +2297,7 @@ export function playRound(b, rng) {
     if (b.clock <= 0) { if (b.extras < b.maxExtra) { b.extras += 1; b.arriving.push(reinforceKind(b)); say('clock', 'alarmClock'); } b.clock = CLOCKS.alarm.resetTo; }
   } else {
     b.nextPressure -= alarms * CLOCKS.pressure.alarmBringsForward;
-    if (b.type === 'holdExtract' && b.stage === 0 && b.round >= b.goal.vanRound) { b.stage = 1; b.goal.vanLeaves = b.round + (b.run ? 1 : FIGHT.vanWait); /* a run piles in and goes */ say('van', 'vanIn', { leaves: b.goal.vanLeaves }); }
+    if (b.type === 'holdExtract' && b.stage === 0 && b.round >= b.goal.vanRound) { b.stage = 1; b.goal.vanLeaves = b.round + (b.run ? 1 : FIGHT.vanWait); /* a run piles in and goes */ say('van', 'vanIn', { leaves: b.goal.vanLeaves }, {}, liftKey(b, 'vanIn')); }
   }
 
   // Unanswered threats (for the report): shots not shielded, radio calls not jammed.
@@ -2312,7 +2318,7 @@ export function playRound(b, rng) {
 /** The fight's objective is done: won, or (a hack) broken off on the way out, with the work already finished. The planning odds' `win` and the run's pay read the same thing. */
 export const objectiveDone = (b) => b.end?.result === 'won' || (b.end?.result === 'extracted' && b.type === 'holdHack' && b.stage === 1);
 
-function finish(b, result, key, slots = {}) { slots = withRide(b, slots); b.end = { result, key, text: lineText(key, slots), slots }; return b.end; }
+function finish(b, result, key, slots = {}, textKey = null) { slots = withRide(b, slots); b.end = { result, key, text: lineText(textKey ?? key, slots), slots }; return b.end; }
 
 /** The end checks of a round (spec 15), in the sim's order; sets b.end. Draws only for a runner left behind down on committed. */
 function checkEnd(b, rng, say) {
@@ -2356,7 +2362,7 @@ function checkEnd(b, rng, say) {
   }
   const leave = (who) => {
     // Run and gun: nobody is left behind. Whoever is still outside is hauled aboard as the van goes, the downed carried (2026-12-19).
-    if (b.run) { for (const r of who) r.aboard = true; return finish(b, 'won', 'end.runOut'); }
+    if (b.run) { for (const r of who) r.aboard = true; return finish(b, 'won', 'end.runOut', {}, liftKey(b, 'end.runOut')); }
     // Left behind: standing or down, they are missing (spec 8). On committed a runner left down may not make it.
     for (const r of who) { r.left = true; b.left.push(r.id); }
     if (committed(b)) for (const r of who) if (r.down && !r.dead && rng() < FIGHT.leftDownDeath) { r.dead = true; say('death', 'leftDead', { who: r.handle }, { target: r.id, dead: true }); }
@@ -2370,7 +2376,7 @@ function checkEnd(b, rng, say) {
   // (runfight.js carryDowned picks them up after this round), so the carry is seen, not a body sliding into the van.
   if (b.run && boardingStage(b) && b.round >= b.goal.vanLeaves && outside.some((r) => !r.fightOn) && standing(b).length) {
     b.goal.vanLeaves = b.round + 1;
-    say('van', 'runHeld', { rounds: 1, outside: nameList(outside.filter((r) => !r.fightOn).map((r) => r.handle)) }, { run: true });
+    say('van', 'runHeld', { rounds: 1, outside: nameList(outside.filter((r) => !r.fightOn).map((r) => r.handle)) }, { run: true }, liftKey(b, 'runHeld'));
     return null;
   }
   if (boardingStage(b) && b.round >= b.goal.vanLeaves) return leave([...standing(b), ...outside]);

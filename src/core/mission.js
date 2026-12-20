@@ -11,6 +11,8 @@
 // can put someone at death's door, never dead: only "keep fighting" (the push on of a fight)
 // leaves them dying, and any exit after that still brings them home.
 
+import { insideFloorFor } from './towerfloor.js';
+import { FLOOR_WORDS } from '../data/towers.js';
 import { extrasFor } from './extras.js';
 import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
@@ -428,6 +430,17 @@ export function enterZone(prev) {
   if (ZONES[zone]) {
     am.log.push({ kind: 'zone', text: ZONES[zone].name });
     record(am, { kind: 'zone', zone, text: ZONES[zone].name });
+  }
+  // An inside job (data/towers.js INSIDE_FIGHTS; 2026-12-20, the inside-next mockup's part c): the floor is the job's from the zone inside
+  // on. The watch moves onto it (core/multimap.js runSite) and every fight from here is fought on it. The approach stays on the street.
+  if (zone === 'inside' && !am.insideFloor) {
+    const f = insideFloorFor(am.templateId, am.jobId);
+    if (f) {
+      am.insideFloor = f;
+      const text = FLOOR_WORDS.arrive.replace('{floor}', f.floor);
+      am.log.push({ kind: 'beat', text });
+      record(am, { kind: 'floor', floor: f.floor, title: FLOOR_WORDS.heading.replace('{floor}', f.floor), text });
+    }
   }
   advance(state);
   return state;

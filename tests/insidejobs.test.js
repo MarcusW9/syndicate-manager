@@ -8,7 +8,7 @@ import { createNewGame } from '../src/core/state.js';
 import * as M from '../src/core/mission.js';
 import { addOffer } from '../src/core/jobs.js';
 import { autoStep } from '../src/core/autorun.js';
-import { towerFloor, insideFloorFor } from '../src/core/towerfloor.js';
+import { towerFloor, insideFloorFor, floorSite } from '../src/core/towerfloor.js';
 import { INSIDE_FIGHTS, TOWERS, TOWER_ROOMS } from '../src/data/towers.js';
 import { meetsBar } from '../src/core/towerfloor.js';
 import { stageSpots, stageNeed } from '../src/core/fightmap.js';
@@ -50,13 +50,14 @@ function playOut(s) {
   return { s, lines: events.filter((e) => e.kind === 'battle').flatMap((e) => e.lines ?? []) };
 }
 
-test("the owner's list fights inside on a dig-in; no other job ever does", () => {
+test("the owner's list is played on a floor, a dig-in and a run alike (2026-12-20); no other job ever is", () => {
   assert.deepEqual(Object.keys(INSIDE_FIGHTS).sort(), [...LIST].sort());
   for (const id of LIST) {
     assert.ok(MISSIONS.some((m) => m.id === id && m.district === 'heights'), `${id} is a Glass Heights job`);
-    assert.equal(insideFloorFor(id, 'job-1', 'run'), null, `${id}: Run and gun stays outside`);
-    const f = insideFloorFor(id, 'job-1', 'hold');
-    assert.ok(f && TOWERS[f.tower], `${id}: a dig-in goes inside`);
+    const f = insideFloorFor(id, 'job-1');
+    assert.ok(f && TOWERS[f.tower], `${id}: the job is on a floor`);
+    assert.equal(f.lay, 2, `${id}: laid out for the whole job`);
+    for (const mode of ['hold', 'run', null]) assert.deepEqual(insideFloorFor(id, 'job-1', mode), f, `${id}: the floor is the job's, whatever the way out`);
   }
   for (const m of MISSIONS.filter((x) => !LIST.includes(x.id))) {
     for (const j of ['job-1', 'job-2', 'job-77']) for (const mode of ['hold', 'run', null]) assert.equal(insideFloorFor(m.id, j, mode), null, `${m.id} never fights inside`);
@@ -112,7 +113,7 @@ for (const [i, job] of LIST.entries()) {
     const am = s.activeMission;
     const b = am.battle;
     assert.deepEqual(am.insideFloor, insideFloorFor(job, am.jobId, 'hold'));
-    const floor = towerFloor(am.insideFloor.tower, am.insideFloor.floor, am.insideFloor.room);
+    const floor = floorSite(am.insideFloor);
     assert.deepEqual(b.inside, { floor: am.insideFloor.floor, way: floor.fight.helpWay, ...(am.insideFloor.room ? { room: am.insideFloor.room } : {}) });
     assert.equal(roundView(b).goal.label, { penthouse: 'Hold the study', a_clean_record: 'Hold the records room' }[job] ?? 'Hold the server room');
     assert.equal(b.inside.room, am.insideFloor.room, 'the fight knows its room');
@@ -175,10 +176,11 @@ test('every other fight keeps its words: the yard, the back door; corp is a secu
   assert.equal(kindPlural('corp', { floor: 10 }), 'security officers');
   assert.equal(kindWord('drone', { floor: 10 }), 'drone', 'no inside word: the kind keeps its own');
   assert.equal(enemyName('corp', 2), 'security officer 2');
-  let s = atWayOut(3, 'relay_courier');
+  let s = atWayOut(3, 'after_hours');
   s = M.resolvePending(s, 'run');
   const b = s.activeMission.battle;
   assert.equal(b.inside, undefined);
+  assert.equal(b.ride, null, 'outdoors the ride is the job\'s own (the van)');
   const { lines } = playOut(s);
   assert.ok(!lines.some((l) => /^inside\./.test(l.key ?? '')), 'no inside line outside');
   for (const l of lines.filter((x) => x.helpShot)) assert.match(l.text, /arrives shooting/, 'outdoors the arrival shot keeps its words');
@@ -197,6 +199,8 @@ test('a save from v137 mid-fight round the server room on Penthouse Heist keeps 
   const old = JSON.parse(JSON.stringify(s));
   old.version = 137;
   delete old.activeMission.insideFloor.room;
+  delete old.activeMission.insideFloor.lay; // a floor saved before 2026-12-20 is laid out as it was (lay 1), an office floor
+  delete old.activeMission.insideFloor.home;
   delete old.activeMission.battle.inside.room;
   const loaded = await S.importSave(asFile(old));
   assert.equal(loaded.version, SAVE_VERSION);
@@ -211,6 +215,7 @@ test('a save from v136 mid-fight on a floor loads with its floor on the fight', 
   s = M.resolvePending(s, 'hold');
   const old = JSON.parse(JSON.stringify(s));
   old.version = 136;
+  delete old.activeMission.insideFloor.lay;
   delete old.activeMission.battle.inside;
   delete old.insideSeen;
   const loaded = await S.importSave(asFile(old));

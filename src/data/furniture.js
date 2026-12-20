@@ -51,6 +51,8 @@ export const FURNITURE = {
   barrels: { name: 'Drums', w: 18, h: 9, rooms: ['store', 'garage', 'alley', 'workshop'], cover: true, sides: ['any'] },
   gunLocker: { name: 'Gun locker', w: 14, h: 8, rooms: ['store', 'hall', 'office', 'garage'], cover: true, sides: ['n', 's', 'w', 'e'] },
   safe: { name: 'Safe', w: 10, h: 10, max: 1, rooms: ['office', 'store', 'bedroom'], cover: true, sides: ['n', 's', 'w', 'e'] },
+  // A vault door set in a wall (2026-12-20, Penthouse Heist's study): the round door and its frame, long enough to be full cover.
+  vaultDoor: { name: 'Vault door', w: 26, h: 10, max: 1, turns: true, rooms: ['office', 'bedroom'], cover: true, sides: ['n', 's', 'w', 'e'] },
   // ---- the body shop ----
   ripperChair: { name: 'Ripperdoc chair', w: 16, h: 30, max: 1, rooms: ['clinic', 'lab'], cover: false, sides: ['any'] },
   vat: { name: 'Grow vat', w: 14, h: 14, rooms: ['clinic', 'lab'], cover: true, sides: ['any'] },
@@ -60,6 +62,11 @@ export const FURNITURE = {
   shrine: { name: 'Shrine', w: 14, h: 8, max: 1, rooms: ['shrine', 'dining', 'parlour', 'hall', 'bedroom', 'kitchen', 'store'], cover: false, sides: ['n', 'w', 'e'] },
   aquarium: { name: 'Fish tank', w: 26, h: 8, max: 1, rooms: ['parlour', 'dining', 'office', 'bar'], cover: true, sides: ['n', 's', 'w', 'e'] },
   plant: { name: 'Potted plant', w: 9, h: 9, rooms: ['office', 'dining', 'parlour', 'bedroom', 'hall', 'bar'], cover: false, sides: ['any'] },
+  // A hanging scroll on the wall (2026-12-20, Penthouse Heist: the vault is behind it). Not cover.
+  scrollPainting: { name: 'Scroll painting', w: 14, h: 4, max: 1, turns: true, rooms: ['office', 'bedroom', 'parlour', 'hall', 'shrine'], cover: false, sides: ['n', 's', 'w', 'e'] },
+  // A penthouse's pieces (2026-12-20): a long dining table with its chairs, and a double bed.
+  diningTable: { name: 'Dining table', w: 36, h: 18, max: 1, rooms: ['dining', 'hall'], cover: true, sides: ['any'] },
+  bed: { name: 'Double bed', w: 26, h: 30, max: 1, rooms: ['bedroom'], cover: true, sides: ['n', 'w', 'e'] },
   rug: { name: 'Rug', w: 30, h: 20, max: 1, rooms: ['bedroom', 'parlour', 'office', 'hall'], cover: false, sides: ['any'], flat: true },
   washer: { name: 'Washing machines', w: 24, h: 10, rooms: ['bathroom', 'store', 'hall', 'kitchen'], cover: true, sides: ['n', 's', 'w', 'e'] },
   toilet: { name: 'Toilet', w: 8, h: 11, max: 1, rooms: ['bathroom'], cover: false, sides: ['n', 's', 'w', 'e'] },
