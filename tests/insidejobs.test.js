@@ -56,7 +56,7 @@ test("the owner's list is played on a floor, a dig-in and a run alike (2026-12-2
     assert.ok(MISSIONS.some((m) => m.id === id && m.district === 'heights'), `${id} is a Glass Heights job`);
     const f = insideFloorFor(id, 'job-1');
     assert.ok(f && TOWERS[f.tower], `${id}: the job is on a floor`);
-    assert.equal(f.lay, 2, `${id}: laid out for the whole job`);
+    assert.equal(f.lay, 3, `${id}: laid out for the whole job`);
     for (const mode of ['hold', 'run', null]) assert.deepEqual(insideFloorFor(id, 'job-1', mode), f, `${id}: the floor is the job's, whatever the way out`);
   }
   for (const m of MISSIONS.filter((x) => !LIST.includes(x.id))) {
@@ -225,4 +225,78 @@ test('a save from v136 mid-fight on a floor loads with its floor on the fight', 
   const fresh = JSON.parse(JSON.stringify(createNewGame({ seed: 2, startCrew: 'fresh' })));
   fresh.version = 136; delete fresh.insideSeen;
   assert.equal((await S.importSave(asFile(fresh))).insideSeen, false);
+});
+
+test('a job\'s floor (lay 3) keeps the enemies\' spots 40 or more from the crew\'s lift, for every crew it may stage, on every tower', () => {
+  for (const t of Object.keys(TOWERS)) {
+    for (const [room, home, floors] of [['server', false, Array.from({ length: 53 }, (_, i) => 8 + i)], ['records', false, [42]], ['study', true, [71]]]) {
+      for (const f of floors) {
+        const site = floorSite({ tower: t, floor: f, room, lay: 3, ...(home ? { home } : {}) });
+        assert.deepEqual(site.fight.keepOff, { at: site.points.van, r: 40 });
+        for (const crew of [2, 3, 4, 5, 6]) {
+          const sp = stageSpots(site, 'target', stageNeed(crew));
+          for (const g of sp.guards) assert.ok(Math.hypot(g.at[0] - sp.van[0], g.at[1] - sp.van[1]) >= 40, `${t} ${f} ${room} crew ${crew}: an enemy spot ${g.at} by the lift`);
+        }
+      }
+    }
+  }
+});
+
+test('a save from v139 mid-fight keeps its lay-2 floor and the fight\'s spots (v140)', async () => {
+  let s = atWayOut(3, 'data_pull');
+  s = M.resolvePending(s, 'hold');
+  const old = JSON.parse(JSON.stringify(s));
+  old.version = 139;
+  old.activeMission.insideFloor.lay = 2;
+  const spots = JSON.stringify(old.activeMission.battle.spots);
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission.insideFloor.lay, 2);
+  assert.equal(JSON.stringify(loaded.activeMission.battle.spots), spots);
+  assert.equal(floorSite(loaded.activeMission.insideFloor).fight.keepOff, undefined, 'a lay-2 floor is laid out as it was');
+});
+
+test('a sniper through the glass (lay 3): the perch is across the street from the glass nearest the enemies\' post, outside the floor', () => {
+  for (const t of Object.keys(TOWERS)) {
+    const ring = TOWERS[t].outline ?? (({ x, y, w, h }) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]])(TOWERS[t].F);
+    const inside = ([x, y]) => { let n = false; ring.forEach(([x1, y1], i) => { const [x2, y2] = ring[(i + 1) % ring.length]; if ((y1 > y) !== (y2 > y) && x < x1 + ((y - y1) * (x2 - x1)) / (y2 - y1)) n = !n; }); return n; };
+    for (let f = 8; f <= 60; f += 4) {
+      const site = floorSite({ tower: t, floor: f, lay: 3 });
+      const [[x1, y1], [x2, y2]] = site.fight.glass;
+      assert.ok(ring.some(([x, y]) => x === x1 && y === y1) && ring.some(([x, y]) => x === x2 && y === y2), `${t} ${f}: the pane is a face of the glass`);
+      assert.ok(!inside(site.points.perch), `${t} ${f}: the perch ${site.points.perch} is outside the floor`);
+      const old = floorSite({ tower: t, floor: f, lay: 2 });
+      assert.deepEqual(old.points.perch, old.points.van, 'a floor saved before keeps its perch at the lift');
+      assert.equal(old.fight.glass, undefined);
+    }
+  }
+});
+
+test('a sniper on a job\'s floor fires from the next tower in the feed and on the map; a drone keeps the street\'s words', () => {
+  const said = { rifle: 0, drone: 0 };
+  for (const kit of ['rifle', 'drone']) {
+    for (let seed = 1; seed <= 8; seed++) {
+      let s = createNewGame({ seed, startCrew: 'fresh' });
+      s.crew[3].gear.weapon = { uid: 'gT', type: kit === 'rifle' ? 'rifle' : 'smg', tier: 'standard' };
+      if (kit === 'drone') s.crew[3].gear.bag = [{ at: [0, 0], item: { uid: 'gD', type: 'drone', tier: 'standard' } }];
+      s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = []; addOffer(s, 'data_pull');
+      s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', { overwatch: { id: s.crew[3].id, kit } });
+      assert.ok(s.activeMission, `${kit}: on overwatch`);
+      const am = s.activeMission;
+      am.step = am.queue.findIndex((q) => q.type === 'zone' && q.zone === 'out'); am.wentLoud = true; M.queueBreakout(am);
+      for (let g = 0; g < 10 && !s.activeMission.pending && !s.activeMission.done; g++) s = autoStep(s, { force: true });
+      if (s.activeMission.pending?.kind !== 'wayout') continue;
+      s = M.resolvePending(s, 'hold');
+      const b = s.activeMission.battle;
+      assert.ok(b.spots.glass, 'the pane on the fight');
+      const lines = playOut(s).lines.filter((l) => l.kind === 'overwatch' && /^overwatch(Hit|Miss|Crack|Out)$/.test(l.key));
+      for (const l of lines) {
+        if (kit === 'rifle') assert.match(l.text, /fires from the next tower/, l.text);
+        else assert.match(l.text, /takes a covering shot/, l.text);
+        said[kit]++;
+      }
+    }
+  }
+  assert.ok(said.rifle >= 4, `rifle lines ${said.rifle}`);
+  assert.ok(said.drone >= 2, `drone lines ${said.drone}`);
 });

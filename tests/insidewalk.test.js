@@ -44,7 +44,7 @@ test('the floor is the job\'s from the zone inside: the way in stays on the stre
     s = M.enterZone(s);
     const am = s.activeMission;
     assert.deepEqual(am.insideFloor, insideFloorFor(job, am.jobId), job);
-    assert.equal(am.insideFloor.lay, 2);
+    assert.equal(am.insideFloor.lay, 3);
     assert.equal(runSite(am, tpl), floorSite(am.insideFloor), 'the map is the floor');
     const ev = am.events.at(-1);
     assert.equal(ev.kind, 'floor');
@@ -59,9 +59,9 @@ test('the floor is the job\'s from the zone inside: the way in stays on the stre
 test('a job\'s floor puts the target away from the lift, and lights and frames the way between them', () => {
   for (const t of Object.keys(TOWERS)) {
     const lift = TOWERS[t].ways.find((w) => w.kind === 'lift').at;
-    for (const room of ['server', 'study', 'records']) {
+    for (const [room, lay] of [['server', 2], ['study', 2], ['records', 2], ['server', 3], ['study', 3], ['records', 3]]) {
       for (let f = 1; f <= 120; f += 7) {
-        const site = floorSite({ tower: t, floor: f, room, lay: 2 });
+        const site = floorSite({ tower: t, floor: f, room, lay });
         const T = site.rooms.find((q) => q.id === site.fight.target);
         assert.ok(Math.hypot(T.x + T.w / 2 - lift[0], T.y + T.h / 2 - lift[1]) >= RUN_APART, `${t} ${f} ${room}: the target ${RUN_APART} or more from the lift`);
         const g = site.fight.ground;

@@ -3557,6 +3557,19 @@ svg.fs-jolt { animation: fs-jolt 0.3s linear; }
 /* Overwatch (2026-11-20, Ability Lab picks): the perch's pips, the rifle's glint and laser and crack, the drone's strafe. */
 /* The sniper (2026-12-09, owner's pick "Scope marks the next target"): the scope settles on the target before the shot; HEADSHOT on a strong hit. */
 .fs-scope { pointer-events: none; }
+/* A sniper through the glass (2026-12-20, design log "A sniper through the glass"): the pane's crack where each shot crossed it (stays for the
+   fight), and the scope's round view of the target in the map's corner while the shot settles. */
+.sp-nexttower__window { fill: #13202d; stroke: var(--accent-2); stroke-width: 0.7; }
+.sp-nexttower__label { font-size: 6.5px; fill: #9fd6e3; }
+.fs-pane-crack { fill: none; stroke: #cfefff; stroke-width: 0.6; opacity: 0.9; pointer-events: none; }
+.fs-pane-crack__hole { fill: #cfefff; stroke: none; }
+.fs-scopeview { position: absolute; right: 10px; top: 22%; z-index: 6; border-radius: 50%; overflow: hidden; background: #05080c; border: 2px solid var(--accent-2); box-shadow: 0 0 0 3px #05080c, 0 0 18px rgba(61, 232, 216, 0.35); pointer-events: none; animation: fs-scopeview 0.25s ease-out; }
+.fs-scopeview__map { display: block; width: 100%; height: 100%; }
+.fs-scopeview__reticle { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fs-scopeview__reticle circle:first-child { fill: none; stroke: rgba(0, 0, 0, 0.55); stroke-width: 10; }
+.fs-scopeview__reticle path, .fs-scopeview__dot { fill: none; stroke: #ff5a6e; stroke-width: 0.8; }
+@keyframes fs-scopeview { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fs-scopeview { animation: none; } }
 .fs-scope__ring, .fs-scope__ticks { fill: none; stroke: #f2d541; stroke-width: 0.9; transform-box: view-box; transform-origin: 0 0; animation: fs-scope 0.52s ease-out forwards; }
 @keyframes fs-scope { from { transform: scale(1.7); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
 .fs-float.is-headshot { font-size: 7px; fill: #f2d541; }

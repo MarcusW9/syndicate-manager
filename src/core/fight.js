@@ -1425,6 +1425,9 @@ const insideKey = (b, key) => (b.inside ? `inside.${key}.${b.inside.way === 'sta
 /** The van's line on a tower floor, where the ride is the passenger lift (2026-12-20, the inside-next mockup's part b): `inside.vanIn`,
  *  `inside.runHeld`, `inside.end.runOut`, `inside.vanEarly`; the line keeps its key, so the stage still finds it. Null off a floor. */
 const liftKey = (b, key) => (b.inside && b.ride === 'lift' ? `inside.${key}` : null);
+/** A sniper through the glass (2026-12-20): on a job's floor (lay 3, the pane on b.spots.glass) the long rifle fires from the next tower, and its
+ *  covering shot says so (`inside.overwatchHit` and the rest); a drone, and a floor saved before, keep the street's words. */
+const glassKey = (b, ow, key) => (b.inside && b.spots?.glass && ow.kit === 'rifle' ? `inside.${key}` : null);
 
 /**
  * Begin the next round: arrivals, the standby going out, someone climbing back out of the van, the van
@@ -1803,13 +1806,13 @@ export function playRound(b, rng) {
       if (sniper) ow.shots = (ow.shots ?? 0) + 1; // toward the perch being spotted (FIGHT.sniper.spotAfter)
       ow.loud = true; result.neural += ow.neural ?? 0; b.quiet = false; // a gun from overwatch (rifle or drone): not a ghost fight
       const x = roll(ow.value, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.overwatchStep + FIGHT.cover[coverOf(b, e)], strongMargin());
-      if (!x.ok) say('overwatch', 'overwatchMiss', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: false, damage: 0, roll: rollOf(x) });
+      if (!x.ok) say('overwatch', 'overwatchMiss', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: false, damage: 0, roll: rollOf(x) }, glassKey(b, ow, 'overwatchMiss'));
       else {
         const pz = pierce(e, false);
         const landedHit = landHit(e, hitOf(ow.damage), x.strong, pz.used, rng);
         const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }); fall(e, null); }
-        else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked });
+        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }, glassKey(b, ow, 'overwatchOut')); fall(e, null); }
+        else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked }, glassKey(b, ow, dmg === 0 ? 'overwatchCrack' : 'overwatchHit'));
         if (pz.double) shatter(e, ow.id, ow.handle, null);
       }
     }

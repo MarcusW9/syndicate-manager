@@ -1,6 +1,6 @@
 # Inside floors after the lift: what comes next (2026-12-20)
 
-`drafts/PLAN-map-variety.md` phase 5 still has three features that aren't built. They are mocked up here for the owner to choose from, along with a fix for enemies standing by the crew's lift. **Nothing here is built.**
+`drafts/PLAN-map-variety.md` phase 5 still has three features that aren't built. They are mocked up here for the owner to choose from, along with a fix for enemies standing by the crew's lift. **The owner picked (2026-12-20):** the lift fix, the dark on the walk and the sniper as picture only are **built** (save v140); glass cover is **planned** (`drafts/PLAN-map-variety.md`, "Glass as cover: the plan"). The frames below are the proposals as mocked up.
 
 Each frame is the real game, served by Vite, on a real job stepped to the moment shown. The proposal is staged in the page over the game's own modules and markup, for example by redrawing the dark, moving a token or drawing a pane. The game's files are unchanged. To regenerate, run `node docs/mockups/2026-12-20-inside-after-lift/capture.mjs` from the repository root. Add `a`, `b` or `c` to capture one part (each takes about a minute).
 

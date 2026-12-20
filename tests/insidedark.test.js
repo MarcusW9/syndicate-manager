@@ -126,3 +126,28 @@ test('a tall map holds the whole ground; a wide one (a phone on its side, a tabl
   assert.ok(closer > 0, 'closer than the whole ground on some floors');
   assert.equal(fightSpan(SITES.generic, 1.5), null);
 });
+
+test('the dark on the walk (lay 2 on): lit only where the crew has been, rooms glimpsed as they pass, the target lit once they are in', async () => {
+  const { walkSeen, walkReach, walkRoute, walkDarkInner } = await import('../src/ui/siteplan.js');
+  const { floorSite: fs } = await import('../src/core/towerfloor.js');
+  const { TOWER_ROOMS: R } = await import('../src/data/towers.js');
+  let glassWhole = 0;
+  for (const tower of ['core', 'slab', 'corner', 'side']) {
+    for (const floor of [9, 16, 31, 47, 60]) {
+      const site = fs({ tower, floor, lay: 3 });
+      const route = walkRoute(site);
+      const end = walkReach(site, route.at(-1));
+      const start = walkSeen(site, 0);
+      assert.deepEqual(start.lit, [], `${tower} ${floor}: no room lit at the lift`);
+      assert.deepEqual(start.at, route[0]);
+      const done = walkSeen(site, end + 1);
+      assert.ok(done.lit.includes(site.fight.target), `${tower} ${floor}: the target room lit once they are in`);
+      const half = walkSeen(site, end / 2);
+      for (const g of done.glimpsed) { const q = site.rooms.find((x) => x.id === g.id); assert.equal(g.whole, !!R[q.kind]?.glass); if (g.whole) glassWhole++; }
+      // Reach only grows: what was seen halfway is still seen at the end.
+      for (const g of half.glimpsed) assert.ok(done.glimpsed.some((x) => x.id === g.id) || done.lit.includes(g.id));
+      assert.match(walkDarkInner(site, half), /^<defs>.*<rect class="sp-dark"/s);
+    }
+  }
+  assert.ok(glassWhole > 0, 'some glass room is glimpsed whole');
+});

@@ -205,6 +205,12 @@ export const FIGHT_TEXT = {
   'inside.helpShotHit.stairs': '{who} fires from the doorway and hits {enemy} hard before the door stops swinging.',
   'inside.helpShotSavesHit.stairs': '{who} fires from the doorway and hits {enemy} hard, the one who put {target} down.',
   // The lift is the van on a floor (2026-12-20, the inside-next mockup's part b; core/fight.js liftKey): the line keeps the van's key.
+  // A sniper through the glass (2026-12-20, the owner's pick of docs/mockups/2026-12-20-inside-after-lift/ part b; writer-reviewed): on a job's
+  // floor the long rifle's covering shot comes from the next tower (core/fight.js glassKey). A drone keeps the street's words.
+  'inside.overwatchHit': '{who} fires from the next tower and catches {enemy} through the glass.',
+  'inside.overwatchMiss': '{who} fires from the next tower and misses {enemy}. The glass cracks.',
+  'inside.overwatchCrack': "{who} fires from the next tower and cracks {enemy}'s armour through the glass.",
+  'inside.overwatchOut': '{who} fires from the next tower and puts {enemy} out of the fight.',
   'inside.vanIn': 'The passenger lift reaches the floor: the planned way out. Everyone makes for it, and its doors close at the end of round {leaves}.',
   'inside.vanEarly': 'The lift comes up early: it reaches the floor at the end of round {round}. This is the planned way out, not a new threat.',
   'inside.runHeld': 'The lift doors stay open while they get {outside} in.',

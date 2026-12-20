@@ -335,8 +335,12 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     } else if (rule === 'overwatch' && l.guard != null) {
       // Overwatch (owner, 2026-11-20): the rifle's glint, laser and crack, or the drone's strafe; the pips at the perch are the uses left. The hit lands at `hitAt`.
       const drone = l.kit === 'drone'; const owMs = drone ? MS.droneOw : MS.rifleOw;
+      // On a job's floor (lay 3) the sniper is in the next tower (stage.glass, the pane): the camera takes in the perch for the shot only.
+      const across = !drone && !!stage.glass && units[enemyId(l.guard)];
+      if (across) push({ do: 'camera', focus: ['perch', enemyId(l.guard)] });
       push({ do: 'fire', from: 'perch', to: enemyId(l.guard), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, kit: l.kit ?? null, sniper: !!l.sniper, uses: l.owLeft ?? null, of: l.owUses ?? null, hitAt: ms(owMs * (drone ? 0.62 : 0.96)), dur: ms(owMs) });
       adv(owMs + MS.gap);
+      if (across) push({ do: 'camera', focus: null });
     } else if (rule === 'shot' && l.key === 'flanked') {
       push({ do: 'flank', id: l.targetId, by: enemyId(l.guard), dur: ms(MS.flank) });
       adv(MS.flank);
@@ -680,6 +684,9 @@ export function createStage(svg, deps) {
   // Cover marks and bodies sit under the tokens.
   let ground = svg.querySelector('.fs-ground');
   if (!ground) { ground = node('g', { class: 'fs-ground' }); tokens.before(ground); }
+  // The pane's cracks from a sniper in the next tower (2026-12-20): their own layer under the cover marks, kept for the whole fight.
+  let panes = svg.querySelector('.fs-panes');
+  if (!panes) { panes = node('g', { class: 'fs-panes' }); ground.before(panes); }
   const foes = new Map();
   let drawn = {}; // { [unitId]: { at, stance } }
   let points = null;
@@ -1517,6 +1524,7 @@ export function createStage(svg, deps) {
       for (let i = 0; i < 3; i++) setTimeout(() => { gone(node('line', { class: 'fs-bolt', x1: hover[0], y1: hover[1], x2: end[0] + (i - 1) * 3, y2: end[1] }), 180); flash(end, 'fs-spark'); }, s.dur * (0.3 + i * 0.1));
       return;
     }
+    if (points?.glass) throughGlass(a, end, s, b); // a job's floor: the shot comes through the glass from the next tower
     if (s.sniper) { sniperShot(a, end, s, T); return; }
     const glint = gone(node('g', { transform: `translate(${a[0]} ${a[1]})` }), T(560) + 100); glint.append(node('path', { class: 'fs-glint', d: 'M0 -7V7M-7 0H7' }));
     glint.firstChild.style.animationDuration = `${T(560)}ms`;
@@ -1536,6 +1544,41 @@ export function createStage(svg, deps) {
     if (head) setTimeout(() => cinema(true), Math.max(0, s.hitAt - T(420)));
     setTimeout(() => { gone(node('line', { class: 'fs-tracer is-burst', x1: a[0], y1: a[1], x2: end[0], y2: end[1] }), 220); gone(node('circle', { class: 'fs-crack', cx: end[0], cy: end[1], r: 4 }), 700); if (s.strong && s.hit) float([end[0], end[1] - 14], word('stage.headshot'), 'is-headshot'); }, s.hitAt - 40);
     if (head) setTimeout(() => cinema(false), s.dur);
+  }
+  // A sniper through the glass (2026-12-20, the owner's pick "Picture only" of docs/mockups/2026-12-20-inside-after-lift/ part b): on a job's
+  // floor the perch is a window in the next tower (core/towerfloor.js nextTower). As the shot lands, the pane cracks where the shot crossed it,
+  // and the crack stays for the fight (its own layer, .fs-panes, cleared when the fight resets); while the scope settles, a round view of the target under the
+  // crosshair sits in the map's corner. Picture only.
+  function throughGlass(a, end, s, b = end) {
+    const [p, q] = points.glass;
+    const d = [end[0] - a[0], end[1] - a[1]]; const e = [q[0] - p[0], q[1] - p[1]];
+    const den = d[0] * e[1] - d[1] * e[0];
+    if (Math.abs(den) > 1e-6) {
+      const t = ((p[0] - a[0]) * e[1] - (p[1] - a[1]) * e[0]) / den; const u = ((p[0] - a[0]) * d[1] - (p[1] - a[1]) * d[0]) / den;
+      if (t > 0 && t < 1 && u >= 0 && u <= 1) {
+        const at = [a[0] + d[0] * t, a[1] + d[1] * t];
+        setTimeout(() => {
+          if (!svg.isConnected) return;
+          const c = node('g', { class: 'fs-pane-crack', transform: `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})` });
+          const spin = (Math.abs(at[0] * 7 + at[1] * 3) % 10) / 10; // the same crack for the same hole, a different one for the next
+          for (let i = 0; i < 7; i++) { const g = (i / 7 + spin) * Math.PI * 2; const r = 4 + (i % 3) * 2.2; c.append(node('path', { d: `M0 0L${(Math.cos(g) * r).toFixed(1)} ${(Math.sin(g) * r).toFixed(1)}l${(Math.cos(g + 0.6) * 2).toFixed(1)} ${(Math.sin(g + 0.6) * 2).toFixed(1)}` })); }
+          c.append(node('circle', { r: 2.6 }), node('circle', { class: 'fs-pane-crack__hole', r: 1 }));
+          panes.append(c);
+        }, Math.max(0, s.hitAt - 60));
+      }
+    }
+    if (deps.reduced() || !(s.dur > 0) || typeof document === 'undefined') return;
+    const mapEl = svg.parentElement; const box = svg.getBoundingClientRect();
+    if (!mapEl || !(box.width > 0)) return;
+    const size = Math.round(Math.min(box.width, box.height) * 0.34);
+    const view = document.createElement('div'); view.className = 'fs-scopeview'; view.setAttribute('aria-hidden', 'true');
+    view.style.width = view.style.height = `${size}px`;
+    const copy = svg.cloneNode(true); copy.querySelector('.sp-darkwrap')?.remove(); copy.removeAttribute('class'); copy.classList.add('siteplan', 'is-fight', 'fs-scopeview__map'); copy.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;margin:0';
+    copy.setAttribute('viewBox', `${b[0] - 20} ${b[1] - 20} 40 40`); // on the target, not where a miss lands copy.removeAttribute('role'); copy.removeAttribute('aria-label');
+    view.append(copy);
+    view.insertAdjacentHTML('beforeend', '<svg class="fs-scopeview__reticle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49"/><path d="M50 8V42M50 58V92M8 50H42M58 50H92"/><circle class="fs-scopeview__dot" cx="50" cy="50" r="2"/></svg>');
+    mapEl.append(view);
+    setTimeout(() => view.remove(), s.hitAt + 380);
   }
   // The perch under fire (2026-12-09, FIGHT.sniper). The perch is off the map's top edge: its tower, a red tracer up from the guard, then a spark
   // (MISSED), a red ring and the HP lost, or the sniper knocked off it (the tower tips and goes dark).
@@ -2164,6 +2207,7 @@ export function createStage(svg, deps) {
       for (const g of foes.values()) g.remove();
       foes.clear();
       ground.replaceChildren();
+      panes.replaceChildren();
       cinema(false);
       for (const id of Object.keys(drawn)) if (!id.startsWith('e:')) { deps.pin(id, null); setStance(id, null); deps.tok(id)?.querySelector(':scope > .fs-hpbar')?.remove(); }
       drawn = {};
