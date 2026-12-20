@@ -33,7 +33,7 @@ import { DILEMMAS } from '../data/dilemmas.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { noteBowJob } from './specialisations.js';
 import { ZONES } from '../data/incidents.js';
-import { lineText, nameList, chanceWord } from './fighttext.js';
+import { lineText, nameList, chanceWord, enemyLabel } from './fighttext.js';
 import * as Fight from './fight.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
@@ -49,6 +49,12 @@ export const fightTypeOf = (templateId) => FIGHT_JOBS[templateId] ?? null;
 // A pin from Surge Arrow is drawn as its own look, 'shorted' (2026-12-07, the owner's pick "Spark crawl and blackout"): the rule is the same pin.
 // knocked: Knocked Back (the shotgun's, 2026-12-17), not a status to the rules but drawn as one while it lasts (the cover badge a step down).
 const statusesOf = (e) => { if (e.out || e.fled) return {}; const st = Fight.STATUSES.filter((x) => x !== 'infected' && e[x]).map((x) => (x === 'pinned' && e.pinned.payload === 'surgeArrow' ? 'shorted' : x)); if (e.knocked != null && e.cover !== 'open') st.push('knocked'); return st.length ? { st } : {}; };
+/** Everyone's health for a fight's call-in card (ui/jobscreen.js fightHealth): the crew, then each enemy by its own name ("Security officer 1", "Drone 2"). */
+export const callinFight = (b) => {
+  const snap = fightSnapshot(b);
+  const kindOf = new Map(b.enemies.map((e) => [e.n, e.kind]));
+  return { runners: snap.runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: snap.guards.map((g) => ({ n: g.n, name: enemyLabel(kindOf.get(g.n), g.n, b.inside), hp: g.hp, max: g.max, out: g.out })) };
+};
 export const fightSnapshot = (b) => ({
   // hpExact/maxExact (2026-11-19): the HP itself, for the map's draining bar; hp/max stay in whole hpUnits for older readers and saved reports.
   guards: b.enemies.map((e) => ({ n: e.n, hp: Fight.hpUnits(e.hp), max: Fight.hpUnits(e.max), hpExact: Math.max(0, e.hp), maxExact: e.max, out: e.out || e.fled, ...(e.absorb > 0 ? { plate: e.absorb } : {}), ...(e.infected && !e.out && !e.fled ? { infected: true } : {}), ...statusesOf(e) })),
@@ -85,7 +91,7 @@ export function stageOf(b, actions = null) {
       door = [Math.round(near[0] + (dx / L) * 40), Math.round(near[1] + (dy / L) * 40)];
     } else door = p.van;
   }
-  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), ...(b.run ? { run: true } : {}), units }; // run: the map's letterbox while it plays (ui/siteplan.js)
+  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), ...(b.spots?.glass ? { glass: b.spots.glass } : {}), ...(b.run ? { run: true } : {}), units }; // run: the map's letterbox while it plays (ui/siteplan.js)
 }
 
 /** The screens' view of any fight: engine 2 as the snapshot, engine 1 as it is. */
@@ -558,7 +564,7 @@ export function describeFightPending(state) {
   const snap = fightSnapshot(b);
   return {
     kind: 'dilemma', text: lineText(`dilemma.${am.pending.id}.changed`, am.pending.slots), choices: fightChoices(am.pending, b).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : null })),
-    standby: null, outside: pendingOutside(am), fight: { runners: snap.runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: snap.guards.map((g) => ({ n: g.n, hp: g.hp, max: g.max, out: g.out })) },
+    standby: null, outside: pendingOutside(am), fight: callinFight(b),
   };
 }
 

@@ -180,15 +180,93 @@ export function floorTag(site) {
  * seen wherever they stand. Picture only: no rule reads it, nothing is stored; it is part of the map's markup, so a redraw keeps it.
  */
 export function darkSvg(site, H = 240) {
+  const inner = darkInner(site, H);
+  return inner ? `<g class="sp-darkwrap" aria-hidden="true">${inner}</g>` : '';
+}
+const DARK_BOX = (H) => [-120, -120, W + 240, H + 240]; // past the edge, as far as any camera looks
+const darkMask = (id, H, holes) => {
+  const [x, y, w, h] = DARK_BOX(H);
+  return `<defs><filter id="${id}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <mask id="${id}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>
+    <g filter="url(#${id}-soft)" fill="#000">${holes}</g></mask></defs>
+    <rect class="sp-dark" x="${x}" y="${y}" width="${w}" height="${h}" mask="url(#${id})"/>`;
+};
+/** The fight's dark (inside the .sp-darkwrap group): its ground lit, a little light at each way in and the help's door. */
+function darkInner(site, H) {
   const g = site?.inside ? site.fight?.ground : null;
   if (!g) return '';
-  const id = `sp-lit-${site.tower ?? 'floor'}-${site.floor ?? 0}`;
   const doors = [...(site.fight.entrances ?? []), ...(site.fight.helpDoor ? [site.fight.helpDoor] : [])];
-  const [x, y, w, h] = [-120, -120, W + 240, H + 240]; // past the edge, as far as any camera looks
-  return `<g class="sp-darkwrap" aria-hidden="true"><defs><filter id="${id}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
-    <mask id="${id}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>
-    <g filter="url(#${id}-soft)" fill="#000"><rect x="${g.x + 2}" y="${g.y + 2}" width="${g.w - 4}" height="${g.h - 4}"/>${doors.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="13" opacity="0.7"/>`).join('')}</g></mask></defs>
-    <rect class="sp-dark" x="${x}" y="${y}" width="${w}" height="${h}" mask="url(#${id})"/></g>`;
+  return darkMask(`sp-lit-${site.tower ?? 'floor'}-${site.floor ?? 0}`, H,
+    `<rect x="${g.x + 2}" y="${g.y + 2}" width="${g.w - 4}" height="${g.h - 4}"/>${doors.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="13" opacity="0.7"/>`).join('')}`);
+}
+
+/**
+ * The dark on the walk (2026-12-20, the owner's pick of docs/mockups/2026-12-20-inside-after-lift/ part a; design log "The dark before a
+ * fight"): on a floor laid out for the whole job (lay 2 on), before any fight, the floor is dark but for what the crew has seen. Picture
+ * only: worked out from how far along the walk the crew has come (`reach`, 0 at the lift's doors to the end of the walk into the target
+ * room), nothing stored. walkRoute: the walk in, the lift's doors to the middle of the target room.
+ */
+export const walkRoute = (site) => [...site.paths.inside, ...site.paths.target.slice(1)];
+const LIT = { lobby: 22, band: 24, pool: 22, pass: 24 };
+const segOff = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; const L = dx * dx + dy * dy || 1; const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
+/** How far along the walk (walkRoute) a point is: the distance from the lift's doors to where it meets the route, the nearest leg. */
+export function walkReach(site, pt) {
+  const r = walkRoute(site);
+  let best = Infinity, at = 0, run = 0;
+  for (let i = 1; i < r.length; i++) {
+    const [a, b] = [r[i - 1], r[i]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const k = Math.max(0, Math.min(1, ((pt[0] - a[0]) * (b[0] - a[0]) + (pt[1] - a[1]) * (b[1] - a[1])) / (l * l)));
+    const d = Math.hypot(pt[0] - a[0] - k * (b[0] - a[0]), pt[1] - a[1] - k * (b[1] - a[1]));
+    if (d < best - 0.01) { best = d; at = run + k * l; }
+    run += l;
+  }
+  return at;
+}
+/** What the crew has seen with `reach` walked: the stretch walked (points), where they are, the rooms they stand in (lit), and the rooms
+ *  glimpsed: a solid room through a door they passed (a wedge through it), a glass room (TOWER_ROOMS glass) whole as they pass its glass. */
+export function walkSeen(site, reach) {
+  const r = walkRoute(site);
+  const walked = [r[0]]; let left = reach; let at = r[0];
+  for (let i = 1; i < r.length && left > 0; i++) {
+    const [a, b] = [r[i - 1], r[i]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const k = Math.min(1, left / l);
+    at = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; walked.push(at); left -= l;
+  }
+  const near = (p, d) => walked.length < 2 ? Math.hypot(p[0] - walked[0][0], p[1] - walked[0][1]) <= d : walked.slice(1).some((b, i) => segOff(p, walked[i], b) <= d);
+  const inRoom = (q, p) => p[0] > q.x + 4 && p[0] < q.x + q.w - 4 && p[1] > q.y + 4 && p[1] < q.y + q.h - 4;
+  const lit = site.rooms.filter((q) => walked.some((p) => inRoom(q, p))).map((q) => q.id);
+  const byGlass = (q) => TOWER_ROOMS[q.kind]?.glass && [[q.x, q.y], [q.x + q.w, q.y], [q.x, q.y + q.h], [q.x + q.w, q.y + q.h], q.door].some((c, i, cs) => near(c, LIT.pass) || (i < 4 && near([(c[0] + cs[(i + 1) % 4][0]) / 2, (c[1] + cs[(i + 1) % 4][1]) / 2], LIT.pass)));
+  const glimpsed = site.rooms.filter((q) => !lit.includes(q.id) && (near(q.door, LIT.pass) || byGlass(q))).map((q) => ({ id: q.id, whole: !!TOWER_ROOMS[q.kind]?.glass }));
+  return { walked, at, lit, glimpsed };
+}
+/** The walk's dark (inside the .sp-darkwrap group): the lift's lobby, a band along the stretch walked, a pool round the crew and any room
+ *  they stand in lit; the rooms glimpsed at about half dark; the rest as dark as beyond a fight's ground. */
+export function walkDarkInner(site, seen, H = 240) {
+  const rooms = new Map(site.rooms.map((q) => [q.id, q]));
+  const wedge = (q) => {
+    const [dx, dy] = q.door; const across = q.side === 'n' || q.side === 's';
+    const inward = across ? [0, Math.sign(q.y + q.h / 2 - dy)] : [Math.sign(q.x + q.w / 2 - dx), 0];
+    const side = across ? [1, 0] : [0, 1]; const depth = across ? q.h : q.w; const far = Math.min(across ? q.w : q.h, 60) / 3;
+    const P = (u, v) => `${dx + side[0] * u + inward[0] * v},${dy + side[1] * u + inward[1] * v}`;
+    return `<polygon points="${P(-5, -2)} ${P(5, -2)} ${P(far, depth)} ${P(-far, depth)}"/>`;
+  };
+  const box = (q) => `<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`;
+  const [l0] = seen.walked;
+  const holes = `<circle cx="${l0[0]}" cy="${l0[1]}" r="${LIT.lobby}"/>`
+    + (seen.walked.length > 1 ? `<polyline points="${seen.walked.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#000" stroke-width="${LIT.band}" stroke-linecap="round" stroke-linejoin="round"/>` : '')
+    + `<circle cx="${seen.at[0]}" cy="${seen.at[1]}" r="${LIT.pool}"/>`
+    + seen.lit.map((id) => box(rooms.get(id))).join('')
+    + `<g opacity="0.55">${seen.glimpsed.map((g) => (g.whole ? box(rooms.get(g.id)) : wedge(rooms.get(g.id)))).join('')}</g>`;
+  return darkMask(`sp-walk-${site.tower ?? 'floor'}-${site.floor ?? 0}`, H, holes);
+}
+
+/** The sniper's window in the next tower on a job's floor (lay 3, 2026-12-20, design log "A sniper through the glass"): a lit window
+ *  frame at the perch and its label, over the dark beyond the glass (core/towerfloor.js nextTower). Picture only. */
+export function nextTowerSvg(site) {
+  if (!site?.inside || !site.fight?.glass || !site.points?.perch) return '';
+  const [x, y] = site.points.perch; const [[x1, y1], [x2, y2]] = site.fight.glass;
+  const flat = Math.abs(y1 - y2) < 1; // the glass runs across the map: the label beside the window, else above it
+  return `<g class="sp-nexttower" aria-hidden="true"><rect class="sp-nexttower__window" x="${x - 8}" y="${y - 8}" width="16" height="16"/>
+    <text class="sp-label sp-nexttower__label" x="${flat ? x + 13 : x}" y="${flat ? y + 2.5 : y - 12}" text-anchor="${flat ? 'start' : 'middle'}">NEXT TOWER</text></g>`;
 }
 
 /**
@@ -229,6 +307,7 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
     <circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}
     ${placeLabels(site.labels, !marked ? [] : [...stops.map(([x, y], i) => [x, y, i === stops.length - 1 ? 6.5 : 5.5]), [P.perch[0], P.perch[1], 4]], H).map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
     ${darkSvg(site, H)}
+    ${nextTowerSvg(site)}
     <circle class="sp-alarm" cx="0" cy="0" r="6"/>
     <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath><clipPath id="sp-heavy-face-clip"><circle r="8"/></clipPath></defs>
     <g class="sp-fx"></g><g class="sp-cmd"></g><g class="sp-tokens"></g>
@@ -317,8 +396,40 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   const fightAt = new Map();
   const posOf = (id) => fightAt.get(id) ?? slot(Math.max(0, team.findIndex((o) => o.id === id)), here);
 
+  // The dark on the walk (2026-12-20, design log "The dark before a fight"): on a floor laid out for the whole job, before any fight, only
+  // what the crew has seen is lit (walkSeen), following them as they walk; while a fight is on, the fight's dark (its ground lit), then the
+  // walk's again. Worked out from how far along the walk they have come (`reach`, never back), nothing stored: a page mounted mid-walk
+  // lights the walk up to where the crew stands, and from the target on all of it.
+  const darkwrap = site.inside && (site.fight?.lay ?? 1) >= 2 ? svg.querySelector('.sp-darkwrap') : null;
+  const fullReach = darkwrap ? walkReach(site, walkRoute(site).at(-1)) + 1 : 0;
+  let reach = !darkwrap ? 0 : ['target', 'out'].includes(zone) ? fullReach : walkReach(site, here);
+  let shownReach = -1; let shownFight = null; let tween = 0;
+  const drawDark = (r = reach) => {
+    if (!darkwrap) return;
+    const fight = svg.classList.contains('is-fight');
+    if (fight === shownFight && (fight || Math.abs(r - shownReach) < 0.5)) return;
+    shownFight = fight; shownReach = r;
+    darkwrap.innerHTML = fight ? darkInner(site, H) : walkDarkInner(site, walkSeen(site, r), H);
+  };
+  const walkTo = (pt) => {
+    if (!darkwrap) return;
+    const to = Math.max(reach, walkReach(site, pt));
+    if (to <= reach) return drawDark();
+    const from = reach; reach = to;
+    const ms = 450 * speed();
+    if (!(ms > 0) || typeof requestAnimationFrame !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return drawDark(to);
+    const t0 = performance.now(); const me = ++tween;
+    const step = (now) => { if (me !== tween) return; const k = Math.min(1, (now - t0) / ms); drawDark(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  if (darkwrap) {
+    drawDark();
+    new MutationObserver(() => drawDark()).observe(svg, { attributes: true, attributeFilter: ['class'] }); // a fight's start and end (here and ui/fightstage.js)
+  }
+
   function moveGroup(pt) {
     here = pt;
+    if (darkwrap && !svg.classList.contains('is-fight')) walkTo(pt);
     // In a fight, whoever has a fight spot stays on it, and the camera keeps everyone in view.
     team.forEach((op, i) => { const t = tok(op.id); if (t) place(t, fightAt.get(op.id) ?? slot(i, pt)); });
     if (svg.classList.contains('is-fight')) { const box = fightBox(); if (box) panTo(box); }

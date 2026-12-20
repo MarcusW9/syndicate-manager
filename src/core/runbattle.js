@@ -9,7 +9,7 @@ import { setInjury, worsenInjury } from './crew.js';
 import { XP } from './development.js';
 import { noteInjury } from './earned.js';
 import { ALERT_MAX } from './incidents.js';
-import { buildBattle, playRound, planIntents, partingShots, injuryFromHp, runnerOf, foeWord, BATTLE } from './battle.js';
+import { buildBattle, playRound, planIntents, partingShots, injuryFromHp, runnerOf, foeWord, foeLabel, BATTLE } from './battle.js';
 import { spotsForRun } from './fightspots.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
@@ -21,7 +21,7 @@ import { copyState, copyStepState } from './copy.js';
 // Where someone stands, for the plan to draw (null off the map's spots).
 const atOf = (b, side, x) => (x.spot != null ? b.spots?.[side]?.[x.spot]?.at ?? null : null);
 const battleSnapshot = (b) => ({
-  guards: b.guards.map((g) => ({ n: g.n, hp: g.hp, max: g.max, armour: g.armour, out: g.out, cover: g.cover, at: atOf(b, 'guards', g) })),
+  guards: b.guards.map((g) => ({ n: g.n, name: foeLabel(b, g.n), hp: g.hp, max: g.max, armour: g.armour, out: g.out, cover: g.cover, at: atOf(b, 'guards', g) })),
   runners: b.runners.map((r) => ({ id: r.id, handle: r.handle, hp: r.hp, max: r.max, armour: r.armour, down: r.down, fightOn: r.fightOn, stable: r.stable, cover: r.cover, at: atOf(b, 'crew', r) })),
 });
 

@@ -1599,6 +1599,12 @@ function migrate(state) {
     // it; a run saved mid-walk without a floor stays on the street until its way-out fight, as before.
     state.version = 139;
   }
+  if (state.version === 139) {
+    // v140 (2026-12-20; DESIGN.md "Enemy spots off the crew's lift"): a job's floor is now laid out as `lay` 3, which keeps the enemies' spots
+    // 40 or more from the passenger lift's doors (`site.fight.keepOff`). A floor already made keeps the `lay` it was saved with (2, or none for
+    // 1), so a walk or a fight under way stands where it stood; nothing to change.
+    state.version = 140;
+  }
   repairCrewsOut(state);
   return state;
 }

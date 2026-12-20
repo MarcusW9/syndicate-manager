@@ -194,11 +194,11 @@ export const STILL_CLOCKED_IN = {
           stat: 'combat',
           difficulty: 14,
           success: '{op} holds the doorway long enough for the patrol to give ground.',
-          failure: 'A guard drives the door into {op}\'s shoulder and gets a boot across the threshold.',
+          failure: 'A security officer drives the door into {op}\'s shoulder and gets a boot across the threshold.',
           failureInjury: 'serious',
           report: {
             success: '{op} kept the patrol outside the records room.',
-            failure: 'A guard injured {op} while forcing the records-room door.',
+            failure: 'A security officer injured {op} while forcing the records-room door.',
           },
         },
         {

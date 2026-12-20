@@ -167,6 +167,8 @@ const standing = (b) => b.runners.filter((r) => !r.down);
 const roll = (rng, value, diff) => { const die = d20(rng); return { die, need: 10 + diff, success: die + value >= 10 + diff }; };
 /** What the other side are called in a fight's lines: guards, or a raid's officers, enforcers, collectors (b.foeOne, core/raids.js). */
 export const foeWord = (b) => b?.foeOne ?? (b?.foe ? 'officer' : 'guard');
+/** One of an engine-1 fight's enemies by number, for a chip ("Guard 2", "Officer 1"). */
+export const foeLabel = (b, n) => `${foeWord(b)[0].toUpperCase()}${foeWord(b).slice(1)} ${n}`;
 const guardName = (g, b) => (b.guards.length > 1 ? `${foeWord(b)} ${g.n}` : `the ${foeWord(b)}`);
 
 /** The chance of a fight roll, exactly as roll() makes it (d20 + value >= 10 + diff, no caps): what the orders show. */

@@ -293,7 +293,7 @@ export const EXIT_INTERVIEW = {
       situations: ['escape', 'threat'],
       after: 3,
       order: 1,
-      text: 'The assignment manager arrives at the vestibule with two guards. "You can leave," she tells the clerk, "after we settle what you owe for the room."',
+      text: 'The assignment manager arrives at the vestibule with two security officers. "You can leave," she tells the clerk, "after we settle what you owe for the room."',
       choices: [
         {
           id: 'walk_out',
@@ -302,7 +302,7 @@ export const EXIT_INTERVIEW = {
           stat: 'cool',
           difficulty: 15,
           success: '{op} stays beside the clerk as he states his decision and walks beyond the residence doors.',
-          failure: 'A guard catches {op} against the doorframe before releasing the group under the lobby cameras.',
+          failure: 'One of the officers catches {op} against the doorframe before releasing the group under the lobby cameras.',
           failureInjury: 'serious',
           failureCost: { heat: 2 },
           report: {

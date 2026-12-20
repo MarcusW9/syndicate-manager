@@ -595,10 +595,13 @@ function callIn(state) {
   }
 }
 
-/** Everyone's health after a round, in the card's summary: the crew's, then the guards still up. */
+/** A health chip's words: the name, a dot, then the health ("Security officer 1 · 1/2": without the dot "1 1/2" read as one and a half; writer-reviewed, 2026-12-20). */
+export const chipText = (name, health) => `${name} · ${health}`;
+
+/** Everyone's health after a round, in the card's summary: the crew's, then the enemies still up, each by its own name. */
 function fightChips(esc, { runners = [], guards = [] }) {
   const up = guards.filter((g) => !g.out);
-  return `<span class="wf-hp" aria-label="Health after the round">${runners.map((r) => `<span class="wf-chip ${r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : ''}">${esc(r.handle)} ${r.down ? 'down' : `${r.hp}/${r.max}`}</span>`).join('')}${up.map((g) => `<span class="wf-chip wf-chip--guard">Guard ${g.n} ${g.hp}/${g.max}</span>`).join('')}</span>`;
+  return `<span class="wf-hp" aria-label="Health after the round">${runners.map((r) => `<span class="wf-chip ${r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : ''}">${esc(chipText(r.handle, r.down ? 'down' : `${r.hp}/${r.max}`))}</span>`).join('')}${up.map((g) => `<span class="wf-chip wf-chip--guard">${esc(chipText(g.name ?? `Enemy ${g.n}`, `${g.hp}/${g.max}`))}</span>`).join('')}</span>`;
 }
 
 const TONE = { good: 'good', bad: 'bad', save: 'save', warn: 'warn' };

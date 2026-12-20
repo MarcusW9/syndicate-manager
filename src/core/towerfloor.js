@@ -246,6 +246,9 @@ function lobby(w) {
 /** How far the target room's middle stands from the passenger lift's doors on a floor laid out for the whole job (lay 2, 2026-12-20). */
 export const RUN_APART = 120;
 const OFF_RUN = 75; // how far the enemies' post stands off the line from the target's door to the lift, when it is nearer the lift
+/** lay 3 (2026-12-20, design log "Enemy spots off the crew's lift"): no enemy spot within LIFT_CLEAR of the passenger lift's doors
+ *  (`site.fight.keepOff`, read by core/fightspots.js); on lay 2 the slab gave one on 31 of its 53 office floors, taken in 1 run in 5 there. */
+export const LIFT_CLEAR = 40;
 
 /** A penthouse's open floor (2026-12-20, Penthouse Heist): no desks. A dining table, then lounges (a rug between two sofas) packed with room
  *  to walk round them, a fish tank now and then, and plants against the glass. Clear of everything in `blocked`. */
@@ -420,14 +423,15 @@ function layFloor(T0, key, target = 'server', lay = 1, home = false) {
     ...furniture.filter(({ id }) => FURNITURE[id].cover).map((q) => hidden('sp-cover', q)),
     ...T0.pillars.map(([x, y]) => ({ ...hidden('sp-cover', box(x - 6, y - 6, 12, 12)), grade: 'full' })),
   ];
-  return { T, rooms, route, end, furniture, ground: reach, hold, post, enemyWays, helpWay, geo };
+  return { T, rooms, route, end, furniture, ground: reach, hold, post, enemyWays, helpWay, geo, ...(lay >= 3 ? { keepOff: { at: route[0], r: LIFT_CLEAR } } : {}) };
 }
 
 /** The fight's spots on one roll (core/fightmap.js stageSpots on the roll's fight geometry). */
-const stage = (lay) => stageSpots({
+const stageSite = (lay) => ({
   inside: true, furniture: lay.furniture, shapes: [...lay.rooms.flatMap((q) => q.walls), ...lay.geo], paths: { in: [lay.route[0], lay.route[0]], inside: lay.route.slice(0, -1), target: [lay.end, centre(lay.T)] },
-  posts: { target: lay.post }, points: { van: lay.route[0], target: centre(lay.T) },
-}, 'target', stageNeed(4));
+  posts: { target: lay.post }, points: { van: lay.route[0], target: centre(lay.T) }, ...(lay.keepOff ? { fight: { keepOff: lay.keepOff } } : {}),
+});
+const stage = (lay) => stageSpots(stageSite(lay), 'target', stageNeed(4));
 
 /** A roll whose spots wander deep into a room other than the target (slice 4, 2026-12-19: a side's post by another room's door lets the
  *  doorway step in core/fightspots.js spread its spots across that room) is no floor to fight on: the next roll is tried. */
@@ -452,9 +456,9 @@ export function insideFloorFor(templateId, jobId, mode = null) { // eslint-disab
   if (!towers.length || !TOWERS[towers[0]]) return null;
   const tower = towers.length === 1 ? towers[0] : towers[Math.floor(hashRng('tower', templateId, jobId ?? '')() * towers.length)];
   const room = { ...(x.room && x.room !== 'server' ? { room: x.room } : {}), ...(x.home ? { home: true } : {}) }; // the target, when the job names one other than the server room; a home
-  if (x.floor != null) return { tower, floor: x.floor, lay: 2, ...room };
+  if (x.floor != null) return { tower, floor: x.floor, lay: 3, ...room };
   const [lo, hi] = x.floors;
-  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)), lay: 2, ...room };
+  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)), lay: 3, ...room };
 }
 
 /**
@@ -545,11 +549,14 @@ function layOut(towerId, floor, room, layN, home) {
   shapes.push(...T0.shapes, ...T0.pillars.map(([x, y]) => rect('sp-pillar', x - 6, y - 6, 12, 12)), ...curtain(F, T0.outline), ...lay.geo);
   const tgt = centre(T);
   const view = [0, 0, W, H];
+  const perchOf = layN >= 3 ? nextTower(T0, lay.post) : null;
   return {
     name: T0.name, aria: `Site plan of ${T0.name}, floor ${floor}`, look: 'heights', light: LIGHT,
     // lay 2 (the walk is played on the floor): the walk inside goes all the way to the target's door, round the corner, not through a wall.
     paths: { in: [route[0], route[0]], inside: layN >= 2 ? route : route.slice(0, -1), target: [end, tgt], out: [tgt, ...[...route].reverse()] },
-    points: { van: route[0], perch: route[0], target: tgt },
+    // lay 3: the sniper's perch is a window in the next tower, across the street from the glass nearest the fight (nextTower); before, the
+    // lift's doors (a floor saved with lay 2 keeps them).
+    points: { van: route[0], perch: perchOf?.perch ?? route[0], target: tgt },
     // lay 2: whoever waits on the walk inside stands halfway along it, ahead of the crew (the walk now ends at the target's door).
     posts: { in: route[0], inside: layN >= 2 ? midRoute(route) : route.at(-2), target: lay.post },
     views: { in: view, inside: view, target: view },
@@ -558,9 +565,35 @@ function layOut(towerId, floor, room, layN, home) {
     inside: true, tower: towerId, floor, ...(home ? { home: true } : {}),
     rooms: rooms.map(({ id, kind, x, y, w, h, side, door }) => ({ id, kind, x, y, w, h, side, door })),
     fight: {
-      ground: lay.ground, target: T.id, ...(layN >= 2 ? { hold: lay.hold, lay: layN } : {}),
+      ground: lay.ground, target: T.id, ...(layN >= 2 ? { hold: lay.hold, lay: layN } : {}), ...(lay.keepOff ? { keepOff: lay.keepOff } : {}),
       entrances: lay.enemyWays.map((w) => outOf(w.at, w.face, 4)),
       helpDoor: outOf(lay.helpWay.at, lay.helpWay.face, 4), helpWay: lay.helpWay.kind,
+      ...(perchOf ? { glass: perchOf.glass } : {}),
     },
   };
+}
+
+/**
+ * The sniper's perch on a job's floor (lay 3, 2026-12-20; the owner's pick "Picture only" of docs/mockups/2026-12-20-inside-after-lift/ part
+ * b; design log "A sniper through the glass"): a window in the next tower, across the street from the face of the curtain glass nearest
+ * the enemies' post (`at`), PERCH.along along that face and PERCH.out beyond it, so the shot comes in through the glass at an
+ * angle. glass: that face, [[x, y], [x, y]], where ui/fightstage.js cracks the pane. Picture only: the rules never read where the perch is.
+ */
+const PERCH = { along: 22, out: 34 };
+function nextTower(T0, at) {
+  const { F } = T0;
+  const ring = T0.outline ?? [[F.x, F.y], [F.x + F.w, F.y], [F.x + F.w, F.y + F.h], [F.x, F.y + F.h]];
+  const c = at;
+  const inside = ([x, y]) => { let n = false; ring.forEach(([x1, y1], i) => { const [x2, y2] = ring[(i + 1) % ring.length]; if ((y1 > y) !== (y2 > y) && x < x1 + ((y - y1) * (x2 - x1)) / (y2 - y1)) n = !n; }); return n; };
+  let best = null;
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 40) return;
+    const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+    const k = Math.max(PERCH.along + 6, Math.min(L - PERCH.along - 6, (c[0] - a[0]) * u[0] + (c[1] - a[1]) * u[1]));
+    const foot = [a[0] + u[0] * k, a[1] + u[1] * k];
+    let n = [-u[1], u[0]]; if (inside([foot[0] + n[0] * 3, foot[1] + n[1] * 3])) n = [-n[0], -n[1]];
+    const d = Math.hypot(c[0] - foot[0], c[1] - foot[1]);
+    if (!best || d < best.d) best = { d, glass: [a, b], perch: [Math.round(foot[0] - u[0] * PERCH.along + n[0] * PERCH.out), Math.round(foot[1] - u[1] * PERCH.along + n[1] * PERCH.out)] };
+  });
+  return { perch: best.perch, glass: best.glass.map((p) => [...p]) };
 }

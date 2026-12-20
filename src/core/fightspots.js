@@ -175,8 +175,13 @@ export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
 
   // A side's spots: behind each piece of cover near its anchor, on the far side from the other
   // lot's anchor and in its own half; the best cover first, then open ground round the anchor.
+  // A tower floor laid out for a whole job (lay 3, 2026-12-20) keeps the enemies off the crew's lift: no spot of theirs within keepOff.r of
+  // its doors (site.fight.keepOff, core/towerfloor.js). Every other site has none.
+  const off = site.fight?.keepOff;
+  const clear = (p) => !off || len(sub(p, off.at)) >= off.r;
   function side(anchor, foe, n, half, best) {
-    const mine = walls.length ? (p) => half(p) && wallsAllow(walls, anchor, p, doors) : half;
+    const half2 = best ? half : (p) => half(p) && clear(p);
+    const mine = walls.length ? (p) => half2(p) && wallsAllow(walls, anchor, p, doors) : half2;
     const spots = [];
     // The guards: whoever is on the post stands on it, in the open.
     if (!best && free(anchor) && mine(anchor)) { spots.push({ at: anchor, cover: 'open' }); taken.push(anchor); }

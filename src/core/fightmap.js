@@ -118,12 +118,13 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
     && !blocks.some((r) => p[0] > r.x - 4 && p[0] < r.x + r.w + 4 && p[1] > r.y - 4 && p[1] < r.y + r.h + 4)
     && all().every((q) => len(sub(p, q)) >= NEAR);
   // A container's end: from each full spot, a step further along the cover. Standing there, half of you shows.
-  const derive = (list, anchor) => {
+  const off = site.fight?.keepOff; // a job's floor (lay 3): no enemy spot by the crew's lift (core/fightspots.js), derived ones included
+  const derive = (list, anchor, keep = () => true) => {
     const out = [];
     for (const x of list.filter((y) => y.cover === 'full')) {
       for (const k of [1, -1]) {
         const p = round([x.at[0] + across[0] * END * k, x.at[1] + across[1] * END * k]);
-        if (free(p) && wallsAllow(walls, anchor, p, doors)) { const spot = { at: p, cover: 'half', derived: true }; out.push(spot); list.push(spot); }
+        if (free(p) && keep(p) && wallsAllow(walls, anchor, p, doors)) { const spot = { at: p, cover: 'half', derived: true }; out.push(spot); list.push(spot); }
       }
     }
     return out;
@@ -132,7 +133,7 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
   const guards = s.guards.map((x) => ({ ...x }));
   s.crew = crew; s.guards = guards; // free() reads the lists as they grow
   derive(crew, C);
-  derive(guards, E);
+  derive(guards, E, (p) => !off || len(sub(p, off.at)) >= off.r);
   // The enemies come in from beyond their post (straight on from the line of fire) and from the nearer side. On an inside floor
   // (core/towerfloor.js, site.fight) they come by the floor's own ways in (the service lift and a stair), and the runner sent for
   // comes by the floor's help door (core/runfight.js stageOf), not from the map's edge.
@@ -144,6 +145,7 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
     zone, crew, guards, anchors: s.anchors, entrances,
     van: pts.van ?? site.paths?.in?.[0] ?? C, perch: pts.perch ?? null, target: pts.target ?? null,
     ...(F?.helpDoor ? { helpDoor: [...F.helpDoor] } : {}),
+    ...(F?.glass ? { glass: F.glass.map((p) => [...p]) } : {}), // a job's floor (lay 3): the pane the sniper fires through (ui/fightstage.js)
   };
 }
 
