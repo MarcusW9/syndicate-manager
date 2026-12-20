@@ -9,7 +9,7 @@ import { addOffer } from '../src/core/jobs.js';
 import { autoStep } from '../src/core/autorun.js';
 import { stageOf } from '../src/core/runfight.js';
 import { runSite, runPlace } from '../src/core/multimap.js';
-import { towerFloor, insideFloorFor } from '../src/core/towerfloor.js';
+import { insideFloorFor, floorSite } from '../src/core/towerfloor.js';
 import { INSIDE_FIGHTS } from '../src/data/towers.js';
 import { siteWalls, doorways, wallsAllow } from '../src/core/fightspots.js';
 
@@ -33,10 +33,10 @@ function atWayOut(seed, job = 'relay_courier') {
   return s;
 }
 
-test('only Relay Courier\'s dig-in goes inside, on a floor from the job\'s id', () => {
+test('Relay Courier is played on a floor from the job\'s id, a dig-in and a run alike (2026-12-20)', () => {
   assert.ok(INSIDE_FIGHTS.relay_courier, 'the pilot (the rest of the list: tests/insidejobs.test.js, slice 4)');
   assert.equal(INSIDE_FIGHTS.relay_courier.tower, 'core', 'Relay Courier stays in the core tower');
-  assert.equal(insideFloorFor('relay_courier', 'j1', 'run'), null, 'Run and gun stays outside');
+  assert.deepEqual(insideFloorFor('relay_courier', 'j1', 'run'), insideFloorFor('relay_courier', 'j1', 'hold'), 'the floor is the job\'s');
   assert.equal(insideFloorFor('kidnap', 'j1', 'hold'), null);
   const f = insideFloorFor('relay_courier', 'j1', 'hold');
   assert.deepEqual(f, insideFloorFor('relay_courier', 'j1', 'hold'), 'the same job, the same floor');
@@ -51,13 +51,13 @@ for (const seed of [3, 8]) {
     let s = atWayOut(seed);
     const am0 = s.activeMission;
     assert.equal(am0.pending?.kind, 'wayout');
-    assert.equal(am0.insideFloor, undefined, 'outside until the fight goes inside');
+    assert.deepEqual(am0.insideFloor, insideFloorFor('relay_courier', am0.jobId), 'on the floor since the crew reached the zone inside (2026-12-20)');
     s = M.resolvePending(s, 'hold');
     const am = s.activeMission;
     const b = am.battle;
     assert.ok(b, 'the fight is on');
     assert.deepEqual(am.insideFloor, insideFloorFor('relay_courier', am.jobId, 'hold'));
-    const floor = towerFloor(am.insideFloor.tower, am.insideFloor.floor);
+    const floor = floorSite(am.insideFloor);
     assert.equal(runSite(am, { district: 'heights' }), floor, 'the run\'s map is the floor');
     assert.equal(runPlace(am, { district: 'heights' }).inside, true);
     assert.deepEqual(b.spots.entrances, floor.fight.entrances, 'the enemies come by the service lift and a stair');
@@ -75,17 +75,22 @@ for (const seed of [3, 8]) {
   });
 }
 
-test('Run and gun on Relay Courier stays on the job\'s own map', () => {
+test('Run and gun on Relay Courier runs to the lift on its floor (2026-12-20)', () => {
   let s = atWayOut(3);
   s = M.resolvePending(s, 'run');
-  assert.equal(s.activeMission.insideFloor, undefined);
-  assert.equal(s.activeMission.battle.spots?.helpDoor, undefined);
+  const am = s.activeMission;
+  assert.ok(am.insideFloor);
+  assert.equal(am.battle.ride, 'lift');
+  assert.ok(am.battle.run);
+  assert.deepEqual(am.battle.spots.van, floorSite(am.insideFloor).points.van, 'the van\'s point is the lift\'s doors');
 });
 
 test('a v135 save dug in before inside floors loads as it was: its help still comes in from behind the crew', async () => {
   let s = M.resolvePending(atWayOut(3), 'hold');
   const old = structuredClone(s);
   delete old.activeMission.insideFloor;
+  delete old.activeMission.battle.inside;
+  old.activeMission.battle.ride = null;
   delete old.activeMission.battle.spots.helpDoor;
   old.version = 135;
   const loaded = await S.importSave(asFile(old));

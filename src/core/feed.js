@@ -41,6 +41,7 @@ export function feedItems(events = [], { kit = null } = {}) {
     close();
     if (e.kind === 'zone') items.push({ type: 'phase', zone: e.zone, title: e.text });
     else if (e.kind === 'beat') items.push({ type: 'beat', text: e.text });
+    else if (e.kind === 'floor') items.push({ type: 'stop', title: e.title }, { type: 'beat', text: e.text }); // an inside job's floor, as the crew reaches it (core/mission.js enterZone, 2026-12-20)
     else if (e.kind === 'stop') items.push({ type: 'stop', title: e.place ? `${e.text.split('. ')[0]} · ${e.place}` : e.held ? `${e.text.split('. ')[0]} · the night` /* a v88 log's finale (Kidnap Rescue's) */ : e.text.split('. ')[0] }, { type: 'beat', text: e.text.split('. ').slice(1).join('. ') }); // a multi-map job's stop (core/multimap.js): a heading with the time and the place, then its line
     else if (e.kind === 'twist') items.push({ type: 'note', text: `Twist: ${e.text}${e.spotted ? `. ${e.spotted}` : ''}`, tone: e.spotted ? 'good' : 'warn' }); // spotted: Awareness saw it coming (slice 4)
     else if (e.kind === 'getaway') items.push({ type: 'note', text: e.text, tone: e.tail ? 'bad' : e.shed ? 'good' : 'warn' });

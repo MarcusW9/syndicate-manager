@@ -53,7 +53,7 @@ The rule it needs:
 
 On the map, the van's mark becomes **LIFT T−2** (`stage.van` with the ride), drawn on the lift doors.
 
-**Recommendation:** build it after a, with the ground rule above. Without the ground rule the run is either over at once or fought in the dark.
+**Built 2026-12-20** (the owner's pick, all seven jobs; design log "Inside floors: the floor is the job's"). LEFT BEHIND was the van's "can't wait" line, said on every run with someone still running, outdoors too: a run no longer says it. **Recommendation:** build it after a, with the ground rule above. Without the ground rule the run is either over at once or fought in the dark.
 
 ## c. The walk in and out on a floor
 
@@ -75,4 +75,4 @@ What it needs:
 Seen in the frames:
 - In portrait, with the whole floor framed, the floor tag sits on the top row of rooms and covers a label (FLOOR 42 · SERVER ROOM over RECORDS ROOM's row in frame 20). On the walk the camera would need to keep clear of the band of pills at the top (`frameFight`'s `top`), as it does in a fight.
 
-**Recommendation:** decide whether the floor belongs to the job (c) before building b, because c changes where every fight on those jobs happens. If yes, build the floor on the walk and the arrival card together, with tests for a loud fight on the floor. If the owner would rather keep only the dig-in inside for now, skip c and build a and b.
+**Built 2026-12-20** (the owner's pick; the dark on the walk is the fight's). **Recommendation:** decide whether the floor belongs to the job (c) before building b, because c changes where every fight on those jobs happens. If yes, build the floor on the walk and the arrival card together, with tests for a loud fight on the floor. If the owner would rather keep only the dig-in inside for now, skip c and build a and b.

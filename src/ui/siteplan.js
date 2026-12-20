@@ -155,10 +155,13 @@ export function placeLabels(labels, marks, H = 240, view = null) {
  * A tall map (a phone upright) holds the fight's whole ground, which fits at a good size there. A wide map (a phone on its side, a
  * tablet, a desktop) holds only the target room (owner, 2026-12-19, on the landscape comparison): the whole ground left the faces
  * small. Everyone in the fight is framed either way. Null off a floor.
+ * 2026-12-20 (the floor is the job's): on a floor laid out for the whole job the ground reaches the lift; a dig-in still holds the old
+ * ground (`fight.hold`: the target and the floor in front of its door), and `wide` (the walk, a run to the lift) holds the whole ground.
  */
-export function fightSpan(site, ar) {
+export function fightSpan(site, ar, wide = false) {
   const ground = site?.inside ? site.fight?.ground ?? null : null;
-  if (!ground || !(ar > 1)) return ground;
+  if (!ground || wide) return ground;
+  if (!(ar > 1)) return site.fight.hold ?? ground;
   const room = site.rooms?.find((q) => q.id === site.fight.target);
   return room ? { x: room.x, y: room.y, w: room.w, h: room.h } : ground;
 }
@@ -323,7 +326,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
 
   let panning = 0; // the newest pan wins: an older one still easing (the round's opening frame) stops when a beat points the camera (2026-12-09)
   function panTo(name, ms = 700) {
-    const to = Array.isArray(name) ? name : fit(VB[name] ?? VB.full);
+    const to = Array.isArray(name) ? name : (ground && name !== 'full' && walkBox(ZONE_END[name] ?? here)) || fit(VB[name] ?? VB.full);
     const from = [...view];
     const id = ++panning;
     if (reduced() || ms <= 0) { view = [...to]; svg.setAttribute('viewBox', to.join(' ')); return; }
@@ -410,19 +413,21 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   // The newest fight frame, so a map that changes size mid-fight (taller while fighting, shorter while a call-in waits: styles.css
   // .watch.is-fighting) is framed again at once, in its new shape, instead of showing the old box letterboxed (2026-12-19).
   let framed = null;
+  let runOn = false; // a run to the lift on a floor (stage.run): the camera holds the whole ground, the lift's doors in it
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(() => {
+      if (ground && !svg.classList.contains('is-fight')) { const box = walkBox(); if (box) panTo(box, 0); return; } // the walk on a floor
       if (!framed || !svg.classList.contains('is-fight')) return;
       const box = frameOn(framed.list, { close: framed.close });
       if (box) panTo(box, 0);
     }).observe(svg);
   }
-  /** The fight camera's box for these points (frameFight), as the map is drawn. */
-  function frameOn(list, { close = false } = {}) {
+  /** The fight camera's box for these points (frameFight), as the map is drawn. wide: the whole ground (the walk, a run to the lift). */
+  function frameOn(list, { close = false, wide = runOn } = {}) {
     const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5;
     framed = { list, close };
     const top = close ? 0 : hudTop();
-    const box = frameFight(list, ar, H, { close, ground: fightSpan(site, ar), top });
+    const box = frameFight(list, ar, H, { close, ground: fightSpan(site, ar, wide), top });
     if (box && ground && !close) relabel(list, [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top)]);
     return box;
   }
@@ -433,6 +438,14 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     const at = (node) => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(node?.style.transform ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; };
     const drawn = [...tokens.querySelectorAll('[data-op]'), ...foes.values()].filter((n) => !n.classList.contains('is-dead')).map(at).filter(Boolean);
     return frameOn([...fightAt.values(), ...drawn]);
+  }
+  /** The walk on a floor (2026-12-20, the floor is the job's): the camera holds the floor's lit ground and the crew, clear of the pills over
+   *  the map's top, as a fight on it does, so the floor tag never sits on a room's label. Null off a floor. */
+  function walkBox(to = here) {
+    if (!ground) return null;
+    const box = frameOn([to, here], { wide: true });
+    framed = null;
+    return box;
   }
   const hostOf = (key) => (key.startsWith('g') ? foes.get(Number(key.slice(1))) : tok(key));
   function setHp(key, hp, max) {
@@ -479,6 +492,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     tokens.querySelectorAll('.sp-hp').forEach((b) => b.remove());
     command(null);
     framed = null;
+    runOn = false;
     for (const n of labelNodes) n.style.transform = ''; // the labels back where they were drawn
     if (fightAt.size || svg.classList.contains('is-fight')) { fightAt.clear(); svg.classList.remove('is-fight'); moveGroup(here); panTo(zoneNow); }
   }
@@ -558,6 +572,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   const runBars = (c) => svg.closest('.watch__map')?.classList.toggle('fs-run', !!c?.stage?.run && c.phase !== 'end' && c.phase !== 'retreat' && pace() !== 'resolve');
   async function stagedFight(c) {
     runBars(c);
+    runOn = !!c.stage?.run;
     const st = staged();
     await st.play(c);
     if (c.phase === 'end' || c.phase === 'retreat') {
@@ -666,6 +681,9 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       postNodes.set(p.step, node);
     }
   }
+
+  // On a floor the walk is framed like a fight on it from the first draw (2026-12-20): the lit ground and the crew, under the pills.
+  if (ground) { const box = walkBox(); if (box) { view = box; svg.setAttribute('viewBox', box.join(' ')); } }
 
   return {
     /** The guards waiting on their posts (core/battle.js guardPosts). */

@@ -3,7 +3,7 @@
 //   npm run screenshots -- <slug>                       this working tree
 //   npm run screenshots -- <slug> --commit <sha>        an older version (git worktree)
 //   options: --date YYYY-MM-DD (default: today, or the commit's date), --browser-channel chrome,
-//            --kidnap (add a live generated stop), --inside (add fights on tower floors: a job dug in in each of the four towers)
+//            --kidnap (add a live generated stop), --inside (add fights on tower floors: a job dug in in each of the four towers; the arrival on a floor, the walk, a run to the lift)
 //
 // Plays a fresh game at phone width (390x844, 2x), saves one PNG per
 // screen, then one desktop view (1440x900), into docs/screenshots/<date>-<slug>/. Drives the UI through the
@@ -402,6 +402,40 @@ try {
       }
       await page.setViewportSize({ width: 390, height: 844 });
     }
+    // The floor is the job's (2026-12-20): A Clean Record arriving on floor 42 under its stamp, then its walk to the records room (paused);
+    // and Office Data Pull's run to the lift (Run and gun tapped at the way-out call), mid-run. Each at 390x844, 844x390 and a desktop.
+    const beforeInside = (job, seed) => {
+      let s = createNewGame({ seed, startCrew: 'fresh' });
+      s.inbox = s.inbox.filter((m) => m.id !== 'welcome');
+      s.jobs = [];
+      addOffer(s, job);
+      s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth');
+      s.activeMission.step = s.activeMission.queue.findIndex((q) => q.type === 'zone' && q.zone === 'inside') - 1;
+      s.activeMission.zone = 'in';
+      return s;
+    };
+    const load = async (state) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate((st) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', st); localStorage.setItem('syndicate-pref-fight-watch', '1'); }, JSON.stringify(state));
+      await page.reload();
+    };
+    const three = async (name) => {
+      await toMap(); await shot(name);
+      for (const [w, h, tag] of [[844, 390, 'landscape'], [1280, 800, 'desktop']]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(600); await toMap(); await shot(`${name}-${tag}`); }
+      await page.setViewportSize({ width: 390, height: 844 });
+    };
+    await load(beforeInside('a_clean_record', 8));
+    await page.locator('.watch__stamp').waitFor({ timeout: 30000 });
+    await toMap(); await shot('inside-arrival');
+    await click('[data-action="watch-pause"]');
+    await page.waitForTimeout(3500);
+    await three('inside-walk');
+    await load(atWayOut('data_pull', 4));
+    await visible('[data-action="pending"][data-id="run"]').first().waitFor({ timeout: 20000 });
+    await click('[data-action="pending"][data-id="run"]');
+    await page.locator('.siteplan.is-fight').waitFor({ timeout: 20000 });
+    await page.waitForTimeout(6000);
+    await three('inside-run');
   }
 } finally {
   await browser.close();

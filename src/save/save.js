@@ -1592,6 +1592,13 @@ function migrate(state) {
     // made has neither: it keeps its server room (the floor round another room would be laid out afresh, and the fight's spots with it).
     state.version = 138;
   }
+  if (state.version === 138) {
+    // v139 (2026-12-20; DESIGN.md "Inside floors: the floor is the job's"): an inside job's floor is set as the crew reaches the zone
+    // inside (`am.insideFloor.lay` 2: the target away from the lift, the ground reaching it), with a `floor` event in the log, and a fight on
+    // a floor rides the lift (`b.ride` 'lift'). A floor already made has no `lay` and is laid out as it was (lay 1), its fight's spots with
+    // it; a run saved mid-walk without a floor stays on the street until its way-out fight, as before.
+    state.version = 139;
+  }
   repairCrewsOut(state);
   return state;
 }
