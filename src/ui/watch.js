@@ -510,7 +510,7 @@ function tally(state) {
     <span class="${saves ? 'is-good' : ''}">Rescues ${saves}</span>
     <span class="${hurt ? 'is-bad' : ''}">Hurt ${hurt}</span>
     ${am.extraHeat ? `<span class="is-bad">Heat +${am.extraHeat}</span>` : ''}
-    ${am.battle ? `<span class="is-bad">Guards left ${enemiesLeft(am.battle)}</span>` : ''}
+    ${am.battle ? `<span class="is-bad">Enemies left ${enemiesLeft(am.battle)}</span>` : ''}
     ${kit ? `<span>${ui.esc(kit.name)} ${'●'.repeat(Math.max(0, am.overwatch.left))}${'○'.repeat(Math.max(0, kit.uses - am.overwatch.left))}</span>` : ''}`;
 }
 

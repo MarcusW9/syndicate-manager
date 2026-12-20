@@ -131,7 +131,7 @@ test('the plan view: type line, likely enemies, gaps from the crew, orders and t
   assert.ok(cov.fight2, 'the coverage read hands over the fight arguments for the five jobs');
   const p = planView(cov.fight2, 'steady');
   assert.match(p.line, new RegExp(`${FIGHT.workNeeded} rounds`), 'the work rounds are the rule\'s number');
-  assert.match(p.kindsLine, /security guards/);
+  assert.match(p.kindsLine, /security officers/);
   assert.equal(p.runners.length, crew.length);
   assert.ok(p.runners.every((r) => r.threshold === Math.max(FIGHT.risk.steady.minHp / FIGHT.hpUnit, Math.ceil(r.pips / FIGHT.risk.steady.pullDiv))), 'each runner\'s point is a third of their own pips');
   assert.deepEqual(Object.keys(p.loss), RISK_ORDER);

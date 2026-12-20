@@ -1586,6 +1586,12 @@ function migrate(state) {
     state.insideSeen = state.insideSeen ?? watched;
     state.version = 137;
   }
+  if (state.version === 137) {
+    // v138 (2026-12-20; DESIGN.md "Inside floors: the target room"): a job may fight round a room other than the server room
+    // (data/towers.js INSIDE_FIGHTS `room`), held on its floor (`am.insideFloor.room`) and its fight (`b.inside.room`). A floor already
+    // made has neither: it keeps its server room (the floor round another room would be laid out afresh, and the fight's spots with it).
+    state.version = 138;
+  }
   repairCrewsOut(state);
   return state;
 }

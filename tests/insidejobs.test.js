@@ -1,6 +1,6 @@
 // Inside floors, slice 4 (2026-12-19; design log "Inside floors, slice 4"): which jobs fight inside (data/towers.js INSIDE_FIGHTS, the
 // owner's list), in which tower and on which floor, and the words a fight says on a floor (core/fight.js b.inside, data/fightText.js
-// 'inside.*' and 'kind.corp.inside'): the goal, corporate security's names, the arrivals, the help coming and coming in, and the once-only
+// 'inside.*'): the goal, corporate security's names, the arrivals, the help coming and coming in, and the once-only
 // line about the dark. Every other fight keeps its words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,13 @@ import * as M from '../src/core/mission.js';
 import { addOffer } from '../src/core/jobs.js';
 import { autoStep } from '../src/core/autorun.js';
 import { towerFloor, insideFloorFor } from '../src/core/towerfloor.js';
-import { INSIDE_FIGHTS, TOWERS } from '../src/data/towers.js';
+import { INSIDE_FIGHTS, TOWERS, TOWER_ROOMS } from '../src/data/towers.js';
+import { meetsBar } from '../src/core/towerfloor.js';
+import { stageSpots, stageNeed } from '../src/core/fightmap.js';
+import { floorTag } from '../src/ui/siteplan.js';
+import { runSite } from '../src/core/multimap.js';
+import { templateById } from '../src/core/jobs.js';
+import { SAVE_VERSION } from '../src/core/state.js';
 import { MISSIONS } from '../src/data/missions.js';
 import { FIGHT_TEXT } from '../src/data/fightText.js';
 import { roundView } from '../src/core/fightview.js';
@@ -71,6 +77,33 @@ test('the floor comes from the job: a range hashed from its id, or the floor its
   for (const t of Object.keys(TOWERS)) for (const n of [42, 71]) assert.ok(towerFloor(t, n).fight, `${t} has a floor ${n}`);
 });
 
+test('two jobs fight round their own room: Penthouse Heist the study, A Clean Record the records room (2026-12-20)', () => {
+  assert.equal(insideFloorFor('penthouse', 'job-5', 'hold').room, 'study');
+  assert.equal(insideFloorFor('a_clean_record', 'job-5', 'hold').room, 'records');
+  for (const job of LIST.filter((j) => !['penthouse', 'a_clean_record'].includes(j))) assert.equal(insideFloorFor(job, 'job-5', 'hold').room, undefined, `${job}: the server room`);
+  const FIT = { study: ['shelving', 'desk', 'safe', 'gunLocker'], records: ['terminal', 'barCounter'] };
+  for (const room of ['study', 'records']) {
+    for (const t of Object.keys(TOWERS)) {
+      let met = 0;
+      const pieces = {};
+      for (let f = 1; f <= 120; f++) {
+        const site = towerFloor(t, f, room);
+        const T = site.rooms.find((q) => q.id === site.fight.target);
+        assert.equal(T.kind, room);
+        assert.equal(site.rooms.filter((q) => q.kind === room).length, 1, 'only the target is that kind');
+        assert.ok(!site.rooms.some((q) => q.kind === 'server'), 'no server room beside it');
+        assert.equal(site.labels.find((l) => l.hi)?.text, TOWER_ROOMS[room].label);
+        assert.equal(floorTag(site), `FLOOR ${f} · ${TOWER_ROOMS[room].label}`);
+        for (const p of site.furniture.filter((p) => p.x >= T.x && p.y >= T.y && p.x + p.w <= T.x + T.w && p.y + p.h <= T.y + T.h)) pieces[p.id] = (pieces[p.id] ?? 0) + 1;
+        if (meetsBar(stageSpots(site, 'target', stageNeed(4)))) met += 1;
+      }
+      assert.ok(met >= 116, `${room} in the ${t} tower meets the cover bar on ${met} of 120 floors`);
+      for (const id of FIT[room]) assert.ok((pieces[id] ?? 0) >= 105, `${room} in the ${t} tower: ${id} on ${pieces[id] ?? 0} of 120 floors`);
+      assert.ok(!pieces.serverRack, 'no racks');
+    }
+  }
+});
+
 for (const [i, job] of LIST.entries()) {
   test(`${job}: a dig-in reaches its floor, and the fight says the floor's words`, () => {
     let s = atWayOut(3 + i, job);
@@ -79,9 +112,11 @@ for (const [i, job] of LIST.entries()) {
     const am = s.activeMission;
     const b = am.battle;
     assert.deepEqual(am.insideFloor, insideFloorFor(job, am.jobId, 'hold'));
-    const floor = towerFloor(am.insideFloor.tower, am.insideFloor.floor);
-    assert.deepEqual(b.inside, { floor: am.insideFloor.floor, way: floor.fight.helpWay });
-    assert.equal(roundView(b).goal.label, 'Hold the server room');
+    const floor = towerFloor(am.insideFloor.tower, am.insideFloor.floor, am.insideFloor.room);
+    assert.deepEqual(b.inside, { floor: am.insideFloor.floor, way: floor.fight.helpWay, ...(am.insideFloor.room ? { room: am.insideFloor.room } : {}) });
+    assert.equal(roundView(b).goal.label, { penthouse: 'Hold the study', a_clean_record: 'Hold the records room' }[job] ?? 'Hold the server room');
+    assert.equal(b.inside.room, am.insideFloor.room, 'the fight knows its room');
+    assert.equal(floor.rooms.find((q) => q.id === floor.fight.target).kind, am.insideFloor.room ?? 'server');
     if (b.help) {
       const called = b.startLines.find((l) => /^helpCalled/.test(l.key) && !/Auto/.test(l.key));
       assert.match(called.text, new RegExp(`^Help is coming up: .* will be on floor ${b.inside.floor} `));
@@ -102,6 +137,13 @@ for (const [i, job] of LIST.entries()) {
       assert.ok(l.actors?.length >= 1);
       assert.match(l.text, b.inside.way === 'stair' ? /stairwell door/ : new RegExp(`^The lift opens on ${b.inside.floor}`));
     }
+    // The arrival shot comes from the way the help came in (2026-12-20): the lift doors or the stairwell doorway, never "arrives shooting".
+    for (const l of lines.filter((x) => x.helpShot)) {
+      assert.match(l.key, /^helpShot(Saves)?(Hit)?$/, 'the line keeps its key (ui/fightstage.js)');
+      assert.match(l.text, b.inside.way === 'stair' ? /fires from the doorway/ : /fires from the lift doors/, l.text);
+      assert.ok(!/arrives shooting/.test(l.text), l.text);
+    }
+    for (const l of lines.filter((x) => x.key === 'helpFalter')) assert.match(l.text, b.inside.way === 'stair' ? /^Help coming through the door/ : /^Help coming out of the lift/, l.text);
     for (const l of lines.filter((x) => x.kind === 'arrive')) {
       assert.match(l.text, l.slots.n % 2 ? /^The service lift opens and .* comes out\.$/ : /comes through the stairwell door\.$/, l.text);
     }
@@ -126,19 +168,20 @@ test('the line about the dark is said once: not on a second fight inside, nor on
   assert.ok(!t.insideSeen, 'and still unseen');
 });
 
-test('every other fight keeps its words: the yard, the guards, the back door', () => {
-  assert.equal(kindWord('corp'), 'security guard');
+test('every other fight keeps its words: the yard, the back door; corp is a security officer everywhere (2026-12-20)', () => {
+  assert.equal(kindWord('corp'), 'security officer');
   assert.equal(kindWord('corp', { floor: 10 }), 'security officer');
-  assert.equal(kindPlural('corp'), 'security guards');
+  assert.equal(kindPlural('corp'), 'security officers');
   assert.equal(kindPlural('corp', { floor: 10 }), 'security officers');
   assert.equal(kindWord('drone', { floor: 10 }), 'drone', 'no inside word: the kind keeps its own');
-  assert.equal(enemyName('corp', 2), 'security guard 2');
+  assert.equal(enemyName('corp', 2), 'security officer 2');
   let s = atWayOut(3, 'relay_courier');
   s = M.resolvePending(s, 'run');
   const b = s.activeMission.battle;
   assert.equal(b.inside, undefined);
   const { lines } = playOut(s);
   assert.ok(!lines.some((l) => /^inside\./.test(l.key ?? '')), 'no inside line outside');
+  for (const l of lines.filter((x) => x.helpShot)) assert.match(l.text, /arrives shooting/, 'outdoors the arrival shot keeps its words');
   for (const k of Object.keys(FIGHT_TEXT).filter((x) => x.startsWith('inside.'))) assert.ok(!lines.some((l) => l.text === FIGHT_TEXT[k]));
   // An outdoor dig-in on a job not on the list.
   let t = atWayOut(3, 'after_hours');
@@ -146,6 +189,21 @@ test('every other fight keeps its words: the yard, the guards, the back door', (
   assert.equal(t.activeMission.insideFloor, undefined);
   assert.equal(t.activeMission.battle.inside, undefined);
   if (t.activeMission.battle.type === 'holdYard') assert.equal(roundView(t.activeMission.battle).goal.label, undefined);
+});
+
+test('a save from v137 mid-fight round the server room on Penthouse Heist keeps its server room (v138)', async () => {
+  let s = atWayOut(3, 'penthouse');
+  s = M.resolvePending(s, 'hold');
+  const old = JSON.parse(JSON.stringify(s));
+  old.version = 137;
+  delete old.activeMission.insideFloor.room;
+  delete old.activeMission.battle.inside.room;
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission.insideFloor.room, undefined);
+  assert.equal(roundView(loaded.activeMission.battle).goal.label, 'Hold the server room');
+  const f = loaded.activeMission.insideFloor;
+  assert.equal(runSite(loaded.activeMission, templateById('penthouse')).rooms.find((q) => q.id === towerFloor(f.tower, f.floor).fight.target).kind, 'server');
 });
 
 test('a save from v136 mid-fight on a floor loads with its floor on the fight', async () => {

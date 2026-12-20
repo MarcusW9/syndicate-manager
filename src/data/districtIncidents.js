@@ -439,30 +439,30 @@ export const DISTRICT_INCIDENTS = {
     },
 
     patrol: {
-      text: 'A private security guard crosses the plaza with a torch held low beside the planters.',
+      text: 'A corporate security officer crosses the plaza with a torch held low beside the planters.',
       hOk: '{op} slips the plaza patrol',
       ok: '{op} waits behind a concrete planter until the torch passes towards the loading bay.',
       hBad: 'Spotted beside the corporate planters',
       bad: 'The torch finds {op} against the tower\'s spotless service wall.',
-      comp: 'The guard closes on {op} before they can get behind the next planter.',
+      comp: 'The officer closes on {op} before they can get behind the next planter.',
     },
 
     guard: {
-      text: 'A private security guard rounds the service entrance directly in front of {op}.',
-      hOk: '{op} drops the corporate guard',
-      ok: '{op} puts the guard down quietly and zip-ties his wrists beside the service door.',
+      text: 'A corporate security officer rounds the service entrance directly in front of {op}.',
+      hOk: '{op} drops the security officer',
+      ok: '{op} puts the officer down quietly and leaves them zip-tied beside the service door.',
       hBad: '{op} is cornered against glass',
-      bad: 'The guard forces {op} against the reinforced glass beside the entrance.',
-      comp: '{op} is trapped between the guard and the sealed service door.',
+      bad: 'The officer forces {op} against the reinforced glass beside the entrance.',
+      comp: '{op} is trapped between the officer and the sealed service door.',
     },
 
     backup: {
-      text: 'Two more private guards run across the plaza with their smartlinked weapons held ready.',
+      text: 'Two more security officers run across the plaza with their smartlinked weapons held ready.',
       hOk: '{op} stops the corporate backup',
-      ok: '{op} catches both guards in the gap between the planters and ends it fast.',
+      ok: '{op} catches both officers in the gap between the planters and ends it fast.',
       hBad: '{op} is pinned in the plaza',
-      bad: 'The guards split around the planters and one gets behind {op}.',
-      comp: '{op} is caught between two private guards on the exposed plaza.',
+      bad: 'The officers split around the planters and one gets behind {op}.',
+      comp: '{op} is caught between two security officers on the exposed plaza.',
     },
 
     checkpoint: {

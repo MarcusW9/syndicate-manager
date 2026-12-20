@@ -4,14 +4,13 @@
 // the report's event log reuses the feed lines as they are. No damage numbers in hit lines.
 //
 // Slots are {name}. {n:one|many} switches on a count ("{n} {n:shot|shots}"). A line starts with a capital whatever
-// its first slot. {enemy} is a kind word and its number ("security guard 2"); {kind} is the kind word alone.
+// its first slot. {enemy} is a kind word and its number ("security officer 2"); {kind} is the kind word alone.
 // Slots that carry their own unit (the screens fill them): {chance} "60%", {hp} "20 HP" (engine 2 counts in HP since 2026-11-18).
 
 export const FIGHT_TEXT = {
   // Enemy kind words (a single one; the feed adds its number)
   'kind.hired': 'hired gun',
-  'kind.corp': 'security guard',
-  'kind.corp.inside': 'security officer', // on a tower floor (slice 4, 2026-12-19; writer-reviewed): corporate security, never guards
+  'kind.corp': 'security officer', // corporate security, never guards (the owner's rule; everywhere since 2026-12-20, was "security guard" off a tower floor)
   'kind.drone': 'drone',
   'kind.enforcer': 'enforcer',
   'kind.police': 'police officer',
@@ -33,8 +32,7 @@ export const FIGHT_TEXT = {
   'kind.juggernaut.one': 'the Juggernaut',
   // The same, plural (the plan's "likely enemies" line)
   'kind.hired.plural': 'hired guns',
-  'kind.corp.plural': 'security guards',
-  'kind.corp.inside.plural': 'security officers',
+  'kind.corp.plural': 'security officers',
   'kind.drone.plural': 'drones',
   'kind.enforcer.plural': 'enforcers',
   'kind.police.plural': 'police officers',
@@ -174,7 +172,10 @@ export const FIGHT_TEXT = {
   // "The words", reviewed again by the writer-reviewer): used only on a floor (core/fight.js b.inside), in place of the lines above.
   // {floor} is the floor's number. The help comes by the floor's own way (site.fight.helpWay); arrivals by the service lift (odd
   // numbers) or the stairs (even), as the map brings them in.
-  'inside.goal': 'Hold the server room',
+  'inside.goal': 'Hold the {room}', // the target room's word below (2026-12-20: was always the server room)
+  'inside.room.server': 'server room',
+  'inside.room.study': 'study',
+  'inside.room.records': 'records room',
   'inside.helpIn.lift': 'The lift opens on {floor} and {who} steps out into the fight.',
   'inside.helpIn.liftMany': 'The lift opens on {floor}, and {who} step out into the fight.',
   'inside.helpIn.stairs': '{who} kicks open the stairwell door and joins the fight.',
@@ -193,6 +194,17 @@ export const FIGHT_TEXT = {
   'helpShotHit': '{who} arrives shooting and hits {enemy} hard before anyone sees where the shot came from.',
   'helpShotSavesHit': '{who} arrives shooting and hits {enemy} hard, the one who put {target} down.',
   'helpFalter': 'Help coming through the door throws off {enemies}. They lose their turn this round.',
+  // The arrival shot on a tower floor (2026-12-20, writer-reviewed): from the lift doors or the stairwell doorway the help just came
+  // through, in place of "arrives shooting" (core/fight.js helpArrives, b.inside.way). Through the stairwell door, helpFalter reads as it is.
+  'inside.helpShot.lift': '{who} fires from the lift doors and drops {enemy} before anyone turns round.',
+  'inside.helpShotSaves.lift': '{who} fires from the lift doors and drops {enemy}, the one who put {target} down.',
+  'inside.helpShotHit.lift': '{who} fires from the lift doors and hits {enemy} hard before anyone turns round.',
+  'inside.helpShotSavesHit.lift': '{who} fires from the lift doors and hits {enemy} hard, the one who put {target} down.',
+  'inside.helpShot.stairs': '{who} fires from the doorway and drops {enemy} before the door stops swinging.',
+  'inside.helpShotSaves.stairs': '{who} fires from the doorway and drops {enemy}, the one who put {target} down.',
+  'inside.helpShotHit.stairs': '{who} fires from the doorway and hits {enemy} hard before the door stops swinging.',
+  'inside.helpShotSavesHit.stairs': '{who} fires from the doorway and hits {enemy} hard, the one who put {target} down.',
+  'inside.helpFalter.lift': 'Help coming out of the lift throws off {enemies}. They lose their turn this round.',
   'climbBack': '{who} climbs back out to reach {target}.',
   'vanEarly': 'The driver brings the {ride} in early: it arrives at the end of round {round}. This is the planned way out, not a new threat.',
   'vanIn': 'The getaway {ride} pulls in: the planned way out. Everyone makes for it, and it leaves at the end of round {leaves}.',

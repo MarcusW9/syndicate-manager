@@ -16,6 +16,8 @@
 // towerFloor(towerId, floor) returns a site in data/sites.js's shape (shapes, labels, furniture, paths, points, posts) with
 //   inside: true, tower, floor, rooms [{ id, kind, x, y, w, h, side, door }], and
 //   fight: { ground (the fight's box), entrances (the enemies' ways in), helpDoor, helpWay ('lift' | 'stair'), target (room id) }.
+// 2026-12-20: towerFloor(towerId, floor, room) — the target may be a room other than the server room (a job's INSIDE_FIGHTS `room`:
+// the study, the records room), fitted from TARGET_FIT; the rest of the floor is laid out as for the server room.
 // Slice 2 (2026-12-19): the rooms' walls block spots (core/fightspots.js reads wall lines on a site with inside: true), so hidden
 // blocks are kept only where no wall stands (the open floor beyond the fight's ground, the core, the city below); stageSpots
 // takes the ways in and the help's door from site.fight. Played by one job for now: Relay Courier's dig-in (core/multimap.js
@@ -104,9 +106,51 @@ function roomWalls(F, q) {
   return out;
 }
 
+/** A piece in a room against the glass, in the room's own frame: `u` along the door's face (from its start; negative from its end),
+ *  `v` in from that face ('back': against the glass), turned with the room. */
+function inRoom(q, id, u, v) {
+  const f = FURNITURE[id];
+  const [w, h] = across(q) ? [f.w, f.h] : [f.h, f.w];
+  const len = faceLen(q), deep = depthOf(q);
+  const uu = u < 0 ? len + u - (across(q) ? w : h) : u;
+  const vv = v === 'back' ? deep - (across(q) ? h : w) - 4 : v;
+  if (q.inner === 'n') return { id, w, h, x: q.x + uu, y: q.y + vv }; // a room on the south glass opens north
+  if (q.inner === 's') return { id, w, h, x: q.x + uu, y: q.y + q.h - vv - h };
+  if (q.inner === 'w') return { id, w, h, x: q.x + vv, y: q.y + uu };
+  return { id, w, h, x: q.x + q.w - vv - w, y: q.y + uu };
+}
+/** The pieces a target room other than the server room is fitted with (2026-12-20; the inside-next mockup's part a): each a list of
+ *  places [id, u, v] for inRoom, the first that fits taken; a piece with no place clear of the door's way, the pillars, the room's walls
+ *  and the pieces already in is left out. */
+const TARGET_FIT = {
+  // Penthouse Heist's study: bookcases along the glass, a desk on a rug, the vault (a safe and a locker) against a side wall.
+  study: [
+    [['shelving', 6, 'back']], [['shelving', -6, 'back']], [['rug', 24, 18], ['rug', -24, 18]], [['desk', 30, 20], ['desk', -30, 20]],
+    [['safe', -8, 12], ['safe', 8, 12], ['safe', -8, 26], ['safe', 8, 26]], [['gunLocker', -8, 28], ['gunLocker', 8, 28], ['gunLocker', -22, 12], ['gunLocker', 22, 12]],
+  ],
+  // A Clean Record's records room: the terminal and a filing wall at the back, the nurses' station counter by the door.
+  records: [
+    [['terminal', 10, 'back'], ['terminal', -10, 'back']], [['shelving', -6, 'back'], ['shelving', 6, 'back']],
+    [['barCounter', -8, 10], ['barCounter', 8, 10], ['barCounter', -8, 22], ['barCounter', 8, 22], ['barCounter', -8, 32], ['barCounter', 8, 32]],
+  ],
+};
+
 /** A room's pieces by kind: racks in rows in the server room, a holo table in a meeting room, the pack's kits for the rest. */
 function fitRoom(r, q, kind, door, keepOut) {
   const keep = [box(door[0] - 14, door[1] - 14, 28, 28), ...keepOut];
+  if (TARGET_FIT[kind]) {
+    const out = [];
+    const fits = (b) => {
+      const inside = b.x >= q.x + 3 && b.y >= q.y + 3 && b.x + b.w <= q.x + q.w - 3 && b.y + b.h <= q.y + q.h - 3;
+      const under = b.id === 'desk' ? out.filter((z) => z.id !== 'rug') : out; // the desk stands on the rug
+      return inside && !keep.some((z) => overlap(b, z)) && !under.some((z) => overlap(b, z, 2));
+    };
+    for (const places of TARGET_FIT[kind]) {
+      const b = places.map(([id, u, v]) => inRoom(q, id, u, v)).find(fits);
+      if (b) out.push(b);
+    }
+    return out;
+  }
   if (kind === 'server') {
     const out = [];
     const along = q.w >= q.h; // racks stand across the room's long side, in rows
@@ -174,7 +218,7 @@ function openFloor(r, F, blocked) {
 }
 
 /** One roll at a floor: its layout and fight ground, or null if this roll can't hold a fight. */
-function layFloor(T0, key) {
+function layFloor(T0, key, target = 'server') {
   const r = hashRng('tower', T0.id, key);
   const { F } = T0;
   const liftWay = T0.ways.find((w) => w.kind === 'lift');
@@ -206,7 +250,7 @@ function layFloor(T0, key) {
   if (!cands.length || rooms.length < 2) return null;
   const wallOf = pick(r, [...new Set(cands.map((c) => c.side))]);
   const T = pick(r, cands.filter((q) => q.side === wallOf));
-  rooms.forEach((q, i) => { q.kind = q === T ? 'server' : pick(r, TOWER_OTHER_ROOMS); q.id = `r${i}`; });
+  rooms.forEach((q, i) => { q.kind = q === T ? target : pick(r, TOWER_OTHER_ROOMS); q.id = `r${i}`; });
   // 3. Doors.
   for (const q of rooms) {
     const len = faceLen(q);
@@ -327,25 +371,28 @@ export function insideFloorFor(templateId, jobId, mode) {
   const towers = x.tower ? [x.tower] : (x.towers ?? Object.keys(TOWERS)).filter((id) => TOWERS[id]);
   if (!towers.length || !TOWERS[towers[0]]) return null;
   const tower = towers.length === 1 ? towers[0] : towers[Math.floor(hashRng('tower', templateId, jobId ?? '')() * towers.length)];
-  if (x.floor != null) return { tower, floor: x.floor };
+  const room = x.room && x.room !== 'server' ? { room: x.room } : {}; // the target, when the job names one other than the server room
+  if (x.floor != null) return { tower, floor: x.floor, ...room };
   const [lo, hi] = x.floors;
-  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)) };
+  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)), ...room };
 }
 
 const made = new Map(); // floors already laid out: the same tower and floor always give the same site, and the watch asks often
-/** A floor of a tower to fight on (see the top of this file). Throws for an unknown tower. The site is shared: never write to it. */
-export function towerFloor(towerId, floor) {
-  const k = `${towerId}#${floor}`;
-  if (!made.has(k)) { if (made.size > 64) made.clear(); made.set(k, layOut(towerId, floor)); }
+/** A floor of a tower to fight on (see the top of this file). Throws for an unknown tower. The site is shared: never write to it.
+ *  `room`: the target's kind (data/towers.js TOWER_ROOMS; the server room unless the job names another, 2026-12-20). */
+export function towerFloor(towerId, floor, room = 'server') {
+  room ??= 'server';
+  const k = `${towerId}#${floor}#${room}`;
+  if (!made.has(k)) { if (made.size > 64) made.clear(); made.set(k, layOut(towerId, floor, room)); }
   return made.get(k);
 }
 
-function layOut(towerId, floor) {
+function layOut(towerId, floor, room) {
   const T0 = TOWERS[towerId];
   if (!T0) throw new Error(`no tower ${towerId}`);
   let best = null;
   for (let n = 0; n < TRIES; n++) {
-    const lay = layFloor(T0, `${floor}#${n}`);
+    const lay = layFloor(T0, `${floor}#${n}`, room);
     const spots = lay && stage(lay);
     if (!spots || wanders(lay, spots)) continue;
     const score = barScore(spots);
@@ -360,10 +407,10 @@ function layOut(towerId, floor) {
   const labels = [];
   for (const q of rooms) {
     const kind = TOWER_ROOMS[q.kind];
-    shapes.push(rect('sp-floor', q.x, q.y, q.w, q.h, q.kind === 'server' ? SERVER : kind.glass ? GLASSROOM : SOLIDROOM));
+    shapes.push(rect('sp-floor', q.x, q.y, q.w, q.h, q === T ? SERVER : kind.glass ? GLASSROOM : SOLIDROOM));
     shapes.push(...q.walls);
     shapes.push(across(q) ? rect('sp-indoor', q.door[0] - 8, q.door[1] - 1, 16, 2, '#6a7389') : rect('sp-indoor', q.door[0] - 1, q.door[1] - 8, 2, 16, '#6a7389'));
-    if (q.w >= kind.label.length * 5.6 + 10) labels.push({ x: q.x + 5, y: q.y + 11, text: kind.label, hi: q === T });
+    if (q === T || q.w >= kind.label.length * 5.6 + 10) labels.push({ x: q.x + 5, y: q.y + 11, text: kind.label, hi: q === T }); // the target's always (RECORDS ROOM may run a little past a narrow room)
   }
   shapes.push(...T0.shapes, ...T0.pillars.map(([x, y]) => rect('sp-pillar', x - 6, y - 6, 12, 12)), ...curtain(F, T0.outline), ...lay.geo);
   const tgt = centre(T);

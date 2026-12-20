@@ -146,6 +146,10 @@ export const TOWER_ROOMS = {
   office: { label: 'OFFICE', glass: true },
   pantry: { label: 'PANTRY', glass: false },
   store: { label: 'STORE ROOM', glass: false },
+  // Targets a job can name in INSIDE_FIGHTS (`room`; 2026-12-20, the owner's pick from docs/mockups/2026-12-20-inside-next/ part a):
+  // never one of the other rooms. The fight's goal names them ('inside.room.*' in data/fightText.js).
+  study: { label: 'STUDY', glass: false }, // Penthouse Heist: the vault behind the scroll painting in the study
+  records: { label: 'RECORDS ROOM', glass: false }, // A Clean Record: the records room behind the nurses' station
 };
 /** What fills the rooms that aren't the target (a pick from this list per room). */
 export const TOWER_OTHER_ROOMS = ['meeting', 'office', 'meeting', 'pantry', 'store', 'office'];
@@ -154,9 +158,10 @@ export const TOWER_OTHER_ROOMS = ['meeting', 'office', 'meeting', 'pantry', 'sto
  * The fights fought on a tower floor. The fight that the way-out call's `mode` starts ('hold': Dig in and send for backup) is fought on
  * a floor of a tower (core/towerfloor.js insideFloorFor). { [templateId]: { mode, tower | towers, floors: [lowest, highest] | floor } }:
  * `tower` names the building; without it, one of `towers` (default: every tower) is picked from the job's id. `floors` is a range picked
- * from the job's id; `floor` a floor the brief names.
+ * from the job's id; `floor` a floor the brief names. `room`: the target's kind in TOWER_ROOMS (default the server room; 2026-12-20).
  * Slice 2 (2026-12-19): Relay Courier, the pilot, in the core tower. Slice 4 (2026-12-19, the owner's list): Glass Heights jobs whose
- * target is plausibly a server room up a tower. Run and gun stays outside (its van would be a lift: unsettled).
+ * target is plausibly a server room up a tower. Run and gun stays outside (its van would be a lift: unsettled). 2026-12-20: Penthouse Heist and
+ * A Clean Record name their own room.
  */
 export const INSIDE_FIGHTS = {
   relay_courier: { tower: 'core', mode: 'hold', floors: [8, 60] }, // the pilot: its floors stay where slice 2 put them
@@ -164,6 +169,6 @@ export const INSIDE_FIGHTS = {
   data_scrub: { mode: 'hold', floors: [8, 60] }, // a Veridian-Apex lab's open terminal among the racks
   keep_one_copy: { mode: 'hold', floors: [8, 60] }, // the records office ("her pass still opens both floors")
   still_clocked_in: { mode: 'hold', floors: [8, 60] }, // the access records ("the records room is two floors above")
-  a_clean_record: { mode: 'hold', floor: 42 }, // the private ward "on the forty-second floor"
-  penthouse: { mode: 'hold', floor: 71 }, // the vault "71 floors up" (the target room is the server room until other rooms can be targets)
+  a_clean_record: { mode: 'hold', floor: 42, room: 'records' }, // the private ward "on the forty-second floor", its records room
+  penthouse: { mode: 'hold', floor: 71, room: 'study' }, // the vault "71 floors up", behind the scroll painting in the study
 };

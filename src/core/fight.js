@@ -1401,8 +1401,9 @@ function helpArrives(b, came, say) {
       const dmg = e.boss ? Math.min(e.hp, FIGHT.run.helpShotBoss) : e.hp;
       e.hp -= dmg; b.quiet = false;
       if (e.hp <= 0) { e.hp = 0; e.out = true; for (const t of b.threats) if (t.enemy === e.n) t.cancelled = true; }
-      say('standby', `${downed ? 'helpShotSaves' : 'helpShot'}${e.out ? '' : 'Hit'}`, { who: came[0].handle, enemy: enemyName(e.kind, e.n, b.inside), target: downed?.handle ?? '' },
-        { actor: came[0].id, guard: e.n, enemy: e.n, help: true, helpShot: true, damage: dmg, dropped: !!e.out, ...(downed ? { saved: downed.id } : {}) });
+      const key = `${downed ? 'helpShotSaves' : 'helpShot'}${e.out ? '' : 'Hit'}`;
+      say('standby', key, { who: came[0].handle, enemy: enemyName(e.kind, e.n, b.inside), target: downed?.handle ?? '' },
+        { actor: came[0].id, guard: e.n, enemy: e.n, help: true, helpShot: true, damage: dmg, dropped: !!e.out, ...(downed ? { saved: downed.id } : {}) }, insideKey(b, key));
     }
   }
   for (const t of b.runners.filter((x) => x.down && !x.stable && !x.dead && !x.withdrawn)) {
@@ -1414,8 +1415,13 @@ function helpArrives(b, came, say) {
   const pick = [...groups].sort((x, y) => y[1].length - x[1].length || y[0] - x[0])[0]?.[1];
   if (!pick) return;
   for (const e of pick) e.faltered = b.round;
-  say('standby', 'helpFalter', { enemies: nameList(pick.map((e) => enemyName(e.kind, e.n, b.inside))), who: came[0].handle }, { enemies: pick.map((e) => e.n), help: true });
+  say('standby', 'helpFalter', { enemies: nameList(pick.map((e) => enemyName(e.kind, e.n, b.inside))), who: came[0].handle }, { enemies: pick.map((e) => e.n), help: true },
+    b.inside?.way === 'stair' ? null : insideKey(b, 'helpFalter')); // through the stairwell door the outdoor line reads right
 }
+
+/** A help line's text on a tower floor (2026-12-20): the key's inside wording for the way the help came in (`inside.helpShot.lift`,
+ *  `inside.helpShotSaves.stairs` …), else none. The line keeps its own key (ui/fightstage.js finds the shot and the falter by it). */
+const insideKey = (b, key) => (b.inside ? `inside.${key}.${b.inside.way === 'stair' ? 'stairs' : 'lift'}` : null);
 
 /**
  * Begin the next round: arrivals, the standby going out, someone climbing back out of the van, the van
@@ -1424,7 +1430,8 @@ function helpArrives(b, came, say) {
  */
 export function startRound(b, rng) {
   const lines = [];
-  const say = wordless ? silent : (kind, key, slots = {}, extra = {}) => { slots = withRide(b, slots); lines.push({ kind, key, slots, ...extra, text: lineText(key, slots) }); };
+  // textKey: a line whose words come from another key (a help line on a tower floor, helpArrives) keeps its own key.
+  const say = wordless ? silent : (kind, key, slots = {}, extra = {}, textKey = null) => { slots = withRide(b, slots); lines.push({ kind, key, slots, ...extra, text: lineText(textKey ?? key, slots) }); };
   const kindWord = wordless ? silent : (k) => kindWordOf(k, b.inside);
   b.round += 1;
   for (const r of b.runners) if (r.stayHp != null && r.hp > riskThreshold(b, r)) r.stayHp = null; // healed past their point: asked afresh next time
