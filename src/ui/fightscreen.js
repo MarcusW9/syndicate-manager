@@ -92,7 +92,7 @@ function goalLine(esc, g) {
   }
   if (g.type === 'wayOut') return `<p class="fs-goal"><b>Fighting out</b> <span>${g.up} still standing${g.coming ? `, ${g.coming} on the way` : ''}</span></p>`;
   if (g.type === 'hall') return `<p class="fs-goal"><b>Holding the hall</b> <span>${g.up} still at the door</span>${g.cap ? ` <span>they back off after round ${g.cap}</span>` : ''}${g.turret != null ? ` <span>turret ${g.turret} left</span>` : ''}</p>`;
-  if (g.type === 'yard') return `<p class="fs-goal"><b>Hold the yard</b> <span>${g.up} still standing</span></p>`;
+  if (g.type === 'yard') return `<p class="fs-goal"><b>${esc(g.label ?? 'Hold the yard')}</b> <span>${g.up} still standing</span></p>`;
   return `<p class="fs-goal">${g.stage === 0 ? `<b>Hold</b> <span>${g.ride} arrives end of round ${g.vanRound}</span>` : `<b>${g.ride.charAt(0).toUpperCase()}${g.ride.slice(1)} here</b> <span>leaves end of round ${g.vanLeaves}</span>${g.held ? ' <span>held</span>' : ''}`}</p>`;
 }
 
@@ -199,7 +199,8 @@ export function renderFightRound(state, esc, face = () => '') {
   const comes = (k) => (k > 1 ? 'come' : 'comes');
   const helpBtn = offer ? `<button class="btn btn--ghost fs-helpbtn" data-action="fs-help">Send for help <small>Once a fight. ${esc(byWhen(offer.map((o) => [o.runner.handle, o.delay]), comes))}. They're busy for the rest of the day.</small></button>` : '';
   const coming = (b.reinforce ?? []).filter((h) => h.help && !h.in);
-  const helpLine = coming.length ? `<p class="fs-helpline">Help is coming. ${esc(byWhen(coming.map((h) => [h.runner.handle, h.round - b.round]), () => 'will be here'))}.</p>` : '';
+  // On a tower floor (slice 4) the help climbs to the floor: the feed's words, "Help is coming up: … will be on floor 31 …".
+  const helpLine = coming.length ? `<p class="fs-helpline">${b.inside ? 'Help is coming up.' : 'Help is coming.'} ${esc(byWhen(coming.map((h) => [h.runner.handle, h.round - b.round]), () => (b.inside ? `will be on floor ${b.inside.floor}` : 'will be here')))}.</p>` : '';
   const bar = d.pullAsk
     ? `<div class="fs-confirm" role="alertdialog" aria-label="${esc(word('button.pullBack'))}?">
         <p><strong>${esc(word('button.pullBack'))}?</strong> The job ends and everyone comes home. ${esc(pullCost())}</p>

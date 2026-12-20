@@ -331,7 +331,7 @@ function raidWave(b, rng, arriving, say = silent, kindWord = (k) => k) {
   const group = arriving ? newGroup(b) : 0;
   for (const kind of kinds) {
     const e = newEnemy(b, kind, rng, { arriving, group, body: raidBody(w, kind) });
-    if (arriving) say('arrive', e.boss ? 'raidBoss' : 'wave', { kind: kindWord(e.kind), n: e.n, enemy: enemyName(e.kind, e.n) }, e.boss ? { enemy: e.n } : {});
+    if (arriving) say('arrive', e.boss ? 'raidBoss' : 'wave', { kind: kindWord(e.kind), n: e.n, enemy: enemyName(e.kind, e.n, b.inside) }, e.boss ? { enemy: e.n } : {});
   }
   w.wave = (w.wave ?? 0) + 1;
   w.next = b.round + w.every;
@@ -1372,11 +1372,18 @@ export function sendForHelp(b) {
   const byDelay = new Map();
   for (const o of b.help.offer) byDelay.set(o.delay, [...(byDelay.get(o.delay) ?? []), o.runner.handle]);
   return [...byDelay].sort((x, y) => x[0] - y[0]).map(([n, who], i) => {
-    const slots = { who: nameList(who), n };
+    const slots = { who: nameList(who), n, ...(b.inside ? { floor: b.inside.floor } : {}) };
     const key = (n === 1 ? 'helpCalledOne' : 'helpCalled') + (i ? 'Also' : ''); // "Help is on the way" said once
-    return { kind: 'standby', key, slots, help: true, text: wordless ? '' : lineText(key, slots) };
+    return { kind: 'standby', key, slots, help: true, text: wordless ? '' : lineText(b.inside ? `inside.${key}` : key, slots) }; // on a floor: "coming up
   });
 }
+
+/**
+ * An arrival's line on a tower floor (inside floors slice 4, 2026-12-19): by the service lift or through the stairwell door, the way
+ * core/fightmap.js draws them coming in (`ways[(e.n - 1) % 2]`, the floor's `site.fight.entrances`: the service lift, then a stair).
+ * Off a floor, the line it would have had.
+ */
+const arriveKey = (b, e, key) => (b.inside ? ((e.n - 1) % 2 ? 'inside.arriveStairs' : 'inside.arriveLift') : key);
 
 /**
  * Help comes through the door (2026-12-15): the first in drags anyone down and not yet safe clear (stable: no bleeding), and the
@@ -1394,7 +1401,7 @@ function helpArrives(b, came, say) {
       const dmg = e.boss ? Math.min(e.hp, FIGHT.run.helpShotBoss) : e.hp;
       e.hp -= dmg; b.quiet = false;
       if (e.hp <= 0) { e.hp = 0; e.out = true; for (const t of b.threats) if (t.enemy === e.n) t.cancelled = true; }
-      say('standby', `${downed ? 'helpShotSaves' : 'helpShot'}${e.out ? '' : 'Hit'}`, { who: came[0].handle, enemy: enemyName(e.kind, e.n), target: downed?.handle ?? '' },
+      say('standby', `${downed ? 'helpShotSaves' : 'helpShot'}${e.out ? '' : 'Hit'}`, { who: came[0].handle, enemy: enemyName(e.kind, e.n, b.inside), target: downed?.handle ?? '' },
         { actor: came[0].id, guard: e.n, enemy: e.n, help: true, helpShot: true, damage: dmg, dropped: !!e.out, ...(downed ? { saved: downed.id } : {}) });
     }
   }
@@ -1407,7 +1414,7 @@ function helpArrives(b, came, say) {
   const pick = [...groups].sort((x, y) => y[1].length - x[1].length || y[0] - x[0])[0]?.[1];
   if (!pick) return;
   for (const e of pick) e.faltered = b.round;
-  say('standby', 'helpFalter', { enemies: nameList(pick.map((e) => enemyName(e.kind, e.n))), who: came[0].handle }, { enemies: pick.map((e) => e.n), help: true });
+  say('standby', 'helpFalter', { enemies: nameList(pick.map((e) => enemyName(e.kind, e.n, b.inside))), who: came[0].handle }, { enemies: pick.map((e) => e.n), help: true });
 }
 
 /**
@@ -1418,34 +1425,41 @@ function helpArrives(b, came, say) {
 export function startRound(b, rng) {
   const lines = [];
   const say = wordless ? silent : (kind, key, slots = {}, extra = {}) => { slots = withRide(b, slots); lines.push({ kind, key, slots, ...extra, text: lineText(key, slots) }); };
-  const kindWord = wordless ? silent : kindWordOf;
+  const kindWord = wordless ? silent : (k) => kindWordOf(k, b.inside);
   b.round += 1;
   for (const r of b.runners) if (r.stayHp != null && r.hp > riskThreshold(b, r)) r.stayHp = null; // healed past their point: asked afresh next time
   // Arrivals come in approaching (3a); this round's batch of called-in arrivals is one group, a pressure arrival another, each wave another (3c).
   const batch = b.arriving.splice(0);
-  if (batch.length) { const group = newGroup(b); for (const kind of batch) { const e = newEnemy(b, kind, rng, { arriving: true, group }); say('arrive', 'arrive', { kind: kindWord(e.kind), n: e.n }); } }
+  if (batch.length) { const group = newGroup(b); for (const kind of batch) { const e = newEnemy(b, kind, rng, { arriving: true, group }); say('arrive', arriveKey(b, e, 'arrive'), { kind: kindWord(e.kind), n: e.n }); } }
   if ((b.type === 'holdExtract' || b.type === 'holdYard') && b.round >= b.nextPressure && b.extras < b.maxExtra) {
     b.extras += 1; b.nextPressure += CLOCKS.pressure.every;
     const e = newEnemy(b, reinforceKind(b), rng, { arriving: true, group: newGroup(b) });
-    say('arrive', 'pressure', { kind: kindWord(e.kind), n: e.n });
+    say('arrive', arriveKey(b, e, 'pressure'), { kind: kindWord(e.kind), n: e.n });
   }
   // 3d: the recipe's waves due this round (their own budget: they never count towards b.extras). A wave with no kind sends who the clocks send.
   if (b.recipe) {
     for (const w of b.recipe.waves.filter((x) => x.round <= b.round)) {
       const group = newGroup(b);
-      for (let i = 0; i < w.count; i++) { const e = newEnemy(b, w.kind ?? reinforceKind(b), rng, { arriving: true, group }); say('arrive', 'wave', { kind: kindWord(e.kind), n: e.n }); }
+      for (let i = 0; i < w.count; i++) { const e = newEnemy(b, w.kind ?? reinforceKind(b), rng, { arriving: true, group }); say('arrive', arriveKey(b, e, 'wave'), { kind: kindWord(e.kind), n: e.n }); }
     }
     b.recipe.waves = b.recipe.waves.filter((x) => x.round > b.round);
     if (!b.recipe.waves.length) b.recipe = null;
   }
   // A big raid's next wave: when it is due, or at once when every raider already in is down or gone.
   if (b.waves?.left.length && (b.round >= b.waves.next || !enemiesUp(b).length)) raidWave(b, rng, true, say, kindWord);
-  for (const e of b.enemies) if (e.approaching && !e.out && !e.fled) say('approach', 'approach', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n });
+  for (const e of b.enemies) if (e.approaching && !e.out && !e.fled) say('approach', 'approach', { enemy: enemyName(e.kind, e.n, b.inside) }, { enemy: e.n });
   const helpIn = [];
   for (const h of (b.reinforce ?? []).filter((x) => x.round <= b.round && !x.in)) {
     h.in = true; b.runners.push(h.runner);
     if (h.help) helpIn.push(h.runner);
-    say('standby', h.help ? 'helpIn' : 'reinforceIn', { who: h.runner.handle }, h.help ? { actor: h.runner.id, help: true } : {});
+    if (!(h.help && b.inside)) say('standby', h.help ? 'helpIn' : 'reinforceIn', { who: h.runner.handle }, h.help ? { actor: h.runner.id, help: true } : {});
+  }
+  // On a tower floor (slice 4) everyone sent for who comes in this round is one line: one lift, or one stairwell door. The line keeps the
+  // key helpIn (ui/fightstage.js brings in its `actors`).
+  if (helpIn.length && b.inside) {
+    const key = `inside.helpIn.${b.inside.way === 'stair' ? 'stairs' : 'lift'}${helpIn.length > 1 ? 'Many' : ''}`;
+    const slots = withRide(b, { who: nameList(helpIn.map((r) => r.handle)), floor: b.inside.floor });
+    if (!wordless) lines.push({ kind: 'standby', key: 'helpIn', slots, actor: helpIn[0].id, actors: helpIn.map((r) => r.id), help: true, text: lineText(key, slots) });
   }
   if (helpIn.length) helpArrives(b, helpIn, say);
   if (b.standby && !b.standbyOut && boardingStage(b) && outsideDown(b).length) {
@@ -1466,10 +1480,10 @@ export function startRound(b, rng) {
   telegraph(b, rng);
   b.drawn = true;
   for (const r of b.runners) if (r.vent === b.round && present(r)) say('vent', 'linerVents', { who: r.handle }, { actor: r.id }); // an Overcharge last round
-  for (const e of b.enemies) if (e.knocked === b.round && !e.out && !e.fled && e.cover !== 'open') say('knock', 'knockedRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, knocked: true }); // Knocked Back: its cover is a step worse this round
-  for (const e of b.enemies) if (e.pinned?.spent === b.round && !e.out && !e.fled) say('pin', 'pinnedRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'pinned' }); // a pin from last round costs this one
-  for (const e of b.enemies) if (e.frozen?.spent === b.round && !e.out && !e.fled) say('freeze', 'frozenRound', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'frozen' });
-  for (const e of b.enemies) if (e.chilled?.heldAtDraw && e.chilled.heldRound === b.round && !e.out && !e.fled) say('chill', 'chillHeld', { enemy: enemyName(e.kind, e.n) }, { enemy: e.n, status: 'chilled', atDraw: true });
+  for (const e of b.enemies) if (e.knocked === b.round && !e.out && !e.fled && e.cover !== 'open') say('knock', 'knockedRound', { enemy: enemyName(e.kind, e.n, b.inside) }, { enemy: e.n, knocked: true }); // Knocked Back: its cover is a step worse this round
+  for (const e of b.enemies) if (e.pinned?.spent === b.round && !e.out && !e.fled) say('pin', 'pinnedRound', { enemy: enemyName(e.kind, e.n, b.inside) }, { enemy: e.n, status: 'pinned' }); // a pin from last round costs this one
+  for (const e of b.enemies) if (e.frozen?.spent === b.round && !e.out && !e.fled) say('freeze', 'frozenRound', { enemy: enemyName(e.kind, e.n, b.inside) }, { enemy: e.n, status: 'frozen' });
+  for (const e of b.enemies) if (e.chilled?.heldAtDraw && e.chilled.heldRound === b.round && !e.out && !e.fled) say('chill', 'chillHeld', { enemy: enemyName(e.kind, e.n, b.inside) }, { enemy: e.n, status: 'chilled', atDraw: true });
   chairDirects(b, say);
   // The van special: the driver brings the van a round early when someone is nearly down or two or more of them are up. +1 heat.
   if (b.type === 'holdExtract' && b.stage === 0 && b.wheels && !b.vanUsed && (standing(b).some((r) => r.hp <= FIGHT.hpUnit) || (b.round >= 2 && enemiesUp(b).length >= 2))) {
@@ -1670,7 +1684,7 @@ export function playRound(b, rng) {
     rendOn(t, by); // Rend: someone on the crew just laid a status on it
   };
 
-  const E = wordless ? silent : (n) => enemyName(b.enemies.find((x) => x.n === n).kind, n); // a name for a line's slots only
+  const E = wordless ? silent : (n) => enemyName(b.enemies.find((x) => x.n === n).kind, n, b.inside); // a name for a line's slots only
   // `exposed` (part B): the next landed hit on the body ignores its plate and deals the payload's `expose.extra` HP more (owner, 2026-11-19),
   // and uses the status up. `line` flags the hit's line when a plate was actually skipped (the stage and the log say so).
   // A frozen body is brittle (2026-12-11): the same plate skip, and the hit lands double (`double`) and shatters it (the status goes).
@@ -2182,7 +2196,7 @@ export function playRound(b, rng) {
       alarms += 1; if (b.lead?.chair) b.lead.cut = b.round + 1;
       // A raider who calls more in (the White Paper Fan, who comes with the last wave): one more of its kind is on the way.
       const calls = ENEMIES[e.kind]?.callsIn;
-      if (calls && b.extras < b.maxExtra) { b.extras += 1; b.arriving.push(calls); say('radio', 'callsOne', { enemy: E(e.n), kind: wordless ? null : kindWordOf(calls) }, { enemy: e.n }); }
+      if (calls && b.extras < b.maxExtra) { b.extras += 1; b.arriving.push(calls); say('radio', 'callsOne', { enemy: E(e.n), kind: wordless ? null : kindWordOf(calls, b.inside) }, { enemy: e.n }); }
     }
   }
   for (const e of b.enemies) if (e.pinned?.spent != null) e.pinned = null; // a pin that cost its action this round is gone

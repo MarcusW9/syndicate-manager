@@ -18,7 +18,7 @@ import { nextRng } from './random.js';
 import { direct } from './director.js';
 import { stageSpots, stageNeed, layoutFight, enemyUnit } from './fightmap.js';
 import { runPlace, runSite } from './multimap.js';
-import { insideFloorFor } from './towerfloor.js';
+import { insideFloorFor, towerFloor } from './towerfloor.js';
 import { BATTLE } from '../data/battle.js';
 import { setInjury, worsenInjury, effectiveStat, availability } from './crew.js';
 import { helpArrival, HELP } from './contracts.js';
@@ -111,7 +111,7 @@ const CUE = { attack: 'shoot', shot: 'guard', overwatch: 'overwatch', stabilise:
 // Only what the feed, the plan and the report read, so a year of saved reports stays small.
 export const feedLine = (l) => ({
   kind: CUE[l.kind] ?? 'note', rule: l.kind, key: l.key ?? null, slots: l.slots ?? {}, text: l.text, actor: l.actor ? { id: l.actor, handle: l.actor } : null, guard: l.enemy ?? null, targetId: l.targetId ?? (typeof l.target === 'string' ? l.target : null),
-  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.first ? { first: true } : {}), ...(l.beam ? { beam: true } : {}), ...(l.bank ? { bank: true, bankFrom: l.bankFrom } : {}), ...(l.overcharge ? { overcharge: true } : {}), ...((l.kind === 'pin' || l.kind === 'expose') && l.payload ? { payload: l.payload } : {}), ...(l.rend ? { rend: true } : {}), ...(l.cashed ? { cashed: l.cashed } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.shatter ? { shatter: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.sniper ? { sniper: true } : {}), ...(l.at ? { at: l.at } : {}),
+  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.first ? { first: true } : {}), ...(l.beam ? { beam: true } : {}), ...(l.bank ? { bank: true, bankFrom: l.bankFrom } : {}), ...(l.overcharge ? { overcharge: true } : {}), ...((l.kind === 'pin' || l.kind === 'expose') && l.payload ? { payload: l.payload } : {}), ...(l.rend ? { rend: true } : {}), ...(l.cashed ? { cashed: l.cashed } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.actors?.length ? { actors: l.actors } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.shatter ? { shatter: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.sniper ? { sniper: true } : {}), ...(l.at ? { at: l.at } : {}),
   success: l.success ?? null, damage: Fight.hpUnits(l.damage ?? 0), heal: Fight.hpUnits(l.heal ?? 0), ...(l.damage > 0 ? { hpDamage: l.damage } : {}), ...(l.heal > 0 ? { hpHeal: l.heal } : {}), ...(l.left != null ? { hpLeft: Math.max(0, l.left) } : {}), ...(l.strong ? { strong: true } : {}), kit: l.kit ?? null, dropped: !!l.dropped, ...(l.left != null && l.max ? { left: Fight.hpUnits(l.left), max: Fight.hpUnits(l.max) } : {}), ...(l.roll ? { die: l.roll.die, need: l.roll.need, value: l.roll.value } : {}),
   ...(l.order ? { order: l.order, from: l.from } : {}), ...(l.reaim ? { reaim: l.reaim } : {}),
   ...(l.slug ? { slug: true } : {}), // the shotgun's Slug (2026-12-17)
@@ -173,8 +173,15 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   b.startLines = [];
   // A fight that goes inside (data/towers.js INSIDE_FIGHTS; phase 5 slice 2: Relay Courier's dig-in) is fought on a tower floor: the
   // run's map is the floor from here on (core/multimap.js runSite), and b.spots carry the floor's ways in and the help's door.
+  // Slice 4 (2026-12-19, save v137): the fight knows its floor (b.inside: the floor's number and the way the help comes in, the lift or
+  // a stair), so it says the floor's own words (core/fight.js: the goal, corporate security's names, the arrivals), and the first fight
+  // inside that the player watches says once how the dark works (state.insideSeen).
   const inside = insideFloorFor(am.templateId, am.jobId, mode);
-  if (inside) am.insideFloor = inside;
+  if (inside) {
+    am.insideFloor = inside;
+    b.inside = { floor: inside.floor, way: towerFloor(inside.tower, inside.floor).fight.helpWay };
+    if (b.watched && !state.insideSeen) { state.insideSeen = true; b.startLines.push({ kind: 'note', key: 'inside.first', slots: {}, text: lineText('inside.first') }); }
+  }
   // The way out has no fight spots of its own: it is fought across the inside ground, on the way back to the van (2026-12-19).
   b.spots = fightStage(tpl.district, am, zone === 'out' ? 'inside' : zone, able.length, tpl);
   am.battle = b;

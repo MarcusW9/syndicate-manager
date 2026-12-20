@@ -5,7 +5,8 @@
 //
 // A shell: { id, name, F (the floor, wall to wall), solid (the core's boxes: nothing stands or is built there), outside (map
 // strips beyond the glass), ways (every door onto the floor: { id, kind: lift | service | stair, at, face }), pillars ([x, y]),
-// runs (the stretches of outside wall rooms may be built against: { side, a, b }), shapes, labels }.
+// runs (the stretches of outside wall rooms may be built against: { side, a, b }), shapes, labels, and optionally outline (the
+// glass as a closed list of corners, where the floor is not a plain box: the corner tower's cut corner) }.
 
 export const TOWER_W = 360, TOWER_H = 240;
 const STAIR = '#111317';
@@ -72,8 +73,71 @@ function slabTower() {
   };
 }
 
+const OUTSIDE = '#06080b';
+
+/** Tower 3 (slice 4, 2026-12-19): an L, its north-east corner cut away. The core stands off-centre at the elbow: the passenger lifts
+ *  face east into the wide wing, the service lift north, a stair on its west face; a second stair in the south-west corner. */
+function cornerTower() {
+  const F = box(6, 6, 348, 228);
+  const notch = box(246, 6, 108, 84); // the cut corner: the city below, nobody stands there
+  const core = box(140, 92, 76, 88);
+  const stSW = box(6, 184, 46, 50);
+  const ways = [
+    { id: 'lift', kind: 'lift', at: [core.x + core.w, core.y + 54], face: 'e' },
+    { id: 'svc', kind: 'service', at: [core.x + 38, core.y], face: 'n' },
+    { id: 'stC', kind: 'stair', at: [core.x, core.y + 55], face: 'w' },
+    { id: 'stSW', kind: 'stair', at: [stSW.x + stSW.w, stSW.y + 25], face: 'e' },
+  ];
+  const inner = (q) => box(q.x + 3, q.y + 3, q.w - 6, q.h - 6);
+  return {
+    id: 'corner', name: 'a Glass Heights corner tower', F, solid: [core, stSW], outside: [notch], ways,
+    outline: [[F.x, F.y], [notch.x, F.y], [notch.x, notch.y + notch.h], [F.x + F.w, notch.y + notch.h], [F.x + F.w, F.y + F.h], [F.x, F.y + F.h]],
+    pillars: [[80, 62], [80, 150], [186, 48], [300, 150]],
+    runs: [{ side: 'n', a: F.x, b: notch.x }, { side: 'e', a: notch.y + notch.h, b: F.y + F.h }, { side: 's', a: stSW.x + stSW.w + 2, b: F.x + F.w }, { side: 'w', a: F.y, b: stSW.y - 2 }],
+    shapes: [
+      rect('sp-floor', notch.x, notch.y - 6, notch.w + 6, notch.h + 6, OUTSIDE),
+      rect('sp-core', core.x, core.y, core.w, core.h),
+      ...lift(box(core.x + 26, core.y + 4, 24, 22), 'n'), ...lift(box(core.x + 46, core.y + 30, 26, 22), 'e'), ...lift(box(core.x + 46, core.y + 56, 26, 22), 'e'),
+      ...stairwell(box(core.x + 4, core.y + 30, 24, 50)), stairDoor(ways[2].at, 'w'),
+      rect('sp-core', stSW.x, stSW.y, stSW.w, stSW.h), ...stairwell(inner(stSW)), stairDoor(ways[3].at, 'e'),
+    ],
+    labels: [{ x: core.x + core.w + 4, y: core.y + 44, text: 'LIFTS' }, { x: core.x + 4, y: core.y - 4, text: 'SERVICE LIFT' }, { x: stSW.x + 4, y: stSW.y - 4, text: 'STAIRS' }],
+  };
+}
+
+/** Tower 4 (slice 4, 2026-12-19): a narrow tower, its core against the west glass. The passenger lifts face east across the floor, a
+ *  stair opens south out of the core; the service lift stands in the north-east corner and the other stair in the south-east. */
+function sideTower() {
+  const F = box(36, 6, 288, 228);
+  const core = box(36, 70, 62, 100);
+  const svc = box(276, 6, 48, 40), stSE = box(276, 190, 48, 44);
+  const ways = [
+    { id: 'lift', kind: 'lift', at: [core.x + core.w, core.y + 40], face: 'e' },
+    { id: 'svc', kind: 'service', at: [svc.x + 24, svc.y + svc.h], face: 's' },
+    { id: 'stC', kind: 'stair', at: [core.x + 30, core.y + core.h], face: 's' },
+    { id: 'stSE', kind: 'stair', at: [stSE.x, stSE.y + 22], face: 'w' },
+  ];
+  const inner = (q) => box(q.x + 3, q.y + 3, q.w - 6, q.h - 6);
+  return {
+    id: 'side', name: 'a narrow Glass Heights tower', F, solid: [core, svc, stSE], ways,
+    outside: [box(0, 0, F.x, TOWER_H), box(F.x + F.w, 0, TOWER_W - F.x - F.w, TOWER_H)], // the city either side: nobody stands there
+    pillars: [[164, 66], [164, 174], [250, 120]],
+    runs: [{ side: 'n', a: F.x, b: svc.x - 2 }, { side: 's', a: F.x, b: stSE.x - 2 }, { side: 'w', a: F.y, b: core.y - 2 }, { side: 'w', a: core.y + core.h + 2, b: F.y + F.h },
+      { side: 'e', a: svc.y + svc.h + 2, b: stSE.y - 2 }],
+    shapes: [
+      rect('sp-core', core.x, core.y, core.w, core.h),
+      ...lift(box(core.x + 30, core.y + 8, 28, 24), 'e'), ...lift(box(core.x + 30, core.y + 36, 28, 24), 'e'),
+      ...stairwell(box(core.x + 4, core.y + 64, 50, 32)), stairDoor(ways[2].at, 's'),
+      rect('sp-core', svc.x, svc.y, svc.w, svc.h), ...lift(box(svc.x + 8, svc.y + 6, 32, 28), 's'),
+      rect('sp-core', stSE.x, stSE.y, stSE.w, stSE.h), ...stairwell(inner(stSE)), stairDoor(ways[3].at, 'w'),
+    ],
+    labels: [{ x: core.x + core.w + 4, y: core.y + 6, text: 'LIFTS' }, { x: svc.x - 50, y: svc.y + svc.h + 10, text: 'SERVICE LIFT' },
+      { x: stSE.x + 4, y: stSE.y - 4, text: 'STAIRS' }],
+  };
+}
+
 /** The towers by id. */
-export const TOWERS = { core: coreTower(), slab: slabTower() };
+export const TOWERS = { core: coreTower(), slab: slabTower(), corner: cornerTower(), side: sideTower() };
 
 /** The rooms a floor can have, with their labels (writer-reviewed, 2026-12-19). The target is always the server room for now. */
 export const TOWER_ROOMS = {
@@ -87,10 +151,19 @@ export const TOWER_ROOMS = {
 export const TOWER_OTHER_ROOMS = ['meeting', 'office', 'meeting', 'pantry', 'store', 'office'];
 
 /**
- * The fights fought on a tower floor (phase 5 slice 2, 2026-12-19): one job for now, the pilot. Which jobs fight inside, and when,
- * is slice 4. { [templateId]: { tower, mode, floors: [lowest, highest] } }: the fight that the way-out call's `mode` starts ('hold':
- * Dig in and send for backup) is fought on a floor of `tower`, picked from the job's id (core/towerfloor.js insideFloorFor).
+ * The fights fought on a tower floor. The fight that the way-out call's `mode` starts ('hold': Dig in and send for backup) is fought on
+ * a floor of a tower (core/towerfloor.js insideFloorFor). { [templateId]: { mode, tower | towers, floors: [lowest, highest] | floor } }:
+ * `tower` names the building; without it, one of `towers` (default: every tower) is picked from the job's id. `floors` is a range picked
+ * from the job's id; `floor` a floor the brief names.
+ * Slice 2 (2026-12-19): Relay Courier, the pilot, in the core tower. Slice 4 (2026-12-19, the owner's list): Glass Heights jobs whose
+ * target is plausibly a server room up a tower. Run and gun stays outside (its van would be a lift: unsettled).
  */
 export const INSIDE_FIGHTS = {
-  relay_courier: { tower: 'core', mode: 'hold', floors: [8, 60] },
+  relay_courier: { tower: 'core', mode: 'hold', floors: [8, 60] }, // the pilot: its floors stay where slice 2 put them
+  data_pull: { mode: 'hold', floors: [8, 60] }, // a firm's payroll on a server that isn't on any network
+  data_scrub: { mode: 'hold', floors: [8, 60] }, // a Veridian-Apex lab's open terminal among the racks
+  keep_one_copy: { mode: 'hold', floors: [8, 60] }, // the records office ("her pass still opens both floors")
+  still_clocked_in: { mode: 'hold', floors: [8, 60] }, // the access records ("the records room is two floors above")
+  a_clean_record: { mode: 'hold', floor: 42 }, // the private ward "on the forty-second floor"
+  penthouse: { mode: 'hold', floor: 71 }, // the vault "71 floors up" (the target room is the server room until other rooms can be targets)
 };

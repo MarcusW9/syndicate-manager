@@ -3,7 +3,7 @@
 //   npm run screenshots -- <slug>                       this working tree
 //   npm run screenshots -- <slug> --commit <sha>        an older version (git worktree)
 //   options: --date YYYY-MM-DD (default: today, or the commit's date), --browser-channel chrome,
-//            --kidnap (add a live generated stop), --inside (add a fight on a tower floor: Relay Courier dug in)
+//            --kidnap (add a live generated stop), --inside (add fights on tower floors: a job dug in in each of the four towers)
 //
 // Plays a fresh game at phone width (390x844, 2x), saves one PNG per
 // screen, then one desktop view (1440x900), into docs/screenshots/<date>-<slug>/. Drives the UI through the
@@ -348,45 +348,60 @@ try {
     await shot('kidnap-lockup-landscape');
   }
   if (inside) {
-    // A fight on a tower floor (phase 5 slice 2, 2026-12-19): Relay Courier stepped to its target, gone loud, then Dig in and send for
-    // backup tapped on the way-out call, so the watch moves onto the floor (core/towerfloor.js) with the fight. Watched, round 1.
+    // Fights on tower floors (phase 5 slices 2-4, 2026-12-19): a job stepped to its walk out with the breakout queued (gone loud), then
+    // Dig in and send for backup tapped on the way-out call, so the watch moves onto the floor (core/towerfloor.js) with the fight.
+    // Watched, round 1. Slice 4: one job in each of the four towers (data/towers.js INSIDE_FIGHTS, the tower hashed from the job's id),
+    // each at 390x844 and 844x390 (beside the map: the round screen's goal and help line, the floor's own words), the slab's also on a desktop.
     globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     const { createNewGame } = await import('../src/core/state.js');
     const { addOffer } = await import('../src/core/jobs.js');
     const M = await import('../src/core/mission.js');
     const { autoStep } = await import('../src/core/autorun.js');
-    let s = createNewGame({ seed: 3, startCrew: 'fresh' });
-    s.inbox = s.inbox.filter((m) => m.id !== 'welcome');
-    s.jobs = [];
-    addOffer(s, 'relay_courier');
-    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth');
-    const target = s.activeMission.queue.findIndex((q) => q.type === 'incident' && q.zone === 'target');
-    for (let g = 0; g < 300 && !s.activeMission.done && s.activeMission.step <= target; g++) s = autoStep(s, { force: true });
-    s.activeMission.pending = { kind: 'alert' };
-    s = M.resolvePending(s, 'loud');
-    for (let g = 0; g < 60 && !s.activeMission.pending && !s.activeMission.done; g++) s = autoStep(s, { force: true });
-    if (s.activeMission.pending?.kind !== 'wayout') throw new Error('Relay Courier did not reach the way-out call');
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.evaluate((state) => {
-      localStorage.clear();
-      localStorage.setItem('syndicate-active-slot', '1');
-      localStorage.setItem('syndicate-slot-1', state);
-      localStorage.setItem('syndicate-pref-fight-watch', '1');
-    }, JSON.stringify(s));
-    await page.reload();
-    await visible('[data-action="pending"][data-id="hold"]').first().waitFor({ timeout: 20000 });
-    await click('[data-action="pending"][data-id="hold"]');
-    const floor = page.getByRole('img', { name: /^Site plan of a Glass Heights tower, floor \d+$/ });
-    await floor.waitFor({ state: 'visible' });
-    if (!(await floor.locator('.sp-core').count()) || !(await floor.locator('.sp-curtain').count())) throw new Error('the tower floor did not draw its core and glass');
-    await click('[data-action="fs-pace"][data-id="watch"]');
-    await page.waitForTimeout(1500);
+    const atWayOut = (job, seed) => {
+      let s = createNewGame({ seed, startCrew: 'fresh' });
+      s.inbox = s.inbox.filter((m) => m.id !== 'welcome');
+      s.jobs = [];
+      addOffer(s, job);
+      s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth');
+      const am = s.activeMission;
+      am.step = am.queue.findIndex((q) => q.type === 'zone' && q.zone === 'out');
+      am.wentLoud = true;
+      M.queueBreakout(am);
+      for (let g = 0; g < 10 && !s.activeMission.pending && !s.activeMission.done; g++) s = autoStep(s, { force: true });
+      if (s.activeMission.pending?.kind !== 'wayout') throw new Error(`${job} did not reach the way-out call`);
+      return s;
+    };
     const toMap = () => page.evaluate(() => { const el = document.querySelector('.watch__map'); const bar = document.querySelector('.topbar, header')?.getBoundingClientRect().bottom ?? 0; if (el) window.scrollBy(0, el.getBoundingClientRect().top - bar - 6); });
-    await toMap(); await shot('inside-floor-fight');
-    await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForTimeout(600);
-    await toMap(); await shot('inside-floor-fight-landscape');
-    await page.setViewportSize({ width: 390, height: 844 });
+    // [job, seed, name]: relay_courier is in the core tower; job-1 of the others lands data_pull in the slab, keep_one_copy in the corner
+    // tower and a_clean_record (floor 42) in the narrow tower.
+    for (const [job, seed, name, desktop] of [['relay_courier', 3, 'inside-floor-fight', false], ['data_pull', 4, 'inside-slab', true], ['keep_one_copy', 6, 'inside-corner', false], ['a_clean_record', 8, 'inside-side', false]]) {
+      const s = atWayOut(job, seed);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate((state) => {
+        localStorage.clear();
+        localStorage.setItem('syndicate-active-slot', '1');
+        localStorage.setItem('syndicate-slot-1', state);
+        localStorage.setItem('syndicate-pref-fight-watch', '1');
+      }, JSON.stringify(s));
+      await page.reload();
+      await visible('[data-action="pending"][data-id="hold"]').first().waitFor({ timeout: 20000 });
+      await click('[data-action="pending"][data-id="hold"]');
+      const floor = page.getByRole('img', { name: /^Site plan of a.* Glass Heights .*, floor \d+$/ });
+      await floor.waitFor({ state: 'visible' });
+      if (!(await floor.locator('.sp-core').count()) || !(await floor.locator('.sp-curtain').count())) throw new Error('the tower floor did not draw its core and glass');
+      await click('[data-action="fs-pace"][data-id="watch"]');
+      await page.waitForTimeout(1500);
+      await toMap(); await shot(name);
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForTimeout(600);
+      await toMap(); await shot(`${name}-landscape`);
+      if (desktop) {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.waitForTimeout(600);
+        await toMap(); await shot(`${name}-desktop`);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
   }
 } finally {
   await browser.close();

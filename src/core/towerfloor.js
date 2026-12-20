@@ -58,7 +58,19 @@ function wallWithGaps(x1, y1, x2, y2, gaps, cls) {
   if (at < hi) out.push(v ? wall(x1, at, x1, hi, cls) : wall(at, y1, hi, y1, cls));
   return out;
 }
-function curtain(F) {
+function curtain(F, outline) {
+  if (outline) { // a floor that is not a plain box (the corner tower): the glass along each edge, a mullion every 24
+    const m = [];
+    outline.forEach(([x1, y1], i) => {
+      const [x2, y2] = outline[(i + 1) % outline.length];
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      for (let d = 12; d < len; d += 24) {
+        const [x, y] = [x1 + ((x2 - x1) * d) / len, y1 + ((y2 - y1) * d) / len];
+        m.push(x1 === x2 ? rect('sp-mullion', x - 1.2, y - 0.6, 2.4, 1.2) : rect('sp-mullion', x - 0.6, y - 1.2, 1.2, 2.4));
+      }
+    });
+    return [{ t: 'poly', cls: 'sp-curtain', closed: true, points: outline }, ...m];
+  }
   const m = [];
   for (let x = F.x + 12; x < F.x + F.w; x += 24) m.push(rect('sp-mullion', x - 0.6, F.y - 1.2, 1.2, 2.4), rect('sp-mullion', x - 0.6, F.y + F.h - 1.2, 1.2, 2.4));
   for (let y = F.y + 12; y < F.y + F.h; y += 24) m.push(rect('sp-mullion', F.x - 1.2, y - 0.6, 2.4, 1.2), rect('sp-mullion', F.x + F.w - 1.2, y - 0.6, 2.4, 1.2));
@@ -212,7 +224,7 @@ function layFloor(T0, key) {
   const start = outOf(liftWay.at, liftWay.face, 16);
   const end = outOf(T.door, T.inner, 16);
   const lane = (a, b) => box(Math.min(a[0], b[0]) - 10, Math.min(a[1], b[1]) - 10, Math.abs(a[0] - b[0]) + 20, Math.abs(a[1] - b[1]) + 20);
-  const inTheWay = [...rooms.filter((q) => q !== T), ...solid, ...pills];
+  const inTheWay = [...rooms.filter((q) => q !== T), ...solid, ...pills, ...T0.outside]; // the corner tower's cut corner too
   const hits = (path) => path.slice(1).reduce((n, p, i) => n + inTheWay.filter((z) => overlap(lane(path[i], p), z, -3)).length, 0);
   const step = outOf(start, liftWay.face, 24);
   const route = [[start, [end[0], start[1]], end], [start, [start[0], end[1]], end], [start, step, [end[0], step[1]], end]]
@@ -242,7 +254,7 @@ function layFloor(T0, key) {
   // The enemies' post: out on the floor in front of the door, towards their ways in, clear of the rooms, the shell and the pieces.
   const toward = [0, 1].map((i) => (outOf(enemyWays[0].at, enemyWays[0].face, 20)[i] + outOf(enemyWays[1].at, enemyWays[1].face, 20)[i]) / 2);
   const dir = OUT[T.inner];
-  const solidAll = [...rooms.filter((q) => q !== T), ...solid, ...pills, ...desks];
+  const solidAll = [...rooms.filter((q) => q !== T), ...solid, ...pills, ...desks, ...T0.outside];
   let post = null;
   for (const d of [130, 115, 100, 145, 85]) {
     for (const s of [0, 0.3, -0.3, 0.6, -0.6]) {
@@ -295,6 +307,10 @@ const stage = (lay) => stageSpots({
   posts: { target: lay.post }, points: { van: lay.route[0], target: centre(lay.T) },
 }, 'target', stageNeed(4));
 
+/** A roll whose spots wander deep into a room other than the target (slice 4, 2026-12-19: a side's post by another room's door lets the
+ *  doorway step in core/fightspots.js spread its spots across that room) is no floor to fight on: the next roll is tried. */
+const wanders = (lay, s) => [...s.crew, ...s.guards].some(({ at }) => lay.rooms.some((q) => q !== lay.T && inBox(at, q, 1) && dist(at, q.door) > 72));
+
 /** How well a roll's spots meet BAR (higher is better; 12 meets it in full). */
 const covered = (xs) => xs.filter((x) => x.cover !== 'open').length;
 export const barScore = (s) => Math.min(covered(s.crew), BAR.crew + 1) + Math.min(covered(s.guards), BAR.guards + 1) * 2 + (dist(s.anchors.crew, s.anchors.guards) >= BAR.apart ? 2 : 0);
@@ -302,13 +318,18 @@ export const meetsBar = (s) => covered(s.crew) >= BAR.crew && covered(s.guards) 
 
 /**
  * The floor a run's fight is fought on (data/towers.js INSIDE_FIGHTS): { tower, floor } when this job's fight started by the
- * way-out call `mode` goes inside, else null. The floor is a hash of the job's id, so the same job is always on the same floor.
+ * way-out call `mode` goes inside, else null. The tower (unless the job names one) and the floor (unless its brief does) are hashes of
+ * the job's id, so the same job is always in the same building, on the same floor.
  */
 export function insideFloorFor(templateId, jobId, mode) {
   const x = INSIDE_FIGHTS[templateId];
-  if (!x || x.mode !== mode || !TOWERS[x.tower]) return null;
+  if (!x || x.mode !== mode) return null;
+  const towers = x.tower ? [x.tower] : (x.towers ?? Object.keys(TOWERS)).filter((id) => TOWERS[id]);
+  if (!towers.length || !TOWERS[towers[0]]) return null;
+  const tower = towers.length === 1 ? towers[0] : towers[Math.floor(hashRng('tower', templateId, jobId ?? '')() * towers.length)];
+  if (x.floor != null) return { tower, floor: x.floor };
   const [lo, hi] = x.floors;
-  return { tower: x.tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)) };
+  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)) };
 }
 
 const made = new Map(); // floors already laid out: the same tower and floor always give the same site, and the watch asks often
@@ -326,7 +347,7 @@ function layOut(towerId, floor) {
   for (let n = 0; n < TRIES; n++) {
     const lay = layFloor(T0, `${floor}#${n}`);
     const spots = lay && stage(lay);
-    if (!spots) continue;
+    if (!spots || wanders(lay, spots)) continue;
     const score = barScore(spots);
     if (!best || score > best.score) best = { lay, spots, score, roll: n };
     if (meetsBar(spots)) break;
@@ -344,7 +365,7 @@ function layOut(towerId, floor) {
     shapes.push(across(q) ? rect('sp-indoor', q.door[0] - 8, q.door[1] - 1, 16, 2, '#6a7389') : rect('sp-indoor', q.door[0] - 1, q.door[1] - 8, 2, 16, '#6a7389'));
     if (q.w >= kind.label.length * 5.6 + 10) labels.push({ x: q.x + 5, y: q.y + 11, text: kind.label, hi: q === T });
   }
-  shapes.push(...T0.shapes, ...T0.pillars.map(([x, y]) => rect('sp-pillar', x - 6, y - 6, 12, 12)), ...curtain(F), ...lay.geo);
+  shapes.push(...T0.shapes, ...T0.pillars.map(([x, y]) => rect('sp-pillar', x - 6, y - 6, 12, 12)), ...curtain(F, T0.outline), ...lay.geo);
   const tgt = centre(T);
   const view = [0, 0, W, H];
   return {
