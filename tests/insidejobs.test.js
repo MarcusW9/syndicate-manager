@@ -56,7 +56,7 @@ test("the owner's list is played on a floor, a dig-in and a run alike (2026-12-2
     assert.ok(MISSIONS.some((m) => m.id === id && m.district === 'heights'), `${id} is a Glass Heights job`);
     const f = insideFloorFor(id, 'job-1');
     assert.ok(f && TOWERS[f.tower], `${id}: the job is on a floor`);
-    assert.equal(f.lay, 3, `${id}: laid out for the whole job`);
+    assert.equal(f.lay, 4, `${id}: laid out for the whole job`);
     for (const mode of ['hold', 'run', null]) assert.deepEqual(insideFloorFor(id, 'job-1', mode), f, `${id}: the floor is the job's, whatever the way out`);
   }
   for (const m of MISSIONS.filter((x) => !LIST.includes(x.id))) {
@@ -227,15 +227,15 @@ test('a save from v136 mid-fight on a floor loads with its floor on the fight', 
   assert.equal((await S.importSave(asFile(fresh))).insideSeen, false);
 });
 
-test('a job\'s floor (lay 3) keeps the enemies\' spots 40 or more from the crew\'s lift, for every crew it may stage, on every tower', () => {
+test('a job\'s floor (lay 3 on) keeps the enemies\' spots 40 or more from the crew\'s lift, for every crew it may stage, on every tower', () => {
   for (const t of Object.keys(TOWERS)) {
     for (const [room, home, floors] of [['server', false, Array.from({ length: 53 }, (_, i) => 8 + i)], ['records', false, [42]], ['study', true, [71]]]) {
-      for (const f of floors) {
-        const site = floorSite({ tower: t, floor: f, room, lay: 3, ...(home ? { home } : {}) });
+      for (const [f, lay] of floors.flatMap((x) => [[x, 3], [x, 4]])) {
+        const site = floorSite({ tower: t, floor: f, room, lay, ...(home ? { home } : {}) });
         assert.deepEqual(site.fight.keepOff, { at: site.points.van, r: 40 });
         for (const crew of [2, 3, 4, 5, 6]) {
           const sp = stageSpots(site, 'target', stageNeed(crew));
-          for (const g of sp.guards) assert.ok(Math.hypot(g.at[0] - sp.van[0], g.at[1] - sp.van[1]) >= 40, `${t} ${f} ${room} crew ${crew}: an enemy spot ${g.at} by the lift`);
+          for (const g of sp.guards) assert.ok(Math.hypot(g.at[0] - sp.van[0], g.at[1] - sp.van[1]) >= 40, `${t} ${f} ${room} lay ${lay} crew ${crew}: an enemy spot ${g.at} by the lift`);
         }
       }
     }
@@ -254,6 +254,62 @@ test('a save from v139 mid-fight keeps its lay-2 floor and the fight\'s spots (v
   assert.equal(loaded.activeMission.insideFloor.lay, 2);
   assert.equal(JSON.stringify(loaded.activeMission.battle.spots), spots);
   assert.equal(floorSite(loaded.activeMission.insideFloor).fight.keepOff, undefined, 'a lay-2 floor is laid out as it was');
+});
+
+test('glass as cover (lay 4): panes only just inside a glass room on the fight\'s ground; a spot at one is half cover, inside its room, on its side\'s side', () => {
+  const inRoom = (p, q) => p[0] > q.x && p[0] < q.x + q.w && p[1] > q.y && p[1] < q.y + q.h;
+  const within = (r, q) => r.x >= q.x && r.y >= q.y && r.x + r.w <= q.x + q.w && r.y + r.h <= q.y + q.h;
+  let paneSpots = 0, floorsWithGlass = 0;
+  for (const t of Object.keys(TOWERS)) {
+    for (const [room, home, floors] of [['server', false, Array.from({ length: 53 }, (_, i) => 8 + i)], ['records', false, [42]], ['study', true, [71]]]) {
+      for (const f of floors) {
+        const site = floorSite({ tower: t, floor: f, room, lay: 4, ...(home ? { home } : {}) });
+        const panes = site.shapes.filter((x) => x.cls === 'sp-pane');
+        for (const p of panes) {
+          assert.equal(p.hidden, true, 'a pane piece is never drawn');
+          const q = site.rooms.find((r) => within(p, r));
+          assert.ok(q, `${t} ${f}: a pane inside a room`);
+          assert.ok(TOWER_ROOMS[q.kind].glass && q.id !== site.fight.target, `${t} ${f}: a pane in a glass room (${q.kind}), never the target`);
+          const g = site.fight.ground;
+          assert.ok(q.door[0] >= g.x && q.door[0] <= g.x + g.w && q.door[1] >= g.y && q.door[1] <= g.y + g.h, `${t} ${f}: its door on the fight's ground`);
+        }
+        const sp = stageSpots(site, 'target', stageNeed(3));
+        for (const x of [...sp.crew, ...sp.guards].filter((y) => y.pane)) {
+          paneSpots++;
+          assert.equal(x.cover, 'half');
+          assert.ok(site.rooms.some((q) => TOWER_ROOMS[q.kind].glass && inRoom(x.at, q)), `${t} ${f}: a pane spot ${x.at} inside its glass room, never out beyond the glass`);
+        }
+        if (sp.crew.slice(0, 3).some((x) => x.pane) || sp.guards.slice(0, 4).some((x) => x.pane)) floorsWithGlass++;
+        const old = floorSite({ tower: t, floor: f, room, lay: 3, ...(home ? { home } : {}) });
+        assert.ok(!old.shapes.some((x) => x.cls === 'sp-pane'), 'a floor saved before lay 4 has no panes');
+        assert.ok(!stageSpots(old, 'target', stageNeed(3)).guards.some((x) => x.pane));
+      }
+    }
+  }
+  assert.ok(paneSpots > 20, `pane spots ${paneSpots}`);
+  assert.ok(floorsWithGlass >= 10, `floors with glass among the first spots: ${floorsWithGlass}`);
+});
+
+test('the cover bar at lay 4: every tower meets it on as many floors 1-120 as at lay 3', () => {
+  for (const t of Object.keys(TOWERS)) {
+    const met = (lay) => Array.from({ length: 120 }, (_, i) => i + 1).filter((f) => meetsBar(stageSpots(floorSite({ tower: t, floor: f, lay }), 'target', stageNeed(4)))).length;
+    const [a, b] = [met(3), met(4)];
+    assert.ok(b >= a && b >= 117, `${t}: ${b} of 120 at lay 4, ${a} at lay 3`);
+  }
+});
+
+test('a save from v140 mid-fight keeps its lay-3 floor and the fight\'s spots (v141)', async () => {
+  let s = atWayOut(3, 'data_pull');
+  s = M.resolvePending(s, 'hold');
+  const old = JSON.parse(JSON.stringify(s));
+  old.version = 140;
+  old.activeMission.insideFloor.lay = 3;
+  const spots = JSON.stringify(old.activeMission.battle.spots);
+  const loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.equal(loaded.activeMission.insideFloor.lay, 3);
+  assert.equal(JSON.stringify(loaded.activeMission.battle.spots), spots);
+  assert.ok(!floorSite(loaded.activeMission.insideFloor).shapes.some((x) => x.cls === 'sp-pane'), 'a lay-3 floor is laid out as it was');
 });
 
 test('a sniper through the glass (lay 3): the perch is across the street from the glass nearest the enemies\' post, outside the floor', () => {
