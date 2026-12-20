@@ -11,6 +11,7 @@ export const FIGHT_TEXT = {
   // Enemy kind words (a single one; the feed adds its number)
   'kind.hired': 'hired gun',
   'kind.corp': 'security guard',
+  'kind.corp.inside': 'security officer', // on a tower floor (slice 4, 2026-12-19; writer-reviewed): corporate security, never guards
   'kind.drone': 'drone',
   'kind.enforcer': 'enforcer',
   'kind.police': 'police officer',
@@ -33,6 +34,7 @@ export const FIGHT_TEXT = {
   // The same, plural (the plan's "likely enemies" line)
   'kind.hired.plural': 'hired guns',
   'kind.corp.plural': 'security guards',
+  'kind.corp.inside.plural': 'security officers',
   'kind.drone.plural': 'drones',
   'kind.enforcer.plural': 'enforcers',
   'kind.police.plural': 'police officers',
@@ -168,6 +170,22 @@ export const FIGHT_TEXT = {
   'helpCalledOneAlso': '{who} will be here next round.',
   'helpCalledAuto': 'With {target} hit, the crew sends for help.',
   'helpIn': '{who} comes through the back door and joins the fight.',
+  // A fight on a tower floor (inside floors slice 4, 2026-12-19; the mockup's words, docs/mockups/2026-12-19-inside-fights/README.md
+  // "The words", reviewed again by the writer-reviewer): used only on a floor (core/fight.js b.inside), in place of the lines above.
+  // {floor} is the floor's number. The help comes by the floor's own way (site.fight.helpWay); arrivals by the service lift (odd
+  // numbers) or the stairs (even), as the map brings them in.
+  'inside.goal': 'Hold the server room',
+  'inside.helpIn.lift': 'The lift opens on {floor} and {who} steps out into the fight.',
+  'inside.helpIn.liftMany': 'The lift opens on {floor}, and {who} step out into the fight.',
+  'inside.helpIn.stairs': '{who} kicks open the stairwell door and joins the fight.',
+  'inside.helpIn.stairsMany': '{who} come through the stairwell door and join the fight.',
+  'inside.helpCalled': 'Help is coming up: {who} will be on floor {floor} in {n} rounds.',
+  'inside.helpCalledOne': 'Help is coming up: {who} will be on floor {floor} next round.',
+  'inside.helpCalledAlso': '{who} will be on floor {floor} in {n} rounds.',
+  'inside.helpCalledOneAlso': '{who} will be on floor {floor} next round.',
+  'inside.arriveLift': 'The service lift opens and {kind} {n} comes out.',
+  'inside.arriveStairs': '{kind} {n} comes through the stairwell door.',
+  'inside.first': 'Inside a building, the map lights only the part of the floor where the fight is, and the rest stays dark. Every runner and enemy in the fight is still shown, wherever they stand.',
   'helpClears': '{who} drags {target} clear. They are stable and out of danger.',
   'runCarry': '{who} gets {target} over their shoulder and keeps going.',
   'helpShot': '{who} arrives shooting and drops {enemy} before anyone sees where the shot came from.',

@@ -34,7 +34,8 @@ function atWayOut(seed, job = 'relay_courier') {
 }
 
 test('only Relay Courier\'s dig-in goes inside, on a floor from the job\'s id', () => {
-  assert.deepEqual(Object.keys(INSIDE_FIGHTS), ['relay_courier'], 'one job for now: which jobs fight inside is slice 4');
+  assert.ok(INSIDE_FIGHTS.relay_courier, 'the pilot (the rest of the list: tests/insidejobs.test.js, slice 4)');
+  assert.equal(INSIDE_FIGHTS.relay_courier.tower, 'core', 'Relay Courier stays in the core tower');
   assert.equal(insideFloorFor('relay_courier', 'j1', 'run'), null, 'Run and gun stays outside');
   assert.equal(insideFloorFor('kidnap', 'j1', 'hold'), null);
   const f = insideFloorFor('relay_courier', 'j1', 'hold');

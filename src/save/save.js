@@ -18,6 +18,7 @@ import { roomsFromFloor } from '../core/hallrooms.js';
 import { hallMap, partAt } from '../core/hallbuild.js';
 import { refreshSideBoard } from '../core/sidetasks.js';
 import { SAVE_VERSION } from '../core/state.js';
+import { towerFloor } from '../core/towerfloor.js';
 import { NAMES } from '../config/names.js';
 import { pickHabit } from '../core/houses.js';
 import { TATTOO_JOBS } from '../core/marks.js';
@@ -1568,6 +1569,22 @@ function migrate(state) {
     // core/towerfloor.js), and a fight's `spots` may hold `helpDoor` (the way the runner sent for comes in). Nothing to fill: a fight saved
     // before this has no helpDoor, so its help still comes in from behind the crew, and a job without insideFloor stays on its own map.
     state.version = 136;
+  }
+  if (state.version === 136) {
+    // v137 (2026-12-19; DESIGN.md "Inside floors, slice 4"): a fight on a tower floor holds `inside` ({ floor, way }: its floor's number and
+    // the way the help comes in), read for the floor's own words; the root holds `insideSeen` (the once-only line about the dark has been
+    // said). A fight saved mid-round on a floor gets its `inside` from the job's `insideFloor`. A save that has watched a fight on a floor
+    // already counts as having seen the line; any other starts unseen.
+    const fill = (am) => {
+      if (!am?.insideFloor || !am.battle || am.battle.inside) return false;
+      const f = am.insideFloor;
+      am.battle.inside = { floor: f.floor, way: towerFloor(f.tower, f.floor).fight.helpWay };
+      return true;
+    };
+    const watched = fill(state.activeMission);
+    for (const j of state.awayJobs ?? []) fill(j?.mission);
+    state.insideSeen = state.insideSeen ?? watched;
+    state.version = 137;
   }
   repairCrewsOut(state);
   return state;

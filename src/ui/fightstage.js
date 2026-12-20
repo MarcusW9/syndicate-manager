@@ -106,7 +106,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   // Help through the door (2026-12-15, the owner's pick "The door bursts open"; no word over them): the bars, a flash and a shaft of
   // warm light from the way in, held a moment before they run in (below, from the van point, the hall's back way).
   const helping = (cue.lines ?? []).some((l) => l.key === 'helpIn');
-  const helpers = new Set((cue.lines ?? []).filter((l) => l.key === 'helpIn').map((l) => l.actor));
+  const helpers = new Set((cue.lines ?? []).filter((l) => l.key === 'helpIn').flatMap((l) => l.actors ?? [l.actor])); // on a floor one line brings them all
   // Dig in's arrival (2026-12-19, the owner's pick: "a zoom in on an enemy, then them getting shot out of camera, then us seeing our guys come
   // in"): no door light. The camera closes on the one help will drop, the shot comes in from beyond the map's edge, then the helpers run in
   // (below) and the camera finds them.
