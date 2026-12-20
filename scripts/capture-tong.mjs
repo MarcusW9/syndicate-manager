@@ -77,7 +77,7 @@ try {
     if (wide) problems.push(`${name}: the page scrolls sideways`);
     await p.screenshot({ path: `${out}${name}.png` }); await p.close();
   };
-  const desk = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 }; const land = { width: 844, height: 390 };
+  const desk = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 }; const land = { width: 844, height: 390 }; const tablet = { width: 1180, height: 820 };
   const tab = (id) => `[data-action="tong-tab"][data-id="${id}"]`; const arm = (id) => `[data-action="armoury-tab"][data-id="${id}"]`;
   await shot(desk, '01-halls');
   await shot(desk, '02-armoury-stash', [tab('armoury')]);
@@ -89,6 +89,7 @@ try {
   await shot(phone, '11-phone-halls', []);
   await shot(phone, '12-phone-armoury', [tab('armoury')]);
   await shot(phone, '13-phone-elders', [tab('office')]);
+  await shot(tablet, '31-tablet-halls');
   await shot(land, '21-landscape-halls');
   await shot(land, '22-landscape-armoury', [tab('armoury')]);
   await shot(land, '23-landscape-elders', [tab('office')]);
