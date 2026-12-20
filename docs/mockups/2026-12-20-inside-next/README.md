@@ -24,7 +24,7 @@ Seen in the frames:
 - The study is small (96 by 70 on this floor), so the runners dig in at its door and only one stands inside. It fights like the server room.
 - Penthouse Heist's brief is a home (thick carpet, white marble), and floor 71 is still an office floor with desks round the study. A **penthouse floor** (no desks: sofas, rugs, an aquarium, a dining table, a bedroom and a study along the glass) is a second, larger step.
 
-**Recommendation:** build both room kinds and the `{room}` goal now, as one small slice (the vault drawn with the pieces that exist; the vault door and the scroll painting when the art is made). Leave the penthouse floor for later, as its own slice.
+**Built 2026-12-20** (the owner's pick; design log "Inside floors: the target room"). **Recommendation:** build both room kinds and the `{room}` goal now, as one small slice (the vault drawn with the pieces that exist; the vault door and the scroll painting when the art is made). Leave the penthouse floor for later, as its own slice.
 
 ## b. Run and gun inside
 

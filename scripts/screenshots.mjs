@@ -373,8 +373,8 @@ try {
     };
     const toMap = () => page.evaluate(() => { const el = document.querySelector('.watch__map'); const bar = document.querySelector('.topbar, header')?.getBoundingClientRect().bottom ?? 0; if (el) window.scrollBy(0, el.getBoundingClientRect().top - bar - 6); });
     // [job, seed, name]: relay_courier is in the core tower; job-1 of the others lands data_pull in the slab, keep_one_copy in the corner
-    // tower and a_clean_record (floor 42) in the narrow tower.
-    for (const [job, seed, name, desktop] of [['relay_courier', 3, 'inside-floor-fight', false], ['data_pull', 4, 'inside-slab', true], ['keep_one_copy', 6, 'inside-corner', false], ['a_clean_record', 8, 'inside-side', false]]) {
+    // tower and a_clean_record (floor 42) in the narrow tower, round its records room; penthouse (floor 71) round its study (2026-12-20).
+    for (const [job, seed, name, desktop] of [['relay_courier', 3, 'inside-floor-fight', false], ['data_pull', 4, 'inside-slab', true], ['keep_one_copy', 6, 'inside-corner', false], ['a_clean_record', 8, 'inside-side', false], ['penthouse', 8, 'inside-study', false]]) {
       const s = atWayOut(job, seed);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate((state) => {

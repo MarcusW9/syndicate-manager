@@ -179,7 +179,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   const inside = insideFloorFor(am.templateId, am.jobId, mode);
   if (inside) {
     am.insideFloor = inside;
-    b.inside = { floor: inside.floor, way: towerFloor(inside.tower, inside.floor).fight.helpWay };
+    b.inside = { floor: inside.floor, way: towerFloor(inside.tower, inside.floor, inside.room).fight.helpWay, ...(inside.room ? { room: inside.room } : {}) };
     if (b.watched && !state.insideSeen) { state.insideSeen = true; b.startLines.push({ kind: 'note', key: 'inside.first', slots: {}, text: lineText('inside.first') }); }
   }
   // The way out has no fight spots of its own: it is fought across the inside ground, on the way back to the van (2026-12-19).

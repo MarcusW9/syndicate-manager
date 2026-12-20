@@ -53,7 +53,7 @@ export function runPlace(am, tpl) {
 
 /** The same stop geometry serves the watch and both fight engines; a fight on a tower floor is on the floor. */
 export function runSite(am, tpl) {
-  if (am?.insideFloor) return towerFloor(am.insideFloor.tower, am.insideFloor.floor);
+  if (am?.insideFloor) return towerFloor(am.insideFloor.tower, am.insideFloor.floor, am.insideFloor.room);
   const { district, key, kind } = runPlace(am, tpl);
   return pickSite(district, key, am.templateId, am.build, kind);
 }

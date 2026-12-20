@@ -172,7 +172,10 @@ export const FIGHT_TEXT = {
   // "The words", reviewed again by the writer-reviewer): used only on a floor (core/fight.js b.inside), in place of the lines above.
   // {floor} is the floor's number. The help comes by the floor's own way (site.fight.helpWay); arrivals by the service lift (odd
   // numbers) or the stairs (even), as the map brings them in.
-  'inside.goal': 'Hold the server room',
+  'inside.goal': 'Hold the {room}', // the target room's word below (2026-12-20: was always the server room)
+  'inside.room.server': 'server room',
+  'inside.room.study': 'study',
+  'inside.room.records': 'records room',
   'inside.helpIn.lift': 'The lift opens on {floor} and {who} steps out into the fight.',
   'inside.helpIn.liftMany': 'The lift opens on {floor}, and {who} step out into the fight.',
   'inside.helpIn.stairs': '{who} kicks open the stairwell door and joins the fight.',

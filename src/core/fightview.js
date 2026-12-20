@@ -12,6 +12,7 @@ import { ENEMIES } from '../data/fights.js';
 import { MOVES, PAYLOADS, buildMoves } from '../data/builds.js';
 import { immuneTo, offTarget } from './builds.js';
 import { lineText, kindWord, kindPlural, enemyName, chanceWord, hpWord, nameList } from './fighttext.js';
+import { FIGHT_TEXT } from '../data/fightText.js';
 
 const handleOf = (b, id) => b.runners.find((r) => r.id === id)?.handle ?? id;
 const boarding = (b) => b.type === 'holdExtract' && b.stage === 1;
@@ -144,8 +145,9 @@ function goalOf(b) {
     return { type: 'hack', work: b.goal.work, needed: FIGHT.workNeeded, alarm: b.clock, deadline: b.deadline, tech, round: b.round };
   }
   if (b.type === 'holdHall') return { type: 'hall', round: b.round, cap: b.cap, up: b.enemies.filter((e) => !e.out && !e.fled).length, turret: b.turret ? b.turret.left : null };
-  // On a tower floor (slice 4, 2026-12-19) the goal names the room the crew holds, not the yard.
-  if (b.type === 'holdYard') return { type: 'yard', round: b.round, up: b.enemies.filter((e) => !e.out && !e.fled).length, coming: b.arriving.length, ...(b.inside ? { label: lineText('inside.goal') } : {}) };
+  // On a tower floor (slice 4, 2026-12-19) the goal names the room the crew holds, not the yard: the server room, or the job's own
+  // (b.inside.room, 2026-12-20).
+  if (b.type === 'holdYard') return { type: 'yard', round: b.round, up: b.enemies.filter((e) => !e.out && !e.fled).length, coming: b.arriving.length, ...(b.inside ? { label: lineText('inside.goal', { room: FIGHT_TEXT[`inside.room.${b.inside.room ?? 'server'}`] }) } : {}) };
   return { type: 'extract', stage: b.stage, vanRound: b.goal.vanRound, vanLeaves: b.goal.vanLeaves, round: b.round, held: !!b.vanHeld, ride: b.ride ?? 'van' };
 }
 
