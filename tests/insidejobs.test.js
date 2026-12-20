@@ -1,6 +1,6 @@
 // Inside floors, slice 4 (2026-12-19; design log "Inside floors, slice 4"): which jobs fight inside (data/towers.js INSIDE_FIGHTS, the
 // owner's list), in which tower and on which floor, and the words a fight says on a floor (core/fight.js b.inside, data/fightText.js
-// 'inside.*' and 'kind.corp.inside'): the goal, corporate security's names, the arrivals, the help coming and coming in, and the once-only
+// 'inside.*'): the goal, corporate security's names, the arrivals, the help coming and coming in, and the once-only
 // line about the dark. Every other fight keeps its words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -102,6 +102,13 @@ for (const [i, job] of LIST.entries()) {
       assert.ok(l.actors?.length >= 1);
       assert.match(l.text, b.inside.way === 'stair' ? /stairwell door/ : new RegExp(`^The lift opens on ${b.inside.floor}`));
     }
+    // The arrival shot comes from the way the help came in (2026-12-20): the lift doors or the stairwell doorway, never "arrives shooting".
+    for (const l of lines.filter((x) => x.helpShot)) {
+      assert.match(l.key, /^helpShot(Saves)?(Hit)?$/, 'the line keeps its key (ui/fightstage.js)');
+      assert.match(l.text, b.inside.way === 'stair' ? /fires from the doorway/ : /fires from the lift doors/, l.text);
+      assert.ok(!/arrives shooting/.test(l.text), l.text);
+    }
+    for (const l of lines.filter((x) => x.key === 'helpFalter')) assert.match(l.text, b.inside.way === 'stair' ? /^Help coming through the door/ : /^Help coming out of the lift/, l.text);
     for (const l of lines.filter((x) => x.kind === 'arrive')) {
       assert.match(l.text, l.slots.n % 2 ? /^The service lift opens and .* comes out\.$/ : /comes through the stairwell door\.$/, l.text);
     }
@@ -126,19 +133,20 @@ test('the line about the dark is said once: not on a second fight inside, nor on
   assert.ok(!t.insideSeen, 'and still unseen');
 });
 
-test('every other fight keeps its words: the yard, the guards, the back door', () => {
-  assert.equal(kindWord('corp'), 'security guard');
+test('every other fight keeps its words: the yard, the back door; corp is a security officer everywhere (2026-12-20)', () => {
+  assert.equal(kindWord('corp'), 'security officer');
   assert.equal(kindWord('corp', { floor: 10 }), 'security officer');
-  assert.equal(kindPlural('corp'), 'security guards');
+  assert.equal(kindPlural('corp'), 'security officers');
   assert.equal(kindPlural('corp', { floor: 10 }), 'security officers');
   assert.equal(kindWord('drone', { floor: 10 }), 'drone', 'no inside word: the kind keeps its own');
-  assert.equal(enemyName('corp', 2), 'security guard 2');
+  assert.equal(enemyName('corp', 2), 'security officer 2');
   let s = atWayOut(3, 'relay_courier');
   s = M.resolvePending(s, 'run');
   const b = s.activeMission.battle;
   assert.equal(b.inside, undefined);
   const { lines } = playOut(s);
   assert.ok(!lines.some((l) => /^inside\./.test(l.key ?? '')), 'no inside line outside');
+  for (const l of lines.filter((x) => x.helpShot)) assert.match(l.text, /arrives shooting/, 'outdoors the arrival shot keeps its words');
   for (const k of Object.keys(FIGHT_TEXT).filter((x) => x.startsWith('inside.'))) assert.ok(!lines.some((l) => l.text === FIGHT_TEXT[k]));
   // An outdoor dig-in on a job not on the list.
   let t = atWayOut(3, 'after_hours');

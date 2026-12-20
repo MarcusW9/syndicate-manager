@@ -139,7 +139,7 @@ raids its hall on the gang's own turf and expects a settlement; the Brass Anchor
 raids. Raid escalations: As retaliation, gangs sometimes raid when the threat is deemed
 serious enough, sending their elite forces through (the Red Pole for the Red Lanterns or
 the White Paper Fan for the Silver Fan), while bad police raids call in a police-coloured
-gun drone, and Veridian-Apex guards in Glass Heights field heavier Juggernauts.
+gun drone, and Veridian-Apex's corporate security in Glass Heights fields heavier Juggernauts.
 Institution: Lantern Bay Racing Association (racing and the city's licensed-gambling
 monopoly, defended hard through lawyers, landlords and suppliers; its money funds clinics,
 training and storm relief; independent, no megacorp owns it, deep in the MDA; fears race
