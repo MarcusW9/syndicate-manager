@@ -16,7 +16,7 @@ import { renderFightCallIn, renderFightRound } from './fightscreen.js';
 import { ORDERS, decide, handsOffAllowed, needsPlayer, watchByDay } from '../core/autorun.js';
 import { dayDone } from '../core/away.js';
 import { OVERWATCH_KIT } from '../core/incidents.js';
-import { renderWatch } from './watch.js';
+import { renderWatch, chipText } from './watch.js';
 import { renderDebrief } from './messages.js';
 import { spoilsStrip } from './gear.js';
 import { GRADUATION_LINES, GROWTH_LINES } from '../data/growthLines.js';
@@ -309,10 +309,10 @@ export function renderBuzz() {
 const outsider = (id, what) => { const op = id ? state.crew.find((o) => o.id === id) : null; return op ? ` · ${esc(op.handle)} ${what}` : ''; };
 
 /** The card for whatever the crew is calling you in for, if anything (shown inline in the watch feed). */
-/** Everyone's health at a fight's call-in: the crew, then the guards still up. */
+/** Everyone's health at a fight's call-in: the crew, then the enemies still up, each by its own name. */
 function fightHealth({ runners, guards }) {
   const chip = (cls, text) => `<span class="wf-chip ${cls}">${esc(text)}</span>`;
-  return `<p class="wf-hp wf-hp--callin" aria-label="Health">${runners.map((r) => chip(r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : '', `${r.handle} ${r.down ? 'down' : `${r.hp}/${r.max}`}`)).join('')}${guards.filter((g) => !g.out).map((g) => chip('wf-chip--guard', `Guard ${g.n} ${g.hp}/${g.max}`)).join('')}</p>`;
+  return `<p class="wf-hp wf-hp--callin" aria-label="Health">${runners.map((r) => chip(r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : '', chipText(r.handle, r.down ? 'down' : `${r.hp}/${r.max}`))).join('')}${guards.filter((g) => !g.out).map((g) => chip('wf-chip--guard', chipText(g.name ?? `Enemy ${g.n}`, `${g.hp}/${g.max}`))).join('')}</p>`;
 }
 
 function renderCallIn(s) {

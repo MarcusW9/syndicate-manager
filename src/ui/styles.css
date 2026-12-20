@@ -1313,7 +1313,7 @@ span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they
 .sp-enemy--post circle { fill: #3a1820; stroke: var(--danger); stroke-width: 1; stroke-dasharray: 2 1.5; } .sp-enemy--post text { fill: #ff8a98; }
 /* A fight's health chips, in a round card's summary and at the call-in: sharp tags in display caps. */
 .wf-hp { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
-.wf-chip { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 7px; border: 1px solid var(--line); color: var(--muted); border-radius: var(--radius); }
+.wf-chip { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 7px; border: 1px solid var(--line); color: var(--muted); border-radius: var(--radius); white-space: nowrap; }
 .wf-chip.is-low { color: var(--warn); border-color: var(--warn); } .wf-chip.is-crit, .wf-chip.is-down { color: var(--danger); border-color: var(--danger); }
 .wf-chip--guard { color: #ff8a98; border-color: #7a2a38; }
 .wf-hp--callin { margin: 0 0 10px; }

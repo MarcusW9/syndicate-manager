@@ -39,6 +39,9 @@ export const kindPlural = (kind, inside = false) => (inside && FIGHT_TEXT[`kind.
 /** One enemy as the feed names it: the kind word and its number ("security officer 2"); a one-of-a-kind boss by its name ("the Red Pole"). */
 export const enemyName = (kind, n, inside = false) => FIGHT_TEXT[`kind.${kind}.one`] ?? `${kindWord(kind, inside)} ${n}`;
 
+/** One enemy's name with a capital, for a chip or a list on its own ("Security officer 2", "Drone 1", "The Red Pole"). */
+export const enemyLabel = (kind, n, inside = false) => capital(enemyName(kind, n, inside));
+
 /** Names as a list in a sentence: "Jax", "Jax and Velvet", "Jax, Velvet and Static". */
 export const nameList = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 

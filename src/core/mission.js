@@ -54,14 +54,14 @@ import { afterJob, noteInjury, spendSecondWind, earnedOf } from './earned.js';
 import { overwatchKit, seriousGuard, patchBonus, carried } from './gear.js';
 import { TEAMWORK, CHARGES, AWARE, JUDGE } from '../data/jobStats.js';
 import { softerInjury, judgementHolds } from './judgement.js';
-import { loudFightDue, loudIncident } from './battle.js';
+import { loudFightDue, loudIncident, foeLabel } from './battle.js';
 import { playGetaway, getawayPilot, homeHallOf, FOLLOW } from './piloting.js';
 import { lineText } from './fighttext.js';
 import { HOME_HALL } from '../data/halls.js';
 import { crewOf, actors, overwatchOp, standbyOp, standbyReady, driver, onJob, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
-import { describeFightPending, fightChoices, fightSnapshot, startFight, canClear, fightTypeOf, wayOutHelpers } from './runfight.js';
+import { describeFightPending, fightChoices, callinFight, startFight, canClear, fightTypeOf, wayOutHelpers } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
 export { sendHelp } from './runfight.js';
 import { noteOverwatchJob, noteBowJob } from './specialisations.js';
@@ -706,7 +706,7 @@ export function describePending(state) {
   // A fight's call-ins show everyone's health (the watch screen's call-in card).
   const b = am.battle;
   const fight = b && (am.pending.kind === 'door' || am.pending.kind === 'standoff')
-    ? (({ runners, guards }) => ({ runners: runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: guards.map((g) => ({ n: g.n, hp: g.hp, max: g.max, out: g.out })) }))(engine2 ? fightSnapshot(b) : b) : null;
+    ? (engine2 ? callinFight(b) : (({ runners, guards }) => ({ runners: runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: guards.map((g) => ({ n: g.n, name: foeLabel(b, g.n), hp: g.hp, max: g.max, out: g.out })) }))(b)) : null;
   return { kind: am.pending.kind, text, choices, standby: engine2 ? null : standbyReady(state, am)?.handle ?? null, fight };
 }
 
