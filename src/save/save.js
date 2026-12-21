@@ -1611,6 +1611,12 @@ function migrate(state) {
     // it was saved with, and a fight under way keeps its spots (`b.spots`), so a walk or a fight stands where it stood; nothing to change.
     state.version = 141;
   }
+  if (state.version === 141) {
+    // v142 (2026-12-21; DESIGN.md "Glass as cover, step 3: a shot breaks a pane"): a landed shot on someone at a pane shoots it out
+    // (`b.panes`, the panes broken). A fight under way starts with none broken.
+    for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)]) if (m?.battle?.engine === 2) m.battle.panes ??= [];
+    state.version = 142;
+  }
   repairCrewsOut(state);
   return state;
 }
