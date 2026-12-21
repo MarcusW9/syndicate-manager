@@ -1605,6 +1605,12 @@ function migrate(state) {
     // 1), so a walk or a fight under way stands where it stood; nothing to change.
     state.version = 140;
   }
+  if (state.version === 140) {
+    // v141 (2026-12-20; DESIGN.md "Glass as cover, step 1: spots at the glass"): a job's floor is now laid out as `lay` 4, which puts hidden
+    // panes just inside the glass rooms on the fight's ground (half cover; a spot there carries `pane`). A floor already made keeps the `lay`
+    // it was saved with, and a fight under way keeps its spots (`b.spots`), so a walk or a fight stands where it stood; nothing to change.
+    state.version = 141;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -249,6 +249,40 @@ const OFF_RUN = 75; // how far the enemies' post stands off the line from the ta
 /** lay 3 (2026-12-20, design log "Enemy spots off the crew's lift"): no enemy spot within LIFT_CLEAR of the passenger lift's doors
  *  (`site.fight.keepOff`, read by core/fightspots.js); on lay 2 the slab gave one on 31 of its 53 office floors, taken in 1 run in 5 there. */
 export const LIFT_CLEAR = 40;
+/** lay 4 (2026-12-20, glass as cover, step 1; design log "Glass as cover, step 1: spots at the glass"): a glass room (TOWER_ROOMS glass: a
+ *  meeting room, an office, a dining room) whose door opens onto the fight's ground gets hidden `sp-pane` pieces just inside each length of its
+ *  glass that faces a side's anchor (the runners' at the target's door, the enemies' post). core/fightspots.js counts a pane as half cover
+ *  (COVER) and puts its spot on the room's side, so whichever side reaches the room through its door (wallsAllow) can stand at the glass;
+ *  a spot out on the floor beyond the glass never comes of it (it would stand within WALL_CLEAR of the wall). PANE: each piece `len` long,
+ *  `thick` deep, its middle `in` inside the glass, one every `step` along a length of wall, `end` clear of the length's ends. A piece is
+ *  shorter than a container (fightspots FULL_AT), so it is half cover. */
+export const PANE = { len: 16, thick: 3, in: 4, step: 20, end: 3 };
+/** lay 4: how many more rolls a floor tries, once one meets BAR, for one with a pane spot among either side's first spots (the runners' best
+ *  3, the enemies' first 4); none found, the first roll to meet the bar is kept (the owner's pick 2026-12-21, "Reach 72 prefer glass"). */
+export const PANE_PREFER = 4;
+function panes(rooms, T, ground, anchors) {
+  const out = [];
+  for (const q of rooms) {
+    if (q === T || !TOWER_ROOMS[q.kind]?.glass || !inBox(q.door, ground)) continue;
+    const c = [q.x + q.w / 2, q.y + q.h / 2];
+    for (const w of q.walls) {
+      const flat = w.y1 === w.y2; // the length runs east-west
+      const mid = [(w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2];
+      const n = flat ? [0, Math.sign(mid[1] - c[1])] : [Math.sign(mid[0] - c[0]), 0]; // out of the room
+      if (!anchors.some((a) => (a[0] - mid[0]) * n[0] + (a[1] - mid[1]) * n[1] > 0)) continue; // faces neither side
+      const lo = Math.min(flat ? w.x1 : w.y1, flat ? w.x2 : w.y2) + PANE.end, hi = Math.max(flat ? w.x1 : w.y1, flat ? w.x2 : w.y2) - PANE.end;
+      const k = Math.floor((hi - lo - PANE.len) / PANE.step) + 1;
+      if (k < 1) continue;
+      const a0 = lo + (hi - lo - PANE.len - (k - 1) * PANE.step) / 2; // the pieces centred along the length
+      for (let i = 0; i < k; i++) {
+        const a = a0 + i * PANE.step;
+        const inner = (flat ? w.y1 : w.x1) - (flat ? n[1] : n[0]) * PANE.in - PANE.thick / 2;
+        out.push(hidden('sp-pane', flat ? box(a, inner, PANE.len, PANE.thick) : box(inner, a, PANE.thick, PANE.len)));
+      }
+    }
+  }
+  return out;
+}
 
 /** A penthouse's open floor (2026-12-20, Penthouse Heist): no desks. A dining table, then lounges (a rug between two sofas) packed with room
  *  to walk round them, a fish tank now and then, and plants against the glass. Clear of everything in `blocked`. */
@@ -422,6 +456,7 @@ function layFloor(T0, key, target = 'server', lay = 1, home = false) {
     ...block.map((q) => hidden('sp-block', q)), ...faceWalls.map((q) => hidden('sp-cover', q)),
     ...furniture.filter(({ id }) => FURNITURE[id].cover).map((q) => hidden('sp-cover', q)),
     ...T0.pillars.map(([x, y]) => ({ ...hidden('sp-cover', box(x - 6, y - 6, 12, 12)), grade: 'full' })),
+    ...(lay >= 4 ? panes(rooms, T, reach, [end, post]) : []),
   ];
   return { T, rooms, route, end, furniture, ground: reach, hold, post, enemyWays, helpWay, geo, ...(lay >= 3 ? { keepOff: { at: route[0], r: LIFT_CLEAR } } : {}) };
 }
@@ -447,7 +482,7 @@ export const meetsBar = (s) => covered(s.crew) >= BAR.crew && covered(s.guards) 
  * null. The tower (unless the job names one) and the floor (unless its brief does) are hashes of the job's id, so the same job is always in
  * the same building, on the same floor. 2026-12-20 (the floor is the job's, from the walk inside): every fight from the zone inside on is
  * fought on it, Run and gun included, and the floor is laid out for that (`lay: 2`: core/towerfloor.js layFloor). `mode` is kept for old
- * callers and no longer matters.
+ * callers and no longer matters. lay 3 (2026-12-20): no enemy spot by the lift. lay 4 (2026-12-20): panes in the glass rooms (`panes`).
  */
 export function insideFloorFor(templateId, jobId, mode = null) { // eslint-disable-line no-unused-vars
   const x = INSIDE_FIGHTS[templateId];
@@ -456,9 +491,9 @@ export function insideFloorFor(templateId, jobId, mode = null) { // eslint-disab
   if (!towers.length || !TOWERS[towers[0]]) return null;
   const tower = towers.length === 1 ? towers[0] : towers[Math.floor(hashRng('tower', templateId, jobId ?? '')() * towers.length)];
   const room = { ...(x.room && x.room !== 'server' ? { room: x.room } : {}), ...(x.home ? { home: true } : {}) }; // the target, when the job names one other than the server room; a home
-  if (x.floor != null) return { tower, floor: x.floor, lay: 3, ...room };
+  if (x.floor != null) return { tower, floor: x.floor, lay: 4, ...room };
   const [lo, hi] = x.floors;
-  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)), lay: 3, ...room };
+  return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)), lay: 4, ...room };
 }
 
 /**
@@ -490,7 +525,7 @@ export function runSpots(site, spots) {
     const at = [0, 12, -12, 22, -22].map((k) => [Math.round(p0[0] - u[1] * k), Math.round(p0[1] + u[0] * k)]).find(free);
     if (!at) continue;
     taken.push(at);
-    out.push({ at, cover: covers.some((r) => gap(at, r) <= 10) ? 'half' : 'open', run: true });
+    out.push({ at, cover: covers.some((r) => r.cls !== 'sp-pane' && gap(at, r) <= 10) ? 'half' : 'open', run: true }); // a pane is the room's cover, not the floor's
   }
   return out;
 }
@@ -512,7 +547,8 @@ function midRoute(route) {
 const made = new Map(); // floors already laid out: the same tower and floor always give the same site, and the watch asks often
 /** A floor of a tower to fight on (see the top of this file). Throws for an unknown tower. The site is shared: never write to it.
  *  `room`: the target's kind (data/towers.js TOWER_ROOMS; the server room unless the job names another, 2026-12-20). `lay`: 1, the
- *  dig-in's floor (slices 1–4); 2, the job's floor (2026-12-20: the target away from the lift, the ground reaching it). `home`: a penthouse,
+ *  dig-in's floor (slices 1–4); 2, the job's floor (2026-12-20: the target away from the lift, the ground reaching it); 3, no enemy spot by
+ *  the lift; 4, panes in the glass rooms on the fight's ground (half cover, `panes`). `home`: a penthouse,
  *  no desks (homeFloor; Penthouse Heist, 2026-12-20). */
 export function towerFloor(towerId, floor, room = 'server', lay = 1, home = false) {
   room ??= 'server';
@@ -525,14 +561,21 @@ function layOut(towerId, floor, room, layN, home) {
   const T0 = TOWERS[towerId];
   if (!T0) throw new Error(`no tower ${towerId}`);
   let best = null;
+  let firstMet = null; // lay 4 with PANE_PREFER: the first roll that met the bar, kept unless one with glass among the first spots follows
   for (let n = 0; n < (layN >= 2 ? TRIES * 4 : TRIES); n++) { // a job's floor (lay 2) has fewer rooms the target can be, so it gets more rolls
     const lay = layFloor(T0, `${floor}#${n}`, room, layN, home);
     const spots = lay && stage(lay);
     if (!spots || wanders(lay, spots)) continue;
     const score = barScore(spots);
     if (!best || score > best.score) best = { lay, spots, score, roll: n };
-    if (meetsBar(spots)) break;
+    if (meetsBar(spots)) {
+      if (!PANE_PREFER || layN < 4) break;
+      firstMet ??= { lay, spots, score, roll: n };
+      if (spots.crew.slice(0, 3).some((x) => x.pane) || spots.guards.slice(0, 4).some((x) => x.pane)) { best = { lay, spots, score, roll: n }; firstMet = null; break; }
+      if (n - firstMet.roll >= PANE_PREFER) break;
+    }
   }
+  if (firstMet) best = firstMet;
   if (!best) throw new Error(`no floor ${floor} in tower ${towerId}`); // never on the towers in data/towers.js (tests/towerfloor.test.js)
   const { lay } = best;
   const { F } = T0;

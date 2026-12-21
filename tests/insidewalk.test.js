@@ -44,7 +44,7 @@ test('the floor is the job\'s from the zone inside: the way in stays on the stre
     s = M.enterZone(s);
     const am = s.activeMission;
     assert.deepEqual(am.insideFloor, insideFloorFor(job, am.jobId), job);
-    assert.equal(am.insideFloor.lay, 3);
+    assert.equal(am.insideFloor.lay, 4);
     assert.equal(runSite(am, tpl), floorSite(am.insideFloor), 'the map is the floor');
     const ev = am.events.at(-1);
     assert.equal(ev.kind, 'floor');
