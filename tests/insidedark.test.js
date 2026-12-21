@@ -3,7 +3,7 @@
 // tokens; the floor tag names the floor and the room; the route's numbered stops are not drawn. Picture only (ui/siteplan.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { frameFight, fightSpan, darkSvg, floorTag, sitePlanSvg, placeLabels, labelBox, TOKEN_REACH } from '../src/ui/siteplan.js';
+import { frameFight, fightSpan, darkSvg, floorTag, sitePlanSvg, placeLabels, labelBox, nextTowerBox, TOKEN_REACH } from '../src/ui/siteplan.js';
 import { towerFloor } from '../src/core/towerfloor.js';
 import { fightSpots } from '../src/core/fightspots.js';
 import { TOWERS, TOWER_W, TOWER_H } from '../src/data/towers.js';
@@ -50,6 +50,22 @@ test('the band under the pills is kept clear: the ground and the tokens sit belo
       assert.ok(shaped(box, ar, top), `${site.tower} ${site.floor} ar ${ar}: the map's shape`);
     }
   }
+});
+
+test('while the sniper fires, the window in the next tower and NEXT TOWER are in view', () => {
+  for (const old of floors) {
+    const site = towerFloor(old.tower, old.floor, 'server', 3); // the window is in the next tower from lay 3
+    const sign = nextTowerBox(site);
+    assert.ok(sign, `${site.tower} ${site.floor}: a window in the next tower`);
+    for (const p of spotsOf(site)) {
+      for (const [ar, top] of [[0.76, 0], [0.76, 0.2], [0.94, 0.14], [1.5, 0], [1.85, 0.15]]) {
+        const box = frameFight([site.points.perch, p], ar, TOWER_H, { ground: site.fight.ground, top, past: sign });
+        for (const c of sign) assert.ok(holds(box, c), `${site.tower} ${site.floor} ar ${ar} top ${top}: the sign ${c} in ${box.map(Math.round)}`);
+        assert.ok(holds(box, p, TOKEN_REACH), `${site.tower} ${site.floor} ar ${ar}: the target ${p} framed whole`);
+      }
+    }
+  }
+  assert.equal(nextTowerBox(SITES.generic), null);
 });
 
 test('the close-up (the help\'s shot) is the same on a floor as anywhere', () => {

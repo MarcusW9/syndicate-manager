@@ -731,7 +731,7 @@ export function createStage(svg, deps) {
   function look(ids, { close = false } = {}) {
     const list = ids ? ids.map((id) => pos(id)).filter(Boolean) : Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at);
     // Under the letterbox bars, leave room above and below so nobody the camera is about sits behind a bar.
-    if (list.length) deps.frame(barred(list), { tight: !!ids, close });
+    if (list.length) deps.frame(barred(list), { tight: !!ids, close, tower: !!ids?.includes('perch') }); // the sniper's beats: its window and NEXT TOWER in view
   }
   /** Under letterbox bars (a spotlight's, or a whole run's), room above and below so nobody the camera is about sits behind a bar. */
   function barred(list) {
