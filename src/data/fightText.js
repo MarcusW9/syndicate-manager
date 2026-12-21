@@ -86,6 +86,8 @@ export const FIGHT_TEXT = {
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
   'stage.headshot': 'Headshot', // the sniper's strong hit (2026-12-09)
+  'stage.glass': 'Glass \u00b7 half cover', // the pane in front of whoever stands at it (2026-12-21)
+  'stage.glassBroken': 'Glass broken \u00b7 in the open',
   'stage.moving': 'Moving', // the sniper slips off a threatened perch
   'stage.missed': 'Missed',
   'stage.offPerch': 'Off the perch',
@@ -172,6 +174,11 @@ export const FIGHT_TEXT = {
   // "The words", reviewed again by the writer-reviewer): used only on a floor (core/fight.js b.inside), in place of the lines above.
   // {floor} is the floor's number. The help comes by the floor's own way (site.fight.helpWay); arrivals by the service lift (odd
   // numbers) or the stairs (even), as the map brings them in.
+  // Glass as cover, step 3 (2026-12-21): a landed shot on someone at a pane shoots it out (core/fight.js).
+  'glass.runner': '{enemy}\u2019s shot shatters the glass in front of {target}. {target} is in the open now.',
+  'glass.runnerDown': '{enemy}\u2019s shot shatters the glass in front of {target}.',
+  'glass.enemy': 'The glass in front of {enemy} shatters and leaves them in the open.',
+  'glass.enemyDown': 'The glass in front of {enemy} shatters.',
   'inside.goal': 'Hold the {room}', // the target room's word below (2026-12-20: was always the server room)
   'inside.room.server': 'server room',
   'inside.room.study': 'study',

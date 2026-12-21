@@ -16,7 +16,7 @@
 
 import { nextRng } from './random.js';
 import { direct } from './director.js';
-import { stageSpots, stageNeed, layoutFight, enemyUnit } from './fightmap.js';
+import { stageSpots, stageNeed, layoutFight, enemyUnit, paneSpots, paneBroken } from './fightmap.js';
 import { runPlace, runSite } from './multimap.js';
 import { insideFloorFor, floorSite, runSpots } from './towerfloor.js';
 import { BATTLE } from '../data/battle.js';
@@ -74,6 +74,7 @@ export function stageOf(b, actions = null) {
   for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, carried: u.carried, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : null }); } // gun: which gun sound (ui/sound.js); picture only
   for (const e of b.enemies) { const u = lay.units[enemyUnit(e.n)]; units[enemyUnit(e.n)] = trim({ side: 'enemy', n: e.n, kind: e.kind, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, entrance: u.entrance }); }
   const p = lay.points;
+  const panes = paneSpots(b.spots); // glass: the floor's panes, each whole or shot out (ui/fightstage.js)
   // A big raid's help comes in through the back door (2026-12-15, the owner's pick "The door bursts open"): a point behind where the
   // helpers stand, on the far side from the raiders, so their light and their run-in come from behind the crew. Picture only.
   // On a tower floor (phase 5) the help comes in by the floor's own way, one the enemies don't use (b.spots.helpDoor, core/fightmap.js).
@@ -91,7 +92,7 @@ export function stageOf(b, actions = null) {
       door = [Math.round(near[0] + (dx / L) * 40), Math.round(near[1] + (dy / L) * 40)];
     } else door = p.van;
   }
-  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), ...(b.spots?.glass ? { glass: b.spots.glass } : {}), ...(b.run ? { run: true } : {}), units }; // run: the map's letterbox while it plays (ui/siteplan.js)
+  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), ...(b.spots?.glass ? { glass: b.spots.glass } : {}), ...(panes.length ? { panes: panes.map((at) => ({ at, broken: paneBroken(b, at) })) } : {}), ...(b.run ? { run: true } : {}), units }; // run: the map's letterbox while it plays (ui/siteplan.js)
 }
 
 /** The screens' view of any fight: engine 2 as the snapshot, engine 1 as it is. */

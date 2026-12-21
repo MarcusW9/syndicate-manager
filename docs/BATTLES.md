@@ -25,6 +25,10 @@ The owner's rule (design log 2026-12-13, "The shotgun fires a real cone") with t
 
 Tests: `tests/shotgun.test.js`, `tests/saves.test.js` (v132 to v133).
 
+## Glass on a tower floor (2026-12-21, save v142)
+
+A job's floor has spots just inside its glass rooms' panes (half cover; `core/towerfloor.js panes`). The first shot that **lands** on a fighter in half cover drawn at a whole pane shoots it out: an enemy's shot, a runner's (a cone's bodies too), the sniper's, a taken-over drone's or a frag's. A miss, and a blow from close in, leave it whole. The fighter is in the open from then on, standing where the glass was; a runner gets back into cover with the usual move (Hold orders), an enemy has no such move. The pane gives nobody cover again. "Drawn at" is the round's layout (`roundLayout`), which the stage draws too.
+
 ## The way out after going loud (2026-12-19, save v135)
 
 Go loud queues a breakout (2026-12-18), which asks how the crew gets out (`pending.kind: 'wayout'`; not on a raid, not where the job has no fight engine):

@@ -154,6 +154,17 @@ export const stageNeed = (crew) => ({ crew: crew + 3, guards: 12 });
 
 const ORDER = ['full', 'half', 'open'];
 
+const samePlace = (p, q) => !!p && !!q && p[0] === q[0] && p[1] === q[1];
+
+/** The panes of these spots (core/fightspots.js `pane`: a spot just inside a glass room's glass), each once: [[x, y], ...]. */
+export function paneSpots(spots) {
+  const out = [];
+  for (const x of [...(spots?.crew ?? []), ...(spots?.guards ?? [])]) if (x.pane && !out.some((p) => samePlace(p, x.at))) out.push(x.at);
+  return out;
+}
+/** Has the pane at this place been shot out (core/fight.js b.panes)? Its spot gives no cover for the rest of the fight. */
+export const paneBroken = (b, at) => (b?.panes ?? []).some((p) => samePlace(p, at));
+
 /**
  * Where everyone stands now: a pure read of the fight. spots: b.spots (stageSpots). Runners by seat, then enemies by
  * number; each keeps the same spot while their cover holds (a fixed first choice per unit, so one change does not
@@ -164,6 +175,10 @@ const ORDER = ['full', 'half', 'open'];
  * moving, not portraits standing still. The cover stays the rules'. Bodies, the runner being protected, a hall's post and
  * enemies still coming in keep their place and are placed first, so a body never moves. The rules (the turret's nearest
  * raider) read the layout without it.
+ *
+ * Glass (2026-12-21, core/fight.js): a broken pane's spot (b.panes) takes nobody. Whoever was behind it (`glass`, the spot) stands
+ * there in the open until they take cover again. Where the floor has panes, the places the round's rules read them from are kept
+ * (b.places, this round only) and drawn as they were, so the picture and the pane that breaks never disagree.
  */
 export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
   if (!spots) return null;
@@ -175,7 +190,7 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
   const place = (sideName, cover, pref, shift = 0) => {
     const list = spots[sideName];
     const tryCover = (c) => {
-      const idx = list.map((x, i) => i).filter((i) => list[i].cover === c);
+      const idx = list.map((x, i) => i).filter((i) => list[i].cover === c && !(list[i].pane && paneBroken(b, list[i].at)));
       if (!idx.length) return null;
       for (let k = 0; k < idx.length; k++) { const i = idx[(pref + shift + k) % idx.length]; if (!taken[sideName].has(i)) return i; }
       return null;
@@ -198,6 +213,21 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     return { at: list[i].at, spot: i, side: sideName, cover, mark, derived: !!list[i].derived };
   };
   const lerp = (p, q, t) => round([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+  // Kept places (b.places, this round): reserved before anyone else is placed. Theirs while their cover is what it was.
+  const kept = {};
+  const inOpenAtGlass = (f) => !!f.glass && f.cover === 'open';
+  if (bound && b.places?.round === b.round) {
+    for (const [id, f] of [...b.runners.map((r) => [r.id, r]), ...b.enemies.map((e) => [enemyUnit(e.n), e])]) {
+      const at = b.places.units[id];
+      if (!at || f.cover !== at[2] || f.fled || f.aboard || (f.withdrawn && !f.dead) || inOpenAtGlass(f)) continue;
+      const [side, i] = at;
+      const x = spots[side]?.[i];
+      if (!x || taken[side].has(i) || (x.pane && paneBroken(b, x.at))) continue;
+      taken[side].add(i);
+      kept[id] = { at: x.at, spot: i, side, cover: f.cover, mark: x.cover !== f.cover && f.cover !== 'open' ? f.cover : null, derived: !!x.derived };
+    }
+  }
+  const atGlass = (side, f) => ({ at: [...f.glass], spot: null, side, cover: 'open', mark: null, derived: false });
 
   // The protected runner first (the tech holds the best spot for the work), then by seat.
   // Bounding: who moves this round, and how far along their cover's spots.
@@ -209,8 +239,8 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     if (r.aboard) { units[r.id] = { at: spots.van, spot: null, side: null, cover: 'open', mark: null, derived: false, stance: 'aboard' }; continue; }
     // A runner on a hall's post (a raid, core/raids.js) holds that very spot while their cover is the post's.
     const post = r.post && r.spot != null && spots.crew[r.spot]?.cover === r.cover && !taken.crew.has(r.spot) ? r.spot : null;
-    if (post != null) taken.crew.add(post);
-    const p = post != null ? { at: spots.crew[post].at, spot: post, side: 'crew', cover: r.cover, mark: null, derived: false } : place('crew', r.cover, r.seat, boundsR(r) ? shiftOf(r.id) : 0);
+    if (post != null && !inOpenAtGlass(r)) taken.crew.add(post);
+    const p = inOpenAtGlass(r) ? atGlass('crew', r) : kept[r.id] ?? (post != null ? { at: spots.crew[post].at, spot: post, side: 'crew', cover: r.cover, mark: null, derived: false } : place('crew', r.cover, r.seat, boundsR(r) ? shiftOf(r.id) : 0));
     const stance = r.dead ? 'dead' : r.down ? 'down' : r.boarding ? 'boarding' : r.hunker ? 'hunker' : 'up';
     // Running for the van: out in the open, between their cover and the van (the rules: board and carry are shot at in the open).
     if (stance === 'boarding') units[r.id] = { ...p, at: lerp(p.at, spots.van, 0.5), cover: 'open', mark: null, stance, from: p.at };
@@ -222,7 +252,7 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     const entrance = ways[(e.n - 1) % ways.length];
     const id = enemyUnit(e.n);
     if (e.fled) { units[id] = { at: entrance, spot: null, side: null, cover: e.cover, mark: null, derived: false, stance: 'fled', entrance }; continue; }
-    const p = place('guards', e.cover, e.n - 1, boundsE(e) ? shiftOf(enemyUnit(e.n)) : 0);
+    const p = inOpenAtGlass(e) ? atGlass('guards', e) : kept[id] ?? place('guards', e.cover, e.n - 1, boundsE(e) ? shiftOf(enemyUnit(e.n)) : 0);
     units[id] = { ...p, stance: e.out ? 'down' : e.approaching ? 'approaching' : 'up', entrance };
   }
   // Run and gun (2026-12-19, the owner's pick "Bounding" in docs/mockups/2026-12-19-run-and-gun): each leg a runner has run takes them a
@@ -275,7 +305,7 @@ function runLayout(b, spots, units) {
   const dv = (p) => len(sub(p, van));
   const legs = Math.ceil((b.goal?.vanRound ?? 3) / 2) + 1;
   const held = Object.entries(units).filter(([id, u]) => id.startsWith('e:') && u.stance === 'up').map(([, u]) => u.at);
-  const free = spots.crew.map((x) => x.at).filter((p) => held.every((q) => len(sub(p, q)) >= NEAR)); // their own side's cover: the guards' spots are in among them
+  const free = spots.crew.filter((x) => !(x.pane && paneBroken(b, x.at))).map((x) => x.at).filter((p) => held.every((q) => len(sub(p, q)) >= NEAR)); // their own side's cover: the guards' spots are in among them
   const used = [];
   for (const r of [...b.runners].sort((x, y) => x.seat - y.seat)) {
     const u = units[r.id];
@@ -289,7 +319,7 @@ function runLayout(b, spots, units) {
       .sort((x, y) => x.cost - y.cost)[0]?.q;
     if (!pick) continue;
     used.push(pick);
-    units[r.id] = u.stance === 'boarding' ? { ...u, at: round([pick[0] + (van[0] - pick[0]) * 0.5, pick[1] + (van[1] - pick[1]) * 0.5]), from: pick } : { ...u, at: pick, mark: u.cover, run: true };
+    units[r.id] = u.stance === 'boarding' ? { ...u, at: round([pick[0] + (van[0] - pick[0]) * 0.5, pick[1] + (van[1] - pick[1]) * 0.5]), from: pick } : { ...u, at: pick, mark: u.cover === 'open' ? null : u.cover, run: true };
   }
   for (const r of b.runners.filter((x) => x.carriedBy && !x.dead)) {
     const c = units[r.carriedBy];
