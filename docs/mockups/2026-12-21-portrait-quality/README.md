@@ -17,3 +17,17 @@ Not drawn yet: hats, monks' robes, glasses, the respirator, jaw plate and full m
 
 - `portrait-next.js`: the three finishes, one geometry. Not imported by the game.
 - `build.mjs`: bakes the page and the two sheets, and measures draw time.
+
+## Round 2: stylised (same day)
+
+The owner, on round 1: "maybe theyre even too photo realistic now so a bit uncanny ... are there art styles we can lean into?" Open `styles.html` (or `styles-sheet.png`, `styles-phone.png`). **Not decided, nothing built.**
+
+| Style | What it is | Against the art bible |
+| --- | --- | --- |
+| D, chiselled | Straight cuts, big angles, no lines | Fits |
+| E, screenprint | A few flat inks, half the face in black, the city light as the wall | Fits, but loud in a list |
+| F, animated | Outline, larger eyes, one shadow | Breaks "no outlines" |
+| G, neon sign | Tubes on a brick wall | Breaks "real skin tones" |
+| H, pixel | A 48x48 grid | A new style for the whole game |
+
+**Recommendation:** D, or E for a bolder identity. Not drawn yet: condition (injury, tired, neural load) and the gear listed above. `portrait-styles.js` draws them; `build-styles.mjs` bakes the page.
