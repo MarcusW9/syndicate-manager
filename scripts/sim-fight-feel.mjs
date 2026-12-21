@@ -1,5 +1,7 @@
 // How a watched fight feels, in numbers (2026-12-11; docs/research/fight-feel-vs-eslabong.md). Real code, hands-off.
-//   node scripts/sim-fight-feel.mjs [seeds=8] [kit]
+//   node scripts/sim-fight-feel.mjs [seeds=8] [kit] [inside]
+// `inside` (2026-12-20, glass as cover): only the jobs fought on a tower floor (data/towers.js INSIDE_FIGHTS), with each fight's runners
+// down at its end (stance down or out) and enemy shots landed, for a before-and-after on the floors.
 // Every fight job (data/fights.js FIGHT_JOBS), seeds 1..N, a loud approach, the job's crew size from a fresh crew, steady,
 // no call-ins, played by core/autorun.js autoStep. With `kit`, the crew carry a bow, an assault rifle, nunchaku, a liner,
 // a pistol and a rifle in turn (Standard), so the weapons' own looks show; without it they fight with what a new crew has.
@@ -13,13 +15,15 @@ import { autoStep } from '../src/core/autorun.js';
 import { makeItem } from '../src/core/gear.js';
 import { FIGHT_JOBS } from '../src/data/fights.js';
 import { stageScript } from '../src/ui/fightstage.js';
+import { INSIDE_FIGHTS } from '../src/data/towers.js';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const SEEDS = Number(process.argv[2] ?? 8);
-const KIT = process.argv[3] === 'kit';
+const KIT = process.argv.includes('kit');
+const INSIDE = process.argv.includes('inside');
 const KITS = ['bow', 'assault', 'nunchaku', 'liner', 'pistol', 'rifle'];
 const GONE = new Set(['aboard', 'gone', 'fled', 'down', 'out']);
-const ids = Array.isArray(FIGHT_JOBS) ? FIGHT_JOBS : Object.keys(FIGHT_JOBS);
+const ids = INSIDE ? Object.keys(INSIDE_FIGHTS) : Array.isArray(FIGHT_JOBS) ? FIGHT_JOBS : Object.keys(FIGHT_JOBS);
 
 const fights = [];
 for (const id of ids) for (let seed = 1; seed <= SEEDS; seed++) {
@@ -40,6 +44,7 @@ for (const id of ids) for (let seed = 1; seed <= SEEDS; seed++) {
       f.rounds += 1;
       const units = Object.values(e.stage?.units ?? {}).filter((u) => !GONE.has(u.stance));
       f.ours += units.filter((u) => u.side !== 'enemy').length; f.theirs += units.filter((u) => u.side === 'enemy').length;
+      f.down = Object.values(e.stage?.units ?? {}).filter((u) => u.side !== 'enemy' && (u.stance === 'down' || u.stance === 'out')).length;
     }
     for (const l of e.lines ?? []) {
       if (l.key) f.keys.add(l.key);
@@ -67,3 +72,6 @@ console.log(`up a round: ours ${per('ours')}, theirs ${per('theirs')}`);
 console.log(`a round: crew actions ${per('acts')} (hit ${(100 * avg(F.map((x) => x.hits / Math.max(1, x.acts)))).toFixed(0)}%), enemy shots ${per('shots')} (hit ${(100 * avg(F.map((x) => x.landed / Math.max(1, x.shots)))).toFixed(0)}%)`);
 console.log(`seconds at Watch: a fight mean ${avg(secs).toFixed(1)}, median ${at(secs, 0.5).toFixed(1)}, p90 ${at(secs, 0.9).toFixed(1)}; a round median ${at(rs, 0.5).toFixed(1)}`);
 console.log(`actions a second on screen: ${actsPerSec.toFixed(2)}; kills a fight ${avg(F.map((x) => x.kills)).toFixed(1)}; distinct line keys a fight ${avg(F.map((x) => x.keys.size)).toFixed(1)}`);
+if (INSIDE) {
+  console.log(`on the floors: enemy shots landed a fight ${avg(F.map((x) => x.landed)).toFixed(2)}; runners down at a fight's end ${avg(F.map((x) => x.down ?? 0)).toFixed(2)}; fights with someone down ${(100 * avg(F.map((x) => ((x.down ?? 0) > 0 ? 1 : 0)))).toFixed(0)}%`);
+}
