@@ -43,7 +43,7 @@ import { earnedOf } from './earned.js';
 import { weaponOf, armourOf } from './battle.js';
 import { BATTLE } from '../data/battle.js';
 import { patchBonus, counted, carried as carriedOf } from './gear.js';
-import { specialLook, blowLook, bowLook, beamLook, layoutFight, enemyUnit, shotgunCone } from './fightmap.js';
+import { specialLook, blowLook, bowLook, beamLook, layoutFight, enemyUnit, shotgunCone, paneSpots, paneBroken } from './fightmap.js';
 import { d20, makeRng, hash, hashRng } from './rng.js';
 import { copier } from './copy.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
@@ -410,6 +410,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
     // overwatch, a hall's turret); `bowDrops` counts enemies a bow put down. core/runfight.js endFight reads both. A fight saved before
     // v109 has neither, and is never quiet.
     quiet: true, bowDrops: 0,
+    panes: [], // glass (2026-12-21): the panes shot out, by their spot [x, y] (core/fightmap.js paneSpots)
     // The leaders (slice 3 of the stat line, save v96; core/lead.js, numbers in data/leadership.js): `inside` (a runner's id) lends the rest of
     // the crew `nerve` while they stand (dodgeOf); `chair` { id, handle, left, peek } re-orders a runner to cover an open shot, `left` times a
     // fight (chairDirects), unless the link is cut (`cut`: the round after an enemy radio call got through). null: nobody leads.
@@ -981,11 +982,15 @@ function tryDuty(b, r, duty, target, priority, res) {
 
 // --- the shotgun (2026-12-16; docs/BATTLES.md "The shotgun's cone") ----------------------------------------------------------------
 
-/** The round's layout the shotgun's cone reads: what the live view draws this round (layoutFight, bound). null without spots or a shotgun. Pure. */
-export const coneLayout = (b, actions = []) => {
-  if (!b.spots || !b.runners.some((r) => r.shotgun)) return null;
+/** The round's layout the rules read, what the live view draws this round (layoutFight, bound): the shotgun's cone, and who stands at a
+ *  pane (glass, below). null without spots, or with neither a shotgun nor a pane to read it for. Pure. */
+export const roundLayout = (b, actions = []) => {
+  const panes = b.spots ? paneSpots(b.spots).length > 0 : false;
+  if (!b.spots || (!panes && !b.runners.some((r) => r.shotgun))) return null;
   const step = new Map(actions.filter((a) => a.stepping != null).map((a) => [a.r.id, a.stepping])); // moveAndFire: where they will stand when they fire
-  return layoutFight(step.size ? { ...b, runners: b.runners.map((x) => (step.has(x.id) ? { ...x, stepOut: step.get(x.id) } : x)) } : b, b.spots, { bound: true });
+  const moving = new Set(panes ? actions.filter((a) => a.kind === 'move').map((a) => a.r.id) : []); // getting back into cover: placed as in cover
+  if (!step.size && !moving.size) return layoutFight(b, b.spots, { bound: true });
+  return layoutFight({ ...b, runners: b.runners.map((x) => (step.has(x.id) || moving.has(x.id) ? { ...x, ...(step.has(x.id) ? { stepOut: step.get(x.id) } : {}), ...(moving.has(x.id) ? { cover: 'half', glass: null } : {}) } : x)) }, b.spots, { bound: true });
 };
 /** The player's word on a runner's shotgun stance (the round screen): 'cover', 'out', or null for the runner's own call. In b.stepCall. */
 export function setStepCall(b, id, call) {
@@ -1216,7 +1221,7 @@ export function previewRound(b) {
   if (openShots) parts.push({ key: 'ifNothing.shots', n: openShots });
   if (!parts.length) parts.push({ key: 'ifNothing.clear', n: 0 });
   // The shotgun (2026-12-16): who its cone takes, as the round will read it (shown = used), and the runner's call on stepping out.
-  const lay = coneLayout(b, actions);
+  const lay = roundLayout(b, actions);
   const coneOf = (a) => {
     if (!a.r.shotgun || !['attack', 'stepOut'].includes(a.kind)) return {};
     const c = a.kind === 'attack' ? shotgunCone(b, lay, a.stepping != null ? { ...a.r, stepOut: a.stepping } : a.r, a.enemy) : null;
@@ -1752,12 +1757,33 @@ export function playRound(b, rng) {
 
   const { actions, res } = resolveOrders(b);
   result.actions = actions.map((a) => ({ opId: a.r.id, action: a.kind, target: a.target ?? a.for ?? a.enemy ?? null, from: a.from, ...(a.kind === 'stepOut' || a.out ? { out: true } : {}) }));
-  const coneLay = coneLayout(b, actions); // the round's places for the shotgun's cone, fixed before anyone acts (the preview reads the same)
+  const lay = roundLayout(b, actions); // the round's places, for the shotgun's cone and the panes, fixed before anyone acts (the preview reads the same)
+  const panes = b.spots ? paneSpots(b.spots) : [];
+  if (panes.length) b.places = { round: b.round, units: Object.fromEntries(Object.entries(lay.units).filter(([, u]) => u.spot != null).map(([id, u]) => [id, [u.side, u.spot, u.cover]])) };
+  // Glass (2026-12-21, step 3 of glass as cover; design log "Glass as cover, step 3"): a landed shot on a fighter in half cover at a whole
+  // pane, on the round's places (`lay`), shoots the pane out. They are in the open from then on, standing where the glass was (`glass`),
+  // until they take cover again (a runner's move; an enemy has none); the pane gives nobody cover again. A miss leaves it whole, and so does
+  // a blow from close in. The line waits for the action to finish (`sayGlass`), so it never splits a move's run of shots.
+  const shards = [];
+  const paneOf = (f, id) => {
+    const u = lay?.units?.[id];
+    if (!u?.at || f.cover !== 'half' || f.inOpen || f.boarding || f.suppressing) return null;
+    return panes.find((p) => p[0] === u.at[0] && p[1] === u.at[1] && !paneBroken(b, p)) ?? null;
+  };
+  const shatterGlass = (f, at, line) => {
+    if (!at || paneBroken(b, at)) return;
+    (b.panes ??= []).push([...at]);
+    f.cover = 'open'; f.glass = [...at];
+    shards.push({ ...line, meta: { ...line.meta, at: [...at] } });
+  };
+  const sayGlass = () => { for (const x of shards.splice(0)) say('glass', x.key(), x.slots, x.meta); };
+  const crewShot = (e, pane) => shatterGlass(e, pane, { key: () => (e.out ? 'glass.enemyDown' : 'glass.enemy'), slots: { enemy: E(e.n) }, meta: { enemy: e.n } });
+
   // The round's stances: who runs for the van, who hunkers, who pulls out.
   for (const a of actions) {
     if (a.kind === 'board' || a.kind === 'carry') a.r.boarding = true;
     if (a.kind === 'hunker') a.r.hunker = true;
-    if (a.kind === 'move') a.r.cover = 'half';
+    if (a.kind === 'move') { a.r.cover = 'half'; delete a.r.glass; }
     if (a.kind === 'withdraw') { a.r.leaving = true; a.r.ordered = a.from === 'duty'; } // a hand-ordered withdrawal can cost a life
     if (a.kind === 'stepOut' || (a.kind === 'attack' && a.out) || stillOut(b, a.r)) a.r.inOpen = true; // a shotgun stepping out, or out at the stand: in the open
   }
@@ -1808,11 +1834,13 @@ export function playRound(b, rng) {
       const x = roll(ow.value, attackDiff(b.diff) + FIGHT.attackStep + FIGHT.overwatchStep + FIGHT.cover[coverOf(b, e)], strongMargin());
       if (!x.ok) say('overwatch', 'overwatchMiss', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, success: false, damage: 0, roll: rollOf(x) }, glassKey(b, ow, 'overwatchMiss'));
       else {
+        const pane = paneOf(e, enemyUnit(e.n));
         const pz = pierce(e, false);
         const landedHit = landHit(e, hitOf(ow.damage), x.strong, pz.used, rng);
         const { cracked } = landedHit; const dmg = extraOf(e, pz, landedHit.dmg);
-        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }, glassKey(b, ow, 'overwatchOut')); fall(e, null); }
+        if (e.hp <= 0) { e.out = true; defeated.push({ by: ow.id, enemy: e.n, how: 'overwatch' }); say('overwatch', 'overwatchOut', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, dropped: true, roll: rollOf(x), cracked }, glassKey(b, ow, 'overwatchOut')); crewShot(e, pane); fall(e, null); }
         else say('overwatch', dmg === 0 ? 'overwatchCrack' : 'overwatchHit', { who: ow.handle, enemy: E(e.n) }, { actor: ow.id, enemy: e.n, kit: ow.kit, ...owx, ...(x.strong ? { strong: true } : {}), ...pz.line, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked }, glassKey(b, ow, dmg === 0 ? 'overwatchCrack' : 'overwatchHit'));
+        crewShot(e, pane); sayGlass();
         if (pz.double) shatter(e, ow.id, ow.handle, null);
       }
     }
@@ -1872,12 +1900,14 @@ export function playRound(b, rng) {
     const blast = (key, at, pop) => {
       say('throw', key, { who: r.handle, enemies: nameList(at.map((x) => E(x.n))) }, { ...named, enemy: a.enemy, targets: at.map((x) => x.n), move: mv.id, ...(pop ? { pop: true } : {}) });
       for (const e of at) {
+        const pane = paneOf(e, enemyUnit(e.n));
         const pz = pierce(e, false);
         const lh = landHit(e, hp, false, pz.used, rng);
         const dmg = extraOf(e, pz, lh.dmg);
         const meta = { ...named, enemy: e.n, damage: dmg, max: e.max, cracked: lh.cracked, ...pz.line, move: mv.id, ...(pop ? { pop: true } : {}) };
         if (e.hp <= 0) { e.out = true; defeated.push({ by: r.id, enemy: e.n, how: 'blast' }); say('blast', 'fragOut', { who: r.handle, enemy: E(e.n) }, { ...meta, dropped: true, left: 0 }); }
         else say('blast', dmg === 0 ? 'fragCrack' : 'fragHit', { who: r.handle, enemy: E(e.n) }, { ...meta, left: e.hp });
+        crewShot(e, pane);
         if (e.out) fall(e, r);
         if (pz.double) shatter(e, r.id, r.handle, r);
       }
@@ -1889,7 +1919,7 @@ export function playRound(b, rng) {
   // plain attack (Judgement may re-aim it; its payload rides it); the rest are 'cone' shots, no re-aim and no payload. Each takes its share of the
   // hit by distance (core/fightmap.js coneShare), at least 1. With no map the shot is a plain attack.
   const cone = (r, n, named) => {
-    const c = shotgunCone(b, coneLay, r, n);
+    const c = shotgunCone(b, lay, r, n);
     if (!c) { strike(r, n, named); return; }
     say('cone', c.out ? 'coneBlastOut' : 'coneBlast', { who: r.handle, enemies: nameList(c.bodies.map((x) => E(x.n))) }, { ...named, enemy: n, targets: c.bodies.map((x) => x.n), origin: c.from, aim: c.aim, half: c.half, reach: c.reach, out: c.out });
     for (const x of c.bodies) strike(r, x.n, { ...named, share: x.share, coneOf: n, ...(c.out ? { coneOut: true } : {}) }, x.aimed ? null : 'cone');
@@ -1921,6 +1951,7 @@ export function playRound(b, rng) {
       }
     }
     if (!x.ok) { say('attack', k('attackMiss'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, enemy: e.n, success: false, damage: 0, roll: rollOf(x) }); return; }
+    const pane = close ? null : paneOf(e, enemyUnit(e.n));
     const had = statusCount(e); // Cash In counts the statuses as the shot is rolled (an exposed the hit uses up still counts)
     const pz = pierce(e, r.ap);
     const slugPlate = mode === 'slug' && e.absorb > 0; // the slug goes through the plate, cracking it (Slug, 2026-12-17)
@@ -1929,8 +1960,9 @@ export function playRound(b, rng) {
     if (slugPlate) { e.absorb -= 1; landedHit.cracked = true; }
     const { cracked } = landedHit; const ex = extraOf(e, pz, landedHit.dmg);
     const { dmg, cashed } = ex > 0 ? moreOf(r, e, had, ex, mode) : { dmg: ex, cashed: 0 }; // onLand (combo batch 1): Cash In
-    if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked, ...(cashed ? { cashed } : {}) }); fall(e, r); if (pz.double) shatter(e, r.id, r.handle, r); if (banks) bank(r, e, named); return; }
+    if (e.hp <= 0) { e.out = true; if (!close && r.bow) b.bowDrops = (b.bowDrops ?? 0) + 1; defeated.push({ by: r.id, enemy: e.n, how: mode === 'bounce' || mode === 'through' ? 'burst' : mode ?? 'attack' }); say('attack', k('attackOut'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, dropped: true, roll: rollOf(x), strong: x.strong, cracked, ...(cashed ? { cashed } : {}) }); crewShot(e, pane); fall(e, r); if (pz.double) shatter(e, r.id, r.handle, r); if (banks) bank(r, e, named); return; }
     say('attack', dmg === 0 ? k('attackCrack') : k('attackHit'), { who: r.handle, enemy: E(e.n) }, { ...named, ...flag, ...pz.line, enemy: e.n, success: true, damage: dmg, roll: rollOf(x), left: e.hp, cracked, strong: x.strong, ...(cashed ? { cashed } : {}) }); // strong: the stage shows a critical hit's number bigger (2026-11-19)
+    crewShot(e, pane);
     if (pz.double) shatter(e, r.id, r.handle, r);
     knockBack(r, e, dmg, named, flag);
     if (mode === 'cone') return; // the cone's other bodies: no payload rides them
@@ -2017,6 +2049,7 @@ export function playRound(b, rng) {
     const aims = (e) => Math.max(0, ...b.threats.filter((t) => t.enemy === e.n && t.kind === 'aim' && !t.cancelled).map((t) => t.shown ?? 0));
     const e = r && present(r) && r.bow ? [...enemiesUp(b)].sort((p, q) => aims(q) - aims(p) || p.n - q.n)[0] : null;
     if (e) strike(r, e.n, { actor: r.id, order: 'first', from: 'spec' }, 'first');
+    sayGlass();
   }
 
   // A hall's own turret (a raid): fires on its own at the nearest raider, until it is dry.
@@ -2154,6 +2187,7 @@ export function playRound(b, rng) {
       case 'shield': { const t = b.threats.find((y) => y.id === a.threat); t.covering = t.target; t.target = r.id; t.shieldedBy = r.id; break; } // covering: whose shot it was (the report's people block, 2026-11-29)
       default: break; // hunker, move and withdraw were set above
     }
+    sayGlass();
   }
 
   // The threats resolve, against everyone's cover and armour as they now stand.
@@ -2182,7 +2216,9 @@ export function playRound(b, rng) {
       const slots = { enemy: E(e.n), who: v.handle };
       const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy, ...(t.covering ? { covering: { id: t.covering, handle: runner(b, t.covering)?.handle ?? '' } } : {}) };
       if (!hit) { say('shot', 'shotMiss', slots, { ...named, targetId: v.id, success: false, damage: 0 }); counter(v, e); continue; }
-      if (v.absorb > 0) { v.absorb -= 1; say('shot', 'shotAbsorbed', slots, { ...named, targetId: v.id, success: false, damage: 0 }); continue; } // plates: fights saved before v80 only
+      const pane = paneOf(v, v.id);
+      const throughPane = () => { shatterGlass(v, pane, { key: () => (v.down || v.dead ? 'glass.runnerDown' : 'glass.runner'), slots: { enemy: E(e.n), target: v.handle }, meta: { enemy: e.n, target: v.id, targetId: v.id } }); sayGlass(); };
+      if (v.absorb > 0) { v.absorb -= 1; say('shot', 'shotAbsorbed', slots, { ...named, targetId: v.id, success: false, damage: 0 }); throughPane(); continue; } // plates: fights saved before v80 only
       const tHit = wk?.hitShare != null ? Math.round(t.hit * wk.hitShare) : t.hit;
       const lands = landsOn(v, tHit); const soaked = tHit - lands; if (soaked > 0) named.soaked = soaked;
       const dmg = Math.min(v.hp, lands); v.hp -= dmg; b.hpLost += dmg;
@@ -2191,6 +2227,7 @@ export function playRound(b, rng) {
         if (v.leaving && v.ordered) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
         else { v.down = true; v.downRound = b.round; v.downBy = e.n; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); if (jumpStart(v)) down.pop(); }
       } else say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp });
+      throughPane();
     } else if (t.kind === 'perch') {
       // A shot at the sniper's perch (FIGHT.sniper): at the shown chance, for the drawn hit. At 0 HP they are knocked off the perch, never killed.
       const ow = b.overwatch;
@@ -2242,9 +2279,11 @@ export function playRound(b, rng) {
   for (const d of b.enemies.filter((x) => x.hacked && !x.out)) {
     const t = enemiesUp(b)[0];
     if (t) {
+      const pane = paneOf(t, enemyUnit(t.n));
       const { dmg } = landHit(t, hitOf(GEAR.drone.overwatch.damage), false, false, rng); // it hits as our own drone does
       if (t.hp <= 0) { t.out = true; defeated.push({ by: d.hacked.by, enemy: t.n, how: 'hack' }); say('overwatch', 'deckDroneOut', { enemy: E(d.n), target: E(t.n) }, { actor: d.hacked.by, enemy: t.n, from: d.n, success: true, damage: dmg, dropped: true }); fall(t, null); }
       else say('overwatch', 'deckDroneHit', { enemy: E(d.n), target: E(t.n) }, { actor: d.hacked.by, enemy: t.n, from: d.n, success: true, damage: dmg, left: t.hp });
+      crewShot(t, pane); sayGlass();
     }
     d.hacked.left -= 1;
     if (d.hacked.left <= 0) { d.out = true; d.hacked = null; defeated.push({ by: null, enemy: d.n, how: 'hack' }); say('overwatch', 'deckDroneDone', { enemy: E(d.n) }, { enemy: d.n, dropped: true }); }

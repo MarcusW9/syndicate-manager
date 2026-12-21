@@ -32,7 +32,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, glass: 380, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -51,6 +51,8 @@ const FALLEN = new Set(['down', 'dead']);
  * The stage with every fallen unit kept where it is drawn (2026-12-12): standing units bound from spot to spot each round
  * (core/fightmap.js layoutFight, `bound`), so a unit falls where it stood that round and its body stays there, wherever
  * the layout would put it now. Pure; a unit not drawn yet (a page opened mid-fight) takes the layout's place.
+ * On a floor with panes (stage.panes, glass 2026-12-21) the round's places are the ones the rules read (core/fightmap.js b.places), so a
+ * unit that falls this round falls at its place this round: that is where the shot found it, and the pane it broke.
  */
 export function holdFallen(prev, stage) {
   if (!stage?.units || !prev) return stage;
@@ -58,6 +60,7 @@ export function holdFallen(prev, stage) {
   for (const [id, u] of Object.entries(stage.units)) {
     const p = prev[id];
     if (!FALLEN.has(u.stance) || u.carried || !p || HIDDEN.has(p.stance) || same(p.at, u.at)) continue; // a carried runner goes with whoever has them (Run and gun)
+    if (stage.panes && !FALLEN.has(p.stance)) continue;
     units ??= { ...stage.units };
     units[id] = { ...u, at: p.at, mark: null };
   }
@@ -144,6 +147,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     } else if (u.stance === 'hunker' && before.stance !== 'hunker') push({ do: 'stance', id, stance: 'hunker' });
   }
   adv(moved);
+  if (stage.panes) push({ do: 'glass' }); // the panes, lit in front of whoever now stands at one
   // The raiders nearest the help falter as it comes in: a shudder, no word (their card is spent, so no threat line points from them).
   for (const l of (cue.lines ?? []).filter((x) => x.key === 'helpFalter')) push({ do: 'falter', ids: (l.enemies ?? []).map(enemyId).filter((id) => units[id]) });
   if (helpShot) { push({ do: 'camera', focus: [...helpers].filter((id) => units[id]) }); adv(MS.helpReveal); push({ do: 'camera', focus: null }); }
@@ -341,6 +345,10 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       push({ do: 'fire', from: 'perch', to: enemyId(l.guard), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, kit: l.kit ?? null, sniper: !!l.sniper, uses: l.owLeft ?? null, of: l.owUses ?? null, hitAt: ms(owMs * (drone ? 0.62 : 0.96)), dur: ms(owMs) });
       adv(owMs + MS.gap);
       if (across) push({ do: 'camera', focus: null });
+    } else if (rule === 'glass' && l.at) {
+      // A pane shot out (2026-12-21): the glass goes and its shards fall, on the line that says so.
+      push({ do: 'shatterPane', at: l.at, dur: ms(MS.glass) });
+      adv(MS.glass + MS.gap);
     } else if (rule === 'shot' && l.key === 'flanked') {
       push({ do: 'flank', id: l.targetId, by: enemyId(l.guard), dur: ms(MS.flank) });
       adv(MS.flank);
@@ -687,6 +695,13 @@ export function createStage(svg, deps) {
   // The pane's cracks from a sniper in the next tower (2026-12-20): their own layer under the cover marks, kept for the whole fight.
   let panes = svg.querySelector('.fs-panes');
   if (!panes) { panes = node('g', { class: 'fs-panes' }); ground.before(panes); }
+  // Glass as cover (2026-12-21): the panes of a job's floor, under the tokens; their tags over them.
+  let glassG = svg.querySelector('.fs-glass');
+  if (!glassG) { glassG = node('g', { class: 'fs-glass' }); ground.before(glassG); }
+  let glassTags = svg.querySelector('.fs-glasstags');
+  if (!glassTags) { glassTags = node('g', { class: 'fs-glasstags' }); tokens.after(glassTags); }
+  let paneList = []; // stage.panes: [{ at, broken }]
+  const shot = new Set(); // the panes drawn shot out, by "x,y"
   const foes = new Map();
   let drawn = {}; // { [unitId]: { at, stance } }
   let points = null;
@@ -1677,6 +1692,74 @@ export function createStage(svg, deps) {
     g.append(node('text', { class: 'fs-tag__big', x: w / 2 + 1, y: small ? 6.6 : 7.4 }, String(big)));
     if (small) g.append(node('text', { class: 'fs-tag__small', x: w / 2 + 1, y: 12.4 }, small));
   }
+  // Glass as cover (2026-12-21; frames 20-22 of docs/mockups/2026-12-20-inside-after-lift/ part c): the pane in front of whoever stands
+  // at one is lit and tagged GLASS · HALF COVER; shot out, the pane is gone, its shards lie on the floor inside, and whoever still stands
+  // there is tagged GLASS BROKEN · IN THE OPEN. Drawn from the fight's own panes (stage.panes) on the floor's glass lines; picture only.
+  const paneKey = (at) => `${at[0]},${at[1]}`;
+  const SPAN = 9; // half the length of the pane drawn, map units
+  function paneLine(at) {
+    let best = null;
+    for (const l of svg.querySelectorAll('line.sp-glass')) {
+      const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((k) => Number(l.getAttribute(k)));
+      const len = Math.hypot(x2 - x1, y2 - y1); if (!len) continue;
+      const u = [(x2 - x1) / len, (y2 - y1) / len];
+      const t = Math.min(len, Math.max(0, (at[0] - x1) * u[0] + (at[1] - y1) * u[1]));
+      const on = [x1 + u[0] * t, y1 + u[1] * t]; const d = Math.hypot(at[0] - on[0], at[1] - on[1]);
+      if (d <= 14 && (!best || d < best.d)) best = { d, on, u };
+    }
+    if (!best) return null;
+    const n = [at[0] - best.on[0], at[1] - best.on[1]]; const nl = Math.hypot(n[0], n[1]) || 1;
+    return { on: best.on, u: best.u, in: [n[0] / nl, n[1] / nl] };
+  }
+  function glassDraw() {
+    glassG.replaceChildren(); glassTags.replaceChildren();
+    // The tags keep off each other and off the tokens (each a box about its token) where a short step up or down will do it.
+    const boxes = [];
+    const tokenBoxes = Object.values(drawn).filter((d) => d.at && !HIDDEN.has(d.stance)).map((d) => ({ x: d.at[0] - 8, y: d.at[1] - 8, w: 16, h: 16 }));
+    const hits = (list, x, y, w, h) => list.some((q) => y < q.y + q.h && q.y < y + h && x < q.x + q.w && q.x < x + w);
+    for (const { at } of paneList) {
+      const broken = shot.has(paneKey(at));
+      const held = Object.values(drawn).some((d) => same(d.at, at) && (d.stance === 'up' || d.stance === 'hunker'));
+      if (!broken && !held) continue;
+      const g = paneLine(at); if (!g) continue;
+      const end = (k) => [g.on[0] + g.u[0] * SPAN * k, g.on[1] + g.u[1] * SPAN * k];
+      const [a, b] = [end(-1), end(1)];
+      const seg = (cls) => node('line', { class: cls, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
+      if (!broken) glassG.append(seg('fs-glass__lit'));
+      else {
+        glassG.append(seg('fs-glass__gone'), seg('fs-glass__frame'));
+        const seed = at[0] * 131 + at[1];
+        for (let i = 0; i < 12; i++) {
+          const t = (hash01(seed, 'shardT', i) * 2 - 1) * SPAN; const o = 1 + hash01(seed, 'shardO', i) * 9; const r = 0.7 + hash01(seed, 'shardR', i) * 1.3;
+          const px = g.on[0] + g.u[0] * t + g.in[0] * o; const py = g.on[1] + g.u[1] * t + g.in[1] * o;
+          glassG.append(node('polygon', { class: 'fs-glass__shard', points: `${px},${py - r} ${px + r},${py + r * 0.6} ${px - r * 0.7},${py + r * 0.4}` }));
+        }
+      }
+      if (!held) continue;
+      // Two short lines, on the far side of the glass from whoever stands at it, so it covers neither them nor the map's edge.
+      const lines = word(broken ? 'stage.glassBroken' : 'stage.glass').split(' \u00b7 ');
+      const w = Math.max(...lines.map((x) => x.length)) * 3.5 + 7; const h = 2 + lines.length * 6.4;
+      const away = Math.abs(g.in[0]) > Math.abs(g.in[1]) ? w / 2 + 6 : h / 2 + 8;
+      const x = Math.max(2, Math.min(358 - w, g.on[0] - g.in[0] * away - w / 2));
+      let y = g.on[1] - g.in[1] * away - h / 2;
+      const dir = g.in[1] > 0.5 ? -1 : g.in[1] < -0.5 ? 1 : -1; // further from the glass
+      const clear = [0, 1, 2, 3].map((k) => y + dir * k * 6).find((v) => !hits(tokenBoxes, x, v, w, h) && !hits(boxes, x, v, w, h));
+      if (clear != null) y = clear;
+      else while (hits(boxes, x, y, w, h)) y += dir * (h + 1); // two panes side by side: the second sits past the first
+      boxes.push({ x, y, w, h });
+      const t = node('g', { class: `fs-glasstag${broken ? ' is-broken' : ''}`, transform: `translate(${x} ${y})` });
+      t.append(node('rect', { width: w, height: h }), ...lines.map((line, i) => node('text', { x: w / 2, y: 6.4 + i * 6.4 }, line)));
+      glassTags.append(t);
+    }
+  }
+  /** The panes as an event has them; `later`: lines still to play that shoot one out, drawn whole until then. */
+  function glassSet(stage, later = []) {
+    paneList = stage?.panes ?? [];
+    shot.clear();
+    const hold = new Set(later.filter((l) => (l.rule ?? l.kind) === 'glass' && l.at).map((l) => paneKey(l.at)));
+    for (const p of paneList) if (p.broken && !hold.has(paneKey(p.at))) shot.add(paneKey(p.at));
+    glassDraw();
+  }
   const ensure = (id, u, seed) => (id.startsWith('e:') ? foes.get(id) ?? foeToken(id, u, seed) : deps.tok(id));
 
   /** Run one step (the script says what and where). */
@@ -1712,6 +1795,12 @@ export function createStage(svg, deps) {
         break;
       }
       case 'stance': setStance(s.id, s.stance); break;
+      case 'glass': glassDraw(); break;
+      case 'shatterPane': {
+        shot.add(paneKey(s.at)); glassDraw();
+        if (s.dur > 0 && !deps.reduced()) flash(s.at, 'fs-spark');
+        break;
+      }
       case 'lean': {
         const a = pos(s.id); const b = pos(s.toward);
         if (!a || !b) break;
@@ -2166,6 +2255,7 @@ export function createStage(svg, deps) {
       clock = script.clock;
       deps.frame(barred([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]));
       marks(stage);
+      glassSet(stage, cue.lines ?? []);
       // A round starts with a switch; the fight's end with its sting (won or held: the win; anything else: the pull out).
       if (cue.phase === 'round') deps.sound?.('tick');
       if (cue.phase === 'end' || cue.phase === 'retreat') deps.sound?.(cue.phase === 'end' && WON.has(cue.how) ? 'win' : 'lose');
@@ -2181,6 +2271,7 @@ export function createStage(svg, deps) {
       if (rest > 4) await sleep(rest);
       if (me !== playing) return;
       health(cue);
+      glassSet(stage);
       look(null);
       if (cue.phase !== 'end' && cue.phase !== 'retreat') startAmbient();
     },
@@ -2195,6 +2286,7 @@ export function createStage(svg, deps) {
       for (const s of script.steps) run(s, cue, cue.stage);
       deps.onUnits?.(cue);
       marks(cue.stage);
+      glassSet(cue.stage);
       health(cue);
       deps.frame(Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at));
       startAmbient();
@@ -2208,6 +2300,7 @@ export function createStage(svg, deps) {
       foes.clear();
       ground.replaceChildren();
       panes.replaceChildren();
+      glassG.replaceChildren(); glassTags.replaceChildren(); paneList = []; shot.clear();
       cinema(false);
       for (const id of Object.keys(drawn)) if (!id.startsWith('e:')) { deps.pin(id, null); setStance(id, null); deps.tok(id)?.querySelector(':scope > .fs-hpbar')?.remove(); }
       drawn = {};
