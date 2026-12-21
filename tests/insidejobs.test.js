@@ -287,7 +287,8 @@ test('glass as cover (lay 4): panes only just inside a glass room on the fight\'
     }
   }
   assert.ok(paneSpots > 20, `pane spots ${paneSpots}`);
-  assert.ok(floorsWithGlass >= 10, `floors with glass among the first spots: ${floorsWithGlass}`);
+  // The owner's aim, about one fight in four (2026-12-21: 61 of the 220 floors, 28%; was 6 before lay 4).
+  assert.ok(floorsWithGlass >= 55, `floors with glass among the first spots: ${floorsWithGlass}`);
 });
 
 test('the cover bar at lay 4: every tower meets it on as many floors 1-120 as at lay 3', () => {

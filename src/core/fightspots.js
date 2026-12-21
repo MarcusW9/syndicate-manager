@@ -96,9 +96,10 @@ const clearWay = (walls, a, p) => walls.every((w) => !cuts(a, p, w));
  */
 export const wallsAllow = (walls, anchor, p, doors = doorways(walls), near = DOOR_NEAR) => walls.every((w) => offWall(p, w) >= WALL_CLEAR)
   && (clearWay(walls, anchor, p) || doors.some((d) => len(sub(d, anchor)) <= near && clearWay(walls, anchor, d) && clearWay(walls, d, p)));
-/** How near where a side stands the door of a glass room must be for that side to stand at its panes (glass as cover, step 1): as for any
- *  doorway (DOOR_NEAR) for now; the owner's measure of a longer reach is in the design log "Glass as cover, step 1". */
-export const PANE_DOOR_NEAR = DOOR_NEAR;
+/** How near where a side stands the door of a glass room must be for that side to stand at its panes (glass as cover, step 1, the owner's
+ *  pick 2026-12-21: "Reach 72 prefer glass"): REACH, farther than any other doorway (DOOR_NEAR), so a side steps into a glass room beside it
+ *  to stand at the glass. Design log "Glass as cover, step 1". */
+export const PANE_DOOR_NEAR = REACH;
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];

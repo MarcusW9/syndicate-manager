@@ -257,9 +257,9 @@ export const LIFT_CLEAR = 40;
  *  `thick` deep, its middle `in` inside the glass, one every `step` along a length of wall, `end` clear of the length's ends. A piece is
  *  shorter than a container (fightspots FULL_AT), so it is half cover. */
 export const PANE = { len: 16, thick: 3, in: 4, step: 20, end: 3 };
-/** lay 4: how many more rolls a floor tries, once one meets BAR, for one with a pane spot among each side's first spots (the runners' best
- *  3, the enemies' first 4). 0: none (the first roll to meet the bar is kept, as before); the owner's measure is in the design log. */
-export const PANE_PREFER = 0;
+/** lay 4: how many more rolls a floor tries, once one meets BAR, for one with a pane spot among either side's first spots (the runners' best
+ *  3, the enemies' first 4); none found, the first roll to meet the bar is kept (the owner's pick 2026-12-21, "Reach 72 prefer glass"). */
+export const PANE_PREFER = 4;
 function panes(rooms, T, ground, anchors) {
   const out = [];
   for (const q of rooms) {

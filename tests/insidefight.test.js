@@ -11,7 +11,7 @@ import { stageOf } from '../src/core/runfight.js';
 import { runSite, runPlace } from '../src/core/multimap.js';
 import { insideFloorFor, floorSite } from '../src/core/towerfloor.js';
 import { INSIDE_FIGHTS } from '../src/data/towers.js';
-import { siteWalls, doorways, wallsAllow } from '../src/core/fightspots.js';
+import { siteWalls, doorways, wallsAllow, PANE_DOOR_NEAR } from '../src/core/fightspots.js';
 
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
@@ -64,8 +64,10 @@ for (const seed of [3, 8]) {
     assert.deepEqual(b.spots.helpDoor, floor.fight.helpDoor, 'the help\'s door is stored on the fight');
     const walls = siteWalls(floor);
     const doors = doorways(walls);
-    for (const x of b.spots.crew) assert.ok(wallsAllow(walls, b.spots.anchors.crew, x.at, doors), `runner spot ${x.at} on their side of the walls`);
-    for (const x of b.spots.guards) assert.ok(wallsAllow(walls, b.spots.anchors.guards, x.at, doors), `enemy spot ${x.at} on their side of the walls`);
+    // A spot at a glass room's pane (lay 4, 2026-12-21) is reached through a door within PANE_DOOR_NEAR; every other one as before.
+    const near = (x) => (x.pane ? PANE_DOOR_NEAR : undefined);
+    for (const x of b.spots.crew) assert.ok(wallsAllow(walls, b.spots.anchors.crew, x.at, doors, near(x)), `runner spot ${x.at} on their side of the walls`);
+    for (const x of b.spots.guards) assert.ok(wallsAllow(walls, b.spots.anchors.guards, x.at, doors, near(x)), `enemy spot ${x.at} on their side of the walls`);
     assert.ok(b.help, 'help is on the way');
     assert.deepEqual(stageOf(b).door, floor.fight.helpDoor, 'the help comes in by the floor\'s door');
     // The fight plays out to the end, hands off, on the floor.
