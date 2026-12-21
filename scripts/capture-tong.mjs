@@ -75,9 +75,32 @@ try {
     if (short.length) problems.push(`${name}: short tap targets: ${short.join(', ')}`);
     const wide = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     if (wide) problems.push(`${name}: the page scrolls sideways`);
+    // Table rows (2026-12-21): a row's cells must not overlap or spill, and the name keeps room to read. Catches a ledger left in its wide
+    // columns inside a narrow panel (the tablet bug), which the sideways-scroll check can't see.
+    const squeezed = await p.evaluate(() => {
+      const flat = (el) => [...el.children].flatMap((c) => (getComputedStyle(c).display === 'contents' ? flat(c) : [c]));
+      const bad = [];
+      for (const row of document.querySelectorAll('.tx-tr')) {
+        if (!row.offsetParent) continue;
+        const cells = flat(row).filter((c) => c.getBoundingClientRect().width > 0);
+        const r = cells.map((c) => c.getBoundingClientRect());
+        const label = row.querySelector('.tx-cap')?.textContent.trim().slice(0, 20) ?? '?';
+        for (let i = 0; i < r.length; i++) {
+          for (let j = i + 1; j < r.length; j++) {
+            const x = Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left), y = Math.min(r[i].bottom, r[j].bottom) - Math.max(r[i].top, r[j].top);
+            if (x > 2 && y > 2) bad.push(`${label}: cells ${i} and ${j} overlap`);
+          }
+          if (cells[i].scrollWidth > cells[i].clientWidth + 2) bad.push(`${label}: cell ${i} spills`);
+        }
+        const name = row.querySelector('.tx-tr__name');
+        if (name && name.getBoundingClientRect().width < 150) bad.push(`${label}: name only ${Math.round(name.getBoundingClientRect().width)}px wide`);
+      }
+      return bad;
+    });
+    if (squeezed.length) problems.push(`${name}: squeezed table: ${squeezed.join('; ')}`);
     await p.screenshot({ path: `${out}${name}.png` }); await p.close();
   };
-  const desk = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 }; const land = { width: 844, height: 390 }; const tablet = { width: 1180, height: 820 };
+  const desk = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 }; const land = { width: 844, height: 390 }; const tablet = { width: 1180, height: 820 }; const tabletSmall = { width: 1024, height: 768 }; const tabletPort = { width: 820, height: 1180 };
   const tab = (id) => `[data-action="tong-tab"][data-id="${id}"]`; const arm = (id) => `[data-action="armoury-tab"][data-id="${id}"]`;
   await shot(desk, '01-halls');
   await shot(desk, '02-armoury-stash', [tab('armoury')]);
@@ -90,6 +113,8 @@ try {
   await shot(phone, '12-phone-armoury', [tab('armoury')]);
   await shot(phone, '13-phone-elders', [tab('office')]);
   await shot(tablet, '31-tablet-halls');
+  await shot(tabletSmall, '32-tablet-small-halls');
+  await shot(tabletPort, '33-tablet-portrait-halls');
   await shot(land, '21-landscape-halls');
   await shot(land, '22-landscape-armoury', [tab('armoury')]);
   await shot(land, '23-landscape-elders', [tab('office')]);
