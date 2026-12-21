@@ -5448,7 +5448,9 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .tx-th--open, .tx-tr--open { grid-template-columns: 60px minmax(0, 1fr) 84px 84px 40px 176px; cursor: default; }
 .tx-tr--open .tx-cap { color: #9aa3a8; }
 .tx-tr--open .tx-act { justify-self: end; text-align: right; }
-@media (max-width: 1099px) {
+.tx-halls, .tx-open { container: txl / inline-size; }
+/* The ledger goes compact by the panel's own width, not the screen's: on a tablet the side column leaves the main column ~470px (2026-12-20). */
+@container txl (max-width: 760px) {
   .tx-th { display: none; }
   .tx-tr, .tx-tr--open { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: 'm n go' 'm r r' 'm a a'; gap: 6px 12px; padding: 12px 14px; }
   .tx-tr > .lmk { grid-area: m; } .tx-tr > .tx-tr__name { grid-area: n; } .tx-tr > .tx-go { grid-area: go; align-self: start; }
