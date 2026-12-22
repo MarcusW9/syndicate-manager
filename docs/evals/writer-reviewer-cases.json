@@ -1,0 +1,651 @@
+{
+  "source": "git c32a9745 (PR #385)",
+  "maxBrief": 320,
+  "cases": [
+    {
+      "id": "catch-accesswindow",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{szeto} needs a maintenance contractor accompanied through a booked Glass Heights service visit. Check the authorised rooms, log entry and departure, and leave the repair to the contractor. \"Access is permission, not a suggestion.\"",
+      "reference": "{szeto} has a maintenance contractor booked into Glass Heights and wants them escorted the whole visit. Keep them to the rooms on the booking, note when they come and go, and leave the repair to them. \"The booking lists rooms. It is not a suggestion.\"",
+      "ask": "b17",
+      "newIs": "A"
+    },
+    {
+      "id": "control-acleanrecord",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{szeto} slides a visitor's lanyard across the desk. \"A board member voting on my seat this Friday spent March in Veridian-Apex's private ward. The ward keeps very good notes. I want his, and nothing else leaves the building.\"",
+      "old": "{szeto} slides a visitor's lanyard across the desk. \"One of the boards votes on my seat on Friday. He spent March in Veridian-Apex's private ward, and the ward keeps very good notes. I want his. Nothing else leaves the building.\"",
+      "ask": "b48",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-afterhours",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "A junior executive needs a sealed document case moved between two Glass Heights service receptions after office hours. The booking includes collection codes and a named recipient, but no permission to open it. \"Please get a receipt; I cannot afford another conversation about where things went.\"",
+      "reference": "A junior executive needs a sealed document case carried between two Glass Heights towers after office hours. You get the collection codes and the recipient's name, and you do not open it. \"Please get a receipt; I cannot afford another conversation about where things went.\"",
+      "ask": "b31",
+      "newIs": "B"
+    },
+    {
+      "id": "control-anoldaccount",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{rao} taps an address above a closed shop. \"The pit boss lost a deposit when a partnership folded. The mediator pays out once the original agreement turns up, and it is still in the partnership's old office. Bring it to the mediator, and the pit boss takes our casino night off to collect.\"",
+      "old": "{rao} taps an address above a closed shop. \"The pit boss lost a deposit in a business partnership. The settlement money is ready, but the original agreement is still in their old office. Bring it to the mediator. If he can collect on our casino night, he has already agreed to take the evening off.\"",
+      "ask": "b04",
+      "newIs": "B",
+      "checked": "flipped"
+    },
+    {
+      "id": "catch-asteadyhand",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": true,
+      "text": "{siu} folds a clean cloth around a borrowed screwdriver. \"Instrument maker. Upstairs workshop. Her hand implant keeps locking, and she will not leave until everything is put away properly. Help her close, then bring her here. She is a patient, not a parcel.\"",
+      "reference": "{siu} folds a clean cloth around a borrowed screwdriver. \"Instrument maker. Upstairs workshop. Her hand implant keeps locking, and she will not leave until everything is put away properly. Help her pack up, then bring her here. She is a patient, not a parcel.\"",
+      "ask": "b11",
+      "newIs": "A",
+      "checked": "unsure",
+      "checkNote": "can't see much difference"
+    },
+    {
+      "id": "control-atthecontrols",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{szeto} keeps his eyes on the street. \"There is a supply changeover on our night. If nobody is minding the switches, it closes our route. Find someone who can mind them. {poon} has the keys; the plant room itself is the contractors' business, not ours.\"",
+      "old": "{szeto} keeps his eyes on the street. \"A supply change must not close the route. Find someone who can keep it open. {poon} has the keys. The plant room is the contractors’ business, not ours.\"",
+      "ask": "b08",
+      "newIs": "B",
+      "checked": "verified",
+      "checkNote": "\"minding the switches\" not clear"
+    },
+    {
+      "id": "catch-backrent",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{ip} holds an arrears notice flat with a clean bowl. \"We paid. The new agent says the old account is not his problem.\" She slides over the association's rent book. \"Find the payment and get this withdrawn. Do it properly, and I will introduce you to the people renting the rooms behind the court. The deposit is still the deposit.\"",
+      "reference": "{ip} holds an arrears notice flat with a clean bowl. \"We paid. The new agent says the old account is not his problem. Find the payment and get this withdrawn, and I will introduce you to the people renting the rooms behind the court. The deposit is still the deposit.\"",
+      "ask": "b18",
+      "newIs": "B"
+    },
+    {
+      "id": "control-beforethefault",
+      "kind": "control",
+      "register": "in-world",
+      "text": "Auntie Fung sets out three string bags. \"Three flats on Mr. Szeto's buyout list, and the wiring's been inspected twice this month by people nobody saw. Bring the tenants' papers, and whatever else they ask for, down to me. Ask before you touch anything.\"",
+      "old": "Auntie Fung sets out three string bags. \"Three flats on Mr. Szeto's buyout list. The wiring's been inspected twice this month. Get their papers and the things they ask for downstairs. Ask before you touch anything.\"",
+      "ask": "b28",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-beforetheinventory",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "Lau Ching-yee keeps her voice level. \"A sealed case at Venn House holds the valuation I was refused for a claim.\" {edith} needs that case collected from a closed office before the inventory starts, and pays for the seals to arrive intact. What the crew read on the way is Lau's business.",
+      "reference": "Lau Ching-yee keeps her voice level. \"There is a sealed case at Venn House with the valuation I was refused for a claim.\" {edith} is paying to have it brought out of a closed office, seals intact, before the inventory starts. What the crew read on the way is Lau's business.",
+      "ask": "b16",
+      "newIs": "B"
+    },
+    {
+      "id": "control-belowthewaterline",
+      "kind": "control",
+      "register": "in-world",
+      "text": "Forewoman Tse puts a sealed-shaft notice on the table: Veridian-Apex says her cooperative stopped the air. \"Their sensor said the air was fine while the fan was dead. The logger downstairs printed both. Get me its record before they take it away.\"",
+      "old": "Forewoman Tse puts a sealed-shaft notice on the table. Veridian-Apex says her cooperative stopped the air. \"Their sensor signed off on a dead fan. The logger downstairs saw both. Get me its record before they take it away.\"",
+      "ask": "b45",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-casino",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "The Hei Lok, the casino airship tethered above the Night Market, is taking a property developer for everything he has. Win it back from them, quietly.",
+      "reference": "The Hei Lok, the casino airship tethered above the Night Market, is taking a property developer for everything he has. Win his money back at their own tables, and do it quietly.",
+      "ask": "b02",
+      "newIs": "A",
+      "checked": "unsure",
+      "checkNote": "both hard to follow"
+    },
+    {
+      "id": "control-chrome",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{rao} fans herself in a velvet armchair above the Glow Street arcade. \"Dr. Lim is selling Silver Fan fake eyes to people who owe me money, and three of them have gone blind this week. Blind people don't pay. Take his stock, break his rig, and remind him whose money built his clinic.\"",
+      "old": "{rao} fans herself in a velvet armchair above the Glow Street arcade. \"Dr. Lim is selling Silver Fan fake eyes to people who owe me money. Three of them have gone blind this week, and blind people don't pay. My money built his clinic. Take his stock, break his rig, and make sure he remembers that.\"",
+      "ask": "b22",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-cleartheramp",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{okonkwo} needs a booked loading bay ready before collection: clear empty equipment, check the markings and report damage. \"You are preparing the space, not waving lorries into it; leave that to the marshal.\"",
+      "reference": "{okonkwo} has a loading bay booked for a collection and needs it ready first. Clear the empty equipment out and tell the marshal about any damage. \"You are getting the space ready, not waving lorries into it. That is the marshal's job.\"",
+      "ask": "b55",
+      "newIs": "B"
+    },
+    {
+      "id": "control-closingsweep",
+      "kind": "control",
+      "register": "in-world",
+      "text": "A Lantern Course concession operator wants a closed seating section cleared after service. Bag the rubbish and hand in anything left behind; if anyone is still in the seats, fetch the supervisor. Betting slips are not automatically rubbish, however strongly their owners feel.",
+      "old": "A Lantern Course concession operator needs a closed seating section checked after service. Bag the rubbish, log lost property and report anyone still inside; the supervisor handles removal. Betting slips are not automatically rubbish, however strongly their owners feel.",
+      "ask": "b38",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-container",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "The Ferryman spits betel juice into the harbour, one bare foot on a tyre to hold the boat off. \"Aether-Harbour dropped a crate on the gantry that isn't on their manifest. Container 409. Keep your eyes open, keep your mouths shut, and don't whistle.\"",
+      "reference": "{ferryman} spits betel juice into the harbour, one bare foot on a tyre to hold the boat off. \"Aether-Harbour dropped a crate on the gantry that isn't on their manifest. Container 409. Watch it from the stacks until it's gone, and don't whistle. The sui gwai listen for it.\"",
+      "ask": "b05",
+      "newIs": "A",
+      "checked": "flipped"
+    },
+    {
+      "id": "control-countagainstpaper",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{okonkwo} wants a row of containers checked against the manifest before the next shift takes it over. Note the numbers, seals and where each one sits, from the ground and without opening anything. \"The paper says they are all there; the paper has never walked a yard.\"",
+      "old": "{okonkwo} wants a container row checked against its manifest before the next shift takes custody. Record exterior numbers, seals and positions; do not open anything or climb the stacks. \"The paper says they are all there; the paper has never walked a yard.\"",
+      "ask": "b27",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-deadair",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": true,
+      "text": "{ferryman} turns a handset face down. \"Someone is matching my night passengers to cameras and handsets. Patched drones, portable relay, men paid not to ask. Bring the relay away. I want people taking a boat, not leaving a trail home.\"",
+      "reference": "{ferryman} turns a handset face down. \"Someone is matching my night passengers to cameras and handsets. Patched drones, a portable relay, men paid not to ask. Bring me the relay, switched off. I want people taking a boat, not leaving a trail home.\"",
+      "ask": "b51",
+      "newIs": "A"
+    },
+    {
+      "id": "control-doubleentry",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{tang} opens his folding stool outside the Undercroft. \"Half these people already paid me. After the disputed race, the office put their names back on the collection sheet. Pull tonight's sheet before the collectors go round, and bring it to me. I'll need it when the office asks tomorrow.\"",
+      "old": "{tang} opens his folding stool outside the Undercroft. \"Half these people already paid me. The office put their names back on the collection sheet after the disputed race. Get it off tonight's round. Leave me something I can show them tomorrow.\"",
+      "ask": "b24",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-dryshelf",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "Auntie Fung needs a tea-shop records room checked and its sealed boxes moved onto the assigned dry shelves. Match labels, log damage and keep the access list short. \"You may learn that I keep too much paper; you may not learn anything from opening it.\"",
+      "reference": "Auntie Fung's tea shop has a records room full of sealed boxes, and she wants them moved onto the dry shelves, labels matched, with nobody else let in. \"You may learn that I keep too much paper; you may not learn anything from opening it.\"",
+      "ask": "b54",
+      "newIs": "A"
+    },
+    {
+      "id": "control-essentialload",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{mok} taps a bill against his dispatch screen. \"Billing has the warming room down as an empty unit, so a truck comes for its battery tonight. Get our field team in to see who’s using it, and keep the room open until they sign an extension.\"",
+      "old": "{mok} taps a bill against his dispatch screen. \"Hoi-Sing listed the warming room as an empty unit. They’re taking back its battery tonight. Get their field team inside, show them who’s using the room and keep it open until they can sign for an extension.\"",
+      "ask": "b57",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-eviction",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{szeto} adjusts a silk cuff, looking down at the roofs of Old Town. \"A tenant on top of Block 9 runs a radio relay and won't move out. I don't want him harmed. That creates paperwork. Take down his antenna, bring me his codes, and help him see the wisdom of relocating.\"",
+      "reference": "{szeto} adjusts a silk cuff, looking down at the roofs of Old Town. \"A tenant on top of Block 9 runs a radio relay and won't move out. Take down his antenna and bring me his codes, and he may see the wisdom of relocating. I don't want him harmed; that creates paperwork.\"",
+      "ask": "b39",
+      "newIs": "B"
+    },
+    {
+      "id": "control-exitinterview",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{okonkwo} forwards a message from a shipping clerk in a corporate residence: I WANT TO LEAVE. \"He went in on a temporary posting six weeks ago. Now his pass opens his room and the dining floor, nothing else. Get him out with his own things, but ask him first. If he says no, we stop.\"",
+      "old": "{okonkwo} forwards a message from a shipping clerk lodged in a corporate residence: I WANT TO LEAVE. \"A temporary posting, six weeks ago. His pass now opens his room and the dining floor, nothing outside.\" She wants him escorted out with his own belongings. \"Ask him yourself before you move. If he says no, we stop.\"",
+      "ask": "b53",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-expectedupstairs",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": true,
+      "text": "{szeto} lays a service diary on the desk. \"The lift expects a service visit. Arrange for it to expect us. {poon} can find you a loading slot. Do not ask him for the building.\"",
+      "reference": "{szeto} lays a service diary on the desk. \"The lift expects a service visit. Arrange for it to expect us. {poon} can find you a loading slot. Do not ask him for the rest of the building.\"",
+      "ask": "b43",
+      "newIs": "A"
+    },
+    {
+      "id": "control-eyesontheseal",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{okonkwo} wants a neutral witness at a cargo handover. Check the seal against the paperwork, note any damage you can see, and get both sides to sign the same sheet. \"You are witnessing what arrives, not promising what is inside.\"",
+      "old": "{okonkwo} needs independent eyes on a routine cargo handover: compare the seal, record the condition and collect both signatures. \"You are witnessing what arrives, not promising what is inside.\"",
+      "ask": "b63",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-firstacrosstheline",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{yip} lays two finish prints beside each other. \"The second one paid out. The first is going into storage tonight. Mak can tell you where it was sent. Bring me the original recording, not another print.\"",
+      "reference": "{yip} lays two finish prints side by side. \"The bets were paid on the second one. The original recording goes into storage tonight, and Mak knows where. Bring me the recording itself, not another print.\"",
+      "ask": "b01",
+      "newIs": "B",
+      "checked": "verified",
+      "checkNote": "could still be improved"
+    },
+    {
+      "id": "control-fittingroom",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{rao} needs the shop floor covered while the tailor does fittings. Keep the waiting list moving and send anything about alterations to the tailor. \"A sleeve is not a loan, beta; do not negotiate its terms.\"",
+      "old": "{rao} needs the shop floor covered during fittings: manage the waiting list, keep tagged garments together and refer alterations to the tailor. \"A sleeve is not a loan, beta; do not negotiate its terms.\"",
+      "ask": "b56",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-houseadvantage",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{rao} places three losing accounts beside a mahjong tile. \"Bad luck is common. The same bad luck, sold by the hour, deserves a look.\" She wants the concealed reader from a private parlour table, with its settings intact. \"Do not give them the names of the people who noticed, beta.\"",
+      "reference": "{rao} lays three losing accounts beside a mahjong tile. \"Bad luck is common. The same bad luck at the same rented table is not.\" Table six in a private parlour has a reader hidden under its rim, and she wants it with its settings intact. \"And the parlour never learns who noticed, beta.\"",
+      "ask": "b03",
+      "newIs": "A",
+      "checked": "unsure",
+      "checkNote": "both too hard to understand"
+    },
+    {
+      "id": "control-inspectionhours",
+      "kind": "control",
+      "register": "in-world",
+      "text": "The Silver Fan Circle's inspectors are due at the Neon Dragon, and {ip} wants two people minding the stall and its stock. They get the agreed money and nothing more; write down anything else they ask for. \"They inspect the cash drawer very thoroughly; the fridge never interests them.\"",
+      "old": "{ip} needs two people watching the Neon Dragon during the Silver Fan Circle's regular inspection round. Keep customers moving, guard the stock and record every demand; only the agreed stall payment is authorised. \"They inspect the cash drawer very thoroughly; the fridge never interests them.\"",
+      "ask": "b29",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-keeponecopy",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "Forewoman Tse’s subcontractor can still open the records for an unsafe shift, but her pass expires tonight. Get the page that shows who approved the shift. The rest of the file names the workers who reported it: leave those names behind unless the workers agree.",
+      "reference": "Forewoman Tse’s subcontractor has a pass to the records office, but only until tonight. \"Bring me the page that shows who approved the unsafe shift. The rest of the file names the workers who reported it, and those names stay put unless the workers say otherwise.\"",
+      "ask": "b25",
+      "newIs": "A"
+    },
+    {
+      "id": "control-kidnap",
+      "kind": "control",
+      "register": "in-world",
+      "text": "A shipping heiress's accountant was snatched off an Old Town street this morning, and nobody knows where he's being held. Start where he was grabbed and follow the trail. Bring him back breathing.",
+      "old": "A shipping heiress's accountant was snatched off a street in Old Town this morning. Nobody knows where they've taken him. Start where he was taken, follow it, and bring him back breathing.",
+      "ask": "b52",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-kitreturn",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{rao} needs rented stall equipment collected from Night Market traders who have booked returns. Match serials, record condition and bring back only what is voluntarily handed over. \"A deposit dispute is my conversation, beta; do not turn it into yours.\"",
+      "reference": "{rao} rents out stall equipment, and some Night Market traders have booked their returns. Take only what they hand over, check the serials and note the state it is in. \"A deposit dispute is my conversation, beta; do not turn it into yours.\"",
+      "ask": "b12",
+      "newIs": "B",
+      "checked": "flipped",
+      "checkNote": "A paints a better picture; both make sense"
+    },
+    {
+      "id": "control-landinghands",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{ferryman} is bringing the boat in for supplies and needs shore hands. Take the empty containers off him and pass the sealed provisions aboard. \"Count from the labels; nobody needs to open a sack of rice beside the harbour.\"",
+      "old": "{ferryman} needs shore hands for a supply pickup: clear the landing, receive the empty containers and pass the sealed provisions aboard. \"Count from the labels; nobody needs to open a sack of rice beside the harbour.\"",
+      "ask": "b10",
+      "newIs": "B",
+      "checked": "verified",
+      "checkNote": "both similar, leans B; could be improved"
+    },
+    {
+      "id": "catch-landunderwater",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "Auntie Fung lays the new fence line over an old chart. \"They wrote ‘no prior claim’. Venn House still keeps paying to store the old pier papers.\" Bring back the deeds and any map that came with them before the survey goes to the district.",
+      "reference": "Auntie Fung lays the new fence line over an old chart. \"The survey says ‘no prior claim’, but Venn House still pays to store the old pier papers.\" Bring back the deeds and any map filed with them before the survey goes to the district.",
+      "ask": "b50",
+      "newIs": "A"
+    },
+    {
+      "id": "control-lastsitting",
+      "kind": "control",
+      "register": "in-world",
+      "text": "Auntie Fung sets two room keys beside your tea. \"The parlour loses its room at six, and the new one is three streets away. Move the four tables, the kettle, the cupboard and anyone pretending they are not upset. Nobody rides in the back with the furniture.\"",
+      "old": "Auntie Fung sets two room keys beside your tea. \"The parlour has somewhere to go. Four tables, the kettle, the cupboard and anyone pretending they are not upset. Move them before the locks change. Nobody rides in the back with the furniture.\"",
+      "ask": "b26",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-ledger",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": true,
+      "text": "{rao} doesn't look up from her mahjong tiles. \"A runner called Ah-Wah thinks my money is his retirement fund. Bring me my ledger. Bring me my money. If you must bleed him, do it on the linoleum. Not my carpet.\"",
+      "reference": "{rao} doesn't look up from her mahjong tiles. \"A runner called Ah-Wah thinks my money is his retirement fund. Bring me my ledger. Bring me my money. If you must bleed him, do it on his linoleum, not my carpet.\"",
+      "ask": "b42",
+      "newIs": "B"
+    },
+    {
+      "id": "control-loadingslot",
+      "kind": "control",
+      "register": "in-world",
+      "text": "Kwan Yiu-kit taps a delivery note with his cheap calculator. \"Tonight's haulier has walked, and the slot, the booking and the lift list are all in his firm's name. {poon} is holding the slot until midnight. Turn up as the named relief and deliver exactly what the booking says.\"",
+      "old": "Kwan Yiu-kit taps a delivery note with his cheap calculator. \"Tonight's haulier has walked. The slot, the booking and the lift list are in his firm's name.\" {poon} holds the loading slot until midnight. The crew arrive as the named relief and deliver what the booking says.",
+      "ask": "b32",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-lowwater",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{ferryman} holds up a photograph of a yellow channel marker on a scrap trolley. \"Someone cut it loose. Last month's soundings are inside, and the bottom has moved since the charts were made. Bring back the logger. Leave the scrap dealer breathing; he probably bought it by weight.\"",
+      "reference": "{ferryman} holds up a photograph of a yellow channel marker on a scrap trolley. \"Someone cut it loose. The logger inside has last month's soundings, and the bottom has moved since the charts were made. Bring me the logger, and leave the scrap dealer breathing; he probably bought it by weight.\"",
+      "ask": "b59",
+      "newIs": "A"
+    },
+    {
+      "id": "control-manualhandling",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{rao} sends a consignment number and a subcontractor's name. \"A replacement controller is stuck at a delivery depot. Get it out, and our subcontractor can book the casino's overdue service for the big night. While it is fitted, staff answer alerts by hand, and the lights, cameras and fire systems all stay on.\"",
+      "old": "{rao} sends a consignment number and a subcontractor's name. \"A replacement controller is stuck at a delivery depot. Recover it and our subcontractor can book the casino's overdue service for the big night. During replacement, staff handle alerts themselves. The lights, cameras and fire systems stay working.\"",
+      "ask": "b09",
+      "newIs": "A",
+      "checked": "verified",
+      "checkNote": "\"the casino's overdue service\" not clear; B clearer in its second half"
+    },
+    {
+      "id": "catch-mooringwatch",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{ferryman} needs a shore-side watch while his boat waits through a supply window. Keep the reserved landing clear, check authorised approaches and report trouble from dry ground. \"If someone falls in, call the rescue crew; we are not adding you to the cargo.\"",
+      "reference": "{ferryman}'s boat is tied up at the landing until a supply drop comes in, and he wants eyes on the bank. Keep the slip clear and turn back anyone with no business on it, from dry land. \"If someone ends up in the water, call the rescue crew. I am not adding you to the cargo.\"",
+      "ask": "b61",
+      "newIs": "A"
+    },
+    {
+      "id": "control-notforsale",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{ferryman} passes over a retirement receipt with a thumbprint in feed dust. \"A stable worker paid to have a horse put out to grass. Someone sold it to a private race instead. Mak has transport. Make sure it reaches him.\"",
+      "old": "{ferryman} passes over a retirement receipt with a thumbprint in feed dust. \"Stable worker paid to put a horse out to grass. Someone sold it for a private race instead. Mak has transport. Make sure it reaches him.\"",
+      "ask": "b19",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-onestopshort",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "The last tram stops at the Basin tonight. The depot has a replacement van, but no one to get the racecourse’s late-shift workers from the gates to their usual stop in Old Town. Get everyone home, not just the first people in the queue.",
+      "reference": "Tonight the last tram turns back at the Basin. The depot has sent a replacement van for the racecourse’s late shift but nobody to sort out who rides, so get them from the gates to their stop in Old Town. All of them, not just the front of the queue.",
+      "ask": "b41",
+      "newIs": "B"
+    },
+    {
+      "id": "control-paidinfull",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{rao} lays a pawn ticket beside the silk she is measuring. \"My collector pawned his recorder to cover a family bill. It holds the receipts of everyone who repaid me before the flooding. Collect it before the shop wipes it, beta. People should not have to pay twice for getting wet.\"",
+      "old": "{rao} lays a pawn ticket beside the silk she is measuring. \"My collector pawned his recorder to cover a family bill. It holds repayment receipts from before the flooding. Collect it before the shop wipes it, beta. People should not have to pay twice for getting wet.\"",
+      "ask": "b40",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-protection",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "A herbalist is moving a van of rare dried goods from the Docks to her shop, straight through Red Lantern streets. She wants it to arrive, and so does she.",
+      "reference": "A herbalist is moving a van of rare dried goods from the Docks to her shop, straight through Red Lantern streets. She's riding with it, and she'd like both of them to arrive.",
+      "ask": "b23",
+      "newIs": "A"
+    },
+    {
+      "id": "control-queueduty",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{siu} needs someone on the waiting-room desk under Tenement Block 9, checking slips and calling patients in when the clinic asks. \"If someone looks unwell, fetch me. Please do not develop a medical opinion.\"",
+      "old": "{siu} needs someone on the waiting-room desk: check appointment slips, keep the stairs clear and call patients when the clinic asks. \"If someone looks unwell, fetch me; do not develop a medical opinion.\"",
+      "ask": "b65",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-quiethours",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{okonkwo} sends a photograph of a wall-mounted voice logger. \"Training room, second floor. Yesterday they used it for a real shift briefing. Today the file is labelled practice.\" She wants the original storage cartridge before the morning reset. \"Bring it sealed. Don't make the workers explain why we needed it.\"",
+      "reference": "{okonkwo} sends a photograph of a voice logger on a training-room wall. \"Yesterday they used that room for a real shift briefing. Today the file is labelled practice.\" She wants the original cartridge before the morning reset, sealed, and no worker left explaining where it went.",
+      "ask": "b14",
+      "newIs": "A",
+      "checked": "unsure",
+      "checkNote": "both unclear: why is it labelled practice, is there a subplot?"
+    },
+    {
+      "id": "control-quiettable",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{rao} has a private room behind the shop booked for a meeting, and she needs it set up and the door minded. Check guests and their devices at the door, and keep everyone else outside. \"We are renting them quiet, beta; we are not buying their conversation.\"",
+      "old": "{rao} needs a private room prepared and its door minded for a booked meeting. Check the guest list, follow the device rules and keep interruptions outside. \"We are renting them quiet, beta; we are not buying their conversation.\"",
+      "ask": "b33",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-racenightdoor",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "A Lantern Course hospitality operator needs a two-person door team for a race-night booking. Check passes, hold the room limit and call racecourse security for removals. \"Owners, bookmakers, cousins; everybody still needs a pass.\"",
+      "reference": "A Lantern Course hospitality room needs two people on the door for a race-night booking. Check passes and keep the count under the limit; if someone has to go, racecourse security does the removing. \"Owners, bookmakers, cousins; everybody still needs a pass.\"",
+      "ask": "b35",
+      "newIs": "B"
+    },
+    {
+      "id": "control-relaycourier",
+      "kind": "control",
+      "register": "in-world",
+      "text": "Forewoman Tse calls about {binta}. \"A building impounded her trolley over a parking line. If tonight's collection run is missed, she loses the contract and they keep the trolley anyway.\" Cover the run as {binta}'s named relief; she will read you the terms first.",
+      "old": "Forewoman Tse: \"A building impounded a courier's trolley over a parking line. If her collection run is missed tonight, she loses the contract, and the building keeps the trolley anyway.\" {binta}'s overnight run still has to be done. The crew cover it as her named relief. She will read them the terms first.",
+      "ask": "b34",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-relaycover",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{szeto} needs a temporary backup unit watched during a Glass Heights maintenance window. Record the external readings, keep the service space clear and call the building electrician for faults. \"You are watching the supply, not becoming part of it.\"",
+      "reference": "{szeto} has a backup power unit running during maintenance work at Glass Heights, and he wants it watched. Write down the readings and call the building electrician if anything looks wrong. \"You are watching the supply, not becoming part of it.\"",
+      "ask": "b58",
+      "newIs": "B"
+    },
+    {
+      "id": "control-rentround",
+      "kind": "control",
+      "register": "in-world",
+      "text": "An Old Town landlord wants his rent collected, because his tenants have stopped opening the door to him. Whatever they pay gets a receipt, whatever they dispute goes in the book, and nobody gets threatened. The fee is for an honest ledger, not a full bag.",
+      "old": "An Old Town landlord wants a rent round completed because the tenants will no longer open the door to him. Take voluntary payments, issue receipts and log disputes; no entry, threats or eviction work. The fee is for bringing back an honest ledger, not a full bag.",
+      "ask": "b46",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-saltintheseals",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "Lau Ching-yee puts two photographs beside a rejected cargo claim. \"The operator hid a refrigeration fault. The warehouse says that explains everything. These cartons were wet with seawater. Find where it entered before the goods are disposed of. Record what you can prove.\"",
+      "reference": "Lau Ching-yee puts two photographs beside a rejected cargo claim. \"The operator hid a refrigeration fault, and the warehouse says that explains everything. It does not explain cartons wet with seawater. Find where the water got in before the goods are thrown out, and tell me only what you can prove.\"",
+      "ask": "b20",
+      "newIs": "B"
+    },
+    {
+      "id": "control-scrub",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{okonkwo} meets you on Level 3 of a car park where the cameras have been broken since spring. \"A Veridian-Apex lab left a prototype chip in an open terminal overnight. Take the chip and wipe the drive; security walks past every twelve minutes. {okonkwo:greet}\"",
+      "old": "{okonkwo} meets you on Level 3 of a car park where the cameras have been broken since spring. \"A Veridian-Apex lab left a prototype diagnostic chip in an open terminal overnight. Take the chip, wipe the drive. Security walks past every twelve minutes. {okonkwo:greet}\"",
+      "ask": "b21",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-shortcount",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": true,
+      "text": "Kwan Yiu-kit sets his calculator between two AHL receipts. \"Same tug. Same delivery. The barge says full and the tug says short. My subcontract signed for full. Bring me a reading I can stand behind when the audit opens.\"",
+      "reference": "Kwan Yiu-kit sets his calculator between two AHL receipts. \"Same tug. Same delivery. The barge says full and the tug says short. My subcontractor signed for full. Bring me a reading I can stand behind when the audit opens.\"",
+      "ask": "b47",
+      "newIs": "A"
+    },
+    {
+      "id": "control-shutterwatch",
+      "kind": "control",
+      "register": "in-world",
+      "text": "Auntie Fung's tea-shop staff are out depositing the takings, and the shop needs minding until they are back. Keep the front shut, take in only the deliveries on her list, and give the keys to nobody but the worker who left them. \"A familiar face is not a receipt.\"",
+      "old": "Auntie Fung needs a tea shop watched while its staff deposit the takings. Keep the front closed, accept only listed deliveries and hand the keys back to the named worker. \"A familiar face is not a receipt.\"",
+      "ask": "b37",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-signalwalk",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "An independent repair contractor needs a pair of walkers to photograph external indicator panels on Old Town cable cabinets. Follow the route, match the cabinet numbers and report faults; the booking does not cover opening anything.",
+      "reference": "A repair contractor wants two walkers to photograph the indicator lights on Old Town's cable cabinets. Follow the route sheet and make sure each photo matches its cabinet number. You are paid to look, not to open anything.",
+      "ask": "b15",
+      "newIs": "A",
+      "checked": "flipped",
+      "checkNote": "B better, but A's last line is better: \"You are paid to look, not to open anything.\""
+    },
+    {
+      "id": "control-someonetocover",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{rao} shows you a relief supervisor's unpaid invoice. \"The pit boss has an industry dinner on our night, but he cannot go unless someone covers his shift. She will, once the casino pays what it owes her. Find her timesheets, get her paid and get her on the rota.\"",
+      "old": "{rao} shows you a relief supervisor's unanswered invoice. \"The pit boss has an industry dinner on our night. He cannot go without cover. His replacement will not work until the casino pays what it already owes. Recover her timesheets, settle the account and get that shift accepted.\"",
+      "ask": "b49",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-stableturnover",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "A Lantern Course stable supervisor needs an empty stall turned over: remove used bedding, lay fresh straw, check the drinker and return the tools. Horses stay with the stable hands; the crew gets the shovel end of racing.",
+      "reference": "A Lantern Course stable supervisor needs an empty stall mucked out and laid with fresh straw before its horse comes back. The stable hands keep the horses; the crew gets the shovel end of racing.",
+      "ask": "b44",
+      "newIs": "A"
+    },
+    {
+      "id": "control-stillconnected",
+      "kind": "control",
+      "register": "in-world",
+      "text": "The dockworkers have passed a hat round for the fee. One of them is still linked to a crane after a load spike, and Doc Siu says pulling the cable could hurt them. The session has to be closed from the maintenance station, and the contractor's security already holds it.",
+      "old": "Dockworkers have passed a hat round for the fee. One of them is still linked to a crane after a load spike. Doc Siu says not to pull the cable. The contractor wants the maintenance station back before the next shift notices.",
+      "ask": "b60",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-stillonthebooks",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "Forewoman Tse puts an old maintenance key beside a notice marked VACANT. \"Thirty years we have paid the charges. New contractor arrives, now apparently nobody lives here.\" She hands you an archive reference. \"Find our occupancy agreement and get it recognised. There are spare rooms if you need a place. Rent them afterwards. First, help us prove we are already here.\"",
+      "reference": "Forewoman Tse sets an old maintenance key beside a notice marked VACANT. \"Thirty years we have paid the charges, and now the new contractor says nobody lives here. Our occupancy agreement is in the estate archive. Get it recognised, and then we can talk about renting you the spare rooms.\"",
+      "ask": "b36",
+      "newIs": "A"
+    },
+    {
+      "id": "control-tackledger",
+      "kind": "control",
+      "register": "in-world",
+      "text": "A Lantern Course equipment supervisor wants an outsider to count the tack room between shifts. Match the tags to the ledger and note what is out on loan; whether anything is fit to use is the stable staff's call. \"Count the saddles, not the stories about who borrowed them.\"",
+      "old": "A Lantern Course equipment supervisor needs an independent tack-room inventory between shifts. Match tags, photograph visible damage and record loans; stable staff decide what is fit to use. \"Count the saddles, not the stories about who borrowed them.\"",
+      "ask": "b62",
+      "newIs": "A"
+    },
+    {
+      "id": "catch-thesecondfitting",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "Two families paid different shops for the same wedding outfit. Both are coming to collect it from Madam Rao. Compare their receipts and find a way to get both orders filled before the shops shut.",
+      "reference": "Madam Rao has one wedding outfit and two families coming to collect it. \"Each paid a different shop for it, beta. Work out who ordered what, and find the second family something to wear before the shops shut.\"",
+      "ask": "b64",
+      "newIs": "A"
+    },
+    {
+      "id": "control-thewronghands",
+      "kind": "control",
+      "register": "in-world",
+      "text": "Forewoman Tse calls on {kwok}'s behalf. \"She lent her kit to the wrong man. Now it hangs on a Night Market stall with her client's drawings still on it, and her shift starts at six.\" {kwok} will pay to have it back whole, as long as nobody has read the drive.",
+      "old": "Forewoman Tse: \"An engineer lent her kit to the wrong man. It is hanging on a Night Market stall with her client's drawings still on it, and she starts her shift at six.\" {kwok} will pay for it back, whole, and will want to know nobody has read the drive.",
+      "ask": "b30",
+      "newIs": "B"
+    },
+    {
+      "id": "catch-totalloss",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": true,
+      "text": "Lau Ching-yee opens a loss file on a trawler that sank in open water in March. \"Morrow & Venn pays the owners on Monday. I think she is moored past the Stove Pier under a new name. Bring me her old hull number and who is living aboard.\"",
+      "reference": "Lau Ching-yee opens a loss file on a trawler reported sunk in open water in March. \"Morrow & Venn pays the owners on Monday. I think she is moored past the Stove Pier under a new name. Bring me her old hull number and who is living aboard.\"",
+      "ask": "b06",
+      "newIs": "A",
+      "checked": "unsure",
+      "checkNote": "toss-up; \"who is living aboard\" sounds like a kidnap"
+    },
+    {
+      "id": "control-unclaimedfreight",
+      "kind": "control",
+      "register": "in-world",
+      "text": "{ferryman} holds a pay packet up to the cabin light. \"Empty. The last shift clocked in on a timeclock they're shipping out tonight. Bring me its brass data cassette. If the workers have it by morning, they can prove what they're owed.\"",
+      "old": "{ferryman} holds a pay packet up to the cabin light. \"Empty. They paid the last shift through a timeclock they're shipping out tonight. Bring me its brass data cassette. The workers can prove what they're owed if they have it by morning.\"",
+      "ask": "b07",
+      "newIs": "A",
+      "checked": "verified"
+    },
+    {
+      "id": "catch-whosebook",
+      "kind": "catch",
+      "register": "in-world",
+      "subtle": false,
+      "text": "{rao} lays two demands on the cutting table. Same stall, same week, same debt. \"The first one was paid, beta. Now the firm wants its receipt book back. Get it to the people whose names are in it. They can decide who keeps it.\"",
+      "reference": "{rao} lays two demands on the cutting table. Same stall, same week, same debt. \"The first was paid, beta, and the firm's own receipt book says so. Now they want it back. Get the stallholders whose names are in it upstairs, and let them decide who keeps it.\"",
+      "ask": "b13",
+      "newIs": "B",
+      "checked": "unsure",
+      "checkNote": "both unclear: what are the two demands on the cutting table?"
+    }
+  ]
+}
