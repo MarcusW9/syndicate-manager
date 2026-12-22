@@ -7,7 +7,7 @@ import { createNewGame } from '../src/core/state.js';
 import * as M from '../src/core/mission.js';
 import { addOffer } from '../src/core/jobs.js';
 import { autoStep, autoRun } from '../src/core/autorun.js';
-import { ordersDecision } from '../src/core/incidents.js';
+import { ordersDecision, canHoldAlone } from '../src/core/incidents.js';
 import { layoutFight } from '../src/core/fightmap.js';
 import { stageScript } from '../src/ui/fightstage.js';
 import { BACKUP } from '../src/core/runfight.js';
@@ -290,4 +290,10 @@ test('the call opens without playing the fights ahead: the same call, its risks 
     n++;
   }
   assert.ok(n >= 3, `checked ${n}`);
+});
+
+test('"they handle it" is picked first only at Low or Moderate; at High or Extreme, or before the risks are in, nothing is (owner, 2026-12-22)', () => {
+  assert.deepEqual(['low', 'moderate', 'high', 'extreme'].map((risk) => canHoldAlone({ alone: { risk } })), [true, true, false, false]);
+  assert.equal(canHoldAlone({ alone: null, reading: true }), false, 'the risks are still to come');
+  assert.equal(canHoldAlone(null), false);
 });

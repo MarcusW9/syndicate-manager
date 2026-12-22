@@ -15,7 +15,7 @@ import { renderFightOrders } from './fightorders.js';
 import { renderFightCallIn, renderFightRound } from './fightscreen.js';
 import { ORDERS, decide, handsOffAllowed, needsPlayer, watchByDay } from '../core/autorun.js';
 import { dayDone } from '../core/away.js';
-import { OVERWATCH_KIT } from '../core/incidents.js';
+import { OVERWATCH_KIT, canHoldAlone } from '../core/incidents.js';
 import { renderWatch, chipText } from './watch.js';
 import { renderDebrief } from './messages.js';
 import { spoilsStrip } from './gear.js';
@@ -382,8 +382,9 @@ function renderWayOut(s, v) {
   const am = s.activeMission;
   const key = `${am.jobId}:${am.step}`;
   const holds = v.choices.filter((c) => c.group === 'backup');
-  if (V.backup?.key !== key || !holds.some((c) => c.id === V.backup.pick)) V.backup = { key, pick: 'hold' };
-  const pick = holds.find((c) => c.id === V.backup.pick);
+  if (V.backup?.key !== key || !holds.some((c) => c.id === V.backup.pick)) V.backup = { key, pick: null };
+  // The player's pick; until then "they handle it" when the read says they can, else nothing: a risky default is never one tap away (owner, 2026-12-22).
+  const pick = holds.find((c) => c.id === V.backup.pick) ?? (canHoldAlone(v.backup) ? holds.find((c) => c.id === 'hold') : null);
   const opOf = (id) => s.crew.find((o) => o.id === id);
   const crew = (v.crew ?? []).map(opOf).filter(Boolean);
   const one = crew.length === 1;
@@ -395,13 +396,13 @@ function renderWayOut(s, v) {
   const riskDot = (r, slot) => `<span class="bk-risk bk-risk--${esc(r ?? 'none')}" data-bk="${esc(slot)}">${esc(r ? riskWord(r) : wait ? '…' : '')}</span>`;
   const alone = holds.find((c) => c.id === 'hold');
   const sends = holds.filter((c) => c.id !== 'hold');
-  const row = (c, inner) => `<button class="bk-row ${c.id === pick.id ? 'is-on' : ''}" data-action="backup-pick" data-id="${esc(c.id)}" aria-pressed="${c.id === pick.id}">${inner}</button>`;
-  const go = pick.id === 'hold' ? `Let ${one ? names[0] : 'them'} handle it` : pick.label;
+  const row = (c, inner) => `<button class="bk-row ${c === pick ? 'is-on' : ''}" data-action="backup-pick" data-id="${esc(c.id)}" aria-pressed="${c === pick}">${inner}</button>`;
+  const go = !pick ? 'Pick who handles it' : pick.id === 'hold' ? `Let ${one ? names[0] : 'them'} handle it` : pick.label;
   const run = v.choices.find((c) => c.id === 'run');
   const out = v.choices.find((c) => c.exit);
   return `
-      <div class="crisis bk ${wait ? 'is-reading' : ''}">
-        <p class="crisis__title">The crew is calling in: the way out</p>
+      <div class="crisis bk ${wait ? 'is-reading' : ''}" data-callin="wayout:${esc(key)}">
+        <p class="crisis__title" tabindex="-1" data-first>The crew is calling in: the way out</p>
         <p>${esc(v.text)}</p>
         <div class="choices" data-bk="run">${choiceButton({ ...run, riskReason: run.cost, cost: '', wait: wait ? 'Working out the risk…' : null }, 'pending')}</div>
         <h3 class="bk__head">Or dig in. Back ${esc(crewName)} up?</h3>
@@ -415,8 +416,8 @@ function renderWayOut(s, v) {
           ${sends.length ? `<p class="bk-list__head"><span>Or send a runner from your tong</span><span>Risk</span><span>Arrives</span></p>` : ''}
           ${sends.map((c) => { const op = opOf(c.opId); return row(c, `<span class="bk-row__pic">${op ? face(op, 'sm') : ''}</span><span class="bk-row__t"><strong>${esc(op?.handle ?? c.label)}</strong><small>${esc(op ? fightStat(op) : '')}${c.from ? ` · ${esc(c.from)}` : ''}</small></span>${riskDot(c.risk, c.id)}<span class="bk-row__rd">Rd ${c.delay}</span>`); }).join('')}
         </div>
-        <p class="small muted bk__why">${esc(pick.cost)} Risk is the chance that someone goes down, dies or is left behind, found by playing the fight through many times beforehand.</p>
-        <div class="bk__go" role="status">${wait ? `<button class="btn btn--key" data-bk="go" disabled aria-busy="true">${esc(calculating)}</button>` : `<button class="btn btn--key" data-bk="go" data-action="pending" data-id="${esc(pick.id)}">${esc(go)}</button>`}</div>
+        <p class="small muted bk__why" data-bk="why">${esc(pick?.cost ?? '')} Risk is the chance that someone goes down, dies or is left behind, found by playing the fight through many times beforehand.</p>
+        <div class="bk__go" role="status">${wait ? `<button class="btn btn--key" data-bk="go" disabled aria-busy="true">${esc(calculating)}</button>` : `<button class="btn btn--key" data-bk="go" data-action="pending" data-id="${esc(pick?.id ?? '')}" ${pick ? '' : 'disabled'}>${esc(go)}</button>`}</div>
         <div class="choices">${choiceButton({ ...out, riskReason: out.cost, cost: '' }, 'pending')}</div>
       </div>`;
 }
@@ -432,6 +433,11 @@ function fillWayOut(s, ok) {
   fresh.innerHTML = renderWayOut(s, describePending(s));
   for (const el of calls) {
     for (const slot of fresh.content.querySelectorAll('[data-bk]')) el.querySelector(`[data-bk="${CSS.escape(slot.dataset.bk)}"]`)?.replaceWith(slot.cloneNode(true));
+    for (const row of fresh.content.querySelectorAll('.bk-row')) { // the first pick depends on the risks
+      const old = el.querySelector(`.bk-row[data-id="${CSS.escape(row.dataset.id)}"]`);
+      old?.classList.toggle('is-on', row.classList.contains('is-on'));
+      old?.setAttribute('aria-pressed', row.getAttribute('aria-pressed'));
+    }
     el.classList.remove('is-reading');
   }
 }
