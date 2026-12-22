@@ -92,18 +92,19 @@ The owner, rewriting lines from the copy judge's sheet, set the voice for anythi
 
 Trait, gear, room, upgrade and defence cards are read to compare and choose, not to be taught. The owner, scoring round 2 of the copy judge's sheet: "instead of 'They get' just refer to the runner or don't refer at all: 'Receives +1 on a roll with two others'"; "instead of 'ours' just say 'provides cover for two'"; "can we just say 'provides full cover'". This refines the trait-card rule above (2026-12-11) and the house voice for cards; tutorials and tips keep "you" and "your crew".
 
-- **Lead with what it does, in a sentence with no pronoun subject** (owner, after round 3: "they is preferably kept out"). "Provides half cover." "Receives +1 on a roll with two others along." "Knows the Docks inside and out: +1 on the first roll of a job there." Not "They get…", "Whoever stands here…", "two of ours", "it draws 1 less".
+- **Lead with what it does, in a sentence with no pronoun subject** (owner, after round 3: "they is preferably kept out"). "Provides half cover." "+1 on a roll with two others along." "Knows the Docks inside and out: +1 on the first roll of a job there." Not "They get…", "Whoever stands here…", "two of ours", "it draws 1 less".
 - **Name the runner when a card must say who:** "the runner", "whoever lives in this hall". Never "they", "their" or "it" as the subject of a card's effect.
 - **Flavour is a short phrase of what the thing is or looks like, at most, and only when it reads naturally.** "Two beds, a drug cabinet and a good lamp." is fine. Cut images that read oddly or say something you don't mean: "a curtain each if you are lucky" (sounds like a prison), "Never fouls in the wet" (random on first reading).
 - **Cut position talk that has no effect in play:** "close to the raiders as they come in" when nothing in a fight depends on it.
-- **One pattern, every card:** each effect in its own plain sentence ("Receives −1 on every roll from the fourth roll on."), not a mix of sentences and colon lead-ins ("the rush wears off: −1 on every roll"). The owner, round 3: "keep it consistent".
+- **Effects as bare numbers (owner, 2026-12-22):** "+2 Shooting, but −2 Nerve.", "+1 on every roll when the crew takes the safest option.", "In a fight, +2 to hit drones and other machines." Not "Receives +2…" and not "They get +2…". A thing a room or defence gives is "Provides half cover."
+- **One pattern, every card:** each effect in its own plain sentence ("−1 on every roll from the fourth roll on."), not a mix of sentences and colon lead-ins ("the rush wears off: −1 on every roll"). The owner, round 3: "keep it consistent".
 - **No em dashes on cards either** (owner, round 3).
 - **Numbers in plain words that say what they count:** "rests 50% faster", "heals injuries twice as fast". Not idioms like "half again as fast", and not a bare "draws 1 less" (1 what?). A bare `+N` with the stat's name stays fine ("Cool +1").
 
 | Before | The owner's direction |
 | --- | --- |
 | They know the Docks well right now. On a job in the Docks, they get +1 on their first roll. | Knows the Docks inside and out. On a job in the Docks, … |
-| Better with company. They get +1 on a roll with two others along, and +2 with three or more. | Receives +1 on a roll with two others along, … |
+| Better with company. They get +1 on a roll with two others along, and +2 with three or more. | +1 on a roll with two others along, … |
 | A steel plate on legs. Full cover in a raid: two of ours can stand behind it. | … Provides full cover for two. |
 | A guard post right by the front gate. Park someone here for half cover, close to the raiders as they come through. | A guard post right by the front gate. Provides half cover. |
 | Sleep pods… Whoever sleeps here rests half again as fast… | Whoever sleeps here rests 50% faster and heals from injuries a quarter faster. |
