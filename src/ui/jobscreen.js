@@ -22,6 +22,7 @@ import { spoilsStrip } from './gear.js';
 import { GRADUATION_LINES, GROWTH_LINES } from '../data/growthLines.js';
 import { esc, riskBadge, riskWord, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
+import { askBackup, wayOutView } from './backupread.js';
 
 /** When the crew calls you in, and how they decide when they don't (core/autorun.js ORDERS). */
 /** Call me to watch fights (2026-12-14, core/away.js fight call): a crew sent away calls when a fight starts. On by default. */
@@ -88,10 +89,10 @@ export function renderCallIns(t, days = t.days) {
 // --- mission -----------------------------------------------------------
 function choiceButton(c, action) {
   return `
-    <button class="choice" data-action="${action}" data-id="${esc(c.id)}" ${c.available ? '' : 'disabled'}>
+    <button class="choice" data-action="${action}" data-id="${esc(c.id)}" ${c.available && !c.wait ? '' : 'disabled'}>
       <span class="choice__label">${esc(c.label)}</span>
       ${c.available
-        ? `<span class="choice__meta">${riskBadge(c.risk)} ${esc(c.riskReason ?? '')}${c.cost ? ` <span class="choice__cost">${esc(c.cost)}</span>` : ''}</span>`
+        ? `<span class="choice__meta">${c.wait ? `<i>${esc(c.wait)}</i>` : riskBadge(c.risk)} ${esc(c.riskReason ?? '')}${c.cost ? ` <span class="choice__cost">${esc(c.cost)}</span>` : ''}</span>`
         : `<span class="choice__meta muted">${esc(c.reason)}</span>`}
     </button>`;
 }
@@ -339,7 +340,11 @@ function renderCallIn(s) {
       </div>`;
   }
   if (am.pending && am.battle?.engine === 2 && ['dilemma', 'door'].includes(am.pending.kind)) return renderFightCallIn(s, esc, (id) => { const op = s.crew.find((o) => o.id === id); return op ? face(op, 'sm') : ''; });
-  if (am.pending?.kind === 'wayout') return renderWayOut(s, describePending(s));
+  if (am.pending?.kind === 'wayout') {
+    const v = wayOutView(s);
+    if (v.reading) askBackup(s).then((ok) => fillWayOut(s, ok));
+    return renderWayOut(s, v);
+  }
   if (am.pending) {
     const v = describePending(s);
     return `
@@ -385,7 +390,9 @@ function renderWayOut(s, v) {
   const names = crew.map((o) => o.handle);
   const crewName = one ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : 'the crew';
   const fightStat = (op) => `${statName('combat')} ${op.stats?.combat ?? 0}`;
-  const riskDot = (r) => `<span class="bk-risk bk-risk--${esc(r ?? 'none')}">${esc(r ? riskWord(r) : '')}</span>`;
+  const wait = v.reading; // the risks are still being played (ui/backupread.js): what they decide waits for them, as Go does on the plan
+  const calculating = `${NAMES.partner} is calculating…`;
+  const riskDot = (r, slot) => `<span class="bk-risk bk-risk--${esc(r ?? 'none')}" data-bk="${esc(slot)}">${esc(r ? riskWord(r) : wait ? '…' : '')}</span>`;
   const alone = holds.find((c) => c.id === 'hold');
   const sends = holds.filter((c) => c.id !== 'hold');
   const row = (c, inner) => `<button class="bk-row ${c.id === pick.id ? 'is-on' : ''}" data-action="backup-pick" data-id="${esc(c.id)}" aria-pressed="${c.id === pick.id}">${inner}</button>`;
@@ -393,25 +400,40 @@ function renderWayOut(s, v) {
   const run = v.choices.find((c) => c.id === 'run');
   const out = v.choices.find((c) => c.exit);
   return `
-      <div class="crisis bk">
+      <div class="crisis bk ${wait ? 'is-reading' : ''}">
         <p class="crisis__title">The crew is calling in: the way out</p>
         <p>${esc(v.text)}</p>
-        <div class="choices">${choiceButton({ ...run, riskReason: run.cost, cost: '' }, 'pending')}</div>
+        <div class="choices" data-bk="run">${choiceButton({ ...run, riskReason: run.cost, cost: '', wait: wait ? 'Working out the risk…' : null }, 'pending')}</div>
         <h3 class="bk__head">Or dig in. Back ${esc(crewName)} up?</h3>
         <div class="bk-me">
           <span class="bk-me__faces">${crew.map((o) => face(o, 'sm')).join('')}</span>
           <span class="bk-me__t"><strong>${esc(one ? names[0] : 'The crew')}</strong><small>${esc(one ? fightStat(crew[0]) : `${statName('combat')}: ${crew.map((o) => `${o.handle} ${o.stats?.combat ?? 0}`).join(', ')}`)}</small></span>
-          <span class="bk-me__r"><small>Risk alone</small>${riskDot(alone.risk)}</span>
+          <span class="bk-me__r"><small>Risk alone</small>${riskDot(alone.risk, 'me')}</span>
         </div>
         <div class="bk-list" role="radiogroup" aria-label="Who backs them up">
-          ${row(alone, `<span class="bk-row__pic bk-row__pic--none" aria-hidden="true">–</span><span class="bk-row__t"><strong>${esc(alone.label)}</strong><small>Nobody is sent</small></span>${riskDot(alone.risk)}<span class="bk-row__rd"></span>`)}
+          ${row(alone, `<span class="bk-row__pic bk-row__pic--none" aria-hidden="true">–</span><span class="bk-row__t"><strong>${esc(alone.label)}</strong><small>Nobody is sent</small></span>${riskDot(alone.risk, 'hold')}<span class="bk-row__rd"></span>`)}
           ${sends.length ? `<p class="bk-list__head"><span>Or send a runner from your tong</span><span>Risk</span><span>Arrives</span></p>` : ''}
-          ${sends.map((c) => { const op = opOf(c.opId); return row(c, `<span class="bk-row__pic">${op ? face(op, 'sm') : ''}</span><span class="bk-row__t"><strong>${esc(op?.handle ?? c.label)}</strong><small>${esc(op ? fightStat(op) : '')}${c.from ? ` · ${esc(c.from)}` : ''}</small></span>${riskDot(c.risk)}<span class="bk-row__rd">Rd ${c.delay}</span>`); }).join('')}
+          ${sends.map((c) => { const op = opOf(c.opId); return row(c, `<span class="bk-row__pic">${op ? face(op, 'sm') : ''}</span><span class="bk-row__t"><strong>${esc(op?.handle ?? c.label)}</strong><small>${esc(op ? fightStat(op) : '')}${c.from ? ` · ${esc(c.from)}` : ''}</small></span>${riskDot(c.risk, c.id)}<span class="bk-row__rd">Rd ${c.delay}</span>`); }).join('')}
         </div>
         <p class="small muted bk__why">${esc(pick.cost)} Risk is the chance that someone goes down, dies or is left behind, found by playing the fight through many times beforehand.</p>
-        <div class="bk__go"><button class="btn btn--key" data-action="pending" data-id="${esc(pick.id)}">${esc(go)}</button></div>
+        <div class="bk__go" role="status">${wait ? `<button class="btn btn--key" data-bk="go" disabled aria-busy="true">${esc(calculating)}</button>` : `<button class="btn btn--key" data-bk="go" data-action="pending" data-id="${esc(pick.id)}">${esc(go)}</button>`}</div>
         <div class="choices">${choiceButton({ ...out, riskReason: out.cost, cost: '' }, 'pending')}</div>
       </div>`;
+}
+/**
+ * The risks are in: fill the call's slots in place, so a tap in progress and the scroll are left alone. `ok` false: the worker
+ * couldn't, so they are worked out here. 'stale': a newer state was asked about, whose own answer fills the call.
+ */
+function fillWayOut(s, ok) {
+  if (ok === 'stale' || state !== s) return;
+  const calls = document.querySelectorAll('.bk.is-reading');
+  if (!calls.length) return;
+  const fresh = document.createElement('template');
+  fresh.innerHTML = renderWayOut(s, describePending(s));
+  for (const el of calls) {
+    for (const slot of fresh.content.querySelectorAll('[data-bk]')) el.querySelector(`[data-bk="${CSS.escape(slot.dataset.bk)}"]`)?.replaceWith(slot.cloneNode(true));
+    el.classList.remove('is-reading');
+  }
 }
 
 /** What the watch screen borrows from here (ui/watch.js). */

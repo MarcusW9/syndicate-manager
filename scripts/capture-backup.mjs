@@ -59,6 +59,7 @@ try {
       await p.reload(); await p.waitForTimeout(2500);
       const vis = (sel) => p.locator(sel).filter({ visible: true }).first();
       if (!(await p.locator('.bk').filter({ visible: true }).count())) { console.log(`seed ${seed}${tag}: no backup call on screen`); await p.close(); continue; }
+      await p.waitForFunction(() => !document.querySelector('.bk.is-reading')); // the risks come from the worker (ui/backupread.js)
       const card = vis('.bk');
       const snap = async (name) => { // a phone on its side scrolls the call inside its panel: the screen as seen there, the rows in view
         if (tag === '-landscape') { await vis('.bk-me').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${out}/${pre}${name}${tag}.png` }); } else await card.screenshot({ path: `${out}/${pre}${name}${tag}.png` });

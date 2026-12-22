@@ -225,8 +225,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   }
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;
   const objective = breakout && mode === 'run' ? `Run and gun: they push for the ${b.ride ?? 'van'} cover to cover, and you watch. Anyone who goes down is carried, and nobody is left behind.`
-    : breakout && mode === 'hold' && !b.help ? `Dig in: hold them off alone, then make for the ${b.ride ?? 'van'}.`
-    : breakout && mode === 'hold' ? `Dig in: hold them off until ${nameList(b.help?.offer.map((o) => o.runner.handle) ?? []) || 'help'} get${(b.help?.offer.length ?? 0) === 1 ? 's' : ''} here, then make for the ${b.ride ?? 'van'}.`
+    : breakout && mode === 'hold' ? `Dig in: put down or scare off every enemy, then make for the ${b.ride ?? 'van'}. More keep coming, ${b.help?.offer.length ? `but ${nameList(b.help.offer.map((o) => o.runner.handle))} ${b.help.offer.length === 1 ? 'is' : 'are'} on the way to help` : 'and nobody is on the way to help'}.`
     : breakout ? `You went loud, so you fight your way out. Hold them off until the ${b.ride ?? 'van'} pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`
     : id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
     : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`
@@ -439,18 +438,35 @@ export function foesWord(b) {
   return FIGHT_TEXT[`foes.${key}`];
 }
 
+/** What the read depends on, as the cache's key: the save, the step, and everyone who could be in the fight. */
+function backupKey(state, am, able, helpers) {
+  const who = (o) => [o.id, o.condition?.injury ?? null, Object.values(o.stats ?? {}), o.gear ?? null, o.build ?? null];
+  return JSON.stringify([state.seed, am.jobId, am.step, state.day, am.orders ?? null, am.insideFloor?.floor ?? null, able.map(who), helpers.map((h) => [...who(h.op), h.delay])]);
+}
+const keepBackup = (key, read) => {
+  if (backupCache.size > 50) backupCache.clear();
+  backupCache.set(key, read);
+  return read;
+};
+/** Keep a read worked out elsewhere (the worker's) for this state. */
+export const addBackupRead = (state, am, tpl, able, read) => { keepBackup(backupKey(state, am, able, wayOutHelpers(state, am, tpl)), read); };
+
 /**
  * The backup call's read (owner, 2026-12-22; drafts/PLAN-backup-call.md): the dig-in fight played ahead with nobody sent, and with each
  * runner who could come arriving in their round. Each row's `harm` is the share of fights in which someone (a helper included) goes
  * down, dies or is left behind, and `risk` its word (core/risk.js riskLabel of the rest). Every row is played on the same line-ups
  * and seeds, so rows differ only by who comes and when. Luck never counts: nobody uncalled is in it. Never moves the run's stream.
+ * It is slow (a fifth of a second or more with six runners free), so `risks: false` gives what is known without playing a fight: the
+ * whole read if it is kept already, else the rows without their risks and `reading: true` (ui/backupread.js has the worker play it).
  * Run and gun is read the same way (`run`), so the three ways can be weighed. { run, alone: { harm, risk }, helpers: [{ op, delay, from, harm, risk }], foes, floor }
  */
-export function backupRead(state, am, tpl, diff, able) {
+export function backupRead(state, am, tpl, diff, able, { risks = true } = {}) {
   const helpers = wayOutHelpers(state, am, tpl);
-  const who = (o) => [o.id, o.condition?.injury ?? null, Object.values(o.stats ?? {}), o.gear ?? null, o.build ?? null];
-  const key = JSON.stringify([state.seed, am.jobId, am.step, state.day, am.orders ?? null, am.insideFloor?.floor ?? null, able.map(who), helpers.map((h) => [...who(h.op), h.delay])]);
+  const key = backupKey(state, am, able, helpers);
   if (backupCache.has(key)) return backupCache.get(key);
+  const first = buildBreakout(state, am, tpl, 'breakout', 'out', diff, able, { mode: 'hold', rng: hashRng('backup', am.jobId ?? am.templateId, 0) });
+  const known = { foes: foesWord(first), floor: first.inside?.floor ?? null };
+  if (!risks) return { run: null, alone: null, helpers, ...known, reading: true };
   const play = (help, mode = 'hold') => {
     let harm = 0;
     for (let i = 0; i < BACKUP.builds; i++) {
@@ -460,11 +476,8 @@ export function backupRead(state, am, tpl, diff, able) {
     }
     return { harm, risk: riskLabel(1 - harm) };
   };
-  const first = buildBreakout(state, am, tpl, 'breakout', 'out', diff, able, { mode: 'hold', rng: hashRng('backup', am.jobId ?? am.templateId, 0) });
-  const read = { run: play(null, 'run'), alone: play(null), helpers: helpers.map((h) => ({ ...h, ...play(h) })), foes: foesWord(first), floor: first.inside?.floor ?? null };
-  if (backupCache.size > 50) backupCache.clear();
-  backupCache.set(key, read);
-  return read;
+  const read = { run: play(null, 'run'), alone: play(null), helpers: helpers.map((h) => ({ ...h, ...play(h) })), ...known };
+  return keepBackup(key, read);
 }
 
 // --- the end ---------------------------------------------------------------------------------------

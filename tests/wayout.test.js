@@ -147,6 +147,8 @@ test('dig in with a runner: only that runner is sent, at once, comes in on their
     assert.equal(b.help.sent, 0, `seed ${seed}: help is sent as the choice is made`);
     assert.deepEqual(b.reinforce.map((h) => [h.runner.id, h.round]), [[send.opId, send.delay]], `seed ${seed}: just ${send.label}, on round ${send.delay}`);
     assert.ok(t.activeMission.crewIds.includes(send.opId), `seed ${seed}: they join the job`);
+    const start = t.activeMission.events.find((e) => e.kind === 'battle' && e.phase === 'start');
+    assert.ok(start.text.includes(`but ${b.reinforce[0].runner.handle} is on the way to help`), `seed ${seed}: the fight says who is coming: ${start.text}`);
     t = autoRun(t, 'steady');
     const lines = t.activeMission.events.flatMap((e) => e.lines ?? []);
     if (!lines.some((l) => l.key === 'helpIn' || l.helpShot)) continue; // over before help came
@@ -169,7 +171,7 @@ test('dig in alone: nobody is sent, nobody leaves their own work, and steady ord
     assert.equal(b.type, 'holdYard');
     assert.ok(!b.help && !(b.reinforce ?? []).length, `seed ${seed}: no help on the way`);
     const start = t.activeMission.events.find((e) => e.kind === 'battle' && e.phase === 'start');
-    assert.ok(start && !/help|get here/i.test(start.text), `seed ${seed}: and the fight never says help is coming: ${start?.text}`);
+    assert.ok(/nobody is on the way to help/.test(start?.text), `seed ${seed}: and the fight says so: ${start?.text}`);
     assert.deepEqual(t.activeMission.crewIds, s.activeMission.crewIds, `seed ${seed}: nobody joins`);
     t = autoRun(t, 'steady');
     assert.equal((t.activeMission.fightDead ?? []).length, 0, `seed ${seed}: steady orders lose nobody`);
@@ -265,4 +267,27 @@ test('run and gun draws whoever is carried at the side of whoever carries them, 
     }
   }
   assert.ok(n >= 1, `checked ${n}`);
+});
+
+test('the call opens without playing the fights ahead: the same call, its risks still to come, answered the same; a read worked out elsewhere is kept (2026-12-22)', () => {
+  let n = 0;
+  for (const { seed, s: s0 } of wayOuts(4)) {
+    const full = M.describePending(s0);
+    const s = structuredClone(s0); s.seed += 1000; // the seed is only in the read's key: nothing is known for this one yet
+    const quick = M.describePending(s, { risks: false });
+    assert.equal(quick.reading, true, `seed ${seed}: the risks are still to come`);
+    assert.equal(quick.text, full.text);
+    const bare = (v) => v.choices.map(({ risk, harm, ...c }) => c);
+    assert.deepEqual(bare(quick), bare(full), `seed ${seed}: the same choices`);
+    for (const c of quick.choices.filter((x) => !x.exit)) assert.equal(c.risk, null, `seed ${seed}: ${c.id} claims no risk yet`);
+    const before = quick.choices.map((c) => M.resolvePending(s, c.id).activeMission);
+    assert.equal(M.describePending(s, { risks: false }).reading, true, `seed ${seed}: answering played nothing ahead either`);
+    M.keepBackupRead(s, structuredClone(M.wayOutRead(s0))); // as the worker's answer comes in (ui/backupread.js)
+    const after = M.describePending(s, { risks: false });
+    assert.equal(after.reading, false);
+    assert.deepEqual(after.choices, full.choices, `seed ${seed}: the risks are in`);
+    assert.deepEqual(after.choices.map((c) => M.resolvePending(s, c.id).activeMission), before, `seed ${seed}: an answer plays the same with the risks in or not`);
+    n++;
+  }
+  assert.ok(n >= 3, `checked ${n}`);
 });

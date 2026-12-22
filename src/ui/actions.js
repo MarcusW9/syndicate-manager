@@ -24,6 +24,7 @@ import { money } from '../core/money.js';
 import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
 import { fightTap, takeOrders } from './fightorders.js';
 import { fightScreenTap, takeFightChange } from './fightscreen.js';
+import { withBackupRead } from './backupread.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
 import { takeCall, letThemRun, takeCommand, letThemFight } from '../core/away.js';
 import { assignSlot, planKit, planLeaders } from './board.js';
@@ -551,7 +552,7 @@ export function onClick(e) {
       V.plan = null;
       return setState(next);
     }
-    case 'step': return setState(autoStep(state)); // the next thing the crew does on its own (core/autorun.js)
+    case 'step': return withBackupRead(state, () => state, () => setState(autoStep(state))); // the next thing the crew does on its own (core/autorun.js)
     case 'watch-pause': return togglePause(state);
     case 'watch-speed': return toggleSpeed(state, id);
     case 'watch-latest': return showLatest();
