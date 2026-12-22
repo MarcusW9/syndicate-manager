@@ -49,3 +49,9 @@ The owner, on round 2: "quite sombre or dark in their tones, I like the look of 
 The owner, on round 3: "too cutesy. I actually like the originals could we work off of this art and just keep this style but give it more detail in terms of some of the little things without making them too photoreal, on these originals i dont mind the background and look in general". So rounds 1 to 3 are out as directions. Open `detail.html` (or `detail-sheet.png`, `detail-phone.png`). **Strength not picked, nothing built.**
 
 `portrait-detail.js` takes the string the game's `portrait()` returns and adds flat shapes at the right depth, so the face, pose, light, frame and background are the shipped ones. Three strengths: 1 a touch, 2 detailed, 3 rich. **Recommendation:** 2, with today's drawing or 1 at 48px and below. In the game the details would go into `src/ui/art.js` itself rather than being spliced in. `build-detail.mjs` bakes the page.
+
+## Round 5: the pick, 2 Detailed, with tattoos and accessories (2026-12-22)
+
+The owner: "Detailed 2 but remove the lips you made I thnk the simple mouths original were fine", and asked for detailed tattoos and accessories to be added and shown. Open `pick.html` (or `pick-sheet.png`, `pick-phone.png`). **Nothing built in the game yet.**
+
+`portraitDetail(op, { pick: true })` is strength 2 with the shipped mouth untouched (no lip highlight, no shadow under the lip), plus detail on the six cheek tattoos, the undercut tattoo, scars, the barcode, glasses, earring, every mask, goggles, visor, half-chrome face, cyber-eye and the three hats. `pick-samples.js` finds generated runners who wear each one; `build-pick.mjs` bakes the page. Still as shipped: the rifle, career scars and enemy uniforms; monks' robes have only a light touch.
