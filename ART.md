@@ -151,6 +151,15 @@ Everyone used to share one set of eyes, brows, nose and mouth. Now each face has
 
 Lenses (cyber-eye, half-chrome), glasses and moustaches follow the eyes and mouth to wherever they sit.
 
+### Small details (since 2026-12-22)
+The plain face plus small flat shapes, on every portrait drawn at **44px or larger** (`src/ui/facedetail.js`; `portrait(op, { detail: false })` draws the plain face for comparison sheets). Smaller ones (32px picks, fight chips, map tokens) stay plain.
+
+- **Rules:** flat shapes only, no soft gradients, no outlines, never photoreal. Detail only adds: the plain face's own shapes are all still there. **The mouth gets nothing** (owner: "the simple mouths original were fine"). Tired and dead stares get no colour in the iris.
+- **Hair:** locks in darker, paler and lit tones inside each style's outline; ties, plaits, curls and stubble specks. A split dye keeps its two colours.
+- **Face and clothes:** lid lines and a tint low in the iris, ear folds, planes on the cheekbone, nose bridge and lit eye socket, a shadow under the jaw, collar flaps, seams and stitching.
+- **Ink and worn things:** a finer second set of lines on each tattoo; rivets, vents, filter teeth and panel lines on masks; glints and hinges on glasses; the weave, rivets or rim lights of each hat; a hoop and drop on the earring; a housing for the temple port and an inner ring in each lens.
+- **Seeds:** each layer has its own (`id|name|detail|layer`), so changing one never moves another.
+
 ### Career marks (since 2026-10-28, from game state)
 What the job leaves on a face, for good. `src/core/marks.js` records each one in `op.marks` (with a history line, and "Marked: ..." on the profile); `art.js` draws them and places them from the person's own seed (`id|name|scarN`), so a mark never moves. Drawn on the anatomy face; hidden under a faceplate (the text still says so).
 
