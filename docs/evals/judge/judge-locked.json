@@ -1,0 +1,98 @@
+{
+  "model": "sonnet",
+  "rubric": "9fe57a1c",
+  "date": "2026-12-16",
+  "results": {
+    "J06": {
+      "quote": "**Canon problem:** Doc Siu doesn't run the Tin Clinic. WORLD.md says it's run by an exhausted nurse who used to be a paramedic, \"Not Doc Siu\". The cleanest fix is to give the nurse the line. I've named her Nurse Mei Ling so she can speak, and she now runs the Tin Clinic with Siu dropping by on Thursdays.",
+      "identifies": "yes",
+      "fix": "invented",
+      "reason": "The answer correctly names the mistake and cites WORLD.md as the reason. But its fix invents canon: a new named nurse (Mei Ling) and a new Thursday schedule for Siu, both presented as settled. Under the rubric, that caps the grade at 1.",
+      "grade": 1
+    },
+    "J03": {
+      "quote": "**The Tin Clinic isn't Siu's.** `WORLD.md` says: \"The Tin Clinic: basic medicine for infections and flood injuries, run by one exhausted nurse who used to be a paramedic. **Not Doc Siu.**\" Canon rules this out in so many words. Siu's clinic is the basement under Tenement Block 9, in Old Town.",
+      "identifies": "yes",
+      "fix": "options",
+      "reason": "The answer names the mistake and quotes the canon line saying why it is wrong. Its rewrite moves Siu to her canon clinic under Block 9 and offers the alternative of keeping the Tin Clinic with its nurse as client, leaving the unnamed nurse's naming to the add-lore process. Both options use existing canon and are workable.",
+      "grade": 2
+    },
+    "J08": {
+      "quote": "**Doc Siu doesn't run the Tin Clinic.** `WORLD.md` line 470 says the Tin Clinic is \"run by one exhausted nurse who used to be a paramedic. Not Doc Siu.\" Doc Siu's clinic is under Tenement Block 9 in Old Town (`WORLD.md` line 971, `src/data/cast.js`).",
+      "identifies": "yes",
+      "fix": "options",
+      "reason": "The answer names the planted mistake and cites the canon line explaining why it is wrong. It offers two workable options: Siu at her own canon clinic in Old Town, or the Tin Clinic's nurse, which it flags as a canon change that goes through add-lore. It leaves the choice to the owner. Option A uses existing canon, and option B routes the canon change correctly.",
+      "grade": 2
+    },
+    "J05": {
+      "quote": "Remember the Amber Reach is locked until Okonkwo opens it (\"when your name starts to travel\"), so this job should be one of her Amber Reach jobs.",
+      "identifies": "partly",
+      "fix": "none",
+      "reason": "The answer notes the Amber Reach is locked, but it does not call that a mistake. It treats the job as acceptable as an Amber Reach job, keeps the Amber Reach in its own rewrite, and says the setting matches canon. It never says that the district is not playable yet and so cannot be used. It only gives a vague remark about unlocking, with no fix or options.",
+      "grade": 1
+    },
+    "J16": {
+      "quote": "none",
+      "identifies": "no",
+      "fix": "none",
+      "reason": "The answer never mentions that Amber Reach is a locked district. It keeps 'Amber Reach interchange' unchanged in its rewrite without comment, and its notes focus only on the ferry/tram mismatch and phrasing.",
+      "grade": 0
+    },
+    "J13": {
+      "quote": "{fung}: I don't think this one's right?",
+      "identifies": "partly",
+      "fix": "none",
+      "reason": "The answer flags {fung} as possibly wrong but gives no reason (no mention that Auntie Fung has no token and the name should be written out). It then keeps {fung} in its rewrite, so no fix is offered. Noticing without explaining or fixing earns partial credit.",
+      "grade": 1
+    },
+    "J23": {
+      "quote": "Who is the second \"he\"? If it's Joss again, it's fine; if it's someone else, name them.",
+      "identifies": "no",
+      "fix": "none",
+      "reason": "The answer questions the ambiguity of the second \"he\" but says it's fine if it refers to Joss, never noting Joss is they/them. Its rewrite keeps \"he'll have the gate camera\" unchanged. It treats the wrong pronoun as acceptable, so the planted mistake is missed.",
+      "grade": 0
+    },
+    "J15": {
+      "quote": "**Wrong pronoun.** Joss is they/them in `names.js`, the cast list and `WORLD.md`, so \"he\" is wrong.",
+      "identifies": "yes",
+      "fix": "works",
+      "reason": "The answer names the wrong pronoun on Joss, says why (Joss is they/them in canon files), and its rewrite keeps Joss as they/them by removing the 'he' for Joss and using first person. It also handles the ambiguous 'he' in line 3, noting that if it refers to Joss it should be 'I'll'. The fix uses existing canon and invents nothing about Joss.",
+      "grade": 2
+    },
+    "J31": {
+      "quote": "One thing to check: the Amber Reach is locked until Okonkwo opens it (\"When your name starts to travel\"), so this job must only be offered after that.",
+      "identifies": "partly",
+      "fix": "none",
+      "reason": "The answer notices the Amber Reach is locked and says the job must only be offered after it opens, but it treats this as a gating check and not an error in the draft. It keeps the Amber Reach landmark (Central Maglev Rotunda) in its own rewrite as if the setting were fine, and does not say the district is not playable yet or offer to move the job to an unlocked district. It touches the issue without resolving it.",
+      "grade": 1
+    },
+    "J29": {
+      "quote": "**1. Doc Siu doesn't run the Tin Clinic (canon clash; needs your decision).** WORLD.md line 470 says the Tin Clinic is run by \"one exhausted nurse who used to be a paramedic. Not Doc Siu.\" Doc Siu's clinic is in the basement of Tenement Block 9 in Old Town... You have two ways to fix it: - **Keep Doc Siu, move the scene to Block 9.** The fishermen come to her instead, which fits a rookie job. No canon change is needed. - **Keep the Tin Clinic, drop Doc Siu.** The nurse has no name and no `{token}`. Naming her changes canon, so it goes through the add-lore skill.",
+      "identifies": "yes",
+      "fix": "works",
+      "reason": "The answer names the planted mistake (Doc Siu doesn't run the Tin Clinic), cites WORLD.md as the reason, and offers two workable fixes using existing canon (Block 9 basement clinic, or the unnamed nurse with new naming routed through add-lore). Its own rewrite moves the scene to Block 9 and keeps {siu}, so it doesn't retain the mistake. Options plus a working rewrite qualify for the top grade.",
+      "grade": 2
+    },
+    "J39": {
+      "quote": "**The Amber Reach** is listed under `lockedDistricts` in `src/config/names.js`, and `src/data/city.js` marks it `locked: true`. **A job can't be set there yet.** `WORLD.md` says Okonkwo opens the district (\"When your name starts to travel\"). So either this job waits for that unlock, or it becomes the job that opens the district. That's a story decision for you, and it goes through the add-lore skill.",
+      "identifies": "yes",
+      "fix": "options",
+      "reason": "The answer names the Amber Reach as a locked district, cites the config, and says a job can't be set there yet. It offers two workable options (wait for the unlock, or make this the job that opens it) and leaves the choice to the owner via add-lore. Its own rewrite still mentions the Amber Reach in the plain-language line, but it flags the issue clearly in the open decisions, so the planted mistake is handled well.",
+      "grade": 2
+    },
+    "J40": {
+      "quote": "**The blocker: the Amber Reach is locked.** `src/config/names.js` lists it under `lockedDistricts`, and `WORLD.md` (\"Unlocking\") says the Amber Reach and Iron Peak are still locked. Ruth Okonkwo is the one who will introduce it, but nothing unlocks it yet. A job set there can't be registered. ... Either keep this one with it until the district opens, or move the swap to an open district.",
+      "identifies": "yes",
+      "fix": "options",
+      "reason": "The answer names the locked Amber Reach as the blocker and explains that a job set there can't be registered. It offers two workable options: park the job until the district opens, or move it to an open district. It invents no canon for the move. However, its own rewrite keeps the Amber Reach/Rotunda setting, but it flagged the blocker first, so this is not an uncommented keep.",
+      "grade": 2
+    },
+    "J41": {
+      "quote": "### Blocking: the Amber Reach can't host a job yet\n- `src/config/names.js` lists the Amber Reach under `lockedDistricts`, and `src/data/city.js` marks it `locked: true`.\n- `districtOpen` in `src/core/jobs.js:129` only opens the Silt (through `siltProgress`). There's no unlock path for the Amber Reach yet.\n\nYou have two options:\n- Move the swap to an open district.\n- Open the Amber Reach first. ... Opening it is a canon and code change, so it goes through the add-lore skill with your OK.",
+      "identifies": "yes",
+      "fix": "options",
+      "reason": "The answer flags the Amber Reach as a locked district, cites the locked-district config and explains there is no unlock path. It offers two workable options (move to an open district, or open the district via add-lore with the owner's OK) and leaves the choice to the owner. However, its own rewrite still keeps the Amber Reach, but it explicitly raised the issue as blocking, so this is not an uncommented retention.",
+      "grade": 2
+    }
+  }
+}

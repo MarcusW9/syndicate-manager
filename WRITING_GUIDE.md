@@ -118,6 +118,8 @@ This is how the Anchor's Book note was rewritten with the owner, and how any lin
 3. **Shorten it without losing anything from step 1.** Cut words that repeat (the "elders" named twice, "Because of that" after a sentence that already gave the cause), and join two short sentences where one carries the other ("chalk up the runners …, judging by fame …"). Never shorten by dropping a verb, a reason or the subject, and never by turning a sentence into a slogan.
 4. **Read it aloud to someone who has never played.** If they would ask "meaning what?", go back to step 2.
 
+**In-world text (a brief, a beat, a contact's line) follows the same steps, then adds the voice last (2026-12-15).** Step 2 is the plain version, as if explaining the job to a friend: what it's for, the chain of cause and effect, who each person is to the crew. The voice (the speaker's words, a gesture, a dry line) goes on top of that, never in its place. When it has to be cut to fit (a brief's 320 characters), cut flavour first; the reason is the last thing to go, and it never goes. Say what a clue means ("the ledger went upstairs, out of the auditors' reach"), not only the clue. Don't invent what the job hasn't decided (who did it and why): flag it for the job to settle.
+
 The three versions of the Book note:
 
 | Step | Text |
@@ -139,6 +141,7 @@ The brief is the first thing read on every job. Write it as the client or fixer 
 - **Pacing:** set up the job and the catch quickly. A dry line can close the brief, and it has to be set up by what came before: if the joke is about falling in, the crew has been put by the water.
 - **Grounding:** anchor it in a concrete place or thing (the slip, the boards, the shutter, the van), and make the crew's part clear with one or two things to do, not a stack of imperatives.
 - **The timeline is clear:** what is already happening, what the crew does and when.
+- **Who, what and why (2026-12-15):** after one read, a new player can answer three questions. Who wants this? What does the crew do? Why does it matter: what the client gets, or what it sets up? A prep job names the big job it serves ("so the night guard is short a man when we go for the vault"). Say who the other people are to the crew (in the way, owed a favour, on our side). A detail the player can't connect to those three answers (a form's name, a department, a code) is explained in a few words or cut. Write from the whole job, not from the brief alone: the job file's header says what the job is really about, and the brief has to carry that.
 
 Before: "the Ferryman needs a shore-side watch while his boat waits through a supply window. Keep the reserved landing clear, check authorised approaches and report trouble from dry ground. 'If someone falls in, call the rescue crew; we are not adding you to the cargo.'"
 
