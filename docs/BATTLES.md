@@ -3,6 +3,22 @@
 Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close combat: 2026-12-01) (`src/core/fight.js`, `runfight.js`, `battle.js`, `data/fights.js`, `data/dilemmas.js`, `data/battle.js`). The code and the data files win if this ever disagrees; fix this file when they change. Why each rule is what it is: `DESIGN.md` decision log (`docs/design/2026-11.md`, rows from 2026-11-10 on) and `drafts/SPEC-battle-orders.md` (section 30 is what was settled). Where things live: `CODEMAP.md`.
 
 
+## Who enemies shoot at (2026-12-22, save v143)
+
+`core/fight.js pickTarget`, for every aimed shot and flank as it is drawn (`telegraph`):
+
+1. The protected runner (the technician on a hack) at `FIGHT.protectFocus` (75%); else whoever has the least HP at `FIGHT.targetFocus` (50%); else anyone standing. As before.
+2. **Quiet Company** (born, `data/traits.js` `evade` 0.5): half the picks on them go to someone else, evenly. Never for the protected runner: with it, a steady hack went from 48% won to 58% (a tough technician) or from 18% to 44% (a fragile one).
+3. A pick on someone who doesn't draw fire can be drawn by someone who does. **Loudmouth** (born, `draw` 0.15) and **Over Here** (a passive, `data/builds.js PASSIVES`, Endurance 10, `ability` 0.4 while over `above` half HP) add up on one runner to 55% (`drawOf`). Several runners who draw make one roll at the strongest's chance and share it by their chances, so they never add up to more.
+
+`noticeOf` puts the numbers on the fight's runner (`r.notice`, in `oddsKey`); with nobody holding any, no extra roll is drawn and a fight plays as it did before v143. A fight saved before has no `notice` and plays on without it. Shots held by the cold, and Protect orders, are unchanged.
+
+**The plan says it.** `targetShares` is the same rule worked out as each runner's share at the start of the fight, and `fightview.js aimLine` says who gets the most and why, and who else draws fire, under the chance of losing someone, on every job. `tests/drawfire.test.js` holds the shares to the rolls.
+
+**Passives** are the always-on kind in the five shared slots: no uses, nothing to trigger. Over Here is the first.
+
+Measured: `scripts/sim-draw-fire.mjs`, `docs/sims/draw-fire-2026-12-22.md`. Stacked on a tough runner on steady: 52% of the shots (15% without), won 85% (80%), and one runner taking four shots in five in 15% of fights. Tests: `tests/drawfire.test.js`.
+
 ## The shotgun's pieces (2026-12-17, save v134)
 
 Slug, Knocked Back and Both Barrels (the owner's picks of 2026-12-16; the looks and the open rules questions were Claude's picks on the owner's "go with your picks", 2026-12-17; the Ability Lab's `slug.js`, `knockedback.js`, `bothbarrels.js`). Moves in `data/builds.js`, flagged `shotgun`: offered only after `SHOTGUN_JOBS` (2) jobs on the inside team carrying a shotgun (`op.track.shotgun`, counted in `core/mission.js`), and played only with a shotgun in hand (`core/fight.js` `playable`). Each fires by itself; none is ordered.

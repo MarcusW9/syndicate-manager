@@ -20,6 +20,7 @@
 //                 melee (a close weapon: bare hands; save v95), close (the enemy group they are in among, or null), closeRoll, closeHit
 //                 (a close attack's roll bonus and base hit: closeBonus), fuse, corner (Short Fuse, Corner Fighter: +1 to the attack roll),
 //                 lone: { hit, nerve }|null (Lone Wolf: added while they are the only runner in the fight, aloneIn),
+//                 notice: { draw, ability, above, evade }|null (whom enemies aim at: noticeOf, save v143),
 //                 born: { packNerve, synthHit, wornHit, freshHit }|null (the born traits after Lone Wolf, 2026-12-10: bornFight; save v121),
 //                 duel: { hit, nerve }|null (the Duelist, fighting close: duelIn; save v121),
 //                 sapper: { heat, used }|null (the Sapper carrying charges: the charge in round 1; save v127),
@@ -32,7 +33,7 @@
 // lowest seat (crew order).
 
 import { FIGHT, LINER, CRYO, ENEMIES, ENEMY_HIT, SITE_ENEMIES, COUNT_BY_THREAT, TOUGHNESS_BY_THREAT, TOUGHNESS, OPPOSITION, CLOCKS, FIGHTS, THREATS, FIGHT_RECIPES } from '../data/fights.js';
-import { MOVES, PAYLOADS, buildMoves } from '../data/builds.js';
+import { MOVES, PAYLOADS, PASSIVES, buildMoves } from '../data/builds.js';
 import { GEAR } from '../data/gear.js';
 import { buildOf, immuneTo, offTarget } from './builds.js';
 import { specEffect } from './specialisations.js';
@@ -195,6 +196,7 @@ export function runnerOf(op, approach, seat = 0) {
     lone: loneWolf(op) ? { hit: loneWolf(op).loneHit, nerve: loneWolf(op).loneNerve } : null, // Lone Wolf (2026-12-09): read by aloneIn
     grenadier: grenadier(op), // Grenadier (a born trait, 2026-12-11): their Frost Grenade goes off twice ('throw' in playRound)
     born: bornFight(op), // Pack Animal, Machine Hater, Finisher (2026-12-10): packIn, bornHit
+    notice: noticeOf(op, build), // Loudmouth, Over Here, Quiet Company (2026-12-22): pickTarget. Missing in a fight saved before v143: no effect
     duel: melee && specEffect(op, 'duelist') ? { hit: specEffect(op, 'duelist').duelHit, nerve: specEffect(op, 'duelist').duelNerve } : null, // the Duelist (2026-12-10): duelIn
     sapper: specEffect(op, 'sapper') && carriedOf(op).some((i) => i.type === 'charges') ? { heat: specEffect(op, 'sapper').heat, used: false } : null, // the Sapper (2026-12-11): sapperCharge
     fire: specEffect(op, 'firestarter') ? { more: specEffect(op, 'firestarter').burnMore } : null, // the Firestarter (2026-12-11): `put` and `fall`
@@ -617,11 +619,24 @@ function draw(b, e, rng) {
 }
 
 /**
- * Whom an enemy's shot or flank goes for (drafts/PROPOSAL-draw-fire.md, a prototype: no runner in the game carries `notice` yet).
- * First the pick as ever: the protected runner (protectFocus), else the lowest HP (targetFocus), else anyone standing. Then, only when
- * someone standing has a `notice`, one more roll each way: `evade`, the chance a pick on them goes to someone else instead (never the technician at the hack: everyone can see who that is); `draw`, the
- * chance a pick on somebody else comes to them instead (one roll however many draw: the strongest's chance, then evenly between them).
- * `above`: they draw only while over this share of their HP. With no `notice` in the crew it draws exactly what it always did.
+ * What a runner does to whom enemies aim at (2026-12-22, save v143): { draw, ability, above, evade }, or null for nearly everyone. `draw` is
+ * Loudmouth's (born), `ability` and `above` Over Here's (a passive, data/builds.js), `evade` Quiet Company's (born). Read by pickTarget.
+ */
+export function noticeOf(op, build = buildOf(op)) {
+  const draw = bornFx(op, 'loudmouth')?.draw ?? 0;
+  const evade = bornFx(op, 'quiet_company')?.evade ?? 0;
+  const n = (build?.passives ?? []).map((id) => PASSIVES[id]?.notice).find(Boolean);
+  return draw || evade || n ? { draw, ability: n?.ability ?? 0, above: n?.above ?? 0, evade } : null;
+}
+/** The chance this runner draws a shot meant for a crewmate, now: the born part, and the ability's on top while over `above` of their HP. */
+export const drawOf = (r) => Math.min(1, (r.notice?.draw ?? 0) + (r.notice?.ability && r.hp > r.max * r.notice.above ? r.notice.ability : 0));
+
+/**
+ * Whom an enemy's shot or flank goes for. First the protected runner (protectFocus), else the lowest HP (targetFocus), else anyone standing.
+ * Then, only when someone standing has a `notice`, one more roll each way: `evade`, the chance a pick on them goes to someone else instead
+ * (never the technician at a hack: everyone can see who that is); and `drawOf`, the chance a pick on somebody else comes to them. However many
+ * draw, it is one roll at the strongest's chance, shared between them by their chances, so two never add up. With no `notice` it draws
+ * from rng exactly as it did before v143. targetShares below is the same rule worked out: change both together.
  */
 function pickTarget(b, rng) {
   const up = standing(b);
@@ -632,12 +647,13 @@ function pickTarget(b, rng) {
   else if (rng() < FIGHT.targetFocus) t = lowestHp(up);
   else t = up[Math.floor(rng() * up.length)];
   if (t !== prot && t.notice?.evade && up.length > 1 && rng() < t.notice.evade) { const rest = up.filter((r) => r !== t); t = rest[Math.floor(rng() * rest.length)]; }
-  const loud = up.filter(drawsFire);
-  if (loud.length && !loud.includes(t) && rng() < drawChance(loud)) t = loud[Math.floor(rng() * loud.length)];
+  const loud = up.filter((r) => drawOf(r) > 0);
+  if (loud.length && !loud.includes(t) && rng() < Math.max(...loud.map(drawOf))) {
+    let at = rng() * loud.reduce((n, r) => n + drawOf(r), 0);
+    t = loud.find((r) => (at -= drawOf(r)) < 0) ?? loud.at(-1);
+  }
   return t.id;
 }
-const drawsFire = (r) => !!r.notice?.draw && r.hp > r.max * (r.notice.above ?? 0);
-const drawChance = (loud) => Math.max(...loud.map((r) => r.notice.draw));
 /**
  * The chance each standing runner is the one an enemy goes for, right now: [{ id, share }], adding up to 1. pickTarget's rule worked out
  * instead of rolled, so the planning read can say who will be shot at (tests/drawfire.test.js holds the two together). Never draws.
@@ -655,11 +671,12 @@ export function targetShares(b) {
     const sum = lost.reduce((a, x) => a + x, 0);
     p = p.map((x, i) => x - lost[i] + (sum - lost[i]) / (n - 1));
   }
-  const loud = up.filter(drawsFire);
-  if (loud.length) {
-    const c = drawChance(loud);
-    const others = p.reduce((a, x, i) => a + (loud.includes(up[i]) ? 0 : x), 0);
-    p = p.map((x, i) => (loud.includes(up[i]) ? x + (c * others) / loud.length : x * (1 - c)));
+  const draws = up.map(drawOf);
+  const c = Math.max(...draws);
+  if (c > 0) {
+    const sum = draws.reduce((a, x) => a + x, 0);
+    const others = p.reduce((a, x, i) => a + (draws[i] ? 0 : x), 0);
+    p = p.map((x, i) => (draws[i] ? x + (c * others * draws[i]) / sum : x * (1 - c)));
   }
   return up.map((r, i) => ({ id: r.id, share: p[i] }));
 }
@@ -2614,7 +2631,7 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, r.medkit ?? null, r.suture ?? 0, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.refreshed ?? false, r.rendRound ?? 0, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0, r.shotgun ?? false, r.stepOut ?? null, ...(r.notice ? [r.notice] : [])]),
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0, r.shotgun ?? false, r.stepOut ?? null, r.notice ?? null]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.lookout ?? false, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null,

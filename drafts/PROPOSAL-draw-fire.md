@@ -1,6 +1,6 @@
 # Traits that change who enemies shoot at
 
-2026-12-22. **Stage 1: designed and measured, nothing in the game yet. Waiting for the owner's pick.** Names are drafts.
+**Built 2026-12-22, changed by the owner:** Loudmouth toned down from 25% to 15%, and the stronger effect made an ability you pick (Over Here, 40% while over half HP) that adds to it on one runner, instead of the Wall. Quiet Company as proposed. What the game does now: `docs/BATTLES.md` "Who enemies shoot at". The rest of this file is the proposal as it was shown.
 
 The owner: tough runners at the front is "only how it looks for now; there should be traits which lead to drawing fire etc". So where a runner stands stays picture only, and traits decide who draws fire.
 

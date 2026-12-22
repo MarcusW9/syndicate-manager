@@ -3,8 +3,8 @@
 // them. Every number is a first value, named and in one place, for the owner to tune by feel (2.6.5); nothing in core hard-codes one.
 //
 // A runner's build is { moves, payload, passives } (`op.build`, save v127, 2026-12-12: five shared slots): `moves` the ids of the moves
-// they hold, in the order learned; `payload` one id or null (one payload at most); `passives` reserved for the always-on kind still to
-// come (empty). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v127 it was
+// they hold, in the order learned; `payload` one id or null (one payload at most); `passives` the ids of the always-on kind
+// (PASSIVES, 2026-12-22). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v127 it was
 // { move, payload }, one of each; `buildMoves` still reads that older form (the tests' and sims' shorthand). The two axes stay
 // independent: a move is the DELIVERY (how it gets there), a payload is what a hit CARRIES. They never name each other; the
 // combination comes from the rules.
@@ -359,6 +359,19 @@ MOVES.chainReaction = {
   slot: 'move', needs: { combat: 9, tech: 10 },
   desc: 'Once a fight, when a burning or infected enemy goes down and this runner either dropped it or gave it that status, it bursts. Every other enemy in its group takes half of the hit that dropped it, and armour still takes its share.',
   offer: '{op} knows how to make one enemy’s fall hurt the rest of their group.',
+};
+
+// Passives (2026-12-22, save v143; the owner: Loudmouth "toned down a bit and then the same stronger effect also be an actual ability you select
+// so u can stack it"): always on, no uses, nothing to trigger. `notice`: what it does to whom enemies aim at (core/fight.js noticeOf, pickTarget):
+// `ability` is the chance a shot meant for a crewmate comes to them instead, while over `above` of their HP. It adds to Loudmouth's
+// (data/traits.js). Numbers measured in docs/sims/draw-fire-2026-12-22.md. The name is a draft.
+export const PASSIVES = {
+  overHere: {
+    id: 'overHere', name: 'Over Here', slot: 'passive', needs: { endurance: 10 },
+    notice: { ability: 0.4, above: 0.5 },
+    desc: 'In a fight, a 40% chance to draw each enemy shot meant for a crewmate. Stops at half HP or below. Loudmouth adds its 15% on top.',
+    offer: '{op} can take a hit and knows it. A bit of shouting at the right moment, and the guns turn that way instead of at the rest of the crew.',
+  },
 };
 
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4). They replaced Joss's offers (slice 3-ii-b, 2026-11-17,
