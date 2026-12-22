@@ -29,4 +29,9 @@ Target: a verdict kappa of at least 0.7, owner against judge.
 
 What the runs found hard: whether a line that never says what its button does is P = 0 or P = 1 when it is also nearly empty; P for a line in code words that is neither empty nor misleading; L = 0 or L = 1 for a 60-word run-on sentence against a 120-word wall. To settle after the owner's scores, not before, so this round stays one rubric.
 
-**The owner against the judge:** waiting for `owner.csv`.
+**The owner against the judge (2026-12-22).** The owner scored all 30 by verdict. Verdict kappa 0.47 against run 1 and 0.36 against run 2 (round 1 was 0.31), still short of 0.7. On ship or not ship alone, the owner and run 1 agree on 21 of 30.
+
+1. **Card text: the owner wants no pronoun subject and the plain effect first.** Five game lines the judge shipped or passed as Fix, the owner marked Fix or Rewrite for "they", "their", "ours" or "it" on a trait, gear or room card (M02, M14, M15, M18) or for odd flavour ("a curtain each if you are lucky", M01). The owner's fixes: "Knows the Docks inside and out", "Receives +1 on a roll with two others", "Provides cover for two", "Provides half cover". The rubric has no rule for this.
+2. **The owner's Rewrite means "I'd redo it"**, not only "broken": four lines the judge called Fix the owner called Rewrite (M02, M15, M19, M23). Ship against not ship is what decides shipping; Fix against Rewrite costs kappa without changing what happens to the line.
+3. **Small faults the owner lets through:** an em dash (M28: "better with no em dash", Ship), a stop-start descriptive line (M30, Ship), a bare "×2" chip (M26, Ship). And a menu that doesn't exist (M03, Ship), which only the code can tell.
+4. **Flavour on defences:** the owner wanted "close to the raiders" and "Park someone here" cut to "Provides half cover" / "Provides full cover" (M22, M25), lines the judge shipped.

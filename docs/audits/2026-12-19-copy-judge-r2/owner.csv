@@ -19,13 +19,13 @@ M17,teaching,"a hall's building view, defences",the window post,Sandbags on a fr
 M18,teaching,"a runner's page, a trait card",a trait about heat,"Once a job, when one of their rolls fails and would draw heat, it draws 1 less.",R,'IT DRAWS 1 LESS': don't say 'it' (verdict read as R)
 M19,teaching,"a hall's building view, add a room",the canteen,"A long table and a rice cooker that's always on, where the crew eats together after work, and anyone who lives in this hall shakes off fatigue 50% faster while they're home, which helps most in a busy week when the same runners go out on job after job.",R,flow is off and unnatural
 M20,teaching,"a hall's building view, a dorm upgrade",the Pods upgrade,"Sleep pods with frosted doors. Whoever sleeps here rests twice as fast, and injuries heal twice as fast too.",R,rewrite: 'Whoever sleeps here rests twice as fast and heals from injuries twice as fast'
-M21,teaching,"the plan, the overwatch slot",who can take overwatch,Only someone carrying a rifle (combat counts) or a drone (tech counts). Gear goes on from their page on the Crew screen.,,
-M22,teaching,"a hall's building view, defences",the gate post,"A guard post right by the front gate. Park someone here for half cover, close to the raiders as they come through.",,
-M23,teaching,"a hall's building view, defences",the wall section,"A solid stretch of inner wall. It gives no cover, but nobody can stand where it is during a raid.",,
-M24,teaching,"tip, the top bar",the Continue button,Every day counts when the rent is due.,,
-M25,teaching,"a hall's building view, defences",the window post,"A window at the front of a building, with sandbags on the sill. Park someone here and they fight from full cover when a raid comes.",,
-M26,label,"a hall's building view, a room chip",the sickbay's effect chip,Heal ×2 · residents · home only,,
-M27,teaching,"a hall's building view, add a room",the sickbay,Two beds and a drug cabinet. Anyone who kips here mends twice as quick while they're in.,,
-M28,teaching,"a hall's building view, defences",the gate post,A guard post by the front gate — whoever stands here gets half cover.,,
-M29,teaching,"a hall's building view, add a room",the sickbay,"Two beds, a drug cabinet and a good lamp. Anyone who lives in this hall heals from injuries twice as fast while they're home.",,
-M30,teaching,"a hall's building view, add a room",the lookout,The lookout. A stool and a window. You see the whole street. Raids get spotted a day early.,,
+M21,teaching,"the plan, the overwatch slot",who can take overwatch,Only someone carrying a rifle (combat counts) or a drone (tech counts). Gear goes on from their page on the Crew screen.,R,not clear to me
+M22,teaching,"a hall's building view, defences",the gate post,"A guard post right by the front gate. Park someone here for half cover, close to the raiders as they come through.",F,does 'close to the raiders' actually have an impact? Probably just say 'provides half cover'
+M23,teaching,"a hall's building view, defences",the wall section,"A solid stretch of inner wall. It gives no cover, but nobody can stand where it is during a raid.",R,"I don't get this one, I don't see the point"
+M24,teaching,"tip, the top bar",the Continue button,Every day counts when the rent is due.,R,"not sure, could be better"
+M25,teaching,"a hall's building view, defences",the window post,"A window at the front of a building, with sandbags on the sill. Park someone here and they fight from full cover when a raid comes.",F,can we just say 'provides full cover'
+M26,label,"a hall's building view, a room chip",the sickbay's effect chip,Heal ×2 · residents · home only,S,not too bad
+M27,teaching,"a hall's building view, add a room",the sickbay,Two beds and a drug cabinet. Anyone who kips here mends twice as quick while they're in.,R,not sure about 'kips here'
+M28,teaching,"a hall's building view, defences",the gate post,A guard post by the front gate — whoever stands here gets half cover.,S,better with no em dash
+M29,teaching,"a hall's building view, add a room",the sickbay,"Two beds, a drug cabinet and a good lamp. Anyone who lives in this hall heals from injuries twice as fast while they're home.",S,"pretty good, 2"
+M30,teaching,"a hall's building view, add a room",the lookout,The lookout. A stool and a window. You see the whole street. Raids get spotted a day early.,S,good; add '(4 days)'
