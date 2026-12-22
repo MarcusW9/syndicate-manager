@@ -30,7 +30,9 @@
     policeDrone: { size: 19, hover: 9, art: (id) => machinePortrait(id, 'policeDrone', {}).svg }, houndDrone: { size: 24, hover: 0, side: -1, art: () => houndMapMarker(24) } };
   const bare = (svg) => svg.replace(/<rect x="0" y="0" width="64" height="64"[^>]*\/>/g, '').replace(/ (width|height)="SIZE"| class="art portrait"/g, '');
 
-  window.Bodies = ({ svg, crew, seed }) => {
+  window.Bodies = ({ svg, crew, seed, props = [] }) => {
+    // On the tilted map people are smaller, and the map's own things (maps.js) take their turn in depth with them.
+    let K = 1; for (const p of props) { p.at = [p.x0, p.base - FEET * 0.78]; p.wall = true; }
     const tokens = svg.querySelector('.sp-tokens'), all = new Map(), later = []; let time = 0; const after = (ms, f) => later.push({ t: time + ms / 1000, f });
     const litter = document.createElementNS(NS, 'g'); litter.setAttribute('class', 'litter-layer'); tokens.before(litter); // whoever fell stays lying there once the fight is over
     const where = (g) => { const m = new DOMMatrixReadOnly(getComputedStyle(g).transform); return [m.e, m.f]; };
@@ -86,20 +88,20 @@
         if (go) f.base = null; else if (!(u.aimed > time)) { if (low && f.kind === 'gun') f.pose(HUNK, 320); else if (low) f.pose({ legN: 74, legNk: 118, legF: -16, legFk: 92, rr: 16 }, 320); else f.base = null; }
       }
       if (!iced || down) f.update(dt, time + u.off); f.el.classList.toggle('is-left', f.face < 0);
-      u.el.setAttribute('transform', `translate(${u.dx.toFixed(2)} ${(FEET - air * S).toFixed(2)}) scale(${(f.face * S).toFixed(3)} ${S})`);
+      u.el.setAttribute('transform', `translate(${u.dx.toFixed(2)} ${((FEET - air * S) * K).toFixed(2)}) scale(${(f.face * S * K).toFixed(4)} ${(S * K).toFixed(4)})`);
     }
     function machine(u, dt) {
       const m = u.mach, down = u.g.classList.contains('is-down'); u.down = down; u.tilt *= Math.exp(-dt * 7); u.kick *= Math.exp(-dt * 9); u.hop = Math.max(0, u.hop - dt); u.sink += ((down ? 1 : 0) - u.sink) * Math.min(1, dt * 6); u.face ??= -1;
       const walk = u.v > 8 && !m.hover ? Math.abs(Math.sin(time * 11)) * 1.6 : 0, fly = m.hover * (1 - u.sink) + (m.hover && !down ? Math.sin(time * 2.6 + u.off) * 1.1 : 0), breathe = down || m.hover ? 0 : Math.sin(time * 2.2 + u.off) * 0.35;
-      u.el.setAttribute('transform', `translate(0 ${FEET})`); const flip = m.side ? m.side * u.face : 1;
+      u.el.setAttribute('transform', `translate(0 ${FEET * K}) scale(${K})`); const flip = m.side ? m.side * u.face : 1;
       u.hull.setAttribute('transform', `translate(${(-u.face * u.kick * 1.8).toFixed(2)} ${(-fly - walk - breathe + (u.hop ? 2 : 0) + u.sink * (m.hover ? 1 : 3)).toFixed(2)}) rotate(${(u.tilt * -u.face + u.sink * 13).toFixed(1)}) scale(${flip} ${(1 - u.sink * 0.22).toFixed(3)})`);
     }
     // The loose barriers the rules put down for cover (fightstage.js marks) stand up, and take their turn in depth: one in front of a runner
     // hides their legs.
-    let seen = null, walls = [];
+    let seen = null, wasK = 1, walls = [];
     function covers() {
-      const list = [...svg.querySelectorAll('.fs-barrier')]; if (list[0] === seen && list.length === walls.length) return; seen = list[0]; walls.forEach((w) => w.g.remove());
-      walls = list.map((r) => { const [, x, y, a] = /translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)/.exec(r.getAttribute('transform')).map(Number), full = r.classList.contains('fs-barrier--full'), c = Math.abs(Math.cos(a / 57.3)), s = Math.abs(Math.sin(a / 57.3)), l = full ? 16 : 13, w = l * c + 4 * s, deep = l * s * 0.34 + 2.4 * c, h = full ? 12 : 7.5, g = document.createElementNS(NS, 'g'), b = y + 5 + deep / 2;
+      const list = [...svg.querySelectorAll('.fs-barrier')]; if (list[0] === seen && list.length === walls.length && wasK === K) return; seen = list[0]; wasK = K; walls.forEach((w) => w.g.remove());
+      walls = list.map((r) => { const [, x, y, a] = /translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)/.exec(r.getAttribute('transform')).map(Number), full = r.classList.contains('fs-barrier--full'), c = Math.abs(Math.cos(a / 57.3)), s = Math.abs(Math.sin(a / 57.3)), l = full ? 16 : 13, w = l * c + 4 * s, deep = l * s * 0.34 + 2.4 * c, h = (full ? 12 : 7.5) * (K < 1 ? 0.9 : 1), g = document.createElementNS(NS, 'g'), b = y + (K < 1 ? 2.6 : 5) + deep / 2;
         g.setAttribute('class', 'cover'); g.innerHTML = `<ellipse cx="${x}" cy="${b}" rx="${w * 0.62}" ry="2.4" fill="#04060a" opacity=".5"/><rect x="${x - w / 2}" y="${b - h}" width="${w}" height="${h}" fill="#343c4b"/><rect x="${x - w / 2}" y="${b - h - deep}" width="${w}" height="${deep}" fill="#5a657a"/><path d="M${x - w / 2} ${b - h}h${w}" stroke="#8995aa" stroke-width=".6"/><path d="M${x - w / 2} ${b - h * 0.42}h${w}" stroke="#b08f34" stroke-width="1.2" stroke-dasharray="2.4 1.8"/>`; tokens.append(g); return { g, at: [x, b - 6.5], wall: true }; });
     }
     // Two fighters in reach of each other stand almost on one spot; side by side their bodies would hide one another. The picture (never the
@@ -107,7 +109,7 @@
     let last = null, head = [1, 0];
     function apart(dt) {
       const up = [...all.values()].filter((u) => !u.down && !u.g.classList.contains('fs-hidden')); for (const u of up) u.want = 0;
-      for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) { const a = up[i], b = up[j], need = (a.mach?.size > 25 || b.mach?.size > 25) ? 24 : 17, dy = Math.abs(a.at[1] - b.at[1]); if (dy > 15) continue; let dx = b.at[0] - a.at[0]; const side = Math.abs(dx) < 0.6 ? (a.ours ? -1 : 1) : Math.sign(dx), gap = need * (1 - (dy / 15) ** 2 * 0.5) - Math.abs(dx); if (gap > 0) { a.want -= side * gap / 2; b.want += side * gap / 2; } }
+      for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) { const a = up[i], b = up[j], need = (a.mach?.size > 25 || b.mach?.size > 25) ? 24 * K : 17 * K, dy = Math.abs(a.at[1] - b.at[1]); if (dy > 15) continue; let dx = b.at[0] - a.at[0]; const side = Math.abs(dx) < 0.6 ? (a.ours ? -1 : 1) : Math.sign(dx), gap = need * (1 - (dy / 15) ** 2 * 0.5) - Math.abs(dx); if (gap > 0) { a.want -= side * gap / 2; b.want += side * gap / 2; } }
       // Out of a fight the game walks the crew as a tight knot, which bodies would turn into a heap: they go in file instead, along the way
       // they are heading.
       const walk = !svg.classList.contains('is-fight'), n = up.length; if (walk && n) { const mid = [0, 1].map((i) => up.reduce((t, u) => t + u.at[i], 0) / n); if (last && dt) { const d = [mid[0] - last[0], mid[1] - last[1]], v = Math.hypot(...d); if (v / dt > 8) { const e = Math.min(1, dt * 5); head = [head[0] + (d[0] / v - head[0]) * e, head[1] + (d[1] / v - head[1]) * e]; } } last = mid;
@@ -117,7 +119,7 @@
       for (const u of up) if (u.v < 6 && !(u.aimed > time) && !u.f?.clip) { let near = null, d = 1e9; for (const o of up) if (o.ours !== u.ours) { const e = Math.hypot(o.at[0] - u.at[0], o.at[1] - u.at[1]); if (e < d) { d = e; near = o; } } if (near) { const x = near.at[0] + near.sx - u.at[0] - u.sx; if (Math.abs(x) > 5) { if (u.f) u.f.face = Math.sign(x); else u.face = Math.sign(x); } } }
     }
     function tick(dt) {
-      time += dt; for (const x of later.filter((l) => l.t <= time)) { later.splice(later.indexOf(x), 1); x.f(); }
+      time += dt; const tilt = svg.classList.contains('tilt'); K = tilt ? 0.78 : 1; for (const x of later.filter((l) => l.t <= time)) { later.splice(later.indexOf(x), 1); x.f(); }
       const live = [...tokens.children]; for (const g of live) if (g.classList.contains('sp-token') && !g.classList.contains('has-mini') && !g.classList.contains('fs-knot')) add(g); for (const [id, u] of all) if (!u.g.isConnected) { all.delete(id); if (u.down) { u.m.setAttribute('transform', `translate(${u.at[0] + (u.sx ?? 0)} ${u.at[1]})`); u.m.setAttribute('class', 'mini litter'); litter.append(u.m); } }
       covers();
       for (const u of all.values()) {
@@ -126,7 +128,8 @@
       }
       apart(dt);
       // whoever stands lower on the map is nearer: drawn last. The fallen lie under everyone.
-      const order = [...all.values(), ...walls].sort((a, b) => (!!b.down - !!a.down) || a.at[1] + (a.sy ?? 0) - b.at[1] - (b.sy ?? 0)); if (order.some((u, i) => order[i + 1] && u.g.compareDocumentPosition(order[i + 1].g) & Node.DOCUMENT_POSITION_PRECEDING)) for (const u of order) tokens.append(u.g);
+      if (tilt) for (const p of props) if (p.see) { const hid = [...all.values()].some((u) => { const x = u.at[0] + (u.sx ?? 0), y = u.at[1] + (u.sy ?? 0) + FEET * K; return y < p.base && y - 9 > p.top && x + 5 > p.x0 && x - 5 < p.x1; }); if (hid !== p.hid) { p.hid = hid; p.g.classList.toggle('is-through', hid); } }
+      const flat = (u) => (tilt ? 0 : +!!u.down), order = [...all.values(), ...walls, ...(tilt ? props : [])].sort((a, b) => (flat(b) - flat(a)) || a.at[1] + (a.sy ?? 0) - b.at[1] - (b.sy ?? 0)); let next = null; for (const u of order.reverse()) { if (u.g.nextSibling !== next || u.g.parentNode !== tokens) tokens.insertBefore(u.g, next); next = u.g; }
     }
     return { step, tick, all };
   };

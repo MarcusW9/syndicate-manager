@@ -32,6 +32,17 @@ The page switches between bodies and today's portraits at any moment of the same
 - The fallen are fainter, drop their weapon, and stay on the ground after the fight.
 - Poses for the pistol (both hands), the bow (drawn, then loosed) and the Liner (held as a rifle). Bodies for the hound, the police drone and armoured corporate security.
 
+## Round three (the same day): the maps redrawn
+
+Owner: "The guys are quite big on this and sit weird in the map, as part of this redesign could we look at maybe bringing the map itself up to par?", then "Mock up those two maps in the new style".
+
+- `maps.js` draws the office floor and the Kidnap Rescue street from a slight tilt: everything with height shows a front. The ground plan is the site's own, so every wall, door, desk and piece of cover keeps its footprint and the fights play out the same. Height is drawn straight up the screen.
+- Bodies are 0.78 of their size on the old map, against doors about 25 units tall. The machines shrink with them.
+- Things take their turn in depth with the bodies. Inside walls are cut to waist height, glass is seen through, and anything tall fades to 0.4 while it covers someone.
+- Office Data Pull's far end stays dark, as in the game. Cars are bigger than the game's; the van, lamps and shop fronts are looks only.
+- Checked at 390x844 and 844x390: both fights play to the end with no page errors. Frame rate at the busiest round, desktop browser: 56 to 60 with the new maps, 59 to 60 with the old. Not tried on a phone.
+- Both maps are drawn by hand here. For the game each kind of shape and furniture would be drawn once (about 35 and 54 kinds), so generated floors get it too. Not proven yet: a generated floor drawn that way, night and rain, and the rifle's perch on a tilted roof.
+
 ## To solve before building
 
 - A swarm would stay the one marker it is now; none is shown here.
