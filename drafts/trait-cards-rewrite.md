@@ -1,6 +1,6 @@
 # Trait cards: before and after (2026-12-22)
 
-The writer rewrote all 31 trait cards in the card style (no "they", bare numbers, one plain sentence per effect, no em dashes). The copy judge checked each against the code: every fact matches. Six it marked Fix were tidied (marked ✎), and three that leaned on "part of the trouble" now say it plainly. Nothing is in the game until approved.
+The writer rewrote all 31 trait cards in the card style (no "they", bare numbers, one plain sentence per effect, no em dashes). The copy judge checked each against the code: every fact matches. Six it marked Fix were tidied (marked ✎), and three that leaned on "part of the trouble" now say it plainly. Approved by the owner and put in the game, 2026-12-22.
 
 | Trait | Now in the game | Proposed |
 | --- | --- | --- |
