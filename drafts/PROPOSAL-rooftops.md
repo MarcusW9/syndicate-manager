@@ -43,6 +43,45 @@ It is personal, between two runners. The rule that rival tongs hold no grudge st
 
 So clashes alone would give about one rooftop a year. The table above gives up to five, about one every ten weeks. It will be a bit fewer in play, since a runner can leave or be hurt before the day. The careful player walks away from nearly half the meetings; a bolder one would clash more.
 
+## Off screen: talk between runners
+
+Owner, 2026-12-22: "encounters off screen like they chatting rubbish about each other or even respect each other and challenge to a fight". The rest of this section is proposed, and its numbers are guesses to be set by a sim.
+
+Runners live in the same city, so they run into each other when nobody is working. Now and then one of ours and one of another tong's have a moment, told in a line or two.
+
+**What sets one off** (always something the player can look back and see):
+- they met on a job, or have unfinished business
+- the Anchor's Book put them close together, or one passed the other
+- one of them used to be in the other's tong
+- one of them just did something the street noticed
+- they live in the same district (the weakest reason, for small talk only)
+
+**What happens.** Each moment moves the pair one step, warmer or colder:
+
+| Pair | Reached by | What it can lead to |
+| --- | --- | --- |
+| Strangers | | a first moment, either way |
+| **Needle** | trash talk, a boast, a joke at their expense | more needle, or it cools off by itself |
+| **Unfinished business** | needle that kept going, or a bad meeting on a job | a challenge, from either side |
+| **Respect** | a kind word, help given, a good split, a close fight | a friendly challenge, easier signing |
+
+**Draft lines** (for the owner to rewrite):
+- Needle: "{rival} has been telling the noodle bar that {runner} only opens doors somebody else unlocked."
+- Ours starts it: "{runner} did an impression of {rival} at the night stalls. It was a good one. {rival} was two tables away."
+- Respect: "{rival} asked how {runner}'s arm was healing. Nobody had told {rival} about the arm."
+- Challenge from needle: "{rival} says to say it on a roof."
+- Challenge from respect: "{rival} wants to know which of them is better. No bad blood. Loser buys dinner."
+
+**Who does it.** Traits lean it: a Hothead needles and rises to it, a calm runner lets it go. Our own runner can be the one who starts it.
+
+**Where it shows.** Small moments go in Monday's Word and on both runners' pages, and never stop the game. Only a challenge is a message with a choice. While there is needle, the player can have a word with their runner to end it (a small loyalty cost, as with "drop it"), or leave it alone.
+
+**Limits:**
+- About one moment a fortnight across the whole crew, and one challenge a month at most, job clashes included.
+- Two or three live pairs at a time, so the same names come back and the player learns them.
+- Talk alone changes no roll, pay, heat or place on the table.
+- It stays about work and pride: never family, looks, where someone is from or a dead crewmate.
+
 ## The choice
 
 - **Let them go:** they are out that night, with no job that day.
@@ -87,7 +126,7 @@ Respect and rivalry are kept in the same shape as the agreed ties (`{ id, kind }
 
 ## Slices
 
-1. **Unfinished business.** The line on both pages, the message, the choice and its cost. "Let them go" is settled by a quick roll and a short report. *Small to medium; save bump. Shows whether the story lands before any fight is built.*
+1. **Unfinished business and talk.** The off-screen moments, the line on both pages, the message, the choice and its cost. "Let them go" is settled by a quick roll and a short report. *Medium; save bump. Shows whether the story lands before any fight is built.*
 2. **The fight.** A rooftop to stand on, the rival as a single opponent, the knockout rule, the odds, the finish. *Large.*
 3. **Rivals use abilities and gear.** Then **three against three**. *Large.*
 4. **Prove it** (two runners close together on the Anchor's Book; a win raises fame and form, never the rank itself) and **Practice** (our own runners or a friendly tong; growth only, nothing else at stake). *Small each, on the same fight.*
@@ -96,6 +135,6 @@ Contested jobs, once built, become a second source: a named house at the same do
 
 ## For the owner to settle
 
-1. **Do all four outcomes leave unfinished business, or only the clashes?** Recommended: all four. Clashes alone come to about one a year.
+1. **Do all four outcomes leave unfinished business, or only the clashes?** Recommended: all four. Clashes alone come to about one a year. Off-screen talk adds more either way.
 2. **Slice 1 on its own first?** Recommended: yes.
 3. **Now, or after the playtest?** Contested jobs and ties are both waiting for it. Recommended: slice 1 can go now, since it adds little; slice 2 waits for the fight look to finish, because both change the same drawing code.
