@@ -43,6 +43,15 @@ Owner: "The guys are quite big on this and sit weird in the map, as part of this
 - Checked at 390x844 and 844x390: both fights play to the end with no page errors. Frame rate at the busiest round, desktop browser: 56 to 60 with the new maps, 59 to 60 with the old. Not tried on a phone.
 - Both maps are drawn by hand here. For the game each kind of shape and furniture would be drawn once (about 35 and 54 kinds), so generated floors get it too. Not proven yet: a generated floor drawn that way, night and rain, and the rifle's perch on a tilted roof.
 
+## Round four (the same day): the yard, a wider view, better idling
+
+Owner: "the crates are way too small compared to guys", "Im happy for it to be zoomed out a bit more", "they should probably be crouching behind cover if in it and looking like they're aiming in some cases".
+
+- The pound (Impounded) is redrawn too. The rules' 27-by-14 crates are too small to be containers, so each row, or pair of rows, is drawn as one container 58 long and 28 tall on the same ground. The gaps drawn shut are 4 to 10 units wide. Nobody stands in one in this fight, but the rules still allow it: the built version should join the crates in `src/data/sites.js` as well, with cover and routes checked.
+- The fight camera stands a fifth further back in every fight (a build patch on `frameFight`; close-ups are unchanged). Bodies are 0.74 of their old-map size.
+- Idling reads the cue's own `cover` and `stance`. In cover: down on a knee, gun close, up to aim at the nearest opponent for about four seconds in six; told to hunker, they stay down. In the open: standing and aiming, with short rests. Barriers are taller on the new maps, and nobody turns their back on their own.
+- Checked: all four fights play to the end with no page errors.
+
 ## To solve before building
 
 - A swarm would stay the one marker it is now; none is shown here.

@@ -32,7 +32,7 @@
 
   window.Bodies = ({ svg, crew, seed, props = [] }) => {
     // On the tilted map people are smaller, and the map's own things (maps.js) take their turn in depth with them.
-    let K = 1; for (const p of props) { p.at = [p.x0, p.base - FEET * 0.78]; p.wall = true; }
+    let K = 1; for (const p of props) { p.at = [p.x0, p.base - FEET * 0.74]; p.wall = true; }
     const tokens = svg.querySelector('.sp-tokens'), all = new Map(), later = []; let time = 0; const after = (ms, f) => later.push({ t: time + ms / 1000, f });
     const litter = document.createElementNS(NS, 'g'); litter.setAttribute('class', 'litter-layer'); tokens.before(litter); // whoever fell stays lying there once the fight is over
     const where = (g) => { const m = new DOMMatrixReadOnly(getComputedStyle(g).transform); return [m.e, m.f]; };
@@ -50,18 +50,33 @@
       }
       g.insertBefore(m, g.querySelector(':scope > .fs-hpbar')); g.classList.add('has-mini'); all.set(id, u);
     }
+    // Where the rules say someone has cover, they use it (the cue's stage: a unit's spot and its cover). Behind it they stay down on a knee, gun up
+    // and close, and come up now and then to aim over it at whoever is nearest; told to hunker, they stay down. In the open they stand and aim.
+    let plans = []; const cue = (...c) => { plans = c.filter(Boolean).map((x) => x.stage.units); };
+    const covered = (u) => { for (const p of plans) { const q = p[u.id]; if (q?.at && Math.hypot(q.at[0] - u.at[0], q.at[1] - u.at[1]) < 3) return !!q.cover && q.cover !== 'open'; } return false; };
+    const KNEE = { legN: 86, legNk: 90, legF: -8, legFk: 98 }, DUCK = { legN: 104, legNk: 132, legF: -2, legFk: 116 };
+    function ready(u, o, t) {
+      const foe = u.foe, f = u.f, low = u.g.classList.contains('fs-hunker'), cov = low || covered(u); u.low = cov; if (!foe) return false;
+      const x = foe.at[0] + (foe.sx ?? 0) - u.at[0] - (u.sx ?? 0), a = clamp(Math.atan2(foe.at[1] - u.at[1], Math.max(6, Math.abs(x))) * 57.3, -38, 38), c = (t + u.off * 1.7) % 6.2, b = Math.sin(t * 2.3), near = Math.hypot(x, foe.at[1] - u.at[1]) < 26;
+      if (f.kind === 'nun') { if (!cov) return false; f.whirl = 0; const up = !low && c > 4; Object.assign(o, up ? KNEE : DUCK, { rr: up ? 14 : 24, head: up ? -8 + 7 * Math.sin(t * 1.4) : -14, armN: 58 + 3 * b, armNe: 92, armF: 46, armFe: 96 }); return true; }
+      const up = !low && (near || c > 2.4), gx = f.hold === 'pistol' ? 25 : 14;
+      if (cov) Object.assign(o, up ? KNEE : DUCK, up ? { rr: 7 + a * 0.1, gx, gy: 6 + b * 0.6, ga: a + b * 1.1, head: a * 0.2, pump: f.hold === 'bow' ? 13 : 0 } : { rr: 24 + b, gx: 9, gy: 19 + b * 0.6, ga: f.hold === 'bow' ? 34 : -46, head: -15 + 5 * Math.sin(t * 0.9 + u.off) });
+      else if (c > 1.5) Object.assign(o, { legN: 40, legNk: 34 + 2 * b, legF: -32, legFk: 16, rr: 6 + a * 0.1, gx, gy: 7 + b * 0.8, ga: a + b * 1.4, head: a * 0.2, pump: f.hold === 'bow' ? 13 : 0 });
+      else Object.assign(o, { legN: 34, legNk: 32 + 2 * b, legF: -28, legFk: 20, rr: 7, gx: 11, gy: 16 + b, ga: 30, head: 5 * Math.sin(t * 1.7) });
+      return true;
+    }
     // Between turns: weight goes from foot to foot, the head looks about, and the nunchaku is swung in slow turns and caught again.
     function idle(u, o, t) {
-      if (u.down) return; const w = Math.sin(t * 1.5), b = Math.sin(t * 3.1); o.legN += 7 * w; o.legNk += 9 * Math.max(0, w) + 3 * b; o.legF += 6 * w; o.legFk += 9 * Math.max(0, -w); o.rr += 3 * w; o.head += 9 * Math.sin(t * 0.63 + u.off) * Math.max(0, Math.sin(t * 0.31));
+      if (u.down || ready(u, o, t)) return; const w = Math.sin(t * 1.5), b = Math.sin(t * 3.1); o.legN += 7 * w; o.legNk += 9 * Math.max(0, w) + 3 * b; o.legF += 6 * w; o.legFk += 9 * Math.max(0, -w); o.rr += 3 * w; o.head += 9 * Math.sin(t * 0.63 + u.off) * Math.max(0, Math.sin(t * 0.31));
       if (u.f.kind !== 'nun') { if (u.f.hold === 'pistol') { o.gx += 6; o.ga += 14; } o.gy += 2.4 * b; o.ga += 5 * Math.sin(t * 0.8 + 1); return; }
       const c = t % 5.4, spin = c < 3.3; if (!u.swinging) u.f.whirl = spin ? 560 + 160 * w : 0; const k = c * 3.4;
       if (spin) Object.assign(o, { armN: 66 + 16 * Math.sin(k), armNe: 48 + 16 * Math.cos(k), armF: 34 + 6 * w, armFe: 62 }); else Object.assign(o, { armN: 40 + 5 * b, armNe: 96, armF: 52, armFe: 88 });
     }
     const look = (u, q) => { const dx = q[0] - u.at[0]; if (u.f && Math.abs(dx) > 1.5) u.f.face = Math.sign(dx); else if (u.mach && Math.abs(dx) > 1.5) u.face = Math.sign(dx); return clamp(Math.atan2(q[1] - u.at[1], Math.abs(dx)) * 57.3, -52, 52); };
     const out = (u) => u.down || u.g.classList.contains('is-down'); // whoever is on the ground stays there, whatever the shot in flight says
-    const aim = (u, q) => { if (out(u)) return; const a = look(u, q); if (u.mach) { u.kick = 1; return; } if (u.f.kind === 'gun') { u.aimed = time + 1.1; if (u.f.hold === 'bow') after(170, () => { u.f.vel.pump = 0; if (u.f.base) u.f.base.pump = 0; }); u.f.pose({ pump: u.f.hold === 'bow' ? 17 : 0, gx: u.f.hold === 'pistol' ? 26 : 14, gy: 8, ga: a, rr: a * 0.12 + 5, legN: 38, legNk: 34, legF: -34, legFk: 12, head: a * 0.2 }, 900); } };
+    const aim = (u, q) => { if (out(u)) return; const a = look(u, q); if (u.mach) { u.kick = 1; return; } if (u.f.kind === 'gun') { u.aimed = time + 1.1; if (u.f.hold === 'bow') after(170, () => { u.f.vel.pump = 0; if (u.f.base) u.f.base.pump = 0; }); u.f.pose({ pump: u.f.hold === 'bow' ? 17 : 0, gx: u.f.hold === 'pistol' ? 26 : 14, gy: 8, ga: a, rr: a * 0.12 + 5, ...(u.low ? KNEE : { legN: 38, legNk: 34, legF: -34, legFk: 12 }), head: a * 0.2 }, 900); } };
     const kick = (u, big) => { if (out(u)) return; if (u.f?.hold === 'bow') return; if (u.mach) { u.kick = 1.4; return; } u.f.vel.gx -= big ? 460 : 260; u.f.vel.ga -= big ? 760 : 360; u.f.vel.rr -= big ? 260 : 90; };
-    const flinch = (u, from, hard) => { if (out(u)) return; if (from) look(u, from); u.m.classList.add('is-lit'); after(70, () => u.m.classList.remove('is-lit')); u.shove = 0.35; if (u.mach) { u.tilt = hard ? 20 : 12; return; } u.f.act([[0, { rr: hard ? -34 : -22, head: -24, gx: 4, gy: 20, ga: 34, armN: 24, armF: -24, legN: 48, legF: -10 }, 1500]], hard ? 0.22 : 0.12); };
+    const flinch = (u, from, hard) => { if (out(u)) return; if (from) look(u, from); u.m.classList.add('is-lit'); after(70, () => u.m.classList.remove('is-lit')); u.shove = 0.35; if (u.mach) { u.tilt = hard ? 20 : 12; return; } u.f.act([[0, { rr: hard ? -34 : -22, head: -24, gx: 4, gy: 20, ga: 34, armN: 24, armF: -24, ...(u.low ? DUCK : { legN: 48, legF: -10 }) }, 1500]], hard ? 0.22 : 0.12); };
     const duck = (u, from) => { if (out(u)) return; look(u, from); if (u.mach) { u.hop = 0.4; return; } u.f.act([[0, { rr: 34, legN: 66, legNk: 104, legF: -24, legFk: 78, head: 10, gy: 18 }, 1300]], 0.22); };
     const swing = (u, ms) => { if (out(u)) return; if (u.f?.kind !== 'nun') return u.f?.act([[0, { gx: 2, ga: -50, rr: -14 }, 1400], [0.12, { gx: 20, ga: 30, rr: 24, legN: 58, legNk: 50, legF: -42 }, 2200]], 0.2); u.swinging = true; u.f.whirl = 1500; after(ms * 0.35, () => { u.f.whirl = 0; u.f.nv = -1300; u.f.act([[0, { armN: 160, armNe: 30, rr: -14 }, 1500], [0.09, { armN: 40, armNe: 0, armF: 20, rr: 24, legN: 58, legNk: 50, legF: -42 }, 2200], [0.24, { armN: 118, armNe: 10, rr: 12, legN: 58, legNk: 50, legF: -42 }, 1800]], 0.14); }); after(ms + 500, () => { u.swinging = false; }); };
     const toss = (u, q) => { if (out(u)) return; look(u, q); u.f?.act([[0, { rr: -24, gy: 2, ga: -46, legN: 40, legF: -26, head: -8 }, 700], [0.2, { rr: 26, gy: 16, ga: 24, legN: 54, legNk: 44, legF: -44 }, 1500]], 0.2); };
@@ -76,16 +91,15 @@
       else if (s.do === 'special' && A) { const t = all.get(s.targets?.[0]); if (t) aim(A, t.at); }
       else if ((s.do === 'jumpStart' || s.do === 'patch') && A?.f && B) { look(A, pb); A.f.act([[0, { rr: 34, legN: 62, legNk: 84, legF: -30, legFk: 60, gy: 22, ga: 30 }, 700]], (s.dur ?? 600) / 1000); }
     }
-    const HUNK = { legN: 74, legNk: 118, legF: -16, legFk: 92, rr: 16, gy: 15, gx: 10, ga: -4 };
     function person(u, dt, q, dx, iced) {
-      const f = u.f, down = u.g.classList.contains('is-down'), low = u.g.classList.contains('fs-hunker'); u.shove = Math.max(0, u.shove - dt);
+      const f = u.f, down = u.g.classList.contains('is-down'); u.shove = Math.max(0, u.shove - dt);
       u.hurt ||= down; f.limp = u.hurt && !down ? 0.8 : 0; if (u.f.w?.gun) u.f.w.gun.style.display = down && !u.fall && u.down ? 'none' : '';
       if (down && !u.down) { u.fall = 0.0001; f.clip = null; f.whirl = 0; f.pose({ d: 1, rr: -72, legN: 56, legNk: 34, legF: 24, legFk: 50, armN: 130, armNe: 14, armF: 108, armFe: 20, head: -16, gx: 18, gy: 14, ga: -20 }, 160); }
       if (!down && u.down) { f.base = null; f.el.classList.remove('is-shut'); u.fall = 0; } u.down = down; let air = 0;
       if (down) { f.run = 0; if (u.fall) { u.fall += dt; const k = clamp(u.fall / 0.42, 0, 1); air = 70 * 4 * k * (1 - k); if (k >= 1) { u.fall = 0; f.pose({ d: 1, rr: -90, legN: 12, legNk: 14, legF: 3, legFk: 6, armN: 74, armNe: 10, armF: 60, armFe: 10, head: 4, gx: 12, gy: 26, ga: 12 }, 240); f.el.classList.add('is-shut'); } } u.dx += (f.face * 12 - u.dx) * Math.min(1, dt * 7); }
       else {
         u.dx *= Math.exp(-dt * 12); const go = u.v > 12 && !u.shove; if (go) { if (Math.abs(dx) / dt > 7 && !f.clip) f.face = Math.sign(dx); u.aimed = 0; } f.run = go ? clamp(u.v / 90, 0.55, 1) : 0;
-        if (go) f.base = null; else if (!(u.aimed > time)) { if (low && f.kind === 'gun') f.pose(HUNK, 320); else if (low) f.pose({ legN: 74, legNk: 118, legF: -16, legFk: 92, rr: 16 }, 320); else f.base = null; }
+        if (go) f.base = null; else if (!(u.aimed > time)) { f.base = null; }
       }
       if (!iced || down) f.update(dt, time + u.off); f.el.classList.toggle('is-left', f.face < 0);
       u.el.setAttribute('transform', `translate(${u.dx.toFixed(2)} ${((FEET - air * S) * K).toFixed(2)}) scale(${(f.face * S * K).toFixed(4)} ${(S * K).toFixed(4)})`);
@@ -101,7 +115,7 @@
     let seen = null, wasK = 1, walls = [];
     function covers() {
       const list = [...svg.querySelectorAll('.fs-barrier')]; if (list[0] === seen && list.length === walls.length && wasK === K) return; seen = list[0]; wasK = K; walls.forEach((w) => w.g.remove());
-      walls = list.map((r) => { const [, x, y, a] = /translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)/.exec(r.getAttribute('transform')).map(Number), full = r.classList.contains('fs-barrier--full'), c = Math.abs(Math.cos(a / 57.3)), s = Math.abs(Math.sin(a / 57.3)), l = full ? 16 : 13, w = l * c + 4 * s, deep = l * s * 0.34 + 2.4 * c, h = (full ? 12 : 7.5) * (K < 1 ? 0.9 : 1), g = document.createElementNS(NS, 'g'), b = y + (K < 1 ? 2.6 : 5) + deep / 2;
+      walls = list.map((r) => { const [, x, y, a] = /translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)/.exec(r.getAttribute('transform')).map(Number), full = r.classList.contains('fs-barrier--full'), c = Math.abs(Math.cos(a / 57.3)), s = Math.abs(Math.sin(a / 57.3)), l = full ? 16 : 13, w = l * c + 4 * s, deep = l * s * 0.34 + 2.4 * c, h = K < 1 ? (full ? 15 : 10.5) : full ? 12 : 7.5, g = document.createElementNS(NS, 'g'), b = y + (K < 1 ? 2.6 : 5) + deep / 2;
         g.setAttribute('class', 'cover'); g.innerHTML = `<ellipse cx="${x}" cy="${b}" rx="${w * 0.62}" ry="2.4" fill="#04060a" opacity=".5"/><rect x="${x - w / 2}" y="${b - h}" width="${w}" height="${h}" fill="#343c4b"/><rect x="${x - w / 2}" y="${b - h - deep}" width="${w}" height="${deep}" fill="#5a657a"/><path d="M${x - w / 2} ${b - h}h${w}" stroke="#8995aa" stroke-width=".6"/><path d="M${x - w / 2} ${b - h * 0.42}h${w}" stroke="#b08f34" stroke-width="1.2" stroke-dasharray="2.4 1.8"/>`; tokens.append(g); return { g, at: [x, b - 6.5], wall: true }; });
     }
     // Two fighters in reach of each other stand almost on one spot; side by side their bodies would hide one another. The picture (never the
@@ -116,10 +130,12 @@
         const hx = (head[0] < 0 ? -1 : 1) * Math.max(0.75, Math.abs(head[0])), hy = clamp(head[1], -0.55, 0.55);
         up.forEach((u, i) => { const k = -i, z = i % 2 ? 1 : -1; u.want = mid[0] + hx * k * 16 - hy * z * 4 - u.at[0]; u.high = mid[1] + hy * k * 13 + z * 4 - u.at[1]; }); } else last = null;
       for (const u of all.values()) { const to = u.down ? u.sx ?? 0 : walk ? u.want ?? 0 : clamp(u.want ?? 0, -13, 13); u.sy = (u.sy ?? 0) + ((walk && !u.down ? u.high ?? 0 : 0) - (u.sy ?? 0)) * Math.min(1, dt * 7); u.sx = (u.sx ?? 0) + (to - (u.sx ?? 0)) * Math.min(1, dt * 7); u.g.style.translate = `${u.sx.toFixed(2)}px ${u.sy.toFixed(2)}px`; }
-      for (const u of up) if (u.v < 6 && !(u.aimed > time) && !u.f?.clip) { let near = null, d = 1e9; for (const o of up) if (o.ours !== u.ours) { const e = Math.hypot(o.at[0] - u.at[0], o.at[1] - u.at[1]); if (e < d) { d = e; near = o; } } if (near) { const x = near.at[0] + near.sx - u.at[0] - u.sx; if (Math.abs(x) > 5) { if (u.f) u.f.face = Math.sign(x); else u.face = Math.sign(x); } } }
+      for (const u of up) { u.foe = null; if (walk) continue; let d = 1e9; const w = u.low && walls.find((q) => Math.hypot(q.at[0] - u.at[0], q.at[1] - u.at[1]) < 14 && Math.abs(q.at[0] - u.at[0]) > 2.5), s = w ? Math.sign(w.at[0] - u.at[0]) : 0; // never with their back to their own barrier
+        for (const o of up) if (o.ours !== u.ours) { const e = Math.hypot(o.at[0] - u.at[0], o.at[1] - u.at[1]) + (s && Math.sign(o.at[0] - u.at[0]) !== s ? 500 : 0); if (e < d) { d = e; u.foe = o; } } }
+      for (const u of up) if (u.v < 6 && !(u.aimed > time) && !u.f?.clip) { const near = u.foe; if (near) { const x = near.at[0] + near.sx - u.at[0] - u.sx; if (Math.abs(x) > 5) { if (u.f) u.f.face = Math.sign(x); else u.face = Math.sign(x); } } }
     }
     function tick(dt) {
-      time += dt; const tilt = svg.classList.contains('tilt'); K = tilt ? 0.78 : 1; for (const x of later.filter((l) => l.t <= time)) { later.splice(later.indexOf(x), 1); x.f(); }
+      time += dt; const tilt = svg.classList.contains('tilt'); K = tilt ? 0.74 : 1; for (const x of later.filter((l) => l.t <= time)) { later.splice(later.indexOf(x), 1); x.f(); }
       const live = [...tokens.children]; for (const g of live) if (g.classList.contains('sp-token') && !g.classList.contains('has-mini') && !g.classList.contains('fs-knot')) add(g); for (const [id, u] of all) if (!u.g.isConnected) { all.delete(id); if (u.down) { u.m.setAttribute('transform', `translate(${u.at[0] + (u.sx ?? 0)} ${u.at[1]})`); u.m.setAttribute('class', 'mini litter'); litter.append(u.m); } }
       covers();
       for (const u of all.values()) {
@@ -131,6 +147,6 @@
       if (tilt) for (const p of props) if (p.see) { const hid = [...all.values()].some((u) => { const x = u.at[0] + (u.sx ?? 0), y = u.at[1] + (u.sy ?? 0) + FEET * K; return y < p.base && y - 9 > p.top && x + 5 > p.x0 && x - 5 < p.x1; }); if (hid !== p.hid) { p.hid = hid; p.g.classList.toggle('is-through', hid); } }
       const flat = (u) => (tilt ? 0 : +!!u.down), order = [...all.values(), ...walls, ...(tilt ? props : [])].sort((a, b) => (flat(b) - flat(a)) || a.at[1] + (a.sy ?? 0) - b.at[1] - (b.sy ?? 0)); let next = null; for (const u of order.reverse()) { if (u.g.nextSibling !== next || u.g.parentNode !== tokens) tokens.insertBefore(u.g, next); next = u.g; }
     }
-    return { step, tick, all };
+    return { step, tick, all, cue };
   };
 })();

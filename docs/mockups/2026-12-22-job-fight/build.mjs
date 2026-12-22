@@ -29,11 +29,11 @@ for (const [k, o] of Object.entries(FIGHTS)) {
 }
 fs.writeFileSync(`${here}fights.js`, `// Made by build.mjs from the game's own rules; don't edit.\nwindow.FIGHTS = ${JSON.stringify(out)};\n`);
 
-// ---- the game's live map. Patches: the page hears each step as the stage plays it; a figure can wear a uniform; a machine can lose its backdrop.
+// ---- the game's live map. Patches: the page hears each step as the stage plays it; the fight camera stands a fifth further back; a figure can wear a uniform; a machine can lose its backdrop.
 const patch = { name: 'job-fight-patch', enforce: 'pre', resolveId: (id) => (/save\/save\.js$/.test(id) ? '\0nosave' : null), load: (id) => (id === '\0nosave' ? 'export const getPref = () => null, setPref = () => {};' : null), transform(code, id) {
   const swap = (a, b) => { if (code.split(a).length !== 2) throw new Error(`patch missed (${code.split(a).length - 1}): ${a}`); code = code.replace(a, () => b); };
   if (id.endsWith('/ui/fightstage.js')) swap('function run(s, cue, stage) {', 'function run(s, cue, stage) {\n    globalThis.BodyStep?.(s);');
-  else if (id.endsWith('/ui/siteplan.js')) swap('sound: (id, o) => playSound(id,', 'sound: (id, o) => !globalThis.MapMute && playSound(id,');
+  else if (id.endsWith('/ui/siteplan.js')) { swap('  if (w / h > ar) h = w / ar; else w = h * ar;', '  if (!close) { w *= 1.2; h *= 1.2; }\n  if (w / h > ar) h = w / ar; else w = h * ar;'); swap('sound: (id, o) => playSound(id,', 'sound: (id, o) => !globalThis.MapMute && playSound(id,'); }
   else if (id.endsWith('/ui/figure.js')) {
     swap('const f = faceOf(op);', 'const f = { ...faceOf(op), ...op.wear?.face };'); swap('const light = lightOf(op);', 'const light = op.wear?.light ?? lightOf(op);'); swap('const o = outfitOf(op);', 'const o = { ...outfitOf(op), ...op.wear?.clothes };');
     swap('tone(finishOf(op))', 'tone(op.wear?.plate ?? finishOf(op))'); swap('${hatOf(f, c)}', '${hatOf(f, c)}${op.wear?.hat ?? ""}'); swap("if (weapon?.type === 'rifle') torso +=", "torso += op.wear?.chest ?? '';\n  if (weapon?.type === 'rifle') torso +=");
