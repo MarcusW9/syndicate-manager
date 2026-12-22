@@ -9,7 +9,7 @@ import { money } from '../../../src/core/money.js';
 import { STARTING_CREW } from '../../../src/data/operatives.js';
 const here = new URL('.', import.meta.url).pathname;
 const LOOKS = [['chisel', 'D · Chiselled'], ['print', 'E · Screenprint'], ['cel', 'F · Animated'], ['neon', 'G · Neon sign'], ['pixel', 'H · Pixel'], ['now', 'Today'], ['cut', 'A · Cut planes (round one)']];
-const draw = (look, op, size) => (look === 'now' ? portrait(op, { size }) : look === 'cut' ? portraitNext(op, { size, look }) : portraitStyle(op, { size, look }));
+const draw = (look, op, size) => (look === 'now' ? portrait(op, { size, detail: false }) : look === 'cut' ? portraitNext(op, { size, look }) : portraitStyle(op, { size, look }));
 const extra = [['r0', 'Nia Balogun', 24, 'tech'], ['r6', 'Ada Okoro', 30, 'muscle'], ['r7', 'Linh Tran', 31, 'face'], ['r0', 'Siu Fong Ho', 24, 'driver']].map(([id, name, age, role]) => ({ id, name, age, role, handle: name, condition: {} }));
 const people = [...STARTING_CREW, ...extra], by = (h) => people.find((p) => p.handle === h);
 

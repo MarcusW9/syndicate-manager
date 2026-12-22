@@ -8,7 +8,7 @@ import { money } from '../../../src/core/money.js';
 import { STARTING_CREW } from '../../../src/data/operatives.js';
 const here = new URL('.', import.meta.url).pathname;
 const LOOKS = [['now', 'Today'], ['l1', '1 · A touch'], ['l2', '2 · Detailed'], ['l3', '3 · Rich']];
-const draw = (look, op, size) => (look === 'now' ? portrait(op, { size }) : portraitDetail(op, { size, level: +look[1] }));
+const draw = (look, op, size) => (look === 'now' ? portrait(op, { size, detail: false }) : portraitDetail(op, { size, level: +look[1] }));
 const MOODS = [['rest', 'Rested', {}], ['light', 'Light injury', { injury: 'light' }], ['crit', 'Critical injury', { injury: 'critical' }], ['tired', 'Tired', { fatigue: 80 }], ['load', 'Neural load 85', { neuralLoad: 85 }]];
 
 const extra = [['r0', 'Nia Balogun', 24, 'tech'], ['r6', 'Ada Okoro', 30, 'muscle'], ['r7', 'Linh Tran', 31, 'face'], ['r0', 'Siu Fong Ho', 24, 'driver']].map(([id, name, age, role]) => ({ id, name, age, role, handle: name, condition: {} }));

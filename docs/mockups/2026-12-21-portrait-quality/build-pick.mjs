@@ -9,7 +9,7 @@ import { money } from '../../../src/core/money.js';
 import { STARTING_CREW } from '../../../src/data/operatives.js';
 const here = new URL('.', import.meta.url).pathname;
 const LOOKS = [['now', 'Today'], ['pick', 'Detailed']];
-const draw = (look, op, size) => (look === 'now' ? portrait(op, { size }) : portraitDetail(op, { size, pick: true }));
+const draw = (look, op, size) => (look === 'now' ? portrait(op, { size, detail: false }) : portraitDetail(op, { size, pick: true }));
 const zoom = (s) => s.replace(/viewBox="[^"]*"/, 'viewBox="17 25 17 17"'); // the tattooed cheek, close up
 const MOODS = [['rest', 'Rested', {}], ['light', 'Light injury', { injury: 'light' }], ['crit', 'Critical injury', { injury: 'critical' }], ['tired', 'Tired', { fatigue: 80 }], ['load', 'Neural load 85', { neuralLoad: 85 }]];
 

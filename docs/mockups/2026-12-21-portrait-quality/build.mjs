@@ -9,7 +9,7 @@ import { money } from '../../../src/core/money.js';
 import { STARTING_CREW } from '../../../src/data/operatives.js';
 const here = new URL('.', import.meta.url).pathname;
 const LOOKS = [['now', 'Today'], ['cut', 'A · Cut planes'], ['ink', 'B · Ink'], ['paint', 'C · Painted']];
-const draw = (look, op, size) => (look === 'now' ? portrait(op, { size }) : portraitNext(op, { size, look }));
+const draw = (look, op, size) => (look === 'now' ? portrait(op, { size, detail: false }) : portraitNext(op, { size, look }));
 const extra = [['r0', 'Nia Balogun', 24, 'tech'], ['r6', 'Ada Okoro', 30, 'muscle'], ['r7', 'Linh Tran', 31, 'face'], ['r0', 'Siu Fong Ho', 24, 'driver']].map(([id, name, age, role]) => ({ id, name, age, role, handle: name, condition: {} }));
 const people = [...STARTING_CREW, ...extra], by = (h) => people.find((p) => p.handle === h);
 const STATES = [['Rested', 'Cherry Tse', {}], ['Light injury', '', { injury: 'light' }], ['Critical injury', '', { injury: 'critical' }], ['Tired', '', { fatigue: 80 }], ['Neural load 85', '', { neuralLoad: 85 }]];

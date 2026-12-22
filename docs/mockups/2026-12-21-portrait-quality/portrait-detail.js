@@ -15,7 +15,7 @@ function lock(x0, y0, cx, cy, x1, y1, t) { const dx = x1 - x0, dy = y1 - y0, l =
 
 export function portraitDetail(op, { size = 200, level = 2, pick = false } = {}) {
   const norm = (x) => x.replace(/pf\d+/g, `pf0${uid}`); uid++;
-  const hurt = norm(portrait(op, { size })), well = norm(portrait({ ...op, condition: { ...op.condition, injury: undefined } }, { size }));
+  const hurt = norm(portrait(op, { size, detail: false })), well = norm(portrait({ ...op, condition: { ...op.condition, injury: undefined } }, { size, detail: false }));
   let same = 0; while (same < well.length && well[same] === hurt[same]) same++; // where the bandages start
   const wounds = hurt === well ? '' : hurt.slice(hurt.lastIndexOf('<', same), hurt.lastIndexOf('</svg>'));
   let svg = well;

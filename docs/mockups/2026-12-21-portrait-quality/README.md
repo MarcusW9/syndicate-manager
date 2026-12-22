@@ -55,3 +55,7 @@ The owner, on round 3: "too cutesy. I actually like the originals could we work 
 The owner: "Detailed 2 but remove the lips you made I thnk the simple mouths original were fine", and asked for detailed tattoos and accessories to be added and shown. Open `pick.html` (or `pick-sheet.png`, `pick-phone.png`). **Nothing built in the game yet.**
 
 `portraitDetail(op, { pick: true })` is strength 2 with the shipped mouth untouched (no lip highlight, no shadow under the lip), plus detail on the six cheek tattoos, the undercut tattoo, scars, the barcode, glasses, earring, every mask, goggles, visor, half-chrome face, cyber-eye and the three hats. `pick-samples.js` finds generated runners who wear each one; `build-pick.mjs` bakes the page. Still as shipped: the rifle, career scars and enemy uniforms; monks' robes have only a light touch.
+
+## Built (2026-12-22)
+
+The owner: "Build detailed portraits". The game draws them in `src/ui/facedetail.js`, from 44px up (`ART.md` "Small details"). The scripts here now ask for `detail: false` where they draw "today", so the pages still rebuild as they were.

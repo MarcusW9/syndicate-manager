@@ -8,7 +8,7 @@ import { money } from '../../../src/core/money.js';
 import { STARTING_CREW } from '../../../src/data/operatives.js';
 const here = new URL('.', import.meta.url).pathname;
 const LOOKS = [['now', 'Today'], ['fresh', 'I · Fresh'], ['story', 'J · Storybook'], ['toon', 'K · Bright animated']];
-const draw = (look, op, size, mood) => (look === 'now' ? portrait(op, { size }) : portraitBright(op, { size, look, mood }));
+const draw = (look, op, size, mood) => (look === 'now' ? portrait(op, { size, detail: false }) : portraitBright(op, { size, look, mood }));
 const MOODS = [['rest', 'At ease'], ['happy', 'Happy'], ['stressed', 'Stressed'], ['tired', 'Tired'], ['hurt', 'Injured']];
 const extra = [['r0', 'Nia Balogun', 24, 'tech'], ['r6', 'Ada Okoro', 30, 'muscle'], ['r7', 'Linh Tran', 31, 'face'], ['r0', 'Siu Fong Ho', 24, 'driver']].map(([id, name, age, role]) => ({ id, name, age, role, handle: name, condition: {} }));
 const people = [...STARTING_CREW, ...extra], by = (h) => people.find((p) => p.handle === h);
