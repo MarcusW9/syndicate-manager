@@ -15,6 +15,8 @@ const { sitePlanSvg, floorTag } = await import('../../../src/ui/siteplan.js');
 const FIGHTS = {
   floor: { job: 'data_pull', seed: 49, crew: 4, inside: true },
   street: { job: 'kidnap', seed: 17, crew: 5 },
+  dock: { job: 'impounded', seed: 4, crew: 5, kit: [['bow', 'frostGrenade'], ['liner', 'overcharge'], ['pistol', 'fragGrenade'], ['nunchaku', 'counter'], ['shotgun', 'jumpStart']] },
+  hounds: { job: 'the_wrong_fare', seed: 8, crew: 5, kit: [['bow', 'frostGrenade'], ['liner', 'overcharge'], ['pistol', 'fragGrenade'], ['nunchaku', 'counter'], ['shotgun', 'jumpStart']] },
 };
 const out = {};
 for (const [k, o] of Object.entries(FIGHTS)) {

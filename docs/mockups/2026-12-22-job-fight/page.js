@@ -10,17 +10,19 @@
     $('map').innerHTML = f.svg; const place = document.createElement('p'); place.id = 'where'; place.textContent = f.tag ?? f.name; $('map').append(place);
     const c = document.createElement('span'); c.className = 'watch__caption'; c.hidden = true; $('map').append(c); let ct = 0;
     const svg = me.svg = $('map').querySelector('.siteplan'), crew = (id) => f.crew.find((o) => o.id === id) ?? null; $('sides').hidden = true;
-    me.plan = bindSitePlan(svg, { team: f.crew, zone: f.zone, site: f.site, speed: () => speed, pace: () => 'watch', crew, sides: createSides($('sides'), { crew }),
+    // The way out in the game starts at the target; here the crew leaves from where the fight was.
+    const ats = Object.values(f.cues.at(-1).stage.units).filter((u) => u.side === 'crew').map((u) => u.at), mid = [0, 1].map((i) => ats.reduce((t, a) => t + a[i], 0) / ats.length), way = f.site.paths.out, far = way.map((q) => Math.hypot(q[0] - mid[0], q[1] - mid[1])), site = { ...f.site, paths: { ...f.site.paths, out: way.slice(Math.min(far.indexOf(Math.min(...far)), way.length - 2)) } };
+    me.plan = bindSitePlan(svg, { team: f.crew, zone: f.zone, site, speed: () => speed, pace: () => 'watch', crew, sides: createSides($('sides'), { crew }),
       caption: (t, tier) => { if (me.old || !t) return; c.textContent = t; c.dataset.tier = tier ?? ''; c.hidden = false; clearTimeout(ct); ct = setTimeout(() => { c.hidden = true; }, 2600); }, say: (e) => { if (!me.old && e) say(e.text, e.tier); } });
     me.bodies = Bodies({ svg, crew: f.crew, seed: f.cues[0].stage.seed }); cur = me; globalThis.BodyStep = (s) => { if (bodies && !me.old) me.bodies.step(s); }; look(); return me;
   }
-  // The last cue is left out: it walks the crew back into a tight knot, and this page ends on the ground they won.
   async function play(k, from = 0) {
     const me = lay(k), id = run; playing = true; $('go').textContent = 'Start over'; if (from) { me.plan.syncFight(me.f.cues[from - 1]); say(`Round ${from}. ${me.f.counts[from]} people in the fight.`); }
-    for (let i = from; i < me.f.cues.length - 1; i++) { await me.plan.fight(me.f.cues[i]); if (id !== run) return; await wait(350 * speed); if (id !== run) return; }
+    for (let i = from; i < me.f.cues.length; i++) { await me.plan.fight(me.f.cues[i]); if (id !== run) return; await wait(350 * speed); if (id !== run) return; }
+    say('Clear. The crew makes for the way out.'); await me.plan.enter('out'); if (id !== run) return; await wait(600 * speed); if (id !== run) return;
     playing = false; const down = Object.values(me.f.cues.at(-1).stage.units).filter((u) => u.side === 'crew' && u.stance === 'down').length; say(`Won in ${me.f.cues.length - 2} rounds. ${down ? 'One runner went down and is still breathing.' : 'All your runners are on their feet.'}`); $('go').textContent = 'Play again';
   }
-  const fight = () => document.querySelector('input[name=fight]:checked').value, INTRO = { floor: 'Office Data Pull. The walk out went loud on floor 16.', street: 'Kidnap Rescue. Somebody has called the police about the noise.' };
+  const fight = () => document.querySelector('input[name=fight]:checked').value, INTRO = { floor: 'Office Data Pull. The walk out went loud on floor 16.', street: 'Kidnap Rescue. Somebody has called the police about the noise.', dock: `${FIGHTS.dock.name}. The pound can put police drones up.`, hounds: `${FIGHTS.hounds.name}. The checkpoint has hounds.` };
   const show = () => $('map').scrollIntoView({ block: 'nearest' });
   $('go').onclick = () => { play(fight()); show(); }; $('busy').onclick = () => { const k = fight(); play(k, FIGHTS[k].busy || 1); show(); };
   $('speed').onclick = () => { speed = speed === 1 ? 2 : 1; $('speed').textContent = speed === 1 ? 'Normal speed' : 'Half speed'; };
