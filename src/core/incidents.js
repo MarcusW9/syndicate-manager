@@ -156,9 +156,9 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
     return [
       { id: 'run', label: 'Run and gun', risk: backup?.run?.risk ?? null, harm: backup?.run?.harm ?? null, cost: `They make for the ${ride} now, cover to cover, and you watch without giving orders. Anyone who goes down is carried, and nobody is left behind. Whoever is running is out in the open, so expect wounds.` },
       { id: 'hold', label: crewNames?.length === 1 ? `${who} handles it` : 'They handle it', group: 'backup', risk: alone?.risk ?? null, harm: alone?.harm ?? null,
-        cost: `${who === 'They' ? 'They dig' : `${who} digs`} in and you give the orders. Nobody leaves their own work to come.` },
+        cost: `${who === 'They' ? 'They dig' : `${who} digs`} in to fight it out, and you give the orders. Nobody else from your tong is put at risk.` },
       ...(backup?.helpers ?? []).map((h) => ({ id: `hold:${h.op.id}`, label: `Send ${h.op.handle}`, group: 'backup', opId: h.op.id, delay: h.delay, from: h.from ?? null, risk: h.risk, harm: h.harm,
-        cost: `${h.op.handle} comes from ${h.from ?? 'home'} and gets there in round ${h.delay}. Until then the crew holds alone, and once there ${h.op.handle} is in as much danger as the rest.` })),
+        cost: `${h.op.handle} comes from ${h.from ?? 'home'} and arrives in round ${h.delay}. Until then the crew holds alone, and after that ${h.op.handle} is in as much danger as the rest.` })),
       { id: 'out', label: 'Drop it and slip out', cost: 'They leave what they came for and get out quietly. Everyone comes home, but there is no pay.', exit: true },
     ];
   }
@@ -195,11 +195,11 @@ export function ordersDecision(kind, ordersId, { standby = false, canClear = fal
   // The way out (2026-12-19; the backup call, 2026-12-22): Committed crews run for it. The others hold alone when the read says the fight
   // alone is Low or Moderate (Joss's line, core/squad.js JOSS_ACCEPTS), else send the runner who makes it safest, else run for it.
   if (kind === 'wayout') {
-    if (ordersId === 'committed') return { id: 'run', why: 'Committed orders: they ran for it.' };
-    if (backup && ['low', 'moderate'].includes(backup.alone.risk)) return { id: 'hold', why: 'The fight looked like one they could handle, so they dug in without calling anyone.' };
+    if (ordersId === 'committed') return { id: 'run', why: 'Committed orders say to run for it rather than dig in.' };
+    if (backup && ['low', 'moderate'].includes(backup.alone.risk)) return { id: 'hold', why: 'Holding alone looked like a fight they could handle.' };
     const best = (backup?.helpers ?? []).reduce((a, h) => (!a || h.harm < a.harm ? h : a), null);
-    if (best && best.harm < backup.alone.harm) return { id: `hold:${best.op.id}`, why: `They dug in and sent for ${best.op.handle}.` };
-    return { id: 'run', why: backup?.helpers?.length ? 'Nobody they could call made it safer, so they ran for it.' : 'Nobody was free to come, so they ran for it.' };
+    if (best && best.harm < backup.alone.harm) return { id: `hold:${best.op.id}`, why: `Holding alone looked too risky, and ${best.op.handle} was the runner who made it safest.` };
+    return { id: 'run', why: backup?.helpers?.length ? 'Holding alone looked too risky, and nobody they could call made it safer.' : 'Holding alone looked too risky, and nobody from the tong was free to come.' };
   }
   if (kind === 'alert') {
     if (standby && !cautious) return { id: 'standby', why: 'They were blown, so they called standby in from the van.' };

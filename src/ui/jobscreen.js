@@ -404,11 +404,11 @@ function renderWayOut(s, v) {
           <span class="bk-me__r"><small>Risk alone</small>${riskDot(alone.risk)}</span>
         </div>
         <div class="bk-list" role="radiogroup" aria-label="Who backs them up">
-          ${row(alone, `<span class="bk-row__pic bk-row__pic--none" aria-hidden="true">–</span><span class="bk-row__t"><strong>${esc(alone.label)}</strong><small>Nobody leaves their own work</small></span>${riskDot(alone.risk)}<span class="bk-row__rd"></span>`)}
+          ${row(alone, `<span class="bk-row__pic bk-row__pic--none" aria-hidden="true">–</span><span class="bk-row__t"><strong>${esc(alone.label)}</strong><small>Nobody is sent</small></span>${riskDot(alone.risk)}<span class="bk-row__rd"></span>`)}
           ${sends.length ? `<p class="bk-list__head"><span>Or send a runner from your tong</span><span>Risk</span><span>Arrives</span></p>` : ''}
           ${sends.map((c) => { const op = opOf(c.opId); return row(c, `<span class="bk-row__pic">${op ? face(op, 'sm') : ''}</span><span class="bk-row__t"><strong>${esc(op?.handle ?? c.label)}</strong><small>${esc(op ? fightStat(op) : '')}${c.from ? ` · ${esc(c.from)}` : ''}</small></span>${riskDot(c.risk)}<span class="bk-row__rd">Rd ${c.delay}</span>`); }).join('')}
         </div>
-        <p class="small muted bk__why">${esc(pick.cost)} Risk is the chance someone goes down, dies or is left behind, from the fight played ahead.</p>
+        <p class="small muted bk__why">${esc(pick.cost)} Risk is the chance that someone goes down, dies or is left behind, found by playing the fight through many times beforehand.</p>
         <div class="bk__go"><button class="btn btn--key" data-action="pending" data-id="${esc(pick.id)}">${esc(go)}</button></div>
         <div class="choices">${choiceButton({ ...out, riskReason: out.cost, cost: '' }, 'pending')}</div>
       </div>`;

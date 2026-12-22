@@ -741,7 +741,7 @@ function resolveWayOut(prev, optionId) {
     return state;
   }
   const helper = choice.opId ? opById(state, choice.opId) : null;
-  const report = choice.id === 'run' ? 'They made a run for it, from cover to cover.' : helper ? `They dug in and sent for ${helper.handle}.` : 'They dug in and held without calling anyone.';
+  const report = choice.id === 'run' ? 'They made a run for it, from cover to cover.' : helper ? `They dug in and sent for ${helper.handle}.` : 'They dug in without calling anyone.';
   record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: {} });
   am.report = [...(am.report ?? []), report];
   am.log.push({ kind: 'choice', text: choice.label });

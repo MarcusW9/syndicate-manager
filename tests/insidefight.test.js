@@ -52,7 +52,7 @@ for (const seed of [3, 8]) {
     const am0 = s.activeMission;
     assert.equal(am0.pending?.kind, 'wayout');
     assert.deepEqual(am0.insideFloor, insideFloorFor('relay_courier', am0.jobId), 'on the floor since the crew reached the zone inside (2026-12-20)');
-    s = M.resolvePending(s, 'hold');
+    s = M.resolvePending(s, M.describePending(s).choices.find((c) => c.id.startsWith('hold:'))?.id ?? 'hold'); // dig in with the first runner the backup call offers (2026-12-22: 'hold' alone sends nobody)
     const am = s.activeMission;
     const b = am.battle;
     assert.ok(b, 'the fight is on');

@@ -16,7 +16,7 @@ export const FIGHT_TEXT = {
   'foes.police': 'the police',
   'foes.hired': 'hired guns',
   'foes.enemies': 'the enemies',
-  'wayout.inside': 'The alarm is still going on floor {floor}, and {foes} are between the crew and the lift.',
+  'wayout.inside': 'The alarm is still going on floor {floor}, and the way to the lift is blocked by {foes}.',
   'kind.hired': 'hired gun',
   'kind.corp': 'security officer', // corporate security, never guards (the owner's rule; everywhere since 2026-12-20, was "security guard" off a tower floor)
   'kind.drone': 'drone',

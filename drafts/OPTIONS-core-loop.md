@@ -156,6 +156,8 @@ What's new and hard:
 
 #### G1. A call in a fight: back them up or not (2026-12-19, later)
 
+**First slice built 2026-12-22** on the way-out call: `drafts/PLAN-backup-call.md` (what was agreed, Claude's defaults, what's next).
+
 The owner: "our runner (or team) is caught in a fight and this function is to see if we want to back them up… you might also decide that you don't need to send anyone in. I think that's the main choice." Mocked up in `docs/mockups/2026-12-19-day-hub/` (24–36; that folder's README has each round).
 
 - **Sending help starts a real fight, not a roll.** "Send help" in a call starts an engine-2 fight at once. The runner in trouble fights alone until help comes in, and travel counts in rounds. This is the big raid's Send for help (`docs/BATTLES.md`, 2026-12-15) used inside a job. Tried in the real engine: a Glass Heights job, Velvet alone, Wheels sent for, the door beat, the two fighting together (frames 26–30).

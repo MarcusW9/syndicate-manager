@@ -29,6 +29,18 @@ Tests: `tests/shotgun.test.js`, `tests/saves.test.js` (v132 to v133).
 
 A job's floor has spots just inside its glass rooms' panes (half cover; `core/towerfloor.js panes`). The first shot that **lands** on a fighter in half cover drawn at a whole pane shoots it out: an enemy's shot, a runner's (a cone's bodies too), the sniper's, a taken-over drone's or a frag's. A miss, and a blow from close in, leave it whole. The fighter is in the open from then on, standing where the glass was; a runner gets back into cover with the usual move (Hold orders), an enemy has no such move. The pane gives nobody cover again. "Drawn at" is the round's layout (`roundLayout`), which the stage draws too.
 
+## The backup call (2026-12-22, no save change)
+
+Dig in on the way-out call is now a choice of who comes (`drafts/PLAN-backup-call.md`; mockup `docs/mockups/2026-12-19-day-hub/34-backup-or-not.png`):
+
+- **The choices** (`core/incidents.js decisionChoices`, kind `wayout`): `run`, `hold` (they handle it: nobody sent), `hold:<runner id>` for each runner free at home (`core/runfight.js wayOutHelpers`, up to `BACKUP.rows`, the quickest first, then the best shot), and `out`, the exit. Only the one runner picked is sent (`startFight`'s `helperId`), at once, arriving after `helpArrival` rounds.
+- **The read** (`backupRead`): the fight built as `startFight` builds it (`buildBreakout`, which writes nothing into the state), played `BACKUP.builds` × `BACKUP.runs` times alone, with each runner arriving in their round, and as Run and gun. Each row's `harm` is the share of fights in which someone (a helper included) goes down, dies or is left behind; its word is `riskLabel(1 - harm)`. Every row uses the same line-ups and seeds. Nobody uncalled is ever counted. Cached per call (`backupCache`); the read never moves the run's stream.
+- **The cache key** (`fight.js oddsKey`) carries who is on the way and when (`b.reinforce`), `helpShot`, `run` and `ride`; before 2026-12-22 two reads with different helpers shared one cached answer.
+- **Distances** (`contracts.js helpArrival`, `data/contracts.js HELP_ROUNDS`): by the district a runner lives in and the fight's, 2 within a district, 3 next door, 4 further; the same both ways. Posts and raids read it too.
+- **Hands-off** (`ordersDecision('wayout')`): committed runs; cautious and steady hold alone when the risk alone is Low or Moderate, else send the runner with the lowest `harm` if it beats holding alone, else run.
+- **The call's words** name who is coming (`foesWord`: drones, corporate security, corporate security and their drones, the police, hired guns, else the enemies; `data/fightText.js foes.*`), in the district's breakout line (`{foes}`) or, on a tower floor, `wayout.inside`.
+- **Measured** by `scripts/sim-backup-call.mjs` (`docs/sims/backup-call-2026-12-22.md`). Tests: `tests/wayout.test.js`.
+
 ## The way out after going loud (2026-12-19, save v135)
 
 Go loud queues a breakout (2026-12-18), which asks how the crew gets out (`pending.kind: 'wayout'`; not on a raid, not where the job has no fight engine):
