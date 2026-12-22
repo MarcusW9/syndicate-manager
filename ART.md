@@ -269,6 +269,19 @@ Rifles and sidearms are built from parts round their frame (owner: "Do the same 
 | Sidearm slide | own, windows (the barrel showing), vented top |
 | Dress | the Liners': hanzi decal on the stock or slide, LED readout on the receiver, neon cable, chevrons on the handguard or slide, barcode; tape wound round the grip on half the street ones |
 
+## Small details on weapons and gear (since 2026-12-22)
+
+Rifles, sidearms, shotguns, Liners and folding bows carry small flat shapes over the plain drawing (`src/ui/gundetail.js`; `gearArt(item, { detail: false })` draws the plain weapon). The figures in a building's side view stay plain.
+
+- **Rules:** as on the portraits: flat shapes only, no gradients, no outlines, never photoreal, and the silhouette stays as it was. Nothing is random, so a weapon looks the same everywhere. Each detail is drawn at its part's depth, so parts, mods and charms still cover it.
+- **Every body:** a paler upper plane, a darker lower one, a lit end on the right and a shaded one on the left. Pistol grips have no planes (they band on pale grips).
+- **Metal:** an ejection port with the bolt in it, seams (a dark line with a lit edge under it), slotted screws, a trigger, a muzzle bore with a lit rim, toothed rails, ribs on magazines and drums, turrets and rings on scopes.
+- **Furniture:** a second, finer grain and a knot on wood; chequering on plain grips (never on wood, pearl, stippled, wrapped or medallion grips); rubber ribs on butts; a stitched sling with a buckle.
+- **Bows:** laminated limbs, turned knuckles, ribbed grips, and thread wound on the string where the arrow sits.
+- **Near-black colours are lifted** (`lift`), the darkest still the darkest, so a black gun's grip and magazine show against the frame.
+- **Order:** body, details, engraving or mod, the ejection port, the panel, then the labels and readouts, then the charm. On a sidearm, clouds, chevrons and the barcode go either side of the port.
+- **Everything else** (`src/ui/tooldetail.js`: nunchaku, drones, decks, vests, kits, charges, implants): stitches, buckles and press studs on cloth; screws, seams, vents and ribbed cables on machines; legends on keys, a faint shine on screens; labels and marks on ampoules. A black item's pouches, patches and keys are a step paler than its cloth.
+
 ## Liner looks (since 2026-12-10)
 
 The Liner, a laser blaster (mockup and the owner's picks: `docs/mockups/2026-12-10-laser-blaster/`, round 3 for the parts), is **built from parts** and drawn by `ui/linerart.js` (`linerBuild`) in the gear's 96×32 frame, scaled up a little when it is short so each fills the frame about as much. Same hand as the guns: flat planes, hard light from the right, no outlines, a lit band on top, a navy shadow under. Parts, odds and names in `LINER_LOOKS` and `LINER_PARTS` (`src/data/gearLooks.js`), rolled by `core/looks.js linerParts`. Every Liner glows in its beam's colour (lens, crystal, canister, coil); a street one fires red with its lights dimmed.

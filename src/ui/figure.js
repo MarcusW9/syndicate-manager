@@ -316,7 +316,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
     const a = 28 * B.arm, b = 22 * B.arm + 4.4 * B.hand, L = a + b;
     const Sn = [1 * tw, -hipH - 48 * th], Sf = [-3 * tw, -hipH - 48 * th];
     const add = (p, v) => [n(p[0] + v[0]), n(p[1] + v[1])];
-    const art = inner(gearArt(weapon, { carrier: op, bare: true }) ?? '');
+    const art = inner(gearArt(weapon, { carrier: op, bare: true, detail: false }) ?? '');
     let hn, hf;
     if (weapon.type === 'rifle') {
       wBack = `<g transform="translate(${n(-16 * tw)} ${n(-hipH - 30 * th)}) rotate(-118) scale(${n(ws * 1.1)}) translate(-46 -16)">${art}</g>`;
@@ -326,7 +326,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
       hn = add(Sn, [0.86 * L, -0.2 * L]); hf = add(hn, [-1.5, 2.5]);
       wHeld = `<g transform="translate(${hn[0]} ${hn[1] - 2}) scale(${n(0.5 * ws)}) translate(-30 -23)">${art}</g>`;
     } else if (weapon.type === 'bow') {
-      wBack = `<g transform="translate(${n(-13 * tw)} ${n(-hipH - 40 * th)}) scale(${n(0.5 * ws)}) translate(-32 -32)">${inner(gearArt(weapon, { carrier: op, bare: true, folded: true }) ?? '')}</g>`;
+      wBack = `<g transform="translate(${n(-13 * tw)} ${n(-hipH - 40 * th)}) scale(${n(0.5 * ws)}) translate(-32 -32)">${inner(gearArt(weapon, { carrier: op, bare: true, folded: true, detail: false }) ?? '')}</g>`;
       // drawn to the cheek on a real build; a big head would put the bow and the string across the face (short arms can't
       // reach past it), so there the bow drops below the chin and cants forward, and the string comes back to the chest
       const big = B.head > 1.2, chin = neck[1] - 3.5 * B.head, cant = big ? 12 + 26 * (B.head - 1.2) : 0;
