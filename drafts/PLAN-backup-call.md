@@ -5,7 +5,7 @@ Built 2026-12-22, overnight, on the owner's go-ahead ("plan it out to work auton
 ## Agreed with the owner (2026-12-19 to 2026-12-21)
 
 - **Where:** on the way-out call that already exists (going loud, then Run and gun / Dig in / Drop it). Dig in becomes the backup sheet; no new call, no Start day clock.
-- **The sheet:** the crew and their risk alone; **They handle it** first and picked by default (nobody leaves their own work); then "Or send a runner from your tong", one row each with the risk with them and the round they get there; the red key follows the pick.
+- **The sheet:** the crew and their risk alone; **They handle it** first, picked by default at Low or Moderate and nothing picked at High or Extreme (owner, 2026-12-22; nobody leaves their own work); then "Or send a runner from your tong", one row each with the risk with them and the round they get there; the red key follows the pick.
 - **The risk word:** one word only, no second line. It counts **someone going down, dying or being left behind** in the fight played ahead (`harm`). Loss alone (death or left behind) would read Low on every row on cautious and steady, where the game keeps everyone alive, so going down is in it too.
 - **Distances:** a district table, 2 rounds in the same district, 3 next door, 4 further.
 - **Fights inside buildings:** built separately first (map variety phase 5, #407-#414); the call says the floor when the fight is on one.
