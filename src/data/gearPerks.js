@@ -21,17 +21,17 @@
 export const PERK_CAPS = { bonus: 2, serious: 0.1, patch: 2, armour: 1, pierce: 1, damage: 1, floor: 10 };
 
 export const PERKS = {
-  padded: { name: 'Padded fit', desc: 'Sits well and never pulls. Cool +1.', weight: 3, effect: { bonus: { cool: 1 } }, types: ['nunchaku', 'bow', 'liner', 'pistol', 'vest', 'deck', 'medkit', 'picks', 'rifle', 'assault', 'drone', 'reflex', 'charges'] },
-  muffled: { name: 'Muffled fittings', desc: 'Nothing rattles or glints. Stealth +1.', weight: 3, effect: { bonus: { stealth: 1 } }, types: ['nunchaku', 'pistol', 'vest', 'rifle', 'assault', 'drone', 'deck', 'medkit', 'reflex', 'cortex', 'charges'] },
-  sparechip: { name: 'Spare chip', desc: 'A second chip taped inside the casing. Tech +1.', weight: 3, effect: { bonus: { tech: 1 } }, types: ['vest', 'rifle', 'assault', 'drone', 'medkit', 'picks', 'reflex', 'charges'] },
-  dressings: { name: 'Sewn-in dressings', desc: 'Dressings stitched into the lining. Medical +1.', weight: 3, effect: { bonus: { medical: 1 } }, types: ['bow', 'liner', 'pistol', 'vest', 'rifle', 'assault', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
-  linked: { name: 'Linked controls', desc: 'Hooked into the wearer\'s own rig. Piloting +1.', weight: 2, effect: { bonus: { piloting: 1 } }, types: ['deck', 'cortex', 'picks'] },
+  padded: { name: 'Padded fit', desc: 'A snug, padded fit. +1 Nerve.', weight: 3, effect: { bonus: { cool: 1 } }, types: ['nunchaku', 'bow', 'liner', 'pistol', 'vest', 'deck', 'medkit', 'picks', 'rifle', 'assault', 'drone', 'reflex', 'charges'] },
+  muffled: { name: 'Muffled fittings', desc: 'Nothing rattles or glints. +1 Stealth.', weight: 3, effect: { bonus: { stealth: 1 } }, types: ['nunchaku', 'pistol', 'vest', 'rifle', 'assault', 'drone', 'deck', 'medkit', 'reflex', 'cortex', 'charges'] },
+  sparechip: { name: 'Spare chip', desc: 'A second chip taped inside the casing. +1 Hacking.', weight: 3, effect: { bonus: { tech: 1 } }, types: ['vest', 'rifle', 'assault', 'drone', 'medkit', 'picks', 'reflex', 'charges'] },
+  dressings: { name: 'Sewn-in dressings', desc: 'Dressings stitched into the lining. +1 Medical.', weight: 3, effect: { bonus: { medical: 1 } }, types: ['bow', 'liner', 'pistol', 'vest', 'rifle', 'assault', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
+  linked: { name: 'Linked controls', desc: 'Controls wired into the runner\'s own rig. +1 Piloting.', weight: 2, effect: { bonus: { piloting: 1 } }, types: ['deck', 'cortex', 'picks'] },
   shockpad: { name: 'Shock padding', desc: 'Takes the worst out of a bad hit: a serious wound is 5 points less likely after an unsaved incident.', weight: 2, effect: { serious: 0.05 }, types: ['nunchaku', 'bow', 'liner', 'pistol', 'rifle', 'assault', 'drone', 'deck', 'medkit', 'picks', 'reflex', 'cortex'] },
   sutures: { name: 'Suture strip', desc: 'Counts +1 towards the medical a teammate needs to patch a serious wound.', weight: 2, effect: { patch: 1 }, types: ['vest', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
-  weave: { name: 'Skin weave', desc: 'A weave under the skin. Takes 5 HP off every hit in a fight.', weight: 1, effect: { armour: 1 }, types: ['reflex', 'cortex'] },
-  hardened: { name: 'Hardened rounds', desc: 'Their sidearm\'s hits get through some armour in a fight.', weight: 2, effect: { pierce: 1 }, types: ['pistol'] },
-  overlay: { name: 'Targeting overlay', desc: 'Their hits do 1 more in a fight.', weight: 2, effect: { damage: 1 }, types: ['deck', 'reflex', 'cortex'] },
-  magazine: { name: 'Spare magazine', desc: 'One more shot or drone action from overwatch.', weight: 2, effect: { uses: 1 }, types: ['rifle', 'drone'] },
+  weave: { name: 'Skin weave', desc: 'A weave under the skin. −5 HP damage from every hit taken in a fight.', weight: 1, effect: { armour: 1 }, types: ['reflex', 'cortex'] },
+  hardened: { name: 'Hardened rounds', desc: 'Hits with this gun ignore enemy armour plates in a fight.', weight: 2, effect: { pierce: 1 }, types: ['pistol'] },
+  overlay: { name: 'Targeting overlay', desc: '+3 HP damage on the runner\'s own hits in a fight, but not on overwatch shots.', weight: 2, effect: { damage: 1 }, types: ['deck', 'reflex', 'cortex'] },
+  magazine: { name: 'Spare magazine', desc: '+1 overwatch action a job on a drone. +1 overwatch shot a job on a rifle, outside fights.', weight: 2, effect: { uses: 1 }, types: ['rifle', 'drone'] },
   suppressor: { name: 'Suppressor', desc: 'Overwatch shots from this rifle draw no heat.', weight: 2, effect: { heat: -1 }, types: ['rifle'] },
-  damped: { name: 'Damped feedback', desc: 'Their neural load rests 5 lower than the implant would hold it.', weight: 2, effect: { floor: 5 }, types: ['reflex', 'cortex'] },
+  damped: { name: 'Damped feedback', desc: '−5 to the runner\'s resting neural load.', weight: 2, effect: { floor: 5 }, types: ['reflex', 'cortex'] },
 };

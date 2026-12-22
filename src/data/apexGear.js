@@ -18,7 +18,7 @@ export const APEX_GEAR = {
     type: 'pistol', name: 'Signal Ten',
     history: 'Dug out of the mud of the southern piers after the Great Signal 10, its cylinder still sealed with wax. Everyone who has carried it since swears it has never failed on a wet night.',
     look: { frame: 'revolver', finish: 'stainless', mod: null, charm: 'talisman' },
-    perk: { name: 'Wax-sealed', desc: 'Never fouls in the wet. Their hits get through some armour in a fight, and Cool +1.', effect: { pierce: 1, bonus: { cool: 1 } } },
+    perk: { name: 'Wax-sealed', desc: 'Sealed against the wet. Hits with this gun ignore enemy armour plates in a fight. +1 Nerve.', effect: { pierce: 1, bonus: { cool: 1 } } },
   },
   lastword: {
     type: 'pistol', name: 'Last Word',
@@ -30,7 +30,7 @@ export const APEX_GEAR = {
     type: 'rifle', name: 'Winning Post',
     history: 'Kept in a cupboard above the winning post at Lantern Course by Racing Association stewards, for the night someone tried to fix a race. Whether it was ever fired depends who you ask.',
     look: { frame: 'marksman', finish: 'rosewood', engraving: 'clouds', charm: 'coin' },
-    perk: { name: 'Race-night hush', desc: 'Built to be fired under floodlights without a head turning. One more overwatch shot, and its shots draw no heat.', effect: { uses: 1, heat: -1 } },
+    perk: { name: 'Race-night hush', desc: 'Quiet enough for a race night. +1 overwatch shot a job, outside fights. Overwatch shots from this rifle draw no heat.', effect: { uses: 1, heat: -1 } },
   },
   generatorcoat: {
     type: 'vest', name: 'Generator Coat',
@@ -42,24 +42,24 @@ export const APEX_GEAR = {
     type: 'deck', name: 'Meter Ghost',
     history: 'Soldered together by the Ghost Circuit in the drainage tunnels under Old Town, out of dead Hoi-Sing meters. The serial plate still says it is paid up on a flat nobody can find.',
     look: { frame: 'case' },
-    perk: { name: 'Borrowed serial', desc: 'Reads as just another meter on the wire. Stealth +1 and Piloting +1.', effect: { bonus: { stealth: 1, piloting: 1 } } },
+    perk: { name: 'Borrowed serial', desc: 'Passes for just another meter on the network. +1 Stealth. +1 Piloting.', effect: { bonus: { stealth: 1, piloting: 1 } } },
   },
   fleetorphan: {
     type: 'drone', name: 'Fleet Orphan',
     history: 'A ducted-fan drone from one of Hang Yuen\'s half-tested fleets at the Docks. Its software was never finished, and nobody at Hang Yuen has asked for it back.',
     look: { frame: 'duct' },
-    perk: { name: 'Half-tested', desc: 'Runs on unfinished code that does more than it should. One more drone action from overwatch, and Tech +1.', effect: { uses: 1, bonus: { tech: 1 } } },
+    perk: { name: 'Half-tested', desc: 'Runs on unfinished code that does more than it should. +1 overwatch action a job. +1 Hacking.', effect: { uses: 1, bonus: { tech: 1 } } },
   },
   secondshift: {
     type: 'reflex', name: 'Second Shift',
     history: 'Fitted to a dockworker in the first wave after the Neural Integration Act, and pulled out when the burnouts began. Amina\'s Glitch-Fix, on Floor 7 of Pearl Haven House, scrubbed its tracking firmware, and it has been through more hands since than anyone has kept count of.',
     look: { frame: 'harness' },
-    perk: { name: 'Worn in', desc: 'Years of other people\'s nerves have worn it smooth. Their neural load rests 10 lower than the implants would hold it.', effect: { floor: 10 } },
+    perk: { name: 'Worn in', desc: 'Worn smooth by a long line of owners. −10 to the runner\'s resting neural load.', effect: { floor: 10 } },
   },
   ridgelock: {
     type: 'cortex', name: 'Ridge Lock',
     history: 'Lifted from a Veridian-Apex clinic\'s reject bin and flashed on a bench at Amina\'s Glitch-Fix, on Floor 7 of Pearl Haven House. The corporate lock was never fully cut, so it still behaves as if it is on the ridge.',
     look: { frame: 'chip' },
-    perk: { name: 'Still on the ridge', desc: 'The old corporate calibration is still in there. Their hits do 1 more in a fight, and Stealth +1.', effect: { damage: 1, bonus: { stealth: 1 } } },
+    perk: { name: 'Still on the ridge', desc: 'Still set to the old corporate calibration. +3 HP damage on the runner\'s own hits in a fight, but not on overwatch shots. +1 Stealth.', effect: { damage: 1, bonus: { stealth: 1 } } },
   },
 };

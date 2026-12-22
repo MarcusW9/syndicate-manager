@@ -97,7 +97,7 @@ export const GEAR = {
     // (overwatch kits, sites' sightlines, the Marksman specialisation and saves all name it) and the marksman, heavy and heritage frames;
     // inside it is a long gun in a corridor, `closeRange` 3 (was 2). The assault rifle below is the inside gun.
     name: 'Long rifle', slot: 'weapon', price: 2500, damage: 5, aim: 'marksmanship', closeRange: 3,
-    desc: 'The sniper\'s gun. On overwatch it uses Marksmanship, covers open ground but can\'t see inside, and fires every round it has a target. Its first shot in a fight adds 1 heat. After two shots the perch can be spotted, and enemies may fire at the sniper. Carried inside, it is a heavy gun that uses Marksmanship, with −3 to hit at close range (in a room, or in among a group).',
+    desc: 'The sniper\'s gun. Covers every part of a job from overwatch except the target room. +1 heat for the first overwatch shot in a fight, and for every overwatch shot outside a fight. After two shots, enemies can spot the sniper and shoot back. −3 to hit at close range when carried inside.',
     // everyRound (the sniper, owner 2026-12-09, drafts/PROPOSAL-weapon-types.md 3): in a fight it fires every round it has a target, spends no
     // uses and makes its heat once a fight; `uses` are now the crises' saves only (core/mission.js). false puts back the two shots a job.
     overwatch: { stat: 'marksmanship', uses: 2, heat: 1, neural: 0, indoors: false, damage: 5, everyRound: true }, // Marksmanship since 2026-12-01 (was combat, Shooting)
@@ -107,7 +107,7 @@ export const GEAR = {
     // no overwatch (it cannot take the perch). The carbine and bullpup frames (data/gearLooks.js ASSAULT_FRAMES). In the weapon order after a
     // sidearm and before the long rifle (core/battle.js weaponOf). Its own order is Suppress (FIGHT.suppress).
     name: 'Assault rifle', slot: 'weapon', price: 1800, damage: 4, aim: 'marksmanship', closeRange: 1,
-    desc: 'The inside gun, short and quick to point. It is a heavy gun that uses Marksmanship, with only −1 to hit at close range, and can lay down fire to pin a group. It can\'t take overwatch.',
+    desc: 'Short and quick to point. Twice a fight, the runner can step into the open to try to suppress a group of two or more enemies, halving the group\'s chance to hit that round.',
   },
   pistol: {
     name: 'Sidearm', slot: 'weapon', price: 600, bonus: { combat: 1 }, damage: 3,
@@ -118,7 +118,7 @@ export const GEAR = {
     // past the target's cover, with Strength behind the hit (core/battle.js weaponOf, core/fight.js runnerOf), as bare hands do; a gun in the
     // bag still comes first. Shop only: not in the loot pools, so no drop moves. A Verified pair has light running down both rods. Its own stash group, Close weapons (ui/gear.js).
     name: 'Nunchaku', slot: 'weapon', price: 700, bonus: { closeCombat: 1 }, damage: 3, close: true,
-    desc: 'Two linked rods. A close weapon: they fight up close with Close combat, past any cover, and hit harder the stronger they are.',
+    desc: 'Two linked rods for fighting up close. Ignores the target\'s cover. +3 HP damage a hit for every 4 points of Strength above 10.',
   },
   bow: {
     // The folding bow (owner, 2026-12-06/07: "long range, deadly, quiet. But foldable too"; docs/mockups/2026-12-06-cyber-bow/). A quiet
@@ -127,7 +127,7 @@ export const GEAR = {
     // the weapon order (core/battle.js weaponOf: a sidearm, then a rifle, then a bow, then a close weapon). Its looks are rolled like the
     // rifles' (data/gearLooks.js BOW_LOOKS), so it comes from the weekly shelf. Not in the loot pools, so no drop moves. No overwatch.
     name: 'Folding bow', slot: 'weapon', price: 1400, bonus: { stealth: 1 }, damage: 4, aim: 'marksmanship', closeRange: 1, bow: true,
-    desc: 'A quiet long-range weapon on Marksmanship that folds to one bag space: no bang, no casing, and the arrows fall apart after the hit. −1 to hit at close range.',
+    desc: 'A quiet long-range bow.',
   },
   liner: {
     // The Liner, the laser blaster (owner, 2026-12-10: "a thin beam of laser it also animates continuously over the firing period and hence
@@ -137,7 +137,7 @@ export const GEAR = {
     // sidearm, then a rifle, then a Liner, then a bow, then a close weapon). `heat`: a fight where one fires adds this once (the beam is
     // seen). Looks rolled like the bows' (data/gearLooks.js LINER_LOOKS), from the weekly shelf. Not in the loot pools. No overwatch.
     name: 'Liner', slot: 'weapon', price: 1800, damage: 3, aim: 'marksmanship', closeRange: 0, pierce: 1, heat: 1, liner: true,
-    desc: 'A laser blaster on Marksmanship: a thin beam held on the target that burns through armour and banks off into one more enemy for less. No bang, but the beam is seen: a fight where it fires adds 1 heat.',
+    desc: 'A laser blaster with a thin, steady beam. Hits ignore enemy armour plates. Each hit bounces the beam at one more enemy, with a new roll to hit.',
   },
   vest: {
     name: 'Armoured vest', slot: 'armour', price: 1200, serious: 0.1, armour: 1,
@@ -145,12 +145,12 @@ export const GEAR = {
   },
   drone: {
     name: 'Drone', slot: 'tool', price: 3000,
-    desc: 'Lets them take overwatch with the piloting stat. Sees everywhere. Every action adds 10 neural load to the pilot.',
+    desc: 'A small armed drone. Covers every part of a job from overwatch, including the target room. +10 neural load for the pilot with every action.',
     overwatch: { stat: 'piloting', uses: 3, heat: 0, neural: 10, indoors: true, damage: 3 },
   },
   deck: {
     name: 'Cyberdeck', slot: 'tool', price: 1000, bonus: { tech: 1 },
-    desc: 'Lets them take overwatch from the chair with Hacking: on the wire, it jams calls, blinds cameras and takes over drones. Works everywhere. Every action adds 10 neural load to whoever is in the chair.',
+    desc: '+1 Hacking (+2 for Verified). Covers every part of a job from overwatch, including the target room. In a fight, each action can disable a drone, jam a radio call or throw off one enemy\'s aim. +10 neural load for the runner with every action.',
     // An overwatch kit since the stat line's slice 3 (2026-12-01, owner): the chair's. In a fight each use jams, blinds or takes a drone
     // (core/fight.js deckPlan; numbers in data/fights.js FIGHT.deck); `damage` 0: it never shoots.
     overwatch: { stat: 'tech', uses: 3, heat: 0, neural: 10, indoors: true, damage: 0 },
@@ -165,20 +165,20 @@ export const GEAR = {
     // (data/jobStats.js CHARGES). Not in the loot pools (so no drop roll moves): bought in the shop. Demolitions +3 since 2026-12-02 (was +1;
     // owner: "make charges tempting early"; the four charge choices 2 easier too).
     name: 'Breaching charges', slot: 'tool', price: 900, bonus: { demolitions: 3 },
-    desc: 'Shaped charges and det cord. Opens a wall, a door or a safe the loud way: every charge puts the alarm up, and a job that uses them draws more heat.',
+    desc: 'Shaped charges and det cord. Lets the runner blow open a wall, a door or a safe when a job offers the choice. +1 alert for every charge used. +1 heat for any job that uses charges.',
   },
   picks: {
     // The ghost kit (was "Lockpicks and shims", renamed 2026-11-06): the id stays 'picks' so saves keep it.
     name: 'Ghost kit', slot: 'tool', price: 700, bonus: { stealth: 1 },
-    desc: 'Whatever gets you past a door or a camera unseen: picks and shims, a decoder, a heat veil, a lens blinder.',
+    desc: 'Picks and shims, a decoder, a heat veil and a lens blinder, for getting past doors and cameras unseen.',
   },
   reflex: {
     name: 'Reflex wiring', slot: 'implant', price: 3500, bonus: { combat: 1, piloting: 1 }, neuralFloor: 10,
-    desc: 'Boosted nerves, but their neural load never rests below 10.',
+    desc: 'Wiring for faster reflexes. Neural load never rests below 10, or 20 with a second implant.',
   },
   cortex: {
     name: 'Cortex co-processor', slot: 'implant', price: 3500, bonus: { tech: 1, cool: 1 }, neuralFloor: 10,
-    desc: 'A second brain behind the ear, but their neural load never rests below 10.',
+    desc: 'A second brain behind the ear. Neural load never rests below 10, or 20 with a second implant.',
   },
 };
 

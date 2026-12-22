@@ -1,6 +1,6 @@
 # Gear cards: before and after (2026-12-22)
 
-The writer rewrote the gear cards in the card style and the copy judge checked each against the code. ✎ marks the four tidied after the check. Shop items no longer repeat the numbers the line above them already shows. Nothing is in the game until approved.
+The writer rewrote the gear cards in the card style and the copy judge checked each against the code. ✎ marks the four tidied after the check. Shop items no longer repeat the numbers the line above them already shows. Approved by the owner and put in the game, 2026-12-22.
 
 ## Shop items
 
