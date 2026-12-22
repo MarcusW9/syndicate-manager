@@ -13,6 +13,8 @@ import { moodSvg } from './sitemood.js';
 import { createStage } from './fightstage.js';
 import { playSound } from './sound.js';
 import { TOWER_ROOMS } from '../data/towers.js';
+import { tiltSite } from './tilt.js';
+import { createBodies } from './fightbodies.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 360;
@@ -37,13 +39,15 @@ const CLOSE_PAST = 60; // how far a close-up may run past the site's edge to kee
  * bottom: the same under the map, for the letterbox bars of a headshot. keep, [x0, y0, x1, y1]: a box that must be wholly in frame however
  * far past the site it lies (perchBox: the sniper's window in the next tower, 2026-12-21).
  * The close-up (the help's shot) takes none of these.
+ * On a tilted map (2026-12-22): back, how much further back the camera stands; area, [x, y, w, h], what is drawn there (ui/tilt.js `box`: the
+ * city past the far glass rises above the floor), in place of the site's own 360 by 240.
  */
-export function frameFight(pts, ar = 1.5, H = 240, { close = false, ground = null, top = 0, bottom = 0, keep = null } = {}) {
+export function frameFight(pts, ar = 1.5, H = 240, { close = false, ground = null, top = 0, bottom = 0, keep = null, back = 1, area = null } = {}) {
   if (!pts.length) return null;
   if (!close && ground) pts = [...pts, [ground.x + 22, ground.y + 24], [ground.x + ground.w - 22, ground.y + ground.h - 22]]; // the box's own margins put back the ground's edge
   if (!close && (top > 0 || bottom > 0)) {
     const open = 1 - top - bottom;
-    const [x, y, w, h] = frameFight(pts, ar / open, H, { keep });
+    const [x, y, w, h] = frameFight(pts, ar / open, H, { keep, back, area });
     const all = h / open;
     return [x, y - all * top, w, all];
   }
@@ -53,26 +57,29 @@ export function frameFight(pts, ar = 1.5, H = 240, { close = false, ground = nul
   [x0, y0, x1, y1] = [Math.min(x0, kx0), Math.min(y0, ky0), Math.max(x1, kx1), Math.max(y1, ky1)];
   // A close-up (the help's shot, 2026-12-19): a smaller box, centred on its subject even at the site's edge.
   let w = Math.max(x1 - x0, close ? CLOSE_MIN : 150); let h = Math.max(y1 - y0, close ? CLOSE_MIN * 2 / 3 : 100);
+  if (!close) { w *= back; h *= back; }
   if (w / h > ar) h = w / ar; else w = h * ar;
+  const [ax, ay, aw, ah] = area ?? [0, 0, W, H];
   // The furthest the box may reach: EDGE_PAD past the site, further only for what it must keep.
-  const [left, up, right, down] = [Math.min(-EDGE_PAD, kx0), Math.min(-EDGE_PAD, ky0), Math.max(W + EDGE_PAD, kx1), Math.max(H + EDGE_PAD, ky1)];
+  const [left, up, right, down] = [Math.min(ax - EDGE_PAD, kx0), Math.min(ay - EDGE_PAD, ky0), Math.max(ax + aw + EDGE_PAD, kx1), Math.max(ay + ah + EDGE_PAD, ky1)];
   w = Math.min(w, right - left); h = Math.min(h, down - up);
   const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
   // On the site where it can be; then far enough to hold every token whole; never more than
   // EDGE_PAD past the edge (keep aside).
-  const place = (c, size, span, lo, hi, from, to, kl, kh) => {
+  const place = (c, size, start, span, lo, hi, from, to, kl, kh) => {
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    let v = clamp(c - size / 2, Math.min(0, span - size), Math.max(0, span - size));
+    let v = clamp(c - size / 2, start + Math.min(0, span - size), start + Math.max(0, span - size));
     v = clamp(v, hi + TOKEN_REACH - size, lo - TOKEN_REACH);
     if (kh > kl) v = clamp(v, kh - size, kl);
     return clamp(v, from, to - size);
   };
   if (close) { const c = (v, size, span) => Math.max(-CLOSE_PAST, Math.min(span + CLOSE_PAST - size, v - size / 2)); return [c(cx, w, W), c(cy, h, H), w, h]; }
-  x0 = place(cx, w, W, Math.min(...xs), Math.max(...xs), left, right, kx0, kx1);
-  y0 = place(cy, h, H, Math.min(...ys), Math.max(...ys), up, down, ky0, ky1);
+  x0 = place(cx, w, ax, aw, Math.min(...xs), Math.max(...xs), left, right, kx0, kx1);
+  y0 = place(cy, h, ay, ah, Math.min(...ys), Math.max(...ys), up, down, ky0, ky1);
   return [x0, y0, w, h];
 }
 
+const TILT_BACK = 1.2; // the fight camera on a tilted map stands a fifth further back (the job fight mockup, round four)
 const LETTERBOX = 40; // px, each of a spotlight's bars (styles.css .watch__map.fs-letterbox)
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const initials = (op) => (op.handle ?? '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -249,7 +256,7 @@ export function walkSeen(site, reach) {
 }
 /** The walk's dark (inside the .sp-darkwrap group): the lift's lobby, a band along the stretch walked, a pool round the crew and any room
  *  they stand in lit; the rooms glimpsed at about half dark; the rest as dark as beyond a fight's ground. */
-export function walkDarkInner(site, seen, H = 240) {
+export function walkDarkInner(site, seen, H = 240, tilt = false) {
   const rooms = new Map(site.rooms.map((q) => [q.id, q]));
   const wedge = (q) => {
     const [dx, dy] = q.door; const across = q.side === 'n' || q.side === 's';
@@ -258,11 +265,13 @@ export function walkDarkInner(site, seen, H = 240) {
     const P = (u, v) => `${dx + side[0] * u + inward[0] * v},${dy + side[1] * u + inward[1] * v}`;
     return `<polygon points="${P(-5, -2)} ${P(5, -2)} ${P(far, depth)} ${P(-far, depth)}"/>`;
   };
-  const box = (q) => `<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`;
+  // On a tilted map this lies over the walls and the people, so the light reaches up as far as they stand.
+  const rise = tilt ? 15 : 0, up = tilt ? 7 : 0;
+  const box = (q) => `<rect x="${q.x}" y="${q.y - rise}" width="${q.w}" height="${q.h + rise}"/>`;
   const [l0] = seen.walked;
-  const holes = `<circle cx="${l0[0]}" cy="${l0[1]}" r="${LIT.lobby}"/>`
-    + (seen.walked.length > 1 ? `<polyline points="${seen.walked.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#000" stroke-width="${LIT.band}" stroke-linecap="round" stroke-linejoin="round"/>` : '')
-    + `<circle cx="${seen.at[0]}" cy="${seen.at[1]}" r="${LIT.pool}"/>`
+  const holes = `<circle cx="${l0[0]}" cy="${l0[1] - up}" r="${LIT.lobby + up}"/>`
+    + (seen.walked.length > 1 ? `<polyline points="${seen.walked.map((p) => `${p[0]},${p[1] - up}`).join(' ')}" fill="none" stroke="#000" stroke-width="${LIT.band + up * 2}" stroke-linecap="round" stroke-linejoin="round"/>` : '')
+    + `<circle cx="${seen.at[0]}" cy="${seen.at[1] - up}" r="${LIT.pool + up}"/>`
     + seen.lit.map((id) => box(rooms.get(id))).join('')
     + `<g opacity="0.55">${seen.glimpsed.map((g) => (g.whole ? box(rooms.get(g.id)) : wedge(rooms.get(g.id)))).join('')}</g>`;
   return darkMask(`sp-walk-${site.tower ?? 'floor'}-${site.floor ?? 0}`, H, holes);
@@ -276,9 +285,10 @@ function towerLabel(site) {
 }
 
 /** The window and its label as one box, [x0, y0, x1, y1], for the camera to keep while the sniper's perch is in the shot. Null without them. */
-export function perchBox(site) {
+export function perchBox(site, tilt = false) {
   if (!site?.inside || !site.fight?.glass || !site.points?.perch) return null;
-  const [x, y] = site.points.perch; const l = towerLabel(site);
+  const [x, y] = site.points.perch; if (tilt) return [x - 32, y - 34, x + 32, y + 12];
+  const l = towerLabel(site);
   const w = labelWidth(l.text); const lx = l.anchor === 'start' ? l.x : l.x - w / 2;
   return [Math.min(x - 11, lx) - 2, Math.min(y - 11, l.y - 7) - 2, Math.max(x + 11, lx + w) + 2, Math.max(y + 11, l.y + 2) + 2];
 }
@@ -293,12 +303,54 @@ export function nextTowerSvg(site) {
 }
 
 /**
+ * The same on a tilted map (2026-12-22): the front of the next tower with its name over a lit window, and the sniper in it (`.tm-perch`, where
+ * ui/fightbodies.js puts them; the sill hides their legs). Everything is drawn 6 above the perch, as the shots are (styles.css `.sp-fx`).
+ */
+export function tiltedTowerSvg(site) {
+  if (!site?.inside || !site.fight?.glass || !site.points?.perch) return '';
+  const [x, py] = site.points.perch, y = py - 6, near = Math.min(...site.fight.glass.map((q) => q[1])), foot = near > py ? near - 3 : y + 46; // north of us it goes down behind the glass
+  const lit = [[-26, 0], [18, 1], [-26, 2], [18, 2], [-26, 3], [18, 4], [-26, 5], [18, 5]].filter(([, k]) => y - 12 + k * 9 + 5 < foot).map(([dx, k], i) => `<rect x="${x + dx}" y="${y - 12 + k * 9}" width="8" height="5" fill="${['#1f3a48', '#0c121c', '#4a3f22'][i % 3]}"/>`).join('');
+  return `<g class="sp-nexttower" aria-hidden="true"><path d="M${x - 32} ${foot}V${y - 27}H${x + 32}V${foot}Z" fill="#141b28"/><path d="M${x - 32} ${foot}V${y - 27}H${x + 32}V${foot}" fill="none" stroke="#3a4a63" stroke-width=".8"/><path d="M${x - 32} ${y - 14}H${x + 32}" stroke="#27324a" stroke-width=".7"/>${lit}
+    <rect class="sp-nexttower__window" x="${x - 14}" y="${y - 12}" width="28" height="21"/><path d="M${x - 14} ${y + 9}l9 -21h6l-9 21Z" fill="#7fd9ff" opacity=".07"/>
+    <clipPath id="tm-perch-clip"><rect x="${x - 60}" y="${y - 60}" width="120" height="69"/></clipPath><g clip-path="url(#tm-perch-clip)"><g class="tm-perch" transform="translate(${x} ${y + 9})"></g></g>
+    <rect x="${x - 16}" y="${y + 9}" width="32" height="2.4" fill="#4b5d7a"/><text class="sp-label sp-nexttower__label" x="${x}" y="${y - 18}" text-anchor="middle">NEXT TOWER</text></g>`;
+}
+
+/** The new fight look (2026-12-22, `tilt`: Save › Look, off by default) covers the tower floors; any other site keeps today's map. */
+const tilted = new WeakMap(); // one site object, one drawing
+const tiltOf = (site) => { if (!tilted.has(site)) tilted.set(site, tiltSite(site)); return tilted.get(site); };
+export const canTilt = (site) => !!site?.inside && !!site.fight?.ground;
+
+/**
+ * A tower floor's plan from a slight tilt, for small people (ui/tilt.js). In the order drawn: the flat floor, the dark, the next tower, the
+ * fight's marks on the floor, what stands (`.tm-stand`: the map's things, and the bodies ui/fightbodies.js puts among them), the labels, the
+ * tokens (a bar, a number and the statuses each), the effects. On the walk the dark lies over what stands (bindSitePlan drawDark).
+ */
+function tiltedPlanSvg(site, H) {
+  const map = tiltOf(site), q = site.fight.ground, lit = (l) => l.x + labelWidth(l.text) / 2 > q.x && l.x + labelWidth(l.text) / 2 < q.x + q.w && l.y > q.y && l.y < q.y + q.h;
+  return `<svg class="siteplan siteplan--tilt" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
+    <g class="tm-ground">${map.ground}</g>
+    <g class="sp-darkwrap" aria-hidden="true">${map.dark}</g>
+    ${tiltedTowerSvg(site)}
+    <circle class="sp-alarm" cx="0" cy="0" r="6"/>
+    <g class="tm-rules">${site.shapes.filter((x) => x.t === 'line' && x.cls === 'sp-glass').map((x) => shapeSvg(x)).join('')}</g>
+    <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath><clipPath id="sp-heavy-face-clip"><circle r="8"/></clipPath></defs>
+    <g class="fs-panes"></g><g class="fs-glass"></g><g class="fs-ground"></g>
+    <g class="tm-stand">${map.things.map((t) => `<g class="tm-thing${t.dim ? ' is-dim' : ''}">${t.svg}</g>`).join('')}</g>
+    <g class="fs-glassup"></g>
+    <g class="tm-labels">${map.labels.map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}${lit(l) ? '' : ' is-off'}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}</g>
+    <g class="sp-cmd"></g><g class="sp-tokens"></g><g class="sp-fx"></g>
+  </svg>`;
+}
+
+/**
  * The plan's markup for a site. kit: the overwatch kit (its sight is drawn) or null. mood: 'plain',
  * 'night' or 'rain' (ui/sitemood.js; the watch picks it from the place's key), with district for its
  * palette. A site's `furniture` ([{ id, x, y, w, h }], ui/furniture.js) is drawn over its shapes,
- * under the props and the route.
+ * under the props and the route. tilt: the new fight look, where the site has it (canTilt).
  */
-export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false, mood = 'plain', district = null } = {}) {
+export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false, mood = 'plain', district = null, tilt = false } = {}) {
+  if (tilt && canTilt(given)) return tiltedPlanSvg(given, siteHeight(given));
   const site = gridSite(given); // the route across and up/down, corners cut (ui/route.js, 2026-11-07)
   const H = siteHeight(site);
   const shapes = site.shapes.filter((x) => !x.hidden);
@@ -357,6 +409,8 @@ const later = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
 export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null, sides = null, crew = null }) {
   const site = gridSite(given); // walk the line as drawn
   const team = [...inside];
+  const tilt = svg.classList.contains('siteplan--tilt') ? tiltOf(given) : null; // the new fight look (2026-12-22): small people on a tilted floor
+  const ops = new Map(); // everyone with a token, by id
   const P = site.points;
   const PATHS = site.paths;
   const ZONE_END = { start: P.van, in: PATHS.in.at(-1), inside: PATHS.inside.at(-1), target: P.target, out: P.van };
@@ -398,6 +452,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     t.append(g);
   };
   const addToken = (op, at) => {
+    ops.set(op.id, op);
     const g = el('g', { class: 'sp-token', 'data-op': op.id });
     g.append(el('circle', { r: 6.5, fill: op.color ?? '#8b93a7' }), el('text', {}, initials(op)));
     // Their face, the whole run (the initials stay only for anyone drawn without stats).
@@ -432,7 +487,8 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     const fight = svg.classList.contains('is-fight');
     if (fight === shownFight && (fight || Math.abs(r - shownReach) < 0.5)) return;
     shownFight = fight; shownReach = r;
-    darkwrap.innerHTML = fight ? darkInner(site, H) : walkDarkInner(site, walkSeen(site, r), H);
+    if (tilt) svg.insertBefore(darkwrap, svg.querySelector(fight ? '.sp-nexttower, .sp-alarm' : '.sp-cmd')); // in a fight the dark is on the floor; on the walk it is over the walls too
+    darkwrap.innerHTML = fight ? tilt?.dark ?? darkInner(site, H) : walkDarkInner(site, walkSeen(site, r), H, !!tilt);
   };
   const walkTo = (pt) => {
     if (!darkwrap) return;
@@ -445,6 +501,10 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     const step = (now) => { if (me !== tween) return; const k = Math.min(1, (now - t0) / ms); drawDark(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
+  const bodies = tilt ? createBodies(svg, {
+    things: tilt.things, op: (id) => ops.get(id) ?? null, team: () => team.map((o) => o.id), perch: overwatch?.op?.id ?? null, reduced,
+    walked: () => { const seen = walkSeen(site, walkReach(site, here)); return seen.walked.length ? seen.walked : [here]; },
+  }) : null;
   if (darkwrap) {
     drawDark();
     new MutationObserver(() => drawDark()).observe(svg, { attributes: true, attributeFilter: ['class'] }); // a fight's start and end (here and ui/fightstage.js)
@@ -525,7 +585,8 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   // map's top, and the labels step off whoever stands on them (placeLabels with the tokens as marks). Every other site as before.
   const ground = site.inside ? site.fight?.ground ?? null : null;
   const labelNodes = ground ? [...svg.querySelectorAll('.sp-label')] : [];
-  const labelsAt = ground ? placeLabels(site.labels, [], H) : [];
+  const labels = tilt?.labels ?? site.labels;
+  const labelsAt = tilt ? labels : ground ? placeLabels(labels, [], H) : [];
   /** The share of the map's height the pills over its top cover (ui/watch.js: the status, the alert, the floor tag). */
   function hudTop() {
     const map = svg.closest('.watch__map');
@@ -536,10 +597,10 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   }
   /** The labels off the tokens (a token's face and its bar under it) and inside the frame, below the pills (view). */
   function relabel(list, view) {
-    const placed = placeLabels(site.labels, list.map(([x, y]) => [x, y + 2, 11]), H, view);
+    const placed = placeLabels(labels, list.map(([x, y]) => (tilt ? [x, y - 5, 13] : [x, y + 2, 11])), H, view);
     placed.forEach((l, i) => {
       const n = labelNodes[i];
-      if (!n) return;
+      if (!n || (tilt && n.classList.contains('sp-nexttower__label'))) return; // the next tower's name is on its front
       const dx = l.x - labelsAt[i].x; const dy = l.y - labelsAt[i].y;
       n.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : '';
     });
@@ -562,7 +623,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     framed = { list, close, perch, bars };
     const bar = bars && !close && svg.clientHeight > 0 ? Math.min(0.2, LETTERBOX / svg.clientHeight) : 0;
     const top = close ? 0 : Math.max(hudTop(), bar);
-    const box = frameFight(list, ar, H, { close, ground: fightSpan(site, ar, wide), top, bottom: bar, keep: perch ? perchBox(site) : null });
+    const box = frameFight(list, ar, H, { close, ground: fightSpan(site, ar, wide), top, bottom: bar, keep: perch || (tilt && !close && !bars && !wide && overwatch?.op) ? perchBox(site, !!tilt) : null, ...(tilt ? { area: tilt.box, back: wide ? 1 : TILT_BACK } : {}) }); // wide: the whole ground is far enough back
     if (box && ground && !close) relabel(list, [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top - bar)]);
     return box;
   }
@@ -699,7 +760,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     pin: (id, at) => { if (at) fightAt.set(id, at); else fightAt.delete(id); },
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
     frame: (list, { tight = false, close = false, perch = false, bars = false } = {}) => { const box = frameOn(list, { close, perch, bars }); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
-    pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
+    bodies, pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
     speed, sound: (id, o) => playSound(id, { ...o, pace: pace() }), onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });
   // Run and gun (2026-12-19): letterbox bars over the map from the run's first picture to its last, as the stage plays it (not as the rules
