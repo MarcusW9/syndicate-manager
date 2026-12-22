@@ -39,6 +39,7 @@ import { specialLook } from '../core/fightmap.js';
 import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
 import { trimInbox } from '../core/inbox.js';
+import { newFeuds } from '../core/feuds.js';
 import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
 import { fillStatLine } from '../core/statline.js';
@@ -1616,6 +1617,12 @@ function migrate(state) {
     // (`b.panes`, the panes broken). A fight under way starts with none broken.
     for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)]) if (m?.battle?.engine === 2) m.battle.panes ??= [];
     state.version = 142;
+  }
+  if (state.version === 142) {
+    // v143 (2026-12-22; DESIGN.md "Settling it on a roof, slice 1"): `state.feuds`, what stands between our runners and other tongs'
+    // (core/feuds.js). Nobody has any history yet.
+    state.feuds ??= newFeuds();
+    state.version = 143;
   }
   repairCrewsOut(state);
   return state;

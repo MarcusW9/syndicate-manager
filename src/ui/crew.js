@@ -11,6 +11,8 @@ import { bookRank } from '../core/book.js';
 import { fameOf, fameName, standingWord, pathOf, legendProgress, standingOf } from '../core/fame.js';
 import { FAME_RULES, FAME_TIERS } from '../data/fame.js';
 import { ratedStat, traitMods, availability } from '../core/crew.js';
+import { feudsOf } from '../core/feuds.js';
+import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
 import { isSworn, oathRead, oathEligible } from '../core/oath.js';
 import { money } from '../core/money.js';
 import { renderLoadout, renderGearSheet } from './gear.js';
@@ -468,7 +470,7 @@ function recordParts(op, nameOf, label = 'Record') {
 // The Career tab in three columns (2026-12-11, the owner's pick C-A of docs/mockups/2026-12-11-person-tabs/): their path and the
 // record's numbers; highlights and trust; then history, the newest ten with All behind a tap. A fallen runner's page shares it.
 const HISTORY_SHOWN = 10;
-function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '' }) {
+function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '', others = '' }) {
   const rec = recordParts(op, nameOf, path ? 'Record' : 'Numbers');
   const trust = Object.entries(op.trust ?? {}).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('');
   const hist = [...(op.history ?? [])].reverse();
@@ -478,9 +480,23 @@ function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '' }) {
   return `<div class="opcols careercols">
       ${opCol(path ? 'Path' : 'Record', `${path}${rec.grid}${rec.grid ? '' : fallback || `<p class="muted">${esc(none)}</p>`}`)}
       ${opCol('Highlights', `${rec.highs.trim() || '<p class="muted small">Nothing yet.</p>'}
-      ${opSub('Trust')}<ul class="list list--plain optrust">${trust || `<li class="muted">${esc(noTrust)}</li>`}</ul>`)}
+      ${opSub('Trust')}<ul class="list list--plain optrust">${trust || `<li class="muted">${esc(noTrust)}</li>`}</ul>${others}`)}
       ${opCol('History', hist.length ? `<ul class="list list--plain ophistory">${(all ? hist : hist.slice(0, HISTORY_SHOWN)).map(line).join('')}</ul>${more}` : '<p class="muted small">Nothing yet.</p>')}
     </div>`;
+}
+
+/**
+ * What stands between them and runners in other tongs (core/feuds.js): the state, why, and a word to end it while nobody has asked for a
+ * roof yet; once someone has, a link to that message. '' when there is nothing.
+ */
+function feudBlock(op) {
+  const list = op.freelance ? [] : feudsOf(state, { opId: op.id });
+  if (!list.length) return '';
+  const n = Math.abs(FEUD.dropLoyalty);
+  return `${opSub(FEUD_TEXT.title)}<div class="stack">${list.map((f) => `<div class="feud"><p><button class="namelink" data-action="lead-name" data-id="${esc(f.cardId)}">${esc(f.rival)}</button> · <strong>${esc(FEUD_TEXT.state[f.kind])}</strong>${f.tongName ? `<span class="muted small"> · ${esc(f.tongName)}</span>` : ''}</p>
+      <p class="small muted">${esc(f.line)}</p>
+      ${f.open ? `<button class="btn btn--ghost" data-action="open-message" data-id="${esc(f.open)}">Answer them ›</button>` : ''}
+      ${f.word ? `<button class="btn btn--ghost" data-action="feud-word" data-id="${esc(f.id)}">${esc(feudFill(FEUD_TEXT.word, f))} <span class="muted small">· ${esc(feudFill(FEUD_TEXT.wordLine, { ...f, n }))}</span></button>` : ''}</div>`).join('')}</div>`;
 }
 
 /** Fame on the runner page: "ELITE · pro", with how the street rates them now (Elite only). */
@@ -539,7 +555,7 @@ function renderOpTab(op, nameOf) {
   const tab = opTabOf();
   if (tab === 'skills') return renderSkills(op);
   if (tab === 'gear') return renderLoadout(gearUi, state, op, { picked: V.bagPick });
-  if (tab === 'career') return careerCols(op, { nameOf, path: renderPath(op), none: 'No jobs or fights yet: the record starts with the first.', noTrust: 'No strong feelings yet.' });
+  if (tab === 'career') return careerCols(op, { nameOf, path: renderPath(op), none: 'No jobs or fights yet: the record starts with the first.', noTrust: 'No strong feelings yet.', others: feudBlock(op) });
   // The note on the green and red numbers explains the stats, so it sits under them (2026-12-11); condition is in the header.
   return `<div class="opcols">
       ${opCol('About', `<p class="body">${esc(op.bio)}</p>

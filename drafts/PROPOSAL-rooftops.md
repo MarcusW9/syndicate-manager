@@ -1,6 +1,6 @@
 # Proposal: rooftops (runners settling it one against one)
 
-Written 2026-12-22. **Agreed in direction** (owner: "go with that"): a fight that starts from a clash between two runners on a job, one against one first, the player decides who goes, and a runner told no is unhappy. **Everything marked "proposed" is Claude's pick, for the owner to change. Not built.**
+Written 2026-12-22. **Agreed in direction** (owner: "go with that"): a fight that starts from a clash between two runners on a job, one against one first, the player decides who goes, and a runner told no is unhappy. **Everything marked "proposed" is Claude's pick, for the owner to change.** **Slice 1 is built** (2026-12-22, save v143, `core/feuds.js`; owner: "Go for it"). Slices 2 to 4 are not. What came out differently is under "Built in slice 1".
 
 Builds on the two mockups (`docs/mockups/2026-12-22-rooftop/`, `docs/mockups/2026-12-22-rooftop-3v3/`), the Rival crew twist (`data/twists.js twist_rival_crew`) and the agreed, unbuilt ties (`PROPOSAL-runner-ties.md`).
 
@@ -132,6 +132,17 @@ Respect and rivalry are kept in the same shape as the agreed ties (`{ id, kind }
 4. **Prove it** (two runners close together on the Anchor's Book; a win raises fame and form, never the rank itself) and **Practice** (our own runners or a friendly tong; growth only, nothing else at stake). *Small each, on the same fight.*
 
 Contested jobs, once built, become a second source: a named house at the same door more often.
+
+## Built in slice 1
+
+As above, with these differences:
+- **Measured:** 21 moments and 7 challenges a year for a careful player who always says yes, about a third of the challenges from talk (`node scripts/sim-feuds.mjs`).
+- **Neighbours can end up on a roof too,** after three needles instead of two. Kept to small talk only, talk started 1 challenge in 47.
+- **The odds** are "about n in 10", from both runners' ratings and fighting stats on the slope the engine test gave. They are not played ahead: there is no fight to play yet.
+- **The choice reads "Let them settle it"**, because "Let them go" means leaving us on another tong's offer.
+- **A friendly challenge** that isn't close leaves no rivalry.
+- **Left out:** "did something the street noticed" as a trigger, and an easier split after respect (the same runner almost never turns up at a second job).
+- **Not canon yet:** the custom itself (above) is not in `WORLD.md` until the owner agrees its wording.
 
 ## For the owner to settle
 

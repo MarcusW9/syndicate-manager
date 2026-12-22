@@ -9,6 +9,7 @@ import { RETIREMENT_RESOLVER } from './retirement.js';
 import { POACH_RESOLVER } from './mobility.js';
 import { CONTRACT_RESOLVER } from './contracts.js';
 import { EXPEDITION_RESOLVER } from './expeditions.js';
+import { ROOFTOP_RESOLVER } from './feuds.js';
 import { copyState } from './copy.js';
 
 /** kind -> (state, msg, optionId) => void. Mutates the (cloned) state; leaves msg.resolved to decide. */
@@ -18,6 +19,7 @@ export const RESOLVERS = {
   raid: RAID_RESOLVER,
   retirement: RETIREMENT_RESOLVER,
   poach: POACH_RESOLVER,
+  rooftop: ROOFTOP_RESOLVER, // our runner and another tong's want to settle it on a roof (core/feuds.js)
   contract: CONTRACT_RESOLVER, // a security post that is hit (core/contracts.js)
   expedition: EXPEDITION_RESOLVER, // an expedition's deal gone wrong (core/expeditions.js)
 };

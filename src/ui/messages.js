@@ -19,6 +19,9 @@ import { TIERS } from '../data/gear.js';
 import { raidFacts, raidWhen } from './raidcards.js';
 import { esc, face, districtName, andList, hallLabel } from './shared.js';
 import { choiceCard, splitLabel, faceArt } from './choicecard.js';
+import { peopleOf, readyFor, roofChance, oddsInTen } from '../core/feuds.js';
+import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
+import { dossierOf } from '../core/dossier.js';
 import { needsAnswer } from './nav.js';
 import { districtArt } from './districtArt.js';
 import { portrait } from './art.js';
@@ -96,6 +99,7 @@ export function renderMessage(m) {
       ${m.kind === 'contract' ? renderContractCall(m) : ''}
       ${m.kind === 'expedition' ? renderExpeditionCall(m) : ''}
       ${m.kind === 'poach' ? renderPoach(m) : ''}
+      ${m.kind === 'rooftop' ? renderRooftop(m) : ''}
       ${m.kind === 'hall-offer' ? renderHallOffer(m) : ''}
       ${m.kind === 'callin' && !m.resolved ? renderCallIn(m) : ''}
       ${m.kind === 'raid' ? renderRaidCall(m) : ''}
@@ -486,6 +490,28 @@ function renderPoach(m) {
   });
   return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(op.wage)} a week` : '',
     when: `Answer by day ${m.payload.expiresDay}`, rows, foot: `Unanswered by day ${m.payload.expiresDay}, they go and the buyout is paid to us.` });
+}
+
+/**
+ * Our runner and another tong's want to settle it on a roof (core/feuds.js): both faces, the odds and what each answer costs. Someone
+ * out or hurt can't go yet: the row says why, and the message waits for them.
+ */
+function renderRooftop(m) {
+  if (m.resolved) return m.payload.outcome ? `<p><strong>${crewLinks(m.payload.outcome)}</strong></p>` : '';
+  const p = state.feuds.pairs.find((x) => x.id === m.payload.pairId);
+  const who = p && peopleOf(state, p);
+  if (!who) return `<p><strong>${esc(FEUD_TEXT.gone)}</strong></p>`;
+  const { op, card, tong } = who;
+  const ready = readyFor(state, op);
+  const n = Math.abs(FEUD.dropLoyalty);
+  const vars = { runner: op.handle, n, dinner: money(FEUD.dinner), day: m.payload.expiresDay };
+  const go = (id) => `data-action="decide" data-id="${esc(m.id)}" data-option="${id}"`;
+  const rows = [
+    { id: 'go', title: FEUD_TEXT.go, cost: feudFill(FEUD_TEXT.odds, { n: oddsInTen(roofChance(state, op, card)) }), tone: '', line: feudFill(FEUD_TEXT.goLine, vars), go: go('go'), disabled: !ready.ok, reason: ready.reason },
+    { id: 'drop', title: FEUD_TEXT.drop, cost: feudFill(FEUD_TEXT.dropCost, vars), tone: 'risk', line: feudFill(FEUD_TEXT.dropLine, vars), go: go('drop') },
+  ];
+  return choiceCard({ key: m.id, art: `${portrait(op, { size: 124 })}${portrait(dossierOf(state, card), { size: 124 })}`, faces: true, cap: `${op.handle} and ${card.name}`, sub: tong?.name ?? '',
+    when: `Answer by day ${m.payload.expiresDay}`, rows, foot: feudFill(FEUD_TEXT.foot, vars) });
 }
 
 /** A contact's place in a district (core/halls.js): the district's picture, and Open the hall (or why not yet). The offer stays on Tong › Halls. */
