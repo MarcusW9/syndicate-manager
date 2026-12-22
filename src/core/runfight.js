@@ -225,6 +225,7 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
   }
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;
   const objective = breakout && mode === 'run' ? `Run and gun: they push for the ${b.ride ?? 'van'} cover to cover, and you watch. Anyone who goes down is carried, and nobody is left behind.`
+    : breakout && mode === 'hold' && !b.help ? `Dig in: hold them off alone, then make for the ${b.ride ?? 'van'}.`
     : breakout && mode === 'hold' ? `Dig in: hold them off until ${nameList(b.help?.offer.map((o) => o.runner.handle) ?? []) || 'help'} get${(b.help?.offer.length ?? 0) === 1 ? 's' : ''} here, then make for the ${b.ride ?? 'van'}.`
     : breakout ? `You went loud, so you fight your way out. Hold them off until the ${b.ride ?? 'van'} pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`
     : id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`

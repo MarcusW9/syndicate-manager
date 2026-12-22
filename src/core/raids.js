@@ -233,7 +233,7 @@ export function raidWaves(state, raid, threat) {
 /**
  * Who a big raid can send for (2026-12-15; the owner: "you can send reinforcements, from another hall"): anyone free who is not in the
  * fight (not away, not hurt badly), the first to get there first, then the best shot; at most HELP.max (2), each with the rounds it
- * takes them (contracts.js helpArrival: 2 from the same district, 3 across town, 4 to or from the Heights). Only for a raid in waves.
+ * takes them (contracts.js helpArrival: 2 from the same district, 3 next door, 4 further). Only for a raid in waves.
  */
 export function raidHelpers(state, raid, inFight = []) {
   return state.crew.filter((op) => !op.freelance && !inFight.includes(op.id) && availability(state, op).ok)

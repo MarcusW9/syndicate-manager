@@ -168,6 +168,8 @@ test('dig in alone: nobody is sent, nobody leaves their own work, and steady ord
     const b = t.activeMission.battle;
     assert.equal(b.type, 'holdYard');
     assert.ok(!b.help && !(b.reinforce ?? []).length, `seed ${seed}: no help on the way`);
+    const start = t.activeMission.events.find((e) => e.kind === 'battle' && e.phase === 'start');
+    assert.ok(start && !/help|get here/i.test(start.text), `seed ${seed}: and the fight never says help is coming: ${start?.text}`);
     assert.deepEqual(t.activeMission.crewIds, s.activeMission.crewIds, `seed ${seed}: nobody joins`);
     t = autoRun(t, 'steady');
     assert.equal((t.activeMission.fightDead ?? []).length, 0, `seed ${seed}: steady orders lose nobody`);
@@ -187,7 +189,8 @@ test('the backup read: each runner gets their own answer, reading never moves th
     // a stronger helper never reads the same as nobody coming in every case: the cache must not hand one answer to all (2026-12-22)
     assert.ok(sends.some((c) => c.harm !== alone.harm) || sends.length === 0, `seed ${seed}: help changes the read`);
     for (const c of [alone, ...sends]) assert.ok(c.harm >= 0 && c.harm <= 1);
-    assert.deepEqual(M.describePending(structuredClone(s)).choices.map((c) => c.harm), v.choices.map((c) => c.harm), `seed ${seed}: the same read again`);
+    const again = structuredClone(s); again.seed += 1; // the seed is only in the read's cache key, so this one is worked out anew
+    assert.deepEqual(M.describePending(again).choices.map((c) => c.harm), v.choices.map((c) => c.harm), `seed ${seed}: the same read again`);
     n++;
   }
   assert.ok(n >= 3, `checked ${n}`);
@@ -202,8 +205,10 @@ test('standing orders at the way out: committed runs; the others hold alone at L
   assert.equal(ordersDecision('wayout', 'steady', { backup: read(['high', 0.6], ['a', 0.7]) }).id, 'run', 'help that makes it worse is not sent');
   assert.equal(ordersDecision('wayout', 'cautious', { backup: read(['high', 0.6]) }).id, 'run', 'nobody free');
   for (const { seed, s } of wayOuts(2)) {
-    const t = autoStep(s, { force: true });
-    assert.ok(t.activeMission.battle, `seed ${seed}: a steady crew answers the call`);
+    const pick = ordersDecision('wayout', 'steady', { backup: M.describePending(s).backup }).id;
+    const b = autoStep(s, { force: true }).activeMission.battle;
+    assert.equal(b?.type, pick === 'run' ? 'holdExtract' : 'holdYard', `seed ${seed}: a steady crew does what its orders say (${pick})`);
+    assert.deepEqual((b.reinforce ?? []).map((h) => `hold:${h.runner.id}`), pick.startsWith('hold:') ? [pick] : [], `seed ${seed}: and sends only who they pick`);
   }
 });
 
