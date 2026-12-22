@@ -157,7 +157,7 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
       { id: 'run', label: 'Run and gun', risk: backup?.run?.risk ?? null, harm: backup?.run?.harm ?? null, cost: `They make for the ${ride} now, cover to cover, and you watch without giving orders. Anyone who goes down is carried, and nobody is left behind. Whoever is running is out in the open, so expect wounds.` },
       { id: 'hold', label: crewNames?.length === 1 ? `${who} handles it` : 'They handle it', group: 'backup', risk: alone?.risk ?? null, harm: alone?.harm ?? null,
         cost: `${who === 'They' ? 'They dig' : `${who} digs`} in and you give the orders. Nobody leaves their own work to come.` },
-      ...(backup?.helpers ?? []).map((h) => ({ id: `hold:${h.op.id}`, label: `Send ${h.op.handle}`, group: 'backup', opId: h.op.id, delay: h.delay, risk: h.risk, harm: h.harm,
+      ...(backup?.helpers ?? []).map((h) => ({ id: `hold:${h.op.id}`, label: `Send ${h.op.handle}`, group: 'backup', opId: h.op.id, delay: h.delay, from: h.from ?? null, risk: h.risk, harm: h.harm,
         cost: `${h.op.handle} comes from ${h.from ?? 'home'} and gets there in round ${h.delay}. Until then the crew holds alone, and once there ${h.op.handle} is in as much danger as the rest.` })),
       { id: 'out', label: 'Drop it and slip out', cost: 'They leave what they came for and get out quietly. Everyone comes home, but there is no pay.', exit: true },
     ];

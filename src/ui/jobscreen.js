@@ -20,7 +20,7 @@ import { renderWatch, chipText } from './watch.js';
 import { renderDebrief } from './messages.js';
 import { spoilsStrip } from './gear.js';
 import { GRADUATION_LINES, GROWTH_LINES } from '../data/growthLines.js';
-import { esc, riskBadge, face, pickLine, statName } from './shared.js';
+import { esc, riskBadge, riskWord, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
 
 /** When the crew calls you in, and how they decide when they don't (core/autorun.js ORDERS). */
@@ -339,6 +339,7 @@ function renderCallIn(s) {
       </div>`;
   }
   if (am.pending && am.battle?.engine === 2 && ['dilemma', 'door'].includes(am.pending.kind)) return renderFightCallIn(s, esc, (id) => { const op = s.crew.find((o) => o.id === id); return op ? face(op, 'sm') : ''; });
+  if (am.pending?.kind === 'wayout') return renderWayOut(s, describePending(s));
   if (am.pending) {
     const v = describePending(s);
     return `
@@ -365,6 +366,52 @@ function renderCallIn(s) {
       </div>`;
   }
   return '';
+}
+
+/**
+ * The way out with the backup call (2026-12-22; docs/mockups/2026-12-19-day-hub 34): Run and gun, then Dig in as a sheet: the crew with
+ * their risk alone, "they handle it" picked first, then each runner from the tong who could come, with the risk with them and the round
+ * they get there. The pick is the player's draft (V.backup) until the red key; Drop it is the exit.
+ */
+function renderWayOut(s, v) {
+  const am = s.activeMission;
+  const key = `${am.jobId}:${am.step}`;
+  const holds = v.choices.filter((c) => c.group === 'backup');
+  if (V.backup?.key !== key || !holds.some((c) => c.id === V.backup.pick)) V.backup = { key, pick: 'hold' };
+  const pick = holds.find((c) => c.id === V.backup.pick);
+  const opOf = (id) => s.crew.find((o) => o.id === id);
+  const crew = (v.crew ?? []).map(opOf).filter(Boolean);
+  const one = crew.length === 1;
+  const names = crew.map((o) => o.handle);
+  const crewName = one ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : 'the crew';
+  const fightStat = (op) => `${statName('combat')} ${op.stats?.combat ?? 0}`;
+  const riskDot = (r) => `<span class="bk-risk bk-risk--${esc(r ?? 'none')}">${esc(r ? riskWord(r) : '')}</span>`;
+  const alone = holds.find((c) => c.id === 'hold');
+  const sends = holds.filter((c) => c.id !== 'hold');
+  const row = (c, inner) => `<button class="bk-row ${c.id === pick.id ? 'is-on' : ''}" data-action="backup-pick" data-id="${esc(c.id)}" aria-pressed="${c.id === pick.id}">${inner}</button>`;
+  const go = pick.id === 'hold' ? `Let ${one ? names[0] : 'them'} handle it` : pick.label;
+  const run = v.choices.find((c) => c.id === 'run');
+  const out = v.choices.find((c) => c.exit);
+  return `
+      <div class="crisis bk">
+        <p class="crisis__title">The crew is calling in: the way out</p>
+        <p>${esc(v.text)}</p>
+        <div class="choices">${choiceButton({ ...run, riskReason: run.cost, cost: '' }, 'pending')}</div>
+        <h3 class="bk__head">Or dig in. Back ${esc(crewName)} up?</h3>
+        <div class="bk-me">
+          <span class="bk-me__faces">${crew.map((o) => face(o, 'sm')).join('')}</span>
+          <span class="bk-me__t"><strong>${esc(one ? names[0] : 'The crew')}</strong><small>${esc(one ? fightStat(crew[0]) : `${statName('combat')}: ${crew.map((o) => `${o.handle} ${o.stats?.combat ?? 0}`).join(', ')}`)}</small></span>
+          <span class="bk-me__r"><small>Risk alone</small>${riskDot(alone.risk)}</span>
+        </div>
+        <div class="bk-list" role="radiogroup" aria-label="Who backs them up">
+          ${row(alone, `<span class="bk-row__pic bk-row__pic--none" aria-hidden="true">–</span><span class="bk-row__t"><strong>${esc(alone.label)}</strong><small>Nobody leaves their own work</small></span>${riskDot(alone.risk)}<span class="bk-row__rd"></span>`)}
+          ${sends.length ? `<p class="bk-list__head"><span>Or send a runner from your tong</span><span>Risk</span><span>Arrives</span></p>` : ''}
+          ${sends.map((c) => { const op = opOf(c.opId); return row(c, `<span class="bk-row__pic">${op ? face(op, 'sm') : ''}</span><span class="bk-row__t"><strong>${esc(op?.handle ?? c.label)}</strong><small>${esc(op ? fightStat(op) : '')}${c.from ? ` · ${esc(c.from)}` : ''}</small></span>${riskDot(c.risk)}<span class="bk-row__rd">Rd ${c.delay}</span>`); }).join('')}
+        </div>
+        <p class="small muted bk__why">${esc(pick.cost)} Risk is the chance someone goes down, dies or is left behind, from the fight played ahead.</p>
+        <div class="bk__go"><button class="btn btn--key" data-action="pending" data-id="${esc(pick.id)}">${esc(go)}</button></div>
+        <div class="choices">${choiceButton({ ...out, riskReason: out.cost, cost: '' }, 'pending')}</div>
+      </div>`;
 }
 
 /** What the watch screen borrows from here (ui/watch.js). */

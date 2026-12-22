@@ -556,6 +556,7 @@ export function onClick(e) {
     case 'watch-speed': return toggleSpeed(state, id);
     case 'watch-latest': return showLatest();
     case 'pending': return setState(resolvePending(state, id));
+    case 'backup-pick': V.backup = { ...(V.backup ?? {}), pick: id }; render(); return; // the backup call's pick, a draft until its key (ui/jobscreen.js renderWayOut)
     // Command fights (ui/fightorders.js): pick, target and order are the player's draft; the rest play the round.
     case 'fight-sel': case 'fight-edit': case 'fight-target': case 'fight-clear': case 'fight-order': case 'fight-pull-ask': case 'fight-pull-no': case 'fight-rules': case 'fight-more': case 'fight-log':
       fightTap(state.activeMission, action, { id, kind: t.dataset.kind, target: t.dataset.target });
