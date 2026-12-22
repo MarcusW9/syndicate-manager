@@ -1,7 +1,7 @@
-// Plays the seven tower jobs start to finish in the browser with the new fight look on (Save > Look), and fails on a page error, a body
+// Plays the seven tower jobs (or with --streets, jobs in the Docks and Old Town, slice 4) start to finish in the browser with the new fight look on (Save > Look), and fails on a page error, a body
 // missing for someone in the fight, or a job that never ends (2026-12-22, slice 2 of drafts/PLAN-fight-look.md).
 //
-//   node scripts/play-fight-look.mjs [job ...] [--shots <dir>] [--pace fast|watch|resolve] [--seeds n] [--wide] [--old] [--breakout] [--reduced] [--at n] [--every n] [--scale n] [--stay hold|run|send]
+//   node scripts/play-fight-look.mjs [job ...] [--shots <dir>] [--pace fast|watch|resolve] [--seeds n] [--wide] [--old] [--breakout] [--reduced] [--at n] [--every n] [--scale n] [--stay hold|run|send] [--streets]
 //
 // Everything is tapped as a player would: the first choice of a crisis, the way-out call, then the rounds at the pace asked for.
 import { chromium } from 'playwright';
@@ -16,13 +16,15 @@ const shots = flag('shots'), pace = flag('pace') ?? 'fast', seeds = Number(flag(
 const scale = Number(flag('scale') ?? 1);
 const at = Number(flag('at') ?? 3); // how many are played at once
 const breakout = has('breakout'), wide = has('wide'), old = has('old'), reduced = has('reduced');
-const JOBS = args.length ? args : ['relay_courier', 'data_pull', 'data_scrub', 'keep_one_copy', 'still_clocked_in', 'a_clean_record', 'penthouse'];
+const streets = has('streets');
+const JOBS = args.length ? args : streets ? ['warehouse', 'cable', 'container409', 'courier', 'clinic', 'one_stop_short'] : ['relay_courier', 'data_pull', 'data_scrub', 'keep_one_copy', 'still_clocked_in', 'a_clean_record', 'penthouse'];
 if (shots) mkdirSync(shots, { recursive: true });
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { createNewGame } = await import('../src/core/state.js');
-const { addOffer } = await import('../src/core/jobs.js');
+const { addOffer, templateById } = await import('../src/core/jobs.js');
 const M = await import('../src/core/mission.js');
 const { autoStep } = await import('../src/core/autorun.js');
+const { STREETS } = await import('../src/ui/tiltStreet.js');
 
 const repo = resolve(new URL('..', import.meta.url).pathname), port = 5300 + Math.floor(Math.random() * 600);
 const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['--port', String(port), '--strictPort', '--bypass-lock'], { cwd: repo, stdio: 'pipe' });
@@ -35,10 +37,11 @@ try {
     let s = createNewGame({ seed, startCrew: 'fresh' });
     s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = [];
     addOffer(s, job);
-    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth');
+    const street = STREETS.has(templateById(job).district); if (street) s.jobs[0].id = `play-${seed}`; // from the van, the layout by its id
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, street ? templateById(job).crewSize : 3).map((o) => o.id), street ? 'loud' : 'stealth');
     const am = s.activeMission, zone = (z) => am.queue.findIndex((q) => q.type === 'zone' && q.zone === z);
-    am.wentLoud = true;
-    if (breakout) { // from the way-out call, so there is always a fight upstairs
+    if (!street) am.wentLoud = true;
+    if (street) { /* as it was started */ } else if (breakout) { // from the way-out call, so there is always a fight upstairs
       am.step = zone('out'); M.queueBreakout(am);
       for (let g = 0; g < 10 && !s.activeMission.pending && !s.activeMission.done; g++) s = autoStep(s, { force: true });
     } else { am.step = zone('inside') - 1; am.zone = 'in'; }

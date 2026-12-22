@@ -744,7 +744,7 @@ export function createStage(svg, deps) {
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const host = (id) => (id.startsWith('e:') ? foes.get(id) : deps.tok(id));
-  const pos = (id) => (id === 'perch' ? points?.perch ?? [180, 0] : drawn[id]?.at ?? null);
+  const pos = (id) => (id === 'perch' ? deps.perch ?? points?.perch ?? [180, 0] : drawn[id]?.at ?? null);
   // Where they are seen: a body steps aside for whoever stands almost on its spot (ui/fightbodies.js apart), and the shot is drawn to the body.
   const shown = (id) => { const p = pos(id), q = deps.bodies?.aside(id); return p && q ? [p[0] + q[0], p[1] + q[1]] : p; };
   function put(g, at, ms = 0) {
@@ -1603,7 +1603,7 @@ export function createStage(svg, deps) {
   // The perch under fire (2026-12-09, FIGHT.sniper). The perch is off the map's top edge: its tower, a red tracer up from the guard, then a spark
   // (MISSED), a red ring and the HP lost, or the sniper knocked off it (the tower tips and goes dark).
   // The perch is a point of the site's plan (data/sites.js points.perch); the camera turns to it for these beats.
-  const perchAt = () => { const p = pos('perch'); return p ? [p[0], p[1] + (points?.glass ? 0 : 30)] : null; }; // at the next tower's window; else just below the ledge, clear of the map's header chips
+  const perchAt = () => { const p = pos('perch'); return p ? [p[0], p[1] + (points?.glass || deps.perch ? 0 : 30)] : null; }; // at the next tower's window; on the roof or the crane of a tilted street (deps.perch); else just below the ledge, clear of the map's header chips
   function perchTower(a, ms) { const m = gone(node('g', { class: 'fs-perch fs-perch--sniper', transform: `translate(${a[0]} ${a[1]})` }), ms); m.append(node('circle', { class: 'fs-perch__sniper', r: 8 }), node('path', { d: 'M-11 11H11M5 11V14', class: 'fs-perch__rifle' })); return m; }
   function perchShot(a, p, s) {
     const m = perchTower(p, s.dur + 900);

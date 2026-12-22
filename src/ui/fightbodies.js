@@ -43,8 +43,8 @@ export function fileSpots(trail, n, gap = FILE_GAP) {
   return out;
 }
 
-/** Does this thing cover enough of someone standing at (x, feet) to have to fade? A thing they stand in front of never does. */
-export const hides = (q, x, feet) => feet < q.base && feet - 9 > q.top && x + 5 > q.x && x - 5 < q.x + q.w;
+/** Does this thing cover enough of someone standing at (x, feet) to have to fade? A thing they stand in front of never does, nor one that hangs clear over their head (`low`). `soon`: how little of them it takes, for a thing they could be lost behind (9 of their 24, unless it says). */
+export const hides = (q, x, feet) => feet < q.base && (q.low == null || feet - 22 < q.low) && feet - (q.soon ?? 9) > q.top && x + 5 > q.x && x - 5 < q.x + q.w;
 
 /**
  * Bind the bodies to a tilted map. things: ui/tilt.js tiltSite's, in the order they are drawn in `.tm-stand`. op(id): a runner, or null.
@@ -71,8 +71,8 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
 
   // ---- making a body
   function add(id, g) {
-    const who = op(id), cls = g.getAttribute('class'), kind = who ? null : cls.includes('fs-knot') ? 'swarmDrone' : (/fs-foe--(?!heavy)(\w+)/.exec(cls) ?? [])[1] ?? 'hired';
-    if (!who && !g.dataset.unit) return;
+    const who = op(id), cls = g.getAttribute('class'), kind = who ? null : cls.includes('sp-npc') ? 'passer' : cls.includes('fs-knot') ? 'swarmDrone' : (/fs-foe--(?!heavy)(\w+)/.exec(cls) ?? [])[1] ?? 'hired';
+    if (!who && !g.dataset.unit && !g.dataset.met) return;
     const n = ++uid, m = el('g', 'fb'), ring = el('ellipse', `fb__ring${who ? '' : ' is-foe'}`), body = el('g', 'fb__body');
     const u = { id, n, g, m, ring, el: body, kind, ours: !!who, v: 0, off: (n * 2.37) % 9, shove: 0, fall: 0, down: false, dx: 0, at: where(g), sx: 0, sy: 0, face: who ? 1 : -1, cls: '' };
     ring.setAttribute('cy', FEET); ring.setAttribute('rx', 7.4); ring.setAttribute('ry', 3.1);
@@ -89,11 +89,12 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
         u.hull = body.querySelector('.hull');
       }
     } else {
-      const wear = WEAR[kind], w = who?.gear?.weapon, person = who ?? { id: art, name: `${kind} ${id.slice(2)}`, age: 30, traits: [], stats: {}, gear: {}, role: 'combat', wear: wear ?? WEAR.hired };
+      const wear = WEAR[kind], w = who?.gear?.weapon, person = who ?? { id: art, name: `${kind} ${id.slice(2)}`, age: 30, traits: [], stats: {}, gear: {}, role: 'combat', ...(kind === 'passer' ? {} : { wear: wear ?? WEAR.hired }) };
       const own = who ? w && gearArt(w, { carrier: who, bare: true, detail: false }) : kind === 'drone' ? gearArt({ type: 'assault' }, { bare: true, detail: false }) : null;
       const hold = w?.type === 'bow' || w?.type === 'pistol' ? w.type : 'long', fig = figure(person, { id: `fb${n}-${Math.round(time * 1000)}`, build: 'sd', style: 'cool', kit: wear?.armour ? 'armour' : 'street' }).replace('<svg ', '<svg x="-60" y="-200" width="120" height="210" ');
       const f = u.f = new Fighter(w?.type === 'nunchaku' ? 'nun' : 'gun', body, paint(fig), own ? paint(inner(own)) : SMG, own ? hold : 'long');
       u.w = w?.type ?? 'smg'; f.face = u.face; f.phase = n; f.idle = (o, t) => idle(u, o, t);
+      u.bare = kind === 'passer'; if (u.bare) f.w.gun.style.display = 'none'; // staff, a passer-by: nothing in their hands
       if (wear?.shield) f.j.root.g.append(el('g', '', SHIELD));
     }
     u.perch = id === perch && !!windowed;
@@ -110,7 +111,8 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
   const SLUNG = { d: 1, rr: -96, legN: 62, legNk: 30, legF: 48, legFk: 34, armN: 150, armNe: 8, armF: 138, armFe: 10, head: -26, gx: 12, gy: 26, ga: 12 };
   const inPlan = (u) => plans.find((p) => p[u.id])?.[u.id] ?? null;
   const covered = (u) => plans.some((p) => { const q = p[u.id]; return q?.at && Math.hypot(q.at[0] - u.at[0], q.at[1] - u.at[1]) < 3 && !!q.cover && q.cover !== 'open'; });
-  const out = (u) => u.down || u.g.classList.contains('is-down'); // whoever is on the ground stays there, whatever the shot in flight says
+  const floored = (u) => u.g.classList.contains('is-down') || u.g.classList.contains('is-dead');
+  const out = (u) => u.down || floored(u); // whoever is on the ground stays there, whatever the shot in flight says
   function ready(u, o, t) {
     const foe = u.foe, f = u.f, low = u.g.classList.contains('fs-hunker') || u.g.classList.contains('is-ducked'), cov = low || covered(u);
     u.low = cov;
@@ -200,13 +202,13 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
 
   // ---- drawing them
   function person(u, dt, dx) {
-    const f = u.f, down = u.g.classList.contains('is-down') || !!u.lost, hold = u.by; u.shove = Math.max(0, u.shove - dt);
+    const f = u.f, down = floored(u) || !!u.lost, hold = u.by; u.shove = Math.max(0, u.shove - dt);
     u.hurt ||= down; f.limp = u.hurt && !down ? 0.8 : 0;
     const lying = down || !!hold;
     if (lying && !u.down) { if (still() || hold) { u.fall = 0; f.pose(LYING, 240); f.el.classList.add('is-shut'); } else { u.fall = 0.0001; f.clip = null; f.whirl = 0; f.pose({ d: 1, rr: -72, legN: 56, legNk: 34, legF: 24, legFk: 50, armN: 130, armNe: 14, armF: 108, armFe: 20, head: -16, gx: 18, gy: 14, ga: -20 }, 160); } }
     if (!lying && u.down) { f.base = null; f.el.classList.remove('is-shut'); u.fall = 0; }
     u.down = lying;
-    if (f.w?.gun) f.w.gun.style.display = lying && !u.fall ? 'none' : ''; // whoever fell has dropped it
+    if (f.w?.gun && !u.bare) f.w.gun.style.display = lying && !u.fall ? 'none' : ''; // whoever fell has dropped it
     let air = 0;
     if (lying) {
       f.run = 0;
@@ -227,7 +229,7 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
     u.el.setAttribute('transform', `translate(${u.dx.toFixed(2)} ${(FEET + (u.perch ? 5 : 0) - air * S + lift).toFixed(2)}) scale(${(f.face * S).toFixed(4)} ${S.toFixed(4)})`);
   }
   function machine(u, dt) {
-    const m = u.mach, down = u.g.classList.contains('is-down'), t = still() ? 0 : time; u.down = down;
+    const m = u.mach, down = floored(u), t = still() ? 0 : time; u.down = down;
     u.tilt *= Math.exp(-dt * 7); u.kick *= Math.exp(-dt * 9); u.hop = Math.max(0, u.hop - dt); u.sink += ((down ? 1 : 0) - u.sink) * (still() ? 1 : Math.min(1, dt * 6));
     u.el.setAttribute('transform', `translate(0 ${FEET}) scale(${SIZE})`);
     if (u.bits) {
@@ -296,6 +298,13 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
     lame.forEach((u, i) => { u.by = able.length ? able[i % able.length] : null; });
     for (const u of crew) if (!u.by) { u.foe = null; shift(u, ease); }
   }
+  /** Whoever the crew meets on a street, out of a fight (siteplan.js spawn): they turn to the nearest of them; a guard close by has their gun up. */
+  function meet() {
+    for (const u of all.values()) if (!u.ours && !u.down && !u.hidden) {
+      let d = 1e9, o = null; for (const c of all.values()) if (c.ours && !c.perch) { const e = Math.hypot(c.at[0] - u.at[0], c.at[1] - u.at[1]); if (e < d) { d = e; o = c; } }
+      u.foe = d < 44 && !u.bare && !u.g.classList.contains('sp-enemy--post') ? o : null; if (o && u.v < 6 && d < 90) turn(u, o.at[0] + o.sx - u.at[0]);
+    }
+  }
   /** Whoever is carried goes at their carrier's shoulder. */
   function shoulder(u) { const c = u.by, dx = c.at[0] + c.sx - c.face * 3 - u.at[0], dy = c.at[1] + c.sy + 0.4 - u.at[1]; u.sx = dx; u.sy = dy; u.face = u.f.face = c.face; const v = `${dx.toFixed(2)}px ${dy.toFixed(2)}px`; if (v !== u.moved) { u.moved = v; u.g.style.translate = v; } }
 
@@ -318,7 +327,7 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
   function tick(dt) {
     time += dt; turnNo++;
     for (const x of later.filter((l) => l.t <= time)) { later.splice(later.indexOf(x), 1); x.f(); }
-    const live = new Map([...tokens.children].map((g) => [g.dataset.op ?? g.dataset.unit, g]).filter(([id]) => id));
+    const live = new Map([...tokens.children].map((g) => [g.dataset.op ?? g.dataset.unit ?? g.dataset.met, g]).filter(([id]) => id));
     for (const [id, u] of all) if (live.get(id) !== u.g) { all.delete(id); if (u.down && !live.has(id) && !u.by) { u.m.setAttribute('class', 'fb is-litter'); u.g = null; fallen.push(u); } else u.m.remove(); } // whoever fell stays lying there once the fight is over
     for (const [id, g] of live) if (!all.has(id)) add(id, g);
     const fight = fighting(), ease = still() ? 1 : Math.min(1, dt * 7);
@@ -327,10 +336,10 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
       for (const u of all.values()) if (fight) { u.carry = false; u.by = null; }
       was = fight;
     }
-    for (const u of all.values()) { const q = where(u.g); u.px = q[0] - u.at[0]; u.py = q[1] - u.at[1]; u.at = q; u.hidden = u.g.classList.contains('fs-hidden'); }
+    for (const u of all.values()) { const q = where(u.g); u.px = q[0] - u.at[0]; u.py = q[1] - u.at[1]; u.at = q; const on = u.g.classList; u.hidden = on.contains('fs-hidden') || on.contains('is-gone') || (fight && on.contains('sp-enemy--post')); }
     if (fight) for (const u of all.values()) { const c = inPlan(u)?.carried, by = c && all.get(c); u.by = by && !by.down && u.g.classList.contains('is-down') && Math.hypot(by.at[0] - u.at[0], by.at[1] - u.at[1]) < 22 ? by : null; }
     const old = new Map([...all.values()].map((u) => [u, u.sx]));
-    if (fight) apart(dt, ease); else file(dt, ease);
+    if (fight) apart(dt, ease); else { file(dt, ease); meet(); }
     for (const u of all.values()) if (u.by) shoulder(u);
     for (const u of all.values()) {
       const slide = fight ? 0 : u.sx - old.get(u), dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py) / dt) : 0;

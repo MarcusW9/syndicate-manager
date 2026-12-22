@@ -299,12 +299,12 @@ async function downToStreet(el, state, me) {
   if (!old) return;
   const street = streetOf(am);
   const tpl = templateById(am.templateId);
-  const p = runPlace(street, tpl);
-  old.outerHTML = sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: runSite(street, tpl), mood: moodFor(p.key), district: p.district });
+  const p = runPlace(street, tpl), place = runSite(street, tpl);
+  old.outerHTML = sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: place, mood: moodFor(p.key), district: p.district, tilt: getPref('fight-look') });
   map.querySelector('.watch__floortag')?.remove();
   const out = am.out ?? [];
   me.plan = bindSitePlan(map.querySelector('.siteplan'), {
-    team: opsOf(state, am.crewIds.filter((id) => !out.includes(id))), zone: 'out', speed: () => speed, site: runSite(street, tpl),
+    team: opsOf(state, am.crewIds.filter((id) => !out.includes(id))), zone: 'out', speed: () => speed, site: place,
     wheels: am.wheels ? opsOf(state, [am.wheels])[0] : null, out: opsOf(state, out),
   });
   const until = floorStamp(el, FLOOR_WORDS.down);

@@ -6545,3 +6545,9 @@ button.rband__h:disabled { cursor: default; }
 .fb__body:not(.is-left) :is(.rb, .sf), .fb__body.is-left :is(.rf, .sb), .fb__body :is(.pf-blanket, .pf-shadow), .fb__body:not(.is-shut) .pf-face-shut, .fb__body.is-shut .pf-face { display: none; }
 @media (prefers-reduced-motion: reduce) { .tm-thing, .fb { transition: none; } }
 .fs-scopeview__map .tm-labels { display: none; }
+/* A street of it (slice 4, ui/tiltStreet.js): the stops lie flat on the ground, whoever the crew meets has their mark over their head, names on the map in small print. */
+.tm-name { font: 700 6px var(--display); } .tm-name--big { font-size: 9px; letter-spacing: 0.06em; }
+.siteplan--street .sp-stops { transition: opacity 0.3s; } .siteplan--street.is-fight .sp-stops { opacity: 0.25; } .siteplan--street .sp-stops--behind { opacity: 0.55; pointer-events: none; } .siteplan--street.is-fight .sp-stops--behind { opacity: 0; } .siteplan--street.is-fight .sp-sight { opacity: 0.5; }
+.siteplan--street .sp-met { fill: #ff8a98; font: 700 9px var(--display); stroke: #0b0d11; stroke-width: 2.4px; paint-order: stroke; }
+.siteplan--street .sp-npc .sp-met { fill: #dfe6f2; } .siteplan--street .sp-npc.is-alarmed .sp-met { fill: var(--warn); }
+.siteplan--street .sp-enemy .sp-hp { translate: 0 2px; }
