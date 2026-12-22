@@ -229,7 +229,7 @@ function takeStep(s) {
     return resolveCritical(s, 'extract');
   }
   if (am.pending) {
-    const { id, why } = am.pending.kind === 'dilemma' ? fightAnswer(am) : ordersDecision(am.pending.kind, orders, { standby: !!describePending(s).standby, canClear: describePending(s).choices.some((c) => c.id === 'clear'), cleared: clearedIn(am.battle), helpers: describePending(s).choices.some((c) => c.id === 'hold') });
+    const { id, why } = am.pending.kind === 'dilemma' ? fightAnswer(am) : ordersDecision(am.pending.kind, orders, { standby: !!describePending(s).standby, canClear: describePending(s).choices.some((c) => c.id === 'clear'), cleared: clearedIn(am.battle), backup: describePending(s).backup ?? null });
     am.nextWhy = why;
     return resolvePending(s, id);
   }

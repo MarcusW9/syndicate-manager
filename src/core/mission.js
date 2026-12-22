@@ -61,7 +61,7 @@ import { HOME_HALL } from '../data/halls.js';
 import { crewOf, actors, overwatchOp, standbyOp, standbyReady, driver, onJob, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
-import { describeFightPending, fightChoices, callinFight, startFight, canClear, fightTypeOf, wayOutHelpers } from './runfight.js';
+import { describeFightPending, fightChoices, callinFight, startFight, canClear, fightTypeOf, backupRead } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
 export { sendHelp } from './runfight.js';
 import { noteOverwatchJob, noteBowJob } from './specialisations.js';
@@ -693,9 +693,13 @@ export function describePending(state) {
   const engine2 = am.battle?.engine === 2; // its standby rides with the van, so no "send standby in"
   if (am.pending.kind === 'wayout') {
     const tpl = templateById(am.templateId);
-    const helpers = wayOutHelpers(state, am, tpl).map(({ op, delay }) => ({ handle: op.handle, delay }));
-    const choices = decisionChoices(am.pending, { helpers, ride: tpl.pickup ?? 'van' }).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : null }));
-    return { kind: 'wayout', text: fill(incidentIn('breakout', tpl.district).text, state, am), choices, standby: null, fight: null, helpers };
+    const able = actors(state, am);
+    // The backup call (2026-12-22): the dig-in played ahead alone and with each runner who could come (core/runfight.js backupRead).
+    const backup = backupRead(state, am, tpl, incidentDifficulty(tpl, am, incidentById('breakout')), able);
+    const ride = backup.floor ? 'lift' : tpl.pickup ?? 'van';
+    const choices = decisionChoices(am.pending, { backup, crewNames: able.map((o) => o.handle), ride }).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : c.risk ?? null }));
+    const line = backup.floor ? lineText('wayout.inside', { floor: backup.floor, foes: backup.foes }) : incidentIn('breakout', tpl.district).text.replace('{foes}', backup.foes);
+    return { kind: 'wayout', text: fill(line, state, am), choices, standby: null, fight: null, backup, crew: able.map((o) => o.id) };
   }
   const text = am.pending.kind === 'alert'
     ? 'They know you\'re here. Lights are coming on and someone is shouting into a radio.'
@@ -736,7 +740,8 @@ function resolveWayOut(prev, optionId) {
     exitRun(state, am, { text: view.text, choice: choice.label, why, report: 'They gave up the job and slipped out quietly before the fighting started.' });
     return state;
   }
-  const report = choice.id === 'run' ? 'They made a run for it, from cover to cover.' : `They dug in and sent for ${view.helpers.map((h) => h.handle).join(' and ')}.`;
+  const helper = choice.opId ? opById(state, choice.opId) : null;
+  const report = choice.id === 'run' ? 'They made a run for it, from cover to cover.' : helper ? `They dug in and sent for ${helper.handle}.` : 'They dug in and held without calling anyone.';
   record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: {} });
   am.report = [...(am.report ?? []), report];
   am.log.push({ kind: 'choice', text: choice.label });
@@ -744,7 +749,7 @@ function resolveWayOut(prev, optionId) {
   const able = actors(state, am);
   if (!able.length) { exitRun(state, am, { text: 'Nobody left who can carry on.', choice: 'The crew pull out', report: 'With nobody left standing to finish it, the crew pulled out.' }); return state; }
   const inc = incidentById('breakout');
-  startFight(state, am, tpl, inc, 'breakout', 'out', incidentDifficulty(tpl, am, inc), able, { mode: choice.id });
+  startFight(state, am, tpl, inc, 'breakout', 'out', incidentDifficulty(tpl, am, inc), able, { mode: choice.id === 'run' ? 'run' : 'hold', helperId: choice.opId ?? null });
   return state;
 }
 

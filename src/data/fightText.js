@@ -9,6 +9,14 @@
 
 export const FIGHT_TEXT = {
   // Enemy kind words (a single one; the feed adds its number)
+  // Who a call says is coming for the crew (the backup call, 2026-12-22; the owner: name the side, never "their people", else "the enemies").
+  'foes.drones': 'drones',
+  'foes.corp': 'corporate security',
+  'foes.corpDrones': 'corporate security and their drones',
+  'foes.police': 'the police',
+  'foes.hired': 'hired guns',
+  'foes.enemies': 'the enemies',
+  'wayout.inside': 'The alarm is still going on floor {floor}, and {foes} are between the crew and the lift.',
   'kind.hired': 'hired gun',
   'kind.corp': 'security officer', // corporate security, never guards (the owner's rule; everywhere since 2026-12-20, was "security guard" off a tower floor)
   'kind.drone': 'drone',

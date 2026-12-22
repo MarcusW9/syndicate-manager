@@ -125,7 +125,7 @@ export const DISTRICT_INCIDENTS = {
     },
 
     breakout: {
-      text: 'The alarm is still wailing, and the yard\'s security is between the crew and the van at the gate.',
+      text: 'The alarm is still wailing, and {foes} are between the crew and the van at the gate.',
       hOk: '{op} clears the container rows',
       ok: '{op} leads the push down the container rows to the gate.',
       hBad: 'The gate is held',
@@ -255,7 +255,7 @@ export const DISTRICT_INCIDENTS = {
     },
 
     breakout: {
-      text: 'The alarm is still going, and the alley steps down to the van are filling with their people.',
+      text: 'The alarm is still going, and the alley steps down to the van are filling with {foes}.',
       hOk: '{op} clears the alley steps',
       ok: '{op} leads the push down the steps to the van.',
       hBad: 'The steps are held',
@@ -385,7 +385,7 @@ export const DISTRICT_INCIDENTS = {
     },
 
     breakout: {
-      text: 'The alarm is still going, and their people are coming through the stalls between the crew and the van.',
+      text: 'The alarm is still going, and {foes} are coming through the stalls between the crew and the van.',
       hOk: '{op} clears the stalls',
       ok: '{op} leads the push through the stalls to the market gate.',
       hBad: 'The market gate is held',
@@ -515,7 +515,7 @@ export const DISTRICT_INCIDENTS = {
     },
 
     breakout: {
-      text: 'The alarm is still sounding, and building security is between the crew and the loading bay.',
+      text: 'The alarm is still sounding, and {foes} are between the crew and the loading bay.',
       hOk: '{op} clears the loading bay',
       ok: '{op} leads the push across the bay to the van.',
       hBad: 'The loading bay is held',
@@ -645,7 +645,7 @@ export const DISTRICT_INCIDENTS = {
     },
 
     breakout: {
-      text: 'The alarm is still going, and track security is between the crew and the service gate.',
+      text: 'The alarm is still going, and {foes} are between the crew and the service gate.',
       hOk: '{op} clears the stable rows',
       ok: '{op} leads the push down the stable rows to the gate.',
       hBad: 'The service gate is held',
@@ -742,7 +742,7 @@ export const DISTRICT_INCIDENTS = {
     },
 
     breakout: {
-      text: 'The alarm is still going, and their people are crowding the walkway between the crew and the pickup.',
+      text: 'The alarm is still going, and {foes} are crowding the walkway between the crew and the pickup.',
       hOk: '{op} clears the walkway',
       ok: '{op} leads the push along the walkway to the pickup.',
       hBad: 'The walkway is held',

@@ -185,13 +185,19 @@ test('watch the fight: it opens on screen, and help joins on its round', () => {
   if (b) assert.ok(b.runners.some((r) => r.id === h.op.id), `help joined by round ${h.round}`);
 });
 
-test('help arrives sooner from the same district, later across town, latest to or from the Heights', () => {
+test('help arrives by the district table: 2 within a district, 3 next door, 4 further, the same both ways', () => {
   const op = (hall) => ({ hall });
-  assert.equal(helpArrival(op('oldTown'), 'oldTown'), HELP.sameDistrict);
-  assert.equal(helpArrival(op('oldTown'), 'docks'), HELP.across);
-  assert.equal(helpArrival(op('oldTown'), 'heights'), HELP.heights);
-  assert.equal(helpArrival(op('heights'), 'docks'), HELP.heights);
-  assert.ok(HELP.sameDistrict < HELP.across && HELP.across < HELP.heights);
+  assert.equal(helpArrival(op('oldTown'), 'oldTown'), 2);
+  assert.equal(helpArrival(op('oldTown'), 'docks'), 3);
+  assert.equal(helpArrival(op('oldTown'), 'heights'), 3); // Old Town sits nearer the ridge than the waterline
+  assert.equal(helpArrival(op('docks'), 'heights'), 4);
+  assert.equal(helpArrival(op('heights'), 'docks'), 4);
+  const ds = ['oldTown', 'docks', 'nightMarket', 'heights', 'basin', 'silt'];
+  for (const a of ds) for (const b of ds) {
+    assert.equal(helpArrival(op(a), b), helpArrival(op(b), a), `${a} and ${b} both ways`);
+    assert.ok([2, 3, 4].includes(helpArrival(op(a), b)));
+    assert.equal(helpArrival(op(a), b) === 2, a === b);
+  }
 });
 
 test('a v84 save with an open post call gets the new answers', async () => {
