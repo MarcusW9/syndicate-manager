@@ -4,13 +4,14 @@
 // layer: a hanzi decal, an LED readout, a neon cable, chevrons, a barcode, tape. Looks only. Same hand as the guns: flat colour, a lit
 // band on top, a shaded band under, no outlines; a glow is a wide faint stroke under a bright thin one.
 import { LINER_PARTS } from '../data/gearLooks.js';
+import { planes, rifleSwapDetail } from './gundetail.js';
 
 const BG = '#0d1016';
 const n = (v) => Math.round(v * 100) / 100;
 const WRAPS = ['#8a2222', '#d4a640', '#2f7a64', '#ff4fb8']; // cord colours for a wrapped grip
 const glow = (d, col, w = 0.4, o = 1) => `<path d="${d}" stroke="${col}" stroke-width="${n(w * 3.4)}" opacity="${n(0.2 * o)}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="${w}" opacity="${n(o)}" fill="none" stroke-linecap="round"/>`;
 /** A box in colour col with a lit band on top and a shaded band under. */
-const box = (x, y, w, h, col, c, rx = 0) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${rx}" fill="${col}"/><rect x="${n(x + rx * 0.4)}" y="${n(y)}" width="${n(Math.max(0, w - rx * 0.8))}" height="${n(Math.min(0.8, h * 0.25))}" fill="${c.lit(col, 0.5)}"/><rect x="${n(x + rx * 0.4)}" y="${n(y + h - Math.min(0.8, h * 0.25))}" width="${n(Math.max(0, w - rx * 0.8))}" height="${n(Math.min(0.8, h * 0.25))}" fill="${c.shade(col)}"/>`;
+const box = (x, y, w, h, col, c, rx = 0) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${rx}" fill="${col}"/><rect x="${n(x + rx * 0.4)}" y="${n(y)}" width="${n(Math.max(0, w - rx * 0.8))}" height="${n(Math.min(0.8, h * 0.25))}" fill="${c.lit(col, 0.5)}"/><rect x="${n(x + rx * 0.4)}" y="${n(y + h - Math.min(0.8, h * 0.25))}" width="${n(Math.max(0, w - rx * 0.8))}" height="${n(Math.min(0.8, h * 0.25))}" fill="${c.shade(col)}"/>${c.detail ? planes(x + rx * 0.4, y, w - rx * 0.8, h, col, c) : ''}`;
 const room = (x) => Math.max(0, 95.6 - x); // to the frame's right edge
 
 // --- rifles ---------------------------------------------------------------------------------------------------------------------------
@@ -90,11 +91,12 @@ export function rifleParts(p, fr, c, id = 'rp') {
   const grip = gripPart?.box;
   const hg = fr.parts.find((x) => x.handguard)?.box;
   const [fx, fy] = fr.anchors.face; const [tx, ty] = fr.anchors.tail;
+  const more = (slot) => (c.detail ? rifleSwapDetail(slot, p[slot], { at: at[slot], N, room: at.muzzle ? room(at.muzzle[0]) : 0 }, c, id) : '');
   const out = [
-    !own('mag') && at.mag ? rifleMag(p.mag, at.mag, N, c) : '',
-    !own('under') && at.under ? rifleUnder(p.under, at.under, c) : '',
-    !own('optic') && at.optic ? rifleOptic(p.optic, at.optic, N, c) : '',
-    !own('muzzle') && at.muzzle ? rifleMuzzle(p.muzzle, at.muzzle, N, c) : '',
+    !own('mag') && at.mag ? rifleMag(p.mag, at.mag, N, c) + more('mag') : '',
+    !own('under') && at.under ? rifleUnder(p.under, at.under, c) + more('under') : '',
+    !own('optic') && at.optic ? rifleOptic(p.optic, at.optic, N, c) + more('optic') : '',
+    !own('muzzle') && at.muzzle ? rifleMuzzle(p.muzzle, at.muzzle, N, c) + more('muzzle') : '',
   ];
   out.push(dress(p, { decal: [fx + 1, fy], readout: [rcv[0] + 1.2, rcv[1] + 1.4], chevrons: hg ? [hg[0] + 1.6, (hg[1] + hg[3]) / 2] : null,
     barcode: [tx + 2.4, ty - 4.6], cable: grip && at.muzzle ? [grip[2] - 1, grip[1] + 1.6, at.muzzle[0] - 4, at.muzzle[1] + 1] : null, grip: gripPart, id }, { ...c, trim: c.f.trim ?? '#c9ced6' }, street));
@@ -118,7 +120,6 @@ export function sidearmParts(p, fr, c, id) {
   const at = fr.at ?? {};
   const N = p.nums ?? {};
   const own = (slot) => !p[slot] || p[slot] === 'own';
-  const street = !c.f.gloss && !c.f.trim && !c.f.holo && !c.f.pearl;
   const gripPart = fr.parts.find((x) => x.role === 'grip');
   const slide = fr.parts.find((x) => x.slide)?.box;
   const out = [];
@@ -135,8 +136,16 @@ export function sidearmParts(p, fr, c, id) {
     if (p.slide === 'vents') for (let i = 0; i < N.vents; i++) out.push(`<rect x="${n(x1 - 4 - i * 2)}" y="${n(y0 + 0.3)}" width="1" height="0.8" fill="${BG}"/>`);
   }
   if (!own('muzzle') && at.muzzle) out.push(sidearmMuzzle(p.muzzle, at.muzzle, N, c));
-  const [bx0, by, bx1] = fr.body; const [lx, ly] = fr.lanyard; const [rx, ry] = fr.rail;
-  out.push(dress(p, { decal: [bx0 + 3, by], readout: [bx1 - 7, by - 1.3], chevrons: [bx0 + (bx1 - bx0) * 0.5, by],
-    barcode: [bx0 + (bx1 - bx0) * 0.3, by - 1], cable: [lx + 1, ly - 1, rx, ry], grip: gripPart, id }, { ...c, trim: c.f.trim ?? '#c9ced6' }, street));
   return out.join('');
+}
+/** A sidearm's dress, drawn after its mod (2026-12-22: a circuit or clouds ran across the labels and the readout). */
+export function sidearmDress(p, fr, c, id) {
+  const street = !c.f.gloss && !c.f.trim && !c.f.holo && !c.f.pearl;
+  const gripPart = fr.parts.find((x) => x.role === 'grip');
+  const [bx0, by, bx1] = fr.body; const [lx, ly] = fr.lanyard; const [rx, ry] = fr.rail;
+  // Chevrons and the barcode go either side of the ejection port (2026-12-22: they ran across it), or on the barrel where the slide is short.
+  const port = c.port; const end = port && port[0] + port[2]; const short = port && bx1 - end < 10;
+  const chevX = !port ? bx0 + (bx1 - bx0) * 0.5 : short ? bx1 + 6 : end + 0.8; const barX = !port ? bx0 + (bx1 - bx0) * 0.3 : short ? bx1 + 10 : Math.min(bx0 + (bx1 - bx0) * 0.3, port[0] - 4.8);
+  return dress(p, { decal: [bx0 + 3, by], readout: [bx1 - 7, by - 1.3], chevrons: [chevX, by],
+    barcode: [barX, by - 1], cable: [lx + 1, ly - 1, rx, ry], grip: gripPart, id }, { ...c, trim: c.f.trim ?? '#c9ced6' }, street);
 }

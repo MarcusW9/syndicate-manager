@@ -3,13 +3,18 @@
 // nothing is added to the save. Portraits are decorative (aria-hidden); every fact they
 // show (injured, tired, neural load) is also written as text.
 
+import { DETAIL_FROM, PLAIN, faceDetail, tattooDetail } from './facedetail.js';
 import { CULTURES } from '../data/recruitPools.js';
 import { toolFrameOf } from '../core/looks.js';
 import { carried } from '../core/gear.js';
 import { TIERS } from '../data/gear.js';
 import { bowBuild, bowFolded } from './bowart.js'; // the folding bow's drawings (2026-12-07)
 import { linerBuild } from './linerart.js'; // the Liner's drawings (2026-12-10)
-import { rifleParts, sidearmParts } from './gunparts.js'; // rifles and sidearms built from parts (2026-12-10)
+import { shotgunBuild } from './shotgunart.js'; // the shotgun's drawings, built from parts (2026-12-16)
+import { rifleParts, sidearmParts, sidearmDress } from './gunparts.js'; // rifles and sidearms built from parts (2026-12-10)
+import { lift, liftAll, planes, rifleDetail, riflePort, sidearmDetail, sidearmPort, sidearmPortAt, slingDetail, wood as fineGrain } from './gundetail.js'; // the small details on weapons
+import { bagDetail, blinderDetail, boxDetail, brickDetail, budDetail, carrierDetail, caseDetail, chainDetail, chargesDetail, chipDetail, decoderDetail, ductDetail, harnessDetail, jacketDetail, kiteDetail,
+  medGunDetail, pickRollDetail, quadDetail, rodDetail, rollDetail, slabDetail, sleeveDetail, toolCtx, veilDetail, weaveDetail } from './tooldetail.js'; // and on everything else in the armoury
 
 /** Is it dressed above the plain item? (Standard is not; Verified and up are.) */
 const upTier = (tier) => (TIERS[tier]?.step ?? 0) > 0;
@@ -212,8 +217,8 @@ function eyeShape(side, a, st, c, id) {
   return under + eye + over;
 }
 
-/** Brows as tapered shapes: thickness, arch and height vary; expression moves the ends. */
-function browShape(side, a, st, c) {
+/** Where a brow runs: inner end, middle and outer end. Expression moves the ends. */
+function browCurve(side, a, st) {
   const cx = 32 + side * a.eyeGap;
   const ix = cx - side * 2.3, ox = cx + side * (a.eyeW + 0.45);
   const base = a.eyeY - 3.65 + a.browY;
@@ -222,8 +227,12 @@ function browShape(side, a, st, c) {
     : st.expression === 'dead' ? [0.5, 0.5, 0]
     : st.expression === 'smirk' && side > 0 ? [-0.6, -0.5, a.browArch + 0.3]
     : [0, 0.1, a.browArch];
-  const iy = base + di, oy = base + dO, mx = ix + (ox - ix) * 0.55, my = (iy + oy) / 2 - arch;
-  const t = a.browT;
+  const iy = base + di, oy = base + dO;
+  return { ix, iy, mx: ix + (ox - ix) * 0.55, my: (iy + oy) / 2 - arch, ox, oy };
+}
+/** Brows as tapered shapes: thickness, arch and height vary. */
+function browShape(side, a, st, c) {
+  const { ix, iy, mx, my, ox, oy } = browCurve(side, a, st), t = a.browT;
   return `<path d="M${ix} ${iy - t / 2} Q${mx} ${my - t * 0.45} ${ox} ${oy - t * 0.2} L${ox} ${oy + t * 0.2} Q${mx} ${my + t * 0.45} ${ix} ${iy + t / 2} Z" fill="${c.brow}"/>`;
 }
 
@@ -386,6 +395,8 @@ const HEAD_SHAPES = {
   long: { w: 10.8, j: 7, c: 3, chin: 46.5 },
 };
 let uid = 0; // clip-path ids must be unique on the page
+const part = (detail) => (detail ? '#363e4b' : '#262b33'); // a black item's pouches, patches and keys: paler with details, or they sink into the lifted cloth
+const tone = (detail, col) => (detail ? lift(col) : col); // with details, near-blacks are lifted off the ground
 
 function headPath({ w, j, c, chin }) {
   const L = 32 - w, R = 32 + w;
@@ -553,7 +564,7 @@ function inkPen(c) {
 }
 /** One tattoo design on the shadow-side cheek. Drawn small round its own centre, then set on the cheek: squeezed and
  *  tilted as the cheek turns away, faded towards the face's edge, and clipped to the head so it never leaves the face. */
-function tattooArt(look, c, { L, a, id }) {
+function tattooArt(look, c, { L, a, id, more = '' }) {
   const { line, dot } = inkPen(c);
   const ex = 32 - (a?.eyeGap ?? 4.6), ey = a?.eyeY ?? 29;
   const cx = (L + ex) / 2 + 1.2, cy = ey + 6.6;           // low on the cheek: clear of the eye, the nose and the mouth
@@ -568,14 +579,14 @@ function tattooArt(look, c, { L, a, id }) {
   const fade = `${id}kf`, mask = `${id}km`;
   return `<defs><linearGradient id="${fade}" gradientUnits="userSpaceOnUse" x1="${L}" x2="${L + 4}" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
     <mask id="${mask}" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="url(#${fade})"/></mask></defs>
-    <g clip-path="url(#${id}h)"><g mask="url(#${mask})"><g transform="translate(${cx} ${cy}) skewY(-9) scale(0.8 0.82)" fill="none" stroke-linejoin="miter" stroke-linecap="butt">${art ? art() : ''}</g></g></g>`;
+    <g clip-path="url(#${id}h)"><g mask="url(#${mask})"><g transform="translate(${cx} ${cy}) skewY(-9) scale(0.8 0.82)" fill="none" stroke-linejoin="miter" stroke-linecap="butt">${art ? art() + more : ''}</g></g></g>`;
 }
 
 /** Tattoos, barcodes and scars. Ink is a thin neon so it shows on every skin tone. */
-function markings(f, c, g, id, op, ink, a) {
+function markings(f, c, g, id, op, ink, a, more) {
   const w = g.w, L = 32 - w;
   switch (f.marking) {
-    case 'tattoo': return tattooArt(ink ?? tattooLook(op), c, { L, a, id });
+    case 'tattoo': return tattooArt(ink ?? tattooLook(op), c, { L, a, id, more });
     // On the chin, centred, and kept inside the face (owner, 2026-10-29: it hung off the jaw).
     case 'barcode': return `<g fill="${mix(c.skin, '#05080c', 0.7)}" opacity="0.85" clip-path="url(#${id}h)">${[0, 0.9, 1.4, 2.5, 3, 3.8].map((dx, i) => `<rect x="${30.1 + dx}" y="${g.chin - 5.2}" width="${i % 2 ? 0.35 : 0.55}" height="3.2"/>`).join('')}</g>`;
     case 'scar': return `<path d="M${L + 2.5} 22 L${L + 4} 24 L${L + 3.2} 25.2 L${L + 5} 28" stroke="${mix(c.skin, '#ffd5d5', 0.35)}" stroke-width="0.75" fill="none" stroke-linejoin="bevel"/>`;
@@ -796,7 +807,8 @@ function injuryMarks(look, w, c, a) {
 // outfit (2026-12-10, ui/foeart.js): an enemy's uniform. { face(f): the face's picks as the uniform allows them (no conical hat under a
 // cap, say), body(f, c, id): drawn in place of the shirt, collar(f, c, id): over the neck, head(f, c, id, g, a): headgear over the hair,
 // hairClip: a path the hair is clipped to (under a cap or helmet) }. Every part is optional; a runner never has one.
-export function portrait(op, { size = 44, anatomy = true, wound = null, ink = null, outfit = null } = {}) {
+// detail: false draws the plain face at any size, for comparison sheets.
+export function portrait(op, { size = 44, anatomy = true, wound = null, ink = null, outfit = null, detail = true } = {}) {
   const f = outfit?.face ? outfit.face(faceOf(op), op) : faceOf(op);
   const st = stateOf(op);
   const severity = op.condition?.injury;
@@ -815,7 +827,11 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   const hat = f.headwear ? HAT_SHAPES[f.headwear] : null;
   const hairClip = outfit?.hairClip ? `clip-path="url(#${id}o)"` : hat ? `clip-path="url(#${id}u)"` : '';
   const L = 32 - w, R = 32 + w;
-  const gear = portraitGear(op, c, f); // the rifle on their back, if they carry one
+  // The small flat details (ui/facedetail.js), a layer at a time; small portraits and the earlier shared face go without.
+  const full = detail && a && size >= DETAIL_FROM;
+  const det = full ? faceDetail({ op, f, c, g, a, st, id, hat, brow: (side) => browCurve(side, a, st) }) : PLAIN;
+  const moreInk = full ? tattooDetail(ink ?? tattooLook(op), c) : '';
+  const gear = portraitGear(op, c, f, detail); // the rifle on their back, if they carry one
 
   const curlBlobs = hair.curls ? [[L + 1, 18, 5.2], [L + 6, 12.5, 5.6], [32, 10.5, 5.8], [R - 6, 12, 5.6], [R - 1, 17.5, 5.2], [L - 1, 25, 4], [R + 1, 24, 4]]
     .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') : '';
@@ -824,7 +840,7 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   const fiberLines = hair.fiber ? [[L - 1.5, 54], [L + 1.2, 54], [R - 1.2, 54], [R + 1.5, 54]].map(([x, y]) =>
     `<path d="M${x} 36 V${y - 2}" stroke="${f.chromeColor}" stroke-width="0.5" opacity="0.7"/><circle cx="${x}" cy="${y - 1.6}" r="0.7" fill="${f.chromeColor}"/>`).join('') : '';
   // Undercut: the shaved side carries a geometric tattoo.
-  const shavedInk = hair.shaved ? (() => { const { line, dot } = inkPen(c); return `<g fill="none" stroke-linejoin="miter" stroke-linecap="butt">${line(`M${L + 1.2} 15.6V25.4`, 0.4)}${[16.6, 19.4, 22.2].map((y) => line(`M${L + 1.2} ${y}l2 1.4l-2 1.4`, 0.4)).join('')}${dot(L + 0.2, 26.3, 0.45)}</g>`; })() : '';
+  const shavedInk = hair.shaved ? (() => { const { line, dot } = inkPen(c); return `<g fill="none" stroke-linejoin="miter" stroke-linecap="butt">${line(`M${L + 1.2} 15.6V25.4`, 0.4)}${[16.6, 19.4, 22.2].map((y) => line(`M${L + 1.2} ${y}l2 1.4l-2 1.4`, 0.4)).join('')}${dot(L + 0.2, 26.3, 0.45)}${det.shavedInk}</g>`; })() : '';
 
   return `<svg class="art portrait" viewBox="${PORTRAIT_FRAME}" width="${size}" height="${size}" aria-hidden="true" focusable="false">
   <defs>
@@ -840,7 +856,7 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   ${gear.back}
 
   <g ${hairClip}>
-  ${hair.back ? `<path d="${hair.back}" fill="${c.hair}"/>${f.splitDye ? `<g clip-path="url(#${id}b)"><rect x="0" y="0" width="32" height="64" fill="${f.splitDye}"/></g>` : ''}${fiberLines}` : ''}
+  ${hair.back ? `<path d="${hair.back}" fill="${c.hair}"/>${f.splitDye ? `<g clip-path="url(#${id}b)"><rect x="0" y="0" width="32" height="64" fill="${f.splitDye}"/></g>` : ''}${det.hairBack}${fiberLines}` : ''}
   ${hair.curls ? `<g fill="${c.hair}">${curlBlobs}</g><path d="${hair.back}" fill="${c.hair}"/>` : ''}
   </g>
 
@@ -848,20 +864,21 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   <g clip-path="url(#${id}s)"><path d="M64 44 L40 47 L46 64 L64 64 Z" fill="${c.shirtLit}"/><path d="M27 46 L32 54 L37 46 Z" fill="${mix(c.shirt, '#000', 0.35)}"/></g>`}
   ${gear.front}
   ${a ? `<path d="M${32 - nk} 37 L${32 - nk} 48 Q32 51 ${32 + nk} 48 L${32 + nk} 37 Z" fill="${c.shade}"/><path d="M${32 + nk - 1.8} 38 L${32 + nk} 37 L${32 + nk} 48 L${32 + nk - 1.8} 49 Z" fill="${c.lit}" opacity="0.8"/>` : `<path d="M27.6 37 L27.6 48 Q32 51 36.4 48 L36.4 37 Z" fill="${c.shade}"/><path d="M34.6 38 L36.4 37 L36.4 48 L34.6 49 Z" fill="${c.lit}" opacity="0.8"/>`}
+  ${det.neck}${outfit?.body ? '' : det.collar + det.robe}
   ${outfit?.collar ? outfit.collar(f, c, id) : f.monk ? monkCollar(f, c) : ''}
 
   ${a ? `<ellipse cx="${L + 0.3 - earOut}" cy="30" rx="${1.9 * ear}" ry="${3.4 * ear}" fill="${c.shade}"/>
   <ellipse cx="${R - 0.3 + earOut}" cy="30" rx="${1.9 * ear}" ry="${3.4 * ear}" fill="${c.skin}"/><path d="M${R + 0.6 + earOut} ${30 - 2.5 * ear} Q${R + 1.5 * ear + earOut} 30 ${R + 0.4 + earOut} ${30 + 3 * ear}" stroke="${c.lit}" stroke-width="0.9" fill="none"/>` : `<ellipse cx="${L + 0.3}" cy="30" rx="1.9" ry="3.4" fill="${c.shade}"/>
   <ellipse cx="${R - 0.3}" cy="30" rx="1.9" ry="3.4" fill="${c.skin}"/><path d="M${R + 0.6} 27.5 Q${R + 1.5} 30 ${R + 0.4} 33" stroke="${c.lit}" stroke-width="0.9" fill="none"/>`}
-  ${f.earring ? `<circle cx="${R}" cy="34" r="0.9" fill="#f2b544"/>` : ''}
+  ${det.ears}${f.earring ? `<circle cx="${R}" cy="34" r="0.9" fill="#f2b544"/>` : ''}${det.earring}
 
   <path d="${head}" fill="${c.skin}"/>
   <g clip-path="url(#${id}h)">
     <path d="M0 0 L${32 - w * 0.12} 9 C${32 - w * 0.55} 20 ${32 - w * 0.48} 31 ${30.5} 48 L0 64 Z" fill="${c.shade}"/>
     ${a?.cheek === 'high' ? `<path d="M${32 + w * 0.25} 33 L${R - 0.8} 29.8 L${32 + g.j + 1} 37.6 Z" fill="${c.midShade}" opacity="0.75"/>`
       : `<path d="M${32 + w * 0.3} 34.5 L${R - 0.8} 31.5 L${32 + g.j + 1} 39 Z" fill="${c.midShade}" opacity="${a?.cheek === 'soft' ? 0.3 : 0.55}"/>`}
-    <path d="M64 0 L${R - 1.8} 12 L${R - 1.3} 30 L${32 + g.j - 0.3} 40.5 L64 64 Z" fill="${c.lit}"/>
-        ${f.stubble ? `<path d="M${L} 36 Q32 50 ${R} 36 L${R} 50 L${L} 50 Z" fill="${c.hair}" opacity="0.28"/>` : ''}
+    <path d="M64 0 L${R - 1.8} 12 L${R - 1.3} 30 L${32 + g.j - 0.3} 40.5 L64 64 Z" fill="${c.lit}"/>${det.planes}
+    ${f.stubble ? `<path d="M${L} 36 Q32 50 ${R} 36 L${R} 50 L${L} 50 Z" fill="${c.hair}" opacity="0.28"/>` : ''}
     ${f.monk === 'shaolin' ? jieba(c) : ''}
     ${hair.shaved ? `<path d="M${L - 1} 15 L${L + 4} 15 L${L + 3} 27 L${L - 1} 27 Z" fill="${c.hair}" opacity="0.3"/>${shavedInk}` : ''}
     <g ${a ? `transform="translate(0 ${eyeAt[1] - 29})"` : ''}><path d="M${L + 2} 26.5 Q28 25.6 30.4 27.6 L28 28.2 Z" fill="${c.midShade}"/></g>
@@ -869,33 +886,33 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
     ${a && scars.length && f.mask !== 'faceplate' ? scarMarks(scars, a, g, c) : ''}
   </g>
 
-  ${a ? `${noseShape(a, c)}${eyeShape(-1, a, st, c, id)}${f.chrome === 'cybereye' || f.chrome === 'half' ? '' : eyeShape(1, a, st, c, id)}
-  ${browShape(-1, a, st, c)}${browShape(1, a, st, c)}${mouthShape(a, st, c)}`
+  ${a ? `${noseShape(a, c)}${eyeShape(-1, a, st, c, id)}${f.chrome === 'cybereye' || f.chrome === 'half' ? '' : eyeShape(1, a, st, c, id)}${det.eyes}
+  ${browShape(-1, a, st, c)}${browShape(1, a, st, c)}${det.brows}${mouthShape(a, st, c)}`
   : `<path d="M31.5 30 L30.1 35.4 L32.7 36.2 L31.6 34.9 Z" fill="${c.shade}"/>
   <path d="M32.9 33.6 L33.5 35.6 L32.7 36.2 Z" fill="${c.lit}" opacity="0.7"/>
   <path d="M30.6 36.3 h2.6" stroke="${c.lip}" stroke-width="0.7" stroke-linecap="round"/>
   ${eye(27.4, st.tired, c, st.expression)}${f.chrome === 'cybereye' || f.chrome === 'half' ? '' : eye(36.6, st.tired, c, st.expression)}
   ${browsAndMouth(st, c)}`}
-  ${f.mask ? '' : a ? `<g transform="translate(0 ${(a.mouthY - 40).toFixed(2)})">${facialHairMarks(f, c, g, id)}</g>` : facialHairMarks(f, c, g, id)}
-  ${ink && f.marking !== 'tattoo' ? tattooArt(ink, c, { L: 32 - w, a, id }) : markings(f, c, g, id, op, ink, a)}
+  ${f.mask ? '' : a ? `<g transform="translate(0 ${(a.mouthY - 40).toFixed(2)})">${facialHairMarks(f, c, g, id)}</g>${det.beard}` : facialHairMarks(f, c, g, id)}
+  ${ink && f.marking !== 'tattoo' ? tattooArt(ink, c, { L: 32 - w, a, id, more: moreInk }) : markings(f, c, g, id, op, ink, a, moreInk) + det.marking}
   ${a && tattooed && f.mask !== 'faceplate' ? crewMark(a, c) : ''}
-  ${f.chrome === 'half' ? `<g clip-path="url(#${id}h)">${halfFacePlate(f, c, g)}</g>` : ''}
-  ${f.mask ? maskMarks(f, c, g, st, id) : ''}
-  ${f.glasses && f.chrome !== 'cybereye' ? (a ? glassesAt(a, c) : `<g fill="${c.light}" fill-opacity="0.12" stroke="#0d0d0f" stroke-width="0.8"><rect x="24.3" y="27" width="6.2" height="4.2" rx="1.2"/><rect x="33.5" y="27" width="6.2" height="4.2" rx="1.2"/></g><path d="M30.5 28.6 h3" stroke="#0d0d0f" stroke-width="0.8"/>`) : ''}
+  ${f.chrome === 'half' ? `<g clip-path="url(#${id}h)">${halfFacePlate(f, c, g)}${det.plate}</g>` : ''}
+  ${f.mask ? maskMarks(f, c, g, st, id) + det.mask : ''}
+  ${f.glasses && f.chrome !== 'cybereye' ? (a ? glassesAt(a, c) + det.glasses : `<g fill="${c.light}" fill-opacity="0.12" stroke="#0d0d0f" stroke-width="0.8"><rect x="24.3" y="27" width="6.2" height="4.2" rx="1.2"/><rect x="33.5" y="27" width="6.2" height="4.2" rx="1.2"/></g><path d="M30.5 28.6 h3" stroke="#0d0d0f" stroke-width="0.8"/>`) : ''}
 
   <g ${hairClip}>
   ${hair.top ? `<path d="${hair.top}" fill="${c.hair}" ${hair.thin ? 'opacity="0.6"' : ''}/>
-    <g clip-path="url(#${id}t)">${f.splitDye ? `<rect x="0" y="0" width="32" height="64" fill="${f.splitDye}" ${hair.thin ? 'opacity="0.6"' : ''}/>` : ''}<path d="M${32 + w * 0.25} 0 L64 0 L64 30 L${32 + w * 0.6} 30 Z" fill="${c.hairLit}" opacity="0.75"/>${strands}
+    <g clip-path="url(#${id}t)">${f.splitDye ? `<rect x="0" y="0" width="32" height="64" fill="${f.splitDye}" ${hair.thin ? 'opacity="0.6"' : ''}/>` : ''}<path d="M${32 + w * 0.25} 0 L64 0 L64 30 L${32 + w * 0.6} 30 Z" fill="${c.hairLit}" opacity="0.75"/>${det.hairTop}${strands}
     ${hair.slick ? `<g stroke="${mix(c.hair, '#000', 0.35)}" stroke-width="0.5" fill="none"><path d="M${L + 2} 21 Q30 11 ${R - 2} 13"/><path d="M${L + 4} 19 Q32 12 ${R - 1} 17"/></g><path d="M${32 + w * 0.15} 11 Q${R - 2} 12 ${R - 0.8} 19" stroke="#fff" stroke-width="0.9" fill="none" opacity="0.35"/>` : ''}</g>` : ''}
-  ${hair.curls ? `<g fill="${c.hairLit}" opacity="0.55">${[[R - 6, 11, 2.2], [R - 1.5, 16.5, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>` : ''}
-  ${hair.bun && !hat ? `<circle cx="33" cy="4.5" r="4.4" fill="${c.hair}"/><path d="M34 0.6 A4.4 4.4 0 0 1 37.3 5.4 L34.5 4.5 Z" fill="${c.hairLit}" opacity="0.7"/>` : ''}
+  ${hair.curls ? `${det.curls}<g fill="${c.hairLit}" opacity="0.55">${[[R - 6, 11, 2.2], [R - 1.5, 16.5, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>` : ''}
+  ${hair.bun && !hat ? `<circle cx="33" cy="4.5" r="4.4" fill="${c.hair}"/><path d="M34 0.6 A4.4 4.4 0 0 1 37.3 5.4 L34.5 4.5 Z" fill="${c.hairLit}" opacity="0.7"/>${det.bun}` : ''}
   ${!hair.top && !hair.curls ? `<path d="M${32 + w * 0.2} 12.5 Q${R - 1} 14 ${R - 0.6} 21" stroke="${c.lit}" stroke-width="1" fill="none" opacity="0.6"/>` : ''}
   </g>
-  ${hat ? hatMarks(f, c, id) : ''}
+  ${hat ? hatMarks(f, c, id) + det.hat : ''}
   ${outfit?.head ? outfit.head(f, c, id, g, a) : ''}
 
-  ${f.visor ? `<path d="M${L - 1} 26.2 L${R + 1} 25.8 L${R + 0.6} 31.2 L${L - 0.6} 31.6 Z" fill="#0b0f14"/><path d="M${L - 0.4} 27.2 L${R + 0.4} 26.8" stroke="${c.light}" stroke-width="0.6" opacity="${st.tired ? 0.35 : 0.85}"/><path d="M${R - 7} 29.6 h2 M${R - 4.4} 29.6 h1" stroke="${c.light}" stroke-width="0.5" opacity="0.6"/>` : ''}
-  ${f.mask === 'faceplate' ? '' : chromeMarks(f, st.load, w, st.tired, eyeAt)}
+  ${f.visor ? `<path d="M${L - 1} 26.2 L${R + 1} 25.8 L${R + 0.6} 31.2 L${L - 0.6} 31.6 Z" fill="#0b0f14"/><path d="M${L - 0.4} 27.2 L${R + 0.4} 26.8" stroke="${c.light}" stroke-width="0.6" opacity="${st.tired ? 0.35 : 0.85}"/><path d="M${R - 7} 29.6 h2 M${R - 4.4} 29.6 h1" stroke="${c.light}" stroke-width="0.5" opacity="0.6"/>${det.visor}` : ''}
+  ${f.mask === 'faceplate' ? '' : det.chromeCase + chromeMarks(f, st.load, w, st.tired, eyeAt) + det.chrome}
   ${a && implants && f.mask !== 'faceplate' ? implantMarks(implants, f, g, a, st.load) : ''}
   ${st.injured && f.mask !== 'faceplate' ? injuryMarks(wound ?? woundLook(op, severity), w, c, a) : ''}
 </svg>`;
@@ -987,14 +1004,20 @@ export const lightOf = (op) => CITY_LIGHT[hash(`${op.id}|light`) % CITY_LIGHT.le
 const STASH_LIGHT = '#f2b544'; // sodium: the safehouse's own lamp, for gear nobody carries
 
 /** The rifle's shapes in its 96×32 frame. a tier above Standard: carbon with a neon line; Standard: gunmetal and wood. */
-function rifleShapes({ tier, light, neon }) {
+/** The details on a rifle with no look yet, which is drawn on the marksman frame's lines (ui/gundetail.js). */
+function plainRifleDetail(c, stock, sling, pro, ids) {
+  const fr = RIFLE_FRAMES.marksman; const id = `${ids}${++uid}r`; // ids: a portrait's own kind when it hangs on a runner's back
+  const d = { ...c, f: { stock, metal: c.metal, dark: c.dark, guard: pro ? 'metal' : 'dark', grain: !pro, skeleton: pro, neonLine: pro } };
+  return rifleDetail('marksman', fr, d, () => true, id) + riflePort('marksman', fr, d) + slingDetail(fr.sling, sling, d);
+}
+function rifleShapes({ tier, light, neon, detail, ids = 'rb' }) {
   const pro = upTier(tier);
-  const metal = pro ? '#1d2129' : '#454c57';
-  const dark = pro ? '#121519' : '#2b3038';
+  const metal = tone(detail, pro ? '#1d2129' : '#454c57');
+  const dark = tone(detail, pro ? '#121519' : '#2b3038');
   const lit = (c, t = 0.45) => mix(c, light, t);
   const shade = (c) => mix(c, SHADOW, 0.45);
-  const stock = pro ? '#272c35' : '#6b4a2e';
-  const sling = pro ? '#1a1d24' : '#3a3125';
+  const stock = tone(detail, pro ? '#272c35' : '#6b4a2e');
+  const sling = tone(detail, pro ? '#1a1d24' : '#3a3125');
   return [
     // Stock: old wood on the street rifle (with grain), skeleton polymer with a thumbhole on the pro.
     `<path d="M6 12.6 L12 12 L25 13.6 L25 19.4 L19 19.8 L13 21.4 L6 21.8 Z" fill="${stock}"/>`,
@@ -1029,6 +1052,7 @@ function rifleShapes({ tier, light, neon }) {
     pro ? `<path d="M25.6 17.6 H43.4 M44.6 17.6 H61.4" stroke="${neon}" stroke-width="0.5"/><rect x="32" y="8.9" width="5" height="0.7" fill="${neon}"/><circle cx="27.4" cy="16" r="0.7" fill="${neon}"/>` : '',
     // The sling, hanging below.
     `<path d="M15 21.4 Q34 31 54 18.6" stroke="${sling}" stroke-width="1.4" fill="none"/><path d="M15 21 Q34 30.4 54 18.2" stroke="${lit(sling, 0.3)}" stroke-width="0.35" fill="none"/>`,
+    detail ? plainRifleDetail({ light, neon, lit, shade, detail, metal, dark }, stock, sling, pro, ids) : '',
   ].join('');
 }
 
@@ -1194,7 +1218,7 @@ function rifleEngraving(kind, fr, c, clip) {
   const gold = c.f.trim ?? '#d9a441';
   if (kind === 'clouds') {
     // Xiangyun: two curling cloud scrolls on the stock.
-    const [x, y] = fr.anchors.face;
+    const [fx, y] = fr.anchors.face; const x = c.frame === 'bullpup' ? fx + 8 : fx; // past the bullpup's port
     const curl = (cx, cy, s) => `<path d="M${cx - 2.4 * s} ${cy + 0.6 * s} Q${cx - 2.4 * s} ${cy - 1.4 * s} ${cx - 0.8 * s} ${cy - 1.2 * s} Q${cx + 0.4 * s} ${cy - 1 * s} ${cx + 0.2 * s} ${cy} Q${cx} ${cy + 0.7 * s} ${cx - 0.6 * s} ${cy + 0.3 * s} M${cx + 0.2 * s} ${cy} Q${cx + 1.4 * s} ${cy - 1.6 * s} ${cx + 2.6 * s} ${cy - 0.4 * s} Q${cx + 3.2 * s} ${cy + 0.6 * s} ${cx + 2.2 * s} ${cy + 0.8 * s}"/>`;
     return `<g clip-path="url(#${clip})" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.9" stroke-linecap="round">${curl(x - 4, y - 0.6, 1)}${curl(x + 3, y + 1.4, 0.8)}</g>`;
   }
@@ -1263,17 +1287,18 @@ export function rifleCharm(kind, fr, c) { // exported for the bows (ui/bowart.js
 }
 
 /** A rifle from the kit. look: { frame, finish, engraving?, charm? }. */
-export function rifleBuild({ light, neon: carrierNeon, look }) {
+export function rifleBuild({ light, neon: carrierNeon, look, detail = true }) {
   const neon = GLOW_COLOURS[look.glow] ?? carrierNeon;
   const fr0 = RIFLE_FRAMES[look.frame] ?? RIFLE_FRAMES.marksman;
   // Parts (2026-12-10): a slot that isn't the frame's own drops the frame's pieces for it; gunparts.js draws the new one.
   const own = (slot) => !look.parts?.[slot] || look.parts[slot] === 'own';
   const fr = { ...fr0, parts: fr0.parts.filter((p) => !p.slot || own(p.slot)) };
   const ownBits = (c) => Object.entries(fr0.slots ?? {}).filter(([slot]) => own(slot)).map(([, f]) => f(c)).join('');
-  const f = RIFLE_FINISHES[look.finish] ?? RIFLE_FINISHES.street;
+  const plainF = RIFLE_FINISHES[look.finish] ?? RIFLE_FINISHES.street;
+  const f = detail ? liftAll(plainF) : plainF;
   const lit = (col, t = 0.45) => mix(col, light, t);
   const shade = (col) => mix(col, SHADOW, 0.45);
-  const c = { f, light, neon, lit, shade, metal: f.metal, dark: f.dark };
+  const c = { f, light, neon, lit, shade, detail, frame: look.frame, metal: f.metal, dark: f.dark };
   const colour = (p) => (p.role === 'guard' ? f[f.guard ?? 'dark'] : f[p.role]);
   const id = `rb${++uid}`;
   const isWood = (p) => p.role === 'stock' || (p.role === 'guard' && f.guard === 'stock');
@@ -1287,12 +1312,13 @@ export function rifleBuild({ light, neon: carrierNeon, look }) {
     const col = colour(p);
     const [x0, y0, x1, y1] = p.box;
     return `<clipPath id="${id}p${i}"><path d="${p.d}"/></clipPath><path d="${p.d}" fill="${col}"/>
-      <g clip-path="url(#${id}p${i})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="0.8" fill="${lit(col, f.gloss ? 0.6 : 0.45)}"/><rect x="${x0}" y="${y1 - 0.8}" width="${x1 - x0}" height="0.8" fill="${shade(col)}"/></g>`;
+      <g clip-path="url(#${id}p${i})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="0.8" fill="${lit(col, f.gloss ? 0.6 : 0.45)}"/><rect x="${x0}" y="${y1 - 0.8}" width="${x1 - x0}" height="0.8" fill="${shade(col)}"/>${detail ? planes(x0, y0, x1 - x0, y1 - y0, col, c) : ''}</g>`;
   }).join('');
 
   // Finish details, clipped to the furniture (or the metal).
   const onWood = [];
   if (f.grain) for (let k = 1; k <= 3; k++) { const y = wy0 + ((wy1 - wy0) * k) / 4; onWood.push(`<path d="M${wx0} ${y} Q${(wx0 + wx1) / 2} ${y - 0.7} ${wx1} ${y + 0.3}" stroke="${shade(f.stock)}" stroke-width="0.35" fill="none" opacity="0.8"/>`); }
+  if (f.grain && detail) for (const p of wood) onWood.push(fineGrain(p.box[0], p.box[1] + 0.6, Math.min(p.box[2], p.box[0] + 40), p.box[3] - 0.6, f.stock, c));
   if (f.veins) onWood.push(`<path d="M${wx0 + 2} ${wy0 + 2} Q${wx0 + 8} ${wy0 + 5} ${wx0 + 12} ${wy0 + 3} T${wx0 + 22} ${wy0 + 6} M${wx0 + 4} ${wy1 - 2} Q${wx0 + 10} ${wy1 - 4} ${wx0 + 16} ${wy1 - 2.6}" stroke="${f.veins}" stroke-width="0.4" fill="none" opacity="0.7"/>`);
   if (f.nodes) for (let x = wx0 + 4; x < wx1; x += 7) onWood.push(`<path d="M${x} ${wy0} V${wy1}" stroke="${shade(f.stock)}" stroke-width="0.7"/><path d="M${x + 0.6} ${wy0} V${wy1}" stroke="${lit(f.stock, 0.5)}" stroke-width="0.35"/>`);
   if (f.gloss) onWood.push(`<path d="M${wx0 + 1} ${wy0 + 1.6} L${wx1 - 2} ${wy0 + 1.9}" stroke="#fff" stroke-width="0.5" opacity="0.28"/>`);
@@ -1316,10 +1342,12 @@ export function rifleBuild({ light, neon: carrierNeon, look }) {
     <clipPath id="${id}m"><path d="${metal.map((p) => p.d).join(' ')}"/></clipPath></defs>
     ${parts}${fr.extra(c)}${ownBits(c)}
     <g clip-path="url(#${id})">${onWood.join('')}</g><g clip-path="url(#${id}m)">${onMetal.join('')}</g>
+    ${detail ? rifleDetail(RIFLE_FRAMES[look.frame] ? look.frame : 'marksman', fr, c, own, id) : ''}
     ${trim}${tape}${neonLine}
     ${look.engraving ? rifleEngraving(look.engraving, fr, c, id) : ''}
+    ${detail ? riflePort(RIFLE_FRAMES[look.frame] ? look.frame : 'marksman', fr, c) : ''}
     ${look.parts ? rifleParts(look.parts, fr, c, id) : ''}
-    ${sling}
+    ${sling}${detail ? slingDetail(fr.sling, f.dark, c) : ''}
     ${look.charm ? rifleCharm(look.charm, fr, c) : ''}`;
 }
 
@@ -1395,7 +1423,7 @@ export const SIDEARM_FRAMES = {
       ${[66.4, 69.6, 72.8].map((x) => `<circle cx="${x}" cy="12" r="0.9" fill="#0d1016"/>`).join('')}
       ${[27, 31, 35, 39, 43, 47, 51].map((x) => `<rect x="${x}" y="6.6" width="0.8" height="0.7" fill="#0d1016"/>`).join('')}
       <path d="M39 16 Q40 20.4 45 19.8 L46 16" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><rect x="42" y="9" width="8" height="2" fill="${c.f.dark}"/>`,
-    at: { muzzle: [76, 12, 3] }, rail: [60, 16], lanyard: [7.4, 16.4], face: [33.4, 20.6], body: [20, 12, 62, 12], sightAt: [30, 6.6],
+    at: { muzzle: [76, 12, 3] }, rail: [60, 16], lanyard: [9.6, 15.4], face: [33.4, 20.6], body: [20, 12, 62, 12], sightAt: [30, 6.6],
   },
   heritage: {
     parts: [
@@ -1406,7 +1434,7 @@ export const SIDEARM_FRAMES = {
     ],
     extra: (c) => `<circle cx="23" cy="8.2" r="1.6" fill="none" stroke="${c.f.dark}" stroke-width="0.8"/><rect x="82" y="7.8" width="1.2" height="1.6" fill="${c.f.dark}"/>
       <path d="M31.6 15.4 Q32.6 20.4 37.6 20 L38 15.4" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><path d="M45 6.6 L48 6.6 L48 8 L45 8 Z" fill="${c.f.dark}"/>
-      ${[19, 21.4, 23.8, 26.2, 28.6].map((y) => `<path d="M${20.6 + (y - 19) * 0.12} ${y} L${27.4 + (y - 19) * 0.2} ${y - 0.6}" stroke="${c.shade(c.f.grip)}" stroke-width="0.4"/>`).join('')}`,
+      <g clip-path="url(#${c.id}g)">${[19, 21.4, 23.8, 26.2, 28.6].map((y) => `<path d="M${20.6 + (y - 19) * 0.12} ${y} L${27.4 + (y - 19) * 0.2} ${y - 0.6}" stroke="${c.shade(c.f.grip)}" stroke-width="0.4"/>`).join('')}</g>`,
     at: { muzzle: [84, 10.9, 3] }, rail: [56, 12.4], lanyard: [19.6, 30.8], face: [24, 23], body: [26, 11.7, 50, 11.7], sightAt: [60, 7.6],
   },
   cannon: {
@@ -1468,7 +1496,7 @@ function sidearmMod(kind, fr, c, id) {
     }
     case 'ledmag': { const [fx, fy] = fr.face; return `<rect x="${fx - 1.6}" y="${fy - 2.6}" width="3.2" height="5.4" rx="0.4" fill="#0b0d10"/>${[0, 1, 2, 3].map((i) => `<rect x="${fx - 1}" y="${fy - 2 + i * 1.25}" width="2" height="0.8" fill="${i === 0 ? c.f.dark : c.neon}" opacity="${i === 0 ? 1 : 0.95}"/>`).join('')}<rect x="${fx - 2.2}" y="${fy - 3.2}" width="4.4" height="6.6" rx="1" fill="${c.neon}" opacity="0.12"/>`; }
     case 'scales': { const arcs = []; for (let y = by - 2.2, row = 0; y <= by + 1.6; y += 1.3, row++) for (let x = bx0 + (row % 2 ? 1.1 : 0); x < bx1 - 2; x += 2.2) arcs.push(`<path d="M${x} ${y} Q${x + 1.1} ${y + 1.3} ${x + 2.2} ${y}"/>`); return `<g clip-path="url(#${id}s)" stroke="${gold}" stroke-width="0.3" fill="none" opacity="0.8">${arcs.join('')}</g>`; }
-    case 'clouds': { const curl = (cx, cy, s) => `<path d="M${cx - 2.4 * s} ${cy + 0.6 * s} Q${cx - 2.4 * s} ${cy - 1.4 * s} ${cx - 0.8 * s} ${cy - 1.2 * s} Q${cx + 0.4 * s} ${cy - 1 * s} ${cx + 0.2 * s} ${cy} Q${cx} ${cy + 0.7 * s} ${cx - 0.6 * s} ${cy + 0.3 * s} M${cx + 0.2 * s} ${cy} Q${cx + 1.4 * s} ${cy - 1.6 * s} ${cx + 2.6 * s} ${cy - 0.4 * s} Q${cx + 3.2 * s} ${cy + 0.6 * s} ${cx + 2.2 * s} ${cy + 0.8 * s}"/>`; const mx = (bx0 + bx1) / 2; return `<g clip-path="url(#${id}s)" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.9">${curl(mx - 6, by, 1)}${curl(mx + 4, by + 0.6, 0.8)}</g>`; }
+    case 'clouds': { const curl = (cx, cy, s) => `<path d="M${cx - 2.4 * s} ${cy + 0.6 * s} Q${cx - 2.4 * s} ${cy - 1.4 * s} ${cx - 0.8 * s} ${cy - 1.2 * s} Q${cx + 0.4 * s} ${cy - 1 * s} ${cx + 0.2 * s} ${cy} Q${cx} ${cy + 0.7 * s} ${cx - 0.6 * s} ${cy + 0.3 * s} M${cx + 0.2 * s} ${cy} Q${cx + 1.4 * s} ${cy - 1.6 * s} ${cx + 2.6 * s} ${cy - 0.4 * s} Q${cx + 3.2 * s} ${cy + 0.6 * s} ${cx + 2.2 * s} ${cy + 0.8 * s}"/>`; const mx = (bx0 + bx1) / 2; const px = c.port?.[0]; const [ax, bx] = px == null ? [mx - 6, mx + 4] : px - 12 > bx0 ? [px - 10.6, px - 3.4] : bx1 - px - c.port[2] > 8 ? [px - 4, px + c.port[2] + 3.4] : [bx1 + 6, bx1 + 14]; /* clear of the port (a short slide's go on the barrel) */ return `<g clip-path="url(#${id}s)" stroke="${gold}" stroke-width="0.4" fill="none" opacity="0.9">${curl(ax, by, 1)}${curl(bx, by + 0.6, 0.8)}</g>`; }
     case 'circuit': return `${glowPath(`M${bx0 + 1} ${by + 1} H${bx0 + 6} L${bx0 + 7.4} ${by - 0.6} H${bx1 - 6} M${bx0 + 10} ${by + 1} H${bx1 - 3}`, c.neon, 0.35, 0.18)}<circle cx="${bx1 - 6}" cy="${by - 0.6}" r="0.5" fill="${c.neon}"/><circle cx="${bx1 - 3}" cy="${by + 1}" r="0.5" fill="${c.neon}"/>`;
     default: return '';
   }
@@ -1478,49 +1506,53 @@ function sidearmMod(kind, fr, c, id) {
 export function sidearmCharm(kind, fr, c) { // exported for the bows (ui/bowart.js)
   const [lx, ly] = fr.lanyard, [fx, fy] = fr.face;
   const red = '#c62a2a', gold = '#d4a640';
+  // How far down a charm may hang: the 96×32 frame's edge, or a sidearm's deeper window (2026-12-22: sidearms' charms were still squashed to 32).
+  const deep = (c.floor ?? 31.8) - 31.8;
   const cord = (len, col = red) => `<path d="M${lx} ${ly} Q${lx - 1.4} ${ly + len / 2} ${lx - 0.6} ${ly + len}" stroke="${col}" stroke-width="0.45" fill="none"/>`;
   const end = [lx - 0.6, ly];
   switch (kind) {
-    case 'tassel': return `${cord(1.4)}<path d="M${end[0] - 1} ${ly + 1.4} L${end[0] + 1} ${ly + 1.4} L${end[0] + 1.4} ${Math.min(31.8, ly + 5)} L${end[0] - 1.4} ${Math.min(31.8, ly + 5)} Z" fill="${red}"/><circle cx="${end[0]}" cy="${ly + 1.2}" r="0.5" fill="${gold}"/>`;
-    case 'coin': return `${cord(0.6)}<circle cx="${end[0]}" cy="${Math.min(30.4, ly + 1.6)}" r="1.4" fill="${gold}"/><rect x="${end[0] - 0.35}" y="${Math.min(30.4, ly + 1.6) - 0.35}" width="0.7" height="0.7" fill="#0d1016"/>`;
+    case 'tassel': return `${cord(1.4)}<path d="M${end[0] - 1} ${ly + 1.4} L${end[0] + 1} ${ly + 1.4} L${end[0] + 1.4} ${Math.min(31.8 + deep, ly + 5)} L${end[0] - 1.4} ${Math.min(31.8 + deep, ly + 5)} Z" fill="${red}"/><circle cx="${end[0]}" cy="${ly + 1.2}" r="0.5" fill="${gold}"/>`;
+    case 'coin': return `${cord(0.6)}<circle cx="${end[0]}" cy="${Math.min(30.4 + deep, ly + 1.6)}" r="1.4" fill="${gold}"/><rect x="${end[0] - 0.35}" y="${Math.min(30.4 + deep, ly + 1.6) - 0.35}" width="0.7" height="0.7" fill="#0d1016"/>`;
     case 'talisman': return `<g transform="rotate(-4 ${fx} ${fy})"><rect x="${fx - 1.2}" y="${fy - 3}" width="2.4" height="6" fill="#e9d27c"/><g stroke="#b3261e" stroke-width="0.3" fill="none"><circle cx="${fx}" cy="${fy - 1.8}" r="0.5"/><path d="M${fx - 0.6} ${fy - 0.6} H${fx + 0.6} M${fx} ${fy - 0.6} Q${fx - 0.6} ${fy + 0.8} ${fx + 0.4} ${fy + 1.4} M${fx - 0.6} ${fy + 2.2} H${fx + 0.6}"/></g></g>`;
     // The tile hangs below the lanyard, lifted to stay inside the frame (a lanyard on the bottom edge gave it a negative height, 2026-11-26).
-    case 'mahjong': { const y = Math.min(ly + 0.6, 28.8); return `${cord(0.6)}<rect x="${end[0] - 1.1}" y="${y}" width="2.2" height="3" rx="0.3" fill="#ece6d6"/><circle cx="${end[0] - 0.2}" cy="${y + 0.9}" r="0.4" fill="${red}"/>`; }
+    case 'mahjong': { const y = Math.min(ly + 0.6, 28.8 + deep); return `${cord(0.6)}<rect x="${end[0] - 1.1}" y="${y}" width="2.2" height="3" rx="0.3" fill="#ece6d6"/><circle cx="${end[0] - 0.2}" cy="${y + 0.9}" r="0.4" fill="${red}"/>`; }
     case 'sticker': return `<circle cx="${fx}" cy="${fy}" r="1.8" fill="#fff"/><circle cx="${fx}" cy="${fy}" r="1.5" fill="#ff4f7b"/><circle cx="${fx - 0.5}" cy="${fy - 0.3}" r="0.22" fill="#1b1f28"/><circle cx="${fx + 0.5}" cy="${fy - 0.3}" r="0.22" fill="#1b1f28"/><path d="M${fx - 0.4} ${fy + 0.4} Q${fx} ${fy + 0.8} ${fx + 0.4} ${fy + 0.4}" stroke="#1b1f28" stroke-width="0.22" fill="none"/>`;
-    case 'cube': { const y = Math.min(29, ly + 0.8); return `${cord(0.8, '#2a2e36')}<rect x="${end[0] - 1.2}" y="${y}" width="2.4" height="2.4" fill="${c.neon}" opacity="0.2"/><rect x="${end[0] - 1}" y="${y + 0.2}" width="2" height="2" fill="none" stroke="${c.neon}" stroke-width="0.4"/><rect x="${end[0] - 0.3}" y="${y + 0.9}" width="0.6" height="0.6" fill="${c.neon}"/><rect x="${end[0] - 2.2}" y="${y - 1}" width="4.4" height="4.4" fill="${c.neon}" opacity="0.1"/>`; }
-    case 'shard': { const y = Math.min(28.4, ly + 0.6); return `${cord(0.6, '#2a2e36')}<path d="M${end[0]} ${y} L${end[0] + 1.1} ${y + 1.4} L${end[0]} ${y + 3.4} L${end[0] - 1.1} ${y + 1.4} Z" fill="${c.neon}" opacity="0.35" stroke="${c.neon}" stroke-width="0.3"/><path d="M${end[0]} ${y} V${y + 3.4}" stroke="#fff" stroke-width="0.2" opacity="0.6"/>`; }
-    case 'bell': { const y = Math.min(ly + 1, 26.6); return `${cord(y - ly)}${bellAt(end[0], y, gold, c.light, 0.8)}`; }
+    case 'cube': { const y = Math.min(29 + deep, ly + 0.8); return `${cord(0.8, '#2a2e36')}<rect x="${end[0] - 1.2}" y="${y}" width="2.4" height="2.4" fill="${c.neon}" opacity="0.2"/><rect x="${end[0] - 1}" y="${y + 0.2}" width="2" height="2" fill="none" stroke="${c.neon}" stroke-width="0.4"/><rect x="${end[0] - 0.3}" y="${y + 0.9}" width="0.6" height="0.6" fill="${c.neon}"/><rect x="${end[0] - 2.2}" y="${y - 1}" width="4.4" height="4.4" fill="${c.neon}" opacity="0.1"/>`; }
+    case 'shard': { const y = Math.min(28.4 + deep, ly + 0.6); return `${cord(0.6, '#2a2e36')}<path d="M${end[0]} ${y} L${end[0] + 1.1} ${y + 1.4} L${end[0]} ${y + 3.4} L${end[0] - 1.1} ${y + 1.4} Z" fill="${c.neon}" opacity="0.35" stroke="${c.neon}" stroke-width="0.3"/><path d="M${end[0]} ${y} V${y + 3.4}" stroke="#fff" stroke-width="0.2" opacity="0.6"/>`; }
+    case 'bell': { const y = Math.min(ly + 1, 26.6 + deep); return `${cord(y - ly)}${bellAt(end[0], y, gold, c.light, 0.8)}`; }
     case 'cat': return `${glowPath(`M${fx - 1.4} ${fy + 1.2} V${fy - 0.6} L${fx - 1} ${fy - 1.8} L${fx - 0.4} ${fy - 0.9} H${fx + 0.4} L${fx + 1} ${fy - 1.8} L${fx + 1.4} ${fy - 0.6} V${fy + 1.2} Z`, '#ff8ad8', 0.3, 0.22)}<circle cx="${fx - 0.5}" cy="${fy - 0.1}" r="0.2" fill="#ff8ad8"/><circle cx="${fx + 0.5}" cy="${fy - 0.1}" r="0.2" fill="#ff8ad8"/><path d="M${fx + 1.4} ${fy} l1 -1.2" stroke="#ff8ad8" stroke-width="0.3"/>`;
     default: return '';
   }
 }
 
 /** A sidearm from the kit. look: { frame, finish, mod?, charm? }. */
-export function sidearmBuild({ light, neon: carrierNeon, look }) {
+export function sidearmBuild({ light, neon: carrierNeon, look, detail = true }) {
   const neon = GLOW_COLOURS[look.glow] ?? carrierNeon;
   const fr0 = SIDEARM_FRAMES[look.frame] ?? SIDEARM_FRAMES.compact;
   // Parts (2026-12-10): a swapped muzzle drops the frame's own; gunparts.js draws the new one, the grip, the slide cuts and the dress.
   const own = (slot) => !look.parts?.[slot] || look.parts[slot] === 'own';
   const fr = { ...fr0, parts: fr0.parts.filter((p) => !p.slot || own(p.slot)) };
   const ownBits = (c) => Object.entries(fr0.slots ?? {}).filter(([slot]) => own(slot)).map(([, f]) => f(c)).join('');
-  const f = SIDEARM_FINISHES[look.finish] ?? SIDEARM_FINISHES.blued;
+  const plainF = SIDEARM_FINISHES[look.finish] ?? SIDEARM_FINISHES.blued;
+  const f = detail ? liftAll(plainF) : plainF;
   const lit = (col, t = 0.45) => mix(col, light, t);
   const shade = (col) => mix(col, SHADOW, 0.45);
-  const c = { f, light, neon, lit, shade };
   const id = `sb${++uid}`;
+  const c = { f, light, neon, lit, shade, detail, id, port: sidearmPortAt(SIDEARM_FRAMES[look.frame] ? look.frame : 'compact', look) }; // the marks on the slide keep clear of its port
   const of = (role) => fr.parts.filter((p) => p.role === role);
   const box = (ps) => ps.reduce((b, p) => [Math.min(b[0], p.box[0]), Math.min(b[1], p.box[1]), Math.max(b[2], p.box[2]), Math.max(b[3], p.box[3])], [99, 99, 0, 0]);
   const parts = fr.parts.map((p, i) => {
     const col = f[p.role];
     const [x0, y0, x1, y1] = p.box;
     return `<clipPath id="${id}p${i}"><path d="${p.d}"/></clipPath><path d="${p.d}" fill="${col}"/>
-      <g clip-path="url(#${id}p${i})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="0.8" fill="${lit(col, f.gloss ? 0.6 : 0.45)}"/><rect x="${x0}" y="${y1 - 0.8}" width="${x1 - x0}" height="0.8" fill="${shade(col)}"/></g>`;
+      <g clip-path="url(#${id}p${i})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="0.8" fill="${lit(col, f.gloss ? 0.6 : 0.45)}"/><rect x="${x0}" y="${y1 - 0.8}" width="${x1 - x0}" height="0.8" fill="${shade(col)}"/>${detail && p.role !== 'grip' ? planes(x0, y0, x1 - x0, y1 - y0, col, c) : ''}</g>`;
   }).join('');
   const [gx0, gy0, gx1, gy1] = box(of('grip'));
   const [sx0, sy0, sx1, sy1] = box(of('slide'));
   const onGrip = [], onSlide = [];
   if (f.stipple) for (let y = gy0 + 2; y < gy1 - 1; y += 1.4) for (let x = gx0 + 1; x < gx1 - 1; x += 1.4) onGrip.push(`<circle cx="${x + ((y * 3) % 1.4) * 0.3}" cy="${y}" r="0.22" fill="${shade(f.grip)}"/>`);
   if (f.grain) for (let k = 1; k <= 4; k++) { const y = gy0 + ((gy1 - gy0) * k) / 5; onGrip.push(`<path d="M${gx0} ${y} Q${(gx0 + gx1) / 2} ${y - 0.8} ${gx1} ${y + 0.2}" stroke="${shade(f.grip)}" stroke-width="0.35" fill="none"/>`); }
+  if (f.grain && detail) onGrip.push(fineGrain(gx0, gy0, gx1, gy1, f.grip, c));
   if (f.veins) onGrip.push(`<path d="M${gx0 + 1} ${gy0 + 2} Q${gx0 + 5} ${gy0 + 5} ${gx0 + 3} ${gy0 + 8} T${gx0 + 6} ${gy1 - 1}" stroke="${f.veins}" stroke-width="0.4" fill="none" opacity="0.75"/>`);
   if (f.pearl) onGrip.push(`<path d="M${gx0 + 2} ${gy0 + 2} Q${gx0 + 6} ${gy0 + 4} ${gx0 + 4} ${gy0 + 8}" stroke="#f9c6e0" stroke-width="0.6" fill="none" opacity="0.6"/><path d="M${gx0 + 4} ${gy0 + 3} Q${gx0 + 8} ${gy0 + 6} ${gx0 + 5} ${gy1 - 2}" stroke="#bfeaf5" stroke-width="0.6" fill="none" opacity="0.6"/>`);
   if (f.inlay) { const [fx, fy] = fr.face; onGrip.push(`<path d="M${fx} ${fy - 1.4} l1 1.4 l-1 1.4 l-1 -1.4 Z" fill="${f.inlay}"/>`); }
@@ -1536,10 +1568,13 @@ export function sidearmBuild({ light, neon: carrierNeon, look }) {
   return `<defs><clipPath id="${id}g"><path d="${of('grip').map((p) => p.d).join(' ')}"/></clipPath><clipPath id="${id}s"><path d="${of('slide').map((p) => p.d).join(' ')}"/></clipPath></defs>
     ${parts}${fr.extra(c)}${ownBits(c)}
     <g clip-path="url(#${id}g)">${onGrip.join('')}</g><g clip-path="url(#${id}s)">${onSlide.join('')}</g>
+    ${detail ? sidearmDetail(SIDEARM_FRAMES[look.frame] ? look.frame : 'compact', fr, c, own, id) : ''}
     ${neonEdge}${ledStrip}${redEye}
     ${look.parts ? sidearmParts(look.parts, fr, c, id) : ''}
     ${look.mod ? sidearmMod(look.mod, fr, c, id) : ''}
-    ${look.charm ? sidearmCharm(look.charm, fr, c) : ''}`;
+    ${detail ? sidearmPort(c) : ''}
+    ${look.parts ? sidearmDress(look.parts, fr, c, id) : ''}
+    ${look.charm ? sidearmCharm(look.charm, fr, { ...c, floor: 38 }) : ''}`;
 }
 
 // --- the drone and the cyberdeck (2026-11-06) ---------------------------------------------
@@ -1557,11 +1592,11 @@ const toolGlow = (d, c, w = 0.5) => `<path d="${d}" stroke="${c}" stroke-width="
 // --- the drone ----------------------------------------------------------------------------
 // A: the quad. Side view: a pod body, two arms out to rotor hubs with their spinning discs, a
 // camera gimbal hung under the nose. Street: grey plastic, a taped arm, one odd orange guard.
-function droneQuad({ tier, light, neon }) {
+function droneQuad({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const body = pro ? '#1f242c' : '#5a616b';
-  const dark = pro ? '#121519' : '#30353d';
-  const arm = pro ? '#191d24' : '#3d434c';
+  const body = tone(detail, pro ? '#1f242c' : '#5a616b');
+  const dark = tone(detail, pro ? '#121519' : '#30353d');
+  const arm = tone(detail, pro ? '#191d24' : '#3d434c');
   const lit = (c, t = 0.45) => mix(c, light, t);
   const disc = (cx) => `<ellipse cx="${cx}" cy="9" rx="13" ry="1.3" fill="${lit('#2a303b', 0.3)}" opacity="0.55"/><ellipse cx="${cx}" cy="9" rx="13" ry="0.5" fill="${lit('#e9ecf1', 0.4)}" opacity="0.35"/>`;
   return [
@@ -1585,15 +1620,16 @@ function droneQuad({ tier, light, neon }) {
     `<circle cx="59.4" cy="24.5" r="1.7" fill="#0d1016"/><circle cx="59.8" cy="24" r="0.7" fill="${light}"/>`,
     pro ? `<circle cx="52.6" cy="23.2" r="0.45" fill="#ff3d5f"/>` : '',
     `<path d="M38 20.8 L35 27.6 M48 20.8 L50 27.6" stroke="${dark}" stroke-width="0.9"/><path d="M33 27.6 h4.4 M48.2 27.6 h4" stroke="${dark}" stroke-width="1"/>`,
+    detail ? quadDetail(toolCtx(light, neon, pro, `td${++uid}`), { body, dark, arm }) : '',
   ].join('');
 }
 
 // B: the kite. A flying wing seen from the side and a little above: a long swept wing, a pusher
 // prop at the tail, a camera blister under the nose. Street: patched foam, a sticker; pro: carbon.
-function droneKite({ tier, light, neon }) {
+function droneKite({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const wing = pro ? '#1d2229' : '#8a8f96';
-  const dark = pro ? '#111418' : '#3a3f47';
+  const wing = tone(detail, pro ? '#1d2229' : '#8a8f96');
+  const dark = tone(detail, pro ? '#111418' : '#3a3f47');
   const lit = (c, t = 0.45) => mix(c, light, t);
   return [
     // Far wing, behind, darker.
@@ -1612,15 +1648,16 @@ function droneKite({ tier, light, neon }) {
     // Camera blister and lens.
     `<path d="M70 19.4 Q74 23.6 79 19.2 Z" fill="${dark}"/><circle cx="76.4" cy="20.4" r="1.2" fill="#0d1016"/><circle cx="76.8" cy="20" r="0.5" fill="${light}"/>`,
     pro ? `<circle cx="84" cy="16.4" r="0.5" fill="${neon}"/>` : '',
+    detail ? kiteDetail(toolCtx(light, neon, pro, `td${++uid}`), { wing, dark }) : '',
   ].join('');
 }
 
 // C: the ducted fan. A drum-shaped shroud seen side-on with the fan's blur showing through the
 // top grille, a sensor eye on the front, a short skid. Street: a dented shroud, a zip-tied light.
-function droneDuct({ tier, light, neon }) {
+function droneDuct({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#1d2229' : '#4f5660';
-  const dark = pro ? '#111418' : '#2d3239';
+  const shell = tone(detail, pro ? '#1d2229' : '#4f5660');
+  const dark = tone(detail, pro ? '#111418' : '#2d3239');
   const lit = (c, t = 0.45) => mix(c, light, t);
   return [
     // Shroud: a wide drum.
@@ -1639,23 +1676,24 @@ function droneDuct({ tier, light, neon }) {
     pro ? '' : `<rect x="26" y="11.6" width="4" height="3" rx="0.6" fill="#e9ecf1" opacity="0.85"/><path d="M25.6 13 h5" stroke="#111" stroke-width="0.5"/>`,
     // Skids.
     `<path d="M32 21.6 L30 27 M64 21.6 L66 27" stroke="${dark}" stroke-width="0.9"/><path d="M26 27 h8 M62 27 h8" stroke="${dark}" stroke-width="1.1" stroke-linecap="round"/>`,
+    detail ? ductDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell, dark }) : '',
   ].join('');
 }
 
 // --- the deck -----------------------------------------------------------------------------
 // A: the slab. A thick keyboard slab seen from the front and a little above, a small flip-up
 // screen at the back, a coiled cable out to a neural jack. Street: mismatched keycaps, tape.
-function deckSlab({ tier, light, neon }) {
+function deckSlab({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#1c2027' : '#5d554a';
-  const dark = pro ? '#111418' : '#2e2b27';
+  const shell = tone(detail, pro ? '#1c2027' : '#5d554a');
+  const dark = tone(detail, pro ? '#111418' : '#2e2b27');
   const lit = (c, t = 0.45) => mix(c, light, t);
   const keys = [];
   for (let row = 0; row < 3; row++) {
     for (let k = 0; k < 11; k++) {
       const x = 18 + row * 1.2 + k * 4.2;
       const odd = !pro && (k * 7 + row * 3) % 9 === 0;
-      keys.push(`<rect x="${x}" y="${19 + row * 2.6}" width="3.4" height="1.9" rx="0.3" fill="${odd ? '#b8a27a' : pro ? '#262b33' : '#3c3833'}"/><rect x="${x}" y="${19 + row * 2.6}" width="3.4" height="0.5" fill="${lit(odd ? '#b8a27a' : pro ? '#262b33' : '#3c3833', 0.4)}"/>`);
+      keys.push(`<rect x="${x}" y="${19 + row * 2.6}" width="3.4" height="1.9" rx="0.3" fill="${odd ? '#b8a27a' : pro ? part(detail) : '#3c3833'}"/><rect x="${x}" y="${19 + row * 2.6}" width="3.4" height="0.5" fill="${lit(odd ? '#b8a27a' : pro ? part(detail) : '#3c3833', 0.4)}"/>`);
     }
   }
   return [
@@ -1672,15 +1710,16 @@ function deckSlab({ tier, light, neon }) {
     `<circle cx="78" cy="20" r="0.6" fill="#5fe0a5"/><circle cx="80" cy="20" r="0.6" fill="${pro ? neon : '#ff3d5f'}"/>`,
     `<path d="M86 24 q5 -1 4 -5 q-1 -4 2 -6 q3 -2 2 -6" stroke="${dark}" stroke-width="1" fill="none"/>`,
     `<rect x="92.4" y="3.6" width="2.4" height="4" rx="0.6" fill="${lit(dark, 0.4)}"/><rect x="93.1" y="2.2" width="1" height="1.6" fill="#c9ccd3"/>`,
+    detail ? slabDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell, dark }) : '',
   ].join('');
 }
 
 // B: the case. A hard-shell carry case, open: the lid stands up with the screen in it, the keys
 // and a patch of boards in the base, an antenna. Street: stickers, a dented corner; pro: carbon.
-function deckCase({ tier, light, neon }) {
+function deckCase({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#1b1f26' : '#3e5560';
-  const dark = pro ? '#0f1216' : '#24323a';
+  const shell = tone(detail, pro ? '#1b1f26' : '#3e5560');
+  const dark = tone(detail, pro ? '#0f1216' : '#24323a');
   const lit = (c, t = 0.45) => mix(c, light, t);
   return [
     // Lid, standing open, the screen in it.
@@ -1691,7 +1730,7 @@ function deckCase({ tier, light, neon }) {
     // Base: a box, keys and a board, the latch.
     `<path d="M18 17 L74 17 L78 28 L14 28 Z" fill="${shell}"/><path d="M18 17 L74 17 L74.4 18 L17.6 18 Z" fill="${lit(shell, 0.55)}"/>`,
     `<rect x="20" y="19" width="34" height="6.6" rx="0.6" fill="${dark}"/>`,
-    [0, 1, 2].map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<rect x="${21 + k * 4.1 + r * 0.6}" y="${19.8 + r * 1.9}" width="3.2" height="1.3" fill="${pro ? '#262b33' : '#3d4a52'}"/>`).join('')).join(''),
+    [0, 1, 2].map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<rect x="${21 + k * 4.1 + r * 0.6}" y="${19.8 + r * 1.9}" width="3.2" height="1.3" fill="${pro ? part(detail) : '#3d4a52'}"/>`).join('')).join(''),
     toolBox(57, 19, 15, 6.6, '#1d3b2c', light, { r: 0.4, top: 0.5, lit: 0.3 }),
     `<path d="M59 21 h4 v2 h3 M65 20.4 v4" stroke="#c9a54a" stroke-width="0.4" fill="none"/><rect x="66.4" y="21.2" width="3.4" height="2.6" fill="#111"/>`,
     `<rect x="14" y="28" width="64" height="2.4" fill="${mix(shell, SHADOW, 0.4)}"/>`,
@@ -1700,15 +1739,16 @@ function deckCase({ tier, light, neon }) {
     `<path d="M73 17 L82 3" stroke="${dark}" stroke-width="0.9"/><circle cx="82" cy="3" r="0.9" fill="${pro ? neon : '#ff3d5f'}"/>`,
     pro ? toolGlow('M14.6 29.2 H77.4', neon, 0.4)
       : `<rect x="28" y="20.6" width="0" height="0"/><circle cx="62" cy="10" r="0"/><rect x="58" y="3.6" width="7" height="0.9" fill="#ff3d5f" opacity="0.9"/><path d="M16 28 l2.4 -2.4" stroke="${mix(shell, SHADOW, 0.6)}" stroke-width="0.8"/><rect x="31" y="3.2" width="5" height="1.2" fill="${TAPE}" opacity="0.8"/>`,
+    detail ? caseDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell, dark }) : '',
   ].join('');
 }
 
 // C: the brick. A handheld deck, held sideways: a chunky body with a small screen and thumb
 // keys, a whip antenna, and the trode cable looping out to a jack. Street: taped, a cracked screen.
-function deckBrick({ tier, light, neon }) {
+function deckBrick({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#1d2229' : '#6a5d4b';
-  const dark = pro ? '#111418' : '#2f2a24';
+  const shell = tone(detail, pro ? '#1d2229' : '#6a5d4b');
+  const dark = tone(detail, pro ? '#111418' : '#2f2a24');
   const lit = (c, t = 0.45) => mix(c, light, t);
   return [
     `<path d="M20 8 L60 8 Q64 8 64 12 L64 24 Q64 28 60 28 L20 28 Q16 28 16 24 L16 12 Q16 8 20 8 Z" fill="${shell}"/>`,
@@ -1719,12 +1759,13 @@ function deckBrick({ tier, light, neon }) {
     `<path d="M22 14 h10 M22 16.4 h16 M22 18.8 h8 M22 21.2 h12" stroke="${pro ? neon : '#5fe0a5'}" stroke-width="0.7" opacity="0.85"/>`,
     pro ? '' : '<path d="M38 11 L34 16 L36 18 L31 24" stroke="#c9ccd3" stroke-width="0.35" fill="none" opacity="0.8"/>',
     // Thumb keys.
-    [0, 1, 2].map((r) => [0, 1, 2].map((k) => `<rect x="${47.4 + k * 4.6}" y="${12 + r * 4.2}" width="3.6" height="3" rx="0.6" fill="${pro ? '#262b33' : '#3b342c'}"/><rect x="${47.4 + k * 4.6}" y="${12 + r * 4.2}" width="3.6" height="0.7" rx="0.35" fill="${lit(pro ? '#262b33' : '#3b342c', 0.4)}"/>`).join('')).join(''),
+    [0, 1, 2].map((r) => [0, 1, 2].map((k) => `<rect x="${47.4 + k * 4.6}" y="${12 + r * 4.2}" width="3.6" height="3" rx="0.6" fill="${pro ? part(detail) : '#3b342c'}"/><rect x="${47.4 + k * 4.6}" y="${12 + r * 4.2}" width="3.6" height="0.7" rx="0.35" fill="${lit(pro ? part(detail) : '#3b342c', 0.4)}"/>`).join('')).join(''),
     pro ? toolGlow('M17 26 H63', neon, 0.35) : `<rect x="15.4" y="15" width="2.4" height="8" fill="${TAPE}" opacity="0.75"/>`,
     // Whip antenna, the cable out to the jack.
     `<path d="M58 8 L62 1" stroke="${dark}" stroke-width="0.9"/><circle cx="62" cy="1" r="0.7" fill="${pro ? neon : '#ff3d5f'}"/>`,
     `<path d="M64 20 q8 0 9 4 q1 4 6 3 q5 -1 6 -6" stroke="${dark}" stroke-width="1" fill="none"/>`,
     `<rect x="83.6" y="16.4" width="3" height="4.6" rx="0.8" fill="${lit(dark, 0.4)}"/><rect x="84.6" y="14.8" width="1" height="1.8" fill="#c9ccd3"/>`,
+    detail ? brickDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell, dark }) : '',
   ].join('');
 }
 
@@ -1743,25 +1784,26 @@ const sqGlow = (d, c, w = 0.7) => `<path d="${d}" stroke="${c}" stroke-width="${
 const sqRim = (d, light, w = 1) => `<path d="${d}" stroke="${light}" stroke-width="${w}" fill="none" opacity="0.55" stroke-linecap="round"/>`;
 
 // --- armoured vest ------------------------------------------------------------------------
-function vestCarrier({ tier, light, neon }) {
+function vestCarrier({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const cloth = pro ? '#1f242b' : '#55604a';
-  const dark = pro ? '#121519' : '#343b2e';
+  const cloth = tone(detail, pro ? '#1f242b' : '#55604a');
+  const dark = tone(detail, pro ? '#121519' : '#343b2e');
   return [
     `<path d="M20 6 H26 L27 14 H37 L38 6 H44 L45 15 L50 18 V56 H14 V18 L19 15 Z" fill="${cloth}"/>`,
     `<path d="M20 6 H26 L26.2 7.4 H20.1 Z M38 6 H44 L44.1 7.4 H38 Z" fill="${sqLit(cloth, light, 0.6)}"/>`,
     sqRim('M45 15 L50 18 V56', light),
     sqBox(21, 18, 22, 17, dark, light, { r: 1.6 }),
     [0, 1, 2].map((r) => `<path d="M16 ${39 + r * 3.4} H48" stroke="${sqShade(cloth, 0.6)}" stroke-width="1"/>`).join(''),
-    sqBox(17, 44, 10, 10, pro ? '#272c35' : '#6b5a3a', light, { r: 1 }), sqBox(37, 44, 10, 10, pro ? '#272c35' : '#4a5340', light, { r: 1 }),
+    sqBox(17, 44, 10, 10, pro ? part(detail) : '#6b5a3a', light, { r: 1 }), sqBox(37, 44, 10, 10, pro ? part(detail) : '#4a5340', light, { r: 1 }),
     pro ? sqGlow('M23 33 H41', neon) : `<rect x="27" y="23" width="10" height="3" fill="${TAPE}" opacity="0.85"/><path d="M46 50 l-8 2" stroke="${TAPE}" stroke-width="1.2" opacity="0.7"/>`,
     `<rect x="14" y="55" width="36" height="1.6" fill="${sqShade(cloth, 0.6)}"/>`,
+    detail ? carrierDetail(toolCtx(light, neon, pro, `td${++uid}`), { cloth, dark }) : '',
   ].join('');
 }
-function vestJacket({ tier, light, neon }) {
+function vestJacket({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const cloth = pro ? '#1b1f26' : '#7a2f2a';
-  const dark = pro ? '#101317' : '#4f1e1b';
+  const cloth = tone(detail, pro ? '#1b1f26' : '#7a2f2a');
+  const dark = tone(detail, pro ? '#101317' : '#4f1e1b');
   return [
     `<path d="M22 8 L28 6 L32 9 L36 6 L42 8 L52 15 L58 48 L50 50 L46 28 V58 H18 V28 L14 50 L6 48 L12 15 Z" fill="${cloth}"/>`,
     sqRim('M42 8 L52 15 L58 48', light, 1.2),
@@ -1769,13 +1811,14 @@ function vestJacket({ tier, light, neon }) {
     `<path d="M32 15 V58" stroke="${sqShade(cloth, 0.7)}" stroke-width="1"/><path d="M32 15 V58" stroke="#c9ccd3" stroke-width="0.3" stroke-dasharray="1 0.8"/>`,
     [24, 31, 38, 45, 52].map((y) => `<path d="M19 ${y} H45" stroke="${sqShade(cloth, 0.5)}" stroke-width="0.6"/>`).join(''),
     pro ? sqGlow('M19 27 H45', neon, 0.5) : `<rect x="50" y="34" width="6" height="6" rx="0.8" fill="#3a3f47" transform="rotate(-10 53 37)"/><path d="M36 36 q4 -5 8 -1 q-3 2 -1 5 q2 2 5 0" stroke="#d6a640" stroke-width="0.8" fill="none" opacity="0.85"/>`,
+    detail ? jacketDetail(toolCtx(light, neon, pro, `td${++uid}`), { cloth, dark }) : '',
   ].join('');
 }
-function vestWeave({ tier, light, neon }) {
+function vestWeave({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const cloth = pro ? '#20262e' : '#4b5059';
+  const cloth = tone(detail, pro ? '#20262e' : '#4b5059');
   const hexes = [];
-  for (let r = 0; r < 7; r++) for (let k = 0; k < 6; k++) hexes.push(`<path d="M${17.5 + k * 5 + (r % 2) * 2.5} ${21 + r * 4.6} l2.2 -1.3 l2.2 1.3 v2.4 l-2.2 1.3 l-2.2 -1.3 Z" fill="none" stroke="${pro ? mix(cloth, neon, 0.28) : sqShade(cloth, 0.3)}" stroke-width="0.45"/>`);
+  for (let r = 0; r < 7; r++) for (let k = 0; k < 6 - (r % 2); k++) hexes.push(`<path d="M${17.5 + k * 5 + (r % 2) * 2.5} ${21 + r * 4.6} l2.2 -1.3 l2.2 1.3 v2.4 l-2.2 1.3 l-2.2 -1.3 Z" fill="none" stroke="${pro ? mix(cloth, neon, 0.28) : sqShade(cloth, 0.3)}" stroke-width="0.45"/>`);
   return [
     `<path d="M26 5 H38 L40 11 L48 14 L50 58 H14 L16 14 L24 11 Z" fill="${cloth}"/>`,
     `<path d="M26 5 H38 L38.3 6.4 H25.7 Z" fill="${sqLit(cloth, light, 0.55)}"/>`,
@@ -1783,25 +1826,27 @@ function vestWeave({ tier, light, neon }) {
     hexes.join(''),
     `<path d="M14 56.6 H50" stroke="${sqShade(cloth, 0.6)}" stroke-width="2"/>`,
     pro ? `${sqGlow('M17 15 L32 19 L47 15', neon, 0.5)}<circle cx="32" cy="19" r="1" fill="${neon}"/>` : `<rect x="34" y="38" width="9" height="7" fill="#5a5f68" transform="rotate(8 38 41)"/><path d="M34.6 39.4 l8 1 M34.4 42 l8 1" stroke="#3a3f47" stroke-width="0.5"/>`,
+    detail ? weaveDetail(toolCtx(light, neon, pro, `td${++uid}`), { cloth }) : '',
   ].join('');
 }
 
 // --- trauma kit ---------------------------------------------------------------------------
-function kitBag({ tier, light, neon }) {
+function kitBag({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const cloth = pro ? '#1d2229' : '#7a6a4c';
+  const cloth = tone(detail, pro ? '#1d2229' : '#7a6a4c');
   return [
-    `<path d="M14 26 Q32 2 50 26" stroke="${sqShade(cloth, 0.3)}" stroke-width="3" fill="none"/>${sqRim('M33 8 Q44 12 50 26', light, 0.8)}`,
+    `<path d="M14 26 Q32 2 50 26" stroke="${sqShade(cloth, 0.3)}" stroke-width="3" fill="none"/>${sqRim('M33 12.8 Q41.8 13.4 51 24', light, 0.8)}`,
     sqBox(8, 24, 48, 30, cloth, light, { r: 3, top: 1.6 }),
     `<path d="M8 31 H56" stroke="${sqShade(cloth, 0.5)}" stroke-width="0.8"/>`,
-    sqBox(24, 34, 16, 14, pro ? '#262b33' : '#e9e2cf', light, { r: 1.2, t: 0.2 }),
+    sqBox(24, 34, 16, 14, pro ? part(detail) : '#e9e2cf', light, { r: 1.2, t: 0.2 }),
     `<path d="M32 36.6 V45.4 M27.6 41 H36.4" stroke="${pro ? neon : MED_RED}" stroke-width="3.2"/>`,
     pro ? sqGlow('M10 51.6 H54', neon, 0.5) : `<rect x="11" y="44" width="10" height="4" fill="${TAPE}" opacity="0.8" transform="rotate(-8 16 46)"/>`,
+    detail ? bagDetail(toolCtx(light, neon, pro, `td${++uid}`), { cloth }) : '',
   ].join('');
 }
-function kitBox({ tier, light, neon }) {
+function kitBox({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#232831' : '#d9d3c4';
+  const shell = tone(detail, pro ? '#232831' : '#d9d3c4');
   const foam = pro ? '#14171c' : '#2b2f36';
   return [
     `<path d="M10 6 H54 V26 H10 Z" fill="${sqShade(shell, 0.25)}"/><rect x="16" y="10" width="32" height="12" fill="${pro ? '#101317' : '#bfb7a5'}"/>`,
@@ -1812,11 +1857,12 @@ function kitBox({ tier, light, neon }) {
     `<circle cx="42" cy="36" r="5.6" fill="#efe8dc"/><circle cx="42" cy="36" r="2" fill="${foam}"/>`,
     `<path d="M36 44 L50 51 M36 51 L50 44" stroke="#8a93a6" stroke-width="1.2"/>`,
     pro ? `<circle cx="54" cy="53" r="1" fill="${neon}"/>` : `<path d="M8 52 l4 -3" stroke="${sqShade(shell, 0.5)}" stroke-width="0.8"/>`,
+    detail ? boxDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell, foam }) : '',
   ].join('');
 }
-function kitRoll({ tier, light, neon }) {
+function kitRoll({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const cloth = pro ? '#1d2229' : '#3f5a4a';
+  const cloth = tone(detail, pro ? '#1d2229' : '#3f5a4a');
   return [
     sqBox(6, 10, 52, 44, cloth, light, { r: 1.4, top: 1.4 }),
     `<path d="M6 32 H58" stroke="${sqShade(cloth, 0.55)}" stroke-width="1"/>`,
@@ -1828,13 +1874,14 @@ function kitRoll({ tier, light, neon }) {
     `<path d="M22 36 L32 50 M22 50 L32 36" stroke="#c9ccd3" stroke-width="1.2"/>`,
     sqBox(38, 36, 14, 14, '#e9e2cf', light, { r: 0.8, t: 0.2 }), `<path d="M45 38.6 V47.4 M40.6 43 H49.4" stroke="${pro ? neon : MED_RED}" stroke-width="2.4"/>`,
     pro ? sqGlow('M8 52.6 H56', neon, 0.5) : '',
+    detail ? rollDetail(toolCtx(light, neon, pro, `td${++uid}`), { cloth }) : '',
   ].join('');
 }
 // D: the med gun. A pistol-grip scanner that reads the wound and fires an injector cartridge.
-function kitGun({ tier, light, neon }) {
+function kitGun({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#e3e6ea' : '#9aa0a8';
-  const dark = pro ? '#1d2229' : '#3a3f47';
+  const shell = tone(detail, pro ? '#e3e6ea' : '#9aa0a8');
+  const dark = tone(detail, pro ? '#1d2229' : '#3a3f47');
   return [
     `<path d="M14 36 L22 36 L18 56 L10 55 Z" fill="${dark}"/>${pro ? '' : `<path d="M12 42 l8 1 M11.4 46 l8 1 M10.8 50 l8 1" stroke="${TAPE}" stroke-width="1" opacity="0.6"/>`}`,
     `<path d="M10 22 Q10 18 14 18 L46 18 Q50 18 50 22 L50 34 Q50 38 46 38 L14 38 Q10 38 10 34 Z" fill="${shell}"/>`,
@@ -1846,28 +1893,30 @@ function kitGun({ tier, light, neon }) {
     `<path d="M50 24 L58 26 V30 L50 32 Z" fill="${dark}"/><circle cx="58" cy="28" r="1" fill="${pro ? neon : light}"/>`,
     sqBox(36, 22, 10, 8, '#e9e2cf', light, { r: 1, t: 0.25 }), `<rect x="38" y="24" width="6" height="2" fill="${MED_RED}"/>`,
     `<path d="M22 38 Q24 44 28 42" stroke="${dark}" stroke-width="1.2" fill="none"/>`,
+    detail ? medGunDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell, dark }) : '',
   ].join('');
 }
 
 // --- ghost kit ----------------------------------------------------------------------------
-function ghostRoll({ tier, light, neon }) {
+function ghostRoll({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const leather = pro ? '#1d2229' : '#6b4a2e';
+  const leather = tone(detail, pro ? '#1d2229' : '#6b4a2e');
   const steel = pro ? '#c9ccd3' : '#9aa0a8';
   const tips = ['M0 0 l2.6 -2', 'M0 0 q1.3 -2.6 2.6 0 q1.3 2.6 2.6 0', 'M0 0 l1.3 -1.4 l1.3 1.4 l1.3 -1.4 l1.3 1.4', 'M0 0 l3 -2.6'];
   return [
     sqBox(6, 8, 52, 48, leather, light, { r: 1.6, top: 1.4 }),
     `<path d="M6 32 H58" stroke="${sqShade(leather, 0.55)}" stroke-width="1"/>`,
-    tips.map((t, i) => `<path d="M${13 + i * 8} 29 V13" stroke="${steel}" stroke-width="1.2"/><path d="${t}" transform="translate(${13 + i * 8} 13)" stroke="${steel}" stroke-width="1.2" fill="none"/><rect x="${11.2 + i * 8}" y="24" width="3.6" height="6" rx="0.8" fill="${pro ? '#262b33' : '#2b2f36'}"/>`).join(''),
+    tips.map((t, i) => `<path d="M${13 + i * 8} 29 V13" stroke="${steel}" stroke-width="1.2"/><path d="${t}" transform="translate(${13 + i * 8} 13)" stroke="${steel}" stroke-width="1.2" fill="none"/><rect x="${11.2 + i * 8}" y="24" width="3.6" height="6" rx="0.8" fill="${pro ? part(detail) : '#2b2f36'}"/>`).join(''),
     `<path d="M47 29 V14 h5" stroke="${steel}" stroke-width="1.4" fill="none"/>`,
     [0, 1, 2].map((i) => `<path d="M${11 + i * 3} 52 L${22 + i * 5} 37" stroke="${steel}" stroke-width="1.6" stroke-linecap="round"/>`).join(''),
     sqBox(36, 38, 18, 13, pro ? '#1a1e24' : '#2f6b4a', light, { r: 1 }), `<rect x="38.4" y="40.4" width="6" height="4" fill="#c9a54a"/>`,
     pro ? sqGlow('M38.4 48 H51.6', neon, 0.5) : '<path d="M46.6 41 h5 M46.6 43 h4" stroke="#5a5f68" stroke-width="0.6"/>',
+    detail ? pickRollDetail(toolCtx(light, neon, pro, `td${++uid}`), { leather, steel }) : '',
   ].join('');
 }
-function ghostDecoder({ tier, light, neon }) {
+function ghostDecoder({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#1d2229' : '#c2a23a';
+  const shell = tone(detail, pro ? '#1d2229' : '#c2a23a');
   return [
     `<path d="M38 22 a9 9 0 0 1 18 0 v5" stroke="#9aa0a8" stroke-width="3" fill="none"/>`,
     sqBox(34, 25, 26, 22, '#5a5f68', light, { r: 2.4 }), `<circle cx="47" cy="34" r="2.6" fill="#0d1016"/><rect x="46.2" y="34" width="1.6" height="6" fill="#0d1016"/>`,
@@ -1877,13 +1926,14 @@ function ghostDecoder({ tier, light, neon }) {
     `<rect x="8" y="32" width="20" height="12" rx="0.8" fill="#0b1a1c"/><path d="M10 36 h6 M10 39.6 h12" stroke="${pro ? neon : '#5fe0a5'}" stroke-width="1"/><path d="M19 36 h1.4 M22 36 h1.4 M25 36 h1.4" stroke="${pro ? neon : '#5fe0a5'}" stroke-width="1"/>`,
     `<circle cx="18" cy="51" r="4" fill="${sqShade(shell, 0.4)}"/><circle cx="18" cy="51" r="2.4" fill="${sqShade(shell, 0.2)}"/><path d="M18 48.6 v2" stroke="${sqLit(shell, light, 0.6)}" stroke-width="0.8"/>`,
     pro ? sqGlow('M7 56 H29', neon, 0.5) : '<path d="M7 55 l7 -1.4" stroke="#2b2f36" stroke-width="0.9"/>',
+    detail ? decoderDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell }) : '',
   ].join('');
 }
 // C: the heat veil. A hooded poncho of heat-damping cloth, front-on, with a glare strip across the
 // shoulders that smears a camera's picture. Not invisibility: hard to see on thermal, blurry on a lens.
-function ghostVeil({ tier, light, neon, holo = 'holo' }) {
+function ghostVeil({ tier, light, neon, detail, holo = 'holo' }) {
   const pro = upTier(tier);
-  const cloth = pro ? '#1b2129' : '#565a55';
+  const cloth = tone(detail, pro ? '#1b2129' : '#565a55');
   const dark = sqShade(cloth, 0.35);
   return [
     `<path d="M32 4 Q42 4 44 16 L58 50 Q44 58 32 58 Q20 58 6 50 L20 16 Q22 4 32 4 Z" fill="${cloth}"/>`,
@@ -1892,13 +1942,14 @@ function ghostVeil({ tier, light, neon, holo = 'holo' }) {
     [16, 26, 38, 48].map((x) => `<path d="M${x} ${x < 32 ? 30 : 30} Q${x + (x < 32 ? -2 : 2)} 44 ${x + (x < 32 ? -4 : 4)} 56" stroke="${sqShade(cloth, 0.5)}" stroke-width="0.8" fill="none"/>`).join(''),
     pro ? `<path d="M14 30 Q32 36 50 30 L51 33 Q32 39 13 33 Z" fill="url(#${holo})"/>` : `<path d="M14 30 Q32 36 50 30 L51 33 Q32 39 13 33 Z" fill="#9aa0a8" opacity="0.7"/><path d="M20 33 l2 1 M30 35 l2 0.4 M40 34 l2 -0.6" stroke="#2b2f36" stroke-width="0.6"/>`,
     pro ? sqGlow('M24 14 Q32 6 40 14', neon, 0.4) : `<rect x="40" y="44" width="8" height="5" fill="${TAPE}" opacity="0.7" transform="rotate(20 44 46)"/>`,
+    detail ? veilDetail(toolCtx(light, neon, pro, `td${++uid}`), { cloth }) : '',
   ].join('');
 }
 // D: the lens blinder. A palm-sized emitter with a ring of bright diodes; the camera it's aimed at
 // gets nothing but white for a few seconds.
-function ghostBlinder({ tier, light, neon }) {
+function ghostBlinder({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#1d2229' : '#3a3f47';
+  const shell = tone(detail, pro ? '#1d2229' : '#3a3f47');
   return [
     `<path d="M14 40 L24 30 L36 42 L26 52 Z" fill="${sqShade(shell, 0.2)}"/>${pro ? '' : `<path d="M16 42 l8 -8 M19 45 l8 -8" stroke="${TAPE}" stroke-width="1.2" opacity="0.7"/>`}`,
     `<circle cx="38" cy="26" r="14" fill="${shell}"/><path d="M38 12 a14 14 0 0 1 14 14" stroke="${sqLit(shell, light, 0.6)}" stroke-width="1.6" fill="none"/>`,
@@ -1907,6 +1958,7 @@ function ghostBlinder({ tier, light, neon }) {
     `<circle cx="38" cy="26" r="2.4" fill="${pro ? '#e9ecf1' : light}"/>`,
     pro ? `<circle cx="38" cy="26" r="11" fill="none" stroke="${neon}" stroke-width="0.6" opacity="0.6"/>` : '',
     `<rect x="24" y="42" width="5" height="3" rx="0.8" fill="#ff3d5f" transform="rotate(-45 26 43)"/>`,
+    detail ? blinderDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell }) : '',
   ].join('');
 }
 
@@ -1915,20 +1967,21 @@ const implantPack = (pro, light, neon) => (pro
   ? `${sqBox(4, 50, 56, 8, '#8a929c', light, { r: 1.2, t: 0.5 })}${sqGlow('M8 52 H22', neon, 0.4)}`
   : `<path d="M6 6 H58 V58 H6 Z" fill="#e9ecf1" opacity="0.06"/><path d="M6 6 H58" stroke="#e9ecf1" stroke-width="1.4" opacity="0.25"/><path d="M6 9 H58" stroke="#ff3d5f" stroke-width="0.8" opacity="0.4"/>
      <rect x="36" y="44" width="18" height="10" fill="#e9e2cf" transform="rotate(-6 45 49)"/><path d="M38.6 47.6 q2.4 -1.2 4.8 0 t4.8 0 M38.6 51 q3.4 -1.2 7 0" stroke="#2b5fa8" stroke-width="0.7" fill="none" transform="rotate(-6 45 49)"/>`);
-function reflexHarness({ tier, light, neon }) {
+function reflexHarness({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const node = pro ? '#2a2f38' : '#5a5f68';
+  const node = tone(detail, pro ? '#2a2f38' : '#5a5f68');
   const wire = pro ? neon : '#c97a2e';
   return [
     implantPack(pro, light, neon),
     `<path d="M26 12 Q30 30 26 48" stroke="${sqShade(node, 0.2)}" stroke-width="2.4" fill="none"/><path d="M26 12 Q30 30 26 48" stroke="${wire}" stroke-width="0.5" fill="none" opacity="0.85"/>`,
     [0, 1, 2, 3, 4, 5].map((i) => { const y = 14 + i * 6.6; const x = 26 + Math.sin((i / 5) * Math.PI) * 3.2; return `${sqBox(x - 4.4, y - 2.6, 8.8, 5.2, node, light, { r: 1.2, top: 0.8 })}<path d="M${x - 6.6} ${y + 2} l2.2 -1.4 M${x + 6.6} ${y + 2} l-2.2 -1.4" stroke="${wire}" stroke-width="0.7"/>`; }).join(''),
     pro ? '' : `<rect x="32" y="20" width="5" height="3" fill="${TAPE}" opacity="0.85"/>`,
+    detail ? harnessDetail(toolCtx(light, neon, pro, `td${++uid}`), { node }) : '',
   ].join('');
 }
-function reflexSleeve({ tier, light, neon }) {
+function reflexSleeve({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const mesh = pro ? '#1f242b' : '#6a6f77';
+  const mesh = tone(detail, pro ? '#1f242b' : '#6a6f77');
   const wire = pro ? neon : '#c97a2e';
   return [
     implantPack(pro, light, neon),
@@ -1937,46 +1990,50 @@ function reflexSleeve({ tier, light, neon }) {
     [0, 1, 2, 3, 4].map((i) => `<path d="M16 ${19 + i * 4.6} Q30 ${17 + i * 4.6} 44 ${18 + i * 4.6}" stroke="${wire}" stroke-width="0.5" fill="none" opacity="0.85"/>`).join(''),
     [[20, 22], [30, 20], [24, 32], [36, 30]].map(([x, y]) => `<rect x="${x}" y="${y}" width="5" height="5" rx="0.8" fill="${pro ? '#c9ccd3' : '#a8a294'}"/>`).join(''),
     `<path d="M44 36 Q52 38 52 46" stroke="${sqShade(mesh, 0.2)}" stroke-width="1.6" fill="none"/><rect x="50.4" y="45" width="3.6" height="4.6" rx="0.8" fill="${sqLit('#3a3f47', light, 0.3)}"/>`,
+    detail ? sleeveDetail(toolCtx(light, neon, pro, `td${++uid}`), { mesh }) : '',
   ].join('');
 }
-function cortexChip({ tier, light, neon }) {
+function cortexChip({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const body = pro ? '#1a1e24' : '#2f6b4a';
+  const body = tone(detail, pro ? '#1a1e24' : '#2f6b4a');
   return [
     implantPack(pro, light, neon),
     [0, 1, 2, 3, 4].map((i) => `<rect x="${17 + i * 6}" y="10" width="1.8" height="4" fill="#c9a54a"/><rect x="${17 + i * 6}" y="42" width="1.8" height="4" fill="#c9a54a"/><rect x="10" y="${17 + i * 6}" width="4" height="1.8" fill="#c9a54a"/><rect x="42" y="${17 + i * 6}" width="4" height="1.8" fill="#c9a54a"/>`).join(''),
     sqBox(13, 13, 30, 30, body, light, { r: 1.4 }),
     sqBox(19, 19, 18, 18, pro ? '#3a414b' : '#8a929c', light, { r: 1, t: 0.55 }),
     pro ? `<circle cx="28" cy="28" r="4.4" fill="none" stroke="${neon}" stroke-width="0.9"/><circle cx="28" cy="28" r="1.4" fill="${neon}"/>` : `<path d="M22 24 h8 M22 27.4 h12 M22 30.8 h6" stroke="#5a616b" stroke-width="0.7"/><rect x="31" y="31" width="3.4" height="3.4" fill="${TAPE}"/>`,
+    detail ? chipDetail(toolCtx(light, neon, pro, `td${++uid}`), { body }) : '',
   ].join('');
 }
-function cortexBud({ tier, light, neon }) {
+function cortexBud({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const shell = pro ? '#e3e6ea' : '#8a8f96';
+  const shell = tone(detail, pro ? '#e3e6ea' : '#8a8f96');
   return [
     implantPack(pro, light, neon),
     `<path d="M14 40 Q10 14 28 12 Q46 12 44 28 Q42 38 32 37 Q24 36 24 44 Z" fill="${shell}"/>`,
     sqRim('M30 12.4 Q46 12 44 28', light, 1.4),
     pro ? sqGlow('M20 20 Q28 16 38 22', neon, 0.6) : `<path d="M20 22 L26 28" stroke="#5a5f68" stroke-width="0.8"/><rect x="30" y="18" width="7" height="3" fill="${TAPE}" opacity="0.85"/>`,
     `<path d="M24 43 Q34 50 46 40" stroke="${sqShade(shell, 0.4)}" stroke-width="1.2" fill="none"/><rect x="45" y="36" width="4" height="5" rx="0.9" fill="${sqLit('#3a3f47', light, 0.3)}"/><rect x="46.4" y="34" width="1.2" height="2.2" fill="#c9ccd3"/>`,
+    detail ? budDetail(toolCtx(light, neon, pro, `td${++uid}`), { shell }) : '',
   ].join('');
 }
 
 // Breaching charges (the stat line's slice 4, 2026-12-01): a canvas satchel, two taped putty bricks behind the flap, a coil of det cord and the
 // detonator. A Verified one is black canvas with a lit detonator.
-function chargeSatchel({ tier, light, neon }) {
+function chargeSatchel({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const canvas = pro ? '#1d2229' : '#5f6347';
+  const canvas = tone(detail, pro ? '#1d2229' : '#5f6347');
   const putty = pro ? '#d9dde3' : '#cfc6a8';
   return [
-    `<path d="M12 26 Q32 6 52 26" stroke="${sqShade(canvas, 0.3)}" stroke-width="2.6" fill="none"/>${sqRim('M34 10 Q46 14 52 26', light, 0.8)}`,
+    `<path d="M12 26 Q32 6 52 26" stroke="${sqShade(canvas, 0.3)}" stroke-width="2.6" fill="none"/>${sqRim('M33 15 Q42.6 15.4 53 25.6', light, 0.8)}`,
     sqBox(14, 14, 16, 14, putty, light, { r: 0.8 }), sqBox(32, 12, 17, 16, putty, light, { r: 0.8 }),
     `<path d="M14 20.4 H30 M32 19.4 H49" stroke="${pro ? neon : TAPE}" stroke-width="2.2"/>`,
     sqBox(8, 26, 48, 28, canvas, light, { r: 2, top: 1.4 }),
     `<path d="M8 33 H56" stroke="${sqShade(canvas, 0.5)}" stroke-width="0.8"/>`,
     `<circle cx="21" cy="43.5" r="6.6" fill="none" stroke="#d9772b" stroke-width="1.6"/><circle cx="21" cy="43.5" r="3.4" fill="none" stroke="#d9772b" stroke-width="1.4"/><path d="M27.4 42 Q32 40 36 41" stroke="#d9772b" stroke-width="1.2" fill="none"/>`,
-    sqBox(36, 37, 14, 11, '#2b2f36', light, { r: 1 }), `<circle cx="43" cy="42.5" r="2" fill="${pro ? neon : MED_RED}"/>`,
+    sqBox(36, 37, 14, 11, pro ? part(detail) : '#2b2f36', light, { r: 1 }), `<circle cx="43" cy="42.5" r="2" fill="${pro ? neon : MED_RED}"/>`,
     pro ? sqGlow('M10 51.6 H54', neon, 0.5) : `<rect x="44" y="49" width="9" height="3.6" fill="${TAPE}" opacity="0.8" transform="rotate(6 48 51)"/>`,
+    detail ? chargesDetail(toolCtx(light, neon, pro, `td${++uid}`), { canvas, putty }) : '',
   ].join('');
 }
 
@@ -1998,13 +2055,14 @@ const TOOL_SHAPES = {
 // The nunchaku (2026-12-02, the first close weapon; owner: "cyberpunk nunchuk"): two hex-section rods joined by a short chain, the left one
 // lying level, the right swung up a little. Street: gunmetal rods with tape grips and steel caps. Verified and up: black rods with a light
 // channel down each in the carrier's chrome colour, lit end caps and a faint glow (our own drawing, not any game's).
-function nunchakuShapes({ tier, light, neon }) {
+function nunchakuShapes({ tier, light, neon, detail }) {
   const pro = upTier(tier);
-  const rod = pro ? '#14171c' : '#4a515c';
-  const cap = pro ? '#2a2f37' : '#9aa1ab';
+  const rod = tone(detail, pro ? '#14171c' : '#4a515c');
+  const cap = tone(detail, pro ? '#2a2f37' : '#9aa1ab');
   const lit = (c, t = 0.45) => mix(c, light, t);
   const shade = (c) => mix(c, SHADOW, 0.45);
-  const one = (x, y, len, rot) => [
+  const tc = toolCtx(light, neon, pro, `td${++uid}`);
+  const one = (x, y, len, rot, chainEnd) => [
     `<g transform="rotate(${rot} ${x} ${y})">`,
     `<path d="M${x} ${y - 2.6} L${x + len} ${y - 2.6} L${x + len + 1.4} ${y} L${x + len} ${y + 2.6} L${x} ${y + 2.6} L${x - 1.4} ${y} Z" fill="${rod}"/>`,
     `<path d="M${x} ${y - 2.6} L${x + len} ${y - 2.6} L${x + len} ${y - 1.4} L${x} ${y - 1.4} Z" fill="${lit(rod, 0.4)}"/>`,
@@ -2013,24 +2071,28 @@ function nunchakuShapes({ tier, light, neon }) {
       : [0, 1, 2].map((i) => `<rect x="${x + 4 + i * 3.4}" y="${y - 2.8}" width="2.2" height="5.6" fill="${TAPE}" opacity="0.85"/>`).join(''),
     `<rect x="${x - 2.4}" y="${y - 3}" width="2.6" height="6" rx="0.6" fill="${cap}"/><rect x="${x + len - 0.2}" y="${y - 3}" width="2.6" height="6" rx="0.6" fill="${cap}"/>`,
     pro ? `<rect x="${x - 2.4}" y="${y - 0.7}" width="1" height="1.4" fill="${neon}"/>` : '',
+    detail ? rodDetail(tc, x, y, len, { rod, cap }, chainEnd) : '',
     '</g>',
   ].join('');
   // The chain: four links from the left rod's end to the right rod's.
-  const links = [[45.2, 17.4], [48.2, 16.4], [51.2, 15.3]].map(([cx, cy], i) => `<ellipse cx="${cx}" cy="${cy}" rx="1.9" ry="${i % 2 ? 0.9 : 1.3}" fill="none" stroke="${lit('#8e959f', 0.3)}" stroke-width="0.8"/>`).join('');
-  return [one(8, 18, 34, 0), links, one(55, 14.6, 32, -8)].join('');
+  const at = [[45.2, 17.4], [48.2, 16.4], [51.2, 15.3]];
+  const links = at.map(([cx, cy], i) => `<ellipse cx="${cx}" cy="${cy}" rx="1.9" ry="${i % 2 ? 0.9 : 1.3}" fill="none" stroke="${lit('#8e959f', 0.3)}" stroke-width="0.8"/>`).join('');
+  return [one(8, 18, 34, 0, 1), links, detail ? chainDetail(tc, at) : '', one(55, 14.6, 32, -8, -1)].join('');
 }
 
 // A folding bow with no look yet (a test's bare item): the Jackknife, street or anodised (2026-12-07; ui/bowart.js).
-const plainBow = ({ tier, light, neon }) => bowBuild({ light, neon, look: { frame: 'jackknife', finish: upTier(tier) ? 'anodised' : 'alloy' } });
+const plainBow = ({ tier, light, neon, detail }) => bowBuild({ light, neon, detail, look: { frame: 'jackknife', finish: upTier(tier) ? 'anodised' : 'alloy' } });
 // A Liner with no look yet (a test's bare item): the Strobe, street red or graphite (2026-12-10; ui/linerart.js).
-const plainLiner = ({ tier, light, neon }) => linerBuild({ light, neon, look: { frame: 'strobe', finish: upTier(tier) ? 'anodised' : 'polymer' } });
-const GEAR_SHAPES = { rifle: rifleShapes, assault: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow, liner: plainLiner };
+const plainLiner = ({ tier, light, neon, detail }) => linerBuild({ light, neon, detail, look: { frame: 'strobe', finish: upTier(tier) ? 'anodised' : 'polymer' } });
+// A shotgun with no look yet (a test's bare item): the Gangway, street gunmetal or anodised (2026-12-16; ui/shotgunart.js).
+const plainShotgun = ({ tier, light, neon, detail }) => shotgunBuild({ light, neon, detail, look: { frame: 'gangway', finish: upTier(tier) ? 'anodised' : 'gunmetal' } });
+const GEAR_SHAPES = { rifle: rifleShapes, assault: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow, liner: plainLiner, shotgun: plainShotgun };
 
 /** True when this item type has a drawing (otherwise the UI shows its line icon). */
 export const hasGearArt = (type) => !!(GEAR_SHAPES[type] || SQUARE_SHAPES[type]);
 
 /** A compact item's drawing in its square 64×64 frame (its box in the UI fits either shape). */
-function squareArt(item, shape, { carrier, width, bare = false }) {
+function squareArt(item, shape, { carrier, width, bare = false, detail = true }) {
   const light = carrier ? lightOf(carrier) : STASH_LIGHT;
   const neon = carrier ? faceOf(carrier).chromeColor : '#3de8d8';
   const id = `ga${++uid}`;
@@ -2039,7 +2101,7 @@ function squareArt(item, shape, { carrier, width, bare = false }) {
   <defs><linearGradient id="${id}" x1="1" x2="0"><stop offset="0" stop-color="${light}" stop-opacity="0.22"/><stop offset="0.4" stop-color="${light}" stop-opacity="0.08"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient>
   <linearGradient id="${id}h" x1="0" x2="1"><stop offset="0" stop-color="#3de8d8" stop-opacity="0.7"/><stop offset="0.5" stop-color="#b48cff" stop-opacity="0.7"/><stop offset="1" stop-color="#ff5fae" stop-opacity="0.7"/></linearGradient></defs>
   ${bare ? '' : `<rect class="gearart__bg" width="64" height="64" fill="#0d1016"/><rect class="gearart__tint" width="64" height="64" fill="url(#${id})"/>`}
-  ${shape({ tier: item.tier ?? 'standard', light, neon, holo: `${id}h` })}</svg>`;
+  ${shape({ tier: item.tier ?? 'standard', light, neon, detail, holo: `${id}h` })}</svg>`;
 }
 
 /**
@@ -2047,14 +2109,22 @@ function squareArt(item, shape, { carrier, width, bare = false }) {
  * it (their light and chrome colour); without one it sits under the safehouse's sodium lamp.
  * bare: the item alone, without its dark ground and the light across it (to lay on a tile of the UI's own).
  */
-export function gearArt(item, { carrier = null, width = 96, bare = false, folded = false } = {}) {
+/** How far each open bow frame moves down to sit centred in 96×32 (its drawn bounds, measured 2026-12-16: y 6.4–22.5, 5.6–20, 8–28.4, 6.4–19, 5.4–18.9). */
+const BOW_CENTRE_DY = { jackknife: 1.5, kingfisher: 3.2, cricket: -2.2, railwire: 3.3, oldmoon: 3.8 };
+
+export function gearArt(item, { carrier = null, width = 96, bare = false, folded = false, detail = true } = {}) {
+  // detail: the small details (ui/gundetail.js and tooldetail.js, 2026-12-22); off, the plain drawing (the figures in ui/figure.js).
   // folded: a folding bow as it sits in the bag's one cell (2026-12-07), in the square frame.
-  if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
+  if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, detail, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
   const squareShape = SQUARE_SHAPES[item.type]?.[toolFrameOf(item)];
-  if (squareShape) return squareArt(item, squareShape, { carrier, width, bare });
-  const build = item.look && { rifle: rifleBuild, assault: rifleBuild, pistol: sidearmBuild, bow: bowBuild, liner: linerBuild }[item.type];
+  if (squareShape) return squareArt(item, squareShape, { carrier, width, bare, detail });
+  const build = item.look && { rifle: rifleBuild, assault: rifleBuild, pistol: sidearmBuild, bow: bowBuild, liner: linerBuild, shotgun: shotgunBuild }[item.type];
   const tool = TOOL_SHAPES[item.type]?.[toolFrameOf(item)];
-  const shapes = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
+  const drawn = build ? (o) => build({ ...o, detail, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
+  // An open bow drawn high in its 96×32 frame (owner, 2026-12-16: "could be centered on y axis as topheavy"): each frame moved so its
+  // measured bounds, shadow included, sit on the frame's middle line.
+  const bowDy = item.type === 'bow' ? BOW_CENTRE_DY[item.look?.frame ?? 'jackknife'] ?? 0 : 0;
+  const shapes = bowDy ? (o) => `<g transform="translate(0 ${bowDy})">${drawn(o)}</g>` : drawn;
   if (!shapes) return null;
   const light = carrier ? lightOf(carrier) : STASH_LIGHT;
   const neon = carrier ? faceOf(carrier).chromeColor : '#3de8d8';
@@ -2066,12 +2136,12 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
     return `<svg class="art gearart gearart--half" viewBox="6 -5 88 44" width="${w}" height="${Math.round(w / 2)}" aria-hidden="true" focusable="false">
   <defs><linearGradient id="${id}" x1="1" x2="0"><stop offset="0" stop-color="${light}" stop-opacity="0.2"/><stop offset="0.35" stop-color="${light}" stop-opacity="0.09"/><stop offset="0.75" stop-color="${light}" stop-opacity="0.02"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient></defs>
   ${bare ? '' : `<rect class="gearart__bg" x="6" y="-5" width="88" height="44" fill="#0d1016"/><rect class="gearart__tint" x="6" y="-5" width="88" height="44" fill="url(#${id})"/>`}
-  ${shapes({ tier: item.tier ?? 'standard', light, neon })}</svg>`;
+  ${shapes({ tier: item.tier ?? 'standard', light, neon, detail })}</svg>`;
   }
   return `<svg class="art gearart" viewBox="0 0 96 32" width="${width}" height="${Math.round((width * 32) / 96)}" aria-hidden="true" focusable="false">
   <defs><linearGradient id="${id}" x1="1" x2="0"><stop offset="0" stop-color="${light}" stop-opacity="0.2"/><stop offset="0.35" stop-color="${light}" stop-opacity="0.09"/><stop offset="0.75" stop-color="${light}" stop-opacity="0.02"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient></defs>
   ${bare ? '' : `<rect class="gearart__bg" width="96" height="32" fill="#0d1016"/><rect class="gearart__tint" width="96" height="32" fill="url(#${id})"/>`}
-  ${shapes({ tier: item.tier ?? 'standard', light, neon })}</svg>`;
+  ${shapes({ tier: item.tier ?? 'standard', light, neon, detail })}</svg>`;
 }
 
 // What shows on a portrait: one item at a time (owner's call), the most telling first. Only the
@@ -2079,13 +2149,13 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
 // the right shoulder, with its sling across the chest.
 const ON_PORTRAIT = ['rifle', 'assault'];
 
-function portraitGear(op, c, f) {
+function portraitGear(op, c, f, detail) {
   const item = carried(op).find((i) => ON_PORTRAIT.includes(i.type));
   if (!item) return { back: '', front: '' };
   const tier = item.tier ?? 'standard';
   const sling = upTier(tier) ? '#1a1d24' : '#3a3125';
   return {
-    back: `<g class="gear-rifle" transform="translate(4 72) rotate(-44) scale(0.9) translate(0 -16)">${item.look ? rifleBuild({ light: c.light, neon: f.chromeColor, look: item.look }) : rifleShapes({ tier, light: c.light, neon: f.chromeColor })}</g>`,
+    back: `<g class="gear-rifle" transform="translate(4 72) rotate(-44) scale(0.9) translate(0 -16)">${item.look ? rifleBuild({ light: c.light, neon: f.chromeColor, look: item.look, detail }) : rifleShapes({ tier, light: c.light, neon: f.chromeColor, detail, ids: 'pf' })}</g>`,
     front: `<path d="M46 48.5 L18 57" stroke="${sling}" stroke-width="1.8"/><path d="M46 47.8 L18 56.3" stroke="${mix(sling, c.light, 0.35)}" stroke-width="0.4"/>`,
   };
 }

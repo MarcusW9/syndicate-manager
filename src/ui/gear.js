@@ -25,13 +25,14 @@ export function itemEffect(item) {
   // A folding bow (2026-12-07): its fight numbers, then the stealth it gives and the fold.
   // A Liner (2026-12-10): its fight numbers, then Bank and the heat it draws.
   if (g.liner) return [`Marksmanship · damage ${g.damage + step}`, lineText('view.hit', { hit: hitOf(g.damage + step), strong: hitOf(g.damage + step) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), `pierces ${g.pierce}`, `banks into one more for ${hitOf(Math.max(1, g.damage + step - LINER.bankLess))} HP`, `heat +${g.heat} when fired`].join(' · ');
+  // A shotgun (2026-12-16): its fight numbers, the cone, and the heat it draws.
+  if (g.shotgun) return [`Shooting · damage ${g.damage + step}`, lineText('view.hit', { hit: hitOf(g.damage + step), strong: hitOf(g.damage + step) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), 'hits everyone in its cone, less further off', `heat +${g.heat} when fired`].join(' · ');
   if (g.bow) return [`Marksmanship · damage ${g.damage + step}`, lineText('view.hit', { hit: hitOf(g.damage + step), strong: hitOf(g.damage + step) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), `−${g.closeRange} up close`, `stealth +${(g.bonus?.stealth ?? 0) + step}`, 'folds to 1 space'].join(' · ');
   // An assault rifle (2026-12-10): its fight numbers.
   if (g.aim && !g.overwatch) return [`Marksmanship · damage ${g.damage + step}`, lineText('view.hit', { hit: hitOf(g.damage + step), strong: hitOf(g.damage + step) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), `−${g.closeRange} up close`, 'no overwatch'].join(' · ');
   const s = sidearmStats(item);
   if (s) return [`Aim ${s.aim >= 0 ? '+' : '−'}${Math.abs(s.aim)}`, `damage ${s.damage}`, lineText('view.hit', { hit: hitOf(s.damage), strong: hitOf(s.damage) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), s.pierce ? `pierces ${s.pierce}` : null, s.trait, s.quirk].filter(Boolean).join(' · ');
   const bonus = Object.entries(g.bonus ?? {}).map(([s, v]) => `${statLabel(s).toLowerCase()} +${v + step}`);
-  if (g.serious) bonus.push('fewer serious wounds');
   if (g.armour) bonus.push(lineText('view.soak', { soak: soakOf(g.armour + step) }).replace(/^./, (c) => c.toLowerCase())); // armour as a flat soak (2026-11-19): the fight's own number
   return bonus.join(' · ').replace(/^./, (c) => c.toUpperCase());
 }
@@ -130,9 +131,10 @@ const STASH_GROUPS = [
   ['sidearms', 'Sidearms', (i) => i.type === 'pistol'],
   ['bows', 'Bows', (i) => i.type === 'bow'], // the folding bow (2026-12-07)
   ['liners', 'Liners', (i) => i.type === 'liner'], // the laser blaster (2026-12-10)
+  ['shotguns', 'Shotguns', (i) => i.type === 'shotgun'], // 2026-12-16
   ['close', 'Close weapons', (i) => !!GEAR[i.type]?.close], // the nunchaku (2026-12-02)
   ['armour', 'Armour', (i) => GEAR[i.type]?.slot === 'armour'],
-  ['tools', 'Tools and kit', (i) => !['rifle', 'assault', 'pistol', 'bow', 'liner'].includes(i.type) && !GEAR[i.type]?.close && ['weapon', 'tool'].includes(GEAR[i.type]?.slot)],
+  ['tools', 'Tools and kit', (i) => !['rifle', 'assault', 'pistol', 'bow', 'liner', 'shotgun'].includes(i.type) && !GEAR[i.type]?.close && ['weapon', 'tool'].includes(GEAR[i.type]?.slot)],
   ['implants', 'Implants', (i) => GEAR[i.type]?.slot === 'implant'],
 ];
 const TIER_ORDER = Object.keys(TIERS);
@@ -184,12 +186,12 @@ export function renderArmoury(ui, state) {
       const bySlot = (list, slotOf) => Object.entries(SLOTS).map(([slot, s]) => [s.name, list.filter((x) => slotOf(x) === slot)]).filter(([, l]) => l.length);
       return `
       <p class="muted small">${money(state.cash)} in hand. Overwatch needs a long rifle or a drone.</p>
-      ${[[['rifle', 'assault'], "This week's rifles"], [['pistol'], "This week's sidearms"], [['bow'], "This week's bows"], [['liner'], "This week's Liners"]].map(([types, title]) => {
+      ${[[['rifle', 'assault'], "This week's rifles"], [['pistol'], "This week's sidearms"], [['bow'], "This week's bows"], [['liner'], "This week's Liners"], [['shotgun'], "This week's shotguns"]].map(([types, title]) => {
         const shelf = offers.filter((o) => types.includes(o.type)); // long and assault rifles on one shelf (2026-12-10)
         return `<h3 class="gear__slot">${title}</h3>
       ${shelf.length ? `<ul class="list list--plain gearlist">${shelf.map((o) => offerRow(ui, state, o)).join('')}</ul>` : '<p class="muted small">Sold out.</p>'}`;
       }).join('')}
-      <p class="muted small">New guns, bows and Liners come in every Monday, each one different.</p>
+      <p class="muted small">New guns, bows, Liners and shotguns come in every Monday, each one different.</p>
       ${bySlot(forSale, (type) => GEAR[type].slot).map(([name, list]) => `
         <h3 class="gear__slot">${esc(name)}</h3>
         <ul class="list list--plain gearlist">${list.map((type) => buyRow(ui, state, type)).join('')}</ul>`).join('')}`;
@@ -243,8 +245,8 @@ function armouryPanel(ui, state, { tab, stash, groups, crew, worn }) {
       const offers = state.armoury?.offers ?? [];
       const bySlot = (list, slotOf) => Object.entries(SLOTS).map(([slot, s]) => [s.name, list.filter((x) => slotOf(x) === slot)]).filter(([, l]) => l.length);
       return `
-      <p class="tx-intro">Overwatch needs a rifle or a drone. New guns, bows and Liners come in every Monday, each one different.</p>
-      ${[['rifle', "This week's rifles"], ['pistol', "This week's sidearms"], ['bow', "This week's bows"], ['liner', "This week's Liners"]].map(([type, t]) => {
+      <p class="tx-intro">Overwatch needs a rifle or a drone. New guns, bows, Liners and shotguns come in every Monday, each one different.</p>
+      ${[['rifle', "This week's rifles"], ['pistol', "This week's sidearms"], ['bow', "This week's bows"], ['liner', "This week's Liners"], ['shotgun', "This week's shotguns"]].map(([type, t]) => {
         const shelf = offers.filter((o) => o.type === type);
         return `${grp(t, shelf.length)}${shelf.length ? `<ul class="tx-tbl tx-shop">${shelf.map((o) => offerRow(ui, state, o)).join('')}</ul>` : '<p class="tx-intro">Sold out.</p>'}`;
       }).join('')}
@@ -569,6 +571,26 @@ export function spoilsStrip(ui, state, lines = [], scrap = 0) {
         <strong class="spoilrow__name">${esc(itemTitle(item))}</strong><small class="spoilrow__kind">${esc(kind)}</small></span>`;
   };
   return `<div class="spoilrow" aria-label="Spoils: ${esc(items.map(itemTitle).join(', '))}"><span class="spoilrow__kick">Spoils${items.length > 1 ? ` · ${items.length}` : ''}</span><span class="spoilrow__items">${items.map(one).join('')}</span></div>`;
+}
+
+/**
+ * The dispatcher's loot line (2026-12-22): one quiet row, since loot is never urgent. A tap opens the newest piece's stash sheet, where
+ * Give to is; the ✕ marks every new piece seen. The desk and the classic inbox keep newGearLine below.
+ */
+export function newGearRow(ui, state) {
+  const { esc } = ui;
+  const fresh = unseenGear(state);
+  if (!fresh.length) return '';
+  const item = fresh[0];
+  const best = bestTaker(state, item);
+  const more = fresh.length > 1 ? ` and ${fresh.length - 1} more` : '';
+  return `
+    <div class="lootrow">
+      <button class="dsp-row lootrow__open" data-action="spoils-open" data-id="${esc(item.uid)}">${thumb(item)}
+        <span class="dsp-row__text"><span class="dsp-row__title"><span class="muted">New loot:</span> ${esc(itemTitle(item))}${esc(more)}</span><span class="dsp-row__sub">${best ? `Best for ${esc(best.op.handle)}` : 'Not equipped yet'}</span></span>
+        <span class="dsp-row__go" aria-hidden="true">›</span></button>
+      <button class="lootrow__x" data-action="gear-seen" aria-label="Seen: hide this">✕</button>
+    </div>`;
 }
 
 /**

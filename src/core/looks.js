@@ -10,13 +10,13 @@
 // rolling one never changes anything else that happens in the game.
 
 import { makeRng, pick } from './rng.js';
-import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, LINER_LOOKS, LINER_PARTS, RIFLE_PARTS, SIDEARM_PARTS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES, ASSAULT_FRAMES } from '../data/gearLooks.js';
+import { RIFLE_LOOKS, SIDEARM_LOOKS, BOW_LOOKS, LINER_LOOKS, LINER_PARTS, SHOTGUN_LOOKS, SHOTGUN_PARTS, RIFLE_PARTS, SIDEARM_PARTS, GLOWS, ARMOURY_STOCK, TOOL_FRAMES, ASSAULT_FRAMES } from '../data/gearLooks.js';
 import { SIDEARM_QUIRKS, TIERS } from '../data/gear.js';
 
 /** Types that have looks. */
-export const HAS_LOOKS = { rifle: RIFLE_LOOKS, assault: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS, liner: LINER_LOOKS }; // the two rifles share one look table, split by frame; liner: the laser blaster (2026-12-10)
+export const HAS_LOOKS = { rifle: RIFLE_LOOKS, assault: RIFLE_LOOKS, pistol: SIDEARM_LOOKS, bow: BOW_LOOKS, liner: LINER_LOOKS, shotgun: SHOTGUN_LOOKS }; // shotgun: 2026-12-16; the two rifles share one look table, split by frame; liner: the laser blaster (2026-12-10)
 // The third part of each look: a rifle's engraving, a sidearm's mod (its key and its table).
-const EXTRA = { rifle: ['engraving', 'engravings'], assault: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'], liner: ['mod', 'mods'] };
+const EXTRA = { rifle: ['engraving', 'engravings'], assault: ['engraving', 'engravings'], pistol: ['mod', 'mods'], bow: ['mod', 'mods'], liner: ['mod', 'mods'], shotgun: ['mod', 'mods'] };
 
 function seedOf(state, key) {
   let h = 2166136261;
@@ -107,9 +107,28 @@ export function gunParts(type, look, rng) {
   return p;
 }
 
+/**
+ * A shotgun's parts (2026-12-16; data/gearLooks.js SHOTGUN_PARTS): { stock, action, barrel, mag, shroud, muzzle, top, panel, dress, hanzi,
+ * nums }. Its frame's family sets the odds; a street finish may wear tape. Looks only.
+ */
+export function shotgunParts(look, rng) {
+  const F = SHOTGUN_PARTS.families[look.frame] ?? SHOTGUN_PARTS.families.gangway;
+  const street = SHOTGUN_LOOKS.finishes[look.finish]?.tier !== 'verified';
+  const p = {};
+  for (const slot of Object.keys(SHOTGUN_PARTS.names)) p[slot] = weighted(rng, F[slot]);
+  const pool = [...SHOTGUN_PARTS.dress];
+  p.dress = [];
+  for (let i = intIn(rng, 0, street ? 2 : 1); i > 0; i--) p.dress.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+  if (street && rng() < 0.5) p.dress.push('tape');
+  p.hanzi = Math.floor(rng() * LINER_PARTS.hanzi.length);
+  p.nums = { body: between(rng, F.bodyLen), barrel: between(rng, F.barrelLen), stock: between(rng, [13, 18]), holes: intIn(rng, 5, 9),
+    shells: intIn(rng, 3, 5), drum: between(rng, [5.6, 7]), pips: intIn(rng, 2, 6) };
+  return p;
+}
+
 /** Any gun's parts, by type. */
-export const rollParts = (type, look, rng) => (type === 'liner' ? linerParts(look, rng) : gunParts(type, look, rng));
-const PARTS_OF = { liner: LINER_PARTS, rifle: RIFLE_PARTS, assault: RIFLE_PARTS, pistol: SIDEARM_PARTS }; // the assault rifle wears the rifle's parts (its frames are the carbine and bullpup)
+export const rollParts = (type, look, rng) => (type === 'liner' ? linerParts(look, rng) : type === 'shotgun' ? shotgunParts(look, rng) : gunParts(type, look, rng));
+const PARTS_OF = { liner: LINER_PARTS, shotgun: SHOTGUN_PARTS, rifle: RIFLE_PARTS, assault: RIFLE_PARTS, pistol: SIDEARM_PARTS }; // the assault rifle wears the rifle's parts (its frames are the carbine and bullpup)
 
 /** Parts for a gun that has none (a save from before 2026-12-10), from its own key: the same every load. */
 export const partsFor = (state, key, look, type = 'liner') => rollParts(type, look, makeRng(seedOf(state, `${key}|parts`)));

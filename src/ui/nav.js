@@ -39,7 +39,7 @@ export const homeSub = (kind) => HOMES[kind]?.[1] ?? null;
 /** The UI field that holds a tab's sub-tab. */
 export const SUB_KEY = Object.freeze({ city: 'cityTab', tong: 'tongTab', crew: 'crewTab', jobs: 'jobsTab' });
 
-export const TAB_NAMES = Object.freeze({ inbox: 'Today', city: 'City', tong: 'Tong', crew: 'Roster', jobs: 'Jobs', lore: 'Book', settings: 'Save' });
+export const TAB_NAMES = Object.freeze({ inbox: 'Today', mail: 'Inbox', city: 'City', tong: 'Tong', crew: 'Roster', jobs: 'Jobs', lore: 'Book', settings: 'Save' });
 
 /** Which tab is lit for a screen: the Book is City's page, and Save is the ☰ in the top bar. */
 export const tabOf = (screen) => (screen === 'lore' ? 'city' : screen);
@@ -98,13 +98,16 @@ export const freshReport = (state, m) => m.type === 'report' && !m.read && m.day
 /** The one that can't wait: a blocking choice, a call-in waiting, or a raid warning (the desk's signal cards). */
 export const isUrgent = (m) => !!(m.blocking && !m.resolved) || m.kind === 'raid-warning' || (m.kind === 'callin' && m.resolved === false);
 
+/** Of the answers waiting, the one that leads: a call or a blocking choice before a raid warning, which has days to run (2026-12-22). */
+export const firstUrgent = (answers) => answers.find((m) => isUrgent(m) && m.kind !== 'raid-warning') ?? answers.find(isUrgent) ?? null;
+
 /**
  * The dispatcher's main button (2026-11-28): with answers waiting it opens the first (the urgent one first) and says
  * "Review decisions (n)"; with none it advances the day. Reports never hold the day up. Returns { answers, first }.
  */
 export function dispatchPrimary(state) {
   const answers = state.inbox.filter((m) => needsAnswer(state, m));
-  return { answers: answers.length, first: answers.find(isUrgent) ?? answers[0] ?? null };
+  return { answers: answers.length, first: firstUrgent(answers) ?? answers[0] ?? null };
 }
 export const decisionCount = (state) => state.inbox.filter((m) => isDecision(state, m)).length;
 
@@ -115,6 +118,7 @@ export const decisionCount = (state) => state.inbox.filter((m) => isDecision(sta
 export function tabBadges(state, { desk = false } = {}) {
   return {
     inbox: { count: desk ? decisionCount(state) : attentionCount(state), word: 'waiting on you' },
+    mail: { count: desk ? decisionCount(state) : attentionCount(state), word: 'waiting on you' }, // the Inbox tab (wide screens); CSS shows one of the two pills
     crew: { count: levelUpsWaiting(state).length, word: 'with a level-up waiting' },
     jobs: { count: state.jobs.length, word: 'open' },
   };
@@ -126,7 +130,7 @@ export function tabBadges(state, { desk = false } = {}) {
  */
 export function pageKind(ui) {
   const { screen } = ui;
-  if (screen === 'inbox') return ui.openMessageId ? 'message' : null;
+  if (screen === 'inbox') return ui.openMessageId ? 'message' : null; // the Inbox tab ('mail') is a root with a selection, not a page
   if (screen === 'jobs') return ui.plan ? 'plan' : ui.sidePlan ? 'sidePlan' : ui.clientPage ? 'client' : null;
   if (screen === 'crew') return ui.openRecruitId ? 'recruit' : ui.leadName ? 'leadName' : ui.openOperativeId ? 'runner' : null;
   if (screen === 'tong') return ui.buildView ? 'hallBuild' : ui.hallPage ? 'hall' : null;
@@ -157,7 +161,7 @@ export function placeLabel(ui) {
   const kind = pageKind(ui);
   if (!kind) {
     const sub = ui[SUB_KEY[ui.screen]];
-    return { city: { map: 'City', districts: 'Districts', tongs: 'Tongs' }, tong: { halls: 'Halls', armoury: 'the Armoury' }, crew: { roster: 'Roster', leads: 'Leads', wall: 'the Wall' }, jobs: { board: 'Jobs', heists: 'Heists', side: 'Side work', clients: 'Clients' } }[ui.screen]?.[sub] ?? TAB_NAMES[ui.screen] ?? 'back';
+    return { city: { map: 'City', districts: 'Districts', tongs: 'Tongs', runners: 'Runners' }, tong: { halls: 'Halls', armoury: 'the Armoury' }, crew: { roster: 'Roster', leads: 'Leads', wall: 'the Wall' }, jobs: { board: 'Jobs', heists: 'Heists', side: 'Side work', clients: 'Clients' } }[ui.screen]?.[sub] ?? TAB_NAMES[ui.screen] ?? 'back';
   }
   if (kind === 'tong' || kind === 'name') return 'the tongs';
   return { message: 'the message', plan: 'the job', sidePlan: 'the side job', client: 'the client', runner: 'the runner', recruit: 'the lead', leadName: 'the lead', book: 'the Book', hall: 'the hall', hallBuild: 'the build', district: 'the district' }[kind];

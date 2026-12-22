@@ -7,7 +7,7 @@ import { MOBILITY } from '../src/data/mobility.js';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
-import { pyramidBlock } from '../src/ui/pyramid.js';
+import { pyramidParts } from '../src/ui/pyramid.js';
 import { weeklyRivals, rivalView, namesOnTheStreet } from '../src/core/rivals.js';
 import { bookView, bookCandidates, baseScore } from '../src/core/book.js';
 import { importSave } from '../src/save/save.js';
@@ -253,6 +253,8 @@ test('an unsettled name costs x0.85 in buyout and asks 5 points less premium, on
 });
 // The wage a card would ask, for pricing: the dossier's own market wage.
 import { dossierOf } from '../src/core/dossier.js';
+// The page without the pyramid's two panels (they show places and standing by design; the rest of the list sits in their column since 2026-12-15).
+const withoutPyramid = (st, html) => Object.values(pyramidParts(st) ?? {}).reduce((h, part) => h.replace(part, ' '), html);
 const buyoutBase = (s, card) => dossierOf(s, card).wage;
 
 test('watching a tong: three days away, one good trip is one level, never more than two, and nothing moves the rolls', () => {
@@ -289,7 +291,7 @@ test('the view walk finds no digits or numbers in a read, a chip, the file or th
       noDigits(bookWords(bookView(s)), 'book');
     }
     // The city pyramid (2026-12-05) counts places and standing by design: the rest of the page stays without digits.
-    const html = renderTongs(s).replace(pyramidBlock(s), ' ').replace(/<[^>]+>/g, ' ');
+    const html = withoutPyramid(s, renderTongs(s)).replace(/<[^>]+>/g, ' ');
     assert.doesNotMatch(html.replace(/&#\d+;/g, ''), /\d/, 'no digits on the page');
   }
 });

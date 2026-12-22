@@ -12,7 +12,7 @@ export const A_CLEAN_RECORD = {
   pay: 12000,
   days: 1,
   crewSize: 4,
-  opposition: ['corporate', 'drones'], // the ward's guards, or its drone force (drawn per offer)
+  opposition: ['corporate', 'drones'], // the ward's security officers, or its drone force (drawn per offer)
   keyStats: ['stealth', 'medical', 'awareness'],
   extras: { nurse: 'she' }, // the ward's night nurse, named per run
   brief: '{szeto} slides a visitor\'s lanyard across the desk. "A board member voting on my seat this Friday spent March in Veridian-Apex\'s private ward. The ward keeps very good notes. I want his, and nothing else leaves the building."',
@@ -39,7 +39,7 @@ export const A_CLEAN_RECORD = {
           failureInjury: 'light', failureCost: { payCut: 0.1 },
           report: { success: '{op} got the crew in through the plant shaft.', failure: '{op} was hurt on the plant shaft and the crew lost time. Pay -10%.' } },
         { id: 'abort', label: 'Abort: hand the lanyard back', kind: 'abort', stat: 'cool', difficulty: 0,
-          cost: { payCut: 1, clientTrust: -5 }, success: 'The lobby guard wishes you good night. The lilies watch you go.',
+          cost: { payCut: 1, clientTrust: -5 }, success: 'The security officer on the lobby desk wishes you good night. The lilies watch you go.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew never got past the lobby. Pay -100%, trust -5.' } },
       ],

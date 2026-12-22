@@ -12,7 +12,7 @@
 // damage, then the Liner vents and its carrier sits the next round out. A fight where one fires adds GEAR.liner.heat once.
 export const LINER = { bankLess: 1, overMore: 2 };
 // Cryo (2026-12-11; drafts/PROPOSAL-elements.md 4.4, docs/BATTLES.md "Cryo: chilled and frozen"). shard: the HP a shatter kill throws into the next
-// enemy of its group, straight off the body (past any plate). noFreeze: enemy tags that chill but never freeze (no kind carries one yet).
+// enemy of its group, straight off the body (past any plate). noFreeze: enemy tags that chill but never freeze (a raid's boss, since 2026-12-15).
 // grenadeMin (2026-12-11): the Frost Grenade is thrown only at a group with at least this many enemies it would chill; else the runner shoots.
 export const CRYO = { shard: 10, noFreeze: ['boss'], grenadeMin: 2 };
 
@@ -33,6 +33,14 @@ export const FIGHT = {
   // not (null: no limit, the first trial).
   // `open`: the owner's second cost (2026-12-10, "open ground for the suppressor"): a runner suppressing stands in the open that round, so
   // every shot at them that round is against open ground, whether the roll lands or not.
+  // The shotgun's cone (2026-12-16; docs/BATTLES.md "The shotgun's cone"; owner's picks, design log 2026-12-13 and 2026-12-16). From cover:
+  // `half` degrees either side of the line to the target, out to `reach` map units (the map is 360 wide); every enemy up inside is rolled
+  // as a shot; the hit is whole within `full`, falling in a straight line to `edge` of it at `reach`. A target past the reach is fired at
+  // anyway, at `edge`. Stepping out (the runner's call): from `outShort` short of the group's middle, aimed at it, `outHalf` either side.
+  // `steady`/`committed`: the share of their HP a runner must be above to step out on their own; `steadyGroup`: the group size steady wants.
+  // Two switches the sims tried (scripts/sim-shotgun.mjs): `committedGroup`, the group size committed wants too (0: any; little change, left
+  // off); `moveAndFire`, the step out and the shot in one round (owner, 2026-12-17: "Move and fire"; false: a round moving up, then the shot).
+  shotgun: { half: 25, reach: 160, full: 60, edge: 0.25, outShort: 50, outHalf: 30, steady: 0.5, committed: 0.25, steadyGroup: 3, committedGroup: 0, moveAndFire: true },
   suppress: { on: true, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, open: true, onlyAssault: true },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,
@@ -70,7 +78,8 @@ export const FIGHT = {
   // A hit is strong on this margin over the roll's need, the same for every weapon (owner, 2026-11-18, Q1: damage sets the hit's
   // size, not its odds; 12 is the old margin at damage 2, what every starting runner carries, so a new crew's fights are unchanged).
   strongMargin: 12,
-  patchHeal: 10,
+  patchHeal: 10, sutureHeal: 5, // sutureHeal: HP more from a healer's patch, in a round or on the way out, and from the medic's aura, for a runner with a suture perk (2026-12-22)
+  patchBelow: 0.5, // on the crew's own orders, a healer on Protect patches only a teammate below this share of their HP (2026-12-22)
   medicAura: { heal: 10, stopsBleeding: true }, // while a medic stands in the fight: the most hurt standing runner +heal a round
   // Targeting: the chance a shot goes at the protected runner, then at the lowest-HP runner.
   targetFocus: 0.5, protectFocus: 0.75,
@@ -87,6 +96,8 @@ export const FIGHT = {
   // going down, at wayOutBleed.chance a round; everywhere else as above.
   wayOutBleed: { grace: 3, chance: 0.05 },
   // The van (spec 8).
+  // Run and gun (2026-12-19): the van comes in at the end of the third leg; help's first shot on a boss takes this much (a person goes down).
+  run: { vanRound: 3, helpShotBoss: 25 },
   vanRound: 3, vanEarlyHeat: 1, doorSlots: 3, vanWait: 4, holdRounds: 2, holdHeat: 1, overwatchUsesAtVan: 1,
   // Left behind (spec 8; the owner's numbers). Slice 4 builds the rescue, the ransom and the waiting.
   missingDays: 7, ransomWeeks: 3, missingDeath: 0.1,
@@ -137,7 +148,7 @@ export const ENEMIES = {
   // scout. Machines never break (no fleeBelow), the cyberdeck can disable or take any of them over (jamTakesOut), and the bio payloads
   // can't touch them (synthetic). Names and numbers are first values (placeholders, not canon; scripts/sim-drones.mjs measures them).
   // The gun platform: a heavy, slow gun behind two plates; it has to be put down.
-  gunDrone: { hp: 20, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 2, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
+  gunDrone: { hp: 20, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 2, jamTakesOut: true, heavy: true, foeTags: ['synthetic', 'armoured'] }, // heavy: a bigger token (ui/fightsides.js isHeavy)
   // The hound: a fast ground drone that goes for the crew's flank (the flank threat), behind one plate.
   houndDrone: { hp: 30, cover: 'open', deck: ['flank', 'aim', 'flank'], absorb: 1, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
   // The swarm: one rules enemy drawn as a knot of small drones (owner, 2026-11-14; data/fightLooks.js ENEMY_LOOKS). No plate, so a plain
@@ -150,12 +161,27 @@ export const ENEMIES = {
   // The police spotter (canon: "police spotters", WORLD.md Weapons and drones): a drone in police livery that calls it in more than it
   // shoots. A machine like the rest: never breaks, the cyberdeck can take it, the bio payloads can't touch it.
   policeDrone: { hp: 10, cover: 'open', deck: ['alarm', 'aim', 'alarm'], absorb: 1, jamTakesOut: true, foeTags: ['synthetic', 'armoured'] },
+  // Raids in waves (2026-12-15, owner; drafts/PROPOSAL-more-fights.md Part 4). A big raid's raiders take their HP and plates from the tong's
+  // division (data/raids.js RAID_WAVES), not from here; these are what a kind has anywhere else. Names and numbers are first values.
+  // The Silver Fan's collector (owner, 2026-12-15: "3 yes"): the Circle's own raider, a paid man who breaks when his group is thin.
+  collector: { hp: 20, cover: 'half', deck: ['aim', 'flank', 'alarm'], fleeBelow: 0.4 },
+  // The bosses: one comes with a big raid's last wave (WORLD.md, power map). `heavy` draws a bigger token. A boss chills but never freezes
+  // (CRYO.noFreeze), and no cyberdeck takes one over. When the boss goes down, every raider who can break runs (core/fight.js bossDown).
+  // The Red Pole (the Red Lanterns): closes in and fights hand to hand, so mostly flanks.
+  redPole: { hp: 40, cover: 'half', deck: ['flank', 'aim', 'flank'], heavy: true, foeTags: ['boss'] },
+  // The White Paper Fan (the Silver Fan Circle): stands in cover and calls; while the Fan stands, each collector's shot hits `rally.hit`
+  // harder, and a call that gets through brings the next wave a round sooner (or, with none left, one more collector).
+  whiteFan: { hp: 30, cover: 'full', deck: ['alarm', 'aim', 'alarm'], heavy: true, foeTags: ['boss'], rally: { kinds: ['collector'], hit: 3 }, callsIn: 'collector' },
+  // The police gun drone (owner: "give police their own version"): the gun drone in police colours, the police raids' boss.
+  policeGunDrone: { hp: 30, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 2, heavy: true, foeTags: ['synthetic', 'armoured', 'boss'] },
+  // The Juggernaut (Veridian-Apex security, Glass Heights): the heavier one, `bossExtra` over the division's boss.
+  juggernaut: { hp: 40, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 3, heavy: true, bossExtra: { hp: 10, absorb: 1 }, foeTags: ['synthetic', 'armoured', 'boss'] },
 };
 // Enemy tags (slice 3-ii-a, 2026-11-16): `foeTags` on a kind above. A payload that lists a tag in its `immune` (data/builds.js)
 // does nothing to a body that has it. 'synthetic' is the first: machines, which the Cytotoxic Vector cannot touch. 'armoured' (2026-11-19):
 // a kind that starts behind a plate; drones count too (owner, 2026-11-19). No piece lists it as immune yet; the build read names it.
 // HP a shot of each kind takes (20 is the most any shot does).
-export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10 };
+export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10, collector: 10, redPole: 20, whiteFan: 10, policeGunDrone: 20, juggernaut: 20 };
 // Who a site (a district id, data/incidents.js ZONES aside: names.js districts) sends, in rotation by slot.
 // Each body draws one entry. Glass Heights (2026-12-11, owner: "Do all four", the drone variety in the district's own mix): a quarter
 // corporate guards, the rest scouts, one in twelve a hound and one in twelve a gun platform; fewer guards pay for the heavy drones

@@ -34,6 +34,7 @@ const PATHS = {
   nunchaku: '<path d="M3 15l8 0M15 9l6-5"/><path d="M11 15q2 0 2-2t2-4"/>', // two rods on a chain (2026-12-02)
   bow: '<path d="M7 3q9 9 0 18"/><path d="M7 3v18"/><path d="M4 12h17l-3-2.5M21 12l-3 2.5"/>', // a strung bow and an arrow (2026-12-07)
   liner: '<path d="M3 9h11v5H3z"/><path d="M6 14l-1 5h3l1-5M14 11.5h7"/><path d="M17 9.5l1.5 2-1.5 2"/>', // a blaster and its beam (2026-12-10)
+  shotgun: '<path d="M2 11h4l1-1h14v3H9l-1 1H6l-1.5 5h-3L3 13H2z"/><path d="M11 13v2h6v-2"/>', // a pump gun: stock, barrel, the pump under it (2026-12-16)
   vest: '<path d="M8 3L4 6v14h16V6l-4-3-4 3z"/><path d="M12 6v14M7 11h3M14 11h3"/>', // plates on a vest
   drone: '<rect x="9" y="10" width="6" height="4" rx="1"/><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 7.5l2 2.5M17 7.5l-2 2.5M12 14v3"/>', // a quadcopter
   deck: '<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18M8 9h4M8 12h6"/>', // a deck
@@ -75,7 +76,8 @@ const PATHS = {
   grenade: '<rect x="8" y="9" width="8" height="11" rx="1.5"/><path d="M10 9V6h4v3M14 6l3-2M9 13h6M9 16h6"/>', // a canister with its pin: Grenadier (2026-12-11)
   siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4"/>',
   // The tab bar (2026-11-19): shown on their own in the narrow side rail of a phone on its side (styles.css `.nav__ico`).
-  n_today: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray
+  n_today: '<path d="M4 5h7v6H4zM13 5h7v3h-7zM13 10h7v9h-7zM4 13h7v6H4z"/>', // four panels: the dashboard
+  n_mail: '<path d="M4 13l2-7h12l2 7v6H4zM4 13h5l1 2h4l1-2h5"/>', // an inbox tray
   n_city: '<path d="M3 20h18M5 20V9h4.500v11M9.500 20V4h5v16M14.500 20v-8H19v8"/>', // a skyline
   n_tong: '<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>', // a flag
   n_crew: '<circle cx="9" cy="8" r="3"/><path d="M3 20c.6-3.4 3-5 6-5s5.400 1.600 6 5"/><circle cx="17" cy="9" r="2.400"/><path d="M16 14.500c2.600 0 4.400 1.400 5 4.500"/>', // two people
@@ -93,7 +95,7 @@ export const gearGlyph = (type, slot) => svg(PATHS[type] ? type : slot === 'impl
 export const traitGlyph = (key) => svg(PATHS[key] ? key : 'star');
 
 /** A tab's icon (id: inbox, city, tong, crew, jobs or settings), drawn larger than the others for the tab rail. */
-const NAV = { inbox: 'n_today', city: 'n_city', tong: 'n_tong', crew: 'n_crew', jobs: 'n_jobs', settings: 'n_save' };
+const NAV = { inbox: 'n_today', mail: 'n_mail', city: 'n_city', tong: 'n_tong', crew: 'n_crew', jobs: 'n_jobs', settings: 'n_save' };
 export const navGlyph = (id) => svg(NAV[id] ?? 'star').replace('width="16" height="16"', 'width="24" height="24"');
 
 /** A stat's icon alone, to sit right before its word (the word carries the meaning). */

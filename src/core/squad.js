@@ -16,6 +16,10 @@ import { battleOdds, overwatchOf, battleTally, stepBattleTally, battleWinRange }
 import { fightOddsFor, fightDiff, fightTallies, stepTallies, winRange } from './fight.js';
 import { FIGHT_JOBS } from '../data/fights.js';
 import { spotsForJob } from './fightspots.js';
+import { stageSpots, stageNeed } from './fightmap.js';
+import { pickSite } from '../data/sites.js';
+import { BATTLE } from '../data/battle.js';
+import { weaponOf } from './battle.js';
 import { crewValue } from './worth.js';
 
 const ZONE_NOTE = { in: 'The way in', inside: 'Inside', target: 'The target' };
@@ -56,6 +60,8 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
     job: template.finaleFight && !finale ? null : template.id, waveKey: jobId, crew, approach, ...(template.pickup ? { ride: template.pickup } : {}),
     lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null,
     wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null,
+    // The shotgun's cone reads the map (2026-12-16): with one in the crew the read plays on the job's site, as the run will (core/runfight.js fightStage).
+    ...(crew.some((op) => weaponOf(op)?.shotgun) && BATTLE.spotsIn.includes(template.district) ? { spots: stageSpots(pickSite(template.district, jobId, template.id), zone, stageNeed(crew.length)) } : {}),
   });
   const rows = likelyIncidents(approach).filter(({ zone }) => !template.finaleFight || zone !== 'target').map(({ id, zone, sometimes }) => {
     const inc = incidentById(id);

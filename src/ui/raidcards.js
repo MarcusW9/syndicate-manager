@@ -62,15 +62,16 @@ const raidCause = (r) => (r.followed ? 'followed the crew home' : isGangRaid(r) 
 
 /** Today's priority line for each raid coming (2026-11-09): one tap to its card. */
 /** "Thu · tomorrow · no plan: whoever is home holds" (shared by the threat line and the raid-warning card). */
-export const raidStatus = (r) => `${raidDate(r)} · ${r.answer === 'paid' ? 'paid off' : r.called ? 'at the door now' : r.plan ? `plan: ${r.plan === 'hold' ? 'hold the hall' : 'clear out'}` : 'no plan: whoever is home holds'}`;
+export const raidStatus = (r) => `${raidDate(r)} · ${r.answer === 'paid' ? 'paid off' : r.called ? 'at the door now' : r.plan ? `plan: ${r.plan === 'hold' ? 'hold the hall' : 'clear out'}` : 'no plan yet: whoever is home holds'}`;
 export const raidsNow = () => openRaids(state).map((r) => ({ headline: raidHeadline(r), status: raidStatus(r) }));
 
 export function renderThreatLines({ except = false } = {}) {
   if (except) return ''; // an urgent raid-warning card already stands for the raid (ui/dispatch.js urgentCard)
-  return openRaids(state).map((r) => `<button class="outnow is-raid threatline" data-action="raid-open" data-id="${esc(r.district)}">
+  // Red while it has no plan; planned or paid off it is a quiet row (2026-12-22, A of docs/mockups/2026-12-22-today-priority/).
+  return openRaids(state).map((r) => `<button class="outnow ${!r.called && (r.plan || r.answer === 'paid') ? 'is-planned' : 'is-raid'} threatline" data-action="raid-open" data-id="${esc(r.district)}">
       <span class="outnow__light" aria-hidden="true"></span>
       <span><strong>${r.day - state.day === 1 && r.answer !== 'paid' ? 'Raid tomorrow · ' : ''}${esc(raidHeadline(r))}</strong><span class="threatline__sub">${esc(raidStatus(r))}</span></span>
-      <span class="outnow__go">Threats ›</span>
+      <span class="outnow__go">${r.called || r.answer === 'paid' ? 'Threats' : r.plan ? 'Change' : 'Set a plan'}&nbsp;›</span>
     </button>`).join('');
 }
 

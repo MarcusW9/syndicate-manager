@@ -116,7 +116,7 @@ test('short-handed: -1 per missing person, on real rolls and in the read', () =>
   const alone = crewRoll([teo], 'piloting', { recommended: 4 });
   assert.equal(alone.missing, 3);
   assert.equal(alone.value, 17 - 3);
-  assert.ok(alone.notes.includes('short-handed -3'));
+  assert.ok(alone.notes.includes('short-handed −3'));
   assert.equal(full.missing, 0);
 });
 
@@ -166,7 +166,7 @@ test('real crisis rolls succeed exactly when d20 + the shown value beats the tar
     const after = M.chooseOption(s, choice.id);
     const got = after.activeMission.log.slice(before).some((e) => e.kind === 'good');
     assert.equal(got, expected, `seed ${seed}`);
-    if (size < tpl.crewSize) assert.match(choice.riskReason, /short-handed -\d/);
+    if (size < tpl.crewSize) assert.match(choice.riskReason, /short-handed −\d/);
     checked += 1;
   }
   assert.ok(checked > 50, `checked ${checked} rolls`);

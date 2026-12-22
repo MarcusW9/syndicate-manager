@@ -18,6 +18,7 @@ export const SKILL_COLOURS = {
 
 /** Each skill's colour family: a key of SKILL_COLOURS. */
 export const SKILL_KIND = {
+  slug: 'move', knockedBack: 'move', bothBarrels: 'move', // the shotgun's (2026-12-17)
   ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled', frostGrenade: 'chilled', fragGrenade: 'move', jumpStart: 'shock',
   cashIn: 'marked', cashInMove: 'move', rend: 'move', corrosive: 'exposed', secondWind: 'move', chainReaction: 'burning', // combo batch 1 (2026-12-12, drafts): colours by what each reads
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec', duelist: 'spec', lookout: 'spec', sapper: 'spec', firestarter: 'spec',
@@ -55,6 +56,17 @@ function artD(id) {
       <path d="M14 22h24v6H14z" fill="${C}"/><path d="M14 24.200h24v1.600H14z" fill="${rim}"/>
       <path d="M42.0,15.0L43.4,21.0L48.0,19.6L44.8,25.0L48.0,30.4L43.4,29.0L42.0,35.0L40.6,29.0L36.0,30.4L39.2,25.0L36.0,19.6L40.6,21.0Z" fill="${rim}"/>
       <path d="M6 16q2-3 0-6M10 16q2-3 0-6" stroke="${rim}" stroke-width="1.600" fill="none" stroke-linecap="round" opacity=".7"/>`,
+    // The shotgun's (2026-12-17): Slug, a heavy round through a split plate; Knocked Back, a blast knocking a body off its cover badge;
+    // Both Barrels, two barrels side by side, a burst from each.
+    slug: `<path d="M3 21h9v8H3z" fill="${rim}"/><path d="M12 20h14a4 5 0 0 1 0 10H12z" fill="${C}"/>
+      <path d="M38 8a17 17 0 0 1 0 12M38 30a17 17 0 0 1 0 12" stroke="${M}" stroke-width="3.400" fill="none" stroke-linecap="round"/>
+      <path d="M30 25H46" stroke="${rim}" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round"/>`,
+    knockedBack: `<path d="M8 10l9 3.500v7c0 5-4 8-9 10-5-2-9-5-9-10v-7z" transform="translate(6 4)" fill="none" stroke="${M}" stroke-width="2.200"/>
+      <circle cx="33" cy="20" r="6.500" fill="${C}"/><path d="M24 20h-6M25 14l-5-3M25 26l-5 3" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M26 38l7 5 7-5" stroke="${rim}" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    bothBarrels: `<path d="M4 16h28v6H4zM4 26h28v6H4z" fill="${M}"/><path d="M4 16h28v1.600H4zM4 26h28v1.600H4z" fill="${steelRim}"/>
+      <path d="M38.0,13.0L39.0,17.0L43.0,16.0L40.4,19.0L43.0,22.0L39.0,21.0L38.0,25.0L37.0,21.0L33.0,22.0L35.6,19.0L33.0,16.0L37.0,17.0Z" fill="${C}"/>
+      <path d="M41.0,23.0L42.0,27.0L46.0,26.0L43.4,29.0L46.0,32.0L42.0,31.0L41.0,35.0L40.0,31.0L36.0,32.0L38.6,29.0L36.0,26.0L40.0,27.0Z" fill="${rim}"/>`,
     pinningShot: `<path d="M6 38h36v5H6z" fill="${M}"/><path d="M6 38h36v1.600H6z" fill="${steelRim}"/>
       <path d="M13 9l14 29" stroke="${C}" stroke-width="3.200" stroke-linecap="round"/><path d="M25 34l4.500 8 .800-9.200z" fill="${rim}"/>
       <path d="M13 9l-5.500 1.600M13 9l1.500-5.500M16 15l-5.500 1.600M16 15l1.500-5.500" stroke="${C}" stroke-width="2" stroke-linecap="round"/>

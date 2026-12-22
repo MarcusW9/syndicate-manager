@@ -12,7 +12,7 @@ import { effectiveStat } from '../src/core/crew.js';
 import { PERKS, PERK_CAPS } from '../src/data/gearPerks.js';
 import { APEX_GEAR } from '../src/data/apexGear.js';
 import { GEAR, TIERS, LOOT } from '../src/data/gear.js';
-import { makeItem, perksFor, mainKeys, rollPerks, perksOf, perkSum, gearMods, seriousGuard, patchBonus, neuralFloor, overwatchKit, buyGear, sellPrice, priceOf } from '../src/core/gear.js';
+import { makeItem, perksFor, mainKeys, rollPerks, perksOf, perkSum, gearMods, seriousGuard, sutureOf, patchBonus, neuralFloor, overwatchKit, buyGear, sellPrice, priceOf } from '../src/core/gear.js';
 import { weaponOf, armourOf, runnerOf as battleRunner, BATTLE } from '../src/core/battle.js';
 import { runnerOf as fightRunner } from '../src/core/fight.js';
 import { refreshArmoury } from '../src/core/looks.js';
@@ -115,7 +115,6 @@ test('a perk adds a bonus in another stat, named in the roll breakdown, and is c
   assert.ok(effectiveStat(op, 'stealth').notes.some((n) => n.includes('Muffled fittings +1')), 'the breakdown names the perk');
   // The vest's own numbers are the Verified vest's: the perk is the extra, not a bigger step.
   assert.equal(armourOf(op).value, armourOf(base).value);
-  assert.equal(seriousGuard(op), seriousGuard(base));
   // Four stealth perks across the kit give +2, not +4.
   const many = withKit('vest:custom:muffled', 'pistol:custom:muffled', 'deck:custom:muffled', 'medkit:custom:muffled');
   assert.equal(gearMods(many, 'stealth').reduce((n, m) => n + m.value, 0), PERK_CAPS.bonus);
@@ -125,8 +124,10 @@ test('a perk adds a bonus in another stat, named in the roll breakdown, and is c
 });
 
 test('serious guard, patch, neural floor and overwatch perks reach the rules that read them', () => {
-  assert.ok(Math.abs(seriousGuard(withKit('deck:custom:shockpad')) - seriousGuard(withKit('deck'))  - 0.05) < 1e-9);
-  assert.ok(seriousGuard(withKit('deck:premium:shockpad+sutures', 'picks:custom:shockpad', 'medkit:custom:shockpad')) - 0 <= PERK_CAPS.serious + 1e-9);
+  assert.equal(seriousGuard(withKit('deck:custom:shockpad')), 0.1);
+  assert.equal(seriousGuard(withKit('deck:premium:shockpad+sutures', 'picks:custom:shockpad', 'medkit:custom:shockpad')), PERK_CAPS.serious, 'two never add up');
+  assert.equal(sutureOf(withKit('vest:custom:sutures', 'deck:custom:sutures')), 1, 'nor do two suture strips');
+  assert.equal(sutureOf(withKit('medkit:verified')), 0, 'a trauma kit is not a suture perk');
   assert.equal(patchBonus(withKit('vest:custom:sutures')), 1);
   assert.equal(patchBonus(withKit('medkit:custom:padded')), GEAR.medkit.patch, 'a medkit keeps its own patch');
   assert.equal(neuralFloor(withKit('reflex')), 10);

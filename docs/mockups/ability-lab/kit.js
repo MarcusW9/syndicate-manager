@@ -23,7 +23,10 @@
     const u = { svg, tok: {} };
     u.world = el('g', {}, svg); // everything on the map (2026-12-12): the camera in fx.js moves this layer; letterbox bars stay outside it
     const back = el('g', {}, u.world);
-    for (const c of COVER) el('rect', { class: 'cover', x: c[0], y: c[1], width: c[2], height: c[3] }, back);
+    // A card may stage its own map (2026-12-16, the shotgun's cone on a real site): opts.h (the map's height), opts.back(back) draws the
+    // ground and cover, opts.crew and opts.foes replace the standard tokens ({ id: [x, y, 'Label'] }).
+    if (opts.h) svg.setAttribute('viewBox', `0 0 360 ${opts.h}`);
+    if (opts.back) opts.back(back); else for (const c of COVER) el('rect', { class: 'cover', x: c[0], y: c[1], width: c[2], height: c[3] }, back);
     u.fx0 = el('g', {}, u.world); const toks = el('g', {}, u.world); u.fx = el('g', {}, u.world);
     const mk = (id, [x, y, l], cls) => {
       const g = el('g', { class: 'tok ' + cls, transform: `translate(${x} ${y})` }, toks);
@@ -32,8 +35,9 @@
       const hp = el('rect', { x: -9, y: 13, width: 18, height: 2.5, fill: cls === 'crew' ? '#3de8d8' : '#ff3d5f' }, g);
       u.tok[id] = { g, pos: [x, y], hp, hpv: 1 };
     };
-    for (const k in CREW) mk(k, CREW[k], 'crew');
-    for (const k in FOES) mk(k, FOES[k], 'foe');
+    const crew = opts.crew ?? CREW, foes = opts.foes ?? FOES;
+    for (const k in crew) mk(k, crew[k], 'crew');
+    for (const k in foes) mk(k, foes[k], 'foe');
     if (opts.hurt) for (const id in opts.hurt) setHp(u, id, opts.hurt[id]);
     return u;
   }

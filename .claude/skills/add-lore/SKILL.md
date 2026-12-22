@@ -30,7 +30,7 @@ Only the places that apply:
 
 | What changed | Where |
 | --- | --- |
-| Any canon | The right section of `WORLD.md`: History, Who runs it, Power map, Geography and districts, Tech, Weapons, The clients (one `###` per client), Street characters, Joss. Match the voice around it; keep entries to 1-2 sentences. |
+| Any canon | The right section of `WORLD.md`: History, Who runs it, Power map, Geography and districts, Tech, Weapons, The clients (one `###` per client), Street characters, Joss. Match the voice around it; keep entries to 1-2 sentences, written by `WRITING_GUIDE.md` "Lore gives the city's reason, not the game's rules" (the city's reason, never the game's mechanics). When the owner words the lore, use their words. |
 | Something a writer needs (a district, faction, client, street character, world rule, retired name) | The context block at the end of `WORLD.md` (the fenced block under "Context block for worldbuilding prompts"), **and the same edit, word for word, in `docs/new-job-prompt.md` and `docs/log-lines-prompt.md`** (each holds a copy; `tests/prompts.test.js` fails if they differ). Keep the block short: a line or two per thing. |
 | A retired name | The RETIRED line in the context block (and its copy), **and** `RETIRED` in `src/core/jobcheck.js` (`tests/jobcheck.test.js` checks they match). Then `grep -rn "<old name>" src WORLD.md docs/new-job-prompt.md` and replace any live use. |
 | A district or the city's name as the game shows it | `src/config/names.js` (the only place names live; `districts` and `districtsInText`). |

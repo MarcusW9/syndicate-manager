@@ -16,7 +16,7 @@
 import { templateById } from './jobs.js';
 import { closeMission, resolvePending } from './mission.js';
 import { expiryAnswer } from './runfight.js';
-import { autoStep, needsPlayer, dayDone, beatsByDay } from './autorun.js';
+import { autoStep, needsPlayer, dayDone, beatsByDay, fightCallDue } from './autorun.js';
 
 export { dayDone };
 import { QUIET_LINES } from '../data/away.js';
@@ -60,8 +60,26 @@ function writeLog(s, am, d) {
   return line;
 }
 
+/**
+ * The fight call (2026-12-14, "Call me to watch fights"): a crew about to start a fight calls so the player can watch it.
+ * Never blocking: watching is the player's choice, and a call nobody answers by the next day is a fight the crew fights on its own
+ * (advanceAway). payload.fight marks it, so the cards offer Watch the fight and Let them fight it.
+ */
+function fightCallMessage(s, am) {
+  const tpl = templateById(am.templateId);
+  const b = am.battle;
+  const n = b.enemies?.length ?? 0;
+  return {
+    id: `callin-${am.jobId}-${s.day}-${am.step}`, type: 'job', kind: 'callin', day: s.day,
+    subject: `It's a fight: ${am.variant?.title ?? tpl.name}`,
+    body: `${names(crewOf(s, am))} ${am.crewIds.length > 1 ? 'are' : 'is'} about to fight ${n === 1 ? 'one enemy' : `${n} enemies`}. Watch it and give the orders yourself, or let them fight it on their orders. If you carry on without answering, they fight it anyway.`,
+    blocking: false, resolved: false, read: false, payload: { jobId: am.jobId, fight: true },
+  };
+}
+
 /** The blocking message that asks the player to take a crew's call. */
 function callMessage(s, am) {
+  if (fightCallDue(am)) return fightCallMessage(s, am);
   const tpl = templateById(am.templateId);
   const step = am.queue?.[am.step];
   if (am.watch && step?.type === 'stop') { // a watched long job reaching a stop, or the job itself (2026-11-24)
@@ -100,6 +118,8 @@ export function advanceAway(prev) {
       j.mission = s.activeMission;
       s.activeMission = null;
     }
+    // A fight call nobody answered by the next day (2026-12-14): the crew fought it on their own orders, as if let go.
+    if (j.waiting && fightCallDue(j.mission) && callDay(s, j.mission) < s.day) { letGo(s, j); }
     if (j.waiting) { keep.push(j); continue; }
     const am = j.mission;
     if (!am.away) am.away = { beats: 0 }; // a job sent before v35 (save.js) gets one on its first day
@@ -115,30 +135,76 @@ export function advanceAway(prev) {
     if (routed) { am.away.stops = d >= days ? MULTI_MAP.maxStops + 1 : d; am.away.last = d >= days; } // the job itself waits for the last day
     am.away.day = d;
     const logLine = writeLog(s, am, d);
-    const from = (am.events ?? []).length;
-    s.activeMission = am;
-    for (let guard = 0; guard < 200; guard++) {
-      if (s.activeMission.done || dayDone(s.activeMission) || needsPlayer(s)) break;
-      const next = autoStep(s);
-      if (next === s) break;
-      s = next;
-    }
-    const now = s.activeMission;
-    s.activeMission = null;
-    if (now.done) {
-      // The job ended (the last day, or the crew walked away): the report and pay land now.
-      s.activeMission = now;
-      s = closeMission(s);
-      continue;
-    }
-    j.mission = now;
-    j.today = { day: s.day, ...dayLines(s, now, from, logLine) };
-    if (!dayDone(now)) { // it stopped for the player, not for the night
-      j.waiting = true;
-      s.inbox.unshift(callMessage(s, now));
-    }
-    keep.push(j);
+    s = playShare(s, j, keep, logLine);
   }
+  s.awayJobs = keep;
+  return s;
+}
+
+/**
+ * Play a crew's share of today from where it stands: up to the day's stopping point, the job's end, or a step that needs
+ * the player (then the crew waits, with its call in the inbox). A job that ends files its report; any other goes into `keep`.
+ * Returns the new state. Used by the day tick and by letThemFight (the rest of the day after a fight call let go).
+ */
+function playShare(prev, j, keep, logLine = null, earlier = null) {
+  let s = prev;
+  const from = (j.mission.events ?? []).length;
+  s.activeMission = j.mission;
+  for (let guard = 0; guard < 200; guard++) {
+    if (s.activeMission.done || dayDone(s.activeMission) || needsPlayer(s)) break;
+    const next = autoStep(s);
+    if (next === s) break;
+    s = next;
+  }
+  const now = s.activeMission;
+  s.activeMission = null;
+  if (now.done) {
+    // The job ended (the last day, or the crew walked away): the report and pay land now.
+    s.activeMission = now;
+    return closeMission(s);
+  }
+  j.mission = now;
+  const today = dayLines(s, now, from, logLine);
+  j.today = { day: s.day, ...today, ...(earlier?.day === s.day && today.quiet ? { lines: earlier.lines, quiet: earlier.quiet } : {}) };
+  if (!dayDone(now)) { // it stopped for the player, not for the night
+    j.waiting = true;
+    // A fight call doesn't stop the clock: its crew stays out until it's answered or fought (it may be their last day).
+    if (fightCallDue(now)) for (const op of crewOf(s, now)) op.condition.awayUntil = Math.max(op.condition.awayUntil ?? 0, s.day + 1);
+    s.inbox.unshift(callMessage(s, now));
+  }
+  keep.push(j);
+  return s;
+}
+
+/** The day a crew's open call came in (its message), for the fight call's expiry; today if there is no message. */
+function callDay(s, am) {
+  return s.inbox.find((m) => m.kind === 'callin' && !m.resolved && m.payload?.jobId === am.jobId)?.day ?? s.day;
+}
+
+/** A fight call answered "let them fight it" (or left unanswered): the fight is theirs, on their orders, and the call is closed. Mutates. */
+function letGo(s, j) {
+  j.waiting = false;
+  j.mission.battle.asked = true;
+  for (const m of s.inbox) if (m.kind === 'callin' && !m.resolved && m.payload?.jobId === j.mission.jobId) { m.resolved = true; m.read = true; }
+}
+
+/** Is this crew out waiting on a fight call (2026-12-14)? The cards offer Watch the fight and Let them fight it. */
+export const fightCallOpen = (s, jobId) => {
+  const j = (s.awayJobs ?? []).find((x) => x.mission.jobId === jobId);
+  return Boolean(j?.waiting && fightCallDue(j.mission));
+};
+
+/**
+ * Let them fight it (2026-12-14): the crew fights on their own orders, exactly as a crew that never called would, and carries
+ * on with the rest of today's share now. Nothing else changes: the same seed gives the same fight whether or not they called.
+ */
+export function letThemFight(prev, jobId) {
+  if (prev.activeMission || !fightCallOpen(prev, jobId)) return prev;
+  let s = copyState(prev);
+  const j = s.awayJobs.find((x) => x.mission.jobId === jobId);
+  letGo(s, j);
+  const keep = s.awayJobs.filter((x) => x !== j);
+  s = playShare(s, j, keep, null, j.today);
   s.awayJobs = keep;
   return s;
 }
@@ -152,6 +218,8 @@ export function takeCall(prev, jobId) {
   s.awayJobs = s.awayJobs.filter((x) => x !== job);
   // calledAt: the step the call was taken at, so a watched job's stop doesn't call again once you're on the line.
   s.activeMission = { ...job.mission, away: { ...job.mission.away, returnDay: job.returnDay, calledAt: job.mission.step } };
+  // A fight call taken (2026-12-14): this fight waits for your orders each round (Auto fight hands it back); the job stays theirs after it.
+  if (fightCallDue(s.activeMission)) s.activeMission.battle = { ...s.activeMission.battle, asked: true, watch: true };
   for (const m of s.inbox) if (m.kind === 'callin' && m.payload?.jobId === jobId) { m.resolved = true; m.read = true; }
   return s;
 }
@@ -207,7 +275,7 @@ export function crewsOut(s) {
       beats: tpl.beats.length, beatsDone: (am.events ?? []).filter((e) => e.kind === 'beat').length,
       phase: phaseOf(am),
       status: j.waiting ? 'call' : hurt ? 'hurt' : today?.quiet ? 'low' : 'on',
-      lines: today?.lines ?? [], waiting: !!j.waiting,
+      lines: today?.lines ?? [], waiting: !!j.waiting, fight: !!j.waiting && fightCallDue(am), // fight: the call is a fight call (2026-12-14)
       log: am.advlog?.log ?? [], // the days out so far (core/advlog.js), for the card's full log on tap
       // Where they are on the job's site, for the card's mini map (ui/minimap.js).
       site: runSite(am, tpl), // the map they are on now: a multi-map job's stop has its own (multimap.js runSite)

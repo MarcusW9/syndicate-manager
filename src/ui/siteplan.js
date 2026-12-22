@@ -12,6 +12,7 @@ import { furnitureLayer } from './furniture.js';
 import { moodSvg } from './sitemood.js';
 import { createStage } from './fightstage.js';
 import { playSound } from './sound.js';
+import { TOWER_ROOMS } from '../data/towers.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 360;
@@ -23,33 +24,56 @@ const pts = (list) => list.map((p) => p.join(',')).join(' ');
 export const TOKEN_REACH = 16;
 /** How far past the site's edge a fight camera may look (the map's dark ground goes on). */
 export const EDGE_PAD = 16;
+const CLOSE_MIN = 84; // a close-up's narrower side, in site units
+const CLOSE_PAST = 60; // how far a close-up may run past the site's edge to keep its subject centred
 
 /**
  * The fight camera: a box round every spot in the fight, as wide as the map is drawn (ar, width
  * over height), at least 150 x 100, with room for the tokens. It may run up to EDGE_PAD past the
  * site's edge so a token standing near it is never cut in half (owner's capture, 2026-11-03).
+ * On an inside floor (phase 5 slice 3, 2026-12-19): ground, the fight's span (site.fight.ground), is framed whole with the tokens,
+ * never the whole floor; top, the share of the map's height the pills over it cover (ui/watch.js: the status, the alert, the
+ * floor tag), is kept clear: the fight is framed in the rest, and the band under the pills may look past the floor's edge.
+ * bottom: the same under the map, for the letterbox bars of a headshot. keep, [x0, y0, x1, y1]: a box that must be wholly in frame however
+ * far past the site it lies (perchBox: the sniper's window in the next tower, 2026-12-21).
+ * The close-up (the help's shot) takes none of these.
  */
-export function frameFight(pts, ar = 1.5, H = 240) {
+export function frameFight(pts, ar = 1.5, H = 240, { close = false, ground = null, top = 0, bottom = 0, keep = null } = {}) {
   if (!pts.length) return null;
+  if (!close && ground) pts = [...pts, [ground.x + 22, ground.y + 24], [ground.x + ground.w - 22, ground.y + ground.h - 22]]; // the box's own margins put back the ground's edge
+  if (!close && (top > 0 || bottom > 0)) {
+    const open = 1 - top - bottom;
+    const [x, y, w, h] = frameFight(pts, ar / open, H, { keep });
+    const all = h / open;
+    return [x, y - all * top, w, all];
+  }
   const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
   let [x0, y0, x1, y1] = [Math.min(...xs) - 22, Math.min(...ys) - 24, Math.max(...xs) + 22, Math.max(...ys) + 22];
-  let w = Math.max(x1 - x0, 150); let h = Math.max(y1 - y0, 100);
+  const [kx0, ky0, kx1, ky1] = (!close && keep) || [Infinity, Infinity, -Infinity, -Infinity];
+  [x0, y0, x1, y1] = [Math.min(x0, kx0), Math.min(y0, ky0), Math.max(x1, kx1), Math.max(y1, ky1)];
+  // A close-up (the help's shot, 2026-12-19): a smaller box, centred on its subject even at the site's edge.
+  let w = Math.max(x1 - x0, close ? CLOSE_MIN : 150); let h = Math.max(y1 - y0, close ? CLOSE_MIN * 2 / 3 : 100);
   if (w / h > ar) h = w / ar; else w = h * ar;
-  w = Math.min(w, W + 2 * EDGE_PAD); h = Math.min(h, H + 2 * EDGE_PAD);
+  // The furthest the box may reach: EDGE_PAD past the site, further only for what it must keep.
+  const [left, up, right, down] = [Math.min(-EDGE_PAD, kx0), Math.min(-EDGE_PAD, ky0), Math.max(W + EDGE_PAD, kx1), Math.max(H + EDGE_PAD, ky1)];
+  w = Math.min(w, right - left); h = Math.min(h, down - up);
   const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
   // On the site where it can be; then far enough to hold every token whole; never more than
-  // EDGE_PAD past the edge.
-  const place = (c, size, span, lo, hi) => {
+  // EDGE_PAD past the edge (keep aside).
+  const place = (c, size, span, lo, hi, from, to, kl, kh) => {
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     let v = clamp(c - size / 2, Math.min(0, span - size), Math.max(0, span - size));
     v = clamp(v, hi + TOKEN_REACH - size, lo - TOKEN_REACH);
-    return clamp(v, -EDGE_PAD, span + EDGE_PAD - size);
+    if (kh > kl) v = clamp(v, kh - size, kl);
+    return clamp(v, from, to - size);
   };
-  x0 = place(cx, w, W, Math.min(...xs), Math.max(...xs));
-  y0 = place(cy, h, H, Math.min(...ys), Math.max(...ys));
+  if (close) { const c = (v, size, span) => Math.max(-CLOSE_PAST, Math.min(span + CLOSE_PAST - size, v - size / 2)); return [c(cx, w, W), c(cy, h, H), w, h]; }
+  x0 = place(cx, w, W, Math.min(...xs), Math.max(...xs), left, right, kx0, kx1);
+  y0 = place(cy, h, H, Math.min(...ys), Math.max(...ys), up, down, ky0, ky1);
   return [x0, y0, w, h];
 }
 
+const LETTERBOX = 40; // px, each of a spotlight's bars (styles.css .watch__map.fs-letterbox)
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const initials = (op) => (op.handle ?? '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 const escAttr = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -91,9 +115,10 @@ export const labelBox = (l) => [l.x, l.y - 6.5, labelWidth(l.text), 8.5];
  * Map labels moved clear of the numbered stops and the perch, and kept on the map (owner, 2026-12-05:
  * a label "shouldn't sit on" a stop). Each label tries its own place, then along its line, then down,
  * then up, and takes the first that touches no stop and no label already placed. Picture only.
- * marks: [x, y, r] circles to keep clear of.
+ * marks: [x, y, r] circles to keep clear of. view: [x, y, w, h], the part of the map in frame (a fight on an inside floor, 2026-12-19):
+ * a label half or more in it slides fully in, and a label in it stays in it as it steps aside; null for the whole map.
  */
-export function placeLabels(labels, marks, H = 240) {
+export function placeLabels(labels, marks, H = 240, view = null) {
   const hits = ([x, y, w, h], [cx, cy, r]) => {
     const dx = Math.max(x - cx, 0, cx - (x + w)); const dy = Math.max(y - cy, 0, cy - (y + h));
     return dx * dx + dy * dy < (r + 1.5) ** 2;
@@ -102,7 +127,21 @@ export function placeLabels(labels, marks, H = 240) {
   const clampX = (x, text) => Math.max(3, Math.min(W - 3 - labelWidth(text), x));
   const clampY = (y) => Math.max(8, Math.min(H - 2, y));
   const placed = [];
-  return labels.map((l) => {
+  const inView = (b) => !view || (b[0] >= view[0] && b[1] >= view[1] && b[0] + b[2] <= view[0] + view[2] && b[1] + b[3] <= view[1] + view[3]);
+  // A label cut by the frame's edge with at least half of it in frame (across and down) slides fully in, along its line or up or down.
+  const slide = (l) => {
+    if (!view) return l;
+    const [x, y, w, h] = labelBox(l);
+    const [vx, vy, vw, vh] = view;
+    const outX = Math.max(0, vx - x) + Math.max(0, x + w - vx - vw); const outY = Math.max(0, vy - y) + Math.max(0, y + h - vy - vh);
+    if (outX > w / 2 || outY > h / 2) return l;
+    const dx = x < vx + 3 ? vx + 3 - x : x + w > vx + vw - 3 ? vx + vw - 3 - (x + w) : 0;
+    const dy = y < vy + 2 ? vy + 2 - y : y + h > vy + vh - 2 ? vy + vh - 2 - (y + h) : 0;
+    return { ...l, x: l.x + dx, y: l.y + dy };
+  };
+  return labels.map((given) => {
+    const l = slide(given);
+    const keep = view && inView(labelBox(l)); // in frame: every try must stay in frame
     const w = labelWidth(l.text);
     const side = w / 2 + 10;
     // along its own line first, then down: a room's name sits at its top, so this keeps it in its room
@@ -111,13 +150,146 @@ export function placeLabels(labels, marks, H = 240) {
     for (const [dx, dy] of tries) {
       const c = { ...l, x: clampX(l.x + dx, l.text), y: clampY(l.y + dy) };
       const b = labelBox(c);
-      if (marks.some((m) => hits(b, m)) || placed.some((p) => over(b, p))) continue;
+      if (marks.some((m) => hits(b, m)) || placed.some((p) => over(b, p)) || (keep && !inView(b))) continue;
       best = c; break;
     }
     best ??= { ...l, x: clampX(l.x, l.text), y: clampY(l.y) };
     placed.push(labelBox(best));
     return best;
   });
+}
+
+/**
+ * What the fight camera holds on an inside floor besides the tokens (frameFight's ground), for a map drawn ar wide (width over height).
+ * A tall map (a phone upright) holds the fight's whole ground, which fits at a good size there. A wide map (a phone on its side, a
+ * tablet, a desktop) holds only the target room (owner, 2026-12-19, on the landscape comparison): the whole ground left the faces
+ * small. Everyone in the fight is framed either way. Null off a floor.
+ * 2026-12-20 (the floor is the job's): on a floor laid out for the whole job the ground reaches the lift; a dig-in still holds the old
+ * ground (`fight.hold`: the target and the floor in front of its door), and `wide` (the walk, a run to the lift) holds the whole ground.
+ */
+export function fightSpan(site, ar, wide = false) {
+  const ground = site?.inside ? site.fight?.ground ?? null : null;
+  if (!ground || wide) return ground;
+  if (!(ar > 1)) return site.fight.hold ?? ground;
+  const room = site.rooms?.find((q) => q.id === site.fight.target);
+  return room ? { x: room.x, y: room.y, w: room.w, h: room.h } : ground;
+}
+
+/** The floor tag (phase 5 slice 3): which floor the fight is on and the room it is round, "FLOOR 24 · SERVER ROOM" (worded in the
+ *  inside-fights mockup, writer-reviewed). Null off a tower floor. */
+export function floorTag(site) {
+  if (!site?.inside || site.floor == null) return null;
+  const room = TOWER_ROOMS[site.rooms?.find((q) => q.id === site.fight?.target)?.kind]?.label;
+  return room ? `FLOOR ${site.floor} · ${room}` : `FLOOR ${site.floor}`;
+}
+
+/**
+ * The dark on an inside floor (phase 5 slice 3; the inside-fights mockup's darkSvg): the floor beyond the fight's ground black, with a
+ * soft edge, and a little light leaking from each way in and the help's door. Drawn under the tokens, so everyone in the fight is
+ * seen wherever they stand. Picture only: no rule reads it, nothing is stored; it is part of the map's markup, so a redraw keeps it.
+ */
+export function darkSvg(site, H = 240) {
+  const inner = darkInner(site, H);
+  return inner ? `<g class="sp-darkwrap" aria-hidden="true">${inner}</g>` : '';
+}
+const DARK_BOX = (H) => [-120, -120, W + 240, H + 240]; // past the edge, as far as any camera looks
+const darkMask = (id, H, holes) => {
+  const [x, y, w, h] = DARK_BOX(H);
+  return `<defs><filter id="${id}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <mask id="${id}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>
+    <g filter="url(#${id}-soft)" fill="#000">${holes}</g></mask></defs>
+    <rect class="sp-dark" x="${x}" y="${y}" width="${w}" height="${h}" mask="url(#${id})"/>`;
+};
+/** The fight's dark (inside the .sp-darkwrap group): its ground lit, a little light at each way in and the help's door. */
+function darkInner(site, H) {
+  const g = site?.inside ? site.fight?.ground : null;
+  if (!g) return '';
+  const doors = [...(site.fight.entrances ?? []), ...(site.fight.helpDoor ? [site.fight.helpDoor] : [])];
+  return darkMask(`sp-lit-${site.tower ?? 'floor'}-${site.floor ?? 0}`, H,
+    `<rect x="${g.x + 2}" y="${g.y + 2}" width="${g.w - 4}" height="${g.h - 4}"/>${doors.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="13" opacity="0.7"/>`).join('')}`);
+}
+
+/**
+ * The dark on the walk (2026-12-20, the owner's pick of docs/mockups/2026-12-20-inside-after-lift/ part a; design log "The dark before a
+ * fight"): on a floor laid out for the whole job (lay 2 on), before any fight, the floor is dark but for what the crew has seen. Picture
+ * only: worked out from how far along the walk the crew has come (`reach`, 0 at the lift's doors to the end of the walk into the target
+ * room), nothing stored. walkRoute: the walk in, the lift's doors to the middle of the target room.
+ */
+export const walkRoute = (site) => [...site.paths.inside, ...site.paths.target.slice(1)];
+const LIT = { lobby: 22, band: 24, pool: 22, pass: 24 };
+const segOff = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; const L = dx * dx + dy * dy || 1; const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
+/** How far along the walk (walkRoute) a point is: the distance from the lift's doors to where it meets the route, the nearest leg. */
+export function walkReach(site, pt) {
+  const r = walkRoute(site);
+  let best = Infinity, at = 0, run = 0;
+  for (let i = 1; i < r.length; i++) {
+    const [a, b] = [r[i - 1], r[i]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const k = Math.max(0, Math.min(1, ((pt[0] - a[0]) * (b[0] - a[0]) + (pt[1] - a[1]) * (b[1] - a[1])) / (l * l)));
+    const d = Math.hypot(pt[0] - a[0] - k * (b[0] - a[0]), pt[1] - a[1] - k * (b[1] - a[1]));
+    if (d < best - 0.01) { best = d; at = run + k * l; }
+    run += l;
+  }
+  return at;
+}
+/** What the crew has seen with `reach` walked: the stretch walked (points), where they are, the rooms they stand in (lit), and the rooms
+ *  glimpsed: a solid room through a door they passed (a wedge through it), a glass room (TOWER_ROOMS glass) whole as they pass its glass. */
+export function walkSeen(site, reach) {
+  const r = walkRoute(site);
+  const walked = [r[0]]; let left = reach; let at = r[0];
+  for (let i = 1; i < r.length && left > 0; i++) {
+    const [a, b] = [r[i - 1], r[i]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const k = Math.min(1, left / l);
+    at = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; walked.push(at); left -= l;
+  }
+  const near = (p, d) => walked.length < 2 ? Math.hypot(p[0] - walked[0][0], p[1] - walked[0][1]) <= d : walked.slice(1).some((b, i) => segOff(p, walked[i], b) <= d);
+  const inRoom = (q, p) => p[0] > q.x + 4 && p[0] < q.x + q.w - 4 && p[1] > q.y + 4 && p[1] < q.y + q.h - 4;
+  const lit = site.rooms.filter((q) => walked.some((p) => inRoom(q, p))).map((q) => q.id);
+  const byGlass = (q) => TOWER_ROOMS[q.kind]?.glass && [[q.x, q.y], [q.x + q.w, q.y], [q.x, q.y + q.h], [q.x + q.w, q.y + q.h], q.door].some((c, i, cs) => near(c, LIT.pass) || (i < 4 && near([(c[0] + cs[(i + 1) % 4][0]) / 2, (c[1] + cs[(i + 1) % 4][1]) / 2], LIT.pass)));
+  const glimpsed = site.rooms.filter((q) => !lit.includes(q.id) && (near(q.door, LIT.pass) || byGlass(q))).map((q) => ({ id: q.id, whole: !!TOWER_ROOMS[q.kind]?.glass }));
+  return { walked, at, lit, glimpsed };
+}
+/** The walk's dark (inside the .sp-darkwrap group): the lift's lobby, a band along the stretch walked, a pool round the crew and any room
+ *  they stand in lit; the rooms glimpsed at about half dark; the rest as dark as beyond a fight's ground. */
+export function walkDarkInner(site, seen, H = 240) {
+  const rooms = new Map(site.rooms.map((q) => [q.id, q]));
+  const wedge = (q) => {
+    const [dx, dy] = q.door; const across = q.side === 'n' || q.side === 's';
+    const inward = across ? [0, Math.sign(q.y + q.h / 2 - dy)] : [Math.sign(q.x + q.w / 2 - dx), 0];
+    const side = across ? [1, 0] : [0, 1]; const depth = across ? q.h : q.w; const far = Math.min(across ? q.w : q.h, 60) / 3;
+    const P = (u, v) => `${dx + side[0] * u + inward[0] * v},${dy + side[1] * u + inward[1] * v}`;
+    return `<polygon points="${P(-5, -2)} ${P(5, -2)} ${P(far, depth)} ${P(-far, depth)}"/>`;
+  };
+  const box = (q) => `<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`;
+  const [l0] = seen.walked;
+  const holes = `<circle cx="${l0[0]}" cy="${l0[1]}" r="${LIT.lobby}"/>`
+    + (seen.walked.length > 1 ? `<polyline points="${seen.walked.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#000" stroke-width="${LIT.band}" stroke-linecap="round" stroke-linejoin="round"/>` : '')
+    + `<circle cx="${seen.at[0]}" cy="${seen.at[1]}" r="${LIT.pool}"/>`
+    + seen.lit.map((id) => box(rooms.get(id))).join('')
+    + `<g opacity="0.55">${seen.glimpsed.map((g) => (g.whole ? box(rooms.get(g.id)) : wedge(rooms.get(g.id)))).join('')}</g>`;
+  return darkMask(`sp-walk-${site.tower ?? 'floor'}-${site.floor ?? 0}`, H, holes);
+}
+
+/** Where NEXT TOWER sits by the window: beside it where the glass runs across the map, else above it. */
+function towerLabel(site) {
+  const [x, y] = site.points.perch; const [[, y1], [, y2]] = site.fight.glass;
+  const flat = Math.abs(y1 - y2) < 1;
+  return { x: flat ? x + 13 : x, y: flat ? y + 2.5 : y - 12, anchor: flat ? 'start' : 'middle', text: 'NEXT TOWER' };
+}
+
+/** The window and its label as one box, [x0, y0, x1, y1], for the camera to keep while the sniper's perch is in the shot. Null without them. */
+export function perchBox(site) {
+  if (!site?.inside || !site.fight?.glass || !site.points?.perch) return null;
+  const [x, y] = site.points.perch; const l = towerLabel(site);
+  const w = labelWidth(l.text); const lx = l.anchor === 'start' ? l.x : l.x - w / 2;
+  return [Math.min(x - 11, lx) - 2, Math.min(y - 11, l.y - 7) - 2, Math.max(x + 11, lx + w) + 2, Math.max(y + 11, l.y + 2) + 2];
+}
+
+/** The sniper's window in the next tower on a job's floor (lay 3, 2026-12-20, design log "A sniper through the glass"): a lit window
+ *  frame at the perch and its label, over the dark beyond the glass (core/towerfloor.js nextTower). Picture only. */
+export function nextTowerSvg(site) {
+  if (!site?.inside || !site.fight?.glass || !site.points?.perch) return '';
+  const [x, y] = site.points.perch; const l = towerLabel(site);
+  return `<g class="sp-nexttower" aria-hidden="true"><rect class="sp-nexttower__window" x="${x - 8}" y="${y - 8}" width="16" height="16"/>
+    <text class="sp-label sp-nexttower__label" x="${l.x}" y="${l.y}" text-anchor="${l.anchor}">${l.text}</text></g>`;
 }
 
 /**
@@ -133,6 +305,8 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
   const P = site.points;
   // The route as its stops, numbered in order (owner, 2026-12-05, look B of docs/mockups/2026-12-05-route-stops/):
   // the van, the way in, the middle, the target in red. No line between them; the crew still walk it.
+  // None on a tower floor (phase 5 slice 3): the crew never walk its route, they are there for the fight, and the camera is on it.
+  const marked = !clean && !site.inside;
   const stops = [P.van, site.paths.in.at(-1), site.paths.inside.at(-1), P.target];
   const light = site.light ?? SITE_LIGHT;
   const sight = !kit ? '' : `<polygon class="sp-sight ${kit === 'drone' ? 'sp-sight--drone' : ''}" points="${pts(site.sight[kit === 'drone' ? 'drone' : 'rifle'])}"/>`;
@@ -149,12 +323,14 @@ export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = f
     ${propsSvg(site)}
     ${sight}
     ${moodSvg(site, mood, district, H)}
-    ${clean ? '' : `<g class="sp-stops">${stops.map(([x, y], i) => {
+    ${!marked ? '' : `<g class="sp-stops">${stops.map(([x, y], i) => {
       const last = i === stops.length - 1;
       return `<g class="sp-stop${last ? ' sp-stop--target' : ''}"><circle cx="${x}" cy="${y}" r="${last ? 6.5 : 5.5}"/><text x="${x}" y="${y + 2.3}">${i + 1}</text></g>`;
     }).join('')}</g>
     <circle class="sp-node sp-node--perch" cx="${P.perch[0]}" cy="${P.perch[1]}" r="4"/>`}
-    ${placeLabels(site.labels, clean ? [] : [...stops.map(([x, y], i) => [x, y, i === stops.length - 1 ? 6.5 : 5.5]), [P.perch[0], P.perch[1], 4]], H).map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
+    ${placeLabels(site.labels, !marked ? [] : [...stops.map(([x, y], i) => [x, y, i === stops.length - 1 ? 6.5 : 5.5]), [P.perch[0], P.perch[1], 4]], H).map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}
+    ${darkSvg(site, H)}
+    ${nextTowerSvg(site)}
     <circle class="sp-alarm" cx="0" cy="0" r="6"/>
     <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath><clipPath id="sp-heavy-face-clip"><circle r="8"/></clipPath></defs>
     <g class="sp-fx"></g><g class="sp-cmd"></g><g class="sp-tokens"></g>
@@ -178,7 +354,7 @@ const later = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
  * out: people already back at the van hurt. speed: a function giving the current pace (1 normal, lower faster).
  * site: the district's site plan (data/sites.js).
  */
-export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null, sides = null }) {
+export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null, sides = null, crew = null }) {
   const site = gridSite(given); // walk the line as drawn
   const team = [...inside];
   const P = site.points;
@@ -243,8 +419,40 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   const fightAt = new Map();
   const posOf = (id) => fightAt.get(id) ?? slot(Math.max(0, team.findIndex((o) => o.id === id)), here);
 
+  // The dark on the walk (2026-12-20, design log "The dark before a fight"): on a floor laid out for the whole job, before any fight, only
+  // what the crew has seen is lit (walkSeen), following them as they walk; while a fight is on, the fight's dark (its ground lit), then the
+  // walk's again. Worked out from how far along the walk they have come (`reach`, never back), nothing stored: a page mounted mid-walk
+  // lights the walk up to where the crew stands, and from the target on all of it.
+  const darkwrap = site.inside && (site.fight?.lay ?? 1) >= 2 ? svg.querySelector('.sp-darkwrap') : null;
+  const fullReach = darkwrap ? walkReach(site, walkRoute(site).at(-1)) + 1 : 0;
+  let reach = !darkwrap ? 0 : ['target', 'out'].includes(zone) ? fullReach : walkReach(site, here);
+  let shownReach = -1; let shownFight = null; let tween = 0;
+  const drawDark = (r = reach) => {
+    if (!darkwrap) return;
+    const fight = svg.classList.contains('is-fight');
+    if (fight === shownFight && (fight || Math.abs(r - shownReach) < 0.5)) return;
+    shownFight = fight; shownReach = r;
+    darkwrap.innerHTML = fight ? darkInner(site, H) : walkDarkInner(site, walkSeen(site, r), H);
+  };
+  const walkTo = (pt) => {
+    if (!darkwrap) return;
+    const to = Math.max(reach, walkReach(site, pt));
+    if (to <= reach) return drawDark();
+    const from = reach; reach = to;
+    const ms = 450 * speed();
+    if (!(ms > 0) || typeof requestAnimationFrame !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return drawDark(to);
+    const t0 = performance.now(); const me = ++tween;
+    const step = (now) => { if (me !== tween) return; const k = Math.min(1, (now - t0) / ms); drawDark(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  if (darkwrap) {
+    drawDark();
+    new MutationObserver(() => drawDark()).observe(svg, { attributes: true, attributeFilter: ['class'] }); // a fight's start and end (here and ui/fightstage.js)
+  }
+
   function moveGroup(pt) {
     here = pt;
+    if (darkwrap && !svg.classList.contains('is-fight')) walkTo(pt);
     // In a fight, whoever has a fight spot stays on it, and the camera keeps everyone in view.
     team.forEach((op, i) => { const t = tok(op.id); if (t) place(t, fightAt.get(op.id) ?? slot(i, pt)); });
     if (svg.classList.contains('is-fight')) { const box = fightBox(); if (box) panTo(box); }
@@ -252,7 +460,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
 
   let panning = 0; // the newest pan wins: an older one still easing (the round's opening frame) stops when a beat points the camera (2026-12-09)
   function panTo(name, ms = 700) {
-    const to = Array.isArray(name) ? name : fit(VB[name] ?? VB.full);
+    const to = Array.isArray(name) ? name : (ground && name !== 'full' && walkBox(ZONE_END[name] ?? here)) || fit(VB[name] ?? VB.full);
     const from = [...view];
     const id = ++panning;
     if (reduced() || ms <= 0) { view = [...to]; svg.setAttribute('viewBox', to.join(' ')); return; }
@@ -313,14 +521,66 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   const foes = new Map();
   const hpNow = new Map();
   const foePos = (n) => fightAt.get(`g${n}`) ?? [here[0] + 28 + ((n - 1) % 2) * 8, here[1] - 14 + (n - 1) * 12];
+  // On an inside floor (phase 5 slice 3, 2026-12-19): the camera holds the fight's ground and the tokens, clear of the pills over the
+  // map's top, and the labels step off whoever stands on them (placeLabels with the tokens as marks). Every other site as before.
+  const ground = site.inside ? site.fight?.ground ?? null : null;
+  const labelNodes = ground ? [...svg.querySelectorAll('.sp-label')] : [];
+  const labelsAt = ground ? placeLabels(site.labels, [], H) : [];
+  /** The share of the map's height the pills over its top cover (ui/watch.js: the status, the alert, the floor tag). */
+  function hudTop() {
+    const map = svg.closest('.watch__map');
+    const r = svg.getBoundingClientRect();
+    if (!ground || !map || !(r.height > 0)) return 0;
+    const low = Math.max(0, ...[...map.querySelectorAll('.watch__phase, .watch__alert, .watch__floortag')].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0 && b.width > 0).map((b) => b.bottom - r.top));
+    return low > 0 ? Math.min(0.4, (low + 4) / r.height) : 0;
+  }
+  /** The labels off the tokens (a token's face and its bar under it) and inside the frame, below the pills (view). */
+  function relabel(list, view) {
+    const placed = placeLabels(site.labels, list.map(([x, y]) => [x, y + 2, 11]), H, view);
+    placed.forEach((l, i) => {
+      const n = labelNodes[i];
+      if (!n) return;
+      const dx = l.x - labelsAt[i].x; const dy = l.y - labelsAt[i].y;
+      n.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : '';
+    });
+  }
+  // The newest fight frame, so a map that changes size mid-fight (taller while fighting, shorter while a call-in waits: styles.css
+  // .watch.is-fighting) is framed again at once, in its new shape, instead of showing the old box letterboxed (2026-12-19).
+  let framed = null;
+  let runOn = false; // a run to the lift on a floor (stage.run): the camera holds the whole ground, the lift's doors in it
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => {
+      if (ground && !svg.classList.contains('is-fight')) { const box = walkBox(); if (box) panTo(box, 0); return; } // the walk on a floor
+      if (!framed || !svg.classList.contains('is-fight')) return;
+      const box = frameOn(framed.list, framed);
+      if (box) panTo(box, 0);
+    }).observe(svg);
+  }
+  /** The fight camera's box for these points (frameFight), as the map is drawn. wide: the whole ground (the walk, a run to the lift). */
+  function frameOn(list, { close = false, wide = runOn, perch = false, bars = false } = {}) {
+    const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5;
+    framed = { list, close, perch, bars };
+    const bar = bars && !close && svg.clientHeight > 0 ? Math.min(0.2, LETTERBOX / svg.clientHeight) : 0;
+    const top = close ? 0 : Math.max(hudTop(), bar);
+    const box = frameFight(list, ar, H, { close, ground: fightSpan(site, ar, wide), top, bottom: bar, keep: perch ? perchBox(site) : null });
+    if (box && ground && !close) relabel(list, [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top - bar)]);
+    return box;
+  }
   /** A camera box round every spot in the fight, with room for the tokens (frameFight). */
   function fightBox() {
-    const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5;
     // Everyone where they're drawn: the crew (someone without a fight spot stays where the walk
     // ended) and the guards still standing.
     const at = (node) => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(node?.style.transform ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; };
     const drawn = [...tokens.querySelectorAll('[data-op]'), ...foes.values()].filter((n) => !n.classList.contains('is-dead')).map(at).filter(Boolean);
-    return frameFight([...fightAt.values(), ...drawn], ar, H);
+    return frameOn([...fightAt.values(), ...drawn]);
+  }
+  /** The walk on a floor (2026-12-20, the floor is the job's): the camera holds the floor's lit ground and the crew, clear of the pills over
+   *  the map's top, as a fight on it does, so the floor tag never sits on a room's label. Null off a floor. */
+  function walkBox(to = here) {
+    if (!ground) return null;
+    const box = frameOn([to, here], { wide: true });
+    framed = null;
+    return box;
   }
   const hostOf = (key) => (key.startsWith('g') ? foes.get(Number(key.slice(1))) : tok(key));
   function setHp(key, hp, max) {
@@ -366,6 +626,9 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     hpNow.clear();
     tokens.querySelectorAll('.sp-hp').forEach((b) => b.remove());
     command(null);
+    framed = null;
+    runOn = false;
+    for (const n of labelNodes) n.style.transform = ''; // the labels back where they were drawn
     if (fightAt.size || svg.classList.contains('is-fight')) { fightAt.clear(); svg.classList.remove('is-fight'); moveGroup(here); panTo(zoneNow); }
   }
   async function bolt(from, to, hit, victim = null) {
@@ -428,16 +691,23 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   // An engine-2 event carries its stage (everyone's place on the fight spots); the stage plays it. Engine 1 keeps the
   // moments above.
   let stage = null;
+  // Someone who joins mid-fight and was not on the job when the map was drawn (a big raid's help, 2026-12-15) gets a token as they come in.
+  const late = (id) => { const op = crew?.(id); if (!op) return null; addToken(op, P.van); return tok(id); };
   const staged = () => stage ??= createStage(svg, {
-    tok,
+    tok: (id) => tok(id) ?? (id.startsWith('e:') ? null : late(id)),
     at: (id) => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(tok(id)?.style.transform ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; },
     pin: (id, at) => { if (at) fightAt.set(id, at); else fightAt.delete(id); },
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
-    frame: (list, { tight = false } = {}) => { const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5; const box = frameFight(list, ar, H); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
+    frame: (list, { tight = false, close = false, perch = false, bars = false } = {}) => { const box = frameOn(list, { close, perch, bars }); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
     pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
     speed, sound: (id, o) => playSound(id, { ...o, pace: pace() }), onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });
+  // Run and gun (2026-12-19): letterbox bars over the map from the run's first picture to its last, as the stage plays it (not as the rules
+  // finish, which is rounds ahead of the picture).
+  const runBars = (c) => svg.closest('.watch__map')?.classList.toggle('fs-run', !!c?.stage?.run && c.phase !== 'end' && c.phase !== 'retreat' && pace() !== 'resolve');
   async function stagedFight(c) {
+    runBars(c);
+    runOn = !!c.stage?.run;
     const st = staged();
     await st.play(c);
     if (c.phase === 'end' || c.phase === 'retreat') {
@@ -445,6 +715,10 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       st.reset();
       sides?.hide();
       clearFight();
+      // Everyone aboard (a fight out to the van: Run and gun, 2026-12-19, or any boarding fight that ends with all in): they are at the van, so
+      // the map leaves them there and the walk out after it (enter 'out') has nothing left to walk, not a jump back to where they went in.
+      const crew = Object.entries(c.stage?.units ?? {}).filter(([id]) => !id.startsWith('e:'));
+      if (crew.length && crew.every(([, u]) => u.stance === 'aboard' || u.stance === 'gone')) { moveGroup(ZONE_END.out); panTo('out'); }
     }
   }
 
@@ -543,6 +817,9 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     }
   }
 
+  // On a floor the walk is framed like a fight on it from the first draw (2026-12-20): the lit ground and the crew, under the pills.
+  if (ground) { const box = walkBox(); if (box) { view = box; svg.setAttribute('viewBox', box.join(' ')); } }
+
   return {
     /** The guards waiting on their posts (core/battle.js guardPosts). */
     posts: setPosts,
@@ -558,13 +835,14 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     /** The orders overlay while a fight waits for the player (ui/fightorders.js commandView), or null to clear it. */
     command: (v) => command(v),
     /** The fight as it stands, drawn at once (a page that mounts mid-fight). */
-    syncFight: (c) => (c?.stage ? staged().snap(c) : c ? showFight(c) : (stage?.reset(), clearFight())),
+    syncFight: (c) => (c?.stage ? (runBars(c), staged().snap(c)) : c ? showFight(c) : (stage?.reset(), clearFight())),
     /** Walk the group into a zone and pan the camera there. */
     async enter(zone) {
       zoneNow = zone;
       panTo(zone);
       const path = PATHS[zone];
       if (!path) return;
+      if (here === ZONE_END[zone]) return; // already there (all aboard after a fight out to the van)
       for (const pt of path.slice(1)) { moveGroup(pt); await wait(420); }
     },
     /** Play one feed card's moment (core/feed.js cue). */
@@ -577,7 +855,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const me = cue.actor ? posOf(cue.actor) : here;
       const id = cue.incident;
       let foe = null; let npc = null; let torch = null;
-      if (['guard', 'backup', 'hold'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, 8, -5)); }
+      if (['guard', 'backup', 'hold', 'response', 'blown'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, 8, -5)); }
       else if (id === 'patrol') {
         const g = near(me, 30, -20);
         foe = spawn(g, 'sp-enemy sp-enemy--patrol', '•');

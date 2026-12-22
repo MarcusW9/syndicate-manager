@@ -18,6 +18,7 @@ import { roomsFromFloor } from '../core/hallrooms.js';
 import { hallMap, partAt } from '../core/hallbuild.js';
 import { refreshSideBoard } from '../core/sidetasks.js';
 import { SAVE_VERSION } from '../core/state.js';
+import { towerFloor } from '../core/towerfloor.js';
 import { NAMES } from '../config/names.js';
 import { pickHabit } from '../core/houses.js';
 import { TATTOO_JOBS } from '../core/marks.js';
@@ -1518,6 +1519,103 @@ function migrate(state) {
       book.base = {};
     }
     state.version = 128;
+  }
+  if (state.version === 128) {
+    // v129 (2026-12-14; DESIGN.md "Call me to watch fights"): a crew sent away may call you to watch its fights (`watchFights`, core/autorun.js
+    // sendOff). Jobs already out were sent before the choice existed, so they keep fighting on their own: off, not the plan's default.
+    for (const j of state.awayJobs ?? []) if (j?.mission && j.mission.watchFights === undefined) j.mission.watchFights = false;
+    if (state.activeMission?.away && state.activeMission.watchFights === undefined) state.activeMission.watchFights = false;
+    state.version = 129;
+  }
+  if (state.version === 129) {
+    // v130 (2026-12-15; DESIGN.md "Raids in waves, built"): a raid called on the day keeps its waves (`raid.waves`, core/raids.js raidWaves) and a
+    // raid fight its wave state (`battle.waves`). Nothing to fill: a raid called before this has `kinds` and no `waves`, so it comes all at once
+    // as it was called (core/raids.js startRaidFight), and a raid fight in progress has no `waves` and ends the old way.
+    state.version = 130;
+  }
+  if (state.version === 130) {
+    // v131 (2026-12-15; DESIGN.md "Help arrives in a raid"): a big raid's fight may hold `battle.help` (who could be sent for, and when they
+    // were) and help in `battle.reinforce` marked `help`. Nothing to fill: a fight saved before this has no `help`, so it offers none.
+    state.version = 131;
+  }
+  if (state.version === 131) {
+    // v132 (2026-12-16; DESIGN.md "The shotgun's picks"): the shotgun (data/gear.js GEAR.shotgun, data/gearLooks.js SHOTGUN_LOOKS,
+    // built from parts). The armoury's shelf gains this week's shotguns at once, as the Liners came in at v114. A fight saved mid-round
+    // has no shotgun on it: its runners' missing `shotgun` and the fight's missing `shotgunHeard` read as none.
+    if (state.armoury && !state.armoury.offers?.some((o) => o.type === 'shotgun')) (state.armoury.offers ??= []).push(...stockShelf(state, 'shotgun'));
+    state.version = 132;
+  }
+  if (state.version === 132) {
+    // v133 (2026-12-16; DESIGN.md "The shotgun's cone, built"): a fight may hold `battle.stepCall` (the player's word on a shotgun's stance) and a
+    // runner `stepOut` (the group they stepped out to) and `inOpen` (in the open this round). Nothing to fill: missing reads as none, so a
+    // fight saved before this has everyone in cover and every shotgun on its own call.
+    state.version = 133;
+  }
+  if (state.version === 133) {
+    // v134 (2026-12-17; DESIGN.md "The shotgun's pieces, built"): a runner's `track.shotgun` counts jobs on the inside team carrying a shotgun
+    // (the gate for Slug, Knocked Back and Both Barrels), and an enemy in a fight may hold `knocked` (the round its cover is a step worse).
+    // Nothing to fill: a missing count reads as 0 and a missing `knocked` as not knocked back.
+    state.version = 134;
+  }
+  if (state.version === 134) {
+    // v135 (2026-12-19; DESIGN.md "The way out, built"): a job may wait on `pending.kind: 'wayout'` (how to fight out after going loud); a fight
+    // may hold `run` (Run and gun), `helpShot`/`helpShotDone` (Dig in's arrival shot), and a runner `runSteps`, `downBy`, `carriedBy` and
+    // `carrying`. Nothing to fill: missing reads as none, so a fight saved before this plays as it did. A loud job saved with its breakout
+    // queued after the way-out marker still runs it there.
+    state.version = 135;
+  }
+  if (state.version === 135) {
+    // v136 (2026-12-19; DESIGN.md "Inside floors, slice 2"): a job may hold `insideFloor` ({ tower, floor }: its fight is on a tower floor,
+    // core/towerfloor.js), and a fight's `spots` may hold `helpDoor` (the way the runner sent for comes in). Nothing to fill: a fight saved
+    // before this has no helpDoor, so its help still comes in from behind the crew, and a job without insideFloor stays on its own map.
+    state.version = 136;
+  }
+  if (state.version === 136) {
+    // v137 (2026-12-19; DESIGN.md "Inside floors, slice 4"): a fight on a tower floor holds `inside` ({ floor, way }: its floor's number and
+    // the way the help comes in), read for the floor's own words; the root holds `insideSeen` (the once-only line about the dark has been
+    // said). A fight saved mid-round on a floor gets its `inside` from the job's `insideFloor`. A save that has watched a fight on a floor
+    // already counts as having seen the line; any other starts unseen.
+    const fill = (am) => {
+      if (!am?.insideFloor || !am.battle || am.battle.inside) return false;
+      const f = am.insideFloor;
+      am.battle.inside = { floor: f.floor, way: towerFloor(f.tower, f.floor).fight.helpWay };
+      return true;
+    };
+    const watched = fill(state.activeMission);
+    for (const j of state.awayJobs ?? []) fill(j?.mission);
+    state.insideSeen = state.insideSeen ?? watched;
+    state.version = 137;
+  }
+  if (state.version === 137) {
+    // v138 (2026-12-20; DESIGN.md "Inside floors: the target room"): a job may fight round a room other than the server room
+    // (data/towers.js INSIDE_FIGHTS `room`), held on its floor (`am.insideFloor.room`) and its fight (`b.inside.room`). A floor already
+    // made has neither: it keeps its server room (the floor round another room would be laid out afresh, and the fight's spots with it).
+    state.version = 138;
+  }
+  if (state.version === 138) {
+    // v139 (2026-12-20; DESIGN.md "Inside floors: the floor is the job's"): an inside job's floor is set as the crew reaches the zone
+    // inside (`am.insideFloor.lay` 2: the target away from the lift, the ground reaching it), with a `floor` event in the log, and a fight on
+    // a floor rides the lift (`b.ride` 'lift'). A floor already made has no `lay` and is laid out as it was (lay 1), its fight's spots with
+    // it; a run saved mid-walk without a floor stays on the street until its way-out fight, as before.
+    state.version = 139;
+  }
+  if (state.version === 139) {
+    // v140 (2026-12-20; DESIGN.md "Enemy spots off the crew's lift"): a job's floor is now laid out as `lay` 3, which keeps the enemies' spots
+    // 40 or more from the passenger lift's doors (`site.fight.keepOff`). A floor already made keeps the `lay` it was saved with (2, or none for
+    // 1), so a walk or a fight under way stands where it stood; nothing to change.
+    state.version = 140;
+  }
+  if (state.version === 140) {
+    // v141 (2026-12-20; DESIGN.md "Glass as cover, step 1: spots at the glass"): a job's floor is now laid out as `lay` 4, which puts hidden
+    // panes just inside the glass rooms on the fight's ground (half cover; a spot there carries `pane`). A floor already made keeps the `lay`
+    // it was saved with, and a fight under way keeps its spots (`b.spots`), so a walk or a fight stands where it stood; nothing to change.
+    state.version = 141;
+  }
+  if (state.version === 141) {
+    // v142 (2026-12-21; DESIGN.md "Glass as cover, step 3: a shot breaks a pane"): a landed shot on someone at a pane shoots it out
+    // (`b.panes`, the panes broken). A fight under way starts with none broken.
+    for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)]) if (m?.battle?.engine === 2) m.battle.panes ??= [];
+    state.version = 142;
   }
   repairCrewsOut(state);
   return state;

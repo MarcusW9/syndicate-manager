@@ -19,13 +19,16 @@ export const V = {
   cityDistrict: null, // the district picked on the City map (the map zooms onto it), or the district page open on City › Districts
   mapView: FULL_VIEW, // where the City map was looking when last drawn ([x, y, w, h]); it eases from here to the next view
   mapTo: null, // the view the map is heading for, set while drawing it
+  mapAspect: null, // the map box's width / height when last measured (ui/city.js refitCityMap); null = the map's own shape
   outOpen: null, // the crew-out row opened in place (ui/outrows.js), by its key
-  cityTab: 'map', // City's sub-tab: 'map' | 'districts' | 'tongs'
+  cityTab: 'map', // City's sub-tab: 'map' | 'districts' | 'tongs' | 'runners' (the Anchor's list)
   loreTab: 'factions', // which Book section is showing (LORE_TABS)
   jobsTab: 'board', // Jobs' sub-tab: 'board' | 'side' | 'expeditions' | 'clients'
+  nameTab: null, // a name's page tab: null (the page's first: Overview from City, Deal from Leads) | 'overview' | 'deal' | 'career' (2026-12-16)
   leadName: null, // a name opened in Crew › Leads (scouting, what it would take, Sign): a card id
   clientPage: null, // a client's page on Jobs › Clients: a client id
   cityMapDue: false, // scroll the map into view after drawing (a crew's district picked in the list)
+  pyramidTableDue: false, // under 900px the divisions sit under the table: a division picked there scrolls up to its table (2026-12-17)
   openMessageId: null,
   sidePlan: null, // { taskId, crew: [] } while planning a side task (Jobs tab)
   billsOpen: false, // Today's week: the bills cell opened to wages and rent (2026-11-30)
@@ -65,6 +68,7 @@ export const V = {
   sendOffCue: null, // the crew that just left (the send-off card); shown once, on the next render
   importInput: null, // the hidden save-file picker (see mountApp)
   focusNext: null, // { action, id }: the control to focus after the next render (going back to a list)
+  choicePick: null, // 'messageId|optionId': the lit row of a decision's picture card (ui/choicecard.js; 2026-12-16)
   pieceTip: null, // 'messageId|pieceId': the build piece whose explanation is open in an offer
   sellPick: null, // the armoury's sell mode (2026-11-22): null, or the uids ticked to sell
   stashOpen: null, // the stash item whose sheet is open on Tong › Armoury › Stash (2026-11-21)
@@ -96,6 +100,7 @@ export const V = {
   deskWeekDay: null, // the desk's week track: the day tapped open (2026-11-24)
   feedSlide: null, feedPaused: false, // the dispatcher's feed: the slide showing, and whether a tap has held it (2026-11-28)
   deskAllNews: false, // the desk's news log shows every day, not the last three (2026-11-24)
+  mailFilter: 'all', // the Inbox tab's chip on (all, todo, crew, street, money, jobs; 2026-12-16)
   newsFilter: 'all', // the dispatcher's All news: the filter chip on (all, crew, street, money, jobs; 2026-11-30)
   newsUnread: false, // ...and the Unread only toggle, which works with any chip (2026-12-09)
   jossFoldedDay: null, // Joss's line folded to one line for this day; a new day opens it again (owner, 2026-11-11)
@@ -114,7 +119,7 @@ export const buzzLater = new Set(); // calls let ring out this session: they rin
 // --- navigation (ui/nav.js) --------------------------------------------
 /** The view as it is now: everything Back has to put back. Plan objects are kept by reference (the plan is UI, not game state). */
 export function viewNow() {
-  return { armouryTab: V.armouryTab, opTab: V.opTab, hallTab: V.hallTab, screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan };
+  return { armouryTab: V.armouryTab, opTab: V.opTab, hallTab: V.hallTab, screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, nameTab: V.nameTab, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan };
 }
 
 /** A link to a page: remember this view (and the control that was tapped) so Back can return to it. */
@@ -125,7 +130,7 @@ export function remember(action, id) {
 
 /** Put a remembered view back. Pages that have gone since (a lead hired, a job taken) fall back to their list. */
 export function restoreView(v) {
-  ({ armouryTab: V.armouryTab = 'stash', opTab: V.opTab = 'overview', hallTab: V.hallTab = 'overview', screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan } = v);
+  ({ armouryTab: V.armouryTab = 'stash', opTab: V.opTab = 'overview', hallTab: V.hallTab = 'overview', screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, nameTab: V.nameTab, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan } = v);
   if (V.openMessageId && !state.inbox.some((m) => m.id === V.openMessageId)) V.openMessageId = null;
   if (V.openOperativeId && ![...state.crew, ...state.memorial].some((o) => o.id === V.openOperativeId)) V.openOperativeId = null;
   if (V.openRecruitId && !(state.recruits ?? []).some((r) => r.id === V.openRecruitId)) V.openRecruitId = null;

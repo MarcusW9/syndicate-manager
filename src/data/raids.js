@@ -50,6 +50,29 @@ export const RAID_FORCE = {
   security: { grunt: 'secforce' },
 };
 
+/**
+ * Raids in waves (2026-12-15, owner: "only the bigger ones", "scaled to the current power level of the crew", "more weaker enemies at earlier
+ * stages"; drafts/PROPOSAL-more-fights.md Part 4). A raid at threat `bigAt` or more comes in waves, and its boss comes with the last one;
+ * a smaller raid comes all at once, as before. A wave comes in every `every` rounds, or as soon as the last one is down. Once the last
+ * wave is in, the raiders back off `capAfter` rounds later if the door still holds (end.held); downing every raider wins it outright.
+ * `byLevel` is the tong's division level (data/pyramid.js DIVISIONS `level`, 1-5): how many waves, how many raiders in each (a range,
+ * drawn per wave from the raid's id), a raider's HP and plates (a riot officer gets one plate more), the most a raider hits for (`hit`,
+ * never more than its kind's own ENEMY_HIT), and the boss's HP and plates. The early levels bring many raiders that one hit drops; a
+ * steady crew pulls back when someone goes down, so raiders hit light and waves come three rounds apart. `boss`: who ends a big raid, by
+ * who raids (WORLD.md, power map). First values, measured by scripts/sim-raid-waves.mjs (docs/sims/raid-waves-2026-12-15.md).
+ */
+export const RAID_WAVES = {
+  bigAt: 3, every: 3, capAfter: 3,
+  byLevel: [null,
+    { waves: 3, perWave: [3, 4], hp: 5, absorb: 0, hit: 5, boss: { hp: 30, absorb: 1 } },
+    { waves: 3, perWave: [3, 4], hp: 10, absorb: 0, hit: 5, boss: { hp: 40, absorb: 1 } },
+    { waves: 3, perWave: [3, 4], hp: 15, absorb: 0, hit: 5, boss: { hp: 50, absorb: 2 } },
+    { waves: 3, perWave: [4, 4], hp: 20, absorb: 0, hit: 5, boss: { hp: 60, absorb: 2 } },
+    { waves: 3, perWave: [4, 4], hp: 20, absorb: 1, hit: 5, boss: { hp: 70, absorb: 2 } },
+  ],
+  boss: { police: 'policeGunDrone', security: 'juggernaut', redLanterns: 'redPole', silverFan: 'whiteFan' },
+};
+
 /** A raid as a run: the fight on the hall's map (core/raids.js startRaidFight), never on the board. */
 export const raidTemplate = (district) => ({
   id: `raid:${district}`, raid: true, district, name: 'Raid on the hall', threat: 2, pay: 0, heat: 0, days: 0, crewSize: 2,

@@ -4,13 +4,21 @@
 // the report's event log reuses the feed lines as they are. No damage numbers in hit lines.
 //
 // Slots are {name}. {n:one|many} switches on a count ("{n} {n:shot|shots}"). A line starts with a capital whatever
-// its first slot. {enemy} is a kind word and its number ("security guard 2"); {kind} is the kind word alone.
+// its first slot. {enemy} is a kind word and its number ("security officer 2"); {kind} is the kind word alone.
 // Slots that carry their own unit (the screens fill them): {chance} "60%", {hp} "20 HP" (engine 2 counts in HP since 2026-11-18).
 
 export const FIGHT_TEXT = {
   // Enemy kind words (a single one; the feed adds its number)
+  // Who a call says is coming for the crew (the backup call, 2026-12-22; the owner: name the side, never "their people", else "the enemies").
+  'foes.drones': 'drones',
+  'foes.corp': 'corporate security',
+  'foes.corpDrones': 'corporate security and their drones',
+  'foes.police': 'the police',
+  'foes.hired': 'hired guns',
+  'foes.enemies': 'the enemies',
+  'wayout.inside': 'The alarm is still going on floor {floor}, and the way to the lift is blocked by {foes}.',
   'kind.hired': 'hired gun',
-  'kind.corp': 'security guard',
+  'kind.corp': 'security officer', // corporate security, never guards (the owner's rule; everywhere since 2026-12-20, was "security guard" off a tower floor)
   'kind.drone': 'drone',
   'kind.enforcer': 'enforcer',
   'kind.police': 'police officer',
@@ -20,9 +28,19 @@ export const FIGHT_TEXT = {
   'kind.swarmDrone': 'drone swarm',
   'kind.riotPolice': 'riot officer', // police variety (2026-12-10): Claude's placeholders, the owner's to word
   'kind.policeDrone': 'police spotter',
+  'kind.collector': 'collector', // raids in waves (2026-12-15)
+  'kind.redPole': 'Red Pole',
+  'kind.whiteFan': 'White Paper Fan',
+  'kind.policeGunDrone': 'police gun drone',
+  'kind.juggernaut': 'Juggernaut',
+  // A boss is one of a kind: the feed names it without a number (core/fighttext.js enemyName).
+  'kind.redPole.one': 'the Red Pole',
+  'kind.whiteFan.one': 'the White Paper Fan',
+  'kind.policeGunDrone.one': 'the police gun drone',
+  'kind.juggernaut.one': 'the Juggernaut',
   // The same, plural (the plan's "likely enemies" line)
   'kind.hired.plural': 'hired guns',
-  'kind.corp.plural': 'security guards',
+  'kind.corp.plural': 'security officers',
   'kind.drone.plural': 'drones',
   'kind.enforcer.plural': 'enforcers',
   'kind.police.plural': 'police officers',
@@ -32,6 +50,9 @@ export const FIGHT_TEXT = {
   'kind.swarmDrone.plural': 'drone swarms',
   'kind.riotPolice.plural': 'riot officers',
   'kind.policeDrone.plural': 'police spotters',
+  'kind.collector.plural': 'collectors',
+  'kind.policeGunDrone.plural': 'police gun drones',
+  'kind.juggernaut.plural': 'Juggernauts',
   // The director's spotlights (DRAFT sentences so the keys read; the owner writes the wording, content question 1; Slice 1). Slots: {who}, {target}, {n}, {round}.
   'director.streak': '{who} drops {n} in two rounds.',
   'director.shieldWall': '{who} covers {target} again.',
@@ -73,6 +94,8 @@ export const FIGHT_TEXT = {
   'stage.arriving': '+{n} arriving',
   'stage.pierced': 'Pierced',
   'stage.headshot': 'Headshot', // the sniper's strong hit (2026-12-09)
+  'stage.glass': 'Glass \u00b7 half cover', // the pane in front of whoever stands at it (2026-12-21)
+  'stage.glassBroken': 'Glass broken \u00b7 in the open',
   'stage.moving': 'Moving', // the sniper slips off a threatened perch
   'stage.missed': 'Missed',
   'stage.offPerch': 'Off the perch',
@@ -95,6 +118,10 @@ export const FIGHT_TEXT = {
   'stage.special.through': '{who} looks for the one behind.',
   'stage.special.beam': '{who} holds the beam and banks it.', // Ricochet from a Liner (2026-12-10, draft)
   'stage.special.overcharge': '{who} dumps the cell into one beam.', // draft, 2026-12-10
+  'stage.slug': 'Slug', // over the shotgun as its Slug fires (2026-12-17)
+  'stage.barrels': 'Both barrels', // over the shotgun as Both Barrels fires (2026-12-17)
+  'stage.knocked': 'Knocked back', // on an enemy the shotgun knocked back (2026-12-17)
+  'stage.coverDown': 'Cover down',
   'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
   'stage.ready': 'Ready', // over a runner whose special move came back (Adrenaline Rush, 2026-12-14)
   'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
@@ -103,6 +130,7 @@ export const FIGHT_TEXT = {
   'pressure': '{kind} {n} joins the fight.',
   // Slice 3 (draft text, the owner's to write): a wave arrives; an arrival spends its first round coming in (no shot); the round screen's tag for it.
   'wave': '{kind} {n} arrives with the wave.',
+  'raidBoss': '{enemy} arrives with the last wave.', // a big raid's boss (2026-12-15)
   'approach': '{enemy} is coming in and cannot shoot this round.',
   'view.approaching': 'Still coming in, so it cannot shoot this round',
   // An enemy card's statuses (2026-11-19, Claude's drafts, the owner's to rewrite; drafts/writing-tasks.md). The label is always shown, the text
@@ -123,6 +151,8 @@ export const FIGHT_TEXT = {
   'view.status.exposed.textExtra': 'The next hit ignores its armour plate, deals {extra} more and uses up Exposed.',
   'view.status.shaken': 'Shaken',
   'view.status.shaken.text': 'Counts as already gone when its group decides whether to run.',
+  'view.status.knocked': 'Knocked back', // Knocked Back, the shotgun's (2026-12-17)
+  'view.status.knocked.text': 'A shotgun blast drove them from their spot. For one round their cover counts a step worse.',
   'view.status.pinned': 'Pinned',
   'view.status.pinned.text': 'Loses its next action: this round\'s if it has not acted yet, otherwise next round\'s.',
   'view.status.chilled': 'Chilled',
@@ -141,11 +171,72 @@ export const FIGHT_TEXT = {
   'view.soak': 'Takes {soak} HP off every hit (a hit still deals at least 1 HP)',
   'standbyOut': '{who} steps out to help.',
   'reinforceIn': '{who} gets there and joins the fight.',
+  // Help sent for in a big raid (2026-12-15; the owner's "rohan comes" moment; reviewed by the skill-text-reviewer).
+  'helpCalled': 'Help is on the way: {who} will be here in {n} rounds.',
+  'helpCalledOne': 'Help is on the way: {who} will be here next round.',
+  'helpCalledAlso': '{who} will be here in {n} rounds.',
+  'helpCalledOneAlso': '{who} will be here next round.',
+  'helpCalledAuto': 'With {target} hit, the crew sends for help.',
+  'helpIn': '{who} comes through the back door and joins the fight.',
+  // A fight on a tower floor (inside floors slice 4, 2026-12-19; the mockup's words, docs/mockups/2026-12-19-inside-fights/README.md
+  // "The words", reviewed again by the writer-reviewer): used only on a floor (core/fight.js b.inside), in place of the lines above.
+  // {floor} is the floor's number. The help comes by the floor's own way (site.fight.helpWay); arrivals by the service lift (odd
+  // numbers) or the stairs (even), as the map brings them in.
+  // Glass as cover, step 3 (2026-12-21): a landed shot on someone at a pane shoots it out (core/fight.js).
+  'glass.runner': '{enemy}\u2019s shot shatters the glass in front of {target}. {target} is in the open now.',
+  'glass.runnerDown': '{enemy}\u2019s shot shatters the glass in front of {target}.',
+  'glass.enemy': 'The glass in front of {enemy} shatters and leaves them in the open.',
+  'glass.enemyDown': 'The glass in front of {enemy} shatters.',
+  'inside.goal': 'Hold the {room}', // the target room's word below (2026-12-20: was always the server room)
+  'inside.room.server': 'server room',
+  'inside.room.study': 'study',
+  'inside.room.records': 'records room',
+  'inside.helpIn.lift': 'The lift opens on {floor} and {who} steps out into the fight.',
+  'inside.helpIn.liftMany': 'The lift opens on {floor}, and {who} step out into the fight.',
+  'inside.helpIn.stairs': '{who} kicks open the stairwell door and joins the fight.',
+  'inside.helpIn.stairsMany': '{who} come through the stairwell door and join the fight.',
+  'inside.helpCalled': 'Help is coming up: {who} will be on floor {floor} in {n} rounds.',
+  'inside.helpCalledOne': 'Help is coming up: {who} will be on floor {floor} next round.',
+  'inside.helpCalledAlso': '{who} will be on floor {floor} in {n} rounds.',
+  'inside.helpCalledOneAlso': '{who} will be on floor {floor} next round.',
+  'inside.arriveLift': 'The service lift opens and {kind} {n} comes out.',
+  'inside.arriveStairs': '{kind} {n} comes through the stairwell door.',
+  'inside.first': 'Inside a building, the map lights only the part of the floor where the fight is, and the rest stays dark. Every runner and enemy in the fight is still shown, wherever they stand.',
+  'helpClears': '{who} drags {target} clear. They are stable and out of danger.',
+  'runCarry': '{who} gets {target} over their shoulder and keeps going.',
+  'helpShot': '{who} arrives shooting and drops {enemy} before anyone sees where the shot came from.',
+  'helpShotSaves': '{who} arrives shooting and drops {enemy}, the one who put {target} down.',
+  'helpShotHit': '{who} arrives shooting and hits {enemy} hard before anyone sees where the shot came from.',
+  'helpShotSavesHit': '{who} arrives shooting and hits {enemy} hard, the one who put {target} down.',
+  'helpFalter': 'Help coming through the door throws off {enemies}. They lose their turn this round.',
+  // The arrival shot on a tower floor (2026-12-20, writer-reviewed): from the lift doors or the stairwell doorway the help just came
+  // through, in place of "arrives shooting" (core/fight.js helpArrives, b.inside.way). Through the stairwell door, helpFalter reads as it is.
+  'inside.helpShot.lift': '{who} fires from the lift doors and drops {enemy} before anyone turns round.',
+  'inside.helpShotSaves.lift': '{who} fires from the lift doors and drops {enemy}, the one who put {target} down.',
+  'inside.helpShotHit.lift': '{who} fires from the lift doors and hits {enemy} hard before anyone turns round.',
+  'inside.helpShotSavesHit.lift': '{who} fires from the lift doors and hits {enemy} hard, the one who put {target} down.',
+  'inside.helpShot.stairs': '{who} fires from the doorway and drops {enemy} before the door stops swinging.',
+  'inside.helpShotSaves.stairs': '{who} fires from the doorway and drops {enemy}, the one who put {target} down.',
+  'inside.helpShotHit.stairs': '{who} fires from the doorway and hits {enemy} hard before the door stops swinging.',
+  'inside.helpShotSavesHit.stairs': '{who} fires from the doorway and hits {enemy} hard, the one who put {target} down.',
+  // The lift is the van on a floor (2026-12-20, the inside-next mockup's part b; core/fight.js liftKey): the line keeps the van's key.
+  // A sniper through the glass (2026-12-20, the owner's pick of docs/mockups/2026-12-20-inside-after-lift/ part b; writer-reviewed): on a job's
+  // floor the long rifle's covering shot comes from the next tower (core/fight.js glassKey). A drone keeps the street's words.
+  'inside.overwatchHit': '{who} fires from the next tower and catches {enemy} through the glass.',
+  'inside.overwatchMiss': '{who} fires from the next tower and misses {enemy}. The glass cracks.',
+  'inside.overwatchCrack': "{who} fires from the next tower and cracks {enemy}'s armour through the glass.",
+  'inside.overwatchOut': '{who} fires from the next tower and puts {enemy} out of the fight.',
+  'inside.vanIn': 'The passenger lift reaches the floor: the planned way out. Everyone makes for it, and its doors close at the end of round {leaves}.',
+  'inside.vanEarly': 'The lift comes up early: it reaches the floor at the end of round {round}. This is the planned way out, not a new threat.',
+  'inside.runHeld': 'The lift doors stay open while they get {outside} in.',
+  'inside.end.runOut': 'Everyone made it into the lift, and anyone who went down was carried in.',
+  'inside.helpFalter.lift': 'Help coming out of the lift throws off {enemies}. They lose their turn this round.',
   'climbBack': '{who} climbs back out to reach {target}.',
   'vanEarly': 'The driver brings the {ride} in early: it arrives at the end of round {round}. This is the planned way out, not a new threat.',
   'vanIn': 'The getaway {ride} pulls in: the planned way out. Everyone makes for it, and it leaves at the end of round {leaves}.',
   'vanCantWait': 'The driver cannot wait any longer. Still outside: {outside}.',
   'vanHeld': 'The {ride} holds for {rounds} more rounds.',
+  'runHeld': 'The {ride} waits while they get {outside} aboard.',
   'overwatchCrack': "{who} takes a covering shot and cracks {enemy}'s armour.",
   'overwatchHit': '{who} takes a covering shot and catches {enemy}.',
   'overwatchMiss': '{who} takes a covering shot and misses {enemy}.',
@@ -215,6 +306,24 @@ export const FIGHT_TEXT = {
   'firstCrack': "{who} looses before anyone sees them: the arrow cracks {enemy}'s armour.",
   'firstOut': '{who} looses before anyone sees them, and {enemy} drops without a sound.',
   'firstMiss': "{who} looses before anyone sees them, but the arrow misses {enemy}.",
+  // The shotgun's cone (2026-12-16; Claude's drafts, the owner's to rewrite). The blast (from cover, or stepped out), then a line for each body
+  // in it past the aimed one ('cone'); the step out. {enemies}: everyone the cone takes, nearest first.
+  'coneBlast': '{who} fires the shotgun from cover at {enemies}.',
+  'coneBlastOut': '{who} fires the shotgun up close at {enemies}.',
+  'coneHit': 'The same blast catches {enemy}.',
+  'coneCrack': "The same blast rattles off {enemy}'s armour.",
+  'coneOut': 'The same blast drops {enemy}.',
+  'coneMiss': 'The spread goes wide of {enemy}.',
+  'stepOut': '{who} breaks cover and moves up on {enemy} with the shotgun.',
+  // The shotgun's pieces (2026-12-17; the skill-text-reviewer's wording of the Ability Lab's drafts). Slug: one shot past the plate in place of
+  // the spread. Knocked Back: the body the blast was aimed at, hit up close, has worse cover next round. Both Barrels: two blasts in one round.
+  'slugHit': '{who} fires a slug into {enemy}.',
+  'slugCrack': "{who}'s slug cracks {enemy}'s plate.",
+  'slugOut': "{who}'s slug drops {enemy}.",
+  'slugMiss': '{who} fires a slug, and it misses {enemy}.',
+  'knockedBack': "{who}'s blast knocks {enemy} back from their cover.",
+  'knockedRound': '{enemy} was knocked back, so their cover is a step worse this round.',
+  'bothBarrels': '{who} fires both barrels at {enemy}.',
   // The Liner (the laser blaster, 2026-12-10; Claude's drafts, the owner's to rewrite). Bank: the held beam banks off the body it landed
   // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge, and the round after it, when the Liner vents.
   'bankHit': "{who}'s beam banks off and burns into {enemy}.",
@@ -289,9 +398,13 @@ export const FIGHT_TEXT = {
   'blastOut': 'The burst takes {enemy} down too.',
   'refresh': '{who} drops {enemy} and the adrenaline hits: {move} is ready again.',
   'backupCalled': '{enemy} gets the call for backup out.',
+  'callsOne': '{enemy} makes a call, and one more {kind} is on the way.', // the White Paper Fan (2026-12-15)
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
   'enemyFled': 'The remaining hired guns break and run.',
+  'bossDownFled': '{enemy} is down, and the rest of them break and run.', // a big raid's boss (2026-12-15)
+  'bossDownFledDrones': '{enemy} is down, and the rest of them break and run. The drones fight on.',
+  'bossDown': '{enemy} is down.',
   'aura': '{who} keeps {target} steady enough to fight.',
   'aura.self': '{who} keeps themself steady enough to fight.', // Claude's draft, 2026-11-19 (the medic is the patient)
   'bleedOut': '{who} dies from their injuries.',
@@ -305,6 +418,22 @@ export const FIGHT_TEXT = {
   // Intent wording (what an order will do; {why} is the order behind it, filled by the screen)
   'intent.attack': '{who} attacks {enemy} ({why}).',
   'intent.closeIn': '{who} closes in on {enemy} ({why}).', // draft, 2026-12-01
+  // The shotgun (2026-12-16, drafts): the blast and who its cone takes, from cover or stepped out; the round moving up; and the call behind it.
+  'intent.cone': '{who} fires the shotgun at {enemy} from cover ({why}). The spread can hit {enemies}. {call}',
+  'intent.coneStep': '{who} leaves cover, moves up on {enemy} and fires from up close, standing in the open ({why}). The spread can hit {enemies}. {call}',
+  'intent.coneOut': '{who} fires the shotgun at {enemy} from up close, standing in the open ({why}). The spread can hit {enemies}. {call}',
+  'intent.slug': '{who} fires a slug at {enemy} ({why}). Range won’t weaken it, and armour plate won’t stop it.', // Slug (2026-12-17)
+  'view.barrels': 'With Both Barrels, the shotgun fires twice this round.', // Both Barrels (2026-12-17), after the cone's line
+  'intent.stepOut': '{who} leaves cover and moves up on {enemy} ({why}); they are in the open this round and fire next round. {call}',
+  'view.step.call': 'Their own call: the risk level and their health allow it.',
+  'order.step.call': 'Shotgun: their call',
+  'order.step.cover': 'Fire from cover',
+  'order.step.out': 'Step out',
+  'view.step.ordered': 'Your call.',
+  'view.step.cautious': 'Stays in cover: the crew is on Cautious.',
+  'view.step.hurt': 'Stays in cover: too hurt to step out.',
+  'view.step.few': 'Stays in cover: the group is too small to be worth stepping out for.',
+  'view.step.nomap': '',
   'intent.throw': '{who} throws the Frost Grenade at {enemies}, delaying their turns by a round ({why}).', // draft, 2026-12-11
   'threat.held': '{who}\'s Frost Grenade delays this enemy\'s turn by a round.', // draft, 2026-12-11
   'intent.throwTwice': '{who} throws the Frost Grenade at {enemies}. As a Grenadier, it goes off twice and freezes them: their shots this round are lost ({why}).', // draft, 2026-12-11
@@ -388,6 +517,7 @@ export const FIGHT_TEXT = {
   'end.wayOutPulled': 'With the hack finished, the crew broke off and got out.',
   'end.wayOutWon': 'The crew cleared the way out; every enemy was down or running.',
   'end.deadline': 'The hack ran out of time.',
+  'end.runOut': 'Everyone made it to the {ride}, and anyone who went down was carried aboard.',
   'end.leftBehind': 'The crew left {who} behind.',
   'end.gone': 'No one remained in the fight.',
   'end.lostRunner': 'The {ride} left without {who}.',
@@ -411,7 +541,7 @@ export const FIGHT_TEXT = {
   'dilemma.vanCantWait.goNow.tradeoff': 'The round still plays, so runners can board before the {ride} goes. Anyone not aboard by the end of it is left behind.',
   'dilemma.vanCantWait.hold': 'Hold the {ride}',
   'dilemma.vanCantWait.hold.tradeoff': 'The {ride} waits {rounds} more rounds. Anyone still outside can board in that time.',
-  'callin.deathsDoor': "{who} is at death's door. Fighting on could cost their life.",
+  'callin.deathsDoor': "{who} is at death's door. Fighting on with them still on the floor could cost their life.",
   'callin.pullBack': 'Pull back',
   'callin.intentLead': 'The crew is set to:',
   'callin.outside': 'Still outside: {outside}.',

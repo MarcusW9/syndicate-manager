@@ -21,11 +21,12 @@ import { templateById } from '../core/jobs.js';
 import { resolveDecision } from '../core/decisions.js';
 import { swearIn } from '../core/oath.js';
 import { money } from '../core/money.js';
-import { startMission, resolvePending, runBattle, handOffFight, pullBack, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
+import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
 import { fightTap, takeOrders } from './fightorders.js';
 import { fightScreenTap, takeFightChange } from './fightscreen.js';
+import { withBackupRead } from './backupread.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
-import { takeCall, letThemRun, takeCommand } from '../core/away.js';
+import { takeCall, letThemRun, takeCommand, letThemFight } from '../core/away.js';
 import { assignSlot, planKit, planLeaders } from './board.js';
 import { startPlan, jossPicks } from './plan.js';
 import { gearPlace } from './gear.js';
@@ -122,15 +123,17 @@ export function onClick(e) {
     case 'lore-tab': V.loreTab = id; break;
     case 'book-filter': V.bookFilter = id; break;
     case 'book-band': { const n = Number(id); V.bookBands = (V.bookBands ?? [1]).includes(n) ? V.bookBands.filter((x) => x !== n) : [...(V.bookBands ?? [1]), n]; break; }
-    case 'pyramid-open': V.pyramidOpen = Number(id); break; // the city pyramid: open a division's table (ui/pyramid.js)
+    case 'pyramid-open': V.pyramidOpen = Number(id); V.pyramidTableDue = true; break; // the city pyramid: open a division's table (ui/pyramid.js)
     case 'our-table': nav.clear(); goHome('tong'); V.tongsView = null; V.cityDistrict = null; V.pyramidOpen = null; break; // the Tong screen's rank: our division's table on City › Tongs (2026-12-09)
-    case 'tong-page': remember(action, id); goHome('tong'); V.tongsView = id; break;
+    // The Anchor's list is City's Runners tab (2026-12-15): a link to it ('book', from a name's page) changes tab, not a page.
+    case 'tong-page': if (id === 'book') { nav.clear(); V.screen = 'city'; V.cityTab = 'runners'; V.tongsView = null; V.cityDistrict = null; break; } remember(action, id); goHome('tong'); V.tongsView = id; break;
     // A free name or a name in a tong: its page, a scout trip (two days away), and signing (core/dossier.js).
-    case 'tong-name': remember(action, id); goHome('name'); V.tongsView = `name:${findCard(state, id)?.id ?? id}`; break;
+    case 'tong-name': remember(action, id); goHome('name'); V.tongsView = `name:${findCard(state, id)?.id ?? id}`; V.nameTab = t.dataset?.tab ?? null; break;
     case 'watch-send': { const [tongId, opId] = id.split('|'); return setState(sendWatch(state, tongId, opId)); } // E3: three days away, a read of a tong
     case 'scout-send': { const [name, opId] = id.split('|'); return setState(sendScout(state, name, opId)); }
-    // A name in Crew › Leads (also the "View in Leads" shortcut on a City profile): scouting, what it would take, Sign.
-    case 'lead-name': remember(action, id); goHome('leadName'); V.leadName = findCard(state, id)?.id ?? id; V.openRecruitId = null; V.openOperativeId = null; break;
+    // A name in Crew › Leads (and from a message's name link): the name's page, opened on its Deal (ui/tongs.js namePage).
+    case 'lead-name': remember(action, id); goHome('leadName'); V.leadName = findCard(state, id)?.id ?? id; V.nameTab = t.dataset?.tab ?? null; V.openRecruitId = null; V.openOperativeId = null; break;
+    case 'name-tab': V.nameTab = id; break; // a name's page: Overview · Deal · Career (2026-12-16)
     case 'sign-name': { // signed: their page is gone, so go back to where it was opened from (past any page of theirs)
       const next = signCard(state, id);
       if (next !== state) {
@@ -150,6 +153,14 @@ export function onClick(e) {
     case 'open-message': {
       // Wide screens show the list beside the message, so reading the next one must not jump to the top
       // (playtest, 2026-11-09). Narrow ones swap the list for the message, which does start at the top.
+      if (V.screen === 'mail') { // read in the Inbox tab: a selection, no Back stack (the list is the way round)
+        V.openMessageId = id; V.reportPage = 0;
+        const m = state.inbox.find((x) => x.id === id);
+        if (m?.type === 'report' && !m.read && m.timeline?.orders) V.playReportId = id;
+        if (m?.type === 'report' && !m.read) V.lootRevealId = id;
+        if (m && !m.read) return setState(markRead(state, id));
+        break;
+      }
       const sideBySide = V.screen === homeOf('message') && !!window.matchMedia?.(WIDE_QUERY).matches;
       // Another message while one is already open beside the list replaces it: Back and ✕ go to where you were before the
       // first, not through every message read (owner, 2026-11-28: "after clicking on many of them in a row it doesn't close").
@@ -389,7 +400,7 @@ export function onClick(e) {
       V.readMemo = null; V.readBefore = null; // a fresh plan: nothing to compare with yet
       V.whyOpen = false; // the bar starts with one line on every job
       V.jossSig = null;
-      V.plan = { jobId: id, crew: [], approach: 'stealth', orders: 'steady', callIn: 'risky', mode: 'away',
+      V.plan = { jobId: id, crew: [], approach: 'stealth', orders: 'steady', callIn: 'risky', mode: 'away', watchFights: true, // call me to watch fights: on by default (owner, 2026-12-14)
         overwatch: null, kit: null, wheels: null, standby: null, leader: null, chairLeads: false, reading: null };
       if (job) startPlan(job);
       break;
@@ -417,6 +428,8 @@ export function onClick(e) {
       nav.clear(); if (action === 'buzz-in') { V.screen = 'jobs'; V.plan = null; V.sidePlan = null; } else { V.screen = 'inbox'; V.openMessageId = id; }
       return setState(markRead(state, id));
     }
+    case 'choice-pick': V.choicePick = V.choicePick === id ? `${id.split('|')[0]}|` : id; break; // light a decision's row; its button does the choice (ui/choicecard.js)
+    case 'mail-filter': V.mailFilter = id; break; // the Inbox tab's chip (2026-12-16)
     case 'inbox-filter': V.inboxUnread = id === 'unread'; break;
     case 'joss-fold': V.jossFoldedDay = V.jossFoldedDay === state.day ? null : state.day; break;
     case 'next-up': V.upcomingDue = true; break;
@@ -457,6 +470,7 @@ export function onClick(e) {
     }
     case 'orders': V.plan.orders = id; break;
     case 'callin': V.plan.callIn = id; break;
+    case 'watchfights': V.plan.watchFights = id === 'on'; break;
     case 'mode': V.plan.mode = id; break; // send them away, or watch live (DESIGN.md 2026-11-04)
     case 'kit': V.plan.kit = id; break;
     case 'open-side': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { taskId: id, crew: [] }; break;
@@ -538,17 +552,18 @@ export function onClick(e) {
       V.plan = null;
       return setState(next);
     }
-    case 'step': return setState(autoStep(state)); // the next thing the crew does on its own (core/autorun.js)
+    case 'step': return withBackupRead(state, () => state, () => setState(autoStep(state))); // the next thing the crew does on its own (core/autorun.js)
     case 'watch-pause': return togglePause(state);
     case 'watch-speed': return toggleSpeed(state, id);
     case 'watch-latest': return showLatest();
     case 'pending': return setState(resolvePending(state, id));
+    case 'backup-pick': V.backup = { ...(V.backup ?? {}), pick: id }; render(); return; // the backup call's pick, a draft until its key (ui/jobscreen.js renderWayOut)
     // Command fights (ui/fightorders.js): pick, target and order are the player's draft; the rest play the round.
     case 'fight-sel': case 'fight-edit': case 'fight-target': case 'fight-clear': case 'fight-order': case 'fight-pull-ask': case 'fight-pull-no': case 'fight-rules': case 'fight-more': case 'fight-log':
       fightTap(state.activeMission, action, { id, kind: t.dataset.kind, target: t.dataset.target });
       break;
     // Engine 2's screen (ui/fightscreen.js): the draft is an order or two and a risk level; Next round plays on them.
-    case 'fs-panel': case 'fs-sel': case 'fs-order': case 'fs-clear': case 'fs-risk': case 'fs-pull-ask': case 'fs-pull-no':
+    case 'fs-panel': case 'fs-sel': case 'fs-order': case 'fs-clear': case 'fs-step': case 'fs-risk': case 'fs-pull-ask': case 'fs-pull-no':
       fightScreenTap(state.activeMission, action, { id, duty: t.dataset.duty, target: t.dataset.target });
       break;
     // The live battle view's pace (ui/fightscreen.js fightPace): Fast or Watch, a viewing preference; Resolve is fs-handoff.
@@ -556,6 +571,7 @@ export function onClick(e) {
     case 'fs-next': return setState(runBattle(state, takeFightChange(state.activeMission)));
     case 'fs-handoff': return setState(runBattle(handOffFight(state), takeFightChange(state.activeMission)));
     case 'fs-pull': takeFightChange(state.activeMission); return setState(pullBack(state));
+    case 'fs-help': return setState(sendHelp(state)); // a big raid's Send for help (2026-12-15); the draft orders stay for Next round
     case 'fight-go': return setState(runBattle(state, takeOrders()));
     case 'fight-auto': takeOrders(); return setState(runBattle(state, {}));
     case 'fight-hand-off': takeOrders(); return setState(runBattle(handOffFight(state), {}));
@@ -566,6 +582,7 @@ export function onClick(e) {
     case 'finale-close': closeFinale(); return;
     // Away crews calling in (core/away.js): take the call, then hand it back or take command.
     case 'take-call': V.openMessageId = null; return setState(takeCall(state, id));
+    case 'let-fight': V.openMessageId = null; return setState(letThemFight(state, id)); // a fight call let go (2026-12-14): they fight it on their orders
     // A warned raid's plan, set from its card or the one-off fixer call (the call is still made at the door).
     case 'raid-post': { const [rid, slot] = id.split('|'); return setState(cycleRaidPost(state, rid, slot)); }
     case 'raid-plan': { const [rid, plan] = id.split('|'); return setState(setRaidPlan(state, rid, plan)); }
@@ -574,7 +591,9 @@ export function onClick(e) {
       return setState(markRaidCallSeen(plan === 'later' ? state : setRaidPlan(state, rid, plan)));
     }
     // The heat chip and Today's priority line: the raid's card, on City › Map.
-    case 'raid-open': remember(action, id); goHome('district'); V.tongsView = null; V.cityDistrict = id; V.raidCardDue = id; break;
+    case 'raid-open': remember(action, id); goHome('district'); V.tongsView = null; V.cityDistrict = id; V.raidCardDue = id;
+      // Its card is the warning's own page: seen there, the warning stops waiting on Today (ui/nav.js raidWarningWaiting).
+      return setState(markRead(state, state.inbox.find((m) => m.kind === 'raid-warning' && m.payload?.district === id && !m.read)?.id));
     case 'raid-pay': return setState(payOffRaid(state, id)); // pay the police off before the day (core/raids.js)
     // A raid at the door, answered from Ops: its call is a message on Today.
     case 'raid-answer': { remember(action, id); V.screen = homeOf('message'); V.openMessageId = id; return setState(markRead(state, id)); }
@@ -647,7 +666,7 @@ export function onClick(e) {
 }
 
 /** The planning screen's squad options for startMission / sendOff. */
-const planOpts = () => ({ overwatch: V.plan.overwatch ? { id: V.plan.overwatch, kit: planKit(V.plan, state.crew.find((o) => o.id === V.plan.overwatch)) } : null, van: V.plan.wheels ?? null, callIn: V.plan.callIn ?? 'risky', orders: V.plan.orders ?? 'steady',
+const planOpts = () => ({ overwatch: V.plan.overwatch ? { id: V.plan.overwatch, kit: planKit(V.plan, state.crew.find((o) => o.id === V.plan.overwatch)) } : null, van: V.plan.wheels ?? null, callIn: V.plan.callIn ?? 'risky', orders: V.plan.orders ?? 'steady', watchFights: V.plan.watchFights !== false,
   ...(() => { const l = planLeaders(V.plan, state.crew); return { leader: l.inside, chair: l.chair }; })() }); // the Command strip (slice 3)
 
 export function onImportFile() {

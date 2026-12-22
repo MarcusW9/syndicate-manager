@@ -10,7 +10,9 @@ import { isFresh, houseGuess, ageWord } from '../src/core/intake.js';
 import { peakBand } from '../src/core/pyramid.js';
 import { approachFor, signCard } from '../src/core/dossier.js';
 import { renderTongs } from '../src/ui/tongs.js';
-import { pyramidBlock } from '../src/ui/pyramid.js';
+import { pyramidParts } from '../src/ui/pyramid.js';
+// The pyramid's own panels (the pyramid and the table) carry places and points; the rest of its column must still read without a digit.
+const withoutPyramid = (st, html) => Object.values(pyramidParts(st) ?? {}).reduce((h, part) => h.replace(part, ' '), html);
 import { INTAKE, ORIGINS } from '../src/data/intake.js';
 import { PYRAMID } from '../src/data/pyramid.js';
 
@@ -138,7 +140,7 @@ test('City › Tongs lists the new names without a digit; ages are words; the ta
     const v = rivalView(s);
     assert.ok(v.intake.length > 0);
     for (const n of v.intake) { assert.doesNotMatch(JSON.stringify([n.age, n.origin, n.word]), /\d/); assert.ok([null, 'buzz', 'watch'].includes(n.talk)); }
-    const html = renderTongs(s).replace(pyramidBlock(s), ' ').replace(/<[^>]+>/g, ' ');
+    const html = withoutPyramid(s, renderTongs(s)).replace(/<[^>]+>/g, ' ');
     assert.match(html, /New on the street/);
     assert.doesNotMatch(html.replace(/&#\d+;/g, ''), /\d/);
   }

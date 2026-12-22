@@ -55,6 +55,7 @@ test('the dispatcher is the default Today: framed Needs you, the urgent card say
   assert.match(html, /class="dsp-day is-today[^"]*" aria-current="date"/, 'today is marked');
   const { answers } = dispatchPrimary(s);
   assert.match(html, new RegExp(`data-action="open-message" data-id="${call.id}" aria-describedby="dispatch-caption">\\s*<span class="continue__label">Review decisions \\(${answers}\\)`), 'the main button reviews decisions, the urgent one first');
+  assert.match(html, /class="btn btn--primary continue continue--dispatch continue--review /, 'Review decisions is the red outline (the red key in the reader is the solid one)');
   assert.match(html, /id="dispatch-caption">Opens /, 'and the line under the day says what it will do');
   assert.equal(Number(html.match(/aria-label="(\d+) waiting on you"/)[1]), decisionCount(s), "Today's badge counts as the desk does");
   assert.doesNotMatch(html, /class="ticker"/, 'The Word is in the feed, not a ticker');
@@ -84,7 +85,7 @@ test('the week marks only what costs you if ignored: the bills with their amount
   if (toSun > 0) {
     const { total, wages, rent } = billDue(s);
     assert.match(week, new RegExp(`data-action="week-bills"[^>]*>[^<]*<span aria-hidden="true">◆ </span><span class="dsp-day__long">Bills </span>${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the bills cell carries the amount');
-    assert.doesNotMatch(html, /class="week__note/, 'the top bar does not repeat the bills while they are covered');
+    assert.match(html, /class="week__note">[^<]*due Sun/, 'the top bar says what Sunday costs (the days are Today\'s row, not the bar\'s)');
     app.click('week-bills');
     html = app.html();
     assert.match(html, /class="dsp-billpop"/);
@@ -130,31 +131,29 @@ test('Save › Look › Today switches between the dispatcher, the desk and the 
 
 // Owner, 2026-11-28: Today on a desktop should fit one screen. The week's days are drawn in the top bar too (CSS shows them there
 // from 1100px), and On the board is a slide in the feed, a departure board of up to four jobs, each a tap to plan, not its own list.
-test('the board is a slide in the feed with up to four jobs, and the top bar carries the week on Today', async () => {
+test('the board is a slide in the feed with up to four jobs, and the week is a row on Today only', async () => {
   const s = quiet();
   s.jobs = [];
   for (const t of ['clinic', 'warehouse', 'quiet_hours', 'protection', 'data_pull']) addOffer(s, t);
   const app = await boot({ state: s });
   app.click('nav', 'inbox');
   const html = app.html();
-  assert.match(html, /class="topbar__dspweek"[\s\S]*?class="dsp-days"/, 'the week in the top bar');
+  assert.match(html, /class="dsp-week"[\s\S]*?class="dsp-days"/, 'the week is a row on Today');
+  assert.doesNotMatch(html, /topbar__dspweek/, 'and not in the top bar');
   assert.match(html, /class="dfeed__title[^"]*">On the board</, 'On the board is a feed slide');
   const rows = html.match(/class="dboard__row[^"]*" data-action="open-job"/g) ?? [];
   assert.equal(rows.length, 4, 'four jobs on the board slide');
   assert.match(html, /1 more on the board · All jobs ›/, 'the rest behind All jobs');
   assert.doesNotMatch(html, /class="dsp-list" aria-label="On the board"/, 'no separate On the board list');
-  // Owner, 2026-12-10 ("this header is not there on the other tabs"): the week is in the top bar on every tab, one bar everywhere,
-  // in place of the seven week blocks; Today draws no week row of its own.
-  assert.equal((html.match(/class="dsp-days"/g) ?? []).length, 1, 'one week on Today, the top bar\'s');
+  // Owner, 2026-12-16 ("takes up visual attention but I don't use it often"): the days left the top bar (it had them on every tab
+  // since 2026-12-10); Today draws them as a row, and every other tab's bar has the seven blocks and the bills note.
+  assert.equal((html.match(/class="dsp-days"/g) ?? []).length, 1, 'one week on Today');
   for (const tab of ['crew', 'city', 'tong', 'jobs']) {
     app.click('nav', tab);
     const h = app.html();
-    assert.match(h, /class="topbar__dspweek"[\s\S]*?class="dsp-days"/, `the week in the top bar on ${tab}`);
-    assert.doesNotMatch(h, /class="week" role="img"/, `no week blocks beside it on ${tab}`);
+    assert.doesNotMatch(h, /topbar__dspweek|class="dsp-days"/, `no days in the top bar or the page on ${tab}`);
+    assert.match(h, /class="week" role="img"/, `the bar's week blocks on ${tab}`);
   }
-  app.click('today-layout', 'desk');
-  app.click('nav', 'inbox');
-  assert.doesNotMatch(app.html(), /topbar__dspweek/, 'the desk draws its own week, so the top bar keeps its blocks there');
 });
 
 // Owner, 2026-11-29/30: Older news did nothing on wide screens, and the rows said too little. Each update row carries its first
@@ -230,4 +229,102 @@ test('the rail folds to icons and back, kept on the device', async () => {
   assert.match(app.html(), /aria-label="Widen the sidebar"/);
   app.click('nav-fold');
   assert.match(app.html(), /aria-label="Narrow the sidebar to icons"/, 'and back');
+});
+
+// Owner, 2026-12-16: Today and Inbox split on wide screens. The Inbox tab (screen 'mail') is every message beside a reader; a phone has
+// no such tab, so its Today still does the job. The attention pill sits on Inbox on a wide screen (CSS shows one of the two).
+test('the Inbox tab lists every message beside a reader, filters them, and reads one in place', async () => {
+  const s = callWaiting();
+  const app = await boot({ state: s });
+  globalThis.matchMedia = () => ({ matches: true }); // a wide screen
+  app.click('nav', 'mail');
+  assert.equal(app.tab(), 'mail', 'the Inbox tab is lit');
+  let html = app.html();
+  assert.match(html, /<div class="mail">/, 'the Inbox page');
+  assert.equal((html.match(/class="mail__row[ "]/g) ?? []).length, s.inbox.length, 'every message is a row');
+  assert.match(html, /data-id="mail" /, 'the Inbox button is in the nav');
+  assert.match(html, /Pick a message to read it here/, 'nothing open until one is picked');
+  const first = s.inbox[0];
+  app.click('open-message', first.id);
+  html = app.html();
+  assert.equal(app.tab(), 'mail', 'reading a message stays on the Inbox tab');
+  assert.doesNotMatch(html.slice(html.indexOf('<div class="mail">')), /data-action="msg-close"/, 'a selection, not a page: no close button');
+  assert.match(html, new RegExp(`data-msg="${first.id}"`), 'the message is in the reader');
+  app.click('mail-filter', 'todo');
+  html = app.html();
+  const todo = s.inbox.filter((m) => m.id === first.id || !m.read || m.resolved === false).length;
+  assert.ok((html.match(/class="mail__row[ "]/g) ?? []).length <= todo + 1, 'the To do chip narrows the list');
+  assert.match(html, /aria-pressed="true"[^>]*>To do/, 'the chip is on');
+  // Today is unchanged: its own reader opens in place, and the sidebar has both buttons.
+  app.click('nav', 'inbox');
+  assert.equal(app.tab(), 'inbox');
+  assert.match(app.html(), /class="dispatch[ "]/, 'Today is still the dispatcher');
+  globalThis.matchMedia = () => ({ matches: false });
+});
+
+test('a phone has no Inbox tab: the page falls back to Today', async () => {
+  const app = await boot({ state: callWaiting() });
+  app.click('nav', 'mail'); // matchMedia is false: narrow
+  assert.match(app.html(), /class="dispatch[ "]/, 'Today draws instead');
+  assert.doesNotMatch(app.html(), /<div class="mail">/);
+});
+
+// Owner, 2026-12-22 (A of docs/mockups/2026-12-22-today-priority/): too much on Today fought for attention. The call leads, then the raid,
+// then loot as one row; reports sit under the frame; a job shows once while its report waits; a planned raid goes quiet.
+test('Needs you is in priority order: the call, the raid, loot as a row, and reports under the frame', async () => {
+  const s = callWaiting();
+  const { followHome } = await import('../src/core/raids.js');
+  const { makeItem } = await import('../src/core/gear.js');
+  const district = s.halls[0].district;
+  s.raidCallSeen = true;
+  followHome(s, district, undefined, 'bad'); // unshifted: the raid warning is newer than the call
+  const item = { ...makeItem(s, 'picks', 'standard'), unseen: true };
+  s.stash = [...(s.stash ?? []), item];
+  const ids = s.crew.slice(0, 1).map((o) => o.id);
+  s.inbox.push({ id: 'r-seal', type: 'report', day: s.day, subject: 'Seal', body: '', read: false, back: { crewIds: ids, pay: 1500, away: true, templateId: 'eyes_on_the_seal' } },
+    { id: 'talk-1', type: 'rumour', day: s.day, subject: 'A clean job', body: 'People are talking about the Eyes on the Seal run.', read: false });
+  const call = s.inbox.find((m) => m.kind === 'callin' && !m.resolved);
+  const warning = s.inbox.find((m) => m.kind === 'raid-warning');
+  assert.equal(dispatchPrimary(s).first.id, call.id, 'a call comes before a raid warning');
+  const app = await boot({ state: s });
+  const { V } = await import('../src/ui/view.js');
+  V.openMessageId = null; V.deskAllNews = false; app.click('nav', 'inbox');
+  let html = app.html();
+  const order = ['class="dsp-urgent ', 'threatline"', 'class="lootrow"', 'class="dsp-reports"'].map((x) => html.indexOf(x));
+  assert.ok(order.every((x) => x > 0) && order.every((x, i) => !i || x > order[i - 1]), `in order: ${order}`);
+  assert.match(html, /outnow is-raid threatline/); assert.match(html, /Set a plan&nbsp;›/);
+  assert.doesNotMatch(html, new RegExp(`dsp-row[^>]*data-action="open-message" data-id="${warning.id}"`), 'the raid is its line, not a decision row too');
+  assert.match(html, /Review decisions \(2\)/); assert.match(html, /then the raid\./);
+  assert.doesNotMatch(html, /Where they went today/, 'its report is on the screen already');
+  assert.doesNotMatch(html, /A clean job/, 'and so is the talk about it');
+  app.click('raid-open', district);
+  app.click('nav', 'inbox');
+  html = app.html();
+  assert.match(html, /Review decisions \(1\)/, 'looked at, the raid no longer holds the main button');
+  assert.match(html, /outnow is-raid threatline/, 'but it stays red until it has a plan');
+  app.click('raid-plan', `${warning.payload.raidId}|hold`);
+  app.click('nav', 'inbox');
+  html = app.html();
+  assert.match(html, /outnow is-planned threatline/); assert.match(html, /Change&nbsp;›/);
+  app.click('open-message', 'r-seal'); app.click('msg-close');
+  html = app.html();
+  assert.match(html, /Where they went today/, 'read, the job moves to the feed');
+  assert.match(html, /A clean job/);
+  app.click('gear-seen');
+  assert.doesNotMatch(app.html(), /class="lootrow"/, 'the ✕ hides the loot row');
+});
+
+test('a fight call\'s card says who against how many in a line, with a +1 for a fourth face', async () => {
+  const s = callWaiting();
+  const call = s.inbox.find((m) => m.kind === 'callin' && !m.resolved);
+  Object.assign(call, { blocking: false, payload: { ...call.payload, fight: true }, body: 'The long text.' });
+  const am = s.awayJobs[0].mission;
+  am.crewIds = s.crew.slice(0, 4).map((o) => o.id);
+  am.battle = { ...(am.battle ?? {}), enemies: [{ id: 'e1' }, { id: 'e2' }, { id: 'e3' }] };
+  const app = await boot({ state: s });
+  const { V } = await import('../src/ui/view.js');
+  V.openMessageId = null; app.click('nav', 'inbox');
+  const html = app.html();
+  assert.match(html, /against 3 enemies\. If you carry on, they fight it on their own orders\./);
+  assert.match(html, /class="dsp-urgent__plus">\+1</);
 });

@@ -3,7 +3,8 @@
 // played job (mission.js); the orders only decide which choice to take.
 //
 // Death rule: a hands-off crew never pushes on. At any critical state it extracts, and at death's
-// door in a fight it pulls back, so a hands-off job can't kill anyone (DESIGN.md, 2026-10-26).
+// door in a fight it pulls back, or (steady once a fight, committed every time; 2026-12-15) drags the
+// runner into cover, stable, and fights on one short, so a hands-off job can't kill anyone (DESIGN.md, 2026-10-26).
 // A crew out that calls you in (callIn 'risky' or 'every') brings a critical to you instead.
 //
 // Timing: sendOff starts the job and sets it aside (state.awayJobs, save v17) with the crew
@@ -14,7 +15,7 @@
 // on its own; needsPlayer says when the run waits for the player (a call-in).
 
 import { templateById } from './jobs.js';
-import { fightAnswer } from './runfight.js';
+import { fightAnswer, clearedIn } from './runfight.js';
 import { crisisOdds, chooseOption, revealBeat, resolveCritical, currentStep, startMission, enterZone, runIncident, runBattle, followStops, resolvePending, describePending, RISKY_BELOW, dyingIds } from './mission.js';
 import { ordersDecision } from './incidents.js';
 import { statLabel, judgementWord } from '../data/stats.js';
@@ -118,6 +119,10 @@ export function needsPlayer(state) {
   if (dayDone(am)) return true; // an away job has done today's share: it waits for tomorrow (or for you to hand it back)
   // A long job you chose to watch (2026-11-24, watchOff): the crew calls you at each stop and at the job itself, on its day.
   if (am.watch && am.away && !am.away.command && currentStep(am)?.type === 'stop' && am.away.calledAt !== am.step) return true;
+  // A fight starting on a crew that calls you to watch fights (2026-12-14): it waits until you watch it or let them fight it.
+  if (fightCallDue(am)) return true;
+  // A fight you took the call for waits for your orders each round, as a fight under your command does (Auto fight hands it back).
+  if (currentStep(am)?.type === 'battle' && am.battle?.watch && !am.battle.auto && !am.pending && !am.critical) return true;
   if (am.callIn === 'never') return false;
   if (am.critical || am.pending) return true;
   // Command fights (2026-10-30): a fight waits for your orders each round, unless you left it to the
@@ -128,6 +133,13 @@ export function needsPlayer(state) {
   if (currentStep(am)?.type !== 'crisis') return false;
   return wouldCall(state) && !leadTakes(state);
 }
+
+/**
+ * Does an away crew want to call you to watch the fight they are about to start (2026-12-14)? Only a crew sent with
+ * watchFights, only a fight nobody has answered for yet, and never one already under your command or on auto.
+ */
+export const fightCallDue = (am) => Boolean(am?.watchFights && am.away && !am.away.command && !am.done && !am.pending && !am.critical
+  && currentStep(am)?.type === 'battle' && am.battle && !am.battle.end && !am.battle.asked && !am.battle.auto);
 
 /** Would this crisis go to the player under the call-in rule (before any lead takes it)? */
 function wouldCall(state) {
@@ -217,7 +229,8 @@ function takeStep(s) {
     return resolveCritical(s, 'extract');
   }
   if (am.pending) {
-    const { id, why } = am.pending.kind === 'dilemma' ? fightAnswer(am) : ordersDecision(am.pending.kind, orders, { standby: !!describePending(s).standby });
+    const view = describePending(s, { risks: orders !== 'committed' }); // a committed crew runs whatever the risks
+    const { id, why } = am.pending.kind === 'dilemma' ? fightAnswer(am) : ordersDecision(am.pending.kind, orders, { standby: !!view.standby, canClear: view.choices.some((c) => c.id === 'clear'), cleared: clearedIn(am.battle), backup: view.backup ?? null });
     am.nextWhy = why;
     return resolvePending(s, id);
   }
@@ -271,6 +284,9 @@ export function sendOff(prev, jobId, crewIds, approach, ordersId, opts = {}) {
   const am = s.activeMission;
   const tpl = templateById(am.templateId);
   am.orders = ORDERS[ordersId] ? ordersId : 'steady';
+  // Call me to watch fights (2026-12-14, save v129; DESIGN.md): when a fight starts, the crew calls and the player may watch it or let them
+  // fight it. Off unless asked for here (the plan asks for it by default, ui/actions.js); a fight let go plays exactly as before.
+  am.watchFights = Boolean(opts.watchFights);
   am.startedDay = s.day;
   am.away = { beats: 0 }; // beats reached so far (core/away.js)
   const days = am.days ?? tpl.days;

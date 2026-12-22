@@ -20,12 +20,13 @@
 //         'up' | 'approaching' | 'down' | 'fled' (enemies).
 // Unit ids: a runner's own id; an enemy's is enemyUnit(n), 'e:<n>'.
 
-import { fightSpots, siteRects, BLOCK } from './fightspots.js';
+import { fightSpots, siteRects, siteWalls, wallsAllow, doorways, BLOCK } from './fightspots.js';
 import { siteHeight } from '../data/sites.js';
 import { carried } from './gear.js';
 import { SPECIAL_LOOK_RULES, SPECIAL_LOOK_DEFAULT, CLOSE_WEAPON_LOOKS } from '../data/fightLooks.js';
 import { TIERS, BASE_TIER } from '../data/gear.js';
 import { hash01 } from './rng.js';
+import { FIGHT } from '../data/fights.js';
 
 /**
  * How the stage draws this runner's special move (data/fightLooks.js SPECIAL_LOOK_RULES: their gear's archetype first,
@@ -106,6 +107,8 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
   const W = 360;
   const H = siteHeight(site);
   const blocks = siteRects(site).filter((r) => BLOCK.has(r.cls));
+  const walls = siteWalls(site); // an inside floor's walls (core/fightspots.js): a derived spot stays on its side of them
+  const doors = doorways(walls);
   const C = s.anchors.crew;
   const E = s.anchors.guards;
   const d = unit(sub(E, C));
@@ -115,12 +118,13 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
     && !blocks.some((r) => p[0] > r.x - 4 && p[0] < r.x + r.w + 4 && p[1] > r.y - 4 && p[1] < r.y + r.h + 4)
     && all().every((q) => len(sub(p, q)) >= NEAR);
   // A container's end: from each full spot, a step further along the cover. Standing there, half of you shows.
-  const derive = (list) => {
+  const off = site.fight?.keepOff; // a job's floor (lay 3): no enemy spot by the crew's lift (core/fightspots.js), derived ones included
+  const derive = (list, anchor, keep = () => true) => {
     const out = [];
     for (const x of list.filter((y) => y.cover === 'full')) {
       for (const k of [1, -1]) {
         const p = round([x.at[0] + across[0] * END * k, x.at[1] + across[1] * END * k]);
-        if (free(p)) { const spot = { at: p, cover: 'half', derived: true }; out.push(spot); list.push(spot); }
+        if (free(p) && keep(p) && wallsAllow(walls, anchor, p, doors)) { const spot = { at: p, cover: 'half', derived: true }; out.push(spot); list.push(spot); }
       }
     }
     return out;
@@ -128,15 +132,20 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
   const crew = s.crew.map((x) => ({ ...x }));
   const guards = s.guards.map((x) => ({ ...x }));
   s.crew = crew; s.guards = guards; // free() reads the lists as they grow
-  derive(crew);
-  derive(guards);
-  // The enemies come in from beyond their post (straight on from the line of fire) and from the nearer side.
+  derive(crew, C);
+  derive(guards, E, (p) => !off || len(sub(p, off.at)) >= off.r);
+  // The enemies come in from beyond their post (straight on from the line of fire) and from the nearer side. On an inside floor
+  // (core/towerfloor.js, site.fight) they come by the floor's own ways in (the service lift and a stair), and the runner sent for
+  // comes by the floor's help door (core/runfight.js stageOf), not from the map's edge.
   const side = across[0] * (E[0] - W / 2) + across[1] * (E[1] - H / 2) >= 0 ? across : [-across[0], -across[1]];
-  const entrances = [edgeFrom(E, d, W, H), edgeFrom(E, side, W, H)];
+  const F = site.fight;
+  const entrances = F?.entrances?.length ? F.entrances.map((p) => [...p]) : [edgeFrom(E, d, W, H), edgeFrom(E, side, W, H)];
   const pts = site.points ?? {};
   return {
     zone, crew, guards, anchors: s.anchors, entrances,
     van: pts.van ?? site.paths?.in?.[0] ?? C, perch: pts.perch ?? null, target: pts.target ?? null,
+    ...(F?.helpDoor ? { helpDoor: [...F.helpDoor] } : {}),
+    ...(F?.glass ? { glass: F.glass.map((p) => [...p]) } : {}), // a job's floor (lay 3): the pane the sniper fires through (ui/fightstage.js)
   };
 }
 
@@ -144,6 +153,17 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
 export const stageNeed = (crew) => ({ crew: crew + 3, guards: 12 });
 
 const ORDER = ['full', 'half', 'open'];
+
+const samePlace = (p, q) => !!p && !!q && p[0] === q[0] && p[1] === q[1];
+
+/** The panes of these spots (core/fightspots.js `pane`: a spot just inside a glass room's glass), each once: [[x, y], ...]. */
+export function paneSpots(spots) {
+  const out = [];
+  for (const x of [...(spots?.crew ?? []), ...(spots?.guards ?? [])]) if (x.pane && !out.some((p) => samePlace(p, x.at))) out.push(x.at);
+  return out;
+}
+/** Has the pane at this place been shot out (core/fight.js b.panes)? Its spot gives no cover for the rest of the fight. */
+export const paneBroken = (b, at) => (b?.panes ?? []).some((p) => samePlace(p, at));
 
 /**
  * Where everyone stands now: a pure read of the fight. spots: b.spots (stageSpots). Runners by seat, then enemies by
@@ -155,6 +175,10 @@ const ORDER = ['full', 'half', 'open'];
  * moving, not portraits standing still. The cover stays the rules'. Bodies, the runner being protected, a hall's post and
  * enemies still coming in keep their place and are placed first, so a body never moves. The rules (the turret's nearest
  * raider) read the layout without it.
+ *
+ * Glass (2026-12-21, core/fight.js): a broken pane's spot (b.panes) takes nobody. Whoever was behind it (`glass`, the spot) stands
+ * there in the open until they take cover again. Where the floor has panes, the places the round's rules read them from are kept
+ * (b.places, this round only) and drawn as they were, so the picture and the pane that breaks never disagree.
  */
 export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
   if (!spots) return null;
@@ -166,7 +190,7 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
   const place = (sideName, cover, pref, shift = 0) => {
     const list = spots[sideName];
     const tryCover = (c) => {
-      const idx = list.map((x, i) => i).filter((i) => list[i].cover === c);
+      const idx = list.map((x, i) => i).filter((i) => list[i].cover === c && !(list[i].pane && paneBroken(b, list[i].at)));
       if (!idx.length) return null;
       for (let k = 0; k < idx.length; k++) { const i = idx[(pref + shift + k) % idx.length]; if (!taken[sideName].has(i)) return i; }
       return null;
@@ -189,6 +213,21 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     return { at: list[i].at, spot: i, side: sideName, cover, mark, derived: !!list[i].derived };
   };
   const lerp = (p, q, t) => round([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+  // Kept places (b.places, this round): reserved before anyone else is placed. Theirs while their cover is what it was.
+  const kept = {};
+  const inOpenAtGlass = (f) => !!f.glass && f.cover === 'open';
+  if (bound && b.places?.round === b.round) {
+    for (const [id, f] of [...b.runners.map((r) => [r.id, r]), ...b.enemies.map((e) => [enemyUnit(e.n), e])]) {
+      const at = b.places.units[id];
+      if (!at || f.cover !== at[2] || f.fled || f.aboard || (f.withdrawn && !f.dead) || inOpenAtGlass(f)) continue;
+      const [side, i] = at;
+      const x = spots[side]?.[i];
+      if (!x || taken[side].has(i) || (x.pane && paneBroken(b, x.at))) continue;
+      taken[side].add(i);
+      kept[id] = { at: x.at, spot: i, side, cover: f.cover, mark: x.cover !== f.cover && f.cover !== 'open' ? f.cover : null, derived: !!x.derived };
+    }
+  }
+  const atGlass = (side, f) => ({ at: [...f.glass], spot: null, side, cover: 'open', mark: null, derived: false });
 
   // The protected runner first (the tech holds the best spot for the work), then by seat.
   // Bounding: who moves this round, and how far along their cover's spots.
@@ -200,8 +239,8 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     if (r.aboard) { units[r.id] = { at: spots.van, spot: null, side: null, cover: 'open', mark: null, derived: false, stance: 'aboard' }; continue; }
     // A runner on a hall's post (a raid, core/raids.js) holds that very spot while their cover is the post's.
     const post = r.post && r.spot != null && spots.crew[r.spot]?.cover === r.cover && !taken.crew.has(r.spot) ? r.spot : null;
-    if (post != null) taken.crew.add(post);
-    const p = post != null ? { at: spots.crew[post].at, spot: post, side: 'crew', cover: r.cover, mark: null, derived: false } : place('crew', r.cover, r.seat, boundsR(r) ? shiftOf(r.id) : 0);
+    if (post != null && !inOpenAtGlass(r)) taken.crew.add(post);
+    const p = inOpenAtGlass(r) ? atGlass('crew', r) : kept[r.id] ?? (post != null ? { at: spots.crew[post].at, spot: post, side: 'crew', cover: r.cover, mark: null, derived: false } : place('crew', r.cover, r.seat, boundsR(r) ? shiftOf(r.id) : 0));
     const stance = r.dead ? 'dead' : r.down ? 'down' : r.boarding ? 'boarding' : r.hunker ? 'hunker' : 'up';
     // Running for the van: out in the open, between their cover and the van (the rules: board and carry are shot at in the open).
     if (stance === 'boarding') units[r.id] = { ...p, at: lerp(p.at, spots.van, 0.5), cover: 'open', mark: null, stance, from: p.at };
@@ -213,9 +252,13 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     const entrance = ways[(e.n - 1) % ways.length];
     const id = enemyUnit(e.n);
     if (e.fled) { units[id] = { at: entrance, spot: null, side: null, cover: e.cover, mark: null, derived: false, stance: 'fled', entrance }; continue; }
-    const p = place('guards', e.cover, e.n - 1, boundsE(e) ? shiftOf(enemyUnit(e.n)) : 0);
+    const p = inOpenAtGlass(e) ? atGlass('guards', e) : kept[id] ?? place('guards', e.cover, e.n - 1, boundsE(e) ? shiftOf(enemyUnit(e.n)) : 0);
     units[id] = { ...p, stance: e.out ? 'down' : e.approaching ? 'approaching' : 'up', entrance };
   }
+  // Run and gun (2026-12-19, the owner's pick "Bounding" in docs/mockups/2026-12-19-run-and-gun): each leg a runner has run takes them a
+  // step nearer the van, onto a real spot (either side's, not one an enemy still up stands on), so nobody crosses a container; the
+  // carried ride beside whoever has them. Picture only: the rules' cover is unchanged.
+  if (b.run && spots.van) runLayout(b, spots, units);
   // In close (2026-12-01, the owner's pick in the Ability Lab, "Step in and swing", docs/mockups/ability-lab/abilities/closeblow.js): a bare-handed
   // runner in among an enemy group (core/fight.js r.close) stands beside it, CLOSE_STAND short of the group's middle on the side they came from,
   // the next one CLOSE_FAN to either side. The rules still give them their cover: this is the picture only (`close: true`, `from`: their spot).
@@ -234,7 +277,102 @@ export function layoutFight(b, spots = b?.spots, { bound = false } = {}) {
     const at = round([c[0] + dir[0] * CLOSE_STAND - dir[1] * side, c[1] + dir[1] * CLOSE_STAND + dir[0] * side]);
     units[r.id] = { ...u, at, mark: null, close: true, from: u.at };
   }
+  // Stepped out with a shotgun (2026-12-16, the owner's rule; core/fight.js r.stepOut): FIGHT.shotgun.outShort short of the group's middle on
+  // the side they came from, in the open, the next one CLOSE_FAN to either side. Unlike close, this is the rules' place too: the cone is fired
+  // from it (shotgunCone). Already nearer than that: they stay where they are. Nobody of the group up: back on their spot.
+  const outFan = {};
+  for (const r of runners) {
+    const u = units[r.id];
+    if (!r.shotgun || r.stepOut == null || !u || !['up', 'hunker'].includes(u.stance)) continue;
+    const c = groupMiddle(b, units, r.stepOut);
+    if (!c) continue;
+    const d = Math.hypot(u.at[0] - c[0], u.at[1] - c[1]);
+    const S = FIGHT.shotgun.outShort;
+    if (d <= S) { units[r.id] = { ...u, cover: 'open', mark: null, out: true, from: u.at }; continue; }
+    const dir = [(u.at[0] - c[0]) / d, (u.at[1] - c[1]) / d];
+    const k = (outFan[r.stepOut] = (outFan[r.stepOut] ?? -1) + 1);
+    const side = k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * CLOSE_FAN;
+    units[r.id] = { ...u, at: round([c[0] + dir[0] * S - dir[1] * side, c[1] + dir[1] * S + dir[0] * side]), cover: 'open', mark: null, out: true, from: u.at };
+  }
   return { units, points };
+}
+
+export const CARRY_AT = [12, 7]; // where a carried runner is drawn from whoever carries them: slung at their side, half behind them, both faces seen
+const RUN_SNAP = 0.5; // how much a spot's distance from the straight line to the van counts against it, beside its distance from the leg's mark
+
+function runLayout(b, spots, units) {
+  const van = spots.van;
+  const dv = (p) => len(sub(p, van));
+  const legs = Math.ceil((b.goal?.vanRound ?? 3) / 2) + 1;
+  const held = Object.entries(units).filter(([id, u]) => id.startsWith('e:') && u.stance === 'up').map(([, u]) => u.at);
+  const free = spots.crew.filter((x) => !(x.pane && paneBroken(b, x.at))).map((x) => x.at).filter((p) => held.every((q) => len(sub(p, q)) >= NEAR)); // their own side's cover: the guards' spots are in among them
+  const used = [];
+  for (const r of [...b.runners].sort((x, y) => x.seat - y.seat)) {
+    const u = units[r.id];
+    if (!u || !r.runSteps || !['up', 'hunker', 'boarding', 'down'].includes(u.stance)) continue; // the downed lie where they fell
+    const start = u.from ?? u.at;
+    const p = Math.min(0.9, r.runSteps / legs);
+    const mark = [start[0] + (van[0] - start[0]) * p, start[1] + (van[1] - start[1]) * p];
+    const want = dv(start) * (1 - p);
+    const pick = free.filter((q) => used.every((w) => len(sub(q, w)) >= NEAR))
+      .map((q) => ({ q, cost: Math.abs(dv(q) - want) + RUN_SNAP * len(sub(q, mark)) }))
+      .sort((x, y) => x.cost - y.cost)[0]?.q;
+    if (!pick) continue;
+    used.push(pick);
+    units[r.id] = u.stance === 'boarding' ? { ...u, at: round([pick[0] + (van[0] - pick[0]) * 0.5, pick[1] + (van[1] - pick[1]) * 0.5]), from: pick } : { ...u, at: pick, mark: u.cover === 'open' ? null : u.cover, run: true };
+  }
+  for (const r of b.runners.filter((x) => x.carriedBy && !x.dead)) {
+    const c = units[r.carriedBy];
+    if (!c || !units[r.id]) continue;
+    // Aboard: in the van with everyone (the stage carries them in at their carrier's side, ui/fightstage.js); else slung at the carrier's side.
+    units[r.id] = r.aboard ? { ...units[r.id], carried: r.carriedBy } : { ...units[r.id], at: round([c.at[0] + CARRY_AT[0], c.at[1] + CARRY_AT[1]]), run: false, carried: r.carriedBy };
+  }
+}
+
+/** The middle of an enemy group's bodies still up and in the fight (not coming in), on a layout; null when none. */
+function groupMiddle(b, units, group) {
+  const at = b.enemies.filter((e) => (e.group ?? 0) === group && !e.out && !e.fled && !e.approaching).map((e) => units[enemyUnit(e.n)]?.at).filter(Boolean);
+  if (!at.length) return null;
+  return [at.reduce((n, q) => n + q[0], 0) / at.length, at.reduce((n, q) => n + q[1], 0) / at.length];
+}
+
+/** The share of a shotgun's hit at distance d (FIGHT.shotgun): whole within `full`, down in a straight line to `edge` at `reach`, 0 past it. */
+export function coneShare(d, S = FIGHT.shotgun) {
+  if (d <= S.full) return 1;
+  if (d > S.reach) return 0;
+  return 1 - (1 - S.edge) * ((d - S.full) / (S.reach - S.full));
+}
+
+/**
+ * A shotgun's cone (2026-12-16; docs/BATTLES.md "The shotgun's cone"): where runner r fires at enemy n from, on the layout `lay` (the round's,
+ * layoutFight with bound: what the live view draws). From cover: aimed at the target, FIGHT.shotgun.half either side. Stepped out at the target's
+ * group (r.stepOut, the layout stands them there): aimed at the group's middle, outHalf either side. Every enemy up and in the fight inside the
+ * reach and angle is in it, nearest first, with its distance and share of the hit; the target is always in it (past the reach: fired at anyway,
+ * at the edge share; outside the angle when stepped out: the share at its distance). Pure. null when r or the target has no place on the map.
+ * { from, aim, half, reach, out, bodies: [{ n, d, share }] }
+ */
+export function shotgunCone(b, lay, r, n, S = FIGHT.shotgun) {
+  const me = lay?.units?.[r.id]; const t = b.enemies.find((e) => e.n === n); const tu = t && lay?.units?.[enemyUnit(n)];
+  if (!me || !tu) return null;
+  const out = !!me.out && r.stepOut === (t.group ?? 0);
+  const aim = (out && groupMiddle(b, lay.units, r.stepOut)) || tu.at;
+  const half = out ? S.outHalf : S.half;
+  const from = me.at;
+  const ax = Math.atan2(aim[1] - from[1], aim[0] - from[0]);
+  const bodies = [];
+  for (const e of b.enemies) {
+    if (e.out || e.fled || (e.approaching && e.n !== n)) continue;
+    const at = lay.units[enemyUnit(e.n)]?.at;
+    if (!at) continue;
+    const d = Math.hypot(at[0] - from[0], at[1] - from[1]);
+    let off = Math.abs(Math.atan2(at[1] - from[1], at[0] - from[0]) - ax) * 180 / Math.PI;
+    if (off > 180) off = 360 - off;
+    const inside = d <= S.reach && (d < 1 || off <= half);
+    if (e.n === n) bodies.push({ n: e.n, d: Math.round(d), share: Math.max(S.edge, coneShare(d, S)), aimed: true });
+    else if (inside) bodies.push({ n: e.n, d: Math.round(d), share: coneShare(d, S) });
+  }
+  bodies.sort((x, y) => x.d - y.d || x.n - y.n);
+  return { from, aim: round(aim), half, reach: S.reach, out, bodies };
 }
 export const CLOSE_STAND = 26; // how far short of its group's middle a runner in close stands (map units)
 export const CLOSE_FAN = 30; // how far apart two runners in close with one group stand (wider than two tokens, 2026-12-01)

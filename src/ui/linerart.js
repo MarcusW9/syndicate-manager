@@ -5,6 +5,7 @@
 // colours it, the glow is the beam's colour; a street finish dims its lights and wears one salvaged part in another colour. Drawn like
 // every gear drawing (ART.md "Gear"): flat colour, hard light from the right, no outlines, a lit band on top, a navy shadow under, in
 // the 96×32 frame with the muzzle to the right.
+import { blockDetail, lift, liftAll, linerDetail } from './gundetail.js';
 import { mix, GLOW_COLOURS, sidearmCharm } from './art.js';
 import { linerParts } from '../core/looks.js';
 import { makeRng } from '../core/rng.js';
@@ -13,6 +14,7 @@ import { LINER_LOOKS, LINER_PARTS } from '../data/gearLooks.js';
 const SHADOW = '#1b2340'; // as ui/art.js
 const BG = '#0d1016';
 const TAPE = '#f2b544';
+let uid = 0;
 const n = (v) => Math.round(v * 100) / 100;
 const shade = (c) => mix(c, SHADOW, 0.45);
 const poly = (pts, fill, extra = '') => `<path d="M${pts.map(([x, y]) => `${n(x)} ${n(y)}`).join(' L')} Z" fill="${fill}"${extra}/>`;
@@ -41,7 +43,7 @@ function block(x, y, w, h, fill, c, rx = 0) {
   const b = Math.max(0.5, Math.min(1, h * 0.16));
   return `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${rx}" fill="${fill}"/>`
     + `<rect x="${n(x + rx * 0.4)}" y="${n(y)}" width="${n(Math.max(0, w - rx * 0.8))}" height="${n(b)}" fill="${c.lit(fill, 0.5)}"/>`
-    + `<rect x="${n(x + rx * 0.4)}" y="${n(y + h - b)}" width="${n(Math.max(0, w - rx * 0.8))}" height="${n(b)}" fill="${shade(fill)}"/>`;
+    + `<rect x="${n(x + rx * 0.4)}" y="${n(y + h - b)}" width="${n(Math.max(0, w - rx * 0.8))}" height="${n(b)}" fill="${shade(fill)}"/>${c.detail ? blockDetail(x, y, w, h, fill, c, rx) : ''}`;
 }
 const tube = (x, y, w, h, fill, c) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${fill}"/><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h * 0.3)}" fill="${c.lit(fill, 0.55)}"/><rect x="${n(x)}" y="${n(y + h * 0.75)}" width="${n(w)}" height="${n(h * 0.25)}" fill="${shade(fill)}"/>`;
 
@@ -75,7 +77,7 @@ function drawParts(k, S, c) {
   // Stock.
   const stockCol = colOf('stock', 'under');
   if (k.stock === 'none') out.push(block(sx, top + 1, stockLen + 0.6, bh - 2, shade(S.under), c, 0.6));
-  if (k.stock === 'solid') out.push(poly([[bx, top + 0.8], [sx + 1.5, cy - 2.4], [sx, cy - 2.2], [sx, bot + 4.2], [sx + 2, bot + 4.4], [bx, bot]], stockCol), poly([[bx, top + 0.8], [sx + 1.5, cy - 2.4], [sx + 1.5, cy - 1.6], [bx, top + 1.6]], c.lit(stockCol, 0.5)), `<rect x="${n(sx - 0.6)}" y="${n(cy - 2.4)}" width="1.6" height="${n(bot + 6.8 - cy)}" fill="#1d2026"/>`);
+  if (k.stock === 'solid') out.push(poly([[bx, top + 0.8], [sx + 1.5, cy - 2.4], [sx, cy - 2.2], [sx, bot + 4.2], [sx + 2, bot + 4.4], [bx, bot]], stockCol), poly([[bx, top + 0.8], [sx + 1.5, cy - 2.4], [sx + 1.5, cy - 1.6], [bx, top + 1.6]], c.lit(stockCol, 0.5)), `<rect x="${n(sx - 0.6)}" y="${n(cy - 2.4)}" width="1.6" height="${n(bot + 6.8 - cy)}" fill="${c.dark}"/>`);
   if (k.stock === 'skeletal') {
     const tc = colOf('stock', 'trim');
     out.push(`<path d="M${n(bx)} ${n(top + 1.4)} L${n(sx + 2)} ${n(top + 0.4)} L${n(sx + 1)} ${n(bot + 4)} L${n(bx - 3)} ${n(bot + 0.6)}" stroke="${tc}" stroke-width="1.2" fill="none" stroke-linejoin="round"/>`);
@@ -84,8 +86,13 @@ function drawParts(k, S, c) {
   }
   if (k.stock === 'brace') {
     out.push(`<path d="M${n(bx)} ${n(top + 1.2)} L${n(sx + 1.4)} ${n(top + 1.8)} M${n(bx)} ${n(bot - 1)} L${n(sx + 1.4)} ${n(bot + 3)}" stroke="${stockCol}" stroke-width="0.9"/>`);
-    out.push(block(sx, top + 0.6, 1.8, bot + 4 - top, '#1d2026', c, 0.6));
+    out.push(block(sx, top + 0.6, 1.8, bot + 4 - top, c.dark, c, 0.6));
   }
+
+  const g = { sx, bx, rx, ex, end, gx, cy, top, bot, stockLen, bodyLen, barrelLen, bodyEnd: rx + 0.4 };
+  const own = (part) => (street && N.salvage === part ? { ...S, ...SALVAGE, trim: S.trim } : S);
+  const more = (at) => { if (c.detail) out.push(linerDetail(at, k, own(at), c, g)); }; // the small details, at each part's depth (ui/gundetail.js)
+  more('stock');
 
   // Barrel.
   const metal = colOf('barrel', 'metal');
@@ -106,6 +113,8 @@ function drawParts(k, S, c) {
     const rings = N.fins + 2;
     for (let i = 0; i < rings; i++) { const x = rx + 0.8 + i * (barrelLen - 1.6) / (rings - 1); out.push(`<ellipse cx="${n(x)}" cy="${cy}" rx="0.55" ry="3" fill="none" stroke="${S.trim}" stroke-width="0.55"/><path d="M${n(x + 0.4)} ${n(cy - 2.6)} v1.4" stroke="${c.lit(S.trim, 0.6)}" stroke-width="0.3"/>`); }
   }
+
+  more('barrel');
 
   // Body.
   const bodyEnd = rx + 0.4;
@@ -137,10 +146,14 @@ function drawParts(k, S, c) {
     }
   }
 
+  more('body');
+
   // Grip and guard.
   out.push(poly([[gx, bot - 0.2], [gx + 5, bot - 0.2], [gx + 3.4, bot + 8.4], [gx - 1.2, bot + 7.9]], S.under), poly([[gx, bot - 0.2], [gx + 5, bot - 0.2], [gx + 4.8, bot + 0.6], [gx + 0.1, bot + 0.6]], c.lit(S.under, 0.5)));
   out.push(`<path d="M${n(gx + 5.4)} ${n(bot)} Q${n(gx + 6)} ${n(bot + 2.8)} ${n(gx + 8.8)} ${n(bot + 2.4)} L${n(gx + 9.2)} ${n(bot)}" stroke="${S.under}" stroke-width="0.7" fill="none"/>`);
   if (k.dress.includes('tape')) for (let i = 0; i < 3; i++) out.push(`<path d="M${n(gx - 0.2)} ${n(bot + 2 + i * 1.6)} l4.6 0.2" stroke="${TAPE}" stroke-width="0.6" opacity="0.7"/>`);
+
+  more('grip');
 
   // Cell.
   if (k.cell === 'box') out.push(block(bx + 1.4, bot - 0.4, gx - bx - 2, 5.2, colOf('cell', 'under'), c, 0.5), `<rect x="${n(bx + 3)}" y="${n(bot + 1.2)}" width="${n(gx - bx - 5)}" height="1.6" fill="${BG}"/><rect x="${n(bx + 3.3)}" y="${n(bot + 1.5)}" width="${n((gx - bx - 5.6) * 0.7)}" height="1" fill="${beam}" opacity="${n(0.8 * c.dim)}"/>`);
@@ -163,6 +176,8 @@ function drawParts(k, S, c) {
     for (let i = 0; i < 2; i++) { const vx = bx + 3 + i * 3.2; out.push(`<rect x="${n(vx)}" y="${n(top - 3.6)}" width="2" height="4" rx="0.8" fill="${mix(vc, BG, 0.5)}"/><rect x="${n(vx + 0.3)}" y="${n(top - 2.4 + i * 0.6)}" width="1.4" height="${n(2.6 - i * 0.6)}" rx="0.5" fill="${beam}" opacity="${n(0.85 * c.dim)}"/><rect x="${n(vx - 0.2)}" y="${n(top - 4.2)}" width="2.4" height="0.8" fill="${S.trim}"/>`); }
   }
 
+  more('cell');
+
   // Emitter.
   if (k.emitter === 'lens') out.push(block(ex, cy - 2.6, emitLen - 1, 5.2, S.under, c, 0.6), `<ellipse cx="${n(end - 1)}" cy="${cy}" rx="1.2" ry="3" fill="${beam}" opacity="${n(0.25 * c.dim)}"/><ellipse cx="${n(end - 1)}" cy="${cy}" rx="0.6" ry="2.2" fill="${mix(beam, '#ffffff', street ? 0.15 : 0.5)}" opacity="${n(c.dim)}"/>`);
   if (k.emitter === 'crown') {
@@ -183,6 +198,8 @@ function drawParts(k, S, c) {
     out.push(`<path d="M${n(ex + 3)} ${n(cy + 0.6)} L${n(end - 2.6)} ${n(cy + 0.4)}" stroke="${mix(beam, BG, 0.4)}" stroke-width="0.25"/>`);
   }
 
+  more('emitter');
+
   // Top.
   const tx = bx + bodyLen * 0.55; const tTop = k.body === 'spine' ? top - 0.2 : top;
   if (k.top === 'sight') out.push(`<rect x="${n(tx - 0.5)}" y="${n(tTop - 2.6)}" width="1" height="2.6" fill="${S.under}"/>`, poly([[tx - 3, tTop - 5], [tx + 3, tTop - 5], [tx + 3.8, tTop - 2.6], [tx - 2.2, tTop - 2.6]], S.under), poly([[tx - 1.8, tTop - 4.5], [tx + 2.4, tTop - 4.5], [tx + 2.9, tTop - 3.1], [tx - 1.3, tTop - 3.1]], beam, ` opacity="${n(0.75 * c.dim)}"`));
@@ -195,13 +212,14 @@ function drawParts(k, S, c) {
   }
   if (k.top === 'fins') for (let i = 0; i < N.fins; i++) { const fx = bx + 4 + i * 1.9; if (fx > bodyEnd - 3) break; out.push(`<rect x="${n(fx)}" y="${n(top - 2)}" width="1.1" height="2" fill="${S.under}"/>${c.pro ? `<rect x="${n(fx)}" y="${n(top - 2)}" width="1.1" height="0.6" fill="#ff7a3d" opacity="0.85"/>` : ''}`); }
 
-  // The dress: the city on it.
+  // The dress: the city on it, kept apart so it goes over the mod (2026-12-22: a circuit or clouds ran across the labels).
+  const body0 = out.splice(0).join('');
   const dx = bx + bodyLen * (bullpup ? 0.16 : 0.62); // a clear patch of body for a decal
   if (k.dress.includes('hanzi')) {
     const [glyph] = LINER_PARTS.hanzi[k.hanzi] ?? LINER_PARTS.hanzi[0];
     out.push(`<rect x="${n(dx - 0.2)}" y="${n(cy - 2.6)}" width="4.4" height="4.4" fill="${street ? '#e9e3cf' : BG}" opacity="${street ? 0.9 : 0.75}"/><text x="${n(dx + 2)}" y="${n(cy + 0.9)}" font-size="3.6" text-anchor="middle" fill="${street ? '#9a2c22' : beam}" font-family="'PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif" font-weight="700">${glyph}</text>`);
   }
-  if (k.dress.includes('readout')) { const r0 = bx + bodyLen * (bullpup ? 0.72 : 0.12); out.push(`<rect x="${n(r0)}" y="${n(cy - 1.8)}" width="5.6" height="3" fill="${BG}"/><text x="${n(r0 + 2.8)}" y="${n(cy + 0.75)}" font-size="2.6" text-anchor="middle" fill="${beam}" opacity="${n(c.dim)}" font-family="'Share Tech Mono','DejaVu Sans Mono',monospace">${k.readout}</text>`); }
+  if (k.dress.includes('readout')) { const r0 = Math.min(bx + bodyLen * (bullpup ? 0.72 : 0.12), k.body === 'shroud' ? bodyEnd - 16.4 : 99); /* clear of the shroud's vents */ out.push(`<rect x="${n(r0)}" y="${n(cy - 1.8)}" width="5.6" height="3" fill="${BG}"/><text x="${n(r0 + 2.8)}" y="${n(cy + 0.75)}" font-size="2.6" text-anchor="middle" fill="${beam}" opacity="${n(c.dim)}" font-family="'Share Tech Mono','DejaVu Sans Mono',monospace">${k.readout}</text>`); }
   if (k.dress.includes('cable')) out.push(glowLine(`M${n(gx + 6)} ${n(bot - 0.4)} C ${n(gx + 14)} ${n(bot + 5)}, ${n(ex - 6)} ${n(cy + 7)}, ${n(ex + 0.6)} ${n(cy + 2.2)}`, beam, 0.35, 0.9 * c.dim));
   if (k.dress.includes('chevrons')) { const chx = k.barrel === 'coil' || k.barrel === 'triple' ? bx + 2 : rx + 1; for (let i = 0; i < 3; i++) out.push(`<path d="M${n(chx + i * 1.5)} ${n(cy - 1.8)} l1 1.6 l-1 1.6" stroke="${street ? '#1b1d22' : S.trim}" stroke-width="0.5" fill="none" opacity="0.9"/>`); }
   if (k.dress.includes('barcode')) {
@@ -211,7 +229,7 @@ function drawParts(k, S, c) {
   }
 
   const bandX = bx + bodyLen * (bullpup ? 0.38 : 0.08);
-  return { total, svg: out.join(''), anchors: { band: [bandX, top + 1, bandX + 7, bot - 0.6], grip: [gx, bot], lanyard: [k.stock === 'none' ? gx + 2 : sx + 1.6, k.stock === 'none' ? bot + 7.6 : bot + 4], face: [bx + bodyLen * 0.85, cy + 0.6] } };
+  return { total, svg: body0, dress: out.join(''), anchors: { band: [bandX, top + 1, bandX + 7, bot - 0.6], grip: [gx, bot], lanyard: [k.stock === 'none' ? gx + 2 : sx + 1.6, k.stock === 'none' ? bot + 7.6 : bot + 4], face: [bx + bodyLen * 0.85, cy + 0.6] } };
 }
 
 /** The mods that aren't parts: stripes, a neon circuit or gold clouds across the band, grip tape. (A bank sight is the top part.) */
@@ -228,13 +246,14 @@ function linerMod(kind, a, S, c) {
 }
 
 /** A Liner in the 96×32 frame. look: { frame, finish, mod?, charm?, glow?, parts? } (no parts: drawn from its frame, the same every time). */
-export function linerBuild({ light, neon, look }) {
+export function linerBuild({ light, neon, look, detail = true }) {
   const pro = LINER_LOOKS.finishes[look.finish]?.tier === 'verified';
-  const S = FINISHES[look.finish] ?? FINISHES.gunmetal;
-  const c = { pro, dim: pro ? 1 : 0.6, beam: GLOW_COLOURS[look.glow] ?? (pro ? neon : GLOW_COLOURS.red), lit: (col, t = 0.45) => mix(col, light, t) };
+  const S0 = FINISHES[look.finish] ?? FINISHES.gunmetal;
+  const S = detail ? liftAll(S0) : S0;
+  const c = { detail, dark: detail ? lift('#1d2026') : '#1d2026', id: `lg${++uid}`, pro, dim: pro ? 1 : 0.6, beam: GLOW_COLOURS[look.glow] ?? (pro ? neon : GLOW_COLOURS.red), lit: (col, t = 0.45) => mix(col, light, t) };
   const parts = look.parts ?? linerParts(look, makeRng(7));
-  const { total, svg, anchors } = drawParts(parts, S, c);
-  const inner = svg + (look.mod ? linerMod(look.mod, anchors, S, c) : '') + (look.charm ? sidearmCharm(look.charm, { lanyard: anchors.lanyard, face: anchors.face }, { light, neon: c.beam }) : '');
+  const { total, svg, dress, anchors } = drawParts(parts, S, c);
+  const inner = svg + (look.mod ? linerMod(look.mod, anchors, S, c) : '') + dress + (look.charm ? sidearmCharm(look.charm, { lanyard: anchors.lanyard, face: anchors.face }, { light, neon: c.beam }) : '');
   // A short Liner is drawn a little bigger so every one fills the frame about as much (at most 1.15 times: the height has to fit).
   const k = Math.min(1.15, 86 / total);
   return k > 1.01 ? `<g transform="translate(48 14) scale(${n(k)}) translate(-48 -14)">${inner}</g>` : inner;

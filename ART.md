@@ -67,6 +67,12 @@ Moved to [`docs/UI-SKIN.md`](docs/UI-SKIN.md) (2026-11-13): tokens, type, panels
 
 `src/ui/machineart.js` supplies the security droid, heavy gun drone, and Hound art to the battle map and enemy strip. The Hound uses its Patrol head in the strip and an inset four-legged silhouette on the map. The gun drone's portrait and ring are about a quarter larger than the standard token, with the armor arc and continuous health bar moved outward to match. The police spotter (2026-12-10) is a quadcopter in police livery: a red and blue light bar, a chequered band, a camera ball underneath. The swarm's map knot keeps its own art. The [portrait study](docs/mockups/2026-12-06-machine-portraits.html) uses the same SVGs.
 
+**Drawn like the people (since 2026-12-15, later the same day; supersedes the finish below for the portraits).** The four machine portraits are drawn from scratch the way a face is: every plate is one flat colour and, clipped to it, a hard navy facet on the left and a city-lit facet on the right (`machineart.js` `plate`; a left part's right-hand twin swaps its facets, `pair`), with a thin rim of the city light down a body's right edge. No gradients on the bodies and no lighting layer on top; lights keep the people's halo. Each machine keeps its parts in the same places. The Hound's map marker keeps the earlier drawing and finish. Comparison: `docs/mockups/2026-12-15-machines-redraw/`.
+
+**The raid bosses (2026-12-15).** The police gun drone is the gun drone in police navy (`#26375f`) with the patrol blue light (`#3d7bff`) and 警察 on its plates; the Juggernaut is the gun drone in corporate white with a cyan light and 重裝, and both draw with the gun drone's parts unchanged (`machineart.js` DRAW, `fightsides.js MACHINE_FINISH`). The Red Pole (a red silk jacket, a dragon inked up the neck, a broad blade's hilt over the shoulder), the White Paper Fan (a pale silver changshan, wire glasses, a folded paper fan) and the collectors (charcoal suits, the silver fan pin, a card reader showing the debt) are outfits over the face in `foeart.js`, from `docs/mockups/2026-12-15-gang-bosses/`. A boss (`heavy`) draws as the bigger token on the stage.
+
+**The people's finish (since 2026-12-15).** Every machine portrait and the Hound's map marker are lit the way a person is, as one layer over the drawing and masked to it (`machineart.js lightPass`): a navy shadow from the left that only darkens (multiply), the city light as a rim down the right and a sheen from the top right (soft light), so blacks stay black. The lights a machine already has get the people's halo (a wide faint stroke under the line, `halo`). The gun drone's shell and leg armour have rounded corners, its lit edge leans to the city light, and its shell carries seams and bolts in the people's fine-line weight. No design changed: nothing added, no new livery (owner: "just bring the current version in terms of stylistically up to par with the people"). Before and after: `docs/mockups/2026-12-15-police-gun-drone/finish.html`.
+
 ### Faction portraits (since 2026-12-10)
 
 Human enemies are people, so each is the crew's portrait (same anatomy, skin, light and grid, from the unit's id) with their side's uniform on top (`src/ui/foeart.js`, through `portrait(op, { outfit })`). The crop ends at y 52, so what says who they are sits on the head and the collar line, and reads at 16px on the map:
@@ -144,6 +150,15 @@ Everyone used to share one set of eyes, brows, nose and mouth. Now each face has
 | Age | lines from nose to mouth from 33 (stronger with age), eye bags and a forehead line from 45. |
 
 Lenses (cyber-eye, half-chrome), glasses and moustaches follow the eyes and mouth to wherever they sit.
+
+### Small details (since 2026-12-22)
+The plain face plus small flat shapes, on every portrait drawn at **44px or larger** (`src/ui/facedetail.js`; `portrait(op, { detail: false })` draws the plain face for comparison sheets). Smaller ones (32px picks, fight chips, map tokens) stay plain.
+
+- **Rules:** flat shapes only, no soft gradients, no outlines, never photoreal. Detail only adds: the plain face's own shapes are all still there. **The mouth gets nothing** (owner: "the simple mouths original were fine"). Tired and dead stares get no colour in the iris.
+- **Hair:** locks in darker, paler and lit tones inside each style's outline; ties, plaits, curls and stubble specks. A split dye keeps its two colours.
+- **Face and clothes:** lid lines and a tint low in the iris, ear folds, planes on the cheekbone, nose bridge and lit eye socket, a shadow under the jaw, collar flaps, seams and stitching.
+- **Ink and worn things:** a finer second set of lines on each tattoo; rivets, vents, filter teeth and panel lines on masks; glints and hinges on glasses; the weave, rivets or rim lights of each hat; a hoop and drop on the earring; a housing for the temple port and an inner ring in each lens.
+- **Seeds:** each layer has its own (`id|name|detail|layer`), so changing one never moves another.
 
 ### Career marks (since 2026-10-28, from game state)
 What the job leaves on a face, for good. `src/core/marks.js` records each one in `op.marks` (with a history line, and "Marked: ..." on the profile); `art.js` draws them and places them from the person's own seed (`id|name|scarN`), so a mark never moves. Drawn on the anatomy face; hidden under a faceplate (the text still says so).
@@ -253,6 +268,19 @@ Rifles and sidearms are built from parts round their frame (owner: "Do the same 
 | Sidearm grip | own, cord wrap (red, gold, jade or pink cord), skeleton (cut-outs) |
 | Sidearm slide | own, windows (the barrel showing), vented top |
 | Dress | the Liners': hanzi decal on the stock or slide, LED readout on the receiver, neon cable, chevrons on the handguard or slide, barcode; tape wound round the grip on half the street ones |
+
+## Small details on weapons and gear (since 2026-12-22)
+
+Rifles, sidearms, shotguns, Liners and folding bows carry small flat shapes over the plain drawing (`src/ui/gundetail.js`; `gearArt(item, { detail: false })` draws the plain weapon). The figures in a building's side view stay plain.
+
+- **Rules:** as on the portraits: flat shapes only, no gradients, no outlines, never photoreal, and the silhouette stays as it was. Nothing is random, so a weapon looks the same everywhere. Each detail is drawn at its part's depth, so parts, mods and charms still cover it.
+- **Every body:** a paler upper plane, a darker lower one, a lit end on the right and a shaded one on the left. Pistol grips have no planes (they band on pale grips).
+- **Metal:** an ejection port with the bolt in it, seams (a dark line with a lit edge under it), slotted screws, a trigger, a muzzle bore with a lit rim, toothed rails, ribs on magazines and drums, turrets and rings on scopes.
+- **Furniture:** a second, finer grain and a knot on wood; chequering on plain grips (never on wood, pearl, stippled, wrapped or medallion grips); rubber ribs on butts; a stitched sling with a buckle.
+- **Bows:** laminated limbs, turned knuckles, ribbed grips, and thread wound on the string where the arrow sits.
+- **Near-black colours are lifted** (`lift`), the darkest still the darkest, so a black gun's grip and magazine show against the frame.
+- **Order:** body, details, engraving or mod, the ejection port, the panel, then the labels and readouts, then the charm. On a sidearm, clouds, chevrons and the barcode go either side of the port.
+- **Everything else** (`src/ui/tooldetail.js`: nunchaku, drones, decks, vests, kits, charges, implants): stitches, buckles and press studs on cloth; screws, seams, vents and ribbed cables on machines; legends on keys, a faint shine on screens; labels and marks on ampoules. A black item's pouches, patches and keys are a step paler than its cloth.
 
 ## Liner looks (since 2026-12-10)
 
