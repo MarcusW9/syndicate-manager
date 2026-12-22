@@ -617,6 +617,54 @@ function draw(b, e, rng) {
 }
 
 /**
+ * Whom an enemy's shot or flank goes for (drafts/PROPOSAL-draw-fire.md, a prototype: no runner in the game carries `notice` yet).
+ * First the pick as ever: the protected runner (protectFocus), else the lowest HP (targetFocus), else anyone standing. Then, only when
+ * someone standing has a `notice`, one more roll each way: `evade`, the chance a pick on them goes to someone else instead (never the technician at the hack: everyone can see who that is); `draw`, the
+ * chance a pick on somebody else comes to them instead (one roll however many draw: the strongest's chance, then evenly between them).
+ * `above`: they draw only while over this share of their HP. With no `notice` in the crew it draws exactly what it always did.
+ */
+function pickTarget(b, rng) {
+  const up = standing(b);
+  if (!up.length) return null;
+  const prot = b.goal.protect && up.find((r) => r.id === b.goal.protect);
+  let t;
+  if (prot && rng() < FIGHT.protectFocus) t = prot;
+  else if (rng() < FIGHT.targetFocus) t = lowestHp(up);
+  else t = up[Math.floor(rng() * up.length)];
+  if (t !== prot && t.notice?.evade && up.length > 1 && rng() < t.notice.evade) { const rest = up.filter((r) => r !== t); t = rest[Math.floor(rng() * rest.length)]; }
+  const loud = up.filter(drawsFire);
+  if (loud.length && !loud.includes(t) && rng() < drawChance(loud)) t = loud[Math.floor(rng() * loud.length)];
+  return t.id;
+}
+const drawsFire = (r) => !!r.notice?.draw && r.hp > r.max * (r.notice.above ?? 0);
+const drawChance = (loud) => Math.max(...loud.map((r) => r.notice.draw));
+/**
+ * The chance each standing runner is the one an enemy goes for, right now: [{ id, share }], adding up to 1. pickTarget's rule worked out
+ * instead of rolled, so the planning read can say who will be shot at (tests/drawfire.test.js holds the two together). Never draws.
+ */
+export function targetShares(b) {
+  const up = standing(b);
+  if (!up.length) return [];
+  const n = up.length;
+  const prot = b.goal.protect && up.find((r) => r.id === b.goal.protect);
+  const free = prot ? 1 - FIGHT.protectFocus : 1;
+  const low = lowestHp(up);
+  let p = up.map((r) => (r === prot ? FIGHT.protectFocus : 0) + free * ((r === low ? FIGHT.targetFocus : 0) + (1 - FIGHT.targetFocus) / n));
+  if (n > 1) {
+    const lost = p.map((x, i) => x * (up[i] === prot ? 0 : up[i].notice?.evade ?? 0));
+    const sum = lost.reduce((a, x) => a + x, 0);
+    p = p.map((x, i) => x - lost[i] + (sum - lost[i]) / (n - 1));
+  }
+  const loud = up.filter(drawsFire);
+  if (loud.length) {
+    const c = drawChance(loud);
+    const others = p.reduce((a, x, i) => a + (loud.includes(up[i]) ? 0 : x), 0);
+    p = p.map((x, i) => (loud.includes(up[i]) ? x + (c * others) / loud.length : x * (1 - c)));
+  }
+  return up.map((r, i) => ({ id: r.id, share: p[i] }));
+}
+
+/**
  * Draw and reveal each enemy's threat for the round, with its target and shown chance. Draws from rng
  * (the one place a round's threats are drawn); the previews and orders then read b.threats.
  */
@@ -651,12 +699,7 @@ export function telegraph(b, rng) {
     if (e.frozen && e.frozen.spent == null) { e.frozen.spent = b.round; continue; }
     let target = null;
     if (THREATS[kind].target === 'runner') {
-      const up = standing(b);
-      const prot = b.goal.protect && up.find((r) => r.id === b.goal.protect);
-      if (!up.length) target = null;
-      else if (prot && rng() < FIGHT.protectFocus) target = prot.id;
-      else if (rng() < FIGHT.targetFocus) target = lowestHp(up).id;
-      else target = up[Math.floor(rng() * up.length)].id;
+      target = pickTarget(b, rng);
     }
     if (THREATS[kind].target === 'runner' && !target) continue;
     const t = { id: `${b.round}.${e.n}`, kind, enemy: e.n, target, shieldedBy: null, cancelled: false, shown: null, hit: 0 };
@@ -2571,7 +2614,7 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
     b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, r.medkit ?? null, r.suture ?? 0, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.refreshed ?? false, r.rendRound ?? 0, r.misses ?? 0,
-      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0, r.shotgun ?? false, r.stepOut ?? null]),
+      r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0, r.shotgun ?? false, r.stepOut ?? null, ...(r.notice ? [r.notice] : [])]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.lookout ?? false, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null,
