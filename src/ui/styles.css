@@ -5611,14 +5611,15 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .rx-rows { list-style: none; margin: 0; padding: 0; }
 .rx-th, .rx-row { display: grid; grid-template-columns: 52px minmax(120px, 1fr) 120px 92px 150px 64px; align-items: center; gap: 12px; }
 .rx-th { padding: 10px 16px 8px; font: 600 0.62rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: #5f7a77; border-bottom: 1px solid #222a2e; }
-.rx-th span:last-child { text-align: right; }
+.rx-th > span:last-child { text-align: right; }
+.rx-th__all, .rx-stats.rx-stats--all { display: none; }
+.rx--roster .rx-cols { grid-template-columns: minmax(0, 1fr); } /* no side column on Crew (2026-12-22) */
 .rx-row { width: 100%; min-height: 66px; padding: 7px 16px; border: 0; border-bottom: 1px dashed #24282d; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .rx-rows > li:last-child > .rx-row { border-bottom: 0; }
 /* the name and role wrap to a second line rather than cut the role (owner, 2026-12-09: "medi…") */
 .rx-row .rx-sub { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .rx-row:hover, .rx-row:focus-visible { background: rgba(111, 184, 176, 0.06); }
 .rx-row.is-out { color: #b9b3b8; }
-.rx-row.is-out .face { opacity: 0.7; }
 .rx-row .lvltab { right: -5px; bottom: -5px; }
 .rx-who { display: grid; min-width: 0; }
 .rx-name { display: block; font: 700 1rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: #d9e6e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5653,8 +5654,18 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 /* a narrower panel drops the wage column (the card has it), then goes to two lines a runner, as on a phone */
 @container (max-width: 690px) {
   .rx-th, .rx-row { grid-template-columns: 52px minmax(120px, 1fr) 120px 92px 150px; }
-  .rx-th span:last-child, .rx-row > .rx-end { display: none; }
+  .rx-th > span:last-child, .rx-row > .rx-end { display: none; }
 }
+/* a wide panel: every stat in its own column (2026-12-22); the wage too once there is room for both (from 1040px) */
+@container (min-width: 900px) {
+  .rx-th, .rx-row { grid-template-columns: 52px minmax(170px, 1fr) 140px 92px 392px; gap: 16px; }
+  .rx-th__three, .rx-row > .rx-stats:not(.rx-stats--all) { display: none; }
+  .rx-th__all, .rx-stats.rx-stats--all { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .rx-th__all > span { display: flex; justify-content: center; align-items: center; gap: 4px; letter-spacing: 0.08em; } .rx-th__all svg { width: 12px; height: 12px; }
+  .rx-stats--all .rx-stat { min-width: 0; justify-items: center; padding: 6px 0; } .rx-stats--all .rx-stat b { font-size: 1.12rem; }
+}
+@container (min-width: 900px) and (max-width: 1039px) { .rx-th > span:last-child, .rx-row > .rx-end { display: none; } }
+@container (min-width: 1040px) { .rx-th, .rx-row { grid-template-columns: 52px minmax(170px, 1fr) 140px 92px 392px 76px; } }
 @container (max-width: 620px) {
   .rx-th { display: none; }
   .rx-row { grid-template-columns: 48px minmax(min-content, 1fr) auto auto; grid-template-areas: 'f n n s' 'f st g g'; gap: 6px 10px; padding: 10px 14px; }

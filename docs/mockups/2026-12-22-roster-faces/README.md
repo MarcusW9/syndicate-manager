@@ -1,7 +1,7 @@
 # Roster: faces you can read, and no side column (2026-12-22)
 
 The owner, on a capture of Roster on an iPad: since the portraits gained detail, small ones look harder to read at a glance; dark faces
-may want brighter backgrounds; and is Needs you redundant beside the list? Then: "Give it a mockup". **Not decided, nothing built.**
+may want brighter backgrounds; and is Needs you redundant beside the list? Then: "Give it a mockup". **Decided 2026-12-22: today's portraits stay (the owner: "the now looks the best"), and so does the arrow on the face; the undimmed faces and the full-width list are built.** `build.mjs` swaps text in the source as it was at commit 30db5ee, so it runs there, not on the built version.
 
 Drawn by the real game with small swaps to `ui/art.js` and `ui/crew.js` as the page loads: `node docs/mockups/2026-12-22-roster-faces/build.mjs`
 makes `shots/` and `sheet-phone.png`. The grounds are in `backdrops.mjs`. The crew is a sample with the owner's runners' names.
@@ -27,6 +27,3 @@ the separating, stronger the darker the skin. The screen is the same as in round
 | C | A glow in the runner's own neon behind the head |
 | D | Two neons: today's light on the right, a second colour on the shadow side with a thin lit edge down the head (recommended) |
 | E | C's glow as a sky behind dark towers with a few lit windows |
-
-To settle when building: a tap on the arrow should open the runner's skills (a button of its own, 44px, so the row can't be one button);
-the grounds apply to every portrait in the game, so fights, City and Today need a look too.
