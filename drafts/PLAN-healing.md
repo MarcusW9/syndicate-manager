@@ -1,6 +1,6 @@
 # Plan: healing that pays
 
-Status: planned 2026-12-22, nothing built. The owner has not picked the numbers yet (see "To decide"). The next session's prompt is `drafts/HANDOFF-healing.md`.
+Status: planned 2026-12-22, nothing built. The owner accepted all three recommendations the same day (see "Decided"). The next session's prompt is `drafts/HANDOFF-healing.md`.
 
 ## What is wrong
 
@@ -41,13 +41,11 @@ Tried and weaker: an easier roll. Patches 10 points easier land 43% of the time 
 
 The aura gives a runner with a suture perk 5 HP more too (`healOf`), never past full. Measured with a medic, aura capped: wins 83.1% to 86.7% on steady, 93.0% to 94.9% on committed, with every runner wearing one (the most it can do). Card: "+5 HP each time a healer or a medic's aura heals this runner in a fight." (to be checked by the writer and the copy judge; the aura has to be a word players see).
 
-## To decide (owner)
+## Decided (owner, 2026-12-22: "Go with suggested")
 
-1. **Kit: no roll** (recommended), or an easier roll? No roll is one rule to explain, and an easier roll barely helps.
-2. **Sutures on the aura** (recommended), or leave them for patches only? Left alone, the perk stays close to worthless.
-3. **The kit's price** is ¥800 and it is sold from the start. Keep it (recommended) and look again after the playtest?
-
-Slice 1 is a bug fix and needs no decision.
+1. **Kit: no roll.** One rule to explain; an easier roll barely helps.
+2. **Sutures count on the aura.** Left on patches only, the perk stays close to worthless.
+3. **The kit's price stays ¥800**, sold from the start. Look again after the playtest.
 
 ## Rules and risks
 

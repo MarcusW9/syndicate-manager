@@ -14,7 +14,7 @@ Read first:
 - `docs/BATTLES.md` "Wound and patch perks (2026-12-22)"
 - `WRITING_GUIDE.md` "Card text", before touching a card
 
-Ask me first, if I haven't said, the plan's three questions. Its recommendations: a trauma kit needs no roll, sutures count on the medic's aura too, and the kit's price stays.
+I have already decided: a trauma kit needs no roll, sutures count on the medic's aura too, and the kit's price stays. Don't ask again.
 
 In `src/core/fight.js`, search for:
 - `medicAura.heal`: the aura, uncapped (slice 1)
