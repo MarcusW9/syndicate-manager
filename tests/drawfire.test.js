@@ -107,13 +107,19 @@ test('the plan says who will be shot at, and who draws fire', () => {
   const args = (list, type = 'holdYard') => ({ type, diff: 12, threat: 3, site: 'docks', crew: list, approach: 'loud' });
   const [a, b2] = ops.map((o) => o.handle);
   const plain = planView(args(ops)).aim;
-  assert.equal(plain, `Enemies will shoot at ${b2} most often, because ${b2} has the least HP.`);
+  assert.equal(plain, `At the start of a fight, enemies will shoot at ${b2} most often, because ${b2} has the least HP.`);
   const loud = planView(args([{ ...ops[0], traits: ['loudmouth'] }, ops[1], ops[2]])).aim;
   assert.equal(loud, `${plain} ${a} will draw some of the shots.`);
   const both = planView(args([bareWith(ops[0]), ops[1], ops[2]])).aim;
-  assert.equal(both, `Enemies will shoot at ${a} most often, because ${a} draws their fire.`);
+  assert.equal(both, `At the start of a fight, enemies will shoot at ${a} most often, because ${a} draws their fire.`);
   assert.match(planView(args(ops, 'holdHack')).aim, /is working the hack/);
   assert.equal(planView(args([ops[0]])).aim, '');
+  // The reason given is always true (text review, 2026-12-22).
+  const tough = (o) => ({ ...o, stats: { ...o.stats, endurance: 18 } });
+  assert.match(planView(args([ops[0], { ...ops[1], traits: ['quiet_company'] }])).aim, new RegExp(`shoot at ${a} most often, because ${b2} is easy to overlook`));
+  assert.match(planView(args(ops.map(tough))).aim, /because no one has less HP\.$/);
+  const two = planView(args([ops[0], ops[1], ops[2]].map((o, i) => (i === 1 ? o : { ...o, build: { moves: [], payload: null, passives: ['overHere'] } })))).aim;
+  assert.match(two, /shoot at everyone about equally often\. .* will draw some of the shots\.$/);
   assert.equal(typeof aimLine, 'function');
 });
 const bareWith = (o) => ({ ...o, traits: ['loudmouth'], build: { moves: [], payload: null, passives: ['overHere'] } });

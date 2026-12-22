@@ -369,8 +369,8 @@ export const PASSIVES = {
   overHere: {
     id: 'overHere', name: 'Over Here', slot: 'passive', needs: { endurance: 10 },
     notice: { ability: 0.4, above: 0.5 },
-    desc: 'In a fight, a 40% chance to draw each enemy shot meant for a crewmate. Stops at half HP or below. Loudmouth adds its 15% on top.',
-    offer: '{op} can take a hit and knows it. A bit of shouting at the right moment, and the guns turn that way instead of at the rest of the crew.',
+    desc: 'In a fight, a 40% chance to draw each enemy attack aimed at a crewmate, while above half HP. The Loudmouth trait adds 15%. When several runners draw fire, only the highest chance counts, and they share it.',
+    offer: '{op} can take a hit, and could keep the guns pointed that way instead of at the rest of the crew.',
   },
 };
 

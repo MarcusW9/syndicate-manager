@@ -13,7 +13,7 @@ Checked against the code on 2026-11-13 (the way-out section: 2026-11-17; close c
 
 `noticeOf` puts the numbers on the fight's runner (`r.notice`, in `oddsKey`); with nobody holding any, no extra roll is drawn and a fight plays as it did before v143. A fight saved before has no `notice` and plays on without it. Shots held by the cold, and Protect orders, are unchanged.
 
-**The plan says it.** `targetShares` is the same rule worked out as each runner's share at the start of the fight, and `fightview.js aimLine` says who gets the most and why, and who else draws fire, under the chance of losing someone, on every job. `tests/drawfire.test.js` holds the shares to the rolls.
+**The plan says it.** `targetShares` is the same rule worked out as each runner's share at the start of the fight, and `fightview.js aimLine` says who gets the most and why, and who else draws fire, under the chance of losing someone, on every job whose plan reads a fight. `tests/drawfire.test.js` holds the shares to the rolls.
 
 **Passives** are the always-on kind in the five shared slots: no uses, nothing to trigger. Over Here is the first.
 
