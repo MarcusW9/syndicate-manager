@@ -31,15 +31,16 @@ A criterion that doesn't apply is left blank (`-`).
 **The house voice (owner, 2026-12-18).** Teaching text should sound like a friendly tip in a modern mobile or indie game: "you" and "your crew", the exact button to tap, flowing sentences, casual words when the meaning stays exact. A plain, flat line can still score 2 on every criterion; the voice raises F only in that **casual words that keep the meaning exact score F = 2**, and street slang a new player must decode scores F = 0.
 
 Three house rules, scored where they fall:
-- **An em dash (—) in a sentence** is a note in `why` ("note: em dash"), not a lower score (owner, 2026-12-22: shipped a line with one, "better with no em dash"). The writer still never writes one.
+- **An em dash (—) in a sentence** scores L = 1, so the line is Fix (owner, round 3: "no em dash, fix"; a round 2 line with one was let through, the exception).
 - **A vague "one", "it" or "they"** (not clear what it points at) scores U = 1. Score U = 0 if the reader can't tell at all.
 - **"X lets you…" in place of "tap X to…"** scores P = 1 when the line is meant to tell the player what to do.
 
 **Card rules (owner, 2026-12-22; `WRITING_GUIDE.md` "Card text").** A card leads with what the thing does, in a sentence with no pronoun subject ("Provides half cover.", "Receives +1 on a roll with two others along."). Scored where they fall:
-- **"They", "their", "ours" or "it" as the subject of a card's effect** ("They get +1…", "two of ours can stand behind it", "it draws 1 less") scores F = 1.
+- **"They", "their", "ours" or "it" as the subject of a card's effect** (the owner, after round 3: "they is preferably kept out") ("They get +1…", "two of ours can stand behind it", "it draws 1 less") scores F = 1.
 - **A flavour image that reads oddly or says something unmeant** ("a curtain each if you are lucky", "Never fouls in the wet") scores F = 1.
 - **Position or colour with no effect in play, in place of or ahead of the effect** ("close to the raiders as they come in") scores P = 1.
 - **A number as an idiom or with no unit** ("half again as fast", "draws 1 less") scores U = 1. A stat's name with `+N` ("Cool +1") is fine.
+- **A card that mixes patterns** (one effect as a sentence, the next behind a colon: "From the fourth roll on, the rush wears off: −1 on every roll.") scores F = 1. Keep one pattern on a card and across a set of cards (owner, round 3: "sometimes we use : sometimes not, keep it consistent").
 - **On a label chip, a multiplier is fine when the word before it says what it multiplies** ("Heal ×2 · residents · home only" scores J = 2).
 
 **Reads naturally (owner, 2026-12-19).** A clear, correct line that reads badly is Fix, not Ship. The owner's round 1 flags, each F = 1: "the room only sleeps three" (an odd way to say it has three beds), "names starting out this month" (for new runners), "a letter on a face" (for the grade on a portrait), "the read" (for the risk), "Nobody is carrying these" (for gear nobody has equipped), "The stash is empty. What you buy, find or take off someone waits here." (stop-start), "It's their judgement, not the truth, but people read it" ("people read it" for "it carries weight").

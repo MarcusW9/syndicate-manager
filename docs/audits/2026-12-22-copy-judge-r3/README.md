@@ -33,3 +33,5 @@ Target: the `ship` row at 0.7 or more.
 2. **The em dash fails again** (N25, F). Round 2's M28 was the exception, not the rule.
 3. **Consistency across cards:** the owner wants colons used the same way on every card (N27).
 4. **Facts and effects the owner can't see:** the owner shipped "Respected on the street" (N24), which leaves out every effect, and asked whether N02 and N05 are true. As in rounds 1 and 2, this is where the judge adds what reading can't.
+
+**The owner on point 1 (2026-12-22):** "they is preferably kept out, so that's my issue". The rule stands; the eight "They get" cards the owner shipped were the owner's slip, not the judge's. Without them, the owner and the judge agree on ship or not on 24 of 30. The other changes from this round went into the rubric: an em dash is L = 1 again (Fix), and a card that mixes sentences and colon lead-ins is F = 1.
