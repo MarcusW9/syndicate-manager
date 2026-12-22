@@ -8,7 +8,7 @@
 | --- | --- |
 | Buttons, alerts, tutorials, planning and call-ins | Lead with what happened or what the player can do. Put the deadline, cost, risk or reason a choice is blocked beside that choice. Name the person affected when known. A short label is fine; a cryptic label with no explanation is not. |
 | Reports and stats | Say what happened, who it affected and what it cost, if known. Distinguish a choice the player paid for from something that went wrong. Keep useful game terms and numbers, but lead with what they mean in play; leave dice and breakdowns in the details. |
-| Joss | A warm, practical partner who says “we”, with the odd dry aside when there's room for it. They get plainer when things go wrong. Let Joss add something the screen doesn't already say. Don't follow a fact with a sentence that just explains it back to the player. Don't let them guess about facts they don't have. |
+| Joss | **When Joss explains or teaches** (tutorials, tips, the plan's read, help, reports): clear first, in the house voice for teaching text: breezy and modern, like a friendly tip in a mobile or indie game (owner, 2026-12-18; see "The house voice for teaching text" below). Say what the thing on screen is and what the player can do next, addressing the player as "you" ("my plan", "my risk read" are fine). What matters is that a new player understands it on first reading, with no jargon (owner, 2026-12-18). Banter or a joke is allowed only where it costs no clarity; slang, idioms and street flavour that hide the plain meaning are not (owner, 2026-12-17: "trying too hard to be street"; see "Tutorials and Joss's explaining lines" below). In story moments (the welcome note, a day's log line, the races) Joss keeps their canon voice from `WORLD.md`: a warm, practical partner who says "we", occasionally dry, plainer when things go wrong (owner, 2026-12-17: "teaching text only"). Don't follow a fact with a sentence that just explains it back to the player. Don't let them guess about facts they don't have. |
 | Job pitches, scenes, crew logs and street talk | Use a telling detail, a reaction or distinct dialogue instead of explaining the mood or telling the player what everyone knows. Keep the action and stakes clear even if motives stay uncertain. Let characters sound different from one another. |
 
 Use *Cyberpunk 2077* and *Shadowrun: Hong Kong* as references for human stories about work, loyalty and power, not as sources of names, lore, dialogue or slang. Use Lantern Bay's own places, people and habits. A damp room above a noodle shop can do more than a paragraph of backstory. Keep British spelling. Not every line needs a joke or a flourish.
@@ -54,6 +54,60 @@ Short is good; clipped is not. The game's own voice (planning, call-ins, reports
 | A big raid ends with the gang's own boss coming through the door: the Red Lanterns send their Red Pole (紅棍, Hung Gwan), their best fighter, a blade and bare hands; the Silver Fan send their White Paper Fan (白紙扇, Baak Ji Sin), who keeps the Circle's books and plans its collections, seldom fights, and stands at the back sending collectors where the money is. | A gang runs on favours and debt… …and holds its turf through old ranks, grudges, and who pays on time. As retaliation, some gangs will sometimes raid when the threat is deemed serious enough, sending their elite forces through: the Red Lanterns send their Red Pole (hung gwan, 紅棍) with steel and bare knuckles, while the Silver Fan Circle sends their White Paper Fan (baak ji sin, 白紙扇) to pull strings from behind charcoal-suited collectors carrying fan lapel pins and balance readers. *(Owner, 2026-12-15. The first is game rules written as lore, with a name buried under a pile of descriptions; the second starts from what a gang is and gives the reason before the people.)* |
 | In a raid on a hall the Red Pole comes in last, once the others have worn the door down. | *(Cut: it describes the fight's order, which is a game rule, not canon.)* |
 | A police raid that goes badly calls in a gun drone in police colours, a walking cannon on four legs. | When a police raid goes badly, the police call in a gun drone in police colours. *(A figure of speech in place of the plain thing; the portrait already shows the legs.)* |
+
+### Tutorials and Joss's explaining lines: plain, not street (owner, 2026-12-17)
+
+The owner, on the tutorial's cards: "Trying too hard to be street. I don't like that writing style anymore, especially in the tutorial." A line that teaches is read once, by someone who doesn't know the game yet, so it says what the thing on screen is for and what to do next, and nothing else.
+
+- **Say what it is, what it shows, and what to do next.** Usually three short sentences. Don't add facts the card isn't pointing at.
+- **Talk to the player as "you".** Joss may say "my plan", "my crew suggestion", "my risk read" for what Joss made. Prefer "you" and "your" over "we" and "our" in teaching text, since it is the player who acts.
+- **Clear first, flavour second (owner, 2026-12-18: "banter and jokes are not must-not-haves, but the importance is that it's clear, understandable, not jargon, and understood by a new player").** Plain words for anything the player must understand. A joke or a bit of personality is fine when the line is already clear without it. Slang, idioms ("the ropes", "find our feet") and street flavour are out when they stand in for the plain meaning. Don't explain a game word by quoting it ("\"Rookie work\" means…"): name what the card shows in plain words.
+- **Use the screen's own words for buttons** ("Hit Next", "Tap Send them").
+- **A game word on the highlighted thing may get one plain sentence** saying what it means ("Heat is how much attention your crew has drawn in that district"). That isn't an extra fact; anything about other screens or later systems is.
+
+| Too street (avoid) | Plain (use) |
+| --- | --- |
+| The faces are who I'd send. "Rookie work" means the job is meant for new runners like ours. The bars show how risky I think it is with that crew. Next opens my plan for it. | This is where you pick jobs. Each card shows my crew suggestion and my risk read. Hit Next to see my plan for this one. *(The owner's line.)* |
+| Work comes in here. Pay on the right; the bars at the bottom are my guess at the risk. Rookie work means our three can handle it. Tap a job and I'll show you how I'd run it. | *(As above.)* |
+
+### The house voice for teaching text: breezy and modern (owner, 2026-12-18)
+
+The owner, rewriting lines from the copy judge's sheet, set the voice for anything that teaches or explains: **a friendly tip in a modern mobile or indie game.** Clear first still holds; this is how clear text should sound.
+
+- **Talk to "you" and "your crew".** The player is in charge, so the line puts them there ("let your crew handle things", not "the crew does the job").
+- **Name the exact gesture and the button**, written as the screen writes it: "tap Watch live to follow along", not "Watch live lets you follow the job".
+- **Two flowing sentences beat three choppy ones.** Join options in one breath with "or", "and" or "so".
+- **Casual, active words are welcome when the meaning stays exact:** "handle things", "while the days roll by", "ping you", "if trouble pops up", "park someone here". Not slang a new player must decode, and not street talk ("choom").
+- **No em dashes (—) in player text.** Use a comma, a colon or a full stop. (A lone "—" standing for "nothing" in a data readout is fine.)
+- **Nothing vague.** Every "one", "it" or "they" points at something named: "Now and then runners may ask to join", not "Now and then one asks to join" (one what?).
+- **One exclamation mark at most**, and only at the end of a friendly tip.
+
+| Before | The owner's version |
+| --- | --- |
+| Send them, and the crew does the job on their own while the days go by. They'll call us if it gets risky. Watch live lets you follow the job as it happens instead. | Send them out and let your crew handle things while the days roll by. They'll ping you if trouble pops up, or tap Watch live to follow along as it happens! |
+| A sandbagged corner on a roof, looking down on the forecourt. Whoever stands here fights from full cover and from height: shoots a little easier, is a little harder to hit. | A sandbagged corner overlooking the forecourt. Park someone here for full cover and the high ground, so their shots land easier and they're harder to hit. |
+| …Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then one asks to join. | …Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then runners may ask to join. |
+
+### Card text: the effect first, no pronoun subject (owner, 2026-12-22)
+
+Trait, gear, room, upgrade and defence cards are read to compare and choose, not to be taught. The owner, scoring round 2 of the copy judge's sheet: "instead of 'They get' just refer to the runner or don't refer at all: 'Receives +1 on a roll with two others'"; "instead of 'ours' just say 'provides cover for two'"; "can we just say 'provides full cover'". This refines the trait-card rule above (2026-12-11) and the house voice for cards; tutorials and tips keep "you" and "your crew".
+
+- **Lead with what it does, in a sentence with no pronoun subject** (owner, after round 3: "they is preferably kept out"). "Provides half cover." "+1 on a roll with two others along." "Knows the Docks inside and out: +1 on the first roll of a job there." Not "They get…", "Whoever stands here…", "two of ours", "it draws 1 less".
+- **Name the runner when a card must say who:** "the runner", "whoever lives in this hall". Never "they", "their" or "it" as the subject of a card's effect.
+- **Flavour is a short phrase of what the thing is or looks like, at most, and only when it reads naturally.** "Two beds, a drug cabinet and a good lamp." is fine. Cut images that read oddly or say something you don't mean: "a curtain each if you are lucky" (sounds like a prison), "Never fouls in the wet" (random on first reading).
+- **Cut position talk that has no effect in play:** "close to the raiders as they come in" when nothing in a fight depends on it.
+- **Effects as bare numbers (owner, 2026-12-22):** "+2 Shooting, but −2 Nerve.", "+1 on every roll when the crew takes the safest option.", "In a fight, +2 to hit drones and other machines." Not "Receives +2…" and not "They get +2…". A thing a room or defence gives is "Provides half cover."
+- **One pattern, every card:** each effect in its own plain sentence ("−1 on every roll from the fourth roll on."), not a mix of sentences and colon lead-ins ("the rush wears off: −1 on every roll"). The owner, round 3: "keep it consistent".
+- **No em dashes on cards either** (owner, round 3).
+- **Numbers in plain words that say what they count:** "rests 50% faster", "heals injuries twice as fast". Not idioms like "half again as fast", and not a bare "draws 1 less" (1 what?). A bare `+N` with the stat's name stays fine ("Cool +1").
+
+| Before | The owner's direction |
+| --- | --- |
+| They know the Docks well right now. On a job in the Docks, they get +1 on their first roll. | Knows the Docks inside and out. On a job in the Docks, … |
+| Better with company. They get +1 on a roll with two others along, and +2 with three or more. | +1 on a roll with two others along, … |
+| A steel plate on legs. Full cover in a raid: two of ours can stand behind it. | … Provides full cover for two. |
+| A guard post right by the front gate. Park someone here for half cover, close to the raiders as they come through. | A guard post right by the front gate. Provides half cover. |
+| Sleep pods… Whoever sleeps here rests half again as fast… | Whoever sleeps here rests 50% faster and heals from injuries a quarter faster. |
 
 ### How a line gets written (the method, 2026-12-13)
 
