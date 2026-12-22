@@ -32,8 +32,6 @@ The fight look for Syndicate Manager, slice 4: small people and the tilted map i
 
 **What exists:** slice 2 (the seven tower jobs behind the setting, off by default) and slice 3 (the Docks crates joined in the rules).
 
-**Settled by me:** drop the portraits from the map at the end; raids last, and only if they run well on a phone; some Docks yards generated, after the Docks have the new look (slice 4b).
-
-**Asked, not answered:** tough runners taking the spots nearest the enemy, medics and marksmen further back. Today places go by crew order, and only the runner being protected picks first.
+**Settled by me:** drop the portraits from the map at the end; raids last, and only if they run well on a phone; some Docks yards generated, after the Docks have the new look (slice 4b); tough runners stand at the front, picture only (slice 4c); traits that draw fire come later, as a design of their own.
 
 **Seen and left alone:** on 9 of 1,184 side rooms a neighbouring room's wall runs across the door (`core/towerfloor.js`; for example the core tower, floor 12, room `r4`). Never the target room. Changing it would move the floors of jobs already under way, so ask me first.

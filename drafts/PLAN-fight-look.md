@@ -61,6 +61,14 @@ The owner, 2026-12-22: "Can we have some level docks procedurally generated too 
 - Each yard is checked (the way open, nobody inside a container, fair cover for both sides) and rolled again if it fails. It is fixed by the offer's id; offers already made keep their yard.
 - Before any goes in the game: a few hundred against today's yards on the same seeds, and a sheet of about 12 for the owner.
 
+### 4c. Tough runners at the front (small, picture only)
+The owner, 2026-12-22: "Tanks should naturally go to the front", and "Only how it looks for now". After the Docks and Old Town have the new look, in a pull request of its own. Today places go by crew order, and only the runner being protected picks first.
+- Suggested order for who stands nearest the enemy: whoever is told to protect someone, then the weapon's reach (close weapons and shotguns in front, rifles and bows at the back), then HP plus armour. Medics in the middle, the protected runner at the back, a badly hurt runner drops back. Enemies the same way: the juggernaut and shields in front.
+- Cover, targets and odds stay as they are. The shotgun's cone reads where people stand, so compare shotgun fights on the same seeds.
+
+### Later, not part of the look: traits that draw fire
+The owner, 2026-12-22: "there should be traits which lead to drawing fire etc". No trait does this today: an enemy's shot goes to the protected runner, the one with the lowest HP, or anyone at random (`core/fight.js telegraph`). It changes the fight, so it needs its own design, sims and the owner's pick of traits first.
+
 ### 5. Generated stops, then raids on halls (medium each)
 - Stops: the rest of the furniture pack, tilted, with the same tests over a few hundred seeds.
 - Raids: compounds are taller maps with more people. Measure the biggest raid on a phone before drawing anything. If it is too crowded or slow, raids keep portraits and the plan ends there.
