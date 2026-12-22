@@ -4169,6 +4169,28 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
   .dispatch .dsp-list--grow:not(.is-all) .dsp-rows > li:nth-child(n+4) { display: none; }
 }
 
+/* Today in priority order (2026-12-22, A of docs/mockups/2026-12-22-today-priority/): a planned raid goes quiet, loot is one row, reports sit
+   under the frame. */
+.outnow.is-planned { --light: #6b6470; }
+.outnow.is-planned strong { color: var(--text); }
+.outnow.is-planned .outnow__light { flex-basis: 8px; height: 8px; border-radius: 0; box-shadow: none; }
+.threatline .outnow__go { flex: none; }
+.dsp-needs .dsp-frame__card { container: needs / inline-size; }
+@container needs (max-width: 460px) { /* the link may take two lines, so the raid's name keeps one; the loot's name wraps instead of being cut */
+  .threatline .outnow__go { width: 4.6em; min-width: min-content; text-align: right; }
+  .dsp-needs .threatline { gap: 8px; padding: 8px 10px; }
+  .lootrow .dsp-row__title { white-space: normal; overflow: visible; line-height: 1.2; }
+}
+.dsp-needs .threatline { margin-bottom: 8px; }
+.lootrow { display: flex; align-items: center; border-top: 1px solid var(--dsp-hair); }
+.lootrow .lootrow__open { flex: 1; min-width: 0; border-top: 0; }
+.lootrow .gearrow__art, .lootrow .gearrow__icon { flex: none; width: 44px; height: 26px; overflow: hidden; }
+.lootrow .gearrow__art svg { width: 100%; height: 100%; }
+.lootrow .dsp-row__title { font-size: 0.92rem; font-weight: 400; }
+.lootrow__x { flex: none; width: var(--tap, 44px); height: var(--tap, 44px); border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.lootrow__x:hover { color: var(--text); }
+.dsp-reports { margin-top: 16px; padding: 0 14px; }
+
 /* The red frame round Needs you: a red line, a faint inner line, one cut corner, two tabs on the top edge, one on the right, hazard stripes outside. */
 .dsp-needs { position: relative; margin: -5px -6px 0 -12px; padding: 5px 6px 0 12px; }
 .dsp-frame { padding: 1px; background: var(--dsp-red); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
@@ -4248,10 +4270,20 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-urgent__bg > svg, .dsp-urgent__bg > img { width: 100%; height: 100%; object-fit: cover; }
 .dsp-urgent__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0a0c0fe6 0%, #0a0c0fb3 50%, #0a0c0f33 100%); }
 .dsp-urgent__crew { display: flex; gap: 4px; }
+.dsp-urgent__plus { align-self: center; padding: 0 2px; font: 700 0.85rem Rajdhani, sans-serif; color: #cfc8cc; }
+/* A fight call has a sentence to read over the picture: darker art, lighter words; in a narrow panel (a phone, either way up) the faces go under them, so they get the full width. */
+.dsp-urgent--fight .dsp-urgent__line { color: #cfc8cc; font-size: 0.92rem; }
+.dsp-urgent--fight .dsp-urgent__bg::after { background: linear-gradient(90deg, #0a0c0ff2 0%, #0a0c0fd9 62%, #0a0c0f59 100%); }
 .dsp-urgent--art .dsp-urgent__title { margin-top: 4px; font-family: var(--display, inherit); font-size: 1.06rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.15; }
 .dsp-urgent--art .dsp-urgent__go { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 16px; width: auto; padding-top: 10px; }
 .dsp-urgent--art .dsp-urgent__go .btn { flex: 0 0 auto; white-space: nowrap; }
 .dsp-urgent--art .dsp-urgent__go .btn--key { flex: 1 1 auto; max-width: 280px; }
+@container needs (max-width: 460px) {
+  .dsp-urgent--fight { grid-template-columns: 1fr; row-gap: 8px; }
+  .dsp-urgent--fight .dsp-urgent__crew { order: 1; }
+  .dsp-urgent--fight .dsp-urgent__go { order: 2; padding-top: 2px; }
+  .dsp-urgent--fight .dsp-urgent__bg::after { background: linear-gradient(180deg, #0a0c0fd9, #0a0c0fb3); }
+}
 
 /* The feed: one slide at a time (ui/dispatch.js mountFeed turns it); The Word's district picture, City's own map. */
 .dfeed { border: 1px solid var(--dsp-line); background: var(--dsp-card2); }

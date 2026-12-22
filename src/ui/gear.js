@@ -575,6 +575,26 @@ export function spoilsStrip(ui, state, lines = [], scrap = 0) {
 }
 
 /**
+ * The dispatcher's loot line (2026-12-22): one quiet row, since loot is never urgent. A tap opens the newest piece's stash sheet, where
+ * Give to is; the ✕ marks every new piece seen. The desk and the classic inbox keep newGearLine below.
+ */
+export function newGearRow(ui, state) {
+  const { esc } = ui;
+  const fresh = unseenGear(state);
+  if (!fresh.length) return '';
+  const item = fresh[0];
+  const best = bestTaker(state, item);
+  const more = fresh.length > 1 ? ` and ${fresh.length - 1} more` : '';
+  return `
+    <div class="lootrow">
+      <button class="dsp-row lootrow__open" data-action="spoils-open" data-id="${esc(item.uid)}">${thumb(item)}
+        <span class="dsp-row__text"><span class="dsp-row__title"><span class="muted">New loot:</span> ${esc(itemTitle(item))}${esc(more)}</span><span class="dsp-row__sub">${best ? `Best for ${esc(best.op.handle)}` : 'Not equipped yet'}</span></span>
+        <span class="dsp-row__go" aria-hidden="true">›</span></button>
+      <button class="lootrow__x" data-action="gear-seen" aria-label="Seen: hide this">✕</button>
+    </div>`;
+}
+
+/**
  * Today's "New in the stash" line (2026-11-24, B1): the newest unseen piece, who it would help most, Give to,
  * the Armoury, and a dismiss that marks them all seen. Not a decision: it never counts on Today's badge.
  */

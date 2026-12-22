@@ -13,4 +13,5 @@ report is on screen. A raid with no plan counts as a decision; once a plan is se
 | A | Red title and light, as now (the owner likes the red contrast) |
 | B | White title with a small red marker until the day before |
 
-Status: waiting for the owner's pick.
+**Built 2026-12-22: A.** Two differences from the drawing: the loot row keeps a ✕ (it hides every new piece at once), and the raid stops
+counting once its warning or its card has been opened, plan or not (the owner's rule of 2026-12-02); it stays red until it has a plan.
