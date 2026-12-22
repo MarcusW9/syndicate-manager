@@ -88,6 +88,24 @@ The owner, rewriting lines from the copy judge's sheet, set the voice for anythi
 | A sandbagged corner on a roof, looking down on the forecourt. Whoever stands here fights from full cover and from height: shoots a little easier, is a little harder to hit. | A sandbagged corner overlooking the forecourt. Park someone here for full cover and the high ground, so their shots land easier and they're harder to hit. |
 | …Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then one asks to join. | …Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then runners may ask to join. |
 
+### Card text: the effect first, no pronoun subject (owner, 2026-12-22)
+
+Trait, gear, room, upgrade and defence cards are read to compare and choose, not to be taught. The owner, scoring round 2 of the copy judge's sheet: "instead of 'They get' just refer to the runner or don't refer at all: 'Receives +1 on a roll with two others'"; "instead of 'ours' just say 'provides cover for two'"; "can we just say 'provides full cover'". This refines the trait-card rule above (2026-12-11) and the house voice for cards; tutorials and tips keep "you" and "your crew".
+
+- **Lead with what it does, in a sentence with no pronoun subject.** "Provides half cover." "Receives +1 on a roll with two others along." "Knows the Docks inside and out: +1 on the first roll of a job there." Not "They get…", "Whoever stands here…", "two of ours", "it draws 1 less".
+- **Name the runner when a card must say who:** "the runner", "whoever lives in this hall". Never "they", "their" or "it" as the subject of a card's effect.
+- **Flavour is a short phrase of what the thing is or looks like, at most, and only when it reads naturally.** "Two beds, a drug cabinet and a good lamp." is fine. Cut images that read oddly or say something you don't mean: "a curtain each if you are lucky" (sounds like a prison), "Never fouls in the wet" (random on first reading).
+- **Cut position talk that has no effect in play:** "close to the raiders as they come in" when nothing in a fight depends on it.
+- **Numbers in plain words that say what they count:** "rests 50% faster", "heals injuries twice as fast". Not idioms like "half again as fast", and not a bare "draws 1 less" (1 what?). A bare `+N` with the stat's name stays fine ("Cool +1").
+
+| Before | The owner's direction |
+| --- | --- |
+| They know the Docks well right now. On a job in the Docks, they get +1 on their first roll. | Knows the Docks inside and out. On a job in the Docks, … |
+| Better with company. They get +1 on a roll with two others along, and +2 with three or more. | Receives +1 on a roll with two others along, … |
+| A steel plate on legs. Full cover in a raid: two of ours can stand behind it. | … Provides full cover for two. |
+| A guard post right by the front gate. Park someone here for half cover, close to the raiders as they come through. | A guard post right by the front gate. Provides half cover. |
+| Sleep pods… Whoever sleeps here rests half again as fast… | Whoever sleeps here rests 50% faster and heals from injuries a quarter faster. |
+
 ### How a line gets written (the method, 2026-12-13)
 
 This is how the Anchor's Book note was rewritten with the owner, and how any line that explains something should be written. The `writer-reviewer` agent (`.claude/agents/writer-reviewer.md`) follows it.

@@ -11,6 +11,7 @@ Every line comes with its register, and the register decides which criteria appl
 | Register | What it is | Scored on |
 | --- | --- | --- |
 | **teaching** | Explains something or tells the player what to do: tutorials, tips, help, screen intros, keys, reports | All six |
+| **card** | What a trait, piece of gear, room, upgrade or defence does, read to compare and choose (2026-12-22) | All six, with the card rules below |
 | **label** | A heading, chip, button or short status line | U, J, C, L |
 | **story** | Someone in the city or Joss talking for the story's sake (a message, a brief, a log line) | U, J, C, F. Personality is expected here; F only drops if it hides what the player must understand. |
 
@@ -30,9 +31,16 @@ A criterion that doesn't apply is left blank (`-`).
 **The house voice (owner, 2026-12-18).** Teaching text should sound like a friendly tip in a modern mobile or indie game: "you" and "your crew", the exact button to tap, flowing sentences, casual words when the meaning stays exact. A plain, flat line can still score 2 on every criterion; the voice raises F only in that **casual words that keep the meaning exact score F = 2**, and street slang a new player must decode scores F = 0.
 
 Three house rules, scored where they fall:
-- **An em dash (—) in a sentence** scores L = 1.
+- **An em dash (—) in a sentence** is a note in `why` ("note: em dash"), not a lower score (owner, 2026-12-22: shipped a line with one, "better with no em dash"). The writer still never writes one.
 - **A vague "one", "it" or "they"** (not clear what it points at) scores U = 1. Score U = 0 if the reader can't tell at all.
 - **"X lets you…" in place of "tap X to…"** scores P = 1 when the line is meant to tell the player what to do.
+
+**Card rules (owner, 2026-12-22; `WRITING_GUIDE.md` "Card text").** A card leads with what the thing does, in a sentence with no pronoun subject ("Provides half cover.", "Receives +1 on a roll with two others along."). Scored where they fall:
+- **"They", "their", "ours" or "it" as the subject of a card's effect** ("They get +1…", "two of ours can stand behind it", "it draws 1 less") scores F = 1.
+- **A flavour image that reads oddly or says something unmeant** ("a curtain each if you are lucky", "Never fouls in the wet") scores F = 1.
+- **Position or colour with no effect in play, in place of or ahead of the effect** ("close to the raiders as they come in") scores P = 1.
+- **A number as an idiom or with no unit** ("half again as fast", "draws 1 less") scores U = 1. A stat's name with `+N` ("Cool +1") is fine.
+- **On a label chip, a multiplier is fine when the word before it says what it multiplies** ("Heal ×2 · residents · home only" scores J = 2).
 
 **Reads naturally (owner, 2026-12-19).** A clear, correct line that reads badly is Fix, not Ship. The owner's round 1 flags, each F = 1: "the room only sleeps three" (an odd way to say it has three beds), "names starting out this month" (for new runners), "a letter on a face" (for the grade on a portrait), "the read" (for the risk), "Nobody is carrying these" (for gear nobody has equipped), "The stash is empty. What you buy, find or take off someone waits here." (stop-start), "It's their judgement, not the truth, but people read it" ("people read it" for "it carries weight").
 
@@ -48,7 +56,9 @@ Three house rules, scored where they fall:
 | **Fix** | No 0, but not Ship |
 | **Rewrite** | Any 0 |
 
-A C the rater couldn't check (left blank) doesn't block Ship. (Until 2026-12-19, Ship was U = 2 and C = 2 with no 0, which let a clear line that read badly or ran long ship.)
+A C the rater couldn't check (left blank) doesn't block Ship.
+
+**Ship or not is what calibration measures (2026-12-22).** Fix and Rewrite both mean the line changes before it ships; the owner uses Rewrite for "I'd redo it" and the judge for "broken", and that split decides nothing. `scripts/kappa.mjs` reports a `ship` row (Ship against not Ship), and that row, target 0.7, decides whether the judge is trusted. The judge still gives Fix or Rewrite as advice to the writer. (Until 2026-12-19, Ship was U = 2 and C = 2 with no 0, which let a clear line that read badly or ran long ship.)
 
 `scripts/kappa.mjs` works the verdict out from the scores. The owner may give the verdict instead (Ship, Fix or Rewrite, with a few words), which is how the owner scores since 2026-12-19.
 

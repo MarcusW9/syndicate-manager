@@ -87,9 +87,12 @@ const label = (x) => (Number.isNaN(x) ? '' : x < 0.2 ? 'slight' : x < 0.4 ? 'fai
 console.log(`${pa}  vs  ${pb}: ${ids.length} lines in both${missing.length ? `; ${new Set(missing).size} in one only` : ''}`);
 if (blanks.length) console.log(`  unscored cells (skipped): ${blanks.slice(0, 12).join(', ')}${blanks.length > 12 ? ` and ${blanks.length - 12} more` : ''}`);
 console.log('\n  crit    n  kappa(w)  agree   table (rows: first file 0/1/2, columns: second)');
-const target = { U: 0.7, C: 0.7, verdict: 0.7 };
-for (const c of [...CRIT, 'verdict']) {
-  const pairs = ids.map((id) => (c === 'verdict' ? [verdict(A.get(id)), verdict(B.get(id))] : [score(A.get(id)[c]), score(B.get(id)[c])]))
+const target = { U: 0.7, C: 0.7, verdict: 0.7, ship: 0.7 };
+// `ship` is Ship against not Ship (2 or 0), the row that decides whether the judge is trusted (RUBRIC.md, 2026-12-22).
+const ship = (v) => (v === null ? null : v === 2 ? 2 : 0);
+const pick = (c, row) => (c === 'verdict' ? verdict(row) : c === 'ship' ? ship(verdict(row)) : score(row[c]));
+for (const c of [...CRIT, 'verdict', 'ship']) {
+  const pairs = ids.map((id) => [pick(c, A.get(id)), pick(c, B.get(id))])
     .filter(([a, b]) => a !== null && b !== null);
   const r = kappa(pairs);
   const goal = target[c] ?? 0.6;

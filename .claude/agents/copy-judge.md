@@ -1,6 +1,6 @@
 ---
 name: copy-judge
-description: Scores player-facing lines of Syndicate Manager (tutorials, tips, help, labels, messages) against the copy rubric, 0/1/2 on six criteria (understood by a new player, no jargon, correct, does its job, fits a phone, flavour pays its way). Never rewrites and edits nothing. Use to check copy after the writer-reviewer has written it, before it ships, and for blind calibration runs against the owner's scores.
+description: Scores player-facing lines of Syndicate Manager (tutorials, tips, help, cards, labels, messages) against the copy rubric, 0/1/2 on six criteria (understood by a new player, no jargon, correct, does its job, fits a phone, flavour pays its way). Never rewrites and edits nothing. Use to check copy after the writer-reviewer has written it, before it ships, and for blind calibration runs against the owner's scores.
 tools: Read, Grep, Glob, Bash
 ---
 

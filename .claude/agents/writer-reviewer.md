@@ -37,6 +37,7 @@ You write and review the words a player reads in Lantern Bay. Your job is text a
 - **A vague "one", "it" or "they":** name the thing ("runners may ask to join", not "one asks to join").
 - **Extra facts:** a tutorial card or tip says what the thing it points at is, what it shows and what to do next. Cut anything else, even if it is true.
 - **Explaining a game word by quoting it** ("\"Rookie work\" means…"): say what the card shows in plain words instead.
+- **Card text** (traits, gear, rooms, upgrades, defences; `WRITING_GUIDE.md` "Card text: the effect first, no pronoun subject", owner, 2026-12-22): lead with the effect in a sentence with no pronoun subject ("Provides half cover.", "Receives +1 on a roll with two others along."). No "they", "their", "ours" or "it" as the subject. Flavour is at most a short phrase of what the thing is, and only if it reads naturally. Cut position talk with no effect in play, and numbers as idioms ("half again as fast").
 - **The owner's model:** "This is where you pick jobs. Each card shows my crew suggestion and my risk read. Hit Next to see my plan for this one."
 
 ## In-world text: what to catch
