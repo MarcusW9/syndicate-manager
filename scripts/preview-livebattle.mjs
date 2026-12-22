@@ -3,6 +3,7 @@
 //
 //   node scripts/preview-livebattle.mjs <out-dir> [--job warehouse] [--seed 1] [--pace watch|fast] [--rounds 3] [--wide] [--reduced]
 //        [--aura] [--sound] [--special ricochet|slash|ping|beam] [--knots hired,drone|none] [--foes 10] [--crew 6] [--throttle 4] [--scale 2]
+//        [--tower data_pull [--answer hold|run]] [--kinds gunDrone,juggernaut] [--new-look] [--map] [--landscape]
 //
 // --special forces a special move on each round's attacks (the rules side is not built; ui/fightstage.js forceSpecial),
 // with frames taken while it plays. --knots draws those enemy kinds as swarm knots instead of data/fightLooks.js's
@@ -42,12 +43,34 @@ const knots = flag('knots');
 const foes = Number(flag('foes', '0'));
 const crewN = Number(flag('crew', '0'));
 const sniper = bool('sniper'); // --sniper: the next runner on the perch with a rifle (the sniper every round, 2026-12-09)
+const tower = flag('tower'); // --tower data_pull: a job's fight on its tower floor (the breakout, dug in), in place of --job
+const answer = flag('answer', 'hold'); // --answer run: what is said at the way-out call (with --tower)
+const kinds = flag('kinds'); // --kinds gunDrone,juggernaut,swarmDrone: who the enemies are, in turn
+const newLook = bool('new-look'); // --new-look: the new fight look on (Save > Look)
+const mapOnly = bool('map'); // --map: pictures of the map alone
+const land = bool('landscape'); // --landscape: 844x390
 const panel = bool('panel'); // --panel: open Change orders and take the sniper's chip with each of its duties (with --sniper)
 const throttle = Number(flag('throttle', '0'));
 const scale = Number(flag('scale', '1'));
 const out = resolve(args[0] ?? 'livebattle-shots');
 mkdirSync(out, { recursive: true });
 
+function atTower() {
+  for (let k = seed; k < seed + 40; k++) {
+    let s = createNewGame({ seed: k, startCrew: 'fresh' });
+    s.jobs = []; addOffer(s, tower);
+    const sn = sniper ? s.crew[3] : null; if (sn) sn.gear = { ...(sn.gear ?? {}), weapon: makeItem(s, 'rifle', 'standard') };
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth', sn ? { overwatch: { id: sn.id, kit: 'rifle' } } : undefined);
+    const am = s.activeMission;
+    am.step = am.queue.findIndex((q) => q.type === 'zone' && q.zone === 'out'); am.wentLoud = true; M.queueBreakout(am);
+    for (let g = 0; g < 12 && !s.activeMission.done; g++) {
+      if (s.activeMission.pending) s = M.resolvePending(s, answer);
+      if (s.activeMission.battle?.engine === 2 && !s.activeMission.pending) return s;
+      s = autoStep(s, { force: true });
+    }
+  }
+  throw new Error(`no fight inside for ${tower}`);
+}
 function atFight() {
   for (let k = seed; k < seed + 40; k++) {
     let s = createNewGame({ seed: k, startCrew: 'fresh' });
@@ -67,31 +90,33 @@ function atFight() {
   }
   throw new Error('no engine-2 fight found');
 }
-const save = atFight();
+const save = tower ? atTower() : atFight();
 // A crowd for the frame rate (standard-force police, plated, so the armour crack shows): more guns, each a copy of the first enemy at the next number, on the enemies' spots.
 {
   const b = save.activeMission.battle;
   const first = b.enemies[0];
   for (let n = b.enemies.length + 1; n <= foes; n++) b.enemies.push({ ...structuredClone(first), n, kind: 'police', pips: 1, max: 1, absorb: 1, out: false, fled: false });
 }
-console.log(`fight: ${job}, ${save.activeMission.battle.enemies.length} enemies, ${save.activeMission.battle.runners.length} runners`);
+if (kinds) save.activeMission.battle.enemies.forEach((e, i) => { const k = kinds.split(','); e.kind = k[i % k.length]; });
+console.log(`fight: ${tower ?? job}, ${save.activeMission.battle.enemies.length} enemies, ${save.activeMission.battle.runners.length} runners`);
 
 const repo = resolve(new URL('..', import.meta.url).pathname);
 const port = 5900 + Math.floor(Math.random() * 90);
-const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['--port', String(port), '--strictPort'], { cwd: repo, stdio: 'pipe' });
+const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['--port', String(port), '--strictPort', '--bypass-lock'], { cwd: repo, stdio: 'pipe' });
 await new Promise((ok, fail) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) ok(); }); server.on('exit', (c) => fail(new Error(`vite exited ${c}`))); });
 
 const sound = bool('sound');
 const browser = await chromium.launch(sound ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
-const page = await browser.newPage({ viewport: wide ? { width: 1440, height: 900 } : { width: 390, height: 844 }, deviceScaleFactor: scale, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+const page = await browser.newPage({ viewport: wide ? { width: 1440, height: 900 } : land ? { width: 844, height: 390 } : { width: 390, height: 844 }, deviceScaleFactor: scale, reducedMotion: reduced ? 'reduce' : 'no-preference' });
 page.on('pageerror', (e) => console.error(`page error: ${e.message}`));
-await page.addInitScript(([state, watch]) => {
+await page.addInitScript(([state, watch, look]) => {
   if (sessionStorage.getItem('seeded')) return;
   sessionStorage.setItem('seeded', '1');
   localStorage.setItem('syndicate-active-slot', '1');
   localStorage.setItem('syndicate-slot-1', state);
   localStorage.setItem('syndicate-pref-fight-watch', watch ? '1' : '0');
-}, [JSON.stringify(save), pace === 'watch']);
+  if (look) localStorage.setItem('syndicate-pref-fight-look', '1');
+}, [JSON.stringify(save), pace === 'watch', newLook]);
 if (special || knots || effect) await page.addInitScript((p) => { window.__stagePreview = p; }, { ...(effect ? { effect } : {}), ...(special ? { special } : {}), ...(knots ? { knots: knots === 'none' ? [] : knots.split(',') } : {}) });
 if (sound) await page.addInitScript(() => {
   window.__voices = { rec: 0, syn: 0, buffers: 0 };
@@ -99,9 +124,11 @@ if (sound) await page.addInitScript(() => {
   count(AudioBufferSourceNode, 'buf'); count(OscillatorNode, 'syn');
   const d = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (...a) { const r = d.apply(this, a); r?.then?.(() => { window.__voices.buffers += 1; }); return r; };
 });
-if (throttle > 1) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle }); }
+const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
+const spent = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); // where the time went, with --throttle
+if (throttle > 1) { await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle }); }
 let n = 0;
-const shot = async (name) => { const f = join(out, `${String(++n).padStart(2, '0')}-${name}.png`); await page.screenshot({ path: f }); console.log(f); };
+const shot = async (name) => { const f = join(out, `${String(++n).padStart(2, '0')}-${name}.png`); await (mapOnly ? page.locator('.watch__map').first() : page).screenshot({ path: f }); console.log(f); };
 try {
   await page.goto(`http://localhost:${port}/`);
   await page.waitForSelector('.watch', { timeout: 15000 });
@@ -120,7 +147,7 @@ try {
   const rate = async (from, to) => page.evaluate(([a, b]) => { const f = window.__frames.filter((t) => t >= a && t <= b); const gaps = f.slice(1).map((t, i) => t - f[i]).sort((x, y) => x - y); return { fps: Math.round((f.length - 1) / ((f.at(-1) - f[0]) / 1000)), p95: Math.round(gaps[Math.floor(gaps.length * 0.95)] ?? 0), worst: Math.round(gaps.at(-1) ?? 0) }; }, [from, to]);
   const now = () => page.evaluate(() => performance.now());
   for (let r = 1; r <= rounds; r++) {
-    const t0 = await now();
+    const t0 = await now(), m0 = await spent();
     const next = page.locator('[data-action="fs-next"]').filter({ visible: true }).first();
     if (pace === 'watch') {
       if (!(await next.count())) { const p = page.locator('[data-action="pending"]:not([data-id="out"])').filter({ visible: true }).first(); if (await p.count()) { await p.click(); continue; } break; }
@@ -147,7 +174,8 @@ try {
     // A pin at rest ("Straining at the line", 2026-12-07): six close frames of the pinned body, 0.2 s apart (a lunge or two in a 2.4 s cycle), to see the tether go taut.
     if (effect === 'pin' && r === 1) for (let z = 1; z <= 6; z++) { await page.waitForTimeout(z === 1 ? 300 : 200); const c = await page.evaluate(() => { const b = document.querySelector('.fs-st--pinned')?.parentNode?.getBoundingClientRect(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }); if (c) { const f = join(out, `${String(++n).padStart(2, '0')}-pin-strain-${z}.png`); await page.screenshot({ path: f, clip: { x: c.x - 40, y: c.y - 32, width: 80, height: 64 } }); console.log(f); } }
     await page.waitForTimeout(pace === 'watch' ? 4500 : 2600);
-    const t1 = await now();
+    const t1 = await now(), m1 = await spent();
+    if (throttle > 1) console.log(`  of ${(m1.Timestamp - m0.Timestamp).toFixed(1)} s: ${['ScriptDuration', 'RecalcStyleDuration', 'LayoutDuration', 'TaskDuration'].map((k) => `${k.replace('Duration', '')} ${(m1[k] - m0[k]).toFixed(1)}`).join(', ')}`);
     await shot(`round-${r}-after`);
     if (sound) console.log(`sound after round ${r}:`, JSON.stringify(await page.evaluate(() => window.__voices)));
     const fr = await rate(t0, t1);

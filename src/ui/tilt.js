@@ -1,5 +1,5 @@
-// A tower floor seen from a slight tilt, drawn from the site's own data (2026-12-22, slice 1 of drafts/PLAN-fight-look.md). Not in the game
-// yet: nothing imports it but scripts/preview-tilt.mjs and tests/tilt.test.js. The look is the job fight mockup's
+// A tower floor seen from a slight tilt, drawn from the site's own data (2026-12-22, slices 1 and 2 of drafts/PLAN-fight-look.md). The map
+// under the new fight look (Save › Look): ui/siteplan.js puts it in the page, ui/fightbodies.js stands the people on it. The look is the job fight mockup's
 // (docs/mockups/2026-12-22-job-fight/maps.js), whose floor was drawn by hand for one site; here every wall, door, lift, pillar and piece
 // comes from `site.shapes`, `site.rooms` and `site.furniture` (core/towerfloor.js), so every rolled floor gets it.
 //
@@ -12,7 +12,8 @@
 //   ground   flat, never hides anyone: the city beyond, the floors, the core's inside, shadows, and whatever stands outside the fight's ground
 //   dark     the dark over the floor beyond the fight's ground; drawn over `ground`, under `things`
 //   things   what stands in the fight, back to front: { id, kind, x, y, w, h (the footprint), z, base (its near edge: the depth it is sorted
-//            by), top (the highest it is drawn), fades, through (glass, a door frame: seen through), svg }. A person goes in front of a thing when their feet are lower than its base.
+//            by), top (the highest it is drawn), fades, through (glass, a door frame: seen through),
+//            dim (beyond the fight's ground, on a way in: drawn faint, so whoever comes that way goes behind it), svg }. A person goes in front of a thing when their feet are lower than its base.
 //   far      the same records for what is drawn into `ground` (without svg)
 //   labels   [{ x, y, text, hi }], moved onto open floor
 //   box      [x, y, w, h]: everything drawn, the city and the front of the building included
@@ -106,6 +107,33 @@ const wallBits = (x1, x2, y, r) => { let s = ''; for (let x = x1 + 4 + r() * 20;
   () => R(x, y - 8.4, 6, 4.4, '#0f151e') + R(x + 0.6, y - 7.8, 4.8, 3.2, '#1f7f7c', op(0.8)), () => R(x, y - 8.8, 4, 5, '#ded8c8', op(0.75)) + R(x + 4.8, y - 8.2, 3, 3.6, '#c9b88a', op(0.7)),
   () => R(x, y - 7.6, 3, 5.4, '#a83240') + R(x + 1, y - 8.6, 1, 1.2, '#1b212c'), () => L(`M${x} ${y - 6}h9M${x} ${y - 4.6}h9M${x} ${y - 3.2}h9`, '#0c1018', 0.6, op(0.7))])(); return s; };
 
+/** The widest open stretches of floor, clear of rooms, the core, pillars and pieces: [{ x, y, w, h }], the largest first, at most three. */
+function openFloor(site, F, ring) {
+  const U = 12, nx = Math.floor(F.w / U), ny = Math.floor(F.h / U), taken = [...site.rooms, ...site.furniture, ...site.shapes.filter((s) => s.cls === 'sp-core' || s.cls === 'sp-pillar')];
+  const within = (x, y) => { let n = false; ring.forEach(([x1, y1], i) => { const [x2, y2] = ring[(i + 1) % ring.length]; if ((y1 > y) !== (y2 > y) && x < x1 + ((y - y1) * (x2 - x1)) / (y2 - y1)) n = !n; }); return n; };
+  const free = Array.from({ length: ny }, (_, j) => Array.from({ length: nx }, (_, i) => { const q = { x: F.x + i * U, y: F.y + j * U, w: U, h: U }; return within(q.x + 6, q.y + 6) && !taken.some((t) => overlap(t, q, 2)); })), out = [];
+  for (let k = 0; k < 3; k++) {
+    let best = null;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) for (let w = 0, h = ny; i + w < nx && h > 0; w++) { let d = 0; while (d < h && j + d < ny && free[j + d][i + w]) d++; h = d; const a = (w + 1) * h; if (h > 2 && w > 1 && (!best || a > best.a)) best = { a, i, j, w: w + 1, h }; }
+    if (!best || best.a < 12) break;
+    out.push({ x: F.x + best.i * U, y: F.y + best.j * U, w: best.w * U, h: best.h * U });
+    for (let j = 0; j < best.h; j++) for (let i = 0; i < best.w; i++) free[best.j + j][best.i + i] = false;
+  }
+  return out;
+}
+
+/** What lies on open floor so it is not one bare sheet: an inlay, a runner, a run of cable under its cover, lamplight. Flat and quiet: nothing here may look like cover. */
+function dress(q, home, K, r) {
+  const [x, y, w, h] = [q.x + 4, q.y + 4, q.w - 8, q.h - 8], line = (d) => `M${x + d} ${y + d}h${w - d * 2}v${h - d * 2}h${d * 2 - w}Z`, cx = x + w / 2, cy = y + h / 2;
+  let s = home ? R(x, y, w, h, '#3a2b27', op(0.55)) + L(line(2) + line(4.5), '#b08a5a', 0.5, op(0.4)) : R(x, y, w, h, K.inlay, op(0.6)) + L(line(1.5), K.light, 0.5, op(0.16));
+  if (home) { const k = Math.min(w, h) * 0.3; s += L(`M${cx} ${cy - k}L${cx + k * 1.5} ${cy}L${cx} ${cy + k}L${cx - k * 1.5} ${cy}Z`, '#b08a5a', 0.5, op(0.35)); } else if (w > h) s += L(`M${x} ${cy}h${w}`, K.line, 3, op(0.8)) + L(`M${x} ${cy}h${w}`, K.light, 0.4, 'stroke-dasharray="6 5" opacity=".22"'); else s += L(`M${cx} ${y}v${h}`, K.line, 3, op(0.8)) + L(`M${cx} ${y}v${h}`, K.light, 0.4, 'stroke-dasharray="6 5" opacity=".22"');
+  for (let i = 0; i < Math.max(1, Math.round((w * h) / 4200)); i++) { const lx = x + (0.2 + 0.6 * r()) * w, ly = y + (0.25 + 0.5 * r()) * h, c = home ? '#ffcf87' : '#cfe4ff'; s += E(lx, ly, 26, 15, c, op(0.04)) + E(lx, ly, 15, 8.5, c, op(0.05)); }
+  return s;
+}
+
+/** A door seen edge on says so on the floor: a lit mat on its near side with arrows into it. (dx: which way out of the door, ±1.) */
+const mat = (x, y, half, dx, c) => R(dx > 0 ? x + 1.5 : x - 11.5, y - half, 10, half * 2, c, op(0.2)) + L(`M${x + dx * 1.5} ${y - half}h${dx * 10}v${half * 2}h${dx * -10}`, c, 0.7, op(0.65)) + L([0, 1].map((i) => `M${x + dx * (9 - i * 3.4)} ${y - 3}l${dx * -3} 3l${dx * 3} 3`).join(''), c, 1.1, op(0.8));
+
 /** The core's inside, seen from above where it is cut away: shafts with their cars, flights of steps. */
 function coreInside(q, site, K) {
   let s = R(q.x, q.y, q.w, q.h, '#10141b') + L(`M${q.x + 2} ${q.y + 2}h${q.w - 4}v${q.h - 4}h${4 - q.w}Z`, '#1d2430', 0.8);
@@ -136,6 +164,7 @@ export function tiltSite(site) {
   const desks = site.furniture.filter((p) => p.id === 'desk' && !site.rooms.some((q) => overlap(q, p))), isles = [];
   for (const d of desks) { let q = { x: d.x, y: d.y, w: d.w, h: d.h }; for (let i = isles.length - 1; i >= 0; i--) if (overlap(isles[i], q, 6)) { const o = isles.splice(i, 1)[0], x = Math.min(o.x, q.x), y = Math.min(o.y, q.y); q = { x, y, w: Math.max(o.x + o.w, q.x + q.w) - x, h: Math.max(o.y + o.h, q.y + q.h) - y }; } isles.push(q); }
   for (const q of isles) g += R(q.x - 5, q.y - 3, q.w + 10, q.h + 7, K.inlay) + L(`M${q.x - 3.6} ${q.y - 1.6}h${q.w + 7.2}v${q.h + 4.2}h${-q.w - 7.2}Z`, K.light, 0.5, op(0.2));
+  for (const [i, q] of openFloor(site, F, ring).entries()) if (!isles.some((o) => overlap(o, q, 2))) g += dress(q, !!site.home, K, hashRng('open', site.tower, site.floor, i));
   for (const q of site.rooms) g += roomFloor(q, r, K.light);
   for (const q of site.rooms.filter((a) => a.id === site.fight?.target)) g += L(`M${q.x + 3} ${q.y + 3}h${q.w - 6}v${q.h - 6}h${6 - q.w}Z`, RED, 0.6, 'stroke-dasharray="4 3" opacity=".35"');
   for (const e of edges) { // the glass: moonlight through the far side, a dark skirting along the rest
@@ -146,6 +175,7 @@ export function tiltSite(site) {
   for (const q of cores) for (const d of q.doors) {
     const c = d.kind === 'stair' ? '#5fe0a5' : TEAL, [x, y] = { n: [d.at, q.y], s: [d.at, q.y + q.h], w: [q.x, d.at], e: [q.x + q.w, d.at] }[d.face], [dx, dy] = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] }[d.face], k = d.len / 2;
     g += P(dy ? `M${x - k} ${y}h${k * 2}l7 ${dy * 20}h${-k * 2 - 14}Z` : `M${x} ${y - k}v${k * 2}l${dx * 22} 6v${-k * 2 - 12}Z`, c, op(0.09)) + E(x + dx * 12, y + dy * 9, dy ? k + 12 : 16, dy ? 9 : k + 7, c, op(0.07));
+    if (dx) g += mat(x, y, k, dx, d.kind === 'service' ? '#d8a92c' : c);
     if (d.kind === 'service') g += dy ? L(`M${x - k - 2} ${y + dy * 5}h${k * 2 + 4}`, '#d8a92c', 2.4, 'stroke-dasharray="3 2" opacity=".5"') : L(`M${x + dx * 5} ${y - k - 2}v${k * 2 + 4}`, '#d8a92c', 2.4, 'stroke-dasharray="3 2" opacity=".5"');
   }
   g += '</g>';
@@ -205,7 +235,7 @@ export function tiltSite(site) {
   for (const q of site.rooms) {
     const target = q.id === site.fight?.target, glass = q.kind === 'meeting' || q.kind === 'office' || q.kind === 'dining', c = glass ? '#5b8395' : '#79879f', on = target ? RED : glass ? TEAL : '#d9b36a', [x, y] = q.door;
     if (q.side === 'n' || q.side === 's') { const z = T.door; put('door', x - 9.5, y - 2, 19, 2.4, z, R(x - 9.6, y - z, 2.2, z, c) + R(x + 7.4, y - z, 2.2, z, c) + R(x - 9.6, y - z - 2.4, 19.2, 3, c) + R(x - 7, y - z - 0.2, 14, 0.9, on), { up: 2.4, shade: 0, through: true }); g += P(`M${x - 7} ${y}h14l5 ${q.side === 'n' ? 14 : -14}h-24Z`, on, op(0.1)); }
-    else { const dx = q.side === 'w' ? 1 : -1; for (const k of [-9.4, 7.4]) put('door', x - 1.6, y + k, 3.2, 2, 15, box(x - 1.6, y + k, 3.2, 2, 15, on, c, '#c4cad3'), { shade: 0 }); g += R(x - 1.2, y - 7.4, 2.4, 14.8, on, op(0.45)) + P(`M${x} ${y - 7}v14l${dx * 15} 5v-24Z`, on, op(0.1)); }
+    else { const dx = q.side === 'w' ? 1 : -1; for (const k of [-9.4, 7.4]) put('door', x - 1.6, y + k, 3.2, 2, 15, box(x - 1.6, y + k, 3.2, 2, 15, on, c, '#c4cad3'), { shade: 0 }); g += R(x - 1.2, y - 7.4, 2.4, 14.8, on, op(0.6)) + mat(x, y, 7.4, -dx, on) + P(`M${x} ${y - 7}v14l${dx * 15} 5v-24Z`, on, op(0.1)); }
   }
   // ---- pillars and the pieces
   for (const s of site.shapes) if (s.cls === 'sp-pillar') put('pillar', s.x, s.y, s.w, s.h, T.pillar, box(s.x, s.y, s.w, s.h, T.pillar, '#5d6a80', '#39435a', '#97a5be') + R(s.x + s.w / 2 - 1, s.y + s.h - 24, 2, 20, K.light, op(0.75)) + R(s.x, s.y + s.h - 4, s.w, 4, '#e0b23e', op(0.55)), { fades: true });
@@ -216,14 +246,16 @@ export function tiltSite(site) {
 
   // ---- what the fight is among stands; the rest is drawn flat with the ground, under the dark
   all.sort((a, b) => a.base - b.base || a.x - b.x);
-  const stands = (q) => !q.flat && shared(q, lit) >= q.w * q.h * 0.25;
+  // Whoever comes in from beyond the ground passes between what stands on the way there, so that stands too, faintly.
+  const ways = [...(site.fight?.entrances ?? []), site.fight?.helpDoor].filter(Boolean).map(([x, y]) => { const nx = Math.max(lit.x, Math.min(lit.x + lit.w, x)), ny = Math.max(lit.y, Math.min(lit.y + lit.h, y)); return { x: Math.min(x, nx) - 8, y: Math.min(y, ny) - 6, w: Math.abs(x - nx) + 16, h: Math.abs(y - ny) + 30, on: nx === x && ny === y }; }).filter((q) => !q.on);
+  const inLight = (q) => shared(q, lit) >= q.w * q.h * 0.25, stands = (q) => !q.flat && (inLight(q) || ways.some((a) => overlap(a, q)));
   let shade = ''; for (const q of all) if (q.shade) shade += cast(q.x, q.y, q.w, q.h, q.shade);
   const far = all.filter((q) => !stands(q));
   const rugs = far.filter((q) => q.flat), rest = far.filter((q) => !q.flat);
   const ground = g + rugs.map((q) => q.svg).join('') + P(shade, '#020306', `${op(0.45)} class="tm-shade"`) + rest.map((q) => q.svg).join('');
   const bare = ({ svg, shade: s, ref, ...q }) => ({ ...q, piece: !!ref }); // eslint-disable-line no-unused-vars
   return {
-    ground: tidy(ground), dark: tidy(darkOf(site, lit, edges)), things: all.filter(stands).map((q) => ({ ...bare(q), svg: tidy(q.svg) })), far: far.map(bare),
+    ground: tidy(ground), dark: tidy(darkOf(site, lit, edges)), things: all.filter(stands).map((q) => ({ ...bare(q), ...(inLight(q) ? {} : { dim: true }), svg: tidy(q.svg) })), far: far.map(bare),
     labels: placeOnFloor(site, all, lit, cores), box: view,
   };
 }
