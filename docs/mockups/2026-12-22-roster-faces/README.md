@@ -1,0 +1,21 @@
+# Roster: faces you can read, and no side column (2026-12-22)
+
+The owner, on a capture of Roster on an iPad: since the portraits gained detail, small ones look harder to read at a glance; dark faces
+may want brighter backgrounds; and is Needs you redundant beside the list? Then: "Give it a mockup". **Not decided, nothing built.**
+
+Drawn by the real game with small swaps to `ui/art.js` and `ui/crew.js` as the page loads: `node docs/mockups/2026-12-22-roster-faces/build.mjs`
+makes `shots/` and `sheet-phone.png`. The grounds are in `backdrops.mjs`. The crew is a sample with the owner's runners' names.
+
+| Version | Portrait grounds |
+| --- | --- |
+| Now | Near-black with a faint light on the right; anyone out or hurt drawn at 70% |
+| A | Softer (recommended) |
+| B | Brighter |
+
+In both: every runner gets a lighter ground, lighter still the darker the skin; amber and red turn olive and mauve behind darker skin, so
+the face doesn't sink into brown. Nobody is dimmed. The level-up arrow sits after the name, off the face. The Crew tab's side column is
+gone (beds, free and leads are already on the screen; wages join the top line), so the list is full width, with every stat in its own
+column and the wage where they fit. Phones keep the best three stats. Leads and Wall keep the side column.
+
+To settle when building: a tap on the arrow should open the runner's skills (a button of its own, 44px, so the row can't be one button);
+the grounds apply to every portrait in the game, so fights, City and Today need a look too.
