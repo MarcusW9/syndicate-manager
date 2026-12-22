@@ -9,13 +9,24 @@ makes `shots/` and `sheet-phone.png`. The grounds are in `backdrops.mjs`. The cr
 | Version | Portrait grounds |
 | --- | --- |
 | Now | Near-black with a faint light on the right; anyone out or hurt drawn at 70% |
-| A | Softer (recommended) |
+| A | Softer |
 | B | Brighter |
 
-In both: every runner gets a lighter ground, lighter still the darker the skin; amber and red turn olive and mauve behind darker skin, so
+In A and B: every runner gets a lighter ground, lighter still the darker the skin; amber and red turn olive and mauve behind darker skin, so
 the face doesn't sink into brown. Nobody is dimmed. The level-up arrow sits after the name, off the face. The Crew tab's side column is
 gone (beds, free and leads are already on the screen; wages join the top line), so the list is full width, with every stat in its own
 column and the wage where they fit. Phones keep the best three stats. Leads and Wall keep the side column.
+
+## Round 2: neon light on the dark ground
+
+The owner, on A and B: "This background looks plain and the one before looked cooler cyberpunk". The near-black ground stays and light does
+the separating, stronger the darker the skin. The screen is the same as in round 1. `sheet-faces-2.png` shows them close up.
+
+| Version | Light |
+| --- | --- |
+| C | A glow in the runner's own neon behind the head |
+| D | Two neons: today's light on the right, a second colour on the shadow side with a thin lit edge down the head (recommended) |
+| E | C's glow as a sky behind dark towers with a few lit windows |
 
 To settle when building: a tap on the arrow should open the runner's skills (a button of its own, 44px, so the row can't be one button);
 the grounds apply to every portrait in the game, so fights, City and Today need a look too.

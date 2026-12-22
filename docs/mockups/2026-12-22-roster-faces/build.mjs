@@ -1,12 +1,13 @@
 // Mockup (2026-12-22): Roster with portraits on lighter grounds, nobody dimmed, and no side column. Drawn by the real game with small
 // swaps to src/ui/art.js and src/ui/crew.js as the page loads (nothing in src/ changes).
-//   now = the game as it is; a = softer grounds; b = brighter grounds. At 1210x834 (the owner's iPad) and 390 wide.
+//   now = the game as it is; a, b = flat grounds, softer and brighter (round 1);
+//   c, d, e = neon light on the dark ground (round 2): a glow, two neons, the city. At 1210x834 (the owner's iPad) and 390 wide.
 //   node docs/mockups/2026-12-22-roster-faces/build.mjs
 import { createNewGame } from '../../../src/core/state.js';
 import { makeItem } from '../../../src/core/gear.js';
 import { levelUpOpen } from '../../../src/core/levelup.js';
 import { ART, faceOf, portrait } from '../../../src/ui/art.js';
-import { swapGround } from './backdrops.mjs';
+import { swapGround, swapNeon } from './backdrops.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -94,7 +95,7 @@ try {
     p.on('pageerror', (e) => { throw e; });
     if (mode !== 'now') {
       const swap = (glob, fn) => p.route(glob, async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: fn(await res.text()) }); });
-      await swap(/\/src\/ui\/art\.js/, (t) => swapGround(t, mode)); await swap(/\/src\/ui\/crew\.js/, swapCrew);
+      await swap(/\/src\/ui\/art\.js/, (t) => ('ab'.includes(mode) ? swapGround : swapNeon)(t, mode)); await swap(/\/src\/ui\/crew\.js/, swapCrew);
     }
     await p.goto(`http://localhost:${PORT}/`); await p.emulateMedia({ reducedMotion: 'reduce' });
     await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, s);
@@ -111,10 +112,18 @@ try {
   };
   const IPAD = { width: 1210, height: 834 };
   await draw('ipad', IPAD, 'now'); // the first load warms vite; the rest go three at a time
-  const rest = [['ipad', IPAD, 'a'], ['ipad', IPAD, 'b'], ...['now', 'a', 'b'].map((m) => ['phone', { width: 390, height: 844 }, m]),
+  const rest = [['ipad', IPAD, 'a'], ['ipad', IPAD, 'b'], ...['c', 'd', 'e'].map((m) => ['ipad', IPAD, m]), ...['now', 'a', 'b', 'c', 'd', 'e'].map((m) => ['phone', { width: 390, height: 844 }, m]),
     ['landscape', { width: 844, height: 390 }, 'a'], ['menu-open', IPAD, 'a', { slim: false }]]; // the last two are checks: a phone on its side, the menu open
   await Promise.all([0, 1, 2].map(async (k) => { for (let n = k; n < rest.length; n += 3) await draw(...rest[n]); }));
-  const p = await br.newPage({ viewport: { width: 3 * 390 + 4 * 24, height: 600 }, deviceScaleFactor: 2 });
-  await p.setContent(`<style>body{margin:0;padding:24px;background:#050608;color:#e8e4e6;font:600 18px system-ui;display:flex;gap:24px}figure{margin:0}figcaption{margin:0 0 10px}img{width:390px;display:block}</style>${[['now', 'Now'], ['a', 'A · Softer'], ['b', 'B · Brighter']].map(([m, c]) => `<figure><figcaption>${c}</figcaption><img src="data:image/png;base64,${readFileSync(`${here}shots/phone-${m}.png`).toString('base64')}"></figure>`).join('')}`);
-  await p.screenshot({ path: `${here}sheet-phone.png`, fullPage: true });
+  const CAPS = { now: 'Now', a: 'A · Softer', b: 'B · Brighter', c: 'C · Neon glow', d: 'D · Two neons', e: 'E · City' };
+  const sheet = async (name, modes, cell) => {
+    const p = await br.newPage({ viewport: { width: 1200, height: 600 }, deviceScaleFactor: 2 });
+    await p.setContent(`<style>body{margin:0;padding:24px;background:#050608;color:#e8e4e6;font:600 18px system-ui;display:inline-flex;gap:24px}figure{margin:0}figcaption{margin:0 0 10px}div{overflow:hidden}img{display:block}</style>${modes.map((m) => `<figure><figcaption>${CAPS[m]}</figcaption>${cell(m)}</figure>`).join('')}`);
+    await p.locator('body').screenshot({ path: `${here}${name}.png` });
+    await p.close();
+  };
+  const img = (f, st, w) => `<div style="${st}"><img style="${w}" src="data:image/png;base64,${readFileSync(`${here}shots/${f}.png`).toString('base64')}"></div>`;
+  await sheet('sheet-phone', ['now', 'a', 'b'], (m) => img(`phone-${m}`, '', 'width:390px'));
+  await sheet('sheet-phone-2', ['now', 'c', 'd', 'e'], (m) => img(`phone-${m}`, '', 'width:390px'));
+  await sheet('sheet-faces-2', ['now', 'c', 'd', 'e'], (m) => img(`ipad-${m}`, 'width:270px;height:545px', `width:1210px;margin:-${m === 'now' ? 256 : 225}px 0 0 -95px`)); // the first eight runners, close up
 } finally { await br.close(); process.kill(-srv.pid); }
