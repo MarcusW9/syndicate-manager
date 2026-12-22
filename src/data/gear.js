@@ -167,7 +167,7 @@ export const GEAR = {
   },
   medkit: {
     name: 'Trauma kit', slot: 'tool', price: 800, bonus: { medical: 1 }, patch: 2,
-    desc: 'Clotting foam, staples and a stim. Lets the runner treat hurt teammates in a fight.',
+    desc: 'Clotting foam, staples and a stim. In a fight, the runner can use a turn to give a hurt teammate +10 HP or stop a downed teammate bleeding out. Always works, even without a medic.',
   },
   charges: {
     // Breaching charges (the stat line's slice 4, 2026-12-01, owner: a gear kit, job beats only). Whoever carries them can take a crisis
