@@ -1,41 +1,33 @@
-# Next session: the fight look, slice 1 (a generated floor drawn from data)
+# Next session: the fight look, slice 2 (small bodies on tower floors, playable)
 
 Paste everything under the line as the opening message.
 
 ---
 
-The fight look for Syndicate Manager, slice 1: draw generated tower floors from a slight tilt, from the site's own data, and stop for me to look. Don't put it in the game yet.
+The fight look for Syndicate Manager, slice 2: put the small people on the tilted tower floors, playable in all seven tower jobs, behind a "New fight look" setting that starts off. Then stop and let me play it on my phone.
 
 Read first:
 - `CLAUDE.md`
-- `drafts/PLAN-fight-look.md` (the whole plan: six slices, rules, risks)
-- `docs/mockups/2026-12-22-job-fight/README.md` (the mockup I approved the direction of, and what each round changed)
-- the 2026-12-22 rows about small bodies and tilted maps at the top of `docs/design/2026-11.md`
-- `CODEMAP.md` lines for `towerfloor.js`, `siteplan.js`, `furniture.js` and `fightspots.js`
+- `drafts/PLAN-fight-look.md` (rules for every slice, then slice 2)
+- `docs/mockups/2026-12-22-tilt-floors/README.md` (slice 1: what it showed and what is weak) and `docs/mockups/2026-12-22-job-fight/README.md` (the bodies, round by round)
+- the 2026-12-22 fight look rows at the top of `docs/design/2026-11.md`
+- `CODEMAP.md` lines for `tilt.js`, `siteplan.js`, `fightstage.js` and `figure.js`
 
-Ask me before you start, if I haven't said:
-1. Did the mockup read well on my phone, or are the people too small? https://claude.ai/artifact/C4mjdHNGuHZ4q5xLBsQ5TT
-2. The plan's three open questions. Its recommendations are: join the Docks crates in the rules (slice 3), drop the portraits from the map after slice 6, and leave raids until last. None of them blocks slice 1.
+Settled by me: join the Docks crates in the rules (slice 3), drop the portraits from the map at the end, raids last and only if they run well on a phone. On slice 1's floors and the size of the people: "Looks ok for now". Keep the mockup's size (0.74) and ask me again once I can play it.
 
 What exists:
-- Mockup only; nothing in `src/` was changed for it. `docs/mockups/2026-12-22-job-fight/` plays four recorded real fights on the game's own live map.
-- `maps.js` there is the look to match: `box`, `cast` (shadows), `kit` (footprint, height, depth, what fades), `desk`, `sofa`, `rack`, `plant`, the walls, glass, lifts and stairs. `floor(site)` is drawn by hand for one floor: its coordinates are typed in, not read from the site. That is what slice 1 replaces.
-- `bodies.js` and `rig.js` are the people (slice 2). `build.mjs` records the fights and bundles the game with small patches; `record.mjs` plays a job by the rules.
-- The ground plan never moves. Height is drawn straight up the screen, so a thing's footprint stays where the rules have it. Inside walls are cut to waist height, glass is seen through, and anything tall fades while it covers someone.
+- `src/ui/tilt.js` `tiltSite(site)` gives `{ ground, dark, things, far, labels, box }` as strings and data. Only `scripts/preview-tilt.mjs` and `tests/tilt.test.js` use it. Draw order: ground, dark, then things and people sorted together by depth (a thing's `base` against a person's feet, `FEET` below their spot), then labels.
+- A thing with `fades` goes to 0.4 while it covers someone. Walls stand in short lengths so each fades alone.
+- `docs/mockups/2026-12-22-job-fight/`: `rig.js` (poses), `bodies.js` (`WEAR` uniforms, machines, cover and aiming, `tick`), `build.mjs` (the patches the mockup made to `fightstage.js`, `siteplan.js` and `figure.js`; the wider camera is one of them). `preview-tilt.mjs` shows `Bodies` running on `tiltSite`'s things.
 
-Build (slice 1 of the plan):
-1. `src/ui/tilt.js`: pure strings, no DOM. `tiltSite(site)` returns the flat ground and the standing things (footprint, height, svg, whether it fades), read from `site.shapes`, `site.furniture` and `site.rooms`.
-2. `src/ui/tiltFurniture.js`: a tilted drawing for each piece a tower floor can roll, matched to `data/furniture.js` ids. Check which those are in `data/towers.js TOWER_ROOMS` and the room kits; include the study, records room and vault pieces.
-3. A preview script and a contact sheet: 12 rolled floors across the four shells (`core`, `slab`, `corner`, `side`), each beside today's drawing, with the crew's and enemies' spots marked by small bodies. Put it in a dated `docs/mockups/` folder and give me the link.
-4. Tests: every wall and piece of cover on the site is drawn on its own footprint; no fight spot is fully hidden by something that doesn't fade; the same site gives the same picture; a few hundred seeds.
+Build: slice 2 of the plan, as written there. Also:
+- `tiltSite`'s `box` is taller than the site: the far glass and the city rise 32 above the floor's top edge. The camera (`frameFight`, `EDGE_PAD`) has to allow for it.
+- The next tower's window (`nextTowerSvg`, the sniper) is still drawn for the flat map and was left out of slice 1. Check it against the city and the building's front.
+- The walk's dark (`walkDarkInner`) and the panes breaking (`fs-panes`) are made for the flat map too.
+- `tiltSite` splits what stands from what is drawn flat by the fight's ground, so a unit coming in from outside it walks over flat things.
+- What slice 1 left weak: penthouses and wide floors with no desks look plain (add flat things only, such as carpet runners, inlays, cables and lamplight, never anything that looks like cover), and doors seen edge on are hard to read (a bigger floor marking).
+- Measure speed with nothing else running, at 4x CPU slowdown. A floor is 48 to 96 thousand characters of SVG and took 10 to 20 ms to make on a desktop. Not measured on a phone.
 
-Then stop and show me. If the generated floors look plain beside the hand-drawn one, say so and suggest what would fix it.
+Seen and left alone: on 9 of 1,184 side rooms a neighbouring room's wall runs across the door (`core/towerfloor.js`; for example the core tower, floor 12, room `r4`). Never the target room. Changing it would move the floors of jobs already under way, so ask me first.
 
-Things learned the hard way:
-- A long flat pattern of staggered slabs reads as a brick wall. Use a plain grid with low contrast.
-- A runner standing between two desks vanishes. Desks have to fade too.
-- Labels get covered by tall things and people. Put them on open floor.
-- The far end of a floor, outside the fight, stays dark, and what stands there can be drawn flat with the ground.
-- Check at 390x844 and 844x390. Measure speed with nothing else running, or the numbers are wrong.
-
-Rules: player-facing text says "runner" and "tong"; the opposition in Glass Heights is "corporate security". Each building keeps its own shell, and a fight shows only the span it is in. Nothing in the save, no `Math.random()`. Commits under my name only, as `CLAUDE.md` says. Add a design row and, only if something ships, a changelog entry.
+Rules: picture only, no roll, cover, spot, route or death rule changes. Nothing in the save (a setting is a preference, not game state), no `Math.random()`. A place the new look doesn't cover falls back to today's map and portraits. Player-facing text says "runner" and "tong"; the opposition in Glass Heights is "corporate security". Check at 390x844 and 844x390. Design row, changelog entry, screenshots, the full `npm test`, one pull request. Commits under my name only, as `CLAUDE.md` says.
