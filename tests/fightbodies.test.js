@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sitePlanSvg, canTilt, frameFight, perchBox } from '../src/ui/siteplan.js';
+import { sitePlanSvg, canTilt, frameFight, perchBox, labelNodesOf, placeLabels, labelBox } from '../src/ui/siteplan.js';
 import { SITES } from '../src/data/sites.js';
 import { ENEMIES } from '../src/data/fights.js';
 import { towerFloor } from '../src/core/towerfloor.js';
@@ -72,4 +72,38 @@ test('the setting is a preference on the device, off until it is asked for', () 
   assert.match(read('settings'), /data-action="fight-look"/);
   assert.match(read('actions'), /case 'fight-look'/);
   for (const f of ['fightbodies', 'fightrig', 'fightwear', 'tilt']) assert.doesNotMatch(read(f), /Math\.random/, f);
+});
+
+/** Just enough of a drawn map to ask it for `.a` or `.a .b`: every tag with its classes, its text and the tags round it, in drawing order. */
+function drawn(markup) {
+  const nodes = [], open = [];
+  for (const [, shut, tag, attrs, self, text] of markup.matchAll(/<(\/?)([\w:]+)([^>]*?)(\/?)>([^<]*)/g)) {
+    if (shut) { assert.equal(open.pop()?.tag, tag); continue; }
+    const node = { tag, text, classes: (/class="([^"]*)"/.exec(attrs)?.[1] ?? '').split(/\s+/), up: [...open] };
+    nodes.push(node);
+    if (!self) open.push(node);
+  }
+  const is = (n, sel) => n.classes.includes(sel.slice(1));
+  return { querySelectorAll: (q) => { const [last, ...round] = q.split(' ').reverse(); return nodes.filter((n) => is(n, last) && round.every((r) => n.up.some((u) => is(u, r)))); } };
+}
+
+test('each room name on a tilted floor is moved by its own place, not the next tower\'s', () => {
+  let towers = 0;
+  for (const t of Object.keys(TOWERS)) for (const f of [12, 23, 42]) {
+    const site = floor(t, 4, f), svg = drawn(sitePlanSvg({ site, tilt: true }));
+    towers += svg.querySelectorAll('.sp-nexttower__label').length;
+    assert.deepEqual(labelNodesOf(svg, true).map((n) => n.text), tiltSite(site).labels.map((l) => l.text), `${t} floor ${f}`);
+    const flat = drawn(sitePlanSvg({ site })); // the flat map: its labels first, then the next tower's name
+    assert.deepEqual(labelNodesOf(flat).map((n) => n.text).slice(0, site.labels.length), site.labels.map((l) => l.text), `${t} floor ${f}, flat`);
+  }
+  assert.ok(towers > 0, 'a floor with a next tower was tried');
+});
+
+test('on a tilted floor a name with any part in frame is shown whole, and steps up or down off someone before it leaves its room', () => {
+  const view = [0, 20, 200, 180], lifts = { x: 188, y: 100, text: 'LIFTS' }; // less than half of it in frame
+  const box = labelBox(placeLabels([lifts], [], 240, view, true)[0]);
+  assert.ok(box[0] >= view[0] && box[0] + box[2] <= view[0] + view[2]);
+  assert.deepEqual(placeLabels([lifts], [], 240, view)[0], lifts, 'the flat map leaves it');
+  const dining = { x: 53, y: 81, text: 'DINING ROOM' }, stood = placeLabels([dining], [[94, 81, 13]], 240, null, true)[0];
+  assert.equal(stood.x, dining.x); assert.notEqual(stood.y, dining.y);
 });

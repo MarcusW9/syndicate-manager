@@ -6546,6 +6546,7 @@ button.rband__h:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .tm-thing, .fb { transition: none; } }
 .fs-scopeview__map .tm-labels { display: none; }
 /* A street of it (slice 4, ui/tiltStreet.js): the stops lie flat on the ground, whoever the crew meets has their mark over their head, names on the map in small print. */
+.siteplan--street .tm-labels .sp-label { transition: opacity 0.25s; } .siteplan--street .tm-labels .is-out { opacity: 0; }
 .tm-name { font: 700 6px var(--display); } .tm-name--big { font-size: 9px; letter-spacing: 0.06em; }
 .siteplan--street .sp-stops { transition: opacity 0.3s; } .siteplan--street.is-fight .sp-stops { opacity: 0.25; } .siteplan--street .sp-stops--behind { opacity: 0.55; pointer-events: none; } .siteplan--street.is-fight .sp-stops--behind { opacity: 0; } .siteplan--street.is-fight .sp-sight { opacity: 0.5; }
 .siteplan--street .sp-met { fill: #ff8a98; font: 700 9px var(--display); stroke: #0b0d11; stroke-width: 2.4px; paint-order: stroke; }
