@@ -9,6 +9,7 @@ import { createNewGame } from '../src/core/state.js';
 import { templateById } from '../src/core/jobs.js';
 import { makeRng } from '../src/core/rng.js';
 import * as F from '../src/core/fight.js';
+import { growsOf } from '../src/core/runfight.js';
 import { layoutFight, stageSpots } from '../src/core/fightmap.js';
 import { pickSite } from '../src/data/sites.js';
 import { FIGHT, ENEMIES, ENEMY_HIT, SITE_ENEMIES, COUNT_BY_THREAT, FIGHT_JOBS, FIGHTS, OPPOSITION } from '../src/data/fights.js';
@@ -1343,4 +1344,66 @@ test('a healer\'s patch gives a runner with a suture perk 5 HP more, never past 
   assert.deepEqual(patched(0), { heal: 10, hp: 40 });
   assert.deepEqual(patched(5), { heal: 15, hp: 45 });
   assert.equal(patched(5, 55).hp, 60);
+});
+
+/** A trauma kit in a non-medic's hands (Jax's), a worst-case d20 (every roll a 1), nobody shooting: what `who` says of the round. */
+const kitRound = (mate, { kit = true, order = null, risk = 'committed' } = {}) => {
+  const b = fixture('holdYard', [ids.jax, ids.static], { risk });
+  b.enemies = [foe(1, 'corp', { hp: 500, max: 500 })]; // still standing, so the round goes on
+  Object.assign(R(b, 'jax'), kit === 'old' ? { healer: true } : { healer: kit, medkit: kit });
+  if (kit === 'old') delete R(b, 'jax').medkit; // a fight saved before the flag
+  Object.assign(R(b, 'wing'), { max: 60, hp: 60, ...mate });
+  draw(b, []);
+  if (order) F.setOrder(b, 'jax', order); else b.orders.jax = { duty: 'protect', target: 'wing', fallback: { duty: 'attack', target: null }, priority: [], byStage: null };
+  const did = F.previewRound(b).actions.find((a) => a.who === 'jax').kind;
+  const { lines } = F.playRound(b, always(0));
+  return { b, did, wing: R(b, 'wing'), line: lines.find((l) => l.actor === 'jax' && ['patch', 'stabilise'].includes(l.kind)) };
+};
+
+test('a trauma kit patches and stabilises without a roll in anyone\'s hands; a healer without one still rolls (2026-12-22)', () => {
+  const patched = kitRound({ hp: 20 });
+  assert.equal(patched.line.key, 'patch');
+  assert.equal(patched.line.sure, true); assert.equal(patched.line.roll, undefined, 'no roll to show');
+  assert.equal(patched.wing.hp, 30);
+  const down = kitRound({ hp: 0, down: true, downRound: 1 });
+  assert.equal(down.line.key, 'stabilise');
+  assert.equal(down.wing.stable, true);
+  assert.deepEqual(growsOf(patched.line), [['jax', 'medical']], 'treating someone is still practice');
+  assert.deepEqual(growsOf(down.line), [['jax', 'medical']]);
+  // No kit, a medic's hands: the roll, and a 1 fails.
+  const b = fixture('holdYard', [ids.jax, ids.stitch], { risk: 'committed' });
+  assert.equal(R(b, 'mei').medkit, false);
+  Object.assign(R(b, 'jax'), { down: true, hp: 0, downRound: 1 });
+  b.enemies = [foe(1)]; draw(b, []);
+  const l = F.playRound(b, always(0)).lines.find((x) => x.key === 'stabiliseFail');
+  assert.equal(l.roll.die, 1);
+});
+
+test('on the crew\'s own orders Protect patches only below half HP; ordered by hand, any wound (2026-12-22)', () => {
+  assert.equal(kitRound({ hp: 30 }).did, 'attack', 'half of 60 is a scratch: the turn goes on a shot');
+  assert.equal(kitRound({ hp: 29 }).did, 'patch');
+  assert.equal(kitRound({ hp: 55 }, { order: { duty: 'protect', target: 'wing' } }).did, 'patch', 'the player said so');
+  assert.equal(kitRound({ hp: 60 }, { order: { duty: 'protect', target: 'wing' } }).did, 'hunker', 'nothing to patch');
+  // The round screen's change marks only the stage it changes, and the chair's and a call-in's are not the player's order for a patch.
+  const b = fixture('holdExtract', [ids.jax, ids.static]);
+  F.setOrder(b, 'jax', F.editOrder(b, 'jax', { duty: 'protect', target: 'wing' }));
+  assert.equal(b.orders.jax.byStage[0].byHand, true);
+  assert.ok(!b.orders.jax.byStage[1].byHand);
+  draw(b, []);
+  F.applyPatch(b, { all: { duty: 'protect', target: 'wing' } });
+  assert.ok(!F.orderOf(b, R(b, 'jax')).byHand);
+});
+
+test('a fight saved before the kit flag plays as it did: the carrier rolls, and Protect patches a scratch (2026-12-22)', () => {
+  const old = kitRound({ hp: 55 }, { kit: 'old' });
+  assert.equal(old.did, 'patch');
+  assert.equal(old.line.key, 'patchFail');
+  assert.equal(old.line.roll.die, 1);
+});
+
+test('the odds key tells a kit from a medic\'s bare hands, on the crew and on the way (2026-12-22)', () => {
+  const key = (at) => { const b = fixture('holdYard', [ids.jax, ids.static]); b.reinforce = [{ runner: structuredClone(R(b, 'wing')), round: 3 }]; at(b); return F.oddsKey(b); };
+  const base = key(() => {});
+  assert.notEqual(key((b) => { R(b, 'jax').medkit = true; }), base);
+  assert.notEqual(key((b) => { b.reinforce[0].runner.medkit = true; }), base);
 });
