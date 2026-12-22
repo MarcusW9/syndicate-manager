@@ -22,3 +22,14 @@ node scripts/kappa.mjs docs/audits/2026-12-22-copy-judge-r3/owner.csv docs/audit
 ```
 
 Target: the `ship` row at 0.7 or more.
+
+## Results (2026-12-22)
+
+**The judge against itself:** ship or not 1.00 (30 of 30 the same), verdict 0.96. Both runs caught all 9 planted faults.
+
+**The owner against the judge:** ship or not **0.13** (16 of 30 the same), verdict 0.34 to 0.41. Worse than round 2, and the cause is the new card rule:
+
+1. **"They" on a card is fine with the owner.** The owner shipped eight cards the judge failed only for "They get…" as the subject (N04, N05, N10, N18, N22, N28, N29, and the planted N21). The rule drawn from round 2 ("no pronoun subject") read too much into notes that were about "it", "one", "ours" and clumsy phrasing. What the owner does fail: "it" for a runner (N26: "IT IT IT"), "one" (N14), "so they" tacked on (N11).
+2. **The em dash fails again** (N25, F). Round 2's M28 was the exception, not the rule.
+3. **Consistency across cards:** the owner wants colons used the same way on every card (N27).
+4. **Facts and effects the owner can't see:** the owner shipped "Respected on the street" (N24), which leaves out every effect, and asked whether N02 and N05 are true. As in rounds 1 and 2, this is where the judge adds what reading can't.
