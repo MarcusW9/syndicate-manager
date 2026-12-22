@@ -781,6 +781,20 @@ test('the medic\'s aura: the most hurt standing runner gets a pip back a round, 
   assert.equal(R(d, 'jax').dead, true, 'bleeds out');
 });
 
+test('the medic\'s aura stops at full HP, and its line says what it really gave (2026-12-22)', () => {
+  for (const [hp, gave] of [[35, 5], [30, 10], [20, 10]]) {
+    const b = fixture('holdHack', [ids.static, ids.jax, ids.stitch], { risk: 'committed' });
+    Object.assign(R(b, 'jax'), { hp, max: 40 });
+    draw(b, []);
+    F.setOrder(b, 'mei', { duty: 'hold', target: null, fallback: null }); // no patch: only the aura
+    const l = F.playRound(b, always(0.5)).lines.find((x) => x.key === 'aura');
+    assert.equal(l.targetId, 'jax');
+    assert.equal(l.heal, gave);
+    assert.equal(l.left, hp + gave);
+    assert.equal(R(b, 'jax').hp, hp + gave);
+  }
+});
+
 test('bleeding starts the second round after going down, and only on committed (or pushed on by hand)', () => {
   for (const [risk, fightOn, dies] of [['steady', false, false], ['cautious', false, false], ['committed', false, true], ['steady', true, true]]) {
     const b = fixture('holdHack', [ids.static, ids.jax], { risk });
