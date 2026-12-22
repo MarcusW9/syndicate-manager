@@ -115,6 +115,9 @@ export function shapeSvg(s, light = SITE_LIGHT, look = null) {
 
 /** About how wide a map label is drawn (styles.css .sp-label: 7.4px display caps, 0.13em spacing). */
 export const labelWidth = (text) => String(text).length * 5.6;
+/** A drawn map's label nodes, one for each of its labels in order. A tilted map draws the next tower, with its own name on it, before the
+ *  labels, so only the ones in `.tm-labels` count there (2026-12-22); the flat map draws it after them. */
+export const labelNodesOf = (svg, tilt = false) => [...svg.querySelectorAll(tilt ? '.tm-labels .sp-label' : '.sp-label')];
 /** A label's box, [x, y, w, h] (text starts at x, sits on y). */
 export const labelBox = (l) => [l.x, l.y - 6.5, labelWidth(l.text), 8.5];
 
@@ -124,8 +127,10 @@ export const labelBox = (l) => [l.x, l.y - 6.5, labelWidth(l.text), 8.5];
  * then up, and takes the first that touches no stop and no label already placed. Picture only.
  * marks: [x, y, r] circles to keep clear of. view: [x, y, w, h], the part of the map in frame (a fight on an inside floor, 2026-12-19):
  * a label half or more in it slides fully in, and a label in it stays in it as it steps aside; null for the whole map.
+ * home (a tilted floor, 2026-12-22): a label with any part in view slides fully in, so none is left cut, and it steps up or down off
+ * someone before it steps along, so a room's name stays in its room.
  */
-export function placeLabels(labels, marks, H = 240, view = null) {
+export function placeLabels(labels, marks, H = 240, view = null, home = false) {
   const hits = ([x, y, w, h], [cx, cy, r]) => {
     const dx = Math.max(x - cx, 0, cx - (x + w)); const dy = Math.max(y - cy, 0, cy - (y + h));
     return dx * dx + dy * dy < (r + 1.5) ** 2;
@@ -141,7 +146,7 @@ export function placeLabels(labels, marks, H = 240, view = null) {
     const [x, y, w, h] = labelBox(l);
     const [vx, vy, vw, vh] = view;
     const outX = Math.max(0, vx - x) + Math.max(0, x + w - vx - vw); const outY = Math.max(0, vy - y) + Math.max(0, y + h - vy - vh);
-    if (outX > w / 2 || outY > h / 2) return l;
+    if (home ? outX >= w || outY >= h : outX > w / 2 || outY > h / 2) return l;
     const dx = x < vx + 3 ? vx + 3 - x : x + w > vx + vw - 3 ? vx + vw - 3 - (x + w) : 0;
     const dy = y < vy + 2 ? vy + 2 - y : y + h > vy + vh - 2 ? vy + vh - 2 - (y + h) : 0;
     return { ...l, x: l.x + dx, y: l.y + dy };
@@ -152,7 +157,8 @@ export function placeLabels(labels, marks, H = 240, view = null) {
     const w = labelWidth(l.text);
     const side = w / 2 + 10;
     // along its own line first, then down: a room's name sits at its top, so this keeps it in its room
-    const tries = [[0, 0], [side, 0], [0, 10], [-side, 0], [side, 10], [0, 18], [-side, 10], [0, -10], [side, -10], [-side, -10], [0, -18]];
+    const tries = home ? [[0, 0], [0, 10], [0, -10], [0, 18], [0, -18], [side, 0], [-side, 0], [side, 10], [-side, 10], [side, -10], [-side, -10]]
+      : [[0, 0], [side, 0], [0, 10], [-side, 0], [side, 10], [0, 18], [-side, 10], [0, -10], [side, -10], [-side, -10], [0, -18]];
     let best = null;
     for (const [dx, dy] of tries) {
       const c = { ...l, x: clampX(l.x + dx, l.text), y: clampY(l.y + dy) };
@@ -584,7 +590,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   // On an inside floor (phase 5 slice 3, 2026-12-19): the camera holds the fight's ground and the tokens, clear of the pills over the
   // map's top, and the labels step off whoever stands on them (placeLabels with the tokens as marks). Every other site as before.
   const ground = site.inside ? site.fight?.ground ?? null : null;
-  const labelNodes = ground ? [...svg.querySelectorAll('.sp-label')] : [];
+  const labelNodes = ground ? labelNodesOf(svg, !!tilt) : [];
   const labels = tilt?.labels ?? site.labels;
   const labelsAt = tilt ? labels : ground ? placeLabels(labels, [], H) : [];
   /** The share of the map's height the pills over its top cover (ui/watch.js: the status, the alert, the floor tag). */
@@ -597,10 +603,10 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   }
   /** The labels off the tokens (a token's face and its bar under it) and inside the frame, below the pills (view). */
   function relabel(list, view) {
-    const placed = placeLabels(labels, list.map(([x, y]) => (tilt ? [x, y - 5, 13] : [x, y + 2, 11])), H, view);
+    const placed = placeLabels(labels, list.map(([x, y]) => (tilt ? [x, y - 5, 13] : [x, y + 2, 11])), H, view, !!tilt);
     placed.forEach((l, i) => {
       const n = labelNodes[i];
-      if (!n || (tilt && n.classList.contains('sp-nexttower__label'))) return; // the next tower's name is on its front
+      if (!n) return;
       const dx = l.x - labelsAt[i].x; const dy = l.y - labelsAt[i].y;
       n.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : '';
     });
