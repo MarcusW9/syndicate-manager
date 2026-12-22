@@ -114,7 +114,7 @@ const GROWS_NO_ROLL = { close: 'speed', board: 'speed', carry: 'speed' };
 export function growsOf(l) {
   if (l.actor && GROWS_NO_ROLL[l.kind]) return [[l.actor, GROWS_NO_ROLL[l.kind]]];
   if (l.kind === 'shot' && l.key === 'shotMiss' && l.targetId) return [[l.targetId, 'agility']];
-  if (!l.actor || !GROWS[l.kind] || !l.roll) return [];
+  if (!l.actor || !GROWS[l.kind] || !(l.roll || l.sure)) return []; // sure: a trauma kit's patch or stabilise, no roll, still practice (2026-12-22)
   const out = [[l.actor, l.stat ?? GROWS[l.kind]]];
   if (l.close && l.success) out.push([l.actor, 'strength']);
   return out;

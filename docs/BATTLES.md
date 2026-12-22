@@ -389,9 +389,18 @@ A runner's armour takes `FIGHT.soakPerArmour` (5) HP per armour point off every 
 Two perk effects are read when a runner enters a fight (`fight.js runnerOf`), so a fight saved before them has neither and plays as it did:
 
 - `r.guard` (`gear.js seriousGuard`: Shock padding, Last Word): `injuryFromHp` calls a wound serious below 15% HP instead of 25%, for someone still standing. Down is still critical. The sniper on the perch gets it too (`runfight.js`). Two never add up (`PERK_CAPS.serious`).
-- `r.suture` (`gear.js sutureOf`: Suture strip, Generator Coat): a healer's patch gives the wearer `FIGHT.sutureHeal` (5) HP more, in a round and on the way out (`healOf`; the way-out line carries `heals` by runner for the stage's tags). The medic's aura is not a patch and gives the same as before.
+- `r.suture` (`gear.js sutureOf`: Suture strip, Generator Coat): a healer's patch gives the wearer `FIGHT.sutureHeal` (5) HP more, in a round and on the way out (`healOf`; the way-out line carries `heals` by runner for the stage's tags). The medic's aura gives it too (slice 3 of `drafts/PLAN-healing.md`), never past full HP.
 
 The armoured vest and the trauma kit have neither: the vest is its soak, and the kit makes its carrier a healer. The old incident wound roll these fed (`mission.js`) could never run, since every danger incident starts a fight, and is gone.
+
+## Healing (2026-12-22)
+
+- **The medic's aura** heals the most hurt runner standing by `FIGHT.medicAura.heal` (10) a round, never past full HP; the line's `heal` says what was given.
+- **A trauma kit needs no roll.** `r.medkit` (set in `runnerOf`) is anyone carrying one: their patch and stabilise always work, in a round and on a hack's way out, where the carrier goes before a medic without one. The line says `sure: true` and has no `roll`; it still grows Medical (`runfight.js growsOf`). A medic without a kit rolls.
+- **Protect patches below half HP** (`FIGHT.patchBelow`) on the crew's own orders, so a turn isn't spent on a scratch. An order the player gave (`byHand`, set by `setOrder` and `editOrder`) patches any wound; the chair's and a call-in's changes don't count as one. Support patches any wound, as before.
+- A fight saved before has no `medkit` on its runners and plays as it did: rolls, and patches for a scratch. `medkit` and `suture` are in `oddsKey`.
+
+Numbers: `docs/sims/healing-2026-12-22.md` (`scripts/sim-healing.mjs`). Engine 1 (`core/battle.js`) is unchanged.
 
 ## Enemy toughness (2026-11-18, save v79)
 
@@ -399,7 +408,7 @@ A job's threat makes every body in its fight tougher: `data/fights.js TOUGHNESS_
 
 ## The way out of a hack (2026-11-17)
 
-A hack fight (type `holdHack`) has two stages. Stage 0 is the hack: the technician works `FIGHT.workNeeded` (4) rounds, with the deadline of 7 rounds, and everyone else covers them. When the work is done the alarm brings in half the opening force's count again (`b.wayOut`, read when the fight is built, `FIGHT.wayOutShare` 0.5 rounded up; they arrive together next round as one group) and the fight goes to stage 1, the way out. In stage 1 everyone attacks (the work is finished, so the technician is one of the crew), there is no deadline, and the fight is won only when every enemy is down or fled and none is on the way (`end.wayOutWon`), as the yard is. The alarm clock can still bring a few reinforcements (`maxExtraEnemies`). Losing the technician or the technician pulling out ends the fight only in stage 0. Breaking off in stage 1 (someone down on cautious or steady, or "pull back" at death's door) keeps the objective and the pay (`objectiveDone`, `end.wayOutPulled`) at the cost of whoever is down; the planning odds count it as a win. The medic's hands (`treatWayOut` in `checkEnd`): before a way-out ends, the best healer still standing rolls to stabilise each downed runner (`FIGHT.wayOutTreatStep`) and gives each hurt runner who is up `wayOutTreatHeal` pips; a runner so steadied skips the serious injury and the death's-door prompt. A fight saved before this has no `wayOut` and still ends with the hack.
+A hack fight (type `holdHack`) has two stages. Stage 0 is the hack: the technician works `FIGHT.workNeeded` (4) rounds, with the deadline of 7 rounds, and everyone else covers them. When the work is done the alarm brings in half the opening force's count again (`b.wayOut`, read when the fight is built, `FIGHT.wayOutShare` 0.5 rounded up; they arrive together next round as one group) and the fight goes to stage 1, the way out. In stage 1 everyone attacks (the work is finished, so the technician is one of the crew), there is no deadline, and the fight is won only when every enemy is down or fled and none is on the way (`end.wayOutWon`), as the yard is. The alarm clock can still bring a few reinforcements (`maxExtraEnemies`). Losing the technician or the technician pulling out ends the fight only in stage 0. Breaking off in stage 1 (someone down on cautious or steady, or "pull back" at death's door) keeps the objective and the pay (`objectiveDone`, `end.wayOutPulled`) at the cost of whoever is down; the planning odds count it as a win. The medic's hands (`treatWayOut` in `checkEnd`): before a way-out ends, the best healer still standing rolls to stabilise each downed runner (`FIGHT.wayOutTreatStep`; no roll with a trauma kit, since 2026-12-22) and gives each hurt runner who is up `wayOutTreatHeal` pips; a runner so steadied skips the serious injury and the death's-door prompt. A fight saved before this has no `wayOut` and still ends with the hack.
 
 ## Two engines
 

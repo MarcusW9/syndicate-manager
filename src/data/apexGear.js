@@ -36,7 +36,7 @@ export const APEX_GEAR = {
     type: 'vest', name: 'Generator Coat',
     history: 'A work jacket plated by neighbours through the three weeks of the Grid Blackout, one plate from every block that still had a diesel generator. It has been handed on ever since.',
     look: { frame: 'jacket' },
-    perk: { name: 'Every block pitched in', desc: 'Stitched by a lot of hands. +1 Nerve. +5 HP each time a healer patches this runner in a fight.', effect: { bonus: { cool: 1 }, patch: 1 } },
+    perk: { name: 'Every block pitched in', desc: 'Stitched by a lot of hands. +1 Nerve. +5 HP each time a medic or a trauma kit heals the runner in a fight.', effect: { bonus: { cool: 1 }, patch: 1 } },
   },
   meterghost: {
     type: 'deck', name: 'Meter Ghost',

@@ -226,7 +226,7 @@ export function baseKit(kitId) {
  * standing (core/fight.js injuryFromHp; 2026-12-22). Held to PERK_CAPS.serious, so two never add up.
  */
 export const seriousGuard = (op) => perkSum(counted(op), 'serious');
-/** Points of suture perks (Suture strip, Generator Coat): a healer's patch gives the wearer FIGHT.sutureHeal HP more a point (core/fight.js). */
+/** Points of suture perks (Suture strip, Generator Coat): a healer's patch and a medic's aura give the wearer FIGHT.sutureHeal HP more a point (core/fight.js). */
 export const sutureOf = (op) => perkSum(counted(op), 'patch');
 
 /**
