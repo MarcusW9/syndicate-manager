@@ -1,11 +1,13 @@
 // Capture (2026-12-22, the small details on weapons, ui/gundetail.js): 80-84 each kind of weapon plain and detailed, one a frame; 85 the
 // Shop, 86 the stash and 87 a runner's bag with weapons in them at 390 wide, 88 a weapon's sheet; page errors and sideways overflow fail.
+// 89-94 are the rest of the armoury the same way: nunchaku, drones, decks and a rifle with no look yet; vests; trauma kits; ghost kits; charges
+// and implants; folded bows; 95 the Shop's tools on a phone.
 // Run: node scripts/capture-weapon-detail.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { makeItem } from '../src/core/gear.js';
 import { rollLook } from '../src/core/looks.js';
 import { gearArt } from '../src/ui/art.js';
-import { RIFLE_LOOKS, SIDEARM_LOOKS, SHOTGUN_LOOKS, LINER_LOOKS, BOW_LOOKS } from '../src/data/gearLooks.js';
+import { TOOL_FRAMES, RIFLE_LOOKS, SIDEARM_LOOKS, SHOTGUN_LOOKS, LINER_LOOKS, BOW_LOOKS } from '../src/data/gearLooks.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -43,6 +45,18 @@ try {
     await p.screenshot({ path: `${out}/${k}-${kind}-before-after.png`, fullPage: true });
     await p.close(); k += 1;
   }
+  // The rest of the armoury: every frame, Standard and Verified.
+  const framesOf = (type) => Object.keys(TOOL_FRAMES[type]).flatMap((frame) => ['standard', 'verified'].map((tier) => ({ item: { uid: `t${frame}`, type, tier, look: { frame } }, name: `${TOOL_FRAMES[type][frame].name}, ${tier}` })));
+  const bows = Object.keys(BOW_LOOKS.frames).flatMap((frame) => ['alloy', 'anodised'].map((finish) => ({ item: { uid: `b${frame}`, type: 'bow', tier: 'standard', look: { frame, finish, glow: 'cyan' } }, folded: true, name: `${frame}, folded` })));
+  const plain = (type) => ['standard', 'verified'].map((tier) => ({ item: { type, tier }, name: `${type}, ${tier}` }));
+  const SETS = [['nunchaku-drones-decks', [...plain('nunchaku'), ...framesOf('drone'), ...framesOf('deck'), ...plain('rifle').map((x) => ({ ...x, name: `${x.name}, no look yet` }))]], ['vests', framesOf('vest')], ['trauma-kits', framesOf('medkit')], ['ghost-kits', framesOf('picks')], ['charges-implants', [...framesOf('charges'), ...framesOf('reflex'), ...framesOf('cortex')]], ['folded-bows', bows]];
+  k = 89;
+  for (const [name, list] of SETS) {
+    const wide = k === 89; const w = wide ? 440 : 330;
+    const p = await b.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 2 });
+    await p.setContent(`<body style="background:#0a0c0f;color:#c9ced6;font:14px sans-serif;margin:8px"><style>.g{display:grid;grid-template-columns:${wide ? '440px 440px' : 'repeat(4,216px)'};gap:4px 8px}.c{display:contents}b{font-size:16px}p{margin:0 0 8px}svg{display:block}</style><div class="g">${wide ? '<b>Before</b><b>After</b>' : '<b>Before</b><b>After</b><b>Before</b><b>After</b>'}${list.map((x) => (wide ? `<div>${gearArt(x.item, { width: w, detail: false })}</div><div>${gearArt(x.item, { width: w })}<p>${x.name}</p></div>` : `<div>${gearArt(x.item, { width: w * 0.97, folded: x.folded, detail: false })}<p>${x.name}</p></div><div>${gearArt(x.item, { width: w * 0.97, folded: x.folded })}</div>`)).join('')}</div>`);
+    await p.screenshot({ path: `${out}/${k}-${name}-before-after.png`, fullPage: true }); await p.close(); k += 1;
+  }
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   p.on('pageerror', (e) => problems.push(e.message));
   const tap = async (sel) => { await p.locator(sel).filter({ visible: true }).first().click(); await p.waitForTimeout(400); };
@@ -54,6 +68,8 @@ try {
   await tap('[data-action="armoury-tab"][data-id="shop"]');
   await p.evaluate(() => [...document.querySelectorAll('h3.gear__slot, h3.tx-grp')].find((h) => /rifles/i.test(h.textContent))?.scrollIntoView({ block: 'start' }));
   await shot('85-shop-390');
+  await p.evaluate(() => [...document.querySelectorAll('h3.gear__slot, h3.tx-grp')].find((h) => /tool|drone|kit/i.test(h.textContent))?.scrollIntoView({ block: 'start' }));
+  await shot('95-shop-tools-390');
   await tap('[data-action="armoury-tab"][data-id="stash"]'); await shot('86-stash-390');
   await tap('.stashrow'); await shot('88-weapon-sheet-390'); await tap('.sheet__x[data-action="stash-close"]');
   await tap('[data-action="armoury-tab"][data-id="carried"]'); await tap(`[data-action="open-op"][data-tab="gear"][data-id="${op.id}"]`);

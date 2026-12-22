@@ -231,6 +231,9 @@ function drawParts(k, S, c) {
   if (k.top === 'scope') out.push(`<rect x="${n(tx - 1)}" y="${n(tTop - 1.2)}" width="1.2" height="1.2" fill="${c.dark}"/><rect x="${n(tx + 2)}" y="${n(tTop - 1.2)}" width="1.2" height="1.2" fill="${c.dark}"/>`, tube(tx - 3, tTop - 4, 9, 2.8, '#2b3038', c), `<ellipse cx="${n(tx + 6)}" cy="${n(tTop - 2.6)}" rx="0.6" ry="1.3" fill="${glow}" opacity="${n(0.9 * c.dim)}"/>`);
   if (k.top === 'fin') out.push(poly([[bx + bodyLen * 0.3, top], [bx + bodyLen * 0.5, top - 4.6], [bx + bodyLen * 0.62, top - 4.2], [bx + bodyLen * 0.75, top]], S.trim), `<path d="M${n(bx + bodyLen * 0.5)} ${n(top - 4.6)} L${n(bx + bodyLen * 0.62)} ${n(top - 4.2)}" stroke="${c.lit(S.trim, 0.6)}" stroke-width="0.4"/>`);
 
+  // The dress: the city on it, kept apart so it goes over the mod (2026-12-22: a circuit or clouds ran across the labels).
+  const body0 = out.splice(0).join('');
+  more('port');
   // The panel on the action.
   const panX = bx + bodyLen * (bullpup ? 0.62 : 0.1); const panW = Math.min(10, bodyLen * (bullpup ? 0.3 : 0.4));
   if (k.panel === 'lattice') {
@@ -240,15 +243,12 @@ function drawParts(k, S, c) {
     for (let i = 0; i < Math.floor(panW / 1.6); i++) for (let j = 0; j < 3; j++) { const x = panX + 0.4 + i * 1.6; const y = top + 1.4 + j * ((bot - top - 3) / 3); out.push(poly(j % 2 === i % 2 ? [[x, y + 1.6], [x + 0.7, y + 0.2], [x + 1.4, y + 1.6]] : [[x, y + 0.2], [x + 1.4, y + 0.2], [x + 0.7, y + 1.6]], lc, ` opacity="${n(0.85 * c.dim)}"`)); }
   }
   if (k.panel === 'readout') { const ry = top + 1.8; out.push(`<rect x="${n(panX - 0.4)}" y="${n(ry - 0.5)}" width="${n(6 * 1.5 + 0.4)}" height="1.8" fill="${BG}"/>`); for (let i = 0; i < 6; i++) out.push(`<rect x="${n(panX + i * 1.5)}" y="${n(ry)}" width="1" height="0.8" fill="${i < N.pips ? glow : '#2b3038'}" opacity="${n(i < N.pips ? c.dim : 1)}"/>`); }
-
-  // The dress: the city on it, kept apart so it goes over the mod (2026-12-22: a circuit or clouds ran across the labels).
-  const body0 = out.splice(0).join('');
   const dx = bx + bodyLen * (bullpup ? 0.12 : 0.55);
   if (k.dress.includes('hanzi') && k.panel !== 'lattice') {
     const [glyph] = LINER_PARTS.hanzi[k.hanzi] ?? LINER_PARTS.hanzi[0];
     out.push(`<rect x="${n(dx - 0.2)}" y="${n(cy - 1.4)}" width="4.4" height="4.4" fill="${street ? '#e9e3cf' : BG}" opacity="${street ? 0.9 : 0.75}"/><text x="${n(dx + 2)}" y="${n(cy + 2.1)}" font-size="3.6" text-anchor="middle" fill="${street ? '#9a2c22' : glow}" font-family="'PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif" font-weight="700">${glyph}</text>`);
   }
-  if (k.dress.includes('chevrons')) { const chx = rx + barrelLen * 0.6; for (let i = 0; i < 3; i++) out.push(`<path d="M${n(chx + i * 1.5)} ${n(bTop + 0.2)} l1 ${n(BH / 2 - 0.2)} l-1 ${n(BH / 2 - 0.2)}" stroke="${street ? '#1b1d22' : S.trim}" stroke-width="0.5" fill="none" opacity="0.8"/>`); }
+  if (k.dress.includes('chevrons')) { const chx = rx + barrelLen * (tubeOn ? 0.46 : 0.6); /* clear of the tube's clamp */ for (let i = 0; i < 3; i++) out.push(`<path d="M${n(chx + i * 1.5)} ${n(bTop + 0.2)} l1 ${n(BH / 2 - 0.2)} l-1 ${n(BH / 2 - 0.2)}" stroke="${street ? '#1b1d22' : S.trim}" stroke-width="0.5" fill="none" opacity="0.8"/>`); }
   if (k.dress.includes('barcode')) {
     const bcx = stockLen > 6 ? sx + stockLen * 0.4 : bx + 1;
     out.push(`<rect x="${n(bcx - 0.3)}" y="${n(cy + 0.6)}" width="4.6" height="2.6" fill="#e9e3cf" opacity="0.9"/>`);
@@ -256,7 +256,7 @@ function drawParts(k, S, c) {
   }
 
   const bandX = bx + bodyLen * (bullpup ? 0.3 : 0.12);
-  return { total, svg: body0, dress: out.join(''), anchors: { band: [bandX, top + 1, bandX + Math.min(7, bodyLen * 0.6), bot - 0.6], grip: k.stock === 'sawn' ? [bx - 7, bot - 1.6] : [gx, bot], lanyard: k.stock === 'sawn' ? [bx - 5.6, bot + 5.8] : [stockLen > 6 ? sx + 1.6 : gx + 1, stockLen > 6 ? bot + 3.4 : bot + 7.6], face: k.dress.includes('hanzi') && !bullpup && k.action !== 'shell' ? [rx + barrelLen * 0.26, cy] : [bx + bodyLen * 0.85, cy + 1] } };
+  return { total, svg: body0, dress: out.join(''), anchors: { band: [bandX, k.panel === 'readout' ? top + 3.4 : top + 1, bandX + Math.min(7, bodyLen * 0.6), bot - 0.6], grip: k.stock === 'sawn' ? [bx - 7, bot - 1.6] : [gx, bot], lanyard: k.stock === 'sawn' ? [bx - 5.6, bot + 5.8] : [stockLen > 6 ? sx + 1.6 : gx + 1, stockLen > 6 ? bot + 3.4 : bot + 7.6], face: k.dress.includes('hanzi') && !bullpup && k.action !== 'shell' ? [rx + barrelLen * 0.26, cy] : [bx + bodyLen * 0.85, cy + 1] } };
 }
 
 /** The mods that aren't parts: stripes, a neon circuit or gold clouds across the action, grip tape. */

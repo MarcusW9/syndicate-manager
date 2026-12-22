@@ -1,4 +1,4 @@
-// Small details on the weapons (2026-12-22, after the portraits' ui/facedetail.js; ART.md "Small details on weapons"). The plain drawings
+// Small details on the weapons (2026-12-22, after the portraits' ui/facedetail.js; ART.md "Small details on weapons and gear"). The plain drawings
 // in ui/art.js, gunparts.js, shotgunart.js, linerart.js and bowart.js stay as they are; with `c.detail` on, each calls in here for flat
 // shapes laid over a part at its own depth: planes, seams, screws, ports, triggers, bores. Same hand as the guns: flat colour, the city's
 // light from the right, navy shade, no outlines, no gradients. Looks only, and nothing here is random. Off for the figures in the
@@ -6,12 +6,12 @@
 import { mix } from './art.js';
 
 const SHADOW = '#1b2340'; // as ui/art.js
-const BG = '#0d1016';
-const STEEL = '#9aa3b0';
-const BRASS = '#c9a04a';
-const n = (v) => Math.round(v * 100) / 100;
-const dim = (col, t = 0.45) => mix(col, SHADOW, t);
-const up = (col, t = 0.08) => mix(col, '#ffffff', t);
+export const BG = '#0d1016';
+export const STEEL = '#9aa3b0';
+export const BRASS = '#c9a04a';
+export const n = (v) => Math.round(v * 100) / 100;
+export const dim = (col, t = 0.45) => mix(col, SHADOW, t);
+export const up = (col, t = 0.08) => mix(col, '#ffffff', t);
 
 /** A near-black colour raised just clear of the frame's own dark, in order (the darkest most), so black guns keep their shape (much over 0.26 and they all come out one shade). */
 export function lift(col) {
@@ -24,8 +24,8 @@ export function lift(col) {
 export const liftAll = (f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === 'string' && v[0] === '#' ? lift(v) : v]));
 
 // --- the pieces everything is made of ------------------------------------------------------------------------------------------------
-const rect = (x, y, w, h, fill, extra = '') => (w > 0 && h > 0 ? `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${fill}"${extra}/>` : '');
-const line = (d, col, w = 0.3, extra = '') => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none"${extra}/>`;
+export const rect = (x, y, w, h, fill, extra = '') => (w > 0 && h > 0 ? `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${fill}"${extra}/>` : '');
+export const line = (d, col, w = 0.3, extra = '') => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none"${extra}/>`;
 /** A screw or pin: a dark seat, the head, its slot, a catch of light on the upper right. */
 export const screw = (x, y, r, col, c) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${dim(col, 0.65)}"/><circle cx="${n(x + r * 0.12)}" cy="${n(y - r * 0.12)}" r="${n(r * 0.72)}" fill="${c.lit(col, 0.35)}"/>${line(`M${n(x - r * 0.42)} ${n(y + r * 0.3)} L${n(x + r * 0.5)} ${n(y - r * 0.5)}`, dim(col, 0.7), n(r * 0.26))}`;
 /** A seam: where two plates meet. Dark, with the lower plate's edge catching the light. */
@@ -37,7 +37,7 @@ const lip = (x, y, w, col, c) => rect(x, y, w, 0.28, c.lit(col, 0.5));
 const port = (x, y, w, h, col, c) => rect(x, y, w, h, BG) + rect(x + w * 0.12, y + h * 0.22, w * 0.8, h * 0.5, dim(STEEL, 0.3)) + rect(x + w * 0.12, y + h * 0.22, w * 0.8, h * 0.18, c.lit(STEEL, 0.35))
   + rect(x + w * 0.55, y + h * 0.22, 0.25, h * 0.5, dim(STEEL, 0.75)) + lip(x, y + h, w, col, c);
 /** Fine ribs across a box: a dark cut and a lit edge each. */
-const ribs = (x0, x1, y, h, count, col, c, slant = 0) => Array.from({ length: count }, (_, i) => { const x = x0 + ((x1 - x0) * (i + 0.5)) / count;
+export const ribs = (x0, x1, y, h, count, col, c, slant = 0) => Array.from({ length: count }, (_, i) => { const x = x0 + ((x1 - x0) * (i + 0.5)) / count;
   return line(`M${n(x)} ${n(y)} l${n(slant)} ${n(h)}`, dim(col, 0.6), 0.32) + line(`M${n(x + 0.32)} ${n(y)} l${n(slant)} ${n(h)}`, c.lit(col, 0.3), 0.18); }).join('');
 /** A toothed rail along a top edge. */
 const rail = (x0, x1, y, col, c) => { let s = rect(x0, y - 0.35, x1 - x0, 0.45, col); for (let x = x0 + 0.3; x < x1 - 0.8; x += 1.6) s += rect(x, y - 0.85, 0.9, 0.55, col) + rect(x, y - 0.85, 0.9, 0.2, c.lit(col, 0.5)); return s; };
@@ -46,7 +46,7 @@ const trigger = (x, y, col, c, h = 2) => line(`M${n(x)} ${n(y)} Q${n(x + 0.9)} $
 /** A muzzle seen a little from the side: the crown's lit rim round a dark bore. */
 const bore = (x, y, r, col, c) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r * 0.36)}" ry="${n(r)}" fill="${c.lit(col, 0.55)}"/><ellipse cx="${n(x + 0.08)}" cy="${n(y)}" rx="${n(r * 0.24)}" ry="${n(r * 0.66)}" fill="${BG}"/>`;
 /** A lens: a hard glint across it. */
-const glint = (x, y, h) => line(`M${n(x)} ${n(y)} v${n(h)}`, '#ffffff', 0.3, ' opacity="0.75" stroke-linecap="round"');
+export const glint = (x, y, h) => line(`M${n(x)} ${n(y)} v${n(h)}`, '#ffffff', 0.3, ' opacity="0.75" stroke-linecap="round"');
 
 /** The planes of a box-shaped part: a paler upper face, a darker lower one, a lit end toward the light and a shaded one away from it. */
 export function planes(x, y, w, h, col, c) {
@@ -62,8 +62,8 @@ export const wood = (x0, y0, x1, y1, col, c) => { const h = y1 - y0; const w = x
   const kx = x0 + w * 0.36; const ky = y0 + h * 0.56;
   return `${s}<ellipse cx="${n(kx)}" cy="${n(ky)}" rx="1" ry="0.42" fill="none" stroke="${dim(col, 0.5)}" stroke-width="0.2"/><ellipse cx="${n(kx)}" cy="${n(ky)}" rx="0.4" ry="0.16" fill="${dim(col, 0.5)}"/>`; };
 /** Chequering cut into a grip: two sets of fine crossing lines. */
-const chequer = (x0, y0, x1, y1, col) => { let d = ''; const h = y1 - y0; for (let x = x0 - h; x < x1 + h; x += 1.1) d += `M${n(x)} ${n(y0)} l${n(h * 0.8)} ${n(h)} M${n(x)} ${n(y1)} l${n(h * 0.8)} ${n(-h)} `; return line(d, dim(col, 0.5), 0.16, ' opacity="0.8"'); };
-const clip = (id, d, inner) => `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
+export const chequer = (x0, y0, x1, y1, col) => { let d = ''; const h = y1 - y0; for (let x = x0 - h; x < x1 + h; x += 1.1) d += `M${n(x)} ${n(y0)} l${n(h * 0.8)} ${n(h)} M${n(x)} ${n(y1)} l${n(h * 0.8)} ${n(-h)} `; return line(d, dim(col, 0.5), 0.16, ' opacity="0.8"'); };
+export const clip = (id, d, inner) => `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
 
 /** The cloth sling: a stitched edge, and a buckle a quarter of the way along. */
 export function slingDetail([x1, y1, x2, y2], col, c) {
@@ -96,7 +96,7 @@ export function rifleDetail(frame, fr, c, own, id) {
   if (frame === 'carbine') out.push(ribs(12.4, 16.6, 13.4, 7.4, 3, f.stock, c), rect(16.8, 15.6, 9, 0.3, dim(metal, 0.7)), [19, 21, 23].map((x) => `<circle cx="${x}" cy="15.7" r="0.35" fill="${BG}"/>`).join(''));
   if (frame === 'bullpup') {
     out.push(clip(`${id}ds`, stock.d, `${line('M33 12 L35 14.4 L35 21.4 M35 16.8 H53', dim(f.stock, 0.6), 0.28)}${line('M33.3 12 L35.3 14.4 L35.3 21.4 M35.3 17.07 H53', c.lit(f.stock, 0.3), 0.18)}${[44.4, 46.8, 49.2, 51.6].map((x) => rect(x, 13.9, 1.4, 1.6, BG) + lip(x, 15.5, 1.4, f.stock, c)).join('')}`));
-    out.push(port(24, 14.3, 6, 1.7, f.stock, c), screw(16, 14.6, 0.5, STEEL, c), screw(37.6, 18.8, 0.5, STEEL, c), screw(52, 18.4, 0.45, STEEL, c));
+    out.push(screw(16, 14.6, 0.5, STEEL, c), screw(37.6, 18.8, 0.5, STEEL, c), screw(52, 18.4, 0.45, STEEL, c));
   }
   if (frame === 'heritage') {
     // A bolt-action's furniture: the bolt's bright body, the bands' screws, a butt plate, the rod under the barrel.
@@ -107,7 +107,6 @@ export function rifleDetail(frame, fr, c, own, id) {
   // Receiver: the port and its bolt, the plates' seam, pins, a selector, the magazine catch.
   if (rcv && frame !== 'heritage') {
     const [x0, y0, x1, y1] = rcv;
-    out.push(port(x0 + 8, y0 + 1.5, 6.4, 1.8, metal, c));
     if (!f.neonLine) out.push(seam(x0 + 0.3, y1 - 1.7, x1 - 0.3, y1 - 1.7, metal, c));
     out.push(screw(x0 + 1.7, y1 - 0.9, 0.5, STEEL, c), screw(x1 - 1.6, y1 - 0.9, 0.5, STEEL, c));
     out.push(`<circle cx="${n(x0 + 5)}" cy="${n(y1 - 2.2)}" r="0.65" fill="${dim(metal, 0.6)}"/>${line(`M${n(x0 + 5)} ${n(y1 - 2.2)} l1.7 -0.5`, c.lit(STEEL, 0.3), 0.45, ' stroke-linecap="round"')}`);
@@ -143,6 +142,12 @@ export function rifleDetail(frame, fr, c, own, id) {
   if (grip) { const [x0, y0, x1, y1] = grip.box; out.push(clip(`${id}dg`, grip.d, chequer(x0, y0 + 1.2, x1, y1 - 0.8, dark) + rect(x0, y1 - 0.9, x1 - x0, 0.3, c.lit(dark, 0.3)))); }
   const [tx, ty] = RIFLE_TRIGGER[frame]; out.push(trigger(tx, ty, lift(metal), c));
   return out.join('');
+}
+/** A rifle's ejection port, apart: it goes over the engraving (2026-12-22: a circuit ran across it). */
+export function riflePort(frame, fr, c) {
+  if (frame === 'bullpup') return port(24, 14.3, 6, 1.7, c.f.stock, c);
+  const rcv = fr.parts.find((p) => p.receiver)?.box;
+  return rcv && frame !== 'heritage' ? port(rcv[0] + 8, rcv[1] + 1.5, 6.4, 1.8, c.metal, c) : '';
 }
 /** A magazine's pressed ribs, its witness holes and its floor plate. */
 function magLines(x0, y0, x1, y1, col, c, pad = 0) { // pad: how far the plate's lines run past the box, where a clip trims them
@@ -204,7 +209,7 @@ export function sidearmDetail(frame, fr, c, own, id) {
   switch (frame) {
     case 'compact':
       out.push([24.4, 25.8, 27.2, 28.6, 30].map((x) => rect(x + 0.25, 8.6, 0.22, 4, c.lit(slide, 0.35))).join(''), serr(60.6, 65.4, 8.6, 3.8, 4));
-      out.push(port(46, 8.2, 8, 2, slide, c), seam(23, 13, 69.6, 13, slide, c), rect(42, 14.6, 4.6, 0.8, dim(body, 0.5)), rect(42, 14.6, 4.6, 0.25, c.lit(body, 0.4)), screw(50, 15.9, 0.5, STEEL, c), screw(39, 16.6, 0.45, STEEL, c), screw(29.4, 16.4, 0.45, STEEL, c));
+      out.push(seam(23, 13, 69.6, 13, slide, c), rect(42, 14.6, 4.6, 0.8, dim(body, 0.5)), rect(42, 14.6, 4.6, 0.25, c.lit(body, 0.4)), screw(50, 15.9, 0.5, STEEL, c), screw(39, 16.6, 0.45, STEEL, c), screw(29.4, 16.4, 0.45, STEEL, c));
       out.push(`<circle cx="40.4" cy="19.9" r="0.55" fill="${c.lit(STEEL, 0.2)}"/>`, trigger(42.6, 18.2, lift(dark), c, 3.2), [57, 59.6, 62.2].map((x) => rect(x, 16.5, 1.1, 0.9, dim(body, 0.65)) + rect(x + 1.1, 16.5, 0.25, 0.9, c.lit(body, 0.4))).join(''));
       if (own('muzzle')) out.push(bore(70.6, 11, 1.3, slide, c)); out.push(sights(24.2, 6.1, 68.2, 6.1));
       break;
@@ -220,25 +225,25 @@ export function sidearmDetail(frame, fr, c, own, id) {
       break;
     }
     case 'machine':
-      out.push(port(42, 9, 8, 2, slide, c), seam(19, 14.4, 63, 14.4, slide, c), ribs(21, 25.6, 10, 3.6, 4, slide, c), screw(28, 15.1, 0.45, STEEL, c), screw(52.4, 15.1, 0.45, STEEL, c), screw(60.4, 11.4, 0.5, STEEL, c));
+      out.push(seam(19, 14.4, 63, 14.4, slide, c), ribs(21, 25.6, 10, 3.6, 4, slide, c), screw(28, 15.1, 0.45, STEEL, c), screw(52.4, 15.1, 0.45, STEEL, c), screw(60.4, 11.4, 0.5, STEEL, c));
       out.push(rect(29.4, 26.4, 7, 0.3, dim(dark, 0.6)), rect(29.2, 28, 7, 0.3, dim(dark, 0.6)), rect(28.4, 30.4, 8.2, 0.3, c.lit(dark, 0.35)), rect(6.8, 9.6, 1.2, 0.3, dim(dark, 0.7)), rect(6.8, 11.6, 1.2, 0.3, dim(dark, 0.7)), rect(6.8, 13.6, 1.2, 0.3, dim(dark, 0.7)));
       out.push([66.4, 69.6, 72.8].map((x) => line(`M${x - 0.7} 12.6 A0.9 0.9 0 0 0 ${x + 0.8} 12.4`, c.lit(dark, 0.45), 0.25)).join(''), ribs(54.8, 58, 17.4, 5.6, 1, grip, c), trigger(41, 16.2, lift(dark), c, 2.4));
       if (own('muzzle')) out.push(bore(79.7, 12, 0.8, dark, c));
       break;
     case 'heritage':
-      out.push(port(34, 8.8, 8.4, 1.8, slide, c), seam(25, 13.8, 51.4, 13.8, slide, c), screw(28, 12, 0.6, STEEL, c), screw(48.6, 14.2, 0.45, STEEL, c), ribs(25, 29, 9, 2, 4, slide, c));
+      out.push(seam(25, 13.8, 51.4, 13.8, slide, c), screw(28, 12, 0.6, STEEL, c), screw(48.6, 14.2, 0.45, STEEL, c), ribs(25, 29, 9, 2, 4, slide, c));
       out.push(rect(52, 9.1, 1.4, 3.6, c.lit(slide, 0.25)), rect(66, 9.1, 0.8, 3.6, dim(slide, 0.4)), rect(66.8, 9.1, 0.3, 3.6, c.lit(slide, 0.4)));
       out.push([17.6, 19.4].map((y) => line(`M38.6 ${y} H47.4`, dim(body, 0.6), 0.3) + line(`M38.6 ${n(y + 0.3)} H47.4`, c.lit(body, 0.3), 0.18)).join(''), trigger(34.2, 15.6, lift(dark), c, 2.6));
       if (own('muzzle')) out.push(bore(83.7, 10.9, 1.1, slide, c));
       break;
     case 'cannon':
       out.push([20.6, 22, 23.4, 24.8, 26.2].map((x) => rect(x + 0.25, 7, 0.24, 6, c.lit(slide, 0.35))).join(''), serr(70.4, 77, 8, 5, 5));
-      out.push(port(48, 7, 9, 2.4, slide, c), seam(19.4, 13.6, 80.8, 13.6, slide, c), rail(25, 63, 3.8, lift(dark), c), rect(43, 15.8, 6, 0.9, dim(body, 0.5)), rect(43, 15.8, 6, 0.28, c.lit(body, 0.4)));
+      out.push(seam(19.4, 13.6, 80.8, 13.6, slide, c), rail(25, 63, 3.8, lift(dark), c), rect(43, 15.8, 6, 0.9, dim(body, 0.5)), rect(43, 15.8, 6, 0.28, c.lit(body, 0.4)));
       out.push(screw(52.6, 17.3, 0.6, STEEL, c), screw(72.6, 17, 0.6, STEEL, c), screw(39.6, 18.4, 0.5, STEEL, c), screw(25.4, 18, 0.5, STEEL, c), [64, 68, 72, 76].map((x) => lip(x, 6.6, 2, slide, c)).join(''), trigger(45.2, 19.8, lift(dark), c, 3.6));
       out.push(rect(20.6, 30.2, 17, 0.3, c.lit(grip, 0.3))); if (own('muzzle')) out.push(bore(89.6, 10.3, 1.9, dark, c));
       break;
     case 'smart':
-      out.push(seam(33.6, 8.6, 32.4, 14, slide, c), seam(60, 8.6, 61.2, 14, slide, c), port(48, 8.9, 7.6, 1.5, slide, c), serr(23.4, 28.4, 9.2, 2.6, 5), screw(44, 16, 0.5, STEEL, c), screw(61.4, 15.8, 0.45, STEEL, c), screw(29, 16.4, 0.45, STEEL, c));
+      out.push(seam(33.6, 8.6, 32.4, 14, slide, c), seam(60, 8.6, 61.2, 14, slide, c), serr(23.4, 28.4, 9.2, 2.6, 5), screw(44, 16, 0.5, STEEL, c), screw(61.4, 15.8, 0.45, STEEL, c), screw(29, 16.4, 0.45, STEEL, c));
       out.push(trigger(42.8, 18.2, lift(dark), c, 2.8), rect(25.2, 28.4, 12.6, 0.3, c.lit(grip, 0.35)), line('M41.4 6.3 l3 -4', '#ffffff', 0.3, ' opacity="0.45"')); if (own('muzzle')) out.push(bore(72.4, 11, 1.2, slide, c));
       break;
     case 'coil':
@@ -254,11 +259,16 @@ export function sidearmDetail(frame, fr, c, own, id) {
   function sights(x0, y0, x1, y1) { return [[x0, y0], [x1, y1]].map(([x, y]) => `${rect(x - 0.8, y - 0.4, 1.7, 1.3, c.lit(dark, 0.25))}<circle cx="${n(x)}" cy="${n(y + 0.3)}" r="0.32" fill="#e8f6d8"/>`).join(''); }
 }
 
+/** A sidearm's ejection port, apart: it goes over the mod (a circuit or scales ran across it). None beside lit vents or a windowed slide, which take its place. */
+const SIDEARM_PORTS = { compact: [46, 8.2, 8, 2], machine: [42, 9, 8, 2], heritage: [34, 8.8, 8.4, 1.8], cannon: [48, 7, 9, 2.4], smart: [48, 8.9, 7.6, 1.5] };
+export const sidearmPortAt = (frame, look) => (look.mod === 'vents' || look.parts?.slide === 'windows' ? null : SIDEARM_PORTS[frame] ?? null);
+export const sidearmPort = (c) => (c.port ? port(...c.port, c.f.slide, c) : '');
+
 // --- shotguns and Liners: called part by part from their drawParts -------------------------------------------------------------------
 /** A box's detail where it is drawn: its planes. rx: its corner, which the planes keep clear of. */
 export const blockDetail = (x, y, w, h, fill, c, rx = 0) => planes(x + rx * 0.35, y, w - rx * 0.7, h, fill, c);
 
-/** The shotgun: g holds drawParts' own measurements. at: 'stock', 'barrel', 'pump', 'action', 'grip', 'muzzle'. */
+/** The shotgun: g holds drawParts' own measurements. at: 'stock', 'barrel', 'pump', 'action', 'grip', 'muzzle', 'port'. */
 export function shotgunDetail(at, k, S, c, g) {
   const { sx, bx, rx, ex, end, gx, cy, top, bot, bTop, bBot, stockLen, bodyLen, barrelLen, furn, bullpup } = g;
   const metal = S.metal; const body = S.body; const out = [];
@@ -286,9 +296,9 @@ export function shotgunDetail(at, k, S, c, g) {
       for (let i = 1; i < 5; i++) out.push(rect(px + i * pw / 5 + 0.7, bBot + 0.2, 0.25, 3.2, c.lit(furn, 0.4)));
       break; }
     case 'action': {
-      if (k.action === 'pump') out.push(port(bx + bodyLen * 0.45, g.portY, bodyLen * 0.38, 2, body, c), rect(bx + bodyLen * 0.45 + 0.5, g.portY + 1, 1.6, 0.7, BRASS), rect(bx + bodyLen * 0.3, bot - 1.2, bodyLen * 0.4, 0.45, BG));
+      if (k.action === 'pump') out.push(rect(bx + bodyLen * 0.3, bot - 1.2, bodyLen * 0.4, 0.45, BG));
       if (k.action === 'break') out.push(seam(rx - 0.4, top + 0.8, rx - 0.4, bot - 0.6, body, c), screw(rx - 1.2, bot - 1.6, 0.8, STEEL, c), line(`M${n(bx + 1.6)} ${n(top - 0.3)} L${n(bx + 4.7)} ${n(top - 2.3)}`, c.lit(body, 0.5), 0.35));
-      if (k.action === 'box') { const x = bx + bodyLen * 0.32; out.push(port(x, top + 1.7, 7, 1.8, body, c), seam(bx + 0.4, cy + 2.1, rx, cy + 2.1, body, c), screw(bx + 1.8, bot - 1.4, 0.55, STEEL, c), screw(rx - 1.6, bot - 1.4, 0.55, STEEL, c), screw(rx - 1.6, top + 2, 0.55, STEEL, c), rail(bx + bodyLen * 0.22, bx + bodyLen * 0.78, top - 1.6, lift(S.furn), c)); }
+      if (k.action === 'box') { out.push(seam(bx + 0.4, cy + 2.1, rx, cy + 2.1, body, c), screw(bx + 1.8, bot - 1.4, 0.55, STEEL, c), screw(rx - 1.6, bot - 1.4, 0.55, STEEL, c), screw(rx - 1.6, top + 2, 0.55, STEEL, c), rail(bx + bodyLen * 0.22, bx + bodyLen * 0.78, top - 1.6, lift(S.furn), c)); }
       if (k.action === 'shell') {
         out.push(`<path d="M${n(sx)} ${n(cy + 3)} L${n(bx)} ${n(cy + 2)} L${n(rx + 0.4)} ${n(cy + 2)} L${n(rx + 0.4)} ${n(bot)} L${n(gx + 6)} ${n(bot)} L${n(sx)} ${n(bot + 3.4)} Z" fill="${dim(body, 0.2)}"/>`);
         out.push(seam(bx + 1, cy + 2, rx, cy + 2, body, c), rect(sx, top + 1.8, 0.8, bot + 1.2 - top, lift('#1d2026')), screw(bx + bodyLen * 0.75, bot - 1.2, 0.5, STEEL, c), screw(sx + 3.4, cy + 1, 0.5, STEEL, c));
@@ -298,6 +308,10 @@ export function shotgunDetail(at, k, S, c, g) {
       if (k.action === 'block') out.push(screw(bx + 1.7, bot - 1.6, 0.55, STEEL, c), screw(rx - 1.6, bot - 1.6, 0.55, STEEL, c), seam(rx - 0.8, top + 1.6, rx - 0.8, bot - 1, body, c), rect(bx + bodyLen * 0.4, top + 3.2, bodyLen * 0.4, 1.4, BG), lip(bx + bodyLen * 0.4, top + 4.6, bodyLen * 0.4, body, c));
       if (['pump', 'break'].includes(k.action)) out.push(screw(bx + 1.5, bot - 1.6, 0.5, flat, c), screw(bx + bodyLen * 0.86, bot - 1.6, 0.45, flat, c));
       break; }
+    case 'port': // over the mod
+      if (k.action === 'pump') out.push(port(bx + bodyLen * 0.45, g.portY, bodyLen * 0.38, 2, body, c), rect(bx + bodyLen * 0.45 + 0.5, g.portY + 1, 1.6, 0.7, BRASS));
+      if (k.action === 'box') out.push(port(bx + bodyLen * 0.32, top + 1.7, 7, 1.8, body, c));
+      break;
     case 'grip':
       if (k.action === 'block') out.push([2.6, 4.6, 6.6].map((d) => line(`M${n(gx + 0.6 - d * 0.32)} ${n(bot + d)} L${n(gx + 4.8 - d * 0.28)} ${n(bot + d + 0.4)}`, dim(furn, 0.55), 0.3)).join(''));
       else if (k.stock !== 'sawn') { const col = k.action === 'shell' ? body : dim(S.furn, 0.3); out.push(clip(`${c.id}gp`, `M${n(gx)} ${n(bot)} L${n(gx + 5)} ${n(bot)} L${n(gx + 3.4)} ${n(bot + 8.2)} L${n(gx - 1.2)} ${n(bot + 7.7)} Z`, (k.dress.includes('tape') ? '' : chequer(gx - 2, bot + 1.6, gx + 5, bot + 6.8, col)) + rect(gx - 2, bot + 7.2, 8, 0.3, c.lit(col, 0.35)) + line(`M${n(gx + 4.8)} ${n(bot + 0.4)} L${n(gx + 3.2)} ${n(bot + 8)}`, c.lit(col, 0.35), 0.35))); }

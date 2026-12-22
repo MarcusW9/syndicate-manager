@@ -143,6 +143,9 @@ export function sidearmDress(p, fr, c, id) {
   const street = !c.f.gloss && !c.f.trim && !c.f.holo && !c.f.pearl;
   const gripPart = fr.parts.find((x) => x.role === 'grip');
   const [bx0, by, bx1] = fr.body; const [lx, ly] = fr.lanyard; const [rx, ry] = fr.rail;
-  return dress(p, { decal: [bx0 + 3, by], readout: [bx1 - 7, by - 1.3], chevrons: [bx0 + (bx1 - bx0) * 0.5, by],
-    barcode: [bx0 + (bx1 - bx0) * 0.3, by - 1], cable: [lx + 1, ly - 1, rx, ry], grip: gripPart, id }, { ...c, trim: c.f.trim ?? '#c9ced6' }, street);
+  // Chevrons and the barcode go either side of the ejection port (2026-12-22: they ran across it), or on the barrel where the slide is short.
+  const port = c.port; const end = port && port[0] + port[2]; const short = port && bx1 - end < 10;
+  const chevX = !port ? bx0 + (bx1 - bx0) * 0.5 : short ? bx1 + 6 : end + 0.8; const barX = !port ? bx0 + (bx1 - bx0) * 0.3 : short ? bx1 + 10 : Math.min(bx0 + (bx1 - bx0) * 0.3, port[0] - 4.8);
+  return dress(p, { decal: [bx0 + 3, by], readout: [bx1 - 7, by - 1.3], chevrons: [chevX, by],
+    barcode: [barX, by - 1], cable: [lx + 1, ly - 1, rx, ry], grip: gripPart, id }, { ...c, trim: c.f.trim ?? '#c9ced6' }, street);
 }

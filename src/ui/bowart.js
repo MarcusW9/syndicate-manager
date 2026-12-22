@@ -5,7 +5,7 @@
 // rolled by core/looks.js). The string is draw-lit and the hush dampers ring in the look's glow colour; a street finish's salvaged
 // string only just lights. ui/art.js gearArt calls bowBuild and bowFolded.
 import { mix, GLOW_COLOURS, rifleCharm, sidearmCharm } from './art.js';
-import { knuckle, laminate, liftAll, limbDetail, riserDetail, serving } from './gundetail.js';
+import { knuckle, laminate, lift, liftAll, limbDetail, riserDetail, screw, seam, serving } from './gundetail.js';
 
 const SHADOW = '#1b2340'; // as ui/art.js
 const BG = '#0d1016';
@@ -72,7 +72,8 @@ function cam(cx, cy, r, fill, light, neon) {
     + holes
     + `<circle cx="${cx}" cy="${cy}" r="${n(r * 0.22)}" fill="#1d2026"/><circle cx="${n(cx + r * 0.05)}" cy="${n(cy - r * 0.05)}" r="${n(r * 0.09)}" fill="${lit('#9aa1ab', light, 0.6)}"/>`;
 }
-const strap = (x, y, h, fill, light) => `<rect x="${x}" y="${y}" width="2.6" height="${h}" fill="${fill}"/><rect x="${x}" y="${y}" width="2.6" height="0.8" fill="${lit(fill, light, 0.5)}"/><rect x="${n(x + 0.5)}" y="${n(y + h * 0.35)}" width="1.6" height="${n(h * 0.3)}" fill="${shade(fill)}"/>`;
+const strap = (x, y, h, fill, light, detail = false) => `<rect x="${x}" y="${y}" width="2.6" height="${h}" fill="${fill}"/><rect x="${x}" y="${y}" width="2.6" height="0.8" fill="${lit(fill, light, 0.5)}"/><rect x="${n(x + 0.5)}" y="${n(y + h * 0.35)}" width="1.6" height="${n(h * 0.3)}" fill="${shade(fill)}"/>`
+  + (detail ? `<rect x="${n(x + 0.3)}" y="${n(y + h * 0.35)}" width="2" height="${n(h * 0.3)}" fill="none" stroke="${lit('#9aa1ab', light, 0.3)}" stroke-width="0.4"/><path d="M${n(x + 0.45)} ${n(y + 1)} V${n(y + h * 0.3)} M${n(x + 2.15)} ${n(y + 1)} V${n(y + h * 0.3)} M${n(x + 0.45)} ${n(y + h * 0.7)} V${n(y + h - 0.4)} M${n(x + 2.15)} ${n(y + h * 0.7)} V${n(y + h - 0.4)}" stroke="${lit(fill, light, 0.5)}" stroke-width="0.22" stroke-dasharray="0.5 0.4"/>` : '');
 /** The draw-lit string: a bright core in the glow colour on a pro bow; a salvaged thread that only just lights on a street one. */
 const litString = (d, c) => (c.pro ? glow(d, mix(c.neon, '#ffffff', 0.25), 0.32)
   : `<path d="${d}" stroke="${c.neon}" stroke-width="1" opacity="0.07" fill="none"/><path d="${d}" stroke="${mix(SALVAGED, c.neon, 0.15)}" stroke-width="0.5" fill="none"/>`);
@@ -288,21 +289,22 @@ export function bowBuild({ light, neon, look, detail = true }) {
 const FOLDED = {
   // The limbs swing up over the riser and the cams meet above the grip; a strap at each knuckle, the string slack below.
   jackknife: (c) => `<g transform="translate(32 32) scale(1.3) translate(-48 -16)">${[
-    litString('M45.6 26 Q50 40 54 26', c),
+    litString('M47 18.2 Q50 31 52.8 18.2', c),
     jackknifeRiser(c),
     bar(28, 6, 45, 2.6, 0.85, 0.7, c.f.limb, c.light), bar(68, 6, 51, 2.6, 0.85, 0.7, c.f.limb, c.light),
     c.f.channels ? glow('M30 5 L44 2.2', c.neon, 0.4) + glow('M66 5 L52 2.2', c.neon, 0.4) : '',
     cam(45.4, 2.4, 3, c.f.cam, c.light, c.pro ? c.neon : null), cam(50.6, 2.4, 3, c.f.oddCam ?? c.f.cam, c.light, c.pro ? c.neon : null),
-    ...[27, 69].map((x) => `<circle cx="${x}" cy="8" r="2.3" fill="${c.pro ? '#2b3038' : '#454c57'}"/><circle cx="${x}" cy="8" r="0.9" fill="${lit('#454c57', c.light, 0.6)}"/>`),
-    strap(33.4, 2.4, 9.6, c.pro ? '#1a1d24' : '#3a3125', c.light), strap(60, 2.4, 9.6, c.pro ? '#1a1d24' : '#3a3125', c.light),
+    ...[27, 69].map((x) => `<circle cx="${x}" cy="8" r="2.3" fill="${c.pro ? '#2b3038' : '#454c57'}"/><circle cx="${x}" cy="8" r="0.9" fill="${lit('#454c57', c.light, 0.6)}"/>` + (c.detail ? knuckle(x, 8, 2.3, c) : '')),
+    strap(33.4, 2.4, 9.6, c.pro ? '#1a1d24' : '#3a3125', c.light, c.detail), strap(60, 2.4, 9.6, c.pro ? '#1a1d24' : '#3a3125', c.light, c.detail),
   ].join('')}</g>`,
   // The limbs come off at two bolts and strap along the riser; the string coiled.
   kingfisher: (c) => `<g transform="translate(32 32) scale(1.05) translate(-44 -7.5)">${[
     curve('M16 4.6 C30 3 50 3 66 5.6', 1.7, c.f.limb, c.light), curve('M18 1.4 C34 -0.4 54 0 70 2.8', 1.7, c.f.limb, c.light),
     c.f.channels ? glow('M22 3.6 C34 2.6 46 2.8 58 4', c.neon, 0.3) : '',
+    c.detail ? laminate('M16 4.6 C30 3 50 3 66 5.6', 1.7, c.f.limb, c) + laminate('M18 1.4 C34 -0.4 54 0 70 2.8', 1.7, c.f.limb, c) + screw(18.6, 4.4, 0.45, '#9aa3b0', c) + screw(20.6, 1.2, 0.45, '#9aa3b0', c) : '',
     kingfisherRiser(c),
     litString('M67.4 12 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0', c) + litString('M68.2 12 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0', c),
-    strap(39, -0.6, 11, c.pro ? '#1a1d24' : '#3a3125', c.light), strap(55, -0.6, 11, c.pro ? '#1a1d24' : '#3a3125', c.light),
+    strap(39, -0.6, 11, c.pro ? '#1a1d24' : '#3a3125', c.light, c.detail), strap(55, -0.6, 11, c.pro ? '#1a1d24' : '#3a3125', c.light, c.detail),
   ].join('')}</g>`,
   // The limbs telescope in and the cams fold against the riser; the string slack under them.
   cricket: (c) => `<g transform="translate(32 32) scale(2) translate(-48 -16)">${[
@@ -318,6 +320,7 @@ const FOLDED = {
     return `<g transform="translate(32 32) scale(1.3) translate(-48 -11.5)"><path d="M26 10.6 C34 7.2 42 6.4 48 6.4 C54 6.4 62 7.2 70 10.6 L69 12.2 C62 9.8 56 9.8 53.2 10.2 L52.4 16.6 L43.6 16.6 L42.8 10.2 C40 9.8 34 9.8 27 12.2 Z" fill="${body}"/>`
       + `<path d="M26 10.6 C34 7.2 42 6.4 48 6.4 C54 6.4 62 7.2 70 10.6 L69.6 11.4 C62 8.2 54 7.4 48 7.4 C42 7.4 34 8.2 26.4 11.4 Z" fill="${lit(body, c.light, 0.45)}"/>`
       + `<path d="M44.2 10.4 L43.8 16.6 L52.2 16.6 L51.8 10.4 Z" fill="${shade(mix(body, '#000000', 0.5))}"/>`
+      + (c.detail ? riserDetail(c, [36, 6.8, 60, 9.6], [44.4, 13.4, 51.8, 16.4], { screws: [[41, 9.2], [55, 9.2]], groove: false }) + seam(30.4, 9.2, 30.9, 11, body, c) + seam(65.6, 9.2, 65.1, 11, body, c) + [27.4, 67.2].map((x) => `<rect x="${x}" y="10.3" width="1.4" height="1.3" fill="${lift(shade(body))}"/><rect x="${x}" y="10.3" width="1.4" height="0.3" fill="${lit(body, c.light, 0.6)}"/>`).join('') : '')
       + glow('M32 9.2 C40 7.6 44 7.6 48 7.6 C52 7.6 56 7.6 64 9.2', c.neon, 0.35)
       + coils(c, [[33, -16, 9.6], [36, -12, 9.6], [63, 16, 9.6], [60, 12, 9.6]])
       + [0, 1, 2].map((i) => `<rect x="${45.4 + i * 1.8}" y="11.6" width="0.9" height="0.9" fill="${c.neon}" opacity="${0.5 + i * 0.25}"/>`).join('') + '</g>';
@@ -332,7 +335,11 @@ const FOLDED = {
       poly([[8, 27], [48, 24.6], [51, 26.6], [50, 27.4], [47.6, 25.8], [8, 28]], lit(silk, c.light, 0.5)),
       poly([[8, 32], [48, 34.4], [51, 33.4], [51, 34], [48, 35.4], [8, 33]], shade(silk)),
       c.pro ? `<path d="M14 30 q2 -2.4 4 0 q2 2.2 4 0 M30 29.4 q2 -2.4 4 0 q2 2.2 4 0" stroke="#d9a441" stroke-width="0.5" fill="none"/>` : `<rect x="22" y="27.4" width="5" height="5" fill="#e9d27c" opacity="0.9"/><path d="M23.4 28.4 V31.4 M25.4 28.6 L24.6 31" stroke="#b3261e" stroke-width="0.5"/>`,
-      `<path d="M42 25.2 V34.8" stroke="#d9a441" stroke-width="0.9"/><path d="M42 34.6 Q40 39 41 42 M42 34.6 Q44 39 43.4 41.6" stroke="#d9a441" stroke-width="0.6" fill="none"/>`,
+      // The bag: a seam, stitches, folds gathered at the cord, a worked toe; the horn's laminations and the cord's twist.
+      c.detail ? laminate('M48 26.4 Q55 25 56.6 18.4', 1.4, c.f.limb, c) + laminate('M49 28.6 Q57.4 28 60 22.2', 1.4, c.f.limb, c)
+        + `<path d="M9 31 L40.6 32.6" stroke="${shade(silk)}" stroke-width="0.35" fill="none"/><path d="M9 31.4 L40.6 33" stroke="${lit(silk, c.light, 0.4)}" stroke-width="0.25" stroke-dasharray="0.9 0.7" fill="none"/>`
+        + `<path d="M38 26 L41.6 27.6 M37.4 28.4 L41.6 29 M37.8 32.6 L41.6 31.2 M42.6 27.4 L46.4 26.2 M42.6 29.4 L47.4 29.4 M42.6 31.4 L46.6 33" stroke="${shade(silk)}" stroke-width="0.4" fill="none"/><path d="M8 27 L11 26.8 L11 33.2 L8 33 Z" fill="${shade(silk)}"/><path d="M10.6 26.9 V33.1" stroke="#d9a441" stroke-width="0.4"/>` : '',
+      `<path d="M42 25.2 V34.8" stroke="#d9a441" stroke-width="0.9"/><path d="M42 34.6 Q40 39 41 42 M42 34.6 Q44 39 43.4 41.6" stroke="#d9a441" stroke-width="0.6" fill="none"/>` + (c.detail ? '<path d="M42 25.4 V34.6 M42 34.8 Q40 39 41 42 M42 34.8 Q44 39 43.4 41.6" stroke="#7a5316" stroke-width="0.5" stroke-dasharray="0.3 0.7" fill="none"/><circle cx="42" cy="34.8" r="0.9" fill="#d9a441"/><circle cx="42.2" cy="34.6" r="0.4" fill="#ffe3a0"/>' : ''),
       litString('M34 38.6 a2.6 1.6 0 1 0 5.2 0 a2.6 1.6 0 1 0 -5.2 0', c),
     ].join('') + '</g>';
   },

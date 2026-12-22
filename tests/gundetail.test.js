@@ -1,9 +1,10 @@
-// The small details on weapons (2026-12-22, ui/gundetail.js): every kind, frame, finish and part draws with them, the same every time;
+// The small details on weapons and gear (2026-12-22, ui/gundetail.js and tooldetail.js): every kind, frame, finish and part draws with them, the same every time;
 // they can be turned off; near-black colours are lifted in order; a sidearm's charm hangs whole below its grip.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gearArt, sidearmCharm } from '../src/ui/art.js';
 import { lift } from '../src/ui/gundetail.js';
+import { TOOL_FRAMES } from '../src/data/gearLooks.js';
 import { HAS_LOOKS, rollParts } from '../src/core/looks.js';
 import { makeRng } from '../src/core/rng.js';
 import { SHOTGUN_PARTS, LINER_PARTS, RIFLE_PARTS, SIDEARM_PARTS } from '../src/data/gearLooks.js';
@@ -29,6 +30,21 @@ test('every frame, finish and part draws with the details, the same every time, 
       assert.equal(clean(on), clean(gearArt(item)), `${what}: the same every time`);
       for (const [, id] of on.matchAll(/url\(#([^)]+)\)/g)) assert.ok(on.includes(`id="${id}"`), `${what}: clip ${id} exists`);
     }
+  }
+});
+
+test('everything else in the armoury draws with its details too: tools, vests, kits, charges, implants, nunchaku, folded bows, items with no look', () => {
+  const items = Object.entries(TOOL_FRAMES).flatMap(([type, frames]) => Object.keys(frames).map((frame) => [{ type, look: { frame } }]));
+  items.push(...['nunchaku', 'rifle', 'assault', 'bow', 'liner', 'shotgun'].map((type) => [{ type }]));
+  items.push(...Object.keys(HAS_LOOKS.bow.frames).map((frame) => [{ type: 'bow', look: { frame, finish: 'alloy', glow: 'cyan' } }, { folded: true }]));
+  for (const [it, opts = {}] of items) for (const tier of ['standard', 'verified']) {
+    const item = { uid: 'x', tier, ...it }; const what = `${it.type} ${it.look?.frame} ${tier}`;
+    const on = gearArt(item, opts); const off = gearArt(item, { ...opts, detail: false });
+    assert.ok(!/NaN|undefined|null|Infinity|\[object/.test(on + off), what);
+    assert.ok(on.length > off.length, `${what}: the details add to it`);
+    const same = (s) => s.replace(/(ga|pf|rb|sb|sg|lg|td)\d+/g, 'x'); assert.equal(same(on), same(gearArt(item, opts)), `${what}: the same every time`);
+    const ids = [...on.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]); assert.equal(new Set(ids).size, ids.length, `${what}: ids are its own`);
+    for (const [, id] of on.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(id), `${what}: clip ${id} exists`);
   }
 });
 

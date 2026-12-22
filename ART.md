@@ -269,7 +269,7 @@ Rifles and sidearms are built from parts round their frame (owner: "Do the same 
 | Sidearm slide | own, windows (the barrel showing), vented top |
 | Dress | the Liners': hanzi decal on the stock or slide, LED readout on the receiver, neon cable, chevrons on the handguard or slide, barcode; tape wound round the grip on half the street ones |
 
-## Small details on weapons (since 2026-12-22)
+## Small details on weapons and gear (since 2026-12-22)
 
 Rifles, sidearms, shotguns, Liners and folding bows carry small flat shapes over the plain drawing (`src/ui/gundetail.js`; `gearArt(item, { detail: false })` draws the plain weapon). The figures in a building's side view stay plain.
 
@@ -279,7 +279,8 @@ Rifles, sidearms, shotguns, Liners and folding bows carry small flat shapes over
 - **Furniture:** a second, finer grain and a knot on wood; chequering on plain grips (never on wood, pearl, stippled, wrapped or medallion grips); rubber ribs on butts; a stitched sling with a buckle.
 - **Bows:** laminated limbs, turned knuckles, ribbed grips, and thread wound on the string where the arrow sits.
 - **Near-black colours are lifted** (`lift`), the darkest still the darkest, so a black gun's grip and magazine show against the frame.
-- **Order:** body, details, engraving or mod, then the labels and readouts, then the charm.
+- **Order:** body, details, engraving or mod, the ejection port, the panel, then the labels and readouts, then the charm. On a sidearm, clouds, chevrons and the barcode go either side of the port.
+- **Everything else** (`src/ui/tooldetail.js`: nunchaku, drones, decks, vests, kits, charges, implants): stitches, buckles and press studs on cloth; screws, seams, vents and ribbed cables on machines; legends on keys, a faint shine on screens; labels and marks on ampoules. A black item's pouches, patches and keys are a step paler than its cloth.
 
 ## Liner looks (since 2026-12-10)
 
